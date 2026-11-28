@@ -4,7 +4,7 @@ export const CONFIGURED_DEVNET_PROGRAM = Object.freeze({
   cluster:'devnet', programId:'9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf',
   programDataSha256:"7b8902eca0831bab6b2be0720c7aeb0b2f6d9e639cabe9bee521e39c544baa36",
   upgradeAuthority:'7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y',
-  bytes:1206632, sha256:"bf3d7c28708a9398aaaea5852df1cf76166835cade85b415856d411c031e464f",
+  bytes:861129, sha256:"34aa88725527e0aff198bef41e5ac65487dfa87668ecac2f3ea7220f35314864",
   assetConfiguration:'onchain-v1',
 });
 export function configuredDevnetProgram(cluster,programId){
