@@ -113,7 +113,10 @@ export function decodeTokenLedgerV3(data) {
   if (bytes.length < 8 + 32 + 32 + 8 + 64 + 64 + 24 + 1 || bytes.subarray(0, 8).toString('hex') !== DISCRIMINATORS.MintTokenLedgerV3) throw new Error('Not a token ledger account.');
   const read = (offset, count) => Array.from({ length: count }, (_, index) => bytes.readBigUInt64LE(offset + index * 8));
   return { mint: new PublicKey(bytes.subarray(8, 40)).toBase58(), quoteMint: new PublicKey(bytes.subarray(40, 72)).toBase58(),
-    settled: bytes.readBigUInt64LE(72), paid: read(80, 8), withdrawn: read(144, 8), released: read(208, 3), bump: bytes[232] };
+    settled: bytes.readBigUInt64LE(72), paid: read(80, 8), withdrawn: read(144, 8), released: read(208, 3), bump: bytes[232],
+    // Carry-allocation state (allocation_remainder.rs); absent from ledgers written by older programs.
+    carry: bytes.length >= 353 ? { remainder: read(233, 8), directedCeiling: read(297, 3), directedRemainder: read(321, 3),
+      directedPoolBase: bytes.readBigUInt64LE(345) } : null };
 }
 
 /** The immutable per-settlement token allocation, in raw quote-token units. */

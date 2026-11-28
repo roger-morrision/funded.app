@@ -6,6 +6,7 @@ import { OnlinePumpAmmSdk, PUMP_AMM_SDK, buyQuoteInput, coinCreatorVaultAuthorit
 import BN from 'bn.js';
 import { selectV3PumpBuy } from './v3-buyback-setup.mjs';
 import { deriveMintPolicyV3 } from '../mint-router-v3.js';
+import { advanceCeiling } from '../allocation-remainder.js';
 import { createAssociatedTokenAccountIdempotentInstruction, getAssociatedTokenAddressSync } from '@solana/spl-token';
 import { buildTokenAccountSetupInstructions, buildTokenLedgerInitializeInstruction, buildTokenSettlementInstruction,
   buildTokenApprovalInstruction, buildTokenDisbursementInstruction, buildTokenConversionInstruction,
@@ -151,7 +152,10 @@ export async function readDirectedTokenBudget({ connection, programId, mint, quo
   const offset = 8 + 96 + 28 + 8 + 128;
   const units = [0, 1, 2].map(index => BigInt(policy.data.readUInt32LE(offset + index * 4)));
   let cumulative = 0n, prior = 0n;
-  const targets = units.map(unit => { cumulative += unit; const bound = ledger.paid[0] * cumulative / 8_000_000n; const target = bound - prior; prior = bound; return target; });
+  // Ledgers written by the carry-allocation program keep their own ceilings; advance them to the current pool as the program does.
+  const targets = ledger.carry
+    ? advanceCeiling(ledger.paid[0], units, 8_000_000n, { poolBase: ledger.carry.directedPoolBase, remainder: ledger.carry.directedRemainder, ceiling: ledger.carry.directedCeiling }).ceiling
+    : units.map(unit => { cumulative += unit; const bound = ledger.paid[0] * cumulative / 8_000_000n; const target = bound - prior; prior = bound; return target; });
   const owed = targets.map((target, index) => target > ledger.released[index] ? target - ledger.released[index] : 0n);
   return { units, targets, released: ledger.released, owed, available: ledger.paid[0] - ledger.withdrawn[0], ledger };
 }

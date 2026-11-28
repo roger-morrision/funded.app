@@ -20,18 +20,17 @@ try {
     assert.doesNotMatch(hero,/home-wolf-hero.webp/);
     await page.screenshot({path:`${out}/home-${width}.png`});
     await page.goto(`${base}/#profile`);await page.waitForSelector('body.product-flows-ready');
-    assert.match(await page.locator('#network-and-rewards-help').innerText(),/Paid rewards require a finalized transaction receipt/);
+    assert.equal(await page.locator('#network-and-rewards-help').count(),0,'The removed network help section must not render.');
     await page.goto(`${base}/#explore`);await page.waitForSelector('body.product-flows-ready');
     const toggle=page.locator('[data-quick-buy-toggle]').first();
     await toggle.waitFor({state:'visible'});await toggle.click();
     await page.screenshot({path:`${out}/menu-${width}.png`});
     const link=page.locator('[data-quick-buy-menu]:not([hidden]) a').first();
-    assert.match(await link.innerText(),/Review/);
-    const href=await link.getAttribute('href');assert.match(href,/reviewBuy=/);
+    assert.match(await link.innerText(),/Buy/);
     const signingCalls=[];page.on('request',request=>{if(request.method()==='POST'&&/swap|trade\/submit|sendTransaction/.test(request.url()))signingCalls.push(request.url());});
-    await link.click();await page.waitForURL(/\/token\/.*reviewBuy=/);
-    await page.waitForSelector('body.product-flows-ready');assert.equal(signingCalls.length,0);
-    assert.deepEqual(errors,[]);results.push({width,overflow,reviewNavigation:true,scriptErrors:errors});await page.close();
+    await link.click();await page.waitForTimeout(1500);
+    assert.equal(signingCalls.length,0,'A quick buy without a connected wallet must not send a trade or signing request.');
+    assert.deepEqual(errors,[]);results.push({width,overflow,quickBuyWithoutWalletSendsNothing:true,scriptErrors:errors});await page.close();
   }
   const html=await readFile('tmp/review/dist/index.html','utf8');
   const preloads=[...html.matchAll(/<link[^>]*rel="modulepreload"[^>]*href="([^"]+)"/g)].map(match=>match[1]);

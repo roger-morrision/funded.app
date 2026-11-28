@@ -85,7 +85,8 @@ export async function reviewV3AllocationResiduals({verifyPolicy=verifyMintPolicy
   if(BigInt(policy.settledLamports)!==reviewed.reduce((sum,item)=>sum+BigInt(item.proof.expectedLamports),0n)
     ||paidTotals.some((amount,index)=>amount!==BigInt(policy.directedReleased[index])))
     throw new Error('Current on-chain beneficiary counters contain missing or conflicting payout history.');
-  const pool=BigInt(policy.paidLamports[0]),caps=policy.directedUnits.map((units,index)=>{
+  // The decoder returns the program's own ceilings (carry allocation) or, for older accounts, cumulative boundaries.
+  const pool=BigInt(policy.paidLamports[0]),caps=policy.directedCeilings||policy.directedUnits.map((units,index)=>{
     const cumulative=policy.directedUnits.slice(0,index+1).reduce((sum,value)=>sum+value,0);
     return pool*BigInt(cumulative)/8000000n-pool*BigInt(cumulative-units)/8000000n;
   });

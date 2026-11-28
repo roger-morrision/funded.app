@@ -6,6 +6,7 @@ import {deriveMintRouterV3,deriveMintClaimV3,directedGrossUnits,
   buildMintRouterV3SettlementInstruction} from './mint-router-v3.js';
 import {buildProtectedMintV3ApprovalInstruction,buildProtectedMintV3DisbursementInstruction} from './protected-mint-router-v3.js';
 import {canonicalAgencySelection,MARKETING_AGENCY_POLICY as POLICY} from './config/marketing-agency.js';
+import {advanceCeiling,carryInvariantHolds} from './allocation-remainder.js';
 import {decodeSolCreditV3,deriveSolCreditV3} from './mint-router-v3-token.js';
 
 // SOL credited to each category by paired-token conversions. The router keeps
@@ -82,20 +83,38 @@ export function decodeAgencyPolicyV3(account,{programId,mint,creator,initialAuth
   const directedUnits=Array.from({length:3},(_,n)=>data.readUInt32LE(268+n*4)),directedReleased=Array.from({length:3},(_,n)=>data.readBigUInt64LE(280+n*8));
   const selectedMask=data[304],agentSpent=Array.from({length:3},(_,n)=>data.readBigUInt64LE(305+n*8)),completedMask=data[329];
   const lastPromotionAt=data.readBigInt64LE(330),promotionSequence=data.readUInt32LE(338),promotionRecipient=new PublicKey(data.subarray(342,374)).toBase58(),configRevision=data.readBigUInt64LE(374);
-  const targets=agencyCategoryTargets(settledLamports,protocolUnits),agentTargets=agencyAgentTargets(paidLamports[7],selectedMask);
+  const targets=agencyCategoryTargets(settledLamports,protocolUnits),legacyAgentTargets=agencyAgentTargets(paidLamports[7],selectedMask);
   let prefix=0n,prior=0n;const directedTargets=directedUnits.map(n=>{prefix+=BigInt(n);const boundary=paidLamports[0]*prefix/8000000n,delta=boundary-prior;prior=boundary;return delta;});
+  // The 663-byte layout stores the carried remainders and ceilings the program allocates with
+  // (allocation_remainder.rs); older accounts and pre-carry history use cumulative boundaries.
+  const modern=data.length===663,u64s=(offset,count)=>Array.from({length:count},(_,n)=>data.readBigUInt64LE(offset+n*8));
+  const carry=modern?{remainder:u64s(383,8),creditBase:u64s(447,8),directedCeiling:u64s(511,3),directedRemainder:u64s(535,3),
+    directedPoolBase:data.readBigUInt64LE(559),agentCeiling:u64s(567,3),agentRemainder:u64s(591,3),agentPoolBase:data.readBigUInt64LE(615)}:null;
+  const credit=i=>BigInt(credited?.[i]??0n),agentCount=[0,1,2].filter(n=>selectedMask&(1<<n)).length,agentRates=[0,1,2].map(n=>selectedMask&(1<<n)?1:0);
+  const carried=Boolean(carry)&&carry.creditBase.every((base,i)=>base<=credit(i)&&base<=paidLamports[i])
+    &&carryInvariantHolds(settledLamports,[8000000,...protocolUnits],10000000,paidLamports.map((n,i)=>n-carry.creditBase[i]),carry.remainder)
+    &&carry.directedPoolBase<=paidLamports[0]&&carryInvariantHolds(carry.directedPoolBase,directedUnits,8000000,carry.directedCeiling,carry.directedRemainder)
+    &&(agentCount===0?carry.agentPoolBase===0n&&carry.agentCeiling.every(n=>n===0n)
+      :carry.agentPoolBase<=paidLamports[7]&&carryInvariantHolds(carry.agentPoolBase,agentRates,agentCount,carry.agentCeiling,carry.agentRemainder));
+  const carryZero=!carry||[...carry.remainder,...carry.creditBase,...carry.directedCeiling,...carry.directedRemainder,...carry.agentCeiling,...carry.agentRemainder,
+    carry.directedPoolBase,carry.agentPoolBase].every(n=>n===0n);
+  const allocationOk=carried||carryZero&&paidLamports.every((n,i)=>n===targets[i]+credit(i));
+  // What the program would allow right now: stored ceilings advanced to the current pools.
+  const directedCeilings=carried?advanceCeiling(paidLamports[0],directedUnits,8000000,{poolBase:carry.directedPoolBase,remainder:carry.directedRemainder,ceiling:carry.directedCeiling}).ceiling:directedTargets;
+  const agentTargets=!carried?legacyAgentTargets:agentCount===0?[0n,0n,0n]
+    :advanceCeiling(paidLamports[7],agentRates,agentCount,{poolBase:carry.agentPoolBase,remainder:carry.agentRemainder,ceiling:carry.agentCeiling}).ceiling;
   if(expectedUnits&&expectedUnits.some((n,i)=>n!==protocolUnits[i])||expectedUnits&&expectedUnits.length!==7
     ||shares&&directedGrossUnits(shares).some((n,i)=>n!==directedUnits[i])
     ||selectedAgents&&agencySelectionMask(selectedAgents)!==selectedMask
-    ||directedUnits.reduce((sum,n)=>sum+n,0)!==8000000||paidLamports.some((n,i)=>n!==targets[i]+BigInt(credited?.[i]??0n))
-    ||withdrawnLamports.some((n,i)=>n>paidLamports[i])||directedReleased.some((n,i)=>n>directedTargets[i])
+    ||directedUnits.reduce((sum,n)=>sum+n,0)!==8000000||!allocationOk
+    ||withdrawnLamports.some((n,i)=>n>paidLamports[i])||directedReleased.some((n,i)=>n>directedCeilings[i])
     ||directedReleased.reduce((sum,n)=>sum+n,0n)!==withdrawnLamports[0]
     ||agentSpent.some((n,i)=>n>agentTargets[i])||agentSpent.reduce((sum,n)=>sum+n,0n)!==withdrawnLamports[7]
     ||completedMask&~selectedMask||completedMask&1||lastPromotionAt<0n||configRevision<1n||promotionRecipient===PublicKey.default.toBase58()
     ||(promotionSequence===0)!==(lastPromotionAt===0n)||promotionSequence>0&&(!(selectedMask&1)||agentSpent[0]===0n)
     ||[1,2].some(n=>Boolean(completedMask&(1<<n))!==(agentSpent[n]>0n)))throw new Error('Agency immutable rates, selections or released counters differ.');
   return{...identity,verified:true,reason:'verified',agencyPolicy:true,protectedPolicy:true,protocolUnits,settledLamports,
-    paidLamports,withdrawnLamports,directedUnits,directedReleased,selectedMask,agentSpent,agentTargets,completedMask,
+    paidLamports,withdrawnLamports,directedUnits,directedReleased,directedCeilings,selectedMask,agentSpent,agentTargets,completedMask,
     lastPromotionAt,promotionSequence,promotionRecipient,configRevision,rules:decodeAgencyRules(data,rulesBase)};
 }
 export function decodeAgencyClaimV3(account,{programId,mint,claimId,expectedLamports}){
