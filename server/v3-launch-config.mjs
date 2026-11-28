@@ -15,8 +15,10 @@ import {createMainnetLaunchReadiness} from './mainnet-launch-readiness.mjs';
 // setting cannot make older, unprotected program bytes eligible for launches.
 // 2026-11-19: the router rebuilt from commit ae6fb256 and upgraded in
 // place (AGENCY_REVIEWED_BINARY; slot 523842644). Devnet only.
+// 2026-11-28: router rebuilt from clean commit 7f70cc29 (pinned SBF toolchain,
+// binary sha256 6b51c94c...; 1230568 bytes) and upgraded in place (slot 527212716).
 export const PROTECTED_V3_PROGRAM_DATA_SHA256 =
-  '436b4933996475f28d053324cba5e39b603d6446cc22cc5bfd7a8c9d925d5248';
+  '7e06c5c013926dce5a154ee450f86dbf8a8a8c20730a3c40c2898a0cfa2ed80c';
 export const V3_BENEFICIARY_ROUTING_ON_CHAIN_ENFORCED = true;
 export const V3_BENEFICIARY_RELEASE_BLOCKER =
   'Protected V3 beneficiary rules require the exact reviewed Devnet program bytes';
