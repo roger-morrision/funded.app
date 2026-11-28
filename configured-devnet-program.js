@@ -2,9 +2,9 @@
 // Historical offline fixtures keep their separate, immutable context.
 export const CONFIGURED_DEVNET_PROGRAM = Object.freeze({
   cluster:'devnet', programId:'9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf',
-  programDataSha256:"7b8902eca0831bab6b2be0720c7aeb0b2f6d9e639cabe9bee521e39c544baa36",
+  programDataSha256:"436b4933996475f28d053324cba5e39b603d6446cc22cc5bfd7a8c9d925d5248",
   upgradeAuthority:'7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y',
-  bytes:861129, sha256:"34aa88725527e0aff198bef41e5ac65487dfa87668ecac2f3ea7220f35314864",
+  bytes:1206161, sha256:"547d26a8bf9ca1bedc071b095601b5a85c907f9de4b474194dbf7c78c44a34eb",
   assetConfiguration:'onchain-v1',
 });
 export function configuredDevnetProgram(cluster,programId){
