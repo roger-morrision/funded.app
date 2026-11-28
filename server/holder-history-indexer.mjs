@@ -115,7 +115,7 @@ export function snapshotsForPeriod(snapshots, start, end, maxGapSeconds) {
 // Five-minute sampling needs 288 snapshots per day. Retain 35 days so an
 // unresolved funded period can be investigated without immediately losing data.
 export function createHolderHistoryIndexer({ connection, store, rpcUrl = connection?.rpcEndpoint, fetchImpl = globalThis.fetch, expectedGenesisHash = null, maxSnapshotsPerMint = 10_080 }) {
-  async function capture(mintValue, observedAt = Date.now()) {
+  async function observe(mintValue, observedAt = Date.now()) {
     if (expectedGenesisHash && await connection.getGenesisHash() !== expectedGenesisHash) throw new Error('Holder index RPC network does not match the reward network; no snapshot was recorded.');
     const mint = new PublicKey(mintValue);
     const mintAccount = await connection.getAccountInfo(mint, 'finalized');
@@ -141,15 +141,20 @@ export function createHolderHistoryIndexer({ connection, store, rpcUrl = connect
     for (const row of decoded) balances.set(row.wallet, (balances.get(row.wallet) || 0n) + BigInt(row.balance));
     const accounts = [...balances].sort(([a], [b]) => a.localeCompare(b)).map(([wallet, balance]) => ({ account:`owner:${wallet}`, wallet, balance:String(balance) }));
     const snapshot = { mint: mint.toBase58(), slot, blockTime, at: Math.floor(observedAt / 1000), finalized: true, coverage: 'finalized-sampled-v1', source, tokenProgram: tokenProgram.toBase58(), tokenAccountCount:decoded.length, holderCount:accounts.length, accounts };
-    await store.transaction(state => {
-      state.holderSnapshots ||= {};
-      const history = state.holderSnapshots[snapshot.mint] ||= [];
-      const prior = history.at(-1);
-      if (prior && (snapshot.slot < prior.slot || snapshot.at < prior.at)) throw new Error('Holder snapshot order regressed.');
-      if (!prior || prior.slot !== snapshot.slot) history.push(snapshot);
-      if (history.length > maxSnapshotsPerMint) history.splice(0, history.length - maxSnapshotsPerMint);
-    });
     return snapshot;
   }
-  return { capture };
+  function appendSnapshot(state, snapshot) {
+    state.holderSnapshots ||= {};
+    const history = state.holderSnapshots[snapshot.mint] ||= [];
+    const prior = history.at(-1);
+    if (prior && (snapshot.slot < prior.slot || snapshot.at < prior.at)) throw new Error('Holder snapshot order regressed.');
+    if (!prior || prior.slot !== snapshot.slot) history.push(snapshot);
+    if (history.length > maxSnapshotsPerMint) history.splice(0, history.length - maxSnapshotsPerMint);
+  }
+  async function capture(mintValue, observedAt = Date.now()) {
+    const snapshot = await observe(mintValue, observedAt);
+    await store.transaction(state => appendSnapshot(state, snapshot));
+    return snapshot;
+  }
+  return { capture, observe, appendSnapshot };
 }
