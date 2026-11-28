@@ -6,6 +6,7 @@ import { ComputeBudgetProgram, PublicKey } from '@solana/web3.js';
 import { buildMintRouterV3SettlementInstruction, verifyMintClaimV3Account,
   verifyMintPolicyV3Account } from '../mint-router-v3.js';
 import { loadV3SettlementPosition } from './v3-settlement-position.mjs';
+import { claimAllocationWithinCarry } from '../allocation-remainder.js';
 import { buildQaSettlementRecoveryInstruction, QA_RECOVERY_DISCRIMINATOR,
   qaSettlementRecoveryForClaim } from './devnet-qa-settlement-recovery.mjs';
 
@@ -73,11 +74,14 @@ export async function loadFinalizedV3Settlement({ connection, signature, program
     if (routerIndex < 0 || !Array.isArray(before) || !Array.isArray(after)
       || before.length !== keys.length || after.length !== keys.length
       || !Number.isSafeInteger(before[routerIndex]) || !Number.isSafeInteger(after[routerIndex])
-      || BigInt(before[routerIndex]) - BigInt(after[routerIndex]) !== BigInt(expectedLamports)) return null;
+      || !claimAllocationWithinCarry(BigInt(before[routerIndex]) - BigInt(after[routerIndex]), expectedLamports, 8)) return null;
     const [claim, policy] = await Promise.all([
       verifyClaim({ connection, programId, mint, claimId, expectedLamports }),
       verifyPolicy({ connection, programId, mint, creator, initialAuthority:authority, split }),
     ]);
+    // The router moves exactly what the claim records per category; carried remainders stay behind.
+    if (!claim.verified || BigInt(before[routerIndex]) - BigInt(after[routerIndex])
+        !== claim.categoryLamports.reduce((sum, value) => sum + BigInt(value), 0n)) return null;
     if (!claim.verified || !policy.verified
       || claim.address.toBase58() !== expected.claim.toBase58()
       || policy.address.toBase58() !== expected.policy.address.toBase58()
@@ -93,6 +97,7 @@ export async function loadFinalizedV3Settlement({ connection, signature, program
       policy:expected.policy.address.toBase58(), claimId:Buffer.from(claimId).toString('hex'),
       expectedLamports:String(expectedLamports),
       categoryLamports:claim.categoryLamports.map(value => String(value)),
+      ...(policy.allocationModel === 'carry' ? {allocationModel:'carry'} : {}),
       ...(recovery ? {authorization:'restricted-devnet-qa-recovery'}
         : automatic ? {authorization:'authority-fixed-policy'} : {}),
       ...(position ? {position} : {}) };

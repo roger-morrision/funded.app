@@ -6,7 +6,7 @@ import {deriveMintRouterV3,deriveMintClaimV3,directedGrossUnits,
   buildMintRouterV3SettlementInstruction} from './mint-router-v3.js';
 import {buildProtectedMintV3ApprovalInstruction,buildProtectedMintV3DisbursementInstruction} from './protected-mint-router-v3.js';
 import {canonicalAgencySelection,MARKETING_AGENCY_POLICY as POLICY} from './config/marketing-agency.js';
-import {advanceCeiling,carryInvariantHolds} from './allocation-remainder.js';
+import {advanceCeiling,carryInvariantHolds,claimAllocationWithinCarry} from './allocation-remainder.js';
 import {decodeSolCreditV3,deriveSolCreditV3} from './mint-router-v3-token.js';
 
 // SOL credited to each category by paired-token conversions. The router keeps
@@ -113,7 +113,7 @@ export function decodeAgencyPolicyV3(account,{programId,mint,creator,initialAuth
     ||completedMask&~selectedMask||completedMask&1||lastPromotionAt<0n||configRevision<1n||promotionRecipient===PublicKey.default.toBase58()
     ||(promotionSequence===0)!==(lastPromotionAt===0n)||promotionSequence>0&&(!(selectedMask&1)||agentSpent[0]===0n)
     ||[1,2].some(n=>Boolean(completedMask&(1<<n))!==(agentSpent[n]>0n)))throw new Error('Agency immutable rates, selections or released counters differ.');
-  return{...identity,verified:true,reason:'verified',agencyPolicy:true,protectedPolicy:true,protocolUnits,settledLamports,
+  return{...identity,verified:true,reason:'verified',agencyPolicy:true,protectedPolicy:true,allocationModel:carried?'carry':'boundary',protocolUnits,settledLamports,
     paidLamports,withdrawnLamports,directedUnits,directedReleased,directedCeilings,selectedMask,agentSpent,agentTargets,completedMask,
     lastPromotionAt,promotionSequence,promotionRecipient,configRevision,rules:decodeAgencyRules(data,rulesBase)};
 }
@@ -121,7 +121,7 @@ export function decodeAgencyClaimV3(account,{programId,mint,claimId,expectedLamp
   const data=ownedBytes(account,programId,'MintAgencyClaimV3',152),amount=agencyU64(expectedLamports,{positive:true});
   const categories=Array.from({length:8},(_,n)=>data.readBigUInt64LE(80+n*8));
   if(Buffer.from(claimId).length!==32||!data.subarray(8,40).equals(Buffer.from(claimId))||!data.subarray(40,72).equals(key(mint).toBuffer())
-    ||data.readBigUInt64LE(72)!==amount||categories.reduce((sum,n)=>sum+n,0n)!==amount)throw new Error('Agency claim identity or allocation differs.');
+    ||data.readBigUInt64LE(72)!==amount||!claimAllocationWithinCarry(categories.reduce((sum,n)=>sum+n,0n),amount,categories.length))throw new Error('Agency claim identity or allocation differs.');
   return{address:deriveMintClaimV3(programId,mint,claimId),verified:true,agencyPolicy:true,categoryLamports:categories,createdAt:data.readBigInt64LE(144)};
 }
 export function buildAgencyConfigV3Instruction({programId,authority,protocolUnits=agencyProtocolUnits(),promotionRecipient,expectedRevision}){

@@ -3,6 +3,7 @@ import { PublicKey, SystemProgram, TransactionInstruction } from '@solana/web3.j
 import { PROTOCOL_FEE_SPLIT } from './config/protocol-fee-split.js';
 import { validateProtocolFeeSplit } from './distribution-policy.js';
 import { deriveFeeRouter, FEE_ROUTER_POLICY_HASH_HEX, MINT_FEE_ROUTER_V3_SEED } from './fee-router.js';
+import { claimAllocationWithinCarry } from './allocation-remainder.js';
 
 const MINT_ROUTER_V3_SEED = Buffer.from(MINT_FEE_ROUTER_V3_SEED);
 const MINT_POLICY_V3_SEED = Buffer.from('mint-fee-policy-v3');
@@ -237,7 +238,7 @@ export async function verifyMintClaimV3Account({ connection, programId, mint, cl
     return { address, verified:false, reason:'v3-claim-record-mismatch' };
   }
   const categoryLamports = Array.from({ length:7 }, (_, index) => data.readBigUInt64LE(80 + index * 8));
-  if (categoryLamports.reduce((sum, amount) => sum + amount, 0n) !== BigInt(expectedLamports)) {
+  if (!claimAllocationWithinCarry(categoryLamports.reduce((sum, amount) => sum + amount, 0n), BigInt(expectedLamports), categoryLamports.length)) {
     return { address, verified:false, reason:'v3-claim-allocation-mismatch' };
   }
   return { address, verified:true, reason:'verified', categoryLamports,

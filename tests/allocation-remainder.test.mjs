@@ -103,3 +103,31 @@ test('a token ledger with the carry layout exposes its remainders and directed c
 test('a token ledger from an older program has no carry state',()=>{
   assert.equal(decodeTokenLedgerV3(tokenLedger(233)).carry,null);
 });
+
+import {claimAllocationWithinCarry} from '../allocation-remainder.js';
+import {v3AllocationPlan} from '../server/v3-allocation-plan.mjs';
+const launchFixture=JSON.parse(readFileSync(new URL('./fixtures/v3-launch-carry.json',import.meta.url),'utf8'));
+const proof=(extra={})=>({cluster:'devnet',mint:launchFixture.mint,programId:launchFixture.pumpFeeRoute.programId,collectionSignature:'c',settlementSignature:'s',
+  expectedLamports:'253598',categoryLamports:['202878','20287','1521','633','380','10143','12679','5071'],
+  position:{creatorPoolBeforeLamports:'0',creatorPoolAfterLamports:'202878'},...extra});
+test('a claim may differ from the collected amount by fewer than one lamport per category',()=>{
+  assert.ok(claimAllocationWithinCarry(253592n,253598n,8));
+  assert.ok(claimAllocationWithinCarry(253598n,253598n,8));
+  assert.ok(claimAllocationWithinCarry(253604n,253598n,8));
+  assert.ok(!claimAllocationWithinCarry(253590n,253598n,8));
+  assert.ok(!claimAllocationWithinCarry(253606n,253598n,8));
+});
+test('a carry-model settlement is allocated with the program directed ceilings',()=>{
+  const plan=v3AllocationPlan({launch:launchFixture,settlement:proof({allocationModel:'carry'})});
+  assert.deepEqual({w:plan.creatorDirected.walletLamports,h:plan.creatorDirected.holderLamports,x:plan.creatorDirected.xLamports},{w:'126798',h:'76079',x:'0'});
+  assert.equal(plan.agency.amountLamports,'5071');
+});
+test('without the carry tag the exact-sum rule still applies to older settlements',()=>{
+  assert.throws(()=>v3AllocationPlan({launch:launchFixture,settlement:proof()}),/do not reconcile to the settled fee amount/);
+});
+test('a carry settlement whose categories are far from the collected amount is rejected',()=>{
+  assert.throws(()=>v3AllocationPlan({launch:launchFixture,settlement:proof({allocationModel:'carry',categoryLamports:['202878','20287','1521','633','380','10143','12679','5000']})}),/do not reconcile/);
+});
+test('the decoder tags the real on-chain policy as carry-allocated',()=>{
+  assert.equal(decodeAgencyPolicyV3(account(fresh()),options()).allocationModel,'carry');
+});

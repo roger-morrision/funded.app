@@ -1,5 +1,6 @@
 import {requireSolanaCluster} from '../solana-network.js';
 import { validateFeeDistribution } from '../distribution-policy.js';
+import { claimAllocationWithinCarry } from '../allocation-remainder.js';
 
 const DECIMAL = /^(0|[1-9]\d*)$/;
 
@@ -30,7 +31,9 @@ export function v3AllocationPlan({ launch, settlement, cluster='devnet' }) {
   if (!Array.isArray(rows) || rows.length !== (agency?8:7)) throw new Error('The signed V3 policy category count differs.');
   const category = rows.map(lamports);
   const gross = lamports(settlement.expectedLamports);
-  if (gross <= 0n || category.reduce((total, value) => total + value, 0n) !== gross) {
+  // Settlements written by the carry-allocation program leave fewer than one lamport per category in the router.
+  const carry = settlement.allocationModel === 'carry', allocated = category.reduce((total, value) => total + value, 0n);
+  if (gross <= 0n || (carry ? !claimAllocationWithinCarry(allocated, gross, rows.length) : allocated !== gross)) {
     throw new Error('V3 category allocations do not reconcile to the settled fee amount.');
   }
   const directed = launch.feeDistribution?.creatorDirected;
@@ -49,10 +52,13 @@ export function v3AllocationPlan({ launch, settlement, cluster='devnet' }) {
   const priorPool = position ? lamports(position.creatorPoolBeforeLamports) : 0n;
   const afterPool = position ? lamports(position.creatorPoolAfterLamports) : creatorPool;
   if (afterPool - priorPool !== creatorPool) throw new Error('The cumulative V3 creator pool does not reconcile.');
-  const wallet = afterPool * BigInt(walletBps) / 8_000n - priorPool * BigInt(walletBps) / 8_000n;
-  const holder = afterPool * BigInt(walletBps + holderBps) / 8_000n
-    - priorPool * BigInt(walletBps + holderBps) / 8_000n - wallet;
-  const x = creatorPool - wallet - holder;
+  // Carry model: each directed share is its own cumulative floor, exactly the program's directed ceilings.
+  const share = (pool, bps) => pool * BigInt(bps) / 8_000n;
+  const wallet = carry ? share(afterPool, walletBps) - share(priorPool, walletBps)
+    : afterPool * BigInt(walletBps) / 8_000n - priorPool * BigInt(walletBps) / 8_000n;
+  const holder = carry ? share(afterPool, holderBps) - share(priorPool, holderBps)
+    : afterPool * BigInt(walletBps + holderBps) / 8_000n - priorPool * BigInt(walletBps + holderBps) / 8_000n - wallet;
+  const x = carry ? share(afterPool, xBps) - share(priorPool, xBps) : creatorPool - wallet - holder;
   if ([wallet,holder,x].some(value=>value<0n)) throw new Error('The collection is too small to release cumulative rounding safely.');
   return {
     ...(cluster==='mainnet-beta'?{cluster}:{}),

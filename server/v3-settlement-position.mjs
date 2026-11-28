@@ -28,6 +28,11 @@ const targets = (total, split) => {
   });
 };
 
+// The program allocates each settlement with carried remainders, so a category's cumulative
+// share is floor(total * units / 10_000_000) however the total was split across settlements.
+const carryTargets = (total, split) => [8_000_000, ...protocolGrossUnits(split)]
+  .map(units => total * BigInt(units) / 10_000_000n);
+
 // Recover an immutable settlement's cumulative position from a context-bound
 // finalized policy snapshot. Same-slot order comes from the finalized block,
 // never from the RPC's ordering of address-history results.
@@ -48,12 +53,15 @@ export async function loadV3SettlementPosition({ connection, signature, slot, pr
   if (!policy.verified) throw new Error('Finalized V3 policy snapshot is invalid.');
   const positionAt = (prior,after) => {
     if (prior < 0n) throw new Error('Finalized V3 settlement totals do not reconcile.');
-    const low = targets(prior,split), high = targets(after,split);
-    if (high.some((value,index)=>String(value-low[index]) !== String(categoryLamports[index])))
-      throw new Error('Finalized V3 category deltas disagree with cumulative totals.');
-    return { settledBeforeLamports:String(prior), settledAfterLamports:String(after),
-      creatorPoolBeforeLamports:String(low[0]), creatorPoolAfterLamports:String(high[0]),
-      policySettledLamports:String(policy.settledLamports) };
+    // The claim's category amounts are the on-chain truth; accept whichever allocation model reproduces them.
+    for (const model of [carryTargets,targets]) {
+      const low = model(prior,split), high = model(after,split);
+      if (high.every((value,index)=>String(value-low[index]) === String(categoryLamports[index])))
+        return { settledBeforeLamports:String(prior), settledAfterLamports:String(after),
+          creatorPoolBeforeLamports:String(low[0]), creatorPoolAfterLamports:String(high[0]),
+          policySettledLamports:String(policy.settledLamports) };
+    }
+    throw new Error('Finalized V3 category deltas disagree with cumulative totals.');
   };
   // A positive monotonic policy total equal to this verified claim proves it
   // is the only settlement. Later withdrawals do not require history scans.

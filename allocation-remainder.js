@@ -22,6 +22,13 @@ export function advanceCeiling(pool, units, unitTotal, { poolBase, remainder, ce
     ceiling: ceiling.map((value, index) => big(value) + next.increments[index]) };
 }
 
+// A settlement moves its categories' increments, which differ from the collected amount only by
+// lamports carried into or out of the per-category remainders (fewer than one per category).
+export function claimAllocationWithinCarry(allocatedSum, total, categories) {
+  const difference = big(allocatedSum) > big(total) ? big(allocatedSum) - big(total) : big(total) - big(allocatedSum);
+  return difference < big(categories);
+}
+
 // True when `allocated` and `remainder` are exactly what carrying `total` through
 // allocateIncrement from zero produces, however the total was split across calls.
 export function carryInvariantHolds(total, units, unitTotal, allocated, remainder) {

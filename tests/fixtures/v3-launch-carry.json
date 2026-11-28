@@ -1,0 +1,36 @@
+{
+  "mint": "Dz2fYw5FD5WyVGn9cfvhUt9kdGc4Ni51JyiWZmmz55Mr",
+  "cluster": "devnet",
+  "onchainVerified": true,
+  "pumpFeeRoute": {
+    "scope": "per-mint-v3",
+    "programId": "9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf",
+    "protocolSplit": {
+      "agencyPercent": 10,
+      "buybackPercent": 25,
+      "communityPercent": 20,
+      "operationsPercent": 40,
+      "referralLevelPercents": [
+        3,
+        1.25,
+        0.75
+      ]
+    }
+  },
+  "feeDistribution": {
+    "creatorDirected": {
+      "shares": {
+        "solClaimPercent": 0,
+        "creatorWalletPercent": 50,
+        "holderAirdropPercent": 30
+      },
+      "recipients": {
+        "xAccount": null,
+        "xPayoutMode": null,
+        "solClaimMode": null,
+        "creatorWallet": "connected-creator-wallet",
+        "holderAirdrop": "holder-rewards-vault"
+      }
+    }
+  }
+}
