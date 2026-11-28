@@ -3,7 +3,7 @@ import { PublicKey, SystemProgram, TransactionInstruction } from '@solana/web3.j
 import { PROTOCOL_FEE_SPLIT } from './config/protocol-fee-split.js';
 import { validateProtocolFeeSplit } from './distribution-policy.js';
 import { deriveFeeRouter, FEE_ROUTER_POLICY_HASH_HEX, MINT_FEE_ROUTER_V3_SEED } from './fee-router.js';
-import { claimAllocationWithinCarry } from './allocation-remainder.js';
+import { claimAllocationWithinCarry, advanceCeiling, carryInvariantHolds } from './allocation-remainder.js';
 
 const MINT_ROUTER_V3_SEED = Buffer.from(MINT_FEE_ROUTER_V3_SEED);
 const MINT_POLICY_V3_SEED = Buffer.from('mint-fee-policy-v3');
@@ -123,7 +123,10 @@ export async function verifyMintPolicyV3Account({ connection, programId, mint, c
   if (!account?.owner?.equals(key(programId))) return { ...address, verified:false, reason:'v3-policy-owner-or-account-mismatch' };
   const data = Buffer.from(account.data);
   const expectedDiscriminator = accountDiscriminator('MintFeePolicyV3');
-  if (![249,293].includes(data.length) || !data.subarray(0, 8).equals(expectedDiscriminator)
+  // Current HEAD allocates a 349-byte protected extension (magic + units + released +
+  // the program's carried ceiling/remainder/pool base); older deployments wrote only
+  // 293 bytes (magic + units + released, recomputed from cumulative boundaries).
+  if (![249,293,349].includes(data.length) || !data.subarray(0, 8).equals(expectedDiscriminator)
     || !data.subarray(8, 40).equals(key(mint).toBuffer())
     || !data.subarray(40, 72).equals(key(creator).toBuffer())
     || !data.subarray(72, 104).equals(key(initialAuthority).toBuffer()) || data[248] !== address.bump) {
@@ -141,27 +144,41 @@ export async function verifyMintPolicyV3Account({ connection, programId, mint, c
     || withdrawnLamports.some((amount, index) => amount > paidLamports[index])) {
     return { ...address, verified:false, reason:'v3-policy-ledger-mismatch' };
   }
-  const protectedPolicy = data.length === 293;
+  const protectedPolicy = data.length === 293 || data.length === 349;
   let directedUnits = null;
   let directedReleased = null;
+  let directedCeilings = null;
   if (protectedPolicy) {
     directedUnits = Array.from({ length:3 }, (_, index) => data.readUInt32LE(257 + index * 4));
     directedReleased = Array.from({ length:3 }, (_, index) => data.readBigUInt64LE(269 + index * 8));
-    const targets = directedUnits.map((units, index) => {
+    const boundaryTargets = directedUnits.map((units, index) => {
       const cumulative = directedUnits.slice(0, index + 1).reduce((sum, value) => sum + value, 0);
       const preceding = cumulative - units;
       return BigInt(paidLamports[0]) * BigInt(cumulative) / 8_000_000n
         - BigInt(paidLamports[0]) * BigInt(preceding) / 8_000_000n;
     });
+    // The 349-byte layout stores the carried ceiling/remainder/pool base the program
+    // allocates with (allocation_remainder.rs); the 293-byte layout predates it and
+    // still recomputes fresh from the lifetime paid total every call.
+    const modern = data.length === 349;
+    const carry = modern ? { ceiling: Array.from({ length:3 }, (_, index) => data.readBigUInt64LE(293 + index * 8)),
+      remainder: Array.from({ length:3 }, (_, index) => data.readBigUInt64LE(317 + index * 8)),
+      poolBase: data.readBigUInt64LE(341) } : null;
+    const carried = Boolean(carry) && carry.poolBase <= paidLamports[0]
+      && carryInvariantHolds(carry.poolBase, directedUnits, 8_000_000, carry.ceiling, carry.remainder);
+    directedCeilings = carried
+      ? advanceCeiling(paidLamports[0], directedUnits, 8_000_000, { poolBase: carry.poolBase, remainder: carry.remainder, ceiling: carry.ceiling }).ceiling
+      : boundaryTargets;
     if (data.subarray(249, 257).toString('ascii') !== 'FNDPROT1'
       || directedUnits.reduce((sum, value) => sum + value, 0) !== 8_000_000
-      || directedReleased.some((value, index) => value > targets[index])
+      || (modern && !carried)
+      || directedReleased.some((value, index) => value > directedCeilings[index])
       || directedReleased.reduce((sum, value) => sum + value, 0n) !== withdrawnLamports[0]) {
       return { ...address, verified:false, reason:'v3-protected-policy-invalid' };
     }
   }
   return { ...address, verified:true, reason:'verified', protocolUnits, settledLamports,
-    paidLamports, withdrawnLamports, protectedPolicy, directedUnits, directedReleased };
+    paidLamports, withdrawnLamports, protectedPolicy, directedUnits, directedReleased, directedCeilings };
 }
 
 export function buildProtectedMintRouterV3InitializeInstruction({ programId, mint, authority, creator,
