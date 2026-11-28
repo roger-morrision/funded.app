@@ -7,6 +7,7 @@ import {readPumpCreatorFeeBalance} from '../pump-fee-balance.mjs';
 import { solFromLamports } from '../../fee-activity-amount.js';
 import {assertRpcNetwork,requireSolanaCluster} from '../../solana-network.js';
 import {financialRecordNetwork} from '../financial-network.mjs';
+import {v3FeeReceivers} from '../v3-fee-receivers.mjs';
 
 export function createCreatorFeesRoutes({ store, solanaCluster, route, solanaRpcUrl, databaseUrl, respond,
   env=process.env,connectionFactory=url=>new Connection(url,'confirmed'),readBalance=readPumpCreatorFeeBalance }) {
@@ -99,6 +100,7 @@ export function createCreatorFeesRoutes({ store, solanaCluster, route, solanaRpc
       source:databaseUrl ? 'funded.app-postgresql' : 'funded.app-file-ledger',
       coverage:'verified-v3-collections', ...activity,
       overview:{ available:true, scope:'per-mint-v3', creatorWallet:launch.creatorWallet,
+        receivers:v3FeeReceivers({ collections:Object.values(state.collections || {}).filter(row => row.mint === mint && row.status === 'collected'), state, launch }),
         creatorFeeLock:feeLock,
         automaticSettlementEnabled:process.env.FUNDED_V3_AUTO_SETTLEMENT_ENABLED === 'true',
         automaticDisbursementEnabled:process.env.FUNDED_V3_AUTO_DISBURSEMENT_ENABLED === 'true',
