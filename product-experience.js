@@ -162,7 +162,6 @@ function portfolio() {
     button.setAttribute('role', 'tab'); button.setAttribute('aria-selected', 'false'); button.setAttribute('aria-controls', panel.id);
     button.tabIndex = -1; button.textContent = 'My projects'; bar.insertBefore(button, bar.querySelector('[data-portfolio-tab="tracking"]'));
   }
-  setText('#portfolio-trades-tab', 'Activity');
   setText('#my-launches > .section-heading p:not(.eyebrow)', 'Your holdings, activity, and projects.');
   const create=$('#my-launches .projects-launch-button');if(create)create.innerHTML='Create a coin <span aria-hidden="true">↗</span>';
   setText('#watchlist-heading', 'Following');

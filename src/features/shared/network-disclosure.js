@@ -13,15 +13,4 @@ export function mountNetworkDisclosure({ cluster, readOnly }, document = globalT
     badge.textContent = copy.label; badge.title = copy.detail; badge.setAttribute('aria-label',`${copy.label}. ${copy.detail}`);
     document.querySelector('.top-actions')?.prepend(badge);
   }
-  if (!document.getElementById('network-and-rewards-help')) {
-    const help = document.createElement('section'); help.id = 'network-and-rewards-help'; help.className = 'panel network-rewards-help';
-    const heading = document.createElement('h2'); heading.textContent = 'Network, rewards and promotion';
-    const body = document.createElement('p');
-    body.textContent = `${copy.label}. ${copy.detail} Allocated rewards are accounting entries. Claimable rewards require eligibility and available funding. Paid rewards require a finalized transaction receipt. Promoted placement is not an endorsement.`;
-    const brand = document.createElement('p');
-    brand.textContent = globalThis.location?.hostname === 'funded.vip'
-      ? 'You are viewing the richpad.fun product at funded.vip. Verify the domain and token mint before connecting a wallet.'
-      : 'richpad.fun is the product name shown here. Verify the domain and token mint before connecting a wallet.';
-    help.append(heading,body,brand); document.getElementById('profile')?.append(help);
-  }
 }

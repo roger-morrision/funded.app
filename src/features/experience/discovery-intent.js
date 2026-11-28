@@ -4,7 +4,7 @@ export function validReviewAmount(value) {
   return /^\d+(?:\.\d{1,9})?$/.test(String(value)) && Number(value) > 0 && Number(value) <= 100;
 }
 export function initializeDiscoveryIntent(app) {
-  mountQuickBuyMenus(document); mountQuickBuySettings(document);
+  mountQuickBuyMenus(document, app); mountQuickBuySettings(document);
   // New quick-buy amounts show on cards and tables straight away.
   globalThis.addEventListener('funded:quick-buy-presets', () => { app.renderExploreAssets?.({ force: true }); app.renderHomeLaunchBoard?.(); });
   let amount = '0.1';

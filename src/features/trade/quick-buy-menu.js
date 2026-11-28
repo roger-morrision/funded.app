@@ -3,7 +3,7 @@ import { readQuickBuyPresets, saveQuickBuyPresets, resetQuickBuyPresets, DEFAULT
 // Table "Buy" buttons open a small menu of the saved quick-buy amounts. The menu
 // is fixed-positioned so a scrolling table cannot clip it; its links are the same
 // review links coin cards use; choosing one navigates to the trade review.
-export function mountQuickBuyMenus(document = globalThis.document) {
+export function mountQuickBuyMenus(document = globalThis.document, app = null) {
   if (document.documentElement.dataset.quickBuyMenus) return;
   document.documentElement.dataset.quickBuyMenus = 'true';
   let open = null;
@@ -37,6 +37,14 @@ export function mountQuickBuyMenus(document = globalThis.document) {
       menu.querySelector('a')?.focus({preventScroll:true});
       return;
     }
+    const option = event.target.closest?.('[data-quick-buy-menu] a[data-review-amount]');
+    if (option && app) {
+      event.preventDefault();
+      const host = option.closest('.quick-buy-menu-host');
+      close();
+      void import('./quick-buy.js').then(({ quickBuy }) => quickBuy(app, { mint: option.dataset.reviewBuy, amountSol: option.dataset.reviewAmount, symbol: option.dataset.symbol, dexId: option.dataset.dex, quoteMint: option.dataset.quote, button: host?.querySelector('[data-quick-buy-toggle]') }));
+      return;
+    }
     if (open && !open.menu.contains(event.target)) close();
     else if (open && event.target.closest?.('a')) setTimeout(() => close(), 0);
   });
@@ -62,7 +70,7 @@ export function mountQuickBuySettings(document = globalThis.document) {
   form.id = 'quick-buy-settings'; form.className = 'quick-buy-settings panel';
   form.setAttribute('aria-labelledby', 'quick-buy-settings-title');
   const fields = [0, 1, 2].map(index => `<label>Amount ${index + 1}<span class="quick-buy-input"><input name="amount${index}" inputmode="decimal" autocomplete="off" required pattern="\\d+(\\.\\d{1,4})?" aria-describedby="quick-buy-settings-help"><b>SOL</b></span></label>`).join('');
-  form.innerHTML = `<h2 id="quick-buy-settings-title">Quick buy</h2><p id="quick-buy-settings-help">The amounts on coin cards and in the Buy menu. Choosing an amount opens the token page to review a fresh quote. You approve a transaction separately in your wallet.</p><div class="quick-buy-fields">${fields}</div><div class="quick-buy-actions"><button type="submit" class="primary-button">Save amounts</button><button type="button" class="secondary-button" data-quick-buy-reset>Reset to ${DEFAULT_QUICK_BUY.join(' / ')} SOL</button></div><p class="quick-buy-status" role="status" aria-live="polite"></p>`;
+  form.innerHTML = `<h2 id="quick-buy-settings-title">Quick buy</h2><p id="quick-buy-settings-help">The amounts on coin cards and in the Buy menu. Choosing an amount buys it directly after you approve in your wallet.</p><div class="quick-buy-fields">${fields}</div><div class="quick-buy-actions"><button type="submit" class="primary-button">Save amounts</button><button type="button" class="secondary-button" data-quick-buy-reset>Reset to ${DEFAULT_QUICK_BUY.join(' / ')} SOL</button></div><p class="quick-buy-status" role="status" aria-live="polite"></p>`;
   const status = form.querySelector('.quick-buy-status');
   const fill = values => values.forEach((value, index) => { form.elements[`amount${index}`].value = value; });
   fill(readQuickBuyPresets());

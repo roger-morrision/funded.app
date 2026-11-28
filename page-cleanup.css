@@ -195,3 +195,5 @@ body.page-route-coin .coin-hero-card:is([data-launch-tier="standard"],[data-laun
   #explore .explore-tabs button { padding-inline: 8px; }
   #explore .explore-tools .explore-control-bar .product-sort { flex-basis: 100%; }
 }
+/* Home hides the global preview status drawer. */
+body.page-route-overview .preview-status-drawer { display: none !important; }

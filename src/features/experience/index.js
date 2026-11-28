@@ -1,6 +1,5 @@
 import { installRouteFeatures } from '../../lib/route-features.js';
 import { mountMetricMotion } from './metric-motion.js';
-import { mountGetStarted } from './get-started.js';
 import { mountCompactExploreControls } from '../explore/compact-controls.js';
 import { mountProfileLayout } from '../workspace/profile-layout.js';
 import { mountGrowthFeatures } from '../growth/index.js';
@@ -67,7 +66,6 @@ export function initializeProductFlows(app) {
     mountFlowDiagnostics();
     mountJourneySupport();
     mountExploreReturn();
-    mountGetStarted(app);
     mountCompactExploreControls();
     mountProfileLayout();
     mountGrowthFeatures(app);

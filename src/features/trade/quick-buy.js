@@ -1,6 +1,9 @@
 import { refreshServiceFees, appTradeBps, appTradeRecipient } from '../fees/service-fees-client.js';
 import { assertTradeLimits } from '../experience/trade-preferences.js';
 import { recordTradeRecovery } from '../experience/trade-recovery-store.js';
+import { buyRequiredQuoteUnits, hasBuyQuoteBalance } from '../../../trade-spend-guard.js';
+import { ownerMintParsedAccounts } from '../shared/owner-mint-accounts.js';
+const WSOL = 'So11111111111111111111111111111111111111112';
 
 // Quick buy from a token card: builds the same route as the trade panel (direct
 // Pump curve or Jupiter, with the app fee and transaction checks) and opens the
@@ -23,18 +26,27 @@ export async function quickBuy(app, { mint, amountSol, symbol = '', dexId = '', 
     const lazy = await import('./lazy-trading.js');
     if (dexId) lazy.setTradeVenueHint?.(mint, dexId);
     if (quoteMint) lazy.setTradeQuoteHint?.(mint, quoteMint);
-    if (app.APP_CLUSTER === 'devnet' && lazy.isTokenPaired(mint))
-      throw new Error('This coin trades against its paired token. Open its token page to review the paired-token amount and fee.');
     const connection = app.connection || (await app.getSolana(), app.connection);
     // Same default slippage as the trade panel, checked against the saved slippage cap.
     const slippagePercent = 1;
     assertTradeLimits({ slippagePercent });
-    const balance = await connection.getBalance(session.provider.publicKey, 'confirmed');
-    const needed = Math.ceil(Number(amountSol) * (1 + slippagePercent / 100 + appTradeBps(app) / 10_000) * 1e9) + 5_000_000;
-    if (balance < needed) throw new Error(`Insufficient SOL: this buy needs up to ${(needed / 1e9).toFixed(4)} SOL; the wallet has ${(balance / 1e9).toFixed(4)} SOL.`);
     const common = { connection, provider: session.provider, side: 'buy', mint, user: session.provider.publicKey, amount: String(amountSol), slippagePercent,
       feeOwner: appTradeRecipient(app), feeBps: appTradeBps(app) };
     const trade = await lazy.buildTradeTransaction(common);
+    const balance = await connection.getBalance(session.provider.publicKey, 'confirmed');
+    if (trade.quoteMint && trade.quoteMint !== WSOL) {
+      const { PublicKey } = await app.getSolana();
+      const accounts = await ownerMintParsedAccounts(connection, session.provider.publicKey, new PublicKey(trade.quoteMint), 'confirmed');
+      const quoteRaw = accounts.value.reduce((total, row) => total + BigInt(row.account.data.parsed.info.tokenAmount.amount), 0n);
+      const spendInputs = { amount: String(amountSol), quoteDecimals: trade.quoteDecimals, slippagePercent, feeBps: appTradeBps(app), trade };
+      if (!hasBuyQuoteBalance({ quoteRaw, solLamports: balance }, spendInputs)) {
+        const needed = buyRequiredQuoteUnits(spendInputs);
+        throw new Error(`Insufficient ${trade.quoteSymbol}: this buy needs up to ${needed == null ? '—' : (Number(needed) / 10 ** trade.quoteDecimals).toFixed(trade.quoteDecimals)} ${trade.quoteSymbol} plus SOL for network/account costs.`);
+      }
+    } else {
+      const needed = Math.ceil(Number(amountSol) * (1 + slippagePercent / 100 + appTradeBps(app) / 10_000) * 1e9) + 5_000_000;
+      if (balance < needed) throw new Error(`Insufficient SOL: this buy needs up to ${(needed / 1e9).toFixed(4)} SOL; the wallet has ${(balance / 1e9).toFixed(4)} SOL.`);
+    }
     setLabel('Approve in wallet…');
     let pending = null;
     const result = await lazy.submitTrade({ ...common, preparedTrade: trade, tokenSymbol: symbol, tokenName: '',
@@ -45,7 +57,7 @@ export async function quickBuy(app, { mint, amountSol, symbol = '', dexId = '', 
       },
       onStatus: () => {} });
     if (pending) recordTradeRecovery({ ...pending, state: 'verified', broadcastUncertain: false });
-    app.showToast?.(`Bought ${ticker} with ${amountSol} SOL. Confirmed on Solana.`);
+    app.showToast?.(`Bought ${ticker} with ${amountSol} ${trade.quoteSymbol || 'SOL'}. Confirmed on Solana.`);
     void app.refreshWalletInfo?.(); void app.refreshPortfolioHoldings?.();
     // Offer a call right after a confirmed buy, as on the token page.
     void import('../callouts/post-buy-call.js').then(module => module.showPostBuyCall({ mint, symbol, app })).catch(() => {});

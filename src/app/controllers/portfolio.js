@@ -240,7 +240,7 @@ export function createPortfolioController(appState) {
     share.disabled = false; share.click();
   });
   globalThis.addEventListener?.('funded:token-identities', () => {
-    if (identityRender || !document.querySelector('#portfolio-trade-rows')?.isConnected) return;
+    if (identityRender || !document.querySelector('#portfolio-holding-rows')?.isConnected) return;
     identityRender = setTimeout(() => { identityRender = null; renderPortfolio(); if (getWalletDetailAddress()) renderWalletDetail(); }, 150);
   });
   function renderPortfolio(){
