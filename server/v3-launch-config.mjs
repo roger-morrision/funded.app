@@ -16,7 +16,7 @@ import {createMainnetLaunchReadiness} from './mainnet-launch-readiness.mjs';
 // 2026-11-19: the router rebuilt from commit ae6fb256 and upgraded in
 // place (AGENCY_REVIEWED_BINARY; slot 523842644). Devnet only.
 export const PROTECTED_V3_PROGRAM_DATA_SHA256 =
-  '760d0d9e92ba6ceef7aca824429d30e5669c61d3b36114b0955f93f255ce4a65';
+  '7b8902eca0831bab6b2be0720c7aeb0b2f6d9e639cabe9bee521e39c544baa36';
 export const V3_BENEFICIARY_ROUTING_ON_CHAIN_ENFORCED = true;
 export const V3_BENEFICIARY_RELEASE_BLOCKER =
   'Protected V3 beneficiary rules require the exact reviewed Devnet program bytes';
