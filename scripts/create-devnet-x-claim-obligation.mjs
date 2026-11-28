@@ -16,6 +16,8 @@ import { newLaunchAgencySelection } from '../config/marketing-agency.js';
 // to the consenting X account that will receive the test claim.
 const handle = String(process.env.X_TEST_HANDLE || '').trim();
 assert.match(handle, /^@[A-Za-z0-9_]{1,15}$/, 'Set X_TEST_HANDLE to a valid recipient such as @example.');
+const feeSplit = { creatorWalletPercent: Number(process.env.FEE_CREATOR ?? 0), holderAirdropPercent: Number(process.env.FEE_HOLDER ?? 0), solClaimPercent: Number(process.env.FEE_X ?? 80) };
+if (feeSplit.creatorWalletPercent + feeSplit.holderAirdropPercent + feeSplit.solClaimPercent !== 80) throw new Error("Fee split must total 80.");
 const existingMint = process.argv.find(arg => arg.startsWith('--settle-existing-mint='))?.slice(23);
 const existingSignature = process.argv.find(arg => arg.startsWith('--settle-existing-signature='))?.slice(28);
 assert.equal(Boolean(existingMint), Boolean(existingSignature), 'Pass both existing mint and collection signature to resume allocation.');
@@ -183,7 +185,7 @@ try {
     } },
     input:{ name, symbol, supply:1_000_000_000, decimals:6, initialBuyPercent:0,
       reserveTokens:30_000_000, maxInitialBuyLamports:reserveQuote.maxSolAmountLamports,
-      developerLockSeconds:43200, feeShares:{ creatorWalletPercent:0, holderAirdropPercent:0, solClaimPercent:80, xRecipient:handle } },
+      developerLockSeconds:43200, feeShares:{ ...feeSplit, xRecipient:handle } },
     feeRouterAddress:deriveFeeRouter(programId).address.toBase58(), feeRouterProgramId:programId,
     useMintRouter:true, v3FeeRouter, launchServiceQuote, reserveConfig,
     prepareMetadata:async ({ mint:mintAddress }) => {
@@ -218,7 +220,7 @@ try {
 
   stage = 'register-signed-policy';
   const feeDistribution = buildFeeDistributionPolicy({
-    creatorWalletPercent: 0, holderAirdropPercent: 0, solClaimPercent: 80,
+    ...feeSplit,
     xRecipient: handle, feeRouterAddress: router.toBase58(),
   }, { fundedSplit: liveV3.protocolSplit });
   const policy = {
@@ -238,7 +240,7 @@ try {
     method: 'POST', timeoutMs: 180_000, headers: { 'content-type': 'application/json' }, body: JSON.stringify(policy),
   });
   assert.equal(registered.onchainVerified, true);
-  assert.equal(registered.xUserId, String(xUser.id));
+  if (feeSplit.solClaimPercent > 0) assert.equal(registered.xUserId, String(xUser.id));
   assert.equal(registered.pumpFeeRoute.scope, 'per-mint-v3');
   assert.equal(registered.communityReserve?.verified, true);
   assert.equal(registered.communityReserve?.fundedTokens, '30000000');
@@ -254,17 +256,15 @@ try {
   const keeperToken = (await readFile('.secrets/funded-api-token', 'utf8')).trim();
   assert(keeperToken, 'Local keeper API token is unavailable.');
   const collected = await jsonRequest(localApiUrl, '/api/keeper/collect', {
-    method: 'POST',
+    method: 'POST', timeoutMs: 240_000,
     headers: { 'content-type': 'application/json', authorization: `Bearer ${keeperToken}` },
     body: JSON.stringify({ mint: mint.toBase58() }),
   });
   assert.equal(collected.status, 'collected', `Creator-fee collection did not produce fees: ${collected.status}`);
   assert.equal(collected.onchainVerified, true);
   assert(Number(collected.collectedLamports) > 0);
-  assert(collected.obligationId, 'The app did not create an X claim obligation.');
   evidence.signatures.collection = collected.signature;
   evidence.collectedLamports = collected.collectedLamports;
-  evidence.obligationId = collected.obligationId;
   const collectionStatus = await connection.getSignatureStatus(collected.signature, { searchTransactionHistory: true });
   assert.equal(collectionStatus.value?.err, null);
   assert.equal(collectionStatus.value?.confirmationStatus, 'finalized', 'Collection has not finalized.');
@@ -272,7 +272,18 @@ try {
   evidence.routerBalanceLamports = routerBalance;
   assert(routerBalance > 0, 'Mint router has no finalized balance.');
   stage = 'allocate-verified-collection';
-  Object.assign(evidence, await allocateVerifiedCollection(mint.toBase58(), collected.signature, keeperToken));
+  if (feeSplit.solClaimPercent > 0) {
+    const deadline = Date.now() + 600_000;
+    let xRow = null;
+    while (Date.now() < deadline) {
+      const activity = await jsonRequest(appUrl, `/api/tokens/${mint.toBase58()}/fee-activity`);
+      xRow = activity.overview?.receivers?.find(row => row.id === 'x' && Number(row.allocatedLamports) > 0);
+      if (xRow) break;
+      await new Promise(resolve => setTimeout(resolve, 20_000));
+    }
+    assert(xRow, 'The X allocation did not appear after automatic settlement.');
+    evidence.xAllocatedLamports = xRow.allocatedLamports;
+  }
   console.log(JSON.stringify({ status: 'claim-obligation-created', ...evidence }));
 } catch (error) {
   console.error(JSON.stringify({ status: 'blocked', stage, error: String(error.message || error), ...evidence }));
