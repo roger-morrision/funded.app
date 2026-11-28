@@ -1,16 +1,38 @@
 import { mkdir, open, readFile, rename, unlink, stat, lstat } from 'node:fs/promises';
+import { unlinkSync } from 'node:fs';
+import { hostname } from 'node:os';
 import { dirname, resolve } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 import {fenceRewardLedgerDirectory,rewardStoreFailure} from './reward-store-durability.mjs';
 
 const activeTransactions=new Set();
+// Lock files this process currently holds. Removed on process exit so a clean
+// shutdown cannot leave a lock behind; a failed close is dropped from this set.
+const heldLockPaths=new Set();
+process.once('exit',()=>{for(const lockPath of heldLockPaths){try{unlinkSync(lockPath);}catch{}}});
 const writeQueues=new Map();
 let draining=false;
 // A mutator may return this only when it made no change to the locked state.
 // This avoids encoding the entire ledger for a proven read-only recovery
 // outcome while retaining the lock, cleanup and directory durability fence.
 export const REWARD_LEDGER_UNCHANGED=Symbol('reward-ledger-unchanged');
+// Retries transient unlink failures. A lock that still cannot be removed is
+// reported with its error code so the leaked marker is attributable.
+async function releaseLockFile(lockPath) {
+  let last;
+  for (let attempt = 1; attempt <= 5; attempt++) {
+    try { await unlink(lockPath); heldLockPaths.delete(lockPath); return { ok: true }; }
+    catch (error) {
+      if (error.code === 'ENOENT') { heldLockPaths.delete(lockPath); return { ok: true }; }
+      last = error;
+      await delay(100 * attempt);
+    }
+  }
+  console.error(JSON.stringify({ event: 'reward-ledger-lock-release-failed', code: last?.code ?? null, attempts: 5, host: hostname(), pid: process.pid }));
+  return { ok: false, error: last };
+}
+
 export async function drainAutomaticRewardTransactions() {
   draining=true;
   const results=await Promise.allSettled([...activeTransactions]);
@@ -39,7 +61,14 @@ export function createAutomaticRewardStore(path) {
   const project=keys=>projectWith(state=>structuredClone(Object.fromEntries(keys.map(key=>[key,state[key]]))));
   async function acquireLock() {
     for (let attempt = 0; attempt < 40; attempt++) {
-      try { return await open(`${path}.lock`, 'wx'); }
+      try {
+        const handle = await open(`${path}.lock`, 'wx');
+        heldLockPaths.add(`${path}.lock`);
+        // Owner record: a leaked lock must name the process that wrote it.
+        try { await handle.writeFile(`pid=${process.pid} host=${hostname()} startedAt=${new Date().toISOString()}
+`); } catch {}
+        return handle;
+      }
       catch (error) {
         if (error.code !== 'EEXIST' || attempt === 39) throw error;
         await delay(50);
@@ -90,7 +119,8 @@ export function createAutomaticRewardStore(path) {
     try { await unlink(temp); } catch(error){if(error.code!=='ENOENT')errors.push(error);}
     let closed=false;try{await lock.close();closed=true;}catch(error){errors.push(error);}
     // A failed close retains the crash marker for investigation, as before.
-    if(closed)try{await unlink(`${path}.lock`);}catch(error){errors.push(error);}
+    if(closed){const released=await releaseLockFile(`${path}.lock`);if(!released.ok)errors.push(released.error);}
+    else heldLockPaths.delete(`${path}.lock`);
     // Include no-ops, cleanup and same-filesystem ancestor creation. The promise
     // is not a successful commit until this completes; never undo a visible
     // journal or authorize another financial attempt after a fence failure.
