@@ -126,16 +126,23 @@ export function createPageDelivery({ staticRoot, store, solanaCluster, respond, 
     if (readRequest && /^\/welcome\/?$/.test(url.pathname)) return await serveStatic('/welcome.html', res);
     if (readRequest && (url.pathname === adminPagePath || url.pathname === `${adminPagePath}/`)) return await serveStatic('/admin.html', res);
     if (readRequest && (url.pathname === feePagePath || url.pathname === `${feePagePath}/`)) return await serveStatic('/fee-withdrawals.html', res);
-    if (readRequest && ['/', '/explore', '/explore/'].includes(url.pathname)) {
-      // The public home HTML is the same for every visitor: rebuild it at most every 10 s.
-      if (!homeHtml || Date.now() - homeHtml.at > 10_000) {
-        const [template, launches] = await Promise.all([readTemplate(), recentLaunches()]);
-        homeHtml = { at: Date.now(), html: publicDiscoveryHtml(template, launches, solanaCluster) };
-      }
-      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' });
-      return end(res, homeHtml.html);
-    }
-    if (readRequest && isAppPagePath(url.pathname)) return await serveStatic('/', res);
+    if (readRequest && ['/'].includes(url.pathname)) {
+              // The public home HTML is the same for every visitor: rebuild it at most every 10 s.
+              if (!homeHtml || Date.now() - homeHtml.at > 10_000) {
+                const [template, launches] = await Promise.all([readTemplate(), recentLaunches()]);
+                homeHtml = { at: Date.now(), html: publicDiscoveryHtml(template, launches, solanaCluster) };
+              }
+              res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' });
+              return end(res, homeHtml.html);
+            }
+            // Explore route serves the SPA (index.html) - client-side routing handles explore views
+                    if (readRequest && ['/explore', '/explore/'].includes(url.pathname)) {
+                      const template = await readTemplate();
+                      const exploreTemplate = template.replace('page-route-overview', 'page-route-explore');
+                      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' });
+                      return end(res, exploreTemplate);
+                    }
+            if (readRequest && isAppPagePath(url.pathname)) return await serveStatic('/', res);
     if (readRequest && !url.pathname.startsWith('/api/')) return await serveStatic(url.pathname, res);
     return false;
   }

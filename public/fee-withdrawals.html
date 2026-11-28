@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="robots" content="noindex,nofollow" />
+  <title>Fee Withdrawals · richpad.fun</title>
+  <link rel="icon" href="/assets/favicon-cdR2HNyw.svg" />
+
+  <script type="module" crossorigin src="/assets/fee-withdrawals-DQx3wJ1k.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/rolldown-runtime-BCiCTKAo.js">
+  <link rel="modulepreload" crossorigin href="/assets/modulepreload-polyfill-BCx2JXrw.js">
+  <link rel="modulepreload" crossorigin href="/assets/left-navigation-Dpzkq-4_.js">
+  <link rel="modulepreload" crossorigin href="/assets/ieee754-C4HwXvbR.js">
+  <link rel="modulepreload" crossorigin href="/assets/buffer-polyfill-1zAIC9LU.js">
+  <link rel="modulepreload" crossorigin href="/assets/preload-helper-B2qGNpxG.js">
+  <link rel="modulepreload" crossorigin href="/assets/ui-icons-BG672gSI.js">
+  <link rel="stylesheet" crossorigin href="/assets/left-navigation-D4yxcDuX.css">
+  <link rel="stylesheet" crossorigin href="/assets/fee-withdrawals-CNZOgA2t.css">
+</head><body class="page-route page-route-fee-withdrawals">
+  <a class="admin-skip-link" href="#main-content">Skip to content</a>
+  <aside id="sidebar" class="sidebar admin-navigation" aria-label="Site navigation">
+    <div class="brand-row"><a class="brand" href="/" aria-label="richpad.fun home"><span class="brand-mark"><img src="/richpad-mark.svg" width="32" height="32" alt="" /></span><span>richpad<span class="brand-dot">.</span>fun</span></a><button id="close-menu" type="button" aria-label="Close menu">×</button></div>
+    <nav class="primary-nav" aria-label="Primary navigation">
+      <a class="nav-item" href="/#overview"><span class="nav-icon" data-icon="home" aria-hidden="true"></span>Home</a>
+      <a class="nav-item" href="/#explore"><span class="nav-icon" data-icon="explore" aria-hidden="true"></span>Explore</a>
+      <a class="nav-item" href="/#launch"><span class="nav-icon" data-icon="launch" aria-hidden="true"></span>Create</a>
+      <a class="nav-item" href="/#my-launches"><span class="nav-icon" data-icon="portfolio" aria-hidden="true"></span>Portfolio</a>
+      <a class="nav-item" href="/#payments"><span class="nav-icon" data-icon="rewards" aria-hidden="true"></span>Rewards</a>
+      <a class="nav-item active" href="/fee-withdrawals" aria-current="page"><span class="nav-icon" data-icon="analytics" aria-hidden="true"></span>Fee Withdrawals</a>
+    </nav>
+  </aside>
+  <button id="menu-backdrop" class="menu-backdrop" type="button" aria-label="Close menu" hidden></button>
+  <main class="main-content" id="main-content" tabindex="-1">
+    <header class="top"><button id="open-menu" type="button" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">☰</button><span class="badge">DEVNET FEE WITHDRAWALS</span><a href="/">Back to app ↗</a></header>
+    <div class="page-title"><div><p class="eyebrow">Operations workspace</p><h1>Fee Withdrawals</h1><p>Withdraw collected fees from launch mint vaults to designated recipient accounts.</p></div><span id="network">Solana Devnet</span></div>
+    <div id="message" role="status" aria-live="polite"></div>
+    <section class="panel" id="withdrawals-panel">
+      <div class="section-head"><div><h2>Pending fee withdrawals</h2><p>Mint vaults with accumulated fees ready for withdrawal. Use the admin wallet to execute withdrawals.</p></div></div>
+      <div id="withdrawals-list" role="region" aria-label="Pending withdrawals" tabindex="0"></div>
+    </section>
+    <section class="panel" id="withdrawal-form-panel" hidden>
+      <div class="section-head"><div><h2>Execute withdrawal</h2><p>Submit a withdrawal transaction for the selected mint vault.</p></div></div>
+      <form id="withdrawal-form">
+        <input type="hidden" id="withdrawal-mint" name="mint" />
+        <div class="fee-fields">
+          <label>Currency mint<input name="currencyMint" type="text" required placeholder="Currency mint address" /></label>
+          <label>Receiver ATA<input name="receiverAta" type="text" required placeholder="Associated token account for fee recipient" /></label>
+        </div>
+        <div class="form-foot"><button type="submit">Submit withdrawal</button></div>
+      </form>
+    </section>
+    <div class="links"><a href="/#launch">Launch workflow ↗</a><a href="/#payments">Claims ↗</a><a href="/#buybacks">Buyback ↗</a><a href="/#analytics-detail">Analytics ↗</a></div>
+  </main>
+</body></html>
