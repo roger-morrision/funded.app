@@ -1,0 +1,35 @@
+import { defineFlow, FlowScheduledError } from '../flow.mjs';
+import { FLOW_BUDGETS_LAMPORTS } from '../budget.mjs';
+import { feeActivity, sumAllocated, sumCollected, assertPaidWithinAllocation, targetMint, hasEnv } from './common.mjs';
+
+const POLL_MS = 20_000;
+const POLL_ATTEMPTS = 3;
+
+export default defineFlow({
+  id: 'collect-and-settle', status: 'complete', needs: ['FUNDED_E2E_API_TOKEN_FILE', 'traded mint'],
+  budgetLamports: FLOW_BUDGETS_LAMPORTS['collect-and-settle'],
+  steps: ['POST /api/keeper/collect for the mint', 'Confirm the collection finalized on chain',
+    'Poll public fee-activity at most 60s for the automatic settlement', 'Verify the sum of receiver allocations equals the collected total'],
+  pre: async ctx => [hasEnv(ctx, 'FUNDED_E2E_API_TOKEN_FILE')],
+  async run(ctx) {
+    const mint = targetMint(ctx);
+    const r = await ctx.api.post('/api/keeper/collect', { mint }, { auth: true, timeout: 240_000 });
+    if (!r.ok || r.data.status !== 'collected' || r.data.onchainVerified !== true || !(Number(r.data.collectedLamports) > 0))
+      throw new Error(`Collection did not produce verified fees (HTTP ${r.status}, ${r.data?.status}).`);
+    const status = await ctx.chain.connection.getSignatureStatus(r.data.signature, { searchTransactionHistory: true });
+    if (status.value?.confirmationStatus !== 'finalized' || status.value.err) throw new Error('Collection is not finalized.');
+    return { mint, signature: r.data.signature, collected: BigInt(r.data.collectedLamports) };
+  },
+  async verify(ctx, r) {
+    let activity;
+    for (let attempt = 0; attempt < POLL_ATTEMPTS; attempt += 1) {
+      activity = await feeActivity(ctx, r.mint);
+      if (sumAllocated(activity) >= r.collected) break;
+      if (attempt < POLL_ATTEMPTS - 1) await new Promise(resolve => setTimeout(resolve, POLL_MS));
+    }
+    if (sumAllocated(activity) < r.collected) throw new FlowScheduledError('Settlement not visible yet; re-check fee-activity later.');
+    assertPaidWithinAllocation(activity);
+    if (sumAllocated(activity) !== sumCollected(activity)) throw new Error('Allocations do not reconcile to collections.');
+    return { signature: r.signature, collected: String(r.collected), allocated: String(sumAllocated(activity)) };
+  },
+});
