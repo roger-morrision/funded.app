@@ -71,7 +71,10 @@ export function decodeAgencyConfigV3(account,program){
   return{protocolUnits,promotionRecipient:recipient.toBase58(),revision:String(revision),bump,rules:decodeAgencyRules(data,77)};
 }
 export function decodeAgencyPolicyV3(account,{programId,mint,creator,initialAuthority,protocolUnits:expectedUnits,shares,selectedAgents,credited=null}){
-  const data=ownedBytes(account,programId,'MintAgencyPolicyV3',[383,423]),identity=deriveAgencyPolicyV3(programId,mint);
+  // Current HEAD allocates 8+INIT_SPACE(615)+RULES_LEN(40)=663 bytes with rules at 623; older
+  // deployments used 423 bytes with rules at 383. Both layouts share every field before byte 383.
+  const data=ownedBytes(account,programId,'MintAgencyPolicyV3',[423,663]),identity=deriveAgencyPolicyV3(programId,mint);
+  const rulesBase=data.length===663?623:383;
   if(!data.subarray(8,40).equals(key(mint).toBuffer())||!data.subarray(40,72).equals(key(creator).toBuffer())
     ||!data.subarray(72,104).equals(key(initialAuthority).toBuffer())||data[382]!==identity.bump)throw new Error('Agency mint identity differs.');
   const protocolUnits=Array.from({length:7},(_,n)=>data.readUInt32LE(104+n*4)),settledLamports=data.readBigUInt64LE(132);
@@ -93,7 +96,7 @@ export function decodeAgencyPolicyV3(account,{programId,mint,creator,initialAuth
     ||[1,2].some(n=>Boolean(completedMask&(1<<n))!==(agentSpent[n]>0n)))throw new Error('Agency immutable rates, selections or released counters differ.');
   return{...identity,verified:true,reason:'verified',agencyPolicy:true,protectedPolicy:true,protocolUnits,settledLamports,
     paidLamports,withdrawnLamports,directedUnits,directedReleased,selectedMask,agentSpent,agentTargets,completedMask,
-    lastPromotionAt,promotionSequence,promotionRecipient,configRevision,rules:decodeAgencyRules(data,383)};
+    lastPromotionAt,promotionSequence,promotionRecipient,configRevision,rules:decodeAgencyRules(data,rulesBase)};
 }
 export function decodeAgencyClaimV3(account,{programId,mint,claimId,expectedLamports}){
   const data=ownedBytes(account,programId,'MintAgencyClaimV3',152),amount=agencyU64(expectedLamports,{positive:true});
