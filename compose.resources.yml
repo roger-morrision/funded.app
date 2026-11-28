@@ -4,8 +4,12 @@ services:
     cpus: 0.75
     # The combined HTTP/background service exceeded 512 MiB on Devnet.
     # This is separate from the isolated payout worker's 512 MiB test budget.
-    mem_limit: 1g
-    memswap_limit: 1g
+    # 2026-11-28: at today's Devnet launch volume the live set sat at ~80-90%
+    # of a 1g cap, forcing near-continuous major GC (CPU pegged at the 0.75
+    # quota) and starving the event loop; v3-buyback POST handling stalled
+    # past the buyback-worker's own 90s client timeout. Raised for headroom.
+    mem_limit: 2g
+    memswap_limit: 2g
   db:
     cpus: 0.50
     mem_limit: 384m
