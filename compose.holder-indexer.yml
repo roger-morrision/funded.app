@@ -13,7 +13,8 @@ services:
     security_opt: [no-new-privileges:true]
     tmpfs: [/tmp]
     cpus: 0.25
-    mem_limit: 256m
+    mem_limit: 1g
+    memswap_limit: 1g
     stop_grace_period: 30s
     command: [node, scripts/run-holder-indexer.mjs]
     environment:
