@@ -1,3 +1,4 @@
+import {parseRpcJson} from './rpc-json.mjs';
 import http from 'node:http';
 import https from 'node:https';
 import {PublicKey} from '@solana/web3.js';
@@ -29,7 +30,7 @@ export function createRpcUpstreamTransport(upstreamUrl,{timeoutMs=12000,maxRespo
       response.on('data',chunk=>{size+=chunk.length;if(size>maxResponseBytes)response.destroy(Error('RPC response too large'));else chunks.push(chunk);});
       response.once('error',reject);response.once('end',()=>{
         const text=Buffer.concat(chunks).toString('utf8');
-        let body;try{body=JSON.parse(text);}catch{body=text.slice(0,1000);}
+        let body;try{body=parseRpcJson(text);}catch{body=text.slice(0,1000);}
         resolve({status:response.statusCode,headers:response.headers,body});
       });
     });

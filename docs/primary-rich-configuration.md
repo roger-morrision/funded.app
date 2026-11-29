@@ -48,7 +48,7 @@ The release manifest's `fundedMint` and `fundedPool` identify initial production
 
 ## Payout limits
 
-Verified creator, X and referral disbursements, reward-vault funding, reward commitments and user reward payouts do not consume an arbitrary shared daily SOL cap. Entitlement checks, reserve solvency, immutable recipients, proof verification, replay protection and the protocol pause remain. New Mainnet reward cycles retain the 24-hour guardian review delay.
+Verified creator, X and referral disbursements, reward-vault funding, reward commitments and user reward payouts do not consume an arbitrary shared daily SOL cap. Entitlement checks, reserve solvency, immutable recipients, proof verification, replay protection and the protocol pause remain. New Mainnet reward cycles have a 1-hour guardian review delay, confirmed by the owner on 2026-11-29; the app adds a 15-minute planning margin.
 
 Operations withdrawals, agency promotions and buybacks still share the administrative SOL spending cap. The independent buyback signer also retains its own order and daily limits. A guardian can pause; only the upgrade owner can unpause or change the cap.
 
