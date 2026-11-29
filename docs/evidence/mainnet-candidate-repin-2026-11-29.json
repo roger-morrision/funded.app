@@ -114,6 +114,12 @@
       "scope": "435source/2b077ELF",
       "finding": "One signer was incorrectly required to be both creator and current global operator.",
       "state": "two-role correction committed; compiled verification pending"
+    },
+    {
+      "id": "nonzero-pump-creator-compatibility",
+      "scope": "Selected 58Xq pool at finalized slot 475335271 and the prior zero-only schemas",
+      "finding": "The selected pool has a nonzero coin_creator. The zero-only restriction rejects its normal creator-fee route.",
+      "state": "canonicalSDKcreatorvaultbinding committed; compiled verification pending"
     }
   ],
   "historicalCandidateProvenance": {
@@ -125,7 +131,8 @@
   "correctionCommits": {
     "poolSchema": "ee21f186",
     "creatorOperatorConsent": "7c759488",
-    "carryAccounting": "493aa3ca"
+    "carryAccounting": "493aa3ca",
+    "pumpCreatorVault": "53710a93"
   },
   "correctedCapAccountAbi": [
     "authority:read-only signer",
@@ -145,7 +152,29 @@
     "logSha256": "b5a0d83446cdddaffc0f9a077b127a6a57a83ef641bad431d7d944dd20a16d91",
     "scope": "Synthetic local accounting and security regressions; Rust execution pending."
   },
-  "pendingPolicyChoice": "Contract constants use1hour; App protocol-guard.js and existing documentation use24hours. Awaiting owner choice; neither period changed by these corrections.",
+  "pendingPolicyChoice": "Contract constants use 1 hour; protocol-guard.js and existing documentation use 24 hours. Awaiting owner choice; neither period changed by these corrections.",
   "upgradeLayoutBoundary": "New source appends mandatory account fields. Before any Devnet upgrade, live account layouts require authenticated inventory and explicit compatibility/migration evidence. Fresh Mainnet account creation does not establish existing-state upgrade compatibility.",
-  "priorIntegrationEvidenceScope": "174-case Linux integration is pinned to c5e9203c and binary2b077. It does not accept the later financial source corrections or a future ELF."
+  "priorIntegrationEvidenceScope": "174-case Linux integration is pinned to c5e9203c and binary2b077. It does not accept the later financial source corrections or a future ELF.",
+  "selectedPoolRead": {
+    "genesis": "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d",
+    "slot": 475335271,
+    "pool": "58XqWPXDGp3GfU9DAFxs8C1GJwTLdHdQhJRofAF5yWTV",
+    "owner": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+    "bytes": 301,
+    "baseMatchesSelectedMint": true,
+    "quoteMint": "So11111111111111111111111111111111111111112",
+    "coinCreatorZero": false,
+    "modeFlags": [
+      0,
+      0
+    ],
+    "creatorVaultAuthority": "6R2Cz7hfv9RC1kHjWyFtxxwtNedLX5m9suSijzDTXHwL",
+    "raw": "tmp/primary-pool-readonly-20261129.json",
+    "rawSha256": "dafb54d66f468fecce0c1b32a53423e72f747ffb71f8b441901324e42e3053bf",
+    "sdkVersion": "1.20.0",
+    "sdkDerivation": "PumpSwapPDA[creator_vault,coin_creator]",
+    "qualification": "Read-only finalized RPC observation; no transaction/financial acceptance or cryptographic bank proof."
+  },
+  "currentCompiledVerification": "https://github.com/roger-morrision/funded.app/actions/runs/46255883279",
+  "previousCorrectionHostTests": "Run 46255420421 passed pool/carry host tests for both profiles before the superseding creator fix. Run 46255883279 also passed those host tests on the latest source; compiled financial execution remains pending."
 }
