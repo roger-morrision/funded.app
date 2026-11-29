@@ -1,0 +1,27 @@
+{
+  "observedAt": "2026-11-29T16:38:01.308Z",
+  "baseRevision": "0c6f814575c3f6a4590d69e856e2a5f465f178f2",
+  "scope": "Offline generic-Connection native vault funding arithmetic; current callers are two Devnet verification scripts.",
+  "files": {
+    "server/automatic-reward-chain.mjs": "e323e9d4addcbc2af99344f3430cf3eacef313968bc9e2dd4281c1aabc2a747f",
+    "tests/security/native-vault-funding-precision.test.mjs": "b0915e7ed9e05aeeaa8b0078a7fc746ecf40eb966dc5baf6a7c7f458d57675a5"
+  },
+  "node24": {
+    "version": "24.22.3",
+    "command": "node --test tests/security/native-vault-funding-precision.test.mjs",
+    "passed": 2,
+    "failed": 0,
+    "skipped": 0,
+    "todo": 0,
+    "rawPath": "tmp/native-vault-funding-node24.stdout",
+    "rawSha256": "5c8c7d70aaca46a22da022dc7b75cf60b296a944ce96462094786d9930a106bd"
+  },
+  "reproduction": "Exact raw balances 9007199254740993 to9007199254740994 differ by1; their rounded SDK Numbers falsely subtract to2 under the old arithmetic.",
+  "correction": "Require nonnegative safe-integer starting balance before send; require safe ending balance and BigInt(after)-BigInt(before) equal positive intended lamports. An uncertain post-send result does not authorize a replacement.",
+  "limits": [
+    "Helper arithmetic tests and source review only; no network/signature/send.",
+    "No assertion that an unsafe value occurred in a live route.",
+    "Existing payout/expiry journal and financial admission behavior are unchanged.",
+    "Not Mainnet financial or release acceptance."
+  ]
+}
