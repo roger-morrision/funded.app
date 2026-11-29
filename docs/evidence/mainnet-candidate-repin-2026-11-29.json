@@ -132,7 +132,11 @@
     "poolSchema": "ee21f186",
     "creatorOperatorConsent": "7c759488",
     "carryAccounting": "493aa3ca",
-    "pumpCreatorVault": "53710a93"
+    "pumpCreatorVault": "53710a93",
+    "compiledFixtureDefaults": "07bbb6a9",
+    "sponsoredProof": "dd30c906",
+    "freshIdentityRestoration": "df556213",
+    "committedCodecFixture": "dd36ae5e"
   },
   "correctedCapAccountAbi": [
     "authority:read-only signer",
@@ -143,14 +147,14 @@
   ],
   "postCorrectionLocalSecurity": {
     "node": "24.22.3",
-    "required": 114,
-    "requiredPassed": 114,
-    "passed": 124,
+    "required": 118,
+    "requiredPassed": 118,
+    "passed": 127,
     "failed": 0,
     "skipped": 0,
-    "log": "tmp/security-carry-node24-20261129.log",
-    "logSha256": "b5a0d83446cdddaffc0f9a077b127a6a57a83ef641bad431d7d944dd20a16d91",
-    "scope": "Synthetic local accounting and security regressions; Rust execution pending."
+    "log": "tmp/security-committed-token-node24-20261129.log",
+    "logSha256": "1f6278b6dc136f6dc6f54694f4220e7e44086c7f95865b6eb780fff4242e6688",
+    "scope": "Synthetic local tests with the committed token-codec source substituted for the unrelated dirty working copy. Clean CI and compiled financial execution remain pending."
   },
   "pendingPolicyChoice": "Contract constants use 1 hour; protocol-guard.js and existing documentation use 24 hours. Awaiting owner choice; neither period changed by these corrections.",
   "upgradeLayoutBoundary": "New source appends mandatory account fields. Before any Devnet upgrade, live account layouts require authenticated inventory and explicit compatibility/migration evidence. Fresh Mainnet account creation does not establish existing-state upgrade compatibility.",
@@ -175,6 +179,7 @@
     "sdkDerivation": "PumpSwapPDA[creator_vault,coin_creator]",
     "qualification": "Read-only finalized RPC observation; no transaction/financial acceptance or cryptographic bank proof."
   },
-  "currentCompiledVerification": "https://github.com/roger-morrision/funded.app/actions/runs/46255883279",
-  "previousCorrectionHostTests": "Run 46255420421 passed pool/carry host tests for both profiles before the superseding creator fix. Run 46255883279 also passed those host tests on the latest source; compiled financial execution remains pending."
+  "currentCompiledVerification": "New clean CI required after fixture/default corrections and expected candidate pins; producer run46255883279 stopped at the now-corrected security fixture dependency.",
+  "previousCorrectionHostTests": "Run 46255420421 passed pool/carry host tests for both profiles before the superseding creator fix. Run 46255883279 also passed those host tests on the latest source; compiled financial execution remains pending.",
+  "correctedCandidateEvidence": "docs/evidence/contract-correction-freeze-2026-11-29.json"
 }

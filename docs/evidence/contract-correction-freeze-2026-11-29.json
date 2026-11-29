@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "status": "expected-reproduction-awaiting-clean-ci-and-independent-review",
+  "deployEligible": false,
+  "artifactProducer": {
+    "sourceRevision": "53710a9366f05cdfde07f9840c8998011d2b4028",
+    "contractTree": "6f5bc09e35ea77a6c765775cc23407dd97ec00fa",
+    "programSourceTree": "4ff7eda1755ed5e7596f887efebeee5d3fb7f9c7",
+    "ciRun": "https://github.com/roger-morrision/funded.app/actions/runs/46255883279",
+    "ciConclusion": "failed at a security fixture dependency; binary builds and pool/carry host tests completed",
+    "artifactId": 15308074372,
+    "githubReportedArchiveDigest": "8dc36f2e37c6d197ec022264308aec66ad5fd159b00ce70e3e8442c56f69998f"
+  },
+  "reproductionTarget": {
+    "sourceRevision": "dd36ae5eaffb66a5a7815607e73711eeb3765b0f",
+    "contractTree": "464dbdf958002b38bd612ac8f2728aa8b61c4547",
+    "programSourceTree": "4ff7eda1755ed5e7596f887efebeee5d3fb7f9c7",
+    "changesFromProducer": [
+      "contracts/funded-fee-router/programs/funded-fee-router/tests/cpi_buyback.rs",
+      "contracts/funded-fee-router/programs/funded-fee-router/tests/rich_assets.rs"
+    ],
+    "fullSourceReproductionPending": true
+  },
+  "qualification": "These are expected byte identities for a test-only successor, not an attestation that the target has already been built. CI must reproduce the clean target, pass compiled financial tests and retain actual full source provenance. No independent release review is inferred.",
+  "production": {
+    "bytes": 1143448,
+    "sha256": "2cd6addff310c1ca26a4a10418e065d5e57d0b2c2d9d214b58976e37425ba65d"
+  },
+  "variants": {
+    "devnet": {
+      "bytes": 1201248,
+      "sha256": "20cd53d24f55edeab97209b270d4849f3bcedd98c6f511d7e2f03ad067ec7a75"
+    },
+    "devnetConfigurable": {
+      "bytes": 1237776,
+      "sha256": "f25f3d51e457d433aaa258e395f1446d02b375525eb218d95d7094f0cee68b80"
+    },
+    "productionBuildCheck": {
+      "bytes": 1105920,
+      "sha256": "a4050dcad7616132df30c5e07293b5da6cd623072c3675c4361c8d104888256d"
+    }
+  },
+  "compilerSha256": "e74835c5f7b9147151f8d1970e4433a3e5c6f95fc9b1c1bcaffdb423b54678bd",
+  "buildSettings": [
+    "features=mainnet-v3-program",
+    "arch=v0",
+    "platform-tools=v1.54",
+    "opt-level=z",
+    "strip=true",
+    "locked=true"
+  ],
+  "retainedDevnetRuntimeCommitment": {
+    "bytes": 1170056,
+    "sha256": "8846d6e61644db50a941b11a8dafc9b6eb6da5c91578f6a116605ff4048d55aa"
+  },
+  "security": {
+    "node": "24.22.3",
+    "required": 118,
+    "requiredPassed": 118,
+    "passed": 127,
+    "failed": 0,
+    "skipped": 0,
+    "committedTokenModuleOverride": true,
+    "scope": "Synthetic local bank/proof and preparation tests; clean CI remains required.",
+    "log": "tmp/security-committed-token-node24-20261129.log",
+    "logSha256": "1f6278b6dc136f6dc6f54694f4220e7e44086c7f95865b6eb780fff4242e6688",
+    "tokenCodecSource": "Committed Git module from53710a93; byte-identical to the target committed module, replacing the unrelated dirty working copy only through a test import hook."
+  },
+  "pendingOwnerChoice": "1-hour contract versus 24-hour app/documented review period; question pending, no choice inferred.",
+  "mainnetActivationAuthorized": false,
+  "mainnetTransactionsSigned": 0,
+  "mainnetTransactionsSubmitted": 0,
+  "futureIdentityPreparation": {
+    "source": "docs/qa-dev-loop/automation-release-reference.json",
+    "publicChoicesRestored": true,
+    "liveConfigurationChanged": false,
+    "existingSignerReferencesRead": false,
+    "identityBoundSignerReferenceValidation": "pending"
+  },
+  "localVariantPinChecks": "All3variant byte/hash checks passed against retained artifacts; runtime commitment unchanged. Full clean-source reproduction remains pending."
+}
