@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {PublicKey} from '@solana/web3.js';
 import {TOKEN_PROGRAM_ID} from '@solana/spl-token';
 import {carriedTokenSettlement,safeTokenSettlementAmount} from '../../server/v3-token-keeper.mjs';
@@ -62,7 +63,7 @@ function proofFixture({catchup=false,legacy=false,agency=true}={}){
   };
   token(owned.routerToken,owned.router,catchup?5n:gross,(catchup?5n:gross)-allocation);
   owned.vaultTokens.slice(0,agency?8:7).forEach((account,i)=>token(account,owned.vaults[i],0n,credits[i]));
-  const claim=Buffer.alloc(144);Buffer.from(tokenDiscriminators.MintClaimRecordV3,'hex').copy(claim);claimId.copy(claim,8);mint.toBuffer().copy(claim,40);
+  const claim=Buffer.alloc(144);createHash('sha256').update('account:MintClaimRecordV3').digest().subarray(0,8).copy(claim);claimId.copy(claim,8);mint.toBuffer().copy(claim,40);
   claim.writeBigUInt64LE(gross,72);credits.slice(0,7).forEach((n,i)=>claim.writeBigUInt64LE(n,80+i*8));claim.writeBigInt64LE(BigInt(tx.blockTime),136);
   const ledger=Buffer.alloc(legacy?233:353);Buffer.from(tokenDiscriminators.MintTokenLedgerV3,'hex').copy(ledger);
   mint.toBuffer().copy(ledger,8);quote.toBuffer().copy(ledger,40);

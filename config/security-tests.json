@@ -69,8 +69,11 @@
     {
       "path": "tests/security/mainnet-settings-integration.test.mjs",
       "requiredTests": [
+        "future Mainnet preparation retains the exact human-selected public identity tuple",
+        "restored production identities do not inherit custody verification from older signer references",
         "Mainnet preparation binds existing public settings without enabling runtime writes",
         "Mainnet preparation rejects activation, signer settings, credentials and mismatched identities",
+        "tracked Mainnet deployment plan contains references rather than provider credentials",
         "Mainnet loader resolves metadata references and never reads the deployment payer key",
         "Mainnet packet rejects fee, payer and metadata configuration drift"
       ]
