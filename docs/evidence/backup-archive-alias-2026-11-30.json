@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "observedAt": "2026-11-29T21:50:40.068Z",
   "baseRevision": "0ede661df5eb4db366ee290b8ae1ee8a5a1c7ca0",
-  "status": "archive-component-correction-locally-verified",
+  "status": "archive-component-correction-verified-windows-and-linux",
   "defect": "Raw tar member names were checked for duplicates; ledger.json and ./ledger.json (or dir/ledger.json and dir//ledger.json) both passed and wrote one destination twice.",
   "reproduction": {
     "before": {
@@ -73,17 +73,33 @@
     },
     "baseline": "Same five-test suite before correction had two failing alias subcases; retained direct two-case probe showed overwrite. Final suite adds the platform-casing control.",
     "linux": {
-      "status": "unavailable",
-      "passed": 0,
-      "reason": "Existing pinned Node24 QA image has no python3 executable. Container failed before interpreter/test execution; not a code-test failure.",
-      "attemptedImage": "sha256:4d647ac3c7d958b681a1908f6b7290ec04abf7457326c9e66c9cb7506359a873",
-      "containerExit": 127,
-      "cleanup": "Exact QA label check returned no remaining containers."
+      "status": "passed-isolated-component",
+      "observedAt": "2026-11-29T22:20:04.252Z",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "runtime": "3.14.5 (main, May 19 2026, 23:46:18) [GCC 14.2.0]",
+      "sourceRevision": "d0737c8aa74cccf77403e4ae56ed870a0d44e7bb",
+      "sourceBinding": "Both readonly mounted worktree source hashes and their canonical Git blobs match the locally accepted correction; only line-ending representation differs between those recorded hashes.",
+      "image": "python@sha256:c845af9399020c7e562969a13689e929074a10fd057acd1b1fad06a2fb068e97",
+      "imageIdObserved": "sha256:c845af9399020c7e562969a13689e929074a10fd057acd1b1fad06a2fb068e97",
+      "platform": "linux/amd64",
+      "provenance": "Official docker.io/library/python:3.14.5-slim downloaded, digest verified and pinned before executing the isolated test. New local QA dependency only.",
+      "isolation": "New auto-removed unprivileged container, network none, readonly root and two source-file mounts only, no ports, 128MiB memory/no extra swap/0.5CPU requested. No runtime/production data or credentials.",
+      "cleanup": "Exact funded.qa.archive-python-unit-20261130 label scan returned no remaining containers; pinned QA image retained for reuse.",
+      "previousAttempt": {
+        "status": "unavailable",
+        "passed": 0,
+        "reason": "Existing pinned Node24 QA image has no python3 executable. Container failed before interpreter/test execution; not a code-test failure.",
+        "attemptedImage": "sha256:4d647ac3c7d958b681a1908f6b7290ec04abf7457326c9e66c9cb7506359a873",
+        "containerExit": 127,
+        "cleanup": "Exact QA label check returned no remaining containers."
+      }
     }
   },
   "financialProjectionWiringChanged": false,
   "limitations": [
-    "Local component validation only; Linux interpreter validation remains open.",
+    "Windows and isolated Linux component tests only; actual operational financial backup/restore and no-loss acceptance remain open.",
     "No backup was created from live volumes and no actual service/database/signing-journal restore occurred.",
     "No-loss witness, coherent rollback, production custody, original bank/live28, scale and final Mainnet release gates remain open."
   ],
@@ -117,6 +133,31 @@
       "path": "tmp/repro-backup-alias-20261130.py",
       "sha256": "156598569a63cc82fe77413338a5d09f85e2c3a84a804e137a7c5aef8eb8da1e",
       "bytes": 1262
+    },
+    {
+      "path": "tmp/backup-archive-python-linux-20261130.json",
+      "sha256": "101edc1d317ab6326ebfb6f1591de7354c7fd92e284968bd67d35a9b8e0e0ea2",
+      "bytes": 492
+    },
+    {
+      "path": "tmp/backup-archive-python-linux-20261130.stdout",
+      "sha256": "6076bf2e2baf24ff3e257cd3f94914ef011bf04a3ada2238ea8828b76a9e5aaf",
+      "bytes": 50
+    },
+    {
+      "path": "tmp/backup-archive-python-linux-20261130.stderr",
+      "sha256": "7073097349bb3e56e99c38ffda26a8a3b5487028ac4473f8f5a7e708b5018120",
+      "bytes": 104
+    },
+    {
+      "path": "tmp/run-backup-archive-python-linux-20261130.mjs",
+      "sha256": "e9e4a668322410e48be677553e8f3d8dd595cd7264530edc65a57390d6407755",
+      "bytes": 1768
+    },
+    {
+      "path": "tmp/prepare-backup-archive-python-linux-20261130.mjs",
+      "sha256": "6382859e3bcf4a407f7cfb8bfc21a36eef6d2fda88e7e1937d62ac698116d40e",
+      "bytes": 1066
     }
   ],
   "cce": "Both targeted index attempts returned zero chunks; no refreshed source coverage inferred. Savings are comparisons, not measured billing.",
