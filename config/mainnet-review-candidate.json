@@ -2,13 +2,13 @@
   "schemaVersion": 1,
   "status": "awaiting-independent-review",
   "deployEligible": false,
-  "sourceRevision": "97e441e35ac904feb6d02ab8769266c101f3ebd3",
-  "contractTree": "a35be9516f7f4d390bcf04e4edd63051ee31e8b6",
+  "sourceRevision": "158d9443d7b3b11395ed3fe45cfca1f1f572e069",
+  "contractTree": "e70a04c692fe758eb69e42ce1c63eb158ef5a140",
   "programId": "ExUNAWehW776wp6Aw8noYkuGDMvgdHYKdk7jGm6PXghZ",
   "conversionPools": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v:Gf7sXMoP8iRw4iiXmJ1nq4vxcRycbGXy5RL8a8LnTd3v",
   "binary": {
-    "bytes": 1139744,
-    "sha256": "322ed873995d3b4bc7609300a43d5cc465de8ff4c32b476bdae336d64bf0f647"
+    "bytes": 1142736,
+    "sha256": "bdc4ada6f96228fb50ca59a8d3146394c0d7f433680ee5d14a8c0e1111c18a53"
   },
   "compilerSha256": "e74835c5f7b9147151f8d1970e4433a3e5c6f95fc9b1c1bcaffdb423b54678bd",
   "buildSettings": [
@@ -19,6 +19,6 @@
     "strip=true",
     "locked=true"
   ],
-  "evidence": "docs/evidence/compiled-financial-candidate-2026-11-29.json",
-  "reviewScope": "Actual clean CI producer and retained ELF. Public-fixture compiled financial tests passed; exact ExUNA financial execution, independent review, policy alignment and live release acceptance remain separate."
+  "evidence": "docs/evidence/native-credit-candidate-freeze-2026-11-29.json",
+  "reviewScope": "Actual clean producer and retained revised ELF; native credit/dust correction compiled against public fixtures. Exact ExUNA financial replay, independent review, historical migration and live release gates remain open."
 }

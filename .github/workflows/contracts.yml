@@ -218,12 +218,14 @@ jobs:
           test '${{ steps.agency_milestone.outcome }}' = success
           test '${{ steps.production_financial.outcome }}' = success
       - name: Verify configurable Devnet administration and stale-order rejection
+        if: always()
         working-directory: contracts/funded-fee-router
         env:
           FUNDED_DEVNET_PROGRAM_ID: 9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf
         run: |
           FUNDED_ROUTER_TEST_SO="$PWD/target/deploy/devnet-configurable/funded_fee_router.so" cargo test --locked -p funded-fee-router --features devnet-v3-program,configurable-rich-assets --test rich_assets
       - name: Record source and bytecode hashes
+        if: always()
         working-directory: contracts/funded-fee-router
         run: |
           git rev-parse HEAD > target/deploy/source-revision.txt

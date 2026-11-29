@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "status": "compiled-public-fixture-correction-awaiting-clean-pin-reproduction",
+  "deployEligible": false,
+  "producer": {
+    "sourceRevision": "158d9443d7b3b11395ed3fe45cfca1f1f572e069",
+    "contractTree": "e70a04c692fe758eb69e42ce1c63eb158ef5a140",
+    "fullSourceTree": "11135ec9ed274fdf2e299b1f0af1d53a2596f412",
+    "sourceStatus": "clean",
+    "ciRun": "https://github.com/roger-morrision/funded.app/actions/runs/46273527160",
+    "ciConclusion": "failure: mandatory stale identity and exact-production pin gates; changed accounting regressions passed",
+    "artifactId": 15315468263,
+    "githubReportedArchiveDigest": "f4f2bfef09759c0efea7109050201a654b6fe19f86c31b6c50c2804def30db5d",
+    "retainedLog": {
+      "path": "tmp/contract-ci-158d9443-20261129.log",
+      "sha256": "8b41a35d07244c0276259d45769bd6bd304b792e8ea50be4ca198b877b0a50a2",
+      "bytes": 540630
+    }
+  },
+  "production": {
+    "bytes": 1142736,
+    "sha256": "bdc4ada6f96228fb50ca59a8d3146394c0d7f433680ee5d14a8c0e1111c18a53"
+  },
+  "variants": {
+    "devnet": {
+      "bytes": 1200344,
+      "sha256": "c8c5179b8fa2f1e7d4615ba95263bea9d15ae5890cafb5eb73e8b2d46cc93ea7"
+    },
+    "devnetConfigurable": {
+      "bytes": 1236904,
+      "sha256": "e7355ea020ff069f46310b1596a798c0fca1409631042e7749b8d4a7c22b8300"
+    },
+    "productionBuildCheck": {
+      "bytes": 1104280,
+      "sha256": "ff42773e6aa32025755f76b4d3b654c158f77a5a6079ef85fccfcebf120bc1fa"
+    }
+  },
+  "compilerSha256": "e74835c5f7b9147151f8d1970e4433a3e5c6f95fc9b1c1bcaffdb423b54678bd",
+  "buildSettings": [
+    "features=mainnet-v3-program",
+    "arch=v0",
+    "platform-tools=v1.54",
+    "opt-level=z",
+    "strip=true",
+    "locked=true"
+  ],
+  "compiledAcceptance": {
+    "nativeDust": "Actual protected initialization and 20 fresh one-lamport collections, unique no-deposit refusal, catch-up and exact backing passed",
+    "conversion": "Four captured Devnet local-SBF cases passed, including conversion then native settlement, existing dust/top-ups and unrelated donation retention",
+    "effects": [
+      "CONVERSION_NATIVE_SETTLEMENT_EVIDENCE received=228059467 native_claim=4000 unrelated_donation=228059467 retained_credit=228059467 router_debit=4000",
+      "CONVERSION_NATIVE_SETTLEMENT_EVIDENCE received=228059467 native_claim=4000 unrelated_donation=0 retained_credit=228059467 router_debit=4000"
+    ],
+    "qualification": "Actual SBF/PumpSwap/token programs in LiteSVM, captured Devnet venue, synthetic funded accounts/roles. Not live receipts or exact ExUNA financial execution."
+  },
+  "exactProductionElfFinancialExecution": false,
+  "pinUpdateCiReproduction": "pending",
+  "configurableDevnetAdministration": "Not rerun in this failed-pin run; requires the next clean CI run",
+  "historicalAccountMigration": "Unresolved. Coherent base/credit does not certify older paid budgets; no automatic rewrite or upgrade admission.",
+  "pendingOwnerChoice": "1-hour contract versus 24-hour App/documented guardian review remains unresolved",
+  "independentReleaseReview": false,
+  "liveFinancialAcceptance": false,
+  "retainedRuntimeUnchanged": true,
+  "mainnetActivationAuthorized": false,
+  "mainnetTransactionsSigned": 0,
+  "mainnetTransactionsSubmitted": 0,
+  "localPinVerification": {
+    "node": "24.22.3",
+    "candidateVerifierTestsPassed": 3,
+    "productionProvenanceCliPassed": true,
+    "retainedVariantVerifiersPassed": 3,
+    "workflowYamlParsed": true,
+    "independentAdminAndHashRecordingAlwaysRun": true
+  }
+}
