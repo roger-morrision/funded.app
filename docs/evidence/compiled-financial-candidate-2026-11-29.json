@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "status": "compiled-public-fixture-acceptance-awaiting-pin-reproduction-and-release-review",
+  "deployEligible": false,
+  "producer": {
+    "sourceRevision": "97e441e35ac904feb6d02ab8769266c101f3ebd3",
+    "contractTree": "a35be9516f7f4d390bcf04e4edd63051ee31e8b6",
+    "programSourceTree": "dbed2ce453cbcd89809e37e75976167466598550",
+    "fullSourceTree": "ca68611b63acc99d60cc3ce9ee288a0bdabd02ab",
+    "sourceStatus": "clean",
+    "ciRun": "https://github.com/roger-morrision/funded.app/actions/runs/46263712246",
+    "ciConclusion": "failed only at frozen candidate identities because the prior pins were stale",
+    "artifactId": 15311294961,
+    "githubReportedArchiveDigest": "8dab67633d5c57f6bbadbfdd82aa624e22d98dc477d03983c23f383baaee97f9",
+    "retainedLog": {
+      "path": "tmp/contract-ci-97e441e3-20261129.log",
+      "sha256": "19b5c683bc621d090e0f1f0a0e1a2454a22b2a35b1ab5c84eb1289e5dfc913a7"
+    }
+  },
+  "production": {
+    "bytes": 1139744,
+    "sha256": "322ed873995d3b4bc7609300a43d5cc465de8ff4c32b476bdae336d64bf0f647"
+  },
+  "variants": {
+    "devnet": {
+      "bytes": 1197464,
+      "sha256": "5c7cbed45c3d61602345c88b8b95e0a397b368c6aea31c2e55e632ca6cd540e6"
+    },
+    "devnetConfigurable": {
+      "bytes": 1234024,
+      "sha256": "bc3cad154def3b6255841a6d0a5f17b7a983ea6acfb1ca887e5e1af232ef6aab"
+    },
+    "productionBuildCheck": {
+      "bytes": 1101848,
+      "sha256": "3d29eda4530f43c65ceb456e76f3cd1fbe860bc7d42fc395f70643d4da26311a"
+    }
+  },
+  "compilerSha256": "e74835c5f7b9147151f8d1970e4433a3e5c6f95fc9b1c1bcaffdb423b54678bd",
+  "buildSettings": [
+    "features=mainnet-v3-program",
+    "arch=v0",
+    "platform-tools=v1.54",
+    "opt-level=z",
+    "strip=true",
+    "locked=true"
+  ],
+  "retainedRuntimeUnchanged": true,
+  "compiledAcceptance": {
+    "primaryAndAgencyBuybackBurnDonationReplay": {
+      "passed": 4,
+      "failed": 0
+    },
+    "pairedConversion": {
+      "passed": 2,
+      "failed": 0
+    },
+    "agencyOwnCoinMilestone": {
+      "passed": 1,
+      "failed": 0
+    },
+    "richAssets": {
+      "passed": 14,
+      "failed": 0
+    },
+    "protocolGuard": {
+      "passed": 11,
+      "failed": 0
+    },
+    "configurableDevnetAdministration": {
+      "passed": 10,
+      "failed": 0
+    },
+    "security": {
+      "passed": 127,
+      "requiredPassed": 118,
+      "failed": 0
+    },
+    "scope": "Actual SBF/token/PumpSwap programs in local LiteSVM with captured public Devnet accounts and synthetic keys. Primary uses public3qb fixture binary; paired/milestone use separate88b0 financial fixture. These are not live chain transactions or exact ExUNA financial acceptance."
+  },
+  "exactProductionElfFinancialExecution": false,
+  "pinUpdateCiReproduction": "pending",
+  "independentReleaseReview": false,
+  "liveFinancialAcceptance": false,
+  "pendingOwnerChoice": "1-hour contract versus 24-hour App/documented guardian review; no decision inferred.",
+  "mainnetActivationAuthorized": false,
+  "mainnetTransactionsSigned": 0,
+  "mainnetTransactionsSubmitted": 0,
+  "localPinChecks": {
+    "node": "24.22.3",
+    "candidateVerifierTestsPassed": 3,
+    "retainedVariantVerifiersPassed": 3,
+    "workflowYamlParsed": true
+  },
+  "exactProductionReplay": {
+    "status": "pending-clean-ci",
+    "binarySha256": "322ed873995d3b4bc7609300a43d5cc465de8ff4c32b476bdae336d64bf0f647",
+    "execution": "local LiteSVM only; fresh read-only finalized Mainnet captures",
+    "cases": [
+      "selected Singularity protected and agency buy-burn/replay/donation",
+      "USDC-to-WSOL categories 5, 6 and 7",
+      "agency own-coin milestone"
+    ],
+    "liveTransactions": 0
+  }
+}

@@ -10,8 +10,8 @@
     "feature": "devnet-v3-program",
     "optimization": "z",
     "strip": true,
-    "bytes": 1201248,
-    "sha256": "20cd53d24f55edeab97209b270d4849f3bcedd98c6f511d7e2f03ad067ec7a75",
+    "bytes": 1197464,
+    "sha256": "5c7cbed45c3d61602345c88b8b95e0a397b368c6aea31c2e55e632ca6cd540e6",
     "developerLockPeriodsSeconds": [
       300,
       21600,
@@ -24,8 +24,8 @@
     "feature": "mainnet-v3-program",
     "programId": "3qbR1eZRqXUWroWKKYhbDmR3FfqTHfqSU8zZSxtANzYh",
     "identityScope": "public-test-fixture-only",
-    "bytes": 1105920,
-    "sha256": "a4050dcad7616132df30c5e07293b5da6cd623072c3675c4361c8d104888256d",
+    "bytes": 1101848,
+    "sha256": "3d29eda4530f43c65ceb456e76f3cd1fbe860bc7d42fc395f70643d4da26311a",
     "optimization": "z",
     "strip": true,
     "developerLockPeriodsSeconds": [
@@ -45,8 +45,8 @@
     "programId": "9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf",
     "optimization": "z",
     "strip": true,
-    "bytes": 1237776,
-    "sha256": "f25f3d51e457d433aaa258e395f1446d02b375525eb218d95d7094f0cee68b80",
+    "bytes": 1234024,
+    "sha256": "bc3cad154def3b6255841a6d0a5f17b7a983ea6acfb1ca887e5e1af232ef6aab",
     "developerLockPeriodsSeconds": [
       300,
       21600,
@@ -57,7 +57,7 @@
     "assetConfiguration": "onchain-v1",
     "activation": "Unreviewed build candidate only; deployed trust and financial acceptance require separate release evidence."
   },
-  "buildCandidateSourceRevision": "dd36ae5eaffb66a5a7815607e73711eeb3765b0f",
-  "buildCandidateContractTree": "464dbdf958002b38bd612ac8f2728aa8b61c4547",
-  "buildCandidateEvidence": "docs/evidence/contract-correction-freeze-2026-11-29.json"
+  "buildCandidateSourceRevision": "97e441e35ac904feb6d02ab8769266c101f3ebd3",
+  "buildCandidateContractTree": "a35be9516f7f4d390bcf04e4edd63051ee31e8b6",
+  "buildCandidateEvidence": "docs/evidence/compiled-financial-candidate-2026-11-29.json"
 }
