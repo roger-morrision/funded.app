@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 1,
+  "observedAt": "2026-11-29T19:53:43.676Z",
+  "baseRevision": "da0e764b6f5a74cceb4d5de3b37b2b74fc9b91a5",
+  "scope": "Local synthetic recovery completion batching; production financial proof verifier and 1000 admission unchanged.",
+  "pins": [
+    {
+      "path": "server/reward-payout-recovery.mjs",
+      "gitIndexSha256": "535496336adbb0c2a4ee50d1bfb9329d38271d22a4f576d1745679e2069f39ed",
+      "worktreeSha256": "6d76b6dd039bd2b65f74f049b8a7c6f46d0ac032fd78f91e00b945f98aeed3d5"
+    },
+    {
+      "path": "tests/readiness/reward-recovery-page.test.mjs",
+      "gitIndexSha256": "97d13970cb5ca420452f10b979a993217e0dfc7eeab9d91bdc398485dee083e7",
+      "worktreeSha256": "8fc923831cb49a821bb96844173e8893ca12c9707cdf8557b70c37736451ce50"
+    },
+    {
+      "path": "config/reward-recovery-page-tests.json",
+      "gitIndexSha256": "601288908b3c3591a584b16864509309dc53799cf843a4b4ee4f469d81041239",
+      "worktreeSha256": "36e0fa43eb86f035d6594494877271afd49dd4bf62c408d197f0df484e0e89ee"
+    },
+    {
+      "path": "config/reward-store-noop-tests.json",
+      "gitIndexSha256": "1d9d1a6e0fc0acf4527a1252ade71cf9bca390e0f464b3cb51b9748163058a48",
+      "worktreeSha256": "1d9d1a6e0fc0acf4527a1252ade71cf9bca390e0f464b3cb51b9748163058a48"
+    }
+  ],
+  "unchanged": [
+    {
+      "path": "server/reward-payout-journal.mjs",
+      "gitSha256": "b2ad9f6ee294282052f45b603cea010b2ff3cb1b43f901fb3764528d852dc8b2"
+    },
+    {
+      "path": "server/automatic-reward-chain.mjs",
+      "gitSha256": "3a5c4faab7a70fca9d925faed63b70cff006fd900252123f0aea35f20dfa44c2"
+    },
+    {
+      "path": "server/automatic-reward-store.mjs",
+      "gitSha256": "390879456a6fafdaed2949d12a0ead4e0afb77e50cf83da3f952aaef78269282"
+    },
+    {
+      "path": "server/reward-paid-record.mjs",
+      "gitSha256": "60b13803fcec35c56dc9dd5171b8a3a3e9560ac5ade08438bb838830248bc487"
+    },
+    {
+      "path": "server/reward-payout-intent-fields.mjs",
+      "gitSha256": "16e2a3ad15f9fda40f51dcf6900e1488578d501687bd4f8622abc61c45a62e03"
+    },
+    {
+      "path": "server/reward-recovery-page.mjs",
+      "gitSha256": "18d432cbf4552e49c7fc87360d3f781dcb7e9e027e9f2635e87f50e43ae8e540"
+    },
+    {
+      "path": "server/reward-scheduler.mjs",
+      "gitSha256": "567751354da48c791b443ca3e97b3a8b539fa10043190799d66ea71f3c705cef"
+    }
+  ],
+  "tests": {
+    "runtime": "Windows Node 24.22.3",
+    "focused": {
+      "passed": 22,
+      "failed": 0
+    },
+    "finalCheckedGate": {
+      "command": "node scripts/check-reward-store-persistence.mjs",
+      "required": 294,
+      "requiredPassed": 294,
+      "counts": {
+        "tests": 306,
+        "passed": 306,
+        "failed": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    "beforeAfter": {
+      "baseline": "da0e764b",
+      "sameBodies": "Three regression bodies unchanged; only recovery implementation import redirected.",
+      "baselinePassed": 0,
+      "baselineFailed": 3,
+      "candidatePassed": 3,
+      "candidateFailed": 0
+    },
+    "controlledResult": "32 durable verified synthetic outcomes: 32 to 4 derived-payment transactions; clean restart writes zero; published/unacknowledged first batch stops at 8 callbacks, restores original attempt identities and resumes remaining24."
+  },
+  "provenance": "Required gate rerun after final source freeze. Worktree tests use installed workspace dependencies; this is not clean whole-release or independent QA certification.",
+  "baselineCapacity": {
+    "sourceRevision": "da0e764b6f5a74cceb4d5de3b37b2b74fc9b91a5",
+    "sourceArchiveSha256": "e55c781dea550230f17cde9fdb78710270c13df917b87a445b50cc615145a913",
+    "image": "sha256:4d647ac3c7d958b681a1908f6b7290ec04abf7457326c9e66c9cb7506359a873",
+    "count": 1001,
+    "bundleIndexSha256": "24e2a5352ca5c6cd37065878f4781a550cf66c817bb06758ee2b934f7a8cd23c",
+    "exitCode": 124,
+    "error": null,
+    "state": {
+      "exitCode": 124,
+      "oomKilled": false,
+      "running": false
+    },
+    "constraints": {
+      "cpu": 0.75,
+      "memoryBytes": 536870912,
+      "extraSwap": 0,
+      "network": "none",
+      "rootReadOnly": true,
+      "user": "65534:65534"
+    },
+    "scope": "Synthetic bank/finality and mocked fresh payout outcomes; real selected scheduler/store/FS/cgroup/restart. No production services, wallet keys, network or chain transactions.",
+    "lastReportedProgress": {
+      "rounds": 24,
+      "mockedSubmitted": 768,
+      "elapsedMs": 171490.66575100002,
+      "candidateSerializedBytes": 6980853716,
+      "peakRssKiB": 277220
+    },
+    "qualification": "180-second timeout before full completion/restart; progress is a lower bound, serialized candidate bytes are not physical writes. Actual 1001 post-batching capacity has not been run. Earlier data is source-scoped."
+  },
+  "raw": [
+    {
+      "path": "tmp/recovery-completion-frozen-store-gate-node24.stdout",
+      "sha256": "a5734bfa724280f2da0d05fa13c57e15d4dbb92480bee89460eb50b628031e5b",
+      "bytes": 63818
+    },
+    {
+      "path": "tmp/recovery-completion-final-node24.stdout",
+      "sha256": "70b61b12a44989e4a8d98fd69385caaf9c0df988ccaeb0a16e34a6dcb269c380",
+      "bytes": 3541
+    },
+    {
+      "path": "tmp/recovery-completion-baseline-node24.stdout",
+      "sha256": "639db6d008ae23c019fad5b89c07d8c78a5e1a2e185018a451581c53db9cd79e",
+      "bytes": 2599
+    },
+    {
+      "path": "tmp/normal-worker-current-da0e-20261130/1001.container.json",
+      "sha256": "2e079ffeccf5b5e9d79ab35aa8916d47afa505ec5bcf87c8997b48320cd50351",
+      "bytes": 829
+    },
+    {
+      "path": "tmp/normal-worker-current-da0e-20261130/1001.stderr",
+      "sha256": "54cd807e3dfbd335d3d27bc4c1284d7f960161fdf6f362482a1ff9b20b403b3a",
+      "bytes": 982
+    }
+  ],
+  "limitations": [
+    "Synthetic result interfaces are not authenticated live financial receipts.",
+    "Proof persistence before derived payment status remains unchanged.",
+    "Whole-worker scale/O(N), operational financial restore, actual custody, authenticated bank/live28 and final cost/release packet remain open."
+  ],
+  "mainnetTransactions": 0,
+  "liveServicesChanged": false
+}

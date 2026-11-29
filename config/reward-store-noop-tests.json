@@ -120,6 +120,9 @@
     {
       "path": "tests/readiness/reward-recovery-page.test.mjs",
       "requiredTests": [
+        "verified recovery publishes at most eight derived payments per lock and preserves clean restart metadata",
+        "unacknowledged completion batch stops before more recovery callbacks and resumes from original proofs",
+        "completion batching rechecks each saved proof marker under lock and retains a disappeared original",
         "saved recovery is bounded fairly across schedules and restart without replacing unknown attempts",
         "paused and throwing scheduler readiness still performs only bounded read-only saved recovery",
         "explicit selected schedule IDs constrain recovery before applying the shared work bound",

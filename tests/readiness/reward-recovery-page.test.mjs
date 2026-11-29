@@ -25,6 +25,51 @@ async function fixture(t,counts=[33,32]){
 }
 const taskKey=(plan,leaf)=>JSON.stringify([plan.id,leaf.index,leaf.recipient]);
 
+async function verifiedFixture(t){
+  const f=await fixture(t,[32]);
+  await f.store.transaction(s=>{for(const attempt of Object.values(s.schedules[f.plans[0].id].payoutAttempts))attempt.state='verified';});
+  f.original=(await f.store.read()).schedules[f.plans[0].id].payoutAttempts;
+  f.result=(plan,leaf)=>({finalized:true,balanceDeltaVerified:true,payoutTransactionVerified:true,
+    signature:f.original[leaf.recipient].signature,payment:'synthetic-receipt-'+leaf.index,amountReceived:leaf.amount});
+  return f;
+}
+
+test('verified recovery publishes at most eight derived payments per lock and preserves clean restart metadata',async t=>{
+  const f=await verifiedFixture(t);let transactions=0,calls=0;
+  const store={...f.store,transaction:mutate=>{transactions++;return f.store.transaction(mutate);}};
+  const chain={submitLeaf:async(plan,leaf,options)=>{assert.equal(options.recoveryOnly,true);calls++;return f.result(plan,leaf);}};
+  assert.equal(await recoverSavedRewardPayouts({store,chain}),32);assert.equal(calls,32);assert.equal(transactions,4);
+  const before=(await f.reopen().read()).schedules[f.plans[0].id];
+  assert.equal(Object.keys(before.payments).length,32);assert.deepEqual(before.payoutAttempts,f.original);
+  transactions=0;assert.equal(await recoverSavedRewardPayouts({store,chain}),0);assert.equal(transactions,0);
+  assert.deepEqual((await f.reopen().read()).schedules[f.plans[0].id],before);
+});
+
+test('unacknowledged completion batch stops before more recovery callbacks and resumes from original proofs',async t=>{
+  const f=await verifiedFixture(t);let calls=0;
+  const store={...f.store,transaction:async mutate=>{await f.store.transaction(mutate);throw Error('Published completion unacknowledged');}};
+  const chain={submitLeaf:async(plan,leaf,options)=>{assert.equal(options.recoveryOnly,true);calls++;return f.result(plan,leaf);}};
+  await assert.rejects(recoverSavedRewardPayouts({store,chain}),/Published completion unacknowledged/);
+  assert.equal(calls,8);const saved=(await f.reopen().read()).schedules[f.plans[0].id];
+  assert.equal(Object.keys(saved.payments).length,8);assert.deepEqual(saved.payoutAttempts,f.original);
+  assert.equal(await recoverSavedRewardPayouts({store:f.reopen(),chain}),24);
+  const after=(await f.reopen().read()).schedules[f.plans[0].id];assert.equal(Object.keys(after.payments).length,32);
+  for(const [recipient,record]of Object.entries(saved.payments))assert.deepEqual(after.payments[recipient],record);
+  assert.deepEqual(after.payoutAttempts,f.original);
+});
+
+test('completion batching rechecks each saved proof marker under lock and retains a disappeared original',async t=>{
+  const f=await verifiedFixture(t);let calls=0,first;
+  const chain={submitLeaf:async(plan,leaf,options)=>{
+    assert.equal(options.recoveryOnly,true);first??=leaf.recipient;
+    if(++calls===8)await f.store.transaction(s=>{delete s.schedules[plan.id].payoutAttempts[first];});
+    return f.result(plan,leaf);
+  }};
+  assert.equal(await recoverSavedRewardPayouts({store:f.store,chain}),31);
+  const saved=(await f.reopen().read()).schedules[f.plans[0].id];assert.equal(Object.keys(saved.payments).length,31);
+  assert.equal(saved.payments[first],undefined);assert.deepEqual(saved.payoutAttempts,f.original);
+});
+
 test('saved recovery is bounded fairly across schedules and restart without replacing unknown attempts',async t=>{
   const f=await fixture(t),seen=[],original=(await f.store.read()).schedules;
   const chain={submitLeaf:async(plan,leaf,options)=>{assert.equal(options.recoveryOnly,true);seen.push(taskKey(plan,leaf));throw Error('Exact proof unavailable; no replacement');}};
