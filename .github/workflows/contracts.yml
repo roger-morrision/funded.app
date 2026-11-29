@@ -202,6 +202,9 @@ jobs:
           export FUNDED_ROUTER_TEST_SO="$production_elf/funded_fee_router.so"
           cd contracts/funded-fee-router
           cargo test --locked -p funded-fee-router --features mainnet-v3-program --test fresh_loader_deploy -- --nocapture
+          # The build-check profile also exercises this boundary; run the same
+          # protected carry/refusal case on the actual ExUNA bytes before release.
+          cargo test --locked -p funded-fee-router --features mainnet-v3-program --test protocol_guard native_collection_preserves_carried_dust_without_recollecting_it -- --nocapture
       - name: Replay exact production ELF against selected Mainnet captures
         id: production_financial
         if: always()

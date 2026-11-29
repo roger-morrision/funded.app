@@ -62,6 +62,13 @@ export function verifiedTokenFundingDeltas({ sourceBefore, sourceAfter, vaultBef
   return received.toString();
 }
 
+const verifiedNativeVaultBalance = value => Number.isSafeInteger(value) && value >= 0;
+export function verifiedNativeVaultFundingDelta({before, after, amount}) {
+  const lamports = BigInt(amount);
+  return verifiedNativeVaultBalance(before) && verifiedNativeVaultBalance(after)
+    && lamports > 0n && BigInt(after) - BigInt(before) === lamports;
+}
+
 export function rewardAddresses({ programId, authority, mint, cycleId, recipient }) {
   const program = new PublicKey(programId), authorityKey = new PublicKey(authority), mintKey = new PublicKey(mint);
   const [vault] = PublicKey.findProgramAddressSync([VAULT_SEED, authorityKey.toBuffer(), mintKey.toBuffer()], program);
@@ -442,9 +449,10 @@ export function createAutomaticRewardChain({ connection, programId, authority, e
     const vault = await ensureVault(mint), lamports = BigInt(amount);
     if (lamports <= 0n || lamports > BigInt(Number.MAX_SAFE_INTEGER)) throw new Error('Invalid SOL vault funding amount.');
     const before = await connection.getBalance(vault, 'finalized');
+    if (!verifiedNativeVaultBalance(before)) throw new Error('SOL vault funding requires a safe finalized starting balance.');
     const signature = await send(new Transaction().add(SystemProgram.transfer({ fromPubkey: authority.publicKey, toPubkey: vault, lamports: Number(lamports) })));
     const after = await connection.getBalance(vault, 'finalized');
-    if (BigInt(after - before) !== lamports) throw new Error('SOL vault funding finalized without the exact expected balance delta.');
+    if (!verifiedNativeVaultFundingDelta({before,after,amount:lamports})) throw new Error('SOL vault funding finalized without the exact expected balance delta.');
     return { signature, vault: vault.toBase58(), amount: String(lamports), balanceDeltaVerified: true };
   }
 

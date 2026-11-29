@@ -54,7 +54,8 @@
         "wrong network, stale status and failed finalized transaction leave the original attempt unresolved",
         "throwing readiness still permits only saved read-only payout recovery and respects empty ID selection",
         "receipt-mode self-payout retains exact fee and receipt-rent accounting",
-        "cached completion with corrupted verification facts cannot become a paid scheduler row"
+        "cached completion with corrupted verification facts cannot become a paid scheduler row",
+        "cached payout recovery reads only its schedule while preserving the original proof"
       ]
     },
     {
@@ -408,6 +409,13 @@
         "offline byte-copy reopen retains the saved record without authorizing financial recovery",
         "drain waits for active changed publication and continues rejecting new transactions",
         "invalid UTF8 is normalized rather than mistaken for identical persisted bytes"
+      ]
+    },
+    {
+      "path": "tests/readiness/reward-payout-attempt-projection.test.mjs",
+      "requiredTests": [
+        "one-attempt projection preserves the original intent hash and isolates the selected marker",
+        "projection keeps absent, malformed, and changed saved rows fail closed without another send"
       ]
     }
   ]

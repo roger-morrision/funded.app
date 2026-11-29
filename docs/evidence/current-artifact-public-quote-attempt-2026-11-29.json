@@ -1,0 +1,39 @@
+{
+  "observedAt": "2026-11-29T16:32:53.666Z",
+  "sourceRevision": "0c6f814575c3f6a4590d69e856e2a5f465f178f2",
+  "elfSha256": "bdc4ada6f96228fb50ca59a8d3146394c0d7f433680ee5d14a8c0e1111c18a53",
+  "bytes": 1142736,
+  "status": "unavailable-incomplete-read-only-quote",
+  "endpoint": "https://api.mainnet-beta.solana.com",
+  "attempts": [
+    {
+      "result": "Preflight rejected missing quote artifact binding; zero RPC calls. Metadata corrected from locally verified ELF."
+    },
+    {
+      "result": "RPC transport closed the connection. Bounded caller latched first failure; no retry. No completed quote was published."
+    }
+  ],
+  "allowedMethods": [
+    "getGenesisHash",
+    "getMultipleAccounts",
+    "getMinimumBalanceForRentExemption",
+    "getLatestBlockhash",
+    "getFeeForMessage"
+  ],
+  "maximumCalls": 21,
+  "minimumGapMs": 1250,
+  "requestTimeoutMs": 15000,
+  "actualDispatchedCount": "not retained before transport failure; do not infer the full allowance was used",
+  "evidence": {
+    "tmp/mainnet-bdc-quote-20261129/public-inputs.json": "18e42b328bfc38dc34f67a4ad70dff63c8baf6bc61a57ba6cb95a8572a2023cd",
+    "tmp/mainnet-bdc-quote-20261129/tooling-provenance.json": "e6efb1a51c35fe7129df26b01b99e182a0d45c9fb435fd0626d43db2d9dcb515",
+    "tmp/mainnet-bdc-quote-20261129/quote-run.stdout": "40aeee1334f26c8b3d4b145d619736b871e2d052404e225d72874290d22c6749",
+    "tmp/mainnet-bdc-quote-20261129/quote-run-corrected.stdout": "119b236a1de0c28ce65991994dbc9320b2675cbe2859464c6aa84bd288623754"
+  },
+  "limits": [
+    "No fresh complete balance/rent/fee table or wallet top-up proposal.",
+    "Rent RPC has no context slot; account, blockhash and fee samples must keep their distinct provenance.",
+    "No signing, spending, simulation, submission, deployment or activation.",
+    "Remaining setup/runtime/ATA/receipt/priority/canary inventory and approvals are unresolved."
+  ]
+}

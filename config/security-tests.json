@@ -3,6 +3,13 @@
   "scope": "Current-source community opening/replay/history rejection coverage plus fail-closed security runner; local mocked fixtures, not full security audit or chain acceptance.",
   "files": [
     {
+      "path": "tests/security/native-vault-funding-precision.test.mjs",
+      "requiredTests": [
+        "safe finalized native vault balances require the exact positive funding delta",
+        "rounded or malformed SDK monetary balances cannot attest a native vault credit"
+      ]
+    },
+    {
       "path": "tests/security/rpc-integer-precision.test.mjs",
       "requiredTests": [
         "RPC parsing preserves exact u64 numeric tokens and ordinary value types",
