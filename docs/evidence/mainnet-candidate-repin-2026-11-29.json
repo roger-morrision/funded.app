@@ -16,13 +16,57 @@
   },
   "compilerSha256": "e74835c5f7b9147151f8d1970e4433a3e5c6f95fc9b1c1bcaffdb423b54678bd",
   "canonicalLfLockfileSha256": "d09534a70f3c4f4fa3d70297aa2b8f9b8f3cb38ecc4ee6e62bfd264412f35b33",
-  "buildSettings": ["features=mainnet-v3-program", "arch=v0", "platform-tools=v1.54", "opt-level=z", "strip=true", "locked=true"],
+  "buildSettings": [
+    "features=mainnet-v3-program",
+    "arch=v0",
+    "platform-tools=v1.54",
+    "opt-level=z",
+    "strip=true",
+    "locked=true"
+  ],
   "verification": {
     "artifactSourceStatus": "clean",
     "localProvenanceVerifier": "passed against the artifact's exact full source revision/tree",
-    "focusedNode24": {"node": "24.22.3", "passed": 21, "failed": 0, "skipped": 0},
+    "focusedNode24": {
+      "node": "24.22.3",
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0
+    },
     "scope": "Actual public ELF bytes used by JavaScript review tests with synthetic chain accounts/finality. No compiled financial execution or independent release acceptance inferred.",
-    "fullLinuxBuildAndFinancialChecks": "pending on the repinned manifest"
+    "fullLinuxBuildAndFinancialChecks": "pending: https://github.com/roger-morrision/funded.app/actions/runs/46250814602",
+    "localConversionIntegration": {
+      "sourceRevision": "c5e9203c059066b85abeecde13faff56343143fb",
+      "linux": {
+        "node": "24.22.3",
+        "required": 173,
+        "requiredPassed": 173,
+        "passed": 174,
+        "failed": 0,
+        "skipped": 0,
+        "log": "tmp/production-integration-linux-c5e9203c-20261129.log",
+        "logSha256": "1cde605e5a1383c0b654f1fb809ba0982f363ae2e42f22ee6895b1e3f8eb5113"
+      },
+      "windows": {
+        "node": "24.22.3",
+        "required": 173,
+        "requiredPassed": 173,
+        "passed": 173,
+        "failed": 0,
+        "skipped": 1,
+        "skipReason": "Linux-only file custody",
+        "log": "tmp/production-integration-node24-20261129.log",
+        "logSha256": "eeec786e850c6755e4f6966eefb5b72d76d6d1bb846483c32b2061519538b477"
+      },
+      "linuxImage": "sha256:4d647ac3c7d958b681a1908f6b7290ec04abf7457326c9e66c9cb7506359a873",
+      "resolvedDependencyEntries": 165,
+      "resolvedDependencyDigest": "0d122c9ce85bdc1e399db0ca75128e7cd6e61313f66164a8613324a3f8c0bf90",
+      "sourceArchiveSha256": "13afa86718564eaca66bda3f690af911bca8f8f46520a0d5cf2262c3ad9f5321",
+      "network": "none",
+      "productionMounts": false,
+      "syntheticSignersAndChain": true,
+      "independentAcceptance": false
+    }
   },
   "corrections": [
     "Anchor program entry uses the root-exported ConfigureOperationsAutomationCap account type.",
