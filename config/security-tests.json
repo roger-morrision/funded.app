@@ -3,6 +3,29 @@
   "scope": "Current-source community opening/replay/history rejection coverage plus fail-closed security runner; local mocked fixtures, not full security audit or chain acceptance.",
   "files": [
     {
+      "path": "tests/security/rpc-integer-precision.test.mjs",
+      "requiredTests": [
+        "RPC parsing preserves exact u64 numeric tokens and ordinary value types",
+        "HTTP upstream and gateway preserve u64 values through coalescing and history caching",
+        "Redis RPC cache rehydrates exact numeric tokens without converting them to strings"
+      ]
+    },
+    {
+      "path": "tests/protocol-review-delay.test.mjs",
+      "requiredTests": [
+        "owner-selected one-hour review agrees with the contract minimum",
+        "Mainnet reward planning enforces one hour plus its creation margin",
+        "Devnet planning keeps its original payout time without a review delay"
+      ]
+    },
+    {
+      "path": "tests/devnet-e2e-harness.test.mjs",
+      "requiredTests": [
+        "live acceptance refuses empty, blocked, skipped, scheduled, partial and failed cleanup reports",
+        "successful observation-only flow remains partial in live mode"
+      ]
+    },
+    {
       "path": "tests/security/holder-snapshot-worker.test.mjs",
       "requiredTests": [
         "independent holder observer preserves coverage while app and signing are absent",
@@ -208,6 +231,21 @@
         "finalized carry proof refuses changed payer",
         "finalized carry proof refuses changed remainder",
         "finalized carry proof refuses changed duplicate"
+      ]
+    },
+    {
+      "path": "tests/security/pump-fee-collection.test.mjs",
+      "requiredTests": [
+        "native creator fee collection selects the Pump instruction without an unrelated ATA prelude",
+        "migrated creator fees transfer to Pump before exactly one native collection",
+        "unavailable AMM balance cannot silently become a zero-fee collection"
+      ]
+    },
+    {
+      "path": "tests/security/token-codec-browser.test.mjs",
+      "requiredTests": [
+        "browser token claim codec reads independent Anchor bytes and rejects changed identity or size",
+        "browser conversion codec preserves exact custody amounts and rejects changed identity or size"
       ]
     }
   ]

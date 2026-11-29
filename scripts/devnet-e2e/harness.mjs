@@ -57,7 +57,8 @@ export async function runFlows({ flows, ctx }) {
       try {
         const result = await flow.run(ctx);
         entry.verification = await flow.verify(ctx, result);
-        entry.outcome = 'passed';
+        // Observation-only and partial flows cannot satisfy financial acceptance.
+        entry.outcome = flow.status === 'complete' ? 'passed' : 'partial';
       } catch (error) {
         entry.outcome = error instanceof FlowBlockedError ? 'blocked' : error instanceof FlowScheduledError ? 'scheduled' : 'failed';
         entry.detail = String(error.message || error);

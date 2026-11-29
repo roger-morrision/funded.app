@@ -5,9 +5,15 @@ import {mkdtemp,readFile,writeFile,rm,realpath} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join,resolve,sep} from 'node:path';
 import {publishMetadataProbe,recheckMetadataProbe} from '../../scripts/verify-metadata-storage.mjs';
-import {verifyPublishedMetadata} from '../../server/metadata-publication.mjs';
+import {createMetadataPublisher,verifyPublishedMetadata} from '../../server/metadata-publication.mjs';
 import {publicMetadata} from '../../server/devnet-metadata.mjs';
 import {pinnedMetadataUri} from '../../metadata-publication.js';
+import {Keypair} from '@solana/web3.js';
+import nacl from 'tweetnacl';
+import bs58 from 'bs58';
+import {metadataStatement} from '../../devnet-metadata.js';
+import {SOLANA_GENESIS} from '../../solana-network.js';
+import {createTokenMetadataRoutes} from '../../server/routes/devnet-metadata.mjs';
 
 async function fixture(t){
   const base=await realpath(tmpdir()),dir=await mkdtemp(join(base,'funded-metadata-probe-'));
@@ -28,6 +34,70 @@ async function fixture(t){
   };
   return {dir,credentialFile,output:join(dir,'run'),files,calls,request,setUnavailable:value=>{unavailable=value;}};
 }
+
+test('publication failures leave the ticker available and verified retries reserve it',async()=>{
+  for(const failure of ['publish','write','verify']){
+    const creator=Keypair.generate(),mint=String(Keypair.generate().publicKey);
+    const record={mint,creatorWallet:String(creator.publicKey),name:'Fixture',symbol:'FIX',
+      description:'',tagline:'',roadmap:'',website:'',x:'',telegram:'',discord:'',imageSha256:''};
+    const input={...record,signature:bs58.encode(nacl.sign.detached(new TextEncoder().encode(metadataStatement(record)),creator.secretKey))};
+    let state={},saved=null,response,fail=true,publishes=0;
+    const store={read:async()=>structuredClone(state),readMetadata:async address=>saved?.mint===address?saved:null,
+      update:async update=>{const next=structuredClone(state),result=update(next);state=next;return result;},
+      writeMetadata:async value=>{if(fail&&failure==='write')throw Error('Storage unavailable');saved=value;return value;}};
+    const handle=createTokenMetadataRoutes({store,solanaCluster:'devnet',solanaRpcUrl:'https://rpc.invalid',
+      devnetMetadataOrigin:'https://metadata.invalid',body:async()=>input,respond:(_res,status,data)=>{response={status,data};},
+      connectionFactory:()=>({getGenesisHash:async()=>SOLANA_GENESIS.devnet,getAccountInfo:async()=>null}),
+      publish:async({record:value})=>{publishes++;if(fail&&failure==='publish')throw Error('Publisher unavailable');return value;},
+      verifyPublication:async()=>{if(fail&&failure==='verify')throw Error('Gateway unavailable');return {uri:pinnedMetadataUri('b'+'a'.repeat(41))};}});
+    const request=()=>handle({method:'POST'},{},new URL('https://app.invalid/api/token-metadata'));
+    await request();assert.equal(response.status,503);assert.deepEqual(state,{});
+    fail=false;await request();assert.equal(response.status,201);
+    assert.equal(state.launchSymbolReservations.FIX.mint,mint);
+    assert.equal(state.launchSymbolReservations.FIX.creatorWallet,String(creator.publicKey));
+    assert(Number.isFinite(Date.parse(response.data.symbolReservationExpiresAt)));
+    const prior=structuredClone(state);await request();assert.equal(response.status,201);assert.deepEqual(state,prior);
+    const next={...record,mint:String(Keypair.generate().publicKey)};
+    Object.assign(input,next,{signature:bs58.encode(nacl.sign.detached(new TextEncoder().encode(metadataStatement(next)),creator.secretKey))});
+    const before=publishes;await assert.rejects(request(),/reserved until/);assert.equal(publishes,before);
+  }
+});
+
+test('metadata route retains completed pins through gateway failure and retries without uploading',async t=>{
+  const f=await fixture(t),creator=Keypair.generate();
+  const record={mint:String(Keypair.generate().publicKey),creatorWallet:String(creator.publicKey),name:'Fixture',symbol:'RETRY',
+    description:'',tagline:'',roadmap:'',website:'',x:'',telegram:'',discord:'',imageSha256:''};
+  const input={...record,signature:bs58.encode(nacl.sign.detached(new TextEncoder().encode(metadataStatement(record)),creator.secretKey))};
+  let state={},saved=null,response;
+  const store={read:async()=>structuredClone(state),readMetadata:async()=>saved,
+    update:async update=>{const next=structuredClone(state),result=update(next);state=next;return result;},
+    writeMetadata:async value=>{saved ||= value;return saved;}};
+  const handle=createTokenMetadataRoutes({store,solanaCluster:'devnet',solanaRpcUrl:'https://rpc.invalid',
+    devnetMetadataOrigin:'https://metadata.invalid',body:async()=>input,respond:(_res,status,data)=>{response={status,data};},
+    connectionFactory:()=>({getGenesisHash:async()=>SOLANA_GENESIS.devnet,getAccountInfo:async()=>null}),
+    publisherFactory:options=>createMetadataPublisher({...options,env:{METADATA_STORAGE:'pinata',PINATA_JWT_FILE:f.credentialFile},fetchImpl:f.request}),
+    verifyPublication:value=>verifyPublishedMetadata(value,{fetchImpl:f.request})});
+  const request=()=>handle({method:'POST'},{},new URL('https://app.invalid/api/token-metadata'));
+  f.setUnavailable(true);await request();assert.equal(response.status,503);assert.match(response.data.error,/uploaded.*public access is not ready/);
+  assert(saved.pinnedMetadata.uri);assert.equal(f.calls.upload,2);assert.deepEqual(state,{});
+  f.setUnavailable(false);await request();assert.equal(response.status,201);
+  assert.equal(f.calls.upload,2);assert.equal(state.launchSymbolReservations.RETRY.mint,record.mint);
+  assert.equal(response.data.publication.verified,true);assert.equal(response.data.uri,saved.pinnedMetadata.uri);
+});
+
+test('new public pins retry gateway timeouts and propagation failures without uploading again',async t=>{
+  const f=await fixture(t);await publishMetadataProbe({...f,fetchImpl:f.request});
+  const record=JSON.parse(await readFile(join(f.output,'record.json'),'utf8')),attempts=new Map();
+  const request=async(url,options)=>{
+    assert.notEqual(options.method,'POST');const count=(attempts.get(url)||0)+1;attempts.set(url,count);
+    if(count===1)throw new DOMException('Gateway timed out','TimeoutError');
+    if(count===2)return new Response('Propagating',{status:503});
+    return f.request(url,options);
+  };
+  const publication=await verifyPublishedMetadata(record,{fetchImpl:request});
+  assert.equal(publication.verified,true);assert.equal(f.calls.upload,2);
+  assert.equal(attempts.get(record.pinnedMetadata.uri),3);assert.equal(attempts.get(record.pinnedMetadata.image),3);
+});
 
 test('metadata probe rechecks identical public bytes without credentials or repeat uploads',async t=>{
   const f=await fixture(t),result=await publishMetadataProbe({...f,fetchImpl:f.request});

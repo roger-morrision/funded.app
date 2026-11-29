@@ -1,7 +1,7 @@
 import {PublicKey} from '@solana/web3.js';
 import {SharedRpcConnection as Connection} from '../rpc-connection.mjs';
 import {validateInput} from '../http-policy.mjs';
-import {reserveLaunchSymbol} from '../launch-protections.mjs';
+import {assertSymbolAvailable,reserveLaunchSymbol} from '../launch-protections.mjs';
 import {parseSignedMetadata, publicMetadata} from '../devnet-metadata.mjs';
 import {metadataStatement} from '../../devnet-metadata.js';
 import {createMetadataPublisher,verifyPublishedMetadata} from '../metadata-publication.mjs';
@@ -11,7 +11,7 @@ import {assertRpcNetwork,SOLANA_GENESIS} from '../../solana-network.js';
 export function createTokenMetadataRoutes({store,solanaCluster,solanaRpcUrl,devnetMetadataOrigin,body,respond,
   allowMainnetPublishing = false,
   connectionFactory=url=>new Connection(url,'confirmed'),
-  publish = createMetadataPublisher(), verifyPublication = verifyPublishedMetadata}) {
+  publish = null, publisherFactory = createMetadataPublisher, verifyPublication = verifyPublishedMetadata}) {
   return async (req,res,url) => {
     if (req.method !== 'POST' || !['/api/token-metadata','/api/devnet-metadata'].includes(url.pathname)) return false;
     if (solanaCluster !== 'devnet' && (solanaCluster !== 'mainnet-beta'
@@ -31,19 +31,29 @@ export function createTokenMetadataRoutes({store,solanaCluster,solanaRpcUrl,devn
     } catch {
       respond(res,503,{error:'The configured RPC network could not be verified. No ticker was reserved or metadata published.'}); return true;
     }
-    const reservation=await reserveLaunchSymbol({store,record,
-      mintExists:async mint=>Boolean(await connection.getAccountInfo(new PublicKey(mint),'confirmed'))});
+    assertSymbolAvailable(await store.read(),record);
     let saved,publication;
     try {
-      const prepared=existing || await publish({record:{...record,metadataOrigin:devnetMetadataOrigin},image,imageType,banner,bannerType});
+      // Save completed public pins before checking gateway propagation. A failed
+      // public read can then resume verification without uploading again.
+      const publishMetadata=publish || publisherFactory({onPublished:async pinned=>{
+        saved=await store.writeMetadata(pinned,image,imageType,banner,bannerType);return saved;
+      }});
+      const prepared=existing || await publishMetadata({record:{...record,metadataOrigin:devnetMetadataOrigin},image,imageType,banner,bannerType});
       saved=await store.writeMetadata(prepared,image,imageType,banner,bannerType);
       publication=await verifyPublication(saved);
     } catch (error) {
-      respond(res,503,{error:/not configured/.test(error.message)
+      respond(res,503,{error:saved?.pinnedMetadata?.uri
+        ? 'Your metadata was uploaded, but public access is not ready yet. Retry to check the saved upload before approving a launch transaction.'
+        : /not configured/.test(error.message)
         ? 'Durable metadata storage is not configured. No launch transaction was prepared.'
         : 'Token metadata or image could not be published and verified publicly. Retry before approving a launch transaction.'});
       return true;
     }
+    // Failed publication must not leave a lease for a transaction that the
+    // client cannot yet prepare. Recheck availability atomically after publish.
+    const reservation=await reserveLaunchSymbol({store,record,
+      mintExists:async mint=>Boolean(await connection.getAccountInfo(new PublicKey(mint),'confirmed'))});
     respond(res,201,{cluster:solanaCluster,genesisHash:SOLANA_GENESIS[solanaCluster],uri:publication.uri,image:publicMetadata(saved).image,mint:saved.mint,publication,
       symbolReservationExpiresAt:new Date(reservation.expiresAt).toISOString()});
     return true;

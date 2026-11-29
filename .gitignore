@@ -154,6 +154,8 @@ data/automatic-rewards.json.lock
 
 # Browser verification output
 /test-results/
+/test-results-*/
 /playwright-report/
+/playwright-report-*/
 /mnt-c-data-dev-apps-funded-app-contracts-funded-fee-router
 /docs/qa-dev-loop

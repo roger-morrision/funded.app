@@ -33,7 +33,7 @@ Rules enforced on chain:
 
 1. **Pause.** While paused, every instruction that checks the router authority fails: settlements, approvals, disbursements, reward cycles, buybacks, community openings. Proof-based claims of already-approved community drops are not paused; their snapshots are approved by the upgrade owner.
 2. **Daily outflow cap.** External SOL outflows approved by the authority count against a per-UTC-day cap: protected disbursements that leave the protocol (moves into the program's own reward vault are internal) and every new SOL reward cycle (counted when it is created). The cap is **zero after initialization**, so nothing can leave until the upgrade owner sets it. Token-denominated payouts are covered by the pause but not by the lamport cap.
-3. **Review delay for reward cycles.** A new cycle's `payout_at` must be at least 24 hours after creation. During that window the guardian can call `cancel_reward_cycle`; the unpaid commitment returns to the vault and no leaf of that cycle can be paid.
+3. **Review delay for reward cycles.** A new cycle's `payout_at` must be at least 1 hour after creation (owner confirmed on 2026-11-29). The app adds a 15-minute planning margin. During the review window the guardian can call `cancel_reward_cycle`; the unpaid commitment returns to the vault and no leaf of that cycle can be paid.
 4. **Buybacks** still require the separate price signer.
 
 New instructions (Mainnet build only): `configure_protocol_guard(daily_cap_lamports)`, `set_protocol_pause(paused)`, `cancel_reward_cycle()`. The app signer refuses to sign all three (`server/signer-policy.mjs`). `node scripts/protocol-guard-instruction.mjs …` prints them unsigned for the upgrade owner or guardian to sign.

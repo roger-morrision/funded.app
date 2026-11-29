@@ -16,6 +16,7 @@ import { buildProtectedMintRouterV3InitializeInstruction, directedGrossUnits, pr
   verifyMintRouterV3Account } from './mint-router-v3.js';
 import { executeLaunchPlan } from './launch-executor.js';
 import {createLaunchRecoveryRecorder} from './launch-recovery-outcome.js';
+import {beginLaunchMintAttempt} from './launch-mint-attempts.js';
 import { submitPairedDeveloperBuy } from './paired-developer-buy.js';
 import { confirmPromotionBurn } from './launch-promotion-burn.js';
 import { initialCurvePremiumBps } from './launch-review.js';
@@ -197,6 +198,7 @@ export async function prepareFundedLaunchBurn({ connection, payer, fundedMint, a
 
 export async function submitPumpDevnetLaunch({ cluster = 'devnet', connection, provider, payer, input, metadataUri, prepareMetadata, feeRouterProgramId = null, useMintRouter = false, v3FeeRouter = null, launchBurn = null, launchServiceQuote = null, reserveConfig = null, onStatus = () => {}, onJournal = () => {}, assertWalletCurrent = () => {} }) {
   const recovery=createLaunchRecoveryRecorder(onJournal);onJournal=recovery.record;
+  let mintAttempt;
   try{
   if (cluster !== 'devnet') throw new Error('Mainnet coin launching is not enabled. No transaction was prepared or sent.');
   if (launchBurn && launchBurn.tier !== 'standard' && (!Number.isSafeInteger(launchBurn.amountTokens) || launchBurn.amountTokens <= 0))
@@ -250,7 +252,8 @@ export async function submitPumpDevnetLaunch({ cluster = 'devnet', connection, p
   initialBuy.percent = Number(initialBuy.amountBaseUnits) / (launchInput.supply * 10 ** launchInput.decimals) * 100;
   initialBuy.developerAmountTokens = developerBuy.amountTokens;
   if(input.maxInitialBuyLamports!=null&&initialBuy.maxSolAmountLamports>BigInt(input.maxInitialBuyLamports))throw new Error('The initial-buy cost increased beyond the reviewed maximum. Refresh the quote and review again; no transaction was sent.');
-  const mint = Keypair.generate();
+  mintAttempt=beginLaunchMintAttempt({provider,cluster,payer,symbol:launchInput.symbol});
+  const mint = mintAttempt.mint;
   const serviceInstructions = launchServiceFeeInstructions({ payer, mint:mint.publicKey, quote:launchServiceQuote, cluster,escrowReceiptMarker:launchDeveloperBaseUnits>0n });
   await onJournal({state:'prepared',mint:mint.publicKey.toBase58()});
   const mintRouter = buildLaunchMintRouter({ mint:mint.publicKey, payer, v3FeeRouter,
@@ -400,9 +403,10 @@ export async function submitPumpDevnetLaunch({ cluster = 'devnet', connection, p
         : `Coin created without the developer buy: ${error.message}`);
     }
   }
+  mintAttempt.finish();
   return { ...launchInput, mint, signature, mintRouterSignature, mintRouterSeparate: plan.mintRouterSeparate, developerBuySignature, developerBuyError, developerBuyRecovery,
     mintRouterScope:mintRouter.scope, pump: true, feeRouter, feeRoute, launchBurnReceipt, initialBuy,
     reserveReceipt:{ signature, vault:reserve.vault.toBase58(), tokenAccount:reserve.destination.toBase58(), fundedTokens:input.reserveTokens, atomic:true },
     metadataUri: launchMetadataUri };
-  }catch(error){throw recovery.failure(error);}
+  }catch(error){const failure=recovery.failure(error);mintAttempt?.finish(failure);throw failure;}
 }

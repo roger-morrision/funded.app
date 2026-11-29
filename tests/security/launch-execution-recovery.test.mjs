@@ -17,6 +17,7 @@ function fixture(versioned=false,steps=1){
     recentBlockhash:blockhash,instructions:[instruction]}).compileToV0Message()):new Transaction().add(instruction);
   const f={events:[],signs:0,sends:0,confirmations:0,statusReads:0,current:true};
   f.connection={getLatestBlockhash:async()=>({blockhash,lastValidBlockHeight:100}),
+    simulateTransaction:async()=>({value:{err:null}}),
     sendRawTransaction:async(raw,options)=>{f.sends++;f.options=options;f.signature=bs58.encode(VersionedTransaction.deserialize(raw).signatures[0]);return f.signature;},
     confirmTransaction:async()=>{f.confirmations++;return {context:{slot:50},value:{err:null}};},
     getSignatureStatuses:async()=>{f.statusReads++;return {value:[{slot:50,confirmationStatus:'finalized',err:null}]};}};
@@ -27,6 +28,32 @@ function fixture(versioned=false,steps=1){
   f.run=extra=>executeLaunchPlan({...f.input,...extra});return f;
 }
 const gate=()=>{let resolve;const promise=new Promise(done=>{resolve=done;});return {promise,resolve};};
+
+test('wallet sees no mint signature and the submitted transaction has both valid signatures',async()=>{
+  for(const versioned of [false,true]){
+    const f=fixture(versioned),sign=f.provider.signTransaction;let simulated=false;
+    f.connection.simulateTransaction=async(tx,options)=>{
+      assert.equal(options.sigVerify,false);
+      assert(tx.signatures.every(signature=>signature.every(byte=>byte===0)));
+      simulated=true;return {value:{err:null}};
+    };
+    f.provider.signTransaction=async tx=>{
+      assert.equal(simulated,true);
+      if(versioned)assert(tx.signatures.every(signature=>signature.every(byte=>byte===0)));
+      else assert(tx.signatures.every(entry=>entry.signature===null));
+      return sign(tx);
+    };
+    await f.run();assert.equal(f.sends,1);
+  }
+});
+
+test('failed, unavailable and incomplete simulation stops before wallet approval or broadcast',async()=>{
+  for(const simulate of [async()=>({value:{err:{InstructionError:[0,'InvalidArgument']}}}),
+    async()=>({value:{}}),async()=>{throw Error('Simulation unavailable');}]){
+    const f=fixture();f.connection.simulateTransaction=simulate;
+    await assert.rejects(f.run());assert.equal(f.signs,0);assert.equal(f.sends,0);
+  }
+});
 
 test('launch executor awaits approval and broadcast journals for legacy and v0 messages',async()=>{
   for(const versioned of [false,true]){

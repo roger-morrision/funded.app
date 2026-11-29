@@ -1,23 +1,19 @@
+import {createRpcStartQueue} from './rpc-start-queue.mjs';
 import {Connection} from '@solana/web3.js';
 
 // All server instances share Node's HTTP pool. The SDK's per-Connection agents
 // otherwise create new connections for each proof/readiness check.
 const sharedFetch=(target,options={})=>fetch(target,{...options,
   signal:options.signal?AbortSignal.any([options.signal,AbortSignal.timeout(30000)]):AbortSignal.timeout(30000)});
-let pending=Promise.resolve(),nextRequestAt=0,nextBlockRequestAt=0;
-function pacedFetch(transport,target,options={}) {
-  let blockRead=false;
-  try {blockRead=JSON.parse(options.body||'{}').method==='getBlock';} catch { /* The SDK validates its request. */ }
-  const request=pending.then(async()=>{
-    options.signal?.throwIfAborted();
-    await new Promise(resolve=>setTimeout(resolve,Math.max(0,nextRequestAt-Date.now(),blockRead?nextBlockRequestAt-Date.now():0)));
-    options.signal?.throwIfAborted();nextRequestAt=Date.now()+500;
-    // Historical snapshots must read every block. Pace the expensive method
-    // separately instead of bypassing complete replay when public RPC throttles.
-    if(blockRead)nextBlockRequestAt=Date.now()+2500;
-    return transport(target,options);
-  });
-  pending=request.catch(()=>{});return request;
+const directQueue=createRpcStartQueue({maxConcurrent:2,minIntervalMs:500,
+  blockIntervalMs:2500,sendIntervalMs:1000,maxQueue:128,maxQueueWaitMs:30000});
+async function pacedFetch(transport,target,options={}) {
+  let method='unknown';
+  try {method=JSON.parse(options.body||'{}').method;} catch { /* SDK validates requests. */ }
+  const release=await directQueue.acquire(method);
+  if(!release)throw Error('RPC read queue deadline reached.');
+  try {options.signal?.throwIfAborted();return await transport(target,options);}
+  finally {release();}
 }
 export class SharedRpcConnection extends Connection {
   constructor(endpoint,options='finalized') {
