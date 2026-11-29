@@ -1,0 +1,339 @@
+{
+  "schemaVersion": 1,
+  "observedAt": "2026-11-29T21:20:00.626Z",
+  "inspectionSource": "50ded2827774b13451ddc317d942fa8d2e235dab",
+  "scope": "Rotating public read-only guest UI coverage; no wallet, session, custody, signatures, financial actions or deployments.",
+  "driver": {
+    "node": "v26.13.1",
+    "playwright": "1.65.1",
+    "qualification": "Chromium browser UI observations, not a Node24 server/source gate. Exact browser version was not retained."
+  },
+  "runtime": [
+    {
+      "url": "https://funded.vip/api/status",
+      "http": 200,
+      "revision": "518627ba9c818385380542999bc23396866b6d13",
+      "cluster": "devnet",
+      "activation": false,
+      "scope": "Public availability only; no financial state or deployment acceptance.",
+      "revisionQualification": "Public status build string, not an independent container/artifact attestation."
+    },
+    {
+      "url": "https://richpad.fun/api/status",
+      "http": 200,
+      "revision": "84e1194b3c72cf349f9895b2480b71588c3d2160",
+      "cluster": "mainnet-beta",
+      "activation": false,
+      "scope": "Public availability only; no financial state or deployment acceptance.",
+      "revisionQualification": "Public status build string, not an independent container/artifact attestation."
+    }
+  ],
+  "routeCoverage": [
+    {
+      "origin": "https://funded.vip",
+      "layout": "desktop",
+      "route": "home",
+      "visible": true,
+      "documentHttp": 200,
+      "hashNavigation": false,
+      "uncaughtPageExceptions": 0,
+      "horizontalOverflow": false,
+      "screenshot": "tmp\\public-readonly-ui-20261130\\funded.vip-desktop-home.png"
+    },
+    {
+      "origin": "https://funded.vip",
+      "layout": "desktop",
+      "route": "explore",
+      "visible": true,
+      "documentHttp": null,
+      "hashNavigation": true,
+      "uncaughtPageExceptions": 0,
+      "horizontalOverflow": false,
+      "screenshot": "tmp\\public-readonly-ui-20261130\\funded.vip-desktop-explore.png"
+    },
+    {
+      "origin": "https://funded.vip",
+      "layout": "desktop",
+      "route": "airdrops",
+      "visible": true,
+      "documentHttp": null,
+      "hashNavigation": true,
+      "uncaughtPageExceptions": 0,
+      "horizontalOverflow": false,
+      "screenshot": "tmp\\public-readonly-ui-20261130\\funded.vip-desktop-airdrops.png"
+    },
+    {
+      "origin": "https://funded.vip",
+      "layout": "mobile",
+      "route": "home",
+      "visible": true,
+      "documentHttp": 200,
+      "hashNavigation": false,
+      "uncaughtPageExceptions": 0,
+      "horizontalOverflow": false,
+      "screenshot": "tmp\\public-readonly-ui-20261130\\funded.vip-mobile-home.png"
+    },
+    {
+      "origin": "https://funded.vip",
+      "layout": "mobile",
+      "route": "explore",
+      "visible": true,
+      "documentHttp": null,
+      "hashNavigation": true,
+      "uncaughtPageExceptions": 0,
+      "horizontalOverflow": false,
+      "screenshot": "tmp\\public-readonly-ui-20261130\\funded.vip-mobile-explore.png"
+    },
+    {
+      "origin": "https://funded.vip",
+      "layout": "mobile",
+      "route": "airdrops",
+      "visible": true,
+      "documentHttp": null,
+      "hashNavigation": true,
+      "uncaughtPageExceptions": 0,
+      "horizontalOverflow": false,
+      "screenshot": "tmp\\public-readonly-ui-20261130\\funded.vip-mobile-airdrops.png"
+    },
+    {
+      "origin": "https://richpad.fun",
+      "layout": "desktop",
+      "route": "home",
+      "visible": true,
+      "documentHttp": 200,
+      "hashNavigation": false,
+      "uncaughtPageExceptions": 0,
+      "horizontalOverflow": false,
+      "screenshot": "tmp\\public-readonly-ui-20261130\\richpad.fun-desktop-home.png"
+    },
+    {
+      "origin": "https://richpad.fun",
+      "layout": "desktop",
+      "route": "explore",
+      "visible": true,
+      "documentHttp": null,
+      "hashNavigation": true,
+      "uncaughtPageExceptions": 0,
+      "horizontalOverflow": false,
+      "screenshot": "tmp\\public-readonly-ui-20261130\\richpad.fun-desktop-explore.png"
+    },
+    {
+      "origin": "https://richpad.fun",
+      "layout": "desktop",
+      "route": "airdrops",
+      "visible": true,
+      "documentHttp": null,
+      "hashNavigation": true,
+      "uncaughtPageExceptions": 0,
+      "horizontalOverflow": false,
+      "screenshot": "tmp\\public-readonly-ui-20261130\\richpad.fun-desktop-airdrops.png"
+    },
+    {
+      "origin": "https://richpad.fun",
+      "layout": "mobile",
+      "route": "home",
+      "visible": true,
+      "documentHttp": 200,
+      "hashNavigation": false,
+      "uncaughtPageExceptions": 0,
+      "horizontalOverflow": false,
+      "screenshot": "tmp\\public-readonly-ui-20261130\\richpad.fun-mobile-home.png"
+    },
+    {
+      "origin": "https://richpad.fun",
+      "layout": "mobile",
+      "route": "explore",
+      "visible": true,
+      "documentHttp": null,
+      "hashNavigation": true,
+      "uncaughtPageExceptions": 0,
+      "horizontalOverflow": false,
+      "screenshot": "tmp\\public-readonly-ui-20261130\\richpad.fun-mobile-explore.png"
+    },
+    {
+      "origin": "https://richpad.fun",
+      "layout": "mobile",
+      "route": "airdrops",
+      "visible": true,
+      "documentHttp": null,
+      "hashNavigation": true,
+      "uncaughtPageExceptions": 0,
+      "horizontalOverflow": false,
+      "screenshot": "tmp\\public-readonly-ui-20261130\\richpad.fun-mobile-airdrops.png"
+    }
+  ],
+  "cardFollowup": [
+    {
+      "origin": "https://funded.vip",
+      "layout": "desktop",
+      "cards": 10,
+      "logoMarks": 10,
+      "loadedImageElements": 4,
+      "marksWithBackgroundStyle": 6,
+      "detailsElements": 0,
+      "directSocialLinks": 10,
+      "screenshot": "tmp\\public-airdrop-card-followup-20261130\\funded.vip-desktop-airdrops.png"
+    },
+    {
+      "origin": "https://funded.vip",
+      "layout": "mobile",
+      "cards": 10,
+      "logoMarks": 10,
+      "loadedImageElements": 2,
+      "marksWithBackgroundStyle": 8,
+      "detailsElements": 0,
+      "directSocialLinks": 10,
+      "screenshot": "tmp\\public-airdrop-card-followup-20261130\\funded.vip-mobile-airdrops.png"
+    },
+    {
+      "origin": "https://richpad.fun",
+      "layout": "desktop",
+      "cards": 0,
+      "logoMarks": 0,
+      "loadedImageElements": 0,
+      "marksWithBackgroundStyle": 0,
+      "detailsElements": 0,
+      "directSocialLinks": 0,
+      "screenshot": "tmp\\public-airdrop-card-followup-20261130\\richpad.fun-desktop-airdrops.png"
+    },
+    {
+      "origin": "https://richpad.fun",
+      "layout": "mobile",
+      "cards": 0,
+      "logoMarks": 0,
+      "loadedImageElements": 0,
+      "marksWithBackgroundStyle": 0,
+      "detailsElements": 0,
+      "directSocialLinks": 0,
+      "screenshot": "tmp\\public-airdrop-card-followup-20261130\\richpad.fun-mobile-airdrops.png"
+    }
+  ],
+  "probeCorrections": [
+    "Initial .directory-card selector was wrong; its zero counts are not evidence of empty data. Follow-up uses actual .airdrop-directory-card.",
+    "Status probe now recognizes a string-valued build field; previous null parsed revisions did not prove absence of deployed version metadata.",
+    "A PowerShell quoting failure occurred while preparing the follow-up; no browser check ran from that failed command. A file-based preparer then ran successfully."
+  ],
+  "visualInspection": "Viewed funded.vip mobile airdrops screenshot: compact card artwork and direct social actions were visible. Other screenshots retained; no full visual review claimed.",
+  "findings": "All 12 route/layout combinations rendered the intended target without captured uncaught page exceptions or horizontal overflow. Four follow-up airdrop views also rendered. Devnet showed10cards with10logo marks/direct social links and0details; Mainnet had0cards, so populated-card behavior there is unavailable.",
+  "limitations": [
+    "Only pageerror exceptions were captured, not all console messages or API response errors.",
+    "Post-load sampling is bounded; CSS backgrounds alone do not establish image decoding or published metadata completeness.",
+    "Only Cloudflare RUM telemetry POSTs were blocked; approved read-only JSON-RPC requests were permitted.",
+    "Hash-only SPA navigation has no separate document HTTP response.",
+    "This is partial daily route rotation, not wallet-gated, financial, full daily critical-journey, Mainnet readiness or release acceptance."
+  ],
+  "unchangedBlockers": [
+    "Production locked-projection wiring remains unapplied awaiting previously requested code-only approval.",
+    "Selected signer custody, operational no-loss restore, authenticated bank/live28, scale and final execution packet remain open."
+  ],
+  "raw": [
+    {
+      "path": "tmp/public-readonly-ui-20261130/observation.json",
+      "sha256": "5fd381f22b54a61b924baf09f885bf9712692eccd58033e26122b191211f03b9",
+      "bytes": 17546
+    },
+    {
+      "path": "tmp/public-airdrop-card-followup-20261130/observation.json",
+      "sha256": "184584583ff478cff922c898d503ab47a5411d8d2447e89ec3522cdb57c4245e",
+      "bytes": 8418
+    },
+    {
+      "path": "tmp/public-status-20261129.json",
+      "sha256": "5c0b188065f5c29b13a63c27924652fed68ec6767310ae723e56bd883182091a",
+      "bytes": 634
+    },
+    {
+      "path": "tmp/public-readonly-ui-sweep-20261130.mjs",
+      "sha256": "2e67b00d5a3f328324392d79b267bb6500af3ad56ced3f9043f0ce2b6e761076",
+      "bytes": 3918
+    },
+    {
+      "path": "tmp/public-airdrop-card-followup-20261130.mjs",
+      "sha256": "220d75e57a07de8d2dd41b99d50819f06c017a251cdea0dc1061aa913bc3811c",
+      "bytes": 4179
+    },
+    {
+      "path": "tmp\\public-readonly-ui-20261130\\funded.vip-desktop-home.png",
+      "sha256": "e6c86c334f628b75ceb2b0dce31f39508de523b60660b8f8a38b66e528c93aa9",
+      "bytes": 236752
+    },
+    {
+      "path": "tmp\\public-readonly-ui-20261130\\funded.vip-desktop-explore.png",
+      "sha256": "ab633ed64485c22df1cbc8102fcca3aeb567b8d2b5bed9f921ae9e37d5c9c306",
+      "bytes": 164178
+    },
+    {
+      "path": "tmp\\public-readonly-ui-20261130\\funded.vip-desktop-airdrops.png",
+      "sha256": "ddd5724ffbfcec7778c637058b06c9f29003b6592bd7595b66bbf3e6234b9162",
+      "bytes": 143727
+    },
+    {
+      "path": "tmp\\public-readonly-ui-20261130\\funded.vip-mobile-home.png",
+      "sha256": "d1607b2894f9303788c604900db571adde00980bbe04283e0708796a0e9496e7",
+      "bytes": 112024
+    },
+    {
+      "path": "tmp\\public-readonly-ui-20261130\\funded.vip-mobile-explore.png",
+      "sha256": "deaef92941499e29b2297eeea732ec930f44d5cbe99a984b68de809d7f7abdcb",
+      "bytes": 66459
+    },
+    {
+      "path": "tmp\\public-readonly-ui-20261130\\funded.vip-mobile-airdrops.png",
+      "sha256": "c601d316d97b2f3fa19ecdf7d16dff0d1e7bb232e8ba3d910703ee750de3fdbd",
+      "bytes": 69653
+    },
+    {
+      "path": "tmp\\public-readonly-ui-20261130\\richpad.fun-desktop-home.png",
+      "sha256": "b07c8dea36e11d51a4eecef53a5d21130ad1e8ec99c45c0b572469d36b98f01b",
+      "bytes": 220807
+    },
+    {
+      "path": "tmp\\public-readonly-ui-20261130\\richpad.fun-desktop-explore.png",
+      "sha256": "b5389b9989c8a19a42b6637e606658908aa582714f4a83dbd444d2d0650a1805",
+      "bytes": 159705
+    },
+    {
+      "path": "tmp\\public-readonly-ui-20261130\\richpad.fun-desktop-airdrops.png",
+      "sha256": "cf40b4631ac3351cba382667af7a96e691c59a42129c9170e6e68cbe16c6e1da",
+      "bytes": 116759
+    },
+    {
+      "path": "tmp\\public-readonly-ui-20261130\\richpad.fun-mobile-home.png",
+      "sha256": "c59c2f512946eb1e73b08a13b70777055e5ebff52e0983cc1753128d53d487f1",
+      "bytes": 114521
+    },
+    {
+      "path": "tmp\\public-readonly-ui-20261130\\richpad.fun-mobile-explore.png",
+      "sha256": "887485f1c3f37a1b8ddc82958f5e7b4b3c5c3d40fafbe21556eb86dd8b402557",
+      "bytes": 72718
+    },
+    {
+      "path": "tmp\\public-readonly-ui-20261130\\richpad.fun-mobile-airdrops.png",
+      "sha256": "c1460ca8970b04fb103b6afd0802de56152b90ee5e1ca43d8d90fed2f33773ed",
+      "bytes": 63146
+    },
+    {
+      "path": "tmp\\public-airdrop-card-followup-20261130\\funded.vip-desktop-airdrops.png",
+      "sha256": "434c6225536a6a85d8b42a3419fda1ed70be357f52a21c933fc5e935b50cb9c9",
+      "bytes": 143931
+    },
+    {
+      "path": "tmp\\public-airdrop-card-followup-20261130\\funded.vip-mobile-airdrops.png",
+      "sha256": "2b80654e940c84a9f0e30327ca80ddbbb1f50d7f0d29304e47ea94f7a0f6902f",
+      "bytes": 69461
+    },
+    {
+      "path": "tmp\\public-airdrop-card-followup-20261130\\richpad.fun-desktop-airdrops.png",
+      "sha256": "cf40b4631ac3351cba382667af7a96e691c59a42129c9170e6e68cbe16c6e1da",
+      "bytes": 116759
+    },
+    {
+      "path": "tmp\\public-airdrop-card-followup-20261130\\richpad.fun-mobile-airdrops.png",
+      "sha256": "16c024ff3a9ae47e6a696c250c81483966e85268e82939a3eefc9c957425b6e4",
+      "bytes": 63145
+    }
+  ],
+  "liveServicesChanged": false,
+  "transactionsSigned": 0,
+  "transactionsSubmitted": 0
+}
