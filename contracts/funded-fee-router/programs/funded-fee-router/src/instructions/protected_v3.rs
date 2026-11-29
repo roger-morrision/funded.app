@@ -221,6 +221,11 @@ pub fn disburse_protected_mint_v3_handler(ctx: Context<DisburseProtectedMintV3>,
     require!(category < 6 && amount > 0, ErrorCode::InvalidMintWithdrawalV3);
     let policy_info = ctx.accounts.policy.to_account_info();
     let mut shares = read_shares(&policy_info)?;
+    // Read cap and automation_withdrawn before mutable borrow
+    let (ops_cap, ops_auto_withdrawn) = {
+        let policy = &ctx.accounts.policy;
+        (policy.operations_automation_cap, policy.operations_automation_withdrawn)
+    };
     let policy = &mut ctx.accounts.policy;
     let index = usize::from(category);
     let new_withdrawn = policy.withdrawn_lamports[index]
@@ -304,12 +309,11 @@ pub fn disburse_protected_mint_v3_handler(ctx: Context<DisburseProtectedMintV3>,
         // Check per-mint operations automation cap if this was approved
         // through the automation record (no live creator signature).
         if !ctx.accounts.creator.to_account_info().is_signer {
-            let cap = ctx.accounts.policy.operations_automation_cap;
-            if cap > 0 {
-                let new_auto_withdrawn = ctx.accounts.policy.operations_automation_withdrawn
+            if ops_cap > 0 {
+                let new_auto_withdrawn = ops_auto_withdrawn
                     .checked_add(amount).ok_or(ErrorCode::AmountOverflow)?;
-                require!(new_auto_withdrawn <= cap, ErrorCode::OperationsAutomationCapExceeded);
-                ctx.accounts.policy.operations_automation_withdrawn = new_auto_withdrawn;
+                require!(new_auto_withdrawn <= ops_cap, ErrorCode::OperationsAutomationCapExceeded);
+                policy.operations_automation_withdrawn = new_auto_withdrawn;
             } else {
                 // No cap set - automation bypass not allowed for operations
                 return Err(ErrorCode::OperationsAutomationCapExceeded.into());
