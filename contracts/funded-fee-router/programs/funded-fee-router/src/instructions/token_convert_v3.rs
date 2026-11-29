@@ -183,6 +183,14 @@ pub fn read_credit(program_id: &Pubkey, mint: &Pubkey, account: Option<&AccountI
     Ok(record.credited)
 }
 
+fn assert_credit_folded(policy: &MintAgencyPolicyV3, credit: &MintSolCreditV3, mint: Pubkey) -> Result<()> {
+    require!((credit.mint == Pubkey::default() || credit.mint == mint)
+        && policy.credit_base == credit.credited
+        && policy.paid_lamports.iter().zip(policy.credit_base).all(|(paid, base)| *paid >= base),
+        ErrorCode::InvalidAgencyPolicyV3);
+    Ok(())
+}
+
 pub fn handler<'info>(ctx: Context<'info, ConvertTokenBudgetV3<'info>>, conversion_id: [u8; 32], category: u8,
     amount_in: u64, min_sol_out: u64) -> Result<()> {
     assert_current_router_authority(&ctx.accounts.legacy_router.to_account_info(), &ctx.accounts.authority.key(), ctx.program_id)?;
@@ -233,6 +241,9 @@ pub fn handler<'info>(ctx: Context<'info, ConvertTokenBudgetV3<'info>>, conversi
     }
 
     // Budget: the category's settled paired-token fees not yet spent.
+    // Reject an already inconsistent credit history before rent, ATA or venue
+    // CPIs; repeat the same check before committing the new credit below.
+    assert_credit_folded(&ctx.accounts.policy, &ctx.accounts.credit, mint)?;
     let index = usize::from(category);
     let budget = ctx.accounts.ledger.paid[index].checked_sub(ctx.accounts.ledger.withdrawn[index]).ok_or(ErrorCode::AmountOverflow)?;
     let token_before = amount_at(&ctx.accounts.vault_token, 64)?;
@@ -315,11 +326,17 @@ pub fn handler<'info>(ctx: Context<'info, ConvertTokenBudgetV3<'info>>, conversi
     ledger.withdrawn[index] = ledger.withdrawn[index].checked_add(spent).ok_or(ErrorCode::AmountOverflow)?;
     require!(ledger.withdrawn[index] <= ledger.paid[index], ErrorCode::MintWithdrawalBudgetExceededV3);
     let policy = &mut ctx.accounts.policy;
-    policy.paid_lamports[index] = policy.paid_lamports[index].checked_add(received).ok_or(ErrorCode::AmountOverflow)?;
     let credit = &mut ctx.accounts.credit;
-    require!(credit.mint == Pubkey::default() || credit.mint == mint, ErrorCode::InvalidAgencyPolicyV3);
+    // Conversions have already deposited this SOL in the category vault. Paid
+    // budget and its folded-credit base must advance together, so a later
+    // native SOL collection cannot transfer or count the same credit again.
+    // An older inconsistent history needs explicit reconciliation, not rebasing.
+    assert_credit_folded(policy, credit, mint)?;
+    let credited = credit.credited[index].checked_add(received).ok_or(ErrorCode::AmountOverflow)?;
+    policy.paid_lamports[index] = policy.paid_lamports[index].checked_add(received).ok_or(ErrorCode::AmountOverflow)?;
+    policy.credit_base[index] = credited;
     credit.mint = mint; credit.bump = ctx.bumps.credit;
-    credit.credited[index] = credit.credited[index].checked_add(received).ok_or(ErrorCode::AmountOverflow)?;
+    credit.credited[index] = credited;
     let receipt = &mut ctx.accounts.receipt;
     receipt.conversion_id = conversion_id; receipt.mint = mint; receipt.quote_mint = quote; receipt.pool = pool;
     receipt.category = category; receipt.spent_quote = spent; receipt.received_lamports = received;

@@ -28,6 +28,8 @@ jobs:
           cargo test --locked -p funded-fee-router --features devnet-v3-program --lib token_settlement_carry_tests
           FUNDED_MAINNET_PROGRAM_ID=3qbR1eZRqXUWroWKKYhbDmR3FfqTHfqSU8zZSxtANzYh cargo test --locked -p funded-fee-router --features mainnet-v3-program --lib pool_schema_tests
           FUNDED_MAINNET_PROGRAM_ID=3qbR1eZRqXUWroWKKYhbDmR3FfqTHfqSU8zZSxtANzYh cargo test --locked -p funded-fee-router --features mainnet-v3-program --lib token_settlement_carry_tests
+          # Catch fixture syntax/type errors before the longer SBF build; VM execution remains below.
+          FUNDED_MAINNET_PROGRAM_ID=3qbR1eZRqXUWroWKKYhbDmR3FfqTHfqSU8zZSxtANzYh cargo test --locked -p funded-fee-router --features mainnet-v3-program --test protocol_guard --test cpi_conversion --no-run
       - name: Install checksum-verified Agave 4.1.2 build tools
         shell: bash
         run: |
@@ -123,6 +125,8 @@ jobs:
       # verify-contract-candidate.mjs imports @solana/web3.js through server modules.
       - run: npm ci
       - run: npm run test:security
+      - name: Verify application policy decoding and carried allocations
+        run: node --test tests/mint-router-v3-protected-policy.test.mjs tests/allocation-remainder.test.mjs
       - name: Verify candidates without changing deployed program trust
         id: variant_candidates
         continue-on-error: true

@@ -165,10 +165,16 @@ pub(crate) fn settle_collection<'info>(program_id: &Pubkey, authority: &Signer<'
 
     let minimum = Rent::get()?.minimum_balance(MINT_ROUTER_DATA_LEN);
     let available = router.lamports().checked_sub(minimum).ok_or(ErrorCode::InsufficientRouterBalance)?;
+    let allocated = policy.paid_lamports.iter().try_fold(0u64, |sum, value|
+        sum.checked_add(*value).ok_or(ErrorCode::AmountOverflow))?;
+    let prior_dust = policy.settled_lamports.checked_sub(allocated).ok_or(ErrorCode::AmountOverflow)?;
+    // Fractional carry is already collected money backing future allocations,
+    // not a fresh collection merely because it remains in the router.
+    let fresh_available = available.checked_sub(prior_dust).ok_or(ErrorCode::InsufficientRouterBalance)?;
     require!(expected_lamports > 0, ErrorCode::InvalidAmount);
     // Both signers approve this collection's exact amount. Other collections
     // and unsolicited transfers must not block it or become part of its fees.
-    require!(expected_lamports <= available, ErrorCode::MintClaimAmountMismatchV3);
+    require!(expected_lamports <= fresh_available, ErrorCode::MintClaimAmountMismatchV3);
     let amount = expected_lamports;
     let new_total = policy.settled_lamports.checked_add(amount).ok_or(ErrorCode::AmountOverflow)?;
     // Allocate only this settlement's own amount, carrying each category's
@@ -183,6 +189,10 @@ pub(crate) fn settle_collection<'info>(program_id: &Pubkey, authority: &Signer<'
     units[0] = CREATOR_UNITS;
     units[1..].copy_from_slice(&policy.protocol_units);
     let increments = allocate_increment(amount, units, TOTAL_UNITS, &mut policy.remainder)?;
+    let increment_total = increments.iter().try_fold(0u64, |sum, value|
+        sum.checked_add(*value).ok_or(ErrorCode::AmountOverflow))?;
+    let new_dust = prior_dust.checked_add(amount).and_then(|value| value.checked_sub(increment_total))
+        .ok_or(ErrorCode::AmountOverflow)?;
     let mut paid = [0u64; VAULT_COUNT];
     let vault_reserve = Rent::get()?.minimum_balance(0);
     for (index, vault) in vaults.iter().enumerate() {
@@ -204,6 +214,8 @@ pub(crate) fn settle_collection<'info>(program_id: &Pubkey, authority: &Signer<'
         policy.paid_lamports[index] = policy.paid_lamports[index].checked_add(allocation).ok_or(ErrorCode::AmountOverflow)?;
         paid[index] = allocation;
     }
+    require!(router.lamports().checked_sub(minimum).ok_or(ErrorCode::InsufficientRouterBalance)? >= new_dust,
+        ErrorCode::InsufficientRouterBalance);
     policy.settled_lamports = new_total;
     claim.claim_id = claim_id;
     claim.mint = mint.key();

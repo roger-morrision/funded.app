@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "status": "implemented-awaiting-compiled-ci",
+  "baseRevision": "98a03c4a",
+  "scope": "Focused source fixes and reviewed regression source; Rust toolchain unavailable locally; no compiler or VM pass claimed yet",
+  "findings": [
+    {
+      "id": "agency-conversion-native-settlement-credit",
+      "cause": "Conversion deposited SOL and incremented paid plus credit without folding credit_base; a later native collection counted and transferred the credit again.",
+      "fix": "Require coherent credit/base before venue execution; advance paid/base/credit together; later agency settlement transfers native increments only.",
+      "regressions": "Two additional actual compiled conversion-to-native sequence cases per fixture: exact native funding and unrelated donation. Include coherent seeded native dust, no-topup refusal, fresh topups, receipts/custody, malformed base and replay."
+    },
+    {
+      "id": "native-collection-carried-dust-backing",
+      "cause": "Router balance includes already-collected unallocated native dust, which was available to a second fresh claim without new funding.",
+      "fix": "Subtract prior settled-minus-paid dust from fresh available balance. Agency uses native paid after subtracting folded conversion credit. Require new carried dust and account rent remain backed after allocations.",
+      "regressions": "Protected actual-instruction test uses 20 separate fresh one-lamport collections and a distinct no-deposit claim; verifies atomic refusal, catchup allocation and exact router backing. Agency sequence controls cover no-topup and fresh-topup behavior."
+    }
+  ],
+  "sourcePins": [
+    {
+      "path": "contracts/funded-fee-router/programs/funded-fee-router/src/instructions/agency_policy_v3.rs",
+      "gitLfSha256": "e40feaa8c8e0e43d6a58811a0a23d2dd4c8908927f5b6ebd0d0b8b2270c8d097"
+    },
+    {
+      "path": "contracts/funded-fee-router/programs/funded-fee-router/src/instructions/policy_v3.rs",
+      "gitLfSha256": "17f71adfc10822df79737f187db72c1bf48d4c02e2917a70e953291864f513ce"
+    },
+    {
+      "path": "contracts/funded-fee-router/programs/funded-fee-router/src/instructions/token_convert_v3.rs",
+      "gitLfSha256": "ab3e8e5482fcd89bfc759565a905a7569fcb07474345585386430c1fb9984494"
+    },
+    {
+      "path": "contracts/funded-fee-router/programs/funded-fee-router/tests/cpi_conversion.rs",
+      "gitLfSha256": "29190fb7a3a92f3df27fdb50886b7058d0dc92d56b05292ba4dc45ce646fedcb"
+    },
+    {
+      "path": "contracts/funded-fee-router/programs/funded-fee-router/tests/protocol_guard/operations_review_delay.rs",
+      "gitLfSha256": "2a40d8fd01b6a2c49e5669b7add16f8eec0b23c060d2cd4ed977053b14dbb757"
+    }
+  ],
+  "review": "Two internal read-only source reviews; neither compiled or executed the revised Rust. Root reviewed the combined source and regression account/signature geometry.",
+  "historicalLimitation": "Base/credit equality does not certify all old accounting histories. Already-inflated historical paid balances and account layouts require explicit authenticated reconciliation/migration. No automatic rebase, account rewrite or upgrade admission.",
+  "previousArtifact": "322ed873995d3b4bc7609300a43d5cc465de8ff4c32b476bdae336d64bf0f647 remains historical for its exact isolated11case acceptance; revised SBF bytes must be rebuilt, pinned and reviewed.",
+  "ownerDecisionUnchanged": "1-hour contract versus 24-hour documented/App guardian review remains pending.",
+  "deployEligible": false,
+  "mainnetTransactionsSigned": 0,
+  "mainnetTransactionsSubmitted": 0
+}

@@ -185,30 +185,48 @@ fn settle_collection<'info>(program_id: &Pubkey, authority: &Signer<'info>, mint
     require!(&data[..8] == MINT_ROUTER_V3_MAGIC && data[8] == MINT_ROUTER_V3_VERSION
         && data[9..41] == POLICY_HASH && data[41..73] == policy.authority.to_bytes()
         && data[73..105] == mint.to_bytes() && data[105] == router_bump, ErrorCode::InvalidMintRouter); drop(data);
-    require!(expected_lamports > 0 && router.lamports().saturating_sub(Rent::get()?.minimum_balance(MINT_ROUTER_DATA_LEN)) >= expected_lamports,
+    let mut allocated_native = 0u64;
+    for (paid, base) in policy.paid_lamports.iter().zip(policy.credit_base) {
+        allocated_native = allocated_native.checked_add(paid.checked_sub(base)
+            .ok_or(ErrorCode::InvalidAgencyPolicyV3)?).ok_or(ErrorCode::AmountOverflow)?;
+    }
+    let prior_dust = policy.settled_lamports.checked_sub(allocated_native)
+        .ok_or(ErrorCode::InvalidAgencyPolicyV3)?;
+    // Carried dust was already included in settled_lamports. It stays in the
+    // router until allocation catches up, and cannot back a second collection.
+    let minimum = Rent::get()?.minimum_balance(MINT_ROUTER_DATA_LEN);
+    let available = router.lamports().checked_sub(minimum).ok_or(ErrorCode::MintClaimAmountMismatchV3)?;
+    require!(expected_lamports > 0 && available.checked_sub(prior_dust)
+        .map_or(false, |unsettled| unsettled >= expected_lamports),
         ErrorCode::MintClaimAmountMismatchV3);
     // A ninth account is the coin's SOL credit from paired-token conversions:
     // credited SOL stays part of each category's budget across settlements.
     require!(vaults.len() == 8 || vaults.len() == 9, ErrorCode::InvalidAgencyPolicyV3);
     let credit = super::token_convert_v3::read_credit(program_id, &mint, vaults.get(8))?;
+    // The conversion instruction deposits SOL into the category vault and
+    // advances paid/base/credit atomically. There is no authorized producer of
+    // pending credit for this native collection to fund. Refuse inconsistent
+    // historical state rather than transfer or count that money a second time.
+    require!(credit == policy.credit_base
+        && policy.paid_lamports.iter().zip(policy.credit_base).all(|(paid, base)| *paid >= base),
+        ErrorCode::InvalidAgencyPolicyV3);
     let vaults = &vaults[..8];
     let total = policy.settled_lamports.checked_add(expected_lamports).ok_or(ErrorCode::AmountOverflow)?;
-    // Allocate only this settlement's own amount (see policy_v3::settle_collection
-    // for why recomputing a boundary from the lifetime total is not safe), then
-    // separately add only the *growth* in token-conversion SOL credit since the
-    // last settlement -- `credit` itself is a lifetime-cumulative value, so
-    // adding it in full every time would double-count what earlier settlements
-    // already folded in.
+    // Allocate only this native settlement's own amount. Conversion credit is
+    // already present in paid_lamports and its category's custody.
     let mut units = [0u32; 8];
     units[0] = 8_000_000;
     units[1..].copy_from_slice(&policy.protocol_units);
     let increments = allocate_increment(expected_lamports, units, 10_000_000, &mut policy.remainder)?;
+    let increment_total = increments.iter().try_fold(0u64, |sum, value|
+        sum.checked_add(*value).ok_or(ErrorCode::AmountOverflow))?;
+    let new_dust = prior_dust.checked_add(expected_lamports).and_then(|value| value.checked_sub(increment_total))
+        .ok_or(ErrorCode::InvalidAgencyPolicyV3)?;
     let mut delta = [0u64; 8]; let reserve = Rent::get()?.minimum_balance(0);
     for (index, vault) in vaults.iter().enumerate() {
         let (expected, _) = Pubkey::find_program_address(&[MINT_VAULT_V3_SEED, mint.as_ref(), &[index as u8]], program_id);
         require!(vault.key() == expected && vault.is_writable && vault.owner == &System::id() && vault.data_is_empty(), ErrorCode::InvalidMintFeeVaultV3);
-        let credit_growth = credit[index].checked_sub(policy.credit_base[index]).ok_or(ErrorCode::AmountOverflow)?;
-        delta[index] = increments[index].checked_add(credit_growth).ok_or(ErrorCode::AmountOverflow)?;
+        delta[index] = increments[index];
         if delta[index] > 0 {
             if vault.lamports() < reserve { invoke(&system_instruction::transfer(&authority.key(), &vault.key(), reserve - vault.lamports()),
                 &[authority.to_account_info(), vault.clone(), system_program.to_account_info()])?; }
@@ -219,6 +237,8 @@ fn settle_collection<'info>(program_id: &Pubkey, authority: &Signer<'info>, mint
         }
         policy.paid_lamports[index] = policy.paid_lamports[index].checked_add(delta[index]).ok_or(ErrorCode::AmountOverflow)?;
     }
+    require!(router.lamports().checked_sub(minimum).ok_or(ErrorCode::MintClaimAmountMismatchV3)? >= new_dust,
+        ErrorCode::MintClaimAmountMismatchV3);
     policy.credit_base = credit;
     policy.settled_lamports = total;
     claim.claim_id = claim_id; claim.mint = mint;

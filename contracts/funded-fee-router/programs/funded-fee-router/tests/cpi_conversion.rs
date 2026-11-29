@@ -45,14 +45,24 @@ fn token_amount(svm:&LiteSVM,address:Pubkey)->u64{
 #[test]
 #[ignore = "requires finalized public USDC/WSOL pool snapshot and matching conversion binary"]
 fn paired_token_to_sol_reconciles_dex_custody_and_rejects_replay(){
-    run(false);
+    run(false,false,false);
 }
 #[test]
 #[ignore = "requires finalized public USDC/WSOL pool snapshot and matching conversion binary"]
 fn prefunded_wsol_is_returned_without_inflating_conversion_credit(){
-    run(true);
+    run(true,false,false);
 }
-fn run(prefund_wsol:bool){
+#[test]
+#[ignore = "requires finalized public USDC/WSOL pool snapshot and matching conversion binary"]
+fn conversion_credit_is_not_charged_again_by_a_later_native_settlement(){
+    run(false,true,false);
+}
+#[test]
+#[ignore = "requires finalized public USDC/WSOL pool snapshot and matching conversion binary"]
+fn native_router_donation_does_not_turn_conversion_credit_into_another_allocation(){
+    run(false,true,true);
+}
+fn run(prefund_wsol:bool,settle_native:bool,donate_native:bool){
     let directory=PathBuf::from(std::env::var("FUNDED_CPI_FIXTURE").expect("snapshot directory"));
     let fixture:Value=serde_json::from_slice(&std::fs::read(directory.join("fixture.json")).unwrap()).unwrap();
     let key=|field:&str|pk(fixture[field].as_str().unwrap());
@@ -100,11 +110,13 @@ fn run(prefund_wsol:bool){
     let source=key("sourceMint");let vault=key("vault");let creator=Pubkey::new_unique();
     let (policy,policy_bump)=Pubkey::find_program_address(&[b"mint-agency-policy-v3",source.as_ref()],&program);
     store(&mut svm,policy,&funded_fee_router::MintAgencyPolicyV3{
-        mint:source,creator,authority:operator.pubkey(),protocol_units:[0;7],settled_lamports:0,
-        paid_lamports:[0;8],withdrawn_lamports:[0;8],directed_units:[0;3],directed_released:[0;3],
+        mint:source,creator,authority:operator.pubkey(),protocol_units:[500_000,250_000,250_000,250_000,250_000,250_000,250_000],
+        settled_lamports:if settle_native{1}else{0},
+        paid_lamports:[0;8],withdrawn_lamports:[0;8],directed_units:[8_000_000,0,0],directed_released:[0;3],
         selected_agents:0,agent_spent:[0;3],completed_agents:0,last_promotion_at:0,promotion_sequence:0,
-        promotion_recipient:Pubkey::default(),config_revision:1,bump:policy_bump,
-        remainder:[0;8],credit_base:[0;8],directed_ceiling:[0;3],directed_remainder:[0;3],directed_pool_base:0,
+        promotion_recipient:creator,config_revision:1,bump:policy_bump,
+        remainder:if settle_native{[8_000_000,500_000,250_000,250_000,250_000,250_000,250_000,250_000]}else{[0;8]},
+        credit_base:[0;8],directed_ceiling:[0;3],directed_remainder:[0;3],directed_pool_base:0,
         agent_ceiling:[0;3],agent_remainder:[0;3],agent_pool_base:0});
     let (ledger,ledger_bump)=Pubkey::find_program_address(&[funded_fee_router::MINT_TOKEN_LEDGER_V3_SEED,source.as_ref(),quote.as_ref()],&program);
     let mut paid=[0;8];paid[index]=1_000_000;
@@ -210,6 +222,7 @@ fn run(prefund_wsol:bool){
     assert_eq!(converted.conversion_id,conversion_id);
     assert_eq!(converted.category,category);
     assert_eq!(credits.credited[index],converted.received_lamports);
+    assert_eq!(policy_after.credit_base,credits.credited);
     assert_eq!(ledger_after.withdrawn[index],converted.spent_quote);
     assert_eq!(policy_after.paid_lamports[index],converted.received_lamports);
     let reserve=svm.get_sysvar::<Rent>().minimum_balance(0);
@@ -219,6 +232,99 @@ fn run(prefund_wsol:bool){
     let final_accounts = tracked.map(|key| svm.get_account(&key));
     assert!(send(&mut svm,&operator,&[&operator,&price],&[ix]).is_err());
     assert_eq!(tracked.map(|key| svm.get_account(&key)),final_accounts);
+    if settle_native {
+        native_settlement_control(&mut svm,&operator,program,source,creator,router,policy,credit,receipt,ledger,
+            converted.received_lamports,donate_native);
+    }
     println!("CONVERSION_CPI_EVIDENCE slot={} compute={} spent_quote={} received_lamports={} donated_wsol={} receipt={}",
         fixture["slot"],compute,converted.spent_quote,converted.received_lamports,donated_wsol,receipt);
+}
+
+#[allow(clippy::too_many_arguments)]
+fn native_settlement_control(svm:&mut LiteSVM,operator:&Keypair,program:Pubkey,mint:Pubkey,creator:Pubkey,
+    legacy_router:Pubkey,policy:Pubkey,credit:Pubkey,conversion_receipt:Pubkey,ledger:Pubkey,
+    received:u64,donation:bool){
+    let (router,bump)=Pubkey::find_program_address(&[funded_fee_router::MINT_ROUTER_V3_SEED,mint.as_ref()],&program);
+    let mut data=vec![0;funded_fee_router::MINT_ROUTER_DATA_LEN];
+    data[..8].copy_from_slice(funded_fee_router::MINT_ROUTER_V3_MAGIC);data[8]=funded_fee_router::MINT_ROUTER_V3_VERSION;
+    data[9..41].copy_from_slice(&funded_fee_router::POLICY_HASH);data[41..73].copy_from_slice(operator.pubkey().as_ref());
+    data[73..105].copy_from_slice(mint.as_ref());data[105]=bump;
+    let router_reserve=svm.get_sysvar::<Rent>().minimum_balance(data.len());
+    // A prior one-lamport native collection is still entirely carried as dust.
+    svm.set_account(router,solana_account::Account{lamports:router_reserve+1,data,owner:program,executable:false,rent_epoch:0}).unwrap();
+    let vaults:[Pubkey;8]=std::array::from_fn(|i|Pubkey::find_program_address(
+        &[funded_fee_router::MINT_VAULT_V3_SEED,mint.as_ref(),&[i as u8]],&program).0);
+    let claim_address=|id:&[u8;32]|Pubkey::find_program_address(
+        &[funded_fee_router::MINT_CLAIM_V3_SEED,mint.as_ref(),id],&program).0;
+    let settle=|id:[u8;32],amount:u64|{
+        let mut metas=funded_fee_router::accounts::SettleAgencyMintV3Auto{authority:operator.pubkey(),creator,mint,legacy_router,
+            router,policy,claim:claim_address(&id),system_program:anchor_lang::system_program::ID}.to_account_metas(None);
+        metas.extend(vaults.map(|key|AccountMeta::new(key,false)));metas.push(AccountMeta::new_readonly(credit,false));
+        Instruction::new_with_bytes(program,&funded_fee_router::instruction::SettleAgencyMintV3Auto{
+            claim_id:id,expected_lamports:amount}.data(),metas)
+    };
+    let tracked:Vec<_>=[router,policy,credit,conversion_receipt,ledger].into_iter().chain(vaults).collect();
+    let snapshot=|svm:&LiteSVM|tracked.iter().map(|key|svm.get_account(key)).collect::<Vec<_>>();
+    // Already-counted dust cannot back another unique native claim. Each real
+    // one-lamport top-up then permits exactly that new collection.
+    for byte in [71,72] {
+        let id=[byte;32];let ix=settle(id,1);let before=snapshot(svm);
+        assert!(send(svm,operator,&[operator],&[ix.clone()]).is_err());
+        assert_eq!(snapshot(svm),before);assert!(svm.get_account(&claim_address(&id)).is_none());
+        send(svm,operator,&[operator],&[anchor_lang::solana_program::system_instruction::transfer(
+            &operator.pubkey(),&router,1),ix.clone()]).unwrap();
+        let receipt=funded_fee_router::MintAgencyClaimV3::try_deserialize(
+            &mut svm.get_account(&claim_address(&id)).unwrap().data.as_slice()).unwrap();
+        assert_eq!(receipt.total_lamports,1);
+        let after=snapshot(svm);assert!(send(svm,operator,&[operator],&[ix]).is_err());assert_eq!(snapshot(svm),after);
+    }
+    let amount=4_000;
+    let donated=if donation{received}else{0};
+    send(svm,operator,&[operator],&[anchor_lang::solana_program::system_instruction::transfer(
+        &operator.pubkey(),&router,amount+donated)]).unwrap();
+    let claim_id=[74;32];let claim=claim_address(&claim_id);let ix=settle(claim_id,amount);
+    let original_policy=svm.get_account(&policy).unwrap();
+    let before_policy=funded_fee_router::MintAgencyPolicyV3::try_deserialize(&mut original_policy.data.as_slice()).unwrap();
+    let index=before_policy.credit_base.iter().position(|value|*value==received).unwrap();
+    // A partial historical credit-base restore is refused without consuming
+    // either the exact collection or the unrelated native donation.
+    let mut inconsistent=funded_fee_router::MintAgencyPolicyV3::try_deserialize(&mut original_policy.data.as_slice()).unwrap();
+    inconsistent.credit_base[index]=0;
+    let mut bad=original_policy.clone();bad.data.clear();inconsistent.try_serialize(&mut bad.data).unwrap();
+    svm.set_account(policy,bad).unwrap();let before_bad=snapshot(svm);
+    let error=send(svm,operator,&[operator],&[ix.clone()]).unwrap_err();
+    assert!(error.contains("InvalidAgencyPolicyV3"),"{error}");
+    assert_eq!(snapshot(svm),before_bad);assert!(svm.get_account(&claim).is_none());
+    // Restore only this VM fixture's original coherent state, never repair it
+    // in the production instruction, and exercise the valid native collection.
+    svm.set_account(policy,original_policy).unwrap();
+    let before_vaults=vaults.map(|key|svm.get_account(&key).map_or(0,|a|a.lamports));
+    let before_router=svm.get_account(&router).unwrap().lamports;
+    let before_credit=svm.get_account(&credit).unwrap();
+    let before_conversion=svm.get_account(&conversion_receipt).unwrap();
+    let before_ledger=svm.get_account(&ledger).unwrap();
+    send(svm,operator,&[operator],&[ix.clone()]).unwrap();
+    let saved=funded_fee_router::MintAgencyClaimV3::try_deserialize(&mut svm.get_account(&claim).unwrap().data.as_slice()).unwrap();
+    let after=funded_fee_router::MintAgencyPolicyV3::try_deserialize(&mut svm.get_account(&policy).unwrap().data.as_slice()).unwrap();
+    assert_eq!(saved.total_lamports,amount);assert_eq!(saved.category_lamports.iter().sum::<u64>(),amount);
+    assert_eq!(before_router-svm.get_account(&router).unwrap().lamports,amount);
+    assert_eq!(svm.get_account(&router).unwrap().lamports,router_reserve+1+donated);
+    assert_eq!(after.credit_base,before_policy.credit_base);
+    assert_eq!(after.settled_lamports,before_policy.settled_lamports+amount);
+    let reserve=svm.get_sysvar::<Rent>().minimum_balance(0);
+    let units=[8_000_000u64,500_000,250_000,250_000,250_000,250_000,250_000,250_000];
+    for i in 0..8 {
+        assert_eq!(after.paid_lamports[i]-before_policy.paid_lamports[i],saved.category_lamports[i]);
+        assert_eq!(svm.get_account(&vaults[i]).unwrap().lamports-before_vaults[i],
+            saved.category_lamports[i]+reserve.saturating_sub(before_vaults[i]));
+        assert_eq!(u128::from(after.paid_lamports[i]-after.credit_base[i])*10_000_000+u128::from(after.remainder[i]),
+            u128::from(after.settled_lamports)*u128::from(units[i]));
+    }
+    assert_eq!(svm.get_account(&credit).unwrap(),before_credit);
+    assert_eq!(svm.get_account(&conversion_receipt).unwrap(),before_conversion);
+    assert_eq!(svm.get_account(&ledger).unwrap(),before_ledger);
+    let final_accounts=snapshot(svm);assert!(send(svm,operator,&[operator],&[ix]).is_err());
+    assert_eq!(snapshot(svm),final_accounts);
+    println!("CONVERSION_NATIVE_SETTLEMENT_EVIDENCE received={} native_claim={} unrelated_donation={} retained_credit={} router_debit={}",
+        received,amount,donated,after.credit_base[index],amount);
 }

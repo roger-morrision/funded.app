@@ -13,6 +13,57 @@ fn ix(data: impl InstructionData, accounts: impl ToAccountMetas) -> Instruction 
     Instruction::new_with_bytes(funded_fee_router::id(), &data.data(), accounts.to_account_metas(None))
 }
 
+#[test]
+fn native_collection_preserves_carried_dust_without_recollecting_it() {
+    let mut f = fixture();
+    let operator = f.operator.insecure_clone();
+    let authority = operator.pubkey();
+    let creator_key = Keypair::new(); let creator = creator_key.pubkey();
+    let coin = Keypair::new(); let mint = coin.pubkey();
+    f.svm.airdrop(&creator, 50_000_000).unwrap();
+    let program = f.program_id; let legacy_router = f.legacy_router;
+    let pda = |seeds: &[&[u8]]| Pubkey::find_program_address(seeds, &program).0;
+    let router = pda(&[funded_fee_router::MINT_ROUTER_V3_SEED, mint.as_ref()]);
+    let policy = pda(&[funded_fee_router::MINT_POLICY_V3_SEED, mint.as_ref()]);
+    let system_program = anchor_lang::system_program::ID;
+    let init = ix(instruction::InitializeProtectedMintV3 {
+        protocol_units: [500_000, 500_000, 500_000, 500_000, 0, 0], directed_units: [8_000_000, 0, 0],
+    }, accounts::InitializeProtectedMintV3 { authority, creator, mint, legacy_router, router, policy, system_program });
+    assert!(send(&mut f.svm, &creator_key, &[&creator_key, &coin], &[init]));
+    let floor = f.svm.get_account(&router).unwrap().lamports;
+    let vaults: [Pubkey; 7] = std::array::from_fn(|n| pda(&[funded_fee_router::MINT_VAULT_V3_SEED, mint.as_ref(), &[n as u8]]));
+    let claim_for = |id: u8| pda(&[funded_fee_router::MINT_CLAIM_V3_SEED, mint.as_ref(), &[id; 32]]);
+    let settle = |id: u8| {
+        let claim_id = [id; 32]; let claim = claim_for(id);
+        let mut instruction = ix(instruction::SettleMintV3 { claim_id, expected_lamports: 1 },
+            accounts::SettleMintV3 { authority, creator, mint, legacy_router, router, policy, claim, system_program });
+        instruction.accounts.extend(vaults.map(|key| AccountMeta::new(key, false)));
+        instruction
+    };
+    assert!(send(&mut f.svm, &operator, &[&operator, &creator_key],
+        &[system_instruction::transfer(&authority, &router, 1), settle(1)]));
+    let tracked: Vec<_> = [router, policy].into_iter().chain(vaults).collect();
+    let before: Vec<_> = tracked.iter().map(|key| f.svm.get_account(key)).collect();
+    assert!(!send(&mut f.svm, &operator, &[&operator, &creator_key], &[settle(250)]));
+    assert_eq!(tracked.iter().map(|key| f.svm.get_account(key)).collect::<Vec<_>>(), before);
+    assert!(f.svm.get_account(&claim_for(250)).is_none());
+    let mut catchup = false;
+    for count in 2..=20u8 {
+        assert!(send(&mut f.svm, &operator, &[&operator, &creator_key],
+            &[system_instruction::transfer(&authority, &router, 1), settle(count)]));
+        let saved = funded_fee_router::MintFeePolicyV3::try_deserialize(
+            &mut f.svm.get_account(&policy).unwrap().data.as_slice()).unwrap();
+        let paid: u64 = saved.paid_lamports.iter().sum();
+        assert_eq!(saved.settled_lamports, u64::from(count));
+        assert_eq!(f.svm.get_account(&router).unwrap().lamports - floor, u64::from(count) - paid);
+        let claim = funded_fee_router::MintClaimRecordV3::try_deserialize(
+            &mut f.svm.get_account(&claim_for(count)).unwrap().data.as_slice()).unwrap();
+        catchup |= claim.category_lamports.iter().sum::<u64>() > 1;
+    }
+    assert!(catchup, "fresh one-lamport collections must release previously backed carry");
+    assert_eq!(f.svm.get_account(&router).unwrap().lamports, floor);
+}
+
 // The automation-record bypass for category 1 (operations) is the accepted
 // residual HIGH risk from the independent review: a compromised automation
 // operator key could otherwise drain an unbounded number of mints' operations
