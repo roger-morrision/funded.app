@@ -51,10 +51,14 @@ def safe_extract(archive, target):
         seen = set()
         for item in source.getmembers():
             name = PurePosixPath(item.name)
+            # Distinct tar spellings (./ledger, dir//ledger) can restore to
+            # the same file. Compare destinations, including platform casing,
+            # before extracting anything rather than silently overwriting it.
+            destination = os.path.normcase(name.as_posix())
             if (name.is_absolute() or '..' in name.parts or '\\' in item.name
-                    or ':' in item.name or item.name in seen or not (item.isfile() or item.isdir())):
+                    or ':' in item.name or destination in seen or not (item.isfile() or item.isdir())):
                 raise ValueError('Unsafe backup archive member')
-            seen.add(item.name)
+            seen.add(destination)
         source.extractall(target, filter='data')
 
 

@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "observedAt": "2026-11-29T21:50:40.068Z",
+  "baseRevision": "0ede661df5eb4db366ee290b8ae1ee8a5a1c7ca0",
+  "status": "archive-component-correction-locally-verified",
+  "defect": "Raw tar member names were checked for duplicates; ledger.json and ./ledger.json (or dir/ledger.json and dir//ledger.json) both passed and wrote one destination twice.",
+  "reproduction": {
+    "before": {
+      "scope": "Local temporary synthetic archive only; no Docker/credentials/live restore",
+      "rows": [
+        {
+          "members": [
+            "ledger.json",
+            "./ledger.json"
+          ],
+          "refusedBeforeRestore": false,
+          "restoredSyntheticValue": "older-synthetic-copy"
+        },
+        {
+          "members": [
+            "dir/ledger.json",
+            "dir//ledger.json"
+          ],
+          "refusedBeforeRestore": false,
+          "restoredSyntheticValue": "older-synthetic-copy"
+        }
+      ]
+    },
+    "after": {
+      "scope": "Local temporary synthetic archive only; no Docker/credentials/live restore",
+      "rows": [
+        {
+          "members": [
+            "ledger.json",
+            "./ledger.json"
+          ],
+          "refusedBeforeRestore": true,
+          "restoredSyntheticValue": null
+        },
+        {
+          "members": [
+            "dir/ledger.json",
+            "dir//ledger.json"
+          ],
+          "refusedBeforeRestore": true,
+          "restoredSyntheticValue": null
+        }
+      ]
+    },
+    "qualification": "Synthetic temporary archive only; not an observed live backup or journal loss. Full restore manifest checking was not bypassed or tested here."
+  },
+  "correction": "Use the PurePosixPath-normalized destination with platform normcase for duplicate membership before extracting any archive entry. Existing absolute/parent/backslash/colon/link/type checks retained.",
+  "changed": [
+    {
+      "path": "scripts/devnet-backup-restore.py",
+      "gitIndexSha256": "257219bed1145399b330766a8d5e6e2736f3f202edd72093c2f94349f30beec5",
+      "worktreeSha256": "257219bed1145399b330766a8d5e6e2736f3f202edd72093c2f94349f30beec5"
+    },
+    {
+      "path": "tests/devnet_backup_restore_test.py",
+      "gitIndexSha256": "9f0d78c850f1deaffcc4a63d6af425b69977ce010d4e60b6893e3193ef3af481",
+      "worktreeSha256": "9f0d78c850f1deaffcc4a63d6af425b69977ce010d4e60b6893e3193ef3af481"
+    }
+  ],
+  "tests": {
+    "windows": {
+      "runtime": "Python3.14.5",
+      "command": "python tests/devnet_backup_restore_test.py",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "controls": "Alias collisions refused before target creation; exact duplicates refused; Docker-style root/dot members preserved; platform casing; traversal/link refusal; valid manifest/unfinished-write checks."
+    },
+    "baseline": "Same five-test suite before correction had two failing alias subcases; retained direct two-case probe showed overwrite. Final suite adds the platform-casing control.",
+    "linux": {
+      "status": "unavailable",
+      "passed": 0,
+      "reason": "Existing pinned Node24 QA image has no python3 executable. Container failed before interpreter/test execution; not a code-test failure.",
+      "attemptedImage": "sha256:4d647ac3c7d958b681a1908f6b7290ec04abf7457326c9e66c9cb7506359a873",
+      "containerExit": 127,
+      "cleanup": "Exact QA label check returned no remaining containers."
+    }
+  },
+  "financialProjectionWiringChanged": false,
+  "limitations": [
+    "Local component validation only; Linux interpreter validation remains open.",
+    "No backup was created from live volumes and no actual service/database/signing-journal restore occurred.",
+    "No-loss witness, coherent rollback, production custody, original bank/live28, scale and final Mainnet release gates remain open."
+  ],
+  "raw": [
+    {
+      "path": "tmp/backup-alias-baseline-20261130.json",
+      "sha256": "bde59587461177e6bcbecc1dd2780eeec034d3665029e58e46bb8e14882447d0",
+      "bytes": 496
+    },
+    {
+      "path": "tmp/backup-alias-observation-20261130.json",
+      "sha256": "61e81aee918ed5e5784be2fa0c3228eaec0cf2c04d57d118e4e064e53912f7e6",
+      "bytes": 458
+    },
+    {
+      "path": "tmp/backup-alias-baseline-tests-20261130.stdout",
+      "sha256": "05bf103ba9c49b3223787e2f92d7c154a72a99d9ea60e57422b220a028173634",
+      "bytes": 1431
+    },
+    {
+      "path": "tmp/backup-alias-final-tests-20261130.stdout",
+      "sha256": "e6207b6c507c9d4f6c2ddc4f187ada7709a470aa3d57d67edb5c50cb7893b449",
+      "bytes": 109
+    },
+    {
+      "path": "tmp/backup-archive-linux-20261130.json",
+      "sha256": "6487559756cfeadb0ac30d716aa76e38261e168382a87bf679cf7636e2e05899",
+      "bytes": 642
+    },
+    {
+      "path": "tmp/repro-backup-alias-20261130.py",
+      "sha256": "156598569a63cc82fe77413338a5d09f85e2c3a84a804e137a7c5aef8eb8da1e",
+      "bytes": 1262
+    }
+  ],
+  "cce": "Both targeted index attempts returned zero chunks; no refreshed source coverage inferred. Savings are comparisons, not measured billing.",
+  "mainnetTransactions": 0,
+  "liveServicesChanged": false
+}
