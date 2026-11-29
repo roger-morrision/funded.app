@@ -1,0 +1,96 @@
+{
+  "observedAt": "2026-11-29T17:37:08.517Z",
+  "baseRevision": "69c233c703046306a4d2e9e949b5a431c725abe4",
+  "scope": "Selected saved-payout snapshot optimization; local synthetic financial bank/RPC only. No activation.",
+  "testedWorkingFileSha256": {
+    "server/automatic-reward-store.mjs": "f9f86a8d7b1fc935f5681c85168f5cbfabfd940ae0d5cd9fac6d1fca92b95ec5",
+    "server/reward-payout-journal.mjs": "a13793d6f031bb35d7f45b306c1d9abee1f4bc611cee33b859d0ddba44a1c8de",
+    "server/reward-payout-intent-fields.mjs": "16e2a3ad15f9fda40f51dcf6900e1488578d501687bd4f8622abc61c45a62e03",
+    "tests/readiness/reward-payout-attempt-projection.test.mjs": "b13be839f2ac709c58694d51504d43c720f31590ea4488a836f5bdfdb06f0a1c",
+    "tests/readiness/reward-payout-journal.test.mjs": "4b10c1e35922aeeb8f8907d73488da865aa223a8b9ca981981ad7c88c1dd94a5",
+    "config/reward-payout-journal-tests.json": "d495db12a15a17bb4fb8e977af7a6fab9a527f20ab53be7022cfe915f690b3cd",
+    "config/reward-store-noop-tests.json": "ad33365e717f1d6e8d5806ba4523683c5ed159a890de4aaddf1f1f07af6cc353"
+  },
+  "checked": {
+    "command": "Node24.22.3 tmp/check-payout-projection-current-20261130.mjs; validated config/reward-payout-journal-tests.json",
+    "result": {
+      "success": true,
+      "required": 73,
+      "requiredPassed": 73,
+      "counts": {
+        "tests": 73,
+        "passed": 73,
+        "failed": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    "raw": {
+      "path": "tmp/payout-projection-checked-node24.stdout",
+      "sha256": "65931d36161b94a8887180a12dda546286473056f8072b7ccdcc5f857e34daac"
+    }
+  },
+  "missingReviewElf": {
+    "result": {
+      "success": false,
+      "required": 2,
+      "requiredPassed": 0,
+      "counts": {
+        "tests": 0,
+        "passed": 0,
+        "failed": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    "qualification": "Actual checked negative exited1; current review ELF missing, zero of2 selected required cases accepted.",
+    "raw": {
+      "path": "tmp/payout-projection-missing-elf-node24.stdout",
+      "sha256": "ed0cfd524ee4b8d74ab0279f15f20d88a0b859e76d4ba98e5cbe6e5b665bf5c9"
+    }
+  },
+  "design": [
+    "Shared pure intent-fields function retains exact original hash construction and actual leaf count.",
+    "Fixed snapshot returns intent fields, own-marker/container flags and a cloned selected attempt; it never exposes mutable cached state.",
+    "Caller retains original full immutable manifest for committed context and Merkle/receipt proof.",
+    "Existing adapters retain readSchedule/read fallback. Locked publication, finalized accounting, cached proof and unknown-attempt replacement rules are unchanged."
+  ],
+  "component": {
+    "observedAt": "2026-11-29T17:14:37.340Z",
+    "scope": "Local warm-cache store projection component; no financial runtime or capacity acceptance.",
+    "node": "v24.22.3",
+    "inputLedgerBytes": 8445023,
+    "inputLedgerSha256": "dc4ca49cfe26bd410707eb097074f0599f5fddc8b61368128eb8e9cae09ad66f",
+    "sourceWorkingSha256": {
+      "server/automatic-reward-store.mjs": "f9f86a8d7b1fc935f5681c85168f5cbfabfd940ae0d5cd9fac6d1fca92b95ec5",
+      "server/reward-payout-journal.mjs": "a13793d6f031bb35d7f45b306c1d9abee1f4bc611cee33b859d0ddba44a1c8de",
+      "server/reward-payout-intent-fields.mjs": "16e2a3ad15f9fda40f51dcf6900e1488578d501687bd4f8622abc61c45a62e03"
+    },
+    "results": {
+      "fullSchedule": {
+        "calls": 32,
+        "methodElapsedMs": 936.9653000000003,
+        "returnedJsonBytes": 135112928
+      },
+      "selectedAttempt": {
+        "calls": 32,
+        "methodElapsedMs": 80.36500000000206,
+        "returnedJsonBytes": 142668
+      }
+    },
+    "networkCalls": 0,
+    "transactionsSubmitted": 0,
+    "limits": [
+      "One instrumented Windows observation, not a constrained Linux/SLA/headroom result.",
+      "Both cases use the same public2002-attempt ledger and32targets after cache warmup. JSON measurement/validation is outside method elapsed time.",
+      "Does not remove whole-ledger cursor/transaction serialization, or close prior180/600second normal-worker timeouts."
+    ]
+  },
+  "inventory": "New2projection cases and the existing cached targeted-read case are mandatory in payout73 and store291 inventories. Full291store replay was not repeated; transaction/cache/drain code is unchanged.",
+  "limits": [
+    "Returned JSON size and method timing are component observations, not physical ledger-write savings or financial throughput.",
+    "Whole-ledger recovery cursor parse/scan and scheduler transaction serialization remain.",
+    "Prior1001-cohort180/600second timeouts are not closed by this change.",
+    "No real RPC, signing, funds or deployment in these tests."
+  ]
+}

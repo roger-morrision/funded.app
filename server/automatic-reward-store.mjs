@@ -5,6 +5,7 @@ import { dirname, resolve } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 import {fenceRewardLedgerDirectory,rewardStoreFailure} from './reward-store-durability.mjs';
+import {payoutIntentFields} from './reward-payout-intent-fields.mjs';
 
 const activeTransactions=new Set();
 // Lock files this process currently holds. Removed on process exit so a clean
@@ -133,6 +134,16 @@ export function createAutomaticRewardStore(path) {
   // signed attempt in the ledger. The inode identity still refreshes after a
   // competing writer and callers never receive the cached mutable object.
   readSchedule:id=>projectWith(state=>structuredClone(state.schedules?.[id])),
+  // Fixed projection for one saved payout: retain the immutable intent and
+  // own-key/container distinctions without cloning the full cohort journal.
+  readPayoutAttemptSnapshot:(id,leaf)=>projectWith(state=>{
+    const row=state.schedules?.[id];if(!row)return null;
+    const hasAttempts=Object.hasOwn(row,'payoutAttempts'),attempts=row.payoutAttempts;
+    const validAttempts=!hasAttempts||!!(attempts&&typeof attempts==='object'&&!Array.isArray(attempts));
+    const hasAttempt=validAttempts&&!!attempts&&Object.hasOwn(attempts,leaf.recipient);
+    return {intentFields:structuredClone(payoutIntentFields(row,leaf)),hasAttempts,validAttempts,hasAttempt,
+      attempt:hasAttempt?structuredClone(attempts[leaf.recipient]):undefined};
+  }),
   async hasPublishedFile(){try{await lstat(path);return true;}catch(error){if(error.code==='ENOENT')return false;throw error;}},
   readFinancialSnapshot:()=>project(['version','programs','schedules','rewardPools','dailyBonusSnapshots']),
   readStatusSnapshot:()=>project(['serviceStatus','schedules']),

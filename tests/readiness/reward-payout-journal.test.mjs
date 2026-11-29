@@ -34,12 +34,13 @@ for(const asset of PAYOUT_ASSETS){
 test('cached payout recovery reads only its schedule while preserving the original proof',async t=>{
   const f=historicalPayoutFixture(),{store}=await expiryExecutionStore(t,f);
   const first=await f.chain().submitLeaf(f.plan,f.leaf,{store});assert.equal(first.payoutTransactionVerified,true);
-  let targetedReads=0,fullReads=0;
-  const narrowed={...store,readSchedule:async id=>{targetedReads++;return store.readSchedule(id);},
+  let targetedReads=0,scheduleReads=0,fullReads=0;
+  const narrowed={...store,readPayoutAttemptSnapshot:async(id,leaf)=>{targetedReads++;return store.readPayoutAttemptSnapshot(id,leaf);},
+    readSchedule:async()=>{scheduleReads++;throw Error('Whole-schedule clone forbidden for a single saved payout.');},
     read:async()=>{fullReads++;throw Error('Whole-ledger read forbidden for a single payout.');}};
   const resumed=await f.chain().submitLeaf(f.plan,f.leaf,{store:narrowed,recoveryOnly:true});
   assert.equal(resumed.alreadyPaid,true);assert.equal(resumed.signature,first.signature);
-  assert.equal(targetedReads,1);assert.equal(fullReads,0);assert.equal(f.sends,1);
+  assert.equal(targetedReads,1);assert.equal(scheduleReads,0);assert.equal(fullReads,0);assert.equal(f.sends,1);
 });
 
 test('disk write rejection prevents payout broadcast',async t=>{

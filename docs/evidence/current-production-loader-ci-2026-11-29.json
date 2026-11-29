@@ -1,5 +1,5 @@
 {
-  "observedAt": "2026-11-29T16:59:49.330Z",
+  "observedAt": "2026-11-29T17:37:09.237Z",
   "status": "clean-ci-passed-with-exact-production-loader",
   "deployEligible": false,
   "sourceRevision": "0c6f814575c3f6a4590d69e856e2a5f465f178f2",
@@ -23,7 +23,7 @@
   "actualCases": {
     "productionCapturedReplay": 17,
     "productionNativeLoader": 1,
-    "productionProtectedTinyDust": "pending added exact-production invocation; build-check profile passed separately"
+    "productionProtectedTinyDust": 1
   },
   "captures": [
     {
@@ -61,5 +61,20 @@
   "limits": [
     "No live transaction or financial finality.",
     "Independent complete artifact review, custody, historical migration/live28, scale, final cost/signing/canary and release criteria remain open."
-  ]
+  ],
+  "protectedCarryFollowup": {
+    "sourceRevision": "69c233c703046306a4d2e9e949b5a431c725abe4",
+    "runId": 46287417899,
+    "url": "https://github.com/roger-morrision/funded.app/actions/runs/46287417899",
+    "conclusion": "success",
+    "artifactId": 15320501880,
+    "githubReportedArchiveDigest": "824070dc4431359d09a2e5a7383b6b2ccc1e1b08d16d2c7bc8d596db916bdd7b",
+    "rehashedElfSha256": "bdc4ada6f96228fb50ca59a8d3146394c0d7f433680ee5d14a8c0e1111c18a53",
+    "log": {
+      "path": "tmp/contract-ci-69c233c7-20261130.log",
+      "bytes": 613419,
+      "sha256": "fe85e2917ae8627b9ad7a6a08c0095178271af459bf5219f5595a620bed8d0c1"
+    },
+    "qualification": "Exact ExUNA protected1lamport carry/refusal case now passed; earlier0c6 captures remain explicitly source-scoped. Still local compiled VM evidence, not live financial or independent release approval."
+  }
 }

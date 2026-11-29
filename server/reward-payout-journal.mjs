@@ -12,16 +12,14 @@ import {parseCycleFields,parseReserve} from './reward-account-codec.mjs';
 import {rewardPayoutProof} from './reward-payout-evidence.mjs';
 import {expiryObjectHash,finalizedRewardProgramContext} from './reward-expiry-attempt.mjs';
 import {financialRecordNetwork} from './financial-network.mjs';
+import {payoutIntentFields} from './reward-payout-intent-fields.mjs';
 
 const key=value=>new PublicKey(value),digest=bytes=>createHash('sha256').update(bytes).digest('hex');
 const disc=name=>createHash('sha256').update('global:'+name).digest().subarray(0,8);
 const u64=n=>{const b=Buffer.alloc(8);b.writeBigUInt64LE(BigInt(n));return b;};
 const u32=n=>{const b=Buffer.alloc(4);b.writeUInt32LE(n);return b;};
 const pda=(program,...seeds)=>PublicKey.findProgramAddressSync(seeds,key(program))[0];
-export const payoutIntentHash=(plan,leaf)=>expiryObjectHash({cluster:plan.cluster,genesisHash:plan.genesisHash,mint:plan.mint,
-  cycle:plan.cycle,cutoffAt:plan.cutoffAt,payoutAt:plan.payoutAt,originalAuthority:plan.originalAuthority,receiptMode:plan.receiptMode||'legacy',
-  cycleId:plan.manifest?.cycleId,root:plan.manifest?.root,asset:plan.manifest?.asset,totalAmount:plan.manifest?.totalAmount,
-  leafCount:plan.manifest?.leaves?.length,leaf});
+export const payoutIntentHash=(plan,leaf)=>expiryObjectHash(payoutIntentFields(plan,leaf));
 const account=a=>({owner:String(a.owner),executable:a.executable,dataBase64:Buffer.from(a.data).toString('base64')});
 const restore=a=>{
   assert(typeof a?.dataBase64==='string'&&a.dataBase64.length<=512,'Bounded saved payout account required.');
@@ -156,11 +154,22 @@ export async function executeRewardPayout({store,plan,leaf,connection,programId,
   expectedProgramDataSha256=String(expectedProgramDataSha256||'').toLowerCase();assert(/^[a-f0-9]{64}$/.test(expectedProgramDataSha256),'Pinned payout program required.');
   const options={connection,plan,leaf,programId,currentAuthority,cluster,expectedProgramDataSha256,release};
   const row=state=>{const r=state.schedules?.[plan.id];assert(r&&payoutIntentHash(r,leaf)===intent,'Saved payout schedule changed.');return r;};
-  const readSaved=async()=>typeof store.readSchedule==='function'
-    ?row({schedules:{[plan.id]:await store.readSchedule(plan.id)}}):row(await store.read());
-  const saved=await readSaved(),prior=saved.payoutAttempts?.[leaf.recipient];
-  if(Object.hasOwn(saved,'payoutAttempts'))assert(saved.payoutAttempts&&typeof saved.payoutAttempts==='object'&&!Array.isArray(saved.payoutAttempts),'Corrupt payout attempt container.');
-  if(saved.payoutAttempts&&Object.hasOwn(saved.payoutAttempts,leaf.recipient))assert(prior&&typeof prior==='object'&&!Array.isArray(prior),'Corrupt saved payout attempt.');
+  const readPrior=async()=>{
+    if(typeof store.readPayoutAttemptSnapshot==='function'){
+      const saved=await store.readPayoutAttemptSnapshot(plan.id,leaf);
+      assert(saved&&expiryObjectHash(saved.intentFields)===intent,'Saved payout schedule changed.');
+      assert(typeof saved.hasAttempts==='boolean'&&typeof saved.hasAttempt==='boolean'&&saved.validAttempts===true,'Corrupt payout attempt container.');
+      if(saved.hasAttempt)assert(saved.attempt&&typeof saved.attempt==='object'&&!Array.isArray(saved.attempt),'Corrupt saved payout attempt.');
+      return saved.hasAttempt?saved.attempt:undefined;
+    }
+    const saved=typeof store.readSchedule==='function'
+      ?row({schedules:{[plan.id]:await store.readSchedule(plan.id)}}):row(await store.read());
+    const prior=saved.payoutAttempts?.[leaf.recipient];
+    if(Object.hasOwn(saved,'payoutAttempts'))assert(saved.payoutAttempts&&typeof saved.payoutAttempts==='object'&&!Array.isArray(saved.payoutAttempts),'Corrupt payout attempt container.');
+    if(saved.payoutAttempts&&Object.hasOwn(saved.payoutAttempts,leaf.recipient))assert(prior&&typeof prior==='object'&&!Array.isArray(prior),'Corrupt saved payout attempt.');
+    return prior;
+  };
+  const prior=await readPrior();
   const finish=async attempt=>{
     requirePayoutAttempt(attempt,options);
     if(attempt.state==='verified'){
@@ -218,6 +227,6 @@ export async function executeRewardPayout({store,plan,leaf,connection,programId,
       await store.transaction(state=>{const r=row(state);r.payoutAttempts||={};assert(!Object.hasOwn(r.payoutAttempts,leaf.recipient),'Another durable payout attempt owns this leaf.');
         r.payoutAttempts[leaf.recipient]=structuredClone(attempt);});
     }});
-  }catch(error){attempt=(await readSaved()).payoutAttempts?.[leaf.recipient];if(!attempt)throw error;}
+  }catch(error){attempt=await readPrior();if(!attempt)throw error;}
   assert(attempt,'Payout transport did not persist its signed message.');return finish(attempt);
 }
