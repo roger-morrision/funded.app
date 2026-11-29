@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 1,
+  "observedAt": "2026-11-29T23:53:41.210Z",
+  "status": "ui-only-deployed-and-guest-verified",
+  "site": "https://richpad.fun",
+  "scope": "Public website UI only. No smart-contract deployment, signing, funding, wallet interaction or financial acceptance.",
+  "source": {
+    "uiRevision": "33381b99ff16a22cc88e1273f8f6640492b08ffd",
+    "baseFrontendRevision": "84e1194b3c72cf349f9895b2480b71588c3d2160",
+    "rootFixCommits": [
+      "662c0ae1567c2c621c79f254cb1b53ee61b1a33f",
+      "b429f624b239bf4f2d0e0d89eaf1f5492212b0e2"
+    ],
+    "branch": "codex/live-status-fallback-1130",
+    "changedPaths": [
+      "src/app/controllers/navigation.js",
+      "src/app/legacy-status-route.js",
+      "tests/legacy-status-route.test.mjs"
+    ]
+  },
+  "behavior": "Guest legacy #status now synchronously opens public documentation when no explicit administrator path is configured. Existing server /status redirects remain protected administrator routes. Devnet default administrator routing is preserved.",
+  "checks": {
+    "unit": {
+      "node": "24.22.3",
+      "passed": 5
+    },
+    "freshLockedInstall": true,
+    "previewBrowserCases": 6,
+    "productionBrowserCases": 6,
+    "liveGuestCases": 12,
+    "liveBrowser": "159.0.8154.6",
+    "layouts": [
+      "desktop",
+      "mobile"
+    ],
+    "routes": [
+      "legacy hash",
+      "server status",
+      "server status slash",
+      "home",
+      "explorer",
+      "airdrops"
+    ],
+    "pageErrors": 0,
+    "horizontalOverflow": false,
+    "qualification": "Guest UI and public identity checks only; static preview direct-path routing differs from the unchanged production server redirect."
+  },
+  "runtime": {
+    "image": "sha256:870d4b4bde2588b4d73710b60b747ab15bcfb97746c9e80c7ddda2d56ed0b7b0",
+    "rollbackImage": "sha256:f527351248d380e85e73189ef46a725261cbbbf38eacc34a155bf486e97fb389",
+    "backendBuild": "84e1194b3c72cf349f9895b2480b71588c3d2160",
+    "baseOciRevision": "537a3dfb16dc4bc1955fab159dd33121fc440680",
+    "uiRevisionEndpoint": "/ui-release.json",
+    "sourceDigest": "af8fbc0d7eaa7013d097254aeb7ceef62f2bfd78e2d77b2efaf314885c24fbb9",
+    "baselineSourceDigest": "3ab4a3e87abcf0aef83ebed95d9c8388b3cc526749d0bb075fd047afeefe141f",
+    "baselineBinding": "12 public frontend fingerprints and reconstructed complete browser-source digest match the existing 84e frontend despite the older backend OCI label.",
+    "configurationDelta": "Two Compose image fields only; backend environment, layers, command, mounts and security settings preserved. Five other container identities unchanged.",
+    "liveTokenPreserved": "Bv1a7cEj5aRnJQhMw4kRQqAFesMSd5LwcDnUzq52BMmr",
+    "activation": false,
+    "pendingMarker": "removed-after-public-verification"
+  },
+  "rolloutHistory": {
+    "firstAttempt": "Strict post-switch verification failed; automatic rollback restored the original healthy runtime. The initial assertion location was not retained, so its precise cause is unproven.",
+    "checkerCorrection": "Compare complete unique environment key/value maps rather than array ordering; five synthetic controls passed. Improved sanitized failure diagnostics.",
+    "secondAttempt": "One bounded retry from independently checked healthy rollback passed runtime checks and 12 public views, then finalized.",
+    "prototype": "An earlier metadata-changing prototype image was never activated; final image preserves backend identity. Original rollback image and configuration retained."
+  },
+  "raw": [
+    {
+      "path": "tmp/status-ui-live-20261130/verification.json",
+      "sha256": "5e479ede9edd04ce99d9fb0b349c9ac4f9b647516f03f2e06167b0871e0ac730"
+    },
+    {
+      "path": "tmp/status-ui-finalize-20261130.json",
+      "sha256": "2178e962414a27befd56f62edaadb1c990a5713c013c1f1ce4617e5d0e2c77ca"
+    },
+    {
+      "path": "tmp/status-ui-activate-20261130.json",
+      "sha256": "55107e32b33ee6ca7347faa637e3c37401dde6694b079b690090520e22e13165"
+    },
+    {
+      "path": "tmp/status-ui-switch-diagnostic-20261130.json",
+      "sha256": "79311714d42d733dc8d855a906136b44856b9f07f0064f9b610cac195a229b6a"
+    },
+    {
+      "path": "tmp/status-ui-production-browser-20261130.json",
+      "sha256": "bd9bcc0d01d44d5eeba0099277bc48df5109467ec2e36ad5866a2068cf4b8205"
+    },
+    {
+      "path": "tmp/status-ui-production-build-20261130.json",
+      "sha256": "5c3121cfe29ed2cc4c7b61daf9847b365086316d7472bdb9476dd076d9fdefa0"
+    },
+    {
+      "path": "tmp/status-ui-preview-build-20261130.json",
+      "sha256": "a55eaafeec995c68e6264b89afa75b2846fb2d23228a7ac3d61d3d26ee227161"
+    },
+    {
+      "path": "tmp/status-ui-hotfix-unit-node24-20261130.stdout",
+      "sha256": "7172082b3e3bd72b5aeb111bcc7ca7ba50c04f293206341ecd07138328c8043b"
+    },
+    {
+      "path": "tmp/status-ui-source-comparison-20261130.json",
+      "sha256": "014dce4a7605395813e1f859657a5f3390f49199cac48df5b283a82a45a9bd5a"
+    },
+    {
+      "path": "tmp/status-ui-browser-source-binding-20261130.json",
+      "sha256": "9c8cb1f5c1ed5c1698ac7397ae3ab26014116858d58dda448a7825e8b88bd947"
+    }
+  ],
+  "remaining": "Mainnet program remains NO-GO: independent exact-artifact acceptance, selected operational custody, authenticated original archive/live28, whole-worker scale, no-loss financial recovery and final reviewed message/cost proposal remain open."
+}
