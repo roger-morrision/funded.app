@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "observedAt": "2026-11-29T19:17:00.955Z",
+  "baseRevision": "d1450e7c48c46e902d6ce23bb4c5ebbb094ae290",
+  "scope": "Local synthetic three-journal byte-copy preflight; no production runtime binding or financial action.",
+  "fingerprints": [
+    {
+      "path": "server/token-conversion-restore-witness.mjs",
+      "sha256": "dadb48b0cd93e7b990a0df168264fa0be5ec1edb8a6df353071ab3ba2b3f12c4"
+    },
+    {
+      "path": "scripts/check-conversion-restore-witness.mjs",
+      "sha256": "186b503aa30adc544e60eccd09f93d2aaa2f45e3101eeb908f0ee13bf65473b1"
+    },
+    {
+      "path": "tests/readiness/token-conversion-restore-witness.test.mjs",
+      "sha256": "f3f9d972d6892895bc05d98f446a847c91c0da7d31563f98fe8aaf74b0143295"
+    },
+    {
+      "path": "docs/conversion-journal-restore-preflight.md",
+      "sha256": "f217313a4e587284bde5473789d34a870f5db73e266960a6b13dc2f93b155aeb"
+    }
+  ],
+  "test": {
+    "runtime": "Node 24.22.3",
+    "command": "node --test tests/readiness/token-conversion-restore-witness.test.mjs",
+    "passed": 8,
+    "failed": 0,
+    "skipped": 0,
+    "todo": 0,
+    "cases": "Intact set; each missing/older role; coherent rollback against later retained witness; context/digest refusal; swapped roles; actual read-only CLI success/refusal."
+  },
+  "initialTestFailure": "Buffer mutation assertion used structuredClone, which returns Uint8Array; corrected test copies preserve Buffer type. No verifier logic changed.",
+  "limitations": [
+    "Externally supplied digest freshness is not established by this tool.",
+    "Writers must already be quiesced; no live-file snapshot or lock orchestration.",
+    "All-copy rollback plus loss of latest witness remains unresolved.",
+    "Runtime signatures/context/finalized reconciliation and operational backup/restore acceptance remain required."
+  ],
+  "mainnetTransactions": 0,
+  "productionServicesChanged": false
+}
