@@ -1,0 +1,74 @@
+import { test, expect } from '@playwright/test';
+
+test.describe('Auto-connect dev wallet on launch page', () => {
+  test('should auto-connect dev wallet and enable launch button', async ({ page }) => {
+    // Navigate to launch page with forX parameter to trigger custom policy
+    await page.goto('http://localhost:5176/?forX=testcreator', { waitUntil: 'domcontentloaded' });
+
+    // Wait for the app to fully load - wait for the launch dialog to be in the DOM
+    await page.waitForSelector('#launch-dialog', { state: 'attached', timeout: 60000 });
+
+    // Wait for wallet to auto-connect
+    await page.waitForFunction(() => {
+      const connectBtn = document.querySelector('#connect-button');
+      return connectBtn && connectBtn.classList.contains('wallet-pill-connected');
+    }, { timeout: 30000 });
+
+    // Check that wallet is connected
+    const walletAddress = await page.evaluate(() => {
+      return document.documentElement.dataset.connectedWallet;
+    });
+    expect(walletAddress).toBeTruthy();
+    console.log('Wallet connected:', walletAddress);
+
+    // Fill in launch form
+    await page.fill('#token-name', 'Test Token');
+    await page.fill('#token-symbol', 'TEST');
+    
+    // Fill community airdrop (minimum)
+    await page.fill('#community-airdrop-tokens', '30000000');
+
+    // Click next to go to step 2
+    await page.click('#launch-next');
+    
+    // Wait for step 2 to load
+    await page.waitForSelector('[data-launch-step="2"]', { state: 'visible', timeout: 10000 });
+
+    // Check if launch button is enabled (or shows "Connect wallet to create coin")
+    const launchButton = page.locator('#launch-button');
+    await expect(launchButton).toBeVisible();
+    
+    const buttonText = await launchButton.textContent();
+    console.log('Launch button text:', buttonText);
+
+    // Verify the button is not disabled (should be either "Connect wallet to create coin" or "Create coin")
+    const isDisabled = await launchButton.isDisabled();
+    expect(isDisabled).toBe(false);
+
+    // Test clicking the launch button - should trigger the connect wallet flow
+    // But since we're already connected, it should either:
+    // 1. Show launch review dialog
+    // 2. Or show an error about missing launch quote
+    
+    // Take a screenshot for verification
+    await page.screenshot({ path: 'test-results/auto-connect-launch.png', fullPage: true });
+  });
+
+  test('should auto-connect dev wallet and show wallet balance', async ({ page }) => {
+    await page.goto('http://localhost:5176/', { waitUntil: 'domcontentloaded' });
+
+    // Wait for wallet to auto-connect
+    await page.waitForFunction(() => {
+      const connectBtn = document.querySelector('#connect-button');
+      return connectBtn && connectBtn.classList.contains('wallet-pill-connected');
+    }, { timeout: 30000 });
+
+    // Check wallet balance is displayed
+    const balance = await page.waitForSelector('#header-wallet-balance', { state: 'visible', timeout: 20000 });
+    const balanceText = await balance.textContent();
+    console.log('Wallet balance:', balanceText);
+    
+    // Should not be "—" (loading state)
+    expect(balanceText).not.toBe('—');
+  });
+});

@@ -42,16 +42,24 @@ export async function verifyPublishedMetadata(record, {fetchImpl = fetch} = {}) 
   // Hosted metadata is checked at the record's own origin (local Devnet, staging, richpad.fun).
   const uri = record.pinnedMetadata?.uri || devnetLaunchMetadataUri(record.mint, metadataRecordOrigin(record));
   try {
-    const metadata = await publicBytes(fetchImpl, uri, 'application/json', 32_000);
+    // Run all fetches in parallel to reduce total verification latency
+    const [metadata, image, banner] = await Promise.all([
+      publicBytes(fetchImpl, uri, 'application/json', 32_000),
+      publicBytes(fetchImpl, expected.image, 'image/', 600_000),
+      record.bannerSha256 ? publicBytes(fetchImpl, expected.banner, 'image/', 600_000) : Promise.resolve(null),
+    ]);
+
     if (!isDeepStrictEqual(JSON.parse(metadata.toString()), expected)) throw new Error('Metadata mismatch');
-    const image = await publicBytes(fetchImpl, expected.image, 'image/', 600_000);
+
     const expectedImageHash = record.imageSha256 || record.pinnedMetadata?.fallbackImageSha256;
     if(record.pinnedMetadata&&!/^[a-f0-9]{64}$/.test(expectedImageHash||''))throw new Error('Pinned image checksum is missing');
     if (expectedImageHash && hash(image) !== expectedImageHash) throw new Error('Image mismatch');
+
     if (record.bannerSha256) {
-      const banner = await publicBytes(fetchImpl, expected.banner, 'image/', 600_000);
+      if (!banner) throw new Error('Banner fetch returned null');
       if (hash(banner) !== record.bannerSha256) throw new Error('Banner mismatch');
     }
+
     return {verified:true, uri, image:expected.image, storage:record.pinnedMetadata ? 'pinata' : 'hosted-devnet', checkedAt:new Date().toISOString()};
   } catch {
     throw new Error('Public token metadata or image could not be verified. Retry before approving a launch transaction.');
