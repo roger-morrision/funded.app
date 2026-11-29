@@ -21,11 +21,13 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: contracts/funded-fee-router
-      - name: Verify pool schema regressions for both program profiles
+      - name: Verify pool and token carry regressions for both program profiles
         working-directory: contracts/funded-fee-router
         run: |
           cargo test --locked -p funded-fee-router --features devnet-v3-program --lib pool_schema_tests
+          cargo test --locked -p funded-fee-router --features devnet-v3-program --lib token_settlement_carry_tests
           FUNDED_MAINNET_PROGRAM_ID=3qbR1eZRqXUWroWKKYhbDmR3FfqTHfqSU8zZSxtANzYh cargo test --locked -p funded-fee-router --features mainnet-v3-program --lib pool_schema_tests
+          FUNDED_MAINNET_PROGRAM_ID=3qbR1eZRqXUWroWKKYhbDmR3FfqTHfqSU8zZSxtANzYh cargo test --locked -p funded-fee-router --features mainnet-v3-program --lib token_settlement_carry_tests
       - name: Install checksum-verified Agave 4.1.2 build tools
         shell: bash
         run: |

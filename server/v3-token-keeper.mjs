@@ -6,17 +6,41 @@ import { OnlinePumpAmmSdk, PUMP_AMM_SDK, buyQuoteInput, coinCreatorVaultAuthorit
 import BN from 'bn.js';
 import { selectV3PumpBuy } from './v3-buyback-setup.mjs';
 import { deriveMintPolicyV3 } from '../mint-router-v3.js';
-import { advanceCeiling } from '../allocation-remainder.js';
+import { advanceCeiling, allocateIncrement, carryInvariantHolds } from '../allocation-remainder.js';
+import { loadFinalizedPairedBonusSettlement } from './daily-bonus-paired-settlement.mjs';
 import { createAssociatedTokenAccountIdempotentInstruction, getAssociatedTokenAddressSync } from '@solana/spl-token';
 import { buildTokenAccountSetupInstructions, buildTokenLedgerInitializeInstruction, buildTokenSettlementInstruction,
   buildTokenApprovalInstruction, buildTokenDisbursementInstruction, buildTokenConversionInstruction,
   deriveTokenAccountsV3, deriveTokenLedgerV3, deriveAgencyPolicyV3, deriveTokenConversionV3, deriveSolCreditV3,
   decodeTokenLedgerV3, decodeTokenConversionV3, decodeSolCreditV3 } from '../mint-router-v3-token.js';
 
-// Cumulative boundary rounding can temporarily decrease one tiny category's
-// target (for example 1 -> 0), which the deployed contract rejects. Settle the
-// largest safe prefix and retain the remainder in the router for later fees.
-export function safeTokenSettlementAmount({ settled, paid, units, available, agency, scanLimit = 10_000 }) {
+// A carry ledger keeps already-settled fractional allocations in the router.
+// Only custody above that backed dust is a fresh settlement amount.
+export function carriedTokenSettlement({ settled, paid, units, available, agency, carry, amount }) {
+  const count=agency?8:7, rates=[8_000_000n,...units.map(BigInt)], prior=paid.map(BigInt);
+  const total=BigInt(settled), balance=BigInt(available), remainder=carry?.remainder?.map(BigInt);
+  if(rates.length!==count||prior.length!==8||!remainder||remainder.length!==8
+    ||rates.some(n=>n<0n)||prior.some(n=>n<0n)||total<0n||balance<0n
+    ||rates.reduce((s,n)=>s+n,0n)!==10_000_000n
+    ||!carryInvariantHolds(total,rates,10_000_000n,prior.slice(0,count),remainder.slice(0,count))
+    ||!agency&&(prior[7]!==0n||remainder[7]!==0n))
+    throw Error('The token carry ledger is inconsistent.');
+  const priorDust=total-prior.reduce((s,n)=>s+n,0n),fresh=balance-priorDust;
+  if(priorDust<0n||fresh<0n)throw Error('The token rounding dust lacks custody backing.');
+  const gross=amount===undefined?fresh:BigInt(amount);
+  if(gross<0n||gross>fresh)throw Error('Retained token dust cannot be settled as fresh input.');
+  const next=allocateIncrement(gross,rates,10_000_000n,remainder.slice(0,count));
+  const increments=Array.from({length:8},(_,i)=>next.increments[i]??0n);
+  const allocated=increments.reduce((s,n)=>s+n,0n),dust=priorDust+gross-allocated;
+  if(dust<0n||balance-allocated<dust)throw Error('The token allocation lacks custody backing.');
+  return {amount:gross,priorDust,increments,allocated,dust,
+    remainder:Array.from({length:8},(_,i)=>next.remainder[i]??0n)};
+}
+
+export function safeTokenSettlementAmount({ settled, paid, units, available, agency, carry=null, scanLimit = 10_000 }) {
+  if(carry)return carriedTokenSettlement({settled,paid,units,available,agency,carry}).amount;
+  // Older programs use cumulative boundary differences. Preserve their safe
+  // prefix selection instead of interpreting their accounts as carry ledgers.
   const rates = units.map(BigInt), prior = paid.map(BigInt), balance = BigInt(available), count = agency ? 8 : 7;
   if (rates.length !== count - 1 || prior.length < count || balance < 0n
     || rates.reduce((sum, value) => sum + value, 8_000_000n) !== 10_000_000n
@@ -80,7 +104,9 @@ export async function collectAndSettleTokenFees({ connection, programId, keeper,
   if (!policyInfo?.owner.equals(program) || !ledgerInfo?.owner.equals(program)) throw new Error('The paired-token policy or ledger is unavailable.');
   const previous = decodeTokenLedgerV3(ledgerInfo.data), count = agency ? 7 : 6;
   const units = Array.from({ length:count }, (_, index) => BigInt(policyInfo.data.readUInt32LE(104 + index * 4)));
-  const amount = safeTokenSettlementAmount({ settled:previous.settled, paid:previous.paid, units, available:balance, agency });
+  const input={settled:previous.settled,paid:previous.paid,units,available:balance,agency,carry:previous.carry};
+  const amount = safeTokenSettlementAmount(input);
+  const carried=previous.carry?carriedTokenSettlement({...input,amount}):null;
   result.deferred = String(balance - amount);
   if (amount === 0n) return result;
   const claimId = randomBytes(32);
@@ -89,6 +115,13 @@ export async function collectAndSettleTokenFees({ connection, programId, keeper,
   [keeper], { commitment: 'finalized' });
   const finalizedLedger = decodeTokenLedgerV3((await connection.getAccountInfo(ledger, 'finalized')).data);
   if (finalizedLedger.settled - previous.settled !== amount) throw new Error(`Finalized token settlement ${result.settleSignature} lacks the exact ledger delta.`);
+  if(carried&&(!finalizedLedger.carry||finalizedLedger.paid.some((n,i)=>n-previous.paid[i]!==carried.increments[i])
+    ||finalizedLedger.carry.remainder.some((n,i)=>n!==carried.remainder[i])))
+    throw Error(`Finalized token settlement ${result.settleSignature} lacks the exact carry allocation.`);
+  const proof=await loadFinalizedPairedBonusSettlement({connection,signature:result.settleSignature,programId:program,
+    mint:coin,quoteMint:quote,authority:keeper.publicKey,agency});
+  result.allocated=proof.allocatedQuoteRaw;
+  if(carried)result.deferred=String(carried.dust);
   result.settled = String(amount);
   result.claimId = claimId.toString('hex');
   return result;

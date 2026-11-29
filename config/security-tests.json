@@ -184,6 +184,27 @@
         "primary token totals never combine burn units from different mints",
         "community preparation follows primary rotation while saved eligibility survives unavailable current configuration"
       ]
+    },
+    {
+      "path": "tests/security/token-settlement-carry.test.mjs",
+      "requiredTests": [
+        "carry keeper leaves prior dust backed and releases twenty tiny inputs without double counting",
+        "carry keeper refuses dust reuse, underbacking, inconsistent remainder and legacy accounting drift",
+        "protected carry keeps the eighth category empty and rejects a forged agency remainder",
+        "finalized paired proof binds exact custody and claim with {}",
+        "finalized paired proof binds exact custody and claim with {\"catchup\":true}",
+        "finalized paired proof binds exact custody and claim with {\"legacy\":true}",
+        "finalized paired proof binds exact custody and claim with {\"agency\":false}",
+        "finalized carry proof refuses changed gross",
+        "finalized carry proof refuses changed zero",
+        "finalized carry proof refuses changed receipt",
+        "finalized carry proof refuses changed credit",
+        "finalized carry proof refuses changed router",
+        "finalized carry proof refuses changed owner",
+        "finalized carry proof refuses changed payer",
+        "finalized carry proof refuses changed remainder",
+        "finalized carry proof refuses changed duplicate"
+      ]
     }
   ]
 }

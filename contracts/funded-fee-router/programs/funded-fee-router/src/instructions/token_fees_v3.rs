@@ -66,6 +66,21 @@ fn vault_address(program_id: &Pubkey, mint: &Pubkey, category: u8) -> (Pubkey, u
     Pubkey::find_program_address(&[MINT_VAULT_V3_SEED, mint.as_ref(), &[category]], program_id)
 }
 
+// Fractional allocations remain backed in the router until a later settlement
+// releases them. That retained custody is already settled, never fresh input.
+fn settlement_custody(settled: u64, paid: &[u64; VAULTS], expected: u64,
+    increments: &[u64; VAULTS], router_balance: u64) -> Result<(u64, u64)> {
+    let sum = |values: &[u64; VAULTS]| values.iter().try_fold(0u64,
+        |total, value| total.checked_add(*value).ok_or(ErrorCode::AmountOverflow));
+    let prior_dust = settled.checked_sub(sum(paid)?).ok_or(ErrorCode::MintClaimAmountMismatchV3)?;
+    let fresh = router_balance.checked_sub(prior_dust).ok_or(ErrorCode::MintClaimAmountMismatchV3)?;
+    require!(expected <= fresh, ErrorCode::MintClaimAmountMismatchV3);
+    let allocated = sum(increments)?;
+    let new_dust = prior_dust.checked_add(expected).and_then(|n| n.checked_sub(allocated))
+        .ok_or(ErrorCode::MintClaimAmountMismatchV3)?;
+    Ok((allocated, new_dust))
+}
+
 /// Opens the token ledger for one coin and its paired token. The coin must
 /// already have a protected V3 policy (created with its launch).
 #[derive(Accounts)]
@@ -147,6 +162,8 @@ pub fn settle_mint_token_v3_handler<'info>(ctx: Context<'info, SettleMintTokenV3
     let ledger = &mut ctx.accounts.ledger;
     let new_total = ledger.settled.checked_add(expected_amount).ok_or(ErrorCode::AmountOverflow)?;
     let increments = view.increment(expected_amount, &mut ledger.remainder)?;
+    let (allocated, new_dust) = settlement_custody(ledger.settled, &ledger.paid,
+        expected_amount, &increments, ctx.accounts.router_token.amount)?;
     let router_bump = [ctx.bumps.router];
     let router_seeds: &[&[u8]] = &[MINT_ROUTER_V3_SEED, mint.as_ref(), &router_bump];
     let router_before = ctx.accounts.router_token.amount;
@@ -176,7 +193,8 @@ pub fn settle_mint_token_v3_handler<'info>(ctx: Context<'info, SettleMintTokenV3
         ledger.paid[index] = ledger.paid[index].checked_add(allocation).ok_or(ErrorCode::AmountOverflow)?;
     }
     ctx.accounts.router_token.reload()?;
-    require!(router_before.checked_sub(ctx.accounts.router_token.amount) == Some(expected_amount),
+    require!(router_before.checked_sub(ctx.accounts.router_token.amount) == Some(allocated)
+        && ctx.accounts.router_token.amount >= new_dust,
         ErrorCode::MintClaimAmountMismatchV3);
     ledger.settled = new_total;
     let claim = &mut ctx.accounts.claim;
@@ -396,4 +414,40 @@ pub struct TokenDisbursementV3Event {
     pub category: u8,
     pub recipient: Pubkey,
     pub amount: u64,
+}
+
+#[cfg(test)]
+mod token_settlement_carry_tests {
+    use super::*;
+
+    #[test]
+    fn tiny_settlements_retain_backed_dust_and_release_catchup() {
+        let units = [8_000_000, 500_000, 500_000, 500_000, 500_000, 0, 0, 0];
+        let mut remainder = [0; VAULTS];
+        let mut paid = [0; VAULTS];
+        let mut settled = 0;
+        let mut router = 0;
+        for call in 1..=20 {
+            router += 1;
+            let increments = allocate_increment(1, units, 10_000_000, &mut remainder).unwrap();
+            let (allocated, dust) = settlement_custody(settled, &paid, 1, &increments, router).unwrap();
+            if call == 1 { assert_eq!((allocated, dust), (0, 1)); }
+            if call == 20 { assert_eq!((allocated, dust), (5, 0)); }
+            router -= allocated;
+            settled += 1;
+            for i in 0..VAULTS { paid[i] += increments[i]; }
+            assert_eq!(router, dust);
+            assert_eq!(paid.iter().sum::<u64>() + dust, settled);
+        }
+        assert_eq!(paid, [16, 1, 1, 1, 1, 0, 0, 0]);
+    }
+
+    #[test]
+    fn retained_dust_and_underbacked_dust_are_not_fresh_claims() {
+        let paid = [0; VAULTS];
+        let increments = [0; VAULTS];
+        assert!(settlement_custody(1, &paid, 1, &increments, 1).is_err());
+        assert!(settlement_custody(2, &paid, 1, &increments, 1).is_err());
+        assert!(settlement_custody(0, &paid, 1, &[2, 0, 0, 0, 0, 0, 0, 0], 1).is_err());
+    }
 }

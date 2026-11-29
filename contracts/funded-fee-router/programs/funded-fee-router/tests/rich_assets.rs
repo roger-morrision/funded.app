@@ -20,6 +20,9 @@ mod token_reward;
 #[cfg(feature = "mainnet-v3-program")]
 #[path = "rich_assets/paired_delivery.rs"]
 mod paired_delivery;
+#[cfg(feature = "mainnet-v3-program")]
+#[path = "rich_assets/paired_rounding.rs"]
+mod paired_rounding;
 
 fn send(svm: &mut LiteSVM, payer: &Keypair, signers: &[&Keypair], ix: Instruction) -> Result<(),String> {
     let message=Message::new_with_blockhash(&[ix],Some(&payer.pubkey()),&svm.latest_blockhash());
