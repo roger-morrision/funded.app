@@ -1,4 +1,5 @@
 import {createRpcStartQueue} from './rpc-start-queue.mjs';
+import {guardRpcFinancialResponse} from './rpc-financial-integers.mjs';
 import {Connection} from '@solana/web3.js';
 
 // All server instances share Node's HTTP pool. The SDK's per-Connection agents
@@ -19,10 +20,11 @@ export class SharedRpcConnection extends Connection {
   constructor(endpoint,options='finalized') {
     const config=typeof options==='string'?{commitment:options}:options;
     const transport=config?.fetch||sharedFetch;
+    const guardedTransport=(target,options)=>guardRpcFinancialResponse(transport,target,options);
     const central=process.env.FUNDED_RPC_GATEWAY_ENABLED==='true'&&process.env.FUNDED_RPC_GATEWAY_URL
       &&new URL(endpoint).href===new URL(process.env.FUNDED_RPC_GATEWAY_URL).href;
     // Parallel requests must reach the gateway together to share its atomic
     // account batches. Direct-provider deployments retain the local budget.
-    super(endpoint,{disableRetryOnRateLimit:true,...config,fetch:central?transport:(target,options)=>pacedFetch(transport,target,options)});
+    super(endpoint,{disableRetryOnRateLimit:true,...config,fetch:central?guardedTransport:(target,options)=>pacedFetch(guardedTransport,target,options)});
   }
 }

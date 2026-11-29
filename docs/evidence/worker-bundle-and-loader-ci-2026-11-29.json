@@ -1,0 +1,45 @@
+{
+  "observedAt": "2026-11-29T16:29:29.096Z",
+  "baseRevision": "4bf19617dc4d559c135f22c5fe85bfe3c88ded2f",
+  "scope": "Local benchmark input separation plus CI coverage preparation; no financial release acceptance.",
+  "files": {
+    "scripts/measure-reward-normal-worker.mjs": "c489ca9a208ed281c9edf8cfc3cba733d302ec4871a8e3dde3cc2797cb421332",
+    "tests/readiness/reward-normal-worker-bundle.test.mjs": "0928171a877bc0c9127a198d564917d607bf0777a9f7807c861219addc7bcd42",
+    ".github/workflows/contracts.yml": "8592662a658078f8cb08edcc2ff283cb948c15d9347e2dc56303da1d216f7c34"
+  },
+  "node24": {
+    "version": "24.22.3",
+    "command": "node --test tests/readiness/reward-normal-worker-bundle.test.mjs",
+    "passed": 1,
+    "failed": 0,
+    "skipped": 0,
+    "todo": 0,
+    "output": {
+      "path": "tmp/normal-worker-bundle-node24.stdout",
+      "sha256": "ec389eaafb02bea8457aa44a14854997fbda5540469b8aa865065f34c6dc42f4"
+    }
+  },
+  "controls": [
+    "33-holder SOL and USDC public bundle preparation then fresh-process replay.",
+    "66 original signed attempts and restart metadata preserved; restored cohorts cannot sign or broadcast.",
+    "Wrong count, absent external digest, mixed modes, missing bundle, wrong checksum, tampered content and valid-hash foreign context refuse before worker execution."
+  ],
+  "previous1001Probe": {
+    "source": "8254e134a65945800ba8346917cf6a9ae5c0fb4d",
+    "exitCode": 124,
+    "oomKilled": false,
+    "observation": "The 180-second constrained run timed out during synthetic fixture construction before the worker began. It does not measure or disprove worker throughput."
+  },
+  "loaderCi": {
+    "status": "prepared-not-executed-locally",
+    "test": "fresh_loader_deploy",
+    "elfSha256": "bdc4ada6f96228fb50ca59a8d3146394c0d7f433680ee5d14a8c0e1111c18a53",
+    "requiredOutcome": "production_loader",
+    "scope": "Existing LiteSVM upload/buffer-recycling/finalization test; program account is preallocated, so actual System account creation and ExUNA signing are not established."
+  },
+  "limits": [
+    "Current live holder cap remains 1000.",
+    "Public synthetic input bundle is not an operational financial backup.",
+    "1001 measured replay, authoritative receipts, full service/custody and Mainnet readiness remain separate open criteria."
+  ]
+}
