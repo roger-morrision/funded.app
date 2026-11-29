@@ -61,7 +61,7 @@
   "upgradeAuthority": "ER7zhtSwfSu7B5Wb7uFwnWSZPLMmezmSXieY5JyLFzXC",
   "mainnetProgramId": "ExUNAWehW776wp6Aw8noYkuGDMvgdHYKdk7jGm6PXghZ",
   "mainnetAppOrigin": "https://richpad.fun",
-  "productionRpcSecretPath": ".secrets/mainnet-helius-rpc.url",
+  "productionRpcSecretPath": ".secrets/mainnet-helius-rpc-pool.url",
   "deploymentPayerSignerReference": ".secrets/mainnet-release-wallets/deployment-payer-mainnet-20261126.json",
   "automationOperatorSignerReference": ".secrets/mainnet-release-wallets/automation-operator-mainnet-20261126.json",
   "priceAttestorSignerReference": ".secrets/mainnet-release-wallets/price-attestor-mainnet-20261126.json",
@@ -131,8 +131,17 @@
     "Run the separately approved capped canary before enabling Mainnet application writes. Preserve the Devnet deployment."
   ],
   "adminWallet": "ER7zhtSwfSu7B5Wb7uFwnWSZPLMmezmSXieY5JyLFzXC",
-  "rpcProvider": "helius-free",
+  "rpcProvider": "helius-pool",
   "publicRpcUrl": "https://api.mainnet-beta.solana.com",
   "marketDataProvider": "birdeye",
-  "rpcFallbackProvider": "solana-public"
+  "rpcFallbackProvider": "solana-public",
+  "rpcPool": [
+    "https://mainnet.helius-rpc.com/?api-key=3cb83b66-1c64-416b-9199-ea8463244aec",
+    "https://mainnet.helius-rpc.com/?api-key=2d5226a1-a06a-4b96-a766-2ab2c0fcd68d",
+    "https://mainnet.helius-rpc.com/?api-key=00d5dd88-4020-480a-a2c8-6092d55672eb",
+    "https://mainnet.helius-rpc.com/?api-key=f6e5ce65-2375-41f6-8115-a4564806a3b1"
+  ],
+  "solanaPublicRpc": "https://api.mainnet-beta.solana.com",
+  "birdeyeApiKey": "9156fab22cb843f99bbf76541ee396bc",
+  "birdeyeApiUrl": "https://public-api.birdeye.so"
 }
