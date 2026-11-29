@@ -97,25 +97,60 @@ fn is_reviewed_sell(quote: Pubkey, pool: Pubkey) -> Result<bool> {
         && pool == Pubkey::from_str("Gf7sXMoP8iRw4iiXmJ1nq4vxcRycbGXy5RL8a8LnTd3v").map_err(|_| ErrorCode::InvalidMintBuybackV3)?)
 }
 
-fn validate_pump_pool_schema(accounts: &[AccountInfo], base: Pubkey, native: Pubkey, pump: Pubkey) -> Result<()> {
+fn validate_swap_token_account(account: &AccountInfo, mint: Pubkey, authority: Pubkey,
+    token_program: Pubkey, allow_absent_native: bool) -> Result<()> {
+    require!(!account.executable, ErrorCode::InvalidMintBuybackV3);
+    let native = anchor_spl::token::spl_token::native_mint::id();
+    if allow_absent_native && mint == native && token_program == anchor_spl::token::ID
+        && account.owner == &System::id() && account.data_is_empty() {
+        // The handler creates this exact temporary WSOL ATA before the swap.
+        // A prefunded System account is valid; a different address is not.
+        let expected = anchor_spl::associated_token::get_associated_token_address_with_program_id(
+            &authority, &mint, &token_program);
+        require!(account.key() == expected, ErrorCode::InvalidMintBuybackV3);
+        return Ok(());
+    }
+    require!(account.owner == &token_program
+        && (token_program == anchor_spl::token::ID || token_program == anchor_spl::token_2022::ID),
+        ErrorCode::InvalidMintBuybackV3);
+    let data = account.try_borrow_data()?;
+    // Classic SPL accounts have no extension area. The interface decoder
+    // validates initialized base/extended Token-2022 accounts as appropriate.
+    if token_program == anchor_spl::token::ID {
+        require!(data.len() == 165, ErrorCode::InvalidMintBuybackV3);
+    }
+    let token = anchor_spl::token_interface::TokenAccount::try_deserialize(&mut &data[..])
+        .map_err(|_| ErrorCode::InvalidMintBuybackV3)?;
+    require!(token.mint == mint && token.owner == authority, ErrorCode::InvalidMintBuybackV3);
+    Ok(())
+}
+
+fn validate_pump_pool_schema(accounts: &[AccountInfo], base: Pubkey, quote: Pubkey,
+    base_program: Pubkey, quote_program: Pubkey, pump: Pubkey) -> Result<()> {
+    require!(accounts.len() >= BUY_ACCOUNTS && accounts[0].owner == &pump,
+        ErrorCode::InvalidMintBuybackV3);
     let pool = accounts[0].try_borrow_data()?;
     require!(pool.len() >= 245 && pool[..8] == [241,154,109,4,17,177,109,188]
-        && pool[43..75] == base.to_bytes() && pool[75..107] == native.to_bytes()
+        && pool[43..75] == base.to_bytes() && pool[75..107] == quote.to_bytes()
         && pool[139..171] == accounts[7].key.to_bytes() && pool[171..203] == accounts[8].key.to_bytes()
         && pool[211..243] == [0; 32] && pool[243..245] == [0, 0], ErrorCode::InvalidMintBuybackV3);
-    let spl = anchor_spl::token::ID;
-    for (index, mint, owner) in [(5, base, accounts[1].key()), (7, base, accounts[0].key()), (8, native, accounts[0].key())] {
-        let account = &accounts[index];
-        let data = account.try_borrow_data()?;
-        require!(account.owner == &spl && data.len() == 165 && data[..32] == mint.to_bytes()
-            && data[32..64] == owner.to_bytes(), ErrorCode::InvalidMintBuybackV3);
+    drop(pool);
+    require!(accounts[11].key() == base_program && accounts[12].key() == quote_program,
+        ErrorCode::InvalidMintBuybackV3);
+    for (index, mint, owner, program, user_account) in [
+        (5, base, accounts[1].key(), base_program, true),
+        (6, quote, accounts[1].key(), quote_program, true),
+        (7, base, accounts[0].key(), base_program, false),
+        (8, quote, accounts[0].key(), quote_program, false),
+    ] {
+        validate_swap_token_account(&accounts[index], mint, owner, program, user_account)?;
     }
     let pda = |seed: &[u8]| Pubkey::find_program_address(&[seed], &pump).0;
     require!(accounts[2].key() == pda(b"global_config") && accounts[15].key() == pda(b"__event_authority"),
         ErrorCode::InvalidMintBuybackV3);
     // PumpSwap checks recipient membership in its current fee configuration.
     for (owner, account) in [(9,10), (18,17), (21,22)] {
-        let ata = anchor_spl::associated_token::get_associated_token_address_with_program_id(accounts[owner].key, &native, &spl);
+        let ata = anchor_spl::associated_token::get_associated_token_address_with_program_id(accounts[owner].key, &quote, &quote_program);
         require!(accounts[account].key() == ata && accounts[owner].key() != accounts[1].key(), ErrorCode::InvalidMintBuybackV3);
     }
     Ok(())
@@ -174,12 +209,10 @@ pub fn handler<'info>(ctx: Context<'info, ConvertTokenBudgetV3<'info>>, conversi
     }
     require!(remaining[0].owner == &pump && remaining[1].is_writable && remaining[5].is_writable
         && remaining[6].is_writable, ErrorCode::InvalidMintBuybackV3);
-    // The pool/global-config/fee-recipient/event-authority schema is the same
-    // for both trade directions; the pool's own base_mint (index 3) is always
-    // the paired token (`quote`) and its quote_mint (index 4) is always
-    // native SOL, regardless of whether this is a buy or a sell, so the same
-    // validation applies unconditionally.
-    validate_pump_pool_schema(remaining, quote, native, pump)?;
+    // Sell pools have paired-token base / WSOL quote; buy pools have WSOL
+    // base / paired-token quote. Validate the same fixed schema using the
+    // actual orientation and token programs already bound to the metas.
+    validate_pump_pool_schema(remaining, base, dex_quote, base_program, dex_quote_program, pump)?;
     if !sell {
         require!(remaining[20].is_writable, ErrorCode::InvalidMintBuybackV3);
     }
@@ -232,6 +265,7 @@ pub fn handler<'info>(ctx: Context<'info, ConvertTokenBudgetV3<'info>>, conversi
         ctx.accounts.associated_token_program.to_account_info()])?;
     let wsol_rent = payer_before_quote.checked_sub(authority.lamports())
         .ok_or(ErrorCode::InvalidMintBuybackV3)?;
+    validate_swap_token_account(&wsol, native, vault.key(), token_program, false)?;
     let wsol_before = amount_at(&wsol, 64)?;
     let lamports_before = vault.lamports();
 
@@ -287,4 +321,178 @@ pub struct MintTokenConversionV3Event {
     pub category: u8,
     pub spent_quote: u64,
     pub received_lamports: u64,
+}
+
+#[cfg(test)]
+mod pool_schema_tests {
+    use super::*;
+
+    fn info(key: Pubkey, owner: Pubkey, data: Vec<u8>) -> AccountInfo<'static> {
+        AccountInfo::new(Box::leak(Box::new(key)), false, true,
+            Box::leak(Box::new(700_000)), Box::leak(data.into_boxed_slice()),
+            Box::leak(Box::new(owner)), false)
+    }
+
+    fn token_data(mint: Pubkey, authority: Pubkey, extended: bool) -> Vec<u8> {
+        let mut data = vec![0u8; if extended { 170 } else { 165 }];
+        data[..32].copy_from_slice(&mint.to_bytes());
+        data[32..64].copy_from_slice(&authority.to_bytes());
+        data[108] = 1; // Initialized token account.
+        if extended {
+            data[165] = 2; // Token-2022 Account type.
+            data[166..168].copy_from_slice(&7u16.to_le_bytes()); // ImmutableOwner, zero payload.
+        }
+        data
+    }
+
+    struct Fixture {
+        accounts: Vec<AccountInfo<'static>>,
+        base: Pubkey,
+        quote: Pubkey,
+        base_program: Pubkey,
+        quote_program: Pubkey,
+        pump: Pubkey,
+    }
+    impl Fixture {
+        fn validate(&self) -> Result<()> {
+            validate_pump_pool_schema(&self.accounts, self.base, self.quote,
+                self.base_program, self.quote_program, self.pump)
+        }
+        fn wsol_index(&self) -> usize {
+            if self.base == anchor_spl::token::spl_token::native_mint::id() { 5 } else { 6 }
+        }
+    }
+
+    fn fixture(sell: bool, paired_program: Pubkey) -> Fixture {
+        let spl = anchor_spl::token::ID;
+        let native = anchor_spl::token::spl_token::native_mint::id();
+        let paired = Pubkey::new_unique();
+        let (base, quote, base_program, quote_program) = if sell {
+            (paired, native, paired_program, spl)
+        } else {
+            (native, paired, spl, paired_program)
+        };
+        let pump = Pubkey::new_unique();
+        let pool_key = Pubkey::new_unique();
+        let user = Pubkey::new_unique();
+        let ata = |authority: &Pubkey, mint: &Pubkey, program: &Pubkey|
+            anchor_spl::associated_token::get_associated_token_address_with_program_id(authority, mint, program);
+        let user_base = ata(&user, &base, &base_program);
+        let user_quote = ata(&user, &quote, &quote_program);
+        let pool_base = Pubkey::new_unique();
+        let pool_quote = Pubkey::new_unique();
+        let mut bytes = vec![0u8; 245];
+        bytes[..8].copy_from_slice(&[241,154,109,4,17,177,109,188]);
+        bytes[43..75].copy_from_slice(&base.to_bytes());
+        bytes[75..107].copy_from_slice(&quote.to_bytes());
+        bytes[139..171].copy_from_slice(&pool_base.to_bytes());
+        bytes[171..203].copy_from_slice(&pool_quote.to_bytes());
+        let mut accounts: Vec<_> = (0..BUY_ACCOUNTS)
+            .map(|_| info(Pubkey::new_unique(), System::id(), vec![])).collect();
+        accounts[0] = info(pool_key, pump, bytes);
+        accounts[1] = info(user, System::id(), vec![]);
+        accounts[2] = info(Pubkey::find_program_address(&[b"global_config"], &pump).0, pump, vec![]);
+        accounts[5] = info(user_base, base_program, token_data(base, user, base_program != spl));
+        accounts[6] = info(user_quote, quote_program, token_data(quote, user, quote_program != spl));
+        accounts[7] = info(pool_base, base_program, token_data(base, pool_key, base_program != spl));
+        accounts[8] = info(pool_quote, quote_program, token_data(quote, pool_key, quote_program != spl));
+        accounts[11] = info(base_program, System::id(), vec![]);
+        accounts[12] = info(quote_program, System::id(), vec![]);
+        accounts[15] = info(Pubkey::find_program_address(&[b"__event_authority"], &pump).0, pump, vec![]);
+        for (owner, account) in [(9,10), (18,17), (21,22)] {
+            let recipient = Pubkey::new_unique();
+            accounts[owner] = info(recipient, System::id(), vec![]);
+            accounts[account] = info(ata(&recipient, &quote, &quote_program), quote_program, vec![]);
+        }
+        Fixture { accounts, base, quote, base_program, quote_program, pump }
+    }
+
+    #[test]
+    fn both_actual_pool_orientations_validate() {
+        for sell in [false, true] {
+            fixture(sell, anchor_spl::token::ID).validate().unwrap();
+        }
+    }
+
+    #[test]
+    fn buy_orientation_retains_token_2022_paired_accounts() {
+        fixture(false, anchor_spl::token_2022::ID).validate().unwrap();
+    }
+
+    #[test]
+    fn malformed_token_2022_account_type_is_rejected() {
+        let mut f = fixture(false, anchor_spl::token_2022::ID);
+        let key = f.accounts[6].key();
+        let mut data = f.accounts[6].try_borrow_data().unwrap().to_vec();
+        data[165] = 1; // Mint type cannot be supplied as a token account.
+        f.accounts[6] = info(key, anchor_spl::token_2022::ID, data);
+        assert!(f.validate().is_err());
+    }
+
+    #[test]
+    fn absent_or_prefunded_temporary_wsol_is_allowed_only_at_its_canonical_user_ata() {
+        for sell in [false, true] {
+            let mut f = fixture(sell, anchor_spl::token::ID);
+            let index = f.wsol_index();
+            let key = f.accounts[index].key();
+            f.accounts[index] = info(key, System::id(), vec![]);
+            f.validate().unwrap();
+            f.accounts[index] = info(Pubkey::new_unique(), System::id(), vec![]);
+            assert!(f.validate().is_err());
+        }
+    }
+
+    #[test]
+    fn absent_paired_input_or_pool_vault_cannot_use_the_temporary_wsol_exception() {
+        for sell in [false, true] {
+            let mut f = fixture(sell, anchor_spl::token::ID);
+            let paired_index = if sell { 5 } else { 6 };
+            let key = f.accounts[paired_index].key();
+            f.accounts[paired_index] = info(key, System::id(), vec![]);
+            assert!(f.validate().is_err());
+            let mut f = fixture(sell, anchor_spl::token::ID);
+            let pool_index = if sell { 8 } else { 7 };
+            let key = f.accounts[pool_index].key();
+            f.accounts[pool_index] = info(key, System::id(), vec![]);
+            assert!(f.validate().is_err());
+        }
+    }
+
+    #[test]
+    fn token_owner_mint_authority_and_layout_are_still_bound() {
+        for index in [5,6,7,8] {
+            for corruption in 0..5 {
+                let mut f = fixture(false, anchor_spl::token::ID);
+                let account = &f.accounts[index];
+                let key = account.key();
+                let mut owner = *account.owner;
+                let mut data = account.try_borrow_data().unwrap().to_vec();
+                match corruption {
+                    0 => owner = System::id(),
+                    1 => data[..32].copy_from_slice(&Pubkey::new_unique().to_bytes()),
+                    2 => data[32..64].copy_from_slice(&Pubkey::new_unique().to_bytes()),
+                    3 => data.push(0),
+                    _ => data[108] = 0,
+                }
+                f.accounts[index] = info(key, owner, data);
+                assert!(f.validate().is_err());
+            }
+        }
+    }
+
+    #[test]
+    fn pool_orientation_vault_address_and_fee_quote_ata_cannot_be_substituted() {
+        let mut f = fixture(false, anchor_spl::token::ID);
+        f.base = f.quote;
+        assert!(f.validate().is_err());
+        let mut f = fixture(false, anchor_spl::token::ID);
+        f.accounts[7] = info(Pubkey::new_unique(), f.base_program,
+            token_data(f.base, f.accounts[0].key(), false));
+        assert!(f.validate().is_err());
+        let mut f = fixture(false, anchor_spl::token::ID);
+        let wrong = anchor_spl::associated_token::get_associated_token_address_with_program_id(
+            f.accounts[9].key, &anchor_spl::token::spl_token::native_mint::id(), &anchor_spl::token::ID);
+        f.accounts[10] = info(wrong, anchor_spl::token::ID, vec![]);
+        assert!(f.validate().is_err());
+    }
 }

@@ -21,6 +21,11 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: contracts/funded-fee-router
+      - name: Verify pool schema regressions for both program profiles
+        working-directory: contracts/funded-fee-router
+        run: |
+          cargo test --locked -p funded-fee-router --features devnet-v3-program --lib pool_schema_tests
+          FUNDED_MAINNET_PROGRAM_ID=3qbR1eZRqXUWroWKKYhbDmR3FfqTHfqSU8zZSxtANzYh cargo test --locked -p funded-fee-router --features mainnet-v3-program --lib pool_schema_tests
       - name: Install checksum-verified Agave 4.1.2 build tools
         shell: bash
         run: |
@@ -35,7 +40,7 @@ jobs:
         run: |
           bash scripts/check-mainnet-build-identity.sh
           bash scripts/check-mainnet-build-provenance.sh
-      - name: Reproduce selected production review candidate
+      - name: Build selected production review candidate
         shell: bash
         env:
           CARGO_BUILD_JOBS: 2
@@ -50,7 +55,10 @@ jobs:
           bash scripts/build-mainnet-contract.sh "$candidate"
           sha256sum "$candidate/funded_fee_router.so"
           wc -c "$candidate/funded_fee_router.so"
-          node scripts/verify-mainnet-review-candidate.mjs "$candidate"
+      - name: Verify selected production review candidate
+        id: production_candidate
+        continue-on-error: true
+        run: node scripts/verify-mainnet-review-candidate.mjs contracts/funded-fee-router/target/deploy/production-review
       - name: Retain unreviewed production candidate for exact review
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -114,6 +122,8 @@ jobs:
       - run: npm ci
       - run: npm run test:security
       - name: Verify candidates without changing deployed program trust
+        id: variant_candidates
+        continue-on-error: true
         run: |
           sha256sum contracts/funded-fee-router/target/deploy/devnet-v3/funded_fee_router.so contracts/funded-fee-router/target/deploy/devnet-configurable/funded_fee_router.so contracts/funded-fee-router/target/deploy/mainnet-build-check/funded_fee_router.so
           wc -c contracts/funded-fee-router/target/deploy/devnet-v3/funded_fee_router.so contracts/funded-fee-router/target/deploy/devnet-configurable/funded_fee_router.so contracts/funded-fee-router/target/deploy/mainnet-build-check/funded_fee_router.so
@@ -188,6 +198,11 @@ jobs:
           sha256sum target/deploy/devnet-configurable/funded_fee_router.so >> target/deploy/bytecode.sha256
           sha256sum target/deploy/mainnet-build-check/funded_fee_router.so >> target/deploy/bytecode.sha256
           wc -c target/deploy/funded_fee_router.so target/deploy/developer_token_lock.so target/deploy/devnet-v3/funded_fee_router.so target/deploy/mainnet-build-check/funded_fee_router.so target/deploy/devnet-configurable/funded_fee_router.so > target/deploy/bytecode-sizes.txt
+      - name: Require frozen candidate identities
+        if: always()
+        run: |
+          test '${{ steps.production_candidate.outcome }}' = success
+          test '${{ steps.variant_candidates.outcome }}' = success
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

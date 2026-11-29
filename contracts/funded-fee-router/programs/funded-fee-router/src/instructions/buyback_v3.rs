@@ -71,6 +71,27 @@ fn expected_ata(mint: &Pubkey, owner: &Pubkey, token_program: &Pubkey) -> Pubkey
         owner, mint, token_program)
 }
 
+fn require_pool_token_account(account: &AccountInfo, mint: Pubkey, owner: Pubkey,
+    token_program: Pubkey, allow_uncreated: bool) -> Result<()> {
+    require!(token_program == anchor_spl::token::ID || token_program == anchor_spl::token_2022::ID,
+        ErrorCode::InvalidMintBuybackV3);
+    require!(!account.executable, ErrorCode::InvalidMintBuybackV3);
+    // The caller pins the user's canonical ATA before creation. Pool vaults
+    // must already exist; only that user ATA can take this bootstrap path.
+    if allow_uncreated && account.owner == &System::id() && account.data_is_empty() {
+        return Ok(());
+    }
+    require!(account.owner == &token_program, ErrorCode::InvalidMintBuybackV3);
+    let data = account.try_borrow_data()?;
+    if token_program == anchor_spl::token::ID {
+        require!(data.len() == 165, ErrorCode::InvalidMintBuybackV3);
+    }
+    let token = anchor_spl::token_interface::TokenAccount::try_deserialize(&mut &data[..])
+        .map_err(|_| ErrorCode::InvalidMintBuybackV3)?;
+    require!(token.mint == mint && token.owner == owner, ErrorCode::InvalidMintBuybackV3);
+    Ok(())
+}
+
 // Full PumpSwap pool/global-config/fee-recipient/event-authority account
 // schema for the 23-account buy/sell IDL layout, shared with the identical
 // validation already relied on in token_convert_v3.rs's validate_pump_pool_schema
@@ -89,12 +110,10 @@ fn require_pump_pool_schema(accounts: &[AccountInfo], base: Pubkey, native: Pubk
         && pool_data[211..243] == [0; 32] && pool_data[243..245] == [0, 0], ErrorCode::InvalidMintBuybackV3);
     drop(pool_data);
     let spl = anchor_spl::token::ID;
-    for (index, mint, owner) in [(5, base, accounts[1].key()), (7, base, accounts[0].key()), (8, native, accounts[0].key())] {
-        let account = &accounts[index];
-        let data = account.try_borrow_data()?;
-        require!(account.owner == &spl && data.len() == 165 && data[..32] == mint.to_bytes()
-            && data[32..64] == owner.to_bytes(), ErrorCode::InvalidMintBuybackV3);
-    }
+    let base_program = accounts[11].key();
+    require_pool_token_account(&accounts[5], base, accounts[1].key(), base_program, true)?;
+    require_pool_token_account(&accounts[7], base, accounts[0].key(), base_program, false)?;
+    require_pool_token_account(&accounts[8], native, accounts[0].key(), spl, false)?;
     let pda = |seed: &[u8]| Pubkey::find_program_address(&[seed], &pump).0;
     require!(accounts[2].key() == pda(b"global_config") && accounts[15].key() == pda(b"__event_authority"),
         ErrorCode::InvalidMintBuybackV3);
@@ -259,6 +278,7 @@ pub fn handler<'info>(ctx: Context<'info, BuybackMintV3<'info>>,
         ctx.accounts.authority.to_account_info(), funded_ata.clone(), vault.to_account_info(),
         funded_mint_info.clone(), system.clone(), base.clone(), ata_program.clone(),
     ])?;
+    require_pool_token_account(&funded_ata, funded_mint, vault.key(), base_program, false)?;
     // Anyone can pre-create/fund this ATA. Preserve donations in the vault and
     // reimburse only the lamports this operator actually supplies for creation.
     let quote_prefund = wsol_ata.lamports();
@@ -269,6 +289,7 @@ pub fn handler<'info>(ctx: Context<'info, BuybackMintV3<'info>>,
         ctx.accounts.authority.to_account_info(), wsol_ata.clone(), vault.to_account_info(),
         native_mint_info, system.clone(), quote.clone(), ata_program,
     ])?;
+    require_pool_token_account(&wsol_ata, native_mint, vault.key(), quote_program, false)?;
     let quote_rent = payer_before_quote.checked_sub(ctx.accounts.authority.lamports())
         .ok_or(ErrorCode::InvalidMintBuybackV3)?;
     let base_before = amount_at(&funded_ata, 64)?;
@@ -375,7 +396,7 @@ mod pump_pool_schema_tests {
         pool_data[75..107].copy_from_slice(&native.to_bytes());
         pool_data[139..171].copy_from_slice(&pool_base_account.to_bytes());
         pool_data[171..203].copy_from_slice(&pool_quote_account.to_bytes());
-        let spl_account = |mint: Pubkey, owner: Pubkey| { let mut data = vec![0u8; 165]; data[..32].copy_from_slice(&mint.to_bytes()); data[32..64].copy_from_slice(&owner.to_bytes()); data };
+        let spl_account = |mint: Pubkey, owner: Pubkey| { let mut data = vec![0u8; 165]; data[..32].copy_from_slice(&mint.to_bytes()); data[32..64].copy_from_slice(&owner.to_bytes()); data[108] = 1; data };
         let global_config = Pubkey::find_program_address(&[b"global_config"], &pump).0;
         let event_authority = Pubkey::find_program_address(&[b"__event_authority"], &pump).0;
         let mut accounts: Vec<_> = (0..23).map(|_| info(Pubkey::new_unique(), System::id(), vec![])).collect();
@@ -387,6 +408,7 @@ mod pump_pool_schema_tests {
         accounts[8] = info(pool_quote_account, spl, spl_account(native, pool_key));
         accounts[9] = info(fee_1, System::id(), vec![]);
         accounts[10] = info(ata(&fee_1), spl, vec![]);
+        accounts[11] = info(spl, System::id(), vec![]);
         accounts[15] = info(event_authority, pump, vec![]);
         accounts[18] = info(fee_2, System::id(), vec![]);
         accounts[17] = info(ata(&fee_2), spl, vec![]);
@@ -400,6 +422,47 @@ mod pump_pool_schema_tests {
         let base = Pubkey::new_unique(); let native = Pubkey::new_unique(); let pump = Pubkey::new_unique();
         let accounts = valid_accounts(base, native, pump);
         require_pump_pool_schema(&accounts, base, native, pump).expect("valid schema should pass");
+    }
+
+    #[test]
+    fn token_2022_base_vaults_keep_their_owner_and_extension_layout() {
+        let base = Pubkey::new_unique(); let native = Pubkey::new_unique(); let pump = Pubkey::new_unique();
+        let mut accounts = valid_accounts(base, native, pump);
+        let token_program = anchor_spl::token_2022::ID;
+        accounts[11] = info(token_program, System::id(), vec![]);
+        for index in [5, 7] {
+            let mut data = accounts[index].try_borrow_data().unwrap().to_vec();
+            data.resize(170, 0); data[165] = 2;
+            let extension = anchor_spl::token_2022::spl_token_2022::extension::ExtensionType::ImmutableOwner as u16;
+            data[166..168].copy_from_slice(&extension.to_le_bytes());
+            accounts[index] = info(accounts[index].key(), token_program, data);
+        }
+        require_pump_pool_schema(&accounts, base, native, pump).expect("Token-2022 base accounts are supported");
+        accounts[7].owner = Box::leak(Box::new(anchor_spl::token::ID));
+        require_pump_pool_schema(&accounts, base, native, pump).expect_err("base owner must match its token program");
+    }
+
+    #[test]
+    fn absent_user_base_ata_can_be_created_but_pool_vault_cannot_be_missing() {
+        let base = Pubkey::new_unique(); let native = Pubkey::new_unique(); let pump = Pubkey::new_unique();
+        let mut accounts = valid_accounts(base, native, pump);
+        accounts[5] = info(accounts[5].key(), System::id(), vec![]);
+        require_pump_pool_schema(&accounts, base, native, pump).expect("canonical user ATA is created after validation");
+        accounts[7] = info(accounts[7].key(), System::id(), vec![]);
+        require_pump_pool_schema(&accounts, base, native, pump).expect_err("pool vault must already exist");
+    }
+
+    #[test]
+    fn existing_user_accounts_must_have_valid_layout_mint_owner_and_token_program() {
+        let base = Pubkey::new_unique(); let owner = Pubkey::new_unique(); let spl = anchor_spl::token::ID;
+        let mut data = vec![0u8; 165]; data[..32].copy_from_slice(&base.to_bytes());
+        data[32..64].copy_from_slice(&owner.to_bytes()); data[108] = 1;
+        require_pool_token_account(&info(Pubkey::new_unique(), spl, data.clone()), base, owner, spl, false).unwrap();
+        require_pool_token_account(&info(Pubkey::new_unique(), spl, data.clone()), Pubkey::new_unique(), owner, spl, false).expect_err("wrong mint");
+        require_pool_token_account(&info(Pubkey::new_unique(), spl, data.clone()), base, Pubkey::new_unique(), spl, false).expect_err("wrong custody");
+        data.push(0);
+        require_pool_token_account(&info(Pubkey::new_unique(), spl, data), base, owner, spl, false).expect_err("malformed classic layout");
+        require_pool_token_account(&info(Pubkey::new_unique(), System::id(), vec![]), base, owner, spl, false).expect_err("postcreation account cannot be absent");
     }
 
     #[test]
