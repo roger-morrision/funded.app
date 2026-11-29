@@ -1,5 +1,6 @@
 import {PAGE_ROUTE_TARGETS, MERGED_PAGE_ROUTES, PUBLIC_ROUTE_NAMES, PUBLIC_ROUTE_ALIASES} from '../page-routes.js';
 import {routeGroup} from '../route-group.js';
+import {legacyStatusRedirect} from '../legacy-status-route.js';
 // Dependencies and mutable application state are read live through appState.
 export function createNavigationController(appState) {
   let historyRouteLocation = globalThis.location?.href;
@@ -167,8 +168,8 @@ export function createNavigationController(appState) {
   // app-source: 863
   function syncPageRoute(){
     if(location.hash==='#status'||/^\/status\/?$/.test(location.pathname)){
-      const adminPath='/'+String(import.meta.env.VITE_FUNDED_ADMIN_PAGE_PATH||'admin').replace(/^\/+|\/+$/g,'');
-      location.replace(`${adminPath}#admin-service-status`);return;
+      location.replace(legacyStatusRedirect({cluster:appState.APP_CLUSTER,
+        adminPagePath:import.meta.env?.VITE_FUNDED_ADMIN_PAGE_PATH}));return;
     }
     // Older links use internal route keys; show the page's public name instead.
     const publicName = PUBLIC_ROUTE_NAMES[location.hash.slice(1)];
