@@ -268,7 +268,7 @@ pub mod funded_fee_router {
 
     #[cfg(feature = "mainnet-v3-program")]
     pub fn configure_operations_automation_cap(
-        ctx: Context<protected_v3::ConfigureOperationsAutomationCap>,
+        ctx: Context<ConfigureOperationsAutomationCap>,
         cap_lamports: u64,
     ) -> Result<()> {
         protected_v3::configure_operations_automation_cap(ctx, cap_lamports)
