@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "status": "awaiting-independent-review",
+  "status": "source-corrections-prepared-awaiting-compiled-verification",
   "deployEligible": false,
   "sourceRevision": "435eb749a223834b3cdb37627f1ca36fa843b022",
   "sourceTree": "9a5ba675f3ff741488436d4aea071ce8f355f3a6",
@@ -89,5 +89,63 @@
   "mainnetActivationAuthorized": false,
   "githubReportedArtifactArchiveDigest": "7cb2543615958f365d2c533e38b09c5754cca82485f3365251b52ee74cee5f2e",
   "mainnetTransactionsSigned": 0,
-  "mainnetTransactionsSubmitted": 0
+  "mainnetTransactionsSubmitted": 0,
+  "knownSourceFindings": [
+    {
+      "id": "buyback-base-account-compatibility",
+      "scope": "435source/2b077ELF",
+      "finding": "Pool schema hardcodes classic SPL and an already-created user base ATA despite Token-2022 support and later idempotent ATA creation.",
+      "state": "source correction committed; compiled verification pending"
+    },
+    {
+      "id": "conversion-pool-orientation",
+      "scope": "435source/2b077ELF",
+      "finding": "Schema forces paired-base/WSOL-quote for both directions, rejecting the existing WSOL-base buy route.",
+      "state": "source correction committed; compiled verification pending"
+    },
+    {
+      "id": "paired-rounding-carry-accounting",
+      "scope": "435source/2b077ELF",
+      "finding": "Independently rounded per-category increments can differ from gross input, but token settlement and App checks require equality.",
+      "state": "source correction committed; compiled verification pending"
+    },
+    {
+      "id": "creator-operator-cap-authorization",
+      "scope": "435source/2b077ELF",
+      "finding": "One signer was incorrectly required to be both creator and current global operator.",
+      "state": "two-role correction committed; compiled verification pending"
+    }
+  ],
+  "historicalCandidateProvenance": {
+    "binarySha256": "b2e811357cf55dc6624a48b6f630eb6c32ae2c23f3bd6c271d6013c72db70b9c",
+    "artifactRecordedRevision": "9ada9f8f3c473430f9d3c1d15fe294cb7df2b747",
+    "previousManifestRevision": "0a91259b657a1a2e524fd93e1c8f39eed81dfbd6",
+    "qualification": "Historical binary bytes matched the former pin, but its artifact source differs from the former manifest. No source-to-binary baseline or financial acceptance is inferred. Current435-to2b binding is separately verified."
+  },
+  "correctionCommits": {
+    "poolSchema": "ee21f186",
+    "creatorOperatorConsent": "7c759488",
+    "carryAccounting": "493aa3ca"
+  },
+  "correctedCapAccountAbi": [
+    "authority:read-only signer",
+    "creator:writable signer",
+    "legacyRouter:read-only",
+    "policy:writable",
+    "mint:read-only"
+  ],
+  "postCorrectionLocalSecurity": {
+    "node": "24.22.3",
+    "required": 114,
+    "requiredPassed": 114,
+    "passed": 124,
+    "failed": 0,
+    "skipped": 0,
+    "log": "tmp/security-carry-node24-20261129.log",
+    "logSha256": "b5a0d83446cdddaffc0f9a077b127a6a57a83ef641bad431d7d944dd20a16d91",
+    "scope": "Synthetic local accounting and security regressions; Rust execution pending."
+  },
+  "pendingPolicyChoice": "Contract constants use1hour; App protocol-guard.js and existing documentation use24hours. Awaiting owner choice; neither period changed by these corrections.",
+  "upgradeLayoutBoundary": "New source appends mandatory account fields. Before any Devnet upgrade, live account layouts require authenticated inventory and explicit compatibility/migration evidence. Fresh Mainnet account creation does not establish existing-state upgrade compatibility.",
+  "priorIntegrationEvidenceScope": "174-case Linux integration is pinned to c5e9203c and binary2b077. It does not accept the later financial source corrections or a future ELF."
 }
