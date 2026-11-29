@@ -1,0 +1,245 @@
+{
+  "observedAt": "2026-11-29T16:57:24.429Z",
+  "status": "current-artifact-read-only-prefix-and-setup-quote",
+  "deployEligible": false,
+  "sourceRevision": "49ea6813cf9c47911f5ac0d8b1b1e331c8d834fc",
+  "loaderToolBaseRevision": "8254e134a65945800ba8346917cf6a9ae5c0fb4d",
+  "setupBuilderGitBlobSha256": "4818052e019d4b3881798832aa4ce2c60efb92c683a0eb39387908b1a31f95bb",
+  "sourceQualification": "The quote sourceRevision8254 field identifies the base Loader tooling; the current527f setup preconditions were imported from the clean committed builder. Retained transformed tool/raw inputs identify actual execution.",
+  "elf": {
+    "sha256": "bdc4ada6f96228fb50ca59a8d3146394c0d7f433680ee5d14a8c0e1111c18a53",
+    "bytes": 1142736
+  },
+  "program": "ExUNAWehW776wp6Aw8noYkuGDMvgdHYKdk7jGm6PXghZ",
+  "genesis": "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d",
+  "accountContextSlot": 475430452,
+  "rentObservedAt": "2026-11-29T16:45:52.031Z",
+  "rentRpcContextSlot": null,
+  "blockhashContextSlot": 475430476,
+  "validity": {
+    "blockhash": "8P5pvgh6rEqyFQCwfuTNodEw3QD2mqvkBU154E11K1pd",
+    "lastValidBlockHeight": 453442941
+  },
+  "loader": {
+    "messages": 1272,
+    "writes": 1270,
+    "largestWire": 1216,
+    "permanentRentLamports": "5806810840",
+    "temporaryReusableBufferLamports": "5805937080",
+    "baseFeesLamports": "12720000",
+    "feeClasses": {
+      "create-buffer": {
+        "sampleLamports": 5000,
+        "slot": 475430520,
+        "count": 1
+      },
+      "write": {
+        "sampleLamports": 10000,
+        "slot": 475430525,
+        "count": 1269
+      },
+      "write-remainder": {
+        "sampleLamports": 10000,
+        "slot": 475430532,
+        "count": 1
+      },
+      "deploy": {
+        "sampleLamports": 15000,
+        "slot": 475430538,
+        "count": 1
+      }
+    }
+  },
+  "setup": {
+    "decodedMessages": 8,
+    "alternatives": {
+      "proposedRolePaid": {
+        "wallets": [
+          {
+            "role": "deploymentPayer",
+            "address": "E9tQpKSi29HczaYdJKbiPLf2uhYEbNhq19muExsRdmgL",
+            "observedBalanceLamports": "0",
+            "accountContextSlot": 475430452,
+            "knownRentLamports": "5806810840",
+            "knownBaseFeesLamports": "12720000",
+            "protectedReserveLamports": "0",
+            "knownComponentsLamports": "5819530840"
+          },
+          {
+            "role": "adminUpgrade",
+            "address": "5ThgFz4yFPX6fQ8mdaPjtKXeYYA6RwEMjkC2vaPMA6oi",
+            "observedBalanceLamports": "0",
+            "accountContextSlot": 475430452,
+            "knownRentLamports": "3952240",
+            "knownBaseFeesLamports": "20000",
+            "protectedReserveLamports": "0",
+            "knownComponentsLamports": "3972240"
+          },
+          {
+            "role": "automationOperator",
+            "address": "AhqtNTDn7F1JVJGnSbWHtGCDFmxMunJPEgUbfPxQyz95",
+            "observedBalanceLamports": "0",
+            "accountContextSlot": 475430452,
+            "knownRentLamports": "1315720",
+            "knownBaseFeesLamports": "10000",
+            "protectedReserveLamports": "3000000000",
+            "knownComponentsLamports": "3001325720"
+          },
+          {
+            "role": "priceAttestor",
+            "address": "CDCGMm998cb5zDwmeC31KAZWukD2KKYKPsNHVjdicmEF",
+            "observedBalanceLamports": "0",
+            "accountContextSlot": 475430452,
+            "knownRentLamports": "0",
+            "knownBaseFeesLamports": "0",
+            "protectedReserveLamports": "0",
+            "knownComponentsLamports": "0"
+          },
+          {
+            "role": "offlineGuardian",
+            "address": "Dmf2SqmWybu1KF4PjmqfJcfszJQq8UnS7zH8ZAYNqHQQ",
+            "observedBalanceLamports": "0",
+            "accountContextSlot": 475430452,
+            "knownRentLamports": "0",
+            "knownBaseFeesLamports": "0",
+            "protectedReserveLamports": "0",
+            "knownComponentsLamports": "0"
+          },
+          {
+            "role": "programIdentity",
+            "address": "ExUNAWehW776wp6Aw8noYkuGDMvgdHYKdk7jGm6PXghZ",
+            "observedBalanceLamports": "0",
+            "accountContextSlot": 475430452,
+            "knownRentLamports": "0",
+            "knownBaseFeesLamports": "0",
+            "protectedReserveLamports": "0",
+            "knownComponentsLamports": "0",
+            "directUserTransferToProgram": false
+          }
+        ],
+        "totalKnownComponentsLamports": "8824828800",
+        "status": "unapproved-partial-allocation-not-final-top-ups"
+      },
+      "proposedE9AllFour": {
+        "wallets": [
+          {
+            "role": "deploymentPayer",
+            "address": "E9tQpKSi29HczaYdJKbiPLf2uhYEbNhq19muExsRdmgL",
+            "observedBalanceLamports": "0",
+            "accountContextSlot": 475430452,
+            "knownRentLamports": "5806810840",
+            "knownBaseFeesLamports": "12770000",
+            "protectedReserveLamports": "0",
+            "knownComponentsLamports": "5819580840"
+          },
+          {
+            "role": "adminUpgrade",
+            "address": "5ThgFz4yFPX6fQ8mdaPjtKXeYYA6RwEMjkC2vaPMA6oi",
+            "observedBalanceLamports": "0",
+            "accountContextSlot": 475430452,
+            "knownRentLamports": "3952240",
+            "knownBaseFeesLamports": "0",
+            "protectedReserveLamports": "0",
+            "knownComponentsLamports": "3952240"
+          },
+          {
+            "role": "automationOperator",
+            "address": "AhqtNTDn7F1JVJGnSbWHtGCDFmxMunJPEgUbfPxQyz95",
+            "observedBalanceLamports": "0",
+            "accountContextSlot": 475430452,
+            "knownRentLamports": "1315720",
+            "knownBaseFeesLamports": "0",
+            "protectedReserveLamports": "3000000000",
+            "knownComponentsLamports": "3001315720"
+          },
+          {
+            "role": "priceAttestor",
+            "address": "CDCGMm998cb5zDwmeC31KAZWukD2KKYKPsNHVjdicmEF",
+            "observedBalanceLamports": "0",
+            "accountContextSlot": 475430452,
+            "knownRentLamports": "0",
+            "knownBaseFeesLamports": "0",
+            "protectedReserveLamports": "0",
+            "knownComponentsLamports": "0"
+          },
+          {
+            "role": "offlineGuardian",
+            "address": "Dmf2SqmWybu1KF4PjmqfJcfszJQq8UnS7zH8ZAYNqHQQ",
+            "observedBalanceLamports": "0",
+            "accountContextSlot": 475430452,
+            "knownRentLamports": "0",
+            "knownBaseFeesLamports": "0",
+            "protectedReserveLamports": "0",
+            "knownComponentsLamports": "0"
+          },
+          {
+            "role": "programIdentity",
+            "address": "ExUNAWehW776wp6Aw8noYkuGDMvgdHYKdk7jGm6PXghZ",
+            "observedBalanceLamports": "0",
+            "accountContextSlot": 475430452,
+            "knownRentLamports": "0",
+            "knownBaseFeesLamports": "0",
+            "protectedReserveLamports": "0",
+            "knownComponentsLamports": "0",
+            "directUserTransferToProgram": false
+          }
+        ],
+        "totalKnownComponentsLamports": "8824848800",
+        "status": "unapproved-partial-allocation-not-final-top-ups"
+      }
+    }
+  },
+  "retained": {
+    "data\\qa-evidence\\mainnet-production-packet-20261122\\current-bdc-quote-20261129\\unsigned-loader.json": {
+      "bytes": 2351810,
+      "sha256": "4f265af83865d0a60d92ae37d6cda0b68242d83a1b33f32b91ae393931a008c4"
+    },
+    "data\\qa-evidence\\mainnet-production-packet-20261122\\current-bdc-quote-20261129\\setup-quote.json": {
+      "bytes": 41952,
+      "sha256": "c540385648885659f9864c4908f44ae76cdb9ef5db2b646b50f9c018b1d18af3"
+    },
+    "data\\qa-evidence\\mainnet-production-packet-20261122\\current-bdc-quote-20261129\\decoded-prefix-review.json": {
+      "bytes": 1153,
+      "sha256": "e514745b35d5a1a82646d6ba737581f3ad480465c66b7257e0287f5c09f65f8c"
+    },
+    "data\\qa-evidence\\mainnet-production-packet-20261122\\current-bdc-quote-20261129\\rpc-audit.json": {
+      "bytes": 359,
+      "sha256": "17d28915eb75bc5c77ad1ed4efac565bcc073861ee324a50510633f12fdf91c0"
+    },
+    "data\\qa-evidence\\mainnet-production-packet-20261122\\current-bdc-quote-20261129\\quote-tool.mjs": {
+      "bytes": 12692,
+      "sha256": "25f5f2f28e16bb460a40459f630f7e6994b373627c2410ec4953cc62623414c3"
+    },
+    "data\\qa-evidence\\mainnet-production-packet-20261122\\current-bdc-quote-20261129\\quote-tool-preparer.mjs": {
+      "bytes": 2087,
+      "sha256": "35add85c384495f38de14b6d3be86da970e9788f5282b03bf77027fbbc38659c"
+    },
+    "data\\qa-evidence\\mainnet-production-packet-20261122\\current-bdc-quote-20261129\\decoder.mjs": {
+      "bytes": 6052,
+      "sha256": "58c92758c90d17c65f748981e7ca4efabc402b7bf1840882d97284df62ff2d48"
+    },
+    "data\\qa-evidence\\mainnet-production-packet-20261122\\current-bdc-quote-20261129\\public-inputs.json": {
+      "bytes": 1503,
+      "sha256": "18e42b328bfc38dc34f67a4ad70dff63c8baf6bc61a57ba6cb95a8572a2023cd"
+    }
+  },
+  "bufferReuse": "E9 is the same payer; native Loader refunds the buffer before rent-funding ProgramData. Exact-bdc local Loader test passed on CI46284343763; preallocated program test does not establish real ExUNA signing.",
+  "custody": "Public roles only. Local custody references and independent operational access/restore are not established by these RPC reads.",
+  "unresolved": [
+    "final fee mapping",
+    "priority/compute bidding",
+    "per-mint runtime setup/ATA/receipt/ALT inventory",
+    "canary raw amounts/floors/exposure",
+    "current role custody binding",
+    "infrastructure incremental cost",
+    "failure/rollback allowance"
+  ],
+  "limits": [
+    "Not a final funding table, signing request, spending approval or guaranteed final bill.",
+    "Blockhash and fees require refresh before execution; zero priority is a proposal only.",
+    "Exactly one3SOL reserve is assigned to Ahqt. Program identity requires no direct transfer; E9 funds its account rent through deployment instructions.",
+    "Existing selected token/pool route has no proposed new token/pool/LP principal.",
+    "Additional worker/ATA/receipt/ALT/canary/contingency messages remain outside this partial inventory.",
+    "RPC finality is provider provenance, not a consensus bank proof."
+  ]
+}

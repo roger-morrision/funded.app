@@ -1,0 +1,98 @@
+{
+  "observedAt": "2026-11-29T16:59:49.494Z",
+  "status": "incomplete-normal-worker-completion-resource-assessment",
+  "deployEligible": false,
+  "sourceRevision": "0c6f814575c3f6a4590d69e856e2a5f465f178f2",
+  "input": {
+    "countPerAsset": 1001,
+    "assets": [
+      "SOL",
+      "USDC"
+    ],
+    "signedAttemptCount": 2002,
+    "bundleIndexSha256": "24e2a5352ca5c6cd37065878f4781a550cf66c817bb06758ee2b934f7a8cd23c",
+    "preparation": "Public fixture generation completed separately; no worker/network/chain execution during preparation."
+  },
+  "observations": [
+    {
+      "timeoutSeconds": 180,
+      "exitCode": 124,
+      "oomKilled": false,
+      "lastRetainedProgress": {
+        "progress": true,
+        "rounds": 8,
+        "submitted": 256,
+        "elapsedMs": 133456.312657,
+        "candidateSerializedBytes": 2325043607,
+        "peakRssKiB": 293812
+      },
+      "sourceArchiveSha256": "f9186dd3a9270a90de248a2a4525736f4c2f8b503b62da2ec1a19b99c71595b3",
+      "resource": {
+        "cpu": 0.75,
+        "memoryBytes": 536870912,
+        "extraSwap": 0,
+        "network": "none",
+        "rootReadOnly": true,
+        "user": "65534:65534"
+      },
+      "raw": {
+        "tmp/normal-worker-replay-0c6f-20261129/1001.stderr": {
+          "bytes": 454,
+          "sha256": "39b9a49c98a3fe765283088d4da098b1f73161a1b634e2ae9625b0e16e5d18cd"
+        },
+        "tmp/normal-worker-replay-0c6f-20261129/1001.stdout": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "tmp/normal-worker-replay-0c6f-20261129/1001.container.json": {
+          "bytes": 829,
+          "sha256": "472d961492ef650bd1785ffacb0e4389ad46964bfa5354a631c4255bfcac645d"
+        }
+      }
+    },
+    {
+      "timeoutSeconds": 600,
+      "exitCode": 124,
+      "oomKilled": false,
+      "lastRetainedProgress": {
+        "progress": true,
+        "rounds": 20,
+        "submitted": 640,
+        "elapsedMs": 564389.5055760001,
+        "candidateSerializedBytes": 5807875137,
+        "peakRssKiB": 306424
+      },
+      "sourceArchiveSha256": "f9186dd3a9270a90de248a2a4525736f4c2f8b503b62da2ec1a19b99c71595b3",
+      "resource": {
+        "cpu": 0.75,
+        "memoryBytes": 536870912,
+        "extraSwap": 0,
+        "network": "none",
+        "rootReadOnly": true,
+        "user": "65534:65534"
+      },
+      "raw": {
+        "tmp/normal-worker-replay600-0c6f-20261129/1001.stderr": {
+          "bytes": 843,
+          "sha256": "9d060cfc603fb20b5bfe1b58db5beb3d0a99095691cb810b028d3a5c6bf8c46b"
+        },
+        "tmp/normal-worker-replay600-0c6f-20261129/1001.stdout": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "tmp/normal-worker-replay600-0c6f-20261129/1001.container.json": {
+          "bytes": 829,
+          "sha256": "472d961492ef650bd1785ffacb0e4389ad46964bfa5354a631c4255bfcac645d"
+        }
+      }
+    }
+  ],
+  "qualification": "Last retained progress is a lower bound, not final completed-count/peak-memory/state reconciliation. Timeout prevented final assertions and fresh-process restart. Candidate serialization includes observer overhead and is not physical-write throughput.",
+  "conclusion": "The bounded32-selection tests pass, but these runs do not close whole-worker completion/throughput or financial scale. Preserve current1000 admission; investigate repeated whole-ledger parse/clone/serialization before widening.",
+  "limits": [
+    "Synthetic bank/finality and mocked fresh outcomes, real scheduler/FS/cgroup only.",
+    "No financial keys, external network, Mainnet funds, signing or live transactions.",
+    "Exact QA containers were label-verified and removed; no production container changes.",
+    "Protected1hour review choice is separate from any measured delivery deadline."
+  ]
+}

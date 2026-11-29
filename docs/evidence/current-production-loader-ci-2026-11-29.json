@@ -1,0 +1,65 @@
+{
+  "observedAt": "2026-11-29T16:59:49.330Z",
+  "status": "clean-ci-passed-with-exact-production-loader",
+  "deployEligible": false,
+  "sourceRevision": "0c6f814575c3f6a4590d69e856e2a5f465f178f2",
+  "contractTree": "e70a04c692fe758eb69e42ce1c63eb158ef5a140",
+  "elf": {
+    "bytes": 1142736,
+    "sha256": "bdc4ada6f96228fb50ca59a8d3146394c0d7f433680ee5d14a8c0e1111c18a53"
+  },
+  "ci": {
+    "runId": 46284343763,
+    "url": "https://github.com/roger-morrision/funded.app/actions/runs/46284343763",
+    "conclusion": "success",
+    "artifactId": 15319863502,
+    "githubReportedArchiveDigest": "ebdc9358d8c37c8469884957a699a73f31bdf0b122377c7cc8b0b901be4fbf2b",
+    "log": {
+      "path": "tmp/contract-ci-0c6f8145-20261129.log",
+      "bytes": 605749,
+      "sha256": "3837c03dd3a6ef6f4b4b0a22f28e71c4869569d6d6ef8e0e8cbe58d728447e6b"
+    }
+  },
+  "actualCases": {
+    "productionCapturedReplay": 17,
+    "productionNativeLoader": 1,
+    "productionProtectedTinyDust": "pending added exact-production invocation; build-check profile passed separately"
+  },
+  "captures": [
+    {
+      "path": "tmp/ci-contract-0c6f8145/_temp/mainnet-primary-replay/fixture.json",
+      "sha256": "1e67767f58ccf6711213a96d33c5c0c27a7388cd0e44c85e10a138deb4a57731",
+      "slot": 475430474
+    },
+    {
+      "path": "tmp/ci-contract-0c6f8145/_temp/mainnet-milestone-replay/fixture.json",
+      "sha256": "95e59fe82a351c1bedcf88630834af721e38711b95a1464d4f1fe10022fcd22d",
+      "slot": 475430481
+    },
+    {
+      "path": "tmp/ci-contract-0c6f8145/_temp/mainnet-sell-5-replay/fixture.json",
+      "sha256": "5a8ebe21eb12644c97a24b8e324d08a7c5c84e40a444fb2d219ce1b4b8a3c35d",
+      "slot": 475430503
+    },
+    {
+      "path": "tmp/ci-contract-0c6f8145/_temp/mainnet-sell-6-replay/fixture.json",
+      "sha256": "37f6790e39b7710d05b273ed1f74b162a8808204fcd6948701806d1ea3c4bf7c",
+      "slot": 475430523
+    },
+    {
+      "path": "tmp/ci-contract-0c6f8145/_temp/mainnet-sell-7-replay/fixture.json",
+      "sha256": "bc3dd324979281e7425dc4e08bf97efa0f075f1b06b16f1bc3a9b20925db30cb",
+      "slot": 475430542
+    }
+  ],
+  "loaderScope": "Full synthetic upload/recycling/finalization with exact1142736-byte ELF. Program account is preallocated in VM; actual SystemCreateAccount/ExUNA custody/signatures and live ProgramData remain unverified.",
+  "followupReview": {
+    "scope": "Source and retained-CI follow-up only; reviewer previously authored agency/conversion changes, so this is not independent author separation.",
+    "contractDiffSha256": "c1332e515184522b126c0640fd0ae740207d83fe4df034b5d72743ecf142856a",
+    "result": "No new defect reproduced in the bounded accounting delta. Historical already-double-counted accounts are not automatically repaired or completely detected."
+  },
+  "limits": [
+    "No live transaction or financial finality.",
+    "Independent complete artifact review, custody, historical migration/live28, scale, final cost/signing/canary and release criteria remain open."
+  ]
+}
