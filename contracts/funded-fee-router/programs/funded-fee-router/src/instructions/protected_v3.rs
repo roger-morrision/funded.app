@@ -118,6 +118,8 @@ pub fn initialize_protected_mint_v3_handler(ctx: Context<InitializeProtectedMint
     policy.paid_lamports = [0; 7];
     policy.withdrawn_lamports = [0; 7];
     policy.bump = ctx.bumps.policy;
+    policy.operations_automation_cap = 0; // Default: no automation bypass allowed for operations
+    policy.operations_automation_withdrawn = 0;
     write_shares(&policy.to_account_info(), &ProtectedShares {
         units: directed_units, released: [0; 3],
         ceiling: [0; 3], remainder: [0; 3], pool_base: 0,
@@ -299,6 +301,20 @@ pub fn disburse_protected_mint_v3_handler(ctx: Context<DisburseProtectedMintV3>,
     // X-account, referral and holder entitlements remain uncapped.
     #[cfg(feature = "mainnet-v3-program")]
     if category == 1 {
+        // Check per-mint operations automation cap if this was approved
+        // through the automation record (no live creator signature).
+        if !ctx.accounts.creator.to_account_info().is_signer {
+            let cap = ctx.accounts.policy.operations_automation_cap;
+            if cap > 0 {
+                let new_auto_withdrawn = ctx.accounts.policy.operations_automation_withdrawn
+                    .checked_add(amount).ok_or(ErrorCode::AmountOverflow)?;
+                require!(new_auto_withdrawn <= cap, ErrorCode::OperationsAutomationCapExceeded);
+                ctx.accounts.policy.operations_automation_withdrawn = new_auto_withdrawn;
+            } else {
+                // No cap set - automation bypass not allowed for operations
+                return Err(ErrorCode::OperationsAutomationCapExceeded.into());
+            }
+        }
         super::guard::record_outflow(&ctx.accounts.legacy_router.to_account_info(), amount)?;
     }
     let category_seed = [category];
@@ -317,4 +333,43 @@ pub fn disburse_protected_mint_v3_handler(ctx: Context<DisburseProtectedMintV3>,
     receipt.created_at = Clock::get()?.unix_timestamp;
     emit!(DisbursementV3Event { mint, withdrawal_id, category, recipient:recipient_key, amount });
     Ok(())
+}
+
+// New instruction: Configure the per-mint operations automation cap.
+// Only the creator (or authority with creator signature) can set this.
+// A non-zero cap allows the automation operator to spend up to that amount
+// from category-1 (operations) without a live creator signature, subject to
+// the global daily cap and the AUTOMATION_WITHDRAWAL_REVIEW_DELAY_SECONDS.
+#[derive(Accounts)]
+pub struct ConfigureOperationsAutomationCap<'info> {
+    #[account(mut)] pub creator: Signer<'info>,
+    #[account(seeds = [SEED], bump)] pub legacy_router: UncheckedAccount<'info>,
+    #[account(mut, seeds = [MINT_POLICY_V3_SEED, mint.key().as_ref()], bump = policy.bump,
+        constraint = policy.mint == mint.key() && policy.creator == creator.key()
+            @ ErrorCode::InvalidMintFeePolicyV3)]
+    pub policy: Account<'info, MintFeePolicyV3>,
+    pub mint: UncheckedAccount<'info>,
+}
+
+pub fn configure_operations_automation_cap(
+    ctx: Context<ConfigureOperationsAutomationCap>,
+    cap_lamports: u64,
+) -> Result<()> {
+    super::automation_v3::assert_current_router_authority(
+        &ctx.accounts.legacy_router.to_account_info(),
+        &ctx.accounts.creator.key(),
+        ctx.program_id,
+    )?;
+    ctx.accounts.policy.operations_automation_cap = cap_lamports;
+    emit!(OperationsAutomationCapConfigured {
+        mint: ctx.accounts.mint.key(),
+        cap_lamports,
+    });
+    Ok(())
+}
+
+#[event]
+pub struct OperationsAutomationCapConfigured {
+    pub mint: Pubkey,
+    pub cap_lamports: u64,
 }

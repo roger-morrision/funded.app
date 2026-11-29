@@ -55,6 +55,16 @@ pub struct MintFeePolicyV3 {
     /// largest-remainder allocation (see instructions::allocation_remainder).
     /// Bounds lifetime rounding loss per category to under one lamport.
     pub remainder: [u64; 7],
+    /// Per-mint cap on category-1 (operations) spending via automation-record
+    /// bypass (no live creator signature). Zero means no automation bypass
+    /// allowed for operations on this mint (creator signature always required).
+    /// This limits the residual risk from a compromised automation operator key.
+    pub operations_automation_cap: u64,
+    /// Total category-1 (operations) lamports withdrawn via the automation-record
+    /// bypass (no live creator signature). This counter is separate from
+    /// withdrawn_lamports[1] so the cap applies only to automation withdrawals,
+    /// not creator-signed ones.
+    pub operations_automation_withdrawn: u64,
 }
 
 /// Eight categories for new agency launches. Existing seven-category accounts
@@ -166,7 +176,7 @@ impl AgencyBuybackV3 {
 }
 
 impl MintFeePolicyV3 {
-    pub const INIT_SPACE: usize = 32 * 3 + 4 * 6 + 8 + 8 * 7 + 8 * 7 + 1 + 8 * 7;
+    pub const INIT_SPACE: usize = 32 * 3 + 4 * 6 + 8 + 8 * 7 + 8 * 7 + 1 + 8 * 7 + 8 + 8;
 }
 
 #[account]

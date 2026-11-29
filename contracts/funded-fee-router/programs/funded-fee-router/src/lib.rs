@@ -266,6 +266,14 @@ pub mod funded_fee_router {
         guard::cancel_reward_cycle(ctx)
     }
 
+    #[cfg(feature = "mainnet-v3-program")]
+    pub fn configure_operations_automation_cap(
+        ctx: Context<protected_v3::ConfigureOperationsAutomationCap>,
+        cap_lamports: u64,
+    ) -> Result<()> {
+        protected_v3::configure_operations_automation_cap(ctx, cap_lamports)
+    }
+
     pub fn rotate_authority(ctx: Context<RotateAuthority>) -> Result<()> {
         rotate::handler(ctx)
     }

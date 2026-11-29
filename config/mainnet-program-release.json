@@ -39,6 +39,6 @@
     "independentRebuilds": 2,
     "rebuildsByteIdentical": true,
     "builtBy": "scripts/build-mainnet-contract.sh from clean clones of the committed revision",
-    "note": "programDataSha256 stays null until the program is deployed; the ELF hash is not the on-chain ProgramData hash."
+    "note": "programDataSha256 stays null until the program is deployed; the ELF hash is not the on-chain ProgramData hash. Conversion pools: USDC sell path only; buy path disabled until additional pools are reviewed."
   }
 }

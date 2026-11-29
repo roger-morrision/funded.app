@@ -88,4 +88,6 @@ pub enum ErrorCode {
     RewardCycleNotExpirable,
     #[msg("An automation-approved withdrawal must leave the minimum guardian review delay before disbursement")]
     AutomationWithdrawalReviewPending,
+    #[msg("The operations automation cap for this mint would be exceeded")]
+    OperationsAutomationCapExceeded,
 }
