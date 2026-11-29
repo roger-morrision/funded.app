@@ -130,7 +130,7 @@ export function createHolderHistoryIndexer({ connection, store, rpcUrl = connect
       decoded = tokenAccounts.map(row => decodeTokenAccount(row.pubkey.toBase58(), row.account.data)).filter(row => row.mint === mint.toBase58() && BigInt(row.balance) > 0n);
       assertCompleteCoverage(decoded, mintAccount, 'Program-account');
     } catch (error) {
-      if (!/excluded from account secondary indexes|method unavailable|unavailable for key/i.test(String(error?.message || error))) throw error;
+      if (!/excluded from account secondary indexes|method unavailable|unavailable for key|too many accounts requested\b/i.test(String(error?.message || error))) throw error;
       try { ({ decoded, source } = await completeIndexedAccountsFallback(connection, mint, mintAccount, rpcUrl, fetchImpl)); }
       catch (indexedError) {
         try { ({ decoded, source } = await completeLargestAccountsFallback(connection, mint, mintAccount)); }

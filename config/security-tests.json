@@ -3,6 +3,14 @@
   "scope": "Current-source community opening/replay/history rejection coverage plus fail-closed security runner; local mocked fixtures, not full security audit or chain acceptance.",
   "files": [
     {
+      "path": "tests/security/holder-index-scan-limit.test.mjs",
+      "requiredTests": [
+        "provider scan-limit fallback verifies indexed addresses against full on-chain mint supply",
+        "scan-limit fallback cannot publish partial indexed or largest-account coverage",
+        "quota and unrelated holder-scan errors remain failures without fallback or synthetic history"
+      ]
+    },
+    {
       "path": "tests/readiness/release-image-identity.test.mjs",
       "requiredTests": [
         "release accepts exact single-platform OCI and Docker image manifests",
