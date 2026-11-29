@@ -2,7 +2,7 @@
 // never loads a signer, opens an RPC connection, signs, or submits a transaction.
 import {createHash} from 'node:crypto';
 import {PublicKey,SystemProgram,TransactionInstruction,TransactionMessage} from '@solana/web3.js';
-import {buildConfigureProtocolGuard,deriveRouterHeader} from '../protocol-guard.js';
+import {buildConfigureProtocolGuard,deriveRouterHeader,MAINNET_ROUTER_LEN,ROUTER_BASE_LEN} from '../protocol-guard.js';
 import {buildConfigureRichAssets,richAssetsAddress} from '../rich-assets.js';
 
 const LOADER=new PublicKey('BPFLoaderUpgradeab1e11111111111111111111111');
@@ -55,17 +55,27 @@ export function buildMainnetSetupInventory({plan,dailyCapLamports=NO_PRACTICAL_D
   if(dailyCapLamports!==NO_PRACTICAL_DAILY_CAP_LAMPORTS)
     throw Error('The reviewed Mainnet guard choice requires u64::MAX lamports.');
   const pd=programData(program),router=deriveRouterHeader(program);
+  const upgradePrecondition=`The executable program ${program} and loader ProgramData ${pd} must bind the selected upgrade authority ${owner}.`;
   const steps=[
     {name:'initializeRouter',purpose:'Create the fresh router; operator pays its account rent.',
+      preconditions:[upgradePrecondition,
+        `Canonical router ${router} must be absent or empty and System-owned (0 data bytes); prefunded lamports are preserved.`],
       ix:new TransactionInstruction({programId:program,data:INITIALIZE,
         keys:[meta(operator,true,true),meta(owner,true),meta(router,false,true),meta(program),meta(pd),meta(SystemProgram.programId)]})},
     {name:'configureGuard',purpose:'Set guardian and the owner-selected u64::MAX practical no-cap value.',
+      preconditions:[upgradePrecondition,
+        `The same canonical router ${router} must already be initialized under program ${program}, have exactly ${MAINNET_ROUTER_LEN} bytes and record operator ${operator}.`,
+        `Guard fields occupy that router's bytes ${ROUTER_BASE_LEN} through ${MAINNET_ROUTER_LEN-1}; no separate guard account is created.`],
       ix:buildConfigureProtocolGuard({programId:program,upgradeOwner:owner,guardian,
         dailyCapLamports:NO_PRACTICAL_DAILY_CAP_LAMPORTS})},
     {name:'configurePriceSigner',purpose:'Create price signer configuration; admin pays its account rent.',
+      preconditions:[upgradePrecondition,
+        `Price configuration ${priceConfig(program)} must be absent for this fresh setup; admin ${owner} and selected price signer ${signer} must authorize its initialization.`],
       ix:new TransactionInstruction({programId:program,data:PRICE,
         keys:[meta(owner,true,true),meta(signer,true),meta(program),meta(pd),meta(priceConfig(program),false,true),meta(SystemProgram.programId)]})},
     {name:'configurePrimaryAsset',purpose:'Create primary asset current and immutable revision 1; admin pays both rents.',
+      preconditions:[upgradePrecondition,
+        `Current asset configuration ${richAssetsAddress(program)} and immutable revision 1 ${richAssetsAddress(program,1)} must be absent before the fresh primary-asset initialization.`],
       ix:buildConfigureRichAssets({programId:program,owner,mint,market:pool,venue:0,nextRevision:1})},
   ];
   const block=recentBlockhash===null?null:address(recentBlockhash,'recentBlockhash').toBase58();
@@ -74,14 +84,14 @@ export function buildMainnetSetupInventory({plan,dailyCapLamports=NO_PRACTICAL_D
       semantics:'The Contract still counts u64 daily outflows and rejects arithmetic overflow; guardian pause remains active.'},
     programData:pd.toBase58(),preconditions:[
       'The selected ExUNA program is freshly deployed and finalized with the independently reviewed ELF and upgrade authority.',
-      'Router, guard, price config, current asset config and revision 1 are absent before their respective instructions.',
+      'Follow each ordered step\'s account-state preconditions; configuring the embedded guard requires the router initialized by the preceding step.',
       'The selected mint and pool are refreshed from finalized Mainnet accounts before any signing.',
     ],
-    steps:steps.map(({name,purpose,ix,missing=[]})=>{
+    steps:steps.map(({name,purpose,ix,preconditions,missing=[]})=>{
       const payerRaw=feePayers[name];
       const payer=payerRaw===undefined?null:address(payerRaw,`${name} fee payer`);
       const unresolved=[...missing,...(payer?[]:['feePayer']),...(block?[]:['recentBlockhash'])];
-      return {name,purpose,status:ix?'instruction-built':'missing-reviewed-policy',
+      return {name,purpose,preconditions,status:ix?'instruction-built':'missing-reviewed-policy',
         instruction:ix?decoded(ix):null,message:ix&&payer&&block?unsignedMessage(ix,payer,block):null,
         unresolved,expectedRentPayer:name==='initializeRouter'?operator.toBase58()
           :['configurePriceSigner','configurePrimaryAsset'].includes(name)?owner.toBase58():null};

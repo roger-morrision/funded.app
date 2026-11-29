@@ -44,6 +44,21 @@ test('owner-selected practical no-cap guard is built while message inputs remain
   assert.ok(inventory.steps.every(x=>x.message===null));
 });
 
+test('fresh setup creates one router before configuring its embedded guard',()=>{
+  const inventory=buildMainnetSetupInventory({plan});
+  const [router,guard,price,asset]=inventory.steps;
+  const routerAddress=router.instruction.accounts[2].address;
+  assert.equal(guard.instruction.accounts[2].address,routerAddress);
+  assert.ok(router.preconditions.some(text=>text.includes(routerAddress)&&text.includes('absent or empty and System-owned (0 data bytes)')));
+  assert.ok(guard.preconditions.some(text=>text.includes(routerAddress)&&text.includes(ids.program)
+    &&text.includes('exactly 131 bytes')&&text.includes(ids.automationOperator)));
+  assert.ok(guard.preconditions.some(text=>text.includes('bytes 74 through 130')&&text.includes('no separate guard account')));
+  for(const step of inventory.steps)assert.ok(step.preconditions.some(text=>text.includes(inventory.programData)&&text.includes(ids.adminUpgrade)));
+  assert.ok(price.preconditions.some(text=>text.includes('must be absent')&&text.includes(ids.priceAttestor)));
+  assert.ok(asset.preconditions.some(text=>text.includes('immutable revision 1')&&text.includes('must be absent')));
+  assert.ok(!inventory.preconditions.some(text=>text.includes('Router, guard, price config')));
+});
+
 test('zero would block positive Contract outflow while selected maximum encodes eight ff bytes',()=>{
   const zero=buildConfigureProtocolGuard({programId:ids.program,upgradeOwner:ids.adminUpgrade,
     guardian:ids.offlineGuardian,dailyCapLamports:'0'});

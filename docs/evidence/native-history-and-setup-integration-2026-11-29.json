@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "status": "local-application-integration-corrections-verified",
+  "baseRevision": "8254e134a65945800ba8346917cf6a9ae5c0fb4d",
+  "fixes": [
+    {
+      "id": "native-position-after-paired-conversion",
+      "cause": "A later successful conversion was rejected as an unknown writable policy mutation even though it never changes settled_lamports.",
+      "correction": "Recognize only the exact conversion instruction discriminator as unchanged for native settled-total reconstruction; unknown writable mutation refusal remains.",
+      "before": {
+        "focusedPassed": 2,
+        "focusedFailed": 1,
+        "observation": "Actual same new test before the source correction; expected positive rejected. Retained tool output."
+      },
+      "after": "Three focused synthetic history cases pass, including later conversion and unknown writable mutation refusal."
+    },
+    {
+      "id": "fresh-setup-embedded-guard-precondition",
+      "cause": "Inventory incorrectly required a separate guard account to be absent before configuration; the guard resides inside the already initialized router.",
+      "correction": "Ordered per-step preconditions distinguish empty System router before creation from matching program-owned131-byte router before embedded guard setup. Preserve byte74..130, operator, program, upgrade owner and fresh price/asset configuration requirements.",
+      "after": "Seven focused unsigned-setup cases pass; instruction bytes, metas, payer choices and approved no-cap value unchanged."
+    }
+  ],
+  "sourcePins": [
+    {
+      "path": "server/v3-settlement-position.mjs",
+      "gitLfSha256": "ed02f32e9db53dcdcb5357722390d0a9caa42ae17ca7b81250675e16f887e628"
+    },
+    {
+      "path": "tests/security/configurable-settlement-history.test.mjs",
+      "gitLfSha256": "1d0e3704fba10a36fcde49ae67efa4f9cba85d5bce786c56f3aa67063ace9756"
+    },
+    {
+      "path": "scripts/mainnet-setup-unsigned.mjs",
+      "gitLfSha256": "4818052e019d4b3881798832aa4ce2c60efb92c683a0eb39387908b1a31f95bb"
+    },
+    {
+      "path": "tests/readiness/mainnet-setup-unsigned.test.mjs",
+      "gitLfSha256": "9f46460f44f9860bc026246270f06fffee44c3b3136f912af9fa3f8cf3a920d5"
+    }
+  ],
+  "checks": {
+    "node": "v24.22.3",
+    "focusedPassed": 10,
+    "failed": 0,
+    "security": {
+      "counts": {
+        "tests": 148,
+        "passed": 148,
+        "failed": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "required": 126,
+      "requiredPassed": 126,
+      "rawLog": "tmp/history-setup-security-20261129.log",
+      "sha256": "4c65d80fa1d811948a84027d9bebcfed6249bbce846d6c12763afd4a73f638c3",
+      "scope": "Local working-tree inventory includes unrelated existing user edits; not a clean full-source release certification."
+    }
+  },
+  "scope": "Synthetic history RPC and unsigned message construction only. Does not prove live financial finality, wallet control, funding, deployment or activation.",
+  "contractTreeUnchanged": "e70a04c692fe758eb69e42ce1c63eb158ef5a140",
+  "deploymentEligible": false,
+  "mainnetTransactionsSigned": 0,
+  "mainnetTransactionsSubmitted": 0
+}

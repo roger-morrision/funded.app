@@ -21,6 +21,13 @@ test('cumulative settlement reconstruction survives both configurable buyback va
   const proof=await loadV3SettlementPosition(fixture(name));assert.equal(proof.settledBeforeLamports,'0');assert.equal(proof.settledAfterLamports,'10000000');assert.equal(proof.policySettledLamports,'20000000');
  }
 });
+
+test('cumulative native settlement reconstruction survives a later paired-token conversion',async()=>{
+ const proof=await loadV3SettlementPosition(fixture('convert_token_budget_v3'));
+ assert.equal(proof.settledBeforeLamports,'0');
+ assert.equal(proof.settledAfterLamports,'10000000');
+ assert.equal(proof.policySettledLamports,'20000000');
+});
 test('unknown writable policy instructions still block cumulative settlement payouts',async()=>{
  await assert.rejects(loadV3SettlementPosition(fixture('unknown_policy_mutation')),/Unknown V3 policy mutation/);
 });
