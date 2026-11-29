@@ -4,7 +4,7 @@ import {isDeletedDevnetMint} from '../deleted-devnet-mints.mjs';
 import bs58 from 'bs58';
 import { Connection, PublicKey, TransactionInstruction, VersionedTransaction } from '@solana/web3.js';
 import { deriveMintVaultsV3 } from '../../mint-router-v3.js';
-import { verifyV3LaunchRouterReadiness } from '../v3-launch-readiness.mjs';
+import { verifyV3LaunchRouterReadiness, readinessRejection } from '../v3-launch-readiness.mjs';
 import { loadFinalizedV3Settlement } from '../v3-settlement-proof.mjs';
 import { v3AllocationPlan } from '../v3-allocation-plan.mjs';
 import { buildV3BuybackInstruction, v3BuybackId, v3BuybackOnchainId } from '../v3-buyback-instruction.mjs';
@@ -86,7 +86,10 @@ export function createV3BuybackRoutes({ body, store, solanaCluster,
       if(initialAuthority!==authority.publicKey.toBase58())return json(res,409,{error:'Aggregate mint authority differs.'});
       const readiness=await verifyReadiness({connection,programId,expectedProgramDataSha256:hash,mint,
         creatorWallet:creator,initialAuthority,split});
-      if(!readiness.ready)return json(res,409,{error:'Approved aggregate mint policy is unavailable.'});
+      if(!readiness.ready){
+        const rejection=readinessRejection(readiness);
+        return json(res,rejection.status,{error:rejection.error});
+      }
       const prior=v3BuybackNextOrder(state,collectionSignature).row;
       sourceBudgets=prior?.sourceBudgets||verified.sources;
       if(sourceBudgets.some(row=>!verified.sources.some(source=>source.source===row.source
@@ -116,8 +119,10 @@ export function createV3BuybackRoutes({ body, store, solanaCluster,
       const readiness=await verifyReadiness({connection,programId,
         expectedProgramDataSha256:hash,mint,creatorWallet:creator,
         initialAuthority,split:null});
-      if(!readiness.ready)
-        return json(res,409,{error:'The approved V3 buyback program or mint policy is not verified.'});
+      if(!readiness.ready){
+        const rejection=readinessRejection(readiness);
+        return json(res,rejection.status,{error:rejection.error});
+      }
       if(reconciling) remaining=0n;
       else{
         const budget=await finalizedUnindexedV3Budget({connection,programId,mint,
@@ -145,7 +150,11 @@ export function createV3BuybackRoutes({ body, store, solanaCluster,
     const readiness=await verifyReadiness({connection,programId,
       expectedProgramDataSha256:hash,mint,creatorWallet:launch.creatorWallet,
       initialAuthority:launch.pumpFeeRoute.initialAuthority,split:launch.pumpFeeRoute.protocolSplit});
-    if(!readiness.ready||readiness.configuredRouter!==collection.router)
+    if(!readiness.ready){
+      const rejection=readinessRejection(readiness);
+      return json(res,rejection.status,{error:rejection.error});
+    }
+    if(readiness.configuredRouter!==collection.router)
       return json(res,409,{error:'The approved V3 buyback program or mint policy is not verified.'});
     const settlement=await loadSettlement({connection,
       signature:settled.settlementSignature,programId,mint,

@@ -10,6 +10,7 @@ export async function readAdminRpcHealth({env=process.env,fetch:request=globalTh
   throw Error('Gateway metrics are unavailable or invalid.');
  return{enabled:true,checkedAt:new Date().toISOString(),cluster:data.cluster,verified:data.upstreamVerified===true,
   redis:{enabled:data.redis?.enabled===true,ready:data.redis?.ready===true},counts:Object.fromEntries(counts.map(k=>[k,data[k]])),
+  latency:Object.fromEntries(['queueWait','provider'].flatMap(key=>{const row=data.latency?.[key];return row&&['count','meanMs','maxMs','p50Ms','p95Ms'].every(field=>Number.isFinite(row[field])&&row[field]>=0)?[[key,row]]:[];})),
   memoryCacheHits:data.cacheHits-data.redisCacheHits,avoidedProviderAttempts:data.cacheHits+data.coalescedReads+data.accountBatchSavings,
   scope:'Gateway counters since its last restart; request attempts, not billed credits.'};
 }

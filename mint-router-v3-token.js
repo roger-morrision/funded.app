@@ -1,5 +1,4 @@
 import { Buffer } from 'buffer';
-import { createHash } from 'node:crypto';
 import { PublicKey, SystemProgram, TransactionInstruction } from '@solana/web3.js';
 import { createAssociatedTokenAccountIdempotentInstruction, getAssociatedTokenAddressSync } from '@solana/spl-token';
 import { deriveFeeRouter } from './fee-router.js';
@@ -13,6 +12,8 @@ const DISCRIMINATORS = Object.freeze({
   approve_protected_token_withdrawal_v3: '5d9bfae623a74a85',
   disburse_protected_mint_token_v3: 'ccdc558df80147d1',
   MintTokenLedgerV3: 'f24bd61b10120020',
+  MintClaimRecordV3: '90c82e2a7a966b02',
+  MintTokenConversionV3: '4039b88d5b00c6f6',
   convert_token_budget_v3: '647795a88d096dab',
   MintSolCreditV3: '7f45143efe67c0a9',
 });
@@ -122,7 +123,7 @@ export function decodeTokenLedgerV3(data) {
 /** The immutable per-settlement token allocation, in raw quote-token units. */
 export function decodeTokenClaimV3(data) {
   const raw = Buffer.from(data || []);
-  const discriminator = createHash('sha256').update('account:MintClaimRecordV3').digest().subarray(0, 8);
+  const discriminator = Buffer.from(DISCRIMINATORS.MintClaimRecordV3, 'hex');
   if (raw.length !== 144 || !raw.subarray(0, 8).equals(discriminator))
     throw new Error('Invalid paired-token settlement claim.');
   return { claimId:raw.subarray(8, 40).toString('hex'), mint:new PublicKey(raw.subarray(40, 72)).toBase58(),
@@ -143,7 +144,7 @@ export const deriveTokenConversionV3 = (programId, mint, conversionId) =>
 /** Reads the program-owned, replay-protected actual spend and SOL credit. */
 export function decodeTokenConversionV3(data) {
   const raw = Buffer.from(data || []);
-  const discriminator = createHash('sha256').update('account:MintTokenConversionV3').digest().subarray(0, 8);
+  const discriminator = Buffer.from(DISCRIMINATORS.MintTokenConversionV3, 'hex');
   if (raw.length !== 161 || !raw.subarray(0, 8).equals(discriminator)) throw new Error('Invalid token conversion receipt.');
   return { conversionId:raw.subarray(8, 40).toString('hex'), mint:new PublicKey(raw.subarray(40, 72)).toBase58(),
     quoteMint:new PublicKey(raw.subarray(72, 104)).toBase58(), pool:new PublicKey(raw.subarray(104, 136)).toBase58(),

@@ -17,12 +17,16 @@ const shouldRun = createTradeWakePoll({intervalMs:60_000});
 
 async function request(path, method = 'GET') {
   lifecycle.assertRunning();
-  const response = await fetch(new URL(path, endpoint), { method,
-    headers:{ authorization:`Bearer ${token}`, origin,
-      ...(method === 'POST' ? { 'content-type':'application/json' } : {}) },
-    ...(method === 'POST' ? { body:'{}' } : {}),signal:AbortSignal.timeout(90_000) });
-  const result = await response.json();
-  return { status:response.status, result };
+  try {
+    const response = await fetch(new URL(path, endpoint), { method,
+      headers:{ authorization:`Bearer ${token}`, origin,
+        ...(method === 'POST' ? { 'content-type':'application/json' } : {}) },
+      ...(method === 'POST' ? { body:'{}' } : {}),signal:AbortSignal.timeout(90_000) });
+    const result = await response.json();
+    return { status:response.status, result };
+  } catch (error) {
+    throw new Error(`${method} ${path.split('?')[0]}: ${String(error.message || error).slice(0,160)}`,{cause:error});
+  }
 }
 
 async function tick() {
@@ -38,7 +42,16 @@ async function tick() {
     if (!shouldAttemptV3Buyback(row, { triggerReached:result.dashboard?.triggerReached,
       retryAt:retryAt.get(sourceKey) || 0 })) continue;
     const path = `/api/tokens/${row.mint}/v3-buyback/${row.sourceCollectionSignature}`;
-    const executed = await request(path, 'POST');
+    let executed;
+    try { executed = await request(path, 'POST'); }
+    catch (error) {
+      attemptFailed = true;
+      retryAt.set(sourceKey,Date.now()+10*60_000);
+      console.error(JSON.stringify({event:'v3_buyback_attempt_error',mint:row.mint,
+        source:row.sourceCollectionSignature,reason:String(error.message || error).slice(0,240),
+        outcome:'unknown-reconcile-before-retry'}));
+      continue;
+    }
     const proof=executed.result;
     const finalized=executed.status===200&&proof?.status==='finalized'&&proof.finalized===true
       &&proof.balanceDeltaVerified===true&&proof.burnInstructionVerified===true&&Boolean(proof.signature);
