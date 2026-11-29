@@ -144,6 +144,8 @@ export function composeReleaseArgs(release){
     '--no-build','--pull','never','--wait','--wait-timeout','180',...servicesFor(readJSON(release.composeFile))];
 }
 export function assertReleaseImage(image,release){
+  requireValue(!['application/vnd.oci.image.index.v1+json','application/vnd.docker.distribution.manifest.list.v2+json'].includes(image.Descriptor?.mediaType),
+    'Use a single-platform image manifest, not an image index. Verify the exact image ID restored by your archive before preparing rollback.');
   requireValue(image.Id===release.image&&image.Config?.Labels?.['org.opencontainers.image.revision']===release.revision
     &&image.Config.Env?.includes('FUNDED_BUILD_ID='+release.revision),'Image identity does not match the prepared release.');
 }

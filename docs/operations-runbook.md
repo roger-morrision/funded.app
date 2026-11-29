@@ -14,6 +14,13 @@ The application Compose healthcheck probes `/api/health` for liveness. Use `/api
 
 Roll out the database schema with the old API and signing workers stopped. This release must apply `db/schema.sql` through `npm run db:migrate`: existing `auth_records_kind_check` constraints must be replaced so namespaced `chat-challenge:devnet` and `chat-session:devnet` records are accepted. Verify chat sign-in and replay rejection against the migrated database before restarting public traffic; `CREATE TABLE IF NOT EXISTS` alone does not upgrade the constraint. Include these records in the isolated restore drill. Verify migration and startup before enabling one instance of each worker; ensure a live lease is owned by only one instance. Verify public health, network identity, expected build ID, metadata reachability and one read-only financial reconciliation before reopening writes. Roll back to the previous image only when its schema remains compatible. Never roll back financial state to undo a confirmed chain transaction.
 
+For the Linux AMD64 release, build a single-platform image, for example with
+`--platform linux/amd64 --provenance=false`. Pin the immutable manifest ID that
+`docker image load` actually restores. A platform-filtered archive can restore
+a different ID from its source OCI index; the release preflight rejects image
+indexes and manifest lists. Verify the restored configuration and filesystem,
+then prepare and rehearse rollback using that restored manifest ID.
+
 ## Network and secret isolation
 
 The Devnet RPC gateway automatically switches Helius quota rejections (HTTP/JSON-RPC 429, or explicit credit-exhaustion messages with HTTP 402/403) to `https://api.devnet.solana.com`. Helius documents 429 for both rate limits and exhausted credits in its [SDK error reference](https://github.com/helius-labs/helius-sdk#common-error-codes). Public RPC must pass the full Devnet genesis check before any request is forwarded. It uses a separate queue with one concurrent request, at least 500 ms between reads and 1 second between transaction submissions, plus rate-limit cooldowns. Public RPC can still throttle or lack historical data; unavailable results are not treated as confirmation.

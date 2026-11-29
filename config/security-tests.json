@@ -3,6 +3,14 @@
   "scope": "Current-source community opening/replay/history rejection coverage plus fail-closed security runner; local mocked fixtures, not full security audit or chain acceptance.",
   "files": [
     {
+      "path": "tests/readiness/release-image-identity.test.mjs",
+      "requiredTests": [
+        "release accepts exact single-platform OCI and Docker image manifests",
+        "matching labels cannot admit an image index whose platform archive restores another identity",
+        "manifest identity checks retain the exact image, source label and build environment requirements"
+      ]
+    },
+    {
       "path": "tests/security/native-vault-funding-precision.test.mjs",
       "requiredTests": [
         "safe finalized native vault balances require the exact positive funding delta",
