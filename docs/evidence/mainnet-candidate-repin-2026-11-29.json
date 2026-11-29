@@ -9,7 +9,6 @@
   "ciRun": "https://github.com/roger-morrision/funded.app/actions/runs/46229693105",
   "ciConclusion": "failed: compiled candidate differed from the previous manifest; unreviewed artifact upload succeeded",
   "artifactId": 15297627412,
-  "artifactArchiveDigest": "7cb2543615958f365d2c533e38b09c5754cca82485f3365251b52ee74cee5f2e",
   "binary": {
     "bytes": 1136880,
     "sha256": "2b077e63132b64fdf45dd58dbbcbedee184020de6a9a8babb992ad545b340955"
@@ -34,7 +33,7 @@
       "skipped": 0
     },
     "scope": "Actual public ELF bytes used by JavaScript review tests with synthetic chain accounts/finality. No compiled financial execution or independent release acceptance inferred.",
-    "fullLinuxBuildAndFinancialChecks": "pending: https://github.com/roger-morrision/funded.app/actions/runs/46250814602",
+    "fullLinuxBuildAndFinancialChecks": "CI46250814602 reproduced the production candidate and passed security, then stale Devnet variant size stopped compiled acceptance. CI46252390718 is retaining all unreviewed variant artifacts for exact repinning.",
     "localConversionIntegration": {
       "sourceRevision": "c5e9203c059066b85abeecde13faff56343143fb",
       "linux": {
@@ -66,6 +65,19 @@
       "productionMounts": false,
       "syntheticSignersAndChain": true,
       "independentAcceptance": false
+    },
+    "scopedSourceReview": {
+      "reviewer": "separate Codex subagent",
+      "reviewedCommits": [
+        "3830bbaa",
+        "435eb749",
+        "c5e9203c",
+        "ffa100ca",
+        "c4db97f8"
+      ],
+      "focusedNode24VerifierPassed": 3,
+      "newCodeDefectsFound": 0,
+      "scope": "Source review and3 focused verifier tests only; full Linux integration was not independently rerun and this is not release acceptance."
     }
   },
   "corrections": [
@@ -75,6 +87,7 @@
     "Linux private-file custody test reports unavailable on other platforms; Linux execution remains required."
   ],
   "mainnetActivationAuthorized": false,
-  "transactionsSigned": 0,
-  "transactionsSubmitted": 0
+  "githubReportedArtifactArchiveDigest": "7cb2543615958f365d2c533e38b09c5754cca82485f3365251b52ee74cee5f2e",
+  "mainnetTransactionsSigned": 0,
+  "mainnetTransactionsSubmitted": 0
 }
