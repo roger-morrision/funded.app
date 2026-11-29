@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-11-29T15:38:31.368Z",
+  "status": "blocked-mainnet-readiness-incomplete",
+  "mainnetActivationAuthorized": false,
+  "mainnetTransactionsSigned": 0,
+  "mainnetTransactionsSubmitted": 0,
+  "sourceCommit": "2ed2cf13259878456a2e61def5be80ef8a3eea55",
+  "baseRevision": "5b50a9cf536bbc02fadb633fd0d802a01109c0a0",
+  "branch": "codex/devnet-readiness-20261129",
+  "reviewDelaySeconds": 3600,
+  "separateDevnetDeployment": true,
+  "qaAuthority": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+  "newPrivateKeysPersisted": false,
+  "localVerification": {
+    "node": "24.22.3",
+    "frozenLock": true,
+    "security": {
+      "passed": 146,
+      "requiredPassed": 131,
+      "skipped": 0,
+      "failed": 0
+    },
+    "productionIntegration": {
+      "passed": 174,
+      "requiredPassed": 173,
+      "skipped": 0,
+      "failed": 0,
+      "chain": "mocked"
+    },
+    "focused": {
+      "passed": 35,
+      "overlapsOtherSuites": true
+    },
+    "syntaxFiles": 1338,
+    "structureFiles": 1616,
+    "frontendBuild": "passed"
+  },
+  "liveDevnet": {
+    "checkedAt": "2026-11-29T15:04:37.560Z",
+    "status": "verified-scoped-devnet-evidence",
+    "readOnly": true,
+    "program": "bSrQc9ffvZeLBTEq4rCe7KwRYL8DqjaV2TyKRMGxPZK",
+    "finalizedObservationSlot": 527625767,
+    "programDataSha256": "d89e10e7359b7f486ddf600ba45098b983a96497d15d06cee957f9dd00cc2285",
+    "elfSha256": "8196508d82a0d9044f0a674340ed324d14383d9882c44cb606843b8e4027d6d1",
+    "finalizedFinancialTransactionsChecked": 20,
+    "cases": [
+      {
+        "mint": "FVBiq2KnWSR6bvi645NT8AiWQkjuQHta8tTomeGpquw8",
+        "launchFinalized": true,
+        "reserveBaseUnits": "30000000000000",
+        "collectionLamports": "253598",
+        "allocatedLamports": "253592",
+        "retainedLamports": "6"
+      },
+      {
+        "mint": "JATw2bSXVujWCZV5w4uXRPHZ5njxbjELw6MpkaRmvSxq",
+        "launchFinalized": true,
+        "reserveBaseUnits": "30000000000000",
+        "collectionLamports": "390145",
+        "allocatedLamports": "390141",
+        "retainedLamports": "4"
+      }
+    ],
+    "payoutCreditsChecked": 7,
+    "qualifications": [
+      "Deterministic recipients; no holder-history or daily-ranking eligibility claim.",
+      "No public-directory registration, migration, buyback, developer unlock, X identity, admin OTP or worker restart acceptance inferred.",
+      "No Mainnet deployment, transaction or financial acceptance."
+    ]
+  },
+  "productionReplay": {
+    "source": "8254e134a65945800ba8346917cf6a9ae5c0fb4d",
+    "run": 46275538612,
+    "conclusion": "success",
+    "artifactId": 15316546989,
+    "artifactArchiveDigest": "ec56e7b2d55718454566778b52e8beb74e6fd178d2d189f22ebda930a061769a",
+    "exactElfFinancialCases": 17,
+    "configurableAdministrationCases": 10,
+    "elfSha256": "bdc4ada6f96228fb50ca59a8d3146394c0d7f433680ee5d14a8c0e1111c18a53",
+    "scope": "local-only LiteSVM using read-only captured accounts; not live Mainnet transactions"
+  },
+  "candidateGate": {
+    "deployEligible": false,
+    "status": "awaiting-independent-review",
+    "sha256": "bdc4ada6f96228fb50ca59a8d3146394c0d7f433680ee5d14a8c0e1111c18a53"
+  },
+  "remaining": [
+    "Independent final candidate review",
+    "Unified application/worker/signer release and accepted rollback availability",
+    "Fresh application registration, promotion/cancellation, migration/buyback/claims and developer unlock",
+    "Real X authorization and admin signature/email OTP",
+    "Holder-history/rank cutoff and worker restart/durable recovery",
+    "Live Devnet verification of the newer native-credit/dust contract candidate"
+  ],
+  "userChoicesPending": [],
+  "userParticipationRequired": [
+    "Real X account authorization",
+    "Admin email OTP"
+  ],
+  "archiveQualification": "Includes scoped receipts and local tests. Not a full application acceptance certificate."
+}
