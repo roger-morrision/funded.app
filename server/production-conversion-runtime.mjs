@@ -6,6 +6,7 @@ import {Connection} from '@solana/web3.js';
 import {requireReviewedTokenSignerPolicy,tokenPricePolicyHash} from './token-conversion-sell-review.mjs';
 import {prepareTokenConversionRuntime} from './token-conversion-bootstrap.mjs';
 import {createAutomaticRewardStore} from './automatic-reward-store.mjs';
+import {guardRpcFinancialResponse} from './rpc-financial-integers.mjs';
 
 const roles=['controller','operator','price-attestation'];
 const exact=(object,names)=>object&&typeof object==='object'&&!Array.isArray(object)
@@ -68,8 +69,9 @@ export async function readProductionReference(file){
   finally{await handle?.close();}
 }
 
-const connectionFor=url=>new Connection(url,{commitment:'finalized',disableRetryOnRateLimit:true,
-  fetch:(address,options)=>fetch(address,{...options,signal:AbortSignal.any([AbortSignal.timeout(15000),...(options?.signal?[options.signal]:[])])})});
+export const connectionFor=url=>new Connection(url,{commitment:'finalized',disableRetryOnRateLimit:true,
+  fetch:(address,options)=>guardRpcFinancialResponse((target,request)=>fetch(target,{...request,
+    signal:AbortSignal.any([AbortSignal.timeout(15000),...(request?.signal?[request.signal]:[])])}),address,options)});
 
 export async function prepareProductionConversionService({deployment,bindings,sourceRevision,
   connectionFactory=connectionFor,readReference=readProductionReference,request=fetch,now=Date.now,loadCustody}={}){

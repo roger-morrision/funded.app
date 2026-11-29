@@ -3,6 +3,19 @@
   "scope": "Current-source community opening/replay/history rejection coverage plus fail-closed security runner; local mocked fixtures, not full security audit or chain acceptance.",
   "files": [
     {
+      "path": "tests/security/production-conversion-rpc-integers.test.mjs",
+      "requiredTests": [
+        "private production RPC preserves safe monetary values without real network access",
+        "private production RPC rejects unsafe raw monetary tokens before SDK rounding"
+      ]
+    },
+    {
+      "path": "tests/readiness/mainnet-acceptance-identity-sync.test.mjs",
+      "requiredTests": [
+        "unreleased Mainnet acceptance identities match the selected public release roles"
+      ]
+    },
+    {
       "path": "tests/security/native-vault-funding-precision.test.mjs",
       "requiredTests": [
         "safe finalized native vault balances require the exact positive funding delta",
