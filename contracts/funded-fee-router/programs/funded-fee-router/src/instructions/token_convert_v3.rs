@@ -133,8 +133,13 @@ fn validate_pump_pool_schema(accounts: &[AccountInfo], base: Pubkey, quote: Pubk
     require!(pool.len() >= 245 && pool[..8] == [241,154,109,4,17,177,109,188]
         && pool[43..75] == base.to_bytes() && pool[75..107] == quote.to_bytes()
         && pool[139..171] == accounts[7].key.to_bytes() && pool[171..203] == accounts[8].key.to_bytes()
-        && pool[211..243] == [0; 32] && pool[243..245] == [0, 0], ErrorCode::InvalidMintBuybackV3);
+        && pool[243..245] == [0, 0], ErrorCode::InvalidMintBuybackV3);
+    let coin_creator = Pubkey::new_from_array(pool[211..243].try_into()
+        .map_err(|_| ErrorCode::InvalidMintBuybackV3)?);
     drop(pool);
+    let creator_authority = Pubkey::find_program_address(
+        &[b"creator_vault", coin_creator.as_ref()], &pump).0;
+    require!(accounts[18].key() == creator_authority, ErrorCode::InvalidMintBuybackV3);
     require!(accounts[11].key() == base_program && accounts[12].key() == quote_program,
         ErrorCode::InvalidMintBuybackV3);
     for (index, mint, owner, program, user_account) in [
@@ -400,17 +405,52 @@ mod pool_schema_tests {
         accounts[12] = info(quote_program, System::id(), vec![]);
         accounts[15] = info(Pubkey::find_program_address(&[b"__event_authority"], &pump).0, pump, vec![]);
         for (owner, account) in [(9,10), (18,17), (21,22)] {
-            let recipient = Pubkey::new_unique();
+            let recipient = if owner == 18 {
+                Pubkey::find_program_address(&[b"creator_vault", Pubkey::default().as_ref()], &pump).0
+            } else { Pubkey::new_unique() };
             accounts[owner] = info(recipient, System::id(), vec![]);
             accounts[account] = info(ata(&recipient, &quote, &quote_program), quote_program, vec![]);
         }
         Fixture { accounts, base, quote, base_program, quote_program, pump }
     }
 
+    fn set_coin_creator(f: &mut Fixture, coin_creator: Pubkey) {
+        f.accounts[0].try_borrow_mut_data().unwrap()[211..243]
+            .copy_from_slice(&coin_creator.to_bytes());
+        let authority = Pubkey::find_program_address(&[b"creator_vault", coin_creator.as_ref()], &f.pump).0;
+        let ata = anchor_spl::associated_token::get_associated_token_address_with_program_id(
+            &authority, &f.quote, &f.quote_program);
+        f.accounts[18] = info(authority, System::id(), vec![]);
+        f.accounts[17] = info(ata, f.quote_program, vec![]);
+    }
+
     #[test]
     fn both_actual_pool_orientations_validate() {
         for sell in [false, true] {
             fixture(sell, anchor_spl::token::ID).validate().unwrap();
+        }
+    }
+
+    #[test]
+    fn nonzero_pool_creator_uses_its_canonical_vault_authority_in_both_orientations() {
+        for sell in [false, true] {
+            let mut f = fixture(sell, anchor_spl::token::ID);
+            set_coin_creator(&mut f, Pubkey::new_unique());
+            f.validate().unwrap();
+        }
+    }
+
+    #[test]
+    fn creator_vault_authority_cannot_be_redirected_even_with_a_matching_quote_ata() {
+        for sell in [false, true] {
+            let mut f = fixture(sell, anchor_spl::token::ID);
+            set_coin_creator(&mut f, Pubkey::new_unique());
+            let wrong_authority = Pubkey::new_unique();
+            let wrong_ata = anchor_spl::associated_token::get_associated_token_address_with_program_id(
+                &wrong_authority, &f.quote, &f.quote_program);
+            f.accounts[18] = info(wrong_authority, System::id(), vec![]);
+            f.accounts[17] = info(wrong_ata, f.quote_program, vec![]);
+            assert!(f.validate().is_err());
         }
     }
 

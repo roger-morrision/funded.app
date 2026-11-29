@@ -107,7 +107,11 @@ fn require_pump_pool_schema(accounts: &[AccountInfo], base: Pubkey, native: Pubk
     require!(pool_data.len() >= 245 && pool_data[..8] == [241,154,109,4,17,177,109,188]
         && pool_data[43..75] == base.to_bytes() && pool_data[75..107] == native.to_bytes()
         && pool_data[139..171] == accounts[7].key.to_bytes() && pool_data[171..203] == accounts[8].key.to_bytes()
-        && pool_data[211..243] == [0; 32] && pool_data[243..245] == [0, 0], ErrorCode::InvalidMintBuybackV3);
+        && pool_data[243..245] == [0, 0], ErrorCode::InvalidMintBuybackV3);
+    let coin_creator = Pubkey::new_from_array(pool_data[211..243].try_into()
+        .map_err(|_| ErrorCode::InvalidMintBuybackV3)?);
+    let creator_vault = Pubkey::find_program_address(&[b"creator_vault", coin_creator.as_ref()], &pump).0;
+    require!(accounts[18].key() == creator_vault, ErrorCode::InvalidMintBuybackV3);
     drop(pool_data);
     let spl = anchor_spl::token::ID;
     let base_program = accounts[11].key();
@@ -387,7 +391,7 @@ mod pump_pool_schema_tests {
         let pool_base_account = Pubkey::new_unique();
         let pool_quote_account = Pubkey::new_unique();
         let fee_1 = Pubkey::new_unique();
-        let fee_2 = Pubkey::new_unique();
+        let fee_2 = Pubkey::find_program_address(&[b"creator_vault", Pubkey::default().as_ref()], &pump).0;
         let fee_3 = Pubkey::new_unique();
         let ata = |owner: &Pubkey| anchor_spl::associated_token::get_associated_token_address_with_program_id(owner, &native, &spl);
         let mut pool_data = vec![0u8; 245];
@@ -422,6 +426,21 @@ mod pump_pool_schema_tests {
         let base = Pubkey::new_unique(); let native = Pubkey::new_unique(); let pump = Pubkey::new_unique();
         let accounts = valid_accounts(base, native, pump);
         require_pump_pool_schema(&accounts, base, native, pump).expect("valid schema should pass");
+    }
+
+    #[test]
+    fn nonzero_pool_creator_uses_its_exact_pump_creator_vault() {
+        let base = Pubkey::new_unique(); let native = Pubkey::new_unique(); let pump = Pubkey::new_unique();
+        let mut accounts = valid_accounts(base, native, pump);
+        let creator = Pubkey::new_unique();
+        accounts[0].try_borrow_mut_data().unwrap()[211..243].copy_from_slice(creator.as_ref());
+        let creator_vault = Pubkey::find_program_address(&[b"creator_vault", creator.as_ref()], &pump).0;
+        accounts[18] = info(creator_vault, System::id(), vec![]);
+        let ata = expected_ata(&native, &creator_vault, &anchor_spl::token::ID);
+        accounts[17] = info(ata, anchor_spl::token::ID, vec![]);
+        require_pump_pool_schema(&accounts, base, native, pump).expect("configured creator-fee pool is supported");
+        accounts[18] = info(Pubkey::new_unique(), System::id(), vec![]);
+        require_pump_pool_schema(&accounts, base, native, pump).expect_err("creator vault cannot be substituted");
     }
 
     #[test]
