@@ -94,5 +94,113 @@
     "No financial keys, external network, Mainnet funds, signing or live transactions.",
     "Exact QA containers were label-verified and removed; no production container changes.",
     "Protected1hour review choice is separate from any measured delivery deadline."
-  ]
+  ],
+  "postBatchReplay20261130": {
+    "observedAt": "2026-11-29T20:19:01.570Z",
+    "status": "incomplete-after-180-second-timeout",
+    "container": {
+      "sourceRevision": "e257333c4aed9fff431d11be1d7947b12cbc020d",
+      "sourceArchiveSha256": "4e0dd7e25d64b42e49561cc1f87d76595d462cf631f6eca3445181885a8f60d4",
+      "image": "sha256:4d647ac3c7d958b681a1908f6b7290ec04abf7457326c9e66c9cb7506359a873",
+      "count": 1001,
+      "bundleIndexSha256": "24e2a5352ca5c6cd37065878f4781a550cf66c817bb06758ee2b934f7a8cd23c",
+      "exitCode": 124,
+      "error": null,
+      "state": {
+        "exitCode": 124,
+        "oomKilled": false,
+        "running": false
+      },
+      "constraints": {
+        "cpu": 0.75,
+        "memoryBytes": 536870912,
+        "extraSwap": 0,
+        "network": "none",
+        "rootReadOnly": true,
+        "user": "65534:65534"
+      },
+      "scope": "Synthetic bank/finality and mocked fresh payout outcomes; real selected scheduler/store/FS/cgroup/restart. No production services, wallet keys, network or chain transactions."
+    },
+    "lastReportedProgress": {
+      "progress": true,
+      "rounds": 24,
+      "submitted": 768,
+      "elapsedMs": 164243.91698,
+      "candidateSerializedBytes": 6980853716,
+      "peakRssKiB": 289308
+    },
+    "comparison": {
+      "baseline": "da0e764b",
+      "samePublicBundle": true,
+      "sameDeclaredConstraints": true,
+      "sameCandidateBytesAtEveryReportedRound": true,
+      "qualification": "Single instrumented observations, no completed whole-run time, peak-memory bound, speedup, SLA or physical-write comparison."
+    },
+    "interpretation": "Recovery completion batching remains locally accepted for its targeted scenario. This existing mixed/fresh workload still reports identical serialized candidate bytes at matching rounds; it does not establish whole-worker scale acceptance.",
+    "nextExperiment": {
+      "finding": "Existing read-only discovery calls use store.transaction and therefore serialize an unchanged whole ledger unless the explicit unchanged hint is returned.",
+      "component": {
+        "schemaVersion": 1,
+        "node": "v24.22.3",
+        "source": "e257333c4aed9fff431d11be1d7947b12cbc020d",
+        "inputSha256": "dc4ca49cfe26bd410707eb097074f0599f5fddc8b61368128eb8e9cae09ad66f",
+        "observations": [
+          {
+            "hinted": false,
+            "lockedReads": 5,
+            "ledgerSerializations": 5,
+            "candidateBytes": 42225115,
+            "identicalProjection": true,
+            "identicalFileBytes": true
+          },
+          {
+            "hinted": true,
+            "lockedReads": 5,
+            "ledgerSerializations": 0,
+            "candidateBytes": 0,
+            "identicalProjection": true,
+            "identicalFileBytes": true
+          }
+        ],
+        "scope": "Actual local store and public synthetic ledger; controlled read-only projections only. No runtime source change, capacity/headroom or financial acceptance claim."
+      },
+      "implementationStatus": "No runtime source change in this assessment.",
+      "nextAction": "Apply unchanged hints only to proven pure projections while preserving the same exclusive lock, detached results, bootstrap/migration publication, directory fence, failure ordering and proof-before-status. Verify before any new capacity claim."
+    },
+    "raw": [
+      {
+        "path": "tmp/normal-worker-current-e257-20261130/1001.container.json",
+        "sha256": "06cf14bf2741a8cc93e2e20c367eb5a13d16aa6eaa7986bfd5b0927f43c35cc2",
+        "bytes": 829
+      },
+      {
+        "path": "tmp/normal-worker-current-e257-20261130/1001.stderr",
+        "sha256": "a02ec3eb57377d553566b13481a0a8f33ed58f719c7c0d5830a55c3a7122df6b",
+        "bytes": 975
+      },
+      {
+        "path": "tmp/normal-worker-current-e257-20261130/1001.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      {
+        "path": "tmp/run-normal-worker-e257-20261130.mjs",
+        "sha256": "4c1b4f9213a1329d1da1e8f6a7fee7a5cd38a768307e67e4eed5af5c8803d5ae",
+        "bytes": 4727
+      },
+      {
+        "path": "tmp/locked-read-hint-20261130.json",
+        "sha256": "d1d0fb502197e6cd2fbb334a334fd0e368b1046762da0a4ccf6f517eca119cfe",
+        "bytes": 770
+      },
+      {
+        "path": "tmp/measure-locked-read-hint-20261130.mjs",
+        "sha256": "8412c53e98072faa1f9114eb1bdfab9fd1847cee7034c449c896c3b89421eb12",
+        "bytes": 2735
+      }
+    ],
+    "admissionCapChanged": false,
+    "mainnetTransactions": 0,
+    "productionServicesChanged": false
+  }
 }
