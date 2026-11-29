@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "observedAt": "2026-11-29T20:49:13.953Z",
+  "baseRevision": "64cb95e733e48d993947b4bb28aac75ac57c19d5",
+  "status": "test-only-proposal-awaiting-production-wiring-approval",
+  "approvalReview": {
+    "action": "Replace nine read-only transaction callbacks across scheduler/expiry/commit/signature-backfill flows.",
+    "status": "rejected",
+    "reason": "Cross-flow financial scheduler and ledger-consistency blast radius was too broad or insufficiently validated.",
+    "rejectedActionApplied": false,
+    "saferAlternative": "Unbound test-only projection fixture and component validation; production sources unchanged."
+  },
+  "files": [
+    {
+      "path": "tests/readiness/reward-locked-projection-fixture.mjs",
+      "worktreeSha256": "4f02718d61c53ec88d0f82701ccd1d5473cea395eb2e1085c77d941225760675"
+    },
+    {
+      "path": "tests/readiness/reward-locked-projection.test.mjs",
+      "worktreeSha256": "b2ed304b408cc0974237168ebf57d73fe1e51283f832a9492dcd69f8c9dea76e"
+    },
+    {
+      "path": "docs/locked-reward-projection-proposal.md",
+      "worktreeSha256": "1142418fa3f4b4437e87377538a98a6909a0cd3e0db51b6648a6ef1a086ceaa8"
+    }
+  ],
+  "unchangedProduction": [
+    {
+      "path": "server/reward-scheduler.mjs",
+      "gitSha256": "567751354da48c791b443ca3e97b3a8b539fa10043190799d66ea71f3c705cef"
+    },
+    {
+      "path": "server/reward-cycle-expiry.mjs",
+      "gitSha256": "2ff9382d9e1fe644db25f08eaa5fa96eaf92f72e8b6be0ab494c154b441d7aeb"
+    },
+    {
+      "path": "server/reward-cycle-commit.mjs",
+      "gitSha256": "8d1237192cc49ec60c7bfc69f8456f356f4f063f4545db7713a47d1a7c7874ff"
+    },
+    {
+      "path": "server/reward-signature-backfill.mjs",
+      "gitSha256": "44558b48a527126df5799e6dec6b6c72841755bb8ad2eb2d780b7ce1cbc24998"
+    }
+  ],
+  "tests": {
+    "command": "Node24 --test tests/readiness/reward-locked-projection.test.mjs",
+    "runtime": "Windows Node24.22.3",
+    "passed": 7,
+    "failed": 0,
+    "skipped": 0,
+    "todo": 0,
+    "raw": {
+      "path": "tmp/reward-locked-projection-node24.stdout",
+      "sha256": "91c1b1195192ea323d0d5f2c608a347c88d233a2b061b96cd7d06572dd66e4b6",
+      "bytes": 809
+    },
+    "scope": "Actual local filesystem/store; synthetic records. Only proposed helper behavior, not affected production flows, Linux durability or live financial acceptance."
+  },
+  "limitations": [
+    "Internal synchronous selectors must be pure; fixture does not enforce arbitrary callback purity.",
+    "Same exclusive lock and store durability/error completion are retained in the fixture.",
+    "Production wiring, affected integration and subsequent Linux capacity checks still required after approval."
+  ],
+  "cce": "Targeted test index refreshed one file/one chunk. Savings are indexed-read comparisons, not measured model billing.",
+  "mainnetTransactions": 0,
+  "servicesChanged": false
+}
