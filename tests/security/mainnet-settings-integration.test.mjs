@@ -12,6 +12,45 @@ const read=file=>JSON.parse(readFileSync(file,'utf8'));
 const plan=read('config/mainnet-deployment-plan.json');
 const template=parseEnv(readFileSync('config/mainnet-staging.example','utf8'));
 const prepare=(p=plan,t=template)=>prepareMainnetConfig(p,t);
+const humanSelectedProductionIdentities=Object.freeze({
+  deploymentPayer:'E9tQpKSi29HczaYdJKbiPLf2uhYEbNhq19muExsRdmgL',
+  adminUpgrade:'5ThgFz4yFPX6fQ8mdaPjtKXeYYA6RwEMjkC2vaPMA6oi',
+  program:'ExUNAWehW776wp6Aw8noYkuGDMvgdHYKdk7jGm6PXghZ',
+  automationOperator:'AhqtNTDn7F1JVJGnSbWHtGCDFmxMunJPEgUbfPxQyz95',
+  priceAttestor:'CDCGMm998cb5zDwmeC31KAZWukD2KKYKPsNHVjdicmEF',
+  offlineGuardian:'Dmf2SqmWybu1KF4PjmqfJcfszJQq8UnS7zH8ZAYNqHQQ',
+  primaryMint:'7R4MP6VX7n3RMNhL9zsk5Zu5ibZvwq8npUYnRq7epump',
+  primaryPool:'58XqWPXDGp3GfU9DAFxs8C1GJwTLdHdQhJRofAF5yWTV',
+});
+
+test('future Mainnet preparation retains the exact human-selected public identity tuple',()=>{
+  for(const [role,address] of Object.entries(humanSelectedProductionIdentities))
+    assert.equal(plan.selectedPublicIdentities[role],address,role);
+  assert.equal(plan.mainnetProgramId,humanSelectedProductionIdentities.program);
+  assert.equal(plan.upgradeAuthority,humanSelectedProductionIdentities.adminUpgrade);
+  assert.equal(plan.adminWallet,humanSelectedProductionIdentities.adminUpgrade);
+  assert.equal(plan.fundedMint,humanSelectedProductionIdentities.primaryMint);
+  assert.equal(plan.fundedPool,humanSelectedProductionIdentities.primaryPool);
+  const release=read('config/mainnet-program-release.json');
+  assert.equal(release.programId,humanSelectedProductionIdentities.program);
+  assert.equal(release.upgradeAuthority,humanSelectedProductionIdentities.adminUpgrade);
+  assert.equal(release.fundedMint,humanSelectedProductionIdentities.primaryMint);
+  assert.equal(release.fundedPool,humanSelectedProductionIdentities.primaryPool);
+  assert.equal(plan.mainnetActivationAuthorized,false);
+  assert.equal(release.programDataSha256,null);
+});
+
+test('restored production identities do not inherit custody verification from older signer references',()=>{
+  const validation=plan.signerReferenceValidation;
+  assert.equal(validation.status,'pending-revalidation');
+  assert.equal(validation.verified,false);
+  for(const role of ['deploymentPayer','adminUpgrade','automationOperator','priceAttestor','offlineGuardian'])
+    assert.equal(validation.expectedPublicIdentities[role],humanSelectedProductionIdentities[role],role);
+  assert.deepEqual(validation.referenceFields,['deploymentPayerSignerReference','automationOperatorSignerReference',
+    'priceAttestorSignerReference','freshSignerReferences.automationAuthority','freshSignerReferences.priceAttestation']);
+  assert.match(plan.selectedPublicIdentities.source,/Direct human production selections/);
+  assert.match(plan.selectedPublicIdentities.scope,/require identity-bound custody revalidation/);
+});
 
 test('Mainnet preparation binds existing public settings without enabling runtime writes',()=>{
   const {env,text,report}=prepare();
