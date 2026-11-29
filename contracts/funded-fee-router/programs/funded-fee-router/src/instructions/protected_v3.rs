@@ -344,6 +344,7 @@ pub fn disburse_protected_mint_v3_handler(ctx: Context<DisburseProtectedMintV3>,
 // A non-zero cap allows the automation operator to spend up to that amount
 // from category-1 (operations) without a live creator signature, subject to
 // the global daily cap and the AUTOMATION_WITHDRAWAL_REVIEW_DELAY_SECONDS.
+#[cfg(feature = "mainnet-v3-program")]
 #[derive(Accounts)]
 pub struct ConfigureOperationsAutomationCap<'info> {
     #[account(mut)] pub creator: Signer<'info>,
@@ -355,6 +356,7 @@ pub struct ConfigureOperationsAutomationCap<'info> {
     pub mint: UncheckedAccount<'info>,
 }
 
+#[cfg(feature = "mainnet-v3-program")]
 pub fn configure_operations_automation_cap(
     ctx: Context<ConfigureOperationsAutomationCap>,
     cap_lamports: u64,
@@ -372,6 +374,7 @@ pub fn configure_operations_automation_cap(
     Ok(())
 }
 
+#[cfg(feature = "mainnet-v3-program")]
 #[event]
 pub struct OperationsAutomationCapConfigured {
     pub mint: Pubkey,
