@@ -249,6 +249,15 @@
       ]
     },
     {
+      "path": "tests/devnet-settlement-reconciliation.test.mjs",
+      "requiredTests": [
+        "all eight native categories plus carry dust reconcile even when UI receiver totals omit agency and directed dust",
+        "a missing agency allocation cannot pass reconciliation",
+        "unsettled collection and changed cumulative credits fail closed",
+        "excess dust, missing router funds and conversion credits cannot be counted as native success"
+      ]
+    },
+    {
       "path": "tests/security/rpc-sdk-monetary-boundaries.test.mjs",
       "requiredTests": [
         "SDK balance and context retain safe money, and reject unsafe raw money before JSON rounding",
