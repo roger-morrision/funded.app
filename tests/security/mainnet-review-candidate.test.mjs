@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {assertReviewCandidate} from '../../scripts/verify-mainnet-review-candidate.mjs';
+import {assertReviewCandidate,canonicalLockfileSha256} from '../../scripts/verify-mainnet-review-candidate.mjs';
 
 const candidate = JSON.parse(readFileSync(new URL('../../config/mainnet-review-candidate.json', import.meta.url)));
 const actual = {
@@ -13,6 +13,12 @@ const actual = {
 test('current candidate accepts identical contract bytes with current full source provenance', () => {
   assert.doesNotThrow(()=>assertReviewCandidate(candidate,actual));
   assert.equal(candidate.deployEligible,false);
+});
+test('candidate lockfile comparison tolerates Windows checkout line endings but detects changed contents', () => {
+  const lf=Buffer.from('version = 4\nname = "funded"\n');
+  const crlf=Buffer.from('version = 4\r\nname = "funded"\r\n');
+  assert.equal(canonicalLockfileSha256(crlf),canonicalLockfileSha256(lf));
+  assert.notEqual(canonicalLockfileSha256(Buffer.from('version = 4\nname = "other"\n')),canonicalLockfileSha256(lf));
 });
 test('candidate verifier rejects source, compiler, binary, identity and build-input drift', () => {
   for (const [field,value] of Object.entries({contractTree:'4'.repeat(40),programId:'other',selectedProgramId:'other',

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "status": "awaiting-independent-review",
+  "deployEligible": false,
+  "sourceRevision": "435eb749a223834b3cdb37627f1ca36fa843b022",
+  "sourceTree": "9a5ba675f3ff741488436d4aea071ce8f355f3a6",
+  "contractTree": "6f580a51ce0aad2160be5e37439d62c62f5c25da",
+  "programId": "ExUNAWehW776wp6Aw8noYkuGDMvgdHYKdk7jGm6PXghZ",
+  "ciRun": "https://github.com/roger-morrision/funded.app/actions/runs/46229693105",
+  "ciConclusion": "failed: compiled candidate differed from the previous manifest; unreviewed artifact upload succeeded",
+  "artifactId": 15297627412,
+  "artifactArchiveDigest": "7cb2543615958f365d2c533e38b09c5754cca82485f3365251b52ee74cee5f2e",
+  "binary": {
+    "bytes": 1136880,
+    "sha256": "2b077e63132b64fdf45dd58dbbcbedee184020de6a9a8babb992ad545b340955"
+  },
+  "compilerSha256": "e74835c5f7b9147151f8d1970e4433a3e5c6f95fc9b1c1bcaffdb423b54678bd",
+  "canonicalLfLockfileSha256": "d09534a70f3c4f4fa3d70297aa2b8f9b8f3cb38ecc4ee6e62bfd264412f35b33",
+  "buildSettings": ["features=mainnet-v3-program", "arch=v0", "platform-tools=v1.54", "opt-level=z", "strip=true", "locked=true"],
+  "verification": {
+    "artifactSourceStatus": "clean",
+    "localProvenanceVerifier": "passed against the artifact's exact full source revision/tree",
+    "focusedNode24": {"node": "24.22.3", "passed": 21, "failed": 0, "skipped": 0},
+    "scope": "Actual public ELF bytes used by JavaScript review tests with synthetic chain accounts/finality. No compiled financial execution or independent release acceptance inferred.",
+    "fullLinuxBuildAndFinancialChecks": "pending on the repinned manifest"
+  },
+  "corrections": [
+    "Anchor program entry uses the root-exported ConfigureOperationsAutomationCap account type.",
+    "Synthetic agency review account includes the supported 423-byte layout and encoded rules extension.",
+    "Lockfile verification canonicalizes CRLF checkout endings to Git LF bytes while still rejecting changed contents.",
+    "Linux private-file custody test reports unavailable on other platforms; Linux execution remains required."
+  ],
+  "mainnetActivationAuthorized": false,
+  "transactionsSigned": 0,
+  "transactionsSubmitted": 0
+}

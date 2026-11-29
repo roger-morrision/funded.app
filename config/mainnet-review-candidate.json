@@ -2,16 +2,23 @@
   "schemaVersion": 1,
   "status": "awaiting-independent-review",
   "deployEligible": false,
-  "sourceRevision": "0a91259b657a1a2e524fd93e1c8f39eed81dfbd6",
-  "contractTree": "e281ffb137132bce3a53dc64cbbaa26416d8fec1",
+  "sourceRevision": "435eb749a223834b3cdb37627f1ca36fa843b022",
+  "contractTree": "6f580a51ce0aad2160be5e37439d62c62f5c25da",
   "programId": "ExUNAWehW776wp6Aw8noYkuGDMvgdHYKdk7jGm6PXghZ",
   "conversionPools": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v:Gf7sXMoP8iRw4iiXmJ1nq4vxcRycbGXy5RL8a8LnTd3v",
   "binary": {
-    "bytes": 1110672,
-    "sha256": "b2e811357cf55dc6624a48b6f630eb6c32ae2c23f3bd6c271d6013c72db70b9c"
+    "bytes": 1136880,
+    "sha256": "2b077e63132b64fdf45dd58dbbcbedee184020de6a9a8babb992ad545b340955"
   },
   "compilerSha256": "e74835c5f7b9147151f8d1970e4433a3e5c6f95fc9b1c1bcaffdb423b54678bd",
-  "buildSettings": ["features=mainnet-v3-program", "arch=v0", "platform-tools=v1.54", "opt-level=z", "strip=true", "locked=true"],
-  "evidence": "docs/evidence/mainnet-referral-consent-2026-11-24.json",
+  "buildSettings": [
+    "features=mainnet-v3-program",
+    "arch=v0",
+    "platform-tools=v1.54",
+    "opt-level=z",
+    "strip=true",
+    "locked=true"
+  ],
+  "evidence": "docs/evidence/mainnet-candidate-repin-2026-11-29.json",
   "reviewScope": "Contract tree only. Each reproduction records its actual full source revision and tree. Historical evidence and runtime release approval remain separate."
 }

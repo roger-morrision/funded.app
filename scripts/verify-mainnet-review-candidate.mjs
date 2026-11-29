@@ -5,6 +5,9 @@ import {execFileSync} from 'node:child_process';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 
+export const canonicalLockfileSha256 = bytes => createHash('sha256')
+  .update(Buffer.from(bytes).toString('utf8').replace(/\r\n/g,'\n')).digest('hex');
+
 export function assertReviewCandidate(candidate, actual) {
   assert.equal(candidate.schemaVersion, 1);
   assert.equal(candidate.deployEligible, false);
@@ -42,7 +45,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     sourceTree:read('source-tree.txt'), sourceStatus:read('source-status.txt'),
     currentRevision:git('HEAD'), currentTree:git('HEAD^{tree}'),
     lockfileSha256:read('lockfile.sha256').split(/\s/)[0],
-    currentLockfileSha256:sha(readFileSync(resolve(root, 'contracts/funded-fee-router/Cargo.lock'))),
+    currentLockfileSha256:canonicalLockfileSha256(readFileSync(resolve(root, 'contracts/funded-fee-router/Cargo.lock'))),
   });
   console.log('Current contract candidate reproduced with exact build provenance. Independent review and deployment authorization remain pending.');
 }

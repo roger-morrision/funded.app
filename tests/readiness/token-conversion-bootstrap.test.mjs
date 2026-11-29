@@ -43,7 +43,8 @@ async function setup(t,fixtureOptions={}){
   return {c,events,counts,options,install};
 }
 
-test('file custody stays lazy through bootstrap and invalid requests, then signs after durable review once',async t=>{
+test('file custody stays lazy through bootstrap and invalid requests, then signs after durable review once',
+  {skip:process.platform!=='linux'&&'File custody requires Linux ownership, no-follow and mode checks.'},async t=>{
   const {c,options}=await setup(t),o=options('operator','signing');
   const key=Keypair.fromSeed(new Uint8Array(32).fill(33)),file=join(c.dir,'operator-key.json');
   delete o.loadCustody;o.fileCustody={keyFile:file};
