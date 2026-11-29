@@ -288,6 +288,19 @@
         "SDK account reads accept u64 rentEpoch but reject unsafe account lamports",
         "transaction fee and balance arrays reject raw unsafe or fractional monetary tokens"
       ]
+    },
+    {
+      "path": "tests/security/production-conversion-rpc-integers.test.mjs",
+      "requiredTests": [
+        "private production RPC preserves safe monetary values without real network access",
+        "private production RPC rejects unsafe raw monetary tokens before SDK rounding"
+      ]
+    },
+    {
+      "path": "tests/readiness/mainnet-acceptance-identity-sync.test.mjs",
+      "requiredTests": [
+        "unreleased Mainnet acceptance identities match the selected public release roles"
+      ]
     }
   ]
 }

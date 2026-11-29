@@ -1,0 +1,103 @@
+{
+  "observedAt": "2026-11-29T18:39:53.155Z",
+  "baseRevision": "2d9318090028d8ffe7a7b0470e555bcb7a6c2f0b",
+  "status": "clean-staged-private-runtime-check-passed",
+  "deployEligible": false,
+  "scope": "Source-local private recovery orchestration and monetary RPC boundaries. Synthetic bank/RPC/custody; actual loopback HTTP/filesystem only.",
+  "source": {
+    "archiveSha256": "43d02302a28be04b2c2b4fa932345dd4ef517bba740d10357682dd83e45bbf0c",
+    "indexPatchSha256": "1c994bc1c66647413e780b67b8a513a92cc2e732e07c035b281d5fe304ca7caa",
+    "canonicalStagedFileSha256": {
+      "config/mainnet-acceptance-plan.json": "9556f0bff40289ac7c1d867995d316cbe6290b87af2c0369d0ea48112856d022",
+      "config/security-tests.json": "f5efbd4b0d72117835a4bd2207128bccc85f735afbaa23653f49a331b575ea1b",
+      "config/token-conversion-service-tests.json": "4fa5feb072f250ba93c8871e0dc1dadea8257e81c4f417374305918c1600ffbd",
+      "scripts/check-token-conversion-service.mjs": "ddf89f25919292fe046f83629ecea0960bbd00aa802e14a2af942e5f9a4dd128",
+      "scripts/run-production-conversion-service.mjs": "47fd401b74537fa65b91b455b4f7fba1b1b447f54f9f349ccaa2c61fffcec30f",
+      "server/private-conversion-recovery-lifecycle.mjs": "653a20a433ab088d075e5e645f8cad61585abb928e73a09132eca8b832802d78",
+      "server/production-conversion-runtime.mjs": "af86ec5ab950be8489355bac3fa3d08294d6050403efa99c5afa8d2e0fad6227",
+      "tests/readiness/mainnet-acceptance-identity-sync.test.mjs": "d35cb514c6560f281ce1227ff3c4126874483755c08ccc65edc3e26782c6cdf3",
+      "tests/readiness/private-conversion-recovery-lifecycle.test.mjs": "8e3f854d5d3888987606d9cdb34c415cc573207ddebe58d12996650b5783e3c1",
+      "tests/readiness/token-conversion-service-fixture.mjs": "293b6827e8728fda5c46ffd800f6b50da4968b8fa0f3eb4aa0b5718cb61e5653",
+      "tests/security/production-conversion-rpc-integers.test.mjs": "d2acda164375241070a4be155aec840d2a858fa7f8bf1c8e9d4cd41ac5674451"
+    },
+    "dependencyMetadata": {
+      "checked": 132,
+      "optionalAbsent": 32,
+      "mismatch": []
+    },
+    "qualification": "Git archive plus exact canonical indexed source blobs; unrelated worktree edits excluded. Installed dependency files are reused with lock-metadata comparison, not a fresh npm-ci install."
+  },
+  "node24": {
+    "version": "v24.22.3",
+    "command": "scripts/check-token-conversion-service.mjs from exact staged snapshot",
+    "required": 42,
+    "requiredPassed": 42,
+    "counts": {
+      "tests": 42,
+      "passed": 42,
+      "failed": 0,
+      "skipped": 0,
+      "todo": 0
+    }
+  },
+  "missingReviewElf": {
+    "success": false,
+    "required": 42,
+    "requiredPassed": 2,
+    "qualification": "Only2 transport utility tests pass without the ELF; mandatory financial/lifecycle coverage remains unavailable and the checked command exits1."
+  },
+  "changes": [
+    "Explicit private CLI recover mode schedules only branded selected.tick(), rechecking program context and all3 journals each page.",
+    "Concurrent ticks coalesce; stop is permanent, waits for the page, drains, and attempts close even after drain failure. Both failures are retained.",
+    "Default private RPC now uses the raw-number guard before SDK JSON rounding; unsafe balance/rent replies are refused.",
+    "Acceptance draft admin/upgrade fields match selected5Thg; deployment, review, spend and activation facts remain unfilled."
+  ],
+  "regression": {
+    "unguardedDefaultRpc": "1pass/1fail on controlled raw unsafe balance; corrected2/2 pass without network.",
+    "initialCombinedGate": "40/42;2 existing HTTP cases failed. A focused replay confirmed the category7 client15s timeout; the other case passed near that deadline. Original raw failures retained.",
+    "correction": "Test-client watchdog is bounded90s to cover both existing30s custody windows and file publication; production signing, freshness and retry limits are unchanged.",
+    "focusedTwoCases": "2/2 pass after test-watchdog correction; final clean combined gate42/42.",
+    "identityCrossConfig": "1/1 pass from the same clean staged snapshot."
+  },
+  "raw": {
+    "tmp/private-runtime-clean-service42-node24.stdout": {
+      "bytes": 9541,
+      "sha256": "20014638e450070af91c275a20196193c29a82b09920bb93e744f688e598e51b"
+    },
+    "tmp/conversion-lifecycle-service-missing-elf42-node24.stdout": {
+      "bytes": 8747,
+      "sha256": "afae5bccb0c71ba829351a13c92ccef62127d3074cd8900d1045ee812fe8846c"
+    },
+    "tmp/private-runtime-clean-identity-node24.stdout": {
+      "bytes": 220,
+      "sha256": "5dfac735c41b17fde5e9dde1963536c58d6cc2b49b40d395c2cb8780c452c621"
+    },
+    "tmp/private-production-rpc-integers-baseline-node24.stdout": {
+      "bytes": 1280,
+      "sha256": "6d0662aa3d28cf989d0249d419bd3c1e28318b37206335d8ff1833618674678b"
+    },
+    "tmp/private-production-rpc-integers-fixed-node24.stdout": {
+      "bytes": 315,
+      "sha256": "a15c89c53e135934fbe7250510c156c59e20210758d95b3c192bbfe5c8a90e27"
+    },
+    "tmp/conversion-lifecycle-service-checked42-node24.stdout": {
+      "bytes": 10187,
+      "sha256": "171857c1560a92d864f3880e40d402b0e0f774219166cdf1b371e0662dd23c79"
+    },
+    "tmp/conversion-service-two-failure-probe-node24.stdout": {
+      "bytes": 589,
+      "sha256": "a8a09539f7924f97f7cc46133a95243457f9f6ebda55c7b1bc959a6c086d15dd"
+    },
+    "tmp/conversion-service-two-failure-fixed-node24.stdout": {
+      "bytes": 329,
+      "sha256": "fb2824c4ae08e93e8b1bb3af16125047177545adedec154c12eaca1d42719737"
+    }
+  },
+  "limits": [
+    "65hash lifecycle paging is a model; actual branded tests use existing empty offline journals. Existing actual saved-wire paging coverage is separate.",
+    "No real resolver credentials, custody keys, public listener, network transaction, funding, service activation or deployment.",
+    "Whole-worker scale timeouts remain open; this does not certify throughput or operational production financial restore.",
+    "Actual operator/price resolver identity must be reconciled with conflicting provisioning records before final wallet quote/admission.",
+    "Accepted single-Docker-host failure-domain risk is preserved; DB restore evidence does not cover the financial journals."
+  ]
+}

@@ -36,6 +36,28 @@
         "HTTP price-attestation own wrong-genesis reader refuses a worker-approved request",
         "HTTP operator own wrong-genesis reader refuses a worker-approved request"
       ]
+    },
+    {
+      "path": "tests/readiness/private-conversion-recovery-lifecycle.test.mjs",
+      "requiredTests": [
+        "capability-free recovery loop pages 65 modeled saved hashes at32 and cancels permanently before drain/close",
+        "recovery loop coalesces active ticks and shutdown awaits admitted page before ledger drain/runtime close",
+        "error callback can request stop without self-awaiting the rejecting page",
+        "recovery loop latches failures and oversized pages",
+        "failed ledger drain still closes runtime exactly once and preserves the original error",
+        "failed ledger drain and failed runtime close retain both errors without reopening recovery",
+        "private recovery registration rejects missing configuration, wrong role/mode and lookalike capabilities",
+        "explicit CLI recover refuses absent configuration without listeners or private error details",
+        "real branded recovery page revalidates missing journal and remains read-only",
+        "real branded recovery page revalidates changed context and remains read-only"
+      ]
+    },
+    {
+      "path": "tests/security/production-conversion-rpc-integers.test.mjs",
+      "requiredTests": [
+        "private production RPC preserves safe monetary values without real network access",
+        "private production RPC rejects unsafe raw monetary tokens before SDK rounding"
+      ]
     }
   ]
 }

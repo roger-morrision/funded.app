@@ -12,7 +12,10 @@ import {createTokenConversionJournal} from '../../server/token-conversion-journa
 import {sellReviewFixture} from './token-sell-review-fixture.mjs';
 
 export const conversionBucket='tokenConversionPriceJournalV1';
-export async function conversionServiceFixture(t,{category=5,send='land',signTimeoutMs=30000}={}){
+export async function conversionServiceFixture(t,{category=5,send='land',signTimeoutMs=30000,clientTimeoutMs=90000}={}){
+  // The loopback watchdog covers both bounded custody windows and durable file
+  // publication. It is not a production signing, review-age or retry limit.
+  assert(Number.isSafeInteger(clientTimeoutMs)&&clientTimeoutMs>0&&clientTimeoutMs<=90000);
   const base=await realpath(tmpdir()),dir=await mkdtemp(join(base,'funded-conversion-http-')),servers=[];
   t.after(async()=>{for(const server of servers){server.closeAllConnections();if(server.listening)await new Promise(r=>server.close(r));}
     const target=await realpath(dir);assert.equal(target,resolve(dir));assert(target.startsWith(base+sep));await rm(target,{recursive:true,force:true});});
@@ -59,7 +62,7 @@ export async function conversionServiceFixture(t,{category=5,send='land',signTim
   c.restartController=async()=>{c.controller.server.closeAllConnections();await new Promise(r=>c.controller.server.close(r));return c.makeController();};
   c.post=async(role,path,body,{token=tokens[role],raw=null,headers={}}={})=>{
     const response=await fetch(origins[role]+path,{method:'POST',headers:{authorization:'Bearer '+token,'content-type':'application/json',...headers},
-      body:raw===null?JSON.stringify(body):raw,signal:AbortSignal.timeout(15000)});
+      body:raw===null?JSON.stringify(body):raw,signal:AbortSignal.timeout(clientTimeoutMs)});
     return {status:response.status,body:await response.json()};
   };
   c.run=body=>c.post('worker','/run',{schemaVersion:1,...body});
