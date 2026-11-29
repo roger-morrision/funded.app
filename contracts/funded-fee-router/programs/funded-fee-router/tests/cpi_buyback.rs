@@ -109,7 +109,7 @@ fn run(agency:bool,donation:u8){
             agent_ceiling:[0;3],agent_remainder:[0;3],agent_pool_base:0});
     }else{
         let mut paid=[0;7];paid[6]=1_000_000;
-        store(&mut svm,policy,&funded_fee_router::MintFeePolicyV3{mint:source,creator,authority:op.pubkey(),protocol_units:[0;6],settled_lamports:1_000_000,paid_lamports:paid,withdrawn_lamports:[0;7],bump,remainder:[0;7]});
+        store(&mut svm,policy,&funded_fee_router::MintFeePolicyV3{mint:source,creator,authority:op.pubkey(),protocol_units:[0;6],settled_lamports:1_000_000,paid_lamports:paid,withdrawn_lamports:[0;7],bump,remainder:[0;7],operations_automation_cap:0,operations_automation_withdrawn:0});
     }
     let vault=key("vault");svm.airdrop(&vault,2_000_000).unwrap();
     let price_config=Pubkey::find_program_address(&[b"buyback-price-signer-v1"],&program).0;
