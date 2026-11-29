@@ -1,0 +1,191 @@
+{
+  "schemaVersion": 1,
+  "status": "clean-ci-exact-production-local-compiled-replay-passed",
+  "deployEligible": false,
+  "sourceRevision": "5b50a9cf536bbc02fadb633fd0d802a01109c0a0",
+  "contractTree": "a35be9516f7f4d390bcf04e4edd63051ee31e8b6",
+  "programId": "ExUNAWehW776wp6Aw8noYkuGDMvgdHYKdk7jGm6PXghZ",
+  "binary": {
+    "bytes": 1139744,
+    "sha256": "322ed873995d3b4bc7609300a43d5cc465de8ff4c32b476bdae336d64bf0f647"
+  },
+  "ci": {
+    "url": "https://github.com/roger-morrision/funded.app/actions/runs/46268897128",
+    "conclusion": "success",
+    "artifactId": 15313918074,
+    "githubReportedArchiveDigest": "7a787c6ecb670a94ab64cf54201a9a3db1d22f47d80f3759be4af891c05a3726",
+    "retainedLog": {
+      "path": "tmp/contract-ci-5b50a9cf-20261129.log",
+      "bytes": 570054,
+      "sha256": "ad6e8df712056d39077d7bf60a351b090a597df50d4a39a0e6a4140e84f1716e"
+    }
+  },
+  "captures": [
+    {
+      "path": "tmp\\ci-contract-5b50a9cf\\_temp\\mainnet-primary-replay\\fixture.json",
+      "sha256": "dee80d9eacdc6c7d6f960bcc718070708abaa417b00fff6142b60952a6fa818f",
+      "slot": 475384285,
+      "observedAt": "2026-11-29T14:01:18.006Z",
+      "category": 6,
+      "market": "58XqWPXDGp3GfU9DAFxs8C1GJwTLdHdQhJRofAF5yWTV",
+      "mint": "7R4MP6VX7n3RMNhL9zsk5Zu5ibZvwq8npUYnRq7epump",
+      "tokenProgram": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+      "programs": [
+        {
+          "address": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+          "programData": "6naEzKeUuFh1Jeeu51NXQgr5qkXgXtc9WKNct4xynVJc",
+          "file": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA.so",
+          "bytes": 10485715,
+          "sha256": "c75b6c042e6111965915ebafaba02fd4b241ff508326f6d7c83873910bba1722"
+        },
+        {
+          "address": "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ",
+          "programData": "75Uu23mqWBb8LM8vDppqC1mQAnCcBuLXhVaDezVMQLRw",
+          "file": "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ.so",
+          "bytes": 948944,
+          "sha256": "303fd7a4540bcd42e9ce715cb7ee5bcde9a1dae27605955d6a45228ed9503e73"
+        }
+      ]
+    },
+    {
+      "path": "tmp\\ci-contract-5b50a9cf\\_temp\\mainnet-milestone-replay\\fixture.json",
+      "sha256": "6c8a39a06d3eba3974fdd0401b31a293e92125349305151eb4d55ecfa775d50e",
+      "slot": 475384292,
+      "observedAt": "2026-11-29T14:01:19.373Z",
+      "category": 7,
+      "market": "58XqWPXDGp3GfU9DAFxs8C1GJwTLdHdQhJRofAF5yWTV",
+      "mint": "7R4MP6VX7n3RMNhL9zsk5Zu5ibZvwq8npUYnRq7epump",
+      "tokenProgram": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+      "programs": [
+        {
+          "address": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+          "programData": "6naEzKeUuFh1Jeeu51NXQgr5qkXgXtc9WKNct4xynVJc",
+          "file": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA.so",
+          "bytes": 10485715,
+          "sha256": "c75b6c042e6111965915ebafaba02fd4b241ff508326f6d7c83873910bba1722"
+        },
+        {
+          "address": "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ",
+          "programData": "75Uu23mqWBb8LM8vDppqC1mQAnCcBuLXhVaDezVMQLRw",
+          "file": "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ.so",
+          "bytes": 948944,
+          "sha256": "303fd7a4540bcd42e9ce715cb7ee5bcde9a1dae27605955d6a45228ed9503e73"
+        }
+      ]
+    },
+    {
+      "path": "tmp\\ci-contract-5b50a9cf\\_temp\\mainnet-sell-5-replay\\fixture.json",
+      "sha256": "eee7866b6fe284cce04519c2d1ba3ac74abfd3479a8bc15d214f4bdc5deaadd8",
+      "slot": 475384340,
+      "observedAt": "2026-11-29T14:01:30.515Z",
+      "category": 5,
+      "market": "Gf7sXMoP8iRw4iiXmJ1nq4vxcRycbGXy5RL8a8LnTd3v",
+      "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+      "programs": [
+        {
+          "address": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+          "programData": "6naEzKeUuFh1Jeeu51NXQgr5qkXgXtc9WKNct4xynVJc",
+          "file": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA.so",
+          "bytes": 10485715,
+          "sha256": "c75b6c042e6111965915ebafaba02fd4b241ff508326f6d7c83873910bba1722"
+        },
+        {
+          "address": "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ",
+          "programData": "75Uu23mqWBb8LM8vDppqC1mQAnCcBuLXhVaDezVMQLRw",
+          "file": "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ.so",
+          "bytes": 948944,
+          "sha256": "303fd7a4540bcd42e9ce715cb7ee5bcde9a1dae27605955d6a45228ed9503e73"
+        }
+      ]
+    },
+    {
+      "path": "tmp\\ci-contract-5b50a9cf\\_temp\\mainnet-sell-6-replay\\fixture.json",
+      "sha256": "7408ba5e989c50b2e69729abd91832f27c110834354928a21404a5323d113b09",
+      "slot": 475384360,
+      "observedAt": "2026-11-29T14:01:34.416Z",
+      "category": 6,
+      "market": "Gf7sXMoP8iRw4iiXmJ1nq4vxcRycbGXy5RL8a8LnTd3v",
+      "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+      "programs": [
+        {
+          "address": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+          "programData": "6naEzKeUuFh1Jeeu51NXQgr5qkXgXtc9WKNct4xynVJc",
+          "file": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA.so",
+          "bytes": 10485715,
+          "sha256": "c75b6c042e6111965915ebafaba02fd4b241ff508326f6d7c83873910bba1722"
+        },
+        {
+          "address": "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ",
+          "programData": "75Uu23mqWBb8LM8vDppqC1mQAnCcBuLXhVaDezVMQLRw",
+          "file": "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ.so",
+          "bytes": 948944,
+          "sha256": "303fd7a4540bcd42e9ce715cb7ee5bcde9a1dae27605955d6a45228ed9503e73"
+        }
+      ]
+    },
+    {
+      "path": "tmp\\ci-contract-5b50a9cf\\_temp\\mainnet-sell-7-replay\\fixture.json",
+      "sha256": "ba87f663a8721bf867f7a8579421998e8200ab372fb66544bad2ffdffc846f16",
+      "slot": 475384375,
+      "observedAt": "2026-11-29T14:01:37.437Z",
+      "category": 7,
+      "market": "Gf7sXMoP8iRw4iiXmJ1nq4vxcRycbGXy5RL8a8LnTd3v",
+      "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+      "programs": [
+        {
+          "address": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+          "programData": "6naEzKeUuFh1Jeeu51NXQgr5qkXgXtc9WKNct4xynVJc",
+          "file": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA.so",
+          "bytes": 10485715,
+          "sha256": "c75b6c042e6111965915ebafaba02fd4b241ff508326f6d7c83873910bba1722"
+        },
+        {
+          "address": "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ",
+          "programData": "75Uu23mqWBb8LM8vDppqC1mQAnCcBuLXhVaDezVMQLRw",
+          "file": "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ.so",
+          "bytes": 948944,
+          "sha256": "303fd7a4540bcd42e9ce715cb7ee5bcde9a1dae27605955d6a45228ed9503e73"
+        }
+      ]
+    }
+  ],
+  "compiledCases": {
+    "primaryAndAgencyBuyBurnDonationReplay": 4,
+    "usdcSellCategories5Through7": 6,
+    "agencyOwnCoinMilestone": 1,
+    "total": 11,
+    "failed": 0
+  },
+  "transactionEffects": [
+    "CPI_EVIDENCE venue=\"pool\" agency=false milestone=false donation=1 compute_units=290850 spent=1000000 burned=1306904538 receipt=9ZJRqRTL14ZLBBwZkvok2qrJJTr8BkEuhDZyNZdiqLyY fixture_slot=475384285",
+    "CPI_EVIDENCE venue=\"pool\" agency=false milestone=false donation=0 compute_units=296180 spent=1000000 burned=1306904538 receipt=9ZJRqRTL14ZLBBwZkvok2qrJJTr8BkEuhDZyNZdiqLyY fixture_slot=475384285",
+    "CPI_EVIDENCE venue=\"pool\" agency=true milestone=false donation=1 compute_units=296971 spent=1000000 burned=1306904538 receipt=9ZJRqRTL14ZLBBwZkvok2qrJJTr8BkEuhDZyNZdiqLyY fixture_slot=475384285",
+    "CPI_EVIDENCE venue=\"pool\" agency=true milestone=false donation=0 compute_units=302301 spent=1000000 burned=1306904538 receipt=9ZJRqRTL14ZLBBwZkvok2qrJJTr8BkEuhDZyNZdiqLyY fixture_slot=475384285",
+    "CPI_EVIDENCE venue=\"pool\" agency=true milestone=false donation=2 compute_units=284808 spent=1000000 burned=1306904538 receipt=9ZJRqRTL14ZLBBwZkvok2qrJJTr8BkEuhDZyNZdiqLyY fixture_slot=475384285",
+    "CPI_EVIDENCE venue=\"pool\" agency=false milestone=false donation=2 compute_units=278687 spent=1000000 burned=1306904538 receipt=9ZJRqRTL14ZLBBwZkvok2qrJJTr8BkEuhDZyNZdiqLyY fixture_slot=475384285",
+    "CONVERSION_CPI_EVIDENCE slot=475384340 compute=244013 spent_quote=1000000 received_lamports=13946952 donated_wsol=0 receipt=97VfZY257L6BJwtGMW4UvsAFBNbYRn2CwBfRAfb2539S",
+    "CONVERSION_CPI_EVIDENCE slot=475384340 compute=247094 spent_quote=1000000 received_lamports=13946952 donated_wsol=700000 receipt=97VfZY257L6BJwtGMW4UvsAFBNbYRn2CwBfRAfb2539S",
+    "CONVERSION_CPI_EVIDENCE slot=475384360 compute=248558 spent_quote=1000000 received_lamports=13944039 donated_wsol=0 receipt=97VfZY257L6BJwtGMW4UvsAFBNbYRn2CwBfRAfb2539S",
+    "CONVERSION_CPI_EVIDENCE slot=475384360 compute=251639 spent_quote=1000000 received_lamports=13944039 donated_wsol=700000 receipt=97VfZY257L6BJwtGMW4UvsAFBNbYRn2CwBfRAfb2539S",
+    "CONVERSION_CPI_EVIDENCE slot=475384375 compute=263635 spent_quote=1000000 received_lamports=13936342 donated_wsol=0 receipt=97VfZY257L6BJwtGMW4UvsAFBNbYRn2CwBfRAfb2539S",
+    "CONVERSION_CPI_EVIDENCE slot=475384375 compute=266716 spent_quote=1000000 received_lamports=13936342 donated_wsol=700000 receipt=97VfZY257L6BJwtGMW4UvsAFBNbYRn2CwBfRAfb2539S",
+    "CPI_EVIDENCE venue=\"pool\" agency=true milestone=true donation=0 compute_units=307568 spent=1000000 burned=1306904538 receipt=9ZJRqRTL14ZLBBwZkvok2qrJJTr8BkEuhDZyNZdiqLyY fixture_slot=475384292"
+  ],
+  "exactProductionElfFinancialExecution": true,
+  "scope": "Actual exact ExUNA ELF with captured Mainnet PumpSwap and fee program bytes executed locally in LiteSVM. SPL programs are supplied by LiteSVM. Synthetic account funding, operator/price keys and modified bank setup; no live chain transactions or production signer provisioning.",
+  "independentLiveReleaseAcceptance": false,
+  "liveFinancialAcceptance": false,
+  "openBoundaries": [
+    "Pending owner decision: 1-hour contract versus 24-hour App/documented guardian review",
+    "Account-layout/ABI migration and current App parity before any existing Devnet upgrade",
+    "Authenticated archive and complete live configured-program 28-leaf acceptance",
+    "Whole-worker scale, operational custody and no-loss restore",
+    "Final complete messages, current cost quote and approval"
+  ],
+  "mainnetTransactionsSigned": 0,
+  "mainnetTransactionsSubmitted": 0,
+  "mainnetActivationAuthorized": false
+}

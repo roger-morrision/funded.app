@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Keypair, PublicKey } from '@solana/web3.js';
 import { deriveMintPolicyV3, verifyMintPolicyV3Account } from '../mint-router-v3.js';
-import { advanceCeiling } from '../allocation-remainder.js';
+import { advanceCeiling, allocateIncrement } from '../allocation-remainder.js';
 
 const MINT_FEE_POLICY_V3_DISCRIMINATOR = Buffer.from('25d0c7eca736c38f', 'hex');
 const programId = Keypair.generate().publicKey.toBase58();
@@ -29,13 +29,14 @@ function basePolicy({ paid, withdrawn }) {
 
 function withDirectedExtension(base, { directedReleased, modern, ceiling, remainder, poolBase }) {
   const data = Buffer.concat([base, Buffer.alloc(modern ? 100 : 44)]);
-  Buffer.from('FNDPROT1', 'ascii').copy(data, 249);
-  DIRECTED_UNITS.forEach((units, index) => data.writeUInt32LE(units, 257 + index * 4));
-  directedReleased.forEach((value, index) => data.writeBigUInt64LE(value, 269 + index * 8));
+  const offset = base.length;
+  Buffer.from('FNDPROT1', 'ascii').copy(data, offset);
+  DIRECTED_UNITS.forEach((units, index) => data.writeUInt32LE(units, offset + 8 + index * 4));
+  directedReleased.forEach((value, index) => data.writeBigUInt64LE(value, offset + 20 + index * 8));
   if (modern) {
-    ceiling.forEach((value, index) => data.writeBigUInt64LE(value, 293 + index * 8));
-    remainder.forEach((value, index) => data.writeBigUInt64LE(value, 317 + index * 8));
-    data.writeBigUInt64LE(poolBase, 341);
+    ceiling.forEach((value, index) => data.writeBigUInt64LE(value, offset + 44 + index * 8));
+    remainder.forEach((value, index) => data.writeBigUInt64LE(value, offset + 68 + index * 8));
+    data.writeBigUInt64LE(poolBase, offset + 92);
   }
   return data;
 }
@@ -53,6 +54,59 @@ const boundaryTargets = pool => {
 
 const connectionFor = data => ({ getAccountInfo: async () => ({ owner: new PublicKey(programId), executable: false, data }) });
 const verify = data => verifyMintPolicyV3Account({ connection: connectionFor(data), programId, mint, creator, initialAuthority });
+
+function currentPolicy(protectedPolicy = false, settled = 11n) {
+  const allocation = allocateIncrement(settled, [8_000_000, ...PROTOCOL_UNITS], 10_000_000, Array(7).fill(0n));
+  const operationsSpent = allocation.increments[1] > 0n ? 1n : 0n;
+  const data = Buffer.concat([basePolicy({ paid: allocation.increments, withdrawn: [0n, operationsSpent, 0n, 0n, 0n, 0n, 0n] }), Buffer.alloc(72)]);
+  data.writeBigUInt64LE(settled, 128);
+  allocation.remainder.forEach((value, index) => data.writeBigUInt64LE(value, 249 + index * 8));
+  // A subsequently lowered cap can legitimately be below prior automated spending.
+  data.writeBigUInt64LE(0n, 305);
+  data.writeBigUInt64LE(operationsSpent, 313);
+  if (!protectedPolicy) return data;
+  const directed = advanceCeiling(allocation.increments[0], DIRECTED_UNITS, 8_000_000,
+    { poolBase: 0n, remainder: [0n, 0n, 0n], ceiling: [0n, 0n, 0n] });
+  return withDirectedExtension(data, { directedReleased: [0n, 0n, 0n], modern: true, ...directed });
+}
+
+for (const protectedPolicy of [false, true]) {
+  test(`current ${protectedPolicy ? 421 : 321}-byte policy preserves carried settlement and operations accounting`, async () => {
+    const data = currentPolicy(protectedPolicy), result = await verify(data);
+    assert.equal(result.verified, true);
+    assert.equal(result.protectedPolicy, protectedPolicy);
+    assert.equal(result.settledLamports, 11n);
+    assert.equal(result.paidLamports.reduce((sum, value) => sum + value, 0n), 9n);
+    assert.equal(result.operationsAutomationCap, 0n);
+    assert.equal(result.operationsAutomationWithdrawn, 1n);
+    assert.equal(result.settlementRemainder.length, 7);
+  });
+  test(`current ${protectedPolicy ? 421 : 321}-byte policy accepts initialization and one-lamport carried dust`, async () => {
+    for (const amount of [0n, 1n]) {
+      const result = await verify(currentPolicy(protectedPolicy, amount));
+      assert.equal(result.verified, true);
+      assert.equal(result.settledLamports, amount);
+      assert.equal(result.paidLamports.reduce((sum, value) => sum + value, 0n), 0n);
+    }
+  });
+}
+
+test('current policy rejects corrupted carry, operations counter, directed tail and unsupported lengths', async () => {
+  for (const mutate of [
+    data => data.writeBigUInt64LE(10_000_000n, 249),
+    data => data.writeBigUInt64LE(1n, 249),
+    data => data.writeBigUInt64LE(2n, 313),
+    data => data.fill(0, 321, 329),
+    data => data.writeBigUInt64LE(99n, 365),
+  ]) {
+    const data = currentPolicy(true); mutate(data);
+    assert.equal((await verify(data)).verified, false);
+  }
+  for (const length of [320, 322, 420, 422]) {
+    const data = Buffer.alloc(length); currentPolicy(true).copy(data);
+    assert.equal((await verify(data)).verified, false);
+  }
+});
 
 test('an unprotected 249-byte policy verifies with no directed shares', async () => {
   const data = basePolicy({ paid: [10n, 0n, 0n, 0n, 0n, 0n, 0n], withdrawn: [0n, 0n, 0n, 0n, 0n, 0n, 0n] });

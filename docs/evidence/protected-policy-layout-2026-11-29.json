@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "status": "local-app-policy-decoder-correction",
+  "baseRevision": "5b50a9cf536bbc02fadb633fd0d802a01109c0a0",
+  "scope": "Synthetic account-reader tests and local security inventory only; no chain transaction or live release acceptance",
+  "cause": "SBF now emits321-byte plain and421-byte protected policy, while App admitted only249/293/349 and required exact paid=sum settled despite carried dust.",
+  "correction": "Admit exact current sizes and offsets; verify per-category allocation carry against lifetime settled; validate automation spent within actual operations withdrawals; preserve lower-after-spend cap semantics and all older formats.",
+  "sourcePins": [
+    {
+      "path": "mint-router-v3.js",
+      "gitLfSha256": "5707836bbe55eb5c5e963912fa0035fd4c88bf3626666c49cd19bf162c421345"
+    },
+    {
+      "path": "tests/mint-router-v3-protected-policy.test.mjs",
+      "gitLfSha256": "1488f3819ab04268c23cc49053e5564c05c685d6162c7f26bfed1443f1a97e39"
+    }
+  ],
+  "before": {
+    "currentPolicyPositiveCases": 2,
+    "passed": 0,
+    "failed": 2,
+    "qualification": "Same initial added321/421cases on previous App reader; retained tool output, no live RPC."
+  },
+  "after": {
+    "focusedPolicyAndAllocationTests": 27,
+    "failed": 0,
+    "security": {
+      "node": "v24.22.3",
+      "counts": {
+        "tests": 141,
+        "passed": 141,
+        "failed": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "required": 126,
+      "requiredPassed": 126,
+      "success": true,
+      "rawLog": "tmp/policy-layout-security-20261129.log",
+      "sha256": "ce6df217068133a54fca586becdba42a3f2b9afdc369628d0dc743c041764f52",
+      "qualification": "Local working-tree security inventory126required differs from clean CI5b50118required; unrelated user edits remain unstaged."
+    }
+  },
+  "oldAccountMigration": "Reader compatibility is not an on-chain realloc migration. Do not upgrade existing accounts without separate version/layout admission.",
+  "remaining": "Separate agency conversion then SOL-settlement credit-base finding under active focused implementation; exact production replay evidence remains valid only for its isolated tested sequences.",
+  "deployEligible": false,
+  "mainnetTransactionsSigned": 0,
+  "mainnetTransactionsSubmitted": 0
+}
