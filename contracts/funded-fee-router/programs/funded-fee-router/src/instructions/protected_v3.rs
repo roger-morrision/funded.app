@@ -355,7 +355,7 @@ pub fn configure_operations_automation_cap(
     ctx: Context<ConfigureOperationsAutomationCap>,
     cap_lamports: u64,
 ) -> Result<()> {
-    super::automation_v3::assert_current_router_authority(
+    super::rotate::assert_current_router_authority(
         &ctx.accounts.legacy_router.to_account_info(),
         &ctx.accounts.creator.key(),
         ctx.program_id,
