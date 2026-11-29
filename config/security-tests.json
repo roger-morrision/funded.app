@@ -3,6 +3,15 @@
   "scope": "Current-source community opening/replay/history rejection coverage plus fail-closed security runner; local mocked fixtures, not full security audit or chain acceptance.",
   "files": [
     {
+      "path": "tests/security/rpc-sdk-monetary-boundaries.test.mjs",
+      "requiredTests": [
+        "SDK balance and context retain safe money, and reject unsafe raw money before JSON rounding",
+        "guarded RPC replies require one exact request ID, including numeric and batched IDs",
+        "SDK account reads accept u64 rentEpoch but reject unsafe account lamports",
+        "transaction fee and balance arrays reject raw unsafe or fractional monetary tokens"
+      ]
+    },
+    {
       "path": "tests/protocol-review-delay.test.mjs",
       "requiredTests": [
         "owner-selected one-hour review agrees with the contract minimum",

@@ -1,0 +1,43 @@
+{
+  "observedAt": "2026-11-29T16:27:44.504Z",
+  "baseRevision": "9beb17ae5e5cfc32cba35f096a40457707f3314d",
+  "scope": "Offline SDK monetary-boundary regression; no RPC, keys, transactions or release activation.",
+  "checkedBytes": "Exact Git-index files exported to tmp/sdk-guard-clean. Existing unrelated request-queue edits excluded.",
+  "sourceSha256": {
+    "server/rpc-connection.mjs": "64658cd6f18af9448bb6868392b6c8976c6c1f8ef05f59efce5f98e18b12b9ad",
+    "server/rpc-financial-integers.mjs": "328c70bbb4de334cf164f39c8ce665d091873c74fd10480d51f052b7a10e655e",
+    "tests/security/rpc-sdk-monetary-boundaries.test.mjs": "b773d8460a639a8b79df91d7d52ca07e520339f3503f5f7f02e1b16c2bfc20ea",
+    "config/security-tests.json": "fb2d2b69a2dc70b0bc8090773ffff17abd8421e3d88dfd457998681d909f3f51"
+  },
+  "command": "Node24.22.3 --test tmp/sdk-guard-clean/tests/security/rpc-sdk-monetary-boundaries.test.mjs",
+  "result": {
+    "tests": 4,
+    "passed": 4,
+    "failed": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "rawOutput": {
+    "path": "tmp/sdk-guard-clean/node24.stdout",
+    "sha256": "d0432dc6c39774b8f1ecb3605d4bc08fb0caa59bfc75c35ec3e63df2148f7e6d"
+  },
+  "guardedMethods": [
+    "getBalance",
+    "getFeeForMessage",
+    "getMinimumBalanceForRentExemption",
+    "getAccountInfo",
+    "getMultipleAccounts",
+    "getTransaction"
+  ],
+  "acceptance": [
+    "Safe exact monetary integers survive SDK reads.",
+    "Oversized, fractional, negative and underflow monetary tokens are refused before ordinary JSON parsing.",
+    "Exactly one reply with the matching typed request ID is required.",
+    "Nonmonetary rentEpoch u64 values and null account/transaction responses retain SDK compatibility."
+  ],
+  "limits": [
+    "Selected SharedRpcConnection monetary fields only; not all SDK fields, generic Connections, getBlock or getProgramAccounts.",
+    "Unsafe monetary values are rejected, not converted to arbitrary precision.",
+    "No live financial, custody, Mainnet admission or parent readiness acceptance."
+  ]
+}
