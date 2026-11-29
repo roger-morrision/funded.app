@@ -5,8 +5,11 @@ test.describe('Auto-connect dev wallet on launch page', () => {
     // Navigate to launch page with forX parameter to trigger custom policy
     await page.goto('http://localhost:5176/?forX=testcreator', { waitUntil: 'domcontentloaded' });
 
-    // Wait for the app to fully load - wait for the launch dialog to be in the DOM
-    await page.waitForSelector('#launch-dialog', { state: 'attached', timeout: 60000 });
+    // Wait for the app to fully load - wait for bootstrap to complete
+    await page.waitForFunction(() => {
+      const bootstrapStatus = document.querySelector('#bootstrap-status');
+      return bootstrapStatus && bootstrapStatus.hidden;
+    }, { timeout: 30000 });
 
     // Wait for wallet to auto-connect
     await page.waitForFunction(() => {
@@ -21,18 +24,34 @@ test.describe('Auto-connect dev wallet on launch page', () => {
     expect(walletAddress).toBeTruthy();
     console.log('Wallet connected:', walletAddress);
 
+    // Navigate to launch page (the forX parameter prefills values but doesn't open the dialog)
+    // Click the "Create a coin" link in the sidebar or top bar
+    await page.click('a[href="#launch"]');
+    
+    // Wait for launch dialog to be visible
+    await page.waitForSelector('#launch-dialog', { state: 'visible', timeout: 10000 });
+
+    // Wait for fee router to be verified (launch button should not show "Launch paused")
+    await page.waitForFunction(() => {
+      const launchButton = document.querySelector('#launch-button');
+      return launchButton && !launchButton.textContent?.includes('Launch paused');
+    }, { timeout: 60000 });
+
     // Fill in launch form
     await page.fill('#token-name', 'Test Token');
     await page.fill('#token-symbol', 'TEST');
     
-    // Fill community airdrop (minimum)
-    await page.fill('#community-airdrop-tokens', '30000000');
-
     // Click next to go to step 2
     await page.click('#launch-next');
     
-    // Wait for step 2 to load
+    // Wait for step 2 to load - the panel should become visible
     await page.waitForSelector('[data-launch-step="2"]', { state: 'visible', timeout: 10000 });
+    
+    // Wait for the community airdrop input to be visible
+    await page.waitForSelector('#community-airdrop-tokens', { state: 'visible', timeout: 10000 });
+
+    // Fill community airdrop (minimum)
+    await page.fill('#community-airdrop-tokens', '30000000');
 
     // Check if launch button is enabled (or shows "Connect wallet to create coin")
     const launchButton = page.locator('#launch-button');

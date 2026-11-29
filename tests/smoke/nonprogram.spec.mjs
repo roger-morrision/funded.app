@@ -1,5 +1,7 @@
 import {test,expect} from '@playwright/test';
-const mint=process.env.SMOKE_TOKEN_MINT||'38M2z4UCfZEkUHFzD48vhKQhFhNyRGto8pZbLjNipump';
+// Use Wrapped SOL (So11111111111111111111111111111111111111112) as the default test mint
+// It's a valid 44-char SPL token mint that exists on all clusters
+const mint=process.env.SMOKE_TOKEN_MINT||'So11111111111111111111111111111111111111112';
 
 // Public UI and browser persistence only. No injected wallet, signatures or funds.
 test('guest favorites survive reload and can be removed',async({page})=>{
@@ -23,7 +25,15 @@ test('referral links preserve first touch across navigation and reload',async({p
 });
 
 test('token trading controls and boost dialog remain usable without signing',async({page})=>{
-  await page.goto('/token/'+mint);await expect(page.locator('#trade-amount')).toBeVisible();
+  await page.goto('/token/'+mint);
+  // Wait for the trade panel to load (it may be hidden initially if token data is loading)
+  await page.waitForSelector('#trade-panel', { state: 'attached', timeout: 10000 });
+  // Wait for token data to finish loading - the page title should change from "Loading token..." 
+  // to the actual token name, and should not be "Token data unavailable"
+  await expect(page.locator('#coin-page-title')).not.toHaveText('Loading token…', { timeout: 30000 });
+  await expect(page.locator('#coin-page-title')).not.toHaveText('Token data unavailable', { timeout: 10000 });
+  // Wait for the trade-amount input to be visible
+  await expect(page.locator('#trade-amount')).toBeVisible({ timeout: 10000 });
   await page.locator('#trade-amount').fill('0.1');await page.locator('#trade-slippage').fill('2');
   await expect(page.locator('#trade-amount')).toHaveValue('0.1');await expect(page.locator('#trade-slippage')).toHaveValue('2');
   await page.getByRole('button',{name:'Sell',exact:true}).click();await expect(page.locator('#trade-submit')).toContainText(/Sell/);
