@@ -61,6 +61,11 @@ WebSocket notification itself is not a verified cross-provider state snapshot.
 Without this explicit configuration, committed-trade hints and periodic refresh
 continue to drive the browser feed.
 
+The buyback worker attempts one eligible source per cycle, rotating sources so
+one timeout cannot starve peers or extend a cycle by several request deadlines.
+Unknown outcomes retain reconciliation guards and source backoff. Deferred
+sources report degraded execution readiness while the worker remains operational.
+
 ## Acceptance and rollout
 
 Run `node --test tests/readiness/feed-performance.test.mjs` on Node 24, the API
@@ -69,3 +74,12 @@ reviewed API and gateway images to Devnet, retain the existing provider budget,
 then compare p95, queue wait, provider time, cache-hit counts, 429s and snapshot
 age under the same load. Tune capacity after these measurements. Confirm
 finalized financial outcomes independently before any Mainnet activation.
+
+An unfinished application release may be replaced with `funded-release.mjs
+replace-pending <prepared-id> <reason>`. This requires matching project, origin,
+runtime settings, signing references, limits and on-chain program pins. The
+running images, public identity and environment must match the pending manifest;
+the accepted rollback image and both image/front-end preflights must be available.
+The old journal is archived before replacement. Full acceptance still gates the
+new release; a failure retains the accepted state and recorded rollback target.
+This path cannot perform a program cutover or alter financial configuration.

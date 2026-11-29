@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { shouldAttemptV3Buyback } from '../server/v3-buyback-worker-policy.mjs';
+import {attemptV3Buyback} from '../server/v3-buyback-attempts.mjs';
 import { createWorkerLifecycle, WorkerStoppingError } from './worker-lifecycle.mjs';
 import { createTradeWakePoll } from './trade-wake-poll.mjs';
 import { recordWorkerCycle } from './worker-health.mjs';
@@ -11,6 +11,7 @@ const token = String(process.env.FUNDED_API_TOKEN || (process.env.FUNDED_API_TOK
   ? readFileSync(process.env.FUNDED_API_TOKEN_FILE, 'utf8') : '')).trim();
 if (!token) throw new Error('Automatic V3 buyback worker requires internal API authorization.');
 const retryAt = new Map();
+let lastAttempted=null;
 const lifecycle = createWorkerLifecycle({ name:'v3-buyback-worker' });
 recordWorkerCycle('buyback-worker','starting');
 const shouldRun = createTradeWakePoll({intervalMs:60_000});
@@ -34,40 +35,12 @@ async function tick() {
   const { status, result } = await request('/api/buyback/status?wait=worker');
   if (status !== 200 || result.cluster !== 'devnet') throw new Error('Buyback status unavailable.');
   const pending = Array.isArray(result.pending) ? result.pending : [];
-  let attemptFailed = false;
-  for (const row of pending) {
-    lifecycle.assertRunning();
-    if(result.priceSignerReady===false && row.status!=='verification-pending')continue;
-    const sourceKey=`${row.mint}:${row.sourceCollectionSignature}`;
-    if (!shouldAttemptV3Buyback(row, { triggerReached:result.dashboard?.triggerReached,
-      retryAt:retryAt.get(sourceKey) || 0 })) continue;
-    const path = `/api/tokens/${row.mint}/v3-buyback/${row.sourceCollectionSignature}`;
-    let executed;
-    try { executed = await request(path, 'POST'); }
-    catch (error) {
-      attemptFailed = true;
-      retryAt.set(sourceKey,Date.now()+10*60_000);
-      console.error(JSON.stringify({event:'v3_buyback_attempt_error',mint:row.mint,
-        source:row.sourceCollectionSignature,reason:String(error.message || error).slice(0,240),
-        outcome:'unknown-reconcile-before-retry'}));
-      continue;
-    }
-    const proof=executed.result;
-    const finalized=executed.status===200&&proof?.status==='finalized'&&proof.finalized===true
-      &&proof.balanceDeltaVerified===true&&proof.burnInstructionVerified===true&&Boolean(proof.signature);
-    const paused=executed.status===200&&proof?.status==='paused';
-    if (finalized) retryAt.delete(sourceKey);
-    else {
-      attemptFailed = true;
-      if (executed.status !== 503) retryAt.set(sourceKey,Date.now()+10*60_000);
-    }
-    console.log(JSON.stringify({ event:'v3_buyback_attempt', mint:row.mint,
-      source:row.sourceCollectionSignature,status:executed.status,
-      signature:finalized ? proof.signature : null,
-      reason:finalized ? null : String(proof?.reason || proof?.error || 'Execution unavailable').slice(0,160),
-      outcome:finalized ? 'finalized' : paused ? 'paused' : 'pending-or-blocked' }));
-  }
-  return !attemptFailed && result.dashboard?.status === 'verified'
+  const attempt=await attemptV3Buyback({pending,priceSignerReady:result.priceSignerReady,
+    triggerReached:result.dashboard?.triggerReached,retryAt,lastAttempted,request,
+    assertRunning:()=>lifecycle.assertRunning(),
+    log:event=>console.log(JSON.stringify(event))});
+  lastAttempted=attempt.lastAttempted;
+  return !attempt.attemptFailed && !attempt.deferred && result.dashboard?.status === 'verified'
     && result.dashboard?.unindexedStatus === 'verified';
 }
 
