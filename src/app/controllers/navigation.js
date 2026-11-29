@@ -168,8 +168,10 @@ export function createNavigationController(appState) {
   // app-source: 863
   function syncPageRoute(){
     if(location.hash==='#status'||/^\/status\/?$/.test(location.pathname)){
-      location.replace(legacyStatusRedirect({cluster:appState.APP_CLUSTER,
-        adminPagePath:import.meta.env?.VITE_FUNDED_ADMIN_PAGE_PATH}));return;
+      const destination=legacyStatusRedirect({cluster:appState.APP_CLUSTER,
+        adminPagePath:import.meta.env?.VITE_FUNDED_ADMIN_PAGE_PATH});
+      if(destination==='/#docs')history.replaceState(history.state,'',destination);
+      else{location.replace(destination);return;}
     }
     // Older links use internal route keys; show the page's public name instead.
     const publicName = PUBLIC_ROUTE_NAMES[location.hash.slice(1)];
