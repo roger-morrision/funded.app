@@ -9,7 +9,7 @@ export const ROUTER_BASE_LEN=74;
 export const GUARD_LEN=57;
 export const MAINNET_ROUTER_LEN=ROUTER_BASE_LEN+GUARD_LEN;
 // Mirrors REWARD_CYCLE_MIN_DELAY_SECONDS in the Mainnet program build.
-export const MAINNET_REWARD_REVIEW_DELAY_SECONDS=24*60*60;
+export const MAINNET_REWARD_REVIEW_DELAY_SECONDS=60*60;
 // Slack between planning a cycle and the transaction that creates it.
 export const REWARD_REVIEW_MARGIN_SECONDS=15*60;
 

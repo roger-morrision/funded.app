@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "status": "owner-approved-one-hour-review",
+  "approvedOn": "2026-11-29",
+  "provenance": "Direct user response in this Dev chat to review-period choice",
+  "userAnswer": "1 hour — approve the shorter review period",
+  "scope": "Fresh unreleased Mainnet plan",
+  "minimumReviewSeconds": 3600,
+  "appPlanningMarginSeconds": 900,
+  "contract": {
+    "rewardCycleMinimumReviewSeconds": 3600,
+    "automationWithdrawalMinimumReviewSeconds": 3600,
+    "binary": {
+      "bytes": 1142736,
+      "sha256": "bdc4ada6f96228fb50ca59a8d3146394c0d7f433680ee5d14a8c0e1111c18a53"
+    },
+    "programId": "ExUNAWehW776wp6Aw8noYkuGDMvgdHYKdk7jGm6PXghZ",
+    "verifiedCi": "https://github.com/roger-morrision/funded.app/actions/runs/46275538612"
+  },
+  "app": {
+    "path": "protocol-guard.js",
+    "gitLfSha256": "09e121c3d9d01b85f4891b687a01141b807f07d391b85621cb88eaf4dae52e5d"
+  },
+  "checks": {
+    "node": "24.22.3",
+    "focusedPassed": 3,
+    "failed": 0,
+    "rewardAndAutomationContractConstantsMatched": true,
+    "devnetDelayUnchanged": true,
+    "longerRequestedPayoutAtPreserved": true
+  },
+  "approvals": {
+    "reviewPeriodChoice": true,
+    "deployment": false,
+    "spending": false,
+    "activation": false
+  },
+  "remaining": "Independent/live release acceptance, authenticated archive/live28, whole-worker scale, custody/no-loss backup, final message and funding quote remain open."
+}

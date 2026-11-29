@@ -3,6 +3,14 @@
   "scope": "Current-source community opening/replay/history rejection coverage plus fail-closed security runner; local mocked fixtures, not full security audit or chain acceptance.",
   "files": [
     {
+      "path": "tests/protocol-review-delay.test.mjs",
+      "requiredTests": [
+        "owner-selected one-hour review agrees with the contract minimum",
+        "Mainnet reward planning enforces one hour plus its creation margin",
+        "Devnet planning keeps its original payout time without a review delay"
+      ]
+    },
+    {
       "path": "tests/security/holder-snapshot-worker.test.mjs",
       "requiredTests": [
         "independent holder observer preserves coverage while app and signing are absent",
