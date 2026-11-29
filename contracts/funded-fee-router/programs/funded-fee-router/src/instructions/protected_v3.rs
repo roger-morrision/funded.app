@@ -340,13 +340,14 @@ pub fn disburse_protected_mint_v3_handler(ctx: Context<DisburseProtectedMintV3>,
 }
 
 // New instruction: Configure the per-mint operations automation cap.
-// Only the creator (or authority with creator signature) can set this.
+// The current operator and this mint's creator must both authorize the cap.
 // A non-zero cap allows the automation operator to spend up to that amount
 // from category-1 (operations) without a live creator signature, subject to
 // the global daily cap and the AUTOMATION_WITHDRAWAL_REVIEW_DELAY_SECONDS.
 #[cfg(feature = "mainnet-v3-program")]
 #[derive(Accounts)]
 pub struct ConfigureOperationsAutomationCap<'info> {
+    pub authority: Signer<'info>,
     #[account(mut)] pub creator: Signer<'info>,
     #[account(seeds = [SEED], bump)] pub legacy_router: UncheckedAccount<'info>,
     #[account(mut, seeds = [MINT_POLICY_V3_SEED, mint.key().as_ref()], bump = policy.bump,
@@ -363,7 +364,7 @@ pub fn configure_operations_automation_cap(
 ) -> Result<()> {
     super::rotate::assert_current_router_authority(
         &ctx.accounts.legacy_router.to_account_info(),
-        &ctx.accounts.creator.key(),
+        &ctx.accounts.authority.key(),
         ctx.program_id,
     )?;
     ctx.accounts.policy.operations_automation_cap = cap_lamports;

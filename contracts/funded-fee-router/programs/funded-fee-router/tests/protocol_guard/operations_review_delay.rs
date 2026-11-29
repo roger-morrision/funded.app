@@ -46,6 +46,9 @@ fn operator_chosen_operations_withdrawal_waits_for_the_guardian_review_delay() {
         protocol_units: [2_000_000, 0, 0, 0, 0, 0], directed_units: [8_000_000, 0, 0],
     }, accounts::InitializeProtectedMintV3 { authority, creator, mint, legacy_router, router, policy, system_program });
     assert!(send(&mut f.svm, &creator_key, &[&creator_key, &coin], &[init]));
+    let grant = ix(instruction::ConfigureOperationsAutomationCap { cap_lamports: 150 },
+        accounts::ConfigureOperationsAutomationCap { authority, creator, legacy_router, policy, mint });
+    assert!(send(&mut f.svm, &operator, &[&operator, &creator_key], &[grant]));
     let claim_id = [201; 32];
     let claim = pda(&[funded_fee_router::MINT_CLAIM_V3_SEED, mint.as_ref(), &claim_id]);
     let mut settle = ix(instruction::SettleMintV3 { claim_id, expected_lamports: 1_000 },
@@ -161,4 +164,54 @@ fn creator_signed_operations_withdrawal_is_never_delayed() {
     // No time advance at all: the creator's own signature needs no review delay.
     assert!(send(&mut f.svm, &operator, &[&operator, &creator_key], &[pay]));
     assert_eq!(f.svm.get_balance(&recipient).unwrap(), 2_000_000 + amount);
+}
+
+#[test]
+fn operations_automation_cap_requires_the_current_operator_and_the_actual_creator() {
+    let mut f = fixture();
+    let operator = f.operator.insecure_clone();
+    let authority = operator.pubkey();
+    let creator_key = Keypair::new();
+    let creator = creator_key.pubkey();
+    let stranger = Keypair::new();
+    let coin = Keypair::new();
+    let mint = coin.pubkey();
+    assert_ne!(creator, authority);
+    for key in [&creator_key, &stranger] { f.svm.airdrop(&key.pubkey(), 50_000_000).unwrap(); }
+    let system_program = anchor_lang::system_program::ID;
+    let legacy_router = f.legacy_router;
+    let pda = |seeds: &[&[u8]]| Pubkey::find_program_address(seeds, &f.program_id).0;
+    let policy = pda(&[funded_fee_router::MINT_POLICY_V3_SEED, mint.as_ref()]);
+    let router = pda(&[funded_fee_router::MINT_ROUTER_V3_SEED, mint.as_ref()]);
+    let guard = configure(&f, f.owner.pubkey(), f.guardian.pubkey(), 100_000);
+    assert!(send(&mut f.svm, &f.owner, &[&f.owner], &[guard]));
+    let init = ix(instruction::InitializeProtectedMintV3 {
+        protocol_units: [2_000_000, 0, 0, 0, 0, 0], directed_units: [8_000_000, 0, 0],
+    }, accounts::InitializeProtectedMintV3 { authority, creator, mint, legacy_router, router, policy, system_program });
+    assert!(send(&mut f.svm, &creator_key, &[&creator_key, &coin], &[init]));
+    let configure_cap = |authority, creator| ix(instruction::ConfigureOperationsAutomationCap { cap_lamports: 150 },
+        accounts::ConfigureOperationsAutomationCap { authority, creator, legacy_router, policy, mint });
+    let original_policy = f.svm.get_account(&policy).unwrap();
+
+    let wrong_operator = configure_cap(stranger.pubkey(), creator);
+    assert!(!send(&mut f.svm, &stranger, &[&stranger, &creator_key], &[wrong_operator]));
+    assert_eq!(f.svm.get_account(&policy).unwrap(), original_policy);
+    let wrong_creator = configure_cap(authority, stranger.pubkey());
+    assert!(!send(&mut f.svm, &operator, &[&operator, &stranger], &[wrong_creator]));
+    assert_eq!(f.svm.get_account(&policy).unwrap(), original_policy);
+
+    let mut missing_operator_signature = configure_cap(authority, creator);
+    missing_operator_signature.accounts[0].is_signer = false;
+    assert!(!send(&mut f.svm, &creator_key, &[&creator_key], &[missing_operator_signature]));
+    assert_eq!(f.svm.get_account(&policy).unwrap(), original_policy);
+    let mut missing_creator_signature = configure_cap(authority, creator);
+    missing_creator_signature.accounts[1].is_signer = false;
+    assert!(!send(&mut f.svm, &operator, &[&operator], &[missing_creator_signature]));
+    assert_eq!(f.svm.get_account(&policy).unwrap(), original_policy);
+
+    assert!(send(&mut f.svm, &operator, &[&operator, &creator_key], &[configure_cap(authority, creator)]));
+    let saved = funded_fee_router::MintFeePolicyV3::try_deserialize(
+        &mut f.svm.get_account(&policy).unwrap().data.as_slice()).unwrap();
+    assert_eq!(saved.operations_automation_cap, 150);
+    assert_eq!(saved.operations_automation_withdrawn, 0);
 }
