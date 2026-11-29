@@ -127,7 +127,13 @@ fn validate_swap_token_account(account: &AccountInfo, mint: Pubkey, authority: P
 
 fn validate_pump_pool_schema(accounts: &[AccountInfo], base: Pubkey, quote: Pubkey,
     base_program: Pubkey, quote_program: Pubkey, pump: Pubkey) -> Result<()> {
-    require!(accounts.len() >= BUY_ACCOUNTS && accounts[0].owner == &pump,
+    let native = anchor_spl::token::spl_token::native_mint::id();
+    let valid_count = if base == native && quote != native {
+        (BUY_ACCOUNTS + 2..=BUY_ACCOUNTS + 4).contains(&accounts.len())
+    } else if quote == native && base != native {
+        accounts.len() == 23
+    } else { false };
+    require!(valid_count && accounts[0].owner == &pump,
         ErrorCode::InvalidMintBuybackV3);
     let pool = accounts[0].try_borrow_data()?;
     require!(pool.len() >= 245 && pool[..8] == [241,154,109,4,17,177,109,188]
@@ -153,8 +159,12 @@ fn validate_pump_pool_schema(accounts: &[AccountInfo], base: Pubkey, quote: Pubk
     let pda = |seed: &[u8]| Pubkey::find_program_address(&[seed], &pump).0;
     require!(accounts[2].key() == pda(b"global_config") && accounts[15].key() == pda(b"__event_authority"),
         ErrorCode::InvalidMintBuybackV3);
+    // Buy has 23 fixed metas (including fee config/program at 21/22),
+    // followed by optional market accounts and the final buyback recipient
+    // pair. Sell's fixed prefix is shorter, so that same pair is at 21/22.
     // PumpSwap checks recipient membership in its current fee configuration.
-    for (owner, account) in [(9,10), (18,17), (21,22)] {
+    let buyback_owner = accounts.len() - 2;
+    for (owner, account) in [(9,10), (18,17), (buyback_owner,buyback_owner + 1)] {
         let ata = anchor_spl::associated_token::get_associated_token_address_with_program_id(accounts[owner].key, &quote, &quote_program);
         require!(accounts[account].key() == ata && accounts[owner].key() != accounts[1].key(), ErrorCode::InvalidMintBuybackV3);
     }
@@ -392,7 +402,8 @@ mod pool_schema_tests {
         bytes[75..107].copy_from_slice(&quote.to_bytes());
         bytes[139..171].copy_from_slice(&pool_base.to_bytes());
         bytes[171..203].copy_from_slice(&pool_quote.to_bytes());
-        let mut accounts: Vec<_> = (0..BUY_ACCOUNTS)
+        let count = if sell { 23 } else { BUY_ACCOUNTS + 2 };
+        let mut accounts: Vec<_> = (0..count)
             .map(|_| info(Pubkey::new_unique(), System::id(), vec![])).collect();
         accounts[0] = info(pool_key, pump, bytes);
         accounts[1] = info(user, System::id(), vec![]);
@@ -404,7 +415,7 @@ mod pool_schema_tests {
         accounts[11] = info(base_program, System::id(), vec![]);
         accounts[12] = info(quote_program, System::id(), vec![]);
         accounts[15] = info(Pubkey::find_program_address(&[b"__event_authority"], &pump).0, pump, vec![]);
-        for (owner, account) in [(9,10), (18,17), (21,22)] {
+        for (owner, account) in [(9,10), (18,17), (count - 2,count - 1)] {
             let recipient = if owner == 18 {
                 Pubkey::find_program_address(&[b"creator_vault", Pubkey::default().as_ref()], &pump).0
             } else { Pubkey::new_unique() };
@@ -429,6 +440,40 @@ mod pool_schema_tests {
         for sell in [false, true] {
             fixture(sell, anchor_spl::token::ID).validate().unwrap();
         }
+    }
+
+    #[test]
+    fn buy_fee_tail_follows_fixed_fee_accounts_and_optional_pool_v2() {
+        let mut f = fixture(false, anchor_spl::token::ID);
+        assert_eq!(f.accounts.len(), 25);
+        f.validate().unwrap(); // Fixed 21/22 are not recipient/ATA metas.
+        set_coin_creator(&mut f, Pubkey::new_unique());
+        let pool_v2 = Pubkey::find_program_address(&[b"pool-v2", f.base.as_ref()], &f.pump).0;
+        let mut extra = info(pool_v2, f.pump, vec![]);
+        extra.is_writable = false;
+        f.accounts.insert(BUY_ACCOUNTS, extra);
+        assert_eq!(f.accounts.len(), 26);
+        f.validate().unwrap();
+    }
+
+    #[test]
+    fn buyback_tail_and_direction_specific_account_counts_cannot_be_substituted() {
+        for sell in [false, true] {
+            let mut f = fixture(sell, anchor_spl::token::ID);
+            let last = f.accounts.len() - 1;
+            f.accounts[last] = info(Pubkey::new_unique(), f.quote_program, vec![]);
+            assert!(f.validate().is_err());
+        }
+        let mut buy = fixture(false, anchor_spl::token::ID);
+        buy.accounts.truncate(23); // Sell's count cannot stand in for buy.
+        assert!(buy.validate().is_err());
+        let mut buy = fixture(false, anchor_spl::token::ID);
+        for _ in 0..3 { buy.accounts.insert(BUY_ACCOUNTS, info(Pubkey::new_unique(), System::id(), vec![])); }
+        assert_eq!(buy.accounts.len(), 28);
+        assert!(buy.validate().is_err());
+        let mut sell = fixture(true, anchor_spl::token::ID);
+        sell.accounts.push(info(Pubkey::new_unique(), System::id(), vec![]));
+        assert!(sell.validate().is_err());
     }
 
     #[test]

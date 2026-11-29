@@ -71,7 +71,7 @@ fn expected_ata(mint: &Pubkey, owner: &Pubkey, token_program: &Pubkey) -> Pubkey
         owner, mint, token_program)
 }
 
-fn require_pool_token_account(account: &AccountInfo, mint: Pubkey, owner: Pubkey,
+pub(super) fn require_pool_token_account(account: &AccountInfo, mint: Pubkey, owner: Pubkey,
     token_program: Pubkey, allow_uncreated: bool) -> Result<()> {
     require!(token_program == anchor_spl::token::ID || token_program == anchor_spl::token_2022::ID,
         ErrorCode::InvalidMintBuybackV3);
@@ -92,17 +92,13 @@ fn require_pool_token_account(account: &AccountInfo, mint: Pubkey, owner: Pubkey
     Ok(())
 }
 
-// Full PumpSwap pool/global-config/fee-recipient/event-authority account
-// schema for the 23-account buy/sell IDL layout, shared with the identical
-// validation already relied on in token_convert_v3.rs's validate_pump_pool_schema
-// for the same program. Pins every index that function pins, closing the gap
-// left by only checking a subset: 2 (global_config), 7/8 (pool's own base and
-// quote token accounts, cross-checked against the pool's stored addresses),
-// 9/10, 18/17 and 21/22 (fee-recipient owner/ATA pairs), 15 (event authority).
-// Index 19 is left unpinned, matching the same pre-existing, already-reviewed
-// gap in validate_pump_pool_schema; its exact role was not determinable here
-// without PumpSwap's IDL available in this environment.
-fn require_pump_pool_schema(accounts: &[AccountInfo], base: Pubkey, native: Pubkey, pump: Pubkey) -> Result<()> {
+// The buy IDL has 23 fixed accounts, including volume accounts at 19/20 and
+// fee config/program at 21/22. Optional market accounts follow; the SDK always
+// appends its buyback fee recipient and ATA last. Sell has a different layout.
+// PumpSwap validates its own volume and fee-config accounts during the CPI.
+pub(super) fn require_pump_pool_schema(accounts: &[AccountInfo], base: Pubkey, native: Pubkey, pump: Pubkey) -> Result<()> {
+    require!((BUY_ACCOUNTS + 2..=BUY_ACCOUNTS + 4).contains(&accounts.len())
+        && accounts[0].owner == &pump, ErrorCode::InvalidMintBuybackV3);
     let pool_data = accounts[0].try_borrow_data()?;
     require!(pool_data.len() >= 245 && pool_data[..8] == [241,154,109,4,17,177,109,188]
         && pool_data[43..75] == base.to_bytes() && pool_data[75..107] == native.to_bytes()
@@ -121,7 +117,7 @@ fn require_pump_pool_schema(accounts: &[AccountInfo], base: Pubkey, native: Pubk
     let pda = |seed: &[u8]| Pubkey::find_program_address(&[seed], &pump).0;
     require!(accounts[2].key() == pda(b"global_config") && accounts[15].key() == pda(b"__event_authority"),
         ErrorCode::InvalidMintBuybackV3);
-    for (owner, account) in [(9,10), (18,17), (21,22)] {
+    for (owner, account) in [(9,10), (18,17), (accounts.len()-2,accounts.len()-1)] {
         let ata = anchor_spl::associated_token::get_associated_token_address_with_program_id(accounts[owner].key, &native, &spl);
         require!(accounts[account].key() == ata && accounts[owner].key() != accounts[1].key(), ErrorCode::InvalidMintBuybackV3);
     }
@@ -380,7 +376,7 @@ mod pump_pool_schema_tests {
             Box::leak(Box::new(owner)), false)
     }
 
-    // Builds a minimal, otherwise-valid 23-account PumpSwap buy/sell account
+    // Builds a minimal, otherwise-valid 25-account PumpSwap buy account
     // list so a single index can be corrupted per test, isolating exactly
     // which check catches it.
     fn valid_accounts(base: Pubkey, native: Pubkey, pump: Pubkey) -> Vec<AccountInfo<'static>> {
@@ -403,7 +399,7 @@ mod pump_pool_schema_tests {
         let spl_account = |mint: Pubkey, owner: Pubkey| { let mut data = vec![0u8; 165]; data[..32].copy_from_slice(&mint.to_bytes()); data[32..64].copy_from_slice(&owner.to_bytes()); data[108] = 1; data };
         let global_config = Pubkey::find_program_address(&[b"global_config"], &pump).0;
         let event_authority = Pubkey::find_program_address(&[b"__event_authority"], &pump).0;
-        let mut accounts: Vec<_> = (0..23).map(|_| info(Pubkey::new_unique(), System::id(), vec![])).collect();
+        let mut accounts: Vec<_> = (0..25).map(|_| info(Pubkey::new_unique(), System::id(), vec![])).collect();
         accounts[0] = info(pool_key, pump, pool_data);
         accounts[1] = info(vault_key, System::id(), vec![]);
         accounts[2] = info(global_config, pump, vec![]);
@@ -416,8 +412,8 @@ mod pump_pool_schema_tests {
         accounts[15] = info(event_authority, pump, vec![]);
         accounts[18] = info(fee_2, System::id(), vec![]);
         accounts[17] = info(ata(&fee_2), spl, vec![]);
-        accounts[21] = info(fee_3, System::id(), vec![]);
-        accounts[22] = info(ata(&fee_3), spl, vec![]);
+        accounts[23] = info(fee_3, System::id(), vec![]);
+        accounts[24] = info(ata(&fee_3), spl, vec![]);
         accounts
     }
 
@@ -426,6 +422,20 @@ mod pump_pool_schema_tests {
         let base = Pubkey::new_unique(); let native = Pubkey::new_unique(); let pump = Pubkey::new_unique();
         let accounts = valid_accounts(base, native, pump);
         require_pump_pool_schema(&accounts, base, native, pump).expect("valid schema should pass");
+    }
+
+    #[test]
+    fn buyback_fee_pair_stays_last_after_optional_market_accounts() {
+        let base = Pubkey::new_unique(); let native = Pubkey::new_unique(); let pump = Pubkey::new_unique();
+        let mut accounts = valid_accounts(base, native, pump);
+        for _ in 0..2 {
+            accounts.insert(23, info(Pubkey::new_unique(), System::id(), vec![]));
+            require_pump_pool_schema(&accounts, base, native, pump).expect("optional market meta precedes fee pair");
+        }
+        let last = accounts.len()-1;
+        accounts[last] = info(Pubkey::new_unique(), anchor_spl::token::ID, vec![]);
+        require_pump_pool_schema(&accounts, base, native, pump).expect_err("last fee ATA must be canonical");
+        require_pump_pool_schema(&accounts[..23], base, native, pump).expect_err("buy cannot use sell-sized tail");
     }
 
     #[test]
@@ -516,13 +526,10 @@ mod pump_pool_schema_tests {
         require_pump_pool_schema(&accounts, base, native, pump).expect_err("substituted event authority must be rejected");
     }
 
-    // Documents, rather than hides, the one index this schema check does not
-    // pin (matching the pre-existing gap already accepted in
-    // token_convert_v3.rs's validate_pump_pool_schema): a substitution here
-    // passes this function. Its real role could not be determined with
-    // confidence without PumpSwap's IDL available in this environment.
+    // The global volume accumulator is validated by PumpSwap's buy CPI;
+    // this pool/custody schema must not confuse it with a fee recipient.
     #[test]
-    fn index_19_remains_an_accepted_pre_existing_gap() {
+    fn global_volume_account_is_left_to_pump_swap_cpi_validation() {
         let base = Pubkey::new_unique(); let native = Pubkey::new_unique(); let pump = Pubkey::new_unique();
         let mut accounts = valid_accounts(base, native, pump);
         accounts[19] = info(Pubkey::new_unique(), System::id(), vec![]);

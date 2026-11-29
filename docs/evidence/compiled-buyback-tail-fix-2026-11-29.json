@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "status": "source-fix-awaiting-compiled-retest",
+  "parentRevision": "6d657af66a465a7c4b2dd1fa0327c11fb4bb093c",
+  "failedCi": "https://github.com/roger-morrision/funded.app/actions/runs/46258964497",
+  "log": "tmp/contract-ci-6d657af6-20261129.log",
+  "logSha256": "19d5a8989b4b47abcce5c82a48c53c06cc78c03be13ee992be513ce83f32c045",
+  "previousVerifiedScope": {
+    "securityPassed": 127,
+    "securityRequiredPassed": 118,
+    "poolAndCarryHostTests": "passed both profiles",
+    "compiledConsentTest": "operations_automation_cap_requires_the_current_operator_and_the_actual_creator passed",
+    "compiledRoundingTest": "paired_tiny_claims_retain_dust_release_catchup_and_reject_transfer_fees_atomically passed",
+    "candidateIdentityGates": "passed for previous2cd6 artifacts"
+  },
+  "failure": {
+    "tests": [
+      "real_dex_purchase_burn_replay_and_custody",
+      "agency_real_dex_purchase_burn_replay_and_custody",
+      "donated_accounts_cannot_block_protected_buybacks",
+      "donated_accounts_cannot_block_agency_buybacks"
+    ],
+    "passed": 0,
+    "failed": 4,
+    "error": "InvalidMintBuybackV3 /6034",
+    "sourceLocations": [
+      "buyback_v3.rs:126 at6d657af6",
+      "agency_buyback_v3.rs:91/99 at6d657af6"
+    ],
+    "cause": "Buy validation treated fixed buy fee-config/program metas21/22 as the sell buyback fee pair. Agency additionally retained the old classic-only, zero-creator duplicate validator."
+  },
+  "sdk": {
+    "version": "1.20.0",
+    "buyFixedAccounts": 23,
+    "sellFixedAccounts": 21,
+    "buybackFeePair": "last two metas after optional market metas",
+    "source": "Installed official pump-swap-sdk dist/esm/index.js IDL and remainingAccounts construction"
+  },
+  "correction": [
+    "Read buyback fee recipient/ATA from final two metas, retaining buy25..27 and sell23 geometry.",
+    "Use one shared protected/agency buy validator, including Token-2022 and first-use ATA handling.",
+    "Revalidate agency base and WSOL accounts after idempotent creation.",
+    "Add optional-tail/count and redirected-fee-ATA regressions.",
+    "Allow all three financial CPI families to execute independently; the final gate still requires all three outcomes to succeed."
+  ],
+  "localChecks": {
+    "diffCheck": "passed",
+    "boundedCrossReview": "no additional caller/mint/visibility mismatch found",
+    "rustExecution": "pending on changed source"
+  },
+  "previousCandidateIsNotNewSourceAcceptance": true,
+  "independentProductionReview": false,
+  "liveFinancialAcceptance": false,
+  "mainnetActivationAuthorized": false,
+  "mainnetTransactionsSigned": 0,
+  "mainnetTransactionsSubmitted": 0,
+  "reviewPeriodChoice": "pending, unchanged"
+}
