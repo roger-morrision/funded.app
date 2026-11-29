@@ -83,6 +83,23 @@ for(const mode of [{}, {catchup:true}, {legacy:true}, {agency:false}])test('fina
   assert.deepEqual(await loadFinalizedPairedBonusSettlement(f.input),p);
 });
 
+function addSponsor(f,payer=key(99)){
+  f.tx.transaction.message.staticAccountKeys.unshift(payer);
+  f.tx.transaction.message.header.numRequiredSignatures=2;
+  for(const ix of f.tx.transaction.message.compiledInstructions){ix.programIdIndex++;ix.accountKeyIndexes=ix.accountKeyIndexes.map(i=>i+1);}
+  for(const row of [...f.tx.meta.preTokenBalances,...f.tx.meta.postTokenBalances])row.accountIndex++;
+  return payer;
+}
+
+test('generic paired proof accepts a separate signed sponsor and trusted callers can pin its payer',async()=>{
+  const f=proofFixture({catchup:true}),payer=addSponsor(f);
+  assert.equal((await loadFinalizedPairedBonusSettlement(f.input)).balanceDeltaVerified,true);
+  assert.equal((await loadFinalizedPairedBonusSettlement({...f.input,feePayer:payer})).balanceDeltaVerified,true);
+  await assert.rejects(()=>loadFinalizedPairedBonusSettlement({...f.input,feePayer:f.input.authority}),/fee payer differs/);
+  f.tx.transaction.message.header.numRequiredSignatures=1;
+  await assert.rejects(()=>loadFinalizedPairedBonusSettlement({...f.input,feePayer:payer}),/authority did not sign/);
+});
+
 for(const mutation of ['gross','zero','receipt','credit','router','owner','payer','remainder','duplicate'])test('finalized carry proof refuses changed '+mutation,async()=>{
   const f=proofFixture({catchup:true});
   if(mutation==='gross')f.tx.transaction.message.compiledInstructions[0].data.writeBigUInt64LE(2n,40);
@@ -94,9 +111,7 @@ for(const mutation of ['gross','zero','receipt','credit','router','owner','payer
   if(mutation==='router')f.tx.meta.postTokenBalances[0].uiTokenAmount.amount='4';
   if(mutation==='owner')f.tx.meta.postTokenBalances[1].owner=String(key(99));
   if(mutation==='payer'){
-    f.tx.transaction.message.staticAccountKeys.unshift(key(99));f.tx.transaction.message.header.numRequiredSignatures=2;
-    for(const ix of f.tx.transaction.message.compiledInstructions){ix.programIdIndex++;ix.accountKeyIndexes=ix.accountKeyIndexes.map(i=>i+1);}
-    for(const row of [...f.tx.meta.preTokenBalances,...f.tx.meta.postTokenBalances])row.accountIndex++;
+    addSponsor(f);f.input.feePayer=f.input.authority;
   }
   if(mutation==='remainder')f.ledger.writeBigUInt64LE(1n,233);
   if(mutation==='duplicate')f.tx.meta.postTokenBalances.push(structuredClone(f.tx.meta.postTokenBalances[1]));

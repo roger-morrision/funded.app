@@ -119,7 +119,7 @@ export async function collectAndSettleTokenFees({ connection, programId, keeper,
     ||finalizedLedger.carry.remainder.some((n,i)=>n!==carried.remainder[i])))
     throw Error(`Finalized token settlement ${result.settleSignature} lacks the exact carry allocation.`);
   const proof=await loadFinalizedPairedBonusSettlement({connection,signature:result.settleSignature,programId:program,
-    mint:coin,quoteMint:quote,authority:keeper.publicKey,agency});
+    mint:coin,quoteMint:quote,authority:keeper.publicKey,feePayer:keeper.publicKey,agency});
   result.allocated=proof.allocatedQuoteRaw;
   if(carried)result.deferred=String(carried.dust);
   result.settled = String(amount);

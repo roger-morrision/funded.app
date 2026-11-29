@@ -195,6 +195,7 @@
         "finalized paired proof binds exact custody and claim with {\"catchup\":true}",
         "finalized paired proof binds exact custody and claim with {\"legacy\":true}",
         "finalized paired proof binds exact custody and claim with {\"agency\":false}",
+        "generic paired proof accepts a separate signed sponsor and trusted callers can pin its payer",
         "finalized carry proof refuses changed gross",
         "finalized carry proof refuses changed zero",
         "finalized carry proof refuses changed receipt",

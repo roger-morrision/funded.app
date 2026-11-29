@@ -12,7 +12,7 @@ const quantity = value => /^(0|[1-9]\d*)$/.test(String(value)) ? BigInt(value) :
 // category vault. Rebuild the exact settlement instruction and match its token
 // balance delta before a paired source can contribute to a bonus window.
 export async function loadFinalizedPairedBonusSettlement({ connection, signature, programId,
-  mint, quoteMint, authority, agency = true, transaction:providedTransaction }) {
+  mint, quoteMint, authority, feePayer, agency = true, transaction:providedTransaction }) {
   const transaction = providedTransaction || await connection.getTransaction(signature,
     { commitment:'finalized', maxSupportedTransactionVersion:0 });
   if (!transaction || transaction.meta?.err !== null || !Number.isSafeInteger(transaction.slot)
@@ -34,9 +34,10 @@ export async function loadFinalizedPairedBonusSettlement({ connection, signature
     if(amount===0n)throw Error('Paired bonus settlement amount must be positive.');
     const accountKeys = (ix.accounts || ix.accountKeyIndexes || []).map(index => keys[index]);
     const signer=accountKeys[0];
-    if (!signers.includes(signer) || staticKeys[0]!==signer
-      || authority && signer!==new PublicKey(authority).toBase58())
+    if (!signers.includes(signer) || authority && signer!==new PublicKey(authority).toBase58())
       throw new Error('Paired bonus settlement authority did not sign.');
+    if(feePayer&&staticKeys[0]!==new PublicKey(feePayer).toBase58())
+      throw Error('Paired bonus settlement fee payer differs from the trusted request.');
     const quoteAccount = await connection.getAccountInfo(new PublicKey(quoteMint), 'finalized');
     if (!quoteAccount) throw new Error('Paired bonus quote mint is unavailable.');
     const expected = buildTokenSettlementInstruction({ programId, mint, quoteMint,
