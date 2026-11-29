@@ -17,6 +17,8 @@ export function prepareMainnetConfig(plan,template,{root=process.cwd(),outputFil
     ||plan.mainnetActivationAuthorized!==false||plan.deploymentMode!=='fresh-isolated-mainnet'
     ||plan.copyDevnetFinancialState!==false||plan.reuseDevnetSigners!==false)
     throw Error('An isolated Mainnet preparation plan with activation disabled is required.');
+  if(plan.birdeyeApiKey||plan.rpcPool?.some(url=>/[?&](?:api[-_]?key|token)=/i.test(String(url))))
+    throw Error('Provider credentials must use secret-file references, not deployment-plan values.');
   assertMainnetStagingPolicy(template);
   if(template.SOLANA_CLUSTER!=='mainnet-beta'||template.VITE_SOLANA_CLUSTER!=='mainnet-beta')
     throw Error('The template must explicitly select Mainnet for server and browser.');

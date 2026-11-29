@@ -41,6 +41,16 @@ test('Mainnet preparation rejects activation, signer settings, credentials and m
   for(const changed of [{FUNDED_V3_LAUNCH_ENABLED:'true'},{FUNDED_ADMIN_TRADE_FEE_SIGNER_FILE:'key.json'},
     {PINATA_JWT:'credential-fixture'},{SOLANA_CLUSTER:'devnet'},{NODE_OPTIONS:'--import hook.mjs'}])
     assert.throws(()=>prepare(plan,{...template,...changed}));
+  for(const changed of [{birdeyeApiKey:'credential-fixture'},
+    {rpcPool:['https://rpc.example.test/?api-key=credential-fixture']}])
+    assert.throws(()=>prepare({...plan,...changed}),/secret-file references/);
+});
+
+test('tracked Mainnet deployment plan contains references rather than provider credentials',()=>{
+  assert.equal(Object.hasOwn(plan,'birdeyeApiKey'),false);
+  assert.equal(Object.hasOwn(plan,'rpcPool'),false);
+  assert.match(plan.productionRpcSecretPath,/^\.secrets\//);
+  assert.equal(template.BIRDEYE_API_KEY_FILE,'');
 });
 
 test('Mainnet loader resolves metadata references and never reads the deployment payer key',()=>{
