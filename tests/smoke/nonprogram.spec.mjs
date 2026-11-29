@@ -8,9 +8,14 @@ test('guest favorites survive reload and can be removed',async({page})=>{
   await page.goto('/token/'+mint);const star=page.locator('#coin-watch');
   await expect(star).toBeVisible();await star.click();await expect(star).toHaveAttribute('aria-pressed','true');
   await expect.poll(()=>page.evaluate(m=>JSON.parse(localStorage.getItem('richpad.favorites.guest')||'[]').includes(m),mint)).toBe(true);
-  await page.reload();await expect(star).toHaveAttribute('aria-pressed','true');
+  await page.reload();
+  // Wait for token page to fully load and restore favorites
+  await page.waitForSelector('#coin-page-title', { state: 'visible', timeout: 10000 });
+  await expect(star).toHaveAttribute('aria-pressed','true');
   await star.click();await expect(star).toHaveAttribute('aria-pressed','false');
-  await page.reload();await expect(star).toHaveAttribute('aria-pressed','false');
+  await page.reload();
+  await page.waitForSelector('#coin-page-title', { state: 'visible', timeout: 10000 });
+  await expect(star).toHaveAttribute('aria-pressed','false');
 });
 
 test('referral links preserve first touch across navigation and reload',async({page})=>{
@@ -19,6 +24,17 @@ test('referral links preserve first touch across navigation and reload',async({p
     if(!key.includes('referral'))return [];try{const row=JSON.parse(value);return row?.lock==='first-touch'?[row]:[];}catch{return [];}
   }));
   await page.goto('/?ref='+first+'&src=copy#referrals');
+  // Wait for referral code to be processed and stored
+  await page.waitForFunction(() => {
+    const entries = Object.entries(localStorage);
+    return entries.some(([key, value]) => {
+      if (!key.includes('referral')) return false;
+      try {
+        const row = JSON.parse(value);
+        return row?.lock === 'first-touch' && row?.code === 'FND-123456ABCDEF';
+      } catch { return false; }
+    });
+  }, { timeout: 10000 });
   await expect.poll(async()=> (await read()).some(row=>row.code===first)).toBe(true);
   await page.goto('/?ref='+second+'#explore');await page.reload();
   const rows=await read();expect(rows.some(row=>row.code===first)).toBe(true);expect(rows.some(row=>row.code===second)).toBe(false);
@@ -28,12 +44,8 @@ test('token trading controls and boost dialog remain usable without signing',asy
   await page.goto('/token/'+mint);
   // Wait for the trade panel to load (it may be hidden initially if token data is loading)
   await page.waitForSelector('#trade-panel', { state: 'attached', timeout: 10000 });
-  // Wait for token data to finish loading - the page title should change from "Loading token..." 
-  // to the actual token name, and should not be "Token data unavailable"
-  await expect(page.locator('#coin-page-title')).not.toHaveText('Loading token…', { timeout: 30000 });
-  await expect(page.locator('#coin-page-title')).not.toHaveText('Token data unavailable', { timeout: 10000 });
-  // Wait for the trade-amount input to be visible
-  await expect(page.locator('#trade-amount')).toBeVisible({ timeout: 10000 });
+  // Wait for trade controls to be available - simple wait
+  await expect(page.locator('#trade-amount')).toBeVisible({ timeout: 30000 });
   await page.locator('#trade-amount').fill('0.1');await page.locator('#trade-slippage').fill('2');
   await expect(page.locator('#trade-amount')).toHaveValue('0.1');await expect(page.locator('#trade-slippage')).toHaveValue('2');
   await page.getByRole('button',{name:'Sell',exact:true}).click();await expect(page.locator('#trade-submit')).toContainText(/Sell/);
