@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "status": "expected-reproduction-awaiting-clean-ci-and-independent-review",
+  "status": "historical-reproduction-passed-buyback-tail-correction-required",
   "deployEligible": false,
   "artifactProducer": {
     "sourceRevision": "53710a9366f05cdfde07f9840c8998011d2b4028",
@@ -19,9 +19,9 @@
       "contracts/funded-fee-router/programs/funded-fee-router/tests/cpi_buyback.rs",
       "contracts/funded-fee-router/programs/funded-fee-router/tests/rich_assets.rs"
     ],
-    "fullSourceReproductionPending": true
+    "fullSourceReproductionPending": false
   },
-  "qualification": "These are expected byte identities for a test-only successor, not an attestation that the target has already been built. CI must reproduce the clean target, pass compiled financial tests and retain actual full source provenance. No independent release review is inferred.",
+  "qualification": "Clean CI6d657af6 reproduced the expected production/variant byte identities and passed security plus compiled rounding/consent tests. Four compiled buyback tests failed. Source correction97e441e3 supersedes this candidate and needs fresh binary pins and retest; no independent release acceptance is inferred.",
   "production": {
     "bytes": 1143448,
     "sha256": "2cd6addff310c1ca26a4a10418e065d5e57d0b2c2d9d214b58976e37425ba65d"
@@ -77,5 +77,23 @@
     "existingSignerReferencesRead": false,
     "identityBoundSignerReferenceValidation": "pending"
   },
-  "localVariantPinChecks": "All3variant byte/hash checks passed against retained artifacts; runtime commitment unchanged. Full clean-source reproduction remains pending."
+  "localVariantPinChecks": "All3variant byte/hash checks passed against retained artifacts; runtime commitment unchanged. Full clean-source reproduction remains pending.",
+  "reproducedByCi": {
+    "sourceRevision": "6d657af66a465a7c4b2dd1fa0327c11fb4bb093c",
+    "run": "https://github.com/roger-morrision/funded.app/actions/runs/46258964497",
+    "productionIdentity": "passed",
+    "variantIdentities": "all3passed",
+    "security": "127/127passed",
+    "compiledRoundingAndConsent": "passed",
+    "compiledBuybacks": "4failed; see compiled-buyback-tail-fix evidence",
+    "independentReview": false,
+    "releaseAccepted": false
+  },
+  "supersedingSourceCorrection": {
+    "commit": "97e441e35ac904feb6d02ab8769266c101f3ebd3",
+    "evidence": "docs/evidence/compiled-buyback-tail-fix-2026-11-29.json",
+    "ci": "https://github.com/roger-morrision/funded.app/actions/runs/46263712246",
+    "newBinaryPinsRequired": true
+  },
+  "initialQualification": "These are expected byte identities for a test-only successor, not an attestation that the target has already been built. CI must reproduce the clean target, pass compiled financial tests and retain actual full source provenance. No independent release review is inferred."
 }
