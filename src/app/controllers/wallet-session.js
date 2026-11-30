@@ -262,11 +262,12 @@ export function createWalletSessionController(appState) {
   // app-source-end
 
   // app-source: 596
-  function activateWallet(provider, message = 'Wallet connected', { interactiveSignIn = false } = {}){
+  function activateWallet(provider, message = 'Wallet connected', { interactiveSignIn = true } = {}){
     if (appState.APP_MAINNET_READ_ONLY || READ_ONLY_PREVIEW) return;
     const address = appState.walletAddress(provider);
     if (!address) throw new Error('Wallet did not provide an account address.');
     const signIn = () => {
+      if (provider.readOnly || typeof provider.signMessage !== 'function') return;
       const session = appState.captureWalletSession();
       void appState.ensureReferralSession(session, { interactive: true })
         .then(() => { if (appState.isWalletSessionCurrent(session)) void appState.refreshReferralClaims(); })

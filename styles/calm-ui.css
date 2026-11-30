@@ -1,6 +1,6 @@
 /* Calm UI layer, loaded last.
-   1. Amber (--fv-accent) is reserved for the main action on a page (Buy, Connect,
-      the filled primary button). Price moves use green/red, labels grey, and
+   1. Amber (--fv-accent) marks the main action on a page (Buy, Connect,
+      the filled primary button); saved favorites use gold. Price moves use green/red, labels grey, and
       status chips a soft neutral.
    2. Monospace is for numbers only. Labels are small sentence-case UI text.
    3. The token header is one card; the stat row and About panel inside it use
@@ -10,6 +10,7 @@
   --calm-link: #f5c451;
   --calm-selected-bg: var(--fv-surface-raised, #182233);
   --calm-selected-border: #3b4a60;
+  --favorite-selected: #f5c451;
   --calm-chip-bg: #ffffff0d;
   --calm-chip-border: #ffffff1a;
   --calm-chip-text: var(--fv-text-muted, #a8b2bc);
@@ -123,6 +124,16 @@ html body #main-content#main-content :is(
   border-color: var(--calm-selected-border);
   background: var(--calm-selected-bg);
   color: var(--fv-text);
+}
+/* Saved stars share one gold state. Override Home's important neutral selected
+   button color as well as table actions, including hovered/focused favorites. */
+html body #main-content#main-content :is(.watch-button, .token-card-action-watch, .top100-watch, #coin-watch):is(.active, [aria-pressed="true"]) {
+  color: var(--favorite-selected) !important;
+}
+html body #main-content#main-content :is(.watch-button, .token-card-action-watch, .top100-watch, #coin-watch):is(.active, [aria-pressed="true"]) svg {
+  color: inherit;
+  fill: currentColor;
+  stroke: currentColor;
 }
 html body #main-content#main-content .ui-tabs [role="tab"][aria-selected="true"] {
   border-color: var(--calm-selected-border);
