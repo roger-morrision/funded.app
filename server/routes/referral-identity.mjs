@@ -39,7 +39,8 @@ export function createReferralIdentityRoutes({
       res.setHeader('cache-control', 'no-store');
       const expiresAt = Number.isFinite(session?.expiresAt) ? session.expiresAt
         : Number.isFinite(session?.createdAt) ? session.createdAt + REFERRAL_SESSION_SECONDS * 1000 : undefined;
-      return session?.wallet ? json(res, 200, { authenticated:true, wallet:session.wallet, ...(expiresAt ? { expiresAt } : {}) }) : json(res, 401, { error:'Sign in with your connected wallet.' });
+      // Status probes are also used while signed out; that is a normal state.
+      return session?.wallet ? json(res, 200, { authenticated:true, wallet:session.wallet, ...(expiresAt ? { expiresAt } : {}) }) : json(res, 200, { authenticated:false });
     }
     if (req.method === 'POST' && url.pathname === '/api/referrals/session/prepare') {
       if (!allowedAuthOrigin(req, process.env.CORS_ORIGIN)) return json(res, 403, { error:'Start referral access from the app origin.' });

@@ -1,8 +1,9 @@
+import {publishLiveTrade} from './live/invalidation.mjs';
 // A trade is a wake-up hint, never an entitlement, settlement or payment proof.
 // The durable revision lets independent workers recover missed notifications.
 export const TRADE_WAKE_VERSION = 'finalized-trade-wakeup-v1';
 export async function recordTradeWake(store, trade, now = Date.now()) {
-  return store.transaction(state => {
+  const result=await store.transaction(state => {
     const ledger = state.tradeFinancialWake ||= { version:TRADE_WAKE_VERSION, revision:0, events:{} };
     const key = `${trade.signature}:${trade.mint}`;
     if (ledger.events[key]) return { recorded:false, revision:ledger.revision };
@@ -16,6 +17,8 @@ export async function recordTradeWake(store, trade, now = Date.now()) {
     ledger.updatedAt = new Date(now).toISOString();
     return { recorded:true, revision:ledger.revision };
   });
+  if(result.recorded)publishLiveTrade(trade.mint);
+  return result;
 }
 
 export function tradeWakeStatus(state) {

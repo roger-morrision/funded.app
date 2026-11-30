@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-11-29T03:51:51Z",
+  "scope": "Fresh checks of the current working tree and public chain state. Historical audit results were not used as acceptance evidence.",
+  "sourceHead": "5ac127174cb9666ce124123ea7346d5042264597",
+  "workingTreeClean": false,
+  "readyForMainnet": false,
+  "changesInThisRun": [
+    "Replaced two shared token-decoder Node crypto calls with independently calculated Anchor discriminator bytes so the browser bundle does not externalize node:crypto.",
+    "Made local developer-wallet smoke tests require a real local Devnet API instead of treating Vite's HTML fallback as a passing launch check.",
+    "Excluded generated Playwright output from source-size checks, Git status, and the Docker build context.",
+    "Changed V3 buyback readiness failures to return retryable HTTP 503 for unavailable RPC verification while retaining HTTP 409 for policy mismatch.",
+    "Added buyback request-stage error context and per-source timeout backoff so one uncertain attempt does not stop later candidates in the cycle."
+  ],
+  "builds": {
+    "devnetFrontend": "passed",
+    "mainnetReviewFrontend": "passed",
+    "mainnetReviewNodeCryptoWarningAfterFix": false,
+    "sourceSyntax": "1331 JavaScript files passed",
+    "sourceSize": "1610 maintained code files passed"
+  },
+  "freshTests": {
+    "node24Allocation": { "passed": 17, "failed": 0 },
+    "directTokenDiscriminatorChecks": { "validAccounts": 2, "tamperedAccountsRejected": 2 },
+    "node24ProductionBrowserEnvironment": { "passed": 4, "failed": 0 },
+    "node24ApiStartupAndShutdown": { "passed": 8, "failed": 0 },
+    "node24BuybackReadiness": { "passed": 2, "failed": 0 },
+    "node24SecurityUnit": {
+      "passed": 120,
+      "failed": 1,
+      "failure": "The production conversion runtime test could not load the required hash-pinned public review ELF."
+    },
+    "node24ProductionIntegration": {
+      "passedRequiredCases": 41,
+      "requiredCases": 173,
+      "status": "blocked by the unavailable review ELF; this is not a financial-flow pass"
+    },
+    "publicDevnetBrowser": {
+      "passed": 73,
+      "skipped": 8,
+      "failed": 1,
+      "failure": "Cloudflare returned HTTP 502 for the HTML document during an outage-navigation test.",
+      "isolatedFailureRerun": "passed",
+      "qualification": "Read-only page and mocked outage coverage; no wallet signing or new chain state."
+    },
+    "localDeveloperWalletBrowser": {
+      "skipped": 4,
+      "reason": "The local Vite port returned HTML for /api/health; no local Devnet API was available for that test."
+    }
+  },
+  "freshReadOnlyChain": {
+    "devnet": {
+      "genesisHash": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+      "appBuild": "518627ba9c818385380542999bc23396866b6d13",
+      "launchConfigurationReady": true,
+      "reserveLockReady": true,
+      "routerProgramId": "9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf",
+      "routerExecutable": true,
+      "programDataSha256": "7e06c5c013926dce5a154ee450f86dbf8a8a8c20730a3c40c2898a0cfa2ed80c",
+      "liveBuybackWorker": {
+        "containerHealth": "unhealthy",
+        "observedFailingStreak": 162,
+        "recentErrors": "Repeated 90-second request timeouts; prior buyback POSTs returned HTTP 409 for unverified program or mint policy.",
+        "readOnlyAuthenticatedStatus": "HTTP 200 in 3 seconds with verified dashboard, verified price signer, 15 pending rows and 3 above the minimum order size; executionReady false because the worker heartbeat was not ready.",
+        "qualification": "The current live deployment predates the local source fixes. No worker transaction outcome was inferred from HTTP status or logs."
+      }
+    },
+    "mainnet": {
+      "genesisHash": "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d",
+      "selectedProgramId": "ExUNAWehW776wp6Aw8noYkuGDMvgdHYKdk7jGm6PXghZ",
+      "selectedProgramAccountPresentAtFinalized": false
+    }
+  },
+  "freshFinancialFlowExecution": "unavailable: no new funded in-memory Devnet fixture and no full live-flow runner were available in this run",
+  "transactionsSigned": 0,
+  "transactionsSubmitted": 0,
+  "remainingBlockers": [
+    "Supply or reproduce the exact reviewed ELF and rerun the 173-case production integration gate under Node 24.",
+    "Run fresh finalized Devnet launch, trade, settlement, claim, buyback, and recovery transactions with in-memory test wallets and verify expected account and balance deltas.",
+    "Deploy the reviewed Devnet worker and route changes, then trace the timed-out operation and establish verified buyback execution or an explicit no-spend policy block.",
+    "Investigate the observed intermittent Cloudflare 502 before treating the public host as stable.",
+    "Freeze a clean release and deploy the selected reviewed Mainnet program before its live financial acceptance cases can be measured."
+  ]
+}

@@ -1,3 +1,4 @@
+import {publishLiveTrade} from './live/invalidation.mjs';
 import { PUMP_PROGRAM_ID, bondingCurvePda } from '@pump-fun/pump-sdk';
 import { PUMP_AMM_PROGRAM_ID, canonicalPumpPoolPda, getPumpAmmProgram } from '@pump-fun/pump-swap-sdk';
 import { NATIVE_MINT } from '@solana/spl-token';
@@ -99,6 +100,7 @@ export async function persistTradePage(client,cluster,mint,route,page) {
     if (page.cursor) await client.query(`INSERT INTO product_trade_cursors(cluster,mint,route,cursor,status,checked_at) VALUES($1,$2,$3,$4,$5,NOW())
       ON CONFLICT(cluster,mint,route) DO UPDATE SET cursor=EXCLUDED.cursor,status=EXCLUDED.status,checked_at=EXCLUDED.checked_at`,[cluster,mint,route,JSON.stringify(page.cursor),page.status]);
     await client.query('COMMIT');
+    if(page.records.length)publishLiveTrade(mint);
   }catch(error){await client.query('ROLLBACK');throw error;}
 }
 

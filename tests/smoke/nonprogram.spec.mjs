@@ -40,8 +40,13 @@ test('referral links preserve first touch across navigation and reload',async({p
   const rows=await read();expect(rows.some(row=>row.code===first)).toBe(true);expect(rows.some(row=>row.code===second)).toBe(false);
 });
 
-test('token trading controls and boost dialog remain usable without signing',async({page})=>{
-  await page.goto('/token/'+mint);
+test('token trading controls and boost dialog remain usable without signing',async({page,request})=>{
+  const feed=await request.get('/api/pump/explore?limit=10&sort=last_trade_timestamp');
+  expect(feed.ok(),'Explore feed is available').toBe(true);
+  const items=(await feed.json()).items||[];
+  const tradeMint=process.env.SMOKE_TOKEN_MINT||items.find(item=>item.mint)?.mint;
+  test.skip(!tradeMint,'No indexed token is available for trading controls.');
+  await page.goto('/token/'+tradeMint);
   // Wait for the trade panel to load (it may be hidden initially if token data is loading)
   await page.waitForSelector('#trade-panel', { state: 'attached', timeout: 10000 });
   // Wait for trade controls to be available - simple wait

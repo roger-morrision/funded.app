@@ -93,11 +93,12 @@ export function createMainnetTradeLedger({ store, rpcUrl, feeOwner, feeBps = 100
     return syncing;
   }
   async function board({ window = '24h' } = {}) {
-    await Promise.race([sync(), new Promise(resolve => setTimeout(resolve, 12_000))]);
+    // Display reads use the persisted incremental ledger; indexing runs in background.
+    void sync().catch(()=>{});
     const state = await store.read();
     const nowSeconds = Math.floor(now() / 1000);
     const sinceSeconds = window === 'today' ? Math.floor(Date.UTC(new Date(now()).getUTCFullYear(), new Date(now()).getUTCMonth(), new Date(now()).getUTCDate()) / 1000) : nowSeconds - 86400;
-    return { window, sinceSeconds, syncedAt: state.mainnetTradeCursor?.fee?.syncedAt || null, stale: Boolean(lastError), ...rankLedgerTraders(Object.values(state.mainnetTrades || {}), { sinceSeconds }) };
+    return { window, sinceSeconds, syncedAt: state.mainnetTradeCursor?.fee?.syncedAt || null, stale: Boolean(lastError)||!lastSync||now()-lastSync>=60_000, refreshing:Boolean(syncing), checkedAt:new Date(now()).toISOString(), ...rankLedgerTraders(Object.values(state.mainnetTrades || {}), { sinceSeconds }) };
   }
   return { sync, board, configured: Boolean(owner) };
 }

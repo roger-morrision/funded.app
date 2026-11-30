@@ -1,6 +1,7 @@
 import { defineFlow, FlowScheduledError } from '../flow.mjs';
 import { FLOW_BUDGETS_LAMPORTS } from '../budget.mjs';
-import { feeActivity, sumAllocated, sumCollected, assertPaidWithinAllocation, targetMint, hasEnv } from './common.mjs';
+import { feeActivity, assertPaidWithinAllocation, targetMint, hasEnv } from './common.mjs';
+import {reconcileActivitySettlements} from '../settlement-reconciliation.mjs';
 
 const POLL_MS = 20_000;
 const POLL_ATTEMPTS = 3;
@@ -21,15 +22,15 @@ export default defineFlow({
     return { mint, signature: r.data.signature, collected: BigInt(r.data.collectedLamports) };
   },
   async verify(ctx, r) {
-    let activity;
+    let activity,reconciliation;
     for (let attempt = 0; attempt < POLL_ATTEMPTS; attempt += 1) {
       activity = await feeActivity(ctx, r.mint);
-      if (sumAllocated(activity) >= r.collected) break;
+      try{reconciliation=await reconcileActivitySettlements(ctx,r.mint,activity);break;}
+      catch(error){if(!(error instanceof FlowScheduledError))throw error;}
       if (attempt < POLL_ATTEMPTS - 1) await new Promise(resolve => setTimeout(resolve, POLL_MS));
     }
-    if (sumAllocated(activity) < r.collected) throw new FlowScheduledError('Settlement not visible yet; re-check fee-activity later.');
+    if (!reconciliation) throw new FlowScheduledError('Settlement not visible yet; re-check fee-activity later.');
     assertPaidWithinAllocation(activity);
-    if (sumAllocated(activity) !== sumCollected(activity)) throw new Error('Allocations do not reconcile to collections.');
-    return { signature: r.signature, collected: String(r.collected), allocated: String(sumAllocated(activity)) };
+    return { signature: r.signature, ...reconciliation };
   },
 });

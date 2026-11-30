@@ -33,7 +33,7 @@ import { initializeTradeControls } from './startup/trade-controls.js';
 import { initializeExploreSearchActions } from './startup/explore-search-actions.js';
 import { initializeExploreFiltersActions } from './startup/explore-filters-actions.js';
 import { initializeNavigation } from './startup/navigation.js';
-import { initializeCreatorFees } from './startup/creator-fees.js';
+import { initializeCreatorFeeState, initializeCreatorFees } from './startup/creator-fees.js';
 import { initializeCoinHeader } from './startup/coin-header.js';
 import { initializePortfolio } from './startup/portfolio.js';
 import { initializeCoinMarket } from './startup/coin-market.js';
@@ -47,6 +47,9 @@ import { initializeDeferredArtwork } from './startup/deferred-artwork.js';
 // Preserve initialization and listener registration order across feature boundaries.
 export async function startApp(appState) {
   initializeInitialState(appState);
+  // Receipt responses can render coin summaries while navigation awaits wallet
+  // restoration. Initialize their state before any asynchronous startup work.
+  initializeCreatorFeeState(appState);
   initializeConnections(appState,await loadPrimaryRichForApp(appState.APP_CLUSTER));
   initializeLaunchPolicy(appState);
   initializeReferrals(appState);

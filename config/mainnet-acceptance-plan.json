@@ -8,7 +8,7 @@
   "programId": null,
   "programDataSha256": null,
   "upgradeAuthority": "5ThgFz4yFPX6fQ8mdaPjtKXeYYA6RwEMjkC2vaPMA6oi",
-  "payerSignerReference": ".secrets/mainnet-release-wallets/deployment-payer-mainnet-20261126.json",
+  "payerSignerReference": ".secrets/mainnet-release-wallets/superseded-20261122/deployment-payer-keypair.json",
   "maximumTotalSpendLamports": null,
   "maximumPriorityFeeLamports": "0",
   "independentReviewReference": "docs/reviews/production-candidate-claude-2026-11-24.md",

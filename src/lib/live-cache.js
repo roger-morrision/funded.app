@@ -52,7 +52,7 @@ const freshEntry = path => {
   store.delete(path); store.set(path, entry);
   return entry;
 };
-const cachedResponse = entry => new Response(entry.body, { status: 200, headers: { 'content-type': 'application/json; charset=utf-8', 'x-live-cache': 'browser' } });
+const cachedResponse = entry => new Response(entry.body, { status: 200, headers: { 'content-type': 'application/json; charset=utf-8', 'x-live-cache': 'browser', 'x-live-checked-at': new Date(entry.receivedAt).toISOString(), age: String(Math.floor((Date.now()-entry.receivedAt)/1000)) } });
 
 export function installLiveCache() {
   if (globalThis.__richpadLiveCache || typeof globalThis.fetch !== 'function' || typeof Response !== 'function') return;
@@ -93,7 +93,7 @@ export function installLiveCache() {
           const body = await response.text();
           const contentType = response.headers.get('content-type') || '';
           if (startedGeneration === generation && response.ok && contentType.includes('application/json')
-            && !/private|no-store/i.test(response.headers.get('cache-control') || '')) rememberLive(path, body, { maxAgeMs: topic.intervalMs, quiet: true });
+            && !/private|no-store/i.test(response.headers.get('cache-control') || '')) rememberLive(path, body, { ageMs: Math.max(0,Number(response.headers.get('age'))||0)*1000, maxAgeMs: topic.intervalMs, quiet: true });
           return { status: response.status, statusText: response.statusText, body, headers: response.headers };
         }).finally(() => { if (inFlight.get(path) === shared) inFlight.delete(path); });
         inFlight.set(path, shared);

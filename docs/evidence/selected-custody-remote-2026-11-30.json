@@ -1,0 +1,41 @@
+{
+  "status": "selected-role-offline-custody-verified",
+  "image": "sha256:be013a1369e83af52eff56793e9bba64aab0d2efe51a45bcfc6d3fa7d70f58ec",
+  "roles": [
+    {
+      "role": "operator",
+      "publicKey": "AhqtNTDn7F1JVJGnSbWHtGCDFmxMunJPEgUbfPxQyz95",
+      "keyValidated": true,
+      "signaturesCreated": 0,
+      "networkCalls": 0,
+      "releaseAdmitted": false,
+      "reference": "mainnet-selected-operator-file-v2",
+      "secretFileReference": "/opt/richpad/program-mainnet-preparation/custody-20261124/operator-superseded-20261122/secret-key.json",
+      "uid": 10001,
+      "mode": "0400",
+      "inspectionConfiguration": "/opt/richpad/program-mainnet-preparation/selected-custody-inspection-20261130/operator-7e640856.json"
+    },
+    {
+      "role": "price-attestation",
+      "publicKey": "CDCGMm998cb5zDwmeC31KAZWukD2KKYKPsNHVjdicmEF",
+      "keyValidated": true,
+      "signaturesCreated": 0,
+      "networkCalls": 0,
+      "releaseAdmitted": false,
+      "reference": "mainnet-selected-price-file-v2",
+      "secretFileReference": "/opt/richpad/program-mainnet-preparation/custody-20261124/price-attestation-superseded-20261122/secret-key.json",
+      "uid": 10002,
+      "mode": "0400",
+      "inspectionConfiguration": "/opt/richpad/program-mainnet-preparation/selected-custody-inspection-20261130/price-attestation-6bd7f068.json"
+    }
+  ],
+  "servicesUnchanged": true,
+  "serviceCount": 7,
+  "mainnetActivationAuthorized": false,
+  "privateKeysTransferred": false,
+  "signaturesCreated": 0,
+  "limits": [
+    "Offline role resolver and Linux file identity/permissions only. No production runtime admission, financial recovery or independent artifact review."
+  ],
+  "hostKeySha256": "rna20wBNgnP7jYSds0yKGi2ZneaucciLyIVTBTazsfo"
+}

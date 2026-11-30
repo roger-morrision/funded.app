@@ -11,7 +11,8 @@ const ROOT_OUTPUT_DIRECTORIES = new Set(['target', 'dist', 'build', 'coverage', 
 
 function excludedDirectory(relative, name) {
   if (name === 'node_modules' || name === '.git') return true;
-  if (!relative && ROOT_OUTPUT_DIRECTORIES.has(name)) return true;
+  if (!relative && (ROOT_OUTPUT_DIRECTORIES.has(name)
+    || name.startsWith('test-results-') || name.startsWith('playwright-report-'))) return true;
   // Cargo output is generated; a source directory such as src/target is not.
   return (relative === 'contracts' || relative.startsWith('contracts/')) && name === 'target';
 }

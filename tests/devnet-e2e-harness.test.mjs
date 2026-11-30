@@ -12,6 +12,7 @@ import { createApi, DryRunWriteError } from '../scripts/devnet-e2e/api.mjs';
 import { createContext, runFlows } from '../scripts/devnet-e2e/harness.mjs';
 import { defineFlow } from '../scripts/devnet-e2e/flow.mjs';
 import { FLOWS, selectFlows } from '../scripts/devnet-e2e/flows/index.mjs';
+import { acceptanceSummary } from '../scripts/devnet-e2e/run.mjs';
 
 const healthBody = { ok: true, launchPolicy: { cluster: 'devnet', feeRouterProgramId: PROGRAM_ID, burnUsdTargets: { pro: 150 } } };
 function fakeFetch(calls) {
@@ -97,4 +98,48 @@ test('blocked flows never fund wallets in live mode, and unknown flow ids are re
   assert.deepEqual(chain.transfers, []);
   assert.throws(() => selectFlows('nope'), /Unknown flows/);
   await rm(out, { recursive: true });
+});
+
+test('a failed live flow retains every remaining requested case as blocked without invoking it',async()=>{
+  const out=await mkdtemp(join(tmpdir(),'e2e-stop-'));
+  try{
+    const chain=fakeChain();let laterCalls=0;
+    const ctx=await createContext({env:liveEnv(out),live:true,fetchImpl:fakeFetch([]),
+      connection:chain.connection,chain,readKeyImpl:async()=>Keypair.generate()});
+    const bad=defineFlow({id:'bad',status:'complete',run:async()=>{throw Error('stop');},verify:async()=>({})});
+    const later=id=>defineFlow({id,status:'complete',run:async()=>{laterCalls++;return{};},verify:async()=>({})});
+    const report=await runFlows({flows:[bad,later('second'),later('third')],ctx});
+    assert.deepEqual(report.map(row=>[row.id,row.outcome]),[['bad','failed'],['second','blocked'],['third','blocked'],['cleanup',undefined]]);
+    assert.equal(laterCalls,0);assert.deepEqual(chain.transfers,[]);
+    assert.equal(acceptanceSummary(report,{live:true}).accepted,false);
+  }finally{await rm(out,{recursive:true});}
+});
+
+test('live acceptance refuses empty, blocked, skipped, scheduled, partial and failed cleanup reports', () => {
+  const cleanup = {id:'cleanup', refundFailures:[]};
+  assert.equal(acceptanceSummary([], {live:true}).accepted, false);
+  for (const outcome of ['blocked', 'skipped', 'scheduled', 'partial', 'failed']) {
+    const summary = acceptanceSummary([{id:'flow', outcome}, cleanup], {live:true});
+    assert.equal(summary.accepted, false);
+    assert.equal(summary.exitCode, 1);
+  }
+  assert.equal(acceptanceSummary([{id:'flow', outcome:'passed'}], {live:true}).accepted, false);
+  assert.equal(acceptanceSummary([{id:'flow', outcome:'passed'}, {id:'cleanup', refundFailures:[{label:'payer'}]}], {live:true}).accepted, false);
+  assert.equal(acceptanceSummary([{id:'flow', outcome:'passed'}, cleanup], {live:true}).accepted, true);
+  assert.equal(acceptanceSummary([], {live:false}).status, 'dry-run');
+  assert.equal(acceptanceSummary([], {live:false}).accepted, false);
+});
+
+test('successful observation-only flow remains partial in live mode', async () => {
+  const out = await mkdtemp(join(tmpdir(), 'e2e-observation-'));
+  try {
+    const chain = fakeChain();
+    const ctx = await createContext({env:liveEnv(out), live:true, fetchImpl:fakeFetch([]),
+      connection:chain.connection, chain, readKeyImpl:async () => Keypair.generate()});
+    const flow = defineFlow({id:'observe', status:'partial', run:async () => ({}), verify:async () => ({observed:true})});
+    const report = await runFlows({flows:[flow], ctx});
+    assert.equal(report[0].outcome, 'partial');
+    assert.equal(acceptanceSummary(report, {live:true}).accepted, false);
+    assert.deepEqual(chain.transfers, []);
+  } finally { await rm(out, {recursive:true}); }
 });

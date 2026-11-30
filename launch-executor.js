@@ -20,10 +20,17 @@ export async function executeLaunchPlan({connection,provider,payer,mint,plan,onE
       const versioned=step.transaction instanceof VersionedTransaction;
       // A step after coin creation (the paired developer buy) needs no mint signature.
       const signers=step.signers||[mint];
-      if(versioned){step.transaction.message.recentBlockhash=latest.blockhash;step.transaction.signatures=step.transaction.signatures.map(()=>new Uint8Array(64));if(signers.length)step.transaction.sign(signers);}
+      if(versioned){step.transaction.message.recentBlockhash=latest.blockhash;step.transaction.signatures=step.transaction.signatures.map(()=>new Uint8Array(64));}
       else {step.transaction.recentBlockhash=latest.blockhash;step.transaction.feePayer=payer;
-        step.transaction.signatures=[];if(signers.length)step.transaction.partialSign(...signers);}
+        step.transaction.signatures=[];}
       step.transaction.fundedLastValidBlockHeight=latest.lastValidBlockHeight;
+      // Simulate unsigned bytes and let the wallet sign first. Pre-signing with
+      // the mint can prevent wallet security tools from simulating the request.
+      const simulationTx=versioned?VersionedTransaction.deserialize(step.transaction.serialize())
+        :VersionedTransaction.deserialize(step.transaction.serialize({requireAllSignatures:false,verifySignatures:false}));
+      const simulation=await connection.simulateTransaction(simulationTx,{sigVerify:false,commitment:'confirmed'});
+      if(simulation?.value?.err!==null)
+        throw new Error('Launch simulation did not succeed. Refresh the launch review before approving a transaction.');
       assertWalletCurrent();
       await onEvent({state:'awaiting-approval',step:step.kind,lastValidBlockHeight:latest.lastValidBlockHeight});
       assertWalletCurrent();
@@ -34,10 +41,16 @@ export async function executeLaunchPlan({connection,provider,payer,mint,plan,onE
       // Wallets may return a transaction from another SDK bundle or wrap a legacy
       // message in VersionedTransaction. Validate its wire bytes, not its JS class.
       let raw, decoded;
-      try { raw=Buffer.from(signed.serialize());decoded=VersionedTransaction.deserialize(raw); }
+      try { raw=Buffer.from(signed.serialize({requireAllSignatures:false,verifySignatures:false}));decoded=VersionedTransaction.deserialize(raw); }
       catch { throw new Error('Wallet returned an invalid signed launch transaction. Nothing was submitted.'); }
       if(!Buffer.from(decoded.message.serialize()).equals(reviewedMessage))
         throw new Error('Wallet changed the reviewed launch transaction. Nothing was submitted.');
+      if(!decoded.message.staticAccountKeys[0].equals(payer)
+        ||!nacl.sign.detached.verify(reviewedMessage,decoded.signatures[0],payer.toBytes()))
+        throw new Error('Launch transaction has an invalid wallet signature. Nothing was submitted.');
+      // Add local signatures only after checking the exact message and payer.
+      if(signers.length)decoded.sign(signers);
+      raw=Buffer.from(decoded.serialize());
       for(let index=0;index<decoded.message.header.numRequiredSignatures;index++)
         if(!nacl.sign.detached.verify(reviewedMessage,decoded.signatures[index],decoded.message.staticAccountKeys[index].toBytes()))
           throw new Error('Launch transaction has an invalid wallet or mint signature. Nothing was submitted.');

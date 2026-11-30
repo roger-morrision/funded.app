@@ -57,7 +57,8 @@ export async function runFlows({ flows, ctx }) {
       try {
         const result = await flow.run(ctx);
         entry.verification = await flow.verify(ctx, result);
-        entry.outcome = 'passed';
+        // Observation-only and partial flows cannot satisfy financial acceptance.
+        entry.outcome = flow.status === 'complete' ? 'passed' : 'partial';
       } catch (error) {
         entry.outcome = error instanceof FlowBlockedError ? 'blocked' : error instanceof FlowScheduledError ? 'scheduled' : 'failed';
         entry.detail = String(error.message || error);
@@ -66,7 +67,17 @@ export async function runFlows({ flows, ctx }) {
       }
       report.push(entry);
       await ctx.results.record(flow.id, entry);
-      if (entry.outcome === 'failed') break;
+      if (entry.outcome === 'failed') {
+        // Retain complete requested coverage without invoking later financial
+        // callbacks after a failure. Missing rows must not look like acceptance.
+        for(const remaining of flows.slice(report.length)) {
+          const blocked={id:remaining.id,status:remaining.status,needs:remaining.needs,
+            budgetLamports:String(remaining.budgetLamports),mode:'live',outcome:'blocked',
+            detail:`Not executed after failed flow ${entry.id}.`};
+          report.push(blocked);await ctx.results.record(remaining.id,blocked);
+        }
+        break;
+      }
     }
   } finally {
     if (!ctx.dryRun) {

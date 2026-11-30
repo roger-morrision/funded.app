@@ -32,11 +32,33 @@
       ]
     },
     {
+      "path": "tests/security/rpc-integer-precision.test.mjs",
+      "requiredTests": [
+        "RPC parsing preserves exact u64 numeric tokens and ordinary value types",
+        "HTTP upstream and gateway preserve u64 values through coalescing and history caching",
+        "Redis RPC cache rehydrates exact numeric tokens without converting them to strings"
+      ]
+    },
+    {
       "path": "tests/protocol-review-delay.test.mjs",
       "requiredTests": [
         "owner-selected one-hour review agrees with the contract minimum",
         "Mainnet reward planning enforces one hour plus its creation margin",
         "Devnet planning keeps its original payout time without a review delay"
+      ]
+    },
+    {
+      "path": "tests/devnet-e2e-harness.test.mjs",
+      "requiredTests": [
+        "live acceptance refuses empty, blocked, skipped, scheduled, partial and failed cleanup reports",
+        "successful observation-only flow remains partial in live mode",
+        "dry run reads only: no POST, no files, all 14 flows planned",
+        "dry-run API client refuses every POST and records the attempt",
+        "live guard refuses without the env var and on a non-Devnet genesis",
+        "budget cap is enforced and a refused funding sends nothing",
+        "wallet cleanup refunds the funder even when a flow fails",
+        "blocked flows never fund wallets in live mode, and unknown flow ids are rejected",
+        "a failed live flow retains every remaining requested case as blocked without invoking it"
       ]
     },
     {
@@ -245,6 +267,32 @@
         "finalized carry proof refuses changed payer",
         "finalized carry proof refuses changed remainder",
         "finalized carry proof refuses changed duplicate"
+      ]
+    },
+    {
+      "path": "tests/readiness/reward-locked-projection.test.mjs",
+      "requiredTests": [
+        "locked projection returns detached equal results without ledger encoding",
+        "locked projection still publishes a missing-store bootstrap",
+        "locked projection still publishes version-one migration and preserves data",
+        "locked projection waits for a competing writer and reads its committed value",
+        "locked projection preserves falsey values and propagates selector errors",
+        "locked projection never returns a value after unacknowledged publication",
+        "locked projection refuses an asynchronous selector without publishing"
+      ]
+    },
+    {
+      "path": "tests/readiness/reward-projection-flows.test.mjs",
+      "requiredTests": [
+        "actual scheduler, expiry, commitment and backfill selectors leave ledger state unchanged under their transaction lock"
+      ]
+    },
+    {
+      "path": "tests/devnet-settlement-reconciliation.test.mjs",
+      "requiredTests": [
+        "Devnet settlement reconciliation includes proven agency and both rounding carries instead of requiring receiver cards to sum to gross",
+        "Devnet settlement reconciliation rejects changed amounts, foreign identity, duplicate sources and missing finalized proofs",
+        "Devnet settlement reconciliation reports pending settlement without claiming acceptance or invoking a proof loader"
       ]
     }
   ]

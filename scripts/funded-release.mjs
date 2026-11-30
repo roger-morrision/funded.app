@@ -7,6 +7,7 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 import {releaseServices,servicesFor,assessReleaseServices} from './verify-deployment-readiness.mjs';
 import {localDockerHost,deploymentCapacity} from './check-deployment-capacity.mjs';
 import {monitoredWorkers,workerHealthcheck} from './worker-health.mjs';
+import {assertReleaseRuntimeEquivalent} from './release-runtime-equivalence.mjs';
 
 const sha = value => createHash('sha256').update(value).digest('hex');
 const revisionPattern=/^[a-f0-9]{40}$/,imagePattern=/^sha256:[a-f0-9]{64}$/;
@@ -180,6 +181,50 @@ export function applyRelease(options,io){
   return withReleaseLock(options.stateDir,()=>applyLockedRelease(options,io));
 }
 
+// Repair an unfinished application rollout without changing its financial
+// configuration or crossing an on-chain program cutover. Normal deploy still
+// refuses a different pending target. All candidate acceptance checks remain.
+export function replacePendingRelease({stateDir,id,reason},io){
+  return withReleaseLock(stateDir,async()=>{
+    requireValue(typeof reason==='string'&&reason.trim().length>=20,'A concrete pending-replacement reason is required.');
+    const file=join(stateDir,'pending.json'),pending=readJSON(file),state=readJSON(join(stateDir,'state.json'));
+    requireValue(pending.target.id!==id,'Resume the existing candidate instead.');
+    const old=loadRelease(stateDir,pending.target.id),next=loadRelease(stateDir,id);
+    requireValue(old.manifestHash===pending.target.manifestHash,'Pending manifest changed.');
+    requireValue(old.project===next.project&&old.origin===next.origin,'Pending replacement must preserve project and origin.');
+    const before=readJSON(old.composeFile),after=readJSON(next.composeFile),names=servicesFor(before);
+    requireValue(JSON.stringify(names)===JSON.stringify(servicesFor(after)),'Pending replacement must preserve release services.');
+    assertReleaseRuntimeEquivalent(before,after,names);
+    const containers=await io.containers(old.project);
+    const physical=assessReleaseServices(containers,{...old,services:names});
+    requireValue(physical.services.length===names.length&&physical.services.every(row=>row.image===old.image
+      &&row.build===old.revision&&row.revision===old.revision&&row.cluster==='devnet'&&row.state==='running')
+      &&physical.services.find(row=>row.service==='app')?.frontendDigest===old.frontendDigest,
+      'Running services must match the pending release before replacement.');
+    for(const name of names){
+      const container=containers.find(row=>row.Config?.Labels?.['com.docker.compose.service']===name);
+      const actual=Object.fromEntries(container.Config.Env.map(row=>{const at=row.indexOf('=');return[row.slice(0,at),row.slice(at+1)];}));
+      requireValue(Object.entries(before.services[name].environment).every(([key,value])=>String(value).replaceAll('$$',()=>'$')===actual[key]),
+        `Running environment differs from the pending configuration for ${name}.`);
+    }
+    requireValue(assessPublicRelease(old,await io.publicChecks(old.origin)),'Pending public identity cannot be established.');
+    requireValue(pending.previous?.id===state.current?.id&&pending.previous?.manifestHash===state.current?.manifestHash,
+      'Pending rollback target differs from the accepted state.');
+    const rollback=loadRelease(stateDir,pending.previous.id),rollbackConfig=readJSON(rollback.composeFile);
+    requireValue(rollback.manifestHash===pending.previous.manifestHash,'Rollback manifest changed.');
+    for(const name of names)for(const key of ['SOLANA_CLUSTER','FUNDED_V3_FEE_ROUTER_PROGRAM_ID','FUNDED_V3_PROGRAM_DATA_SHA256'])
+      requireValue(before.services[name]?.environment[key]===rollbackConfig.services[name]?.environment[key],
+        'Pending replacement cannot cross program or network identities.');
+    assertReleaseImage(await io.image(rollback.image),rollback);await io.preflight(rollback);
+    assertReleaseImage(await io.image(next.image),next);await io.preflight(next);
+    writeJSON(join(stateDir,'pending-replacement-'+randomUUID()+'.json'),{at:new Date().toISOString(),reason:reason.trim(),pending,
+      replacement:{id:next.id,manifestHash:next.manifestHash},rollback:pending.previous});
+    writeJSON(file,{...pending,target:{id:next.id,manifestHash:next.manifestHash},replaces:pending.target,
+      priorUnverified:reason.trim(),startedAt:new Date().toISOString()});
+    return applyLockedRelease({stateDir,id,priorUnverified:reason.trim()},io);
+  });
+}
+
 // A loader upgrade changes the finalized ProgramData hash because the loader
 // records its slot. Verify the previous release while its old pins are valid,
 // then hold the same release lock through the chain change and candidate switch.
@@ -280,6 +325,10 @@ export function dockerIO({capacityContainer=null}={}){
 async function main(){
   const root=resolve(dirname(fileURLToPath(import.meta.url)),'..'),stateDir=join(root,'.secrets','funded-vip-deployment');
   const [mode,...args]=process.argv.slice(2);
+  if(mode==='replace-pending'){
+    requireValue(args.length===2,'replace-pending requires a prepared release ID and a concrete reason.');
+    console.log(JSON.stringify(await replacePendingRelease({stateDir,id:args[0],reason:args[1]},dockerIO()),null,2));return;
+  }
   if(mode==='prepare'){
     requireValue(args.length===4,'prepare requires resolved-compose.json, immutable image ID, full revision and HTTPS origin.');
     const manifest=prepareRelease({config:readJSON(resolve(args[0])),image:args[1],revision:args[2],origin:args[3],stateDir});

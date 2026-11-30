@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-11-29T02:40:50Z",
+  "status": "blocked",
+  "readyForMainnetDeployment": false,
+  "scope": "Read-only public RPC and deployed Devnet API checks, local source checks, and local tests. No transaction was signed or submitted.",
+  "workspace": {
+    "head": "5ac127174cb9666ce124123ea7346d5042264597",
+    "dirty": true,
+    "node": "v26.13.1",
+    "requiredNode": ">=24 <25",
+    "sourceCheck": "passed: 1333 JavaScript syntax checks and 1616 source-size checks"
+  },
+  "liveChain": {
+    "mainnet": {
+      "genesisHash": "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d",
+      "selectedProgramId": "ExUNAWehW776wp6Aw8noYkuGDMvgdHYKdk7jGm6PXghZ",
+      "selectedProgramAccountAtFinalized": null
+    },
+    "devnet": {
+      "genesisHash": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+      "deployedProgramId": "9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf",
+      "executableAtFinalized": true,
+      "programDataSha256": "7e06c5c013926dce5a154ee450f86dbf8a8a8c20730a3c40c2898a0cfa2ed80c"
+    }
+  },
+  "deployedDevnetApp": {
+    "origin": "https://funded.vip",
+    "build": "518627ba9c818385380542999bc23396866b6d13",
+    "statusEndpoint": 200,
+    "healthEndpoint": 200,
+    "launchReserveConfigEndpoint": 200,
+    "developerTokenLockReady": true,
+    "evidenceLimit": "Availability and public configuration only; no new financial transaction or balance delta was verified."
+  },
+  "localTests": {
+    "productionIntegration": {
+      "passed": 41,
+      "required": 173,
+      "status": "blocked",
+      "reason": "The hash-pinned public review ELF required by seven test files was not available to the test process. The public sell capture and production ELF were found and supplied for the rerun."
+    },
+    "securityUnit": {
+      "passed": 120,
+      "total": 121,
+      "status": "blocked",
+      "reason": "After supplying the verified public sell capture and production ELF, the production conversion runtime test remained blocked by the missing hash-pinned public review ELF."
+    },
+    "qualification": "These tests use mocked chain finality and were run with Node 26, outside the repository's Node 24 engine range."
+  },
+  "historicalDevnetEvidence": {
+    "record": "docs/evidence/devnet-upgrade-full-flow-2026-11-25.json",
+    "status": "historical",
+    "programDataSha256": "db5f23382be5655a841c43423c1e96ad6696061d2cfdad266815756314399b89",
+    "currentProgramDataMatches": false,
+    "qualification": "The earlier finalized receipts remain historical evidence, but do not establish all flows on the currently deployed binary and application build."
+  },
+  "mainnetAcceptance": {
+    "plan": "config/mainnet-acceptance-plan.json",
+    "authorized": false,
+    "releaseRevision": null,
+    "programDataSha256": null,
+    "casesPassedOnSelectedMainnetRelease": 0,
+    "casesRequired": 14,
+    "caseIds": [
+      "admin-operations-withdrawal",
+      "launch-standard",
+      "launch-promotion",
+      "buy-and-sell",
+      "collect-and-settle",
+      "creator-payout",
+      "holder-rewards",
+      "daily-bonus",
+      "x-payout",
+      "protocol-payouts",
+      "buyback-burn",
+      "community-claim",
+      "developer-unlock",
+      "recovery"
+    ]
+  },
+  "blockers": [
+    "The selected Mainnet program account is absent at finalized commitment.",
+    "config/mainnet-review-candidate.json has deployEligible=false and no verified deployed ProgramData hash.",
+    "The Mainnet acceptance plan has mainnetActivationAuthorized=false, no release revision, and no passed current-release financial cases.",
+    "The working tree is changing; a clean, frozen source and artifact identity is required for release verification.",
+    "The hash-pinned review ELF and supported Node 24 environment are required to complete the local production integration gate."
+  ],
+  "transactionsSigned": 0,
+  "transactionsSubmitted": 0
+}

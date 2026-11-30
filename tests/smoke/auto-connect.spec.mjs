@@ -1,9 +1,18 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('Auto-connect dev wallet on launch page', () => {
-  test('should auto-connect dev wallet and enable launch button', async ({ page }) => {
+  test.beforeEach(async ({ baseURL, request }) => {
+    const hostname = baseURL ? new URL(baseURL).hostname : '';
+    test.skip(!['localhost', '127.0.0.1'].includes(hostname), 'Developer wallet checks require a local app.');
+    const response = await request.get('/api/health').catch(() => null);
+    test.skip(!response?.ok() || !response.headers()['content-type']?.includes('application/json'),
+      'Local Devnet API is unavailable; the Vite fallback is not a launch test.');
+    const health = await response.json();
+    test.skip(health?.launchPolicy?.cluster !== 'devnet', 'Local API is not configured for Devnet.');
+  });
+  test('shows launch status for a connected dev wallet', async ({ page }) => {
     // Navigate to launch page with forX parameter to trigger custom policy
-    await page.goto('http://localhost:5176/?forX=testcreator', { waitUntil: 'domcontentloaded' });
+    await page.goto('/?forX=testcreator', { waitUntil: 'domcontentloaded' });
 
     // Wait for the app to fully load - wait for bootstrap to complete
     await page.waitForFunction(() => {
@@ -26,7 +35,7 @@ test.describe('Auto-connect dev wallet on launch page', () => {
 
     // Navigate to launch page (the forX parameter prefills values but doesn't open the dialog)
     // Click the "Create a coin" link in the sidebar or top bar
-    await page.click('a[href="#launch"]');
+    await page.locator('a[href="#launch"]:visible').first().click();
     
     // Wait for launch dialog to be visible
     await page.waitForSelector('#launch-dialog', { state: 'visible', timeout: 10000 });
@@ -80,7 +89,7 @@ test.describe('Auto-connect dev wallet on launch page', () => {
   });
 
   test('should auto-connect dev wallet and show wallet balance', async ({ page }) => {
-    await page.goto('http://localhost:5176/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
 
     // Wait for wallet to auto-connect
     await page.waitForFunction(() => {

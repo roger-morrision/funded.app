@@ -11,8 +11,8 @@
     "backupReference": "config/mainnet-infrastructure-preparation.json#backup"
   },
   "freshSignerReferences": {
-    "automationAuthority": "mainnet-operator-file-v1",
-    "priceAttestation": "mainnet-price-attestation-file-v1",
+    "automationAuthority": "mainnet-selected-operator-file-v2",
+    "priceAttestation": "mainnet-selected-price-file-v2",
     "operationsTreasury": null,
     "tradeFeeTreasury": null,
     "boostTreasury": null,
@@ -28,7 +28,7 @@
     "primaryMint": "7R4MP6VX7n3RMNhL9zsk5Zu5ibZvwq8npUYnRq7epump",
     "primaryPool": "58XqWPXDGp3GfU9DAFxs8C1GJwTLdHdQhJRofAF5yWTV",
     "source": "Direct human production selections retained in docs/qa-dev-loop/automation-release-reference.json and roadmap.productionOwnerChoices.",
-    "scope": "Future production preparation only. Existing opaque signer references require identity-bound custody revalidation for these selections; prior server checks of other role identities do not establish approval. Finalized role accounts, release review, fees and activation remain open. Existing live non-program token configuration is separate."
+    "scope": "Selected local role files revalidated by public-key derivation on 2026-11-30. Remote role files still require re-binding and offline Linux permission/resolver verification. Local file possession is not signing, release admission or activation approval."
   },
   "copyDevnetFinancialState": false,
   "reuseDevnetSigners": false,
@@ -36,7 +36,7 @@
   "genesisHash": "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d",
   "mainnetActivationAuthorized": false,
   "productionReleaseRevision": null,
-  "referenceArtifactStatus": "Current ExUNA contract candidate is tracked in config/mainnet-review-candidate.json (1110672 bytes, b2e811357cf55dc6624a48b6f630eb6c32ae2c23f3bd6c271d6013c72db70b9c). Owner-selected Claude Desktop AI review approves this candidate and application bfa004c61b214db7c8723d76ac274cc721c2db21 within scope, with conditions before Mainnet activation. Finalized full ProgramData hash, exact operational admission and live financial acceptance remain outstanding.",
+  "referenceArtifactStatus": "Current ExUNA candidate: 1142736 bytes, SHA-256 bdc4ada6f96228fb50ca59a8d3146394c0d7f433680ee5d14a8c0e1111c18a53, contract tree e70a04c692fe758eb69e42ce1c63eb158ef5a140. Recorded exact-ELF CI passed; independent exact-artifact review remains outstanding. Prior candidate reviews do not approve these bytes. Mainnet activation remains disabled.",
   "reviewCandidateReference": "config/mainnet-review-candidate.json",
   "currentPlaceholderBuild": {
     "variant": "productionBuildCheck",
@@ -62,9 +62,9 @@
   "mainnetProgramId": "ExUNAWehW776wp6Aw8noYkuGDMvgdHYKdk7jGm6PXghZ",
   "mainnetAppOrigin": "https://richpad.fun",
   "productionRpcSecretPath": ".secrets/mainnet-helius-rpc-pool.url",
-  "deploymentPayerSignerReference": ".secrets/mainnet-release-wallets/deployment-payer-mainnet-20261126.json",
-  "automationOperatorSignerReference": ".secrets/mainnet-release-wallets/automation-operator-mainnet-20261126.json",
-  "priceAttestorSignerReference": ".secrets/mainnet-release-wallets/price-attestor-mainnet-20261126.json",
+  "deploymentPayerSignerReference": ".secrets/mainnet-release-wallets/superseded-20261122/deployment-payer-keypair.json",
+  "automationOperatorSignerReference": ".secrets/mainnet-operational-identities/automationOperator.json",
+  "priceAttestorSignerReference": ".secrets/mainnet-operational-identities/independentPriceAttestor.json",
   "productionDatabaseSecretPath": "/opt/richpad/program-mainnet-preparation/infrastructure-20261124/secrets/database_url",
   "metadataSecretPath": ".secrets/pinata-jwt",
   "feeRecipient": "M1HfA8vPXwGGn8uv5p9BZSYjsh4jhxhoMfDx2sGsj4M",
@@ -154,6 +154,10 @@
       "automationOperator": "AhqtNTDn7F1JVJGnSbWHtGCDFmxMunJPEgUbfPxQyz95",
       "priceAttestor": "CDCGMm998cb5zDwmeC31KAZWukD2KKYKPsNHVjdicmEF",
       "offlineGuardian": "Dmf2SqmWybu1KF4PjmqfJcfszJQq8UnS7zH8ZAYNqHQQ"
-    }
-  }
+    },
+    "selectedOperatorPriceOfflineVerified": true,
+    "operationalAdmissionVerified": false
+  },
+  "localCustodyEvidence": "docs/evidence/selected-custody-local-2026-11-30.json",
+  "remoteSelectedCustodyEvidence": "docs/evidence/selected-custody-remote-2026-11-30.json"
 }

@@ -1,7 +1,7 @@
 import { initializeAppState } from '../runtime.js';
 
 // Startup runs in the order declared in start.js.
-export function initializeCreatorFees(appState) {
+export function initializeCreatorFeeState(appState) {
   // app-source: 902
   var currentCoinFeeOverview = null;
   initializeAppState(appState, 'currentCoinFeeOverview', currentCoinFeeOverview);
@@ -25,10 +25,6 @@ export function initializeCreatorFees(appState) {
   // app-source: 910
   let coinMarketActivity = { status: 'loading', trades: [], coverage: null, decimals: 6 };
   initializeAppState(appState, 'coinMarketActivity', coinMarketActivity);
-  // app-source-end
-
-  // app-source: 911
-  appState.renderExploreAssets();
   // app-source-end
 
   // app-source: 913
@@ -86,4 +82,10 @@ export function initializeCreatorFees(appState) {
   initializeAppState(appState, 'coinLoadId', coinLoadId);
   // app-source-end
 
+}
+
+export function initializeCreatorFees(appState) {
+  // app-source: 911
+  appState.renderExploreAssets();
+  // app-source-end
 }

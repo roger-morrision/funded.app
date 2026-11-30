@@ -65,6 +65,20 @@ async function fixture(t){
   return {store,admin,user,mint,client,login,verify:value=>{verified=value;},dir};
 }
 
+test('referral session status stays quiet while signed out and reflects sign-in and logout',async t=>{
+  const f=await fixture(t),request=f.client();
+  for(let i=0;i<3;i++)assert.deepEqual(await request('/api/referrals/session'),{status:200,data:{authenticated:false}});
+  assert.deepEqual(await request('/api/referrals/session',undefined,{cookie:'funded_referral_session=invalid'}),
+    {status:200,data:{authenticated:false}});
+  const signedIn=await f.login(request,f.user),status=await request('/api/referrals/session');
+  assert.equal(status.status,200);assert.equal(status.data.authenticated,true);
+  assert.equal(status.data.wallet,String(f.user.publicKey));assert.equal(status.data.expiresAt,signedIn.expiresAt);
+  assert.equal((await request('/api/referrals/session/logout',{})).status,200);
+  assert.deepEqual(await request('/api/referrals/session'),{status:200,data:{authenticated:false}});
+  assert.equal((await request('/api/referrals/session/verify',{challengeId:'invalid',wallet:String(f.user.publicKey),signature:'invalid'})).status,401);
+  assert.equal((await request('/api/watchlist?accountId=wallet:'+f.user.publicKey)).status,401);
+});
+
 test('nonprogram admin sign-in, free listing and stacked boosts persist and reject unauthorized or duplicate writes',async t=>{
   const f=await fixture(t),request=f.client(),anonymous=f.client();
   for(const path of ['/api/listings/admin','/api/boosts/admin'])assert.equal((await anonymous(path,{mint:f.mint,packageId:'10x'})).status,401);

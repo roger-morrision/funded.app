@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "createdAt": "2026-11-29T15:38:31.422Z",
+  "files": [
+    {
+      "path": "build-checks/build.log",
+      "bytes": 15339,
+      "sha256": "486db9318fbe1d269023b9d91a5d0e7883a8c7cb541cd2853319672fac2e344f"
+    },
+    {
+      "path": "build-checks/dependencies.log",
+      "bytes": 236,
+      "sha256": "bbb06c86db1dbfccb7e7ed55cf8c1f7af6e41abd2af77cac9a3d08743dfab58d"
+    },
+    {
+      "path": "build-checks/structure.log",
+      "bytes": 87,
+      "sha256": "d14decb94aa8bfeab8d73a20d98345799f6832ee552b326a5dcb2dae5823a503"
+    },
+    {
+      "path": "build-checks/syntax.log",
+      "bytes": 39,
+      "sha256": "5845c72df4da14b47191d5a3015566d6655ee4dac5567c2e88641274e18d388a"
+    },
+    {
+      "path": "collector-image-tests.log",
+      "bytes": 805,
+      "sha256": "651f814ec86de787ae85bdd1a88faa1cae907e3261e22ef9c9cc44e707ca0d07"
+    },
+    {
+      "path": "collector-runtime.json",
+      "bytes": 1287,
+      "sha256": "c659758cc74e3d8d9ec6dabb15b536b63f6dee91910f0b2be9cc995e22ca00bd"
+    },
+    {
+      "path": "contract-ci-8254e134.log",
+      "bytes": 593131,
+      "sha256": "c418cb83bcf23e0b1eb91ef742996697f1b4516225e545f415db4755bd647f07"
+    },
+    {
+      "path": "contract-ci.log",
+      "bytes": 573983,
+      "sha256": "695aeb9d973fd180fec4958a6a0ce2e3961cbbb2a479a0a65afb669aeef02c4c"
+    },
+    {
+      "path": "gateway-image-tests.log",
+      "bytes": 807,
+      "sha256": "ad26f0e2838819b6d072c498e456ef819f3f26ef23039e981b80ae801412b9ae"
+    },
+    {
+      "path": "gateway-runtime.json",
+      "bytes": 916,
+      "sha256": "e823646081c921b1e069bbc1795b88a3b52d2ce049b53ab8d9ac9e2c4cd872b3"
+    },
+    {
+      "path": "isolated-devnet.so",
+      "bytes": 1234024,
+      "sha256": "8196508d82a0d9044f0a674340ed324d14383d9882c44cb606843b8e4027d6d1"
+    },
+    {
+      "path": "node24-checks/focused.log",
+      "bytes": 3500,
+      "sha256": "3f294499973d74f46aeee3e5131af91df6d31aa58c13d5071f6640562579a56c"
+    },
+    {
+      "path": "node24-checks/production-integration.log",
+      "bytes": 36428,
+      "sha256": "8f9f201eb834c31b6fc129445646147c11af5e124271eae54fc6332048e8b591"
+    },
+    {
+      "path": "node24-checks/security.log",
+      "bytes": 28770,
+      "sha256": "586240233ea79781315ae56ca7038eee5f4f5339b66b20f6134fdcab7814e881"
+    },
+    {
+      "path": "production-review-8254e134.so",
+      "bytes": 1142736,
+      "sha256": "bdc4ada6f96228fb50ca59a8d3146394c0d7f433680ee5d14a8c0e1111c18a53"
+    },
+    {
+      "path": "public-devnet.json",
+      "bytes": 437981,
+      "sha256": "85cf8940d726aa93f636344d0a6272b16d8274023c6e48e15b7b5937a59dc07d"
+    },
+    {
+      "path": "public-recheck.json",
+      "bytes": 1311,
+      "sha256": "09563d092a35dd364fe422f3fddf6bd88cd02cd4c41e3c939cf30f449b7e0b92"
+    },
+    {
+      "path": "summary.json",
+      "bytes": 3884,
+      "sha256": "00c633ea16c63cbcc604fa5619d8d788e196d090a9793b1caf182f8bbb0b84e4"
+    },
+    {
+      "path": "verify-public.mjs",
+      "bytes": 5818,
+      "sha256": "6dd3c383d4d2474c8f6f0cb6d7c96b9072ced9effe5fc92006db36f49ffff346"
+    }
+  ]
+}
