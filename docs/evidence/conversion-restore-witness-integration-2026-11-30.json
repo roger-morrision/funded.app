@@ -224,5 +224,153 @@
     "dockerInvoked": false,
     "retryAfter": "2026-11-30T03:22:26.928Z",
     "productionSourcesChanged": false
+  },
+  "linuxCurrent": {
+    "observedAt": "2026-11-30T03:59:55.908Z",
+    "status": "unavailable-engine-disconnected",
+    "sourceRevision": "34a6a69b100d2745a328ddcbf79a3ce4d341c48d",
+    "dependencyFinding": "Cached QA image failed the exact locked runtime version check for @pump-fun/agent-payments-sdk before the test gate; expected3.0.3, actual version not captured.",
+    "preparedDependencyImage": {
+      "observedAt": "2026-11-30T03:30:15.903Z",
+      "source": "34a6a69b100d2745a328ddcbf79a3ce4d341c48d",
+      "base": "node@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530",
+      "lockSha": "e7c5fd529b9cdf2ccdd32f8c5c243c9ac91aa1faef302cc78415047587e85b5d",
+      "exitCode": 0,
+      "error": null,
+      "scope": "Local QA dependency image only; public lock/vendor files, no app, secrets, registry publishing, service restart or financial activity.",
+      "image": "sha256:43111418bc541e84aa8c04ad02abd401b67245c04593d2ebc62cbf786c0cf7b2"
+    },
+    "dependencyScope": "Public committed npm lock and vendor bytes only; npm ci --omit=dev --ignore-scripts. Canonical Git-LF lock SHA is recorded, not the Windows CRLF checkout hash. No app image deployment or registry publication.",
+    "attempt": "One attempt with the new immutable QA image lost the Docker connection (unexpected EOF), then its engine pipe was absent. No maintained Linux case is accepted from this attempt. Execution progress, OOM state and container post-state are unconfirmed.",
+    "causality": "The engine disconnected during QA. The cause is not established; neither host OOM nor absence of host OOM is proven.",
+    "pendingCleanup": {
+      "containerName": "funded-qa-restore-4659c740",
+      "image": "sha256:43111418bc541e84aa8c04ad02abd401b67245c04593d2ebc62cbf786c0cf7b2",
+      "label": "funded.qa.restore-witness-20261130=true",
+      "status": "Engine unavailable; remove only this matching QA container after recovery. No blanket prune."
+    },
+    "recovery": {
+      "desktopCliStart": "Did not complete; interrupted the client.",
+      "installedDesktopLauncher": "Launched once with WindowStyle Hidden. Backend processes appeared; an internal log said engine running, but the public engine pipe remained absent.",
+      "windowsServiceAndWslObservation": "Docker service and WSL distributions were stopped at the read-only diagnostic check.",
+      "windowsInspection": "Computer-use import recovered after a timeout; two list_apps calls and the final list_windows recovery call timed out. No window interaction or settings change performed.",
+      "resetsOrForcedWslShutdown": false,
+      "imagesOrApplicationConfigurationChanged": false,
+      "ownerInput": "Asked owner to open Docker Desktop and report Engine running or the startup error; no reset/delete requested."
+    },
+    "publicBeforeOutage": {
+      "devnetGuestViews": 6,
+      "result": "passed",
+      "scope": "Desktop/mobile home, explorer and airdrops; page exceptions and overflow only. No wallet or financial acceptance.",
+      "reportedBuild": "75b6b3d55c4bdc8c59f54970e7cc4c538e5bf4ab",
+      "provenance": "This revision change was observed, not deployed by this maintenance cycle."
+    },
+    "publicCurrent": {
+      "observedAt": "2026-11-30T04:41:15.158Z",
+      "sites": [
+        {
+          "site": "https://funded.vip",
+          "http": 530
+        },
+        {
+          "site": "https://richpad.fun",
+          "http": 200,
+          "build": "84e1194b3c72cf349f9895b2480b71588c3d2160",
+          "cluster": "mainnet-beta",
+          "activation": false
+        }
+      ]
+    },
+    "raw": [
+      {
+        "path": "data/qa-evidence/mainnet-restore-linux-20261130-0330/restore-witness-linux-sdk-mismatch-20261130.json",
+        "sha256": "bd3e7229f4f028738cdce102d2c0cc12b9245e2a5599c00ed031885958ac8e65"
+      },
+      {
+        "path": "data/qa-evidence/mainnet-restore-linux-20261130-0330/restore-witness-linux-sdk-mismatch-20261130.stderr",
+        "sha256": "88b77c03882954f049a1b4098894d2a218a0180ee7f8279ae26f4566df0144e4"
+      },
+      {
+        "path": "data/qa-evidence/mainnet-restore-linux-20261130-0330/restore-dependency-image-20261130.json",
+        "sha256": "464176c3786b7321acacbbe47451c14a5bbaae578b29a42079f38a8661dcf1f0"
+      },
+      {
+        "path": "data/qa-evidence/mainnet-restore-linux-20261130-0330/restore-dependency-image-build-20261130.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "data/qa-evidence/mainnet-restore-linux-20261130-0330/restore-dependency-image-build-20261130.stderr",
+        "sha256": "dece956584c18dcd483cb5a659ae1b36b3ea0155640d4d839c26ebd8c5219b22"
+      },
+      {
+        "path": "data/qa-evidence/mainnet-restore-linux-20261130-0330/prepare-restore-dependency-image-20261130.mjs",
+        "sha256": "32d79baf02e09602d0589713b1ab509ee772896822a2ab87ed2ce5377a9483c1"
+      },
+      {
+        "path": "data/qa-evidence/mainnet-restore-linux-20261130-0330/run-restore-witness-linux-20261130.mjs",
+        "sha256": "cefe77f28d06a0b509941f3de0116327981f83b52b50de7a2fa1ddc867794a43"
+      },
+      {
+        "path": "data/qa-evidence/mainnet-restore-linux-20261130-0330/restore-witness-linux-fresh-image-driver-20261130.stdout",
+        "sha256": "2c36e4be7000650df5f37cd1a672b610d57e84ed6f53665d5d0e2b1077b5dd77"
+      },
+      {
+        "path": "data/qa-evidence/mainnet-restore-linux-20261130-0330/restore-witness-linux-20261130.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "data/qa-evidence/mainnet-restore-linux-20261130-0330/restore-witness-linux-20261130.stderr",
+        "sha256": "0edfce41f5aacd7a9d5f5c7537afebff5f75f0883d644cab73c3dfdd0177ef92"
+      },
+      {
+        "path": "data/qa-evidence/mainnet-restore-linux-20261130-0330/devnet-guest-verification.json",
+        "sha256": "bddc33553c2737e7b620872696d32ee86d89934ca51ed035b24a0eaae07622df"
+      },
+      {
+        "path": "data/qa-evidence/mainnet-restore-linux-20261130-0330/public-recheck-after-engine-disconnect-20261130.json",
+        "sha256": "fcb3acdd7d6d21b97feb7946ce93f7ab56948a9ca9e8d3aea83118e04d883cd1"
+      },
+      {
+        "path": "data/qa-evidence/mainnet-restore-linux-20261130-0330/post-desktop-launch-health-20261130.json",
+        "sha256": "0395b7998e75b12505103d66cea907d0cc527e874f14b0323ddea7acd0fe2d5f"
+      }
+    ],
+    "realWalletSigning": false,
+    "mainnetTransactions": 0,
+    "linuxAcceptance": false,
+    "productionFinancialRecoveryAcceptance": false,
+    "offlineRunnerCorrection": {
+      "status": "local-mocked-only",
+      "node": "24.22.3",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "todo": 0,
+      "behavior": "Engine-loss inspection failure now writes an unavailable report with the exact pending QA cleanup identity instead of leaving stale metadata. Errors omit private payloads; cleanup requires both expected label and image.",
+      "dockerInvoked": false,
+      "productionSourceChanged": false,
+      "raw": [
+        {
+          "path": "data/qa-evidence/mainnet-restore-linux-20261130-0330/offline8-restore-linux-observation-tools-20261130.mjs",
+          "sha256": "83c7797a6cf85a43af9036bca13767675b92bf23537e838a7c7286c05a020e9b"
+        },
+        {
+          "path": "data/qa-evidence/mainnet-restore-linux-20261130-0330/offline8-restore-linux-observation-tools-20261130.test.mjs",
+          "sha256": "453350c2dcc5374fdfd1bdee506ecf89e8816d8292e91d46a1aefaccef8448f9"
+        },
+        {
+          "path": "data/qa-evidence/mainnet-restore-linux-20261130-0330/offline8-restore-linux-observation-tools-8-20261130.stdout",
+          "sha256": "93359e850f40bcd8829b6e079688fd71915c74062fd23718ce120d245923fd87"
+        },
+        {
+          "path": "data/qa-evidence/mainnet-restore-linux-20261130-0330/offline8-run-restore-witness-linux-20261130.mjs",
+          "sha256": "f67d9619ae86bbc4c7f16fc40ada6c67347fcf3a8033faebb70ea6d079d60eeb"
+        },
+        {
+          "path": "data/qa-evidence/mainnet-restore-linux-20261130-0330/offline8-incident-health-20261130-0440.json",
+          "sha256": "5405b2ec10af636d395134003e98da7121721ac11d8f25f8c21c907ebab1a5ac"
+        }
+      ]
+    }
   }
 }
