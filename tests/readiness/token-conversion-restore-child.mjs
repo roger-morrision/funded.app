@@ -7,13 +7,14 @@ import {createAutomaticRewardStore} from '../../server/automatic-reward-store.mj
 import {prepareTokenConversionRuntime} from '../../server/token-conversion-bootstrap.mjs';
 import {startApiFinancialWorkerServices} from '../../server/api-financial-workers.mjs';
 import {tokenPricePolicyHash} from '../../server/token-conversion-sell-review.mjs';
+import {verifyConversionRestoreWitness} from '../../server/token-conversion-restore-witness.mjs';
 import {sellReviewFixture} from './token-sell-review-fixture.mjs';
 
 const roles=['controller','operator','price-attestation'];
 const bucket='tokenConversionPriceJournalV1';
 const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
-const {restoreDir,manifestPath}=JSON.parse(await readFile(process.argv[2],'utf8'));
-const manifest=JSON.parse(await readFile(manifestPath,'utf8'));
+const {restoreDir,manifestPath,expectedManifestSha256}=JSON.parse(await readFile(process.argv[2],'utf8'));
+const manifestBytes=await readFile(manifestPath),manifest=JSON.parse(manifestBytes.toString('utf8'));
 const f=sellReviewFixture(),events={authentication:0,custody:0,request:0,send:0};
 const expected={programId:f.config.programId,programDataSha256:f.config.programDataSha256,
   policyHash:tokenPricePolicyHash(f.config),genesisHash:SOLANA_GENESIS['mainnet-beta']};
@@ -33,6 +34,10 @@ const spec={schemaVersion:1,cluster:'mainnet-beta',role:'controller',mode:'recov
   origins:{operator:'https://restore-operator.invalid/','price-attestation':'https://restore-price.invalid/'}};
 let accepted=false,error=null,page=null,attemptsMatch=false,verifiedProofs=0;
 try{
+  // The parent retains this digest separately from the restored bundle. A
+  // coherent old bundle must fail before runtime preparation or authentication.
+  verifyConversionRestoreWitness({manifestBytes,expectedManifestSha256,expectedContext:expected,
+    journals:Object.fromEntries(raw)});
   const runtime=await prepareTokenConversionRuntime({spec,policy:f.config,release:f.release,
     connectionFactory:async()=>({...f.connection,sendRawTransaction:async()=>{events.send++;throw Error('Restore cannot send.');}}),
     storeFactory:async ref=>{

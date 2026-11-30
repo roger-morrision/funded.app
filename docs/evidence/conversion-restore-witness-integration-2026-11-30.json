@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "observedAt": "2026-11-30T02:00:58.841Z",
+  "baseRevision": "0222c1e134923c9a26ad97aae8f2b636ce1c23ff",
+  "status": "local-synthetic-witness-preflight-composition-verified",
+  "scope": "Test harness and maintained gate only; no production runtime, custody, signing policy, provisioning or activation change.",
+  "behavior": "The fresh restore child verifies exact journal bytes and a separately supplied retained manifest digest before preparing recovery-only runtime or loading authentication. Coherent old journals plus their matching old manifest refuse against a newer retained digest. Missing digest refuses.",
+  "files": [
+    {
+      "path": "tests/readiness/token-conversion-three-journal-restore.test.mjs",
+      "gitLfSha256": "5a8c5c5d8cac4fe2ad93100c3927f39ed1e579702ddb2de20532b3b4c807db42"
+    },
+    {
+      "path": "tests/readiness/token-conversion-restore-child.mjs",
+      "gitLfSha256": "7ff0c9b02b505d7933285a9a045c0fba387815b3fff9eb9d3ec60fdbb952c440"
+    },
+    {
+      "path": "config/token-conversion-restore-tests.json",
+      "gitLfSha256": "a235d85b9f307ef1d4699d38eb6f0298c42f158423783ecfbf460c4a043a09bc"
+    },
+    {
+      "path": "scripts/check-token-conversion-restore.mjs",
+      "gitLfSha256": "87bd9c7b79a25ebf4c68dfc8423071e187af36ff738bb130c1bd6939d28424fd"
+    },
+    {
+      "path": "docs/conversion-journal-restore-preflight.md",
+      "gitLfSha256": "f14b659998de894d52a55efaa6cb9dde012d89d74de8fb60a77f0243490860ad"
+    }
+  ],
+  "tests": {
+    "node": "24.22.3",
+    "platform": "Windows",
+    "baselineMaintained": "2/2 on unchanged 0222 source and current bdc review input",
+    "candidateMaintained": "3/3 required, zero failed/skipped/TODO; actual checked command exit 0",
+    "freshProcess": "Synthetic signed unknown and verified records survive the copied-byte check and recovery-only runtime with authentication 3, custody/request/send 0.",
+    "negativeCases": "Each older role, corrupt or wrong-context copy, coherent older files against later manifest, coherent older files plus older matching manifest against retained newer digest, absent retained digest all refuse before authentication/custody.",
+    "sameCaseBaseline": "Exact new coherent-older-manifest body with only child import redirected to raw 0222 child fails true !== false (exit 1). Candidate passes that same body.",
+    "missingReviewElf": "Maintained command exit 1 with 0/3 required passed."
+  },
+  "inputs": [
+    {
+      "role": "public market capture",
+      "path": "data/qa-evidence/mainnet-e2e-20261122/conversion-transport-c4e0/inputs/capture.json",
+      "sha256": "e0a2d89f34bcf94421c225f2d5fe2ae2ab27c2c9fa4b162396a3eb38805e6aa3",
+      "bytes": 232646
+    },
+    {
+      "role": "historical 8f6 proof fixture ELF",
+      "path": "data/qa-evidence/mainnet-e2e-20261122/conversion-transport-c4e0/inputs/prior.so",
+      "sha256": "8f6b661e4318be921bc41db86d410d888afc62c851c1e56d60e129ce7bb75bbd",
+      "bytes": 1110880
+    },
+    {
+      "role": "current bdc reviewed input ELF",
+      "path": "tmp/ci-production-158d9443/funded_fee_router.so",
+      "sha256": "bdc4ada6f96228fb50ca59a8d3146394c0d7f433680ee5d14a8c0e1111c18a53",
+      "bytes": 1142736
+    }
+  ],
+  "raw": [
+    {
+      "path": "tmp/three-journal-current-baseline-20261130.stdout",
+      "sha256": "70fccca14e727e2b3e4b4bee1f8fb2c8462fd71ee09aa5d3d6d3e86217eaab05"
+    },
+    {
+      "path": "tmp/three-journal-witness-integrated-20261130.stdout",
+      "sha256": "2743b8ed6c4868a2e000e3e73cbd7ed454d46347316e78d7b9fdb55937c08672"
+    },
+    {
+      "path": "tmp/three-journal-witness-baseline-control-20261130.stdout",
+      "sha256": "9396f63c43e910a2897e30328fa425d24a15a1697dd8a4e67f92ee02a95203e8"
+    },
+    {
+      "path": "tmp/three-journal-witness-baseline-control-20261130.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "tmp/three-journal-witness-missing-elf-20261130.stdout",
+      "sha256": "884b01917adb08431780266b4b6c90d40c95f4a2b6821e73b2818293a031f916"
+    },
+    {
+      "path": "tmp/three-journal-witness-missing-elf-20261130.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "tmp/three-journal-witness-controls-20261130.stdout",
+      "sha256": "31fe6d530ac7667bd698ed990d1687112217e7515d8b788cfe7652df583dcea0"
+    }
+  ],
+  "limitations": [
+    "The latest witness digest is retained by the synthetic parent. This does not establish an operational latest-witness source or survive loss of all copies.",
+    "Actual three-store operational financial backup, no-loss chain reconciliation and approved selected custody remain open.",
+    "Synthetic finalized RPC/account state and ephemeral test signatures are not live financial acceptance or independent production review.",
+    "No production callers were added to the witness verifier. No financial callbacks were changed, including the four flows awaiting prior code approval.",
+    "Existing single-host choice remains accepted; no new hosting or independent-storage requirement is imposed by this test."
+  ],
+  "runtimeObservation": {
+    "sites": [
+      "funded.vip",
+      "richpad.fun"
+    ],
+    "http200": true,
+    "builds": [
+      "518627ba9c818385380542999bc23396866b6d13",
+      "84e1194b3c72cf349f9895b2480b71588c3d2160"
+    ],
+    "activation": false,
+    "scope": "Cheap public availability only; no new deployment or chain acceptance."
+  },
+  "sourceNavigation": "CCE targeted 3 results; graph refreshed at 0222. Targeted test index refresh requested. Savings estimate compares indexed codebase reads, not measured model billing.",
+  "servicesChanged": false,
+  "mainnetTransactions": 0,
+  "releaseDecision": "NO-GO; existing custody, archive/live28, whole-worker scale, independent artifact review and complete cost/message gates remain open."
+}

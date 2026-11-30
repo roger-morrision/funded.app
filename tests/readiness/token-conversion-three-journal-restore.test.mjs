@@ -51,7 +51,7 @@ async function snapshot(c,base,name){
     statuses:Object.fromEntries(Object.entries(state[bucket].attempts).map(([hash,row])=>[hash,row.status]))};
   const manifestPath=join(dir,'manifest.json');await writeFile(manifestPath,JSON.stringify(manifest));
   const descriptor=await open(manifestPath,'r+');try{await descriptor.sync();}finally{await descriptor.close();}
-  return {dir,manifest,manifestPath};
+  return {dir,manifest,manifestPath,manifestSha256:digest(await readFile(manifestPath))};
 }
 
 async function restore(base,name,bundle,expected=bundle){
@@ -61,7 +61,8 @@ async function restore(base,name,bundle,expected=bundle){
     const descriptor=await open(target,'r+');try{await descriptor.sync();}finally{await descriptor.close();}
   }
   const inputPath=join(base,'input-'+name+'.json');
-  await writeFile(inputPath,JSON.stringify({restoreDir:dir,manifestPath:expected.manifestPath}));
+  await writeFile(inputPath,JSON.stringify({restoreDir:dir,manifestPath:expected.manifestPath,
+    expectedManifestSha256:expected.manifestSha256}));
   return {dir,inputPath};
 }
 
@@ -112,13 +113,32 @@ test('partial corrupt and wrong-context copies fail before authentication; coher
   const wrongResult=freshProcess(wrong.inputPath);
   assert.equal(wrongResult.accepted,false);assert.equal(wrongResult.events.authentication,0);
   t.diagnostic(JSON.stringify({mode:'wrong-context',accepted:wrongResult.accepted,events:wrongResult.events}));
-  // All three old files are mutually compatible, so bootstrap alone accepts
-  // them. The separately retained later witness detects the missing attempt.
+  // Bootstrap alone cannot detect a coherent rollback; the newer witness must
+  // refuse it before that runtime can load authentication or custody.
   const old=await restore(dir,'coherent-old',empty,unknown),oldResult=freshProcess(old.inputPath);
-  assert.equal(oldResult.accepted,true);assert.equal(oldResult.hashesMatch,false);
-  assert.equal(oldResult.attemptsMatch,false);assert.equal(oldResult.page.attempts,0);
-  assert.deepEqual(oldResult.events,{authentication:3,custody:0,request:0,send:0});
+  assert.equal(oldResult.accepted,false);assert.equal(oldResult.hashesMatch,false);
+  assert.equal(oldResult.attemptsMatch,false);assert.equal(oldResult.page,null);
+  assert.deepEqual(oldResult.events,{authentication:0,custody:0,request:0,send:0});
   t.diagnostic(JSON.stringify({mode:'coherent-old',sourceAccepted:oldResult.accepted,
     retainedWitnessMatch:oldResult.hashesMatch,attemptsMatch:oldResult.attemptsMatch,
     operationallyQualified:false,events:oldResult.events}));
+});
+
+test('fresh-process restore refuses a coherent older manifest or absent retained digest before authentication',async t=>{
+  const base=await realpath(tmpdir()),dir=await mkdtemp(join(base,'funded-conversion-witness-'));
+  t.after(async()=>{const target=await realpath(dir);assert.equal(target,resolve(dir));assert(target.startsWith(base+sep));await rm(target,{recursive:true,force:true});});
+  const empty=await snapshot(await closedFixture(t,'empty'),dir,'empty');
+  const latest=await snapshot(await closedFixture(t,'unknown'),dir,'latest');
+  const restored=await restore(dir,'old-with-old-manifest',empty,latest);
+  const input=JSON.parse(await readFile(restored.inputPath,'utf8'));
+  input.manifestPath=empty.manifestPath;
+  await writeFile(restored.inputPath,JSON.stringify(input));
+  const stale=freshProcess(restored.inputPath);
+  assert.equal(stale.hashesMatch,true);assert.equal(stale.accepted,false);
+  assert.deepEqual(stale.events,{authentication:0,custody:0,request:0,send:0});
+  const intact=await restore(dir,'missing-witness',latest),missing=JSON.parse(await readFile(intact.inputPath,'utf8'));
+  delete missing.expectedManifestSha256;await writeFile(intact.inputPath,JSON.stringify(missing));
+  const refused=freshProcess(intact.inputPath);
+  assert.equal(refused.hashesMatch,true);assert.equal(refused.accepted,false);
+  assert.deepEqual(refused.events,{authentication:0,custody:0,request:0,send:0});
 });
