@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "observedAt": "2026-11-30T06:11:56.155Z",
+  "scope": "read-only unsigned Loader prefix only",
+  "transactionsSigned": 0,
+  "transactionsSent": 0,
+  "releaseAdmitted": false,
+  "completeFundingQuote": false,
+  "sites": [
+    {
+      "site": "https://funded.vip",
+      "http": 530
+    },
+    {
+      "site": "https://richpad.fun",
+      "http": 200,
+      "build": "84e1194b3c72cf349f9895b2480b71588c3d2160",
+      "activation": false
+    }
+  ],
+  "status": "fresh-readonly-prefix-quoted",
+  "rentCheckedAt": "2026-11-30T06:11:57.292Z",
+  "rentRpcContextSlot": null,
+  "rents": [
+    833120,
+    5805937080,
+    5805977720
+  ],
+  "commandExit": 0,
+  "candidate": {
+    "programId": "ExUNAWehW776wp6Aw8noYkuGDMvgdHYKdk7jGm6PXghZ",
+    "source": "158d9443d7b3b11395ed3fe45cfca1f1f572e069",
+    "contractWorkspaceTree": "e70a04c692fe758eb69e42ce1c63eb158ef5a140",
+    "sha256": "bdc4ada6f96228fb50ca59a8d3146394c0d7f433680ee5d14a8c0e1111c18a53",
+    "bytes": 1142736,
+    "file": "C:\\Data\\DevApps\\funded.app\\tmp\\ci-production-158d9443\\funded_fee_router.so"
+  },
+  "manifest": {
+    "path": "C:\\Data\\DevApps\\funded.app\\data\\qa-evidence\\loader-prefix-refresh-20261130\\bdc4ada6f96228fb50ca59a8d3146394c0d7f433680ee5d14a8c0e1111c18a53\\unsigned-loader-DkK84RabMXnhAZ6uwHnLjN57vHBAjafFrJu4oVuuUn9y.json",
+    "sha256": "bf84700df3e84832c94d5409ee7296d9343899c0ac02dcd8d460b1638f0200af",
+    "messages": 1272,
+    "accountSlot": 475656494,
+    "blockhashSlot": 475656495,
+    "fees": {
+      "create-buffer": {
+        "sampleLamports": 5000,
+        "slot": 475656509,
+        "count": 1
+      },
+      "write": {
+        "sampleLamports": 10000,
+        "slot": 475656509,
+        "count": 1269
+      },
+      "write-remainder": {
+        "sampleLamports": 10000,
+        "slot": 475656509,
+        "count": 1
+      },
+      "deploy": {
+        "sampleLamports": 15000,
+        "slot": 475656510,
+        "count": 1
+      }
+    },
+    "zeroPriorityFeeProjectionLamports": 12720000,
+    "validity": {
+      "blockhash": "DkK84RabMXnhAZ6uwHnLjN57vHBAjafFrJu4oVuuUn9y",
+      "lastValidBlockHeight": 453668900
+    }
+  },
+  "validation": "Every message decoded/hash/fee-payer/wire-size and upload chunk order/hash/coverage checked; unsigned only",
+  "permanentRentLamports": 5806810840,
+  "reusableBufferRentLamports": 5805937080,
+  "sourceRevision": "4e7e5c011cd43b386e05aa2fb46c453a66403d2b",
+  "encodedUploadValidation": {
+    "writes": 1270,
+    "bytes": 1142736,
+    "signerListsMatchEncodedMessages": true,
+    "loaderInstructionOpcodeOffsetsAndPayloadsMatchElf": true
+  },
+  "quoteLimits": "Historical by execution time. Zero-priority class projection only; blockhash/fee validity expires. Requote before any approved signing. Other initialization, role, guard, ATA, canary, priority fees and wallet balances/funding remain incomplete. No final funding request.",
+  "evidence": [
+    {
+      "path": "data/qa-evidence/loader-prefix-refresh-20261130/observation.json",
+      "sha256": "a4eba4e01a39d0318e43cec0984159fa4e0164338030610d51056387c934bd46"
+    },
+    {
+      "path": "data/qa-evidence/loader-prefix-refresh-20261130/public-handoff.json",
+      "sha256": "c4e81a8746a8220d8ccb3557e218b5fb3dfe56c151ac60d8fa416b1909e469cc"
+    },
+    {
+      "path": "data/qa-evidence/loader-prefix-refresh-20261130/cli.stdout",
+      "sha256": "df530de7e5a5791775f7b4f69633e0eaf79645f78cb1ccd62325d738417c53b6"
+    },
+    {
+      "path": "data/qa-evidence/loader-prefix-refresh-20261130/cli.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "C:\\Data\\DevApps\\funded.app\\data\\qa-evidence\\loader-prefix-refresh-20261130\\bdc4ada6f96228fb50ca59a8d3146394c0d7f433680ee5d14a8c0e1111c18a53\\unsigned-loader-DkK84RabMXnhAZ6uwHnLjN57vHBAjafFrJu4oVuuUn9y.json",
+      "sha256": "bf84700df3e84832c94d5409ee7296d9343899c0ac02dcd8d460b1638f0200af"
+    }
+  ],
+  "reuse": "Exact current source/candidate and prior local180 security evidence unchanged. No SBF rebuild, Linux claim or runtime admission."
+}
