@@ -2,6 +2,9 @@ import { initializeAppState } from '../runtime.js';
 
 // Startup runs in the order declared in start.js.
 export function initializeInitialState(appState) {
+  // Registry responses can render coin identity while wallet restoration waits.
+  initializeAppState(appState, 'coinActivity', { status: 'loading', collections: [], claims: [], accounts: [] });
+
   // app-source: 129
   globalThis.Buffer ??= appState.Buffer;
   // app-source-end
