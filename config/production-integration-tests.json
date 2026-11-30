@@ -218,6 +218,9 @@
     {
       "path": "tests/security/production-conversion-runtime.test.mjs",
       "requiredTests": [
+        "production recovery witness binds actual journals before credentials and preserves unknown signed attempts",
+        "production recovery witness refuses each missing or older role copy before credential access",
+        "production recover CLI refuses a coherently rolled-back set and missing witness without private diagnostics",
         "authenticated admission probes recheck every role without custody and reject changed chain context",
         "production launcher integrates three actual HTTP roles with lazy custody and exact-once settlement",
         "production launcher recovers unknown sends after restart without new custody or broadcast",

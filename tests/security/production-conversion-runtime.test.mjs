@@ -1,12 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {writeFile,symlink} from 'node:fs/promises';
+import {writeFile,symlink,readFile,rename} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {spawnSync} from 'node:child_process';
 import {join,dirname} from 'node:path';
 import {Keypair} from '@solana/web3.js';
 import nacl from 'tweetnacl';
 import {conversionServiceFixture} from '../readiness/token-conversion-service-fixture.mjs';
 import {selectMainnetTokenConversionRecovery} from '../../server/api-financial-workers.mjs';
 import {prepareProductionConversionService,productionConversionDigest,readProductionReference} from '../../server/production-conversion-runtime.mjs';
+import {preflightProductionConversionRestore} from '../../scripts/production-conversion-restore-preflight.mjs';
+import {SOLANA_GENESIS} from '../../solana-network.js';
 
 async function fixture(t,options={}){
   const runtimes=[];t.after(async()=>{for(const runtime of runtimes)await runtime.close();});
@@ -46,6 +50,73 @@ async function fixture(t,options={}){
   return {c,configs,counts,install};
 }
 import {tokenPricePolicyHash} from '../../server/token-conversion-sell-review.mjs';
+
+const witnessHash=bytes=>createHash('sha256').update(bytes).digest('hex');
+async function closedWitness(options){
+  const {spec}=options.deployment;
+  const journals=Object.fromEntries(await Promise.all(['controller','operator','price-attestation'].map(async role=>[
+    role,await readFile(options.bindings.journalFiles[spec.journalReferences[role]])])));
+  const manifestBytes=Buffer.from(JSON.stringify({schemaVersion:1,
+    reviewedContext:{programId:spec.programId,programDataSha256:spec.programDataSha256,
+      policyHash:spec.policyHash,genesisHash:SOLANA_GENESIS['mainnet-beta']},
+    journalSha256:Object.fromEntries(Object.entries(journals).map(([role,bytes])=>[role,witnessHash(bytes)]))}));
+  return {journals,manifestBytes,expectedManifestSha256:witnessHash(manifestBytes)};
+}
+
+test('production recovery witness binds actual journals before credentials and preserves unknown signed attempts',async t=>{
+  const {c,configs,counts,install}=await fixture(t,{send:'unknown'});
+  for(const role of ['operator','price-attestation','controller'])await install(role);
+  assert.equal((await c.run({request:c.all.worker.request})).body.status,'reconciliation-pending');
+  const options=configs.controller;options.deployment.spec.mode='recovery-only';options.deployment.activation={status:'disabled'};
+  const witness=await closedWitness(options),before={...counts},sends=c.calls.send;
+  const verified=await preflightProductionConversionRestore({...options,...witness});
+  assert.equal(verified.witnessSha256,witness.expectedManifestSha256);assert.deepEqual(counts,before);
+  const runtime=await prepareProductionConversionService(options);
+  try{assert.equal(runtime.server.listening,false);assert.equal(runtime.admission.mode,'recovery-only');}
+  finally{await runtime.close();}
+  assert.equal(counts.signatures,before.signatures);assert.equal(counts.custody,before.custody);assert.equal(c.calls.send,sends);
+  for(const [role,bytes]of Object.entries(witness.journals))
+    assert.deepEqual(await readFile(options.bindings.journalFiles[options.deployment.spec.journalReferences[role]]),bytes);
+});
+
+test('production recovery witness refuses each missing or older role copy before credential access',async t=>{
+  const {c,configs,counts,install}=await fixture(t,{send:'unknown'}),options=configs.controller;
+  const old=await closedWitness(options);
+  for(const role of ['operator','price-attestation','controller'])await install(role);
+  assert.equal((await c.run({request:c.all.worker.request})).body.status,'reconciliation-pending');
+  options.deployment.spec.mode='recovery-only';options.deployment.activation={status:'disabled'};
+  const latest=await closedWitness(options),before={...counts},sends=c.calls.send;
+  for(const role of ['controller','operator','price-attestation']){
+    const file=options.bindings.journalFiles[options.deployment.spec.journalReferences[role]];
+    await rename(file,file+'.held');
+    await assert.rejects(preflightProductionConversionRestore({...options,...latest}));
+    await rename(file+'.held',file);
+    await writeFile(file,old.journals[role]);
+    await assert.rejects(preflightProductionConversionRestore({...options,...latest}));
+    await writeFile(file,latest.journals[role]);
+  }
+  assert.deepEqual(counts,before);assert.equal(c.calls.send,sends);
+});
+
+test('production recover CLI refuses a coherently rolled-back set and missing witness without private diagnostics',async t=>{
+  const {c,configs,counts,install}=await fixture(t,{send:'unknown'}),options=configs.controller;
+  const old=await closedWitness(options);
+  for(const role of ['operator','price-attestation','controller'])await install(role);
+  assert.equal((await c.run({request:c.all.worker.request})).body.status,'reconciliation-pending');
+  options.deployment.spec.mode='recovery-only';options.deployment.activation={status:'disabled'};
+  const latest=await closedWitness(options),before={...counts},sends=c.calls.send;
+  for(const [role,bytes]of Object.entries(old.journals))await writeFile(options.bindings.journalFiles[options.deployment.spec.journalReferences[role]],bytes);
+  await assert.rejects(preflightProductionConversionRestore({...options,...old,expectedManifestSha256:latest.expectedManifestSha256}));
+  const deploymentFile=join(c.dir,'restore-deployment.json'),bindingsFile=join(c.dir,'restore-bindings.json'),manifestFile=join(c.dir,'restore-manifest.json');
+  await writeFile(deploymentFile,JSON.stringify(options.deployment));await writeFile(bindingsFile,JSON.stringify(options.bindings));await writeFile(manifestFile,old.manifestBytes);
+  for(const extra of [[],[manifestFile,latest.expectedManifestSha256]]){
+    const run=spawnSync(process.execPath,['scripts/run-production-conversion-service.mjs','recover',deploymentFile,bindingsFile,...extra],
+      {encoding:'utf8',timeout:10000,env:{...process.env,FUNDED_BUILD_ID:options.sourceRevision}});
+    assert.equal(run.status,1);assert.equal(run.stdout,'');assert.match(run.stderr,/Production conversion startup refused/);
+    assert(!run.stderr.includes(c.dir));assert(!/Error:| at |listening|recovery-started/.test(run.stderr));
+  }
+  assert.deepEqual(counts,before);assert.equal(c.calls.send,sends);
+});
 
 test('authenticated admission probes recheck every role without custody and reject changed chain context',async t=>{
   const {c,configs,counts,install}=await fixture(t);

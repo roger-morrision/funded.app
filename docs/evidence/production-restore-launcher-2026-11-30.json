@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "observedAt": "2026-11-30T08:22:18.898Z",
+  "baseRevision": "02bf830e2a4bbbdffbc751f1cb33d29c6ec1ec92",
+  "status": "local-synthetic-production-recover-witness-composition-verified",
+  "problem": "The maintained restore rehearsal checked a retained witness before runtime preparation, but the actual private recover CLI did not require that witness.",
+  "correction": "Explicit recover mode now requires the manifest and separately retained digest; derives context from reviewed disabled-signing controller configuration and reads only its bound three journals before runtime preparation/authentication references. No alternate restore directory or context override.",
+  "source": [
+    {
+      "path": "scripts/production-conversion-restore-preflight.mjs",
+      "gitLfSha256": "1dd05609bf5909f6f4f11ffef2dbde971135c2c294ecbd14fe3a91be21c6c6a4"
+    },
+    {
+      "path": "scripts/run-production-conversion-service.mjs",
+      "gitLfSha256": "62be693885e851e4039b2db8c84a841d312e7301c2e352cad80294f4064e429c"
+    },
+    {
+      "path": "tests/security/production-conversion-runtime.test.mjs",
+      "gitLfSha256": "c6e910c1b033709eac9d8ba402fdce5f5beb940f0e553ec984d3124e55a35b35"
+    },
+    {
+      "path": "config/production-integration-tests.json",
+      "gitLfSha256": "ddca71e605859bfc73e6a3894ccc219b8a31702b605b89d00a4e42be75785255"
+    },
+    {
+      "path": "docs/conversion-journal-restore-preflight.md",
+      "gitLfSha256": "e009176d16ea14ecbca718c70e119d09d3f086434f6b5c5bc22f6da44bddad24"
+    }
+  ],
+  "verification": {
+    "node": "v24.22.3",
+    "focused": {
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "maintainedProductionGate": {
+      "required": 176,
+      "requiredPassed": 176,
+      "counts": {
+        "tests": 181,
+        "passed": 180,
+        "failed": 0,
+        "skipped": 1,
+        "todo": 0
+      },
+      "success": true
+    },
+    "missingElf": {
+      "exitCode": 1,
+      "passed": 0,
+      "scope": "Focused affected module refuses absent current review ELF before accepting any case"
+    },
+    "actualEffects": "Tests use real temporary files and synthetic unknown signed attempts. Intact bytes preserved through preparation without new custody/signature/send; each missing/older role and coherent older set reject; actual CLI refuses absent/newer-mismatched witness without private diagnostics."
+  },
+  "evidence": [
+    {
+      "path": "data/qa-evidence/production-restore-launcher-20261130/focused.stdout",
+      "sha256": "ac0aee3ad47090ef7733734c43afc16a3c8f1c90a70033a927aa7dd6b4857558"
+    },
+    {
+      "path": "data/qa-evidence/production-restore-launcher-20261130/production-gate.stdout",
+      "sha256": "99b7e6895594385ceb08cbec7863e8dd2f75a4bd954fbbfb97caeb29a49ebbaf"
+    },
+    {
+      "path": "data/qa-evidence/production-restore-launcher-20261130/missing-elf.stdout",
+      "sha256": "93ecfc3590efd0ebab70a6282789ea496ff9e4cfc25647821da4299144c346bf"
+    }
+  ],
+  "sites": [
+    {
+      "site": "https://funded.vip",
+      "http": 530
+    },
+    {
+      "site": "https://richpad.fun",
+      "http": 200,
+      "build": "02bf830e2a4bbbdffbc751f1cb33d29c6ec1ec92",
+      "activation": false
+    }
+  ],
+  "limits": [
+    "Windows Node24/local synthetic finalized program/policy/account facts and in-memory QA wallets only; no independent acceptance or live financial proof.",
+    "Writers must remain quiescent through preparation. Three reads are not an atomic snapshot, lock or host-power-loss proof.",
+    "Digest freshness remains the caller checkpoint dependency. A coherent older set paired with its own older digest cannot be distinguished after loss of the newer checkpoint.",
+    "Only explicit private recover CLI is guarded here; check/serve do not claim restored-state verification. No signing/custody admission widened.",
+    "Linux/operational latest-witness backup and financial reconciliation remain open while Docker is unavailable.",
+    "No ExUNA deployment, funding, signing, spend, activation or change to protected reward-flow proposal."
+  ],
+  "cce": "Targeted cce index and reindex ran but reported0files/0chunks; navigation coverage not claimed. Savings is only an indexed-codebase estimate."
+}

@@ -12,4 +12,12 @@ The expected digest must come from the latest retained checkpoint, rather than b
 
 After a byte match, normal recovery-only runtime admission must still validate each journal's signatures, context and cross-role consistency, then reconcile original signed attempts against authenticated finalized chain evidence. Fresh signing after restore remains disabled until the operational no-loss/chain-reconciliation release criterion passes. These local checks do not constitute production restore acceptance.
 
+The private production `recover` launcher now requires the retained witness before preparing its runtime:
+
+```text
+FUNDED_BUILD_ID=REVIEWED_REVISION node scripts/run-production-conversion-service.mjs recover DEPLOYMENT_JSON BINDINGS_JSON MANIFEST EXPECTED_RETAINED_SHA256
+```
+
+It validates the disabled-signing controller configuration, derives the reviewed context from that configuration, and checks the three exact journal files named by its bindings before loading RPC/authentication references or preparing a runtime. It does not accept an alternative restored directory or a separate caller-supplied context. Keep all writers quiescent through preparation: the preflight reads are not an atomic snapshot or a live-file lock. The digest still must come from the latest retained checkpoint outside the restored set. An old set with its old digest remains indistinguishable if the caller loses that newer checkpoint. This launch-time guard does not establish checkpoint freshness, create backups, grant signing, or replace finalized reconciliation. `check` and `serve` retain their existing scope and do not claim restore verification.
+
 The maintained `node scripts/check-token-conversion-restore.mjs` rehearsal now invokes this byte preflight in its fresh child process **before** preparing the recovery-only runtime. Its parent retains the expected manifest digest separately from the copied files. It exercises actual synthetic signed and verified journal records, each older role copy, corrupt/wrong-context copies, an entire older set with its own matching older manifest, and a missing retained digest. The older manifest and all three older files can match each other while still being refused against the newer retained digest. This is a test-harness composition; it does not provision a production witness, establish the latest external digest, or add automatic restore/signing admission to a service.
