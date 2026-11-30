@@ -1,0 +1,249 @@
+{
+  "checkedAt": "2026-11-29T10:38:44.375Z",
+  "scope": "Devnet performance changes, fresh isolated Node 24 tests and live read-only infrastructure checks",
+  "status": "partial-live-app-rollout-held",
+  "mainnetFinancialAcceptance": "unverified",
+  "source": {
+    "revision": "0dde4f25dc327cd5e268f81b2ba9ea016574b013",
+    "branch": "codex/devnet-feed-performance",
+    "frontendDigest": "9743a2202cfcce87694a3666bb6fa5151dd6f877f46cd6ada5c45d38d86d70f5"
+  },
+  "candidate": {
+    "id": "0dde4f25dc327cd5e268f81b2ba9ea016574b013-a81ebe81-d5cf-4591-8f86-d1f4ae1a1ece",
+    "revision": "0dde4f25dc327cd5e268f81b2ba9ea016574b013",
+    "image": "sha256:3de7f20b9bfb264191ab97d1668421fc9db8f82da2e9cdf851791c49809f6428",
+    "frontendDigest": "9743a2202cfcce87694a3666bb6fa5151dd6f877f46cd6ada5c45d38d86d70f5",
+    "publicIdentityPreserved": true,
+    "deployed": false
+  },
+  "live": {
+    "appRevision": "518627ba9c818385380542999bc23396866b6d13",
+    "gatewayRevision": "7955583dfcbf0595fa0a2831b4240671a6569b94",
+    "gatewayImage": "sha256:7e80996ee37c5f2decca316b8d7968364508541328f3e52fbe21176817af761d",
+    "gateway": {
+      "checkedAt": "2026-11-29T10:37:48.022Z",
+      "metrics": {
+        "cluster": "devnet",
+        "upstreamVerified": true,
+        "requests": 21006,
+        "upstreamRequests": 10155,
+        "cacheHits": 5435,
+        "redisCacheHits": 520,
+        "coalescedReads": 1113,
+        "accountBatchSavings": 4303,
+        "upstreamFailures": 0,
+        "rateLimited": 0,
+        "queueRejected": 0,
+        "queueDepth": 2,
+        "latency": {
+          "queueWait": {
+            "count": 10155,
+            "meanMs": 489,
+            "maxMs": 4513,
+            "p50Ms": 500,
+            "p95Ms": 2500
+          },
+          "provider": {
+            "count": 10154,
+            "meanMs": 371,
+            "maxMs": 12501,
+            "p50Ms": 500,
+            "p95Ms": 1000
+          },
+          "provider:getGenesisHash": {
+            "count": 1,
+            "meanMs": 686,
+            "maxMs": 686,
+            "p50Ms": 1000,
+            "p95Ms": 1000
+          },
+          "provider:getMultipleAccounts": {
+            "count": 2799,
+            "meanMs": 370,
+            "maxMs": 5506,
+            "p50Ms": 500,
+            "p95Ms": 1000
+          },
+          "provider:getAccountInfo": {
+            "count": 3553,
+            "meanMs": 368,
+            "maxMs": 12501,
+            "p50Ms": 500,
+            "p95Ms": 1000
+          },
+          "provider:getSlot": {
+            "count": 581,
+            "meanMs": 316,
+            "maxMs": 2948,
+            "p50Ms": 500,
+            "p95Ms": 500
+          },
+          "provider:getBlockTime": {
+            "count": 360,
+            "meanMs": 367,
+            "maxMs": 2400,
+            "p50Ms": 500,
+            "p95Ms": 1000
+          },
+          "provider:getTransaction": {
+            "count": 226,
+            "meanMs": 349,
+            "maxMs": 3696,
+            "p50Ms": 500,
+            "p95Ms": 1000
+          },
+          "provider:getProgramAccounts": {
+            "count": 423,
+            "meanMs": 399,
+            "maxMs": 1873,
+            "p50Ms": 500,
+            "p95Ms": 1000
+          },
+          "provider:getSignatureStatuses": {
+            "count": 367,
+            "meanMs": 354,
+            "maxMs": 2349,
+            "p50Ms": 500,
+            "p95Ms": 1000
+          },
+          "provider:getSignaturesForAddress": {
+            "count": 680,
+            "meanMs": 384,
+            "maxMs": 2186,
+            "p50Ms": 500,
+            "p95Ms": 1000
+          },
+          "provider:getMinimumBalanceForRentExemption": {
+            "count": 849,
+            "meanMs": 411,
+            "maxMs": 2799,
+            "p50Ms": 500,
+            "p95Ms": 1000
+          },
+          "provider:getBalance": {
+            "count": 277,
+            "meanMs": 372,
+            "maxMs": 1071,
+            "p50Ms": 500,
+            "p95Ms": 1000
+          },
+          "provider:getTokenLargestAccounts": {
+            "count": 26,
+            "meanMs": 320,
+            "maxMs": 514,
+            "p50Ms": 500,
+            "p95Ms": 500
+          },
+          "provider:getLatestBlockhash": {
+            "count": 6,
+            "meanMs": 394,
+            "maxMs": 478,
+            "p50Ms": 500,
+            "p95Ms": 500
+          },
+          "provider:simulateTransaction": {
+            "count": 6,
+            "meanMs": 737,
+            "maxMs": 1796,
+            "p50Ms": 1000,
+            "p95Ms": 2500
+          }
+        }
+      },
+      "interpretation": "Counters are since gateway restart. Latency percentiles are bounded-histogram bucket estimates, not exact quantiles. No live before/after speedup or provider billing reduction has been established."
+    },
+    "publicReadChecks": [
+      {
+        "path": "/api/v3-launch-config",
+        "status": 200,
+        "ms": 2440,
+        "body": {
+          "ready": true,
+          "reasons": []
+        }
+      },
+      {
+        "path": "/api/market/sol-usd",
+        "status": 200,
+        "ms": 1049,
+        "body": {
+          "priceUsd": 69.32,
+          "source": "coingecko",
+          "fetchedAt": "2026-11-29T10:35:38.825Z"
+        }
+      },
+      {
+        "path": "/api/live/status",
+        "status": 200,
+        "ms": 334,
+        "body": {
+          "topics": 1,
+          "snapshots": 1,
+          "subscribed": 0,
+          "sockets": 0
+        }
+      }
+    ],
+    "program": {
+      "checkedAt": "2026-11-29T10:36:21.358Z",
+      "cluster": "devnet",
+      "genesisHash": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+      "program": "9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf",
+      "executable": true,
+      "fullProgramDataSha256": "7e06c5c013926dce5a154ee450f86dbf8a8a8c20730a3c40c2898a0cfa2ed80c",
+      "matchesApprovedPin": true,
+      "finalizedSlot": 527559099
+    }
+  },
+  "validation": {
+    "platform": "Node 24 Linux Docker, rebuilt frozen candidate, --network none",
+    "tests": 66,
+    "passed": 66,
+    "failed": 0,
+    "cancelled": 0,
+    "suites": [
+      {
+        "log": "tmp/performance-release/rebuilt-image-api-tests.log",
+        "passed": 6
+      },
+      {
+        "log": "tmp/performance-release/rebuilt-image-core-tests.log",
+        "passed": 60
+      }
+    ],
+    "gitDiffCheck": "passed",
+    "limitations": [
+      "Synthetic feed benchmark is local-only, not a measured live before/after speedup.",
+      "The app feed snapshot, browser cache and bounded worker changes are tested but not deployed.",
+      "Read-only chain checks do not establish successful financial execution or state/balance deltas."
+    ]
+  },
+  "recovery": {
+    "orphanedRewardLockArchived": true,
+    "ledgerUnchanged": true,
+    "ledgerSha256": "cf79a9fc4bf6de5875a45abe3945cbb4c8dda69e08de5c1810048cd2e01a0767",
+    "ledgerBytes": 37498848,
+    "completedAt": "2026-11-29T10:26:52.842Z",
+    "writersRestarted": true,
+    "publicLaunchReadinessRecovered": true
+  },
+  "incidents": [
+    "Initial RPC gateway restart exposed provider-secret drift; the old mounted endpoint failed readiness. Gateway service was restored with a genesis-verified Devnet endpoint in a dedicated private secret file. The shared original secret file was left unchanged.",
+    "Devnet app and holder writers were briefly stopped for byte-preserving orphaned lock recovery."
+  ],
+  "blockers": [
+    {
+      "code": "accepted-rollback-image-unavailable",
+      "image": "sha256:cb837e28cfe942451cf25c0f1520d85b9c5b2d789191320b0549d11be2005bbb",
+      "resolution": "Restore the exact accepted rollback image, or establish a fully accepted replacement baseline through the normal release process."
+    },
+    {
+      "code": "concurrent-runtime-drift",
+      "role": "buyback-worker",
+      "runningImage": "sha256:4fceb2661948f2fe1fbadebc01a50a38ae733be72fdbfe91657ef05de14c8026",
+      "resolution": "Coordinate with the active Docker repair chat and reconcile its worker replacement with the release journal before deployment."
+    }
+  ],
+  "financialPinsAndLimitsChanged": false,
+  "liveFinancialE2E": "unverified"
+}

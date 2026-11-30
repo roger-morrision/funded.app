@@ -10,14 +10,23 @@ const fallbackImage = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewB
 
 // Bounded reads, no redirects, no cookies, and no upstream error bodies in UI.
 async function publicBytes(fetchImpl, uri, mime, maxBytes) {
-  const options={redirect:'error', credentials:'omit', cache:'no-store', signal:AbortSignal.timeout(12_000)};
-  let response=await fetchImpl(uri, options);
-  // A new CID may not have reached the public gateway yet. Retry only its GET;
-  // never repeat an upload or accept a response with different content.
-  if (isPinnedMetadataUri(uri) && [404,502,503,504].includes(response.status)) {
-    await response.body?.cancel();
-    await new Promise(resolve=>setTimeout(resolve,600));
-    response=await fetchImpl(uri,options);
+  const deadline=Date.now()+30_000,pinned=isPinnedMetadataUri(uri);
+  let response;
+  // New public pins may not be readable immediately. Bound GET retries by both
+  // attempt count and elapsed time; never retry an upload or relax byte checks.
+  for(let attempt=0;attempt<5;attempt++){
+    const remaining=deadline-Date.now();if(remaining<=0)throw Error('Public metadata gateway timed out.');
+    try{
+      response=await fetchImpl(uri,{redirect:'error',credentials:'omit',cache:'no-store',
+        signal:AbortSignal.timeout(Math.min(12_000,remaining))});
+      if(!pinned||![404,502,503,504].includes(response.status)||attempt===4)break;
+      await response.body?.cancel();
+    }catch(error){
+      if(!pinned||attempt===4||!['TimeoutError','AbortError','TypeError'].includes(error.name))throw error;
+    }
+    const delay=Math.min(1000*2**attempt,deadline-Date.now());
+    if(delay<=0)throw Error('Public metadata gateway timed out.');
+    await new Promise(resolve=>setTimeout(resolve,delay));
   }
   if (!response.ok || !response.headers.get('content-type')?.toLowerCase().startsWith(mime))
     throw new Error('Public metadata or image is not available in the expected format.');

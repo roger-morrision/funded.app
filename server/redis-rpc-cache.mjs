@@ -1,5 +1,6 @@
 import {createHash} from 'node:crypto';
 import {createClient} from 'redis';
+import {parseRpcJson} from './rpc-json.mjs';
 
 const MAX_TTL_MS=86400000;
 
@@ -11,7 +12,8 @@ export function createRedisRpcCache({url,genesis,now=Date.now,createClientImpl=c
   let parsed;
   try{parsed=new URL(url);}catch{throw Error('Invalid Redis cache configuration');}
   if(!['redis:','rediss:'].includes(parsed.protocol))throw Error('Invalid Redis cache configuration');
-  const prefix=`funded:rpc:v1:${genesis}:`;
+  // Do not reuse entries written by the former lossy Number parser.
+  const prefix=`funded:rpc:v2:${genesis}:`;
   const client=createClientImpl({url,disableOfflineQueue:true,commandsQueueMaxLength:64,
     commandOptions:{timeout:timeoutMs},socket:{connectTimeout:750,
       reconnectStrategy:retries=>Math.min(30000,1000*2**Math.min(retries,5))}});
@@ -44,7 +46,7 @@ export function createRedisRpcCache({url,genesis,now=Date.now,createClientImpl=c
       if(text===null){counters.misses++;return null;}
       if(typeof text!=='string'||Buffer.byteLength(text)>maxEntryBytes){counters.invalidEntries++;return null;}
       let entry;
-      try{entry=JSON.parse(text);}catch{counters.invalidEntries++;return null;}
+      try{entry=parseRpcJson(text);}catch{counters.invalidEntries++;return null;}
       const remaining=entry?.expiresAt-now();
       if(entry?.version!==1||entry.hash!==hash||!Number.isSafeInteger(entry.expiresAt)
         ||remaining<=0||remaining>MAX_TTL_MS||!entry.response){counters.invalidEntries++;return null;}

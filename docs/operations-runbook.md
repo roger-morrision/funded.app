@@ -6,11 +6,20 @@ Product workflows: [all-page guide](product-guide.md). Documentation scope and d
 
 Build from a clean canonical GitHub checkout with Node 24 and `npm ci`. Run the checks in README and generate `dist/release.json`. CI records the actual checked-out revision (including pull-request merge revisions); local reconstructed snapshots and `--allow-dirty` reports are not release candidates. The manifest contains source hashes but does not attest an on-chain program binary.
 
+Before a production browser build, set the intended `VITE_SOLANA_CLUSTER` and `VITE_API_BASE_URL`, then run `NODE_ENV=production node scripts/check-production-ready.mjs` with the same environment. This checks browser configuration and rejects development mode. It does not check database, workers, deployed program identity or financial readiness.
+
 For containers, select an approved immutable Node 24 base image digest through the `NODE_IMAGE` build argument. Build once with `FUNDED_SOURCE_REVISION` equal to the checked-out revision, record the resulting image digest and retain it in the registry. Supply that same revision as `FUNDED_BUILD_ID`. The API and every receipt, fee, reward, buyback and community worker must use the same image digest. Build the app image before enabling worker profiles; workers consume that image and do not rebuild with different browser arguments. Historical Compose tag defaults are preview examples; set `FUNDED_APP_IMAGE` to the approved digest explicitly. Record separate program binary/program-data hashes and authorities for deployed contracts.
 
 The application Compose healthcheck probes `/api/health` for liveness. Use `/api/status` for storage and RPC genesis verification and `/api/readiness` for production gate information. Probe public metadata URLs separately. None of these checks proves that a payout occurred. Alert separately on worker heartbeat age, failed/unknown submissions, unreconciled obligations, pending claim age and storage capacity. Keep direct backend ingress private if `TRUST_PROXY=true`.
 
 Roll out the database schema with the old API and signing workers stopped. This release must apply `db/schema.sql` through `npm run db:migrate`: existing `auth_records_kind_check` constraints must be replaced so namespaced `chat-challenge:devnet` and `chat-session:devnet` records are accepted. Verify chat sign-in and replay rejection against the migrated database before restarting public traffic; `CREATE TABLE IF NOT EXISTS` alone does not upgrade the constraint. Include these records in the isolated restore drill. Verify migration and startup before enabling one instance of each worker; ensure a live lease is owned by only one instance. Verify public health, network identity, expected build ID, metadata reachability and one read-only financial reconciliation before reopening writes. Roll back to the previous image only when its schema remains compatible. Never roll back financial state to undo a confirmed chain transaction.
+
+For the Linux AMD64 release, build a single-platform image, for example with
+`--platform linux/amd64 --provenance=false`. Pin the immutable manifest ID that
+`docker image load` actually restores. A platform-filtered archive can restore
+a different ID from its source OCI index; the release preflight rejects image
+indexes and manifest lists. Verify the restored configuration and filesystem,
+then prepare and rehearse rollback using that restored manifest ID.
 
 ## Network and secret isolation
 

@@ -1,0 +1,41 @@
+{
+  "checkedAt": "2026-11-29T04:16:07.002Z",
+  "node": "v26.13.1",
+  "scope": "local-only synthetic 30ms upstream; not deployed latency or financial acceptance",
+  "baselineRevision": "5ac127174cb9666ce124123ea7346d5042264597",
+  "before": {
+    "coldRequests": 20,
+    "coldUpstreamReads": 20,
+    "warmRequests": 20,
+    "warmAdditionalUpstreamReads": 20,
+    "warmP50Ms": 121,
+    "warmP95Ms": 121
+  },
+  "after": {
+    "coldRequests": 20,
+    "coldUpstreamReads": 1,
+    "warmRequests": 20,
+    "warmAdditionalUpstreamReads": 0,
+    "warmP50Ms": 60,
+    "warmP95Ms": 61
+  },
+  "verification": {
+    "checkedAt": "2026-11-29T04:27:17.060Z",
+    "scope": "local-only",
+    "node24Regression": {
+      "passed": 34,
+      "failed": 0,
+      "cases": "performance, API startup profiles, WebSocket delivery, shutdown, RPC submission policy, trade settlement"
+    },
+    "node24SyntaxFiles": 1340,
+    "node24SourceSizeFiles": 1614,
+    "hostSourceSizeFiles": 1619,
+    "frontendBuild": "passed",
+    "mainnetReviewBuild": "passed",
+    "diffWhitespace": "passed",
+    "deploymentChanged": false,
+    "providerPlanChanged": false,
+    "providerAccountSubscriptionsActivated": false,
+    "qualification": "An earlier run through Windows source bind mounts exceeded four API startup deadlines. All 34 cases passed from the same source copied into the isolated Linux container filesystem. Benchmark uses a synthetic dependency and does not establish deployed RPC latency or financial-flow success."
+  }
+}

@@ -1,3 +1,6 @@
+import {onLiveTrade} from './invalidation.mjs';
+import {tokenTopicPaths} from '../../src/lib/live-topics.js';
+import {createLatencyMetrics} from '../latency-metrics.mjs';
 import { request as httpRequest } from 'node:http';
 import { WebSocketServer, WebSocket } from 'ws';
 import { createLiveHub } from './hub.mjs';
@@ -21,6 +24,7 @@ function allowedOrigin(origin, configured, host) {
 export function installLiveData({ server, handle, env = process.env }) {
   const enabled = env.FUNDED_LIVE_DATA !== 'false';
   if (!enabled) return handle;
+  const apiLatency=createLatencyMetrics();
   const headers = new Map(); // path -> replayable response headers
   // The real read: the app's own handler over loopback, marked so this layer passes it through.
   const read = path => new Promise((resolve, reject) => {
@@ -32,7 +36,7 @@ export function installLiveData({ server, handle, env = process.env }) {
       res.on('end', () => {
         const kept = {}; for (const [name, value] of Object.entries(res.headers)) if (!SKIP_HEADERS.has(name)) kept[name] = value;
         if (res.statusCode === 200 && String(res.headers['content-type'] || '').includes('application/json')) headers.set(path, kept);
-        resolve({ status: String(res.headers['content-type'] || '').includes('application/json') ? res.statusCode : 0, body: Buffer.concat(chunks).toString('utf8') });
+        resolve({ status: !res.headers['set-cookie'] && String(res.headers['content-type'] || '').includes('application/json') ? res.statusCode : 0, body: Buffer.concat(chunks).toString('utf8') });
       });
       res.on('error', reject);
     });
@@ -42,11 +46,20 @@ export function installLiveData({ server, handle, env = process.env }) {
   });
   const hub = createLiveHub({ read });
   hub.start();
+  const dirty=new Set();let invalidationTimer;
+  const stopTradeHints=onLiveTrade(mint=>{
+    for(const path of [...tokenTopicPaths(mint),'/api/leaderboard/traders','/api/analytics/summary','/api/buyback/status'])dirty.add(path);
+    if(!invalidationTimer)invalidationTimer=setTimeout(()=>{
+      invalidationTimer=null;for(const path of dirty)hub.refreshDemanded(path);dirty.clear();
+    },250);
+  });
 
   const sendJson = (res, status, body, extra = {}) => { res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...extra }); res.end(body); };
 
   async function liveHandle(req, res) {
     const path = req.url || '/';
+    const started=performance.now();
+    res.once('finish',()=>apiLatency.observe(req.headers['x-live-hub']==='1'?'background':'api',performance.now()-started));
     const read = req.method === 'GET' || req.method === 'HEAD';
     if (read && req.headers['x-live-hub'] !== '1') {
       if (path === '/api/live/boot') {
@@ -55,16 +68,19 @@ export function installLiveData({ server, handle, env = process.env }) {
         sendJson(res, 200, `{"serverTime":${boot.serverTime},"entries":{${parts.join(',')}}}`, { 'x-content-type-options': 'nosniff' });
         return;
       }
-      if (path === '/api/live/status') { sendJson(res, 200, JSON.stringify({ ...hub.stats(), sockets: sockets.clients.size })); return; }
-      if (liveTopic(path)) {
-        const snap = hub.lookup(path);
+      if (path === '/api/live/status') { sendJson(res, 200, JSON.stringify({ ...hub.stats(), sockets: sockets.clients.size,apiLatency:apiLatency.snapshot() })); return; }
+      if (liveTopic(path) && !req.headers.authorization && !req.headers.cookie) {
+        const snap = hub.lookup(path) || await hub.load(path);
+        if(snap&&snap.status!==200){sendJson(res,snap.status,snap.body,{'retry-after':'2'});return;}
         if (snap) {
-          const extra = { ...(headers.get(path) || {}), etag: `"${snap.etag}"`, 'cache-control': 'no-cache', 'x-live-cache': snap.state, age: String(Math.floor((Date.now() - snap.at) / 1000)) };
+          const extra = { ...(headers.get(path) || {}), etag: `"${snap.etag}"`, 'cache-control': 'no-cache', 'x-live-cache': snap.state, 'x-live-checked-at': new Date(snap.at).toISOString(), 'x-live-refreshing': String(snap.state==='stale'), age: String(Math.floor((Date.now() - snap.at) / 1000)) };
           if (req.headers['if-none-match'] === `"${snap.etag}"`) { res.writeHead(304, extra); res.end(); return; }
           res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', ...extra });
           res.end(req.method === 'HEAD' ? undefined : snap.body);
           return;
         }
+        sendJson(res,503,JSON.stringify({error:'Live snapshot is temporarily unavailable.',refreshing:true}),{'retry-after':'2'});
+        return;
       }
     }
     // A successful chat message, call, like or comment refreshes the shared feeds at once,
@@ -114,6 +130,6 @@ export function installLiveData({ server, handle, env = process.env }) {
   server.on('upgrade', upgrade);
   const heartbeat = setInterval(() => { for (const client of sockets.clients) { if (!client.alive?.()) client.terminate(); else client.ping(); } }, 30_000);
   heartbeat.unref?.();
-  server.on('close', () => { clearInterval(heartbeat); hub.stop(); for (const client of sockets.clients) client.terminate(); });
+  server.on('close', () => { stopTradeHints();clearTimeout(invalidationTimer);clearInterval(heartbeat); hub.stop(); for (const client of sockets.clients) client.terminate(); });
   return liveHandle;
 }

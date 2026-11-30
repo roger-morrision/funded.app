@@ -1,6 +1,7 @@
 import { VersionedTransaction } from '@solana/web3.js';
 import bs58 from 'bs58';
 import nacl from 'tweetnacl';
+import {assertMetadataPublication} from '../../metadata-publication.js';
 
 const unwrap = (r, what) => {
   if (!r.ok) throw new Error(`${what} failed with HTTP ${r.status}.`);
@@ -46,7 +47,9 @@ export async function freshLaunch(ctx, flowId, { fundLamports = 250_000_000n, lo
         tagline: 'e2e', roadmap: '', website: '', x: '', telegram: '', discord: '', imageSha256: '' };
       const signature = bs58.encode(nacl.sign.detached(new TextEncoder().encode(metadataStatement(record)), payer.secretKey));
       const saved = unwrap(await api.post('/api/devnet-metadata', { ...record, imageBase64: '', imageType: '', signature }, { timeout: 90_000 }), 'Metadata');
-      return saved.uri;
+      assertMetadataPublication(saved,saved.uri,Date.now(),'devnet');
+      if(!Number.isFinite(Date.parse(saved.symbolReservationExpiresAt)))throw new Error('Metadata ticker lease is unavailable.');
+      return {uri:saved.uri,symbolReservationExpiresAt:saved.symbolReservationExpiresAt};
     },
     onJournal: event => { if (event.signature) journal[event.step || event.state] = event.signature; },
   });

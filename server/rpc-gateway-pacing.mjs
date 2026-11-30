@@ -12,3 +12,14 @@ export function rpcGatewayPacing(upstreamUrl){
  // at 250 ms, and page-load bursts of about seven reads queued for up to ~1.75 s.
  return{minIntervalMs:helius?150:500,blockIntervalMs:2500,sendIntervalMs:1000,maxConcurrent:helius?4:1};
 }
+
+// Overrides require an explicitly provisioned provider budget; defaults stay conservative.
+export function rpcGatewayCapacity(defaults,env=process.env){
+  const integer=(name,fallback,min,max)=>{
+    if(env[name]===undefined||env[name]==='')return fallback;
+    const value=Number(env[name]);if(!Number.isInteger(value)||value<min||value>max)throw Error(`Invalid ${name}`);return value;
+  };
+  const rps=integer('FUNDED_RPC_READ_RPS',null,1,1000);
+  return {...defaults,...(rps?{minIntervalMs:Math.ceil(1000/rps)}:{}),
+    maxConcurrent:integer('FUNDED_RPC_MAX_CONCURRENT',defaults.maxConcurrent,1,16)};
+}

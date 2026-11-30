@@ -1,3 +1,6 @@
+import {createRpcStartQueue} from './rpc-start-queue.mjs';
+import {parseRpcJson} from './rpc-json.mjs';
+import {createLatencyMetrics} from './latency-metrics.mjs';
 import http from 'node:http';
 import https from 'node:https';
 import {PublicKey} from '@solana/web3.js';
@@ -29,7 +32,7 @@ export function createRpcUpstreamTransport(upstreamUrl,{timeoutMs=12000,maxRespo
       response.on('data',chunk=>{size+=chunk.length;if(size>maxResponseBytes)response.destroy(Error('RPC response too large'));else chunks.push(chunk);});
       response.once('error',reject);response.once('end',()=>{
         const text=Buffer.concat(chunks).toString('utf8');
-        let body;try{body=JSON.parse(text);}catch{body=text.slice(0,1000);}
+        let body;try{body=parseRpcJson(text);}catch{body=text.slice(0,1000);}
         resolve({status:response.statusCode,headers:response.headers,body});
       });
     });
@@ -45,11 +48,14 @@ export function createRpcGateway({transport,minIntervalMs=500,blockIntervalMs=25
   if(typeof transport!=='function')throw Error('RPC transport is required');
   requireSolanaCluster(cluster);
   const genesis=SOLANA_GENESIS[cluster];
-  const cache=new Map(),inflight=new Map(),accountGroups=new Map(),methodCooldowns=new Map(),waiters=[];
+  const cache=new Map(),inflight=new Map(),accountGroups=new Map(),methodCooldowns=new Map();
   const counters={requests:0,upstreamRequests:0,cacheHits:0,coalescedReads:0,accountBatchSavings:0,
     accountBatches:0,uncacheableRequests:0,upstreamFailures:0,rateLimited:0,queueRejected:0,redisCacheHits:0,redisCacheErrors:0};
-  let tail=Promise.resolve(),queued=0,active=0,nextAt=0,nextBlockAt=0,nextSendAt=0,sequence=0,generation=0,cacheBytes=0,blockedUntil=0,verified=false,initializing;
-  const stats=()=>({...counters,queueDepth:queued,cacheEntries:cache.size,cacheBytes,
+  let queued=0,sequence=0,generation=0,cacheBytes=0,blockedUntil=0,verified=false,initializing;
+  const latency=createLatencyMetrics();
+  const startQueue=createRpcStartQueue({maxConcurrent,minIntervalMs,blockIntervalMs,sendIntervalMs,maxQueue,maxQueueWaitMs,now,wait,
+    onStart:ms=>latency.observe('queueWait',ms),onReject:()=>counters.queueRejected++});
+  const stats=()=>({...counters,queueDepth:queued,cacheEntries:cache.size,cacheBytes,latency:latency.snapshot(),scheduler:startQueue.stats(),
     cooldownRemainingMs:Math.max(0,blockedUntil-now()),
     methodCooldowns:Object.fromEntries([...methodCooldowns].filter(([,until])=>until>now()).map(([method,until])=>[method,until-now()])),
     upstreamVerified:verified,cluster,redis:sharedCache?.stats?.()||{enabled:false},
@@ -91,37 +97,19 @@ export function createRpcGateway({transport,minIntervalMs=500,blockIntervalMs=25
   function upstream(request){
     if(cooling(request.method))return Promise.resolve(failure(429,'RPC provider is cooling down; retry later.'));
     if(queued>=maxQueue){counters.queueRejected++;return Promise.resolve(failure(429,'RPC gateway queue is full.'));}
-    const enqueuedAt=now();queued++;
-    // Starts stay paced and FIFO through one chain; up to maxConcurrent
-    // requests may then wait on the provider at once.
-    const slot=tail.then(async()=>{
-      await acquire();
-      if(cooling(request.method)){release();return failure(429,'RPC provider is cooling down; retry later.');}
-      const delay=Math.max(0,nextAt-now(),request.method==='getBlock'?nextBlockAt-now():0,
-        request.method==='sendTransaction'?nextSendAt-now():0);
-      if(now()-enqueuedAt+delay>maxQueueWaitMs){release();counters.queueRejected++;return failure(503,'RPC gateway queue deadline reached.');}
-      await wait(delay);
-      nextAt=now()+minIntervalMs;if(request.method==='getBlock')nextBlockAt=now()+blockIntervalMs;
-      if(request.method==='sendTransaction')nextSendAt=now()+sendIntervalMs;
-      return null;
-    });
-    tail=slot.catch(()=>{});
-    const operation=slot.then(async rejected=>{
-      if(rejected)return rejected;
+    queued++;
+    return startQueue.acquire(request.method).then(async release=>{
+      if(!release)return failure(503,'RPC gateway queue deadline or capacity reached.');
       try{return await forward(request);}finally{release();}
     }).finally(()=>{queued--;});
-    return operation;
   }
-  function acquire(){
-    if(active<maxConcurrent){active++;return Promise.resolve();}
-    return new Promise(resolve=>waiters.push(resolve));
-  }
-  function release(){const next=waiters.shift();if(next)next();else active--;}
   async function forward(request){
     if(cooling(request.method))return failure(429,'RPC provider is cooling down; retry later.');
     const payload={jsonrpc:'2.0',id:++sequence,method:request.method,params:request.params};
     counters.upstreamRequests++;
+    const started=now();
     let response;try{response=await transport(payload);}catch{counters.upstreamFailures++;return failure(503,'RPC upstream is unavailable.');}
+    finally{latency.observe('provider',now()-started);latency.observe(`provider:${request.method}`,now()-started);}
     if(response.status===429||response.status===503||response.body?.error?.code===429){
       const retry=Number(response.headers?.['retry-after']);
       const until=now()+Math.max(5000,Math.min(300000,Number.isFinite(retry)&&retry>0?retry*1000:cooldownMs));

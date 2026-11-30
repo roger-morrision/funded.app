@@ -133,10 +133,10 @@ export function createCommunityClaimService({ connection, store, programId, auth
       const policyAccount=await connection.getAccountInfo(deriveAgencyPolicyV3(program,launchMint).address,'finalized');
       if(!policyAccount)return 90*86400;
       const bytes=Buffer.from(policyAccount.data||[]);
-      if(!policyAccount.owner.equals(program)||policyAccount.executable||![383,423].includes(bytes.length)
+      if(!policyAccount.owner.equals(program)||policyAccount.executable||![383,423,663].includes(bytes.length)
         ||!bytes.subarray(0,8).equals(agencyDiscriminator('MintAgencyPolicyV3'))
         ||!bytes.subarray(8,40).equals(launchMint.toBuffer()))throw new Error('Community launch settings are not verified.');
-      return decodeAgencyRules(bytes,383).communityWindowSeconds;
+      return decodeAgencyRules(bytes,bytes.length===663?623:383).communityWindowSeconds;
     };
     // In archive mode validate settings first, then flush the complete evidence
     // inside the capture callback, before another RPC or preparation step can fail.

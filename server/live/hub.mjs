@@ -1,3 +1,4 @@
+import {createLatencyMetrics} from '../latency-metrics.mjs';
 import { createHash } from 'node:crypto';
 import { GLOBAL_TOPICS, liveTopic } from '../../src/lib/live-topics.js';
 
@@ -9,10 +10,14 @@ import { GLOBAL_TOPICS, liveTopic } from '../../src/lib/live-topics.js';
 //   page never waits for an upstream provider that is slow or rate-limited.
 // - Changed snapshots are pushed to subscribed sockets.
 // `read(path)` performs the real request (the app's own handler over loopback).
-export function createLiveHub({ read, now = Date.now, demandWindowMs = 120_000, tickMs = 1_000, maxTokenTopics = 300 } = {}) {
+export function createLiveHub({ read, now = Date.now, demandWindowMs = 120_000, tickMs = 1_000, maxTokenTopics = 300, maxConcurrent = 4 } = {}) {
+  if(!Number.isInteger(maxConcurrent)||maxConcurrent<1||maxConcurrent>16)throw Error('Invalid live refresh concurrency.');
   const snapshots = new Map(); // path -> { body, etag, at, status }
   const topics = new Map();    // path -> { topic, subscribers:Set, demandAt, refreshing:Promise|null, failures }
-  let timer = null;
+  let timer = null, active = 0;
+  const waiting=[], latency=createLatencyMetrics();
+  const acquire=()=>active<maxConcurrent?(active++,Promise.resolve()):new Promise(resolve=>waiting.push(resolve));
+  const release=()=>{const next=waiting.shift();if(next)next();else active--;};
 
   const entry = path => {
     let row = topics.get(path);
@@ -20,7 +25,7 @@ export function createLiveHub({ read, now = Date.now, demandWindowMs = 120_000, 
       const topic = liveTopic(path);
       if (!topic) return null;
       if (!topic.global && [...topics.values()].filter(item => !item.topic.global).length >= maxTokenTopics) return null;
-      row = { topic, subscribers: new Set(), demandAt: 0, refreshing: null, failures: 0 };
+      row = { topic, subscribers: new Set(), demandAt: 0, refreshing: null, failures: 0, attemptedAt: -Infinity };
       topics.set(path, row);
     }
     return row;
@@ -31,21 +36,28 @@ export function createLiveHub({ read, now = Date.now, demandWindowMs = 120_000, 
     if (!row) return null;
     if (row.refreshing) return row.refreshing;
     row.refreshing = (async () => {
+      const queuedAt=now();
+      await acquire();
+      latency.observe('queueWait',now()-queuedAt);
+      const started=now();row.attemptedAt=started;
       try {
         const { status, body } = await read(path);
-        if (status !== 200 || typeof body !== 'string') throw Object.assign(new Error(`status ${status}`), { status });
+        if (status !== 200 || typeof body !== 'string') throw Object.assign(new Error(`status ${status}`), { status, body });
         const etag = createHash('sha1').update(body).digest('base64url').slice(0, 16);
         const previous = snapshots.get(path);
         snapshots.set(path, { body, etag, at: now(), status });
         row.failures = 0;
+        row.failureResponse=null;
         // Changed data is pushed in full; unchanged data only confirms it is still current.
         const unchanged = previous?.etag === etag;
         for (const listener of row.subscribers) { try { listener(path, snapshots.get(path), { unchanged }); } catch {} }
         return snapshots.get(path);
-      } catch {
+      } catch(error) {
         row.failures = Math.min(row.failures + 1, 6);
+        row.failureResponse={status:Number.isInteger(error.status)&&error.status>=400&&error.status<=599?error.status:503,
+          body:typeof error.body==='string'?error.body:JSON.stringify({error:'Live snapshot is temporarily unavailable.',refreshing:true})};
         return snapshots.get(path) || null;
-      } finally { row.refreshing = null; }
+      } finally { latency.observe('refresh',now()-started);release();row.refreshing = null; }
     })();
     return row.refreshing;
   }
@@ -54,7 +66,7 @@ export function createLiveHub({ read, now = Date.now, demandWindowMs = 120_000, 
   const due = (path, row) => {
     const snap = snapshots.get(path);
     const wait = row.topic.intervalMs * 2 ** row.failures;
-    return !snap || now() - snap.at >= wait;
+    return now() - (row.failures ? row.attemptedAt : snap?.at ?? -Infinity) >= wait;
   };
   const wanted = row => row.subscribers.size > 0 || now() - row.demandAt < demandWindowMs;
 
@@ -77,9 +89,17 @@ export function createLiveHub({ read, now = Date.now, demandWindowMs = 120_000, 
       if (!snap) return null;
       const age = now() - snap.at;
       if (age < row.topic.intervalMs) return { ...snap, state: 'fresh' };
-      if (age < row.topic.intervalMs * 4) { if (!row.refreshing) void refresh(path); return { ...snap, state: 'stale' }; }
+      if (age < row.topic.intervalMs * 4) { if (!row.refreshing && due(path,row)) void refresh(path); return { ...snap, state: 'stale' }; }
       return null;
     },
+    async load(path) {
+      const row=entry(path);if(!row)return null;row.demandAt=now();
+      if(!due(path,row)&&!row.refreshing)return row.failureResponse||null;
+      let timeout;
+      const snap=await Promise.race([refresh(path),new Promise(resolve=>{timeout=setTimeout(()=>resolve(null),1500);})]).finally(()=>clearTimeout(timeout));
+      return snap&&now()-snap.at<row.topic.intervalMs*4?{...snap,state:now()-snap.at<row.topic.intervalMs?'fresh':'stale'}:row.failureResponse||null;
+    },
+    refreshDemanded(path) {const row=topics.get(path);if(row&&wanted(row)&&!row.refreshing)void refresh(path);},
     // Re-read a topic now (after a write that changes it), instead of waiting for its interval.
     refreshNow(path) { const row = entry(path); if (row && !row.refreshing) void refresh(path); },
     // A handler response for a topic path (cache miss) seeds the snapshot.
@@ -95,7 +115,7 @@ export function createLiveHub({ read, now = Date.now, demandWindowMs = 120_000, 
       row.subscribers.add(listener);
       row.demandAt = now();
       const snap = snapshots.get(path);
-      if (!snap || now() - snap.at >= row.topic.intervalMs) void refresh(path);
+      if (due(path,row)) void refresh(path);
       return () => { row.subscribers.delete(listener); row.demandAt = now(); };
     },
     snapshot: path => snapshots.get(path) || null,
@@ -113,6 +133,6 @@ export function createLiveHub({ read, now = Date.now, demandWindowMs = 120_000, 
       }
       return { serverTime: now(), entries };
     },
-    stats: () => ({ topics: topics.size, snapshots: snapshots.size, subscribed: [...topics.values()].filter(row => row.subscribers.size).length }),
+    stats: () => ({ topics: topics.size, snapshots: snapshots.size, activeRefreshes:active,queuedRefreshes:waiting.length,latency:latency.snapshot(),oldestSnapshotAgeMs:Math.max(0,...[...snapshots.values()].map(row=>now()-row.at)),subscribed: [...topics.values()].filter(row => row.subscribers.size).length }),
   };
 }

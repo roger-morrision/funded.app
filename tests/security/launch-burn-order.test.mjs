@@ -44,6 +44,7 @@ function fixture(t){
   onJournal:async event=>{if(event.state==='prepared'){f.mint=event.mint;await new Promise(resolve=>setImmediate(resolve));f.preparationComplete=true;}},
   provider:{signTransaction:async()=>{f.walletCalls++;throw Error('No wallet should be called before size verification');}},
   connection:{getGenesisHash:async()=>SOLANA_GENESIS.devnet,getLatestBlockhash:async()=>({blockhash:String(key(88)),lastValidBlockHeight:100}),
+    simulateTransaction:async()=>({value:{err:null}}),
     getAccountInfo:async address=>{
       if(address.equals(router.address))return {data:header,owner:program,executable:false};
       if(address.equals(richMint))return {data:rich,owner:TOKEN_PROGRAM_ID,executable:false};
@@ -60,6 +61,27 @@ test('oversized launch fails before promotion burn or wallet approval',async t=>
   const f=fixture(t);
   await assert.rejects(submitPumpDevnetLaunch(f.input),/above Solana.s limit|exceeds.*size limit/);
   assert.equal(f.preparationComplete,true);assert.equal(f.walletCalls,0);assert.equal(f.sends,0);
+});
+
+test('blocked metadata wallet request and unsent launch retry retain the reserved mint',async t=>{
+  const f=fixture(t),mints=[];
+  f.input.prepareMetadata=async({mint})=>{mints.push(mint);throw Error('Phantom request blocked');};
+  await assert.rejects(submitPumpDevnetLaunch(f.input),/Phantom request blocked/);
+  await assert.rejects(submitPumpDevnetLaunch(f.input),/Phantom request blocked/);
+  assert.equal(mints.length,2);assert.equal(mints[0],mints[1]);assert.equal(f.sends,0);
+});
+
+test('a launch with possible broadcast cannot create a replacement mint on retry',async t=>{
+  const f=fixture(t);let metadataCalls=0;
+  f.input.prepareMetadata=async()=>{
+    metadataCalls++;const error=Error('RPC result lost');
+    error.launchRecovery={step:'launch',signature:'saved-receipt',broadcastAttempted:true,outcome:'unknown'};throw error;
+  };
+  await assert.rejects(submitPumpDevnetLaunch(f.input),/RPC result lost/);
+  await assert.rejects(submitPumpDevnetLaunch(f.input),error=>{
+    assert.equal(error.launchRecovery.signature,'saved-receipt');return /saved receipt/.test(error.message);
+  });
+  assert.equal(metadataCalls,1);assert.equal(f.sends,0);
 });
 
 test('launch preparation persistence failure stops before mint use or promotion burn',async t=>{
