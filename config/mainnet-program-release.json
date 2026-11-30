@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
   "cluster": "mainnet-beta",
-  "status": "awaiting-production-identity-and-independent-review",
+  "status": "candidate-synchronized-awaiting-independent-review",
   "programId": "ExUNAWehW776wp6Aw8noYkuGDMvgdHYKdk7jGm6PXghZ",
   "fundedMint": "7R4MP6VX7n3RMNhL9zsk5Zu5ibZvwq8npUYnRq7epump",
   "fundedPool": "58XqWPXDGp3GfU9DAFxs8C1GJwTLdHdQhJRofAF5yWTV",
   "upgradeAuthority": "5ThgFz4yFPX6fQ8mdaPjtKXeYYA6RwEMjkC2vaPMA6oi",
   "programDataSha256": null,
-  "sourceRevision": "1b782a5dffccc3ec936b4b95d1d6ba85c0ac750f",
+  "sourceRevision": "158d9443d7b3b11395ed3fe45cfca1f1f572e069",
   "binary": {
-    "bytes": 1130008,
-    "sha256": "9bd3effd32a082281032cffd32f636e4ced84d8d67fd6457e4a97470f0a03a3a"
+    "bytes": 1142736,
+    "sha256": "bdc4ada6f96228fb50ca59a8d3146394c0d7f433680ee5d14a8c0e1111c18a53"
   },
   "independentReview": null,
   "supersededReview": {
@@ -30,7 +30,7 @@
   "assetConfiguration": "onchain-v1",
   "candidate": {
     "recordedStatus": "built-and-reproduced-awaiting-independent-review",
-    "sourceTree": "369735b21ab799b0fd923a299d35b083bb44d037",
+    "sourceTree": "e70a04c692fe758eb69e42ce1c63eb158ef5a140",
     "toolchain": "cargo-build-sbf 4.1.0; platform-tools v1.54; rustc 1.89.0",
     "compilerSha256": "e74835c5f7b9147151f8d1970e4433a3e5c6f95fc9b1c1bcaffdb423b54678bd",
     "lockfileSha256": "d09534a70f3c4f4fa3d70297aa2b8f9b8f3cb38ecc4ee6e62bfd264412f35b33",
@@ -39,6 +39,7 @@
     "independentRebuilds": 2,
     "rebuildsByteIdentical": true,
     "builtBy": "scripts/build-mainnet-contract.sh from clean clones of the committed revision",
+    "artifactEvidence": "docs/evidence/current-production-loader-ci-2026-11-29.json",
     "note": "programDataSha256 stays null until the program is deployed; the ELF hash is not the on-chain ProgramData hash. Conversion pools: USDC sell path only; buy path disabled until additional pools are reviewed."
   }
 }

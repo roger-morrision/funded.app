@@ -299,7 +299,8 @@
     {
       "path": "tests/readiness/mainnet-acceptance-identity-sync.test.mjs",
       "requiredTests": [
-        "unreleased Mainnet acceptance identities match the selected public release roles"
+        "unreleased Mainnet acceptance identities match the selected public release roles",
+        "unreleased Mainnet artifact descriptor matches the frozen candidate without granting release admission"
       ]
     }
   ]

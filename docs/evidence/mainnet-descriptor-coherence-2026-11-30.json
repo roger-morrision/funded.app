@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "observedAt": "2026-11-30T05:21:55.074Z",
+  "status": "inactive-release-artifact-descriptor-corrected",
+  "problem": "The program-release descriptor still named the earlier9bd/1130008-byte artifact, while the frozen review candidate and retained clean producer ELF werebdc/1142736.",
+  "correction": {
+    "sourceRevision": "158d9443d7b3b11395ed3fe45cfca1f1f572e069",
+    "contractTree": "e70a04c692fe758eb69e42ce1c63eb158ef5a140",
+    "binary": {
+      "bytes": 1142736,
+      "sha256": "bdc4ada6f96228fb50ca59a8d3146394c0d7f433680ee5d14a8c0e1111c18a53"
+    },
+    "artifactEvidence": "docs/evidence/current-production-loader-ci-2026-11-29.json"
+  },
+  "preserved": {
+    "programIdentity": true,
+    "assetIdentity": true,
+    "upgradeAuthority": true,
+    "independentReview": null,
+    "programDataSha256": null,
+    "deployEligible": false,
+    "activation": false,
+    "operationalSignerReferences": "unchanged",
+    "financialFourFlowWiring": "unchanged on main"
+  },
+  "checks": {
+    "node": "24.22.3",
+    "baseline": "New descriptor coherence assertion failed on the original9bd metadata.",
+    "focused": {
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "requiredSecurity": {
+      "passed": 174,
+      "failed": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "retainedElfSha256": "bdc4ada6f96228fb50ca59a8d3146394c0d7f433680ee5d14a8c0e1111c18a53",
+    "retainedElfBytes": 1142736,
+    "producerTreeVerified": true,
+    "scope": "Local metadata/admission invariants; not new independent review, live financial acceptance, deployment or funding approval."
+  },
+  "availableCustodyEvidence": {
+    "sourceRevision": "b08777109afd1faa592e7dae741f03cca5b7f684",
+    "gitPath": "docs/evidence/selected-custody-remote-2026-11-30.json",
+    "gitBlobSha256": "92bf0fcdda82017d1e2f45b278e45ab652c3a3d527cdc07b1e872f8beab241d0",
+    "status": "selected-role-offline-custody-verified",
+    "roles": [
+      {
+        "role": "operator",
+        "publicKey": "AhqtNTDn7F1JVJGnSbWHtGCDFmxMunJPEgUbfPxQyz95",
+        "opaqueReference": "mainnet-selected-operator-file-v2",
+        "ownerReportedOfflineKeyValidated": true,
+        "releaseAdmitted": false
+      },
+      {
+        "role": "price-attestation",
+        "publicKey": "CDCGMm998cb5zDwmeC31KAZWukD2KKYKPsNHVjdicmEF",
+        "opaqueReference": "mainnet-selected-price-file-v2",
+        "ownerReportedOfflineKeyValidated": true,
+        "releaseAdmitted": false
+      }
+    ],
+    "scope": "Available owner-produced offline resolver/public identity evidence only. No private files were loaded or secret paths copied by this review. A fresh owner key choice is not inferred as missing; operational admission/no-loss recovery and review remain open."
+  },
+  "availability": {
+    "observedAt": "2026-11-30T05:20:48.376Z",
+    "sites": [
+      {
+        "site": "https://funded.vip",
+        "http": 530
+      },
+      {
+        "site": "https://richpad.fun",
+        "http": 200,
+        "build": "84e1194b3c72cf349f9895b2480b71588c3d2160",
+        "cluster": "mainnet-beta",
+        "activation": false
+      }
+    ]
+  },
+  "raw": [
+    {
+      "path": "tmp/manifest-coherence-baseline-20261130.stdout",
+      "sha256": "08895253fec1635073e4a52f9244346d20b93aff442a1a9d1ee47de9748c63a9"
+    },
+    {
+      "path": "tmp/manifest-coherence-fixed-20261130.stdout",
+      "sha256": "4929db71b30e97ce0a37afb50c0ae176e74badd793095233cb89b0316d6dacd0"
+    },
+    {
+      "path": "tmp/manifest-coherence-security-20261130.stdout",
+      "sha256": "3041d52114b928a2c14c7461e43001d4f9b57869a0167d7ef6d54a6abb333e08"
+    },
+    {
+      "path": "tmp/manifest-coherence-index-20261130.stdout",
+      "sha256": "5be7783e34d92e863ff37c27155f0d75748d3f6829c16db04ebaa11796b8d8da"
+    },
+    {
+      "path": "tmp/descriptor-coherence-runtime-20261130.json",
+      "sha256": "b82e2dce399c1eee0785d79f1e16434e196fc2c8b3572e5959e2bce9551553e1"
+    },
+    {
+      "path": "tmp/availability-probe-20261130-0510.json",
+      "sha256": "f0cc50bedae36864bc48914f5a60461a577ae120157a001d1b7ff87f5c4a8c55"
+    }
+  ],
+  "navigation": "CCE search transport closed; targeted source reads used. Main graph refreshed and importers inspected; scoped test index refreshed. Savings estimate is indexed-read comparison, not billed-token reduction.",
+  "servicesChanged": false,
+  "mainnetTransactions": 0,
+  "remaining": "Independent exact-artifact review, runtime admission/no-loss recovery, authenticated archive/live28, whole-worker scale, final complete message/cost proposal and Devnet engine recovery remain open."
+}

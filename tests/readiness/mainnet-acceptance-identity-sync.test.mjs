@@ -23,3 +23,15 @@ test('unreleased Mainnet acceptance identities match the selected public release
   assert.equal(release.fundedMint,selected.primaryMint);
   assert.equal(release.fundedPool,selected.primaryPool);
 });
+
+test('unreleased Mainnet artifact descriptor matches the frozen candidate without granting release admission',async()=>{
+  const [release,candidate,plan]=await Promise.all([
+    read('mainnet-program-release.json'),read('mainnet-review-candidate.json'),read('mainnet-deployment-plan.json')]);
+  assert.deepEqual(release.binary,candidate.binary);
+  assert.equal(release.sourceRevision,candidate.sourceRevision);
+  assert.equal(release.candidate.sourceTree,candidate.contractTree);
+  assert.equal(release.programDataSha256,null);
+  assert.equal(release.independentReview,null);
+  assert.equal(candidate.deployEligible,false);
+  assert.equal(plan.mainnetActivationAuthorized,false);
+});
