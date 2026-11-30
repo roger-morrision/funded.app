@@ -304,6 +304,19 @@
       ]
     },
     {
+      "path": "tests/readiness/token-conversion-restore-witness.test.mjs",
+      "requiredTests": [
+        "intact restored byte set matches an independently supplied context and witness",
+        "missing or older controller copy refuses witness admission",
+        "missing or older operator copy refuses witness admission",
+        "missing or older price-attestation copy refuses witness admission",
+        "coherent rollback including its old manifest refuses the retained newer witness",
+        "wrong context or absent independently retained digest refuses",
+        "role-swapped files remain invalid even with newly hashed witness bytes",
+        "actual CLI checks restored files without modifying them and rejects a stale witness"
+      ]
+    },
+    {
       "path": "tests/readiness/loader-quote-inputs.test.mjs",
       "requiredTests": [
         "loader quote accepts matching current public preparation without changing admission",
