@@ -249,16 +249,13 @@ export function applyDevnetProgramCutover({stateDir,revision},io,prepareAfterUpg
 async function applyLockedRelease({stateDir,id,rollback=false,priorUnverified=null},io,verifiedPriorHash){
     const stateFile=join(stateDir,'state.json'),state=fs.existsSync(stateFile)?readJSON(stateFile):{};
     const pendingFile=join(stateDir,'pending.json'),pending=fs.existsSync(pendingFile)?readJSON(pendingFile):null;
-    requireValue(!(rollback&&pending&&!pending.operation&&pending.target?.id===state.current?.id
-      &&pending.target?.manifestHash===state.current?.manifestHash),
-      'Accepted legacy pending release has no operation direction; verify and reconcile its journal before rollback.');
+    requireValue(!(rollback&&pending&&!pending.operation),
+      'Legacy pending release has no operation direction; verify and reconcile its journal before rollback.');
     // A failed rollback already records the recovery target. Its `previous`
     // points at the accepted release being escaped, so selecting it on retry
-    // would reverse the recovery. Recognize journals written before operation
-    // was recorded by their exact accepted-state references as well.
-    const pendingRollback=pending&&(pending.operation==='rollback'||(!pending.operation
-      &&pending.target?.id===state.previous?.id&&pending.target?.manifestHash===state.previous?.manifestHash
-      &&pending.previous?.id===state.current?.id&&pending.previous?.manifestHash===state.current?.manifestHash));
+    // would reverse the recovery. Untagged legacy journals cannot establish
+    // direction: a normal deploy of an older release has the same references.
+    const pendingRollback=pending?.operation==='rollback';
     const target=rollback?(pendingRollback?pending.target:pending?.previous||state.previous):{id};
     requireValue(target?.id,'No verified prior release is available for rollback.');
     requireValue(!pending||rollback||pending.target.id===target.id,'Resolve the unfinished release before selecting another candidate.');
