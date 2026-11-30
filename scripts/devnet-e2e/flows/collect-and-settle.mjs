@@ -1,7 +1,7 @@
 import { defineFlow, FlowScheduledError } from '../flow.mjs';
 import { FLOW_BUDGETS_LAMPORTS } from '../budget.mjs';
-import { feeActivity, assertPaidWithinAllocation, targetMint, hasEnv } from './common.mjs';
-import {reconcileActivitySettlements} from '../settlement-reconciliation.mjs';
+import { feeActivity, sumAllocated, assertPaidWithinAllocation, targetMint, hasEnv } from './common.mjs';
+import {verifyNativeAgencySettlements} from '../settlement-reconciliation.mjs';
 
 const POLL_MS = 20_000;
 const POLL_ATTEMPTS = 3;
@@ -10,7 +10,7 @@ export default defineFlow({
   id: 'collect-and-settle', status: 'complete', needs: ['FUNDED_E2E_API_TOKEN_FILE', 'traded mint'],
   budgetLamports: FLOW_BUDGETS_LAMPORTS['collect-and-settle'],
   steps: ['POST /api/keeper/collect for the mint', 'Confirm the collection finalized on chain',
-    'Poll public fee-activity at most 60s for the automatic settlement', 'Verify the sum of receiver allocations equals the collected total'],
+    'Poll public fee-activity at most 60s for the automatic settlement', 'Verify finalized native collections, all eight on-chain category budgets and router rounding dust'],
   pre: async ctx => [hasEnv(ctx, 'FUNDED_E2E_API_TOKEN_FILE')],
   async run(ctx) {
     const mint = targetMint(ctx);
@@ -25,12 +25,14 @@ export default defineFlow({
     let activity,reconciliation;
     for (let attempt = 0; attempt < POLL_ATTEMPTS; attempt += 1) {
       activity = await feeActivity(ctx, r.mint);
-      try{reconciliation=await reconcileActivitySettlements(ctx,r.mint,activity);break;}
-      catch(error){if(!(error instanceof FlowScheduledError))throw error;}
+      assertPaidWithinAllocation(activity);
+      try {
+        reconciliation=await verifyNativeAgencySettlements({connection:ctx.chain.connection,programId:ctx.config.programId,mint:r.mint,creatorWallet:activity.overview.creatorWallet,collections:activity.collections});
+        break;
+      } catch(error) { if(error.code!=='SETTLEMENT_PENDING')throw error; }
       if (attempt < POLL_ATTEMPTS - 1) await new Promise(resolve => setTimeout(resolve, POLL_MS));
     }
-    if (!reconciliation) throw new FlowScheduledError('Settlement not visible yet; re-check fee-activity later.');
-    assertPaidWithinAllocation(activity);
-    return { signature: r.signature, ...reconciliation };
+    if (!reconciliation) throw new FlowScheduledError('Settlement not finalized yet; re-check later.');
+    return {signature:r.signature,...reconciliation,displayReceiverAllocatedLamports:String(sumAllocated(activity))};
   },
 });

@@ -299,9 +299,4 @@ export async function initializeNavigation(appState) {
   initializeAppState(appState, 'TOKEN_METADATA_PROGRAM_ID', TOKEN_METADATA_PROGRAM_ID);
   // app-source-end
 
-  // app-source: 900
-  let coinActivity = { status: 'loading', collections: [], claims: [], accounts: [] };
-  initializeAppState(appState, 'coinActivity', coinActivity);
-  // app-source-end
-
 }

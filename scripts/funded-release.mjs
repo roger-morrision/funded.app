@@ -144,6 +144,8 @@ export function composeReleaseArgs(release){
     '--no-build','--pull','never','--wait','--wait-timeout','180',...servicesFor(readJSON(release.composeFile))];
 }
 export function assertReleaseImage(image,release){
+  requireValue(!['application/vnd.oci.image.index.v1+json','application/vnd.docker.distribution.manifest.list.v2+json'].includes(image.Descriptor?.mediaType),
+    'Use a single-platform image manifest, not an image index. Verify the exact image ID restored by your archive before preparing rollback.');
   requireValue(image.Id===release.image&&image.Config?.Labels?.['org.opencontainers.image.revision']===release.revision
     &&image.Config.Env?.includes('FUNDED_BUILD_ID='+release.revision),'Image identity does not match the prepared release.');
 }
@@ -247,7 +249,14 @@ export function applyDevnetProgramCutover({stateDir,revision},io,prepareAfterUpg
 async function applyLockedRelease({stateDir,id,rollback=false,priorUnverified=null},io,verifiedPriorHash){
     const stateFile=join(stateDir,'state.json'),state=fs.existsSync(stateFile)?readJSON(stateFile):{};
     const pendingFile=join(stateDir,'pending.json'),pending=fs.existsSync(pendingFile)?readJSON(pendingFile):null;
-    const target=rollback?(pending?.previous||state.previous):{id};
+    requireValue(!(rollback&&pending&&!pending.operation),
+      'Legacy pending release has no operation direction; verify and reconcile its journal before rollback.');
+    // A failed rollback already records the recovery target. Its `previous`
+    // points at the accepted release being escaped, so selecting it on retry
+    // would reverse the recovery. Untagged legacy journals cannot establish
+    // direction: a normal deploy of an older release has the same references.
+    const pendingRollback=pending?.operation==='rollback';
+    const target=rollback?(pendingRollback?pending.target:pending?.previous||state.previous):{id};
     requireValue(target?.id,'No verified prior release is available for rollback.');
     requireValue(!pending||rollback||pending.target.id===target.id,'Resolve the unfinished release before selecting another candidate.');
     const release=loadRelease(stateDir,target.id);
@@ -264,7 +273,7 @@ async function applyLockedRelease({stateDir,id,rollback=false,priorUnverified=nu
     assertReleaseImage(await io.image(release.image),release);
     await io.preflight(release);
     fs.writeFileSync(join(release.dir,'empty.env'),'',{mode:0o600});
-    const journal={target:{id:release.id,manifestHash:release.manifestHash},previous:pending?.previous||state.current||null,startedAt:new Date().toISOString(),...(priorUnverified?{priorUnverified:priorUnverified.trim()}:{})};
+    const journal={operation:rollback||pendingRollback?'rollback':'deploy',target:{id:release.id,manifestHash:release.manifestHash},previous:pending?.previous||state.current||null,startedAt:new Date().toISOString(),...(priorUnverified?{priorUnverified:priorUnverified.trim()}:{})};
     writeJSON(pendingFile,journal);
     // Explicitly update all four services. No dependency startup, pull, build or volume deletion.
     await io.up(release);

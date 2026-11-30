@@ -70,4 +70,3 @@ console.log(serialized.length <= 12000 ? serialized : JSON.stringify({
   truncated: true, instruction: 'Use --issue ID --field KEY or --readiness --field KEY; inspect omitted requirements before editing or release.',
   excerpt: serialized.slice(0, 10500)
 }));
-

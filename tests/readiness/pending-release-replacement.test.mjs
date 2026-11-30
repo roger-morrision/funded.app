@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import {join,resolve,sep} from 'node:path';
-import {prepareRelease,loadRelease,replacePendingRelease} from '../../scripts/funded-release.mjs';
+import {prepareRelease,loadRelease,replacePendingRelease,applyRelease} from '../../scripts/funded-release.mjs';
 import {servicesFor} from '../../scripts/verify-deployment-readiness.mjs';
 
 function fixture(t){
@@ -23,7 +23,7 @@ function fixture(t){
   const a=release('a'),b=release('b'),c=release('c');let current=b,failCandidate=false,envDrift=false,upCount=0;
   const ref=r=>({id:r.id,manifestHash:r.manifestHash});
   fs.writeFileSync(join(stateDir,'state.json'),JSON.stringify({current:ref(a)}));
-  fs.writeFileSync(join(stateDir,'pending.json'),JSON.stringify({target:ref(b),previous:ref(a)}));
+  fs.writeFileSync(join(stateDir,'pending.json'),JSON.stringify({operation:'deploy',target:ref(b),previous:ref(a)}));
   const io={
     image:async image=>{const r=[a,b,c].find(row=>row.image===image);assert(r);return{Id:r.image,Config:{Labels:{'org.opencontainers.image.revision':r.revision},Env:['FUNDED_BUILD_ID='+r.revision]}};},
     preflight:async()=>{},wait:async()=>{},
@@ -72,4 +72,54 @@ test('runtime environment drift rejects replacement even when labels and images 
 test('an unavailable rollback image rejects replacement before modifying the pending journal',async t=>{
   const f=fixture(t),original=f.io.image;f.io.image=async id=>{if(id===f.a.image)throw Error('Rollback image unavailable');return original(id);};
   await assert.rejects(f.replace(),/Rollback image unavailable/);assert.equal(f.read('pending.json').target.id,f.b.id);assert.equal(f.upCount,0);
+});
+
+for(const failure of ['startup','acceptance'])test(`retrying a rollback after ${failure} failure keeps the original recovery target`,async t=>{
+  const f=fixture(t);fs.unlinkSync(join(f.stateDir,'pending.json'));
+  fs.writeFileSync(join(f.stateDir,'state.json'),JSON.stringify({current:f.ref(f.b),previous:f.ref(f.a)}));
+  const originalUp=f.io.up,originalContainers=f.io.containers,selected=[];let fail=true;
+  f.io.up=async next=>{selected.push(next.id);if(fail&&failure==='startup')throw Error('Transient startup failure');await originalUp(next);};
+  f.io.containers=async()=>{const rows=await originalContainers();if(fail&&failure==='acceptance')for(const row of rows)row.State.Health.Status='unhealthy';return rows;};
+  await assert.rejects(applyRelease({stateDir:f.stateDir,rollback:true},f.io),failure==='startup'?/Transient startup failure/:/acceptance failed/);
+  assert.equal(f.read('state.json').current.id,f.b.id);assert.equal(f.read('pending.json').target.id,f.a.id);assert.equal(f.read('pending.json').operation,'rollback');
+  fail=false;const result=await applyRelease({stateDir:f.stateDir,rollback:true},f.io);assert(result.ready);
+  assert.deepEqual(selected,[f.a.id,f.a.id]);assert.equal(f.read('state.json').current.id,f.a.id);assert.equal(f.read('state.json').previous.id,f.b.id);
+  assert.equal(fs.existsSync(join(f.stateDir,'pending.json')),false);
+});
+
+test('an untagged pre-acceptance journal requires reconciliation because either operation can produce it',async t=>{
+  const f=fixture(t);fs.writeFileSync(join(f.stateDir,'state.json'),JSON.stringify({current:f.ref(f.b),previous:f.ref(f.a)}));
+  fs.writeFileSync(join(f.stateDir,'pending.json'),JSON.stringify({target:f.ref(f.a),previous:f.ref(f.b)}));
+  await assert.rejects(applyRelease({stateDir:f.stateDir,rollback:true},f.io),/verify and reconcile its journal/);assert.equal(f.upCount,0);assert.equal(f.read('state.json').current.id,f.b.id);
+});
+
+test('rolling back an unfinished forward deployment still restores its accepted predecessor',async t=>{
+  const f=fixture(t);const result=await applyRelease({stateDir:f.stateDir,rollback:true},f.io);
+  assert(result.ready);assert.equal(f.read('state.json').current.id,f.a.id);
+});
+
+test('an accepted rollback with a leftover journal remains on its recovery target',async t=>{
+  const f=fixture(t);fs.writeFileSync(join(f.stateDir,'state.json'),JSON.stringify({current:f.ref(f.a),previous:f.ref(f.b)}));
+  fs.writeFileSync(join(f.stateDir,'pending.json'),JSON.stringify({operation:'rollback',target:f.ref(f.a),previous:f.ref(f.b)}));
+  const result=await applyRelease({stateDir:f.stateDir,rollback:true},f.io);assert(result.ready);assert.equal(f.read('state.json').current.id,f.a.id);assert.equal(f.read('state.json').previous.id,f.b.id);
+});
+
+test('an already accepted legacy journal requires reconciliation rather than guessing rollback direction',async t=>{
+  const f=fixture(t);fs.writeFileSync(join(f.stateDir,'pending.json'),JSON.stringify({target:f.ref(f.a),previous:f.ref(f.b)}));
+  await assert.rejects(applyRelease({stateDir:f.stateDir,rollback:true},f.io),/verify and reconcile its journal/);assert.equal(f.upCount,0);
+});
+
+test('a tagged normal deploy of an existing predecessor rolls back to its accepted current release',async t=>{
+  const f=fixture(t);fs.writeFileSync(join(f.stateDir,'state.json'),JSON.stringify({current:f.ref(f.b),previous:f.ref(f.a)}));
+  fs.writeFileSync(join(f.stateDir,'pending.json'),JSON.stringify({operation:'deploy',target:f.ref(f.a),previous:f.ref(f.b)}));
+  const containers=f.io.containers;f.io.containers=async()=>{const rows=await containers();for(const row of rows)row.State.Health.Status='healthy';return rows;};
+  const result=await applyRelease({stateDir:f.stateDir,rollback:true},f.io);assert(result.ready);assert.equal(f.read('state.json').current.id,f.b.id);
+});
+
+test('resuming a tagged rollback through deploy preserves its direction for a later rollback retry',async t=>{
+  const f=fixture(t);fs.writeFileSync(join(f.stateDir,'state.json'),JSON.stringify({current:f.ref(f.b),previous:f.ref(f.a)}));
+  fs.writeFileSync(join(f.stateDir,'pending.json'),JSON.stringify({operation:'rollback',target:f.ref(f.a),previous:f.ref(f.b)}));
+  const up=f.io.up;f.io.up=async()=>{throw Error('Transient startup failure');};
+  await assert.rejects(applyRelease({stateDir:f.stateDir,id:f.a.id},f.io),/Transient startup failure/);assert.equal(f.read('pending.json').operation,'rollback');
+  f.io.up=up;const result=await applyRelease({stateDir:f.stateDir,rollback:true},f.io);assert(result.ready);assert.equal(f.read('state.json').current.id,f.a.id);
 });

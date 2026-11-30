@@ -3,16 +3,19 @@
   "scope": "Current-source community opening/replay/history rejection coverage plus fail-closed security runner; local mocked fixtures, not full security audit or chain acceptance.",
   "files": [
     {
-      "path": "tests/security/production-conversion-rpc-integers.test.mjs",
+      "path": "tests/security/holder-index-scan-limit.test.mjs",
       "requiredTests": [
-        "private production RPC preserves safe monetary values without real network access",
-        "private production RPC rejects unsafe raw monetary tokens before SDK rounding"
+        "provider scan-limit fallback verifies indexed addresses against full on-chain mint supply",
+        "scan-limit fallback cannot publish partial indexed or largest-account coverage",
+        "quota and unrelated holder-scan errors remain failures without fallback or synthetic history"
       ]
     },
     {
-      "path": "tests/readiness/mainnet-acceptance-identity-sync.test.mjs",
+      "path": "tests/readiness/release-image-identity.test.mjs",
       "requiredTests": [
-        "unreleased Mainnet acceptance identities match the selected public release roles"
+        "release accepts exact single-platform OCI and Docker image manifests",
+        "matching labels cannot admit an image index whose platform archive restores another identity",
+        "manifest identity checks retain the exact image, source label and build environment requirements"
       ]
     },
     {
@@ -20,15 +23,6 @@
       "requiredTests": [
         "safe finalized native vault balances require the exact positive funding delta",
         "rounded or malformed SDK monetary balances cannot attest a native vault credit"
-      ]
-    },
-    {
-      "path": "tests/security/rpc-sdk-monetary-boundaries.test.mjs",
-      "requiredTests": [
-        "SDK balance and context retain safe money, and reject unsafe raw money before JSON rounding",
-        "guarded RPC replies require one exact request ID, including numeric and batched IDs",
-        "SDK account reads accept u64 rentEpoch but reject unsafe account lamports",
-        "transaction fee and balance arrays reject raw unsafe or fractional monetary tokens"
       ]
     },
     {
@@ -270,6 +264,52 @@
       ]
     },
     {
+      "path": "tests/security/pump-fee-collection.test.mjs",
+      "requiredTests": [
+        "native creator fee collection selects the Pump instruction without an unrelated ATA prelude",
+        "migrated creator fees transfer to Pump before exactly one native collection",
+        "unavailable AMM balance cannot silently become a zero-fee collection"
+      ]
+    },
+    {
+      "path": "tests/security/token-codec-browser.test.mjs",
+      "requiredTests": [
+        "browser token claim codec reads independent Anchor bytes and rejects changed identity or size",
+        "browser conversion codec preserves exact custody amounts and rejects changed identity or size"
+      ]
+    },
+    {
+      "path": "tests/devnet-settlement-reconciliation.test.mjs",
+      "requiredTests": [
+        "all eight native categories plus carry dust reconcile even when UI receiver totals omit agency and directed dust",
+        "a missing agency allocation cannot pass reconciliation",
+        "unsettled collection and changed cumulative credits fail closed",
+        "excess dust, missing router funds and conversion credits cannot be counted as native success"
+      ]
+    },
+    {
+      "path": "tests/security/rpc-sdk-monetary-boundaries.test.mjs",
+      "requiredTests": [
+        "SDK balance and context retain safe money, and reject unsafe raw money before JSON rounding",
+        "guarded RPC replies require one exact request ID, including numeric and batched IDs",
+        "SDK account reads accept u64 rentEpoch but reject unsafe account lamports",
+        "transaction fee and balance arrays reject raw unsafe or fractional monetary tokens"
+      ]
+    },
+    {
+      "path": "tests/security/production-conversion-rpc-integers.test.mjs",
+      "requiredTests": [
+        "private production RPC preserves safe monetary values without real network access",
+        "private production RPC rejects unsafe raw monetary tokens before SDK rounding"
+      ]
+    },
+    {
+      "path": "tests/readiness/mainnet-acceptance-identity-sync.test.mjs",
+      "requiredTests": [
+        "unreleased Mainnet acceptance identities match the selected public release roles"
+      ]
+    },
+    {
       "path": "tests/readiness/reward-locked-projection.test.mjs",
       "requiredTests": [
         "locked projection returns detached equal results without ledger encoding",
@@ -285,14 +325,6 @@
       "path": "tests/readiness/reward-projection-flows.test.mjs",
       "requiredTests": [
         "actual scheduler, expiry, commitment and backfill selectors leave ledger state unchanged under their transaction lock"
-      ]
-    },
-    {
-      "path": "tests/devnet-settlement-reconciliation.test.mjs",
-      "requiredTests": [
-        "Devnet settlement reconciliation includes proven agency and both rounding carries instead of requiring receiver cards to sum to gross",
-        "Devnet settlement reconciliation rejects changed amounts, foreign identity, duplicate sources and missing finalized proofs",
-        "Devnet settlement reconciliation reports pending settlement without claiming acceptance or invoking a proof loader"
       ]
     }
   ]
