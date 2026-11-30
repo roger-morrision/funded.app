@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 1,
+  "observedAt": "2026-11-30T07:44:26.852Z",
+  "sourceRevision": "dca313ff96073051e7c4a3ed8b8c114c988f40bb",
+  "status": "guest-controls-pass-no-source-change",
+  "scope": "Guest Explorer input/layout/filter controls only. No wallet or financial acceptance.",
+  "browser": "159.0.8154.6",
+  "backendIdentity": {
+    "build": "84e1194b3c72cf349f9895b2480b71588c3d2160",
+    "cluster": "mainnet-beta",
+    "activation": false
+  },
+  "results": [
+    {
+      "layout": "desktop",
+      "check": "unmatched-search-empty-state",
+      "passed": true
+    },
+    {
+      "layout": "desktop",
+      "check": "table-selected",
+      "passed": true
+    },
+    {
+      "layout": "desktop",
+      "check": "grid-restored",
+      "passed": true
+    },
+    {
+      "layout": "desktop",
+      "check": "filter-open-close",
+      "passed": true
+    },
+    {
+      "layout": "mobile",
+      "check": "unmatched-search-empty-state",
+      "passed": true
+    },
+    {
+      "layout": "mobile",
+      "check": "table-selected",
+      "passed": true
+    },
+    {
+      "layout": "mobile",
+      "check": "grid-restored",
+      "passed": true
+    },
+    {
+      "layout": "mobile",
+      "check": "filter-open-close",
+      "passed": true
+    }
+  ],
+  "blockedNonReadRequests": 2,
+  "qualification": "Two non-read browser requests were aborted by the QA safety guard. Guest controls only; no wallet, transaction, production custody or financial acceptance. Source-to-live frontend bundle binding was not re-established by this run.",
+  "harnessCorrection": "Initial generic selector selected the Explorer section after its data-explore-view changed. Fresh DOM diagnostic showed the table button active/aria-pressed true and a visible table. Scoped every button selector and assertion to button[data-explore-view]. Original failed artifact retained; no application regression reproduced.",
+  "evidence": [
+    {
+      "path": "data/qa-evidence/explorer-controls-20261130-0740-corrected/verification.json",
+      "sha256": "56f4c8f298e5ff65e8b4da5a01bdeef0a5667a0f61d0d648ec33deda3def9f16"
+    },
+    {
+      "path": "data/qa-evidence/explorer-controls-20261130-0740-corrected/desktop-restored.png",
+      "sha256": "07e68b467f6a91f086b102fde4429fc127c19fe263268348853a537b9780167f"
+    },
+    {
+      "path": "data/qa-evidence/explorer-controls-20261130-0740-corrected/mobile-restored.png",
+      "sha256": "abc81a9408087e41a39a18354a380a5aafb1bf0144bbd17fad5179b1860fa8d7"
+    },
+    {
+      "path": "tmp/verify-explorer-controls-corrected-20261130-0740.mjs",
+      "sha256": "c2995302c82cc162b9b19f9bb8d52f769db9e56f098924dd0d4532ba11ce92e6"
+    },
+    {
+      "path": "tmp/explorer-controls-corrected-20261130-0740.stdout",
+      "sha256": "53e0e377496a499dfa3abe1ab987738e8432a042ced133082d29c027040cbf67"
+    },
+    {
+      "path": "data/qa-evidence/explorer-controls-20261130-0740/verification.json",
+      "sha256": "9d9266dd0a17f5f19cd3655328a43bc8131c700568f23fa4fd5f17cdc3197f3f"
+    },
+    {
+      "path": "tmp/explorer-toggle-diagnostic-20261130-0740.json",
+      "sha256": "6966795ea197756b7a71f4b9d0ada14f5fbcf7013a3b88c2ec0387b8a87b74a3"
+    }
+  ],
+  "fingerprints": [
+    {
+      "path": "package-lock.json",
+      "sha256": "277c865496813b3f6fcf8fab7efd1b70e7ac04db3852151d22a631b5e3d195bc",
+      "matches": true
+    },
+    {
+      "path": "config/mainnet-review-candidate.json",
+      "sha256": "4cc3cc8c12269fa0340d50d9660c1ec6409c6798aaba24ed02200af7473b75f7",
+      "matches": true
+    },
+    {
+      "path": "config/contract-build-candidates.json",
+      "sha256": "e03a012dce931fcaa7d2cd96b8a636253fc86091424b68dcc19dde92057c1340",
+      "matches": true
+    },
+    {
+      "path": "config/mainnet-deployment-plan.json",
+      "sha256": "c7921750f21ef700befe773d339015d70127da0459df56e64144fc2d0d08ffd5",
+      "matches": true
+    },
+    {
+      "path": "protocol-guard.js",
+      "sha256": "a26630a5063a69dfd5c3580326bb3a9f8cfbc0fbc1f173c14596e64ebd513304",
+      "matches": true
+    },
+    {
+      "path": "server/reward-payout-recovery.mjs",
+      "sha256": "6d76b6dd039bd2b65f74f049b8a7c6f46d0ac032fd78f91e00b945f98aeed3d5",
+      "matches": true
+    },
+    {
+      "path": "scripts/devnet-backup-restore.py",
+      "sha256": "257219bed1145399b330766a8d5e6e2736f3f202edd72093c2f94349f30beec5",
+      "matches": true
+    },
+    {
+      "path": "config/mainnet-program-release.json",
+      "sha256": "94320827a39684f477c1241175205ee47943d251148bb3a63059da6e71b52738",
+      "matches": true
+    }
+  ],
+  "availability": {
+    "observedAt": "2026-11-30T07:45:20.873Z",
+    "fundedHttp": 530,
+    "engineProbe": "Not repeated; existing11:11Zbackoff and owner request retained"
+  },
+  "sourceChanges": false,
+  "mainnetTransactions": 0
+}
