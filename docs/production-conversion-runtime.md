@@ -100,13 +100,21 @@ drained. The runtime preserves the private recovery identity accepted by
 | --- | --- |
 | `FUNDED_OFFLINE_USDC_SELL_CAPTURE` | `e0a2d89f34bcf94421c225f2d5fe2ae2ab27c2c9fa4b162396a3eb38805e6aa3` |
 | `FUNDED_OFFLINE_PRODUCTION_ELF` | `8f6b661e4318be921bc41db86d410d888afc62c851c1e56d60e129ce7bb75bbd` |
-| `FUNDED_OFFLINE_REVIEW_ELF` | `b2e811357cf55dc6624a48b6f630eb6c32ae2c23f3bd6c271d6013c72db70b9c` |
+| `FUNDED_OFFLINE_REVIEW_ELF` | Current `config/mainnet-review-candidate.json` binary: `322ed873995d3b4bc7609300a43d5cc465de8ff4c32b476bdae336d64bf0f647` |
 
 Missing fixtures fail the suite. These integration tests require external public
 artifacts and are not part of default GitHub CI. They exercise real HTTP roles,
 Ed25519 signatures and persistent journals with mocked RPC/finality and RAM test
 keys. Passing them is local acceptance, not live-chain financial acceptance.
 The separate default security inventory includes the metadata regression cases.
+
+The immutable sell capture is retained at
+`data/qa-evidence/mainnet-production-packet-20261122/usdc-sell-capture.json` in
+the development workspace. The prior proof ELF is retained at
+`.secrets/mainnet-readiness-artifacts/20261122/production-8f6b661e.so` (public
+program bytes, no signer). Obtain the current review ELF from the exact CI
+artifact linked by the current candidate evidence and verify its hash against
+the manifest. A historical review ELF does not satisfy the current-candidate gate.
 
 Public metadata was uploaded with the existing credential-file setting and
 verified again from a fresh process without credentials. The committed
