@@ -140,7 +140,7 @@
   "signerReferenceValidation": {
     "status": "pending-revalidation",
     "verified": false,
-    "scope": "Existing opaque references are retained as preparation inputs, not verified custody for the restored human-selected public identities. No credential contents were read.",
+    "scope": "Local selected role identities were matched by public-key derivation. The selected operator and price-attestor passed offline Linux resolver/permission checks on the existing host. Operational service admission and no-loss financial recovery remain unverified; no private values were printed and no signatures were created.",
     "referenceFields": [
       "deploymentPayerSignerReference",
       "automationOperatorSignerReference",
