@@ -110,5 +110,90 @@
   "sourceNavigation": "CCE targeted 3 results; graph refreshed at 0222. Targeted test index refresh requested. Savings estimate compares indexed codebase reads, not measured model billing.",
   "servicesChanged": false,
   "mainnetTransactions": 0,
-  "releaseDecision": "NO-GO; existing custody, archive/live28, whole-worker scale, independent artifact review and complete cost/message gates remain open."
+  "releaseDecision": "NO-GO; existing custody, archive/live28, whole-worker scale, independent artifact review and complete cost/message gates remain open.",
+  "linuxAttempt": {
+    "observedAt": "2026-11-30T02:22:26.926Z",
+    "sourceRevision": "459ae2e397c89db6a3f8dd27a896a401f9c76ccf",
+    "status": "unavailable-no-linux-test-acceptance",
+    "image": "sha256:f4019e3029d442d1f449671ece5b8bdf916ae6ef90c6c0db674ca73c2b12ff9a",
+    "engine": "Docker29.5.3 available with escalation; default sandbox pipe access denied.",
+    "imageProbe": "Network-disabled disposable probe reported Node24.22.3 and the installed web3 path.",
+    "attempt1": "Strict whole-lock preflight rejected missing dev-only @oxc-project/types before the maintained restore gate. Its final service snapshot also failed because a previously listed container no longer existed.",
+    "boundedCorrection": "Limited preflight to locked backend runtime packages; no package was installed or changed. Excluded non-Compose temporary containers and batched snapshot reads.",
+    "attempt2": "Container identity inspection again returned no-such-object for previously listed IDs. No Linux restore test pass count or stable before/after service snapshot was established.",
+    "cleanup": {
+      "observedAt": "2026-11-30T02:20:39.112Z",
+      "removed": [],
+      "remaining": ""
+    },
+    "publicHealth": {
+      "observedAt": "2026-11-30T02:21:17.253Z",
+      "scope": "Read-only availability only",
+      "sites": [
+        {
+          "site": "https://funded.vip",
+          "http": 200,
+          "build": "518627ba9c818385380542999bc23396866b6d13",
+          "cluster": "devnet",
+          "activation": false
+        },
+        {
+          "site": "https://richpad.fun",
+          "http": 200,
+          "build": "84e1194b3c72cf349f9895b2480b71588c3d2160",
+          "cluster": "mainnet-beta",
+          "activation": false
+        }
+      ]
+    },
+    "raw": [
+      {
+        "path": "data/qa-evidence/mainnet-restore-linux-20261130-0221/docker-availability-20261130.stdout",
+        "sha256": "cb9f83cf0fb8048120f5ff6fad9b604ede505e5f416a52c34c1fccc35dbcc20b"
+      },
+      {
+        "path": "data/qa-evidence/mainnet-restore-linux-20261130-0221/docker-availability-elevated-20261130.stdout",
+        "sha256": "e9048c0fafca276ce166f8a40a4b423af8122206233495440c097fcbecad50e2"
+      },
+      {
+        "path": "data/qa-evidence/mainnet-restore-linux-20261130-0221/linux-restore-image-probe-20261130.stdout",
+        "sha256": "a33a947786ddb92e4e8e203435a9a2233a7473403adbf1d439e9d233cb5b651e"
+      },
+      {
+        "path": "data/qa-evidence/mainnet-restore-linux-20261130-0221/restore-witness-linux-attempt1-20261130.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "data/qa-evidence/mainnet-restore-linux-20261130-0221/restore-witness-linux-attempt1-20261130.stderr",
+        "sha256": "8b8b467e78647b37e4835cb9fa49593473ab3ab7ba42c224d6f64a1c203cef39"
+      },
+      {
+        "path": "data/qa-evidence/mainnet-restore-linux-20261130-0221/restore-witness-linux-driver-attempt1-20261130.stdout",
+        "sha256": "be3b88d3f649c79c21522cf162586834e72f1f10eb110f9c3b0b3287ecb5fcaf"
+      },
+      {
+        "path": "data/qa-evidence/mainnet-restore-linux-20261130-0221/restore-witness-linux-driver-20261130.stdout",
+        "sha256": "9bd7854efaf29adf8c846606291c6aaa14238a5fdf24f212e7d4b513bd62152c"
+      },
+      {
+        "path": "data/qa-evidence/mainnet-restore-linux-20261130-0221/restore-witness-linux-cleanup-20261130.json",
+        "sha256": "ab7affe0d4a687e3c38fdf8a331289dc3adb7dddecbf6ee24d23acd269dd94e4"
+      },
+      {
+        "path": "data/qa-evidence/mainnet-restore-linux-20261130-0221/restore-witness-cycle-health-20261130.json",
+        "sha256": "2e92c0ab9e50f2da430611153b5c0c156cba366cf29260b9a5eeb260637c3dc7"
+      },
+      {
+        "path": "data/qa-evidence/mainnet-restore-linux-20261130-0221/run-restore-witness-linux-20261130.mjs",
+        "sha256": "2b96298a3f9736a20a05d5d80ab3a1b5223189110ec6e66ca0c5706e04e6b189"
+      }
+    ],
+    "limitations": [
+      "No Linux restore, capacity, durability or operational financial acceptance inferred. Existing Windows3/3 remains separately scoped.",
+      "The source of concurrent container disappearance was not established or attributed.",
+      "Only this task's exact QA label/image was eligible for cleanup; zero such containers remained. No image/volume prune or service restart."
+    ],
+    "retryAfter": "2026-11-30T03:22:26.928Z",
+    "mainnetTransactions": 0
+  }
 }
