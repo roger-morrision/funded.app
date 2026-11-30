@@ -1,0 +1,166 @@
+{
+  "schemaVersion": 1,
+  "observedAt": "2026-11-30T06:42:51.617Z",
+  "sourceRevision": "dcddf80c89b771c3ce2b00a5fff96138815a913e",
+  "status": "guest-route-layout-pass-financial-and-devnet-unverified",
+  "scope": "Guest startup/layout only, no wallet, credentials, signing, submission or financial acceptance.",
+  "browser": "159.0.8154.6",
+  "backendIdentity": {
+    "build": "84e1194b3c72cf349f9895b2480b71588c3d2160",
+    "cluster": "mainnet-beta",
+    "activation": false
+  },
+  "views": [
+    {
+      "layout": "desktop",
+      "input": "/",
+      "visible": true,
+      "overflow": false,
+      "pageErrors": 0,
+      "screenshot": "data/qa-evidence/mainnet-84e-guest-20261130-0640/desktop-home.png"
+    },
+    {
+      "layout": "desktop",
+      "input": "/#explore",
+      "visible": true,
+      "overflow": false,
+      "pageErrors": 0,
+      "screenshot": "data/qa-evidence/mainnet-84e-guest-20261130-0640/desktop-explore.png"
+    },
+    {
+      "layout": "desktop",
+      "input": "/#airdrops",
+      "visible": true,
+      "overflow": false,
+      "pageErrors": 0,
+      "screenshot": "data/qa-evidence/mainnet-84e-guest-20261130-0640/desktop-airdrops.png"
+    },
+    {
+      "layout": "mobile",
+      "input": "/",
+      "visible": true,
+      "overflow": false,
+      "pageErrors": 0,
+      "screenshot": "data/qa-evidence/mainnet-84e-guest-20261130-0640/mobile-home.png"
+    },
+    {
+      "layout": "mobile",
+      "input": "/#explore",
+      "visible": true,
+      "overflow": false,
+      "pageErrors": 0,
+      "screenshot": "data/qa-evidence/mainnet-84e-guest-20261130-0640/mobile-explore.png"
+    },
+    {
+      "layout": "mobile",
+      "input": "/#airdrops",
+      "visible": true,
+      "overflow": false,
+      "pageErrors": 0,
+      "screenshot": "data/qa-evidence/mainnet-84e-guest-20261130-0640/mobile-airdrops.png"
+    }
+  ],
+  "blockedNonReads": 8,
+  "checks": {
+    "routes": 6,
+    "desktopAndMobile": true,
+    "pageErrors": 0,
+    "horizontalOverflow": false,
+    "originalApiIdentityStable": true,
+    "visuallyInspected": "mobile explorer screenshot; token logo/card/filters visible"
+  },
+  "fundedAvailability": {
+    "http": 530,
+    "observedAt": "2026-11-30T06:43:46.693Z"
+  },
+  "engine": "No retry during existing backoff until07:11Z; prior owner request remains pending",
+  "fingerprints": [
+    {
+      "path": "package-lock.json",
+      "sha256": "277c865496813b3f6fcf8fab7efd1b70e7ac04db3852151d22a631b5e3d195bc",
+      "currentSha256": "277c865496813b3f6fcf8fab7efd1b70e7ac04db3852151d22a631b5e3d195bc",
+      "matches": true
+    },
+    {
+      "path": "config/mainnet-review-candidate.json",
+      "sha256": "4cc3cc8c12269fa0340d50d9660c1ec6409c6798aaba24ed02200af7473b75f7",
+      "currentSha256": "4cc3cc8c12269fa0340d50d9660c1ec6409c6798aaba24ed02200af7473b75f7",
+      "matches": true
+    },
+    {
+      "path": "config/contract-build-candidates.json",
+      "sha256": "e03a012dce931fcaa7d2cd96b8a636253fc86091424b68dcc19dde92057c1340",
+      "currentSha256": "e03a012dce931fcaa7d2cd96b8a636253fc86091424b68dcc19dde92057c1340",
+      "matches": true
+    },
+    {
+      "path": "config/mainnet-deployment-plan.json",
+      "sha256": "c7921750f21ef700befe773d339015d70127da0459df56e64144fc2d0d08ffd5",
+      "currentSha256": "c7921750f21ef700befe773d339015d70127da0459df56e64144fc2d0d08ffd5",
+      "matches": true
+    },
+    {
+      "path": "protocol-guard.js",
+      "sha256": "a26630a5063a69dfd5c3580326bb3a9f8cfbc0fbc1f173c14596e64ebd513304",
+      "currentSha256": "a26630a5063a69dfd5c3580326bb3a9f8cfbc0fbc1f173c14596e64ebd513304",
+      "matches": true
+    },
+    {
+      "path": "server/reward-payout-recovery.mjs",
+      "sha256": "6d76b6dd039bd2b65f74f049b8a7c6f46d0ac032fd78f91e00b945f98aeed3d5",
+      "currentSha256": "6d76b6dd039bd2b65f74f049b8a7c6f46d0ac032fd78f91e00b945f98aeed3d5",
+      "matches": true
+    },
+    {
+      "path": "scripts/devnet-backup-restore.py",
+      "sha256": "257219bed1145399b330766a8d5e6e2736f3f202edd72093c2f94349f30beec5",
+      "currentSha256": "257219bed1145399b330766a8d5e6e2736f3f202edd72093c2f94349f30beec5",
+      "matches": true
+    },
+    {
+      "path": "config/mainnet-program-release.json",
+      "sha256": "94320827a39684f477c1241175205ee47943d251148bb3a63059da6e71b52738",
+      "currentSha256": "94320827a39684f477c1241175205ee47943d251148bb3a63059da6e71b52738",
+      "matches": true
+    }
+  ],
+  "evidence": [
+    {
+      "path": "data/qa-evidence/mainnet-84e-guest-20261130-0640/verification.json",
+      "sha256": "f3d07d93d8d6edeb002808cc5e7307ba0ae5913f89ccaff86be9e70200140521"
+    },
+    {
+      "path": "tmp/verify-mainnet-84e-guest-20261130-0640.mjs",
+      "sha256": "203b0b18ca4507ce5097a2deda813fd348ff21a230710459886d0daafd8811dc"
+    },
+    {
+      "path": "tmp/mainnet-84e-guest-20261130-0640.stdout",
+      "sha256": "27999001a2d32ff51bf217e17be0ed18127ec5f05bd52915255d3eb781eb2274"
+    },
+    {
+      "path": "data/qa-evidence/mainnet-84e-guest-20261130-0640/desktop-home.png",
+      "sha256": "b07c8dea36e11d51a4eecef53a5d21130ad1e8ec99c45c0b572469d36b98f01b"
+    },
+    {
+      "path": "data/qa-evidence/mainnet-84e-guest-20261130-0640/desktop-explore.png",
+      "sha256": "a8549f4caf384305bb155274f6a8a6756605fec281e1a0847c92a6a54c136694"
+    },
+    {
+      "path": "data/qa-evidence/mainnet-84e-guest-20261130-0640/desktop-airdrops.png",
+      "sha256": "cf40b4631ac3351cba382667af7a96e691c59a42129c9170e6e68cbe16c6e1da"
+    },
+    {
+      "path": "data/qa-evidence/mainnet-84e-guest-20261130-0640/mobile-home.png",
+      "sha256": "8044159d9b6349f37ad88a368de776841ba8026bb59329dbe4ac35633bbce229"
+    },
+    {
+      "path": "data/qa-evidence/mainnet-84e-guest-20261130-0640/mobile-explore.png",
+      "sha256": "dbf9c1dfa2410de54e0310e4664b7bf6e15d8ef70934b35fa55f5310fb65e552"
+    },
+    {
+      "path": "data/qa-evidence/mainnet-84e-guest-20261130-0640/mobile-airdrops.png",
+      "sha256": "16c024ff3a9ae47e6a696c250c81483966e85268e82939a3eefc9c957425b6e4"
+    }
+  ],
+  "qualification": "Existing website guest reads only. No connect-wallet, wallet signing, swap, launch or on-chain transaction. These six views are not a full daily interaction/financial sweep and do not validate ExUNA deployment, production custody or full source-to-live bundle binding. No source/runtime changes or redeployment."
+}
