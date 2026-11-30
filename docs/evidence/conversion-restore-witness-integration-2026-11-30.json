@@ -195,5 +195,34 @@
     ],
     "retryAfter": "2026-11-30T03:22:26.928Z",
     "mainnetTransactions": 0
+  },
+  "linuxPreparation": {
+    "observedAt": "2026-11-30T02:37:34.227Z",
+    "status": "qa-runner-correction-local-mocked-only",
+    "checks": "Node24.22.3 six mocked metadata cases passed; zero failed/skipped/TODO",
+    "correction": "Container disappearance preserves partial inspect stdout and reports unavailable instead of throwing away the test report. No private Config.Env fields are retained; empty or malformed observations cannot claim preservation.",
+    "conservatism": "Host observation unavailable still prevents overall full-run success. This does not turn an absent container into an unchanged observation.",
+    "raw": [
+      {
+        "path": "data\\qa-evidence\\mainnet-restore-linux-20261130-preparation\\restore-linux-observation-tools-20261130.mjs",
+        "sha256": "6accb3224ad281ce0a84455d462214d1c8700456dc25761dd3ab054a3b79cb00"
+      },
+      {
+        "path": "data\\qa-evidence\\mainnet-restore-linux-20261130-preparation\\restore-linux-observation-tools-20261130.test.mjs",
+        "sha256": "bbcf5f76a3539d5422b08270a55e741bab98b8522ee3c6255c6ecade7026e0ba"
+      },
+      {
+        "path": "data\\qa-evidence\\mainnet-restore-linux-20261130-preparation\\restore-linux-observation-tools-20261130.stdout",
+        "sha256": "e783b6d9fc687f90192cdfb89a7edfcc687689b1a2e08c27b07182b484528902"
+      },
+      {
+        "path": "data\\qa-evidence\\mainnet-restore-linux-20261130-preparation\\run-restore-witness-linux-20261130.mjs",
+        "sha256": "ee4e124e404e80d2f338c015399a9b7dd9715136deae3d8757244748925dc8f4"
+      }
+    ],
+    "linuxAcceptance": false,
+    "dockerInvoked": false,
+    "retryAfter": "2026-11-30T03:22:26.928Z",
+    "productionSourcesChanged": false
   }
 }
