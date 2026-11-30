@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 1,
+  "observedAt": "2026-11-30T05:57:31.918Z",
+  "baseRevision": "ba097266ddc2d2e13a86bc00c4674a4494e82af4",
+  "status": "current-artifact-loader-quote-preflight-verified-locally",
+  "problem": "The maintained loader quote tool selected only the historical November22 handoff. It could not select the current production handoff and its input checks did not reject an internally consistent but superseded artifact.",
+  "correction": "Explicit handoff/output-directory options, current candidate/source/tree/hash/length and public payer/admin/program guards before ELF/RPC work, plus a validate-only mode that stops before RPC and quote publication.",
+  "files": [
+    {
+      "path": "scripts/loader-quote-inputs.mjs",
+      "gitLfSha256": "32c7335202862f4822e1aac5173f4f10eed4912d8c8cd89032f1b0a62d6621ba"
+    },
+    {
+      "path": "scripts/quote-fresh-loader-messages.mjs",
+      "gitLfSha256": "623365173aa5274028edafed8d85d1a7b2d2c99d54e5f8d4b72d05139ec6da74"
+    },
+    {
+      "path": "tests/readiness/loader-quote-inputs.test.mjs",
+      "gitLfSha256": "6586b8c7a025c8532d27a90adc7cb75dd4411339c361866944f8f6be0a3616ac"
+    },
+    {
+      "path": "docs/mainnet-loader-quote-preflight.md",
+      "gitLfSha256": "b2b047eb2cabd8ea702261e0583cdba65c78686a358fc1c19125584623f2d57a"
+    },
+    {
+      "path": "config/security-tests.json",
+      "gitLfSha256": "94bab905f0e7a9ad567bf3208b10ba5c8faea4413bae5968f2dc05d019e258b3"
+    }
+  ],
+  "candidate": {
+    "programId": "ExUNAWehW776wp6Aw8noYkuGDMvgdHYKdk7jGm6PXghZ",
+    "sourceRevision": "158d9443d7b3b11395ed3fe45cfca1f1f572e069",
+    "binary": {
+      "bytes": 1142736,
+      "sha256": "bdc4ada6f96228fb50ca59a8d3146394c0d7f433680ee5d14a8c0e1111c18a53"
+    },
+    "deployEligible": false
+  },
+  "checks": {
+    "node": "24.22.3",
+    "unit": {
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "requiredSecurity": {
+      "passed": 180,
+      "failed": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "actualCli": "Current public ELF passed local artifact/identity preflight with fresh-account, rent/fee and complete-cost fields explicitly false; output directory stayed absent.",
+    "negativeCli": "Wrong ELF and substituted payer rejected before the deliberately missing ELF path was opened; zero JS network transport attempts.",
+    "baseline": "Exact ba097266 tool body always selected its historical default and failed ENOENT when given the same current handoff/validation command. Captured on this Windows host; no RPC attempt.",
+    "mockedFullMode": {
+      "unsignedMessages": 1272,
+      "customOutputDirectoryVerified": true,
+      "networkAttempts": 0,
+      "accountRentFeeReplies": "synthetic",
+      "financialOrCostAcceptance": false
+    },
+    "initialHarnessFailure": "Windows --import required a file URL; the first harness load failed before product execution. Corrected with pathToFileURL; original error retained."
+  },
+  "guardScope": "No operational signer, key file, RPC send method, transaction-signing capability, financial reservation, private endpoint, policy cap or four-flow source wiring added or changed.",
+  "navigation": "CCE search transport unavailable; targeted reads used. Three modified/new source paths indexed via CLI. Index estimates are not execution evidence or measured billing savings.",
+  "raw": [
+    {
+      "path": "data/qa-evidence/loader-quote-preflight-20261130-ba097266/loader-quote-inputs-final-20261130.stdout",
+      "sha256": "3403ccc8ce5315d8aacb5354bdc32d9b8e1c18618dfe2d53bd375d80dafeb9cb"
+    },
+    {
+      "path": "data/qa-evidence/loader-quote-preflight-20261130-ba097266/loader-quote-security-20261130.stdout",
+      "sha256": "95f92b312be387a9d330ddbf39c5c33137316e2b7569de984bb28eddaeefa2f1"
+    },
+    {
+      "path": "data/qa-evidence/loader-quote-preflight-20261130-ba097266/loader-quote-cli-controls-final-20261130.stdout",
+      "sha256": "17196f9359e6b54140c81ebeb46091b8f992a107f3d572d4205d5bafce79960b"
+    },
+    {
+      "path": "data/qa-evidence/loader-quote-preflight-20261130-ba097266/loader-quote-cli-current-20261130.stdout",
+      "sha256": "c1930e506a534098a61579b4aa883e0996f553cbd050063b7d8aa765ccf083b1"
+    },
+    {
+      "path": "data/qa-evidence/loader-quote-preflight-20261130-ba097266/loader-quote-cli-current-20261130.stderr",
+      "sha256": "0de82157af95d6d2bd2fb6efbd6265b3e84b446486efe72478edb55a723cbf77"
+    },
+    {
+      "path": "data/qa-evidence/loader-quote-preflight-20261130-ba097266/loader-quote-cli-wrong-elf-20261130.stderr",
+      "sha256": "c5d9f80e0c9f208e7269befb36064e3d5b488d81cd546a89e909172035fbc11c"
+    },
+    {
+      "path": "data/qa-evidence/loader-quote-preflight-20261130-ba097266/loader-quote-cli-wrong-payer-20261130.stderr",
+      "sha256": "c2ecde90f87c77d39db287287a33d2c3f9c64418851fd2d15fa45dec241350fe"
+    },
+    {
+      "path": "data/qa-evidence/loader-quote-preflight-20261130-ba097266/loader-quote-cli-baseline-20261130.stderr",
+      "sha256": "6808397124ffdfa15ebdbad956a678f62193b002a9dec9afe93e897558633dee"
+    },
+    {
+      "path": "data/qa-evidence/loader-quote-preflight-20261130-ba097266/loader-quote-cli-mocked-full-20261130.stdout",
+      "sha256": "d4b6c801e88d36c467228e62c6ecf7a7122f43a5a20c9170f93b42add0edc2ef"
+    },
+    {
+      "path": "data/qa-evidence/loader-quote-preflight-20261130-ba097266/loader-quote-cli-mocked-full-20261130.stderr",
+      "sha256": "0de82157af95d6d2bd2fb6efbd6265b3e84b446486efe72478edb55a723cbf77"
+    },
+    {
+      "path": "data/qa-evidence/loader-quote-preflight-20261130-ba097266/loader-quote-cli-initial-harness-20261130.stderr",
+      "sha256": "a7d316eb9e1e504650ead46179c8a6c6d37e95bbd9639f78e7939168ee8a5048"
+    },
+    {
+      "path": "data/qa-evidence/loader-quote-preflight-20261130-ba097266/check-loader-quote-cli-20261130.mjs",
+      "sha256": "89b810881572a7d99631a735f47d671e385d2c65bf0a289782905fde321357d8"
+    },
+    {
+      "path": "data/qa-evidence/loader-quote-preflight-20261130-ba097266/loader-quote-index-20261130.stdout",
+      "sha256": "ede3bfd24c3697739aa72448e997bcceda21888c8ebb23ff6eb6152b12f72a0e"
+    },
+    {
+      "path": "data/qa-evidence/loader-quote-preflight-20261130-ba097266/availability-20261130-0540.json",
+      "sha256": "7c24488167be5fa2dd9dd444d83b96d19884591d32acc6e90c24d5a4c2a71ba1"
+    }
+  ],
+  "availability": {
+    "observedAt": "2026-11-30T05:41:26.099Z",
+    "sites": [
+      {
+        "site": "https://funded.vip",
+        "http": 530
+      },
+      {
+        "site": "https://richpad.fun",
+        "http": 200,
+        "build": "84e1194b3c72cf349f9895b2480b71588c3d2160",
+        "activation": false
+      }
+    ]
+  },
+  "servicesChanged": false,
+  "realRpcQuoteRequested": false,
+  "mainnetTransactions": 0,
+  "remaining": "Docker/Devnet availability recovery, independent artifact review, live financial/archival/scale and no-loss/runtime acceptance, complete real-message inventory and fresh wallet funding proposal remain open."
+}

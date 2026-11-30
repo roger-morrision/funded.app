@@ -302,6 +302,17 @@
         "unreleased Mainnet acceptance identities match the selected public release roles",
         "unreleased Mainnet artifact descriptor matches the frozen candidate without granting release admission"
       ]
+    },
+    {
+      "path": "tests/readiness/loader-quote-inputs.test.mjs",
+      "requiredTests": [
+        "loader quote accepts matching current public preparation without changing admission",
+        "loader quote refuses the retained historical handoff before ELF or RPC work",
+        "loader quote refuses mismatched artifact hash length source and contract tree",
+        "loader quote refuses mismatched rent-quote bytes or genesis",
+        "loader quote refuses payer admin or program substitution",
+        "loader quote refuses missing public roles and non-fresh deployment modes"
+      ]
     }
   ]
 }

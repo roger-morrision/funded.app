@@ -7,8 +7,15 @@ import {dirname, resolve} from 'node:path';
 import {Connection, PublicKey, SystemProgram, TransactionInstruction, TransactionMessage,
   SYSVAR_RENT_PUBKEY, SYSVAR_CLOCK_PUBKEY} from '@solana/web3.js';
 import {assertRpcNetwork} from '../solana-network.js';
+import {parseArgs} from 'node:util';
+import {validateLoaderQuoteInputs} from './loader-quote-inputs.mjs';
 
-const plan = JSON.parse(await readFile('docs/evidence/production-contract-handoff-2026-11-22.json','utf8'));
+const {values}=parseArgs({options:{handoff:{type:'string',default:'docs/evidence/production-contract-handoff-2026-11-22.json'},
+  'output-dir':{type:'string',default:'tmp/production-contract-freeze'},'validate-only':{type:'boolean',default:false}}});
+const plan = JSON.parse(await readFile(values.handoff,'utf8'));
+const candidate=JSON.parse(await readFile('config/mainnet-review-candidate.json','utf8'));
+const deployment=JSON.parse(await readFile('config/mainnet-deployment-plan.json','utf8'));
+validateLoaderQuoteInputs(plan,candidate,deployment);
 const release = plan.productionArtifact;
 const quote = plan.productionQuote;
 const {keys} = plan.productionInit;
@@ -25,6 +32,12 @@ const seed = release.sha256.slice(0,32);
 const buffer = await PublicKey.createWithSeed(payer,seed,loader);
 const [programData] = PublicKey.findProgramAddressSync([program.toBuffer()],loader);
 assert.equal(programData.toBase58(),keys.programData);
+if(values['validate-only']){
+  console.log(JSON.stringify({scope:'local artifact and public identity preflight only',source:release.source,
+    elfSha256:release.sha256,bytes:elf.length,program:String(program),payer:String(payer),admin:String(admin),
+    financialExecution:false,freshAccountsVerified:false,feesRentVerified:false,costQuoteComplete:false}));
+  process.exit(0);
+}
 const rpc = new Connection('https://api.mainnet-beta.solana.com',{commitment:'finalized',disableRetryOnRateLimit:true});
 await assertRpcNetwork(rpc,'mainnet-beta');
 const addresses = [buffer,program,programData];
@@ -90,7 +103,7 @@ const manifest={format:1,scope:'unsigned deployment prefix only',cluster:'mainne
   zeroPriorityFeeProjectionLamports:feeSum,stages,
   reconcile:'Re-read finalized buffer slices and transaction status before retry. Re-sign refreshed immutable messages after expiry. Stop on byte, signer, authority, cost or state mismatch.'};
 const body=JSON.stringify(manifest)+'\n';
-const file=resolve('tmp/production-contract-freeze',release.sha256,'unsigned-loader-'+validity.blockhash+'.json');
+const file=resolve(values['output-dir'],release.sha256,'unsigned-loader-'+validity.blockhash+'.json');
 await mkdir(dirname(file),{recursive:true});
 await writeFile(file,body);
 console.log(JSON.stringify({file,sha256:sha(body),messages:stages.length,buffer:manifest.buffer,blockhash:validity.blockhash,
