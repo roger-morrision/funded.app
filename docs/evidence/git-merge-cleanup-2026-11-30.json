@@ -1,0 +1,141 @@
+{
+  "schemaVersion": 1,
+  "observedAt": "2026-11-30T03:21:07.771Z",
+  "status": "merged-pushed-and-safe-cleanup-completed",
+  "integratedRevision": "8191ea257d4b26dc5a252b2e5334c8547eb72152",
+  "before": "bffe14944593fc4ac5a8d76375509307db88d71f",
+  "sourceBranches": [
+    "codex/devnet-release-verification-20261129",
+    "codex/devnet-readiness-20261129",
+    "codex/devnet-feed-performance",
+    "codex/devnet-feed-performance-7955583d",
+    "codex/live-status-fallback-1130"
+  ],
+  "conflictResolution": "Combined required-test inventories and retained the newer gateway integer guards, review-period boundaries, rollback-direction recovery and expanded tests. Superseded branches were recorded as merged without downgrading these changes.",
+  "checks": {
+    "node": "24.22.3",
+    "focused": {
+      "passed": 75,
+      "failed": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "security": {
+      "passed": 173,
+      "failed": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "syntaxFiles": 1375,
+    "sourceSizeFiles": 1655,
+    "devnetFrontendBuild": "passed; no live deployment",
+    "contractsChanged": false,
+    "qualification": "Local source/build and synthetic tests only; no independent financial or Mainnet go-live acceptance."
+  },
+  "preservation": {
+    "originalWorkingFiles": 82,
+    "recoveryStash": "c916c95ad0f2b710e69203e6857a338aee97a7d4",
+    "recoveryStashLabel": "pre-merge-cleanup-20261130-preserved-work",
+    "unrelatedFiles": [
+      "dogfood-output/report.md",
+      "trade"
+    ],
+    "unrelatedFileBytesVerified": true,
+    "retainedDirtyWorktree": "C:/Data/DevApps/funded.app/.worktrees/mainnet-final-20261130",
+    "retainedDirtyBranch": "codex/mainnet-final-20261130",
+    "releaseTag": "release/richpad-ui-33381b99",
+    "releaseImagesAndBackups": "untouched"
+  },
+  "cleanup": {
+    "removedWorktrees": [
+      {
+        "path": "C:/Data/DevApps/funded.app/tmp/live-status-fallback-1130",
+        "head": "33381b99ff16a22cc88e1273f8f6640492b08ffd"
+      },
+      {
+        "path": "C:/Data/DevApps/funded.app-qa-rollback-20261129",
+        "head": "249b15b9ee37caa3fc4a68538392b325ccf7f15a"
+      },
+      {
+        "path": "C:/Data/DevApps/funded.app-readiness-20261129",
+        "head": "e97391f6f1646ae9fd7baddf4f71b3b91202fa65"
+      },
+      {
+        "path": "C:/Data/DevApps/funded.app-release-20261129",
+        "head": "75b6b3d55c4bdc8c59f54970e7cc4c538e5bf4ab"
+      },
+      {
+        "path": "C:/Data/DevApps/funded.app/tmp/integrate-cleanup-20261130",
+        "head": "8191ea257d4b26dc5a252b2e5334c8547eb72152"
+      }
+    ],
+    "deletedLocalBranches": [
+      "codex/devnet-feed-performance",
+      "codex/devnet-feed-performance-7955583d",
+      "codex/devnet-readiness-20261129",
+      "codex/devnet-release-verification-20261129",
+      "codex/live-status-fallback-1130",
+      "codex/integrate-cleanup-20261130"
+    ],
+    "deletedRemoteBranches": [
+      "codex/live-status-fallback-1130"
+    ]
+  },
+  "pullRequests": {
+    "obsoleteOpenPullRequests": 0,
+    "closedHistoricalPullRequests": "Already closed; GitHub records retained.",
+    "retained": [
+      {
+        "number": 47,
+        "url": "https://github.com/roger-morrision/funded.app/pull/47",
+        "reason": "Unique unmerged serde_json dependency update; does not qualify as obsolete. Changes pinned contract dependencies and requires its own byte/review verification."
+      }
+    ]
+  },
+  "navigationIndex": {
+    "fullRefresh": "Stopped to avoid indexing historical/generated source copies.",
+    "scopedRefresh": "Server refresh completed:425 chunks from425 files. Other coverage is not asserted.",
+    "savings": "CCE estimates compare indexed-codebase reads, not measured billing."
+  },
+  "raw": [
+    {
+      "path": "tmp/merge-cleanup-focused-20261130.stdout",
+      "sha256": "22470270a2511e71a5b01dead47e748b2662289546333650b906c5e0bb04188f"
+    },
+    {
+      "path": "tmp/merge-cleanup-security-20261130.stdout",
+      "sha256": "60f54a8a1da45bf518e6177ee71fa94d497da9c58e2135f9008dc28f41135313"
+    },
+    {
+      "path": "tmp/merge-cleanup-security-union-20261130.stdout",
+      "sha256": "e292b3673f5a06bb5b82cbbd035bfe361466bcccb0f1014055d9e2d032b883dc"
+    },
+    {
+      "path": "tmp/merge-cleanup-syntax-20261130.stdout",
+      "sha256": "03514f7e9c28b8e949bcca395adf13943131de559bc3f55d55e00d6e8de9427f"
+    },
+    {
+      "path": "tmp/merge-cleanup-size-20261130.stdout",
+      "sha256": "a213f7d788376a51b3d2d192f49beaffd43b75b820bb08c871618e1a82c05f80"
+    },
+    {
+      "path": "tmp/merge-cleanup-build-20261130.stdout",
+      "sha256": "82f7fd1d9256864dcc9471a5ab55c16fb1bf8e1cb73b0e6b52ea036bb52e7027"
+    },
+    {
+      "path": "tmp/git-cleanup-cce-server-20261130.stdout",
+      "sha256": "36bb220353bccba096c44be3f1975ad8dffa038e5ba691d3c1e4af5d115eedb5"
+    },
+    {
+      "path": "data/qa-evidence/git-cleanup-20261130/result.json",
+      "sha256": "752708d8f3fb4698e5916964e644ee5095e11e4a36f399ffbfbd859d7089fc36"
+    },
+    {
+      "path": "data/qa-evidence/git-cleanup-20261130/preservation.json",
+      "sha256": "296e6bb5f03a4d1b1acc053018dfd5bd29f5005fc65590bfeb9f5ad7e30e9ce2"
+    }
+  ],
+  "servicesChanged": false,
+  "smartContractsDeployed": false,
+  "mainnetTransactions": 0
+}
