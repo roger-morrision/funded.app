@@ -7,7 +7,7 @@ export function mountEarningsHub(app, document = globalThis.document) {
   const hub = el(document, 'section', 'earnings-hub');
   hub.id = 'earnings-hub';
   hub.setAttribute('aria-labelledby', 'earnings-hub-title');
-  hub.innerHTML = `<div class="earnings-total"><p class="eyebrow">Wallet received</p><h2 id="earnings-hub-title" data-earnings-total>—</h2>
+  hub.innerHTML = `<div class="earnings-total"><p class="eyebrow">Wallet received</p><strong id="earnings-hub-title" data-earnings-total>—</strong>
     <p class="earnings-total-note" data-earnings-note>Connect a wallet to see what it has earned.</p>
     <button type="button" class="primary-button earnings-connect" data-earnings-connect>Connect wallet</button><div class="earnings-breakdown" data-earnings-breakdown></div></div>
     <div class="earnings-x-total"><p class="eyebrow">X account paid</p><strong data-earnings-x-paid>Sign in with X</strong><p class="earnings-total-note">Confirmed X payouts across receiving wallets.</p><a href="#payments/x">View X rewards →</a></div>`;

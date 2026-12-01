@@ -57,17 +57,21 @@ html body #main-content .portfolio-wallet-lookup input{flex:1;min-width:0;min-he
 html body #main-content .portfolio-wallet-lookup small:empty{display:none}
 
 /* Holdings first; calculation notes and creator tools use native disclosures. */
-html body #main-content .portfolio-dashboard { padding: 16px; margin-bottom: 12px; background: var(--panel); border-color: var(--line); border-radius: 12px; }
+html body #main-content .portfolio-dashboard { padding: 16px; margin-bottom: 12px; background: var(--cp-surface); border-color: var(--cp-line); border-radius: var(--ds-radius); }
 html body #main-content .portfolio-summary { margin: 0 0 16px; }
 html body #main-content .portfolio-summary > div { padding: 0; border: 0; background: transparent; gap: 5px; }
+html body #main-content .portfolio-summary strong { color: var(--calm-headline); font-family: var(--fv-font-data); }
+html body #main-content .portfolio-holding-rows { display: grid; gap: 8px; margin-top: 8px; }
 html body #main-content .portfolio-holding-head,
 html body #main-content .portfolio-holding-row { grid-template-columns: minmax(0,1fr) minmax(80px,140px) minmax(80px,130px); padding: 12px 0; gap: 12px; }
 html body #main-content .portfolio-holding-row > span { min-width: 0; }
+html body #main-content .portfolio-holding-row { padding: var(--token-card-gap); border: 1px solid var(--token-card-border); border-radius: var(--token-card-radius); background: var(--token-card-surface); }
+html body #main-content .portfolio-holding-row:hover { border-color: var(--cp-line-strong); background: var(--fv-surface-raised); }
 html body #main-content .portfolio-holding-balance,
 html body #main-content .portfolio-holding-value { white-space: nowrap; font-variant-numeric: tabular-nums; }
 html body #main-content .portfolio-token-address { display: none; }
 html body #main-content .portfolio-calculations,
-html body #main-content .portfolio-creator-tools { margin-top: 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+html body #main-content .portfolio-creator-tools { margin-top: 16px; border: 1px solid var(--cp-line); border-radius: var(--ds-radius); background: var(--cp-surface); }
 html body #main-content .portfolio-calculations { border-width: 1px 0 0; border-radius: 0; background: transparent; }
 html body #main-content .portfolio-calculations > summary,
 html body #main-content .portfolio-creator-tools > summary { min-height: 44px; padding: 12px; font-size: 14px; font-weight: 600; cursor: pointer; }

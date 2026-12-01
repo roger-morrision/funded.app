@@ -9,15 +9,18 @@ Keep the app's approved gold hierarchy and framed token surfaces consistent acro
 
 Apply only inside this application. Resolve repository paths from the root containing `src/app/page-routes.js` and `styles/clarity.css`. A request for one page does not authorize repainting unrelated pages, signing transactions, or deploying.
 
+Read [the audited current style reference](references/current-style.md) when matching a page/component family, choosing a canonical example, or changing shared styles. It records the live desktop/mobile inventory, source owners, intentional variants and verification gaps.
+
 ## Approved visual contract
 
 | Role | Use |
 | --- | --- |
-| Page/section headings, key balance and reward metrics, payout amounts, active tab text/underline, important links | Gold: `var(--cp-accent)`; use the existing page accent alias where available, such as `--reward-accent`. Do not turn these all white during a cleanup. |
+| Page/section headings, key balance and reward metrics, payout amounts, important links | Use the owning gold role: main `--calm-headline` / `--calm-link`, or the page alias such as `--reward-accent`. Do not turn these all white during a cleanup or add arbitrary shades. |
 | Main action button | Existing `--fv-accent` fill and dark readable text. Keep secondary actions outlined. |
 | Body text and ordinary values | `--fv-text`; descriptions and secondary labels use `--fv-text-muted` / `--fv-text-subtle`. Avoid coloring every word gold. |
 | Gains, buys, success / losses, sells, errors | Preserve `--fv-success` / `--fv-danger` and their existing meaning. Gold does not replace directional or error colors. |
-| Token card or individual payout card | Visible 1px frame using `--cp-line-strong` or the matching shared border token, an existing surface token, and `--ds-radius` / `--token-card-radius` (8px). Keep logo, identity, amount and actions aligned. |
+| Token card or individual payout card | Visible 1px frame and matching shared surface. Standard panels usually use `--ds-radius` (8px); the compact token family resolves `--token-card-radius` to 10px. Match the actual owning component and preserve logo, identity, amount and action alignment. |
+| Tabs and selection | Match the component family: main data-page tabs are neutral raised with light text; Rewards/Wallet have had gold variants. Use the main raised family when aligning those pages to Home/Explore. Mobile route selection remains gold; semantic chart/trade states stay distinct. |
 | Dense token list | Match the existing list variant: one visible outer frame with row separators, or individually framed rows. Do not leave token/payment entries floating without a visible boundary. |
 | Typography | UI font for labels; `--fv-font-data` and tabular numerals for amounts. Preserve exact displayed SOL precision. |
 | Spacing and interaction | Reuse `--fv-space-*` and existing component spacing. New or touched actions use 44px targets. Retain a documented shared compact desktop variant only with a usable 44px touch layout. Preserve keyboard focus and visible selected states. |
@@ -26,7 +29,7 @@ Unknown amounts remain unavailable, and partial coverage stays explicit. Do not 
 
 Do not wrap numbers mid-value with `overflow-wrap:anywhere`, truncate an exact amount, or hide a unit to fit a phone. Reflow the row, reduce the data font within the readable existing scale, or stack the amount. An exceptional value that still cannot fit may scroll inside its own labelled amount field, with the full value accessible; never introduce page-wide overflow or an ellipsis instead of the amount.
 
-The current Rewards page (`#rewards`) is the approved reference for gold dashboard/payout values and individually bordered payment cards. Use Home/Explore and Portfolio/Wallet as layout references for their grid/list variants, not as authority to restore legacy white key metrics. The visual contract above takes precedence over conflicting old CSS comments.
+The current Rewards page (`#rewards`) is the approved reference for gold dashboard/payout values and individually bordered payment cards. Home/Explore are the main layout/control references. Preserve the gold-number requirement while matching the main app's token frames, type, spacing and raised tabs. The visual contract and the latest user-approved alignment take precedence over conflicting old CSS comments.
 
 ## Find the owning component and final styles
 

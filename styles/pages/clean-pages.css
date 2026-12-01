@@ -356,6 +356,9 @@ html body #main-content #wallet-page .wallet-detail-filters > button {
 html body #main-content #wallet-page .wallet-detail-content {
   border: 1px solid var(--cp-line); border-radius: var(--cp-radius); background: var(--cp-surface);
 }
+html body #main-content #wallet-page .wallet-detail-content:has(> .wallet-holdings-list) {
+  min-height: 0; border: 0; background: transparent; overflow: visible;
+}
 
 /* ---------- Phones ---------- */
 @media (max-width: 900px) {

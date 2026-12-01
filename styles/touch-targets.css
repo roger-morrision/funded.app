@@ -67,10 +67,10 @@ html body.page-route-launch #main-content > #launch-route-shell.launch-route-she
 html body.page-route-wallet #main-content > #wallet-page.wallet-page { max-width: none; margin-inline: 0; }
 html body.page-route-wallet #wallet-page .coin-breadcrumb { text-transform: none; letter-spacing: 0; }
 html body.page-route-wallet #wallet-page .wallet-detail-tabs { gap: 6px; padding-bottom: var(--fv-space-2); }
-html body.page-route-wallet #wallet-page .wallet-detail-tabs > button { min-width: 0; min-height: 40px; padding: 8px 14px; border: 1px solid transparent; border-radius: var(--cp-radius); background: transparent; color: var(--cp-muted); font: 700 13px var(--fv-font-ui); }
+html body.page-route-wallet #wallet-page .wallet-detail-tabs > button { min-width: 0; min-height: 44px; padding: 8px 14px; border: 1px solid transparent; border-radius: var(--cp-radius); background: transparent; color: var(--cp-muted); font: 700 13px var(--fv-font-ui); }
 html body.page-route-wallet #wallet-page .wallet-detail-tabs > button::after { display: none; }
 html body.page-route-wallet #wallet-page .wallet-detail-tabs > button:hover { color: var(--cp-text); }
-html body.page-route-wallet #wallet-page .wallet-detail-tabs > button.active { border-color: var(--cp-line-strong); background: var(--cp-surface); color: var(--cp-accent); }
+html body.page-route-wallet #wallet-page .wallet-detail-tabs > button.active { border-color: var(--calm-selected-border); background: var(--calm-selected-bg); color: var(--fv-text); }
 
 /* In-page text links share the accent color instead of mixing blue and orange. */
 html body #main-content .text-button { color: var(--fv-accent); }
