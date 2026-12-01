@@ -1,7 +1,7 @@
 # Remaining Devnet financial acceptance
 
 The tested funded.vip runtime is
-`c16f22a69051c4e21aeb8408156712d51adb190a`. The reviewed Devnet program is
+`ff8bb74d9cda27c5d400038f095d1506040e22ca`. The reviewed Devnet program is
 `9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf`, with finalized ProgramData
 SHA256 `8620382101dbb144a0cc5f3af1ce5c7f861f3766b8a75a127010b6444c3c9fc0`.
 The current RICH mint remains `C5JFX2W3YtLDmiZeUTcYjfLqXPWmW2GZZC5fbxv7ut64`.
@@ -33,7 +33,7 @@ was made: the genuine browser X session was visible, but its receiving-wallet
 ownership session was signed out. Authenticated HTTP replay is outside this
 completed financial-layer check.
 
-## Full community airdrop: preparation and delivery retests
+## Full community airdrop: passed (26/26)
 
 The earlier `LB6rNw4sDAvb8CqbSywzncMWudNz4p3bYVjcmHEQx6N` drop closed at
 25/26 recipients; index 6 expired without landing. Its immutable deadline and
@@ -206,3 +206,36 @@ after 8po. Authority balance was 9,125,842,478 lamports; even conservatively
 counting all 180 historical community rows at 10,100,000 lamports each leaves
 7,307,842,478 lamports, above the protected 3 SOL floor. The next full delivery
 and app journal/reservation reconciliation remain live acceptance gates.
+
+
+## Final live acceptance
+
+The pinned funded.vip Devnet runtime is
+`ff8bb74d9cda27c5d400038f095d1506040e22ca`, image
+`sha256:6912fbf30a2c1813eacb5c97c65c5b860f9448f1397807a8ef4d574d6b2233d9`.
+All 26 genuine recipients received their exact frozen allocations. The last
+payment landed at 12:55:58 UTC, 62 seconds before the immutable 12:57:00 UTC
+cutoff. All 26 canonical payment accounts and transaction-specific finalized
+token deltas verified independently. Claimed and allocation sums both equal
+29,999,999,999,991 base units; the remaining 9 are rounding dust.
+
+All 26 app journals subsequently finalized against those same signatures,
+slots, recipients and amounts. Every payment reservation and the opening
+reservation released; the last app proof completed at 12:58:51.481 UTC.
+Post-expiry work was confirmation of existing payments, without new payouts.
+The successful full proof artifact is
+[the final acceptance evidence](../../evidence/devnet-community-complete-2026-12-01.json).
+Historical failed manifests and deadlines remain unchanged.
+
+A final direct finalized-bank check retained the exact reviewed ProgramData
+hash and RICH revision 15. Authority balance was 9,087,940,103 lamports. Even
+counting all 207 historical execution rows at the maximum conservative
+10,100,000-lamport liability leaves 6,997,240,103 lamports, above the 3 SOL floor.
+All seven Mainnet container IDs, images and start times and richpad.fun public
+health remained unchanged. The testing-wallet route stays publicly disabled.
+
+Git/app deployment and Devnet financial acceptance are complete. X financial
+service/program replay passed with zero extra signing or sending. The separate
+authenticated X HTTP repeat has not been exercised because the original
+recipient wallet session is unavailable; it remains explicitly unverified in
+readiness records. Mainnet activation is outside this release.

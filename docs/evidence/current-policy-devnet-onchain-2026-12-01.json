@@ -7,17 +7,27 @@
   "scope": "Current immutable agency revision4 policy with genuine local and funded.vip Devnet execution; historical legacy-policy evidence remains separate. Base flow completion does not certify all-recipient airdrop delivery or X replay.",
   "additionalAcceptance": {
     "fullRecipientAirdrop": {
-      "checkedAt": "2026-12-01T06:14:07.027Z",
-      "passed": false,
-      "finalizedPaidRecipients": 25,
+      "checkedAt": "2026-12-01T12:59:38.889978+00:00",
+      "passed": true,
+      "finalizedPaidRecipients": 26,
       "expectedRecipients": 26,
-      "claimedBaseUnits": "29999999962242",
+      "mint": "9NKzb2dNCn8Ghdjvt2gAXPAovDsNV1vJXFYrzhYqT4nc",
+      "claimedBaseUnits": "29999999999991",
       "totalBaseUnits": "30000000000000",
-      "remainingBaseUnits": "37758",
-      "expiresAt": 1796105568,
-      "cutoffPreserved": true
+      "roundingDustBaseUnits": "9",
+      "expiresAt": 1796129820,
+      "cutoffPreserved": true,
+      "appJournalsReconciled": true,
+      "appReservationsHeld": 0,
+      "lastPaymentBlockTime": 1796129758,
+      "secondsBeforeDeadline": 62,
+      "evidence": "docs/evidence/devnet-community-complete-2026-12-01.json"
     },
-    "xReplayVerified": false
+    "xReplayVerified": false,
+    "xFinancialReplayVerified": true,
+    "xAuthenticatedHttpReplayVerified": false,
+    "xReplayScope": "Financial service and deployed-program replay passed; authenticated HTTP repeat remains untested",
+    "xReplayEvidence": "docs/evidence/devnet-x-financial-replay-2026-12-01.json"
   },
   "historicalEvidence": "docs/evidence/local-devnet-onchain-2026-12-01.json",
   "policy": {
@@ -68,6 +78,12 @@
       "upgradeSignature": "433ZZRtZ2PfRxEZQNuzmwrVb3igR5APpUtdcgmi4QZJ5H2SuS7hVzjwHPxgbrTJqsWopAYvTaVcQqMj9BxTxn2id",
       "economicStateUnchanged": true,
       "sourceCommit": "872d53d3e3aa77bb3fa2b9e4eae78f1bb3e7947b"
+    },
+    "atomicLaunchV1": {
+      "programDataSha256": "8620382101dbb144a0cc5f3af1ce5c7f861f3766b8a75a127010b6444c3c9fc0",
+      "runtimeRevision": "ff8bb74d9cda27c5d400038f095d1506040e22ca",
+      "programProvenance": "docs/superpowers/plans/2026-12-01-atomic-program-provenance.md",
+      "scope": "Additive atomic launch upgrade and current acceptance evidence; historical base-flow receipts retain their original recorded release hashes"
     }
   },
   "verificationScope": {
@@ -3032,6 +3048,22 @@
     {
       "path": "tmp/onchain-current-policy/community-current-verified.json",
       "present": true
+    }
+  ],
+  "historicalAdditionalAcceptance": [
+    {
+      "scope": "Original historical failed full-recipient attempt; deadline unchanged",
+      "fullRecipientAirdrop": {
+        "checkedAt": "2026-12-01T06:14:07.027Z",
+        "passed": false,
+        "finalizedPaidRecipients": 25,
+        "expectedRecipients": 26,
+        "claimedBaseUnits": "29999999962242",
+        "totalBaseUnits": "30000000000000",
+        "remainingBaseUnits": "37758",
+        "expiresAt": 1796105568,
+        "cutoffPreserved": true
+      }
     }
   ]
 }

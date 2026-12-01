@@ -1,0 +1,690 @@
+{
+  "schemaVersion": 1,
+  "scope": "Fresh complete 26-recipient Devnet acceptance with unchanged 300-second cutoff and current 100 bps app fee; historical attempts remain failed",
+  "runtimeRevision": "ff8bb74d9cda27c5d400038f095d1506040e22ca",
+  "cluster": "devnet",
+  "genesisHash": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+  "policy": {
+    "programId": "9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf",
+    "programDataHash": "8620382101dbb144a0cc5f3af1ce5c7f861f3766b8a75a127010b6444c3c9fc0",
+    "richMint": "C5JFX2W3YtLDmiZeUTcYjfLqXPWmW2GZZC5fbxv7ut64",
+    "feeBps": 100,
+    "feeRecipient": "CmhmRtKYExJC76R5nsPV9ovPYacoEQFEL7VhaKRZmLy2"
+  },
+  "completion": {
+    "signature": "zpvY4qUXY1cit5xW4CqVNnDnCGGzHJYvAqGdN6C7dWH93ympyyV2Pvh18HAxcLgfrCTDRcUm8GqjeoUusBqqkD1",
+    "confirmed": true,
+    "payerDebitLamports": "860466870",
+    "appFeeLamports": "8519425",
+    "serviceFeeVerified": true,
+    "broadcastAttempts": 1
+  },
+  "migration": {
+    "signature": "uBENVHbSQx7qB7BGX1hWiPkuvGNBVHaJWLLU14T79bThgtR3vEi467ZJawJnewL8ZqTT7tckKtzu1jUcbZE5UX4",
+    "slot": 528311274,
+    "blockTime": 1796129520,
+    "verified": true
+  },
+  "immutableWindowSeconds": 300,
+  "totalPayerDebitLamports": "860466870",
+  "independentFinalizedVerification": {
+    "appFinalizedRecipients": 26,
+    "appOpeningReleased": true,
+    "appReconciled": true,
+    "totalCommunityExecutionRows": 207,
+    "checkedAt": "2026-12-01T12:57:10.506Z",
+    "readOnly": true,
+    "mint": "9NKzb2dNCn8Ghdjvt2gAXPAovDsNV1vJXFYrzhYqT4nc",
+    "drop": "Fv55xoFtnfraPMmQBsm8TVdtVLWeQQ7NwpSchwRPAgqf",
+    "root": "24f6171b8ac25e83163ae741a4c7ee91d4d44abae90e86682a45e4b87b371c96",
+    "snapshotHash": "9d516aab59e2e4859cdf1026dbdf21f06cf44174eaa5b2a30f9f1507e7b1845a",
+    "expiresAt": 1796129820,
+    "bankSlot": 528312504,
+    "passed": true,
+    "finalizedRecipients": 26,
+    "expectedRecipients": 26,
+    "claimedBaseUnits": "29999999999991",
+    "sumFrozenLeafAmounts": "29999999999991",
+    "reservedBaseUnits": "30000000000000",
+    "roundingDustBaseUnits": "9",
+    "missingIndices": [],
+    "rows": [
+      {
+        "index": 0,
+        "signature": "j4eg4Xn6Aa8vNYifnVtohkoZxaZytTUpkmAcuvLeBY6xqCftjuBuA2FbLpGVp6o6W6NTaYYPr6tgqSinsS3S4kr",
+        "finalized": true,
+        "balanceDeltaVerified": true,
+        "slot": 528311640,
+        "recipient": "2g3UKQwFvdKeHcPTzZLWc8tVXKD1ejh4PLs9Kghgpzjj",
+        "amount": "38047",
+        "payment": "ECnb6nLcW5Qb7FnKuxdWkXQffri8MbrvDunETmbWd1K5"
+      },
+      {
+        "index": 1,
+        "signature": "4YFADG9C1L5aKbooF9fwvLi7KU88EuZquSsJPma4QMfqnWgMqQu4ssvhrJQenpjZf3d9nGxkfr637m29SufNEiaw",
+        "finalized": true,
+        "balanceDeltaVerified": true,
+        "slot": 528311651,
+        "recipient": "2HwjRn8f8Lq8Bq2ZMWcxkHG1zxCNf3EBPh44nB35xC6x",
+        "amount": "37918",
+        "payment": "AJjqYn5BvSsgi1N9Rt8wztCfNDfEMUpVowAwioxr1CnL"
+      },
+      {
+        "index": 2,
+        "signature": "4TySAFcpWua6N64vumUsyyh1Xpnh4u4EuhJ6dgxTaaTHsv5D1ziQ6AZirjzSJKVn24o9n8CqQAhREZB2fRMcJLEE",
+        "finalized": true,
+        "balanceDeltaVerified": true,
+        "slot": 528311661,
+        "recipient": "3xp4upujxb9EYJKJh27xs27Nzp1p58788pA2QUEbH5mi",
+        "amount": "800501",
+        "payment": "KF7CfviCwWW6kcVR1XVJhnvQQ1m2SqKDNWbrDQoFhuV"
+      },
+      {
+        "index": 3,
+        "signature": "4s6gwhwFFYHJ3nj8xLsSV2JduUAViYEmJxgaqZFiT5p1A6Yt1cEdDHdBWLEhk78M1mXBJ2a1oKdRm3jn7fWGwufS",
+        "finalized": true,
+        "balanceDeltaVerified": true,
+        "slot": 528311674,
+        "recipient": "4E3f4TENEH5mvFpT6vAhXHiTEkJGgU9k7b7fZYhthx7C",
+        "amount": "3769",
+        "payment": "vaR4p42HLF1Nrmh5Wf4hTWb2CYm1ajji2s3y4yZaLTs"
+      },
+      {
+        "index": 4,
+        "signature": "ihBzZDMnhdEWDToVqSG5HGtqpYYHuEWckbCu1BmamD3AvG215syo1sE2r73MbGgTRm9btUVcecSRFKH2bhCCSqz",
+        "finalized": true,
+        "balanceDeltaVerified": true,
+        "slot": 528311743,
+        "recipient": "4LjUyGdY5UfeuqxKN2ELgxiY5AsxfFVpMh4QdF4xNRfM",
+        "amount": "30057",
+        "payment": "AntJqeDN4cztwzndtVKmrA6KrxdWRdv53udysGYQfyQa"
+      },
+      {
+        "index": 5,
+        "signature": "5MLj5cH2xD1YV4956W7C9rJE5tZCETjEfw8UHNaXYBKoTz8pv4rAiyQeC9dj78wUgU4EVgsQfmku3AsBKE2zALGa",
+        "finalized": true,
+        "balanceDeltaVerified": true,
+        "slot": 528311753,
+        "recipient": "4yRRW1ikd1JaSzZFCngnx2ChuUHu1FRdRCTS6m5NN42v",
+        "amount": "30057063",
+        "payment": "9D3E2HJCGE1NmUYdsCx4PhkkZzTjhMdbztjyfFKAk5Ar"
+      },
+      {
+        "index": 6,
+        "signature": "5YZbSj4tVx78PUh5imxhzBPx9knu69mABD2rXwd6wrsaFgeu5qKPJ91s7rTMC61C6LMUXB1jFoLWA2P5kqiKEVWw",
+        "finalized": true,
+        "balanceDeltaVerified": true,
+        "slot": 528311768,
+        "recipient": "5HoH69mdBeqXQGdVLvh5Sxi63obSmsQzp5vTYBeDUCHk",
+        "amount": "37749",
+        "payment": "7acpZp1zpBzFt6GCvvetSPJXmWeJirwFpbLnc3ueBLox"
+      },
+      {
+        "index": 7,
+        "signature": "TxLXgWyfLhr4Nes8MfYBg2sNXAAQXiEyg6c7mw7KqiWgfMC1rXfEvzaDmehnjZEVga8n7rXYh5EAsJ5LwnQq5LY",
+        "finalized": true,
+        "balanceDeltaVerified": true,
+        "slot": 528311781,
+        "recipient": "79oKAox6tMdDDVanxpg4fbjVbGgkVwkfJqBqskfuPNii",
+        "amount": "38570",
+        "payment": "22d4j1K6e9KzcFjJU5YvqUaWi4FaWr6DL3LZYT4DRpZE"
+      },
+      {
+        "index": 8,
+        "signature": "59R9dymrZBgAFmtEvmJMZy9ztAMcRdMGZJXZPn5soCVWQwPYHWYA86TJriuFhtZh2nht3dh8maWm9qaSJB76vFfP",
+        "finalized": true,
+        "balanceDeltaVerified": true,
+        "slot": 528311888,
+        "recipient": "819BNbh8j8RCWvTHY7712PnvFzyCz5N1pJ9SN4EjfkEh",
+        "amount": "37834",
+        "payment": "EC4apEK7FZnHH45YRsJKdUhYz1tAPsdRMnqrR7Zbquro"
+      },
+      {
+        "index": 9,
+        "signature": "5ozZGRXMeRQT5kXMMo3y9mCexzuDGKhFodaU4hWCMpkSNA6kLNzxnbZsGVhnMPZ6YS39EMgUmxbdpDdcDHzTK4od",
+        "finalized": true,
+        "balanceDeltaVerified": true,
+        "slot": 528311909,
+        "recipient": "8cZRytZMFaeuBqEyNtcFA1mhtb3j16QcoGRJ7QVuYaHx",
+        "amount": "38306",
+        "payment": "FQVZtsu5TB1jDNFkY2QNLsYfnFvoR1taAujEVAZaS6Jx"
+      },
+      {
+        "index": 10,
+        "signature": "3PqDkN2uiNQW4urCNcz5xWNw3xtACHJNNV7E4VvrmDt7QXahFdZ8TjCunEtj54kYhVxFRkYfjp64DDfP7dvN8xtu",
+        "finalized": true,
+        "balanceDeltaVerified": true,
+        "slot": 528311905,
+        "recipient": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+        "amount": "906319661",
+        "payment": "8xfwoK1uikFgkhY2BcRfBPEhCGEuiWfEp1h282AAyGMa"
+      },
+      {
+        "index": 11,
+        "signature": "VUcfWMY21wz3tnkQ174BsY5k2EJBHBPhwwhbBLPsoJmYV5sN2Dk8B2DKBPKnWiyfny4duMsMFoRfqqHeiL3wkHh",
+        "finalized": true,
+        "balanceDeltaVerified": true,
+        "slot": 528311897,
+        "recipient": "9P54pE9M5GuoaGc1o2A4WcoANsXKadtr2DVYCv6XJ7gM",
+        "amount": "29671277",
+        "payment": "GRKuHEiK8F6pgbgWML7zuTKgPqFofQ1PiptEHShc3kc5"
+      },
+      {
+        "index": 12,
+        "signature": "UezhNPvrwbyoHvr1VJGUerFZ1acEs9dhQd6VGyaaeEqG9LEBeFRMSUqzbbSCY7pLhPtRpgSP17NEaHuJMtXaFCj",
+        "finalized": true,
+        "balanceDeltaVerified": true,
+        "slot": 528311959,
+        "recipient": "9Vei31sPasy9nDrEZWCAhXtKXD1Y9cv6vASL5VKQbMW1",
+        "amount": "30057",
+        "payment": "De8e6jebZ7onbHbh7ekGxpdftSiTDFEQu4Wo15WswwrL"
+      },
+      {
+        "index": 13,
+        "signature": "5YsW9yGj181TX8ibkQ6WY7AfFDbNQ8S3pS92AspavVUsLVAcwg6C91Z3cUHfaYGZJdYGk4rmFV8ntZWxdBhSr1dn",
+        "finalized": true,
+        "balanceDeltaVerified": true,
+        "slot": 528311973,
+        "recipient": "9wFEV3bLscLqvXVYwXMyF5CaniccndLi4fGivSCuYs3R",
+        "amount": "4714750",
+        "payment": "p8whSJjWZEf6LWEdvjyQbdxZoKTcWm1ih2wZ5ARQ8yZ"
+      },
+      {
+        "index": 14,
+        "signature": "kCiEc3CDGEyNixppUuyaSFXApQwetmxFfuXZ14daEWEQpLuDFhDxi37Va7uBcbQDgEsQtXafH2gn3ihiw5w3amv",
+        "finalized": true,
+        "balanceDeltaVerified": true,
+        "slot": 528311968,
+        "recipient": "Axdu37aZGr5pvXkHFdVpxg92oeJovcLJy7QR2TuGCbgQ",
+        "amount": "76353",
+        "payment": "5E6pbfXgs2RbTNMrEgQ29bEB33uRGrNaNeCie4HUadTc"
+      },
+      {
+        "index": 15,
+        "signature": "5fnwwchDiETZZAtZbzWPd4wPgEEsegRm9oNfFeFJvhFBQJK56DrDpCQcsL5j51LHr5GyoxBPC23kwwaF5S8a9YyA",
+        "finalized": true,
+        "balanceDeltaVerified": true,
+        "slot": 528311980,
+        "recipient": "B2Ns79FNQBseayg77fT7CvxQYs2NJ3DJBR3R1nDbwk3n",
+        "amount": "29998997424358",
+        "payment": "39x6VK5qLFKgEQDc4YdkLbAqtUE2ZeXG6ZYaMniRwyHp"
+      },
+      {
+        "index": 16,
+        "signature": "61bzVhyhFdTCRhS5YwJ7XhfwQ81RQbge8YhVXRaarsXzQT6pBTCSzGwdPTvmuZLufohvkNiLtHRruXDsFEkSPVuo",
+        "finalized": true,
+        "balanceDeltaVerified": true,
+        "slot": 528312066,
+        "recipient": "Bh6u9QVrpTMUBi5MuWY1JGuQ23wQGb7eGZp6tyANJr8j",
+        "amount": "30057",
+        "payment": "86EDThyLJUNiH2sdnGJtVmrjkRDwC51w3Ug1cyKAfk2h"
+      },
+      {
+        "index": 17,
+        "signature": "4YB2XSDphQEzdeS1ZHA7Kw7M8ubrEPKxqhuocSumR1aWkm7moyzV7uWgBcqLHXfFzo8GwVz1y2prvDU1YpSGAo6z",
+        "finalized": true,
+        "balanceDeltaVerified": true,
+        "slot": 528312058,
+        "recipient": "BTrfbZtvjpaYj26JHkxE1hiDta5ubDT42tfiSW4Peh4T",
+        "amount": "38392",
+        "payment": "BgsPvydqNimbgxTMxXMLgHiQKLEHizRH7hoZy4ce2vpw"
+      },
+      {
+        "index": 18,
+        "signature": "5QndZQpAECmnRU9f5HQLwb8dxHkpTu71wvwDKtZW88pcvBQEuBFTEm2ZWeBQC6xpRBrkGzfLWP4zoNSWM2qa8ypa",
+        "finalized": true,
+        "balanceDeltaVerified": true,
+        "slot": 528312078,
+        "recipient": "D4HDwm1CMeGnyrXLqPTA2nbs6DxvfiHYZ3KYt1R15oYo",
+        "amount": "803116",
+        "payment": "MCSNYXiVrFKxTVDpsBvHuKn5rPbEqVDx7hY3KUn9dxY"
+      },
+      {
+        "index": 19,
+        "signature": "3HxWCmqBSN8fHqEhArcZJ14p9Fz4tGa9mdamxdBRZmrpEcWTWMjpkUcxTtpSbFw6BUy19ior99RRwpAPVgJ2vtPf",
+        "finalized": true,
+        "balanceDeltaVerified": true,
+        "slot": 528312074,
+        "recipient": "DCE4RASQZrngfJ6Pxj88BjKE16gaSstCxqGbbV6uA1Vi",
+        "amount": "3770",
+        "payment": "CMkRih7r6irsVB9jVF91NWJdscrqf6q1F674eDqizqHu"
+      },
+      {
+        "index": 20,
+        "signature": "2rFEaAirixdjxc1dZgZg79nMk5TUYn5yC3EscmzVT4jMCHCp3P1aGqPDjhWHikg9EGvJUbVZqTg2aVVD6rkenQj",
+        "finalized": true,
+        "balanceDeltaVerified": true,
+        "slot": 528312128,
+        "recipient": "DJsypjeMYdtD5rqxNoa9frNAE1j62ddHMFJAcNdDPrP1",
+        "amount": "30057",
+        "payment": "mZYf6bgrsomSKRJnkB5iT8yGLqxmgxGRQYRePG2HuBv"
+      },
+      {
+        "index": 21,
+        "signature": "5U4YLNZC6hX5pyp5tQJmNcZyBMUwqNnjnh54Axaov96fAW7oLxSgu6325RTyixRccwCeYnwKP2hZdT9opfB2i7GH",
+        "finalized": true,
+        "balanceDeltaVerified": true,
+        "slot": 528312136,
+        "recipient": "EKKUWqwbZKeq4hdth8kdYuHZBtvxDCu3kZahHATbba32",
+        "amount": "27344608",
+        "payment": "3J8TXKoMbVLXHavTSsscc6f43DZu3uC9WRziNETvxLr1"
+      },
+      {
+        "index": 22,
+        "signature": "HQrCjf5mi4PEDV1bYXHzdgbQnHWMijVAxxTXzsvqWUtmU7vXTDgHGttbGRtf6xVBEzvrzw3kekVPEzWaPv4mUJq",
+        "finalized": true,
+        "balanceDeltaVerified": true,
+        "slot": 528312146,
+        "recipient": "ER7zhtSwfSu7B5Wb7uFwnWSZPLMmezmSXieY5JyLFzXC",
+        "amount": "2295128",
+        "payment": "AqMRNJ3rNu7pTNhq7QaZStqKv5E75DmcynWJb1vGovH4"
+      },
+      {
+        "index": 23,
+        "signature": "28U9ctXr1KGiaefgRBrYUAAocu7mT7nnnvhYkRa7XMtDTaZDd9q5EDzMx12YqjrPaAh6GNZr14YWUHPNyW82B5FB",
+        "finalized": true,
+        "balanceDeltaVerified": true,
+        "slot": 528312157,
+        "recipient": "FS66AvRDAfSo3cpyQZgw37XhJx5bn6L5u6MhE4dvU9Sv",
+        "amount": "38479",
+        "payment": "3UbEYyRdbMUEkGLxXi2MryDmL9QBAkq5M5sAHzv5Ezao"
+      },
+      {
+        "index": 24,
+        "signature": "UKqRtbYAnmUnFV7aS6r5muWTZq77hU3WFePCy11pCM63GYiAbSb9gA8CPArokEZescjmAaCLau8u1bRvfkwNg17",
+        "finalized": true,
+        "balanceDeltaVerified": true,
+        "slot": 528312257,
+        "recipient": "GVUGmoGHJzZBXHBaA5ffTTzBm37aBzWUuqx6Ey2drtm5",
+        "amount": "30057",
+        "payment": "532NEBea4vm8pgnfYZZdriQdtQBcKNA3Hfm7c9RcUYbB"
+      },
+      {
+        "index": 25,
+        "signature": "4gDAMxqAEoUpXxJFSPVWVw5WkHDcnNQy8pMcUvBdDbYXKrtyGjYqu9FfHwNEBs6fSTiBHgCaA2JHtSzPy3PrLWjb",
+        "finalized": true,
+        "balanceDeltaVerified": true,
+        "slot": 528312264,
+        "recipient": "JBi5DiqdRD9s7BBybbK7rY7cnFdPbtYJXVnzKPdQZDpe",
+        "amount": "30057",
+        "payment": "79HSJDqSWDFnMgLXULh8Kv7GRpMP84CWMx6N42xq1daT"
+      }
+    ],
+    "appEvidenceCheckedAt": "2026-12-01T12:59:38.889978+00:00",
+    "appReservationsHeld": 0,
+    "appLastFinalizedAt": "2026-12-01T12:58:51.481Z",
+    "payerReservationMetadata": {
+      "version": 1,
+      "revision": 176,
+      "balanceSlotFloor": 528312264
+    },
+    "lastPaymentSlot": 528312264,
+    "lastPaymentBlockTime": 1796129758,
+    "lastPaymentBlockTimeUTC": "2026-12-01T12:55:58.000Z"
+  },
+  "frozenAllocations": [
+    {
+      "index": 0,
+      "recipient": "2g3UKQwFvdKeHcPTzZLWc8tVXKD1ejh4PLs9Kghgpzjj",
+      "amount": "38047",
+      "hash": "b1d4f0acbd16ae583fbb938ab8acac8dcac473605f3178ddde00e8510c6e1c57",
+      "proof": [
+        "d0df869a3f942ecdb0574641b0ca3b84b2c7a91f43ff4e8da667c18b899599da",
+        "08f314dd20752dff8064704657c5950addba25e254a6eb6b3ac8e7e0c9745438",
+        "4524b83399a22b27e9308f228f38b9e8551d377a625bea19c7387acdd4a2f959",
+        "ab99a3aa3a24f994986c1aa6badc2ce96b35525f09b553df954e5f5263ab7b95",
+        "c3b7cc00b54bcb1359f75512ce17303d5119a0be8a1e2f039105f990352a2751"
+      ]
+    },
+    {
+      "index": 1,
+      "recipient": "2HwjRn8f8Lq8Bq2ZMWcxkHG1zxCNf3EBPh44nB35xC6x",
+      "amount": "37918",
+      "hash": "d0df869a3f942ecdb0574641b0ca3b84b2c7a91f43ff4e8da667c18b899599da",
+      "proof": [
+        "b1d4f0acbd16ae583fbb938ab8acac8dcac473605f3178ddde00e8510c6e1c57",
+        "08f314dd20752dff8064704657c5950addba25e254a6eb6b3ac8e7e0c9745438",
+        "4524b83399a22b27e9308f228f38b9e8551d377a625bea19c7387acdd4a2f959",
+        "ab99a3aa3a24f994986c1aa6badc2ce96b35525f09b553df954e5f5263ab7b95",
+        "c3b7cc00b54bcb1359f75512ce17303d5119a0be8a1e2f039105f990352a2751"
+      ]
+    },
+    {
+      "index": 2,
+      "recipient": "3xp4upujxb9EYJKJh27xs27Nzp1p58788pA2QUEbH5mi",
+      "amount": "800501",
+      "hash": "71b89982689713f8f783b2fcab37fc635406886b25a7db6ade4ff3d2b7fcc2f9",
+      "proof": [
+        "2eb0d3f271c69a7d99f9504042f07ca3f0e0f19b522ea10ea6a9469627ebfd73",
+        "264d9709c867542898f58cf41c66cdb33020cc2bed88018477eefd8693cd67bf",
+        "4524b83399a22b27e9308f228f38b9e8551d377a625bea19c7387acdd4a2f959",
+        "ab99a3aa3a24f994986c1aa6badc2ce96b35525f09b553df954e5f5263ab7b95",
+        "c3b7cc00b54bcb1359f75512ce17303d5119a0be8a1e2f039105f990352a2751"
+      ]
+    },
+    {
+      "index": 3,
+      "recipient": "4E3f4TENEH5mvFpT6vAhXHiTEkJGgU9k7b7fZYhthx7C",
+      "amount": "3769",
+      "hash": "2eb0d3f271c69a7d99f9504042f07ca3f0e0f19b522ea10ea6a9469627ebfd73",
+      "proof": [
+        "71b89982689713f8f783b2fcab37fc635406886b25a7db6ade4ff3d2b7fcc2f9",
+        "264d9709c867542898f58cf41c66cdb33020cc2bed88018477eefd8693cd67bf",
+        "4524b83399a22b27e9308f228f38b9e8551d377a625bea19c7387acdd4a2f959",
+        "ab99a3aa3a24f994986c1aa6badc2ce96b35525f09b553df954e5f5263ab7b95",
+        "c3b7cc00b54bcb1359f75512ce17303d5119a0be8a1e2f039105f990352a2751"
+      ]
+    },
+    {
+      "index": 4,
+      "recipient": "4LjUyGdY5UfeuqxKN2ELgxiY5AsxfFVpMh4QdF4xNRfM",
+      "amount": "30057",
+      "hash": "f864bbd6a9be972b019fdc2c0538644f3429627be9d9ac92aea894ea0ff18eaf",
+      "proof": [
+        "91a297441b25951097a24dcd1c005369a161df10d3d5adfb55eda3500233ad3f",
+        "48ffc87126cba47779ea5db8758a8079efc938ee382b00ee01b3ea22cc662ad7",
+        "ac02350cc489eea8c1f5cb495fe82c3734baa5c0e455656dbbbe6c8f178332fc",
+        "ab99a3aa3a24f994986c1aa6badc2ce96b35525f09b553df954e5f5263ab7b95",
+        "c3b7cc00b54bcb1359f75512ce17303d5119a0be8a1e2f039105f990352a2751"
+      ]
+    },
+    {
+      "index": 5,
+      "recipient": "4yRRW1ikd1JaSzZFCngnx2ChuUHu1FRdRCTS6m5NN42v",
+      "amount": "30057063",
+      "hash": "91a297441b25951097a24dcd1c005369a161df10d3d5adfb55eda3500233ad3f",
+      "proof": [
+        "f864bbd6a9be972b019fdc2c0538644f3429627be9d9ac92aea894ea0ff18eaf",
+        "48ffc87126cba47779ea5db8758a8079efc938ee382b00ee01b3ea22cc662ad7",
+        "ac02350cc489eea8c1f5cb495fe82c3734baa5c0e455656dbbbe6c8f178332fc",
+        "ab99a3aa3a24f994986c1aa6badc2ce96b35525f09b553df954e5f5263ab7b95",
+        "c3b7cc00b54bcb1359f75512ce17303d5119a0be8a1e2f039105f990352a2751"
+      ]
+    },
+    {
+      "index": 6,
+      "recipient": "5HoH69mdBeqXQGdVLvh5Sxi63obSmsQzp5vTYBeDUCHk",
+      "amount": "37749",
+      "hash": "f272e98da6c1ebe0e83217483d3b80fbf0ecd1be0f2f4b9b5fd442b0133b2ba3",
+      "proof": [
+        "525c9a4759c5dc7b37b440d644ecf14c8191c19efdd51d9b88dc699aa66c4aa6",
+        "505d679a493854f1bdc522b08c7f1bfa16e8cce5a192bc49ab1a363d24ea97b0",
+        "ac02350cc489eea8c1f5cb495fe82c3734baa5c0e455656dbbbe6c8f178332fc",
+        "ab99a3aa3a24f994986c1aa6badc2ce96b35525f09b553df954e5f5263ab7b95",
+        "c3b7cc00b54bcb1359f75512ce17303d5119a0be8a1e2f039105f990352a2751"
+      ]
+    },
+    {
+      "index": 7,
+      "recipient": "79oKAox6tMdDDVanxpg4fbjVbGgkVwkfJqBqskfuPNii",
+      "amount": "38570",
+      "hash": "525c9a4759c5dc7b37b440d644ecf14c8191c19efdd51d9b88dc699aa66c4aa6",
+      "proof": [
+        "f272e98da6c1ebe0e83217483d3b80fbf0ecd1be0f2f4b9b5fd442b0133b2ba3",
+        "505d679a493854f1bdc522b08c7f1bfa16e8cce5a192bc49ab1a363d24ea97b0",
+        "ac02350cc489eea8c1f5cb495fe82c3734baa5c0e455656dbbbe6c8f178332fc",
+        "ab99a3aa3a24f994986c1aa6badc2ce96b35525f09b553df954e5f5263ab7b95",
+        "c3b7cc00b54bcb1359f75512ce17303d5119a0be8a1e2f039105f990352a2751"
+      ]
+    },
+    {
+      "index": 8,
+      "recipient": "819BNbh8j8RCWvTHY7712PnvFzyCz5N1pJ9SN4EjfkEh",
+      "amount": "37834",
+      "hash": "b14d12bb662a6470638a4034af02e01775c556a2687c8df9b189d1bc5b4085ce",
+      "proof": [
+        "9e8f8f87ffae1ba4d04dc1fcda1b514343c225b636c6a883063252a70455bb06",
+        "280441d6f6053bf584075385ed044a80159e5845251757ea17c6046cc552f2a3",
+        "0b2df31ee56f3415185c78fc6ce4f1407784d9d200f0305400afee462efde356",
+        "3fa39662005bbba223e153b2b5627e54b9c4e78e93ec666961a0dc76c97ad691",
+        "c3b7cc00b54bcb1359f75512ce17303d5119a0be8a1e2f039105f990352a2751"
+      ]
+    },
+    {
+      "index": 9,
+      "recipient": "8cZRytZMFaeuBqEyNtcFA1mhtb3j16QcoGRJ7QVuYaHx",
+      "amount": "38306",
+      "hash": "9e8f8f87ffae1ba4d04dc1fcda1b514343c225b636c6a883063252a70455bb06",
+      "proof": [
+        "b14d12bb662a6470638a4034af02e01775c556a2687c8df9b189d1bc5b4085ce",
+        "280441d6f6053bf584075385ed044a80159e5845251757ea17c6046cc552f2a3",
+        "0b2df31ee56f3415185c78fc6ce4f1407784d9d200f0305400afee462efde356",
+        "3fa39662005bbba223e153b2b5627e54b9c4e78e93ec666961a0dc76c97ad691",
+        "c3b7cc00b54bcb1359f75512ce17303d5119a0be8a1e2f039105f990352a2751"
+      ]
+    },
+    {
+      "index": 10,
+      "recipient": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+      "amount": "906319661",
+      "hash": "5a99dc3644f1003136d9ae40e733ef6f89329701a4f3cb6dd04bee8445539d9a",
+      "proof": [
+        "96d8c3f883bbb0ee6cb2032948243f7758b32a91b69e337d7fc4dea3524df979",
+        "dd5d829a868773bb346a5c3f120cf8e007ea203828c817ae734ad758bb9f470c",
+        "0b2df31ee56f3415185c78fc6ce4f1407784d9d200f0305400afee462efde356",
+        "3fa39662005bbba223e153b2b5627e54b9c4e78e93ec666961a0dc76c97ad691",
+        "c3b7cc00b54bcb1359f75512ce17303d5119a0be8a1e2f039105f990352a2751"
+      ]
+    },
+    {
+      "index": 11,
+      "recipient": "9P54pE9M5GuoaGc1o2A4WcoANsXKadtr2DVYCv6XJ7gM",
+      "amount": "29671277",
+      "hash": "96d8c3f883bbb0ee6cb2032948243f7758b32a91b69e337d7fc4dea3524df979",
+      "proof": [
+        "5a99dc3644f1003136d9ae40e733ef6f89329701a4f3cb6dd04bee8445539d9a",
+        "dd5d829a868773bb346a5c3f120cf8e007ea203828c817ae734ad758bb9f470c",
+        "0b2df31ee56f3415185c78fc6ce4f1407784d9d200f0305400afee462efde356",
+        "3fa39662005bbba223e153b2b5627e54b9c4e78e93ec666961a0dc76c97ad691",
+        "c3b7cc00b54bcb1359f75512ce17303d5119a0be8a1e2f039105f990352a2751"
+      ]
+    },
+    {
+      "index": 12,
+      "recipient": "9Vei31sPasy9nDrEZWCAhXtKXD1Y9cv6vASL5VKQbMW1",
+      "amount": "30057",
+      "hash": "0957d62f23353de8cf73f9bbed2260be5f67552b3dd51ac0017aad24626260cf",
+      "proof": [
+        "ae489ad0cf4905b6dcb8f0f82ae57b9c525e0ab3eae5dc9ee680b226d48c08e4",
+        "94e59a4a92bb5fb5c47aadc88a8d7f2f0794d025caccfee844cbda193c2d3ce9",
+        "2b5c3cbf6827cd667a87f7db437201f0981f127ab6e4b00a8362ec72808d4b84",
+        "3fa39662005bbba223e153b2b5627e54b9c4e78e93ec666961a0dc76c97ad691",
+        "c3b7cc00b54bcb1359f75512ce17303d5119a0be8a1e2f039105f990352a2751"
+      ]
+    },
+    {
+      "index": 13,
+      "recipient": "9wFEV3bLscLqvXVYwXMyF5CaniccndLi4fGivSCuYs3R",
+      "amount": "4714750",
+      "hash": "ae489ad0cf4905b6dcb8f0f82ae57b9c525e0ab3eae5dc9ee680b226d48c08e4",
+      "proof": [
+        "0957d62f23353de8cf73f9bbed2260be5f67552b3dd51ac0017aad24626260cf",
+        "94e59a4a92bb5fb5c47aadc88a8d7f2f0794d025caccfee844cbda193c2d3ce9",
+        "2b5c3cbf6827cd667a87f7db437201f0981f127ab6e4b00a8362ec72808d4b84",
+        "3fa39662005bbba223e153b2b5627e54b9c4e78e93ec666961a0dc76c97ad691",
+        "c3b7cc00b54bcb1359f75512ce17303d5119a0be8a1e2f039105f990352a2751"
+      ]
+    },
+    {
+      "index": 14,
+      "recipient": "Axdu37aZGr5pvXkHFdVpxg92oeJovcLJy7QR2TuGCbgQ",
+      "amount": "76353",
+      "hash": "1598c327c1bce513b29c13e40f430c7e99e8492a9a2a1d9abcca5302eb294768",
+      "proof": [
+        "06480e61db9aea6e1de08556d0027c02ad1ccb5ce4610a2ff3bd669ca4017181",
+        "cf05283c1a662af8f7a5f18d16d94b7471c268a9b464d6d168c60fed93da6820",
+        "2b5c3cbf6827cd667a87f7db437201f0981f127ab6e4b00a8362ec72808d4b84",
+        "3fa39662005bbba223e153b2b5627e54b9c4e78e93ec666961a0dc76c97ad691",
+        "c3b7cc00b54bcb1359f75512ce17303d5119a0be8a1e2f039105f990352a2751"
+      ]
+    },
+    {
+      "index": 15,
+      "recipient": "B2Ns79FNQBseayg77fT7CvxQYs2NJ3DJBR3R1nDbwk3n",
+      "amount": "29998997424358",
+      "hash": "06480e61db9aea6e1de08556d0027c02ad1ccb5ce4610a2ff3bd669ca4017181",
+      "proof": [
+        "1598c327c1bce513b29c13e40f430c7e99e8492a9a2a1d9abcca5302eb294768",
+        "cf05283c1a662af8f7a5f18d16d94b7471c268a9b464d6d168c60fed93da6820",
+        "2b5c3cbf6827cd667a87f7db437201f0981f127ab6e4b00a8362ec72808d4b84",
+        "3fa39662005bbba223e153b2b5627e54b9c4e78e93ec666961a0dc76c97ad691",
+        "c3b7cc00b54bcb1359f75512ce17303d5119a0be8a1e2f039105f990352a2751"
+      ]
+    },
+    {
+      "index": 16,
+      "recipient": "Bh6u9QVrpTMUBi5MuWY1JGuQ23wQGb7eGZp6tyANJr8j",
+      "amount": "30057",
+      "hash": "0125c9a211af0a27efd0ab33c4dedaf81b7e7d5e1221ce2e95e6823947cdd908",
+      "proof": [
+        "9d87de361ee24a196eba2747a9ab289c0d4dd37cbd863d7e8ef3c428e9917d5c",
+        "693ef2c1b92d57bf0bd7c917f4c2348de5eb3c47ebbbd58b2775556de383a9c3",
+        "2ce69fb13b55d1e5e8445de8c698cc60f257874437bff7a2f24e79b873e094ee",
+        "b9cf6f3e29c58f9b8505c25c8fe42bded7c0f2b2829abb60b414a91e699a2f60",
+        "ebb628812f2390e3bd88395ee072392a1ab004db627eea0d9210aa02d107e1d2"
+      ]
+    },
+    {
+      "index": 17,
+      "recipient": "BTrfbZtvjpaYj26JHkxE1hiDta5ubDT42tfiSW4Peh4T",
+      "amount": "38392",
+      "hash": "9d87de361ee24a196eba2747a9ab289c0d4dd37cbd863d7e8ef3c428e9917d5c",
+      "proof": [
+        "0125c9a211af0a27efd0ab33c4dedaf81b7e7d5e1221ce2e95e6823947cdd908",
+        "693ef2c1b92d57bf0bd7c917f4c2348de5eb3c47ebbbd58b2775556de383a9c3",
+        "2ce69fb13b55d1e5e8445de8c698cc60f257874437bff7a2f24e79b873e094ee",
+        "b9cf6f3e29c58f9b8505c25c8fe42bded7c0f2b2829abb60b414a91e699a2f60",
+        "ebb628812f2390e3bd88395ee072392a1ab004db627eea0d9210aa02d107e1d2"
+      ]
+    },
+    {
+      "index": 18,
+      "recipient": "D4HDwm1CMeGnyrXLqPTA2nbs6DxvfiHYZ3KYt1R15oYo",
+      "amount": "803116",
+      "hash": "d40c51556710d9cc139435868106e95f12d9a2805fe64bf23702be8a46e7f0c1",
+      "proof": [
+        "f75a357a54a3e4a37ff9512319a78e88c187bbaf31f3d598e7e0cefe4428977b",
+        "9d7e6dc699b04d9272625a1427f5342d6322db8d1064c67f05af78e576bdb1e8",
+        "2ce69fb13b55d1e5e8445de8c698cc60f257874437bff7a2f24e79b873e094ee",
+        "b9cf6f3e29c58f9b8505c25c8fe42bded7c0f2b2829abb60b414a91e699a2f60",
+        "ebb628812f2390e3bd88395ee072392a1ab004db627eea0d9210aa02d107e1d2"
+      ]
+    },
+    {
+      "index": 19,
+      "recipient": "DCE4RASQZrngfJ6Pxj88BjKE16gaSstCxqGbbV6uA1Vi",
+      "amount": "3770",
+      "hash": "f75a357a54a3e4a37ff9512319a78e88c187bbaf31f3d598e7e0cefe4428977b",
+      "proof": [
+        "d40c51556710d9cc139435868106e95f12d9a2805fe64bf23702be8a46e7f0c1",
+        "9d7e6dc699b04d9272625a1427f5342d6322db8d1064c67f05af78e576bdb1e8",
+        "2ce69fb13b55d1e5e8445de8c698cc60f257874437bff7a2f24e79b873e094ee",
+        "b9cf6f3e29c58f9b8505c25c8fe42bded7c0f2b2829abb60b414a91e699a2f60",
+        "ebb628812f2390e3bd88395ee072392a1ab004db627eea0d9210aa02d107e1d2"
+      ]
+    },
+    {
+      "index": 20,
+      "recipient": "DJsypjeMYdtD5rqxNoa9frNAE1j62ddHMFJAcNdDPrP1",
+      "amount": "30057",
+      "hash": "3265791313eb07b1dbc725ebcc9461bf23ed02909696128e5b3538f180431b76",
+      "proof": [
+        "c585a67289aac5ef481f71e3b4bb8063c926bb83e45ed1e3fd24dad3c739c0c4",
+        "1b353aa6e8eba390b0a41dbf1fee2b27b1cf47d4655b3db73ad41a25f33c0ae4",
+        "c425697a43c0d7385f38db84dae87e3314bc9bf1dd2b7ee20970401025bd078c",
+        "b9cf6f3e29c58f9b8505c25c8fe42bded7c0f2b2829abb60b414a91e699a2f60",
+        "ebb628812f2390e3bd88395ee072392a1ab004db627eea0d9210aa02d107e1d2"
+      ]
+    },
+    {
+      "index": 21,
+      "recipient": "EKKUWqwbZKeq4hdth8kdYuHZBtvxDCu3kZahHATbba32",
+      "amount": "27344608",
+      "hash": "c585a67289aac5ef481f71e3b4bb8063c926bb83e45ed1e3fd24dad3c739c0c4",
+      "proof": [
+        "3265791313eb07b1dbc725ebcc9461bf23ed02909696128e5b3538f180431b76",
+        "1b353aa6e8eba390b0a41dbf1fee2b27b1cf47d4655b3db73ad41a25f33c0ae4",
+        "c425697a43c0d7385f38db84dae87e3314bc9bf1dd2b7ee20970401025bd078c",
+        "b9cf6f3e29c58f9b8505c25c8fe42bded7c0f2b2829abb60b414a91e699a2f60",
+        "ebb628812f2390e3bd88395ee072392a1ab004db627eea0d9210aa02d107e1d2"
+      ]
+    },
+    {
+      "index": 22,
+      "recipient": "ER7zhtSwfSu7B5Wb7uFwnWSZPLMmezmSXieY5JyLFzXC",
+      "amount": "2295128",
+      "hash": "adec78dbbb4e0d3a2edc6cd73a4600560964d0201f692db881d9010ff98c6236",
+      "proof": [
+        "135d3a7382b86b2031e16ad1e21bde27bf82688046cb1a85ddd4acf796421841",
+        "7dce4a58c518b3881a1a3cee89a500b166fb598e66825a76c9eb0af42a4f836d",
+        "c425697a43c0d7385f38db84dae87e3314bc9bf1dd2b7ee20970401025bd078c",
+        "b9cf6f3e29c58f9b8505c25c8fe42bded7c0f2b2829abb60b414a91e699a2f60",
+        "ebb628812f2390e3bd88395ee072392a1ab004db627eea0d9210aa02d107e1d2"
+      ]
+    },
+    {
+      "index": 23,
+      "recipient": "FS66AvRDAfSo3cpyQZgw37XhJx5bn6L5u6MhE4dvU9Sv",
+      "amount": "38479",
+      "hash": "135d3a7382b86b2031e16ad1e21bde27bf82688046cb1a85ddd4acf796421841",
+      "proof": [
+        "adec78dbbb4e0d3a2edc6cd73a4600560964d0201f692db881d9010ff98c6236",
+        "7dce4a58c518b3881a1a3cee89a500b166fb598e66825a76c9eb0af42a4f836d",
+        "c425697a43c0d7385f38db84dae87e3314bc9bf1dd2b7ee20970401025bd078c",
+        "b9cf6f3e29c58f9b8505c25c8fe42bded7c0f2b2829abb60b414a91e699a2f60",
+        "ebb628812f2390e3bd88395ee072392a1ab004db627eea0d9210aa02d107e1d2"
+      ]
+    },
+    {
+      "index": 24,
+      "recipient": "GVUGmoGHJzZBXHBaA5ffTTzBm37aBzWUuqx6Ey2drtm5",
+      "amount": "30057",
+      "hash": "9a198bd8f709d4aff52257b684e20f39828816653457111ec3d2e7b1d8b88554",
+      "proof": [
+        "4a1facc3ffaa8429feb9841f918a28c0564901012ed00740033b8d165a2dbe38",
+        "f18e3c8185c7f5f940d128abf6e8f86eebc5eb3025b7d53c65b55a5ef3405d0e",
+        "ebb628812f2390e3bd88395ee072392a1ab004db627eea0d9210aa02d107e1d2"
+      ]
+    },
+    {
+      "index": 25,
+      "recipient": "JBi5DiqdRD9s7BBybbK7rY7cnFdPbtYJXVnzKPdQZDpe",
+      "amount": "30057",
+      "hash": "4a1facc3ffaa8429feb9841f918a28c0564901012ed00740033b8d165a2dbe38",
+      "proof": [
+        "9a198bd8f709d4aff52257b684e20f39828816653457111ec3d2e7b1d8b88554",
+        "f18e3c8185c7f5f940d128abf6e8f86eebc5eb3025b7d53c65b55a5ef3405d0e",
+        "ebb628812f2390e3bd88395ee072392a1ab004db627eea0d9210aa02d107e1d2"
+      ]
+    }
+  ],
+  "openingSignature": "5i1TL8CS7AubJCkhHCXAkfF7NwmsuxZR8Z1EBg6g6koPWK25hvvGBbQGZz5qbotHsb61mPsH2CXosUzLTSgCBmXh",
+  "security": {
+    "counts": {
+      "tests": 377,
+      "passed": 377,
+      "failed": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "required": 354,
+    "requiredPassed": 354
+  },
+  "historicalFailedAttempts": "docs/evidence/devnet-community-throughput-failed-attempts-2026-12-01.json",
+  "finalFinancialState": {
+    "checkedAt": "2026-12-01T13:00:06.167Z",
+    "cluster": "devnet",
+    "bankSlot": 528313281,
+    "programDataSha256": "8620382101dbb144a0cc5f3af1ce5c7f861f3766b8a75a127010b6444c3c9fc0",
+    "programDeploymentSlot": "528269489",
+    "richMint": "C5JFX2W3YtLDmiZeUTcYjfLqXPWmW2GZZC5fbxv7ut64",
+    "richRevision": "15",
+    "authority": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+    "authorityBalanceLamports": "9087940103",
+    "communityExecutionRows": 207,
+    "conservativeAllRowsLiabilityBoundLamports": "2090700000",
+    "balanceAfterConservativeBoundLamports": "6997240103",
+    "protectedFloorLamports": "3000000000",
+    "passed": true
+  }
+}

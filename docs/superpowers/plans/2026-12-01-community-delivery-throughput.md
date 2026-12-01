@@ -158,3 +158,14 @@ checks durable reservations, exact-byte replay, after-expiry full proof, failed
 send/mismatch/open/default behavior, reserve/deadline guards and lost ownership.
 Complete security, release review and genuine full-recipient acceptance remain
 separate root release gates. No chain action is part of these tests.
+
+
+## Final result
+
+Runtime `ff8bb74d9cda27c5d400038f095d1506040e22ca` passed the genuine 26-recipient
+current-policy run. All payments landed at least 62 seconds before the original
+300-second cutoff. Exact finalized transaction/PDA proofs and all app journal
+proofs reconciled, with zero held reservations. No deadline, fee, RICH identity,
+RPC pacing or protected-floor rule changed. Final verification: 147 focused
+regressions and 377 security cases (354 required), all passing. Historical
+failed attempts remain recorded separately.
