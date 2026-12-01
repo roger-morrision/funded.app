@@ -151,7 +151,7 @@ export function createWalletSessionController(appState) {
         new Promise((_, reject) => { timeout = setTimeout(() => reject(new Error('Trusted wallet reconnection timed out.')), 3000); }),
       ]);
       if (request !== appState.walletConnectRequest || appState.wasWalletManuallyDisconnected() || appState.wallet) return false;
-      appState.activateWallet(connected.provider);
+      appState.activateWallet(connected.provider, 'Wallet restored', { interactiveSignIn:false });
       return true;
     } catch { return false; }
     finally { clearTimeout(timeout); }
@@ -246,7 +246,7 @@ export function createWalletSessionController(appState) {
   function observeWalletProvider(provider){
     if (!provider?.on || appState.observedWalletProviders.has(provider)) return;
     appState.observedWalletProviders.add(provider);
-    provider.on('connect', () => { if (!appState.wallet && !appState.wasWalletManuallyDisconnected() && provider.isConnected && appState.walletAddress(provider)) appState.activateWallet(provider); });
+    provider.on('connect', () => { if (appState.walletConnectPendingProvider===provider) return; if (!appState.wallet && !appState.wasWalletManuallyDisconnected() && provider.isConnected && appState.walletAddress(provider)) appState.activateWallet(provider, 'Wallet connected', { interactiveSignIn:false }); });
     provider.on('disconnect', () => { if (appState.wallet === provider) { appState.markWalletManuallyDisconnected(); appState.clearWalletState(); } });
     provider.on('accountChanged', publicKey => appState.handleAccountChanged(provider, publicKey));
     const networkChanged = () => {
@@ -262,19 +262,19 @@ export function createWalletSessionController(appState) {
   // app-source-end
 
   // app-source: 596
-  function activateWallet(provider, message = 'Wallet connected', { interactiveSignIn = true } = {}){
+  function activateWallet(provider, message = 'Wallet connected', { interactiveSignIn = false, verifiedSignIn = null } = {}){
     if (appState.APP_MAINNET_READ_ONLY || READ_ONLY_PREVIEW) return;
     const address = appState.walletAddress(provider);
     if (!address) throw new Error('Wallet did not provide an account address.');
-    const signIn = () => {
+    const signIn = (interactive = interactiveSignIn) => {
       if (provider.readOnly || typeof provider.signMessage !== 'function') return;
       const session = appState.captureWalletSession();
-      void appState.ensureReferralSession(session, { interactive: true })
+      void appState.ensureReferralSession(session, { interactive })
         .then(() => { if (appState.isWalletSessionCurrent(session)) void appState.refreshReferralClaims(); })
         .catch(error => { if (appState.isWalletSessionCurrent(session)) appState.showToast(error?.code === 4001 ? 'Sign-in cancelled. Your wallet remains connected.' : error.message || 'Wallet sign-in is unavailable.'); });
     };
-    if (appState.wallet === provider && appState.connectedWalletAddress === address) { if (interactiveSignIn) signIn(); return; }
-    if (appState.connectedWalletAddress && appState.connectedWalletAddress !== address) void appState.walletSignIn.logout().catch(() => {});
+    if (appState.wallet === provider && appState.connectedWalletAddress === address) { signIn(); return; }
+    if (appState.connectedWalletAddress && appState.connectedWalletAddress !== address && verifiedSignIn !== address) void appState.walletSignIn.logout().catch(() => {});
     appState.walletConnectRequest++;
     appState.walletVersion++;
     appState.resetWalletDependentViews();
@@ -285,7 +285,7 @@ export function createWalletSessionController(appState) {
     if (providerId) appState.saveWalletPreference(appState.WALLET_PROVIDER_KEY, providerId);
     appState.observeWalletProvider(provider);
     appState.setWalletState(message, address, true);
-    if (interactiveSignIn) signIn();
+    signIn();
     if (appState.watchlistSync.identity()?.startsWith('wallet:')) void appState.watchlistSync.setIdentity(null);
     void appState.restoreWalletFavorites();
     void appState.refreshPortfolioHoldings();

@@ -18,6 +18,7 @@ export const MAINNET_NON_PROGRAM_POSTS=Object.freeze(new Set([
   '/api/referrals/registration/prepare','/api/referrals/registration/verify',
   '/api/referrals/attribution/prepare','/api/referrals/attribution/verify',
   '/api/referrals/session/prepare','/api/referrals/session/verify','/api/referrals/session/logout',
+  '/api/referrals/session/combined/prepare','/api/referrals/session/combined/verify',
   // Admin auth handshake and the email-OTP confirmation it gates every other
   // admin write behind (see adminWriteNeedsEmail); no per-mint V3 program state.
   '/api/admin/challenge','/api/admin/session','/api/admin/logout','/api/admin/email-confirmation',

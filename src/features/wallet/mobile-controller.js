@@ -1,12 +1,15 @@
 import { APP_NET } from '../shared/app-network.js';
 import { Buffer } from 'buffer';
 import bs58 from 'bs58';
+import qrcode from 'qrcode-generator';
+import {prepareCombinedWalletSignIn,redeemPhantomConnectSignIn} from '../../../wallet-combined-signin.js';
 
 const MOBILE_WALLET_SESSION_KEY = 'funded.app.phantom.mobile.session';
+const walletQrImage = link => { const code=qrcode(0,'M');code.addData(link);code.make();return code.createDataURL(4,16); };
 
 // Owns only the mobile relay and QR lifecycle. The app owns the active wallet.
 export function createMobileWalletController({
-  apiRequest, getSolana, getWallet, activateWallet, allowWalletReconnect,
+  apiRequest, getSolana, getWallet, activateWallet, allowWalletReconnect, completeCombinedSignIn,
   wasWalletManuallyDisconnected, closeDialog, showToast,
   window = globalThis.window, document = globalThis.document,
   sessionStorage, navigator = globalThis.navigator,
@@ -38,7 +41,7 @@ export function createMobileWalletController({
       if (steps.length === 3) { steps[0].textContent = 'Phantom opens the sign-in on your phone (or tap Continue there)'; steps[1].textContent = 'Tap Connect and sign the message'; steps[2].textContent = 'Return to this desktop'; }
       mobileWalletLink = link;
       message.textContent = 'No need to scan again: your phone continues from the connection you just approved. If nothing opens there, scan this QR instead.';
-      qr.src = `https://quickchart.io/qr?size=320&margin=2&text=${encodeURIComponent(qrLink)}`;
+      qr.src = walletQrImage(qrLink);
       qr.alt = 'Scan to open richpad.fun signer in Phantom'; qr.hidden = false;
       qrLabel.textContent = 'Waiting for the signature from Phantom · expires in 5 minutes';
       if (!dialog.open) { if (typeof dialog.showModal === 'function') dialog.showModal(); else dialog.setAttribute('open', ''); }
@@ -48,12 +51,12 @@ export function createMobileWalletController({
     const steps = dialog.querySelectorAll('.mobile-wallet-steps span');
     if (steps.length === 3) {
       steps[0].textContent = 'Scan this QR with Phantom on your phone';
-      steps[1].textContent = phase === 'connect' ? 'Approve the Solana wallet connection' : phase === 'sign-fallback' ? 'Tap Connect and sign the message' : phase === 'transaction' ? 'Tap Connect and review, then approve the transaction' : 'Approve the claim message in Phantom';
-      steps[2].textContent = phase === 'connect' ? 'Continue on this desktop; scan again when a claim needs signing' : phase === 'transaction' ? 'Return here for Solana confirmation' : 'Return to this desktop for payout verification';
+      steps[1].textContent = phase === 'connect' ? 'Approve once in Phantom' : phase === 'sign-fallback' ? 'Tap Connect and sign the message' : phase === 'transaction' ? 'Tap Connect and review, then approve the transaction' : 'Approve the claim message in Phantom';
+      steps[2].textContent = phase === 'connect' ? 'Return to this desktop' : phase === 'transaction' ? 'Return here for Solana confirmation' : 'Return to this desktop for payout verification';
     }
     mobileWalletLink = link;
     message.textContent = phase === 'connect' ? 'Scan with Phantom and approve this Solana wallet connection. The address will appear in this desktop tab.' : phase === 'sign-fallback' ? 'Scan with Phantom, then tap Connect and sign on the richpad.fun signer page. The signature returns to this desktop tab.' : phase === 'transaction' ? 'This QR opens a small richpad.fun signer inside Phantom. Review the amount, fee, and token there before approving. Your desktop wallet stays connected and submits the signed transaction.' : 'Scan with Phantom and approve the claim message. The signature will return to this desktop tab.';
-    qr.src = `https://quickchart.io/qr?size=320&margin=2&text=${encodeURIComponent(qrLink)}`;
+    qr.src = walletQrImage(qrLink);
     qr.alt = phase === 'connect' ? 'Scan to connect Phantom mobile wallet to this desktop' : phase === 'sign-fallback' ? 'Scan to open richpad.fun signer in Phantom' : phase === 'transaction' ? 'Scan to sign the Solana trade transaction with Phantom mobile wallet' : 'Scan to sign claim message with Phantom mobile wallet';
     qr.hidden = false;
     qrLabel.textContent = 'Waiting for approval in Phantom · expires in 5 minutes';
@@ -154,14 +157,26 @@ export function createMobileWalletController({
   }
   async function openMobileWalletDialog({ interactiveSignIn = true } = {}){
     if (window.location.protocol !== 'https:') { showToast('Use the hosted HTTPS site to connect Phantom on your phone.'); return; }
+    const version = ++mobileWalletRequestVersion;
+    let savedSession = null, activated = false;
+    const assertCurrent = (shown = true) => {
+      if (version !== mobileWalletRequestVersion || (shown && !document.querySelector('#mobile-wallet-dialog')?.open)) throw new Error('Wallet request cancelled on desktop.');
+    };
     try {
       const [{ default: nacl }, { decryptPhantomMobileResult, verifyPhantomMobileSession }] = await Promise.all([import('tweetnacl'), import('../../../phantom-mobile-crypto.js')]);
+      const challenge = interactiveSignIn && typeof completeCombinedSignIn === 'function'
+        ? await prepareCombinedWalletSignIn(apiRequest, 'phantom-connect', window.location.origin, APP_NET) : null;
+      assertCurrent(false);
       const flow = await registerMobileWalletFlow();
-      const version = ++mobileWalletRequestVersion;
+      assertCurrent(false);
       const keyPair = nacl.box.keyPair();
       const link = new URL('https://phantom.app/ul/v1/connect');
-      link.search = new URLSearchParams({ app_url:window.location.origin, dapp_encryption_public_key:bs58.encode(keyPair.publicKey), redirect_link:flow.callbackUrl, cluster:APP_NET }).toString();
+      link.search = new URLSearchParams({ app_url:challenge?.appUrl || window.location.origin, dapp_encryption_public_key:bs58.encode(keyPair.publicKey), redirect_link:flow.callbackUrl, cluster:APP_NET }).toString();
       showMobileWalletRequest(link.toString(), 'connect');
+      if(challenge){
+        document.querySelector('#mobile-wallet-dialog').querySelector('h2').textContent='Connect & sign in with Phantom';
+        document.querySelector('#mobile-wallet-message').textContent='Approve the wallet connection. When available, the same approval signs you in. No transaction or network fee.';
+      }
       const result = await waitForMobileWalletFlow(flow, version);
       if (result.errorCode) throw new Error(result.errorMessage || 'Phantom connection was cancelled.');
       if (!result.phantom_encryption_public_key || bs58.decode(result.phantom_encryption_public_key).length !== 32) throw new Error('Phantom did not return an encryption key.');
@@ -169,16 +184,25 @@ export function createMobileWalletController({
       const approved = decryptPhantomMobileResult(result, sharedSecret);
       const session = verifyPhantomMobileSession({ publicKey:approved.public_key, session:approved.session, secretKey:bs58.encode(keyPair.secretKey), phantomPublicKey:result.phantom_encryption_public_key }, window.location.origin);
       const provider = await createMobileWalletProvider(session, { handoff:flow });
-      storage().setItem(MOBILE_WALLET_SESSION_KEY, JSON.stringify(session));
+      assertCurrent();
+      savedSession=JSON.stringify(session);
+      storage().setItem(MOBILE_WALLET_SESSION_KEY, savedSession);
+      const signedIn = challenge ? await redeemPhantomConnectSignIn({session,challenge,complete:completeCombinedSignIn,
+        assertCurrent:() => assertCurrent(),origin:window.location.origin,cluster:APP_NET}) : null;
+      assertCurrent();
       allowWalletReconnect();
-      activateWallet(provider, 'Phantom mobile wallet connected', { interactiveSignIn });
+      activateWallet(provider, 'Phantom mobile wallet connected', { interactiveSignIn:false, verifiedSignIn:signedIn?.wallet || null });
+      activated=true;
       closeDialog('mobile-wallet-dialog');
-      showToast('Phantom wallet connected on desktop');
-    } catch (error) { const label=document.querySelector('#mobile-wallet-qr-label'); if(label?.closest('dialog')?.open)label.textContent=error.message; showToast(error.message || 'Phantom connection failed.'); }
+      showToast(signedIn ? 'Phantom connected and signed in' : 'Phantom connected. Sign in when using protected features.');
+    } catch (error) {
+      if(!activated&&savedSession){try{if(storage().getItem(MOBILE_WALLET_SESSION_KEY)===savedSession)storage().removeItem(MOBILE_WALLET_SESSION_KEY);}catch{}}
+      const label=document.querySelector('#mobile-wallet-qr-label'); if(label?.closest('dialog')?.open)label.textContent=error.message; showToast(error.message || 'Phantom connection failed.');
+    }
   }
   async function restoreMobileWallet(){
     if (getWallet() || wasWalletManuallyDisconnected()) return false;
-    try { const stored=JSON.parse(storage().getItem(MOBILE_WALLET_SESSION_KEY)||'null'); if(!stored)return false; activateWallet(await createMobileWalletProvider(stored), 'Phantom mobile wallet restored'); return true; }
+    try { const stored=JSON.parse(storage().getItem(MOBILE_WALLET_SESSION_KEY)||'null'); if(!stored)return false; activateWallet(await createMobileWalletProvider(stored), 'Phantom mobile wallet restored', { interactiveSignIn:false }); return true; }
     catch { try { storage().removeItem(MOBILE_WALLET_SESSION_KEY); } catch { /* Storage may also prevent cleanup; no session was restored. */ } return false; }
   }
   function cancel() {

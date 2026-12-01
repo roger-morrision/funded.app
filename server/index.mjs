@@ -116,7 +116,7 @@ const birdeyeTimeoutMs = 10_000;
 const pumpApiUrl = String(process.env.PUMP_API_URL || 'https://frontend-api-v3.pump.fun').replace(/\/+$/, '');
 const {solanaRpcUrl,fundedTokenMint,fundedSwapPool,getPrimaryRich}=primaryRichRuntime(process.env,solanaCluster);
 const rpcMethods = new Set(['getAccountInfo', 'getMultipleAccounts', 'getBalance', 'getSlot', 'getGenesisHash', 'getTokenSupply', 'getTokenLargestAccounts', 'getTokenAccountsByOwner', 'getTokenAccountBalance', 'getSignaturesForAddress', 'getTransaction', 'getLatestBlockhash', 'getBlockHeight', 'isBlockhashValid', 'getSignatureStatuses', 'getFeeForMessage', 'getMinimumBalanceForRentExemption', 'getRecentPrioritizationFees', 'simulateTransaction', 'sendTransaction']);
-const publicPostPaths = new Set(['/api/rewards/preview', '/api/anti-sniper/analyze', '/api/referrals/registration/prepare', '/api/referrals/registration/verify', '/api/referrals/attribution/prepare', '/api/referrals/attribution/verify', '/api/referrals/session/prepare', '/api/referrals/session/verify', '/api/referrals/session/logout', '/api/launches', '/api/listings', '/api/burn-receipts', '/api/devnet-metadata', '/api/token-metadata']);
+const publicPostPaths = new Set(['/api/rewards/preview', '/api/anti-sniper/analyze', '/api/referrals/registration/prepare', '/api/referrals/registration/verify', '/api/referrals/attribution/prepare', '/api/referrals/attribution/verify', '/api/referrals/session/prepare', '/api/referrals/session/verify', '/api/referrals/session/logout', '/api/referrals/session/combined/prepare', '/api/referrals/session/combined/verify', '/api/launches', '/api/listings', '/api/burn-receipts', '/api/devnet-metadata', '/api/token-metadata']);
 publicPostPaths.add('/api/airdrops/reserves/receipt');
 publicPostPaths.add('/api/x/logout'); // Cookie-authenticated, with an exact-origin check.
 publicPostPaths.add('/api/x/webhook'); // X-signed, verified by handleXWebhookRoutes via HMAC.
@@ -311,7 +311,7 @@ const handleTokenChatRoutes = createTokenChatRoutes({
 });
 const handleCalloutRoutes = createCalloutRoutes({ readFeed: readCalloutFeed, respond: json });
 const handleReferralIdentityRoutes = createReferralIdentityRoutes({
-  referralSession, body, walletKey, referralAuth, requestCookieUrl, store, id, referralChallengeStatement, walletSignature, referralCodeFromBytes, respond: json, adminJwt,
+  referralSession, body, walletKey, referralAuth, requestCookieUrl, store, id, referralChallengeStatement, walletSignature, referralCodeFromBytes, respond: json, adminJwt, solanaCluster,
 });
 
 const handlePublicReportsRoutes = createPublicReportsRoutes({

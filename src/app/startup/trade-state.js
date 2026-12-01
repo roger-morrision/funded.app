@@ -5,6 +5,7 @@ export function initializeTradeState(appState) {
   // app-source: 546
   const mobileWallet = appState.createMobileWalletController({
     apiRequest: appState.apiRequest, getSolana: appState.getSolana, getWallet: () => appState.wallet, activateWallet: appState.activateWallet,
+    completeCombinedSignIn: (input, options) => appState.walletSignIn.completeCombined(input, options),
     allowWalletReconnect: appState.allowWalletReconnect, wasWalletManuallyDisconnected: appState.wasWalletManuallyDisconnected, closeDialog: appState.closeDialog, showToast: appState.showToast,
   });
   initializeAppState(appState, 'mobileWallet', mobileWallet);

@@ -1,0 +1,106 @@
+import { Buffer } from 'buffer';
+import bs58 from 'bs58';
+import nacl from 'tweetnacl';
+import { canSignTransactions, connectWalletProvider, walletAddress } from './wallet-core.js';
+
+const fail = message => { throw new Error(message); };
+const chainId = cluster => `solana:${cluster === 'mainnet-beta' ? 'mainnet' : cluster}`;
+function address(value) {
+  if (typeof value !== 'string' || bs58.decode(value).length !== 32 || bs58.encode(bs58.decode(value)) !== value) fail('Invalid wallet account.');
+  return value;
+}
+function validateChallenge(challenge, kind, origin, cluster) {
+  const site = new URL(origin);
+  if (site.origin !== origin || !['https:', 'http:'].includes(site.protocol) || !['devnet','testnet','mainnet-beta'].includes(cluster)) fail('Invalid sign-in origin or cluster.');
+  if (!['siws','phantom-connect'].includes(kind) || challenge?.kind !== kind || challenge.origin !== origin || challenge.cluster !== cluster
+    || !/^[A-Za-z0-9_-]{43}$/.test(challenge.challengeId || '') || !Number.isSafeInteger(challenge.expiresAt)
+    || challenge.expiresAt <= Date.now() || challenge.expiresAt > Date.now() + 305000) fail('Invalid or expired combined sign-in challenge.');
+  if (kind === 'siws') {
+    const input = challenge.input;
+    if (!input || input.domain !== site.host || input.uri !== `${origin}/` || input.version !== '1' || input.chainId !== chainId(cluster)
+      || typeof input.statement !== 'string' || !input.statement || input.statement.length > 2048
+      || !/^[a-zA-Z0-9]{8,128}$/.test(input.nonce || '') || !Number.isFinite(Date.parse(input.issuedAt))
+      || Date.parse(input.issuedAt) > Date.now() + 5000 || Date.parse(input.issuedAt) >= challenge.expiresAt
+      || Date.parse(input.expirationTime) !== challenge.expiresAt) fail('Invalid SIWS challenge binding.');
+  } else {
+    const url = new URL(challenge.appUrl);
+    if (url.origin !== origin || url.username || url.password || url.hash || url.pathname !== '/'
+      || url.searchParams.size !== 1 || !/^[a-zA-Z0-9]{8,128}$/.test(url.searchParams.get('walletAuthNonce') || '')) fail('Invalid Phantom challenge URL.');
+  }
+  return challenge;
+}
+function verified(data, wallet) {
+  if (!data?.authenticated || data.wallet !== wallet || !Number.isFinite(Number(data.expiresAt)) || Number(data.expiresAt) <= Date.now() + 5000) fail('Wallet sign-in could not be completed.');
+  return data;
+}
+
+export async function prepareCombinedWalletSignIn(request, kind, origin, cluster) {
+  let response;
+  try { response = await request('/api/referrals/session/combined/prepare', { method:'POST', body:{ kind } }); }
+  catch { return null; }
+  if (!response?.available) return null;
+  return validateChallenge(response.data, kind, origin, cluster);
+}
+
+export async function connectWalletWithCombinedSignIn({ provider, request, complete, assertCurrent = () => {}, origin, cluster, interactive = true, connect = connectWalletProvider }) {
+  assertCurrent();
+  if (canSignTransactions(provider)) {
+    let response;
+    try { response = await request('/api/referrals/session'); } catch {}
+    assertCurrent();
+    if (response?.available && response.data?.authenticated && response.data.wallet === walletAddress(provider) && Number(response.data.expiresAt) > Date.now() + 5000) return { provider, publicKey:provider.publicKey, authenticated:true };
+  }
+  let challenge = null;
+  if (interactive && typeof provider?.signIn === 'function') {
+    challenge = await prepareCombinedWalletSignIn(request, 'siws', origin, cluster);
+    assertCurrent();
+  }
+  if (!challenge) {
+    assertCurrent();
+    const connected = await connect(provider);
+    assertCurrent();
+    return { ...connected, authenticated:false };
+  }
+  assertCurrent();
+  let output = await provider.signIn(challenge.input);
+  assertCurrent();
+  if (Array.isArray(output)) { if (output.length !== 1) fail('Invalid SIWS output.'); output = output[0]; }
+  const wallet = address(output?.account?.address);
+  if (wallet !== walletAddress(provider) || !canSignTransactions(provider)
+    || (output.account.publicKey !== undefined && (!(output.account.publicKey instanceof Uint8Array) || bs58.encode(output.account.publicKey) !== wallet))) fail('Wallet account changed during sign-in.');
+  if (!(output.signature instanceof Uint8Array) || output.signature.length !== 64
+    || !(output.signedMessage instanceof Uint8Array) || output.signedMessage.length === 0 || output.signedMessage.length > 6144
+    || (output.signatureType !== undefined && output.signatureType !== 'ed25519')) fail('Invalid SIWS signature output.');
+  const body = { challengeId:challenge.challengeId, kind:'siws', wallet, signedMessage:Buffer.from(output.signedMessage).toString('base64'), signature:bs58.encode(output.signature),
+    ...(output.signatureType === undefined ? {} : { signatureType:output.signatureType }) };
+  // Keep account checks inside the cookie-changing queue so a late switch
+  // triggers its cleanup before the verification task can settle.
+  const guard = () => {
+    assertCurrent();
+    if (walletAddress(provider) !== wallet || !canSignTransactions(provider)) fail('Wallet account changed during sign-in.');
+  };
+  guard();
+  const result = await complete(body, { assertCurrent:guard });
+  guard();
+  verified(result, wallet);
+  return { provider, publicKey:provider.publicKey, authenticated:true };
+}
+
+export async function redeemPhantomConnectSignIn({ session, challenge, complete, assertCurrent = () => {}, origin, cluster }) {
+  assertCurrent();
+  validateChallenge(challenge, 'phantom-connect', origin, cluster);
+  const wallet = address(session?.publicKey || session?.public_key);
+  if (typeof session.session !== 'string' || session.session.length > 8192) fail('Invalid Phantom signed session.');
+  const opened = nacl.sign.open(bs58.decode(session.session), bs58.decode(wallet));
+  if (!opened) fail('Invalid Phantom session signature.');
+  const proof = JSON.parse(new TextDecoder('utf-8', { fatal:true }).decode(opened));
+  const app = new URL(proof.app_url);
+  if (app.origin !== origin || app.username || app.password || proof.chain !== 'solana' || proof.cluster !== cluster) fail('Invalid Phantom session origin or network.');
+  if (proof.app_url !== challenge.appUrl) return null;
+  if (!Number.isSafeInteger(proof.timestamp) || proof.timestamp * 1000 > Date.now() + 5000 || proof.timestamp * 1000 >= challenge.expiresAt
+    || proof.timestamp < Math.floor((challenge.expiresAt - 300000) / 1000)) fail('Invalid Phantom session timestamp.');
+  assertCurrent();
+  const result = await complete({ challengeId:challenge.challengeId, kind:'phantom-connect', wallet, session:session.session }, { assertCurrent });
+  assertCurrent();
+  return verified(result, wallet);
+}

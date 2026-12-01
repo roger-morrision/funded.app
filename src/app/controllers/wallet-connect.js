@@ -1,5 +1,6 @@
 import { linkWalletText } from '../../features/shared/wallet-links.js';
 import { READ_ONLY_PREVIEW, PREVIEW_MESSAGE } from '../../../deployment-mode.js';
+import {connectWalletWithCombinedSignIn} from '../../../wallet-combined-signin.js';
 // Dependencies and mutable application state are read live through appState.
 export function createWalletConnectController(appState) {
   // app-source: 647
@@ -137,13 +138,18 @@ export function createWalletConnectController(appState) {
     }
     const provider = choice.provider;
     const request = ++appState.walletConnectRequest;
+    appState.walletConnectPendingProvider = provider;
     try {
-      const connected = await appState.connectWalletProvider(provider);
+      const connected = await connectWalletWithCombinedSignIn({provider,request:appState.apiRequest,
+        complete:(input,options)=>appState.walletSignIn.completeCombined(input,options),
+        assertCurrent:()=>{if(request!==appState.walletConnectRequest)throw new Error('Wallet connection cancelled.');},
+        origin:window.location.origin,cluster:appState.APP_CLUSTER,interactive:interactiveSignIn,connect:appState.connectWalletProvider});
       const connectedAddress = connected.publicKey.toBase58();
       const activatedByEvent = appState.wallet === connected.provider && appState.connectedWalletAddress === connectedAddress;
       if (request !== appState.walletConnectRequest && !activatedByEvent) return;
       appState.allowWalletReconnect();
-      appState.activateWallet(connected.provider, 'Wallet connected', { interactiveSignIn });
+      appState.activateWallet(connected.provider, 'Wallet connected', { interactiveSignIn:false,
+        verifiedSignIn:connected.authenticated ? connectedAddress : null });
       appState.setLaunchStatus(`Ready to sign with ${connectedAddress}`);
     }
     catch (error) {
@@ -153,6 +159,7 @@ export function createWalletConnectController(appState) {
       if (!appState.wallet) appState.setWalletState('Connection failed', 'Check your wallet and try again.');
       appState.setLaunchStatus(message, true);
     }
+    finally { if(appState.walletConnectPendingProvider===provider)appState.walletConnectPendingProvider=null; }
   }
   // app-source-end
 
@@ -181,11 +188,12 @@ export function createWalletConnectController(appState) {
 
   // app-source: 653
   function handleAccountChanged(provider, publicKey){
+    if (appState.walletConnectPendingProvider===provider) return;
     if (appState.wallet !== provider) return;
     const address = publicKey?.toBase58?.();
     if (!address || address !== appState.walletAddress(provider)) { appState.clearWalletState('Wallet account changed', 'Reconnect your wallet to continue safely.'); return; }
     if (address === appState.connectedWalletAddress) return;
-    appState.activateWallet(provider, 'Wallet connected', { interactiveSignIn: true });
+    appState.activateWallet(provider, 'Wallet connected', { interactiveSignIn:false });
     appState.setLaunchStatus(`Wallet changed. Ready to sign with ${address}`);
   }
   // app-source-end
@@ -198,7 +206,7 @@ export function createWalletConnectController(appState) {
       return;
     }
     const provider = appState.getProvider();
-    if (provider?.isConnected && !appState.wasWalletManuallyDisconnected() && !appState.disconnectingWalletProviders.has(provider) && appState.walletAddress(provider)) appState.activateWallet(provider);
+    if (provider?.isConnected && !appState.wasWalletManuallyDisconnected() && !appState.disconnectingWalletProviders.has(provider) && appState.walletAddress(provider)) appState.activateWallet(provider, 'Wallet restored', { interactiveSignIn:false });
   }
   // app-source-end
 

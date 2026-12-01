@@ -62,5 +62,43 @@ export function createWalletSignIn({ request, assertCurrent, encodeSignature, no
     try { await task.promise; }
     finally { if (pending === task) pending = null; }
   }
-  return { ensure, ready, clear, logout };
+  async function completeCombined(input, { assertCurrent:guard = () => {} } = {}) {
+    guard();
+    const prior = pending;
+    const task = { session:null, interactive:false };
+    task.promise = (async () => {
+      guard();
+      try { await prior?.promise; } catch {}
+      guard();
+      clear();
+      const current = await request('/api/referrals/session');
+      guard();
+      if (current?.data?.authenticated && current.data.wallet !== input.wallet) {
+        guard();
+        await request('/api/referrals/session/logout', { method:'POST' });
+        guard();
+      }
+      let attempted = false;
+      try {
+        guard();
+        attempted = true;
+        const response = await request('/api/referrals/session/combined/verify', { method:'POST', body:input });
+        guard();
+        const data = response?.data;
+        if (!response?.available || !data?.authenticated || data.wallet !== input.wallet
+          || !Number.isFinite(Number(data.expiresAt)) || Number(data.expiresAt) <= now() + 5000) throw new Error('Wallet sign-in could not be completed.');
+        return data;
+      } catch (error) {
+        clear();
+        // A verify response may already have set cookies when a guard cancels it.
+        // Cleanup stays within this queued task, before any following operation.
+        if (attempted) await request('/api/referrals/session/logout', { method:'POST' });
+        throw error;
+      }
+    })();
+    pending = task;
+    try { return await task.promise; }
+    finally { if (pending === task) pending = null; }
+  }
+  return { ensure, ready, clear, logout, completeCombined };
 }

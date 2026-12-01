@@ -11,11 +11,34 @@ import { cleanShareSource } from '../share-visits.mjs';
 // Return true only after sending a response; false lets the router continue.
 export function createReferralIdentityRoutes({
   referralSession, body, walletKey, referralAuth, requestCookieUrl, store, id, referralChallengeStatement, walletSignature, referralCodeFromBytes,
-  respond, adminJwt,
+  respond, adminJwt, solanaCluster,
 }) {
 
   const json = (...args) => { respond(...args); return true; };
   return async function handleReferralIdentityRoutes(req, res, url, requestId) {
+    if (req.method === 'POST' && ['/api/referrals/session/combined/prepare', '/api/referrals/session/combined/verify'].includes(url.pathname)) {
+      res.setHeader('cache-control', 'no-store');
+      if (!allowedAuthOrigin(req, process.env.CORS_ORIGIN)) return json(res, 403, { error:'Start wallet sign-in from the app origin.' });
+      let cookieUrl;
+      try { cookieUrl = requestCookieUrl(req); } catch { return json(res, 403, { error:'Wallet sign-in origin is unavailable.' }); }
+      const origin = String(req.headers.origin);
+      const input = await body(req);
+      if (url.pathname.endsWith('/prepare')) {
+        if (!['siws', 'phantom-connect'].includes(input?.kind)) return json(res, 400, { error:'Unsupported combined sign-in kind.' });
+        try { return json(res, 200, await referralAuth.prepareCombined(input.kind, origin, solanaCluster)); }
+        catch {
+          console.error(JSON.stringify({ event:'combined_session_preparation_failure', requestId }));
+          return json(res, 503, { error:'Wallet sign-in is temporarily unavailable.' });
+        }
+      }
+      const verified = await referralAuth.verifyCombined(input, origin, solanaCluster);
+      if (!verified) return json(res, 401, { error:'Wallet sign-in approval is invalid or expired.' });
+      const secure = new URL(cookieUrl).protocol === 'https:';
+      const admin = adminJwt?.issue(verified.wallet);
+      res.setHeader('set-cookie', [authCookie('funded_referral_session', verified.token, REFERRAL_SESSION_SECONDS, cookieUrl),
+        ...(adminJwt ? [admin ? adminJwt.cookie(admin.token, Math.min(REFERRAL_SESSION_SECONDS, Math.floor((admin.expiresAt - Date.now()) / 1000)), secure) : adminJwt.cookie('', 0, secure)] : [])]);
+      return json(res, 200, { authenticated:true, wallet:verified.wallet, expiresAt:verified.expiresAt, admin:Boolean(admin) });
+    }
     // Admin status comes only from the server-verified admin JWT cookie.
     if (req.method === 'GET' && url.pathname === '/api/auth/admin') {
       res.setHeader('cache-control', 'no-store');

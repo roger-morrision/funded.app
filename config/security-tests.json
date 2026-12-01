@@ -625,6 +625,78 @@
         "deferred community sends retain both reserve checks deadline checks and wrong-genesis rejection",
         "a community preparation that loses its lease cannot defer or overwrite a replacement owners signature"
       ]
+    },
+    {
+      "path": "tests/security/combined-wallet-auth.test.mjs",
+      "requiredTests": [
+        "SIWS exact server message grants an opaque existing one-hour referral session",
+        "SIWS rejects signed changes, wrong signatures and mismatched binding without burning challenge",
+        "Phantom accepts nonce-bound signed connect proof once with one concurrent winner",
+        "Phantom rejects reusable sessions, wrong signer, stale/future time, chain, cluster and origin",
+        "expired combined challenge never issues a session",
+        "combined routes set existing secure session cookies and preserve admin authorization boundary",
+        "both combined routes reject foreign or missing origin and invalid proofs never set cookies"
+      ]
+    },
+    {
+      "path": "tests/security/combined-wallet-auth-gates.test.mjs",
+      "requiredTests": [
+        "combined authentication is non-program identity while Mainnet financial writes remain blocked",
+        "actual private API gateway admits combined sign-in only with origin-bound valid proof"
+      ]
+    },
+    {
+      "path": "tests/security/combined-wallet-client.test.mjs",
+      "requiredTests": [
+        "combined SIWS uses exactly one signIn and sends only public proof",
+        "reuses a verified same-wallet session without a prompt",
+        "SIWS cancellation never falls back or submits proof",
+        "missing capability and unavailable preparation connect only; passive refresh never signs",
+        "malformed challenge fails before wallet approval",
+        "invalid SIWS wallet output and verified wallet response fail",
+        "Phantom redeems only fresh exact nonce-bound signed session with public proof",
+        "Phantom rejects forged sessions and wrong network before redemption",
+        "combined completion serializes old legacy sign-in and later explicit logout",
+        "combined completion logs out different wallet before verify and cleans wrong-wallet response",
+        "cancellation during combined verify clears any newly set cookie before rejecting",
+        "preparation returns null only for unavailable service and rejects malformed returned URL",
+        "expired existing session cannot suppress fresh SIWS and single output array works",
+        "ordinary Phantom signed session is not authentication even when it predates the challenge",
+        "Phantom same-origin binding still rejects bad timestamps and foreign origins",
+        "cancelled guard before verification never changes cookies",
+        "combined completion cannot authenticate from a caller boolean without server proof",
+        "wallet changes during combined HTTP verification clear issued cookies before rejecting"
+      ]
+    },
+    {
+      "path": "tests/security/combined-wallet-controller.test.mjs",
+      "requiredTests": [
+        "wallet controller combines an explicit connection and sign-in without separate connect or message calls",
+        "unsupported combined wallet connects once and does not automatically request website sign-in",
+        "cancelled combined wallet approval never falls through to another wallet prompt",
+        "account-change events do not race an explicitly pending combined connection"
+      ]
+    },
+    {
+      "path": "tests/security/combined-wallet-qr.test.mjs",
+      "requiredTests": [
+        "QR connection redeems its nonce-bound wallet proof and activates without a second automatic signature",
+        "QR wallets that strip the nonce connect only without fabricating auth or requesting another signature",
+        "restoring a saved mobile connection never automatically renews website ownership authentication",
+        "QR cancellation or failure during provider setup and storage happens before cookie redemption"
+      ]
+    },
+    {
+      "path": "tests/wallet-auto-signin.test.mjs",
+      "requiredTests": [
+        "passive provider connection probes ownership without automatically requesting a signature",
+        "restored wallet checks an existing server session without another signature",
+        "cancelled free sign-in leaves the wallet connected and submits no proof",
+        "read-only wallet and explicit opt-out never request a sign-in message",
+        "provider connect events are suppressed during a combined connection request",
+        "a verified combined wallet switch does not queue a logout that clears the new cookie",
+        "default wallet activation never requests an ownership signature automatically"
+      ]
     }
   ]
 }

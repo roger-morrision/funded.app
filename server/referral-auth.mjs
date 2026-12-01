@@ -2,6 +2,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import bs58 from 'bs58';
 import nacl from 'tweetnacl';
 import { PublicKey } from '@solana/web3.js';
+import { createCombinedWalletAuth } from './combined-wallet-auth.mjs';
 
 const CHALLENGE_SECONDS = 10 * 60;
 export const REFERRAL_SESSION_SECONDS = 60 * 60;
@@ -26,7 +27,15 @@ function verifyWalletMessage(statement, signature, wallet) {
 }
 
 export function createReferralAuth(store, { verifyMessage = verifyWalletMessage } = {}) {
+  const issueSession = async canonical => {
+    const token = opaque();
+    const createdAt = Date.now();
+    const expiresAt = createdAt + REFERRAL_SESSION_SECONDS * 1000;
+    await store.authPut('referral-session', digest(token), { wallet: canonical, createdAt, expiresAt }, expiresAt);
+    return { token, wallet: canonical, expiresAt };
+  };
   return {
+    ...createCombinedWalletAuth(store, issueSession),
     async start(wallet) {
       const canonical = canonicalWallet(wallet);
       const challengeId = opaque();
@@ -42,11 +51,7 @@ export function createReferralAuth(store, { verifyMessage = verifyWalletMessage 
       let canonical;
       try { canonical = canonicalWallet(wallet); } catch { return null; }
       if (canonical !== challenge.wallet || !verifyMessage(challenge.statement, signature, canonical)) return null;
-      const token = opaque();
-      const createdAt = Date.now();
-      const expiresAt = createdAt + REFERRAL_SESSION_SECONDS * 1000;
-      await store.authPut('referral-session', digest(token), { wallet: canonical, createdAt, expiresAt }, expiresAt);
-      return { token, wallet: canonical, expiresAt };
+      return issueSession(canonical);
     },
     session(token) {
       return validToken(token) ? store.authRead('referral-session', digest(token)) : null;
