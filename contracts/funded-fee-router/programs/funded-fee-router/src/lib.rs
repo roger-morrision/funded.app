@@ -84,6 +84,11 @@ pub mod funded_fee_router {
     pub fn initialize_agency_mint_v3(ctx: Context<InitializeAgencyMintV3>, directed_units: [u32; 3], selected_agents: u8, config_revision: u64) -> Result<()> {
         agency_policy_v3::initialize_mint(ctx, directed_units, selected_agents, config_revision)
     }
+
+    #[cfg(feature = "devnet-v3-program")]
+    pub fn launch_atomic_v1<'info>(ctx: Context<'info, InitializeAgencyMintV3<'info>>, payload: Vec<u8>) -> Result<()> {
+        instructions::atomic_launch_v1::handler(ctx, payload)
+    }
     #[cfg(any(feature = "devnet-v3-program", feature = "mainnet-v3-program"))]
     pub fn settle_agency_mint_v3<'info>(ctx: Context<'info, SettleAgencyMintV3<'info>>, claim_id: [u8; 32], expected_lamports: u64) -> Result<()> {
         agency_policy_v3::settle(ctx, claim_id, expected_lamports)

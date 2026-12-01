@@ -1,0 +1,56 @@
+{
+  "programId": "AKnL4NNf3DGWZJS6cPknBuEGnVsV4A4m5tgebLHaRSZ9",
+  "keys": [
+    {
+      "pubkey": "EdmxWPmx2WH6WgFfTdu9xfkYf3k1g5wD1zccTVySEEh1",
+      "isSigner": false,
+      "isWritable": false
+    },
+    {
+      "pubkey": "GyGKxMyg1p9SsHfm15MkNUu1u9TN2JtTspcdmrtGUdse",
+      "isSigner": true,
+      "isWritable": true
+    },
+    {
+      "pubkey": "9hSR6S7WPtxmTojgo6GG3k4yDPecgJY292j7xrsUGWBu",
+      "isSigner": true,
+      "isWritable": true
+    },
+    {
+      "pubkey": "EZuGtuy4GSW7aU5avgRoV6yg337ao3S7qWxitpgU4a4",
+      "isSigner": false,
+      "isWritable": false
+    },
+    {
+      "pubkey": "AMGgR3MQWLwDf7epX458T3xwL9kyoLx7bsQrvCCPTi1u",
+      "isSigner": false,
+      "isWritable": false
+    },
+    {
+      "pubkey": "AqyBwteCSnuZUcPqdFZzpPNkLffayf8jm4obcvX7LTWA",
+      "isSigner": false,
+      "isWritable": true
+    },
+    {
+      "pubkey": "GufF3Jn313jUDK18p2YE71uCa6grHZfRn7NXwLVo2vet",
+      "isSigner": false,
+      "isWritable": true
+    },
+    {
+      "pubkey": "11111111111111111111111111111111",
+      "isSigner": false,
+      "isWritable": false
+    },
+    {
+      "pubkey": "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P",
+      "isSigner": false,
+      "isWritable": false
+    },
+    {
+      "pubkey": "8SFqwqnq4whPhs8icwHA2hQg3hUoN1qrCLK1SBx3WKwe",
+      "isSigner": false,
+      "isWritable": true
+    }
+  ],
+  "payload": "404b4c80841e40420f0604aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa020803c2c1053b10d6904cec5f8b31b4716120746f6b656e850b7161206d657461646174610702c1490c0c02000000002d310100000000"
+}

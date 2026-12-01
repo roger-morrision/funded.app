@@ -85,3 +85,6 @@ pub use reward_bitmap::*;
 pub mod rich_assets;
 #[cfg(feature = "configurable-rich-assets")]
 pub use rich_assets::*;
+
+#[cfg(feature = "devnet-v3-program")]
+pub mod atomic_launch_v1;
