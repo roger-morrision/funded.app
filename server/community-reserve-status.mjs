@@ -77,7 +77,15 @@ export function verifyAtomicLaunchReserveTransfer({ transaction, mint, creator, 
 async function verifiedDrop({ connection, program, issuer, funder, mintKey, tokenProgram, sourceVault, sourceTokenAccount,
   required, expectedEligibilityMint, dropOpeningSignature }) {
   const { drop } = communityAddresses({ programId:program, authority:issuer, mint:mintKey });
-  const info = await connection.getAccountInfo(drop, 'finalized');
+  const destination = getAssociatedTokenAddressSync(mintKey, drop, true, tokenProgram);
+  // These deterministic accounts and immutable opening evidence are independent.
+  // Queue them together so fresh per-payment checks share the gateway's batch.
+  const [info,destinationInfo,status,transaction] = await Promise.all([
+    connection.getAccountInfo(drop, 'finalized'),
+    connection.getAccountInfo(destination, 'finalized'),
+    dropOpeningSignature ? connection.getSignatureStatus(dropOpeningSignature, { searchTransactionHistory:true }) : null,
+    dropOpeningSignature ? connection.getTransaction(dropOpeningSignature, { commitment:'finalized', maxSupportedTransactionVersion:0 }) : null,
+  ]);
   if (!info) return null;
   const data = Buffer.from(info.data || []);
   if (!info.owner.equals(program) || data.length < 350 || !data.subarray(0, 8).equals(dropDiscriminator)
@@ -92,8 +100,6 @@ async function verifiedDrop({ connection, program, issuer, funder, mintKey, toke
   const migrationSlot = Number(data.readBigUInt64LE(296)), snapshotSlot = Number(data.readBigUInt64LE(304));
   const total = data.readBigUInt64LE(312), claimed = data.readBigUInt64LE(320), leafCount = data.readUInt32LE(344), closed = data[348] !== 0;
   const migrationAt = Number(data.readBigInt64LE(328)), expiresAt = Number(data.readBigInt64LE(336));
-  const destination = getAssociatedTokenAddressSync(mintKey, drop, true, tokenProgram);
-  const destinationInfo = await connection.getAccountInfo(destination, 'finalized');
   if (!destinationInfo || !destinationInfo.owner.equals(tokenProgram) || destinationInfo.data.length < 109
     || !new PublicKey(destinationInfo.data.subarray(0, 32)).equals(mintKey)
     || !new PublicKey(destinationInfo.data.subarray(32, 64)).equals(drop)
@@ -105,10 +111,6 @@ async function verifiedDrop({ connection, program, issuer, funder, mintKey, toke
   }
   let receiptVerified = false;
   if (dropOpeningSignature) {
-    const [status, transaction] = await Promise.all([
-      connection.getSignatureStatus(dropOpeningSignature, { searchTransactionHistory:true }),
-      connection.getTransaction(dropOpeningSignature, { commitment:'finalized', maxSupportedTransactionVersion:0 }),
-    ]);
     if (status?.value?.confirmationStatus === 'finalized' && !status.value.err && transaction?.meta && !transaction.meta.err) {
       const message = transaction.transaction.message;
       const keys = transactionKeys(transaction);
