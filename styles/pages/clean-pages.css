@@ -351,10 +351,13 @@ html body #main-content #wallet-page .wallet-detail-stats > div strong { font-si
 html body #main-content #wallet-page .wallet-detail-stats > div small { color: var(--cp-muted); font-size: 12px; }
 html body #main-content #wallet-page .wallet-detail-tabs > button { font-family: inherit; text-transform: none; letter-spacing: 0; }
 html body #main-content #wallet-page .wallet-detail-filters > button {
-  min-height: 32px; padding: 4px 12px; border-radius: 999px; text-transform: none; letter-spacing: 0; font: 600 12px inherit;
+  min-height: 44px; padding: 4px 12px; border-radius: 999px; text-transform: none; letter-spacing: 0; font: 600 12px inherit;
 }
 html body #main-content #wallet-page .wallet-detail-content {
   border: 1px solid var(--cp-line); border-radius: var(--cp-radius); background: var(--cp-surface);
+}
+html body #main-content #wallet-page .wallet-detail-content:has(> .wallet-holdings-list) {
+  min-height: 0; border: 0; background: transparent; overflow: visible;
 }
 
 /* ---------- Phones ---------- */

@@ -68,16 +68,17 @@ export function renderXClaimSummary(claims, {
   window = globalThis.window,
 }) {
   const summary=summarizeXClaims(claims);
-  window.dispatchEvent(new Event('funded:reward-identity-change'));
   const labels={total:n=>`${n} reward${n===1?'':'s'}`,claimed:n=>`${n} verified payment${n===1?'':'s'}`,unclaimed:n=>`${n} funded reward${n===1?'':'s'} available`,pending:n=>`${n} earlier record${n===1?'':'s'}`};
   for(const key of Object.keys(labels)){
     const value=document.querySelector(`#x-claim-${key}-value`);
     const count=document.querySelector(`#x-claim-${key}-count`);
     if(value)value.textContent=summary?formatXClaimSol(summary[key]):'—';
-    if(count)count.textContent=summary?labels[key](summary[key].count):'Sign in to view';
+    if(value)value.title=summary?formatXClaimSol(summary[key]):'Amount unavailable';
+    if(count)count.textContent=summary?labels[key](summary[key].count):document.querySelector('#x-sign-in')?.dataset.connected==='true'?'Temporarily unavailable':'Sign in to view';
   }
   const note=document.querySelector('#x-claim-dashboard-note');
-  if(note)note.textContent=summary&&Object.values(summary).some(bucket=>!bucket.complete)?'Some amounts are unavailable. Paid totals include confirmed payments only.':'Paid totals include confirmed SOL payments.';
+  if(note)note.textContent=summary&&Object.values(summary).some(bucket=>!bucket.complete)?'Some amounts are unavailable. Paid totals include confirmed payments only.':'Confirmed X account payments, across receiving wallets.';
+  window.dispatchEvent(new Event('funded:reward-identity-change'));
 }
 
 export function resetSolClaimStatus({

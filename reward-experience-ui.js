@@ -58,7 +58,7 @@ function createPanels() {
     section.innerHTML = `<header><div><p class="eyebrow">Your connected wallet</p><h2>Recent SOL receipts</h2><p>Recorded payments and creator rewards for your connected wallet.</p></div><div class="reward-portfolio-top-actions"><span data-reward-evidence>Checking evidence…</span><button type="button" data-reward-connect>Connect wallet</button></div></header><div class="reward-portfolio-body" data-reward-portfolio role="status">Connect a wallet to see your reward records.</div><div class="reward-portfolio-destinations"><p class="reward-portfolio-label">Other reward programs</p><nav class="reward-portfolio-links" aria-label="Reward programs"><a href="#airdrops"><span><strong>$RICH airdrops</strong><small>View automatic delivery</small></span><b aria-hidden="true">↗</b></a><a href="#referrals"><span><strong>Referral rewards</strong><small>Sign in to view paid SOL</small></span><b aria-hidden="true">↗</b></a><a href="#payments" data-x-reward-link><span><strong>X account rewards</strong><small>Use the matching X sign-in</small></span><b aria-hidden="true">↗</b></a></nav></div><small class="reward-portfolio-note">A published allocation is not your wallet balance. Holder payments are automatic after an eligible snapshot and verified payout.</small>`;
     const publicHistory = payments.querySelector('.x-claim-activity');
     if (publicHistory && rewardsOverview === payments) payments.insertBefore(section, publicHistory);
-    else rewardsOverview.prepend(section);
+    else rewardsOverview.append(section);
     section.querySelector('[data-x-reward-link]')?.addEventListener('click', event => {
       const tab = byId('rewards-x-tab');
       if (!tab) return;
@@ -69,7 +69,9 @@ function createPanels() {
   if (payments && !byId('reward-discovery')) {
     const section = node('section', 'reward-experience-panel reward-discovery', null); section.id = 'reward-discovery';
     section.innerHTML = `<header><div><p class="eyebrow">Reward programs</p><h2>Explore holder rewards</h2><p>Discover tokens that share fees with holders. Amounts shown are program totals, not rewards available to your wallet.</p></div><label>Show <select data-reward-filter><option value="all">All holder rewards</option><option value="allocated">Rewards set aside</option><option value="paid">Holders paid</option></select></label></header><div data-reward-discovery role="status">Checking verified launches…</div><small>Eligible wallets receive SOL automatically after holdings and funding are confirmed. “0 paid wallets” means no holder payment is confirmed.</small>`;
-    (byId('rewards-holder') || rewardsOverview).append(section);
+    const discovery = node('details', 'reward-discovery-disclosure');
+    discovery.append(node('summary', '', 'Explore holder reward programs'), section);
+    (byId('rewards-holder') || rewardsOverview).append(discovery);
     section.querySelector('[data-reward-filter]').addEventListener('change', () => renderDiscovery(latest));
   }
   const buybacks = byId('buybacks');
@@ -107,9 +109,11 @@ function renderPortfolio(data) {
   if (data.evidence.status === 'unavailable') { body.textContent = '-'; return; }
   const rows = wallet.rows || [];
   const paid = rows.flatMap(row => row.payouts || []);
-  const tokenNote = node('p', 'reward-token-claim-note');
-  tokenNote.append(node('strong', '', 'Token airdrops: '), document.createTextNode('automatic at migration, based on eligible $RICH holdings. '), link('View airdrops →', '#airdrops'));
-  body.append(tokenNote);
+  // Avoid a large empty receipt card above the actionable reward sources.
+  if (!rows.some(row => BigInt(row.creatorWithoutPayoutProofLamports || '0') > 0n || row.payouts?.length)) {
+    byId('reward-portfolio').hidden = true;
+    return;
+  }
   if (!rows.length) return;
   const historyHeading = node('div', 'reward-history-heading');
   historyHeading.append(node('h3', '', 'Payment history'), node('span', '', `${paid.length} confirmed payment${paid.length === 1 ? '' : 's'}`));

@@ -2,7 +2,7 @@
 .page-route.page-route-payments .main-content>#route-guide:not([hidden]),.page-route-payments #payments>.support-shortcuts{display:none!important}
 .x-claim-page [hidden]{display:none!important}
 .x-claim-page .payment-actions{display:block;grid-column:auto}
-.x-claim-panel{padding:28px!important}
+.x-claim-panel{padding:28px}
 .x-claim-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin-bottom:24px}
 .x-claim-heading h2{font-size:27px;line-height:1.2;margin:5px 0 8px}
 .x-claim-heading p:last-child{max-width:620px;margin:0;color:#aab8ca;font-size:14px;line-height:1.55}
@@ -67,7 +67,7 @@
 .x-claim-activity{padding:20px!important}
 .x-claim-activity .panel-heading{margin-bottom:10px}
 @media(max-width:900px){.x-claim-dashboard{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:720px){.x-claim-panel{padding:19px!important}.x-claim-heading h2{font-size:23px}.x-claim-heading p:last-child{font-size:13px}.x-claim-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.x-claim-identity{align-items:stretch;flex-direction:column}.x-claim-identity button{width:100%}}
+@media(max-width:720px){.x-claim-panel{padding:19px}.x-claim-heading h2{font-size:23px}.x-claim-heading p:last-child{font-size:13px}.x-claim-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.x-claim-identity{align-items:stretch;flex-direction:column}.x-claim-identity button{width:100%}}
 @media(max-width:480px){.x-claim-heading .data-badge{display:none}.x-claim-reward{align-items:flex-start}.x-claim-reward-copy{min-width:calc(100% - 110px)}.x-claim-reward .secondary-button,.x-claim-reward a{margin-left:auto}}
 @media(max-width:380px){.x-claim-dashboard{grid-template-columns:minmax(0,1fr)}}
 .airdrop-proof-value { overflow-wrap: anywhere; }

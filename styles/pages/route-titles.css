@@ -1,5 +1,5 @@
 /* Subroutes start with their own content, while retaining the parent page tabs. */
-body.page-route-community #my-launches > .role-grid,
+body.page-route-community #my-launches > :is(.role-grid,.portfolio-creator-tools),
 body.page-route-buybacks #paid > :is(.paid-reference-hero,.paid-reference-metrics) { display: none !important; }
 body.page-route:is(.page-route-community,.page-route-buybacks) :is(#my-launches > #community,#paid > #buybacks) { margin-top: 12px; padding-top: 0; border-top: 0; }
 body.page-route-community #community .section-heading .panel-explainer { margin-top: 8px; }

@@ -14,8 +14,8 @@ export function initializeFinancialCenter(app) {
   root.setAttribute('aria-labelledby', 'financial-center-title');
   root.innerHTML = '<header class="financial-heading"><div><p class="eyebrow">Recorded activity</p><h2 id="financial-center-title">Rewards &amp; burns</h2><p>Your payments, creator approvals and public burn receipts.</p></div><button type="button" data-flow-refresh>Refresh activity</button></header><div class="financial-toolbar"><label>Status <select data-flow-filter><option value="all">All activity</option><option>Awaiting approval</option><option>Processing</option><option>Funded</option><option>Verified</option><option>Accrued</option></select></label><span data-flow-count></span><span data-flow-checked></span></div><p data-flow-status class="financial-status" role="status" aria-live="polite">Loading recorded activity…</p><div data-flow-rows></div><div class="financial-empty" data-flow-empty hidden><p data-flow-empty-title>No recorded activity loaded.</p><p data-flow-empty-note>Unavailable data is not a zero balance.</p><button type="button" data-flow-reset hidden>Show all activity</button></div><div class="financial-list-footer"><button type="button" data-flow-more hidden>Show more activity</button><small>Expand a record for evidence and full addresses.</small></div><details class="financial-help"><summary>Reward programs &amp; payment rules</summary><p>Active automatic routes handle saved-policy settlement and payouts. Manual approvals require the launch wallet. X sign-in is needed for X claims.</p><p data-flow-scope>Connect a wallet for personal rewards. Public protocol burns are shown here.</p><nav aria-label="Financial activity"><a href="#bonuses">Daily bonuses</a><a href="#airdrops">Airdrops</a><a href="#buybacks">Buyback &amp; burn</a><a href="#referrals">Referrals</a></nav></details><ol class="flow-stages">' + stages.map(stage => `<li>${stage}</li>`).join('') + '</ol><p class="flow-note">These are separate evidence stages. A cutoff determines eligibility; processing follows funding and verification. Daily top-three bonuses stay ranked until their window closes. Each trade can wake ready work.</p>';
   parent.append(root);
-  root.querySelector('#financial-center-title').textContent = 'Reward activity';
-  root.querySelector('.financial-heading p:not(.eyebrow)').textContent = 'Your recorded payments and creator approvals. Public protocol records are separate.';
+  root.querySelector('#financial-center-title').textContent = 'Recent wallet activity';
+  root.querySelector('.financial-heading p:not(.eyebrow)').textContent = 'Verified payments and creator approvals for this wallet.';
   const scope = document.createElement('label'); scope.className = 'financial-scope-control';
   scope.innerHTML = 'Show <select data-flow-scope-filter aria-label="Activity scope"><option value="personal">My wallet activity</option><option value="protocol">Protocol activity · public</option></select>';
   root.querySelector('.financial-toolbar').prepend(scope);
@@ -28,6 +28,7 @@ export function initializeFinancialCenter(app) {
   const ready = (rows,options) => {
     renderReady(rows,{cutoff:nextCutoff,...options,selected:filterControl.value,range:history.values()});
     root.querySelector('.ready-queue').hidden=scopeControl.value==='protocol';
+    root.querySelector('.history-status-details').hidden=scopeControl.value==='protocol';
   };
   let request = 0, lastKey = '', lastAt = 0, rows = [], loading = false, limit = 10, hasLoaded = false, missingSources=[], nextCutoff=null;
   const expanded=new Set();
@@ -73,7 +74,7 @@ export function initializeFinancialCenter(app) {
     root.querySelector('[data-flow-empty-note]').textContent=message.note;
     status.hidden=personal&&!app.connectedWalletAddress;
     status.textContent = personal
-      ? app.connectedWalletAddress ? `Recorded activity for ${app.connectedWalletAddress}. Not a live balance.${missing.length ? ' Unavailable: '+missing.join(', ')+'.' : ''}` : 'Personal activity · no wallet connected.'
+      ? app.connectedWalletAddress ? `Wallet records · ${missing.length ? 'Unavailable: '+missing.join(', ')+'.' : 'Confirmed receipts and recorded approvals.'}` : 'Personal activity · no wallet connected.'
       : `Public protocol allocations and burns. These amounts are not your rewards.${missing.length ? ' Unavailable: buybacks.' : ''}`;
     root.querySelector('[data-flow-scope]').textContent = personal ? 'Only records belonging to the connected wallet are shown. Claims and eligibility remain in their program pages.' : 'Public protocol records. An allocation is not an executed buyback or payment.';
     const queue=root.querySelector('.ready-queue'); if(queue&& !personal)queue.hidden=true;

@@ -20,7 +20,12 @@ export function mountRewardHistoryControls(root, onChange) {
   toolbar.querySelector('[data-history-reset]').addEventListener('click', reset);
   const note=document.createElement('small');note.textContent='Date filters use UTC and exclude actions without a recorded date.';toolbar.append(note);
   const chips=toolbar.nextElementSibling;
-  const drawer=mountMobileFilterDrawer(toolbar,{title:'Reward activity filters',items:[controls.from.closest('label'),controls.to.closest('label'),controls.sort.closest('label'),toolbar.querySelector('[data-history-reset]'),note,error],fields:[{control:controls.from},{control:controls.to},{control:controls.sort,empty:'newest'},{control:status,empty:'all'}]});
+  const advanced=document.createElement('details');advanced.className='history-advanced';
+  const summary=document.createElement('summary');summary.textContent='Filters and sorting';
+  const fields=document.createElement('div');fields.className='history-advanced-fields';
+  const items=[status.closest('label'),controls.from.closest('label'),controls.to.closest('label'),controls.sort.closest('label'),toolbar.querySelector('[data-history-reset]'),note,error];
+  fields.append(...items);advanced.append(summary,fields);toolbar.append(advanced);
+  const drawer=mountMobileFilterDrawer(toolbar,{title:'Reward activity filters',items,fields:[{control:controls.from},{control:controls.to},{control:controls.sort,empty:'newest'},{control:status,empty:'all'}]});
   const sync=()=>{syncChips();drawer.sync();};
   return { reset, sync, setVisible(visible) {drawer.setVisible(visible);toolbar.hidden=!visible;error.hidden=!visible||!error.textContent;chips.hidden=!visible||!chips.childElementCount;}, values() {
     const values = Object.fromEntries(Object.entries(controls).map(([key, control]) => [key, control.value]));

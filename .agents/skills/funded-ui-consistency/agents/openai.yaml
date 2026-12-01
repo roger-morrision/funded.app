@@ -1,0 +1,6 @@
+interface:
+  display_name: "Funded UI Consistency"
+  short_description: "Keep Funded app colors and token cards consistent"
+  default_prompt: "Use $funded-ui-consistency for this app UI change and verify the affected pages and tabs."
+policy:
+  allow_implicit_invocation: true
