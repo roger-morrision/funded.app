@@ -517,6 +517,16 @@
         "automatic worker waits for finalized unlock and releases only to the original creator without creator approval",
         "unsupported historical escrow configurations cannot starve a current eligible lock"
       ]
+    },
+    {
+      "path": "tests/security/community-preparation-latency.test.mjs",
+      "requiredTests": [
+        "community preparation screens prepared unfunded and unmigrated coins before primary RICH or service lookups",
+        "a genuine community migration after eight ignored launches performs one primary RICH lookup and prepares immediately",
+        "funded unprepared community reserves scan every five seconds while idle preparation remains twenty seconds",
+        "preparation transport failures retain shared cooldown and cannot create concurrent preparation scans",
+        "a concurrent delivery outage cannot have its shared cooldown overwritten by a pending preparation pass"
+      ]
     }
   ]
 }

@@ -1,0 +1,105 @@
+{
+  "scope": "Live Devnet financial-service and deployed-program replay; authenticated HTTP execute route remains untested",
+  "startedAt": "2026-12-01T10:42:39.224Z",
+  "completedAt": "2026-12-01T10:42:45.965Z",
+  "cluster": "devnet",
+  "programId": "9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf",
+  "expectedProgramDataSha256": "8620382101dbb144a0cc5f3af1ce5c7f861f3766b8a75a127010b6444c3c9fc0",
+  "observedProgramDataSha256": "8620382101dbb144a0cc5f3af1ce5c7f861f3766b8a75a127010b6444c3c9fc0",
+  "originalSignature": "5uX4Sxs96cuVk3eqz14B9eoGG6oLic5cvYYWWuAWrqhEUmaXNykTgfPyFKJymfj9gi5qYpYkjhGycSLo2PsBFhwa",
+  "recipient": "CZSLsFEzBCEDtdh17s9UfUKpupD6u5BMxQex8aKJdHu6",
+  "amountLamports": "202878",
+  "payment": "HrQ45cDoLwHY3rXhD7cs41JMCYoQebDZEcz83zJ33YTM",
+  "cycle": "AdkojvxWjLQTu7sSpLLcahKPVZ25r6w525vqWyQfWcC5",
+  "manifestRoot": "fb2acb9ae1e4f9cce590eb4da18f290edc0af2ec29a55bbb21f60dc9f5146d09",
+  "receiptState": "payment PDA reclaimed; original transaction proof and permanently closed paid cycle retained",
+  "originalProof": {
+    "signature": "5uX4Sxs96cuVk3eqz14B9eoGG6oLic5cvYYWWuAWrqhEUmaXNykTgfPyFKJymfj9gi5qYpYkjhGycSLo2PsBFhwa",
+    "finalized": true,
+    "balanceDeltaVerified": true,
+    "amount": "202878",
+    "amountReceived": "202878",
+    "slot": 528218135,
+    "blockTime": 1796107121,
+    "feeLamports": 5000,
+    "feePayer": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y"
+  },
+  "serviceReplay": {
+    "signature": "5uX4Sxs96cuVk3eqz14B9eoGG6oLic5cvYYWWuAWrqhEUmaXNykTgfPyFKJymfj9gi5qYpYkjhGycSLo2PsBFhwa",
+    "finalized": true,
+    "balanceDeltaVerified": true,
+    "amountReceived": "202878",
+    "payment": "HrQ45cDoLwHY3rXhD7cs41JMCYoQebDZEcz83zJ33YTM",
+    "bitmap": false,
+    "alreadyPaid": true
+  },
+  "duplicateSimulation": {
+    "slot": 528279028,
+    "err": {
+      "InstructionError": [
+        0,
+        {
+          "Custom": 6025
+        }
+      ]
+    },
+    "logs": [
+      "Program 9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf invoke [1]",
+      "Program log: Instruction: PayoutRewardSol",
+      "Program 11111111111111111111111111111111 invoke [2]",
+      "Program 11111111111111111111111111111111 success",
+      "Program log: AnchorError thrown in programs/funded-fee-router/src/instructions/reward.rs:289. Error Code: RewardReserveExceeded. Error Number: 6025. Error Message: Reward cycle commitments exceed the unreserved vault balance.",
+      "Program 9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf consumed 26138 of 200000 compute units",
+      "Program 9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf failed: custom program error: 0x1789"
+    ],
+    "unitsConsumed": 26138
+  },
+  "before": {
+    "contextSlot": 528279017,
+    "paymentExists": false,
+    "payment": null,
+    "cycle": {
+      "vault": "AsqryqKuhwEeWm9yXBb6NUxGfZJFZnhDyKqcfBhSN3tS",
+      "cycleId": "b033bc77649a663ee3dbaa32112b3655c7f821a4c581f7ae37dd592dcc4430d2",
+      "root": "fb2acb9ae1e4f9cce590eb4da18f290edc0af2ec29a55bbb21f60dc9f5146d09",
+      "asset": "SOL",
+      "totalAmount": "202878",
+      "distributedAmount": "202878",
+      "cutoffAt": 1796092759,
+      "payoutAt": 1796092759,
+      "leafCount": 1,
+      "reserved": false,
+      "receiptMode": "legacy",
+      "bitmap": null
+    },
+    "paymentBytesSha256": null,
+    "cycleBytesSha256": "9ce80bc8ea9fd165090ac8e29c48e34b110c94fd2220c494960c2f025e7146fe",
+    "recipientBalanceLamports": "1202878"
+  },
+  "after": {
+    "contextSlot": 528279029,
+    "paymentExists": false,
+    "payment": null,
+    "cycle": {
+      "vault": "AsqryqKuhwEeWm9yXBb6NUxGfZJFZnhDyKqcfBhSN3tS",
+      "cycleId": "b033bc77649a663ee3dbaa32112b3655c7f821a4c581f7ae37dd592dcc4430d2",
+      "root": "fb2acb9ae1e4f9cce590eb4da18f290edc0af2ec29a55bbb21f60dc9f5146d09",
+      "asset": "SOL",
+      "totalAmount": "202878",
+      "distributedAmount": "202878",
+      "cutoffAt": 1796092759,
+      "payoutAt": 1796092759,
+      "leafCount": 1,
+      "reserved": false,
+      "receiptMode": "legacy",
+      "bitmap": null
+    },
+    "paymentBytesSha256": null,
+    "cycleBytesSha256": "9ce80bc8ea9fd165090ac8e29c48e34b110c94fd2220c494960c2f025e7146fe",
+    "recipientBalanceLamports": "1202878"
+  },
+  "recipientBalanceDeltaLamports": "0",
+  "signCalls": 0,
+  "sendCalls": 0,
+  "outcome": "passed-live-financial-replay-and-unsigned-program-duplicate-rejection"
+}

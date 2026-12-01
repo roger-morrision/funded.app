@@ -76,12 +76,20 @@ export function createCommunityDeliveryRuntime({store,automaticRewardStore,solan
       }
       const pending=preparationOnly?launches.filter(l=>!ledger.communityDrops?.[l.mint]
         &&(app.communityReserveReceipts?.[l.mint]?.signature||configured[l.mint])).map(l=>l.mint):[];
+      let preparationPending=pending.length;
       const candidates=preparationOnly?await scanPools(connection,pending):null;
       for(const launch of launches){
         if(stopped)break;
         try{
           const saved=ledger.communityDrops?.[launch.mint];
           const attempt=action=>app.communityExecutions?.[`community:${launch.mint}:${action}`];
+          const fundingSignature=app.communityReserveReceipts?.[launch.mint]?.signature||configured[launch.mint];
+          // The batched pool scan is the cheap preparation gate. Old, unfunded
+          // and unmigrated launches must not delay a new migration's bank.
+          if(preparationOnly){
+            if(saved)continue;
+            if(!fundingSignature||!candidates.has(launch.mint)){waiting++;continue;}
+          }
           // A bounded live page must return to the next page before historical
           // signed-attempt reconciliation consumes the remaining window.
           if(!preparationOnly&&expired(saved,now())&&launches.some(other=>{
@@ -99,17 +107,14 @@ export function createCommunityDeliveryRuntime({store,automaticRewardStore,solan
             authority:config.authority,eligibilityMint,cluster:solanaCluster,
             expectedCommunityProgramDataSha256:config.expectedHash,accountSetup:config.accountSetup});
           if(record&&record.snapshotBasis!=='pump-migration'){waiting++;continue;}
-          if(record&&preparationOnly)continue;
           if(!record){
             if(!preparationOnly){waiting++;continue;}
-            const fundingSignature=app.communityReserveReceipts?.[launch.mint]?.signature||configured[launch.mint];
-            if(!fundingSignature){waiting++;continue;}
-            if(!candidates.has(launch.mint)){waiting++;continue;}
             const migrationSignature=await findMigration(connection,launch.mint,candidates.get(launch.mint));
             if(!migrationSignature){waiting++;continue;}
             record=await service.prepare({mint:launch.mint,creator:launch.creatorWallet,
               reservedTokens:Number(launch.communityAirdrop.reservedTokens),fundingSignature,migrationSignature});
             prepared++;
+            preparationPending--;
             continue;
           }
           const delivery=deliveryFactory({connection,store,service,authority:v3AuthorityKeypair(),
@@ -161,6 +166,7 @@ export function createCommunityDeliveryRuntime({store,automaticRewardStore,solan
           failures.push({mint:launch.mint,reason:safeReason(error)});
         }
       }
+      if(preparationOnly&&now()>=rpcRetryAt)retryAfter.prepare=preparationPending>0?5000:20_000;
       if(!preparationOnly&&now()>=rpcRetryAt&&progressUntil>Math.floor(now()/1000))retryAfter.deliver=1000;
     }catch(error){
       if(unavailableRpc(error)){

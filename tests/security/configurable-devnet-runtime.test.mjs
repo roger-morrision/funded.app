@@ -81,9 +81,9 @@ test('community preparation follows primary rotation while saved eligibility sur
   solanaCluster:'devnet',solanaRpcUrl:'http://127.0.0.1:1',connection:{},fundedTokenMint:oldMint,v3AuthorityKeypair:()=>authority,
   getPrimaryRich:async()=>{reads++;if(!active)throw Error('unavailable');return{fundedMint:active};},
   env:{SOLANA_CLUSTER:'devnet',FUNDED_COMMUNITY_AUTO_DELIVERY_ENABLED:'true',FUNDED_V3_FEE_ROUTER_PROGRAM_ID:release.programId,FUNDED_V3_PROGRAM_DATA_SHA256:release.programDataSha256},
-  scanPools:async()=>new Set([launchMint]),findMigration:async()=> 'migration',logger:{error:()=>{}},
+  scanPools:async()=>new Map([[launchMint,{}]]),findMigration:async()=> 'migration',logger:{error:()=>{}},
   serviceFactory:input=>{observed.push(input.eligibilityMint);return{prepare:async()=>({})};}});
- await runtime.tick({preparationOnly:true});assert.deepEqual(observed,[oldMint,newMint]);assert.equal(reads,1);
+ await runtime.tick({preparationOnly:true});assert.deepEqual(observed,[newMint]);assert.equal(reads,1);
  delete app.launches[launchMint];active=null;observed.length=0;
- await runtime.tick({preparationOnly:true});assert.deepEqual(observed,[oldMint]);assert.equal(reads,1);
+ await runtime.tick({preparationOnly:true});assert.deepEqual(observed,[]);assert.equal(reads,1);
 });
