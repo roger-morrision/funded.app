@@ -10,7 +10,7 @@ import { devnetLaunchMetadataUri } from './devnet-metadata.js';
 import { isPinnedMetadataUri, onchainMetadataUri } from './metadata-publication.js';
 import { developerLockLaunchInstructions } from './developer-token-lock.js';
 import { verifyFeeRouterAccount } from './fee-router.js';
-import { buildPumpLaunchPlan,attachLaunchStepReviews } from './mint-router-launch.js';
+import { buildPumpLaunchPlan,attachLaunchStepReviews,WALLET_NETWORK_FEE_HEADROOM } from './mint-router-launch.js';
 import { buildProtectedMintRouterV3InitializeInstruction, directedGrossUnits, protocolGrossUnits,
   verifyMintPolicyV3Account,
   verifyMintRouterV3Account } from './mint-router-v3.js';
@@ -335,6 +335,7 @@ export async function submitPumpDevnetLaunch({ cluster = 'devnet', connection, p
     })];
   const latest = await connection.getLatestBlockhash('confirmed');
   const plan = buildPumpLaunchPlan({ payer, mint, blockhash: latest.blockhash, launchInstructions,
+    walletFeeHeadroom:provider.isPhantom||provider.remoteMobile?WALLET_NETWORK_FEE_HEADROOM:0,
     mintRouterInstruction: mintRouter?.instruction,
     reserveInstructions:[...reserve.instructions,...developerLockInstructions,...serviceInstructions], lookupTable });
   const launchReview = {
