@@ -104,3 +104,27 @@ test('launch rejects conflicting reserve custody identities and keeps Mainnet ex
   await assert.rejects(submitPumpDevnetLaunch({...f.input,cluster:'mainnet-beta'}),/Mainnet coin launching is not enabled/);
   assert.equal(rpcCalls,0);assert.equal(f.walletCalls,0);assert.equal(f.sends,0);
 });
+
+test('atomic orchestration authorizes metadata locally and reaches one transaction approval without a message',async t=>{
+  const {PUMP_PROGRAM_ID}=await import('@pump-fun/pump-sdk');
+  const {agencyProtocolSplit}=await import('../../agency-mint-router-v3.js');
+  const {MARKETING_AGENCY_POLICY,newLaunchAgencySelection}=await import('../../config/marketing-agency.js');
+  const {devnetLaunchMetadataUri}=await import('../../devnet-metadata.js');
+  const {launchIntentHash}=await import('../../atomic-launch-authorization.js');
+  const {buildLaunchMintRouter}=await import('../../launch-flow.js');
+  const nacl=(await import('tweetnacl')).default;
+  const f=fixture(t);let localMetadataCalls=0,messages=0,authorization=null;
+  f.input.launchBurn=null;
+  f.input.v3FeeRouter={...f.input.v3FeeRouter,split:agencyProtocolSplit(),agency:{version:MARKETING_AGENCY_POLICY.version,configRevision:'1',selectedAgents:newLaunchAgencySelection()},atomicLaunchV1:{enabled:true,version:1}};
+  f.input.prepareMetadata=async({mint,signMetadata})=>{localMetadataCalls++;const bytes=new TextEncoder().encode('metadata statement');const signature=await signMetadata(bytes);assert(nacl.sign.detached.verify(bytes,signature,new PublicKey(mint).toBytes()));return{uri:devnetLaunchMetadataUri(mint),metadataStatementHash:'b'.repeat(64),symbolReservationExpiresAt:new Date(Date.now()+900000).toISOString()};};
+  f.input.prepareLaunchPolicy=async({mint})=>({mint,creatorWallet:String(f.input.payer),cluster:'devnet',communityAllocation:3,
+    feeDistribution:{creatorDirected:{shares:f.input.input.feeShares,recipients:{}}},marketingAgency:f.input.v3FeeRouter.agency,
+    pumpFeeRoute:{scope:'per-mint-v3',router:String(buildLaunchMintRouter({mint,payer:f.input.payer,v3FeeRouter:f.input.v3FeeRouter,feeShares:f.input.input.feeShares}).router.address),programId:f.input.v3FeeRouter.programId,initialAuthority:f.input.v3FeeRouter.initialAuthority,protocolSplit:f.input.v3FeeRouter.split}});
+  t.mock.method(PUMP_SDK,'createV2AndBuyInstructions',async({mint,user})=>[new TransactionInstruction({programId:PUMP_PROGRAM_ID,keys:[{pubkey:mint,isSigner:true,isWritable:true},{pubkey:user,isSigner:true,isWritable:true}],data:Buffer.from('d6904cec5f8b31b4','hex')})]);
+  const journal=f.input.onJournal;
+  f.input.onJournal=async event=>{await journal(event);if(event.policyAuthorization)authorization=event.policyAuthorization;};
+  f.input.provider.signMessage=()=>{messages++;throw Error('Unexpected metadata wallet message');};
+  f.input.provider.signTransaction=async()=>{f.walletCalls++;assert.equal(authorization?.kind,'atomic-launch-v1');assert.equal(authorization.intentHash,await launchIntentHash(await f.input.prepareLaunchPolicy({mint:f.mint}),'b'.repeat(64)));throw Error('One transaction approval reached');};
+  await assert.rejects(submitPumpDevnetLaunch(f.input),/One transaction approval reached/);
+  assert.equal(localMetadataCalls,1);assert.equal(messages,0);assert.equal(f.walletCalls,1);assert.equal(f.sends,0);
+});

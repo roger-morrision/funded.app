@@ -59,7 +59,8 @@ export function createFeeReadinessController(appState) {
       appState.feeRouterState = { status:'verified', verified:true,
         address:verified.address.toBase58(), programId:config.programId,
         scope:'per-mint-v3', v3FeeRouter:{ programId:config.programId,
-          initialAuthority:config.initialAuthority, split:config.protocolSplit,...(config.agency?{agency:config.agency}:{}) } };
+          initialAuthority:config.initialAuthority, split:config.protocolSplit,...(config.agency?{agency:config.agency}:{}),
+          ...(config.atomicLaunchV1?.enabled===true&&config.atomicLaunchV1.version===1?{atomicLaunchV1:config.atomicLaunchV1}:{}) } };
       window.dispatchEvent(new CustomEvent('funded:agency-readiness',{detail:{active:Boolean(config.agency)}}));
       if (addressNode) addressNode.textContent = 'Derived for each new mint';
       if (status) { status.textContent = 'Launch checks passed.';

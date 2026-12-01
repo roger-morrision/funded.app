@@ -1,3 +1,4 @@
+import {launchReceiptInstructions} from './atomic-launch-receipt.mjs';
 import { PublicKey, TransactionInstruction } from '@solana/web3.js';
 import {assertQuoteNetwork,assertRpcNetwork,requireSolanaCluster,SOLANA_GENESIS} from '../solana-network.js';
 import { PUMP_PROGRAM_ID, PUMP_SDK, pumpIdl } from '@pump-fun/pump-sdk';
@@ -46,7 +47,7 @@ export function verifyAtomicLaunchPromotion({ transaction, payer, signature, cla
       throw new Error('The $RICH launch quote was not current when the burn confirmed.');
   }
   const keys = transactionKeys(transaction);
-  const instruction = (transaction.transaction.message.instructions || transaction.transaction.message.compiledInstructions || []).find(compiled => {
+  const instruction = launchReceiptInstructions(transaction).find(compiled => {
     if (!keys[compiled.programIdIndex]?.equals(TOKEN_PROGRAM_ID)) return false;
     try {
       const accountIndexes = compiled.accounts || compiled.accountKeyIndexes;

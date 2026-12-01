@@ -30,6 +30,7 @@ import {verifyPairedDeveloperBuy} from '../paired-developer-buy.mjs';
 import {PUMP_SDK,bondingCurvePda} from '@pump-fun/pump-sdk';
 import {NATIVE_MINT} from '@solana/spl-token';
 import {SystemProgram} from '@solana/web3.js';
+import {verifyAtomicLaunchAuthorization} from '../atomic-launch-receipt.mjs';
 
 async function readPairedCurve(connection,mint){
   const curve=PUMP_SDK.decodeBondingCurveNullable(await connection.getAccountInfo(bondingCurvePda(new PublicKey(mint)),'finalized'));
@@ -157,8 +158,18 @@ export function createLaunchRegistrationRoutes({
       if (!routeReadiness.ready) return json(res, routeReadiness.status, { error: routeReadiness.error });
       const configuredRouter = routeReadiness.configuredRouter;
       if (policy.creatorWallet !== proof.feePayer || policy.feeRouter !== proof.creator || policy.feeRouter !== configuredRouter) return json(res, 409, { error: 'Launch payer or Pump fee owner does not match the signed router policy.' });
-      const signature = walletSignature(input.policySignature);
-      if (!nacl.sign.detached.verify(new TextEncoder().encode(launchPolicyStatement(input)), signature, new PublicKey(policy.creatorWallet).toBytes())) return json(res, 401, { error: 'Creator wallet signature for this launch policy is invalid.' });
+      let policyAuthorization;
+      if(input.policyAuthorization!=null){
+        try {
+          const transaction=await connectionFactory(solanaRpcUrl).getTransaction(proof.signature,{commitment:'finalized',maxSupportedTransactionVersion:0});
+          policyAuthorization=await verifyAtomicLaunchAuthorization({transaction,signature:proof.signature,policy:input,metadata:preparedMetadata,
+            authorization:input.policyAuthorization,programId:configuredV3Program,cluster:solanaCluster,enabled:v3Config.atomicLaunchV1?.enabled===true});
+        }catch(error){return json(res,401,{error:String(error.message||error)});}
+      }else{
+        if(preparedMetadata?.metadataAuthorization?.kind==='mint-launch-v1')return json(res,401,{error:'Mint-prepared metadata requires its atomic creator commitment.'});
+        const signature = walletSignature(input.policySignature);
+        if (!nacl.sign.detached.verify(new TextEncoder().encode(launchPolicyStatement(input)), signature, new PublicKey(policy.creatorWallet).toBytes())) return json(res, 401, { error: 'Creator wallet signature for this launch policy is invalid.' });
+      }
       let verifiedReserve = null;
       if (!existingLaunch) {
         const authority = v3AuthorityKeypair();
@@ -225,7 +236,8 @@ export function createLaunchRegistrationRoutes({
           verified: true, transaction: proof.signature,
           programId:configuredV3Program,
           initialAuthority:policy.feeRouterInitialAuthority, protocolSplit:currentSplit },
-        policyStatement: launchPolicyStatement(input), policySignature: String(input.policySignature),
+        policyStatement: launchPolicyStatement(input),
+        ...(policyAuthorization?{policyAuthorization}:{policySignature:String(input.policySignature)}),
         id: id('launch'), updatedAt: new Date().toISOString(),
       };
       const saved = await store.update(state => {

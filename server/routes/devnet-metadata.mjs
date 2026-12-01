@@ -6,10 +6,11 @@ import {parseSignedMetadata, publicMetadata} from '../devnet-metadata.mjs';
 import {metadataStatement} from '../../devnet-metadata.js';
 import {createMetadataPublisher,verifyPublishedMetadata} from '../metadata-publication.mjs';
 import {assertRpcNetwork,SOLANA_GENESIS} from '../../solana-network.js';
+import {metadataStatementHash} from '../../atomic-launch-authorization.js';
 
 // Dispatch after the shared HTTP authorization/rate checks and before wallet routes.
 export function createTokenMetadataRoutes({store,solanaCluster,solanaRpcUrl,devnetMetadataOrigin,body,respond,
-  allowMainnetPublishing = false,
+  allowMainnetPublishing = false, atomicLaunchEnabled = false,
   connectionFactory=url=>new Connection(url,'confirmed'),
   publish = null, publisherFactory = createMetadataPublisher, verifyPublication = verifyPublishedMetadata}) {
   return async (req,res,url) => {
@@ -19,7 +20,8 @@ export function createTokenMetadataRoutes({store,solanaCluster,solanaRpcUrl,devn
       respond(res,403,{error:'Metadata publishing is not enabled for this deployment.'}); return true;
     }
     const input=await body(req);
-    const {record,image,imageType,banner,bannerType}=validateInput(()=>parseSignedMetadata(input,{cluster:solanaCluster}));
+    const atomicEnabled=typeof atomicLaunchEnabled==='function'?await atomicLaunchEnabled():atomicLaunchEnabled;
+    const {record,image,imageType,banner,bannerType}=validateInput(()=>parseSignedMetadata(input,{cluster:solanaCluster,atomicLaunchEnabled:atomicEnabled===true}));
     const existing=await store.readMetadata(record.mint);
     if (existing && metadataStatement(existing)!==metadataStatement(record)) {
       respond(res,409,{error:'Immutable metadata already exists for this mint.'}); return true;
@@ -55,7 +57,7 @@ export function createTokenMetadataRoutes({store,solanaCluster,solanaRpcUrl,devn
     const reservation=await reserveLaunchSymbol({store,record,
       mintExists:async mint=>Boolean(await connection.getAccountInfo(new PublicKey(mint),'confirmed'))});
     respond(res,201,{cluster:solanaCluster,genesisHash:SOLANA_GENESIS[solanaCluster],uri:publication.uri,image:publicMetadata(saved).image,mint:saved.mint,publication,
-      symbolReservationExpiresAt:new Date(reservation.expiresAt).toISOString()});
+      metadataStatementHash:await metadataStatementHash(saved),symbolReservationExpiresAt:new Date(reservation.expiresAt).toISOString()});
     return true;
   };
 }

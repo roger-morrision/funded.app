@@ -22,7 +22,7 @@ function imageMime(bytes, declared) {
   throw new Error('Image bytes do not match a supported PNG, JPG, or WEBP file.');
 }
 
-export function parseSignedMetadata(input,{cluster='devnet'}={}) {
+export function parseSignedMetadata(input,{cluster='devnet',atomicLaunchEnabled=false}={}) {
   requireSolanaCluster(cluster);
   if((input.cluster || 'devnet')!==cluster)throw new Error('Metadata network does not match this deployment.');
   const mint = new PublicKey(String(input.mint || '')).toBase58();
@@ -58,6 +58,16 @@ export function parseSignedMetadata(input,{cluster='devnet'}={}) {
     imageSha256,
     ...(bannerSha256 ? { bannerSha256 } : {}),
   };
+  if(input.authorization?.kind==='mint-launch-v1') {
+    if(cluster!=='devnet'||!atomicLaunchEnabled)throw Error('Mint preparation requires the verified Devnet atomic launch capability.');
+    const encoded=String(input.authorization.signature||'');
+    const signature=Buffer.from(encoded,'base64');
+    if(signature.length!==64||signature.toString('base64')!==encoded
+      ||!nacl.sign.detached.verify(new TextEncoder().encode(metadataStatement(record)),signature,new PublicKey(mint).toBytes()))
+      throw Error('Metadata mint signature is invalid.');
+    record.metadataAuthorization={kind:'mint-launch-v1',signature:encoded};
+    return {record,image,imageType,banner,bannerType};
+  }
   let signature;
   try { signature = bs58.decode(String(input.signature || '')); } catch { throw new Error('Metadata wallet signature is invalid.'); }
   if (!nacl.sign.detached.verify(new TextEncoder().encode(metadataStatement(record)), signature, new PublicKey(creatorWallet).toBytes())) throw new Error('Metadata wallet signature is invalid.');

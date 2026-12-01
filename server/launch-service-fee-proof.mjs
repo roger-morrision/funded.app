@@ -1,3 +1,4 @@
+import {launchReceiptInstructions} from './atomic-launch-receipt.mjs';
 import { PublicKey, SystemProgram } from '@solana/web3.js';
 import bs58 from 'bs58';
 import {assertQuoteNetwork,requireSolanaCluster,SOLANA_GENESIS} from '../solana-network.js';
@@ -18,7 +19,7 @@ export function verifyLaunchServiceFee({ transaction:tx, signature, mint, payer,
   const keys = [...(message.staticAccountKeys || message.accountKeys || []), ...(tx.meta.loadedAddresses?.writable || []), ...(tx.meta.loadedAddresses?.readonly || [])].map(k => new PublicKey(k.pubkey || k).toBase58());
   if (keys[0] !== payer || keys[0] === quote.recipient) throw new Error('Launch fee payer is invalid.');
   const decode = ix => typeof ix.data === 'string' ? Buffer.from(bs58.decode(ix.data)) : Buffer.from(ix.data || []);
-  const instructions = message.compiledInstructions || message.instructions || [];
+  const instructions = launchReceiptInstructions(tx);
   const memos = instructions.filter(ix => keys[ix.programIdIndex] === MEMO && decode(ix).toString() === launchServiceMemo(mint,quote.id));
   const escrowMarkers=instructions.filter(ix=>{
     const data=decode(ix),accounts=Array.from(ix.accountKeyIndexes||ix.accounts||[],i=>keys[i]);

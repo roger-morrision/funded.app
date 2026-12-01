@@ -1,3 +1,4 @@
+import {hasRegisteredLaunchAuthorization} from '../atomic-launch-authorization.js';
 const START = '<!-- public-discovery-items:start -->';
 const END = '<!-- public-discovery-items:end -->';
 const escapeHtml = value => String(value).replace(/[&<>"']/g,
@@ -11,7 +12,7 @@ export function publicDiscoveryHtml(template, launches, cluster) {
     .filter(item => item?.onchainVerified === true && item.cluster === cluster
       && item.pumpFeeRoute?.scope === 'per-mint-v3' && item.pumpFeeRoute.verified === true
       && item.pumpFeeRoute.router === item.creator && item.pumpFeeRoute.programId
-      && item.policySignature && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(String(item.mint || ''))
+      && hasRegisteredLaunchAuthorization(item) && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(String(item.mint || ''))
       && String(item.name || '').trim() && String(item.symbol || '').trim())
     .sort((a, b) => Number(b.createdTimestamp || 0) - Number(a.createdTimestamp || 0))
     .slice(0, 6);

@@ -1,3 +1,4 @@
+import {launchReceiptInstructions} from './atomic-launch-receipt.mjs';
 import {PublicKey} from '@solana/web3.js';
 import {PUMP_PROGRAM_ID,bondingCurvePda} from '@pump-fun/pump-sdk';
 import bs58 from 'bs58';
@@ -45,7 +46,7 @@ export async function developerLockConfig({connection,env=process.env,cluster=en
 export function developerLockProgramFromTransaction(transaction) {
   const message=transaction.transaction.message;
   const keys=[...(message.accountKeys||message.staticAccountKeys||[]),...(transaction.meta?.loadedAddresses?.writable||[]),...(transaction.meta?.loadedAddresses?.readonly||[])].map(k=>new PublicKey(k.pubkey||k).toBase58());
-  const matches=(message.instructions||message.compiledInstructions||[]).filter(ix=>{
+  const matches=launchReceiptInstructions(transaction).filter(ix=>{
     const data=Buffer.from(typeof ix.data==='string'?bs58.decode(ix.data):ix.data);
     return DEVELOPER_TOKEN_LOCK_PROGRAMS.includes(keys[ix.programIdIndex])&&Boolean(decodeDeveloperLockInstruction(data));
   });
@@ -89,7 +90,7 @@ export async function verifyLaunchDeveloperLock({connection,proof,reserve,transa
   const expected=developerLockInstruction({mint,creator,amount,quoteId:serviceQuote?.id,programId,lockSeconds}).instruction;
   const message=transaction.transaction.message;
   const keys=[...(message.accountKeys||message.staticAccountKeys||[]),...(transaction.meta.loadedAddresses?.writable||[]),...(transaction.meta.loadedAddresses?.readonly||[])].map(k=>k.toBase58());
-  const instructions=message.instructions||message.compiledInstructions||[];
+  const instructions=launchReceiptInstructions(transaction);
   const matches=instructions.filter(ix=>keys[ix.programIdIndex]===config.programId
     &&Buffer.from(typeof ix.data==='string'?bs58.decode(ix.data):ix.data).equals(expected.data)
     &&JSON.stringify(Array.from(ix.accounts||ix.accountKeyIndexes,i=>keys[i]))===JSON.stringify(expected.keys.map(k=>k.pubkey.toBase58())));

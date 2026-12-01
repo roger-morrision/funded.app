@@ -50,7 +50,7 @@ export function inspectLaunchWalletMessage(originalMessageBytes,returnedMessageB
     if(a.message.recentBlockhash!==b.message.recentBlockhash)return result(false,'blockhash-changed');
     if(!same(a.lookups,b.lookups))return result(false,'instructions-changed');
     const added=b.instructions.length-a.instructions.length;
-    if(added<1||added>2||a.instructions.some(ix=>ix.program.key===COMPUTE_BUDGET))return result(false,'instructions-changed');
+    if(added<1||added>2)return result(false,'instructions-changed');
     const hadCompute=a.keys.includes(COMPUTE_BUDGET),extra=hadCompute?0:1;
     if(b.keys.length!==a.keys.length+extra||!b.keys.includes(COMPUTE_BUDGET)
       ||!same(a.keys,hadCompute?b.keys:b.keys.filter(key=>key!==COMPUTE_BUDGET)))return result(false,'instructions-changed');
@@ -63,6 +63,17 @@ export function inspectLaunchWalletMessage(originalMessageBytes,returnedMessageB
     if(!same(a.instructions,b.instructions.slice(added)))return result(false,'instructions-changed');
     let units=MAX_UNITS,microLamports=0n;
     const seen=new Set();
+    const reviewedBudgets=a.instructions.filter(ix=>ix.program.key===COMPUTE_BUDGET);
+    if(reviewedBudgets.length){
+      // Atomic launches supply their compute limit. The wallet may prepend only
+      // its price, preserving the reviewed limit and every business byte.
+      const ix=reviewedBudgets[0],data=Uint8Array.from(ix.data);
+      if(reviewedBudgets.length!==1||ix!==a.instructions[0]||added!==1
+        ||ix.accounts.length||data.length!==5||data[0]!==2)return result(false,'unsafe-compute-budget');
+      units=BigInt(new DataView(data.buffer,data.byteOffset,data.byteLength).getUint32(1,true));
+      if(units<1n||units>MAX_UNITS)return result(false,'unsafe-compute-budget');
+      seen.add(2);
+    }
     for(const ix of b.instructions.slice(0,added)){
       const data=Uint8Array.from(ix.data),type=data[0];
       if(ix.program.key!==COMPUTE_BUDGET||ix.accounts.length||seen.has(type))return result(false,'unsafe-compute-budget');

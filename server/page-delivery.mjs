@@ -1,3 +1,4 @@
+import {hasRegisteredLaunchAuthorization} from '../atomic-launch-authorization.js';
 import { readFile } from 'node:fs/promises';
 import { extname, resolve, sep } from 'node:path';
 import { staticCacheControl } from './http-policy.mjs';
@@ -82,7 +83,7 @@ export function createPageDelivery({ staticRoot, store, solanaCluster, respond, 
       if (!image) {
         const launch = await store.readLaunch(publicMint);
         if (launch?.mint !== publicMint || launch.cluster !== 'devnet' || launch.onchainVerified !== true
-          || !launch.policySignature || !launch.symbol) return json(res, 404, { error: 'Image not found.' });
+          || !hasRegisteredLaunchAuthorization(launch) || !launch.symbol) return json(res, 404, { error: 'Image not found.' });
         const avatar = Buffer.from(tokenPlaceholderSvg(publicMint, launch.symbol));
         res.writeHead(200, { 'content-type': 'image/svg+xml', 'content-length': avatar.length, 'cache-control': 'public, max-age=86400', 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'", 'access-control-allow-origin': '*' });
         return end(res, avatar);

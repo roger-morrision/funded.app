@@ -1,7 +1,8 @@
+import {hasRegisteredLaunchAuthorization} from '../atomic-launch-authorization.js';
 import { withoutDefaultSocialTags } from './social-template.mjs';
 const escape=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 export function tokenSocialModel(launch, metadata, mint, cluster, publicOrigin='', indexed=null) {
-  const verified=Boolean(launch?.mint===mint&&launch.cluster===cluster&&launch.onchainVerified===true&&launch.policySignature&&launch.name&&launch.symbol);
+  const verified=Boolean(launch?.mint===mint&&launch.cluster===cluster&&launch.onchainVerified===true&&hasRegisteredLaunchAuthorization(launch)&&launch.name&&launch.symbol);
   // Tokens outside the launch registry (any DEX or launchpad) get a neutral title the
   // client replaces with the indexed name once market data loads.
   let siteOrigin=null;try{const url=new URL(publicOrigin);if(['http:','https:'].includes(url.protocol)&&!url.username&&!url.password)siteOrigin=url.origin;}catch{}
