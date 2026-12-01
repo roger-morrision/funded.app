@@ -131,7 +131,7 @@
         "retires an expired unlanded opening without creating another attempt",
         "keeps an uncertain opening untouched after the deadline while the blockhash remains valid",
         "keeps a journal pending when a saved opening has status but lacks its receipt",
-        "a recovered opening lets the restarted worker visit all 28 leaves without paying after expiry",
+        "a recovered opening does not rescan 28 never-signed recipients after expiry",
         "wrong genesis rejects opening reconciliation without changing state or broadcasting",
         "changed immutable root rejects opening reconciliation without changing state or broadcasting",
         "rejected opening proof cannot finalize a journal or broadcast",
@@ -325,6 +325,115 @@
         "loader quote refuses mismatched rent-quote bytes or genesis",
         "loader quote refuses payer admin or program substitution",
         "loader quote refuses missing public roles and non-fresh deployment modes"
+      ]
+    },
+    {
+      "path": "tests/security/launch-wallet-message.test.mjs",
+      "requiredTests": [
+        "legacy: exact messages including original compute budgets stay accepted",
+        "legacy: only bounded prefix compute limit and price are accepted",
+        "legacy: rejects zero limit",
+        "legacy: rejects excess limit",
+        "legacy: rejects duplicate limit",
+        "legacy: rejects duplicate price",
+        "legacy: rejects overcap",
+        "legacy: rejects u64 overflow fee",
+        "legacy: rejects unknown type",
+        "legacy: rejects compute accounts",
+        "legacy: rejects short limit",
+        "legacy: rejects long price",
+        "legacy: rejects too many",
+        "legacy: rejects original budget override, suffix addition, business changes and signer changes",
+        "legacy: rejects extra unused keys, reordered keys and changed privileges",
+        "legacy: preserves an existing readonly ComputeBudget business reference",
+        "v0: exact messages including original compute budgets stay accepted",
+        "v0: only bounded prefix compute limit and price are accepted",
+        "v0: rejects zero limit",
+        "v0: rejects excess limit",
+        "v0: rejects duplicate limit",
+        "v0: rejects duplicate price",
+        "v0: rejects overcap",
+        "v0: rejects u64 overflow fee",
+        "v0: rejects unknown type",
+        "v0: rejects compute accounts",
+        "v0: rejects short limit",
+        "v0: rejects long price",
+        "v0: rejects too many",
+        "v0: rejects original budget override, suffix addition, business changes and signer changes",
+        "v0: rejects extra unused keys, reordered keys and changed privileges",
+        "v0: preserves an existing readonly ComputeBudget business reference",
+        "v0 exact lookup structure and loaded business account identities are mandatory",
+        "malformed messages and trailing data fail closed without disclosing message bytes"
+      ]
+    },
+    {
+      "path": "tests/security/launch-mobile-signing.test.mjs",
+      "requiredTests": [
+        "legacy launch wallet-first accepts declared missing mint signature and preserves hash/expiry",
+        "legacy generic or undeclared missing signatures remain rejected",
+        "legacy launch refuses absent/invalid wallet or nonzero mint signatures",
+        "legacy launch cannot refresh hash or drop an existing mint signature",
+        "legacy relay rejects malformed launch context and missing expiry",
+        "legacy relay rejects missing payer, bad local signatures, and changed business bytes",
+        "legacy existing valid mint signatures are retained and original expiry survives without refresh",
+        "v0 launch wallet-first accepts declared missing mint signature and preserves hash/expiry",
+        "v0 generic or undeclared missing signatures remain rejected",
+        "v0 launch refuses absent/invalid wallet or nonzero mint signatures",
+        "v0 launch cannot refresh hash or drop an existing mint signature",
+        "v0 relay rejects malformed launch context and missing expiry",
+        "v0 relay rejects missing payer, bad local signatures, and changed business bytes",
+        "v0 existing valid mint signatures are retained and original expiry survives without refresh",
+        "launch verification accepts bounded compute-budget additions under the existing network fee cap",
+        "legacy launch wallet-first allows bounded compute prefix but rejects excessive fees and business changes",
+        "v0 launch wallet-first allows bounded compute prefix but rejects excessive fees and business changes",
+        "generic unsigned legacy trades retain their existing refresh behavior",
+        "legacy mobile controller forwards launch context and rejects changed expiry",
+        "v0 mobile controller forwards launch context and rejects changed expiry",
+        "relay validates optional launch stage labels and amount metadata"
+      ]
+    },
+    {
+      "path": "tests/security/mobile-launch-review-page.test.mjs",
+      "requiredTests": [
+        "the first setup approval is reviewable without claiming the coin or reserve already exists",
+        "legacy mobile launch returns the wallet-only signature for desktop completion",
+        "v0 mobile launch returns the wallet-only signature for desktop completion",
+        "paired reserve payments display their actual token units",
+        "promotion and developer approvals describe their own assets and destination"
+      ]
+    },
+    {
+      "path": "tests/security/launch-step-reviews.test.mjs",
+      "requiredTests": [
+        "split coin creation provides separate accurate reviews for both wallet approvals",
+        "legacy launch splits before approval to leave room for wallet network fees",
+        "v0 launch splits before approval to leave room for wallet network fees"
+      ]
+    },
+    {
+      "path": "tests/community-delivery-pending-priority.test.mjs",
+      "requiredTests": [
+        "a missing signed attempt is served before the next fresh page within the eight-leaf cap",
+        "one bounded signature-status read avoids re-proving every already-landed pending row ahead of fresh leaves",
+        "pending status reads are capped at256 and rotate through larger pending sets",
+        "failed or malformed pending status reads authorize no fresh or recovery payment",
+        "a repeatedly missing saved attempt remains revisitable without starving fresh leaves",
+        "multiple missing attempts rotate recovery fairly while seven fresh slots remain available",
+        "expiry during the status read prevents every unsigned fresh payment",
+        "expired unsigned leaves never enter payment while saved signed attempts remain reconcilable",
+        "ordinary journal recovery rebroadcasts identical valid bytes without quoting or signing",
+        "ordinary journal recovery after expiry never rebroadcasts"
+      ]
+    },
+    {
+      "path": "tests/v3-funding-proof-deadline.test.mjs",
+      "requiredTests": [
+        "slow funding proof aborts its transport and prevents late reconciliation writes",
+        "completed funding proof returns evidence and keeps the ordinary connection usable",
+        "a timed out proof never starts persistence that can commit after its response",
+        "successful draft reconciliation commits outside the deadline with original concurrency validation",
+        "funding route answers a stalled selected proof with retryable503 before any mutation connection",
+        "funding route retains settlement proof rejection when reads finish within the deadline"
       ]
     }
   ]

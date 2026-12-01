@@ -103,7 +103,7 @@ export function createLaunchRegistrationRoutes({
         &&BigInt(policy.marketingAgency.configRevision)<BigInt(v3Config.agency.configRevision);
       // A prior on-chain revision may use the earlier package selection. The
       // finalized launch and immutable policy below must prove those exact terms.
-      if(!existingLaunch&&!historicalAgency&&JSON.stringify(policy.marketingAgency?.selectedAgents)!==JSON.stringify(requiredAgents))
+      if(v3Config.agency&&!existingLaunch&&!historicalAgency&&JSON.stringify(policy.marketingAgency?.selectedAgents)!==JSON.stringify(requiredAgents))
         return json(res,409,{error:'The signed agents must match the launch package: both buyback agents for Standard, plus X promotion for a promotion package.'});
       if (xLinked && env.FUNDED_V3_X_CLAIMS_ENABLED !== 'true')
         return json(res, 503, { error:'V3 X payout and claim verification are not activated.' });

@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import bs58 from 'bs58';
 import nacl from 'tweetnacl';
 import { Transaction, VersionedTransaction } from '@solana/web3.js';
-import { inspectPhantomTradeTransaction } from '../phantom-mobile-crypto.js';
+import { inspectPhantomTradeTransaction,validatePhantomLaunchSigning,verifyPhantomLaunchSignatures } from '../phantom-mobile-crypto.js';
 import { renderTradeSignerPage } from './trade-signer-page.mjs';
 import {ACCEPTED_DEVELOPER_LOCK_PERIODS as DEVELOPER_TOKEN_LOCK_PERIODS} from '../developer-lock-period.js';
 
@@ -27,6 +27,23 @@ const payerSignature = (transaction, payer) => transaction instanceof VersionedT
   : transaction.signatures.find(entry => entry.publicKey.toBase58() === payer)?.signature;
 
 function validTradeSummary(summary) {
+  if(summary?.kind==='launch'){
+    if(summary.stepKind!==undefined&&!['initialize-mint-router','launch','promotion-burn','developer-buy'].includes(summary.stepKind))return false;
+    if(summary.stepKind==='promotion-burn'&&['burnTokenAmount','burnMint'].some(name=>summary[name]===undefined))return false;
+    if(summary.stepKind==='developer-buy'&&['paymentAmount','maximumPaymentAmount','paymentDecimals','paymentUnit','developerBaseUnits','tokenDecimals'].some(name=>summary[name]===undefined))return false;
+    if(summary.burnTokenAmount!==undefined&&(typeof summary.burnTokenAmount!=='string'
+      ||!/^\d{1,20}(?:\.\d{1,12})?$/.test(summary.burnTokenAmount)||Number(summary.burnTokenAmount)<=0))return false;
+    if(summary.burnMint!==undefined&&(typeof summary.burnMint!=='string'||!B58.test(summary.burnMint)||bs58.decode(summary.burnMint).length!==32))return false;
+    for(const name of ['paymentAmount','maximumPaymentAmount','developerBaseUnits'])
+      if(summary[name]!==undefined&&(typeof summary[name]!=='string'||!/^\d{1,32}$/.test(summary[name])))return false;
+    if(summary.paymentAmount!==undefined&&summary.maximumPaymentAmount!==undefined
+      &&BigInt(summary.maximumPaymentAmount)<BigInt(summary.paymentAmount))return false;
+    if(summary.paymentDecimals!==undefined&&(!Number.isInteger(summary.paymentDecimals)||summary.paymentDecimals<0||summary.paymentDecimals>12))return false;
+    if(summary.paymentUnit!==undefined&&(typeof summary.paymentUnit!=='string'||!summary.paymentUnit.trim()
+      ||summary.paymentUnit.length>24||/[\x00-\x1f<>]/.test(summary.paymentUnit)))return false;
+    if(summary.tokenDecimals!==undefined&&(!Number.isInteger(summary.tokenDecimals)||summary.tokenDecimals<0||summary.tokenDecimals>9))return false;
+    if(summary.stepKind==='developer-buy'&&(BigInt(summary.paymentAmount)<=0n||BigInt(summary.developerBaseUnits)<=0n))return false;
+  }
   if (summary?.kind === 'launch') return typeof summary.mint === 'string' && B58.test(summary.mint) && bs58.decode(summary.mint).length === 32
     && typeof summary.vault === 'string' && B58.test(summary.vault) && bs58.decode(summary.vault).length === 32
     && typeof summary.tokenName === 'string' && summary.tokenName.trim().length > 0 && summary.tokenName.length <= 80 && !/[\x00-\x1f<>]/.test(summary.tokenName)
@@ -188,9 +205,15 @@ export function createMobileWalletRelay({ appOrigin, now = Date.now, getLatestBl
             if (otherSignatures.some(entry => !nacl.sign.detached.verify(message, entry.signature, entry.publicKey.toBytes()))) throw new Error('Invalid transaction co-signature.');
             if (otherSignatures.length && (!Number.isSafeInteger(transactionRequest.lastValidBlockHeight) || transactionRequest.lastValidBlockHeight <= 0)) throw new Error('Missing signed transaction expiry.');
             if (transactionRequest.summary !== undefined && !validTradeSummary(transactionRequest.summary)) throw new Error('Invalid trade review.');
+            if(transactionRequest.launchSigning!==undefined){
+              if(transactionRequest.summary?.kind!=='launch'||!Number.isSafeInteger(transactionRequest.lastValidBlockHeight)
+                ||transactionRequest.lastValidBlockHeight<=0)throw new Error('Missing launch review or expiry.');
+              validatePhantomLaunchSigning(unsigned,transactionRequest.publicKey,transactionRequest.launchSigning);
+            }
           } catch { reply(res, 400, { error:'Invalid transaction request.' }); return true; }
         }
         flows.set(input.id, { pollToken: input.pollToken, expiresAt: now() + FLOW_TTL_MS, result: null, signRequest: signRequest || null, transactionRequest:transactionRequest || null, preSigned: Boolean(transactionRequest && coSignatures(parseTransaction(Buffer.from(transactionRequest.transaction, 'base64')), transactionRequest.publicKey).length), submittedSignature:null, outcome:null, nextStatusCheckAt:0 });
+        if(transactionRequest?.launchSigning!==undefined)flows.get(input.id).lastValidBlockHeight=transactionRequest.lastValidBlockHeight;
         reply(res, 201, { callbackUrl: `${appOrigin}/api/mobile-wallet/callback/${input.id}`, expiresInSeconds: FLOW_TTL_MS / 1000 });
         return true;
       }
@@ -306,7 +329,7 @@ export function createMobileWalletRelay({ appOrigin, now = Date.now, getLatestBl
         if (req.headers.origin !== appOrigin) { reply(res, 403, { error:'Open the signer on richpad.fun.' }); return true; }
         const flow = flows.get(trade[2]);
         if (!flow?.transactionRequest || flow.result) { reply(res, 404, { error:'Trade request unavailable.' }); return true; }
-        if (flow.preSigned) {
+        if (flow.preSigned || flow.transactionRequest.launchSigning!==undefined) {
           // Changing the blockhash would invalidate the mint's existing signature.
           flow.lastValidBlockHeight = flow.transactionRequest.lastValidBlockHeight;
           reply(res, 200, flow.transactionRequest);
@@ -346,7 +369,14 @@ export function createMobileWalletRelay({ appOrigin, now = Date.now, getLatestBl
           const raw = Buffer.from(encoded, 'base64');
           const signed = parseTransaction(raw);
           const unsigned = parseTransaction(Buffer.from(flow.transactionRequest.transaction, 'base64'));
-          const inspection = inspectPhantomTradeTransaction(unsigned, signed);
+          if(flow.transactionRequest.launchSigning!==undefined){
+            try{verifyPhantomLaunchSignatures(unsigned,signed,flow.transactionRequest.publicKey,flow.transactionRequest.launchSigning);}
+            catch(error){
+              if(error.launchMessageInspection?.code==='priority-fee-too-high')priorityFeeDetails=error.launchMessageInspection;
+              throw tradeSignatureFailure(Object.hasOwn(TRADE_SIGNATURE_ERRORS,error.code)?error.code:'other-signature-invalid');
+            }
+          }
+          const inspection = flow.transactionRequest.launchSigning!==undefined?{ok:true}:inspectPhantomTradeTransaction(unsigned, signed);
           if (!inspection.ok) {
             instructionDifference = tradeInstructionDifference(unsigned, signed);
             if (inspection.code === 'priority-fee-too-high') priorityFeeDetails = inspection;
@@ -357,7 +387,7 @@ export function createMobileWalletRelay({ appOrigin, now = Date.now, getLatestBl
           if (!signature) throw tradeSignatureFailure('wallet-signature-missing');
           if (!nacl.sign.detached.verify(message, signature, bs58.decode(flow.transactionRequest.publicKey))) throw tradeSignatureFailure('wallet-signature-invalid');
           if (coSignatures(signed, flow.transactionRequest.publicKey).some(entry => !nacl.sign.detached.verify(message, entry.signature, entry.publicKey.toBytes()))) throw tradeSignatureFailure('other-signature-invalid');
-          if (signed instanceof Transaction && !signed.verifySignatures()) throw tradeSignatureFailure('other-signature-invalid');
+          if (flow.transactionRequest.launchSigning===undefined && signed instanceof Transaction && !signed.verifySignatures()) throw tradeSignatureFailure('other-signature-invalid');
           flow.result = { transaction:bs58.encode(raw), publicKey:flow.transactionRequest.publicKey, blockhash:signed instanceof VersionedTransaction ? signed.message.recentBlockhash : signed.recentBlockhash, lastValidBlockHeight:flow.lastValidBlockHeight, source:'phantom-injected' };
         } catch (error) {
           const code = Object.hasOwn(TRADE_SIGNATURE_ERRORS, error?.code) ? error.code : 'invalid-encoding';

@@ -5,6 +5,10 @@ const mint=process.env.SMOKE_TOKEN_MINT||'So111111111111111111111111111111111111
 
 // Public UI and browser persistence only. No injected wallet, signatures or funds.
 test('guest favorites survive reload and can be removed',async({page})=>{
+  // Match the API's unavailable-wallet response so local Devnet autoconnect
+  // cannot change this test's guest persistence scope, including after reload.
+  await page.route('**/api/dev-wallet',route=>route.fulfill({status:503,contentType:'application/json',
+    body:JSON.stringify({error:'Local Solana wallet role is not configured.'})}));
   await page.goto('/token/'+mint);const star=page.locator('#coin-watch');
   await expect(star).toBeVisible();await star.click();await expect(star).toHaveAttribute('aria-pressed','true');
   await expect.poll(()=>page.evaluate(m=>JSON.parse(localStorage.getItem('richpad.favorites.guest')||'[]').includes(m),mint)).toBe(true);

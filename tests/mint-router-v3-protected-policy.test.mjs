@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { Keypair, PublicKey } from '@solana/web3.js';
 import { deriveMintPolicyV3, verifyMintPolicyV3Account } from '../mint-router-v3.js';
 import { advanceCeiling, allocateIncrement } from '../allocation-remainder.js';
+import deployedPolicy from './fixtures/devnet-mint-policy-405.json' with { type: 'json' };
 
 const MINT_FEE_POLICY_V3_DISCRIMINATOR = Buffer.from('25d0c7eca736c38f', 'hex');
 const programId = Keypair.generate().publicKey.toBase58();
@@ -70,6 +71,48 @@ function currentPolicy(protectedPolicy = false, settled = 11n) {
   return withDirectedExtension(data, { directedReleased: [0n, 0n, 0n], modern: true, ...directed });
 }
 
+test('the finalized deployed 405-byte protected policy verifies its creator shares', async () => {
+  const data = Buffer.from(deployedPolicy.dataBase64, 'base64');
+  const result = await verifyMintPolicyV3Account({ ...deployedPolicy,
+    connection: { getAccountInfo: async () => ({ owner: new PublicKey(deployedPolicy.programId), data }) } });
+  assert.equal(result.verified, true);
+  assert.equal(result.protectedPolicy, true);
+  assert.deepEqual(result.directedUnits, [5_000_000, 3_000_000, 0]);
+  assert.deepEqual(result.settlementRemainder, Array(7).fill(0n));
+  assert.equal(result.allocationModel, 'carry');
+  assert.equal(result.operationsAutomationCap, null);
+  assert.equal(result.operationsAutomationWithdrawn, null);
+});
+
+for (const protectedPolicy of [false, true]) {
+  const withoutOperationsCounters = amount => {
+    const data = currentPolicy(protectedPolicy, amount);
+    return Buffer.concat([data.subarray(0, 305), data.subarray(321)]);
+  };
+  test(`${protectedPolicy ? 405 : 305}-byte policy preserves fractional settlement accounting without operations counters`, async () => {
+    for (const amount of [0n, 1n, 11n]) {
+      const result = await verify(withoutOperationsCounters(amount));
+      assert.equal(result.verified, true);
+      assert.equal(result.protectedPolicy, protectedPolicy);
+      assert.equal(result.settledLamports, amount);
+      assert.equal(result.settlementRemainder.length, 7);
+      assert.equal(result.allocationModel, 'carry');
+      assert.equal(result.operationsAutomationCap, null);
+      assert.equal(result.operationsAutomationWithdrawn, null);
+    }
+  });
+  test(`${protectedPolicy ? 405 : 305}-byte policy rejects altered settlement and beneficiary accounting`, async () => {
+    const mutations = [data => data.writeBigUInt64LE(10_000_000n, 249),
+      data => data.writeBigUInt64LE(100n, 192), data => { data[248] ^= 1; }];
+    if (protectedPolicy) mutations.push(data => { data[305] ^= 1; },
+      data => data.writeBigUInt64LE(1n, 325), data => data.writeBigUInt64LE(1n, 349));
+    for (const mutate of mutations) {
+      const data = withoutOperationsCounters(11n); mutate(data);
+      assert.equal((await verify(data)).verified, false);
+    }
+  });
+}
+
 for (const protectedPolicy of [false, true]) {
   test(`current ${protectedPolicy ? 421 : 321}-byte policy preserves carried settlement and operations accounting`, async () => {
     const data = currentPolicy(protectedPolicy), result = await verify(data);
@@ -80,6 +123,7 @@ for (const protectedPolicy of [false, true]) {
     assert.equal(result.operationsAutomationCap, 0n);
     assert.equal(result.operationsAutomationWithdrawn, 1n);
     assert.equal(result.settlementRemainder.length, 7);
+    assert.equal(result.allocationModel, 'carry');
   });
   test(`current ${protectedPolicy ? 421 : 321}-byte policy accepts initialization and one-lamport carried dust`, async () => {
     for (const amount of [0n, 1n]) {

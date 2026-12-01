@@ -1,6 +1,10 @@
 import { PublicKey, Transaction, TransactionMessage, VersionedTransaction } from '@solana/web3.js';
 
 export const MAX_LAUNCH_TRANSACTION_BYTES = 1232;
+export const WALLET_NETWORK_FEE_HEADROOM = 56;
+export function attachLaunchStepReviews(plan,summary) {
+  for(const step of plan.steps)step.transaction.fundedLaunchSummary={...summary,stepKind:step.kind};
+}
 export function buildMintRouterInitializeInstruction() {
   throw new Error('V2 mint-router initialization is retired. Use the verified V3 launch path.');
 }
@@ -14,7 +18,9 @@ function serializedLength(transaction) {
   }
 }
 
-export function buildPumpLaunchPlan({ payer, mint, blockhash, launchInstructions, burnInstruction = null, mintRouterInstruction = null, reserveInstructions = [], lookupTable = null }) {
+export function buildPumpLaunchPlan({ payer, mint, blockhash, launchInstructions, burnInstruction = null, mintRouterInstruction = null, reserveInstructions = [], lookupTable = null, walletFeeHeadroom = 0 }) {
+  if(!Number.isSafeInteger(walletFeeHeadroom)||walletFeeHeadroom<0||walletFeeHeadroom>64)throw Error('Invalid wallet network-fee space allowance.');
+  const maxBytes=MAX_LAUNCH_TRANSACTION_BYTES-walletFeeHeadroom;
   const prepare = (instructions, kind) => {
     const transaction = new Transaction().add(...instructions);
     transaction.recentBlockhash = blockhash;
@@ -37,25 +43,25 @@ export function buildPumpLaunchPlan({ payer, mint, blockhash, launchInstructions
       return { kind:'launch', transaction, bytes };
     };
     const combined = compile([...(mintRouterInstruction ? [mintRouterInstruction] : []), ...instructions]);
-    if (combined.bytes <= MAX_LAUNCH_TRANSACTION_BYTES) return { steps:[combined], mintRouterSeparate:false, reserveAtomic:true };
+    if (combined.bytes <= maxBytes) return { steps:[combined], mintRouterSeparate:false, reserveAtomic:true };
     const launch = compile(instructions);
     const bytes = launch.bytes;
-    if (bytes > MAX_LAUNCH_TRANSACTION_BYTES) throw new Error(`Atomic community reserve transaction is ${bytes} bytes, above Solana's limit. Shorten the coin name or select Standard; no coin was created.`);
+    if (bytes > maxBytes) throw new Error(`Atomic community reserve transaction is ${bytes} bytes, above Solana's limit with the wallet network-fee allowance. Shorten the coin name or select Standard; no coin was created.`);
     const steps = [];
     if (mintRouterInstruction) {
       const initialize = prepare([mintRouterInstruction], 'initialize-mint-router');
-      if (initialize.bytes > MAX_LAUNCH_TRANSACTION_BYTES) throw new Error('Mint router initialization exceeds Solana’s size limit.');
+      if (initialize.bytes > maxBytes) throw new Error('Mint router initialization exceeds Solana’s size limit.');
       steps.push(initialize);
     }
     steps.push(launch);
     return { steps, mintRouterSeparate:Boolean(mintRouterInstruction), reserveAtomic:true };
   }
   const combined = prepare([...(mintRouterInstruction ? [mintRouterInstruction] : []), ...pumpInstructions], 'launch');
-  if (combined.bytes <= MAX_LAUNCH_TRANSACTION_BYTES) return { steps: [combined], mintRouterSeparate: false };
+  if (combined.bytes <= maxBytes) return { steps: [combined], mintRouterSeparate: false };
   if (mintRouterInstruction) {
     const initialize = prepare([mintRouterInstruction], 'initialize-mint-router');
     const launch = prepare(pumpInstructions, 'launch');
-    if (initialize.bytes <= MAX_LAUNCH_TRANSACTION_BYTES && launch.bytes <= MAX_LAUNCH_TRANSACTION_BYTES) {
+    if (initialize.bytes <= maxBytes && launch.bytes <= maxBytes) {
       return { steps: [initialize, launch], mintRouterSeparate: true };
     }
   }

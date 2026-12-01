@@ -14,6 +14,7 @@ import {createReferralAuth} from '../server/referral-auth.mjs';
 import {cookieValue} from '../server/x-auth.mjs';
 import {readJsonBody} from '../server/request-body.mjs';
 import {createReferralIdentityRoutes} from '../server/routes/referral-identity.mjs';
+import {createReferralActivityRoutes} from '../server/routes/referral-activity.mjs';
 import {createAdminBoostRoute} from '../server/routes/admin-boost.mjs';
 import {createAdminListingRoutes} from '../server/routes/admin-listing.mjs';
 import {createWatchlistHandler} from '../server/watchlists.mjs';
@@ -37,6 +38,7 @@ async function fixture(t){
     walletKey:v=>new PublicKey(v).toBase58(),requestCookieUrl:()=>origin,id:()=>randomUUID(),
     referralChallengeStatement:c=>`funded.app referral ${c.action} ${c.wallet} nonce ${c.nonce}`,
     walletSignature:v=>bs58.decode(v),referralCodeFromBytes:()=>createReferralCode(randomBytes(6))}),
+  createReferralActivityRoutes({...shared,referralSession:session,walletKey:v=>new PublicKey(v).toBase58()}).handleReferralActivity,
   createAdminBoostRoute({...shared,mintVerified:async()=>verified}),
   createAdminListingRoutes({...shared,solanaRpcUrl:'http://unused.invalid',
     connectionFactory:()=>({getGenesisHash:async()=>SOLANA_GENESIS[cluster]}),
@@ -124,4 +126,8 @@ test('nonprogram referral link attribution persists first touch and rejects self
   assert.equal(attributed.data.inviterWallet,wallet);assert.equal(attributed.data.lock,'first-touch');
   assert.equal((await invitee('/api/referrals/attribution/verify',input)).status,409);
   const state=await createStore(join(f.dir,'state.json'),'').read();assert.equal(state.referrals.attributions[referred].inviterCode,code);
+  const invitedDashboard=await invitee('/api/referrals/dashboard?wallet='+referred);
+  assert.equal(invitedDashboard.data.referrer.wallet,wallet);
+  const inviterDashboard=await inviter('/api/referrals/dashboard?wallet='+wallet);
+  assert.ok(inviterDashboard.data.referrals.some(row=>row.wallet===referred&&row.inviterWallet===wallet));
 });

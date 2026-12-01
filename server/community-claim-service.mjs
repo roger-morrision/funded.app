@@ -11,6 +11,7 @@ import { readCommunityReserveStatus } from './community-reserve-status.mjs';
 import { captureExactCommunitySnapshot, captureQaCommunitySnapshot } from './community-snapshot.mjs';
 import {createCommunitySnapshotArchive} from './community-snapshot-archive.mjs';
 import {isDeepStrictEqual} from 'node:util';
+import {createCommunityRecipientBank} from './community-recipient-bank.mjs';
 
 const key = value => new PublicKey(value).toBase58();
 const recentReadProgramProofs = new Map();
@@ -38,12 +39,12 @@ export function createCommunityClaimService({ connection, store, programId, auth
     throw new Error('An explicit durable snapshot archive adapter is required.');
   const program = new PublicKey(programId), issuer = new PublicKey(authority), eligible = new PublicKey(eligibilityMint);
 
-  async function assertNetwork() {
-    return assertRpcNetwork(connection,cluster);
+  async function assertNetwork(reader=connection) {
+    return assertRpcNetwork(reader,cluster);
   }
 
-  async function assertReviewedProgram(allowRecentRead = false) {
-    await assertNetwork();
+  async function assertReviewedProgram(allowRecentRead = false, reader=connection) {
+    await assertNetwork(reader);
     if (!/^[a-f0-9]{64}$/i.test(String(expectedCommunityProgramDataSha256 || '')))
       throw new Error('Reviewed community program-data hash is not pinned.');
     const cacheKey = `${cluster}:${program.toBase58()}:${expectedCommunityProgramDataSha256}`;
@@ -54,7 +55,7 @@ export function createCommunityClaimService({ connection, store, programId, auth
       if (pending) return pending;
     }
     const verify = async () => {
-      const evidence = await programEvidence(connection, program,{cluster});
+      const evidence = await programEvidence(reader, program,{cluster});
       if (!evidence.account?.executable || evidence.sha256 !== expectedCommunityProgramDataSha256)
         throw new Error('Current on-chain community program differs from the reviewed build.');
       if (programEvidence === readProgramDataEvidence) recentReadProgramProofs.set(cacheKey, Date.now());
@@ -65,8 +66,8 @@ export function createCommunityClaimService({ connection, store, programId, auth
     return pending;
   }
 
-  async function readReserve(row, openingSignature = null) {
-    return reserveReader({ connection, programId:program, authority:issuer, fundingAuthority:row.creator,
+  async function readReserve(row, openingSignature = null, reader=connection) {
+    return reserveReader({ connection:reader, programId:program, authority:issuer, fundingAuthority:row.creator,
       mint:row.mint, reservedTokens:row.reservedTokens, fundingSignature:row.fundingSignature,
       expectedEligibilityMint:new PublicKey(row.eligibilityMint), dropOpeningSignature:openingSignature });
   }
@@ -118,15 +119,8 @@ export function createCommunityClaimService({ connection, store, programId, auth
     }
     if (!Number.isSafeInteger(reservedTokens) || reservedTokens <= 0 || reservedTokens > 500_000_000
       || !fundingSignature || !migrationSignature) throw new Error('Verified launch reserve and migration identities are required.');
-    const mintInfo = await connection.getAccountInfo(launchMint, 'finalized');
-    if (!mintInfo || (!mintInfo.owner.equals(TOKEN_PROGRAM_ID) && !mintInfo.owner.equals(TOKEN_2022_PROGRAM_ID))
-      || mintInfo.data.length < 45 || mintInfo.data[44] > 9) throw new Error('Launch mint is not a finalized supported SPL mint.');
-    const amount = u64(BigInt(reservedTokens) * 10n ** BigInt(mintInfo.data[44]));
     const base = { mint:launchMint.toBase58(), creator:creatorAddress, reservedTokens, fundingSignature, migrationSignature,
       eligibilityMint:eligible.toBase58() };
-    const reserve = await readReserve(base);
-    if (reserve.status !== 'funded' || reserve.verified !== true)
-      throw new Error('Launch reserve lacks a verified finalized funding receipt and full vault balance.');
     const { drop } = communityAddresses({ programId:program, authority:issuer, mint:launchMint });
     const { vault } = rewardAddresses({ programId:program, authority:issuer, mint:launchMint });
     const readWindow=async()=>{
@@ -138,9 +132,20 @@ export function createCommunityClaimService({ connection, store, programId, auth
         ||!bytes.subarray(8,40).equals(launchMint.toBuffer()))throw new Error('Community launch settings are not verified.');
       return decodeAgencyRules(bytes,bytes.length===663?623:383).communityWindowSeconds;
     };
-    // In archive mode validate settings first, then flush the complete evidence
-    // inside the capture callback, before another RPC or preparation step can fail.
-    let claimWindowSeconds=snapshotArchive?await readWindow():null,captureInvoked=false,capturedRecord=null,archivePointer=null;
+    // Start the immutable exact-slot capture before unrelated readiness RPCs
+    // advance its base bank. All original readiness checks still finish before
+    // constructing or publishing any manifest or raw archive.
+    let mintInfo,amount,claimWindowSeconds,captureInvoked=false,capturedRecord=null,archivePointer=null;
+    const readiness=Promise.resolve().then(async()=>{
+      mintInfo=await connection.getAccountInfo(launchMint,'finalized');
+      if(!mintInfo||(!mintInfo.owner.equals(TOKEN_PROGRAM_ID)&&!mintInfo.owner.equals(TOKEN_2022_PROGRAM_ID))
+        ||mintInfo.data.length<45||mintInfo.data[44]>9)throw new Error('Launch mint is not a finalized supported SPL mint.');
+      amount=u64(BigInt(reservedTokens)*10n**BigInt(mintInfo.data[44]));
+      const reserve=await readReserve(base);
+      if(reserve.status!=='funded'||reserve.verified!==true)
+        throw new Error('Launch reserve lacks a verified finalized funding receipt and full vault balance.');
+      claimWindowSeconds=await readWindow();
+    });
     const makeRecord=snapshot=>{
       const manifest=buildCommunityManifest({drop:String(drop),launchMint:String(launchMint),eligibilityMint:String(eligible),migrationSignature,
         migrationSlot:snapshot.slot,migrationBlockTime:snapshot.blockTime,snapshot,amountBaseUnits:String(amount),excludedWallets:[String(issuer),String(vault),String(drop)]});
@@ -149,15 +154,25 @@ export function createCommunityClaimService({ connection, store, programId, auth
         programId:String(program),authority:String(issuer),tokenProgram:mintInfo.owner.toBase58(),reservedBaseUnits:String(amount),snapshot,manifest,
         openingSignature:null,preparedAt:new Date().toISOString()};
     };
-    const snapshot=snapshotBasis==='devnet-qa-cutoff'
-      ?await captureQaSnapshot({connection,mint:eligible,launchMint,migrationSignature,qaAuthority:qaCutoffAuthority})
-      :await captureSnapshot({connection,mint:eligible,launchMint,migrationSignature,...(snapshotArchive?{onEvidence:async(evidence,capturedSnapshot)=>{
+    const capture=(async()=>snapshotBasis==='devnet-qa-cutoff'
+      ?captureQaSnapshot({connection,mint:eligible,launchMint,migrationSignature,qaAuthority:qaCutoffAuthority})
+      :captureSnapshot({connection,mint:eligible,launchMint,migrationSignature,...(snapshotArchive?{onEvidence:async(evidence,capturedSnapshot)=>{
         if(captureInvoked)throw new Error('Duplicate capture evidence.');captureInvoked=true;
         if(!evidence||!capturedSnapshot)throw new Error('Complete raw capture evidence was not retained.');
+        await readiness;
         capturedRecord=makeRecord(structuredClone(capturedSnapshot));capturedRecord.genesisHash=genesisHash;
         archivePointer=await snapshotArchive.save({context:archiveContext(capturedRecord),evidence,snapshot:capturedRecord.snapshot});
-      }}:{})});
-    if(!snapshotArchive)claimWindowSeconds=await readWindow();
+      }}:{})}))();
+    let snapshot;
+    try {
+      [snapshot]=await Promise.all([capture,readiness]);
+    } catch(error) {
+      // Keep the shared preparation job owned until all its read-only work
+      // drains. A failed readiness check must not release a still-running bank
+      // capture, nor can a later capture error replace the original failure.
+      await Promise.allSettled([capture,readiness]);
+      throw error;
+    }
     const record=snapshotArchive?capturedRecord:makeRecord(snapshot);
     if(snapshotArchive){
       if(!record||!archivePointer)throw new Error('Complete raw capture evidence was not retained.');
@@ -274,21 +289,30 @@ export function createCommunityClaimService({ connection, store, programId, auth
   }
 
   async function recipientProof({ mint, wallet, allowRecentProgramProof = true, forAutomaticDelivery = false }) {
-    await assertReviewedProgram(allowRecentProgramProof);
     const record = await prepared(mint);
-    if (!record?.openingSignature) return { status:'unavailable', reason:'No verified CommunityDrop opening receipt.' };
-    const verified = await readReserve(record, record.openingSignature);
+    if (!record?.openingSignature) {
+      await assertReviewedProgram(allowRecentProgramProof);
+      return { status:'unavailable', reason:'No verified CommunityDrop opening receipt.' };
+    }
+    const recipient = key(wallet);
+    const leaf = record.manifest.leaves.find(row => row.recipient === recipient);
+    if (leaf && !verifyCommunityProof({ drop:record.manifest.drop, recipient, amount:leaf.amount,
+      index:leaf.index, proof:leaf.proof, root:record.manifest.root }))
+      throw new Error('Stored community proof failed local verification.');
+    const payment = leaf ? communityAddresses({ programId:program, authority:issuer, mint:record.mint, recipient }).payment : null;
+    const reader=forAutomaticDelivery&&leaf?await createCommunityRecipientBank({connection,programId:program,authority:issuer,record,recipient}):connection;
+    // Locally validate the immutable record/leaf first. These independent fresh
+    // inputs may share RPC batches, but every verifier must finish before any
+    // claimable or already-paid result can authorize delivery/reconciliation.
+    const [,verified,paid] = await Promise.all([
+      assertReviewedProgram(allowRecentProgramProof,reader),
+      readReserve(record, record.openingSignature,reader),
+      payment ? reader.getAccountInfo(payment, 'finalized') : null,
+    ]);
     if (!verified.verified || !['drop-active', 'drop-closed'].includes(verified.status)
       || verified.merkleRoot !== record.manifest.root || verified.snapshotHash !== record.manifest.snapshotHash
       || verified.migrationSlot !== record.snapshot.slot) return { status:'unavailable', reason:'CommunityDrop no longer matches its verified manifest.' };
-    const recipient = key(wallet);
-    const leaf = record.manifest.leaves.find(row => row.recipient === recipient);
     if (!leaf) return { status:'ineligible', drop:record.manifest.drop, recipient };
-    if (!verifyCommunityProof({ drop:record.manifest.drop, recipient, amount:leaf.amount,
-      index:leaf.index, proof:leaf.proof, root:record.manifest.root }))
-      throw new Error('Stored community proof failed local verification.');
-    const { payment } = communityAddresses({ programId:program, authority:issuer, mint:record.mint, recipient });
-    const paid = await connection.getAccountInfo(payment, 'finalized');
     if (paid) {
       const bytes = Buffer.from(paid.data || []);
       if (!paid.owner.equals(program) || bytes.length < 92 || !bytes.subarray(0, 8).equals(paymentDiscriminator)

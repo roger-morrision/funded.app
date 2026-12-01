@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "cluster": "devnet",
+  "testedAt": "2026-12-01T07:30:20.016Z",
+  "mint": "J4M4k3ujkdnAHLp9BkHyS6ELPRrZATvy3Hik4YuYc4Dx",
+  "creator": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+  "flow": "split-launch-with-wallet-added-network-fees",
+  "realPhantomUserRetestPending": true,
+  "inAppQaWallet": true,
+  "serviceFeeLamports": "20000000",
+  "tradeFeeBps": 100,
+  "walletNetworkFeeAdditions": [
+    {
+      "code": "compute-budget-added",
+      "priorityFeeLamports": 2,
+      "maxPriorityFeeLamports": 5000000
+    },
+    {
+      "code": "compute-budget-added",
+      "priorityFeeLamports": 2,
+      "maxPriorityFeeLamports": 5000000
+    }
+  ],
+  "transactions": [
+    {
+      "signature": "2mnQkvVYLB5BwW1waNoXLdok7ZpogYtG1U8F9ErdRr8a9XPTL2XyHYe26n5UqEfu8JS5jjdpC9bHELHQuCRvA5gh",
+      "slot": 528230511,
+      "feeLamports": 10002,
+      "creatorDebitLamports": "2649377",
+      "finalized": true,
+      "error": null,
+      "packetBytes": 546
+    },
+    {
+      "signature": "3y2LW416an42kbikXzGKXHtX62exJFEtCcq6xFHFiug45aAFmdHCFW6bDaTeYa3XSMPKhpjzZLbxKenQcn6Pm5dk",
+      "slot": 528230524,
+      "feeLamports": 10002,
+      "creatorDebitLamports": "33513145",
+      "finalized": true,
+      "error": null,
+      "packetBytes": 1114
+    }
+  ],
+  "reserve": {
+    "signature": "3y2LW416an42kbikXzGKXHtX62exJFEtCcq6xFHFiug45aAFmdHCFW6bDaTeYa3XSMPKhpjzZLbxKenQcn6Pm5dk",
+    "vault": "BobHTbUs3ZsN52kEn4hDE3Gz1FpZJYNRHYgPxsuLrRXA",
+    "tokenAccount": "EvFD8uoGt5JYt7o3G5t9roDSArxvJmFaEV3rrZsWRxxi",
+    "fundedTokens": 30000000,
+    "atomic": true
+  },
+  "debitBoundLamports": "38182526",
+  "debitCapLamports": "250000000"
+}

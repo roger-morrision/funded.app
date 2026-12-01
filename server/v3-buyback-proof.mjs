@@ -77,16 +77,24 @@ export async function loadFinalizedV3Buyback({ connection, signature, programId,
         }
       }
     }
-    const setup=()=>v3BuybackFeeSetup({pumpBuyInstruction,authority,curveCreatorVaultRentLamports:curveRent||'0'});
+    // Finalized receipts may predate the canonical base-ATA setup. Match one
+    // complete known sequence; never mix or accept a partial setup prefix.
+    let setupCandidates=[v3BuybackFeeSetup({pumpBuyInstruction,authority,curveCreatorVaultRentLamports:curveRent||'0'}),
+      ...(!curve?[v3BuybackFeeSetup({pumpBuyInstruction,authority,includeBaseAccount:false})]:[])];
     for (let index = 0; index < instructions.length; index++) {
       const ix = instructions[index];
       if (keys[ix.programIdIndex] === ComputeBudgetProgram.programId.toBase58()) continue;
       if(keys[ix.programIdIndex]!==new PublicKey(programId).toBase58()){
         if(routerIndex!==-1)return null;
-        const allowed=setup()[setupIndex++],ixKeys=ix.accounts||ix.accountKeyIndexes||[];
-        if(!allowed||keys[ix.programIdIndex]!==allowed.programId.toBase58()
-          ||!bytes(ix.data).equals(Buffer.from(allowed.data))||ixKeys.length!==allowed.keys.length
-          ||allowed.keys.some((entry,offset)=>keys[ixKeys[offset]]!==entry.pubkey.toBase58()))return null;
+        const ixKeys=ix.accounts||ix.accountKeyIndexes||[];
+        setupCandidates=setupCandidates.filter(sequence=>{
+          const allowed=sequence[setupIndex];
+          return allowed&&keys[ix.programIdIndex]===allowed.programId.toBase58()
+            &&bytes(ix.data).equals(Buffer.from(allowed.data))&&ixKeys.length===allowed.keys.length
+            &&allowed.keys.every((entry,offset)=>keys[ixKeys[offset]]===entry.pubkey.toBase58());
+        });
+        if(!setupCandidates.length)return null;
+        setupIndex++;
         continue;
       }
       if (routerIndex !== -1 || keys[ix.programIdIndex] !== new PublicKey(programId).toBase58())
@@ -98,7 +106,7 @@ export async function loadFinalizedV3Buyback({ connection, signature, programId,
           keys[ixKeys[offset]] !== entry.pubkey.toBase58())) return null;
       routerIndex = index;
     }
-    if (routerIndex < 0||setupIndex&&setupIndex!==setup().length||curve&&setupIndex!==setup().length) return null;
+    if (routerIndex < 0||((setupIndex>0||curve)&&!setupCandidates.some(sequence=>sequence.length===setupIndex))) return null;
     const inner = tx.meta.innerInstructions?.find(group => group.index === routerIndex)?.instructions || [];
     let pumpSeen = false, burnSeen = false, quoteClosed = false;
     for (const ix of inner) {

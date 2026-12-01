@@ -82,7 +82,7 @@ export async function reviewBuyback({connection,config,signer,request,marketQuot
     assert(result.value&&result.value.isActive(),'Lookup table is unavailable.');tables.push(result.value);
   }
   const decoded=TransactionMessage.decompile(message,{addressLookupTableAccounts:tables}),ixs=decoded.instructions;
-  assert(ixs.length>=1&&ixs.length<=6,'Unexpected instruction count.');
+  assert(ixs.length>=1&&ixs.length<=7,'Unexpected instruction count.');
   const ix=ixs.at(-1);assert(ix.programId.equals(program),'Buyback must be the last instruction.');
   const args=decodeBuybackRequest(Buffer.from(ix.data));
   assert(args.quote<=BigInt(config.maxOrderLamports),'Order exceeds signer spend limit.');

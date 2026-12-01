@@ -53,6 +53,20 @@ body.page-route-payments #payments #reward-portfolio.reward-no-wallet .reward-po
 #payments .x-claim-reward-copy small{margin:0;color:#b1bfd0;overflow-wrap:anywhere}
 #payments .x-claim-reward .secondary-button{border-color:#e6b970;background:#e7bd7a;color:#241d17;font-weight:800}
 #payments .x-claim-reward .secondary-button:hover{background:#f6d398;color:#241d17}
+/* Keep token identity, reward amount and actions in a compact list row. */
+#payments #sol-claim-list .x-claim-reward{display:flex;align-items:center;flex-wrap:nowrap;gap:10px;padding:10px 12px}
+#payments #sol-claim-list .x-claim-reward-state{min-width:0;width:auto;padding:4px 8px;font-size:10px}
+#payments #sol-claim-list .x-claim-reward-copy{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}
+#payments #sol-claim-list .x-claim-coin{display:flex;align-items:center;gap:8px;min-width:0;max-width:100%;grid-column:1;grid-row:1;white-space:nowrap}
+#payments #sol-claim-list .x-claim-token-logo{display:grid;place-items:center;flex:none;width:28px;height:28px;overflow:hidden;border-radius:50%;background:#2d344d;color:#e9c482;font-size:12px}
+#payments #sol-claim-list .x-claim-token-logo img{display:block;width:100%;height:100%;object-fit:cover}
+#payments #sol-claim-list .x-claim-token-symbol{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#payments #sol-claim-list .x-claim-token-symbol{overflow:hidden;text-overflow:ellipsis}
+#payments #sol-claim-list .x-claim-reward-copy strong{grid-column:2;grid-row:1;align-self:center;font-size:14px;text-align:right;white-space:nowrap}
+#payments #sol-claim-list .x-claim-reward-copy small{grid-column:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.4}
+#payments #sol-claim-list .x-claim-paid-time{grid-column:2;grid-row:2;color:#aab8ca;font-size:11px;line-height:1.4;text-align:right}
+#payments #sol-claim-list .payment-receipt-link{flex:none;display:grid;place-items:center;width:36px;min-height:36px;margin:0}
+@media(max-width:500px){#payments #sol-claim-list .x-claim-reward{flex-wrap:wrap;gap:8px}#payments #sol-claim-list .x-claim-reward-copy{min-width:0;flex-basis:calc(100% - 110px)}#payments #sol-claim-list .x-claim-paid-time{grid-column:1 / -1;grid-row:3;text-align:left}#payments #sol-claim-list .x-claim-reward button{margin:0 0 0 auto}#payments #sol-claim-list .payment-receipt-link{min-width:44px;min-height:44px}}
 #payments .x-claim-review{border-color:#68728c;background:#202a40}
 #payments .x-claim-wallet{border-color:#a67d48;background:#292736}
 #payments .x-claim-wallet p{font-family:'DM Mono',monospace;font-size:11px}

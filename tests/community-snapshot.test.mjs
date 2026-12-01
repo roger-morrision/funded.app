@@ -89,7 +89,8 @@ for (const baseAge of [0, 255, 256]) {
 test('requires archival evidence when the finalized tip is 257 slots past migration', async () => {
   const { capture, reads } = fixture({ baseAge:257 });
   await assert.rejects(capture, /archival exact-slot snapshot is required/);
-  assert.deepEqual(reads, { base:0, blocks:0 });
+  // Early bank capture is speculative; the unchanged tip guard still forbids replay.
+  assert.deepEqual(reads, { base:1, blocks:0 });
 });
 
 test('requires archival evidence when the holder base advances past the 256-slot window', async () => {

@@ -12,12 +12,12 @@ export function mountReferralKit(document = globalThis.document) {
   let shown = '';
   const sync = () => {
     const url = linkNode.textContent.trim();
-    if (!/^https?:\/\//.test(url)) { slot.hidden = true; shown = ''; return; }
+    if (linkNode.dataset.referralRegistered !== 'true' || !/^https?:\/\//.test(url)) { slot.hidden = true; shown = ''; return; }
     if (url === shown) return;
     shown = url; slot.hidden = false;
     slot.replaceChildren(shareKit(document, { url, title: 'Share your invite', text: 'Launch your coin on richpad.fun — fees are shared with holders and the community.' }));
   };
-  new MutationObserver(sync).observe(linkNode, { childList: true, characterData: true, subtree: true });
+  new MutationObserver(sync).observe(linkNode, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter:['data-referral-registered'] });
   sync();
   return true;
 }

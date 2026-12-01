@@ -1,11 +1,13 @@
 import { TOKEN_PROGRAM_ID, unpackMint } from '@solana/spl-token';
 import { executeLaunchPlan } from './launch-executor.js';
 import { promotionBurnStep, verifyPromotionBurnBinding } from './launch-promotion-receipt.js';
+import {attachLaunchStepReviews} from './mint-router-launch.js';
 
-export async function confirmPromotionBurn({connection,provider,payer,mint,burnPlan,quoteId,onJournal,onStatus,assertWalletCurrent,beforeBroadcast}) {
+export async function confirmPromotionBurn({connection,provider,payer,mint,burnPlan,quoteId,onJournal,onStatus,assertWalletCurrent,beforeBroadcast,reviewSummary}) {
   onStatus(`First approve burning ${burnPlan.amountTokens.toLocaleString()} $RICH. Coin creation follows after confirmation.`);
   const latest=await connection.getLatestBlockhash('finalized');
   const step=promotionBurnStep({payer,mint,burnInstruction:burnPlan.instruction,quoteId,blockhash:latest.blockhash});
+  if(reviewSummary)attachLaunchStepReviews({steps:[step]},{...reviewSummary,burnTokenAmount:String(burnPlan.amountTokens),burnMint:burnPlan.mint.toBase58()});
   const {signature}=await executeLaunchPlan({connection,provider,payer,mint,plan:{steps:[step]},onEvent:onJournal,assertWalletCurrent,beforeBroadcast});
   const transaction=await connection.getTransaction(signature,{commitment:'finalized',maxSupportedTransactionVersion:0});
   verifyPromotionBurnBinding({transaction,payer:payer.toBase58(),mint:mint.publicKey.toBase58(),quoteId});

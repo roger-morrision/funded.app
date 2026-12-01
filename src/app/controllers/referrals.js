@@ -4,6 +4,7 @@ import {renderReferrer as renderReferrerView} from '../../features/referrals/ref
 import { referralStatusLabel, referralClaimStatusLabel, isReferralSignInCancelled } from '../../../referral-status.js';
 import { formatReferralLamports, readReferralHistory } from '../../../referral-amount.js';
 import {claimReferralReward} from '../../features/referrals/claim-reward.js';
+import { readReferralAttribution, writeReferralAttribution, clearReferralAttribution } from '../../features/referrals/attribution-storage.js';
 // Dependencies and mutable application state are read live through appState.
 export function createReferralsController(appState) {
   let authenticatedIdentity = null;
@@ -11,7 +12,7 @@ export function createReferralsController(appState) {
   // app-source: 232
   function getAppReferralAttribution(){
     try {
-      const attribution = JSON.parse(localStorage.getItem(appState.APP_REFERRAL_KEY) || 'null');
+      const attribution = readReferralAttribution(appState.APP_REFERRAL_KEY);
       const walletAddress = appState.connectedWalletAddress;
       if (!attribution?.code || !appState.normalizeReferralCode(attribution.code)) return null;
       if (attribution.wallet && walletAddress && attribution.wallet !== walletAddress) return null;
@@ -35,7 +36,7 @@ export function createReferralsController(appState) {
     const attribution = appState.captureFirstTouch(existing, code, { ownCode: appState.getReferralCode() });
     if (!attribution) return appState.getAppReferralAttribution();
     if (!attribution.source && appState.normalizeReferralCode(code) === attribution.code) attribution.source = String(query.get('src') || 'direct').slice(0, 24);
-    localStorage.setItem(appState.APP_REFERRAL_KEY, JSON.stringify(attribution));
+    writeReferralAttribution(appState.APP_REFERRAL_KEY, attribution);
     appState.trackReferralEvent('referral_captured');
     return attribution;
   }
@@ -49,20 +50,37 @@ export function createReferralsController(appState) {
     if (!attribution || !walletAddress) return;
     const bound = appState.bindReferralAttribution(attribution, walletAddress, appState.getReferralCode());
     if (bound) {
-      localStorage.setItem(appState.APP_REFERRAL_KEY, JSON.stringify(bound)); appState.trackReferralEvent('wallet_bound');
+      writeReferralAttribution(appState.APP_REFERRAL_KEY, bound); appState.trackReferralEvent('wallet_bound');
       // Record the invite on the server once per wallet and page session (one wallet signature).
       if (!bound.serverVerified && !attributionSyncAttempted.has(walletAddress)) {
         attributionSyncAttempted.add(walletAddress);
         void appState.syncServerReferralState({ register: false }).catch(() => attributionSyncAttempted.delete(walletAddress));
       }
     }
-    else localStorage.removeItem(appState.APP_REFERRAL_KEY);
+    else clearReferralAttribution(appState.APP_REFERRAL_KEY);
   }
   // app-source-end
 
   // app-source: 236
   // Signed-in wallet → its invite code (uses the sign-in session, no signature).
   const registering = new Map();
+  const attributing = new Map();
+  async function syncAttribution(session, attribution){
+    const key = `${session.address}:${session.version}:${attribution.code}`;
+    if (attributing.has(key)) return attributing.get(key);
+    const task = (async () => {
+      const prepared = await appState.apiRequest('/api/referrals/attribution/prepare', { method: 'POST', body: { wallet: session.address, code: attribution.code, source:attribution.source || 'direct' } });
+      if (!prepared.available) throw new Error('Your referral could not be saved. Try again shortly.');
+      appState.assertWalletSessionCurrent(session);
+      const verified = await appState.apiRequest('/api/referrals/attribution/verify', { method: 'POST', body: { challengeId: prepared.data.challengeId, wallet: session.address, useWalletSession: true } });
+      appState.assertWalletSessionCurrent(session);
+      if (!verified.available) throw new Error('Your referral could not be saved. Try again shortly.');
+      writeReferralAttribution(appState.APP_REFERRAL_KEY, { ...attribution, serverVerified: true });
+      appState.trackReferralEvent('server_attribution_verified');
+    })();
+    attributing.set(key, task);
+    try { await task; } finally { if (attributing.get(key) === task) attributing.delete(key); }
+  }
   async function registerWallet(session, registrationKey){
     const walletAddress = session.address;
     const prepared = await appState.apiRequest('/api/referrals/registration/prepare', { method: 'POST', body: { wallet: walletAddress } });
@@ -96,13 +114,7 @@ export function createReferralsController(appState) {
       })());
       const attribution = appState.getAppReferralAttribution();
       if (attribution?.code && attribution.wallet === walletAddress && !attribution.serverVerified) {
-        const prepared = await appState.apiRequest('/api/referrals/attribution/prepare', { method: 'POST', body: { wallet: walletAddress, code: attribution.code, source:attribution.source || 'direct' } });
-        if (!prepared.available) return;
-        appState.assertWalletSessionCurrent(session);
-        await appState.apiRequest('/api/referrals/attribution/verify', { method: 'POST', body: { challengeId: prepared.data.challengeId, wallet: walletAddress, useWalletSession: true } });
-        appState.assertWalletSessionCurrent(session);
-        localStorage.setItem(appState.APP_REFERRAL_KEY, JSON.stringify({ ...attribution, serverVerified: true }));
-        appState.trackReferralEvent('server_attribution_verified');
+        await syncAttribution(session, attribution);
       }
     } catch (error) { appState.trackReferralEvent('server_referral_sync_failed', { reason: error.message }); throw error; }
   }
@@ -242,6 +254,10 @@ function updateReferralStatus(state){
       }
       return;
     }
+    // Wait for storage, but keep existing rewards accessible if an invite fails.
+    let attributionUnavailable = false;
+    try { await appState.syncServerReferralState({ register:false, interactive:false }); }
+    catch { attributionUnavailable = true; }
     if (!appState.isWalletSessionCurrent(session)) return;
     const [result, dashboardResult] = await Promise.all([
       appState.apiRequest(`/api/referral-claims?wallet=${encodeURIComponent(walletAddress)}`).catch(() => ({ available: false })),
@@ -250,7 +266,8 @@ function updateReferralStatus(state){
     if (!appState.isWalletSessionCurrent(session)) return;
     appState.renderShareInsights(dashboardResult);
     const referralAvailable = dashboardResult.available && dashboardResult.data?.wallet === walletAddress && Object.hasOwn(dashboardResult.data, 'referrer');
-    renderReferrer(referralAvailable ? dashboardResult.data.referrer : null, referralAvailable ? 'ready' : 'unavailable');
+    const referrer = referralAvailable ? dashboardResult.data.referrer : null;
+    renderReferrer(referrer, referralAvailable && (!attributionUnavailable || referrer) ? 'ready' : 'unavailable');
     updateReferralList(dashboardResult.available&&dashboardResult.data?.wallet===walletAddress?dashboardResult.data:null,'unavailable');
     if (dashboardResult.available) {
       const creators = Number(dashboardResult.data.networkCreators || 0);
@@ -348,9 +365,9 @@ function updateReferralStatus(state){
     if (referrerWallet !== (appState.connectedWalletAddress || null)) renderReferrer(null, appState.connectedWalletAddress ? 'checking' : 'disconnected');
     const code = appState.getReferralCode();
     const value = code ? appState.buildReferralUrl(code) : 'Your link appears here';
-    document.querySelectorAll('[data-referral-link]').forEach(node => { node.textContent = value; });
     let registered = null;
     try { registered = JSON.parse(localStorage.getItem(`${appState.REFERRAL_SERVER_KEY_PREFIX}${appState.connectedWalletAddress}`) || 'null'); } catch {}
+    document.querySelectorAll('[data-referral-link]').forEach(node => { node.textContent = value; node.dataset.referralRegistered = String(Boolean(code && registered?.code === code)); });
     // The button and help line already ask for a wallet, so the badge waits for one.
     const status = document.querySelector('#referral-link-status'); if (status) { status.hidden = !code; status.textContent = registered?.code === code ? 'Ready to share' : 'Activate link when sharing'; }
     const copy = document.querySelector('#referral-command-center [data-copy-referral-link]');

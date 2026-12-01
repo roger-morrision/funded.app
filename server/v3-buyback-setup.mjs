@@ -1,5 +1,5 @@
 import {PublicKey,SystemProgram} from '@solana/web3.js';
-import {createAssociatedTokenAccountIdempotentInstruction,getAssociatedTokenAddressSync,NATIVE_MINT,TOKEN_PROGRAM_ID} from '@solana/spl-token';
+import {createAssociatedTokenAccountIdempotentInstruction,getAssociatedTokenAddressSync,NATIVE_MINT,TOKEN_PROGRAM_ID,TOKEN_2022_PROGRAM_ID} from '@solana/spl-token';
 import {PUMP_AMM_PROGRAM_ID} from '@pump-fun/pump-swap-sdk';
 import {isCurveBuy,validateCurveBuy} from './v3-buyback-curve.mjs';
 
@@ -16,7 +16,7 @@ export function selectV3PumpBuy(instructions){
 
 // Front canonical fee-account rent with the authority in the same atomic
 // transaction so category funds pay only for the bounded purchase.
-export function v3BuybackFeeSetup({pumpBuyInstruction:buy,authority,curveCreatorVaultRentLamports='0'}){
+export function v3BuybackFeeSetup({pumpBuyInstruction:buy,authority,curveCreatorVaultRentLamports='0',includeBaseAccount=true}){
   if(isCurveBuy(buy)){
     validateCurveBuy(buy,{mint:buy.keys?.[2]?.pubkey,vault:buy.keys?.[6]?.pubkey,baseTokenProgram:buy.keys?.[8]?.pubkey});
     const raw=String(curveCreatorVaultRentLamports);
@@ -29,18 +29,27 @@ export function v3BuybackFeeSetup({pumpBuyInstruction:buy,authority,curveCreator
   if(!buy?.programId?.equals(PUMP_AMM_PROGRAM_ID)||!Buffer.from(buy.data||[]).subarray(0,8).equals(BUY)
     ||![25,26,27].includes(buy.keys?.length))throw new Error('Reviewed PumpSwap fee accounts are required.');
   const payer=new PublicKey(authority),pairs=[[9,10],[18,17],[buy.keys.length-2,buy.keys.length-1]],seen=new Set();
-  return pairs.flatMap(([ownerIndex,ataIndex])=>{
+  const fees=pairs.flatMap(([ownerIndex,ataIndex])=>{
     const owner=buy.keys[ownerIndex].pubkey,ata=buy.keys[ataIndex].pubkey;
     if(!getAssociatedTokenAddressSync(NATIVE_MINT,owner,true,TOKEN_PROGRAM_ID).equals(ata))
       throw new Error('PumpSwap fee custody is not its canonical SOL token account.');
     const key=ata.toBase58();if(seen.has(key))return[];seen.add(key);
     return[createAssociatedTokenAccountIdempotentInstruction(payer,ata,owner,NATIVE_MINT,TOKEN_PROGRAM_ID)];
   });
+  if(!includeBaseAccount)return fees; // Exact historical receipt layout only.
+  const baseProgram=buy.keys[11].pubkey,mint=buy.keys[3].pubkey,vault=buy.keys[1].pubkey,ata=buy.keys[5].pubkey;
+  if(![TOKEN_PROGRAM_ID,TOKEN_2022_PROGRAM_ID].some(program=>program.equals(baseProgram)))
+    throw new Error('Unsupported buyback base token program.');
+  if(!getAssociatedTokenAddressSync(mint,vault,true,baseProgram).equals(ata))
+    throw new Error('Buyback base custody is not its canonical base token account.');
+  // Deployed router schemas validate this account before their idempotent
+  // creation CPI. Front its rent atomically without charging the fee vault.
+  return[createAssociatedTokenAccountIdempotentInstruction(payer,ata,vault,mint,baseProgram),...fees];
 }
 
 export async function verifyV3BuybackAuthorityReserve({connection,transaction,authority,priceSigner,setupCount}){
   const signer=new PublicKey(authority);
-  if(!Number.isInteger(setupCount)||setupCount<0||setupCount>3
+  if(!Number.isInteger(setupCount)||setupCount<0||setupCount>4
     ||transaction.message.header.numRequiredSignatures!==(priceSigner?2:1)||!transaction.message.staticAccountKeys[0].equals(signer)
     ||(priceSigner&&!transaction.message.staticAccountKeys[1].equals(priceSigner)))
     throw new Error('A bounded authority-only buyback is required.');

@@ -1,5 +1,6 @@
 import { asyncRegion } from '../shared/async-region.js';
-import { progressView, transactionProgress } from '../experience/transaction-progress-view.js';
+import { transactionProgress } from '../experience/transaction-progress-view.js';
+import { loadTokenArtwork } from '../shared/token-artwork.js';
 export async function loadXIdentity({
   renderXClaimSummary,
   syncXClaimFlow,
@@ -77,15 +78,18 @@ export async function refreshXClaims({
       row.dataset.amountLamports=String(claim.amountLamports || '');
       const state=document.createElement('span');state.className=`x-claim-reward-state ${claim.receiptVerified?'paid':claim.canPrepare?'ready':'pending'}`;
       state.textContent=claim.receiptVerified?'Paid':transactionProgress('claim',claim).stage;
+      state.title=transactionProgress('claim',claim).detail;
       const copy=document.createElement('div');copy.className='x-claim-reward-copy';
       const launch=verifiedLaunchPolicyForMint(claim.mint);
-      const coinLabel=launch?[launch.symbol,launch.name].filter(Boolean).join(' · '):`Coin ${String(claim.mint||'').slice(0,6)}…`;
-      const coin=document.createElement('a');coin.className='x-claim-coin';coin.href=`/token/${encodeURIComponent(claim.mint)}`;coin.textContent=coinLabel;
+      const coinLabel=launch?.symbol||launch?.name||`Coin ${String(claim.mint||'').slice(0,6)}…`;
+      const coin=document.createElement('a');coin.className='x-claim-coin';coin.href=`/token/${encodeURIComponent(claim.mint)}`;coin.title=launch?.name||coinLabel;
+      const avatar=document.createElement('span');avatar.className='x-claim-token-logo';avatar.textContent=coinLabel.slice(0,1);avatar.setAttribute('aria-hidden','true');
+      const symbol=document.createElement('span');symbol.className='x-claim-token-symbol';symbol.textContent=coinLabel;
+      coin.append(avatar,symbol);
       const amount=document.createElement('strong');amount.textContent=claim.amountSol==null?'Amount unavailable':`${claim.amountSol} SOL`;
-      const context=document.createElement('small');context.textContent=claim.receiptVerified?`To ${claim.payoutWallet||'verified wallet'}`:claim.canPrepare?'Ready to claim. The app pays the network fee.':'Check funding, eligibility and the existing payment outcome.';
+      const context=document.createElement('small');context.textContent=claim.receiptVerified?`To ${claim.payoutWallet?`${claim.payoutWallet.slice(0,4)}…${claim.payoutWallet.slice(-4)}`:'verified wallet'}`:claim.canPrepare?'Ready to claim. The app pays the network fee.':'Check funding, eligibility and the existing payment outcome.';
       if(claim.receiptVerified&&claim.payoutWallet)context.title=claim.payoutWallet;
       copy.append(coin,amount,context);
-      copy.append(progressView(document,'claim',claim));
       if (claim.receiptVerified) {
         const paidTime=document.createElement('time');paidTime.className='x-claim-paid-time';
         const paidDate=claim.paidAt?new Date(claim.paidAt):null;
@@ -106,6 +110,7 @@ export async function refreshXClaims({
       }
       if(claim.receiptVerified&&claim.payoutSignature){const receipt=document.createElement('a');receipt.className='payment-receipt-link';receipt.href=`https://explorer.solana.com/tx/${encodeURIComponent(claim.payoutSignature)}${import.meta.env?.VITE_SOLANA_CLUSTER==='mainnet-beta'?'':'?cluster=devnet'}`;receipt.textContent='↗';receipt.setAttribute('aria-label','View X reward payment on Solana Explorer');receipt.title='View payment on Solana Explorer';receipt.target='_blank';receipt.rel='noopener noreferrer';row.append(receipt);}
       list.append(row);
+      loadTokenArtwork(avatar,claim.mint,launch?.imageUri);
     }
     syncXClaimFlow();
     return claims;

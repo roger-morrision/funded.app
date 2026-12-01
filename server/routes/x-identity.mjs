@@ -65,7 +65,7 @@ export function createXIdentityRoutes({
       if (!userResponse.ok || !profile.data?.id) return html(res, 502, 'X profile lookup failed', 'X sign-in succeeded but the account profile could not be loaded.');
       await xAuth.revoke(cookieValue(req, 'funded_x_session'));
       const sessionId = await xAuth.issue(profile.data);
-      res.writeHead(302, { location: '/?x=connected', 'set-cookie': [authCookie('funded_x_session', sessionId, SESSION_SECONDS, request.callbackUrl), authCookie('funded_x_oauth', '', 0, request.callbackUrl)] });
+      res.writeHead(302, { location: '/?x=connected#rewards', 'set-cookie': [authCookie('funded_x_session', sessionId, SESSION_SECONDS, request.callbackUrl), authCookie('funded_x_oauth', '', 0, request.callbackUrl)] });
       res.end(); return true;
     }
     if (req.method === 'GET' && url.pathname === '/api/x/me') {

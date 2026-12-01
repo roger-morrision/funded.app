@@ -2,6 +2,8 @@ import bs58 from 'bs58';
 import { Buffer } from 'buffer';
 import { PublicKey, VersionedTransaction } from '@solana/web3.js';
 import nacl from 'tweetnacl';
+import {classifyLaunchMessageChange} from './launch-message-diagnostics.js';
+import {inspectLaunchWalletMessage} from './launch-wallet-message.js';
 
 // Never retry a send automatically: a timeout may hide a successful broadcast.
 export async function executeLaunchPlan({connection,provider,payer,mint,plan,onEvent=()=>{},assertWalletCurrent=()=>{},beforeBroadcast=()=>{}}) {
@@ -20,6 +22,7 @@ export async function executeLaunchPlan({connection,provider,payer,mint,plan,onE
       const versioned=step.transaction instanceof VersionedTransaction;
       // A step after coin creation (the paired developer buy) needs no mint signature.
       const signers=step.signers||[mint];
+      step.transaction.fundedLaunchSigning={localSignerPublicKeys:signers.map(signer=>signer.publicKey.toBase58())};
       if(versioned){step.transaction.message.recentBlockhash=latest.blockhash;step.transaction.signatures=step.transaction.signatures.map(()=>new Uint8Array(64));}
       else {step.transaction.recentBlockhash=latest.blockhash;step.transaction.feePayer=payer;
         step.transaction.signatures=[];}
@@ -43,18 +46,31 @@ export async function executeLaunchPlan({connection,provider,payer,mint,plan,onE
       let raw, decoded;
       try { raw=Buffer.from(signed.serialize({requireAllSignatures:false,verifySignatures:false}));decoded=VersionedTransaction.deserialize(raw); }
       catch { throw new Error('Wallet returned an invalid signed launch transaction. Nothing was submitted.'); }
-      if(!Buffer.from(decoded.message.serialize()).equals(reviewedMessage))
-        throw new Error('Wallet changed the reviewed launch transaction. Nothing was submitted.');
+      const approvedMessage=Buffer.from(decoded.message.serialize());
+      const inspection=inspectLaunchWalletMessage(reviewedMessage,approvedMessage);
+      if(!inspection.ok){
+        const changes=classifyLaunchMessageChange(reviewedMessage,decoded.message.serialize());
+        const details=[changes.blockhashChanged?'blockhash changed':null,
+          changes.computeBudgetPrefixAdded?'network fee instructions added':null,
+          changes.businessInstructionsChanged?'launch instructions changed':null,
+          changes.addressTableLookupsChanged?'account lookup table changed':null,
+          changes.versionChanged?'transaction format changed':null].filter(Boolean).join('; ')||'message bytes changed';
+        throw Object.assign(new Error(`Wallet changed the reviewed launch transaction (${details}; ${inspection.code}). Nothing was submitted.`),{launchMessageChanges:changes});
+      }
       if(!decoded.message.staticAccountKeys[0].equals(payer)
-        ||!nacl.sign.detached.verify(reviewedMessage,decoded.signatures[0],payer.toBytes()))
+        ||!nacl.sign.detached.verify(approvedMessage,decoded.signatures[0],payer.toBytes()))
         throw new Error('Launch transaction has an invalid wallet signature. Nothing was submitted.');
       // Add local signatures only after checking the exact message and payer.
       if(signers.length)decoded.sign(signers);
       raw=Buffer.from(decoded.serialize());
       for(let index=0;index<decoded.message.header.numRequiredSignatures;index++)
-        if(!nacl.sign.detached.verify(reviewedMessage,decoded.signatures[index],decoded.message.staticAccountKeys[index].toBytes()))
+        if(!nacl.sign.detached.verify(approvedMessage,decoded.signatures[index],decoded.message.staticAccountKeys[index].toBytes()))
           throw new Error('Launch transaction has an invalid wallet or mint signature. Nothing was submitted.');
       if(raw.length>1232)throw new Error('Transaction exceeds the Solana packet limit.');
+      if(inspection.code==='compute-budget-added'){
+        const checked=await connection.simulateTransaction(decoded,{sigVerify:true,commitment:'confirmed'});
+        if(checked?.value?.err!==null)throw new Error('The wallet-approved network fee transaction did not simulate successfully. Nothing was submitted.');
+      }
       signature=bs58.encode(decoded.signatures[0]);
       await beforeBroadcast();
       await onEvent({state:'broadcasting',step:step.kind,signature,lastValidBlockHeight:latest.lastValidBlockHeight});
@@ -65,6 +81,9 @@ export async function executeLaunchPlan({connection,provider,payer,mint,plan,onE
       const returned=await connection.sendRawTransaction(raw,{skipPreflight:false,maxRetries:0});
       if(returned!==signature)throw new Error('RPC returned an unexpected signature.');
       await onEvent({state:'submitted',step:step.kind,signature});
+      // Phone status is advisory; losing its notification cannot retry or
+      // change the already-journaled Solana submission.
+      try{void Promise.resolve(provider.reportTradeSubmission?.(signature)).catch(()=>{});}catch{}
       let confirmation;
       try { confirmation=await connection.confirmTransaction({signature,...latest},'finalized'); }
       catch(error) {

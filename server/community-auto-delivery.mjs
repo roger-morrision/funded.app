@@ -8,8 +8,10 @@ export function createCommunityAutoDelivery({connection,store,service,authority,
   execute=executeCommunityJournal,verifyDelivery=verifyCommunityDelivery,now=Date.now}) {
   const payer=authority.publicKey;
   async function transaction(instructions,rentSizes){
-    const latest=await connection.getLatestBlockhash('finalized');
-    const rents=await Promise.all(rentSizes.map(size=>connection.getMinimumBalanceForRentExemption(size,'finalized')));
+    const [latest,rents]=await Promise.all([
+      connection.getLatestBlockhash('finalized'),
+      Promise.all(rentSizes.map(size=>connection.getMinimumBalanceForRentExemption(size,'finalized'))),
+    ]);
     return {transaction:new VersionedTransaction(new TransactionMessage({payerKey:payer,
       recentBlockhash:latest.blockhash,instructions}).compileToV0Message()),
       lastValidBlockHeight:latest.lastValidBlockHeight,estimatedRentLamports:String(rents.reduce((a,b)=>a+BigInt(b),0n))};

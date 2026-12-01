@@ -76,7 +76,6 @@ export function initializeProductFlows(app) {
         const [financial,operations] = await Promise.all([import('./financial-center.js'),import('./operations-view.js')]);
         financial.initializeFinancialCenter(app); operations.initializeOperationsView(app);
       } },
-      { name:'initializeRecoveryInbox', matches:/#(?:profile|my-launches|payments)|\/creator\//, load:() => import('./recovery-inbox.js').then(module => module.initializeRecoveryInbox(app)) },
       { name:'initializeReceiptInspector', matches:/#(?:payments|analytics)|[?&]receipt=/, load:() => import('./receipt-inspector.js').then(module => module.initializeReceiptInspector(app)) },
       { name:'initializeIssuesView', matches:/#(?:profile|status|creators)|\/creator\//, load:() => import('./issues-view.js').then(module => module.initializeIssuesView(app)) },
       { name:'initializeCreatorWalletFacts', matches:/#(?:my-launches|wallet)|\/wallet\//, load:() => import('./creator-wallet-facts.js').then(module => module.initializeCreatorWalletFacts(app)) },
