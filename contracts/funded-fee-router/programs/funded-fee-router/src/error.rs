@@ -90,4 +90,6 @@ pub enum ErrorCode {
     AutomationWithdrawalReviewPending,
     #[msg("The operations automation cap for this mint would be exceeded")]
     OperationsAutomationCapExceeded,
+    #[msg("The atomic launch encoding, CPI program or account privileges are invalid")]
+    InvalidAtomicLaunchV1,
 }

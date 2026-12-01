@@ -1,3 +1,4 @@
+import {launchReceiptInstructions} from './atomic-launch-receipt.mjs';
 import { createHash } from 'node:crypto';
 import bs58 from 'bs58';
 import { getAssociatedTokenAddressSync, TOKEN_2022_PROGRAM_ID, TOKEN_PROGRAM_ID } from '@solana/spl-token';
@@ -62,7 +63,7 @@ export function verifyAtomicLaunchReserveTransfer({ transaction, mint, creator, 
   if (destinationIndex < 0) return false;
   const balance = (rows, index) => BigInt(rows?.find(row => row.accountIndex === index && row.mint === mintKey.toBase58())?.uiTokenAmount?.amount || '0');
   if (balance(transaction.meta.postTokenBalances, destinationIndex) - balance(transaction.meta.preTokenBalances, destinationIndex) !== BigInt(required)) return false;
-  return (message.instructions || message.compiledInstructions || []).some(ix => {
+  return launchReceiptInstructions(transaction).some(ix => {
     const accounts = Array.from(ix.accounts || ix.accountKeyIndexes || []);
     if (!keys[ix.programIdIndex]?.equals(TOKEN_2022_PROGRAM_ID) || accounts.length < 4
       || !keys[accounts[0]]?.equals(sourceKey) || !keys[accounts[1]]?.equals(mintKey)

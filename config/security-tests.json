@@ -97,7 +97,10 @@
         "oversized launch fails before promotion burn or wallet approval",
         "launch preparation persistence failure stops before mint use or promotion burn",
         "launch fee expiry blocks promotion burn before wallet signing",
-        "launch rejects conflicting reserve custody identities and keeps Mainnet execution disabled"
+        "launch rejects conflicting reserve custody identities and keeps Mainnet execution disabled",
+        "blocked metadata wallet request and unsent launch retry retain the reserved mint",
+        "a launch with possible broadcast cannot create a replacement mint on retry",
+        "atomic orchestration authorizes metadata locally and reaches one transaction approval without a message"
       ]
     },
     {
@@ -363,7 +366,9 @@
         "v0: rejects extra unused keys, reordered keys and changed privileges",
         "v0: preserves an existing readonly ComputeBudget business reference",
         "v0 exact lookup structure and loaded business account identities are mandatory",
-        "malformed messages and trailing data fail closed without disclosing message bytes"
+        "malformed messages and trailing data fail closed without disclosing message bytes",
+        "legacy: permits only bounded price prefix with the exact reviewed compute limit",
+        "v0: permits only bounded price prefix with the exact reviewed compute limit"
       ]
     },
     {
@@ -451,6 +456,66 @@
         "unverified, wrong-network, and different-mint API responses cannot complete registration",
         "a wallet switch while preparing the policy stops before requesting a signature",
         "a rejected approval never registers or marks the existing coin complete"
+      ]
+    },
+    {
+      "path": "tests/security/atomic-launch-codec.test.mjs",
+      "requiredTests": [
+        "atomic launch codec round-trips initializer, exact CPI privileges and committed intent",
+        "atomic launch codec rejects trailing bytes, unknown formats, and privilege escalation",
+        "atomic launch requires a Pump creation first and refuses unrelated CPI programs",
+        "atomic launch data dictionary preserves literal bytes that resemble tags and account keys"
+      ]
+    },
+    {
+      "path": "tests/security/atomic-launch-authorization.test.mjs",
+      "requiredTests": [
+        "mint preparation signatures require explicit Devnet capability and cannot impersonate creator",
+        "atomic receipt commits all policy terms and preserves transaction-independent hashing",
+        "wrapped fee and reserve proofs retain exact treasury and token delta checks"
+      ]
+    },
+    {
+      "path": "tests/security/atomic-launch-client.test.mjs",
+      "requiredTests": [
+        "atomic registration sends the saved transaction authorization without a wallet message",
+        "mint metadata authorization uses local signer and never asks the wallet",
+        "incomplete or unsupported saved atomic authorization stops before any wallet request",
+        "normal launch completion registers its exact atomic receipt without Portfolio recovery"
+      ]
+    },
+    {
+      "path": "tests/security/atomic-launch-planner.test.mjs",
+      "requiredTests": [
+        "atomic planner produces one exact wrapper and one wallet approval with no message request",
+        "oversized atomic payload fails without splitting into additional wallet requests",
+        "atomic planner requires both verified initialization and active lookup table"
+      ]
+    },
+    {
+      "path": "tests/security/atomic-launch-real-packets.test.mjs",
+      "requiredTests": [
+        "public developer escrow receipt packet {} includes 56-byte wallet allowance",
+        "public developer escrow receipt packet {\"unicode\":true} includes 56-byte wallet allowance",
+        "public developer escrow receipt packet {\"promotion\":true} includes 56-byte wallet allowance",
+        "public developer escrow receipt packet {\"paired\":true} includes 56-byte wallet allowance",
+        "public developer escrow receipt packet {\"paired\":true,\"promotion\":true} includes 56-byte wallet allowance",
+        "public standard receipt packet {} includes 56-byte wallet allowance",
+        "public standard receipt packet {\"unicode\":true} includes 56-byte wallet allowance",
+        "public standard receipt packet {\"promotion\":true} includes 56-byte wallet allowance",
+        "public standard receipt packet {\"paired\":true} includes 56-byte wallet allowance",
+        "public standard receipt packet {\"paired\":true,\"promotion\":true} includes 56-byte wallet allowance"
+      ]
+    },
+    {
+      "path": "tests/security/developer-auto-release.test.mjs",
+      "requiredTests": [
+        "automatic developer release preserves more than 3 SOL after fee and destination rent",
+        "unknown automatic release outcomes reuse durable bytes and never prepare or sign a replacement",
+        "pending automatic release rechecks the 3 SOL reserve before rebroadcasting saved bytes",
+        "saved automatic release intent cannot change the original creator or allocation",
+        "automatic worker waits for finalized unlock and releases only to the original creator without creator approval",
+        "unsupported historical escrow configurations cannot starve a current eligible lock"
       ]
     }
   ]

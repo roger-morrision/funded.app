@@ -7,7 +7,12 @@ export async function finishLaunchRegistration(app, {policy,session,journalId,
   busy(true);
   try{
   app.assertWalletSessionCurrent(session);
-  if(!policy.policySignature){
+  const atomic=policy.policyAuthorization?.kind==='atomic-launch-v1';
+  if(policy.policyAuthorization&&!atomic)throw Error('Saved launch authorization version is unsupported. Verify its existing transaction before registration.');
+  if(atomic&&(!policy.signature||policy.policyAuthorization.version!==1
+    ||!(/^[a-f0-9]{64}$/).test(policy.policyAuthorization.intentHash)
+    ||!(/^[a-f0-9]{64}$/).test(policy.policyAuthorization.metadataStatementHash)))throw Error('Saved atomic launch authorization is incomplete. Verify its existing transaction before registration.');
+  if(!atomic&&!policy.policySignature){
     if(typeof session.provider.signMessage!=='function')throw Error('Wallet message signing is required to register the launch policy.');
     onStatus('Coin confirmed. Approve its launch policy to finish registration. This message does not send SOL.');
     const statement=await app.launchPolicyStatement(policy);

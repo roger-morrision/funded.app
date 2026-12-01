@@ -21,6 +21,8 @@ pub mod automation_v3;
 pub use automation_v3::*;
 #[cfg(any(feature = "devnet-v3-program", feature = "mainnet-v3-program"))]
 pub mod agency_policy_v3;
+#[cfg(feature = "devnet-v3-program")]
+pub mod atomic_launch_v1;
 #[cfg(any(feature = "devnet-v3-program", feature = "mainnet-v3-program"))]
 pub mod agency_disburse_v3;
 #[cfg(any(feature = "devnet-v3-program", feature = "mainnet-v3-program"))]

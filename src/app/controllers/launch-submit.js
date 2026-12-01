@@ -103,6 +103,7 @@ export function createLaunchSubmitController(appState) {
         || liveV3.data.programId !== v3FeeRouter.programId
         || liveV3.data.initialAuthority !== v3FeeRouter.initialAuthority
         || JSON.stringify(liveV3.data.protocolSplit) !== JSON.stringify(v3FeeRouter.split)
+        || JSON.stringify(liveV3.data.atomicLaunchV1?.enabled===true?liveV3.data.atomicLaunchV1:null)!==JSON.stringify(v3FeeRouter.atomicLaunchV1||null)
         ||JSON.stringify(liveV3.data.agency)!==JSON.stringify(configuredV3.agency)) {
         throw new Error('V3 launch readiness changed. Refresh the router check and estimate; no transaction was sent.');
       }
@@ -118,12 +119,13 @@ export function createLaunchSubmitController(appState) {
       const recordAndSaveRecovery = async event => {
         await recovery.record(event);
         const row = appState.recordLaunchEvent(journalId, event);
-        if (event.state === 'prepared' && event.mint) {
+        if (event.state === 'prepared' && event.mint && !event.policyAuthorization) {
           recoveryMint = event.mint;
           const routeAddress = deriveMintRouterV3(v3FeeRouter.programId, recoveryMint).address.toBase58();
           const draft = {
             chain:'solana', cluster:'devnet', mint:recoveryMint,
             creatorWallet:session.address, name, symbol, communityAllocation,
+            ...(xLinked?{xUserId}:{}),
             ...(creatorBuySol>0?{developerLockSeconds}:{}),
             feeDistribution:appState.buildFeeDistributionPolicy({ ...feeDistributionInput,
               feeRouterAddress:routeAddress }, { fundedSplit:v3FeeRouter.split }),
@@ -143,6 +145,13 @@ export function createLaunchSubmitController(appState) {
           // if a later RPC verification fails or the page closes.
           localStorage.setItem(`funded.launch.${recoveryMint}`, JSON.stringify(draft));
         }
+        if(event.step==='atomic-authorization'&&event.policyAuthorization&&recoveryMint){
+          const key=`funded.launch.${recoveryMint}`;
+          const draft=JSON.parse(localStorage.getItem(key)||'null');
+          if(!draft||draft.mint!==event.mint)throw Error('Atomic launch recovery draft is missing. No transaction will be sent.');
+          draft.policyAuthorization=event.policyAuthorization;
+          localStorage.setItem(key,JSON.stringify(draft));
+        }
         if (event.step === 'promotion-burn' && event.signature && recoveryMint) {
           const key = `funded.launch.${recoveryMint}`;
           const draft = JSON.parse(localStorage.getItem(key) || 'null');
@@ -156,11 +165,14 @@ export function createLaunchSubmitController(appState) {
           if (!draft || draft.mint !== recoveryMint) throw new Error('Launch recovery draft is missing. Check the confirmed transaction before another launch.');
           draft.signature = event.signature;
           draft.pumpFeeRoute.transaction = event.signature;
+          if(draft.policyAuthorization&&draft.creatorLaunchBurn)draft.creatorLaunchBurn.receipt={signature:event.signature,atomicWithPumpLaunch:true};
           localStorage.setItem(key, JSON.stringify(draft));
         }
         return row;
       };
-      const result = await submitPumpDevnetLaunch({ cluster: appState.APP_CLUSTER, connection: appState.connection, provider: session.provider, payer: session.provider.publicKey, input: { name, symbol, supply, decimals, initialBuySol: creatorBuySol, developerLockSeconds, reserveTokens:communityTokens, maxInitialBuyLamports:quoteMint ? null : reviewedCost.buyMaximum, feeShares:feeDistributionInput, quoteMint: quoteMint || null, quoteSymbol: pair?.quoteSymbol, quoteDecimals: pair?.quoteDecimals }, prepareMetadata: input => appState.prepareLaunchMetadata(input, session), feeRouterProgramId: reserveConfig.programId, useMintRouter: true, v3FeeRouter, launchBurn, launchServiceQuote:appState.launchServiceQuote, reserveConfig, assertWalletCurrent: () => appState.assertWalletSessionCurrent(session), onJournal:recordAndSaveRecovery, onStatus: message => { if (appState.isWalletSessionCurrent(session)) appState.setLaunchStatus(message); } });
+      const result = await submitPumpDevnetLaunch({ cluster: appState.APP_CLUSTER, connection: appState.connection, provider: session.provider, payer: session.provider.publicKey, input: { name, symbol, supply, decimals, initialBuySol: creatorBuySol, developerLockSeconds, reserveTokens:communityTokens, maxInitialBuyLamports:quoteMint ? null : reviewedCost.buyMaximum, feeShares:feeDistributionInput, quoteMint: quoteMint || null, quoteSymbol: pair?.quoteSymbol, quoteDecimals: pair?.quoteDecimals }, prepareMetadata: input => appState.prepareLaunchMetadata(input, session),
+        prepareLaunchPolicy:({mint})=>{appState.assertWalletSessionCurrent(session);const draft=JSON.parse(localStorage.getItem(`funded.launch.${mint}`)||'null');if(!draft||draft.mint!==mint||draft.creatorWallet!==session.address)throw Error('Launch authorization recovery draft is missing. No transaction was signed.');return draft;},
+        feeRouterProgramId: reserveConfig.programId, useMintRouter: true, v3FeeRouter, launchBurn, launchServiceQuote:appState.launchServiceQuote, reserveConfig, assertWalletCurrent: () => appState.assertWalletSessionCurrent(session), onJournal:recordAndSaveRecovery, onStatus: message => { if (appState.isWalletSessionCurrent(session)) appState.setLaunchStatus(message); } });
       const routeAddress = result.feeRouter.toBase58();
       const routeState = { ...deriveMintRouterV3(v3FeeRouter.programId, result.mint.publicKey),
         address:routeAddress, scope:'per-mint-v3',agencyPolicy:Boolean(v3FeeRouter.agency) };
@@ -170,6 +182,8 @@ export function createLaunchSubmitController(appState) {
         launchpad: 'pump',
         mint: result.mint.publicKey.toBase58(),
         creatorWallet: session.address,
+        signature: result.signature,
+        ...(result.policyAuthorization?{policyAuthorization:result.policyAuthorization}:{}),
         ...(creatorBuySol>0?{developerLockSeconds}:{}),
         ...(result.developerBuySignature?{developerBuySignature:result.developerBuySignature}:{}),
         name: result.name,

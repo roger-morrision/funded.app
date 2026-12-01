@@ -5,6 +5,8 @@ import { Keypair, PublicKey, Transaction } from '@solana/web3.js';
 import { ASSOCIATED_TOKEN_PROGRAM_ID, NATIVE_MINT, TOKEN_PROGRAM_ID, TOKEN_2022_PROGRAM_ID, createBurnCheckedInstruction, getAccount, getAssociatedTokenAddress, getAssociatedTokenAddressSync, getMint } from '@solana/spl-token';
 import { getBuySolAmountFromTokenAmount, getBuyTokenAmountFromSolAmount, OnlinePumpSdk, PUMP_SDK } from '@pump-fun/pump-sdk';
 import BN from 'bn.js';
+import nacl from 'tweetnacl';
+import {launchIntentHash} from './atomic-launch-authorization.js';
 import { tokensToBaseUnits } from './launch-burn-policy.js';
 import { devnetLaunchMetadataUri } from './devnet-metadata.js';
 import { isPinnedMetadataUri, onchainMetadataUri } from './metadata-publication.js';
@@ -196,7 +198,7 @@ export async function prepareFundedLaunchBurn({ connection, payer, fundedMint, a
   };
 }
 
-export async function submitPumpDevnetLaunch({ cluster = 'devnet', connection, provider, payer, input, metadataUri, prepareMetadata, feeRouterProgramId = null, useMintRouter = false, v3FeeRouter = null, launchBurn = null, launchServiceQuote = null, reserveConfig = null, onStatus = () => {}, onJournal = () => {}, assertWalletCurrent = () => {} }) {
+export async function submitPumpDevnetLaunch({ cluster = 'devnet', connection, provider, payer, input, metadataUri, prepareMetadata, prepareLaunchPolicy, feeRouterProgramId = null, useMintRouter = false, v3FeeRouter = null, launchBurn = null, launchServiceQuote = null, reserveConfig = null, onStatus = () => {}, onJournal = () => {}, assertWalletCurrent = () => {} }) {
   const recovery=createLaunchRecoveryRecorder(onJournal);onJournal=recovery.record;
   let mintAttempt;
   try{
@@ -205,6 +207,9 @@ export async function submitPumpDevnetLaunch({ cluster = 'devnet', connection, p
     throw Error('A valid promotion burn quote is required before coin creation.');
   if (!v3FeeRouter?.programId || !v3FeeRouter.initialAuthority || !v3FeeRouter.split || !useMintRouter)
     throw new Error('Only verified V3 mint-router launches are supported. No transaction was prepared or sent.');
+  const atomicLaunch=v3FeeRouter.atomicLaunchV1?.enabled===true&&v3FeeRouter.atomicLaunchV1.version===1;
+  if(v3FeeRouter.atomicLaunchV1?.enabled===true&&!atomicLaunch)throw Error('Unsupported single-approval launch version. Refresh the launch configuration before signing.');
+  if(atomicLaunch&&(!v3FeeRouter.agency||typeof prepareLaunchPolicy!=='function'||typeof prepareMetadata!=='function'))throw Error('Single-approval launch authorization is unavailable. Refresh the launch review before signing.');
   if (v3FeeRouter.agency) {
     const selected = canonicalAgencySelection(v3FeeRouter.agency.selectedAgents);
     const required = newLaunchAgencySelection({ promotion: Boolean(launchBurn && launchBurn.tier !== 'standard') });
@@ -233,7 +238,7 @@ export async function submitPumpDevnetLaunch({ cluster = 'devnet', connection, p
   const quoteMint = input.quoteMint ? new PublicKey(input.quoteMint) : NATIVE_MINT;
   const paired = !quoteMint.equals(NATIVE_MINT);
   const developerBuy = await getInitialBuyQuote({ connection, input });
-  const separateDeveloperBuy = paired && developerBuy.amountBaseUnits > 0n;
+  const separateDeveloperBuy = !atomicLaunch && paired && developerBuy.amountBaseUnits > 0n;
   const launchDeveloperBaseUnits = separateDeveloperBuy ? 0n : developerBuy.amountBaseUnits;
   const initialBuy = await quoteAtomicReserveBuy({ connection, supply:launchInput.supply, decimals:launchInput.decimals,
     reserveTokens:input.reserveTokens, developerBaseUnits:launchDeveloperBaseUnits, quoteMint });
@@ -270,14 +275,25 @@ export async function submitPumpDevnetLaunch({ cluster = 'devnet', connection, p
     config:reserveConfig.developerTokenLock, quoteId:launchServiceQuote.id, lockSeconds:input.developerLockSeconds });
   const hostedMetadataUri = devnetLaunchMetadataUri(mint.publicKey.toBase58());
   let symbolReservationExpiresAt = null;
+  let metadataHash=null,policyAuthorization=null;
   if (prepareMetadata) {
     onStatus('Storing signed Solana image and metadata before wallet transaction approval…');
-    const preparedMetadata = await prepareMetadata({ mint:mint.publicKey.toBase58(), name:launchInput.name, symbol:launchInput.symbol });
+    const preparedMetadata = await prepareMetadata({ mint:mint.publicKey.toBase58(), name:launchInput.name, symbol:launchInput.symbol,
+      ...(atomicLaunch?{signMetadata:bytes=>nacl.sign.detached(bytes,mint.secretKey)}:{}) });
+    metadataHash=preparedMetadata?.metadataStatementHash;
     metadataUri = typeof preparedMetadata === 'string' ? preparedMetadata : preparedMetadata?.uri;
     symbolReservationExpiresAt = typeof preparedMetadata === 'object' ? Date.parse(preparedMetadata.symbolReservationExpiresAt) : null;
     if (metadataUri !== hostedMetadataUri && !isPinnedMetadataUri(metadataUri)) throw new Error('Metadata service returned an unexpected URL. Launch was not submitted.');
   }
   const launchMetadataUri = onchainMetadataUri(metadataUri || hostedMetadataUri);
+  if(atomicLaunch){
+    if(!(/^[a-f0-9]{64}$/).test(metadataHash))throw Error('Metadata statement commitment is unavailable. No transaction was signed.');
+    const policy=await prepareLaunchPolicy({mint:mint.publicKey.toBase58(),metadataUri:launchMetadataUri});
+    const intentHash=await launchIntentHash(policy,metadataHash);
+    assertWalletCurrent();
+    policyAuthorization={kind:'atomic-launch-v1',version:1,intentHash,metadataStatementHash:metadataHash};
+    await onJournal({state:'prepared',step:'atomic-authorization',mint:mint.publicKey.toBase58(),policyAuthorization});
+  }
   assertWalletCurrent();
   onStatus('Preparing Pump Solana bonding-curve launch…');
   const burnPlan = launchBurn?.amountTokens > 0
@@ -286,6 +302,7 @@ export async function submitPumpDevnetLaunch({ cluster = 'devnet', connection, p
   const beforeBroadcast = () => {
     if(!Number.isFinite(Date.parse(launchServiceQuote.expiresAt)) || Date.parse(launchServiceQuote.expiresAt)<=Date.now()+60_000)
       throw Error('Launch fee quote is too close to expiry. Refresh before sending another transaction.');
+    if(atomicLaunch&&burnPlan&&(!Number.isFinite(Date.parse(launchBurn.quoteExpiresAt))||Date.parse(launchBurn.quoteExpiresAt)<=Date.now()+30_000))throw Error('Promotion quote expired. Refresh the launch review before approving.');
     // Leave enough lease time for this recent-blockhash transaction to expire
     // before another creator may acquire the same ticker.
     if (symbolReservationExpiresAt !== null && (!Number.isFinite(symbolReservationExpiresAt)
@@ -337,10 +354,12 @@ export async function submitPumpDevnetLaunch({ cluster = 'devnet', connection, p
   const plan = buildPumpLaunchPlan({ payer, mint, blockhash: latest.blockhash, launchInstructions,
     walletFeeHeadroom:provider.isPhantom||provider.remoteMobile?WALLET_NETWORK_FEE_HEADROOM:0,
     mintRouterInstruction: mintRouter?.instruction,
-    reserveInstructions:[...reserve.instructions,...developerLockInstructions,...serviceInstructions], lookupTable });
+    reserveInstructions:[...reserve.instructions,...developerLockInstructions,...serviceInstructions], lookupTable,
+    ...(atomicLaunch?{atomicLaunchIntentHash:policyAuthorization.intentHash,burnInstruction:burnPlan?.instruction}: {}) });
   const launchReview = {
     kind:'launch', mint:mint.publicKey.toBase58(), tokenName:launchInput.name, tokenSymbol:launchInput.symbol,
     tokenDecimals:launchInput.decimals,
+    ...(atomicLaunch&&burnPlan?{burnTokenAmount:String(burnPlan.amountTokens),burnMint:burnPlan.mint.toBase58()}:{}),
     ...(launchDeveloperBaseUnits>0n?{developerLockSeconds:normalizeDeveloperLockSeconds(input.developerLockSeconds)}:{}),
     reserveTokens:String(input.reserveTokens), vault:reserve.vault.toBase58(),
     expectedSol:(Number(initialBuy.solAmountLamports) / 1_000_000_000).toFixed(9),
@@ -351,13 +370,13 @@ export async function submitPumpDevnetLaunch({ cluster = 'devnet', connection, p
   attachLaunchStepReviews(plan,launchReview);
   // Compile and size-check every creation step before an irreversible burn.
   // Execution refreshes each blockhash after the burn has been verified.
-  const launchBurnReceipt = burnPlan ? await confirmPromotionBurn({connection,provider,payer,mint,burnPlan,quoteId:launchBurn.quoteId,reviewSummary:launchReview,
+  let launchBurnReceipt = burnPlan&&!atomicLaunch ? await confirmPromotionBurn({connection,provider,payer,mint,burnPlan,quoteId:launchBurn.quoteId,reviewSummary:launchReview,
     onJournal,onStatus,assertWalletCurrent,beforeBroadcast:()=>{
       beforeBroadcast();
       if(!Number.isFinite(Date.parse(launchBurn.quoteExpiresAt)) || Date.parse(launchBurn.quoteExpiresAt)<=Date.now()+30_000)
         throw Error('Promotion quote expired before burning. Refresh the launch review.');
     }}) : null;
-  onStatus(burnPlan ? 'Promotion burn verified. Preparing the Pump coin creation transaction…' : 'Preparing the Pump coin creation transaction…');
+  onStatus(atomicLaunch ? 'Preparing one approval for coin creation, reserve, fees and any selected escrow or promotion…' : burnPlan ? 'Promotion burn verified. Preparing the Pump coin creation transaction…' : 'Preparing the Pump coin creation transaction…');
   assertWalletCurrent();
   onStatus(plan.mintRouterSeparate ? 'Approve mint router initialization, then approve the Pump launch…'
     : 'Approve the Pump launch with richpad.fun set as creator-fee owner…');
@@ -367,6 +386,14 @@ export async function submitPumpDevnetLaunch({ cluster = 'devnet', connection, p
   if (!reserveAccount.owner.equals(reserve.vault) || !reserveAccount.mint.equals(mint.publicKey) || reserveAccount.amount !== reserve.amount)
     throw new Error(`Coin was created but its exact community reserve is not verified. Mint: ${mint.publicKey.toBase58()}; transaction: ${signature}`);
   const reserveTransaction = await connection.getTransaction(signature, { commitment:'finalized', maxSupportedTransactionVersion:0 });
+  if(atomicLaunch&&burnPlan){
+    const pre=reserveTransaction?.meta?.preTokenBalances?.find(row=>row.mint===burnPlan.mint.toBase58()&&row.owner===payer.toBase58());
+    const post=reserveTransaction?.meta?.postTokenBalances?.find(row=>row.accountIndex===pre?.accountIndex);
+    if(!pre||!post||BigInt(pre.uiTokenAmount.amount)-BigInt(post.uiTokenAmount.amount)!==burnPlan.amount)throw Error(`Atomic launch promotion burn ${signature} needs exact balance verification. Do not launch or burn again.`);
+    const after=await getMint(connection,burnPlan.mint,'finalized',TOKEN_PROGRAM_ID);
+    if(after.supply>burnPlan.supplyBefore-burnPlan.amount)throw Error(`Atomic promotion burn supply verification is pending for ${signature}. Do not burn again.`);
+    launchBurnReceipt={signature,slot:reserveTransaction.slot,blockTime:reserveTransaction.blockTime,instruction:'BurnChecked',mint:burnPlan.mint.toBase58(),tokenAccount:burnPlan.tokenAccount.toBase58(),amountTokens:burnPlan.amountTokens,amountBaseUnits:burnPlan.amount.toString(),decimals:burnPlan.decimals,supplyBefore:burnPlan.supplyBefore.toString(),supplyAfter:after.supply.toString(),atomicWithPumpLaunch:true,verified:true};
+  }
   const fundedInTransaction = reserveTransaction && !reserveTransaction.meta?.err
     && (reserveTransaction.meta.postTokenBalances || []).some(row => row.mint === mint.publicKey.toBase58()
       && row.owner === reserve.vault.toBase58() && BigInt(row.uiTokenAmount.amount) === reserve.amount)
@@ -411,6 +438,7 @@ export async function submitPumpDevnetLaunch({ cluster = 'devnet', connection, p
   }
   mintAttempt.finish();
   return { ...launchInput, mint, signature, mintRouterSignature, mintRouterSeparate: plan.mintRouterSeparate, developerBuySignature, developerBuyError, developerBuyRecovery,
+    ...(policyAuthorization?{policyAuthorization}:{}),
     mintRouterScope:mintRouter.scope, pump: true, feeRouter, feeRoute, launchBurnReceipt, initialBuy,
     reserveReceipt:{ signature, vault:reserve.vault.toBase58(), tokenAccount:reserve.destination.toBase58(), fundedTokens:input.reserveTokens, atomic:true },
     metadataUri: launchMetadataUri };

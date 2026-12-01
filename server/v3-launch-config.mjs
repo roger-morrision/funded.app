@@ -9,6 +9,7 @@ import {readAgencyDeployment,agencyWorkerHealth,agencyBuybackWorkerHealth} from 
 import {MARKETING_AGENCY_POLICY} from '../config/marketing-agency.js';
 import {readAgencyBuybackReadiness} from './agency-buyback-readiness.mjs';
 import {createMainnetLaunchReadiness} from './mainnet-launch-readiness.mjs';
+import {configuredDevnetProgram} from '../configured-devnet-program.js';
 
 // This exact Devnet ProgramData was verified against the tested protected V3
 // binary and exercised with finalized disposable-wallet payouts. An operator
@@ -151,6 +152,11 @@ export function createV3LaunchConfig({ solanaCluster, solanaRpcUrl, automaticRew
     const protocolSplit=agencyDeployment?.protocolSplit||savedSplit;
     if(agencyDeployment&&JSON.stringify(protocolSplit)!==JSON.stringify(savedSplit))reasons.push('Published fee policy differs from the verified agency configuration');
     return { ready:reasons.length === 0 && Boolean(protocolSplit), cluster:solanaCluster,
+      ...(reasons.length===0&&protocolSplit&&agencyDeployment?.verified===true
+        &&env.FUNDED_ATOMIC_LAUNCH_V1_ENABLED==='true'
+        &&configuredDevnetProgram(solanaCluster,programId)?.atomicLaunchV1===true
+        &&configuredDevnetProgram(solanaCluster,programId)?.programDataSha256===approvedHash
+        ?{atomicLaunchV1:{enabled:true,version:1}}:{}),
       beneficiaryRoutingOnChainEnforced,
       programId:programId || null, initialAuthority:authority?.publicKey.toBase58() || null,
       protocolSplit:protocolSplit || PROTOCOL_FEE_SPLIT,

@@ -378,7 +378,7 @@ const handleDiscoveryRoutes = createDiscoveryRoutes({
 const handleLaunchQuoteRoutes = createLaunchQuoteRoutes({
   getPrimaryRich, store, solanaCluster, body, clientKey, currentLaunchTierPricing, fundedTokenMint, id, respond: json,
 });
-const handleDevnetMetadataRoutes = createDevnetMetadataRoutes({store,solanaCluster,solanaRpcUrl,devnetMetadataOrigin,body,respond:json,allowMainnetPublishing:pairLaunchEnabled({solanaCluster})});
+const handleDevnetMetadataRoutes = createDevnetMetadataRoutes({store,solanaCluster,solanaRpcUrl,devnetMetadataOrigin,body,respond:json,allowMainnetPublishing:pairLaunchEnabled({solanaCluster}),atomicLaunchEnabled:async()=>{const config=await v3LaunchConfig();return config.ready===true&&config.atomicLaunchV1?.enabled===true;}});
 const handleRewardStatusRoutes = createRewardStatusRoutes({
   store, automaticRewardStore, solanaCluster, solanaRpcUrl,
   readFinalizedEvidence, clientKey, respond: json, requireAuthorized,

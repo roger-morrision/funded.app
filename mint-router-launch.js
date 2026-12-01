@@ -1,4 +1,5 @@
-import { PublicKey, Transaction, TransactionMessage, VersionedTransaction } from '@solana/web3.js';
+import { PublicKey, Transaction, TransactionMessage, VersionedTransaction, ComputeBudgetProgram } from '@solana/web3.js';
+import {buildAtomicLaunchInstruction} from './atomic-launch.js';
 
 export const MAX_LAUNCH_TRANSACTION_BYTES = 1232;
 export const WALLET_NETWORK_FEE_HEADROOM = 56;
@@ -18,7 +19,7 @@ function serializedLength(transaction) {
   }
 }
 
-export function buildPumpLaunchPlan({ payer, mint, blockhash, launchInstructions, burnInstruction = null, mintRouterInstruction = null, reserveInstructions = [], lookupTable = null, walletFeeHeadroom = 0 }) {
+export function buildPumpLaunchPlan({ payer, mint, blockhash, launchInstructions, burnInstruction = null, mintRouterInstruction = null, reserveInstructions = [], lookupTable = null, walletFeeHeadroom = 0, atomicLaunchIntentHash = null }) {
   if(!Number.isSafeInteger(walletFeeHeadroom)||walletFeeHeadroom<0||walletFeeHeadroom>64)throw Error('Invalid wallet network-fee space allowance.');
   const maxBytes=MAX_LAUNCH_TRANSACTION_BYTES-walletFeeHeadroom;
   const prepare = (instructions, kind) => {
@@ -30,6 +31,20 @@ export function buildPumpLaunchPlan({ payer, mint, blockhash, launchInstructions
     return { kind, transaction, bytes: serializedLength(transaction) };
   };
   const pumpInstructions = [...launchInstructions, ...(burnInstruction ? [burnInstruction] : [])];
+  if(atomicLaunchIntentHash){
+    if(!mintRouterInstruction||!lookupTable?.isActive?.())throw Error('Verified atomic launch configuration and lookup table are required. No transaction was signed.');
+    const instruction=buildAtomicLaunchInstruction({initializeInstruction:mintRouterInstruction,instructions:[...launchInstructions,...reserveInstructions,...(burnInstruction?[burnInstruction]:[])],intentHash:atomicLaunchIntentHash});
+    const compile=instructions=>new VersionedTransaction(new TransactionMessage({payerKey:new PublicKey(payer),recentBlockhash:blockhash,instructions}).compileToV0Message([lookupTable]));
+    const originalBytes=serializedLength(compile([instruction]));
+    const transaction=compile([ComputeBudgetProgram.setComputeUnitLimit({units:1_400_000}),instruction]);
+    const bytes=serializedLength(transaction);
+    // The 56-byte wallet allowance already includes this explicit limit and its
+    // program key. Keep the remaining allowance for Phantom's priority price.
+    const includedBudgetBytes=Number.isFinite(originalBytes)&&Number.isFinite(bytes)?bytes-originalBytes:0;
+    const atomicMaxBytes=MAX_LAUNCH_TRANSACTION_BYTES-Math.max(0,walletFeeHeadroom-includedBudgetBytes);
+    if(bytes>atomicMaxBytes)throw Error(`Single-approval launch is ${bytes} bytes, above the ${atomicMaxBytes}-byte wallet budget. Shorten the coin name or remove the developer buy or promotion; no transaction was signed.`);
+    return{steps:[{kind:'launch',transaction,bytes}],mintRouterSeparate:false,reserveAtomic:true,atomicLaunch:true};
+  }
   if (reserveInstructions.length) {
     if (!lookupTable?.isActive?.()) throw new Error('Verified Solana launch reserve lookup table is unavailable. No coin was created.');
     const instructions = [...pumpInstructions, ...reserveInstructions];

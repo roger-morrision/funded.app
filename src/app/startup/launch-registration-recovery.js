@@ -27,6 +27,9 @@ export function initializeLaunchRegistrationRecovery(appState) {
       if (!policy || policy.mint !== mint || policy.creatorWallet !== row.payer || policy.cluster !== 'devnet')
         throw new Error('Saved registration details are unavailable. Check the confirmed mint and receipt; do not recreate the coin.');
       if (!policy.signature) { policy.signature = launchSignature; policy.pumpFeeRoute.transaction = launchSignature; }
+      if(policy.policyAuthorization?.kind==='atomic-launch-v1'&&policy.creatorLaunchBurn){
+        policy.creatorLaunchBurn.receipt={...policy.creatorLaunchBurn.receipt,signature:launchSignature,atomicWithPumpLaunch:true};
+      }
       if (!appState.policyMatchesJournal(policy, { ...row, signature:launchSignature }))
         throw new Error('Saved policy does not match this launch. Do not recreate the coin.');
       const session = appState.captureWalletSession();

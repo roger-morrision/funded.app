@@ -1,8 +1,9 @@
+import {hasRegisteredLaunchAuthorization} from '../atomic-launch-authorization.js';
 import { validXId, validMint, normalizeCreatorHandle } from '../creator-support-model.js';
 
 export function eligibleSupportLaunches(state, cluster) {
   return Object.values(state.launches || {}).filter(launch => !launch.archivedAt && launch.onchainVerified === true && launch.cluster === cluster
-    && validXId(launch.xUserId) && validMint(launch.mint) && launch.policySignature
+    && validXId(launch.xUserId) && validMint(launch.mint) && hasRegisteredLaunchAuthorization(launch)
     && launch.pumpFeeRoute?.verified === true && launch.pumpFeeRoute?.scope === 'per-mint-v3'
     && launch.pumpFeeRoute.router === launch.creator
     && Number(launch.feeDistribution?.creatorDirected?.shares?.solClaimPercent) > 0);

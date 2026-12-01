@@ -45,7 +45,6 @@ for(const v0 of [false,true]){
   test(`${label}: rejects original budget override, suffix addition, business changes and signer changes`,async()=>{
     for(const [before,after] of [
       [message(v0,[limit(200000),transfer()]),message(v0,[limit(300000),transfer()])],
-      [message(v0,[limit(200000),transfer()]),message(v0,[price(1),limit(200000),transfer()])],
       [message(v0),message(v0,[transfer(),limit(200000)])],
       [message(v0),message(v0,[limit(200000),transfer(2)])],
       [message(v0),message(v0,[limit(200000),transfer(1,key(114))])],
@@ -53,6 +52,19 @@ for(const v0 of [false,true]){
       [message(v0),message(v0,[limit(200000),transfer()],{payer:recipient})],
       [message(v0),message(!v0,[limit(200000),transfer()])],
     ])assert.equal((await inspect(before,after)).ok,false);
+  });
+  test(`${label}: permits only bounded price prefix with the exact reviewed compute limit`,async()=>{
+    for(const units of [1,1000000,1400000]){
+      const original=message(v0,[limit(units),transfer()]);
+      const approved=message(v0,[price(1000),limit(units),transfer()]);
+      const checked=await inspect(original,approved);
+      assert.equal(checked.ok,true);assert.equal(checked.priorityFeeLamports,Math.ceil(units/1000));
+      for(const changed of [[limit(units),limit(units),transfer()],[price(5000000000001n),limit(units),transfer()],
+        [price(1000),limit(units+1),transfer()],[price(1000),limit(units),transfer(2)]])
+        assert.equal((await inspect(original,message(v0,changed))).ok,false);
+    }
+    for(const original of [[limit(0),transfer()],[limit(1400001),transfer()],[price(1000),transfer()],[limit(1),price(1),transfer()]])
+      assert.equal((await inspect(message(v0,original),message(v0,[price(1000),...original]))).ok,false);
   });
   test(`${label}: rejects extra unused keys, reordered keys and changed privileges`,async()=>{
     const original=message(v0),approved=message(v0,[limit(200000),transfer()]);
