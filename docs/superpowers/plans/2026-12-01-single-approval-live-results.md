@@ -1,7 +1,8 @@
 # Single-approval Devnet acceptance
 
-Live funded.vip release: `4c9027a77f7c8ad6ce27155f353e46368e8304fb`.
-Image: `sha256:e2a66b9f050abbc820b8e0cdd2e864ed45f0130fb791606a0fd4eca7d4a783b0`.
+Initial live launch tests used release `4c9027a77f7c8ad6ce27155f353e46368e8304fb`.
+Final live funded.vip release: `5302f6d73227e85b0502b5bf2234166cfda93658`.
+Image: `sha256:6f3092ff9f8a8d3e7d29400d0d79cf5b4e41bb8a7af848802d7212cf0133f72e`.
 Program and source provenance are recorded in
 [the program manifest](2026-12-01-atomic-program-provenance.md).
 
@@ -44,7 +45,24 @@ An initial Node QA run also needed the same metadata-origin substitution Vite
 performs for the deployed funded.vip build; it requested no wallet approval and
 submitted no transaction.
 
-Checks: 303 security cases, 280 required cases, 20 Rust unit tests, two compiled
+Automatic developer delivery was disabled in the existing live configuration.
+The follow-up release enables it and strengthens the payer guard to preserve
+more than 3 SOL after bounded fees/rent, including retries of persisted bytes.
+The existing 0.02 SOL daily release budget remains unchanged. No new creator
+signature is needed. The test escrow delivered all 17,418,827.535986 tokens to
+the original creator; the escrow vault is empty, the public token-lock status is
+released, and the automatic-release journal is finalized and healthy.
+
+Release signature:
+`4u6toDEvbB6LzGxcjJNVorCUQvwzUy6eRHaD1g4xvqNsXWLeGvVPW1xwzrdMohBUwirdedmvtxrH99ZrxoHZYqGJ`.
+The service authority paid the release network fee. Additional creator approvals: 0.
+
+Required live Devnet configuration:
+`FUNDED_ATOMIC_LAUNCH_V1_ENABLED=true`,
+`FUNDED_DEVELOPER_AUTO_RELEASE_ENABLED=true`, and the exact program hashes from
+the linked manifest. These flags do not enable Mainnet behavior.
+
+Checks: 309 security cases, 286 required cases, 20 Rust unit tests, two compiled
 atomic-handler VM tests and 29 existing VM flow tests passed. Live simulations
 used 396,430 and 440,783 compute units, confirming that an explicit compute limit
 is necessary. Packet regressions include two signature slots and Phantom's
@@ -53,6 +71,7 @@ bounded priority-price addition.
 All seven Mainnet containers and richpad.fun public health remained unchanged.
 Public test-wallet routes remained disabled. The independent price signer keeps
 its existing 2 SOL daily/0.2 SOL order caps and persistent journal.
+Both buy and sell receipts also appeared in the wallet trade-history endpoint.
 
 Limits: one approval applies to supported packets after wallet connection.
 Paired-USDC and some developer-buy/promotion/long-name combinations exceed the
