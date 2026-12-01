@@ -1,3 +1,4 @@
+import { setXHandleText } from '../shared/x-handles.js';
 import { linkWalletText } from '../shared/wallet-links.js';
 import { updateCompactTokenLink } from '../shared/compact-token.js';
 import { paginateHistory } from '../../../history-pagination.js';
@@ -199,7 +200,7 @@ export function renderVerifiedReceiptEvidence({ receiptEvidence, analyticsSummar
       'automatic-holder':'Coin holder', 'automatic-operations':'Protocol payout', 'v3-operations':'Operations & marketing',
       'automatic-community':'Community payout', 'daily-bonus':'Daily bonus', 'automatic-x':'X account reward' })[receipt.source] || 'SOL payout';
     if (['mint-router-settle-mint', 'automatic-x'].includes(receipt.source)
-      && /^@[A-Za-z0-9_]{1,15}$/.test(receipt.xHandle || '')) name.textContent += ` · ${receipt.xHandle}`;
+      && /^@[A-Za-z0-9_]{1,15}$/.test(receipt.xHandle || '')) setXHandleText(name, `${name.textContent} · ${receipt.xHandle}`, receipt.xHandle);
     const recipient = document.createElement('span');
     recipient.className = 'payment-history-receiver';
     const receiverLabel = document.createElement('small');

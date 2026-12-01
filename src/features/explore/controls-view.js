@@ -1,3 +1,4 @@
+import { xHandleTextMarkup } from '../shared/x-handles.js';
 import { activeBoostMultiplier } from '../../../boost-offer.js';
 import { sortMarketRecords } from '../../../market-intelligence.js';
 import { shortAddress, escapeHtml } from '../shared/display.js';
@@ -190,7 +191,7 @@ export function renderExplorePayoutStats(
           : card.top ? 'No verified fee payout yet'
             : `${group.payoutCount} finalized payment${group.payoutCount === 1 ? '' : 's'}`;
     const detailMarkup = profile
-      ? `<a href="${escapeHtml(profile)}" target="_blank" rel="noopener noreferrer">${escapeHtml(detail)} ↗</a>`
+      ? `<a href="${escapeHtml(profile)}" target="_blank" rel="noopener noreferrer">${xHandleTextMarkup(detail, leader.handle)} ↗</a>`
       : `<small>${escapeHtml(detail)}</small>`;
     return `<article data-state="${group?.status || 'loading'}"><span>${escapeHtml(card.label)}</span><strong>${escapeHtml(value)}</strong>${detailMarkup}${group?.status === 'partial' ? `<em${group.reason ? ` title="${escapeHtml(group.reason)}"` : ''}>Partial coverage</em>` : ''}</article>`;
   }).join('');

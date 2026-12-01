@@ -404,3 +404,20 @@ html body #main-content#main-content #coin-page .coin-creator-address small { co
 /* Token Boost button: icon sits right next to the word. */
 html body #main-content#main-content #coin-page #coin-boost { justify-content: center !important; gap: 4px !important; }
 html body #main-content#main-content #coin-page #coin-boost > span { margin: 0 !important; }
+
+/* Known X identities share one role, including labels inside links and overlays. */
+html body .x-handle,
+html body #main-content#main-content .x-handle,
+html body #launch-route-shell #x-recipient {
+  color: var(--calm-headline);
+  font-family: var(--fv-font-ui);
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: normal;
+}
+@media (max-width: 520px) {
+  .header-search-result.has-x-handle { flex-wrap: wrap; }
+  .header-search-result.has-x-handle .header-search-token { flex-basis: 100%; }
+  .header-search-result.has-x-handle .header-search-market { flex: 1 1 100%; text-align: left; }
+  .header-search-result.has-x-handle .header-search-identity small { white-space: normal; overflow: visible; }
+}

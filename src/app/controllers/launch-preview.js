@@ -1,3 +1,4 @@
+import { setXHandleText } from '../../features/shared/x-handles.js';
 import { renderPublicQuoteRetry } from '../../features/launch/cost-view.js';
 // Dependencies and mutable application state are read live through appState.
 export function createLaunchPreviewController(appState) {
@@ -66,9 +67,9 @@ export function createLaunchPreviewController(appState) {
   // app-source-end
 
   // app-source: 603
-  function setLaunchLinks(message, links, error = false){
+  function setLaunchLinks(message, links, error = false, xHandle = null){
     const node = document.querySelector('#launch-status');
-    node.replaceChildren(document.createTextNode(message));
+    setXHandleText(node, message, xHandle);
     for (const link of links) {
       node.append(document.createTextNode('\n'));
       const anchor = document.createElement('a');

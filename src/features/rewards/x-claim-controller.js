@@ -1,3 +1,4 @@
+import { setXHandleText } from '../shared/x-handles.js';
 import { asyncRegion } from '../shared/async-region.js';
 import { transactionProgress } from '../experience/transaction-progress-view.js';
 import { loadTokenArtwork } from '../shared/token-artwork.js';
@@ -23,7 +24,7 @@ export async function loadXIdentity({
       const user = result.data.user;
       void watchlistSync.setIdentity(String(user.id));
       const identityHandle = document.createElement('span');
-      identityHandle.className = 'x-account-handle'; identityHandle.textContent = `@${user.username}`;
+      identityHandle.className = 'x-account-handle'; setXHandleText(identityHandle, `@${user.username}`, `@${user.username}`);
       status.replaceChildren(document.createTextNode('Connected as '), identityHandle);
       button.textContent = 'Sign out of X';
       button.dataset.connected = 'true';
