@@ -56,6 +56,28 @@
         24,
         25
       ]
+    },
+    {
+      "runtimeMode": "fresh-wave-with-immediate-proof",
+      "runtimeRevision": "fb9535d372a3aba68d7403d4c26e6644df467a65",
+      "checkedAt": "2026-12-01T12:31:09.719Z",
+      "mint": "8po6fTmjFUdZKFWs23vxfeA6bYFYeeaQF5Mjofe6iTCU",
+      "drop": "Fp67BCQmYqujxLtHfZ2zGbQgNtNE7XbpdPZAzbVjZyYZ",
+      "root": "65cdfb3145817f7601300ccd0d07ab2abf7da32a9d2498f1730a28e3a0c455c0",
+      "snapshotHash": "27fbf7bc43fd45b4a9a0a015a544daef78223b71deefbc5f5fd2ff231bc7e96a",
+      "expiresAt": 1796128198,
+      "bankSlot": 528306017,
+      "passed": false,
+      "finalizedRecipients": 24,
+      "expectedRecipients": 26,
+      "claimedBaseUnits": "29999999939877",
+      "sumFrozenLeafAmounts": "29999999999991",
+      "reservedBaseUnits": "30000000000000",
+      "roundingDustBaseUnits": "9",
+      "missingIndices": [
+        24,
+        25
+      ]
     }
   ]
 }

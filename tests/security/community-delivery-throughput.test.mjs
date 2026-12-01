@@ -60,6 +60,39 @@ test('community fresh wave batching preserves awaited recovery and seven remaini
  for(let index=4;index<7;index++)await f.finish(index);await pending;assert.equal(f.fallbacks,1);assert.equal(f.calls.length,8);
 });
 
+test('live community pages submit the last unsigned recipients without mixing earlier saved proof work into their wave',async()=>{
+ const f=fixture({wave:true});f.ledger.communityDeliveryCursors={[f.mint]:24};
+ for(const leaf of f.record.manifest.leaves.slice(0,24))f.app.communityExecutions[`community:${f.mint}:${leaf.recipient}`]={signature:`saved-${leaf.index}`,status:'finalized',proof:{finalized:true}};
+ const pending=f.runtime.tick();await flush();assert.deepEqual(f.waves,[[24,25]]);assert.deepEqual(f.calls,[24,25]);
+ await f.finish(24,'verification-pending');await f.finish(25,'verification-pending');await pending;
+ assert.equal(f.ledger.communityDeliveryStatus.paid,0);assert.equal(f.ledger.communityDeliveryStatus.submitted,2);assert.equal(f.ledger.communityDeliveryStatus.retryAfterMs,1000);
+});
+
+test('community cursor pages containing only signed rows keep one second cadence while unsigned leaves remain',async()=>{
+ const f=fixture({wave:true});
+ const originalPay=f.pay;f.pay=async(_record,leaf)=>{f.calls.push(leaf.index);return{status:'unavailable'};};
+ for(const leaf of f.record.manifest.leaves.slice(0,24))f.app.communityExecutions[`community:${f.mint}:${leaf.recipient}`]={signature:`saved-${leaf.index}`,status:'finalized',proof:{finalized:true}};
+ await f.runtime.tick();assert.deepEqual(f.calls,[]);assert.equal(f.ledger.communityDeliveryCursors[f.mint],8);assert.equal(f.ledger.communityDeliveryStatus.retryAfterMs,1000);
+ await f.runtime.tick();await f.runtime.tick();assert.deepEqual(f.calls,[]);assert.equal(f.ledger.communityDeliveryCursors[f.mint],24);
+ f.pay=originalPay;const pending=f.runtime.tick();await flush();assert.deepEqual(f.calls,[24,25]);await f.finish(24);await f.finish(25);await pending;
+});
+
+test('expired community manifests reconcile saved signed leaves even when missed unsigned allocations remain',async()=>{
+ const f=fixture({wave:true});f.clock=201000;const leaf=f.record.manifest.leaves[0];
+ f.app.communityExecutions[`community:${f.mint}:${leaf.recipient}`]={signature:'original-pending',status:'verification-pending'};
+ const pending=f.runtime.tick();await flush();assert.deepEqual(f.calls,[0]);await f.finish(0);await pending;
+ assert.equal(f.ledger.communityDeliveryStatus.paid,1);assert.equal(f.ledger.communityDeliveryStatus.retryAfterMs,20000);
+});
+
+test('unsigned community submission priority still awaits one original recovery slot before the last fresh wave',async()=>{
+ const f=fixture({wave:true,recovery:true});f.ledger.communityDeliveryCursors={[f.mint]:24};
+ for(const leaf of f.record.manifest.leaves.slice(0,24))if(leaf.index!==10)
+  f.app.communityExecutions[`community:${f.mint}:${leaf.recipient}`]={signature:`saved-${leaf.index}`,status:'finalized',proof:{finalized:true}};
+ const pending=f.runtime.tick();await flush();assert.deepEqual(f.calls,[10]);assert.deepEqual(f.waves,[]);
+ await f.finish(10,'verification-pending');assert.deepEqual(f.waves,[[24,25]]);
+ await f.finish(24,'verification-pending');await f.finish(25,'verification-pending');await pending;assert.equal(f.calls.length,3);
+});
+
 test('common community wave failure or deadline crossing cannot dispatch individual payments',async()=>{
  const failed=fixture({wave:true});failed.createWave=async()=>{throw Error('upstream is unavailable');};
  await failed.runtime.tick();assert.deepEqual(failed.calls,[]);assert(failed.ledger.communityDeliveryStatus.retryAfterMs>=60000);

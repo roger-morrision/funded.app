@@ -22,7 +22,7 @@ async function unlandable(connection,row){
 // outcome can only rebroadcast those same bytes; a replacement is prepared only
 // after the saved blockhash is provably expired with no finalized receipt.
 export async function executeCommunityJournal({store,connection,key,intent,authority,prepare,prove,
-  now=()=>Date.now(),leaseMs=60000,reserveLamports=String(RESERVE),reconcileOnly=false,expiresAt}){
+  now=()=>Date.now(),leaseMs=60000,reserveLamports=String(RESERVE),reconcileOnly=false,deferFreshProof=false,expiresAt}){
   if(!/^community:[1-9A-HJ-NP-Za-km-z]{32,44}:(open|[1-9A-HJ-NP-Za-km-z]{32,44})$/.test(key)
     ||intent?.cluster!=='devnet'||!/^[a-f0-9]{64}$/.test(String(intent.approvedHash))
     ||intent.authority!==undefined&&intent.authority!==String(authority.publicKey)
@@ -46,7 +46,7 @@ export async function executeCommunityJournal({store,connection,key,intent,autho
     (state[BUCKET]||={})[key]=row;return{owned:true,row:snapshot(row)};
   }
   const acquired=lookupOnly()?acquire(await store.read()):await store.update(acquire);
-  let row=acquired.row;
+  let row=acquired.row,freshSigned=false;
   if(!row?.signature&&lookupOnly())return {status:reconcileOnly?'no-saved-signature':'expired',key};
   if(row.evidence!==undefined&&allocationAuditHash(row.evidence)!==row.evidenceHash)
     throw new Error('Saved community execution evidence changed.');
@@ -125,7 +125,7 @@ export async function executeCommunityJournal({store,connection,key,intent,autho
         blockhash:tx.message.recentBlockhash,lastValidBlockHeight:built.lastValidBlockHeight,
         preparedAt:new Date(now()).toISOString()};
     });
-    if(!saved)return{status:'preparation-superseded',key};row=snapshot(saved);savedSignature=true;
+    if(!saved)return{status:'preparation-superseded',key};row=snapshot(saved);savedSignature=true;freshSigned=true;
     }finally{if(!savedSignature)await budget.releaseUnsigned();}
   }
   // RPC, quoting and signing may have crossed the deadline since the first read.
@@ -140,6 +140,9 @@ export async function executeCommunityJournal({store,connection,key,intent,autho
     const sent=await connection.sendRawTransaction(Buffer.from(row.signedTransaction,'base64'),
       {skipPreflight:false,preflightCommitment:'confirmed',maxRetries:0});
     if(sent!==row.signature)throw new Error('RPC returned a different community signature.');
+    // An exact acknowledgement is submission evidence only. Keep the durable
+    // bytes and reservation until a later pass obtains the complete proof.
+    if(deferFreshProof===true&&freshSigned&&intent.action!=='open'&&!key.endsWith(':open'))return pending(row);
   }catch{
     // Even explicit RPC errors are reconciled, never assumed to mean no debit.
   }

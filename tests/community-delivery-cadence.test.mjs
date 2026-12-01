@@ -10,6 +10,7 @@ async function run(mode){
     manifest:{root:'root',expiresAt:mode==='expired'?99:200,leaves:Array.from({length:26},(_,index)=>({index,recipient:key(index+10),amount:'1'}))}};
   const ledger={communityDrops:{[mint]:record}},app={launches:{[mint]:{mint,onchainVerified:true,cluster:'devnet',communityAirdrop:{reservedTokens:1},
     pumpFeeRoute:{scope:'per-mint-v3',verified:true,programId,initialAuthority:String(authority.publicKey)}}}};
+  if(mode==='idle')app.communityExecutions=Object.fromEntries(record.manifest.leaves.map(leaf=>[`community:${mint}:${leaf.recipient}`,{signature:`paid-${leaf.index}`,status:'finalized',proof:{signature:`paid-${leaf.index}`,finalized:true,balanceDeltaVerified:true,slot:100}}]));
   if(mode==='opening-retry')app.communityExecutions={[`community:${mint}:open`]:{signature:'new-opening',status:'verification-pending'}};
   const worker=createCommunityDeliveryRuntime({store:{read:async()=>app},automaticRewardStore:{read:async()=>ledger,transaction:async change=>change(ledger)},
     solanaCluster:'devnet',connection:{},v3AuthorityKeypair:()=>authority,now:()=>clock,logger:{error:()=>{}},
@@ -29,7 +30,7 @@ async function run(mode){
   return{status:ledger.communityDeliveryStatus,pays};
 }
 test('productive active delivery pages keep the eight-leaf cap and continue after one second',async()=>{
-  for(const mode of ['paid','submitted','opening-pending','opening-opened']){
+  for(const mode of ['paid','submitted','opening-pending','opening-opened','unsigned-waiting']){
     const r=await run(mode);assert.equal(r.status.retryAfterMs,1000,mode);assert(r.pays<=8);
   }
 });

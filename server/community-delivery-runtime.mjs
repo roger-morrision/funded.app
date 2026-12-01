@@ -146,7 +146,14 @@ export function createCommunityDeliveryRuntime({store,automaticRewardStore,solan
           const cursor=Number(ledger.communityDeliveryCursors?.[launch.mint]||0)%Math.max(1,count);
           const recovery=await recoveryLeaf(record,attempt);
           let pageError=null;
+          const unsigned=leaf=>!attempt(leaf.recipient)?.signature
+            &&!completed.has([record.mint,record.manifest.root,record.openingSignature,leaf.index,leaf.recipient,leaf.amount].join(':'));
+          const unsignedLive=()=>!expired(record,now())&&record.manifest.leaves.some(unsigned);
+          // A signed attempt still needs proof, but must not delay the last
+          // never-submitted allocations inside their fixed eligibility window.
+          if(unsignedLive())progress(record);
           const eligible=leaf=>!stopped&&(!expired(record,now())||pendingSigned(attempt(leaf.recipient)))
+            &&(!unsignedLive()||unsigned(leaf))
             &&!completed.has([record.mint,record.manifest.root,record.openingSignature,leaf.index,leaf.recipient,leaf.amount].join(':'));
           const payLeaf=async(leaf,pay=entry=>delivery.pay(record,entry))=>{
             if(stopped)return false;

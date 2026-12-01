@@ -536,6 +536,10 @@
         "community delivery overlaps at most four fresh leaves within the eight-leaf page and counts only full proofs",
         "community pages prepare two fresh four-leaf waves without per-leaf fallback or early reuse of shared evidence",
         "community fresh wave batching preserves awaited recovery and seven remaining page slots",
+        "live community pages submit the last unsigned recipients without mixing earlier saved proof work into their wave",
+        "community cursor pages containing only signed rows keep one second cadence while unsigned leaves remain",
+        "expired community manifests reconcile saved signed leaves even when missed unsigned allocations remain",
+        "unsigned community submission priority still awaits one original recovery slot before the last fresh wave",
         "common community wave failure or deadline crossing cannot dispatch individual payments",
         "community saved-receipt recovery finishes before four fresh leaves and retains the eight-attempt cap",
         "community transport failure stops dispatch and drains every started leaf before releasing singleflight",
@@ -609,6 +613,17 @@
         "a subsequent recipient wave observes changed ProgramData and expiry instead of reusing prior claimability",
         "automatic recipient wave drains every started common proof read before surfacing a transport failure",
         "automatic recipient wave drains nested opening status RPCs after the parallel receipt read fails"
+      ]
+    },
+    {
+      "path": "tests/security/community-deferred-submission.test.mjs",
+      "requiredTests": [
+        "four actual community journals share only in-flight genesis and validity while keeping individual fee and balance RPCs",
+        "community guard coalescing clears settled successes and errors and never combines different blockhash parameters",
+        "deferred community proof applies only to newly acquired durable leaf signatures with exact successful acknowledgement",
+        "deferred community acknowledgements keep reservations until full proof and reconcile after expiry without another send",
+        "deferred community sends retain both reserve checks deadline checks and wrong-genesis rejection",
+        "a community preparation that loses its lease cannot defer or overwrite a replacement owners signature"
       ]
     }
   ]

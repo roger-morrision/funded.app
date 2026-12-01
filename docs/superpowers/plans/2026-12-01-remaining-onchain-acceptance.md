@@ -162,3 +162,47 @@ The next existing test launch is
 Again, one QA transaction request, zero message requests and exactly 36,124,193
 lamports of launch debit. Its immutable current-policy reserve is already funded;
 the full migration/delivery retest is pending pinned deployment.
+
+
+The fresh-wave retest on `fb9535d372a3aba68d7403d4c26e6644df467a65` improved to
+24/26 but still failed. Migration was slot 528304525/time 1796127898 in
+`28h9CNrsF2w7j1i5bATMKwJV6SMGWGg7jVv7JEBTcdwk5cHKrWpwjSnknjY7zMCHo3KvUUhPMiGYFteqjFwUmmcL`;
+immutable expiry 1796128198. Completion
+`AKcPEohQbanJmhNVYHsx6ZENuaYL4syDroy3eGSbEopb75iQnACK6Wedm2jqGPGaZujsuT54psPc2Nv1VVwjZYH`
+debited 860,466,870 lamports with the exact 8,519,425-lamport app fee.
+
+Independent finalized-bank and transaction proofs verify all 24 payments;
+indices 24 and 25 were never journaled/signed. Claimed base units were
+29,999,999,939,877; missed allocations totaled 60,114, plus 9 dust. The prior
+page finished at 12:29:45.585 UTC, just 12.415 seconds before expiry.
+No other pump-migration drops were live, so competing long-window manifests
+are not the cause. A separate-process read-only trace of the actual deployed
+common verifier took 2.309 seconds warm/2.861 cold; the live worker's remaining
+individual RPC work and queue contention still consumed its submission window.
+
+The next reviewed change defers only fresh, exact-acknowledged successful
+broadcast observation. It retains wire, reservation and pending status until
+full finalized transaction/PDA proof. Openings, saved signatures and errors
+retain immediate reconciliation. Simultaneous identical genesis/blockhash-
+validity reads may coalesce within a wave; balances, fees and account proofs
+remain independent. Fresh unsigned recipients take priority over cursor-wrapped
+saved proofs, while existing recovery priority and post-expiry proof remain.
+
+
+The narrow submission implementation passed 147 focused regressions and all
+377 security cases (354 required), without failures/skips. Independent review
+confirmed no financial blocker. Real SDK transport tests prove four journals
+make one simultaneous genesis/validity request each, while retaining four
+physical fee quotes and independent balance/CAS checks. Exact fresh-ACK tests
+retain wire and reservation with zero paid/finalized claims; default, opening,
+error, mismatch, saved-signature and expired recovery paths keep full proof.
+
+The next registered QA mint is
+`9NKzb2dNCn8Ghdjvt2gAXPAovDsNV1vJXFYrzhYqT4nc`, launch receipt
+`qYnq1GnWoVH6v2MvrH59XzjcM9GVbwJz9kiixY9WycpNqN8yggZXWMMMna7hayFkUVecmiRCwmc1CyV8VsRsMPk`.
+It used one transaction request, zero messages and 36,124,193 lamports. The
+current RICH revision 15 and exact ProgramData hash were independently checked
+after 8po. Authority balance was 9,125,842,478 lamports; even conservatively
+counting all 180 historical community rows at 10,100,000 lamports each leaves
+7,307,842,478 lamports, above the protected 3 SOL floor. The next full delivery
+and app journal/reservation reconciliation remain live acceptance gates.

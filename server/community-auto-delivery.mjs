@@ -5,6 +5,21 @@ import {executeCommunityJournal} from './community-execution-journal.mjs';
 import {verifyCommunityDelivery} from './community-delivery-proof.mjs';
 import {isDeepStrictEqual} from 'node:util';
 
+// One wave, pending requests only. Mutable financial reads are never shared.
+export function createCommunityWaveReadConnection(connection){
+  const inFlight=new Map();
+  return new Proxy(connection,{get(target,name){
+    const value=Reflect.get(target,name,target);
+    if(typeof value!=='function')return value;
+    if(!['getGenesisHash','isBlockhashValid'].includes(name))return value.bind(target);
+    return(...args)=>{
+      const key=JSON.stringify([name,args]);if(inFlight.has(key))return inFlight.get(key);
+      const pending=Promise.resolve().then(()=>value.apply(target,args));inFlight.set(key,pending);
+      const clear=()=>{if(inFlight.get(key)===pending)inFlight.delete(key);};pending.then(clear,clear);return pending;
+    };
+  }});
+}
+
 export function createCommunityAutoDelivery({connection,store,service,authority,programId,approvedHash,
   execute=executeCommunityJournal,verifyDelivery=verifyCommunityDelivery,now=Date.now}) {
   const payer=authority.publicKey;
@@ -24,12 +39,12 @@ export function createCommunityAutoDelivery({connection,store,service,authority,
   async function transaction(instructions,rentSizes){
     return assemble(instructions,await quote(rentSizes));
   }
-  function run(record,suffix,{prepare,prove,reconcileOnly=false}){
+  function run(record,suffix,{prepare,prove,reconcileOnly=false,deferFreshProof=false,executionConnection=connection}){
     if(record.snapshotBasis!=='pump-migration')throw new Error('Automatic delivery requires a real migration snapshot.');
     if(record.authority!==payer.toBase58()||record.programId!==programId)throw new Error('Community delivery authority differs from the saved manifest.');
-    return execute({store,connection,authority,key:`community:${record.mint}:${suffix}`,
+    return execute({store,connection:executionConnection,authority,key:`community:${record.mint}:${suffix}`,
       intent:{cluster:'devnet',approvedHash,programId,authority:payer.toBase58(),mint:record.mint,
-        root:record.manifest.root,snapshotHash:record.manifest.snapshotHash,action:suffix},prepare,prove,reconcileOnly,
+        root:record.manifest.root,snapshotHash:record.manifest.snapshotHash,action:suffix},prepare,prove,reconcileOnly,deferFreshProof,
       expiresAt:Number(record.manifest.expiresAt),now});
   }
   async function recoverableAttempt(record,action){
@@ -81,7 +96,7 @@ export function createCommunityAutoDelivery({connection,store,service,authority,
     const proof=await service.recipientProof({mint:record.mint,wallet:leaf.recipient,allowRecentProgramProof:false,forAutomaticDelivery:true});
     return payFromProof(record,leaf,proof);
   }
-  async function payFromProof(record,leaf,proof,quoted){
+  async function payFromProof(record,leaf,proof,quoted,{deferFreshProof=false,executionConnection=connection}={}){
     const reconcileOnly=proof.status==='claimed'||proof.status==='expired';
     if(proof.status!=='claimable'){
       if(!reconcileOnly||!await recoverableAttempt(record,leaf.recipient)){
@@ -91,7 +106,7 @@ export function createCommunityAutoDelivery({connection,store,service,authority,
     }
     const built=buildCommunityClaimInstruction({programId,authority:payer,mint:record.mint,tokenProgram:record.tokenProgram,
       manifest:record.manifest,recipient:leaf.recipient,payer,allowProgramRecipient:supportsProgramRecipients(record)});
-    return run(record,leaf.recipient,{reconcileOnly,prepare:async()=>{
+    return run(record,leaf.recipient,{reconcileOnly,deferFreshProof,executionConnection,prepare:async()=>{
       const ata=createAssociatedTokenAccountIdempotentInstruction(payer,new PublicKey(built.recipientToken),
         new PublicKey(leaf.recipient),new PublicKey(record.mint),new PublicKey(record.tokenProgram));
       return quoted?assemble([ata,built.instruction],quoted):transaction([ata,built.instruction],[512,92]);
@@ -116,6 +131,7 @@ export function createCommunityAutoDelivery({connection,store,service,authority,
         ||proof.drop!==bound.manifest.drop||proof.expiresAt!==bound.manifest.expiresAt))throw Error('Community wave proof differs from its immutable allocation.');
     }
     const quoted=!expired()&&fresh.some(leaf=>proofs.get(leaf.recipient)?.status==='claimable')?await quote([512,92]):null;
+    const waveConnection=createCommunityWaveReadConnection(connection);
     const consumed=new Set();
     // Only this closure can use the proof and quote. No externally supplied
     // proof/context is accepted, and no data escapes for reuse by another wave.
@@ -125,7 +141,7 @@ export function createCommunityAutoDelivery({connection,store,service,authority,
       consumed.add(leaf.recipient);
       if(saved.has(leaf.recipient))return pay(bound,actual);
       if(expired())return{status:'expired'};
-      return payFromProof(bound,actual,proofs.get(leaf.recipient),quoted);
+      return payFromProof(bound,actual,proofs.get(leaf.recipient),quoted,{deferFreshProof:true,executionConnection:waveConnection});
     };
   }
   return {open,pay,prepareWave};

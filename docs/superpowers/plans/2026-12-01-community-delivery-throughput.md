@@ -122,3 +122,39 @@ path, including second-wave freshness, mixed claimed recipients, corrupt
 common/leaf evidence, single-use binding, recovery, expiry and full drain.
 Complete security inventory, independent review, deployment and genuine live
 full-recipient acceptance remain separate release gates.
+
+
+## Narrow fresh-submission follow-up after 24/26 delivery
+
+The 8po wave run reached 24/26 actual finalized recipient PDAs. Its last two
+allocations never obtained a journal before expiry; neither deadline nor frozen
+manifest was changed. The remaining follow-up reduces duplicate guard RPCs and
+moves full proof off only the acknowledged fresh-submission critical path.
+
+Each fresh wave shares only pending genesis and identical blockhash-validity
+requests. Successes and failures are evicted on settlement, and every new wave
+owns a new scope. Fee, payer balance, account, program and proof reads are not
+cached by this wrapper. Individual journals validate each actual guard result.
+
+A journal may defer its immediate proof only when this invocation acquired,
+signed and durably saved a new leaf transaction, then received its exact expected
+signature from submission. It returns verification-pending, retains raw bytes
+and its reservation, and reports no paid/finalized result. Openings, prior
+signatures, failed sends and signature mismatches keep immediate reconciliation.
+Later full transaction/PDA proof remains mandatory before finalization or budget
+release, including after expiry. Both reserve and all deadline checks remain.
+
+While live unsigned allocations remain, fresh waves exclude older signed proof
+work after the one awaited original recovery slot. Cursor pages that contain
+only signed rows still advance within the eight-slot cap and retry in one
+second. Expired passes can reconcile saved signed attempts despite any missed
+unsigned leaves.
+
+Verification: 147 focused community tests passed. The real SDK/mock physical
+transport regression runs four real journals through an atomic store and valid
+signatures: one genesis and one validity RPC, four individual fees, at least
+eight balance RPCs, four submissions and zero immediate proof RPCs. It also
+checks durable reservations, exact-byte replay, after-expiry full proof, failed
+send/mismatch/open/default behavior, reserve/deadline guards and lost ownership.
+Complete security, release review and genuine full-recipient acceptance remain
+separate root release gates. No chain action is part of these tests.
