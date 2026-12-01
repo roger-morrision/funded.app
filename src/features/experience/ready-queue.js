@@ -33,7 +33,9 @@ export function initializeReadyQueue(root, app, onSelect = () => {}) {
   programs.append(link('X claims', '#payments/x'), link('Referrals', '#referrals'), link('Token airdrops', '#airdrops'));
   summary.append(scope, status, cards, total, waiting, connect,
     el('p', 'Counts are loaded records, not balances. Creator approvals can fund other recipients. Token amounts remain in Airdrops.', 'reward-dashboard-note'), programs, cutoffNote);
-  root.querySelector('header')?.after(summary);
+  const details = el('details', null, 'history-status-details');
+  details.append(el('summary', 'Reward status and payment details'), summary);
+  root.querySelector('.financial-list-footer')?.after(details);
   const guide = root.querySelector('.financial-help');
   for (const node of root.querySelectorAll(':scope > .flow-stages, :scope > .flow-note')) guide?.append(node);
   return (rows, { checking = false, missing = [], cutoff = null, selected = 'all', range = {} } = {}) => {
@@ -50,7 +52,7 @@ export function initializeReadyQueue(root, app, onSelect = () => {}) {
     status.textContent = result.state === 'disconnected' ? 'Connect your wallet to check its reward records.'
       : result.state === 'checking' ? 'Checking this wallet’s records…'
       : result.state === 'partial' ? 'Some sources are unavailable. Counts with + are incomplete; unavailable does not mean zero.'
-      : 'Select a status to filter the records below. X claims and referrals are checked in their own pages.';
+      : 'Filter wallet records by status. X account payments and referrals have separate histories.';
     connect.hidden = Boolean(wallet);
     for (const [key, { button, value, title }] of controls) {
       value.textContent = result.count(key); button.disabled = !wallet || checking;

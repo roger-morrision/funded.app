@@ -1,6 +1,7 @@
 import { asyncRegion } from '../shared/async-region.js';
 import { transactionProgress } from '../experience/transaction-progress-view.js';
 import { loadTokenArtwork } from '../shared/token-artwork.js';
+import { syncXAccountPresentation } from './x-account-view.js';
 export async function loadXIdentity({
   renderXClaimSummary,
   syncXClaimFlow,
@@ -16,7 +17,7 @@ export async function loadXIdentity({
   if (!button || !status) return;
   try {
     const result = await apiRequest('/api/x/me');
-    if (!result.available) { void restoreWalletFavorites({ force: true }).then(restored => { if (!restored) void watchlistSync.setIdentity(undefined); }); status.textContent = 'X sign-in is temporarily unavailable. Please try again later.'; button.disabled = true; button.dataset.connected = 'false'; renderXClaimSummary(null);syncXClaimFlow(); return; }
+    if (!result.available) { void restoreWalletFavorites({ force: true }).then(restored => { if (!restored) void watchlistSync.setIdentity(undefined); }); status.textContent = 'X sign-in is temporarily unavailable. Please try again later.'; button.disabled = true; button.dataset.connected = 'false';button.textContent='Sign in with X'; renderXClaimSummary(null);syncXClaimFlow(); return; }
     if (result.data?.authenticated) {
       button.disabled = false;
       const user = result.data.user;
@@ -42,7 +43,8 @@ export async function loadXIdentity({
       renderXClaimSummary(null);
       resetSolClaimStatus();
     }
-  } catch (error) { void restoreWalletFavorites({ force: true }).then(restored => { if (!restored) void watchlistSync.setIdentity(undefined); }); status.textContent = error.message || 'X identity status is unavailable.'; renderXClaimSummary(null);syncXClaimFlow(); }
+  } catch (error) { button.dataset.connected='false';button.disabled=true;button.textContent='Sign in with X';void restoreWalletFavorites({ force: true }).then(restored => { if (!restored) void watchlistSync.setIdentity(undefined); }); status.textContent = error.message || 'X identity status is unavailable.'; renderXClaimSummary(null);syncXClaimFlow(); }
+  finally { syncXAccountPresentation(document); }
 }
 
 export async function refreshXClaims({
@@ -102,7 +104,7 @@ export async function refreshXClaims({
       row.append(state,copy);
       row.dataset.claimSummary=`${amount.textContent} from ${coinLabel}`;
       if(claim.canPrepare){
-        const select=document.createElement('button');select.type='button';select.textContent='Select reward';
+        const select=document.createElement('button');select.type='button';select.className='secondary-button';select.textContent='Select reward';
         select.addEventListener('click',()=>{
           const id=document.querySelector('#sol-claim-id');if(id)id.value=claim.id;
           updateClaimBindingReview();resetSolClaimStatus();

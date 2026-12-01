@@ -19,7 +19,14 @@ export function initializePaymentHistoryControls({ document, renderHistory, refr
   }
   const syncChips=mountFilterChips(toolbar,[['search','Search',''],['type','Type','all'],['from','From',''],['to','To',''],['sort','Sort','newest']]
     .map(([id,label,empty])=>({control:document.querySelector(`#payment-history-${id}`),label,empty})),{reset:()=>document.querySelector('#payment-history-clear')?.click()});
-  const drawer=mountMobileFilterDrawer(toolbar,{title:'Payment history filters',items:['type','from','to','sort'].map(id=>document.querySelector('#payment-history-'+id)?.closest('label')).concat(document.querySelector('#payment-history-clear')),fields:['type','from','to','sort'].map(id=>({control:document.querySelector('#payment-history-'+id),empty:id==='type'?'all':id==='sort'?'newest':''}))});
+  const items=['type','from','to','sort'].map(id=>document.querySelector('#payment-history-'+id)?.closest('label')).concat(document.querySelector('#payment-history-clear')).filter(Boolean);
+  if(toolbar){
+    const advanced=document.createElement('details');advanced.className='history-advanced public-history-advanced';
+    const summary=document.createElement('summary');summary.textContent='Filters and sorting';
+    const fields=document.createElement('div');fields.className='history-advanced-fields';fields.append(...items);
+    advanced.append(summary,fields);toolbar.append(advanced);
+  }
+  const drawer=mountMobileFilterDrawer(toolbar,{title:'Payment history filters',items,fields:['type','from','to','sort'].map(id=>({control:document.querySelector('#payment-history-'+id),empty:id==='type'?'all':id==='sort'?'newest':''}))});
   const sync=()=>{syncChips();drawer.sync();};
   document.querySelector('#payment-history-filters')?.addEventListener('change', event => {
     // Input already commits search edits. A blur change must not replace the

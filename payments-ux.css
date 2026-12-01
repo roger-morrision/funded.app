@@ -18,14 +18,13 @@ body.page-route-payments #payments #reward-portfolio.reward-no-wallet .reward-po
 #payments #rewards-funded .funded-holder-token-rewards{margin-top:14px;border-color:#394961;background:#151e2e}
 #payments #rewards-funded .funded-holder-token-rewards>small{display:none}
 @media(max-width:760px){#payments #rewards-funded .reward-section-intro{padding:17px}}
-#payments .x-claim-panel{padding:28px!important;border-color:#46546e;border-radius:14px;background:linear-gradient(160deg,#171d30,#131a29 35%,#111925)}
+#payments .x-claim-panel{padding:28px;border-color:#46546e;border-radius:14px;background:linear-gradient(160deg,#171d30,#131a29 35%,#111925)}
 #payments .x-claim-heading{margin-bottom:22px}
 #payments .x-claim-heading .eyebrow{margin-bottom:7px;color:#f3bf71}
 #payments .x-claim-heading h2{margin:0 0 8px;color:#f9f6ef;font-size:clamp(1.45rem,2.5vw,2rem);letter-spacing:-.03em}
 #payments .x-claim-heading p:last-child{max-width:680px;color:#b7c5d8;font-size:13px}
 #payments .x-claim-dashboard{grid-template-columns:1.35fr repeat(3,minmax(0,1fr));gap:10px;margin-bottom:10px}
 #payments .x-claim-dashboard article{padding:16px;border-color:#34425a;border-radius:10px;background:#172237}
-#payments .x-claim-dashboard article:first-child{border-color:#ae7e42;background:linear-gradient(120deg,#40301d,#28273a)}
 #payments .x-claim-dashboard article:nth-child(2),#payments .x-claim-dashboard article:nth-child(3){border-color:#34425a;background:#172237}
 #payments .x-claim-dashboard article>span{color:#c1cddd;font-size:11px}
 #payments .x-claim-dashboard article:first-child>span{color:#ffdc9e}
@@ -88,7 +87,7 @@ body.page-route-payments #payments #reward-portfolio.reward-no-wallet .reward-po
 #payments #reward-discovery>header p:not(.eyebrow){max-width:620px;color:#afbed0}
 #payments #reward-discovery>small{display:block;margin-top:16px;color:#aab9ca}
 @media(max-width:900px){#payments .x-claim-dashboard{grid-template-columns:repeat(2,minmax(0,1fr))}#payments #reward-portfolio .reward-portfolio-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:760px){.payments-paths{grid-template-columns:1fr}.payments-path{align-items:center;padding:13px 15px}.payments-intro{flex-direction:column;gap:10px}.payments-intro .data-badge{margin:0}#payments .x-claim-panel{padding:20px!important}#payments .x-claim-steps{grid-template-columns:repeat(2,minmax(0,1fr))}#payments .x-claim-identity{align-items:stretch;flex-direction:column}#payments .x-claim-identity button{width:100%}}
+@media(max-width:760px){.payments-paths{grid-template-columns:1fr}.payments-path{align-items:center;padding:13px 15px}.payments-intro{flex-direction:column;gap:10px}.payments-intro .data-badge{margin:0}#payments .x-claim-panel{padding:20px}#payments .x-claim-steps{grid-template-columns:repeat(2,minmax(0,1fr))}#payments .x-claim-identity{align-items:stretch;flex-direction:column}#payments .x-claim-identity button{width:100%}}
 @media(max-width:500px){.page-route-payments #payments.x-claim-page{padding-top:20px}.payments-intro h1{font-size:1.8rem}#payments .x-claim-dashboard{gap:7px}#payments .x-claim-dashboard article{padding:12px}#payments .x-claim-dashboard article>strong,#payments .x-claim-dashboard article:first-child>strong{font-size:15px}#payments .x-claim-steps li{min-height:47px}#payments .x-claim-section{padding:15px}#payments .x-claim-reward{align-items:flex-start}#payments .x-claim-reward-copy{min-width:calc(100% - 111px)}#payments .x-claim-reward .secondary-button{width:100%}#payments #reward-portfolio .reward-portfolio-summary{grid-template-columns:1fr}}
 
 /* Personal status and upcoming eligibility belong ahead of the program directory. */

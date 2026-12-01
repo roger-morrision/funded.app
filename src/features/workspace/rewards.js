@@ -7,7 +7,7 @@ export function rewards() {
   const x = node('div'); x.id = 'rewards-x';
   while(root.firstChild) x.append(root.firstChild);
   const overview = node('div'); overview.id = 'rewards-overview';
-  overview.innerHTML = `<div class="workspace-page-header rewards-page-header"><div class="rewards-title-row"><h1>Rewards</h1><a class="rewards-help-link" href="#docs/reward-actions">How rewards work</a></div><p>Claim what you have earned and see every payment.</p></div>
+  overview.innerHTML = `<div class="workspace-page-header rewards-page-header"><div class="rewards-title-row"><h1>Rewards</h1><a class="rewards-help-link" href="#docs/reward-actions">How rewards work</a></div><p>Your earnings, available claims and verified payments.</p><div class="rewards-connections" aria-label="Connected reward accounts"><a href="#profile" data-rewards-wallet-status>Wallet not connected</a><a href="#payments/x" data-rewards-x-status>X not connected</a></div></div>
     <section class="reward-upcoming" aria-labelledby="reward-upcoming-title"><header><p class="eyebrow">Plan ahead</p><h2 id="reward-upcoming-title">How to qualify</h2></header><div class="reward-upcoming-grid">
       <article><span>SOL · COIN HOLDERS</span><h3>Hold through the cutoff</h3><ul><li>Choose a coin that shares fees with holders.</li><li>Hold through its displayed hourly cutoff.</li><li>Eligible wallets receive SOL automatically.</li><li>Small pools carry forward to a later payout.</li></ul><button type="button" data-reward-open="holder">View holder rewards →</button></article>
       <article><span>LAUNCHED COIN TOKENS · $RICH HOLDERS</span><h3>Airdrops at migration</h3><ul><li>Hold $RICH until the coin migrates.</li><li>At least 3% of supply is reserved for eligible holders.</li><li>Your share depends on your $RICH holdings.</li><li>Tokens arrive automatically after checks. No claim needed.</li></ul><a href="#airdrops">View airdrops →</a></article>
@@ -19,6 +19,9 @@ export function rewards() {
     const bottom=nav?.getClientRects().length?Math.min(innerHeight,nav.getBoundingClientRect().top):innerHeight;
     if(rect.bottom+8>bottom)window.scrollBy({top:Math.ceil(rect.bottom+12-bottom),behavior:'instant'});
   });
+  const qualification = node('details', 'reward-qualification');
+  qualification.append(node('summary', '', 'How to qualify for rewards'), overview.querySelector('.reward-upcoming'));
+  overview.append(qualification);
   // The wallet prompt lives once, in the earnings card; panels don't repeat it.
   const creator = node('div'); creator.id = 'rewards-creator';
   creator.innerHTML = '<div class="reward-section-intro"><p class="eyebrow">Your launches</p><h2>Creator rewards</h2><p>Earn your saved share of creator fees. Review available claims and confirmed SOL payments.</p></div><div class="reward-creator-gate"><div class="reward-creator-actions"><a class="secondary-button" href="#my-launches">Open Portfolio →</a></div></div>';
@@ -35,7 +38,9 @@ export function rewards() {
   if(fundedDirectory){
     fundedDirectory.querySelector('header h3').textContent = 'Planned token airdrops';
     fundedDirectory.querySelector('header p').textContent = 'Connect your wallet on Airdrops to check whether you qualify.';
-    holder.append(fundedDirectory);
+    const directory = node('details', 'reward-discovery-disclosure');
+    directory.append(node('summary', '', 'Explore planned token airdrops'), fundedDirectory);
+    holder.append(directory);
   }
   const holderIntro = automatic?.querySelector('.auto-rewards-intro');
   if(holderIntro)holderIntro.textContent = 'Eligible holders receive SOL automatically. No claim needed.';
@@ -71,14 +76,16 @@ export function rewards() {
   const row = (key, title, note, panel) => {
     const details = node('details', 'earnings-row'); details.id = `rewards-row-${key}`; details.dataset.rewardRow = key;
     const summary = node('summary');
-    summary.append(node('strong', '', title), node('small', '', note), node('span', 'earnings-row-action', 'Open'));
+    const action = node('span', 'earnings-row-action', 'View details');
+    summary.append(node('strong', '', title), node('small', '', note), action);
+    details.addEventListener('toggle', () => { action.textContent = details.open ? 'Hide details' : 'View details'; });
     details.append(summary, panel); rows.append(details);
   };
   row('creator', 'Creator fees', 'Your saved share of creator fees · claim', creator);
   row('x', 'X account rewards', 'Rewards linked to your X account · claim', x);
   row('holder', 'Holder rewards', 'SOL to coin holders and $RICH airdrops · automatic', holder);
   const referral = node('a', 'earnings-row earnings-row-link'); referral.href = '#referrals';
-  referral.append(node('strong', '', 'Referral rewards'), node('small', '', 'From creators you invited · claim on Referrals'), node('span', 'earnings-row-action', 'Open →'));
+  referral.append(node('strong', '', 'Referral rewards'), node('small', '', 'From creators you invited'), node('span', 'earnings-row-action', 'View referrals ↗'));
   rows.append(referral);
   overview.append(rows);
   root.append(overview,history);
@@ -107,6 +114,7 @@ export function rewards() {
     else if (location.hash==='#payments/holders') openRow('holder', true);
     else if (location.hash==='#payments/creator') openRow('creator', true);
     else if (location.hash==='#payments/x') openRow('x', true);
+    else if (location.hash==='#funded-holder-token-rewards') { openRow('holder'); const directory=$('#funded-holder-token-rewards')?.closest('details'); if(directory)directory.open=true; }
   };
   window.addEventListener('funded:route-change',syncHistoryRoute);
   window.addEventListener('hashchange',syncHistoryRoute);

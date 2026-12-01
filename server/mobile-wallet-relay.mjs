@@ -1,3 +1,4 @@
+import { renderClaimSignerPage as signerPage } from "./claim-signer-page.mjs";
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -134,19 +135,6 @@ const TRADE_SIGNATURE_ERRORS = Object.freeze({
   'wallet-signature-invalid':'The connected wallet signature did not verify. Nothing was submitted.',
   'other-signature-invalid':'The returned transaction has an invalid or missing additional signature. Nothing was submitted.',
 });
-
-function signerPage(id) {
-  const nonce = randomBytes(18).toString('base64');
-  const html = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sign richpad.fun claim</title><style>body{font:16px system-ui;max-width:34rem;margin:3rem auto;padding:0 1.25rem;background:#15121f;color:#fff}button{font:inherit;padding:.9rem 1.2rem;border:0;border-radius:.7rem;background:#b4a3ff;color:#171125}code{overflow-wrap:anywhere}p{line-height:1.5;color:#d4cce5}</style><h1>Sign your Solana claim</h1><p>This page asks Phantom to sign the exact claim message. The richpad.fun desktop tab will receive the result.</p><p>Expected wallet: <code id="wallet">Loading…</code></p><p>Message: <code id="message">Loading…</code></p><button id="sign" disabled>Connect and sign in Phantom</button><p id="status" role="status">Loading request…</p><script nonce="${nonce}">
-const id='${id}';
-const status=document.querySelector('#status');
-const button=document.querySelector('#sign');
-let request;
-fetch('/api/mobile-wallet/sign-request/'+id,{cache:'no-store'}).then(async response=>{if(!response.ok)throw new Error('Signing request expired. Start again on the desktop.');request=await response.json();document.querySelector('#wallet').textContent=request.publicKey;document.querySelector('#message').textContent=request.message;button.disabled=false;status.textContent='Review the wallet and message, then tap Connect and sign.'}).catch(error=>status.textContent=error.message);
-button.addEventListener('click',async()=>{button.disabled=true;try{const provider=window.phantom?.solana||window.solana;if(!provider?.signMessage)throw new Error('Open this page inside Phantom on your phone.');const connected=await provider.connect();const address=String(connected?.publicKey||provider.publicKey||'');if(address!==request.publicKey)throw new Error('Wrong wallet selected. Switch Phantom to '+request.publicKey+' and try again.');status.textContent='Approve the message in Phantom…';const signed=await provider.signMessage(new TextEncoder().encode(request.message),'utf8');const bytes=signed.signature||signed;if(!bytes||bytes.length!==64)throw new Error('Phantom did not return a valid signature.');const signature= btoa(Array.from(bytes,byte=>String.fromCharCode(byte)).join(''));const response=await fetch('/api/mobile-wallet/sign/'+id,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({signature})});if(!response.ok)throw new Error((await response.json()).error||'Could not send the signature to the desktop.');status.textContent='Signature received. Return to the richpad.fun desktop tab.'}catch(error){status.textContent=error.message||'Signing failed.';button.disabled=false}});
-  </script></html>`;
-  return { html, nonce };
-}
 
 // Shown on the phone after Phantom approves a connection. If the desktop asks
 // for a sign-in right away, this page opens it in Phantom: no second scan.
