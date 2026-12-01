@@ -69,7 +69,7 @@ export function mountExternalTokenMode(app, document = globalThis.document) {
   const richMint = () => app.PROTOCOL_FUNDED_MINT || app.fundedMint || app.richMint || '';
   const reset = () => {
     active = null; applied = null; details = null; enrichedFor = null; load++;
-    document.body.classList.remove('coin-external');
+    document.body.classList.remove('coin-external', 'coin-pump-market');
     panel.hidden = true; panel.replaceChildren(); tradeNote.hidden = true; tradeNote.replaceChildren();
   };
   const setText = (selector, value) => { const node = document.querySelector(selector); if (node && value != null) node.textContent = value; };
@@ -188,6 +188,9 @@ export function mountExternalTokenMode(app, document = globalThis.document) {
     if (details) applyIdentity();
     if (isExternalToken({ launch: facts.launch, market: detail.market, mint, richMint: richMint() })) void activate(mint);
     else if (active) reset();
+    // Registry membership controls app rewards, not whether a confirmed Pump
+    // curve or migrated pool can use the existing native trade quote flow.
+    document.body.classList.toggle('coin-pump-market', detail.market?.complete === false || detail.market?.migrated === true);
   });
   globalThis.addEventListener?.('funded:route-change', () => { if (!location.pathname.startsWith('/token/')) reset(); });
   // Later refreshes rewrite header numbers from the Pump curve snapshot ($—); restore DEX values.
