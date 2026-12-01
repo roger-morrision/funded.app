@@ -506,6 +506,17 @@
         "public standard receipt packet {\"paired\":true} includes 56-byte wallet allowance",
         "public standard receipt packet {\"paired\":true,\"promotion\":true} includes 56-byte wallet allowance"
       ]
+    },
+    {
+      "path": "tests/security/developer-auto-release.test.mjs",
+      "requiredTests": [
+        "automatic developer release preserves more than 3 SOL after fee and destination rent",
+        "unknown automatic release outcomes reuse durable bytes and never prepare or sign a replacement",
+        "pending automatic release rechecks the 3 SOL reserve before rebroadcasting saved bytes",
+        "saved automatic release intent cannot change the original creator or allocation",
+        "automatic worker waits for finalized unlock and releases only to the original creator without creator approval",
+        "unsupported historical escrow configurations cannot starve a current eligible lock"
+      ]
     }
   ]
 }

@@ -12,6 +12,9 @@ program branch, not the app branch, to reproduce this executable.
 Build: Agave 4.1.0, platform-tools v1.54, SBF architecture v0,
 `--features devnet-v3-program,configurable-rich-assets --locked`, release opt=z,
 strip=true, default workspace LTO/overflow/codegen settings.
+Set `FUNDED_DEVNET_PROGRAM_ID=9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf`
+when building. The program upgrade transaction is
+`671ZcmWtYwRqcACrZtrp2vMEdFznxXdPaDQ5FNzNDCtToeYMLZ5FoSkViH8UGKFT7BWGMTZWf1F5X76NPtaXvmB6`.
 
 - ELF: 1,251,280 bytes; SHA256 `ade10dbf3446fe3ee3713e00b57562a630ec5cf5dffcc2d98495e98b29c4a684`.
 - Finalized ProgramData SHA256: `8620382101dbb144a0cc5f3af1ce5c7f861f3766b8a75a127010b6444c3c9fc0`.

@@ -6,7 +6,7 @@ import { signTransaction } from './transaction-signing.mjs';
 
 const BUCKET='developerTokenReleases';
 const clone=value=>structuredClone(value);
-const MAX_FEE=100000,MAX_RENT=10000000,RESERVE=100000000,DAILY_BUDGET=20000000;
+const MAX_FEE=100000,MAX_RENT=10000000,RESERVE=3000000000,DAILY_BUDGET=20000000;
 // Journal before sending. Unknown outcomes only rebroadcast the same bytes.
 export async function executeDeveloperRelease({store,connection,authority,intent,prepare,prove,now=Date.now}) {
   if(intent.cluster!=='devnet'||await connection.getGenesisHash()!=='EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG'
@@ -53,7 +53,7 @@ export async function executeDeveloperRelease({store,connection,authority,intent
       ||built.rentLamports<0||built.rentLamports>MAX_RENT)throw Error('Unbounded developer release transaction.');
     const [fee,balance,valid]=await Promise.all([connection.getFeeForMessage(tx.message,'confirmed'),connection.getBalance(authority.publicKey,'finalized'),connection.isBlockhashValid(tx.message.recentBlockhash,'finalized')]);
     if(!valid.value||!Number.isSafeInteger(fee.value)||fee.value<0||fee.value>MAX_FEE
-      ||!Number.isSafeInteger(balance)||balance-fee.value-built.rentLamports<RESERVE)throw Error('Developer release payer budget unavailable.');
+      ||!Number.isSafeInteger(balance)||balance-fee.value-built.rentLamports<=RESERVE)throw Error('Developer release payer budget unavailable.');
     await signTransaction(tx,[authority]);
     active={...row,status:'pending',signature:bs58.encode(tx.signatures[0]),signedTransaction:Buffer.from(tx.serialize()).toString('base64'),
       blockhash:tx.message.recentBlockhash,lastValidBlockHeight:built.lastValidBlockHeight,reservedLamports:fee.value+built.rentLamports,preparedAt:now()};
@@ -65,6 +65,9 @@ export async function executeDeveloperRelease({store,connection,authority,intent
     });
     if(!saved)return {status:'superseded'};
   }
+  const available=await connection.getBalance(authority.publicKey,'finalized');
+  if(!Number.isSafeInteger(available)||!Number.isSafeInteger(active.reservedLamports)||active.reservedLamports<0
+    ||active.reservedLamports>MAX_FEE+MAX_RENT||available-active.reservedLamports<=RESERVE)throw Error('Developer release payer budget unavailable.');
   try{await connection.sendRawTransaction(Buffer.from(active.signedTransaction,'base64'),{skipPreflight:false,preflightCommitment:'confirmed',maxRetries:0});}catch{/* Reconcile receipt identity. */}
   return await reconcile(active)||{status:'pending',signature:active.signature};
 }

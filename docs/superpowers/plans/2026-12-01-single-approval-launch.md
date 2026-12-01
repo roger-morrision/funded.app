@@ -16,11 +16,14 @@
 
 ## Tasks
 
-- [ ] 1. Add fail-first JS codec/packet and Rust decoder/rollback tests; implement additive `launch_atomic_v1` and shared codec without changing existing layouts.
-- [ ] 2. Add fail-first authorization tests; implement mint-signed preparatory metadata and finalized atomic intent proof; preserve legacy signature verification and expand inner-instruction receipt proof where needed.
-- [ ] 3. Add fail-first client tests; integrate mint metadata signer, intent hash, one transaction, atomic promotion/developer escrow, and no-message registration behind capability gating.
-- [ ] 4. Build program and image, run focused then complete security tests; update CCE index if available, independently review and fix important findings.
-- [ ] 5. Freeze exact source/image/ELF evidence; upgrade Devnet with authority reserve and existing-state checks; perform bounded real QA tests using existing in-app wallets; deploy verified Devnet capability and confirm richpad.fun unchanged.
+- [x] 1. Add fail-first JS codec/packet and Rust decoder/rollback tests; implement additive `launch_atomic_v1` and shared codec without changing existing layouts.
+- [x] 2. Add fail-first authorization tests; implement mint-signed preparatory metadata and finalized atomic intent proof; preserve legacy signature verification and expand inner-instruction receipt proof where needed.
+- [x] 3. Add fail-first client tests; integrate mint metadata signer, intent hash, one transaction, atomic promotion/developer escrow, and no-message registration behind capability gating.
+- [x] 4. Build program and image, run focused then complete security tests; update CCE index if available, independently review and fix important findings.
+- [x] 5. Freeze exact source/image/ELF evidence; upgrade Devnet with authority reserve and existing-state checks; perform bounded real QA tests using existing in-app wallets; deploy verified Devnet capability and confirm richpad.fun unchanged.
+
+Live evidence: [results](2026-12-01-single-approval-live-results.md). CCE was
+unavailable in this environment; targeted repository reads were used instead.
 
 ## Review focus
 
