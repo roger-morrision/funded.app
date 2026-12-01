@@ -642,7 +642,8 @@
       "path": "tests/security/combined-wallet-auth-gates.test.mjs",
       "requiredTests": [
         "combined authentication is non-program identity while Mainnet financial writes remain blocked",
-        "actual private API gateway admits combined sign-in only with origin-bound valid proof"
+        "actual private API gateway admits combined sign-in only with origin-bound valid proof",
+        "PostgreSQL auth allowlist accepts the combined challenge namespace"
       ]
     },
     {

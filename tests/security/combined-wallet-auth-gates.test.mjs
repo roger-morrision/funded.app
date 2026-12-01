@@ -1,3 +1,4 @@
+import {readFile} from 'node:fs/promises';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import nacl from 'tweetnacl';
@@ -34,4 +35,12 @@ test('actual private API gateway admits combined sign-in only with origin-bound 
   const replay=await post(paths[1],proof);assert.equal(replay.status,401);assert.deepEqual(replay.cookies,[]);
   const privateResult=await post('/api/private-gateway-probe',{});assert.equal(privateResult.status,401);assert.equal(privateResult.body.error,'API authorization required.');
   assert.equal(fixture.financialRpc,0);
+});
+
+test('PostgreSQL auth allowlist accepts the combined challenge namespace',async()=>{
+  const schema=await readFile(new URL('../../db/schema.sql',import.meta.url),'utf8');
+  const rule=schema.match(/ADD CONSTRAINT auth_records_kind_check\s+CHECK \(kind IN \(([^)]+)\)/)?.[1];
+  assert.ok(rule,'authentication namespace constraint must remain explicit');
+  const accepted=[...rule.matchAll(/'([^']+)'/g)].map(m=>m[1]);
+  for(const kind of ['session','oauth','referral-challenge','referral-session','referral-combined-challenge'])assert.ok(accepted.includes(kind),`${kind} must be accepted by deployed PostgreSQL`);
 });
