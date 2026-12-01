@@ -1,0 +1,61 @@
+---
+name: funded-ui-consistency
+description: Use when creating, changing, or reviewing UI in the funded.app / richpad.fun repository, including page sections, tabs, dashboard metrics, token cards, lists, wallet views, Rewards, colors, spacing, or responsive states.
+---
+
+# Funded UI Consistency
+
+Keep the app's approved gold hierarchy and framed token surfaces consistent across routes and tabs. Existing CSS contains conflicting older designs; copying the nearest rule is not evidence that it matches the current design.
+
+Apply only inside this application. Resolve repository paths from the root containing `src/app/page-routes.js` and `styles/clarity.css`. A request for one page does not authorize repainting unrelated pages, signing transactions, or deploying.
+
+## Approved visual contract
+
+| Role | Use |
+| --- | --- |
+| Page/section headings, key balance and reward metrics, payout amounts, active tab text/underline, important links | Gold: `var(--cp-accent)`; use the existing page accent alias where available, such as `--reward-accent`. Do not turn these all white during a cleanup. |
+| Main action button | Existing `--fv-accent` fill and dark readable text. Keep secondary actions outlined. |
+| Body text and ordinary values | `--fv-text`; descriptions and secondary labels use `--fv-text-muted` / `--fv-text-subtle`. Avoid coloring every word gold. |
+| Gains, buys, success / losses, sells, errors | Preserve `--fv-success` / `--fv-danger` and their existing meaning. Gold does not replace directional or error colors. |
+| Token card or individual payout card | Visible 1px frame using `--cp-line-strong` or the matching shared border token, an existing surface token, and `--ds-radius` / `--token-card-radius` (8px). Keep logo, identity, amount and actions aligned. |
+| Dense token list | Match the existing list variant: one visible outer frame with row separators, or individually framed rows. Do not leave token/payment entries floating without a visible boundary. |
+| Typography | UI font for labels; `--fv-font-data` and tabular numerals for amounts. Preserve exact displayed SOL precision. |
+| Spacing and interaction | Reuse `--fv-space-*` and existing component spacing. New or touched actions use 44px targets. Retain a documented shared compact desktop variant only with a usable 44px touch layout. Preserve keyboard focus and visible selected states. |
+
+Unknown amounts remain unavailable, and partial coverage stays explicit. Do not convert missing values to zero, mix receiving wallets or X-account scopes, or recolor an unavailable state to imply success.
+
+Do not wrap numbers mid-value with `overflow-wrap:anywhere`, truncate an exact amount, or hide a unit to fit a phone. Reflow the row, reduce the data font within the readable existing scale, or stack the amount. An exceptional value that still cannot fit may scroll inside its own labelled amount field, with the full value accessible; never introduce page-wide overflow or an ellipsis instead of the amount.
+
+The current Rewards page (`#rewards`) is the approved reference for gold dashboard/payout values and individually bordered payment cards. Use Home/Explore and Portfolio/Wallet as layout references for their grid/list variants, not as authority to restore legacy white key metrics. The visual contract above takes precedence over conflicting old CSS comments.
+
+## Find the owning component and final styles
+
+Read only the relevant sources:
+
+- Tokens: `styles/clarity.css`; shared component dimensions: `styles/design-system.css`.
+- Gold workspace tokens and shared surfaces: `styles/pages/clean-pages.css`.
+- Global cascade overrides: `styles/calm-ui.css`, `styles/consistency.css`, `styles/pages/workspace-polish.css`, and the stylesheet order in `index.html`.
+- Grid token cards: `styles/home/token-cards.css` and the current Home/Explore card renderer. Portfolio/favorite cards: `styles/experience/token-cards.css`.
+- Rewards: `styles/pages/rewards-workspace.css`, `src/features/workspace/rewards.js`, and `src/features/rewards/`.
+- Portfolio/Wallet: `portfolio-dashboard.css`, `styles/pages/wallet-profile.css`, and `src/features/portfolio/`.
+- Route inventory and public aliases: `src/app/page-routes.js`; also include dynamic token and public wallet routes when affected.
+
+Prefer the existing component renderer and shared tokens over a parallel card design or page-specific colors. Scope a local correction to its owner. For a shared change, check its consumers on other pages before editing the shared rule.
+
+Some later rules use `#main-content#main-content` or important declarations. Check computed styles in the actual built app; a gold declaration in an earlier stylesheet can still render white. Fix the responsible rule or scoped token rather than accumulating important declarations. Preserve the CSS budget.
+
+## Verify the rendered contract
+
+For each affected component, compare it with the same component on at least one established page at the same viewport. For shared CSS, use the route inventory to inspect every affected page and its relevant tabs/sections, including the expanded state. Do not claim app-wide consistency from one Rewards screenshot.
+
+Check at 320, 390, 900 and 1280px as appropriate to the changed layout:
+
+- Computed foreground colors of headings, metric/payout numbers, active tabs and semantic statuses; card border width/color/style, surface and radius.
+- Grid/list variants, long token names, missing artwork, large values and tiny SOL amounts. The last card must retain its full frame when cards are individually bordered.
+- Connected/disconnected, loaded/loading, empty/unavailable and wallet/account change states. Keep uncertainty and receipt/claim status visible.
+- Mouse and keyboard access to token links, copy/Explorer actions, filters, disclosures and tabs. Preserve existing DOM IDs, listeners, focus, deep links and lazy-mounted controls.
+- No page overflow, inaccessible amounts or obscured focus at narrow widths. Recheck at increased text size when typography changes.
+
+Run the focused existing browser regressions for the affected flow, then `node scripts/verify-css-budget.mjs` and the production build for source changes. Use `node node_modules/vite/bin/vite.js build` if the shell lacks npm. Broaden checks when behavior or shared consumers changed; do not create tests that only match CSS source wording.
+
+Report which pages/states were actually checked and any remaining gaps. Show a useful preview for visual changes. Keep commits and deployment within the user's requested scope.
