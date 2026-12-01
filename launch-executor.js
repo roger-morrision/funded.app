@@ -2,6 +2,7 @@ import bs58 from 'bs58';
 import { Buffer } from 'buffer';
 import { PublicKey, VersionedTransaction } from '@solana/web3.js';
 import nacl from 'tweetnacl';
+import {classifyLaunchMessageChange} from './launch-message-diagnostics.js';
 
 // Never retry a send automatically: a timeout may hide a successful broadcast.
 export async function executeLaunchPlan({connection,provider,payer,mint,plan,onEvent=()=>{},assertWalletCurrent=()=>{},beforeBroadcast=()=>{}}) {
@@ -43,8 +44,15 @@ export async function executeLaunchPlan({connection,provider,payer,mint,plan,onE
       let raw, decoded;
       try { raw=Buffer.from(signed.serialize({requireAllSignatures:false,verifySignatures:false}));decoded=VersionedTransaction.deserialize(raw); }
       catch { throw new Error('Wallet returned an invalid signed launch transaction. Nothing was submitted.'); }
-      if(!Buffer.from(decoded.message.serialize()).equals(reviewedMessage))
-        throw new Error('Wallet changed the reviewed launch transaction. Nothing was submitted.');
+      if(!Buffer.from(decoded.message.serialize()).equals(reviewedMessage)){
+        const changes=classifyLaunchMessageChange(reviewedMessage,decoded.message.serialize());
+        const details=[changes.blockhashChanged?'blockhash changed':null,
+          changes.computeBudgetPrefixAdded?'network fee instructions added':null,
+          changes.businessInstructionsChanged?'launch instructions changed':null,
+          changes.addressTableLookupsChanged?'account lookup table changed':null,
+          changes.versionChanged?'transaction format changed':null].filter(Boolean).join('; ')||'message bytes changed';
+        throw Object.assign(new Error(`Wallet changed the reviewed launch transaction (${details}). Nothing was submitted.`),{launchMessageChanges:changes});
+      }
       if(!decoded.message.staticAccountKeys[0].equals(payer)
         ||!nacl.sign.detached.verify(reviewedMessage,decoded.signatures[0],payer.toBytes()))
         throw new Error('Launch transaction has an invalid wallet signature. Nothing was submitted.');

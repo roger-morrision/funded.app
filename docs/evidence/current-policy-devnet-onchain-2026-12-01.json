@@ -1,10 +1,24 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-01T04:01:48.869Z",
+  "generatedAt": "2026-12-01T06:41:24.072Z",
   "cluster": "devnet",
   "genesisHash": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
   "programId": "9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf",
-  "scope": "Current immutable agency revision4 policy with genuine local Devnet execution; historical legacy-policy evidence remains separate.",
+  "scope": "Current immutable agency revision4 policy with genuine local and funded.vip Devnet execution; historical legacy-policy evidence remains separate. Base flow completion does not certify all-recipient airdrop delivery or X replay.",
+  "additionalAcceptance": {
+    "fullRecipientAirdrop": {
+      "checkedAt": "2026-12-01T06:14:07.027Z",
+      "passed": false,
+      "finalizedPaidRecipients": 25,
+      "expectedRecipients": 26,
+      "claimedBaseUnits": "29999999962242",
+      "totalBaseUnits": "30000000000000",
+      "remainingBaseUnits": "37758",
+      "expiresAt": 1796105568,
+      "cutoffPreserved": true
+    },
+    "xReplayVerified": false
+  },
   "historicalEvidence": "docs/evidence/local-devnet-onchain-2026-12-01.json",
   "policy": {
     "revision": "4",
@@ -60,14 +74,13 @@
     "networkCallsPerformedByWriter": 0,
     "proofBasis": "Local durable app verification records plus optional root batch-finality verification. A helper outcome or VM success alone does not make a chain flow pass.",
     "batchFinalityLoaded": true,
-    "batchCheckedAt": "2026-12-01T04:01:48.773Z",
+    "batchCheckedAt": "2026-12-01T06:41:23.987Z",
     "vmTestsExcludedFromChainPassCounts": true
   },
   "flowSummary": {
     "total": 25,
-    "passed": 24,
-    "pending": 1,
-    "overall": "incomplete"
+    "passed": 25,
+    "overall": "all25flows-finalized"
   },
   "flows": [
     {
@@ -940,6 +953,18 @@
           "balanceDeltaVerified": true
         },
         {
+          "signature": "GUdHZuqoufg9PArtBR1XBWwdNV1kbCpYn3syr2BpviSAzkHpAj167cruEDg8MGFJ1exQsrfGc7kwFcL6i2BpfFh",
+          "evidenceSource": "store.communityExecutions.payment",
+          "slot": 528178236,
+          "finalized": true,
+          "independentFinalityVerified": true,
+          "activeRouterProgramDataHashAtSlot": "092a58ef3288dd1294802c496757a794684bc76f5a65d1ad91cd80fee0b08e80",
+          "recipient": "9Vei31sPasy9nDrEZWCAhXtKXD1Y9cv6vASL5VKQbMW1",
+          "payment": "EAZapY9WB7iyKpqwpKfAdki9kBffbCk1ogDGZ9cjtvV7",
+          "amount": "30057",
+          "balanceDeltaVerified": true
+        },
+        {
           "signature": "CBoBtjXtMPWy6s86a8YKD4L8n3d8KDgP62jTAqCobd2K19equxukGGQV3CnLjBGYabTQwc3GyVtWm3RsFagCz49",
           "evidenceSource": "store.communityExecutions.payment",
           "slot": 528168019,
@@ -1186,7 +1211,7 @@
           "expiresAt": 1796097532,
           "windowExpired": true,
           "expectedRecipients": 26,
-          "verifiedRecipients": 12,
+          "verifiedRecipients": 13,
           "completeManifestDelivery": false,
           "manifestRoot": "fbe521f02c834a6c0f84e2d03ec0dd744d9bb63229fde267a938bd797135d1e1",
           "snapshotHash": "96235278fffbe0ad3d51687a9e84666955ac9461f8ea45794d0cb99527dc22dc"
@@ -1216,14 +1241,33 @@
           "snapshotHash": "b57f67193c614f0f15f3ce4053710b8b3825a7ca13903a5d88b9cfb5bb8ecde4"
         }
       ],
-      "verifiedRecipientPayments": 27,
+      "verifiedRecipientPayments": 28,
       "coverageNote": "A successful recipient payment tests the delivery flow; this does not claim every manifest recipient was paid."
     },
     {
       "flow": "x-recipient-payout",
-      "status": "pending",
-      "reason": "A live linked X session and finalized recipient payment proof remain required.",
-      "receipts": []
+      "status": "passed",
+      "receipts": [
+        {
+          "signature": "5uX4Sxs96cuVk3eqz14B9eoGG6oLic5cvYYWWuAWrqhEUmaXNykTgfPyFKJymfj9gi5qYpYkjhGycSLo2PsBFhwa",
+          "evidenceSource": "tmp/onchain-current-policy/live-john-browser-x-claim.json",
+          "slot": 528218135,
+          "finalized": true,
+          "independentFinalityVerified": true,
+          "activeRouterProgramDataHashAtSlot": "092a58ef3288dd1294802c496757a794684bc76f5a65d1ad91cd80fee0b08e80",
+          "mint": "2GUQGEfrZj8Q6Y74A7RhFLJxxQxCeVrFjpbqqtJ96LLe",
+          "recipient": "CZSLsFEzBCEDtdh17s9UfUKpupD6u5BMxQex8aKJdHu6",
+          "feePayer": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+          "payment": "HrQ45cDoLwHY3rXhD7cs41JMCYoQebDZEcz83zJ33YTM",
+          "amount": "202878",
+          "amountReceived": "202878",
+          "amountLamports": "202878",
+          "feeLamports": 5000,
+          "balanceDeltaVerified": true
+        }
+      ],
+      "realJohnOAuthVerified": true,
+      "replayVerified": false
     },
     {
       "flow": "admin-operations-withdrawal",
@@ -1558,6 +1602,7 @@
     "5qey8dZ4ZcnfDQbw4XXnp4s41DdpoGL7tkeQW1YHTDxfzst7XhZpdNJgjzshpWZPDu8fyLw7dwmne3fEjBAx1Wwg",
     "5rQZNiv7qZ6TLA47pnaZERFS61GzPdffJwGKHpbNPMVjnjPX8GyYu5sRkn66isG3cFG47QjzwZwFjmfnxLfhVC3f",
     "5u94XYHkGPUhDCP192Ko1yYHySGEuBj9m7Wo3nFng3cf7vwcMPMFojjzZBgigMeUG7KSC32TM9RoxzR4hmvRbrFD",
+    "5uX4Sxs96cuVk3eqz14B9eoGG6oLic5cvYYWWuAWrqhEUmaXNykTgfPyFKJymfj9gi5qYpYkjhGycSLo2PsBFhwa",
     "5wSt3vqSUPemPuNyvwVa4MqYd9bPNd95SSUkESAQJ9nTdg99J3Nh61sCenJu94tnQ3HkoLrdqmBrgVvKCNugkuiD",
     "5x9KK6NAtXAhJSJ8CR4L5mhtoMzHA2g1rYa97aGxyqTpAnkBYvFYGJDsvHZv9nv36TkoMgZXBAurbyZoaG1S3Ren",
     "5zLoMZRi72nEhxNWLHtroQKfa9Am6Rr7Hg5GoQomzhjJKtjd98Nao3PAyXFds459oFM5zxwdNSLg83YrK7jCiXE7",
@@ -1567,6 +1612,7 @@
     "AnFSqbfH41YwUPimyisvf7dwHUN5JEwAoFudRw3WihsqBA9KgEGYetvyWqgcscRPC4dYW1mRMZ5LvSEQpuXSnmp",
     "AwQPbqyNtUPs8K4g2eD8JasnV59mY5fcBbrs32oQ2ufRGnxhxvm1iwoxTd919FDWmN2hq3hNVk6SzpTVr6Msd7n",
     "CBoBtjXtMPWy6s86a8YKD4L8n3d8KDgP62jTAqCobd2K19equxukGGQV3CnLjBGYabTQwc3GyVtWm3RsFagCz49",
+    "GUdHZuqoufg9PArtBR1XBWwdNV1kbCpYn3syr2BpviSAzkHpAj167cruEDg8MGFJ1exQsrfGc7kwFcL6i2BpfFh",
     "Kd1ghHC9pYdAvLSZ83ARWnpzWLQEFMJstkp8nnbFfVXxgpGFJpLjvhRa9sz7qiMH3EwmG9k9GPJeZm2pvYUc8fn",
     "NeRGzZQx6Fu4AQr5gBuriiGZA7G7zcqcSf9CuC2XNyuhUsbeUepS8uxyABRrwuPWsDLQC43zyRudPNdQxVE1QQ3",
     "RJu9e1CsGPngi71zStvJtpcsRnLZUK59eaQYjS2q5FCzHcxjtDMGVzLgfQBsoE4rJj7BHth7BVxTEHVBgjWMxnk",
@@ -1657,6 +1703,7 @@
     "5qey8dZ4ZcnfDQbw4XXnp4s41DdpoGL7tkeQW1YHTDxfzst7XhZpdNJgjzshpWZPDu8fyLw7dwmne3fEjBAx1Wwg",
     "5rQZNiv7qZ6TLA47pnaZERFS61GzPdffJwGKHpbNPMVjnjPX8GyYu5sRkn66isG3cFG47QjzwZwFjmfnxLfhVC3f",
     "5u94XYHkGPUhDCP192Ko1yYHySGEuBj9m7Wo3nFng3cf7vwcMPMFojjzZBgigMeUG7KSC32TM9RoxzR4hmvRbrFD",
+    "5uX4Sxs96cuVk3eqz14B9eoGG6oLic5cvYYWWuAWrqhEUmaXNykTgfPyFKJymfj9gi5qYpYkjhGycSLo2PsBFhwa",
     "5wSt3vqSUPemPuNyvwVa4MqYd9bPNd95SSUkESAQJ9nTdg99J3Nh61sCenJu94tnQ3HkoLrdqmBrgVvKCNugkuiD",
     "5x9KK6NAtXAhJSJ8CR4L5mhtoMzHA2g1rYa97aGxyqTpAnkBYvFYGJDsvHZv9nv36TkoMgZXBAurbyZoaG1S3Ren",
     "5zLoMZRi72nEhxNWLHtroQKfa9Am6Rr7Hg5GoQomzhjJKtjd98Nao3PAyXFds459oFM5zxwdNSLg83YrK7jCiXE7",
@@ -1666,6 +1713,7 @@
     "AnFSqbfH41YwUPimyisvf7dwHUN5JEwAoFudRw3WihsqBA9KgEGYetvyWqgcscRPC4dYW1mRMZ5LvSEQpuXSnmp",
     "AwQPbqyNtUPs8K4g2eD8JasnV59mY5fcBbrs32oQ2ufRGnxhxvm1iwoxTd919FDWmN2hq3hNVk6SzpTVr6Msd7n",
     "CBoBtjXtMPWy6s86a8YKD4L8n3d8KDgP62jTAqCobd2K19equxukGGQV3CnLjBGYabTQwc3GyVtWm3RsFagCz49",
+    "GUdHZuqoufg9PArtBR1XBWwdNV1kbCpYn3syr2BpviSAzkHpAj167cruEDg8MGFJ1exQsrfGc7kwFcL6i2BpfFh",
     "Kd1ghHC9pYdAvLSZ83ARWnpzWLQEFMJstkp8nnbFfVXxgpGFJpLjvhRa9sz7qiMH3EwmG9k9GPJeZm2pvYUc8fn",
     "NeRGzZQx6Fu4AQr5gBuriiGZA7G7zcqcSf9CuC2XNyuhUsbeUepS8uxyABRrwuPWsDLQC43zyRudPNdQxVE1QQ3",
     "RJu9e1CsGPngi71zStvJtpcsRnLZUK59eaQYjS2q5FCzHcxjtDMGVzLgfQBsoE4rJj7BHth7BVxTEHVBgjWMxnk",
@@ -2849,6 +2897,35 @@
       "payment": "4GETsi3be4JTRtjoXchUNknfrPFhY6f1PZTxFw7PdV2m",
       "amount": "29671277",
       "balanceDeltaVerified": true
+    },
+    {
+      "signature": "GUdHZuqoufg9PArtBR1XBWwdNV1kbCpYn3syr2BpviSAzkHpAj167cruEDg8MGFJ1exQsrfGc7kwFcL6i2BpfFh",
+      "evidenceSource": "store.communityExecutions.payment",
+      "slot": 528178236,
+      "finalized": true,
+      "independentFinalityVerified": true,
+      "activeRouterProgramDataHashAtSlot": "092a58ef3288dd1294802c496757a794684bc76f5a65d1ad91cd80fee0b08e80",
+      "recipient": "9Vei31sPasy9nDrEZWCAhXtKXD1Y9cv6vASL5VKQbMW1",
+      "payment": "EAZapY9WB7iyKpqwpKfAdki9kBffbCk1ogDGZ9cjtvV7",
+      "amount": "30057",
+      "balanceDeltaVerified": true
+    },
+    {
+      "signature": "5uX4Sxs96cuVk3eqz14B9eoGG6oLic5cvYYWWuAWrqhEUmaXNykTgfPyFKJymfj9gi5qYpYkjhGycSLo2PsBFhwa",
+      "evidenceSource": "tmp/onchain-current-policy/live-john-browser-x-claim.json",
+      "slot": 528218135,
+      "finalized": true,
+      "independentFinalityVerified": true,
+      "activeRouterProgramDataHashAtSlot": "092a58ef3288dd1294802c496757a794684bc76f5a65d1ad91cd80fee0b08e80",
+      "mint": "2GUQGEfrZj8Q6Y74A7RhFLJxxQxCeVrFjpbqqtJ96LLe",
+      "recipient": "CZSLsFEzBCEDtdh17s9UfUKpupD6u5BMxQex8aKJdHu6",
+      "feePayer": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+      "payment": "HrQ45cDoLwHY3rXhD7cs41JMCYoQebDZEcz83zJ33YTM",
+      "amount": "202878",
+      "amountReceived": "202878",
+      "amountLamports": "202878",
+      "feeLamports": 5000,
+      "balanceDeltaVerified": true
     }
   ],
   "sources": [
@@ -2910,6 +2987,14 @@
     },
     {
       "path": "tmp/onchain-current-policy/x-financial-test-report.json",
+      "present": true
+    },
+    {
+      "path": "tmp/onchain-current-policy/live-john-browser-x-claim.json",
+      "present": true
+    },
+    {
+      "path": "tmp/onchain-current-policy/funded-vip-community-full-delivery-LB6rNw4sDAvb8CqbSywzncMWudNz4p3bYVjcmHEQx6N.json",
       "present": true
     },
     {

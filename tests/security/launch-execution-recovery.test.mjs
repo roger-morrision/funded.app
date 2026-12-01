@@ -127,7 +127,13 @@ test('launch executor rejects wallet message substitution in both wire formats',
     f.provider.signTransaction=async tx=>{const signed=await original(tx);
       if(versioned)signed.message.recentBlockhash=SystemProgram.programId.toBase58();else signed.recentBlockhash=SystemProgram.programId.toBase58();
       return {serialize:()=>signed.serialize({requireAllSignatures:false,verifySignatures:false})};};
-    await assert.rejects(f.run(),/Wallet changed/);assert.equal(f.sends,0);
+    await assert.rejects(f.run(),error=>{
+      assert.match(error.message,/Wallet changed/);
+      assert.match(error.message,/blockhash changed/);
+      assert.equal(error.cause?.launchMessageChanges?.blockhashChanged,true);
+      assert.equal(error.cause?.launchMessageChanges?.businessInstructionsChanged,false);
+      return true;
+    });assert.equal(f.sends,0);
   }
 });
 

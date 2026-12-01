@@ -12,6 +12,7 @@ import { TRADE_QUOTE_TTL_MS, TRADE_QUOTE_REFRESH_MS, TRADE_SIGNING_REFRESH_AFTER
 import { tradeTokenSymbol } from '../../../trade-quote-display.js';
 import { serverCoinIdentity } from '../../features/coin/server-identity.js';
 import {buildRichTradeTransaction} from '../../features/trade/lazy-trading.js';
+const offeredBuyCalls = new Set();
 // Dependencies and mutable application state are read live through appState.
 export function createTradeExecutionController(appState) {
   let retryInputKey='', quoteSeen=false;
@@ -295,6 +296,7 @@ export function createTradeExecutionController(appState) {
     if (!pending) return;
     const session = appState.captureWalletSession();
     if (!session || session.address !== pending.walletAddress) return;
+    const visibleMint = appState.getCoinMintAddress();
     const verificationKey=`${pending.walletAddress}:${pending.signature}`;
     if(verificationInFlight.has(verificationKey))return;
     verificationInFlight.add(verificationKey);
@@ -318,6 +320,19 @@ export function createTradeExecutionController(appState) {
         wallet:pending.walletAddress, mint:pending.mint, side:pending.side, signature:pending.signature });
       if(evidence.receiptVerified){
         pending.broadcastUncertain=false;pending.progress='indexing';recordTradeRecovery({...pending,broadcastUncertain:false,progress:'indexing'});
+        // The finalized wallet balance change proves this purchase even while
+        // the independent trade-history index is still catching up.
+        const offerKey = `${pending.walletAddress}:${pending.mint}:${pending.signature}`;
+        if (pending.side === 'buy' && !offeredBuyCalls.has(offerKey)
+          && appState.getCoinMintAddress() === visibleMint) {
+          offeredBuyCalls.add(offerKey);
+          void import('../../features/callouts/post-buy-call.js').then(module => {
+            if (!appState.isWalletSessionCurrent(session) || appState.getCoinMintAddress() !== visibleMint) {
+              offeredBuyCalls.delete(offerKey);return;
+            }
+            module.showPostBuyCall({ mint:pending.mint, symbol:pending.symbol, app:appState });
+          }).catch(() => { offeredBuyCalls.delete(offerKey); });
+        }
         if (appState.tradeInputs().mint === pending.mint) {
           appState.setTradeStatus('Trade finalized and balance change verified. Preparing the next quote.');
           if (!appState.tradeActionBusy) { appState.invalidateTradePreview(); appState.queueTradeQuote(0); }
@@ -353,9 +368,6 @@ export function createTradeExecutionController(appState) {
       }
       if (appState.getCoinMintAddress() === pending.mint) void appState.loadCoinOnChain(pending.mint);
       appState.showToast(`${pending.side === 'buy' ? 'Buy' : 'Sell'} verified on Solana`);
-      // Offer to call the coin right after a verified buy.
-      if (pending.side === 'buy') void import('../../features/callouts/post-buy-call.js')
-        .then(module => module.showPostBuyCall({ mint:pending.mint, symbol:pending.symbol, app:appState })).catch(() => {});
       appState.refreshWalletInfo();
       void appState.refreshPortfolioHoldings();
     } catch {
