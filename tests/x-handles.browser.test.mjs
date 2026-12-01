@@ -8,17 +8,25 @@ const shell=await readFile(new URL('../index.html',import.meta.url),'utf8');
 const styles=[...shell.matchAll(/<link[^>]*rel="stylesheet"[^>]*>/g)].map(m=>m[0]).join('\n');
 const bundles=new Map();
 async function setup(width=1280,full=false){
- const browser=await chromium.launch(),page=await browser.newPage({viewport:{width,height:900}});
+ const browser=await chromium.launch(),page=await browser.newPage({viewport:{width,height:900},isMobile:width<520,hasTouch:width<520});
  await page.route('**/*',async route=>{
   const path=new URL(route.request().url()).pathname;
   if(['/creator-support-ui.js','/src/features/workspace/navigation.js','/src/features/experience/preference-transfer.js'].includes(path)){
    if(!bundles.has(path))bundles.set(path,build({entryPoints:[new URL('..'+path,import.meta.url).pathname.replace(/^\/([A-Za-z]:)/,'$1')],bundle:true,write:false,format:'esm',platform:'browser',loader:{'.css':'empty'},define:{'import.meta.env':'{}'},logLevel:'silent'}).then(r=>r.outputFiles[0].text));
    return route.fulfill({contentType:'text/javascript',body:await bundles.get(path)});
   }
-  if(path==='/')return route.fulfill({contentType:'text/html',body:`<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">${styles}</head>${full?shell.slice(shell.indexOf('<body'),shell.lastIndexOf('</body>')+7).replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,''):`<body class="page-route product-experience-style"><main id="main-content" class="main-content"><div id="fixture"></div></main></body>`}</html>`});
+  if(path==='/')return route.fulfill({contentType:'text/html',body:`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${styles}</head>${full?shell.slice(shell.indexOf('<body'),shell.lastIndexOf('</body>')+7).replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,''):`<body class="page-route product-experience-style"><main id="main-content" class="main-content"><div id="fixture"></div></main></body>`}</html>`});
   try{const source=await readFile(new URL('..'+path,import.meta.url),'utf8');return route.fulfill({contentType:path.endsWith('.css')?'text/css':'text/javascript',body:source.replaceAll('import.meta.env.','({}).').replace(/^import ['"][^'"]+\.css['"];\r?$/gm,'')});}catch{return route.fulfill({status:404,body:''});}
  });
  await page.goto('http://handles.test/');return {browser,page};
+}
+
+async function expectHandleLinks(page){
+ const violations=await page.locator('.x-handle').evaluateAll(nodes=>nodes.flatMap(node=>{
+  const link=node.closest('a'),expected=`https://x.com/${node.textContent.slice(1)}`;
+  return link?.href===expected&&link.target==='_blank'&&link.relList.contains('noopener')&&link.relList.contains('noreferrer')&&!link.parentElement.closest('a')?[]:[node.outerHTML];
+ }));
+ assert.deepEqual(violations,[],'All displayed handle identities must have safe X profile hyperlinks');
 }
 
 test('populated token fee routes use the shared gold handle without changing text or accessibility',async()=>{
@@ -30,7 +38,10 @@ test('populated token fee routes use the shared gold handle without changing tex
   });
   await expect(page.locator('.home-launch-fee-route .x-handle')).toHaveText('@Gold_Creator');
   await expect(page.locator('.x-handle')).toHaveCSS('color','rgb(245, 196, 81)');
+  await expect(page.locator('a.x-handle')).toHaveAttribute('href','https://x.com/Gold_Creator');
+  await expect(page.locator('a.x-handle')).toHaveAttribute('target','_blank');
   await expect(page.locator('.home-launch-fee-route')).toHaveAttribute('aria-label','Trading fees: Creator 40% · Holders 20% · @Gold_Creator 20% · Platform & rewards 20%');
+  await expectHandleLinks(page);
  }finally{await browser.close();}
 });
 
@@ -51,6 +62,7 @@ test('launch preview and account preference messages keep identity styling throu
   await page.evaluate(()=>{window.fixtureUser='Next_Account';});
   await page.evaluate(()=>[...document.querySelectorAll('button')].find(n=>n.textContent==='Load from X account').click());
   await expect(page.locator('#preference-transfer .x-handle')).toHaveText('@Next_Account');
+  await expectHandleLinks(page);
  }finally{await browser.close();}
 });
 
@@ -66,9 +78,12 @@ for(const width of [390,1280])test(`creator directory, profile, management and s
   await page.evaluate(async()=>{location.hash='#creators';await import('/creator-support-ui.js');});
   await expect(page.locator('.creator-card .x-handle')).toHaveText('@Gold_Creator');
   await expect(page.locator('.creator-card .x-handle')).toHaveCSS('color','rgb(245, 196, 81)');
+  await expectHandleLinks(page);
+  await expect(page.locator('.creator-card h2 a')).toHaveAttribute('href','/creator/x/123');
   await page.evaluate(()=>{location.hash='#creator/123';});
   await expect(page.locator('.creator-hero .x-handle')).toHaveText('@Gold_Creator');
   await expect(page.locator('.creator-hero .x-handle')).toHaveCSS('color','rgb(245, 196, 81)');
+  await expectHandleLinks(page);
   await page.evaluate(()=>{location.hash='#creator-settings';});
   await expect(page.locator('.creator-settings-page h1 .x-handle')).toHaveText('@Gold_Creator');
   await expect(page.locator('.creator-settings-page h1 .x-handle')).toHaveCSS('color','rgb(245, 196, 81)');
@@ -79,6 +94,24 @@ for(const width of [390,1280])test(`creator directory, profile, management and s
   assert.equal(await page.locator('#header-search-results .header-search-identity small').evaluate(n=>n.scrollWidth<=n.clientWidth),true,'The creator handle must be readable without clipping');
   assert.deepEqual(errors,[]);
   await page.screenshot({path:`tmp/x-handle-search-${width}.png`});
+  await expect(page.locator('#header-search-results')).toHaveAttribute('role','list');
+  await expect(page.locator('#header-search-input')).not.toHaveAttribute('role','combobox');
+  const handleLink=page.locator('#header-search-results a.x-handle');
+  await page.locator('#header-search-input').focus();
+  await page.keyboard.press('Tab');await page.keyboard.press('Tab');await page.keyboard.press('Tab');
+  await expect(handleLink).toBeFocused();
+  await expect(handleLink).toHaveCSS('outline-style','solid');
+  if(width<520)assert.ok((await handleLink.boundingBox()).height>=44);
+  await page.context().route('https://x.com/**',route=>route.fulfill({contentType:'text/html',body:'X profile fixture'}));
+  const opened=page.waitForEvent('popup');await handleLink.press('Enter');
+  const popup=await opened;await popup.waitForLoadState();assert.equal(popup.url(),'https://x.com/Gold_Creator');await popup.close();
+  await expect(page.locator('#header-search-dialog')).toHaveJSProperty('open',true);
+  await expectHandleLinks(page);
+  await page.locator('#header-search-input').focus();await page.locator('#header-search-input').press('ArrowDown');
+  await expect(page.locator('#header-search-help')).toContainText('Selected Creator.');
+  await page.locator('#header-search-input').press('Enter');
+  await expect(page).toHaveURL('http://handles.test/creator/x/123');
+  await expectHandleLinks(page);
  }finally{await browser.close();}
 });
 
@@ -99,6 +132,7 @@ test('trade-sharing identity is gold while the exact signing statement stays unc
   for(const selector of ['#public-share-statement .x-handle','#public-share-permission .x-handle'])await expect(page.locator(selector)).toHaveCSS('color','rgb(245, 196, 81)');
   assert.equal(await page.locator('#public-share-statement').textContent(),await page.evaluate(()=>window.exactStatement));
   await expect(page.locator('#public-share-sign')).toBeDisabled();
+  await expectHandleLinks(page);
  }finally{await browser.close();}
 });
 
@@ -142,5 +176,6 @@ for(const width of [320,390,900,1280])test(`gold identities survive real card/re
   await page.evaluate(()=>window.renderHandles('@Next_Account'));
   await expect(page.locator('#launch-status')).toHaveText('Recipient: @Next_Account\nReceipt');
   for(const parent of ['#coin-fee-route-value','.home-reward-snapshot','#explore-payout-stats','.recipients-panel','#payment-list','#launch-status'])await expect(page.locator(`${parent} .x-handle`)).toHaveText('@Next_Account');
+  await expectHandleLinks(page);
  }finally{await browser.close();}
 });

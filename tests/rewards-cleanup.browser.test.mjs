@@ -56,6 +56,7 @@ test('runtime metric formatting preserves gold Rewards values and account action
   for(const selector of ['#x-claim-unclaimed-value','#x-claim-pending-value','#x-claim-claimed-value'])await expect.poll(()=>visibleColor(selector)).toBe(gold);
   for(const selector of ['#x-identity-status .x-account-handle','.x-account-menu > summary','.x-claim-available .async-region-status button'])await expect.poll(()=>visibleColor(selector)).toBe(gold);
   await expect(page.locator('#x-identity-status')).toHaveText('Connected as @reviewer');
+  await expect(page.locator('#x-identity-status a.x-handle')).toHaveAttribute('href','https://x.com/reviewer');
   await page.locator('.x-account-menu > summary').click();
   await expect.poll(()=>visibleColor('[data-x-account-actions] #x-sign-in')).toBe(gold);
   await page.locator('.x-claim-available .async-region-status button').click();

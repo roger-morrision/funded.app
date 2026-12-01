@@ -191,7 +191,7 @@ export function renderExplorePayoutStats(
           : card.top ? 'No verified fee payout yet'
             : `${group.payoutCount} finalized payment${group.payoutCount === 1 ? '' : 's'}`;
     const detailMarkup = profile
-      ? `<a href="${escapeHtml(profile)}" target="_blank" rel="noopener noreferrer">${xHandleTextMarkup(detail, leader.handle)} ↗</a>`
+      ? `<a class="x-handle-link" href="${escapeHtml(profile)}" target="_blank" rel="noopener noreferrer">${xHandleTextMarkup(detail, leader.handle, { linked:false })} ↗</a>`
       : `<small>${escapeHtml(detail)}</small>`;
     return `<article data-state="${group?.status || 'loading'}"><span>${escapeHtml(card.label)}</span><strong>${escapeHtml(value)}</strong>${detailMarkup}${group?.status === 'partial' ? `<em${group.reason ? ` title="${escapeHtml(group.reason)}"` : ''}>Partial coverage</em>` : ''}</article>`;
   }).join('');

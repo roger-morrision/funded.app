@@ -14,7 +14,7 @@ body .header-search-field input { flex: 1; width: 100%; min-width: 0; height: 46
 .header-search-results-head span { color: #65747c; }
 .header-search-results { max-height: min(46vh, 390px); overflow-y: auto; border-top: 1px solid #29343a; padding-bottom: 4px; scroll-padding-block: 4px; }
 .header-search-result { display: flex; align-items: center; justify-content: space-between; gap: 18px; min-height: 64px; padding: 10px 8px; border-bottom: 1px solid #273138; color: #e6e9ed; text-decoration: none; }
-.header-search-result:hover, .header-search-result[aria-selected="true"] { background: #111b2e; outline: 1px solid #9a6d36; outline-offset: -1px; }
+.header-search-result:hover, .header-search-result[data-selected="true"] { background: #111b2e; outline: 1px solid #9a6d36; outline-offset: -1px; }
 html body.product-experience-style #header-search-dialog { border-radius: 8px; border-color: var(--line); }
 html body.product-experience-style #header-search-dialog .header-search-panel { padding: 16px; }
 html body.product-experience-style #header-search-dialog .header-search-field { border-color: var(--line); border-radius: 8px; background: var(--panel-2); }

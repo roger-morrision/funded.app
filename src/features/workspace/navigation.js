@@ -1,4 +1,4 @@
-import { setXHandleText } from '../shared/x-handles.js';
+import { setXHandleText, xProfileHref } from '../shared/x-handles.js';
 import { $$, $, node } from './dom.js';
 import { icon } from '../../../ui-icons.js';
 import { isDevnetImageUri } from '../../../devnet-metadata.js';
@@ -57,7 +57,7 @@ export function navigation() {
   const searchDialog = node('dialog', 'header-search-dialog');
   searchDialog.id = 'header-search-dialog';
   searchDialog.setAttribute('aria-label', 'Search launches');
-  searchDialog.innerHTML = `<form class="header-search-panel"><label for="header-search-input">Search launches</label><div class="header-search-field"><span aria-hidden="true">${icon('explore')}</span><input id="header-search-input" type="search" role="combobox" aria-autocomplete="list" aria-expanded="true" autocomplete="off" placeholder="Search name, ticker, or mint" aria-controls="header-search-results" /><button type="button" class="header-search-close" aria-label="Close search">${icon('close')}</button></div><div class="header-search-results-head"><strong id="header-search-results-title">EXPLORE TOKENS</strong><span>NAME · SYMBOL · ADDRESS</span></div><div id="header-search-results" class="header-search-results" role="listbox" aria-label="Verified launch search results"></div><p id="header-search-help" role="status" aria-live="polite">↑↓ navigate · ↵ open · Esc close</p></form>`;
+  searchDialog.innerHTML = `<form class="header-search-panel"><label for="header-search-input">Search launches</label><div class="header-search-field"><span aria-hidden="true">${icon('explore')}</span><input id="header-search-input" type="search" autocomplete="off" placeholder="Search name, ticker, or mint" aria-controls="header-search-results" /><button type="button" class="header-search-close" aria-label="Close search">${icon('close')}</button></div><div class="header-search-results-head"><strong id="header-search-results-title">EXPLORE TOKENS</strong><span>NAME · SYMBOL · ADDRESS</span></div><div id="header-search-results" class="header-search-results" role="list" aria-label="Verified launch search results"></div><p id="header-search-help" role="status" aria-live="polite">↑↓ navigate · ↵ open · Esc close</p></form>`;
   document.body.append(searchDialog);
   const modalSearch = $('#header-search-input', searchDialog);
   modalSearch.placeholder='Token, creator wallet, address or transaction';
@@ -95,13 +95,13 @@ export function navigation() {
       searchResults.append(empty);
     }
     candidates.forEach((candidate, index) => {
-      const link = node('a', 'header-search-result');
+      const xCreator = candidate.type === 'creator' && Boolean(xProfileHref(candidate.subtitle));
+      const link = node('div', 'header-search-result');
       link.id = `header-search-result-${index}`;
-      link.href = destination(candidate);
-      link.setAttribute('role', 'option');
-      link.setAttribute('aria-selected', String(index === activeCandidate));
-      link.tabIndex = -1; // The combobox owns keyboard focus; arrows select options.
-      const token = node('span', 'header-search-token');
+      link.setAttribute('role', 'listitem');
+      link.dataset.selected = String(index === activeCandidate);
+      const token = node(xCreator ? 'span' : 'a', 'header-search-token');
+      if (!xCreator) token.href = destination(candidate);
       const avatar = node('span', 'header-search-avatar', String(candidate.symbol || 'T').slice(0, 1).toUpperCase());
       avatar.setAttribute('aria-hidden', 'true');
       const identity = node('span', 'header-search-identity');
@@ -109,13 +109,24 @@ export function navigation() {
       if (candidate.type === 'creator') {
         for (const label of identity.children) setXHandleText(label, label.textContent, candidate.subtitle);
         link.classList.toggle('has-x-handle', Boolean(identity.querySelector('.x-handle')));
+        if (xCreator && !identity.firstElementChild.querySelector('.x-handle')) {
+          const titleLink = node('a', '', candidate.name); titleLink.href = destination(candidate);
+          identity.firstElementChild.replaceChildren(titleLink);
+        }
       }
       const market = node('span', 'header-search-market');
-      market.append(node('strong', '', candidate.marketCap), node('small', '', candidate.stage));
+      const marketTitle = node('strong', '', candidate.marketCap);
+      const creatorPage = xCreator ? node('a', 'header-search-creator-page') : null;
+      if (creatorPage) { creatorPage.href = destination(candidate); creatorPage.append(marketTitle); }
+      market.append(creatorPage || marketTitle, node('small', '', candidate.stage));
       if (candidate.freshness) { const age=node('small', 'market-freshness', candidate.freshness); age.dataset.inlineStatus=''; market.append(age); }
       token.append(avatar, identity);
       link.append(token, market);
-      link.addEventListener('click', () => { searchNavigationPending = true; searchDialog.close(); });
+      link.addEventListener('click', event => {
+        if (xCreator && event.target.closest('.x-handle')) return;
+        searchNavigationPending = true; searchDialog.close();
+        if (!event.target.closest('a')) (creatorPage || token).click();
+      });
       searchResults.append(link);
       if (candidate.logoUri && /^https:\/\//.test(candidate.logoUri)) {
         const image = document.createElement('img'); image.alt = ''; image.referrerPolicy = 'no-referrer'; image.src = candidate.logoUri;
@@ -128,16 +139,13 @@ export function navigation() {
       }
     });
     if (activeCandidate >= 0) {
-      modalSearch.setAttribute('aria-activedescendant', `header-search-result-${activeCandidate}`);
       if (preserveSelection) searchResults.querySelector(`#header-search-result-${activeCandidate}`)?.scrollIntoView({ block: 'nearest' });
-    } else modalSearch.removeAttribute('aria-activedescendant');
+    }
   };
   const selectCandidate = index => {
     activeCandidate = index;
-    for (const [position, link] of [...searchResults.querySelectorAll('[role="option"]')].entries()) link.setAttribute('aria-selected', String(position === index));
-    if (index >= 0) modalSearch.setAttribute('aria-activedescendant', `header-search-result-${index}`);
-    else modalSearch.removeAttribute('aria-activedescendant');
-    searchHelp.textContent = defaultSearchHelp;
+    for (const [position, link] of [...searchResults.querySelectorAll('.header-search-result')].entries()) link.dataset.selected = String(position === index);
+    searchHelp.textContent = index >= 0 ? `Selected ${candidates[index].name}. ${defaultSearchHelp}` : defaultSearchHelp;
     searchResults.querySelector(`#header-search-result-${index}`)?.scrollIntoView({ block: 'nearest' });
   };
   function lookupCreators(){

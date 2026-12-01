@@ -415,6 +415,21 @@ html body #launch-route-shell #x-recipient {
   text-transform: none;
   letter-spacing: normal;
 }
+html body :is(a.x-handle, a.x-handle-link) {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--calm-link) 50%, transparent);
+  text-underline-offset: 3px;
+}
+html body :is(a.x-handle, a.x-handle-link):focus-visible {
+  outline: 2px solid var(--calm-link);
+  outline-offset: 3px;
+}
+@media (pointer: coarse) {
+  html body :is(a.x-handle, a.x-handle-link) { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
+}
+.header-search-result { cursor: pointer; }
+.header-search-token { color: inherit; text-decoration: none; }
+.header-search-identity strong a, .header-search-creator-page { color: var(--calm-link); }
 @media (max-width: 520px) {
   .header-search-result.has-x-handle { flex-wrap: wrap; }
   .header-search-result.has-x-handle .header-search-token { flex-basis: 100%; }

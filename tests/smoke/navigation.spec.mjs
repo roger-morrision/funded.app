@@ -39,8 +39,8 @@ async function openHelp(page) {
 
 test('search opens a matching page with Arrow and Enter', async ({ page }) => {
   const input = await openSearch(page, 'docs');
-  const option = page.getByRole('option', { name: /Docs & help/ });
-  await expect(option).toHaveAttribute('aria-selected', 'true');
+  const option = page.locator('.header-search-result').filter({ hasText: /Docs & help/ });
+  await expect(option).toHaveAttribute('data-selected', 'true');
   await input.press('ArrowDown');
   await input.press('Enter');
   await expect(page).toHaveURL(/#docs$/);
@@ -68,9 +68,9 @@ test('a delayed first creator result can be opened with Enter', async ({ page })
     body: JSON.stringify({ cluster: settings.cluster, creators: [{ id: '927419', name: 'Aurora Fixture', handle: 'aurora_fixture' }] }),
   }));
   const input = await openSearch(page, 'Aurora Fixture');
-  const option = page.getByRole('option', { name: /Aurora Fixture/ });
+  const option = page.locator('.header-search-result').filter({ hasText: /Aurora Fixture/ });
   await expect(option).toBeVisible();
-  await expect(option).toHaveAttribute('aria-selected', 'true');
+  await expect(option).toHaveAttribute('data-selected', 'true');
   await input.press('Enter');
   await expect(page).toHaveURL(/\/creator\/x\/927419$/);
 });
@@ -91,14 +91,14 @@ test('reopening search retries a failed token lookup', async ({ page }) => {
   await failed;
   await page.keyboard.press('Escape');
   await page.locator('#header-search-trigger').click();
-  await expect(page.getByRole('option', { name: /Recovered token/ })).toBeVisible();
+  await expect(page.locator('.header-search-result').filter({ hasText: /Recovered token/ })).toBeVisible();
 });
 
 test('search restores page matches when reopened with an existing query', async ({ page }) => {
   await page.locator('#explore-search').fill('docs');
   for (let attempt = 0; attempt < 2; attempt++) {
     await page.locator('#header-search-trigger').click();
-    await expect(page.getByRole('option', { name: /Docs & help/ })).toBeVisible();
+    await expect(page.locator('.header-search-result').filter({ hasText: /Docs & help/ })).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(page.locator('#header-search-trigger')).toBeFocused();
   }
@@ -130,12 +130,12 @@ test('late token lookup preserves an explicit wallet selection', async ({ page }
   try {
     const input = await openSearch(page, mint);
     await input.press('ArrowDown');
-    const selected = page.getByRole('option', { name: /Selected creator/ });
-    await expect(selected).toHaveAttribute('aria-selected', 'true');
+    const selected = page.locator('.header-search-result').filter({ hasText: /Selected creator/ });
+    await expect(selected).toHaveAttribute('data-selected', 'true');
     release();
-    await expect(page.getByRole('option', { name: /Wrapped SOL/ })).toBeVisible();
-    await expect(selected).toHaveAttribute('aria-selected', 'true');
-    await expect(input).toHaveAttribute('aria-activedescendant', await selected.getAttribute('id'));
+    await expect(page.locator('.header-search-result').filter({ hasText: /Wrapped SOL/ })).toBeVisible();
+    await expect(selected).toHaveAttribute('data-selected', 'true');
+    await expect(input).not.toHaveAttribute('aria-activedescendant');
     await expect(input).toBeFocused();
   } finally { release(); }
 });
