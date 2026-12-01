@@ -435,6 +435,13 @@
         "funding route answers a stalled selected proof with retryable503 before any mutation connection",
         "funding route retains settlement proof rejection when reads finish within the deadline"
       ]
+    },
+    {
+      "path": "tests/security/mobile-policy-message.test.mjs",
+      "requiredTests": [
+        "mobile relay accepts the current launch policy and verifies its exact full message",
+        "mobile relay keeps a bounded message limit"
+      ]
     }
   ]
 }

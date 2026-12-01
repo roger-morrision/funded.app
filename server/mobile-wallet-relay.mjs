@@ -192,7 +192,7 @@ export function createMobileWalletRelay({ appOrigin, now = Date.now, getLatestBl
         if (!FLOW_ID.test(input.id || '') || !POLL_TOKEN.test(input.pollToken || '')) { reply(res, 400, { error: 'Invalid wallet request.' }); return true; }
         if (flows.has(input.id)) { reply(res, 409, { error: 'Wallet request already exists.' }); return true; }
         const signRequest = input.signRequest;
-        if (signRequest !== undefined && (!signRequest || typeof signRequest.message !== 'string' || signRequest.message.length < 1 || signRequest.message.length > 1024 || typeof signRequest.publicKey !== 'string' || !B58.test(signRequest.publicKey) || bs58.decode(signRequest.publicKey).length !== 32)) { reply(res, 400, { error: 'Invalid signing request.' }); return true; }
+        if (signRequest !== undefined && (!signRequest || typeof signRequest.message !== 'string' || signRequest.message.length < 1 || signRequest.message.length > 8192 || typeof signRequest.publicKey !== 'string' || !B58.test(signRequest.publicKey) || bs58.decode(signRequest.publicKey).length !== 32)) { reply(res, 400, { error: 'Invalid signing request.' }); return true; }
         const transactionRequest = input.transactionRequest;
         if (signRequest && transactionRequest) { reply(res, 400, { error:'Choose one wallet request.' }); return true; }
         if (transactionRequest !== undefined) {

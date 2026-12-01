@@ -50,7 +50,7 @@ export function walletTradeRows({transaction,reference,wallet,decodePoolEvent,an
     const before=records.length;
     for (const [mint,{mint:key,decimals}] of mints) {
       const quotes=pool&&anyQuote&&eventPool
-        ? [NATIVE_MINT,...[...mints.values()].map(row=>row.mint).filter(candidate=>!candidate.equals(key))]
+        ? [NATIVE_MINT,...[...mints.values()].map(row=>row.mint).filter(candidate=>!candidate.equals(key)&&!candidate.equals(NATIVE_MINT))]
         : [NATIVE_MINT];
       const trades=curve?decodePumpTrades([event.log],key,{anyQuote})
         : quotes.flatMap(quoteMint=>{
