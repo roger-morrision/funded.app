@@ -21,6 +21,7 @@ Read [the audited current style reference](references/current-style.md) when mat
 | Gains, buys, success / losses, sells, errors | Preserve `--fv-success` / `--fv-danger` and their existing meaning. Gold does not replace directional or error colors. |
 | Token card or individual payout card | Visible 1px frame and matching shared surface. Standard panels usually use `--ds-radius` (8px); the compact token family resolves `--token-card-radius` to 10px. Match the actual owning component and preserve logo, identity, amount and action alignment. |
 | Tabs and selection | Match the component family: main data-page tabs are neutral raised with light text; Rewards/Wallet have had gold variants. Use the main raised family when aligning those pages to Home/Explore. Mobile route selection remains gold; semantic chart/trade states stay distinct. |
+| Rewards account and actions | The X handle, Account options summary, account-menu action text, and Refresh/Retry labels use the Rewards gold role. The surrounding connection explanation stays body text. Keep Refresh outlined; do not make gold text unreadable on a filled amber button. |
 | Dense token list | Match the existing list variant: one visible outer frame with row separators, or individually framed rows. Do not leave token/payment entries floating without a visible boundary. |
 | Typography | UI font for labels; `--fv-font-data` and tabular numerals for amounts. Preserve exact displayed SOL precision. |
 | Spacing and interaction | Reuse `--fv-space-*` and existing component spacing. New or touched actions use 44px targets. Retain a documented shared compact desktop variant only with a usable 44px touch layout. Preserve keyboard focus and visible selected states. |
@@ -40,12 +41,15 @@ Read only the relevant sources:
 - Global cascade overrides: `styles/calm-ui.css`, `styles/consistency.css`, `styles/pages/workspace-polish.css`, and the stylesheet order in `index.html`.
 - Grid token cards: `styles/home/token-cards.css` and the current Home/Explore card renderer. Portfolio/favorite cards: `styles/experience/token-cards.css`.
 - Rewards: `styles/pages/rewards-workspace.css`, `src/features/workspace/rewards.js`, and `src/features/rewards/`.
+- Runtime metric colors/animation: `src/features/experience/metric-accents.js`, `metric-selectors.js`, `metric-motion.js` and `metric-motion.css`. The formatter sets inline colors after CSS loads. Components opt into a different neutral-value role through `--metric-neutral-color`; missing values and signed changes retain muted/danger/success roles. This opt-in affects only matched neutral figures: explicit selector and label roles (market cap, holders, volume, burn, etc.) still take precedence. Inspect `data-metric-accent` when a number has an unexpected color. Scope the opt-in to intended key metrics and check ordinary secondary quantities separately.
 - Portfolio/Wallet: `portfolio-dashboard.css`, `styles/pages/wallet-profile.css`, and `src/features/portfolio/`.
 - Route inventory and public aliases: `src/app/page-routes.js`; also include dynamic token and public wallet routes when affected.
 
 Prefer the existing component renderer and shared tokens over a parallel card design or page-specific colors. Scope a local correction to its owner. For a shared change, check its consumers on other pages before editing the shared rule.
 
 Some later rules use `#main-content#main-content` or important declarations. Check computed styles in the actual built app; a gold declaration in an earlier stylesheet can still render white. Fix the responsible rule or scoped token rather than accumulating important declarations. Preserve the CSS budget.
+
+Verify after the runtime decorators mount and after an actual data refresh or identity update, not only after static markup renders. During count animation the visible number can be a `::after` pseudo-element using `--metric-motion-color`; checking only the parent's color misses it. A source fixture must mount the same decorators in production order (`mountMetricAccents` before `mountMetricMotion`), on equivalent roots and with the final CSS cascade. Start with a populated value, change to a compatible value in view, wait for `data-metric-frame`, check the pseudo-element color, then verify the settled element after that attribute disappears. Check reduced-motion behavior separately. Do not use missing/sign-in placeholder values as evidence that populated metric colors are correct.
 
 ## Verify the rendered contract
 
@@ -54,6 +58,7 @@ For each affected component, compare it with the same component on at least one 
 Check at 320, 390, 900 and 1280px as appropriate to the changed layout:
 
 - Computed foreground colors of headings, metric/payout numbers, active tabs and semantic statuses; card border width/color/style, surface and radius.
+- Account handles, Refresh/Retry actions and collapsed/expanded dropdown labels after identity refresh. Verify zero and tiny populated amounts, unavailable values, and animated updates; check the visible pseudo-element while animation runs.
 - Grid/list variants, long token names, missing artwork, large values and tiny SOL amounts. The last card must retain its full frame when cards are individually bordered.
 - Connected/disconnected, loaded/loading, empty/unavailable and wallet/account change states. Keep uncertainty and receipt/claim status visible.
 - Mouse and keyboard access to token links, copy/Explorer actions, filters, disclosures and tabs. Preserve existing DOM IDs, listeners, focus, deep links and lazy-mounted controls.

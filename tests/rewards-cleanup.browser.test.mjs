@@ -6,19 +6,19 @@ import {chromium,expect} from '@playwright/test';
 const wallet='2actLkm7XNzh9d5cEt4VqkbA8Hgmdj6sfsMM8KexKZrP';
 const shell=await readFile(new URL('../index.html',import.meta.url),'utf8');
 const payments=shell.slice(shell.indexOf('<section class="section-block x-claim-page"'),shell.indexOf('<section class="capital-flow-section'));
-const styles=[...shell.matchAll(/<link[^>]*rel="stylesheet"[^>]*>/g)].map(match=>match[0]).join('\n');
+const styles=[...shell.matchAll(/<link[^>]*rel="stylesheet"[^>]*>/g)].map(match=>match[0]).join('\n')+'<link rel="stylesheet" href="/src/features/experience/metric-motion.css">';
 async function setup(width=1280){
  const browser=await chromium.launch();
  const page=await browser.newPage({viewport:{width,height:900}});
  const errors=[];page.on('pageerror',error=>errors.push(error.message));
  await page.route('**/*',async route=>{
   const path=new URL(route.request().url()).pathname;
-  if(path==='/')return route.fulfill({contentType:'text/html',body:`<!doctype html><html data-connected-wallet="${wallet}"><head><meta name="viewport" content="width=device-width,initial-scale=1">${styles}</head><body class="product-experience-style page-route-payments"><main id="main-content">${payments}</main></body></html>`});
+  if(path==='/')return route.fulfill({contentType:'text/html',body:`<!doctype html><html data-connected-wallet="${wallet}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${styles}</head><body class="page-route product-experience-style page-route-payments"><main class="main-content" id="main-content">${payments}</main></body></html>`});
   if(path==='/api/rewards/totals')return route.fulfill({json:{rewardsLamports:'0',bonusLamports:'0',airdrops:[]}});
   if(path.startsWith('/api/'))return route.fulfill({json:{status:'active',payoutEnabled:true}});
   try{
    const source=await readFile(new URL('..'+path,import.meta.url),'utf8');
-   return route.fulfill({contentType:path.endsWith('.css')?'text/css':'text/javascript',body:path.endsWith('.js')?source.replaceAll('import.meta.env.', '({}).'):source});
+   return route.fulfill({contentType:path.endsWith('.css')?'text/css':'text/javascript',body:path.endsWith('.js')?source.replaceAll('import.meta.env.', '({}).').replace(/^import ['"][^'"]+\.css['"];\r?$/gm,''):source});
   }catch{return route.fulfill({status:404,body:''});}
  });
  await page.goto('http://rewards.test/#rewards');
@@ -38,10 +38,53 @@ async function setup(width=1280){
    apiRequest:async()=>({available:window.xAvailable,data:{authenticated:window.xAuthenticated,configured:true,user:{id:'123',username:'reviewer'}}}),
   });
   await window.loadIdentity();
+  (await import('/src/features/experience/metric-accents.js')).mountMetricAccents();
+  (await import('/src/features/experience/metric-motion.js')).mountMetricMotion();
  },wallet);
  await expect(page.locator('[data-earnings-total]')).toHaveText('0 SOL');
  return {browser,page,errors};
 }
+
+test('runtime metric formatting preserves gold Rewards values and account actions after refresh',async()=>{
+ const {browser,page,errors}=await setup();
+ try{
+  await page.locator('#rewards-row-x > summary').click();
+  await expect(page.locator('#main-content')).toHaveAttribute('data-metric-accents-ready','true');
+  await expect(page.locator('body')).toHaveAttribute('data-metric-motion-ready','true');
+  const gold=await page.locator('.rewards-page-header h1').evaluate(n=>getComputedStyle(n).color);
+  const visibleColor=selector=>page.locator(selector).evaluate(n=>getComputedStyle(n,n.hasAttribute('data-metric-frame')?'::after':null).color);
+  for(const selector of ['#x-claim-unclaimed-value','#x-claim-pending-value','#x-claim-claimed-value'])await expect.poll(()=>visibleColor(selector)).toBe(gold);
+  for(const selector of ['#x-identity-status .x-account-handle','.x-account-menu > summary','.x-claim-available .async-region-status button'])await expect.poll(()=>visibleColor(selector)).toBe(gold);
+  await expect(page.locator('#x-identity-status')).toHaveText('Connected as @reviewer');
+  await page.locator('.x-account-menu > summary').click();
+  await expect.poll(()=>visibleColor('[data-x-account-actions] #x-sign-in')).toBe(gold);
+  await page.locator('.x-claim-available .async-region-status button').click();
+  await expect(page.locator('#x-claim-claimed-value')).toHaveText('0.000202878 SOL');
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.locator('#x-claim-claimed-value').scrollIntoViewIfNeeded();
+  await page.evaluate(async()=>{window.xClaims[0].amountSol=0.000404041;window.xClaims[0].amountLamports='404041';await window.loadIdentity();});
+  await expect(page.locator('#x-claim-claimed-value')).toHaveText('0.000404041 SOL');
+  await expect(page.locator('#x-claim-claimed-value')).toHaveAttribute('data-metric-frame',/.+/);
+  await expect.poll(()=>visibleColor('#x-claim-claimed-value')).toBe(gold);
+  await expect(page.locator('#x-claim-claimed-value')).not.toHaveAttribute('data-metric-frame',/.+/);
+  await expect.poll(()=>visibleColor('#x-claim-claimed-value')).toBe(gold);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.evaluate(async()=>{window.xClaims[0].amountSol=0.000606061;window.xClaims[0].amountLamports='606061';await window.loadIdentity();});
+  await expect(page.locator('#x-claim-claimed-value')).toHaveText('0.000606061 SOL');
+  await expect(page.locator('#x-claim-claimed-value')).not.toHaveAttribute('data-metric-frame',/.+/);
+  await expect.poll(()=>visibleColor('#x-claim-claimed-value')).toBe(gold);
+  await page.evaluate(()=>{const ordinary=document.createElement('div');ordinary.className='workspace-metrics';ordinary.innerHTML='<b id="ordinary-metric">10</b>';document.querySelector('#main-content').append(ordinary);});
+  await expect.poll(()=>visibleColor('#ordinary-metric')).toBe('rgb(243, 246, 250)');
+  await page.evaluate(()=>document.querySelector('#x-claim-claimed-value').classList.add('is-negative'));
+  await expect.poll(()=>page.locator('#x-claim-claimed-value').evaluate(n=>n.dataset.metricAccent)).toBe('danger');
+  await page.evaluate(async()=>{document.querySelector('#x-claim-claimed-value').classList.remove('is-negative');window.xClaims=null;await window.loadIdentity();});
+  await expect(page.locator('#x-claim-claimed-value')).toHaveText('—');
+  await expect.poll(()=>page.locator('#x-claim-claimed-value').evaluate(n=>n.dataset.metricAccent)).toBe('muted');
+  await page.evaluate(async()=>{window.xAuthenticated=false;await window.loadIdentity();});
+  await expect(page.locator('#x-identity-status .x-account-handle')).toHaveCount(0);
+  assert.deepEqual(errors,[]);
+ }finally{await browser.close();}
+});
 
 test('wallet receipts and X paid totals stay separately scoped through identity changes',async()=>{
  const {browser,page,errors}=await setup();

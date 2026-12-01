@@ -22,7 +22,9 @@ export async function loadXIdentity({
       button.disabled = false;
       const user = result.data.user;
       void watchlistSync.setIdentity(String(user.id));
-      status.textContent = `Connected as @${user.username}`;
+      const identityHandle = document.createElement('span');
+      identityHandle.className = 'x-account-handle'; identityHandle.textContent = `@${user.username}`;
+      status.replaceChildren(document.createTextNode('Connected as '), identityHandle);
       button.textContent = 'Sign out of X';
       button.dataset.connected = 'true';
       const handle = document.querySelector('#sol-claim-x-account');

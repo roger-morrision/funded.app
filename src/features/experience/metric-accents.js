@@ -1,8 +1,8 @@
 import { metricSelector } from './metric-selectors.js';
 
 // Color carries meaning only: up/down, unavailable, and a few semantic values set below.
-// Plain numbers use the text color instead of rotating hues by card position.
-const colors = { neutral:'var(--fv-text)', info:'var(--fv-info)', success:'var(--fv-success)', accent:'var(--fv-accent)',
+// Plain numbers use their component's neutral role, falling back to text color.
+const colors = { neutral:'var(--metric-neutral-color,var(--fv-text))', info:'var(--fv-info)', success:'var(--fv-success)', accent:'var(--fv-accent)',
   violet:'var(--fv-violet)', danger:'var(--fv-danger)', muted:'var(--fv-text-muted)',
   cap:'#8fb2f0', liquidity:'#5fd4e8', holders:'#b79cf2', volume:'#f1c873', trades:'#9ad97a', burn:'#f59e6b' };
 

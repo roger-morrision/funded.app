@@ -168,6 +168,7 @@ html body #main-content #payments {
   --reward-muted:var(--fv-text-muted,#a8b2bc);
   --reward-text:var(--fv-text,#f3f6fa);
   --reward-accent:var(--calm-headline,var(--cp-accent));
+  --metric-neutral-color:var(--reward-accent);
   --calm-link:var(--reward-accent);
 }
 html body #main-content #payments :is(h1,h2,h3,.earnings-row > summary strong) { color:var(--reward-accent); }
@@ -209,10 +210,11 @@ html body #main-content #payments .x-claim-heading p { margin:0;font-size:13px;c
 html body #main-content #payments .x-claim-identity { flex-direction:row;align-items:center;justify-content:space-between;gap:16px;margin:0 0 18px;padding:0 0 16px;border:0;border-bottom:1px solid var(--reward-line);border-radius:0;background:none; }
 html body #main-content #payments .x-claim-identity strong { display:none; }
 html body #main-content #payments .x-claim-identity .field-help { margin:0;color:var(--reward-text);font-size:13px; }
+html body #main-content #payments .x-account-handle { color:var(--reward-accent); }
 html body #main-content #payments .x-account-menu { position:relative;flex:none; }
-html body #main-content #payments .x-account-menu > summary { cursor:pointer;padding:8px;color:var(--reward-muted);font-size:12px; }
+html body #main-content #payments .x-account-menu > summary { cursor:pointer;min-height:44px;padding:8px;color:var(--reward-accent);font-size:12px; }
 html body #main-content #payments [data-x-account-actions] { position:absolute;right:0;top:100%;z-index:5;min-width:160px;padding:6px;border:1px solid var(--reward-line);border-radius:8px;background:var(--fv-surface-raised,#182233);box-shadow:0 8px 24px #0004; }
-html body #main-content #payments [data-x-account-actions] #x-sign-in { width:100%;min-height:40px;padding:8px;border:0;background:none;color:var(--reward-text);font-size:12px;text-align:left; }
+html body #main-content #payments [data-x-account-actions] #x-sign-in { width:100%;min-height:44px;padding:8px;border:0;background:none;color:var(--reward-accent);font-size:12px;text-align:left; }
 html body #main-content #payments .x-claim-dashboard { grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin-bottom:10px; }
 html body #main-content #payments .x-claim-dashboard > article { padding:14px;background:var(--cp-surface);border:1px solid var(--cp-line);border-radius:var(--ds-radius); }
 html body #main-content #payments .x-claim-dashboard > article > span { color:var(--reward-muted);font-size:12px; }
@@ -224,7 +226,7 @@ html body #main-content #payments .x-claim-section-head { margin-bottom:12px; }
 html body #main-content #payments .x-claim-section-head strong { font-size:13px; }
 html body #main-content #payments .x-claim-section-head small { font-size:12px;color:var(--reward-muted); }
 html body #main-content #payments .x-claim-available .async-region-status { display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0;color:var(--reward-muted);font-size:11px; }
-html body #main-content #payments .x-claim-available .async-region-status button { min-height:40px;padding:8px 12px;border:1px solid var(--reward-line);border-radius:8px;background:none;color:var(--reward-text);font:600 12px var(--fv-font-ui,sans-serif); }
+html body #main-content #payments .x-claim-available .async-region-status button { min-height:44px;padding:8px 12px;border:1px solid var(--reward-line);border-radius:8px;background:none;color:var(--reward-accent);font:600 12px var(--fv-font-ui,sans-serif); }
 html body #main-content #payments .x-claim-reward { margin:10px 0;padding:var(--token-card-gap);border:1px solid var(--token-card-border);border-radius:var(--token-card-radius);background:var(--token-card-surface); }
 html body #main-content #payments .x-claim-reward:last-child { margin-bottom:0; }
 html body #main-content #payments .x-claim-reward:is(.selected,:focus-within) { border-color:var(--reward-accent); }
