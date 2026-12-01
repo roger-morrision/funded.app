@@ -6,6 +6,7 @@ import { readLaunchAgencySelection } from '../../features/marketing/agency-selec
 import { showLaunchSuccess } from '../../features/launch/success-dialog.js';
 import {createLaunchRecoveryRecorder} from '../../../launch-recovery-outcome.js';
 import {pendingLaunchReceipts} from '../../../launch-journal.js';
+import {finishLaunchRegistration} from '../../features/launch/registration.js';
 
 // Dependencies and mutable application state are read live through appState.
 export function createLaunchSubmitController(appState) {
@@ -90,7 +91,7 @@ export function createLaunchSubmitController(appState) {
         xUserId = resolved.data.id;
       }
       const unresolved=appState.readLaunchJournal().find(row=>row.payer===session.address&&row.name===name&&row.symbol===symbol&&(pendingLaunchReceipts(row).length>0||row.state!=='completed'&&(['broadcasting','submitted','unknown','confirmed','verification-pending','registration-pending'].includes(row.state)||row.events?.some(event=>event.step==='promotion-burn'&&['broadcasting','submitted','unknown','confirmed'].includes(event.state)))));
-      if(unresolved)throw new Error('An earlier launch with this name and ticker needs recovery in Portfolio. Check its receipts before creating another coin.');
+      if(unresolved)throw new Error('An earlier launch with this name and ticker is unfinished. Use its recovery controls on this launch page or in Portfolio; do not create the coin again.');
       if(!appState.freshLaunchReview(reviewedCost))throw new Error('Estimate expired during identity lookup. Refresh and review again before signing.');
       if (launchBurn.requiresBurn && (!appState.currentLaunchTierQuote() || launchBurn.quoteId !== appState.currentLaunchTierQuote().id || launchBurn.amountTokens !== appState.currentLaunchTierQuote().amountTokens))
         throw new Error('The $RICH tier quote expired before signing. Review the launch again.');
@@ -231,27 +232,22 @@ export function createLaunchSubmitController(appState) {
       let persistedLaunch = { available: false };
       appState.recordLaunchEvent(journalId,{state:'registration-pending',signature:result.signature});
       try {
-        appState.assertWalletSessionCurrent(session);
-        if (typeof session.provider.signMessage !== 'function') throw new Error('Wallet message signing is required to register the immutable launch policy.');
-        const policySignature = await session.provider.signMessage(new TextEncoder().encode(await appState.launchPolicyStatement(launchPolicy)));
-        appState.assertWalletSessionCurrent(session);
-        launchPolicy.policySignature = appState.bs58.encode(policySignature.signature || policySignature);
-        localStorage.setItem(`funded.launch.${launchPolicy.mint}`, JSON.stringify(launchPolicy));
-        persistedLaunch = await appState.persistLaunchPolicy(launchPolicy);
+        persistedLaunch = await finishLaunchRegistration(appState,{policy:launchPolicy,session,journalId});
         pilotLaunchVerified = appState.verifiedPilotLaunchRegistration(persistedLaunch, launchPolicy.mint);
         if (pilotLaunchVerified) appState.emitPilotSignal('launch-confirmed');
-        if(persistedLaunch.available){
-          appState.recordLaunchEvent(journalId,{state:'completed'});
-          localStorage.removeItem(`funded.launch.${launchPolicy.mint}`);
-        }
       } catch (policyError) {
-        if (appState.isWalletSessionCurrent(session)) appState.setLaunchStatus(`Coin confirmed on Solana, but policy registration is pending: ${policyError.message}`, true);
+        appState.recordLaunchEvent(journalId,{state:'registration-pending',signature:result.signature,message:policyError.message});
+        appState.emitPilotSignal('launch-registration-pending');
+        if (appState.isWalletSessionCurrent(session)) appState.setLaunchLinks(`Coin created; registration needs attention. ${policyError.message}\nFinish registration below. Do not create or pay for this coin again.`,[
+          {label:'Check the confirmed launch on Explorer ↗',href:devnetExplorer(`tx/${result.signature}`)},
+        ],true);
+        appState.refreshWalletBalance();
+        return;
       }
       if (!appState.verifiedPilotLaunchRegistration(persistedLaunch, launchPolicy.mint)) appState.emitPilotSignal('launch-registration-pending');
       const tradeMint = document.querySelector('#trade-mint');
       if (tradeMint) tradeMint.value = launchPolicy.mint;
-      if (persistedLaunch.available) await appState.loadOnchainExploreData(); else appState.renderRegistry();
-      if (persistedLaunch.available) await appState.loadVerifiedLaunchPolicies();
+      await Promise.allSettled([appState.loadOnchainExploreData(),appState.loadVerifiedLaunchPolicies()]);
       if (appState.isWalletSessionCurrent(session)) appState.updateOnboardingProgress();
       if (!appState.isWalletSessionCurrent(session)) { appState.showToast(`${result.symbol} launched from ${session.address.slice(0, 4)}… while wallet account changed. Check your launch history.`); return; }
       const burnReceipt = result.launchBurnReceipt;

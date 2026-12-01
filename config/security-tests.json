@@ -442,6 +442,16 @@
         "mobile relay accepts the current launch policy and verifies its exact full message",
         "mobile relay keeps a bounded message limit"
       ]
+    },
+    {
+      "path": "tests/security/launch-registration-phase.test.mjs",
+      "requiredTests": [
+        "registration waits for message approval and verified API confirmation before completing the original launch",
+        "failed registration retains its signature and retries without a second wallet approval",
+        "unverified, wrong-network, and different-mint API responses cannot complete registration",
+        "a wallet switch while preparing the policy stops before requesting a signature",
+        "a rejected approval never registers or marks the existing coin complete"
+      ]
     }
   ]
 }

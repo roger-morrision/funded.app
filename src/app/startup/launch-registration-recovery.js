@@ -1,8 +1,22 @@
+import {finishLaunchRegistration} from '../../features/launch/registration.js';
+import {showLaunchSuccess} from '../../features/launch/success-dialog.js';
+
 export function initializeLaunchRegistrationRecovery(appState) {
+  let recovering=false;
   window.addEventListener('funded:recover-registration', async event => {
-    const report = message => window.dispatchEvent(new CustomEvent('funded:recovery-result', { detail:message }));
+    const {mint,id}=event.detail||{};
+    const report = (message,pending=true) => window.dispatchEvent(new CustomEvent('funded:recovery-result', { detail:{id,message,pending} }));
+    if(recovering||appState.launchSubmitting){report('Launch completion is already in progress. Finish the current wallet request.',false);return;}
+    recovering=true;
+    const completed=(row,signature)=>{
+      report('Launch complete. The original coin is verified and registered. No new coin transaction was sent.',false);
+      appState.setLaunchLinks('Launch complete ✓\nYour original coin is verified and registered.',[
+        {label:'Open token page →',href:`/token/${encodeURIComponent(mint)}`},
+      ]);
+      showLaunchSuccess({mint,name:row.name,symbol:row.symbol,signature,registered:true});
+      void appState.loadVerifiedLaunchPolicies().catch(()=>{});
+    };
     try {
-      const { mint, id } = event.detail || {};
       const row = appState.readLaunchJournal().find(item => item.id === id && item.mint === mint
         && ['submitted', 'confirmed', 'unknown', 'verification-pending', 'registration-pending'].includes(item.state));
       if (!row || row.cluster !== 'devnet') throw new Error('No pending Solana registration matches this request.');
@@ -23,26 +37,13 @@ export function initializeLaunchRegistrationRecovery(appState) {
         && appState.policyMatchesJournal(item, { ...row, signature:launchSignature }))) {
         appState.recordLaunchEvent(id, { state:'completed', mint, signature:launchSignature });
         localStorage.removeItem(`funded.launch.${mint}`);
-        report('Original launch is already registered. No duplicate coin was created.');
-        void appState.loadVerifiedLaunchPolicies();
+        completed(row,launchSignature);
         return;
       }
-      if (!policy.policySignature) {
-        if (typeof session.provider.signMessage !== 'function') throw new Error('This wallet must support message signing.');
-        const signed = await session.provider.signMessage(new TextEncoder().encode(await appState.launchPolicyStatement(policy)));
-        appState.assertWalletSessionCurrent(session);
-        policy.policySignature = appState.bs58.encode(signed.signature || signed);
-        localStorage.setItem(`funded.launch.${mint}`, JSON.stringify(policy));
-      }
-      report('Checking the original launch and policy with the API. No coin transaction is being sent.');
-      const result = await appState.apiRequest('/api/launches', { method:'POST', body:policy });
-      if (!result.available || result.data?.mint !== mint || !result.data?.onchainVerified)
-        throw new Error('Registration is still pending verified API evidence.');
+      const result = await finishLaunchRegistration(appState,{policy,session,journalId:id,onStatus:report});
       if (appState.verifiedPilotLaunchRegistration(result, mint)) appState.emitPilotSignal('launch-confirmed');
-      appState.recordLaunchEvent(id, { state:'completed', mint, signature:launchSignature });
-      localStorage.removeItem(`funded.launch.${mint}`);
-      report('Original launch registered. No duplicate launch was created.');
-      void appState.loadVerifiedLaunchPolicies();
-    } catch (error) { report(error.message); }
+      completed(row,launchSignature);
+    } catch (error) { report(error.message,false); }
+    finally{recovering=false;}
   });
 }

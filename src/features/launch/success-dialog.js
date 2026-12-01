@@ -2,6 +2,7 @@ import { appendLaunchKit } from '../growth/launch-assist.js';
 import { openShareComposer } from '../../../share-tools.js';
 // Called only after the launch's on-chain reserve, fee route and policy verification.
 export function showLaunchSuccess({ mint, name, symbol, signature, registered }, document = globalThis.document) {
+  if(registered!==true)return;
   if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(mint || '') || !/^[1-9A-HJ-NP-Za-km-z]{64,88}$/.test(signature || '')) return;
   document.getElementById('launch-success-dialog')?.remove();
   const priorFocus = document.activeElement;
@@ -12,7 +13,7 @@ export function showLaunchSuccess({ mint, name, symbol, signature, registered },
   dialog.querySelector('#launch-success-description').textContent = `${name} (${symbol}) is confirmed on Solana.`;
   const pending = dialog.querySelector('.launch-success-registration');
   pending.hidden = registered === true;
-  pending.textContent = 'The coin is created. Directory registration is still pending; check Portfolio before attempting another launch.';
+  pending.textContent = '';
   dialog.querySelector('[data-open-token]').href = `/token/${encodeURIComponent(mint)}`;
   dialog.querySelector('[data-launch-receipt]').href = `https://explorer.solana.com/tx/${encodeURIComponent(signature)}${import.meta.env?.VITE_SOLANA_CLUSTER==='mainnet-beta'?'':'?cluster=devnet'}`;
   dialog.querySelector('[data-close-launch]').addEventListener('click', () => dialog.close());

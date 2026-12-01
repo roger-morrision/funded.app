@@ -22,10 +22,12 @@ async function reconcileRegisteredLaunches(){
 }
 void reconcileRegisteredLaunches();
 
-const recoveryHost = document.querySelector('#my-launches .portfolio-launches-heading');
-if (recoveryHost) {
+let recoveringId=null;
+for(const [selector,panelId] of [['#launch-status','launch-page-recovery-panel'],['#my-launches .portfolio-launches-heading','launch-recovery-panel']]) {
+  const recoveryHost=document.querySelector(selector);
+  if(!recoveryHost)continue;
   const panel = document.createElement('section');
-  panel.id = 'launch-recovery-panel';
+  panel.id = panelId;
   panel.className = 'role-panel';
   panel.setAttribute('aria-label', 'Unfinished launch receipts');
   const feedback = document.createElement('p');
@@ -43,7 +45,7 @@ if (recoveryHost) {
     panel.replaceChildren();
     if (!rows.length) return;
     const heading = document.createElement('h3');
-    heading.textContent = 'Unfinished launch receipts';
+    heading.textContent = panelId==='launch-page-recovery-panel'?'Finish your launch':'Unfinished launch receipts';
     panel.append(heading);
     for (const row of rows) {
       const signature = launchSignature(row);
@@ -64,9 +66,14 @@ if (recoveryHost) {
         const button = document.createElement('button');
         button.type = 'button'; button.className = 'secondary-button';
         button.textContent = 'Verify and register existing launch';
+        button.disabled=Boolean(recoveringId);
         button.addEventListener('click', () => {
+          if(recoveringId)return;
+          recoveringId=row.id;
           button.disabled = true;
           feedback.textContent = 'Checking the original launch. No coin transaction will be sent.';
+          feedback.hidden=false;
+          window.dispatchEvent(new CustomEvent('funded:recovery-result',{detail:{id:row.id,pending:true,message:feedback.textContent}}));
           window.dispatchEvent(new CustomEvent('funded:recover-registration',
             { detail:{ id:row.id, mint:row.mint } }));
         });
@@ -81,8 +88,16 @@ if (recoveryHost) {
     }
   };
   window.addEventListener('funded:journal', render);
+  window.addEventListener('funded:launch-registration-state',event=>{
+    if(event.detail?.pending)recoveringId=event.detail.id;
+    else if(recoveringId===event.detail?.id)recoveringId=null;
+    render();
+  });
   window.addEventListener('funded:recovery-result', event => {
-    feedback.textContent = String(event.detail || 'Recovery is still pending.');
+    if(event.detail&&typeof event.detail==='object'){
+      if(event.detail.pending===false&&event.detail.id===recoveringId)recoveringId=null;
+      feedback.textContent=String(event.detail.message||'Recovery is still pending.');
+    }else{recoveringId=null;feedback.textContent = String(event.detail || 'Recovery is still pending.');}
     feedback.hidden = false;
     render();
   });
