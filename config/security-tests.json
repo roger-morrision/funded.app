@@ -523,6 +523,7 @@
       "path": "tests/security/community-preparation-latency.test.mjs",
       "requiredTests": [
         "community preparation screens prepared unfunded and unmigrated coins before primary RICH or service lookups",
+        "community delivery skips unprepared launches before primary RICH or service work while preparation still discovers them",
         "a genuine community migration after eight ignored launches performs one primary RICH lookup and prepares immediately",
         "funded unprepared community reserves scan every five seconds while idle preparation remains twenty seconds",
         "preparation transport failures retain shared cooldown and cannot create concurrent preparation scans",
@@ -533,6 +534,9 @@
       "path": "tests/security/community-delivery-throughput.test.mjs",
       "requiredTests": [
         "community delivery overlaps at most four fresh leaves within the eight-leaf page and counts only full proofs",
+        "community pages prepare two fresh four-leaf waves without per-leaf fallback or early reuse of shared evidence",
+        "community fresh wave batching preserves awaited recovery and seven remaining page slots",
+        "common community wave failure or deadline crossing cannot dispatch individual payments",
         "community saved-receipt recovery finishes before four fresh leaves and retains the eight-attempt cap",
         "community transport failure stops dispatch and drains every started leaf before releasing singleflight",
         "community expiry crossing stops every fresh leaf beyond the four already started",
@@ -580,6 +584,31 @@
         "a stale claimable result cannot start a new attempt once the manifest expires",
         "expiry while quoting prevents a fresh attempt from reaching the signer",
         "expiry during blockhash verification prevents rebroadcasting saved bytes"
+      ]
+    },
+    {
+      "path": "tests/security/community-auto-wave.test.mjs",
+      "requiredTests": [
+        "fresh automatic community wave shares one proof blockhash and exact rents without falling back to per-leaf proof reads",
+        "automatic community wave runners bind exact leaves once and cannot accept substituted proofs or another manifest",
+        "claimed or expired automatic community wave leaves never acquire new transaction quotes or signatures",
+        "saved community signatures bypass all fresh wave quotes and retain the original recovery execution path",
+        "a failed common community wave proof or expiry while reading it authorizes no transaction execution",
+        "automatic community wave quote drains every started blockhash and rent read before surfacing failure"
+      ]
+    },
+    {
+      "path": "tests/security/community-recipient-wave.test.mjs",
+      "requiredTests": [
+        "four automatic recipients share one fresh verified account bank program reserve opening and archive read per wave",
+        "smaller automatic recipient waves read only their selected payment accounts in one fresh bank",
+        "automatic delivery wave uses one physical fresh proof and blockhash rent setup without per-leaf fallback",
+        "automatic recipient waves reject duplicate oversized changed-record or corrupt local leaves before bank RPCs",
+        "automatic recipient wave fails closed on bad archive bank context missing common accounts code or opening proof",
+        "positive payment in a fresh wave cannot bypass its owner allocation index or common verification",
+        "a subsequent recipient wave observes changed ProgramData and expiry instead of reusing prior claimability",
+        "automatic recipient wave drains every started common proof read before surfacing a transport failure",
+        "automatic recipient wave drains nested opening status RPCs after the parallel receipt read fails"
       ]
     }
   ]

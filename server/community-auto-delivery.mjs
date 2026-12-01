@@ -3,18 +3,26 @@ import {createAssociatedTokenAccountIdempotentInstruction} from '@solana/spl-tok
 import {buildCommunityClaimInstruction,communityAddresses,supportsProgramRecipients} from './community-claim-chain.mjs';
 import {executeCommunityJournal} from './community-execution-journal.mjs';
 import {verifyCommunityDelivery} from './community-delivery-proof.mjs';
+import {isDeepStrictEqual} from 'node:util';
 
 export function createCommunityAutoDelivery({connection,store,service,authority,programId,approvedHash,
   execute=executeCommunityJournal,verifyDelivery=verifyCommunityDelivery,now=Date.now}) {
   const payer=authority.publicKey;
-  async function transaction(instructions,rentSizes){
-    const [latest,rents]=await Promise.all([
-      connection.getLatestBlockhash('finalized'),
-      Promise.all(rentSizes.map(size=>connection.getMinimumBalanceForRentExemption(size,'finalized'))),
-    ]);
+  async function quote(rentSizes){
+    const reads=[connection.getLatestBlockhash('finalized'),...rentSizes.map(size=>connection.getMinimumBalanceForRentExemption(size,'finalized'))];
+    let latest,rents;
+    try{[latest,...rents]=await Promise.all(reads);}catch(error){await Promise.allSettled(reads);throw error;}
+    if(!Number.isSafeInteger(latest.lastValidBlockHeight)||latest.lastValidBlockHeight<1
+      ||rents.some(rent=>!Number.isSafeInteger(rent)||rent<0))throw Error('A bounded fresh community wave quote is required.');
+    return{...latest,estimatedRentLamports:String(rents.reduce((a,b)=>a+BigInt(b),0n))};
+  }
+  function assemble(instructions,quoted){
     return {transaction:new VersionedTransaction(new TransactionMessage({payerKey:payer,
-      recentBlockhash:latest.blockhash,instructions}).compileToV0Message()),
-      lastValidBlockHeight:latest.lastValidBlockHeight,estimatedRentLamports:String(rents.reduce((a,b)=>a+BigInt(b),0n))};
+      recentBlockhash:quoted.blockhash,instructions}).compileToV0Message()),
+      lastValidBlockHeight:quoted.lastValidBlockHeight,estimatedRentLamports:quoted.estimatedRentLamports};
+  }
+  async function transaction(instructions,rentSizes){
+    return assemble(instructions,await quote(rentSizes));
   }
   function run(record,suffix,{prepare,prove,reconcileOnly=false}){
     if(record.snapshotBasis!=='pump-migration')throw new Error('Automatic delivery requires a real migration snapshot.');
@@ -71,6 +79,9 @@ export function createCommunityAutoDelivery({connection,store,service,authority,
   }
   async function pay(record,leaf){
     const proof=await service.recipientProof({mint:record.mint,wallet:leaf.recipient,allowRecentProgramProof:false,forAutomaticDelivery:true});
+    return payFromProof(record,leaf,proof);
+  }
+  async function payFromProof(record,leaf,proof,quoted){
     const reconcileOnly=proof.status==='claimed'||proof.status==='expired';
     if(proof.status!=='claimable'){
       if(!reconcileOnly||!await recoverableAttempt(record,leaf.recipient)){
@@ -83,8 +94,39 @@ export function createCommunityAutoDelivery({connection,store,service,authority,
     return run(record,leaf.recipient,{reconcileOnly,prepare:async()=>{
       const ata=createAssociatedTokenAccountIdempotentInstruction(payer,new PublicKey(built.recipientToken),
         new PublicKey(leaf.recipient),new PublicKey(record.mint),new PublicKey(record.tokenProgram));
-      return transaction([ata,built.instruction],[512,92]);
+      return quoted?assemble([ata,built.instruction],quoted):transaction([ata,built.instruction],[512,92]);
     },prove:row=>verifyDelivery({connection,signature:row.signature,built,programId,recipient:leaf.recipient,index:leaf.index})});
   }
-  return {open,pay};
+  async function prepareWave(record,leaves){
+    if(!Array.isArray(leaves)||leaves.length<1||leaves.length>4||new Set(leaves.map(leaf=>leaf.recipient)).size!==leaves.length)
+      throw Error('A bounded community wave requires one to four unique leaves.');
+    const bound=structuredClone(record),selected=structuredClone(leaves);
+    if(bound.snapshotBasis!=='pump-migration'||bound.authority!==String(payer)||bound.programId!==programId
+      ||!Number.isSafeInteger(bound.manifest?.expiresAt))throw Error('Community wave record identity or deadline differs.');
+    for(const leaf of selected)if(!isDeepStrictEqual(leaf,bound.manifest.leaves.find(row=>row.recipient===leaf.recipient)))
+      throw Error('Community wave leaf differs from its immutable allocation.');
+    const rows=(await store.read()).communityExecutions||{},saved=new Set(selected.filter(leaf=>rows[`community:${bound.mint}:${leaf.recipient}`]?.signature).map(leaf=>leaf.recipient));
+    const fresh=selected.filter(leaf=>!saved.has(leaf.recipient)),expired=()=>Math.floor(now()/1000)>=bound.manifest.expiresAt;
+    const proofs=fresh.length&&!expired()?await service.automaticRecipientProofWave({record:bound,leaves:fresh}):new Map();
+    if(!(proofs instanceof Map)||fresh.some(leaf=>!expired()&&!proofs.has(leaf.recipient)))throw Error('Community wave common proof is incomplete.');
+    for(const leaf of fresh){
+      const proof=proofs.get(leaf.recipient);
+      if(proof?.status==='claimable'&&(proof.mint!==bound.mint||proof.recipient!==leaf.recipient||proof.amount!==leaf.amount
+        ||proof.index!==leaf.index||proof.root!==bound.manifest.root||proof.snapshotHash!==bound.manifest.snapshotHash
+        ||proof.drop!==bound.manifest.drop||proof.expiresAt!==bound.manifest.expiresAt))throw Error('Community wave proof differs from its immutable allocation.');
+    }
+    const quoted=!expired()&&fresh.some(leaf=>proofs.get(leaf.recipient)?.status==='claimable')?await quote([512,92]):null;
+    const consumed=new Set();
+    // Only this closure can use the proof and quote. No externally supplied
+    // proof/context is accepted, and no data escapes for reuse by another wave.
+    return async leaf=>{
+      const actual=selected.find(row=>row.recipient===leaf.recipient);
+      if(!actual||!isDeepStrictEqual(actual,leaf)||consumed.has(leaf.recipient))throw Error('Community wave leaf is invalid or already consumed.');
+      consumed.add(leaf.recipient);
+      if(saved.has(leaf.recipient))return pay(bound,actual);
+      if(expired())return{status:'expired'};
+      return payFromProof(bound,actual,proofs.get(leaf.recipient),quoted);
+    };
+  }
+  return {open,pay,prepareWave};
 }

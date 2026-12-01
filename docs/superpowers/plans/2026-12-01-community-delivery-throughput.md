@@ -92,3 +92,33 @@ remain unchanged. No fresh evidence cache is introduced.
 - [x] Focused throughput and reservation verification: 19 tests passed.
 - [ ] Root review, complete security inventory, pinned deployment and a new
   genuine migration/full-recipient acceptance run.
+
+
+## Fresh proof and quote waves after the four-consumer retest
+
+Four concurrent leaves still repeated common network work. The next change
+uses explicit waves of at most four fresh leaves inside the same eight-slot
+page. Each wave verifies one archived immutable record, one atomic finalized
+bank with six common accounts and the selected payment PDAs, one fresh program
+commitment, and one reserve/opening proof. Claimable fresh leaves share one
+fresh blockhash and the 512/92-byte rent reads. A private single-use runner
+binds each exact leaf and record; fresh runners never fall back to per-leaf
+network proofs. Saved signatures retain their original recovery path.
+
+Each individual message still performs its original genesis, fee, validity,
+revision/minContextSlot reservation, before-broadcast balance, signature,
+deadline and transaction-specific final proof checks. Common proof and quote
+failures drain all started reads, including nested opening-receipt/status RPCs,
+before releasing worker ownership. Every subsequent wave reads a new bank and
+new setup data; this introduces no persistent fresh-state cache.
+
+Delivery-only scans now skip launches without prepared manifests before any
+primary RICH or service lookup. The previous branch already waited for those
+launches; the early gate removes repeated irrelevant RPC work between pages.
+
+Verification: 137 focused community tests passed. Exact physical read-count
+regressions exercise the actual program/reserve verifiers and automatic-wave
+path, including second-wave freshness, mixed claimed recipients, corrupt
+common/leaf evidence, single-use binding, recovery, expiry and full drain.
+Complete security inventory, independent review, deployment and genuine live
+full-recipient acceptance remain separate release gates.

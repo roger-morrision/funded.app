@@ -42,6 +42,17 @@ test('community preparation screens prepared unfunded and unmigrated coins befor
  assert.deepEqual(f.scans,[pending]);assert.deepEqual(f.ledger.communityPreparationStatus.failures,[]);
 });
 
+test('community delivery skips unprepared launches before primary RICH or service work while preparation still discovers them',async()=>{
+ const f=fixture();for(let i=1;i<=8;i++)f.launch(i,{funded:i%2===0});
+ f.primary=async()=>{throw Error('Unprepared launch must not delay live delivery.');};
+ await f.runtime.tick();
+ assert.equal(f.primaryCalls,0);assert.equal(f.authorityCalls,0);assert.equal(f.services.length,0);assert.equal(f.migrations.length,0);
+ assert.deepEqual(f.ledger.communityDeliveryStatus.failures,[]);assert.equal(f.ledger.communityDeliveryStatus.waiting,8);
+ const mint=Object.values(f.app.launches).find(row=>f.app.communityReserveReceipts[row.mint]).mint;
+ f.candidates.set(mint,{});f.primary=async()=>({fundedMint:key(190)});
+ await f.runtime.tick({preparationOnly:true});assert.equal(f.primaryCalls,1);assert.equal(f.prepared.length,1);assert.equal(f.prepared[0].mint,mint);
+});
+
 test('a genuine community migration after eight ignored launches performs one primary RICH lookup and prepares immediately',async()=>{
  const f=fixture();
  for(let i=1;i<=8;i++)f.launch(i,{funded:true});

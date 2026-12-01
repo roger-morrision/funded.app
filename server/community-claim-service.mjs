@@ -11,7 +11,7 @@ import { readCommunityReserveStatus } from './community-reserve-status.mjs';
 import { captureExactCommunitySnapshot, captureQaCommunitySnapshot } from './community-snapshot.mjs';
 import {createCommunitySnapshotArchive} from './community-snapshot-archive.mjs';
 import {isDeepStrictEqual} from 'node:util';
-import {createCommunityRecipientBank} from './community-recipient-bank.mjs';
+import {createCommunityRecipientBank,COMMUNITY_RECIPIENT_BANK_DRAIN} from './community-recipient-bank.mjs';
 
 const key = value => new PublicKey(value).toBase58();
 const recentReadProgramProofs = new Map();
@@ -288,27 +288,7 @@ export function createCommunityClaimService({ connection, store, programId, auth
     });
   }
 
-  async function recipientProof({ mint, wallet, allowRecentProgramProof = true, forAutomaticDelivery = false }) {
-    const record = await prepared(mint);
-    if (!record?.openingSignature) {
-      await assertReviewedProgram(allowRecentProgramProof);
-      return { status:'unavailable', reason:'No verified CommunityDrop opening receipt.' };
-    }
-    const recipient = key(wallet);
-    const leaf = record.manifest.leaves.find(row => row.recipient === recipient);
-    if (leaf && !verifyCommunityProof({ drop:record.manifest.drop, recipient, amount:leaf.amount,
-      index:leaf.index, proof:leaf.proof, root:record.manifest.root }))
-      throw new Error('Stored community proof failed local verification.');
-    const payment = leaf ? communityAddresses({ programId:program, authority:issuer, mint:record.mint, recipient }).payment : null;
-    const reader=forAutomaticDelivery&&leaf?await createCommunityRecipientBank({connection,programId:program,authority:issuer,record,recipient}):connection;
-    // Locally validate the immutable record/leaf first. These independent fresh
-    // inputs may share RPC batches, but every verifier must finish before any
-    // claimable or already-paid result can authorize delivery/reconciliation.
-    const [,verified,paid] = await Promise.all([
-      assertReviewedProgram(allowRecentProgramProof,reader),
-      readReserve(record, record.openingSignature,reader),
-      payment ? reader.getAccountInfo(payment, 'finalized') : null,
-    ]);
+  function recipientResult({record,recipient,leaf,payment,paid,verified,forAutomaticDelivery}) {
     if (!verified.verified || !['drop-active', 'drop-closed'].includes(verified.status)
       || verified.merkleRoot !== record.manifest.root || verified.snapshotHash !== record.manifest.snapshotHash
       || verified.migrationSlot !== record.snapshot.slot) return { status:'unavailable', reason:'CommunityDrop no longer matches its verified manifest.' };
@@ -335,6 +315,59 @@ export function createCommunityClaimService({ connection, store, programId, auth
       snapshotHash:record.manifest.snapshotHash, expiresAt:verified.expiresAt || null };
   }
 
+  async function automaticRecipientProofWave({record:expected,leaves}) {
+    if(!Array.isArray(leaves)||leaves.length<1||leaves.length>4
+      ||new Set(leaves.map(leaf=>leaf.recipient)).size!==leaves.length)throw Error('A bounded community recipient wave requires one to four unique leaves.');
+    const record=await prepared(expected?.mint);
+    const fields=['mint','programId','authority','creator','eligibilityMint','tokenProgram','snapshotBasis','automaticDeliveryVersion',
+      'fundingSignature','migrationSignature','reservedBaseUnits','reservedTokens','openingSignature','manifest','snapshot'];
+    if(!record?.openingSignature||record.snapshotBasis!=='pump-migration'
+      ||record.programId!==String(program)||record.authority!==String(issuer)
+      ||!isDeepStrictEqual(fields.map(field=>record[field]),fields.map(field=>expected?.[field])))
+      throw Error('Community wave does not match its verified immutable record.');
+    for(const leaf of leaves){
+      const saved=record.manifest.leaves.find(row=>row.recipient===leaf.recipient);
+      if(!saved||!isDeepStrictEqual(saved,leaf)||!verifyCommunityProof({drop:record.manifest.drop,recipient:leaf.recipient,
+        amount:leaf.amount,index:leaf.index,proof:leaf.proof,root:record.manifest.root}))throw Error('Community wave leaf failed local verification.');
+    }
+    const reader=await createCommunityRecipientBank({connection,programId:program,authority:issuer,record,recipients:leaves.map(leaf=>leaf.recipient)});
+    const payments=leaves.map(leaf=>communityAddresses({programId:program,authority:issuer,mint:record.mint,recipient:leaf.recipient}).payment);
+    const reads=[assertReviewedProgram(false,reader),readReserve(record,record.openingSignature,reader),
+      ...payments.map(payment=>reader.getAccountInfo(payment,'finalized'))];
+    let verified,paid;
+    try{[,verified,...paid]=await Promise.all(reads);}catch(error){
+      await Promise.allSettled(reads);await reader[COMMUNITY_RECIPIENT_BANK_DRAIN]();throw error;
+    }
+    // Validate every payment before exposing any authorized result. The reader
+    // and all mutable common evidence are discarded at the end of this wave.
+    return new Map(leaves.map((leaf,index)=>[leaf.recipient,recipientResult({record,recipient:leaf.recipient,leaf,
+      payment:payments[index],paid:paid[index],verified,forAutomaticDelivery:true})]));
+  }
+
+  async function recipientProof({ mint, wallet, allowRecentProgramProof = true, forAutomaticDelivery = false }) {
+    const record = await prepared(mint);
+    if (!record?.openingSignature) {
+      await assertReviewedProgram(allowRecentProgramProof);
+      return { status:'unavailable', reason:'No verified CommunityDrop opening receipt.' };
+    }
+    const recipient = key(wallet);
+    const leaf = record.manifest.leaves.find(row => row.recipient === recipient);
+    if (leaf && !verifyCommunityProof({ drop:record.manifest.drop, recipient, amount:leaf.amount,
+      index:leaf.index, proof:leaf.proof, root:record.manifest.root }))
+      throw new Error('Stored community proof failed local verification.');
+    const payment = leaf ? communityAddresses({ programId:program, authority:issuer, mint:record.mint, recipient }).payment : null;
+    const reader=forAutomaticDelivery&&leaf?await createCommunityRecipientBank({connection,programId:program,authority:issuer,record,recipient}):connection;
+    // Locally validate the immutable record/leaf first. These independent fresh
+    // inputs may share RPC batches, but every verifier must finish before any
+    // claimable or already-paid result can authorize delivery/reconciliation.
+    const [,verified,paid] = await Promise.all([
+      assertReviewedProgram(allowRecentProgramProof,reader),
+      readReserve(record, record.openingSignature,reader),
+      payment ? reader.getAccountInfo(payment, 'finalized') : null,
+    ]);
+    return recipientResult({record,recipient,leaf,payment,paid,verified,forAutomaticDelivery});
+  }
+
   async function claimInstruction({ mint, wallet }) {
     const proof = await recipientProof({ mint, wallet, allowRecentProgramProof:false });
     if (proof.status !== 'claimable') throw new Error(proof.reason || 'No verified unclaimed community allocation exists for this wallet.');
@@ -343,5 +376,5 @@ export function createCommunityClaimService({ connection, store, programId, auth
       tokenProgram:record.tokenProgram, manifest:record.manifest, recipient:wallet, payer:wallet });
   }
 
-  return { prepare, prepared, approvalInstruction, openingInstruction, recordOpening, recipientProof, claimInstruction };
+  return { prepare, prepared, approvalInstruction, openingInstruction, recordOpening, recipientProof, automaticRecipientProofWave, claimInstruction };
 }

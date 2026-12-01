@@ -95,6 +95,7 @@ export function createCommunityDeliveryRuntime({store,automaticRewardStore,solan
         if(stopped)break;
         try{
           const saved=ledger.communityDrops?.[launch.mint];
+          if(!preparationOnly&&!saved){waiting++;continue;}
           const attempt=action=>app.communityExecutions?.[`community:${launch.mint}:${action}`];
           const fundingSignature=app.communityReserveReceipts?.[launch.mint]?.signature||configured[launch.mint];
           // The batched pool scan is the cheap preparation gate. Old, unfunded
@@ -145,7 +146,9 @@ export function createCommunityDeliveryRuntime({store,automaticRewardStore,solan
           const cursor=Number(ledger.communityDeliveryCursors?.[launch.mint]||0)%Math.max(1,count);
           const recovery=await recoveryLeaf(record,attempt);
           let pageError=null;
-          const payLeaf=async leaf=>{
+          const eligible=leaf=>!stopped&&(!expired(record,now())||pendingSigned(attempt(leaf.recipient)))
+            &&!completed.has([record.mint,record.manifest.root,record.openingSignature,leaf.index,leaf.recipient,leaf.amount].join(':'));
+          const payLeaf=async(leaf,pay=entry=>delivery.pay(record,entry))=>{
             if(stopped)return false;
             // Expired eligibility never starts a fresh proof/payment attempt.
             // Saved signed attempts still enter the ordinary receipt verifier.
@@ -154,7 +157,7 @@ export function createCommunityDeliveryRuntime({store,automaticRewardStore,solan
             if(completed.has(proofKey))return false;
             examined++;
             try{
-              const result=await delivery.pay(record,leaf);
+              const result=await pay(leaf);
               if(result.status==='finalized'||result.status==='verification-pending'
                 &&result.signature&&result.signature!==attempt(leaf.recipient)?.signature)progress(record);
               if(result.status==='finalized'||result.status==='already-paid'){paid++;remember(proofKey);}
@@ -169,16 +172,20 @@ export function createCommunityDeliveryRuntime({store,automaticRewardStore,solan
           };
           const recovered=recovery&&await payLeaf(recovery)?1:0;
           let checked=0;
-          const consume=async()=>{
-            while(checked<Math.min(count,8-recovered)&&!stopped&&!pageError&&now()>=rpcRetryAt){
+          while(checked<Math.min(count,8-recovered)&&!stopped&&!pageError&&now()>=rpcRetryAt){
+            const leaves=[];
+            while(checked<Math.min(count,8-recovered)&&leaves.length<4){
               const leaf=record.manifest.leaves[(cursor+checked++)%count];
-              if(recovered&&leaf.recipient===recovery.recipient)continue;
-              try{await payLeaf(leaf);}catch(error){pageError ||=error;}
+              if(recovered&&leaf.recipient===recovery.recipient||!eligible(leaf))continue;
+              leaves.push(leaf);
             }
-          };
-          // Drain all four consumers before status, cursor or single-flight release.
-          await Promise.allSettled([consume(),consume(),consume(),consume()]);
-          if(pageError)throw pageError;
+            if(!leaves.length)continue;
+            const pay=delivery.prepareWave?await delivery.prepareWave(record,leaves):leaf=>delivery.pay(record,leaf);
+            // A new group never inherits the prior group's bank or quote.
+            // Drain every started payment before releasing single-flight.
+            await Promise.allSettled(leaves.map(leaf=>payLeaf(leaf,pay)));
+            if(pageError)throw pageError;
+          }
           await automaticRewardStore.transaction(state=>{(state.communityDeliveryCursors||={})[launch.mint]=(cursor+checked)%Math.max(1,count);});
         }catch(error){
           if(unavailableRpc(error))throw error;

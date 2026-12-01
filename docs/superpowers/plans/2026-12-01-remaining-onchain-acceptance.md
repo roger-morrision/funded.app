@@ -128,5 +128,37 @@ It requested one QA transaction signature and zero message signatures; payer
 debit was 36,124,193 lamports, within its 0.1 SOL cap. The first Node-only
 attempt stopped before signing because its metadata-origin build substitution
 was absent; the successful run used the same deployed Vite origin replacement.
-No product validation was weakened. Migration/full-recipient acceptance of
-this fresh launch remains pending.
+No product validation was weakened. The AQ migration/completion ran on release
+`fee0cd9fb8fca4a6d317c86dc557acc3c3efa3b2` after 348 security cases (325 required)
+passed. Completion `2o1xb6Gnd3CK6Yoz43J9S3ZrMeZtJfpKvVKJCDBEeu7RPXfLiP3TNmJkyBCp9ci1w8CUcoCBnZkR6pfWKRVLPUPY`
+debited 860,466,870 lamports with exact 8,519,425 app fee. Real migration
+`3uvJg3oj2PqS8XbeEhm91tQk4Rz1PTVnqbSASpMs4xaHpq5XjHpNvUPZVWFTUEvDvJYgpcQsERixCSpFsjFbUzeA`
+was at slot 528298767/time 1796126512; immutable expiry 1796126812.
+
+This attempt failed at 16/26, despite preparation improving to 61.103 seconds
+and opening to 84.851 seconds. All 16 canonical payment accounts and finalized
+transaction deltas verified exactly; ten allocations never landed, with no
+signed unknowns. Cached journal index 7 lagged its actual finalized payment;
+independent evidence established it was paid. Claimed base units were
+29,999,969,356,270, unpaid allocations 30,643,721 and rounding dust 9.
+Four-way contention increased average journal-to-sign time from J4's 7.287 to
+15.662 seconds. Raising concurrency alone did not solve the bottleneck.
+The follow-up reduces duplicated common verification and setup work in fresh
+bounded waves, preserving each payment's individual financial guards.
+
+
+The fresh-wave implementation passed 137 focused community regressions and
+367 security cases (344 required), with no failures/skips. Independent financial
+review passed 93 additional focused checks and found no remaining actionable
+issue. Shared proof failures drain even nested outstanding receipt/status reads;
+shared quote failures drain all rents/blockhash reads. Each next group reads a
+new bank and setup, while every journal keeps its individual original guards.
+The delivery-only scan also skips unprepared launches before live RICH lookups;
+a fail-first regression reproduced eight irrelevant lookups and now observes zero.
+
+The next existing test launch is
+`8po6fTmjFUdZKFWs23vxfeA6bYFYeeaQF5Mjofe6iTCU`, registered in
+`2PF6MLduozab4c9cNsETBwtrbsjjmpZX9cZF5xU95nqznKfS84u1zh39f6GRA5pRdPPfGfibcwfijUWoQ7Vy5yVu`.
+Again, one QA transaction request, zero message requests and exactly 36,124,193
+lamports of launch debit. Its immutable current-policy reserve is already funded;
+the full migration/delivery retest is pending pinned deployment.
