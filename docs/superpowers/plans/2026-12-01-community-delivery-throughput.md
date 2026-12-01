@@ -12,7 +12,7 @@ before expiry. Observed per-leaf quoting and send/proof work totals about
 and exact fees remained intact; the attempt did not pass full acceptance.
 
 **Architecture:** Keep individual immutable payment journals and on-chain
-once-per-recipient PDAs. Process at most two independent fresh leaves at once
+once-per-recipient PDAs. Process at most four independent fresh leaves at once
 inside the existing eight-leaf page. Drain all started work before releasing
 the single-flight worker or applying retries; preserve recovery-leaf priority.
 Wake a started delivery scheduler promptly when an unopened live manifest
@@ -29,7 +29,7 @@ so concurrent quotes cannot breach the payer's protected 3 SOL floor.
   outcome can only reuse its exact signature/bytes until definitively unlandable.
 - Only transaction-specific finalized proof marks a journal finalized. Neither
   submitted signatures nor aggregate balances count as paid recipients.
-- Keep the eight-leaf page cap, at most two fresh payments in flight, deadline
+- Keep the eight-leaf page cap, at most four fresh payments in flight, deadline
   checks before signature/broadcast, exact recipient/amount/manifest bindings,
   full snapshot and archived evidence checks and existing 256-slot bound.
 - Pending reservation quotes must be bounded and atomic. Reserve >/= 3 SOL
@@ -50,7 +50,7 @@ so concurrent quotes cannot breach the payer's protected 3 SOL floor.
   conservative legacy handling.
 - [x] Fail-first tests for prompt delivery wake after preparation or an observed
   unopened manifest, one timer only and concurrent cooldown precedence.
-- [ ] Implement the smallest changes, run focused and complete security checks;
+- [x] Implement the smallest changes, run focused and complete security checks;
   independently review financial effects before deploying a pinned Devnet image.
 - [ ] Run a genuine fresh migration/full-recipient test with existing QA wallets,
   current fee policy, protected deployment window and full finalized PDA sums.
@@ -68,3 +68,27 @@ their exact bytes and reservation. Current Devnet legacy open rent (three
 512-byte bounds) is 4,944,000 lamports; pay rent is 2,214,500. Both fit the
 10,000,000-rent plus 100,000-fee conservative legacy liability cap. These
 figures were verified through the current live RPC rather than an old rent formula.
+
+
+## Four-consumer follow-up after the J4 retest
+
+The two-consumer J4 run finished only 18/26 recipients within its unchanged
+300-second deadline. Cached journal evidence showed approximately 6.416 seconds
+from recipient journal creation to signing and 6.857 seconds from signing to
+full proof, plus fresh pre-journal recipient checks. Its first eight payments
+occupied 72.758 seconds and the next page began after a 13.337-second gap.
+These figures describe the saved run; they do not establish a per-RPC trace.
+
+The smallest follow-up raises fresh application consumers from two to four.
+The existing eight-attempt page, awaited recovery priority, complete drain on
+failure, one running tick, expiry guards and full payment proofs remain intact.
+RPC pacing, before-broadcast balance/context checks and all reservation logic
+remain unchanged. No fresh evidence cache is introduced.
+
+- [x] Fail-first four-overlap, four-task drain, recovery, eight-cap, expiry and
+  timer tests reproduce the old two-consumer limit before the runtime change.
+- [x] Four concurrent reservation contenders admit exactly one, three or four
+  transactions when the available protected budget covers that many.
+- [x] Focused throughput and reservation verification: 19 tests passed.
+- [ ] Root review, complete security inventory, pinned deployment and a new
+  genuine migration/full-recipient acceptance run.

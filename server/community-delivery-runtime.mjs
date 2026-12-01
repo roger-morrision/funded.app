@@ -176,8 +176,8 @@ export function createCommunityDeliveryRuntime({store,automaticRewardStore,solan
               try{await payLeaf(leaf);}catch(error){pageError ||=error;}
             }
           };
-          // Drain both consumers before status, cursor or single-flight release.
-          await Promise.allSettled([consume(),consume()]);
+          // Drain all four consumers before status, cursor or single-flight release.
+          await Promise.allSettled([consume(),consume(),consume(),consume()]);
           if(pageError)throw pageError;
           await automaticRewardStore.transaction(state=>{(state.communityDeliveryCursors||={})[launch.mint]=(cursor+checked)%Math.max(1,count);});
         }catch(error){

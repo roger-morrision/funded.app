@@ -33,36 +33,37 @@ function fixture({recovery=false}={}){
  return f;
 }
 
-test('community delivery overlaps at most two fresh leaves within the eight-leaf page and counts only full proofs',async()=>{
+test('community delivery overlaps at most four fresh leaves within the eight-leaf page and counts only full proofs',async()=>{
  const f=fixture(),pending=f.runtime.tick();await flush();
- assert.deepEqual(f.calls,[0,1]);assert.equal(f.maxInFlight,2);assert.equal(f.ledger.communityDeliveryStatus,undefined);
+ assert.deepEqual(f.calls,[0,1,2,3]);assert.equal(f.maxInFlight,4);assert.equal(f.ledger.communityDeliveryStatus,undefined);
  for(let index=0;index<8;index++)await f.finish(index,index===0?'verification-pending':'finalized');
- await pending;assert.equal(f.calls.length,8);assert.equal(f.maxInFlight,2);
+ await pending;assert.equal(f.calls.length,8);assert.equal(f.maxInFlight,4);
  assert.equal(f.ledger.communityDeliveryStatus.paid,7);assert.equal(f.ledger.communityDeliveryStatus.submitted,1);
  assert.equal(f.ledger.communityDeliveryCursors[f.mint],8);
 });
 
-test('community saved-receipt recovery finishes before two fresh leaves and retains the eight-attempt cap',async()=>{
+test('community saved-receipt recovery finishes before four fresh leaves and retains the eight-attempt cap',async()=>{
  const f=fixture({recovery:true}),pending=f.runtime.tick();await flush();assert.deepEqual(f.calls,[10]);
- await f.finish(10,'verification-pending');assert.deepEqual(f.calls,[10,0,1]);
+ await f.finish(10,'verification-pending');assert.deepEqual(f.calls,[10,0,1,2,3]);
  for(let index=0;index<7;index++)await f.finish(index);
- await pending;assert.equal(f.calls.length,8);assert.equal(f.maxInFlight,2);
+ await pending;assert.equal(f.calls.length,8);assert.equal(f.maxInFlight,4);
 });
 
 test('community transport failure stops dispatch and drains every started leaf before releasing singleflight',async()=>{
- const f=fixture(),pending=f.runtime.tick();await flush();assert.deepEqual(f.calls,[0,1]);
+ const f=fixture(),pending=f.runtime.tick();await flush();assert.deepEqual(f.calls,[0,1,2,3]);
  f.gates.get(0).resolve(Promise.reject(Error('upstream is unavailable')));await flush();
  let ended=false;pending.then(()=>{ended=true;});await f.runtime.tick();await f.runtime.tick({preparationOnly:true});
- assert.equal(ended,false);assert.equal(f.inFlight,1);assert.deepEqual(f.calls,[0,1]);
- await f.finish(1);await pending;
- assert.equal(f.inFlight,0);assert.equal(f.ledger.communityDeliveryStatus.paid,1);assert(f.ledger.communityDeliveryStatus.retryAfterMs>=60000);
- await f.runtime.tick();assert.deepEqual(f.calls,[0,1]);
+ assert.equal(ended,false);assert.equal(f.inFlight,3);assert.deepEqual(f.calls,[0,1,2,3]);
+ await f.finish(1);assert.equal(ended,false);assert.equal(f.inFlight,2);
+ await f.finish(2);assert.equal(ended,false);assert.equal(f.inFlight,1);await f.finish(3);await pending;
+ assert.equal(f.inFlight,0);assert.equal(f.ledger.communityDeliveryStatus.paid,3);assert(f.ledger.communityDeliveryStatus.retryAfterMs>=60000);
+ await f.runtime.tick();assert.deepEqual(f.calls,[0,1,2,3]);
 });
 
-test('community expiry crossing stops every fresh leaf beyond the two already started',async()=>{
- const f=fixture(),pending=f.runtime.tick();await flush();assert.deepEqual(f.calls,[0,1]);
- f.clock=201000;await f.finish(0);await f.finish(1);await pending;
- assert.deepEqual(f.calls,[0,1]);assert.equal(f.inFlight,0);assert.equal(f.ledger.communityDeliveryStatus.retryAfterMs,20000);
+test('community expiry crossing stops every fresh leaf beyond the four already started',async()=>{
+ const f=fixture(),pending=f.runtime.tick();await flush();assert.deepEqual(f.calls,[0,1,2,3]);
+ f.clock=201000;for(let index=0;index<4;index++)await f.finish(index);await pending;
+ assert.deepEqual(f.calls,[0,1,2,3]);assert.equal(f.inFlight,0);assert.equal(f.ledger.communityDeliveryStatus.retryAfterMs,20000);
 });
 
 test('new or observed live unopened community manifests replace one idle delivery timer with a prompt wake',async()=>{
@@ -81,7 +82,7 @@ test('cancelled community delivery timer callbacks cannot start work or duplicat
  await f.runtime.tick({preparationOnly:true});assert.equal(cancelled.active,false);
  await cancelled.callback();assert.deepEqual(f.calls,[]);assert.equal(f.liveTimers().length,2);
  const prompt=f.liveTimers().find(timer=>timer.delay===1000);prompt.active=false;const pending=prompt.callback();await flush();
- assert.deepEqual(f.calls,[0,1]);await f.runtime.tick();assert.deepEqual(f.calls,[0,1]);
+ assert.deepEqual(f.calls,[0,1,2,3]);await f.runtime.tick();assert.deepEqual(f.calls,[0,1,2,3]);
  await f.runtime.tick({preparationOnly:true});
  for(let index=0;index<8;index++)await f.finish(index);
  await pending;assert.equal(f.liveTimers().length,2);assert.equal(f.liveTimers().filter(timer=>timer.delay===1000).length,1);
@@ -89,10 +90,10 @@ test('cancelled community delivery timer callbacks cannot start work or duplicat
 });
 
 test('community prompt delivery wake respects concurrent transport cooldown while all started leaves drain',async()=>{
- const f=fixture();f.runtime.start();const delivering=f.runtime.tick();await flush();assert.deepEqual(f.calls,[0,1]);
+ const f=fixture();f.runtime.start();const delivering=f.runtime.tick();await flush();assert.deepEqual(f.calls,[0,1,2,3]);
  f.gates.get(0).resolve(Promise.reject(Error('upstream is unavailable')));await flush();
  f.record.openingSignature=null;await f.runtime.tick({preparationOnly:true});
- await f.finish(1);await delivering;
+ for(let index=1;index<4;index++)await f.finish(index);await delivering;
  assert(f.ledger.communityDeliveryStatus.retryAfterMs>=60000);
  assert.equal(f.liveTimers().filter(timer=>timer.delay===1000).length,0);
  f.runtime.stop();assert.equal(f.liveTimers().length,0);

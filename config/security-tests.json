@@ -532,10 +532,10 @@
     {
       "path": "tests/security/community-delivery-throughput.test.mjs",
       "requiredTests": [
-        "community delivery overlaps at most two fresh leaves within the eight-leaf page and counts only full proofs",
-        "community saved-receipt recovery finishes before two fresh leaves and retains the eight-attempt cap",
+        "community delivery overlaps at most four fresh leaves within the eight-leaf page and counts only full proofs",
+        "community saved-receipt recovery finishes before four fresh leaves and retains the eight-attempt cap",
         "community transport failure stops dispatch and drains every started leaf before releasing singleflight",
-        "community expiry crossing stops every fresh leaf beyond the two already started",
+        "community expiry crossing stops every fresh leaf beyond the four already started",
         "new or observed live unopened community manifests replace one idle delivery timer with a prompt wake",
         "cancelled community delivery timer callbacks cannot start work or duplicate the active prompt timer",
         "community prompt delivery wake respects concurrent transport cooldown while all started leaves drain"
@@ -546,6 +546,7 @@
       "requiredTests": [
         "community reservation rejects a provided authority that differs from the actual payer before RPC lease or signing",
         "concurrent community quotes atomically reserve all pending fees and rent above the 3 SOL floor",
+        "four community quote contenders admit only the capacity covered by atomic durable reservations",
         "a concurrent finalized debit invalidates an older balance quote before its reservation can commit",
         "released community debits pin every subsequent balance to their authoritative finalized bank slot",
         "community finalized proofs or failure statuses without authoritative slots retain conservative liabilities",

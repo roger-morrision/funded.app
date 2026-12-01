@@ -1,7 +1,7 @@
 # Remaining Devnet financial acceptance
 
 The tested funded.vip runtime is
-`5302f6d73227e85b0502b5bf2234166cfda93658`. The reviewed Devnet program is
+`c16f22a69051c4e21aeb8408156712d51adb190a`. The reviewed Devnet program is
 `9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf`, with finalized ProgramData
 SHA256 `8620382101dbb144a0cc5f3af1ce5c7f861f3766b8a75a127010b6444c3c9fc0`.
 The current RICH mint remains `C5JFX2W3YtLDmiZeUTcYjfLqXPWmW2GZZC5fbxv7ut64`.
@@ -33,7 +33,7 @@ was made: the genuine browser X session was visible, but its receiving-wallet
 ownership session was signed out. Authenticated HTTP replay is outside this
 completed financial-layer check.
 
-## Full community airdrop: preparation fix and retest pending
+## Full community airdrop: preparation and delivery retests
 
 The earlier `LB6rNw4sDAvb8CqbSywzncMWudNz4p3bYVjcmHEQx6N` drop closed at
 25/26 recipients; index 6 expired without landing. Its immutable deadline and
@@ -78,3 +78,55 @@ primary-RICH/service work and checks funded pending pools more promptly. It
 preserves all RPC rate/concurrency limits, exact replay coverage and the saved
 deadline. The already verified AMGDP QA launch is reserved for the retest;
 the historical 5N6 manifest will not be rewritten.
+
+
+The AMGDP retest demonstrated the preparation improvement: its real migration
+was at 11:13:44 UTC and preparation completed 69.469 seconds later, compared
+with 307.640 seconds for 5N6. The opening finalized, but serial delivery reached
+only 16/26 recipients before the original 300-second deadline. Claimed base
+units were 29,999,969,356,270; ten missed allocations totaled 30,643,721 and
+rounding dust was 9. This attempt remains failed and its deadline is unchanged.
+
+The subsequent c16f22a release permits two fresh deliveries concurrently within
+the existing eight-leaf page, promptly wakes unopened prepared drops and adds
+durable payer fee/rent reservations. It retains the protected 3 SOL floor,
+transaction-specific finalized proofs, exact-byte uncertain retries, existing
+RPC pacing and pre-broadcast balance checks. Verification passed 117 focused
+community checks and 347 security cases (324 required), followed by independent
+financial review. The pinned Devnet image is
+`sha256:5a1dc52f8099140d3e6ce83f22354bf3343397ee3aaf6cd914b6b35b8408ffa2`.
+All seven Mainnet container identities/images/start times remained unchanged.
+
+The third retest uses the existing J4 QA launch, not a new mint. A transient
+public API 520 stopped its first preflight before any transaction was signed;
+the saved empty intent was resumed after public health/config/reserve checks
+returned 200. Its genuine completion purchase finalized as
+`5vB3BpjZgyssSk8yw1ZAtKqk37hLLTnNseRrDjqMcWS2m1MeRA3yN8myk6EWHS3bAG2cwtpJdpCUbgkpvsJN9CH`,
+with debit 860,466,870 lamports and exact app fee 8,519,425 lamports. Pump
+migrated automatically in
+`4u76NUL8gZ9QpithBq6vdYAwfQswvhBaiytPb8hf7Xs8VDLcDuwWB7puocJzqCGJBDBTpoEDNAmz55rUe8cDKzwN`,
+slot 528295414, blockTime 1796125706; immutable expiry 1796126006.
+The third test also failed: 18/26 finalized, with eight allocations never
+signed. Independent atomic-bank and transaction verification bound all 18
+payments to the frozen recipients/amounts/indices. Claimed base units were
+29,999,969,424,719; missed allocations total 30,575,272 and dust remains 9.
+Preparation completed after 74.801 seconds; the opening was recorded after
+98.618 seconds. Fresh preflight before each journal, quoting/signing and receipt
+verification still exceeded the available window with two consumers.
+
+The next bounded change raises fresh consumers from two to four within the
+same eight-leaf page. It changes no fee, proof, RPC pacing, deadline or payer
+reserve policy. Recovery still runs first and all four started tasks must drain
+before another tick. Four-contender tests cover capacities of one, three and
+four to prove atomic reservations cannot over-admit costs near the 3 SOL floor.
+
+A fresh current-policy QA launch was necessary because no unused registered
+native-SOL launch retained the current 300-second policy. Mint
+`AQHBrTj4GqCgJ9yid9SXAjYi4FCiGrjGJ3PmGeJEwMGK` launched and registered in
+`hYuRkRh2AgLmg3PDo1KM1MnGZXVLHQE2mudeZW4rF25Y24RbpCEGAhmGgqvd3B27pcANyVewkJBgbPTHQRtarJk`.
+It requested one QA transaction signature and zero message signatures; payer
+debit was 36,124,193 lamports, within its 0.1 SOL cap. The first Node-only
+attempt stopped before signing because its metadata-origin build substitution
+was absent; the successful run used the same deployed Vite origin replacement.
+No product validation was weakened. Migration/full-recipient acceptance of
+this fresh launch remains pending.

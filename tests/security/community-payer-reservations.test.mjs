@@ -46,10 +46,23 @@ test('community reservation rejects a provided authority that differs from the a
 
 test('concurrent community quotes atomically reserve all pending fees and rent above the 3 SOL floor',async()=>{
  const f=fixture();f.balance=3_000_000_000+f.cost();
- const results=await Promise.allSettled([f.run(73),f.run(74)]);
+ const results=await Promise.allSettled([f.run(73),f.run(74),f.run(75),f.run(76)]);
  assert.equal(results.filter(row=>row.status==='fulfilled').length,1);assert.equal(f.signs,1);assert.equal(f.sends.length,1);
  const pending=Object.values(f.state.communityExecutions).filter(row=>row.signature);
  assert.equal(pending.length,1);assert.equal(pending[0].debitReservation.totalLamports,String(f.cost()));
+});
+
+test('four community quote contenders admit only the capacity covered by atomic durable reservations',async()=>{
+ for(const capacity of [1,3,4]){
+  const f=fixture();f.balance=3_000_000_000+capacity*f.cost();
+  const results=await Promise.allSettled([f.run(73),f.run(74),f.run(75),f.run(76)]);
+  assert.equal(results.filter(row=>row.status==='fulfilled').length,capacity);
+  assert.equal(f.signs,capacity);assert.equal(f.sends.length,capacity);
+  const signed=Object.values(f.state.communityExecutions).filter(row=>row.signature);
+  assert.equal(signed.length,capacity);
+  const reserved=signed.reduce((sum,row)=>sum+BigInt(row.debitReservation.totalLamports),0n);
+  assert.equal(reserved,BigInt(capacity*f.cost()));assert.equal(BigInt(f.balance)-reserved,3_000_000_000n);
+ }
 });
 
 test('a concurrent finalized debit invalidates an older balance quote before its reservation can commit',async()=>{
