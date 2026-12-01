@@ -1,0 +1,16 @@
+[package]
+name = "atomic-pump-noop"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "lib"]
+
+[dependencies]
+anchor-lang = "=1.2.0"
+
+[workspace]
+
+[lints.rust]
+unexpected_cfgs = { level = "allow" }
