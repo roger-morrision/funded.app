@@ -1,3 +1,4 @@
+import { setXHandleText } from '../shared/x-handles.js';
 import { readDeveloperLockSeconds } from '../../../developer-lock-period.js';
 import { FEE_DISTRIBUTION, validateFeeDistribution } from '../../../distribution-policy.js';
 
@@ -80,7 +81,7 @@ export function updateLaunchPreview(
     if (bar) bar.style.width = `${Math.max(0, Math.min(100, value))}%`;
   }
   const plainSplit = document.querySelector('#launch-summary-plain');
-  if (plainSplit) plainSplit.textContent = launchFeeSentence({ symbol, creator: summaryShares.creator, holders: summaryShares.holders, x: summaryShares.x, xHandle: feeDistribution.xRecipient });
+  if (plainSplit) setXHandleText(plainSplit, launchFeeSentence({ symbol, creator: summaryShares.creator, holders: summaryShares.holders, x: summaryShares.x, xHandle: feeDistribution.xRecipient }), feeDistribution.xRecipient);
   const previewBurnTier = document.querySelector('#preview-burn-tier');
   if (previewBurnTier) { previewBurnTier.textContent = launchBurn.label; previewBurnTier.className = `tier-badge ${launchBurn.tier}`; }
   const promotionBadge = document.querySelector('#preview-promotion-badge');

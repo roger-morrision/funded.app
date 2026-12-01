@@ -1,3 +1,4 @@
+import { xHandleTextMarkup } from '../shared/x-handles.js';
 import { pairChipMarkup } from '../shared/pair-label.js';
 import { escapeHtml, formatDashboardUsd, formatCompactUsd } from '../shared/display.js';
 import { activeBoostMultiplier } from '../../../boost-offer.js';
@@ -35,7 +36,7 @@ export function homeLaunchFeeRouteMarkup(
   // referrals, Daily bonus, $RICH buyback and AI agency (12%).
   recipients.push('Platform & rewards 20%');
   const summary = `Trading fees: ${recipients.join(' · ')}`;
-  return `<div class="home-launch-fee-route" title="${escapeHtml(summary)}" aria-label="${escapeHtml(summary)}"><small>Fees</small><span>${recipients.map(escapeHtml).join(' · ')}</span></div>`;
+  return `<div class="home-launch-fee-route" title="${escapeHtml(summary)}" aria-label="${escapeHtml(summary)}"><small>Fees</small><span>${recipients.map(text => xHandleTextMarkup(text, xHandle)).join(' · ')}</span></div>`;
 }
 
 export function launchCardVolumeUsd(

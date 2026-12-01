@@ -1,3 +1,4 @@
+import { setXHandleText } from '../shared/x-handles.js';
 import { createTokenCardActions } from '../../../token-card-controls.js';
 import { selectDisplaySchedule } from '../../../automatic-rewards.js';
 import { validateSolClaimRecipient } from '../../../sol-claim-policy.js';
@@ -82,7 +83,7 @@ export function renderSimpleRewardCards(kind, { homeSpotlight, homeVerifiedLaunc
         profile.href = `https://x.com/${encodeURIComponent(recipient.handle.slice(1))}`;
         profile.target = '_blank';
         profile.rel = 'noopener noreferrer';
-        profile.textContent = `${recipient.handle} ↗`;
+        setXHandleText(profile, `${recipient.handle} ↗`, recipient.handle);
         profile.setAttribute('aria-label', `Open ${recipient.handle} on X in a new tab`);
         snapshot.append(profile);
       }

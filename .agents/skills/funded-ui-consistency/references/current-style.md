@@ -66,4 +66,6 @@ Metric colors also have a runtime owner: `metric-accents.js` writes inline color
 
 ## Approved alignment following this audit
 
+Known X identities use the shared `src/features/shared/x-handles.js` renderer and `.x-handle` role in `styles/calm-ui.css`: main gold, UI font, weight 600, inherited size and original casing. Owners include Rewards identity/card renderers, creator support pages, workspace creator search, Home fee routes, Explore payout leaders, coin fee details, analytics and payment receipts, launch previews/results, account preference messages and the separate trade-sharing consent label. Preserve wallet links, native prompts and exact signed/copy/export text; these are not targets for global @-text rewriting.
+
 Rewards, Portfolio and public Wallet now reuse the main gold role for key summaries, raised neutral selected tabs, 8px standard panel surfaces, and the 10px compact token-card frame/surface tokens for populated payout/holdings rows. Gold amounts remain distinct from secondary quantities and body copy. Rewards summary amounts use numeric markup rather than a heading element so both totals retain the same data font and scale. Wallet holdings do not add a second padded empty panel around individually framed rows. Their existing compact structure, wallet/account scopes and claim controls are preserved.

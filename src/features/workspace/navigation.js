@@ -1,3 +1,4 @@
+import { setXHandleText } from '../shared/x-handles.js';
 import { $$, $, node } from './dom.js';
 import { icon } from '../../../ui-icons.js';
 import { isDevnetImageUri } from '../../../devnet-metadata.js';
@@ -105,6 +106,10 @@ export function navigation() {
       avatar.setAttribute('aria-hidden', 'true');
       const identity = node('span', 'header-search-identity');
       identity.append(node('strong', '', candidate.name), node('small', '', candidate.type ? `${candidate.symbol} · ${candidate.subtitle}` : `$${candidate.symbol} · ${candidate.mint.slice(0, 5)}…${candidate.mint.slice(-4)}`));
+      if (candidate.type === 'creator') {
+        for (const label of identity.children) setXHandleText(label, label.textContent, candidate.subtitle);
+        link.classList.toggle('has-x-handle', Boolean(identity.querySelector('.x-handle')));
+      }
       const market = node('span', 'header-search-market');
       market.append(node('strong', '', candidate.marketCap), node('small', '', candidate.stage));
       if (candidate.freshness) { const age=node('small', 'market-freshness', candidate.freshness); age.dataset.inlineStatus=''; market.append(age); }

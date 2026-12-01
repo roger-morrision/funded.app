@@ -1,3 +1,4 @@
+import { setXHandleText } from './src/features/shared/x-handles.js';
 /** Optional, explicit permission to publish one exact Devnet trade pair. */
 export function validatePublicSharePreview(preview, trade, origin) {
   if (preview?.origin !== origin || preview.cluster !== 'devnet' || preview.wallet !== trade.wallet || preview.mint !== trade.mint
@@ -40,8 +41,8 @@ export async function mountPublicTradeShare(dialog, trade, approval) {
       approval.assertCurrent();
       const prepared=await request('challenge',{wallet:trade.wallet,mint:trade.mint,buySignature:trade.buyReceipt,sellSignature:trade.receipt});
       if(!current())return;approval.assertCurrent();preview=validatePublicSharePreview(prepared,trade,location.origin);signature=null;
-      const statement=section.querySelector('#public-share-statement');statement.textContent=preview.statement;statement.hidden=false;
-      const permission=section.querySelector('#public-share-permission');permission.hidden=false;permission.querySelector('span').textContent=`I allow @${preview.account} to publish this exact trade with my public wallet and receipts.`;
+      const statement=section.querySelector('#public-share-statement');setXHandleText(statement,preview.statement,`@${preview.account}`);statement.hidden=false;
+      const permission=section.querySelector('#public-share-permission');permission.hidden=false;setXHandleText(permission.querySelector('span'),`I allow @${preview.account} to publish this exact trade with my public wallet and receipts.`,`@${preview.account}`);
       allow.checked=false;signButton.hidden=false;signButton.disabled=true;previewButton.hidden=true;
       status.textContent='Review the full statement. Signing authorizes one public post; it sends no transaction.';allow.focus();
     }catch(error){if(current())status.textContent=error.name==='TimeoutError'?'Permission request timed out. Try again.':error.message;}

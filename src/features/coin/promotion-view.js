@@ -1,3 +1,4 @@
+import { setXHandleText } from '../shared/x-handles.js';
 import {icon} from '../../../ui-icons.js';
 import { activeBoostMultiplier, activeBoostPackages } from '../../../boost-offer.js';
 import { coinDetailPackage } from '../../../promotion-badge.js';
@@ -137,7 +138,7 @@ export function renderCoinRewardsPolicy(
     xLink.href = `https://x.com/${verified.xAccount.slice(1)}`;
     xLink.target = '_blank';
     xLink.rel = 'noopener noreferrer';
-    xLink.textContent = verified.xAccount;
+    setXHandleText(xLink, verified.xAccount, verified.xAccount);
     xLink.setAttribute('aria-label', `Open ${verified.xAccount} on X (opens in a new tab)`);
     xShare.append('X account ', xLink, ` ${formatPolicyPercent(verified.x)}`);
     shares.push(xShare);
