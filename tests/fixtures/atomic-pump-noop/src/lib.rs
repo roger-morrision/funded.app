@@ -2,8 +2,9 @@
 //! mint creation, curve creation, buys, or any deployed Pump behavior.
 use anchor_lang::solana_program::{
     account_info::AccountInfo, entrypoint, entrypoint::ProgramResult,
-    msg, program_error::ProgramError, pubkey, pubkey::Pubkey,
+    msg, program_error::ProgramError, pubkey::Pubkey,
 };
+use anchor_lang::pubkey;
 
 entrypoint!(process_instruction);
 

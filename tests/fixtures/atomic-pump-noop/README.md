@@ -20,7 +20,7 @@ Cargo workspace, run (replace the two absolute paths):
 ```sh
 FUNDED_ROUTER_TEST_SO=/absolute/path/funded_fee_router.so \
 ATOMIC_PUMP_NOOP_TEST_SO=/absolute/path/atomic_pump_noop.so \
-cargo test -p funded-fee-router --test atomic_launch_v1 -- --nocapture
+cargo test -p funded-fee-router --features devnet-v3-program,configurable-rich-assets --test atomic_launch_v1 -- --nocapture
 ```
 
 The host crate also needs `tests/fixtures/atomic-launch-codec-v1.json` at its
