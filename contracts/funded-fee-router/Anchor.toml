@@ -1,0 +1,18 @@
+[toolchain]
+package_manager = "npm"
+
+[features]
+resolution = true
+skip-lint = false
+
+[programs.localnet]
+funded_fee_router = "61EQ3onuS2jKzjUDhXdkwKNGiG8Djss3an5vPN3vwYYa"
+
+[programs.devnet]
+funded_fee_router = "61EQ3onuS2jKzjUDhXdkwKNGiG8Djss3an5vPN3vwYYa"
+
+[provider]
+cluster = "devnet"
+wallet = "~/.config/solana/id.json"
+
+[hooks]
