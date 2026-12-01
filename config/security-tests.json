@@ -138,7 +138,8 @@
         "wrong genesis rejects opening reconciliation without changing state or broadcasting",
         "changed immutable root rejects opening reconciliation without changing state or broadcasting",
         "rejected opening proof cannot finalize a journal or broadcast",
-        "expired opening with an empty journal cannot prepare or broadcast"
+        "expired opening with an empty journal cannot prepare or broadcast",
+        "community opening proof rejects missing or unsafe finalized slots before recording or releasing a reservation"
       ]
     },
     {
@@ -526,6 +527,58 @@
         "funded unprepared community reserves scan every five seconds while idle preparation remains twenty seconds",
         "preparation transport failures retain shared cooldown and cannot create concurrent preparation scans",
         "a concurrent delivery outage cannot have its shared cooldown overwritten by a pending preparation pass"
+      ]
+    },
+    {
+      "path": "tests/security/community-delivery-throughput.test.mjs",
+      "requiredTests": [
+        "community delivery overlaps at most two fresh leaves within the eight-leaf page and counts only full proofs",
+        "community saved-receipt recovery finishes before two fresh leaves and retains the eight-attempt cap",
+        "community transport failure stops dispatch and drains every started leaf before releasing singleflight",
+        "community expiry crossing stops every fresh leaf beyond the two already started",
+        "new or observed live unopened community manifests replace one idle delivery timer with a prompt wake",
+        "cancelled community delivery timer callbacks cannot start work or duplicate the active prompt timer",
+        "community prompt delivery wake respects concurrent transport cooldown while all started leaves drain"
+      ]
+    },
+    {
+      "path": "tests/security/community-payer-reservations.test.mjs",
+      "requiredTests": [
+        "community reservation rejects a provided authority that differs from the actual payer before RPC lease or signing",
+        "concurrent community quotes atomically reserve all pending fees and rent above the 3 SOL floor",
+        "a concurrent finalized debit invalidates an older balance quote before its reservation can commit",
+        "released community debits pin every subsequent balance to their authoritative finalized bank slot",
+        "community finalized proofs or failure statuses without authoritative slots retain conservative liabilities",
+        "pending community replay keeps its exact durable reservation signature and bytes while rechecking the reserve",
+        "finalized and definitively unlanded community attempts release reservations while ambiguous outcomes retain them",
+        "legacy unknown community signatures retain conservative liabilities without forged exact quotes or changed intents",
+        "unbroadcast community signing failures release only their own pending reservation",
+        "an expired unsigned community lease cannot clear or overwrite a replacement owners reservation",
+        "community debit quotes reject unbounded fee or rent and expiry before signing releases unbroadcast reservations"
+      ]
+    },
+    {
+      "path": "tests/security/community-delivery-proof-slot.test.mjs",
+      "requiredTests": [
+        "community full delivery proof carries the exact authoritative finalized transaction slot",
+        "community delivery proof rejects missing zero negative or unsafe finalized transaction slots"
+      ]
+    },
+    {
+      "path": "tests/community-payment-recovery.test.mjs",
+      "requiredTests": [
+        "a paid recipient reconciles its saved attempt with exact receipt and balances",
+        "community payment recovery rejects an otherwise valid receipt with a missing or unsafe finalized slot",
+        "finalized signature status alone leaves a paid recipient attempt pending",
+        "recipient receipt with an incorrect token delta cannot reconcile",
+        "a legacy status-only finalized row receives transaction proof on restart",
+        "an expired unpaid leaf retires a proven unlanded attempt without sending",
+        "an expired unpaid leaf classifies a failed finalized attempt without sending",
+        "an expired unpaid leaf preserves an uncertain attempt without rebroadcast",
+        "a paid leaf without a journal remains already paid without transaction lookup",
+        "a stale claimable result cannot start a new attempt once the manifest expires",
+        "expiry while quoting prevents a fresh attempt from reaching the signer",
+        "expiry during blockhash verification prevents rebroadcasting saved bytes"
       ]
     }
   ]

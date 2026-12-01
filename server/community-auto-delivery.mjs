@@ -33,8 +33,9 @@ export function createCommunityAutoDelivery({connection,store,service,authority,
     if(record.openingSignature&&record.openingSignature!==row.signature)return null;
     const receipt=await connection.getTransaction(row.signature,{commitment:'finalized',maxSupportedTransactionVersion:0});
     if(!receipt?.meta||receipt.meta.err)return null;
+    if(!Number.isSafeInteger(receipt.slot)||receipt.slot<1)throw Error('Finalized community opening slot is unavailable.');
     await service.recordOpening({mint:record.mint,signature:row.signature});
-    return {signature:row.signature,finalized:true,balanceDeltaVerified:true};
+    return {signature:row.signature,finalized:true,balanceDeltaVerified:true,slot:receipt.slot};
   }
   async function reconcileOpening(record){
     if(!await recoverableAttempt(record,'open'))return null;

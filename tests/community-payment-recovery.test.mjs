@@ -41,21 +41,21 @@ function fixture(t,{eligibility='claimed',receipt='success',visible=true,valid=f
   new PublicKey(drop).toBuffer().copy(payment,8);
   new PublicKey(recipient).toBuffer().copy(payment,40);
   payment.writeBigUInt64LE(100n,72);
-  const transaction={transaction:{message,signatures:[signature]},meta:{err:receipt==='failed'?{InstructionError:[0,1]}:null,
+  const transaction={slot:1234,transaction:{message,signatures:[signature]},meta:{err:receipt==='failed'?{InstructionError:[0,1]}:null,
     preBalances:Array(message.staticAccountKeys.length).fill(0),preTokenBalances:[balance(built.vaultToken,drop,1000)],
     postTokenBalances:[balance(built.vaultToken,drop,900),balance(built.recipientToken,recipient,receipt==='wrong-delta'?99:100)]}};
   const connection={
     getGenesisHash:async()=>DEVNET_GENESIS_HASH,
     getTransaction:t.mock.fn(async()=>receipt==='missing'?null:transaction),
     getAccountInfo:async()=>({owner:new PublicKey(programId),data:payment}),
-    getSignatureStatuses:async()=>({value:[visible?{confirmationStatus:'finalized',err:transaction.meta.err}:null]}),
+    getSignatureStatuses:async()=>({value:[visible?{confirmationStatus:'finalized',err:transaction.meta.err,slot:transaction.slot}:null]}),
     isBlockhashValid:async()=>({value:valid}),getBlockHeight:async()=>1151,
     getLatestBlockhash:async()=>assert.fail('Recovery prepared a transaction'),
     sendRawTransaction:t.mock.fn(async()=>assert.fail('Recovery attempted a broadcast')),
   };
   const service={recipientProof:async()=>({status:eligibility,payment:built.payment})};
   const restart=()=>createCommunityAutoDelivery({connection,store,service,authority:{...authority,remoteSign},programId,approvedHash,now});
-  return {connection,record,state,restart};
+  return {connection,record,state,restart,transaction};
 }
 
 test('a paid recipient reconciles its saved attempt with exact receipt and balances',async t=>{
@@ -64,10 +64,19 @@ test('a paid recipient reconciles its saved attempt with exact receipt and balan
   const row=f.state.communityExecutions[executionKey];
   assert.equal(row.proof.balanceDeltaVerified,true);
   assert.equal(row.proof.amount,'100');
+  assert.equal(row.proof.slot,1234);
   assert.equal(row.signedTransaction,undefined);
   assert.equal((await f.restart().pay(f.record,leaf)).status,'already-paid');
   assert.equal(f.connection.getTransaction.mock.callCount(),1);
   assert.equal(f.connection.sendRawTransaction.mock.callCount(),0);
+});
+
+test('community payment recovery rejects an otherwise valid receipt with a missing or unsafe finalized slot',async t=>{
+  for(const slot of [undefined,0,-1,Number.MAX_SAFE_INTEGER+1]){
+    const f=fixture(t);f.transaction.slot=slot;const before=structuredClone(f.state);
+    await assert.rejects(f.restart().pay(f.record,leaf),/safe finalized community delivery slot/);
+    assert.deepEqual(f.state,before);assert.equal(f.connection.sendRawTransaction.mock.callCount(),0);
+  }
 });
 
 test('finalized signature status alone leaves a paid recipient attempt pending',async t=>{

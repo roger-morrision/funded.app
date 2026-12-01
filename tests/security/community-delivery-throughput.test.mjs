@@ -1,0 +1,99 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {PublicKey} from '@solana/web3.js';
+import {createCommunityDeliveryRuntime} from '../../server/community-delivery-runtime.mjs';
+const key=n=>new PublicKey(new Uint8Array(32).fill(n)).toBase58();
+const gate=()=>{let resolve;return{promise:new Promise(done=>{resolve=done;}),resolve:value=>resolve(value)};};
+const flush=()=>new Promise(resolve=>setImmediate(resolve));
+function fixture({recovery=false}={}){
+ const mint=key(1),authority={publicKey:new PublicKey(key(2))},programId=key(3);
+ const record={mint,eligibilityMint:key(4),snapshotBasis:'pump-migration',openingSignature:'opened',
+  manifest:{root:'root',expiresAt:200,leaves:Array.from({length:26},(_,index)=>({index,recipient:key(index+20),amount:'1'}))}};
+ const app={launches:{[mint]:{mint,onchainVerified:true,cluster:'devnet',creatorWallet:String(authority.publicKey),communityAirdrop:{reservedTokens:26},
+  pumpFeeRoute:{scope:'per-mint-v3',verified:true,programId,initialAuthority:String(authority.publicKey)}}},communityReserveReceipts:{[mint]:{signature:'funding'}},communityExecutions:{}};
+ if(recovery)app.communityExecutions[`community:${mint}:${record.manifest.leaves[10].recipient}`]={signature:'saved',status:'verification-pending'};
+ const ledger={communityDrops:{[mint]:record}},f={mint,record,app,ledger,clock:100000,calls:[],inFlight:0,maxInFlight:0,timers:[],gates:new Map()};
+ f.pay=async(_record,leaf)=>{
+  f.calls.push(leaf.index);f.inFlight++;f.maxInFlight=Math.max(f.maxInFlight,f.inFlight);
+  const waiting=gate();f.gates.set(leaf.index,waiting);
+  try{return await waiting.promise;}finally{f.inFlight--;}
+ };
+ f.prepare=async()=>{ledger.communityDrops[mint]=record;return record;};
+ f.scan=async()=>new Map([[mint,{}]]);
+ f.runtime=createCommunityDeliveryRuntime({store:{read:async()=>structuredClone(app)},automaticRewardStore:{read:async()=>structuredClone(ledger),transaction:async change=>change(ledger)},
+  solanaCluster:'devnet',connection:{getSignatureStatuses:async signatures=>({value:signatures.map(()=>null)})},now:()=>f.clock,
+  v3AuthorityKeypair:()=>authority,fundedTokenMint:key(4),logger:{error(){}},
+  env:{FUNDED_COMMUNITY_AUTO_DELIVERY_ENABLED:'true',FUNDED_V3_FEE_ROUTER_PROGRAM_ID:programId,FUNDED_V3_PROGRAM_DATA_SHA256:'a'.repeat(64)},
+  scanPools:(...args)=>f.scan(...args),findMigration:async()=> 'migration',serviceFactory:()=>({prepared:async()=>record,prepare:(...args)=>f.prepare(...args)}),
+  deliveryFactory:()=>({open:async()=>({status:'opened'}),pay:(...args)=>f.pay(...args)}),
+  scheduleTimeout:(callback,delay)=>{const timer={callback,delay,active:true,unref(){}};f.timers.push(timer);return timer;},
+  cancelTimeout:timer=>{timer.active=false;}});
+ f.finish=async(index,status='finalized')=>{f.gates.get(index).resolve({status,signature:`signature-${index}`});await flush();};
+ f.liveTimers=()=>f.timers.filter(timer=>timer.active);
+ return f;
+}
+
+test('community delivery overlaps at most two fresh leaves within the eight-leaf page and counts only full proofs',async()=>{
+ const f=fixture(),pending=f.runtime.tick();await flush();
+ assert.deepEqual(f.calls,[0,1]);assert.equal(f.maxInFlight,2);assert.equal(f.ledger.communityDeliveryStatus,undefined);
+ for(let index=0;index<8;index++)await f.finish(index,index===0?'verification-pending':'finalized');
+ await pending;assert.equal(f.calls.length,8);assert.equal(f.maxInFlight,2);
+ assert.equal(f.ledger.communityDeliveryStatus.paid,7);assert.equal(f.ledger.communityDeliveryStatus.submitted,1);
+ assert.equal(f.ledger.communityDeliveryCursors[f.mint],8);
+});
+
+test('community saved-receipt recovery finishes before two fresh leaves and retains the eight-attempt cap',async()=>{
+ const f=fixture({recovery:true}),pending=f.runtime.tick();await flush();assert.deepEqual(f.calls,[10]);
+ await f.finish(10,'verification-pending');assert.deepEqual(f.calls,[10,0,1]);
+ for(let index=0;index<7;index++)await f.finish(index);
+ await pending;assert.equal(f.calls.length,8);assert.equal(f.maxInFlight,2);
+});
+
+test('community transport failure stops dispatch and drains every started leaf before releasing singleflight',async()=>{
+ const f=fixture(),pending=f.runtime.tick();await flush();assert.deepEqual(f.calls,[0,1]);
+ f.gates.get(0).resolve(Promise.reject(Error('upstream is unavailable')));await flush();
+ let ended=false;pending.then(()=>{ended=true;});await f.runtime.tick();await f.runtime.tick({preparationOnly:true});
+ assert.equal(ended,false);assert.equal(f.inFlight,1);assert.deepEqual(f.calls,[0,1]);
+ await f.finish(1);await pending;
+ assert.equal(f.inFlight,0);assert.equal(f.ledger.communityDeliveryStatus.paid,1);assert(f.ledger.communityDeliveryStatus.retryAfterMs>=60000);
+ await f.runtime.tick();assert.deepEqual(f.calls,[0,1]);
+});
+
+test('community expiry crossing stops every fresh leaf beyond the two already started',async()=>{
+ const f=fixture(),pending=f.runtime.tick();await flush();assert.deepEqual(f.calls,[0,1]);
+ f.clock=201000;await f.finish(0);await f.finish(1);await pending;
+ assert.deepEqual(f.calls,[0,1]);assert.equal(f.inFlight,0);assert.equal(f.ledger.communityDeliveryStatus.retryAfterMs,20000);
+});
+
+test('new or observed live unopened community manifests replace one idle delivery timer with a prompt wake',async()=>{
+ for(const mode of ['new','observed']){
+  const f=fixture();f.record.openingSignature=null;if(mode==='new')delete f.ledger.communityDrops[f.mint];
+  f.runtime.start();f.runtime.start();assert.equal(f.liveTimers().length,2);
+  await f.runtime.tick({preparationOnly:true});
+  assert.equal(f.liveTimers().length,2);assert.equal(f.liveTimers().filter(timer=>timer.delay===1000).length,1,mode);
+  await f.runtime.tick({preparationOnly:true});assert.equal(f.liveTimers().length,2,'Repeated observations cannot duplicate timers.');
+  f.runtime.stop();assert.equal(f.liveTimers().length,0);
+ }
+});
+
+test('cancelled community delivery timer callbacks cannot start work or duplicate the active prompt timer',async()=>{
+ const f=fixture();f.record.openingSignature=null;f.runtime.start();const cancelled=f.timers[1];
+ await f.runtime.tick({preparationOnly:true});assert.equal(cancelled.active,false);
+ await cancelled.callback();assert.deepEqual(f.calls,[]);assert.equal(f.liveTimers().length,2);
+ const prompt=f.liveTimers().find(timer=>timer.delay===1000);prompt.active=false;const pending=prompt.callback();await flush();
+ assert.deepEqual(f.calls,[0,1]);await f.runtime.tick();assert.deepEqual(f.calls,[0,1]);
+ await f.runtime.tick({preparationOnly:true});
+ for(let index=0;index<8;index++)await f.finish(index);
+ await pending;assert.equal(f.liveTimers().length,2);assert.equal(f.liveTimers().filter(timer=>timer.delay===1000).length,1);
+ f.runtime.stop();assert.equal(f.liveTimers().length,0);
+});
+
+test('community prompt delivery wake respects concurrent transport cooldown while all started leaves drain',async()=>{
+ const f=fixture();f.runtime.start();const delivering=f.runtime.tick();await flush();assert.deepEqual(f.calls,[0,1]);
+ f.gates.get(0).resolve(Promise.reject(Error('upstream is unavailable')));await flush();
+ f.record.openingSignature=null;await f.runtime.tick({preparationOnly:true});
+ await f.finish(1);await delivering;
+ assert(f.ledger.communityDeliveryStatus.retryAfterMs>=60000);
+ assert.equal(f.liveTimers().filter(timer=>timer.delay===1000).length,0);
+ f.runtime.stop();assert.equal(f.liveTimers().length,0);
+});

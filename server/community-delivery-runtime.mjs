@@ -17,10 +17,23 @@ export function createCommunityDeliveryRuntime({store,automaticRewardStore,solan
   fundedTokenMint,getPrimaryRich,v3AuthorityKeypair,env=process.env,logger=console,
   connection=new SharedRpcConnection(solanaRpcUrl,'finalized'),serviceFactory=createCommunityClaimService,
   deliveryFactory=createCommunityAutoDelivery,findMigration=findRecentCommunityMigration, scanPools=createMigrationCandidateReader(),
-  scheduleTimeout=setTimeout,now=Date.now}) {
+  scheduleTimeout=setTimeout,cancelTimeout=clearTimeout,now=Date.now}) {
   const enabled=solanaCluster==='devnet'&&env.FUNDED_COMMUNITY_AUTO_DELIVERY_ENABLED==='true';
   const running={prepare:false,deliver:false},timers={},retryAfter={prepare:20_000,deliver:20_000};
-  let stopped=false,rpcRetryAt=0;
+  let stopped=false,started=false,deliveryWakePending=false,rpcRetryAt=0;
+  const timerTokens={},timerDue={};
+  function cooldown(error){
+    const delay=Math.max(rpcRetryAt-now(),rpcWorkerWaitMs(error,60_000));
+    retryAfter.prepare=retryAfter.deliver=delay;rpcRetryAt=now()+delay;
+  }
+  function wakeDelivery(record){
+    if(!started||stopped||record?.snapshotBasis!=='pump-migration'||record.openingSignature
+      ||!Number.isSafeInteger(record.manifest?.expiresAt)||expired(record,now()))return;
+    if(running.deliver){deliveryWakePending=true;return;}
+    const delay=Math.max(1000,rpcRetryAt-now()),due=now()+delay;
+    if(timers.deliver&&timerDue.deliver<=due&&timerDue.deliver>=rpcRetryAt)return;
+    schedule('deliver',delay);
+  }
   // Only remember immutable, finalized payment proofs within this process.
   // Restarting or eviction simply causes a fresh on-chain verification.
   const completed=new Set();
@@ -87,7 +100,7 @@ export function createCommunityDeliveryRuntime({store,automaticRewardStore,solan
           // The batched pool scan is the cheap preparation gate. Old, unfunded
           // and unmigrated launches must not delay a new migration's bank.
           if(preparationOnly){
-            if(saved)continue;
+            if(saved){wakeDelivery(saved);continue;}
             if(!fundingSignature||!candidates.has(launch.mint)){waiting++;continue;}
           }
           // A bounded live page must return to the next page before historical
@@ -115,6 +128,7 @@ export function createCommunityDeliveryRuntime({store,automaticRewardStore,solan
               reservedTokens:Number(launch.communityAirdrop.reservedTokens),fundingSignature,migrationSignature});
             prepared++;
             preparationPending--;
+            wakeDelivery(record);
             continue;
           }
           const delivery=deliveryFactory({connection,store,service,authority:v3AuthorityKeypair(),
@@ -130,6 +144,7 @@ export function createCommunityDeliveryRuntime({store,automaticRewardStore,solan
           const count=record.manifest.leaves.length;
           const cursor=Number(ledger.communityDeliveryCursors?.[launch.mint]||0)%Math.max(1,count);
           const recovery=await recoveryLeaf(record,attempt);
+          let pageError=null;
           const payLeaf=async leaf=>{
             if(stopped)return false;
             // Expired eligibility never starts a fresh proof/payment attempt.
@@ -147,19 +162,23 @@ export function createCommunityDeliveryRuntime({store,automaticRewardStore,solan
               else if(['expired','ineligible','unavailable','expired-unlanded','reconciliation-pending'].includes(result.status))waiting++;
               else failures.push({mint:launch.mint,recipient:leaf.recipient,reason:result.status});
             }catch(error){
-              if(unavailableRpc(error))throw error;
+              if(unavailableRpc(error)){pageError ||=error;cooldown(error);throw error;}
               failures.push({mint:launch.mint,recipient:leaf.recipient,reason:safeReason(error)});
             }
             return true;
           };
           const recovered=recovery&&await payLeaf(recovery)?1:0;
           let checked=0;
-          for(;checked<Math.min(count,8-recovered);checked++){
-            if(stopped)break;
-            const leaf=record.manifest.leaves[(cursor+checked)%count];
-            if(recovered&&leaf.recipient===recovery.recipient)continue;
-            await payLeaf(leaf);
-          }
+          const consume=async()=>{
+            while(checked<Math.min(count,8-recovered)&&!stopped&&!pageError&&now()>=rpcRetryAt){
+              const leaf=record.manifest.leaves[(cursor+checked++)%count];
+              if(recovered&&leaf.recipient===recovery.recipient)continue;
+              try{await payLeaf(leaf);}catch(error){pageError ||=error;}
+            }
+          };
+          // Drain both consumers before status, cursor or single-flight release.
+          await Promise.allSettled([consume(),consume()]);
+          if(pageError)throw pageError;
           await automaticRewardStore.transaction(state=>{(state.communityDeliveryCursors||={})[launch.mint]=(cursor+checked)%Math.max(1,count);});
         }catch(error){
           if(unavailableRpc(error))throw error;
@@ -172,11 +191,14 @@ export function createCommunityDeliveryRuntime({store,automaticRewardStore,solan
       if(unavailableRpc(error)){
         // Stop the pass at the first transport failure. Both loops share the
         // cooldown, so an outage cannot fan out across every mint and wallet.
-        retryAfter.prepare=retryAfter.deliver=rpcWorkerWaitMs(error,60_000);
-        rpcRetryAt=now()+retryAfter[mode];
+        cooldown(error);
       }
       failures.push({reason:safeReason(error)});
     }finally{
+      if(mode==='deliver'&&deliveryWakePending){
+        deliveryWakePending=false;
+        if(now()>=rpcRetryAt){retryAfter.deliver=Math.min(retryAfter.deliver,1000);if(timers.deliver)schedule('deliver',retryAfter.deliver);}
+      }
       const status={status:failures.length?'degraded':submitted?'distributing':'ready',cluster:'devnet',
         checkedAt:new Date(now()).toISOString(),prepared,examined,paid,submitted,waiting,failures,retryAfterMs:retryAfter[mode]};
       try{await automaticRewardStore.transaction(state=>{state[preparationOnly?'communityPreparationStatus':'communityDeliveryStatus']=status;});}
@@ -187,6 +209,16 @@ export function createCommunityDeliveryRuntime({store,automaticRewardStore,solan
   function safeReason(error){return String(error?.message||error).replace(/https?:\/\/[^\s"']+/g,'[redacted-url]').slice(0,180);}
   // Capture migration holdings independently of slow recipient payments.
   // A large distribution must not delay the next coin's exact-slot snapshot.
-  function schedule(mode){timers[mode]=scheduleTimeout(async()=>{try{await tick({preparationOnly:mode==='prepare'});}catch(error){logger.error(safeReason(error));}if(!stopped)schedule(mode);},retryAfter[mode]);timers[mode].unref?.();}
-  return {enabled,tick,start(){if(enabled&&!timers.prepare){schedule('prepare');schedule('deliver');}},stop(){stopped=true;for(const timer of Object.values(timers))clearTimeout(timer);}};
+  function schedule(mode,delay=retryAfter[mode]){
+    if(!started||stopped)return;
+    if(timers[mode])cancelTimeout(timers[mode]);
+    const token={};timerTokens[mode]=token;const wait=Math.max(delay,rpcRetryAt-now());timerDue[mode]=now()+wait;
+    timers[mode]=scheduleTimeout(async()=>{
+      if(stopped||timerTokens[mode]!==token)return;
+      delete timers[mode];delete timerDue[mode];
+      try{await tick({preparationOnly:mode==='prepare'});}catch(error){logger.error(safeReason(error));}
+      if(!timers[mode])schedule(mode);
+    },wait);timers[mode].unref?.();
+  }
+  return {enabled,tick,start(){if(enabled&&!started){started=true;schedule('prepare');schedule('deliver');}},stop(){stopped=true;for(const timer of Object.values(timers))cancelTimeout(timer);}};
 }

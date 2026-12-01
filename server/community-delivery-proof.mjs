@@ -9,6 +9,7 @@ import {PublicKey} from '@solana/web3.js';
 export async function verifyCommunityDelivery({connection,signature,built,programId,recipient,index}) {
   const tx=await connection.getTransaction(signature,{commitment:'finalized',maxSupportedTransactionVersion:0});
   if(!tx||tx.meta?.err)return null;
+  assert(Number.isSafeInteger(tx.slot)&&tx.slot>0,'A safe finalized community delivery slot is required.');
   assert(tx.meta?.err===null&&tx.transaction.signatures.includes(signature),'A finalized successful delivery is required.');
   const message=tx.transaction.message;
   const keys=[...(message.accountKeys||message.staticAccountKeys||[]),
@@ -40,5 +41,5 @@ export async function verifyCommunityDelivery({connection,signature,built,progra
   assert(bytes.subarray(40,72).equals(new PublicKey(recipient).toBuffer()));
   assert.equal(bytes.readBigUInt64LE(72),amount);assert.equal(bytes.readUInt32LE(80),index);
   assert.equal(tx.meta.preBalances[keys.indexOf(built.payment)],0);
-  return {signature,finalized:true,balanceDeltaVerified:true,recipient,amount:built.amount,payment:built.payment};
+  return {signature,finalized:true,balanceDeltaVerified:true,slot:tx.slot,recipient,amount:built.amount,payment:built.payment};
 }

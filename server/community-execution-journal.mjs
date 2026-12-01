@@ -4,6 +4,7 @@ import {PublicKey,VersionedTransaction} from '@solana/web3.js';
 import {allocationAuditHash} from './allocation-audit-hash.mjs';
 import {DEVNET_GENESIS_HASH} from './automatic-reward-chain.mjs';
 import {signTransaction} from './transaction-signing.mjs';
+import {boundedCommunityDebit,createCommunityPayerReservations,releaseCommunityReservation} from './community-payer-reservations.mjs';
 
 const BUCKET='communityExecutions',RESERVE=3000000000n;
 const snapshot=value=>structuredClone(value);
@@ -24,6 +25,7 @@ export async function executeCommunityJournal({store,connection,key,intent,autho
   now=()=>Date.now(),leaseMs=60000,reserveLamports=String(RESERVE),reconcileOnly=false,expiresAt}){
   if(!/^community:[1-9A-HJ-NP-Za-km-z]{32,44}:(open|[1-9A-HJ-NP-Za-km-z]{32,44})$/.test(key)
     ||intent?.cluster!=='devnet'||!/^[a-f0-9]{64}$/.test(String(intent.approvedHash))
+    ||intent.authority!==undefined&&intent.authority!==String(authority.publicKey)
     ||(!reconcileOnly&&typeof prepare!=='function')||typeof prove!=='function'||BigInt(reserveLamports)<RESERVE)
     throw new Error('A bounded, approved Devnet community execution is required.');
   if(await connection.getGenesisHash()!==DEVNET_GENESIS_HASH)throw new Error('Community execution requires Devnet.');
@@ -31,12 +33,14 @@ export async function executeCommunityJournal({store,connection,key,intent,autho
   const deadlinePassed=()=>Number.isSafeInteger(expiresAt)&&Math.floor(now()/1000)>=expiresAt;
   const lookupOnly=()=>reconcileOnly||deadlinePassed();
   const pending=row=>({status:lookupOnly()?'reconciliation-pending':'verification-pending',signature:row.signature,key:row.key});
+  const budget=createCommunityPayerReservations({store,connection,key,payer:String(authority.publicKey),intentHash,token,now,reserveLamports,lookupOnly});
   function acquire(state){
     const existing=state[BUCKET]?.[key];
     if(existing&&(existing.intentHash!==intentHash||allocationAuditHash(existing.intent)!==intentHash))
       throw new Error('The immutable community execution intent changed.');
     if(lookupOnly())return {owned:false,row:existing};
     if(existing?.signature||existing?.leaseUntil>at)return{owned:false,row:snapshot(existing)};
+    if(existing?.debitReservation)releaseCommunityReservation(state,existing,{unlanded:true,at});
     const row={...existing,key,intent:snapshot(intent),intentHash,status:'preparing',token,leaseUntil:at+leaseMs,
       createdAt:existing?.createdAt||new Date(at).toISOString()};
     (state[BUCKET]||={})[key]=row;return{owned:true,row:snapshot(row)};
@@ -55,6 +59,7 @@ export async function executeCommunityJournal({store,connection,key,intent,autho
     return store.update(state=>{
       const active=state[BUCKET]?.[key];
       if(active?.signature!==current.signature||active.intentHash!==intentHash)return null;
+      releaseCommunityReservation(state,active,{slot:proof.slot,at:now()});
       const {signedTransaction,...rest}=active;
       const verifiedAt=new Date(now()).toISOString();
       state[BUCKET][key]={...rest,status:'finalized',proof:snapshot(proof),
@@ -67,7 +72,9 @@ export async function executeCommunityJournal({store,connection,key,intent,autho
     const outcome=(await connection.getSignatureStatuses([row.signature],{searchTransactionHistory:true})).value?.[0];
     if(outcome?.confirmationStatus==='finalized'&&outcome.err){
       await store.update(state=>{const active=state[BUCKET]?.[key];if(active?.signature===row.signature){
-        active.status='failed-finalized';active.failedAt=new Date(now()).toISOString();}});
+        releaseCommunityReservation(state,active,{slot:outcome.slot,at:now()});
+        active.status='failed-finalized';active.failedAt=new Date(now()).toISOString();
+        if(Number.isSafeInteger(outcome.slot)&&outcome.slot>0)active.failedSlot=outcome.slot;}});
       return{status:'failed-finalized',signature:row.signature,key};
     }
     if(outcome?.confirmationStatus==='finalized'||!row.signedTransaction)return pending(row);
@@ -79,6 +86,7 @@ export async function executeCommunityJournal({store,connection,key,intent,autho
       const retired=await store.update(state=>{
         const active=state[BUCKET]?.[key];
         if(active?.signature!==row.signature||active.intentHash!==intentHash)return false;
+        releaseCommunityReservation(state,active,{unlanded:true,at:now()});
         const {signature,signedTransaction,blockhash,lastValidBlockHeight,evidence,evidenceHash,...rest}=active;
         state[BUCKET][key]={...rest,status:'expired-unlanded',leaseUntil:0,
           expiredAttempts:[...(active.expiredAttempts||[]),{signature,blockhash,lastValidBlockHeight,expiredAt:new Date(now()).toISOString()}].slice(-10)};
@@ -88,6 +96,8 @@ export async function executeCommunityJournal({store,connection,key,intent,autho
     }
   }else{
     if(!acquired.owned)return{status:'preparation-active',key};
+    let savedSignature=false;
+    try{
     const built=await prepare(snapshot(row));
     if(deadlinePassed())return {status:'expired',key};
     if(!(built?.transaction instanceof VersionedTransaction)||!Number.isSafeInteger(built.lastValidBlockHeight)
@@ -96,25 +106,33 @@ export async function executeCommunityJournal({store,connection,key,intent,autho
     const tx=built.transaction,signer=new PublicKey(authority.publicKey);
     if(tx.message.header.numRequiredSignatures!==1||!tx.message.staticAccountKeys[0].equals(signer)
       ||tx.serialize().length>1232)throw new Error('The community authority must be the only fee payer and signer.');
-    const[fee,balance,valid]=await Promise.all([connection.getFeeForMessage(tx.message,'confirmed'),
-      connection.getBalance(signer,'finalized'),connection.isBlockhashValid(tx.message.recentBlockhash,'finalized')]);
+    const[fee,valid]=await Promise.all([connection.getFeeForMessage(tx.message,'confirmed'),
+      connection.isBlockhashValid(tx.message.recentBlockhash,'finalized')]);
     if(deadlinePassed())return {status:'expired',key};
-    if(!valid.value||!Number.isSafeInteger(fee.value)||fee.value<0||!Number.isSafeInteger(balance)
-      ||BigInt(balance)-BigInt(fee.value)-BigInt(built.estimatedRentLamports)<BigInt(reserveLamports))
-      throw new Error('Community execution would breach the protected payer reserve or its quote expired.');
+    if(!valid.value)throw Error('Community execution quote expired.');
+    const quote=boundedCommunityDebit(fee.value,built.estimatedRentLamports,token);
+    if(!await budget.reserve({quote}))return{status:deadlinePassed()?'expired':'preparation-superseded',key};
+    if(deadlinePassed())return{status:'expired',key};
     await signTransaction(tx,[authority]);
+    if(deadlinePassed())return{status:'expired',key};
     const signedTransaction=Buffer.from(tx.serialize()).toString('base64'),signature=bs58.encode(tx.signatures[0]);
     const saved=await store.update(state=>{
       const active=state[BUCKET]?.[key];
-      if(active?.signature||active?.token!==token||active?.intentHash!==intentHash||active.leaseUntil<now())return null;
+      if(active?.signature||active?.token!==token||active?.intentHash!==intentHash||active.leaseUntil<=now()
+        ||active.debitReservation?.token!==token)return null;
       return state[BUCKET][key]={...active,status:'verification-pending',signature,signedTransaction,
         ...(built.evidence===undefined?{}:{evidence:snapshot(built.evidence),evidenceHash:allocationAuditHash(built.evidence)}),
         blockhash:tx.message.recentBlockhash,lastValidBlockHeight:built.lastValidBlockHeight,
         preparedAt:new Date(now()).toISOString()};
     });
-    if(!saved)return{status:'preparation-superseded',key};row=snapshot(saved);
+    if(!saved)return{status:'preparation-superseded',key};row=snapshot(saved);savedSignature=true;
+    }finally{if(!savedSignature)await budget.releaseUnsigned();}
   }
   // RPC, quoting and signing may have crossed the deadline since the first read.
+  if(lookupOnly())return pending(row);
+  // Fresh finalized bank plus all concurrent unresolved fee/rent liabilities.
+  // Existing signatures are never requoted or replaced by this reserve check.
+  if(!await budget.reserve({signature:row.signature}))return pending(row);
   if(lookupOnly())return pending(row);
   // Saved signed bytes are immutable. Neither a timeout nor a process restart
   // authorizes a fresh signature, quote, X post, or debit for this action key.

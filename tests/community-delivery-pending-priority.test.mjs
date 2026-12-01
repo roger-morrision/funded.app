@@ -94,7 +94,7 @@ for(const expired of [false,true])test(`ordinary journal recovery ${expired?'aft
   const state={communityExecutions:{[keyName]:row}};let sends=0;
   const connection={getGenesisHash:async()=>DEVNET_GENESIS_HASH,getSignatureStatuses:async()=>({value:[null]}),
     isBlockhashValid:async()=>({value:true}),sendRawTransaction:async raw=>{sends++;assert.deepEqual(raw,bytes);return sig;},
-    getFeeForMessage:async()=>assert.fail('Recovery requoted'),getBalance:async()=>assert.fail('Recovery requoted')};
+    getFeeForMessage:async()=>assert.fail('Recovery requoted'),getBalanceAndContext:async()=>({context:{slot:1000},value:9000000000})};
   const result=await executeCommunityJournal({store:{read:async()=>structuredClone(state),update:async change=>change(state)},
     connection,key:keyName,intent,authority,expiresAt:300,now:()=>expired?301000:100000,
     prepare:async()=>assert.fail('Recovery prepared a replacement'),prove:async()=>null});

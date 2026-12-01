@@ -37,7 +37,7 @@ test('idle and expired drops keep the normal twenty-second delivery interval',as
   for(const mode of ['idle','expired','cross-expiry','opening-retry'])assert.equal((await run(mode)).status.retryAfterMs,20000,mode);
 });
 test('a transport outage overrides productive cadence with the shared RPC cooldown',async()=>{
-  for(const mode of ['outage','paid-then-outage']){const r=await run(mode);assert(r.status.retryAfterMs>=60000);assert.equal(r.pays,mode==='outage'?1:2);}
+  for(const mode of ['outage','paid-then-outage']){const r=await run(mode);assert(r.status.retryAfterMs>=60000);assert.equal(r.pays,2,'Only the two already-started tasks may observe the outage');}
 });
 test('a concurrent preparation outage cannot have its cooldown overwritten by delivery progress',async()=>{
   assert((await run('concurrent-outage')).status.retryAfterMs>=60000);

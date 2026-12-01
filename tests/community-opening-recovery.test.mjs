@@ -22,7 +22,7 @@ function fixture(t,{outcome='finalized',alreadyRecorded=false,ignoreProof=false}
   const state={communityExecutions:{[executionKey]:{key:executionKey,intent,intentHash:allocationAuditHash(intent),
     status:'verification-pending',signature,blockhash,lastValidBlockHeight:1000,signedTransaction:'saved-bytes'}}};
   const store={read:async()=>structuredClone(state),update:async update=>update(state)};
-  const receipt={blockTime:migrationAt+299,meta:{err:null}};
+  const receipt={slot:1234,blockTime:migrationAt+299,meta:{err:null}};
   const connection={
     getGenesisHash:async()=>DEVNET_GENESIS_HASH,
     getTransaction:t.mock.fn(async()=>outcome==='finalized'?receipt:null),
@@ -43,7 +43,7 @@ function fixture(t,{outcome='finalized',alreadyRecorded=false,ignoreProof=false}
   if(ignoreProof)service.recordOpening=async()=>assert.fail('Signature status is not an opening receipt');
   const restart=()=>createCommunityAutoDelivery({connection,store,service,authority,programId,approvedHash,
     now:()=>expiresAt*1000});
-  return {record,state,service,connection,restart};
+  return {record,state,service,connection,restart,receipt};
 }
 
 test('recovers a finalized opening saved before the 300-second deadline after worker restart',async t=>{
@@ -51,7 +51,7 @@ test('recovers a finalized opening saved before the 300-second deadline after wo
   assert.equal(record.openingSignature,null);
   assert.equal((await restart().open(record)).status,'finalized');
   assert.equal(record.openingSignature,signature);
-  assert.deepEqual(state.communityExecutions[executionKey].proof,{signature,finalized:true,balanceDeltaVerified:true});
+  assert.deepEqual(state.communityExecutions[executionKey].proof,{signature,finalized:true,balanceDeltaVerified:true,slot:1234});
   assert.equal(state.communityExecutions[executionKey].signedTransaction,undefined);
   assert.equal((await restart().open(record)).status,'opened');
   assert.equal(service.recordOpening.mock.callCount(),1);
@@ -135,4 +135,12 @@ test('expired opening with an empty journal cannot prepare or broadcast',async t
   const f=fixture(t);delete f.state.communityExecutions[executionKey];const before=structuredClone(f.state);
   assert.equal((await f.restart().open(f.record)).status,'expired');assert.deepEqual(f.state,before);
   assert.equal(f.connection.getTransaction.mock.callCount(),0);assert.equal(f.connection.sendRawTransaction.mock.callCount(),0);
+});
+
+test('community opening proof rejects missing or unsafe finalized slots before recording or releasing a reservation',async t=>{
+  for(const slot of [undefined,0,-1,Number.MAX_SAFE_INTEGER+1,NaN,Infinity]){
+    const f=fixture(t);f.receipt.slot=slot;const before=structuredClone(f.state);
+    await assert.rejects(f.restart().open(f.record),/Finalized community opening slot is unavailable/);
+    assert.equal(f.service.recordOpening.mock.callCount(),0);assert.deepEqual(f.state,before);assert.equal(f.connection.sendRawTransaction.mock.callCount(),0);
+  }
 });
