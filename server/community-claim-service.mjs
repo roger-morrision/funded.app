@@ -162,7 +162,16 @@ export function createCommunityClaimService({ connection, store, programId, auth
         capturedRecord=makeRecord(structuredClone(capturedSnapshot));capturedRecord.genesisHash=genesisHash;
         archivePointer=await snapshotArchive.save({context:archiveContext(capturedRecord),evidence,snapshot:capturedRecord.snapshot});
       }}:{})}))();
-    const [snapshot]=await Promise.all([capture,readiness]);
+    let snapshot;
+    try {
+      [snapshot]=await Promise.all([capture,readiness]);
+    } catch(error) {
+      // Keep the shared preparation job owned until all its read-only work
+      // drains. A failed readiness check must not release a still-running bank
+      // capture, nor can a later capture error replace the original failure.
+      await Promise.allSettled([capture,readiness]);
+      throw error;
+    }
     const record=snapshotArchive?capturedRecord:makeRecord(snapshot);
     if(snapshotArchive){
       if(!record||!archivePointer)throw new Error('Complete raw capture evidence was not retained.');
@@ -279,21 +288,29 @@ export function createCommunityClaimService({ connection, store, programId, auth
   }
 
   async function recipientProof({ mint, wallet, allowRecentProgramProof = true, forAutomaticDelivery = false }) {
-    await assertReviewedProgram(allowRecentProgramProof);
     const record = await prepared(mint);
-    if (!record?.openingSignature) return { status:'unavailable', reason:'No verified CommunityDrop opening receipt.' };
-    const verified = await readReserve(record, record.openingSignature);
+    if (!record?.openingSignature) {
+      await assertReviewedProgram(allowRecentProgramProof);
+      return { status:'unavailable', reason:'No verified CommunityDrop opening receipt.' };
+    }
+    const recipient = key(wallet);
+    const leaf = record.manifest.leaves.find(row => row.recipient === recipient);
+    if (leaf && !verifyCommunityProof({ drop:record.manifest.drop, recipient, amount:leaf.amount,
+      index:leaf.index, proof:leaf.proof, root:record.manifest.root }))
+      throw new Error('Stored community proof failed local verification.');
+    const payment = leaf ? communityAddresses({ programId:program, authority:issuer, mint:record.mint, recipient }).payment : null;
+    // Locally validate the immutable record/leaf first. These independent fresh
+    // inputs may share RPC batches, but every verifier must finish before any
+    // claimable or already-paid result can authorize delivery/reconciliation.
+    const [,verified,paid] = await Promise.all([
+      assertReviewedProgram(allowRecentProgramProof),
+      readReserve(record, record.openingSignature),
+      payment ? connection.getAccountInfo(payment, 'finalized') : null,
+    ]);
     if (!verified.verified || !['drop-active', 'drop-closed'].includes(verified.status)
       || verified.merkleRoot !== record.manifest.root || verified.snapshotHash !== record.manifest.snapshotHash
       || verified.migrationSlot !== record.snapshot.slot) return { status:'unavailable', reason:'CommunityDrop no longer matches its verified manifest.' };
-    const recipient = key(wallet);
-    const leaf = record.manifest.leaves.find(row => row.recipient === recipient);
     if (!leaf) return { status:'ineligible', drop:record.manifest.drop, recipient };
-    if (!verifyCommunityProof({ drop:record.manifest.drop, recipient, amount:leaf.amount,
-      index:leaf.index, proof:leaf.proof, root:record.manifest.root }))
-      throw new Error('Stored community proof failed local verification.');
-    const { payment } = communityAddresses({ programId:program, authority:issuer, mint:record.mint, recipient });
-    const paid = await connection.getAccountInfo(payment, 'finalized');
     if (paid) {
       const bytes = Buffer.from(paid.data || []);
       if (!paid.owner.equals(program) || bytes.length < 92 || !bytes.subarray(0, 8).equals(paymentDiscriminator)

@@ -48,3 +48,34 @@ test('a rejected readiness proof cannot publish raw archive evidence from early 
   assert.equal(publications,0);
   assert.equal(f.writes(),0);
 });
+
+test('failed readiness keeps the shared prepare job alive until late capture failure drains',async()=>{
+  let release,started=0,settled=false;
+  const gate=new Promise(resolve=>{release=resolve;});
+  const f=fixture(async()=>({status:'unfunded',verified:false}),{captureSnapshot:async()=>{
+    started++;await gate;throw Error('late capture failure');
+  }});
+  const first=f.run().then(value=>{settled=true;return value;},error=>{settled=true;throw error;});
+  const firstRejection=assert.rejects(first,/verified finalized funding receipt/);
+  await new Promise(resolve=>setImmediate(resolve));const settledBeforeCapture=settled;
+  const secondRejection=assert.rejects(f.run(),/verified finalized funding receipt/);
+  await new Promise(resolve=>setImmediate(resolve));const capturesBeforeRelease=started;
+  release();await Promise.all([firstRejection,secondRejection]);
+  assert.equal(settledBeforeCapture,false,'readiness failure cannot release a job while capture still runs');
+  assert.equal(capturesBeforeRelease,1,'same prepare intent cannot overlap expensive captures');
+  assert.equal(started,1);assert.equal(f.writes(),0);
+});
+
+test('failed readiness drains an archive callback that awaits readiness without deadlock',{timeout:2000},async()=>{
+  let release,publications=0,settled=false;
+  const gate=new Promise(resolve=>{release=resolve;});
+  const f=fixture(async()=>({status:'unfunded',verified:false}),{
+    snapshotArchive:{identity:'a'.repeat(64),save:async()=>{publications++;},read:async()=>{}},
+    captureSnapshot:async({onEvidence})=>{await gate;await onEvidence({raw:true},{});throw Error('unreachable');},
+  });
+  const pending=f.run().finally(()=>{settled=true;});
+  const rejected=assert.rejects(pending,/verified finalized funding receipt/);
+  await new Promise(resolve=>setImmediate(resolve));const settledBeforeCallback=settled;
+  release();await rejected;
+  assert.equal(settledBeforeCallback,false);assert.equal(publications,0);assert.equal(f.writes(),0);
+});

@@ -240,12 +240,24 @@ export function reverseReplayCommunitySnapshot({ mint, migrationSlot, migrationB
 
 export async function captureExactCommunitySnapshot({ connection, mint, launchMint, migrationSignature, maxReplaySlots = MAX_REPLAY_SLOTS, onEvidence }) {
   const mintKey = new PublicKey(mint), mintAddress = mintKey.toBase58(), launchKey = new PublicKey(launchMint);
-  const transaction = await connection.getTransaction(migrationSignature, { commitment:'finalized', maxSupportedTransactionVersion:0 });
-  const { pool } = verifyPumpMigrationTransaction({ transaction, launchMint:launchKey });
-  const poolInfo = await connection.getAccountInfo(pool, 'finalized');
-  if (!poolInfo?.owner.equals(PUMP_AMM_PROGRAM_ID)) throw new Error('Canonical migrated pool is unavailable or has the wrong owner.');
-  const migrationStatus=onEvidence?await connection.getSignatureStatuses([migrationSignature],{searchTransactionHistory:true}):null;
-  return captureAtFinalizedSlot({ connection, mintKey, mintAddress, transaction, maxReplaySlots, onEvidence,migrationStatus });
+  if(typeof migrationSignature!=='string'||!migrationSignature.trim()
+    ||!Number.isSafeInteger(maxReplaySlots)||maxReplaySlots<=0)throw new Error('A migration signature and positive bounded replay range are required.');
+  // Freeze the earliest complete bank while independent migration checks run.
+  // Settle failures immediately, and drain the prefetch on every failure so
+  // the prepare job's in-flight guard cannot release with bank reads running.
+  const earlyBase=completeFinalizedBase(connection,mintKey,Boolean(onEvidence))
+    .then(base=>({ok:true,base}),error=>({ok:false,error}));
+  try {
+    const transaction = await connection.getTransaction(migrationSignature, { commitment:'finalized', maxSupportedTransactionVersion:0 });
+    const { pool } = verifyPumpMigrationTransaction({ transaction, launchMint:launchKey });
+    const poolInfo = await connection.getAccountInfo(pool, 'finalized');
+    if (!poolInfo?.owner.equals(PUMP_AMM_PROGRAM_ID)) throw new Error('Canonical migrated pool is unavailable or has the wrong owner.');
+    const migrationStatus=onEvidence?await connection.getSignatureStatuses([migrationSignature],{searchTransactionHistory:true}):null;
+    return await captureAtFinalizedSlot({ connection, mintKey, mintAddress, transaction, maxReplaySlots, onEvidence,migrationStatus,earlyBase });
+  } catch(error) {
+    await earlyBase;
+    throw error;
+  }
 }
 
 export async function captureQaCommunitySnapshot({ connection, mint, launchMint, migrationSignature,
@@ -257,13 +269,15 @@ export async function captureQaCommunitySnapshot({ connection, mint, launchMint,
   return captureAtFinalizedSlot({ connection, mintKey, mintAddress, transaction, maxReplaySlots });
 }
 
-async function captureAtFinalizedSlot({ connection, mintKey, mintAddress, transaction, maxReplaySlots, onEvidence,migrationStatus }) {
+async function captureAtFinalizedSlot({ connection, mintKey, mintAddress, transaction, maxReplaySlots, onEvidence,migrationStatus,earlyBase }) {
   const migrationSlot = transaction.slot;
   const finalizedTip = await connection.getSlot('finalized');
   if (finalizedTip < migrationSlot || finalizedTip - migrationSlot > Math.min(maxReplaySlots, MAX_REPLAY_SLOTS)) {
     throw new Error('Migration is outside the bounded historical replay window; an archival exact-slot snapshot is required.');
   }
-  const base = await completeFinalizedBase(connection, mintKey,Boolean(onEvidence));
+  const prefetched=earlyBase?await earlyBase:null;
+  if(prefetched&&!prefetched.ok)throw prefetched.error;
+  const base = prefetched?prefetched.base:await completeFinalizedBase(connection, mintKey,Boolean(onEvidence));
   const baseSlot = base.slot;
   if (baseSlot < migrationSlot || baseSlot - migrationSlot > Math.min(maxReplaySlots, MAX_REPLAY_SLOTS)) {
     throw new Error('Migration is outside the bounded historical replay window; an archival exact-slot snapshot is required.');
