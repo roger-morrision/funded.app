@@ -92,6 +92,9 @@ export function createMobileWalletController({
       async signTransaction(transaction){
         if (!provider.isConnected) throw new Error('Reconnect the mobile wallet before trading.');
         const transactionRequest = { publicKey:session.publicKey, transaction:Buffer.from('message' in transaction ? transaction.serialize() : transaction.serialize({ requireAllSignatures:false, verifySignatures:false })).toString('base64'), ...(Number.isSafeInteger(transaction.fundedLastValidBlockHeight) ? { lastValidBlockHeight:transaction.fundedLastValidBlockHeight } : {}), ...(transaction.fundedTradeSummary ? { summary:transaction.fundedTradeSummary } : {}), ...(transaction.fundedLaunchSummary ? { summary:transaction.fundedLaunchSummary } : {}) };
+        if(transaction.fundedLaunchSigning!==undefined){
+          transactionRequest.launchSigning={localSignerPublicKeys:[...transaction.fundedLaunchSigning.localSignerPublicKeys]};
+        }
         const flow = await registerMobileWalletFlow(null, transactionRequest);
         pendingTradeFlow = flow;
         const version = ++mobileWalletRequestVersion;
@@ -101,7 +104,9 @@ export function createMobileWalletController({
         try {
           const result = await waitForMobileWalletFlow(flow, version);
           if (!Number.isSafeInteger(result.lastValidBlockHeight) || result.lastValidBlockHeight <= 0) throw new Error('Phantom returned a trade without a verified Solana expiry. Nothing was submitted.');
-          const signed = verifyPhantomMobileTransaction(transaction, result.transaction, session.publicKey, result.blockhash);
+          if(transactionRequest.launchSigning && result.lastValidBlockHeight!==transactionRequest.lastValidBlockHeight)
+            throw new Error('Phantom changed the reviewed launch expiry. Nothing was submitted.');
+          const signed = verifyPhantomMobileTransaction(transaction, result.transaction, session.publicKey, result.blockhash, transactionRequest.launchSigning||null);
           signed.fundedLastValidBlockHeight = result.lastValidBlockHeight;
           closeDialog('mobile-wallet-dialog');
           return signed;

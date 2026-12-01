@@ -4,6 +4,7 @@ import { OnlinePumpSdk, PUMP_SDK, getBuyTokenAmountFromSolAmount } from '@pump-f
 import BN from 'bn.js';
 import { developerLockLaunchInstructions } from './developer-token-lock.js';
 import { executeLaunchPlan } from './launch-executor.js';
+import {attachLaunchStepReviews} from './mint-router-launch.js';
 
 const MAX_DEVELOPER_BASE_UNITS = 200_000_000n * 1_000_000n;
 
@@ -39,9 +40,11 @@ export async function buildPairedDeveloperBuy({ connection, payer, mint, quoteMi
   return { amount, transaction };
 }
 
-export async function submitPairedDeveloperBuy({ connection, provider, payer, mint, assertWalletCurrent, onJournal, ...input }) {
+export async function submitPairedDeveloperBuy({ connection, provider, payer, mint, assertWalletCurrent, onJournal, reviewSummary, ...input }) {
   const { amount, transaction } = await buildPairedDeveloperBuy({ connection, payer, mint, ...input });
+  const plan={steps:[{kind:'developer-buy',transaction,signers:[]}]};
+  if(reviewSummary)attachLaunchStepReviews(plan,{...reviewSummary,developerBaseUnits:amount.toString()});
   const result = await executeLaunchPlan({ connection, provider, payer, mint: null, assertWalletCurrent, onEvent: onJournal,
-    plan: { steps: [{ kind: 'developer-buy', transaction, signers: [] }] } });
+    plan });
   return { signature: result.developerBuySignature, amount };
 }

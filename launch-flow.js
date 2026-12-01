@@ -10,7 +10,7 @@ import { devnetLaunchMetadataUri } from './devnet-metadata.js';
 import { isPinnedMetadataUri, onchainMetadataUri } from './metadata-publication.js';
 import { developerLockLaunchInstructions } from './developer-token-lock.js';
 import { verifyFeeRouterAccount } from './fee-router.js';
-import { buildPumpLaunchPlan } from './mint-router-launch.js';
+import { buildPumpLaunchPlan,attachLaunchStepReviews } from './mint-router-launch.js';
 import { buildProtectedMintRouterV3InitializeInstruction, directedGrossUnits, protocolGrossUnits,
   verifyMintPolicyV3Account,
   verifyMintRouterV3Account } from './mint-router-v3.js';
@@ -337,16 +337,20 @@ export async function submitPumpDevnetLaunch({ cluster = 'devnet', connection, p
   const plan = buildPumpLaunchPlan({ payer, mint, blockhash: latest.blockhash, launchInstructions,
     mintRouterInstruction: mintRouter?.instruction,
     reserveInstructions:[...reserve.instructions,...developerLockInstructions,...serviceInstructions], lookupTable });
-  plan.steps.find(step => step.kind === 'launch').transaction.fundedLaunchSummary = {
+  const launchReview = {
     kind:'launch', mint:mint.publicKey.toBase58(), tokenName:launchInput.name, tokenSymbol:launchInput.symbol,
+    tokenDecimals:launchInput.decimals,
     ...(launchDeveloperBaseUnits>0n?{developerLockSeconds:normalizeDeveloperLockSeconds(input.developerLockSeconds)}:{}),
     reserveTokens:String(input.reserveTokens), vault:reserve.vault.toBase58(),
     expectedSol:(Number(initialBuy.solAmountLamports) / 1_000_000_000).toFixed(9),
     maximumSol:(Number(initialBuy.maxSolAmountLamports) / 1_000_000_000).toFixed(9),
+    ...(paired?{paymentAmount:initialBuy.solAmountLamports.toString(),maximumPaymentAmount:initialBuy.maxSolAmountLamports.toString(),
+      paymentDecimals:Number(input.quoteDecimals??6),paymentUnit:String(input.quoteSymbol||'paired token')}:{})
   };
+  attachLaunchStepReviews(plan,launchReview);
   // Compile and size-check every creation step before an irreversible burn.
   // Execution refreshes each blockhash after the burn has been verified.
-  const launchBurnReceipt = burnPlan ? await confirmPromotionBurn({connection,provider,payer,mint,burnPlan,quoteId:launchBurn.quoteId,
+  const launchBurnReceipt = burnPlan ? await confirmPromotionBurn({connection,provider,payer,mint,burnPlan,quoteId:launchBurn.quoteId,reviewSummary:launchReview,
     onJournal,onStatus,assertWalletCurrent,beforeBroadcast:()=>{
       beforeBroadcast();
       if(!Number.isFinite(Date.parse(launchBurn.quoteExpiresAt)) || Date.parse(launchBurn.quoteExpiresAt)<=Date.now()+30_000)
@@ -393,6 +397,7 @@ export async function submitPumpDevnetLaunch({ cluster = 'devnet', connection, p
     try {
       onStatus('Coin created. Approve the developer buy; every token it buys goes straight into the escrow…');
       developerBuySignature = (await submitPairedDeveloperBuy({ connection, provider, payer, mint:mint.publicKey, quoteMint, quoteTokenProgram,
+        reviewSummary:{...launchReview,paymentAmount:developerBuy.solAmountLamports.toString(),maximumPaymentAmount:developerBuy.maxSolAmountLamports.toString(),paymentUnit:String(input.quoteSymbol||'paired token'),paymentDecimals:Number(input.quoteDecimals??6)},
         spend:developerBuy.solAmountLamports, maxSpend:developerBuy.maxSolAmountLamports, config:reserveConfig.developerTokenLock,
         quoteId:launchServiceQuote.id, lockSeconds:input.developerLockSeconds, lookupTable, assertWalletCurrent, onJournal })).signature;
     } catch (error) {

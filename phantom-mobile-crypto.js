@@ -2,6 +2,7 @@ import { APP_NET } from './src/features/shared/app-network.js';
 import bs58 from 'bs58';
 import nacl from 'tweetnacl';
 import { Transaction, VersionedTransaction } from '@solana/web3.js';
+import {inspectLaunchWalletMessage} from './launch-wallet-message.js';
 
 const COMPUTE_BUDGET_PROGRAM = 'ComputeBudget111111111111111111111111111111';
 const MAX_COMPUTE_UNITS = 1_400_000n;
@@ -103,9 +104,57 @@ export function createPhantomSignTransactionRequest(session, transaction, callba
   return { link:link.toString(), sharedSecret };
 }
 
-export function verifyPhantomMobileTransaction(original, encodedSigned, publicKey, refreshedBlockhash = null){
+function launchWire(transaction){
+  return VersionedTransaction.deserialize(transaction.serialize({requireAllSignatures:false,verifySignatures:false}));
+}
+
+// Launch-only wallet-first context: missing signatures are permitted exclusively
+// for declared local signers. The executor still adds and verifies them before send.
+export function validatePhantomLaunchSigning(original, publicKey, context){
+  const declared=context?.localSignerPublicKeys;
+  if(!context||Object.keys(context).some(key=>key!=='localSignerPublicKeys')||!Array.isArray(declared)
+    ||declared.length>8||new Set(declared).size!==declared.length||declared.some(key=>typeof key!=='string'))
+    throw new Error('Invalid launch signing context. Nothing was submitted.');
+  const wire=launchWire(original),message=wire.message.serialize();
+  const required=wire.message.staticAccountKeys.slice(0,wire.message.header.numRequiredSignatures).map(key=>key.toBase58());
+  if(required[0]!==publicKey||declared.some(key=>key===publicKey||!required.includes(key)))
+    throw new Error('Invalid local launch signer. Nothing was submitted.');
+  for(let index=0;index<required.length;index++){
+    const signature=wire.signatures[index],present=signature?.some(byte=>byte!==0);
+    if(present&&!nacl.sign.detached.verify(message,signature,wire.message.staticAccountKeys[index].toBytes()))
+      throw new Error('Invalid original launch signature. Nothing was submitted.');
+    if(index>0&&!present&&!declared.includes(required[index]))
+      throw new Error('An undeclared launch signature is missing. Nothing was submitted.');
+  }
+  return wire;
+}
+
+export function verifyPhantomLaunchSignatures(original,signed,publicKey,context){
+  const before=validatePhantomLaunchSigning(original,publicKey,context),after=launchWire(signed);
+  const message=after.message.serialize();
+  const inspection=inspectLaunchWalletMessage(before.message.serialize(),message);
+  if(!inspection.ok)throw Object.assign(new Error(`Phantom changed the reviewed launch message (${inspection.code}). Nothing was submitted.`),
+    {code:inspection.code,launchMessageInspection:inspection});
+  for(let index=0;index<before.message.header.numRequiredSignatures;index++){
+    const signature=after.signatures[index],prior=before.signatures[index];
+    const key=before.message.staticAccountKeys[index];
+    if(prior.some(byte=>byte!==0)&&!sameBytes(prior,signature))
+      throw new Error('Phantom dropped or changed an existing launch signature. Nothing was submitted.');
+    if(index>0&&!signature.some(byte=>byte!==0)&&context.localSignerPublicKeys.includes(key.toBase58()))continue;
+    if(!nacl.sign.detached.verify(message,signature,key.toBytes()))
+      throw new Error('Phantom returned an invalid wallet or local launch signature. Nothing was submitted.');
+  }
+  return signed;
+}
+
+export function verifyPhantomMobileTransaction(original, encodedSigned, publicKey, refreshedBlockhash = null, launchSigning = null){
   const versioned = original instanceof VersionedTransaction;
   const signed = versioned ? VersionedTransaction.deserialize(bs58.decode(encodedSigned || '')) : Transaction.from(bs58.decode(encodedSigned || ''));
+  if(launchSigning!==null){
+    const originalHash=versioned?original.message.recentBlockhash:original.recentBlockhash;
+    if(refreshedBlockhash&&refreshedBlockhash!==originalHash)throw new Error('Phantom changed the launch blockhash. Nothing was submitted.');
+    return verifyPhantomLaunchSignatures(original,signed,publicKey,launchSigning);
+  }
   const expected = versioned ? VersionedTransaction.deserialize(original.serialize()) : Transaction.from(original.serialize({ requireAllSignatures:false, verifySignatures:false }));
   if (refreshedBlockhash) {
     if (bs58.decode(refreshedBlockhash).length !== 32) throw new Error('Phantom returned an invalid Solana blockhash. Nothing was submitted.');

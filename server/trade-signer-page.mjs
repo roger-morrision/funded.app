@@ -46,22 +46,62 @@ function units(raw,decimals){let value=BigInt(raw),negative=value<0n;if(negative
 function showReview(summary){
  if(!summary)throw new Error('Trade details are unavailable. Refresh the desktop tab and start a new trade.');
  if(summary.kind==='launch'){
+  const paymentUnit=summary.paymentUnit||'SOL';
   document.querySelector('#heading').textContent='Review coin launch';
   document.querySelector('#intro').textContent='Approve the coin creation and community vault funding together in Phantom.';
   document.querySelector('#review').hidden=false;
   document.querySelector('#trade-title').textContent='Launch '+summary.tokenSymbol;
-  document.querySelector('#sol-label').textContent='Estimated SOL for reserve buy';
-  document.querySelector('#sol-amount').textContent=number(summary.expectedSol)+' SOL';
+  document.querySelector('#sol-label').textContent='Estimated '+paymentUnit+' for reserve buy';
+  document.querySelector('#sol-amount').textContent=number(summary.paymentAmount!==undefined?Number(summary.paymentAmount)/10**summary.paymentDecimals:summary.expectedSol)+' '+paymentUnit;
   document.querySelector('#sol-hint').textContent='Launch rent and network fees are additional.'+(summary.developerLockSeconds?' Developer tokens lock for '+(summary.developerLockSeconds/3600)+'h after launch.':'');
   document.querySelector('#token-label').textContent='Tokens sent to reward vault';
   document.querySelector('#token-amount').textContent=number(summary.reserveTokens)+' '+summary.tokenSymbol;
   document.querySelector('#token-name').textContent=summary.tokenName;
   document.querySelector('#limit-label').textContent='Maximum reserve buy';
-  document.querySelector('#limit-amount').textContent=number(summary.maximumSol)+' SOL';
+  document.querySelector('#limit-amount').textContent=number(summary.maximumPaymentAmount!==undefined?Number(summary.maximumPaymentAmount)/10**summary.paymentDecimals:summary.maximumSol)+' '+paymentUnit;
   document.querySelector('#app-fee').textContent='Included in the launch quote';
   document.querySelector('#mint').textContent=summary.mint;
   document.querySelector('#fee-note').textContent='Reward vault: '+summary.vault+'. Claims open only after a verified migration snapshot.';
   button.textContent='Approve Launch in Phantom';
+  if(summary.stepKind==='initialize-mint-router'){
+   document.querySelector('#heading').textContent='Review coin setup';
+   document.querySelector('#intro').textContent='Set up this coin’s fee policy first. Coin creation requires a separate approval.';
+   document.querySelector('#trade-title').textContent='Set up '+summary.tokenSymbol;
+   document.querySelector('#sol-label').textContent='Account rent and network fee';
+   document.querySelector('#sol-amount').textContent='Shown in Phantom';
+   document.querySelector('#sol-hint').textContent='This step creates no coin and buys no tokens.';
+   document.querySelector('#token-label').textContent='Planned community reserve';
+   document.querySelector('#limit-amount').textContent='Not spent in this step';
+   document.querySelector('#app-fee').textContent='Paid with coin creation';
+   button.textContent='Approve Setup in Phantom';
+  }else if(summary.stepKind==='promotion-burn'){
+   document.querySelector('#heading').textContent='Review promotion burn';
+   document.querySelector('#intro').textContent='Burn the quoted $RICH for your launch package. Coin creation requires a separate approval.';
+   document.querySelector('#trade-title').textContent='Promotion for '+summary.tokenSymbol;
+   document.querySelector('#sol-label').textContent='SOL cost';
+   document.querySelector('#sol-amount').textContent='Network fee only';
+   document.querySelector('#sol-hint').textContent='A finalized burn cannot be undone.';
+   document.querySelector('#token-label').textContent='$RICH to burn';
+   document.querySelector('#token-amount').textContent=number(summary.burnTokenAmount)+' $RICH';
+   document.querySelector('#limit-label').textContent='Quoted promotion burn';
+   document.querySelector('#limit-amount').textContent=number(summary.burnTokenAmount)+' $RICH';
+   document.querySelector('#app-fee').textContent='Paid with coin creation';
+   button.textContent='Approve Burn in Phantom';
+  }else if(summary.stepKind==='developer-buy'){
+   document.querySelector('#trade-title').textContent='Developer buy '+summary.tokenSymbol;
+   document.querySelector('#fee-note').textContent='All purchased tokens go into the configured developer lock. Check the desktop for its verified receipt.';
+   document.querySelector('#heading').textContent='Review developer buy';
+   document.querySelector('#intro').textContent='Buy the selected developer allocation and send every purchased token into its developer lock.';
+   document.querySelector('#sol-label').textContent='Planned payment';
+   document.querySelector('#sol-amount').textContent=number(Number(summary.paymentAmount)/10**summary.paymentDecimals,summary.paymentDecimals)+' '+summary.paymentUnit;
+   document.querySelector('#sol-hint').textContent='Network and account costs require SOL. The bought tokens go directly to the developer lock.';
+   document.querySelector('#token-label').textContent='Tokens sent to developer lock';
+   document.querySelector('#token-amount').textContent=number(Number(summary.developerBaseUnits)/10**summary.tokenDecimals)+' '+summary.tokenSymbol;
+   document.querySelector('#limit-label').textContent='Maximum payment';
+   document.querySelector('#limit-amount').textContent=number(Number(summary.maximumPaymentAmount)/10**summary.paymentDecimals,summary.paymentDecimals)+' '+summary.paymentUnit;
+   document.querySelector('#app-fee').textContent='No additional launch service fee';
+   button.textContent='Approve Developer Buy in Phantom';
+  }
   return;
  }
  const sell=summary.side==='sell',symbol=summary.tokenSymbol;
@@ -95,6 +135,19 @@ function showOutcome(result){
    setText('#receipt-token-label','Community reserve');setText('#receipt-token',number(summary.reserveTokens)+' '+summary.tokenSymbol+' sent to vault');
    document.querySelector('#receipt-amounts').hidden=false;
    setText('#outcome-detail','Check the desktop tab for the final vault receipt.');
+   if(summary.stepKind==='initialize-mint-router'){
+    setText('#heading','Setup transaction finalized');setText('#intro','Return to the desktop for the separate coin-creation approval.');
+    setText('#outcome-title','Fee policy setup finalized');setText('#receipt-token-label','Next step');
+    setText('#receipt-token','Coin creation on the desktop');setText('#outcome-detail','No coin was created by this setup step.');
+   }else if(summary.stepKind==='promotion-burn'){
+    setText('#heading','Promotion transaction finalized');setText('#intro','The desktop verifies the promotion burn before preparing coin creation.');
+    setText('#outcome-title','Promotion transaction confirmed');setText('#receipt-token-label','$RICH burn receipt');
+    setText('#receipt-token','Check verification on the desktop');setText('#outcome-detail','Coin creation requires its separate approval.');
+   }else if(summary.stepKind==='developer-buy'){
+    setText('#heading','Developer buy finalized');setText('#intro','Return to the desktop for the verified developer-lock receipt.');
+    setText('#outcome-title','Developer buy transaction confirmed');setText('#receipt-token-label','Developer lock');
+    setText('#receipt-token','Check verification on the desktop');setText('#outcome-detail','This transaction does not create another coin.');
+   }
    if(result.slot!=null){document.querySelector('#slot-row').hidden=false;setText('#slot-row','Solana slot '+result.slot);}
    status.hidden=true;clearInterval(pollTimer);window.scrollTo(0,0);return;
   }
@@ -129,7 +182,7 @@ function showOutcome(result){
 }
 async function pollStatus(){try{const response=await fetch('/api/mobile-wallet/trade-status/'+id,{cache:'no-store'});if(!response.ok)throw new Error('Status expired. Check the desktop tab or Solana Explorer.');showOutcome(await response.json());}catch(error){status.textContent=error.message||'Could not check Solana status.';}}
 fetch('/api/mobile-wallet/trade-request/'+id,{cache:'no-store'}).then(async response=>{if(!response.ok)throw new Error('Wallet request expired. Start again on the desktop.');request=await response.json();if(!window.solanaWeb3?.Transaction)throw new Error('Transaction decoder did not load. Reload this page.');document.querySelector('#wallet').textContent=request.publicKey;showReview(request.summary);button.disabled=false;status.textContent='Review the amounts and wallet, then approve in Phantom.'}).catch(error=>status.textContent=error.message);
-button.addEventListener('click',async()=>{button.disabled=true;try{const provider=window.phantom?.solana||window.solana;if(!provider?.signTransaction)throw new Error('Open this page inside Phantom on your phone.');const connected=await provider.connect();const address=String(connected?.publicKey||provider.publicKey||'');if(address!==request.publicKey)throw new Error('Wrong wallet selected. Switch Phantom to '+request.publicKey+' and try again.');status.textContent='Refreshing the Solana transaction before approval…';const refreshed=await fetch('/api/mobile-wallet/trade-refresh/'+id,{method:'POST'});if(!refreshed.ok)throw new Error((await refreshed.json()).error||'Could not refresh the transaction. Start again on the desktop.');const current=await refreshed.json();const bytes=Uint8Array.from(atob(current.transaction),character=>character.charCodeAt(0));const transaction=request.summary?.kind==='launch'?window.solanaWeb3.VersionedTransaction.deserialize(bytes):window.solanaWeb3.Transaction.from(bytes);status.textContent='Review the transaction in Phantom…';const signed=await provider.signTransaction(transaction);const signedBytes=signed.serialize();const encoded=btoa(Array.from(signedBytes,byte=>String.fromCharCode(byte)).join(''));const response=await fetch('/api/mobile-wallet/trade/'+id,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({transaction:encoded})});if(!response.ok)throw new Error((await response.json()).error||'Could not return the signed transaction to the desktop.');button.hidden=true;status.textContent='Signature received. Waiting for Solana submission and finalization…';await pollStatus();if(!['finalized','failed'].includes(document.querySelector('#outcome').dataset.state))pollTimer=setInterval(pollStatus,2000);}catch(error){status.textContent=error.message||'Signing failed.';button.disabled=false}});
+button.addEventListener('click',async()=>{button.disabled=true;try{const provider=window.phantom?.solana||window.solana;if(!provider?.signTransaction)throw new Error('Open this page inside Phantom on your phone.');const connected=await provider.connect();const address=String(connected?.publicKey||provider.publicKey||'');if(address!==request.publicKey)throw new Error('Wrong wallet selected. Switch Phantom to '+request.publicKey+' and try again.');status.textContent='Refreshing the Solana transaction before approval…';const refreshed=await fetch('/api/mobile-wallet/trade-refresh/'+id,{method:'POST'});if(!refreshed.ok)throw new Error((await refreshed.json()).error||'Could not refresh the transaction. Start again on the desktop.');const current=await refreshed.json();const bytes=Uint8Array.from(atob(current.transaction),character=>character.charCodeAt(0));const parsed=window.solanaWeb3.VersionedTransaction.deserialize(bytes);const transaction=parsed.version==='legacy'?window.solanaWeb3.Transaction.from(bytes):parsed;status.textContent='Review the transaction in Phantom…';const signed=await provider.signTransaction(transaction);const signedBytes=signed.serialize({requireAllSignatures:false,verifySignatures:false});const encoded=btoa(Array.from(signedBytes,byte=>String.fromCharCode(byte)).join(''));const response=await fetch('/api/mobile-wallet/trade/'+id,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({transaction:encoded})});if(!response.ok)throw new Error((await response.json()).error||'Could not return the signed transaction to the desktop.');button.hidden=true;status.textContent='Signature received. Waiting for Solana submission and finalization…';await pollStatus();if(!['finalized','failed'].includes(document.querySelector('#outcome').dataset.state))pollTimer=setInterval(pollStatus,2000);}catch(error){status.textContent=error.message||'Signing failed.';button.disabled=false}});
 </script></html>`;
   return { html, nonce };
 }

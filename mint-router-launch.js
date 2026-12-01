@@ -1,6 +1,9 @@
 import { PublicKey, Transaction, TransactionMessage, VersionedTransaction } from '@solana/web3.js';
 
 export const MAX_LAUNCH_TRANSACTION_BYTES = 1232;
+export function attachLaunchStepReviews(plan,summary) {
+  for(const step of plan.steps)step.transaction.fundedLaunchSummary={...summary,stepKind:step.kind};
+}
 export function buildMintRouterInitializeInstruction() {
   throw new Error('V2 mint-router initialization is retired. Use the verified V3 launch path.');
 }

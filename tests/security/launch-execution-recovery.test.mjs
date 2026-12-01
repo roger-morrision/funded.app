@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import bs58 from 'bs58';
-import {Keypair,SystemProgram,Transaction,TransactionMessage,VersionedTransaction} from '@solana/web3.js';
+import nacl from 'tweetnacl';
+import {Keypair,SystemProgram,Transaction,TransactionMessage,VersionedTransaction,ComputeBudgetProgram} from '@solana/web3.js';
 import {executeLaunchPlan} from '../../launch-executor.js';
 import {JOURNAL_KEY,readLaunchJournal,recordLaunchEvent,journalRecovery} from '../../launch-journal.js';
 import {createLaunchRecoveryRecorder} from '../../launch-recovery-outcome.js';
@@ -38,12 +39,42 @@ test('wallet sees no mint signature and the submitted transaction has both valid
       simulated=true;return {value:{err:null}};
     };
     f.provider.signTransaction=async tx=>{
+      assert.deepEqual(tx.fundedLaunchSigning,{localSignerPublicKeys:[f.input.mint.publicKey.toBase58()]});
       assert.equal(simulated,true);
       if(versioned)assert(tx.signatures.every(signature=>signature.every(byte=>byte===0)));
       else assert(tx.signatures.every(entry=>entry.signature===null));
       return sign(tx);
     };
     await f.run();assert.equal(f.sends,1);
+  }
+});
+
+test('wallet-added bounded network fees preserve launch instructions and all final signatures',async()=>{
+  for(const versioned of [false,true]){
+    const f=fixture(versioned);let finalSimulation=0;
+    f.provider.signTransaction=async tx=>{
+      f.signs++;
+      const original=versioned?TransactionMessage.decompile(tx.message):tx;
+      const instructions=[ComputeBudgetProgram.setComputeUnitLimit({units:200000}),
+        ComputeBudgetProgram.setComputeUnitPrice({microLamports:1000}),...original.instructions];
+      const changed=versioned?new VersionedTransaction(new TransactionMessage({payerKey:f.input.payer,
+        recentBlockhash:tx.message.recentBlockhash,instructions}).compileToV0Message())
+        :new Transaction({feePayer:f.input.payer,recentBlockhash:tx.recentBlockhash}).add(...instructions);
+      const payer=Keypair.fromSeed(new Uint8Array(32).fill(71));
+      if(versioned)changed.sign([payer]);else changed.partialSign(payer);
+      return changed;
+    };
+    f.connection.simulateTransaction=async(tx,options)=>{
+      if(options.sigVerify===true){assert(tx.signatures.every(s=>s.some(b=>b!==0)));finalSimulation++;}
+      return {value:{err:null}};
+    };
+    f.connection.sendRawTransaction=async(raw,options)=>{
+      const decoded=VersionedTransaction.deserialize(raw),message=decoded.message.serialize();
+      for(let i=0;i<decoded.message.header.numRequiredSignatures;i++)
+        assert(nacl.sign.detached.verify(message,decoded.signatures[i],decoded.message.staticAccountKeys[i].toBytes()));
+      f.sends++;f.options=options;f.signature=bs58.encode(decoded.signatures[0]);return f.signature;
+    };
+    await f.run();assert.equal(f.sends,1);assert.equal(finalSimulation,1);
   }
 });
 
@@ -91,6 +122,13 @@ test('launch executor preserves an unknown send when the recovery writer also fa
     assert.equal(bs58.decode(error.launchRecovery.signature).length,64);return true;
   });
   assert.equal(f.sends,1);assert.equal(f.signs,1);assert.equal(f.confirmations,0);
+});
+
+test('the QR phone receives the submitted signature once and notification failure cannot resend',async()=>{
+  const f=fixture();let notifications=0,reported;
+  f.provider.reportTradeSubmission=async signature=>{notifications++;reported=signature;throw Error('Phone offline');};
+  const result=await f.run();await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(notifications,1);assert.equal(reported,result.mintRouterSignature);assert.equal(f.sends,1);
 });
 
 test('launch executor requires explicit finalized success and never resends during reconciliation',async()=>{
