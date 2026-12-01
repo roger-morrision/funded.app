@@ -1,0 +1,59 @@
+{
+  "checkedAt": "2026-12-01T15:50:56.199Z",
+  "build": "6750818f448036adf1274ddffa45d2287df40fd9",
+  "cluster": "devnet",
+  "wallet": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+  "scope": "Live unauthenticated HTTP gateway and authentication proof tests using the existing in-app QA signer; native Phantom proof format synthesized and signed by that wallet, no physical phone approval",
+  "messageSignatures": 4,
+  "transactionsSent": 0,
+  "solTransferred": 0,
+  "results": [
+    {
+      "kind": "siws",
+      "proofAccepted": true,
+      "secureCookie": true,
+      "sessionReuse": true,
+      "replayRejected": true,
+      "foreignOriginRejected": true,
+      "logoutVerified": true,
+      "physicalWalletPromptVerified": false
+    },
+    {
+      "kind": "phantom-connect",
+      "proofAccepted": true,
+      "secureCookie": true,
+      "sessionReuse": true,
+      "replayRejected": true,
+      "foreignOriginRejected": true,
+      "logoutVerified": true,
+      "physicalWalletPromptVerified": false
+    }
+  ],
+  "passed": true,
+  "localSecurity": {
+    "tests": 420,
+    "passed": 420,
+    "required": 397,
+    "requiredPassed": 397
+  },
+  "browserChecks": {
+    "desktopWidth": 1280,
+    "mobileWidth": 390,
+    "localQr": true,
+    "horizontalOverflow": false,
+    "pageErrors": 0,
+    "xHandleRegressionTests": 9
+  },
+  "productionBuildPassed": true,
+  "deployment": {
+    "origin": "https://funded.vip",
+    "image": "sha256:380276c42b148dfde4a0885ea15c122f18d3040091f98c8292d969d71b58003e",
+    "mainnetContainersUnchanged": 7,
+    "mainnetPublicHealthUnchanged": true,
+    "feePolicyAndProgramUnchanged": true
+  },
+  "limitations": [
+    "Physical Phantom mobile query preservation and one-prompt experience not yet verified; safe connect-only fallback retained.",
+    "Existing financial/on-chain acceptance remains evidence from ff8bb74d9cda27c5d400038f095d1506040e22ca; this release was verified for authentication changes without new financial transactions."
+  ]
+}
