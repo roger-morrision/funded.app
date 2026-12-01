@@ -11,6 +11,7 @@ import { readCommunityReserveStatus } from './community-reserve-status.mjs';
 import { captureExactCommunitySnapshot, captureQaCommunitySnapshot } from './community-snapshot.mjs';
 import {createCommunitySnapshotArchive} from './community-snapshot-archive.mjs';
 import {isDeepStrictEqual} from 'node:util';
+import {createCommunityRecipientBank} from './community-recipient-bank.mjs';
 
 const key = value => new PublicKey(value).toBase58();
 const recentReadProgramProofs = new Map();
@@ -38,12 +39,12 @@ export function createCommunityClaimService({ connection, store, programId, auth
     throw new Error('An explicit durable snapshot archive adapter is required.');
   const program = new PublicKey(programId), issuer = new PublicKey(authority), eligible = new PublicKey(eligibilityMint);
 
-  async function assertNetwork() {
-    return assertRpcNetwork(connection,cluster);
+  async function assertNetwork(reader=connection) {
+    return assertRpcNetwork(reader,cluster);
   }
 
-  async function assertReviewedProgram(allowRecentRead = false) {
-    await assertNetwork();
+  async function assertReviewedProgram(allowRecentRead = false, reader=connection) {
+    await assertNetwork(reader);
     if (!/^[a-f0-9]{64}$/i.test(String(expectedCommunityProgramDataSha256 || '')))
       throw new Error('Reviewed community program-data hash is not pinned.');
     const cacheKey = `${cluster}:${program.toBase58()}:${expectedCommunityProgramDataSha256}`;
@@ -54,7 +55,7 @@ export function createCommunityClaimService({ connection, store, programId, auth
       if (pending) return pending;
     }
     const verify = async () => {
-      const evidence = await programEvidence(connection, program,{cluster});
+      const evidence = await programEvidence(reader, program,{cluster});
       if (!evidence.account?.executable || evidence.sha256 !== expectedCommunityProgramDataSha256)
         throw new Error('Current on-chain community program differs from the reviewed build.');
       if (programEvidence === readProgramDataEvidence) recentReadProgramProofs.set(cacheKey, Date.now());
@@ -65,8 +66,8 @@ export function createCommunityClaimService({ connection, store, programId, auth
     return pending;
   }
 
-  async function readReserve(row, openingSignature = null) {
-    return reserveReader({ connection, programId:program, authority:issuer, fundingAuthority:row.creator,
+  async function readReserve(row, openingSignature = null, reader=connection) {
+    return reserveReader({ connection:reader, programId:program, authority:issuer, fundingAuthority:row.creator,
       mint:row.mint, reservedTokens:row.reservedTokens, fundingSignature:row.fundingSignature,
       expectedEligibilityMint:new PublicKey(row.eligibilityMint), dropOpeningSignature:openingSignature });
   }
@@ -299,13 +300,14 @@ export function createCommunityClaimService({ connection, store, programId, auth
       index:leaf.index, proof:leaf.proof, root:record.manifest.root }))
       throw new Error('Stored community proof failed local verification.');
     const payment = leaf ? communityAddresses({ programId:program, authority:issuer, mint:record.mint, recipient }).payment : null;
+    const reader=forAutomaticDelivery&&leaf?await createCommunityRecipientBank({connection,programId:program,authority:issuer,record,recipient}):connection;
     // Locally validate the immutable record/leaf first. These independent fresh
     // inputs may share RPC batches, but every verifier must finish before any
     // claimable or already-paid result can authorize delivery/reconciliation.
     const [,verified,paid] = await Promise.all([
-      assertReviewedProgram(allowRecentProgramProof),
-      readReserve(record, record.openingSignature),
-      payment ? connection.getAccountInfo(payment, 'finalized') : null,
+      assertReviewedProgram(allowRecentProgramProof,reader),
+      readReserve(record, record.openingSignature,reader),
+      payment ? reader.getAccountInfo(payment, 'finalized') : null,
     ]);
     if (!verified.verified || !['drop-active', 'drop-closed'].includes(verified.status)
       || verified.merkleRoot !== record.manifest.root || verified.snapshotHash !== record.manifest.snapshotHash

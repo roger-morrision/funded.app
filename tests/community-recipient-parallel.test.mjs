@@ -23,6 +23,11 @@ function fixture(){
   let reserve={verified:true,status:'drop-active',merkleRoot:manifest.root,snapshotHash:manifest.snapshotHash,migrationSlot:10,expiresAt:manifest.expiresAt};
   let paid=null;
   const connection={getGenesisHash:async()=>'EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG',
+    getMultipleAccountsInfoAndContext:async(addresses,options)=>{
+      assert.deepEqual(options,{commitment:'finalized'});reads.payment++;
+      const {payment}=communityAddresses({programId:program,authority,mint,recipient});
+      return{context:{slot:10},value:addresses.map(address=>address.equals(payment)?paid:null)};
+    },
     getAccountInfo:async(_address,commitment)=>{assert.equal(commitment,'finalized');reads.payment++;return paid;}};
   const service=createCommunityClaimService({connection,programId:program,authority,eligibilityMint:eligibility,
     expectedCommunityProgramDataSha256:'a'.repeat(64),snapshotArchive:null,
