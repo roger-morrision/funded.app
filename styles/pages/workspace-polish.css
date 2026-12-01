@@ -160,8 +160,8 @@ html body #main-content #profile > .section-heading h1 { margin:4px 0 8px;font-s
 @media(max-width:620px) {
   html body #main-content :is(#my-launches,#referrals,#leaderboard,#callouts,#creators,#bonuses) > .section-heading { align-items:flex-start; }
   html body #main-content #my-launches .portfolio-dashboard { padding:12px; }
-  html body #main-content #my-launches :is(.portfolio-holding-head,.portfolio-holding-row) { grid-template-columns:minmax(0,1fr) 90px 44px 26px;gap:4px; }
-  html body #main-content #my-launches .portfolio-holding-row > span:not(:first-child) { font-size:11px;overflow-wrap:anywhere; }
+  html body #main-content #my-launches :is(.portfolio-holding-head,.portfolio-holding-row) { grid-template-columns:minmax(0,1fr) auto;column-gap:10px;row-gap:2px; }
+  html body #main-content #my-launches .portfolio-holding-row > span:not(:first-child) { font-size:11px;white-space:nowrap; }
   html body.page-route-launch #launch-dialog #launch-fee-overview .fee-distribution-categories { grid-template-columns:repeat(3,minmax(0,1fr)); }
   html body.page-route-launch #launch-dialog #launch-fee-overview .fee-distribution-categories > article { align-content:start;gap:4px;padding:8px; }
   html body.page-route-launch #launch-dialog #launch-fee-overview .fee-distribution-categories span { font-size:11px;line-height:1.4; }

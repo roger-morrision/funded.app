@@ -110,7 +110,7 @@ html body #wallet-popover nav #wallet-popover-notifications:is(:hover, :focus-vi
 /* Profile: settings layout (see src/features/workspace/profile-layout.js). */
 html body #main-content #profile .settings-shell { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 28px; align-items: start; min-width: 0; }
 html body #main-content #profile .settings-nav { position: sticky; top: 88px; display: grid; gap: 2px; padding: 8px; border: 1px solid var(--fv-border, #29323a); border-radius: var(--fv-radius-md, 10px); background: var(--fv-surface, #121a26); }
-html body #main-content #profile .settings-nav button { min-height: 40px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: var(--fv-text-muted, #a8b2bc); font: 600 13px var(--fv-font-ui, sans-serif); text-align: left; cursor: pointer; }
+html body #main-content #profile .settings-nav button { min-height: 44px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: var(--fv-text-muted, #a8b2bc); font: 600 13px var(--fv-font-ui, sans-serif); text-align: left; cursor: pointer; }
 html body #main-content #profile .settings-nav button:is(:hover, :focus-visible) { color: var(--fv-text, #f3f6fa); background: var(--fv-surface-raised, #182233); }
 html body #main-content #profile .settings-nav button[aria-current="true"] { color: var(--fv-text, #f3f6fa); background: var(--fv-surface-raised, #182233); box-shadow: inset 2px 0 0 var(--fv-accent, #f4a340); }
 html body #main-content #profile .settings-body { display: grid; gap: 28px; min-width: 0; }
@@ -119,6 +119,11 @@ html body #main-content #profile .settings-panel > h2 { margin: 0; padding-botto
 html body #main-content #profile .settings-panel > :is(details, .workspace-preference, .profile-grid, .workspace-shortcuts, .flow-note) { margin: 0; width: 100%; max-width: none; }
 html body #main-content #profile .settings-panel > .profile-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 html body #main-content #profile .settings-panel > button { justify-self: start; }
+html body #main-content #profile .settings-panel > h2 { scroll-margin-top: 88px; }
+html body #main-content #profile .profile-wallet-card > div { min-width: 0; }
+html body #main-content #profile #profile-wallet-address { overflow-wrap: anywhere; }
+html body #main-content #profile .settings-panel > details > summary { min-height: 44px; cursor: pointer; }
+html body #main-content #profile .settings-disclosure > .quick-buy-settings { margin: 0; padding: 14px; border: 0; background: transparent; }
 @media (max-width: 900px) {
   html body #main-content #profile .settings-shell { grid-template-columns: 1fr; gap: 16px; }
   html body #main-content #profile .settings-nav { position: static; display: flex; overflow-x: auto; padding: 4px; }

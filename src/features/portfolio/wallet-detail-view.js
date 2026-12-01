@@ -138,7 +138,7 @@ export function renderWalletDetail(
   const statSol = document.querySelector('#wallet-stat-sol');
       const statSolNote = document.querySelector('#wallet-stat-sol-note');
       // Another wallet's SOL balance comes from the public holdings read.
-      const shownLamports = isSelf ? walletBalanceLamports : publicHoldings?.status === 'ready' && /^\d+$/.test(String(publicHoldings.solLamports)) ? Number(publicHoldings.solLamports) : null;
+      const shownLamports = isSelf ? walletBalanceLamports : publicHoldings?.wallet === address && publicHoldings.status === 'ready' && /^\d+$/.test(String(publicHoldings.solLamports)) ? Number(publicHoldings.solLamports) : null;
       if (statSol) statSol.textContent = shownLamports != null ? formatSol(shownLamports) : '—';
       if (statSolNote) statSolNote.textContent = '';
     setCoinField('#wallet-stat-launches', registryReady ? String(launches.length) : '—');
@@ -159,10 +159,14 @@ export function renderWalletDetail(
     const activeFilter = !isSelf && historyFilters.includes(walletDetailFilter) ? 'all' : walletDetailFilter;
     if (filters) {
       filters.hidden = walletDetailTab !== 'activity';
+      const disclosure = filters.closest('.wallet-filter-details');
+      if (disclosure) disclosure.hidden = walletDetailTab !== 'activity';
       filters.querySelectorAll('[data-wallet-filter]').forEach(button => {
         button.hidden = !isSelf && historyFilters.includes(button.dataset.walletFilter);
         button.setAttribute('aria-pressed', String(button.dataset.walletFilter === activeFilter));
       });
+      const label = document.querySelector('[data-wallet-filter-label]');
+      if (label) label.textContent = [...filters.querySelectorAll('[data-wallet-filter]')].find(button => button.dataset.walletFilter === activeFilter)?.textContent || 'All';
     }
     if (!content || !description) return;
     if (walletDetailTab !== 'created') createdWalletRows.delete(content);
@@ -248,7 +252,7 @@ export function renderWalletDetail(
   if (isSelf && ['all', 'bonus'].includes(activeFilter) && history.status === 'ready') {
     const note = document.createElement('p'); note.className = 'source-note'; note.dataset.walletBonusCoverage = '';
     note.textContent = walletBonusCoverage(history.coverage).message;
-    content.append(note);
+    if (note.textContent) content.append(note);
   }
   loadWalletRowLogos(content, launches);
 }

@@ -186,7 +186,7 @@ html body.product-experience-style #main-content .wallet-detail-primary { min-he
 html body.product-experience-style #main-content .wallet-detail-avatar { width: 56px; height: 56px; border-radius: 8px; box-shadow: none; }
 html body.product-experience-style #main-content .wallet-detail-stats > div { min-height: 76px; padding: 12px; }
 html body.product-experience-style #main-content .wallet-detail-empty { min-height: 100px; padding: 20px; }
-html body.product-experience-style.page-route-profile #main-content #profile { display: grid !important; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+html body.product-experience-style.page-route-profile #main-content #profile { display: grid !important; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; align-content: start; }
 html body.product-experience-style #main-content #profile > * { grid-column: 1 / -1; margin-block: 0; }
 html body.product-experience-style #main-content #profile > :is(#notification-preferences-details,#trade-preferences-details) { grid-column: auto; }
 html body.product-experience-style #main-content #profile > .flow-panel { margin-block: 0; }
