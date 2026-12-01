@@ -30,12 +30,14 @@ import { v3ReferralEntitlement } from '../v3-referral-entitlement.mjs';
 import { QA_HOLDER_POLICY, qaHolderMinimums, qaShortHolderMintSelected } from '../devnet-qa-minimums.mjs';
 import {financialRecordNetwork} from '../financial-network.mjs';
 import { signTransaction } from '../transaction-signing.mjs';
+import {withFundingProofDeadline} from '../v3-funding-proof-deadline.mjs';
 
 export function createV3RewardFundingRoutes({ body, store, solanaCluster, solanaRpcUrl,
   v3AuthorityKeypair, rewardStore, requireAuthorized = () => false, respond, env = process.env,
   referralSession = async () => null,
   ensureAutomation = ensureMintAutomationV3,
-  connectionFactory = url => new Connection(url, 'finalized'),
+  connectionFactory = (url,options='finalized') => new Connection(url, options),
+  proofTimeoutMs = 85_000,
   verifyReadiness = verifyV3LaunchRouterReadiness,
   rewardChainFactory = createAutomaticRewardChain,
   schedulerFactory = createRewardScheduler,
@@ -132,37 +134,56 @@ export function createV3RewardFundingRoutes({ body, store, solanaCluster, solana
       || settled.mint !== mint || settled.allocationPlan?.status !== 'allocated-not-funded') {
       return json(res, 409, { error:'A matching finalized V3 settlement and payable allocation are required.' });
     }
-    const connection = connectionFactory(solanaRpcUrl);
-    const readiness = await retryUnavailableReadiness(() => verifyReadiness({ connection, programId,cluster:solanaCluster,
-      expectedProgramDataSha256:approvedHash, mint,
-      creatorWallet:launch.creatorWallet,
-      initialAuthority:launch.pumpFeeRoute.initialAuthority, split:launch.pumpFeeRoute.protocolSplit }));
-    if (!readiness.ready || readiness.configuredRouter !== collection.router) {
-      { const rejection = readinessRejection(readiness); return json(res, rejection.status, { error:rejection.error }); }
+    let verified,commitReconciliation;
+    try {
+      const completed=await withFundingProofDeadline({connectionFactory,url:solanaRpcUrl,store,timeoutMs:proofTimeoutMs},async ({connection,store:proofStore,signal})=>{
+        const reject=(status,error)=>({rejection:{status,error}});
+        const readiness = await retryUnavailableReadiness(() => verifyReadiness({ connection, programId,cluster:solanaCluster,
+          expectedProgramDataSha256:approvedHash, mint,
+          creatorWallet:launch.creatorWallet,
+          initialAuthority:launch.pumpFeeRoute.initialAuthority, split:launch.pumpFeeRoute.protocolSplit }));
+        if (!readiness.ready || readiness.configuredRouter !== collection.router) {
+          { const rejection = readinessRejection(readiness); return reject(rejection.status,rejection.error); }
+        }
+        if (kind === 'operations' && !readiness.protectedPolicy)
+          return reject(409,'Operations funds require the protected V3 on-chain approval policy.');
+        if(residualHash&&!readiness.protectedPolicy)return reject(409,'Residual transfers require a protected V3 policy.');
+        if (!residualHash && readiness.protectedPolicy && ['creator-wallet','creator-reward'].includes(kind)) {
+          try {
+            state = await reconcileV3Allocations({store:proofStore,connection,mint,loadSettlement,cluster:solanaCluster});
+            settled = state.v3Settlements[collectionSignature];
+          } catch(error) { signal.throwIfAborted();return reject(409,String(error.message || error)); }
+        }
+        const chain = rewardChainFactory({ connection, programId, authority,cluster:solanaCluster,
+          expectedProgramDataSha256:approvedHash });
+        if (!(await chain.readiness()).constrainedPayouts) {
+          return reject(503,'The V3 reward vault program or current authority is not verified.');
+        }
+        const proof = await loadSettlement({ connection, signature:settled.settlementSignature,cluster:solanaCluster,
+          programId, mint, authority:launch.pumpFeeRoute.initialAuthority,
+          creator:launch.creatorWallet, claimId:Buffer.from(collection.claimId, 'hex'),
+          expectedLamports:collection.collectedLamports, split:launch.pumpFeeRoute.protocolSplit,
+          includePosition:Boolean(residualHash)||settled.allocationPlan?.allocationVersion===2 });
+        if (!financialRecordNetwork(proof,solanaCluster,{legacyDevnet:true}) || proof.claimId !== collection.claimId
+          || proof.signature !== settled.settlementSignature) {
+          return reject(409,'Finalized V3 settlement proof is unavailable.');
+        }
+        signal.throwIfAborted();
+        return {readiness,proof};
+      });
+      verified=completed.value;
+      commitReconciliation=completed.commit;
+    } catch(error) {
+      if(error?.code!=='V3_PROOF_TIMEOUT')throw error;
+      return json(res,503,{error:error.message,code:error.code,retryable:true});
     }
-    if (kind === 'operations' && !readiness.protectedPolicy)
-      return json(res, 409, { error:'Operations funds require the protected V3 on-chain approval policy.' });
-    if(residualHash&&!readiness.protectedPolicy)return json(res,409,{error:'Residual transfers require a protected V3 policy.'});
-    if (!residualHash && readiness.protectedPolicy && ['creator-wallet','creator-reward'].includes(kind)) {
-      try {
-        state = await reconcileV3Allocations({store,connection,mint,loadSettlement,cluster:solanaCluster});
-        settled = state.v3Settlements[collectionSignature];
-      } catch(error) { return json(res,409,{error:String(error.message || error)}); }
-    }
-    const chain = rewardChainFactory({ connection, programId, authority,cluster:solanaCluster,
-      expectedProgramDataSha256:approvedHash });
-    if (!(await chain.readiness()).constrainedPayouts) {
-      return json(res, 503, { error:'The V3 reward vault program or current authority is not verified.' });
-    }
-    const proof = await loadSettlement({ connection, signature:settled.settlementSignature,cluster:solanaCluster,
-      programId, mint, authority:launch.pumpFeeRoute.initialAuthority,
-      creator:launch.creatorWallet, claimId:Buffer.from(collection.claimId, 'hex'),
-      expectedLamports:collection.collectedLamports, split:launch.pumpFeeRoute.protocolSplit,
-      includePosition:Boolean(residualHash)||settled.allocationPlan?.allocationVersion===2 });
-    if (!financialRecordNetwork(proof,solanaCluster,{legacyDevnet:true}) || proof.claimId !== collection.claimId
-      || proof.signature !== settled.settlementSignature) {
-      return json(res, 409, { error:'Finalized V3 settlement proof is unavailable.' });
-    }
+    if(verified.rejection)return json(res,verified.rejection.status,{error:verified.rejection.error});
+    const {readiness,proof}=verified;
+    // Account initialization and broadcasts retain their own journal/recovery
+    // behavior and never inherit the read-only proof deadline.
+    const connection=connectionFactory(solanaRpcUrl);
+    const chain=rewardChainFactory({connection,programId,authority,cluster:solanaCluster,
+      expectedProgramDataSha256:approvedHash});
     let plan;
     try { plan = v3AllocationPlan({ launch, cluster:solanaCluster, settlement:{ ...proof,
       position:settled.allocationPlan?.allocationVersion===2?proof.position:undefined,programId,
@@ -171,6 +192,8 @@ export function createV3RewardFundingRoutes({ body, store, solanaCluster, solana
     if (!isDeepStrictEqual(plan, settled.allocationPlan)) {
       return json(res, 409, { error:'The saved V3 allocation differs from finalized chain evidence.' });
     }
+    try { await commitReconciliation(); }
+    catch(error) { return json(res,409,{error:String(error.message||error)}); }
     const originalPlan=plan;
     let residual=null;
     if(residualHash){

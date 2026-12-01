@@ -86,7 +86,7 @@ test('keeps a journal pending when a saved opening has status but lacks its rece
   assert.deepEqual(state,before);
 });
 
-test('a recovered opening lets the restarted worker visit all 28 leaves without paying after expiry',async t=>{
+test('a recovered opening does not rescan 28 never-signed recipients after expiry',async t=>{
   const {record,state,service,connection}=fixture(t);
   const leaves=Array.from({length:28},(_,index)=>({index,recipient:address(index+10).toBase58(),amount:'100'}));
   record.manifest.leaves=leaves;
@@ -106,16 +106,12 @@ test('a recovered opening lets the restarted worker visit all 28 leaves without 
     env:{FUNDED_COMMUNITY_AUTO_DELIVERY_ENABLED:'true',FUNDED_V3_FEE_ROUTER_PROGRAM_ID:programId,
       FUNDED_V3_PROGRAM_DATA_SHA256:approvedHash},
     deliveryFactory:options=>createCommunityAutoDelivery({...options,now:()=>expiresAt*1000})});
-  let worker=restart();
-  for(const [cursor,paid,waiting] of [[8,3,5],[16,0,8],[24,0,8],[4,3,5]]){
-    await worker.tick();
-    const status=rewardState.communityDeliveryStatus;
-    assert.deepEqual([status.examined,status.paid,status.waiting,status.submitted,status.failures],[8,paid,waiting,0,[]]);
-    assert.equal(rewardState.communityDeliveryCursors[mint],cursor);
-    worker=restart();
-  }
-  assert.deepEqual(service.recipientProof.mock.calls.map(call=>call.arguments[0].wallet),
-    [...leaves,...leaves.slice(0,4)].map(leaf=>leaf.recipient));
+  await restart().tick();
+  assert.equal(rewardState.communityDeliveryStatus.examined,0);
+  assert.equal(rewardState.communityDeliveryCursors[mint],8);
+  await restart().tick();
+  assert.equal(rewardState.communityDeliveryStatus.examined,0);
+  assert.equal(service.recipientProof.mock.callCount(),0);
   assert.equal(service.recordOpening.mock.callCount(),1);
   assert.equal(connection.sendRawTransaction.mock.callCount(),0);
 });

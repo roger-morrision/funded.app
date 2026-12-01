@@ -118,15 +118,8 @@ export function createCommunityClaimService({ connection, store, programId, auth
     }
     if (!Number.isSafeInteger(reservedTokens) || reservedTokens <= 0 || reservedTokens > 500_000_000
       || !fundingSignature || !migrationSignature) throw new Error('Verified launch reserve and migration identities are required.');
-    const mintInfo = await connection.getAccountInfo(launchMint, 'finalized');
-    if (!mintInfo || (!mintInfo.owner.equals(TOKEN_PROGRAM_ID) && !mintInfo.owner.equals(TOKEN_2022_PROGRAM_ID))
-      || mintInfo.data.length < 45 || mintInfo.data[44] > 9) throw new Error('Launch mint is not a finalized supported SPL mint.');
-    const amount = u64(BigInt(reservedTokens) * 10n ** BigInt(mintInfo.data[44]));
     const base = { mint:launchMint.toBase58(), creator:creatorAddress, reservedTokens, fundingSignature, migrationSignature,
       eligibilityMint:eligible.toBase58() };
-    const reserve = await readReserve(base);
-    if (reserve.status !== 'funded' || reserve.verified !== true)
-      throw new Error('Launch reserve lacks a verified finalized funding receipt and full vault balance.');
     const { drop } = communityAddresses({ programId:program, authority:issuer, mint:launchMint });
     const { vault } = rewardAddresses({ programId:program, authority:issuer, mint:launchMint });
     const readWindow=async()=>{
@@ -138,9 +131,20 @@ export function createCommunityClaimService({ connection, store, programId, auth
         ||!bytes.subarray(8,40).equals(launchMint.toBuffer()))throw new Error('Community launch settings are not verified.');
       return decodeAgencyRules(bytes,bytes.length===663?623:383).communityWindowSeconds;
     };
-    // In archive mode validate settings first, then flush the complete evidence
-    // inside the capture callback, before another RPC or preparation step can fail.
-    let claimWindowSeconds=snapshotArchive?await readWindow():null,captureInvoked=false,capturedRecord=null,archivePointer=null;
+    // Start the immutable exact-slot capture before unrelated readiness RPCs
+    // advance its base bank. All original readiness checks still finish before
+    // constructing or publishing any manifest or raw archive.
+    let mintInfo,amount,claimWindowSeconds,captureInvoked=false,capturedRecord=null,archivePointer=null;
+    const readiness=Promise.resolve().then(async()=>{
+      mintInfo=await connection.getAccountInfo(launchMint,'finalized');
+      if(!mintInfo||(!mintInfo.owner.equals(TOKEN_PROGRAM_ID)&&!mintInfo.owner.equals(TOKEN_2022_PROGRAM_ID))
+        ||mintInfo.data.length<45||mintInfo.data[44]>9)throw new Error('Launch mint is not a finalized supported SPL mint.');
+      amount=u64(BigInt(reservedTokens)*10n**BigInt(mintInfo.data[44]));
+      const reserve=await readReserve(base);
+      if(reserve.status!=='funded'||reserve.verified!==true)
+        throw new Error('Launch reserve lacks a verified finalized funding receipt and full vault balance.');
+      claimWindowSeconds=await readWindow();
+    });
     const makeRecord=snapshot=>{
       const manifest=buildCommunityManifest({drop:String(drop),launchMint:String(launchMint),eligibilityMint:String(eligible),migrationSignature,
         migrationSlot:snapshot.slot,migrationBlockTime:snapshot.blockTime,snapshot,amountBaseUnits:String(amount),excludedWallets:[String(issuer),String(vault),String(drop)]});
@@ -149,15 +153,16 @@ export function createCommunityClaimService({ connection, store, programId, auth
         programId:String(program),authority:String(issuer),tokenProgram:mintInfo.owner.toBase58(),reservedBaseUnits:String(amount),snapshot,manifest,
         openingSignature:null,preparedAt:new Date().toISOString()};
     };
-    const snapshot=snapshotBasis==='devnet-qa-cutoff'
-      ?await captureQaSnapshot({connection,mint:eligible,launchMint,migrationSignature,qaAuthority:qaCutoffAuthority})
-      :await captureSnapshot({connection,mint:eligible,launchMint,migrationSignature,...(snapshotArchive?{onEvidence:async(evidence,capturedSnapshot)=>{
+    const capture=(async()=>snapshotBasis==='devnet-qa-cutoff'
+      ?captureQaSnapshot({connection,mint:eligible,launchMint,migrationSignature,qaAuthority:qaCutoffAuthority})
+      :captureSnapshot({connection,mint:eligible,launchMint,migrationSignature,...(snapshotArchive?{onEvidence:async(evidence,capturedSnapshot)=>{
         if(captureInvoked)throw new Error('Duplicate capture evidence.');captureInvoked=true;
         if(!evidence||!capturedSnapshot)throw new Error('Complete raw capture evidence was not retained.');
+        await readiness;
         capturedRecord=makeRecord(structuredClone(capturedSnapshot));capturedRecord.genesisHash=genesisHash;
         archivePointer=await snapshotArchive.save({context:archiveContext(capturedRecord),evidence,snapshot:capturedRecord.snapshot});
-      }}:{})});
-    if(!snapshotArchive)claimWindowSeconds=await readWindow();
+      }}:{})}))();
+    const [snapshot]=await Promise.all([capture,readiness]);
     const record=snapshotArchive?capturedRecord:makeRecord(snapshot);
     if(snapshotArchive){
       if(!record||!archivePointer)throw new Error('Complete raw capture evidence was not retained.');

@@ -4,9 +4,12 @@ import {createCommunityClaimService} from './community-claim-service.mjs';
 import {createCommunityAutoDelivery} from './community-auto-delivery.mjs';
 import {findRecentCommunityMigration,createMigrationCandidateReader} from './community-migration-discovery.mjs';
 import {rpcQuotaExhausted,retryableRpcError,rpcWorkerWaitMs} from '../rpc-retry.js';
+import {createCommunityReceiptCache} from './community-receipt-cache.mjs';
 
 const unavailableRpc=error=>rpcQuotaExhausted(error)||retryableRpcError(error)
   ||/\b50[0234]\b|fetch failed|upstream is unavailable|operation was aborted|timeout/i.test(String(error?.message||error));
+const expired=(record,at)=>Number.isSafeInteger(record?.manifest?.expiresAt)&&Math.floor(at/1000)>=record.manifest.expiresAt;
+const pendingSigned=row=>Boolean(row?.signature&&row.status!=='failed-finalized'&&(row.status!=='finalized'||!row.proof));
 
 // Runs inside the primary API process. All sends have durable journals and
 // on-chain payment PDAs, so process restarts and manual recovery cannot double pay.
@@ -26,26 +29,44 @@ export function createCommunityDeliveryRuntime({store,automaticRewardStore,solan
     const mode=preparationOnly?'prepare':'deliver';
     if(!enabled||running[mode]||stopped||now()<rpcRetryAt)return;
     running[mode]=true;retryAfter[mode]=20_000;
-    let submitted=0,paid=0,prepared=0,waiting=0,examined=0;
+    let submitted=0,paid=0,prepared=0,waiting=0,examined=0,progressUntil=0;
+    const progress=record=>{const deadline=record?.manifest?.expiresAt;
+      if(Number.isSafeInteger(deadline)&&!expired(record,now()))progressUntil=Math.max(progressUntil,deadline);};
     const failures=[];
     try{
       const app=await store.read(),ledger=await automaticRewardStore.read();
       const configured=JSON.parse(env.FUNDED_COMMUNITY_RESERVE_RECEIPTS_JSON||'{}');
       const launches=Object.values(app.launches||{}).filter(launch=>launch.onchainVerified&&launch.cluster==='devnet'
         &&launch.pumpFeeRoute?.scope==='per-mint-v3'&&Number(launch.communityAirdrop?.reservedTokens)>0);
-      // Open newly prepared distributions before revisiting older paid pages.
-      if(!preparationOnly)launches.sort((a,b)=>Number(Boolean(ledger.communityDrops?.[a.mint]?.openingSignature))
-        -Number(Boolean(ledger.communityDrops?.[b.mint]?.openingSignature)));
+      // Serve the earliest live immutable deadline before expired reconciliation.
+      if(!preparationOnly){
+        const at=now(),rank=launch=>{const record=ledger.communityDrops?.[launch.mint];
+          return Number.isSafeInteger(record?.manifest?.expiresAt)&&!expired(record,at)?record.manifest.expiresAt:Infinity;};
+        launches.sort((a,b)=>rank(a)-rank(b)||Number(Boolean(ledger.communityDrops?.[a.mint]?.openingSignature))
+          -Number(Boolean(ledger.communityDrops?.[b.mint]?.openingSignature)));
+      }
       const pending=preparationOnly?launches.filter(l=>!ledger.communityDrops?.[l.mint]
         &&(app.communityReserveReceipts?.[l.mint]?.signature||configured[l.mint])).map(l=>l.mint):[];
       const candidates=preparationOnly?await scanPools(connection,pending):null;
       for(const launch of launches){
         if(stopped)break;
         try{
+          const saved=ledger.communityDrops?.[launch.mint];
+          const attempt=action=>app.communityExecutions?.[`community:${launch.mint}:${action}`];
+          // A bounded live page must return to the next page before historical
+          // signed-attempt reconciliation consumes the remaining window.
+          if(!preparationOnly&&expired(saved,now())&&launches.some(other=>{
+            const live=ledger.communityDrops?.[other.mint];
+            return live&&!expired(live,now())&&live.manifest.leaves.some(leaf=>
+              !completed.has([live.mint,live.manifest.root,live.openingSignature,leaf.index,leaf.recipient,leaf.amount].join(':')));
+          })){waiting++;continue;}
+          if(!preparationOnly&&expired(saved,now())&&!pendingSigned(attempt('open'))
+            &&!saved.manifest.leaves.some(leaf=>pendingSigned(attempt(leaf.recipient)))){waiting++;continue;}
           const config=communityProgramForLaunch(launch,env,v3AuthorityKeypair);
           let record=ledger.communityDrops?.[launch.mint];
           const eligibilityMint=record?.eligibilityMint||(getPrimaryRich?(await getPrimaryRich()).fundedMint:fundedTokenMint);
-          const service=serviceFactory({connection,store:automaticRewardStore,programId:config.programId,
+          const serviceConnection=preparationOnly?connection:createCommunityReceiptCache(connection);
+          const service=serviceFactory({connection:serviceConnection,store:automaticRewardStore,programId:config.programId,
             authority:config.authority,eligibilityMint,cluster:solanaCluster,
             expectedCommunityProgramDataSha256:config.expectedHash,accountSetup:config.accountSetup});
           if(record&&record.snapshotBasis!=='pump-migration'){waiting++;continue;}
@@ -66,6 +87,8 @@ export function createCommunityDeliveryRuntime({store,automaticRewardStore,solan
             programId:config.programId,approvedHash:config.expectedHash});
           if(!record.openingSignature){
             const result=await delivery.open(record);
+            if(['opened','finalized'].includes(result.status)
+              ||result.status==='verification-pending'&&result.signature&&result.signature!==attempt('open')?.signature)progress(record);
             if(!['opened','finalized'].includes(result.status)){waiting++;continue;}
             record=await service.prepared(launch.mint);
           }else await delivery.open(record);
@@ -76,11 +99,16 @@ export function createCommunityDeliveryRuntime({store,automaticRewardStore,solan
           for(;checked<Math.min(count,8);checked++){
             if(stopped)break;
             const leaf=record.manifest.leaves[(cursor+checked)%count];
+            // Expired eligibility never starts a fresh proof/payment attempt.
+            // Saved signed attempts still enter the ordinary receipt verifier.
+            if(expired(record,now())&&!pendingSigned(attempt(leaf.recipient)))continue;
             const proofKey=[record.mint,record.manifest.root,record.openingSignature,leaf.index,leaf.recipient,leaf.amount].join(':');
             if(completed.has(proofKey))continue;
             examined++;
             try{
               const result=await delivery.pay(record,leaf);
+              if(result.status==='finalized'||result.status==='verification-pending'
+                &&result.signature&&result.signature!==attempt(leaf.recipient)?.signature)progress(record);
               if(result.status==='finalized'||result.status==='already-paid'){paid++;remember(proofKey);}
               else if(result.status==='verification-pending')submitted++;
               else if(['expired','ineligible','unavailable','expired-unlanded','reconciliation-pending'].includes(result.status))waiting++;
@@ -96,6 +124,7 @@ export function createCommunityDeliveryRuntime({store,automaticRewardStore,solan
           failures.push({mint:launch.mint,reason:safeReason(error)});
         }
       }
+      if(!preparationOnly&&now()>=rpcRetryAt&&progressUntil>Math.floor(now()/1000))retryAfter.deliver=1000;
     }catch(error){
       if(unavailableRpc(error)){
         // Stop the pass at the first transport failure. Both loops share the

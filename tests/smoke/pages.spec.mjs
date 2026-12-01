@@ -32,6 +32,9 @@ function watch(page, origin) {
   page.on('response', response => {
     const url = new URL(response.url());
     if (url.origin !== origin || !url.pathname.startsWith('/api/')) return;
+    // Anonymous listing visitors receive 401 from this capability probe.
+    if (response.status() === 401 && response.request().method() === 'GET'
+      && url.pathname === '/api/auth/admin' && !url.search) return;
     if (response.status() >= 400 && !TOLERATED_STATUS.has(response.status()))
       problems.push(`${response.status()} ${response.request().method()} ${url.pathname}`);
   });
@@ -76,6 +79,9 @@ for (const { path, title } of PAGES) {
 }
 
 test('Airdrops keeps the wallet gate and searchable directory attached', async ({ page }) => {
+  // Keep this wallet-gate test anonymous even with local Devnet autoconnect.
+  await page.route('**/api/dev-wallet', route => route.fulfill({ status:503, contentType:'application/json',
+    body:JSON.stringify({ error:'Local Solana wallet role is not configured.' }) }));
   await page.goto('/#airdrops', { waitUntil: 'domcontentloaded' });
   const airdrops = page.locator('#airdrops');
   await expect(airdrops.getByRole('heading', { name: 'Airdrops', exact: true })).toBeVisible();

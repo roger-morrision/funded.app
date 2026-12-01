@@ -1,0 +1,785 @@
+{
+  "generatedAt": "2026-11-30T17:18:57.191Z",
+  "appOrigin": "http://localhost:8788",
+  "cluster": "devnet",
+  "genesisHash": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+  "programId": "9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf",
+  "programDataSha256": "7e06c5c013926dce5a154ee450f86dbf8a8a8c20730a3c40c2898a0cfa2ed80c",
+  "wallet": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+  "richMint": "C5JFX2W3YtLDmiZeUTcYjfLqXPWmW2GZZC5fbxv7ut64",
+  "overall": "incomplete",
+  "scope": "Existing in-app creator wallet; actual finalized Devnet transactions. Unit/browser tests are separate.",
+  "policyScope": "The local server and published public fee API exposed the historical non-agency fallback. Saved launch policies are recorded per mint; this run does not prove the dedicated agency policy.",
+  "storage": "Isolated tmp/onchain-qa/clean-store.json; original local app records retained.",
+  "validations": {
+    "focusedTests": 42,
+    "browserTests": 32,
+    "syntaxFiles": 1380,
+    "build": "passed",
+    "sourceSize": "passed",
+    "codeReview": "no actionable findings",
+    "cce": "unavailable"
+  },
+  "fixes": [
+    "Recognize deployed 305/405-byte mint policies without operations counters, retaining carry and beneficiary invariants.",
+    "Propagate the verified carry allocation model so finalized rounding dust does not block payout plans.",
+    "Apply agency-package selection enforcement only to agency-enabled launch configurations."
+  ],
+  "flowSummary": {
+    "passed": 7,
+    "blocked": 13,
+    "not-run": 2
+  },
+  "flows": [
+    {
+      "flow": "launch-standard",
+      "status": "passed",
+      "mint": "66oirnLUTUaJAMY5HWkM1Cmv6FzHrvBh4TpCjoyzEWSn",
+      "signature": "3RpSJr1YWhwUyW9Roavsb7GZJTMiZ9w7CSWUh7yqh9Hw7FewfVfknGmFKrPNZqRoi54TTsb5hVs2W9otFy8rxrKA",
+      "slot": 528012392,
+      "creator": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+      "policy": {
+        "operationsPercent": 40,
+        "referralLevelPercents": [
+          10,
+          3,
+          2
+        ],
+        "communityPercent": 20,
+        "buybackPercent": 25
+      },
+      "metadataUri": "ipfs://bafkreicjie2fcqqvdnwctve4amrlpsr6zqzoqf7hwjbkmcm67dsfmswpka",
+      "communityReserve": {
+        "funding": "atomic-pump-create-buy-transfer",
+        "purchasePrice": null,
+        "custody": "reward-vault-pda",
+        "creatorCanWithdraw": false,
+        "status": "funded",
+        "signature": "3RpSJr1YWhwUyW9Roavsb7GZJTMiZ9w7CSWUh7yqh9Hw7FewfVfknGmFKrPNZqRoi54TTsb5hVs2W9otFy8rxrKA",
+        "vault": "FCgKoKQbR7QLTTr6XVxbfPs7qsYMC4h7w5EJg27yejo5"
+      },
+      "serviceFee": {
+        "cluster": "devnet",
+        "genesisHash": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+        "quoteId": "launch_service_1796057622850_f38f13a950057a36",
+        "amountLamports": "20000000",
+        "recipient": "CmhmRtKYExJC76R5nsPV9ovPYacoEQFEL7VhaKRZmLy2",
+        "policyHash": "0a546be836486938ac1b150869b47308992ef3aea243cc1c884c0ad1ab2364a5",
+        "signature": "3RpSJr1YWhwUyW9Roavsb7GZJTMiZ9w7CSWUh7yqh9Hw7FewfVfknGmFKrPNZqRoi54TTsb5hVs2W9otFy8rxrKA",
+        "slot": 528012392,
+        "finalized": true,
+        "balanceDeltaVerified": true,
+        "category": "launch-service-fee"
+      }
+    },
+    {
+      "flow": "launch-pro",
+      "status": "passed",
+      "mint": "GVxZ6jLr7dn4xT7MrVmXCPXrC69ZoVHw32EgRdtkdy4q",
+      "signature": "4Fr12c6wvhZWJ15iAk7AsEzDvEUVfzB8qxyBuuorNygjDu7KxAMWTqmqPi7Wu73QTvyqA4Ge2W6yrDvyaJWHXerr",
+      "slot": 528015199,
+      "creator": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+      "policy": {
+        "operationsPercent": 40,
+        "referralLevelPercents": [
+          10,
+          3,
+          2
+        ],
+        "communityPercent": 20,
+        "buybackPercent": 25
+      },
+      "metadataUri": "ipfs://bafkreigwiylnfmksw2zkmqucci7bpmllzlemaslwlc3dts5z56m5d2xkwq",
+      "communityReserve": {
+        "funding": "atomic-pump-create-buy-transfer",
+        "purchasePrice": null,
+        "custody": "reward-vault-pda",
+        "creatorCanWithdraw": false,
+        "status": "funded",
+        "signature": "4Fr12c6wvhZWJ15iAk7AsEzDvEUVfzB8qxyBuuorNygjDu7KxAMWTqmqPi7Wu73QTvyqA4Ge2W6yrDvyaJWHXerr",
+        "vault": "9BNMAb27YQ6mVd8dAZbNuGhe1aDfkHx97EJqJVvSeYKW"
+      },
+      "serviceFee": {
+        "cluster": "devnet",
+        "genesisHash": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+        "quoteId": "launch_service_1796058288310_6d29cd90d982eb14",
+        "amountLamports": "20000000",
+        "recipient": "CmhmRtKYExJC76R5nsPV9ovPYacoEQFEL7VhaKRZmLy2",
+        "policyHash": "0a546be836486938ac1b150869b47308992ef3aea243cc1c884c0ad1ab2364a5",
+        "signature": "4Fr12c6wvhZWJ15iAk7AsEzDvEUVfzB8qxyBuuorNygjDu7KxAMWTqmqPi7Wu73QTvyqA4Ge2W6yrDvyaJWHXerr",
+        "slot": 528015199,
+        "finalized": true,
+        "balanceDeltaVerified": true,
+        "category": "launch-service-fee"
+      },
+      "promotionBurn": {
+        "amountTokens": 175,
+        "receipt": {
+          "signature": "4ZMzLAnJGqB9pwAR3abFCuNVPaY7fu6VnwFZ2ofquwSxvwXWgMPgsWTnRghCdx1vV472KYy4HdRbGesxE6RvWjC4",
+          "slot": 528015163,
+          "blockTime": 1796058313,
+          "instruction": "BurnChecked",
+          "atomicWithPumpLaunch": false,
+          "verified": true,
+          "confirmedBeforeLaunch": true
+        }
+      }
+    },
+    {
+      "flow": "launch-premier",
+      "status": "passed",
+      "mint": "8HrZpe6mwyewhATdNUs9HS9eHHfZ9a5WJaBVLzaeY78C",
+      "signature": "5SXfwE2fMcGWvfkV9QpbBWNBaVWyMEh1ReJ6GzGXTpGzZgDQzLEoq6Un618typ6Ft9hLhfV5QYYg1qQqufyvewpv",
+      "slot": 528016055,
+      "creator": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+      "policy": {
+        "operationsPercent": 40,
+        "referralLevelPercents": [
+          10,
+          3,
+          2
+        ],
+        "communityPercent": 20,
+        "buybackPercent": 25
+      },
+      "metadataUri": "ipfs://bafkreieeqcvt7tzczc7alwx5mvssithsg6s3cr4xjqihfyv3yacjv35ffm",
+      "communityReserve": {
+        "funding": "atomic-pump-create-buy-transfer",
+        "purchasePrice": null,
+        "custody": "reward-vault-pda",
+        "creatorCanWithdraw": false,
+        "status": "funded",
+        "signature": "5SXfwE2fMcGWvfkV9QpbBWNBaVWyMEh1ReJ6GzGXTpGzZgDQzLEoq6Un618typ6Ft9hLhfV5QYYg1qQqufyvewpv",
+        "vault": "69uaxydL5mQyQhyFzxbQousydRWGPGRmbhaM9ba5C13k"
+      },
+      "serviceFee": {
+        "cluster": "devnet",
+        "genesisHash": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+        "quoteId": "launch_service_1796058480194_59cb6bc02d06702c",
+        "amountLamports": "20000000",
+        "recipient": "CmhmRtKYExJC76R5nsPV9ovPYacoEQFEL7VhaKRZmLy2",
+        "policyHash": "0a546be836486938ac1b150869b47308992ef3aea243cc1c884c0ad1ab2364a5",
+        "signature": "5SXfwE2fMcGWvfkV9QpbBWNBaVWyMEh1ReJ6GzGXTpGzZgDQzLEoq6Un618typ6Ft9hLhfV5QYYg1qQqufyvewpv",
+        "slot": 528016055,
+        "finalized": true,
+        "balanceDeltaVerified": true,
+        "category": "launch-service-fee"
+      },
+      "promotionBurn": {
+        "amountTokens": 348,
+        "receipt": {
+          "signature": "3hBrtZYeDWoQyvW9tKh3o2tLZ5sA4bHRFVm7FLoqz7Y5GgS1hRZyZR6drXJwxLu4pyTgM6cHcWJQG8a468gYzWoJ",
+          "slot": 528016020,
+          "blockTime": 1796058519,
+          "instruction": "BurnChecked",
+          "atomicWithPumpLaunch": false,
+          "verified": true,
+          "confirmedBeforeLaunch": true
+        }
+      }
+    },
+    {
+      "flow": "rich-buy-and-sell",
+      "status": "passed",
+      "outcome": "passed",
+      "mint": "C5JFX2W3YtLDmiZeUTcYjfLqXPWmW2GZZC5fbxv7ut64",
+      "buySignature": "5CL8o3wjpqDFUD6Z27sygtDLRAPbaK2hAQVi1PJYJhi8eAqpPpSx5r798j1hS4ijzXNGg4C36T2G4MVFqMUoSUxS",
+      "receivedRaw": "409930",
+      "buyFee": "50000",
+      "sellSignature": "5vMxTK7VqUwwMETrGgXPo4kMPi4fkyD6LrQThpcF3oPARiG52wVeLU6nsP8AcHTasnfeyvZ1zAfFtpjgJaU2Dyxd",
+      "sellFee": "24857"
+    },
+    {
+      "flow": "coin-buy-and-sell",
+      "status": "passed",
+      "outcome": "passed",
+      "mint": "66oirnLUTUaJAMY5HWkM1Cmv6FzHrvBh4TpCjoyzEWSn",
+      "buySignature": "2gQLfCLanz5iGXiKBWd1GRP8mF9kd7gziHyFZcjvJTKquvShCFJkpBsPhQQLNxwHZFTfmJbWLsUzvmA6tYrWUnN7",
+      "receivedRaw": "143867298362089",
+      "buyFee": "500000",
+      "sellSignature": "2W6AWjbXxQkCWDQ3pQKYf2b6RkVEJAFtour1amkVwZDhiUVa65nS9yeBZD5WmXBQiguVnsxC6JWx7EMzBB9HkfV",
+      "sellFee": "261890"
+    },
+    {
+      "flow": "creator-fee-collection",
+      "status": "passed",
+      "mint": "66oirnLUTUaJAMY5HWkM1Cmv6FzHrvBh4TpCjoyzEWSn",
+      "signature": "4UQeq1HrggWaUTS9KfQEpzNtADBQvZXEi33mWL5JPn6oMmxzvqRXHmLzNkJJ9kgTaBb2qGbkmDpiiUpKMpGveDYS",
+      "collectedLamports": 253598,
+      "slot": 528014221
+    },
+    {
+      "flow": "fee-settlement",
+      "status": "passed",
+      "signature": "2E2sP4N2e9VFM7ym9P7FNaCJNtsaUDEwPWpweKTqREKfCMXhug37PeptTrue96g9GnVtiZZ238ifxkFyfMWcPuXs",
+      "mint": "66oirnLUTUaJAMY5HWkM1Cmv6FzHrvBh4TpCjoyzEWSn",
+      "allocationModel": "carry",
+      "grossLamports": "253598",
+      "categoryLamports": [
+        "202878",
+        "20287",
+        "5071",
+        "1521",
+        "1014",
+        "10143",
+        "12679"
+      ],
+      "allocationPlan": {
+        "status": "allocated-not-funded",
+        "sourceCollectionSignature": "4UQeq1HrggWaUTS9KfQEpzNtADBQvZXEi33mWL5JPn6oMmxzvqRXHmLzNkJJ9kgTaBb2qGbkmDpiiUpKMpGveDYS",
+        "settlementSignature": "2E2sP4N2e9VFM7ym9P7FNaCJNtsaUDEwPWpweKTqREKfCMXhug37PeptTrue96g9GnVtiZZ238ifxkFyfMWcPuXs",
+        "mint": "66oirnLUTUaJAMY5HWkM1Cmv6FzHrvBh4TpCjoyzEWSn",
+        "programId": "9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf",
+        "allocationVersion": 2,
+        "creatorPoolBeforeLamports": "0",
+        "creatorPoolAfterLamports": "202878",
+        "grossLamports": "253598",
+        "creatorPoolLamports": "202878",
+        "creatorDirected": {
+          "walletLamports": "126798",
+          "holderLamports": "76079",
+          "xLamports": "0",
+          "xUserId": null,
+          "xHandle": null
+        },
+        "protocol": {
+          "operationsLamports": "20287",
+          "referralLamports": [
+            "5071",
+            "1521",
+            "1014"
+          ],
+          "communityLamports": "10143",
+          "buybackLamports": "12679"
+        }
+      }
+    },
+    {
+      "flow": "holder-reward-funding",
+      "status": "blocked",
+      "receipts": [],
+      "reason": "RPC-dependent finalized proof/readiness did not complete; no payout receipt recorded.",
+      "attempt": {
+        "ok": false,
+        "status": 409,
+        "data": {
+          "error": "Finalized cumulative settlement evidence is unavailable."
+        }
+      }
+    },
+    {
+      "flow": "daily-bonus-funding",
+      "status": "blocked",
+      "receipts": [],
+      "reason": "RPC-dependent finalized proof/readiness did not complete; no payout receipt recorded.",
+      "attempt": {
+        "ok": false,
+        "status": 503,
+        "data": {
+          "error": "Solana RPC could not verify the V3 program right now. Retry shortly."
+        }
+      }
+    },
+    {
+      "flow": "creator-payout",
+      "status": "blocked",
+      "receipts": [],
+      "reason": "RPC-dependent finalized proof/readiness did not complete; no payout receipt recorded.",
+      "attempt": {
+        "status": 503,
+        "data": {
+          "error": "Solana RPC could not verify the V3 program right now. Retry shortly."
+        }
+      }
+    },
+    {
+      "flow": "holder-reward-payout",
+      "status": "blocked",
+      "reason": "Funding and a complete finalized holding period are required; no holder payout was verified."
+    },
+    {
+      "flow": "daily-bonus-payout",
+      "status": "blocked",
+      "reason": "A completed funded bonus snapshot is required; no finalized bonus payout was verified."
+    },
+    {
+      "flow": "referral-payouts",
+      "status": "blocked",
+      "reason": "The test launch has an empty frozen referral upline; no inviter payout was tested."
+    },
+    {
+      "flow": "buyback-and-burn",
+      "status": "blocked",
+      "reason": "Independent price signer and buyback worker readiness are absent; execution remains gated."
+    },
+    {
+      "flow": "community-airdrop-delivery",
+      "status": "blocked",
+      "reason": "The 30-million-token reserve finalized, but these coins have not graduated and migrated; recipient delivery was not executed."
+    },
+    {
+      "flow": "x-recipient-payout",
+      "status": "blocked",
+      "reason": "V3 X claims are disabled and no linked X session was available."
+    },
+    {
+      "flow": "admin-operations-withdrawal",
+      "status": "blocked",
+      "reason": "Requires an allowlisted administrator session and a delivered single-use email code; no withdrawal was executed."
+    },
+    {
+      "flow": "paired-token-launch-and-trading",
+      "status": "blocked",
+      "reason": "USDC quote supported and testing wallet held 2.945271 USDC; launch attempt stopped at network identity timeout before transaction preparation."
+    },
+    {
+      "flow": "paid-listing-and-sol-boost",
+      "status": "blocked",
+      "reason": "Listing quote correctly refused a charge for the already-included app-launched coin (HTTP 409); SOL boost checkout is paused (HTTP 503). No separate paid-listing burn or boost transfer was sent."
+    },
+    {
+      "flow": "worker-restart-payment-recovery",
+      "status": "not-run",
+      "reason": "No submitted recipient payment existed to exercise restart reconciliation."
+    },
+    {
+      "flow": "developer-buy-lock",
+      "status": "blocked",
+      "reason": "Developer-buy preparation was exercised but metadata publication returned HTTP 503; no developer-lock transaction was submitted."
+    },
+    {
+      "flow": "developer-token-release",
+      "status": "not-run",
+      "reason": "No developer escrow was created in this run. The verified local deployment currently offers a 12-hour lock."
+    }
+  ],
+  "transactionSignatures": [
+    "5CL8o3wjpqDFUD6Z27sygtDLRAPbaK2hAQVi1PJYJhi8eAqpPpSx5r798j1hS4ijzXNGg4C36T2G4MVFqMUoSUxS",
+    "5vMxTK7VqUwwMETrGgXPo4kMPi4fkyD6LrQThpcF3oPARiG52wVeLU6nsP8AcHTasnfeyvZ1zAfFtpjgJaU2Dyxd",
+    "3d1CGQ9kQeBYNWAAdGx8Yet9sGd6vdMmuMUezpCWQAXrvaTiB9xhvjY91xf6MtAzdDsxbUTSrsXriEJJ9vCXpHBd",
+    "3RpSJr1YWhwUyW9Roavsb7GZJTMiZ9w7CSWUh7yqh9Hw7FewfVfknGmFKrPNZqRoi54TTsb5hVs2W9otFy8rxrKA",
+    "2gQLfCLanz5iGXiKBWd1GRP8mF9kd7gziHyFZcjvJTKquvShCFJkpBsPhQQLNxwHZFTfmJbWLsUzvmA6tYrWUnN7",
+    "2W6AWjbXxQkCWDQ3pQKYf2b6RkVEJAFtour1amkVwZDhiUVa65nS9yeBZD5WmXBQiguVnsxC6JWx7EMzBB9HkfV",
+    "3hBrtZYeDWoQyvW9tKh3o2tLZ5sA4bHRFVm7FLoqz7Y5GgS1hRZyZR6drXJwxLu4pyTgM6cHcWJQG8a468gYzWoJ",
+    "2yLXrqRPXJficE7GUaDSeJexukQCmoJqQeZnTJT3Qaqoeyu6DqVNAcrG49gsZQzeAKscgy4Pbdp1W9JvxQRFP5yy",
+    "5SXfwE2fMcGWvfkV9QpbBWNBaVWyMEh1ReJ6GzGXTpGzZgDQzLEoq6Un618typ6Ft9hLhfV5QYYg1qQqufyvewpv",
+    "4DQrzbka4AFyj7qz7FzDoMeWYarFffzeLT5ZLWfW2q7aa9wqzMN67ugaYZq2TRXuJmPx5HiZ7p1K122zGpHFV13G",
+    "4Fr12c6wvhZWJ15iAk7AsEzDvEUVfzB8qxyBuuorNygjDu7KxAMWTqmqPi7Wu73QTvyqA4Ge2W6yrDvyaJWHXerr",
+    "4ZMzLAnJGqB9pwAR3abFCuNVPaY7fu6VnwFZ2ofquwSxvwXWgMPgsWTnRghCdx1vV472KYy4HdRbGesxE6RvWjC4",
+    "4UQeq1HrggWaUTS9KfQEpzNtADBQvZXEi33mWL5JPn6oMmxzvqRXHmLzNkJJ9kgTaBb2qGbkmDpiiUpKMpGveDYS",
+    "2E2sP4N2e9VFM7ym9P7FNaCJNtsaUDEwPWpweKTqREKfCMXhug37PeptTrue96g9GnVtiZZ238ifxkFyfMWcPuXs"
+  ],
+  "transactionVerification": "all-finalized-successfully",
+  "transactionFinality": [
+    {
+      "signature": "5CL8o3wjpqDFUD6Z27sygtDLRAPbaK2hAQVi1PJYJhi8eAqpPpSx5r798j1hS4ijzXNGg4C36T2G4MVFqMUoSUxS",
+      "confirmationStatus": "finalized",
+      "err": null,
+      "slot": 528012028
+    },
+    {
+      "signature": "5vMxTK7VqUwwMETrGgXPo4kMPi4fkyD6LrQThpcF3oPARiG52wVeLU6nsP8AcHTasnfeyvZ1zAfFtpjgJaU2Dyxd",
+      "confirmationStatus": "finalized",
+      "err": null,
+      "slot": 528012216
+    },
+    {
+      "signature": "3d1CGQ9kQeBYNWAAdGx8Yet9sGd6vdMmuMUezpCWQAXrvaTiB9xhvjY91xf6MtAzdDsxbUTSrsXriEJJ9vCXpHBd",
+      "confirmationStatus": "finalized",
+      "err": null,
+      "slot": 528012377
+    },
+    {
+      "signature": "3RpSJr1YWhwUyW9Roavsb7GZJTMiZ9w7CSWUh7yqh9Hw7FewfVfknGmFKrPNZqRoi54TTsb5hVs2W9otFy8rxrKA",
+      "confirmationStatus": "finalized",
+      "err": null,
+      "slot": 528012392
+    },
+    {
+      "signature": "2gQLfCLanz5iGXiKBWd1GRP8mF9kd7gziHyFZcjvJTKquvShCFJkpBsPhQQLNxwHZFTfmJbWLsUzvmA6tYrWUnN7",
+      "confirmationStatus": "finalized",
+      "err": null,
+      "slot": 528014002
+    },
+    {
+      "signature": "2W6AWjbXxQkCWDQ3pQKYf2b6RkVEJAFtour1amkVwZDhiUVa65nS9yeBZD5WmXBQiguVnsxC6JWx7EMzBB9HkfV",
+      "confirmationStatus": "finalized",
+      "err": null,
+      "slot": 528014034
+    },
+    {
+      "signature": "3hBrtZYeDWoQyvW9tKh3o2tLZ5sA4bHRFVm7FLoqz7Y5GgS1hRZyZR6drXJwxLu4pyTgM6cHcWJQG8a468gYzWoJ",
+      "confirmationStatus": "finalized",
+      "err": null,
+      "slot": 528016020
+    },
+    {
+      "signature": "2yLXrqRPXJficE7GUaDSeJexukQCmoJqQeZnTJT3Qaqoeyu6DqVNAcrG49gsZQzeAKscgy4Pbdp1W9JvxQRFP5yy",
+      "confirmationStatus": "finalized",
+      "err": null,
+      "slot": 528016040
+    },
+    {
+      "signature": "5SXfwE2fMcGWvfkV9QpbBWNBaVWyMEh1ReJ6GzGXTpGzZgDQzLEoq6Un618typ6Ft9hLhfV5QYYg1qQqufyvewpv",
+      "confirmationStatus": "finalized",
+      "err": null,
+      "slot": 528016055
+    },
+    {
+      "signature": "4DQrzbka4AFyj7qz7FzDoMeWYarFffzeLT5ZLWfW2q7aa9wqzMN67ugaYZq2TRXuJmPx5HiZ7p1K122zGpHFV13G",
+      "confirmationStatus": "finalized",
+      "err": null,
+      "slot": 528015184
+    },
+    {
+      "signature": "4Fr12c6wvhZWJ15iAk7AsEzDvEUVfzB8qxyBuuorNygjDu7KxAMWTqmqPi7Wu73QTvyqA4Ge2W6yrDvyaJWHXerr",
+      "confirmationStatus": "finalized",
+      "err": null,
+      "slot": 528015199
+    },
+    {
+      "signature": "4ZMzLAnJGqB9pwAR3abFCuNVPaY7fu6VnwFZ2ofquwSxvwXWgMPgsWTnRghCdx1vV472KYy4HdRbGesxE6RvWjC4",
+      "confirmationStatus": "finalized",
+      "err": null,
+      "slot": 528015163
+    },
+    {
+      "signature": "4UQeq1HrggWaUTS9KfQEpzNtADBQvZXEi33mWL5JPn6oMmxzvqRXHmLzNkJJ9kgTaBb2qGbkmDpiiUpKMpGveDYS",
+      "confirmationStatus": "finalized",
+      "err": null,
+      "slot": 528014221
+    },
+    {
+      "signature": "2E2sP4N2e9VFM7ym9P7FNaCJNtsaUDEwPWpweKTqREKfCMXhug37PeptTrue96g9GnVtiZZ238ifxkFyfMWcPuXs",
+      "confirmationStatus": "finalized",
+      "err": null,
+      "slot": 528014279
+    }
+  ],
+  "finalPreflight": {
+    "/api/x-fee/status": {
+      "status": 200,
+      "data": {
+        "ready": false,
+        "reasons": [
+          "V3 X claims are disabled."
+        ],
+        "checkedAt": "2026-11-30T17:18:56.990Z",
+        "scope": "per-mint-v3",
+        "cluster": "devnet"
+      }
+    },
+    "/api/buyback/status": {
+      "status": 200,
+      "data": {
+        "cluster": "devnet",
+        "custody": "v3-mint-category-vault",
+        "minimumOrderLamports": "10000",
+        "executionPolicy": {
+          "maxWaitSeconds": 0,
+          "ageMinimumLamports": "10000000",
+          "maxOrderLamports": "1000000000",
+          "dailyCapLamports": "5000000000"
+        },
+        "executionReady": false,
+        "priceSignerReady": false,
+        "executionCheckedAt": "2026-11-30T17:18:57.180Z",
+        "executionReasons": [
+          "Buybacks are paused until the independent price signer is verified.",
+          "Buyback worker: heartbeat-timestamp-missing-or-invalid.",
+          "Buyback worker: worker-not-ready.",
+          "Buyback worker: heartbeat-network-mismatch.",
+          "Verified buyback funding is below the execution threshold.",
+          "No verified executable buyback allocation is currently available."
+        ],
+        "workerCheckedAt": null,
+        "historicalExecutionVerified": false,
+        "automationEnabled": true,
+        "mainnetReady": false,
+        "pending": [
+          {
+            "mint": "66oirnLUTUaJAMY5HWkM1Cmv6FzHrvBh4TpCjoyzEWSn",
+            "sourceCollectionSignature": "4UQeq1HrggWaUTS9KfQEpzNtADBQvZXEi33mWL5JPn6oMmxzvqRXHmLzNkJJ9kgTaBb2qGbkmDpiiUpKMpGveDYS",
+            "amountLamports": "12679",
+            "status": "awaiting-v3-buyback-executor"
+          }
+        ],
+        "budgetSummary": {
+          "orderSizeEligibleLamports": "12679",
+          "belowMinimumLamports": "0",
+          "executionRequiresFreshProof": true
+        },
+        "dashboard": {
+          "status": "verified",
+          "cluster": "devnet",
+          "custody": "per-mint-program-vaults",
+          "thresholdLamports": "5000000000",
+          "collectedLamports": "12679",
+          "observedLamports": "12679",
+          "triggerReached": false,
+          "vaults": [
+            {
+              "mint": "66oirnLUTUaJAMY5HWkM1Cmv6FzHrvBh4TpCjoyzEWSn",
+              "address": "FiNv8gxzHPqbTfshuKQnwELCcg4rcNhjSDEFh8gSo5U4",
+              "status": "verified",
+              "balanceLamports": "342279",
+              "pendingLamports": "12679",
+              "ledgerLamports": "12679",
+              "discrepancy": false
+            }
+          ],
+          "unindexedVaults": [],
+          "unindexedStatus": "verified",
+          "historyStatus": "verified",
+          "unindexedLamports": "0",
+          "verifiedCustodyLamports": "12679",
+          "lastBurn": null,
+          "checkedAt": "2026-11-30T17:18:57.179Z"
+        },
+        "refreshing": false,
+        "receipts": []
+      }
+    },
+    "/api/admin/session": {
+      "status": 401,
+      "data": {
+        "error": "Sign in with the configured admin wallet."
+      }
+    },
+    "/api/daily-bonus": {
+      "status": 200,
+      "data": {
+        "cluster": "devnet",
+        "policy": {
+          "version": 1,
+          "periodSeconds": 86400,
+          "timezone": "UTC",
+          "categories": [
+            "creators",
+            "referrals",
+            "traders"
+          ],
+          "categoryWeights": [
+            1,
+            1,
+            1
+          ],
+          "rankPercents": [
+            50,
+            30,
+            20
+          ],
+          "metrics": {
+            "creators": "collected-creator-fee-lamports",
+            "referrals": "direct-referred-collected-fee-lamports",
+            "traders": "finalized-trading-volume-lamports"
+          },
+          "tieBreak": "wallet-address-ascending",
+          "traderEligibility": "direct-signers-v1",
+          "unfilledRank": "retain-in-community-vault"
+        },
+        "eligibilityBasis": "settlement-time-v1",
+        "scoringBasis": "lamports-v1",
+        "schedule": {
+          "periodSeconds": 300,
+          "mode": "devnet-qa-5m",
+          "mints": [
+            "66oirnLUTUaJAMY5HWkM1Cmv6FzHrvBh4TpCjoyzEWSn"
+          ],
+          "cohort": "b6718b24253c"
+        },
+        "payoutEnabled": true,
+        "pendingSettlementSources": [],
+        "indexing": [],
+        "nextCutoffAt": "2026-11-30T17:20:00.000Z",
+        "snapshots": [
+          {
+            "day": "qa5m:2026-11-30T17:10:00Z@b6718b24253c",
+            "cluster": "devnet",
+            "ineligibleMints": [],
+            "eligibilityBasis": "settlement-time-v1",
+            "reconciliation": null,
+            "traderEligibility": "direct-signers-v1",
+            "cutoffAt": "2026-11-30T17:15:00.000Z",
+            "hash": "9828ae5fab8010420e1b1840cb86f356da99caca2d47b640d5c74814ce534383",
+            "status": "snapshotted",
+            "rankings": {
+              "creators": [],
+              "referrals": [],
+              "traders": []
+            },
+            "allocatedLamports": "0",
+            "retainedLamports": "0",
+            "sources": []
+          },
+          {
+            "day": "qa5m:2026-11-30T17:05:00Z@b6718b24253c",
+            "cluster": "devnet",
+            "ineligibleMints": [],
+            "eligibilityBasis": "settlement-time-v1",
+            "reconciliation": null,
+            "traderEligibility": "direct-signers-v1",
+            "cutoffAt": "2026-11-30T17:10:00.000Z",
+            "hash": "a2276b8770b90b812dd114effcec4ebfb1917fe47e1c367614ff369c3a3065c3",
+            "status": "snapshotted",
+            "rankings": {
+              "creators": [],
+              "referrals": [],
+              "traders": []
+            },
+            "allocatedLamports": "0",
+            "retainedLamports": "0",
+            "sources": []
+          },
+          {
+            "day": "qa5m:2026-11-30T17:00:00Z@b6718b24253c",
+            "cluster": "devnet",
+            "ineligibleMints": [],
+            "eligibilityBasis": "settlement-time-v1",
+            "reconciliation": null,
+            "traderEligibility": "direct-signers-v1",
+            "cutoffAt": "2026-11-30T17:05:00.000Z",
+            "hash": "ea7047d92e7d7bcfbcf455355132a0d4fc530368f8a4ecf3fc6f1262f9be635e",
+            "status": "snapshotted",
+            "rankings": {
+              "creators": [
+                {
+                  "rank": 1,
+                  "wallet": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+                  "scoreLamports": "253598",
+                  "percentOfCategory": 50,
+                  "bonusLamports": "1691"
+                }
+              ],
+              "referrals": [],
+              "traders": [
+                {
+                  "rank": 1,
+                  "wallet": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+                  "scoreLamports": "75903133",
+                  "percentOfCategory": 50,
+                  "bonusLamports": "1691"
+                }
+              ]
+            },
+            "allocatedLamports": "10143",
+            "retainedLamports": "6761",
+            "sources": [
+              {
+                "mint": "66oirnLUTUaJAMY5HWkM1Cmv6FzHrvBh4TpCjoyzEWSn",
+                "collectionSignature": "4UQeq1HrggWaUTS9KfQEpzNtADBQvZXEi33mWL5JPn6oMmxzvqRXHmLzNkJJ9kgTaBb2qGbkmDpiiUpKMpGveDYS",
+                "status": "awaiting-verified-community-funding",
+                "payments": {}
+              }
+            ]
+          },
+          {
+            "day": "qa5m:2026-11-30T16:55:00Z@b6718b24253c",
+            "cluster": "devnet",
+            "ineligibleMints": [],
+            "eligibilityBasis": "settlement-time-v1",
+            "reconciliation": null,
+            "traderEligibility": "direct-signers-v1",
+            "cutoffAt": "2026-11-30T17:00:00.000Z",
+            "hash": "124d8e8913a744c8fc50a1d07a81f733be8114de6b1682fd38cd7cb11856fd68",
+            "status": "snapshotted",
+            "rankings": {
+              "creators": [],
+              "referrals": [],
+              "traders": []
+            },
+            "allocatedLamports": "0",
+            "retainedLamports": "0",
+            "sources": []
+          },
+          {
+            "day": "qa5m:2026-11-30T16:50:00Z@b6718b24253c",
+            "cluster": "devnet",
+            "ineligibleMints": [],
+            "eligibilityBasis": "settlement-time-v1",
+            "reconciliation": null,
+            "traderEligibility": "direct-signers-v1",
+            "cutoffAt": "2026-11-30T16:55:00.000Z",
+            "hash": "6a84ad339bb79341e3fdf055d3fd294000b94e64a6dee3c308db2b41d0e6527e",
+            "status": "snapshotted",
+            "rankings": {
+              "creators": [],
+              "referrals": [],
+              "traders": [
+                {
+                  "rank": 1,
+                  "wallet": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+                  "scoreLamports": "8628955",
+                  "percentOfCategory": 50,
+                  "bonusLamports": "0"
+                }
+              ]
+            },
+            "allocatedLamports": "0",
+            "retainedLamports": "0",
+            "sources": []
+          }
+        ],
+        "worker": {
+          "status": "active",
+          "failures": [],
+          "checkedAt": "2026-11-30T17:17:56.000Z"
+        },
+        "snapshotEnabled": false
+      }
+    },
+    "additional": {
+      "/api/listings/quote": {
+        "status": 409,
+        "data": {
+          "error": "Listing is included for richpad.fun launches. No payment is required.",
+          "included": true,
+          "mint": "66oirnLUTUaJAMY5HWkM1Cmv6FzHrvBh4TpCjoyzEWSn"
+        }
+      },
+      "/api/boosts/quote": {
+        "status": 503,
+        "data": {
+          "error": "New boost purchases are currently paused."
+        }
+      },
+      "pairs": {
+        "status": 200,
+        "data": {
+          "quotes": [
+            {
+              "mint": "So11111111111111111111111111111111111111112",
+              "symbol": "SOL",
+              "name": "Solana",
+              "icon": "https://static.datapi.jup.ag/token-icons/79a96c7b893fd899512411dd07a8adf6f9e26dd135989f51d46ddb50f0b8bb6c.webp",
+              "source": "sol",
+              "decimals": 9,
+              "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+              "category": "sol",
+              "initialVirtualQuoteReserves": "300000000",
+              "usdPrice": 71.23862547494966
+            },
+            {
+              "mint": "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU",
+              "symbol": "USDC",
+              "name": "USD Coin (Devnet)",
+              "icon": null,
+              "source": "global",
+              "decimals": 6,
+              "tokenProgram": null,
+              "category": "stable",
+              "initialVirtualQuoteReserves": "4292000",
+              "usdPrice": null
+            }
+          ],
+          "checkedAt": "2026-11-30T17:16:44.206Z"
+        }
+      },
+      "pairedBalance": {
+        "symbol": "USDC",
+        "balanceRaw": "2945271",
+        "decimals": 6
+      }
+    }
+  }
+}
