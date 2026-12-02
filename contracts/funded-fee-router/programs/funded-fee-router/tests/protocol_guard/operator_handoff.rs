@@ -71,7 +71,8 @@ fn paused_operator_handoff_preserves_guard_and_committed_rewards() {
     partial.data = funded_fee_router::instruction::PayoutRewardSol { amount:100, leaf_index:0, proof:vec![unpaid_leaf] }.data();
     assert!(send(&mut f.svm,&successor,&[&successor],&[partial]));
     assert_eq!(outstanding(&f.svm,f.reserve),241);
-    let mut allocate_old = create_cycle(&f,34,[2;32],1,START+2*DAY,true);
+    // A successor may reserve historical surplus, but cannot overcommit it.
+    let mut allocate_old = create_cycle(&f,34,[2;32],100_000_000,START+2*DAY,true);
     allocate_old.accounts[0].pubkey = successor.pubkey();
     assert!(!send(&mut f.svm,&successor,&[&successor],&[allocate_old]));
 

@@ -39,7 +39,9 @@ pub fn initialize_vault(ctx: Context<InitializeRewardVault>) -> Result<()> {
 pub struct InitializeRewardReserve<'info> {
     #[account(mut)]
     pub authority: Signer<'info>,
-    #[account(seeds = [REWARD_VAULT_SEED, authority.key().as_ref(), vault.mint.as_ref()], bump = vault.bump, has_one = authority)]
+    // Vault authority is its permanent seed identity. Authorization comes from
+    // the current router header in the handler, including after rotation.
+    #[account(seeds = [REWARD_VAULT_SEED, vault.authority.as_ref(), vault.mint.as_ref()], bump = vault.bump)]
     pub vault: Account<'info, RewardVault>,
     #[account(init, payer = authority, space = 8 + RewardReserve::INIT_SPACE,
         seeds = [REWARD_RESERVE_SEED, vault.key().as_ref(), asset_mint.as_ref()], bump)]
@@ -151,9 +153,8 @@ pub struct CreateRewardCycle<'info> {
     #[account(mut)]
     pub authority: Signer<'info>,
     #[account(
-        seeds = [REWARD_VAULT_SEED, authority.key().as_ref(), vault.mint.as_ref()],
-        bump = vault.bump,
-        has_one = authority
+        seeds = [REWARD_VAULT_SEED, vault.authority.as_ref(), vault.mint.as_ref()],
+        bump = vault.bump
     )]
     pub vault: Account<'info, RewardVault>,
     #[account(mut, seeds = [REWARD_RESERVE_SEED, vault.key().as_ref(), asset_mint.as_ref()], bump = reserve.bump,
@@ -219,7 +220,7 @@ pub fn create_cycle(
 pub struct CreateRewardCycleToken<'info> {
     #[account(mut)]
     pub authority: Signer<'info>,
-    #[account(seeds = [REWARD_VAULT_SEED, authority.key().as_ref(), vault.mint.as_ref()], bump = vault.bump, has_one = authority)]
+    #[account(seeds = [REWARD_VAULT_SEED, vault.authority.as_ref(), vault.mint.as_ref()], bump = vault.bump)]
     pub vault: Account<'info, RewardVault>,
     #[account(mut, seeds = [REWARD_RESERVE_SEED, vault.key().as_ref(), asset_mint.as_ref()], bump = reserve.bump,
         constraint = reserve.vault == vault.key() && reserve.asset_mint == asset_mint @ ErrorCode::InvalidRewardAsset)]

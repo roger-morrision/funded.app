@@ -13,7 +13,7 @@ export function automaticPayoutInstruction(instruction,{programId,mint,auto}) {
   return instruction;
 }
 
-export function buildInitializeMintAutomationV3({programId,mint,authority,creator,policy,recipients}) {
+export function buildInitializeMintAutomationV3({programId,mint,authority,creator,policy,recipients,cluster='devnet'}) {
   if(!Array.isArray(recipients)||recipients.length!==4)throw new Error('Four immutable protocol recipients are required.');
   const addresses=recipients.map(value=>key(value||PublicKey.default));
   if(addresses[0].equals(PublicKey.default))throw new Error('The operations recipient is required.');
@@ -21,7 +21,7 @@ export function buildInitializeMintAutomationV3({programId,mint,authority,creato
   return {automation,instruction:new TransactionInstruction({programId:key(programId),
     data:Buffer.concat([Buffer.from('eb5ffb58dc9a8635','hex'),...addresses.map(value=>value.toBuffer())]),
     keys:[{pubkey:key(authority),isSigner:true,isWritable:true},
-      {pubkey:key(creator),isSigner:false,isWritable:false},{pubkey:key(mint),isSigner:false,isWritable:false},
+      {pubkey:key(creator),isSigner:cluster==='mainnet-beta',isWritable:false},{pubkey:key(mint),isSigner:false,isWritable:false},
       {pubkey:deriveFeeRouter(programId).address,isSigner:false,isWritable:false},
       {pubkey:key(policy),isSigner:false,isWritable:false},{pubkey:automation,isSigner:false,isWritable:true},
       {pubkey:SystemProgram.programId,isSigner:false,isWritable:false}]})};

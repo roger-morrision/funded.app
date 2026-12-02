@@ -110,9 +110,10 @@ fn operator_chosen_operations_withdrawal_waits_for_the_guardian_review_delay() {
         &[system_instruction::transfer(&authority, &router, 1_000), settle]));
     assert_eq!(funded_fee_router::MintFeePolicyV3::try_deserialize(
         &mut f.svm.get_account(&policy).unwrap().data.as_slice()).unwrap().paid_lamports, [800, 200, 0, 0, 0, 0, 0]);
-    let automation_init = ix(instruction::InitializeMintAutomationV3 { recipients: [recipient; 4] },
+    let mut automation_init = ix(instruction::InitializeMintAutomationV3 { recipients: [recipient; 4] },
         accounts::InitializeMintAutomationV3 { authority, creator, mint, legacy_router, policy, automation, system_program });
-    assert!(send(&mut f.svm, &operator, &[&operator], &[automation_init]));
+    automation_init.accounts[1].is_signer = true;
+    assert!(send(&mut f.svm, &operator, &[&operator, &creator_key], &[automation_init]));
 
     let category = 1u8;
     let amount = 150;

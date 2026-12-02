@@ -5,6 +5,7 @@
 //! rules, beneficiary shares and approvals. Buyback (category 6) stays locked.
 use anchor_lang::prelude::*;
 use anchor_spl::token_interface::{self, Mint, TokenAccount, TokenInterface, TransferChecked};
+use anchor_spl::associated_token::get_associated_token_address_with_program_id;
 
 use crate::{constants::*, error::ErrorCode, state::{MintAgencyPolicyV3, MintFeePolicyV3, MintTokenLedgerV3,
     MintClaimRecordV3, MintWithdrawalApprovalV3, MintWithdrawalV3, RewardVault}};
@@ -234,6 +235,7 @@ pub struct ApproveProtectedTokenWithdrawalV3<'info> {
 
 pub fn approve_protected_token_withdrawal_v3_handler(ctx: Context<ApproveProtectedTokenWithdrawalV3>,
     withdrawal_id: [u8; 32], category: u8, beneficiary: u8, amount: u64) -> Result<()> {
+    super::automation_v3::require_creator_for_uncapped_ops(&ctx.accounts.creator.to_account_info(), category)?;
     super::automation_v3::authorize(ctx.program_id, &ctx.accounts.creator.to_account_info(),
         &ctx.accounts.mint.key(), &ctx.accounts.policy.key(), category, &ctx.accounts.recipient.key(), ctx.remaining_accounts)?;
     assert_current_router_authority(&ctx.accounts.legacy_router.to_account_info(), &ctx.accounts.authority.key(), ctx.program_id)?;
@@ -296,6 +298,7 @@ pub struct DisburseProtectedMintTokenV3<'info> {
 
 pub fn disburse_protected_mint_token_v3_handler(ctx: Context<DisburseProtectedMintTokenV3>,
     withdrawal_id: [u8; 32], category: u8, beneficiary: u8, amount: u64, holder_amount: u64) -> Result<()> {
+    super::automation_v3::require_creator_for_uncapped_ops(&ctx.accounts.creator.to_account_info(), category)?;
     let owner_key = ctx.accounts.recipient_owner.key();
     super::automation_v3::authorize(ctx.program_id, &ctx.accounts.creator.to_account_info(),
         &ctx.accounts.mint.key(), &ctx.accounts.policy.key(), category, &owner_key, ctx.remaining_accounts)?;
@@ -348,6 +351,9 @@ pub fn disburse_protected_mint_token_v3_handler(ctx: Context<DisburseProtectedMi
         let reward = RewardVault::try_deserialize(&mut &owner.try_borrow_data()?[..])?;
         require!(reward.authority == ctx.accounts.authority.key() && reward.mint == mint && reward.bump == bump,
             ErrorCode::InvalidMintWithdrawalV3);
+        // Reward-cycle creation and payment can spend only the canonical ATA.
+        require!(ctx.accounts.recipient_token.key() == get_associated_token_address_with_program_id(
+            &owner_key, &quote, &ctx.accounts.token_program.key()), ErrorCode::InvalidRewardTokenAccount);
     }
     if (1..=4).contains(&category) {
         require!(owner.owner == &System::id() && owner.data_is_empty() && ctx.accounts.approval.owner == ctx.program_id,

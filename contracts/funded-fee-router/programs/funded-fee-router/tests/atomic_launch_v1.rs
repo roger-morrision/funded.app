@@ -1,6 +1,7 @@
 //! Executes the actual Funded Anchor entrypoint in LiteSVM. Pump is deliberately
 //! replaced by a strict no-op SBF fixture: these tests establish Funded account
 //! serialization and transaction rollback, not compatibility with live Pump.
+#![cfg(feature = "devnet-v3-program")]
 use {
     anchor_lang::{
         prelude::Pubkey,

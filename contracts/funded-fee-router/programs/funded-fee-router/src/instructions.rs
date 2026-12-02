@@ -7,6 +7,8 @@ pub mod settle;
 pub mod repair;
 pub mod reward;
 pub mod community;
+pub mod snapshot_revoke;
+pub use snapshot_revoke::*;
 pub mod rotate;
 #[cfg(not(any(feature = "devnet-v3-program", feature = "mainnet-v3-program")))]
 pub mod recover_wrapped_sol;

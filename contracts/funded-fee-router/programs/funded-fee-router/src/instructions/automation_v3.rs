@@ -31,6 +31,10 @@ pub struct InitializeMintAutomationV3<'info> {
 
 pub fn initialize(ctx: Context<InitializeMintAutomationV3>, recipients: [Pubkey; 4]) -> Result<()> {
     assert_current_router_authority(&ctx.accounts.legacy_router.to_account_info(), &ctx.accounts.authority.key(), ctx.program_id)?;
+    // Immutable destinations need the policy creator's consent, not just the
+    // hot operator's choice. Retain the deployed Devnet account/signing ABI.
+    #[cfg(feature = "mainnet-v3-program")]
+    require!(ctx.accounts.creator.is_signer, ErrorCode::InvalidMintApprovalV3);
     let mint = ctx.accounts.mint.key();
     let creator = ctx.accounts.creator.key();
     let info = ctx.accounts.policy.to_account_info();
@@ -56,7 +60,7 @@ pub fn initialize(ctx: Context<InitializeMintAutomationV3>, recipients: [Pubkey;
 }
 
 // A creator signature preserves the existing manual path. The automatic path
-// uses one immutable record, initialized by the current platform authority.
+// uses one immutable record; on Mainnet its creation also needs the creator.
 // Category 0 and 5 destinations and individual budgets are enforced by their
 // existing protected-policy handlers; protocol recipients are frozen here.
 pub fn authorize(program_id: &Pubkey, creator: &AccountInfo, mint: &Pubkey,
@@ -77,6 +81,15 @@ pub fn authorize(program_id: &Pubkey, creator: &AccountInfo, mint: &Pubkey,
     // record chosen by the hot operator is not creator consent to spend them.
     if cfg!(feature = "mainnet-v3-program") {
         require!(!(2..=4).contains(&category), ErrorCode::InvalidMintApprovalV3);
+    }
+    Ok(())
+}
+
+/// Token and agency operations have no creator-granted per-mint automation
+/// budget. A delay or an immutable recipient alone cannot authorize them.
+pub fn require_creator_for_uncapped_ops(creator: &AccountInfo, category: u8) -> Result<()> {
+    if cfg!(feature = "mainnet-v3-program") {
+        require!(category != 1 || creator.is_signer, ErrorCode::OperationsAutomationCapExceeded);
     }
     Ok(())
 }

@@ -397,6 +397,10 @@ pub mod funded_fee_router {
             migration_slot, migration_at, total_amount, leaf_count)
     }
 
+    pub fn revoke_community_snapshot(ctx: Context<RevokeCommunitySnapshot>) -> Result<()> {
+        snapshot_revoke::revoke(ctx)
+    }
+
     pub fn initialize_community_drop_from_reward_vault(
         ctx: Context<InitializeCommunityDropFromRewardVault>,
         merkle_root: [u8; 32],
