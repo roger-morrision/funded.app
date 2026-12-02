@@ -66,7 +66,12 @@
     },
     "compensationEvidence": "docs/evidence/devnet-community-compensation-finalized-2026-12-02.json",
     "actualSolCostLamports": "94539050",
-    "remainingExecutionAuthorized": false
+    "remainingExecutionAuthorized": false,
+    "reconstructionProposals": "docs/evidence/devnet-community-reconstruction-proposals-2026-12-02.json",
+    "reconstructedAllocationsForSeparateReview": 78,
+    "originalSnapshotApprovalAnchorsRecovered": 0,
+    "reconstructionTrustAccepted": false,
+    "provenanceLimit": "Retained QA bank captures plus complete finalized history reproduce the saved allocations, but no original qualifying archive or on-chain approval root was recovered."
   },
   "genuineXReplay": {
     "status": "authenticated-ui-receipt-verified-live-post-repeat-unexercised",
@@ -344,5 +349,19 @@
       "required": 496
     },
     "independentReview": "No remaining actionable P1/P2 after original-drop layout and journal-parent durability fixes"
+  },
+  "additionalFixes": {
+    "offCurveCommittedTokenRecipients": {
+      "status": "verified-candidate-awaiting-deployment",
+      "cases": 3,
+      "focusedRewardChecksPassed": 27,
+      "eligibilityFiltersChanged": false,
+      "description": "Canonical token ATA derivation now supports a PDA owner already committed in the exact payout manifest during preparation, saved-wire recovery, accounting and receipt proof."
+    }
+  },
+  "latestRepositorySecurityGate": {
+    "passed": 523,
+    "required": 499,
+    "failed": 0
   }
 }

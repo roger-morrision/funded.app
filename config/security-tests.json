@@ -877,6 +877,14 @@
         "durable compensation journal and original-payment reservations survive reload and reject another plan",
         "closed original drop uses frozen authority mint and app-owner offsets and full PDA seeds"
       ]
+    },
+    {
+      "path": "tests/security/reward-pda-token-recipient.test.mjs",
+      "requiredTests": [
+        "committed PDA token recipient prepares and verifies delivery without changing holder eligibility",
+        "saved PDA token payout reconstructs exact canonical ATA and rejects a changed signed owner",
+        "PDA token payout evidence binds the exact manifest owner mint and canonical ATA"
+      ]
     }
   ]
 }

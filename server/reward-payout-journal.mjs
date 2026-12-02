@@ -43,7 +43,7 @@ function canonicalTransaction({plan,leaf,programId,currentAuthority,cluster,atte
   if(sol)keys.push({pubkey:payment,isSigner:false,isWritable:true},{pubkey:SystemProgram.programId,isSigner:false,isWritable:false});
   else{
     const token=key(before.tokenProgram);assert(token.equals(TOKEN_PROGRAM_ID)||token.equals(TOKEN_2022_PROGRAM_ID),'Unsupported saved payout token program.');
-    const asset=key(plan.manifest.asset),source=getAssociatedTokenAddressSync(asset,vault,true,token),destination=getAssociatedTokenAddressSync(asset,recipient,false,token);
+    const asset=key(plan.manifest.asset),source=getAssociatedTokenAddressSync(asset,vault,true,token),destination=getAssociatedTokenAddressSync(asset,recipient,true,token);
     tx.add(createAssociatedTokenAccountIdempotentInstruction(operator,destination,recipient,asset,token));
     keys.push(...[asset,source,destination,payment,token,SystemProgram.programId].map((pubkey,i)=>({pubkey,isSigner:false,isWritable:[1,2,3].includes(i)})));
   }
@@ -96,7 +96,7 @@ function nativeAccounting(tx,attempt,plan,leaf){
   if(sol){add(before.vault,-amount);add(leaf.recipient,amount);}
   else{
     const tokenProgram=key(before.tokenProgram),mint=key(plan.manifest.asset);
-    const source=getAssociatedTokenAddressSync(mint,key(before.vault),true,tokenProgram),destination=getAssociatedTokenAddressSync(mint,key(leaf.recipient),false,tokenProgram);
+    const source=getAssociatedTokenAddressSync(mint,key(before.vault),true,tokenProgram),destination=getAssociatedTokenAddressSync(mint,key(leaf.recipient),true,tokenProgram);
     const destinationIndex=keys.findIndex(k=>k.equals(destination));
     const existed=tx.meta.preTokenBalances?.some(b=>b.accountIndex===destinationIndex&&b.mint===plan.manifest.asset);
     const old=balance(pre,destination),deposit=existed?0n:BigInt(before.tokenRentLamports)>old?BigInt(before.tokenRentLamports)-old:0n;

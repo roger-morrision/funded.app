@@ -47,7 +47,7 @@ export function rewardPayoutProof(tx,{program,cycle,vault,manifest,leaf,bitmap})
   else{
     const tokenProgram=new PublicKey(target[bitmap?8:9]),mint=new PublicKey(manifest.asset);
     if(target[5]!==manifest.asset||target[6]!==getAssociatedTokenAddressSync(mint,new PublicKey(vault),true,tokenProgram).toBase58()
-      ||target[7]!==getAssociatedTokenAddressSync(mint,new PublicKey(leaf.recipient),false,tokenProgram).toBase58()
+      ||target[7]!==getAssociatedTokenAddressSync(mint,new PublicKey(leaf.recipient),true,tokenProgram).toBase58()
       ||tokenDelta(target[6])!==-total||tokenDelta(target[7])!==BigInt(leaf.amount))return null;
   }
   return {signature:tx.transaction.signatures[0],finalized:true,balanceDeltaVerified:true,amount:leaf.amount,amountReceived:leaf.amount,

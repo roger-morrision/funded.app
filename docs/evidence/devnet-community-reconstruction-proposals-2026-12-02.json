@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-12-02T04:34:28.535Z",
+  "readOnly": true,
+  "scope": "Targeted original snapshot archive search and independent historical reconstruction feasibility; not payout authorization",
+  "originalQualifiedArchivesFound": 0,
+  "financialWrites": 0,
+  "signaturesCreated": 0,
+  "executionAuthorizedForThese78": false,
+  "findings": [
+    {
+      "mint": "5N6CB7Jy48pQRbdLPcJziwD5jtLsqT3w7o6G8DhcAtY6",
+      "missingAllocations": 26,
+      "rawEvidence": ".secrets/remaining-flow-tests/community-5N6CB7Jy48pQRbdLPcJziwD5jtLsqT3w7o6G8DhcAtY6.json:eligibilityPreflight.bankEvidence",
+      "rawBankSlot": 528281559,
+      "migrationSlot": 528281583,
+      "originalSnapshotBaseSlot": 528281681,
+      "originalArchiveRecovered": false,
+      "newIndependentProposal": "verified-forward-reconstruction",
+      "producedBlocks": 24,
+      "transactions": 451,
+      "failedTransactionsWithMetadata": 5,
+      "resolvedLookupAccounts": 101,
+      "knownEligibilityTokenAccountTouches": 0,
+      "eligibilityMintTouches": 0,
+      "eligibilityTokenBalanceRows": 0,
+      "snapshotHash": "44df98273b9dd9e2b602d7be5cd642c14808dafdce013292eec7924d381f889c",
+      "root": "16e9a3c455f4fd316f7ef868828898fc32bad975495c3b07119119616bdd8d3a",
+      "matchesFrozenOriginal": true,
+      "proposalEvidence": "tmp/claims-review-2026-12-02/community-5N6-forward-reconstruction-readonly.json",
+      "rawBlocks": "tmp/claims-review-2026-12-02/community-5N6-finalized-raw-blocks-readonly.json",
+      "acceptedByCurrentReverseArchiveVerifier": false
+    },
+    {
+      "mint": "3kDJF3eXQXv3oQEhHa2jLpskV6GtgXT37AzvrNTpfCbb",
+      "missingAllocations": 26,
+      "rawEvidence": "tmp/onchain-current-policy/community-final-test.json:eligibilityPreflight.bankEvidence",
+      "rawBankSlot": 528158313,
+      "migrationSlot": 528158337,
+      "originalSnapshotBaseSlot": 528158433,
+      "originalArchiveRecovered": false,
+      "newIndependentProposal": "verified-forward-reconstruction",
+      "producedBlocks": 24,
+      "transactions": 458,
+      "failedTransactionsWithMetadata": 14,
+      "resolvedLookupAccounts": 119,
+      "knownEligibilityTokenAccountTouches": 0,
+      "eligibilityMintTouches": 0,
+      "eligibilityTokenBalanceRows": 0,
+      "snapshotHash": "af5f760a8f5d7bb15f19075d802956db8b5eb16e910829a510c7acf465e897cb",
+      "root": "529494f16929f0733ad35c8a5308f2320e0063fe0ab6183e43a04a56fb66c748",
+      "matchesFrozenOriginal": true,
+      "proposalEvidence": "tmp/claims-review-2026-12-02/community-3kDJ-forward-reconstruction-readonly.json",
+      "rawBlocks": "tmp/claims-review-2026-12-02/community-3kDJ-finalized-raw-blocks-readonly.json",
+      "acceptedByCurrentReverseArchiveVerifier": false
+    },
+    {
+      "mint": "wVuV4nH9Rp3pBnhSmobo3BRp3nSW9mnoak3pfq3EaYc",
+      "missingAllocations": 26,
+      "rawEvidence": "tmp/onchain-current-policy/graduation-test.json:eligibilityPreflight.bankEvidence",
+      "rawBankSlot": 528152400,
+      "migrationSlot": 528151631,
+      "originalSnapshotBaseSlot": 528151687,
+      "originalArchiveRecovered": false,
+      "newIndependentProposal": "verified-no-touch-reconstruction",
+      "producedBlocks": 765,
+      "transactions": 13987,
+      "failedTransactionsWithMetadata": 349,
+      "resolvedLookupAccounts": 4120,
+      "knownEligibilityTokenAccountTouches": 0,
+      "eligibilityMintTouches": 0,
+      "eligibilityTokenBalanceRows": 0,
+      "snapshotHash": "c328d8ba76445af5d69abbed24bc3f099fcf973a49fc1df7396566dbd16ea557",
+      "root": "e3d5720890d8434722bca7648df487fff1cf6a31f3e68ef0fdcd7360e1b56ae8",
+      "matchesFrozenOriginal": true,
+      "proposalEvidence": "tmp/claims-review-2026-12-02/community-wVu-no-touch-reconstruction-readonly.json",
+      "rawBlocks": "tmp/claims-review-2026-12-02/community-wVu-finalized-raw-blocks-readonly.jsonl",
+      "acceptedByCurrentReverseArchiveVerifier": false,
+      "remainingGap": "No original exact-bank archive was recovered; independent no-touch proposal exceeds the unchanged app replay bound and retains the off-chain bank-capture trust limitation."
+    }
+  ],
+  "otherPathsChecked": [
+    ".secrets/atomic-single-approval-qa/atomic-standard-02.json",
+    ".secrets/devnet-backups",
+    "tmp/onchain-current-policy/community-opening-diagnostic.json",
+    "tmp/onchain-current-policy/community-capture-path-readonly-trace-20261201.json",
+    "tmp/onchain-current-policy/community-capture-container-path-readonly-trace-20261201.json"
+  ],
+  "backupMetadataFinding": "Named Devnet backups inspected by file metadata date through November 27, before these migration cutoffs; no private backup contents were searched or printed.",
+  "historicalStateCapability": {
+    "evidence": "tmp/claims-review-2026-12-02/community-historical-bank-capability-readonly.json",
+    "providersChecked": 2,
+    "devnetHistoricalMethods": "Both getHistoricalAccountInfo and getHistoricalTokenAccountsByOwner returned JSON-RPC -32601 Method not found on both configured Helius Devnet endpoints.",
+    "standardMinContextSlot": "getMultipleAccounts minContextSlot 528281583 returned current banks 528542789 and 528542797; it did not provide historical account state.",
+    "officialSources": [
+      "https://github.com/helius-labs/helius-sdk/blob/main/README.md",
+      "https://github.com/helius-labs/helius-rust-sdk/blob/dev/llms.txt",
+      "https://solana.com/developers/docs/rpc/http/getmultipleaccounts"
+    ]
+  },
+  "currentFundingEvidence": "tmp/claims-review-2026-12-02/community-unanchored-funding-readonly.json",
+  "currentFundingFinding": "Each original mint still has 30000000000000 base units in its canonical program-controlled reward-vault ATA. All three app-owner ATAs, original CommunityDrop PDAs and RewardReserve PDAs were absent at finalized slots 528544000 through 528544003. This is not free app-owner funding or authorization to distribute these 78 allocations.",
+  "newIndependentProposals": 3,
+  "reconstructedAllocationsForSeparateReview": 78,
+  "trustLimit": "Retained QA raw-bank bytes assert finalized same-bank RPC provenance without cryptographic historical account-state proof. Finalized chain scans prove replay/no-touch consistency but cannot retrospectively authenticate the retained capture. All three remain new proposals requiring separate review and authorization, not original archive recovery or current verifier acceptance.",
+  "durableEvidenceArchive": {
+    "archive": "/opt/funded-vip-devnet/20261201/reconstruction-evidence/20261202-cb4a67706275/evidence.tar.gz",
+    "sha256": "cb4a67706275c5bbd2f6b866f31244f7c850228d4811b0c86257debbeae79a33",
+    "bytes": 20968611,
+    "originalArchivesRecovered": 0,
+    "newIndependentReconstructionAllocations": 78,
+    "executionAuthorized": false
+  },
+  "originalSnapshotApprovalAnchors": {
+    "checkedAt": "2026-12-02T04:40:35.582Z",
+    "readOnly": true,
+    "cluster": "devnet",
+    "slot": 528547899,
+    "rows": [
+      {
+        "mint": "wVuV4nH9Rp3pBnhSmobo3BRp3nSW9mnoak3pfq3EaYc",
+        "approval": "Eis5GHfxDgkm3TnwgbpPPCGbXDbF7t2mG3j29BpizdFk",
+        "exists": false
+      },
+      {
+        "mint": "3kDJF3eXQXv3oQEhHa2jLpskV6GtgXT37AzvrNTpfCbb",
+        "approval": "FvF7jNuhR2cVJimkzbUQU4h8KR6tpiiK48VBTSaHiBAy",
+        "exists": false
+      },
+      {
+        "mint": "5N6CB7Jy48pQRbdLPcJziwD5jtLsqT3w7o6G8DhcAtY6",
+        "approval": "GdQNJnZHeorXsZuykVsUuZEFqZGshFuBXqDUm1PeyAj4",
+        "exists": false
+      }
+    ]
+  }
+}

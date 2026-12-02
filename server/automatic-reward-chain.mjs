@@ -377,7 +377,7 @@ export function createAutomaticRewardChain({ connection, programId, authority, e
       const tokenProgram = mintAccount.owner;
       const vaultToken = getAssociatedTokenAddressSync(mint, vault, true, tokenProgram);
       vaultTokenAddress = vaultToken;
-      const recipientToken = getAssociatedTokenAddressSync(mint, recipient, false, tokenProgram);
+      const recipientToken = getAssociatedTokenAddressSync(mint, recipient, true, tokenProgram);
       recipientTokenAddress = recipientToken;
       transaction.add(createAssociatedTokenAccountIdempotentInstruction(authority.publicKey, recipientToken, recipient, mint, tokenProgram));
       try { before = BigInt((await connection.getTokenAccountBalance(recipientToken, 'finalized')).value.amount); } catch { before = 0n; }
@@ -436,7 +436,7 @@ export function createAutomaticRewardChain({ connection, programId, authority, e
       }
     }
     else {
-      const mint = new PublicKey(plan.manifest.asset), mintAccount = await connection.getAccountInfo(mint, 'finalized'), recipientToken = getAssociatedTokenAddressSync(mint, recipient, false, mintAccount.owner);
+      const mint = new PublicKey(plan.manifest.asset), mintAccount = await connection.getAccountInfo(mint, 'finalized'), recipientToken = getAssociatedTokenAddressSync(mint, recipient, true, mintAccount.owner);
       after = BigInt((await connection.getTokenAccountBalance(recipientToken, 'finalized')).value.amount);
       const vaultTokenAfter = BigInt((await connection.getTokenAccountBalance(vaultTokenAddress, 'finalized')).value.amount);
       if (vaultTokenBefore - vaultTokenAfter !== BigInt(leaf.amount)
