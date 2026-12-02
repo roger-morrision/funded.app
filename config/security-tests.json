@@ -893,7 +893,9 @@
         "reconstructed cycle preview admits exactly the pinned 81 unsigned templates and rejects recipient or instruction drift",
         "cycle runner replaces only the blockhash and requires cryptographically exact saved phase bytes",
         "cycle state proves exact remaining liability and rejects changed root owner timing or PDA bump",
-        "journaled phase broadcast performs only local validation and one exact send without remote preparation"
+        "journaled phase broadcast performs only local validation and one exact send without remote preparation",
+        "finalized setup receipt accepts omitted unchanged readonly token balances while retaining exact signed native accounting",
+        "setup readonly token guard rejects writable source one-sided duplicate and contradictory metadata"
       ]
     }
   ]

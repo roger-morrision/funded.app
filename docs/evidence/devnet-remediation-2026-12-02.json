@@ -5,9 +5,9 @@
   "baseRevision": "a742bd085f5fe192fb58851e55000d5d77e3bbd3",
   "deploymentStatus": "deployed-and-live-verified",
   "security": {
-    "tests": 528,
-    "passed": 528,
-    "required": 504,
+    "tests": 530,
+    "passed": 530,
+    "required": 506,
     "errors": []
   },
   "browserRegressions": {
@@ -80,6 +80,11 @@
       "source": "Existing original program-controlled token reserves",
       "basis": "User explicitly accepted retained QA bank data plus finalized-history reconstruction; original qualifying archives were not recovered",
       "preview": "docs/evidence/devnet-community-78-compensation-preview-2026-12-02.json"
+    },
+    "recoveryAttempt": {
+      "setupSignature": "5MexMSXv4Fe4JktkMyFrwSvPa5c8ASoynnPALCvEppmKdNGB7EgfKsjE7fujS8Ed2rdCnpJYrXQh3JseEZZGUrGF",
+      "status": "finalized-setup-receipt-correction-reviewed-same-wire-recovery-required",
+      "recipientPayoutsStarted": false
     }
   },
   "genuineXReplay": {
@@ -373,5 +378,5 @@
     "required": 499,
     "failed": 0
   },
-  "independentCompensationReview": "No actionable P1/P2 after moving fallible RPC state checks before signing; 20 focused tests pass, including exact saved-wire broadcast regression"
+  "independentCompensationReview": "No actionable P1/P2; 22 focused tests pass including actual finalized setup receipt with omitted readonly-source token metadata and exact saved-wire broadcast regression"
 }

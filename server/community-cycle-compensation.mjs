@@ -68,6 +68,17 @@ export function verifyCurrentCycle(c,accounts,paidAmount,{allowAbsent=false}={})
  assert.equal(vi.data[72],vaultBump);assert.equal(reserve.bump,reserveBump);assert.equal(ci.data[172],cycleBump);
  assert.equal(cycleUnits(cycle.distributedAmount),cycleUnits(paidAmount));assert.equal(cycleUnits(reserve.outstanding),cycleUnits(c.manifest.totalAmount)-cycleUnits(paidAmount));return{cycle,reserve};
 }
+// Solana may omit token metadata for an unchanged readonly account. The exact
+// approved setup message cannot escalate that account to writable in a CPI.
+export function verifyReadOnlySetupSource({message,meta,source,mint,owner}){
+ const keys=message.getAccountKeys(),indices=Array.from({length:keys.length},(_,i)=>i).filter(i=>String(keys.get(i))===String(source));
+ assert.equal(indices.length,1);const index=indices[0];assert.equal(message.isAccountWritable(index),false,'Setup source must remain readonly');
+ const rows=name=>{const value=meta[name]??[];assert(Array.isArray(value),'Malformed setup token metadata');const matches=value.filter(r=>r.accountIndex===index);assert(matches.length<=1,'Repeated setup token balance');return matches[0];};
+ const before=rows('preTokenBalances'),after=rows('postTokenBalances');if(!before&&!after)return;
+ assert(before&&after,'One-sided setup token metadata');
+ for(const row of [before,after]){assert.equal(row.mint,String(mint));assert.equal(row.owner,String(owner));assert(typeof row.uiTokenAmount?.amount==='string'&&/^(0|[1-9]\d*)$/.test(row.uiTokenAmount.amount));assert(cycleUnits(row.uiTokenAmount.amount)<=0xffffffffffffffffn);}
+ assert.equal(before.uiTokenAmount.amount,after.uiTokenAmount.amount,'Readonly setup source token balance changed');
+}
 export function verifyCyclePhaseReceipt({phase,row,receipt,decimals=6}){
  requireSavedCycleWire({phase,row});const tx=VersionedTransaction.deserialize(Buffer.from(row.wire,'base64'));
  assert.equal(receipt?.transaction?.signatures?.[0],row.signature);assert(Buffer.from(receipt.transaction.message.serialize()).equals(Buffer.from(tx.message.serialize())));assert.equal(receipt.meta?.err,null);assert(Number.isSafeInteger(receipt.slot)&&receipt.slot>0);
@@ -78,8 +89,7 @@ export function verifyCyclePhaseReceipt({phase,row,receipt,decimals=6}){
  if(phase.kind==='setup'){
   const allowed=new Set([0,at(c.reserve),at(c.cycle)]);for(const address of [c.reserve,c.cycle]){const i=at(address);assert.equal(pre[i],0);assert(post[i]>0);}
   assert(pre.every((n,i)=>allowed.has(i)||n===post[i]));
-  const source=at(c.source),before=receipt.meta.preTokenBalances?.find(r=>r.accountIndex===source),after=receipt.meta.postTokenBalances?.find(r=>r.accountIndex===source);
-  assert(before&&after&&before.mint===c.mint&&after.mint===c.mint);assert.equal(before.uiTokenAmount.amount,after.uiTokenAmount.amount);assert.equal(before.owner,phase.vault);assert.equal(after.owner,phase.vault);
+  verifyReadOnlySetupSource({message:tx.message,meta:receipt.meta,source:c.source,mint:c.mint,owner:phase.vault});
   return{signature:row.signature,slot:receipt.slot,costLamports:String(cost),balanceDeltaVerified:true,payments:[]};
  }
  const p=phase.payout,leaf=c.manifest.leaves[p.index];const proof=rewardPayoutProof(receipt,{program:pub(CYCLE_APPROVAL.program),cycle:pub(c.cycle),vault:pub(phase.vault),manifest:c.manifest,leaf,bitmap:false});assert(proof&&proof.signature===row.signature);
