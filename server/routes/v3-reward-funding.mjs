@@ -30,14 +30,20 @@ import { v3ReferralEntitlement } from '../v3-referral-entitlement.mjs';
 import { QA_HOLDER_POLICY, qaHolderMinimums, qaShortHolderMintSelected } from '../devnet-qa-minimums.mjs';
 import {financialRecordNetwork} from '../financial-network.mjs';
 import { signTransaction } from '../transaction-signing.mjs';
+import {recoverRecipientV3Claim,pendingV3Claim} from '../v3-recipient-claim-recovery.mjs';
 import {withFundingProofDeadline} from '../v3-funding-proof-deadline.mjs';
+import {ensureJournaledClaimAutomation,boundedClaimWork} from '../v3-claim-automation.mjs';
 
 export function createV3RewardFundingRoutes({ body, store, solanaCluster, solanaRpcUrl,
   v3AuthorityKeypair, rewardStore, requireAuthorized = () => false, respond, env = process.env,
   referralSession = async () => null,
   ensureAutomation = ensureMintAutomationV3,
+  initializeClaimAutomation = ensureJournaledClaimAutomation,
   connectionFactory = (url,options='finalized') => new Connection(url, options),
   proofTimeoutMs = 85_000,
+  claimProofTimeoutMs = 6_000,
+  claimSubmissionTimeoutMs = 8_000,
+  claimSignTimeoutMs = 8_000,
   verifyReadiness = verifyV3LaunchRouterReadiness,
   rewardChainFactory = createAutomaticRewardChain,
   schedulerFactory = createRewardScheduler,
@@ -100,6 +106,7 @@ export function createV3RewardFundingRoutes({ body, store, solanaCluster, solana
     // User claims use the existing wallet-ownership session. Administrative
     // residual transfers retain their separate OTP and creator approval flow.
     const recipientClaim=!automatic&&(kind==='referral'||kind==='creator-wallet'&&residualHash===undefined);
+    const claimDeadlineAt=Date.now()+25_000;
     const claimSession=recipientClaim?await referralSession(req):null;
     if(recipientClaim&&(!claimSession?.wallet||!Number.isFinite(claimSession.expiresAt)||claimSession.expiresAt<=Date.now()))
       return json(res,401,{error:'Sign in with the earning wallet to claim this payout.'});
@@ -134,9 +141,16 @@ export function createV3RewardFundingRoutes({ body, store, solanaCluster, solana
       || settled.mint !== mint || settled.allocationPlan?.status !== 'allocated-not-funded') {
       return json(res, 409, { error:'A matching finalized V3 settlement and payable allocation are required.' });
     }
+    const claimRead=async read=>(await withFundingProofDeadline({connectionFactory,url:solanaRpcUrl,
+      store,timeoutMs:Math.max(1,Math.min(proofTimeoutMs,claimProofTimeoutMs,claimDeadlineAt-Date.now()))},read)).value;
+    const claimWork=work=>boundedClaimWork(work,Math.min(claimSignTimeoutMs,claimDeadlineAt-Date.now()));
+    const pendingClaim=row=>json(res,202,pendingV3Claim({row,mint,collectionSignature,category,level,cluster:solanaCluster}));
+    const recovered=await recoverRecipientV3Claim({recipientClaim,kind,level,claimSession,settled,
+      collectionSignature,state,store,ledger,solanaCluster,mint,programId,launch,authority,claimRead,loadFunding,retryState});
+    if(recovered)return json(res,recovered.status,recovered.data);
     let verified,commitReconciliation;
     try {
-      const completed=await withFundingProofDeadline({connectionFactory,url:solanaRpcUrl,store,timeoutMs:proofTimeoutMs},async ({connection,store:proofStore,signal})=>{
+      const completed=await withFundingProofDeadline({connectionFactory,url:solanaRpcUrl,store,timeoutMs:recipientClaim?Math.min(proofTimeoutMs,15_000):proofTimeoutMs},async ({connection,store:proofStore,signal})=>{
         const reject=(status,error)=>({rejection:{status,error}});
         const readiness = await retryUnavailableReadiness(() => verifyReadiness({ connection, programId,cluster:solanaCluster,
           expectedProgramDataSha256:approvedHash, mint,
@@ -317,7 +331,7 @@ export function createV3RewardFundingRoutes({ body, store, solanaCluster, solana
       await enrollHolderPool(existing);
       return json(res, 200, existing);
     }
-    if (existing?.signature) {
+    if (existing?.signature && !recipientClaim) {
       const funded = await loadProof(existing.signature);
       if (funded) {
         const result = await store.update(current => {
@@ -337,9 +351,21 @@ export function createV3RewardFundingRoutes({ body, store, solanaCluster, solana
     if(recipientClaim && claimSession.expiresAt <= Date.now())
       return json(res,401,{error:'Your wallet sign-in expired. Sign in again to claim.'});
     if(operatorSigned){
-      await ensureAutomation({connection,authority,programId,mint,creator:launch.creatorWallet,
+      const automationInput={programId,mint,creator:launch.creatorWallet,
         policy:(launch.pumpFeeRoute.protocolSplit?.agencyPercent!==undefined?deriveAgencyPolicyV3:deriveMintPolicyV3)(programId,mint).address,
-        recipients:[env.FUNDED_V3_OPERATIONS_RECIPIENT,...[0,1,2].map(index=>settled.referralUpline?.[index]||PublicKey.default)]});
+        recipients:[env.FUNDED_V3_OPERATIONS_RECIPIENT,...[0,1,2].map(index=>settled.referralUpline?.[index]||PublicKey.default)]};
+      if(recipientClaim){
+        try{
+          const setup=await initializeClaimAutomation({store,connection,authority,input:automationInput,read:claimRead,run:claimWork,
+            submit:submitTransaction,retryState,submissionTimeoutMs:()=>Math.max(1,Math.min(claimSubmissionTimeoutMs,claimSignTimeoutMs,claimDeadlineAt-Date.now())),
+            authorize:current=>Date.now()<claimDeadlineAt&&claimSession.expiresAt>Date.now()
+              &&isDeepStrictEqual(current.v3Settlements?.[collectionSignature]?.allocationPlan,originalPlan)
+              &&(kind==='creator-wallet'?current.launches?.[mint]?.creatorWallet===claimSession.wallet
+                :current.v3Settlements?.[collectionSignature]?.referralUpline?.[level-1]===claimSession.wallet)});
+          if(!setup.ready)return json(res,503,{error:'Payout setup is pending verification. Check this claim again.',
+            code:'V3_AUTOMATION_INITIALIZING',retryable:true,initializationSignature:setup.initializationSignature});
+        }catch{return json(res,503,{error:'Payout setup could not be verified. Retry this claim shortly.',retryable:true});}
+      }else await ensureAutomation({connection,authority,...automationInput});
     }
     const financialBaseline=residual?structuredClone({wallet:state.v3CreatorWalletPayout||{},reward:state.v3CreatorRewardFunding||{}}):null;
     if(residual){
@@ -354,10 +380,10 @@ export function createV3RewardFundingRoutes({ body, store, solanaCluster, solana
       }catch(error){return json(res,409,{error:String(error.message||error)});}
     }
     if (kind === 'referral' || kind === 'operations') {
-      const [balance, rentMinimum] = await Promise.all([
-        connection.getBalance(recipient, 'finalized'),
-        connection.getMinimumBalanceForRentExemption(0, 'finalized'),
-      ]);
+      const readBalances=connection=>Promise.all([connection.getBalance(recipient,'finalized'),connection.getMinimumBalanceForRentExemption(0,'finalized')]);
+      let balance,rentMinimum;
+      try{[balance,rentMinimum]=recipientClaim?await claimRead(({connection})=>readBalances(connection)):await readBalances(connection);}
+      catch(error){if(!recipientClaim)throw error;return json(res,503,{error:'Payout recipient balances could not be verified. Retry shortly.',retryable:true});}
       if (BigInt(balance) + amount < BigInt(rentMinimum))
         return json(res, 409, { error:'The payout recipient needs a funded Devnet wallet before this small SOL payout can satisfy account rent.',
           recipient:recipient.toBase58(), minimumTopUpLamports:String(BigInt(rentMinimum) - BigInt(balance)) });
@@ -371,15 +397,21 @@ export function createV3RewardFundingRoutes({ body, store, solanaCluster, solana
           authority:authority.publicKey, blockhash:latest.blockhash }),
         lastValidBlockHeight:latest.lastValidBlockHeight });
     }
-    const latest=operatorSigned?await connection.getLatestBlockhash('finalized'):null;
+    let latest=null;
+    try{if(operatorSigned)latest=recipientClaim?await claimRead(({connection})=>connection.getLatestBlockhash('finalized')):await connection.getLatestBlockhash('finalized');}
+    catch(error){if(!recipientClaim)throw error;return json(res,503,{error:'A recent payout blockhash is unavailable. Retry shortly.',retryable:true});}
     const transaction = operatorSigned ? new Transaction({feePayer:authority.publicKey,
       recentBlockhash:latest.blockhash})
       .add(...(Array.isArray(payoutInstructions)?payoutInstructions:[payoutInstructions]))
       : verifyTransaction({ signedTransaction:input.creatorSignedTransaction,
         instruction:payoutInstructions, authority:authority.publicKey,creator:launch.creatorWallet });
-    await signTransaction(transaction, [authority], { mode: 'partial' });
+    try{
+      if(recipientClaim)await claimWork(()=>signTransaction(transaction,[authority],{mode:'partial'}));
+      else await signTransaction(transaction,[authority],{mode:'partial'});
+    }catch(error){if(!recipientClaim)throw error;return json(res,503,{error:'Payout signing did not finish. Retry this claim shortly.',retryable:true});}
     const signature = bs58.encode(transaction.signature);
     const locked = await store.update(current => {
+      if(recipientClaim&&Date.now()>=claimDeadlineAt)return false;
       if(recipientClaim && claimSession.expiresAt <= Date.now())return false;
       if(recipientClaim&&kind==='creator-wallet'&&current.launches?.[mint]?.creatorWallet!==claimSession.wallet)return false;
       const row = current[ledger]?.[ledgerKey];
@@ -407,10 +439,28 @@ export function createV3RewardFundingRoutes({ body, store, solanaCluster, solana
       return true;
     });
     if (!locked) return json(res, 409, { error:'V3 funding state changed before submission.' });
-    const submitted = await submitTransaction({ connection, transaction, authority, automatic:operatorSigned });
-    if (submitted !== signature) throw new Error('Finalized V3 funding signature changed.');
-    const funded = await loadProof(submitted);
-    if (!funded) throw new Error('Finalized V3 disbursement proof is unavailable; reconcile before retrying.');
+    let submitted,funded;
+    if(recipientClaim){
+      // The durable signed journal is the broadcast guard. An in-flight send
+      // may settle after this response, so recovery retains its exact ID.
+      try{
+        submitted=await submitTransaction({connection,transaction,authority,automatic:true,
+          waitForFinalization:false,timeoutMs:Math.max(1,Math.min(claimSubmissionTimeoutMs,claimDeadlineAt-Date.now()))});
+        if(submitted!==signature)return pendingClaim({signature,recipient:recipient.toBase58(),amount:String(amount)});
+        funded=await claimRead(({connection})=>loadFunding({connection,signature,programId,mint,cluster:solanaCluster,
+          authority:authority.publicKey,creator:launch.creatorWallet,initialAuthority:launch.pumpFeeRoute.initialAuthority,
+          withdrawalId,category,amount,recipient,split:launch.pumpFeeRoute.protocolSplit,protectedPolicy,beneficiary,holderAmount}));
+      }catch{return pendingClaim({signature,recipient:recipient.toBase58(),amount:String(amount)});}
+      if(!funded||!financialRecordNetwork(funded,solanaCluster,{legacyDevnet:true})||funded.balanceDeltaVerified!==true
+        ||funded.signature!==signature||funded.mint!==mint||funded.programId!==programId
+        ||funded.recipient!==recipient.toBase58()||funded.amount!==String(amount)||funded.category!==category)
+        return pendingClaim({signature,recipient:recipient.toBase58(),amount:String(amount)});
+    }else{
+      submitted=await submitTransaction({connection,transaction,authority,automatic:operatorSigned});
+      if(submitted!==signature)throw new Error('Finalized V3 funding signature changed.');
+      funded=await loadProof(submitted);
+      if(!funded)throw new Error('Finalized V3 disbursement proof is unavailable; reconcile before retrying.');
+    }
     const result = await store.update(current => {
       const row = current[ledger]?.[ledgerKey];
       if (row?.signature !== submitted || row.status !== 'verification-pending') return null;

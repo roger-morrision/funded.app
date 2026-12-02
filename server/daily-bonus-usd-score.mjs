@@ -17,11 +17,13 @@ export function bonusQuoteAsset(quoteMint, cluster) {
 
 // The exact source units, timestamp and finalized Pyth transaction proof stay
 // together in the immutable ranking evidence. Never use a current spot price.
-export async function scoreBonusQuoteUsd({ quoteMint, cluster, amountRaw, at, readPrice }) {
+export async function scoreBonusQuoteUsd({ quoteMint, cluster, amountRaw, at, readPrice, signal }) {
+  signal?.throwIfAborted();
   const {asset,decimals}=bonusQuoteAsset(quoteMint,cluster);
   if (!Number.isSafeInteger(at) || at <= 0 || typeof readPrice !== 'function')
     throw new Error('Daily bonus USD scoring requires finalized time and price reader.');
-  const priceEvidence=await readPrice({asset,beforeTime:at});
+  const priceEvidence=await readPrice({asset,beforeTime:at,signal});
+  signal?.throwIfAborted();
   const scoreUsdMicros=bonusUsdMicros({asset,amountRaw,decimals,tradeTime:at,priceEvidence});
   return { quoteMint:new PublicKey(quoteMint).toBase58(), quoteAsset:asset,
     quoteDecimals:decimals, amountRaw:String(amountRaw), scoreUsdMicros, priceEvidence };

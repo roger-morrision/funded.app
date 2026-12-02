@@ -302,9 +302,11 @@ function updateReferralStatus(state){
           button.disabled=true;
           try{
             button.textContent='Claiming reward…';
-            await claimReferralReward({session,claim,ensureSession:s=>appState.walletSignIn.ensure(s),
+            const proof=await claimReferralReward({session,claim,ensureSession:s=>appState.walletSignIn.ensure(s),
               assertCurrent:s=>appState.assertWalletSessionCurrent(s),request:(...args)=>appState.apiRequest(...args)});
-            appState.showToast('Referral reward paid.');await refreshReferralClaims();
+            claim.status=proof.status==='finalized'?'paid':'verification-pending';claim.payoutSignature=proof.signature;
+            appState.showToast(proof.status==='finalized'?'Referral reward paid.':'Referral payment is pending verification. Check this claim again.');
+            await refreshReferralClaims();
           }catch(error){appState.showToast(error.message||'Referral claim unavailable.');}
           finally{if(button.isConnected){button.disabled=false;button.textContent=claim.status==='claimable'?'Claim reward':'Check pending claim';}}
         });actions.append(button);

@@ -31,5 +31,15 @@ export function bonusWindow(day, now = Math.floor(Date.now()/1000)) {
 }
 export const currentBonusStart = (now, schedule = DEFAULT_BONUS_SCHEDULE) => Math.floor(now / schedule.periodSeconds) * schedule.periodSeconds;
 export const latestBonusDay = (now = Math.floor(Date.now()/1000), schedule = DEFAULT_BONUS_SCHEDULE) => bonusWindowKey(currentBonusStart(now,schedule) - schedule.periodSeconds,schedule);
+// Read-only live evidence uses an explicit bounded slice. Completed snapshot
+// readers continue requiring the canonical UTC cutoff through bonusWindow.
+export function provisionalBonusWindow(day,now,window){
+  const canonical=bonusWindow(day,now+86400);
+  if(!Number.isSafeInteger(now)||!window||window.start!==canonical.start
+    ||!Number.isSafeInteger(window.end)||window.end<=window.start||window.end>now
+    ||window.end>canonical.end||now<canonical.start||now>=canonical.end)
+    throw new Error('Provisional bonus evidence requires a bounded current window.');
+  return {...canonical,end:window.end,provisional:true};
+}
 export const publicBonusSchedule = schedule => ({ periodSeconds:schedule.periodSeconds, mode:schedule.mode,
   ...(schedule.mints ? { mints:schedule.mints, cohort:schedule.cohort } : {}), ...(schedule.allMints ? { allMints:true, cohort:schedule.cohort } : {}) });

@@ -144,3 +144,20 @@ test('community opening proof rejects missing or unsafe finalized slots before r
     assert.equal(f.service.recordOpening.mock.callCount(),0);assert.deepEqual(f.state,before);assert.equal(f.connection.sendRawTransaction.mock.callCount(),0);
   }
 });
+
+test('worker restart closes expired unsigned preparation before skipping historical manifests without proof or payout RPC',async t=>{
+  const f=fixture(t);const row=f.state.communityExecutions[executionKey];
+  delete row.signature;delete row.signedTransaction;delete row.blockhash;delete row.lastValidBlockHeight;
+  row.status='preparing';row.createdAt='original';row.leaseUntil=expiresAt*1000+60000;
+  f.record.manifest.leaves=[];
+  f.state.launches={[mint]:{mint,cluster:'devnet',onchainVerified:true,communityAirdrop:{reservedTokens:2800},
+    pumpFeeRoute:{scope:'per-mint-v3',verified:true,programId,initialAuthority:f.record.authority}}};
+  const store={read:async()=>structuredClone(f.state),update:async update=>update(f.state)};
+  const ledger={communityDrops:{[mint]:f.record}};
+  const runtime=createCommunityDeliveryRuntime({store,automaticRewardStore:{read:async()=>structuredClone(ledger),transaction:async update=>update(ledger)},
+    solanaCluster:'devnet',connection:f.connection,v3AuthorityKeypair:()=>authority,now:()=>expiresAt*1000,
+    serviceFactory:()=>assert.fail('Unsigned expired manifests need no chain proof service'),
+    env:{FUNDED_COMMUNITY_AUTO_DELIVERY_ENABLED:'true',FUNDED_V3_FEE_ROUTER_PROGRAM_ID:programId,FUNDED_V3_PROGRAM_DATA_SHA256:approvedHash}});
+  await runtime.tick();assert.equal(row.status,'expired-unsigned');assert.equal(row.createdAt,'original');
+  assert.equal(row.leaseUntil,0);assert.equal(f.connection.sendRawTransaction.mock.callCount(),0);assert.equal(f.connection.getTransaction.mock.callCount(),0);
+});

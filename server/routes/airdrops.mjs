@@ -4,6 +4,7 @@ import { readProgramDataEvidence, DEVNET_GENESIS_HASH } from '../automatic-rewar
 import { mapBounded } from '../bounded-map.mjs';
 import { readCommunityReserveStatus, verifiedCommunityClaimedWalletCount } from '../community-reserve-status.mjs';
 import { communityProgramForLaunch } from '../community-program-config.mjs';
+import {createReserveReadScope} from '../reserve-read-scope.mjs';
 
 // Called after the shared request policy, rate limit, and authorization checks.
 // Return true only after sending a response; false lets the router continue.
@@ -11,7 +12,8 @@ export function createAirdropsRoutes({
   solanaCluster, solanaRpcUrl, store, automaticRewardStore, fundedTokenMint, clientKey, body, requireAuthorized,
   communityClaimService, v3AuthorityKeypair,
   respond,
-  makeReserveConnection = endpoint => new Connection(endpoint, 'finalized'),
+  makeReserveConnection = (endpoint, options) => new Connection(endpoint, options),
+  reserveReadTimeoutMs = 20_000,
 }) {
   const preparing = new Map(), reserveReads = new Map(), mintSnapshots = new Map();
   let reserveEpoch = 0;
@@ -27,32 +29,37 @@ export function createAirdropsRoutes({
         const snapshot = communityReserveSnapshot.value;
         if (!mint) return json(res, 200, snapshot);
         const cached = snapshot.reserves.find(row => row.mint === mint);
-        if (cached) return json(res, 200, { cluster:solanaCluster, checkedAt:snapshot.checkedAt, reserves:[cached] });
+        if (cached && !snapshot.coverage?.pendingMints?.includes(mint)) return json(res, 200, { cluster:solanaCluster, checkedAt:snapshot.checkedAt, reserves:[cached] });
       }
       const scope = mint || '*', epoch = reserveEpoch;
       if (mint && mintSnapshots.get(mint)?.expiresAt > Date.now()) return json(res, 200, mintSnapshots.get(mint).value);
       // A selected mint can finish while unrelated directory rows are still being verified.
       if (!reserveReads.has(scope)) {
         const work = (async () => {
-        const connection = makeReserveConnection(solanaRpcUrl);
-        const [genesis, state, claimLedger] = await Promise.all([
+        const readScope=createReserveReadScope({makeConnection:makeReserveConnection,url:solanaRpcUrl,timeoutMs:reserveReadTimeoutMs});
+        const {connection,bounded}=readScope;
+        try {
+        const [genesis, state, claimLedger] = await bounded(() => Promise.all([
           connection.getGenesisHash(), store.read(),
           typeof automaticRewardStore.readAutomationSnapshot === 'function'
             ? automaticRewardStore.readAutomationSnapshot() : automaticRewardStore.read(),
-        ]);
+        ]));
         if (genesis !== DEVNET_GENESIS_HASH) throw new Error('Reward RPC is not Devnet.');
         const configuredReceipts = JSON.parse(process.env.FUNDED_COMMUNITY_RESERVE_RECEIPTS_JSON || '{}');
-        const launches = Object.values(state.launches || {}).filter(row => (!mint || row.mint === mint) && row.onchainVerified && row.cluster === 'devnet'
+        const eligible = Object.values(state.launches || {}).filter(row => (!mint || row.mint === mint) && row.onchainVerified && row.cluster === 'devnet'
           && row.pumpFeeRoute?.scope === 'per-mint-v3'
           && Number.isSafeInteger(Number(row.communityAirdrop?.reservedTokens))
-          && Number(row.communityAirdrop.reservedTokens) > 0).slice(0, 100);
+          && Number(row.communityAirdrop.reservedTokens) > 0);
+        const launches = eligible.slice(0, 100), pendingMints = eligible.slice(100).map(row => row.mint);
         const programChecks = new Map();
         const reserves = await mapBounded(launches, 4, async launch => {
           try {
+            return await bounded(async () => {
             const config = communityProgramForLaunch(launch, process.env, v3AuthorityKeypair);
             const programId = new PublicKey(config.programId);
             if (!programChecks.has(config.programId))
-              programChecks.set(config.programId, readProgramDataEvidence(connection, programId));
+              programChecks.set(config.programId, readProgramDataEvidence(connection, programId,
+                {connectionFactory:(url,signal)=>readScope.connectionFor(url,signal)}));
             const evidence = await programChecks.get(config.programId);
             if (!evidence.account?.executable || evidence.sha256 !== config.expectedHash)
               throw new Error('Reward program identity or bytecode could not be verified.');
@@ -78,13 +85,17 @@ export function createAirdropsRoutes({
               fundingSignature:reserve.verified ? reserve.fundingSignature || recorded || null : null,
               claimPreparation:claim ? claim.openingSignature ? 'opened' : 'prepared' : 'pending',
               snapshotBasis:claim?.snapshotBasis || null };
-          } catch {
+            });
+          } catch (error) {
+            if (error?.code === 'RESERVE_READ_TIMEOUT') pendingMints.push(launch.mint);
             return { mint:launch.mint, verified:false, status:'unavailable',
               reason:'Community reserve could not be verified for this mint.' };
           }
         });
+        const coverage = { complete:pendingMints.length === 0, total:eligible.length,
+          checked:eligible.length - pendingMints.length, pendingMints };
         if (mint) {
-          const value = { cluster:solanaCluster, checkedAt:new Date().toISOString(), reserves };
+          const value = { cluster:solanaCluster, checkedAt:new Date().toISOString(), coverage, reserves };
           if (epoch === reserveEpoch) {
             if (mintSnapshots.size >= 100) mintSnapshots.delete(mintSnapshots.keys().next().value);
             mintSnapshots.set(mint, {value, expiresAt:Date.now() + 30_000});
@@ -92,14 +103,15 @@ export function createAirdropsRoutes({
           return value;
         }
         const authorities = new Set(reserves.filter(row => row.verified).map(row => row.authority));
-        const result = { cluster:'devnet', checkedAt:new Date().toISOString(), claimPolicy:{ windowDays:90,
+        const result = { cluster:'devnet', checkedAt:new Date().toISOString(), coverage, claimPolicy:{ windowDays:90,
           unclaimedRecipient:authorities.size === 1 ? [...authorities][0] : null,
-          status:reserves.some(row => row.status === 'drop-active') ? 'active' : 'not-activated',
+          status:!coverage.complete ? 'incomplete' : reserves.some(row => row.status === 'drop-active') ? 'active' : 'not-activated',
           qaOnly:reserves.some(row => row.status === 'drop-active')
             && reserves.filter(row => row.status === 'drop-active')
               .every(row => row.snapshotBasis === 'devnet-qa-cutoff') }, reserves };
         if (epoch === reserveEpoch) communityReserveSnapshot = { value:result, expiresAt:Date.now() + 30_000 };
         return result;
+        } finally {readScope.dispose();}
         })().finally(() => { if (reserveReads.get(scope) === work) reserveReads.delete(scope); });
         reserveReads.set(scope, work);
       }

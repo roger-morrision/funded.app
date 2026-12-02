@@ -2,10 +2,11 @@ import {Transaction} from '@solana/web3.js';
 import {finalizedSend} from './automatic-reward-chain.mjs';
 import {buildInitializeMintAutomationV3,verifyMintAutomationV3} from '../mint-automation-v3.js';
 
-export async function ensureMintAutomationV3({connection,authority,...input}) {
+export async function ensureMintAutomationV3({connection,authority,initialize=true,...input}) {
   const built=buildInitializeMintAutomationV3({...input,authority:authority.publicKey});
   let info=await connection.getAccountInfo(built.automation,'finalized');
   if(!info){
+    if(!initialize)throw new Error('Immutable automation must be initialized before claiming.');
     try { await finalizedSend(connection,new Transaction().add(built.instruction),[authority]); }
     catch(error){
       // Another payout worker may have initialized this same immutable account.

@@ -12,6 +12,7 @@ export async function claimReferralReward({session,claim,ensureSession,assertCur
     ||proof.collectionSignature!==claim.collectionSignature||proof.level!==claim.level
     ||proof.amount!==String(claim.amountLamports))
     throw new Error(proof?.error||'Referral claim verification is unavailable.');
+  if(proof.status==='verification-pending'&&proof.signature)return proof;
   if(proof.status!=='finalized'||!proof.signature||proof.balanceDeltaVerified!==true)
     throw new Error(proof.error||'Payment needs verification. Check the existing claim before retrying.');
   return proof;

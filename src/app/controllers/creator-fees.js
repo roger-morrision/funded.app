@@ -138,9 +138,14 @@ export function createCreatorFeesController(appState) {
       button.disabled = true;
       if(action==='creator-wallet-payout'){
         button.textContent='Claiming creator fees…';
-        await claimCreatorFees({session,mint,collectionSignature,amountLamports:collection.allocationPlan?.creatorDirected?.walletLamports,
+        const proof=await claimCreatorFees({session,mint,collectionSignature,amountLamports:collection.allocationPlan?.creatorDirected?.walletLamports,
           ensureSession:s=>appState.walletSignIn.ensure(s),assertCurrent:s=>appState.assertWalletSessionCurrent(s),request:(...args)=>appState.apiRequest(...args)});
-        appState.showToast('Creator fees paid.');
+        collection.creatorWalletPayout=proof.status;
+        collection.creatorWalletPayoutSignature=proof.signature;
+        if(proof.status==='verification-pending'){
+          button.textContent='Check pending creator fees';button.disabled=false;
+          appState.showToast('Creator fee payment is pending verification. Check this claim again.');
+        }else appState.showToast('Creator fees paid.');
         const updated=await appState.apiRequest(`/api/tokens/${encodeURIComponent(mint)}/fee-activity`);
         appState.assertWalletSessionCurrent(session);
         if(appState.getCoinMintAddress()===mint&&updated.available&&updated.data?.mint===mint)appState.renderCoinFeeDashboard(updated.data.overview);

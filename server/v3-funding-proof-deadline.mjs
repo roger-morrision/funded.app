@@ -25,7 +25,7 @@ export async function withFundingProofDeadline({connectionFactory,url,store,time
     const connection=new Proxy(raw,{get(target,name){
       const value=Reflect.get(target,name,target);
       if(typeof value!=='function')return value;
-      if(!String(name).startsWith('get'))return ()=>{throw new Error('Funding proof connection is read-only.');};
+      if(!String(name).startsWith('get')&&name!=='isBlockhashValid')return ()=>{throw new Error('Funding proof connection is read-only.');};
       return (...args)=>bounded(()=>value.apply(target,args));
     }});
     let snapshot;

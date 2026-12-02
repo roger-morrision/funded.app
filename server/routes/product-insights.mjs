@@ -3,6 +3,7 @@ import { Connection, PublicKey } from '@solana/web3.js';
 import { verifyTradeWake } from './trade-financial-wakeup.mjs';
 import { publicCreatorUpdates } from '../creator-announcements.mjs';
 import { createReadCache } from '../read-cache.mjs';
+import {currentFinancialReconciliation,deriveFinancialVaultRegistry} from '../financial-vault-reconciliation.mjs';
 export function createProductInsightsRoutes({store,automaticRewardStore,solanaCluster,clientKey,respond,solanaRpcUrl,
   connectionFactory=url=>new Connection(url,{commitment:'finalized',disableRetryOnRateLimit:true,fetch:(target,options)=>fetch(target,{...options,signal:AbortSignal.timeout(12000)})}),verifyTrade=verifyTradeWake}) {
   const operationsCache = createReadCache({ttlMs:15000,maxEntries:1});
@@ -15,10 +16,20 @@ export function createProductInsightsRoutes({store,automaticRewardStore,solanaCl
     if (!await store.chargeRpcRate(`financial-insights:${clientKey(req)}`,1,20,Math.floor(Date.now()/60000)*60000)) return json(429,{error:'Please wait before refreshing financial insights.'});
     const selected = url.pathname.match(/^\/api\/financial\/receipts\/([1-9A-HJ-NP-Za-km-z]{64,88})$/)?.[1];
     if (url.pathname.startsWith('/api/financial/receipts/') && !selected) return json(400,{error:'A valid transaction signature is required.'});
-    if (url.pathname === '/api/financial/operations') return json(200,await operationsCache('operations',async()=>{
+    if (url.pathname === '/api/financial/operations') {
+      const value=await operationsCache('operations',async()=>{
       const [state,rewards]=await Promise.all([store.read(),financialSnapshot().catch(()=>null)]);
       return financialOperations(state,rewards,solanaCluster);
-    }));
+      });
+      let registryHash=null;
+      if(['verified','partial'].includes(value.reconciliation?.status)){
+        try{
+          const launches=await store.readLaunches({includeArchived:true});
+          registryHash=deriveFinancialVaultRegistry({launches},solanaCluster).registryHash;
+        }catch{/* Current registry coverage is unavailable; withdraw the cached claim. */}
+      }
+      return json(200,{...value,reconciliation:currentFinancialReconciliation(value.reconciliation,Date.now(),registryHash)});
+    }
     const state = await store.read();
     if (url.pathname === '/api/financial/activity') {
       const statements=Object.values(state.creatorProfiles || {}).filter(row=>row.identityVerified===true&&row.listed===true&&!row.optedOut&&/^\d{1,24}$/.test(String(row.id))).flatMap(profile=>

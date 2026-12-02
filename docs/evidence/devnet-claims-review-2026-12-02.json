@@ -1,0 +1,1642 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-12-02T02:16:08.357Z",
+  "environment": {
+    "origin": "https://funded.vip",
+    "cluster": "devnet",
+    "runtimeRevision": "a742bd085f5fe192fb58851e55000d5d77e3bbd3",
+    "programId": "9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf",
+    "programDataSha256": "8620382101dbb144a0cc5f3af1ce5c7f861f3766b8a75a127010b6444c3c9fc0"
+  },
+  "scope": {
+    "localDate": "2026-12-01",
+    "timezone": "Asia/Bangkok",
+    "startInclusive": "2026-11-30T17:00:00Z",
+    "endExclusive": "2026-12-01T17:00:00Z",
+    "launchedTokens": 20,
+    "registeredTokensTotal": 21,
+    "selection": "Finalized launch blockTime, not registration time or list order"
+  },
+  "testResults": {
+    "localRegressions": {
+      "passed": 69,
+      "failed": 0,
+      "skipped": 0,
+      "evidence": "tmp/claims-review-2026-12-02/regressions.log"
+    },
+    "recipientCredits": {
+      "checkedAt": "2026-12-02T02:15:26.170Z",
+      "scope": "transaction-specific finalized recipient SOL credits",
+      "transactions": 13,
+      "recipients": 16,
+      "passed": 16,
+      "failures": [],
+      "results": [
+        {
+          "kind": "v3CreatorWalletPayout",
+          "signature": "3NZFNNJE8iTk81ueF5SqtR18m6eDNC2W5sBr9obrj8chRVWdK7HKnvgS9W62Ca1nMccxVHSUiDR4TjqCqtkMakXi",
+          "recipient": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+          "amount": "126798",
+          "receivedLamports": "126798",
+          "slot": 528147389,
+          "passed": true
+        },
+        {
+          "kind": "v3ReferralPayouts",
+          "signature": "4pKrMwUTqjbB2q6Vs1o4tFeWePRC4aLgEgSsirTzDekhkUsEywcje5qLVaBG3ejycaPPHYXsZUdQ2bt2d7sf9tLh",
+          "recipient": "7ngaVZdeipr6uZy2inh267PjZLLYFuAfsPoTRZixjJMk",
+          "amount": "1521",
+          "receivedLamports": "1521",
+          "slot": 528147732,
+          "passed": true
+        },
+        {
+          "kind": "v3ReferralPayouts",
+          "signature": "4mcZyraJKMC1ao1o2S9Pz3hJ9TEkLF835y2cAs4abM9Ax4qxFdPGs1zZjSFpiVj6qUiZYt29ynuhub5JXtYRe8Rv",
+          "recipient": "9wFEV3bLscLqvXVYwXMyF5CaniccndLi4fGivSCuYs3R",
+          "amount": "633",
+          "receivedLamports": "633",
+          "slot": 528147854,
+          "passed": true
+        },
+        {
+          "kind": "v3ReferralPayouts",
+          "signature": "56q2z4JnYLsHHhy8TC8YmQp8kK1QVeycxHqK4kJYUkmDXFjhZaEmoDXyQqxCG5MKwZxJQz4JUP98cFfdc5BKGs4V",
+          "recipient": "4yRRW1ikd1JaSzZFCngnx2ChuUHu1FRdRCTS6m5NN42v",
+          "amount": "380",
+          "receivedLamports": "380",
+          "slot": 528147971,
+          "passed": true
+        },
+        {
+          "kind": "live-creator",
+          "signature": "2i5WpUaG4dz1QV2j3pXdz9bCoh73UVfxsQJbHRCyzjevpiUMEHq2iE81fDYJzZSqisLufdxERerT1FrG6RqWnQii",
+          "recipient": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+          "amount": "1635984",
+          "receivedLamports": "1635984",
+          "slot": 528509748,
+          "passed": true
+        },
+        {
+          "kind": "live-referral-1",
+          "signature": "41wA8GUuJfELswRs7meKjzFEHX1wZgUgtWt35YhkLXmosHL8KJvTb5q6GLH1Uk77AGVfvKwSUkFFS26v1RaRP5kf",
+          "recipient": "7ngaVZdeipr6uZy2inh267PjZLLYFuAfsPoTRZixjJMk",
+          "amount": "19632",
+          "receivedLamports": "19632",
+          "slot": 528510471,
+          "passed": true
+        },
+        {
+          "kind": "live-referral-2",
+          "signature": "5WpbhxGSyAQeCaqv5ztnVuJHCQ4oApbwWwMkUzVuUvN2wx3SDdcS583mVy1hGpmBXmsvtfYTpmiz66mn71ZHXn19",
+          "recipient": "9wFEV3bLscLqvXVYwXMyF5CaniccndLi4fGivSCuYs3R",
+          "amount": "8180",
+          "receivedLamports": "8180",
+          "slot": 528510779,
+          "passed": true
+        },
+        {
+          "kind": "v3ReferralPayouts",
+          "signature": "5UxtK1qfHFmCeF82xFDV5QTLPZtwqBn1Njj2Vz6zeCoRkdrQiYFHU2rrH5FypGiJZzeav4q9XPokZmTaoAuFLakL",
+          "recipient": "4yRRW1ikd1JaSzZFCngnx2ChuUHu1FRdRCTS6m5NN42v",
+          "amount": "4908",
+          "receivedLamports": "4908",
+          "slot": 528511425,
+          "passed": true
+        },
+        {
+          "kind": "holder",
+          "signature": "4nWnbGzC99rqRZjFnPVUx1euSJesJm46YQ6rK4Jvw8ezaMdy7aibS2aZ4Kr1Xwcyi7qZcCCH1PYederXD1vyYrfF",
+          "recipient": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+          "amount": "76079",
+          "receivedLamports": "76079",
+          "slot": 528148932,
+          "passed": true
+        },
+        {
+          "kind": "x",
+          "signature": "5uX4Sxs96cuVk3eqz14B9eoGG6oLic5cvYYWWuAWrqhEUmaXNykTgfPyFKJymfj9gi5qYpYkjhGycSLo2PsBFhwa",
+          "recipient": "CZSLsFEzBCEDtdh17s9UfUKpupD6u5BMxQex8aKJdHu6",
+          "amount": "202878",
+          "receivedLamports": "202878",
+          "slot": 528218135,
+          "passed": true
+        },
+        {
+          "kind": "bonus",
+          "signature": "2xNr9eAVMHnezevLpRfkQaXPqgeYM8E4nZEGAAa55eXAmARx1kdX7DV8KDJSkzJtHtUnrqSY5A3syGQNzMZXPFAw",
+          "recipient": "7ngaVZdeipr6uZy2inh267PjZLLYFuAfsPoTRZixjJMk",
+          "amount": "1691",
+          "receivedLamports": "1691",
+          "slot": 528147538,
+          "passed": true
+        },
+        {
+          "kind": "bonus",
+          "signature": "2xNr9eAVMHnezevLpRfkQaXPqgeYM8E4nZEGAAa55eXAmARx1kdX7DV8KDJSkzJtHtUnrqSY5A3syGQNzMZXPFAw",
+          "recipient": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+          "amount": "1691",
+          "receivedLamports": "1691",
+          "slot": 528147538,
+          "passed": true
+        },
+        {
+          "kind": "bonus",
+          "signature": "XWQgKe9Xr6VFL55jWjNKu5phSwU3MRFbKw7AEuuhUf5ZPHrkkuPyLHqrN9N8AAsXzdPJYuvtkFgRpfB7r21hH8M",
+          "recipient": "7ngaVZdeipr6uZy2inh267PjZLLYFuAfsPoTRZixjJMk",
+          "amount": "21813",
+          "receivedLamports": "21813",
+          "slot": 528200301,
+          "passed": true
+        },
+        {
+          "kind": "bonus",
+          "signature": "XWQgKe9Xr6VFL55jWjNKu5phSwU3MRFbKw7AEuuhUf5ZPHrkkuPyLHqrN9N8AAsXzdPJYuvtkFgRpfB7r21hH8M",
+          "recipient": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+          "amount": "21814",
+          "receivedLamports": "21814",
+          "slot": 528200301,
+          "passed": true
+        },
+        {
+          "kind": "bonus",
+          "signature": "EJMvCmWw6L6RX2svhFwJUCq6CaBozYAEGJotoBKsFqYRNNaKmJkRziAEVrAPY2ua77hxLwr71P3P68bAe45HGoc",
+          "recipient": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+          "amount": "2705",
+          "receivedLamports": "2705",
+          "slot": 528200265,
+          "passed": true
+        },
+        {
+          "kind": "bonus",
+          "signature": "EJMvCmWw6L6RX2svhFwJUCq6CaBozYAEGJotoBKsFqYRNNaKmJkRziAEVrAPY2ua77hxLwr71P3P68bAe45HGoc",
+          "recipient": "BgJrMzk6xmRG6MJwCPGTkfpaUU84Mh9eNZmZkjqBb2WT",
+          "amount": "1691",
+          "receivedLamports": "1691",
+          "slot": 528200265,
+          "passed": true
+        }
+      ]
+    },
+    "signatureRecheck": {
+      "count": 245,
+      "finalized": 245
+    },
+    "liveClaims": {
+      "startedAt": "2026-12-02T02:06:18.210Z",
+      "cluster": "devnet",
+      "mint": "wVuV4nH9Rp3pBnhSmobo3BRp3nSW9mnoak3pfq3EaYc",
+      "collection": "skePX19svW9x2zKs5bygHVnPPHVrCtg2Sj5WgdaKrzjz5fpLQVZ94dfG8gRs1955JrnbSSzp3L4ybmVodjhiz9J",
+      "scope": "existing QA wallets; no trades or new launches",
+      "cases": [
+        {
+          "role": "creator",
+          "wallet": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+          "expectedLamports": "1635984",
+          "startedAt": "2026-12-02T02:06:18.990Z",
+          "status": "passed",
+          "authPrepareHttp": 200,
+          "authVerifyHttp": 200,
+          "priorReplayHttp": 200,
+          "priorReplaySignature": "3NZFNNJE8iTk81ueF5SqtR18m6eDNC2W5sBr9obrj8chRVWdK7HKnvgS9W62Ca1nMccxVHSUiDR4TjqCqtkMakXi",
+          "balanceBeforeLamports": "829106793",
+          "claimHttp": 200,
+          "receipt": {
+            "signature": "2i5WpUaG4dz1QV2j3pXdz9bCoh73UVfxsQJbHRCyzjevpiUMEHq2iE81fDYJzZSqisLufdxERerT1FrG6RqWnQii",
+            "slot": 528509748,
+            "amount": "1635984",
+            "recipient": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+            "balanceDeltaVerified": true,
+            "status": "finalized",
+            "finalizedAt": "2026-12-02T02:07:43.153Z"
+          },
+          "recipientCreditLamports": "1635984",
+          "replaySignature": "2i5WpUaG4dz1QV2j3pXdz9bCoh73UVfxsQJbHRCyzjevpiUMEHq2iE81fDYJzZSqisLufdxERerT1FrG6RqWnQii",
+          "completedAt": "2026-12-02T02:09:10.936Z"
+        },
+        {
+          "role": "referral-1",
+          "wallet": "7ngaVZdeipr6uZy2inh267PjZLLYFuAfsPoTRZixjJMk",
+          "expectedLamports": "19632",
+          "startedAt": "2026-12-02T02:09:10.938Z",
+          "status": "passed",
+          "authPrepareHttp": 200,
+          "authVerifyHttp": 200,
+          "priorReplayHttp": 200,
+          "priorReplaySignature": "4pKrMwUTqjbB2q6Vs1o4tFeWePRC4aLgEgSsirTzDekhkUsEywcje5qLVaBG3ejycaPPHYXsZUdQ2bt2d7sf9tLh",
+          "balanceBeforeLamports": "1268353935",
+          "claimHttp": 200,
+          "receipt": {
+            "signature": "41wA8GUuJfELswRs7meKjzFEHX1wZgUgtWt35YhkLXmosHL8KJvTb5q6GLH1Uk77AGVfvKwSUkFFS26v1RaRP5kf",
+            "slot": 528510471,
+            "amount": "19632",
+            "recipient": "7ngaVZdeipr6uZy2inh267PjZLLYFuAfsPoTRZixjJMk",
+            "balanceDeltaVerified": true,
+            "status": "finalized",
+            "finalizedAt": "2026-12-02T02:10:38.225Z"
+          },
+          "recipientCreditLamports": "19632",
+          "replaySignature": "41wA8GUuJfELswRs7meKjzFEHX1wZgUgtWt35YhkLXmosHL8KJvTb5q6GLH1Uk77AGVfvKwSUkFFS26v1RaRP5kf",
+          "completedAt": "2026-12-02T02:10:57.888Z"
+        },
+        {
+          "role": "referral-2",
+          "wallet": "9wFEV3bLscLqvXVYwXMyF5CaniccndLi4fGivSCuYs3R",
+          "expectedLamports": "8180",
+          "startedAt": "2026-12-02T02:10:57.890Z",
+          "status": "passed",
+          "authPrepareHttp": 200,
+          "authVerifyHttp": 200,
+          "priorReplayHttp": 200,
+          "priorReplaySignature": "4mcZyraJKMC1ao1o2S9Pz3hJ9TEkLF835y2cAs4abM9Ax4qxFdPGs1zZjSFpiVj6qUiZYt29ynuhub5JXtYRe8Rv",
+          "balanceBeforeLamports": "150289691",
+          "claimHttp": 200,
+          "receipt": {
+            "signature": "5WpbhxGSyAQeCaqv5ztnVuJHCQ4oApbwWwMkUzVuUvN2wx3SDdcS583mVy1hGpmBXmsvtfYTpmiz66mn71ZHXn19",
+            "slot": 528510779,
+            "amount": "8180",
+            "recipient": "9wFEV3bLscLqvXVYwXMyF5CaniccndLi4fGivSCuYs3R",
+            "balanceDeltaVerified": true,
+            "status": "finalized",
+            "finalizedAt": "2026-12-02T02:11:52.134Z"
+          },
+          "recipientCreditLamports": "8180",
+          "replaySignature": "5WpbhxGSyAQeCaqv5ztnVuJHCQ4oApbwWwMkUzVuUvN2wx3SDdcS583mVy1hGpmBXmsvtfYTpmiz66mn71ZHXn19",
+          "completedAt": "2026-12-02T02:12:16.310Z"
+        },
+        {
+          "role": "referral-3",
+          "wallet": "4yRRW1ikd1JaSzZFCngnx2ChuUHu1FRdRCTS6m5NN42v",
+          "expectedLamports": "4908",
+          "startedAt": "2026-12-02T02:12:16.311Z",
+          "status": "submitting-existing-allocation",
+          "authPrepareHttp": 200,
+          "authVerifyHttp": 200,
+          "priorReplayHttp": 200,
+          "priorReplaySignature": "56q2z4JnYLsHHhy8TC8YmQp8kK1QVeycxHqK4kJYUkmDXFjhZaEmoDXyQqxCG5MKwZxJQz4JUP98cFfdc5BKGs4V",
+          "balanceBeforeLamports": "150191418"
+        }
+      ],
+      "unauthenticatedClaim": {
+        "status": 401,
+        "error": "Sign in with the earning wallet to claim this payout."
+      },
+      "outcome": "stopped-for-reconciliation",
+      "error": {
+        "name": "TimeoutError",
+        "message": "The operation was aborted due to timeout"
+      }
+    },
+    "liveClaimReconciliation": [
+      {
+        "role": "creator",
+        "wallet": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+        "expectedLamports": "1635984",
+        "financialOutcome": "passed",
+        "signature": "2i5WpUaG4dz1QV2j3pXdz9bCoh73UVfxsQJbHRCyzjevpiUMEHq2iE81fDYJzZSqisLufdxERerT1FrG6RqWnQii",
+        "recipientCreditLamports": "1635984",
+        "apiOutcome": "claim-and-new-receipt-replay-passed",
+        "priorPaidClaimReplayPassed": true,
+        "newPaidClaimReplayPassed": true,
+        "finalizedAt": "2026-12-02T02:07:43.153Z"
+      },
+      {
+        "role": "referral-1",
+        "wallet": "7ngaVZdeipr6uZy2inh267PjZLLYFuAfsPoTRZixjJMk",
+        "expectedLamports": "19632",
+        "financialOutcome": "passed",
+        "signature": "41wA8GUuJfELswRs7meKjzFEHX1wZgUgtWt35YhkLXmosHL8KJvTb5q6GLH1Uk77AGVfvKwSUkFFS26v1RaRP5kf",
+        "recipientCreditLamports": "19632",
+        "apiOutcome": "claim-and-new-receipt-replay-passed",
+        "priorPaidClaimReplayPassed": true,
+        "newPaidClaimReplayPassed": true,
+        "finalizedAt": "2026-12-02T02:10:38.225Z"
+      },
+      {
+        "role": "referral-2",
+        "wallet": "9wFEV3bLscLqvXVYwXMyF5CaniccndLi4fGivSCuYs3R",
+        "expectedLamports": "8180",
+        "financialOutcome": "passed",
+        "signature": "5WpbhxGSyAQeCaqv5ztnVuJHCQ4oApbwWwMkUzVuUvN2wx3SDdcS583mVy1hGpmBXmsvtfYTpmiz66mn71ZHXn19",
+        "recipientCreditLamports": "8180",
+        "apiOutcome": "claim-and-new-receipt-replay-passed",
+        "priorPaidClaimReplayPassed": true,
+        "newPaidClaimReplayPassed": true,
+        "finalizedAt": "2026-12-02T02:11:52.134Z"
+      },
+      {
+        "role": "referral-3",
+        "wallet": "4yRRW1ikd1JaSzZFCngnx2ChuUHu1FRdRCTS6m5NN42v",
+        "expectedLamports": "4908",
+        "financialOutcome": "passed",
+        "signature": "5UxtK1qfHFmCeF82xFDV5QTLPZtwqBn1Njj2Vz6zeCoRkdrQiYFHU2rrH5FypGiJZzeav4q9XPokZmTaoAuFLakL",
+        "recipientCreditLamports": "4908",
+        "apiOutcome": "claim-request-timed-out-but-finalized-payment-reconciled",
+        "priorPaidClaimReplayPassed": true,
+        "newPaidClaimReplayPassed": false,
+        "finalizedAt": "2026-12-02T02:14:42.676Z"
+      }
+    ],
+    "referralReplayProbes": {
+      "startedAt": "2026-12-02T02:07:52.151Z",
+      "scope": "authenticated replay of already-paid referral claims only",
+      "cases": [
+        {
+          "level": 1,
+          "wallet": "7ngaVZdeipr6uZy2inh267PjZLLYFuAfsPoTRZixjJMk",
+          "steps": [
+            {
+              "phase": "prepare-session",
+              "status": 200,
+              "ms": 14264
+            },
+            {
+              "phase": "verify-session",
+              "status": 200,
+              "ms": 19526
+            },
+            {
+              "phase": "read-claims",
+              "status": 200,
+              "ms": 14793,
+              "claims": [
+                {
+                  "id": "4M7jKjqLTnN2fYZsyWFv4TXDbPb9CzGyxAMooezTcrwu23YjDQ9WoC4Lw9KYzpsdj1rP257fkMRwYW5xi7RZa7qa:1",
+                  "level": 1,
+                  "amount": 0.000001521,
+                  "amountLamports": "1521",
+                  "asset": "SOL",
+                  "status": "paid",
+                  "payoutSignature": "4pKrMwUTqjbB2q6Vs1o4tFeWePRC4aLgEgSsirTzDekhkUsEywcje5qLVaBG3ejycaPPHYXsZUdQ2bt2d7sf9tLh",
+                  "mint": "wVuV4nH9Rp3pBnhSmobo3BRp3nSW9mnoak3pfq3EaYc",
+                  "collectionSignature": "4M7jKjqLTnN2fYZsyWFv4TXDbPb9CzGyxAMooezTcrwu23YjDQ9WoC4Lw9KYzpsdj1rP257fkMRwYW5xi7RZa7qa"
+                },
+                {
+                  "id": "3W8PVZpTR8bqMYcQTxxvktLofoxqu7cWKZYT5VgLSfotxPZ6yQt5CitECg8RSHZiTpk22eZpCVjpt4wo88g8FKYs:1",
+                  "level": 1,
+                  "amountLamports": "1521",
+                  "asset": "SOL",
+                  "status": "claimable",
+                  "mint": "2GUQGEfrZj8Q6Y74A7RhFLJxxQxCeVrFjpbqqtJ96LLe",
+                  "collectionSignature": "3W8PVZpTR8bqMYcQTxxvktLofoxqu7cWKZYT5VgLSfotxPZ6yQt5CitECg8RSHZiTpk22eZpCVjpt4wo88g8FKYs"
+                },
+                {
+                  "id": "skePX19svW9x2zKs5bygHVnPPHVrCtg2Sj5WgdaKrzjz5fpLQVZ94dfG8gRs1955JrnbSSzp3L4ybmVodjhiz9J:1",
+                  "level": 1,
+                  "amountLamports": "19632",
+                  "asset": "SOL",
+                  "status": "claimable",
+                  "mint": "wVuV4nH9Rp3pBnhSmobo3BRp3nSW9mnoak3pfq3EaYc",
+                  "collectionSignature": "skePX19svW9x2zKs5bygHVnPPHVrCtg2Sj5WgdaKrzjz5fpLQVZ94dfG8gRs1955JrnbSSzp3L4ybmVodjhiz9J"
+                }
+              ]
+            }
+          ],
+          "phase": "replay-paid-claim",
+          "outcome": "blocked",
+          "error": {
+            "name": "TimeoutError",
+            "message": "Request exceeded 35 seconds"
+          }
+        },
+        {
+          "level": 2,
+          "wallet": "9wFEV3bLscLqvXVYwXMyF5CaniccndLi4fGivSCuYs3R",
+          "steps": [
+            {
+              "phase": "prepare-session",
+              "status": 408,
+              "ms": 10450
+            }
+          ],
+          "outcome": "blocked",
+          "error": {
+            "name": "AssertionError",
+            "message": "Expected values to be strictly equal:\n\n408 !== 200\n"
+          }
+        },
+        {
+          "level": 3,
+          "wallet": "4yRRW1ikd1JaSzZFCngnx2ChuUHu1FRdRCTS6m5NN42v",
+          "steps": [
+            {
+              "phase": "prepare-session",
+              "status": 200,
+              "ms": 9036
+            },
+            {
+              "phase": "verify-session",
+              "status": 200,
+              "ms": 317
+            },
+            {
+              "phase": "read-claims",
+              "status": 200,
+              "ms": 238,
+              "claims": [
+                {
+                  "id": "4M7jKjqLTnN2fYZsyWFv4TXDbPb9CzGyxAMooezTcrwu23YjDQ9WoC4Lw9KYzpsdj1rP257fkMRwYW5xi7RZa7qa:3",
+                  "level": 3,
+                  "amount": 3.8e-7,
+                  "amountLamports": "380",
+                  "asset": "SOL",
+                  "status": "paid",
+                  "payoutSignature": "56q2z4JnYLsHHhy8TC8YmQp8kK1QVeycxHqK4kJYUkmDXFjhZaEmoDXyQqxCG5MKwZxJQz4JUP98cFfdc5BKGs4V",
+                  "mint": "wVuV4nH9Rp3pBnhSmobo3BRp3nSW9mnoak3pfq3EaYc",
+                  "collectionSignature": "4M7jKjqLTnN2fYZsyWFv4TXDbPb9CzGyxAMooezTcrwu23YjDQ9WoC4Lw9KYzpsdj1rP257fkMRwYW5xi7RZa7qa"
+                },
+                {
+                  "id": "3W8PVZpTR8bqMYcQTxxvktLofoxqu7cWKZYT5VgLSfotxPZ6yQt5CitECg8RSHZiTpk22eZpCVjpt4wo88g8FKYs:3",
+                  "level": 3,
+                  "amountLamports": "380",
+                  "asset": "SOL",
+                  "status": "claimable",
+                  "mint": "2GUQGEfrZj8Q6Y74A7RhFLJxxQxCeVrFjpbqqtJ96LLe",
+                  "collectionSignature": "3W8PVZpTR8bqMYcQTxxvktLofoxqu7cWKZYT5VgLSfotxPZ6yQt5CitECg8RSHZiTpk22eZpCVjpt4wo88g8FKYs"
+                },
+                {
+                  "id": "skePX19svW9x2zKs5bygHVnPPHVrCtg2Sj5WgdaKrzjz5fpLQVZ94dfG8gRs1955JrnbSSzp3L4ybmVodjhiz9J:3",
+                  "level": 3,
+                  "amountLamports": "4908",
+                  "asset": "SOL",
+                  "status": "claimable",
+                  "mint": "wVuV4nH9Rp3pBnhSmobo3BRp3nSW9mnoak3pfq3EaYc",
+                  "collectionSignature": "skePX19svW9x2zKs5bygHVnPPHVrCtg2Sj5WgdaKrzjz5fpLQVZ94dfG8gRs1955JrnbSSzp3L4ybmVodjhiz9J"
+                }
+              ]
+            }
+          ],
+          "phase": "replay-paid-claim",
+          "outcome": "blocked",
+          "error": {
+            "name": "TimeoutError",
+            "message": "Request exceeded 35 seconds"
+          }
+        }
+      ],
+      "completedAt": "2026-12-02T02:10:10.878Z"
+    },
+    "holderRewards": {
+      "recordedPaidHolderCycles": 1,
+      "paidAmountLamports": "76079",
+      "scope": "Existing QA-paid cycle; recent unfunded or below-minimum periods carry forward."
+    },
+    "bonusHistory": {
+      "paidSources": 3,
+      "paidRecipientRecords": 6,
+      "source": "recheck-0.json",
+      "scope": "Two December 1 QA windows plus November 30 daily snapshot; this is not a successful December 1 normal daily bonus."
+    },
+    "airdrop": {
+      "preparedDrops": 15,
+      "completeDrops": 1,
+      "expiredIncompleteDrops": 14,
+      "allocations": 390,
+      "canonicalPaidAllocations": 186,
+      "missingAllocations": 204,
+      "latestSuccessfulMint": "9NKzb2dNCn8Ghdjvt2gAXPAovDsNV1vJXFYrzhYqT4nc",
+      "latestSuccessfulPaid": 26
+    },
+    "boundaries": {
+      "unauthenticatedCreatorClaimHttp": 401,
+      "personalWalletClaimsExecuted": 0
+    }
+  },
+  "issues": [
+    {
+      "id": "DNET-01",
+      "severity": "P1",
+      "state": "confirmed-blocker",
+      "area": "Daily bonus and daily referral bonus",
+      "finding": "December 1 daily snapshot/payout and December 2 live rankings are blocked by paired mint 2ufEtcM8hX8knuU35RVCpBL6tqUp4QcApkLcRa3fN4qa without finalized common USD price evidence. Dashboard reports 0 of 21 mints indexed and worker degraded.",
+      "evidence": [
+        "endpoint-3.json",
+        "recheck-0.json",
+        "remote-audit.json"
+      ],
+      "source": "server/daily-bonus-quote-gate.mjs:14",
+      "nextGate": "Reviewed finalized quote-to-USD evidence and successful completed-day snapshot plus exact recipient credits."
+    },
+    {
+      "id": "DNET-02",
+      "severity": "P2",
+      "state": "confirmed-intermittent-failure",
+      "area": "Public API and authenticated claim reliability",
+      "finding": "Observed public HTTP 520 on daily-bonus dashboard and paired fee activity, HTTP 408 preparing referral level-2 sign-in, an initial claim check over 100 seconds and referral replay probes over 35 seconds. All four newly requested QA payments eventually finalized. The level-3 new claim exceeded its 100-second HTTP deadline but later finalized for exactly 4,908 lamports; its post-payment replay was not attempted after the timeout. Origin-only session preparation returned HTTP 200 in 234 ms; this does not fully isolate the cause.",
+      "evidence": [
+        "claim-first-attempt.json",
+        "referral-replays.json",
+        "claim-execution.json",
+        "recipient-credits.json",
+        "remote-audit-final.json"
+      ],
+      "nextGate": "Repeat public claim/session checks with bounded responses and reconcile every submitted transaction before retry."
+    },
+    {
+      "id": "DNET-03",
+      "severity": "P1",
+      "state": "confirmed-historical-delivery-blocker",
+      "area": "Expired token airdrops",
+      "finding": "Of 15 prepared drops in the December 1 Bangkok launch cohort, only QOPKSA reached 26/26. Fourteen expired incomplete or never opened. Canonical payment accounts prove 186 of 390 allocations paid and 204 missing. Current release has one proven full completion; historical failures remain failed.",
+      "drops": [
+        {
+          "mint": "wVuV4nH9Rp3pBnhSmobo3BRp3nSW9mnoak3pfq3EaYc",
+          "symbol": "E162DI",
+          "paid": 0,
+          "total": 26,
+          "missingIndices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25
+          ],
+          "expiresAt": 1796091423
+        },
+        {
+          "mint": "BRMnhNCP4VpvrCnoqrtrD3gVnu14CqKH6F2Mudm7SSUP",
+          "symbol": "E22RCZ",
+          "paid": 0,
+          "total": 26,
+          "missingIndices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25
+          ],
+          "expiresAt": 1796092562
+        },
+        {
+          "mint": "3kDJF3eXQXv3oQEhHa2jLpskV6GtgXT37AzvrNTpfCbb",
+          "symbol": "E24OOU",
+          "paid": 0,
+          "total": 26,
+          "missingIndices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25
+          ],
+          "expiresAt": 1796093041
+        },
+        {
+          "mint": "2GUQGEfrZj8Q6Y74A7RhFLJxxQxCeVrFjpbqqtJ96LLe",
+          "symbol": "E2SJ6W",
+          "paid": 5,
+          "total": 26,
+          "missingIndices": [
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25
+          ],
+          "expiresAt": 1796094611
+        },
+        {
+          "mint": "4WE37CmdRc5D6vqKQuvn7tiwm2Cxn5Bop9Mg1mc7BjmE",
+          "symbol": "E1SYFT",
+          "paid": 10,
+          "total": 26,
+          "missingIndices": [
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25
+          ],
+          "expiresAt": 1796095195
+        },
+        {
+          "mint": "273eXUTfPnkkeuZJMhEyCLU37wyhDyMHxeT7ZBmWHVwA",
+          "symbol": "E4VYV5",
+          "paid": 13,
+          "total": 26,
+          "missingIndices": [
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25
+          ],
+          "expiresAt": 1796097532
+        },
+        {
+          "mint": "GbtqUpnu3KVkY3pbN8YvNNVinbhEUZsd6nR6E6Ubn74n",
+          "symbol": "C7NBY1",
+          "paid": 14,
+          "total": 26,
+          "missingIndices": [
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25
+          ],
+          "expiresAt": 1796100500
+        },
+        {
+          "mint": "9CUmcPCfDPQ3hzEeL7wypLCu9iSDKKuq8yUADP2TvhRy",
+          "symbol": "C84I78",
+          "paid": 19,
+          "total": 26,
+          "missingIndices": [
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25
+          ],
+          "expiresAt": 1796101316
+        },
+        {
+          "mint": "LB6rNw4sDAvb8CqbSywzncMWudNz4p3bYVjcmHEQx6N",
+          "symbol": "CANR8A",
+          "paid": 25,
+          "total": 26,
+          "missingIndices": [
+            6
+          ],
+          "expiresAt": 1796105568
+        },
+        {
+          "mint": "5N6CB7Jy48pQRbdLPcJziwD5jtLsqT3w7o6G8DhcAtY6",
+          "symbol": "QJHTNY",
+          "paid": 0,
+          "total": 26,
+          "missingIndices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25
+          ],
+          "expiresAt": 1796122680
+        },
+        {
+          "mint": "AMGDPboHyWbFRaXP6nzfugGmos7KJXb2McWWXA7VpJ5f",
+          "symbol": "QJJ2K5",
+          "paid": 16,
+          "total": 26,
+          "missingIndices": [
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25
+          ],
+          "expiresAt": 1796123924
+        },
+        {
+          "mint": "J4M4k3ujkdnAHLp9BkHyS6ELPRrZATvy3Hik4YuYc4Dx",
+          "symbol": "CDKRUN",
+          "paid": 18,
+          "total": 26,
+          "missingIndices": [
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25
+          ],
+          "expiresAt": 1796126006
+        },
+        {
+          "mint": "AQHBrTj4GqCgJ9yid9SXAjYi4FCiGrjGJ3PmGeJEwMGK",
+          "symbol": "QN5OG5",
+          "paid": 16,
+          "total": 26,
+          "missingIndices": [
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25
+          ],
+          "expiresAt": 1796126812
+        },
+        {
+          "mint": "8po6fTmjFUdZKFWs23vxfeA6bYFYeeaQF5Mjofe6iTCU",
+          "symbol": "QNL1MU",
+          "paid": 24,
+          "total": 26,
+          "missingIndices": [
+            24,
+            25
+          ],
+          "expiresAt": 1796128198
+        },
+        {
+          "mint": "9NKzb2dNCn8Ghdjvt2gAXPAovDsNV1vJXFYrzhYqT4nc",
+          "symbol": "QOPKSA",
+          "paid": 26,
+          "total": 26,
+          "missingIndices": [],
+          "expiresAt": 1796129820
+        }
+      ],
+      "nextGate": "A documented separate recovery/compensation decision for missed historical allocations; existing immutable claim deadlines cannot be extended."
+    },
+    {
+      "id": "DNET-04",
+      "severity": "P2",
+      "state": "confirmed-stale-state",
+      "area": "Airdrop execution journals",
+      "finding": "Four unsigned historical community execution rows remain preparing after their windows expired (E24OOU, E4VYV5, C84I78 and QJJ2K5). No assertion is made that they still reserve funds.",
+      "nextGate": "Reconcile unsigned expired journals into accurate terminal states without new post-expiry payouts."
+    },
+    {
+      "id": "DNET-05",
+      "severity": "P2",
+      "state": "confirmed-display-verification-failure",
+      "area": "Airdrop and holder directories",
+      "finding": "Freshly reloaded Airdrops page displayed Delivery unavailable and unavailable details for QOPKSA; holder section remained Checking holder rewards. A subsequent selected-mint reserve API read returned verified drop-closed, 26 recipients, and 29,999,999,999,991 claimed base units. Full /api/airdrops/reserves directory request exceeded 65 seconds, beyond the frontend 60-second deadline.",
+      "evidence": [
+        "details-0.json",
+        "details-2.json",
+        "reserves-directory.json"
+      ],
+      "nextGate": "Directory and expanded detail display verified completed/expired outcomes reliably after data loading and selected-mint retry."
+    },
+    {
+      "id": "DNET-06",
+      "severity": "P2",
+      "state": "confirmed-worker-degradation",
+      "area": "Bonus QA recovery",
+      "finding": "QA snapshot qa5m:2026-11-30T17:00:00Z@b6718b24253c keeps retrying a source already assigned to the paid 2026-11-30 snapshot. This source belongs to a token just outside the Bangkok launch cohort, but its stale retry degrades the shared current worker. No double payout was observed.",
+      "nextGate": "Reconcile the stale QA snapshot and retain the original once-only source assignment."
+    },
+    {
+      "id": "DNET-07",
+      "severity": "P2",
+      "state": "verification-gap",
+      "area": "Financial reconciliation",
+      "finding": "Public financial operations explicitly reports reconciliation unavailable because opening balance, complete verified inflow/outflow coverage and matching closing balance are absent from this projection. Finalized payout checks do not establish full ledger reconciliation. This is an acceptance evidence gap, not a finding of missing funds.",
+      "evidence": [
+        "recheck-1.json"
+      ],
+      "nextGate": "A complete balance-conserving reconciliation witness for the tested period."
+    },
+    {
+      "id": "DNET-08",
+      "severity": "P2",
+      "state": "acceptance-gap",
+      "area": "Genuine X authenticated HTTP replay",
+      "finding": "JohnTrand83 prior 202,878-lamport payout and financial-layer replay are recorded as verified. Current signature finality was rechecked, but the original receiving-wallet session is unavailable, so genuine authenticated HTTP replay remains untested.",
+      "nextGate": "Authenticated original X identity plus receiving wallet; repeat HTTP claim must return the same receipt and produce zero extra payment."
+    }
+  ],
+  "pendingAllocationsAtSnapshot": [
+    {
+      "kind": "referral",
+      "level": 1,
+      "mint": "2GUQGEfrZj8Q6Y74A7RhFLJxxQxCeVrFjpbqqtJ96LLe",
+      "source": "3W8PVZpTR8bqMYcQTxxvktLofoxqu7cWKZYT5VgLSfotxPZ6yQt5CitECg8RSHZiTpk22eZpCVjpt4wo88g8FKYs",
+      "amountLamports": "1521",
+      "note": "Allocation alone does not certify a frozen payable inviter; inspect the authenticated claims list."
+    },
+    {
+      "kind": "referral",
+      "level": 2,
+      "mint": "2GUQGEfrZj8Q6Y74A7RhFLJxxQxCeVrFjpbqqtJ96LLe",
+      "source": "3W8PVZpTR8bqMYcQTxxvktLofoxqu7cWKZYT5VgLSfotxPZ6yQt5CitECg8RSHZiTpk22eZpCVjpt4wo88g8FKYs",
+      "amountLamports": "633",
+      "note": "Allocation alone does not certify a frozen payable inviter; inspect the authenticated claims list."
+    },
+    {
+      "kind": "referral",
+      "level": 3,
+      "mint": "2GUQGEfrZj8Q6Y74A7RhFLJxxQxCeVrFjpbqqtJ96LLe",
+      "source": "3W8PVZpTR8bqMYcQTxxvktLofoxqu7cWKZYT5VgLSfotxPZ6yQt5CitECg8RSHZiTpk22eZpCVjpt4wo88g8FKYs",
+      "amountLamports": "380",
+      "note": "Allocation alone does not certify a frozen payable inviter; inspect the authenticated claims list."
+    }
+  ],
+  "normalGates": [
+    {
+      "symbols": [
+        "TEST3",
+        "TEST5"
+      ],
+      "finding": "No settled allocation or claim yet. Confirmed uncollected Pump balances are 57,353 and 353,650 lamports respectively; compare with the configured collection minimum. Absence of a payout here is not evidence of a failed claim."
+    },
+    {
+      "finding": "Holder pools below verified distribution minimum carry forward. Existing paid QA fixture does not certify every newly launched token."
+    },
+    {
+      "symbols": [
+        "TEST5",
+        "TEST3",
+        "E1W087",
+        "EIUHB8",
+        "EIQD8K"
+      ],
+      "finding": "No prepared community drop in the saved reward ledger. Do not count these as expired recipient-delivery failures."
+    }
+  ],
+  "cohort": [
+    {
+      "mint": "9sCiAoiT8kxjQ9AQCAmadGbeHQ3xaZjVhzbUxR1R7ssF",
+      "symbol": "TEST5",
+      "blockTime": 1796141149,
+      "airdrop": null
+    },
+    {
+      "mint": "9NKzb2dNCn8Ghdjvt2gAXPAovDsNV1vJXFYrzhYqT4nc",
+      "symbol": "QOPKSA",
+      "blockTime": 1796128801,
+      "airdrop": {
+        "mint": "9NKzb2dNCn8Ghdjvt2gAXPAovDsNV1vJXFYrzhYqT4nc",
+        "symbol": "QOPKSA",
+        "drop": "Fv55xoFtnfraPMmQBsm8TVdtVLWeQQ7NwpSchwRPAgqf",
+        "expectedRecipients": 26,
+        "journalPaidRecipients": 26,
+        "journalPaidBaseUnits": "29999999999991",
+        "frozenAllocationBaseUnits": "29999999999991",
+        "reservedBaseUnits": "30000000000000",
+        "onchainClaimedBaseUnits": "29999999999991",
+        "onchainExpiresAt": 1796129820,
+        "savedExpiresAt": 1796129820,
+        "rootMatches": true,
+        "journalSumMatchesChain": true,
+        "canonicalPaidRecipients": 26,
+        "canonicalPaidBaseUnits": "29999999999991",
+        "canonicalSumMatchesChain": true,
+        "expired": true,
+        "openingSignature": "5i1TL8CS7AubJCkhHCXAkfF7NwmsuxZR8Z1EBg6g6koPWK25hvvGBbQGZz5qbotHsb61mPsH2CXosUzLTSgCBmXh",
+        "missingIndices": [],
+        "unsignedPreparing": 0
+      }
+    },
+    {
+      "mint": "8po6fTmjFUdZKFWs23vxfeA6bYFYeeaQF5Mjofe6iTCU",
+      "symbol": "QNL1MU",
+      "blockTime": 1796126909,
+      "airdrop": {
+        "mint": "8po6fTmjFUdZKFWs23vxfeA6bYFYeeaQF5Mjofe6iTCU",
+        "symbol": "QNL1MU",
+        "drop": "Fp67BCQmYqujxLtHfZ2zGbQgNtNE7XbpdPZAzbVjZyYZ",
+        "expectedRecipients": 26,
+        "journalPaidRecipients": 24,
+        "journalPaidBaseUnits": "29999999939877",
+        "frozenAllocationBaseUnits": "29999999999991",
+        "reservedBaseUnits": "30000000000000",
+        "onchainClaimedBaseUnits": "29999999939877",
+        "onchainExpiresAt": 1796128198,
+        "savedExpiresAt": 1796128198,
+        "rootMatches": true,
+        "journalSumMatchesChain": true,
+        "canonicalPaidRecipients": 24,
+        "canonicalPaidBaseUnits": "29999999939877",
+        "canonicalSumMatchesChain": true,
+        "expired": true,
+        "openingSignature": "4Chr1BmDe4iom6hg31yBm8Q5WzzdZmxuQQ3EtSXVnCt6Cpiw4NH8cwy6vKo5prNwWtmzx1BXqud769PnSARxqZ4j",
+        "missingIndices": [
+          24,
+          25
+        ],
+        "unsignedPreparing": 0
+      }
+    },
+    {
+      "mint": "AQHBrTj4GqCgJ9yid9SXAjYi4FCiGrjGJ3PmGeJEwMGK",
+      "symbol": "QN5OG5",
+      "blockTime": 1796126196,
+      "airdrop": {
+        "mint": "AQHBrTj4GqCgJ9yid9SXAjYi4FCiGrjGJ3PmGeJEwMGK",
+        "symbol": "QN5OG5",
+        "drop": "J2i75vvQw3VCCYS2Z3jjwU9Jb8CExS6E4zAnwouFTbFT",
+        "expectedRecipients": 26,
+        "journalPaidRecipients": 16,
+        "journalPaidBaseUnits": "29999969356270",
+        "frozenAllocationBaseUnits": "29999999999991",
+        "reservedBaseUnits": "30000000000000",
+        "onchainClaimedBaseUnits": "29999969356270",
+        "onchainExpiresAt": 1796126812,
+        "savedExpiresAt": 1796126812,
+        "rootMatches": true,
+        "journalSumMatchesChain": true,
+        "canonicalPaidRecipients": 16,
+        "canonicalPaidBaseUnits": "29999969356270",
+        "canonicalSumMatchesChain": true,
+        "expired": true,
+        "openingSignature": "wjXkiYji2kASJyb9SrVaoArjPs9ca4vY6zKGnEBJrBNbG76Zd2rjiSKwkmdULzr3SiKySsSs9RBfT2Eg5Tqi8bs",
+        "missingIndices": [
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25
+        ],
+        "unsignedPreparing": 0
+      }
+    },
+    {
+      "mint": "AMGDPboHyWbFRaXP6nzfugGmos7KJXb2McWWXA7VpJ5f",
+      "symbol": "QJJ2K5",
+      "blockTime": 1796120100,
+      "airdrop": {
+        "mint": "AMGDPboHyWbFRaXP6nzfugGmos7KJXb2McWWXA7VpJ5f",
+        "symbol": "QJJ2K5",
+        "drop": "pMK7H4AAwHGsvDx3uBxdFwvSb7kiQgJ7a5JUH3UZxre",
+        "expectedRecipients": 26,
+        "journalPaidRecipients": 16,
+        "journalPaidBaseUnits": "29999969356270",
+        "frozenAllocationBaseUnits": "29999999999991",
+        "reservedBaseUnits": "30000000000000",
+        "onchainClaimedBaseUnits": "29999969356270",
+        "onchainExpiresAt": 1796123924,
+        "savedExpiresAt": 1796123924,
+        "rootMatches": true,
+        "journalSumMatchesChain": true,
+        "canonicalPaidRecipients": 16,
+        "canonicalPaidBaseUnits": "29999969356270",
+        "canonicalSumMatchesChain": true,
+        "expired": true,
+        "openingSignature": "4pjZSRve6w58kEXGAHdDiKFSu9mzJ2QGyJBdZTxEeRFV7gv7sUSfgzt9mvsgm3DGrP2Wafq2VkLErBTawwZemZDg",
+        "missingIndices": [
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25
+        ],
+        "unsignedPreparing": 1
+      }
+    },
+    {
+      "mint": "5N6CB7Jy48pQRbdLPcJziwD5jtLsqT3w7o6G8DhcAtY6",
+      "symbol": "QJHTNY",
+      "blockTime": 1796120041,
+      "airdrop": {
+        "mint": "5N6CB7Jy48pQRbdLPcJziwD5jtLsqT3w7o6G8DhcAtY6",
+        "symbol": "QJHTNY",
+        "drop": "H6wK7L1iQRDVfQVhPD4vDK3DMfD1S6tHebVyTd8qLV1h",
+        "expectedRecipients": 26,
+        "journalPaidRecipients": 0,
+        "journalPaidBaseUnits": "0",
+        "frozenAllocationBaseUnits": "29999999999991",
+        "reservedBaseUnits": "30000000000000",
+        "onchainClaimedBaseUnits": null,
+        "onchainExpiresAt": null,
+        "savedExpiresAt": 1796122680,
+        "rootMatches": null,
+        "journalSumMatchesChain": false,
+        "canonicalPaidRecipients": 0,
+        "canonicalPaidBaseUnits": "0",
+        "canonicalSumMatchesChain": false,
+        "expired": true,
+        "openingSignature": null,
+        "missingIndices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25
+        ],
+        "unsignedPreparing": 0
+      }
+    },
+    {
+      "mint": "33NPS7SsXjrY81c3dmKj1y8PFPtNLr3foCnZ3kJJFZzf",
+      "symbol": "TEST3",
+      "blockTime": 1796113700,
+      "airdrop": null
+    },
+    {
+      "mint": "J4M4k3ujkdnAHLp9BkHyS6ELPRrZATvy3Hik4YuYc4Dx",
+      "symbol": "CDKRUN",
+      "blockTime": 1796110102,
+      "airdrop": {
+        "mint": "J4M4k3ujkdnAHLp9BkHyS6ELPRrZATvy3Hik4YuYc4Dx",
+        "symbol": "CDKRUN",
+        "drop": "CczbJx7JzG6NuNZJmM3FVKtVt1cYu2F8paVWymNGqVsV",
+        "expectedRecipients": 26,
+        "journalPaidRecipients": 18,
+        "journalPaidBaseUnits": "29999969424719",
+        "frozenAllocationBaseUnits": "29999999999991",
+        "reservedBaseUnits": "30000000000000",
+        "onchainClaimedBaseUnits": "29999969424719",
+        "onchainExpiresAt": 1796126006,
+        "savedExpiresAt": 1796126006,
+        "rootMatches": true,
+        "journalSumMatchesChain": true,
+        "canonicalPaidRecipients": 18,
+        "canonicalPaidBaseUnits": "29999969424719",
+        "canonicalSumMatchesChain": true,
+        "expired": true,
+        "openingSignature": "2dEED4yrufberP1UVmGBL3VbXH18YAwgPXrF4M6qaLazDQvPc1bpQcZMvaGyJfzmEDW3Nsf5rvYWGdKG9TcqPv4R",
+        "missingIndices": [
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25
+        ],
+        "unsignedPreparing": 0
+      }
+    },
+    {
+      "mint": "LB6rNw4sDAvb8CqbSywzncMWudNz4p3bYVjcmHEQx6N",
+      "symbol": "CANR8A",
+      "blockTime": 1796105199,
+      "airdrop": {
+        "mint": "LB6rNw4sDAvb8CqbSywzncMWudNz4p3bYVjcmHEQx6N",
+        "symbol": "CANR8A",
+        "drop": "7dRPPWY9UMbNLtRpv3EkCpwUPtMNYQBwbYSq6VTGx6Jq",
+        "expectedRecipients": 26,
+        "journalPaidRecipients": 25,
+        "journalPaidBaseUnits": "29999999962242",
+        "frozenAllocationBaseUnits": "29999999999991",
+        "reservedBaseUnits": "30000000000000",
+        "onchainClaimedBaseUnits": "29999999962242",
+        "onchainExpiresAt": 1796105568,
+        "savedExpiresAt": 1796105568,
+        "rootMatches": true,
+        "journalSumMatchesChain": true,
+        "canonicalPaidRecipients": 25,
+        "canonicalPaidBaseUnits": "29999999962242",
+        "canonicalSumMatchesChain": true,
+        "expired": true,
+        "openingSignature": "2Qa3NKyJ9Ei6sRc4rtQaEhgeRCE1SPgUCe3rxKf84xsCd8FcBcqzcgUCVei9HbtbU7kGNUUizXYPjKeSoWnDTe3x",
+        "missingIndices": [
+          6
+        ],
+        "unsignedPreparing": 0
+      }
+    },
+    {
+      "mint": "273eXUTfPnkkeuZJMhEyCLU37wyhDyMHxeT7ZBmWHVwA",
+      "symbol": "E4VYV5",
+      "blockTime": 1796095529,
+      "airdrop": {
+        "mint": "273eXUTfPnkkeuZJMhEyCLU37wyhDyMHxeT7ZBmWHVwA",
+        "symbol": "E4VYV5",
+        "drop": "7koLYmpSSawJ6t95aT7FX3bLc2NWbhfvNWpb8QtrNcHV",
+        "expectedRecipients": 26,
+        "journalPaidRecipients": 13,
+        "journalPaidBaseUnits": "967140809",
+        "frozenAllocationBaseUnits": "29999999999991",
+        "reservedBaseUnits": "30000000000000",
+        "onchainClaimedBaseUnits": "967140809",
+        "onchainExpiresAt": 1796097532,
+        "savedExpiresAt": 1796097532,
+        "rootMatches": true,
+        "journalSumMatchesChain": true,
+        "canonicalPaidRecipients": 13,
+        "canonicalPaidBaseUnits": "967140809",
+        "canonicalSumMatchesChain": true,
+        "expired": true,
+        "openingSignature": "4zA2Gu4hTjm1dBYgB9sH2dR3wBHrcJLbHwcxN6aKaW1bzpLL5y1iw6HM394uczvXx7PwzTJTxch9M64fMyujAbHH",
+        "missingIndices": [
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25
+        ],
+        "unsignedPreparing": 1
+      }
+    },
+    {
+      "mint": "2GUQGEfrZj8Q6Y74A7RhFLJxxQxCeVrFjpbqqtJ96LLe",
+      "symbol": "E2SJ6W",
+      "blockTime": 1796092007,
+      "airdrop": {
+        "mint": "2GUQGEfrZj8Q6Y74A7RhFLJxxQxCeVrFjpbqqtJ96LLe",
+        "symbol": "E2SJ6W",
+        "drop": "HJCaxYgykTrMhrZrcjeZYhDigSRsaxUMFHjNuNB1T6Cx",
+        "expectedRecipients": 26,
+        "journalPaidRecipients": 4,
+        "journalPaidBaseUnits": "880235",
+        "frozenAllocationBaseUnits": "29999999999991",
+        "reservedBaseUnits": "30000000000000",
+        "onchainClaimedBaseUnits": "907199896",
+        "onchainExpiresAt": 1796094611,
+        "savedExpiresAt": 1796094611,
+        "rootMatches": true,
+        "journalSumMatchesChain": false,
+        "canonicalPaidRecipients": 5,
+        "canonicalPaidBaseUnits": "907199896",
+        "canonicalSumMatchesChain": true,
+        "expired": true,
+        "openingSignature": "39yVs1mRY59Ri668jxWVcs3YLwxgX64gdgDFECNtTBQ7nTet85MAr1CWr4DK8rsg5ZtHxMVQqyKAjzF25ytAFq8N",
+        "missingIndices": [
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25
+        ],
+        "unsignedPreparing": 0
+      }
+    },
+    {
+      "mint": "2ufEtcM8hX8knuU35RVCpBL6tqUp4QcApkLcRa3fN4qa",
+      "symbol": "E1W087",
+      "blockTime": 1796090495,
+      "airdrop": null
+    },
+    {
+      "mint": "3kDJF3eXQXv3oQEhHa2jLpskV6GtgXT37AzvrNTpfCbb",
+      "symbol": "E24OOU",
+      "blockTime": 1796090908,
+      "airdrop": {
+        "mint": "3kDJF3eXQXv3oQEhHa2jLpskV6GtgXT37AzvrNTpfCbb",
+        "symbol": "E24OOU",
+        "drop": "4ivYGQkXi6QUcRvqbA7xWQLWX8PukTCqUsawtYZrxmqX",
+        "expectedRecipients": 26,
+        "journalPaidRecipients": 0,
+        "journalPaidBaseUnits": "0",
+        "frozenAllocationBaseUnits": "29999999999991",
+        "reservedBaseUnits": "30000000000000",
+        "onchainClaimedBaseUnits": null,
+        "onchainExpiresAt": null,
+        "savedExpiresAt": 1796093041,
+        "rootMatches": null,
+        "journalSumMatchesChain": false,
+        "canonicalPaidRecipients": 0,
+        "canonicalPaidBaseUnits": "0",
+        "canonicalSumMatchesChain": false,
+        "expired": true,
+        "openingSignature": null,
+        "missingIndices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25
+        ],
+        "unsignedPreparing": 1
+      }
+    },
+    {
+      "mint": "4WE37CmdRc5D6vqKQuvn7tiwm2Cxn5Bop9Mg1mc7BjmE",
+      "symbol": "E1SYFT",
+      "blockTime": 1796090348,
+      "airdrop": {
+        "mint": "4WE37CmdRc5D6vqKQuvn7tiwm2Cxn5Bop9Mg1mc7BjmE",
+        "symbol": "E1SYFT",
+        "drop": "B5RsRxUyiRuD4jDhVLiAJCGCbgnmVnjDsNEFVZaCJ1nm",
+        "expectedRecipients": 26,
+        "journalPaidRecipients": 10,
+        "journalPaidBaseUnits": "31119814",
+        "frozenAllocationBaseUnits": "29999999999991",
+        "reservedBaseUnits": "30000000000000",
+        "onchainClaimedBaseUnits": "31119814",
+        "onchainExpiresAt": 1796095195,
+        "savedExpiresAt": 1796095195,
+        "rootMatches": true,
+        "journalSumMatchesChain": true,
+        "canonicalPaidRecipients": 10,
+        "canonicalPaidBaseUnits": "31119814",
+        "canonicalSumMatchesChain": true,
+        "expired": true,
+        "openingSignature": "4cE95tvmr9NaB9FRYNXvgj9JniMVmfLeoUHRhcqYNLRATFMQjt3ffjFutjFfTmntfmqcsq1RG6VaodQSehMkqqqq",
+        "missingIndices": [
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25
+        ],
+        "unsignedPreparing": 0
+      }
+    },
+    {
+      "mint": "8HrZpe6mwyewhATdNUs9HS9eHHfZ9a5WJaBVLzaeY78C",
+      "symbol": "EIUHB8",
+      "blockTime": 1796058528,
+      "airdrop": null
+    },
+    {
+      "mint": "9CUmcPCfDPQ3hzEeL7wypLCu9iSDKKuq8yUADP2TvhRy",
+      "symbol": "C84I78",
+      "blockTime": 1796100963,
+      "airdrop": {
+        "mint": "9CUmcPCfDPQ3hzEeL7wypLCu9iSDKKuq8yUADP2TvhRy",
+        "symbol": "C84I78",
+        "drop": "E2wd3sF2Mah536Ltrn9XJEtqYfSS3gmJ3LtYnR7X5f2J",
+        "expectedRecipients": 26,
+        "journalPaidRecipients": 19,
+        "journalPaidBaseUnits": "29999970227835",
+        "frozenAllocationBaseUnits": "29999999999991",
+        "reservedBaseUnits": "30000000000000",
+        "onchainClaimedBaseUnits": "29999970227835",
+        "onchainExpiresAt": 1796101316,
+        "savedExpiresAt": 1796101316,
+        "rootMatches": true,
+        "journalSumMatchesChain": true,
+        "canonicalPaidRecipients": 19,
+        "canonicalPaidBaseUnits": "29999970227835",
+        "canonicalSumMatchesChain": true,
+        "expired": true,
+        "openingSignature": "3syU3JC5oaW6M2T7JcHkwhV3YbBbDpGaScWao7XN3PGzcabDmu4vD6Dk3E1tPhEQ4oK3EJ6mRwgfRUyamcweEqZo",
+        "missingIndices": [
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25
+        ],
+        "unsignedPreparing": 1
+      }
+    },
+    {
+      "mint": "BRMnhNCP4VpvrCnoqrtrD3gVnu14CqKH6F2Mudm7SSUP",
+      "symbol": "E22RCZ",
+      "blockTime": 1796090814,
+      "airdrop": {
+        "mint": "BRMnhNCP4VpvrCnoqrtrD3gVnu14CqKH6F2Mudm7SSUP",
+        "symbol": "E22RCZ",
+        "drop": "7z9J7Je4eTB6JzmdKP66sFyVLynSXqPcm7hPNiXobEPQ",
+        "expectedRecipients": 26,
+        "journalPaidRecipients": 0,
+        "journalPaidBaseUnits": "0",
+        "frozenAllocationBaseUnits": "29999999999991",
+        "reservedBaseUnits": "30000000000000",
+        "onchainClaimedBaseUnits": "0",
+        "onchainExpiresAt": 1796092562,
+        "savedExpiresAt": 1796092562,
+        "rootMatches": true,
+        "journalSumMatchesChain": true,
+        "canonicalPaidRecipients": 0,
+        "canonicalPaidBaseUnits": "0",
+        "canonicalSumMatchesChain": true,
+        "expired": true,
+        "openingSignature": "3U2B3nmy6HEnZFTSbht6uD2SXkmUC3VEG6B5jjKzi2scFTpBiZ33cR5WhnbyzX2dDA9A7sRWPmrcgQ6ivbnA4w2N",
+        "missingIndices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25
+        ],
+        "unsignedPreparing": 0
+      }
+    },
+    {
+      "mint": "GVxZ6jLr7dn4xT7MrVmXCPXrC69ZoVHw32EgRdtkdy4q",
+      "symbol": "EIQD8K",
+      "blockTime": 1796058322,
+      "airdrop": null
+    },
+    {
+      "mint": "GbtqUpnu3KVkY3pbN8YvNNVinbhEUZsd6nR6E6Ubn74n",
+      "symbol": "C7NBY1",
+      "blockTime": 1796100154,
+      "airdrop": {
+        "mint": "GbtqUpnu3KVkY3pbN8YvNNVinbhEUZsd6nR6E6Ubn74n",
+        "symbol": "C7NBY1",
+        "drop": "9DNHMMJvXPPh9pbPcUv85FxDjJR93vZ6mUKKTcVCFe9D",
+        "expectedRecipients": 26,
+        "journalPaidRecipients": 14,
+        "journalPaidBaseUnits": "971855559",
+        "frozenAllocationBaseUnits": "29999999999991",
+        "reservedBaseUnits": "30000000000000",
+        "onchainClaimedBaseUnits": "971855559",
+        "onchainExpiresAt": 1796100500,
+        "savedExpiresAt": 1796100500,
+        "rootMatches": true,
+        "journalSumMatchesChain": true,
+        "canonicalPaidRecipients": 14,
+        "canonicalPaidBaseUnits": "971855559",
+        "canonicalSumMatchesChain": true,
+        "expired": true,
+        "openingSignature": "5gM6bv81gqwLx14tb8MXgRmLkWSFyP22oVrMmx5KwCwjiJSszx5deUk8fLo7HGaKdrsCAYhxy6wG1KDyGqKDAyw3",
+        "missingIndices": [
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25
+        ],
+        "unsignedPreparing": 0
+      }
+    },
+    {
+      "mint": "wVuV4nH9Rp3pBnhSmobo3BRp3nSW9mnoak3pfq3EaYc",
+      "symbol": "E162DI",
+      "blockTime": 1796089283,
+      "airdrop": {
+        "mint": "wVuV4nH9Rp3pBnhSmobo3BRp3nSW9mnoak3pfq3EaYc",
+        "symbol": "E162DI",
+        "drop": "59tCB4mrJdCPJgnrhWmus6PvS4ipgMFztKgdMo8NZ8p6",
+        "expectedRecipients": 26,
+        "journalPaidRecipients": 0,
+        "journalPaidBaseUnits": "0",
+        "frozenAllocationBaseUnits": "29999999999991",
+        "reservedBaseUnits": "30000000000000",
+        "onchainClaimedBaseUnits": null,
+        "onchainExpiresAt": null,
+        "savedExpiresAt": 1796091423,
+        "rootMatches": null,
+        "journalSumMatchesChain": false,
+        "canonicalPaidRecipients": 0,
+        "canonicalPaidBaseUnits": "0",
+        "canonicalSumMatchesChain": false,
+        "expired": true,
+        "openingSignature": null,
+        "missingIndices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25
+        ],
+        "unsignedPreparing": 0
+      }
+    }
+  ],
+  "limits": [
+    "Functional review only; no CSS changes or responsive style certification.",
+    "Historical transaction statuses and canonical payment accounts were freshly checked; not every historical transaction delta was independently reloaded.",
+    "No new launches, trades, migrations, deployment or Mainnet changes.",
+    "CCE tools and executable were unavailable; navigation used targeted repository reads. No source changes requiring index refresh."
+  ],
+  "evidenceDirectory": "tmp/claims-review-2026-12-02/"
+}

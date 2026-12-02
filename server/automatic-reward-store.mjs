@@ -145,7 +145,7 @@ export function createAutomaticRewardStore(path) {
       attempt:hasAttempt?structuredClone(attempts[leaf.recipient]):undefined};
   }),
   async hasPublishedFile(){try{await lstat(path);return true;}catch(error){if(error.code==='ENOENT')return false;throw error;}},
-  readFinancialSnapshot:()=>project(['version','programs','schedules','rewardPools','dailyBonusSnapshots']),
+  readFinancialSnapshot:()=>project(['version','programs','schedules','rewardPools','dailyBonusSnapshots','financialReconciliation']),
   readStatusSnapshot:()=>project(['serviceStatus','schedules']),
   readAutomationSnapshot:()=>project(['serviceStatus','schedules','communityClaimIndex','communityDrops','buybackWorkerHeartbeat']),
   readWorkerHealth:()=>project(['serviceStatus','dailyBonusServiceStatus','buybackWorkerHeartbeat']),

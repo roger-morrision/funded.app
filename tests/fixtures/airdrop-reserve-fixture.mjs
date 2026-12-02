@@ -40,7 +40,7 @@ export async function mustComplete(promise) {
   })]); } finally { clearTimeout(timer); }
 }
 
-export function reserveFixture({rows = 2, variant = 'funded'} = {}) {
+export function reserveFixture({rows = 2, variant = 'funded', reserveReadTimeoutMs} = {}) {
   const f = {variant, connections:0, storeReads:0, counts:{}, active:0, peak:0, events:[], gates:new Map()};
   const identities = Array.from({length:rows}, (_, index) => {
     const mint = key(50 + index), vault = rewardAddresses({programId:program, authority, mint}).vault;
@@ -106,8 +106,9 @@ export function reserveFixture({rows = 2, variant = 'funded'} = {}) {
       return value;
     } finally { f.active--; }
   }
-  f.connection = () => {
+  f.connection = (_url, options) => {
     const id = f.connections++;
+    (f.connectionOptions ||= new Map()).set(id, options);
     return {
       getGenesisHash:() => invoke(id, 'getGenesisHash', [], () => f.variant === 'wrong-genesis' ? 'wrong-genesis' : DEVNET_GENESIS_HASH),
       getAccountInfo:(...args) => invoke(id, 'getAccountInfo', args, () => account(...args)),
@@ -130,7 +131,7 @@ export function reserveFixture({rows = 2, variant = 'funded'} = {}) {
     update:async update => update(f.state), chargeRpcRate:async () => true};
   const {handle} = createAirdropsRoutes({solanaCluster:'devnet', solanaRpcUrl:'https://rpc.fixture.invalid', store,
     automaticRewardStore:{read:async () => ({})}, fundedTokenMint:key(20).toBase58(),
-    makeReserveConnection:f.connection, v3AuthorityKeypair:() => ({publicKey:authority}),
+    makeReserveConnection:f.connection, reserveReadTimeoutMs, v3AuthorityKeypair:() => ({publicKey:authority}),
     clientKey:() => 'fixture-client', body:async req => req.input,
     respond:(res, status, data) => Object.assign(res, {status, data})});
   f.request = async (mint = null) => {

@@ -10,6 +10,27 @@ const BUCKET='communityExecutions',RESERVE=3000000000n;
 const snapshot=value=>structuredClone(value);
 // Margin beyond lastValidBlockHeight before a missing receipt counts as final.
 export const UNLANDED_MARGIN_BLOCKS=150;
+// Never retire a signed/ambiguous attempt on wall-clock expiry. Only durable
+// unsigned preparation can be closed without a chain receipt.
+export async function retireExpiredUnsignedCommunityExecutions({store,record,now=Date.now}){
+  const at=now();
+  if(!Number.isSafeInteger(record?.manifest?.expiresAt)||Math.floor(at/1000)<record.manifest.expiresAt)return;
+  const actions=new Set(['open',...(record.manifest.leaves||[]).map(leaf=>leaf.recipient)]);
+  const retire=state=>{
+    for(const action of actions){
+      const row=state[BUCKET]?.[`community:${record.mint}:${action}`];
+      if(!row||row.signature||row.signedTransaction||!['preparing','preparation-cancelled'].includes(row.status))continue;
+      const intent=row.intent;
+      if(row.intentHash!==allocationAuditHash(intent)||intent?.cluster!=='devnet'
+        ||intent.mint!==record.mint||intent.programId!==record.programId||intent.authority!==record.authority
+        ||intent.root!==record.manifest.root||intent.snapshotHash!==record.manifest.snapshotHash||intent.action!==action)
+        throw Error('Expired community execution differs from its immutable manifest.');
+      releaseCommunityReservation(state,row,{unlanded:true,at});
+      row.status='expired-unsigned';row.leaseUntil=0;row.expiredAt=new Date(at).toISOString();
+    }
+  };
+  await store.update(retire);
+}
 async function unlandable(connection,row){
   if(!Number.isSafeInteger(row.lastValidBlockHeight)||row.lastValidBlockHeight<1)return false;
   const height=await connection.getBlockHeight('finalized');
@@ -118,7 +139,7 @@ export async function executeCommunityJournal({store,connection,key,intent,autho
     const signedTransaction=Buffer.from(tx.serialize()).toString('base64'),signature=bs58.encode(tx.signatures[0]);
     const saved=await store.update(state=>{
       const active=state[BUCKET]?.[key];
-      if(active?.signature||active?.token!==token||active?.intentHash!==intentHash||active.leaseUntil<=now()
+      if(deadlinePassed()||active?.signature||active?.token!==token||active?.intentHash!==intentHash||active.leaseUntil<=now()
         ||active.debitReservation?.token!==token)return null;
       return state[BUCKET][key]={...active,status:'verification-pending',signature,signedTransaction,
         ...(built.evidence===undefined?{}:{evidence:snapshot(built.evidence),evidenceHash:allocationAuditHash(built.evidence)}),

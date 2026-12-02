@@ -5,6 +5,7 @@ import {createCommunityAutoDelivery} from './community-auto-delivery.mjs';
 import {findRecentCommunityMigration,createMigrationCandidateReader} from './community-migration-discovery.mjs';
 import {rpcQuotaExhausted,retryableRpcError,rpcWorkerWaitMs} from '../rpc-retry.js';
 import {createCommunityReceiptCache} from './community-receipt-cache.mjs';
+import {retireExpiredUnsignedCommunityExecutions} from './community-execution-journal.mjs';
 
 const unavailableRpc=error=>rpcQuotaExhausted(error)||retryableRpcError(error)
   ||/\b50[0234]\b|fetch failed|upstream is unavailable|operation was aborted|timeout/i.test(String(error?.message||error));
@@ -95,6 +96,10 @@ export function createCommunityDeliveryRuntime({store,automaticRewardStore,solan
         if(stopped)break;
         try{
           const saved=ledger.communityDrops?.[launch.mint];
+          if(!preparationOnly&&expired(saved,now())&&['open',...saved.manifest.leaves.map(leaf=>leaf.recipient)].some(action=>{
+            const row=app.communityExecutions?.[`community:${launch.mint}:${action}`];
+            return row&&!row.signature&&!row.signedTransaction&&['preparing','preparation-cancelled'].includes(row.status);
+          }))await retireExpiredUnsignedCommunityExecutions({store,record:saved,now});
           if(!preparationOnly&&!saved){waiting++;continue;}
           const attempt=action=>app.communityExecutions?.[`community:${launch.mint}:${action}`];
           const fundingSignature=app.communityReserveReceipts?.[launch.mint]?.signature||configured[launch.mint];

@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-12-02T02:54:47.485Z",
+  "branch": "codex/devnet-claim-remediation",
+  "baseRevision": "a742bd085f5fe192fb58851e55000d5d77e3bbd3",
+  "deploymentStatus": "candidate-verified-not-yet-deployed",
+  "security": {
+    "tests": 485,
+    "passed": 485,
+    "required": 461,
+    "errors": []
+  },
+  "browserRegressions": {
+    "passed": 10,
+    "failed": 0
+  },
+  "build": "passed",
+  "sourceSize": "passed",
+  "cssBudget": "passed",
+  "independentReview": "No remaining actionable P1/P2 after bounded-progress, automation initialization and signing deadline fixes.",
+  "codeFixes": [
+    "DNET01 supported SOL/USDC finalized USD ranks, stable resumable bounded provisional history and cancellation",
+    "DNET02 bounded exact receipt recovery,202 pending, durable separate automation setup, bounded signing, ownership and ambiguity guards",
+    "DNET04 expired unsigned journals retire without changing original financial intents or signed ambiguity",
+    "DNET05 bounded partial reserve directory, selected-scope recovery, aborted late reads",
+    "DNET06 daily/QA queue isolation and conflicting snapshot quarantine",
+    "DNET07 trusted scoped SOL vault witness and cached registry/freshness validation"
+  ],
+  "liveGates": [
+    "Deploy reviewed image and privately mount historical USD price RPC",
+    "Observe daily bonus and current rankings complete, preserving assigned sources",
+    "Verify all four already-paid QA claims return original receipts without new sends",
+    "Verify retired unsigned journals and partial directory in current runtime"
+  ],
+  "historicalRecovery": {
+    "status": "decision-and-original-evidence-review-required",
+    "missingAllocations": 204,
+    "proposal": "docs/evidence/devnet-community-recovery-proposal-2026-12-02.json",
+    "executionAuthorized": false,
+    "originalDeadlinesPreserved": true
+  },
+  "genuineXReplay": {
+    "status": "original-receiving-wallet-session-required",
+    "wallet": "CZSLsFEzBCEDtdh17s9UfUKpupD6u5BMxQex8aKJdHu6"
+  },
+  "reconciliation": {
+    "artifact": "docs/evidence/devnet-sol-vault-reconciliation-2026-12-02.json",
+    "verifiedAccounts": 207,
+    "scope": "registered-launch-window-sol-vaults",
+    "excluded": [
+      "token-assets",
+      "recipient-wallets",
+      "fee-payers",
+      "unregistered-policies"
+    ],
+    "aggregateUnavailableAcrossDifferentBanks": true
+  },
+  "tooling": {
+    "cceIndex": "unavailable",
+    "cceSavings": "unavailable"
+  },
+  "additionalCheck": {
+    "test": "tests/security/production-conversion-runtime.test.mjs",
+    "status": "blocked-by-missing-offline-mainnet-sell-capture",
+    "missing": "missing-required-public-sell-capture",
+    "requiredSecurityGate": "passed"
+  }
+}

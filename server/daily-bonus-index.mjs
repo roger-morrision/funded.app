@@ -12,6 +12,7 @@ import { dailyBonusSettlementReferences, finalizedBonusSettlementSources } from 
 import {deriveAgencyPolicyV3} from '../agency-mint-router-v3.js';
 import {BONUS_EVIDENCE_COVERAGE_VERSION} from './daily-bonus-evidence-version.mjs';
 import {assertSolQuotedBonusLaunches} from './daily-bonus-quote-gate.mjs';
+import {provisionalBonusWindow} from './daily-bonus-schedule.mjs';
 
 const signature = /^[1-9A-HJ-NP-Za-km-z]{64,88}$/;
 const launchFingerprint = row => bonusHash({ mint:row.mint, creator:row.creatorWallet,
@@ -20,12 +21,14 @@ const launchFingerprint = row => bonusHash({ mint:row.mint, creator:row.creatorW
 // Checkpoints survive restarts. Work limits bound each tick, never the UTC day's coverage.
 export function createDailyBonusEvidenceIndex({ rewardStore, pageSize = 100,
   pagesPerTick = 64, transactionsPerTick = 128, verifyCollection = verifyV3PumpCollection,
-  loadSettlement = loadFinalizedV3Settlement, decodeTrade = dailyBonusTradeRows, completeReceipt }) {
+  loadSettlement = loadFinalizedV3Settlement, decodeTrade = dailyBonusTradeRows, completeReceipt,
+  verifyQuotes=assertSolQuotedBonusLaunches }) {
   const running = new Map();
-  async function read({ connection, state, programId, day, now, qaMints, cluster='devnet', eligibilityBasis='collection-time-v1' }) {
+  async function read({ connection, state, programId, day, now, qaMints, cluster='devnet', eligibilityBasis='collection-time-v1', provisional=false, window:liveWindow }) {
     if(!['collection-time-v1','settlement-time-v1'].includes(eligibilityBasis))throw new Error('Unknown bonus eligibility basis.');
     const settlementTime=eligibilityBasis==='settlement-time-v1',indexBucket=settlementTime?'dailyBonusSettlementIndexes':'dailyBonusIndexes';
-    const window = dailyBonusWindow(day, now);
+    const window = provisional ? provisionalBonusWindow(day,now,liveWindow) : dailyBonusWindow(day, now);
+    if(provisional && !rewardStore.provisionalOnly)throw new Error('Live bonus evidence requires an isolated provisional index.');
     await assertBonusRpc(connection,cluster,{window});
     const finalizedSlot = await connection.getSlot('finalized');
     const finalizedTime = await connection.getBlockTime(finalizedSlot);
@@ -50,7 +53,7 @@ export function createDailyBonusEvidenceIndex({ rewardStore, pageSize = 100,
       && (!window.qa || qaMints === '*' || qaMints?.includes(row.mint))
       && Number.isSafeInteger(row.createdTimestamp) && row.createdTimestamp < window.end)
       .sort((a,b) => a.mint.localeCompare(b.mint));
-    await assertSolQuotedBonusLaunches({ connection, launches });
+    await verifyQuotes({ connection, launches });
     const byMint = new Map(launches.map(row => [row.mint,row]));
     for (const mint of Object.keys(job.mints)) if (!byMint.has(mint))
       throw new Error('An indexed daily bonus launch disappeared; reconcile its evidence.');
@@ -80,7 +83,7 @@ export function createDailyBonusEvidenceIndex({ rewardStore, pageSize = 100,
         ledger[indexBucket][day] = structuredClone(job);
       });
     };
-    for (const route of Object.values(job.routes)) {
+    try{for (const route of Object.values(job.routes)) {
       while (!route.complete && transactions < transactionsPerTick) {
         if (!route.pending.length) {
           if (pages >= pagesPerTick) break;
@@ -147,6 +150,7 @@ export function createDailyBonusEvidenceIndex({ rewardStore, pageSize = 100,
         }
       }
     }
+    }catch(error){await persist();throw error;}
     const progress = { routes:Object.keys(job.routes).length,
       completedRoutes:Object.values(job.routes).filter(row => row.complete).length,
       indexedTrades:Object.keys(job.trades).length, indexedCollections:Object.keys(job.collections).length };

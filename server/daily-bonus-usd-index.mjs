@@ -11,6 +11,8 @@ import { verifyStoredPairedBonusConversion } from './daily-bonus-paired-conversi
 import { verifyStoredPairedBonusSettlement } from './daily-bonus-paired-settlement.mjs';
 import { deriveAgencyPolicyV3 } from '../mint-router-v3-token.js';
 import { deriveMintAutomationV3, verifyMintAutomationV3 } from '../mint-automation-v3.js';
+import {provisionalBonusWindow} from './daily-bonus-schedule.mjs';
+import {abortableBonusReads} from './daily-bonus-read-scope.mjs';
 
 const compare=(a,b)=>a===b?0:a<b?-1:1;
 
@@ -27,34 +29,47 @@ async function pairedReferrer({connection,programId,launch}) {
   return recipients[1].equals(PublicKey.default)?null:recipients[1].toBase58();
 }
 
-async function pairedTrades({connection,launch,quoteMint,window,cluster,score,limitPages=20}) {
+async function pairedTrades({connection,launch,quoteMint,window,cluster,score,limitPages=20,
+  checkpoint={rows:[],routes:{}},pagesPerTick=Infinity,transactionsPerTick=Infinity}) {
   const mint=new PublicKey(launch.mint),pool=canonicalPumpPoolPda(mint,quoteMint);
   const coder=getPumpAmmProgram(connection).coder.events;
-  const rows=[];
+  let pages=0,transactions=0;
   for (const address of [bondingCurvePda(mint),pool]) {
-    let before,complete=false,previousSlot=Number.MAX_SAFE_INTEGER;
-    const seen=new Set();
-    for (let page=0;page<limitPages;page++) {
-      const refs=await connection.getSignaturesForAddress(address,{limit:100,...(before?{before}:{})},'finalized');
+    const route=checkpoint.routes[address.toBase58()]||={before:null,complete:false,previousSlot:Number.MAX_SAFE_INTEGER,
+      seen:new Set(),pending:[],pages:0};
+    while(!route.complete){
+      if(!route.pending.length){
+      if(pages>=pagesPerTick)return {complete:false,rows:checkpoint.rows};
+      if(route.pages>=limitPages)throw new Error('Paired bonus trade coverage exceeds the page limit.');
+      const refs=await connection.getSignaturesForAddress(address,{limit:100,...(route.before?{before:route.before}:{})},'finalized');
+      pages++;route.pages++;
       if (!Array.isArray(refs)||refs.length>100)throw new Error('Paired bonus trade history page is invalid.');
       for (const ref of refs) {
-        if (seen.has(ref.signature)||ref.confirmationStatus!=='finalized'
-          ||!Number.isSafeInteger(ref.slot)||ref.slot>previousSlot||!Number.isSafeInteger(ref.blockTime))
+        if (route.seen.has(ref.signature)||ref.confirmationStatus!=='finalized'
+          ||!Number.isSafeInteger(ref.slot)||ref.slot>route.previousSlot||!Number.isSafeInteger(ref.blockTime))
           throw new Error('Paired bonus trade history has an ordering or finality gap.');
-        seen.add(ref.signature);previousSlot=ref.slot;
-        if(ref.err||ref.blockTime<window.start||ref.blockTime>=window.end)continue;
+        route.seen.add(ref.signature);route.previousSlot=ref.slot;
+      }
+      route.pending=refs;route.endAfterPage=refs.length<100||refs.some(ref=>ref.blockTime<window.start);
+      route.nextBefore=refs.at(-1)?.signature||route.before;
+      }
+      while(route.pending.length){
+        const ref=route.pending[0];
+        if(ref.err||ref.blockTime<window.start||ref.blockTime>=window.end){route.pending.shift();continue;}
+        if(transactions>=transactionsPerTick)return {complete:false,rows:checkpoint.rows};
         const transaction=await connection.getTransaction(ref.signature,{commitment:'finalized',maxSupportedTransactionVersion:0});
+        transactions++;
         const decoded=await readDailyBonusTradeRows({connection,transaction,reference:ref,mint,pool,
           cluster,quoteMint,decodePoolEvent:coder.decode.bind(coder)});
-        for(const row of decoded)rows.push({...row,...await score({quoteMint,
+        const scored=[];
+        for(const row of decoded)scored.push({...row,...await score({quoteMint,
           amountRaw:row.amountRaw,at:row.blockTime})});
+        checkpoint.rows.push(...scored);route.pending.shift();
       }
-      if(refs.length<100||refs.some(ref=>ref.blockTime<window.start)){complete=true;break;}
-      before=refs.at(-1).signature;
+      route.before=route.nextBefore;route.complete=route.endAfterPage;
     }
-    if(!complete)throw new Error('Paired bonus trade coverage exceeds the page limit.');
   }
-  return rows;
+  return {complete:true,rows:checkpoint.rows};
 }
 
 // Preserve the reviewed SOL index and its old snapshots. Add paired claims and
@@ -62,29 +77,42 @@ async function pairedTrades({connection,launch,quoteMint,window,cluster,score,li
 // and historical USD price evidence for every finalized score.
 export function createDailyBonusUsdEvidenceIndex({rewardStore,store,readPrice}) {
   const readSol=createDailyBonusEvidenceIndex({rewardStore});
+  let liveKey,liveSession;
   const priceCache=new Map();
-  const score=async ({quoteMint,cluster,amountRaw,at})=>{
+  const score=async ({quoteMint,cluster,amountRaw,at,signal})=>{
+    signal?.throwIfAborted();
     const key=`${cluster}:${quoteMint}:${at}`;
     let evidence=priceCache.get(key);
     if(!evidence){
-      evidence=await scoreBonusQuoteUsd({quoteMint,cluster,amountRaw,at,readPrice});
+      evidence=await scoreBonusQuoteUsd({quoteMint,cluster,amountRaw,at,readPrice,signal});
+      signal?.throwIfAborted();
       if(priceCache.size>=5000)priceCache.delete(priceCache.keys().next().value);
       priceCache.set(key,evidence.priceEvidence);
       return evidence;
     }
-    return scoreBonusQuoteUsd({quoteMint,cluster,amountRaw,at,
+    return scoreBonusQuoteUsd({quoteMint,cluster,amountRaw,at,signal,
       readPrice:async()=>evidence});
   };
-  return async function read({connection,state,programId,cluster='devnet',day,now,qaMints,eligibilityBasis}) {
+  return async function read({connection,state,programId,cluster='devnet',day,now,qaMints,eligibilityBasis,provisional=false,window:liveWindow,signal}) {
+    signal?.throwIfAborted();connection=abortableBonusReads(connection,signal);
     if(eligibilityBasis!=='settlement-time-v1')throw new Error('Common USD bonus ranking requires finalized settlement-time evidence.');
     const {dailyBonusWindow}=await import('./daily-bonus.mjs');
-    const window=dailyBonusWindow(day,now);
+    const window=provisional?provisionalBonusWindow(day,now,liveWindow):dailyBonusWindow(day,now);
+    if(provisional){const key=`${cluster}:${programId}:${day}:${window.end}`;
+      if(key!==liveKey){liveKey=key;const liveState={},quotes=new Map();
+        liveSession={quotes,paired:new Map(),readSol:createDailyBonusEvidenceIndex({pagesPerTick:8,transactionsPerTick:8,
+          verifyQuotes:async({launches})=>{if(launches.some(row=>!quotes.get(row.mint)?.equals(NATIVE_MINT)))throw new Error('Finalized SOL quote evidence is incomplete.');},
+          rewardStore:{provisionalOnly:true,async read(){return structuredClone(liveState);},async transaction(fn){return fn(liveState);}}})};}}
+    const session=provisional?liveSession:null,readSolEvidence=session?.readSol||readSol;
     const launches=Object.values(state.launches||{}).filter(row=>row.onchainVerified===true
       &&row.cluster===cluster&&row.pumpFeeRoute?.scope==='per-mint-v3'
       &&row.pumpFeeRoute.programId===programId&&row.pumpFeeRoute.verified===true
       &&(!window.qa||qaMints==='*'||qaMints?.includes(row.mint))
       &&Number.isSafeInteger(row.createdTimestamp)&&row.createdTimestamp<window.end);
-    const quotes=await resolveUsdBonusLaunchQuotes({connection,launches,cluster});
+    const needed=session?launches.filter(row=>!session.quotes.has(row.mint)):launches;
+    const quotes=await resolveUsdBonusLaunchQuotes({connection,launches:session?needed.slice(0,8):needed,cluster,
+      ...(session?{quotes:session.quotes}:{})});
+    if(session&&launches.some(row=>!quotes.has(row.mint)))return {complete:false,day,reason:'Verifying finalized quote coverage.'};
     const solLaunches=launches.filter(row=>quotes.get(row.mint)?.equals(NATIVE_MINT));
     const pairedLaunches=launches.filter(row=>quotes.get(row.mint)&&!quotes.get(row.mint).equals(NATIVE_MINT));
     const ineligibleLaunches=launches.filter(row=>quotes.get(row.mint)===null);
@@ -93,19 +121,20 @@ export function createDailyBonusUsdEvidenceIndex({rewardStore,store,readPrice}) 
     // that launch's trades and settlement fees are absent from the evidence.
     if(ineligibleLaunches.length)throw new Error(`Daily bonus common USD ranking is blocked: ${ineligibleLaunches.length} launch(es) lack reviewed historical USD price evidence (${ineligibleLaunches.map(row=>row.mint).sort().join(', ')}).`);
     const solState={...state,launches:Object.fromEntries(solLaunches.map(row=>[row.mint,row]))};
-    const sol=await readSol({connection,state:solState,programId,cluster,day,now,qaMints,eligibilityBasis});
+    const sol=await readSolEvidence({connection,state:solState,programId,cluster,day,now,qaMints,eligibilityBasis,provisional,window});
     if(sol.complete===false)return sol;
     const collections=[];
     for(const row of sol.collections)collections.push({...row,...await score({quoteMint:NATIVE_MINT,cluster,
-      amountRaw:row.amountLamports,at:row.settlementBlockTime})});
+      amountRaw:row.amountLamports,at:row.settlementBlockTime,signal})});
     const trades=[];
     for(const row of sol.trades)trades.push({...row,...await score({quoteMint:NATIVE_MINT,cluster,
-      amountRaw:row.amountLamports,at:row.blockTime})});
+      amountRaw:row.amountLamports,at:row.blockTime,signal})});
     const coverage=[...sol.coverage];
     for(const launch of pairedLaunches.sort((a,b)=>compare(a.mint,b.mint))) {
       const quoteMint=quotes.get(launch.mint);
       const scanned=await scanPairedBonusSettlements({connection,store,cluster,programId,
-        mint:launch.mint,quoteMint:quoteMint.toBase58(),createdTimestamp:launch.createdTimestamp});
+        mint:launch.mint,quoteMint:quoteMint.toBase58(),createdTimestamp:launch.createdTimestamp,
+        ...(session?{progressive:true,pagesPerTick:1,transactionsPerTick:8}:{})});
       if(!scanned.complete)return {complete:false,day,reason:'Backfilling paired-token bonus settlements.'};
       const fresh=await store.read();
       const conversions=Object.values(fresh.v3TokenBonusConversions||{}).filter(row=>row.cluster===cluster
@@ -118,10 +147,13 @@ export function createDailyBonusUsdEvidenceIndex({rewardStore,store,readPrice}) 
         await verifyStoredPairedBonusSettlement({connection,source,programId,cluster});
       for(const conversion of conversions)
         await verifyStoredPairedBonusConversion({connection,programId,cluster,conversion,sources:sourceMap});
-      const referrer=await pairedReferrer({connection,programId,launch});
-      for(const source of Object.values(fresh.v3TokenBonusSources||{}).filter(row=>row.cluster===cluster
+      const windowSources=Object.values(fresh.v3TokenBonusSources||{}).filter(row=>row.cluster===cluster
         &&row.programId===programId&&row.mint===launch.mint&&row.quoteMint===quoteMint.toBase58()
-        &&row.blockTime>=window.start&&row.blockTime<window.end)){
+        &&row.blockTime>=window.start&&row.blockTime<window.end);
+      // A trade-only window has no settled fee recipient to attribute. Do not
+      // require a future settlement's automation record for its trader scores.
+      const referrer=windowSources.length?await pairedReferrer({connection,programId,launch}):null;
+      for(const source of windowSources){
         const portions=conversions.flatMap(row=>(row.allocations||[]).filter(item=>item.settlementSignature===source.signature));
         const spent=portions.reduce((sum,row)=>sum+BigInt(row.spentQuoteRaw),0n);
         if(spent!==BigInt(source.bonusQuoteRaw))return {complete:false,day,
@@ -132,10 +164,13 @@ export function createDailyBonusUsdEvidenceIndex({rewardStore,store,readPrice}) 
           settlementBlockTime:source.blockTime,finalized:true,amountRaw:source.grossQuoteRaw,
           communityLamports:String(communityLamports),
           dailyBonusVersion:launch.feeDistribution?.fixedFunded?.communityRewards?.dailyBonus?.version||null,
-          ...await score({quoteMint,cluster,amountRaw:source.grossQuoteRaw,at:source.blockTime})});
+          ...await score({quoteMint,cluster,amountRaw:source.grossQuoteRaw,at:source.blockTime,signal})});
       }
-      trades.push(...await pairedTrades({connection,launch,quoteMint,window,cluster,
-        score:input=>score({...input,cluster})}));
+      if(session&&!session.paired.has(launch.mint))session.paired.set(launch.mint,{rows:[],routes:{}});
+      const paired=await pairedTrades({connection,launch,quoteMint,window,cluster,
+        score:input=>score({...input,cluster,signal}),...(session?{checkpoint:session.paired.get(launch.mint),pagesPerTick:4,transactionsPerTick:8}:{})});
+      if(!paired.complete)return {complete:false,day,reason:'Indexing finalized paired-token trades.'};
+      trades.push(...paired.rows);
       coverage.push({mint:launch.mint,complete:true,routes:2,paired:true,settlementHistoryComplete:true});
     }
     return {complete:true,eligibilityBasis,scoringBasis:'common-usd-v2',collections,trades,coverage};

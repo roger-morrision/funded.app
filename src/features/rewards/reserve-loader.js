@@ -15,7 +15,7 @@ export function createReserveLoader(app, render) {
       const ready = response.available && response.data?.cluster === 'devnet' && Array.isArray(response.data.reserves);
       app.verifiedCommunityReserves ||= new Map();
       if (!mint) {
-        app.communityReserveStatus = ready ? 'ready' : 'unavailable';
+        app.communityReserveStatus = ready ? response.data.coverage?.complete === false ? 'partial' : 'ready' : 'unavailable';
         app.communityClaimPolicy = ready ? response.data.claimPolicy || null : null;
       }
       const rows = ready ? response.data.reserves.filter(row => row?.mint && (!mint || row.mint === mint)) : [];
@@ -26,7 +26,7 @@ export function createReserveLoader(app, render) {
         const row = rows.find(row => row.mint === id);
         if (row) app.verifiedCommunityReserves.set(id, row);
         else app.verifiedCommunityReserves.delete(id);
-        app.communityReserveStates.set(id, ready && row ? 'ready' : 'unavailable');
+        app.communityReserveStates.set(id, ready && row && !response.data.coverage?.pendingMints?.includes(id) ? 'ready' : 'unavailable');
       }
       render();
     }).finally(() => { if (flights.get(key) === request) flights.delete(key); });

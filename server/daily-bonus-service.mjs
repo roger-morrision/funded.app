@@ -14,7 +14,7 @@ import { DEFAULT_BONUS_SCHEDULE, currentBonusStart, publicBonusSchedule, bonusWi
 import {assertBonusSnapshot,appendDailyBonusResidual,bonusAssignmentMatches} from './daily-bonus-reconciliation.mjs';
 import {BONUS_EVIDENCE_COVERAGE_VERSION} from './daily-bonus-evidence-version.mjs';
 import { payDailyBonusLeaves } from './daily-bonus-payments.mjs';
-import {createLiveBonusReader} from './daily-bonus-live.mjs';
+import {createLiveBonusReader,createLiveUsdBonusReader} from './daily-bonus-live.mjs';
 import { plannedRewardPayoutAt } from '../protocol-guard.js';
 
 export function createDailyBonusService({ store, rewardStore, connection, programId, authority,
@@ -33,6 +33,7 @@ export function createDailyBonusService({ store, rewardStore, connection, progra
   let poolCache, poolRead;
   const poolProofCache=new Map();
   const liveBonus=createLiveBonusReader({connection,programId,now,cluster});
+  const liveUsdBonus=createLiveUsdBonusReader({connection,programId,now,cluster,schedule,readEvidence:readUsdEvidence});
   async function dashboard(options) {
     const at = now();
     const sameDay = poolCache?.day === currentBonusStart(at,schedule);
@@ -58,12 +59,12 @@ export function createDailyBonusService({ store, rewardStore, connection, progra
       if (!sameDay) await poolRead;
     }
     const liveStart=currentBonusStart(now(),schedule);
-    const live=scoringBasis==='common-usd-v2'?{status:'awaiting-finalized',traders:null,indexedMints:0,totalMints:0,checkedAt:null}
+    const live=scoringBasis==='common-usd-v2'?liveUsdBonus(await store.read(),liveStart,liveStart+schedule.periodSeconds)
       :liveBonus(await store.read(),liveStart,liveStart+schedule.periodSeconds);
     return { cluster, scoringBasis, serverTime:new Date(now() * 1000).toISOString(),
       today:{...live,day:new Date(liveStart*1000).toISOString(),provisional:true,
-        creators:poolCache.day===liveStart?poolCache.value.liveRankings?.creators||null:null,
-        referrals:poolCache.day===liveStart?poolCache.value.liveRankings?.referrals||null:null},
+        creators:scoringBasis==='common-usd-v2'?live.creators:poolCache.day===liveStart?poolCache.value.liveRankings?.creators||null:null,
+        referrals:scoringBasis==='common-usd-v2'?live.referrals:poolCache.day===liveStart?poolCache.value.liveRankings?.referrals||null:null},
       schedule:publicBonusSchedule(schedule),
       nextCutoffAt:new Date((currentBonusStart(now(),schedule) + schedule.periodSeconds) * 1000).toISOString(),
       poolCheckedAt:new Date(poolCache.at * 1000).toISOString(),
@@ -141,6 +142,20 @@ export function createDailyBonusService({ store, rewardStore, connection, progra
       if (snapshot.day !== day || snapshot.start !== window.start || snapshot.end !== window.end) throw new Error('Daily bonus requires a completed verified window.');
       const { hash, ...frozen } = snapshot;
       if (snapshot.version !== 1 || hash !== bonusHash(frozen)) throw new Error('Saved daily bonus snapshot evidence changed.');
+      // A legacy QA window can overlap a paid daily window. Preserve the
+      // original assignment and stop retrying this immutable conflicting row.
+      await rewardStore.transaction(state => {
+        const row=state.dailyBonusSnapshots[day];
+        if(row.snapshot.hash!==snapshot.hash)throw new Error('The daily bonus snapshot changed.');
+        const conflicts=snapshot.sources.filter(source=>state.dailyBonusAssignments?.[source.collectionSignature]
+          && !bonusAssignmentMatches(row,source,state.dailyBonusAssignments[source.collectionSignature]));
+        if(conflicts.length){
+          row.status='reconciliation-required';
+          row.reason='Daily bonus source was already assigned to another snapshot; retain the original assignment and reconcile this overlapping window.';
+        }
+      });
+      const checked=(await readLedger()).dailyBonusSnapshots[day];
+      if(checked.status==='reconciliation-required')throw new Error(checked.reason);
       await cleanupDailyReceipts({rewardStore,readLedger,chain,cluster});
       for (const source of snapshot.sources) {
         const prior = (await readLedger()).dailyBonusSnapshots[day].payouts[source.collectionSignature];

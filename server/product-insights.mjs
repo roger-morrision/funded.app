@@ -1,6 +1,7 @@
 import { v3RewardExperience } from './v3-reward-experience.mjs';
 import { dailyPaymentCandidates } from './daily-bonus-payment-history.mjs';
 import { financialProcessingMetrics } from './financial-processing-metrics.mjs';
+import {publicFinancialReconciliation} from './financial-vault-reconciliation.mjs';
 const address = value => /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(String(value || ''));
 const signature = value => /^[1-9A-HJ-NP-Za-km-z]{64,88}$/.test(String(value || ''));
 const integer = value => /^(0|[1-9]\d*)$/.test(String(value));
@@ -76,7 +77,7 @@ export function financialOperations(state, rewards, cluster, now = Date.now()) {
     lastVerifiedDeliveryAt:last,pendingBuybackOperations:pending.length,oldestPendingSeconds:ages.length ? Math.floor(ages.reduce((max,value)=>Math.max(max,value),0)) : null,
     failedRecordedOperations:pending.filter(row => row.status === 'failed').length,logicalOperations:orders.length,
     completedRecordedOperations:orders.filter(row => row.status === 'finalized' && row.finalized === true && row.vaultDebitVerified === true && row.burnInstructionVerified === true).length,
-    retryAttempts:null,timing,reconciliation:{status:'unavailable',reason:'This projection lacks an opening balance, complete verified inflow/outflow coverage, and matching closing balance. Current vault balances alone do not establish reconciliation.'},
+    retryAttempts:null,timing,reconciliation:publicFinancialReconciliation(state,rewards,cluster,now),
     creators:[...creators.values()].map(row => ({...row,recipientWallets:row.recipientWallets.size,
       returningRecipients:[...row.returningRecipients.values()].filter(cycles => cycles.size > 1).length,
       badges:[row.launches && 'Verified launcher',row.verifiedPaymentReceipts && 'Verified reward delivery'].filter(Boolean)}))

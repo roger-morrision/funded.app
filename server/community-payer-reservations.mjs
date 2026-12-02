@@ -65,7 +65,7 @@ export function createCommunityPayerReservations({store,connection,key,payer,int
   async function releaseUnsigned(){
     await store.update(state=>{
       const row=state[BUCKET]?.[key];
-      if(row?.token!==token||row.signature)return;
+      if(row?.token!==token||row.signature||row.status==='expired-unsigned')return;
       releaseCommunityReservation(state,row,{unlanded:true,at:now()});
       row.leaseUntil=0;row.status='preparation-cancelled';
     });

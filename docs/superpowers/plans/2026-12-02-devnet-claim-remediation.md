@@ -1,0 +1,12 @@
+# Devnet claim remediation
+
+Scope: resolve the eight findings in `docs/evidence/devnet-claims-review-2026-12-02.json` for the December 1 Bangkok launch cohort. Preserve immutable allocations, network boundaries, signatures, original expiry times, and financial proof requirements. Work on `codex/devnet-claim-remediation`.
+
+1. Bonus processing: reproduce paired-token blockage and already-assigned QA snapshot retry; repair supported-price activation/evidence or truthful unsupported-asset handling without silently dropping ranked activity. Reconcile superseded QA work without double allocation. Focused bonus tests must fail before fixes and pass afterward.
+2. Airdrops: reproduce bulk-directory deadline and expired unsigned journal states; bound/scoped reads and expose verified saved/fresh results without fabricating current proof. Reconcile expired unsigned work with no new post-deadline payment. Test directory partial coverage and unsigned versus ambiguous/signed recovery.
+3. Claims: reproduce slow paid-claim replay and timeout-after-send; make the verified receipt/recovery path bounded and idempotent while preserving exact transaction proof and recipient ownership checks. Test pending/finalized/ambiguous outcomes and wrong wallets.
+4. Reconciliation and historical recovery: establish what can be proven from finalized receipts and opening/closing witnesses. Produce exact missing-recipient recovery inventory; never rewrite historical manifests or claim completed compensation without finalized credits. Genuine X HTTP replay must use the original authenticated identity and bound wallet.
+5. Integrate and independently review. Run focused regressions, security checks and build (plus CSS budget/rendered UI verification if UI changes). Refresh CCE if available; record unavailable tooling explicitly.
+6. Verify the corrected Devnet runtime and each acceptance gate. Any deployment or compensation decision must be concrete and reviewable; preserve rollback/data and Mainnet state. Report remaining external constraints honestly.
+
+Implementation choices: use existing modules and protected transaction journals; no new financial policy or relaxed proof checks. Historical immutable expiry is a recovery constraint, not permission to alter history. The user's instruction to fix the audited findings supplies scope; routine corrective choices proceed without another design approval.

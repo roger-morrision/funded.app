@@ -698,6 +698,130 @@
         "a verified combined wallet switch does not queue a logout that clears the new cookie",
         "default wallet activation never requests an ownership signature automatically"
       ]
+    },
+    {
+      "path": "tests/security/daily-bonus-remediation.test.mjs",
+      "requiredTests": [
+        "daily worker does not retry historical QA snapshots after daily schedule resumes",
+        "conflicting bonus assignment requires reconciliation before funding or chain work and retains paid ownership",
+        "common USD live rankings wait for complete conversion and price evidence then show verified provisional ranks",
+        "provisional USD indexing never writes completed-day checkpoints and requires a finalized bounded slice",
+        "live USD rollover replaces a stalled generation and ignores its late evidence",
+        "paired trading evidence with no settled fee source does not require an unrelated frozen fee referrer",
+        "provisional SOL history advances across bounded ticks without restarting its slice checkpoint",
+        "aborting a late provisional quote read stops all follow-on RPC calls",
+        "a timed-out live USD tick resumes the same slice rather than resetting its checkpoint",
+        "large live USD cohort resumes finalized quote verification before progressing trade routes",
+        "paired live trade pagination resumes its verified prefix across bounded ticks",
+        "deadline interruption preserves completed SOL routes for the next live tick",
+        "provisional paired settlement backfill resumes verified transaction chunks without rereading their prefix",
+        "provisional paired head chunks cannot publish complete coverage before reaching their old anchor",
+        "an interrupted paired source transaction keeps the previously verified durable cursor"
+      ]
+    },
+    {
+      "path": "tests/v3-recipient-claim-recovery.test.mjs",
+      "requiredTests": [
+        "paid claim replay verifies only its own exact funding proof and returns the same signature",
+        "wrong referral wallet is rejected before RPC even when RPC is stalled",
+        "stalled signed claim recovery returns pending same signature without sending again",
+        "signed claim with exact finalized proof is recovered without broadcast",
+        "ambiguous on-chain payment without exact proof stays pending instead of resending",
+        "journaled claim submission returns its exact signature without polling finality",
+        "slow broadcast reports a pending journal and never resends",
+        "expired request cannot broadcast after a late blockhash validation",
+        "creator finalized replay recovers the same exact signature",
+        "fresh claim with ambiguous send returns its durable pending signature and replay never sends again",
+        "read-only claim automation verification cannot initialize or sign a missing account",
+        "a saved claim conflicting with its frozen exact amount is rejected before RPC",
+        "tiny manual referral claim progresses with automatic funding off and missing automation",
+        "stalled payout signing returns within budget and late signature cannot journal or send"
+      ]
+    },
+    {
+      "path": "tests/recipient-claim-client.test.mjs",
+      "requiredTests": [
+        "creator claim preserves verification-pending response and signature",
+        "creator claim preserves finalized response and signature",
+        "referral claim preserves verification-pending response and signature",
+        "referral claim preserves finalized response and signature"
+      ]
+    },
+    {
+      "path": "tests/community-unsigned-expiry.test.mjs",
+      "requiredTests": [
+        "expired unsigned journal reconciliation is terminal, idempotent and preserves signed ambiguity and history",
+        "expiry cannot retire bytes lacking a signature or a row whose immutable manifest identity differs"
+      ]
+    },
+    {
+      "path": "tests/community-recovery-plan.test.mjs",
+      "requiredTests": [
+        "expired original allocation yields exact separately identified recovery proposal without rewriting deadline",
+        "missing bank coverage, altered Merkle amount and active claim window reject recovery",
+        "network confusion and duplicate original leaves never authorize compensation",
+        "a second self-consistent manifest for the same drop cannot duplicate an original entitlement"
+      ]
+    },
+    {
+      "path": "tests/financial-account-reconciliation.test.mjs",
+      "requiredTests": [
+        "complete finalized launch window proves opening plus inflows less outflows equals closing",
+        "empty archival history proves zero only for an absent finalized account with an unchanged history head",
+        "run-scoped network and archive metadata is reusable only by its original connection and cluster",
+        "balance gap and missing transaction never produce a reconciled witness",
+        "pruned or truncated history, repeated signatures and wrong network fail closed",
+        "an exact nonzero opening is proved by transaction metadata within the launch window",
+        "missing independent launch floor and changed account-history head cannot establish complete closing coverage"
+      ]
+    },
+    {
+      "path": "tests/financial-vault-reconciliation.test.mjs",
+      "requiredTests": [
+        "derives agency category 7 plus reward vault and reserve and exposes only explicit bounded SOL scope",
+        "stale wrong-cluster changed-registry duplicate and false balance witnesses cannot claim verified coverage",
+        "cached verified account coverage expires at its oldest observation and different closing banks expose no aggregate",
+        "incomplete proof retains truthful account coverage without an aggregate closing balance",
+        "a proved absent account contributes zero coverage but an absent marker cannot conceal positive opening or movements"
+      ]
+    },
+    {
+      "path": "tests/financial-vault-reconciliation-run.test.mjs",
+      "requiredTests": [
+        "operator artifact preserves complete transaction evidence while published financial snapshot carries only bounded account summaries",
+        "changed or unverified launch floors never start account proofs and changed bytecode aborts publication",
+        "absent derived accounts remain in verified coverage while network/archive metadata is shared and rechecked once at scan end"
+      ]
+    },
+    {
+      "path": "tests/airdrop-reserve-budget.test.mjs",
+      "requiredTests": [
+        "a slow directory mint returns bounded explicit partial coverage and never blocks its selected scope",
+        "late primary-provider program read cannot start reserve/count RPCs or overwrite partial cache",
+        "late alternate-provider program read cannot start reserve/count RPCs or overwrite partial cache"
+      ]
+    },
+    {
+      "path": "tests/airdrop-reserve-loader.test.mjs",
+      "requiredTests": [
+        "partial directory coverage keeps verified scoped rows usable without claiming the directory is ready"
+      ]
+    },
+    {
+      "path": "tests/reserve-read-scope.test.mjs",
+      "requiredTests": [
+        "reserve deadline aborts a supported transport and rejects late methods without starting another request",
+        "an uncancellable underlying read cannot resume a new RPC after scope disposal"
+      ]
+    },
+    {
+      "path": "tests/mint-automation-claim-setup.test.mjs",
+      "requiredTests": [
+        "manual-only tiny payout can initialize immutable automation through a durable separate journal",
+        "an ambiguous automation initialization preserves the same setup signature without another send",
+        "a stalled signer cannot persist setup bytes or start broadcast after its request budget",
+        "setup journal survives both file and PostgreSQL repository reload"
+      ]
     }
   ]
 }

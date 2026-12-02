@@ -80,20 +80,22 @@ export function createHeliusBonusPriceReader({ rpcUrl, fetchImpl = globalThis.fe
     || !Number.isSafeInteger(pageSize) || pageSize < 1 || pageSize > 100)
     throw new Error('Invalid historical price search bounds.');
   let networkChecked = false;
-  const rpc = async (method, params = []) => {
+  const rpc = async (method, params = [], signal) => {
+    signal?.throwIfAborted();
     const response = await fetchImpl(url, { method:'POST', headers:{ 'content-type':'application/json' },
-      body:JSON.stringify({ jsonrpc:'2.0', id:1, method, params }), signal:AbortSignal.timeout(20_000) });
+      body:JSON.stringify({ jsonrpc:'2.0', id:1, method, params }), signal:AbortSignal.any([AbortSignal.timeout(20_000),...(signal?[signal]:[])]) });
     if (!response.ok) throw new Error(`Helius historical price RPC HTTP ${response.status}.`);
     const body = await response.json();
     if (body.error) throw new Error(`Helius historical price RPC ${body.error.code}.`);
     return body.result;
   };
-  return async function read({ asset, beforeTime }) {
+  return async function read({ asset, beforeTime, signal }) {
+    signal?.throwIfAborted();
     const feed = BONUS_USD_FEEDS[asset];
     if (!feed || !Number.isSafeInteger(beforeTime) || beforeTime <= maxAgeSeconds)
       throw new Error('Unsupported bonus price asset or timestamp.');
     if (!networkChecked) {
-      if (await rpc('getGenesisHash') !== MAINNET_GENESIS) throw new Error('Historical price RPC is not Solana Mainnet.');
+      if (await rpc('getGenesisHash',[],signal) !== MAINNET_GENESIS) throw new Error('Historical price RPC is not Solana Mainnet.');
       networkChecked = true;
     }
     let paginationToken;
@@ -102,7 +104,7 @@ export function createHeliusBonusPriceReader({ rpcUrl, fetchImpl = globalThis.fe
         transactionDetails:'full', sortOrder:'desc', limit:pageSize,
         ...(paginationToken ? { paginationToken } : {}),
         filters:{ status:'succeeded', blockTime:{ gte:beforeTime - maxAgeSeconds, lte:beforeTime - 1 } },
-      }]);
+      }],signal);
       if (!Array.isArray(result?.data) || result.data.length > pageSize) throw new Error('Helius historical price page is invalid.');
       for (const item of result.data) {
         const signature = item.transaction?.signatures?.[0];
@@ -110,8 +112,8 @@ export function createHeliusBonusPriceReader({ rpcUrl, fetchImpl = globalThis.fe
         const provisional = decodeFinalizedPythUpdate(item, { signature, ...feed, beforeTime, maxAgeSeconds });
         if (!provisional) continue;
         const [transaction, statuses] = await Promise.all([
-          rpc('getTransaction', [signature, { commitment:'finalized', encoding:'json', maxSupportedTransactionVersion:1 }]),
-          rpc('getSignatureStatuses', [[signature], { searchTransactionHistory:true }]),
+          rpc('getTransaction', [signature, { commitment:'finalized', encoding:'json', maxSupportedTransactionVersion:1 }],signal),
+          rpc('getSignatureStatuses', [[signature], { searchTransactionHistory:true }],signal),
         ]);
         if (transaction?.slot !== item.slot || transaction?.blockTime !== item.blockTime
           || statuses?.value?.[0]?.confirmationStatus !== 'finalized' || statuses.value[0].slot !== item.slot)

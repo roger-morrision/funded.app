@@ -21,9 +21,9 @@ export async function assertSolQuotedBonusLaunches({ connection, launches }) {
   for (const launch of launches) await verifySolQuotedBonusLaunch({ connection, launch });
 }
 
-export async function resolveUsdBonusLaunchQuotes({ connection, launches, cluster }) {
-  const quotes=new Map();
+export async function resolveUsdBonusLaunchQuotes({ connection, launches, cluster, quotes=new Map() }) {
   for (const launch of launches) {
+    if(quotes.has(launch.mint))continue;
     const account=await connection.getAccountInfo(bondingCurvePda(new PublicKey(launch.mint)),'finalized');
     const curve=account&&PUMP_SDK.decodeBondingCurveNullable(account);
     if (!curve?.quoteMint) throw new Error(`Daily bonus quote proof is unavailable for ${launch.mint}.`);

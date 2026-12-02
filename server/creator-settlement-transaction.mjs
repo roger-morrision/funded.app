@@ -34,7 +34,31 @@ export function verifyCreatorSettlement({ signedTransaction, instruction, author
 }
 
 export async function submitCreatorSettlement({ connection, transaction, authority, automatic = false,
-  timeoutMs = 90_000, pollMs = 1000 }) {
+  timeoutMs = 90_000, pollMs = 1000, waitForFinalization = true }) {
+  if(!waitForFinalization){
+    // Opt-in only for callers that already persisted the signed transaction.
+    // Timing out an in-flight send never proves failure or permits a new send.
+    const pending=Object.assign(new Error('The signed claim is awaiting payment verification.'),{code:'V3_CLAIM_PENDING'});
+    let expired=false,timer;
+    try{
+      return await Promise.race([
+        (async()=>{
+          const valid=await connection.isBlockhashValid(transaction.recentBlockhash,'confirmed');
+          if(expired)throw pending;
+          if(!valid.value)throw new Error('Claim blockhash expired; reconcile its saved journal.');
+          // This mode sends the already signed durable journal byte-for-byte.
+          if(!transaction.verifySignatures())throw new Error('The journaled claim transaction is not fully signed.');
+          if(expired)throw pending;
+          const signature=bs58.encode(transaction.signature);
+          const submitted=await connection.sendRawTransaction(transaction.serialize(),{
+            skipPreflight:false,preflightCommitment:'confirmed',maxRetries:2});
+          if(submitted!==signature)throw new Error('RPC returned a different claim transaction signature.');
+          return signature;
+        })(),
+        new Promise((_,reject)=>{timer=setTimeout(()=>{expired=true;reject(pending);},timeoutMs);}),
+      ]);
+    }finally{expired=true;clearTimeout(timer);}
+  }
   const valid = await connection.isBlockhashValid(transaction.recentBlockhash, 'confirmed');
   if (!valid.value) throw Object.assign(new Error(automatic
     ? 'Automatic settlement blockhash expired; prepare a fresh transaction.'
