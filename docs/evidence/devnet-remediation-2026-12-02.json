@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-02T03:45:49.438Z",
-  "branch": "codex/devnet-claim-remediation",
+  "checkedAt": "2026-12-02T05:24:55.835Z",
+  "branch": "codex/remaining-devnet-compensation",
   "baseRevision": "a742bd085f5fe192fb58851e55000d5d77e3bbd3",
   "deploymentStatus": "deployed-and-live-verified",
   "security": {
-    "tests": 505,
-    "passed": 505,
-    "required": 481,
+    "tests": 528,
+    "passed": 528,
+    "required": 504,
     "errors": []
   },
   "browserRegressions": {
@@ -45,14 +45,15 @@
     "DNET07 trusted scoped SOL vault witness and cached registry/freshness validation",
     "DNET01 exact signed atomic CPI and incapable top-level suffix proofs recover completed market event prefixes without accepting unseen trading",
     "DNET01 Today standings distinguish unknown coverage and render exact USD scores",
-    "DNET01 serialized historical price reads, bounded 429 retries, shared queue/transport/body cancellation deadline"
+    "DNET01 serialized historical price reads, bounded 429 retries, shared queue/transport/body cancellation deadline",
+    "Committed off-curve manifest recipients supported consistently through preparation, journal recovery and receipt accounting; holder eligibility unchanged"
   ],
   "liveGates": [
-    "78 original allocations in three unopened drops require accepted historical evidence and separate compensation approval; no authorization to spend remaining reserves",
+    "78 reconstructed-basis allocations explicitly approved; execution pending final runner review",
     "Genuine paid-X authenticated POST replay not exercised; authenticated existing receipt UI verified"
   ],
   "historicalRecovery": {
-    "status": "126-compensated-78-uncompensated",
+    "status": "126-compensated-78-approved-pending-execution",
     "originalMissingAllocations": 204,
     "compensatedAllocations": 126,
     "remainingAllocations": 78,
@@ -66,12 +67,20 @@
     },
     "compensationEvidence": "docs/evidence/devnet-community-compensation-finalized-2026-12-02.json",
     "actualSolCostLamports": "94539050",
-    "remainingExecutionAuthorized": false,
+    "remainingExecutionAuthorized": true,
     "reconstructionProposals": "docs/evidence/devnet-community-reconstruction-proposals-2026-12-02.json",
     "reconstructedAllocationsForSeparateReview": 78,
     "originalSnapshotApprovalAnchorsRecovered": 0,
-    "reconstructionTrustAccepted": false,
-    "provenanceLimit": "Retained QA bank captures plus complete finalized history reproduce the saved allocations, but no original qualifying archive or on-chain approval root was recovered."
+    "reconstructionTrustAccepted": true,
+    "provenanceLimit": "Retained QA bank captures plus complete finalized history reproduce the saved allocations, but no original qualifying archive or on-chain approval root was recovered.",
+    "remainingAuthorization": {
+      "allocations": 78,
+      "planHash": "7e70b83012a627531bb03841353ac5f360f0c280ef67158e14d512ad4b641107",
+      "costLimitLamports": "120000000",
+      "source": "Existing original program-controlled token reserves",
+      "basis": "User explicitly accepted retained QA bank data plus finalized-history reconstruction; original qualifying archives were not recovered",
+      "preview": "docs/evidence/devnet-community-78-compensation-preview-2026-12-02.json"
+    }
   },
   "genuineXReplay": {
     "status": "authenticated-ui-receipt-verified-live-post-repeat-unexercised",
@@ -102,17 +111,17 @@
     "coverage": "Registered V3 category SOL vaults, reward vaults and SOL reserves from independently verified launch slots through each finalized closing bank. Account movements include rent; this is not entitlement or full product reconciliation.",
     "status": "verified",
     "registryHash": "7ed0722f17fd2c16da93d5fdf1ec7f99442707e41da9c7eeed2f88dfb18c4659",
-    "checkedAt": "2026-12-02T03:44:09.359Z",
+    "checkedAt": "2026-12-02T04:50:06.254Z",
     "expectedAccounts": 207,
-    "validUntil": "2026-12-02T03:48:38.020Z",
+    "validUntil": "2026-12-02T04:54:33.890Z",
     "aggregateStatus": "unavailable",
     "openingLamports": null,
     "inflowLamports": null,
     "outflowLamports": null,
     "closingLamports": null,
     "closingSlotRange": {
-      "min": 528533699,
-      "max": 528533829
+      "min": 528550135,
+      "max": 528550267
     },
     "reason": null
   },
@@ -128,8 +137,8 @@
   },
   "deployment": {
     "phase": "devnet-activated",
-    "revision": "4f47eb51d9f4797758c7d0c285f45dc89ae9d3b3",
-    "image": "sha256:7bf3de8d9e7f4f55f7bc2e87b012d277563682420d4b104aa6f4b7f6ed8ecf2e",
+    "revision": "4a953b8fed2c7085c82cf000ea2ded6995ff14f9",
+    "image": "sha256:f2be697a1128b22e34298eab7d3b5556d2fd47fa2b984536a2ba97ee5080b892",
     "mainnetContainersUnchanged": 7,
     "usdPriceEvidenceEnabled": true,
     "pairedSigningFlagsChanged": false,
@@ -363,5 +372,6 @@
     "passed": 523,
     "required": 499,
     "failed": 0
-  }
+  },
+  "independentCompensationReview": "No actionable P1/P2 after moving fallible RPC state checks before signing; 20 focused tests pass, including exact saved-wire broadcast regression"
 }

@@ -866,7 +866,8 @@
         "a saved finalized batch is reverified and never rebroadcast or resigned",
         "an incomplete signed journal cannot authorize a fresh transaction",
         "compensation proof requires exact signed message, signature and recipient/source token deltas",
-        "compensation proof rejects failed transactions, missing source balances and unexplained missing recipient pre-state"
+        "compensation proof rejects failed transactions, missing source balances and unexplained missing recipient pre-state",
+        "compensation token source owner can be an explicit vault while payer signatures and recipient owners stay exact"
       ]
     },
     {
@@ -884,6 +885,15 @@
         "committed PDA token recipient prepares and verifies delivery without changing holder eligibility",
         "saved PDA token payout reconstructs exact canonical ATA and rejects a changed signed owner",
         "PDA token payout evidence binds the exact manifest owner mint and canonical ATA"
+      ]
+    },
+    {
+      "path": "tests/security/community-cycle-compensation.test.mjs",
+      "requiredTests": [
+        "reconstructed cycle preview admits exactly the pinned 81 unsigned templates and rejects recipient or instruction drift",
+        "cycle runner replaces only the blockhash and requires cryptographically exact saved phase bytes",
+        "cycle state proves exact remaining liability and rejects changed root owner timing or PDA bump",
+        "journaled phase broadcast performs only local validation and one exact send without remote preparation"
       ]
     }
   ]

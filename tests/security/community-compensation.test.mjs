@@ -53,3 +53,9 @@ test('compensation proof rejects failed transactions, missing source balances an
  const g=receiptFixture();g.receipt.meta.preTokenBalances.shift();assert.throws(()=>verifyCompensationReceipt(g));
  const h=receiptFixture();h.receipt.meta.preTokenBalances.pop();assert.throws(()=>verifyCompensationReceipt(h));
 });
+test('compensation token source owner can be an explicit vault while payer signatures and recipient owners stay exact',()=>{
+ const f=receiptFixture(),vault=Keypair.generate().publicKey;f.receipt.meta.preTokenBalances[0].owner=String(vault);f.receipt.meta.postTokenBalances[0].owner=String(vault);
+ assert.throws(()=>verifyCompensationReceipt(f));assert.equal(verifyCompensationReceipt({...f,sourceTokenOwner:vault}).costLamports,'5000');
+ assert.throws(()=>verifyCompensationReceipt({...f,sourceTokenOwner:Keypair.generate().publicKey}));
+ f.receipt.meta.postTokenBalances[1].owner=String(vault);assert.throws(()=>verifyCompensationReceipt({...f,sourceTokenOwner:vault}));
+});
