@@ -25,7 +25,7 @@ within that total. These are allocations of collected fees, not trading charges.
 | Setting | Default | Accepted range |
 | --- | --- | --- |
 | Agent 2 / Agent 3 own-coin market cap | USD 100,000 / 300,000 | Whole USD 1–1 billion; second above first |
-| Community token claim window | 90 days | 300–31,536,000 seconds |
+| Community token claim window | 30 days | 300–31,536,000 seconds |
 | Promotion billing interval | 24 hours | 86,400–2,592,000 seconds |
 
 `config/agency-rules.js` defines defaults. Saved authority-approved on-chain

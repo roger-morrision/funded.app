@@ -13,9 +13,10 @@ import bs58 from 'bs58';
 //   Payouts to users are never capped per transaction or per day and are not
 //   rate limited; SOL leaving each key is still measured, journaled and
 //   watched by the outflow alerts.
-// This is a structural signing policy, not independent approval of Merkle
-// roots or economic recipients. Operational instructions still rely on the
-// program's authorization rules and trusted manifest/recipient selection.
+// Beyond structure, router instructions are checked for economics: automation
+// recipients must be allowlisted, and reward-cycle Merkle roots must be on the
+// approved list when that list is configured. Everything else still relies on
+// the program's authorization rules and trusted manifest selection.
 const SOL = 1_000_000_000n, DAY_MS = 24 * 60 * 60 * 1000;
 const anchor = name => createHash('sha256').update(`global:${name}`).digest().subarray(0, 8).toString('hex');
 export const DENIED_ROUTER_INSTRUCTIONS = Object.freeze(['rotate_authority', 'repair_header', 'configure_buyback_price_signer',
@@ -69,10 +70,41 @@ function systemOutflow(ix, signer) {
   if (kind === 2 && ix.accounts[0] === signer && ix.data.length >= 12) return ix.data.readBigUInt64LE(4); // Transfer
   if (kind === 0 && ix.accounts[0] === signer && ix.data.length >= 12) return ix.data.readBigUInt64LE(4); // CreateAccount
   if (kind === 11 && ix.accounts[1] === signer && ix.data.length >= 12) return ix.data.readBigUInt64LE(4); // TransferWithSeed (from base)
+  if (kind === 3 && ix.accounts[0] === signer && ix.data.length >= 52) { // CreateAccountWithSeed: base(32) seed(u64 len + bytes) lamports(u64)
+    const seedLength = ix.data.readBigUInt64LE(36), at = 44n + seedLength;
+    if (seedLength <= 32n && BigInt(ix.data.length) >= at + 8n) return ix.data.readBigUInt64LE(Number(at));
+  }
   return 0n;
 }
 
-export function evaluate({ role, signer, decoded, env = process.env, usage, now = Date.now(), adminWallets = new Set(), simulatedOutflow = null }) {
+const TOKEN_DELEGATE = new Set([4, 13]); // Approve, ApproveChecked: hand spending rights to another key.
+const AUTOMATION_SETUP = anchor('initialize_mint_automation_v3');
+const REWARD_CYCLES = new Set([anchor('create_reward_cycle'), anchor('create_reward_cycle_token')]);
+const listOf = value => String(value || '').split(',').map(item => item.trim()).filter(Boolean);
+
+// Economic checks on router instructions the hot key is asked to sign.
+// - Automation record: all four immutable recipients must be pre-approved in
+//   FUNDED_SIGNER_AUTOMATION_RECIPIENTS (comma list). Unset refuses every setup.
+// - Reward cycles: when `approvedRewardRoots` is a Set (see signer-service,
+//   FUNDED_SIGNER_REWARD_ROOTS_FILE), the Merkle root must be in it. null means
+//   the check is not configured and is NOT enforced.
+function routerEconomics(ix, env, approvedRewardRoots, violations) {
+  const tag = ix.data.subarray(0, 8).toString('hex');
+  if (tag === AUTOMATION_SETUP) {
+    const allowed = new Set(listOf(env.FUNDED_SIGNER_AUTOMATION_RECIPIENTS));
+    const recipients = [];
+    for (let index = 0; index < 4; index += 1) {
+      const raw = ix.data.subarray(8 + index * 32, 40 + index * 32);
+      recipients.push(raw.length === 32 ? new PublicKey(raw).toBase58() : null);
+    }
+    if (ix.data.length !== 136 || recipients.some(value => !value || !allowed.has(value) && value !== SYSTEM)) violations.push('router-automation-recipient');
+  } else if (REWARD_CYCLES.has(tag) && approvedRewardRoots instanceof Set) {
+    const root = ix.data.length >= 72 ? ix.data.subarray(40, 72).toString('hex') : '';
+    if (!approvedRewardRoots.has(root)) violations.push('router-reward-root-unapproved');
+  }
+}
+
+export function evaluate({ role, signer, decoded, env = process.env, usage, now = Date.now(), adminWallets = new Set(), simulatedOutflow = null, approvedRewardRoots = null }) {
   const violations = [], limits = signerLimits(env), programs = allowedPrograms(env);
   const routers = new Set([env.FUNDED_V3_FEE_ROUTER_PROGRAM_ID, env.FUNDED_FEE_ROUTER_PROGRAM_ID,
     ...String(env.FUNDED_SIGNER_EXTRA_PROGRAMS || '').split(',').map(value => value.trim())].filter(Boolean));
@@ -84,7 +116,9 @@ export function evaluate({ role, signer, decoded, env = process.env, usage, now 
     if (ix.program === SYSTEM && ix.data.length >= 4 && [1, 5, 7, 10].includes(ix.data.readUInt32LE(0)) && ix.accounts.includes(signer))
       violations.push('system-authority-change');
     const denied = ix.data.length >= 8 && DENIED_DISCRIMINATORS.get(ix.data.subarray(0, 8).toString('hex'));
+    if (TOKEN_PROGRAMS.has(ix.program) && TOKEN_DELEGATE.has(ix.data[0]) && ix.accounts.includes(signer)) violations.push('token-delegate');
     if (denied && routers.has(ix.program)) violations.push(`router-${denied}`);
+    else if (routers.has(ix.program) && ix.data.length >= 8) routerEconomics(ix, env, approvedRewardRoots, violations);
     explicit += systemOutflow(ix, signer);
   }
   const outflow = simulatedOutflow !== null && simulatedOutflow > explicit ? simulatedOutflow : explicit;

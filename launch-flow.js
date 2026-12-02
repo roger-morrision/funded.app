@@ -198,7 +198,7 @@ export async function prepareFundedLaunchBurn({ connection, payer, fundedMint, a
   };
 }
 
-export async function submitPumpDevnetLaunch({ cluster = 'devnet', connection, provider, payer, input, metadataUri, prepareMetadata, prepareLaunchPolicy, feeRouterProgramId = null, useMintRouter = false, v3FeeRouter = null, launchBurn = null, launchServiceQuote = null, reserveConfig = null, onStatus = () => {}, onJournal = () => {}, assertWalletCurrent = () => {} }) {
+export async function submitPumpDevnetLaunch({ cluster = 'devnet', connection, provider, payer, input, metadataUri, prepareMetadata, prepareLaunchPolicy, routerCosign = null, feeRouterProgramId = null, useMintRouter = false, v3FeeRouter = null, launchBurn = null, launchServiceQuote = null, reserveConfig = null, onStatus = () => {}, onJournal = () => {}, assertWalletCurrent = () => {} }) {
   const recovery=createLaunchRecoveryRecorder(onJournal);onJournal=recovery.record;
   let mintAttempt;
   try{
@@ -380,7 +380,9 @@ export async function submitPumpDevnetLaunch({ cluster = 'devnet', connection, p
   assertWalletCurrent();
   onStatus(plan.mintRouterSeparate ? 'Approve mint router initialization, then approve the Pump launch…'
     : 'Approve the Pump launch with richpad.fun set as creator-fee owner…');
-  const {signature,mintRouterSignature}=await executeLaunchPlan({connection,provider,payer,mint,plan,assertWalletCurrent,onEvent:onJournal,beforeBroadcast});
+  const {signature,mintRouterSignature}=await executeLaunchPlan({connection,provider,payer,mint,plan,assertWalletCurrent,onEvent:onJournal,beforeBroadcast,
+    cosign:routerCosign?{authority:new PublicKey(v3FeeRouter.initialAuthority),
+      request:messageBytes=>routerCosign({message:messageBytes,mint:mint.publicKey.toBase58()})}:null});
   await onJournal({state:'verification-pending',signature});
   const reserveAccount = await getAccount(connection, reserve.destination, 'finalized', TOKEN_2022_PROGRAM_ID);
   if (!reserveAccount.owner.equals(reserve.vault) || !reserveAccount.mint.equals(mint.publicKey) || reserveAccount.amount !== reserve.amount)

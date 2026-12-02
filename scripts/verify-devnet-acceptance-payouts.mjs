@@ -11,7 +11,6 @@ import {loadFinalizedV3RewardFunding} from '../server/v3-reward-funding-proof.mj
 import {v3AllocationPlan} from '../server/v3-allocation-plan.mjs';
 import {v3DisbursementId} from '../server/v3-disbursement-id.mjs';
 import {v3ReferralEntitlement} from '../server/v3-referral-entitlement.mjs';
-import {creatorFeeLock} from '../server/launch-protections.mjs';
 
 const [mintInput,collectionSignature,...extra]=process.argv.slice(2);
 const mint=new PublicKey(mintInput).toBase58();
@@ -69,4 +68,4 @@ for(const [kind,bucket] of kinds)for(const level of kind==='referral'?[1,2,3]:[n
 }
 console.log(JSON.stringify({schemaVersion:1,scope:'read-only finalized Devnet payout re-verification',checkedAt:new Date().toISOString(),
  mint,collectionSignature,settlementSignature:settled.settlementSignature,programId:programId.toBase58(),programDataSha256:program.sha256,
- creatorFeeLock:creatorFeeLock(launch),payouts,transactionsSigned:0,transactionsSubmitted:0},null,2));
+ payouts,transactionsSigned:0,transactionsSubmitted:0},null,2));

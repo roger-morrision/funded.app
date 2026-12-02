@@ -2,7 +2,7 @@
 // these defaults; existing launches and open drops retain their saved terms.
 export const DEFAULT_AGENCY_RULES = Object.freeze({
   marketCapUsd: Object.freeze([100_000, 300_000]),
-  communityWindowSeconds: 90 * 86400,
+  communityWindowSeconds: 30 * 86400,
   promotionIntervalSeconds: 86400,
 });
 export function validateAgencyRules(input) {

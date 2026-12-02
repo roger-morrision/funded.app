@@ -288,11 +288,23 @@ function updateReferralStatus(state){
     if (!panel) { panel = document.createElement('div'); panel.id = 'referral-claim-center'; panel.className = 'referral-dashboard'; panel.setAttribute('aria-live', 'polite'); dashboard.querySelector('.referral-kpi-grid')?.after(panel); }
     panel.replaceChildren(); panel.hidden = true;
     const note = document.querySelector('#referral-history-note');
-    if (note) note.textContent = 'Claim available rewards with the earning wallet. Only paid receipts count toward received totals. Daily referrer bonuses are automatic.';
+    if (note) note.textContent = 'Claim available rewards with the earning wallet within 30 days of the fee settlement. Unclaimed rewards then expire, stay with the app operations wallet and cannot be reclaimed. Only paid receipts count toward received totals. Daily referrer bonuses are automatic.';
+    if (note) {
+      let banner = document.querySelector('#referral-expiry-banner');
+      if (!banner) { banner = document.createElement('p'); banner.id = 'referral-expiry-banner'; banner.className = 'field-help'; banner.setAttribute('role', 'note'); note.after(banner); }
+      const effectiveAt = Date.parse(result.data?.expiryEffectiveAt || '');
+      const date = Number.isFinite(effectiveAt) ? new Date(effectiveAt).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+      const strong = document.createElement('strong');
+      strong.textContent = !date ? '30-day claim rule: ' : effectiveAt > Date.now() ? `30-day claim rule starts ${date}: ` : `30-day claim rule in effect since ${date}: `;
+      banner.replaceChildren(strong, document.createTextNode(date
+        ? 'rewards not claimed within 30 days of their fee settlement expire and stay with the app operations wallet. Rewards already older than 30 days expire on that date.'
+        : 'the start date has not been announced yet. It will be shown here before any reward expires.'));
+    }
     for (const claim of claims.slice().reverse()) {
       const row = document.createElement('div'); row.className = 'referral-ledger-row';
       const label = document.createElement('div'), level = document.createElement('strong'), status = document.createElement('small');
-      level.textContent = `Level ${claim.level}`; status.textContent = referralClaimStatusLabel(claim.status); label.append(level, status);
+      level.textContent = `Level ${claim.level}`; status.textContent = referralClaimStatusLabel(claim.status)
+        + (claim.status === 'claimable' && claim.expiresAt ? ` · claim by ${new Date(claim.expiresAt).toLocaleDateString()}` : ''); label.append(level, status);
       const amount = document.createElement('b'); amount.textContent = `${formatReferralLamports(claim.amountLamports || '0')} ${claim.asset}`;
       const actions = document.createElement('div'); actions.className = 'referral-receipt-actions'; row.append(label, amount, actions);
       if(['claimable','verification-pending'].includes(claim.status)){

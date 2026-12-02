@@ -20,12 +20,6 @@ export function newLaunchProtection(proof) {
     enforcement:'funded-platform-authority' };
 }
 
-export function creatorFeeLock() {
-  // Retained for older clients and saved v1 records. The creator fee hold is
-  // retired for all launches; token custody is enforced by a separate program.
-  return { applies:false, locked:false, unlockAt:null };
-}
-
 export function assertSymbolAvailable(state, { symbol, mint, cluster='devnet' }, now = Date.now()) {
   requireSolanaCluster(cluster);
   const key = symbolKey(symbol);

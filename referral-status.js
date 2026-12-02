@@ -8,5 +8,5 @@ export function isReferralSignInCancelled(error) {
 }
 
 export function referralClaimStatusLabel(status) {
-  return ({'awaiting-wallet-signature':'Ready to review', 'wallet-verified':'Ready to receive', executing:'Payment processing', 'verification-pending':'Checking payment', failed:'Payment needs review', paid:'Paid', expired:'Expired'})[status] || 'Status unavailable';
+  return ({claimable:'Ready to claim', 'awaiting-wallet-signature':'Ready to review', 'wallet-verified':'Ready to receive', executing:'Payment processing', 'verification-pending':'Checking payment', failed:'Payment needs review', paid:'Paid', expired:'Expired'})[status] || 'Status unavailable';
 }

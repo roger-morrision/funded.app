@@ -5,14 +5,16 @@ package_manager = "npm"
 resolution = true
 skip-lint = false
 
+# Deliberately no [programs.devnet] / [programs.mainnet] entries and a localnet
+# provider: the Devnet and Mainnet builds use feature-specific program IDs
+# (see programs/funded-fee-router/src/lib.rs and build.rs), so a plain
+# `anchor deploy` must never target a public cluster from this file.
+# Deploy only with the reviewed, feature-specific build tooling.
 [programs.localnet]
 funded_fee_router = "61EQ3onuS2jKzjUDhXdkwKNGiG8Djss3an5vPN3vwYYa"
 
-[programs.devnet]
-funded_fee_router = "61EQ3onuS2jKzjUDhXdkwKNGiG8Djss3an5vPN3vwYYa"
-
 [provider]
-cluster = "devnet"
+cluster = "localnet"
 wallet = "~/.config/solana/id.json"
 
 [hooks]

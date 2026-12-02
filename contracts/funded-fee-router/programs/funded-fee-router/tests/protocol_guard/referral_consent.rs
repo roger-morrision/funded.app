@@ -38,7 +38,7 @@ fn operator_chosen_referrals_require_creator_consent_at_approval_and_payment() {
         protocol_units: [500_000, 500_000, 500_000, 500_000, 0, 0],
         directed_units: [8_000_000, 0, 0],
     }, accounts::InitializeProtectedMintV3 { authority, creator, mint, legacy_router, router, policy, system_program });
-    assert!(send(&mut f.svm, &creator_key, &[&creator_key, &coin], &[init]));
+    assert!(send(&mut f.svm, &creator_key, &[&creator_key, &coin, &operator], &[init]));
     let claim_id = [151; 32];
     let claim = pda(&[funded_fee_router::MINT_CLAIM_V3_SEED, mint.as_ref(), &claim_id]);
     let mut settle = ix(instruction::SettleMintV3 { claim_id, expected_lamports: 5_000 },

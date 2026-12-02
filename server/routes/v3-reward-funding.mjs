@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from 'node:util';
 import {ADMIN_EMAIL_AUTHORIZED} from '../admin-email-verification.mjs';
-import { creatorFeeLock } from '../launch-protections.mjs';
+import { referralEntitlementWindow } from '../referral-entitlement-expiry.mjs';
 import {buildV3PolicyApproval,buildV3PolicyDisbursement} from '../v3-policy-builders.mjs';
 import bs58 from 'bs58';
 import { PublicKey, Transaction } from '@solana/web3.js';
@@ -121,11 +121,6 @@ export function createV3RewardFundingRoutes({ body, store, solanaCluster, solana
     const launch = state.launches?.[mint];
     if(recipientClaim&&kind==='creator-wallet'&&claimSession.wallet!==launch?.creatorWallet)
       return json(res,403,{error:'These creator fees belong to a different wallet.'});
-    const feeLock = creatorFeeLock(launch);
-    if (kind === 'creator-wallet' && feeLock.locked)
-      return json(res, 423, { error:feeLock.unlockAt
-        ? `Creator SOL fees are locked until ${feeLock.unlockAt} (12 hours after launch).`
-        : 'Creator SOL fees are locked pending verification of the launch timestamp.', creatorFeeLock:feeLock });
     const collection = state.collections?.[collectionSignature];
     let settled = state.v3Settlements?.[collectionSignature];
     if (!authority?.publicKey || !launch?.onchainVerified || !financialRecordNetwork(launch,solanaCluster)
@@ -148,6 +143,10 @@ export function createV3RewardFundingRoutes({ body, store, solanaCluster, solana
     const recovered=await recoverRecipientV3Claim({recipientClaim,kind,level,claimSession,settled,
       collectionSignature,state,store,ledger,solanaCluster,mint,programId,launch,authority,claimRead,loadFunding,retryState});
     if(recovered)return json(res,recovered.status,recovered.data);
+    if(recipientClaim&&kind==='referral'){
+      const window=referralEntitlementWindow({collection,env});
+      if(window.expired)return json(res,410,{error:'This referral reward expired 30 days after its fee settlement. It stays with the app operations wallet.',expiresAt:window.expiresAt});
+    }
     let verified,commitReconciliation;
     try {
       const completed=await withFundingProofDeadline({connectionFactory,url:solanaRpcUrl,store,timeoutMs:recipientClaim?Math.min(proofTimeoutMs,15_000):proofTimeoutMs},async ({connection,store:proofStore,signal})=>{

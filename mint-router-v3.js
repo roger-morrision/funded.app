@@ -207,7 +207,7 @@ export function buildProtectedMintRouterV3InitializeInstruction({ programId, min
   return { router, policy, protocolUnits, directedUnits,
     instruction:new TransactionInstruction({ programId:router.programId,
       keys:[
-        { pubkey:key(authority), isSigner:false, isWritable:false },
+        { pubkey:key(authority), isSigner:true, isWritable:false },
         { pubkey:key(creator), isSigner:true, isWritable:true },
         { pubkey:router.mint, isSigner:true, isWritable:false },
         { pubkey:legacy.address, isSigner:false, isWritable:false },

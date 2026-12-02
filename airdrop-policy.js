@@ -1,7 +1,7 @@
 export const COMMUNITY_AIRDROP = Object.freeze({
   minimumSupplyPercent: 3,
   maximumSupplyPercent: 50,
-  claimWindowDays: 90,
+  claimWindowDays: 30,
   snapshotTrigger: 'launch-migration',
   eligibilityAsset: '$RICH',
 });

@@ -17,7 +17,15 @@ import { loadServerEnvironment } from './environment.mjs';
 const TREASURY_EXPECTED = { 'treasury-operations': 'FUNDED_V3_OPERATIONS_RECIPIENT', 'treasury-revenue': 'FUNDED_PUMP_REVENUE_WALLET',
   'treasury-trade': 'FUNDED_TRADE_FEE_OWNER', 'treasury-service': 'FUNDED_SERVICE_FEE_RECIPIENT', 'treasury-boost': 'FUNDED_BOOST_PAYMENT_WALLET' };
 // Rules that are never relaxed by observe mode.
-const HARD = /^(program-loader|token-set-authority|system-authority-change|router-|treasury-|signer-not-required)/;
+const HARD = /^(program-loader|token-set-authority|token-delegate|system-authority-change|router-|treasury-|signer-not-required)/;
+
+// One lowercase 64-hex Merkle root per line, appended by the root-approval step.
+// Unset: not enforced (null). Set but unreadable: refuse every reward cycle.
+function approvedRewardRoots(env) {
+  if (!env.FUNDED_SIGNER_REWARD_ROOTS_FILE) return null;
+  try { return new Set(readFileSync(env.FUNDED_SIGNER_REWARD_ROOTS_FILE, 'utf8').split(/\s+/).map(row => row.toLowerCase()).filter(row => /^[0-9a-f]{64}$/.test(row))); }
+  catch { return new Set(); }
+}
 
 function parseKey(raw) {
   const text = String(raw || '').trim();
@@ -74,7 +82,7 @@ export function createSigner({ env = process.env, keys = loadSignerKeys(env), co
     const simulated = await simulatedOutflow(bytes, version, signer);
     if (journalFailed) return { status: 503, body: { error: 'Signer journal requires recovery.' } };
     const at = now();
-    const result = evaluate({ role, signer, decoded, env, usage: usage.get(role), now: at, adminWallets: adminWalletSet(env), simulatedOutflow: simulated });
+    const result = evaluate({ role, signer, decoded, env, usage: usage.get(role), now: at, adminWallets: adminWalletSet(env), simulatedOutflow: simulated, approvedRewardRoots: approvedRewardRoots(env) });
     const blocking = result.violations.filter(rule => !observeOthers || role.startsWith('treasury-') || HARD.test(rule));
     const entry = { at: new Date(at).toISOString(), role, signer, feePayer: decoded.feePayer, programs: result.programs,
       outflowLamports: String(result.outflow), simulated: simulated !== null, violations: result.violations,

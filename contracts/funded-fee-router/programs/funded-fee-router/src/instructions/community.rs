@@ -57,6 +57,8 @@ pub fn approve_snapshot(ctx: Context<ApproveCommunitySnapshot>, merkle_root: [u8
     approval.total_amount = total_amount;
     approval.leaf_count = leaf_count;
     approval.bump = ctx.bumps.approval;
+    // The approving upgrade owner (app treasury) receives any unclaimed remainder.
+    approval.remainder_owner = ctx.accounts.app_owner.key();
     Ok(())
 }
 
@@ -186,7 +188,7 @@ pub fn initialize_drop_from_reward_vault(
     }
     require!(ctx.accounts.reward_vault_token_account.amount >= total_amount, ErrorCode::InvalidAmount);
     fill_drop(&mut ctx.accounts.drop, ctx.accounts.protocol_authority.key(), ctx.accounts.creator.key(),
-        ctx.accounts.app_owner.key(), ctx.accounts.mint.key(), ctx.accounts.eligibility_mint.key(),
+        ctx.accounts.snapshot_approval.remainder_owner, ctx.accounts.mint.key(), ctx.accounts.eligibility_mint.key(),
         merkle_root, snapshot_hash, migration_signature, migration_slot, snapshot_slot, migration_at,
         total_amount, leaf_count, ctx.bumps.drop, configured_window(ctx.program_id, &ctx.accounts.mint.key(), ctx.remaining_accounts)?)?;
     assert_snapshot_approval(&ctx.accounts.snapshot_approval, &ctx.accounts.drop)?;
@@ -208,7 +210,7 @@ pub fn initialize_drop_from_reward_vault(
         && ctx.accounts.vault_token_account.amount.checked_sub(destination_before) == Some(total_amount), ErrorCode::InvalidAmount);
     emit!(CommunityDropOpened { drop:ctx.accounts.drop.key(), mint:ctx.accounts.mint.key(), creator:ctx.accounts.creator.key(),
         eligibility_mint:ctx.accounts.eligibility_mint.key(), migration_slot, snapshot_slot, snapshot_hash,
-        merkle_root, total_amount, expires_at:ctx.accounts.drop.expires_at, app_owner:ctx.accounts.app_owner.key() });
+        merkle_root, total_amount, expires_at:ctx.accounts.drop.expires_at, app_owner:ctx.accounts.drop.app_owner });
     Ok(())
 }
 
@@ -223,7 +225,9 @@ fn fill_drop(drop: &mut Account<CommunityDrop>, protocol_authority: Pubkey, crea
         && now < expires_at && merkle_root != [0; 32] && snapshot_hash != [0; 32]
         && migration_signature != [0; 64], ErrorCode::InvalidCommunitySnapshot);
     require!(total_amount > 0 && leaf_count > 0, ErrorCode::InvalidAmount);
-    require!(app_owner == protocol_authority, ErrorCode::InvalidCommunityRemainder);
+    // The unclaimed remainder goes to the owner recorded by the upgrade owner at approval time
+    // (app treasury), never to the hot reward key.
+    require!(app_owner != Pubkey::default() && app_owner != protocol_authority, ErrorCode::InvalidCommunityRemainder);
     drop.protocol_authority = protocol_authority;
     drop.creator = creator;
     drop.app_owner = app_owner;
@@ -267,7 +271,7 @@ pub fn initialize_drop(
     assert_current_router_authority(&ctx.accounts.legacy_router.to_account_info(), &ctx.accounts.protocol_authority.key(), ctx.program_id)?;
     assert_safe_drop_vault(&ctx.accounts.vault_token_account)?;
     fill_drop(&mut ctx.accounts.drop, ctx.accounts.protocol_authority.key(), ctx.accounts.creator.key(),
-        ctx.accounts.app_owner.key(), ctx.accounts.mint.key(), ctx.accounts.eligibility_mint.key(),
+        ctx.accounts.snapshot_approval.remainder_owner, ctx.accounts.mint.key(), ctx.accounts.eligibility_mint.key(),
         merkle_root, snapshot_hash, migration_signature, migration_slot, snapshot_slot, migration_at,
         total_amount, leaf_count, ctx.bumps.drop, configured_window(ctx.program_id, &ctx.accounts.mint.key(), ctx.remaining_accounts)?)?;
     assert_snapshot_approval(&ctx.accounts.snapshot_approval, &ctx.accounts.drop)?;
@@ -288,7 +292,7 @@ pub fn initialize_drop(
     ctx.accounts.vault_token_account.reload()?;
     require!(ctx.accounts.vault_token_account.amount.checked_sub(destination_before) == Some(total_amount), ErrorCode::InvalidAmount);
     emit!(CommunityDropOpened { drop:ctx.accounts.drop.key(), mint:ctx.accounts.mint.key(), creator:ctx.accounts.creator.key(), eligibility_mint:ctx.accounts.eligibility_mint.key(),
-        migration_slot, snapshot_slot, snapshot_hash, merkle_root, total_amount, expires_at:ctx.accounts.drop.expires_at, app_owner:ctx.accounts.app_owner.key() });
+        migration_slot, snapshot_slot, snapshot_hash, merkle_root, total_amount, expires_at:ctx.accounts.drop.expires_at, app_owner:ctx.accounts.drop.app_owner });
     Ok(())
 }
 

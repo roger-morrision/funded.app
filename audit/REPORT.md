@@ -358,3 +358,17 @@ Residual trust assumptions that remain even after those fixes:
 - The guardian can freeze all claims.
 - The price signer and its off-chain service decide buyback prices.
 - The RICH asset authority decides the buyback target.
+
+## Status update (owner decisions)
+
+- F-04: risk accepted by the owner.
+- F-05: resolved by policy. Programs stay upgradeable. The upgrade authority must never be renounced and should be held by a multisig. Guard tests: `tests/security/upgradeability-policy.test.mjs`.
+- F-07: fixed in the signer (token delegation, automation recipients, reward roots, seeded account creation). Tests in `tests/security/signer.test.mjs`.
+- F-08 (remainder): fixed in source, not yet compiled. `CommunitySnapshotApproval.remainder_owner` records the approving upgrade owner. The drop's remainder goes there instead of to the hot key. The approval account grew by 32 bytes. Approvals created before this change have the old layout.
+- F-06: owner chose a server co-sign without changing the browser launch flow. Not implemented; see the open question in the chat summary.
+- F-10: explained to the owner, awaiting a decision.
+
+- F-06 (option A, implemented, not compiled or run): `initialize_protected_mint_v3` now requires the router authority as a `Signer`. The browser builder marks it as a signer. After the wallet signs, `launch-executor.js` asks `POST /api/launch-router-cosign` (new, Devnet only) for the authority signature over the exact approved message. The server (`server/launch-router-cosign.mjs`) signs only if the authority is used by exactly one instruction, that instruction is the router initialization for the configured program and mint, the creator is the fee payer, and the protocol units equal the published fee policy. Tests: `tests/security/launch-router-cosign.test.mjs`. Rust test callers were updated to sign with the operator.
+- F-10 decisions (owner): referral claims expire 30 days after the settlement that created them; unclaimed amounts stay with the app operations wallet; no reclaim path; notice in the referral UI and terms before the rule takes effect. Not implemented yet.
+
+- F-10 (implemented, not run): `server/referral-entitlement-expiry.mjs` defines the 30-day window from the collection's `recordedAt`. It is enforced only after `FUNDED_REFERRAL_EXPIRY_EFFECTIVE_AT`. The recipient claim route (`v3-reward-funding.mjs`) returns 410 for an expired referral reward, after letting any already-signed claim finish. The referral list marks rewards `expired` and shows `expiresAt`. The Referrals page, the index note and the Terms (now version 1.3) show the rule. No funds move: the SOL was never leaving the operations wallet. Tests: `tests/referral-entitlement-expiry.test.mjs`.

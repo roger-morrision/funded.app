@@ -200,7 +200,7 @@ The 4% Daily bonus pool is split equally between creators, direct referrers and 
 
 Route: `#airdrops`. In-app guide: `#docs/airdrop-policy`.
 
-Each launch reserves at least 3% of supply for eligible $RICH holders. Hold $RICH until the coin migrates; the platform delivers tokens automatically in proportion to eligible holdings, with no claim or signature. When a drop's 90-day window ends, the worker closes it and returns undelivered tokens to the app owner. See [Community airdrops](community-airdrop-devnet.md).
+Each launch reserves at least 3% of supply for eligible $RICH holders. Hold $RICH until the coin migrates; the platform delivers tokens automatically in proportion to eligible holdings, with no claim or signature. When a drop's 30-day window ends, the worker closes it and returns undelivered tokens to the app owner. See [Community airdrops](community-airdrop-devnet.md).
 
 ## $RICH and buyback & burn
 

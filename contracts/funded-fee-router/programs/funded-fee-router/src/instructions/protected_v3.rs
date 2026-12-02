@@ -75,7 +75,10 @@ fn write_shares(policy: &AccountInfo, shares: &ProtectedShares) -> Result<()> {
 
 #[derive(Accounts)]
 pub struct InitializeProtectedMintV3<'info> {
-    pub authority: UncheckedAccount<'info>,
+    /// The router authority must co-sign, so a creator cannot register a policy
+    /// the platform has not reviewed (audit F-06). The server checks the
+    /// protocol units before it signs.
+    pub authority: Signer<'info>,
     #[account(mut)]
     pub creator: Signer<'info>,
     pub mint: Signer<'info>,

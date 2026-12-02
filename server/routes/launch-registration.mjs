@@ -3,6 +3,7 @@ import { newLaunchProtection, registerLaunchProtection } from '../launch-protect
 import { developerLockConfig, developerLockProgramFromTransaction, verifyLaunchDeveloperLock } from '../developer-token-lock.mjs';
 import { canonicalLaunchPolicy, launchPolicyStatement } from '../../launch-policy-auth.js';
 import { createMarketingAgencyRoutes } from './marketing-agency.mjs';
+import { createLaunchRouterCosignRoute } from './launch-router-cosign.mjs';
 import { verifyLaunchServiceFee } from '../launch-service-fee-proof.mjs';
 import { createLaunchBurnTiers } from '../../launch-burn-policy.js';
 import { verifyPumpLaunch } from '../launch-verification.mjs';
@@ -63,8 +64,10 @@ export function createLaunchRegistrationRoutes({
     automaticRewardStore, store,v3AuthorityKeypair, env, connectionFactory,
     programEvidence, verifyRouter });
   const handleMarketingAgency = createMarketingAgencyRoutes({ respond,store,readLaunchConfig:()=>v3LaunchConfig(),env });
+  const handleRouterCosign = createLaunchRouterCosignRoute({ solanaCluster, body, v3AuthorityKeypair, v3LaunchConfig, respond });
   return async function handleLaunchRegistrationRoutes(req, res, url) {
     if (await handleMarketingAgency(req, res, url)) return true;
+    if (await handleRouterCosign(req, res, url)) return true;
     if (req.method === 'GET' && url.pathname === '/api/v3-launch-config') {
       return json(res, 200, await v3LaunchConfig());
     }

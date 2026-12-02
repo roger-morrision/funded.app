@@ -29,7 +29,7 @@ fn native_collection_preserves_carried_dust_without_recollecting_it() {
     let init = ix(instruction::InitializeProtectedMintV3 {
         protocol_units: [500_000, 500_000, 500_000, 500_000, 0, 0], directed_units: [8_000_000, 0, 0],
     }, accounts::InitializeProtectedMintV3 { authority, creator, mint, legacy_router, router, policy, system_program });
-    assert!(send(&mut f.svm, &creator_key, &[&creator_key, &coin], &[init]));
+    assert!(send(&mut f.svm, &creator_key, &[&creator_key, &coin, &operator], &[init]));
     let floor = f.svm.get_account(&router).unwrap().lamports;
     let vaults: [Pubkey; 7] = std::array::from_fn(|n| pda(&[funded_fee_router::MINT_VAULT_V3_SEED, mint.as_ref(), &[n as u8]]));
     let claim_for = |id: u8| pda(&[funded_fee_router::MINT_CLAIM_V3_SEED, mint.as_ref(), &[id; 32]]);
@@ -96,7 +96,7 @@ fn operator_chosen_operations_withdrawal_waits_for_the_guardian_review_delay() {
     let init = ix(instruction::InitializeProtectedMintV3 {
         protocol_units: [2_000_000, 0, 0, 0, 0, 0], directed_units: [8_000_000, 0, 0],
     }, accounts::InitializeProtectedMintV3 { authority, creator, mint, legacy_router, router, policy, system_program });
-    assert!(send(&mut f.svm, &creator_key, &[&creator_key, &coin], &[init]));
+    assert!(send(&mut f.svm, &creator_key, &[&creator_key, &coin, &operator], &[init]));
     let grant = ix(instruction::ConfigureOperationsAutomationCap { cap_lamports: 150 },
         accounts::ConfigureOperationsAutomationCap { authority, creator, legacy_router, policy, mint });
     assert!(send(&mut f.svm, &operator, &[&operator, &creator_key], &[grant]));
@@ -187,7 +187,7 @@ fn creator_signed_operations_withdrawal_is_never_delayed() {
     let init = ix(instruction::InitializeProtectedMintV3 {
         protocol_units: [2_000_000, 0, 0, 0, 0, 0], directed_units: [8_000_000, 0, 0],
     }, accounts::InitializeProtectedMintV3 { authority, creator, mint, legacy_router, router, policy, system_program });
-    assert!(send(&mut f.svm, &creator_key, &[&creator_key, &coin], &[init]));
+    assert!(send(&mut f.svm, &creator_key, &[&creator_key, &coin, &operator], &[init]));
     let claim_id = [202; 32];
     let claim = pda(&[funded_fee_router::MINT_CLAIM_V3_SEED, mint.as_ref(), &claim_id]);
     let mut settle = ix(instruction::SettleMintV3 { claim_id, expected_lamports: 1_000 },
@@ -240,7 +240,7 @@ fn operations_automation_cap_requires_the_current_operator_and_the_actual_creato
     let init = ix(instruction::InitializeProtectedMintV3 {
         protocol_units: [2_000_000, 0, 0, 0, 0, 0], directed_units: [8_000_000, 0, 0],
     }, accounts::InitializeProtectedMintV3 { authority, creator, mint, legacy_router, router, policy, system_program });
-    assert!(send(&mut f.svm, &creator_key, &[&creator_key, &coin], &[init]));
+    assert!(send(&mut f.svm, &creator_key, &[&creator_key, &coin, &operator], &[init]));
     let configure_cap = |authority, creator| ix(instruction::ConfigureOperationsAutomationCap { cap_lamports: 150 },
         accounts::ConfigureOperationsAutomationCap { authority, creator, legacy_router, policy, mint });
     let original_policy = f.svm.get_account(&policy).unwrap();

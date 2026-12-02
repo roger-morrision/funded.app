@@ -79,7 +79,7 @@ fn protected(f: &mut Fixture, creator: &Keypair) -> (Pubkey, Pubkey) {
             system_program: anchor_lang::system_program::ID,
         },
     );
-    assert!(send(&mut f.svm, creator, &[creator, &coin], &[init]));
+    assert!(send(&mut f.svm, creator, &[creator, &coin, &f.operator], &[init]));
     (mint, policy)
 }
 fn agency(f: &mut Fixture, creator: Pubkey) -> (Pubkey, Pubkey) {

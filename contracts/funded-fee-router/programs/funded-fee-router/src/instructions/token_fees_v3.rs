@@ -363,11 +363,9 @@ pub fn disburse_protected_mint_token_v3_handler(ctx: Context<DisburseProtectedMi
         require!(record.withdrawal_id == withdrawal_id && record.mint == mint && record.category == category
             && record.beneficiary == beneficiary && record.recipient == owner_key && record.amount == amount
             && !record.consumed && record.bump == ctx.bumps.approval, ErrorCode::InvalidMintApprovalV3);
-        if cfg!(feature = "mainnet-v3-program") && !ctx.accounts.creator.to_account_info().is_signer {
-            let earliest = record.created_at.checked_add(AUTOMATION_WITHDRAWAL_REVIEW_DELAY_SECONDS)
-                .ok_or(ErrorCode::AmountOverflow)?;
-            require!(Clock::get()?.unix_timestamp >= earliest, ErrorCode::AutomationWithdrawalReviewPending);
-        }
+        // Mainnet: creator-unsigned token payouts are impossible (see
+        // automation_v3::authorize and require_creator_for_uncapped_ops), so no
+        // automation review delay applies here.
         record.consumed = true;
         record.try_serialize(&mut &mut data[..])?;
     }

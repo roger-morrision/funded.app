@@ -6,7 +6,7 @@ import {classifyLaunchMessageChange} from './launch-message-diagnostics.js';
 import {inspectLaunchWalletMessage} from './launch-wallet-message.js';
 
 // Never retry a send automatically: a timeout may hide a successful broadcast.
-export async function executeLaunchPlan({connection,provider,payer,mint,plan,onEvent=()=>{},assertWalletCurrent=()=>{},beforeBroadcast=()=>{}}) {
+export async function executeLaunchPlan({connection,provider,payer,mint,plan,onEvent=()=>{},assertWalletCurrent=()=>{},beforeBroadcast=()=>{},cosign=null}) {
   const result={signature:null,mintRouterSignature:null};
   for(const step of plan.steps) {
     let broadcast=false, signature=null, outcome='not-submitted';
@@ -60,6 +60,18 @@ export async function executeLaunchPlan({connection,provider,payer,mint,plan,onE
       if(!decoded.message.staticAccountKeys[0].equals(payer)
         ||!nacl.sign.detached.verify(approvedMessage,decoded.signatures[0],payer.toBytes()))
         throw new Error('Launch transaction has an invalid wallet signature. Nothing was submitted.');
+      // The router authority co-signs the exact wallet-approved message (audit F-06).
+      // The server signs only the reviewed router-initialization instruction.
+      if(cosign){
+        const index=decoded.message.staticAccountKeys.findIndex(key=>key.equals(cosign.authority));
+        if(index>0&&index<decoded.message.header.numRequiredSignatures){
+          const signatureBytes=await cosign.request(approvedMessage);
+          if(!(signatureBytes instanceof Uint8Array)||signatureBytes.length!==64
+            ||!nacl.sign.detached.verify(approvedMessage,signatureBytes,cosign.authority.toBytes()))
+            throw new Error('The router authority co-signature is invalid. Nothing was submitted.');
+          decoded.signatures[index]=signatureBytes;
+        }
+      }
       // Add local signatures only after checking the exact message and payer.
       if(signers.length)decoded.sign(signers);
       raw=Buffer.from(decoded.serialize());

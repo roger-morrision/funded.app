@@ -4,6 +4,7 @@ import { allowedAuthOrigin } from '../x-auth.mjs';
 import { validateInput } from '../http-policy.mjs';
 import {v3ReferralEntitlement} from '../v3-referral-entitlement.mjs';
 import {referralRows} from '../referral-rows.mjs';
+import {referralEntitlementWindow} from '../referral-entitlement-expiry.mjs';
 
 function referralNetworkForWallet(state, wallet) {
   return resolveReferralNetwork(wallet, state.referrals.attributions, 3);
@@ -53,11 +54,15 @@ export function createReferralActivityRoutes({ store, body, clientKey, walletKey
           let entitlement;try{entitlement=v3ReferralEntitlement({settlement,plan:settlement.allocationPlan,level});}catch{continue;}
           if(entitlement?.recipient!==wallet||claims.some(row=>row.id===`${source}:${level}`))continue;
           const saved=state.v3ReferralPayouts?.[`${source}:${level}`];
+          const window=referralEntitlementWindow({collection:state.collections?.[source]});
           claims.push({id:`${source}:${level}`,level,amountLamports:entitlement.amount,asset:'SOL',
-            status:saved?.signature?'verification-pending':'claimable',mint:settlement.mint,collectionSignature:source});
+            status:saved?.signature?'verification-pending':window.expired?'expired':'claimable',mint:settlement.mint,collectionSignature:source,
+            ...(window.expiresAt?{expiresAt:window.expiresAt,expiryEnforced:window.enforced}:{})});
         }
       }
+      const effective=Date.parse(process.env.FUNDED_REFERRAL_EXPIRY_EFFECTIVE_AT||'');
       return json(res, 200, { wallet, claims,
+        expiryEffectiveAt:Number.isFinite(effective)?new Date(effective).toISOString():null,
         status:claims.length ? 'v3-referral-payout-recorded' : 'v3-referral-payout-pending' });
     }
     if (req.method === 'GET' && url.pathname === '/api/referrals/dashboard') {

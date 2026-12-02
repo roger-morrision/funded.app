@@ -1,5 +1,4 @@
 import { homeLaunchFeeIndex } from '../home-launch-fee-index.mjs';
-import { creatorFeeLock } from '../launch-protections.mjs';
 import { PublicKey } from '@solana/web3.js';
 import {SharedRpcConnection as Connection} from '../rpc-connection.mjs';
 import { creatorVaultPda } from '@pump-fun/pump-sdk';
@@ -48,7 +47,6 @@ export function createCreatorFeesRoutes({ store, solanaCluster, route, solanaRpc
       status:pumpError || pumpAccruedLamports == null ? 'unavailable' : 'confirmed', error:pumpError };
     if (balanceOnly) return json(res, pumpError ? 503 : 200, { mint, cluster:solanaCluster,
       overview:{ available:!pumpError, scope:'per-mint-v3', pump } });
-    const feeLock = creatorFeeLock(launch);
     const collections = Object.values(state.collections || {}).filter(row => row.mint === mint
       && financialRecordNetwork(row,solanaCluster)
       && row.scope === 'per-mint-v3' && row.status === 'collected' && row.onchainVerified === true
@@ -101,14 +99,13 @@ export function createCreatorFeesRoutes({ store, solanaCluster, route, solanaRpc
       coverage:'verified-v3-collections', ...activity,
       overview:{ available:true, scope:'per-mint-v3', creatorWallet:launch.creatorWallet,
         receivers:v3FeeReceivers({ collections:Object.values(state.collections || {}).filter(row => row.mint === mint && row.status === 'collected'), state, launch }),
-        creatorFeeLock:feeLock,
         automaticSettlementEnabled:process.env.FUNDED_V3_AUTO_SETTLEMENT_ENABLED === 'true',
         automaticDisbursementEnabled:process.env.FUNDED_V3_AUTO_DISBURSEMENT_ENABLED === 'true',
         pump,
         collections, gates:{ settlement:process.env.FUNDED_V3_SETTLEMENT_ENABLED === 'true',
           communityFunding:process.env.FUNDED_V3_COMMUNITY_FUNDING_ENABLED === 'true',
           creatorRewardFunding:process.env.FUNDED_V3_CREATOR_REWARD_FUNDING_ENABLED === 'true',
-          creatorWalletPayout:!feeLock.locked && process.env.FUNDED_V3_CREATOR_WALLET_PAYOUT_ENABLED === 'true',
+          creatorWalletPayout:process.env.FUNDED_V3_CREATOR_WALLET_PAYOUT_ENABLED === 'true',
           referralPayout:process.env.FUNDED_V3_REFERRAL_PAYOUT_ENABLED === 'true',
           operationsPayout:process.env.FUNDED_V3_OPERATIONS_PAYOUT_ENABLED === 'true',
           buyback:process.env.FUNDED_V3_BUYBACK_ENABLED === 'true' } },

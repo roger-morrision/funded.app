@@ -35,8 +35,7 @@ import { publicWalletSignedV3Post } from './v3-public-post-paths.mjs';
 import { createKeeperCollectionRoutes } from './routes/keeper-collection.mjs';
 import { createListingPaymentsRoutes } from './routes/listing-payments.mjs';
 import { createAdminJwt } from './admin-jwt.mjs';
-import { createLaunchRegistrationRoutes } from './routes/launch-registration.mjs';
-import { createV3LaunchConfig } from './v3-launch-config.mjs';
+import { createLaunchRegistrationRoutes } from './routes/launch-registration.mjs';import { createV3LaunchConfig } from './v3-launch-config.mjs';
 import { v3XCapability } from './v3-x-capability.mjs';
 import { createRewardXReadiness } from './reward-x-readiness.mjs';
 import { createPublicReportsRoutes } from './routes/public-reports.mjs';
@@ -125,6 +124,7 @@ publicPostPaths.add('/api/boosts/quote');
 publicPostPaths.add('/api/boosts/confirm');
 publicPostPaths.add('/api/boosts/prepare');
 publicPostPaths.add('/api/launch-tier-quote');
+publicPostPaths.add('/api/launch-router-cosign'); // Message-bound: the server signs only the reviewed router initialization.
 publicPostPaths.add('/api/launch-service-quote');
 publicPostPaths.add('/api/listings/quote'); publicPostPaths.add('/api/listings/admin'); publicPostPaths.add('/api/boosts/admin');
 publicPostPaths.add('/api/x-public-trade-shares/challenge');
@@ -354,7 +354,6 @@ const handleLaunchRegistrationRoutes = createLaunchRegistrationRoutes({
   solanaCluster, body, store, automaticRewardStore, resolveXUser, fundedTokenMint, solanaRpcUrl, walletSignature, v3AuthorityKeypair, id, invalidateReserveCache, respond: json,
   v3LaunchConfig,
 });
-
 const handleXIdentityRoutes = createXIdentityRoutes({
   xConfig, store, clientKey, xOAuthConfigured, xCallbackUrl, xAuth, html, xSession, resolveXUser, solanaCluster, v3LaunchConfig, respond: json,
 });
@@ -429,7 +428,7 @@ async function handle(req, res) {
     if (req.method === 'POST' && url.pathname !== '/api/solana/rpc') {
       if (/^\/api\/dev-wallet\/sign-(?:transaction|message)$/.test(url.pathname) && !devMode)
         return json(res, 403, { error: 'Local wallet signing is unavailable here.' });
-      const cost = ['/api/launches', '/api/devnet-metadata', '/api/token-metadata'].includes(url.pathname) ? 10 : url.pathname.startsWith('/api/referrals/') ? 5 : 1;
+      const cost = ['/api/launches', '/api/devnet-metadata', '/api/token-metadata', '/api/launch-router-cosign'].includes(url.pathname) ? 10 : url.pathname.startsWith('/api/referrals/') ? 5 : 1;
       const windowStart = Math.floor(Date.now() / 60_000) * 60_000;
       if (!await store.chargeRpcRate(`api:${clientKey(req)}`, cost, 120, windowStart)) return json(res, 429, { error: 'API request limit reached; retry shortly.' });
       const chatPost = req.method === 'POST' && (/^\/api\/tokens\/[^/]+\/chat(?:\/(?:report|delete|like))?$/.test(url.pathname) || /^\/api\/token-chat\/session\/(?:prepare|verify|revoke)$/.test(url.pathname));

@@ -70,7 +70,7 @@ export function renderAirdropProgramDetail(
     status.append(document.createElement('br'), retry);
   }
   if (communityClaimPolicy?.windowDays === 90 && communityClaimPolicy.unclaimedRecipient && communityClaimPolicy.status === 'not-activated') {
-    status.append(document.createTextNode(` Saved on-chain terms: any undelivered remainder goes to app owner ${communityClaimPolicy.unclaimedRecipient} after 90 days. Distribution has not activated.`));
+    status.append(document.createTextNode(` Saved on-chain terms: any undelivered remainder goes to app owner ${communityClaimPolicy.unclaimedRecipient} after 30 days. Distribution has not activated.`));
   }
   if (program.vaultVerified && /^[1-9A-HJ-NP-Za-km-z]{80,90}$/.test(program.fundingSignature || '')) {
     const receipt = document.createElement('a');

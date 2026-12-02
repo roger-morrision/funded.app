@@ -50,7 +50,7 @@ The existing 80/20 fee rule is unchanged. Creator-directed SOL can be delivered 
 - SOL funding from the existing per-mint fee router into the constrained reward vault, with an immutable settlement claim and exact finalized vault delta.
 - Automatic SOL and token payout adapters. A payout is marked paid only after a finalized payment PDA and the expected recipient balance delta are both observed.
 - Token-vault funding with idempotent associated-token-account creation and exact finalized token deltas.
-- Deterministic one-time launched-token community allocation builder and an additive 90-day on-chain claim candidate. No production claim cycle has an independently verified migration-time `$RICH` snapshot; live community claims remain closed.
+- Deterministic one-time launched-token community allocation builder and an additive 30-day on-chain claim candidate. No production claim cycle has an independently verified migration-time `$RICH` snapshot; live community claims remain closed.
 - Optional Pump/PumpSwap buy-and-distribute executor with explicit enablement, maximum budget, slippage cap, price-impact cap, minimum output, finalized acquired-token delta, and a second verified vault-funding delta.
 - Live `/api/rewards/automatic` status sourced from the durable reward ledger. Schedules are shown only when recorded; service activity expires when worker readiness becomes stale.
 - Referral exclusion. Referrals continue through the existing user-signed manual claim flow.

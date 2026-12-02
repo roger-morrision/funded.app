@@ -355,10 +355,12 @@ pub struct CommunitySnapshotApproval {
     pub total_amount: u64,
     pub leaf_count: u32,
     pub bump: u8,
+    /// Upgrade owner that approved the snapshot; receives the unclaimed remainder.
+    pub remainder_owner: Pubkey,
 }
 
 impl CommunitySnapshotApproval {
-    pub const INIT_SPACE: usize = 6 * 32 + 64 + 3 * 8 + 4 + 1;
+    pub const INIT_SPACE: usize = 7 * 32 + 64 + 3 * 8 + 4 + 1;
 }
 
 impl CommunityDrop {

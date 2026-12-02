@@ -172,6 +172,9 @@ export function createLaunchSubmitController(appState) {
       };
       const result = await submitPumpDevnetLaunch({ cluster: appState.APP_CLUSTER, connection: appState.connection, provider: session.provider, payer: session.provider.publicKey, input: { name, symbol, supply, decimals, initialBuySol: creatorBuySol, developerLockSeconds, reserveTokens:communityTokens, maxInitialBuyLamports:quoteMint ? null : reviewedCost.buyMaximum, feeShares:feeDistributionInput, quoteMint: quoteMint || null, quoteSymbol: pair?.quoteSymbol, quoteDecimals: pair?.quoteDecimals }, prepareMetadata: input => appState.prepareLaunchMetadata(input, session),
         prepareLaunchPolicy:({mint})=>{appState.assertWalletSessionCurrent(session);const draft=JSON.parse(localStorage.getItem(`funded.launch.${mint}`)||'null');if(!draft||draft.mint!==mint||draft.creatorWallet!==session.address)throw Error('Launch authorization recovery draft is missing. No transaction was signed.');return draft;},
+        routerCosign:async({message,mint})=>{appState.assertWalletSessionCurrent(session);
+          const reply=await appState.apiRequest('/api/launch-router-cosign',{method:'POST',body:{message:btoa(String.fromCharCode(...message)),mint}});
+          return Uint8Array.from(atob(String(reply.signature||'')),character=>character.charCodeAt(0));},
         feeRouterProgramId: reserveConfig.programId, useMintRouter: true, v3FeeRouter, launchBurn, launchServiceQuote:appState.launchServiceQuote, reserveConfig, assertWalletCurrent: () => appState.assertWalletSessionCurrent(session), onJournal:recordAndSaveRecovery, onStatus: message => { if (appState.isWalletSessionCurrent(session)) appState.setLaunchStatus(message); } });
       const routeAddress = result.feeRouter.toBase58();
       const routeState = { ...deriveMintRouterV3(v3FeeRouter.programId, result.mint.publicKey),

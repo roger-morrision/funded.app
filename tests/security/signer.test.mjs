@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 import {mkdtempSync,writeFileSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {Keypair,SystemProgram,Transaction,TransactionInstruction} from '@solana/web3.js';
+import {Keypair,PublicKey,SystemProgram,Transaction,TransactionInstruction} from '@solana/web3.js';
 import {createSigner,replayJournal,appendSignerJournal} from '../../server/signer-service.mjs';
 import {DENIED_ROUTER_INSTRUCTIONS} from '../../server/signer-policy.mjs';
 
@@ -53,6 +53,39 @@ test('an extra allowlisted router cannot use the hot signer for administration',
   const ordinary=new TransactionInstruction({programId:extra,keys:[{pubkey:f.key.publicKey,isSigner:true,isWritable:true}],
     data:createHash('sha256').update('global:claim_community_airdrop').digest().subarray(0,8)});
   assert.equal((await f.signer.sign(f.request(ordinary,f.key.publicKey,'authority'))).status,200);
+});
+test('hot signer refuses token delegation, unapproved automation recipients and unapproved reward roots',async()=>{
+  const dir=mkdtempSync(join(tmpdir(),'funded-signer-roots-')),file=join(dir,'roots.txt');
+  try{
+    const f=fixture(),disc=name=>createHash('sha256').update(`global:${name}`).digest().subarray(0,8);
+    const run=async(ix,env={})=>{
+      const s=createSigner({env:{...f.env,...env},keys:new Map([['authority',f.key]]),now:()=>now});
+      return s.sign(f.request(ix,f.key.publicKey,'authority'));
+    };
+    const meta=[{pubkey:f.key.publicKey,isSigner:true,isWritable:true}];
+    const tokenProgram=new PublicKey('TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA');
+    const approve=new TransactionInstruction({programId:tokenProgram,keys:meta,data:Buffer.from([4,1,0,0,0,0,0,0,0])});
+    const delegated=await run(approve);
+    assert.equal(delegated.status,403);assert.match(delegated.body.error,/token-delegate/);
+    const good=Keypair.generate().publicKey,bad=Keypair.generate().publicKey;
+    const automation=recipients=>new TransactionInstruction({programId:f.program,keys:meta,
+      data:Buffer.concat([disc('initialize_mint_automation_v3'),...recipients.map(r=>r.toBuffer())])});
+    const env={FUNDED_SIGNER_AUTOMATION_RECIPIENTS:String(good)};
+    assert.equal((await run(automation([good,good,good,good]))).status,403);
+    assert.equal((await run(automation([bad,good,good,good]),env)).status,403);
+    assert.match((await run(automation([bad,good,good,good]),env)).body.error,/router-automation-recipient/);
+    assert.equal((await run(automation([good,good,good,good]),env)).status,200);
+    const root=Buffer.alloc(32,7),other=Buffer.alloc(32,8);
+    const cycle=r=>new TransactionInstruction({programId:f.program,keys:meta,
+      data:Buffer.concat([disc('create_reward_cycle'),Buffer.alloc(32,1),r,Buffer.alloc(64)])});
+    assert.equal((await run(cycle(other))).status,200); // not configured: not enforced
+    writeFileSync(file,`${root.toString('hex')}\n`);
+    const rootEnv={FUNDED_SIGNER_REWARD_ROOTS_FILE:file};
+    assert.equal((await run(cycle(root),rootEnv)).status,200);
+    const refused=await run(cycle(other),rootEnv);
+    assert.equal(refused.status,403);assert.match(refused.body.error,/router-reward-root-unapproved/);
+    assert.equal((await run(cycle(root),{FUNDED_SIGNER_REWARD_ROOTS_FILE:join(dir,'missing')})).status,403);
+  }finally{rmSync(dir,{recursive:true,force:true});}
 });
 test('journal failure latches signing closed and makes health fail',async()=>{
   const f=fixture(()=>{throw Error('disk unavailable');});
