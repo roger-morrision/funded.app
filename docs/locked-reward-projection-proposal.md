@@ -1,3 +1,13 @@
+# Reward locked projection implementation status — 30 November 2026
+
+The owner requested remediation of all remaining blockers on 30 November. The isolated release branch codex/mainnet-final-20261130 now applies the nine synchronous read selectors below through server/reward-locked-projection.mjs. The existing transaction lock, detached values, bootstrap/migration publication and durability fences are preserved. Mutation callbacks, custody, signed intent/proof checks and the 1,000-holder admission cap are unchanged.
+
+The integrated focused checks passed 29 cases. The scoped Linux snapshot passed 3 synthetic three-journal restore cases and 114 affected reward cases. Its selected-worker workload completed 1,001 recipients in 248.743 seconds under 512 MiB and 0.75 CPU, recovering 2,002 saved attempts after a fresh-process restart with no OOM. This is synthetic bank/finality and mocked fresh-outcome evidence, not live financial throughput or full operational admission. See the retained packet and checks under data/qa-evidence/mainnet-final-review-20261130-*.
+
+The earlier rejected proposal below is historical context. The implementation does not authorize production signing, funding, deployment or Mainnet activation. Full financial/browser acceptance and independent final-artifact review remain open.
+
+## Historical proposal and initial review
+
 The normal-worker scale gate remains open. The exact e257 workload timed out after 180 seconds, with 768 of 1,001 injected fresh outcomes last reported. Repeated whole-ledger work remains material. A controlled component experiment made five identical locked reads of the public 8.4 MB fixture: ordinary callbacks caused 42,225,115 candidate bytes to be encoded; the existing unchanged hint avoided those encodings. Both returned identical projections and preserved the file bytes and inode. This is not completed worker throughput or financial acceptance.
 
 Automatic approval review rejected the proposed production wiring because it crossed financial scheduler, expiry, cycle-commit and signature-backfill flows without enough cross-flow validation. None of that wiring was applied. The prepared helper remains exclusively in `tests/readiness/reward-locked-projection-fixture.mjs`, imported only by its test.

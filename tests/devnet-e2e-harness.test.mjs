@@ -128,3 +128,18 @@ test('successful observation-only flow remains partial in live mode', async () =
     assert.deepEqual(chain.transfers, []);
   } finally { await rm(out, {recursive:true}); }
 });
+
+test('a failed live flow retains every remaining requested case as blocked without invoking it',async()=>{
+  const out=await mkdtemp(join(tmpdir(),'e2e-stop-'));
+  try{
+    const chain=fakeChain();let laterCalls=0;
+    const ctx=await createContext({env:liveEnv(out),live:true,fetchImpl:fakeFetch([]),
+      connection:chain.connection,chain,readKeyImpl:async()=>Keypair.generate()});
+    const bad=defineFlow({id:'bad',status:'complete',run:async()=>{throw Error('stop');},verify:async()=>({})});
+    const later=id=>defineFlow({id,status:'complete',run:async()=>{laterCalls++;return{};},verify:async()=>({})});
+    const report=await runFlows({flows:[bad,later('second'),later('third')],ctx});
+    assert.deepEqual(report.map(row=>[row.id,row.outcome]),[['bad','failed'],['second','blocked'],['third','blocked'],['cleanup',undefined]]);
+    assert.equal(laterCalls,0);assert.deepEqual(chain.transfers,[]);
+    assert.equal(acceptanceSummary(report,{live:true}).accepted,false);
+  }finally{await rm(out,{recursive:true});}
+});

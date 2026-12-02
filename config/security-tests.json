@@ -45,7 +45,14 @@
       "path": "tests/devnet-e2e-harness.test.mjs",
       "requiredTests": [
         "live acceptance refuses empty, blocked, skipped, scheduled, partial and failed cleanup reports",
-        "successful observation-only flow remains partial in live mode"
+        "successful observation-only flow remains partial in live mode",
+        "dry run reads only: no POST, no files, all 14 flows planned",
+        "dry-run API client refuses every POST and records the attempt",
+        "live guard refuses without the env var and on a non-Devnet genesis",
+        "budget cap is enforced and a refused funding sends nothing",
+        "wallet cleanup refunds the funder even when a flow fails",
+        "blocked flows never fund wallets in live mode, and unknown flow ids are rejected",
+        "a failed live flow retains every remaining requested case as blocked without invoking it"
       ]
     },
     {
@@ -908,6 +915,24 @@
         "expiry authorization rejects stale contexts forged blockhash metadata changed prefix and setup attempts",
         "existing canonical payment prevents retirement and signing while prior maximum can exhaust replacement approval",
         "bounded recovery resend reuses only the exact saved payout bytes while its signed blockhash remains valid"
+      ]
+    },
+    {
+      "path": "tests/readiness/reward-locked-projection.test.mjs",
+      "requiredTests": [
+        "locked projection returns detached equal results without ledger encoding",
+        "locked projection still publishes a missing-store bootstrap",
+        "locked projection still publishes version-one migration and preserves data",
+        "locked projection waits for a competing writer and reads its committed value",
+        "locked projection preserves falsey values and propagates selector errors",
+        "locked projection never returns a value after unacknowledged publication",
+        "locked projection refuses an asynchronous selector without publishing"
+      ]
+    },
+    {
+      "path": "tests/readiness/reward-projection-flows.test.mjs",
+      "requiredTests": [
+        "actual scheduler, expiry, commitment and backfill selectors leave ledger state unchanged under their transaction lock"
       ]
     }
   ]

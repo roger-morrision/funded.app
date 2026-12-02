@@ -1,0 +1,320 @@
+{
+  "observedAt": "2026-11-30T03:15:59.251399+00:00",
+  "scope": "bounded read-only PC artifact and Docker reward/app-data volume inventory",
+  "roots": [
+    "C:\\Data\\DevApps\\funded.app\\data",
+    "C:\\Data\\DevApps\\funded.app\\tmp",
+    "C:\\Data\\DevApps\\funded.app\\.secrets\\devnet-backups"
+  ],
+  "slots": [
+    "523851480",
+    "523857109",
+    "523869728",
+    "523851517",
+    "523857159",
+    "523869803"
+  ],
+  "pc": {
+    "filesExamined": 86,
+    "oversized": 0,
+    "bytesRead": 5866471,
+    "unreadable": 0
+  },
+  "candidates": [
+    {
+      "path": "data/qa-evidence/mainnet-archive-linux-20261123/nov19-archive-dependency-audit.json",
+      "bytes": 4376,
+      "sha256": "c1b66b921ac34a410d8893391c4c2f48168d9925d84cd74fa8b83760f94b1951",
+      "referencedSlots": [
+        "523851480",
+        "523857109",
+        "523869728",
+        "523851517",
+        "523857159",
+        "523869803"
+      ],
+      "containsRawBankOrReplayField": true,
+      "qualification": "candidate requires provenance validation"
+    },
+    {
+      "path": "data/qa-evidence/mainnet-archive-linux-20261123/source-c66ccced/docs/evidence/devnet-community-records-2026-11-22.json",
+      "bytes": 3051,
+      "sha256": "f5d203bd1b3184e29c9db646222d8ab38531f9c8abde551b0f61beed19eb382c",
+      "referencedSlots": [
+        "523851480",
+        "523857109",
+        "523869728"
+      ],
+      "containsRawBankOrReplayField": false,
+      "qualification": "slot reference or transaction/aggregate record; no original raw bank/replay field found"
+    },
+    {
+      "path": "data/qa-evidence/mainnet-e2e-20261122/archive-migration-FazNkvyh.json",
+      "bytes": 20429,
+      "sha256": "172c7862e6bff8d65bce2d589b718b53b525a42396b8fcc26e0acc0c680579c1",
+      "referencedSlots": [
+        "523857109"
+      ],
+      "containsRawBankOrReplayField": false,
+      "qualification": "slot reference or transaction/aggregate record; no original raw bank/replay field found"
+    },
+    {
+      "path": "data/qa-evidence/mainnet-e2e-20261122/archive-migration-Kj2yDt7s.json",
+      "bytes": 20425,
+      "sha256": "478f32ed205807a81f4b4505f8280402945588fa346d6f990d755a175baad2bb",
+      "referencedSlots": [
+        "523851480"
+      ],
+      "containsRawBankOrReplayField": false,
+      "qualification": "slot reference or transaction/aggregate record; no original raw bank/replay field found"
+    },
+    {
+      "path": "data/qa-evidence/mainnet-e2e-20261122/archive-migration-oD4Sz38s.json",
+      "bytes": 20141,
+      "sha256": "6d745051e59a26994ab4d44b18effd002c0d3ab30114cbf40101453166687b0f",
+      "referencedSlots": [
+        "523869728"
+      ],
+      "containsRawBankOrReplayField": false,
+      "qualification": "slot reference or transaction/aggregate record; no original raw bank/replay field found"
+    },
+    {
+      "path": "data/qa-evidence/mainnet-e2e-20261122/mn002-archive-dependency-20261122.json",
+      "bytes": 7670,
+      "sha256": "47eceda3d225b65f147defb0459b5e0e96f126aed6be10cd23d637caccdb0748",
+      "referencedSlots": [
+        "523851480",
+        "523857109",
+        "523869728",
+        "523851517",
+        "523857159",
+        "523869803"
+      ],
+      "containsRawBankOrReplayField": false,
+      "qualification": "slot reference or transaction/aggregate record; no original raw bank/replay field found"
+    },
+    {
+      "path": "data/qa-evidence/mainnet-e2e-20261122/retained-28-leaf-captures-20261122.json",
+      "bytes": 76307,
+      "sha256": "02f7b446f0b4ec0c539c0efe14ae17775ede02d35aa47d7b3b9f60f6b79a41da",
+      "referencedSlots": [
+        "523851480",
+        "523857109",
+        "523869728",
+        "523851517",
+        "523857159",
+        "523869803"
+      ],
+      "containsRawBankOrReplayField": false,
+      "qualification": "slot reference or transaction/aggregate record; no original raw bank/replay field found"
+    },
+    {
+      "path": "data/qa-evidence/mainnet-e2e-20261122/retained-community-archive-verification-20261122.json",
+      "bytes": 5979,
+      "sha256": "939afcea27699520f888f8ed1506b63a7f64f6c132c2135d42e3a200b9b80f23",
+      "referencedSlots": [
+        "523851480",
+        "523857109",
+        "523869728",
+        "523851517",
+        "523857159",
+        "523869803"
+      ],
+      "containsRawBankOrReplayField": false,
+      "qualification": "slot reference or transaction/aggregate record; no original raw bank/replay field found"
+    },
+    {
+      "path": "tmp/devnet-review-249b15b9/docs/evidence/devnet-community-records-2026-11-22.json",
+      "bytes": 3051,
+      "sha256": "f5d203bd1b3184e29c9db646222d8ab38531f9c8abde551b0f61beed19eb382c",
+      "referencedSlots": [
+        "523851480",
+        "523857109",
+        "523869728"
+      ],
+      "containsRawBankOrReplayField": false,
+      "qualification": "slot reference or transaction/aggregate record; no original raw bank/replay field found"
+    },
+    {
+      "path": "tmp/devnet-review-249b15b9/docs/evidence/mn002-original-bank-dependency-2026-11-23.json",
+      "bytes": 3987,
+      "sha256": "05d97e991610eaff0a857947a6a3087f0d4220d034891891e30dbe0ea3012996",
+      "referencedSlots": [
+        "523851480",
+        "523857109",
+        "523869728",
+        "523851517",
+        "523857159",
+        "523869803"
+      ],
+      "containsRawBankOrReplayField": false,
+      "qualification": "slot reference or transaction/aggregate record; no original raw bank/replay field found"
+    },
+    {
+      "path": "tmp/devnet-review-3edfa16b/docs/evidence/devnet-community-records-2026-11-22.json",
+      "bytes": 3051,
+      "sha256": "f5d203bd1b3184e29c9db646222d8ab38531f9c8abde551b0f61beed19eb382c",
+      "referencedSlots": [
+        "523851480",
+        "523857109",
+        "523869728"
+      ],
+      "containsRawBankOrReplayField": false,
+      "qualification": "slot reference or transaction/aggregate record; no original raw bank/replay field found"
+    },
+    {
+      "path": "tmp/devnet-review-3edfa16b/docs/evidence/mn002-original-bank-dependency-2026-11-23.json",
+      "bytes": 3987,
+      "sha256": "05d97e991610eaff0a857947a6a3087f0d4220d034891891e30dbe0ea3012996",
+      "referencedSlots": [
+        "523851480",
+        "523857109",
+        "523869728",
+        "523851517",
+        "523857159",
+        "523869803"
+      ],
+      "containsRawBankOrReplayField": false,
+      "qualification": "slot reference or transaction/aggregate record; no original raw bank/replay field found"
+    },
+    {
+      "path": "tmp/devnet-review-881f3dd5/docs/evidence/devnet-community-records-2026-11-22.json",
+      "bytes": 3051,
+      "sha256": "f5d203bd1b3184e29c9db646222d8ab38531f9c8abde551b0f61beed19eb382c",
+      "referencedSlots": [
+        "523851480",
+        "523857109",
+        "523869728"
+      ],
+      "containsRawBankOrReplayField": false,
+      "qualification": "slot reference or transaction/aggregate record; no original raw bank/replay field found"
+    },
+    {
+      "path": "tmp/devnet-review-881f3dd5/docs/evidence/mn002-original-bank-dependency-2026-11-23.json",
+      "bytes": 3987,
+      "sha256": "05d97e991610eaff0a857947a6a3087f0d4220d034891891e30dbe0ea3012996",
+      "referencedSlots": [
+        "523851480",
+        "523857109",
+        "523869728",
+        "523851517",
+        "523857159",
+        "523869803"
+      ],
+      "containsRawBankOrReplayField": false,
+      "qualification": "slot reference or transaction/aggregate record; no original raw bank/replay field found"
+    },
+    {
+      "path": "tmp/integrate-cleanup-20261130/docs/evidence/devnet-community-records-2026-11-22.json",
+      "bytes": 3051,
+      "sha256": "f5d203bd1b3184e29c9db646222d8ab38531f9c8abde551b0f61beed19eb382c",
+      "referencedSlots": [
+        "523851480",
+        "523857109",
+        "523869728"
+      ],
+      "containsRawBankOrReplayField": false,
+      "qualification": "slot reference or transaction/aggregate record; no original raw bank/replay field found"
+    },
+    {
+      "path": "tmp/integrate-cleanup-20261130/docs/evidence/mn002-original-bank-dependency-2026-11-23.json",
+      "bytes": 3987,
+      "sha256": "05d97e991610eaff0a857947a6a3087f0d4220d034891891e30dbe0ea3012996",
+      "referencedSlots": [
+        "523851480",
+        "523857109",
+        "523869728",
+        "523851517",
+        "523857159",
+        "523869803"
+      ],
+      "containsRawBankOrReplayField": false,
+      "qualification": "slot reference or transaction/aggregate record; no original raw bank/replay field found"
+    },
+    {
+      "path": "tmp/private-runtime-clean-QisfKY/docs/evidence/devnet-community-records-2026-11-22.json",
+      "bytes": 3051,
+      "sha256": "f5d203bd1b3184e29c9db646222d8ab38531f9c8abde551b0f61beed19eb382c",
+      "referencedSlots": [
+        "523851480",
+        "523857109",
+        "523869728"
+      ],
+      "containsRawBankOrReplayField": false,
+      "qualification": "slot reference or transaction/aggregate record; no original raw bank/replay field found"
+    },
+    {
+      "path": "tmp/private-runtime-clean-QisfKY/docs/evidence/mn002-original-bank-dependency-2026-11-23.json",
+      "bytes": 3987,
+      "sha256": "05d97e991610eaff0a857947a6a3087f0d4220d034891891e30dbe0ea3012996",
+      "referencedSlots": [
+        "523851480",
+        "523857109",
+        "523869728",
+        "523851517",
+        "523857159",
+        "523869803"
+      ],
+      "containsRawBankOrReplayField": false,
+      "qualification": "slot reference or transaction/aggregate record; no original raw bank/replay field found"
+    }
+  ],
+  "docker": [
+    {
+      "volume": "funded-workspace_devnet_app_data",
+      "exit": 0,
+      "inventory": {
+        "files": 1,
+        "bytes": 299,
+        "hits": []
+      }
+    },
+    {
+      "volume": "fundedapp_configurable_reward_ledger_20261125",
+      "exit": 0,
+      "inventory": {
+        "files": 1,
+        "bytes": 54421526,
+        "hits": []
+      }
+    },
+    {
+      "volume": "fundedapp_funded_reward_ledger",
+      "exit": 0,
+      "inventory": {
+        "files": 0,
+        "bytes": 0,
+        "hits": []
+      }
+    },
+    {
+      "volume": "fundedapp_funded_reward_ledger_handoff_20261012",
+      "exit": 0,
+      "inventory": {
+        "files": 1,
+        "bytes": 14085766,
+        "hits": [
+          {
+            "path": "/scan/ledger.json",
+            "bytes": 14085766,
+            "referencedSlots": [
+              "523851480",
+              "523857109",
+              "523869728",
+              "523851517",
+              "523857159",
+              "523869803"
+            ],
+            "containsRawBankOrReplayField": false
+          }
+        ]
+      }
+    }
+  ],
+  "limits": [
+    "Not a disk-wide forensic search or a PostgreSQL binary-backup restore. Filename and raw-field matches require authentication and exact supply/account-bank verification.",
+    "Historical transaction receipts and normalized wallet aggregates do not replace original account identities/raw bytes and parent-linked replay."
+  ],
+  "mainnetActivationAuthorized": false,
+  "transactionsSubmitted": 0
+}

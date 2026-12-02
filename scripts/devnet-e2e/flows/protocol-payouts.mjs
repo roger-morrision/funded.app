@@ -1,6 +1,7 @@
 import { defineFlow } from '../flow.mjs';
 import { FLOW_BUDGETS_LAMPORTS } from '../budget.mjs';
-import { assertPaidWithinAllocation, feeActivity, receiverRows, sumAllocated, sumCollected, targetMint } from './common.mjs';
+import { assertPaidWithinAllocation, feeActivity, receiverRows, targetMint } from './common.mjs';
+import {verifyNativeAgencySettlements} from '../settlement-reconciliation.mjs';
 
 const REQUIRED = ['operations', 'referral-1', 'referral-2', 'referral-3', 'community', 'buyback'];
 
@@ -17,7 +18,7 @@ export default defineFlow({
     const missing = REQUIRED.filter(id => !rows[id]);
     if (missing.length) throw new Error(`Missing receivers: ${missing.join(', ')}`);
     assertPaidWithinAllocation(activity);
-    if (sumAllocated(activity) !== sumCollected(activity)) throw new Error('Allocations do not reconcile to collections.');
-    return { mint, allocated: String(sumAllocated(activity)), receivers: REQUIRED.map(id => ({ id, allocated: rows[id].allocatedLamports, paid: rows[id].confirmedPaidLamports })) };
+    const reconciliation=await verifyNativeAgencySettlements({connection:ctx.chain.connection,programId:ctx.config.programId,mint,creatorWallet:activity.overview.creatorWallet,collections:activity.collections});
+    return { mint, ...reconciliation, receivers: REQUIRED.map(id => ({ id, allocated: rows[id].allocatedLamports, paid: rows[id].confirmedPaidLamports })) };
   },
 });

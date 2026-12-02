@@ -49,7 +49,10 @@ test('restored production identities do not inherit custody verification from ol
   assert.deepEqual(validation.referenceFields,['deploymentPayerSignerReference','automationOperatorSignerReference',
     'priceAttestorSignerReference','freshSignerReferences.automationAuthority','freshSignerReferences.priceAttestation']);
   assert.match(plan.selectedPublicIdentities.source,/Direct human production selections/);
-  assert.match(plan.selectedPublicIdentities.scope,/require identity-bound custody revalidation/);
+  assert.match(plan.selectedPublicIdentities.scope,/Remote role files still require re-binding/);
+  assert.equal(plan.deploymentPayerSignerReference,'.secrets/mainnet-release-wallets/superseded-20261122/deployment-payer-keypair.json');
+  assert.equal(plan.automationOperatorSignerReference,'.secrets/mainnet-operational-identities/automationOperator.json');
+  assert.equal(plan.priceAttestorSignerReference,'.secrets/mainnet-operational-identities/independentPriceAttestor.json');
 });
 
 test('Mainnet preparation binds existing public settings without enabling runtime writes',()=>{

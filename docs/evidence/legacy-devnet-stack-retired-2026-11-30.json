@@ -1,0 +1,37 @@
+{
+  "observedAt": "2026-11-30T03:26:43.254519+00:00",
+  "status": "old-group-stopped",
+  "oldProject": "fundedapp",
+  "newProject": "fundedqa20261129",
+  "oldContainersStopped": 15,
+  "oldRestartPolicies": "no",
+  "containersRemoved": 0,
+  "volumesRemoved": 0,
+  "tunnelRehomed": true,
+  "tunnelImagePreserved": true,
+  "tunnelCredentialsPreserved": true,
+  "newAppAndDatabaseIdentitiesPreserved": true,
+  "newAppHealthy": true,
+  "publicChecks": [
+    {
+      "origin": "http://127.0.0.1:8877",
+      "http": 200,
+      "build": "75b6b3d55c4bdc8c59f54970e7cc4c538e5bf4ab",
+      "cluster": "devnet",
+      "status": "operational",
+      "mainnetActivationAuthorized": false
+    },
+    {
+      "origin": "https://funded.vip",
+      "http": 200,
+      "build": "75b6b3d55c4bdc8c59f54970e7cc4c538e5bf4ab",
+      "cluster": "devnet",
+      "status": "operational",
+      "mainnetActivationAuthorized": false
+    }
+  ],
+  "mainnetActivationAuthorized": false,
+  "mainnetTransactions": 0,
+  "postSwitchVerificationAt": "2026-11-30T03:27:45.487088+00:00",
+  "publicAvailabilityVerified": true
+}

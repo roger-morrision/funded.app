@@ -40,6 +40,7 @@
     "rebuildsByteIdentical": true,
     "builtBy": "scripts/build-mainnet-contract.sh from clean clones of the committed revision",
     "artifactEvidence": "docs/evidence/current-production-loader-ci-2026-11-29.json",
-    "note": "programDataSha256 stays null until the program is deployed; the ELF hash is not the on-chain ProgramData hash. Conversion pools: USDC sell path only; buy path disabled until additional pools are reviewed."
+    "note": "programDataSha256 stays null until the program is deployed; the ELF hash is not the on-chain ProgramData hash. Conversion pools: USDC sell path only; buy path disabled until additional pools are reviewed. Exact candidate identity and recorded reproduction are not independent release approval or live acceptance; the prior review does not approve these bytes.",
+    "evidence": "docs/evidence/current-production-loader-ci-2026-11-29.json"
   }
 }
