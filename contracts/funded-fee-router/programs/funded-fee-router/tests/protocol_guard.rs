@@ -19,6 +19,10 @@ mod operator_handoff;
 mod referral_consent;
 #[path = "protocol_guard/operations_review_delay.rs"]
 mod operations_review_delay;
+#[path = "protocol_guard/audit_regressions.rs"]
+mod audit_regressions;
+#[path = "protocol_guard/snapshot_revoke.rs"]
+mod snapshot_revoke;
 
 const DAY: i64 = 24 * 60 * 60;
 const START: i64 = 1_800_000_000;

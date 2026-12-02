@@ -47,9 +47,10 @@ fn operator_chosen_referrals_require_creator_consent_at_approval_and_payment() {
     settle.accounts.extend(vaults.map(|key| AccountMeta::new(key, false)));
     assert!(send(&mut f.svm, &operator, &[&operator, &creator_key],
         &[system_instruction::transfer(&authority, &router, 5_000), settle]));
-    let automation_init = ix(instruction::InitializeMintAutomationV3 { recipients: [recipient; 4] },
+    let mut automation_init = ix(instruction::InitializeMintAutomationV3 { recipients: [recipient; 4] },
         accounts::InitializeMintAutomationV3 { authority, creator, mint, legacy_router, policy, automation, system_program });
-    assert!(send(&mut f.svm, &operator, &[&operator], &[automation_init]));
+    automation_init.accounts[1].is_signer = true;
+    assert!(send(&mut f.svm, &operator, &[&operator, &creator_key], &[automation_init]));
 
     for category in 2..=4u8 {
         let amount = 250; // Larger than the operations cap; earned referrals are not operations spending.

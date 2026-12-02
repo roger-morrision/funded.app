@@ -22,6 +22,7 @@ pub struct ApproveAgencyWithdrawalV3<'info> {
 }
 
 pub fn approve(ctx: Context<ApproveAgencyWithdrawalV3>, withdrawal_id: [u8; 32], category: u8, beneficiary: u8, amount: u64) -> Result<()> {
+    super::automation_v3::require_creator_for_uncapped_ops(&ctx.accounts.creator.to_account_info(), category)?;
     super::automation_v3::authorize(ctx.program_id, &ctx.accounts.creator.to_account_info(),
         &ctx.accounts.mint.key(), &ctx.accounts.policy.key(), category, &ctx.accounts.recipient.key(), ctx.remaining_accounts)?;
     assert_current_router_authority(&ctx.accounts.legacy_router.to_account_info(), &ctx.accounts.authority.key(), ctx.program_id)?;
@@ -56,6 +57,7 @@ pub struct DisburseAgencyMintV3<'info> {
 
 
 pub fn disburse(ctx: Context<DisburseAgencyMintV3>, withdrawal_id: [u8; 32], category: u8, beneficiary: u8, amount: u64, holder_amount: u64) -> Result<()> {
+    super::automation_v3::require_creator_for_uncapped_ops(&ctx.accounts.creator.to_account_info(), category)?;
     super::automation_v3::authorize(ctx.program_id, &ctx.accounts.creator.to_account_info(),
         &ctx.accounts.mint.key(), &ctx.accounts.policy.key(), category, &ctx.accounts.recipient.key(), ctx.remaining_accounts)?;
     assert_current_router_authority(&ctx.accounts.legacy_router.to_account_info(), &ctx.accounts.authority.key(), ctx.program_id)?;

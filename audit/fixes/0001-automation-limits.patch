@@ -1,0 +1,69 @@
+DRAFT, not applied, not compiled. Hunks use context, not exact line numbers; apply by hand if
+`git apply --recount --3way` rejects them. Paths are relative to
+contracts/funded-fee-router/programs/funded-fee-router/.
+
+Fixes F-01 (option A: on Mainnet, category-1 payouts on the token and agency paths need the creator's
+live signature, so the unbounded automation bypass is gone) and F-02 (creator must sign the automation record).
+
+--- a/src/instructions/automation_v3.rs
++++ b/src/instructions/automation_v3.rs
+@@ pub fn initialize(ctx: Context<InitializeMintAutomationV3>, recipients: [Pubkey; 4]) -> Result<()> {
+     assert_current_router_authority(&ctx.accounts.legacy_router.to_account_info(), &ctx.accounts.authority.key(), ctx.program_id)?;
++    // F-02: the creator consents to the immutable recipients.
++    #[cfg(feature = "mainnet-v3-program")]
++    require!(ctx.accounts.creator.is_signer, ErrorCode::InvalidMintApprovalV3);
+     let mint = ctx.accounts.mint.key();
+@@ (append at end of file)
++
++/// F-01: Mainnet automation (no creator signature) may pay category 1 only through the SOL path of a
++/// protected policy, which enforces `operations_automation_cap` and the daily cap. Token and agency
++/// paths have no such cap, so they require the creator's signature.
++pub fn require_creator_for_uncapped_ops(creator: &AccountInfo, category: u8) -> Result<()> {
++    #[cfg(feature = "mainnet-v3-program")]
++    require!(category != 1 || creator.is_signer, ErrorCode::OperationsAutomationCapExceeded);
++    #[cfg(not(feature = "mainnet-v3-program"))]
++    let _ = (creator, category);
++    Ok(())
++}
+
+--- a/src/instructions/token_fees_v3.rs
++++ b/src/instructions/token_fees_v3.rs
+@@ pub fn approve_protected_token_withdrawal_v3_handler(
+     super::automation_v3::authorize(ctx.program_id, &ctx.accounts.creator.to_account_info(),
+         &ctx.accounts.mint.key(), &ctx.accounts.policy.key(), category, &ctx.accounts.recipient.key(), ctx.remaining_accounts)?;
++    super::automation_v3::require_creator_for_uncapped_ops(&ctx.accounts.creator.to_account_info(), category)?;
+@@ pub fn disburse_protected_mint_token_v3_handler(
+         &ctx.accounts.mint.key(), &ctx.accounts.policy.key(), category, &owner_key, ctx.remaining_accounts)?;
++    super::automation_v3::require_creator_for_uncapped_ops(&ctx.accounts.creator.to_account_info(), category)?;
+
+--- a/src/instructions/agency_disburse_v3.rs
++++ b/src/instructions/agency_disburse_v3.rs
+@@ pub fn approve(ctx: Context<ApproveAgencyWithdrawalV3>, ...
+         &ctx.accounts.mint.key(), &ctx.accounts.policy.key(), category, &ctx.accounts.recipient.key(), ctx.remaining_accounts)?;
++    super::automation_v3::require_creator_for_uncapped_ops(&ctx.accounts.creator.to_account_info(), category)?;
+@@ pub fn disburse(ctx: Context<DisburseAgencyMintV3>, ...
+         &ctx.accounts.mint.key(), &ctx.accounts.policy.key(), category, &ctx.accounts.recipient.key(), ctx.remaining_accounts)?;
++    super::automation_v3::require_creator_for_uncapped_ops(&ctx.accounts.creator.to_account_info(), category)?;
+
+# Wiring for F-03 (reward_migrate.rs)
+
+--- a/src/instructions.rs
++++ b/src/instructions.rs
+@@ after `pub mod reward;`
++#[cfg(any(feature = "devnet-v3-program", feature = "mainnet-v3-program"))]
++pub mod reward_migrate;
+@@ after `pub use reward::*;`
++#[cfg(any(feature = "devnet-v3-program", feature = "mainnet-v3-program"))]
++pub use reward_migrate::*;
+
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ after `pub fn rotate_authority(...)  { rotate::handler(ctx) }`
++    #[cfg(any(feature = "devnet-v3-program", feature = "mainnet-v3-program"))]
++    pub fn migrate_reward_vault_sol(ctx: Context<MigrateRewardVaultSol>) -> Result<()> {
++        reward_migrate::migrate_sol(ctx)
++    }
++    #[cfg(any(feature = "devnet-v3-program", feature = "mainnet-v3-program"))]
++    pub fn migrate_reward_vault_token(ctx: Context<MigrateRewardVaultToken>) -> Result<()> {
++        reward_migrate::migrate_token(ctx)
++    }
