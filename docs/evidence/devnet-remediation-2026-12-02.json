@@ -56,7 +56,15 @@
     "missingAllocations": 204,
     "proposal": "docs/evidence/devnet-community-recovery-proposal-2026-12-02.json",
     "executionAuthorized": false,
-    "originalDeadlinesPreserved": true
+    "originalDeadlinesPreserved": true,
+    "verifiedOriginalRootAllocations": 126,
+    "unanchoredAllocations": 78,
+    "compensationPreview": "docs/evidence/devnet-community-compensation-preview-2026-12-02.json",
+    "unsignedBatchesSimulated": 31,
+    "estimatedSolCostLamports": "94539050",
+    "proposedSolCostLimitLamports": "100000000",
+    "funding": "Returned original reserves in canonical app-owner ATAs; no token shortfall",
+    "approvalStatus": "pending"
   },
   "genuineXReplay": {
     "status": "original-receiving-wallet-session-required",
