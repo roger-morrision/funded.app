@@ -83,21 +83,21 @@ const REWARD_CYCLES = new Set([anchor('create_reward_cycle'), anchor('create_rew
 const listOf = value => String(value || '').split(',').map(item => item.trim()).filter(Boolean);
 
 // Economic checks on router instructions the hot key is asked to sign.
-// - Automation record: all four immutable recipients must be pre-approved in
-//   FUNDED_SIGNER_AUTOMATION_RECIPIENTS (comma list). Unset refuses every setup.
+// - Automation record: the operations recipient (slot 0) must be
+//   FUNDED_V3_OPERATIONS_RECIPIENT or listed in FUNDED_SIGNER_AUTOMATION_RECIPIENTS
+//   (comma list). Neither set refuses every setup. Referral slots are not pinned.
 // - Reward cycles: when `approvedRewardRoots` is a Set (see signer-service,
 //   FUNDED_SIGNER_REWARD_ROOTS_FILE), the Merkle root must be in it. null means
 //   the check is not configured and is NOT enforced.
 function routerEconomics(ix, env, approvedRewardRoots, violations) {
   const tag = ix.data.subarray(0, 8).toString('hex');
   if (tag === AUTOMATION_SETUP) {
-    const allowed = new Set(listOf(env.FUNDED_SIGNER_AUTOMATION_RECIPIENTS));
-    const recipients = [];
-    for (let index = 0; index < 4; index += 1) {
-      const raw = ix.data.subarray(8 + index * 32, 40 + index * 32);
-      recipients.push(raw.length === 32 ? new PublicKey(raw).toBase58() : null);
-    }
-    if (ix.data.length !== 136 || recipients.some(value => !value || !allowed.has(value) && value !== SYSTEM)) violations.push('router-automation-recipient');
+    // Slot 0 is the operations wallet; slots 1-3 are the creator's referral uplines
+    // (user wallets from the referral ledger), so only slot 0 can be pinned here.
+    const allowed = new Set([...listOf(env.FUNDED_SIGNER_AUTOMATION_RECIPIENTS), String(env.FUNDED_V3_OPERATIONS_RECIPIENT || '').trim()].filter(Boolean));
+    const raw = ix.data.subarray(8, 40);
+    const operations = raw.length === 32 ? new PublicKey(raw).toBase58() : null;
+    if (ix.data.length !== 136 || !operations || !allowed.has(operations)) violations.push('router-automation-recipient');
   } else if (REWARD_CYCLES.has(tag) && approvedRewardRoots instanceof Set) {
     const root = ix.data.length >= 72 ? ix.data.subarray(40, 72).toString('hex') : '';
     if (!approvedRewardRoots.has(root)) violations.push('router-reward-root-unapproved');

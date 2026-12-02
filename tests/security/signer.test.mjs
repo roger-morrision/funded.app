@@ -75,6 +75,8 @@ test('hot signer refuses token delegation, unapproved automation recipients and 
     assert.equal((await run(automation([bad,good,good,good]),env)).status,403);
     assert.match((await run(automation([bad,good,good,good]),env)).body.error,/router-automation-recipient/);
     assert.equal((await run(automation([good,good,good,good]),env)).status,200);
+    assert.equal((await run(automation([good,bad,bad,bad]),env)).status,200); // referral uplines are user wallets
+    assert.equal((await run(automation([good,good,good,good]),{FUNDED_V3_OPERATIONS_RECIPIENT:String(good)})).status,200);
     const root=Buffer.alloc(32,7),other=Buffer.alloc(32,8);
     const cycle=r=>new TransactionInstruction({programId:f.program,keys:meta,
       data:Buffer.concat([disc('create_reward_cycle'),Buffer.alloc(32,1),r,Buffer.alloc(64)])});
