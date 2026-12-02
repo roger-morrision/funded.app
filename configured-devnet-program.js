@@ -2,10 +2,11 @@
 // Historical offline fixtures keep their separate, immutable context.
 export const CONFIGURED_DEVNET_PROGRAM = Object.freeze({
   cluster:'devnet', programId:'9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf',
-  programDataSha256:"8620382101dbb144a0cc5f3af1ce5c7f861f3766b8a75a127010b6444c3c9fc0",
+  programDataSha256:"1c5c79462c4bca952f4207fbfe6d03cefea56d7f3a31d91ce36b3b8c824c8c9d",
   upgradeAuthority:'7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y',
-  bytes:1251280, sha256:"ade10dbf3446fe3ee3713e00b57562a630ec5cf5dffcc2d98495e98b29c4a684",
-  // Reviewed deployed base 872d53d3 plus additive atomic entry; source 0f1ca9c3.
+  bytes:1265936, sha256:"bf86cb2ba9e3a8c6f67c40f2446d50dec47b112114990e326754d984de5a14bc",
+  // Audit remediation upgrade (slot 528615424): authority-signed protected-mint init,
+  // snapshot remainder owner, 30-day community window. Source c279b20e.
   atomicLaunchV1:true,
   // 300s is Devnet-only.
   developerLockPeriodsSeconds:Object.freeze([300,21600,43200,86400,172800]),
