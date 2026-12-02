@@ -10,8 +10,8 @@
     "feature": "devnet-v3-program",
     "optimization": "z",
     "strip": true,
-    "bytes": 1200344,
-    "sha256": "c8c5179b8fa2f1e7d4615ba95263bea9d15ae5890cafb5eb73e8b2d46cc93ea7",
+    "bytes": 1229376,
+    "sha256": "5733156469c029fdfa948491655bc80225a1b88e36125763dceedf638f99500f",
     "developerLockPeriodsSeconds": [
       300,
       21600,
@@ -24,8 +24,8 @@
     "feature": "mainnet-v3-program",
     "programId": "3qbR1eZRqXUWroWKKYhbDmR3FfqTHfqSU8zZSxtANzYh",
     "identityScope": "public-test-fixture-only",
-    "bytes": 1104280,
-    "sha256": "ff42773e6aa32025755f76b4d3b654c158f77a5a6079ef85fccfcebf120bc1fa",
+    "bytes": 1111320,
+    "sha256": "2bd1cef2309ade588a86e8ec6385036d21cbe4912835f7955a49afbb14f622b9",
     "optimization": "z",
     "strip": true,
     "developerLockPeriodsSeconds": [
@@ -45,8 +45,8 @@
     "programId": "9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf",
     "optimization": "z",
     "strip": true,
-    "bytes": 1236904,
-    "sha256": "e7355ea020ff069f46310b1596a798c0fca1409631042e7749b8d4a7c22b8300",
+    "bytes": 1265936,
+    "sha256": "bf86cb2ba9e3a8c6f67c40f2446d50dec47b112114990e326754d984de5a14bc",
     "developerLockPeriodsSeconds": [
       300,
       21600,

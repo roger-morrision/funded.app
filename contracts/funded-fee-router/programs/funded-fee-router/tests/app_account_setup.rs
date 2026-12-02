@@ -44,10 +44,10 @@ fn leaf(drop: Pubkey, recipient: Pubkey, amount: u64, index: u32) -> [u8; 32] {
 }
 
 #[test]
-fn community_claim_duplicate_ineligible_expiry_and_owner_closeout() { community_flow(90*86400, false, false, false); }
+fn community_claim_duplicate_ineligible_expiry_and_owner_closeout() { community_flow(30*86400, false, false, false); }
 
 #[test]
-fn reward_vault_opening_preserves_reserve_and_claim_guards() { community_flow(90*86400, true, false, false); }
+fn reward_vault_opening_preserves_reserve_and_claim_guards() { community_flow(30*86400, true, false, false); }
 
 #[cfg(any(feature = "devnet-v3-program", feature = "mainnet-v3-program"))]
 #[test]
@@ -58,7 +58,7 @@ fn configured_five_minute_claim_window_is_enforced_by_program() { community_flow
 fn configured_devnet_pays_all_28_sponsored_leaves_before_expiry() { community_flow(300, true, false, true); }
 
 #[test]
-fn community_drop_preserves_unrelated_token_donation() { community_flow(90*86400, false, true, false); }
+fn community_drop_preserves_unrelated_token_donation() { community_flow(30*86400, false, true, false); }
 
 fn community_flow(window: i64, from_reward: bool, donation: bool, full_delivery: bool) {
     let program_id = funded_fee_router::id();
@@ -69,19 +69,22 @@ fn community_flow(window: i64, from_reward: bool, donation: bool, full_delivery:
     svm.set_sysvar(&initial_clock);
     let creator = Keypair::new();
     let protocol = Keypair::new();
-    let program_data = support::set_upgrade_owner(&mut svm, program_id, protocol.pubkey());
+    // The upgrade owner (app treasury) is a different key from the hot reward authority.
+    let owner = Keypair::new();
+    let program_data = support::set_upgrade_owner(&mut svm, program_id, owner.pubkey());
     let mint = Keypair::new();
     let eligibility = Keypair::new();
     let eligible_a = Keypair::new();
     let eligible_b = Keypair::new();
     let ineligible = Keypair::new();
     svm.airdrop(&creator.pubkey(), 1_000_000_000).unwrap();
+    svm.airdrop(&owner.pubkey(), 100_000_000).unwrap();
     svm.airdrop(&protocol.pubkey(), if full_delivery { 3_200_000_000 } else { 100_000_000 }).unwrap();
     let (legacy_router, _) = Pubkey::find_program_address(&[b"funded-fee-router-v1"], &program_id);
     let initialize_router = Instruction::new_with_bytes(program_id, &funded_fee_router::instruction::Initialize {}.data(),
-        funded_fee_router::accounts::Initialize { authority:protocol.pubkey(), app_owner:protocol.pubkey(), router:legacy_router,
+        funded_fee_router::accounts::Initialize { authority:protocol.pubkey(), app_owner:owner.pubkey(), router:legacy_router,
             program:program_id, program_data, system_program:anchor_lang::system_program::ID }.to_account_metas(None));
-    assert!(send(&mut svm, &protocol, &[&protocol], &[initialize_router]));
+    assert!(send(&mut svm, &protocol, &[&protocol, &owner], &[initialize_router]));
     let token_program = spl_token::ID;
     for token_mint in [&mint, &eligibility] {
         let instructions = [
@@ -117,7 +120,7 @@ fn community_flow(window: i64, from_reward: bool, donation: bool, full_delivery:
     let leaf_count = allocations.len() as u32;
     let migration_at = svm.get_sysvar::<Clock>().unix_timestamp;
     #[cfg(any(feature = "devnet-v3-program", feature = "mainnet-v3-program"))]
-    if window != 90*86400 {
+    if window != 30*86400 {
         use anchor_lang::AccountSerialize;
         use funded_fee_router::instructions::agency_rules_v3::{write_rules,AgencyRules,POLICY_BASE,RULES_LEN};
         let (policy,bump)=Pubkey::find_program_address(&[b"mint-agency-policy-v3",mint.pubkey().as_ref()],&program_id);
@@ -136,7 +139,7 @@ fn community_flow(window: i64, from_reward: bool, donation: bool, full_delivery:
         merkle_root:root, snapshot_hash:[9; 32], migration_signature:[7; 64], migration_slot:1234,
         migration_at, total_amount:total, leaf_count,
     }.data(), funded_fee_router::accounts::ApproveCommunitySnapshot {
-        app_owner:protocol.pubkey(), protocol_authority:protocol.pubkey(), creator:creator.pubkey(),
+        app_owner:owner.pubkey(), protocol_authority:protocol.pubkey(), creator:creator.pubkey(),
         mint:mint.pubkey(), eligibility_mint:eligibility.pubkey(), approval:snapshot_approval,
         program:program_id, program_data, system_program:anchor_lang::system_program::ID,
     }.to_account_metas(None));
@@ -146,7 +149,7 @@ fn community_flow(window: i64, from_reward: bool, donation: bool, full_delivery:
     unauthorized_approval.accounts[0].pubkey = attacker.pubkey();
     assert!(!send(&mut svm, &attacker, &[&attacker], &[unauthorized_approval]));
     assert!(svm.get_account(&snapshot_approval).is_none());
-    assert!(send(&mut svm, &protocol, &[&protocol], &[approve]));
+    assert!(send(&mut svm, &owner, &[&owner], &[approve]));
     let mut initialize = Instruction::new_with_bytes(program_id, &funded_fee_router::instruction::InitializeCommunityDrop {
         merkle_root:root, snapshot_hash:[9; 32], migration_signature:[7; 64], migration_slot:1234, snapshot_slot:1234,
         migration_at, total_amount:total, leaf_count,
@@ -178,15 +181,11 @@ fn community_flow(window: i64, from_reward: bool, donation: bool, full_delivery:
         }.to_account_metas(None));
         reward_token
     } else { source };
-    let mut wrong_owner_initialize = initialize.clone();
     let setup = spl_associated_token_account::instruction::create_associated_token_account_idempotent(
         &creator.pubkey(), &drop, &mint.pubkey(), &token_program);
     assert!(!send(&mut svm, &creator, &[&creator, &protocol], &[initialize.clone()]));
     assert!(svm.get_account(&drop).is_none());
-    wrong_owner_initialize.accounts[2].pubkey = creator.pubkey();
-    assert!(!send(&mut svm, &creator, &[&creator, &protocol], &[setup.clone(), wrong_owner_initialize]));
-    assert!(svm.get_account(&drop).is_none());
-    assert!(svm.get_account(&vault).is_none(), "Rejected opening must roll back ATA creation");
+    // The remainder owner is fixed by the upgrade owner's approval, so the app_owner account passed here is ignored.
     let mut wrong_snapshot_initialize = initialize.clone();
     wrong_snapshot_initialize.data[40..72].fill(8);
     assert!(!send(&mut svm, &creator, &[&creator, &protocol], &[setup.clone(), wrong_snapshot_initialize]));
@@ -272,7 +271,7 @@ fn community_flow(window: i64, from_reward: bool, donation: bool, full_delivery:
     assert_eq!(token_amount(&svm, recipient_b_token), 0);
     assert_eq!(token_amount(&svm, vault), 60+u64::from(donation));
 
-    let app_owner = protocol.pubkey();
+    let app_owner = owner.pubkey();
     let owner_token = get_associated_token_address(&app_owner, &mint.pubkey());
     let create_owner = spl_associated_token_account::instruction::create_associated_token_account(&creator.pubkey(), &app_owner, &mint.pubkey(), &token_program);
     assert!(send(&mut svm, &creator, &[&creator], &[create_owner]));
@@ -294,6 +293,15 @@ fn community_flow(window: i64, from_reward: bool, donation: bool, full_delivery:
         funded_fee_router::accounts::CloseCommunityDrop { caller:creator.pubkey(), drop, mint:mint.pubkey(), vault_token_account:vault,
             remainder_token_account:source, token_program }.to_account_metas(None));
     assert!(!send(&mut svm, &creator, &[&creator], &[wrong_destination]));
+    assert_eq!(token_amount(&svm, vault), 60+u64::from(donation));
+    // The unclaimed remainder can never be closed out to the hot reward authority.
+    let hot_token = get_associated_token_address(&protocol.pubkey(), &mint.pubkey());
+    let create_hot = spl_associated_token_account::instruction::create_associated_token_account(&creator.pubkey(), &protocol.pubkey(), &mint.pubkey(), &token_program);
+    assert!(send(&mut svm, &creator, &[&creator], &[create_hot]));
+    let to_hot_key = Instruction::new_with_bytes(program_id, &funded_fee_router::instruction::CloseCommunityDrop {}.data(),
+        funded_fee_router::accounts::CloseCommunityDrop { caller:creator.pubkey(), drop, mint:mint.pubkey(), vault_token_account:vault,
+            remainder_token_account:hot_token, token_program }.to_account_metas(None));
+    assert!(!send(&mut svm, &creator, &[&creator], &[to_hot_key]));
     assert_eq!(token_amount(&svm, vault), 60+u64::from(donation));
     let close = Instruction::new_with_bytes(program_id, &funded_fee_router::instruction::CloseCommunityDrop {}.data(),
         funded_fee_router::accounts::CloseCommunityDrop { caller:creator.pubkey(), drop, mint:mint.pubkey(), vault_token_account:vault,
