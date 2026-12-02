@@ -10,8 +10,10 @@ export async function readAgencyDeployment({connection,programId,approvedHash,au
   await assertRpcNetwork(connection,cluster);
   const [evidence,router,account]=await Promise.all([readProgram(connection,programId,cluster==='devnet'?{}:{cluster,rpcUrl:''}),
     verifyRouter({connection,programId,commitment:'finalized'}),connection.getAccountInfo(deriveAgencyConfigV3(programId).address,'finalized')]);
-  if(!verifyRelease(evidence,programId,approvedHash,{cluster})||!router.verified
-    ||!router.authority.equals(new PublicKey(authority)))throw new Error('Reviewed agency binary and current network authority are not verified.');
+  const releaseOk=verifyRelease(evidence,programId,approvedHash,{cluster});
+  const authorityOk=Boolean(router.authority&&authority&&router.authority.equals(new PublicKey(authority)));
+  if(!releaseOk||!router.verified||!authorityOk)
+    throw new Error(`Reviewed agency binary and current network authority are not verified (binary ${releaseOk?'ok':'mismatch'}; router ${router.reason||'unverified'}; authority ${authorityOk?'ok':'mismatch'}).`);
   const config=decodeAgencyConfigV3(account,programId);
   return{verified:true,programId:String(programId),approvedHash,authority:new PublicKey(authority).toBase58(),
     ...config,protocolSplit:agencyProtocolSplit(config.protocolUnits)};
