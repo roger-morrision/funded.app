@@ -822,6 +822,25 @@
         "a stalled signer cannot persist setup bytes or start broadcast after its request budget",
         "setup journal survives both file and PostgreSQL repository reload"
       ]
+    },
+    {
+      "path": "tests/security/daily-bonus-atomic-prefix.test.mjs",
+      "requiredTests": [
+        "atomic launch bonus preserves an exactly verified completed Pump trade before later escrow log truncation",
+        "atomic bonus prefix rejects missing CPI metadata",
+        "atomic bonus prefix rejects missing observed market CPI entry",
+        "atomic bonus prefix rejects invalid CPI stack depth",
+        "atomic bonus prefix rejects changed signed atomic payload",
+        "atomic bonus prefix rejects unobserved market call",
+        "atomic bonus prefix rejects unfinished market invocation",
+        "atomic bonus prefix rejects missing declared suffix instruction",
+        "atomic bonus prefix rejects unknown suffix capability",
+        "atomic bonus prefix rejects failed transaction",
+        "completed paired launch trades survive truncation after the last market root",
+        "paired top-level prefix rejects a suffix capable of another market invocation",
+        "paired top-level prefix rejects an unfinished market root",
+        "paired prefix discards any apparent trade log appended after the truncation marker"
+      ]
     }
   ]
 }

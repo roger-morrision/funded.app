@@ -17,9 +17,9 @@ function icon(document, kind) {
 
 /**
  * @param {Document} document
- * @param {{key:string,title:string,metric:string,rows:Array<{rank:number,wallet:string,amount:string,note?:string}>|null,emptyText:string}} options
+ * @param {{key:string,title:string,metric:string,rows:Array<{rank:number,wallet:string,amount:string,note?:string}>|null,emptyText:string,missingText?:string}} options
  */
-export function renderBonusPodium(document, { key, title, metric, rows, emptyText }) {
+export function renderBonusPodium(document, { key, title, metric, rows, emptyText, missingText='No candidate' }) {
   const node = (tag, className, text) => {
     const el = document.createElement(tag); if (className) el.className = className; if (text != null) el.textContent = text; return el;
   };
@@ -50,7 +50,7 @@ export function renderBonusPodium(document, { key, title, metric, rows, emptyTex
     } else {
       step.dataset.bonusPlace = 'open'; step.classList.add('is-open');
       avatar.textContent = '?';
-      step.append(avatar, medal, node('span', 'bonus-podium-wallet', 'No candidate'), node('strong', 'bonus-podium-amount', '—'));
+      step.append(avatar, medal, node('span', 'bonus-podium-wallet', missingText), node('strong', 'bonus-podium-amount', '—'));
     }
     step.append(node('span', 'bonus-podium-block', MEDALS[place]));
     podium.append(step);

@@ -13,6 +13,7 @@ import { v3AllocationPlan } from './v3-allocation-plan.mjs';
 import { dailyBonusWindow } from './daily-bonus.mjs';
 import { completeFinalizedEventReceipt } from './finalized-event-receipt.mjs';
 import {assertSolQuotedBonusLaunches} from './daily-bonus-quote-gate.mjs';
+import {completeAtomicBonusMarketPrefix} from './daily-bonus-atomic-prefix.mjs';
 
 // A launch can finish its Pump buy before escrow setup exhausts the log budget.
 // Keep original event offsets only if the unobserved instructions cannot invoke
@@ -20,11 +21,16 @@ import {assertSolQuotedBonusLaunches} from './daily-bonus-quote-gate.mjs';
 function completeMarketPrefix(transaction) {
   const logs = transaction.meta.logMessages;
   const message = transaction.transaction.message;
-  if (logs?.at(-1) !== 'Log truncated' || !message?.getAccountKeys) return null;
+  // A provider may append stray program messages after the truncation marker.
+  // Trust only the prefix before that marker, or the structurally incomplete
+  // log prefix when no marker exists.
+  if (!Array.isArray(logs) || !message?.getAccountKeys) return null;
+  const truncated=logs.findIndex(log=>log.startsWith('Log truncated'));
+  const prefix=truncated<0?logs:logs.slice(0,truncated);
   const keys = message.getAccountKeys({ accountKeysFromLookups:transaction.meta.loadedAddresses });
   const instructions = message.compiledInstructions;
   let root = -1, lastStart = -1;
-  for (const [index, log] of logs.entries()) {
+  for (const [index, log] of prefix.entries()) {
     const match = /^Program ([1-9A-HJ-NP-Za-km-z]+) invoke \[1\]$/.exec(log);
     if (!match) continue;
     const ix = instructions[++root];
@@ -32,13 +38,16 @@ function completeMarketPrefix(transaction) {
     lastStart = index;
   }
   if (root < 1) return null;
-  for (const ix of instructions.slice(root)) {
+  let events,remaining=root;
+  try{events=successfulEventLogs(prefix);remaining=root+1;}
+  catch(error){if(error.reason!=='logs-incomplete')return null;events=successfulEventLogs(prefix.slice(0,lastStart));}
+  for (const ix of instructions.slice(remaining)) {
     for (const index of [ix.programIdIndex, ...ix.accountKeyIndexes]) {
       const key = keys.get(index);
       if (!key || key.equals(PUMP_PROGRAM_ID) || key.equals(PUMP_AMM_PROGRAM_ID)) return null;
     }
   }
-  return successfulEventLogs(logs.slice(0, lastStart));
+  return events;
 }
 
 export function dailyBonusTradeRows(transaction, reference, mint, pool, decodePoolEvent, quoteMint = NATIVE_MINT) {
@@ -52,7 +61,7 @@ export function dailyBonusTradeRows(transaction, reference, mint, pool, decodePo
     // A full, known migration instruction tree proves zero trading volume even
     // when its logs were truncated. Unknown or incomplete trade proofs still block.
     if (['logs-incomplete','logs-unavailable'].includes(error.reason) && migrationOnlyProof(transaction,mint)) return [];
-    events = error.reason === 'logs-incomplete' ? completeMarketPrefix(transaction) : null;
+    events = error.reason === 'logs-incomplete' ? completeMarketPrefix(transaction)||completeAtomicBonusMarketPrefix(transaction,mint) : null;
     if (!events) throw error;
   }
   for (const event of events) {

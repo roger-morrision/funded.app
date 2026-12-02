@@ -70,7 +70,7 @@ test('common USD live rankings wait for complete conversion and price evidence t
     schedule:{periodSeconds:86400},readEvidence:async input=>{
       assert.equal(input.provisional,true);
       assert.ok(input.window.end<=at);
-      if(!complete)return {complete:false,reason:'Waiting for exact paired-token Daily bonus conversion into SOL.'};
+      if(!complete)return {complete:false,reason:'Waiting for exact paired-token Daily bonus conversion into SOL.',progress:{routes:60,completedRoutes:8}};
       return {complete:true,collections:[scored,{...usdc,...(invalidPrice?{priceEvidence:{}}:{})}],
         trades:[{...scored,wallet:creator,logIndex:0},{...usdc,logIndex:0}],
         coverage:[{mint,complete:true},{mint:pairedMint,complete:true}]};
@@ -78,6 +78,7 @@ test('common USD live rankings wait for complete conversion and price evidence t
   assert.equal(read(mixedApp,now-43200,now+43200).traders,null);
   await new Promise(setImmediate);
   assert.equal(read(mixedApp,now-43200,now+43200).status,'indexing');
+  assert.deepEqual(read(mixedApp,now-43200,now+43200).progress,{routes:60,completedRoutes:8});
   complete=true;at+=16;
   read(mixedApp,now-43200,now+43200);await new Promise(setImmediate);
   const ranked=read(mixedApp,now-43200,now+43200);

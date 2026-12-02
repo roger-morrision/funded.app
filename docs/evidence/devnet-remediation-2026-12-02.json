@@ -1,36 +1,51 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-02T02:54:47.485Z",
+  "checkedAt": "2026-12-02T03:14:35.800Z",
   "branch": "codex/devnet-claim-remediation",
   "baseRevision": "a742bd085f5fe192fb58851e55000d5d77e3bbd3",
-  "deploymentStatus": "candidate-verified-not-yet-deployed",
+  "deploymentStatus": "deployed-live-verification-in-progress",
   "security": {
-    "tests": 485,
-    "passed": 485,
-    "required": 461,
+    "tests": 499,
+    "passed": 499,
+    "required": 475,
     "errors": []
   },
   "browserRegressions": {
-    "passed": 10,
-    "failed": 0
+    "passed": 14,
+    "failed": 0,
+    "widths": [
+      320,
+      390,
+      900,
+      1280
+    ],
+    "liveAirdrop": {
+      "mint": "9NKzb2dNCn8Ghdjvt2gAXPAovDsNV1vJXFYrzhYqT4nc",
+      "eligibleWallets": 26,
+      "deliveredTokens": "29999999.999991",
+      "horizontalOverflow": false
+    },
+    "liveBonus": "Detected and corrected unknown rankings displayed as No candidate, and incorrect SOL field used for USD scores; followup release pending"
   },
   "build": "passed",
   "sourceSize": "passed",
   "cssBudget": "passed",
-  "independentReview": "No remaining actionable P1/P2 after bounded-progress, automation initialization and signing deadline fixes.",
+  "independentReview": "No actionable P1/P2 after original remediation and followup atomic/paired prefix proofs, Today USD/unknown rendering, and RPC file configuration.",
   "codeFixes": [
     "DNET01 supported SOL/USDC finalized USD ranks, stable resumable bounded provisional history and cancellation",
     "DNET02 bounded exact receipt recovery,202 pending, durable separate automation setup, bounded signing, ownership and ambiguity guards",
     "DNET04 expired unsigned journals retire without changing original financial intents or signed ambiguity",
     "DNET05 bounded partial reserve directory, selected-scope recovery, aborted late reads",
     "DNET06 daily/QA queue isolation and conflicting snapshot quarantine",
-    "DNET07 trusted scoped SOL vault witness and cached registry/freshness validation"
+    "DNET07 trusted scoped SOL vault witness and cached registry/freshness validation",
+    "DNET01 exact signed atomic CPI and incapable top-level suffix proofs recover completed market event prefixes without accepting unseen trading",
+    "DNET01 Today standings distinguish unknown coverage and render exact USD scores"
   ],
   "liveGates": [
-    "Deploy reviewed image and privately mount historical USD price RPC",
-    "Observe daily bonus and current rankings complete, preserving assigned sources",
-    "Verify all four already-paid QA claims return original receipts without new sends",
-    "Verify retired unsigned journals and partial directory in current runtime"
+    "December 1 daily bonus blocked by truncated atomic-launch logs; narrow complete CPI proof under investigation",
+    "Current common-USD rankings still indexing",
+    "Genuine X repeat still needs original receiving-wallet session",
+    "Historical expired airdrops require separate compensation decision and original archive review"
   ],
   "historicalRecovery": {
     "status": "decision-and-original-evidence-review-required",
@@ -53,7 +68,31 @@
       "fee-payers",
       "unregistered-policies"
     ],
-    "aggregateUnavailableAcrossDifferentBanks": true
+    "aggregateUnavailableAcrossDifferentBanks": true,
+    "asset": "SOL",
+    "currentRpcRecheck": false,
+    "excludedScopes": [
+      "token-assets",
+      "recipient-wallets",
+      "fee-payers",
+      "unregistered-policies"
+    ],
+    "coverage": "Registered V3 category SOL vaults, reward vaults and SOL reserves from independently verified launch slots through each finalized closing bank. Account movements include rent; this is not entitlement or full product reconciliation.",
+    "status": "verified",
+    "registryHash": "7ed0722f17fd2c16da93d5fdf1ec7f99442707e41da9c7eeed2f88dfb18c4659",
+    "checkedAt": "2026-12-02T03:11:05.661Z",
+    "expectedAccounts": 207,
+    "validUntil": "2026-12-02T03:15:33.404Z",
+    "aggregateStatus": "unavailable",
+    "openingLamports": null,
+    "inflowLamports": null,
+    "outflowLamports": null,
+    "closingLamports": null,
+    "closingSlotRange": {
+      "min": 528525437,
+      "max": 528525569
+    },
+    "reason": null
   },
   "tooling": {
     "cceIndex": "unavailable",
@@ -61,8 +100,149 @@
   },
   "additionalCheck": {
     "test": "tests/security/production-conversion-runtime.test.mjs",
-    "status": "blocked-by-missing-offline-mainnet-sell-capture",
-    "missing": "missing-required-public-sell-capture",
+    "status": "blocked-by-missing-offline-mainnet-candidate-elf",
+    "missing": "FUNDED_OFFLINE_REVIEW_ELF expected SHA bdc4ada6...; exact public sell capture and historical production ELF were located",
     "requiredSecurityGate": "passed"
+  },
+  "deployment": {
+    "phase": "devnet-activated",
+    "revision": "bf267242c2921eb1f3ec82324026bdc5239b0d28",
+    "image": "sha256:1f7eb93f7d028f6b73750f50394da2ed6966ee3e9c93d89babc2faf62ec963dd",
+    "mainnetContainersUnchanged": 7,
+    "usdPriceEvidenceEnabled": true,
+    "pairedSigningFlagsChanged": false,
+    "mainnetRecheckedUnchanged": 7,
+    "tunnelRecovery": "Recreated Devnet tunnel because its network namespace referenced the replaced app container. Public API recovered."
+  },
+  "liveClaims": {
+    "success": true,
+    "scope": "public authenticated replay of already finalized QA claims; no new allocation or trade",
+    "cases": [
+      {
+        "role": "creator",
+        "outcome": "finalized-same-receipt",
+        "signature": "2i5WpUaG4dz1QV2j3pXdz9bCoh73UVfxsQJbHRCyzjevpiUMEHq2iE81fDYJzZSqisLufdxERerT1FrG6RqWnQii",
+        "amount": "1635984",
+        "replayMs": 1906
+      },
+      {
+        "role": "referral-1",
+        "outcome": "finalized-same-receipt",
+        "signature": "41wA8GUuJfELswRs7meKjzFEHX1wZgUgtWt35YhkLXmosHL8KJvTb5q6GLH1Uk77AGVfvKwSUkFFS26v1RaRP5kf",
+        "amount": "19632",
+        "replayMs": 2957
+      },
+      {
+        "role": "referral-2",
+        "outcome": "finalized-same-receipt",
+        "signature": "5WpbhxGSyAQeCaqv5ztnVuJHCQ4oApbwWwMkUzVuUvN2wx3SDdcS583mVy1hGpmBXmsvtfYTpmiz66mn71ZHXn19",
+        "amount": "8180",
+        "replayMs": 2510
+      },
+      {
+        "role": "referral-3",
+        "outcome": "finalized-same-receipt",
+        "signature": "5UxtK1qfHFmCeF82xFDV5QTLPZtwqBn1Njj2Vz6zeCoRkdrQiYFHU2rrH5FypGiJZzeav4q9XPokZmTaoAuFLakL",
+        "amount": "4908",
+        "replayMs": 2861
+      }
+    ],
+    "wrongWalletDenied": {
+      "status": 403,
+      "ms": 278
+    }
+  },
+  "retiredUnsigned": [
+    {
+      "key": "community:3kDJF3eXQXv3oQEhHa2jLpskV6GtgXT37AzvrNTpfCbb:open",
+      "before": "preparing",
+      "after": "expired-unsigned"
+    },
+    {
+      "key": "community:273eXUTfPnkkeuZJMhEyCLU37wyhDyMHxeT7ZBmWHVwA:9wFEV3bLscLqvXVYwXMyF5CaniccndLi4fGivSCuYs3R",
+      "before": "preparing",
+      "after": "expired-unsigned"
+    },
+    {
+      "key": "community:9CUmcPCfDPQ3hzEeL7wypLCu9iSDKKuq8yUADP2TvhRy:DCE4RASQZrngfJ6Pxj88BjKE16gaSstCxqGbbV6uA1Vi",
+      "before": "preparing",
+      "after": "expired-unsigned"
+    },
+    {
+      "key": "community:AMGDPboHyWbFRaXP6nzfugGmos7KJXb2McWWXA7VpJ5f:Bh6u9QVrpTMUBi5MuWY1JGuQ23wQGb7eGZp6tyANJr8j",
+      "before": "preparing",
+      "after": "expired-unsigned"
+    }
+  ],
+  "liveReads": [
+    {
+      "path": "/api/status",
+      "status": 200,
+      "ms": 630,
+      "build": "bf267242c2921eb1f3ec82324026bdc5239b0d28",
+      "serviceStatus": "operational"
+    },
+    {
+      "path": "/api/daily-bonus",
+      "status": 200,
+      "ms": 391
+    },
+    {
+      "path": "/api/daily-bonus/dashboard",
+      "status": 200,
+      "ms": 727
+    },
+    {
+      "path": "/api/rewards/automatic",
+      "status": 200,
+      "ms": 668
+    },
+    {
+      "path": "/api/airdrops/reserves",
+      "status": 200,
+      "ms": 20686,
+      "coverage": {
+        "complete": false,
+        "total": 21,
+        "checked": 4,
+        "pendingMints": [
+          "4WE37CmdRc5D6vqKQuvn7tiwm2Cxn5Bop9Mg1mc7BjmE",
+          "2ufEtcM8hX8knuU35RVCpBL6tqUp4QcApkLcRa3fN4qa",
+          "BRMnhNCP4VpvrCnoqrtrD3gVnu14CqKH6F2Mudm7SSUP",
+          "3kDJF3eXQXv3oQEhHa2jLpskV6GtgXT37AzvrNTpfCbb",
+          "2GUQGEfrZj8Q6Y74A7RhFLJxxQxCeVrFjpbqqtJ96LLe",
+          "273eXUTfPnkkeuZJMhEyCLU37wyhDyMHxeT7ZBmWHVwA",
+          "GbtqUpnu3KVkY3pbN8YvNNVinbhEUZsd6nR6E6Ubn74n",
+          "9CUmcPCfDPQ3hzEeL7wypLCu9iSDKKuq8yUADP2TvhRy",
+          "8po6fTmjFUdZKFWs23vxfeA6bYFYeeaQF5Mjofe6iTCU",
+          "LB6rNw4sDAvb8CqbSywzncMWudNz4p3bYVjcmHEQx6N",
+          "33NPS7SsXjrY81c3dmKj1y8PFPtNLr3foCnZ3kJJFZzf",
+          "J4M4k3ujkdnAHLp9BkHyS6ELPRrZATvy3Hik4YuYc4Dx",
+          "5N6CB7Jy48pQRbdLPcJziwD5jtLsqT3w7o6G8DhcAtY6",
+          "AMGDPboHyWbFRaXP6nzfugGmos7KJXb2McWWXA7VpJ5f",
+          "AQHBrTj4GqCgJ9yid9SXAjYi4FCiGrjGJ3PmGeJEwMGK",
+          "9NKzb2dNCn8Ghdjvt2gAXPAovDsNV1vJXFYrzhYqT4nc",
+          "9sCiAoiT8kxjQ9AQCAmadGbeHQ3xaZjVhzbUxR1R7ssF"
+        ]
+      }
+    },
+    {
+      "path": "/api/airdrops/reserves?mint=9NKzb2dNCn8Ghdjvt2gAXPAovDsNV1vJXFYrzhYqT4nc",
+      "status": 200,
+      "ms": 18339,
+      "coverage": {
+        "complete": true,
+        "total": 1,
+        "checked": 1,
+        "pendingMints": []
+      }
+    }
+  ],
+  "qaConflict": {
+    "checkedAt": "2026-12-02T03:13:50.158Z",
+    "status": 409,
+    "body": {
+      "error": "Daily bonus source was already assigned to another snapshot; retain the original assignment and reconcile this overlapping window."
+    }
   }
 }

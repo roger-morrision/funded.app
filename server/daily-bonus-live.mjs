@@ -91,7 +91,8 @@ export function createLiveUsdBonusReader({connection,programId,cluster,readEvide
           qaMints:schedule.allMints?'*':schedule.mints,eligibilityBasis:'settlement-time-v1',provisional:true,window:slice,
           signal:task.controller.signal}),aborted]);
         if(capturedGeneration!==generation)return;
-        if(evidence.complete===false){result={...empty,status:'indexing',reason:evidence.reason,totalMints:launches.length};return;}
+        if(evidence.complete===false){result={...empty,status:'indexing',reason:evidence.reason,totalMints:launches.length,
+          ...(evidence.progress?{progress:evidence.progress}:{})};return;}
         const covered=new Set(evidence.coverage.filter(row=>row.complete===true).map(row=>row.mint));
         const allowed=new Set(launches.map(row=>row.mint));
         if(evidence.coverage.some(row=>row.complete!==true||!allowed.has(row.mint))||launches.some(row=>!covered.has(row.mint)))

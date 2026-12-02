@@ -38,7 +38,9 @@ async function readRegistry(){
  }finally{await db.end();}
 }
 const state=await readRegistry();
-const connection=new Connection(process.env.SOLANA_RPC_URL,{commitment:'finalized',disableRetryOnRateLimit:true,
+const rpcUrl=process.env.SOLANA_RPC_URL_FILE
+ ?(await readFile(process.env.SOLANA_RPC_URL_FILE,'utf8')).trim():process.env.SOLANA_RPC_URL;
+const connection=new Connection(rpcUrl,{commitment:'finalized',disableRetryOnRateLimit:true,
  fetch:(target,options)=>fetch(target,{...options,signal:AbortSignal.timeout(15000)})});
 const {artifact,witness}=await buildFinalizedSolVaultWitness({state,connection,maxPages,pageSize});
 const current=await readRegistry();
