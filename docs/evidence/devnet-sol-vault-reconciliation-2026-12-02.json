@@ -3,7 +3,7 @@
   "cluster": "devnet",
   "scope": "registered-launch-window-sol-vaults",
   "registryHash": "7ed0722f17fd2c16da93d5fdf1ec7f99442707e41da9c7eeed2f88dfb18c4659",
-  "checkedAt": "2026-12-02T03:11:05.661Z",
+  "checkedAt": "2026-12-02T03:44:09.359Z",
   "programs": [
     {
       "programId": "9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf",
@@ -139,10 +139,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525437,
+      "closingSlot": 528533699,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:33.404Z"
+      "checkedAt": "2026-12-02T03:43:38.021Z"
     },
     {
       "mint": "273eXUTfPnkkeuZJMhEyCLU37wyhDyMHxeT7ZBmWHVwA",
@@ -164,10 +164,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525437,
+      "closingSlot": 528533699,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:33.407Z"
+      "checkedAt": "2026-12-02T03:43:38.020Z"
     },
     {
       "mint": "273eXUTfPnkkeuZJMhEyCLU37wyhDyMHxeT7ZBmWHVwA",
@@ -189,10 +189,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525439,
+      "closingSlot": 528533700,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:33.649Z"
+      "checkedAt": "2026-12-02T03:43:38.258Z"
     },
     {
       "mint": "273eXUTfPnkkeuZJMhEyCLU37wyhDyMHxeT7ZBmWHVwA",
@@ -214,10 +214,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525439,
+      "closingSlot": 528533700,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:33.657Z"
+      "checkedAt": "2026-12-02T03:43:38.272Z"
     },
     {
       "mint": "273eXUTfPnkkeuZJMhEyCLU37wyhDyMHxeT7ZBmWHVwA",
@@ -239,10 +239,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525440,
+      "closingSlot": 528533701,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:33.890Z"
+      "checkedAt": "2026-12-02T03:43:38.497Z"
     },
     {
       "mint": "273eXUTfPnkkeuZJMhEyCLU37wyhDyMHxeT7ZBmWHVwA",
@@ -264,10 +264,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525440,
+      "closingSlot": 528533701,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:33.900Z"
+      "checkedAt": "2026-12-02T03:43:38.521Z"
     },
     {
       "mint": "273eXUTfPnkkeuZJMhEyCLU37wyhDyMHxeT7ZBmWHVwA",
@@ -289,10 +289,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525441,
+      "closingSlot": 528533701,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:34.133Z"
+      "checkedAt": "2026-12-02T03:43:38.738Z"
     },
     {
       "mint": "273eXUTfPnkkeuZJMhEyCLU37wyhDyMHxeT7ZBmWHVwA",
@@ -314,10 +314,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525441,
+      "closingSlot": 528533701,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:34.143Z"
+      "checkedAt": "2026-12-02T03:43:38.772Z"
     },
     {
       "mint": "273eXUTfPnkkeuZJMhEyCLU37wyhDyMHxeT7ZBmWHVwA",
@@ -337,7 +337,7 @@
       "outflowLamports": "0",
       "closingLamports": "517575",
       "firstSlot": 528169932,
-      "closingSlot": 528525443,
+      "closingSlot": 528533704,
       "firstAvailableBlock": 116113408,
       "transactions": [
         {
@@ -365,7 +365,7 @@
           "deltaLamports": "0"
         }
       ],
-      "checkedAt": "2026-12-02T03:10:34.649Z"
+      "checkedAt": "2026-12-02T03:43:39.225Z"
     },
     {
       "mint": "273eXUTfPnkkeuZJMhEyCLU37wyhDyMHxeT7ZBmWHVwA",
@@ -386,10 +386,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525441,
+      "closingSlot": 528533703,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:34.386Z"
+      "checkedAt": "2026-12-02T03:43:39.024Z"
     },
     {
       "mint": "2GUQGEfrZj8Q6Y74A7RhFLJxxQxCeVrFjpbqqtJ96LLe",
@@ -410,7 +410,7 @@
       "outflowLamports": "202878",
       "closingLamports": "329600",
       "firstSlot": 528155997,
-      "closingSlot": 528525443,
+      "closingSlot": 528533705,
       "firstAvailableBlock": 116113408,
       "transactions": [
         {
@@ -430,7 +430,7 @@
           "deltaLamports": "-202878"
         }
       ],
-      "checkedAt": "2026-12-02T03:10:34.816Z"
+      "checkedAt": "2026-12-02T03:43:39.429Z"
     },
     {
       "mint": "2GUQGEfrZj8Q6Y74A7RhFLJxxQxCeVrFjpbqqtJ96LLe",
@@ -451,7 +451,7 @@
       "outflowLamports": "20287",
       "closingLamports": "329600",
       "firstSlot": 528155997,
-      "closingSlot": 528525445,
+      "closingSlot": 528533705,
       "firstAvailableBlock": 116113408,
       "transactions": [
         {
@@ -471,7 +471,7 @@
           "deltaLamports": "-20287"
         }
       ],
-      "checkedAt": "2026-12-02T03:10:35.081Z"
+      "checkedAt": "2026-12-02T03:43:39.622Z"
     },
     {
       "mint": "2GUQGEfrZj8Q6Y74A7RhFLJxxQxCeVrFjpbqqtJ96LLe",
@@ -492,7 +492,7 @@
       "outflowLamports": "0",
       "closingLamports": "331121",
       "firstSlot": 528155997,
-      "closingSlot": 528525445,
+      "closingSlot": 528533707,
       "firstAvailableBlock": 116113408,
       "transactions": [
         {
@@ -504,7 +504,7 @@
           "deltaLamports": "331121"
         }
       ],
-      "checkedAt": "2026-12-02T03:10:35.170Z"
+      "checkedAt": "2026-12-02T03:43:39.738Z"
     },
     {
       "mint": "2GUQGEfrZj8Q6Y74A7RhFLJxxQxCeVrFjpbqqtJ96LLe",
@@ -525,7 +525,7 @@
       "outflowLamports": "0",
       "closingLamports": "330233",
       "firstSlot": 528155997,
-      "closingSlot": 528525445,
+      "closingSlot": 528533707,
       "firstAvailableBlock": 116113408,
       "transactions": [
         {
@@ -537,7 +537,7 @@
           "deltaLamports": "330233"
         }
       ],
-      "checkedAt": "2026-12-02T03:10:35.430Z"
+      "checkedAt": "2026-12-02T03:43:39.982Z"
     },
     {
       "mint": "2GUQGEfrZj8Q6Y74A7RhFLJxxQxCeVrFjpbqqtJ96LLe",
@@ -558,7 +558,7 @@
       "outflowLamports": "0",
       "closingLamports": "329980",
       "firstSlot": 528155997,
-      "closingSlot": 528525446,
+      "closingSlot": 528533707,
       "firstAvailableBlock": 116113408,
       "transactions": [
         {
@@ -570,7 +570,7 @@
           "deltaLamports": "329980"
         }
       ],
-      "checkedAt": "2026-12-02T03:10:35.510Z"
+      "checkedAt": "2026-12-02T03:43:40.079Z"
     },
     {
       "mint": "2GUQGEfrZj8Q6Y74A7RhFLJxxQxCeVrFjpbqqtJ96LLe",
@@ -591,7 +591,7 @@
       "outflowLamports": "10143",
       "closingLamports": "329600",
       "firstSlot": 528155997,
-      "closingSlot": 528525447,
+      "closingSlot": 528533709,
       "firstAvailableBlock": 116113408,
       "transactions": [
         {
@@ -611,7 +611,7 @@
           "deltaLamports": "-10143"
         }
       ],
-      "checkedAt": "2026-12-02T03:10:35.852Z"
+      "checkedAt": "2026-12-02T03:43:40.381Z"
     },
     {
       "mint": "2GUQGEfrZj8Q6Y74A7RhFLJxxQxCeVrFjpbqqtJ96LLe",
@@ -632,7 +632,7 @@
       "outflowLamports": "12679",
       "closingLamports": "329600",
       "firstSlot": 528155997,
-      "closingSlot": 528525448,
+      "closingSlot": 528533709,
       "firstAvailableBlock": 116113408,
       "transactions": [
         {
@@ -652,7 +652,7 @@
           "deltaLamports": "-12679"
         }
       ],
-      "checkedAt": "2026-12-02T03:10:35.943Z"
+      "checkedAt": "2026-12-02T03:43:40.479Z"
     },
     {
       "mint": "2GUQGEfrZj8Q6Y74A7RhFLJxxQxCeVrFjpbqqtJ96LLe",
@@ -673,7 +673,7 @@
       "outflowLamports": "0",
       "closingLamports": "334671",
       "firstSlot": 528155997,
-      "closingSlot": 528525449,
+      "closingSlot": 528533711,
       "firstAvailableBlock": 116113408,
       "transactions": [
         {
@@ -685,7 +685,7 @@
           "deltaLamports": "334671"
         }
       ],
-      "checkedAt": "2026-12-02T03:10:36.180Z"
+      "checkedAt": "2026-12-02T03:43:40.704Z"
     },
     {
       "mint": "2GUQGEfrZj8Q6Y74A7RhFLJxxQxCeVrFjpbqqtJ96LLe",
@@ -702,10 +702,10 @@
       "scope": "complete-finalized-account-history-since-launch",
       "openingLamports": "0",
       "inflowLamports": "730596",
-      "outflowLamports": "202878",
-      "closingLamports": "527718",
+      "outflowLamports": "209641",
+      "closingLamports": "520955",
       "firstSlot": 528155294,
-      "closingSlot": 528525452,
+      "closingSlot": 528533713,
       "firstAvailableBlock": 116113408,
       "transactions": [
         {
@@ -779,9 +779,25 @@
           "preLamports": "527718",
           "postLamports": "527718",
           "deltaLamports": "0"
+        },
+        {
+          "signature": "4kXAGcHgvMUHYM6JBvr9bre9V2wHz32KVhW5PUeznjz3rGM8ZJTBqL5fQ1fFZebL1cYc2LcUsdNrcqW8p8wmkfvy",
+          "slot": 528533298,
+          "failed": false,
+          "preLamports": "527718",
+          "postLamports": "527718",
+          "deltaLamports": "0"
+        },
+        {
+          "signature": "3Hx7gTvqeeTUgokAXyhNjhiwykW7HaCNjzotHy2ZCfnTznQ314LD6DfG9d4Z41pFWyzYvRMdq7twHcy9VXtFjfbm",
+          "slot": 528533314,
+          "failed": false,
+          "preLamports": "527718",
+          "postLamports": "520955",
+          "deltaLamports": "-6763"
         }
       ],
-      "checkedAt": "2026-12-02T03:10:36.986Z"
+      "checkedAt": "2026-12-02T03:43:41.619Z"
     },
     {
       "mint": "2GUQGEfrZj8Q6Y74A7RhFLJxxQxCeVrFjpbqqtJ96LLe",
@@ -801,7 +817,7 @@
       "outflowLamports": "0",
       "closingLamports": "538175",
       "firstSlot": 528217307,
-      "closingSlot": 528525451,
+      "closingSlot": 528533713,
       "firstAvailableBlock": 116113408,
       "transactions": [
         {
@@ -827,9 +843,25 @@
           "preLamports": "538175",
           "postLamports": "538175",
           "deltaLamports": "0"
+        },
+        {
+          "signature": "4kXAGcHgvMUHYM6JBvr9bre9V2wHz32KVhW5PUeznjz3rGM8ZJTBqL5fQ1fFZebL1cYc2LcUsdNrcqW8p8wmkfvy",
+          "slot": 528533298,
+          "failed": false,
+          "preLamports": "538175",
+          "postLamports": "538175",
+          "deltaLamports": "0"
+        },
+        {
+          "signature": "3Hx7gTvqeeTUgokAXyhNjhiwykW7HaCNjzotHy2ZCfnTznQ314LD6DfG9d4Z41pFWyzYvRMdq7twHcy9VXtFjfbm",
+          "slot": 528533314,
+          "failed": false,
+          "preLamports": "538175",
+          "postLamports": "538175",
+          "deltaLamports": "0"
         }
       ],
-      "checkedAt": "2026-12-02T03:10:36.720Z"
+      "checkedAt": "2026-12-02T03:43:41.319Z"
     },
     {
       "mint": "2ufEtcM8hX8knuU35RVCpBL6tqUp4QcApkLcRa3fN4qa",
@@ -851,10 +883,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525452,
+      "closingSlot": 528533713,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:36.968Z"
+      "checkedAt": "2026-12-02T03:43:41.543Z"
     },
     {
       "mint": "2ufEtcM8hX8knuU35RVCpBL6tqUp4QcApkLcRa3fN4qa",
@@ -876,10 +908,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525453,
+      "closingSlot": 528533715,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:37.218Z"
+      "checkedAt": "2026-12-02T03:43:41.796Z"
     },
     {
       "mint": "2ufEtcM8hX8knuU35RVCpBL6tqUp4QcApkLcRa3fN4qa",
@@ -901,10 +933,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525453,
+      "closingSlot": 528533715,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:37.234Z"
+      "checkedAt": "2026-12-02T03:43:41.855Z"
     },
     {
       "mint": "2ufEtcM8hX8knuU35RVCpBL6tqUp4QcApkLcRa3fN4qa",
@@ -926,10 +958,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525454,
+      "closingSlot": 528533716,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:37.461Z"
+      "checkedAt": "2026-12-02T03:43:42.038Z"
     },
     {
       "mint": "2ufEtcM8hX8knuU35RVCpBL6tqUp4QcApkLcRa3fN4qa",
@@ -951,10 +983,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525454,
+      "closingSlot": 528533716,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:37.475Z"
+      "checkedAt": "2026-12-02T03:43:42.110Z"
     },
     {
       "mint": "2ufEtcM8hX8knuU35RVCpBL6tqUp4QcApkLcRa3fN4qa",
@@ -976,10 +1008,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525455,
+      "closingSlot": 528533717,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:37.714Z"
+      "checkedAt": "2026-12-02T03:43:42.279Z"
     },
     {
       "mint": "2ufEtcM8hX8knuU35RVCpBL6tqUp4QcApkLcRa3fN4qa",
@@ -1001,10 +1033,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525455,
+      "closingSlot": 528533717,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:37.716Z"
+      "checkedAt": "2026-12-02T03:43:42.349Z"
     },
     {
       "mint": "2ufEtcM8hX8knuU35RVCpBL6tqUp4QcApkLcRa3fN4qa",
@@ -1026,10 +1058,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525456,
+      "closingSlot": 528533717,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:37.955Z"
+      "checkedAt": "2026-12-02T03:43:42.530Z"
     },
     {
       "mint": "2ufEtcM8hX8knuU35RVCpBL6tqUp4QcApkLcRa3fN4qa",
@@ -1049,7 +1081,7 @@
       "outflowLamports": "0",
       "closingLamports": "517575",
       "firstSlot": 528149039,
-      "closingSlot": 528525457,
+      "closingSlot": 528533719,
       "firstAvailableBlock": 116113408,
       "transactions": [
         {
@@ -1069,7 +1101,7 @@
           "deltaLamports": "517575"
         }
       ],
-      "checkedAt": "2026-12-02T03:10:38.144Z"
+      "checkedAt": "2026-12-02T03:43:42.760Z"
     },
     {
       "mint": "2ufEtcM8hX8knuU35RVCpBL6tqUp4QcApkLcRa3fN4qa",
@@ -1090,10 +1122,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525457,
+      "closingSlot": 528533719,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:38.205Z"
+      "checkedAt": "2026-12-02T03:43:42.766Z"
     },
     {
       "mint": "33NPS7SsXjrY81c3dmKj1y8PFPtNLr3foCnZ3kJJFZzf",
@@ -1115,10 +1147,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525457,
+      "closingSlot": 528533720,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:38.385Z"
+      "checkedAt": "2026-12-02T03:43:42.990Z"
     },
     {
       "mint": "33NPS7SsXjrY81c3dmKj1y8PFPtNLr3foCnZ3kJJFZzf",
@@ -1140,10 +1172,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525459,
+      "closingSlot": 528533720,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:38.448Z"
+      "checkedAt": "2026-12-02T03:43:43.002Z"
     },
     {
       "mint": "33NPS7SsXjrY81c3dmKj1y8PFPtNLr3foCnZ3kJJFZzf",
@@ -1165,10 +1197,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525459,
+      "closingSlot": 528533721,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:38.634Z"
+      "checkedAt": "2026-12-02T03:43:43.221Z"
     },
     {
       "mint": "33NPS7SsXjrY81c3dmKj1y8PFPtNLr3foCnZ3kJJFZzf",
@@ -1190,10 +1222,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525459,
+      "closingSlot": 528533721,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:38.699Z"
+      "checkedAt": "2026-12-02T03:43:43.253Z"
     },
     {
       "mint": "33NPS7SsXjrY81c3dmKj1y8PFPtNLr3foCnZ3kJJFZzf",
@@ -1215,10 +1247,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525460,
+      "closingSlot": 528533723,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:38.878Z"
+      "checkedAt": "2026-12-02T03:43:43.458Z"
     },
     {
       "mint": "33NPS7SsXjrY81c3dmKj1y8PFPtNLr3foCnZ3kJJFZzf",
@@ -1240,10 +1272,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525460,
+      "closingSlot": 528533723,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:38.943Z"
+      "checkedAt": "2026-12-02T03:43:43.504Z"
     },
     {
       "mint": "33NPS7SsXjrY81c3dmKj1y8PFPtNLr3foCnZ3kJJFZzf",
@@ -1265,10 +1297,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525461,
+      "closingSlot": 528533723,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:39.127Z"
+      "checkedAt": "2026-12-02T03:43:43.687Z"
     },
     {
       "mint": "33NPS7SsXjrY81c3dmKj1y8PFPtNLr3foCnZ3kJJFZzf",
@@ -1290,10 +1322,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525461,
+      "closingSlot": 528533723,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:39.192Z"
+      "checkedAt": "2026-12-02T03:43:43.743Z"
     },
     {
       "mint": "33NPS7SsXjrY81c3dmKj1y8PFPtNLr3foCnZ3kJJFZzf",
@@ -1313,7 +1345,7 @@
       "outflowLamports": "0",
       "closingLamports": "517575",
       "firstSlot": 528245482,
-      "closingSlot": 528525463,
+      "closingSlot": 528533725,
       "firstAvailableBlock": 116113408,
       "transactions": [
         {
@@ -1333,7 +1365,7 @@
           "deltaLamports": "517575"
         }
       ],
-      "checkedAt": "2026-12-02T03:10:39.544Z"
+      "checkedAt": "2026-12-02T03:43:44.086Z"
     },
     {
       "mint": "33NPS7SsXjrY81c3dmKj1y8PFPtNLr3foCnZ3kJJFZzf",
@@ -1354,10 +1386,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525463,
+      "closingSlot": 528533724,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:39.434Z"
+      "checkedAt": "2026-12-02T03:43:43.982Z"
     },
     {
       "mint": "3kDJF3eXQXv3oQEhHa2jLpskV6GtgXT37AzvrNTpfCbb",
@@ -1379,10 +1411,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525464,
+      "closingSlot": 528533725,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:39.675Z"
+      "checkedAt": "2026-12-02T03:43:44.219Z"
     },
     {
       "mint": "3kDJF3eXQXv3oQEhHa2jLpskV6GtgXT37AzvrNTpfCbb",
@@ -1404,10 +1436,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525464,
+      "closingSlot": 528533725,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:39.786Z"
+      "checkedAt": "2026-12-02T03:43:44.322Z"
     },
     {
       "mint": "3kDJF3eXQXv3oQEhHa2jLpskV6GtgXT37AzvrNTpfCbb",
@@ -1429,10 +1461,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525465,
+      "closingSlot": 528533727,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:39.917Z"
+      "checkedAt": "2026-12-02T03:43:44.457Z"
     },
     {
       "mint": "3kDJF3eXQXv3oQEhHa2jLpskV6GtgXT37AzvrNTpfCbb",
@@ -1454,10 +1486,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525465,
+      "closingSlot": 528533727,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:40.034Z"
+      "checkedAt": "2026-12-02T03:43:44.558Z"
     },
     {
       "mint": "3kDJF3eXQXv3oQEhHa2jLpskV6GtgXT37AzvrNTpfCbb",
@@ -1479,10 +1511,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525465,
+      "closingSlot": 528533727,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:40.184Z"
+      "checkedAt": "2026-12-02T03:43:44.686Z"
     },
     {
       "mint": "3kDJF3eXQXv3oQEhHa2jLpskV6GtgXT37AzvrNTpfCbb",
@@ -1504,10 +1536,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525467,
+      "closingSlot": 528533727,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:40.275Z"
+      "checkedAt": "2026-12-02T03:43:44.788Z"
     },
     {
       "mint": "3kDJF3eXQXv3oQEhHa2jLpskV6GtgXT37AzvrNTpfCbb",
@@ -1529,10 +1561,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525467,
+      "closingSlot": 528533728,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:40.432Z"
+      "checkedAt": "2026-12-02T03:43:44.916Z"
     },
     {
       "mint": "3kDJF3eXQXv3oQEhHa2jLpskV6GtgXT37AzvrNTpfCbb",
@@ -1554,10 +1586,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525467,
+      "closingSlot": 528533728,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:40.517Z"
+      "checkedAt": "2026-12-02T03:43:45.018Z"
     },
     {
       "mint": "3kDJF3eXQXv3oQEhHa2jLpskV6GtgXT37AzvrNTpfCbb",
@@ -1577,7 +1609,7 @@
       "outflowLamports": "0",
       "closingLamports": "517575",
       "firstSlot": 528150743,
-      "closingSlot": 528525469,
+      "closingSlot": 528533729,
       "firstAvailableBlock": 116113408,
       "transactions": [
         {
@@ -1597,7 +1629,7 @@
           "deltaLamports": "517575"
         }
       ],
-      "checkedAt": "2026-12-02T03:10:40.854Z"
+      "checkedAt": "2026-12-02T03:43:45.325Z"
     },
     {
       "mint": "3kDJF3eXQXv3oQEhHa2jLpskV6GtgXT37AzvrNTpfCbb",
@@ -1618,10 +1650,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525468,
+      "closingSlot": 528533729,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:40.759Z"
+      "checkedAt": "2026-12-02T03:43:45.248Z"
     },
     {
       "mint": "4WE37CmdRc5D6vqKQuvn7tiwm2Cxn5Bop9Mg1mc7BjmE",
@@ -1643,10 +1675,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525469,
+      "closingSlot": 528533731,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:41.000Z"
+      "checkedAt": "2026-12-02T03:43:45.499Z"
     },
     {
       "mint": "4WE37CmdRc5D6vqKQuvn7tiwm2Cxn5Bop9Mg1mc7BjmE",
@@ -1668,10 +1700,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525469,
+      "closingSlot": 528533731,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:41.103Z"
+      "checkedAt": "2026-12-02T03:43:45.556Z"
     },
     {
       "mint": "4WE37CmdRc5D6vqKQuvn7tiwm2Cxn5Bop9Mg1mc7BjmE",
@@ -1693,10 +1725,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525471,
+      "closingSlot": 528533731,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:41.243Z"
+      "checkedAt": "2026-12-02T03:43:45.750Z"
     },
     {
       "mint": "4WE37CmdRc5D6vqKQuvn7tiwm2Cxn5Bop9Mg1mc7BjmE",
@@ -1718,10 +1750,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525471,
+      "closingSlot": 528533732,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:41.344Z"
+      "checkedAt": "2026-12-02T03:43:45.795Z"
     },
     {
       "mint": "4WE37CmdRc5D6vqKQuvn7tiwm2Cxn5Bop9Mg1mc7BjmE",
@@ -1743,10 +1775,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525471,
+      "closingSlot": 528533733,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:41.491Z"
+      "checkedAt": "2026-12-02T03:43:45.988Z"
     },
     {
       "mint": "4WE37CmdRc5D6vqKQuvn7tiwm2Cxn5Bop9Mg1mc7BjmE",
@@ -1768,10 +1800,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525471,
+      "closingSlot": 528533733,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:41.585Z"
+      "checkedAt": "2026-12-02T03:43:46.032Z"
     },
     {
       "mint": "4WE37CmdRc5D6vqKQuvn7tiwm2Cxn5Bop9Mg1mc7BjmE",
@@ -1793,10 +1825,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525472,
+      "closingSlot": 528533733,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:41.742Z"
+      "checkedAt": "2026-12-02T03:43:46.224Z"
     },
     {
       "mint": "4WE37CmdRc5D6vqKQuvn7tiwm2Cxn5Bop9Mg1mc7BjmE",
@@ -1818,10 +1850,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525473,
+      "closingSlot": 528533733,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:41.829Z"
+      "checkedAt": "2026-12-02T03:43:46.265Z"
     },
     {
       "mint": "4WE37CmdRc5D6vqKQuvn7tiwm2Cxn5Bop9Mg1mc7BjmE",
@@ -1841,7 +1873,7 @@
       "outflowLamports": "0",
       "closingLamports": "517575",
       "firstSlot": 528148424,
-      "closingSlot": 528525475,
+      "closingSlot": 528533736,
       "firstAvailableBlock": 116113408,
       "transactions": [
         {
@@ -1869,7 +1901,7 @@
           "deltaLamports": "0"
         }
       ],
-      "checkedAt": "2026-12-02T03:10:42.243Z"
+      "checkedAt": "2026-12-02T03:43:46.787Z"
     },
     {
       "mint": "4WE37CmdRc5D6vqKQuvn7tiwm2Cxn5Bop9Mg1mc7BjmE",
@@ -1890,10 +1922,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525473,
+      "closingSlot": 528533735,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:42.077Z"
+      "checkedAt": "2026-12-02T03:43:46.521Z"
     },
     {
       "mint": "5N6CB7Jy48pQRbdLPcJziwD5jtLsqT3w7o6G8DhcAtY6",
@@ -1915,10 +1947,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525475,
+      "closingSlot": 528533736,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:42.318Z"
+      "checkedAt": "2026-12-02T03:43:46.772Z"
     },
     {
       "mint": "5N6CB7Jy48pQRbdLPcJziwD5jtLsqT3w7o6G8DhcAtY6",
@@ -1940,10 +1972,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525475,
+      "closingSlot": 528533737,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:42.567Z"
+      "checkedAt": "2026-12-02T03:43:47.008Z"
     },
     {
       "mint": "5N6CB7Jy48pQRbdLPcJziwD5jtLsqT3w7o6G8DhcAtY6",
@@ -1965,10 +1997,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525476,
+      "closingSlot": 528533737,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:42.569Z"
+      "checkedAt": "2026-12-02T03:43:47.022Z"
     },
     {
       "mint": "5N6CB7Jy48pQRbdLPcJziwD5jtLsqT3w7o6G8DhcAtY6",
@@ -1990,10 +2022,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525477,
+      "closingSlot": 528533737,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:42.813Z"
+      "checkedAt": "2026-12-02T03:43:47.238Z"
     },
     {
       "mint": "5N6CB7Jy48pQRbdLPcJziwD5jtLsqT3w7o6G8DhcAtY6",
@@ -2015,10 +2047,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525477,
+      "closingSlot": 528533737,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:42.810Z"
+      "checkedAt": "2026-12-02T03:43:47.259Z"
     },
     {
       "mint": "5N6CB7Jy48pQRbdLPcJziwD5jtLsqT3w7o6G8DhcAtY6",
@@ -2040,10 +2072,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525477,
+      "closingSlot": 528533739,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:43.052Z"
+      "checkedAt": "2026-12-02T03:43:47.475Z"
     },
     {
       "mint": "5N6CB7Jy48pQRbdLPcJziwD5jtLsqT3w7o6G8DhcAtY6",
@@ -2065,10 +2097,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525477,
+      "closingSlot": 528533739,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:43.061Z"
+      "checkedAt": "2026-12-02T03:43:47.509Z"
     },
     {
       "mint": "5N6CB7Jy48pQRbdLPcJziwD5jtLsqT3w7o6G8DhcAtY6",
@@ -2090,10 +2122,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525479,
+      "closingSlot": 528533739,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:43.301Z"
+      "checkedAt": "2026-12-02T03:43:47.705Z"
     },
     {
       "mint": "5N6CB7Jy48pQRbdLPcJziwD5jtLsqT3w7o6G8DhcAtY6",
@@ -2113,7 +2145,7 @@
       "outflowLamports": "0",
       "closingLamports": "517575",
       "firstSlot": 528271867,
-      "closingSlot": 528525480,
+      "closingSlot": 528533740,
       "firstAvailableBlock": 116113408,
       "transactions": [
         {
@@ -2133,7 +2165,7 @@
           "deltaLamports": "517575"
         }
       ],
-      "checkedAt": "2026-12-02T03:10:43.495Z"
+      "checkedAt": "2026-12-02T03:43:47.916Z"
     },
     {
       "mint": "5N6CB7Jy48pQRbdLPcJziwD5jtLsqT3w7o6G8DhcAtY6",
@@ -2154,10 +2186,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525480,
+      "closingSlot": 528533741,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:43.542Z"
+      "checkedAt": "2026-12-02T03:43:47.943Z"
     },
     {
       "mint": "66oirnLUTUaJAMY5HWkM1Cmv6FzHrvBh4TpCjoyzEWSn",
@@ -2178,7 +2210,7 @@
       "outflowLamports": "76079",
       "closingLamports": "456399",
       "firstSlot": 528014279,
-      "closingSlot": 528525481,
+      "closingSlot": 528533743,
       "firstAvailableBlock": 116113408,
       "transactions": [
         {
@@ -2198,7 +2230,7 @@
           "deltaLamports": "-76079"
         }
       ],
-      "checkedAt": "2026-12-02T03:10:43.915Z"
+      "checkedAt": "2026-12-02T03:43:48.326Z"
     },
     {
       "mint": "66oirnLUTUaJAMY5HWkM1Cmv6FzHrvBh4TpCjoyzEWSn",
@@ -2219,7 +2251,7 @@
       "outflowLamports": "20287",
       "closingLamports": "329600",
       "firstSlot": 528014279,
-      "closingSlot": 528525481,
+      "closingSlot": 528533743,
       "firstAvailableBlock": 116113408,
       "transactions": [
         {
@@ -2239,7 +2271,7 @@
           "deltaLamports": "-20287"
         }
       ],
-      "checkedAt": "2026-12-02T03:10:43.953Z"
+      "checkedAt": "2026-12-02T03:43:48.348Z"
     },
     {
       "mint": "66oirnLUTUaJAMY5HWkM1Cmv6FzHrvBh4TpCjoyzEWSn",
@@ -2260,7 +2292,7 @@
       "outflowLamports": "0",
       "closingLamports": "334671",
       "firstSlot": 528014279,
-      "closingSlot": 528525483,
+      "closingSlot": 528533745,
       "firstAvailableBlock": 116113408,
       "transactions": [
         {
@@ -2272,7 +2304,7 @@
           "deltaLamports": "334671"
         }
       ],
-      "checkedAt": "2026-12-02T03:10:44.257Z"
+      "checkedAt": "2026-12-02T03:43:48.639Z"
     },
     {
       "mint": "66oirnLUTUaJAMY5HWkM1Cmv6FzHrvBh4TpCjoyzEWSn",
@@ -2293,7 +2325,7 @@
       "outflowLamports": "0",
       "closingLamports": "331121",
       "firstSlot": 528014279,
-      "closingSlot": 528525483,
+      "closingSlot": 528533745,
       "firstAvailableBlock": 116113408,
       "transactions": [
         {
@@ -2305,7 +2337,7 @@
           "deltaLamports": "331121"
         }
       ],
-      "checkedAt": "2026-12-02T03:10:44.288Z"
+      "checkedAt": "2026-12-02T03:43:48.678Z"
     },
     {
       "mint": "66oirnLUTUaJAMY5HWkM1Cmv6FzHrvBh4TpCjoyzEWSn",
@@ -2326,7 +2358,7 @@
       "outflowLamports": "0",
       "closingLamports": "330614",
       "firstSlot": 528014279,
-      "closingSlot": 528525484,
+      "closingSlot": 528533746,
       "firstAvailableBlock": 116113408,
       "transactions": [
         {
@@ -2338,7 +2370,7 @@
           "deltaLamports": "330614"
         }
       ],
-      "checkedAt": "2026-12-02T03:10:44.583Z"
+      "checkedAt": "2026-12-02T03:43:48.983Z"
     },
     {
       "mint": "66oirnLUTUaJAMY5HWkM1Cmv6FzHrvBh4TpCjoyzEWSn",
@@ -2359,7 +2391,7 @@
       "outflowLamports": "10143",
       "closingLamports": "329600",
       "firstSlot": 528014279,
-      "closingSlot": 528525485,
+      "closingSlot": 528533746,
       "firstAvailableBlock": 116113408,
       "transactions": [
         {
@@ -2379,7 +2411,7 @@
           "deltaLamports": "-10143"
         }
       ],
-      "checkedAt": "2026-12-02T03:10:44.703Z"
+      "checkedAt": "2026-12-02T03:43:49.073Z"
     },
     {
       "mint": "66oirnLUTUaJAMY5HWkM1Cmv6FzHrvBh4TpCjoyzEWSn",
@@ -2400,7 +2432,7 @@
       "outflowLamports": "12679",
       "closingLamports": "329600",
       "firstSlot": 528014279,
-      "closingSlot": 528525485,
+      "closingSlot": 528533747,
       "firstAvailableBlock": 116113408,
       "transactions": [
         {
@@ -2420,7 +2452,7 @@
           "deltaLamports": "-12679"
         }
       ],
-      "checkedAt": "2026-12-02T03:10:45.051Z"
+      "checkedAt": "2026-12-02T03:43:49.446Z"
     },
     {
       "mint": "66oirnLUTUaJAMY5HWkM1Cmv6FzHrvBh4TpCjoyzEWSn",
@@ -2440,7 +2472,7 @@
       "outflowLamports": "4396",
       "closingLamports": "599401",
       "firstSlot": 528012392,
-      "closingSlot": 528525489,
+      "closingSlot": 528533749,
       "firstAvailableBlock": 116113408,
       "transactions": [
         {
@@ -2500,7 +2532,7 @@
           "deltaLamports": "-4396"
         }
       ],
-      "checkedAt": "2026-12-02T03:10:45.641Z"
+      "checkedAt": "2026-12-02T03:43:49.907Z"
     },
     {
       "mint": "66oirnLUTUaJAMY5HWkM1Cmv6FzHrvBh4TpCjoyzEWSn",
@@ -2520,7 +2552,7 @@
       "outflowLamports": "0",
       "closingLamports": "538175",
       "firstSlot": 528200244,
-      "closingSlot": 528525488,
+      "closingSlot": 528533749,
       "firstAvailableBlock": 116113408,
       "transactions": [
         {
@@ -2548,7 +2580,7 @@
           "deltaLamports": "0"
         }
       ],
-      "checkedAt": "2026-12-02T03:10:45.561Z"
+      "checkedAt": "2026-12-02T03:43:49.910Z"
     },
     {
       "mint": "8HrZpe6mwyewhATdNUs9HS9eHHfZ9a5WJaBVLzaeY78C",
@@ -2570,10 +2602,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525489,
+      "closingSlot": 528533749,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:45.801Z"
+      "checkedAt": "2026-12-02T03:43:50.137Z"
     },
     {
       "mint": "8HrZpe6mwyewhATdNUs9HS9eHHfZ9a5WJaBVLzaeY78C",
@@ -2595,10 +2627,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525489,
+      "closingSlot": 528533749,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:45.884Z"
+      "checkedAt": "2026-12-02T03:43:50.147Z"
     },
     {
       "mint": "8HrZpe6mwyewhATdNUs9HS9eHHfZ9a5WJaBVLzaeY78C",
@@ -2620,10 +2652,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525491,
+      "closingSlot": 528533749,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:46.048Z"
+      "checkedAt": "2026-12-02T03:43:50.365Z"
     },
     {
       "mint": "8HrZpe6mwyewhATdNUs9HS9eHHfZ9a5WJaBVLzaeY78C",
@@ -2645,10 +2677,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525491,
+      "closingSlot": 528533749,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:46.132Z"
+      "checkedAt": "2026-12-02T03:43:50.383Z"
     },
     {
       "mint": "8HrZpe6mwyewhATdNUs9HS9eHHfZ9a5WJaBVLzaeY78C",
@@ -2670,10 +2702,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525491,
+      "closingSlot": 528533751,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:46.291Z"
+      "checkedAt": "2026-12-02T03:43:50.602Z"
     },
     {
       "mint": "8HrZpe6mwyewhATdNUs9HS9eHHfZ9a5WJaBVLzaeY78C",
@@ -2695,10 +2727,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525491,
+      "closingSlot": 528533751,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:46.375Z"
+      "checkedAt": "2026-12-02T03:43:50.634Z"
     },
     {
       "mint": "8HrZpe6mwyewhATdNUs9HS9eHHfZ9a5WJaBVLzaeY78C",
@@ -2720,10 +2752,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525492,
+      "closingSlot": 528533752,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:46.550Z"
+      "checkedAt": "2026-12-02T03:43:50.833Z"
     },
     {
       "mint": "8HrZpe6mwyewhATdNUs9HS9eHHfZ9a5WJaBVLzaeY78C",
@@ -2743,7 +2775,7 @@
       "outflowLamports": "0",
       "closingLamports": "517575",
       "firstSlot": 528016055,
-      "closingSlot": 528525493,
+      "closingSlot": 528533753,
       "firstAvailableBlock": 116113408,
       "transactions": [
         {
@@ -2763,7 +2795,7 @@
           "deltaLamports": "517575"
         }
       ],
-      "checkedAt": "2026-12-02T03:10:46.814Z"
+      "checkedAt": "2026-12-02T03:43:51.035Z"
     },
     {
       "mint": "8HrZpe6mwyewhATdNUs9HS9eHHfZ9a5WJaBVLzaeY78C",
@@ -2784,10 +2816,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525493,
+      "closingSlot": 528533753,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:46.808Z"
+      "checkedAt": "2026-12-02T03:43:51.070Z"
     },
     {
       "mint": "8po6fTmjFUdZKFWs23vxfeA6bYFYeeaQF5Mjofe6iTCU",
@@ -2809,10 +2841,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525495,
+      "closingSlot": 528533753,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:47.049Z"
+      "checkedAt": "2026-12-02T03:43:51.264Z"
     },
     {
       "mint": "8po6fTmjFUdZKFWs23vxfeA6bYFYeeaQF5Mjofe6iTCU",
@@ -2834,10 +2866,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525495,
+      "closingSlot": 528533753,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:47.055Z"
+      "checkedAt": "2026-12-02T03:43:51.303Z"
     },
     {
       "mint": "8po6fTmjFUdZKFWs23vxfeA6bYFYeeaQF5Mjofe6iTCU",
@@ -2859,10 +2891,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525495,
+      "closingSlot": 528533755,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:47.298Z"
+      "checkedAt": "2026-12-02T03:43:51.501Z"
     },
     {
       "mint": "8po6fTmjFUdZKFWs23vxfeA6bYFYeeaQF5Mjofe6iTCU",
@@ -2884,10 +2916,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525495,
+      "closingSlot": 528533755,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:47.302Z"
+      "checkedAt": "2026-12-02T03:43:51.548Z"
     },
     {
       "mint": "8po6fTmjFUdZKFWs23vxfeA6bYFYeeaQF5Mjofe6iTCU",
@@ -2909,10 +2941,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525496,
+      "closingSlot": 528533756,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:47.540Z"
+      "checkedAt": "2026-12-02T03:43:51.738Z"
     },
     {
       "mint": "8po6fTmjFUdZKFWs23vxfeA6bYFYeeaQF5Mjofe6iTCU",
@@ -2934,10 +2966,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525496,
+      "closingSlot": 528533756,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:47.549Z"
+      "checkedAt": "2026-12-02T03:43:51.778Z"
     },
     {
       "mint": "8po6fTmjFUdZKFWs23vxfeA6bYFYeeaQF5Mjofe6iTCU",
@@ -2959,10 +2991,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525497,
+      "closingSlot": 528533757,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:47.854Z"
+      "checkedAt": "2026-12-02T03:43:51.967Z"
     },
     {
       "mint": "8po6fTmjFUdZKFWs23vxfeA6bYFYeeaQF5Mjofe6iTCU",
@@ -2984,10 +3016,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525497,
+      "closingSlot": 528533757,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:47.856Z"
+      "checkedAt": "2026-12-02T03:43:52.015Z"
     },
     {
       "mint": "8po6fTmjFUdZKFWs23vxfeA6bYFYeeaQF5Mjofe6iTCU",
@@ -3007,7 +3039,7 @@
       "outflowLamports": "0",
       "closingLamports": "517575",
       "firstSlot": 528300416,
-      "closingSlot": 528525499,
+      "closingSlot": 528533759,
       "firstAvailableBlock": 116113408,
       "transactions": [
         {
@@ -3035,7 +3067,7 @@
           "deltaLamports": "0"
         }
       ],
-      "checkedAt": "2026-12-02T03:10:48.368Z"
+      "checkedAt": "2026-12-02T03:43:52.479Z"
     },
     {
       "mint": "8po6fTmjFUdZKFWs23vxfeA6bYFYeeaQF5Mjofe6iTCU",
@@ -3056,10 +3088,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525499,
+      "closingSlot": 528533757,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:48.115Z"
+      "checkedAt": "2026-12-02T03:43:52.245Z"
     },
     {
       "mint": "9CUmcPCfDPQ3hzEeL7wypLCu9iSDKKuq8yUADP2TvhRy",
@@ -3081,10 +3113,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525499,
+      "closingSlot": 528533759,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:48.356Z"
+      "checkedAt": "2026-12-02T03:43:52.496Z"
     },
     {
       "mint": "9CUmcPCfDPQ3hzEeL7wypLCu9iSDKKuq8yUADP2TvhRy",
@@ -3106,10 +3138,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525500,
+      "closingSlot": 528533760,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:48.604Z"
+      "checkedAt": "2026-12-02T03:43:52.725Z"
     },
     {
       "mint": "9CUmcPCfDPQ3hzEeL7wypLCu9iSDKKuq8yUADP2TvhRy",
@@ -3131,10 +3163,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525500,
+      "closingSlot": 528533760,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:48.620Z"
+      "checkedAt": "2026-12-02T03:43:52.747Z"
     },
     {
       "mint": "9CUmcPCfDPQ3hzEeL7wypLCu9iSDKKuq8yUADP2TvhRy",
@@ -3156,10 +3188,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525501,
+      "closingSlot": 528533761,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:48.844Z"
+      "checkedAt": "2026-12-02T03:43:52.961Z"
     },
     {
       "mint": "9CUmcPCfDPQ3hzEeL7wypLCu9iSDKKuq8yUADP2TvhRy",
@@ -3181,10 +3213,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525501,
+      "closingSlot": 528533761,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:48.869Z"
+      "checkedAt": "2026-12-02T03:43:52.998Z"
     },
     {
       "mint": "9CUmcPCfDPQ3hzEeL7wypLCu9iSDKKuq8yUADP2TvhRy",
@@ -3206,10 +3238,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525501,
+      "closingSlot": 528533761,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:49.092Z"
+      "checkedAt": "2026-12-02T03:43:53.191Z"
     },
     {
       "mint": "9CUmcPCfDPQ3hzEeL7wypLCu9iSDKKuq8yUADP2TvhRy",
@@ -3231,10 +3263,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525501,
+      "closingSlot": 528533761,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:49.118Z"
+      "checkedAt": "2026-12-02T03:43:53.234Z"
     },
     {
       "mint": "9CUmcPCfDPQ3hzEeL7wypLCu9iSDKKuq8yUADP2TvhRy",
@@ -3256,10 +3288,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525503,
+      "closingSlot": 528533763,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:49.332Z"
+      "checkedAt": "2026-12-02T03:43:53.421Z"
     },
     {
       "mint": "9CUmcPCfDPQ3hzEeL7wypLCu9iSDKKuq8yUADP2TvhRy",
@@ -3279,7 +3311,7 @@
       "outflowLamports": "0",
       "closingLamports": "517575",
       "firstSlot": 528192535,
-      "closingSlot": 528525503,
+      "closingSlot": 528533764,
       "firstAvailableBlock": 116113408,
       "transactions": [
         {
@@ -3307,7 +3339,7 @@
           "deltaLamports": "0"
         }
       ],
-      "checkedAt": "2026-12-02T03:10:49.652Z"
+      "checkedAt": "2026-12-02T03:43:53.721Z"
     },
     {
       "mint": "9CUmcPCfDPQ3hzEeL7wypLCu9iSDKKuq8yUADP2TvhRy",
@@ -3328,10 +3360,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525503,
+      "closingSlot": 528533763,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:49.573Z"
+      "checkedAt": "2026-12-02T03:43:53.642Z"
     },
     {
       "mint": "9NKzb2dNCn8Ghdjvt2gAXPAovDsNV1vJXFYrzhYqT4nc",
@@ -3353,10 +3385,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525504,
+      "closingSlot": 528533765,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:49.832Z"
+      "checkedAt": "2026-12-02T03:43:53.878Z"
     },
     {
       "mint": "9NKzb2dNCn8Ghdjvt2gAXPAovDsNV1vJXFYrzhYqT4nc",
@@ -3378,10 +3410,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525505,
+      "closingSlot": 528533765,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:49.918Z"
+      "checkedAt": "2026-12-02T03:43:53.951Z"
     },
     {
       "mint": "9NKzb2dNCn8Ghdjvt2gAXPAovDsNV1vJXFYrzhYqT4nc",
@@ -3403,10 +3435,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525505,
+      "closingSlot": 528533765,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:50.080Z"
+      "checkedAt": "2026-12-02T03:43:54.130Z"
     },
     {
       "mint": "9NKzb2dNCn8Ghdjvt2gAXPAovDsNV1vJXFYrzhYqT4nc",
@@ -3428,10 +3460,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525505,
+      "closingSlot": 528533765,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:50.165Z"
+      "checkedAt": "2026-12-02T03:43:54.180Z"
     },
     {
       "mint": "9NKzb2dNCn8Ghdjvt2gAXPAovDsNV1vJXFYrzhYqT4nc",
@@ -3453,10 +3485,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525507,
+      "closingSlot": 528533767,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:50.321Z"
+      "checkedAt": "2026-12-02T03:43:54.372Z"
     },
     {
       "mint": "9NKzb2dNCn8Ghdjvt2gAXPAovDsNV1vJXFYrzhYqT4nc",
@@ -3478,10 +3510,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525507,
+      "closingSlot": 528533767,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:50.412Z"
+      "checkedAt": "2026-12-02T03:43:54.429Z"
     },
     {
       "mint": "9NKzb2dNCn8Ghdjvt2gAXPAovDsNV1vJXFYrzhYqT4nc",
@@ -3503,10 +3535,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525507,
+      "closingSlot": 528533767,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:50.562Z"
+      "checkedAt": "2026-12-02T03:43:54.609Z"
     },
     {
       "mint": "9NKzb2dNCn8Ghdjvt2gAXPAovDsNV1vJXFYrzhYqT4nc",
@@ -3528,10 +3560,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525508,
+      "closingSlot": 528533768,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:50.660Z"
+      "checkedAt": "2026-12-02T03:43:54.659Z"
     },
     {
       "mint": "9NKzb2dNCn8Ghdjvt2gAXPAovDsNV1vJXFYrzhYqT4nc",
@@ -3551,7 +3583,7 @@
       "outflowLamports": "0",
       "closingLamports": "517575",
       "firstSlot": 528308288,
-      "closingSlot": 528525509,
+      "closingSlot": 528533769,
       "firstAvailableBlock": 116113408,
       "transactions": [
         {
@@ -3579,7 +3611,7 @@
           "deltaLamports": "0"
         }
       ],
-      "checkedAt": "2026-12-02T03:10:51.071Z"
+      "checkedAt": "2026-12-02T03:43:55.099Z"
     },
     {
       "mint": "9NKzb2dNCn8Ghdjvt2gAXPAovDsNV1vJXFYrzhYqT4nc",
@@ -3600,10 +3632,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525509,
+      "closingSlot": 528533769,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:50.902Z"
+      "checkedAt": "2026-12-02T03:43:54.888Z"
     },
     {
       "mint": "9sCiAoiT8kxjQ9AQCAmadGbeHQ3xaZjVhzbUxR1R7ssF",
@@ -3625,10 +3657,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525509,
+      "closingSlot": 528533769,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:51.146Z"
+      "checkedAt": "2026-12-02T03:43:55.126Z"
     },
     {
       "mint": "9sCiAoiT8kxjQ9AQCAmadGbeHQ3xaZjVhzbUxR1R7ssF",
@@ -3650,10 +3682,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525511,
+      "closingSlot": 528533771,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:51.314Z"
+      "checkedAt": "2026-12-02T03:43:55.334Z"
     },
     {
       "mint": "9sCiAoiT8kxjQ9AQCAmadGbeHQ3xaZjVhzbUxR1R7ssF",
@@ -3675,10 +3707,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525511,
+      "closingSlot": 528533771,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:51.394Z"
+      "checkedAt": "2026-12-02T03:43:55.363Z"
     },
     {
       "mint": "9sCiAoiT8kxjQ9AQCAmadGbeHQ3xaZjVhzbUxR1R7ssF",
@@ -3700,10 +3732,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525511,
+      "closingSlot": 528533771,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:51.555Z"
+      "checkedAt": "2026-12-02T03:43:55.571Z"
     },
     {
       "mint": "9sCiAoiT8kxjQ9AQCAmadGbeHQ3xaZjVhzbUxR1R7ssF",
@@ -3725,10 +3757,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525512,
+      "closingSlot": 528533772,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:51.634Z"
+      "checkedAt": "2026-12-02T03:43:55.615Z"
     },
     {
       "mint": "9sCiAoiT8kxjQ9AQCAmadGbeHQ3xaZjVhzbUxR1R7ssF",
@@ -3750,10 +3782,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525513,
+      "closingSlot": 528533773,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:51.802Z"
+      "checkedAt": "2026-12-02T03:43:55.807Z"
     },
     {
       "mint": "9sCiAoiT8kxjQ9AQCAmadGbeHQ3xaZjVhzbUxR1R7ssF",
@@ -3775,10 +3807,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525513,
+      "closingSlot": 528533773,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:51.877Z"
+      "checkedAt": "2026-12-02T03:43:55.865Z"
     },
     {
       "mint": "9sCiAoiT8kxjQ9AQCAmadGbeHQ3xaZjVhzbUxR1R7ssF",
@@ -3800,10 +3832,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525513,
+      "closingSlot": 528533773,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:52.041Z"
+      "checkedAt": "2026-12-02T03:43:56.043Z"
     },
     {
       "mint": "9sCiAoiT8kxjQ9AQCAmadGbeHQ3xaZjVhzbUxR1R7ssF",
@@ -3823,7 +3855,7 @@
       "outflowLamports": "0",
       "closingLamports": "517575",
       "firstSlot": 528359636,
-      "closingSlot": 528525515,
+      "closingSlot": 528533775,
       "firstAvailableBlock": 116113408,
       "transactions": [
         {
@@ -3843,7 +3875,7 @@
           "deltaLamports": "517575"
         }
       ],
-      "checkedAt": "2026-12-02T03:10:52.287Z"
+      "checkedAt": "2026-12-02T03:43:56.278Z"
     },
     {
       "mint": "9sCiAoiT8kxjQ9AQCAmadGbeHQ3xaZjVhzbUxR1R7ssF",
@@ -3864,10 +3896,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525515,
+      "closingSlot": 528533775,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:52.282Z"
+      "checkedAt": "2026-12-02T03:43:56.265Z"
     },
     {
       "mint": "AMGDPboHyWbFRaXP6nzfugGmos7KJXb2McWWXA7VpJ5f",
@@ -3889,10 +3921,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525515,
+      "closingSlot": 528533775,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:52.522Z"
+      "checkedAt": "2026-12-02T03:43:56.495Z"
     },
     {
       "mint": "AMGDPboHyWbFRaXP6nzfugGmos7KJXb2McWWXA7VpJ5f",
@@ -3914,10 +3946,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525515,
+      "closingSlot": 528533777,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:52.528Z"
+      "checkedAt": "2026-12-02T03:43:56.517Z"
     },
     {
       "mint": "AMGDPboHyWbFRaXP6nzfugGmos7KJXb2McWWXA7VpJ5f",
@@ -3939,10 +3971,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525517,
+      "closingSlot": 528533777,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:52.770Z"
+      "checkedAt": "2026-12-02T03:43:56.725Z"
     },
     {
       "mint": "AMGDPboHyWbFRaXP6nzfugGmos7KJXb2McWWXA7VpJ5f",
@@ -3964,10 +3996,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525517,
+      "closingSlot": 528533777,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:52.783Z"
+      "checkedAt": "2026-12-02T03:43:56.746Z"
     },
     {
       "mint": "AMGDPboHyWbFRaXP6nzfugGmos7KJXb2McWWXA7VpJ5f",
@@ -3989,10 +4021,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525519,
+      "closingSlot": 528533777,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:53.019Z"
+      "checkedAt": "2026-12-02T03:43:56.953Z"
     },
     {
       "mint": "AMGDPboHyWbFRaXP6nzfugGmos7KJXb2McWWXA7VpJ5f",
@@ -4014,10 +4046,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525519,
+      "closingSlot": 528533777,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:53.021Z"
+      "checkedAt": "2026-12-02T03:43:56.975Z"
     },
     {
       "mint": "AMGDPboHyWbFRaXP6nzfugGmos7KJXb2McWWXA7VpJ5f",
@@ -4039,10 +4071,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525519,
+      "closingSlot": 528533779,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:53.271Z"
+      "checkedAt": "2026-12-02T03:43:57.191Z"
     },
     {
       "mint": "AMGDPboHyWbFRaXP6nzfugGmos7KJXb2McWWXA7VpJ5f",
@@ -4064,10 +4096,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525519,
+      "closingSlot": 528533779,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:53.262Z"
+      "checkedAt": "2026-12-02T03:43:57.253Z"
     },
     {
       "mint": "AMGDPboHyWbFRaXP6nzfugGmos7KJXb2McWWXA7VpJ5f",
@@ -4087,7 +4119,7 @@
       "outflowLamports": "0",
       "closingLamports": "517575",
       "firstSlot": 528272112,
-      "closingSlot": 528525521,
+      "closingSlot": 528533781,
       "firstAvailableBlock": 116113408,
       "transactions": [
         {
@@ -4115,7 +4147,7 @@
           "deltaLamports": "0"
         }
       ],
-      "checkedAt": "2026-12-02T03:10:53.767Z"
+      "checkedAt": "2026-12-02T03:43:57.700Z"
     },
     {
       "mint": "AMGDPboHyWbFRaXP6nzfugGmos7KJXb2McWWXA7VpJ5f",
@@ -4136,10 +4168,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525520,
+      "closingSlot": 528533780,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:53.527Z"
+      "checkedAt": "2026-12-02T03:43:57.526Z"
     },
     {
       "mint": "AQHBrTj4GqCgJ9yid9SXAjYi4FCiGrjGJ3PmGeJEwMGK",
@@ -4161,10 +4193,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525521,
+      "closingSlot": 528533781,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:53.777Z"
+      "checkedAt": "2026-12-02T03:43:57.779Z"
     },
     {
       "mint": "AQHBrTj4GqCgJ9yid9SXAjYi4FCiGrjGJ3PmGeJEwMGK",
@@ -4186,10 +4218,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525523,
+      "closingSlot": 528533781,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:54.007Z"
+      "checkedAt": "2026-12-02T03:43:57.929Z"
     },
     {
       "mint": "AQHBrTj4GqCgJ9yid9SXAjYi4FCiGrjGJ3PmGeJEwMGK",
@@ -4211,10 +4243,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525523,
+      "closingSlot": 528533783,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:54.019Z"
+      "checkedAt": "2026-12-02T03:43:58.007Z"
     },
     {
       "mint": "AQHBrTj4GqCgJ9yid9SXAjYi4FCiGrjGJ3PmGeJEwMGK",
@@ -4236,10 +4268,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525523,
+      "closingSlot": 528533783,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:54.250Z"
+      "checkedAt": "2026-12-02T03:43:58.166Z"
     },
     {
       "mint": "AQHBrTj4GqCgJ9yid9SXAjYi4FCiGrjGJ3PmGeJEwMGK",
@@ -4261,10 +4293,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525523,
+      "closingSlot": 528533783,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:54.259Z"
+      "checkedAt": "2026-12-02T03:43:58.256Z"
     },
     {
       "mint": "AQHBrTj4GqCgJ9yid9SXAjYi4FCiGrjGJ3PmGeJEwMGK",
@@ -4286,10 +4318,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525524,
+      "closingSlot": 528533784,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:54.507Z"
+      "checkedAt": "2026-12-02T03:43:58.403Z"
     },
     {
       "mint": "AQHBrTj4GqCgJ9yid9SXAjYi4FCiGrjGJ3PmGeJEwMGK",
@@ -4311,10 +4343,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525524,
+      "closingSlot": 528533784,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:54.517Z"
+      "checkedAt": "2026-12-02T03:43:58.492Z"
     },
     {
       "mint": "AQHBrTj4GqCgJ9yid9SXAjYi4FCiGrjGJ3PmGeJEwMGK",
@@ -4336,10 +4368,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525525,
+      "closingSlot": 528533785,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:54.750Z"
+      "checkedAt": "2026-12-02T03:43:58.639Z"
     },
     {
       "mint": "AQHBrTj4GqCgJ9yid9SXAjYi4FCiGrjGJ3PmGeJEwMGK",
@@ -4359,7 +4391,7 @@
       "outflowLamports": "0",
       "closingLamports": "517575",
       "firstSlot": 528297448,
-      "closingSlot": 528525527,
+      "closingSlot": 528533787,
       "firstAvailableBlock": 116113408,
       "transactions": [
         {
@@ -4387,7 +4419,7 @@
           "deltaLamports": "0"
         }
       ],
-      "checkedAt": "2026-12-02T03:10:55.030Z"
+      "checkedAt": "2026-12-02T03:43:59.000Z"
     },
     {
       "mint": "AQHBrTj4GqCgJ9yid9SXAjYi4FCiGrjGJ3PmGeJEwMGK",
@@ -4408,10 +4440,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525525,
+      "closingSlot": 528533785,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:54.992Z"
+      "checkedAt": "2026-12-02T03:43:58.868Z"
     },
     {
       "mint": "BRMnhNCP4VpvrCnoqrtrD3gVnu14CqKH6F2Mudm7SSUP",
@@ -4433,10 +4465,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525527,
+      "closingSlot": 528533787,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:55.233Z"
+      "checkedAt": "2026-12-02T03:43:59.097Z"
     },
     {
       "mint": "BRMnhNCP4VpvrCnoqrtrD3gVnu14CqKH6F2Mudm7SSUP",
@@ -4458,10 +4490,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525527,
+      "closingSlot": 528533787,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:55.277Z"
+      "checkedAt": "2026-12-02T03:43:59.230Z"
     },
     {
       "mint": "BRMnhNCP4VpvrCnoqrtrD3gVnu14CqKH6F2Mudm7SSUP",
@@ -4483,10 +4515,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525528,
+      "closingSlot": 528533787,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:55.472Z"
+      "checkedAt": "2026-12-02T03:43:59.334Z"
     },
     {
       "mint": "BRMnhNCP4VpvrCnoqrtrD3gVnu14CqKH6F2Mudm7SSUP",
@@ -4508,10 +4540,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525528,
+      "closingSlot": 528533788,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:55.524Z"
+      "checkedAt": "2026-12-02T03:43:59.460Z"
     },
     {
       "mint": "BRMnhNCP4VpvrCnoqrtrD3gVnu14CqKH6F2Mudm7SSUP",
@@ -4533,10 +4565,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525529,
+      "closingSlot": 528533789,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:55.712Z"
+      "checkedAt": "2026-12-02T03:43:59.563Z"
     },
     {
       "mint": "BRMnhNCP4VpvrCnoqrtrD3gVnu14CqKH6F2Mudm7SSUP",
@@ -4558,10 +4590,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525529,
+      "closingSlot": 528533789,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:55.772Z"
+      "checkedAt": "2026-12-02T03:43:59.732Z"
     },
     {
       "mint": "BRMnhNCP4VpvrCnoqrtrD3gVnu14CqKH6F2Mudm7SSUP",
@@ -4583,10 +4615,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525531,
+      "closingSlot": 528533791,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:55.952Z"
+      "checkedAt": "2026-12-02T03:43:59.972Z"
     },
     {
       "mint": "BRMnhNCP4VpvrCnoqrtrD3gVnu14CqKH6F2Mudm7SSUP",
@@ -4608,10 +4640,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525531,
+      "closingSlot": 528533791,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:56.020Z"
+      "checkedAt": "2026-12-02T03:43:59.967Z"
     },
     {
       "mint": "BRMnhNCP4VpvrCnoqrtrD3gVnu14CqKH6F2Mudm7SSUP",
@@ -4631,7 +4663,7 @@
       "outflowLamports": "0",
       "closingLamports": "517575",
       "firstSlot": 528150356,
-      "closingSlot": 528525532,
+      "closingSlot": 528533792,
       "firstAvailableBlock": 116113408,
       "transactions": [
         {
@@ -4659,7 +4691,7 @@
           "deltaLamports": "0"
         }
       ],
-      "checkedAt": "2026-12-02T03:10:56.449Z"
+      "checkedAt": "2026-12-02T03:44:00.456Z"
     },
     {
       "mint": "BRMnhNCP4VpvrCnoqrtrD3gVnu14CqKH6F2Mudm7SSUP",
@@ -4680,10 +4712,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525531,
+      "closingSlot": 528533791,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:56.261Z"
+      "checkedAt": "2026-12-02T03:44:00.210Z"
     },
     {
       "mint": "GbtqUpnu3KVkY3pbN8YvNNVinbhEUZsd6nR6E6Ubn74n",
@@ -4705,10 +4737,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525532,
+      "closingSlot": 528533792,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:56.510Z"
+      "checkedAt": "2026-12-02T03:44:00.461Z"
     },
     {
       "mint": "GbtqUpnu3KVkY3pbN8YvNNVinbhEUZsd6nR6E6Ubn74n",
@@ -4730,10 +4762,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525533,
+      "closingSlot": 528533793,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:56.699Z"
+      "checkedAt": "2026-12-02T03:44:00.687Z"
     },
     {
       "mint": "GbtqUpnu3KVkY3pbN8YvNNVinbhEUZsd6nR6E6Ubn74n",
@@ -4755,10 +4787,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525533,
+      "closingSlot": 528533793,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:56.750Z"
+      "checkedAt": "2026-12-02T03:44:00.698Z"
     },
     {
       "mint": "GbtqUpnu3KVkY3pbN8YvNNVinbhEUZsd6nR6E6Ubn74n",
@@ -4780,10 +4812,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525535,
+      "closingSlot": 528533795,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:56.944Z"
+      "checkedAt": "2026-12-02T03:44:00.916Z"
     },
     {
       "mint": "GbtqUpnu3KVkY3pbN8YvNNVinbhEUZsd6nR6E6Ubn74n",
@@ -4805,10 +4837,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525535,
+      "closingSlot": 528533795,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:56.990Z"
+      "checkedAt": "2026-12-02T03:44:00.935Z"
     },
     {
       "mint": "GbtqUpnu3KVkY3pbN8YvNNVinbhEUZsd6nR6E6Ubn74n",
@@ -4830,10 +4862,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525535,
+      "closingSlot": 528533795,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:57.185Z"
+      "checkedAt": "2026-12-02T03:44:01.151Z"
     },
     {
       "mint": "GbtqUpnu3KVkY3pbN8YvNNVinbhEUZsd6nR6E6Ubn74n",
@@ -4855,10 +4887,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525535,
+      "closingSlot": 528533795,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:57.242Z"
+      "checkedAt": "2026-12-02T03:44:01.172Z"
     },
     {
       "mint": "GbtqUpnu3KVkY3pbN8YvNNVinbhEUZsd6nR6E6Ubn74n",
@@ -4880,10 +4912,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525536,
+      "closingSlot": 528533796,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:57.432Z"
+      "checkedAt": "2026-12-02T03:44:01.388Z"
     },
     {
       "mint": "GbtqUpnu3KVkY3pbN8YvNNVinbhEUZsd6nR6E6Ubn74n",
@@ -4903,7 +4935,7 @@
       "outflowLamports": "0",
       "closingLamports": "517575",
       "firstSlot": 528189178,
-      "closingSlot": 528525537,
+      "closingSlot": 528533797,
       "firstAvailableBlock": 116113408,
       "transactions": [
         {
@@ -4931,7 +4963,7 @@
           "deltaLamports": "0"
         }
       ],
-      "checkedAt": "2026-12-02T03:10:57.745Z"
+      "checkedAt": "2026-12-02T03:44:01.689Z"
     },
     {
       "mint": "GbtqUpnu3KVkY3pbN8YvNNVinbhEUZsd6nR6E6Ubn74n",
@@ -4952,10 +4984,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525537,
+      "closingSlot": 528533797,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:57.678Z"
+      "checkedAt": "2026-12-02T03:44:01.613Z"
     },
     {
       "mint": "GVxZ6jLr7dn4xT7MrVmXCPXrC69ZoVHw32EgRdtkdy4q",
@@ -4977,10 +5009,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525539,
+      "closingSlot": 528533799,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:57.917Z"
+      "checkedAt": "2026-12-02T03:44:01.851Z"
     },
     {
       "mint": "GVxZ6jLr7dn4xT7MrVmXCPXrC69ZoVHw32EgRdtkdy4q",
@@ -5002,10 +5034,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525539,
+      "closingSlot": 528533799,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:57.984Z"
+      "checkedAt": "2026-12-02T03:44:01.929Z"
     },
     {
       "mint": "GVxZ6jLr7dn4xT7MrVmXCPXrC69ZoVHw32EgRdtkdy4q",
@@ -5027,10 +5059,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525539,
+      "closingSlot": 528533799,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:58.156Z"
+      "checkedAt": "2026-12-02T03:44:02.089Z"
     },
     {
       "mint": "GVxZ6jLr7dn4xT7MrVmXCPXrC69ZoVHw32EgRdtkdy4q",
@@ -5052,10 +5084,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525540,
+      "closingSlot": 528533800,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:58.224Z"
+      "checkedAt": "2026-12-02T03:44:02.162Z"
     },
     {
       "mint": "GVxZ6jLr7dn4xT7MrVmXCPXrC69ZoVHw32EgRdtkdy4q",
@@ -5077,10 +5109,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525540,
+      "closingSlot": 528533800,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:58.404Z"
+      "checkedAt": "2026-12-02T03:44:02.319Z"
     },
     {
       "mint": "GVxZ6jLr7dn4xT7MrVmXCPXrC69ZoVHw32EgRdtkdy4q",
@@ -5102,10 +5134,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525541,
+      "closingSlot": 528533801,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:58.471Z"
+      "checkedAt": "2026-12-02T03:44:02.400Z"
     },
     {
       "mint": "GVxZ6jLr7dn4xT7MrVmXCPXrC69ZoVHw32EgRdtkdy4q",
@@ -5127,10 +5159,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525541,
+      "closingSlot": 528533801,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:58.645Z"
+      "checkedAt": "2026-12-02T03:44:02.566Z"
     },
     {
       "mint": "GVxZ6jLr7dn4xT7MrVmXCPXrC69ZoVHw32EgRdtkdy4q",
@@ -5150,7 +5182,7 @@
       "outflowLamports": "0",
       "closingLamports": "517575",
       "firstSlot": 528015199,
-      "closingSlot": 528525543,
+      "closingSlot": 528533803,
       "firstAvailableBlock": 116113408,
       "transactions": [
         {
@@ -5170,7 +5202,7 @@
           "deltaLamports": "517575"
         }
       ],
-      "checkedAt": "2026-12-02T03:10:58.883Z"
+      "checkedAt": "2026-12-02T03:44:02.864Z"
     },
     {
       "mint": "GVxZ6jLr7dn4xT7MrVmXCPXrC69ZoVHw32EgRdtkdy4q",
@@ -5191,10 +5223,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525543,
+      "closingSlot": 528533803,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:58.892Z"
+      "checkedAt": "2026-12-02T03:44:02.866Z"
     },
     {
       "mint": "J4M4k3ujkdnAHLp9BkHyS6ELPRrZATvy3Hik4YuYc4Dx",
@@ -5216,10 +5248,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525543,
+      "closingSlot": 528533804,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:59.124Z"
+      "checkedAt": "2026-12-02T03:44:03.113Z"
     },
     {
       "mint": "J4M4k3ujkdnAHLp9BkHyS6ELPRrZATvy3Hik4YuYc4Dx",
@@ -5241,10 +5273,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525543,
+      "closingSlot": 528533804,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:59.139Z"
+      "checkedAt": "2026-12-02T03:44:03.098Z"
     },
     {
       "mint": "J4M4k3ujkdnAHLp9BkHyS6ELPRrZATvy3Hik4YuYc4Dx",
@@ -5266,10 +5298,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525544,
+      "closingSlot": 528533805,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:59.373Z"
+      "checkedAt": "2026-12-02T03:44:03.334Z"
     },
     {
       "mint": "J4M4k3ujkdnAHLp9BkHyS6ELPRrZATvy3Hik4YuYc4Dx",
@@ -5291,10 +5323,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525544,
+      "closingSlot": 528533805,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:59.392Z"
+      "checkedAt": "2026-12-02T03:44:03.349Z"
     },
     {
       "mint": "J4M4k3ujkdnAHLp9BkHyS6ELPRrZATvy3Hik4YuYc4Dx",
@@ -5316,10 +5348,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525545,
+      "closingSlot": 528533805,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:59.612Z"
+      "checkedAt": "2026-12-02T03:44:03.570Z"
     },
     {
       "mint": "J4M4k3ujkdnAHLp9BkHyS6ELPRrZATvy3Hik4YuYc4Dx",
@@ -5341,10 +5373,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525545,
+      "closingSlot": 528533805,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:59.637Z"
+      "checkedAt": "2026-12-02T03:44:03.602Z"
     },
     {
       "mint": "J4M4k3ujkdnAHLp9BkHyS6ELPRrZATvy3Hik4YuYc4Dx",
@@ -5366,10 +5398,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525547,
+      "closingSlot": 528533807,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:59.853Z"
+      "checkedAt": "2026-12-02T03:44:03.807Z"
     },
     {
       "mint": "J4M4k3ujkdnAHLp9BkHyS6ELPRrZATvy3Hik4YuYc4Dx",
@@ -5391,10 +5423,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525547,
+      "closingSlot": 528533807,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:10:59.885Z"
+      "checkedAt": "2026-12-02T03:44:03.838Z"
     },
     {
       "mint": "J4M4k3ujkdnAHLp9BkHyS6ELPRrZATvy3Hik4YuYc4Dx",
@@ -5414,7 +5446,7 @@
       "outflowLamports": "0",
       "closingLamports": "517575",
       "firstSlot": 528230524,
-      "closingSlot": 528525548,
+      "closingSlot": 528533809,
       "firstAvailableBlock": 116113408,
       "transactions": [
         {
@@ -5442,7 +5474,7 @@
           "deltaLamports": "0"
         }
       ],
-      "checkedAt": "2026-12-02T03:11:00.365Z"
+      "checkedAt": "2026-12-02T03:44:04.300Z"
     },
     {
       "mint": "J4M4k3ujkdnAHLp9BkHyS6ELPRrZATvy3Hik4YuYc4Dx",
@@ -5463,10 +5495,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525547,
+      "closingSlot": 528533807,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:11:00.135Z"
+      "checkedAt": "2026-12-02T03:44:04.068Z"
     },
     {
       "mint": "LB6rNw4sDAvb8CqbSywzncMWudNz4p3bYVjcmHEQx6N",
@@ -5488,10 +5520,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525548,
+      "closingSlot": 528533809,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:11:00.381Z"
+      "checkedAt": "2026-12-02T03:44:04.305Z"
     },
     {
       "mint": "LB6rNw4sDAvb8CqbSywzncMWudNz4p3bYVjcmHEQx6N",
@@ -5513,10 +5545,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525549,
+      "closingSlot": 528533809,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:11:00.605Z"
+      "checkedAt": "2026-12-02T03:44:04.536Z"
     },
     {
       "mint": "LB6rNw4sDAvb8CqbSywzncMWudNz4p3bYVjcmHEQx6N",
@@ -5538,10 +5570,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525549,
+      "closingSlot": 528533809,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:11:00.632Z"
+      "checkedAt": "2026-12-02T03:44:04.555Z"
     },
     {
       "mint": "LB6rNw4sDAvb8CqbSywzncMWudNz4p3bYVjcmHEQx6N",
@@ -5563,10 +5595,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525551,
+      "closingSlot": 528533811,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:11:00.845Z"
+      "checkedAt": "2026-12-02T03:44:04.767Z"
     },
     {
       "mint": "LB6rNw4sDAvb8CqbSywzncMWudNz4p3bYVjcmHEQx6N",
@@ -5588,10 +5620,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525551,
+      "closingSlot": 528533811,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:11:00.880Z"
+      "checkedAt": "2026-12-02T03:44:04.799Z"
     },
     {
       "mint": "LB6rNw4sDAvb8CqbSywzncMWudNz4p3bYVjcmHEQx6N",
@@ -5613,10 +5645,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525551,
+      "closingSlot": 528533811,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:11:01.088Z"
+      "checkedAt": "2026-12-02T03:44:04.996Z"
     },
     {
       "mint": "LB6rNw4sDAvb8CqbSywzncMWudNz4p3bYVjcmHEQx6N",
@@ -5638,10 +5670,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525552,
+      "closingSlot": 528533811,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:11:01.128Z"
+      "checkedAt": "2026-12-02T03:44:05.051Z"
     },
     {
       "mint": "LB6rNw4sDAvb8CqbSywzncMWudNz4p3bYVjcmHEQx6N",
@@ -5663,10 +5695,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525553,
+      "closingSlot": 528533812,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:11:01.337Z"
+      "checkedAt": "2026-12-02T03:44:05.232Z"
     },
     {
       "mint": "LB6rNw4sDAvb8CqbSywzncMWudNz4p3bYVjcmHEQx6N",
@@ -5686,7 +5718,7 @@
       "outflowLamports": "0",
       "closingLamports": "517575",
       "firstSlot": 528210132,
-      "closingSlot": 528525553,
+      "closingSlot": 528533813,
       "firstAvailableBlock": 116113408,
       "transactions": [
         {
@@ -5714,7 +5746,7 @@
           "deltaLamports": "0"
         }
       ],
-      "checkedAt": "2026-12-02T03:11:01.634Z"
+      "checkedAt": "2026-12-02T03:44:05.544Z"
     },
     {
       "mint": "LB6rNw4sDAvb8CqbSywzncMWudNz4p3bYVjcmHEQx6N",
@@ -5735,10 +5767,10 @@
       "outflowLamports": "0",
       "closingLamports": "0",
       "firstSlot": null,
-      "closingSlot": 528525553,
+      "closingSlot": 528533813,
       "firstAvailableBlock": 116113408,
       "transactions": [],
-      "checkedAt": "2026-12-02T03:11:01.586Z"
+      "checkedAt": "2026-12-02T03:44:05.464Z"
     },
     {
       "mint": "wVuV4nH9Rp3pBnhSmobo3BRp3nSW9mnoak3pfq3EaYc",
@@ -5759,7 +5791,7 @@
       "outflowLamports": "2820451",
       "closingLamports": "329601",
       "firstSlot": 528146897,
-      "closingSlot": 528525557,
+      "closingSlot": 528533817,
       "firstAvailableBlock": 116113408,
       "transactions": [
         {
@@ -5811,7 +5843,7 @@
           "deltaLamports": "-1635984"
         }
       ],
-      "checkedAt": "2026-12-02T03:11:02.357Z"
+      "checkedAt": "2026-12-02T03:44:06.217Z"
     },
     {
       "mint": "wVuV4nH9Rp3pBnhSmobo3BRp3nSW9mnoak3pfq3EaYc",
@@ -5832,7 +5864,7 @@
       "outflowLamports": "282045",
       "closingLamports": "329600",
       "firstSlot": 528146897,
-      "closingSlot": 528525556,
+      "closingSlot": 528533816,
       "firstAvailableBlock": 116113408,
       "transactions": [
         {
@@ -5868,7 +5900,7 @@
           "deltaLamports": "-20287"
         }
       ],
-      "checkedAt": "2026-12-02T03:11:02.217Z"
+      "checkedAt": "2026-12-02T03:44:06.086Z"
     },
     {
       "mint": "wVuV4nH9Rp3pBnhSmobo3BRp3nSW9mnoak3pfq3EaYc",
@@ -5889,7 +5921,7 @@
       "outflowLamports": "21153",
       "closingLamports": "329600",
       "firstSlot": 528146897,
-      "closingSlot": 528525559,
+      "closingSlot": 528533819,
       "firstAvailableBlock": 116113408,
       "transactions": [
         {
@@ -5925,7 +5957,7 @@
           "deltaLamports": "-19632"
         }
       ],
-      "checkedAt": "2026-12-02T03:11:02.841Z"
+      "checkedAt": "2026-12-02T03:44:06.658Z"
     },
     {
       "mint": "wVuV4nH9Rp3pBnhSmobo3BRp3nSW9mnoak3pfq3EaYc",
@@ -5946,7 +5978,7 @@
       "outflowLamports": "8813",
       "closingLamports": "329600",
       "firstSlot": 528146897,
-      "closingSlot": 528525559,
+      "closingSlot": 528533819,
       "firstAvailableBlock": 116113408,
       "transactions": [
         {
@@ -5982,7 +6014,7 @@
           "deltaLamports": "-8180"
         }
       ],
-      "checkedAt": "2026-12-02T03:11:03.005Z"
+      "checkedAt": "2026-12-02T03:44:06.761Z"
     },
     {
       "mint": "wVuV4nH9Rp3pBnhSmobo3BRp3nSW9mnoak3pfq3EaYc",
@@ -6003,7 +6035,7 @@
       "outflowLamports": "5288",
       "closingLamports": "329600",
       "firstSlot": 528146897,
-      "closingSlot": 528525561,
+      "closingSlot": 528533821,
       "firstAvailableBlock": 116113408,
       "transactions": [
         {
@@ -6039,7 +6071,7 @@
           "deltaLamports": "-4908"
         }
       ],
-      "checkedAt": "2026-12-02T03:11:03.429Z"
+      "checkedAt": "2026-12-02T03:44:07.223Z"
     },
     {
       "mint": "wVuV4nH9Rp3pBnhSmobo3BRp3nSW9mnoak3pfq3EaYc",
@@ -6060,7 +6092,7 @@
       "outflowLamports": "141022",
       "closingLamports": "329600",
       "firstSlot": 528146897,
-      "closingSlot": 528525561,
+      "closingSlot": 528533821,
       "firstAvailableBlock": 116113408,
       "transactions": [
         {
@@ -6096,7 +6128,7 @@
           "deltaLamports": "-130879"
         }
       ],
-      "checkedAt": "2026-12-02T03:11:03.589Z"
+      "checkedAt": "2026-12-02T03:44:07.307Z"
     },
     {
       "mint": "wVuV4nH9Rp3pBnhSmobo3BRp3nSW9mnoak3pfq3EaYc",
@@ -6117,7 +6149,7 @@
       "outflowLamports": "176278",
       "closingLamports": "329600",
       "firstSlot": 528146897,
-      "closingSlot": 528525563,
+      "closingSlot": 528533823,
       "firstAvailableBlock": 116113408,
       "transactions": [
         {
@@ -6153,7 +6185,7 @@
           "deltaLamports": "-163599"
         }
       ],
-      "checkedAt": "2026-12-02T03:11:04.020Z"
+      "checkedAt": "2026-12-02T03:44:07.778Z"
     },
     {
       "mint": "wVuV4nH9Rp3pBnhSmobo3BRp3nSW9mnoak3pfq3EaYc",
@@ -6174,7 +6206,7 @@
       "outflowLamports": "70510",
       "closingLamports": "329601",
       "firstSlot": 528146897,
-      "closingSlot": 528525564,
+      "closingSlot": 528533824,
       "firstAvailableBlock": 116113408,
       "transactions": [
         {
@@ -6210,7 +6242,7 @@
           "deltaLamports": "-35255"
         }
       ],
-      "checkedAt": "2026-12-02T03:11:04.176Z"
+      "checkedAt": "2026-12-02T03:44:07.889Z"
     },
     {
       "mint": "wVuV4nH9Rp3pBnhSmobo3BRp3nSW9mnoak3pfq3EaYc",
@@ -6230,7 +6262,7 @@
       "outflowLamports": "123088",
       "closingLamports": "1593178",
       "firstSlot": 528144000,
-      "closingSlot": 528525569,
+      "closingSlot": 528533829,
       "firstAvailableBlock": 116113408,
       "transactions": [
         {
@@ -6338,7 +6370,7 @@
           "deltaLamports": "-43627"
         }
       ],
-      "checkedAt": "2026-12-02T03:11:05.433Z"
+      "checkedAt": "2026-12-02T03:44:09.084Z"
     },
     {
       "mint": "wVuV4nH9Rp3pBnhSmobo3BRp3nSW9mnoak3pfq3EaYc",
@@ -6358,7 +6390,7 @@
       "outflowLamports": "0",
       "closingLamports": "538175",
       "firstSlot": 528147490,
-      "closingSlot": 528525568,
+      "closingSlot": 528533827,
       "firstAvailableBlock": 116113408,
       "transactions": [
         {
@@ -6418,7 +6450,7 @@
           "deltaLamports": "0"
         }
       ],
-      "checkedAt": "2026-12-02T03:11:05.004Z"
+      "checkedAt": "2026-12-02T03:44:08.677Z"
     }
   ],
   "summary": {
@@ -6434,18 +6466,18 @@
     "coverage": "Registered V3 category SOL vaults, reward vaults and SOL reserves from independently verified launch slots through each finalized closing bank. Account movements include rent; this is not entitlement or full product reconciliation.",
     "status": "verified",
     "registryHash": "7ed0722f17fd2c16da93d5fdf1ec7f99442707e41da9c7eeed2f88dfb18c4659",
-    "checkedAt": "2026-12-02T03:11:05.661Z",
+    "checkedAt": "2026-12-02T03:44:09.359Z",
     "expectedAccounts": 207,
     "verifiedAccounts": 207,
-    "validUntil": "2026-12-02T03:15:33.404Z",
+    "validUntil": "2026-12-02T03:48:38.020Z",
     "aggregateStatus": "unavailable",
     "openingLamports": null,
     "inflowLamports": null,
     "outflowLamports": null,
     "closingLamports": null,
     "closingSlotRange": {
-      "min": 528525437,
-      "max": 528525569
+      "min": 528533699,
+      "max": 528533829
     },
     "reason": null
   }

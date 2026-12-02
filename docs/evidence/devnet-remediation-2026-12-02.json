@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-02T03:14:35.800Z",
+  "checkedAt": "2026-12-02T03:45:49.438Z",
   "branch": "codex/devnet-claim-remediation",
   "baseRevision": "a742bd085f5fe192fb58851e55000d5d77e3bbd3",
-  "deploymentStatus": "deployed-live-verification-in-progress",
+  "deploymentStatus": "deployed-and-live-verified",
   "security": {
     "tests": 505,
     "passed": 505,
@@ -25,7 +25,12 @@
       "deliveredTokens": "29999999.999991",
       "horizontalOverflow": false
     },
-    "liveBonus": "Detected and corrected unknown rankings displayed as No candidate, and incorrect SOL field used for USD scores; followup release pending"
+    "liveBonus": {
+      "checkingPlaceholders": 9,
+      "unknownAmounts": "em-dash",
+      "paidAmountColor": "rgb(246, 196, 69)",
+      "horizontalOverflow": false
+    }
   },
   "build": "passed",
   "sourceSize": "passed",
@@ -43,10 +48,8 @@
     "DNET01 serialized historical price reads, bounded 429 retries, shared queue/transport/body cancellation deadline"
   ],
   "liveGates": [
-    "December 1 daily bonus blocked by truncated atomic-launch logs; narrow complete CPI proof under investigation",
-    "Current common-USD rankings still indexing",
-    "Genuine X repeat still needs original receiving-wallet session",
-    "Historical expired airdrops require separate compensation decision and original archive review"
+    "204 expired historical airdrop allocations: separate compensation decision and original archive review for three unopened drops",
+    "Genuine X authenticated repeat: original receiving-wallet session required"
   ],
   "historicalRecovery": {
     "status": "decision-and-original-evidence-review-required",
@@ -81,17 +84,17 @@
     "coverage": "Registered V3 category SOL vaults, reward vaults and SOL reserves from independently verified launch slots through each finalized closing bank. Account movements include rent; this is not entitlement or full product reconciliation.",
     "status": "verified",
     "registryHash": "7ed0722f17fd2c16da93d5fdf1ec7f99442707e41da9c7eeed2f88dfb18c4659",
-    "checkedAt": "2026-12-02T03:11:05.661Z",
+    "checkedAt": "2026-12-02T03:44:09.359Z",
     "expectedAccounts": 207,
-    "validUntil": "2026-12-02T03:15:33.404Z",
+    "validUntil": "2026-12-02T03:48:38.020Z",
     "aggregateStatus": "unavailable",
     "openingLamports": null,
     "inflowLamports": null,
     "outflowLamports": null,
     "closingLamports": null,
     "closingSlotRange": {
-      "min": 528525437,
-      "max": 528525569
+      "min": 528533699,
+      "max": 528533829
     },
     "reason": null
   },
@@ -107,8 +110,8 @@
   },
   "deployment": {
     "phase": "devnet-activated",
-    "revision": "bf267242c2921eb1f3ec82324026bdc5239b0d28",
-    "image": "sha256:1f7eb93f7d028f6b73750f50394da2ed6966ee3e9c93d89babc2faf62ec963dd",
+    "revision": "4f47eb51d9f4797758c7d0c285f45dc89ae9d3b3",
+    "image": "sha256:7bf3de8d9e7f4f55f7bc2e87b012d277563682420d4b104aa6f4b7f6ed8ecf2e",
     "mainnetContainersUnchanged": 7,
     "usdPriceEvidenceEnabled": true,
     "pairedSigningFlagsChanged": false,
@@ -124,33 +127,33 @@
         "outcome": "finalized-same-receipt",
         "signature": "2i5WpUaG4dz1QV2j3pXdz9bCoh73UVfxsQJbHRCyzjevpiUMEHq2iE81fDYJzZSqisLufdxERerT1FrG6RqWnQii",
         "amount": "1635984",
-        "replayMs": 1906
+        "replayMs": 6316
       },
       {
         "role": "referral-1",
         "outcome": "finalized-same-receipt",
         "signature": "41wA8GUuJfELswRs7meKjzFEHX1wZgUgtWt35YhkLXmosHL8KJvTb5q6GLH1Uk77AGVfvKwSUkFFS26v1RaRP5kf",
         "amount": "19632",
-        "replayMs": 2957
+        "replayMs": 5021
       },
       {
         "role": "referral-2",
         "outcome": "finalized-same-receipt",
         "signature": "5WpbhxGSyAQeCaqv5ztnVuJHCQ4oApbwWwMkUzVuUvN2wx3SDdcS583mVy1hGpmBXmsvtfYTpmiz66mn71ZHXn19",
         "amount": "8180",
-        "replayMs": 2510
+        "replayMs": 2448
       },
       {
         "role": "referral-3",
         "outcome": "finalized-same-receipt",
         "signature": "5UxtK1qfHFmCeF82xFDV5QTLPZtwqBn1Njj2Vz6zeCoRkdrQiYFHU2rrH5FypGiJZzeav4q9XPokZmTaoAuFLakL",
         "amount": "4908",
-        "replayMs": 2861
+        "replayMs": 2931
       }
     ],
     "wrongWalletDenied": {
       "status": 403,
-      "ms": 278
+      "ms": 403
     }
   },
   "retiredUnsigned": [
@@ -179,29 +182,29 @@
     {
       "path": "/api/status",
       "status": 200,
-      "ms": 630,
-      "build": "bf267242c2921eb1f3ec82324026bdc5239b0d28",
+      "ms": 941,
+      "build": "4f47eb51d9f4797758c7d0c285f45dc89ae9d3b3",
       "serviceStatus": "operational"
     },
     {
       "path": "/api/daily-bonus",
       "status": 200,
-      "ms": 391
+      "ms": 872
     },
     {
       "path": "/api/daily-bonus/dashboard",
       "status": 200,
-      "ms": 727
+      "ms": 409
     },
     {
       "path": "/api/rewards/automatic",
       "status": 200,
-      "ms": 668
+      "ms": 1259
     },
     {
       "path": "/api/airdrops/reserves",
       "status": 200,
-      "ms": 20686,
+      "ms": 20729,
       "coverage": {
         "complete": false,
         "total": 21,
@@ -230,7 +233,7 @@
     {
       "path": "/api/airdrops/reserves?mint=9NKzb2dNCn8Ghdjvt2gAXPAovDsNV1vJXFYrzhYqT4nc",
       "status": 200,
-      "ms": 18339,
+      "ms": 14052,
       "coverage": {
         "complete": true,
         "total": 1,
@@ -268,8 +271,52 @@
     "traders": [],
     "indexedMints": 21,
     "totalMints": 21,
-    "checkedAt": "2026-12-02T03:32:26.000Z",
+    "checkedAt": "2026-12-02T03:40:45.000Z",
     "day": "2026-12-02T00:00:00.000Z",
-    "provisional": true
+    "provisional": true,
+    "revision": "4f47eb51d9f4797758c7d0c285f45dc89ae9d3b3"
+  },
+  "liveBonus": {
+    "day": "2026-12-01",
+    "snapshotHash": "471dc8f05a52dfaac977717cdc05ae4660e1765b7b4e8c8ffd600caf69c9cab9",
+    "status": "paid",
+    "paidLamports": "6763",
+    "payouts": [
+      {
+        "wallet": "2actLkm7XNzh9d5cEt4VqkbA8Hgmdj6sfsMM8KexKZrP",
+        "amountLamports": "676",
+        "signature": "3Hx7gTvqeeTUgokAXyhNjhiwykW7HaCNjzotHy2ZCfnTznQ314LD6DfG9d4Z41pFWyzYvRMdq7twHcy9VXtFjfbm",
+        "finalized": true,
+        "balanceDeltaVerified": true
+      },
+      {
+        "wallet": "7ngaVZdeipr6uZy2inh267PjZLLYFuAfsPoTRZixjJMk",
+        "amountLamports": "1691",
+        "signature": "3Hx7gTvqeeTUgokAXyhNjhiwykW7HaCNjzotHy2ZCfnTznQ314LD6DfG9d4Z41pFWyzYvRMdq7twHcy9VXtFjfbm",
+        "finalized": true,
+        "balanceDeltaVerified": true
+      },
+      {
+        "wallet": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+        "amountLamports": "3382",
+        "signature": "3Hx7gTvqeeTUgokAXyhNjhiwykW7HaCNjzotHy2ZCfnTznQ314LD6DfG9d4Z41pFWyzYvRMdq7twHcy9VXtFjfbm",
+        "finalized": true,
+        "balanceDeltaVerified": true
+      },
+      {
+        "wallet": "GBHx2iNvdUm6bM6XVGDqBir9xcuGZUN27ZzdnbW3no92",
+        "amountLamports": "1014",
+        "signature": "3Hx7gTvqeeTUgokAXyhNjhiwykW7HaCNjzotHy2ZCfnTznQ314LD6DfG9d4Z41pFWyzYvRMdq7twHcy9VXtFjfbm",
+        "finalized": true,
+        "balanceDeltaVerified": true
+      }
+    ],
+    "worker": {
+      "status": "active",
+      "failures": [],
+      "checkedAt": "2026-12-02T03:42:07.000Z"
+    },
+    "originalQaAssignmentsRetained": true,
+    "qaConflictStatus": "reconciliation-required"
   }
 }
