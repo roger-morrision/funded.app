@@ -10,8 +10,9 @@ import {signTransaction} from '../server/transaction-signing.mjs';
 import {DEVNET_GENESIS_HASH,readProgramDataEvidence} from '../server/automatic-reward-chain.mjs';
 import {runCompensationBatch,checkCompensationBudget} from '../server/community-compensation.mjs';
 import {persistCompensationJournal,reserveCompensationAllocations} from './execute-devnet-community-compensation.mjs';
-import {CYCLE_APPROVAL as A,cycleUnits as units,validateCycleCompensationPlan,freshCycleTransaction,requireSavedCycleWire,
+import {CYCLE_APPROVAL as A,cycleDigest,cycleUnits as units,validateCycleCompensationPlan,freshCycleTransaction,requireSavedCycleWire,
  verifyCurrentCycle,verifyCyclePhaseReceipt,verifyCyclePayment} from '../server/community-cycle-compensation.mjs';
+import {proveExpiredCyclePayout,validateExpiredCycleProof,authorizeExpiredCycleReplacement,persistExpiredCycleArchive,cycleAttemptLiability} from '../server/community-cycle-expiry.mjs';
 const pub=x=>new PublicKey(x);
 async function syncDir(path){let h;try{h=await open(path,'r');await h.sync();}catch(e){if(process.platform!=='win32')throw e;}finally{await h?.close();}}
 async function directory(path){await mkdir(path,{recursive:true,mode:0o700});assert(!(await lstat(path)).isSymbolicLink());await syncDir(dirname(path));}
@@ -59,11 +60,13 @@ async function quotePhase(connection,plan,phases,phase,proofs){
  return{tx,maxCostLamports:String(BigInt(fee)+rent),feeLamports:String(fee),rentLamports:String(rent),payerBalance:balance,blockhash:recent.blockhash,lastValidBlockHeight:recent.lastValidBlockHeight,beforeSlot:before.slot};
 }
 async function bounded(work,end){const left=end-Date.now();assert(left>0,'Receipt deadline elapsed');let timer;try{return await Promise.race([work(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Receipt deadline elapsed')),left);})]);}finally{clearTimeout(timer);}}
-async function receipt(connection,phase,row,{once=false,timeout=90000}={}){
- const end=Date.now()+timeout;while(Date.now()<end){
+async function receipt(connection,phase,row,{once=false,timeout=90000,resend}={}){
+ const end=Date.now()+timeout;let nextResend=Date.now()+10000,resendAttempts=0;while(Date.now()<end){
   const status=(await bounded(()=>connection.getSignatureStatuses([row.signature],{searchTransactionHistory:true}),end)).value?.[0];
   if(status?.confirmationStatus==='finalized'){assert.equal(status.err,null,'Phase failed at finalized commitment');const tx=await bounded(()=>connection.getTransaction(row.signature,{commitment:'finalized',maxSupportedTransactionVersion:0}),end);if(tx)return verifyCyclePhaseReceipt({phase,row,receipt:tx});}
-  if(once)throw Error('Phase is not finalized');await new Promise(r=>setTimeout(r,Math.min(1000,Math.max(0,end-Date.now()))));
+  if(once)throw Error('Phase is not finalized');
+  if(status===null&&resend&&Date.now()>=nextResend&&resendAttempts<5){resendAttempts++;nextResend=Date.now()+10000;try{if(await bounded(resend,end)===false)resendAttempts=5;}catch{/* Only this same signed wire may be attempted again. */}}
+  await new Promise(r=>setTimeout(r,Math.min(1000,Math.max(0,end-Date.now()))));
  }throw Error('Phase remains verification-pending');
 }
 // The signed journal is already durable. No remote reads or further filesystem
@@ -73,32 +76,59 @@ export async function broadcastSavedCyclePhase({phase,row,connection,spent,owner
  const signature=await connection.sendRawTransaction(Buffer.from(row.wire,'base64'),{skipPreflight:false,preflightCommitment:'confirmed',maxRetries:0});
  assert.equal(signature,row.signature);return signature;
 }
+export async function resendSavedCycleIfValid({phase,row,connection,spent,owner=A.owner}){
+ requireSavedCycleWire({phase,row,owner});assert(typeof row.blockhash==='string');const validity=await connection.isBlockhashValid(row.blockhash,{commitment:'finalized'});
+ if(validity.value!==true)return false;await broadcastSavedCyclePhase({phase,row,connection,spent,owner});return true;
+}
 export async function executeCycleCompensation({plan,journalDir,connection,authority}){
  const phases=validateCycleCompensationPlan(plan);assert.equal(String(authority.publicKey),A.owner);assert.equal(resolve(journalDir),A.journalDir);
  await directory(journalDir);const lock=join(journalDir,'execution.lock'),handle=await open(lock,'wx',0o600);
  try{
   await handle.writeFile(JSON.stringify({planHash:A.hash,pid:process.pid,startedAt:new Date().toISOString()}));await handle.sync();await syncDir(journalDir);
   const plans=join(journalDir,'plans'),root=join(plans,A.hash),dir=join(root,'phases');await directory(plans);await directory(root);await directory(dir);
-  const records=new Map(),proofs=new Map();
+  const records=new Map(),proofs=new Map(),archives=new Map(),expiredRoot=join(root,'expired');await directory(expiredRoot);
   for(const file of await readdir(dir)){assert(/^[a-f0-9]{64}\.json$/.test(file),'Unknown phase journal requires investigation');const row=JSON.parse(await readFile(join(dir,file),'utf8')),phase=phases.find(p=>p.id===row.phaseId);assert(phase&&file===phase.id+'.json');assert.equal(row.planHash,A.hash);requireSavedCycleWire({phase,row});records.set(phase.id,row);}
+  const reference=(body,archivePath)=>({signature:body.signature,maxCostLamports:body.maxCostLamports,archivePath,archiveHash:cycleDigest(JSON.stringify(body)),negativeProofHash:cycleDigest(JSON.stringify(body.negativeProof))});
+  for(const phaseId of await readdir(expiredRoot)){const phase=phases.find(p=>p.id===phaseId);assert(phase?.kind==='payout','Unknown expired phase');const folder=join(expiredRoot,phaseId);assert((await lstat(folder)).isDirectory()&&!(await lstat(folder)).isSymbolicLink());
+   for(const file of await readdir(folder)){assert(/^[1-9A-HJ-NP-Za-km-z]{64,88}\.json$/.test(file));const body=JSON.parse(await readFile(join(folder,file),'utf8'));assert.equal(file,body.signature+'.json');assert.equal(body.planHash,A.hash);assert.equal(body.status,'expired-unlanded');assert(!archives.has(body.signature));validateExpiredCycleProof({phase,row:body,proof:body.negativeProof});archives.set(body.signature,{...body,_reference:reference(body,'plans/'+A.hash+'/expired/'+phaseId+'/'+file)});}
+  }
+  for(const row of records.values()){const entries=row.expiredAttempts||[];assert(Array.isArray(entries));assert.equal(new Set(entries.map(p=>p.signature)).size,entries.length);
+   entries.forEach((item,i)=>{const old=archives.get(item.signature);assert(old&&old.phaseId===row.phaseId);assert.deepEqual(item,old._reference);assert.deepEqual(old.previousAttemptSignatures,entries.slice(0,i).map(e=>e.signature));});
+   if(row.status==='replacement-authorized')assert.equal(entries.at(-1)?.signature,row.signature);else assert(!entries.some(e=>e.signature===row.signature));
+  }
+  for(const old of archives.values()){const current=records.get(old.phaseId);assert(current&&(current.signature===old.signature||(current.expiredAttempts||[]).some(e=>e.signature===old.signature)),'Orphan archive lost its active phase');}
   const reserveAll=async()=>{for(const p of phases.filter(p=>p.kind==='payout'))await reserveCompensationAllocations(journalDir,{batchId:p.id,recipients:[{id:p.payout.originalAllocationId,payment:p.payout.originalPayment}]},A.hash);};
   // A fully matched saved receipt, not a row status or a current balance, owns a
   // completed allocation. Reconcile all saved phases before deriving liabilities.
-  for(const p of phases){const row=records.get(p.id);if(!row)continue;try{const proof=await receipt(connection,p,row,{once:true,timeout:15000});assert(units(proof.costLamports)<=units(row.maxCostLamports));proofs.set(p.id,proof);}catch(e){if(row.status==='finalized')throw e;}}
+  for(const p of phases){const row=records.get(p.id);if(!row)continue;try{const proof=await receipt(connection,p,row,{once:true,timeout:15000});assert(!archives.has(row.signature),'Expired attempt unexpectedly finalized');assert(units(proof.costLamports)<=units(row.maxCostLamports));proofs.set(p.id,proof);}catch(e){if(row.status==='finalized')throw e;}}
   await inspect(connection,plan,phases,proofs);await reserveAll();
   for(const [id,proof]of proofs){const row={...records.get(id),...proof,status:'finalized'};await persistCompensationJournal(join(dir,id+'.json'),row);records.set(id,row);}
-  const liability=except=>[...records].filter(([id])=>id!==except).reduce((s,[id,row])=>s+units(proofs.get(id)?.costLamports??row.maxCostLamports),0n);
-  for(const phase of phases){const record=records.get(phase.id),path=join(dir,phase.id+'.json');
-   const save=async row=>{assert.equal(row.phaseId,phase.id);assert.equal(row.planHash,A.hash);const prior=records.get(phase.id);if(prior){assert.equal(row.signature,prior.signature);assert.equal(row.wire,prior.wire);}await persistCompensationJournal(path,row);records.set(phase.id,row);};
+  const liability=except=>cycleAttemptLiability({records,proofs,archives,except});
+  for(const phase of phases){let record=records.get(phase.id);const path=join(dir,phase.id+'.json');
+   const save=async row=>{assert.equal(row.phaseId,phase.id);assert.equal(row.planHash,A.hash);const prior=records.get(phase.id);if(prior){
+     if(prior.status==='replacement-authorized'&&row.status!=='replacement-authorized')assert(row.signature!==prior.signature&&row.wire!==prior.wire,'Replacement must use a fresh blockhash-only wire');
+     const before=prior.expiredAttempts||[],after=row.expiredAttempts||[];assert.deepEqual(after.slice(0,before.length),before,'Attempt history was rewritten');
+     if(row.signature!==prior.signature||row.wire!==prior.wire){assert.equal(prior.status,'replacement-authorized');assert(archives.has(prior.signature));assert.equal(before.at(-1)?.signature,prior.signature);assert.deepEqual(after,before);}
+     else assert(after.length===before.length||row.status==='replacement-authorized'&&after.length===before.length+1&&after.at(-1).signature===prior.signature);
+    }await persistCompensationJournal(path,row);records.set(phase.id,row);};
+   if(record&&!proofs.has(phase.id)&&phase.kind==='payout'){
+    let negative;try{negative=await proveExpiredCyclePayout({phase,row:record,connection,inspect:floor=>inspect(connection,plan,phases,proofs,floor),knownPaidAmount:String(paidByMint(phases,proofs).get(phase.cycle.mint)||0n),knownPaidPrefixIds:phases.filter(p=>p.kind==='payout'&&p.cycle.mint===phase.cycle.mint&&proofs.has(p.id)).map(p=>p.payout.originalAllocationId)});}catch(error){if(record.status==='replacement-authorized')throw error;}
+    if(negative){await authorizeExpiredCycleReplacement({phase,row:record,proof:negative,save,archive:async body=>{
+      const folder=join(expiredRoot,phase.id);await directory(folder);const archivePath='plans/'+A.hash+'/expired/'+phase.id+'/'+body.signature+'.json',absolute=join(journalDir,archivePath);
+      const saved=await persistExpiredCycleArchive({phase,row:record,body,archivePath,read:async()=>{try{return JSON.parse(await readFile(absolute,'utf8'));}catch(e){if(e.code==='ENOENT')return null;throw e;}},write:value=>persistCompensationJournal(absolute,value)});
+      archives.set(body.signature,{...saved.record,_reference:{signature:body.signature,maxCostLamports:body.maxCostLamports,...saved.reference}});return saved.reference;
+     }});record=undefined;}
+   }
+
    const result=await runCompensationBatch({record,
     prepare:async()=>{const q=await quotePhase(connection,plan,phases,phase,proofs);checkCompensationBudget({spent:String(liability(phase.id)),next:q.maxCostLamports,cap:A.cap});assert(BigInt(q.payerBalance)>=liability(phase.id)+units(q.maxCostLamports));await reserveAll();return q;},
-    sign:async q=>{await signTransaction(q.tx,[authority]);const row={planHash:A.hash,phaseId:phase.id,kind:phase.kind,mint:phase.cycle.mint,wire:Buffer.from(q.tx.serialize()).toString('base64'),signature:bs58.encode(q.tx.signatures[0]),maxCostLamports:q.maxCostLamports,feeLamports:q.feeLamports,rentLamports:q.rentLamports,blockhash:q.blockhash,lastValidBlockHeight:q.lastValidBlockHeight,beforeSlot:q.beforeSlot,signedAt:new Date().toISOString()};requireSavedCycleWire({phase,row});return row;},save,
+    sign:async q=>{await signTransaction(q.tx,[authority]);const row={planHash:A.hash,phaseId:phase.id,kind:phase.kind,mint:phase.cycle.mint,wire:Buffer.from(q.tx.serialize()).toString('base64'),signature:bs58.encode(q.tx.signatures[0]),maxCostLamports:q.maxCostLamports,feeLamports:q.feeLamports,rentLamports:q.rentLamports,blockhash:q.blockhash,lastValidBlockHeight:q.lastValidBlockHeight,beforeSlot:q.beforeSlot,expiredAttempts:records.get(phase.id)?.expiredAttempts||[],signedAt:new Date().toISOString()};requireSavedCycleWire({phase,row});return row;},save,
     send:()=>broadcastSavedCyclePhase({phase,row:records.get(phase.id),connection,spent:String(liability(phase.id))}),
-    verify:async row=>{const proof=proofs.get(phase.id)||await receipt(connection,phase,row);assert(units(proof.costLamports)<=units(row.maxCostLamports));checkCompensationBudget({spent:String(liability(phase.id)),next:proof.costLamports,cap:A.cap});const prospective=new Map(proofs);prospective.set(phase.id,proof);await inspect(connection,plan,phases,prospective,proof.slot);return proof;},
+    verify:async row=>{const proof=proofs.get(phase.id)||await receipt(connection,phase,row,{resend:()=>resendSavedCycleIfValid({phase,row,connection,spent:String(liability(phase.id))})});assert(units(proof.costLamports)<=units(row.maxCostLamports));checkCompensationBudget({spent:String(liability(phase.id)),next:proof.costLamports,cap:A.cap});const prospective=new Map(proofs);prospective.set(phase.id,proof);await inspect(connection,plan,phases,prospective,proof.slot);return proof;},
    });
    proofs.set(phase.id,result);console.log(JSON.stringify({status:'finalized',phaseId:phase.id,kind:phase.kind,signature:result.signature,costLamports:result.costLamports,allocations:result.payments.length}));
   }
-  assert.equal(proofs.size,81);const summary={status:'finalized',planHash:A.hash,allocations:78,phases:81,spentLamports:String(liability()),maxCostLamports:A.cap,basis:'explicitly-approved-retained-raw-bank-reconstructions-not-original-capture-archives',originalDeadlinesPreserved:true,checkedAt:new Date().toISOString()};await persistCompensationJournal(join(root,'summary.json'),summary);return summary;
+  assert.equal(proofs.size,81);const summary={status:'finalized',planHash:A.hash,allocations:78,phases:81,spentLamports:String([...proofs.values()].reduce((s,p)=>s+units(p.costLamports),0n)),actualSpentLamports:String([...proofs.values()].reduce((s,p)=>s+units(p.costLamports),0n)),abandonedLiabilityLamports:String([...archives.values()].reduce((s,a)=>s+units(a.maxCostLamports),0n)),budgetConsumedLamports:String(liability()),maxCostLamports:A.cap,basis:'explicitly-approved-retained-raw-bank-reconstructions-not-original-capture-archives',originalDeadlinesPreserved:true,checkedAt:new Date().toISOString()};await persistCompensationJournal(join(root,'summary.json'),summary);return summary;
  }finally{await handle.close();await unlink(lock);await syncDir(journalDir);}
 }
 async function main(){

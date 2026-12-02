@@ -897,6 +897,18 @@
         "finalized setup receipt accepts omitted unchanged readonly token balances while retaining exact signed native accounting",
         "setup readonly token guard rejects writable source one-sided duplicate and contradictory metadata"
       ]
+    },
+    {
+      "path": "tests/security/community-cycle-expiry.test.mjs",
+      "requiredTests": [
+        "expired payout replacement requires finalized expiry absence and the unchanged active cycle prefix together",
+        "retirement archives the exact old wire before replacement authorization and keeps every previous maximum reserved",
+        "crash after old wire archive but before phase update reuses the immutable archive before any fresh signing",
+        "replacement budget includes an orphan old archive once and every new attempt maximum in addition",
+        "expiry authorization rejects stale contexts forged blockhash metadata changed prefix and setup attempts",
+        "existing canonical payment prevents retirement and signing while prior maximum can exhaust replacement approval",
+        "bounded recovery resend reuses only the exact saved payout bytes while its signed blockhash remains valid"
+      ]
     }
   ]
 }

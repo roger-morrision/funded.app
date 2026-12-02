@@ -50,7 +50,7 @@ export function freshCycleTransaction(phase,blockhash){
 }
 export function requireSavedCycleWire({phase,row,owner=CYCLE_APPROVAL.owner}){
  assert.equal(row.phaseId,phase.id);const raw=Buffer.from(row.wire,'base64');assert.equal(raw.toString('base64'),row.wire);assert(raw.length<=1232);
- const tx=VersionedTransaction.deserialize(raw),expected=freshCycleTransaction(phase,tx.message.recentBlockhash);
+ const tx=VersionedTransaction.deserialize(raw),expected=freshCycleTransaction(phase,tx.message.recentBlockhash);if(row.blockhash!==undefined)assert.equal(row.blockhash,tx.message.recentBlockhash,'Saved blockhash differs from signed wire');
  assert(Buffer.from(tx.message.serialize()).equals(Buffer.from(expected.message.serialize())),'Saved phase differs from reviewed template');
  assert.equal(tx.signatures.length,1);assert.equal(String(tx.message.getAccountKeys().get(0)),String(owner));
  assert(nacl.sign.detached.verify(tx.message.serialize(),tx.signatures[0],pub(owner).toBytes()),'Invalid saved phase signature');assert.equal(bs58.encode(tx.signatures[0]),row.signature);return row;

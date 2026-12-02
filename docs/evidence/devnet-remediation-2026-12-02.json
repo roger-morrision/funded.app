@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-02T05:24:55.835Z",
+  "checkedAt": "2026-12-02T05:49:28.607Z",
   "branch": "codex/remaining-devnet-compensation",
   "baseRevision": "a742bd085f5fe192fb58851e55000d5d77e3bbd3",
   "deploymentStatus": "deployed-and-live-verified",
   "security": {
-    "tests": 530,
-    "passed": 530,
-    "required": 506,
+    "tests": 537,
+    "passed": 537,
+    "required": 513,
     "errors": []
   },
   "browserRegressions": {
@@ -49,14 +49,14 @@
     "Committed off-curve manifest recipients supported consistently through preparation, journal recovery and receipt accounting; holder eligibility unchanged"
   ],
   "liveGates": [
-    "78 reconstructed-basis allocations explicitly approved; execution pending final runner review",
+    "75 of 78 separately approved reconstructed-basis allocations await reviewed recovery execution",
     "Genuine paid-X authenticated POST replay not exercised; authenticated existing receipt UI verified"
   ],
   "historicalRecovery": {
-    "status": "126-compensated-78-approved-pending-execution",
+    "status": "129-compensated-75-approved-pending-execution",
     "originalMissingAllocations": 204,
-    "compensatedAllocations": 126,
-    "remainingAllocations": 78,
+    "compensatedAllocations": 129,
+    "remainingAllocations": 75,
     "originalDeadlinesPreserved": true,
     "compensationAuthorization": {
       "allocations": 126,
@@ -82,10 +82,13 @@
       "preview": "docs/evidence/devnet-community-78-compensation-preview-2026-12-02.json"
     },
     "recoveryAttempt": {
-      "setupSignature": "5MexMSXv4Fe4JktkMyFrwSvPa5c8ASoynnPALCvEppmKdNGB7EgfKsjE7fujS8Ed2rdCnpJYrXQh3JseEZZGUrGF",
-      "status": "finalized-setup-receipt-correction-reviewed-same-wire-recovery-required",
-      "recipientPayoutsStarted": false
-    }
+      "expiredSignature": "4hkp3N8GDN9h93hBoxBEXUv8GLBwtAPaet4SJwzrSbmT66A1FcJQqUkDYTiWdMcooqkSZtcFJ8vXxZaZFBi7C28L",
+      "status": "canonical-noninclusion-verified-strong-expiry-recovery-reviewed",
+      "canonicalNoninclusionEvidence": "docs/evidence/devnet-community-expired-attempt-noninclusion-2026-12-02.json",
+      "archivedMaximumLiabilityLamports": "1359450",
+      "policy": "Payout-only finalized expiry plus 150-block margin, absent canonical payment, unchanged active cycle and verified prefix; durable old-wire archive before blockhash-only replacement; every old maximum remains budget-reserved"
+    },
+    "newApprovedCompensatedAllocations": 3
   },
   "genuineXReplay": {
     "status": "authenticated-ui-receipt-verified-live-post-repeat-unexercised",
@@ -378,5 +381,5 @@
     "required": 499,
     "failed": 0
   },
-  "independentCompensationReview": "No actionable P1/P2; 22 focused tests pass including actual finalized setup receipt with omitted readonly-source token metadata and exact saved-wire broadcast regression"
+  "independentCompensationReview": "No actionable P1/P2; 29 focused tests pass, including actual finalized setup receipt, strong payout-only expiry proof, archive-before-phase-update crash recovery, preserved liabilities and exact-wire resends"
 }
