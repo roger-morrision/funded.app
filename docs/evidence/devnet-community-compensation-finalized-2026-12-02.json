@@ -1,0 +1,1225 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-12-02T04:28:58.914Z",
+  "status": "finalized-and-independently-reverified",
+  "readOnlyVerification": true,
+  "cluster": "devnet",
+  "planHash": "85d31491d5f99b027542d7cb6d1c4ef6b54d055428885dc5106103c3a7d4b0a4",
+  "originalPlanHash": "f3e6db442b9c2a8d51a3bba6347b6668e7c1286f59f6378e2757a853900c9d0b",
+  "sourceOwner": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+  "compensatedAllocations": 126,
+  "uniqueTransactions": 31,
+  "spentLamports": "94539050",
+  "costLimitLamports": "100000000",
+  "originalDeadlinesPreserved": true,
+  "originalPaymentAccountsRemainUnchanged": true,
+  "remainingUncompensatedAllocations": 78,
+  "batches": [
+    {
+      "batchId": "cd3602940f69f9dc2869a092776ca8279ac11c290e1246bdf9daf5cebedd5fe8",
+      "mint": "273eXUTfPnkkeuZJMhEyCLU37wyhDyMHxeT7ZBmWHVwA",
+      "signature": "6YUXFCcKVVZZdMYgM3fA85q5PT1fhsSbXraw2qzoRdgpVer4gv6KaCpLt6ANfutaRDQo753P6sXipjC7y1x8PVN",
+      "slot": 528543412,
+      "costLamports": "3841750",
+      "payments": [
+        {
+          "id": "2640eead0e15cbc1c53835de9bbe45fcf82177e0e0f60b9008f14f81831bd8dc",
+          "recipient": "ER7zhtSwfSu7B5Wb7uFwnWSZPLMmezmSXieY5JyLFzXC",
+          "mint": "273eXUTfPnkkeuZJMhEyCLU37wyhDyMHxeT7ZBmWHVwA",
+          "amountBaseUnits": "2295128",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "283174666c67a9c96803573a6e00219d30b4a947956e04fc04b433ecd58bddee",
+          "recipient": "EKKUWqwbZKeq4hdth8kdYuHZBtvxDCu3kZahHATbba32",
+          "mint": "273eXUTfPnkkeuZJMhEyCLU37wyhDyMHxeT7ZBmWHVwA",
+          "amountBaseUnits": "27344608",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "2cfe0f5eb2a3fa8d09f615094fe98ab44ad94d94e699a95e116af588d6b41880",
+          "recipient": "FS66AvRDAfSo3cpyQZgw37XhJx5bn6L5u6MhE4dvU9Sv",
+          "mint": "273eXUTfPnkkeuZJMhEyCLU37wyhDyMHxeT7ZBmWHVwA",
+          "amountBaseUnits": "38479",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "32980563f60f35f0604ec9587ee152621ba4cdf122b35304d43ab27a4ad4395d",
+          "recipient": "D4HDwm1CMeGnyrXLqPTA2nbs6DxvfiHYZ3KYt1R15oYo",
+          "mint": "273eXUTfPnkkeuZJMhEyCLU37wyhDyMHxeT7ZBmWHVwA",
+          "amountBaseUnits": "803116",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "62026ab17a0083bad9f3369d918009cc56bae9adaca06e9d4c49bb73e18774be",
+          "recipient": "B2Ns79FNQBseayg77fT7CvxQYs2NJ3DJBR3R1nDbwk3n",
+          "mint": "273eXUTfPnkkeuZJMhEyCLU37wyhDyMHxeT7ZBmWHVwA",
+          "amountBaseUnits": "29998997424358",
+          "balanceDeltaVerified": true
+        }
+      ],
+      "balanceDeltaVerified": true
+    },
+    {
+      "batchId": "cd54ccbda89942761aff7bdc537f12575e6dfd416122f84b1529d6e32ced64aa",
+      "mint": "273eXUTfPnkkeuZJMhEyCLU37wyhDyMHxeT7ZBmWHVwA",
+      "signature": "3bAio3ppTfY17iTw5MixThepo7nY2TciugmT9ndwLnoVmh5hsR3taYQWmmdCwnHA8DnagtJwG5QHLkU5N3YdNCxW",
+      "slot": 528543424,
+      "costLamports": "3841750",
+      "payments": [
+        {
+          "id": "6260ccebd9ce6d09fd129c7a8021ce2d6a992865378627a77e92818c5162be98",
+          "recipient": "DJsypjeMYdtD5rqxNoa9frNAE1j62ddHMFJAcNdDPrP1",
+          "mint": "273eXUTfPnkkeuZJMhEyCLU37wyhDyMHxeT7ZBmWHVwA",
+          "amountBaseUnits": "30057",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "682eaccf7396217aabd1f1f6727f05025d62021537724d30846c52d0b8999b97",
+          "recipient": "GVUGmoGHJzZBXHBaA5ffTTzBm37aBzWUuqx6Ey2drtm5",
+          "mint": "273eXUTfPnkkeuZJMhEyCLU37wyhDyMHxeT7ZBmWHVwA",
+          "amountBaseUnits": "30057",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "94f3a67cd729fd09c71f9597fefc6bceb877effff49681328914f5c40eb7376a",
+          "recipient": "Axdu37aZGr5pvXkHFdVpxg92oeJovcLJy7QR2TuGCbgQ",
+          "mint": "273eXUTfPnkkeuZJMhEyCLU37wyhDyMHxeT7ZBmWHVwA",
+          "amountBaseUnits": "76353",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "99862182a96ce59385d7455159770ce5ec6cc4b5d774247570cf5668cb12fcd5",
+          "recipient": "JBi5DiqdRD9s7BBybbK7rY7cnFdPbtYJXVnzKPdQZDpe",
+          "mint": "273eXUTfPnkkeuZJMhEyCLU37wyhDyMHxeT7ZBmWHVwA",
+          "amountBaseUnits": "30057",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "a537c3c5db3a9ca2916c9eee9a32c0c0bd892f12b9f4daa287112bc3355eddf8",
+          "recipient": "DCE4RASQZrngfJ6Pxj88BjKE16gaSstCxqGbbV6uA1Vi",
+          "mint": "273eXUTfPnkkeuZJMhEyCLU37wyhDyMHxeT7ZBmWHVwA",
+          "amountBaseUnits": "3770",
+          "balanceDeltaVerified": true
+        }
+      ],
+      "balanceDeltaVerified": true
+    },
+    {
+      "batchId": "9a7e2399f7d0899695e7853cae1d9363defe706825ea581b4ebbde69a32aa332",
+      "mint": "273eXUTfPnkkeuZJMhEyCLU37wyhDyMHxeT7ZBmWHVwA",
+      "signature": "4dGTT1xUMT1WyeTQK8S8vFiVZc7kpEsHTjJ1MkTRJFt48aqiWFVkVUPihVR8JPyN52cSnW3Jig9gC1cBXBKLjudH",
+      "slot": 528543436,
+      "costLamports": "2307050",
+      "payments": [
+        {
+          "id": "adcfe43a37394604fecae6f28c12ba989db39ef4d572763ff886dead549b1ff1",
+          "recipient": "Bh6u9QVrpTMUBi5MuWY1JGuQ23wQGb7eGZp6tyANJr8j",
+          "mint": "273eXUTfPnkkeuZJMhEyCLU37wyhDyMHxeT7ZBmWHVwA",
+          "amountBaseUnits": "30057",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "bcad1a64886c253b704d0be6f3cad3b1c01c3bed01744a0779a389103293593d",
+          "recipient": "BTrfbZtvjpaYj26JHkxE1hiDta5ubDT42tfiSW4Peh4T",
+          "mint": "273eXUTfPnkkeuZJMhEyCLU37wyhDyMHxeT7ZBmWHVwA",
+          "amountBaseUnits": "38392",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "dd13342406df504547e1f4d55996e64c6d75d8ffdc561e543f5e58ab8095034e",
+          "recipient": "9wFEV3bLscLqvXVYwXMyF5CaniccndLi4fGivSCuYs3R",
+          "mint": "273eXUTfPnkkeuZJMhEyCLU37wyhDyMHxeT7ZBmWHVwA",
+          "amountBaseUnits": "4714750",
+          "balanceDeltaVerified": true
+        }
+      ],
+      "balanceDeltaVerified": true
+    },
+    {
+      "batchId": "f8f3f414ce69c3523c257ff8903ca1f6d6bd3bce61b48c3982a462e06b0b6275",
+      "mint": "2GUQGEfrZj8Q6Y74A7RhFLJxxQxCeVrFjpbqqtJ96LLe",
+      "signature": "5mNhGUFRaiy3s7Qa5syAAe5mJr9KfbmYitVKgbRqAg8zuoBoJ3GvERGv8wpb2crqjQcrXvStopsLbk2wiDoK6pdU",
+      "slot": 528543446,
+      "costLamports": "3841750",
+      "payments": [
+        {
+          "id": "01cece5622beb75ae63da9e564825cb4c3d250855233605f8fbae97160aa28cb",
+          "recipient": "BTrfbZtvjpaYj26JHkxE1hiDta5ubDT42tfiSW4Peh4T",
+          "mint": "2GUQGEfrZj8Q6Y74A7RhFLJxxQxCeVrFjpbqqtJ96LLe",
+          "amountBaseUnits": "38392",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "068f40ce7f3bf6d7dafe1e4ccbe0d3f72bf7bed33539bd5c90ab659dcc2f3d21",
+          "recipient": "ER7zhtSwfSu7B5Wb7uFwnWSZPLMmezmSXieY5JyLFzXC",
+          "mint": "2GUQGEfrZj8Q6Y74A7RhFLJxxQxCeVrFjpbqqtJ96LLe",
+          "amountBaseUnits": "2295128",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "078386f8b62164a07004912f25de5193a434eb2ab06ad4832a4730961c50d059",
+          "recipient": "5HoH69mdBeqXQGdVLvh5Sxi63obSmsQzp5vTYBeDUCHk",
+          "mint": "2GUQGEfrZj8Q6Y74A7RhFLJxxQxCeVrFjpbqqtJ96LLe",
+          "amountBaseUnits": "37749",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "148aeeb6a70609aa4abb5c00db8763fcbdab8906fa942efed25ea7fcedfd32bc",
+          "recipient": "Bh6u9QVrpTMUBi5MuWY1JGuQ23wQGb7eGZp6tyANJr8j",
+          "mint": "2GUQGEfrZj8Q6Y74A7RhFLJxxQxCeVrFjpbqqtJ96LLe",
+          "amountBaseUnits": "30057",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "16851a042eeca8be00c812fa15d36a3be9f72e1c76975c5ab560d9580b63b0b5",
+          "recipient": "9Vei31sPasy9nDrEZWCAhXtKXD1Y9cv6vASL5VKQbMW1",
+          "mint": "2GUQGEfrZj8Q6Y74A7RhFLJxxQxCeVrFjpbqqtJ96LLe",
+          "amountBaseUnits": "30057",
+          "balanceDeltaVerified": true
+        }
+      ],
+      "balanceDeltaVerified": true
+    },
+    {
+      "batchId": "ae77c574ab93ff0df3ed17ce2c50acb320404c96956dcd6b9530dc9130ddb23a",
+      "mint": "2GUQGEfrZj8Q6Y74A7RhFLJxxQxCeVrFjpbqqtJ96LLe",
+      "signature": "5ebVuyV1KuBoDq7WEkFDpHCXc4Q1RYEyHKnECVjAhHDrSvhukC6wJ9RuCSDZCAwixaf2nFP7832EK4bjTLC8Yhiy",
+      "slot": 528544177,
+      "costLamports": "3841750",
+      "payments": [
+        {
+          "id": "31b4e2b5111873395d7d071367a6524ff53cd5502e14a31e6e3e04d87d143bd2",
+          "recipient": "B2Ns79FNQBseayg77fT7CvxQYs2NJ3DJBR3R1nDbwk3n",
+          "mint": "2GUQGEfrZj8Q6Y74A7RhFLJxxQxCeVrFjpbqqtJ96LLe",
+          "amountBaseUnits": "29998997423861",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "390759f5264594843541e66a028cef72d3844b8c9ff86e598dbf04e315e00bf2",
+          "recipient": "JBi5DiqdRD9s7BBybbK7rY7cnFdPbtYJXVnzKPdQZDpe",
+          "mint": "2GUQGEfrZj8Q6Y74A7RhFLJxxQxCeVrFjpbqqtJ96LLe",
+          "amountBaseUnits": "30057",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "3e3777e55c292329aaaf113e62e25e5987186f9cc9a0ae152da47dee13ff6ae4",
+          "recipient": "9wFEV3bLscLqvXVYwXMyF5CaniccndLi4fGivSCuYs3R",
+          "mint": "2GUQGEfrZj8Q6Y74A7RhFLJxxQxCeVrFjpbqqtJ96LLe",
+          "amountBaseUnits": "4714750",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "4240d479af444b8d0a8d1329befb6b49f83fc57f2ff028c3c0e2421fc0d28fc9",
+          "recipient": "8cZRytZMFaeuBqEyNtcFA1mhtb3j16QcoGRJ7QVuYaHx",
+          "mint": "2GUQGEfrZj8Q6Y74A7RhFLJxxQxCeVrFjpbqqtJ96LLe",
+          "amountBaseUnits": "38306",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "4c45f021bbe4e11dfc643f26fc28f97c838bfcb08360d9d782740390e269cb65",
+          "recipient": "FS66AvRDAfSo3cpyQZgw37XhJx5bn6L5u6MhE4dvU9Sv",
+          "mint": "2GUQGEfrZj8Q6Y74A7RhFLJxxQxCeVrFjpbqqtJ96LLe",
+          "amountBaseUnits": "38479",
+          "balanceDeltaVerified": true
+        }
+      ],
+      "balanceDeltaVerified": true
+    },
+    {
+      "batchId": "6f4023a01d20a562c9320ba4a7f92f8d55fad075c2b70bebff04aa579bb0811c",
+      "mint": "2GUQGEfrZj8Q6Y74A7RhFLJxxQxCeVrFjpbqqtJ96LLe",
+      "signature": "2kLi5pQJqBEAF8QnHidDvBn5mpHDyfCyboGQtwKn527UTx57rJ9XciRnSZ5UKmuCsYXV4DpzrrWhfaxHKo4rnauc",
+      "slot": 528544188,
+      "costLamports": "3841750",
+      "payments": [
+        {
+          "id": "594ca4e8ddf32ea88a8dd8539fd0c77ca1df5f1d87f2328016297a3a0f6008df",
+          "recipient": "819BNbh8j8RCWvTHY7712PnvFzyCz5N1pJ9SN4EjfkEh",
+          "mint": "2GUQGEfrZj8Q6Y74A7RhFLJxxQxCeVrFjpbqqtJ96LLe",
+          "amountBaseUnits": "37834",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "662259d1051b322e24a557ba5a588683b318e55a97d7456f3dc85a5283325bae",
+          "recipient": "79oKAox6tMdDDVanxpg4fbjVbGgkVwkfJqBqskfuPNii",
+          "mint": "2GUQGEfrZj8Q6Y74A7RhFLJxxQxCeVrFjpbqqtJ96LLe",
+          "amountBaseUnits": "38570",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "71b6afb0177d1c93c0b8ff374e74a9d6bb163530d82a0960a94320cce2c41329",
+          "recipient": "GVUGmoGHJzZBXHBaA5ffTTzBm37aBzWUuqx6Ey2drtm5",
+          "mint": "2GUQGEfrZj8Q6Y74A7RhFLJxxQxCeVrFjpbqqtJ96LLe",
+          "amountBaseUnits": "30057",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "a3ec174837f3d25808c730895a753b11fea121475eb601a114e95f976db1b1ca",
+          "recipient": "D4HDwm1CMeGnyrXLqPTA2nbs6DxvfiHYZ3KYt1R15oYo",
+          "mint": "2GUQGEfrZj8Q6Y74A7RhFLJxxQxCeVrFjpbqqtJ96LLe",
+          "amountBaseUnits": "803116",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "b949b0ceab4566d947dfcf281a289353a16f62cf233f8d1ba95948171366270e",
+          "recipient": "4yRRW1ikd1JaSzZFCngnx2ChuUHu1FRdRCTS6m5NN42v",
+          "mint": "2GUQGEfrZj8Q6Y74A7RhFLJxxQxCeVrFjpbqqtJ96LLe",
+          "amountBaseUnits": "30057063",
+          "balanceDeltaVerified": true
+        }
+      ],
+      "balanceDeltaVerified": true
+    },
+    {
+      "batchId": "5f74c9c8d3785283117b690452974232206d6ee4dd9361d3e62046b322126595",
+      "mint": "2GUQGEfrZj8Q6Y74A7RhFLJxxQxCeVrFjpbqqtJ96LLe",
+      "signature": "3pA51VQ6oQruarxgCcgsJuMYny7Ee7jqioZh7dy5K8XBAhJtM4bTQQFCNfvnpUvTpj14pXxkQ6HpphhTCx4LYxYa",
+      "slot": 528544199,
+      "costLamports": "3841750",
+      "payments": [
+        {
+          "id": "ba73e8611e26d76c6963cb5079a26d747dc8c9a8e6a29ecfb0e22305973eb117",
+          "recipient": "Axdu37aZGr5pvXkHFdVpxg92oeJovcLJy7QR2TuGCbgQ",
+          "mint": "2GUQGEfrZj8Q6Y74A7RhFLJxxQxCeVrFjpbqqtJ96LLe",
+          "amountBaseUnits": "76353",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "c620a7d50990a1ceb2056c89b5d97a91ee8afb6184c0cbdfae0d57377a0c5edd",
+          "recipient": "EKKUWqwbZKeq4hdth8kdYuHZBtvxDCu3kZahHATbba32",
+          "mint": "2GUQGEfrZj8Q6Y74A7RhFLJxxQxCeVrFjpbqqtJ96LLe",
+          "amountBaseUnits": "27345105",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "c95b912f176906c4f98e63f33f9ae7e30fc0fff2a5660776afff8bbbc0f09441",
+          "recipient": "DJsypjeMYdtD5rqxNoa9frNAE1j62ddHMFJAcNdDPrP1",
+          "mint": "2GUQGEfrZj8Q6Y74A7RhFLJxxQxCeVrFjpbqqtJ96LLe",
+          "amountBaseUnits": "30057",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "e8a3095bbab1a6167e8e038dca13537d6e98f2fb42b184e1e9334a0b052379eb",
+          "recipient": "9P54pE9M5GuoaGc1o2A4WcoANsXKadtr2DVYCv6XJ7gM",
+          "mint": "2GUQGEfrZj8Q6Y74A7RhFLJxxQxCeVrFjpbqqtJ96LLe",
+          "amountBaseUnits": "29671277",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "eb3a5aa41ba0fc6f21c71c5c5cc93a809599f291f1c6e3f7d452cb668de25dfe",
+          "recipient": "4LjUyGdY5UfeuqxKN2ELgxiY5AsxfFVpMh4QdF4xNRfM",
+          "mint": "2GUQGEfrZj8Q6Y74A7RhFLJxxQxCeVrFjpbqqtJ96LLe",
+          "amountBaseUnits": "30057",
+          "balanceDeltaVerified": true
+        }
+      ],
+      "balanceDeltaVerified": true
+    },
+    {
+      "batchId": "3a7c62f91940b3f28feae9b98c284386492e9afc22e34c7d440b4b4cfbf384ce",
+      "mint": "2GUQGEfrZj8Q6Y74A7RhFLJxxQxCeVrFjpbqqtJ96LLe",
+      "signature": "647rnSSwuRjCNJe2pPT9iT4JwMcsm1zYZN1Sx1G8UoLiDF5oPLdw3dBnRUYgP4FpaDN6wMDBiJ2qFovwmFsQJ8F6",
+      "slot": 528544210,
+      "costLamports": "772350",
+      "payments": [
+        {
+          "id": "f582d48e0a40f51feb37ed043a93c67f4e4ddbb234ee8804e83e240166de0b07",
+          "recipient": "DCE4RASQZrngfJ6Pxj88BjKE16gaSstCxqGbbV6uA1Vi",
+          "mint": "2GUQGEfrZj8Q6Y74A7RhFLJxxQxCeVrFjpbqqtJ96LLe",
+          "amountBaseUnits": "3770",
+          "balanceDeltaVerified": true
+        }
+      ],
+      "balanceDeltaVerified": true
+    },
+    {
+      "batchId": "c3c54f383753047c55467b5e9651f59d62b4a8cb4d06ecc9a59728edf690100b",
+      "mint": "4WE37CmdRc5D6vqKQuvn7tiwm2Cxn5Bop9Mg1mc7BjmE",
+      "signature": "GgrEd3W9cDc6Ao6p15EkSUu8rSideRQN9ZnUgB51eE3QjgXemihvctgsXUB79x2dCKvn3mksz1CpcZ9PjLq6M5i",
+      "slot": 528544221,
+      "costLamports": "3841750",
+      "payments": [
+        {
+          "id": "057de2710dcecaf47ad935a2d8f23577433f9721f4c68203ff370bc7708752ba",
+          "recipient": "9P54pE9M5GuoaGc1o2A4WcoANsXKadtr2DVYCv6XJ7gM",
+          "mint": "4WE37CmdRc5D6vqKQuvn7tiwm2Cxn5Bop9Mg1mc7BjmE",
+          "amountBaseUnits": "29671277",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "193e823cf538e94e82a6a25820b4453cc71e4ae3e8861521cdc8a5a721f26835",
+          "recipient": "GVUGmoGHJzZBXHBaA5ffTTzBm37aBzWUuqx6Ey2drtm5",
+          "mint": "4WE37CmdRc5D6vqKQuvn7tiwm2Cxn5Bop9Mg1mc7BjmE",
+          "amountBaseUnits": "30057",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "3beb4e82a21b0488097442443e123ef015f6d7d627cdafd52a3a959b9a95944a",
+          "recipient": "EKKUWqwbZKeq4hdth8kdYuHZBtvxDCu3kZahHATbba32",
+          "mint": "4WE37CmdRc5D6vqKQuvn7tiwm2Cxn5Bop9Mg1mc7BjmE",
+          "amountBaseUnits": "27344608",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "3fd3887bffe52eb546e431f01bae7ad246cca9753651835305e5f467356a5a9b",
+          "recipient": "Axdu37aZGr5pvXkHFdVpxg92oeJovcLJy7QR2TuGCbgQ",
+          "mint": "4WE37CmdRc5D6vqKQuvn7tiwm2Cxn5Bop9Mg1mc7BjmE",
+          "amountBaseUnits": "76353",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "4df2e2c0d2810132680501dca600d74bccf18e4746afed486649b9871e69d023",
+          "recipient": "FS66AvRDAfSo3cpyQZgw37XhJx5bn6L5u6MhE4dvU9Sv",
+          "mint": "4WE37CmdRc5D6vqKQuvn7tiwm2Cxn5Bop9Mg1mc7BjmE",
+          "amountBaseUnits": "38479",
+          "balanceDeltaVerified": true
+        }
+      ],
+      "balanceDeltaVerified": true
+    },
+    {
+      "batchId": "a34aa2520b697841134ecc072e486908e5a391dc8fab99402f62ae7a7d13ebf5",
+      "mint": "4WE37CmdRc5D6vqKQuvn7tiwm2Cxn5Bop9Mg1mc7BjmE",
+      "signature": "xE4o2hJQs3LyRMQSumhBZTBVhUYR6LEfY6N16YJxN8jKTuwG6EkeJQx8N6NASYvbLJwV21YbBzTKpVECSAFx3kk",
+      "slot": 528544233,
+      "costLamports": "3841750",
+      "payments": [
+        {
+          "id": "528308c9440c71ea342446cf951729f0f04d564b8798532a41d61597fe950a8e",
+          "recipient": "Bh6u9QVrpTMUBi5MuWY1JGuQ23wQGb7eGZp6tyANJr8j",
+          "mint": "4WE37CmdRc5D6vqKQuvn7tiwm2Cxn5Bop9Mg1mc7BjmE",
+          "amountBaseUnits": "30057",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "5dc7913231928ae192e3a950e95ed995abc6b01089a3345e119516c44f21f3f9",
+          "recipient": "D4HDwm1CMeGnyrXLqPTA2nbs6DxvfiHYZ3KYt1R15oYo",
+          "mint": "4WE37CmdRc5D6vqKQuvn7tiwm2Cxn5Bop9Mg1mc7BjmE",
+          "amountBaseUnits": "803116",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "6f6a5cc9854773bba0ad8b572949a1f06c0d42f03d0e21f9f693168e143ef802",
+          "recipient": "9wFEV3bLscLqvXVYwXMyF5CaniccndLi4fGivSCuYs3R",
+          "mint": "4WE37CmdRc5D6vqKQuvn7tiwm2Cxn5Bop9Mg1mc7BjmE",
+          "amountBaseUnits": "4714750",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "774bc8f91a8ee65fbe0057e5c6a7876931e7c0bd95b9998451a94dd8b78c914a",
+          "recipient": "JBi5DiqdRD9s7BBybbK7rY7cnFdPbtYJXVnzKPdQZDpe",
+          "mint": "4WE37CmdRc5D6vqKQuvn7tiwm2Cxn5Bop9Mg1mc7BjmE",
+          "amountBaseUnits": "30057",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "7e053e7fa1a9e6a52be4d9df6ff8e1bba80e7269921544f979295f8efe28f8f3",
+          "recipient": "DCE4RASQZrngfJ6Pxj88BjKE16gaSstCxqGbbV6uA1Vi",
+          "mint": "4WE37CmdRc5D6vqKQuvn7tiwm2Cxn5Bop9Mg1mc7BjmE",
+          "amountBaseUnits": "3770",
+          "balanceDeltaVerified": true
+        }
+      ],
+      "balanceDeltaVerified": true
+    },
+    {
+      "batchId": "fa46f529336e03d7be13473d21ebae938113685555c2bc9b067d1d74ca3449d2",
+      "mint": "4WE37CmdRc5D6vqKQuvn7tiwm2Cxn5Bop9Mg1mc7BjmE",
+      "signature": "2LyHd99YUyotEWHDPYfzx3VzXTiaUcg2DjCGgQjw1RbQYMjfcLcBnPRFoaWpXC8D7t3kY3u8AaJZ84DvBiWtj9kJ",
+      "slot": 528544245,
+      "costLamports": "3074400",
+      "payments": [
+        {
+          "id": "b88cc00203c14e19424f78390763d5a09bf6bfe1c05cfbdaa11efe5c63405406",
+          "recipient": "DJsypjeMYdtD5rqxNoa9frNAE1j62ddHMFJAcNdDPrP1",
+          "mint": "4WE37CmdRc5D6vqKQuvn7tiwm2Cxn5Bop9Mg1mc7BjmE",
+          "amountBaseUnits": "30057",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "bc897717aae9deb7b2990bb45cee925883f4e3fe999cb085cc3450c90e1903cf",
+          "recipient": "B2Ns79FNQBseayg77fT7CvxQYs2NJ3DJBR3R1nDbwk3n",
+          "mint": "4WE37CmdRc5D6vqKQuvn7tiwm2Cxn5Bop9Mg1mc7BjmE",
+          "amountBaseUnits": "29998997424358",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "d09635701e55e433a3663903d807d5bba7be3ca406fe735fc0104b680ac49c7e",
+          "recipient": "BTrfbZtvjpaYj26JHkxE1hiDta5ubDT42tfiSW4Peh4T",
+          "mint": "4WE37CmdRc5D6vqKQuvn7tiwm2Cxn5Bop9Mg1mc7BjmE",
+          "amountBaseUnits": "38392",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "e4a3da4147eb29900816f2db7f6a181d127222da65ca75bc60882a05da1f4280",
+          "recipient": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+          "mint": "4WE37CmdRc5D6vqKQuvn7tiwm2Cxn5Bop9Mg1mc7BjmE",
+          "amountBaseUnits": "906319661",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "ea1ad7ef0eb1332448773ad5078768e4289e1218893008f3d2d5c75bb2256311",
+          "recipient": "9Vei31sPasy9nDrEZWCAhXtKXD1Y9cv6vASL5VKQbMW1",
+          "mint": "4WE37CmdRc5D6vqKQuvn7tiwm2Cxn5Bop9Mg1mc7BjmE",
+          "amountBaseUnits": "30057",
+          "balanceDeltaVerified": true
+        }
+      ],
+      "balanceDeltaVerified": true
+    },
+    {
+      "batchId": "339ce6ee059d0142fa90f299089a1070a3370b0ab1a8a7244dbd454316af5df1",
+      "mint": "4WE37CmdRc5D6vqKQuvn7tiwm2Cxn5Bop9Mg1mc7BjmE",
+      "signature": "4QVEikFjPZRPW7k9Jdpkt92JMoGcRozi9z813V5NjCHM4FTYh3AHKKCkuBAiNGNZGzxaKkkdipu9c7symwkhofRw",
+      "slot": 528544256,
+      "costLamports": "5000",
+      "payments": [
+        {
+          "id": "eef11b838abbef1edf953cbc0cd11752bf302200156df794a593fda05a2ce939",
+          "recipient": "ER7zhtSwfSu7B5Wb7uFwnWSZPLMmezmSXieY5JyLFzXC",
+          "mint": "4WE37CmdRc5D6vqKQuvn7tiwm2Cxn5Bop9Mg1mc7BjmE",
+          "amountBaseUnits": "2295128",
+          "balanceDeltaVerified": true
+        }
+      ],
+      "balanceDeltaVerified": true
+    },
+    {
+      "batchId": "f181e0faf24943391e273f89ac901b9c58d1dc9a734c8906226536e7a5fa7cad",
+      "mint": "8po6fTmjFUdZKFWs23vxfeA6bYFYeeaQF5Mjofe6iTCU",
+      "signature": "3WBnzvSkJ8EWpi4Qpc7895cBSVZqYBKoYMXsbjKhQ6eU6e5aH5U1eCfpyfazyDB1q5474SSnLVt9wTBZSusYzze9",
+      "slot": 528544268,
+      "costLamports": "1539700",
+      "payments": [
+        {
+          "id": "696e4396c8517361d2b8b246b0afefac51f36a881bde055f3884ee929178dda4",
+          "recipient": "JBi5DiqdRD9s7BBybbK7rY7cnFdPbtYJXVnzKPdQZDpe",
+          "mint": "8po6fTmjFUdZKFWs23vxfeA6bYFYeeaQF5Mjofe6iTCU",
+          "amountBaseUnits": "30057",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "92c4e358fdfde6a30974a80690d7d4e35da698c4b8e13963480558bf48169f34",
+          "recipient": "GVUGmoGHJzZBXHBaA5ffTTzBm37aBzWUuqx6Ey2drtm5",
+          "mint": "8po6fTmjFUdZKFWs23vxfeA6bYFYeeaQF5Mjofe6iTCU",
+          "amountBaseUnits": "30057",
+          "balanceDeltaVerified": true
+        }
+      ],
+      "balanceDeltaVerified": true
+    },
+    {
+      "batchId": "181c4058d813996f7b9e57f30d88211b17fa647c6a8883134675d926e6bef421",
+      "mint": "9CUmcPCfDPQ3hzEeL7wypLCu9iSDKKuq8yUADP2TvhRy",
+      "signature": "2bAS3ApiBkzqkLQYxxCfSkH3MdNqEAt4PfGmiUNMSUXK9vznv2DQMzj9CqvTjS791pSKjC62uBYTv2SgGDeNL7dW",
+      "slot": 528544279,
+      "costLamports": "3841750",
+      "payments": [
+        {
+          "id": "3b6a93db253e11df76c07994bcf22d281d93e5cfa2000b1fc33727d085c2b2ab",
+          "recipient": "DCE4RASQZrngfJ6Pxj88BjKE16gaSstCxqGbbV6uA1Vi",
+          "mint": "9CUmcPCfDPQ3hzEeL7wypLCu9iSDKKuq8yUADP2TvhRy",
+          "amountBaseUnits": "3770",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "3c88eb6766c51dcdd58c8acbbee4880c3a4d0759c56823eb8eed97c5db0a3988",
+          "recipient": "DJsypjeMYdtD5rqxNoa9frNAE1j62ddHMFJAcNdDPrP1",
+          "mint": "9CUmcPCfDPQ3hzEeL7wypLCu9iSDKKuq8yUADP2TvhRy",
+          "amountBaseUnits": "30057",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "845e4a1e630cb44a1998da7e31b491d1381d2090a8bb27d4982b5f04939dd67a",
+          "recipient": "GVUGmoGHJzZBXHBaA5ffTTzBm37aBzWUuqx6Ey2drtm5",
+          "mint": "9CUmcPCfDPQ3hzEeL7wypLCu9iSDKKuq8yUADP2TvhRy",
+          "amountBaseUnits": "30057",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "94d46a1029b4237be5ae8bf4dc98801494927828ef38c2126be13721a21e216f",
+          "recipient": "JBi5DiqdRD9s7BBybbK7rY7cnFdPbtYJXVnzKPdQZDpe",
+          "mint": "9CUmcPCfDPQ3hzEeL7wypLCu9iSDKKuq8yUADP2TvhRy",
+          "amountBaseUnits": "30057",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "d889d08542cefc02e7738f606b761767f800d648a02219b35fcd2c5ca8af6a81",
+          "recipient": "EKKUWqwbZKeq4hdth8kdYuHZBtvxDCu3kZahHATbba32",
+          "mint": "9CUmcPCfDPQ3hzEeL7wypLCu9iSDKKuq8yUADP2TvhRy",
+          "amountBaseUnits": "27344608",
+          "balanceDeltaVerified": true
+        }
+      ],
+      "balanceDeltaVerified": true
+    },
+    {
+      "batchId": "c3bfc824c17ff929a62659816434972008cd659cd098756cdd74254e0107c748",
+      "mint": "9CUmcPCfDPQ3hzEeL7wypLCu9iSDKKuq8yUADP2TvhRy",
+      "signature": "3urtHRJrv2tefZE9Ac7Tv1jrw3tBUDiLRjEZRefF5gB2D1oZcKSS3D4nRiFJbA3fGKBmW9h6yFsDLKDMGcHZMLcB",
+      "slot": 528544291,
+      "costLamports": "1539700",
+      "payments": [
+        {
+          "id": "dd0f2eff1ec3a0f2e1008bcd63dca23d86cfb6e20cfeddc6a599db9b3ea49771",
+          "recipient": "FS66AvRDAfSo3cpyQZgw37XhJx5bn6L5u6MhE4dvU9Sv",
+          "mint": "9CUmcPCfDPQ3hzEeL7wypLCu9iSDKKuq8yUADP2TvhRy",
+          "amountBaseUnits": "38479",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "e83763e9fd5de47249e8cb6a11cf208088da7cb51a375bf55562fa6d3db3410f",
+          "recipient": "ER7zhtSwfSu7B5Wb7uFwnWSZPLMmezmSXieY5JyLFzXC",
+          "mint": "9CUmcPCfDPQ3hzEeL7wypLCu9iSDKKuq8yUADP2TvhRy",
+          "amountBaseUnits": "2295128",
+          "balanceDeltaVerified": true
+        }
+      ],
+      "balanceDeltaVerified": true
+    },
+    {
+      "batchId": "063e3ff78c89f78a1bf7e4402885e921c50f16967ad055fc6539487de6d145cd",
+      "mint": "AMGDPboHyWbFRaXP6nzfugGmos7KJXb2McWWXA7VpJ5f",
+      "signature": "gQozgFe8ek9fm3Ltu5cRUix1j9E2Py3FTqoj881u5YhCMv7cnmk2rpjcwDwvhF8YuDbSAreLqpKFGBM5cvvDxvx",
+      "slot": 528544303,
+      "costLamports": "3841750",
+      "payments": [
+        {
+          "id": "2970bf402af8e4f08cdbe07be12afe8ec17275e39f0e2d4668794d51b5356923",
+          "recipient": "DCE4RASQZrngfJ6Pxj88BjKE16gaSstCxqGbbV6uA1Vi",
+          "mint": "AMGDPboHyWbFRaXP6nzfugGmos7KJXb2McWWXA7VpJ5f",
+          "amountBaseUnits": "3770",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "327b2b6d26f2f7c1ad94cc485d9369c9ff56f2e28536300914528a80bbcbd3b4",
+          "recipient": "JBi5DiqdRD9s7BBybbK7rY7cnFdPbtYJXVnzKPdQZDpe",
+          "mint": "AMGDPboHyWbFRaXP6nzfugGmos7KJXb2McWWXA7VpJ5f",
+          "amountBaseUnits": "30057",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "4f4bd55f23962c944e7ab897a1ff2f2ecfddd0031eea5eadcc709458eb46687f",
+          "recipient": "BTrfbZtvjpaYj26JHkxE1hiDta5ubDT42tfiSW4Peh4T",
+          "mint": "AMGDPboHyWbFRaXP6nzfugGmos7KJXb2McWWXA7VpJ5f",
+          "amountBaseUnits": "38392",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "6a850a7dff7229b4529a64eada2b95ffbb613e952ab5d3cf23a58ecec5fb8ef3",
+          "recipient": "D4HDwm1CMeGnyrXLqPTA2nbs6DxvfiHYZ3KYt1R15oYo",
+          "mint": "AMGDPboHyWbFRaXP6nzfugGmos7KJXb2McWWXA7VpJ5f",
+          "amountBaseUnits": "803116",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "b793ec3d6c2385a79a5b73836ff095bebbc9b82ede049a1cdcfdd53b3a17b0c1",
+          "recipient": "Bh6u9QVrpTMUBi5MuWY1JGuQ23wQGb7eGZp6tyANJr8j",
+          "mint": "AMGDPboHyWbFRaXP6nzfugGmos7KJXb2McWWXA7VpJ5f",
+          "amountBaseUnits": "30057",
+          "balanceDeltaVerified": true
+        }
+      ],
+      "balanceDeltaVerified": true
+    },
+    {
+      "batchId": "fae24a137cb9f49471306e19c32bade1e0a70e5bc8b11543644f0f48632f7855",
+      "mint": "AMGDPboHyWbFRaXP6nzfugGmos7KJXb2McWWXA7VpJ5f",
+      "signature": "5yAT7FP2AFSUhh6sMdrn4Tskt6EXshqQKpMafbdjLQfyLSFNY23xFnYEsJcFB1396yXsMDg5rvy8sKTTCxoWPYLa",
+      "slot": 528544314,
+      "costLamports": "3841750",
+      "payments": [
+        {
+          "id": "b9920d7b8d50157ffcd3e8a4fce43475796f07394ec9c77cfdf49cfca3b8e19a",
+          "recipient": "EKKUWqwbZKeq4hdth8kdYuHZBtvxDCu3kZahHATbba32",
+          "mint": "AMGDPboHyWbFRaXP6nzfugGmos7KJXb2McWWXA7VpJ5f",
+          "amountBaseUnits": "27344608",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "c4fd1677826165b515a054e546e5a7d3296bbe893bc3785b24b112e22f61c8b6",
+          "recipient": "GVUGmoGHJzZBXHBaA5ffTTzBm37aBzWUuqx6Ey2drtm5",
+          "mint": "AMGDPboHyWbFRaXP6nzfugGmos7KJXb2McWWXA7VpJ5f",
+          "amountBaseUnits": "30057",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "d4b5505cfb89e895b08465a03cd66ff63d48eaae339a8a0e08f9b3b8a7ba47a5",
+          "recipient": "FS66AvRDAfSo3cpyQZgw37XhJx5bn6L5u6MhE4dvU9Sv",
+          "mint": "AMGDPboHyWbFRaXP6nzfugGmos7KJXb2McWWXA7VpJ5f",
+          "amountBaseUnits": "38479",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "e283171d143af18e108dc30abd827fe245c11e80ec7744a965416d2afb835a2d",
+          "recipient": "DJsypjeMYdtD5rqxNoa9frNAE1j62ddHMFJAcNdDPrP1",
+          "mint": "AMGDPboHyWbFRaXP6nzfugGmos7KJXb2McWWXA7VpJ5f",
+          "amountBaseUnits": "30057",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "e6278ee409524f6d77f73ffa378e81c231818eb0729e8a41e695d3fd01db26c9",
+          "recipient": "ER7zhtSwfSu7B5Wb7uFwnWSZPLMmezmSXieY5JyLFzXC",
+          "mint": "AMGDPboHyWbFRaXP6nzfugGmos7KJXb2McWWXA7VpJ5f",
+          "amountBaseUnits": "2295128",
+          "balanceDeltaVerified": true
+        }
+      ],
+      "balanceDeltaVerified": true
+    },
+    {
+      "batchId": "f77d86cfaa11c6c7bea983832f4136da92b2c02cd8e3c3310ff78df9753a6ec8",
+      "mint": "AQHBrTj4GqCgJ9yid9SXAjYi4FCiGrjGJ3PmGeJEwMGK",
+      "signature": "3C9eAzzA4wCUuf4jkNQLkfdLtvoqVgzw94RP4wv2cVkXLZoGjEAMUPGrEeL7GNZCk42ew3ursVsfjyr9ycnUhhRe",
+      "slot": 528544326,
+      "costLamports": "3841750",
+      "payments": [
+        {
+          "id": "01cc0b772e4202caab1b9c8144cd6abcf5f76668a9155768ed67ffe5e82a82d2",
+          "recipient": "JBi5DiqdRD9s7BBybbK7rY7cnFdPbtYJXVnzKPdQZDpe",
+          "mint": "AQHBrTj4GqCgJ9yid9SXAjYi4FCiGrjGJ3PmGeJEwMGK",
+          "amountBaseUnits": "30057",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "07baf903cdef5a410a4f0aeceeec93a93a50fb34d4391c27cb09fb6c22da35dc",
+          "recipient": "FS66AvRDAfSo3cpyQZgw37XhJx5bn6L5u6MhE4dvU9Sv",
+          "mint": "AQHBrTj4GqCgJ9yid9SXAjYi4FCiGrjGJ3PmGeJEwMGK",
+          "amountBaseUnits": "38479",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "09febe1ccc8bcd690136c46d925afddf549747c9728dd3407f603ceca75fc67d",
+          "recipient": "GVUGmoGHJzZBXHBaA5ffTTzBm37aBzWUuqx6Ey2drtm5",
+          "mint": "AQHBrTj4GqCgJ9yid9SXAjYi4FCiGrjGJ3PmGeJEwMGK",
+          "amountBaseUnits": "30057",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "13c3ab38d953cb37c01b0732c6f954b7ba3194be26a4a96c0f9aa200064e058b",
+          "recipient": "Bh6u9QVrpTMUBi5MuWY1JGuQ23wQGb7eGZp6tyANJr8j",
+          "mint": "AQHBrTj4GqCgJ9yid9SXAjYi4FCiGrjGJ3PmGeJEwMGK",
+          "amountBaseUnits": "30057",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "270905830698e8b0eb4ed15108f528331badcfa8ef1f7e2e8a5d5c9d574bdb48",
+          "recipient": "D4HDwm1CMeGnyrXLqPTA2nbs6DxvfiHYZ3KYt1R15oYo",
+          "mint": "AQHBrTj4GqCgJ9yid9SXAjYi4FCiGrjGJ3PmGeJEwMGK",
+          "amountBaseUnits": "803116",
+          "balanceDeltaVerified": true
+        }
+      ],
+      "balanceDeltaVerified": true
+    },
+    {
+      "batchId": "f217bb78691a7109bfcf0ff1e53fcf41322115602b23b19735e2ccf46acc7775",
+      "mint": "AQHBrTj4GqCgJ9yid9SXAjYi4FCiGrjGJ3PmGeJEwMGK",
+      "signature": "2G7gsvLRrUjhxTwGogA78YVQwfsg6BoLAp8VMiKj8S9pQuh3YfXrh9JoxSUnqHpK2zcyEcQAMpQLRFqVfYHrnRyb",
+      "slot": 528544336,
+      "costLamports": "3841750",
+      "payments": [
+        {
+          "id": "2baab45ab21edcd5be2a7e3bb0ea3f53d4c42c7f1442f611996dd507af5ed236",
+          "recipient": "ER7zhtSwfSu7B5Wb7uFwnWSZPLMmezmSXieY5JyLFzXC",
+          "mint": "AQHBrTj4GqCgJ9yid9SXAjYi4FCiGrjGJ3PmGeJEwMGK",
+          "amountBaseUnits": "2295128",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "57670b34bd5dc5191c8cdccd2c85b25e34bcd857a5b4e2a42c488a57dfbb583a",
+          "recipient": "DCE4RASQZrngfJ6Pxj88BjKE16gaSstCxqGbbV6uA1Vi",
+          "mint": "AQHBrTj4GqCgJ9yid9SXAjYi4FCiGrjGJ3PmGeJEwMGK",
+          "amountBaseUnits": "3770",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "abd139a05f658429f7809f6bf88eaba03d96bfea58e4b6e35899e08e78117ca7",
+          "recipient": "BTrfbZtvjpaYj26JHkxE1hiDta5ubDT42tfiSW4Peh4T",
+          "mint": "AQHBrTj4GqCgJ9yid9SXAjYi4FCiGrjGJ3PmGeJEwMGK",
+          "amountBaseUnits": "38392",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "bdefe815f3f8e5196b982ae5c8cf0a52f8704d7f5a4acbd6a6a68a03405f553f",
+          "recipient": "EKKUWqwbZKeq4hdth8kdYuHZBtvxDCu3kZahHATbba32",
+          "mint": "AQHBrTj4GqCgJ9yid9SXAjYi4FCiGrjGJ3PmGeJEwMGK",
+          "amountBaseUnits": "27344608",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "de9b240ed82f5a07e31afd011feac82f3e54a2afe942aa22c3a08e2df943ae11",
+          "recipient": "DJsypjeMYdtD5rqxNoa9frNAE1j62ddHMFJAcNdDPrP1",
+          "mint": "AQHBrTj4GqCgJ9yid9SXAjYi4FCiGrjGJ3PmGeJEwMGK",
+          "amountBaseUnits": "30057",
+          "balanceDeltaVerified": true
+        }
+      ],
+      "balanceDeltaVerified": true
+    },
+    {
+      "batchId": "434d3c7a0a5a05e1afda813df9d2f531de041da6482b4f2362b4447c925ef6c7",
+      "mint": "BRMnhNCP4VpvrCnoqrtrD3gVnu14CqKH6F2Mudm7SSUP",
+      "signature": "3AK9wiYs548gAWK3GUvJSyNSPN92VcvEJ4eWX78ZKtAs9mbDSFoATa5dPhKAxXkXH7pA5Tqs1U5nSc4GvZHiUNfv",
+      "slot": 528544348,
+      "costLamports": "3074400",
+      "payments": [
+        {
+          "id": "072db492b07ee971397346fb0449622d8f5cd48cf0cb5e054da126378630193f",
+          "recipient": "GVUGmoGHJzZBXHBaA5ffTTzBm37aBzWUuqx6Ey2drtm5",
+          "mint": "BRMnhNCP4VpvrCnoqrtrD3gVnu14CqKH6F2Mudm7SSUP",
+          "amountBaseUnits": "30057",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "1e40816016eb4a144ebac4c8213874cc5b1cb93ec1ebc5ee32118d767c1288e3",
+          "recipient": "Axdu37aZGr5pvXkHFdVpxg92oeJovcLJy7QR2TuGCbgQ",
+          "mint": "BRMnhNCP4VpvrCnoqrtrD3gVnu14CqKH6F2Mudm7SSUP",
+          "amountBaseUnits": "76353",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "3615c94af877034528315fd77a850085466f7b10197fcc60efaca9e750a39ab9",
+          "recipient": "9Vei31sPasy9nDrEZWCAhXtKXD1Y9cv6vASL5VKQbMW1",
+          "mint": "BRMnhNCP4VpvrCnoqrtrD3gVnu14CqKH6F2Mudm7SSUP",
+          "amountBaseUnits": "30057",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "36c8ba20ea32ccd01f32772bbd7c9fd99365ccb8a22f0003f73efc6baa908fdd",
+          "recipient": "B2Ns79FNQBseayg77fT7CvxQYs2NJ3DJBR3R1nDbwk3n",
+          "mint": "BRMnhNCP4VpvrCnoqrtrD3gVnu14CqKH6F2Mudm7SSUP",
+          "amountBaseUnits": "29998997423861",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "41eebc89c5ffb2af1be7339d08adae530f994cd604cb05e41f8444d3c090dbdd",
+          "recipient": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+          "mint": "BRMnhNCP4VpvrCnoqrtrD3gVnu14CqKH6F2Mudm7SSUP",
+          "amountBaseUnits": "906319661",
+          "balanceDeltaVerified": true
+        }
+      ],
+      "balanceDeltaVerified": true
+    },
+    {
+      "batchId": "4233957619d3e896d606f5f787f3bc2c452c112e78ce6ae89593668ccc928f20",
+      "mint": "BRMnhNCP4VpvrCnoqrtrD3gVnu14CqKH6F2Mudm7SSUP",
+      "signature": "BqZPMLtWrkF1fnAQJe55DZzM3J2bNH2oTrMQAVXV2bkVLfhEroNHanyxJ9b3BGaET5pd19PNXj2XTaXWT6enHnR",
+      "slot": 528544360,
+      "costLamports": "3841750",
+      "payments": [
+        {
+          "id": "44bc86aa0abb7b1f402ec56fc75cea94b2d9369f4bfde815cf19789d92319078",
+          "recipient": "9P54pE9M5GuoaGc1o2A4WcoANsXKadtr2DVYCv6XJ7gM",
+          "mint": "BRMnhNCP4VpvrCnoqrtrD3gVnu14CqKH6F2Mudm7SSUP",
+          "amountBaseUnits": "29671277",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "4aa590a1a74225cc826585737c3b1fb9bdd25721cad93498fd483b92214ffa2d",
+          "recipient": "FS66AvRDAfSo3cpyQZgw37XhJx5bn6L5u6MhE4dvU9Sv",
+          "mint": "BRMnhNCP4VpvrCnoqrtrD3gVnu14CqKH6F2Mudm7SSUP",
+          "amountBaseUnits": "38479",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "4c369789f3b3757d31d7d8c8bb18165e34584378c0c68f7c3c0191e7f1fddefc",
+          "recipient": "JBi5DiqdRD9s7BBybbK7rY7cnFdPbtYJXVnzKPdQZDpe",
+          "mint": "BRMnhNCP4VpvrCnoqrtrD3gVnu14CqKH6F2Mudm7SSUP",
+          "amountBaseUnits": "30057",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "54039e26a9e4ad69be541259d81422f47a5006a25da069198bc4370722f692c7",
+          "recipient": "BTrfbZtvjpaYj26JHkxE1hiDta5ubDT42tfiSW4Peh4T",
+          "mint": "BRMnhNCP4VpvrCnoqrtrD3gVnu14CqKH6F2Mudm7SSUP",
+          "amountBaseUnits": "38392",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "6e604cda70162b240ef8cc89eb9e695b20080319a21c580e52aaa8a99260b1c3",
+          "recipient": "4LjUyGdY5UfeuqxKN2ELgxiY5AsxfFVpMh4QdF4xNRfM",
+          "mint": "BRMnhNCP4VpvrCnoqrtrD3gVnu14CqKH6F2Mudm7SSUP",
+          "amountBaseUnits": "30057",
+          "balanceDeltaVerified": true
+        }
+      ],
+      "balanceDeltaVerified": true
+    },
+    {
+      "batchId": "7213850c07cc23a551c7c011780b993ea0fbab9ebb6ff32d4f7804604c5f80d7",
+      "mint": "BRMnhNCP4VpvrCnoqrtrD3gVnu14CqKH6F2Mudm7SSUP",
+      "signature": "5pkYeQrkoqPk4j4WzdsmpqMKmLK2LS1iBBeF4pdQQfpHGGHpojNsjEnLVRburdtWYxizryFhWDWXUoYa7S2KbwYX",
+      "slot": 528544368,
+      "costLamports": "3841750",
+      "payments": [
+        {
+          "id": "7476e9aa482e0153e16036ceebb7deefeb20ce073625c5cc889902e08423e677",
+          "recipient": "9wFEV3bLscLqvXVYwXMyF5CaniccndLi4fGivSCuYs3R",
+          "mint": "BRMnhNCP4VpvrCnoqrtrD3gVnu14CqKH6F2Mudm7SSUP",
+          "amountBaseUnits": "4714750",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "7536b8bc04bbc14740cbfdf770cca78b5c52b6c6592c4aa4b633b16fcd7e3951",
+          "recipient": "DCE4RASQZrngfJ6Pxj88BjKE16gaSstCxqGbbV6uA1Vi",
+          "mint": "BRMnhNCP4VpvrCnoqrtrD3gVnu14CqKH6F2Mudm7SSUP",
+          "amountBaseUnits": "3770",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "7720c0aaa42816eb0ab57737d3bdb5b546407f9a2b62504180773d3fae1872d3",
+          "recipient": "4E3f4TENEH5mvFpT6vAhXHiTEkJGgU9k7b7fZYhthx7C",
+          "mint": "BRMnhNCP4VpvrCnoqrtrD3gVnu14CqKH6F2Mudm7SSUP",
+          "amountBaseUnits": "3769",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "7b68ff44a6099d9f2b11badfe9701ffb18c15a86e8950961f1c2642807295a85",
+          "recipient": "2g3UKQwFvdKeHcPTzZLWc8tVXKD1ejh4PLs9Kghgpzjj",
+          "mint": "BRMnhNCP4VpvrCnoqrtrD3gVnu14CqKH6F2Mudm7SSUP",
+          "amountBaseUnits": "38047",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "8a6461904cd7f68f2dd86cb86927f68308084989e0a943399f0d1ee4bf4d3706",
+          "recipient": "DJsypjeMYdtD5rqxNoa9frNAE1j62ddHMFJAcNdDPrP1",
+          "mint": "BRMnhNCP4VpvrCnoqrtrD3gVnu14CqKH6F2Mudm7SSUP",
+          "amountBaseUnits": "30057",
+          "balanceDeltaVerified": true
+        }
+      ],
+      "balanceDeltaVerified": true
+    },
+    {
+      "batchId": "9f11df527540b63a272256211d573c6f5a9b01d595a26f047ed4cc17aacf3694",
+      "mint": "BRMnhNCP4VpvrCnoqrtrD3gVnu14CqKH6F2Mudm7SSUP",
+      "signature": "4qfP6T2ZjnxcxwyAeMHG3rroRrT4t1Lb9h83uSAKDntA5gyU2uSLNqW9BSuP4eNsQ8eg6vLaBQCRGeFEq2HfK6q8",
+      "slot": 528544380,
+      "costLamports": "3841750",
+      "payments": [
+        {
+          "id": "8d40d8cee0aafa2a2a73c1f495097a47c48b022721984277e7561ec65ee02153",
+          "recipient": "2HwjRn8f8Lq8Bq2ZMWcxkHG1zxCNf3EBPh44nB35xC6x",
+          "mint": "BRMnhNCP4VpvrCnoqrtrD3gVnu14CqKH6F2Mudm7SSUP",
+          "amountBaseUnits": "37918",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "9cac3e1777adc70f6f130dd0ef54679b38a5607404a1f361567ba7aec6e4af22",
+          "recipient": "EKKUWqwbZKeq4hdth8kdYuHZBtvxDCu3kZahHATbba32",
+          "mint": "BRMnhNCP4VpvrCnoqrtrD3gVnu14CqKH6F2Mudm7SSUP",
+          "amountBaseUnits": "27345105",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "9f50704eb8279dac6516f5bf9c49f5ab3473b3f246f09cf4744e290269e57ba6",
+          "recipient": "79oKAox6tMdDDVanxpg4fbjVbGgkVwkfJqBqskfuPNii",
+          "mint": "BRMnhNCP4VpvrCnoqrtrD3gVnu14CqKH6F2Mudm7SSUP",
+          "amountBaseUnits": "38570",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "a606f6d835286e33eb5b1f2048124a0bdfbcbd958cfa2ddd99e6ba72abd373af",
+          "recipient": "4yRRW1ikd1JaSzZFCngnx2ChuUHu1FRdRCTS6m5NN42v",
+          "mint": "BRMnhNCP4VpvrCnoqrtrD3gVnu14CqKH6F2Mudm7SSUP",
+          "amountBaseUnits": "30057063",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "ad1788038df37f5e1a58fd87ecaa886bb10b934a41bafa9aec56e3561df65956",
+          "recipient": "D4HDwm1CMeGnyrXLqPTA2nbs6DxvfiHYZ3KYt1R15oYo",
+          "mint": "BRMnhNCP4VpvrCnoqrtrD3gVnu14CqKH6F2Mudm7SSUP",
+          "amountBaseUnits": "803116",
+          "balanceDeltaVerified": true
+        }
+      ],
+      "balanceDeltaVerified": true
+    },
+    {
+      "batchId": "dc5fc7e8747dab23158d1b0216e76736880731b2c31e2742bbc9ca3581cfc9d8",
+      "mint": "BRMnhNCP4VpvrCnoqrtrD3gVnu14CqKH6F2Mudm7SSUP",
+      "signature": "2M3qrTE4FGdXxeCpPHrkHxZfLM9Fiw4PsgvnFzv2ErQqsi5ujNWdknohX86T8iUDEHCNQaD2bZkuyoy7TskzZbQW",
+      "slot": 528544391,
+      "costLamports": "3841750",
+      "payments": [
+        {
+          "id": "b4ecfc258f2ca6bdd4c0dd9d6bac27920c22f40817dcec215e5036fb8bf46cbf",
+          "recipient": "819BNbh8j8RCWvTHY7712PnvFzyCz5N1pJ9SN4EjfkEh",
+          "mint": "BRMnhNCP4VpvrCnoqrtrD3gVnu14CqKH6F2Mudm7SSUP",
+          "amountBaseUnits": "37834",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "b9fd24cc90a683c6ff04947b7eff5114db4b443ab5c26426b9e58b2c53deb228",
+          "recipient": "Bh6u9QVrpTMUBi5MuWY1JGuQ23wQGb7eGZp6tyANJr8j",
+          "mint": "BRMnhNCP4VpvrCnoqrtrD3gVnu14CqKH6F2Mudm7SSUP",
+          "amountBaseUnits": "30057",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "d26150c5778193a9bcfbc9d5785e81090e9561929d5c1b5922afbfb7a212f7c2",
+          "recipient": "3xp4upujxb9EYJKJh27xs27Nzp1p58788pA2QUEbH5mi",
+          "mint": "BRMnhNCP4VpvrCnoqrtrD3gVnu14CqKH6F2Mudm7SSUP",
+          "amountBaseUnits": "800501",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "ebee4b96361de83ecddaae5cbdc22b8b201ab6d724c2a15c76c0c3a4639619b9",
+          "recipient": "5HoH69mdBeqXQGdVLvh5Sxi63obSmsQzp5vTYBeDUCHk",
+          "mint": "BRMnhNCP4VpvrCnoqrtrD3gVnu14CqKH6F2Mudm7SSUP",
+          "amountBaseUnits": "37749",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "ec7f9a13a4b4773fa38d2d650625891e79df472c9c1d19b4f78a8bc2016cf042",
+          "recipient": "ER7zhtSwfSu7B5Wb7uFwnWSZPLMmezmSXieY5JyLFzXC",
+          "mint": "BRMnhNCP4VpvrCnoqrtrD3gVnu14CqKH6F2Mudm7SSUP",
+          "amountBaseUnits": "2295128",
+          "balanceDeltaVerified": true
+        }
+      ],
+      "balanceDeltaVerified": true
+    },
+    {
+      "batchId": "9f691e1ef5a0f8051b34387b70177dae553d7376806c33f2d071a03e29beabff",
+      "mint": "BRMnhNCP4VpvrCnoqrtrD3gVnu14CqKH6F2Mudm7SSUP",
+      "signature": "2skMzGNAjp4gH4bQcy1KzK3w1jvidwAm1qJds7NaFitbgwL3bt7F6rW1RHSKgri8qT6Cn229zscUaxEzfQJYm3MC",
+      "slot": 528544403,
+      "costLamports": "772350",
+      "payments": [
+        {
+          "id": "f8d35b650696bd1911d907c7518eb2799de4a7a5ae6066dae41f371d968e3193",
+          "recipient": "8cZRytZMFaeuBqEyNtcFA1mhtb3j16QcoGRJ7QVuYaHx",
+          "mint": "BRMnhNCP4VpvrCnoqrtrD3gVnu14CqKH6F2Mudm7SSUP",
+          "amountBaseUnits": "38306",
+          "balanceDeltaVerified": true
+        }
+      ],
+      "balanceDeltaVerified": true
+    },
+    {
+      "batchId": "13c41cd4fa9c30687771fa7cf7f6db825605913e3d62285f1df38a33fe357500",
+      "mint": "GbtqUpnu3KVkY3pbN8YvNNVinbhEUZsd6nR6E6Ubn74n",
+      "signature": "6136Me6ikwupHRS4cxwjx1WpSWwaGu7QXWrhozfvf1ADFsYzyLaySC3ZQAoo7gPigXbk5MfpJRW2oHmjbuyNkDnb",
+      "slot": 528544413,
+      "costLamports": "3841750",
+      "payments": [
+        {
+          "id": "05296a0465fee50c1b79c8b24706e4ff2b15269c4524bc6941c41d85effbb783",
+          "recipient": "JBi5DiqdRD9s7BBybbK7rY7cnFdPbtYJXVnzKPdQZDpe",
+          "mint": "GbtqUpnu3KVkY3pbN8YvNNVinbhEUZsd6nR6E6Ubn74n",
+          "amountBaseUnits": "30057",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "249e59de4ae5f387959fe1ff9fdd753be51c6e9b15ca2256e73e13893983c0ab",
+          "recipient": "BTrfbZtvjpaYj26JHkxE1hiDta5ubDT42tfiSW4Peh4T",
+          "mint": "GbtqUpnu3KVkY3pbN8YvNNVinbhEUZsd6nR6E6Ubn74n",
+          "amountBaseUnits": "38392",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "2c022de2f087dfda07af44f40dea5b67e6b2fe2fee3fed440d3bc5b7ddca2cef",
+          "recipient": "D4HDwm1CMeGnyrXLqPTA2nbs6DxvfiHYZ3KYt1R15oYo",
+          "mint": "GbtqUpnu3KVkY3pbN8YvNNVinbhEUZsd6nR6E6Ubn74n",
+          "amountBaseUnits": "803116",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "487ec668544374eff65dea34de966b5b6a5447851a5d0bdd834870591c70a212",
+          "recipient": "Bh6u9QVrpTMUBi5MuWY1JGuQ23wQGb7eGZp6tyANJr8j",
+          "mint": "GbtqUpnu3KVkY3pbN8YvNNVinbhEUZsd6nR6E6Ubn74n",
+          "amountBaseUnits": "30057",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "56176bcd9d6e7832d493e8f422cf61d3df56d80623a4f0eaa3556c70740e197e",
+          "recipient": "DJsypjeMYdtD5rqxNoa9frNAE1j62ddHMFJAcNdDPrP1",
+          "mint": "GbtqUpnu3KVkY3pbN8YvNNVinbhEUZsd6nR6E6Ubn74n",
+          "amountBaseUnits": "30057",
+          "balanceDeltaVerified": true
+        }
+      ],
+      "balanceDeltaVerified": true
+    },
+    {
+      "batchId": "dac075f63f2e60f6f5cdafc45dc0a5859f19456bd12785ab5466662209e4b207",
+      "mint": "GbtqUpnu3KVkY3pbN8YvNNVinbhEUZsd6nR6E6Ubn74n",
+      "signature": "4efv2S8uYUEDMSiqv8B5DH97zHvJCSaJkc6PPPeZYHKWWqH3J1vQqtegsr7xFBf99CkdYQBUEfL4ys5nXTXnBkdz",
+      "slot": 528544425,
+      "costLamports": "3841750",
+      "payments": [
+        {
+          "id": "6dbbaf4627802201c5082e33043d435274d0f5de782883e3c0b4fb8692e9f937",
+          "recipient": "Axdu37aZGr5pvXkHFdVpxg92oeJovcLJy7QR2TuGCbgQ",
+          "mint": "GbtqUpnu3KVkY3pbN8YvNNVinbhEUZsd6nR6E6Ubn74n",
+          "amountBaseUnits": "76353",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "9399907cf3d7694e3493a321c06bdcb6c6c1e16f9a7f0a9640c5685d354f5ced",
+          "recipient": "FS66AvRDAfSo3cpyQZgw37XhJx5bn6L5u6MhE4dvU9Sv",
+          "mint": "GbtqUpnu3KVkY3pbN8YvNNVinbhEUZsd6nR6E6Ubn74n",
+          "amountBaseUnits": "38479",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "ab60bff7203045f30ab6c7aaa5ead699f9c7715f853db3592473e892c1931f7f",
+          "recipient": "ER7zhtSwfSu7B5Wb7uFwnWSZPLMmezmSXieY5JyLFzXC",
+          "mint": "GbtqUpnu3KVkY3pbN8YvNNVinbhEUZsd6nR6E6Ubn74n",
+          "amountBaseUnits": "2295128",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "b6f62cb28b93f4e65d774268d421dab0a0c34408fa82be8c09eb22c46cf494d9",
+          "recipient": "DCE4RASQZrngfJ6Pxj88BjKE16gaSstCxqGbbV6uA1Vi",
+          "mint": "GbtqUpnu3KVkY3pbN8YvNNVinbhEUZsd6nR6E6Ubn74n",
+          "amountBaseUnits": "3770",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "cc584bdae3002614e9e9c9cea7828f64b5822b1de26b38fe4dc66542bf6335a0",
+          "recipient": "EKKUWqwbZKeq4hdth8kdYuHZBtvxDCu3kZahHATbba32",
+          "mint": "GbtqUpnu3KVkY3pbN8YvNNVinbhEUZsd6nR6E6Ubn74n",
+          "amountBaseUnits": "27344608",
+          "balanceDeltaVerified": true
+        }
+      ],
+      "balanceDeltaVerified": true
+    },
+    {
+      "batchId": "24e8af77abe01f2418e4f98c47b1a77412d531c17133954cdf8dfa6450d4f655",
+      "mint": "GbtqUpnu3KVkY3pbN8YvNNVinbhEUZsd6nR6E6Ubn74n",
+      "signature": "4SVaRc2hUwZHPFgujrC6tSMZnMthL336VeyjjrxsG5uti5sg8ARr1HZV8Eircv2fgPgpAn5HtX7ioeEvhrfJQTpE",
+      "slot": 528544437,
+      "costLamports": "1539700",
+      "payments": [
+        {
+          "id": "f41d88bdb8a6b085fc1d1177f70d964fe9562e65075a69b679c6fe9391f743be",
+          "recipient": "B2Ns79FNQBseayg77fT7CvxQYs2NJ3DJBR3R1nDbwk3n",
+          "mint": "GbtqUpnu3KVkY3pbN8YvNNVinbhEUZsd6nR6E6Ubn74n",
+          "amountBaseUnits": "29998997424358",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "f56840dad6803d42209654f622a3b7ba51f3521576560328abb9995c68237f13",
+          "recipient": "GVUGmoGHJzZBXHBaA5ffTTzBm37aBzWUuqx6Ey2drtm5",
+          "mint": "GbtqUpnu3KVkY3pbN8YvNNVinbhEUZsd6nR6E6Ubn74n",
+          "amountBaseUnits": "30057",
+          "balanceDeltaVerified": true
+        }
+      ],
+      "balanceDeltaVerified": true
+    },
+    {
+      "batchId": "f2cdd2746b5f846e2736bbc2fd735987ae8a67474cdf7a6c73dd2fbbbe65990e",
+      "mint": "J4M4k3ujkdnAHLp9BkHyS6ELPRrZATvy3Hik4YuYc4Dx",
+      "signature": "3nJFCAPTt68EJ5yADmvX4xckj1yFMy99dVtSLc4SDf4kzYQuGHA7aeZWccAkwsDcEjRePNvSbHjbooA73LK5cema",
+      "slot": 528544448,
+      "costLamports": "3841750",
+      "payments": [
+        {
+          "id": "2ff897c162b6b224ad5de6de5e8926b01c3f0a7f5845cf919576a9c0792546e6",
+          "recipient": "DJsypjeMYdtD5rqxNoa9frNAE1j62ddHMFJAcNdDPrP1",
+          "mint": "J4M4k3ujkdnAHLp9BkHyS6ELPRrZATvy3Hik4YuYc4Dx",
+          "amountBaseUnits": "30057",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "3650bfc0e6265fcc07a5273143ec2d63297a0f4068afe7a638a6be722fab85b0",
+          "recipient": "GVUGmoGHJzZBXHBaA5ffTTzBm37aBzWUuqx6Ey2drtm5",
+          "mint": "J4M4k3ujkdnAHLp9BkHyS6ELPRrZATvy3Hik4YuYc4Dx",
+          "amountBaseUnits": "30057",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "3a9f5aa00da1e32d041f73264f54711491f4c46af817dc41dc2325d7841dfae4",
+          "recipient": "DCE4RASQZrngfJ6Pxj88BjKE16gaSstCxqGbbV6uA1Vi",
+          "mint": "J4M4k3ujkdnAHLp9BkHyS6ELPRrZATvy3Hik4YuYc4Dx",
+          "amountBaseUnits": "3770",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "3df94f6e43dca25b21c55bf35cb279b5fd6103e717493b656101040402058e67",
+          "recipient": "ER7zhtSwfSu7B5Wb7uFwnWSZPLMmezmSXieY5JyLFzXC",
+          "mint": "J4M4k3ujkdnAHLp9BkHyS6ELPRrZATvy3Hik4YuYc4Dx",
+          "amountBaseUnits": "2295128",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "52c1897f78cdb6ecf1c983276a4d8f8830939845c429836daf4bef2decfd2155",
+          "recipient": "D4HDwm1CMeGnyrXLqPTA2nbs6DxvfiHYZ3KYt1R15oYo",
+          "mint": "J4M4k3ujkdnAHLp9BkHyS6ELPRrZATvy3Hik4YuYc4Dx",
+          "amountBaseUnits": "803116",
+          "balanceDeltaVerified": true
+        }
+      ],
+      "balanceDeltaVerified": true
+    },
+    {
+      "batchId": "2ef94394b47596dea8d9d304dc67b3835f4a76261b441234570744cd8e838f8c",
+      "mint": "J4M4k3ujkdnAHLp9BkHyS6ELPRrZATvy3Hik4YuYc4Dx",
+      "signature": "QarYHcbivmAHcx1r53VqyiM2ncw6tyRr7yneGtso23e6eNAN5mDkji8qTYTMkTMfuTbfHDWqn8DRV6wLdoJtp1c",
+      "slot": 528544460,
+      "costLamports": "2307050",
+      "payments": [
+        {
+          "id": "b1ae8520747bbe62e9ade637903f05b7164d9f12b94c8433d1277134c2eb79a4",
+          "recipient": "EKKUWqwbZKeq4hdth8kdYuHZBtvxDCu3kZahHATbba32",
+          "mint": "J4M4k3ujkdnAHLp9BkHyS6ELPRrZATvy3Hik4YuYc4Dx",
+          "amountBaseUnits": "27344608",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "c1d3edd22231280978e2649b4c633dc8359e7ee380564c4542ed3b0eeb8326f5",
+          "recipient": "JBi5DiqdRD9s7BBybbK7rY7cnFdPbtYJXVnzKPdQZDpe",
+          "mint": "J4M4k3ujkdnAHLp9BkHyS6ELPRrZATvy3Hik4YuYc4Dx",
+          "amountBaseUnits": "30057",
+          "balanceDeltaVerified": true
+        },
+        {
+          "id": "cf4dcab40950174993c7cb20ca85d95a39a4dc93bc4d0af645402e5334c2056b",
+          "recipient": "FS66AvRDAfSo3cpyQZgw37XhJx5bn6L5u6MhE4dvU9Sv",
+          "mint": "J4M4k3ujkdnAHLp9BkHyS6ELPRrZATvy3Hik4YuYc4Dx",
+          "amountBaseUnits": "38479",
+          "balanceDeltaVerified": true
+        }
+      ],
+      "balanceDeltaVerified": true
+    },
+    {
+      "batchId": "1ebbba7098bbd913ea0078c10ce5eca5a330f30d274f07cdd764eafa64717827",
+      "mint": "LB6rNw4sDAvb8CqbSywzncMWudNz4p3bYVjcmHEQx6N",
+      "signature": "5V3oXEFXwUaZVyZGAJsJQCoA8ERcqEthY3yaV4gtCcS7DNybrWqYiY9CveSx3EV8nNeMTbPgdfDbDBdx2rtYct93",
+      "slot": 528544472,
+      "costLamports": "772350",
+      "payments": [
+        {
+          "id": "7543b46b8044cb5fba8302abe99b3c588e6fca8f5e2fd667728bb5e2240d658f",
+          "recipient": "5HoH69mdBeqXQGdVLvh5Sxi63obSmsQzp5vTYBeDUCHk",
+          "mint": "LB6rNw4sDAvb8CqbSywzncMWudNz4p3bYVjcmHEQx6N",
+          "amountBaseUnits": "37749",
+          "balanceDeltaVerified": true
+        }
+      ],
+      "balanceDeltaVerified": true
+    }
+  ],
+  "executorRevision": "b1535209a5a6e3afbb6301b8a4ff56e33601697d",
+  "executorFileHashes": {
+    "community-compensation.mjs": "378a8bc7ee7864abb35832322c883c2670808d06095ee90322797adbc96bdb65",
+    "execute-devnet-community-compensation.mjs": "fa8f0d3f3f625220af04ef9ca8f87061afade9454e5a2682fd4488c7bf91a1d7",
+    "plan.json": "cae9de267dc98679ab88de82448ed99356871f9fd67b2a32e02813c83fd4fd83"
+  },
+  "mainnetContainersUnchanged": 7,
+  "globalOriginalAllocationReservations": 126,
+  "resume": {
+    "priorFinalizedBatches": 4,
+    "priorSignaturesPreserved": true,
+    "newSignatureForPreviouslyPaidBatch": false
+  },
+  "verificationScope": "Each exact approved signed message, finalized status, source token debit, every recipient token credit and actual SOL cost independently re-read; original claims remain expired and distinct."
+}

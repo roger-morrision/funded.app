@@ -48,34 +48,32 @@
     "DNET01 serialized historical price reads, bounded 429 retries, shared queue/transport/body cancellation deadline"
   ],
   "liveGates": [
-    "204 expired historical airdrop allocations: separate compensation decision and original archive review for three unopened drops",
-    "Genuine X authenticated repeat: original receiving-wallet session required"
+    "78 original allocations in three unopened drops require accepted historical evidence and separate compensation approval; no authorization to spend remaining reserves",
+    "Genuine paid-X authenticated POST replay not exercised; authenticated existing receipt UI verified"
   ],
   "historicalRecovery": {
-    "status": "decision-and-original-evidence-review-required",
-    "missingAllocations": 204,
-    "proposal": "docs/evidence/devnet-community-recovery-proposal-2026-12-02.json",
-    "executionAuthorized": false,
+    "status": "126-compensated-78-uncompensated",
+    "originalMissingAllocations": 204,
+    "compensatedAllocations": 126,
+    "remainingAllocations": 78,
     "originalDeadlinesPreserved": true,
-    "verifiedOriginalRootAllocations": 126,
-    "unanchoredAllocations": 78,
-    "compensationPreview": "docs/evidence/devnet-community-compensation-preview-2026-12-02.json",
-    "unsignedBatchesSimulated": 31,
-    "estimatedSolCostLamports": "94539050",
-    "proposedSolCostLimitLamports": "100000000",
-    "funding": "Returned original reserves in canonical app-owner ATAs; no token shortfall",
-    "approvalStatus": "approved-for-126-verified-allocations-only",
     "compensationAuthorization": {
       "allocations": 126,
       "planHash": "85d31491d5f99b027542d7cb6d1c4ef6b54d055428885dc5106103c3a7d4b0a4",
       "costLimitLamports": "100000000",
       "source": "Returned original reserves",
       "scope": "User approved the exact simulated compensation preview; 78 unanchored allocations excluded"
-    }
+    },
+    "compensationEvidence": "docs/evidence/devnet-community-compensation-finalized-2026-12-02.json",
+    "actualSolCostLamports": "94539050",
+    "remainingExecutionAuthorized": false
   },
   "genuineXReplay": {
-    "status": "original-receiving-wallet-session-required",
-    "wallet": "CZSLsFEzBCEDtdh17s9UfUKpupD6u5BMxQex8aKJdHu6"
+    "status": "authenticated-ui-receipt-verified-live-post-repeat-unexercised",
+    "account": "JohnTrand83",
+    "wallet": "CZSLsFEzBCEDtdh17s9UfUKpupD6u5BMxQex8aKJdHu6",
+    "verifiedPaidLamports": "202878",
+    "reason": "Existing UI does not expose paid-claim POST replay: paid rows cannot be selected and Claim is disabled. Refresh repeats authenticated GETs only. Wallet sign-in alone cannot complete this specific POST test."
   },
   "reconciliation": {
     "artifact": "docs/evidence/devnet-sol-vault-reconciliation-2026-12-02.json",
@@ -333,5 +331,18 @@
     },
     "originalQaAssignmentsRetained": true,
     "qaConflictStatus": "reconciliation-required"
+  },
+  "compensationExecution": {
+    "status": "finalized-and-independently-reverified",
+    "allocations": 126,
+    "transactions": 31,
+    "spentLamports": "94539050",
+    "costLimitLamports": "100000000",
+    "executorRevision": "b1535209a5a6e3afbb6301b8a4ff56e33601697d",
+    "securityGate": {
+      "passed": 520,
+      "required": 496
+    },
+    "independentReview": "No remaining actionable P1/P2 after original-drop layout and journal-parent durability fixes"
   }
 }
