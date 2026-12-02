@@ -64,7 +64,14 @@
     "estimatedSolCostLamports": "94539050",
     "proposedSolCostLimitLamports": "100000000",
     "funding": "Returned original reserves in canonical app-owner ATAs; no token shortfall",
-    "approvalStatus": "pending"
+    "approvalStatus": "approved-for-126-verified-allocations-only",
+    "compensationAuthorization": {
+      "allocations": 126,
+      "planHash": "85d31491d5f99b027542d7cb6d1c4ef6b54d055428885dc5106103c3a7d4b0a4",
+      "costLimitLamports": "100000000",
+      "source": "Returned original reserves",
+      "scope": "User approved the exact simulated compensation preview; 78 unanchored allocations excluded"
+    }
   },
   "genuineXReplay": {
     "status": "original-receiving-wallet-session-required",

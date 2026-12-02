@@ -852,6 +852,31 @@
         "historical price cancellation interrupts rate-limit backoff without another request",
         "429 recovery cannot accept a Pyth update whose signature is not finalized"
       ]
+    },
+    {
+      "path": "tests/security/community-compensation.test.mjs",
+      "requiredTests": [
+        "compensation plan rejects changed recipient amounts and duplicate original allocation IDs",
+        "compensation plan rejects changed source ownership and wrong batch identities",
+        "compensation budget reserves the whole next batch before signing",
+        "compensation journals signed bytes before broadcast and finalized proof before paid",
+        "failed signed-journal persistence prevents every broadcast",
+        "ambiguous broadcast recovers the exact saved signature without preparing or signing again",
+        "unavailable finality leaves the exact signed attempt pending and stops execution",
+        "a saved finalized batch is reverified and never rebroadcast or resigned",
+        "an incomplete signed journal cannot authorize a fresh transaction",
+        "compensation proof requires exact signed message, signature and recipient/source token deltas",
+        "compensation proof rejects failed transactions, missing source balances and unexplained missing recipient pre-state"
+      ]
+    },
+    {
+      "path": "tests/security/community-compensation-runner.test.mjs",
+      "requiredTests": [
+        "compensation recovery accepts only the exact approved instructions and cryptographic saved signature",
+        "compensation builder rejects changed source ATA and destination ownership before signing",
+        "durable compensation journal and original-payment reservations survive reload and reject another plan",
+        "closed original drop uses frozen authority mint and app-owner offsets and full PDA seeds"
+      ]
     }
   ]
 }
