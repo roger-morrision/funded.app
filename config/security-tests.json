@@ -642,7 +642,8 @@
         "Phantom rejects reusable sessions, wrong signer, stale/future time, chain, cluster and origin",
         "expired combined challenge never issues a session",
         "combined routes set existing secure session cookies and preserve admin authorization boundary",
-        "both combined routes reject foreign or missing origin and invalid proofs never set cookies"
+        "both combined routes reject foreign or missing origin and invalid proofs never set cookies",
+        "SIWS names the validated Mainnet origin in the signed statement"
       ]
     },
     {
@@ -933,6 +934,13 @@
       "path": "tests/readiness/reward-projection-flows.test.mjs",
       "requiredTests": [
         "actual scheduler, expiry, commitment and backfill selectors leave ledger state unchanged under their transaction lock"
+      ]
+    },
+    {
+      "path": "tests/security/automation-creator-consent.test.mjs",
+      "requiredTests": [
+        "snapshot revocation is forbidden to hot signing keys",
+        "Mainnet automation setup includes creator consent in the signed message"
       ]
     }
   ]

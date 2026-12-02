@@ -36,6 +36,7 @@ test('SIWS exact server message grants an opaque existing one-hour referral sess
   assert.equal(challenge.origin, origin);
   assert.equal(challenge.input.domain, 'funded.vip');
   assert.equal(challenge.input.uri, 'https://funded.vip/');
+  assert.equal(challenge.input.statement, 'Sign in to funded.vip. No transaction or network fee.');
   assert.equal(challenge.input.chainId, 'solana:devnet');
   assert.equal(Date.parse(challenge.input.expirationTime) - Date.parse(challenge.input.issuedAt), 300000);
   const result = await auth.verifyCombined(siws(challenge), origin, 'devnet');
@@ -43,6 +44,16 @@ test('SIWS exact server message grants an opaque existing one-hour referral sess
   assert.equal((await auth.session(result.token)).wallet, wallet);
   assert.ok(Math.abs(result.expiresAt-Date.now()-3600000)<1000);
   assert.equal(await auth.verifyCombined(siws(challenge), origin, 'devnet'), null);
+});
+test('SIWS names the validated Mainnet origin in the signed statement', async t => {
+  const auth = await setup(t);
+  const mainnetOrigin = 'https://richpad.fun';
+  const challenge = await auth.prepareCombined('siws', mainnetOrigin, 'mainnet-beta');
+  assert.equal(challenge.input.domain, 'richpad.fun');
+  assert.equal(challenge.input.statement, 'Sign in to richpad.fun. No transaction or network fee.');
+  const wrongStatement = siws(challenge, { statement:'Sign in to funded.vip. No transaction or network fee.' });
+  assert.equal(await auth.verifyCombined(wrongStatement, mainnetOrigin, 'mainnet-beta'), null);
+  assert.ok(await auth.verifyCombined(siws(challenge), mainnetOrigin, 'mainnet-beta'));
 });
 test('SIWS rejects signed changes, wrong signatures and mismatched binding without burning challenge', async t => {
   const auth = await setup(t);

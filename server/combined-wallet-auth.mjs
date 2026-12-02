@@ -7,7 +7,6 @@ const digest = value => createHash('sha256').update(value).digest('hex');
 const validId = value => typeof value === 'string' && /^[A-Za-z0-9_-]{43}$/.test(value);
 const kindValid = kind => kind === 'siws' || kind === 'phantom-connect';
 const keyKind = 'referral-combined-challenge';
-const statement = 'Sign in to funded.vip. No transaction or network fee.';
 
 function siwsMessage(input, wallet) {
   return `${input.domain} wants you to sign in with your Solana account:\n${wallet}\n\n${input.statement}\n\nURI: ${input.uri}\nVersion: ${input.version}\nChain ID: ${input.chainId}\nNonce: ${input.nonce}\nIssued At: ${input.issuedAt}\nExpiration Time: ${input.expirationTime}`;
@@ -45,7 +44,8 @@ export function createCombinedWalletAuth(store, issueSession) {
       const nonce = randomBytes(24).toString('hex');
       const createdAt = Date.now(), expiresAt = createdAt + 300000;
       const challenge = { kind, origin, cluster, createdAt, expiresAt,
-        ...(kind === 'siws' ? {input:{domain:url.host, uri:`${origin}/`, version:'1', statement, nonce,
+        ...(kind === 'siws' ? {input:{domain:url.host, uri:`${origin}/`, version:'1',
+          statement:`Sign in to ${url.host}. No transaction or network fee.`, nonce,
           chainId:`solana:${cluster === 'mainnet-beta' ? 'mainnet' : cluster}`, issuedAt:new Date(createdAt).toISOString(), expirationTime:new Date(expiresAt).toISOString()}}
           : { appUrl:`${origin}/?walletAuthNonce=${nonce}` }) };
       await store.authPut(keyKind, digest(challengeId), challenge, expiresAt);
