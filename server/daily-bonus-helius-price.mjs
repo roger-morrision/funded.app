@@ -70,24 +70,57 @@ export function decodeFinalizedPythUpdate(transaction, { signature, account, id,
   return null;
 }
 
+async function priceReadWithin(signal,read){
+  signal.throwIfAborted();let rejectAbort;
+  const aborted=new Promise((_,reject)=>{rejectAbort=()=>reject(signal.reason);signal.addEventListener('abort',rejectAbort,{once:true});});
+  try{
+    const value=await Promise.race([Promise.resolve().then(()=>{signal.throwIfAborted();return read();}),aborted]);
+    signal.throwIfAborted();return value;
+  }finally{signal.removeEventListener('abort',rejectAbort);}
+}
+async function waitForPriceRead(milliseconds,signal){
+  let timer;
+  try{await priceReadWithin(signal,()=>new Promise(resolve=>{timer=setTimeout(resolve,milliseconds);}));}
+  finally{clearTimeout(timer);}
+}
+
 export function createHeliusBonusPriceReader({ rpcUrl, fetchImpl = globalThis.fetch, maxAgeSeconds = 120,
-  maxPages = 5, pageSize = 100 } = {}) {
+  maxPages = 5, pageSize = 100, minIntervalMs=250, max429Retries=3, retryBaseMs=1000, rpcTimeoutMs=20_000 } = {}) {
   const url = new URL(rpcUrl);
   if (url.protocol !== 'https:' || url.hostname !== 'mainnet.helius-rpc.com' || url.username || url.password
     || !url.searchParams.get('api-key')) throw new Error('A private Helius Mainnet RPC URL is required.');
   if (!Number.isSafeInteger(maxAgeSeconds) || maxAgeSeconds < 1 || maxAgeSeconds > 600
     || !Number.isSafeInteger(maxPages) || maxPages < 1 || maxPages > 20
-    || !Number.isSafeInteger(pageSize) || pageSize < 1 || pageSize > 100)
+    || !Number.isSafeInteger(pageSize) || pageSize < 1 || pageSize > 100
+    || !Number.isSafeInteger(minIntervalMs)||minIntervalMs<0||minIntervalMs>10_000
+    || !Number.isSafeInteger(max429Retries)||max429Retries<0||max429Retries>3
+    || !Number.isSafeInteger(retryBaseMs)||retryBaseMs<1||retryBaseMs>10_000
+    || !Number.isSafeInteger(rpcTimeoutMs)||rpcTimeoutMs<1||rpcTimeoutMs>30_000)
     throw new Error('Invalid historical price search bounds.');
-  let networkChecked = false;
+  let networkChecked = false,queue=Promise.resolve();
   const rpc = async (method, params = [], signal) => {
     signal?.throwIfAborted();
-    const response = await fetchImpl(url, { method:'POST', headers:{ 'content-type':'application/json' },
-      body:JSON.stringify({ jsonrpc:'2.0', id:1, method, params }), signal:AbortSignal.any([AbortSignal.timeout(20_000),...(signal?[signal]:[])]) });
-    if (!response.ok) throw new Error(`Helius historical price RPC HTTP ${response.status}.`);
-    const body = await response.json();
-    if (body.error) throw new Error(`Helius historical price RPC ${body.error.code}.`);
-    return body.result;
+    // One queue per reader prevents the transaction/status verification pair
+    // from bursting the same private provider. Queueing, backoff and transport
+    // share one bounded RPC deadline; cancellation never starts a queued read.
+    const requestSignal=AbortSignal.any([AbortSignal.timeout(rpcTimeoutMs),...(signal?[signal]:[])]);
+    const task=queue.then(async()=>{
+      for(let attempt=0;attempt<=max429Retries;attempt++){
+        await waitForPriceRead(minIntervalMs,requestSignal);
+        const response=await priceReadWithin(requestSignal,()=>fetchImpl(url,{method:'POST',headers:{'content-type':'application/json'},
+          body:JSON.stringify({jsonrpc:'2.0',id:1,method,params}),signal:requestSignal}));
+        if(response.status===429&&attempt<max429Retries){
+          if(typeof response.arrayBuffer==='function')await priceReadWithin(requestSignal,()=>response.arrayBuffer());
+          await waitForPriceRead(retryBaseMs*2**attempt,requestSignal);continue;
+        }
+        if(!response.ok)throw new Error(`Helius historical price RPC HTTP ${response.status}.`);
+        const body=await priceReadWithin(requestSignal,()=>response.json());
+        if(body.error)throw new Error(`Helius historical price RPC ${body.error.code}.`);
+        return body.result;
+      }
+    });
+    queue=task.catch(()=>{});
+    return priceReadWithin(requestSignal,()=>task);
   };
   return async function read({ asset, beforeTime, signal }) {
     signal?.throwIfAborted();

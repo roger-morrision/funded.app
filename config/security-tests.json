@@ -841,6 +841,17 @@
         "paired top-level prefix rejects an unfinished market root",
         "paired prefix discards any apparent trade log appended after the truncation marker"
       ]
+    },
+    {
+      "path": "tests/security/daily-bonus-helius-price.test.mjs",
+      "requiredTests": [
+        "historical price reader retries a bounded 429 and still verifies exact finalized Pyth evidence",
+        "historical price reader stops after four rate-limited attempts",
+        "historical price reader serializes and paces the finalized transaction and status requests",
+        "a queued historical price cancellation rejects before dispatch and cannot poison the next read",
+        "historical price cancellation interrupts rate-limit backoff without another request",
+        "429 recovery cannot accept a Pyth update whose signature is not finalized"
+      ]
     }
   ]
 }
