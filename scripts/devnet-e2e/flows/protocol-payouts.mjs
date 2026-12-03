@@ -17,7 +17,10 @@ export default defineFlow({
     const missing = REQUIRED.filter(id => !rows[id]);
     if (missing.length) throw new Error(`Missing receivers: ${missing.join(', ')}`);
     assertPaidWithinAllocation(activity);
-    if (sumAllocated(activity) !== sumCollected(activity)) throw new Error('Allocations do not reconcile to collections.');
-    return { mint, allocated: String(sumAllocated(activity)), receivers: REQUIRED.map(id => ({ id, allocated: rows[id].allocatedLamports, paid: rows[id].confirmedPaidLamports })) };
+    // Display receivers omit the agency category and router rounding dust (under 8 lamports per collection).
+    const agency = (activity.overview?.collections || []).reduce((total, row) => total + BigInt(row.allocationPlan?.agency?.amountLamports || 0), 0n);
+    const dust = sumCollected(activity) - sumAllocated(activity) - agency;
+    if (dust < 0n || dust >= 8n * BigInt(Math.max(1, activity.collections?.length || 1))) throw new Error('Allocations do not reconcile to collections.');
+    return { mint, allocated: String(sumAllocated(activity)), agencyLamports: String(agency), routerRoundingDustLamports: String(dust), receivers: REQUIRED.map(id => ({ id, allocated: rows[id].allocatedLamports, paid: rows[id].confirmedPaidLamports })) };
   },
 });
