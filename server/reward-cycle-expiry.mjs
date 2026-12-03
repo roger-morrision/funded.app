@@ -4,16 +4,12 @@ import {readLockedRewardProjection} from './reward-locked-projection.mjs';
 import {expiryPlanHash} from './reward-expiry-attempt.mjs';
 
 const PROTOCOL_OWNED_MANIFEST = /protocol-owned vault or PumpSwap liquidity pool/;
-const UNPAYABLE_LEAF = /TokenOwnerOffCurve/;
 
-// A committed cycle is unpayable when its manifest was blocked for a protocol-owned
-// leaf, or when every unpaid leaf failed because its owner cannot hold a token account.
+// Committed token recipients can be PDAs. Fresh expiry is limited to manifests
+// blocked for a protocol-owned leaf.
 export function unpayableCycleSchedule(row) {
-  if (!row?.cycle || !['blocked', 'distributing'].includes(row.status) || !Array.isArray(row.manifest?.leaves)) return false;
-  if (row.status === 'blocked' && PROTOCOL_OWNED_MANIFEST.test(String(row.reason || ''))) return true;
-  const unpaid = row.manifest.leaves.filter(leaf => row.payments?.[leaf.recipient]?.status !== 'paid');
-  return unpaid.length > 0 && unpaid.every(leaf => row.payments?.[leaf.recipient]?.status === 'verification-pending'
-    && UNPAYABLE_LEAF.test(String(row.payments[leaf.recipient].reason || '')));
+  if (!row?.cycle || row.status !== 'blocked' || !Array.isArray(row.manifest?.leaves)) return false;
+  return PROTOCOL_OWNED_MANIFEST.test(String(row.reason || ''));
 }
 
 // Release unpaid commitments after grace while preserving original custody.

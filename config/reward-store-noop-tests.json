@@ -148,7 +148,7 @@
         "retires an expired unlanded opening without creating another attempt",
         "keeps an uncertain opening untouched after the deadline while the blockhash remains valid",
         "keeps a journal pending when a saved opening has status but lacks its receipt",
-        "a recovered opening lets the restarted worker visit all 28 leaves without paying after expiry",
+        "a recovered opening does not rescan 28 never-signed recipients after expiry",
         "wrong genesis rejects opening reconciliation without changing state or broadcasting",
         "changed immutable root rejects opening reconciliation without changing state or broadcasting",
         "rejected opening proof cannot finalize a journal or broadcast",
@@ -289,7 +289,8 @@
         "replaced immutable schedule cannot inherit an older verified expiry completion",
         "saved recovery ignores current classification, local grace and missing fresh grace configuration",
         "healthy execute does not repeat saved recovery in the fresh expiry pass",
-        "healthy execute retains the normal authorized fresh expiry pass"
+        "healthy execute retains the normal authorized fresh expiry pass",
+        "healthy execute retries a committed PDA token payment after expiry grace"
       ]
     },
     {

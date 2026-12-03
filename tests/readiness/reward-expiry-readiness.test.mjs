@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {PublicKey} from '@solana/web3.js';
+import {buildRewardManifest} from '../../reward-merkle.js';
 import {createRewardScheduler} from '../../server/reward-scheduler.mjs';
 import {expiryExecutionFixture,expiryExecutionStore} from './reward-expiry-execution-fixture.mjs';
 
@@ -143,4 +145,36 @@ test('healthy execute retains the normal authorized fresh expiry pass',async t=>
   await scheduler.execute(f.time);
   const row=(await store.read()).schedules[f.plan.id];assert.equal(row.status,'expired');assert.equal(row.expiryAttempt.state,'verified');
   assert.deepEqual(calls,[{id:f.plan.id,recoveryOnly:false}]);assert.equal(f.latestCalls,1);assert.equal(f.submitted,1);
+});
+
+test('healthy execute retries a committed PDA token payment after expiry grace',async t=>{
+  const {f,store,calls,chain,scheduler,unchanged}=await setup(t,{saved:false});
+  const [pda]=PublicKey.findProgramAddressSync([Buffer.from('reward-recipient')],f.program);
+  const recipient=pda.toBase58(),asset=f.plan.mint,amount=f.plan.manifest.leaves[0].amount;
+  const manifest=buildRewardManifest({cycleId:f.plan.manifest.cycleId,asset,allocations:[{recipient,amount}]});
+  const [leaf]=manifest.leaves;
+  await store.transaction(state=>Object.assign(state.schedules[f.plan.id],{
+    kind:'community',asset,manifest,status:'distributing',reason:null,
+    payments:{[recipient]:{status:'verification-pending',reason:'TokenOwnerOffCurve',amount,index:leaf.index}}
+  }));
+  chain.readiness=async()=>({constrainedPayouts:true,reasons:[]});
+  chain.ensureCycle=async plan=>{
+    assert.equal(plan.cycle,f.plan.cycle);
+    return {address:f.plan.cycle};
+  };
+  const submitted=[];
+  chain.submitLeaf=async (plan,payout)=>{
+    submitted.push({id:plan.id,recipient:payout.recipient});
+    return {finalized:true,balanceDeltaVerified:true,amountReceived:amount,signature:'pda-payment',payment:'pda-receipt'};
+  };
+
+  const result=await scheduler.execute(f.plan.payoutAt+chain.cycleExpiryGraceSeconds+1,[f.plan.id]);
+  const row=(await store.read()).schedules[f.plan.id];
+  assert.deepEqual(calls,[]);
+  assert.deepEqual(submitted,[{id:f.plan.id,recipient}]);
+  assert.deepEqual(result,{status:'processed',submitted:1});
+  assert.equal(row.status,'paid');
+  assert.equal(row.payments[recipient].status,'paid');
+  assert.equal(row.expiryAttempt,undefined);
+  unchanged();
 });

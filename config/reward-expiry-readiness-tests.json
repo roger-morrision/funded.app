@@ -57,7 +57,8 @@
         "replaced immutable schedule cannot inherit an older verified expiry completion",
         "saved recovery ignores current classification, local grace and missing fresh grace configuration",
         "healthy execute does not repeat saved recovery in the fresh expiry pass",
-        "healthy execute retains the normal authorized fresh expiry pass"
+        "healthy execute retains the normal authorized fresh expiry pass",
+        "healthy execute retries a committed PDA token payment after expiry grace"
       ]
     }
   ]
