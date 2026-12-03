@@ -1,4 +1,4 @@
-import test from 'node:test';
+﻿import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtemp, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -10,7 +10,8 @@ import { createBudget, BudgetError } from '../scripts/devnet-e2e/budget.mjs';
 import { createWalletManager } from '../scripts/devnet-e2e/wallets.mjs';
 import { createApi, DryRunWriteError } from '../scripts/devnet-e2e/api.mjs';
 import { createContext, runFlows } from '../scripts/devnet-e2e/harness.mjs';
-import { defineFlow } from '../scripts/devnet-e2e/flow.mjs';
+import { defineFlow, FlowBlockedError, FlowScheduledError } from '../scripts/devnet-e2e/flow.mjs';
+import { pollSettings } from '../scripts/devnet-e2e/poll.mjs';
 import { FLOWS, selectFlows } from '../scripts/devnet-e2e/flows/index.mjs';
 import { acceptanceSummary } from '../scripts/devnet-e2e/run.mjs';
 
@@ -127,4 +128,44 @@ test('successful observation-only flow remains partial in live mode', async () =
     assert.equal(acceptanceSummary(report, {live:true}).accepted, false);
     assert.deepEqual(chain.transfers, []);
   } finally { await rm(out, {recursive:true}); }
+});
+
+function pollCtx(responses, env = {}) {
+  let t = 0; const sleeps = [];
+  const queue = Object.fromEntries(Object.entries(responses).map(([k, v]) => [k, v.slice()]));
+  const api = { get: async path => { const q = queue[path]; const v = q.length > 1 ? q.shift() : q[0]; return { ok: true, status: 200, data: v }; } };
+  return { env: { FUNDED_E2E_POLL_TIMEOUT_MS: '60000', FUNDED_E2E_POLL_INTERVAL_MS: '10000', ...env }, api, state: {}, sleeps,
+    now: () => t, sleep: async ms => { sleeps.push(ms); t += ms; } };
+}
+const MINT = Keypair.generate().publicKey.toBase58();
+const activity = paid => ({ overview: { receivers: [{ id: 'holders', allocatedLamports: '100', confirmedPaidLamports: paid }] } });
+
+test('holder-rewards polls until paid and a paid schedule exists, and schedules on timeout', async () => {
+  const flow = FLOWS.find(f => f.id === 'holder-rewards');
+  const sched = status => ({ schedules: [{ mint: MINT, kind: 'holder', status, paidCount: status === 'paid' ? 2 : 0, recipientCount: 2, totalAmount: '100' }] });
+  const ctx = pollCtx({ [`/api/tokens/${MINT}/fee-activity`]: [activity('0'), activity('100')], '/api/rewards/automatic': [sched('prepared'), sched('paid')] });
+  const out = await flow.verify(ctx, { mint: MINT });
+  assert.equal(out.paid, '100');
+  assert.equal(ctx.sleeps.length, 1);
+  const stuck = pollCtx({ [`/api/tokens/${MINT}/fee-activity`]: [activity('0')], '/api/rewards/automatic': [sched('prepared')] }, { FUNDED_E2E_POLL_TIMEOUT_MS: '30000' });
+  await assert.rejects(flow.verify(stuck, { mint: MINT }), FlowScheduledError);
+  const blocked = pollCtx({ [`/api/tokens/${MINT}/fee-activity`]: [activity('0')], '/api/rewards/automatic': [sched('blocked')] });
+  await assert.rejects(flow.verify(blocked, { mint: MINT }), FlowBlockedError);
+});
+
+test('daily-bonus polls the worker-paid snapshot, never POSTs, and blocks when payout is disabled', async () => {
+  const flow = FLOWS.find(f => f.id === 'daily-bonus');
+  const snap = payments => ({ day: 'd1', status: 'snapshotted', sources: [{ mint: MINT, status: 'paid', payments }] });
+  const body = (snapshots, extra = {}) => ({ payoutEnabled: true, worker: { status: 'active' }, snapshots, ...extra });
+  const good = pollCtx({ '/api/daily-bonus': [body([]), body([snap({ w: { finalized: true, balanceDeltaVerified: true } })])] });
+  const out = await flow.verify(good, { keys: [], mint: MINT });
+  assert.equal(out.paidSources[0].payments, 1);
+  const unverified = pollCtx({ '/api/daily-bonus': [body([snap({ w: { finalized: true } })])] }, { FUNDED_E2E_POLL_TIMEOUT_MS: '20000' });
+  await assert.rejects(flow.verify(unverified, { keys: [], mint: MINT }), FlowScheduledError);
+  await assert.rejects(flow.verify(pollCtx({ '/api/daily-bonus': [body([], { payoutEnabled: false })] }), { keys: [], mint: MINT }), FlowBlockedError);
+});
+
+test('poll settings are bounded', () => {
+  assert.throws(() => pollSettings({ FUNDED_E2E_POLL_TIMEOUT_MS: '999999999' }), /must be between/);
+  assert.equal(pollSettings({}).timeoutMs, 12 * 60_000);
 });
