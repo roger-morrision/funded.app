@@ -22,7 +22,7 @@ Method: static source reading at HEAD `c4524d30...2e37a`. Nothing was compiled o
 |---|---|---|---|
 | `initialize` | Full | upgrade owner signs; header written once (`create_router_account` requires an empty system-owned account) | OK |
 | `initialize_mint_automation_v3` | Full | authority-only, creator not required | F-02 |
-| `initialize_protected_mint_v3` | Full | authority only by address | F-06 |
+| `initialize_protected_mint_v3` | Full | authority only by address (fixed: signer plus server co-sign; agency paths not exposed, see REPORT) | F-06 |
 | `settle_mint_v3`, `settle_mint_v3_auto` | Full (via `settle_collection`) | amount <= fresh router balance; dust carry exact | OK |
 | `approve_protected_withdrawal_v3`, `disburse_protected_mint_v3` | Full | single-use approval, budget caps, directed ceilings, recipient exclusions | F-01 (delay and cap) |
 | `rotate_authority` | Full | 3 signers; header and mint routers updated | F-03, F-05 |
