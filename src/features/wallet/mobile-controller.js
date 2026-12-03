@@ -202,7 +202,9 @@ export function createMobileWalletController({
       }
       assertCurrent();
       allowWalletReconnect();
-      activateWallet(provider, 'Phantom mobile wallet connected', { interactiveSignIn:false, verifiedSignIn:signedIn?.wallet || null });
+      // When the combined sign-in could not complete, ask for the sign-in message now, at connect time (it continues
+// on the phone from this connection), instead of surprising the user after their first protected action.
+      activateWallet(provider, 'Phantom mobile wallet connected', { interactiveSignIn:interactiveSignIn && !signedIn, verifiedSignIn:signedIn?.wallet || null });
       activated=true;
       closeDialog('mobile-wallet-dialog');
       showToast(signedIn ? 'Phantom connected and signed in' : `Phantom connected. Sign in when using protected features.${signInNote}`);
