@@ -98,7 +98,8 @@ export async function redeemPhantomConnectSignIn({ session, challenge, complete,
   if (app.origin !== origin || app.username || app.password || proof.chain !== 'solana' || proof.cluster !== cluster) fail('Invalid Phantom session origin or network.');
   if (proof.app_url !== challenge.appUrl) return null;
   if (!Number.isSafeInteger(proof.timestamp) || proof.timestamp * 1000 > Date.now() + 5000 || proof.timestamp * 1000 >= challenge.expiresAt
-    || proof.timestamp < Math.floor((challenge.expiresAt - 300000) / 1000)) fail('Invalid Phantom session timestamp.');
+    // The signed app_url already carries this challenge's nonce; the lower bound only tolerates a slow phone clock.
+    || proof.timestamp < Math.floor((challenge.expiresAt - 300000 - 120000) / 1000)) fail('Invalid Phantom session timestamp.');
   assertCurrent();
   const result = await complete({ challengeId:challenge.challengeId, kind:'phantom-connect', wallet, session:session.session }, { assertCurrent });
   assertCurrent();

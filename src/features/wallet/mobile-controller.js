@@ -187,8 +187,17 @@ export function createMobileWalletController({
       assertCurrent();
       savedSession=JSON.stringify(session);
       storage().setItem(MOBILE_WALLET_SESSION_KEY, savedSession);
-      const signedIn = challenge ? await redeemPhantomConnectSignIn({session,challenge,complete:completeCombinedSignIn,
-        assertCurrent:() => assertCurrent(),origin:window.location.origin,cluster:APP_NET}) : null;
+      let signedIn = null;
+      if (challenge) {
+        try {
+          signedIn = await redeemPhantomConnectSignIn({session,challenge,complete:completeCombinedSignIn,
+            assertCurrent:() => assertCurrent(),origin:window.location.origin,cluster:APP_NET});
+        } catch (error) {
+          // A reused or clock-skewed Phantom session cannot prove a fresh sign-in. The wallet still
+          // connects; ownership is proven separately when a protected action needs it. No session is granted.
+          if (!/^Invalid Phantom session timestamp/.test(String(error?.message))) throw error;
+        }
+      }
       assertCurrent();
       allowWalletReconnect();
       activateWallet(provider, 'Phantom mobile wallet connected', { interactiveSignIn:false, verifiedSignIn:signedIn?.wallet || null });
