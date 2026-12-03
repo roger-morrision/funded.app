@@ -187,7 +187,7 @@ export function createMobileWalletController({
       assertCurrent();
       savedSession=JSON.stringify(session);
       storage().setItem(MOBILE_WALLET_SESSION_KEY, savedSession);
-      let signedIn = null;
+      let signedIn = null, signInNote = '';
       if (challenge) {
         try {
           signedIn = await redeemPhantomConnectSignIn({session,challenge,complete:completeCombinedSignIn,
@@ -196,6 +196,8 @@ export function createMobileWalletController({
           // A reused or clock-skewed Phantom session cannot prove a fresh sign-in. The wallet still
           // connects; ownership is proven separately when a protected action needs it. No session is granted.
           if (!/^Invalid Phantom session timestamp/.test(String(error?.message))) throw error;
+          console.warn(error.message);
+          signInNote = ` (${error.message})`;
         }
       }
       assertCurrent();
@@ -203,7 +205,7 @@ export function createMobileWalletController({
       activateWallet(provider, 'Phantom mobile wallet connected', { interactiveSignIn:false, verifiedSignIn:signedIn?.wallet || null });
       activated=true;
       closeDialog('mobile-wallet-dialog');
-      showToast(signedIn ? 'Phantom connected and signed in' : 'Phantom connected. Sign in when using protected features.');
+      showToast(signedIn ? 'Phantom connected and signed in' : `Phantom connected. Sign in when using protected features.${signInNote}`);
     } catch (error) {
       if(!activated&&savedSession){try{if(storage().getItem(MOBILE_WALLET_SESSION_KEY)===savedSession)storage().removeItem(MOBILE_WALLET_SESSION_KEY);}catch{}}
       const label=document.querySelector('#mobile-wallet-qr-label'); if(label?.closest('dialog')?.open)label.textContent=error.message; showToast(error.message || 'Phantom connection failed.');
