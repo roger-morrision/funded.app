@@ -1,0 +1,100 @@
+{
+  "checkedAt": "2026-12-02T05:56:37.780Z",
+  "readOnly": true,
+  "qaConflictStatus": "reconciliation-required",
+  "classification": "quarantined-historical-overlap-retaining-original-once-only-source-assignment",
+  "unpaidAllocationOrWorkerBlockerObserved": false,
+  "historicalAttributionFullyReconciled": false,
+  "conflicts": [
+    {
+      "day": "qa5m:2026-11-30T17:00:00Z@b6718b24253c",
+      "snapshotStatus": "reconciliation-required",
+      "snapshotHash": "ea7047d92e7d7bcfbcf455355132a0d4fc530368f8a4ecf3fc6f1262f9be635e",
+      "sources": [
+        {
+          "signature": "4UQeq1HrggWaUTS9KfQEpzNtADBQvZXEi33mWL5JPn6oMmxzvqRXHmLzNkJJ9kgTaBb2qGbkmDpiiUpKMpGveDYS",
+          "assignment": "437b3b274defa9dc0353a2f07c535c355ed66f38e778524d59757db2fb95c6ac",
+          "budgetLamports": "10143",
+          "retainedLamports": "6761",
+          "payoutStatus": "none",
+          "paidLamports": "0",
+          "recipients": 0
+        }
+      ],
+      "reason": "Daily bonus source was already assigned to another snapshot; retain the original assignment and reconcile this overlapping window."
+    }
+  ],
+  "daily": [
+    {
+      "day": "2026-11-30",
+      "snapshotStatus": "snapshotted",
+      "snapshotHash": "437b3b274defa9dc0353a2f07c535c355ed66f38e778524d59757db2fb95c6ac",
+      "sources": [
+        {
+          "signature": "4UQeq1HrggWaUTS9KfQEpzNtADBQvZXEi33mWL5JPn6oMmxzvqRXHmLzNkJJ9kgTaBb2qGbkmDpiiUpKMpGveDYS",
+          "assignment": "437b3b274defa9dc0353a2f07c535c355ed66f38e778524d59757db2fb95c6ac",
+          "budgetLamports": "10143",
+          "retainedLamports": "5747",
+          "payoutStatus": "paid",
+          "paidLamports": "4396",
+          "recipients": 2
+        }
+      ]
+    },
+    {
+      "day": "2026-12-01",
+      "snapshotStatus": "snapshotted",
+      "snapshotHash": "471dc8f05a52dfaac977717cdc05ae4660e1765b7b4e8c8ffd600caf69c9cab9",
+      "sources": [
+        {
+          "signature": "3W8PVZpTR8bqMYcQTxxvktLofoxqu7cWKZYT5VgLSfotxPZ6yQt5CitECg8RSHZiTpk22eZpCVjpt4wo88g8FKYs",
+          "assignment": "471dc8f05a52dfaac977717cdc05ae4660e1765b7b4e8c8ffd600caf69c9cab9",
+          "budgetLamports": "10143",
+          "retainedLamports": "3380",
+          "payoutStatus": "paid",
+          "paidLamports": "6763",
+          "recipients": 4
+        }
+      ]
+    }
+  ],
+  "paidQa": [
+    {
+      "day": "qa5m:2026-12-01T01:50:00Z@f80e54e5fdd6",
+      "snapshotStatus": "snapshotted",
+      "snapshotHash": "d62be4b6ee6b001147cc68d45c9bd7aab80a78cc8f250ff8571ee91a6e2fbbbc",
+      "sources": [
+        {
+          "signature": "4M7jKjqLTnN2fYZsyWFv4TXDbPb9CzGyxAMooezTcrwu23YjDQ9WoC4Lw9KYzpsdj1rP257fkMRwYW5xi7RZa7qa",
+          "assignment": "d62be4b6ee6b001147cc68d45c9bd7aab80a78cc8f250ff8571ee91a6e2fbbbc",
+          "budgetLamports": "10143",
+          "retainedLamports": "6761",
+          "payoutStatus": "paid",
+          "paidLamports": "3382",
+          "recipients": 2
+        }
+      ]
+    },
+    {
+      "day": "qa5m:2026-12-01T02:40:00Z@f80e54e5fdd6",
+      "snapshotStatus": "snapshotted",
+      "snapshotHash": "7cb8d5918141c92cb45ec9feec24ba46f969b2d1687d90bc7ab74471322ae524",
+      "sources": [
+        {
+          "signature": "skePX19svW9x2zKs5bygHVnPPHVrCtg2Sj5WgdaKrzjz5fpLQVZ94dfG8gRs1955JrnbSSzp3L4ybmVodjhiz9J",
+          "assignment": "7cb8d5918141c92cb45ec9feec24ba46f969b2d1687d90bc7ab74471322ae524",
+          "budgetLamports": "130879",
+          "retainedLamports": "87252",
+          "payoutStatus": "paid",
+          "paidLamports": "43627",
+          "recipients": 2
+        }
+      ]
+    }
+  ],
+  "worker": {
+    "status": "active",
+    "failures": [],
+    "checkedAt": "2026-12-02T05:54:19.000Z"
+  }
+}

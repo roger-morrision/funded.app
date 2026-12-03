@@ -866,7 +866,8 @@
         "a saved finalized batch is reverified and never rebroadcast or resigned",
         "an incomplete signed journal cannot authorize a fresh transaction",
         "compensation proof requires exact signed message, signature and recipient/source token deltas",
-        "compensation proof rejects failed transactions, missing source balances and unexplained missing recipient pre-state"
+        "compensation proof rejects failed transactions, missing source balances and unexplained missing recipient pre-state",
+        "compensation token source owner can be an explicit vault while payer signatures and recipient owners stay exact"
       ]
     },
     {
@@ -884,6 +885,29 @@
         "committed PDA token recipient prepares and verifies delivery without changing holder eligibility",
         "saved PDA token payout reconstructs exact canonical ATA and rejects a changed signed owner",
         "PDA token payout evidence binds the exact manifest owner mint and canonical ATA"
+      ]
+    },
+    {
+      "path": "tests/security/community-cycle-compensation.test.mjs",
+      "requiredTests": [
+        "reconstructed cycle preview admits exactly the pinned 81 unsigned templates and rejects recipient or instruction drift",
+        "cycle runner replaces only the blockhash and requires cryptographically exact saved phase bytes",
+        "cycle state proves exact remaining liability and rejects changed root owner timing or PDA bump",
+        "journaled phase broadcast performs only local validation and one exact send without remote preparation",
+        "finalized setup receipt accepts omitted unchanged readonly token balances while retaining exact signed native accounting",
+        "setup readonly token guard rejects writable source one-sided duplicate and contradictory metadata"
+      ]
+    },
+    {
+      "path": "tests/security/community-cycle-expiry.test.mjs",
+      "requiredTests": [
+        "expired payout replacement requires finalized expiry absence and the unchanged active cycle prefix together",
+        "retirement archives the exact old wire before replacement authorization and keeps every previous maximum reserved",
+        "crash after old wire archive but before phase update reuses the immutable archive before any fresh signing",
+        "replacement budget includes an orphan old archive once and every new attempt maximum in addition",
+        "expiry authorization rejects stale contexts forged blockhash metadata changed prefix and setup attempts",
+        "existing canonical payment prevents retirement and signing while prior maximum can exhaust replacement approval",
+        "bounded recovery resend reuses only the exact saved payout bytes while its signed blockhash remains valid"
       ]
     }
   ]

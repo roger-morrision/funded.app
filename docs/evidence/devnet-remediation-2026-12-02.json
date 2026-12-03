@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-02T03:45:49.438Z",
-  "branch": "codex/devnet-claim-remediation",
+  "checkedAt": "2026-12-02T05:55:06.364Z",
+  "branch": "codex/remaining-devnet-compensation",
   "baseRevision": "a742bd085f5fe192fb58851e55000d5d77e3bbd3",
   "deploymentStatus": "deployed-and-live-verified",
   "security": {
-    "tests": 505,
-    "passed": 505,
-    "required": 481,
+    "tests": 537,
+    "passed": 537,
+    "required": 513,
     "errors": []
   },
   "browserRegressions": {
@@ -45,17 +45,17 @@
     "DNET07 trusted scoped SOL vault witness and cached registry/freshness validation",
     "DNET01 exact signed atomic CPI and incapable top-level suffix proofs recover completed market event prefixes without accepting unseen trading",
     "DNET01 Today standings distinguish unknown coverage and render exact USD scores",
-    "DNET01 serialized historical price reads, bounded 429 retries, shared queue/transport/body cancellation deadline"
+    "DNET01 serialized historical price reads, bounded 429 retries, shared queue/transport/body cancellation deadline",
+    "Committed off-curve manifest recipients supported consistently through preparation, journal recovery and receipt accounting; holder eligibility unchanged"
   ],
   "liveGates": [
-    "78 original allocations in three unopened drops require accepted historical evidence and separate compensation approval; no authorization to spend remaining reserves",
     "Genuine paid-X authenticated POST replay not exercised; authenticated existing receipt UI verified"
   ],
   "historicalRecovery": {
-    "status": "126-compensated-78-uncompensated",
+    "status": "204-compensated-none-remaining",
     "originalMissingAllocations": 204,
-    "compensatedAllocations": 126,
-    "remainingAllocations": 78,
+    "compensatedAllocations": 204,
+    "remainingAllocations": 0,
     "originalDeadlinesPreserved": true,
     "compensationAuthorization": {
       "allocations": 126,
@@ -65,13 +65,34 @@
       "scope": "User approved the exact simulated compensation preview; 78 unanchored allocations excluded"
     },
     "compensationEvidence": "docs/evidence/devnet-community-compensation-finalized-2026-12-02.json",
-    "actualSolCostLamports": "94539050",
-    "remainingExecutionAuthorized": false,
+    "actualSolCostLamports": "202236575",
+    "remainingExecutionAuthorized": true,
     "reconstructionProposals": "docs/evidence/devnet-community-reconstruction-proposals-2026-12-02.json",
-    "reconstructedAllocationsForSeparateReview": 78,
     "originalSnapshotApprovalAnchorsRecovered": 0,
-    "reconstructionTrustAccepted": false,
-    "provenanceLimit": "Retained QA bank captures plus complete finalized history reproduce the saved allocations, but no original qualifying archive or on-chain approval root was recovered."
+    "reconstructionTrustAccepted": true,
+    "provenanceLimit": "Retained QA bank captures plus complete finalized history reproduce the saved allocations, but no original qualifying archive or on-chain approval root was recovered.",
+    "remainingAuthorization": {
+      "allocations": 78,
+      "planHash": "7e70b83012a627531bb03841353ac5f360f0c280ef67158e14d512ad4b641107",
+      "costLimitLamports": "120000000",
+      "source": "Existing original program-controlled token reserves",
+      "basis": "User explicitly accepted retained QA bank data plus finalized-history reconstruction; original qualifying archives were not recovered",
+      "preview": "docs/evidence/devnet-community-78-compensation-preview-2026-12-02.json"
+    },
+    "recoveryAttempt": {
+      "expiredSignature": "4hkp3N8GDN9h93hBoxBEXUv8GLBwtAPaet4SJwzrSbmT66A1FcJQqUkDYTiWdMcooqkSZtcFJ8vXxZaZFBi7C28L",
+      "status": "expired-attempt-archived-replacement-finalized-and-independently-reverified",
+      "canonicalNoninclusionEvidence": "docs/evidence/devnet-community-expired-attempt-noninclusion-2026-12-02.json",
+      "archivedMaximumLiabilityLamports": "1359450",
+      "policy": "Payout-only finalized expiry plus 150-block margin, absent canonical payment, unchanged active cycle and verified prefix; durable old-wire archive before blockhash-only replacement; every old maximum remains budget-reserved",
+      "replacementSignature": "48rHKdr7tUh2bbFuorZgomLN66BePcL54SRexAKwb9qmv1i7Memv1W1gEEC2FBpmkuQN1kxLVw51nhYWeVgdB2rT",
+      "canonicalOriginalAttemptCostLamports": "0"
+    },
+    "newApprovedCompensatedAllocations": 78,
+    "remainingExecutionStatus": "completed-and-independently-reverified",
+    "reconstructedAllocationsAccepted": 78,
+    "secondPhaseEvidence": "docs/evidence/devnet-community-78-compensation-finalized-2026-12-02.json",
+    "globalOriginalReservations": 204
   },
   "genuineXReplay": {
     "status": "authenticated-ui-receipt-verified-live-post-repeat-unexercised",
@@ -102,17 +123,17 @@
     "coverage": "Registered V3 category SOL vaults, reward vaults and SOL reserves from independently verified launch slots through each finalized closing bank. Account movements include rent; this is not entitlement or full product reconciliation.",
     "status": "verified",
     "registryHash": "7ed0722f17fd2c16da93d5fdf1ec7f99442707e41da9c7eeed2f88dfb18c4659",
-    "checkedAt": "2026-12-02T03:44:09.359Z",
+    "checkedAt": "2026-12-02T04:50:06.254Z",
     "expectedAccounts": 207,
-    "validUntil": "2026-12-02T03:48:38.020Z",
+    "validUntil": "2026-12-02T04:54:33.890Z",
     "aggregateStatus": "unavailable",
     "openingLamports": null,
     "inflowLamports": null,
     "outflowLamports": null,
     "closingLamports": null,
     "closingSlotRange": {
-      "min": 528533699,
-      "max": 528533829
+      "min": 528550135,
+      "max": 528550267
     },
     "reason": null
   },
@@ -128,8 +149,8 @@
   },
   "deployment": {
     "phase": "devnet-activated",
-    "revision": "4f47eb51d9f4797758c7d0c285f45dc89ae9d3b3",
-    "image": "sha256:7bf3de8d9e7f4f55f7bc2e87b012d277563682420d4b104aa6f4b7f6ed8ecf2e",
+    "revision": "4a953b8fed2c7085c82cf000ea2ded6995ff14f9",
+    "image": "sha256:f2be697a1128b22e34298eab7d3b5556d2fd47fa2b984536a2ba97ee5080b892",
     "mainnetContainersUnchanged": 7,
     "usdPriceEvidenceEnabled": true,
     "pairedSigningFlagsChanged": false,
@@ -332,36 +353,104 @@
     "worker": {
       "status": "active",
       "failures": [],
-      "checkedAt": "2026-12-02T03:42:07.000Z"
+      "checkedAt": "2026-12-02T05:56:37.780Z"
     },
     "originalQaAssignmentsRetained": true,
-    "qaConflictStatus": "reconciliation-required"
+    "qaConflictStatus": "reconciliation-required",
+    "qaConflictExplanation": {
+      "classification": "quarantined-historical-overlap-retaining-original-once-only-source-assignment",
+      "checkedAt": "2026-12-02T05:56:37.780Z",
+      "unpaidAllocationOrWorkerBlockerObserved": false,
+      "historicalAttributionFullyReconciled": false,
+      "conflictingQaWindows": 1,
+      "paidQaSourceAssignmentsPreserved": 2,
+      "evidence": "docs/evidence/devnet-bonus-qa-attribution-exception-2026-12-02.json"
+    }
   },
   "compensationExecution": {
     "status": "finalized-and-independently-reverified",
-    "allocations": 126,
-    "transactions": 31,
-    "spentLamports": "94539050",
-    "costLimitLamports": "100000000",
-    "executorRevision": "b1535209a5a6e3afbb6301b8a4ff56e33601697d",
-    "securityGate": {
-      "passed": 520,
-      "required": 496
-    },
-    "independentReview": "No remaining actionable P1/P2 after original-drop layout and journal-parent durability fixes"
+    "allocations": 204,
+    "transactions": 112,
+    "spentLamports": "202236575",
+    "combinedCostLimitLamports": "220000000",
+    "abandonedLiabilityLamports": "1359450",
+    "budgetConsumedLamports": "203596025",
+    "phases": [
+      {
+        "status": "finalized-and-independently-reverified",
+        "allocations": 126,
+        "transactions": 31,
+        "spentLamports": "94539050",
+        "costLimitLamports": "100000000",
+        "executorRevision": "b1535209a5a6e3afbb6301b8a4ff56e33601697d",
+        "securityGate": {
+          "passed": 520,
+          "required": 496
+        },
+        "independentReview": "No remaining actionable P1/P2 after original-drop layout and journal-parent durability fixes"
+      },
+      {
+        "allocations": 78,
+        "transactions": 81,
+        "spentLamports": "107697525",
+        "costLimitLamports": "120000000",
+        "abandonedLiabilityLamports": "1359450",
+        "budgetConsumedLamports": "109056975",
+        "executorRevision": "1f8b89450c4e2de7c2ab456068bab9b8061ae064",
+        "evidence": "docs/evidence/devnet-community-78-compensation-finalized-2026-12-02.json"
+      }
+    ],
+    "originalDeadlinesPreserved": true,
+    "originalClaimsUnchanged": true,
+    "previous126RecordsBytePreserved": true,
+    "mainnetContainersUnchanged": 7
   },
   "additionalFixes": {
     "offCurveCommittedTokenRecipients": {
-      "status": "verified-candidate-awaiting-deployment",
+      "status": "deployed-and-live-payout-verified",
       "cases": 3,
       "focusedRewardChecksPassed": 27,
       "eligibilityFiltersChanged": false,
       "description": "Canonical token ATA derivation now supports a PDA owner already committed in the exact payout manifest during preparation, saved-wire recovery, accounting and receipt proof."
+    },
+    "expiredCompensationRecovery": {
+      "status": "live-recovered-and-independently-reverified",
+      "securityTests": 7,
+      "archiveBeforeNewSigning": true,
+      "allPriorMaximumCostsRemainReserved": true
     }
   },
   "latestRepositorySecurityGate": {
-    "passed": 523,
-    "required": 499,
+    "passed": 537,
+    "required": 513,
     "failed": 0
-  }
+  },
+  "independentCompensationReview": "No actionable P1/P2; 29 focused tests pass, including actual finalized setup receipt, strong payout-only expiry proof, archive-before-phase-update crash recovery, preserved liabilities and exact-wire resends",
+  "postCompensationHealth": {
+    "httpStatus": 200,
+    "cluster": "devnet",
+    "scope": "Public health endpoint checked after compensation execution"
+  },
+  "remainingIssues": [
+    {
+      "id": "historical-qa-attribution",
+      "classification": "quarantined-historical-exception",
+      "blocksDevnetPayouts": false,
+      "detail": "One stale QA window overlaps an already paid original Nov30 assignment. Two separate paid Dec1 QA assignments remain preserved. No source is reused or reassigned.",
+      "evidence": "docs/evidence/devnet-bonus-qa-attribution-exception-2026-12-02.json"
+    },
+    {
+      "id": "genuine-paid-x-post-replay",
+      "classification": "unexercised-live-test",
+      "blocksDevnetPayouts": false,
+      "detail": "Authenticated existing receipt UI verified; paid-claim POST repeat is not exposed by the current UI and was not exercised live."
+    },
+    {
+      "id": "optional-mainnet-conversion-fixture",
+      "classification": "blocked-extra-test",
+      "blocksDevnetPayouts": false,
+      "detail": "Optional Mainnet conversion fixture requires the missing exact candidate ELF; required Devnet security gate passes."
+    }
+  ],
+  "devnetPayoutBlockers": []
 }

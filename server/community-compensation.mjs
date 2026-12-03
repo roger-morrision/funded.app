@@ -4,7 +4,7 @@ import{VersionedTransaction,PublicKey}from'@solana/web3.js';
 import bs58 from'bs58';import nacl from'tweetnacl';
 const digest=value=>createHash('sha256').update(value).digest('hex');
 const unsigned=value=>{assert(/^(0|[1-9]\d*)$/.test(String(value)),'Invalid compensation amount');return BigInt(value);};
-export function verifyCompensationReceipt({receipt,wire,batch,owner,decimals}){
+export function verifyCompensationReceipt({receipt,wire,batch,owner,decimals,sourceTokenOwner=owner}){
  const tx=VersionedTransaction.deserialize(Buffer.from(wire,'base64')),message=tx.message.serialize(),signer=new PublicKey(owner);
  assert.equal(tx.signatures.length,1);assert(tx.message.getAccountKeys().get(0).equals(signer));
  assert(nacl.sign.detached.verify(message,tx.signatures[0],signer.toBytes()),'Invalid saved compensation signature');
@@ -21,7 +21,7 @@ export function verifyCompensationReceipt({receipt,wire,batch,owner,decimals}){
   if(decimals!==undefined)assert.equal(row.uiTokenAmount?.decimals,decimals);
   return unsigned(row.uiTokenAmount?.amount);
  };
- const source=index(batch.sourceTokenAccount),before=token(receipt.meta.preTokenBalances,source,signer),after=token(receipt.meta.postTokenBalances,source,signer);
+ const source=index(batch.sourceTokenAccount),before=token(receipt.meta.preTokenBalances,source,sourceTokenOwner),after=token(receipt.meta.postTokenBalances,source,sourceTokenOwner);
  assert(before!==null&&after!==null,'Source token balance proof missing');
  const total=batch.recipients.reduce((sum,row)=>sum+unsigned(row.amountBaseUnits),0n);assert.equal(before-after,total);
  const payments=batch.recipients.map(row=>{
