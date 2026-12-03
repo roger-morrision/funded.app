@@ -1,0 +1,81 @@
+{
+  "observedAt": "2026-11-30T02:49:00.373Z",
+  "scope": "local-only public identity derivation; no signatures, transfer, remote custody, or Linux permission validation",
+  "rows": [
+    {
+      "role": "automationOperator",
+      "reference": ".secrets/mainnet-operational-identities/automationOperator.json",
+      "publicKey": "AhqtNTDn7F1JVJGnSbWHtGCDFmxMunJPEgUbfPxQyz95",
+      "matchesSelectedIdentity": true
+    },
+    {
+      "role": "priceAttestor",
+      "reference": ".secrets/mainnet-operational-identities/independentPriceAttestor.json",
+      "publicKey": "CDCGMm998cb5zDwmeC31KAZWukD2KKYKPsNHVjdicmEF",
+      "matchesSelectedIdentity": true
+    },
+    {
+      "role": "offlineGuardian",
+      "reference": ".secrets/mainnet-operational-identities/offlineGuardian.json",
+      "publicKey": "Dmf2SqmWybu1KF4PjmqfJcfszJQq8UnS7zH8ZAYNqHQQ",
+      "matchesSelectedIdentity": true
+    },
+    {
+      "role": "automationOperator",
+      "reference": ".secrets/mainnet-release-wallets/automation-operator-mainnet-20261126.json",
+      "publicKey": "8SEq5LBEgDSNJ5LkratbSVivTWFhAytCUDUTXiLkB97v",
+      "matchesSelectedIdentity": false
+    },
+    {
+      "role": "priceAttestor",
+      "reference": ".secrets/mainnet-release-wallets/price-attestor-mainnet-20261126.json",
+      "publicKey": "7EriReTRTC3fYr3ezcuACuDUeLv1fcTqoRTXoKdMwhdZ",
+      "matchesSelectedIdentity": false
+    },
+    {
+      "role": "deploymentPayer",
+      "reference": ".secrets/mainnet-release-wallets/deployment-payer-mainnet-20261126.json",
+      "publicKey": "EnXiB4urWc7xoTGHw7sYSibb9wHLU4Nkk15TxZmXrSqR",
+      "matchesSelectedIdentity": false
+    },
+    {
+      "role": "adminUpgrade",
+      "reference": ".secrets/mainnet-release-wallets/production-admin-upgrade-keypair.json",
+      "publicKey": "5ThgFz4yFPX6fQ8mdaPjtKXeYYA6RwEMjkC2vaPMA6oi",
+      "matchesSelectedIdentity": true
+    },
+    {
+      "role": "program",
+      "reference": ".secrets/mainnet-release-wallets/production-program-keypair.json",
+      "publicKey": "ExUNAWehW776wp6Aw8noYkuGDMvgdHYKdk7jGm6PXghZ",
+      "matchesSelectedIdentity": true
+    },
+    {
+      "role": "deploymentPayer",
+      "reference": ".secrets/mainnet-release-wallets/superseded-20261122/deployment-payer-keypair.json",
+      "publicKey": "E9tQpKSi29HczaYdJKbiPLf2uhYEbNhq19muExsRdmgL",
+      "matchesSelectedIdentity": true
+    },
+    {
+      "role": "deploymentPayer",
+      "reference": ".secrets/new-signer.json",
+      "publicKey": "GC15npb1gu7XHCRtxyH6jCfqNhV2skKtFjrBHtVrzhxF",
+      "matchesSelectedIdentity": false
+    },
+    {
+      "role": "deploymentPayer",
+      "reference": ".secrets/new-signer-v3ops.json",
+      "publicKey": "EifFBaCFtj6gHB8YPXxVe6w21PgAXHNzno9n56m3Qmfw",
+      "matchesSelectedIdentity": false
+    },
+    {
+      "role": "deploymentPayer",
+      "reference": ".secrets/new-signer-servicefee.json",
+      "publicKey": "bdnRaKEn46nr433bod4yqcFSi7eVgfydWHD9EFbNScW",
+      "matchesSelectedIdentity": false
+    }
+  ],
+  "mainnetActivationAuthorized": false,
+  "signaturesCreated": 0,
+  "networkCalls": 0
+}

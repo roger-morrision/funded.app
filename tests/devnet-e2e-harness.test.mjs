@@ -1,4 +1,4 @@
-﻿import test from 'node:test';
+import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtemp, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -168,4 +168,19 @@ test('daily-bonus polls the worker-paid snapshot, never POSTs, and blocks when p
 test('poll settings are bounded', () => {
   assert.throws(() => pollSettings({ FUNDED_E2E_POLL_TIMEOUT_MS: '999999999' }), /must be between/);
   assert.equal(pollSettings({}).timeoutMs, 12 * 60_000);
+});
+
+test('a failed live flow retains every remaining requested case as blocked without invoking it',async()=>{
+  const out=await mkdtemp(join(tmpdir(),'e2e-stop-'));
+  try{
+    const chain=fakeChain();let laterCalls=0;
+    const ctx=await createContext({env:liveEnv(out),live:true,fetchImpl:fakeFetch([]),
+      connection:chain.connection,chain,readKeyImpl:async()=>Keypair.generate()});
+    const bad=defineFlow({id:'bad',status:'complete',run:async()=>{throw Error('stop');},verify:async()=>({})});
+    const later=id=>defineFlow({id,status:'complete',run:async()=>{laterCalls++;return{};},verify:async()=>({})});
+    const report=await runFlows({flows:[bad,later('second'),later('third')],ctx});
+    assert.deepEqual(report.map(row=>[row.id,row.outcome]),[['bad','failed'],['second','blocked'],['third','blocked'],['cleanup',undefined]]);
+    assert.equal(laterCalls,0);assert.deepEqual(chain.transfers,[]);
+    assert.equal(acceptanceSummary(report,{live:true}).accepted,false);
+  }finally{await rm(out,{recursive:true});}
 });

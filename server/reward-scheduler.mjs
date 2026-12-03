@@ -1,3 +1,4 @@
+import {readLockedRewardProjection} from './reward-locked-projection.mjs';
 import {cleanupPaidSchedules} from './reward-rent.mjs';
 import { AUTOMATIC_REWARDS, allocateHolderPool, holdingWeights } from '../automatic-rewards.js';
 import { buildRewardManifest, createRewardCycleId } from '../reward-merkle.js';
@@ -300,7 +301,7 @@ export function createRewardScheduler({ store, indexer, chain, quoteReader = nul
 
   async function prepare(now = Math.floor(Date.now() / 1000)) {
     const snapshot = typeof store.read === 'function' ? await store.read()
-      : await store.transaction(state => structuredClone(state));
+      : await readLockedRewardProjection(store, state => state);
     const quotedMints = [...new Set(Object.values(snapshot.programs || {})
       .filter(config => {
         if (!config.enabled || !pricedHolderPolicy(config)
@@ -416,10 +417,10 @@ export function createRewardScheduler({ store, indexer, chain, quoteReader = nul
   }
 
   async function captureDue(now = Math.floor(Date.now() / 1000)) {
-    const configs = await store.transaction(state => structuredClone(Object.values(state.programs || {}).filter(item => item.enabled)));
+    const configs = await readLockedRewardProjection(store, state => Object.values(state.programs || {}).filter(item => item.enabled));
     const captured = [], failures = [];
     for (const config of configs) {
-      const due = await store.transaction(state => {
+      const due = await readLockedRewardProjection(store, state => {
         const last = state.holderSnapshots?.[config.mint]?.at?.(-1);
         return !last || now - last.at >= config.sampleIntervalSeconds;
       });
@@ -433,7 +434,7 @@ export function createRewardScheduler({ store, indexer, chain, quoteReader = nul
 
   async function blockedHolderManifest(plan) {
     if (plan.kind !== 'holder') return false;
-    const program = await store.transaction(state => state.programs?.[plan.mint] || {});
+    const program = await readLockedRewardProjection(store, state => state.programs?.[plan.mint] || {});
     const excluded = new Set(excludedHolderWallets(plan.mint, program.excludedWallets || [], program.quoteMint || null));
     if (!plan.manifest.leaves.some(leaf => excluded.has(leaf.recipient))) return false;
     await store.transaction(state => { const row = state.schedules[plan.id]; row.status = 'blocked'; row.reason = 'Holder manifest contains a protocol-owned vault or PumpSwap liquidity pool; reconcile before payout.'; });
@@ -450,9 +451,9 @@ export function createRewardScheduler({ store, indexer, chain, quoteReader = nul
     await expireUnpayableCycles({ store, chain, now, selected, skipSavedAttempts:true });
     await backfillPaymentSignatures({ store, chain }).catch(() => 0);
     await commitReviewedCycles({ store, chain, cluster, now, selected, screen: async plan => !await blockedHolderManifest(plan) });
-    const plans = await store.transaction(state => structuredClone(Object.values(state.schedules || {}).filter(row =>
+    const plans = await readLockedRewardProjection(store, state => Object.values(state.schedules || {}).filter(row =>
       ['prepared', 'distributing'].includes(row.status) && now >= row.payoutAt
-      && (selected === null || selected.has(row.id)))));
+      && (selected === null || selected.has(row.id))));
     let submitted = 0;
     for (const plan of plans) {
       if (await blockedHolderManifest(plan)) continue;
@@ -482,7 +483,7 @@ export function createRewardScheduler({ store, indexer, chain, quoteReader = nul
   }
 
   async function status(now = new Date()) {
-    const rows = await store.transaction(state => Object.values(state.schedules || {}).sort((a, b) => b.periodStart - a.periodStart).slice(0, 20).map(publicSchedule));
+    const rows = await readLockedRewardProjection(store, state => Object.values(state.schedules || {}).sort((a, b) => b.periodStart - a.periodStart).slice(0, 20).map(publicSchedule));
     const ready = await chain.readiness().catch(error => ({ constrainedPayouts: false, reasons: [String(error.message || error)] }));
     return { policy: AUTOMATIC_REWARDS, serverTime: now.toISOString(), status: ready.constrainedPayouts ? 'active' : 'unavailable', reason: ready.constrainedPayouts ? null : `On-chain automatic payout is unavailable: ${(ready.reasons || []).join(', ')}`, schedules: rows, modes: { creator: 'automatic-after-finalized-funding', holders: 'automatic-SOL-or-token', x: 'automatic-after-verification', community: 'automatic-token-airdrop', referrals: 'manual-claim' } };
   }

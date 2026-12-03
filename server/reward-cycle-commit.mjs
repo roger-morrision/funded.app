@@ -1,3 +1,4 @@
+import {readLockedRewardProjection} from './reward-locked-projection.mjs';
 import { rewardReviewDelaySeconds } from '../protocol-guard.js';
 
 // Mainnet reward cycles must exist on chain for the guardian review delay
@@ -6,9 +7,9 @@ import { rewardReviewDelaySeconds } from '../protocol-guard.js';
 // no delay and keeps creating cycles in the distribution pass.
 export async function commitReviewedCycles({ store, chain, cluster, now, selected = null, screen = async () => true }) {
   if (!rewardReviewDelaySeconds(cluster)) return { committed: 0 };
-  const pending = await store.transaction(state => structuredClone(Object.values(state.schedules || {}).filter(row =>
+  const pending = await readLockedRewardProjection(store, state => Object.values(state.schedules || {}).filter(row =>
     row.status === 'prepared' && row.manifest && !row.cycle && now < row.payoutAt
-    && (selected === null || selected.has(row.id)))));
+    && (selected === null || selected.has(row.id))));
   let committed = 0;
   for (const plan of pending) {
     if (!await screen(plan)) continue;

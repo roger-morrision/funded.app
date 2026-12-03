@@ -94,5 +94,40 @@
   "financialStateImported": false,
   "mainnetActivationAuthorized": false,
   "independentReviewComplete": false,
-  "evidence": "docs/evidence/mainnet-local-infrastructure-2026-11-24.json"
+  "evidence": "docs/evidence/mainnet-local-infrastructure-2026-11-24.json",
+  "selectedCustodyBindings": {
+    "status": "selected-roles-offline-resolver-verified-runtime-not-activated",
+    "evidence": "docs/evidence/selected-custody-remote-2026-11-30.json",
+    "roles": [
+      {
+        "role": "operator",
+        "publicKey": "AhqtNTDn7F1JVJGnSbWHtGCDFmxMunJPEgUbfPxQyz95",
+        "keyValidated": true,
+        "signaturesCreated": 0,
+        "networkCalls": 0,
+        "releaseAdmitted": false,
+        "reference": "mainnet-selected-operator-file-v2",
+        "secretFileReference": "/opt/richpad/program-mainnet-preparation/custody-20261124/operator-superseded-20261122/secret-key.json",
+        "uid": 10001,
+        "mode": "0400",
+        "inspectionConfiguration": "/opt/richpad/program-mainnet-preparation/selected-custody-inspection-20261130/operator-7e640856.json"
+      },
+      {
+        "role": "price-attestation",
+        "publicKey": "CDCGMm998cb5zDwmeC31KAZWukD2KKYKPsNHVjdicmEF",
+        "keyValidated": true,
+        "signaturesCreated": 0,
+        "networkCalls": 0,
+        "releaseAdmitted": false,
+        "reference": "mainnet-selected-price-file-v2",
+        "secretFileReference": "/opt/richpad/program-mainnet-preparation/custody-20261124/price-attestation-superseded-20261122/secret-key.json",
+        "uid": 10002,
+        "mode": "0400",
+        "inspectionConfiguration": "/opt/richpad/program-mainnet-preparation/selected-custody-inspection-20261130/price-attestation-6bd7f068.json"
+      }
+    ],
+    "existingV1RoleBindingsPreserved": true,
+    "mainnetActivationAuthorized": false,
+    "financialRecoveryVerified": false
+  }
 }

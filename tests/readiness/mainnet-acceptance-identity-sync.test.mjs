@@ -22,6 +22,14 @@ test('unreleased Mainnet acceptance identities match the selected public release
   assert.equal(plan.fundedPool,selected.primaryPool);
   assert.equal(release.fundedMint,selected.primaryMint);
   assert.equal(release.fundedPool,selected.primaryPool);
+  assert.equal(release.sourceRevision,candidate.sourceRevision);
+  assert.deepEqual(release.binary,candidate.binary);
+  assert.equal(release.candidate.sourceTree,candidate.contractTree);
+  assert.equal(release.independentReview,null);
+  assert.equal(release.programDataSha256,null);
+  assert.equal(candidate.deployEligible,false);
+  assert.equal(plan.mainnetActivationAuthorized,false);
+  assert.equal(acceptance.mainnetActivationAuthorized,false);
 });
 
 test('unreleased Mainnet artifact descriptor matches the frozen candidate without granting release admission',async()=>{

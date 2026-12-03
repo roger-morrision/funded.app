@@ -1,3 +1,4 @@
+import {readLockedRewardProjection} from './reward-locked-projection.mjs';
 // Reward cycles that can never be fully paid release their unpaid commitment
 // on-chain (expire_reward_cycle) once the program's grace period has passed.
 import {expiryPlanHash} from './reward-expiry-attempt.mjs';
@@ -20,9 +21,9 @@ export async function expireUnpayableCycles({ store, chain, now, selected = null
   if (typeof chain.expireCycle !== 'function') return 0;
   const grace = Number(chain.cycleExpiryGraceSeconds);
   if (!recoveryOnly && (!Number.isSafeInteger(grace) || grace <= 0)) return 0;
-  const rows = await store.transaction(state => structuredClone(Object.values(state.schedules || {}).filter(row =>
+  const rows = await readLockedRewardProjection(store, state => Object.values(state.schedules || {}).filter(row =>
     (selected === null || selected.has(row.id)) && (recoveryOnly ? row.expiryAttempt && row.status !== 'expired'
-      : unpayableCycleSchedule(row) && now >= row.payoutAt + grace && (!skipSavedAttempts || !Object.hasOwn(row,'expiryAttempt'))))));
+      : unpayableCycleSchedule(row) && now >= row.payoutAt + grace && (!skipSavedAttempts || !Object.hasOwn(row,'expiryAttempt')))));
   let expired = 0;
   for (const row of rows) {
     try {
