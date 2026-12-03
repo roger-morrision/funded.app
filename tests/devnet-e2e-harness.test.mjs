@@ -30,14 +30,14 @@ function fakeChain({ genesis = DEVNET_GENESIS_HASH, sha = PROGRAM_DATA_SHA256, b
 }
 const liveEnv = out => ({ [LIVE_ENV]: LIVE_VALUE, FUNDED_E2E_FUNDER_KEY_FILE: 'funder.key', FUNDED_E2E_OUT_DIR: out });
 
-test('dry run reads only: no POST, no files, all 14 flows planned', async () => {
+test('dry run reads only: no POST, no files, all 18 flows planned', async () => {
   const out = await mkdtemp(join(tmpdir(), 'e2e-dry-'));
   const calls = [];
   const chain = fakeChain();
   const ctx = await createContext({ env: { FUNDED_E2E_OUT_DIR: join(out, 'results') }, live: false, fetchImpl: fakeFetch(calls), connection: chain.connection, chain });
   const report = await runFlows({ flows: FLOWS, ctx });
-  assert.equal(report.length, 14);
-  assert.equal(FLOWS.length, 14);
+  assert.equal(report.length, 18);
+  assert.equal(FLOWS.length, 18);
   assert(calls.every(call => call.method === 'GET'));
   assert.deepEqual(chain.transfers, []);
   assert.deepEqual(await readdir(out), []);

@@ -1,4 +1,5 @@
 import { Keypair } from '@solana/web3.js';
+import { retryTransient } from './retry.mjs';
 
 const TRANSFER_FEE = 5_000n;
 
@@ -18,7 +19,7 @@ export function createWalletManager({ chain, funder, budget, keypairFactory = ()
       const keypair = wallets.get(label);
       if (!keypair) throw new Error(`Unknown wallet ${label}.`);
       budget.reserve(flowId, lamports);
-      const signature = await chain.transfer(funder, keypair.publicKey, lamports);
+      const signature = await retryTransient(() => chain.transfer(funder, keypair.publicKey, lamports));
       log.push({ kind: 'fund', label, lamports: String(lamports), signature });
       return signature;
     },
@@ -28,10 +29,10 @@ export function createWalletManager({ chain, funder, budget, keypairFactory = ()
       const rentFloor = BigInt(await chain.rentFloor().catch(() => 890_880));
       for (const [label, keypair] of wallets) {
         try {
-          const balance = BigInt(await chain.balance(keypair.publicKey));
+          const balance = BigInt(await retryTransient(() => chain.balance(keypair.publicKey)));
           const refund = balance - rentFloor - TRANSFER_FEE;
           if (refund <= 0n) continue;
-          const signature = await chain.transfer(keypair, funder.publicKey, refund);
+          const signature = await retryTransient(() => chain.transfer(keypair, funder.publicKey, refund));
           log.push({ kind: 'refund', label, lamports: String(refund), signature });
         } catch (error) { failures.push({ label, error: String(error.message || error) }); }
       }
