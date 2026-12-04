@@ -15,6 +15,7 @@ import {expectedCreatorRewardAmount,creatorRewardHolderLamports} from '../v3-rew
 import {xBatchId} from '../v3-x-claim-batch.mjs';
 import {loadRowFunding} from '../v3-batch-funding.mjs';
 import {prepareXBatch} from '../v3-x-batch-prepare.mjs';
+import {createClaimJobs} from '../v3-claim-jobs.mjs';
 
 const SIGNATURE = /^[1-9A-HJ-NP-Za-km-z]{64,88}$/;
 // Both the X identity and the receiving wallet must already be signed in.
@@ -29,6 +30,7 @@ export function createV3XClaimRoutes({ store, rewardStore, xSession,
   loadFunding = loadFinalizedV3RewardFunding,
   verifyPolicy = verifyMintPolicyV3Account,
   originAllowed = allowedAuthOrigin }) {
+  const runClaimJob = createClaimJobs();
   // A capture target lets the combined claim run each collection's checks and read its result.
   const json = (res, ...args) => {
     if (res?.captured) { res.captured.value = { status:args[0], data:args[1] }; return true; }
@@ -151,7 +153,11 @@ export function createV3XClaimRoutes({ store, rewardStore, xSession,
   async function handleV3XClaims(req, res, url) {
     const batchMatch = req.method === 'POST'
       ? url.pathname.match(/^\/api\/tokens\/([^/]+)\/v3-x-claim-batch\/execute$/) : null;
-    if (batchMatch) return await executeBatch(req, res, batchMatch);
+    if (batchMatch) {
+      const claimant = String((await xSession(req))?.user?.id || '');
+      if (!claimant) return await executeBatch(req, res, batchMatch);
+      return await runClaimJob({ key:`x:${batchMatch[1]}:${claimant}`, respond, res, start:target => executeBatch(req, target, batchMatch) });
+    }
     const match = req.method === 'POST' ? url.pathname.match(
       /^\/api\/tokens\/([^/]+)\/v3-x-claim\/([^/]+)\/(prepare|verify|execute)$/) : null;
     if (!match) return false;

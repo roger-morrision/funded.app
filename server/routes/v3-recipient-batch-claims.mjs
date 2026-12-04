@@ -19,6 +19,7 @@ import { withFundingProofDeadline } from '../v3-funding-proof-deadline.mjs';
 import { ensureJournaledClaimAutomation, boundedClaimWork } from '../v3-claim-automation.mjs';
 import { allowedAuthOrigin } from '../x-auth.mjs';
 import { batchWithdrawalId } from '../v3-batch-funding.mjs';
+import { createClaimJobs } from '../v3-claim-jobs.mjs';
 
 const ROUTE = /^\/api\/tokens\/([^/]+)\/v3-(creator-wallet|referral)-claim-batch(?:\/([1-3]))?$/;
 
@@ -33,8 +34,8 @@ export function createV3RecipientBatchRoutes({ store, solanaCluster, solanaRpcUr
   respond, env = process.env, referralSession = async () => null,
   initializeClaimAutomation = ensureJournaledClaimAutomation,
   connectionFactory = (url, options = 'finalized') => new Connection(url, options),
-  proofTimeoutMs = 45_000, claimProofTimeoutMs = 10_000, claimSubmissionTimeoutMs = 8_000, claimSignTimeoutMs = 8_000,
-  deadlineMs = 60_000, internalX = false,
+  proofTimeoutMs = 150_000, claimProofTimeoutMs = 10_000, claimSubmissionTimeoutMs = 8_000, claimSignTimeoutMs = 8_000,
+  deadlineMs = 240_000, internalX = false, jobWaitMs = 25_000,
   verifyReadiness = verifyV3LaunchRouterReadiness,
   rewardChainFactory = createAutomaticRewardChain,
   loadSettlement = loadFinalizedV3Settlement,
@@ -42,8 +43,12 @@ export function createV3RecipientBatchRoutes({ store, solanaCluster, solanaRpcUr
   submitTransaction = submitCreatorSettlement,
   retryState = creatorSettlementRetryState,
   originAllowed = allowedAuthOrigin }) {
-  const json = (...args) => { respond(...args); return true; };
-  return async function handleV3RecipientBatchClaims(req, res, url) {
+  const runClaimJob = createClaimJobs({ waitMs:jobWaitMs });
+  const json = (res, ...args) => {
+    if (res?.captured) { res.captured.value = { status:args[0], data:args[1] }; return true; }
+    respond(res, ...args); return true;
+  };
+  async function claimBatch(req, res, url) {
     const match = req.method === 'POST' ? url.pathname.match(internalX ? X_FUNDING_ROUTE : ROUTE) : null;
     if (!match) return false;
     const kind = internalX ? 'creator-reward' : match[2] === 'referral' ? 'referral' : 'creator-wallet';
@@ -273,5 +278,15 @@ export function createV3RecipientBatchRoutes({ store, solanaCluster, solanaRpcUr
     return done ? json(res, 200, { status:'finalized', mint, kind, ...(level ? { level } : {}), wallet,
       collections:sources, amountLamports:batch.totalAmount, signature })
       : json(res, 409, { error:'Finalized funding state changed; reconcile its signature.' });
+  }
+  // User claims run detached (verification can outlast an HTTP request); the internal X funding call waits for its result.
+  return async function handleV3RecipientBatchClaims(req, res, url) {
+    const match = req.method === 'POST' ? url.pathname.match(internalX ? X_FUNDING_ROUTE : ROUTE) : null;
+    if (!match) return false;
+    if (internalX) return claimBatch(req, res, url);
+    const session = await referralSession(req);
+    if (!session?.wallet) return claimBatch(req, res, url);
+    return runClaimJob({ key:`${match[2]}:${match[1]}:${match[3] || ''}:${session.wallet}`, respond, res,
+      start:target => claimBatch(req, target, url) });
   };
 }

@@ -22,6 +22,7 @@ export async function claimCreatorFeesBatch({session,mint,ensureSession,assertCu
   const result=await request(`/api/tokens/${encodeURIComponent(mint)}/v3-creator-wallet-claim-batch`,{method:'POST',body:{}});
   assertCurrent(session);
   const proof=result.data;
+  if(proof?.status==='verifying')throw new Error(proof.message||'Verification is still running. Try again in a minute.');
   if(!proof||proof.mint!==mint||proof.wallet!==session.address&&proof.status!=='verification-pending'
     ||!Array.isArray(proof.collections)||!/^[1-9]\d*$/.test(String(proof.amountLamports)))
     throw new Error(proof?.error||'Creator fee claim verification is unavailable.');

@@ -26,6 +26,7 @@ export async function claimReferralRewardsBatch({session,mint,level,ensureSessio
   const result=await request(`/api/tokens/${encodeURIComponent(mint)}/v3-referral-claim-batch/${level}`,{method:'POST',body:{}});
   assertCurrent(session);
   const proof=result.data;
+  if(proof?.status==='verifying')throw new Error(proof.message||'Verification is still running. Try again in a minute.');
   if(!proof||proof.mint!==mint||proof.level!==level||!Array.isArray(proof.collections)
     ||!/^[1-9]\d*$/.test(String(proof.amountLamports)))
     throw new Error(proof?.error||'Referral claim verification is unavailable.');
