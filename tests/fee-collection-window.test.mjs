@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {collectFeeCandidates} from '../scripts/fee-collector-loop.mjs';
+import {collectFeeCandidates,feeCollectionIntervalMs} from '../scripts/fee-collector-loop.mjs';
 
 const lifecycle={assertRunning(){}};
 function setup(){

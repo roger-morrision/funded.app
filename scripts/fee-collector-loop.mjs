@@ -3,6 +3,13 @@ import {WorkerStoppingError} from './worker-lifecycle.mjs';
 // Continue only after verified progress. Collection, settlement and payout can
 // then advance without waiting a full idle interval between each dependency.
 // Errors and uncertain outcomes return to the normal wake/backoff policy.
+// Default window: 1 minute on Devnet, 5 minutes on Mainnet. The env value overrides.
+export function feeCollectionIntervalMs(env=process.env){
+  const raw=env.FUNDED_FEE_COLLECTION_MIN_INTERVAL_MS;
+  if(raw!==undefined&&raw!==''&&Number.isFinite(Number(raw)))return Math.max(0,Number(raw));
+  return env.SOLANA_CLUSTER==='devnet'?60_000:300_000;
+}
+
 // Each collection creates one settlement and one X reward. A per-mint window
 // batches fees so a busy token yields one reward per window, not one per burst.
 export async function collectFeeCandidates({candidates,pausedMints,lifecycle,request,minimumLamports,onError,

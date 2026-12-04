@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import { createWorkerLifecycle, WorkerStoppingError } from './worker-lifecycle.mjs';
 import { createTradeWakePoll } from './trade-wake-poll.mjs';
-import {runFeeCollectorLoop,collectFeeCandidates} from './fee-collector-loop.mjs';
+import {runFeeCollectorLoop,collectFeeCandidates,feeCollectionIntervalMs} from './fee-collector-loop.mjs';
 
 const heartbeat = join(tmpdir(),'funded-fee-collector-status.json');
 const intervalMs = Math.max(60_000, Number(process.env.FUNDED_FEE_COLLECTION_TICK_MS || 300_000));
@@ -68,7 +68,7 @@ if (process.argv.includes('--check')) {
       }catch(error){settlementErrors++;console.error(`V3 disbursement ${action.mint}: ${String(error.message||error)}`);}
     }
     const scan=await collectFeeCandidates({candidates:candidates.mints||[],pausedMints,lifecycle,request,
-      minIntervalMs:Math.max(0,Number(process.env.FUNDED_FEE_COLLECTION_MIN_INTERVAL_MS)||0),lastCollectedAt,
+      minIntervalMs:feeCollectionIntervalMs(process.env),lastCollectedAt,
       minimumLamports:mint=>feeCollectionMinimumLamports(mint,process.env.SOLANA_CLUSTER,process.env),
       onError:({mint,stage,error})=>console.error(`V3 ${stage} ${mint}: ${String(error.message||error)}`)});
     collected+=scan.collected;settlementErrors+=scan.errors;
