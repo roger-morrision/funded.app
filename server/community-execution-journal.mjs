@@ -164,8 +164,11 @@ export async function executeCommunityJournal({store,connection,key,intent,autho
     // An exact acknowledgement is submission evidence only. Keep the durable
     // bytes and reservation until a later pass obtains the complete proof.
     if(deferFreshProof===true&&freshSigned&&intent.action!=='open'&&!key.endsWith(':open'))return pending(row);
-  }catch{
+  }catch(error){
     // Even explicit RPC errors are reconciled, never assumed to mean no debit.
+    // The reason is logged (no URLs) so a transaction that never lands can be diagnosed.
+    console.error(JSON.stringify({event:'community_send_failed',key,signature:row.signature,
+      reason:String(error?.message||error).replace(/https?:\/\/[^\s"']+/g,'[redacted-url]').slice(0,300)}));
   }
   return await reconcile(row)||pending(row);
 }
