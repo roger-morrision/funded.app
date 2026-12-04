@@ -6,9 +6,11 @@ export function automaticV3Actions(state,cluster='devnet') {
     const launch=state.launches?.[settled.mint],plan=settled.allocationPlan;
     if(settled.status!=='finalized'||launch?.archivedAt||launch?.onchainVerified!==true
       ||launch.cluster!==cluster||(settled.cluster||'devnet')!==cluster||(plan?.cluster||'devnet')!==cluster||plan?.status!=='allocated-not-funded')continue;
-    // The creator reward (holder + X) is funded on demand when the X user claims,
-    // so fee settlements do not each create a reward transaction.
-    const rows=[['community-funding','v3CommunityFunding',plan.protocol?.communityLamports],
+    // The creator reward (holder + X) waits for the X user's claim only when an X
+    // share exists. With no X share nobody can claim, so it is funded automatically.
+    const xShare=BigInt(plan.creatorDirected?.xLamports||0);
+    const rows=[...xShare>0n?[]:[['creator-reward-funding','v3CreatorRewardFunding',String(BigInt(plan.creatorDirected?.holderLamports||0))]],
+      ['community-funding','v3CommunityFunding',plan.protocol?.communityLamports],
       ['operations-payout','v3OperationsPayout',plan.protocol?.operationsLamports]];
     for(const [action,ledger,amount,level] of rows){
       const key=level?`${source}:${level}`:source;
