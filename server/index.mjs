@@ -123,6 +123,7 @@ publicPostPaths.add('/api/shares/visit');
 publicPostPaths.add('/api/boosts/quote');
 publicPostPaths.add('/api/boosts/confirm');
 publicPostPaths.add('/api/boosts/prepare');
+publicPostPaths.add('/api/referral-claims/prepare'); // Retired V2 route: answers 410 from the V3 router without auth.
 publicPostPaths.add('/api/launch-tier-quote');
 publicPostPaths.add('/api/launch-router-cosign'); // Message-bound: the server signs only the reviewed router initialization.
 publicPostPaths.add('/api/launch-service-quote');
