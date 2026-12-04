@@ -2,6 +2,7 @@ import { PublicKey, Connection } from '@solana/web3.js';
 import { deriveMintRouterV3 } from '../../mint-router-v3.js';
 import { verifyV3LaunchRouterReadiness as verifyV3Readiness, retryUnavailableReadiness, readinessRejection } from '../v3-launch-readiness.mjs';
 import { loadFinalizedV3PumpCollection as loadV3Collection } from '../v3-finalized-collection.mjs';
+import { isFinalizedNoFeeCollection } from '../v3-no-fee-collection.mjs';
 import { loadFinalizedV3Settlement as loadV3Settlement } from '../v3-settlement-proof.mjs';
 import { recordedV3AllocationPlan } from '../v3-allocation-plan.mjs';
 import { pausedFeeCollectionMints } from '../fee-collection-pause.mjs';
@@ -24,6 +25,7 @@ export function createKeeperCollectionRoutes({
   verifyV3LaunchRouterReadiness = verifyV3Readiness,
   loadFinalizedV3PumpCollection = loadV3Collection,
   loadFinalizedV3Settlement = loadV3Settlement,
+  isNoFeeCollection = isFinalizedNoFeeCollection,
 }) {
   const pausedMints=pausedFeeCollectionMints(env);
   const json = (...args) => { respond(...args); return true; };
@@ -186,6 +188,20 @@ export function createKeeperCollectionRoutes({
       }
       const proof = await loadFinalizedV3PumpCollection({ connection, signature,
         programId, mint, launch });
+      if ((!proof || proof.expectedLamports === 0n) && collection.status === 'verification-pending') {
+        const empty = await isNoFeeCollection({ connection, signature });
+        if (empty) {
+          const closed = await store.update(current => {
+            const prior = current.collections?.[signature];
+            if (!prior || prior.status !== 'verification-pending' || prior.mint !== mint) return null;
+            current.collections[signature] = { ...prior, status:'no-fees', collectedLamports:0,
+              slot:empty.slot, reconciledAt:new Date().toISOString(),
+              reason:'Finalized collect found no creator fee to collect.' };
+            return current.collections[signature];
+          });
+          if (closed) return json(res, 200, closed);
+        }
+      }
       if (!proof || proof.signature !== signature || proof.mint !== mint || proof.router !== router
         || typeof proof.expectedLamports !== 'bigint' || proof.expectedLamports <= 0n
         || proof.expectedLamports > BigInt(Number.MAX_SAFE_INTEGER)
