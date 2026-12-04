@@ -1,0 +1,276 @@
+import { isDeepStrictEqual } from 'node:util';
+import bs58 from 'bs58';
+import { PublicKey, Transaction } from '@solana/web3.js';
+import { SharedRpcConnection as Connection } from '../rpc-connection.mjs';
+import { deriveMintPolicyV3 } from '../../mint-router-v3.js';
+import { deriveAgencyPolicyV3 } from '../../agency-mint-router-v3.js';
+import { buildV3PolicyApproval, buildV3PolicyDisbursement } from '../v3-policy-builders.mjs';
+import { createAutomaticRewardChain } from '../automatic-reward-chain.mjs';
+import { submitCreatorSettlement, creatorSettlementRetryState } from '../creator-settlement-transaction.mjs';
+import { verifyV3LaunchRouterReadiness, retryUnavailableReadiness, readinessRejection } from '../v3-launch-readiness.mjs';
+import { loadFinalizedV3Settlement } from '../v3-settlement-proof.mjs';
+import { loadFinalizedV3RewardFunding } from '../v3-reward-funding-proof.mjs';
+import { v3AllocationPlan } from '../v3-allocation-plan.mjs';
+import { reconcileV3Allocations } from '../v3-allocation-reconciliation.mjs';
+import { referralEntitlementWindow } from '../referral-entitlement-expiry.mjs';
+import { v3ReferralEntitlement } from '../v3-referral-entitlement.mjs';
+import { financialRecordNetwork } from '../financial-network.mjs';
+import { signTransaction } from '../transaction-signing.mjs';
+import { withFundingProofDeadline } from '../v3-funding-proof-deadline.mjs';
+import { ensureJournaledClaimAutomation, boundedClaimWork } from '../v3-claim-automation.mjs';
+import { allowedAuthOrigin } from '../x-auth.mjs';
+import { batchWithdrawalId, MAX_RECIPIENT_BATCH } from '../v3-batch-funding.mjs';
+
+const ROUTE = /^\/api\/tokens\/([^/]+)\/v3-(creator-wallet|referral)-claim-batch(?:\/([1-3]))?$/;
+
+// One claim click pays every payable collection of a token to the signed-in wallet
+// in a single disbursement (creator-wallet, or one referral level). Each member
+// keeps its own settlement checks and ledger row; the signed transaction is
+// journaled on every member row before broadcast so recovery never double pays.
+export function createV3RecipientBatchRoutes({ store, solanaCluster, solanaRpcUrl, v3AuthorityKeypair,
+  respond, env = process.env, referralSession = async () => null,
+  initializeClaimAutomation = ensureJournaledClaimAutomation,
+  connectionFactory = (url, options = 'finalized') => new Connection(url, options),
+  proofTimeoutMs = 45_000, claimProofTimeoutMs = 10_000, claimSubmissionTimeoutMs = 8_000, claimSignTimeoutMs = 8_000,
+  deadlineMs = 60_000,
+  verifyReadiness = verifyV3LaunchRouterReadiness,
+  rewardChainFactory = createAutomaticRewardChain,
+  loadSettlement = loadFinalizedV3Settlement,
+  loadFunding = loadFinalizedV3RewardFunding,
+  submitTransaction = submitCreatorSettlement,
+  retryState = creatorSettlementRetryState,
+  originAllowed = allowedAuthOrigin }) {
+  const json = (...args) => { respond(...args); return true; };
+  return async function handleV3RecipientBatchClaims(req, res, url) {
+    const match = req.method === 'POST' ? url.pathname.match(ROUTE) : null;
+    if (!match) return false;
+    const kind = match[2] === 'referral' ? 'referral' : 'creator-wallet';
+    const level = kind === 'referral' ? Number(match[3]) : null;
+    if (kind === 'referral' && ![1, 2, 3].includes(level) || kind === 'creator-wallet' && match[3])
+      return json(res, 400, { error:'A referral claim needs one level from 1 to 3.' });
+    if (solanaCluster !== 'devnet' || !originAllowed(req, env.CORS_ORIGIN))
+      return json(res, 403, { error:'V3 claims require the Devnet app origin.' });
+    if ((kind === 'referral' ? env.FUNDED_V3_REFERRAL_PAYOUT_ENABLED : env.FUNDED_V3_CREATOR_WALLET_PAYOUT_ENABLED) !== 'true')
+      return json(res, 503, { error:'This payout is not activated.' });
+    let mint;
+    try { mint = new PublicKey(decodeURIComponent(match[1])).toBase58(); }
+    catch { return json(res, 400, { error:'A valid mint is required.' }); }
+    const claimSession = await referralSession(req);
+    if (!claimSession?.wallet || !Number.isFinite(claimSession.expiresAt) || claimSession.expiresAt <= Date.now())
+      return json(res, 401, { error:'Sign in with the earning wallet to claim this payout.' });
+    const wallet = claimSession.wallet;
+    const programId = String(env.FUNDED_V3_FEE_ROUTER_PROGRAM_ID || '').trim();
+    const approvedHash = String(env.FUNDED_V3_PROGRAM_DATA_SHA256 || '').trim();
+    if (!programId || !/^[a-f0-9]{64}$/i.test(approvedHash))
+      return json(res, 503, { error:'The approved V3 Devnet program is not configured.' });
+    let authority;
+    try { authority = v3AuthorityKeypair(); } catch {}
+    const deadlineAt = Date.now() + deadlineMs;
+    const ledger = kind === 'referral' ? 'v3ReferralPayouts' : 'v3CreatorWalletPayout';
+    const category = kind === 'referral' ? level + 1 : 0;
+    const beneficiary = kind === 'creator-wallet' ? 0 : category + 2;
+    const idKind = kind === 'referral' ? `referral-${level}` : kind;
+    const keyOf = source => kind === 'referral' ? `${source}:${level}` : source;
+    let state = await store.read();
+    const launch = state.launches?.[mint];
+    if (!authority?.publicKey || !launch?.onchainVerified || !financialRecordNetwork(launch, solanaCluster)
+      || launch.mint !== mint || launch.pumpFeeRoute?.scope !== 'per-mint-v3' || launch.pumpFeeRoute.programId !== programId)
+      return json(res, 409, { error:'A verified V3 launch is required.' });
+    if (kind === 'creator-wallet' && wallet !== launch.creatorWallet)
+      return json(res, 403, { error:'These creator fees belong to a different wallet.' });
+    const claimRead = async read => (await withFundingProofDeadline({ connectionFactory, url:solanaRpcUrl, store,
+      timeoutMs:Math.max(1, Math.min(proofTimeoutMs, claimProofTimeoutMs, deadlineAt - Date.now())) }, read)).value;
+    const claimWork = work => boundedClaimWork(work, Math.min(claimSignTimeoutMs, deadlineAt - Date.now()));
+    const recipient = new PublicKey(wallet);
+    const proofInput = batch => ({ programId, mint, cluster:solanaCluster, authority:authority.publicKey,
+      creator:launch.creatorWallet, initialAuthority:launch.pumpFeeRoute.initialAuthority,
+      withdrawalId:Buffer.from(batch.withdrawalId, 'hex'), category, amount:BigInt(batch.totalAmount), recipient,
+      split:launch.pumpFeeRoute.protocolSplit, protectedPolicy:true, beneficiary, holderAmount:0n });
+    const pending = (signature, batch) => json(res, 202, { status:'verification-pending', signature, mint, kind,
+      ...(level ? { level } : {}), collections:batch.sources.map(item => item.source), amountLamports:batch.totalAmount,
+      cluster:solanaCluster, retryable:true, message:'Payment verification is pending. Check this existing claim again.' });
+    const finalizeRows = (current, batch, funded, signature) => {
+      for (const item of batch.sources) {
+        const row = current[ledger]?.[keyOf(item.source)];
+        if (!row || row.signature !== signature || row.recipient !== wallet || !isDeepStrictEqual(row.batch, batch)) return false;
+      }
+      for (const item of batch.sources) {
+        const row = current[ledger][keyOf(item.source)];
+        current[ledger][keyOf(item.source)] = { ...funded, amount:item.amount, batchTotalAmount:batch.totalAmount,
+          collectionSignature:item.source, ...(level ? { level } : {}), batch, status:'finalized',
+          finalizedAt:row.finalizedAt || new Date().toISOString() };
+      }
+      return true;
+    };
+    // An interrupted combined payout is completed or retried before anything new starts.
+    const open = Object.values(state[ledger] || {}).find(row => row?.batch && row.status !== 'finalized'
+      && row.mint === mint && row.recipient === wallet && row.category === category);
+    let openBatch = null, openSignature = null;
+    if (open) {
+      openBatch = open.batch; openSignature = open.signature;
+      const members = openBatch.sources.map(item => state[ledger]?.[keyOf(item.source)]);
+      if (members.some(row => !row || row.signature !== openSignature || !isDeepStrictEqual(row.batch, openBatch)))
+        return json(res, 409, { error:'The saved combined claim is inconsistent. Contact support before retrying.' });
+      let funded, retry;
+      try {
+        ({ funded, retry } = await claimRead(async ({ connection }) => {
+          const proof = await loadFunding({ connection, signature:openSignature, ...proofInput(openBatch) });
+          if (proof && financialRecordNetwork(proof, solanaCluster, { legacyDevnet:true }) && proof.signature === openSignature
+            && proof.amount === openBatch.totalAmount && proof.balanceDeltaVerified === true) return { funded:proof };
+          return { retry:await retryState({ connection, signatures:[openSignature], blockhash:open.blockhash,
+            receiptAddress:open.receiptAddress, lastValidBlockHeight:open.lastValidBlockHeight }) };
+        }));
+      } catch { return pending(openSignature, openBatch); }
+      if (funded) {
+        const done = await store.update(current => finalizeRows(current, openBatch, funded, openSignature));
+        return done ? json(res, 200, { status:'finalized', mint, kind, ...(level ? { level } : {}), wallet,
+          collections:openBatch.sources.map(item => item.source), amountLamports:openBatch.totalAmount, signature:openSignature })
+          : json(res, 409, { error:'Claim state changed during recovery.' });
+      }
+      if (!retry?.retry) return pending(openSignature, openBatch);
+    }
+    // Choose the members: the open batch exactly, else every payable collection.
+    const payable = new Map();
+    const consider = source => {
+      const settled = state.v3Settlements?.[source], collection = state.collections?.[source];
+      if (settled?.mint !== mint || settled.status !== 'finalized' || settled.allocationPlan?.status !== 'allocated-not-funded'
+        || collection?.mint !== mint || collection.status !== 'collected' || collection.onchainVerified !== true) return;
+      if (kind === 'referral') {
+        if (referralEntitlementWindow({ collection, env }).expired) return;
+        let entitlement; try { entitlement = v3ReferralEntitlement({ settlement:settled, plan:settled.allocationPlan, level }); } catch { return; }
+        if (!entitlement || entitlement.recipient !== wallet || !/^[1-9]\d*$/.test(String(entitlement.amount))) return;
+        payable.set(source, String(entitlement.amount));
+      } else {
+        const amount = settled.allocationPlan.creatorDirected?.walletLamports;
+        if (/^[1-9]\d*$/.test(String(amount || ''))) payable.set(source, String(amount));
+      }
+    };
+    if (openBatch) openBatch.sources.forEach(item => consider(item.source));
+    else for (const source of Object.keys(state.v3Settlements || {}))
+      if (!state[ledger]?.[keyOf(source)]) consider(source);
+    let sources = [...payable.keys()].sort().slice(0, MAX_RECIPIENT_BATCH);
+    if (openBatch && sources.join() !== openBatch.sources.map(item => item.source).join())
+      return json(res, 409, { error:'A saved combined claim no longer matches its collections. Contact support before retrying.' });
+    if (sources.length < 2) return json(res, 409, { error:sources.length
+      ? 'Only one payable collection was found. Use the single-collection claim.'
+      : 'No payable collections were found for this wallet.' });
+    // Verify every member against finalized chain evidence once for the whole claim.
+    let verified;
+    try {
+      const completed = await withFundingProofDeadline({ connectionFactory, url:solanaRpcUrl, store,
+        timeoutMs:Math.max(1, Math.min(proofTimeoutMs, deadlineAt - Date.now())) }, async ({ connection, store:proofStore, signal }) => {
+        const reject = (status, error) => ({ rejection:{ status, error } });
+        const first = state.collections?.[sources[0]];
+        const readiness = await retryUnavailableReadiness(() => verifyReadiness({ connection, programId, cluster:solanaCluster,
+          expectedProgramDataSha256:approvedHash, mint, creatorWallet:launch.creatorWallet,
+          initialAuthority:launch.pumpFeeRoute.initialAuthority, split:launch.pumpFeeRoute.protocolSplit }));
+        if (!readiness.ready || readiness.configuredRouter !== first.router) {
+          const rejection = readinessRejection(readiness); return reject(rejection.status, rejection.error);
+        }
+        if (!readiness.protectedPolicy) return reject(409, 'Combined claims require the protected V3 on-chain policy.');
+        let current;
+        try { current = await reconcileV3Allocations({ store:proofStore, connection, mint, loadSettlement, cluster:solanaCluster }); }
+        catch (error) { signal.throwIfAborted(); return reject(409, String(error.message || error)); }
+        const chain = rewardChainFactory({ connection, programId, authority, cluster:solanaCluster, expectedProgramDataSha256:approvedHash });
+        if (!(await chain.readiness()).constrainedPayouts)
+          return reject(503, 'The V3 reward vault program or current authority is not verified.');
+        const plans = {};
+        for (const source of sources) {
+          const settled = current.v3Settlements?.[source], collection = current.collections?.[source];
+          const proof = await loadSettlement({ connection, signature:settled.settlementSignature, cluster:solanaCluster,
+            programId, mint, authority:launch.pumpFeeRoute.initialAuthority, creator:launch.creatorWallet,
+            claimId:Buffer.from(collection.claimId, 'hex'), expectedLamports:collection.collectedLamports,
+            split:launch.pumpFeeRoute.protocolSplit, includePosition:settled.allocationPlan?.allocationVersion === 2 });
+          if (!financialRecordNetwork(proof, solanaCluster, { legacyDevnet:true }) || proof.claimId !== collection.claimId
+            || proof.signature !== settled.settlementSignature) return reject(409, 'Finalized V3 settlement proof is unavailable.');
+          let plan;
+          try { plan = v3AllocationPlan({ launch, cluster:solanaCluster, settlement:{ ...proof,
+            position:settled.allocationPlan?.allocationVersion === 2 ? proof.position : undefined, programId,
+            collectionSignature:source, settlementSignature:settled.settlementSignature } }); }
+          catch { return reject(409, 'The signed V3 allocation cannot be reconstructed.'); }
+          if (!isDeepStrictEqual(plan, settled.allocationPlan)) return reject(409, 'The saved V3 allocation differs from finalized chain evidence.');
+          plans[source] = plan;
+        }
+        signal.throwIfAborted();
+        return { current, plans };
+      });
+      verified = completed.value; await completed.commit();
+    } catch (error) {
+      if (error?.code !== 'V3_PROOF_TIMEOUT') throw error;
+      return json(res, 503, { error:error.message, code:error.code, retryable:true });
+    }
+    if (verified.rejection) return json(res, verified.rejection.status, { error:verified.rejection.error });
+    state = verified.current;
+    const members = sources.map(source => ({ source, amount:payable.get(source), settlementSignature:state.v3Settlements[source].settlementSignature }));
+    const total = members.reduce((sum, item) => sum + BigInt(item.amount), 0n);
+    const batch = openBatch || { withdrawalId:batchWithdrawalId(idKind, members.map(item => item.settlementSignature)).toString('hex'),
+      totalAmount:String(total), sources:members.map(({ source, amount }) => ({ source, amount })) };
+    if (String(total) !== batch.totalAmount) return json(res, 409, { error:'The combined claim amount changed. Refresh and retry.' });
+    const connection = connectionFactory(solanaRpcUrl);
+    const firstSettled = state.v3Settlements[sources[0]];
+    try {
+      const setup = await initializeClaimAutomation({ store, connection, authority, read:claimRead, run:claimWork,
+        input:{ programId, mint, creator:launch.creatorWallet,
+          policy:(launch.pumpFeeRoute.protocolSplit?.agencyPercent !== undefined ? deriveAgencyPolicyV3 : deriveMintPolicyV3)(programId, mint).address,
+          recipients:[env.FUNDED_V3_OPERATIONS_RECIPIENT, ...[0, 1, 2].map(index => firstSettled.referralUpline?.[index] || PublicKey.default)] },
+        submit:submitCreatorSettlement, retryState,
+        submissionTimeoutMs:() => Math.max(1, Math.min(claimSubmissionTimeoutMs, claimSignTimeoutMs, deadlineAt - Date.now())),
+        authorize:current => Date.now() < deadlineAt && claimSession.expiresAt > Date.now()
+          && sources.every(source => isDeepStrictEqual(current.v3Settlements?.[source]?.allocationPlan, state.v3Settlements[source].allocationPlan)) });
+      if (!setup.ready) return json(res, 503, { error:'Payout setup is pending verification. Check this claim again.',
+        code:'V3_AUTOMATION_INITIALIZING', retryable:true, initializationSignature:setup.initializationSignature });
+    } catch { return json(res, 503, { error:'Payout setup could not be verified. Retry this claim shortly.', retryable:true }); }
+    const payoutInput = { programId, mint, authority:authority.publicKey, creator:launch.creatorWallet,
+      withdrawalId:Buffer.from(batch.withdrawalId, 'hex'), category, amount:total, recipient, split:launch.pumpFeeRoute.protocolSplit, auto:true };
+    const payout = buildV3PolicyDisbursement({ ...payoutInput, beneficiary, holderAmount:0n });
+    const approval = kind === 'referral' ? buildV3PolicyApproval({ ...payoutInput, beneficiary }) : null;
+    if (kind === 'referral') {
+      let balance, rentMinimum;
+      try { [balance, rentMinimum] = await claimRead(({ connection:read }) => Promise.all([read.getBalance(recipient, 'finalized'), read.getMinimumBalanceForRentExemption(0, 'finalized')])); }
+      catch { return json(res, 503, { error:'Payout recipient balances could not be verified. Retry shortly.', retryable:true }); }
+      if (BigInt(balance) + total < BigInt(rentMinimum))
+        return json(res, 409, { error:'The payout recipient needs a funded Devnet wallet before this small SOL payout can satisfy account rent.',
+          recipient:wallet, minimumTopUpLamports:String(BigInt(rentMinimum) - BigInt(balance)) });
+    }
+    let latest;
+    try { latest = await claimRead(({ connection:read }) => read.getLatestBlockhash('finalized')); }
+    catch { return json(res, 503, { error:'A recent payout blockhash is unavailable. Retry shortly.', retryable:true }); }
+    const transaction = new Transaction({ feePayer:authority.publicKey, recentBlockhash:latest.blockhash })
+      .add(...(approval ? [approval.instruction, payout.instruction] : [payout.instruction]));
+    try { await claimWork(() => signTransaction(transaction, [authority], { mode:'partial' })); }
+    catch { return json(res, 503, { error:'Payout signing did not finish. Retry this claim shortly.', retryable:true }); }
+    const signature = bs58.encode(transaction.signature);
+    const locked = await store.update(current => {
+      if (Date.now() >= deadlineAt || claimSession.expiresAt <= Date.now()) return false;
+      for (const source of sources) {
+        const settled = current.v3Settlements?.[source], row = current[ledger]?.[keyOf(source)];
+        if (settled?.status !== 'finalized' || !isDeepStrictEqual(settled.allocationPlan, state.v3Settlements[source].allocationPlan)
+          || row?.status === 'finalized' || (row?.signature ?? null) !== openSignature) return false;
+        if (kind === 'creator-wallet' && current.launches?.[mint]?.creatorWallet !== wallet) return false;
+      }
+      current[ledger] ||= {};
+      for (const item of batch.sources) current[ledger][keyOf(item.source)] = { status:'verification-pending', signature,
+        collectionSignature:item.source, mint, category, ...(level ? { level } : {}), recipient:wallet, amount:item.amount,
+        cluster:solanaCluster, programId, batch, signedTransaction:transaction.serialize().toString('base64'),
+        receiptAddress:payout.withdrawal.toBase58(), lastValidBlockHeight:latest.lastValidBlockHeight,
+        blockhash:transaction.recentBlockhash, startedAt:new Date().toISOString() };
+      return true;
+    });
+    if (!locked) return json(res, 409, { error:'V3 claim state changed before submission.' });
+    let funded;
+    try {
+      const submitted = await submitTransaction({ connection, transaction, authority, automatic:true, waitForFinalization:false,
+        timeoutMs:Math.max(1, Math.min(claimSubmissionTimeoutMs, deadlineAt - Date.now())) });
+      if (submitted !== signature) return pending(signature, batch);
+      funded = await claimRead(({ connection:read }) => loadFunding({ connection:read, signature, ...proofInput(batch) }));
+    } catch { return pending(signature, batch); }
+    if (!funded || !financialRecordNetwork(funded, solanaCluster, { legacyDevnet:true }) || funded.balanceDeltaVerified !== true
+      || funded.signature !== signature || funded.mint !== mint || funded.programId !== programId
+      || funded.recipient !== wallet || funded.amount !== batch.totalAmount || funded.category !== category)
+      return pending(signature, batch);
+    const done = await store.update(current => finalizeRows(current, batch, funded, signature));
+    return done ? json(res, 200, { status:'finalized', mint, kind, ...(level ? { level } : {}), wallet,
+      collections:sources, amountLamports:batch.totalAmount, signature })
+      : json(res, 409, { error:'Finalized funding state changed; reconcile its signature.' });
+  };
+}

@@ -11,6 +11,7 @@ import {v3SourceAllocation,residualDisbursementId} from './v3-residual-source.mj
 import {financialRecordNetwork} from './financial-network.mjs';
 import {assertRpcNetwork,requireSolanaCluster} from '../solana-network.js';
 import { xScheduleClaims } from './v3-x-claim-batch.mjs';
+import { loadRowFunding } from './v3-batch-funding.mjs';
 
 const ADDRESS = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 const SIGNATURE = /^[1-9A-HJ-NP-Za-km-z]{64,88}$/;
@@ -228,13 +229,13 @@ export function createPaymentHistoryReader({ readEvidence, rewardsStore, store, 
               const authority = addressOf(transaction?.transaction?.message?.accountKeys?.[0]
                 || transaction?.transaction?.message?.staticAccountKeys?.[0]);
               if (!ADDRESS.test(authority)) throw new Error('Missing transaction authority');
-              const proof = await (operations?loadOperationsPayment:loadCreatorPayment)({ connection, cluster, transaction, signature:row.signature,
+              const proof = await loadRowFunding(operations?loadOperationsPayment:loadCreatorPayment, row, { connection, cluster, transaction, signature:row.signature,
                 programId:route.programId, mint:row.mint, authority, creator:launch.creatorWallet,
                 initialAuthority:route.initialAuthority,
                 withdrawalId:identity.residualPlanHash?residualDisbursementId('creator-wallet',settlement.settlementSignature,identity.residualPlanHash)
                   :v3DisbursementId(operations?'operations':'creator-wallet', settlement.settlementSignature),
                 category:operations?1:0, amount:row.amount, recipient:row.recipient, split:route.protocolSplit,
-                protectedPolicy:row.protectedPolicy===true,beneficiary:operations?3:0,holderAmount:0n });
+                protectedPolicy:row.protectedPolicy===true,beneficiary:operations?3:0,holderAmount:0n }, source);
               if (!financialRecordNetwork(proof,cluster,{legacyDevnet:true}) || proof.signature !== row.signature || proof.recipient !== row.recipient
                 || proof.mint !== row.mint || proof.programId !== route.programId
                 || proof.category !== (operations?1:0) || proof.amount !== String(row.amount)

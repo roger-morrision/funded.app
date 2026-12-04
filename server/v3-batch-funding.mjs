@@ -1,0 +1,36 @@
+import {createHash} from 'node:crypto';
+
+// A combined creator-wallet or referral claim pays several collections of one
+// token in a single on-chain disbursement. The program only needs a fresh
+// withdrawal id and an amount within the category ceilings, so one id covers the
+// members. Each member keeps its own ledger row with the shared signature and a
+// `batch` record naming every member and the transferred total.
+export const MAX_RECIPIENT_BATCH=10;
+
+export const batchWithdrawalId=(kind,settlementSignatures)=>createHash('sha256')
+  .update(`funded.v3.${kind}-batch.v1:${[...settlementSignatures].sort().join(',')}`).digest();
+
+// A batch record must be internally consistent and list this member.
+export function validBatchRow(row,source){
+  const batch=row?.batch;
+  if(!batch||!/^[a-f0-9]{64}$/.test(String(batch.withdrawalId||''))||!Array.isArray(batch.sources)||batch.sources.length<2)return false;
+  let total=0n;
+  for(const item of batch.sources){
+    if(!item||typeof item.source!=='string'||!/^[1-9]\d*$/.test(String(item.amount)))return false;
+    total+=BigInt(item.amount);
+  }
+  const mine=batch.sources.find(item=>item.source===source);
+  return /^[1-9]\d*$/.test(String(batch.totalAmount))&&String(total)===String(batch.totalAmount)&&Boolean(mine)&&mine.amount===row.amount;
+}
+
+// Load a payout proof for one ledger row. Rows from a combined payout are checked
+// against the combined withdrawal and total, then shown with their own share so
+// callers' per-collection amount checks keep working.
+export async function loadRowFunding(loadFunding,row,params,source){
+  if(!row?.batch)return loadFunding(params);
+  if(!validBatchRow(row,source))return null;
+  const proof=await loadFunding({...params,withdrawalId:Buffer.from(row.batch.withdrawalId,'hex'),
+    amount:BigInt(row.batch.totalAmount)});
+  if(!proof||proof.amount!==String(row.batch.totalAmount))return null;
+  return {...proof,amount:String(params.amount),batchTotalAmount:proof.amount};
+}

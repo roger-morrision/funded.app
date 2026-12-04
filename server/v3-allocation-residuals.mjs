@@ -9,6 +9,7 @@ import {allocationAuditHash as bonusHash} from './allocation-audit-hash.mjs';
 import {parseV3SourceKey,v3ResidualAllocation,residualDisbursementId} from './v3-residual-source.mjs';
 import {reviewV3LegacyPreservation} from './v3-legacy-preservation.mjs';
 import {financialRecordNetwork} from './financial-network.mjs';
+import {loadRowFunding} from './v3-batch-funding.mjs';
 
 const fields=['walletLamports','holderLamports','xLamports'];
 const vector=plan=>fields.map(key=>BigInt(plan.creatorDirected[key]));
@@ -41,10 +42,10 @@ export async function reviewV3AllocationResiduals({verifyPolicy=verifyMintPolicy
         throw new Error('A prepared or uncertain legacy transfer must be finalized or proven expired before residual review.');
       const old=vector(original),amount=kind==='creator-wallet'?old[0]:kind==='holder-reward'?old[1]:combined?old[1]+old[2]:old[2];
       const recipient=kind==='creator-wallet'?launch.creatorWallet:rewardAddresses({programId,authority,mint}).vault.toBase58();
-      const proof=await loadFunding({connection,cluster,signature:receipt.signature,programId,mint,authority,
+      const proof=await loadRowFunding(loadFunding,receipt,{connection,cluster,signature:receipt.signature,programId,mint,authority,
         creator:launch.creatorWallet,initialAuthority:authority,withdrawalId:v3DisbursementId(kind,item.row.settlementSignature),
         category:0,amount,recipient,split:launch.pumpFeeRoute.protocolSplit,protectedPolicy:true,
-        beneficiary:kind==='creator-wallet'?0:1,holderAmount:kind==='creator-wallet'||kind==='creator-reward'&&!combined?0n:old[1]});
+        beneficiary:kind==='creator-wallet'?0:1,holderAmount:kind==='creator-wallet'||kind==='creator-reward'&&!combined?0n:old[1]},item.source);
       if(!financialRecordNetwork(proof,cluster,{legacyDevnet:true})||!proof?.balanceDeltaVerified||proof.signature!==receipt.signature||proof.amount!==String(amount)
         ||proof.mint!==mint||proof.category!==0||proof.recipient!==recipient
         ||receipt.mint!==mint||receipt.amount!==String(amount)||receipt.recipient!==recipient)

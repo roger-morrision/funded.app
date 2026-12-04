@@ -3,6 +3,7 @@ import { v3ReferralEntitlement } from './v3-referral-entitlement.mjs';
 import { v3DisbursementId } from './v3-disbursement-id.mjs';
 import {financialRecordNetwork} from './financial-network.mjs';
 import {assertRpcNetwork,requireSolanaCluster} from '../solana-network.js';
+import { loadRowFunding } from './v3-batch-funding.mjs';
 
 const address = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 const signature = /^[1-9A-HJ-NP-Za-km-z]{64,88}$/;
@@ -46,12 +47,12 @@ export async function v3ReferralPaymentSummary({ state, connection, cluster,
           const authority = key(transaction?.transaction?.message?.accountKeys?.[0]
             || transaction?.transaction?.message?.staticAccountKeys?.[0]);
           if (!address.test(authority || '')) throw new Error('Referral transaction authority unavailable.');
-          proof = await loadFunding({ connection, cluster, transaction, signature:row.signature,
+          proof = await loadRowFunding(loadFunding, row, { connection, cluster, transaction, signature:row.signature,
             programId:route.programId, mint:row.mint, authority, creator:launch.creatorWallet,
             initialAuthority:route.initialAuthority, split:route.protocolSplit,
             withdrawalId:v3DisbursementId(`referral-${row.level}`, settlement.settlementSignature),
             category:row.category, amount:row.amount, recipient:row.recipient,
-            protectedPolicy:row.protectedPolicy === true, beneficiary:row.level + 3, holderAmount:0n });
+            protectedPolicy:row.protectedPolicy === true, beneficiary:row.level + 3, holderAmount:0n }, row.collectionSignature);
           if (!financialRecordNetwork(proof,cluster,{legacyDevnet:true}) || proof.signature !== row.signature || proof.recipient !== row.recipient
             || proof.mint !== row.mint || proof.programId !== route.programId || proof.category !== row.category
             || proof.amount !== String(row.amount) || proof.balanceDeltaVerified !== true

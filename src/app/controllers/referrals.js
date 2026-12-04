@@ -3,7 +3,7 @@ import {updateReferralList} from '../../features/referrals/referral-list.js';
 import {renderReferrer as renderReferrerView} from '../../features/referrals/referrer-view.js';
 import { referralStatusLabel, referralClaimStatusLabel, isReferralSignInCancelled } from '../../../referral-status.js';
 import { formatReferralLamports, readReferralHistory } from '../../../referral-amount.js';
-import {claimReferralReward} from '../../features/referrals/claim-reward.js';
+import {claimReferralReward, claimReferralRewardsBatch} from '../../features/referrals/claim-reward.js';
 import { readReferralAttribution, writeReferralAttribution, clearReferralAttribution } from '../../features/referrals/attribution-storage.js';
 // Dependencies and mutable application state are read live through appState.
 export function createReferralsController(appState) {
@@ -299,6 +299,29 @@ function updateReferralStatus(state){
       banner.replaceChildren(strong, document.createTextNode(date
         ? 'rewards not claimed within 30 days of their fee settlement expire and stay with the app operations wallet. Rewards already older than 30 days expire on that date.'
         : 'the start date has not been announced yet. It will be shown here before any reward expires.'));
+    }
+    const groups = new Map();
+    for (const claim of claims) if (claim.status === 'claimable') { const key = `${claim.mint}:${claim.level}`; groups.set(key, [...(groups.get(key) || []), claim]); }
+    for (const group of groups.values()) {
+      if (group.length < 2) continue;
+      const { mint, level: groupLevel } = group[0];
+      const total = group.reduce((sum, item) => sum + BigInt(item.amountLamports || '0'), 0n);
+      const batchRow = document.createElement('div'); batchRow.className = 'referral-ledger-row';
+      const batchLabel = document.createElement('strong'); batchLabel.textContent = `Level ${groupLevel} · ${group.length} rewards · ${formatReferralLamports(total.toString())} SOL`;
+      const batchActions = document.createElement('div'); batchActions.className = 'referral-receipt-actions';
+      const batchButton = document.createElement('button'); batchButton.type = 'button'; batchButton.className = 'primary-button';
+      batchButton.textContent = `Claim all in one transaction (${group.length})`;
+      batchButton.addEventListener('click', async () => {
+        batchButton.disabled = true; batchButton.textContent = 'Claiming rewards…';
+        try {
+          const proof = await claimReferralRewardsBatch({ session, mint, level: groupLevel, ensureSession:s => appState.walletSignIn.ensure(s),
+            assertCurrent:s => appState.assertWalletSessionCurrent(s), request:(...args) => appState.apiRequest(...args) });
+          appState.showToast(proof.status === 'finalized' ? `${proof.collections.length} referral rewards paid in one transaction.` : 'Referral payment is pending verification. Check again shortly.');
+          await refreshReferralClaims();
+        } catch (error) { appState.showToast(error.message || 'Referral claim unavailable.'); }
+        finally { if (batchButton.isConnected) { batchButton.disabled = false; batchButton.textContent = `Claim all in one transaction (${group.length})`; } }
+      });
+      batchActions.append(batchButton); batchRow.append(batchLabel, batchActions); ledger?.append(batchRow);
     }
     for (const claim of claims.slice().reverse()) {
       const row = document.createElement('div'); row.className = 'referral-ledger-row';

@@ -17,3 +17,19 @@ export async function claimReferralReward({session,claim,ensureSession,assertCur
     throw new Error(proof.error||'Payment needs verification. Check the existing claim before retrying.');
   return proof;
 }
+
+// Pays every claimable reward of one token and level in a single transaction.
+export async function claimReferralRewardsBatch({session,mint,level,ensureSession,assertCurrent,request}) {
+  assertCurrent(session);
+  if(!await ensureSession(session))throw new Error('Sign in with your wallet again to claim your reward.');
+  assertCurrent(session);
+  const result=await request(`/api/tokens/${encodeURIComponent(mint)}/v3-referral-claim-batch/${level}`,{method:'POST',body:{}});
+  assertCurrent(session);
+  const proof=result.data;
+  if(!proof||proof.mint!==mint||proof.level!==level||!Array.isArray(proof.collections)
+    ||!/^[1-9]\d*$/.test(String(proof.amountLamports)))
+    throw new Error(proof?.error||'Referral claim verification is unavailable.');
+  if(!['finalized','verification-pending'].includes(proof.status)||!proof.signature)
+    throw new Error(proof.error||'Payment needs verification. Check the existing claim before retrying.');
+  return proof;
+}

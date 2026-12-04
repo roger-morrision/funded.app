@@ -19,6 +19,7 @@ import { prepareCreatorSettlement, verifyCreatorSettlement,
   submitCreatorSettlement, creatorSettlementRetryState } from '../creator-settlement-transaction.mjs';
 import { verifyV3LaunchRouterReadiness, retryUnavailableReadiness, readinessRejection } from '../v3-launch-readiness.mjs';
 import { loadFinalizedV3Settlement } from '../v3-settlement-proof.mjs';
+import { loadRowFunding } from '../v3-batch-funding.mjs';
 import { v3AllocationPlan } from '../v3-allocation-plan.mjs';
 import { reconcileV3Allocations } from '../v3-allocation-reconciliation.mjs';
 import {reviewV3AllocationResiduals} from '../v3-allocation-residuals.mjs';
@@ -274,12 +275,12 @@ export function createV3RewardFundingRoutes({ body, store, solanaCluster, solana
       ? buildV3PolicyApproval({ ...payoutInput, beneficiary }) : null;
     const payoutInstructions = approval ? [approval.instruction, payout.instruction]
       : payout.instruction;
-    const loadProof = async signature => {
-      const proof=await loadFunding({ connection, signature, programId, mint,cluster:solanaCluster,
+    const loadProof = async (signature,row=null) => {
+      const proof=await loadRowFunding(loadFunding,row,{ connection, signature, programId, mint,cluster:solanaCluster,
       authority:authority.publicKey, creator:launch.creatorWallet,
       initialAuthority:launch.pumpFeeRoute.initialAuthority,
       withdrawalId, category, amount, recipient, split:launch.pumpFeeRoute.protocolSplit,
-        protectedPolicy, beneficiary, holderAmount });
+        protectedPolicy, beneficiary, holderAmount },collectionSignature);
       return financialRecordNetwork(proof,solanaCluster,{legacyDevnet:true})?proof:null;
     };
     const enrollHolderPool = async funded => {
@@ -330,19 +331,21 @@ export function createV3RewardFundingRoutes({ body, store, solanaCluster, solana
         fundingSignature:funded.signature, balanceDeltaVerified:true, fundedAt });
     };
     const existing = state[ledger]?.[ledgerKey];
+    if (existing?.batch && existing.status !== 'finalized')
+      return json(res, 409, { error:'This payout is part of a combined claim. Use the combined claim to finish it.' });
     if(existing&&!financialRecordNetwork(existing,solanaCluster,{legacyDevnet:true}))
       return json(res,409,{error:'The saved payout belongs to a different network.'});
     if (kind === 'referral' && existing && (existing.recipient !== recipient.toBase58()
       || existing.amount !== String(amount) || existing.category !== category))
       return json(res, 409, { error:'The saved V3 payout conflicts with its immutable entitlement.' });
     if (existing?.status === 'finalized') {
-      const verified = await loadProof(existing.signature);
+      const verified = await loadProof(existing.signature,existing);
       if (!verified) return json(res, 409, { error:'Saved V3 funding lacks finalized proof.' });
       await enrollHolderPool(existing);
       return json(res, 200, existing);
     }
     if (existing?.signature && !recipientClaim) {
-      const funded = await loadProof(existing.signature);
+      const funded = await loadProof(existing.signature,existing);
       if (funded) {
         const result = await store.update(current => {
           const row = current[ledger]?.[ledgerKey];

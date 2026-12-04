@@ -17,6 +17,7 @@ import {holderShareFundedByCombinedRecord} from './v3-reward-funding-records.mjs
 import {loadFinalizedV3RewardFunding} from './v3-reward-funding-proof.mjs';
 import {v3SourceAllocation,v3ResidualAllocation,residualDisbursementId} from './v3-residual-source.mjs';
 import {xClaimPayoutExpectation} from './v3-x-claim-batch.mjs';
+import {loadRowFunding} from './v3-batch-funding.mjs';
 
 const discriminator=name=>createHash('sha256').update(name).digest().subarray(0,8);
 const finalized=row=>row?.finalized===true&&row.balanceDeltaVerified===true;
@@ -110,7 +111,7 @@ export function createAutomaticPayoutVerifier({connection,programId,authority,ap
     assert.equal(row.amount,amount);assert.equal(row.recipient,recipient);assert.equal(row.category,category);
     const idKind=kind==='creator'?'creator-wallet':kind==='referral'?`referral-${level}`:kind==='operations'?'operations':kind==='community'?'community':kind==='holder-reward'?'holder-reward':'creator-reward';
     const withdrawalId=identity.residualPlanHash?residualDisbursementId(idKind,saved.settlementSignature,identity.residualPlanHash):v3DisbursementId(idKind,saved.settlementSignature);
-    const proof=await loadFunding({connection,signature:row.signature,programId,mint:collection.mint,authority,creator:launch.creatorWallet,initialAuthority:authority,split:launch.pumpFeeRoute.protocolSplit,withdrawalId,category,amount,recipient,protectedPolicy:row.protectedPolicy===true,beneficiary:kind==='creator'?0:kind==='referral'?level+3:kind==='operations'?3:kind==='community'?7:1,holderAmount:kind==='reward'||kind==='holder-reward'?plan.creatorDirected.holderLamports:0n});
+    const proof=await loadRowFunding(loadFunding,row,{connection,signature:row.signature,programId,mint:collection.mint,authority,creator:launch.creatorWallet,initialAuthority:authority,split:launch.pumpFeeRoute.protocolSplit,withdrawalId,category,amount,recipient,protectedPolicy:row.protectedPolicy===true,beneficiary:kind==='creator'?0:kind==='referral'?level+3:kind==='operations'?3:kind==='community'?7:1,holderAmount:kind==='reward'||kind==='holder-reward'?plan.creatorDirected.holderLamports:0n},source);
     assert(proof?.balanceDeltaVerified&&proof.signature===row.signature);return {proof,plan,row};
   }
   async function verifyAutomaticPayout(record,{state,rewardState}) {

@@ -1,5 +1,5 @@
 import {creatorPayoutActions,creatorActionPath,approveCreatorPayoutBatch} from '../../features/fees/creator-payout-actions.js';
-import {claimCreatorFees} from '../../features/fees/claim-creator-fees.js';
+import {claimCreatorFees,claimCreatorFeesBatch} from '../../features/fees/claim-creator-fees.js';
 // Dependencies and mutable application state are read live through appState.
 export function createCreatorFeesController(appState) {
   // app-source: 901
@@ -103,6 +103,16 @@ export function createCreatorFeesController(appState) {
       }
       root.append(section);
     }
+    // One transaction pays every payable collection of this token to the creator wallet.
+    const claimable=collections.filter(row=>row.settlement==='finalized'&&row.allocationPlan?.status==='allocated-not-funded'
+      &&/^[1-9]d*$/.test(String(row.allocationPlan?.creatorDirected?.walletLamports||''))&&!['finalized','verification-pending'].includes(row.creatorWalletPayout));
+    if(claimable.length>1&&appState.wallet&&overview.gates?.creatorWalletPayout===true){
+      const total=claimable.reduce((sum,row)=>sum+BigInt(row.allocationPlan.creatorDirected.walletLamports),0n);
+      const button=document.createElement('button');button.type='button';
+      button.textContent=`Claim all creator fees (${claimable.length} collections, one transaction)`;
+      button.title=`${total} lamports`;
+      button.onclick=()=>{void requestCreatorBatchClaim(button);};root.prepend(button);
+    }
     if(batch.length>1&&typeof appState.wallet?.signAllTransactions==='function'){
       const button=document.createElement('button');button.type='button';
       button.textContent=`Review and approve next ${Math.min(3,batch.length)} payouts`;
@@ -110,6 +120,26 @@ export function createCreatorFeesController(appState) {
     }
   }
   // app-source-end
+
+  async function requestCreatorBatchClaim(button, mint = appState.getCoinMintAddress()) {
+    const session = appState.captureWalletSession();
+    const overview = appState.currentCoinFeeOverview;
+    if (!session || !mint || overview?.scope !== 'per-mint-v3' || session.address !== overview.creatorWallet
+      || appState.creatorClaimsInFlight.has(mint)) return;
+    appState.creatorClaimsInFlight.add(mint);
+    const label = button.textContent;
+    try {
+      button.disabled = true; button.textContent = 'Claiming creator fees…';
+      const proof = await claimCreatorFeesBatch({ session, mint, ensureSession:s => appState.walletSignIn.ensure(s),
+        assertCurrent:s => appState.assertWalletSessionCurrent(s), request:(...args) => appState.apiRequest(...args) });
+      appState.showToast(proof.status === 'finalized' ? `Creator fees paid for ${proof.collections.length} collections.`
+        : 'Creator fee payment is pending verification. Check this claim again.');
+      const updated = await appState.apiRequest(`/api/tokens/${encodeURIComponent(mint)}/fee-activity`);
+      appState.assertWalletSessionCurrent(session);
+      if (appState.getCoinMintAddress() === mint && updated.available && updated.data?.mint === mint) appState.renderCoinFeeDashboard(updated.data.overview);
+    } catch (error) { appState.showToast(error.message || 'Creator fee claim unavailable.'); button.textContent = label; button.disabled = false; }
+    finally { appState.creatorClaimsInFlight.delete(mint); }
+  }
 
   // app-source: 909
   async function requestV3FeeAction(button, action, collectionSignature, mint = appState.getCoinMintAddress()) {

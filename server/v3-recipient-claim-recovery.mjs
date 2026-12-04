@@ -3,6 +3,7 @@ import {financialRecordNetwork} from './financial-network.mjs';
 import {v3ReferralEntitlement} from './v3-referral-entitlement.mjs';
 import {v3DisbursementId} from './v3-disbursement-id.mjs';
 import {isDeepStrictEqual} from 'node:util';
+import {loadRowFunding} from './v3-batch-funding.mjs';
 
 export const pendingV3Claim=({row,mint,collectionSignature,category,level,cluster})=>({
   status:'verification-pending',signature:row.signature,mint,collectionSignature,category,
@@ -42,11 +43,11 @@ export async function recoverRecipientV3Claim({recipientClaim,kind,level,claimSe
       let funded,retry;
       try{
         ({funded,retry}=await claimRead(async({connection})=>{
-          const funded=await loadFunding({connection,signature:savedClaim.signature,programId,mint,cluster:solanaCluster,
+          const funded=await loadRowFunding(loadFunding,savedClaim,{connection,signature:savedClaim.signature,programId,mint,cluster:solanaCluster,
             authority:authority.publicKey,creator:launch.creatorWallet,initialAuthority:launch.pumpFeeRoute.initialAuthority,
             withdrawalId:v3DisbursementId(kind==='referral'?`referral-${level}`:kind,settled.settlementSignature),
             category,amount:BigInt(expectedAmount),recipient:new PublicKey(expectedRecipient),split:launch.pumpFeeRoute.protocolSplit,
-            protectedPolicy:true,beneficiary:kind==='creator-wallet'?0:category+2,holderAmount:0n});
+            protectedPolicy:true,beneficiary:kind==='creator-wallet'?0:category+2,holderAmount:0n},collectionSignature);
           if(funded&&financialRecordNetwork(funded,solanaCluster,{legacyDevnet:true})
             &&funded.signature===savedClaim.signature&&funded.mint===mint&&funded.programId===programId
             &&funded.recipient===expectedRecipient&&funded.amount===expectedAmount
