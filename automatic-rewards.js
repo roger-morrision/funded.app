@@ -3,7 +3,7 @@ export const AUTOMATIC_REWARDS = Object.freeze({
   version: 3, holderAsset: 'SOL', periodSeconds: 3600, sampleIntervalSeconds: 300,
   cutoffUtc: 'every UTC hour', payoutUtc: 'after each finalized hourly cutoff',
   minimumLamports: '10000000', minimumHolderUsd: 20, minimumPoolUsd: 20,
-  costReserveUsdPerHolder: 0.01, maxEligibleHolders: 1000,
+  costReserveUsdPerHolder: 0.5, maxEligibleHolders: 1000,
   referralDelivery: 'manual-claim',
   holderDelivery: 'automatic', airdropAsset: 'launched-token',
   airdropEligibility: '$RICH', feeBudget: 'operations',
