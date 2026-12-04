@@ -20,6 +20,7 @@ if (process.argv.includes('--check')) {
   const shouldRun = createTradeWakePoll({intervalMs});
   try {
   const pausedMints=pausedFeeCollectionMints();
+  const lastCollectedAt=new Map();
   const token = (await readFile(process.env.FUNDED_API_TOKEN_FILE, 'utf8')).trim();
   if (!token) throw new Error('Keeper API token is required.');
   async function request(path, body) {
@@ -67,6 +68,7 @@ if (process.argv.includes('--check')) {
       }catch(error){settlementErrors++;console.error(`V3 disbursement ${action.mint}: ${String(error.message||error)}`);}
     }
     const scan=await collectFeeCandidates({candidates:candidates.mints||[],pausedMints,lifecycle,request,
+      minIntervalMs:Math.max(0,Number(process.env.FUNDED_FEE_COLLECTION_MIN_INTERVAL_MS)||0),lastCollectedAt,
       minimumLamports:mint=>feeCollectionMinimumLamports(mint,process.env.SOLANA_CLUSTER,process.env),
       onError:({mint,stage,error})=>console.error(`V3 ${stage} ${mint}: ${String(error.message||error)}`)});
     collected+=scan.collected;settlementErrors+=scan.errors;

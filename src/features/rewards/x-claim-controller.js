@@ -79,6 +79,7 @@ export async function refreshXClaims({
     for (const claim of claimsByAction) {
       const row=document.createElement('div');row.className=`x-claim-reward${claim.receiptVerified?' x-claim-reward-paid':''}`;row.dataset.claimId=claim.id;row.dataset.mint=claim.mint;
       row.dataset.claimStatus=claim.status;
+      if(claim.canPrepare)row.dataset.canPrepare='true';
       row.dataset.claimScope='per-mint-v3';
       row.dataset.amountLamports=String(claim.amountLamports || '');
       const state=document.createElement('span');state.className=`x-claim-reward-state ${claim.receiptVerified?'paid':claim.canPrepare?'ready':'pending'}`;
