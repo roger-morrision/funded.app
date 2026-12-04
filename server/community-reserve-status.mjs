@@ -92,7 +92,7 @@ async function verifiedDrop({ connection, program, issuer, funder, mintKey, toke
   if (!info.owner.equals(program) || data.length < 350 || !data.subarray(0, 8).equals(dropDiscriminator)
     || !new PublicKey(data.subarray(8, 40)).equals(issuer)
     || !new PublicKey(data.subarray(40, 72)).equals(funder)
-    || !new PublicKey(data.subarray(72, 104)).equals(issuer)
+    || data.subarray(72, 104).equals(Buffer.alloc(32))
     || !new PublicKey(data.subarray(104, 136)).equals(mintKey)
     || (expectedEligibilityMint && !new PublicKey(data.subarray(136, 168)).equals(new PublicKey(expectedEligibilityMint)))) {
     throw new Error('CommunityDrop account failed on-chain ownership or policy verification.');

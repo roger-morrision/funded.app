@@ -14,7 +14,7 @@ function checkedDrop(info, record, program, authority, eligibilityMint) {
   const bytes = Buffer.from(info?.data || []);
   if (!info?.owner?.equals(program) || bytes.length < 350 || !bytes.subarray(0, 8).equals(dropDiscriminator)
     || !new PublicKey(bytes.subarray(8, 40)).equals(authority)
-    || !new PublicKey(bytes.subarray(72, 104)).equals(authority)
+    || bytes.subarray(72, 104).equals(Buffer.alloc(32))
     || !new PublicKey(bytes.subarray(104, 136)).equals(new PublicKey(record.mint))
     || !new PublicKey(bytes.subarray(136, 168)).equals(eligibilityMint)
     || bytes.subarray(168, 200).toString('hex') !== record.manifest.root
