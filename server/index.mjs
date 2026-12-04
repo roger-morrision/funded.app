@@ -193,6 +193,7 @@ function requireAuthorized(req, res) { if (authorized(req)) return true; json(re
 // Retired public claim paths reach the V3 router's 410 guard without an auth
 // challenge; no legacy write handler is registered below it.
 function publicPost(path) { return publicPostPaths.has(path) || publicWalletSignedV3Post(path) || /^\/api\/tokens\/[^/]+\/v3-x-claim\/[^/]+\/(?:prepare|verify|execute)$/.test(path)
+  || /^\/api\/tokens\/[^/]+\/v3-x-claim-batch\/execute$/.test(path)
   || /^\/api\/sol-claims\/[^/]+\/(?:prepare|verify|attest|execute)$/.test(path)
   || /^\/api\/referral-claims\/[^/]+\/(?:verify|execute)$/.test(path)
   || /^\/api\/tokens\/[^/]+\/(?:creator-claim\/(?:prepare|request|settle)|reward-funding\/settle)$/.test(path); }
