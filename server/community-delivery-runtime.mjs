@@ -1,3 +1,4 @@
+import {loadCommunityAppOwner} from './community-app-owner.mjs';
 import {SharedRpcConnection} from './rpc-connection.mjs';
 import {communityProgramForLaunch} from './community-program-config.mjs';
 import {createCommunityClaimService} from './community-claim-service.mjs';
@@ -23,6 +24,8 @@ export function createCommunityDeliveryRuntime({store,automaticRewardStore,solan
   const running={prepare:false,deliver:false},timers={},retryAfter={prepare:20_000,deliver:20_000};
   let stopped=false,started=false,deliveryWakePending=false,rpcRetryAt=0;
   const timerTokens={},timerDue={};
+  let appOwnerKey;
+  const appOwner=()=>{if(appOwnerKey===undefined)appOwnerKey=loadCommunityAppOwner(env);return appOwnerKey;};
   function cooldown(error){
     const delay=Math.max(rpcRetryAt-now(),rpcWorkerWaitMs(error,60_000));
     retryAfter.prepare=retryAfter.deliver=delay;rpcRetryAt=now()+delay;
@@ -138,7 +141,7 @@ export function createCommunityDeliveryRuntime({store,automaticRewardStore,solan
             continue;
           }
           const delivery=deliveryFactory({connection,store,service,authority:v3AuthorityKeypair(),
-            programId:config.programId,approvedHash:config.expectedHash});
+            programId:config.programId,approvedHash:config.expectedHash,appOwner:appOwner()});
           if(!record.openingSignature){
             const result=await delivery.open(record);
             if(['opened','finalized'].includes(result.status)

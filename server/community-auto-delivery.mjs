@@ -4,6 +4,7 @@ import {buildCommunityClaimInstruction,communityAddresses,supportsProgramRecipie
 import {executeCommunityJournal} from './community-execution-journal.mjs';
 import {verifyCommunityDelivery} from './community-delivery-proof.mjs';
 import {isDeepStrictEqual} from 'node:util';
+import {ensureSnapshotApproval} from './community-app-owner.mjs';
 
 // One wave, pending requests only. Mutable financial reads are never shared.
 export function createCommunityWaveReadConnection(connection){
@@ -20,7 +21,7 @@ export function createCommunityWaveReadConnection(connection){
   }});
 }
 
-export function createCommunityAutoDelivery({connection,store,service,authority,programId,approvedHash,
+export function createCommunityAutoDelivery({connection,store,service,authority,programId,approvedHash,appOwner=null,
   execute=executeCommunityJournal,verifyDelivery=verifyCommunityDelivery,now=Date.now}) {
   const payer=authority.publicKey;
   async function quote(rentSizes){
@@ -84,9 +85,11 @@ export function createCommunityAutoDelivery({connection,store,service,authority,
       }
       throw new Error('Existing community drop needs opening-receipt reconciliation.');
     }
+    // A separate app-owner wallet approves the snapshot first; the authority then only opens the drop.
+    if(appOwner)await ensureSnapshotApproval({connection,service,appOwner,mint:record.mint,approval,expiresAt,now});
     return run(record,'open',{prepare:async()=>{
       const instructions=[];
-      if(!await connection.getAccountInfo(approval,'finalized'))instructions.push(await service.approvalInstruction({mint:record.mint,appOwner:payer.toBase58()}));
+      if(!appOwner&&!await connection.getAccountInfo(approval,'finalized'))instructions.push(await service.approvalInstruction({mint:record.mint,appOwner:payer.toBase58()}));
       instructions.push(...(await service.openingInstruction(record.mint)).instructions);
       // Conservative rent bound includes Token-2022 account extensions.
       return transaction(instructions,[512,512,512]);
