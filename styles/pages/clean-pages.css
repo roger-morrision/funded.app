@@ -1,4 +1,4 @@
-/* Clean page layer for Rewards, Airdrops, Portfolio and wallet detail.
+﻿/* Clean page layer for Rewards, Airdrops, Portfolio and wallet detail.
    Pattern (as in Birdeye/GMGN portfolio views and Phantom/Jupiter rewards):
    compact header, the wallet's own state first, then scannable lists with
    one primary action per row. Loaded last; scoped by page route class. */
@@ -255,7 +255,7 @@ html body #main-content .reward-program-guide > article:hover { border-color: va
 html body #main-content .reward-program-guide > article > a {
   display: block; margin-bottom: 6px; color: var(--cp-text); font-weight: 700; text-decoration: none;
 }
-html body #main-content .reward-program-guide > article > a::after { content: " →"; color: var(--cp-accent); }
+html body #main-content .reward-program-guide > article > a::after { content: " â†’"; color: var(--cp-accent); }
 html body #main-content .reward-program-guide > article > p { margin: 0; color: var(--cp-muted); font-size: 13px; line-height: 1.5; }
 html body #main-content #financial-center { border-radius: var(--cp-radius); }
 html body #main-content #financial-engine { padding: 20px; }
@@ -394,7 +394,7 @@ html body #main-content .callouts-footnote small { color: var(--cp-muted); }
 /* Coin chart: no visible-range, evidence or copyright lines under the chart.
    TradingView attribution stays as the chart's built-in logo (attributionLogo). */
 html body #main-content #coin-page :is(.coin-chart-window, .coin-chart-evidence, .coin-chart-attribution) { display: none; }
-/* Migration progress: a small ring inline with the price ("◔ 17.16% to migration"). */
+/* Migration progress: a small ring inline with the price ("â—” 17.16% to migration"). */
 html body #main-content #coin-page .coin-identity .coin-header-curve {
   display: inline-flex; align-items: center; gap: 6px; margin: 0 0 0 10px; padding: 0; border: 0; vertical-align: middle;
   grid-template-columns: none;
@@ -434,7 +434,3 @@ html body #main-content #rewards-overview > .reward-program-links { margin-top: 
 #airdrops.no-indexed-programs #claim-program-count,
 #airdrops.no-indexed-programs > .ui-disclosure { display: none; }
 
-
-/* Fee distribution lives in the second half of the About tab. */
-html body #main-content #coin-page .coin-hero-about .coin-profile-about-panel { max-height: 460px; }
-html body #main-content #coin-page .coin-profile-about-panel > #coin-fee-distribution { margin: 14px 0 0; padding: 14px 0 0; border: 0; border-top: 1px solid #29384b; border-radius: 0; background: none; box-shadow: none; }

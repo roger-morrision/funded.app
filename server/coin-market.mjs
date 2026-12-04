@@ -25,6 +25,7 @@ export function tradeInSolTerms(trade, solUsd) {
 
 const TRADE_EVENT_DISCRIMINATOR = Buffer.from([189, 219, 127, 211, 78, 230, 97, 238]);
 const DAY_SECONDS = 24 * 60 * 60;
+const MAX_SIGNATURE_PAGES = 3;
 const ACTIVITY_WINDOWS = { '5m': 5 * 60, '1h': 60 * 60, '6h': 6 * 60 * 60, '24h': DAY_SECONDS };
 
 function summarizeActivityWindow(records, cutoffSeconds, complete, sinceLaunch = false, nowSeconds = cutoffSeconds + DAY_SECONDS) {
@@ -196,11 +197,23 @@ export async function readPumpMarketActivity({ connection, mint, poolAddress, re
   }
   const routes = [{ kind:'curve', address:bondingCurvePda(mint) }];
   if (poolVerified) routes.push({ kind:'pool', address:pool });
-  const scans = await Promise.all(routes.map(async route => ({
-    ...route,
-    ...await connection.getSignaturesForAddress(route.address, { limit:maxSignatures }, 'confirmed')
-      .then(signatures=>({signatures,failed:false}),()=>({signatures:[],failed:true})),
-  })));
+  // Page back until the 24h window (plus one older receipt) is covered or the page cap is hit.
+  // `capped` means more in-window history exists than was read; `exhausted` means the whole
+  // address history was read.
+  const scans = await Promise.all(routes.map(async route => {
+    const signatures=[];let before,capped=false,exhausted=false;
+    try{
+      for(let page=0;page<MAX_SIGNATURE_PAGES;page+=1){
+        const rows=await connection.getSignaturesForAddress(route.address,{limit:maxSignatures,...(before?{before}:{})},'confirmed');
+        signatures.push(...rows);
+        if(rows.length<maxSignatures){exhausted=true;break;}
+        if(rows.some(item=>item.blockTime!=null&&item.blockTime<cutoffSeconds))break;
+        if(page===MAX_SIGNATURE_PAGES-1)capped=true;
+        before=rows.at(-1).signature;
+      }
+      return {...route,signatures,failed:false,capped,exhausted};
+    }catch{return {...route,signatures:[],failed:true,capped:false,exhausted:false};}
+  }));
   if (scans.every(scan => !scan.signatures.length)) return { poolHistoryCoverage: 'unavailable', observedVolumeSol: null, observedTradeCount: null, observedCoverage: 'unavailable', volume24hSol: null, buyVolume24hSol: null, sellVolume24hSol: null, tradeCount24h: null, poolTradeCount24h: 0, buyCount24h: null, sellCount24h: null, recentTrades: [], activityWindows: null, priceChangePercent: null, priceChangeBasis: null, coverage: 'unavailable' };
   const firstOlder = scans.some(scan => scan.signatures.some(item => item.blockTime != null && item.blockTime < cutoffSeconds));
   const selectedBySignature = new Map();
@@ -261,13 +274,12 @@ export async function readPumpMarketActivity({ connection, mint, poolAddress, re
       }
     }
   }
-  const complete = !poolLookupFailed && !unpricedTrades && !missingRecentTransactions && scans.every(scan => !scan.failed && scan.signatures.every(item => item.blockTime != null)
-    && (scan.signatures.length < maxSignatures || scan.signatures.some(item => item.blockTime < cutoffSeconds)));
-  const observedComplete = !omittedHistory && !poolLookupFailed && !unpricedTrades && !missingTransactions && scans.every(scan => !scan.failed && scan.signatures.length < maxSignatures
+  const complete = !poolLookupFailed && !unpricedTrades && !missingRecentTransactions && scans.every(scan => !scan.failed && !scan.capped && scan.signatures.every(item => item.blockTime != null));
+  const observedComplete = !omittedHistory && !poolLookupFailed && !unpricedTrades && !missingTransactions && scans.every(scan => !scan.failed && scan.exhausted
     && scan.signatures.every(item => item.blockTime != null));
   return {
     ...summarizePumpTrades(records, { cutoffSeconds, complete, observedComplete,
-      sinceLaunch:!firstOlder && scans.every(scan => !scan.failed && scan.signatures.length < maxSignatures) }),
+      sinceLaunch:!firstOlder && scans.every(scan => !scan.failed && scan.exhausted) }),
     poolHistoryCoverage: poolVerified ? (complete ? 'complete' : 'partial') : 'unavailable',
   };
 }
