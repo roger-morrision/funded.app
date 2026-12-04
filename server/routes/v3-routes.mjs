@@ -18,7 +18,20 @@ const retiredV2Path = path => path === '/api/settlements/claims'
 export function createV3Routes(dependencies) {
   const settlement = createV3CreatorSettlementRoutes(dependencies);
   const rewardFunding = createV3RewardFundingRoutes(dependencies);
-  const xClaims = createV3XClaimRoutes(dependencies);
+  // On-demand creator reward funding for an X claim: the same operator-signed
+  // path as the automatic keeper disbursement, invoked only after the claim's
+  // X and wallet sessions are verified.
+  const fundingRoute = createV3RewardFundingRoutes({ ...dependencies, requireAuthorized:() => true,
+    body:async req => req.internalInput, referralSession:async () => null,
+    env:{ ...(dependencies.env || process.env), FUNDED_V3_AUTO_DISBURSEMENT_ENABLED:'true' },
+    respond:(res, status, data) => { res.result = { status, data }; } });
+  const fundCreatorReward = async ({ mint, collectionSignature }) => {
+    const out = {};
+    await fundingRoute({ method:'POST', headers:{}, internalInput:{ mint, collectionSignature, action:'creator-reward-funding' } },
+      out, new URL('http://internal/api/keeper/disburse-v3'));
+    return out.result || { status:500, data:{} };
+  };
+  const xClaims = createV3XClaimRoutes({ ...dependencies, fundCreatorReward });
   const buyback = createV3BuybackRoutes(dependencies);
   const tradeWake=createTradeFinancialWakeRoutes(dependencies);
   return async (req, res, url) => {

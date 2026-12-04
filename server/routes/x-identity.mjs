@@ -151,6 +151,26 @@ export function createXIdentityRoutes({
             payoutWallet:paid ? claim.wallet : null,
             payoutSignature:paid ? payment.signature : null, paidAt:paid ? claim.paidAt : null });
         }
+        // Settled fees whose reward vault funding is deferred until this claim.
+        const ledger2 = ledger;
+        for (const [signature, settled] of Object.entries(ledger2.v3Settlements || {})) {
+          const launch = ledger2.launches?.[settled.mint];
+          const collection = ledger2.collections?.[signature];
+          const amount = settled.allocationPlan?.creatorDirected?.xLamports;
+          if (ledger2.v3CreatorRewardFunding?.[signature] || settled.status !== 'finalized'
+            || settled.allocationPlan?.status !== 'allocated-not-funded'
+            || !launch?.onchainVerified || launch.cluster !== 'devnet'
+            || launch.pumpFeeRoute?.scope !== 'per-mint-v3'
+            || String(launch.xUserId) !== String(session.user.id)
+            || collection?.mint !== settled.mint || !collection.onchainVerified
+            || collection.status !== 'collected'
+            || !/^[1-9]\d*$/.test(String(amount || ''))) continue;
+          const lamports = BigInt(amount);
+          v3.push({ id:signature, scope:'per-mint-v3', mint:settled.mint, status:'ready',
+            amountLamports:String(lamports),
+            amountSol:lamports <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(lamports) / 1_000_000_000 : null,
+            receiptVerified:false, canPrepare:true, payoutWallet:null, payoutSignature:null, paidAt:null });
+        }
       }
       return json(res, 200, { handle, claims:v3 });
     }

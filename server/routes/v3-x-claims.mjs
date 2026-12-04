@@ -17,7 +17,7 @@ const SIGNATURE = /^[1-9A-HJ-NP-Za-km-z]{64,88}$/;
 // A claim binds that wallet once; the app signs and funds the payout fees.
 export function createV3XClaimRoutes({ store, rewardStore, xSession,
   referralSession = async () => null, v3AuthorityKeypair, solanaCluster, solanaRpcUrl,
-  respond, env = process.env,
+  respond, env = process.env, fundCreatorReward = null,
   connectionFactory = url => new Connection(url, 'finalized'),
   rewardChainFactory = createAutomaticRewardChain,
   schedulerFactory = createRewardScheduler,
@@ -49,7 +49,17 @@ export function createV3XClaimRoutes({ store, rewardStore, xSession,
     if (!walletSession?.wallet || !Number.isFinite(walletSession.expiresAt) || walletSession.expiresAt <= Date.now())
       return json(res, 401, { error:'Sign in with your receiving wallet to claim this reward.' });
     const wallet = walletSession.wallet;
-    const state = await store.read();
+    let state = await store.read();
+    // Fee settlements no longer fund the reward vault. The first claim does, once
+    // the X owner and receiving wallet are both signed in.
+    if (!state.v3CreatorRewardFunding?.[claimKey] && !residualPlanHash && fundCreatorReward
+      && String(state.launches?.[mint]?.xUserId) === String(session.user.id)
+      && state.v3Settlements?.[collectionSignature]?.allocationPlan?.status === 'allocated-not-funded') {
+      const funded = await fundCreatorReward({ mint, collectionSignature });
+      if (funded.status !== 200) return json(res, funded.status >= 400 ? funded.status : 503,
+        { error:funded.data?.error || 'Reward funding is pending verification. Retry this claim shortly.', retryable:true });
+      state = await store.read();
+    }
     const launch = state.launches?.[mint];
     const collection = state.collections?.[collectionSignature];
     const settled = state.v3Settlements?.[collectionSignature];

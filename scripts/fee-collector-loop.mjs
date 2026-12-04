@@ -10,7 +10,7 @@ export function feeCollectionIntervalMs(env=process.env){
   return env.SOLANA_CLUSTER==='devnet'?60_000:300_000;
 }
 
-// Each collection creates one settlement and one X reward. A per-mint window
+// Each collection creates one settlement; the X reward is funded when the X user claims. A per-mint window
 // batches fees so a busy token yields one reward per window, not one per burst.
 export async function collectFeeCandidates({candidates,pausedMints,lifecycle,request,minimumLamports,onError,
   minIntervalMs=0,lastCollectedAt=new Map(),now=()=>Date.now()}){
