@@ -27,7 +27,7 @@ export default defineFlow({
     'Trader signs attribution to that code; self-referral, unknown code and a second attribution (first-touch) are checked',
     `Trader buys ${BUY_SOL} SOL of the target mint through the V3 fee router`,
     'Referrer dashboard (session cookie) lists the trader at level 1; trader dashboard names the referrer; dashboard without a session is 401',
-    'Referrer claim list has no paid claim without a signature; the retired V2 /api/referral-claims/prepare is refused (410, or 401 today)',
+    'Referrer claim list has no paid claim without a signature; the retired V2 /api/referral-claims/prepare is refused (410)',
     'NOT automated: a claimable payout needs a referred creator, a launch and a finalized V3 settlement of its fees; payout is claim-only'],
   pre: async ctx => [await apiCheck(ctx, 'public-api', '/api/health', d => d.ok === true), hasEnv(ctx, 'FUNDED_E2E_FUNDER_KEY_FILE')],
   async run(ctx) {
@@ -78,7 +78,8 @@ export default defineFlow({
     if (r.anonymousStatus !== 401) throw new Error(`Dashboard without a session expected 401, got ${r.anonymousStatus}.`);
     const claimCount = assertNoInventedPayout(r.claims.claims);
     if (claimCount !== 0) throw new Error(`Referrer has ${claimCount} claim rows without a referred creator.`);
-    // The V3 router answers 410, but /api/referral-claims/prepare is missing from publicPost() in\n    // server/index.mjs, so an unauthenticated caller gets 401 first. Either way no claim is created.\n    if (![401, 410].includes(r.retiredStatus)) throw new Error(`Retired V2 claim prepare expected 410 (or 401), got ${r.retiredStatus}.`);
+    // The V3 router answers 410 for the retired V2 route, with or without a session.
+    if (r.retiredStatus !== 410) throw new Error(`Retired V2 claim prepare expected 410, got ${r.retiredStatus}.`);
     return { referrer: r.referrerWallet, code: r.code, trader: r.traderWallet, buySignature: r.buySignature, buyFee: String(r.buyFee),
       dashboard: { directCreators: r.dashboard.directCreators, level: row.level, source: row.source }, claims: { count: claimCount, status: r.claims.status },
       retiredPrepareStatus: r.retiredStatus,
