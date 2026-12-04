@@ -1,3 +1,5 @@
+import {hasRegisteredLaunchAuthorization} from './launch-authorization-check.js';
+
 const percent = value => typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 100 ? value : null;
 const matches = (value, expected) => value !== null && Math.abs(value - expected) < 0.000001;
 
@@ -5,7 +7,7 @@ export const formatPolicyPercent = value => `${Number(value.toFixed(6))}%`;
 
 export function verifiedCoinRewardsPolicy(policy, mint, cluster) {
   if (!policy || policy.mint !== mint || policy.cluster !== cluster || policy.onchainVerified !== true
-    || typeof policy.policySignature !== 'string' || !policy.policySignature.trim()) return null;
+    || !hasRegisteredLaunchAuthorization(policy)) return null;
 
   const distribution = policy.feeDistribution;
   const creator = percent(distribution?.creatorDirected?.shares?.creatorWalletPercent);

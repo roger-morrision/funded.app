@@ -1,11 +1,12 @@
+import {hasRegisteredLaunchAuthorization} from './launch-authorization-check.js';
+
 // Presentation helpers for bounded, confirmed Pump bonding-curve trade data.
 export function verifiedRegistryLaunch(records, mint, cluster) {
   if (!Array.isArray(records)) return null;
   return records.find(item => item?.mint === mint
     && item.cluster === cluster
     && item.onchainVerified === true
-    && typeof item.policySignature === 'string'
-    && item.policySignature.length > 0
+    && hasRegisteredLaunchAuthorization(item)
     && typeof item.name === 'string'
     && item.name.trim().length > 0
     && typeof item.symbol === 'string'

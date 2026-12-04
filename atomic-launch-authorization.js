@@ -12,9 +12,4 @@ export function canonicalLaunchIntent(policy,metadataHash) {
   return {domain:'funded.app atomic launch',version:1,metadataStatementHash:metadataHash,...terms};
 }
 export function launchIntentHash(policy,metadataHash) { return sha256(JSON.stringify(canonicalLaunchIntent(policy,metadataHash))); }
-export function hasRegisteredLaunchAuthorization(record) {
-  return Boolean(record?.policySignature||(record?.cluster==='devnet'&&record?.onchainVerified===true
-    &&record?.policyAuthorization?.kind==='atomic-launch-v1'&&record.policyAuthorization.version===1
-    &&/^[a-f0-9]{64}$/.test(record.policyAuthorization.intentHash)
-    &&/^[a-f0-9]{64}$/.test(record.policyAuthorization.metadataStatementHash)));
-}
+export {hasRegisteredLaunchAuthorization} from './launch-authorization-check.js';
