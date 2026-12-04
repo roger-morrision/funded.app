@@ -32,7 +32,17 @@ export function createV3Routes(dependencies) {
       out, new URL('http://internal/api/keeper/disburse-v3'));
     return out.result || { status:500, data:{} };
   };
-  const xClaims = createV3XClaimRoutes({ ...dependencies, fundCreatorReward });
+  // One reward-vault transfer for several X rewards of a token, run after the claim's sessions are verified.
+  const xFunding = createV3RecipientBatchRoutes({ ...dependencies, internalX:true,
+    referralSession:async req => req.internalSession,
+    respond:(res, status, data) => { res.result = { status, data }; } });
+  const fundXRewardsBatch = async ({ mint, xUserId, wallet, expiresAt, sources }) => {
+    const out = {};
+    await xFunding({ method:'POST', headers:{}, internalSession:{ wallet, expiresAt }, internalInput:{ xUserId, sources } },
+      out, new URL(`http://internal/api/tokens/${encodeURIComponent(mint)}/v3-x-funding-batch`));
+    return out.result || { status:500, data:{} };
+  };
+  const xClaims = createV3XClaimRoutes({ ...dependencies, fundCreatorReward, fundXRewardsBatch });
   const recipientBatch = createV3RecipientBatchRoutes(dependencies);
   const buyback = createV3BuybackRoutes(dependencies);
   const tradeWake=createTradeFinancialWakeRoutes(dependencies);

@@ -42,3 +42,13 @@ test('a batched row whose chain proof differs from the recorded total is rejecte
   assert.equal(await loadRowFunding(async()=>null,row,{amount:10n},'a'),null);
   assert.equal(await loadRowFunding(async()=>({amount:'30'}),{amount:'10',batch:{...batch(),totalAmount:'31'}},{amount:10n},'a'),null);
 });
+
+test('X funding batch is reachable only through the internal instance', async () => {
+  const { createV3RecipientBatchRoutes } = await import('../server/routes/v3-recipient-batch-claims.mjs');
+  const mk = internalX => createV3RecipientBatchRoutes({ internalX, respond:() => {}, store:{}, solanaCluster:'devnet' });
+  const call = (handler, path) => handler({ method:'POST', headers:{} }, {}, new URL(`http://internal${path}`));
+  const mint = 'So11111111111111111111111111111111111111112';
+  assert.equal(await call(mk(false), `/api/tokens/${mint}/v3-x-funding-batch`), false);
+  assert.equal(await call(mk(true), `/api/tokens/${mint}/v3-creator-wallet-claim-batch`), false);
+  assert.equal(await call(mk(true), `/api/tokens/${mint}/v3-referral-claim-batch/1`), false);
+});

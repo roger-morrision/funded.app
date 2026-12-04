@@ -5,7 +5,7 @@ import { SharedRpcConnection as Connection } from '../rpc-connection.mjs';
 import { deriveMintPolicyV3 } from '../../mint-router-v3.js';
 import { deriveAgencyPolicyV3 } from '../../agency-mint-router-v3.js';
 import { buildV3PolicyApproval, buildV3PolicyDisbursement } from '../v3-policy-builders.mjs';
-import { createAutomaticRewardChain } from '../automatic-reward-chain.mjs';
+import { createAutomaticRewardChain, rewardAddresses } from '../automatic-reward-chain.mjs';
 import { submitCreatorSettlement, creatorSettlementRetryState } from '../creator-settlement-transaction.mjs';
 import { verifyV3LaunchRouterReadiness, retryUnavailableReadiness, readinessRejection } from '../v3-launch-readiness.mjs';
 import { loadFinalizedV3Settlement } from '../v3-settlement-proof.mjs';
@@ -23,6 +23,9 @@ import { batchWithdrawalId, MAX_RECIPIENT_BATCH } from '../v3-batch-funding.mjs'
 
 const ROUTE = /^\/api\/tokens\/([^/]+)\/v3-(creator-wallet|referral)-claim-batch(?:\/([1-3]))?$/;
 
+// Internal only: funds the reward vault once for several X rewards of one token.
+const X_FUNDING_ROUTE = /^\/api\/tokens\/([^/]+)\/v3-x-funding-batch$/;
+
 // One claim click pays every payable collection of a token to the signed-in wallet
 // in a single disbursement (creator-wallet, or one referral level). Each member
 // keeps its own settlement checks and ledger row; the signed transaction is
@@ -32,7 +35,7 @@ export function createV3RecipientBatchRoutes({ store, solanaCluster, solanaRpcUr
   initializeClaimAutomation = ensureJournaledClaimAutomation,
   connectionFactory = (url, options = 'finalized') => new Connection(url, options),
   proofTimeoutMs = 45_000, claimProofTimeoutMs = 10_000, claimSubmissionTimeoutMs = 8_000, claimSignTimeoutMs = 8_000,
-  deadlineMs = 60_000,
+  deadlineMs = 60_000, internalX = false,
   verifyReadiness = verifyV3LaunchRouterReadiness,
   rewardChainFactory = createAutomaticRewardChain,
   loadSettlement = loadFinalizedV3Settlement,
@@ -42,15 +45,16 @@ export function createV3RecipientBatchRoutes({ store, solanaCluster, solanaRpcUr
   originAllowed = allowedAuthOrigin }) {
   const json = (...args) => { respond(...args); return true; };
   return async function handleV3RecipientBatchClaims(req, res, url) {
-    const match = req.method === 'POST' ? url.pathname.match(ROUTE) : null;
+    const match = req.method === 'POST' ? url.pathname.match(internalX ? X_FUNDING_ROUTE : ROUTE) : null;
     if (!match) return false;
-    const kind = match[2] === 'referral' ? 'referral' : 'creator-wallet';
+    const kind = internalX ? 'creator-reward' : match[2] === 'referral' ? 'referral' : 'creator-wallet';
     const level = kind === 'referral' ? Number(match[3]) : null;
     if (kind === 'referral' && ![1, 2, 3].includes(level) || kind === 'creator-wallet' && match[3])
       return json(res, 400, { error:'A referral claim needs one level from 1 to 3.' });
-    if (solanaCluster !== 'devnet' || !originAllowed(req, env.CORS_ORIGIN))
+    if (solanaCluster !== 'devnet' || !internalX && !originAllowed(req, env.CORS_ORIGIN))
       return json(res, 403, { error:'V3 claims require the Devnet app origin.' });
-    if ((kind === 'referral' ? env.FUNDED_V3_REFERRAL_PAYOUT_ENABLED : env.FUNDED_V3_CREATOR_WALLET_PAYOUT_ENABLED) !== 'true')
+    if ((kind === 'referral' ? env.FUNDED_V3_REFERRAL_PAYOUT_ENABLED : kind === 'creator-reward'
+      ? env.FUNDED_V3_CREATOR_REWARD_FUNDING_ENABLED : env.FUNDED_V3_CREATOR_WALLET_PAYOUT_ENABLED) !== 'true')
       return json(res, 503, { error:'This payout is not activated.' });
     let mint;
     try { mint = new PublicKey(decodeURIComponent(match[1])).toBase58(); }
@@ -66,9 +70,11 @@ export function createV3RecipientBatchRoutes({ store, solanaCluster, solanaRpcUr
     let authority;
     try { authority = v3AuthorityKeypair(); } catch {}
     const deadlineAt = Date.now() + deadlineMs;
-    const ledger = kind === 'referral' ? 'v3ReferralPayouts' : 'v3CreatorWalletPayout';
+    const ledger = kind === 'referral' ? 'v3ReferralPayouts' : kind === 'creator-reward' ? 'v3CreatorRewardFunding' : 'v3CreatorWalletPayout';
     const category = kind === 'referral' ? level + 1 : 0;
-    const beneficiary = kind === 'creator-wallet' ? 0 : category + 2;
+    const beneficiary = kind === 'creator-wallet' ? 0 : kind === 'creator-reward' ? 1 : category + 2;
+    const xUserId = String(req.internalInput?.xUserId || '');
+    const requested = new Set(req.internalInput?.sources || []);
     const idKind = kind === 'referral' ? `referral-${level}` : kind;
     const keyOf = source => kind === 'referral' ? `${source}:${level}` : source;
     let state = await store.read();
@@ -78,10 +84,14 @@ export function createV3RecipientBatchRoutes({ store, solanaCluster, solanaRpcUr
       return json(res, 409, { error:'A verified V3 launch is required.' });
     if (kind === 'creator-wallet' && wallet !== launch.creatorWallet)
       return json(res, 403, { error:'These creator fees belong to a different wallet.' });
+    if (kind === 'creator-reward' && (!xUserId || String(launch.xUserId) !== xUserId))
+      return json(res, 403, { error:'This X account does not own the reward for this token.' });
     const claimRead = async read => (await withFundingProofDeadline({ connectionFactory, url:solanaRpcUrl, store,
       timeoutMs:Math.max(1, Math.min(proofTimeoutMs, claimProofTimeoutMs, deadlineAt - Date.now())) }, read)).value;
     const claimWork = work => boundedClaimWork(work, Math.min(claimSignTimeoutMs, deadlineAt - Date.now()));
-    const recipient = new PublicKey(wallet);
+    // X rewards are funded into the token's reward vault; every other claim pays the wallet.
+    const recipient = kind === 'creator-reward' ? rewardAddresses({ programId, authority:authority.publicKey, mint }).vault : new PublicKey(wallet);
+    const payee = recipient.toBase58();
     const proofInput = batch => ({ programId, mint, cluster:solanaCluster, authority:authority.publicKey,
       creator:launch.creatorWallet, initialAuthority:launch.pumpFeeRoute.initialAuthority,
       withdrawalId:Buffer.from(batch.withdrawalId, 'hex'), category, amount:BigInt(batch.totalAmount), recipient,
@@ -92,7 +102,7 @@ export function createV3RecipientBatchRoutes({ store, solanaCluster, solanaRpcUr
     const finalizeRows = (current, batch, funded, signature) => {
       for (const item of batch.sources) {
         const row = current[ledger]?.[keyOf(item.source)];
-        if (!row || row.signature !== signature || row.recipient !== wallet || !isDeepStrictEqual(row.batch, batch)) return false;
+        if (!row || row.signature !== signature || row.recipient !== payee || !isDeepStrictEqual(row.batch, batch)) return false;
       }
       for (const item of batch.sources) {
         const row = current[ledger][keyOf(item.source)];
@@ -104,7 +114,7 @@ export function createV3RecipientBatchRoutes({ store, solanaCluster, solanaRpcUr
     };
     // An interrupted combined payout is completed or retried before anything new starts.
     const open = Object.values(state[ledger] || {}).find(row => row?.batch && row.status !== 'finalized'
-      && row.mint === mint && row.recipient === wallet && row.category === category);
+      && row.mint === mint && row.recipient === payee && row.category === category);
     let openBatch = null, openSignature = null;
     if (open) {
       openBatch = open.batch; openSignature = open.signature;
@@ -140,6 +150,11 @@ export function createV3RecipientBatchRoutes({ store, solanaCluster, solanaRpcUr
         let entitlement; try { entitlement = v3ReferralEntitlement({ settlement:settled, plan:settled.allocationPlan, level }); } catch { return; }
         if (!entitlement || entitlement.recipient !== wallet || !/^[1-9]\d*$/.test(String(entitlement.amount))) return;
         payable.set(source, String(entitlement.amount));
+      } else if (kind === 'creator-reward') {
+        if (!openBatch && !requested.has(source)) return;
+        const direct = settled.allocationPlan.creatorDirected;
+        if (String(direct?.xUserId) !== xUserId || !/^[1-9]\d*$/.test(String(direct?.xLamports || ''))) return;
+        payable.set(source, String(direct.xLamports));
       } else {
         const amount = settled.allocationPlan.creatorDirected?.walletLamports;
         if (/^[1-9]\d*$/.test(String(amount || ''))) payable.set(source, String(amount));
@@ -220,6 +235,10 @@ export function createV3RecipientBatchRoutes({ store, solanaCluster, solanaRpcUr
       if (!setup.ready) return json(res, 503, { error:'Payout setup is pending verification. Check this claim again.',
         code:'V3_AUTOMATION_INITIALIZING', retryable:true, initializationSignature:setup.initializationSignature });
     } catch { return json(res, 503, { error:'Payout setup could not be verified. Retry this claim shortly.', retryable:true }); }
+    if (kind === 'creator-reward') {
+      try { await rewardChainFactory({ connection, programId, authority, cluster:solanaCluster, expectedProgramDataSha256:approvedHash }).ensureVault(mint); }
+      catch { return json(res, 503, { error:'The reward vault could not be verified. Retry this claim shortly.', retryable:true }); }
+    }
     const payoutInput = { programId, mint, authority:authority.publicKey, creator:launch.creatorWallet,
       withdrawalId:Buffer.from(batch.withdrawalId, 'hex'), category, amount:total, recipient, split:launch.pumpFeeRoute.protocolSplit, auto:true };
     const payout = buildV3PolicyDisbursement({ ...payoutInput, beneficiary, holderAmount:0n });
@@ -250,7 +269,7 @@ export function createV3RecipientBatchRoutes({ store, solanaCluster, solanaRpcUr
       }
       current[ledger] ||= {};
       for (const item of batch.sources) current[ledger][keyOf(item.source)] = { status:'verification-pending', signature,
-        collectionSignature:item.source, mint, category, ...(level ? { level } : {}), recipient:wallet, amount:item.amount,
+        collectionSignature:item.source, mint, category, ...(level ? { level } : {}), recipient:payee, amount:item.amount,
         cluster:solanaCluster, programId, batch, signedTransaction:transaction.serialize().toString('base64'),
         receiptAddress:payout.withdrawal.toBase58(), lastValidBlockHeight:latest.lastValidBlockHeight,
         blockhash:transaction.recentBlockhash, startedAt:new Date().toISOString() };
@@ -266,7 +285,7 @@ export function createV3RecipientBatchRoutes({ store, solanaCluster, solanaRpcUr
     } catch { return pending(signature, batch); }
     if (!funded || !financialRecordNetwork(funded, solanaCluster, { legacyDevnet:true }) || funded.balanceDeltaVerified !== true
       || funded.signature !== signature || funded.mint !== mint || funded.programId !== programId
-      || funded.recipient !== wallet || funded.amount !== batch.totalAmount || funded.category !== category)
+      || funded.recipient !== payee || funded.amount !== batch.totalAmount || funded.category !== category)
       return pending(signature, batch);
     const done = await store.update(current => finalizeRows(current, batch, funded, signature));
     return done ? json(res, 200, { status:'finalized', mint, kind, ...(level ? { level } : {}), wallet,

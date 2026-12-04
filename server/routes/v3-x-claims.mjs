@@ -13,13 +13,14 @@ import {financialRecordNetwork} from '../financial-network.mjs';
 import {SOLANA_GENESIS} from '../../solana-network.js';
 import {expectedCreatorRewardAmount,creatorRewardHolderLamports} from '../v3-reward-funding-records.mjs';
 import {MAX_X_BATCH,xBatchId} from '../v3-x-claim-batch.mjs';
+import {MAX_RECIPIENT_BATCH,loadRowFunding} from '../v3-batch-funding.mjs';
 
 const SIGNATURE = /^[1-9A-HJ-NP-Za-km-z]{64,88}$/;
 // Both the X identity and the receiving wallet must already be signed in.
 // A claim binds that wallet once; the app signs and funds the payout fees.
 export function createV3XClaimRoutes({ store, rewardStore, xSession,
   referralSession = async () => null, v3AuthorityKeypair, solanaCluster, solanaRpcUrl,
-  respond, env = process.env, fundCreatorReward = null,
+  respond, env = process.env, fundCreatorReward = null, fundXRewardsBatch = null,
   connectionFactory = url => new Connection(url, 'finalized'),
   rewardChainFactory = createAutomaticRewardChain,
   schedulerFactory = createRewardScheduler,
@@ -78,6 +79,18 @@ export function createV3XClaimRoutes({ store, rewardStore, xSession,
     if (sources.length === 1) {
       const single = await forward(sources[0], 'execute');
       return json(res, single.status, single.status === 200 ? { ...single.data, collections:sources } : single.data);
+    }
+    // Unfunded rewards share one reward-vault transfer (in groups of up to MAX_RECIPIENT_BATCH);
+    // the per-collection prepare step then verifies each against that combined transfer.
+    for (let round = 0; fundXRewardsBatch && round < 4; round++) {
+      const rows = (await store.read()).v3CreatorRewardFunding || {};
+      const unfunded = sources.filter(key => !rows[key]);
+      const interrupted = Object.values(rows).some(row => row?.mint === mint && row.batch && row.status !== 'finalized');
+      if (!interrupted && unfunded.length < 2) break;
+      const funded = await fundXRewardsBatch({ mint, xUserId:userId, wallet, expiresAt:walletSession.expiresAt,
+        sources:unfunded.slice(0, MAX_RECIPIENT_BATCH) });
+      if (funded.status !== 200) return json(res, funded.status >= 400 ? funded.status : 503,
+        { error:funded.data?.error || 'Reward funding is pending verification. Retry this claim shortly.', retryable:true });
     }
     for (const key of sources) {
       const prepared = await forward(key, 'prepare');
@@ -251,13 +264,13 @@ export function createV3XClaimRoutes({ store, rewardStore, xSession,
     const { vault } = rewardAddresses({ programId, authority:authority.publicKey, mint });
     if (funding.amount !== String(amount) || funding.recipient !== vault.toBase58())
       return json(res, 409, { error:'The recorded V3 reward funding does not match its allocation.' });
-    const proof = await loadFunding({ connection, cluster:solanaCluster,signature:funding.signature,
+    const proof = await loadRowFunding(loadFunding, funding, { connection, cluster:solanaCluster,signature:funding.signature,
       programId, mint, authority:authority.publicKey, creator:launch.creatorWallet,
       initialAuthority:launch.pumpFeeRoute.initialAuthority, withdrawalId,
       category:0, amount, recipient:vault,
       split:launch.pumpFeeRoute.protocolSplit,
       protectedPolicy:policy.protectedPolicy, beneficiary:1,
-      holderAmount:creatorRewardHolderLamports(funding, plan.creatorDirected) });
+      holderAmount:creatorRewardHolderLamports(funding, plan.creatorDirected) }, claimKey);
     if (!financialRecordNetwork(proof,solanaCluster,{legacyDevnet:true}) || !proof?.balanceDeltaVerified || proof.signature !== funding.signature
       || proof.amount !== String(amount))
       return json(res, 409, { error:'Finalized V3 reward-vault funding proof is unavailable.' });
