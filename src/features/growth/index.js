@@ -1,6 +1,5 @@
 // Growth features: each mount returns true once its host exists. Pages render at
 // different times, so unfinished mounts retry on DOM changes for up to 30 seconds.
-import {mountProjectUpdates} from '../coin/project-updates.js';
 import { mountExternalTokenMode } from '../coin/external-token.js';
 import { mountCoinHeaderHold } from '../coin/header-hold.js';
 import { mountCreatorAddress } from '../coin/creator-address.js';
@@ -15,7 +14,6 @@ import { mountSkeletons } from './skeletons.js';
 export function mountGrowthFeatures(app, document = globalThis.document) {
   mountInvitedBanner(document);
   const pending = new Map([
-    ['project-updates', () => mountProjectUpdates(app, document)],
     ['external-token', () => mountExternalTokenMode(app, document)],
     ['coin-header-hold', () => mountCoinHeaderHold(document)],
     ['coin-creator-address', () => mountCreatorAddress(app, document)],

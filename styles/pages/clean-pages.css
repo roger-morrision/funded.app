@@ -434,3 +434,7 @@ html body #main-content #rewards-overview > .reward-program-links { margin-top: 
 #airdrops.no-indexed-programs #claim-program-count,
 #airdrops.no-indexed-programs > .ui-disclosure { display: none; }
 
+
+/* Fee distribution lives in the second half of the About tab. */
+html body #main-content #coin-page .coin-hero-about .coin-profile-about-panel { max-height: 460px; }
+html body #main-content #coin-page .coin-profile-about-panel > #coin-fee-distribution { margin: 14px 0 0; padding: 14px 0 0; border: 0; border-top: 1px solid #29384b; border-radius: 0; background: none; box-shadow: none; }

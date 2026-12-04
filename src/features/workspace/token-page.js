@@ -80,8 +80,9 @@ export function tokenPage() {
     aboutPanel.append(tagline,description);
     const factRibbon=$('.coin-fact-ribbon',hero);
     if(factRibbon)aboutPanel.append(factRibbon);
-    const updatesPanel=node('div','coin-profile-panel coin-profile-updates');
-    updatesPanel.append(node('strong','','No updates yet'));
+    // Second half of the About tab: where the creator fees go for this token.
+    const feeDistribution=$('#coin-fee-distribution',root);
+    if(feeDistribution){aboutPanel.classList.add('coin-profile-about-panel');aboutPanel.append(feeDistribution);}
     const roadmapPanel=node('section','coin-profile-roadmap-section');roadmapPanel.id='coin-profile-roadmap-section';
     roadmapPanel.append(node('h3','','Project roadmap'));
     const roadmap=node('p','coin-profile-roadmap','No signed roadmap was provided for this token.');roadmap.id='coin-profile-roadmap';
@@ -89,8 +90,8 @@ export function tokenPage() {
     const linksPanel=node('section','coin-profile-links');linksPanel.id='coin-profile-links';
     linksPanel.append(node('p','coin-profile-links-note','Project links come from signed launch metadata. Check the destination before connecting a wallet.'));
     const linksList=node('ul','coin-profile-links-list');linksList.id='coin-profile-links-list';linksPanel.append(linksList);
-    about.append(aboutPanel,updatesPanel,roadmapPanel,linksPanel);
-    const selectProfile=tabs(about,[{key:'about',label:'About',panel:aboutPanel},{key:'updates',label:'Updates',panel:updatesPanel},{key:'roadmap',label:'Roadmap',panel:roadmapPanel},{key:'links',label:'Links',panel:linksPanel}],'Token profile');
+    about.append(aboutPanel,roadmapPanel,linksPanel);
+    const selectProfile=tabs(about,[{key:'about',label:'About',panel:aboutPanel},{key:'roadmap',label:'Roadmap',panel:roadmapPanel},{key:'links',label:'Links',panel:linksPanel}],'Token profile');
     window.fundedSetCoinProfileMetadata=details=>{
       const text=typeof details?.roadmap==='string'?details.roadmap.trim():'';
       roadmap.textContent=text;
