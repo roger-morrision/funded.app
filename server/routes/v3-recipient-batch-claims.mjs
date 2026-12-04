@@ -10,7 +10,6 @@ import { submitCreatorSettlement, creatorSettlementRetryState } from '../creator
 import { verifyV3LaunchRouterReadiness, retryUnavailableReadiness, readinessRejection } from '../v3-launch-readiness.mjs';
 import { loadFinalizedV3Settlement } from '../v3-settlement-proof.mjs';
 import { loadFinalizedV3RewardFunding } from '../v3-reward-funding-proof.mjs';
-import { v3AllocationPlan } from '../v3-allocation-plan.mjs';
 import { reconcileV3Allocations } from '../v3-allocation-reconciliation.mjs';
 import { referralEntitlementWindow } from '../referral-entitlement-expiry.mjs';
 import { v3ReferralEntitlement } from '../v3-referral-entitlement.mjs';
@@ -19,7 +18,7 @@ import { signTransaction } from '../transaction-signing.mjs';
 import { withFundingProofDeadline } from '../v3-funding-proof-deadline.mjs';
 import { ensureJournaledClaimAutomation, boundedClaimWork } from '../v3-claim-automation.mjs';
 import { allowedAuthOrigin } from '../x-auth.mjs';
-import { batchWithdrawalId, MAX_RECIPIENT_BATCH } from '../v3-batch-funding.mjs';
+import { batchWithdrawalId } from '../v3-batch-funding.mjs';
 
 const ROUTE = /^\/api\/tokens\/([^/]+)\/v3-(creator-wallet|referral)-claim-batch(?:\/([1-3]))?$/;
 
@@ -163,13 +162,13 @@ export function createV3RecipientBatchRoutes({ store, solanaCluster, solanaRpcUr
     if (openBatch) openBatch.sources.forEach(item => consider(item.source));
     else for (const source of Object.keys(state.v3Settlements || {}))
       if (!state[ledger]?.[keyOf(source)]) consider(source);
-    let sources = [...payable.keys()].sort().slice(0, MAX_RECIPIENT_BATCH);
+    let sources = [...payable.keys()].sort();
     if (openBatch && sources.join() !== openBatch.sources.map(item => item.source).join())
       return json(res, 409, { error:'A saved combined claim no longer matches its collections. Contact support before retrying.' });
     if (sources.length < 2) return json(res, 409, { error:sources.length
       ? 'Only one payable collection was found. Use the single-collection claim.'
       : 'No payable collections were found for this wallet.' });
-    // Verify every member against finalized chain evidence once for the whole claim.
+    // One cumulative pass verifies every finalized settlement of the token, however many unpaid collections there are.
     let verified;
     try {
       const completed = await withFundingProofDeadline({ connectionFactory, url:solanaRpcUrl, store,
@@ -189,25 +188,8 @@ export function createV3RecipientBatchRoutes({ store, solanaCluster, solanaRpcUr
         const chain = rewardChainFactory({ connection, programId, authority, cluster:solanaCluster, expectedProgramDataSha256:approvedHash });
         if (!(await chain.readiness()).constrainedPayouts)
           return reject(503, 'The V3 reward vault program or current authority is not verified.');
-        const plans = {};
-        for (const source of sources) {
-          const settled = current.v3Settlements?.[source], collection = current.collections?.[source];
-          const proof = await loadSettlement({ connection, signature:settled.settlementSignature, cluster:solanaCluster,
-            programId, mint, authority:launch.pumpFeeRoute.initialAuthority, creator:launch.creatorWallet,
-            claimId:Buffer.from(collection.claimId, 'hex'), expectedLamports:collection.collectedLamports,
-            split:launch.pumpFeeRoute.protocolSplit, includePosition:settled.allocationPlan?.allocationVersion === 2 });
-          if (!financialRecordNetwork(proof, solanaCluster, { legacyDevnet:true }) || proof.claimId !== collection.claimId
-            || proof.signature !== settled.settlementSignature) return reject(409, 'Finalized V3 settlement proof is unavailable.');
-          let plan;
-          try { plan = v3AllocationPlan({ launch, cluster:solanaCluster, settlement:{ ...proof,
-            position:settled.allocationPlan?.allocationVersion === 2 ? proof.position : undefined, programId,
-            collectionSignature:source, settlementSignature:settled.settlementSignature } }); }
-          catch { return reject(409, 'The signed V3 allocation cannot be reconstructed.'); }
-          if (!isDeepStrictEqual(plan, settled.allocationPlan)) return reject(409, 'The saved V3 allocation differs from finalized chain evidence.');
-          plans[source] = plan;
-        }
         signal.throwIfAborted();
-        return { current, plans };
+        return { current };
       });
       verified = completed.value; await completed.commit();
     } catch (error) {
