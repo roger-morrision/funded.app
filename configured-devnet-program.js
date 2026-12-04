@@ -2,7 +2,7 @@
 // Historical offline fixtures keep their separate, immutable context.
 export const CONFIGURED_DEVNET_PROGRAM = Object.freeze({
   cluster:'devnet', programId:'9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf',
-  programDataSha256:"1c5c79462c4bca952f4207fbfe6d03cefea56d7f3a31d91ce36b3b8c824c8c9d",
+  programDataSha256:"1210b68e76dc6c4fdf27918ac34439613a72a66ab2c6d14ed11c6351fcd9eddf",
   upgradeAuthority:'BgWBgNSFTQDreBwTHrWdmjNkkiZfA9QgDHrWwnZvJFWz',
   bytes:1265936, sha256:"bf86cb2ba9e3a8c6f67c40f2446d50dec47b112114990e326754d984de5a14bc",
   // Audit remediation upgrade (slot 528615424): authority-signed protected-mint init,
