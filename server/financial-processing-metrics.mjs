@@ -1,3 +1,4 @@
+import {holderFunding} from './v3-reward-funding-records.mjs';
 import { v3RewardExperience } from './v3-reward-experience.mjs';
 // Recorded timestamps measure processing latency; they do not replace receipt verification.
 export function financialProcessingMetrics(state, cluster, now = Date.now(), {rewards={},bonusEvents=[]}={}) {
@@ -29,7 +30,7 @@ export function financialProcessingMetrics(state, cluster, now = Date.now(), {re
   for(const schedule of Object.values(rewards?.schedules||{})){
     const ids=Array.isArray(schedule.poolIds)?schedule.poolIds:[];
     if(schedule.kind!=='holder'||schedule.asset!=='SOL'||!ids.length||ids.some(id=>!id.startsWith('v3:')))continue;
-    const funding=ids.map(id=>state.v3CreatorRewardFunding?.[id.slice(3)]);
+    const funding=ids.map(id=>holderFunding(state,id.slice(3)));
     if(funding.some(row=>row?.status!=='finalized'||row.balanceDeltaVerified!==true||!Number.isFinite(Date.parse(row.finalizedAt))))continue;
     const start=funding.map(row=>row.finalizedAt).sort((a,b)=>Date.parse(a)-Date.parse(b)).at(-1);
     for(const payment of Object.values(schedule.payments||{})){

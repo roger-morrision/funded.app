@@ -1,6 +1,6 @@
 export function scopedCreatorState(state, id, cluster, { financial=true }={}) {
   const result={creatorProfiles:{},launches:{},collections:{},v3Settlements:{},
-    v3CreatorRewardFunding:{},v3XClaims:{}};
+    v3CreatorRewardFunding:{},v3HolderRewardFunding:{},v3XClaims:{}};
   if(state.creatorProfiles?.[id])result.creatorProfiles[id]=state.creatorProfiles[id];
   for(const [key,row] of Object.entries(state.launches||{}))if(String(row.xUserId)===id&&row.cluster===cluster)result.launches[key]=row;
   if(!financial)return structuredClone(result);
@@ -10,6 +10,7 @@ export function scopedCreatorState(state, id, cluster, { financial=true }={}) {
   for(const key of Object.keys(result.collections)) {
     if(state.v3Settlements?.[key])result.v3Settlements[key]=state.v3Settlements[key];
     if(state.v3CreatorRewardFunding?.[key])result.v3CreatorRewardFunding[key]=state.v3CreatorRewardFunding[key];
+    if(state.v3HolderRewardFunding?.[key])result.v3HolderRewardFunding[key]=state.v3HolderRewardFunding[key];
     if(state.v3XClaims?.[key]&&String(state.v3XClaims[key].xUserId)===id)
       result.v3XClaims[key]=state.v3XClaims[key];
   }

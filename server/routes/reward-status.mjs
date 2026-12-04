@@ -1,3 +1,4 @@
+import {expectedCreatorRewardAmount} from '../v3-reward-funding-records.mjs';
 import { Connection, PublicKey } from '@solana/web3.js';
 import { v3AutomaticRewardStatus } from '../v3-automatic-status.mjs';
 import { jackpotPreview } from '../jackpot-model.mjs';
@@ -99,7 +100,7 @@ function recordedV3XPayments(state, rewards, programId) {
       || claim.amountLamports !== plan.xLamports
       || funding?.status !== 'finalized' || funding.mint !== claim.mint
       || funding.balanceDeltaVerified !== true
-      || funding.amount !== String(BigInt(plan.xLamports) + BigInt(plan.holderLamports))
+      || funding.amount !== String(expectedCreatorRewardAmount(funding, plan))
       || claim.fundingSignature !== funding.signature
       || schedule?.kind !== 'x' || schedule.sourceId !== source
       || schedule.mint !== claim.mint || schedule.asset !== 'SOL'

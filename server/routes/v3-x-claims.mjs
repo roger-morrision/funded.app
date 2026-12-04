@@ -11,6 +11,7 @@ import { verifyMintPolicyV3Account } from '../../mint-router-v3.js';
 import {parseV3SourceKey,v3ResidualAllocation,residualDisbursementId} from '../v3-residual-source.mjs';
 import {financialRecordNetwork} from '../financial-network.mjs';
 import {SOLANA_GENESIS} from '../../solana-network.js';
+import {expectedCreatorRewardAmount,creatorRewardHolderLamports} from '../v3-reward-funding-records.mjs';
 
 const SIGNATURE = /^[1-9A-HJ-NP-Za-km-z]{64,88}$/;
 // Both the X identity and the receiving wallet must already be signed in.
@@ -117,8 +118,8 @@ export function createV3XClaimRoutes({ store, rewardStore, xSession,
     if (plan.creatorDirected.xUserId !== String(session.user.id)
       || BigInt(plan.creatorDirected.xLamports) <= 0n)
       return json(res, 409, { error:'The stored V3 X allocation differs from the signed launch policy.' });
-    const amount = BigInt(plan.creatorDirected.holderLamports)
-      + BigInt(plan.creatorDirected.xLamports);
+    // Older records moved holder and X together; split records hold the X share only.
+    const amount = expectedCreatorRewardAmount(funding, plan.creatorDirected);
     const policy = await verifyPolicy({ connection, programId, mint,
       creator:launch.creatorWallet, initialAuthority:launch.pumpFeeRoute.initialAuthority,
       split:launch.pumpFeeRoute.protocolSplit });
@@ -135,7 +136,7 @@ export function createV3XClaimRoutes({ store, rewardStore, xSession,
       category:0, amount, recipient:vault,
       split:launch.pumpFeeRoute.protocolSplit,
       protectedPolicy:policy.protectedPolicy, beneficiary:1,
-      holderAmount:BigInt(plan.creatorDirected.holderLamports) });
+      holderAmount:creatorRewardHolderLamports(funding, plan.creatorDirected) });
     if (!financialRecordNetwork(proof,solanaCluster,{legacyDevnet:true}) || !proof?.balanceDeltaVerified || proof.signature !== funding.signature
       || proof.amount !== String(amount))
       return json(res, 409, { error:'Finalized V3 reward-vault funding proof is unavailable.' });

@@ -7,7 +7,7 @@ import { createFinalizedReadCache } from './finalized-read-cache.mjs';
 import {approvedLegacyPreservation} from './v3-legacy-preservation.mjs';
 
 const usage = (state,source) => [state.v3CreatorWalletPayout?.[source],
-  state.v3CreatorRewardFunding?.[source],state.v3XClaims?.[source],
+  state.v3CreatorRewardFunding?.[source],state.v3HolderRewardFunding?.[source],state.v3XClaims?.[source],
   ...['v3CreatorWalletPayout','v3CreatorRewardFunding','v3XClaims'].flatMap(bucket=>
     Object.entries(state[bucket]||{}).filter(([id])=>id.startsWith(`${source}:residual:`)).sort(([a],[b])=>a.localeCompare(b)))];
 

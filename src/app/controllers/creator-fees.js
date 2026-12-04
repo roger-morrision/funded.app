@@ -59,7 +59,8 @@ export function createCreatorFeesController(appState) {
       summary.append(title, amount, detail); section.append(summary);
       const actions = row.settlement === 'finalized' && row.allocationPlan?.status === 'allocated-not-funded'
         ? [...(overview.automaticDisbursementEnabled?[]:[['community-funding','communityFunding','Fund community allocation'],
-          ['creator-reward-funding','creatorRewardFunding','Fund holder and X rewards'],
+          ['holder-reward-funding','holderRewardFunding','Fund holder rewards'],
+          ['creator-reward-funding','creatorRewardFunding','Fund X reward'],
           ]),['creator-wallet-payout','creatorWalletPayout','Claim creator fees']]
         : row.settlement === 'finalized' || overview.automaticSettlementEnabled
           ? [] : [['settlement','settlement','Approve V3 settlement']];
@@ -73,21 +74,21 @@ export function createCreatorFeesController(appState) {
             const plan = row.allocationPlan;
             const amount = path === 'community-funding' ? BigInt(plan.protocol.communityLamports)
               : path === 'buyback' ? BigInt(plan.protocol.buybackLamports)
-              : path === 'creator-reward-funding' ? BigInt(plan.creatorDirected.holderLamports)
-                + BigInt(plan.creatorDirected.xLamports)
+              : path === 'holder-reward-funding' ? BigInt(plan.creatorDirected.holderLamports)
+              : path === 'creator-reward-funding' ? BigInt(plan.creatorDirected.xLamports)
                 : BigInt(plan.creatorDirected.walletLamports);
             payable = amount > 0n;
           } catch { payable = false; }
         }
-        if (!payable && path === 'creator-reward-funding')
-          button.textContent = 'No holder or X allocation for this collection';
+        if (!payable && ['holder-reward-funding','creator-reward-funding'].includes(path))
+          button.textContent = path === 'holder-reward-funding' ? 'No holder allocation for this collection' : 'No X allocation for this collection';
         button.disabled = !(path==='creator-wallet-payout'?Boolean(appState.wallet):signingWallet) || overview.gates?.[gate] !== true
           || row[gate] === 'finalized' || !payable;
         if (!button.disabled) button.onclick = () => { void requestV3FeeAction(button, path, row.signature); };
         section.append(button);
       }
       for(const action of overview.automaticDisbursementEnabled ? [] : creatorPayoutActions(row).filter(item=>!item.action.startsWith('referral-payout'))) {
-        const extra=!['community-funding','creator-reward-funding','creator-wallet-payout'].includes(action.action);
+        const extra=!['community-funding','holder-reward-funding','creator-reward-funding','creator-wallet-payout'].includes(action.action);
         const payable=/^[1-9]\d*$/.test(String(action.amount));
         const enabled=signingWallet&&overview.gates?.[action.gate]===true&&!action.finalized&&payable;
         if(enabled&&action.action!=='creator-wallet-payout')batch.push({...action,source:row.signature});
@@ -121,7 +122,7 @@ export function createCreatorFeesController(appState) {
     }
     const collection = overview.collections?.find(row => row.signature === collectionSignature);
     const gate = { settlement:'settlement', 'community-funding':'communityFunding',
-      'creator-reward-funding':'creatorRewardFunding', 'creator-wallet-payout':'creatorWalletPayout',
+      'holder-reward-funding':'holderRewardFunding', 'creator-reward-funding':'creatorRewardFunding', 'creator-wallet-payout':'creatorWalletPayout',
       'operations-payout':'operationsPayout','referral-payout':'referralPayout' }[action.split('/')[0]];
     if (!collection || !gate || overview.gates?.[gate] !== true) return;
     appState.creatorClaimsInFlight.add(mint);

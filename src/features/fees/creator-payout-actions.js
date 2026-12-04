@@ -3,7 +3,8 @@ export function creatorPayoutActions(row) {
   if(row.settlement!=='finalized'||plan?.status!=='allocated-not-funded')return [];
   const amount=value=>/^(0|[1-9]\d*)$/.test(String(value))?BigInt(value):0n;
   const actions=[['community-funding','communityFunding',plan.protocol?.communityLamports,'Fund community allocation'],
-    ['creator-reward-funding','creatorRewardFunding',String(amount(plan.creatorDirected?.holderLamports)+amount(plan.creatorDirected?.xLamports)),'Fund holder and X rewards'],
+    ['holder-reward-funding','holderRewardFunding',String(amount(plan.creatorDirected?.holderLamports)),'Fund holder rewards'],
+    ['creator-reward-funding','creatorRewardFunding',String(amount(plan.creatorDirected?.xLamports)),'Fund X reward'],
     ['creator-wallet-payout','creatorWalletPayout',plan.creatorDirected?.walletLamports,'Receive creator allocation'],
     ['operations-payout','operationsPayout',plan.protocol?.operationsLamports,'Pay operations allocation']];
   for(let i=0;i<3;i++)actions.push([`referral-payout/${i+1}`,'referralPayout',

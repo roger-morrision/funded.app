@@ -13,6 +13,7 @@ import {loadFinalizedV3Settlement} from './v3-settlement-proof.mjs';
 import {v3AllocationPlan} from './v3-allocation-plan.mjs';
 import {v3ReferralEntitlement} from './v3-referral-entitlement.mjs';
 import {v3DisbursementId} from './v3-disbursement-id.mjs';
+import {holderShareFundedByCombinedRecord} from './v3-reward-funding-records.mjs';
 import {loadFinalizedV3RewardFunding} from './v3-reward-funding-proof.mjs';
 import {v3SourceAllocation,v3ResidualAllocation,residualDisbursementId} from './v3-residual-source.mjs';
 
@@ -97,18 +98,18 @@ export function createAutomaticPayoutVerifier({connection,programId,authority,ap
     const settlement=await loadSettlement({connection,signature:saved.settlementSignature,programId,mint:collection.mint,authority,creator:launch.creatorWallet,claimId:receipt.claimId,expectedLamports:receipt.expectedLamports,split:launch.pumpFeeRoute.protocolSplit,includePosition:Boolean(identity.residualPlanHash)||saved.allocationPlan?.allocationVersion===2});assert(settlement);
     let plan=v3AllocationPlan({launch,settlement:{...settlement,position:saved.allocationPlan?.allocationVersion===2?settlement.position:undefined,programId,collectionSignature:source,settlementSignature:saved.settlementSignature}});assert(isDeepStrictEqual(plan,saved.allocationPlan));
     if(identity.residualPlanHash){assert(settlement.position);plan=v3ResidualAllocation({state,...identity,canonicalTarget:v3AllocationPlan({launch,settlement:{...settlement,programId,collectionSignature:source,settlementSignature:saved.settlementSignature}})}).allocation;}
-    const bucket=kind==='creator'?'v3CreatorWalletPayout':kind==='referral'?'v3ReferralPayouts':kind==='operations'?'v3OperationsPayout':kind==='community'?'v3CommunityFunding':'v3CreatorRewardFunding';
+    const bucket=kind==='creator'?'v3CreatorWalletPayout':kind==='referral'?'v3ReferralPayouts':kind==='operations'?'v3OperationsPayout':kind==='community'?'v3CommunityFunding':kind==='holder-reward'?'v3HolderRewardFunding':'v3CreatorRewardFunding';
     const row=state[bucket]?.[kind==='referral'?`${source}:${level}`:sourceKey];assert(row?.status==='finalized'&&row.balanceDeltaVerified===true&&row.mint===collection.mint);
     if(identity.residualPlanHash){assert.equal(row.residualPlanHash,identity.residualPlanHash);assert.equal(row.protectedPolicy,true);}
     const reward=deriveCommunityRewardVaultV3(programId,collection.mint,authority).toBase58();
     const entitlement=kind==='referral'?v3ReferralEntitlement({settlement:saved,plan,level}):null;
-    const amount=kind==='creator'?plan.creatorDirected.walletLamports:kind==='referral'?entitlement?.amount:kind==='operations'?plan.protocol.operationsLamports:kind==='community'?plan.protocol.communityLamports:String(BigInt(plan.creatorDirected.holderLamports)+BigInt(plan.creatorDirected.xLamports));
+    const amount=kind==='creator'?plan.creatorDirected.walletLamports:kind==='referral'?entitlement?.amount:kind==='operations'?plan.protocol.operationsLamports:kind==='community'?plan.protocol.communityLamports:kind==='holder-reward'?plan.creatorDirected.holderLamports:kind==='x-reward'?plan.creatorDirected.xLamports:String(BigInt(plan.creatorDirected.holderLamports)+BigInt(plan.creatorDirected.xLamports));
     const recipient=kind==='creator'?launch.creatorWallet:kind==='referral'?entitlement?.recipient:kind==='operations'?row.recipient:reward;
     const category=kind==='referral'?level+1:kind==='operations'?1:kind==='community'?5:0;
     assert.equal(row.amount,amount);assert.equal(row.recipient,recipient);assert.equal(row.category,category);
-    const idKind=kind==='creator'?'creator-wallet':kind==='referral'?`referral-${level}`:kind==='operations'?'operations':kind==='community'?'community':'creator-reward';
+    const idKind=kind==='creator'?'creator-wallet':kind==='referral'?`referral-${level}`:kind==='operations'?'operations':kind==='community'?'community':kind==='holder-reward'?'holder-reward':'creator-reward';
     const withdrawalId=identity.residualPlanHash?residualDisbursementId(idKind,saved.settlementSignature,identity.residualPlanHash):v3DisbursementId(idKind,saved.settlementSignature);
-    const proof=await loadFunding({connection,signature:row.signature,programId,mint:collection.mint,authority,creator:launch.creatorWallet,initialAuthority:authority,split:launch.pumpFeeRoute.protocolSplit,withdrawalId,category,amount,recipient,protectedPolicy:row.protectedPolicy===true,beneficiary:kind==='creator'?0:kind==='referral'?level+3:kind==='operations'?3:kind==='community'?7:1,holderAmount:kind==='reward'?plan.creatorDirected.holderLamports:0n});
+    const proof=await loadFunding({connection,signature:row.signature,programId,mint:collection.mint,authority,creator:launch.creatorWallet,initialAuthority:authority,split:launch.pumpFeeRoute.protocolSplit,withdrawalId,category,amount,recipient,protectedPolicy:row.protectedPolicy===true,beneficiary:kind==='creator'?0:kind==='referral'?level+3:kind==='operations'?3:kind==='community'?7:1,holderAmount:kind==='reward'||kind==='holder-reward'?plan.creatorDirected.holderLamports:0n});
     assert(proof?.balanceDeltaVerified&&proof.signature===row.signature);return {proof,plan,row};
   }
   async function verifyAutomaticPayout(record,{state,rewardState}) {
@@ -126,10 +127,10 @@ export function createAutomaticPayoutVerifier({connection,programId,authority,ap
       const schedule=rewardState.schedules?.[record.scheduleId];assert(schedule?.mint===record.mint&&schedule.kind===record.kind&&schedule.asset==='SOL');
       if(record.kind==='holder') {
         assert(schedule.poolIds?.length);
-        for(const id of schedule.poolIds){assert(id.startsWith('v3:'));const verified=await funding(state,id.slice(3),'reward');const pool=rewardState.rewardPools?.[id];
+        for(const id of schedule.poolIds){assert(id.startsWith('v3:'));const verified=await funding(state,id.slice(3),state.v3HolderRewardFunding?.[id.slice(3)]?'holder-reward':'reward');const pool=rewardState.rewardPools?.[id];
           assert(pool?.status==='assigned'&&pool.balanceDeltaVerified===true&&pool.mint===record.mint&&verified.proof.mint===record.mint&&pool.scheduleId===record.scheduleId&&pool.fundingSignature===verified.proof.signature&&pool.amount===verified.plan.creatorDirected.holderLamports);}
       } else {
-        const verified=await funding(state,schedule.sourceId,'reward'),claim=state.v3XClaims?.[schedule.sourceId];
+        const verified=await funding(state,schedule.sourceId,schedule.sourceId.includes(':residual:')||holderShareFundedByCombinedRecord(state,schedule.sourceId,state.v3Settlements?.[schedule.sourceId]?.allocationPlan?.creatorDirected)?'reward':'x-reward'),claim=state.v3XClaims?.[schedule.sourceId];
         assert(claim?.status==='paid'&&claim.wallet===record.recipient&&claim.payment?.signature===record.signature&&claim.fundingSignature===verified.proof.signature&&claim.amountLamports===verified.plan.creatorDirected.xLamports&&claim.xUserId===String(launch.xUserId));
         assert.equal(schedule.manifest.leaves.length,1);assert.equal(schedule.manifest.totalAmount,claim.amountLamports);
       }

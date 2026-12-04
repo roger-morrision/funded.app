@@ -1,3 +1,4 @@
+import {holderFunding} from './v3-reward-funding-records.mjs';
 import { createHash } from 'node:crypto';
 import bs58 from 'bs58';
 import { PublicKey } from '@solana/web3.js';
@@ -34,7 +35,7 @@ const v3Schedule = (state, schedule) => {
       if (typeof id !== 'string' || !id.startsWith('v3:')) return false;
       let identity;try{identity=v3SourceAllocation(state,id.slice(3));}catch{return false;}
       const source = identity.collectionSignature, collection = state.collections?.[source];
-      const funding = state.v3CreatorRewardFunding?.[id.slice(3)];
+      const funding = holderFunding(state, id.slice(3));
       return collection?.mint === schedule.mint && collection.scope === 'per-mint-v3'
         && collection.status === 'collected' && collection.onchainVerified === true
         && state.v3Settlements?.[source]?.status === 'finalized'

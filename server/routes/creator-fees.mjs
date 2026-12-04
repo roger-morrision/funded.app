@@ -1,3 +1,4 @@
+import {holderShareFundedByCombinedRecord} from '../v3-reward-funding-records.mjs';
 import { homeLaunchFeeIndex } from '../home-launch-fee-index.mjs';
 import { PublicKey } from '@solana/web3.js';
 import {SharedRpcConnection as Connection} from '../rpc-connection.mjs';
@@ -59,6 +60,8 @@ export function createCreatorFeesRoutes({ store, solanaCluster, route, solanaRpc
             && entry.collectionSignature===row.signature ? entry : null;
         };
         const settled = related('v3Settlements');
+        const holderRecord = related('v3HolderRewardFunding')
+          || (holderShareFundedByCombinedRecord(state, row.signature, settled?.allocationPlan?.creatorDirected) ? related('v3CreatorRewardFunding') : null);
         const payout = related('v3CreatorWalletPayout');
         const allocation = settled?.allocationPlan?.creatorDirected?.walletLamports;
         const payoutVerified = payout?.status === 'finalized' && payout.balanceDeltaVerified === true
@@ -72,6 +75,8 @@ export function createCreatorFeesRoutes({ store, solanaCluster, route, solanaRpc
         allocationPlan:settled?.status === 'finalized' ? settled.allocationPlan : null,
         communityFunding:related('v3CommunityFunding')?.status || 'pending',
         creatorRewardFunding:related('v3CreatorRewardFunding')?.status || 'pending',
+        holderRewardFunding:holderRecord?.status || 'pending',
+        holderRewardFundingVerified:holderRecord?.status === 'finalized' && holderRecord.balanceDeltaVerified === true,
         communityFundingVerified:related('v3CommunityFunding')?.status === 'finalized'
           && related('v3CommunityFunding').balanceDeltaVerified === true,
         creatorRewardFundingVerified:related('v3CreatorRewardFunding')?.status === 'finalized'
@@ -105,6 +110,7 @@ export function createCreatorFeesRoutes({ store, solanaCluster, route, solanaRpc
         collections, gates:{ settlement:process.env.FUNDED_V3_SETTLEMENT_ENABLED === 'true',
           communityFunding:process.env.FUNDED_V3_COMMUNITY_FUNDING_ENABLED === 'true',
           creatorRewardFunding:process.env.FUNDED_V3_CREATOR_REWARD_FUNDING_ENABLED === 'true',
+          holderRewardFunding:process.env.FUNDED_V3_CREATOR_REWARD_FUNDING_ENABLED === 'true',
           creatorWalletPayout:process.env.FUNDED_V3_CREATOR_WALLET_PAYOUT_ENABLED === 'true',
           referralPayout:process.env.FUNDED_V3_REFERRAL_PAYOUT_ENABLED === 'true',
           operationsPayout:process.env.FUNDED_V3_OPERATIONS_PAYOUT_ENABLED === 'true',

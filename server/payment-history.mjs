@@ -1,3 +1,4 @@
+import {holderFunding} from './v3-reward-funding-records.mjs';
 import { createReadCache } from './read-cache.mjs';
 import { verifyPayoutReceipt } from './receipt-evidence.mjs';
 import { cachedReceiptProof, receiptFingerprint } from './receipt-history.mjs';
@@ -94,11 +95,11 @@ export function createPaymentHistoryReader({ readEvidence, rewardsStore, store, 
       return Object.entries(schedule.payments || {}).map(([recipient, payment]) => ({ schedule, recipient, payment }));
     }).filter(({ schedule, recipient, payment }) => (!v3Only || schedule.kind === 'holder'
       && (schedule.poolIds || []).some(id => id.startsWith('v3:')
-        && financialRecordNetwork(state.v3CreatorRewardFunding?.[id.slice(3)],cluster,{legacyDevnet:true})
+        && financialRecordNetwork(holderFunding(state,id.slice(3)),cluster,{legacyDevnet:true})
         && financialRecordNetwork(ledger.rewardPools?.[id],cluster,{legacyDevnet:true})
-        && state.v3CreatorRewardFunding?.[id.slice(3)]?.status === 'finalized'
-        && state.v3CreatorRewardFunding[id.slice(3)].balanceDeltaVerified === true
-        && ledger.rewardPools?.[id]?.fundingSignature === state.v3CreatorRewardFunding[id.slice(3)].signature)
+        && holderFunding(state,id.slice(3))?.status === 'finalized'
+        && holderFunding(state,id.slice(3)).balanceDeltaVerified === true
+        && ledger.rewardPools?.[id]?.fundingSignature === holderFunding(state,id.slice(3)).signature)
       || v3Only && schedule.kind === 'x'
         && financialRecordNetwork(state.v3XClaims?.[schedule.sourceId],cluster,{legacyDevnet:true})
         && state.v3XClaims?.[schedule.sourceId]?.status === 'paid'

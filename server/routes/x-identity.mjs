@@ -2,6 +2,7 @@ import { authCookie, OAUTH_SECONDS, cookieValue, SESSION_SECONDS, allowedAuthOri
 import { xLookupHttpError } from '../x-user-lookup.mjs';
 import {v3SourceAllocation} from '../v3-residual-source.mjs';
 import { createReadCache } from '../read-cache.mjs';
+import {expectedCreatorRewardAmount} from '../v3-reward-funding-records.mjs';
 
 // Called after the shared request policy, rate limit, and authorization checks.
 // Return true only after sending a response; false lets the router continue.
@@ -135,7 +136,7 @@ export function createXIdentityRoutes({
             || collection.status !== 'collected' || settled.mint !== funding.mint
             || !/^[1-9]\d*$/.test(String(amount || ''))
             || !/^\d+$/.test(String(holder || ''))
-            || funding.amount !== String(BigInt(amount) + BigInt(holder))
+            || funding.amount !== String(expectedCreatorRewardAmount(funding, source.allocation.creatorDirected))
             || (claim && (claim.xUserId !== String(session.user.id)
               || claim.mint !== funding.mint || claim.amountLamports !== amount))) continue;
           const lamports = BigInt(amount);

@@ -1,3 +1,4 @@
+import {holderShareFundedByCombinedRecord} from './v3-reward-funding-records.mjs';
 import {isDeepStrictEqual} from 'node:util';
 import {verifyMintPolicyV3Account,directedGrossUnits} from '../mint-router-v3.js';
 import {rewardAddresses} from './automatic-reward-chain.mjs';
@@ -31,23 +32,24 @@ export async function reviewV3AllocationResiduals({verifyPolicy=verifyMintPolicy
   for(const item of reviewed){
     const original=item.row.allocationPlan,target=vector(item.next),paid=[0n,0n,0n];
     const residualReceipts=[];
-    const wallet=state.v3CreatorWalletPayout?.[item.source],funded=state.v3CreatorRewardFunding?.[item.source];
+    const wallet=state.v3CreatorWalletPayout?.[item.source],funded=state.v3CreatorRewardFunding?.[item.source],holderFunded=state.v3HolderRewardFunding?.[item.source];
+    const combined=holderShareFundedByCombinedRecord(state,item.source,original.creatorDirected);
     if(state.v3XClaims?.[item.source]&&!funded)throw new Error('An X claim lacks its original source funding; reconcile that proof first.');
-    for(const [kind,receipt] of [['creator-wallet',wallet],['creator-reward',funded]]){
+    for(const [kind,receipt] of [['creator-wallet',wallet],['creator-reward',funded],['holder-reward',holderFunded]]){
       if(!receipt)continue;
       if(!financialRecordNetwork(receipt,cluster,{legacyDevnet:true})||receipt.status!=='finalized'||receipt.balanceDeltaVerified!==true||!receipt.signature)
         throw new Error('A prepared or uncertain legacy transfer must be finalized or proven expired before residual review.');
-      const old=vector(original),amount=kind==='creator-wallet'?old[0]:old[1]+old[2];
+      const old=vector(original),amount=kind==='creator-wallet'?old[0]:kind==='holder-reward'?old[1]:combined?old[1]+old[2]:old[2];
       const recipient=kind==='creator-wallet'?launch.creatorWallet:rewardAddresses({programId,authority,mint}).vault.toBase58();
       const proof=await loadFunding({connection,cluster,signature:receipt.signature,programId,mint,authority,
         creator:launch.creatorWallet,initialAuthority:authority,withdrawalId:v3DisbursementId(kind,item.row.settlementSignature),
         category:0,amount,recipient,split:launch.pumpFeeRoute.protocolSplit,protectedPolicy:true,
-        beneficiary:kind==='creator-wallet'?0:1,holderAmount:kind==='creator-wallet'?0n:old[1]});
+        beneficiary:kind==='creator-wallet'?0:1,holderAmount:kind==='creator-wallet'||kind==='creator-reward'&&!combined?0n:old[1]});
       if(!financialRecordNetwork(proof,cluster,{legacyDevnet:true})||!proof?.balanceDeltaVerified||proof.signature!==receipt.signature||proof.amount!==String(amount)
         ||proof.mint!==mint||proof.category!==0||proof.recipient!==recipient
         ||receipt.mint!==mint||receipt.amount!==String(amount)||receipt.recipient!==recipient)
         throw new Error('A legacy transfer lacks exact finalized beneficiary and balance proof.');
-      if(kind==='creator-wallet')paid[0]=old[0];else{paid[1]=old[1];paid[2]=old[2];}
+      if(kind==='creator-wallet')paid[0]=old[0];else if(kind==='holder-reward')paid[1]=old[1];else{if(combined)paid[1]=old[1];paid[2]=old[2];}
     }
     for(const [bucket,kind] of [['v3CreatorWalletPayout','creator-wallet'],['v3CreatorRewardFunding','creator-reward']]){
       for(const [key,receipt] of Object.entries(state[bucket]||{})){
@@ -78,9 +80,10 @@ export async function reviewV3AllocationResiduals({verifyPolicy=verifyMintPolicy
     const unpaid=target.map((amount,index)=>amount-paid[index]);
     sources.push({collectionSignature:item.source,settlementSignature:item.row.settlementSignature,
       originalPlanHash:bonusHash(original),target:item.next,releasedLamports:paid.map(String),
-      unreleasedLamports:unpaid.map(String),receiptHash:bonusHash({wallet:wallet||null,funding:funded||null,xClaim:state.v3XClaims?.[item.source]||null,residualReceipts}),
+      unreleasedLamports:unpaid.map(String),receiptHash:bonusHash({wallet:wallet||null,funding:funded||null,holderFunding:holderFunded||null,xClaim:state.v3XClaims?.[item.source]||null,residualReceipts}),
       verifiedTransfers:[wallet&&{kind:'creator-wallet',signature:wallet.signature,recipient:wallet.recipient,amount:wallet.amount},
-        funded&&{kind:'reward-vault-funding',signature:funded.signature,recipient:funded.recipient,amount:funded.amount},...residualReceipts].filter(Boolean)});
+        funded&&{kind:'reward-vault-funding',signature:funded.signature,recipient:funded.recipient,amount:funded.amount},
+        holderFunded&&{kind:'holder-vault-funding',signature:holderFunded.signature,recipient:holderFunded.recipient,amount:holderFunded.amount},...residualReceipts].filter(Boolean)});
   }
   if(BigInt(policy.settledLamports)!==reviewed.reduce((sum,item)=>sum+BigInt(item.proof.expectedLamports),0n)
     ||paidTotals.some((amount,index)=>amount!==BigInt(policy.directedReleased[index])))
@@ -112,6 +115,7 @@ export async function recordV3AllocationResidualPlan({expectedHash,reason,actor,
       ||!isDeepStrictEqual(state.v3Settlements,before.v3Settlements)
       ||!isDeepStrictEqual(state.v3CreatorWalletPayout,before.v3CreatorWalletPayout)
       ||!isDeepStrictEqual(state.v3CreatorRewardFunding,before.v3CreatorRewardFunding)
+      ||!isDeepStrictEqual(state.v3HolderRewardFunding,before.v3HolderRewardFunding)
       ||!isDeepStrictEqual(state.v3XClaims,before.v3XClaims))throw new Error('Residual history changed before audit commit.');
     state.v3AllocationResidualPlans||={};
     const existing=state.v3AllocationResidualPlans[plan.hash];

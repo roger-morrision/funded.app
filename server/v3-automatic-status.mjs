@@ -1,3 +1,4 @@
+import {holderFunding} from './v3-reward-funding-records.mjs';
 import { automaticRewardStatus } from './automatic-rewards.mjs';
 
 // The automatic ledger predates V3. Only schedules belonging to a verified V3
@@ -17,7 +18,7 @@ export function v3AutomaticRewardStatus(state = {}, rewards = {}, now = new Date
     communityDelivery:'automatic-at-migration',communityAllocation:'proportional-funded-holdings' };
   const paidHolder = Object.values(schedules).some(row => row.status === 'paid'
     && (row.poolIds || []).some(id => id.startsWith('v3:')
-      && state.v3CreatorRewardFunding?.[id.slice(3)]?.status === 'finalized'));
+      && holderFunding(state, id.slice(3))?.status === 'finalized'));
   const creatorPaid = Object.values(state.v3CreatorWalletPayout || {}).some(row =>
     row.status === 'finalized' && row.balanceDeltaVerified === true
     && allowedMints.has(row.mint));

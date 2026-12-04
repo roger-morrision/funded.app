@@ -25,6 +25,7 @@ import {reviewV3AllocationResiduals} from '../v3-allocation-residuals.mjs';
 import {v3ResidualAllocation,residualDisbursementId} from '../v3-residual-source.mjs';
 import { loadFinalizedV3RewardFunding } from '../v3-reward-funding-proof.mjs';
 import { v3DisbursementId } from '../v3-disbursement-id.mjs';
+import { holderShareFundedByCombinedRecord } from '../v3-reward-funding-records.mjs';
 import { allowedAuthOrigin } from '../x-auth.mjs';
 import { v3ReferralEntitlement } from '../v3-referral-entitlement.mjs';
 import { QA_HOLDER_POLICY, qaHolderMinimums, qaShortHolderMintSelected } from '../devnet-qa-minimums.mjs';
@@ -62,9 +63,9 @@ export function createV3RewardFundingRoutes({ body, store, solanaCluster, solana
     const automaticInput=automatic?await body(req):null;
     const match = automatic ? [null,String(automaticInput?.mint||''),String(automaticInput?.action||''),
       String(automaticInput?.collectionSignature||''),automaticInput?.level] : req.method === 'POST'
-      ? url.pathname.match(/^\/api\/tokens\/([^/]+)\/v3-(community-funding|creator-reward-funding|creator-wallet-payout|referral-payout|operations-payout)\/([^/]+)(?:\/([1-3]))?$/) : null;
+      ? url.pathname.match(/^\/api\/tokens\/([^/]+)\/v3-(community-funding|creator-reward-funding|holder-reward-funding|creator-wallet-payout|referral-payout|operations-payout)\/([^/]+)(?:\/([1-3]))?$/) : null;
     if (!match) return false;
-    if(automatic&&(!['community-funding','creator-reward-funding','creator-wallet-payout','referral-payout','operations-payout'].includes(match[2])
+    if(automatic&&(!['community-funding','creator-reward-funding','holder-reward-funding','creator-wallet-payout','referral-payout','operations-payout'].includes(match[2])
       ||env.FUNDED_V3_AUTO_DISBURSEMENT_ENABLED!=='true'))return json(res,503,{error:'Automatic category disbursement is not activated.'});
     const kind = match[2].replace(/-(funding|payout)$/, '');
     if(automatic&&['creator-wallet','referral'].includes(kind))
@@ -76,6 +77,7 @@ export function createV3RewardFundingRoutes({ body, store, solanaCluster, solana
       : kind === 'referral' ? level + 1 : 0;
     const ledger = kind === 'community' ? 'v3CommunityFunding'
       : kind === 'creator-reward' ? 'v3CreatorRewardFunding'
+      : kind === 'holder-reward' ? 'v3HolderRewardFunding'
       : kind === 'referral' ? 'v3ReferralPayouts'
         : kind === 'operations' ? 'v3OperationsPayout' : 'v3CreatorWalletPayout';
     if (solanaCluster !== 'devnet' || !automatic && !originAllowed(req, env.CORS_ORIGIN)) {
@@ -84,7 +86,7 @@ export function createV3RewardFundingRoutes({ body, store, solanaCluster, solana
     const enabled = kind === 'referral' ? env.FUNDED_V3_REFERRAL_PAYOUT_ENABLED
       : kind === 'operations' ? env.FUNDED_V3_OPERATIONS_PAYOUT_ENABLED
       : kind === 'community' ? env.FUNDED_V3_COMMUNITY_FUNDING_ENABLED
-      : kind === 'creator-reward' ? env.FUNDED_V3_CREATOR_REWARD_FUNDING_ENABLED
+      : kind === 'creator-reward' || kind === 'holder-reward' ? env.FUNDED_V3_CREATOR_REWARD_FUNDING_ENABLED
       : env.FUNDED_V3_CREATOR_WALLET_PAYOUT_ENABLED;
     if (enabled !== 'true') {
       return json(res, 503, { error:'Creator-signed V3 category disbursement is not activated.' });
@@ -161,7 +163,7 @@ export function createV3RewardFundingRoutes({ body, store, solanaCluster, solana
         if (kind === 'operations' && !readiness.protectedPolicy)
           return reject(409,'Operations funds require the protected V3 on-chain approval policy.');
         if(residualHash&&!readiness.protectedPolicy)return reject(409,'Residual transfers require a protected V3 policy.');
-        if (!residualHash && readiness.protectedPolicy && ['creator-wallet','creator-reward'].includes(kind)) {
+        if (!residualHash && readiness.protectedPolicy && ['creator-wallet','creator-reward','holder-reward'].includes(kind)) {
           try {
             state = await reconcileV3Allocations({store:proofStore,connection,mint,loadSettlement,cluster:solanaCluster});
             settled = state.v3Settlements[collectionSignature];
@@ -226,11 +228,17 @@ export function createV3RewardFundingRoutes({ body, store, solanaCluster, solana
       if (claimSession.wallet !== entitlement.recipient)
         return json(res, 403, { error:'This referral reward belongs to a different wallet.' });
     }
+    if (kind === 'holder-reward' && holderShareFundedByCombinedRecord(state, collectionSignature, plan.creatorDirected))
+      return json(res, 409, { error:'The holder share was already funded by an earlier combined reward funding.' });
+    // X funding is X-only; a stored combined record keeps its own amount so it still verifies.
+    const priorReward = kind === 'creator-reward' && !residualHash ? state.v3CreatorRewardFunding?.[collectionSignature] : null;
+    const priorRewardAmount = /^[1-9]\d*$/.test(String(priorReward?.amount || '')) ? BigInt(priorReward.amount) : null;
     const amount = kind === 'referral' ? BigInt(entitlement.amount)
       : kind === 'operations' ? BigInt(plan.protocol.operationsLamports)
       : kind === 'community' ? BigInt(plan.protocol.communityLamports)
-      : kind === 'creator-reward' ? BigInt(plan.creatorDirected.holderLamports)
-        + BigInt(plan.creatorDirected.xLamports)
+      : kind === 'holder-reward' ? BigInt(plan.creatorDirected.holderLamports)
+      : kind === 'creator-reward' ? (residualHash ? BigInt(plan.creatorDirected.holderLamports)
+        + BigInt(plan.creatorDirected.xLamports) : priorRewardAmount ?? BigInt(plan.creatorDirected.xLamports))
         : BigInt(plan.creatorDirected.walletLamports);
     if (amount <= 0n) return json(res, 409, { error:'This settlement has no payable allocation for this category.' });
     let operationsRecipient;
@@ -250,10 +258,13 @@ export function createV3RewardFundingRoutes({ body, store, solanaCluster, solana
     const operatorSigned=automatic||recipientClaim;
     if(recipientClaim&&!protectedPolicy)return json(res,409,{error:'User claims require a verified protected payout policy.'});
     if(operatorSigned&&!protectedPolicy)return json(res,409,{error:'Automatic payouts require protected on-chain shares.'});
-    const beneficiary = kind === 'creator-wallet' ? 0 : kind === 'creator-reward' ? 1
+    const beneficiary = kind === 'creator-wallet' ? 0 : kind === 'creator-reward' || kind === 'holder-reward' ? 1
       : category + 2;
-    const holderAmount = kind === 'creator-reward'
-      ? BigInt(plan.creatorDirected.holderLamports) : 0n;
+    const holderAmount = kind === 'holder-reward' ? amount
+      : kind === 'creator-reward' ? (residualHash ? BigInt(plan.creatorDirected.holderLamports)
+        : priorRewardAmount === null || priorRewardAmount === BigInt(plan.creatorDirected.xLamports) ? 0n
+          : priorReward.holderAmount === undefined ? BigInt(plan.creatorDirected.holderLamports) : BigInt(priorReward.holderAmount))
+      : 0n;
     const payoutInput = { programId, mint, authority:authority.publicKey,
       creator:launch.creatorWallet, withdrawalId, category, amount, recipient,split:launch.pumpFeeRoute.protocolSplit,auto:operatorSigned };
     const payout = protectedPolicy
@@ -272,7 +283,7 @@ export function createV3RewardFundingRoutes({ body, store, solanaCluster, solana
       return financialRecordNetwork(proof,solanaCluster,{legacyDevnet:true})?proof:null;
     };
     const enrollHolderPool = async funded => {
-      if (kind !== 'creator-reward' || BigInt(plan.creatorDirected.holderLamports) === 0n) return;
+      if (!['creator-reward','holder-reward'].includes(kind) || holderAmount === 0n) return;
       if (!funded?.balanceDeltaVerified || funded.amount !== String(amount)
         || funded.recipient !== recipient.toBase58())
         throw new Error('Holder pool enrollment requires exact finalized V3 reward funding.');

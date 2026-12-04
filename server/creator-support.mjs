@@ -1,3 +1,4 @@
+import {expectedCreatorRewardAmount} from './v3-reward-funding-records.mjs';
 import { randomBytes } from 'node:crypto';
 import { validXId, validMint, normalizeCreatorHandle, creatorAuthorization, creatorMilestone } from '../creator-support-model.js';
 import { creatorCardPng } from './share-card.mjs';
@@ -14,7 +15,7 @@ import { createProductIssueRoutes } from './routes/product-issues.mjs';
 import { validatePreferenceTransfer } from '../experience-preferences.js';
 import { clientAddress } from './client-address.mjs';
 export { eligibleSupportLaunches } from './creator-directory.mjs';
-const financialInputs=state=>Object.fromEntries(['launches','collections','v3Settlements','v3CreatorRewardFunding','v3XClaims'].map(bucket=>[bucket,state[bucket]||{}]));
+const financialInputs=state=>Object.fromEntries(['launches','collections','v3Settlements','v3CreatorRewardFunding','v3HolderRewardFunding','v3XClaims'].map(bucket=>[bucket,state[bucket]||{}]));
 const sameFinancialInputs=(before,after)=>receiptFingerprint('creator-inputs',financialInputs(before))===receiptFingerprint('creator-inputs',financialInputs(after));
 
 // Public totals require a finalized V3 funding record and a finalized payment delta.
@@ -46,8 +47,7 @@ export function buildCreatorSupport(state, id, evidence, cluster) {
       || claim.fundingSignature !== funding.signature
       || !/^\d+$/.test(String(settlement.allocationPlan.creatorDirected?.holderLamports || ''))
       || !/^[1-9]\d*$/.test(String(settlement.allocationPlan.creatorDirected?.xLamports || ''))
-      || String(funding.amount) !== String(BigInt(settlement.allocationPlan.creatorDirected?.xLamports || '0')
-        + BigInt(settlement.allocationPlan.creatorDirected?.holderLamports || '0'))
+      || String(funding.amount) !== String(expectedCreatorRewardAmount(funding, settlement.allocationPlan.creatorDirected))
       || !/^[1-9]\d*$/.test(String(claim.amountLamports || ''))
       || !/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(String(claim.wallet || ''))
       || payment?.finalized !== true || payment.balanceDeltaVerified !== true

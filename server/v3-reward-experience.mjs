@@ -1,3 +1,4 @@
+import {holderFunding} from './v3-reward-funding-records.mjs';
 import { AUTOMATIC_REWARDS } from '../automatic-rewards.js';
 import {v3SourceAllocation,v3DisplayAllocation} from './v3-residual-source.mjs';
 
@@ -74,7 +75,7 @@ export function v3RewardExperience(state = {}, rewards = {}, cluster = 'devnet',
         if (!id.startsWith('v3:')) return false;
         let source;try{source=v3SourceAllocation(state,id.slice(3));}catch{return false;}
         if(!sourceSignatures.has(source.collectionSignature))return false;
-        const funded = state.v3CreatorRewardFunding?.[id.slice(3)];
+        const funded = holderFunding(state, id.slice(3));
         return funded?.status === 'finalized' && funded.balanceDeltaVerified === true
           &&(!source.residualPlanHash||funded.residualPlanHash===source.residualPlanHash);
       });

@@ -41,7 +41,7 @@ export function createCreatorsRepository({ pool, ensureReady }) {
       await ensureReady();
       const client=await pool.connect();
       const state={creatorProfiles:{},launches:{},collections:{},v3Settlements:{},
-        v3CreatorRewardFunding:{},v3XClaims:{}};
+        v3CreatorRewardFunding:{},v3HolderRewardFunding:{},v3XClaims:{}};
       const keyed=rows=>Object.fromEntries(rows.map(row=>[row.entity_key,row.payload]));
       try {
         await client.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
@@ -50,7 +50,7 @@ export function createCreatorsRepository({ pool, ensureReady }) {
         if(financial){
           state.collections=keyed((await client.query("SELECT entity_key,payload FROM state_entities WHERE bucket='collections' AND payload->>'mint'=ANY($1::text[]) AND payload->>'scope'='per-mint-v3'",[Object.keys(state.launches)])).rows);
           const sources=Object.keys(state.collections);
-          for(const bucket of ['v3Settlements','v3CreatorRewardFunding','v3XClaims'])
+          for(const bucket of ['v3Settlements','v3CreatorRewardFunding','v3HolderRewardFunding','v3XClaims'])
             state[bucket]=keyed((await client.query('SELECT entity_key,payload FROM state_entities WHERE bucket=$1 AND entity_key=ANY($2::text[])',[bucket,sources])).rows);
           state.v3XClaims=Object.fromEntries(Object.entries(state.v3XClaims)
             .filter(([,row])=>String(row.xUserId)===id));

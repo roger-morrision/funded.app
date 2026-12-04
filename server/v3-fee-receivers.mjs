@@ -1,3 +1,4 @@
+import {holderShareFundedByCombinedRecord} from './v3-reward-funding-records.mjs';
 const units = value => {
   try { return BigInt(value ?? 0); } catch { return 0n; }
 };
@@ -45,7 +46,10 @@ export function v3FeeReceivers({ collections, state, launch }) {
     credit(payout, 'creator', units(cd.walletLamports), verified(payout) ? units(payout.amount) : null);
     const funding = record('v3CreatorRewardFunding', row);
     const fundingPaid = verified(funding);
-    credit(funding, 'holders', units(cd.holderLamports), fundingPaid ? units(cd.holderLamports) : null);
+    // Holder and X shares are separate transfers; older records covered both.
+    const holderRecord = record('v3HolderRewardFunding', row)
+      || (holderShareFundedByCombinedRecord(state, row.signature, cd) ? funding : null);
+    credit(holderRecord, 'holders', units(cd.holderLamports), verified(holderRecord) ? units(cd.holderLamports) : null);
     credit(funding, 'x', units(cd.xLamports), fundingPaid ? units(cd.xLamports) : null);
     if (cd.xLamports && byId.x.recipient == null) byId.x.recipient = cd.xHandle || null;
     const operations = record('v3OperationsPayout', row);
