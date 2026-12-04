@@ -12,6 +12,7 @@ import {parseV3SourceKey,v3ResidualAllocation,residualDisbursementId} from '../v
 import {financialRecordNetwork} from '../financial-network.mjs';
 import {SOLANA_GENESIS} from '../../solana-network.js';
 import {expectedCreatorRewardAmount,creatorRewardHolderLamports} from '../v3-reward-funding-records.mjs';
+import {MAX_X_BATCH,xBatchId} from '../v3-x-claim-batch.mjs';
 
 const SIGNATURE = /^[1-9A-HJ-NP-Za-km-z]{64,88}$/;
 // Both the X identity and the receiving wallet must already be signed in.
@@ -26,8 +27,126 @@ export function createV3XClaimRoutes({ store, rewardStore, xSession,
   loadFunding = loadFinalizedV3RewardFunding,
   verifyPolicy = verifyMintPolicyV3Account,
   originAllowed = allowedAuthOrigin }) {
-  const json = (...args) => { respond(...args); return true; };
-  return async function handleV3XClaims(req, res, url) {
+  // A capture target lets the combined claim run each collection's checks and read its result.
+  const json = (res, ...args) => {
+    if (res?.captured) { res.captured.value = { status:args[0], data:args[1] }; return true; }
+    respond(res, ...args); return true;
+  };
+  async function executeBatch(req, res, m) {
+    if (solanaCluster !== 'devnet' || !originAllowed(req, env.CORS_ORIGIN))
+      return json(res, 403, { error:'V3 X claims require the Devnet app origin.' });
+    if (env.FUNDED_V3_X_CLAIMS_ENABLED !== 'true')
+      return json(res, 503, { error:'V3 X claims are not activated.' });
+    let mint;
+    try { mint = new PublicKey(decodeURIComponent(m[1])).toBase58(); }
+    catch { return json(res, 400, { error:'A valid V3 mint is required.' }); }
+    const session = await xSession(req);
+    if (!/^\d{1,24}$/.test(String(session?.user?.id || '')))
+      return json(res, 401, { error:'Sign in with the selected X account.' });
+    const walletSession = await referralSession(req);
+    if (!walletSession?.wallet || !Number.isFinite(walletSession.expiresAt) || walletSession.expiresAt <= Date.now())
+      return json(res, 401, { error:'Sign in with your receiving wallet to claim this reward.' });
+    const wallet = walletSession.wallet, userId = String(session.user.id);
+    let state = await store.read();
+    const launch = state.launches?.[mint];
+    if (!launch?.onchainVerified || String(launch.xUserId) !== userId || launch.pumpFeeRoute?.scope !== 'per-mint-v3')
+      return json(res, 403, { error:'This X account does not own the reward for this token.' });
+    // An interrupted combined payout finishes first so its members never change.
+    const open = [...new Set(Object.values(state.v3XClaims || {}).filter(row => row.mint === mint
+      && row.xUserId === userId && row.batchId && row.status !== 'paid').map(row => row.batchId))].sort();
+    const existing = (await rewardStore.read()).schedules || {};
+    let sources = open.length
+      ? Object.entries(state.v3XClaims).filter(([, row]) => row.batchId === open[0]).map(([key]) => key).sort()
+      : Object.entries(state.v3Settlements || {}).filter(([key, row]) => row.mint === mint && row.status === 'finalized'
+        && row.allocationPlan?.status === 'allocated-not-funded'
+        && String(row.allocationPlan.creatorDirected?.xUserId) === userId
+        && /^[1-9]\d*$/.test(String(row.allocationPlan.creatorDirected?.xLamports || ''))
+        && state.v3XClaims?.[key]?.status !== 'paid' && !state.v3XClaims?.[key]?.batchId
+        && !existing[`direct:x:${key}`]).map(([key]) => key).sort().slice(0, MAX_X_BATCH);
+    const forward = async (key, step) => {
+      const target = { captured:{} };
+      await handleV3XClaims(req, target, new URL(`http://internal/api/tokens/${encodeURIComponent(mint)}/v3-x-claim/${encodeURIComponent(key)}/${step}`));
+      return target.captured.value || { status:503, data:{ error:'X claim check did not finish.' } };
+    };
+    // A single claim started before batching resumes on its own schedule, never in a batch.
+    if (!open.length) for (const [key, row] of Object.entries(state.v3XClaims || {})) {
+      if (row.mint !== mint || row.xUserId !== userId || row.batchId || row.status === 'paid' || !existing[`direct:x:${key}`]) continue;
+      const resumed = await forward(key, 'execute');
+      if (resumed.status !== 200) return json(res, resumed.status, resumed.data);
+    }
+    if (!sources.length) return json(res, 409, { error:'No ready X rewards were found for this token.' });
+    if (sources.length === 1) {
+      const single = await forward(sources[0], 'execute');
+      return json(res, single.status, single.status === 200 ? { ...single.data, collections:sources } : single.data);
+    }
+    for (const key of sources) {
+      const prepared = await forward(key, 'prepare');
+      if (prepared.status !== 200) return json(res, prepared.status, prepared.data);
+    }
+    state = await store.read();
+    const members = sources.map(key => ({ key, claim:state.v3XClaims?.[key], funding:state.v3CreatorRewardFunding?.[key] }));
+    if (members.some(({ claim, funding }) => !claim || claim.wallet !== wallet || claim.xUserId !== userId
+      || funding?.status !== 'finalized' || funding.balanceDeltaVerified !== true || claim.fundingSignature !== funding.signature
+      || claim.status === 'paid'))
+      return json(res, 409, { error:'The X rewards changed before the combined claim. Refresh and retry.' });
+    const batchId = xBatchId(sources);
+    if (members.some(({ claim }) => claim.batchId && claim.batchId !== batchId))
+      return json(res, 409, { error:'A combined X payout is already in progress for different rewards.' });
+    const marked = await store.update(current => {
+      for (const key of sources) {
+        const row = current.v3XClaims?.[key];
+        if (!row || row.wallet !== wallet || row.xUserId !== userId || row.batchId && row.batchId !== batchId) return false;
+      }
+      for (const key of sources) current.v3XClaims[key].batchId = batchId;
+      return true;
+    });
+    if (!marked) return json(res, 409, { error:'The X rewards changed before the combined claim. Refresh and retry.' });
+    let authority;
+    try { authority = v3AuthorityKeypair(); } catch {}
+    const programId = String(env.FUNDED_V3_FEE_ROUTER_PROGRAM_ID || ''), approvedHash = String(env.FUNDED_V3_PROGRAM_DATA_SHA256 || '');
+    if (!authority?.publicKey || authority.publicKey.toBase58() !== launch.pumpFeeRoute.initialAuthority)
+      return json(res, 503, { error:'The approved V3 reward authority is unavailable.' });
+    const chain = rewardChainFactory({ connection:connectionFactory(solanaRpcUrl), programId, authority, cluster:solanaCluster,
+      expectedProgramDataSha256:approvedHash });
+    if (!(await chain.readiness()).constrainedPayouts)
+      return json(res, 503, { error:'The approved V3 payout program is not verified.' });
+    const total = members.reduce((sum, { claim }) => sum + BigInt(claim.amountLamports), 0n);
+    const fundedAt = Math.max(...members.map(({ funding }) => Math.floor(Date.parse(funding.finalizedAt) / 1000)));
+    if (!Number.isSafeInteger(fundedAt) || fundedAt <= 0)
+      return json(res, 409, { error:'The finalized V3 funding time is unavailable.' });
+    const scheduler = schedulerFactory({ store:rewardStore, chain,
+      indexer:{ capture:async () => { throw new Error('X payouts do not use holder indexing.'); } } });
+    const schedule = await scheduler.recordDirectFunded({ kind:'x', id:batchId, mint, recipient:wallet, asset:'SOL',
+      amount:String(total), fundingSignature:members[0].funding.signature, balanceDeltaVerified:true, fundedAt,
+      batch:{ sources:members.map(({ key, claim, funding }) => ({ source:key, amount:claim.amountLamports,
+        fundingSignature:funding.signature })) } });
+    if (schedule.mint !== mint || schedule.manifest.leaves.length !== 1 || schedule.manifest.leaves[0].recipient !== wallet
+      || schedule.manifest.totalAmount !== String(total))
+      return json(res, 409, { error:'The immutable combined X reward manifest conflicts with these claims.' });
+    await scheduler.execute(Math.floor(Date.now() / 1000), [schedule.id]);
+    const paid = (await rewardStore.read()).schedules?.[schedule.id], payment = paid?.payments?.[wallet];
+    if (payment?.status === 'awaiting-recipient-funding') return json(res, 409, { status:payment.status,
+      code:'RECIPIENT_RENT_REQUIRED', error:payment.reason, minimumFundingLamports:payment.minimumFundingLamports });
+    if (paid?.status !== 'paid' || payment?.status !== 'paid' || !payment.balanceDeltaVerified || !payment.finalized)
+      return json(res, 503, { error:'X payout is pending finalized on-chain verification.' });
+    const done = await store.update(current => {
+      for (const key of sources) {
+        const row = current.v3XClaims?.[key];
+        if (!row || row.wallet !== wallet || row.xUserId !== userId || row.batchId !== batchId) return false;
+      }
+      for (const key of sources) {
+        const row = current.v3XClaims[key];
+        row.status = 'paid'; row.payment = payment; row.paidAt ||= new Date().toISOString();
+      }
+      return true;
+    });
+    return done ? json(res, 200, { status:'paid', mint, wallet, amountLamports:String(total), collections:sources, payment })
+      : json(res, 409, { error:'The X claims changed after finalized payout.' });
+  }
+  async function handleV3XClaims(req, res, url) {
+    const batchMatch = req.method === 'POST'
+      ? url.pathname.match(/^\/api\/tokens\/([^/]+)\/v3-x-claim-batch\/execute$/) : null;
+    if (batchMatch) return await executeBatch(req, res, batchMatch);
     const match = req.method === 'POST' ? url.pathname.match(
       /^\/api\/tokens\/([^/]+)\/v3-x-claim\/([^/]+)\/(prepare|verify|execute)$/) : null;
     if (!match) return false;
@@ -83,6 +202,8 @@ export function createV3XClaimRoutes({ store, rewardStore, xSession,
       || !SIGNATURE.test(String(funding.signature || ''))
       || !/^[a-f0-9]{64}$/i.test(approvedHash))
       return json(res, 409, { error:'A matching finalized V3 X allocation and funding record are required.' });
+    if (state.v3XClaims?.[claimKey]?.batchId && match[3] === 'execute')
+      return json(res, 409, { error:'This X reward is part of a combined payout. Use the combined claim.' });
     if (state.v3XClaims?.[claimKey]?.wallet && state.v3XClaims[claimKey].wallet !== wallet)
       return json(res, 403, { error:'This X reward is already bound to another wallet.' });
     let authority;
@@ -206,5 +327,6 @@ export function createV3XClaimRoutes({ store, rewardStore, xSession,
     return result ? json(res, 200, { status:'paid', mint, collectionSignature:claimKey, wallet:result.wallet,
       amountLamports:result.amountLamports, payment:result.payment })
       : json(res, 409, { error:'The V3 X claim changed after finalized payout.' });
-  };
+  }
+  return handleV3XClaims;
 }

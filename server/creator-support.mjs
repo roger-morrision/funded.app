@@ -37,6 +37,9 @@ export function buildCreatorSupport(state, id, evidence, cluster) {
     const settlement = state.v3Settlements?.[source];
     const funding = state.v3CreatorRewardFunding?.[source];
     const payment = claim.payment;
+    // A batched claim paid every member collection in one payout of their summed shares.
+    const batchTotal = claim.batchId ? Object.values(state.v3XClaims || {}).filter(row => row.batchId === claim.batchId)
+      .reduce((total, row) => total + BigInt(row.amountLamports || 0), 0n) : null;
     if (!launch || !collection || collection.mint !== launch.mint
       || collection.scope !== 'per-mint-v3' || collection.status !== 'collected'
       || collection.onchainVerified !== true || settlement?.status !== 'finalized'
@@ -51,12 +54,12 @@ export function buildCreatorSupport(state, id, evidence, cluster) {
       || !/^[1-9]\d*$/.test(String(claim.amountLamports || ''))
       || !/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(String(claim.wallet || ''))
       || payment?.finalized !== true || payment.balanceDeltaVerified !== true
-      || String(payment.amount) !== String(claim.amountLamports)
+      || String(payment.amount) !== String(batchTotal ?? claim.amountLamports)
       || !/^[1-9A-HJ-NP-Za-km-z]{64,88}$/.test(String(payment.signature || ''))
       || seen.has(payment.signature)) continue;
     seen.add(payment.signature);
     receipts.push({ signature:payment.signature, mint:launch.mint,
-      amountLamports:claim.amountLamports, paidAt:claim.paidAt || payment.paidAt || null,
+      amountLamports:String(batchTotal ?? claim.amountLamports), paidAt:claim.paidAt || payment.paidAt || null,
       slot:payment.slot || null, recipient:claim.wallet,
       sourceCollectionSignature:source, obligationId:source });
   }

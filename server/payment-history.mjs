@@ -10,6 +10,7 @@ import { payoutCoverage } from './payout-coverage.mjs';
 import {v3SourceAllocation,residualDisbursementId} from './v3-residual-source.mjs';
 import {financialRecordNetwork} from './financial-network.mjs';
 import {assertRpcNetwork,requireSolanaCluster} from '../solana-network.js';
+import { xScheduleClaims } from './v3-x-claim-batch.mjs';
 
 const ADDRESS = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 const SIGNATURE = /^[1-9A-HJ-NP-Za-km-z]{64,88}$/;
@@ -101,12 +102,12 @@ export function createPaymentHistoryReader({ readEvidence, rewardsStore, store, 
         && holderFunding(state,id.slice(3)).balanceDeltaVerified === true
         && ledger.rewardPools?.[id]?.fundingSignature === holderFunding(state,id.slice(3)).signature)
       || v3Only && schedule.kind === 'x'
-        && financialRecordNetwork(state.v3XClaims?.[schedule.sourceId],cluster,{legacyDevnet:true})
-        && state.v3XClaims?.[schedule.sourceId]?.status === 'paid'
-        && state.v3XClaims[schedule.sourceId].wallet === recipient
-        && state.v3XClaims[schedule.sourceId].payment?.signature === payment.signature
-        && state.v3XClaims[schedule.sourceId].payment?.finalized === true
-        && state.v3XClaims[schedule.sourceId].payment?.balanceDeltaVerified === true)
+        && xScheduleClaims(state,schedule).length > 0
+        && xScheduleClaims(state,schedule).every(claim => financialRecordNetwork(claim,cluster,{legacyDevnet:true})
+          && claim.status === 'paid' && claim.wallet === recipient
+          && claim.payment?.signature === payment.signature
+          && claim.payment?.finalized === true
+          && claim.payment?.balanceDeltaVerified === true))
       && (cluster==='devnet'&&!state.launches?.[schedule.mint] || financialRecordNetwork(state.launches?.[schedule.mint],cluster))
       && KINDS.has(schedule.kind) && ADDRESS.test(recipient)
       && financialRecordNetwork(payment,cluster,{legacyDevnet:true})
@@ -177,7 +178,7 @@ export function createPaymentHistoryReader({ readEvidence, rewardsStore, store, 
               }
               if (proof) {
                 const request = schedule.kind === 'x' ? ledger.fundingRequests?.[schedule.sourceId] : null;
-                const v3Claim = v3Only ? state.v3XClaims?.[schedule.sourceId] : null;
+                const v3Claim = v3Only ? xScheduleClaims(state,schedule)[0] : null;
                 const v3Launch = v3Claim && state.launches?.[schedule.mint];
                 const xHandle = v3Only ? v3Launch?.pumpFeeRoute?.scope === 'per-mint-v3'
                   && String(v3Launch.xUserId) === String(v3Claim.xUserId)

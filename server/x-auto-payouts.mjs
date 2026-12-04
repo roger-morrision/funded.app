@@ -16,6 +16,7 @@ import {v3DisbursementId} from './v3-disbursement-id.mjs';
 import {holderShareFundedByCombinedRecord} from './v3-reward-funding-records.mjs';
 import {loadFinalizedV3RewardFunding} from './v3-reward-funding-proof.mjs';
 import {v3SourceAllocation,v3ResidualAllocation,residualDisbursementId} from './v3-residual-source.mjs';
+import {xClaimPayoutExpectation} from './v3-x-claim-batch.mjs';
 
 const discriminator=name=>createHash('sha256').update(name).digest().subarray(0,8);
 const finalized=row=>row?.finalized===true&&row.balanceDeltaVerified===true;
@@ -130,9 +131,15 @@ export function createAutomaticPayoutVerifier({connection,programId,authority,ap
         for(const id of schedule.poolIds){assert(id.startsWith('v3:'));const verified=await funding(state,id.slice(3),state.v3HolderRewardFunding?.[id.slice(3)]?'holder-reward':'reward');const pool=rewardState.rewardPools?.[id];
           assert(pool?.status==='assigned'&&pool.balanceDeltaVerified===true&&pool.mint===record.mint&&verified.proof.mint===record.mint&&pool.scheduleId===record.scheduleId&&pool.fundingSignature===verified.proof.signature&&pool.amount===verified.plan.creatorDirected.holderLamports);}
       } else {
-        const verified=await funding(state,schedule.sourceId,schedule.sourceId.includes(':residual:')||holderShareFundedByCombinedRecord(state,schedule.sourceId,state.v3Settlements?.[schedule.sourceId]?.allocationPlan?.creatorDirected)?'reward':'x-reward'),claim=state.v3XClaims?.[schedule.sourceId];
-        assert(claim?.status==='paid'&&claim.wallet===record.recipient&&claim.payment?.signature===record.signature&&claim.fundingSignature===verified.proof.signature&&claim.amountLamports===verified.plan.creatorDirected.xLamports&&claim.xUserId===String(launch.xUserId));
-        assert.equal(schedule.manifest.leaves.length,1);assert.equal(schedule.manifest.totalAmount,claim.amountLamports);
+        // A batched payout covers several collections; each keeps its own funding proof.
+        const claimKeys=schedule.batch?schedule.batch.sources.map(item=>item.source):[schedule.sourceId];let total=0n;
+        for(const key of claimKeys){
+          const verified=await funding(state,key,key.includes(':residual:')||holderShareFundedByCombinedRecord(state,key,state.v3Settlements?.[key]?.allocationPlan?.creatorDirected)?'reward':'x-reward'),claim=state.v3XClaims?.[key];
+          assert(claim?.status==='paid'&&claim.wallet===record.recipient&&claim.payment?.signature===record.signature&&claim.fundingSignature===verified.proof.signature&&claim.amountLamports===verified.plan.creatorDirected.xLamports&&claim.xUserId===String(launch.xUserId));
+          total+=BigInt(claim.amountLamports);
+        }
+        const expected=xClaimPayoutExpectation(claimKeys[0],state.v3XClaims?.[claimKeys[0]],schedule);assert(expected.ok);
+        assert.equal(schedule.manifest.leaves.length,1);assert.equal(schedule.manifest.totalAmount,String(total));assert.equal(expected.total,String(total));
       }
       proof=await loadAutomatic({connection,programId,authority,schedule,recipient:record.recipient});
     } else proof=(await funding(state,record.source,record.kind,record.level)).proof;

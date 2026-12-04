@@ -17,6 +17,7 @@ import {buybackExecutionPolicy,buybackAgeEligible} from '../v3-buyback-execution
 import {allocationAuditHash} from '../allocation-audit-hash.mjs';
 import { createProductInsightsRoutes } from './product-insights.mjs';
 import { createReadCache } from '../read-cache.mjs';
+import { xClaimScheduleId, xClaimPayoutExpectation } from '../v3-x-claim-batch.mjs';
 
 function pendingV3Buybacks(state, programId) {
   if (!programId) return [];
@@ -78,9 +79,10 @@ function recordedV3XPayments(state, rewards, programId) {
     const settlement = state.v3Settlements?.[source];
     const funding = state.v3CreatorRewardFunding?.[source];
     const plan = settlement?.allocationPlan?.creatorDirected;
-    const schedule = rewards.schedules?.[`direct:x:${source}`];
+    const schedule = rewards.schedules?.[xClaimScheduleId(source, claim)];
+    const payout = xClaimPayoutExpectation(source, claim, schedule);
     const payment = schedule?.payments?.[claim.wallet];
-    if (claim.status !== 'paid' || !claim.wallet || !claim.payment
+    if (!payout.ok || claim.status !== 'paid' || !claim.wallet || !claim.payment
       || !launch?.onchainVerified || launch.cluster !== 'devnet'
       || launch.mint !== claim.mint
       || launch.pumpFeeRoute?.scope !== 'per-mint-v3'
@@ -102,18 +104,18 @@ function recordedV3XPayments(state, rewards, programId) {
       || funding.balanceDeltaVerified !== true
       || funding.amount !== String(expectedCreatorRewardAmount(funding, plan))
       || claim.fundingSignature !== funding.signature
-      || schedule?.kind !== 'x' || schedule.sourceId !== source
+      || schedule?.kind !== 'x' || schedule.sourceId !== payout.sourceId
       || schedule.mint !== claim.mint || schedule.asset !== 'SOL'
-      || schedule.fundingSignature !== funding.signature
-      || schedule.status !== 'paid' || schedule.manifest?.totalAmount !== claim.amountLamports
+      || schedule.fundingSignature !== payout.fundingSignature
+      || schedule.status !== 'paid' || schedule.manifest?.totalAmount !== payout.total
       || schedule.manifest.leaves?.length !== 1
       || schedule.manifest.leaves[0].recipient !== claim.wallet
-      || schedule.manifest.leaves[0].amount !== claim.amountLamports
-      || payment?.status !== 'paid' || payment.amount !== claim.amountLamports
+      || schedule.manifest.leaves[0].amount !== payout.total
+      || payment?.status !== 'paid' || payment.amount !== payout.total
       || payment.finalized !== true || payment.balanceDeltaVerified !== true
       || !/^[1-9A-HJ-NP-Za-km-z]{64,88}$/.test(String(payment.signature || ''))
       || claim.payment.signature !== payment.signature
-      || claim.payment.amount !== claim.amountLamports
+      || claim.payment.amount !== payout.total
       || claim.payment.finalized !== true
       || claim.payment.balanceDeltaVerified !== true) return [];
     return [payment.signature];

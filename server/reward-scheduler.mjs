@@ -258,13 +258,14 @@ export function createRewardScheduler({ store, indexer, chain, quoteReader = nul
     const fundedAt = Number(input.fundedAt || Math.floor(Date.now() / 1000));
     const id = `direct:${input.kind}:${input.id}`, cycleId = createHash('sha256').update(`funded-direct-cycle-v1:${id}`).digest('hex');
     const manifest = buildRewardManifest({ cycleId, asset:String(input.asset || 'SOL'), allocations:[{ recipient:String(input.recipient), amount }] });
-    const row = { id, mint:String(input.mint), asset:String(input.asset || 'SOL'), kind:input.kind, periodStart:fundedAt - 1, cutoffAt:fundedAt, payoutAt:plannedRewardPayoutAt(cluster, fundedAt), status:'prepared', sourceId:String(input.id), fundingSignature:String(input.fundingSignature), balanceDeltaVerified:true, manifest, payments:{}, createdAt:new Date().toISOString() };
+    const row = { id, mint:String(input.mint), asset:String(input.asset || 'SOL'), kind:input.kind, periodStart:fundedAt - 1, cutoffAt:fundedAt, payoutAt:plannedRewardPayoutAt(cluster, fundedAt), status:'prepared', sourceId:String(input.id), fundingSignature:String(input.fundingSignature), balanceDeltaVerified:true, manifest, payments:{}, ...(input.batch ? { batch:input.batch } : {}), createdAt:new Date().toISOString() };
     return store.transaction(state => {
       state.schedules ||= {};
       const prior = state.schedules[id];
       if (prior) {
         if (prior.manifest?.root !== row.manifest.root || prior.mint !== row.mint
           || prior.kind !== row.kind || prior.asset !== row.asset
+          || JSON.stringify(prior.batch || null) !== JSON.stringify(row.batch || null)
           || prior.sourceId !== row.sourceId || prior.fundingSignature !== row.fundingSignature
           || prior.balanceDeltaVerified !== true)
           throw new Error('Direct reward ID already exists with different immutable data.');
