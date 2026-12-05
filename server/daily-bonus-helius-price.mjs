@@ -14,11 +14,14 @@ export const BONUS_USD_FEEDS = Object.freeze({
     id:'eaa020c61cc479712813461ce153894a96a6c00b21ed0cfc2798d1f9a9e9c94a' }),
 });
 
-export function bonusUsdMicros({ asset, amountRaw, decimals, tradeTime, priceEvidence }) {
+export const MAINNET_PYTH_SOURCE = 'helius-finalized-pyth-mainnet-v1';
+export const DEVNET_PYTH_SOURCE = 'devnet-finalized-pyth-block-v1';
+// The Devnet source is QA-only evidence: it is accepted solely when the caller's cluster is Devnet.
+export function bonusUsdMicros({ asset, amountRaw, decimals, tradeTime, priceEvidence, cluster }) {
   const feed = BONUS_USD_FEEDS[asset];
   if (!feed || !/^(0|[1-9]\d*)$/.test(String(amountRaw))
     || !Number.isSafeInteger(decimals) || decimals < 0 || decimals > 18
-    || !Number.isSafeInteger(tradeTime) || priceEvidence?.source !== 'helius-finalized-pyth-mainnet-v1'
+    || !Number.isSafeInteger(tradeTime) || !(priceEvidence?.source === MAINNET_PYTH_SOURCE || (cluster === 'devnet' && priceEvidence?.source === DEVNET_PYTH_SOURCE))
     || priceEvidence.feedAccount !== feed.account || priceEvidence.feedId !== feed.id
     || !Number.isSafeInteger(priceEvidence.blockTime) || priceEvidence.blockTime >= tradeTime
     || !Number.isSafeInteger(priceEvidence.publishTime) || priceEvidence.publishTime > priceEvidence.blockTime
@@ -39,7 +42,7 @@ function keysOf(transaction) {
 }
 
 export function decodeFinalizedPythUpdate(transaction, { signature, account, id, beforeTime, maxAgeSeconds = 120,
-  maxConfidenceBps = 100 }) {
+  maxConfidenceBps = 100, source = MAINNET_PYTH_SOURCE }) {
   if (!transaction || transaction.meta?.err !== null || transaction.transaction?.signatures?.[0] !== signature
     || !Number.isSafeInteger(transaction.slot) || !Number.isSafeInteger(transaction.blockTime)
     || transaction.blockTime >= beforeTime || beforeTime - transaction.blockTime > maxAgeSeconds)
@@ -65,7 +68,7 @@ export function decodeFinalizedPythUpdate(transaction, { signature, account, id,
     return { signature, slot:transaction.slot, blockTime:transaction.blockTime, instructionIndex,
       feedAccount:account, feedId:id, price:String(price), confidence:String(conf), exponent,
       publishTime, previousPublishTime, messageSha256:createHash('sha256').update(data.subarray(12, 97)).digest('hex'),
-      source:'helius-finalized-pyth-mainnet-v1' };
+      source };
   }
   return null;
 }

@@ -6,6 +6,7 @@ import { dailyBonusWork } from './daily-bonus-queue.mjs';
 import { bonusSchedule } from './daily-bonus-schedule.mjs';
 import {financialProgramAllowed} from './financial-network.mjs';
 import { createHeliusBonusPriceReader } from './daily-bonus-helius-price.mjs';
+import { createDevnetBonusPriceReader } from './daily-bonus-devnet-price.mjs';
 import { createDailyBonusUsdEvidenceIndex } from './daily-bonus-usd-index.mjs';
 
 export function createDailyBonusRuntime({ store, rewardStore, solanaCluster, solanaRpcUrl,
@@ -21,9 +22,12 @@ export function createDailyBonusRuntime({ store, rewardStore, solanaCluster, sol
       && /^[a-f0-9]{64}$/i.test(String(env.FUNDED_V3_PROGRAM_DATA_SHA256 || ''))) {
       const pairedEnabled=env.FUNDED_DAILY_BONUS_PAIRED_ENABLED==='true';
       const priceFile=String(env.FUNDED_HELIUS_MAINNET_RPC_URL_FILE||'');
-      if (pairedEnabled && !priceFile) throw new Error('A private Helius historical price file is required for paired Daily bonuses.');
+      // QA Devnet may read Pyth history from Devnet blocks instead of a Mainnet provider.
+      const devnetPrice=env.FUNDED_DAILY_BONUS_DEVNET_PRICE==='true';
+      if (pairedEnabled && !priceFile && !devnetPrice) throw new Error('A private Helius historical price file is required for paired Daily bonuses.');
       const readUsdEvidence=pairedEnabled?createDailyBonusUsdEvidenceIndex({rewardStore,store,
-        readPrice:createHeliusBonusPriceReader({rpcUrl:readFileSync(priceFile,'utf8').trim()})}):null;
+        readPrice:devnetPrice?createDevnetBonusPriceReader({connection:new Connection(solanaRpcUrl,'finalized')})
+          :createHeliusBonusPriceReader({rpcUrl:readFileSync(priceFile,'utf8').trim()})}):null;
       service = serviceFactory({ store, rewardStore,
         connection:new Connection(solanaRpcUrl, 'finalized'), cluster:solanaCluster,
         programId:env.FUNDED_V3_FEE_ROUTER_PROGRAM_ID, authority:v3AuthorityKeypair(),

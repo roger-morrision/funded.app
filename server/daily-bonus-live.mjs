@@ -106,7 +106,7 @@ export function createLiveUsdBonusReader({connection,programId,cluster,readEvide
             const at=kind==='trades'?row.blockTime:row.settlementBlockTime,quote=bonusQuoteAsset(row.quoteMint,cluster);
             if(!covered.has(row.mint)||row.finalized!==true||!Number.isSafeInteger(at)||at<slice.start||at>=slice.end
               ||row.quoteAsset!==quote.asset||row.quoteDecimals!==quote.decimals
-              ||bonusUsdMicros({asset:quote.asset,amountRaw:row.amountRaw,decimals:quote.decimals,tradeTime:at,priceEvidence:row.priceEvidence})!==String(row.scoreUsdMicros))
+              ||bonusUsdMicros({asset:quote.asset,amountRaw:row.amountRaw,decimals:quote.decimals,tradeTime:at,priceEvidence:row.priceEvidence,cluster})!==String(row.scoreUsdMicros))
               throw new Error('Provisional common USD score lacks finalized evidence.');
             const add=(category,wallet)=>{const value=new PublicKey(wallet).toBase58();
               if(category==='traders'&&!PublicKey.isOnCurve(new PublicKey(value).toBytes()))return;

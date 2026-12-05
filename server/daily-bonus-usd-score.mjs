@@ -24,7 +24,7 @@ export async function scoreBonusQuoteUsd({ quoteMint, cluster, amountRaw, at, re
     throw new Error('Daily bonus USD scoring requires finalized time and price reader.');
   const priceEvidence=await readPrice({asset,beforeTime:at,signal});
   signal?.throwIfAborted();
-  const scoreUsdMicros=bonusUsdMicros({asset,amountRaw,decimals,tradeTime:at,priceEvidence});
+  const scoreUsdMicros=bonusUsdMicros({asset,amountRaw,decimals,tradeTime:at,priceEvidence,cluster});
   return { quoteMint:new PublicKey(quoteMint).toBase58(), quoteAsset:asset,
     quoteDecimals:decimals, amountRaw:String(amountRaw), scoreUsdMicros, priceEvidence };
 }

@@ -75,7 +75,7 @@ export function buildDailyBonusSnapshot({ day, cluster='devnet', programId, coll
     const quote=bonusQuoteAsset(row.quoteMint,cluster);
     if (row.quoteAsset!==quote.asset || row.quoteDecimals!==quote.decimals
       || bonusUsdMicros({asset:quote.asset,amountRaw:row.amountRaw,decimals:quote.decimals,
-        tradeTime:at,priceEvidence:row.priceEvidence})!==String(row.scoreUsdMicros))
+        tradeTime:at,priceEvidence:row.priceEvidence,cluster})!==String(row.scoreUsdMicros))
       throw new Error('Daily bonus common USD evidence does not reproduce its ranking score.');
     return row.scoreUsdMicros;
   };
