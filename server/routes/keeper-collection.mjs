@@ -136,9 +136,11 @@ export function createKeeperCollectionRoutes({
       }}); }
       catch (error) {
         const beforeSubmission=error.code==='V3_COLLECTION_PREFLIGHT_UNAVAILABLE'&&error.transactionSubmitted===false;
-        await store.update(state => { state.alerts[`fee-collect:${mintKey}`] = { ...state.alerts[`fee-collect:${mintKey}`],
-          status:beforeSubmission?'retryable-before-submission':'review-required',
-          ...(beforeSubmission?{code:error.code,transactionSubmitted:false}:{}),reason:String(error.message || error).slice(0, 240) }; });
+        // The signed identity is journaled before broadcast, so a lock without one means nothing was sent.
+        await store.update(state => { const unsigned=!state.alerts?.[`fee-collect:${mintKey}`]?.signature,retryable=beforeSubmission||unsigned;
+          state.alerts[`fee-collect:${mintKey}`] = { ...state.alerts[`fee-collect:${mintKey}`],
+          status:retryable?'retryable-before-submission':'review-required',
+          ...(retryable?{code:error.code,transactionSubmitted:false}:{}),reason:String(error.message || error).slice(0, 240) }; });
         throw error;
       }
       await store.update(state => {
