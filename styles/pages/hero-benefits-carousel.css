@@ -7,3 +7,15 @@
   html body #main-content .hero-benefit-tags strong { display:block;font-size:11px; }
   html body #main-content .hero-benefit-tags span { display:block;margin:3px 0 0;font-size:11px; }
 }
+
+/* Slider controls (phones only): arrows plus one dot per page of 3 cards. */
+.hero-benefits-nav { display:none; }
+@media (max-width: 560px) {
+  html body #main-content .hero-benefits-nav:not([hidden]) { display:flex;align-items:center;justify-content:center;gap:12px;margin-top:8px; }
+  html body #main-content .hero-benefits-arrow { display:grid;place-items:center;width:28px;height:28px;padding:0 0 2px;border:1px solid var(--cp-line, #3a4a4f);border-radius:50%;background:var(--cp-surface, #101e23);color:var(--cp-accent, #9ce5ba);font-size:18px;line-height:1;cursor:pointer; }
+  html body #main-content .hero-benefits-arrow:disabled { opacity:.35;cursor:default; }
+  html body #main-content .hero-benefits-dots { display:flex;gap:8px; }
+  html body #main-content .hero-benefits-dot { width:8px;height:8px;padding:0;border:0;border-radius:50%;background:var(--cp-line, #4c6c62);cursor:pointer;transition:background .2s,transform .2s; }
+  html body #main-content .hero-benefits-dot[aria-current="true"] { background:var(--cp-accent, #9ce5ba);transform:scale(1.35); }
+  html body #main-content :is(.hero-benefits-arrow,.hero-benefits-dot):focus-visible { outline:2px solid var(--cp-accent, #9ce5ba);outline-offset:2px; }
+}
