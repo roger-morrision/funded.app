@@ -1,3 +1,4 @@
+import { captureSnapshotWithRetry } from './reward-snapshot-capture.mjs';
 import {readLockedRewardProjection} from './reward-locked-projection.mjs';
 import {cleanupPaidSchedules} from './reward-rent.mjs';
 import { AUTOMATIC_REWARDS, allocateHolderPool, holdingWeights } from '../automatic-rewards.js';
@@ -202,7 +203,7 @@ function publicSchedule(row) {
 
 // protocolWallets: app-owner/authority wallets that hold coins for operational
 // reasons (such as a closed community drop's remainder) and never earn holder rewards.
-export function createRewardScheduler({ store, indexer, chain, quoteReader = null, protocolWallets = [], cluster = chain?.cluster || 'devnet', captureSnapshots = true }) {
+export function createRewardScheduler({ store, indexer, chain, quoteReader = null, protocolWallets = [], cluster = chain?.cluster || 'devnet', captureSnapshots = true, captureRetryMs = 1500 }) {
   const protocolExcluded = [...new Set(protocolWallets.map(String).filter(Boolean))];
   async function register(input) {
     return store.transaction(state => {
@@ -426,8 +427,9 @@ export function createRewardScheduler({ store, indexer, chain, quoteReader = nul
         return !last || now - last.at >= config.sampleIntervalSeconds;
       });
       if (due) {
-        try { captured.push(await indexer.capture(config.mint, now * 1000)); }
-        catch { failures.push({ mint:config.mint, reason:'finalized-holder-indexing-unavailable' }); }
+        const result = await captureSnapshotWithRetry({ indexer, store, config, now, cluster, retryMs:captureRetryMs });
+        if (result.snapshot) captured.push(result.snapshot);
+        if (result.failure) failures.push(result.failure);
       }
     }
     return { captured, failures };
