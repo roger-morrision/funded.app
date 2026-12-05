@@ -6,7 +6,7 @@ import { isFinalizedNoFeeCollection } from '../v3-no-fee-collection.mjs';
 import { loadFinalizedV3Settlement as loadV3Settlement } from '../v3-settlement-proof.mjs';
 import { recordedV3AllocationPlan } from '../v3-allocation-plan.mjs';
 import { pausedFeeCollectionMints } from '../fee-collection-pause.mjs';
-import {automaticV3Actions} from '../automatic-v3-actions.mjs';
+import {batchedAutomaticV3Actions} from '../automatic-v3-batch-actions.mjs';
 
 // Called after the shared request policy, rate limit, and authorization checks.
 // Return true only after sending a response; false lets the router continue.
@@ -89,7 +89,7 @@ export function createKeeperCollectionRoutes({
         pendingV3Collections:Object.values(state.collections||{}).filter(row=>row.scope==='per-mint-v3'
           &&row.cluster==='devnet'&&row.status==='verification-pending'&&row.signature&&row.mint
           &&launches.some(launch=>launch.mint===row.mint)).map(row=>({mint:row.mint,signature:row.signature})),
-        pendingV3Disbursements:env.FUNDED_V3_AUTO_DISBURSEMENT_ENABLED==='true'?automaticV3Actions(state):[],
+        pendingV3Disbursements:env.FUNDED_V3_AUTO_DISBURSEMENT_ENABLED==='true'?batchedAutomaticV3Actions(state):[],
         minimumCollectionLamports:'10000000', mints:launches.map(row => ({ mint:row.mint,
         scope:row.pumpFeeRoute.scope, collectionStatus:pausedMints.has(row.mint) ? 'collection-paused' : pendingV3Settlements.some(source=>source.mint===row.mint)
           ? env.FUNDED_V3_AUTO_SETTLEMENT_ENABLED === 'true' ? 'awaiting-automatic-settlement'

@@ -9,6 +9,7 @@ import { buildDailyBonusSnapshot, dailyBonusManifest, latestBonusDay, bonusHash 
 import { createDailyBonusEvidenceIndex } from './daily-bonus-index.mjs';
 import { loadFinalizedV3RewardFunding } from './v3-reward-funding-proof.mjs';
 import { v3DisbursementId } from './v3-disbursement-id.mjs';
+import { loadRowFunding } from './v3-batch-funding.mjs';
 import { bonusDashboardHistory, readBonusPool } from './daily-bonus-dashboard.mjs';
 import { DEFAULT_BONUS_SCHEDULE, currentBonusStart, publicBonusSchedule, bonusWindow } from './daily-bonus-schedule.mjs';
 import {assertBonusSnapshot,appendDailyBonusResidual,bonusAssignmentMatches} from './daily-bonus-reconciliation.mjs';
@@ -177,13 +178,13 @@ export function createDailyBonusService({ store, rewardStore, connection, progra
           creator:launch.creatorWallet, initialAuthority:launch.pumpFeeRoute.initialAuthority,
           split:launch.pumpFeeRoute.protocolSplit });
         if (!policy.verified) throw new Error('Daily bonus source mint policy is not verified.');
-        const proof = await loadFunding({ connection, cluster, signature:funded.signature, programId, mint:source.mint,
+        const proof = await loadRowFunding(loadFunding, funded, { connection, cluster, signature:funded.signature, programId, mint:source.mint,
           authority:authority.publicKey, creator:launch.creatorWallet,
           initialAuthority:launch.pumpFeeRoute.initialAuthority,
           withdrawalId:v3DisbursementId('community', source.settlementSignature),
           category:5, amount:source.amountLamports, recipient:vault,
           split:launch.pumpFeeRoute.protocolSplit, protectedPolicy:policy.protectedPolicy === true,
-          beneficiary:7, holderAmount:0n });
+          beneficiary:7, holderAmount:0n }, source.collectionSignature);
         if (!proof || proof.balanceDeltaVerified !== true || proof.signature !== funded.signature
           || proof.mint !== source.mint || proof.category !== 5
           || proof.amount !== source.amountLamports || proof.recipient !== vault)

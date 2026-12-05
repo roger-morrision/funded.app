@@ -63,7 +63,7 @@ if (process.argv.includes('--check')) {
       lifecycle.assertRunning();
       if(pausedMints.has(action.mint))continue;
       try{
-        const result=await request('/api/keeper/disburse-v3',action);
+        const result=await request(action.collectionSignatures?'/api/keeper/disburse-v3-batch':'/api/keeper/disburse-v3',action);
         if(result.status==='finalized')disbursed++;
       }catch(error){settlementErrors++;console.error(`V3 disbursement ${action.mint}: ${String(error.message||error)}`);}
     }

@@ -52,3 +52,19 @@ test('X funding batch is reachable only through the internal instance', async ()
   assert.equal(await call(mk(true), `/api/tokens/${mint}/v3-creator-wallet-claim-batch`), false);
   assert.equal(await call(mk(true), `/api/tokens/${mint}/v3-referral-claim-batch/1`), false);
 });
+
+test('a holder-reward batch row proves the whole total as the holder share', async () => {
+  const row={amount:'4',batch:{withdrawalId:'b'.repeat(64),totalAmount:'10',sources:[{source:'S1',amount:'4'},{source:'S2',amount:'6'}]}};
+  let seen;
+  const proof=await loadRowFunding(async params=>{seen=params;return {amount:String(params.amount)};},row,
+    {amount:'4',holderAmount:4n,beneficiary:1},'S1');
+  assert.equal(seen.amount,10n);assert.equal(seen.holderAmount,10n);
+  assert.equal(proof.amount,'4');assert.equal(proof.batchTotalAmount,'10');
+});
+
+test('a non-holder batch row keeps a zero holder amount', async () => {
+  const row={amount:'4',batch:{withdrawalId:'b'.repeat(64),totalAmount:'10',sources:[{source:'S1',amount:'4'},{source:'S2',amount:'6'}]}};
+  let seen;
+  await loadRowFunding(async params=>{seen=params;return {amount:String(params.amount)};},row,{amount:'4',holderAmount:0n},'S1');
+  assert.equal(seen.holderAmount,0n);
+});

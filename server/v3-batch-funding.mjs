@@ -29,8 +29,11 @@ export function validBatchRow(row,source){
 export async function loadRowFunding(loadFunding,row,params,source){
   if(!row?.batch)return loadFunding(params);
   if(!validBatchRow(row,source))return null;
+  const total=BigInt(row.batch.totalAmount);
+  // A holder-reward batch moves its whole total to the vault as the holder share.
+  const holderAmount=params.holderAmount!==undefined&&BigInt(params.holderAmount)===BigInt(params.amount)&&total!==BigInt(params.amount)?total:params.holderAmount;
   const proof=await loadFunding({...params,withdrawalId:Buffer.from(row.batch.withdrawalId,'hex'),
-    amount:BigInt(row.batch.totalAmount)});
+    amount:total,...(holderAmount===undefined?{}:{holderAmount})});
   if(!proof||proof.amount!==String(row.batch.totalAmount))return null;
   return {...proof,amount:String(params.amount),batchTotalAmount:proof.amount};
 }
