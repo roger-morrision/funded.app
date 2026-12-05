@@ -4,6 +4,7 @@ import { transactionProgress } from '../experience/transaction-progress-view.js'
 import { loadTokenArtwork } from '../shared/token-artwork.js';
 import { syncXAccountPresentation } from './x-account-view.js';
 import { groupUnpaidXClaims } from './x-claim-groups.js';
+import { openXClaimDialog } from './x-claim-dialog.js';
 export async function loadXIdentity({
   renderXClaimSummary,
   syncXClaimFlow,
@@ -113,6 +114,7 @@ export async function refreshXClaims({
         select.addEventListener('click',()=>{
           const id=document.querySelector('#sol-claim-id');if(id)id.value=claim.id;
           updateClaimBindingReview();resetSolClaimStatus();
+          openXClaimDialog({onClose:()=>{clearSelection();updateClaimBindingReview();resetSolClaimStatus();}});
         });row.append(select);
       }
       if(claim.receiptVerified&&claim.payoutSignature){const receipt=document.createElement('a');receipt.className='payment-receipt-link';receipt.href=`https://explorer.solana.com/tx/${encodeURIComponent(claim.payoutSignature)}${import.meta.env?.VITE_SOLANA_CLUSTER==='mainnet-beta'?'':'?cluster=devnet'}`;receipt.textContent='↗';receipt.setAttribute('aria-label','View X reward payment on Solana Explorer');receipt.title='View payment on Solana Explorer';receipt.target='_blank';receipt.rel='noopener noreferrer';row.append(receipt);}
