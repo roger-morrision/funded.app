@@ -31,8 +31,7 @@ export function createRewardIdentityController(appState) {
       || !session?.address) return;
     button.disabled=true;
     // One click pays every ready X reward of this token in a single payout.
-    const count=1+[...document.querySelectorAll('#sol-claim-list [data-claim-id]')]
-      .filter(item=>item!==row&&item.dataset.mint===mint&&item.dataset.canPrepare==='true'&&item.dataset.claimScope==='per-mint-v3').length;
+    const count=Number(row.dataset.rewardCount||1);
     try {
       status.textContent=count>1?`Claiming ${count} X rewards in one payout. The app pays the network fee…`
         :'Claiming your X reward. The app pays the network fee…';

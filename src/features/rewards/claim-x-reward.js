@@ -25,7 +25,7 @@ export async function claimXRewardsBatch({session,mint,ensureSession,assertCurre
   assertCurrent(session);
   const proof=result.data;
   if(!proof||proof.mint!==mint||proof.wallet!==session.address||!Array.isArray(proof.collections)
-    ||!/^[1-9]d*$/.test(String(proof.amountLamports)))
+    ||!/^[1-9]\d*$/.test(String(proof.amountLamports)))
     throw new Error(proof?.error||'X reward claim verification is unavailable.');
   if(proof.status!=='paid'||!proof.payment?.signature||proof.payment.finalized!==true
     ||proof.payment.balanceDeltaVerified!==true||proof.payment.amount!==String(proof.amountLamports))

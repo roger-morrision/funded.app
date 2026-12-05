@@ -3,6 +3,7 @@ import { asyncRegion } from '../shared/async-region.js';
 import { transactionProgress } from '../experience/transaction-progress-view.js';
 import { loadTokenArtwork } from '../shared/token-artwork.js';
 import { syncXAccountPresentation } from './x-account-view.js';
+import { groupUnpaidXClaims } from './x-claim-groups.js';
 export async function loadXIdentity({
   renderXClaimSummary,
   syncXClaimFlow,
@@ -78,7 +79,7 @@ export async function refreshXClaims({
       Number(a.receiptVerified === true) - Number(b.receiptVerified === true));
     for (const claim of claimsByAction) {
       const row=document.createElement('div');row.className=`x-claim-reward${claim.receiptVerified?' x-claim-reward-paid':''}`;row.dataset.claimId=claim.id;row.dataset.mint=claim.mint;
-      row.dataset.claimStatus=claim.status;
+      row.dataset.claimStatus=claim.status;row.dataset.rewardCount=String(claim.rewardCount||1);
       if(claim.canPrepare)row.dataset.canPrepare='true';
       row.dataset.claimScope='per-mint-v3';
       row.dataset.amountLamports=String(claim.amountLamports || '');
@@ -93,7 +94,7 @@ export async function refreshXClaims({
       const symbol=document.createElement('span');symbol.className='x-claim-token-symbol';symbol.textContent=coinLabel;
       coin.append(avatar,symbol);
       const amount=document.createElement('strong');amount.textContent=claim.amountSol==null?'Amount unavailable':`${claim.amountSol} SOL`;
-      const context=document.createElement('small');context.textContent=claim.receiptVerified?`To ${claim.payoutWallet?`${claim.payoutWallet.slice(0,4)}…${claim.payoutWallet.slice(-4)}`:'verified wallet'}`:claim.canPrepare?'Ready to claim. The app pays the network fee.':'Check funding, eligibility and the existing payment outcome.';
+      const context=document.createElement('small');context.textContent=claim.receiptVerified?`To ${claim.payoutWallet?`${claim.payoutWallet.slice(0,4)}…${claim.payoutWallet.slice(-4)}`:'verified wallet'}`:claim.canPrepare?(claim.rewardCount>1?`${claim.rewardCount} rewards from this coin, claimed in one payout. The app pays the network fee.`:'Ready to claim. The app pays the network fee.'):'Check funding, eligibility and the existing payment outcome.';
       if(claim.receiptVerified&&claim.payoutWallet)context.title=claim.payoutWallet;
       copy.append(coin,amount,context);
       if (claim.receiptVerified) {

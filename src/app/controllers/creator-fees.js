@@ -105,7 +105,7 @@ export function createCreatorFeesController(appState) {
     }
     // One transaction pays every payable collection of this token to the creator wallet.
     const claimable=collections.filter(row=>row.settlement==='finalized'&&row.allocationPlan?.status==='allocated-not-funded'
-      &&/^[1-9]d*$/.test(String(row.allocationPlan?.creatorDirected?.walletLamports||''))&&!['finalized','verification-pending'].includes(row.creatorWalletPayout));
+      &&/^[1-9]\d*$/.test(String(row.allocationPlan?.creatorDirected?.walletLamports||''))&&!['finalized','verification-pending'].includes(row.creatorWalletPayout));
     if(claimable.length>1&&appState.wallet&&overview.gates?.creatorWalletPayout===true){
       const total=claimable.reduce((sum,row)=>sum+BigInt(row.allocationPlan.creatorDirected.walletLamports),0n);
       const button=document.createElement('button');button.type='button';
