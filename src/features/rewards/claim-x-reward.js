@@ -17,13 +17,23 @@ export async function claimXReward({session,mint,collectionSignature,amountLampo
 
 // Pays every ready X reward of one token in a single payout. The server selects the
 // collections; the total shown to the user must match what was paid.
-export async function claimXRewardsBatch({session,mint,ensureSession,assertCurrent,request}) {
+// The server verifies every collection of a token before paying and answers 'verifying' while that
+// runs; the same request is repeated until it reports the outcome.
+export async function claimXRewardsBatch({session,mint,ensureSession,assertCurrent,request,onVerifying=()=>{},maxPolls=24,pollMs=5000,sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms))}) {
   assertCurrent(session);
   if(!await ensureSession(session))throw new Error('Sign in with your receiving wallet to claim this reward.');
   assertCurrent(session);
-  const result=await request(`/api/tokens/${encodeURIComponent(mint)}/v3-x-claim-batch/execute`,{method:'POST',body:{}});
-  assertCurrent(session);
-  const proof=result.data;
+  let proof;
+  for(let attempt=0;;attempt++){
+    const result=await request(`/api/tokens/${encodeURIComponent(mint)}/v3-x-claim-batch/execute`,{method:'POST',body:{}});
+    assertCurrent(session);
+    proof=result.data;
+    if(proof?.status!=='verifying')break;
+    if(attempt>=maxPolls)throw new Error('Still verifying this claim on-chain. Check the Rewards list again in a few minutes before retrying.');
+    onVerifying(proof);
+    await sleep(pollMs);
+    assertCurrent(session);
+  }
   if(!proof||proof.mint!==mint||proof.wallet!==session.address||!Array.isArray(proof.collections)
     ||!/^[1-9]\d*$/.test(String(proof.amountLamports)))
     throw new Error(proof?.error||'X reward claim verification is unavailable.');

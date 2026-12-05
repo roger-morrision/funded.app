@@ -37,7 +37,8 @@ export function createRewardIdentityController(appState) {
         :'Claiming your X reward. The app pays the network fee…';
       const proof=await claimXRewardsBatch({session,mint,
         ensureSession:s=>appState.walletSignIn.ensure(s),assertCurrent:s=>appState.assertWalletSessionCurrent(s),
-        request:(...args)=>appState.apiRequest(...args)});
+        request:(...args)=>appState.apiRequest(...args),
+        onVerifying:()=>{status.textContent='Verifying every reward of this token on-chain before paying. This can take a minute…';}});
       status.textContent=proof.collections.length>1?`${proof.collections.length} X rewards paid in one payout and verified.`:'X reward paid and verified.';
       await appState.refreshXClaims();
     } catch(error) {
