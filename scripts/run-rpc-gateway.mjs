@@ -18,7 +18,7 @@ const freeUrls=String(process.env.FUNDED_RPC_FREE_URLS||'').split(',').map(value
 // keys) rotated round-robin; a key that reports exhausted credits rests for an hour.
 const paidPool=process.env.FUNDED_RPC_PAID_URLS_FILE?(await readFile(process.env.FUNDED_RPC_PAID_URLS_FILE,'utf8').catch(()=>'')).split(/\s+/).map(value=>value.trim()).filter(value=>/^https:\/\//.test(value)):[];
 const rotating=freeUrls.length>0||paidPool.length>1;
-const pacing=rpcGatewayCapacity(freeUrls.length>0?{minIntervalMs:80,blockIntervalMs:2500,sendIntervalMs:500,maxConcurrent:4}:rpcGatewayPacing(url));
+const pacing=rpcGatewayCapacity(freeUrls.length>0?{minIntervalMs:160,blockIntervalMs:2500,sendIntervalMs:500,maxConcurrent:2}:rpcGatewayPacing(url));
 const hostName=value=>new URL(value).hostname;
 const primary=rotating?createRotatingRpcTransport({
   free:freeUrls.map(value=>({name:hostName(value),transport:createRpcUpstreamTransport(value,{maxSockets:2})})),
