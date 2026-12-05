@@ -45,6 +45,8 @@ export function createV3CategoryBatchRoutes({body,store,solanaCluster,solanaRpcU
   submitTransaction=submitCreatorSettlement,
   retryState=creatorSettlementRetryState}){
   const json=(res,...args)=>{respond(res,...args);return true;};
+  const note=(stage,error)=>console.error(JSON.stringify({event:'v3_category_batch_pending',stage,
+    reason:String(error?.message||error||'unverified').replace(/https?:\/\/[^\s"']+/g,'[redacted-url]').slice(0,300)}));
   return async function handleV3CategoryBatch(req,res,url){
     if(req.method!=='POST'||url.pathname!=='/api/keeper/disburse-v3-batch')return false;
     if(!requireAuthorized(req,res))return true;
@@ -83,8 +85,9 @@ export function createV3CategoryBatchRoutes({body,store,solanaCluster,solanaRpcU
     const complete=async(batch,funded,signature)=>{
       if(kind==='holder-reward'){
         const chainNow=rewardChainFactory({connection,programId,authority,cluster:solanaCluster,expectedProgramDataSha256:approvedHash});
-        await enrollHolderPools({rewardStore,schedulerFactory,chain:chainNow,launch,mint,recipient:payee,funded,
-          members:batch.sources.map(item=>({ledgerKey:item.source,amount:item.amount})),total:batch.totalAmount,solanaCluster,env});
+        try{await enrollHolderPools({rewardStore,schedulerFactory,chain:chainNow,launch,mint,recipient:payee,funded,
+          members:batch.sources.map(item=>({ledgerKey:item.source,amount:item.amount})),total:batch.totalAmount,solanaCluster,env});}
+        catch(error){note('holder-enrollment',error);throw error;}
       }
       const done=await store.update(current=>{
         for(const item of batch.sources){
@@ -117,8 +120,9 @@ export function createV3CategoryBatchRoutes({body,store,solanaCluster,solanaRpcU
             receiptAddress:open.receiptAddress,lastValidBlockHeight:open.lastValidBlockHeight})};
         });
         ({funded,retry}=completed.value);
-      }catch{return pending(openSignature,openBatch);}
+      }catch(error){note('recovery-proof',error);return pending(openSignature,openBatch);}
       if(funded)return complete(openBatch,funded,openSignature);
+      note('recovery-unproven',retry?.reason||'no finalized proof');
       if(!retry?.retry)return pending(openSignature,openBatch);
     }
     const payable=new Map();
@@ -205,8 +209,8 @@ export function createV3CategoryBatchRoutes({body,store,solanaCluster,solanaRpcU
       const submitted=await submitTransaction({connection,transaction,authority,automatic:true});
       if(submitted!==signature)return pending(signature,batch);
       funded=await loadFunding({connection,signature,...proofInput(batch)});
-    }catch{return pending(signature,batch);}
-    if(!verifyFunded(funded,signature,batch))return pending(signature,batch);
+    }catch(error){note('submit-or-proof',error);return pending(signature,batch);}
+    if(!verifyFunded(funded,signature,batch)){note('proof-mismatch',funded?`recipient=${funded.recipient===payee} amount=${funded.amount}/${batch.totalAmount} category=${funded.category}`:'no proof');return pending(signature,batch);}
     return complete(batch,funded,signature);
   };
 }

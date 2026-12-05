@@ -11,7 +11,9 @@ export async function enrollHolderPools({rewardStore,schedulerFactory=createRewa
     throw new Error('Holder pool enrollment requires exact finalized V3 reward funding.');
   if(!rewardStore)throw new Error('V3 holder reward ledger is unavailable.');
   const activatedAt=Number(launch.createdTimestamp);
-  const fundedAt=Math.floor(Date.parse(funded.finalizedAt)/1000);
+  // The chain's block time is stable across retries, so an interrupted enrollment can be repeated exactly.
+  const fundedAt=Number.isSafeInteger(funded.blockTime)&&funded.blockTime>0?funded.blockTime
+    :Math.floor(Date.parse(funded.finalizedAt)/1000);
   if(!Number.isSafeInteger(activatedAt)||activatedAt<=0||!Number.isSafeInteger(fundedAt)||fundedAt<activatedAt)
     throw new Error('Verified launch and funding times are required for holder enrollment.');
   const scheduler=schedulerFactory({store:rewardStore,chain,
