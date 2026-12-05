@@ -19,3 +19,11 @@ test('paid claims stay separate and sort after unpaid rows; pending and ready do
     claim('p', 'M1', 100, { receiptVerified: true }), claim('r', 'M1', 200), claim('w', 'M1', 300, { canPrepare: false })]);
   assert.deepEqual(rows.map(row => row.id), ['r', 'w', 'p']);
 });
+
+test('unpaid rows carry the amount the same token has already paid', () => {
+  const rows = groupUnpaidXClaims([claim('p1', 'M1', 100, { receiptVerified: true }), claim('p2', 'M1', 50, { receiptVerified: true }),
+    claim('r', 'M1', 200), claim('o', 'M2', 7)]);
+  assert.equal(rows.find(row => row.id === 'r').claimedLamports, '150');
+  assert.equal(rows.find(row => row.id === 'r').claimedSol, '0.000000150');
+  assert.equal(rows.find(row => row.id === 'o').claimedSol, '0.000000000');
+});

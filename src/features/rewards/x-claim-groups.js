@@ -19,5 +19,15 @@ export function groupUnpaidXClaims(claims) {
       group.amountSol = toSol(total);
     } catch { group.amountSol = null; }
   }
+  // Each unpaid row also carries what the same token has already paid out.
+  const claimed = new Map();
+  for (const claim of paid) {
+    try { claimed.set(claim.mint, (claimed.get(claim.mint) || 0n) + BigInt(claim.amountLamports)); } catch {}
+  }
+  for (const group of groups.values()) {
+    const total = claimed.get(group.mint) || 0n;
+    group.claimedLamports = String(total);
+    group.claimedSol = toSol(total);
+  }
   return [...groups.values(), ...paid];
 }
