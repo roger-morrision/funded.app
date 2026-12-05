@@ -76,8 +76,7 @@ export async function refreshXClaims({
     renderXClaimSummary(claims);
     if (!claims.length) { clearSelection();list.textContent = 'No funded X rewards are available for this account.'; syncXClaimFlow(); return; }
     clearSelection();
-    const claimsByAction = [...claims].sort((a, b) =>
-      Number(a.receiptVerified === true) - Number(b.receiptVerified === true));
+    const claimsByAction = groupUnpaidXClaims(claims);
     for (const claim of claimsByAction) {
       const row=document.createElement('div');row.className=`x-claim-reward${claim.receiptVerified?' x-claim-reward-paid':''}`;row.dataset.claimId=claim.id;row.dataset.mint=claim.mint;
       row.dataset.claimStatus=claim.status;row.dataset.rewardCount=String(claim.rewardCount||1);
