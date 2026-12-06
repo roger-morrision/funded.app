@@ -185,7 +185,6 @@ export function initializeLaunchActions(appState) {
   // app-source-end
 
   // app-source: 680
-  document.querySelector('#fee-route-agree').addEventListener('change', appState.updateLaunchButton);
   // app-source-end
 
   // app-source: 681

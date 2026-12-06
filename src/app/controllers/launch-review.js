@@ -145,7 +145,6 @@ export function createLaunchReviewController(appState) {
       form: JSON.stringify(appState.launchFormSnapshot()),
       image: appState.getPreparedImage(),
       banner: appState.getLaunchBurnPolicy().requiresBurn ? appState.getPreparedBanner() : null,
-      feeConsent: document.querySelector('#fee-route-agree').checked,
       termsConsent: document.querySelector('#terms-agree').checked,
     };
   }

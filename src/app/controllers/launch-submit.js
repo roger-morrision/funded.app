@@ -43,7 +43,6 @@ export function createLaunchSubmitController(appState) {
     const launchBurnValidation = appState.validateLaunchBurnPolicy(launchBurn);
     const feeDistributionInput = appState.getFeeDistributionInputs();
     const feeDistribution = appState.validateFeeDistribution(feeDistributionInput);
-    if (!document.querySelector('#fee-route-agree').checked) { appState.setLaunchStatus('Confirm the richpad.fun creator-fee route before launching.', true); return; }
     if (!document.querySelector('#terms-agree').checked) { appState.setLaunchStatus('Agree to the Terms of Use before launching.', true); return; }
     if (!name || !/^[A-Z0-9]{1,10}$/.test(symbol) || !Number.isFinite(supply) || supply < 1 || decimals < 0 || decimals > 9) { appState.setLaunchStatus('Enter a valid name and a 1–10 character ticker using letters or numbers.', true); return; }
     const invalidSocial = appState.invalidLaunchSocial();

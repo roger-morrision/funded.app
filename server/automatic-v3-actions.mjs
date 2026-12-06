@@ -14,7 +14,10 @@ export function automaticV3Actions(state,cluster='devnet') {
       ['operations-payout','v3OperationsPayout',plan.protocol?.operationsLamports]];
     for(const [action,ledger,amount,level] of rows){
       const key=level?`${source}:${level}`:source;
-      if(!/^[1-9]\d*$/.test(String(amount||''))||state[ledger]?.[key])continue;
+      // A signed transfer that is still unverified is re-requested so its recovery path can finalize it;
+      // batch rows are recovered by their own batch action.
+      const prior=state[ledger]?.[key],recoverable=prior?.status==='verification-pending'&&!prior.batch;
+      if(!/^[1-9]\d*$/.test(String(amount||''))||prior&&!recoverable)continue;
       // An older combined transfer already moved the holder share.
       if(action==='holder-reward-funding'&&holderShareFundedByCombinedRecord(state,source,plan.creatorDirected))continue;
       actions.push({mint:settled.mint,collectionSignature:source,action,...(level?{level}:{})});

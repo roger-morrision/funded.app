@@ -331,3 +331,9 @@ body.page-route-launch .launch-page-flat .launch-preview-panel { display: none; 
 #launch-fee-overview > summary { min-height: 44px; padding: 12px 14px; font-size: 13px; line-height: 1.5; }
 #launch-fee-overview[open] > .launch-fixed-distribution { padding: 0 12px 12px; }
 #launch-fee-overview .fee-distribution-summary { margin: 0; border: 0; padding: 10px 0 0; background: transparent; }
+
+/* Long launch errors and recovery receipts must wrap instead of being clipped. */
+#launch-status,.launch-status{min-width:0;max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
+#launch-page-recovery-panel,#launch-recovery{min-width:0;max-width:100%}
+#launch-page-recovery-panel *,#launch-recovery *{min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-word}
+#launch-page-recovery-panel button,#launch-recovery button{white-space:normal;height:auto}

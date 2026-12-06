@@ -6,10 +6,12 @@ import { isRpcQuotaRejection } from './rpc-failover.mjs';
 // ambiguous outcome; only explicit quota/rate rejections move to the next one.
 // Methods free public RPCs refuse or throttle hard (indexed account scans,
 // holder lists, history) and transaction sends go to the paid endpoint first;
-// cheap point reads stay on free endpoints first to save paid credits.
+// cheap point reads stay on free endpoints first to save paid credits. A blockhash is read from the
+// same provider that later simulates and sends the transaction, because different providers
+// differ by a few slots and answer "Blockhash not found" for a hash their peer just issued.
 export const PAID_FIRST_METHODS = new Set(['getTokenAccountsByOwner', 'getTokenLargestAccounts', 'getProgramAccounts',
   'getSignaturesForAddress', 'getTransaction', 'getTokenAccountsByDelegate', 'sendTransaction', 'simulateTransaction',
-  'getPriorityFeeEstimate', 'getAsset', 'getAssetsByOwner', 'searchAssets', 'getTokenAccounts']);
+  'getPriorityFeeEstimate', 'getLatestBlockhash', 'isBlockhashValid', 'getAsset', 'getAssetsByOwner', 'searchAssets', 'getTokenAccounts']);
 export function createRotatingRpcTransport({ free = [], paid = [], now = Date.now, cooldownMs = 30_000, quotaCooldownMs = 3_600_000, paidFirst = PAID_FIRST_METHODS } = {}) {
   const pool = [...free.map(t => ({ ...t, tier: 'free' })), ...paid.map(t => ({ ...t, tier: 'paid' }))]
     .map(entry => ({ ...entry, coolUntil: 0, requests: 0, failures: 0 }));

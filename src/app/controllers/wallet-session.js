@@ -227,7 +227,7 @@ export function createWalletSessionController(appState) {
     if (!appState.boostCheckout.pendingSignature) appState.boostCheckout.quote = null;
     appState.launchCostReview = null;
     document.querySelector('#launch-review-dialog')?.close();
-    for (const id of ['fee-route-agree', 'terms-agree']) { const input = document.getElementById(id); if (input) input.checked = false; }
+    for (const id of ['terms-agree']) { const input = document.getElementById(id); if (input) input.checked = false; }
     appState.renderReferralClaimPrompt();
     for (const id of ['referral-active-creators', 'referral-conversion-rate']) {
       const node = document.querySelector(`#${id}`); if (node) node.textContent = '—';

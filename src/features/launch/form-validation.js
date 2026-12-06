@@ -126,7 +126,6 @@ export function getLaunchSubmissionState(
     if (walletBalanceLamports < estimatedLaunchFeeLamports) return { valid: false, message: 'Add SOL before continuing.' };
     const launchBurn = getLaunchBurnPolicy();
     if (launchBurn.requiresBurn && !launchBurnReadiness.ready) return { valid: false, message: launchBurnReadiness.message };
-    if (!document.querySelector('#fee-route-agree').checked) return { valid: false, message: 'Confirm that the Pump creator-fee route belongs to richpad.fun.' };
     if (!document.querySelector('#terms-agree').checked) return { valid: false, message: 'Accept the Terms and Disclosures to continue.' };
     return { valid: true, message: 'Ready to review the transaction before signing.' };
 }
