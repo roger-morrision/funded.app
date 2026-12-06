@@ -5,6 +5,7 @@ import { validateInput } from '../http-policy.mjs';
 import {v3ReferralEntitlement} from '../v3-referral-entitlement.mjs';
 import {referralRows} from '../referral-rows.mjs';
 import {referralEntitlementWindow} from '../referral-entitlement-expiry.mjs';
+import {isPooledReferralMint,referralPoolBalance,referralPoolWallet} from '../v3-referral-pool.mjs';
 
 function referralNetworkForWallet(state, wallet) {
   return resolveReferralNetwork(wallet, state.referrals.attributions, 3);
@@ -48,7 +49,7 @@ export function createReferralActivityRoutes({ store, body, clientKey, walletKey
           mint:row.mint, collectionSignature:row.collectionSignature }));
       for(const [source,settlement] of Object.entries(state.v3Settlements||{})){
         const launch=state.launches?.[settlement.mint];
-        if(settlement.status!=='finalized'||!launch?.onchainVerified||launch.cluster!=='devnet'
+        if(settlement.status!=='finalized'||!launch?.onchainVerified||launch.cluster!=='devnet'||isPooledReferralMint(state,settlement.mint)
           ||launch.pumpFeeRoute?.scope!=='per-mint-v3'||settlement.allocationPlan?.status!=='allocated-not-funded')continue;
         for(let level=1;level<=3;level++){
           let entitlement;try{entitlement=v3ReferralEntitlement({settlement,plan:settlement.allocationPlan,level});}catch{continue;}
@@ -60,8 +61,15 @@ export function createReferralActivityRoutes({ store, body, clientKey, walletKey
             ...(window.expiresAt?{expiresAt:window.expiresAt,expiryEnforced:window.enforced}:{})});
         }
       }
+      // Pooled coins: rewards are credited from finalized vault sweeps and paid together by one claim.
+      const pool=referralPoolBalance(state,wallet);
+      for(const row of pool.rows)claims.push({id:row.key,level:row.level,amountLamports:row.amountLamports,asset:'SOL',status:row.status,
+        pooled:true,mint:row.mint,collectionSignature:row.collectionSignature,...(row.payoutSignature?{payoutSignature:row.payoutSignature}:{}),
+        ...(row.expiresAt?{expiresAt:row.expiresAt}:{})});
       const effective=Date.parse(process.env.FUNDED_REFERRAL_EXPIRY_EFFECTIVE_AT||'');
       return json(res, 200, { wallet, claims,
+        pool:{enabled:Boolean(referralPoolWallet()),claimableLamports:pool.claimableLamports,pendingLamports:pool.pendingLamports,
+          paidLamports:pool.paidLamports,expiredLamports:pool.expiredLamports,pendingSignature:pool.pendingClaim?.pendingSignature||null},
         expiryEffectiveAt:Number.isFinite(effective)?new Date(effective).toISOString():null,
         status:claims.length ? 'v3-referral-payout-recorded' : 'v3-referral-payout-pending' });
     }

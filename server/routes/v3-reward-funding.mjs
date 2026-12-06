@@ -35,6 +35,7 @@ import { signTransaction } from '../transaction-signing.mjs';
 import {recoverRecipientV3Claim,pendingV3Claim} from '../v3-recipient-claim-recovery.mjs';
 import {withFundingProofDeadline} from '../v3-funding-proof-deadline.mjs';
 import {ensureJournaledClaimAutomation,boundedClaimWork} from '../v3-claim-automation.mjs';
+import {automationRecipients} from '../v3-referral-pool.mjs';
 
 export function createV3RewardFundingRoutes({ body, store, solanaCluster, solanaRpcUrl,
   v3AuthorityKeypair, rewardStore, requireAuthorized = () => false, respond, env = process.env,
@@ -365,8 +366,10 @@ export function createV3RewardFundingRoutes({ body, store, solanaCluster, solana
       return json(res,401,{error:'Your wallet sign-in expired. Sign in again to claim.'});
     if(operatorSigned){
       const automationInput={programId,mint,creator:launch.creatorWallet,
-        policy:(launch.pumpFeeRoute.protocolSplit?.agencyPercent!==undefined?deriveAgencyPolicyV3:deriveMintPolicyV3)(programId,mint).address,
-        recipients:[env.FUNDED_V3_OPERATIONS_RECIPIENT,...[0,1,2].map(index=>settled.referralUpline?.[index]||PublicKey.default)]};
+        policy:(launch.pumpFeeRoute.protocolSplit?.agencyPercent!==undefined?deriveAgencyPolicyV3:deriveMintPolicyV3)(programId,mint).address};
+      const chosen=await(recipientClaim?claimRead:read=>read({connection}))(({connection})=>automationRecipients({connection,...automationInput,upline:settled.referralUpline,env,cluster:solanaCluster,store}));
+      if(kind==='referral'&&chosen.pooled)return json(res,409,{error:'Referral rewards for this coin are pooled. Claim them from your referral balance.',code:'REFERRAL_POOLED'});
+      automationInput.recipients=chosen.recipients;
       if(recipientClaim){
         try{
           const setup=await initializeClaimAutomation({store,connection,authority,input:automationInput,read:claimRead,run:claimWork,

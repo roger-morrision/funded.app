@@ -10,6 +10,7 @@ import { scopedCreatorState, creatorWriteState, mutateCreatorState } from './cre
 import { selectReceiptCandidates } from './receipt-candidates.mjs';
 import { creatorReceiptPage } from './receipt-history.mjs';
 import { receiptBackfillPage } from './receipt-backfill.mjs';
+import { REFERRAL_POOL_BUCKETS } from './v3-referral-pool.mjs';
 import { scopedClaimState,mutateClaimState } from './claim-state.mjs';
 import {scopedReferralClaimState,mutateReferralClaimState} from './referral-claim-state.mjs';
 import { followingUpdatesPage } from './following-updates.mjs';
@@ -60,6 +61,7 @@ export function createStore(filePath = resolve(process.cwd(), 'data', 'funded-st
     state.v3CreatorWalletPayout ||= {};
     state.v3ReferralPayouts ||= {};
     state.v3OperationsPayout ||= {};
+    for (const bucket of REFERRAL_POOL_BUCKETS) state[bucket] ||= {};
     state.v3XClaims ||= {};
     state.v3BuybackOrders ||= {};
     state.burnReceipts ||= {};

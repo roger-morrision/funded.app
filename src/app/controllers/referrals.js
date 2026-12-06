@@ -4,6 +4,7 @@ import {renderReferrer as renderReferrerView} from '../../features/referrals/ref
 import { referralStatusLabel, referralClaimStatusLabel, isReferralSignInCancelled } from '../../../referral-status.js';
 import { formatReferralLamports, readReferralHistory } from '../../../referral-amount.js';
 import {claimReferralReward, claimReferralRewardsBatch} from '../../features/referrals/claim-reward.js';
+import {claimReferralPool, referralPoolRow} from '../../features/referrals/pool-claim.js';
 import { readReferralAttribution, writeReferralAttribution, clearReferralAttribution } from '../../features/referrals/attribution-storage.js';
 // Dependencies and mutable application state are read live through appState.
 export function createReferralsController(appState) {
@@ -300,8 +301,13 @@ function updateReferralStatus(state){
         ? 'rewards not claimed within 30 days of their fee settlement expire and stay with the app operations wallet. Rewards already older than 30 days expire on that date.'
         : 'the start date has not been announced yet. It will be shown here before any reward expires.'));
     }
+    const poolRow = referralPoolRow({ pool: result.data?.pool, format: formatReferralLamports, onClaim: async () => {
+      try { const proof = await claimReferralPool({ session, ensureSession:s => appState.walletSignIn.ensure(s), assertCurrent:s => appState.assertWalletSessionCurrent(s), request:(...args) => appState.apiRequest(...args) });
+        appState.showToast(proof.status === 'paid' ? 'Referral rewards paid.' : 'Referral payment is pending verification. Check again shortly.'); await refreshReferralClaims();
+      } catch (error) { appState.showToast(error.message || 'Referral claim unavailable.'); } } });
+    if (poolRow) ledger?.append(poolRow);
     const groups = new Map();
-    for (const claim of claims) if (claim.status === 'claimable') { const key = `${claim.mint}:${claim.level}`; groups.set(key, [...(groups.get(key) || []), claim]); }
+    for (const claim of claims) if (claim.status === 'claimable' && !claim.pooled) { const key = `${claim.mint}:${claim.level}`; groups.set(key, [...(groups.get(key) || []), claim]); }
     for (const group of groups.values()) {
       if (group.length < 2) continue;
       const { mint, level: groupLevel } = group[0];
@@ -330,7 +336,7 @@ function updateReferralStatus(state){
         + (claim.status === 'claimable' && claim.expiresAt ? ` · claim by ${new Date(claim.expiresAt).toLocaleDateString()}` : ''); label.append(level, status);
       const amount = document.createElement('b'); amount.textContent = `${formatReferralLamports(claim.amountLamports || '0')} ${claim.asset}`;
       const actions = document.createElement('div'); actions.className = 'referral-receipt-actions'; row.append(label, amount, actions);
-      if(['claimable','verification-pending'].includes(claim.status)){
+      if(!claim.pooled&&['claimable','verification-pending'].includes(claim.status)){
         const button=document.createElement('button');button.type='button';button.className='primary-button';
         button.textContent=claim.status==='claimable'?'Claim reward':'Check pending claim';
         button.addEventListener('click',async()=>{
@@ -350,7 +356,7 @@ function updateReferralStatus(state){
         const proof = document.createElement('a'); proof.textContent = 'Transaction ↗'; proof.title = claim.payoutSignature;
         proof.href = appState.exploreExplorer(`tx/${encodeURIComponent(claim.payoutSignature)}`);
         proof.target = '_blank'; proof.rel = 'noopener noreferrer'; actions.append(proof);
-        if (BigInt(claim.amountLamports) > 0n) {
+        if (BigInt(claim.amountLamports) > 0n && !claim.pooled) {
           const sharePaid = document.createElement('button'); sharePaid.type = 'button'; sharePaid.className = 'secondary-button'; sharePaid.textContent = 'Share receipt';
           sharePaid.addEventListener('click', async () => {
             sharePaid.disabled = true;

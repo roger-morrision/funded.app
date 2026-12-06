@@ -20,6 +20,7 @@ import { ensureJournaledClaimAutomation, boundedClaimWork } from '../v3-claim-au
 import { allowedAuthOrigin } from '../x-auth.mjs';
 import { batchWithdrawalId } from '../v3-batch-funding.mjs';
 import { createClaimJobs } from '../v3-claim-jobs.mjs';
+import { automationRecipients } from '../v3-referral-pool.mjs';
 
 const ROUTE = /^\/api\/tokens\/([^/]+)\/v3-(creator-wallet|referral)-claim-batch(?:\/([1-3]))?$/;
 
@@ -210,11 +211,14 @@ export function createV3RecipientBatchRoutes({ store, solanaCluster, solanaRpcUr
     if (String(total) !== batch.totalAmount) return json(res, 409, { error:'The combined claim amount changed. Refresh and retry.' });
     const connection = connectionFactory(solanaRpcUrl);
     const firstSettled = state.v3Settlements[sources[0]];
+    const automationInput = { programId, mint, creator:launch.creatorWallet,
+      policy:(launch.pumpFeeRoute.protocolSplit?.agencyPercent !== undefined ? deriveAgencyPolicyV3 : deriveMintPolicyV3)(programId, mint).address };
     try {
+      const chosen = await claimRead(({ connection }) => automationRecipients({ connection, ...automationInput,
+        upline:firstSettled.referralUpline, env, cluster:solanaCluster, store }));
+      if (kind === 'referral' && chosen.pooled) return json(res, 409, { error:'Referral rewards for this coin are pooled. Claim them from your referral balance.', code:'REFERRAL_POOLED' });
       const setup = await initializeClaimAutomation({ store, connection, authority, read:claimRead, run:claimWork,
-        input:{ programId, mint, creator:launch.creatorWallet,
-          policy:(launch.pumpFeeRoute.protocolSplit?.agencyPercent !== undefined ? deriveAgencyPolicyV3 : deriveMintPolicyV3)(programId, mint).address,
-          recipients:[env.FUNDED_V3_OPERATIONS_RECIPIENT, ...[0, 1, 2].map(index => firstSettled.referralUpline?.[index] || PublicKey.default)] },
+        input:{ ...automationInput, recipients:chosen.recipients },
         submit:submitCreatorSettlement, retryState,
         submissionTimeoutMs:() => Math.max(1, Math.min(claimSubmissionTimeoutMs, claimSignTimeoutMs, deadlineAt - Date.now())),
         authorize:current => Date.now() < deadlineAt && claimSession.expiresAt > Date.now()
