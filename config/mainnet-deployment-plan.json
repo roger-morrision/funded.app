@@ -36,15 +36,15 @@
   "genesisHash": "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d",
   "mainnetActivationAuthorized": false,
   "productionReleaseRevision": null,
-  "referenceArtifactStatus": "Current integrated ExUNA candidate: 1150432 bytes, SHA-256 748d61a00cfce82302926fc2da4aced469fa9b214feece0eddecd9053f0960f5, contract tree 3bfddf88b529e3641c791165cc747e59145a3f15. Two clean builds and offline exact-byte VM/replay checks passed. Independent owner-accepted production review, custody admission, funding and live acceptance remain open; Mainnet activation remains disabled.",
+  "referenceArtifactStatus": "Current ExUNA candidate: 1149776 bytes, SHA-256 f349aca61b089f89be44aa7f832a4b23a00813a3815b3785b4c69b3fd6127e6e, contract tree 91947437a909c06994ce4c07ece9c3e2d98374c9. Two clean local builds and GitHub CI are byte-identical. Independent owner-accepted production review, custody admission, funding and live acceptance remain open; Mainnet activation remains disabled.",
   "reviewCandidateReference": "config/mainnet-review-candidate.json",
   "currentPlaceholderBuild": {
     "variant": "productionBuildCheck",
     "identityScope": "public-test-fixture-only",
-    "bytes": 1111976,
-    "sha256": "32abf7bee1a11bb370c1854f213e5896b2ccb63254f6cbdb360d4d603b832cdc",
+    "bytes": 1111320,
+    "sha256": "2bd1cef2309ade588a86e8ec6385036d21cbe4912835f7955a49afbb14f622b9",
     "deployEligible": false,
-    "evidence": "docs/evidence/mainnet-integration-candidate-2026-12-02.json"
+    "evidence": "docs/evidence/mainnet-candidate-rebuild-2026-12-06.json"
   },
   "upgradeable": true,
   "sourceRevision": null,

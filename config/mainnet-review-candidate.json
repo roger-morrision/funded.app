@@ -2,13 +2,13 @@
   "schemaVersion": 1,
   "status": "awaiting-independent-review",
   "deployEligible": false,
-  "sourceRevision": "d9a8d7f96df6af90eecefbeaeebffd206bea052e",
-  "contractTree": "3bfddf88b529e3641c791165cc747e59145a3f15",
+  "sourceRevision": "7a5993042be21325b3b1bf80253b32245cb50fd0",
+  "contractTree": "91947437a909c06994ce4c07ece9c3e2d98374c9",
   "programId": "ExUNAWehW776wp6Aw8noYkuGDMvgdHYKdk7jGm6PXghZ",
   "conversionPools": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v:Gf7sXMoP8iRw4iiXmJ1nq4vxcRycbGXy5RL8a8LnTd3v",
   "binary": {
-    "bytes": 1150432,
-    "sha256": "748d61a00cfce82302926fc2da4aced469fa9b214feece0eddecd9053f0960f5"
+    "bytes": 1149776,
+    "sha256": "f349aca61b089f89be44aa7f832a4b23a00813a3815b3785b4c69b3fd6127e6e"
   },
   "compilerSha256": "e74835c5f7b9147151f8d1970e4433a3e5c6f95fc9b1c1bcaffdb423b54678bd",
   "buildSettings": [
@@ -19,6 +19,6 @@
     "strip=true",
     "locked=true"
   ],
-  "evidence": "docs/evidence/mainnet-integration-candidate-2026-12-02.json",
-  "reviewScope": "Integrated consent, custody, snapshot-revocation and historical-vault fixes, built in two separate clean Linux clones with exact-byte offline financial replay. Deployment eligibility, independent owner-accepted review, custody admission and live Mainnet financial acceptance remain open."
+  "evidence": "docs/evidence/mainnet-candidate-rebuild-2026-12-06.json",
+  "reviewScope": "Audit-remediated source (router co-sign, creator-consent payouts, snapshot remainder owner, 30-day community window) rebuilt in two clean Linux clones, byte-identical to GitHub CI. Deployment eligibility, independent owner-accepted review, custody admission and live Mainnet financial acceptance remain open."
 }

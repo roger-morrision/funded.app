@@ -1,0 +1,78 @@
+{
+  "checkedAt": "2026-12-06T17:30:00Z",
+  "preparationOnly": true,
+  "deployEligible": false,
+  "reason": "The 2026-12-02 candidate (d9a8d7f9, contract tree 3bfddf88, ELF 748d61a0) no longer matched main after the audit remediation commits d4593b74 and c279b20e (merged in 4a9c0449). Contract CI failed on every main push since then with 'Contract source differs from the candidate'.",
+  "build": {
+    "sourceRevision": "7a5993042be21325b3b1bf80253b32245cb50fd0",
+    "contractTree": "91947437a909c06994ce4c07ece9c3e2d98374c9",
+    "programId": "ExUNAWehW776wp6Aw8noYkuGDMvgdHYKdk7jGm6PXghZ",
+    "conversionPools": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v:Gf7sXMoP8iRw4iiXmJ1nq4vxcRycbGXy5RL8a8LnTd3v",
+    "toolchain": ["cargo-build-sbf 4.1.0", "platform-tools v1.54", "rustc 1.89.0"],
+    "compilerSha256": "e74835c5f7b9147151f8d1970e4433a3e5c6f95fc9b1c1bcaffdb423b54678bd",
+    "agaveArchiveSha256": "5991d027a686eb419a709a479178b33eb83501e8a2bfbf599a81a286bfcbf770",
+    "lockfileSha256": "d09534a70f3c4f4fa3d70297aa2b8f9b8f3cb38ecc4ee6e62bfd264412f35b33",
+    "buildSettings": ["features=mainnet-v3-program", "arch=v0", "platform-tools=v1.54", "opt-level=z", "strip=true", "locked=true"],
+    "builtBy": "scripts/build-mainnet-contract.sh in two separate clean clones with separate empty target directories, local Docker Linux (Debian bookworm)",
+    "exuna": {
+      "bytes": 1149776,
+      "sha256": "f349aca61b089f89be44aa7f832a4b23a00813a3815b3785b4c69b3fd6127e6e",
+      "localCleanBuilds": 2,
+      "byteIdenticalRebuild": true,
+      "matchesGithubCi": "Contract bytecode build run 47606284840 on 5d346f83 (same contract tree) produced the same SHA-256 and size."
+    },
+    "variantsFromGithubCi": {
+      "run": 47606284840,
+      "contractTree": "91947437a909c06994ce4c07ece9c3e2d98374c9",
+      "devnet": { "bytes": 1229376, "sha256": "5733156469c029fdfa948491655bc80225a1b88e36125763dceedf638f99500f" },
+      "devnetConfigurable": { "bytes": 1265936, "sha256": "bf86cb2ba9e3a8c6f67c40f2446d50dec47b112114990e326754d984de5a14bc" },
+      "productionBuildCheck": { "bytes": 1111320, "sha256": "2bd1cef2309ade588a86e8ec6385036d21cbe4912835f7955a49afbb14f622b9" }
+    }
+  },
+  "verification": {
+    "mode": "local Docker Linux; offline LiteSVM against the exact rebuilt ExUNA ELF (FUNDED_ROUTER_TEST_SO), FUNDED_MAINNET_PROGRAM_ID=ExUNA",
+    "results": {
+      "app_account_setup": {
+        "passed": 4,
+        "failed": 0
+      },
+      "rich_assets": {
+        "passed": 11,
+        "failed": 0,
+        "note": "First run failed only because the clean clone had no node_modules for the Node manifest fixture; passed after npm ci --ignore-scripts."
+      },
+      "protocol_guard": {
+        "passed": 25,
+        "failed": 0
+      },
+      "reward_mainnet_gates": {
+        "passed": 1,
+        "failed": 0
+      },
+      "fresh_loader_deploy": {
+        "passed": 1,
+        "failed": 0
+      },
+      "lib": {
+        "passed": 29,
+        "failed": 0
+      }
+    },
+    "total": {
+      "passed": 71,
+      "failed": 0
+    },
+    "programDataRentEstimateLamports": "5841740920",
+    "rentNote": "Estimate from the 2026-12-02 synthetic loader rate (5080 lamports per byte incl. 128-byte account overhead); refresh with a live quote before deployment.",
+    "recordVerifier": "node scripts/verify-mainnet-review-candidate.mjs passed against build1 artifacts with the updated records",
+    "repositoryTests": "npm run test:security 552/552 (531/531 required); record-dependent node tests 39/39"
+  },
+  "remainingGates": [
+    "Exact-ELF Mainnet capture replay (cpi_buyback/cpi_conversion against current 7R4MP6...pump pool) runs in contract CI once these records are pushed.",
+    "Independent owner-accepted review of this exact ELF; the Hermes 2026-11-26 review covers an older binary.",
+    "Treasury signer references and operational signer admission.",
+    "Owner-funded payer and explicit deployment approval within the 15 SOL cap (docs/mainnet-owner-decisions-2026-12-06.md).",
+    "Finalized deployment verification and the 14 live acceptance cases."
+  ],
+  "scope": "Clean-source reproducible build and offline VM evidence only. Not independent review, deployment, or live financial acceptance."
+}
