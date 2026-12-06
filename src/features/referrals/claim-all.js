@@ -2,6 +2,7 @@ import {claimReferralReward,claimReferralRewardsBatch} from './claim-reward.js';
 import {claimAllGroups,claimAllMessage as sharedClaimAllMessage,lamportsToSol} from '../shared/claim-all-loop.js';
 import {earningsPanel,renderEarningsPanel,renderEarningsPanelNotice,claimCoinRows} from '../shared/earnings-panel.js';
 import {loadPairedClaims,pairedCoins,pairedTotals,claimAllPaired,combinedClaimMessage} from '../shared/paired-claims.js';
+import {createClaimTogether,walletClaimSigner} from '../shared/wallet-claim.js';
 
 // Referral rewards stay in each coin's on-chain referral vault until claimed. They never
 // expire: every new fee collection adds to the unclaimed balance, and the referrer can
@@ -42,9 +43,9 @@ export function referralClaimGroups(claims=[]) {
   return [...groups.values()];
 }
 
-export async function claimAllReferralRewards({session,load,ensureSession,assertCurrent,request,mint=null,maxSteps=60}) {
-  const shared={session,ensureSession,assertCurrent,request};
-  return claimAllGroups({maxSteps,load:async()=>referralClaimGroups(await load()).filter(group=>!mint||group.mint===mint),claimGroup:async group=>{
+export async function claimAllReferralRewards({session,load,ensureSession,assertCurrent,request,mint=null,maxSteps=60,together=null}) {
+  return claimAllGroups({maxSteps,together,load:async()=>referralClaimGroups(await load()).filter(group=>!mint||group.mint===mint),claimGroup:async(group,wrap)=>{
+    const shared={session,ensureSession,assertCurrent,request:wrap?wrap(request):request};
     const proof=group.items.length>1
       ?await claimReferralRewardsBatch({...shared,mint:group.mint,level:group.level})
       :await claimReferralReward({...shared,claim:group.items[0]});
@@ -84,12 +85,14 @@ export async function refreshReferralClaimPanel(appState,{document=globalThis.do
   }
 }
 
-// Claims one coin (mint) or every coin (null): SOL coins first, then pair-token coins; one toast.
+// Claims one coin (mint) or every coin (null), SOL and pair-token coins at once; one toast.
+// The wallet approves (and pays the network fee for) every claim transaction in one step.
 export async function claimReferralsEverywhere({appState,session,mint,format,loadSol}) {
   try{
-    const shared={session,mint,ensureSession:s=>appState.walletSignIn.ensure(s),assertCurrent:s=>appState.assertWalletSessionCurrent(s),request:(...args)=>appState.apiRequest(...args)};
-    const outcome=await claimAllReferralRewards({...shared,load:loadSol});
-    const tokens=await claimAllPaired({...shared,kind:'referral',load:()=>loadPairedClaims(appState,session,{fresh:true})});
+    const together=createClaimTogether(walletClaimSigner(appState,session),2);
+    const shared={session,mint,together,ensureSession:s=>appState.walletSignIn.ensure(s),assertCurrent:s=>appState.assertWalletSessionCurrent(s),request:(...args)=>appState.apiRequest(...args)};
+    const [outcome,tokens]=await Promise.all([claimAllReferralRewards({...shared,load:loadSol}),
+      claimAllPaired({...shared,kind:'referral',load:()=>loadPairedClaims(appState,session,{fresh:true})})]);
     appState.showToast(combinedClaimMessage(outcome,tokens,format,'referral rewards'));
   }catch(error){appState.showToast(error.message||'Referral claim unavailable.');}
 }

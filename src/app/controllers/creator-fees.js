@@ -1,5 +1,6 @@
 import {creatorPayoutActions,creatorActionPath,approveCreatorPayoutBatch} from '../../features/fees/creator-payout-actions.js';
 import {claimCreatorFees,claimCreatorFeesBatch} from '../../features/fees/claim-creator-fees.js';
+import {walletPayingRequest} from '../../features/shared/wallet-claim.js';
 // Dependencies and mutable application state are read live through appState.
 export function createCreatorFeesController(appState) {
   // app-source: 901
@@ -131,7 +132,7 @@ export function createCreatorFeesController(appState) {
     try {
       button.disabled = true; button.textContent = 'Claiming creator fees…';
       const proof = await claimCreatorFeesBatch({ session, mint, ensureSession:s => appState.walletSignIn.ensure(s),
-        assertCurrent:s => appState.assertWalletSessionCurrent(s), request:(...args) => appState.apiRequest(...args) });
+        assertCurrent:s => appState.assertWalletSessionCurrent(s), request:walletPayingRequest(appState, session) });
       appState.showToast(proof.status === 'finalized' ? `Creator fees paid for ${proof.collections.length} collections.`
         : 'Creator fee payment is pending verification. Check this claim again.');
       const updated = await appState.apiRequest(`/api/tokens/${encodeURIComponent(mint)}/fee-activity`);
@@ -162,7 +163,7 @@ export function createCreatorFeesController(appState) {
       if(action==='creator-wallet-payout'){
         button.textContent='Claiming creator fees…';
         const proof=await claimCreatorFees({session,mint,collectionSignature,amountLamports:collection.allocationPlan?.creatorDirected?.walletLamports,
-          ensureSession:s=>appState.walletSignIn.ensure(s),assertCurrent:s=>appState.assertWalletSessionCurrent(s),request:(...args)=>appState.apiRequest(...args)});
+          ensureSession:s=>appState.walletSignIn.ensure(s),assertCurrent:s=>appState.assertWalletSessionCurrent(s),request:walletPayingRequest(appState,session)});
         collection.creatorWalletPayout=proof.status;
         collection.creatorWalletPayoutSignature=proof.signature;
         if(proof.status==='verification-pending'){

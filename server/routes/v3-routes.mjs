@@ -28,9 +28,11 @@ export function createV3Routes(dependencies) {
     body:async req => req.internalInput, referralSession:async () => null,
     env:{ ...(dependencies.env || process.env), FUNDED_V3_AUTO_DISBURSEMENT_ENABLED:'true' },
     respond:(res, status, data) => { res.result = { status, data }; } });
-  const fundCreatorReward = async ({ mint, collectionSignature }) => {
+  // The X owner's receiving wallet pays the funding transaction's network fee.
+  const fundCreatorReward = async ({ mint, collectionSignature, feePayer, walletSignedTransaction }) => {
     const out = {};
-    await fundingRoute({ method:'POST', headers:{}, internalInput:{ mint, collectionSignature, action:'creator-reward-funding' } },
+    await fundingRoute({ method:'POST', headers:{}, internalInput:{ mint, collectionSignature, action:'creator-reward-funding',
+      claimFeePayer:feePayer, walletSignedTransaction } },
       out, new URL('http://internal/api/keeper/disburse-v3'));
     return out.result || { status:500, data:{} };
   };
@@ -38,9 +40,9 @@ export function createV3Routes(dependencies) {
   const xFunding = createV3RecipientBatchRoutes({ ...dependencies, internalX:true,
     referralSession:async req => req.internalSession,
     respond:(res, status, data) => { res.result = { status, data }; } });
-  const fundXRewardsBatch = async ({ mint, xUserId, wallet, expiresAt, sources }) => {
+  const fundXRewardsBatch = async ({ mint, xUserId, wallet, expiresAt, sources, walletSignedTransaction }) => {
     const out = {};
-    await xFunding({ method:'POST', headers:{}, internalSession:{ wallet, expiresAt }, internalInput:{ xUserId, sources } },
+    await xFunding({ method:'POST', headers:{}, internalSession:{ wallet, expiresAt }, internalInput:{ xUserId, sources, walletSignedTransaction } },
       out, new URL(`http://internal/api/tokens/${encodeURIComponent(mint)}/v3-x-funding-batch`));
     return out.result || { status:500, data:{} };
   };

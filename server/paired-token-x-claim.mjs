@@ -1,17 +1,14 @@
 import bs58 from 'bs58';
-import { randomBytes } from 'node:crypto';
-import { PublicKey, Transaction } from '@solana/web3.js';
-import { createAssociatedTokenAccountIdempotentInstruction, getAssociatedTokenAddressSync } from '@solana/spl-token';
-import { buildTokenDisbursementInstruction, deriveAgencyPolicyV3 } from '../mint-router-v3-token.js';
 import { signTransaction } from './transaction-signing.mjs';
 import { PAIRED_X_CLAIMS } from './paired-token-claims.mjs';
 
 // A pair-token X reward is paid in two steps, like the SOL one: the X share of the coin's
 // creator-directed budget moves into the coin's reward vault (category 0, beneficiary 1,
 // no holder part, so the program books it as the X share), then the reward scheduler pays
-// the X owner's wallet from the vault. The funding signature is journaled before broadcast
-// and a later claim finishes a signed or funded row before anything new is sent.
-const open = (state, mint) => Object.values(state[PAIRED_X_CLAIMS] || {})
+// the X owner's wallet from the vault. The receiving wallet signs and pays the network fee
+// for the first step; the app pays the scheduler's payment. The funding signature is
+// journaled before broadcast, and a later claim finishes a signed or funded row first.
+export const openPairedXClaim = (state, mint) => Object.values(state[PAIRED_X_CLAIMS] || {})
   .find(row => row?.mint === mint && ['signed', 'funded'].includes(row.status)) || null;
 
 async function finality(connection, row) {
@@ -22,15 +19,17 @@ async function finality(connection, row) {
   return 'pending';
 }
 
-export async function claimPairedXReward({ connection, programId, keeper, launch, quoteMint, wallet, xUserId, amount, store,
-  scheduler, rewardStore, now = () => Date.now(), maxPolls = 60, pollMs = 1000, sleep = ms => new Promise(resolve => setTimeout(resolve, ms)) }) {
-  const mint = launch.mint, program = new PublicKey(programId), coin = new PublicKey(mint), quote = new PublicKey(quoteMint);
+// `transaction` is the wallet-signed funding transaction already checked against `built`
+// (see paired-token-wallet-claims.mjs); it is needed only when no claim is open.
+export async function claimPairedXReward({ connection, keeper, mint, quoteMint, wallet, xUserId, transaction = null, built = null,
+  lastValidBlockHeight = null, store, scheduler, rewardStore, now = () => Date.now(), maxPolls = 60, pollMs = 1000,
+  sleep = ms => new Promise(resolve => setTimeout(resolve, ms)), sign = signTransaction }) {
   const set = (signature, change) => store.update(state => {
     const row = state[PAIRED_X_CLAIMS]?.[signature];
     if (!row) throw new Error('Paired X claim journal row is missing.');
     return state[PAIRED_X_CLAIMS][signature] = { ...row, ...change };
   });
-  let row = open(await store.read(), mint);
+  let row = openPairedXClaim(await store.read(), mint);
   if (row?.status === 'signed') {
     let outcome = 'pending';
     for (let poll = 0; poll < maxPolls && outcome === 'pending'; poll++) {
@@ -43,25 +42,14 @@ export async function claimPairedXReward({ connection, programId, keeper, launch
     if (row.status !== 'funded') row = null;
   }
   if (!row) {
-    const pay = BigInt(amount);
-    if (pay <= 0n) throw Object.assign(new Error('No unclaimed X reward remains for this coin.'), { status: 409 });
-    const tokenProgram = (await connection.getAccountInfo(quote, 'finalized')).owner;
-    const agency = Boolean(await connection.getAccountInfo(deriveAgencyPolicyV3(program, coin), 'finalized'));
-    const [vault] = PublicKey.findProgramAddressSync([Buffer.from('reward-vault-v1'), keeper.publicKey.toBuffer(), coin.toBuffer()], program);
-    if (!await connection.getAccountInfo(vault, 'finalized')) throw Object.assign(new Error('This coin has no reward vault yet.'), { status: 409 });
-    const vaultToken = getAssociatedTokenAddressSync(quote, vault, true, tokenProgram);
-    const latest = await connection.getLatestBlockhash('finalized');
-    const transaction = new Transaction({ feePayer: keeper.publicKey, recentBlockhash: latest.blockhash }).add(
-      createAssociatedTokenAccountIdempotentInstruction(keeper.publicKey, vaultToken, vault, quote, tokenProgram),
-      buildTokenDisbursementInstruction({ programId: program, mint: coin, quoteMint: quote, tokenProgram, authority: keeper.publicKey,
-        creator: new PublicKey(launch.creatorWallet), automation: true, recipientOwner: vault, withdrawalId: randomBytes(32),
-        category: 0, beneficiary: 1, amount: pay, holderAmount: 0n, agency }));
-    await signTransaction(transaction, [keeper]);
+    if (!transaction || !built) return { status: 'needs-wallet-signature' };
+    if (built.amount <= 0n) throw Object.assign(new Error('No unclaimed X reward remains for this coin.'), { status: 409 });
+    await sign(transaction, [keeper], { mode: 'partial' });
     const signature = bs58.encode(transaction.signature);
     const journaled = await store.update(state => {
-      if (open(state, mint)) return false;
-      (state[PAIRED_X_CLAIMS] ||= {})[signature] = { signature, mint, quoteMint, wallet, xUserId: String(xUserId), amount: String(pay),
-        vault: vault.toBase58(), status: 'signed', lastValidBlockHeight: latest.lastValidBlockHeight, startedAt: new Date(now()).toISOString() };
+      if (openPairedXClaim(state, mint)) return false;
+      (state[PAIRED_X_CLAIMS] ||= {})[signature] = { signature, mint, quoteMint, wallet, xUserId: String(xUserId), amount: String(built.amount),
+        vault: built.owner.toBase58(), status: 'signed', lastValidBlockHeight, startedAt: new Date(now()).toISOString() };
       return true;
     });
     if (!journaled) throw Object.assign(new Error('Another X claim for this coin is in progress.'), { status: 409 });
@@ -70,7 +58,7 @@ export async function claimPairedXReward({ connection, programId, keeper, launch
       // Preflight rejected it, so it never reached the network: close the row and report.
       if (/simulation|preflight/i.test(String(error?.message))) { await set(signature, { status: 'failed', reason: String(error.message).slice(0, 300) }); throw error; }
     }
-    return claimPairedXReward({ connection, programId, keeper, launch, quoteMint, wallet, xUserId, amount: 0, store, scheduler, rewardStore, now, maxPolls, pollMs, sleep });
+    return claimPairedXReward({ connection, keeper, mint, quoteMint, wallet, xUserId, store, scheduler, rewardStore, now, maxPolls, pollMs, sleep, sign });
   }
   // Funded: the scheduler pays the wallet chosen when the claim started.
   const schedule = await scheduler.recordDirectFunded({ kind: 'x', id: `paired:${row.signature}`, mint, recipient: row.wallet, asset: quoteMint,

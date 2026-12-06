@@ -2,6 +2,7 @@ import {claimXRewardsBatch} from './claim-x-reward.js';
 import {claimAllGroups,claimAllButton,lamportsToSol} from '../shared/claim-all-loop.js';
 import {claimCoinRows} from '../shared/earnings-panel.js';
 import {loadPairedClaims,pairedCoins,pairedTotals,claimAllPaired,combinedClaimMessage} from '../shared/paired-claims.js';
+import {createClaimTogether,walletClaimSigner} from '../shared/wallet-claim.js';
 
 // X rewards stay in each coin's vault until the X account owner claims, and keep adding up
 // with every fee collection. One "Claim all X rewards" click pays every coin with ready
@@ -17,9 +18,9 @@ export function xClaimGroups(claims=[]) {
   return [...groups.values()];
 }
 
-export async function claimAllXRewards({session,load,ensureSession,assertCurrent,request,maxSteps=60}) {
-  return claimAllGroups({maxSteps,load:async()=>xClaimGroups(await load()),claimGroup:async group=>{
-    const proof=await claimXRewardsBatch({session,mint:group.mint,ensureSession,assertCurrent,request});
+export async function claimAllXRewards({session,load,ensureSession,assertCurrent,request,maxSteps=60,together=null}) {
+  return claimAllGroups({maxSteps,together,load:async()=>xClaimGroups(await load()),claimGroup:async(group,wrap)=>{
+    const proof=await claimXRewardsBatch({session,mint:group.mint,ensureSession,assertCurrent,request:wrap?wrap(request):request});
     return proof.status==='paid'?'paid':'pending';
   }});
 }
@@ -54,11 +55,15 @@ export function renderXClaimAll(appState,claims,{document=globalThis.document,pa
     const current=appState.captureWalletSession?.();
     if(!current?.address){appState.showToast('Connect the wallet that should receive your X rewards.');return;}
     try{
-      const shared={session:current,ensureSession:s=>appState.walletSignIn.ensure(s,{interactive:true}),
+      // The receiving wallet approves (and pays the network fee for) every coin's transfer into
+      // its reward vault in one step; the app pays the payouts from the vaults.
+      const together=createClaimTogether(walletClaimSigner(appState,current),mint?1:2);
+      const shared={session:current,together,ensureSession:s=>appState.walletSignIn.ensure(s,{interactive:true}),
         assertCurrent:s=>appState.assertWalletSessionCurrent(s),request:(...args)=>appState.apiRequest(...args)};
-      // A pair-token coin's own button pays only that coin; "Claim all" pays SOL coins first.
-      const outcome=mint?null:await claimAllXRewards({...shared,load:async()=>(await appState.apiRequest('/api/x-fee/claims')).data?.claims||[]});
-      const pairedOutcome=await claimAllPaired({...shared,kind:'x',mint,load:()=>loadPairedClaims(appState,current,{fresh:true})});
+      // A pair-token coin's own button pays only that coin; "Claim all" pays SOL and pair-token coins.
+      const [outcome,pairedOutcome]=await Promise.all([
+        mint?null:claimAllXRewards({...shared,load:async()=>(await appState.apiRequest('/api/x-fee/claims')).data?.claims||[]}),
+        claimAllPaired({...shared,kind:'x',mint,load:()=>loadPairedClaims(appState,current,{fresh:true})})]);
       appState.showToast(combinedClaimMessage(outcome,pairedOutcome,lamportsToSol,'X rewards'));
     }catch(error){appState.showToast(error.message||'X reward claim unavailable.');}
   };
@@ -69,7 +74,7 @@ export function renderXClaimAll(appState,claims,{document=globalThis.document,pa
     if(!ready)button.title='Sign in with X and connect your receiving wallet first.';
     const count=groups.length+tokens.filter(coin=>coin.claimable>0n).length;
     const note=document.createElement('small');
-    note.textContent=`${count} coin${count===1?'':'s'} ready. One payout per coin; the app pays the network fees.`;
+    note.textContent=`${count} coin${count===1?'':'s'} ready. One payout per coin; your wallet approves them once and pays the network fee for moving each reward into its vault.`;
     children.push(button,note);
   }
   if(tokens.length){

@@ -2,6 +2,7 @@ import {claimCreatorFees,claimCreatorFeesBatch} from './claim-creator-fees.js';
 import {claimAllGroups,lamportsToSol} from '../shared/claim-all-loop.js';
 import {loadPairedClaims,pairedCoins,claimAllPaired,combinedClaimMessage} from '../shared/paired-claims.js';
 import {earningsPanel,renderEarningsPanel,renderEarningsPanelNotice} from '../shared/earnings-panel.js';
+import {createClaimTogether,walletClaimSigner} from '../shared/wallet-claim.js';
 
 // Creator fees stay in each coin's on-chain vault and keep adding up with every fee
 // collection. The Rewards page lists them per coin with one "Claim all creator fees" button.
@@ -31,9 +32,9 @@ export function summarizeCreatorFees(claims=[],coins={}) {
   return {total,coins:[...byCoin.values()].sort((a,b)=>a.claimable===b.claimable?0:a.claimable>b.claimable?-1:1)};
 }
 
-export async function claimAllCreatorFees({session,load,ensureSession,assertCurrent,request,mint=null,maxSteps=60}) {
-  const shared={session,ensureSession,assertCurrent,request};
-  return claimAllGroups({maxSteps,load:async()=>creatorClaimGroups(await load()).filter(group=>!mint||group.mint===mint),claimGroup:async group=>{
+export async function claimAllCreatorFees({session,load,ensureSession,assertCurrent,request,mint=null,maxSteps=60,together=null}) {
+  return claimAllGroups({maxSteps,together,load:async()=>creatorClaimGroups(await load()).filter(group=>!mint||group.mint===mint),claimGroup:async(group,wrap)=>{
+    const shared={session,ensureSession,assertCurrent,request:wrap?wrap(request):request};
     const proof=group.items.length>1
       ?await claimCreatorFeesBatch({...shared,mint:group.mint})
       :await claimCreatorFees({...shared,mint:group.mint,collectionSignature:group.items[0].collectionSignature,amountLamports:group.items[0].amountLamports});
@@ -66,9 +67,12 @@ export async function refreshCreatorClaimPanel(appState,{document=globalThis.doc
   // Claims SOL coins and pair-token coins (one coin when mint is given, else every coin).
   async function claim(mint){
       try{
-        const shared={session,mint,ensureSession:s=>appState.walletSignIn.ensure(s),assertCurrent:s=>appState.assertWalletSessionCurrent(s),request:(...args)=>appState.apiRequest(...args)};
-        const outcome=await claimAllCreatorFees({...shared,load:async()=>(await load())?.claims||[]});
-        const tokens=await claimAllPaired({...shared,kind:'creator',load:()=>loadPairedClaims(appState,session,{fresh:true})});
+        // SOL and pair-token coins are claimed at once; the wallet approves (and pays the
+        // network fee for) every claim transaction in one step.
+        const together=createClaimTogether(walletClaimSigner(appState,session),2);
+        const shared={session,mint,together,ensureSession:s=>appState.walletSignIn.ensure(s),assertCurrent:s=>appState.assertWalletSessionCurrent(s),request:(...args)=>appState.apiRequest(...args)};
+        const [outcome,tokens]=await Promise.all([claimAllCreatorFees({...shared,load:async()=>(await load())?.claims||[]}),
+          claimAllPaired({...shared,kind:'creator',load:()=>loadPairedClaims(appState,session,{fresh:true})})]);
         appState.showToast(combinedClaimMessage(outcome,tokens,lamportsToSol,'creator fees'));
       }catch(error){appState.showToast(error.message||'Creator fee claim unavailable.');}
       await refreshCreatorClaimPanel(appState,{document});

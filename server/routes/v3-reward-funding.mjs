@@ -1,6 +1,7 @@
 import { isDeepStrictEqual } from 'node:util';
 import {ADMIN_EMAIL_AUTHORIZED} from '../admin-email-verification.mjs';
 import {buildV3PolicyApproval,buildV3PolicyDisbursement} from '../v3-policy-builders.mjs';
+import {verifyWalletPaidClaim,walletClaimExpiry,walletClaimRequest} from '../wallet-paid-claim.mjs';
 import bs58 from 'bs58';
 import { PublicKey, Transaction } from '@solana/web3.js';
 import {SharedRpcConnection as Connection} from '../rpc-connection.mjs';
@@ -405,14 +406,25 @@ export function createV3RewardFundingRoutes({ body, store, solanaCluster, solana
           authority:authority.publicKey, blockhash:latest.blockhash }),
         lastValidBlockHeight:latest.lastValidBlockHeight });
     }
-    let latest=null;
-    try{if(operatorSigned)latest=recipientClaim?await claimRead(({connection})=>connection.getLatestBlockhash('finalized')):await connection.getLatestBlockhash('finalized');}
-    catch(error){if(!recipientClaim)throw error;return json(res,503,{error:'A recent payout blockhash is unavailable. Retry shortly.',retryable:true});}
-    const transaction = operatorSigned ? new Transaction({feePayer:authority.publicKey,
+    // Claims are paid for by the claimer's wallet (for X funding, the X owner's receiving wallet).
+    const walletPayer=recipientClaim?claimSession.wallet:automatic&&kind==='creator-reward'&&input?.claimFeePayer||null;
+    if(walletPayer&&!input?.walletSignedTransaction)
+      return json(res,...await walletClaimRequest({claimRead,wallet:walletPayer,instructions:payoutInstructions,
+        details:{mint,collectionSignature,...(level?{level}:{}),amountLamports:String(amount),recipient:recipient.toBase58()}}));
+    let latest=null,walletSigned=null;
+    try{
+      if(walletPayer){
+        walletSigned=verifyWalletPaidClaim({signedTransaction:input.walletSignedTransaction,instructions:payoutInstructions,wallet:walletPayer,authority:authority.publicKey});
+        const expiry=await claimRead(({connection})=>walletClaimExpiry(connection,walletSigned.recentBlockhash));
+        if(expiry===null)return json(res,409,{error:'The wallet approval expired. Claim again.',code:'WALLET_APPROVAL_EXPIRED'});
+        latest={lastValidBlockHeight:expiry};
+      }else if(operatorSigned)latest=recipientClaim?await claimRead(({connection})=>connection.getLatestBlockhash('finalized')):await connection.getLatestBlockhash('finalized');}
+    catch(error){if(error?.status)return json(res,error.status,{error:error.message});if(!recipientClaim)throw error;return json(res,503,{error:'A recent payout blockhash is unavailable. Retry shortly.',retryable:true});}
+    const transaction = walletSigned || (operatorSigned ? new Transaction({feePayer:authority.publicKey,
       recentBlockhash:latest.blockhash})
       .add(...(Array.isArray(payoutInstructions)?payoutInstructions:[payoutInstructions]))
       : verifyTransaction({ signedTransaction:input.creatorSignedTransaction,
-        instruction:payoutInstructions, authority:authority.publicKey,creator:launch.creatorWallet });
+        instruction:payoutInstructions, authority:authority.publicKey,creator:launch.creatorWallet }));
     try{
       if(recipientClaim)await claimWork(()=>signTransaction(transaction,[authority],{mode:'partial'}));
       else await signTransaction(transaction,[authority],{mode:'partial'});

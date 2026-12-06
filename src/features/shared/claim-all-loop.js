@@ -2,9 +2,24 @@
 // each coin's on-chain vaults; one click pays every coin in turn (one payout per group, which
 // already combines all of that group's unpaid collections). The list is reloaded after each
 // payout. A group still being verified, or failing, is skipped so the others are still paid.
-export async function claimAllGroups({load,claimGroup,maxSteps=60}) {
+// With `together` (see wallet-claim.js) every group is claimed at once and the wallet approves
+// all of their transactions in one step; claimGroup gets `wrap` for its request function.
+export async function claimAllGroups({load,claimGroup,maxSteps=60,together=null}) {
   const skipped=new Set(),failures=[],paidCoins=new Set();
   let paidLamports=0n,pending=0;
+  if(together){
+    let groups=[];
+    try{groups=(await load()||[]).slice(0,maxSteps);}finally{together.join(groups.length);}
+    await Promise.all(groups.map(async group=>{
+      const task=together.task();
+      try{
+        const outcome=await claimGroup(group,task.wrap);
+        if(outcome==='paid'){paidLamports+=BigInt(group.amountLamports||0);paidCoins.add(group.mint);}else pending++;
+      }catch(error){failures.push({mint:group.mint,key:group.key,error:error?.message||'Claim unavailable.'});}
+      finally{task.done();}
+    }));
+    return {paidLamports,paidCoins:paidCoins.size,pending,failures};
+  }
   for(let step=0;step<maxSteps;step++){
     const group=(await load()||[]).find(item=>!skipped.has(item.key));
     if(!group)break;

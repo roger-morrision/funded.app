@@ -1,5 +1,6 @@
 import {claimXRewardsBatch} from '../../features/rewards/claim-x-reward.js';
 import {createClaimProgress} from '../../features/rewards/claim-progress.js';
+import {walletPayingRequest} from '../../features/shared/wallet-claim.js';
 import {refreshXClaimAll} from '../../features/rewards/x-claim-all.js';
 import {refreshCreatorClaimPanel} from '../../features/fees/creator-claim-all.js';
 import {refreshReferralClaimPanel} from '../../features/referrals/claim-all.js';
@@ -45,10 +46,10 @@ export function createRewardIdentityController(appState) {
     progress.start();
     // One click pays every ready X reward of this token in a single payout.
     try {
-      status.textContent='Claiming your X rewards. The app pays the network fee…';
+      status.textContent='Claiming your X rewards. Approve the claim in your wallet; it pays the network fee…';
       const proof=await claimXRewardsBatch({session,mint,
         ensureSession:s=>appState.walletSignIn.ensure(s,{interactive:true}),assertCurrent:s=>appState.assertWalletSessionCurrent(s),
-        request:(...args)=>appState.apiRequest(...args),
+        request:walletPayingRequest(appState,session),
         onStep:id=>progress.step(id),
         onVerifying:(_,check,total)=>{progress.note(`Still verifying every reward of this token on-chain (check ${check} of ${total}). This can take a minute.`);
           status.textContent='Verifying every reward of this token on-chain before paying. This can take a minute…';}});

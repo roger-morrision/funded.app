@@ -18,6 +18,7 @@ import { withFundingProofDeadline } from '../v3-funding-proof-deadline.mjs';
 import { ensureJournaledClaimAutomation, boundedClaimWork } from '../v3-claim-automation.mjs';
 import { allowedAuthOrigin } from '../x-auth.mjs';
 import { batchWithdrawalId } from '../v3-batch-funding.mjs';
+import { verifyWalletPaidClaim, walletClaimExpiry, walletClaimRequest } from '../wallet-paid-claim.mjs';
 import { createClaimJobs } from '../v3-claim-jobs.mjs';
 
 const ROUTE = /^\/api\/tokens\/([^/]+)\/v3-(creator-wallet|referral)-claim-batch(?:\/([1-3]))?$/;
@@ -41,8 +42,9 @@ export function createV3RecipientBatchRoutes({ store, solanaCluster, solanaRpcUr
   loadFunding = loadFinalizedV3RewardFunding,
   submitTransaction = submitCreatorSettlement,
   retryState = creatorSettlementRetryState,
-  originAllowed = allowedAuthOrigin }) {
+  originAllowed = allowedAuthOrigin, body = async () => ({}) }) {
   const runClaimJob = createClaimJobs({ waitMs:jobWaitMs });
+  const claimBody = async req => { try { return req.claimBody ??= (await body(req)) || {}; } catch { return {}; } };
   const json = (res, ...args) => {
     if (res?.captured) { res.captured.value = { status:args[0], data:args[1] }; return true; }
     respond(res, ...args); return true;
@@ -236,11 +238,21 @@ export function createV3RecipientBatchRoutes({ store, solanaCluster, solanaRpcUr
         return json(res, 409, { error:'The payout recipient needs a funded Devnet wallet before this small SOL payout can satisfy account rent.',
           recipient:wallet, minimumTopUpLamports:String(BigInt(rentMinimum) - BigInt(balance)) });
     }
-    let latest;
-    try { latest = await claimRead(({ connection:read }) => read.getLatestBlockhash('finalized')); }
-    catch { return json(res, 503, { error:'A recent payout blockhash is unavailable. Retry shortly.', retryable:true }); }
-    const transaction = new Transaction({ feePayer:authority.publicKey, recentBlockhash:latest.blockhash })
-      .add(...(approval ? [approval.instruction, payout.instruction] : [payout.instruction]));
+    // The claimer's wallet (the X owner's receiving wallet for X funding) pays the network fee.
+    const instructions = approval ? [approval.instruction, payout.instruction] : [payout.instruction];
+    const input = req.internalInput || await claimBody(req);
+    if (!input?.walletSignedTransaction)
+      return json(res, ...await walletClaimRequest({ claimRead, wallet, instructions,
+        details:{ mint, kind, ...(level ? { level } : {}), collections:sources, amountLamports:String(total) } }));
+    let transaction, latest;
+    try {
+      transaction = verifyWalletPaidClaim({ signedTransaction:input.walletSignedTransaction, instructions, wallet, authority:authority.publicKey });
+      const expiry = await claimRead(({ connection:read }) => walletClaimExpiry(read, transaction.recentBlockhash));
+      if (expiry === null) return json(res, 409, { error:'The wallet approval expired. Claim again.', code:'WALLET_APPROVAL_EXPIRED' });
+      latest = { lastValidBlockHeight:expiry };
+    } catch (error) {
+      return json(res, error?.status || 503, error?.status ? { error:error.message } : { error:'A recent payout blockhash is unavailable. Retry shortly.', retryable:true });
+    }
     try { await claimWork(() => signTransaction(transaction, [authority], { mode:'partial' })); }
     catch { return json(res, 503, { error:'Payout signing did not finish. Retry this claim shortly.', retryable:true }); }
     const signature = bs58.encode(transaction.signature);

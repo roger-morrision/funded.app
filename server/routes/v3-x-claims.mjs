@@ -16,10 +16,12 @@ import {xBatchId} from '../v3-x-claim-batch.mjs';
 import {loadRowFunding} from '../v3-batch-funding.mjs';
 import {prepareXBatch} from '../v3-x-batch-prepare.mjs';
 import {createClaimJobs} from '../v3-claim-jobs.mjs';
+import {WALLET_SIGNATURE_STATUS} from '../wallet-paid-claim.mjs';
 
 const SIGNATURE = /^[1-9A-HJ-NP-Za-km-z]{64,88}$/;
 // Both the X identity and the receiving wallet must already be signed in.
-// A claim binds that wallet once; the app signs and funds the payout fees.
+// A claim binds that wallet once. The wallet signs and pays the network fee for moving the
+// reward into the vault; the app pays the scheduler's payment from the vault.
 export function createV3XClaimRoutes({ store, rewardStore, xSession,
   referralSession = async () => null, v3AuthorityKeypair, solanaCluster, solanaRpcUrl,
   respond, env = process.env, fundCreatorReward = null, fundXRewardsBatch = null,
@@ -29,8 +31,9 @@ export function createV3XClaimRoutes({ store, rewardStore, xSession,
   loadSettlement = loadFinalizedV3Settlement,
   loadFunding = loadFinalizedV3RewardFunding,
   verifyPolicy = verifyMintPolicyV3Account,
-  originAllowed = allowedAuthOrigin }) {
+  originAllowed = allowedAuthOrigin, body = async () => ({}) }) {
   const runClaimJob = createClaimJobs();
+  const claimBody = async req => { try { return req.claimBody ??= (await body(req)) || {}; } catch { return {}; } };
   // A capture target lets the combined claim run each collection's checks and read its result.
   const json = (res, ...args) => {
     if (res?.captured) { res.captured.value = { status:args[0], data:args[1] }; return true; }
@@ -93,12 +96,17 @@ export function createV3XClaimRoutes({ store, rewardStore, xSession,
     if (!(await chain.readiness()).constrainedPayouts)
       return json(res, 503, { error:'The approved V3 payout program is not verified.' });
     // Every unfunded reward shares one reward-vault transfer, whatever the backlog size.
+    // The receiving wallet signs (and pays the fee for) the transfer into the reward vault.
+    let signed = (await claimBody(req)).walletSignedTransaction;
     for (let round = 0; fundXRewardsBatch && round < 3; round++) {
       const rows = (await store.read()).v3CreatorRewardFunding || {};
       const unfunded = sources.filter(key => !rows[key]);
       const interrupted = Object.values(rows).some(row => row?.mint === mint && row.batch && row.status !== 'finalized');
       if (!interrupted && unfunded.length < 2) break;
-      const funded = await fundXRewardsBatch({ mint, xUserId:userId, wallet, expiresAt:walletSession.expiresAt, sources:unfunded });
+      const funded = await fundXRewardsBatch({ mint, xUserId:userId, wallet, expiresAt:walletSession.expiresAt, sources:unfunded,
+        walletSignedTransaction:interrupted ? undefined : signed });
+      if (!interrupted) signed = undefined;
+      if (funded.data?.status === WALLET_SIGNATURE_STATUS) return json(res, 202, { ...funded.data, wallet, step:'x-funding' });
       if (funded.status !== 200) return json(res, funded.status >= 400 ? funded.status : 503,
         { error:funded.data?.error || 'Reward funding is pending verification. Retry this claim shortly.', retryable:true });
     }
@@ -186,7 +194,10 @@ export function createV3XClaimRoutes({ store, rewardStore, xSession,
     if (!state.v3CreatorRewardFunding?.[claimKey] && !residualPlanHash && fundCreatorReward
       && String(state.launches?.[mint]?.xUserId) === String(session.user.id)
       && state.v3Settlements?.[collectionSignature]?.allocationPlan?.status === 'allocated-not-funded') {
-      const funded = await fundCreatorReward({ mint, collectionSignature });
+      // The receiving wallet signs (and pays the fee for) the transfer into the reward vault.
+      const funded = await fundCreatorReward({ mint, collectionSignature, feePayer:wallet,
+        walletSignedTransaction:(await claimBody(req)).walletSignedTransaction });
+      if (funded.data?.status === WALLET_SIGNATURE_STATUS) return json(res, 202, { ...funded.data, wallet, step:'x-funding' });
       if (funded.status !== 200) return json(res, funded.status >= 400 ? funded.status : 503,
         { error:funded.data?.error || 'Reward funding is pending verification. Retry this claim shortly.', retryable:true });
       state = await store.read();

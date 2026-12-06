@@ -59,12 +59,12 @@ export async function claimPairedCoin({session,mint,kind,ensureSession,assertCur
 }
 
 // Claims every pair-token coin of a kind (or one coin) in turn; returns per-token paid totals.
-export async function claimAllPaired({session,kind,load,mint=null,ensureSession,assertCurrent,request}) {
+export async function claimAllPaired({session,kind,load,mint=null,ensureSession,assertCurrent,request,together=null}) {
   const paidBySymbol=new Map();
-  const outcome=await claimAllGroups({load:async()=>pairedCoins(await load(),kind).filter(coin=>coin.claimable>0n&&(!mint||coin.mint===mint))
+  const outcome=await claimAllGroups({together,load:async()=>pairedCoins(await load(),kind).filter(coin=>coin.claimable>0n&&(!mint||coin.mint===mint))
     .map(coin=>({key:coin.mint,mint:coin.mint,amountLamports:0n,coin})),
-  claimGroup:async group=>{
-    const proof=await claimPairedCoin({session,mint:group.mint,kind,ensureSession,assertCurrent,request});
+  claimGroup:async(group,wrap)=>{
+    const proof=await claimPairedCoin({session,mint:group.mint,kind,ensureSession,assertCurrent,request:wrap?wrap(request):request});
     if(proof.status==='verification-pending')return 'pending';
     const prior=paidBySymbol.get(group.coin.symbol)||{amount:0n,format:group.coin.format};
     prior.amount+=BigInt(proof.amountUnits||0);paidBySymbol.set(group.coin.symbol,prior);

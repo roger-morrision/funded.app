@@ -6,6 +6,7 @@ import { formatReferralLamports, readReferralHistory } from '../../../referral-a
 import {claimReferralReward} from '../../features/referrals/claim-reward.js';
 import {claimReferralsEverywhere, renderReferralEarnings, summarizeReferralEarnings} from '../../features/referrals/claim-all.js';
 import {loadPairedClaims, pairedCoins} from '../../features/shared/paired-claims.js';
+import {walletPayingRequest} from '../../features/shared/wallet-claim.js';
 import { readReferralAttribution, writeReferralAttribution, clearReferralAttribution } from '../../features/referrals/attribution-storage.js';
 // Dependencies and mutable application state are read live through appState.
 export function createReferralsController(appState) {
@@ -315,7 +316,7 @@ function updateReferralStatus(state){
           try{
             button.textContent='Claiming reward…';
             const proof=await claimReferralReward({session,claim,ensureSession:s=>appState.walletSignIn.ensure(s),
-              assertCurrent:s=>appState.assertWalletSessionCurrent(s),request:(...args)=>appState.apiRequest(...args)});
+              assertCurrent:s=>appState.assertWalletSessionCurrent(s),request:walletPayingRequest(appState,session)});
             claim.status=proof.status==='finalized'?'paid':'verification-pending';claim.payoutSignature=proof.signature;
             appState.showToast(proof.status==='finalized'?'Referral reward paid.':'Referral payment is pending verification. Check this claim again.');
             await refreshReferralClaims();

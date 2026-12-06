@@ -34,9 +34,14 @@ export async function loadFinalizedV3RewardFunding({ connection, signature, prog
     const keys = [...staticKeys, ...(transaction.meta.loadedAddresses?.writable || []).map(address),
       ...(transaction.meta.loadedAddresses?.readonly || []).map(address)];
     const signers = staticKeys.slice(0, message.header?.numRequiredSignatures || 0);
-    if (!signers.includes(new PublicKey(authority).toBase58())) return null;
-    const automatic=!signers.includes(new PublicKey(creator).toBase58());
-    if(automatic&&(!protectedPolicy||signers.length!==1))return null;
+    const authorityKey = new PublicKey(authority).toBase58();
+    if (!signers.includes(authorityKey)) return null;
+    // A claim the claimer's wallet paid for has exactly two signers: that wallet as fee payer
+    // and the authority. Its payout is the same automatic payout as an app-paid one.
+    const walletPaid = staticKeys[0] !== authorityKey;
+    if (walletPaid && (!protectedPolicy || signers.length !== 2)) return null;
+    const automatic=walletPaid||!signers.includes(new PublicKey(creator).toBase58());
+    if(!walletPaid&&automatic&&(!protectedPolicy||signers.length!==1))return null;
     const expected = protectedPolicy
       ? buildV3PolicyDisbursement({ programId, mint, authority, creator,
         withdrawalId, category, beneficiary, amount, holderAmount, recipient,split,auto:automatic })
@@ -67,13 +72,16 @@ export async function loadFinalizedV3RewardFunding({ connection, signature, prog
     const before = transaction.meta.preBalances;
     const after = transaction.meta.postBalances;
     const lamports = BigInt(amount);
+    // A recipient that paid the network fee receives the payout less that fee.
+    const recipientFee = walletPaid && recipientIndex === 0 ? BigInt(transaction.meta.fee ?? -1) : 0n;
+    if (recipientFee < 0n) return null;
     if (vaultIndex < 0 || recipientIndex < 0 || vaultIndex === recipientIndex
       || !Array.isArray(before) || !Array.isArray(after)
       || before.length !== keys.length || after.length !== keys.length
       || ![before[vaultIndex], after[vaultIndex], before[recipientIndex], after[recipientIndex]]
         .every(Number.isSafeInteger)
       || BigInt(before[vaultIndex]) - BigInt(after[vaultIndex]) !== lamports
-      || BigInt(after[recipientIndex]) - BigInt(before[recipientIndex]) !== lamports) return null;
+      || BigInt(after[recipientIndex]) - BigInt(before[recipientIndex]) !== lamports - recipientFee) return null;
     const [withdrawal, policy, approvalRecord] = await Promise.all([
       verifyWithdrawal({ connection, programId, mint, withdrawalId, category, recipient, amount }),
       verifyPolicy({ connection, programId, mint, creator, initialAuthority, split }),
