@@ -8,7 +8,7 @@ import { createTradeWakePoll } from './trade-wake-poll.mjs';
 import {runFeeCollectorLoop,collectFeeCandidates,feeCollectionIntervalMs} from './fee-collector-loop.mjs';
 
 const heartbeat = join(tmpdir(),'funded-fee-collector-status.json');
-const intervalMs = Math.max(60_000, Number(process.env.FUNDED_FEE_COLLECTION_TICK_MS || 300_000));
+const intervalMs = Math.max(60_000, Number(process.env.FUNDED_FEE_COLLECTION_TICK_MS || 60_000));
 const api = String(process.env.FUNDED_FEE_COLLECTION_API || 'http://app:8787').replace(/\/$/, '');
 
 if (process.argv.includes('--check')) {
