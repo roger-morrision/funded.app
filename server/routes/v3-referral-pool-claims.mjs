@@ -32,7 +32,7 @@ export function createV3ReferralPoolClaimRoutes({store,referralSession,referralP
       throw new Error('Referral pool claim changed during reconciliation.');
     return{status:'paid',payoutSignature:transfer.signature,paidAt:new Date(now()).toISOString()};
   });
-  const result=(claim,state)=>({claim,balance:referralPoolBalance(state,claim.wallet,{env,now:now()})});
+  const result=(claim,state)=>({claim,balance:referralPoolBalance(state,claim.wallet)});
 
   return async function handleV3ReferralPoolClaims(req,res,url){
     if(req.method!=='POST'||url.pathname!=='/api/referral-pool/claim')return false;
@@ -68,7 +68,7 @@ export function createV3ReferralPoolClaimRoutes({store,referralSession,referralP
         ?{status:'released',releasedAt:new Date(now()).toISOString(),reason:'stale-unsigned'}:{});
       state=await store.read();
     }
-    const balance=referralPoolBalance(state,wallet,{env,now:now()});
+    const balance=referralPoolBalance(state,wallet);
     const pick=selectReferralPoolClaim(balance,maxLamports());
     if(pick.amountLamports<=0n)return json(res,409,{error:BigInt(balance.claimableLamports)>0n
       ?'A single referral reward exceeds the per-claim limit. Contact support.':'No unclaimed referral rewards.',balance});
@@ -81,7 +81,7 @@ export function createV3ReferralPoolClaimRoutes({store,referralSession,referralP
       return json(res,503,{error:'The referral pool is waiting for its next sweep. Your balance is unchanged; try again shortly.',retryable:true});
     const claim=await store.update(current=>{
       if(referralPoolClaimFor(current,wallet))return null;
-      const fresh=referralPoolBalance(current,wallet,{env,now:now()});
+      const fresh=referralPoolBalance(current,wallet);
       const claimable=new Set(fresh.rows.filter(row=>row.status==='claimable').map(row=>row.key));
       if(pick.entries.some(key=>!claimable.has(key)))return null;
       const created={id:`refpool_${randomUUID()}`,wallet,entries:pick.entries,amountLamports:String(pick.amountLamports),

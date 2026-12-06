@@ -65,11 +65,11 @@ export function createReferralActivityRoutes({ store, body, clientKey, walletKey
       const pool=referralPoolBalance(state,wallet);
       for(const row of pool.rows)claims.push({id:row.key,level:row.level,amountLamports:row.amountLamports,asset:'SOL',status:row.status,
         pooled:true,mint:row.mint,collectionSignature:row.collectionSignature,...(row.payoutSignature?{payoutSignature:row.payoutSignature}:{}),
-        ...(row.expiresAt?{expiresAt:row.expiresAt}:{})});
+        noExpiry:true});
       const effective=Date.parse(process.env.FUNDED_REFERRAL_EXPIRY_EFFECTIVE_AT||'');
       return json(res, 200, { wallet, claims,
         pool:{enabled:Boolean(referralPoolWallet()),claimableLamports:pool.claimableLamports,pendingLamports:pool.pendingLamports,
-          paidLamports:pool.paidLamports,expiredLamports:pool.expiredLamports,pendingSignature:pool.pendingClaim?.pendingSignature||null},
+          paidLamports:pool.paidLamports,pendingSignature:pool.pendingClaim?.pendingSignature||null},
         expiryEffectiveAt:Number.isFinite(effective)?new Date(effective).toISOString():null,
         status:claims.length ? 'v3-referral-payout-recorded' : 'v3-referral-payout-pending' });
     }

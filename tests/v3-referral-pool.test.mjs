@@ -57,16 +57,23 @@ test('only coins without an automation record, or with a pooled one, use the poo
   assert.equal(off.pooled,false);
 });
 
-test('pooled balances keep three levels per referrer and expire after 30 days', () => {
-  const balance=referralPoolBalance(pooledState(),referrer,{env:baseEnv});
+test('pooled balances keep three levels per referrer and keep adding up without expiry', () => {
+  const balance=referralPoolBalance(pooledState(),referrer);
   assert.equal(balance.claimableLamports,'500');
-  assert.equal(referralPoolBalance(pooledState(),other,{env:baseEnv}).claimableLamports,'50');
+  assert.equal(referralPoolBalance(pooledState(),other).claimableLamports,'50');
   // Level 3 has no referrer: it stays with the app and nobody can claim it.
   assert.equal(balance.rows.some(row=>row.level===3),false);
-  const old=new Date(Date.now()-40*86_400_000).toISOString();
-  const expired=referralPoolBalance(pooledState({recordedAt:old}),referrer,{env:{...baseEnv,FUNDED_REFERRAL_EXPIRY_EFFECTIVE_AT:'2020-01-01T00:00:00Z'}});
-  assert.equal(expired.claimableLamports,'0');
-  assert.equal(expired.expiredLamports,'500');
+  // Rewards a year old stay claimable even after the per-level 30-day rule took effect.
+  process.env.FUNDED_REFERRAL_EXPIRY_EFFECTIVE_AT='2020-01-01T00:00:00Z';
+  try{
+    const old=new Date(Date.now()-365*86_400_000).toISOString();
+    assert.equal(referralPoolBalance(pooledState({recordedAt:old}),referrer).claimableLamports,'500');
+  }finally{delete process.env.FUNDED_REFERRAL_EXPIRY_EFFECTIVE_AT;}
+  // A later fee collection adds to the same unclaimed balance.
+  const grown=pooledState();
+  grown.v3Settlements[sig(5)]={mint,referralUpline:[referrer]};
+  grown.v3ReferralPoolSweep1[sig(5)]=sweep(1000);
+  assert.equal(referralPoolBalance(grown,referrer).claimableLamports,'1500');
   assert.deepEqual(selectReferralPoolClaim(balance,250n).amountLamports,200n);
   assert.deepEqual(selectReferralPoolClaim(balance,10_000n).amountLamports,500n);
 });
@@ -118,7 +125,7 @@ test('a claim that never signed is released; a signed one is only reconciled', a
   const released=claimHarness({sendPayout:async()=>{throw Object.assign(new Error('Recipient needs rent.'),{safeToRetry:true});}});
   assert.equal((await released.claim()).status,409);
   assert.equal(Object.values(released.store.state[REFERRAL_POOL_CLAIMS])[0].status,'released');
-  assert.equal(referralPoolBalance(released.store.state,referrer,{env:baseEnv}).claimableLamports,'500');
+  assert.equal(referralPoolBalance(released.store.state,referrer).claimableLamports,'500');
 
   let reconciled=0;
   const pending=claimHarness({
@@ -127,7 +134,7 @@ test('a claim that never signed is released; a signed one is only reconciled', a
   const first=await pending.claim();
   assert.equal(first.status,202);
   assert.equal(first.data.signature,sig(8));
-  assert.equal(referralPoolBalance(pending.store.state,referrer,{env:baseEnv}).pendingLamports,'500');
+  assert.equal(referralPoolBalance(pending.store.state,referrer).pendingLamports,'500');
   const second=await pending.claim();
   assert.equal(second.status,200);
   assert.equal(reconciled,1);

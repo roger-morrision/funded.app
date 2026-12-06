@@ -1,11 +1,11 @@
 import {PublicKey} from '@solana/web3.js';
 import {deriveMintAutomationV3,verifyMintAutomationV3} from '../mint-automation-v3.js';
-import {referralEntitlementWindow} from './referral-entitlement-expiry.mjs';
 
 // Pooled referral rewards (Devnet). A coin whose immutable automation record names the
 // referral pool wallet in all three referral slots has its three referral vaults swept
 // to that wallet in batches. Entitlements stay three-level and are kept in the app ledger,
-// credited only from finalized sweeps; one claim pays a wallet's whole unclaimed balance.
+// credited only from finalized sweeps, never expire, and one claim pays a wallet's whole
+// unclaimed balance — the only transaction that ever pays a referrer.
 // Coins whose record already names their referrers keep the per-level claim path.
 export const REFERRAL_POOL_LEVELS=Object.freeze([1,2,3]);
 export const REFERRAL_POOL_MINTS='v3ReferralPoolMints';
@@ -47,16 +47,16 @@ export async function automationRecipients({connection,programId,mint,creator,po
 export const isPooledReferralMint=(state,mint)=>Boolean(state?.[REFERRAL_POOL_MINTS]?.[mint]);
 
 // Every finalized sweep becomes one entitlement row per collection and level. A level
-// without a referrer is retained by the app; earned rows expire 30 days after settlement.
-export function referralPoolEntries(state,{env=process.env,now=Date.now()}={}){
+// without a referrer is retained by the app. Earned rows never expire: they keep adding
+// to the referrer's balance until one claim pays it.
+export function referralPoolEntries(state){
   const rows=[];
   for(const level of REFERRAL_POOL_LEVELS){
     for(const [source,sweep] of Object.entries(state?.[referralPoolLedger(level)]||{})){
       if(sweep?.status!=='finalized'||sweep.balanceDeltaVerified!==true||!/^[1-9]\d*$/.test(String(sweep.amount||'')))continue;
       const recipient=state.v3Settlements?.[source]?.referralUpline?.[level-1]||null;
-      const window=referralEntitlementWindow({collection:state.collections?.[source],env,now});
       rows.push({key:`${source}:${level}`,collectionSignature:source,level,mint:sweep.mint,amountLamports:String(sweep.amount),
-        recipient,sweepSignature:sweep.signature,expiresAt:window.expiresAt,expired:window.expired});
+        recipient,sweepSignature:sweep.signature,recordedAt:state.collections?.[source]?.recordedAt||null});
     }
   }
   return rows.sort((a,b)=>a.key<b.key?-1:a.key>b.key?1:0);
@@ -67,27 +67,26 @@ export function referralPoolClaimFor(state,wallet){
     .find(claim=>claim?.wallet===wallet&&['executing','verification-pending'].includes(claim.status))||null;
 }
 
-export function referralPoolBalance(state,wallet,options={}){
+export function referralPoolBalance(state,wallet){
   const covered=new Map();
   for(const claim of Object.values(state?.[REFERRAL_POOL_CLAIMS]||{}))
     if(ACTIVE_CLAIM.has(claim?.status))for(const key of claim.entries||[])covered.set(key,claim);
-  const mine=referralPoolEntries(state,options).filter(row=>row.recipient===wallet);
+  const mine=referralPoolEntries(state).filter(row=>row.recipient===wallet);
   const rows=mine.map(row=>{
     const claim=covered.get(row.key);
-    return{...row,status:claim?.status==='paid'?'paid':claim?'verification-pending':row.expired?'expired':'claimable',
+    return{...row,status:claim?.status==='paid'?'paid':claim?'verification-pending':'claimable',
       ...(claim?{claimId:claim.id,payoutSignature:claim.pendingSignature||null}:{})};
   });
   const sum=status=>rows.filter(row=>row.status===status).reduce((total,row)=>total+BigInt(row.amountLamports),0n);
   return{wallet,rows,claimableLamports:String(sum('claimable')),paidLamports:String(sum('paid')),
-    pendingLamports:String(sum('verification-pending')),expiredLamports:String(sum('expired')),
-    pendingClaim:referralPoolClaimFor(state,wallet)};
+    pendingLamports:String(sum('verification-pending')),pendingClaim:referralPoolClaimFor(state,wallet)};
 }
 
-// Picks unclaimed rows soonest-expiring first up to the per-claim limit; the rest stay claimable.
+// Picks unclaimed rows oldest first up to the per-claim limit; the rest stay claimable.
 export function selectReferralPoolClaim(balance,maxLamports){
   const picked=[];let total=0n;
-  const due=row=>Date.parse(row.expiresAt||'')||Number.MAX_SAFE_INTEGER;
-  for(const row of balance.rows.filter(item=>item.status==='claimable').sort((a,b)=>due(a)-due(b)||(a.key<b.key?-1:1))){
+  const age=row=>Date.parse(row.recordedAt||'')||Number.MAX_SAFE_INTEGER;
+  for(const row of balance.rows.filter(item=>item.status==='claimable').sort((a,b)=>age(a)-age(b)||(a.key<b.key?-1:1))){
     const amount=BigInt(row.amountLamports);
     if(total+amount>maxLamports)continue;
     picked.push(row.key);total+=amount;

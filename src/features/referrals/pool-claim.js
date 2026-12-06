@@ -21,6 +21,9 @@ export function referralPoolRow({pool,format,onClaim}) {
   const label=document.createElement('strong');
   label.textContent=pending>0n?`Referral payout pending · ${format(pool.pendingLamports)} SOL`
     :`Unclaimed referral rewards · ${format(pool.claimableLamports)} SOL`;
+  const hint=document.createElement('small');
+  hint.textContent='New fee collections keep adding to this balance. It never expires and is paid only when you claim.';
+  label.append(document.createElement('br'),hint);
   const actions=document.createElement('div');actions.className='referral-receipt-actions';
   const button=document.createElement('button');button.type='button';button.className='primary-button';
   const idle=pending>0n?'Check pending payout':'Claim all referral rewards';
