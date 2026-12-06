@@ -23,3 +23,17 @@ test('unconfirmed or wrong-network admin boost responses cannot add badges',()=>
     assert.throws(()=>cache.remember(invalid,'mainnet-beta'));
   assert.deepEqual(cache.merge({},'mainnet-beta'),{});
 });
+test('a browser clock slightly behind the server still verifies the confirmed boost',()=>{
+  const serverNow=now+30_000;
+  const skewed={...receipt,startsAt:new Date(serverNow).toISOString(),expiresAt:new Date(serverNow+3600000).toISOString()};
+  skewed.active=activeBoosts([skewed],serverNow,'mainnet-beta')[mint];
+  const cache=createConfirmedBoosts({now:()=>now});
+  cache.remember(skewed,'mainnet-beta');
+  assert.equal(cache.merge({},'mainnet-beta')[mint].multiplier,10);
+});
+test('a boost starting far in the future is not accepted as confirmed',()=>{
+  const later=now+3_600_000;
+  const future={...receipt,startsAt:new Date(later).toISOString(),expiresAt:new Date(later+3600000).toISOString()};
+  future.active=activeBoosts([future],later,'mainnet-beta')[mint];
+  assert.throws(()=>createConfirmedBoosts({now:()=>now}).remember(future,'mainnet-beta'));
+});

@@ -5,7 +5,17 @@ import {activeBoostMultiplier, currentBoostSnapshot, boostPackage} from '../../.
 export function createConfirmedBoosts({now=Date.now,maxAgeMs=120_000}={}) {
   const recent=new Map();
   function remember(receipt,cluster) {
-    const active=currentBoostSnapshot({[receipt?.mint]:receipt?.active},now())[receipt?.mint];
+    // The server stamps startsAt with its own clock; a browser clock a little behind it
+    // would otherwise see the just-confirmed boost as "not started yet". Clamp starts to
+    // local now (bounded skew) so the server-confirmed total is kept.
+    const local=now(),skew=5*60_000;
+    const raw=receipt?.active&&Array.isArray(receipt.active.packages)
+      ? {...receipt.active,packages:receipt.active.packages.map(row=>{
+        const start=Date.parse(row?.startsAt);
+        return Number.isFinite(start)&&start>local&&start-local<=skew?{...row,startsAt:new Date(local).toISOString()}:row;
+      })}
+      : receipt?.active;
+    const active=currentBoostSnapshot({[receipt?.mint]:raw},local)[receipt?.mint];
     if(receipt?.cluster!==cluster || receipt?.status!=='finalized' || receipt?.adminBoost!==true
       || !/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(receipt?.mint||'')
       || !/^[1-9A-HJ-NP-Za-km-z]{64,88}$/.test(receipt?.signature||'')

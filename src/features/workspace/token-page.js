@@ -78,6 +78,9 @@ export function tokenPage() {
     const aboutPanel=node('div','coin-profile-panel');
     const tagline=node('p','coin-profile-tagline');tagline.id='coin-profile-tagline';tagline.hidden=true;
     aboutPanel.append(tagline,description);
+    // Fee allocation (Creator · Holders · X account) belongs with the token's About text.
+    const feeRoute=$('#coin-fee-route',root);
+    if(feeRoute)aboutPanel.append(feeRoute);
     const factRibbon=$('.coin-fact-ribbon',hero);
     if(factRibbon)aboutPanel.append(factRibbon);
     // Second half of the About tab: where the creator fees go for this token.

@@ -14,6 +14,13 @@ async function optionalLookup(promise,ms){
   finally{clearTimeout(timer);}
 }
 
+// A slow or empty first read (cold RPC, quote not indexed yet) gets one more try
+// before the post is left as plain chat.
+async function retriedLookup(read,ms,failed=value=>value==null){
+  const first=await optionalLookup(read(),ms);
+  return failed(first)?(await optionalLookup(read(),ms))??first:first;
+}
+
 function tokenChatPublicMessage(message) {
   return {
     likeCount: Array.isArray(message.likes) ? message.likes.length : 0,
@@ -46,7 +53,7 @@ function verifyTokenChatSignature(statement, signatureValue, publicKey) {
 export function createTokenChatRoutes({
   body, walletKey, store, clientKey, tokenChatSessions, referralSession, requireAuthorized,
   respond, readMarketCaps = null, readHolderShare = null, readCalloutFeed = null, readTradeMetrics = null,
-  optionalLookupTimeoutMs = 2000,
+  optionalLookupTimeoutMs = 4000,
 }) {
 
   const json = (...args) => { respond(...args); return true; };
@@ -160,10 +167,10 @@ export function createTokenChatRoutes({
         let callout = null, calloutStatus = 'holdings-unavailable';
         // Authenticated posts become calls only from a current server-read holding.
         // Unknown/zero holdings, unavailable quotes and call limits still allow chat.
-        const holding = readHolderShare ? await optionalLookup(readHolderShare(author, mint),optionalLookupTimeoutMs) : null;
+        const holding = readHolderShare ? await retriedLookup(()=>readHolderShare(author, mint),optionalLookupTimeoutMs) : null;
         if(Number.isFinite(holding)&&holding===0)calloutStatus='not-holder';
         if (Number.isFinite(holding) && holding > 0 && readMarketCaps && store.updateCallouts) {
-          const checked = await optionalLookup(recordCallout({ store, readMarketCaps, readHolderShare: async () => holding, mint, author }),optionalLookupTimeoutMs)
+          const checked = await retriedLookup(()=>recordCallout({ store, readMarketCaps, readHolderShare: async () => holding, mint, author }),optionalLookupTimeoutMs,row=>!row||(row.error&&row.status===503))
             || {error:true,status:503};
           calloutStatus=checked.error?(checked.status===429?'repeat-call':'market-unavailable'):'rate-limited';
           if (!checked.error && await store.chargeRpcRate(`callout-wallet:${author}`, 1, 10, Math.floor(Date.now() / 3_600_000) * 3_600_000)) {
