@@ -6,6 +6,7 @@ Start with the [all-page product guide](product-guide.md) for current features, 
 
 - [richpad.fun / $RICH branding and domain cutover](richpad-brand-migration.md)
 
+- [Deploying to funded.vip (Devnet)](funded-vip-devnet-deploy.md)
 - [Devnet admin workspace](admin-devnet.md)
 - [App service fees](app-service-fees.md)
 - [Architecture and safety baseline](architecture.md)

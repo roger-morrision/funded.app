@@ -25,6 +25,10 @@ trading, paid listings, boosts, calls, chat and referrals work). Devnet runs onl
   They target richpad.fun; set `REVIEW_BASE_URL` (or use `node scripts/review/with-server.mjs …`)
   for local build. Prefer these text checks over screenshots.
 
+## funded.vip (Devnet test site)
+- Deploying there (same server, project `funded-vip-devnet`) is a separate procedure: `docs/funded-vip-devnet-deploy.md`.
+  Never touch the `richpad-*` Mainnet containers; always start from the running compose tip.
+
 ## Deploy (only when the user says so)
 - Follow `docs/mainnet-nonprogram-site-release.md`. Build exact committed source,
   compare fresh current and candidate inventories, and review resolved Compose diff.
