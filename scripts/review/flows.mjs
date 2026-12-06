@@ -1,8 +1,10 @@
 // Interactive flow checks without a wallet (npm run review:flows; REVIEW_BASE_URL picks the site).
 // script errors or failed API reads that happened during the step.
 import { chromium } from '@playwright/test';
+import { reviewCoin, symbolPattern } from './target-coin.mjs';
 const BASE = process.env.REVIEW_BASE_URL || 'https://richpad.fun';
-const MINT = '85RhcSEMy15SNhFLmSArNm7udPKXVagVgsq4YmSopump';
+const { mint: MINT, symbol: SYMBOL } = await reviewCoin(BASE);
+console.log(`review coin: $${SYMBOL} ${MINT}`);
 const browser = await chromium.launch();
 const results = [];
 const record = row => { results.push(row); console.log(row); };
@@ -26,14 +28,14 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
     await go('/');
     await page.getByRole('button', { name: 'Search launches' }).click({ timeout: 3000 });
     await page.waitForTimeout(500);
-    await page.keyboard.type('bill'); await page.waitForTimeout(2500);
-    const hit = await page.locator('dialog[open] :is(a, button, li):visible, [role="dialog"] :is(a, button, li):visible', { hasText: /\$bill/i }).count();
-    if (!hit) throw new Error('no result containing "bill"'); return `${hit} result(s)`;
+    await page.keyboard.type(SYMBOL.toLowerCase()); await page.waitForTimeout(2500);
+    const hit = await page.locator('dialog[open] :is(a, button, li):visible, [role="dialog"] :is(a, button, li):visible', { hasText: symbolPattern(`$${SYMBOL}`) }).count();
+    if (!hit) throw new Error(`no result containing "${SYMBOL}"`); return `${hit} result(s)`;
   });
   await step('Explore search filters cards', async () => {
     await go('/#explore');
     const before = await page.locator('#explore .token-card-shell:visible, #explore article:visible').count();
-    await page.locator('#explore input[type="search"]').first().fill('FLC'); await page.waitForTimeout(2000);
+    await page.locator('#explore input[type="search"]').first().fill(SYMBOL); await page.waitForTimeout(2000);
     const after = await page.locator('#explore .token-card-shell:visible, #explore article:visible').count();
     if (!(after > 0 && after < before)) throw new Error(`cards ${before} -> ${after}`); return `${before} -> ${after} cards`;
   });

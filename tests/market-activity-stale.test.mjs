@@ -36,6 +36,23 @@ test('a rate-limited refresh with no usable earlier scan still reports 429', asy
   assert.equal((await request(persisted(25 * 60 * 60_000))).status, 429);
 });
 
+test('an older confirmed scan is answered at once while a slow new scan runs', async () => {
+  let finish;
+  const sent = [];
+  const handle = createTokenMarketRoutes({ route, solanaCluster: 'devnet', solanaRpcUrl: 'http://127.0.0.1:1', env: {},
+    respond: (_res, status, data) => sent.push({ status, data }),
+    readMarketActivity: () => new Promise(resolve => { finish = resolve; }),
+    makeMarketConnection: () => ({ getGenesisHash: async () => 'EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG' }),
+    store: { readMarketActivity: async () => persisted(10 * 60_000), writeMarketActivity: async () => {}, chargeRpcRate: async () => true },
+    clientKey: () => 'client' });
+  const answered = handle({ method: 'GET', socket: {}, headers: {} }, {}, new URL(`https://x.test/api/tokens/${MINT}/market-activity`), 'id');
+  const result = await Promise.race([answered.then(() => 'answered'), new Promise(resolve => setTimeout(() => resolve('waited'), 500))]);
+  assert.equal(result, 'answered', 'the visitor does not wait for the queued scan');
+  assert.equal(sent[0].status, 200);
+  assert.equal(sent[0].data.stale, true);
+  finish?.({ ...persisted(0), coverage: 'complete' });
+});
+
 test('a current scan is served as is, without the stale marker', async () => {
   const reply = await request(persisted(5_000));
   assert.equal(reply.status, 200);

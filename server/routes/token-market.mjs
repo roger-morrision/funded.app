@@ -211,6 +211,9 @@ export function createTokenMarketRoutes({
       const staleReply = () => lastKnown ? json(res, 200, { ...lastKnown.data, coverage:'partial', stale:true }) : null;
       const pending = startMarketScan(address, mint, req);
       if (!pending) return staleReply() || json(res, 429, { error:'Market activity refresh is busy; retry shortly.' });
+      // Scans queue four at a time, so a page that opens many coins could wait half a minute
+      // for one. The older confirmed scan is shown at once while the new one replaces it.
+      if (lastKnown) { pending.catch(() => {}); return staleReply(); }
       try {
         const result = await pending;
         if (result.status === 429) return staleReply() || json(res, result.status, result.data);
