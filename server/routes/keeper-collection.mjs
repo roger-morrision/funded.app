@@ -89,7 +89,7 @@ export function createKeeperCollectionRoutes({
         pendingV3Collections:Object.values(state.collections||{}).filter(row=>row.scope==='per-mint-v3'
           &&row.cluster==='devnet'&&row.status==='verification-pending'&&row.signature&&row.mint
           &&launches.some(launch=>launch.mint===row.mint)).map(row=>({mint:row.mint,signature:row.signature})),
-        pendingV3Disbursements:env.FUNDED_V3_AUTO_DISBURSEMENT_ENABLED==='true'?batchedAutomaticV3Actions(state,'devnet',env):[],
+        pendingV3Disbursements:env.FUNDED_V3_AUTO_DISBURSEMENT_ENABLED==='true'?batchedAutomaticV3Actions(state):[],
         minimumCollectionLamports:'10000000', mints:launches.map(row => ({ mint:row.mint,
         scope:row.pumpFeeRoute.scope, collectionStatus:pausedMints.has(row.mint) ? 'collection-paused' : pendingV3Settlements.some(source=>source.mint===row.mint)
           ? env.FUNDED_V3_AUTO_SETTLEMENT_ENABLED === 'true' ? 'awaiting-automatic-settlement'

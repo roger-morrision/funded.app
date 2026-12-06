@@ -5,7 +5,6 @@ import { createV3RecipientBatchRoutes } from './v3-recipient-batch-claims.mjs';
 import { createV3CategoryBatchRoutes } from './v3-category-batch-disbursement.mjs';
 import { createV3BuybackRoutes } from './v3-buyback.mjs';
 import {createTradeFinancialWakeRoutes} from './trade-financial-wakeup.mjs';
-import {createV3ReferralPoolClaimRoutes} from './v3-referral-pool-claims.mjs';
 
 const retiredV2Path = path => path === '/api/settlements/claims'
   || path === '/api/payout-obligations/sol'
@@ -49,13 +48,12 @@ export function createV3Routes(dependencies) {
   const categoryBatch = createV3CategoryBatchRoutes(dependencies);
   const buyback = createV3BuybackRoutes(dependencies);
   const tradeWake=createTradeFinancialWakeRoutes(dependencies);
-  const referralPool=createV3ReferralPoolClaimRoutes(dependencies);
   return async (req, res, url) => {
     if (['GET', 'POST'].includes(req.method) && retiredV2Path(url.pathname)) {
       dependencies.respond(res, 410, { error:'The V2 fee route is retired. This action requires a verified V3 launch and payout path.' });
       return true;
     }
     return await tradeWake(req,res,url) || await settlement(req, res, url) || await recipientBatch(req, res, url) || await categoryBatch(req, res, url) || await rewardFunding(req, res, url)
-      || await xClaims(req, res, url) || await buyback(req, res, url) || await referralPool(req, res, url);
+      || await xClaims(req, res, url) || await buyback(req, res, url);
   };
 }

@@ -19,7 +19,6 @@ import {signTransaction} from '../transaction-signing.mjs';
 import {withFundingProofDeadline} from '../v3-funding-proof-deadline.mjs';
 import {batchWithdrawalId,MAX_RECIPIENT_BATCH} from '../v3-batch-funding.mjs';
 import {enrollHolderPools} from '../v3-holder-enrollment.mjs';
-import {automationRecipients,referralPoolLedger,referralPoolWallet,REFERRAL_POOL_LEVELS} from '../v3-referral-pool.mjs';
 
 // Automatic category payouts for one token: every unfunded settlement of a
 // category goes out in one disbursement instead of one transaction per fee
@@ -29,14 +28,9 @@ import {automationRecipients,referralPoolLedger,referralPoolWallet,REFERRAL_POOL
 const KINDS={
   'holder-reward-funding':{kind:'holder-reward',ledger:'v3HolderRewardFunding',category:0,beneficiary:1,flag:'FUNDED_V3_CREATOR_REWARD_FUNDING_ENABLED'},
   'community-funding':{kind:'community',ledger:'v3CommunityFunding',category:5,beneficiary:7,flag:'FUNDED_V3_COMMUNITY_FUNDING_ENABLED'},
-  'operations-payout':{kind:'operations',ledger:'v3OperationsPayout',category:1,beneficiary:3,flag:'FUNDED_V3_OPERATIONS_PAYOUT_ENABLED'},
-  // Pooled referral coins: each referral vault is swept to the pool wallet; the app ledger owes the referrers.
-  ...Object.fromEntries(REFERRAL_POOL_LEVELS.map(level=>[`referral-pool-${level}`,{kind:'referral-pool',level,
-    ledger:referralPoolLedger(level),category:level+1,beneficiary:level+3,flag:'FUNDED_V3_REFERRAL_POOL_ENABLED'}]))};
-const share=(spec,plan)=>spec.kind==='holder-reward'?plan.creatorDirected?.holderLamports
-  :spec.kind==='community'?plan.protocol?.communityLamports
-  :spec.kind==='referral-pool'?plan.protocol?.referralLamports?.[spec.level-1]:plan.protocol?.operationsLamports;
-const protocolPayout=kind=>kind==='operations'||kind==='referral-pool';
+  'operations-payout':{kind:'operations',ledger:'v3OperationsPayout',category:1,beneficiary:3,flag:'FUNDED_V3_OPERATIONS_PAYOUT_ENABLED'}};
+const share=(kind,plan)=>kind==='holder-reward'?plan.creatorDirected?.holderLamports
+  :kind==='community'?plan.protocol?.communityLamports:plan.protocol?.operationsLamports;
 
 export function createV3CategoryBatchRoutes({body,store,solanaCluster,solanaRpcUrl,v3AuthorityKeypair,rewardStore,
   requireAuthorized=()=>false,respond,env=process.env,
@@ -78,11 +72,6 @@ export function createV3CategoryBatchRoutes({body,store,solanaCluster,solanaRpcU
     if(kind==='operations'){
       try{operationsRecipient=new PublicKey(env.FUNDED_V3_OPERATIONS_RECIPIENT);}
       catch{return json(res,503,{error:'The approved Devnet operations recipient is not configured.'});}
-    }
-    if(kind==='referral-pool'){
-      const pool=referralPoolWallet(env,solanaCluster);
-      if(!pool)return json(res,503,{error:'The referral pool wallet is not configured.'});
-      operationsRecipient=new PublicKey(pool);
     }
     const connection=connectionFactory(solanaRpcUrl);
     const chain=rewardChainFactory({connection,programId,authority,cluster:solanaCluster,expectedProgramDataSha256:approvedHash});
@@ -142,15 +131,13 @@ export function createV3CategoryBatchRoutes({body,store,solanaCluster,solanaRpcU
       if(settled?.mint!==mint||settled.status!=='finalized'||plan?.status!=='allocated-not-funded'||collection?.mint!==mint
         ||collection.status!=='collected'||collection.onchainVerified!==true||(!openBatch&&state[ledger]?.[source]))continue;
       if(kind==='holder-reward'&&holderShareFundedByCombinedRecord(state,source,plan.creatorDirected))continue;
-      const amount=share(spec,plan);
+      const amount=share(kind,plan);
       if(/^[1-9]\d*$/.test(String(amount||'')))payable.set(source,String(amount));
     }
     const sources=[...payable.keys()].sort();
     if(openBatch&&sources.join()!==openBatch.sources.map(item=>item.source).join())
       return json(res,409,{error:'A saved combined payout no longer matches its collections. Contact support before retrying.'});
-    // Referral pool sweeps have no single-collection route, so one collection is a valid batch.
-    if(sources.length<(kind==='referral-pool'?1:2))return json(res,409,{error:kind==='referral-pool'
-      ?'No unswept referral allocation remains for this coin and level.':'Fewer than two unfunded collections remain; the single-collection payout handles them.'});
+    if(sources.length<2)return json(res,409,{error:'Fewer than two unfunded collections remain; the single-collection payout handles them.'});
     let verified;
     try{
       const completed=await withFundingProofDeadline({connectionFactory,url:solanaRpcUrl,store,timeoutMs:proofTimeoutMs},
@@ -180,22 +167,19 @@ export function createV3CategoryBatchRoutes({body,store,solanaCluster,solanaRpcU
     state=verified.current;
     const members=sources.map(source=>({source,amount:payable.get(source),settlementSignature:state.v3Settlements[source].settlementSignature}));
     const total=members.reduce((sum,item)=>sum+BigInt(item.amount),0n);
-    const batch=openBatch||{withdrawalId:batchWithdrawalId(spec.level?`${kind}-${spec.level}`:kind,members.map(item=>item.settlementSignature)).toString('hex'),
+    const batch=openBatch||{withdrawalId:batchWithdrawalId(kind,members.map(item=>item.settlementSignature)).toString('hex'),
       totalAmount:String(total),sources:members.map(({source,amount})=>({source,amount}))};
     if(String(total)!==batch.totalAmount)return json(res,409,{error:'The combined payout amount changed. Refresh and retry.'});
     const firstSettled=state.v3Settlements[sources[0]];
-    const automationInput={programId,mint,creator:launch.creatorWallet,
-      policy:(launch.pumpFeeRoute.protocolSplit?.agencyPercent!==undefined?deriveAgencyPolicyV3:deriveMintPolicyV3)(programId,mint).address};
-    const chosen=await automationRecipients({connection,...automationInput,upline:firstSettled.referralUpline,env,cluster:solanaCluster,store});
-    if(kind==='referral-pool'&&!chosen.pooled)
-      return json(res,409,{error:'This coin pays referrers per level; its referral vaults are not pooled.'});
-    await ensureAutomation({connection,authority,...automationInput,recipients:chosen.recipients});
+    await ensureAutomation({connection,authority,programId,mint,creator:launch.creatorWallet,
+      policy:(launch.pumpFeeRoute.protocolSplit?.agencyPercent!==undefined?deriveAgencyPolicyV3:deriveMintPolicyV3)(programId,mint).address,
+      recipients:[env.FUNDED_V3_OPERATIONS_RECIPIENT,...[0,1,2].map(index=>firstSettled.referralUpline?.[index]||PublicKey.default)]});
     const payoutInput={programId,mint,authority:authority.publicKey,creator:launch.creatorWallet,
       withdrawalId:Buffer.from(batch.withdrawalId,'hex'),category,amount:total,recipient,split:launch.pumpFeeRoute.protocolSplit,auto:true};
     const holderAmount=kind==='holder-reward'?total:0n;
     const payout=buildV3PolicyDisbursement({...payoutInput,beneficiary,holderAmount});
-    const approval=protocolPayout(kind)?buildV3PolicyApproval({...payoutInput,beneficiary}):null;
-    if(protocolPayout(kind)){
+    const approval=kind==='operations'?buildV3PolicyApproval({...payoutInput,beneficiary}):null;
+    if(kind==='operations'){
       const[balance,rentMinimum]=await Promise.all([connection.getBalance(recipient,'finalized'),connection.getMinimumBalanceForRentExemption(0,'finalized')]);
       if(BigInt(balance)+total<BigInt(rentMinimum))
         return json(res,409,{error:'The payout recipient needs a funded Devnet wallet before this small SOL payout can satisfy account rent.',

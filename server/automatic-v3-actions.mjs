@@ -1,7 +1,6 @@
 import {requireSolanaCluster} from '../solana-network.js';
 import {holderShareFundedByCombinedRecord} from './v3-reward-funding-records.mjs';
-import {isPooledReferralMint,referralPoolLedger,REFERRAL_POOL_LEVELS} from './v3-referral-pool.mjs';
-export function automaticV3Actions(state,cluster='devnet',env=process.env) {
+export function automaticV3Actions(state,cluster='devnet') {
   requireSolanaCluster(cluster);
   const actions=[];
   for(const [source,settled] of Object.entries(state.v3Settlements||{})){
@@ -12,10 +11,7 @@ export function automaticV3Actions(state,cluster='devnet',env=process.env) {
     // owner claims, so a settlement never creates an X reward transaction itself.
     const rows=[['holder-reward-funding','v3HolderRewardFunding',plan.creatorDirected?.holderLamports],
       ['community-funding','v3CommunityFunding',plan.protocol?.communityLamports],
-      ['operations-payout','v3OperationsPayout',plan.protocol?.operationsLamports],
-      // Pooled referral coins sweep each referral vault to the pool wallet; others keep per-level claims.
-      ...(env.FUNDED_V3_REFERRAL_POOL_ENABLED==='true'&&isPooledReferralMint(state,settled.mint)?REFERRAL_POOL_LEVELS.map(level=>
-        [`referral-pool-${level}`,referralPoolLedger(level),plan.protocol?.referralLamports?.[level-1]]):[])];
+      ['operations-payout','v3OperationsPayout',plan.protocol?.operationsLamports]];
     for(const [action,ledger,amount,level] of rows){
       const key=level?`${source}:${level}`:source;
       // A signed transfer that is still unverified is re-requested so its recovery path can finalize it;

@@ -4,8 +4,6 @@ import { allowedAuthOrigin } from '../x-auth.mjs';
 import { validateInput } from '../http-policy.mjs';
 import {v3ReferralEntitlement} from '../v3-referral-entitlement.mjs';
 import {referralRows} from '../referral-rows.mjs';
-import {referralEntitlementWindow} from '../referral-entitlement-expiry.mjs';
-import {isPooledReferralMint,referralPoolBalance,referralPoolWallet} from '../v3-referral-pool.mjs';
 
 function referralNetworkForWallet(state, wallet) {
   return resolveReferralNetwork(wallet, state.referrals.attributions, 3);
@@ -49,28 +47,22 @@ export function createReferralActivityRoutes({ store, body, clientKey, walletKey
           mint:row.mint, collectionSignature:row.collectionSignature }));
       for(const [source,settlement] of Object.entries(state.v3Settlements||{})){
         const launch=state.launches?.[settlement.mint];
-        if(settlement.status!=='finalized'||!launch?.onchainVerified||launch.cluster!=='devnet'||isPooledReferralMint(state,settlement.mint)
+        if(settlement.status!=='finalized'||!launch?.onchainVerified||launch.cluster!=='devnet'
           ||launch.pumpFeeRoute?.scope!=='per-mint-v3'||settlement.allocationPlan?.status!=='allocated-not-funded')continue;
         for(let level=1;level<=3;level++){
           let entitlement;try{entitlement=v3ReferralEntitlement({settlement,plan:settlement.allocationPlan,level});}catch{continue;}
           if(entitlement?.recipient!==wallet||claims.some(row=>row.id===`${source}:${level}`))continue;
           const saved=state.v3ReferralPayouts?.[`${source}:${level}`];
-          const window=referralEntitlementWindow({collection:state.collections?.[source]});
+          // Unclaimed rewards never expire: each new fee collection adds to the coin's claimable balance.
           claims.push({id:`${source}:${level}`,level,amountLamports:entitlement.amount,asset:'SOL',
-            status:saved?.signature?'verification-pending':window.expired?'expired':'claimable',mint:settlement.mint,collectionSignature:source,
-            ...(window.expiresAt?{expiresAt:window.expiresAt,expiryEnforced:window.enforced}:{})});
+            status:saved?.signature?'verification-pending':'claimable',mint:settlement.mint,collectionSignature:source,
+            recordedAt:state.collections?.[source]?.recordedAt||null});
         }
       }
-      // Pooled coins: rewards are credited from finalized vault sweeps and paid together by one claim.
-      const pool=referralPoolBalance(state,wallet);
-      for(const row of pool.rows)claims.push({id:row.key,level:row.level,amountLamports:row.amountLamports,asset:'SOL',status:row.status,
-        pooled:true,mint:row.mint,collectionSignature:row.collectionSignature,...(row.payoutSignature?{payoutSignature:row.payoutSignature}:{}),
-        noExpiry:true});
-      const effective=Date.parse(process.env.FUNDED_REFERRAL_EXPIRY_EFFECTIVE_AT||'');
-      return json(res, 200, { wallet, claims,
-        pool:{enabled:Boolean(referralPoolWallet()),claimableLamports:pool.claimableLamports,pendingLamports:pool.pendingLamports,
-          paidLamports:pool.paidLamports,pendingSignature:pool.pendingClaim?.pendingSignature||null},
-        expiryEffectiveAt:Number.isFinite(effective)?new Date(effective).toISOString():null,
+      // Coin labels for the per-coin earnings summary.
+      const coins=Object.fromEntries([...new Set(claims.map(row=>row.mint))].map(mint=>
+        [mint,{name:String(state.launches?.[mint]?.name||'').slice(0,64),symbol:String(state.launches?.[mint]?.symbol||'').slice(0,16)}]));
+      return json(res, 200, { wallet, claims, coins,
         status:claims.length ? 'v3-referral-payout-recorded' : 'v3-referral-payout-pending' });
     }
     if (req.method === 'GET' && url.pathname === '/api/referrals/dashboard') {
