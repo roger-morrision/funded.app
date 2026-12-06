@@ -14,6 +14,16 @@ export async function feeActivity(ctx, mint) {
   return r.data;
 }
 
+// The app indexes a settlement shortly after it finalizes on-chain. Payout checks wait
+// (read-only, bounded by the poll settings) until the app shows the allocations.
+export async function indexedFeeActivity(ctx, mint) {
+  const { pollUntil } = await import('../poll.mjs');
+  return pollUntil(ctx, async () => {
+    const activity = await feeActivity(ctx, mint);
+    return sumAllocated(activity) > 0n ? { done: true, value: activity } : { done: false, info: 'settlement not indexed yet' };
+  }, { label: `fee-activity allocations for ${mint}` });
+}
+
 export const receiverRows = activity => Object.fromEntries((activity.overview?.receivers || []).map(row => [row.id, row]));
 
 export const sumAllocated = activity => (activity.overview?.receivers || []).reduce((total, row) => total + BigInt(row.allocatedLamports || 0), 0n);
