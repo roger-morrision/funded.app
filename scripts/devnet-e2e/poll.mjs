@@ -30,7 +30,14 @@ export async function pollUntil(ctx, check, { label }) {
   const deadline = now() + timeoutMs;
   let last = null;
   for (;;) {
-    const result = await check();
+    let result;
+    // A gateway error while the app restarts (e.g. a concurrent deploy) is not a flow failure:
+    // keep polling until the deadline. Every other error still aborts the flow.
+    try { result = await check(); }
+    catch (error) {
+      if (!/HTTP 50[234]\b/.test(String(error?.message))) throw error;
+      result = { done: false, info: String(error.message) };
+    }
     if (result.done) return result.value;
     last = result.info ?? null;
     if (now() + intervalMs > deadline) break;
