@@ -122,6 +122,8 @@ function recordedV3XPayments(state, rewards, programId) {
   });
 }
 
+export const STATUS_SNAPSHOT_GRACE_MS=60_000;
+
 // Dispatch after shared authorization and rate checks; preserve caller route order.
 export function createRewardStatusRoutes({
   store, automaticRewardStore, solanaCluster, readFinalizedEvidence, clientKey,
@@ -243,16 +245,23 @@ export function createRewardStatusRoutes({
   }
   async function automaticGates(state) {
     let timer;
-    let program={ready:false,checkedAt:null,reasons:['Current V3 program and RPC readiness are unavailable.']};
-    let dashboard={status:'unavailable',triggerReached:false,
-      thresholdLamports:String(buybackTriggerLamports(solanaCluster,env))};
+    const thresholdLamports=buybackTriggerLamports(solanaCluster,env);
+    let program=null,dashboard=null;
     try {
       await Promise.race([
         Promise.all([currentProgram().then(value=>{program=value;}),
-          buybackDashboard(state,buybackTriggerLamports(solanaCluster,env)).then(value=>{dashboard=value;})]),
+          buybackDashboard(state,thresholdLamports).then(value=>{dashboard=value;})]),
         new Promise(resolve=>{timer=setTimeout(resolve,statusTimeoutMs);timer.unref?.();}),
       ]);
     } finally { clearTimeout(timer); }
+    // A refresh still running past the short status wait keeps the last completed
+    // result (with its own checkedAt) for a bounded time instead of reporting the
+    // signer and custody as unverified. A refresh that completes and fails replaces it.
+    const recent=snapshot=>snapshot&&now()-snapshot.at<STATUS_SNAPSHOT_GRACE_MS?snapshot.value:null;
+    program??=recent(programSnapshot)
+      ??{ready:false,checkedAt:null,reasons:['Current V3 program and RPC readiness are unavailable.']};
+    dashboard??=(buybackSnapshot?.key===buybackCacheKey(state,thresholdLamports)?recent(buybackSnapshot):null)
+      ??{status:'unavailable',triggerReached:false,thresholdLamports:String(thresholdLamports)};
     return {program,dashboard};
   }
   return async function handleRewardStatusRoutes(req, res, url) {
