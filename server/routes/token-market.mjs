@@ -38,6 +38,7 @@ export function createTokenMarketRoutes({
   const walletTradeCache=new Map(),walletTradeInflight=new Map();
   const maxActiveMarketScans = 4;
   const maxWaitingMarketScans = 24;
+  const MAX_STALE_MARKET_MS = 24 * 60 * 60_000;
   const json = (...args) => { respond(...args); return true; };
   // Explore cards only had stats for coins a visitor opened in the last five
   // minutes. The discovery feed calls this with its uncovered mints; it starts
@@ -185,11 +186,12 @@ export function createTokenMarketRoutes({
       // are served at once while a background scan replaces them.
       const fresh = entry => entry && Date.now() - entry.at < (entry.data.coverage==='unavailable'?5_000:60_000) && hasTradeBreakdown(entry.data);
       const usable = entry => entry && !['birdeye','dexscreener'].includes(entry.data.source) && entry.data.coverage!=='unavailable' && Date.now() - entry.at < 5 * 60_000 && hasTradeBreakdown(entry.data);
-      let cached = coinMarketCache.get(address);
+      let cached = coinMarketCache.get(address), persistedEntry = null;
       if (fresh(cached)) return json(res, 200, cached.data);
       if (!usable(cached)) {
         const persisted = await store.readMarketActivity(address, solanaCluster);
         const entry = persisted ? { at: Date.parse(persisted.observedAt), data: persisted } : null;
+        persistedEntry = entry;
         // A concurrent scan may have completed while the persisted read was pending.
         const refreshed = coinMarketCache.get(address);
         cached = fresh(refreshed) ? refreshed : usable(entry) ? entry : refreshed;
@@ -200,10 +202,21 @@ export function createTokenMarketRoutes({
         startMarketScan(address, mint, req)?.catch(() => {});
         return json(res, 200, cached.data);
       }
+      // Explore cards and the token page share one per-client scan budget, so a busy
+      // list can starve the page. An older confirmed scan is shown instead of nothing,
+      // marked stale and partial because trades after it are not counted.
+      const lastKnown = [cached, persistedEntry, coinMarketCache.get(address)].find(entry => entry && Number.isFinite(entry.at)
+        && Date.now() - entry.at < MAX_STALE_MARKET_MS && !['birdeye','dexscreener'].includes(entry.data.source)
+        && entry.data.coverage !== 'unavailable' && hasTradeBreakdown(entry.data));
+      const staleReply = () => lastKnown ? json(res, 200, { ...lastKnown.data, coverage:'partial', stale:true }) : null;
       const pending = startMarketScan(address, mint, req);
-      if (!pending) return json(res, 429, { error:'Market activity refresh is busy; retry shortly.' });
-      try { const result = await pending; return json(res, result.status, result.data); }
-      catch { return json(res, 502, { error: 'Market activity provider is unavailable.' }); }
+      if (!pending) return staleReply() || json(res, 429, { error:'Market activity refresh is busy; retry shortly.' });
+      try {
+        const result = await pending;
+        if (result.status === 429) return staleReply() || json(res, result.status, result.data);
+        return json(res, result.status, result.data);
+      }
+      catch { return staleReply() || json(res, 502, { error: 'Market activity provider is unavailable.' }); }
     }
     return false;
   }
