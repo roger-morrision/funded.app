@@ -21,6 +21,9 @@ export function openXClaimDialog({ onClose, document = globalThis.document } = {
     if (status && placeholder?.parentNode) { placeholder.replaceWith(status); placeholder = null; }
     onClose?.();
   }, { once: true });
+  // A finished claim's receipt belongs to that claim only; a running claim keeps its live progress.
+  const progress = document.querySelector('#sol-claim-progress');
+  if (progress && progress.dataset.running !== 'true') { progress.hidden = true; progress.replaceChildren(); }
   if (!dialog.open) dialog.showModal();
   return true;
 }

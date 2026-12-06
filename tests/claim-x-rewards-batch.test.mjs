@@ -26,3 +26,17 @@ test('an invalid answer still fails', async () => {
   const {promise}=run([{status:'paid',mint:'X'}]);
   await assert.rejects(promise,/verification is unavailable/);
 });
+
+test('progress callbacks report each stage in order and the verification polls', async () => {
+  const steps = [], polls = [];
+  const session = { address: 'W' };
+  const proof = { mint: 'M', wallet: 'W', collections: ['c1', 'c2'], amountLamports: '300',
+    status: 'paid', payment: { signature: 'S', finalized: true, balanceDeltaVerified: true, amount: '300' } };
+  const answers = [{ data: { status: 'verifying' } }, { data: proof }];
+  const result = await claimXRewardsBatch({ session, mint: 'M', ensureSession: async () => true, assertCurrent: () => {},
+    request: async () => answers.shift(), onStep: id => steps.push(id), onVerifying: (_, check, total) => polls.push([check, total]),
+    sleep: async () => {}, maxPolls: 5 });
+  assert.equal(result.payment.signature, 'S');
+  assert.deepEqual(steps, ['wallet', 'server', 'finalize']);
+  assert.deepEqual(polls, [[1, 5]]);
+});

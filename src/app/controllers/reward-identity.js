@@ -1,4 +1,5 @@
 import {claimXRewardsBatch} from '../../features/rewards/claim-x-reward.js';
+import {createClaimProgress} from '../../features/rewards/claim-progress.js';
 // Dependencies and mutable application state are read live through appState.
 export function createRewardIdentityController(appState) {
   // app-source: 1004
@@ -30,21 +31,27 @@ export function createRewardIdentityController(appState) {
     if (!button || button.disabled || !status || !signature || !mint || row.dataset.claimScope!=='per-mint-v3'
       || !session?.address) return;
     button.disabled=true;
+    const idleLabel=button.textContent;button.textContent='Claiming…';
+    const progress=createClaimProgress(document.querySelector('#sol-claim-progress'),
+      {explorerHref:signature=>`https://explorer.solana.com/tx/${encodeURIComponent(signature)}${appState.APP_EXPLORER_QUERY||''}`});
+    progress.start();
     // One click pays every ready X reward of this token in a single payout.
-    const count=Number(row.dataset.rewardCount||1);
     try {
-      status.textContent=count>1?`Claiming ${count} X rewards in one payout. The app pays the network fee…`
-        :'Claiming your X reward. The app pays the network fee…';
+      status.textContent='Claiming your X rewards. The app pays the network fee…';
       const proof=await claimXRewardsBatch({session,mint,
         ensureSession:s=>appState.walletSignIn.ensure(s,{interactive:true}),assertCurrent:s=>appState.assertWalletSessionCurrent(s),
         request:(...args)=>appState.apiRequest(...args),
-        onVerifying:()=>{status.textContent='Verifying every reward of this token on-chain before paying. This can take a minute…';}});
-      status.textContent=proof.collections.length>1?`${proof.collections.length} X rewards paid in one payout and verified.`:'X reward paid and verified.';
+        onStep:id=>progress.step(id),
+        onVerifying:(_,check,total)=>{progress.note(`Still verifying every reward of this token on-chain (check ${check} of ${total}). This can take a minute.`);
+          status.textContent='Verifying every reward of this token on-chain before paying. This can take a minute…';}});
+      progress.success({amountLamports:proof.amountLamports,signature:proof.payment.signature});
+      status.textContent='X rewards paid and verified.';
       await appState.refreshXClaims();
     } catch(error) {
       status.textContent=error.message||'V3 X payout is unavailable.';
+      progress.fail(error.message||'V3 X payout is unavailable.');
     }
-    finally { button.disabled=false;appState.syncXClaimFlow(); }
+    finally { progress.stop();button.textContent=idleLabel;button.disabled=false;appState.syncXClaimFlow(); }
   }
 
   return { renderXClaimSummary, loadXIdentity, refreshXClaims, submitV3XClaim };

@@ -3,7 +3,7 @@ import { asyncRegion } from '../shared/async-region.js';
 import { transactionProgress } from '../experience/transaction-progress-view.js';
 import { loadTokenArtwork } from '../shared/token-artwork.js';
 import { syncXAccountPresentation } from './x-account-view.js';
-import { groupUnpaidXClaims } from './x-claim-groups.js';
+import { groupXClaimsByCoin } from './x-claim-groups.js';
 import { openXClaimDialog } from './x-claim-dialog.js';
 export async function loadXIdentity({
   renderXClaimSummary,
@@ -76,7 +76,7 @@ export async function refreshXClaims({
     renderXClaimSummary(claims);
     if (!claims.length) { clearSelection();list.textContent = 'No funded X rewards are available for this account.'; syncXClaimFlow(); return; }
     clearSelection();
-    const claimsByAction = groupUnpaidXClaims(claims);
+    const claimsByAction = groupXClaimsByCoin(claims);
     for (const claim of claimsByAction) {
       const row=document.createElement('div');row.className=`x-claim-reward${claim.receiptVerified?' x-claim-reward-paid':''}`;row.dataset.claimId=claim.id;row.dataset.mint=claim.mint;
       row.dataset.claimStatus=claim.status;row.dataset.rewardCount=String(claim.rewardCount||1);
@@ -94,10 +94,10 @@ export async function refreshXClaims({
       const symbol=document.createElement('span');symbol.className='x-claim-token-symbol';symbol.textContent=coinLabel;
       coin.append(avatar,symbol);
       const amount=document.createElement('strong');amount.textContent=claim.amountSol==null?'Amount unavailable':claim.receiptVerified?`Claimed ${claim.amountSol} SOL`:`Unclaimed ${claim.amountSol} SOL`;
-      const context=document.createElement('small');context.textContent=claim.receiptVerified?`To ${claim.payoutWallet?`${claim.payoutWallet.slice(0,4)}…${claim.payoutWallet.slice(-4)}`:'verified wallet'}`:claim.canPrepare?(claim.rewardCount>1?`${claim.rewardCount} rewards from this coin, claimed in one payout. The app pays the network fee.`:'Ready to claim. The app pays the network fee.'):'Check funding, eligibility and the existing payment outcome.';
+      const context=document.createElement('small');context.textContent=claim.receiptVerified?`To ${claim.payoutWallet?`${claim.payoutWallet.slice(0,4)}…${claim.payoutWallet.slice(-4)}`:'verified wallet'}`:claim.canPrepare?(claim.pendingSol?`${claim.pendingSol} SOL more is still being funded.`:'Ready to claim. The app pays the network fee.'):'Check funding, eligibility and the existing payment outcome.';
       if(claim.receiptVerified&&claim.payoutWallet)context.title=claim.payoutWallet;
       copy.append(coin,amount,context);
-      if(!claim.receiptVerified&&claim.claimedSol!=null){const claimed=document.createElement('small');claimed.className='x-claim-claimed';claimed.textContent=`Already claimed: ${claim.claimedSol} SOL`;copy.append(claimed);}
+      if(!claim.receiptVerified&&claim.claimedSol!=null){const claimed=document.createElement('small');claimed.className='x-claim-claimed';claimed.textContent=`Claimed: ${claim.claimedSol} SOL`;copy.append(claimed);}
       if (claim.receiptVerified) {
         const paidTime=document.createElement('time');paidTime.className='x-claim-paid-time';
         const paidDate=claim.paidAt?new Date(claim.paidAt):null;

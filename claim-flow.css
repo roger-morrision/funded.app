@@ -86,3 +86,16 @@
 .x-claim-dialog .x-claim-section p{margin:6px 0 0;color:#aab8ca;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
 .x-claim-dialog-actions .x-claim-submit{width:100%}
 .x-claim-dialog .x-claim-status{margin:12px 0 0}
+/* Live claim progress under the Claim button */
+.x-claim-progress{margin:14px 0 0;padding:12px 14px;border:1px solid rgba(255,255,255,.12);border-radius:10px;background:rgba(255,255,255,.03);font-size:13px;line-height:1.5}
+.x-claim-progress[hidden]{display:none}
+.x-claim-steps-live{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.claim-step{display:grid;grid-template-columns:20px 1fr;gap:2px 8px;color:#8a99ad;overflow-wrap:anywhere}
+.claim-step.active{color:#f1f5fb}.claim-step.done{color:#8fd6a5}.claim-step.failed{color:#ff8f8f}
+.claim-step-mark{font-weight:700;text-align:center}
+.claim-step.active .claim-step-mark{animation:claim-step-pulse 1s ease-in-out infinite}
+.claim-step-time{grid-column:2;color:#8a99ad;font-size:12px}.claim-step-note{grid-column:2;color:#b8c6d7;font-size:12px}
+.claim-result{margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.1);overflow-wrap:anywhere}
+.claim-result.paid strong{color:#8fd6a5}.claim-result.failed strong{color:#ff8f8f}.claim-result a{color:inherit;text-decoration:underline}
+@keyframes claim-step-pulse{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.claim-step.active .claim-step-mark{animation:none}}
