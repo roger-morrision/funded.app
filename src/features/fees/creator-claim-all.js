@@ -1,0 +1,72 @@
+import {claimCreatorFees,claimCreatorFeesBatch} from './claim-creator-fees.js';
+import {claimAllGroups,claimAllMessage,lamportsToSol} from '../shared/claim-all-loop.js';
+import {earningsPanel,renderEarningsPanel,renderEarningsPanelNotice} from '../shared/earnings-panel.js';
+
+// Creator fees stay in each coin's on-chain vault and keep adding up with every fee
+// collection. The Rewards page lists them per coin with one "Claim all creator fees" button.
+export function creatorClaimGroups(claims=[]) {
+  const groups=new Map();
+  for(const claim of claims){
+    if(claim?.status!=='claimable')continue;
+    if(!groups.has(claim.mint))groups.set(claim.mint,{key:claim.mint,mint:claim.mint,items:[],amountLamports:0n});
+    const group=groups.get(claim.mint);group.items.push(claim);group.amountLamports+=BigInt(claim.amountLamports||'0');
+  }
+  return [...groups.values()];
+}
+
+export function summarizeCreatorFees(claims=[],coins={}) {
+  const blank=()=>({earned:0n,paid:0n,claimable:0n,pending:0n});
+  const total=blank(),byCoin=new Map();
+  const key={paid:'paid',claimable:'claimable','verification-pending':'pending'};
+  for(const claim of claims){
+    const bucket=key[claim?.status];if(!bucket)continue;
+    const amount=BigInt(claim.amountLamports||'0');
+    if(!byCoin.has(claim.mint)){
+      const meta=coins?.[claim.mint]||{};
+      byCoin.set(claim.mint,{mint:claim.mint,label:meta.symbol?`$${meta.symbol}`:meta.name||`${String(claim.mint).slice(0,4)}…${String(claim.mint).slice(-4)}`,...blank()});
+    }
+    for(const row of [total,byCoin.get(claim.mint)]){row[bucket]+=amount;row.earned+=amount;}
+  }
+  return {total,coins:[...byCoin.values()].sort((a,b)=>a.claimable===b.claimable?0:a.claimable>b.claimable?-1:1)};
+}
+
+export async function claimAllCreatorFees({session,load,ensureSession,assertCurrent,request,maxSteps=60}) {
+  const shared={session,ensureSession,assertCurrent,request};
+  return claimAllGroups({maxSteps,load:async()=>creatorClaimGroups(await load()),claimGroup:async group=>{
+    const proof=group.items.length>1
+      ?await claimCreatorFeesBatch({...shared,mint:group.mint})
+      :await claimCreatorFees({...shared,mint:group.mint,collectionSignature:group.items[0].collectionSignature,amountLamports:group.items[0].amountLamports});
+    return proof.status==='finalized'?'paid':'pending';
+  }});
+}
+
+// Loads and renders the creator fee panel for the signed-in wallet. Hidden when the wallet
+// created no V3 coin; asks for the free wallet sign-in when the session is missing.
+export async function refreshCreatorClaimPanel(appState,{document=globalThis.document}={}) {
+  const panel=earningsPanel(document,'creator-claim-panel',document.querySelector('#x-claim-panel'));if(!panel)return;
+  const session=appState.captureWalletSession?.();
+  if(!session?.address){panel.hidden=true;panel.replaceChildren();return;}
+  const load=async()=>(await appState.apiRequest(`/api/creator-claims?wallet=${encodeURIComponent(session.address)}`)).data;
+  let data;
+  try{data=await load();}
+  catch(error){
+    if(!appState.isWalletSessionCurrent?.(session))return;
+    const unauthorized=error?.status===401;
+    renderEarningsPanelNotice(panel,{title:unauthorized?'Creator fees and referral bonus':'Creator fees',unauthorized,onSignIn:async()=>{
+      try{if(await appState.ensureReferralSession(session,{interactive:true}))await (appState.refreshXClaims?.()??refreshCreatorClaimPanel(appState,{document}));}
+      catch(signInError){appState.showToast?.(signInError.message||'Wallet sign-in unavailable.');}}});
+    return;
+  }
+  if(!appState.isWalletSessionCurrent?.(session)||data?.wallet!==session.address)return;
+  renderEarningsPanel(panel,{title:'Creator fees',summary:summarizeCreatorFees(data.claims,data.coins),
+    claimLabel:'Claim all creator fees',buttonId:'creator-claim-all',
+    note:'Your creator share stays in each coin’s on-chain vault and keeps adding up with every fee collection. Claim any time.',
+    onClaim:async()=>{
+      try{
+        const outcome=await claimAllCreatorFees({session,load:async()=>(await load())?.claims||[],
+          ensureSession:s=>appState.walletSignIn.ensure(s),assertCurrent:s=>appState.assertWalletSessionCurrent(s),request:(...args)=>appState.apiRequest(...args)});
+        appState.showToast(claimAllMessage(outcome,lamportsToSol,'creator fees'));
+      }catch(error){appState.showToast(error.message||'Creator fee claim unavailable.');}
+      await refreshCreatorClaimPanel(appState,{document});
+    }});
+}

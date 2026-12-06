@@ -1,4 +1,6 @@
 import {claimReferralReward,claimReferralRewardsBatch} from './claim-reward.js';
+import {claimAllGroups,claimAllMessage as sharedClaimAllMessage,lamportsToSol} from '../shared/claim-all-loop.js';
+import {earningsPanel,renderEarningsPanel,renderEarningsPanelNotice} from '../shared/earnings-panel.js';
 
 // Referral rewards stay in each coin's on-chain referral vault until claimed. They never
 // expire: every new fee collection adds to the unclaimed balance, and the referrer can
@@ -28,41 +30,60 @@ export function summarizeReferralEarnings(claims=[],coins={}) {
 // Claims every unclaimed reward, coin by coin and level by level: one transaction per
 // coin and level. A coin whose payout is still being verified, or fails, is skipped so
 // the rest are still paid; it can be checked again later.
-export async function claimAllReferralRewards({session,load,ensureSession,assertCurrent,request,maxSteps=60}) {
-  const skipped=new Set(),failures=[];let paidLamports=0n,paidCoins=new Set(),pending=0;
-  for(let step=0;step<maxSteps;step++){
-    const claims=await load();
-    const groups=new Map();
-    for(const claim of claims||[]){
-      const key=`${claim.mint}:${claim.level}`;
-      if(claim.status!=='claimable'||skipped.has(key))continue;
-      groups.set(key,[...(groups.get(key)||[]),claim]);
-    }
-    const [key,group]=groups.entries().next().value||[];
-    if(!group)break;
-    const shared={session,ensureSession,assertCurrent,request};
-    try{
-      const proof=group.length>1
-        ?await claimReferralRewardsBatch({...shared,mint:group[0].mint,level:group[0].level})
-        :await claimReferralReward({...shared,claim:group[0]});
-      if(proof.status==='finalized'){
-        paidLamports+=group.reduce((sum,item)=>sum+BigInt(item.amountLamports||'0'),0n);
-        paidCoins.add(group[0].mint);
-      }else{pending++;skipped.add(key);}
-    }catch(error){
-      failures.push({mint:group[0].mint,level:group[0].level,error:error?.message||'Referral claim unavailable.'});
-      skipped.add(key);
-    }
+export function referralClaimGroups(claims=[]) {
+  const groups=new Map();
+  for(const claim of claims){
+    if(claim?.status!=='claimable')continue;
+    const key=`${claim.mint}:${claim.level}`;
+    if(!groups.has(key))groups.set(key,{key,mint:claim.mint,level:claim.level,items:[],amountLamports:0n});
+    const group=groups.get(key);group.items.push(claim);group.amountLamports+=BigInt(claim.amountLamports||'0');
   }
-  return {paidLamports,paidCoins:paidCoins.size,pending,failures};
+  return [...groups.values()];
 }
 
-export function claimAllMessage(result,format) {
-  const parts=[];
-  if(result.paidLamports>0n)parts.push(`${format(result.paidLamports.toString())} SOL paid from ${result.paidCoins} coin${result.paidCoins===1?'':'s'}.`);
-  if(result.pending)parts.push(`${result.pending} payout${result.pending===1?' is':'s are'} still being verified; check again shortly.`);
-  if(result.failures.length)parts.push(`${result.failures.length} could not be paid now: ${result.failures[0].error}`);
-  return parts.join(' ')||'No unclaimed referral rewards right now.';
+export async function claimAllReferralRewards({session,load,ensureSession,assertCurrent,request,maxSteps=60}) {
+  const shared={session,ensureSession,assertCurrent,request};
+  return claimAllGroups({maxSteps,load:async()=>referralClaimGroups(await load()),claimGroup:async group=>{
+    const proof=group.items.length>1
+      ?await claimReferralRewardsBatch({...shared,mint:group.mint,level:group.level})
+      :await claimReferralReward({...shared,claim:group.items[0]});
+    return proof.status==='finalized'?'paid':'pending';
+  }});
+}
+
+export const claimAllMessage=(result,format)=>sharedClaimAllMessage(result,format,'referral rewards');
+
+// The same referral totals and "Claim all" on the Rewards page, next to X rewards and creator fees.
+export async function refreshReferralClaimPanel(appState,{document=globalThis.document}={}) {
+  const panel=earningsPanel(document,'referral-claim-panel',document.querySelector('#creator-claim-panel')||document.querySelector('#x-claim-panel'));
+  if(!panel)return;
+  const session=appState.captureWalletSession?.();
+  if(!session?.address){panel.hidden=true;panel.replaceChildren();return;}
+  const load=async()=>(await appState.apiRequest(`/api/referral-claims?wallet=${encodeURIComponent(session.address)}`)).data;
+  let data;
+  try{data=await load();}
+  catch(error){
+    if(!appState.isWalletSessionCurrent?.(session))return;
+    // Signed out: the creator fee panel shows the one sign-in button; this panel fills in after it.
+    if(error?.status===401){panel.hidden=true;panel.replaceChildren();return;}
+    renderEarningsPanelNotice(panel,{title:'Referral bonus',unauthorized:false});
+    return;
+  }
+  if(!appState.isWalletSessionCurrent?.(session)||data?.wallet!==session.address)return;
+  const summary=summarizeReferralEarnings(data.claims,data.coins);
+  const sol=value=>`${lamportsToSol(value)} SOL`;
+  for(const coin of summary.coins)coin.detail=[1,2,3].filter(level=>coin.levels[level].earned>0n)
+    .map(level=>`L${level} ${sol(coin.levels[level].earned)}`).join(' · ');
+  renderEarningsPanel(panel,{title:'Referral bonus',summary,claimLabel:'Claim all referral bonus',buttonId:'referral-panel-claim-all',
+    note:'Referral rewards stay in each coin’s on-chain vault, never expire and keep adding up. Claim any time.',
+    onClaim:async()=>{
+      try{
+        const outcome=await claimAllReferralRewards({session,load:async()=>(await load())?.claims||[],
+          ensureSession:s=>appState.walletSignIn.ensure(s),assertCurrent:s=>appState.assertWalletSessionCurrent(s),request:(...args)=>appState.apiRequest(...args)});
+        appState.showToast(claimAllMessage(outcome,lamportsToSol));
+      }catch(error){appState.showToast(error.message||'Referral claim unavailable.');}
+      await refreshReferralClaimPanel(appState,{document});
+    }});
 }
 
 const cell=(tag,text,className)=>{const node=document.createElement(tag);node.textContent=text;if(className)node.className=className;return node;};

@@ -1,5 +1,8 @@
 import {claimXRewardsBatch} from '../../features/rewards/claim-x-reward.js';
 import {createClaimProgress} from '../../features/rewards/claim-progress.js';
+import {renderXClaimAll} from '../../features/rewards/x-claim-all.js';
+import {refreshCreatorClaimPanel} from '../../features/fees/creator-claim-all.js';
+import {refreshReferralClaimPanel} from '../../features/referrals/claim-all.js';
 // Dependencies and mutable application state are read live through appState.
 export function createRewardIdentityController(appState) {
   // app-source: 1004
@@ -16,7 +19,12 @@ export function createRewardIdentityController(appState) {
 
   // app-source: 1006
   async function refreshXClaims() {
-    return appState.refreshXClaimsFeature({ renderXClaimSummary: appState.renderXClaimSummary, syncXClaimFlow: appState.syncXClaimFlow, verifiedLaunchPolicyForMint: appState.verifiedLaunchPolicyForMint, updateClaimBindingReview: appState.updateClaimBindingReview, resetSolClaimStatus: appState.resetSolClaimStatus, apiRequest: appState.apiRequest });
+    const claims = await appState.refreshXClaimsFeature({ renderXClaimSummary: appState.renderXClaimSummary, syncXClaimFlow: appState.syncXClaimFlow, verifiedLaunchPolicyForMint: appState.verifiedLaunchPolicyForMint, updateClaimBindingReview: appState.updateClaimBindingReview, resetSolClaimStatus: appState.resetSolClaimStatus, apiRequest: appState.apiRequest });
+    // "Claim all" for X rewards above the list, and the creator fee panel beside it.
+    renderXClaimAll(appState, claims);
+    void refreshCreatorClaimPanel(appState).catch(() => {});
+    void refreshReferralClaimPanel(appState).catch(() => {});
+    return claims;
   }
   // app-source-end
 

@@ -4,6 +4,7 @@ import { allowedAuthOrigin } from '../x-auth.mjs';
 import { validateInput } from '../http-policy.mjs';
 import {v3ReferralEntitlement} from '../v3-referral-entitlement.mjs';
 import {referralRows} from '../referral-rows.mjs';
+import {creatorClaimRows,coinLabels} from '../creator-claim-rows.mjs';
 
 function referralNetworkForWallet(state, wallet) {
   return resolveReferralNetwork(wallet, state.referrals.attributions, 3);
@@ -31,6 +32,15 @@ export function createReferralActivityRoutes({ store, body, clientKey, walletKey
     return false;
   }
   async function handleReferralActivity(req, res, url) {
+    // Creator fees across every coin this wallet created, for the Rewards page "Claim all".
+    if (req.method === 'GET' && url.pathname === '/api/creator-claims') {
+      let wallet;
+      try { wallet = walletKey(url.searchParams.get('wallet')); } catch { return json(res, 400, { error: 'A valid wallet query parameter is required.' }); }
+      const session = await referralSession(req);
+      if (session?.wallet !== wallet) return json(res, 401, { error:'Sign in with this wallet to see its creator fees.' });
+      const state = await store.read(), claims = creatorClaimRows(state, wallet);
+      return json(res, 200, { wallet, claims, coins:coinLabels(state, claims) });
+    }
     if (req.method === 'GET' && url.pathname === '/api/referral-claims') {
       let wallet;
       try { wallet = walletKey(url.searchParams.get('wallet')); } catch { return json(res, 400, { error: 'A valid wallet query parameter is required.' }); }
@@ -60,9 +70,7 @@ export function createReferralActivityRoutes({ store, body, clientKey, walletKey
         }
       }
       // Coin labels for the per-coin earnings summary.
-      const coins=Object.fromEntries([...new Set(claims.map(row=>row.mint))].map(mint=>
-        [mint,{name:String(state.launches?.[mint]?.name||'').slice(0,64),symbol:String(state.launches?.[mint]?.symbol||'').slice(0,16)}]));
-      return json(res, 200, { wallet, claims, coins,
+      return json(res, 200, { wallet, claims, coins:coinLabels(state,claims),
         status:claims.length ? 'v3-referral-payout-recorded' : 'v3-referral-payout-pending' });
     }
     if (req.method === 'GET' && url.pathname === '/api/referrals/dashboard') {
