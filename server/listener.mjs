@@ -5,6 +5,8 @@ import {installRewardShutdown} from './reward-shutdown.mjs';
 import {deploymentCluster} from './network-write-policy.mjs';
 import {installLiveData} from './live/install.mjs';
 
+export const PROXY_KEEP_ALIVE_MS=125_000;
+
 export function startAppListener({port,host,handle,solanaRpcUrl,env=process.env}){
  const server=createServer();
  let accountFeed,closed=false;
@@ -21,6 +23,10 @@ export function startAppListener({port,host,handle,solanaRpcUrl,env=process.env}
  // Live data layer: cached public reads, /api/live/boot and the /api/live push socket.
  installRewardShutdown({server,handle:installLiveData({server,handle,env})});
  server.headersTimeout=10000;server.requestTimeout=30000;server.timeout=120000;
+ // Proxies reuse idle connections (cloudflared up to 90 s, Caddy up to 2 min). If the app
+ // closes one first (Node's default is 5 s), requests sent on it are reset and answered 502,
+ // so idle connections stay open longer than the proxies keep them.
+ server.keepAliveTimeout=PROXY_KEEP_ALIVE_MS;
  server.listen(port,host,()=>console.log(`richpad.fun app listening on http://${host}:${server.address().port}`));
  return server;
 }
