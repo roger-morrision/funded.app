@@ -1,4 +1,5 @@
 import {claimAllButton,lamportsToSol} from './claim-all-loop.js';
+import {pairedTotals as pairedTokenTotals} from './paired-claims.js';
 
 const text=(tag,value,className)=>{const node=document.createElement(tag);node.textContent=value;if(className)node.className=className;return node;};
 
@@ -15,8 +16,9 @@ export function earningsPanel(document,id,anchor) {
 // One row per coin: earned, claimed and unclaimed, with its own claim button when something
 // is unclaimed. The coin's claim pays all of its unclaimed collections (and levels) at once.
 export function claimCoinRows(document,{summary,onClaimCoin}) {
-  const sol=value=>`${lamportsToSol(value)} SOL`;
   return summary.coins.map(coin=>{
+    // SOL coins show SOL; pair-token coins carry their own token format.
+    const sol=coin.format||(value=>`${lamportsToSol(value)} SOL`);
     const row=document.createElement('div');row.className='referral-ledger-row';row.dataset.mint=coin.mint;
     const name=document.createElement('div');
     const link=text('a',coin.label);link.href=`/token/${encodeURIComponent(coin.mint)}`;name.append(link);
@@ -33,16 +35,18 @@ export function claimCoinRows(document,{summary,onClaimCoin}) {
   });
 }
 
-export function renderEarningsPanel(panel,{title,summary,claimLabel,buttonId,note,onClaim,onClaimCoin}) {
+// `paired` lists pair-token coins (amounts in their own token) shown and claimed with the SOL ones.
+export function renderEarningsPanel(panel,{title,summary,claimLabel,buttonId,note,onClaim,onClaimCoin,paired=[]}) {
   panel.replaceChildren();
-  panel.hidden=summary.total.earned<=0n;
+  panel.hidden=summary.total.earned<=0n&&!paired.length;
   if(panel.hidden)return;
-  const sol=value=>`${lamportsToSol(value)} SOL`;
+  const amounts=(lamports,field)=>[...(lamports>0n?[`${lamportsToSol(lamports)} SOL`]:[]),...pairedTokenTotals(paired,field)].join(' + ')||'0';
   const head=document.createElement('div');head.className='referral-ledger-row';
   const totals=document.createElement('div');
-  totals.append(text('strong',`Earned ${sol(summary.total.earned)}`),document.createElement('br'),
-    text('small',`Claimed ${sol(summary.total.paid)} · Unclaimed ${sol(summary.total.claimable)}`
-      +(summary.total.pending>0n?` · Verifying ${sol(summary.total.pending)}`:'')));
+  const pending=amounts(summary.total.pending,'pending');
+  totals.append(text('strong',`Earned ${amounts(summary.total.earned,'earned')}`),document.createElement('br'),
+    text('small',`Claimed ${amounts(summary.total.paid,'paid')} · Unclaimed ${amounts(summary.total.claimable,'claimable')}`
+      +(pending!=='0'?` · Verifying ${pending}`:'')));
   head.append(totals);
   // One claim at a time: while any claim runs, every other claim button in the panel waits.
   const exclusive=action=>async()=>{
@@ -51,9 +55,10 @@ export function renderEarningsPanel(panel,{title,summary,claimLabel,buttonId,not
     for(const button of panel.querySelectorAll('button'))button.disabled=true;
     try{await action();}finally{delete panel.dataset.claiming;for(const button of panel.querySelectorAll('button'))button.disabled=false;}
   };
-  if(summary.total.claimable>0n)head.append(claimAllButton({label:claimLabel,amountLamports:summary.total.claimable,id:buttonId,onClaim:exclusive(onClaim)}));
+  const unclaimed=amounts(summary.total.claimable,'claimable');
+  if(unclaimed!=='0')head.append(claimAllButton({label:claimLabel,amountText:unclaimed,id:buttonId,onClaim:exclusive(onClaim)}));
   const list=document.createElement('div');list.className='earnings-claim-coins';
-  list.append(...claimCoinRows(panel.ownerDocument,{summary,onClaimCoin:onClaimCoin&&(mint=>exclusive(()=>onClaimCoin(mint))())}));
+  list.append(...claimCoinRows(panel.ownerDocument,{summary:{coins:[...summary.coins,...paired]},onClaimCoin:onClaimCoin&&(mint=>exclusive(()=>onClaimCoin(mint))())}));
   panel.append(text('h3',title),head,...(note?[text('p',note,'field-help')]:[]),list);
 }
 

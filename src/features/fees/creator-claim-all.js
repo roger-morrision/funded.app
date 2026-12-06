@@ -1,5 +1,6 @@
 import {claimCreatorFees,claimCreatorFeesBatch} from './claim-creator-fees.js';
-import {claimAllGroups,claimAllMessage,lamportsToSol} from '../shared/claim-all-loop.js';
+import {claimAllGroups,lamportsToSol} from '../shared/claim-all-loop.js';
+import {loadPairedClaims,pairedCoins,claimAllPaired,combinedClaimMessage} from '../shared/paired-claims.js';
 import {earningsPanel,renderEarningsPanel,renderEarningsPanelNotice} from '../shared/earnings-panel.js';
 
 // Creator fees stay in each coin's on-chain vault and keep adding up with every fee
@@ -47,8 +48,8 @@ export async function refreshCreatorClaimPanel(appState,{document=globalThis.doc
   const session=appState.captureWalletSession?.();
   if(!session?.address){panel.hidden=true;panel.replaceChildren();return;}
   const load=async()=>(await appState.apiRequest(`/api/creator-claims?wallet=${encodeURIComponent(session.address)}`)).data;
-  let data;
-  try{data=await load();}
+  let data,paired;
+  try{[data,paired]=await Promise.all([load(),loadPairedClaims(appState,session)]);}
   catch(error){
     if(!appState.isWalletSessionCurrent?.(session))return;
     const unauthorized=error?.status===401;
@@ -58,15 +59,17 @@ export async function refreshCreatorClaimPanel(appState,{document=globalThis.doc
     return;
   }
   if(!appState.isWalletSessionCurrent?.(session)||data?.wallet!==session.address)return;
-  renderEarningsPanel(panel,{title:'Creator fees',summary:summarizeCreatorFees(data.claims,data.coins),
+  renderEarningsPanel(panel,{title:'Creator fees',summary:summarizeCreatorFees(data.claims,data.coins),paired:pairedCoins(paired,'creator'),
     claimLabel:'Claim all creator fees',buttonId:'creator-claim-all',
     note:'Your creator share stays in each coin’s on-chain vault and keeps adding up with every fee collection. Claim any time.',
     onClaimCoin:mint=>claim(mint),onClaim:()=>claim(null)});
+  // Claims SOL coins and pair-token coins (one coin when mint is given, else every coin).
   async function claim(mint){
       try{
-        const outcome=await claimAllCreatorFees({session,mint,load:async()=>(await load())?.claims||[],
-          ensureSession:s=>appState.walletSignIn.ensure(s),assertCurrent:s=>appState.assertWalletSessionCurrent(s),request:(...args)=>appState.apiRequest(...args)});
-        appState.showToast(claimAllMessage(outcome,lamportsToSol,'creator fees'));
+        const shared={session,mint,ensureSession:s=>appState.walletSignIn.ensure(s),assertCurrent:s=>appState.assertWalletSessionCurrent(s),request:(...args)=>appState.apiRequest(...args)};
+        const outcome=await claimAllCreatorFees({...shared,load:async()=>(await load())?.claims||[]});
+        const tokens=await claimAllPaired({...shared,kind:'creator',load:()=>loadPairedClaims(appState,session,{fresh:true})});
+        appState.showToast(combinedClaimMessage(outcome,tokens,lamportsToSol,'creator fees'));
       }catch(error){appState.showToast(error.message||'Creator fee claim unavailable.');}
       await refreshCreatorClaimPanel(appState,{document});
   }

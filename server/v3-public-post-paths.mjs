@@ -4,6 +4,9 @@ const walletSignedV3Path = /^\/api\/tokens\/[1-9A-HJ-NP-Za-km-z]{32,44}\/v3-(?:s
 
 const recipientBatchPath = /^\/api\/tokens\/[1-9A-HJ-NP-Za-km-z]{32,44}\/v3-(?:creator-wallet-claim-batch|referral-claim-batch\/[1-3])$/;
 
+// Pair-token claims check the app origin, the wallet session and (for X) the X session themselves.
+const pairedClaimPath = /^\/api\/tokens\/[1-9A-HJ-NP-Za-km-z]{32,44}\/paired-claim\/(?:creator|referral|x)$/;
+
 export function publicWalletSignedV3Post(path) {
-  return walletSignedV3Path.test(path) || recipientBatchPath.test(path);
+  return walletSignedV3Path.test(path) || recipientBatchPath.test(path) || pairedClaimPath.test(path);
 }

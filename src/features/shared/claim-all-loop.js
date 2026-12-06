@@ -35,8 +35,8 @@ export const lamportsToSol=value=>{
 };
 
 // A "Claim all (X SOL)" button that disables itself while claiming.
-export function claimAllButton({label,amountLamports,onClaim,id}) {
-  const idle=`${label} (${lamportsToSol(amountLamports)} SOL)`;
+export function claimAllButton({label,amountLamports,amountText=null,onClaim,id}) {
+  const idle=`${label} (${amountText||`${lamportsToSol(amountLamports)} SOL`})`;
   const button=document.createElement('button');button.type='button';button.className='primary-button';button.textContent=idle;
   if(id)button.id=id;
   button.addEventListener('click',async()=>{

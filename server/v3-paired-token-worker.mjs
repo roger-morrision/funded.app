@@ -2,12 +2,12 @@ import { Connection, PublicKey, SystemProgram } from '@solana/web3.js';
 import { NATIVE_MINT } from '@solana/spl-token';
 import { PUMP_SDK, bondingCurvePda } from '@pump-fun/pump-sdk';
 import { collectAndSettleTokenFees, convertTokenBudgetToSol, fundTokenHolderRewards, pendingTokenFees,
-  payTokenCreatorWallet, payTokenProtocolBudget, approveTokenProtocolBudget, disburseTokenProtocolBudget,
+  payTokenProtocolBudget, approveTokenProtocolBudget, disburseTokenProtocolBudget,
   readDirectedTokenBudget } from './v3-token-keeper.mjs';
 import { createOperationsPayoutPolicy } from './operations-payout-policy.mjs';
 import { createRewardScheduler } from './reward-scheduler.mjs';
 import { ensureMintAutomationV3 } from './mint-automation-v3.mjs';
-import { v3ReferralUpline } from './v3-referral-entitlement.mjs';
+import { pairedAutomationRecipients } from './paired-token-claims.mjs';
 import { deriveAgencyPolicyV3 } from '../mint-router-v3-token.js';
 import { QA_HOLDER_POLICY, qaHolderMinimums, qaShortHolderMintSelected } from './devnet-qa-minimums.mjs';
 import { bonusQuoteAsset } from './daily-bonus-usd-score.mjs';
@@ -76,13 +76,7 @@ export function startV3PairedTokenWorker({ solanaCluster, solanaRpcUrl, store, a
   const automationReady = new Map();
   async function ensureAutomation(launch, state) {
     if (automationReady.has(launch.mint)) return automationReady.get(launch.mint);
-    if (!env.FUNDED_V3_OPERATIONS_RECIPIENT) throw new Error('The operations recipient is required for automatic payouts.');
-    const first = Object.values(state.v3Settlements || {}).filter(row => row.mint === launch.mint && row.status === 'finalized'
-      && Array.isArray(row.referralUpline)).sort((a, b) => a.slot - b.slot)[0];
-    let upline = first?.referralUpline;
-    if (!upline) try { upline = v3ReferralUpline({ creatorWallet: launch.creatorWallet, attributions: state.referrals?.attributions,
-      qualifiedAt: Number(launch.createdTimestamp || launch.blockTime) }); } catch { upline = []; }
-    const recipients = [env.FUNDED_V3_OPERATIONS_RECIPIENT, ...[0, 1, 2].map(index => upline?.[index] || PublicKey.default)];
+    const recipients = pairedAutomationRecipients(launch, state, env);
     await ensureMintAutomationV3({ connection: finalizedConnection, authority: keeper, programId, mint: launch.mint, creator: launch.creatorWallet,
       policy: deriveAgencyPolicyV3(programId, launch.mint), recipients });
     automationReady.set(launch.mint, recipients);
@@ -106,8 +100,7 @@ export function startV3PairedTokenWorker({ solanaCluster, solanaRpcUrl, store, a
     if (!budget) return row;
     const creator = launch.creatorWallet || launch.feePayer;
     const holderDue = env.FUNDED_V3_HOLDER_WORKER_ENABLED === 'true' && budget.units[1] > 0n && budget.owed[1] >= minimumRelease;
-    const creatorDue = env.FUNDED_V3_CREATOR_WALLET_PAYOUT_ENABLED === 'true' && budget.units[0] > 0n && budget.owed[0] >= minimumRelease;
-    if (holderDue || creatorDue) await ensureAutomation(launch, state);
+    if (holderDue) await ensureAutomation(launch, state);
     if (env.FUNDED_V3_HOLDER_WORKER_ENABLED === 'true' && budget.units[1] > 0n) {
       row.holderProgramRegistered = await ensureHolderProgram(launch, quoteMint);
       const amount = budget.owed[1] < budget.available ? budget.owed[1] : budget.available;
@@ -117,18 +110,14 @@ export function startV3PairedTokenWorker({ solanaCluster, solanaRpcUrl, store, a
         budget.available -= amount;
       }
     }
-    if (env.FUNDED_V3_CREATOR_WALLET_PAYOUT_ENABLED === 'true' && creator && budget.units[0] > 0n) {
-      const amount = budget.owed[0] < budget.available ? budget.owed[0] : budget.available;
-      if (amount >= minimumRelease) {
-        const paid = await payTokenCreatorWallet({ connection, programId, keeper, creator, mint: launch.mint, quoteMint, amount });
-        row.creatorPaid = paid.amount; row.creatorSignature = paid.signature;
-      }
-    }
+    // The creator wallet's share, the X share and the referral shares (categories 2-4) are
+    // never pushed: they stay in the coin's vaults and keep adding up until each owner claims
+    // them (server/routes/paired-token-claims.mjs). Only operations is paid automatically.
     // The program checks each recipient against the coin's immutable
     // automation record and consumes a matching approval in the same payment.
     if (env.FUNDED_V3_PAIRED_PROTOCOL_PAYOUT_ENABLED === 'true' && creator) {
       const recipients = await ensureAutomation(launch, state);
-      for (let category = 1; category <= 4; category++) {
+      for (const category of [1]) {
         const recipient = recipients[category - 1];
         const amount = budget.ledger.paid[category] - budget.ledger.withdrawn[category];
         if (!recipient || new PublicKey(recipient).equals(PublicKey.default) || amount < minimumProtocol) continue;

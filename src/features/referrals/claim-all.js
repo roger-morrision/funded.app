@@ -1,6 +1,7 @@
 import {claimReferralReward,claimReferralRewardsBatch} from './claim-reward.js';
 import {claimAllGroups,claimAllMessage as sharedClaimAllMessage,lamportsToSol} from '../shared/claim-all-loop.js';
 import {earningsPanel,renderEarningsPanel,renderEarningsPanelNotice,claimCoinRows} from '../shared/earnings-panel.js';
+import {loadPairedClaims,pairedCoins,pairedTotals,claimAllPaired,combinedClaimMessage} from '../shared/paired-claims.js';
 
 // Referral rewards stay in each coin's on-chain referral vault until claimed. They never
 // expire: every new fee collection adds to the unclaimed balance, and the referrer can
@@ -60,8 +61,8 @@ export async function refreshReferralClaimPanel(appState,{document=globalThis.do
   const session=appState.captureWalletSession?.();
   if(!session?.address){panel.hidden=true;panel.replaceChildren();return;}
   const load=async()=>(await appState.apiRequest(`/api/referral-claims?wallet=${encodeURIComponent(session.address)}`)).data;
-  let data;
-  try{data=await load();}
+  let data,paired;
+  try{[data,paired]=await Promise.all([load(),loadPairedClaims(appState,session)]);}
   catch(error){
     if(!appState.isWalletSessionCurrent?.(session))return;
     // Signed out: the creator fee panel shows the one sign-in button; this panel fills in after it.
@@ -74,36 +75,45 @@ export async function refreshReferralClaimPanel(appState,{document=globalThis.do
   const sol=value=>`${lamportsToSol(value)} SOL`;
   for(const coin of summary.coins)coin.detail=[1,2,3].filter(level=>coin.levels[level].earned>0n)
     .map(level=>`L${level} ${sol(coin.levels[level].earned)}`).join(' · ');
-  renderEarningsPanel(panel,{title:'Referral bonus',summary,claimLabel:'Claim all referral bonus',buttonId:'referral-panel-claim-all',
+  renderEarningsPanel(panel,{title:'Referral bonus',summary,paired:pairedCoins(paired,'referral'),claimLabel:'Claim all referral bonus',buttonId:'referral-panel-claim-all',
     note:'Referral rewards stay in each coin’s on-chain vault, never expire and keep adding up. Claim any time.',
     onClaimCoin:mint=>claim(mint),onClaim:()=>claim(null)});
   async function claim(mint){
-      try{
-        const outcome=await claimAllReferralRewards({session,mint,load:async()=>(await load())?.claims||[],
-          ensureSession:s=>appState.walletSignIn.ensure(s),assertCurrent:s=>appState.assertWalletSessionCurrent(s),request:(...args)=>appState.apiRequest(...args)});
-        appState.showToast(claimAllMessage(outcome,lamportsToSol));
-      }catch(error){appState.showToast(error.message||'Referral claim unavailable.');}
-      await refreshReferralClaimPanel(appState,{document});
+    await claimReferralsEverywhere({appState,session,mint,format:lamportsToSol,loadSol:async()=>(await load())?.claims||[]});
+    await refreshReferralClaimPanel(appState,{document});
   }
+}
+
+// Claims one coin (mint) or every coin (null): SOL coins first, then pair-token coins; one toast.
+export async function claimReferralsEverywhere({appState,session,mint,format,loadSol}) {
+  try{
+    const shared={session,mint,ensureSession:s=>appState.walletSignIn.ensure(s),assertCurrent:s=>appState.assertWalletSessionCurrent(s),request:(...args)=>appState.apiRequest(...args)};
+    const outcome=await claimAllReferralRewards({...shared,load:loadSol});
+    const tokens=await claimAllPaired({...shared,kind:'referral',load:()=>loadPairedClaims(appState,session,{fresh:true})});
+    appState.showToast(combinedClaimMessage(outcome,tokens,format,'referral rewards'));
+  }catch(error){appState.showToast(error.message||'Referral claim unavailable.');}
 }
 
 const cell=(tag,text,className)=>{const node=document.createElement(tag);node.textContent=text;if(className)node.className=className;return node;};
 
 // Totals, a per-level split, a per-coin breakdown and one "Claim all" button.
-export function renderReferralEarnings(panel,summary,{format,onClaimAll,onClaimCoin}) {
+// `paired` lists pair-token coins (amounts in their own token), shown and claimed with the SOL ones.
+export function renderReferralEarnings(panel,summary,{format,onClaimAll,onClaimCoin,paired=[]}) {
   if(!panel)return;
   panel.replaceChildren();
   const sol=value=>`${format(value.toString())} SOL`;
-  panel.hidden=summary.total.earned<=0n;
+  panel.hidden=summary.total.earned<=0n&&!paired.length;
   if(panel.hidden)return;
+  const amounts=field=>[...(summary.total[field]>0n?[sol(summary.total[field])]:[]),...pairedTotals(paired,field)].join(' + ')||'0 SOL';
   const head=document.createElement('div');head.className='referral-ledger-row';
   const totals=document.createElement('div');
-  totals.append(cell('strong',`Total earned ${sol(summary.total.earned)}`),document.createElement('br'),
-    cell('small',`Claimed ${sol(summary.total.paid)} · Unclaimed ${sol(summary.total.claimable)}`
-      +(summary.total.pending>0n?` · Verifying ${sol(summary.total.pending)}`:'')));
+  const pending=amounts('pending');
+  totals.append(cell('strong',`Total earned ${amounts('earned')}`),document.createElement('br'),
+    cell('small',`Claimed ${amounts('paid')} · Unclaimed ${amounts('claimable')}`
+      +(pending!=='0 SOL'?` · Verifying ${pending}`:'')));
   const actions=document.createElement('div');actions.className='referral-receipt-actions';
-  if(summary.total.claimable>0n){
-    const idle=`Claim all (${sol(summary.total.claimable)})`;
+  if(amounts('claimable')!=='0 SOL'){
+    const idle=`Claim all (${amounts('claimable')})`;
     const button=cell('button',idle,'primary-button');button.type='button';button.id='referral-claim-all';
     button.addEventListener('click',async()=>{
       if(panel.dataset.claiming)return;
@@ -137,6 +147,6 @@ export function renderReferralEarnings(panel,summary,{format,onClaimAll,onClaimC
     for(const button of panel.querySelectorAll('button'))button.disabled=true;
     try{await onClaimCoin(mint);}finally{delete panel.dataset.claiming;for(const button of panel.querySelectorAll('button'))button.disabled=false;}
   });
-  coins.append(...claimCoinRows(document,{summary,onClaimCoin:claimCoin}));
+  coins.append(...claimCoinRows(document,{summary:{coins:[...summary.coins,...paired]},onClaimCoin:claimCoin}));
   panel.append(head,hint,cell('h4','By level'),levels,cell('h4','By coin'),coins);
 }

@@ -1,5 +1,7 @@
 import {claimXRewardsBatch} from './claim-x-reward.js';
-import {claimAllGroups,claimAllMessage,claimAllButton,lamportsToSol} from '../shared/claim-all-loop.js';
+import {claimAllGroups,claimAllButton,lamportsToSol} from '../shared/claim-all-loop.js';
+import {claimCoinRows} from '../shared/earnings-panel.js';
+import {loadPairedClaims,pairedCoins,pairedTotals,claimAllPaired,combinedClaimMessage} from '../shared/paired-claims.js';
 
 // X rewards stay in each coin's vault until the X account owner claims, and keep adding up
 // with every fee collection. One "Claim all X rewards" click pays every coin with ready
@@ -22,34 +24,68 @@ export async function claimAllXRewards({session,load,ensureSession,assertCurrent
   }});
 }
 
-// Renders (or clears) the "Claim all X rewards" bar above the Rewards list.
-export function renderXClaimAll(appState,claims,{document=globalThis.document}={}) {
+// Renders (or clears) the "Claim all X rewards" bar above the Rewards list. `paired` is the
+// pair-token listing: those coins' X rewards (in their own token) are listed in the bar with
+// their own claim buttons, and "Claim all" pays them after the SOL coins.
+export function renderXClaimAll(appState,claims,{document=globalThis.document,paired=null}={}) {
   const list=document.querySelector('#sol-claim-list');
   if(!list||!Array.isArray(claims))return;
   let bar=document.querySelector('#x-claim-all-bar');
   if(!bar){bar=document.createElement('div');bar.id='x-claim-all-bar';bar.className='x-claim-all-bar';list.before(bar);}
+  if(bar.dataset.claiming)return;
   bar.replaceChildren();
-  const groups=xClaimGroups(claims);
+  const groups=xClaimGroups(claims),tokens=pairedCoins(paired,'x');
   const total=groups.reduce((sum,group)=>sum+group.amountLamports,0n);
-  bar.hidden=total<=0n;
+  const amountText=[...(total>0n?[`${lamportsToSol(total)} SOL`]:[]),...pairedTotals(tokens,'claimable')].join(' + ');
+  bar.hidden=!amountText&&!tokens.length;
   if(bar.hidden)return;
   const session=appState.captureWalletSession?.();
   const xConnected=document.querySelector('#x-sign-in')?.dataset.connected==='true';
-  const button=claimAllButton({label:'Claim all X rewards',amountLamports:total,id:'x-claim-all',onClaim:async()=>{
+  const ready=xConnected&&Boolean(session?.address);
+  // One claim at a time: while any claim runs, the other buttons in the bar wait.
+  const exclusive=action=>async()=>{
+    if(bar.dataset.claiming)return;
+    bar.dataset.claiming='true';
+    for(const button of bar.querySelectorAll('button'))button.disabled=true;
+    try{await action();}finally{delete bar.dataset.claiming;for(const button of bar.querySelectorAll('button'))button.disabled=!ready;}
+    await appState.refreshXClaims();
+  };
+  const claim=async mint=>{
     const current=appState.captureWalletSession?.();
     if(!current?.address){appState.showToast('Connect the wallet that should receive your X rewards.');return;}
     try{
-      const outcome=await claimAllXRewards({session:current,
-        load:async()=>(await appState.apiRequest('/api/x-fee/claims')).data?.claims||[],
-        ensureSession:s=>appState.walletSignIn.ensure(s,{interactive:true}),assertCurrent:s=>appState.assertWalletSessionCurrent(s),
-        request:(...args)=>appState.apiRequest(...args)});
-      appState.showToast(claimAllMessage(outcome,lamportsToSol,'X rewards'));
+      const shared={session:current,ensureSession:s=>appState.walletSignIn.ensure(s,{interactive:true}),
+        assertCurrent:s=>appState.assertWalletSessionCurrent(s),request:(...args)=>appState.apiRequest(...args)};
+      // A pair-token coin's own button pays only that coin; "Claim all" pays SOL coins first.
+      const outcome=mint?null:await claimAllXRewards({...shared,load:async()=>(await appState.apiRequest('/api/x-fee/claims')).data?.claims||[]});
+      const pairedOutcome=await claimAllPaired({...shared,kind:'x',mint,load:()=>loadPairedClaims(appState,current,{fresh:true})});
+      appState.showToast(combinedClaimMessage(outcome,pairedOutcome,lamportsToSol,'X rewards'));
     }catch(error){appState.showToast(error.message||'X reward claim unavailable.');}
-    await appState.refreshXClaims();
-  }});
-  button.disabled=!xConnected||!session?.address;
-  if(button.disabled)button.title='Sign in with X and connect your receiving wallet first.';
-  const note=document.createElement('small');
-  note.textContent=`${groups.length} coin${groups.length===1?'':'s'} ready. One payout per coin; the app pays the network fees.`;
-  bar.append(button,note);
+  };
+  const children=[];
+  if(amountText){
+    const button=claimAllButton({label:'Claim all X rewards',amountText,id:'x-claim-all',onClaim:exclusive(()=>claim(null))});
+    button.disabled=!ready;
+    if(!ready)button.title='Sign in with X and connect your receiving wallet first.';
+    const count=groups.length+tokens.filter(coin=>coin.claimable>0n).length;
+    const note=document.createElement('small');
+    note.textContent=`${count} coin${count===1?'':'s'} ready. One payout per coin; the app pays the network fees.`;
+    children.push(button,note);
+  }
+  if(tokens.length){
+    const rows=document.createElement('div');rows.className='earnings-claim-coins x-paired-claim-coins';
+    rows.append(...claimCoinRows(document,{summary:{coins:tokens},onClaimCoin:ready?(mint=>exclusive(()=>claim(mint))()):null}));
+    children.push(rows);
+  }
+  bar.append(...children);
+}
+
+// Shows the SOL bar at once, then adds pair-token X rewards when their listing arrives.
+export async function refreshXClaimAll(appState,claims,{document=globalThis.document}={}) {
+  renderXClaimAll(appState,claims,{document});
+  const session=appState.captureWalletSession?.();
+  if(!session?.address||!Array.isArray(claims))return;
+  const paired=await loadPairedClaims(appState,session);
+  if(!paired||!appState.isWalletSessionCurrent?.(session))return;
+  renderXClaimAll(appState,claims,{document,paired});
 }

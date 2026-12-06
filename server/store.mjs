@@ -59,7 +59,7 @@ export function createStore(filePath = resolve(process.cwd(), 'data', 'funded-st
     state.v3HolderRewardFunding ||= {};
     state.v3CreatorWalletPayout ||= {};
     state.v3ReferralPayouts ||= {};
-    state.v3OperationsPayout ||= {};
+    state.v3OperationsPayout ||= {}; state.v3PairedXClaims ||= {};
     state.v3XClaims ||= {};
     state.v3BuybackOrders ||= {};
     state.burnReceipts ||= {};

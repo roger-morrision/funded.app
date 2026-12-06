@@ -4,7 +4,8 @@ import {renderReferrer as renderReferrerView} from '../../features/referrals/ref
 import { referralStatusLabel, referralClaimStatusLabel, isReferralSignInCancelled } from '../../../referral-status.js';
 import { formatReferralLamports, readReferralHistory } from '../../../referral-amount.js';
 import {claimReferralReward} from '../../features/referrals/claim-reward.js';
-import {claimAllMessage, claimAllReferralRewards, renderReferralEarnings, summarizeReferralEarnings} from '../../features/referrals/claim-all.js';
+import {claimReferralsEverywhere, renderReferralEarnings, summarizeReferralEarnings} from '../../features/referrals/claim-all.js';
+import {loadPairedClaims, pairedCoins} from '../../features/shared/paired-claims.js';
 import { readReferralAttribution, writeReferralAttribution, clearReferralAttribution } from '../../features/referrals/attribution-storage.js';
 // Dependencies and mutable application state are read live through appState.
 export function createReferralsController(appState) {
@@ -291,16 +292,14 @@ function updateReferralStatus(state){
     const note = document.querySelector('#referral-history-note');
     if (note) note.textContent = 'Rewards stay in each coin’s on-chain referral vault and never expire. Every new fee collection adds to your unclaimed balance: claim any time, daily, weekly or monthly, and come back later for anything new. Only paid receipts count toward received totals. Daily referrer bonuses are automatic.';
     document.querySelector('#referral-expiry-banner')?.remove();
-    const claimOptions = { session, ensureSession:s => appState.walletSignIn.ensure(s), assertCurrent:s => appState.assertWalletSessionCurrent(s), request:(...args) => appState.apiRequest(...args) };
-    // Claim one coin (mint) or every coin (null).
+    // Claim one coin (mint) or every coin (null), SOL and pair-token coins alike.
     const claimReferrals = async mint => {
-      try {
-        const outcome = await claimAllReferralRewards({ ...claimOptions, mint, load:async () => readReferralHistory((await appState.apiRequest(`/api/referral-claims?wallet=${encodeURIComponent(walletAddress)}`)).data?.claims)?.claims || [] });
-        appState.showToast(claimAllMessage(outcome, formatReferralLamports));
-      } catch (error) { appState.showToast(error.message || 'Referral claim unavailable.'); }
+      await claimReferralsEverywhere({ appState, session, mint, format:formatReferralLamports, loadSol:async () => readReferralHistory((await appState.apiRequest(`/api/referral-claims?wallet=${encodeURIComponent(walletAddress)}`)).data?.claims)?.claims || [] });
       await refreshReferralClaims();
     };
-    renderReferralEarnings(panel, summarizeReferralEarnings(claims, result.data?.coins), { format:formatReferralLamports, onClaimAll:() => claimReferrals(null), onClaimCoin:claimReferrals });
+    const paired = pairedCoins(await loadPairedClaims(appState, session), 'referral');
+    if (!appState.isWalletSessionCurrent?.(session)) return;
+    renderReferralEarnings(panel, summarizeReferralEarnings(claims, result.data?.coins), { format:formatReferralLamports, paired, onClaimAll:() => claimReferrals(null), onClaimCoin:claimReferrals });
     for (const claim of claims.slice().reverse()) {
       const row = document.createElement('div'); row.className = 'referral-ledger-row';
       const label = document.createElement('div'), level = document.createElement('strong'), status = document.createElement('small');
