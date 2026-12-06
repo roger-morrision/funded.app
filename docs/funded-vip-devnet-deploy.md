@@ -35,6 +35,8 @@ them, never copy them into the repo or a compose file, and never put a secret in
   `get <remote> <local>`. `run` uploads a local script file and executes it on the server, so write every remote
   command of this guide into a small local `.sh` file and pass that file to `run`. It logs in with the server password kept in `.secrets/.server`. Set `MSYS_NO_PATHCONV=1` in
   Git Bash so `/tmp/...` arguments are not turned into Windows paths.
+- The two server scripts must reach the server with LF line endings. If the checkout converted them to CRLF
+  (Windows `core.autocrlf`), upload them from `git show HEAD:scripts/funded-vip-devnet/<file>` instead.
 - `scripts/funded-vip-devnet/build-remote.sh <full-rev> [gateway]` runs on the server and builds the images.
 - `scripts/funded-vip-devnet/activate-remote.py <full-rev> [--gateway] [--tag NAME] [--env KEY=VALUE ...]` runs on the
   server and switches the stack. Put `--env` last. It never prints environment values.
