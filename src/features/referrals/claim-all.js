@@ -1,6 +1,6 @@
 import {claimReferralReward,claimReferralRewardsBatch} from './claim-reward.js';
 import {claimAllGroups,claimAllMessage as sharedClaimAllMessage,lamportsToSol} from '../shared/claim-all-loop.js';
-import {earningsPanel,renderEarningsPanel,renderEarningsPanelNotice} from '../shared/earnings-panel.js';
+import {earningsPanel,renderEarningsPanel,renderEarningsPanelNotice,claimCoinRows} from '../shared/earnings-panel.js';
 
 // Referral rewards stay in each coin's on-chain referral vault until claimed. They never
 // expire: every new fee collection adds to the unclaimed balance, and the referrer can
@@ -41,9 +41,9 @@ export function referralClaimGroups(claims=[]) {
   return [...groups.values()];
 }
 
-export async function claimAllReferralRewards({session,load,ensureSession,assertCurrent,request,maxSteps=60}) {
+export async function claimAllReferralRewards({session,load,ensureSession,assertCurrent,request,mint=null,maxSteps=60}) {
   const shared={session,ensureSession,assertCurrent,request};
-  return claimAllGroups({maxSteps,load:async()=>referralClaimGroups(await load()),claimGroup:async group=>{
+  return claimAllGroups({maxSteps,load:async()=>referralClaimGroups(await load()).filter(group=>!mint||group.mint===mint),claimGroup:async group=>{
     const proof=group.items.length>1
       ?await claimReferralRewardsBatch({...shared,mint:group.mint,level:group.level})
       :await claimReferralReward({...shared,claim:group.items[0]});
@@ -76,20 +76,21 @@ export async function refreshReferralClaimPanel(appState,{document=globalThis.do
     .map(level=>`L${level} ${sol(coin.levels[level].earned)}`).join(' · ');
   renderEarningsPanel(panel,{title:'Referral bonus',summary,claimLabel:'Claim all referral bonus',buttonId:'referral-panel-claim-all',
     note:'Referral rewards stay in each coin’s on-chain vault, never expire and keep adding up. Claim any time.',
-    onClaim:async()=>{
+    onClaimCoin:mint=>claim(mint),onClaim:()=>claim(null)});
+  async function claim(mint){
       try{
-        const outcome=await claimAllReferralRewards({session,load:async()=>(await load())?.claims||[],
+        const outcome=await claimAllReferralRewards({session,mint,load:async()=>(await load())?.claims||[],
           ensureSession:s=>appState.walletSignIn.ensure(s),assertCurrent:s=>appState.assertWalletSessionCurrent(s),request:(...args)=>appState.apiRequest(...args)});
         appState.showToast(claimAllMessage(outcome,lamportsToSol));
       }catch(error){appState.showToast(error.message||'Referral claim unavailable.');}
       await refreshReferralClaimPanel(appState,{document});
-    }});
+  }
 }
 
 const cell=(tag,text,className)=>{const node=document.createElement(tag);node.textContent=text;if(className)node.className=className;return node;};
 
 // Totals, a per-level split, a per-coin breakdown and one "Claim all" button.
-export function renderReferralEarnings(panel,summary,{format,onClaimAll}) {
+export function renderReferralEarnings(panel,summary,{format,onClaimAll,onClaimCoin}) {
   if(!panel)return;
   panel.replaceChildren();
   const sol=value=>`${format(value.toString())} SOL`;
@@ -105,8 +106,15 @@ export function renderReferralEarnings(panel,summary,{format,onClaimAll}) {
     const idle=`Claim all (${sol(summary.total.claimable)})`;
     const button=cell('button',idle,'primary-button');button.type='button';button.id='referral-claim-all';
     button.addEventListener('click',async()=>{
-      button.disabled=true;button.textContent='Claiming rewards…';
-      try{await onClaimAll();}finally{if(button.isConnected){button.disabled=false;button.textContent=idle;}}
+      if(panel.dataset.claiming)return;
+      panel.dataset.claiming='true';
+      for(const other of panel.querySelectorAll('button'))other.disabled=true;
+      button.textContent='Claiming rewards…';
+      try{await onClaimAll();}finally{
+        delete panel.dataset.claiming;
+        for(const other of panel.querySelectorAll('button'))other.disabled=false;
+        if(button.isConnected)button.textContent=idle;
+      }
     });
     actions.append(button);
   }
@@ -120,12 +128,15 @@ export function renderReferralEarnings(panel,summary,{format,onClaimAll}) {
     levels.append(line);
   }
   const coins=document.createElement('div');coins.className='referral-earnings-coins';
-  for(const coin of summary.coins){
-    const line=document.createElement('div');line.className='referral-ledger-row';line.dataset.mint=coin.mint;
-    const split=[1,2,3].filter(level=>coin.levels[level].earned>0n).map(level=>`L${level} ${sol(coin.levels[level].earned)}`).join(' · ');
-    const label=document.createElement('div');label.append(cell('strong',coin.label),document.createElement('br'),cell('small',split));
-    line.append(label,cell('span',`Earned ${sol(coin.earned)}`),cell('small',`Claimed ${sol(coin.paid)} · Unclaimed ${sol(coin.claimable)}`));
-    coins.append(line);
-  }
+  for(const coin of summary.coins)coin.detail=[1,2,3].filter(level=>coin.levels[level].earned>0n)
+    .map(level=>`L${level} ${sol(coin.levels[level].earned)}`).join(' · ');
+  // Each coin can be claimed on its own (all its levels), or all coins at once above.
+  const claimCoin=onClaimCoin&&(async mint=>{
+    if(panel.dataset.claiming)return;
+    panel.dataset.claiming='true';
+    for(const button of panel.querySelectorAll('button'))button.disabled=true;
+    try{await onClaimCoin(mint);}finally{delete panel.dataset.claiming;for(const button of panel.querySelectorAll('button'))button.disabled=false;}
+  });
+  coins.append(...claimCoinRows(document,{summary,onClaimCoin:claimCoin}));
   panel.append(head,hint,cell('h4','By level'),levels,cell('h4','By coin'),coins);
 }

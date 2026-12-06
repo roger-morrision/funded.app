@@ -69,3 +69,29 @@ test('the shared loop keeps going after a failure and reports it', async () => {
   assert.equal(claimAllMessage(result,lamportsToSol,'X rewards'),'0.000000006 SOL paid from 1 coin. 1 could not be paid now: Vault busy');
   assert.equal(lamportsToSol(1_500_000_000n),'1.5');
 });
+
+test('claiming one coin pays only that coin, across all of its levels', async () => {
+  const {claimAllReferralRewards}=await import('../src/features/referrals/claim-all.js');
+  let claims=[{mint:'AAA',level:1,amountLamports:'10',status:'claimable',collectionSignature:'a1'},
+    {mint:'AAA',level:2,amountLamports:'4',status:'claimable',collectionSignature:'a2'},
+    {mint:'BBB',level:1,amountLamports:'99',status:'claimable',collectionSignature:'b1'}];
+  const paid=[];
+  const request=async path=>{
+    const [,,,mint,,,level]=path.split('/');
+    const claim=claims.find(item=>item.mint===mint&&item.level===Number(level));
+    paid.push(`${mint}:${level}`);
+    claims=claims.map(item=>item===claim?{...item,status:'paid'}:item);
+    return {data:{status:'finalized',recipient:'W',mint,collectionSignature:claim.collectionSignature,level:claim.level,amount:claim.amountLamports,signature:'s',balanceDeltaVerified:true}};
+  };
+  const result=await claimAllReferralRewards({session:{address:'W'},mint:'AAA',load:async()=>claims,request,ensureSession:async()=>true,assertCurrent:()=>{}});
+  assert.deepEqual(paid.sort(),['AAA:1','AAA:2']);
+  assert.equal(result.paidLamports,14n);
+  assert.equal(claims.find(item=>item.mint==='BBB').status,'claimable');
+  let creatorRows=[{mint:'AAA',collectionSignature:'s1',amountLamports:'5',status:'claimable'},{mint:'BBB',collectionSignature:'s2',amountLamports:'6',status:'claimable'}];
+  const creatorPaths=[];
+  const one=await claimAllCreatorFees({session:{address:'W'},mint:'BBB',load:async()=>creatorRows,ensureSession:async()=>true,assertCurrent:()=>{},
+    request:async path=>{creatorPaths.push(path);creatorRows=creatorRows.map(row=>row.mint==='BBB'?{...row,status:'paid'}:row);
+      return {data:{status:'finalized',mint:'BBB',collectionSignature:'s2',recipient:'W',amount:'6',signature:'y',balanceDeltaVerified:true}};}});
+  assert.deepEqual(creatorPaths,['/api/tokens/BBB/v3-creator-wallet-payout/s2']);
+  assert.equal(one.paidLamports,6n);
+});

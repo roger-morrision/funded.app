@@ -12,7 +12,28 @@ export function earningsPanel(document,id,anchor) {
   return panel;
 }
 
-export function renderEarningsPanel(panel,{title,summary,claimLabel,buttonId,note,onClaim}) {
+// One row per coin: earned, claimed and unclaimed, with its own claim button when something
+// is unclaimed. The coin's claim pays all of its unclaimed collections (and levels) at once.
+export function claimCoinRows(document,{summary,onClaimCoin}) {
+  const sol=value=>`${lamportsToSol(value)} SOL`;
+  return summary.coins.map(coin=>{
+    const row=document.createElement('div');row.className='referral-ledger-row';row.dataset.mint=coin.mint;
+    const name=document.createElement('div');
+    const link=text('a',coin.label);link.href=`/token/${encodeURIComponent(coin.mint)}`;name.append(link);
+    if(coin.detail)name.append(document.createElement('br'),text('small',coin.detail));
+    row.append(name,text('span',`Earned ${sol(coin.earned)}`),text('small',`Claimed ${sol(coin.paid)} · Unclaimed ${sol(coin.claimable)}`
+      +(coin.pending>0n?` · Verifying ${sol(coin.pending)}`:'')));
+    if(onClaimCoin&&coin.claimable>0n){
+      const button=text('button',`Claim ${sol(coin.claimable)}`,'secondary-button');button.type='button';button.dataset.claimMint=coin.mint;
+      button.addEventListener('click',()=>{const idle=button.textContent;button.textContent='Claiming…';
+        Promise.resolve(onClaimCoin(coin.mint)).finally(()=>{if(button.isConnected)button.textContent=idle;});});
+      row.append(button);
+    }
+    return row;
+  });
+}
+
+export function renderEarningsPanel(panel,{title,summary,claimLabel,buttonId,note,onClaim,onClaimCoin}) {
   panel.replaceChildren();
   panel.hidden=summary.total.earned<=0n;
   if(panel.hidden)return;
@@ -23,16 +44,16 @@ export function renderEarningsPanel(panel,{title,summary,claimLabel,buttonId,not
     text('small',`Claimed ${sol(summary.total.paid)} · Unclaimed ${sol(summary.total.claimable)}`
       +(summary.total.pending>0n?` · Verifying ${sol(summary.total.pending)}`:'')));
   head.append(totals);
-  if(summary.total.claimable>0n)head.append(claimAllButton({label:claimLabel,amountLamports:summary.total.claimable,id:buttonId,onClaim}));
+  // One claim at a time: while any claim runs, every other claim button in the panel waits.
+  const exclusive=action=>async()=>{
+    if(panel.dataset.claiming)return;
+    panel.dataset.claiming='true';
+    for(const button of panel.querySelectorAll('button'))button.disabled=true;
+    try{await action();}finally{delete panel.dataset.claiming;for(const button of panel.querySelectorAll('button'))button.disabled=false;}
+  };
+  if(summary.total.claimable>0n)head.append(claimAllButton({label:claimLabel,amountLamports:summary.total.claimable,id:buttonId,onClaim:exclusive(onClaim)}));
   const list=document.createElement('div');list.className='earnings-claim-coins';
-  for(const coin of summary.coins){
-    const row=document.createElement('div');row.className='referral-ledger-row';row.dataset.mint=coin.mint;
-    const name=document.createElement('div');
-    const link=text('a',coin.label);link.href=`/token/${encodeURIComponent(coin.mint)}`;name.append(link);
-    if(coin.detail)name.append(document.createElement('br'),text('small',coin.detail));
-    row.append(name,text('span',`Earned ${sol(coin.earned)}`),text('small',`Claimed ${sol(coin.paid)} · Unclaimed ${sol(coin.claimable)}`));
-    list.append(row);
-  }
+  list.append(...claimCoinRows(panel.ownerDocument,{summary,onClaimCoin:onClaimCoin&&(mint=>exclusive(()=>onClaimCoin(mint))())}));
   panel.append(text('h3',title),head,...(note?[text('p',note,'field-help')]:[]),list);
 }
 

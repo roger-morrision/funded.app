@@ -110,7 +110,7 @@ export async function refreshXClaims({
       row.append(state,copy);
       row.dataset.claimSummary=`${amount.textContent} from ${coinLabel}`;
       if(claim.canPrepare){
-        const select=document.createElement('button');select.type='button';select.className='secondary-button';select.textContent='Select reward';
+        const select=document.createElement('button');select.type='button';select.className='secondary-button';select.textContent=claim.amountSol==null||claim.pendingSol?'Claim':`Claim ${claim.amountSol} SOL`;select.dataset.claimMint=claim.mint;
         select.addEventListener('click',()=>{
           const id=document.querySelector('#sol-claim-id');if(id)id.value=claim.id;
           updateClaimBindingReview();resetSolClaimStatus();

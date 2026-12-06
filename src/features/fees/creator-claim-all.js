@@ -30,9 +30,9 @@ export function summarizeCreatorFees(claims=[],coins={}) {
   return {total,coins:[...byCoin.values()].sort((a,b)=>a.claimable===b.claimable?0:a.claimable>b.claimable?-1:1)};
 }
 
-export async function claimAllCreatorFees({session,load,ensureSession,assertCurrent,request,maxSteps=60}) {
+export async function claimAllCreatorFees({session,load,ensureSession,assertCurrent,request,mint=null,maxSteps=60}) {
   const shared={session,ensureSession,assertCurrent,request};
-  return claimAllGroups({maxSteps,load:async()=>creatorClaimGroups(await load()),claimGroup:async group=>{
+  return claimAllGroups({maxSteps,load:async()=>creatorClaimGroups(await load()).filter(group=>!mint||group.mint===mint),claimGroup:async group=>{
     const proof=group.items.length>1
       ?await claimCreatorFeesBatch({...shared,mint:group.mint})
       :await claimCreatorFees({...shared,mint:group.mint,collectionSignature:group.items[0].collectionSignature,amountLamports:group.items[0].amountLamports});
@@ -61,12 +61,13 @@ export async function refreshCreatorClaimPanel(appState,{document=globalThis.doc
   renderEarningsPanel(panel,{title:'Creator fees',summary:summarizeCreatorFees(data.claims,data.coins),
     claimLabel:'Claim all creator fees',buttonId:'creator-claim-all',
     note:'Your creator share stays in each coin’s on-chain vault and keeps adding up with every fee collection. Claim any time.',
-    onClaim:async()=>{
+    onClaimCoin:mint=>claim(mint),onClaim:()=>claim(null)});
+  async function claim(mint){
       try{
-        const outcome=await claimAllCreatorFees({session,load:async()=>(await load())?.claims||[],
+        const outcome=await claimAllCreatorFees({session,mint,load:async()=>(await load())?.claims||[],
           ensureSession:s=>appState.walletSignIn.ensure(s),assertCurrent:s=>appState.assertWalletSessionCurrent(s),request:(...args)=>appState.apiRequest(...args)});
         appState.showToast(claimAllMessage(outcome,lamportsToSol,'creator fees'));
       }catch(error){appState.showToast(error.message||'Creator fee claim unavailable.');}
       await refreshCreatorClaimPanel(appState,{document});
-    }});
+  }
 }

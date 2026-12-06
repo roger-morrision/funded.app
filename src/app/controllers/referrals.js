@@ -292,13 +292,15 @@ function updateReferralStatus(state){
     if (note) note.textContent = 'Rewards stay in each coin’s on-chain referral vault and never expire. Every new fee collection adds to your unclaimed balance: claim any time, daily, weekly or monthly, and come back later for anything new. Only paid receipts count toward received totals. Daily referrer bonuses are automatic.';
     document.querySelector('#referral-expiry-banner')?.remove();
     const claimOptions = { session, ensureSession:s => appState.walletSignIn.ensure(s), assertCurrent:s => appState.assertWalletSessionCurrent(s), request:(...args) => appState.apiRequest(...args) };
-    renderReferralEarnings(panel, summarizeReferralEarnings(claims, result.data?.coins), { format:formatReferralLamports, onClaimAll:async () => {
+    // Claim one coin (mint) or every coin (null).
+    const claimReferrals = async mint => {
       try {
-        const outcome = await claimAllReferralRewards({ ...claimOptions, load:async () => readReferralHistory((await appState.apiRequest(`/api/referral-claims?wallet=${encodeURIComponent(walletAddress)}`)).data?.claims)?.claims || [] });
+        const outcome = await claimAllReferralRewards({ ...claimOptions, mint, load:async () => readReferralHistory((await appState.apiRequest(`/api/referral-claims?wallet=${encodeURIComponent(walletAddress)}`)).data?.claims)?.claims || [] });
         appState.showToast(claimAllMessage(outcome, formatReferralLamports));
       } catch (error) { appState.showToast(error.message || 'Referral claim unavailable.'); }
       await refreshReferralClaims();
-    } });
+    };
+    renderReferralEarnings(panel, summarizeReferralEarnings(claims, result.data?.coins), { format:formatReferralLamports, onClaimAll:() => claimReferrals(null), onClaimCoin:claimReferrals });
     for (const claim of claims.slice().reverse()) {
       const row = document.createElement('div'); row.className = 'referral-ledger-row';
       const label = document.createElement('div'), level = document.createElement('strong'), status = document.createElement('small');
