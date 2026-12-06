@@ -1,6 +1,6 @@
 export const DEVNET_GENESIS_HASH = 'EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG';
 export const PROGRAM_ID = '9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf';
-export const PROGRAM_DATA_SHA256 = '7e06c5c013926dce5a154ee450f86dbf8a8a8c20730a3c40c2898a0cfa2ed80c';
+export const PROGRAM_DATA_SHA256 = '1210b68e76dc6c4fdf27918ac34439613a72a66ab2c6d14ed11c6351fcd9eddf';
 export const LIVE_ENV = 'FUNDED_E2E_LIVE';
 export const LIVE_VALUE = 'devnet-ephemeral';
 export const HARD_MAX_CAP_LAMPORTS = 10_000_000_000n;
