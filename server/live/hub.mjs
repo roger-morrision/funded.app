@@ -10,14 +10,19 @@ import { GLOBAL_TOPICS, liveTopic } from '../../src/lib/live-topics.js';
 //   page never waits for an upstream provider that is slow or rate-limited.
 // - Changed snapshots are pushed to subscribed sockets.
 // `read(path)` performs the real request (the app's own handler over loopback).
-export function createLiveHub({ read, now = Date.now, demandWindowMs = 120_000, tickMs = 1_000, maxTokenTopics = 300, maxConcurrent = 4 } = {}) {
-  if(!Number.isInteger(maxConcurrent)||maxConcurrent<1||maxConcurrent>16)throw Error('Invalid live refresh concurrency.');
+// Shared topics and per-token topics refresh in separate lanes, so a page that opens many
+// token topics at once (the Explore table) cannot hold up the shared startup reads.
+export function createLiveHub({ read, now = Date.now, demandWindowMs = 120_000, tickMs = 1_000, maxTokenTopics = 300, maxConcurrent = 4, maxTokenConcurrent = 4 } = {}) {
+  for(const limit of [maxConcurrent,maxTokenConcurrent])
+    if(!Number.isInteger(limit)||limit<1||limit>16)throw Error('Invalid live refresh concurrency.');
   const snapshots = new Map(); // path -> { body, etag, at, status }
   const topics = new Map();    // path -> { topic, subscribers:Set, demandAt, refreshing:Promise|null, failures }
-  let timer = null, active = 0;
-  const waiting=[], latency=createLatencyMetrics();
-  const acquire=()=>active<maxConcurrent?(active++,Promise.resolve()):new Promise(resolve=>waiting.push(resolve));
-  const release=()=>{const next=waiting.shift();if(next)next();else active--;};
+  let timer = null;
+  const latency=createLatencyMetrics();
+  const lane=limit=>({limit,active:0,waiting:[]});
+  const lanes={global:lane(maxConcurrent),token:lane(maxTokenConcurrent)};
+  const acquire=pool=>pool.active<pool.limit?(pool.active++,Promise.resolve()):new Promise(resolve=>pool.waiting.push(resolve));
+  const release=pool=>{const next=pool.waiting.shift();if(next)next();else pool.active--;};
 
   const entry = path => {
     let row = topics.get(path);
@@ -35,9 +40,10 @@ export function createLiveHub({ read, now = Date.now, demandWindowMs = 120_000, 
     const row = entry(path);
     if (!row) return null;
     if (row.refreshing) return row.refreshing;
+    const pool=row.topic.global?lanes.global:lanes.token;
     row.refreshing = (async () => {
       const queuedAt=now();
-      await acquire();
+      await acquire(pool);
       latency.observe('queueWait',now()-queuedAt);
       const started=now();row.attemptedAt=started;
       try {
@@ -57,7 +63,7 @@ export function createLiveHub({ read, now = Date.now, demandWindowMs = 120_000, 
         row.failureResponse={status:Number.isInteger(error.status)&&error.status>=400&&error.status<=599?error.status:503,
           body:typeof error.body==='string'?error.body:JSON.stringify({error:'Live snapshot is temporarily unavailable.',refreshing:true})};
         return snapshots.get(path) || null;
-      } finally { latency.observe('refresh',now()-started);release();row.refreshing = null; }
+      } finally { latency.observe('refresh',now()-started);release(pool);row.refreshing = null; }
     })();
     return row.refreshing;
   }
@@ -133,6 +139,9 @@ export function createLiveHub({ read, now = Date.now, demandWindowMs = 120_000, 
       }
       return { serverTime: now(), entries };
     },
-    stats: () => ({ topics: topics.size, snapshots: snapshots.size, activeRefreshes:active,queuedRefreshes:waiting.length,latency:latency.snapshot(),oldestSnapshotAgeMs:Math.max(0,...[...snapshots.values()].map(row=>now()-row.at)),subscribed: [...topics.values()].filter(row => row.subscribers.size).length }),
+    stats: () => ({ topics: topics.size, snapshots: snapshots.size, activeRefreshes:lanes.global.active+lanes.token.active,
+      queuedRefreshes:lanes.global.waiting.length+lanes.token.waiting.length,
+      lanes:{global:{active:lanes.global.active,queued:lanes.global.waiting.length},token:{active:lanes.token.active,queued:lanes.token.waiting.length}},
+      latency:latency.snapshot(),oldestSnapshotAgeMs:Math.max(0,...[...snapshots.values()].map(row=>now()-row.at)),subscribed: [...topics.values()].filter(row => row.subscribers.size).length }),
   };
 }

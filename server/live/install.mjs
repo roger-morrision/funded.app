@@ -69,7 +69,8 @@ export function installLiveData({ server, handle, env = process.env }) {
         return;
       }
       if (path === '/api/live/status') { sendJson(res, 200, JSON.stringify({ ...hub.stats(), sockets: sockets.clients.size,apiLatency:apiLatency.snapshot() })); return; }
-      if (liveTopic(path) && !req.headers.authorization && !req.headers.cookie) {
+      const topic = liveTopic(path);
+      if (topic && !req.headers.authorization && !req.headers.cookie) {
         const snap = hub.lookup(path) || await hub.load(path);
         if(snap&&snap.status!==200){sendJson(res,snap.status,snap.body,{'retry-after':'2'});return;}
         if (snap) {
@@ -79,6 +80,10 @@ export function installLiveData({ server, handle, env = process.env }) {
           res.end(req.method === 'HEAD' ? undefined : snap.body);
           return;
         }
+        // A token topic whose first refresh is still queued (a page opened many coins at once)
+        // is answered by its own handler, which has its own per-coin limits, instead of failing.
+        // Shared topics keep one refresh for every reader.
+        if (!topic.global) return handle(req, res);
         sendJson(res,503,JSON.stringify({error:'Live snapshot is temporarily unavailable.',refreshing:true}),{'retry-after':'2'});
         return;
       }
