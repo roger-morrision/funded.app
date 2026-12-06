@@ -11,6 +11,7 @@ const token = String(process.env.FUNDED_API_TOKEN || (process.env.FUNDED_API_TOK
   ? readFileSync(process.env.FUNDED_API_TOKEN_FILE, 'utf8') : '')).trim();
 if (!token) throw new Error('Automatic V3 buyback worker requires internal API authorization.');
 const retryAt = new Map();
+const mintCooldown = new Map();
 let lastAttempted=null;
 const lifecycle = createWorkerLifecycle({ name:'v3-buyback-worker' });
 recordWorkerCycle('buyback-worker','starting');
@@ -36,7 +37,7 @@ async function tick() {
   if (status !== 200 || result.cluster !== 'devnet') throw new Error('Buyback status unavailable.');
   const pending = Array.isArray(result.pending) ? result.pending : [];
   const attempt=await attemptV3Buyback({pending,priceSignerReady:result.priceSignerReady,
-    triggerReached:result.dashboard?.triggerReached,retryAt,lastAttempted,request,
+    triggerReached:result.dashboard?.triggerReached,retryAt,mintCooldown,lastAttempted,request,
     assertRunning:()=>lifecycle.assertRunning(),
     log:event=>console.log(JSON.stringify(event))});
   lastAttempted=attempt.lastAttempted;
