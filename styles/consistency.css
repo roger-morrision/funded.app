@@ -190,6 +190,9 @@ html body #main-content #marketing-agency > section { margin-top: 28px; }
 html body #main-content #marketing-agency > section > h2 { margin: 0 0 10px; }
 html body #main-content #marketing-agency > .agency-status { max-width: none; margin: 0 0 16px; padding: 10px 14px; border: 1px solid var(--fv-border, #29323a); border-left-width: 1px; border-radius: var(--fv-radius-md, 10px); background: var(--fv-surface, #121a26); color: var(--fv-text-muted, #a8b2bc); font-size: 13px; }
 html body #main-content #marketing-agency .agency-funds { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+/* The agency table scrolls sideways, so its cells wrap at spaces only, never inside a word. */
+html body #main-content .record-table.agency-token-table td { overflow-wrap: normal; }
+html body #main-content .record-table.agency-token-table td:nth-child(n+7):nth-child(-n+9) { min-width: 170px; }
 
 /* Rewards: without a wallet, one connect card (like Portfolio) instead of three "—" cards. */
 html body #main-content .reward-dashboard:has(> .primary-button:not([hidden])) > :is(.reward-dashboard-cards, .reward-dashboard-note) { display: none !important; }
