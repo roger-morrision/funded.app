@@ -8,7 +8,7 @@ import BN from 'bn.js';
 import nacl from 'tweetnacl';
 import {launchIntentHash} from './atomic-launch-authorization.js';
 import { tokensToBaseUnits } from './launch-burn-policy.js';
-import { devnetLaunchMetadataUri } from './devnet-metadata.js';
+import { devnetLaunchMetadataUri, isDevnetLaunchMetadataUri } from './devnet-metadata.js';
 import { isPinnedMetadataUri, onchainMetadataUri } from './metadata-publication.js';
 import { developerLockLaunchInstructions } from './developer-token-lock.js';
 import { verifyFeeRouterAccount } from './fee-router.js';
@@ -283,7 +283,7 @@ export async function submitPumpDevnetLaunch({ cluster = 'devnet', connection, p
     metadataHash=preparedMetadata?.metadataStatementHash;
     metadataUri = typeof preparedMetadata === 'string' ? preparedMetadata : preparedMetadata?.uri;
     symbolReservationExpiresAt = typeof preparedMetadata === 'object' ? Date.parse(preparedMetadata.symbolReservationExpiresAt) : null;
-    if (metadataUri !== hostedMetadataUri && !isPinnedMetadataUri(metadataUri)) throw new Error('Metadata service returned an unexpected URL. Launch was not submitted.');
+    if (!isDevnetLaunchMetadataUri(metadataUri, mint.publicKey.toBase58()) && !isPinnedMetadataUri(metadataUri)) throw new Error('Metadata service returned an unexpected URL. Launch was not submitted.');
   }
   const launchMetadataUri = onchainMetadataUri(metadataUri || hostedMetadataUri);
   if(atomicLaunch){
