@@ -16,9 +16,12 @@ export function createAirdropsRoutes({
   reserveReadTimeoutMs = 20_000,
 }) {
   const preparing = new Map(), reserveReads = new Map(), mintSnapshots = new Map();
+  // Verified rows survive across directory scans, so a scan that runs out of its read budget still makes
+  // progress and the next one only verifies the mints that are left. A closed drop never changes again.
+  const verifiedRows = new Map();
   let reserveEpoch = 0;
   let communityReserveSnapshot = null;
-  const invalidateReserveCache = () => { communityReserveSnapshot = null; mintSnapshots.clear(); reserveEpoch++; reserveReads.clear(); };
+  const invalidateReserveCache = () => { communityReserveSnapshot = null; mintSnapshots.clear(); verifiedRows.clear(); reserveEpoch++; reserveReads.clear(); };
   const json = (...args) => { respond(...args); return true; };
   async function handle(req, res, url) {
     if (req.method === 'GET' && url.pathname === '/api/airdrops/reserves') {
@@ -50,9 +53,12 @@ export function createAirdropsRoutes({
           && row.pumpFeeRoute?.scope === 'per-mint-v3'
           && Number.isSafeInteger(Number(row.communityAirdrop?.reservedTokens))
           && Number(row.communityAirdrop.reservedTokens) > 0);
+        eligible.sort((a, b) => Number(b.createdTimestamp || 0) - Number(a.createdTimestamp || 0));
         const launches = eligible.slice(0, 100), pendingMints = eligible.slice(100).map(row => row.mint);
         const programChecks = new Map();
         const reserves = await mapBounded(launches, 4, async launch => {
+          const cached = verifiedRows.get(launch.mint);
+          if (cached && cached.expiresAt > Date.now()) return cached.row;
           try {
             return await bounded(async () => {
             const config = communityProgramForLaunch(launch, process.env, v3AuthorityKeypair);
@@ -79,12 +85,15 @@ export function createAirdropsRoutes({
                 drop:reserve.drop, claimedBaseUnits:reserve.claimedBaseUnits, leafCount:reserve.leafCount }); }
               catch { /* Keep the verified token total; do not guess a wallet count from incomplete payment accounts. */ }
             }
-            return { ...reserve, creatorWallet:launch.creatorWallet, programId:config.programId,
+            const row = { ...reserve, creatorWallet:launch.creatorWallet, programId:config.programId,
               authority:config.authority, scope:config.scope,
               claimedWalletCount,
               fundingSignature:reserve.verified ? reserve.fundingSignature || recorded || null : null,
               claimPreparation:claim ? claim.openingSignature ? 'opened' : 'prepared' : 'pending',
               snapshotBasis:claim?.snapshotBasis || null };
+            if (epoch === reserveEpoch && reserve.verified)
+              verifiedRows.set(launch.mint, { row, expiresAt:Date.now() + (reserve.status === 'drop-closed' ? 900_000 : 120_000) });
+            return row;
             });
           } catch (error) {
             if (error?.code === 'RESERVE_READ_TIMEOUT') pendingMints.push(launch.mint);
@@ -109,7 +118,7 @@ export function createAirdropsRoutes({
           qaOnly:reserves.some(row => row.status === 'drop-active')
             && reserves.filter(row => row.status === 'drop-active')
               .every(row => row.snapshotBasis === 'devnet-qa-cutoff') }, reserves };
-        if (epoch === reserveEpoch) communityReserveSnapshot = { value:result, expiresAt:Date.now() + 30_000 };
+        if (epoch === reserveEpoch) communityReserveSnapshot = { value:result, expiresAt:Date.now() + (coverage.complete ? 30_000 : 5_000) };
         return result;
         } finally {readScope.dispose();}
         })().finally(() => { if (reserveReads.get(scope) === work) reserveReads.delete(scope); });
