@@ -1,7 +1,9 @@
 import {recoverPublicRead} from './public-read-recovery.js';
 // Share simultaneous public reads across independently mounted page modules.
 // No response cache: quotes, refreshes and post-transaction reads stay fresh.
-const publicPaths = /^\/api\/(?:home\/featured|launches|token-config|listings(?:\/config)?|pump\/explore|analytics\/summary|airdrops\/reserves|buyback\/status|rewards\/(?:automatic|experience)|x-fee\/status|evidence\/(?:receipts|payment-history)|tokens\/[1-9A-HJ-NP-Za-km-z]{32,44}\/(?:token-accounts|market-activity|fee-activity))$/;
+// The shared call and chat feeds are included: right after a release their first snapshot
+// can take a moment, and one short retry shows them instead of "unavailable".
+const publicPaths = /^\/api\/(?:home\/featured|launches|callouts|token-chat\/feed|token-config|listings(?:\/config)?|pump\/explore|analytics\/summary|airdrops\/reserves|buyback\/status|rewards\/(?:automatic|experience)|x-fee\/status|evidence\/(?:receipts|payment-history)|tokens\/[1-9A-HJ-NP-Za-km-z]{32,44}\/(?:token-accounts|market-activity|fee-activity))$/;
 
 export function createPublicReadFetch(transport = (...args) => fetch(...args), recoveryOptions) {
   const flights = new Map();
