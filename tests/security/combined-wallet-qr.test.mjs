@@ -36,9 +36,11 @@ test('QR connection redeems its nonce-bound wallet proof and activates without a
  assert.equal(f.complete[0].kind,'phantom-connect');assert.equal(f.complete[0].wallet,String(wallet.publicKey));assert.equal(Object.hasOwn(f.complete[0],'secretKey'),false);
  assert.equal(f.calls.some(call=>call.path.includes('/next/')||call.options?.body?.signRequest),false);
 });
-test('QR wallets that strip the nonce connect only without fabricating auth or requesting another signature',async()=>{
+// Since 0385d7e4 a failed combined sign-in asks for the ordinary sign-in message at connect
+// time (interactiveSignIn), but it must never fabricate or redeem an unsigned session.
+test('QR wallets that strip the nonce connect without fabricating auth and ask for the sign-in message at connect',async()=>{
  const f=fixture({stripNonce:true});await f.controller.open();assert.equal(f.activations.length,1);assert.equal(f.complete.length,0);
- assert.equal(f.activations[0][2].interactiveSignIn,false);assert(!f.activations[0][2].verifiedSignIn);
+ assert.equal(f.activations[0][2].interactiveSignIn,true);assert(!f.activations[0][2].verifiedSignIn);
  assert.equal(f.calls.some(call=>call.path.includes('/next/')||call.options?.body?.signRequest),false);
 });
 test('restoring a saved mobile connection never automatically renews website ownership authentication',async()=>{

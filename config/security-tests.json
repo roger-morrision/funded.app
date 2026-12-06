@@ -46,7 +46,7 @@
       "requiredTests": [
         "live acceptance refuses empty, blocked, skipped, scheduled, partial and failed cleanup reports",
         "successful observation-only flow remains partial in live mode",
-        "dry run reads only: no POST, no files, all 14 flows planned",
+        "dry run reads only: no POST, no files, all 18 flows planned",
         "dry-run API client refuses every POST and records the attempt",
         "live guard refuses without the env var and on a non-Devnet genesis",
         "budget cap is enforced and a refused funding sends nothing",
@@ -690,7 +690,7 @@
       "path": "tests/security/combined-wallet-qr.test.mjs",
       "requiredTests": [
         "QR connection redeems its nonce-bound wallet proof and activates without a second automatic signature",
-        "QR wallets that strip the nonce connect only without fabricating auth or requesting another signature",
+        "QR wallets that strip the nonce connect without fabricating auth and ask for the sign-in message at connect",
         "restoring a saved mobile connection never automatically renews website ownership authentication",
         "QR cancellation or failure during provider setup and storage happens before cookie redemption"
       ]
