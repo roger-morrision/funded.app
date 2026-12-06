@@ -42,7 +42,9 @@ export function mountQuickBuyMenus(document = globalThis.document, app = null) {
       event.preventDefault();
       const host = option.closest('.quick-buy-menu-host');
       close();
-      void import('./quick-buy.js').then(({ quickBuy }) => quickBuy(app, { mint: option.dataset.reviewBuy, amountSol: option.dataset.reviewAmount, symbol: option.dataset.symbol, dexId: option.dataset.dex, quoteMint: option.dataset.quote, button: host?.querySelector('[data-quick-buy-toggle]') }));
+      void import('./quick-buy.js').then(({ quickBuy }) => quickBuy(app, { mint: option.dataset.reviewBuy, amountSol: option.dataset.reviewAmount, symbol: option.dataset.symbol, dexId: option.dataset.dex, quoteMint: option.dataset.quote, button: host?.querySelector('[data-quick-buy-toggle]') }))
+        // A page left open across a release cannot fetch the replaced chunk; say so instead of doing nothing.
+        .catch(() => app.showToast?.('Quick Buy could not load. Reload the page and try again.'));
       return;
     }
     if (open && !open.menu.contains(event.target)) close();
