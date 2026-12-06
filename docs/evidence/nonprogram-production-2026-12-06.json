@@ -1,0 +1,37 @@
+{
+  "recordedAt": "2026-12-06T16:20:00Z",
+  "scope": "Nonprogram richpad.fun site release (app and rpc-gateway only). No program deployment or activation.",
+  "sourceRevision": "e1ec36795c76f34208b06dfc78ac86a4ffc529d7",
+  "previousRevision": "ec0b31a75321a1f6aa70660ff7276e662dddef8c",
+  "sourceArchiveSha256": "657bec8ca0b1cbe4b0300bac8137a15ab65c30f86fcd1529778ec340d09dfc18",
+  "releaseImage": "sha256:1520d72e23c279d6af1816b2ab572bbb2fe7ee21222c81e431e01575df7687bf",
+  "previousImage": "sha256:362efbe93d3e574d80ee3d665f1b7b4c57e4e6751086becef50bab570b2f3b21",
+  "buildArgs": "Copied from the 02bf830e full-nonprogram build-args.json with only FUNDED_SOURCE_REVISION/RENDER_GIT_COMMIT changed.",
+  "preSwitchChecks": {
+    "unitTests": "442/442 passed on a clean checkout of the release revision",
+    "sourceCheck": "npm run check passed",
+    "localMainnetReview": "76 passed, 4 skipped, 2 transient upstream 503s that passed on rerun",
+    "buildSettingsDiffVsLive": "sourceDigest only",
+    "imageEnvDiffVsLive": "FUNDED_BUILD_ID only",
+    "resolvedComposeDiff": "app and rpc-gateway image and FUNDED_BUILD_ID only",
+    "driftCheck": "live app and rpc-gateway matched previous image under release lock"
+  },
+  "dbBackupBeforeSwitch": "richpad-mainnet-20261206T161656Z.dump",
+  "backupRestoreTest": "richpad-mainnet-20261206T023001Z.dump restored into an isolated throwaway container; 24 tables, row counts equal to live except rpc_rate_limits (live counter)",
+  "postSwitch": {
+    "health": "app and rpc-gateway healthy within 10s",
+    "publicBuild": "/api/status build e1ec36795c76f34208b06dfc78ac86a4ffc529d7",
+    "cluster": "mainnet-beta",
+    "fundedMint": "Bv1a7cEj5aRnJQhMw4kRQqAFesMSd5LwcDnUzq52BMmr",
+    "tradeFeeBps": 100,
+    "feeRouterProgramId": null,
+    "workers": "solanaKeeper, automaticRewards and feeRouter false",
+    "smoke": "npm run test:smoke against https://richpad.fun: 78 passed, 4 skipped"
+  },
+  "rollback": "docker compose -p richpad-mainnet with the ec0b31a7 site-release layers: up -d --no-deps --no-build --pull never rpc-gateway app (previous image retained)",
+  "mainnetActivationAuthorized": false,
+  "limitations": [
+    "No live transaction was signed or submitted; live sell settlement still needs a user-provided signature.",
+    "SSH password login for root is still enabled."
+  ]
+}
