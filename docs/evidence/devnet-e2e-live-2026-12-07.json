@@ -1,0 +1,168 @@
+{
+  "recordedAt": "2026-12-06T19:22:45.469Z",
+  "scope": "Live Devnet acceptance harness (scripts/devnet-e2e) against https://funded.vip, ephemeral wallets, 3 SOL cap. Devnet SOL only.",
+  "program": {
+    "id": "9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf",
+    "programDataSha256": "1210b68e76dc6c4fdf27918ac34439613a72a66ab2c6d14ed11c6351fcd9eddf",
+    "deployedElfMatches": "devnetConfigurable bf86cb2b... (current contract tree 91947437), upgraded 2026-12-02T09:11:22Z"
+  },
+  "appBuild": "7927d27e9a5a9ffe653085fb2d9a919cedbe158b",
+  "fixesFound": [
+    {
+      "commit": "80a9d0ff",
+      "issue": "Harness pinned the pre-upgrade ProgramData hash 7e06c5c0...; every live flow would refuse to run."
+    },
+    {
+      "commit": "4364fa1b",
+      "issue": "launch-flow.js accepted only the bundle-compiled metadata origin; outside the browser it refused funded.vip /m/<mint>. Now uses isDevnetLaunchMetadataUri, as server registration does."
+    },
+    {
+      "commit": "7b770bf1",
+      "issue": "Payout checks read fee-activity before funded.vip indexed the just-finalized settlement."
+    },
+    {
+      "commit": "47d392b6",
+      "issue": "A transient HTTP 502 during a concurrent funded.vip deploy failed the daily-bonus poll outright."
+    }
+  ],
+  "runs": [
+    {
+      "run": "a",
+      "result": "launch refused (metadata origin)"
+    },
+    {
+      "run": "b",
+      "result": "launch, trade, settle passed; creator payout read before indexing"
+    },
+    {
+      "run": "c",
+      "result": "payout checks fixed; daily-bonus hit a 502 during a concurrent deploy"
+    },
+    {
+      "run": "d",
+      "result": "no failures"
+    }
+  ],
+  "finalRun": {
+    "launch-standard": {
+      "outcome": "passed",
+      "detail": null
+    },
+    "buy-and-sell": {
+      "outcome": "passed",
+      "detail": null
+    },
+    "collect-and-settle": {
+      "outcome": "passed",
+      "detail": null
+    },
+    "protocol-payouts": {
+      "outcome": "partial",
+      "detail": null
+    },
+    "creator-payout": {
+      "outcome": "scheduled",
+      "detail": "Creator payout not requested yet; it needs the creator wallet session."
+    },
+    "holder-rewards": {
+      "outcome": "scheduled",
+      "detail": "Holder payout did not complete within 720s; re-run later."
+    },
+    "buyback-burn": {
+      "outcome": "partial",
+      "detail": null
+    },
+    "daily-bonus": {
+      "outcome": "scheduled",
+      "detail": "Daily bonus payout did not complete within 720s; re-run later."
+    },
+    "launch-promotion": {
+      "outcome": "blocked",
+      "detail": "Promotion launches burn RICH tokens first. The driver has no RICH funding step and the tier-quote to launchBurn mapping is not automated; use prepareFundedLaunchBurn in launch-flow.js."
+    },
+    "developer-unlock": {
+      "outcome": "scheduled",
+      "detail": "Launched with a 300s lock; release steps are not automated yet."
+    },
+    "community-claim": {
+      "outcome": "blocked",
+      "detail": "Needs a real Pump curve graduation and migration snapshot, then recipient claims inside a short window; the 300s fast-test window expires before most claims."
+    },
+    "x-payout": {
+      "outcome": "blocked",
+      "detail": "Requires a real X identity verification and wallet binding by the account owner; it cannot be automated with throwaway wallets. See scripts/create-devnet-x-claim-obligation.mjs."
+    },
+    "admin-operations-withdrawal": {
+      "outcome": "blocked",
+      "detail": "Sign-in needs the allowlisted admin wallet and an emailed one-time code; a human must perform it. The driver never handles admin keys or mail credentials."
+    },
+    "referral-lifecycle": {
+      "outcome": "partial",
+      "detail": null
+    },
+    "listing-purchase": {
+      "outcome": "skipped",
+      "detail": "Preconditions failed: env-FUNDED_E2E_TOKEN_SOURCE_KEY_FILE"
+    },
+    "boost-purchase": {
+      "outcome": "passed",
+      "detail": null
+    },
+    "airdrop-claims": {
+      "outcome": "partial",
+      "detail": null
+    },
+    "recovery": {
+      "outcome": "partial",
+      "detail": null
+    }
+  },
+  "settlement": {
+    "signature": "57wAJxoEyiifpc8zjFDKQscPCPhEkSGM5qXv1KVgvbuJ1vVN17qfRtxV8ET5jNbcQqad1rcCqkzEV6suJHRwehDC",
+    "collectedLamports": "253598",
+    "allocatedLamports": "253592",
+    "routerRoundingDustLamports": "6",
+    "categoryLamports": [
+      "202878",
+      "20287",
+      "1521",
+      "633",
+      "380",
+      "10143",
+      "12679",
+      "5071"
+    ],
+    "receipts": [
+      {
+        "collectionSignature": "57wAJxoEyiifpc8zjFDKQscPCPhEkSGM5qXv1KVgvbuJ1vVN17qfRtxV8ET5jNbcQqad1rcCqkzEV6suJHRwehDC",
+        "settlement": {
+          "signature": "3E3it9q5d6sL1wJ2iucTdQ1cYFN34a8Ad1y84Si6xmMTpR3foxWT6LD9Syqeedve1Lt5wBgV4geWmBuUPivQSwD1",
+          "slot": 530180070
+        }
+      }
+    ],
+    "scope": "Finalized native collections and all eight on-chain category allocations, including agency and router dust",
+    "displayReceiverAllocatedLamports": "248520"
+  },
+  "holderRewards": {
+    "observation": "Holder allocations fully funded (76079/76079 lamports) but schedules stay indexing and roll forward hourly.",
+    "cause": "Devnet holder policy minimumLamports 10000000 (0.01 SOL); one e2e coin produces about 0.76% of that. Funds accumulate by design; observing a payout needs roughly 130x the harness trade volume."
+  },
+  "cleanup": {
+    "refundFailures": [],
+    "committedLamports": "1466100502",
+    "funderBalanceSol": {
+      "before": 4.414971369,
+      "after": 3.363328536,
+      "note": "Four runs; mostly the 10x boost purchase (USD-priced, paid to the server boost wallet), launch rent and fees. Devnet SOL only."
+    }
+  },
+  "humanOnly": [
+    "creator-payout (creator wallet session)",
+    "x-payout (real X account)",
+    "admin-operations-withdrawal (admin wallet + email code)",
+    "community-claim (curve graduation + claim window)",
+    "launch-promotion (RICH burn funding step not automated)",
+    "listing-purchase (needs a Devnet RICH holder key file)"
+  ]
+}
