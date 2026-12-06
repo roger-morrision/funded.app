@@ -62,8 +62,10 @@ export function createCoinLoadingController(appState) {
     void appState.loadCoinChat(mintAddress, loadId);
     const known = serverCoinIdentity(mintAddress);
     // Mark external (non-Richpad) tokens before any chain read so app-only tabs stay hidden even if RPC fails.
+    // On a direct visit the launch policies may not be loaded yet; the server-rendered identity
+    // (given only for registry-verified launches) keeps a Richpad coin's trade panel visible meanwhile.
     const earlyLaunch = appState.verifiedRegistryLaunch([appState.verifiedLaunchPolicyForMint(mintAddress)], mintAddress, appState.EXPLORE_CLUSTER);
-    document.body.classList.toggle('coin-external', !earlyLaunch?.onchainVerified);
+    document.body.classList.toggle('coin-external', !earlyLaunch?.onchainVerified && !known);
     appState.setCoinField('#coin-page-title', known?.name || 'Loading token…'); appState.setCoinField('#coin-symbol', known?.symbol || 'TOKEN'); appState.setCoinField('#coin-address', appState.shortAddress(mintAddress));
     appState.setCoinField('#coin-description', 'Checking coin details on Solana…');
     // Registry-verified server identity can show its stored artwork immediately;

@@ -100,6 +100,8 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
     if (await preset.isVisible().catch(() => false)) await preset.click();
     await page.waitForTimeout(2500);
     const panel = await text('.trade-panel, #trade-panel, .coin-trade-panel').catch(() => '');
+    // An empty panel means the buy and sell controls are hidden (a Richpad coin taken for an external one).
+    if (!panel) throw new Error('trade panel is empty: no buy or sell controls');
     return panel.slice(0, 110);
   });
   await step('calls compose without wallet', async () => {
