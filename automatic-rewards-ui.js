@@ -5,6 +5,7 @@ import { automaticRewardsRouteVisible } from './src/features/rewards/route-visib
 import { renderHomeRewardCards as renderHomeRewardCardsView } from './src/features/rewards/airdrop-cards-view.js';
 import { renderSimpleRewardCards as renderSimpleRewardCardsView } from './src/features/rewards/sol-cards-view.js';
 import { formatTokens, utcMoment } from './src/features/rewards/card-format.js';
+import { airdropDirectoryStatus } from './src/features/rewards/directory-status.js';
 import { distributionClock, countdownText, selectDisplaySchedule } from './automatic-rewards.js';
 import { EXPLORE_CLUSTER } from './app-config.js';
 import { verifiedCurveProgress } from './verified-curve-state.js';
@@ -51,6 +52,10 @@ for (const panel of panels) {
       <article class="auto-reward-card"><div class="auto-reward-card-top"><span class="auto-reward-icon" aria-hidden="true">✦</span><span class="auto-reward-type">$RICH HOLDERS</span></div><h3>New coin tokens</h3><p>Published policies target $RICH holders at each launch’s migration snapshot. Vault funding, snapshot eligibility, and claim availability are verified separately.</p><div class="auto-airdrop-note"><strong>Timing depends on each launch</strong><span>There is no fixed airdrop date before migration.</span></div><a class="auto-reward-link" href="#funded-holder-token-rewards">Explore reward tokens <span aria-hidden="true">→</span></a></article>
     </div><p class="auto-rewards-fineprint">A recorded time is a target, not a confirmed payment. Eligibility and funding are checked for each cycle.</p><section class="personal-rewards" data-personal-rewards hidden aria-label="Your creator and X rewards"><article class="personal-reward-card" data-creator-rewards hidden><div class="personal-reward-heading"><span class="auto-reward-type">Creator rewards</span><strong data-creator-identity></strong></div><div class="personal-reward-values"><div><small>Unclaimed</small><strong data-creator-unclaimed>—</strong></div><div><small>Claimed</small><strong data-creator-claimed>—</strong></div></div><p data-creator-note>Checking verified creator fees…</p></article><article class="personal-reward-card" data-x-rewards hidden><div class="personal-reward-heading"><span class="auto-reward-type">X rewards</span><strong data-x-identity></strong></div><div class="personal-reward-values"><div><small>Unclaimed</small><strong data-x-unclaimed>—</strong></div><div><small>Claimed</small><strong data-x-claimed>—</strong></div></div><p data-x-note>Checking rewards for your X account…</p><a href="#payments">View X rewards →</a></article></section><section class="funded-holder-token-rewards" id="funded-holder-token-rewards" aria-labelledby="funded-holder-token-rewards-title"><header><div><span class="auto-reward-type">$RICH holder allocations</span><h3 id="funded-holder-token-rewards-title">Tokens rewarding $RICH holders</h3><p>Published token allocations for the migration snapshot.</p></div><strong data-funded-token-count>Checking launches…</strong></header><ul data-funded-token-list aria-live="polite"><li class="funded-token-empty">Checking verified launches…</li></ul><small>These are policy allocations. Check Airdrops for verified vault funding and claim availability.</small></section><p class="auto-reward-status" data-auto-status role="status">Checking distribution availability…</p>`;
   panel.querySelector('.auto-rewards-heading').after(panel.querySelector('[data-auto-status]'));
+}
+function renderDirectoryStatus(reserves) {
+  for (const label of document.querySelectorAll('[data-funded-token-list] [data-airdrop-mint]'))
+    label.textContent = `${label.dataset.symbol} · ${airdropDirectoryStatus(reserves, label.dataset.airdropMint, EXPLORE_CLUSTER)}`;
 }
 async function refreshFundedHolderTokens() {
   const request = ++policyFetchRevision;
@@ -101,7 +106,9 @@ async function refreshFundedHolderTokens() {
         const name = document.createElement('strong');
         name.textContent = launch.name || launch.symbol || 'Unnamed token';
         const symbol = document.createElement('small');
-        symbol.textContent = `${launch.symbol || 'TOKEN'} · Eligibility pending`;
+        symbol.dataset.airdropMint = launch.mint;
+        symbol.dataset.symbol = launch.symbol || 'TOKEN';
+        symbol.textContent = `${symbol.dataset.symbol} · ${airdropDirectoryStatus(null, launch.mint, EXPLORE_CLUSTER)}`;
         identity.append(name, symbol);
         const amount = document.createElement('span');
         amount.className = 'funded-token-amount';
@@ -120,12 +127,12 @@ async function refreshFundedHolderTokens() {
       }
     }
     const revision = ++fundedFetchRevision;
-    if (!tokens.length || !homeSpotlight) return;
-    void refreshCurrentFundedReceivers(revision);
+    if (!tokens.length) return;
+    if (homeSpotlight) void refreshCurrentFundedReceivers(revision);
     void fetch('/api/airdrops/reserves', { signal:AbortSignal.timeout(30000) })
       .then(response => response.ok ? response.json() : { status:'unavailable' })
-      .then(reserves => { if (revision === fundedFetchRevision) { homeReserves = reserves; renderHomeRewardCards(); } })
-      .catch(() => { if (revision === fundedFetchRevision) { homeReserves = { status: 'unavailable' }; renderHomeRewardCards(); } });
+      .then(reserves => { if (revision === fundedFetchRevision) { homeReserves = reserves; renderHomeRewardCards(); renderDirectoryStatus(reserves); } })
+      .catch(() => { if (revision === fundedFetchRevision) { homeReserves = { status: 'unavailable' }; renderHomeRewardCards(); renderDirectoryStatus(homeReserves); } });
   } catch {
     if (request !== policyFetchRevision) return;
     homeLaunchPolicyStatus = 'unavailable';
