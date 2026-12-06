@@ -1,6 +1,7 @@
 import {agencySelectionMask} from '../agency-mint-router-v3.js';
 import {validateAgencyRules} from '../config/agency-rules.js';
 import {allocationAuditHash} from './allocation-audit-hash.mjs';
+const FRESH_MS=180000,STALE_LIMIT_MS=24*3600000;
 const exact=value=>typeof value==='string'&&/^(0|[1-9]\d{0,19})$/.test(value)&&BigInt(value)<=0xffffffffffffffffn;
 function verifiedHistoricalExecution(row,programId){
   try{return row?.status==='finalized'&&row.intent?.cluster==='devnet'&&row.intent.programId===programId
@@ -34,11 +35,15 @@ export function agencyPublicSummary({state,programId,approvedHash,build,mint=nul
   const rows=launches.map(launch=>{
     const identity={mint:launch.mint,name:launch.name||launch.symbol||launch.mint,symbol:launch.symbol||null,selectedAgents:launch.marketingAgency?.selectedAgents||[]};
     const row=state.adminSettings?.agencyBudgets?.[launch.mint],age=now-Date.parse(row?.checkedAt);
-    if(!row?.verified||row.programId!==programId||row.approvedHash!==approvedHash||row.build!==build
+    if(!row?.verified||row.programId!==programId||row.approvedHash!==approvedHash
       ||row.scope!=='finalized-pump-sources-and-agency-vault'||!Number.isSafeInteger(row.slot)||row.slot<1
-      ||!/^[a-f0-9]{64}$/.test(row.policyFingerprint)||!Number.isFinite(age)||age<0||age>180000
+      ||!/^[a-f0-9]{64}$/.test(row.policyFingerprint)||!Number.isFinite(age)||age<0||age>STALE_LIMIT_MS
       ||!exact(row.paidLamports)||!exact(row.spentLamports)||BigInt(row.spentLamports)>BigInt(row.paidLamports)
       ||row.selectedMask!==agencySelectionMask(launch.marketingAgency?.selectedAgents||[]))return{...identity,status:'awaiting-fresh-finalized-snapshot'};
+    // The worker checks coins in turn, so most coins' last check is older than the fresh
+    // window. Their last verified check is still shown, marked stale with its age; only
+    // fresh checks from this build count toward the funded and spent totals.
+    if(row.build!==build||age>FRESH_MS)return{...row,...identity,status:'worker-snapshot-stale',ageSeconds:Math.floor(age/1000)};
     paid+=BigInt(row.paidLamports);spent+=BigInt(row.spentLamports);
     return{...row,...identity,status:'worker-verified-snapshot'};
   });
