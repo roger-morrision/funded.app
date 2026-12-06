@@ -4,6 +4,7 @@ import {startTradeFinancialWakeWorker} from './trade-financial-wakeup.mjs';
 import {startFinancialFlowMonitor} from './financial-flow-monitor.mjs';
 import {createCommunityDeliveryRuntime} from './community-delivery-runtime.mjs';
 import {createDeveloperAutoRelease} from './developer-auto-release.mjs';
+import {startXFundingReconciler} from './x-funding-reconciler.mjs';
 import {startV3PairedTokenWorker} from './v3-paired-token-worker.mjs';
 import {selectPreparedTokenConversionRecovery} from './token-conversion-bootstrap.mjs';
 
@@ -46,6 +47,7 @@ export function startApiFinancialWorkerServices(context) {
     if(delivery.enabled)result.started.push('community-auto-delivery');
     const developerRelease=createDeveloperAutoRelease(context);developerRelease.start();
     if(developerRelease.enabled)result.started.push('developer-auto-release');
+    if(startXFundingReconciler(context))result.started.push('x-funding-reconciler');
     const pairedToken=startV3PairedTokenWorker(context);
     if(pairedToken)result.started.push('paired-token-fees');
     startTradeFinancialWakeWorker({store:context.automaticRewardStore,
