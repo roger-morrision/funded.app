@@ -18,7 +18,18 @@ export function createDirectoryRoutes({
 }) {
 
   const json = (...args) => { respond(...args); return true; };
-  let metadataReader, communityCache;
+  let metadataReader, communityCache, tokenConfigCache;
+  // The public token config is a display read: every page asks for it at start, and each read
+  // is two finalized RPC calls. Share one read for 15 s; payment paths still read it fresh.
+  const publicTokenConfig=()=>{
+    if(!getPrimaryRich)return Promise.resolve({cluster:solanaCluster,fundedMint:fundedTokenMint||null});
+    if(!tokenConfigCache||Date.now()-tokenConfigCache.at>=15000){
+      const value=getPrimaryRich();
+      tokenConfigCache={at:Date.now(),value};
+      value.catch(()=>{if(tokenConfigCache?.value===value)tokenConfigCache=null;});
+    }
+    return tokenConfigCache.value;
+  };
   const readTokenMetadata=mint=>{
     metadataReader ||= createPortfolioMetadataReader({cluster:solanaCluster,connection:new Connection(solanaRpcUrl,{commitment:'finalized',disableRetryOnRateLimit:true,
       fetch:(url,init)=>fetch(url,{...init,signal:AbortSignal.timeout(8000)})})});
@@ -41,7 +52,7 @@ export function createDirectoryRoutes({
           boosts:Object.values(state.boostReceipts||{}),cluster:solanaCluster,now})});
     }
     if (req.method === 'GET' && url.pathname === '/api/token-config') {
-      try{return json(res,200,getPrimaryRich?await getPrimaryRich():{cluster:solanaCluster,fundedMint:fundedTokenMint||null});}
+      try{return json(res,200,await publicTokenConfig());}
       catch{return json(res,503,{cluster:solanaCluster,fundedMint:null,error:'Primary RICH configuration is unavailable.'});}
     }
     if(req.method==='GET' && url.pathname==='/api/tokens/metadata'){

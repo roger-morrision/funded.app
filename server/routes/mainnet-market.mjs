@@ -34,7 +34,11 @@ export function createMainnetMarketRoutes({ solanaCluster, solanaRpcUrl, free, t
   const altCache = new Map();
   let rpc;
   const connection = () => rpc ||= new Connection(solanaRpcUrl, { commitment: 'confirmed', disableRetryOnRateLimit: true });
-  const handleWalletHoldings = createWalletHoldingsRoute({ connection, free, tokenCache, respond });
+  // Wallet balances are served on every cluster. DexScreener and Jupiter do not know Devnet
+  // coins, so Devnet skips those lookups; its pages name coins from their own launch records.
+  const noMarket = { dexTokens: async () => new Map(), jupPrices: async () => new Map(), jupToken: async () => null };
+  const handleWalletHoldings = createWalletHoldingsRoute({ connection, free: solanaCluster === 'mainnet-beta' ? free : noMarket,
+    tokenCache: solanaCluster === 'mainnet-beta' ? tokenCache : null, respond });
   const supplyCache = new Map();
   async function burnFacts(mint) {
     const hit = supplyCache.get(mint);
@@ -126,9 +130,9 @@ export function createMainnetMarketRoutes({ solanaCluster, solanaRpcUrl, free, t
   }
 
   return async function handleMainnetMarketRoutes(req, res, url) {
+    if (await handleWalletHoldings(req, res, url)) return true;
     if (solanaCluster !== 'mainnet-beta') return false;
     if (await handleTokenLogo(req, res, url)) return true;
-    if (await handleWalletHoldings(req, res, url)) return true;
     if (req.method === 'GET' && url.pathname === '/api/leaderboard/traders') {
       if (!tradeLedger?.configured) return json(res, 503, { error: 'Trader ranking is unavailable.' });
       const window = url.searchParams.get('window') === 'today' ? 'today' : '24h';

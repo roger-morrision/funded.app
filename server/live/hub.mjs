@@ -98,11 +98,11 @@ export function createLiveHub({ read, now = Date.now, demandWindowMs = 120_000, 
       if (age < row.topic.intervalMs * 4) { if (!row.refreshing && due(path,row)) void refresh(path); return { ...snap, state: 'stale' }; }
       return null;
     },
-    async load(path) {
+    async load(path,{waitMs=1500}={}) {
       const row=entry(path);if(!row)return null;row.demandAt=now();
       if(!due(path,row)&&!row.refreshing)return row.failureResponse||null;
       let timeout;
-      const snap=await Promise.race([refresh(path),new Promise(resolve=>{timeout=setTimeout(()=>resolve(null),1500);})]).finally(()=>clearTimeout(timeout));
+      const snap=await Promise.race([refresh(path),new Promise(resolve=>{timeout=setTimeout(()=>resolve(null),waitMs);})]).finally(()=>clearTimeout(timeout));
       return snap&&now()-snap.at<row.topic.intervalMs*4?{...snap,state:now()-snap.at<row.topic.intervalMs?'fresh':'stale'}:row.failureResponse||null;
     },
     refreshDemanded(path) {const row=topics.get(path);if(row&&wanted(row)&&!row.refreshing)void refresh(path);},

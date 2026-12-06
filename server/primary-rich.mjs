@@ -26,6 +26,8 @@ export function primaryRichRuntime(env,cluster){
   const programId=env.FUNDED_V3_FEE_ROUTER_PROGRAM_ID;
   const configured=configuredDevnetProgram(cluster,programId);
   if(configured&&env.FUNDED_V3_PROGRAM_DATA_SHA256!==configured.programDataSha256)throw Error('Configured Devnet program commitment differs.');
-  const getPrimaryRich=createPrimaryRichReader({cluster,connection:new Connection(solanaRpcUrl,'finalized'),programId,fundedMint:fundedTokenMint,fundedPool:fundedSwapPool});
+  // A stalled RPC read must fail, not hold the request until the 30 s server timeout (408).
+  const connection=new Connection(solanaRpcUrl,{commitment:'finalized',fetch:(url,init)=>fetch(url,{...init,signal:AbortSignal.timeout(12_000)})});
+  const getPrimaryRich=createPrimaryRichReader({cluster,connection,programId,fundedMint:fundedTokenMint,fundedPool:fundedSwapPool});
   return{solanaRpcUrl,fundedTokenMint,fundedSwapPool,getPrimaryRich};
 }

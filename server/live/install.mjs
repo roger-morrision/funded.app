@@ -21,7 +21,10 @@ function allowedOrigin(origin, configured, host) {
 }
 
 // Wraps the app handler with the live data layer and attaches /api/live to the server.
-export function installLiveData({ server, handle, env = process.env }) {
+// coldWaitMs: how long a reader of a cold shared topic waits for the one refresh every reader
+// shares. After an idle spell a first visit asks for about twenty shared topics at once, and
+// a short wait answered several of them 503 although their refresh finished a moment later.
+export function installLiveData({ server, handle, env = process.env, coldWaitMs = 10_000 }) {
   const enabled = env.FUNDED_LIVE_DATA !== 'false';
   if (!enabled) return handle;
   const apiLatency=createLatencyMetrics();
@@ -71,7 +74,7 @@ export function installLiveData({ server, handle, env = process.env }) {
       if (path === '/api/live/status') { sendJson(res, 200, JSON.stringify({ ...hub.stats(), sockets: sockets.clients.size,apiLatency:apiLatency.snapshot() })); return; }
       const topic = liveTopic(path);
       if (topic && !req.headers.authorization && !req.headers.cookie) {
-        const snap = hub.lookup(path) || await hub.load(path);
+        const snap = hub.lookup(path) || await hub.load(path, { waitMs: topic.global ? coldWaitMs : 1_500 });
         if(snap&&snap.status!==200){sendJson(res,snap.status,snap.body,{'retry-after':'2'});return;}
         if (snap) {
           const extra = { ...(headers.get(path) || {}), etag: `"${snap.etag}"`, 'cache-control': 'no-cache', 'x-live-cache': snap.state, 'x-live-checked-at': new Date(snap.at).toISOString(), 'x-live-refreshing': String(snap.state==='stale'), age: String(Math.floor((Date.now() - snap.at) / 1000)) };

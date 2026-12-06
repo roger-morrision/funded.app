@@ -71,6 +71,20 @@ export function createPageDelivery({ staticRoot, store, solanaCluster, respond, 
       res.writeHead(200, { 'content-type': 'image/svg+xml', 'cache-control': 'public, max-age=86400', 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'" });
       return end(res, '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><rect width="256" height="256" rx="48" fill="#111827"/><circle cx="128" cy="128" r="68" fill="#d7b65d"/><text x="128" y="148" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="70" fill="#111827">F</text></svg>');
     }
+    // Devnet token logos: the Mainnet route reads DexScreener and Jupiter, which do not know
+    // Devnet coins. Serve the uploaded artwork, else the generated avatar every page uses.
+    const logoMint = readRequest && solanaCluster === 'devnet' ? url.pathname.match(/^\/api\/tokens\/([1-9A-HJ-NP-Za-km-z]{32,44})\/logo$/)?.[1] : null;
+    if (logoMint) {
+      const image = await store.readMetadataImage(logoMint).catch(() => null);
+      if (image) {
+        res.writeHead(200, { 'content-type': image.mime, 'content-length': image.bytes.length, 'cache-control': 'public, max-age=86400', 'x-content-type-options': 'nosniff', 'access-control-allow-origin': '*' });
+        return end(res, image.bytes);
+      }
+      const launch = await store.readLaunch(logoMint).catch(() => null);
+      const avatar = Buffer.from(tokenPlaceholderSvg(logoMint, launch?.mint === logoMint ? launch.symbol : ''));
+      res.writeHead(200, { 'content-type': 'image/svg+xml', 'content-length': avatar.length, 'cache-control': 'public, max-age=3600', 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'", 'access-control-allow-origin': '*' });
+      return end(res, avatar);
+    }
     const publicMint = readRequest ? url.pathname.match(/^\/(?:devnet-(?:metadata|images|banners)|m)\/([1-9A-HJ-NP-Za-km-z]{32,44})$/)?.[1] : null;
     if (publicMint && url.pathname.startsWith('/devnet-banners/')) {
       const banner = await store.readMetadataBanner(publicMint);
