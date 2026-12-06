@@ -1,0 +1,134 @@
+{
+  "checkedAt": "2026-12-02T06:26:24.615Z",
+  "preparationOnly": true,
+  "deployEligible": false,
+  "build": {
+    "schemaVersion": 1,
+    "deployEligible": false,
+    "sourceRevision": "d9a8d7f96df6af90eecefbeaeebffd206bea052e",
+    "sourceTree": "a79cb226e2a8225491ddbe05c5bc7888c0a7b68c",
+    "sourceStatus": "",
+    "contractTree": "3bfddf88b529e3641c791165cc747e59145a3f15",
+    "programId": "ExUNAWehW776wp6Aw8noYkuGDMvgdHYKdk7jGm6PXghZ",
+    "conversionPools": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v:Gf7sXMoP8iRw4iiXmJ1nq4vxcRycbGXy5RL8a8LnTd3v",
+    "compilerSha256": "e74835c5f7b9147151f8d1970e4433a3e5c6f95fc9b1c1bcaffdb423b54678bd",
+    "lockfileSha256": "d09534a70f3c4f4fa3d70297aa2b8f9b8f3cb38ecc4ee6e62bfd264412f35b33",
+    "toolchain": [
+      "cargo-build-sbf 4.1.0",
+      "platform-tools v1.54",
+      "rustc 1.89.0"
+    ],
+    "buildSettings": [
+      "features=mainnet-v3-program",
+      "arch=v0",
+      "platform-tools=v1.54",
+      "opt-level=z",
+      "strip=true",
+      "locked=true"
+    ],
+    "variants": {
+      "exuna": {
+        "bytes": 1150432,
+        "sha256": "748d61a00cfce82302926fc2da4aced469fa9b214feece0eddecd9053f0960f5"
+      },
+      "devnet": {
+        "bytes": 1229104,
+        "sha256": "e4b1de1e2e097bde0625c25b89b32e926ebf2d140c04bb59d0d4d0db41ec0836"
+      },
+      "devnetConfigurable": {
+        "bytes": 1265664,
+        "sha256": "3eadc4aca6ecd5b71b3b2f7b4c8e9f979cfc21896ddbc002182b3f0a4f1b07b1"
+      },
+      "productionBuildCheck": {
+        "bytes": 1111976,
+        "sha256": "32abf7bee1a11bb370c1854f213e5896b2ccb63254f6cbdb360d4d603b832cdc"
+      }
+    }
+  },
+  "verification": {
+    "schemaVersion": 1,
+    "mode": "local Docker Linux; offline LiteSVM with retained public captures",
+    "deployEligible": false,
+    "sourceRevision": "d9a8d7f96df6af90eecefbeaeebffd206bea052e",
+    "exunaSha256": "748d61a00cfce82302926fc2da4aced469fa9b214feece0eddecd9053f0960f5",
+    "separateCleanBuilds": 2,
+    "byteIdenticalRebuild": true,
+    "provenanceVerifier": "verify-exuna-provenance.log",
+    "syntheticLoaderResult": "FRESH_LOADER bytes=1150432 buffer_rent=5845032760 pd_rent=5845073400 program_rent=833120 finalization_fee=10000",
+    "results": {
+      "exuna-mainnet": {
+        "passed": 79,
+        "failed": 0,
+        "ignored": 8,
+        "log": "test-exuna-mainnet.log"
+      },
+      "exuna-primary": {
+        "passed": 4,
+        "failed": 0,
+        "ignored": 0,
+        "log": "test-exuna-primary.log"
+      },
+      "exuna-sell-5": {
+        "passed": 4,
+        "failed": 0,
+        "ignored": 0,
+        "log": "test-exuna-sell-5.log"
+      },
+      "exuna-sell-6": {
+        "passed": 4,
+        "failed": 0,
+        "ignored": 0,
+        "log": "test-exuna-sell-6.log"
+      },
+      "exuna-sell-7": {
+        "passed": 4,
+        "failed": 0,
+        "ignored": 0,
+        "log": "test-exuna-sell-7.log"
+      },
+      "exuna-milestone": {
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0,
+        "log": "test-exuna-milestone.log"
+      },
+      "devnet": {
+        "passed": 54,
+        "failed": 0,
+        "ignored": 0,
+        "log": "test-devnet.log"
+      },
+      "devnet-configurable": {
+        "passed": 64,
+        "failed": 0,
+        "ignored": 1,
+        "log": "test-devnet-configurable.log"
+      },
+      "devnet-agency-1": {
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0,
+        "log": "test-devnet-agency-1.log"
+      },
+      "devnet-agency-2": {
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0,
+        "log": "test-devnet-agency-2.log"
+      },
+      "devnet-rich-category6": {
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0,
+        "log": "test-devnet-rich-category6.log"
+      },
+      "productionBuildCheck": {
+        "passed": 77,
+        "failed": 0,
+        "ignored": 0,
+        "log": "test-productionBuildCheck.log"
+      }
+    }
+  },
+  "scope": "Exact clean-source local Linux build/rebuild and offline VM evidence. Not independent owner-accepted production review, operational admission, deployment, or live financial acceptance."
+}

@@ -36,15 +36,15 @@
   "genesisHash": "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d",
   "mainnetActivationAuthorized": false,
   "productionReleaseRevision": null,
-  "referenceArtifactStatus": "Current ExUNA candidate: 1142736 bytes, SHA-256 bdc4ada6f96228fb50ca59a8d3146394c0d7f433680ee5d14a8c0e1111c18a53, contract tree e70a04c692fe758eb69e42ce1c63eb158ef5a140. Recorded exact-ELF CI passed; independent exact-artifact review remains outstanding. Prior candidate reviews do not approve these bytes. Mainnet activation remains disabled.",
+  "referenceArtifactStatus": "Current integrated ExUNA candidate: 1150432 bytes, SHA-256 748d61a00cfce82302926fc2da4aced469fa9b214feece0eddecd9053f0960f5, contract tree 3bfddf88b529e3641c791165cc747e59145a3f15. Two clean builds and offline exact-byte VM/replay checks passed. Independent owner-accepted production review, custody admission, funding and live acceptance remain open; Mainnet activation remains disabled.",
   "reviewCandidateReference": "config/mainnet-review-candidate.json",
   "currentPlaceholderBuild": {
     "variant": "productionBuildCheck",
     "identityScope": "public-test-fixture-only",
-    "bytes": 1076328,
-    "sha256": "21dc33c9be87ab3f4df78aa6a61ae0f723b3fd292c29d59cbb5cfb18f64492a1",
+    "bytes": 1111976,
+    "sha256": "32abf7bee1a11bb370c1854f213e5896b2ccb63254f6cbdb360d4d603b832cdc",
     "deployEligible": false,
-    "evidence": "docs/evidence/mainnet-remediation-2026-11-24.json"
+    "evidence": "docs/evidence/mainnet-integration-candidate-2026-12-02.json"
   },
   "upgradeable": true,
   "sourceRevision": null,
