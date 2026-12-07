@@ -10,6 +10,13 @@ import {createAutomaticRewardStore} from '../server/automatic-reward-store.mjs';
 import {publicFinancialReconciliation} from '../server/financial-vault-reconciliation.mjs';
 const key=n=>String(new PublicKey(new Uint8Array(32).fill(n)));
 const genesis='EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG';
+test('bounded account concurrency uses the requested slots and rejects unsafe limits before any RPC',async()=>{
+ const f=fixture();let active=0,peak=0;
+ const original=f.args.reconcile;f.args.reconcile=async input=>{active++;peak=Math.max(peak,active);await new Promise(resolve=>setTimeout(resolve,5));try{return await original(input);}finally{active--;}};
+ await buildFinalizedSolVaultWitness({...f.args,accountConcurrency:4});assert.equal(peak,4);
+ peak=0;await buildFinalizedSolVaultWitness(f.args);assert.equal(peak,6);
+ for(const accountConcurrency of [0,9,1.5])await assert.rejects(buildFinalizedSolVaultWitness({...f.args,accountConcurrency}),/concurrency/);
+});
 function fixture(){
  const mint=key(1),signature='s'.repeat(88),state={launches:{[mint]:{mint,signature,slot:50,onchainVerified:true,cluster:'devnet',
   pumpFeeRoute:{scope:'per-mint-v3',verified:true,programId:reviewed.programId,initialAuthority:key(2)}}}};

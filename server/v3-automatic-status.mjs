@@ -1,15 +1,20 @@
 import {holderFunding} from './v3-reward-funding-records.mjs';
 import { automaticRewardStatus } from './automatic-rewards.mjs';
 
+const verifiedMints=state=>new Set(Object.values(state.launches||{}).filter(row=>row?.cluster==='devnet'
+  &&row.onchainVerified===true&&row.pumpFeeRoute?.scope==='per-mint-v3'&&row.pumpFeeRoute?.verified===true).map(row=>row.mint));
+export function v3CommunityExecutionHistory(state={},rewards={}){
+  const allowed=verifiedMints(state),indexed=rewards.communityClaimIndex?.status==='verified'?rewards.communityClaimIndex:null;
+  const paid=(indexed?.drops||[]).filter(row=>allowed.has(row.mint)&&Number(row.claimCount)>0
+    &&/^[1-9]\d*$/.test(String(row.claimedBaseUnits||'')));
+  return {migrationVerified:paid.some(row=>rewards.communityDrops?.[row.mint]?.snapshotBasis==='pump-migration'),
+    qaClaimVerified:paid.some(row=>rewards.communityDrops?.[row.mint]?.snapshotBasis==='devnet-qa-cutoff')};
+}
+
 // The automatic ledger predates V3. Only schedules belonging to a verified V3
 // launch may appear in the public status, even if old records survive a reset.
 export function v3AutomaticRewardStatus(state = {}, rewards = {}, now = new Date()) {
-  const launches = state.launches || {};
-  const allowedMints = new Set(Object.values(launches)
-    .filter(row => row?.cluster === 'devnet' && row.onchainVerified === true
-      && row.pumpFeeRoute?.scope === 'per-mint-v3'
-      && row.pumpFeeRoute?.verified === true)
-    .map(row => row.mint));
+  const allowedMints = verifiedMints(state);
   const schedules = Object.fromEntries(Object.entries(rewards.schedules || {})
     .filter(([, row]) => allowedMints.has(row?.mint) && row.kind === 'holder'
       && row.asset === 'SOL'));
@@ -27,14 +32,10 @@ export function v3AutomaticRewardStatus(state = {}, rewards = {}, now = new Date
     : 'v3-creator-wallet-payout-pending';
   status.modes.holders = paidHolder ? 'v3-holder-payout-recorded'
     : 'v3-holder-payout-pending';
-  const indexed = rewards.communityClaimIndex?.status === 'verified'
-    ? rewards.communityClaimIndex : null;
-  const paidDrops = (indexed?.drops || []).filter(row => allowedMints.has(row.mint)
-    && Number(row.claimCount) > 0 && BigInt(row.claimedBaseUnits || '0') > 0n);
-  status.modes.community = paidDrops.some(row =>
-    rewards.communityDrops?.[row.mint]?.snapshotBasis === 'pump-migration')
+  const communityHistory=v3CommunityExecutionHistory(state,rewards);
+  status.modes.community = communityHistory.migrationVerified
     ? 'verified-token-airdrop-cycle'
-    : paidDrops.some(row => rewards.communityDrops?.[row.mint]?.snapshotBasis === 'devnet-qa-cutoff')
+    : communityHistory.qaClaimVerified
       ? 'v3-community-qa-claim-recorded' : 'v3-community-claim-unverified';
   status.modes.referrals = Object.values(state.v3ReferralPayouts || {}).some(row =>
     row.status === 'finalized' && row.balanceDeltaVerified === true

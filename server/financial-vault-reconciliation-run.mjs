@@ -7,8 +7,9 @@ import {configuredDevnetProgram} from '../configured-devnet-program.js';
 import {deriveFinancialVaultRegistry,FINANCIAL_RECONCILIATION_SCOPE} from './financial-vault-reconciliation.mjs';
 
 // Offline operator entry point. No signer, payout callback or transaction send.
-export async function buildFinalizedSolVaultWitness({state,connection,maxPages=10,pageSize=100,
+export async function buildFinalizedSolVaultWitness({state,connection,maxPages=10,pageSize=100,accountConcurrency=6,
  verifyLaunch=verifyPumpLaunch,readProgramEvidence=readProgramDataEvidence,reconcile=reconcileFinalizedAccountHistory,now=Date.now}){
+ if(!Number.isSafeInteger(accountConcurrency)||accountConcurrency<1||accountConcurrency>8)throw Error('Account reconciliation concurrency must be between one and eight.');
  const context=await createFinalizedAccountReconciliationContext({connection,cluster:'devnet'});
  const registry=deriveFinancialVaultRegistry(state,'devnet'),programs=[];
  for(const id of new Set(registry.launches.map(row=>row.programId))){
@@ -25,7 +26,7 @@ export async function buildFinalizedSolVaultWitness({state,connection,maxPages=1
    return[launch.mint,{verified:true,signature:proof.signature,slot:proof.slot}];
   }catch{return[launch.mint,{verified:false}];}
  }));
- const accounts=await mapBounded(registry.accounts,2,async account=>{
+ const accounts=await mapBounded(registry.accounts,accountConcurrency,async account=>{
   if(!launchProofs.get(account.mint)?.verified)return{...account,status:'unavailable',reason:'independent-finalized-launch-proof-unavailable'};
   return{...account,...await reconcile({connection,address:account.address,cluster:'devnet',coverageStartSlot:account.coverageStartSlot,maxPages,pageSize,context})};
  });
