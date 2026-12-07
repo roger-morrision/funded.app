@@ -13,10 +13,10 @@
   "freshSignerReferences": {
     "automationAuthority": "mainnet-selected-operator-file-v2",
     "priceAttestation": "mainnet-selected-price-file-v2",
-    "operationsTreasury": null,
-    "tradeFeeTreasury": null,
-    "boostTreasury": null,
-    "revenueTreasury": null
+    "operationsTreasury": "mainnet-local-treasury-file-operationsTreasury-20261207",
+    "tradeFeeTreasury": "mainnet-local-treasury-file-tradeFeeTreasury-20261207",
+    "boostTreasury": "mainnet-local-treasury-file-boostTreasury-20261207",
+    "revenueTreasury": "mainnet-local-treasury-file-revenueTreasury-20261207"
   },
   "selectedPublicIdentities": {
     "deploymentPayer": "E9tQpKSi29HczaYdJKbiPLf2uhYEbNhq19muExsRdmgL",
@@ -28,7 +28,12 @@
     "primaryMint": "7R4MP6VX7n3RMNhL9zsk5Zu5ibZvwq8npUYnRq7epump",
     "primaryPool": "58XqWPXDGp3GfU9DAFxs8C1GJwTLdHdQhJRofAF5yWTV",
     "source": "Direct human production selections retained in docs/qa-dev-loop/automation-release-reference.json and roadmap.productionOwnerChoices.",
-    "scope": "Selected local role files revalidated by public-key derivation on 2026-11-30. Remote role files still require re-binding and offline Linux permission/resolver verification. Local file possession is not signing, release admission or activation approval."
+    "scope": "Selected local role files revalidated by public-key derivation on 2026-11-30. Remote role files still require re-binding and offline Linux permission/resolver verification. Local file possession is not signing, release admission or activation approval.",
+    "operationsTreasury": "21W82ivaV1za8Q1LtUVE7DbtEPrdk3NReQauxTPRj93w",
+    "tradeFeeTreasury": "GZXvgSz1tVjAJsKGH43NtL14wmmAw6XC9HpFdpKamXy7",
+    "boostTreasury": "8LjewmLC3Uqn9i4tj3XBtzAcMa4XbkwK7EkXoBwfGzYs",
+    "revenueTreasury": "EFfF8MLbbXxMR59fZE622yiMYEpBNWuiETYvV7qZhkjb",
+    "treasuryNote": "Four treasury keypairs generated locally on 2026-12-07 in .secrets/mainnet-operational-identities/<role>.json (git-ignored, reload-verified). Hot local files: not yet backed up, bound on the server, mapped to recipients or admitted."
   },
   "copyDevnetFinancialState": false,
   "reuseDevnetSigners": false,
