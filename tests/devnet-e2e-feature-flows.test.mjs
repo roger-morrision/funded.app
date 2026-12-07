@@ -11,6 +11,25 @@ import { isRefusal } from '../scripts/devnet-e2e/flows/airdrop-claims.mjs';
 import { createApi } from '../scripts/devnet-e2e/api.mjs';
 import { decodeBoostPayment } from '../server/boost-payment-journal.mjs';
 import { boostMemo } from '../boost-offer.js';
+import communityClaim, { communityCycle } from '../scripts/devnet-e2e/flows/community-claim.mjs';
+
+test('community cycle sells back even when drop observation fails', async () => {
+  let sold = 0;
+  const timeout = new Error('drop timed out');
+  await assert.rejects(communityCycle(async () => { throw timeout; }, async () => { sold++; return { signature: 'sell' }; }), error => error === timeout);
+  assert.equal(sold, 1);
+  await assert.rejects(communityCycle(async () => ({ drop: {} }), async () => { throw new Error('sell failed'); }), /sell failed/);
+  assert.deepEqual(await communityCycle(async () => ({ drop: 'delivered' }), async () => ({ signature: 'sell' })),
+    { drop: 'delivered', sellBack: { signature: 'sell' } });
+});
+
+test('community preflight scopes reserve reads to avoid scanning all live launches', async () => {
+  const paths = [];
+  const checks = await communityClaim.preconditions({ commonChecks: [], env: { FUNDED_E2E_FUNDER_KEY_FILE: 'test' },
+    api: { get: async path => { paths.push(path); return { ok: true, status: 200, data: { reserves: [] } }; } } });
+  assert(checks.every(check => check.ok));
+  assert(paths[0].startsWith('/api/airdrops/reserves?mint='));
+});
 
 test('retryTransient backs off on 429 and rethrows other errors immediately', async () => {
   const sleeps = []; let calls = 0;

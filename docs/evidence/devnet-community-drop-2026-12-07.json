@@ -1,0 +1,98 @@
+{
+  "recordedAt": "2026-12-07",
+  "scope": "Live Devnet community-claim flow on funded.vip after deploying 610279e4 (burn-aware community snapshots). Test SOL only.",
+  "deployment": {
+    "revision": "610279e4a426080a2eb34b5fa77c02cd4b5b8aef",
+    "app": "sha256:223a8564a8bd700a0cebafd27a604c7865c13bbbc242bccf367b693488d79696",
+    "compose": "/opt/funded-vip-devnet/610279e4/compose.json",
+    "from": "/opt/funded-vip-devnet/8024d808-layout/compose.json",
+    "richpadContainersUnchanged": 7
+  },
+  "firstRun": {
+    "mint": "Ac45dr9doFJjCYwUPxr8TQfXmRqWP1zdPYUGyxbyxfCK",
+    "drop": "28/28 wallets delivered, 8 base units dust, 300s window",
+    "failure": "sell-back hit a transient Blockhash not found; tokens recovered manually (sell 2PKj426QcifNxc5o5gqSEuD1JtjNBfBPdBsxggRxWudAUxydc2hXvc1r7Ga5pxZdnpVEkpLDSjHe1sEZSvrqvzV8, 651767617 lamports returned to the funder); the flow now rebuilds and retries the sell-back"
+  },
+  "acceptedRun": {
+    "mode": "live",
+    "acceptance": {
+      "status": "passed-selected-flows",
+      "accepted": true,
+      "exitCode": 0
+    },
+    "flows": [
+      {
+        "id": "community-claim",
+        "status": "complete",
+        "needs": [
+          "FUNDED_E2E_FUNDER_KEY_FILE",
+          "about 1.2 SOL (about 0.6 SOL returns from the sell-back)"
+        ],
+        "budgetLamports": "1250000000",
+        "mode": "live",
+        "verification": {
+          "mint": "GHJmjtPHmRiy5XBzgGbLdy6NkAw9HXbbbAiW37TYkni1",
+          "migrationSlot": 530371877,
+          "merkleRoot": "5cf850f9a73e1d6fc152ad3d147751063cf6c1034aa35d6a1c9ca6f7205c7e89",
+          "openingSignature": "4LZQePCrG7V6UCzXYzMyYSKSeD6pHZ5HrEVu6ivCPViVKR1HFoH45VBLCqj9wf7quSWAXwXea4skG8CKyoMRGS8J",
+          "wallets": 28,
+          "delivered": 28,
+          "totalBaseUnits": "30000000000000",
+          "claimedBaseUnits": "29999999999992",
+          "roundingDustBaseUnits": "8",
+          "graduationSignatures": [
+            "5KsNUH9Y2B8H2qUDZd6Mkji1ciyTERN6uAVaubhg7pT5KbGMtjv11ALsCFFzVuQSpQEHSgppcwmb4jaBXsCZtRwE"
+          ],
+          "sellBack": {
+            "signature": "54TtBwaMsH5RtAu23jQCdHyqHq4379shzouEHR4yy5Nm47ggFYfFHpGrkg6ZzRYgYUz6Q2xmGtzuCX7qmuRc4kQW"
+          }
+        },
+        "outcome": "passed"
+      },
+      {
+        "id": "cleanup",
+        "refundFailures": [],
+        "wallets": [
+          {
+            "kind": "fund",
+            "label": "creator-community-claim",
+            "lamports": "250000000",
+            "signature": "pTuYLfS3jkC5Fa1EewAqpihTWUGL1vZhhTkCrV1BoTJKiRyqMgGeoukaXG96k9fmUZds4uhuk1p1m5Vv346jhCk"
+          },
+          {
+            "kind": "fund",
+            "label": "graduator-community-claim",
+            "lamports": "940000000",
+            "signature": "5DCdmmzW7LfTmPz28DzC2HZ3EZkr7VS4xWgFihYgNjFPGyenW34SRTXGUB2Y2iF43zC7tDw59d8rsj3uSxj3F4pf"
+          },
+          {
+            "kind": "refund",
+            "label": "creator-community-claim",
+            "lamports": "212840807",
+            "signature": "5Ln6jnfRZcWV2xbrkx1kSS4DpusuNgyYexxL7w4VrVCHBbf8cbRZ2BxEjZTvG5662tVWRTPB1mfm8WfQYuH9jZzF"
+          },
+          {
+            "kind": "refund",
+            "label": "graduator-community-claim",
+            "lamports": "719024247",
+            "signature": "3rxCUyBYhaQLyUMh38Qk7ihLTxuBYDCoToF9LsJanvsYdYZxjXVSSySAnwCEwMx1FRBjfjai1FkRF566JfQYDF9F"
+          }
+        ],
+        "budget": {
+          "capLamports": "3000000000",
+          "committedLamports": "1190000000",
+          "perFlow": {
+            "community-claim": "1190000000"
+          }
+        }
+      }
+    ],
+    "budget": {
+      "capLamports": "3000000000",
+      "committedLamports": "1190000000",
+      "perFlow": {
+        "community-claim": "1190000000"
+      }
+    }
+  }
+}

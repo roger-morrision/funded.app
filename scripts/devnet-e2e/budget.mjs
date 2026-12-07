@@ -7,7 +7,7 @@ export const FLOW_BUDGETS_LAMPORTS = Object.freeze({
   'collect-and-settle': 20_000_000n, 'creator-payout': 10_000_000n,
   'holder-rewards': 30_000_000n, 'daily-bonus': 30_000_000n, 'x-payout': 10_000_000n,
   'protocol-payouts': 20_000_000n, 'buyback-burn': 150_000_000n,
-  'community-claim': 1_000_000_000n, 'developer-unlock': 260_000_000n, 'recovery': 20_000_000n,
+  'community-claim': 1_250_000_000n, 'developer-unlock': 260_000_000n, 'recovery': 20_000_000n,
   'referral-lifecycle': 40_000_000n, 'boost-purchase': 850_000_000n, 'listing-purchase': 15_000_000n, 'airdrop-claims': 0n,
 });
 

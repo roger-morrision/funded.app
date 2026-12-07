@@ -94,8 +94,8 @@ test('blocked flows never fund wallets in live mode, and unknown flow ids are re
   const out = await mkdtemp(join(tmpdir(), 'e2e-blocked-'));
   const chain = fakeChain();
   const ctx = await createContext({ env: liveEnv(join(out, 'r')), live: true, fetchImpl: fakeFetch([]), connection: chain.connection, chain, readKeyImpl: async () => Keypair.generate() });
-  const report = await runFlows({ flows: selectFlows('x-payout,community-claim,admin-operations-withdrawal'), ctx });
-  assert.deepEqual(report.slice(0, 3).map(r => r.outcome), ['blocked', 'blocked', 'blocked']);
+  const report = await runFlows({ flows: selectFlows('x-payout,admin-operations-withdrawal'), ctx });
+  assert.deepEqual(report.slice(0, 2).map(r => r.outcome), ['blocked', 'blocked']);
   assert.deepEqual(chain.transfers, []);
   assert.throws(() => selectFlows('nope'), /Unknown flows/);
   await rm(out, { recursive: true });
