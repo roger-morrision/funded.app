@@ -1,0 +1,70 @@
+{
+  "checkedAt": "2026-12-07T01:49:00.436Z",
+  "readOnly": true,
+  "deployEligible": false,
+  "scope": "Read-only Mainnet RPC (api.mainnet-beta.solana.com, finalized). No keys loaded, no transactions signed or sent.",
+  "purpose": "Fresh deployment quote for the ExUNA candidate against the owner 15 SOL cap (docs/mainnet-owner-decisions-2026-12-06.md) and a refresh of the selected mint and its PumpSwap pool.",
+  "method": {
+    "rent": "getMinimumBalanceForRentExemption for program (36 B), programData (45 + ELF bytes) and buffer (37 + ELF bytes)",
+    "uploadFees": "ceil(bytes/1000)+3 transactions at 5,000 lamports, no priority fee",
+    "peak": "locked rent + temporary buffer rent + upload fees",
+    "pool": "PumpSwap pool layout offsets base_mint 43, quote_mint 75, base vault 139, quote vault 171; vault balances via getTokenAccountBalance"
+  },
+  "observedAt": "2026-12-07T01:49:00.436Z",
+  "slot": 478406753,
+  "genesis": "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d",
+  "candidate": {
+    "bytes": 1149776,
+    "sha256": "f349aca61b089f89be44aa7f832a4b23a00813a3815b3785b4c69b3fd6127e6e",
+    "programAccountExists": false
+  },
+  "rentLamports": {
+    "program": 833120,
+    "programData": 5841740920,
+    "bufferTemporary": 5841700280,
+    "lockedTotal": "5842574040"
+  },
+  "estimatedUploadFeesLamports": "5765000",
+  "peakPayerNeedLamports": "11690039320",
+  "totalPlannedSpendLamports": "8948339040",
+  "totalPlannedNote": "locked rent + upload fees + 3 SOL operating reserve + 0.1 SOL initialization/canary allowance; buffer rent is refunded at finalization",
+  "capLamports": "15000000000",
+  "peakWithinCap": true,
+  "totalWithinCap": true,
+  "payer": {
+    "address": "E9tQpKSi29HczaYdJKbiPLf2uhYEbNhq19muExsRdmgL",
+    "lamports": 0,
+    "shortfallForPeakLamports": "11690039320"
+  },
+  "mint": {
+    "exists": true,
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "decimals": 6,
+    "supply": "950432151955786",
+    "mintAuthority": null,
+    "freezeAuthority": null
+  },
+  "pool": {
+    "owner": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+    "ownerIsPumpSwap": true,
+    "dataLength": 301,
+    "baseMint": "7R4MP6VX7n3RMNhL9zsk5Zu5ibZvwq8npUYnRq7epump",
+    "quoteMint": "So11111111111111111111111111111111111111112",
+    "baseMatchesSelectedMint": true,
+    "baseReserve": "263329343.458599",
+    "quoteReserveSol": "108.565861262",
+    "impliedPriceSolPerToken": 4.1228166916790597e-7
+  },
+  "result": {
+    "peakWithinCap": true,
+    "totalWithinCap": true,
+    "payerFunded": false,
+    "summary": "Peak payer need 11.690 SOL and planned total 8.948 SOL are within the 15 SOL cap. The payer holds 0 SOL, so funding at least 11.69 SOL is still an owner action. The mint is Token-2022 with no mint or freeze authority; the pool is PumpSwap-owned with base = selected mint and quote = wSOL."
+  },
+  "remainingGates": [
+    "Owner funds the payer (at least 11.69 SOL for the upload peak)",
+    "Independent review acceptance of ELF f349aca6",
+    "Treasury signer references and admission",
+    "Explicit deployment approval"
+  ]
+}
