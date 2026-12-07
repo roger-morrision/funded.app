@@ -1,0 +1,57 @@
+{
+  "checkedAt": "2026-12-07T08:38:37.201Z",
+  "scope": "Additional offline recovery and duplicate-event verification; public live readiness only",
+  "tests": {
+    "command": "node --test tests/readiness/reward-recovery-page.test.mjs tests/security/holder-page-plan.test.mjs tests/security/daily-bonus-atomic-prefix.test.mjs tests/community-payment-recovery.test.mjs tests/community-opening-recovery.test.mjs tests/v3-recipient-claim-recovery.test.mjs",
+    "passed": 87,
+    "failed": 0,
+    "files": [
+      "tests/readiness/reward-recovery-page.test.mjs",
+      "tests/security/holder-page-plan.test.mjs",
+      "tests/security/daily-bonus-atomic-prefix.test.mjs",
+      "tests/community-payment-recovery.test.mjs",
+      "tests/community-opening-recovery.test.mjs",
+      "tests/v3-recipient-claim-recovery.test.mjs"
+    ],
+    "outputSha256": "3fc18f610f34008e14008b78537c93f37b0ed3d3d30756143f2560e6eb2090dc"
+  },
+  "verifiedBehaviors": [
+    "Saved community opening/payment reconciliation after worker-style recreation",
+    "Ambiguous recipient submission retains the original signature and does not send again on replay",
+    "Holder page accounting survives store reopen and duplicate completion",
+    "Bounded saved payout recovery preserves original attempts and rejects duplicate task identities",
+    "Daily bonus receipt parsing rejects altered or incomplete trade evidence"
+  ],
+  "artifactBlocked": {
+    "files": [
+      "tests/readiness/reward-payout-restart.test.mjs",
+      "tests/readiness/reward-payout-journal.test.mjs"
+    ],
+    "status": "could-not-start",
+    "reason": "Missing hash-pinned current review ELF after supplying retained public sell capture and historical production ELF",
+    "requiredReviewBinary": {
+      "bytes": 1149776,
+      "sha256": "f349aca61b089f89be44aa7f832a4b23a00813a3815b3785b4c69b3fd6127e6e"
+    },
+    "sourceRevision": "7a5993042be21325b3b1bf80253b32245cb50fd0",
+    "qualification": "Setup failures, not demonstrated application failures. No hashes or test guards were bypassed."
+  },
+  "publicLiveReadiness": [
+    {
+      "path": "/api/health",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "path": "/api/v3-launch-config",
+      "httpStatus": 200,
+      "ready": true,
+      "reasons": []
+    }
+  ],
+  "limitations": [
+    "Chain/finality and fault scenarios use offline fixtures; no live worker was killed or restarted.",
+    "No new financial transfers or fresh OAuth/admin authentication were attempted.",
+    "Fresh UTC cutoff and coordinated live restart remain unexercised."
+  ]
+}

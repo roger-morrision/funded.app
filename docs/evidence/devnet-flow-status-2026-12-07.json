@@ -71,7 +71,7 @@
     },
     {
       "id": "recovery",
-      "status": "live fault/restart scenario not exercised; isolated database recovery/atomic journal check passed"
+      "status": "live fault/restart scenario not exercised; isolated database journal and 87 additional offline recovery/duplicate-event checks passed; two additional suites blocked by missing exact review ELF"
     },
     {
       "id": "x-payout",
@@ -145,5 +145,13 @@
     "verifyRewards": "node scripts/verify-devnet-reward-receipts.mjs EXPORT.json RPC_URL_FILE OUTPUT.json",
     "verifyRemaining": "Inside Devnet app: node scripts/verify-devnet-remaining-financial-receipts.mjs --output OUTPUT.json --protocol-sample 100",
     "referral": "Configured Devnet harness: node scripts/devnet-e2e/run.mjs --live --flow=referral-lifecycle"
+  },
+  "recoveryFollowup": {
+    "checkedAt": "2026-12-07T08:38:37.201Z",
+    "evidence": "devnet-recovery-followup-2026-12-07.json",
+    "offlineTestsPassed": 87,
+    "offlineTestsFailed": 0,
+    "artifactBlockedSuites": 2,
+    "liveWorkerRestartExercised": false
   }
 }
