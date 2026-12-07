@@ -1,0 +1,135 @@
+{
+  "recordedAt": "2026-12-07",
+  "scope": "Live Devnet runs of the listing-purchase and launch-promotion e2e flows. RICH came from the Devnet creator wallet 8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk (local Devnet server secrets bundle); SOL from the e2e funder. Test tokens only.",
+  "tokenSourcePublicKey": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+  "devnetRichMint": "C5JFX2W3YtLDmiZeUTcYjfLqXPWmW2GZZC5fbxv7ut64",
+  "listingPurchase": {
+    "mode": "live",
+    "acceptance": {
+      "status": "passed-selected-flows",
+      "accepted": true,
+      "exitCode": 0
+    },
+    "flows": [
+      {
+        "id": "listing-purchase",
+        "status": "complete",
+        "needs": [
+          "FUNDED_E2E_FUNDER_KEY_FILE",
+          "FUNDED_E2E_TOKEN_SOURCE_KEY_FILE (Devnet $RICH holder)"
+        ],
+        "budgetLamports": "15000000",
+        "mode": "live",
+        "verification": {
+          "mint": "3xVZs723JKVc5yQbzXuDcPW5YigpEjn9hZ14H1R7vVgP",
+          "quoteId": "listing_1796612455468_dc32a516c685bebc",
+          "usd": 300,
+          "burnedBaseUnits": "182940008",
+          "mintSignature": "2qKWEVZRSA1TwRDj4TR4xeeNxEec6B26Gt5wdrNEEwt43NqWnEDa2geRy2mfB2heFwvrZw1DeAb8UnXDaNNyfbgR",
+          "transferSignature": "5qSyVWdm2PoEYyR1weya7rS6n19LsrJE485vABKBbe5b7xDrffzPB9FvddR8oamdQTQykepqq4eN1MwnzhsMpVP",
+          "burnSignature": "34RUoCf4FSE5uCtnKTQko7jqp7WGb7vqS2yxcy7d5hEUbDWmVupZoKHhezsqfyKXQQPfkf4FyUbfrCZttKpT48oZ",
+          "metadataStatus": "missing"
+        },
+        "outcome": "passed"
+      },
+      {
+        "id": "cleanup",
+        "refundFailures": [],
+        "wallets": [
+          {
+            "kind": "fund",
+            "label": "lister",
+            "lamports": "15000000",
+            "signature": "2AK958cEA7LgXcCE6svos5oosfUhKLdn9c528VkUHqWQv1u6nGGnghqDrh7sPbpC4MZf8Dcr8c7cbgzE1kxVbJR6"
+          },
+          {
+            "kind": "refund",
+            "label": "lister",
+            "lamports": "14109650",
+            "signature": "5rtNrBGmGhp8sdEXPfEbXBbAjvceQHj4L2eU21RtXEJ2DjYBmRnD97mg1QgfZQ1GqLAVYf1dnkHPMHft9PTNZ8m9"
+          }
+        ],
+        "budget": {
+          "capLamports": "3000000000",
+          "committedLamports": "15000000",
+          "perFlow": {
+            "listing-purchase": "15000000"
+          }
+        }
+      }
+    ],
+    "budget": {
+      "capLamports": "3000000000",
+      "committedLamports": "15000000",
+      "perFlow": {
+        "listing-purchase": "15000000"
+      }
+    }
+  },
+  "launchPromotion": {
+    "mode": "live",
+    "acceptance": {
+      "status": "passed-selected-flows",
+      "accepted": true,
+      "exitCode": 0
+    },
+    "flows": [
+      {
+        "id": "launch-promotion",
+        "status": "complete",
+        "needs": [
+          "FUNDED_E2E_FUNDER_KEY_FILE",
+          "FUNDED_E2E_TOKEN_SOURCE_KEY_FILE (Devnet $RICH holder)"
+        ],
+        "budgetLamports": "300000000",
+        "mode": "live",
+        "verification": {
+          "mint": "5bmkEavru6zZ96i6AeEBsmrKEBxwUeKv5RRKp6weXBhD",
+          "tier": "pro",
+          "burnedBaseUnits": "92000000",
+          "burnSignature": "x1TzgtvUnMdRoosQPST24WeLqsJZ74tAx2iNTu82jxkFBNSCeHz5oy6HZ98CzPKYT4ts5Y7uFzu2q9P3YYwjgRE",
+          "launchSignature": "3WdCp52MBAkMWwFYmrNMTJEmJADJquGfLD4QqXFpAUsmQN6xgGDYVDhMt5cn3t7eTaR36Dw9BEngFC4AbHLCiFzt",
+          "richSupplyBefore": "998100762527577",
+          "richSupplyAfter": "998100670527577",
+          "registeredPromotion": {
+            "tier": "pro",
+            "status": "verified"
+          }
+        },
+        "outcome": "passed"
+      },
+      {
+        "id": "cleanup",
+        "refundFailures": [],
+        "wallets": [
+          {
+            "kind": "fund",
+            "label": "creator-launch-promotion",
+            "lamports": "250000000",
+            "signature": "yza3qXiTKr5WJJnsoFAxwJRmjis2erw2ZpT3NpmsUr7TGgW149vXdT2xaR76swFgGPwJP4RMPremiMDxEWGkrWA"
+          },
+          {
+            "kind": "refund",
+            "label": "creator-launch-promotion",
+            "lamports": "212828232",
+            "signature": "CYFnaJa7UbKP1N3V8UgNspoMeZK3Dtz13tEj2bquyqfLHPQJNWasdKnHJt5XrrAvYwBErcVKSWxHPseY4Ywj4A1"
+          }
+        ],
+        "budget": {
+          "capLamports": "3000000000",
+          "committedLamports": "250000000",
+          "perFlow": {
+            "launch-promotion": "250000000"
+          }
+        }
+      }
+    ],
+    "budget": {
+      "capLamports": "3000000000",
+      "committedLamports": "250000000",
+      "perFlow": {
+        "launch-promotion": "250000000"
+      }
+    }
+  }
+}

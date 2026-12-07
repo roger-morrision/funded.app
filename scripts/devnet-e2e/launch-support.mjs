@@ -10,7 +10,7 @@ const unwrap = (r, what) => {
 
 // Standard (no promotion burn) V3 launch plus signed registration, mirroring
 // scripts/create-devnet-x-claim-obligation.mjs. The creator is a throwaway wallet.
-export async function freshLaunch(ctx, flowId, { fundLamports = 250_000_000n, lockSeconds = 43_200, tag = flowId, developerBuySol = 0 } = {}) {
+export async function freshLaunch(ctx, flowId, { fundLamports = 250_000_000n, lockSeconds = 43_200, tag = flowId, developerBuySol = 0, promotion = null } = {}) {
   const [{ submitPumpDevnetLaunch }, { deriveFeeRouter }, { buildFeeDistributionPolicy }, { launchPolicyStatement },
     { metadataStatement }, { quoteAtomicReserveBuy }, { newLaunchAgencySelection }, { getInitialBuyQuote }] = await Promise.all([
     import('../../launch-flow.js'), import('../../fee-router.js'), import('../../distribution-policy.js'),
@@ -22,10 +22,19 @@ export async function freshLaunch(ctx, flowId, { fundLamports = 250_000_000n, lo
   const v3Body = unwrap(await api.get('/api/v3-launch-config'), 'V3 launch config');
   if (v3Body.ready !== true) throw new Error('Live V3 launch config is not ready.');
   const v3FeeRouter = { programId: v3Body.programId, initialAuthority: v3Body.initialAuthority, split: v3Body.protocolSplit,
-    ...(v3Body.agency ? { agency: { ...v3Body.agency, selectedAgents: newLaunchAgencySelection({ promotion: false }) } } : {}) };
+    ...(v3Body.agency ? { agency: { ...v3Body.agency, selectedAgents: newLaunchAgencySelection({ promotion: Boolean(promotion) }) } } : {}) };
   const reserveConfig = unwrap(await api.get('/api/launch-reserve-config'), 'Reserve config');
   const fees = unwrap(await api.get('/api/service-fees'), 'Service fees');
   const quote = unwrap(await api.post('/api/launch-service-quote', { payer: payer.publicKey.toBase58(), expectedHash: fees.hash }), 'Launch service quote');
+  // Paid tier: quote the RICH burn for this creator, then move exactly that much RICH to it
+  // (promotion.fund supplies the tokens). The burn itself is sent by the launch flow.
+  let launchBurn = null;
+  if (promotion) {
+    const tierQuote = unwrap(await api.post('/api/launch-tier-quote', { tier: promotion.tier, payer: payer.publicKey.toBase58() }), 'Launch tier quote');
+    await promotion.fund({ payer, tierQuote });
+    launchBurn = { tier: tierQuote.tier, amountTokens: tierQuote.amountTokens, fundedMint: tierQuote.fundedMint,
+      quoteId: tierQuote.id, quoteExpiresAt: tierQuote.expiresAt };
+  }
   // A developer buy is what creates the developer token lock; without one no lock exists.
   const buyInput = { name: 'E2E quote', symbol: 'EQUOTE', supply: 1_000_000_000, decimals: 6, reserveTokens: 30_000_000, initialBuySol: developerBuySol };
   const developerBaseUnits = developerBuySol > 0
@@ -45,7 +54,7 @@ export async function freshLaunch(ctx, flowId, { fundLamports = 250_000_000n, lo
     input: { name, symbol, supply: 1_000_000_000, decimals: 6, initialBuyPercent: 0, initialBuySol: developerBuySol, reserveTokens: 30_000_000,
       maxInitialBuyLamports: reserveQuote.maxSolAmountLamports, developerLockSeconds: lockSeconds, feeShares: { ...feeSplit } },
     feeRouterAddress: deriveFeeRouter(programId).address.toBase58(), feeRouterProgramId: programId,
-    useMintRouter: true, v3FeeRouter, launchServiceQuote: quote, reserveConfig,
+    useMintRouter: true, v3FeeRouter, launchBurn, launchServiceQuote: quote, reserveConfig,
     prepareMetadata: async ({ mint }) => {
       const record = { mint, creatorWallet: payer.publicKey.toBase58(), name, symbol, description: 'Devnet e2e fixture. No value.',
         tagline: 'e2e', roadmap: '', website: '', x: '', telegram: '', discord: '', imageSha256: '' };
@@ -65,11 +74,12 @@ export async function freshLaunch(ctx, flowId, { fundLamports = 250_000_000n, lo
     pumpFeeRoute: { router: router.toBase58(), scope: 'per-mint-v3', programId, initialAuthority: v3Body.initialAuthority,
       protocolSplit: v3Body.protocolSplit, transaction: launch.signature },
     ...(v3Body.agency ? { marketingAgency: { version: v3Body.agency.version, configRevision: String(v3Body.agency.configRevision),
-      selectedAgents: newLaunchAgencySelection({ promotion: false }) } } : {}),
+      selectedAgents: newLaunchAgencySelection({ promotion: Boolean(promotion) }) } } : {}),
     launchServiceFee: { quoteId: quote.id, policyHash: quote.policyHash, amountLamports: quote.amountLamports, recipient: quote.recipient },
-    creatorLaunchBurn: null, ...(developerBaseUnits > 0n ? { developerLockSeconds: lockSeconds } : {}) };
+    creatorLaunchBurn: launchBurn ? { tier: launchBurn.tier, amountTokens: launchBurn.amountTokens, fundedMint: launchBurn.fundedMint,
+      quoteId: launchBurn.quoteId, receipt: launch.launchBurnReceipt } : null, ...(developerBaseUnits > 0n ? { developerLockSeconds: lockSeconds } : {}) };
   policy.policySignature = bs58.encode(nacl.sign.detached(new TextEncoder().encode(launchPolicyStatement(policy)), payer.secretKey));
   const registered = unwrap(await api.post('/api/launches', policy, { timeout: 180_000 }), 'Launch registration');
   return { mint: mint.toBase58(), router: router.toBase58(), creator: payer.publicKey.toBase58(), signature: launch.signature,
-    journal, registered, lockSeconds, developerBaseUnits: String(developerBaseUnits), launchedAt: new Date().toISOString() };
+    journal, registered, lockSeconds, launchBurn, launchBurnReceipt: launch.launchBurnReceipt || null, developerBaseUnits: String(developerBaseUnits), launchedAt: new Date().toISOString() };
 }
