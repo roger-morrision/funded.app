@@ -1,0 +1,185 @@
+{
+  "checkedAt": "2026-12-07T05:32:31.114Z",
+  "scope": "Devnet continuation; no deployment performed",
+  "creator": {
+    "id": "creator-payout",
+    "status": "complete",
+    "needs": [
+      "settled mint launched in this invocation (creator keypair in memory)"
+    ],
+    "budgetLamports": "10000000",
+    "mode": "live",
+    "verification": {
+      "mint": "EAFdMMfopfvYxcLkir8CxERourDtDJczd91JZQTPadro",
+      "creator": "BjuX3eQoDQg6iVAPJeWN1gkDtWTrUB4dJDPPyQHHRymv",
+      "allocated": "126798",
+      "paid": "126798",
+      "payments": [
+        {
+          "signature": "2kYERJsDWCTxaeYeTUm49m6XMMsPuE7ByDfgi3nayAQs9NdgNSNNDR3yZ2XGZfkc1pshSFJokFcky1ZDTwvXQid5",
+          "amount": "126798",
+          "status": "finalized",
+          "balanceDeltaVerified": true
+        }
+      ],
+      "anonymousStatus": 401,
+      "replay": {
+        "status": 200,
+        "signature": "2kYERJsDWCTxaeYeTUm49m6XMMsPuE7ByDfgi3nayAQs9NdgNSNNDR3yZ2XGZfkc1pshSFJokFcky1ZDTwvXQid5"
+      }
+    },
+    "outcome": "passed"
+  },
+  "creatorCleanup": {
+    "id": "cleanup",
+    "refundFailures": [],
+    "wallets": [
+      {
+        "kind": "fund",
+        "label": "creator-launch-standard",
+        "lamports": "250000000",
+        "signature": "3qffRqBBrEZ4B4zbURJEksXCiXbMvrL6voyvA7bt9oBSSYxWWXynEm2HTHr9unjtWpN3gXNJcgAh5X2iTgAqZe2y"
+      },
+      {
+        "kind": "fund",
+        "label": "trader-buy-and-sell",
+        "lamports": "120000000",
+        "signature": "4BJBrfnR83o251m5FEJtmf6Rz67jZ1pdticto2uBiGEpnz1yGHUZzu3XbEYaxjFr3QwcuStVxxNoKmcHa9Q4BA63"
+      },
+      {
+        "kind": "refund",
+        "label": "creator-launch-standard",
+        "lamports": "212929280",
+        "signature": "2hDuvc7Q4pWL3Ft8UHo3jYtoEq2Rz1DiRiapeX2qU1pvG97h9xCnU8wBBMtsJics4z823J9mySYWKAJ64c1qXvMZ"
+      },
+      {
+        "kind": "refund",
+        "label": "trader-buy-and-sell",
+        "lamports": "93632697",
+        "signature": "hTxRoTsjU7jVNmQ7iW6WqEoYpY4Lin2uCFmTWHLBWx6vULAqLkoX759XEdvtgWNDUVtrg7ExHYagqeEK7dt2rNF"
+      }
+    ],
+    "budget": {
+      "capLamports": "3000000000",
+      "committedLamports": "370000000",
+      "perFlow": {
+        "launch-standard": "250000000",
+        "buy-and-sell": "120000000"
+      }
+    }
+  },
+  "settlementRecheck": {
+    "checkedAt": "2026-12-07T05:22:53.340Z",
+    "mint": "EAFdMMfopfvYxcLkir8CxERourDtDJczd91JZQTPadro",
+    "result": {
+      "collectedLamports": "253598",
+      "allocatedLamports": "253592",
+      "routerRoundingDustLamports": "6",
+      "categoryLamports": [
+        "202878",
+        "20287",
+        "1521",
+        "633",
+        "380",
+        "10143",
+        "12679",
+        "5071"
+      ],
+      "receipts": [
+        {
+          "collectionSignature": "4gQDLapwGnfNdipTMhSQBHZbrximVSTDsJA4bxQkK5SeoLM2ZE54Nb7GuHfx4dSQD8UjvqKcdtwejWvoUPXPfB82",
+          "settlement": {
+            "signature": "5iBSAhQqdMzMuy6rrm7gaCAX4hHnQ153QyDwh3LLbzhExc9hoTJ8iyK8x5w7w7YijRptGLXAWKYaEBMrovSNx2zv",
+            "slot": 530354793
+          }
+        }
+      ],
+      "scope": "Finalized native collections and all eight on-chain category allocations, including agency and router dust"
+    }
+  },
+  "holder": {
+    "checkedAt": "2026-12-07T05:31:06.464Z",
+    "mint": "Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6",
+    "signature": "4baJrzB2MFRSnbZvYpby1Xxa4DSV6VJEk58aoyay5SMedXcWWK3B5PcpitT1H8ioLqDBr18E7dRmgdXGW957MDkP",
+    "slot": 530349385,
+    "finalized": true,
+    "recipients": [
+      {
+        "wallet": "2rKN7AQkKK6n3iPFKs7P1kS9LGNyg5kim8qMPdCz4KYi",
+        "amountLamports": "353",
+        "balanceDeltaVerified": true
+      },
+      {
+        "wallet": "7ngaVZdeipr6uZy2inh267PjZLLYFuAfsPoTRZixjJMk",
+        "amountLamports": "14855",
+        "balanceDeltaVerified": true
+      },
+      {
+        "wallet": "Gv3uSJu2Ki7eqC6V4H1Fc31MMXLih6TJR19a5sydPfr7",
+        "amountLamports": "52003",
+        "balanceDeltaVerified": true
+      }
+    ],
+    "totalLamports": "67211",
+    "fundedLamports": "67212",
+    "roundingDustLamports": "1",
+    "note": "Paid schedule absent from public latest-20 schedule list; checked worker ledger and finalized recipient balance changes directly."
+  },
+  "community": {
+    "checkedAt": "2026-12-07T05:27:27.988Z",
+    "mint": "7cANLdrcvu6RfHm7y2CzWsPWzhWqdx8kKL6JBVNdcz7a",
+    "outcome": "failed",
+    "reason": "Server snapshot preparation rejected historical supply after a RICH burn",
+    "sellBack": {
+      "signature": "3EemfG8eexpdXAsHXqKPT3XzxwgtaZcFWigF7mpZbmbRxgygJbUKFBCh4jKq41LabrixbwAqBvDhc5AmgKVzuZds",
+      "tokenBaseUnits": "763100000000000",
+      "solBalanceDeltaLamports": "641443017"
+    },
+    "refundFailures": [],
+    "refunds": [
+      {
+        "kind": "refund",
+        "label": "graduator",
+        "lamports": "719024247",
+        "signature": "2JkcQzDA28jv4XKZQASBXAWt7AgY5KegBz3gTwgbEszgTP4aEv4LbE5HtKZEXXviMJ6W7eo4bQyMG9y2CPJwumHY"
+      },
+      {
+        "kind": "refund",
+        "label": "creator",
+        "lamports": "212840807",
+        "signature": "2ZaFYXDUo4TMT6VvfPyVv9oduNanzPj7tYyKgMWSETiDyrvg1TR2GV2oPMUNwTMAin7itHjfo97DfJUZP26mNjto"
+      }
+    ]
+  },
+  "communityBlocker": {
+    "migrationSignature": "2PuZ7ybCxNF4dyp2iS6GAC27c1PLGRMnN5v1uNj4RBPN3TYNwEgZLNyheXq3Bkz8zh2vtrGDdhYWBpUxJ6UPD2v5",
+    "migrationSlot": 530355123,
+    "burnSignature": "BSuQMkEVfgkPJtRPrxbnyaiHEhroJkkvbvBrjQ2q6yVANP2uvwgL8hjAxGUGERjgd3QqfRnrVwq38BKRhNR8Phd",
+    "burnSlot": 530355136,
+    "burnBaseUnits": "475",
+    "serverError": "Historical token balances do not cover the fixed eligibility supply.",
+    "localFix": "Restore supply only for successful SPL burn instructions matching each transaction net token balance decrease; preserve full bank and archive replay checks.",
+    "deploymentRequired": true
+  },
+  "validation": {
+    "tests": 79,
+    "failures": 0,
+    "sourceSize": "passed",
+    "cce": "Not installed/on PATH; index and savings could not run",
+    "syntax": {
+      "files": 1572,
+      "result": "passed"
+    }
+  },
+  "remaining": [
+    "Explicit deployment request required by docs/funded-vip-devnet-deploy.md before activating snapshot fix.",
+    "Re-run community flow after deployment; its harness changes remain uncommitted until live acceptance.",
+    "X payout and admin withdrawal still require the real account/admin wallet flows described in the handoff."
+  ],
+  "deployment": {
+    "approvalRequiredBy": "docs/funded-vip-devnet-deploy.md:7",
+    "runningRevision": "5ef51681543fc63885554aadeeac9728a80bfe24",
+    "reviewPatch": "tmp/devnet-continuation-review/community-snapshot-burn.patch",
+    "note": "Apply only snapshot fix to deployed revision; current main also contains four unrelated UI file changes."
+  }
+}

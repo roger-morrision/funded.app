@@ -3,10 +3,26 @@ import assert from 'node:assert/strict';
 import {readFile,writeFile,readdir} from 'node:fs/promises';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
+import {PublicKey} from '@solana/web3.js';
+import {TOKEN_PROGRAM_ID} from '@solana/spl-token';
 import {readIndexedCommunityBase} from '../../server/community-indexed-base.mjs';
 import {verifyCommunitySnapshotArchive,createCommunitySnapshotArchive} from '../../server/community-snapshot-archive.mjs';
 import {captureExactCommunitySnapshot} from '../../server/community-snapshot.mjs';
 import {communityArchiveFixture} from './community-archive-fixture.mjs';
+
+test('archived exact-bank replay retains the migration supply across a later burn', async t => {
+  const f = await communityArchiveFixture(t);
+  f.mintInfo.data.writeBigUInt64LE(95n, 36);
+  f.tokenInfos[0].data.writeBigUInt64LE(55n, 64);
+  const balance = amount => [{ accountIndex: 0, mint: String(f.eligibility), owner: String(new PublicKey(f.tokenInfos[0].data.subarray(32, 64))), uiTokenAmount: { amount } }];
+  f.blocks.get(1002).transactions.push({ transaction: { message: { accountKeys: [f.addresses[0]], instructions: [{
+    programId: TOKEN_PROGRAM_ID, parsed: { type: 'burn', info: { mint: String(f.eligibility), amount: '5' } },
+  }] } }, meta: { err: null, preTokenBalances: balance('60'), postTokenBalances: balance('55') } });
+  const record = await f.service().prepare(f.input);
+  assert.equal(record.snapshot.supplyBaseUnits, '100');
+  assert.deepEqual(record.snapshot.accounts.map(row => row.balance).sort(), ['10', '90']);
+  assert.deepEqual(await f.reopen().prepared(f.launch), record);
+});
 
 test('prepareFresh durably publishes raw atomic bank evidence then replays after restart without RPC',async t=>{
   const f=await communityArchiveFixture(t),record=await f.service().prepare(f.input);assert.equal(record.snapshotEvidence.baseSlot,1002);
