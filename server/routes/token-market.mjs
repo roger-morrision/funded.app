@@ -7,6 +7,7 @@ import { normalizeLargestTokenAccounts, attachVerifiedTokenAccountWallets, norma
 import { TOKEN_PROGRAM_ID, TOKEN_2022_PROGRAM_ID } from '@solana/spl-token';
 import { readPumpMarketActivity } from '../coin-market.mjs';
 import { readWalletTradeHistory } from '../wallet-trades.mjs';
+import {createWalletTradeConnection} from '../wallet-trade-connection.mjs';
 import { createExternalTokenMarketReader } from '../external-token-market.mjs';
 import { createOffchainMetadataReader } from '../token-offchain-metadata.mjs';
 import { readVerifiedListingMint } from '../token-metadata.mjs';
@@ -17,7 +18,7 @@ import { createTokenCreatorRoute } from './token-creator.mjs';
 export function createTokenMarketRoutes({
   route, store, clientKey, solanaRpcUrl, solanaCluster,getPrimaryRich,
   respond, readMarketActivity = readPumpMarketActivity, env=process.env,
-  readWalletTrades = readWalletTradeHistory,
+  readWalletTrades = readWalletTradeHistory, logger=console,
   readRankingQuote = null,
   readMarketFallback = async () => null,
   makeMarketConnection = null,
@@ -82,8 +83,8 @@ export function createTokenMarketRoutes({
           if (!await store.chargeRpcRate(`wallet-trades:${clientKey(req)}`,10,60,Math.floor(Date.now()/60_000)*60_000))
             return {status:429,data:{error:'Wallet history refresh limit reached; retry shortly.'}};
           const signal=AbortSignal.timeout(20_000);
-          const connection=new Connection(solanaRpcUrl,{commitment:'finalized',disableRetryOnRateLimit:true,
-            fetch:(input,init)=>fetch(input,{...init,signal})});
+          const connection=createWalletTradeConnection(solanaRpcUrl,{signal,onFailure:failure=>logger.warn?.(
+            {event:'wallet-history-rpc-failure',cluster:solanaCluster,wallet,...failure})});
           const data=await readWalletTrades({connection,wallet,cluster:solanaCluster});
           if (walletTradeCache.size>=250) walletTradeCache.delete(walletTradeCache.keys().next().value);
           walletTradeCache.set(wallet,{at:Date.now(),data});
@@ -92,7 +93,7 @@ export function createTokenMarketRoutes({
         walletTradeInflight.set(wallet,pending);
       }
       try {const result=await pending;return json(res,result.status,result.data);}
-      catch {return json(res,502,{error:'Finalized wallet trade history is unavailable.'});}
+      catch {logger.warn?.({event:'wallet-history-unavailable',cluster:solanaCluster,wallet});return json(res,502,{error:'Finalized wallet trade history is unavailable.'});}
     }
     const metadataMint = req.method === 'GET' ? route(url.pathname, req.method, /^\/api\/tokens\/([^/]+)\/metadata$/) : null;
     if (metadataMint) {
