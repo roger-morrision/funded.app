@@ -53,6 +53,14 @@ test('Docs supplementary cards start collapsed and retain the same disclosure wh
     assert.equal(await page.locator('.docs-guide-loading').count(), 0);
     await page.locator('[data-docs-topic="launch"]').click();
     assert.match(await page.locator('#docs-guide-article h1').innerText(), /Create a coin/);
+    const topics=page.locator('[data-docs-topic]');
+    for(let index=0;index<await topics.count();index++){
+      await topics.nth(index).focus();
+      await topics.nth(index).press('Enter');
+      const link=page.locator('#docs-guide-article .docs-guide-link');
+      assert.doesNotMatch(await link.innerText(),/undefined|NaN/,'every guide has a real action label');
+      assert.doesNotMatch(await link.getAttribute('href'),/undefined/,'every guide action has a destination');
+    }
   } finally { await browser.close(); }
 });
 
