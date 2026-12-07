@@ -150,7 +150,7 @@ export function createXProfitVerifier({ connection, publicOrigin, xAccount = 'jo
     for (const field of ['wallet', 'mint', 'buySignature', 'sellSignature']) ensure(row[field] === row.consent[field], 'Trade identity differs from the wallet-signed consent.');
     ensure(await connection.getGenesisHash() === DEVNET_GENESIS, 'Profit verification requires Solana Devnet.');
     const { wallet, mint, buySignature, sellSignature } = row;
-    const [buy, sell] = await Promise.all([buySignature, sellSignature].map(signature => connection.getParsedTransaction(signature, { commitment: 'finalized', maxSupportedTransactionVersion: 0 })));
+    const [buy, sell] = await Promise.all([buySignature, sellSignature].map(signature => connection.getParsedTransaction(signature, { commitment: 'finalized', maxSupportedTransactionVersion: 1 })));
     const buyEconomics = verifyDirectPumpEconomics(buy, { mint, wallet, signature: buySignature, side: 'buy', appFeeRecipient: feeRecipient });
     const sellEconomics = verifyDirectPumpEconomics(sell, { mint, wallet, signature: sellSignature, side: 'sell', appFeeRecipient: feeRecipient });
     ensure(sell.blockTime * 1000 <= acceptedAt, 'Consent cannot precede the completed trade.');

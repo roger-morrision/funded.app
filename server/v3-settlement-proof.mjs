@@ -27,7 +27,7 @@ export async function loadFinalizedV3Settlement({ connection, signature, program
     let expected = buildV3PolicySettlement({ programId, mint,
       authority, creator, claimId, expectedLamports,split });
     const transaction = await connection.getTransaction(signature, {
-      commitment:'finalized', maxSupportedTransactionVersion:0 });
+      commitment:'finalized', maxSupportedTransactionVersion:1 });
     if (!transaction || transaction.meta?.err !== null
       || !Number.isSafeInteger(transaction.slot) || transaction.slot <= 0
       || !transaction.transaction?.signatures?.includes(signature)) return null;

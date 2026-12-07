@@ -153,7 +153,7 @@ const referralAuth = createReferralAuth(store);
 const mobileWalletRelay = createMobileWalletRelay({
   appOrigin: new URL(process.env.PUBLIC_APP_URL || `http://127.0.0.1:${port}`).origin,
   getLatestBlockhash: () => new Connection(solanaRpcUrl, 'confirmed').getLatestBlockhash('confirmed'),
-  getFinalizedTransaction: signature => new Connection(solanaRpcUrl, 'finalized').getParsedTransaction(signature, { commitment:'finalized', maxSupportedTransactionVersion:0 }),
+  getFinalizedTransaction: signature => new Connection(solanaRpcUrl, 'finalized').getParsedTransaction(signature, { commitment:'finalized', maxSupportedTransactionVersion:1 }),
 });
 
 const readProviderSolUsdQuote = createSolUsdQuoteReader();

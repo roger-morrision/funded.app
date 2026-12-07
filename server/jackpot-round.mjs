@@ -81,7 +81,7 @@ export async function verifyJackpotPayoutOnchain({ connection, expectedGenesisHa
   if (await connection.getGenesisHash() !== expectedGenesisHash)
     throw new Error('Payout RPC is on the wrong Solana cluster.');
   const tx = await connection.getParsedTransaction(signature,
-    { commitment:'finalized', maxSupportedTransactionVersion:0 });
+    { commitment:'finalized', maxSupportedTransactionVersion:1 });
   if (!tx || tx.meta?.err || !Number.isSafeInteger(tx.blockTime)
     || !Array.isArray(tx.transaction?.message?.instructions)
     || tx.transaction.message.instructions.length !== 1)

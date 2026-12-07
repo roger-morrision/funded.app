@@ -10,7 +10,7 @@ export async function expiredAgencyAttempt(connection,row){
   if(expired.value!==false||!Number.isSafeInteger(expired.context?.slot)||expired.context.slot<1)return null;
   const height=await connection.getBlockHeight({commitment:'finalized',minContextSlot:expired.context.slot});
   if(!Number.isSafeInteger(height)||height<=row.lastValidBlockHeight+150)return null;
-  if(await connection.getTransaction(row.signature,{commitment:'finalized',maxSupportedTransactionVersion:0}))return null;
+  if(await connection.getTransaction(row.signature,{commitment:'finalized',maxSupportedTransactionVersion:1}))return null;
   const id=createHash('sha256').update(`funded.agency.own-coin.v1:${row.intent.mint}:${row.intent.agent}`).digest();
   const receipt=PublicKey.findProgramAddressSync([Buffer.from('mint-buyback-v3'),new PublicKey(row.intent.mint).toBuffer(),id],
     new PublicKey(row.intent.programId))[0];

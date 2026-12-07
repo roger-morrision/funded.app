@@ -7,7 +7,7 @@ import {PublicKey} from '@solana/web3.js';
 // Verify transaction-specific deltas, not a wallet's current balance, which can
 // change after delivery. The payment PDA is the on-chain once-per-wallet guard.
 export async function verifyCommunityDelivery({connection,signature,built,programId,recipient,index}) {
-  const tx=await connection.getTransaction(signature,{commitment:'finalized',maxSupportedTransactionVersion:0});
+  const tx=await connection.getTransaction(signature,{commitment:'finalized',maxSupportedTransactionVersion:1});
   if(!tx||tx.meta?.err)return null;
   assert(Number.isSafeInteger(tx.slot)&&tx.slot>0,'A safe finalized community delivery slot is required.');
   assert(tx.meta?.err===null&&tx.transaction.signatures.includes(signature),'A finalized successful delivery is required.');

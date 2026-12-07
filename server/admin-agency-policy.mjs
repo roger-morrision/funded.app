@@ -18,7 +18,7 @@ export async function publishAgencyFeePolicy({store,connection,programId,approve
   const deployment=await readDeployment({connection,programId,approvedHash,authority});
   if(!deployment.verified||deployment.revision!==String(input.configRevision))
     throw new Error('The finalized configuration revision changed; review it again.');
-  const tx=await connection.getTransaction(input.signature,{commitment:'finalized',maxSupportedTransactionVersion:0});
+  const tx=await connection.getTransaction(input.signature,{commitment:'finalized',maxSupportedTransactionVersion:1});
   if(!tx?.meta||tx.meta.err||!Number.isSafeInteger(tx.slot)||!Number.isSafeInteger(tx.blockTime))
     throw new Error('A successful finalized configuration transaction is required.');
   const revision=BigInt(deployment.revision);

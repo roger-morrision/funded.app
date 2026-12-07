@@ -154,7 +154,7 @@ export function createPaymentHistoryReader({ readEvidence, rewardsStore, store, 
             let proof = cachedReceiptProof(indexed.get(key), 'payouts', row);
             if (!proof) {
               try {
-                const tx = await connection.getTransaction(row.signature, { commitment:'finalized', maxSupportedTransactionVersion:0 });
+                const tx = await connection.getTransaction(row.signature, { commitment:'finalized', maxSupportedTransactionVersion:1 });
                 proof = verifyPayoutReceipt(row, tx);
                 if (proof) additions.push({ key, cluster, commitment:'finalized', proof, verifiedAt:new Date().toISOString() });
               } catch { /* Count unavailable below. */ }
@@ -173,7 +173,7 @@ export function createPaymentHistoryReader({ readEvidence, rewardsStore, store, 
               const key = JSON.stringify({cluster,kind:schedule.kind,asset:schedule.asset,payment,recipient});
               let proof = verifiedAutomatic.get(key);
               if (!proof) {
-                const tx = await connection.getTransaction(payment.signature, { commitment:'finalized', maxSupportedTransactionVersion:0 });
+                const tx = await connection.getTransaction(payment.signature, { commitment:'finalized', maxSupportedTransactionVersion:1 });
                 proof = verifyAutomaticPayment(schedule, recipient, payment, tx);
                 if (proof) verifiedAutomatic.set(key, proof);
               }
@@ -225,7 +225,7 @@ export function createPaymentHistoryReader({ readEvidence, rewardsStore, store, 
                 || String(operations?identity.allocation.protocol?.operationsLamports:identity.allocation.creatorDirected?.walletLamports) !== String(row.amount))
                 throw new Error('Payment lacks a matching V3 allocation');
               const transaction = await connection.getTransaction(row.signature, {
-                commitment:'finalized', maxSupportedTransactionVersion:0 });
+                commitment:'finalized', maxSupportedTransactionVersion:1 });
               const authority = addressOf(transaction?.transaction?.message?.accountKeys?.[0]
                 || transaction?.transaction?.message?.staticAccountKeys?.[0]);
               if (!ADDRESS.test(authority)) throw new Error('Missing transaction authority');

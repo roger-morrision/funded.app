@@ -23,7 +23,7 @@ export async function loadFinalizedAgencyPromotion({connection,signature,program
     if(delivery?.id!==String(postId)||delivery.text!==text)return null;
     const postedAt=Math.floor(Date.parse(delivery.createdAt)/1000),hash=agencyDeliveryHash(delivery);
     const expected=buildAgencyPromotionV3Instruction({programId,mint,authority,promotionRecipient,postId,sequence,amount,postedAt,deliveryHash:hash});
-    const tx=await connection.getTransaction(signature,{commitment:'finalized',maxSupportedTransactionVersion:0});
+    const tx=await connection.getTransaction(signature,{commitment:'finalized',maxSupportedTransactionVersion:1});
     if(!tx||tx.meta?.err!==null||!Number.isSafeInteger(tx.slot)||tx.slot<1||!Number.isSafeInteger(tx.blockTime)
       ||tx.blockTime<postedAt||!tx.transaction.signatures.includes(signature))return null;
     const message=tx.transaction.message,staticKeys=(message.accountKeys||message.staticAccountKeys||[]).map(address);

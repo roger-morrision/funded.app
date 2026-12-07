@@ -51,7 +51,7 @@ export function rewardReceiptCleanup({cluster,connection,program,authority,legac
       if(accounts.length===4)break;
     }
     if(!tx.instructions.length)return {complete:true,refundLamports:'0'};
-    const signature=await send(tx),proof=await connection.getTransaction(signature,{commitment:'finalized',maxSupportedTransactionVersion:0});
+    const signature=await send(tx),proof=await connection.getTransaction(signature,{commitment:'finalized',maxSupportedTransactionVersion:1});
     const after=parseCycle(await connection.getAccountInfo(cycle,'finalized'));
     if(!proof||proof.meta?.err!==null||!after||after.reserved)throw new Error('Cleanup has no finalized closed-cycle proof.');
     const keys=(proof.transaction.message.accountKeys||proof.transaction.message.staticAccountKeys).map(k=>k.toBase58());

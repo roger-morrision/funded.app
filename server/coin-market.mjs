@@ -240,7 +240,7 @@ export async function readPumpMarketActivity({ connection, mint, poolAddress, re
   let missingTransactions = false,missingRecentTransactions=false,unpricedTrades=false;
   for (let start = 0; start < selected.length; start += 4) {
     const group = selected.slice(start, start + 4);
-    const transactions = await Promise.all(group.map(item => connection.getTransaction(item.signature, { commitment: 'confirmed', maxSupportedTransactionVersion: 0 }).catch(() => null)));
+    const transactions = await Promise.all(group.map(item => connection.getTransaction(item.signature, { commitment: 'confirmed', maxSupportedTransactionVersion: 1 }).catch(() => null)));
     for (let index = 0; index < group.length; index += 1) {
       let transaction = transactions[index];
       let events;
@@ -252,7 +252,7 @@ export async function readPumpMarketActivity({ connection, mint, poolAddress, re
         try{events=successfulEventLogs(transaction.meta.logMessages);}
         catch(error){
           if(!['logs-incomplete','logs-unavailable'].includes(error.reason))throw error;
-          const finalized=await connection.getTransaction(group[index].signature,{commitment:'finalized',maxSupportedTransactionVersion:0});
+          const finalized=await connection.getTransaction(group[index].signature,{commitment:'finalized',maxSupportedTransactionVersion:1});
           transaction=await completeReceipt({connection,transaction:finalized,signature:group[index].signature,cluster});
           events=successfulEventLogs(transaction.meta.logMessages);
         }

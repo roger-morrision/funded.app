@@ -14,7 +14,7 @@ export function withdrawalMaximum(balance,fee,reserve){
   return Math.max(0,balance-fee-reserve);
 }
 export async function finalizedAdminTransfer(rpc,signature){
-  const tx=await rpc.getParsedTransaction(signature,{commitment:'finalized',maxSupportedTransactionVersion:0});
+  const tx=await rpc.getParsedTransaction(signature,{commitment:'finalized',maxSupportedTransactionVersion:1});
   const message=tx?.transaction?.message,instructions=message?.instructions||[],instruction=instructions[0],transfer=instruction?.parsed;
   const keys=message?.accountKeys||[],source=transfer?.info?.source,destination=transfer?.info?.destination,amount=transfer?.info?.lamports;
   const sourceIndex=keys.findIndex(key=>key.pubkey.toBase58()===source),destinationIndex=keys.findIndex(key=>key.pubkey.toBase58()===destination);
@@ -91,7 +91,7 @@ export function createAdminWithdrawals({store,env,connection,roles,signerFor,sol
       const receipt=await saveReceipt(transfer,prior.signature,prior.destination);return{...prior,status:'finalized',receipt};
     }
     const [status,height,transaction]=await Promise.all([rpc.getSignatureStatuses([prior.signature],{searchTransactionHistory:true}),
-      rpc.getBlockHeight('finalized'),rpc.getTransaction(prior.signature,{commitment:'finalized',maxSupportedTransactionVersion:0})]);
+      rpc.getBlockHeight('finalized'),rpc.getTransaction(prior.signature,{commitment:'finalized',maxSupportedTransactionVersion:1})]);
     const observed=status.value?.[0];
     const failed=observed?.confirmationStatus==='finalized'&&observed.err&&transaction?.meta?.err&&transaction.transaction?.signatures?.[0]===prior.signature;
     const expired=observed===null&&transaction===null&&height>prior.lastValidBlockHeight+32;

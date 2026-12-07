@@ -61,7 +61,7 @@ export async function reconcileFinalizedAccountHistory({connection,address,clust
   }
   let balance=null,opening=null,inflow=0n,outflow=0n;const transactions=[];
   for(const reference of relevant.toReversed()){
-   const tx=await connection.getTransaction(reference.signature,{commitment:'finalized',maxSupportedTransactionVersion:0});
+   const tx=await connection.getTransaction(reference.signature,{commitment:'finalized',maxSupportedTransactionVersion:1});
    if(!tx?.meta||tx.slot!==reference.slot||tx.transaction?.signatures?.[0]!==reference.signature)return unavailable('transaction-proof-unavailable');
    const message=tx.transaction.message;
    const keys=[...(message.accountKeys||message.staticAccountKeys||[]),...(tx.meta.loadedAddresses?.writable||[]),...(tx.meta.loadedAddresses?.readonly||[])].map(key);

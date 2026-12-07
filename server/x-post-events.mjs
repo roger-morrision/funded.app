@@ -75,7 +75,7 @@ export function createXPostChainAdapters({ connection, fundedMint, programId, re
     if (await connection.getGenesisHash() !== DEVNET_GENESIS) throw new Error('X event verification requires Devnet.');
   }
   async function finalized(signature) {
-    const tx = await connection.getTransaction(signature, { commitment: 'finalized', maxSupportedTransactionVersion: 0 });
+    const tx = await connection.getTransaction(signature, { commitment: 'finalized', maxSupportedTransactionVersion: 1 });
     if (!tx || tx.meta?.err !== null || !Number.isSafeInteger(tx.slot) || tx.slot < 1 || !tx.transaction?.signatures?.includes(signature)
       || !Number.isSafeInteger(tx.blockTime) || tx.blockTime <= 0) throw new Error('Finalized event receipt is unavailable.');
     return { transaction: tx, signature, slot: tx.slot, blockTime: tx.blockTime, cluster: 'devnet', commitment: 'finalized', verified: true };

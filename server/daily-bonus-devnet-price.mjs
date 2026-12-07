@@ -40,7 +40,7 @@ export function createDevnetBonusPriceReader({connection,maxAgeSeconds=120,maxBl
     for(let slot=start;slot>start-maxBlocks;slot--){
       signal?.throwIfAborted();
       let block;
-      try{block=await connection.getBlock(slot,{commitment:'finalized',maxSupportedTransactionVersion:0,
+      try{block=await connection.getBlock(slot,{commitment:'finalized',maxSupportedTransactionVersion:1,
         transactionDetails:'full',rewards:false,encoding:'json'});}catch{continue;}
       if(!block||!Number.isSafeInteger(block.blockTime)||block.blockTime>=beforeTime)continue;
       let found=null;

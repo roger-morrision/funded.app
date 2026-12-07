@@ -34,7 +34,7 @@ export async function loadFinalizedV3PumpCollection({ connection, signature, pro
   if (!routerAccount.verified || !policyAccount.verified) return null;
 
   const transaction = await connection.getTransaction(signature, {
-    commitment:'finalized', maxSupportedTransactionVersion:0,
+    commitment:'finalized', maxSupportedTransactionVersion:1,
   });
   const proof=verifyV3PumpCollection({ transaction, signature, programId:programKey, mint:mintKey });
   return proof && cluster==='mainnet-beta' ? {...proof,cluster} : proof;

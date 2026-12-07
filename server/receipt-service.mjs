@@ -49,7 +49,7 @@ export function createReceiptEvidenceReader({ store, cluster, connectionFactory,
       for (let index = 0; index < pending.length; index += 4) {
         await Promise.all(pending.slice(index, index + 4).map(async ({ record, check, target, key }) => {
           try {
-            const transaction = await connection.getTransaction(record.signature, { commitment, maxSupportedTransactionVersion: 0 });
+            const transaction = await connection.getTransaction(record.signature, { commitment, maxSupportedTransactionVersion: 1 });
             if (!transaction) { unavailableRecords += 1; return; }
             const proof = check(record, transaction);
             if (proof) {

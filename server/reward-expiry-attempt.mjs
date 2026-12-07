@@ -86,7 +86,7 @@ export async function finalizedExpiryAttempt(options){
     const saved=requireExpiryAttempt(attempt,options);
     if(await connection.getGenesisHash()!==SOLANA_GENESIS[cluster])return null;
     const [statuses,tx]=await Promise.all([connection.getSignatureStatuses([attempt.signature],{searchTransactionHistory:true}),
-      connection.getTransaction(attempt.signature,{commitment:'finalized',maxSupportedTransactionVersion:0})]);
+      connection.getTransaction(attempt.signature,{commitment:'finalized',maxSupportedTransactionVersion:1})]);
     const status=statuses.value?.[0];
     if(!tx||!goodSlot(tx.slot,saved.before.slot)||status?.confirmationStatus!=='finalized'||status.err!==null||status.slot!==tx.slot
       ||!goodSlot(statuses.context?.slot,tx.slot)||tx.meta?.err!==null||tx.transaction.signatures?.length!==1

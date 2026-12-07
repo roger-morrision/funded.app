@@ -122,7 +122,7 @@ export function createBoostRoutes({
           catch { return json(res, 503, { error:'The signed payment could not be journaled. Retry the same payment; do not sign another.' }); }
         }
         if (payment && payment.quoteId !== quoteId) return json(res, 409, {error:'This transaction belongs to another quote.'});
-        transaction = await rpc.getParsedTransaction(signature, { commitment:'finalized', maxSupportedTransactionVersion:0 });
+        transaction = await rpc.getParsedTransaction(signature, { commitment:'finalized', maxSupportedTransactionVersion:1 });
         if (!transaction) {
           const expired = await expiredBoostPayment(rpc, payment);
           if (expired) {

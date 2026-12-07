@@ -47,7 +47,7 @@ export async function verifyJackpotTraderEntry({ connection, expectedGenesisHash
     || !/^[1-9A-HJ-NP-Za-km-z]{64,88}$/.test(String(signature || '')))
     throw new Error('Trade signature and configured fee owner are required.');
   const tx = await connection.getParsedTransaction(signature,
-    { commitment:'finalized', maxSupportedTransactionVersion:0 });
+    { commitment:'finalized', maxSupportedTransactionVersion:1 });
   if (!tx || tx.meta?.err || !Array.isArray(tx.transaction?.message?.accountKeys)
     || !Array.isArray(tx.transaction?.message?.instructions))
     throw new Error('A successful finalized trade transaction is required.');

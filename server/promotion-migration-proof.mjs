@@ -6,7 +6,7 @@ import {verifyPumpMigrationTransaction} from './community-snapshot.mjs';
 
 export async function verifyMigrationEmailProof({connection,cluster,mint,signature}) {
   await assertRpcNetwork(connection,cluster);
-  const transaction=await connection.getTransaction(signature,{commitment:'finalized',maxSupportedTransactionVersion:0});
+  const transaction=await connection.getTransaction(signature,{commitment:'finalized',maxSupportedTransactionVersion:1});
   if(!transaction?.transaction?.signatures?.includes(signature))throw Error('Migration signature mismatch.');
   const result=verifyPumpMigrationTransaction({transaction,launchMint:new PublicKey(mint)});
   const account=await connection.getAccountInfo(result.pool,'finalized');
@@ -26,7 +26,7 @@ export async function discoverMigrationEmailProof({connection,cluster,mint,launc
     if(row.slot<=launchSlot)return {before:null};
     if(row.err)continue;
     // Transport failures retry the same page; invalid on-chain receipts are skipped.
-    const transaction=await connection.getTransaction(row.signature,{commitment:'finalized',maxSupportedTransactionVersion:0});
+    const transaction=await connection.getTransaction(row.signature,{commitment:'finalized',maxSupportedTransactionVersion:1});
     if(!transaction)throw Error('Finalized migration candidate is unavailable.');
     if(!transaction.transaction?.signatures?.includes(row.signature))throw Error('Migration candidate signature mismatch.');
     try{

@@ -85,7 +85,7 @@ async function verifiedDrop({ connection, program, issuer, funder, mintKey, toke
     connection.getAccountInfo(drop, 'finalized'),
     connection.getAccountInfo(destination, 'finalized'),
     dropOpeningSignature ? connection.getSignatureStatus(dropOpeningSignature, { searchTransactionHistory:true }) : null,
-    dropOpeningSignature ? connection.getTransaction(dropOpeningSignature, { commitment:'finalized', maxSupportedTransactionVersion:0 }) : null,
+    dropOpeningSignature ? connection.getTransaction(dropOpeningSignature, { commitment:'finalized', maxSupportedTransactionVersion:1 }) : null,
   ]);
   if (!info) return null;
   const data = Buffer.from(info.data || []);
@@ -190,7 +190,7 @@ export async function readCommunityReserveStatus({ connection, programId, author
   if (balance >= required && fundingSignature) {
     const [status, transaction] = await Promise.all([
       connection.getSignatureStatus(fundingSignature, { searchTransactionHistory:true }),
-      connection.getTransaction(fundingSignature, { commitment:'finalized', maxSupportedTransactionVersion:0 }),
+      connection.getTransaction(fundingSignature, { commitment:'finalized', maxSupportedTransactionVersion:1 }),
     ]);
     if (status?.value?.confirmationStatus === 'finalized' && !status.value.err && transaction?.meta && !transaction.meta.err) {
       const keys = transactionKeys(transaction);

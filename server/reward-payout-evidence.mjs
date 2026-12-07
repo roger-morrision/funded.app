@@ -56,14 +56,14 @@ export function rewardPayoutProof(tx,{program,cycle,vault,manifest,leaf,bitmap})
 
 export async function findRewardPayout(connection,context,preferredSignature=null) {
   if(preferredSignature){
-    const proof=rewardPayoutProof(await connection.getTransaction(preferredSignature,{commitment:'finalized',maxSupportedTransactionVersion:0}),context);
+    const proof=rewardPayoutProof(await connection.getTransaction(preferredSignature,{commitment:'finalized',maxSupportedTransactionVersion:1}),context);
     if(proof)return proof;
   }
   let before;
   for(let page=0;page<3;page++){
     const rows=await connection.getSignaturesForAddress(new PublicKey(context.bitmap?context.cycle:context.payment),{limit:100,...(before?{before}:{})},'finalized');
     for(const row of rows.filter(r=>!r.err)){
-      const proof=rewardPayoutProof(await connection.getTransaction(row.signature,{commitment:'finalized',maxSupportedTransactionVersion:0}),context);
+      const proof=rewardPayoutProof(await connection.getTransaction(row.signature,{commitment:'finalized',maxSupportedTransactionVersion:1}),context);
       if(proof)return proof;
     }
     if(rows.length<100)break;before=rows.at(-1).signature;

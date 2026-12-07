@@ -126,7 +126,7 @@ export async function readDailyBonusTrades({ connection, launch, window, cluster
         if (ref.confirmationStatus !== 'finalized' || !Number.isSafeInteger(ref.blockTime))
           throw new Error('Daily bonus trade history has an unresolved time or finality gap.');
         if (ref.err || ref.blockTime < window.start || ref.blockTime >= window.end) continue;
-        const tx = await connection.getTransaction(ref.signature, { commitment:'finalized', maxSupportedTransactionVersion:0 });
+        const tx = await connection.getTransaction(ref.signature, { commitment:'finalized', maxSupportedTransactionVersion:1 });
         rows.push(...await readDailyBonusTradeRows({ connection, transaction:tx, reference:ref,
           mint, pool, cluster, decodePoolEvent:coder.decode.bind(coder) }));
       }
@@ -161,7 +161,7 @@ export async function readDailyBonusEvidence({ connection, state, programId, day
   if (candidates.length > 2_000) throw new Error('Daily bonus collection coverage requires a larger reviewed indexer.');
   const collections = [], trades = [], coverage = [];
   for (const row of candidates) {
-    const tx = await connection.getTransaction(row.signature, { commitment:'finalized', maxSupportedTransactionVersion:0 });
+    const tx = await connection.getTransaction(row.signature, { commitment:'finalized', maxSupportedTransactionVersion:1 });
     if (!tx || !Number.isSafeInteger(tx.blockTime)) throw new Error('Daily bonus collection history is incomplete.');
     if (tx.blockTime < window.start || tx.blockTime >= window.end) continue;
     const launch = byMint.get(row.mint), settled = state.v3Settlements?.[row.signature];

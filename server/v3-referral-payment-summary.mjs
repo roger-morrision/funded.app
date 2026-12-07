@@ -43,7 +43,7 @@ export async function v3ReferralPaymentSummary({ state, connection, cluster,
           settlement:settlement.settlementSignature, entitlement });
         let proof = proofCache.get(cacheKey);
         if (!proof) {
-          const transaction = await connection.getTransaction(row.signature, { commitment:'finalized', maxSupportedTransactionVersion:0 });
+          const transaction = await connection.getTransaction(row.signature, { commitment:'finalized', maxSupportedTransactionVersion:1 });
           const authority = key(transaction?.transaction?.message?.accountKeys?.[0]
             || transaction?.transaction?.message?.staticAccountKeys?.[0]);
           if (!address.test(authority || '')) throw new Error('Referral transaction authority unavailable.');

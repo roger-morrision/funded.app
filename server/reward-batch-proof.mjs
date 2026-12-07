@@ -1,7 +1,7 @@
 // Transaction-local deltas remain exact even when another worker changes the
 // same vault between RPC reads. Every recipient retains its original receipt.
 export async function verifyRewardBatch({ connection, authority, plan, rows, signature, inspectLeaf }) {
-  const tx = await connection.getTransaction(signature, { commitment:'finalized', maxSupportedTransactionVersion:0 });
+  const tx = await connection.getTransaction(signature, { commitment:'finalized', maxSupportedTransactionVersion:1 });
   if (!tx || tx.meta?.err !== null || !tx.transaction.signatures.includes(signature)
     || tx.transaction.message.header.numRequiredSignatures !== 1 || !Number.isSafeInteger(tx.meta.fee))
     throw new Error('Reward batch lacks a successful finalized transaction.');

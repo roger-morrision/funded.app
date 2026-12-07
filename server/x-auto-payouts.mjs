@@ -57,7 +57,7 @@ export async function loadAutomaticPayoutProof({connection,programId,authority,s
   assert(leaf&&payment?.amount===leaf.amount&&verifyRewardProof({cycleId:schedule.manifest.cycleId,asset:'SOL',recipient,amount:leaf.amount,index:leaf.index,proof:leaf.proof,root:schedule.manifest.root}));
   const addresses=rewardAddresses({programId,authority,mint:schedule.mint,cycleId:schedule.manifest.cycleId,recipient});
   assert.equal(payment.payment,addresses.payment.toBase58());assert.equal(schedule.cycle,addresses.cycle.toBase58());
-  const [tx,account,cycle]=await Promise.all([connection.getTransaction(payment.signature,{commitment:'finalized',maxSupportedTransactionVersion:0}),connection.getAccountInfo(addresses.payment,'finalized'),connection.getAccountInfo(addresses.cycle,'finalized')]);
+  const [tx,account,cycle]=await Promise.all([connection.getTransaction(payment.signature,{commitment:'finalized',maxSupportedTransactionVersion:1}),connection.getAccountInfo(addresses.payment,'finalized'),connection.getAccountInfo(addresses.cycle,'finalized')]);
   assert(tx&&tx.meta?.err===null&&tx.transaction.signatures.includes(payment.signature));
   const proof=verifyAutomaticPayment(schedule,recipient,payment,tx);assert(proof);
   assert.equal(account?.owner.toBase58(),programId);assert.equal(account.data.length,100);assert(account.data.subarray(0,8).equals(discriminator('account:RewardPayment')));

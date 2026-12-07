@@ -25,7 +25,7 @@ export async function loadFinalizedV3RewardFunding({ connection, signature, prog
     if (cluster === 'mainnet-beta') await assertRpcNetwork(connection,cluster);
     if (![0, 2, 3, 4, 5].includes(category) && !(protectedPolicy && category === 1)) return null;
     const transaction = providedTransaction || await connection.getTransaction(signature, {
-      commitment:'finalized', maxSupportedTransactionVersion:0 });
+      commitment:'finalized', maxSupportedTransactionVersion:1 });
     if (!transaction || transaction.meta?.err !== null
       || !Number.isSafeInteger(transaction.slot) || transaction.slot <= 0
       || !transaction.transaction?.signatures?.includes(signature)) return null;

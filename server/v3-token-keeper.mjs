@@ -389,7 +389,7 @@ export async function convertTokenBudgetToSol({ connection, programId, keeper, m
   const [receiptInfo, creditInfo, tx] = await Promise.all([
     connection.getAccountInfo(receiptAddress, 'finalized'),
     connection.getAccountInfo(deriveSolCreditV3(program, coin), 'finalized'),
-    connection.getTransaction(signature, { commitment:'finalized', maxSupportedTransactionVersion:0 }),
+    connection.getTransaction(signature, { commitment:'finalized', maxSupportedTransactionVersion:1 }),
   ]);
   if (!receiptInfo?.owner.equals(program) || !creditInfo?.owner.equals(program)
     || !tx || tx.meta?.err !== null || tx.transaction.signatures[0] !== signature)

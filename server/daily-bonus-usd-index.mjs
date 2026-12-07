@@ -57,7 +57,7 @@ async function pairedTrades({connection,launch,quoteMint,window,cluster,score,li
         const ref=route.pending[0];
         if(ref.err||ref.blockTime<window.start||ref.blockTime>=window.end){route.pending.shift();continue;}
         if(transactions>=transactionsPerTick)return {complete:false,rows:checkpoint.rows};
-        const transaction=await connection.getTransaction(ref.signature,{commitment:'finalized',maxSupportedTransactionVersion:0});
+        const transaction=await connection.getTransaction(ref.signature,{commitment:'finalized',maxSupportedTransactionVersion:1});
         transactions++;
         const decoded=await readDailyBonusTradeRows({connection,transaction,reference:ref,mint,pool,
           cluster,quoteMint,decodePoolEvent:coder.decode.bind(coder)});

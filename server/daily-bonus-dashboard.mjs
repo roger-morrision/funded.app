@@ -147,7 +147,7 @@ export async function readBonusPool({ state, connection, programId, now, signal,
       if (!proof || integer(proof.categoryLamports?.[5]) == null) throw new Error('Bonus settlement proof is unavailable.');
       if(!Number.isSafeInteger(proof.blockTime))throw new Error('Bonus settlement time is unavailable.');
       if(proof.blockTime<start||proof.blockTime>=start+schedule.periodSeconds||proof.blockTime>now)continue;
-      const tx = await connection.getTransaction(row.signature, { commitment:'finalized', maxSupportedTransactionVersion:0 });
+      const tx = await connection.getTransaction(row.signature, { commitment:'finalized', maxSupportedTransactionVersion:1 });
       signal?.throwIfAborted();
       if (!tx || !Number.isSafeInteger(tx.blockTime)||tx.blockTime>proof.blockTime) throw new Error('Bonus collection proof is unavailable.');
       const collected = await verifyCollection({ transaction:tx, signature:row.signature, programId,

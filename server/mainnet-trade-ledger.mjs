@@ -73,7 +73,7 @@ export function createMainnetTradeLedger({ store, rpcUrl, feeOwner, feeBps = 100
     const trades = [];
     for (let index = 0; index < fresh.length; index += 5) {
       const batch = await Promise.all(fresh.slice(index, index + 5).map(signature =>
-        connection.getParsedTransaction(signature, { commitment: 'finalized', maxSupportedTransactionVersion: 0 })
+        connection.getParsedTransaction(signature, { commitment: 'finalized', maxSupportedTransactionVersion: 1 })
           .then(tx => feeTradeFromTransaction(tx, { feeOwner: owner, signature, feeBps })).catch(() => null)));
       trades.push(...batch.filter(Boolean));
     }

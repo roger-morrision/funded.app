@@ -31,7 +31,7 @@ function finalizedProof({ receipt, signature, payer, recipient, lamports }) {
 }
 
 export async function reconcileFinalizedSolPayout({ connection, payer, recipient, lamports, signature }) {
-  const receipt = await connection.getTransaction(signature, { commitment: 'finalized', maxSupportedTransactionVersion: 0 });
+  const receipt = await connection.getTransaction(signature, { commitment: 'finalized', maxSupportedTransactionVersion: 1 });
   if (!receipt) throw uncertain('Referral transfer has no finalized receipt yet.', signature);
   return finalizedProof({ receipt, signature, payer, recipient, lamports });
 }
@@ -70,7 +70,7 @@ export async function sendFinalizedSolPayout({ connection, payer, recipient, lam
       const status = (await connection.getSignatureStatuses([signature], { searchTransactionHistory: true }))?.value?.[0];
       if (status?.err) throw uncertain('Referral transfer failed on chain; reconcile the signed signature.', signature);
       if (status?.confirmationStatus === 'finalized') {
-        const receipt = await connection.getTransaction(signature, { commitment: 'finalized', maxSupportedTransactionVersion: 0 });
+        const receipt = await connection.getTransaction(signature, { commitment: 'finalized', maxSupportedTransactionVersion: 1 });
         if (receipt) return finalizedProof({ receipt, signature, payer: payer.publicKey, recipient, lamports });
       }
       if (status?.confirmationStatus !== 'finalized' && latest.lastValidBlockHeight

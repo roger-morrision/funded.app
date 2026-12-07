@@ -8,7 +8,7 @@ import { financialFlowMonitor } from '../financial-flow-monitor.mjs';
 
 export async function verifyTradeWake({connection,mint,wallet,signature,now=Date.now(),maxAgeMs=86400_000}) {
   if(await connection.getGenesisHash()!==GENESIS_HASHES.devnet)throw new Error('Wrong network.');
-  const tx=await connection.getTransaction(signature,{commitment:'finalized',maxSupportedTransactionVersion:0});
+  const tx=await connection.getTransaction(signature,{commitment:'finalized',maxSupportedTransactionVersion:1});
   if(!tx || !Number.isSafeInteger(tx.blockTime) || tx.blockTime*1000>now+30_000
     || now-tx.blockTime*1000>maxAgeMs)throw new Error('A recent finalized trade is required.');
   const coder=getPumpAmmProgram(connection).coder.events;

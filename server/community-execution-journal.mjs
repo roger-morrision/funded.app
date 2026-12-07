@@ -35,7 +35,7 @@ async function unlandable(connection,row){
   if(!Number.isSafeInteger(row.lastValidBlockHeight)||row.lastValidBlockHeight<1)return false;
   const height=await connection.getBlockHeight('finalized');
   if(!Number.isSafeInteger(height)||height<=row.lastValidBlockHeight+UNLANDED_MARGIN_BLOCKS)return false;
-  return !await connection.getTransaction(row.signature,{commitment:'finalized',maxSupportedTransactionVersion:0});
+  return !await connection.getTransaction(row.signature,{commitment:'finalized',maxSupportedTransactionVersion:1});
 }
 
 // Internal worker primitive; never expose prepare/prove callbacks to HTTP input.

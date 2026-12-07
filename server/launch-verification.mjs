@@ -73,7 +73,7 @@ export async function verifyLaunchPromotion({connection,transaction,payer,signat
   const burnSignature=claim?.receipt?.signature;
   if (!burnSignature || burnSignature===signature)
     return verifyAtomicLaunchPromotion({transaction,payer,signature,claim,fundedMint,tiers,quote,cluster});
-  const burn=await connection.getTransaction(burnSignature,{commitment:'finalized',maxSupportedTransactionVersion:0});
+  const burn=await connection.getTransaction(burnSignature,{commitment:'finalized',maxSupportedTransactionVersion:1});
   verifyPromotionBurnBinding({transaction:burn,payer,mint,quoteId:claim.quoteId,launchSlot:transaction.slot});
   const result=verifyAtomicLaunchPromotion({transaction:burn,payer,signature:burnSignature,claim,fundedMint,tiers,quote,cluster});
   if(!result)throw Error('Separate burn requires a promotion package.');
@@ -89,7 +89,7 @@ export async function verifyPumpLaunch({ connection, mint, signature, promotionC
   if (!['confirmed', 'finalized'].includes(commitment)) throw new Error('Unsupported launch verification commitment.');
   const mintKey = new PublicKey(String(mint || '').trim());
   if (!signature || typeof signature !== 'string') throw new Error('A Pump creation transaction signature is required.');
-  const transaction = await connection.getTransaction(signature, { commitment, maxSupportedTransactionVersion: 0 });
+  const transaction = await connection.getTransaction(signature, { commitment, maxSupportedTransactionVersion: 1 });
   if (!transaction || transaction.meta?.err) throw new Error(`The Pump creation transaction is not ${commitment}.`);
   const event = readPumpCreateEvent(transaction.meta?.logMessages);
   if (!event || !event.mint.equals(mintKey)) throw new Error('The transaction has no matching Pump creation event.');

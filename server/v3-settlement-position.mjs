@@ -91,7 +91,7 @@ export async function loadV3SettlementPosition({ connection, signature, slot, pr
         if (index < 0) throw new Error('Policy history disagrees with its finalized block.');
         if (index < targetIndex) continue;
       }
-      const tx = await connection.getTransaction(ref.signature,{commitment:'finalized',maxSupportedTransactionVersion:0});
+      const tx = await connection.getTransaction(ref.signature,{commitment:'finalized',maxSupportedTransactionVersion:1});
       if (!tx || tx.slot !== ref.slot || tx.meta?.err !== null || tx.transaction?.signatures?.[0] !== ref.signature)
         throw new Error('Finalized later settlement history is unavailable.');
       const message = tx.transaction.message;

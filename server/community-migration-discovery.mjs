@@ -31,7 +31,7 @@ export async function findRecentCommunityMigration(connection,mint,observedSlot)
     for(const row of signatures){
       if(row.slot<currentSlot-256)return null;
       if(row.err)continue;
-      const transaction=await connection.getTransaction(row.signature,{commitment:'finalized',maxSupportedTransactionVersion:0});
+      const transaction=await connection.getTransaction(row.signature,{commitment:'finalized',maxSupportedTransactionVersion:1});
       if(!transaction?.transaction?.signatures?.includes(row.signature))continue;
       try{verifyPumpMigrationTransaction({transaction,launchMint});return row.signature;}catch{}
     }

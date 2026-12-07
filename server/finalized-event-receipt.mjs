@@ -27,7 +27,7 @@ export async function completeFinalizedEventReceipt({connection,transaction,sign
       const reader=connectionFactory(rpcUrl,controller.signal);
       const [primary,alternate]=await Promise.all([connection.getGenesisHash(),reader.getGenesisHash()]);
       if(primary!==SOLANA_GENESIS[cluster]||alternate!==primary)throw Error('Receipt providers must agree on the selected network.');
-      const complete=await reader.getTransaction(signature,{commitment:'finalized',maxSupportedTransactionVersion:0});
+      const complete=await reader.getTransaction(signature,{commitment:'finalized',maxSupportedTransactionVersion:1});
       if(!complete||identity(complete)!==identity(transaction))throw Error('Finalized receipt providers disagree.');
       successfulEventLogs(complete.meta.logMessages);
       return complete;

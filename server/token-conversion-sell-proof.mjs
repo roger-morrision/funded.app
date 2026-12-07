@@ -74,7 +74,7 @@ export async function loadFinalizedTokenSell({connection,signature,expected,rele
     const approved=reviewedMainnetManifest(release);
     assert(approved&&approved.programId===String(expected.programId),'Reviewed production context required.');
     assert(await connection.getGenesisHash()===SOLANA_GENESIS['mainnet-beta'],'Mainnet genesis differs.');
-    const [tx,status]=await Promise.all([connection.getTransaction(signature,{commitment:'finalized',maxSupportedTransactionVersion:0}),
+    const [tx,status]=await Promise.all([connection.getTransaction(signature,{commitment:'finalized',maxSupportedTransactionVersion:1}),
       connection.getSignatureStatuses([signature],{searchTransactionHistory:true})]);
     const row=status.value?.[0];assert(Number.isSafeInteger(tx?.slot)&&tx.slot>0&&Number.isSafeInteger(status.context?.slot)&&status.context.slot>=tx.slot
       &&row?.confirmationStatus==='finalized'&&row.err===null&&row.slot===tx.slot,'Finalized exact signature required.');

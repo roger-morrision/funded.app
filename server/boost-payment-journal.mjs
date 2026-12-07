@@ -66,7 +66,7 @@ export async function expiredBoostPayment(rpc, payment) {
   if (validity?.value !== false || !Number.isSafeInteger(validity?.context?.slot) || validity.context.slot < payment.observedSlot) return null;
   // Query history AFTER finalized expiry. An earlier negative lookup is insufficient.
   const statuses = await rpc.getSignatureStatuses([payment.signature], {searchTransactionHistory:true});
-  const transaction = await rpc.getTransaction(payment.signature, {commitment:'confirmed', maxSupportedTransactionVersion:0});
+  const transaction = await rpc.getTransaction(payment.signature, {commitment:'confirmed', maxSupportedTransactionVersion:1});
   if (!Number.isSafeInteger(statuses?.context?.slot) || statuses.context.slot < validity.context.slot
     || statuses.value?.length !== 1 || statuses.value[0] !== null || transaction !== null) return null;
   return {status:'expired', signature:payment.signature, quoteId:payment.quoteId, cluster:payment.cluster||'devnet', commitment:'finalized',

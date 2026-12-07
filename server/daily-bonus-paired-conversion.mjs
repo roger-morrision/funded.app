@@ -127,7 +127,7 @@ export async function loadFinalizedPairedBonusConversion({ connection, programId
   const tokenAccount=getAssociatedTokenAddressSync(quote,vault,true,quoteAccount.owner).toBase58();
   for (const ref of refs) {
     if (ref.err || ref.confirmationStatus!=='finalized') continue;
-    const tx=await connection.getTransaction(ref.signature,{commitment:'finalized',maxSupportedTransactionVersion:0});
+    const tx=await connection.getTransaction(ref.signature,{commitment:'finalized',maxSupportedTransactionVersion:1});
     if (!tx || tx.meta?.err!==null || tx.slot!==ref.slot
       || !tx.transaction?.signatures?.includes(ref.signature)) continue;
     const keys=[...(tx.transaction.message.accountKeys||tx.transaction.message.staticAccountKeys||[]),

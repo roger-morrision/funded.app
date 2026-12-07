@@ -25,7 +25,7 @@ export async function refundEphemeralDevnetBalances({ connection, signers, refun
       try {
         if (pending) {
           const tx = await connection.getParsedTransaction(pending.signature,
-            { commitment:'finalized', maxSupportedTransactionVersion:0 });
+            { commitment:'finalized', maxSupportedTransactionVersion:1 });
           if (tx?.meta?.err) { pending = null; throw new Error('Refund transaction failed on chain.'); }
           if (tx && tx.transaction?.message?.instructions?.some(row =>
             row.program === 'system' && row.parsed?.type === 'transfer'

@@ -7,7 +7,7 @@ export async function expiredTransactionAbsent(connection,row) {
   const [height,validity,status,transaction,receipt]=await Promise.all([
     connection.getBlockHeight('finalized'),connection.isBlockhashValid(row.blockhash,'finalized'),
     connection.getSignatureStatuses([row.signature],{searchTransactionHistory:true}),
-    connection.getTransaction(row.signature,{commitment:'confirmed',maxSupportedTransactionVersion:0}),
+    connection.getTransaction(row.signature,{commitment:'confirmed',maxSupportedTransactionVersion:1}),
     connection.getAccountInfo(new PublicKey(row.receiptAddress),'confirmed'),
   ]);
   return Number.isSafeInteger(height)&&height>row.lastValidBlockHeight&&validity?.value===false

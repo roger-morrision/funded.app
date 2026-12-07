@@ -14,7 +14,7 @@ const quantity = value => /^(0|[1-9]\d*)$/.test(String(value)) ? BigInt(value) :
 export async function loadFinalizedPairedBonusSettlement({ connection, signature, programId,
   mint, quoteMint, authority, feePayer, agency = true, transaction:providedTransaction }) {
   const transaction = providedTransaction || await connection.getTransaction(signature,
-    { commitment:'finalized', maxSupportedTransactionVersion:0 });
+    { commitment:'finalized', maxSupportedTransactionVersion:1 });
   if (!transaction || transaction.meta?.err !== null || !Number.isSafeInteger(transaction.slot)
     || !Number.isSafeInteger(transaction.blockTime) || !transaction.transaction?.signatures?.includes(signature))
     throw new Error('Finalized paired bonus settlement transaction is unavailable.');

@@ -112,7 +112,7 @@ export function createDailyBonusEvidenceIndex({ rewardStore, pageSize = 100,
           const ref = route.pending[0];
           if (!ref.err && ref.slot <= job.cutoffSlot && ref.blockTime >= window.start && ref.blockTime < window.end) {
             let tx;
-            try { tx = await connection.getTransaction(ref.signature, { commitment:'finalized', maxSupportedTransactionVersion:0 }); }
+            try { tx = await connection.getTransaction(ref.signature, { commitment:'finalized', maxSupportedTransactionVersion:1 }); }
             catch (error) { await persist(); throw error; }
             transactions++;
             if (!tx || tx.slot !== ref.slot || tx.blockTime !== ref.blockTime || tx.meta?.err !== null

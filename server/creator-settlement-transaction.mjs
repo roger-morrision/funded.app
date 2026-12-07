@@ -89,7 +89,7 @@ export async function submitCreatorSettlement({ connection, transaction, authori
 }
 
 export async function verifyFinalizedSettlementDelta({ connection, signature, router, recipient, amountLamports }) {
-  const row = await connection.getTransaction(signature, { commitment:'finalized', maxSupportedTransactionVersion:0 });
+  const row = await connection.getTransaction(signature, { commitment:'finalized', maxSupportedTransactionVersion:1 });
   if (!row || row.meta?.err || !row.transaction?.signatures?.includes(signature)) {
     throw new Error('Finalized settlement transaction evidence is unavailable or failed.');
   }

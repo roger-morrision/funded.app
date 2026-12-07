@@ -131,7 +131,7 @@ export async function readWalletTradeHistory({connection,wallet,nowSeconds=Math.
   for (let offset=0;offset<selected.length;offset+=4) {
     const batch=await Promise.all(selected.slice(offset,offset+4).map(async reference=>{
       try {
-        let transaction=await connection.getTransaction(reference.signature,{commitment:'finalized',maxSupportedTransactionVersion:0});
+        let transaction=await connection.getTransaction(reference.signature,{commitment:'finalized',maxSupportedTransactionVersion:1});
         let rows;
         try{rows=walletTradeRows({transaction,reference,wallet:owner,decodePoolEvent:coder.decode.bind(coder),anyQuote:true});}
         catch(error){

@@ -2,7 +2,7 @@
 // no router credit to prove. Recognize that exact shape so the pending record can
 // be closed instead of failing reconciliation on every keeper cycle.
 export async function isFinalizedNoFeeCollection({connection,signature}){
-  const tx=await connection.getTransaction(signature,{commitment:'finalized',maxSupportedTransactionVersion:0});
+  const tx=await connection.getTransaction(signature,{commitment:'finalized',maxSupportedTransactionVersion:1});
   const meta=tx?.meta;
   if(!meta||meta.err||!tx.transaction?.signatures?.includes(signature))return false;
   const logs=meta.logMessages||[];

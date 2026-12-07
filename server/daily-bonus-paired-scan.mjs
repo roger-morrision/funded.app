@@ -58,7 +58,7 @@ export async function scanPairedBonusSettlements({ connection, store, cluster='d
       || !Number.isSafeInteger(ref.blockTime) || ref.confirmationStatus!=='finalized')
       throw new Error('Paired bonus settlement history has an unresolved finalized reference.');
     if (ref.err || ref.blockTime < createdTimestamp) return false;
-    const tx=await connection.getTransaction(ref.signature,{commitment:'finalized',maxSupportedTransactionVersion:0});
+    const tx=await connection.getTransaction(ref.signature,{commitment:'finalized',maxSupportedTransactionVersion:1});
     if (!tx || tx.slot!==ref.slot || tx.blockTime!==ref.blockTime || tx.meta?.err!==null
       || !tx.transaction?.signatures?.includes(ref.signature))
       throw new Error('Paired bonus settlement history has a transaction gap.');

@@ -65,7 +65,7 @@ export async function latestUnindexedV3Burn({ connection, programId,
       if (row.err || row.confirmationStatus !== 'finalized'
         || indexedSignatures.has(row.signature)) continue;
       const tx = await connection.getTransaction(row.signature, {
-        commitment:'finalized', maxSupportedTransactionVersion:0,
+        commitment:'finalized', maxSupportedTransactionVersion:1,
       });
       signal?.throwIfAborted();
       if (!tx || tx.meta?.err !== null) continue;

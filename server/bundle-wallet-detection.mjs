@@ -82,7 +82,7 @@ export async function scanBundleWallets({connection,launch,cluster='devnet',excl
   selected=selected.slice(0,BUNDLE_SCAN_POLICY.maxReceipts);
   const trades=[];
   for(const ref of selected){try{
-    const transaction=await connection.getTransaction(ref.signature,{commitment:'finalized',maxSupportedTransactionVersion:0});
+    const transaction=await connection.getTransaction(ref.signature,{commitment:'finalized',maxSupportedTransactionVersion:1});
     trades.push(...receiptBuyers(await completeFinalizedEventReceipt({connection,transaction,cluster,signature:ref.signature}),ref,launch.mint));}
     catch{reasons.add('One or more early trade receipts could not be verified.');}}
   const first=new Map();for(const row of trades)if(!first.has(row.wallet))first.set(row.wallet,row);
@@ -95,9 +95,9 @@ export async function scanBundleWallets({connection,launch,cluster='devnet',excl
       const eligible=refs.filter(r=>!r.err&&r.blockTime!=null&&r.blockTime<=buy.blockTime&&r.blockTime>=start-86400);
       if(eligible.length>BUNDLE_SCAN_POLICY.fundingReceipts)reasons.add('Funding receipt scan limit reached.');
       for(const ref of eligible.slice(0,BUNDLE_SCAN_POLICY.fundingReceipts)){
-        const transfers=receiptFunding(await connection.getTransaction(ref.signature,{commitment:'finalized',maxSupportedTransactionVersion:0}),ref,wallet);
+        const transfers=receiptFunding(await connection.getTransaction(ref.signature,{commitment:'finalized',maxSupportedTransactionVersion:1}),ref,wallet);
         if(ref.slot===buy.slot){
-          if(!slotSignatures.has(ref.slot))slotSignatures.set(ref.slot,(await connection.getBlock(ref.slot,{commitment:'finalized',transactionDetails:'signatures',rewards:false,maxSupportedTransactionVersion:0}))?.signatures||[]);
+          if(!slotSignatures.has(ref.slot))slotSignatures.set(ref.slot,(await connection.getBlock(ref.slot,{commitment:'finalized',transactionDetails:'signatures',rewards:false,maxSupportedTransactionVersion:1}))?.signatures||[]);
           const ordered=slotSignatures.get(ref.slot),fi=ordered.indexOf(ref.signature),bi=ordered.indexOf(buy.signature);
           if(fi<0||bi<0||fi>=bi){reasons.add('Same-slot funding order could not be established.');continue;}
         }else if(ref.slot>buy.slot)continue;

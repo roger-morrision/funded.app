@@ -50,7 +50,7 @@ export async function finalizedBonusSettlementSources({job,state,byMint,programI
     let proved=job.verifiedCollections[source];
     if(proved?.fingerprint!==fingerprint){
       if(remainingReads-reads<2)return {complete:false,reason:'Verifying finalized settlement-time bonus coverage.',reads};
-      const tx=await connection.getTransaction(source,{commitment:'finalized',maxSupportedTransactionVersion:0});reads++;
+      const tx=await connection.getTransaction(source,{commitment:'finalized',maxSupportedTransactionVersion:1});reads++;
       if(!tx||tx.meta?.err!==null||!Number.isSafeInteger(tx.blockTime)||!Number.isSafeInteger(tx.slot)
         ||tx.blockTime>reference.blockTime||tx.slot>reference.slot||!tx.transaction?.signatures?.includes(source))
         throw new Error('Finalized bonus source chronology is unavailable.');

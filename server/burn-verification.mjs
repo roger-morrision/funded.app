@@ -59,7 +59,7 @@ export async function verifyFundedBurn({ connection, signature, fundedMint, wall
   if (!signature || typeof signature !== 'string') throw new Error('A burn transaction signature is required.');
   new PublicKey(fundedMint);
   new PublicKey(wallet);
-  const transaction = await connection.getParsedTransaction(signature, { commitment: 'finalized', maxSupportedTransactionVersion: 0 });
+  const transaction = await connection.getParsedTransaction(signature, { commitment: 'finalized', maxSupportedTransactionVersion: 1 });
   const burn = readVerifiedBurnChecked(transaction, { fundedMint, wallet, amountBaseUnits, expectedMemo });
   const supply = await connection.getTokenSupply(new PublicKey(fundedMint), 'finalized');
   return { ...burn, signature, slot: transaction.slot, blockTime: transaction.blockTime || null, supplyAfterBaseUnits: String(supply.value.amount), verifiedAt: new Date().toISOString() };

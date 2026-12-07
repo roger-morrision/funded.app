@@ -33,7 +33,7 @@ export function finalizedTradeRows(transaction, reference, mint, pool, decodePoo
 }
 
 async function readTradeProof(connection,reference,mint,route,decoder) {
-  const transaction=await connection.getTransaction(reference.signature,{commitment:'finalized',maxSupportedTransactionVersion:0});
+  const transaction=await connection.getTransaction(reference.signature,{commitment:'finalized',maxSupportedTransactionVersion:1});
   try {
     return {records:finalizedTradeRows(transaction,reference,mint,route==='pool'?canonicalPumpPoolPda(mint,NATIVE_MINT):null,decoder),resolved:[reference.signature],gaps:[]};
   } catch(error) {

@@ -28,7 +28,7 @@ export async function verifyTraderJackpotFunding({ connection, expectedGenesisHa
   const expected = BigInt(jackpotContribution(fees.toString(), 500));
   if (expected <= 0n) throw new Error('Verified trade fees cannot fund a positive jackpot transfer.');
   const tx = await connection.getParsedTransaction(fundingSignature,
-    { commitment:'finalized', maxSupportedTransactionVersion:0 });
+    { commitment:'finalized', maxSupportedTransactionVersion:1 });
   if (!tx || tx.meta?.err || !Number.isSafeInteger(tx.blockTime)
     || tx.blockTime < window.start || tx.blockTime >= window.end
     || tx.blockTime < Math.max(...trades.map(row => row.blockTime))

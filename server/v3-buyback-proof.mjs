@@ -33,7 +33,7 @@ export async function loadFinalizedV3Buyback({ connection, signature, programId,
       await verifyConfiguredDevnet(connection,configuredDevnet,programId);
     }
     const tx = await connection.getTransaction(signature, {
-      commitment:'finalized', maxSupportedTransactionVersion:0 });
+      commitment:'finalized', maxSupportedTransactionVersion:1 });
     if (!tx || tx.meta?.err !== null || !Number.isSafeInteger(tx.slot)
       || tx.slot <= 0 || !tx.transaction?.signatures?.includes(signature)) return null;
     const message = tx.transaction.message;

@@ -207,7 +207,7 @@ export async function loadDailyPayment({connection,state,candidate,cluster='devn
       .filter(row=>!row.err && row.confirmationStatus === 'finalized' && SIGNATURE.test(row.signature)).map(row=>row.signature);
   }
   for (const signature of signatures) {
-    const tx=await connection.getTransaction(signature,{commitment:'finalized',maxSupportedTransactionVersion:0});
+    const tx=await connection.getTransaction(signature,{commitment:'finalized',maxSupportedTransactionVersion:1});
     const proof=dailyBonusTransactionProof(tx,signature,candidate,program,addresses);
     // paid_at is the program's Clock value; RPC blockTime is an estimate and
     // can differ even for this exact finalized transaction. The payment PDA,

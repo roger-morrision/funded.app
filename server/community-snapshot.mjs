@@ -248,7 +248,7 @@ export async function captureExactCommunitySnapshot({ connection, mint, launchMi
   const earlyBase=completeFinalizedBase(connection,mintKey,Boolean(onEvidence))
     .then(base=>({ok:true,base}),error=>({ok:false,error}));
   try {
-    const transaction = await connection.getTransaction(migrationSignature, { commitment:'finalized', maxSupportedTransactionVersion:0 });
+    const transaction = await connection.getTransaction(migrationSignature, { commitment:'finalized', maxSupportedTransactionVersion:1 });
     const { pool } = verifyPumpMigrationTransaction({ transaction, launchMint:launchKey });
     const poolInfo = await connection.getAccountInfo(pool, 'finalized');
     if (!poolInfo?.owner.equals(PUMP_AMM_PROGRAM_ID)) throw new Error('Canonical migrated pool is unavailable or has the wrong owner.');
@@ -263,7 +263,7 @@ export async function captureExactCommunitySnapshot({ connection, mint, launchMi
 export async function captureQaCommunitySnapshot({ connection, mint, launchMint, migrationSignature,
   qaAuthority, maxReplaySlots = MAX_REPLAY_SLOTS }) {
   const mintKey = new PublicKey(mint), mintAddress = mintKey.toBase58();
-  const transaction = await connection.getTransaction(migrationSignature, { commitment:'finalized', maxSupportedTransactionVersion:0 });
+  const transaction = await connection.getTransaction(migrationSignature, { commitment:'finalized', maxSupportedTransactionVersion:1 });
   verifyQaCommunityCutoffTransaction({ transaction, signature:migrationSignature,
     launchMint, eligibilityMint:mintKey, authority:qaAuthority });
   return captureAtFinalizedSlot({ connection, mintKey, mintAddress, transaction, maxReplaySlots });

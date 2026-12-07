@@ -135,7 +135,7 @@ export function createLaunchRegistrationRoutes({
       const preparedMetadata = await store.readMetadata(proof.mint);
       let serviceFeeReceipt = existingLaunch?.launchServiceFee;
       if (!existingLaunch) {
-        const feeTransaction = await connectionFactory(solanaRpcUrl).getTransaction(proof.signature,{commitment:'finalized',maxSupportedTransactionVersion:0});
+        const feeTransaction = await connectionFactory(solanaRpcUrl).getTransaction(proof.signature,{commitment:'finalized',maxSupportedTransactionVersion:1});
         try { serviceFeeReceipt = verifyLaunchServiceFee({ transaction:feeTransaction,
           signature:proof.signature, mint:proof.mint, payer:proof.feePayer, quote:serviceQuote,cluster:solanaCluster }); }
         catch (error) { return json(res,409,{error:`${String(error.message||error).slice(0,200)} Register with the launch fee quote saved when the coin was created.`}); }
@@ -164,7 +164,7 @@ export function createLaunchRegistrationRoutes({
       let policyAuthorization;
       if(input.policyAuthorization!=null){
         try {
-          const transaction=await connectionFactory(solanaRpcUrl).getTransaction(proof.signature,{commitment:'finalized',maxSupportedTransactionVersion:0});
+          const transaction=await connectionFactory(solanaRpcUrl).getTransaction(proof.signature,{commitment:'finalized',maxSupportedTransactionVersion:1});
           policyAuthorization=await verifyAtomicLaunchAuthorization({transaction,signature:proof.signature,policy:input,metadata:preparedMetadata,
             authorization:input.policyAuthorization,programId:configuredV3Program,cluster:solanaCluster,enabled:v3Config.atomicLaunchV1?.enabled===true});
         }catch(error){return json(res,401,{error:String(error.message||error)});}
@@ -200,7 +200,7 @@ export function createLaunchRegistrationRoutes({
       let developerTokenLock=existingLaunch?.developerTokenLock;
       if(!existingLaunch){
         const lockConnection=connectionFactory(solanaRpcUrl);
-        try{const transaction=await lockConnection.getTransaction(proof.signature,{commitment:'finalized',maxSupportedTransactionVersion:0});
+        try{const transaction=await lockConnection.getTransaction(proof.signature,{commitment:'finalized',maxSupportedTransactionVersion:1});
           developerTokenLock=await verifyLaunchDeveloperLock({connection:lockConnection,proof,reserve:verifiedReserve,serviceQuote,transaction,lockSeconds:policy.developerLockSeconds,
           config:await developerLockConfig({connection:lockConnection,env,cluster:solanaCluster,programId:developerLockProgramFromTransaction(transaction)})});}
         catch{return json(res,422,{error:'The finalized launch must escrow its exact developer token purchase for the selected lock period. Escrow verification failed; recover this launch receipt before creating another coin.'});}
@@ -209,7 +209,7 @@ export function createLaunchRegistrationRoutes({
           if(developerTokenLock?.status!=='not-selected'||policy.developerLockSeconds==null||!await readPairedCurve(connectionFactory(solanaRpcUrl),proof.mint))
             return json(res,409,{error:'A separate developer buy is only accepted for a paired coin launched without one.'});
           try{const lockConnection=connectionFactory(solanaRpcUrl),buySignature=String(input.developerBuySignature);
-            const buyTransaction=await lockConnection.getTransaction(buySignature,{commitment:'finalized',maxSupportedTransactionVersion:0});
+            const buyTransaction=await lockConnection.getTransaction(buySignature,{commitment:'finalized',maxSupportedTransactionVersion:1});
             developerTokenLock=await verifyPairedDeveloperBuy({connection:lockConnection,proof,buyTransaction,buySignature,serviceQuote,
               lockSeconds:policy.developerLockSeconds,config:await developerLockConfig({connection:lockConnection,env,cluster:solanaCluster})});}
           catch(error){return json(res,422,{error:`The paired developer buy could not be verified: ${String(error.message||error).slice(0,160)} Register again without it to list the coin; the escrowed tokens stay locked on-chain.`});}
