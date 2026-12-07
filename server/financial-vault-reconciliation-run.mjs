@@ -5,11 +5,13 @@ import {mapBounded} from './bounded-map.mjs';
 import {reconcileFinalizedAccountHistory,createFinalizedAccountReconciliationContext,recheckFinalizedAccountReconciliationContext} from './financial-account-reconciliation.mjs';
 import {configuredDevnetProgram} from '../configured-devnet-program.js';
 import {deriveFinancialVaultRegistry,FINANCIAL_RECONCILIATION_SCOPE} from './financial-vault-reconciliation.mjs';
+import {withFinalizedTransactionCache} from './finalized-transaction-cache.mjs';
 
 // Offline operator entry point. No signer, payout callback or transaction send.
 export async function buildFinalizedSolVaultWitness({state,connection,maxPages=10,pageSize=100,accountConcurrency=6,
  verifyLaunch=verifyPumpLaunch,readProgramEvidence=readProgramDataEvidence,reconcile=reconcileFinalizedAccountHistory,now=Date.now}){
  if(!Number.isSafeInteger(accountConcurrency)||accountConcurrency<1||accountConcurrency>8)throw Error('Account reconciliation concurrency must be between one and eight.');
+ connection=withFinalizedTransactionCache(connection);
  const context=await createFinalizedAccountReconciliationContext({connection,cluster:'devnet'});
  const registry=deriveFinancialVaultRegistry(state,'devnet'),programs=[];
  for(const id of new Set(registry.launches.map(row=>row.programId))){
