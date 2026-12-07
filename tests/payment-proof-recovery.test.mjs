@@ -13,8 +13,8 @@ for(const kind of ['referral','direct'])test(`${kind} persisted proofs survive r
  const indexed=new Map();let transactions=0,proofs=0;
  const proof={...row,recipient:key(3),feePayer:key(4),feeLamports:5000,slot:100,withdrawal:key(6)};
  const store={read:async()=>structuredClone(state),readReceiptProofs:async keys=>keys.flatMap(key=>indexed.has(key)?[structuredClone(indexed.get(key))]:[]),writeReceiptProofs:async entries=>entries.forEach(entry=>indexed.set(entry.key,structuredClone(entry)))};
- const connection={getGenesisHash:async()=>'genesis',getTransaction:async()=>{transactions++;return {transaction:{message:{accountKeys:[proof.feePayer]}}};}};
- const load=async params=>{proofs++;return {...structuredClone(proof),amount:String(params.amount)};};
+ const connection={getGenesisHash:async()=>'genesis',getTransaction:async()=>{transactions++;const signers=[...new Set([proof.feePayer,key(4)])];return {transaction:{message:{accountKeys:[...signers,key(5)],header:{numRequiredSignatures:signers.length},instructions:[{programIdIndex:signers.length,accounts:[signers.indexOf(key(4))]}]}}};}};
+ const load=async params=>{proofs++;if(params.authority!==key(4))return null;return {...structuredClone(proof),amount:String(params.amount)};};
  const make=()=>createPaymentHistoryReader({store,cluster,v3Only:true,rewardsStore:{read:async()=>({})},readEvidence:async()=>({}),connectionFactory:()=>connection,officialGenesis:async()=>'genesis',loadReferralPayment:load,loadCreatorPayment:load});
  const first=await make()();assert.equal(first.verifiedPayouts.length,1);assert.equal(transactions,1);assert.equal(proofs,1);
  assert.deepEqual((await make()()).verifiedPayouts,first.verifiedPayouts);assert.equal(transactions,1);

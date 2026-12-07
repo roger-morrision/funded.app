@@ -4,10 +4,10 @@ import { v3DisbursementId } from './v3-disbursement-id.mjs';
 import {financialRecordNetwork} from './financial-network.mjs';
 import {assertRpcNetwork,requireSolanaCluster} from '../solana-network.js';
 import { loadRowFunding,paymentReceiptLamports } from './v3-batch-funding.mjs';
+import {v3PaymentAuthority} from './v3-payment-authority.mjs';
 
 const address = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 const signature = /^[1-9A-HJ-NP-Za-km-z]{64,88}$/;
-const key = value => typeof value === 'string' ? value : value?.pubkey ? key(value.pubkey) : value?.toBase58?.();
 
 // Public aggregates never include recipients, referral levels or graph edges.
 export async function v3ReferralPaymentSummary({ state, connection, cluster,
@@ -47,8 +47,7 @@ export async function v3ReferralPaymentSummary({ state, connection, cluster,
           &&proof.balanceDeltaVerified===true&&address.test(proof.withdrawal||'')&&paymentReceiptLamports(row,proof)!==null);
         if (!proof) {
           const transaction = await connection.getTransaction(row.signature, { commitment:'finalized', maxSupportedTransactionVersion:1 });
-          const authority = key(transaction?.transaction?.message?.accountKeys?.[0]
-            || transaction?.transaction?.message?.staticAccountKeys?.[0]);
+          const authority = v3PaymentAuthority(transaction,route.programId);
           if (!address.test(authority || '')) throw new Error('Referral transaction authority unavailable.');
           proof = await loadRowFunding(loadFunding, row, { connection, cluster, transaction, signature:row.signature,
             programId:route.programId, mint:row.mint, authority, creator:launch.creatorWallet,

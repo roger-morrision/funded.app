@@ -13,6 +13,7 @@ import {assertRpcNetwork,requireSolanaCluster} from '../solana-network.js';
 import { xScheduleClaims } from './v3-x-claim-batch.mjs';
 import { loadRowFunding,paymentReceiptLamports } from './v3-batch-funding.mjs';
 import {createPaymentProofCache} from './payment-proof-cache.mjs';
+import {v3PaymentAuthority} from './v3-payment-authority.mjs';
 
 const ADDRESS = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 const SIGNATURE = /^[1-9A-HJ-NP-Za-km-z]{64,88}$/;
@@ -236,8 +237,9 @@ export function createPaymentHistoryReader({ readEvidence, rewardsStore, store, 
                 &&proof.balanceDeltaVerified===true&&paymentReceiptLamports(row,proof)!==null);
               const transaction = proof ? null : await connection.getTransaction(row.signature, {
                 commitment:'finalized', maxSupportedTransactionVersion:1 });
-              const authority = proof?.feePayer || addressOf(transaction?.transaction?.message?.accountKeys?.[0]
+              const feePayer = proof?.feePayer || addressOf(transaction?.transaction?.message?.accountKeys?.[0]
                 || transaction?.transaction?.message?.staticAccountKeys?.[0]);
+              const authority = proof?.feePayer || v3PaymentAuthority(transaction,route.programId);
               if (!ADDRESS.test(authority)) throw new Error('Missing transaction authority');
               proof ||= await loadRowFunding(operations?loadOperationsPayment:loadCreatorPayment, row, { connection, cluster, transaction, signature:row.signature,
                 programId:route.programId, mint:row.mint, authority, creator:launch.creatorWallet,
@@ -250,7 +252,7 @@ export function createPaymentHistoryReader({ readEvidence, rewardsStore, store, 
                 || proof.mint !== row.mint || proof.programId !== route.programId
                 || proof.category !== (operations?1:0) || proof.amount !== String(row.amount)
                 || proof.balanceDeltaVerified !== true || !Number.isSafeInteger(proof.slot)
-                || proof.slot <= 0 || proof.feePayer !== authority
+                || proof.slot <= 0 || proof.feePayer !== feePayer
                 || !Number.isSafeInteger(proof.feeLamports) || proof.feeLamports < 0)
                 throw new Error('Creator payment proof does not match');
               const receiptAmount=paymentReceiptLamports(row,proof);
@@ -258,7 +260,7 @@ export function createPaymentHistoryReader({ readEvidence, rewardsStore, store, 
               await verifiedDirect.set(proofKey,proof);
               creators.push({ signature:row.signature, source:operations?'v3-operations':'v3-creator-wallet', to:row.recipient,
                 mint:row.mint, amountLamports:receiptAmount, actualReceivedLamports:receiptAmount-(proof.feePayer===row.recipient?proof.feeLamports:0),
-                feeLamports:proof.feeLamports, feePayer:authority,
+                feeLamports:proof.feeLamports, feePayer,
                 slot:proof.slot, blockTime:proof.blockTime ?? null });
             } catch { unavailable += 1; }
           }));
