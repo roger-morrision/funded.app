@@ -18,7 +18,7 @@ const humanSelectedProductionIdentities=Object.freeze({
   program:'ExUNAWehW776wp6Aw8noYkuGDMvgdHYKdk7jGm6PXghZ',
   automationOperator:'AhqtNTDn7F1JVJGnSbWHtGCDFmxMunJPEgUbfPxQyz95',
   priceAttestor:'CDCGMm998cb5zDwmeC31KAZWukD2KKYKPsNHVjdicmEF',
-  offlineGuardian:'Dmf2SqmWybu1KF4PjmqfJcfszJQq8UnS7zH8ZAYNqHQQ',
+  offlineGuardian:'7RH4Wdmj5Z6ixiKJgcTdxnPPyqmE6m2vt6uio6naFxNZ',
   primaryMint:'7R4MP6VX7n3RMNhL9zsk5Zu5ibZvwq8npUYnRq7epump',
   primaryPool:'58XqWPXDGp3GfU9DAFxs8C1GJwTLdHdQhJRofAF5yWTV',
 });

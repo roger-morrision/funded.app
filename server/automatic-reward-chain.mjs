@@ -28,6 +28,7 @@ import {parseProtocolGuard,rewardReviewDelaySeconds,routerHeaderLength} from '..
 import {executeRewardExpiry} from './reward-expiry-journal.mjs';
 import {readCommittedRewardContext} from './reward-committed-context.mjs';
 import {executeRewardPayout} from './reward-payout-journal.mjs';
+import {cycleIntent} from './guardian-cycle-intents.mjs';
 export {readProgramDataEvidence};
 
 // Solana may be reset. Keep this value aligned with the current official
@@ -156,7 +157,7 @@ export async function recoverPaymentSignature(connection, payment) {
   } catch { return null; }
 }
 
-export function createAutomaticRewardChain({ connection, programId, authority, expectedProgramDataSha256, expectedVersion = REWARD_PROGRAM_VERSION, cluster = 'devnet' }) {
+export function createAutomaticRewardChain({ connection, programId, authority, expectedProgramDataSha256, expectedVersion = REWARD_PROGRAM_VERSION, cluster = 'devnet', recordIntent = null }) {
   requireSolanaCluster(cluster);
   const program = new PublicKey(programId);
   const [legacyRouter] = PublicKey.findProgramAddressSync([ROUTER_SEED], program);
@@ -295,6 +296,8 @@ export function createAutomaticRewardChain({ connection, programId, authority, e
       ? Buffer.concat([discriminator('global', isSol ? 'migrate_reward_cycle_sol' : 'migrate_reward_cycle_token'), hex32(plan.manifest.cycleId, 'cycleId')])
       : Buffer.concat([discriminator('global', bitmap&&!legacy ? (isSol?'create_bitmap_cycle':'create_bitmap_cycle_token') : (isSol ? 'create_reward_cycle' : 'create_reward_cycle_token')), hex32(plan.manifest.cycleId, 'cycleId'), hex32(plan.manifest.root, 'root'), new PublicKey(asset).toBuffer(), u64(plan.manifest.totalAmount), i64(plan.cutoffAt), i64(plan.payoutAt), u32(plan.manifest.leaves.length)]);
     const instruction = new TransactionInstruction({ programId: program, keys, data });
+    // Mainnet: the guardian watcher cancels any cycle without a recorded intent.
+    if (rewardReviewDelaySeconds(cluster)) { if (!recordIntent) throw new Error('Mainnet reward cycles need a guardian intent record.'); await recordIntent(cycleIntent({ cycle: cycle.toBase58(), expected })); }
     const signature = await send(new Transaction().add(instruction));
     const committedAccount=await connection.getAccountInfo(cycle,'finalized'),committed=parseCycle(committedAccount);
     if (!committedAccount?.owner?.equals(program)||!committed || committed.root !== expected.root || committed.totalAmount !== expected.totalAmount) throw new Error('Reward cycle transaction finalized without the expected state delta.');

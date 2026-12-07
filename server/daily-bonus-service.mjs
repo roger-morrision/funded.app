@@ -5,6 +5,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { DAILY_BONUS_POLICY, DAILY_BONUS_PAYOUT_ASSET } from '../config/daily-bonus.js';
 import { verifyMintPolicyV3Account } from '../mint-router-v3.js';
 import { createAutomaticRewardChain, rewardAddresses } from './automatic-reward-chain.mjs';
+import { cycleIntentRecorder } from './guardian-cycle-intents.mjs';
 import { buildDailyBonusSnapshot, dailyBonusManifest, latestBonusDay, bonusHash } from './daily-bonus.mjs';
 import { createDailyBonusEvidenceIndex } from './daily-bonus-index.mjs';
 import { loadFinalizedV3RewardFunding } from './v3-reward-funding-proof.mjs';
@@ -28,7 +29,8 @@ export function createDailyBonusService({ store, rewardStore, connection, progra
   assertBonusNetwork(cluster,{schedule});
   if(!financialProgramAllowed(cluster,programId,expectedProgramDataSha256))throw Error('Daily bonus program requires an independently reviewed release.');
   const readLedger=async(method='read')=>{const state=await (rewardStore[method]?.()||rewardStore.read());assertBonusLedgerNetwork(state,cluster,programId);return state;};
-  const chain = chainFactory({ connection, programId, authority, expectedProgramDataSha256, cluster });
+  const chain = chainFactory({ connection, programId, authority, expectedProgramDataSha256, cluster,
+    recordIntent: typeof rewardStore?.transaction === 'function' ? cycleIntentRecorder(rewardStore) : null });
   const readIndexedEvidence = readEvidence || createDailyBonusEvidenceIndex({ rewardStore });
   let running = false;
   let poolCache, poolRead;

@@ -28,10 +28,13 @@ commitments are exempt from the daily cap. The actual controls are:
   24 hours in the previously reviewed candidate); and
 - **guardian cancellation or pause** during that hour.
 
-The F-04/F-07 acceptance itself is unchanged. **Owner action still needed before
-deployment approval:** confirm a guardian monitoring and on-call arrangement that can
-cancel within the 1-hour window (the guardian is listed as `offlineGuardian`), and
-record it in the activation runbook.
+The F-04/F-07 acceptance itself is unchanged.
+
+**Guardian cover (owner decision, 7 December 2026):** automatic, on the server. A
+separate guardian-watch container holds a new guardian key
+`7RH4Wdmj5Z6ixiKJgcTdxnPPyqmE6m2vt6uio6naFxNZ`. It cancels any reward cycle the app did
+not record, pauses the protocol and emails the admin. The previous offline guardian
+`Dmf2…QHQQ` is retired. See `docs/mainnet-guardian-watch.md`.
 
 P2-1 (snapshot approvals need the upgrade authority) is handled by keeping that key
 offline: see `docs/mainnet-community-snapshot-approval.md`.

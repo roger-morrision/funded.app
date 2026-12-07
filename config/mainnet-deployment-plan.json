@@ -24,7 +24,7 @@
     "program": "ExUNAWehW776wp6Aw8noYkuGDMvgdHYKdk7jGm6PXghZ",
     "automationOperator": "AhqtNTDn7F1JVJGnSbWHtGCDFmxMunJPEgUbfPxQyz95",
     "priceAttestor": "CDCGMm998cb5zDwmeC31KAZWukD2KKYKPsNHVjdicmEF",
-    "offlineGuardian": "Dmf2SqmWybu1KF4PjmqfJcfszJQq8UnS7zH8ZAYNqHQQ",
+    "offlineGuardian": "7RH4Wdmj5Z6ixiKJgcTdxnPPyqmE6m2vt6uio6naFxNZ",
     "primaryMint": "7R4MP6VX7n3RMNhL9zsk5Zu5ibZvwq8npUYnRq7epump",
     "primaryPool": "58XqWPXDGp3GfU9DAFxs8C1GJwTLdHdQhJRofAF5yWTV",
     "source": "Direct human production selections retained in docs/qa-dev-loop/automation-release-reference.json and roadmap.productionOwnerChoices.",
@@ -33,7 +33,8 @@
     "tradeFeeTreasury": "GZXvgSz1tVjAJsKGH43NtL14wmmAw6XC9HpFdpKamXy7",
     "boostTreasury": "8LjewmLC3Uqn9i4tj3XBtzAcMa4XbkwK7EkXoBwfGzYs",
     "revenueTreasury": "EFfF8MLbbXxMR59fZE622yiMYEpBNWuiETYvV7qZhkjb",
-    "treasuryNote": "Four treasury keypairs generated locally on 2026-12-07 in .secrets/mainnet-operational-identities/<role>.json (git-ignored, reload-verified). Hot local files: not yet backed up, bound on the server, mapped to recipients or admitted."
+    "treasuryNote": "Four treasury keypairs generated locally on 2026-12-07 in .secrets/mainnet-operational-identities/<role>.json (git-ignored, reload-verified). Hot local files: not yet backed up, bound on the server, mapped to recipients or admitted.",
+    "guardianNote": "Owner decision 2026-12-07: guardian cover runs automatically. The guardian (field name kept for tooling) is the server watcher key 7RH4Wdmj5Z6ixiKJgcTdxnPPyqmE6m2vt6uio6naFxNZ (.secrets/mainnet-operational-identities/guardianWatcher.json), used only by the guardian-watch container; it can cancel reward cycles and pause, never move funds. Previous offline guardian Dmf2SqmWybu1KF4PjmqfJcfszJQq8UnS7zH8ZAYNqHQQ is retired. See docs/mainnet-guardian-watch.md."
   },
   "copyDevnetFinancialState": false,
   "reuseDevnetSigners": false,
@@ -158,7 +159,7 @@
       "adminUpgrade": "5ThgFz4yFPX6fQ8mdaPjtKXeYYA6RwEMjkC2vaPMA6oi",
       "automationOperator": "AhqtNTDn7F1JVJGnSbWHtGCDFmxMunJPEgUbfPxQyz95",
       "priceAttestor": "CDCGMm998cb5zDwmeC31KAZWukD2KKYKPsNHVjdicmEF",
-      "offlineGuardian": "Dmf2SqmWybu1KF4PjmqfJcfszJQq8UnS7zH8ZAYNqHQQ"
+      "offlineGuardian": "7RH4Wdmj5Z6ixiKJgcTdxnPPyqmE6m2vt6uio6naFxNZ"
     },
     "selectedOperatorPriceOfflineVerified": true,
     "operationalAdmissionVerified": false

@@ -3,6 +3,7 @@ import { indexCommunityClaims } from './community-claim-index.mjs';
 import { closeExpiredCommunityDrops } from './community-drop-closer.mjs';
 import { pruneShareVisits } from './share-visits.mjs';
 import { createAutomaticRewardChain, DEVNET_GENESIS_HASH } from './automatic-reward-chain.mjs';
+import { cycleIntentRecorder } from './guardian-cycle-intents.mjs';
 import { createHolderHistoryIndexer } from './holder-history-indexer.mjs';
 import { createRewardScheduler, protocolRewardWallets } from './reward-scheduler.mjs';
 import { createHolderRewardQuoteReader } from './holder-reward-quote.mjs';
@@ -73,7 +74,7 @@ export function startV3HolderRewardWorker({ solanaCluster, solanaRpcUrl,
   const holderConnection = createConnection(holderRpcUrl);
   const chain = createAutomaticRewardChain({ connection,
     programId:env.FUNDED_V3_FEE_ROUTER_PROGRAM_ID, authority,
-    expectedProgramDataSha256:env.FUNDED_V3_PROGRAM_DATA_SHA256 });
+    expectedProgramDataSha256:env.FUNDED_V3_PROGRAM_DATA_SHA256, recordIntent:cycleIntentRecorder(automaticRewardStore) });
   const indexer = createHolderHistoryIndexer({ connection:holderConnection,
     store:automaticRewardStore, rpcUrl:holderRpcUrl,
     // Five-minute Devnet QA periods sample every minute; six hours of history is plenty.

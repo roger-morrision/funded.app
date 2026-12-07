@@ -1,0 +1,40 @@
+# Mainnet guardian watcher (docs/mainnet-guardian-watch.md). Only this container holds the
+# guardian key. It reads the reward ledger read-only, publishes no port and has no database
+# credentials. Layer it on the Mainnet compose stack only after program activation.
+services:
+  guardian-watch:
+    image: ${FUNDED_APP_IMAGE:?Pin the deployed application image digest}
+    command: ["node", "server/guardian-watch-main.mjs"]
+    user: "1000:1000"
+    init: true
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 192m
+    cpus: 0.25
+    pids_limit: 64
+    environment:
+      SOLANA_RPC_URL: ${GUARDIAN_SOLANA_RPC_URL:?Mainnet RPC URL for the guardian (prefer one independent of the app gateway)}
+      FUNDED_V3_FEE_ROUTER_PROGRAM_ID: ${FUNDED_V3_FEE_ROUTER_PROGRAM_ID:?Mainnet program id}
+      FUNDED_GUARDIAN_KEYPAIR_FILE: /run/secrets/guardian-key
+      AUTOMATIC_REWARD_STORE_PATH: /ledger/ledger.json
+      FUNDED_GUARDIAN_CHECK_SECONDS: ${FUNDED_GUARDIAN_CHECK_SECONDS:-60}
+      FUNDED_GUARDIAN_PAUSE_ON_UNEXPECTED: ${FUNDED_GUARDIAN_PAUSE_ON_UNEXPECTED:-true}
+      FUNDED_ADMIN_EMAIL: ${FUNDED_ADMIN_EMAIL:?Admin alert recipient}
+      FUNDED_ADMIN_EMAIL_FROM: ${FUNDED_ADMIN_EMAIL_FROM:?Admin alert sender}
+      FUNDED_ADMIN_EMAIL_PROVIDER: ${FUNDED_ADMIN_EMAIL_PROVIDER:-gmail}
+      FUNDED_ADMIN_GMAIL_APP_PASSWORD_FILE: /run/secrets/admin-gmail
+      PUBLIC_APP_URL: https://richpad.fun
+    volumes:
+      - ${FUNDED_GUARDIAN_KEY_FILE:?Guardian watcher key file (mode 0400, uid 1000)}:/run/secrets/guardian-key:ro
+      - ${FUNDED_ADMIN_GMAIL_APP_PASSWORD_HOST_FILE:?Admin Gmail app password file}:/run/secrets/admin-gmail:ro
+      - funded_reward_ledger:/ledger:ro
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"
+
+volumes:
+  funded_reward_ledger:
