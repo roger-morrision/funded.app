@@ -25,7 +25,7 @@ export function createCommunityDeliveryRuntime({store,automaticRewardStore,solan
   let stopped=false,started=false,deliveryWakePending=false,rpcRetryAt=0;
   const timerTokens={},timerDue={};
   let appOwnerKey;
-  const appOwner=()=>{if(appOwnerKey===undefined)appOwnerKey=loadCommunityAppOwner(env);return appOwnerKey;};
+  const appOwner=()=>{if(appOwnerKey===undefined)appOwnerKey=loadCommunityAppOwner(env,{cluster:solanaCluster});return appOwnerKey;};
   function cooldown(error){
     const delay=Math.max(rpcRetryAt-now(),rpcWorkerWaitMs(error,60_000));
     retryAfter.prepare=retryAfter.deliver=delay;rpcRetryAt=now()+delay;

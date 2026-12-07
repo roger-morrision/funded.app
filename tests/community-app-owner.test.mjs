@@ -30,3 +30,11 @@ test('an existing approval is not sent again and a closed window never sends', a
   await assert.rejects(ensureSnapshotApproval({...closed,mint:'m',expiresAt:1,pollMs:1}),/window has closed/);
   assert.equal(closed.sent.length,0);
 });
+
+test('the app owner (upgrade authority) key is never loaded outside Devnet', async () => {
+  const {loadCommunityAppOwner}=await import('../server/community-app-owner.mjs');
+  const env={FUNDED_COMMUNITY_APP_OWNER_KEYPAIR_FILE:'/does/not/matter',FUNDED_ADMIN_OPERATIONS_SIGNER_FILE:'/does/not/matter'};
+  for(const cluster of ['mainnet-beta','mainnet',undefined])
+    assert.throws(()=>loadCommunityAppOwner(env,{cluster}),/only loaded on Devnet/);
+  assert.equal(loadCommunityAppOwner({},{cluster:'devnet'}),null);
+});

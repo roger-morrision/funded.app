@@ -16,3 +16,22 @@ Still open: F-08 remainder destination and F-10 referral delegation (no change
 for launch unless decided otherwise), the four null treasury signer references,
 operational signer admission on the server, independent review of the exact
 rebuilt ELF, deployment, and the 14 live acceptance cases.
+
+## Correction after the independent review (7 December 2026)
+
+`docs/reviews/mainnet-independent-review-2026-12-07.md` (P2-2) found that the F-04
+row above overstates the controls. **Reward cycles have no amount cap on-chain**: a
+cycle is bounded only by the reward vault's uncommitted balance, and reward
+commitments are exempt from the daily cap. The actual controls are:
+
+- a **1-hour review delay** before a committed reward cycle can be paid (down from
+  24 hours in the previously reviewed candidate); and
+- **guardian cancellation or pause** during that hour.
+
+The F-04/F-07 acceptance itself is unchanged. **Owner action still needed before
+deployment approval:** confirm a guardian monitoring and on-call arrangement that can
+cancel within the 1-hour window (the guardian is listed as `offlineGuardian`), and
+record it in the activation runbook.
+
+P2-1 (snapshot approvals need the upgrade authority) is handled by keeping that key
+offline: see `docs/mainnet-community-snapshot-approval.md`.

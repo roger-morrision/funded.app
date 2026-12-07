@@ -5,7 +5,11 @@ import bs58 from 'bs58';
 // The upgrade owner (app treasury) approves each migration snapshot and receives the unclaimed
 // remainder. The program rejects a drop whose remainder owner is the hot router authority, so
 // the approval is signed by this separate wallet in its own transaction.
-export function loadCommunityAppOwner(env=process.env) {
+// On Mainnet the app owner is the program upgrade authority and stays offline (owner decision F-05,
+// independent review 2026-12-07 P2-1): the server never loads it, and snapshots are approved manually
+// with the unsigned instruction from /api/airdrops/claims/approval-instruction.
+export function loadCommunityAppOwner(env=process.env,{cluster}={}) {
+  if(cluster!=='devnet')throw new Error('The community app owner key is only loaded on Devnet; Mainnet snapshot approvals are signed offline.');
   const path=String(env.FUNDED_COMMUNITY_APP_OWNER_KEYPAIR_FILE||env.FUNDED_ADMIN_OPERATIONS_SIGNER_FILE||'').trim();
   if(!path)return null;
   const text=readFileSync(path,'utf8').trim();
