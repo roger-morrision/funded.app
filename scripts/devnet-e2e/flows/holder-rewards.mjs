@@ -16,7 +16,7 @@ export default defineFlow({
   steps: ['Read fee-activity for the mint (no spend)', 'Check a holders allocation exists and paid never exceeds it',
     'Poll (read-only, FUNDED_E2E_POLL_TIMEOUT_MS, default 12 min) until holder paid equals allocated, then require a paid holder schedule whose paidCount equals recipientCount',
     'Report scheduled if the period still has not paid out at the deadline; blocked if the schedule is blocked',
-    'NOT automated: end-user recipient proof checks (the public API exposes no recipient list); use scripts/verify-devnet-community-records.mjs for community, and recipient credit checks by hand'],
+    'Historical schedules and exact recipient credits are automated separately by export-devnet-reward-audit.mjs + verify-devnet-reward-receipts.mjs; this public observer sees only the newest 20 schedules'],
   pre: async ctx => [await apiCheck(ctx, 'rewards-automatic', '/api/rewards/automatic', () => true)],
   async run(ctx) { return { mint: targetMint(ctx) }; },
   async verify(ctx, { mint }) {
@@ -36,7 +36,7 @@ export default defineFlow({
       if (!paid) return { done: false, info };
       return { done: true, value: { mint, allocated: holders.allocatedLamports, paid: holders.confirmedPaidLamports,
         schedule: { periodStart: paid.periodStart, recipients: paid.recipientCount, total: paid.totalAmount },
-        note: 'Allocation fully paid and holder schedule paid; per-recipient credits not verified.' } };
+        note: 'Allocation fully funded and a paid schedule observed. Use verify-devnet-reward-receipts.mjs for independent per-recipient proofs and historical schedules.' } };
     }, { label: 'Holder payout' });
   },
 });

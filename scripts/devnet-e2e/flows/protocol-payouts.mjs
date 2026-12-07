@@ -10,7 +10,7 @@ export default defineFlow({
   budgetLamports: FLOW_BUDGETS_LAMPORTS['protocol-payouts'],
   steps: ['Read public fee-activity for the mint (no spend)', 'Check operations, 3 referral levels, community and buyback allocations exist',
     'Check allocations sum to collections and no receiver is paid above its allocation',
-    'NOT automated: triggering referral claims needs referrer wallet sessions; run scripts/verify-devnet-acceptance-payouts.mjs in the app container for payout receipts'],
+    'Three-level wallet-signed referral claims are automated by referral-lifecycle; stored operations/community receipts are independently checked by verify-devnet-remaining-financial-receipts.mjs'],
   async run(ctx) { return { mint: targetMint(ctx) }; },
   async verify(ctx, { mint }) {
     const activity = await indexedFeeActivity(ctx, mint);

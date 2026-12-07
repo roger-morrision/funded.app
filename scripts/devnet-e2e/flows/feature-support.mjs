@@ -27,7 +27,15 @@ export const postRetry = (ctx, path, body, options) => retryTransient(async () =
   const response = await ctx.api.post(path, body, options);
   if ([429, 502, 503, 504].includes(response.status)) throw new Error(`HTTP ${response.status} from ${path}`);
   return response;
-});
+}, { ...(ctx.sleep ? { sleep:ctx.sleep } : {}) });
+
+// Preserve authorization refusals, but retry transient gateway responses before
+// decoding their body. Gateways may return HTML while the app is restarting.
+export const getRetry = (ctx, path, options) => retryTransient(async () => {
+  const response = await ctx.api.get(path, options);
+  if ([429, 502, 503, 504].includes(response.status)) throw new Error(`HTTP ${response.status} from ${path}`);
+  return response;
+}, { ...(ctx.sleep ? { sleep:ctx.sleep } : {}) });
 
 // Wallet-signed referral session (challenge, sign, verify). Returns the session cookie.
 export async function referralSession(ctx, keypair) {

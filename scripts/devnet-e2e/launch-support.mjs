@@ -10,7 +10,7 @@ const unwrap = (r, what) => {
 
 // Standard (no promotion burn) V3 launch plus signed registration, mirroring
 // scripts/create-devnet-x-claim-obligation.mjs. The creator is a throwaway wallet.
-export async function freshLaunch(ctx, flowId, { fundLamports = 250_000_000n, lockSeconds = 43_200, tag = flowId, developerBuySol = 0, promotion = null } = {}) {
+export async function freshLaunch(ctx, flowId, { fundLamports = 250_000_000n, lockSeconds = 43_200, tag = flowId, developerBuySol = 0, promotion = null, beforeLaunch = null } = {}) {
   const [{ submitPumpDevnetLaunch }, { deriveFeeRouter }, { buildFeeDistributionPolicy }, { launchPolicyStatement },
     { metadataStatement }, { quoteAtomicReserveBuy }, { newLaunchAgencySelection }, { getInitialBuyQuote }] = await Promise.all([
     import('../../launch-flow.js'), import('../../fee-router.js'), import('../../distribution-policy.js'),
@@ -19,6 +19,7 @@ export async function freshLaunch(ctx, flowId, { fundLamports = 250_000_000n, lo
   const { api, wallets, chain } = ctx;
   const payer = wallets.create(`creator-${flowId}`);
   await wallets.fund(flowId, `creator-${flowId}`, fundLamports);
+  if (beforeLaunch) await beforeLaunch({ payer });
   const v3Body = unwrap(await api.get('/api/v3-launch-config'), 'V3 launch config');
   if (v3Body.ready !== true) throw new Error('Live V3 launch config is not ready.');
   const v3FeeRouter = { programId: v3Body.programId, initialAuthority: v3Body.initialAuthority, split: v3Body.protocolSplit,

@@ -7,7 +7,7 @@ export default defineFlow({
   budgetLamports: FLOW_BUDGETS_LAMPORTS['buyback-burn'],
   steps: ['Read fee-activity for the mint (no spend)', 'Check a buyback allocation exists and spend never exceeds it',
     'If nothing is spent yet, report scheduled: the worker executes within its tick once the vault budget and price review pass',
-    'NOT automated: independent receipt proof. Run scripts/verify-devnet-financial-records.mjs in the app container (node scripts/... with MSYS_NO_PATHCONV=1).',
+    'Independent stored RICH and agency buyback receipt proofs are automated by scripts/verify-devnet-remaining-financial-receipts.mjs in the Devnet app environment',
     'NOT covered: pre- vs post-migration pool variants, replay rejection, worker-restart reconciliation'],
   pre: async ctx => [await apiCheck(ctx, 'rewards-automatic', '/api/rewards/automatic', () => true)],
   async run(ctx) { return { mint: targetMint(ctx) }; },

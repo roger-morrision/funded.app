@@ -17,7 +17,8 @@ export default defineFlow({
     'Read /api/daily-bonus: require payoutEnabled and a non-blocked worker (blocked otherwise)',
     'Poll (read-only, FUNDED_E2E_POLL_TIMEOUT_MS) until a snapshot source (for the target mint when known) is paid with every payment balance-verified; scheduled on timeout',
     'There is no user claim: the bonus is paid by the server worker, so no wallet session is needed or created',
-    'NOT automated: cutoff evidence, per-ranking allocations, recipient credits, duplicate rejection and restart reconciliation. Use scripts/verify-devnet-financial-records.mjs and docs/daily-bonus-policy.md.'],
+    'Recorded ranking/allocation replay, frozen cycles and recipient credits are automated separately by verify-devnet-reward-receipts.mjs',
+    'Not exercised here: a fresh future UTC cutoff, duplicate-event injection or live worker-restart reconciliation'],
   pre: async ctx => [await apiCheck(ctx, 'rewards-automatic', '/api/rewards/automatic', d => typeof d === 'object')],
   async run(ctx) {
     const r = await ctx.api.get('/api/rewards/automatic');
@@ -40,7 +41,7 @@ export default defineFlow({
       const good = paid.filter(row => row.payments.length > 0 && row.payments.every(p => p.finalized === true && p.balanceDeltaVerified === true));
       if (!good.length) return { done: false, info };
       return { done: true, value: { observedKeys: result.keys, paidSources: good.map(row => ({ day: row.day, mint: row.mint, payments: row.payments.length })),
-        note: 'Bonus paid with balance-verified payments; rankings, recipient credits and duplicate rejection not verified.' } };
+        note: 'Public paid records observed. Run verify-devnet-reward-receipts.mjs for independent recorded-ranking, allocation and recipient proofs; live fault injection is not exercised.' } };
     }, { label: 'Daily bonus payout' });
   },
 });

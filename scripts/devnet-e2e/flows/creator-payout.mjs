@@ -1,9 +1,9 @@
-import { Transaction } from '@solana/web3.js';
 import { defineFlow, FlowBlockedError } from '../flow.mjs';
 import { FLOW_BUDGETS_LAMPORTS } from '../budget.mjs';
 import { pollUntil } from '../poll.mjs';
 import { assertPaidWithinAllocation, feeActivity, indexedFeeActivity, receiverRows, targetMint } from './common.mjs';
-import { expectStatus, postRetry, referralSession } from './feature-support.mjs';
+import { postRetry, referralSession } from './feature-support.mjs';
+import { recipientClaim, verifyRecipientTransfer } from '../recipient-claim.mjs';
 
 const LAUNCH_FLOWS = ['launch-standard', 'developer-unlock', 'launch-promotion'];
 const payoutPath = (mint, signature) => `/api/tokens/${encodeURIComponent(mint)}/v3-creator-wallet-payout/${encodeURIComponent(signature)}`;
@@ -29,19 +29,8 @@ export default defineFlow({
     const { cookie } = await referralSession(ctx, creator);
     const proofs = [];
     for (const signature of collections) {
-      let response = await postRetry(ctx, payoutPath(mint, signature), {}, { cookie, timeout: 120_000 });
-      if (response.status === 202 && response.data?.status === 'awaiting-wallet-signature') {
-        const prepared = response.data;
-        if (prepared.mint !== mint || prepared.recipient !== launch.creator || prepared.collectionSignature !== signature)
-          throw new Error('Prepared payout identity differs from the requested creator payment.');
-        const transaction = Transaction.from(Buffer.from(prepared.transaction, 'base64'));
-        if (!transaction.feePayer?.equals(creator.publicKey)) throw new Error('Creator is not the payout fee payer.');
-        transaction.partialSign(creator);
-        response = await postRetry(ctx, payoutPath(mint, signature), {
-          walletSignedTransaction: transaction.serialize({ requireAllSignatures: false }).toString('base64'),
-        }, { cookie, timeout: 120_000 });
-      }
-      const proof = expectStatus(response, 200, 'creator payout');
+      const proof = await recipientClaim(ctx,{path:payoutPath(mint,signature),wallet:creator,cookie,
+        identity:{mint,recipient:launch.creator,collectionSignature:signature}});
       if (proof.recipient !== launch.creator || proof.mint !== mint || proof.collectionSignature !== signature) throw new Error(`Payout proof identity differs: ${JSON.stringify(proof).slice(0, 240)}`);
       proofs.push(proof);
     }
@@ -54,6 +43,7 @@ export default defineFlow({
     for (const proof of r.proofs) if (!['finalized', 'verification-pending'].includes(proof.status) || !proof.signature) throw new Error(`Payout not sent: ${JSON.stringify(proof).slice(0, 240)}`);
     if (r.replay.status === 200 && r.replay.signature !== r.proofs[0].signature) throw new Error('A repeated request produced a different payment.');
     if (r.replay.status !== 200) throw new Error(`Repeated request returned HTTP ${r.replay.status}; the original payment was not verified.`);
+    for (const proof of r.proofs) await verifyRecipientTransfer(ctx,proof);
     const paid = await pollUntil(ctx, async () => {
       const activity = await feeActivity(ctx, r.mint);
       assertPaidWithinAllocation(activity);

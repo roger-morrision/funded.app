@@ -1,0 +1,526 @@
+{
+  "recordedAt": "2026-12-07T07:28:40.537Z",
+  "scope": "Live three-level referred-creator claims plus trader-only negative checks on funded.vip Devnet",
+  "acceptedRun": {
+    "mode": "live",
+    "acceptance": {
+      "status": "passed-selected-flows",
+      "accepted": true,
+      "exitCode": 0
+    },
+    "flows": [
+      {
+        "id": "referral-lifecycle",
+        "status": "complete",
+        "needs": [
+          "FUNDED_E2E_FUNDER_KEY_FILE",
+          "FUNDED_E2E_API_TOKEN_FILE",
+          "launched mint"
+        ],
+        "budgetLamports": "330000000",
+        "mode": "live",
+        "verification": {
+          "referrer": "AryY24Xw3UXtPFudz6mVrp7kapf74VQ2Ab2MmybS6P5k",
+          "code": "FND-0E5D76007E1E",
+          "trader": "ECJf2S5VW5WTEUb4eCLmk38z4sfoMtEEnKsQVnZjpz5J",
+          "buySignature": "5hPyJzcSzakL6937XHkbU2SJcavZEMQxMerTnJqZRSWMx2XFdLH48bBXQ2DqkSkAZsEvF8pvBatNaAZx4bT4hS9C",
+          "buyFee": "200000",
+          "dashboard": {
+            "directCreators": 1,
+            "level": 1,
+            "source": "community"
+          },
+          "claims": {
+            "count": 0,
+            "status": "v3-referral-payout-pending"
+          },
+          "retiredPrepareStatus": 410,
+          "positive": {
+            "mint": "QqvonqUsVNXXkvYi9qd8o3X3hYgTQMbQHRBsTnC969d",
+            "creator": "4cVbMr6yCb6utug4dSMd9eN5nYMPyRCH1BGCTHVUENk9",
+            "launchSignature": "3WwfHN2LdyJmU66oBnh2dVJ4DkRjfkwNwnZeTEm4fdfByYEXPskbaYkePYWKEseJ7FqR33ARnMkEsYJD3SXGcnhx",
+            "buySignature": "mostQz933i2uF7fZPgaGZTK9EzigF8VbWUW19goFFyFSCrECSQQFY36wVgrCpFqL8g2svfXFZvjrPoW7DAnY1D5",
+            "collectionSignature": "3BwBAJLbzqh1yuaGygLQorLY3CqfzVpczfVcbfWZkW6irGTwAM36zGJdQhnP67ZQ9bKJMBWsqRYxrq39h9b1HN6k",
+            "settlementRequest": {
+              "collectionSignature": "3BwBAJLbzqh1yuaGygLQorLY3CqfzVpczfVcbfWZkW6irGTwAM36zGJdQhnP67ZQ9bKJMBWsqRYxrq39h9b1HN6k",
+              "pending": false,
+              "settlement": {
+                "cluster": "devnet",
+                "genesisHash": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+                "signature": "2nfrNEBcp1C2wdw1w7G3X5sxhddctJfgM9uCd6kZbpCRM4hnCdjosGEp5fhxvuG7MbYgbaaLdgj8JtGZy86WwkXF",
+                "slot": 530384342,
+                "blockTime": 1796627779,
+                "mint": "QqvonqUsVNXXkvYi9qd8o3X3hYgTQMbQHRBsTnC969d",
+                "router": "D1t4svLcGw3vqnCLhrThRe87kHnXAFh7pzUtKNEvaRsp",
+                "claim": "BvBiaCdz4kKBtrbuEw68wfnmDnFEfVh3m2VHFEJdGUya",
+                "policy": "BVjtpQu4HTjh6yVruyK1UsoMa9A7Qt6NggMa2sdCuhmg",
+                "claimId": "460940ea622903eea4021f1b8602a49482f03147c12ef471c50c96151a1675b4",
+                "expectedLamports": "55517",
+                "categoryLamports": [
+                  "44413",
+                  "4441",
+                  "333",
+                  "138",
+                  "83",
+                  "2220",
+                  "2775",
+                  "1110"
+                ],
+                "allocationModel": "carry",
+                "authorization": "authority-fixed-policy",
+                "position": {
+                  "settledBeforeLamports": "0",
+                  "settledAfterLamports": "55517",
+                  "creatorPoolBeforeLamports": "0",
+                  "creatorPoolAfterLamports": "44413",
+                  "policySettledLamports": "55517"
+                },
+                "collectionSignature": "3BwBAJLbzqh1yuaGygLQorLY3CqfzVpczfVcbfWZkW6irGTwAM36zGJdQhnP67ZQ9bKJMBWsqRYxrq39h9b1HN6k",
+                "settlementSignature": "2nfrNEBcp1C2wdw1w7G3X5sxhddctJfgM9uCd6kZbpCRM4hnCdjosGEp5fhxvuG7MbYgbaaLdgj8JtGZy86WwkXF",
+                "status": "finalized",
+                "programId": "9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf",
+                "approvedHash": "1210b68e76dc6c4fdf27918ac34439613a72a66ab2c6d14ed11c6351fcd9eddf",
+                "finalizedAt": "2026-12-07T07:16:33.496Z",
+                "referralUpline": [
+                  "AryY24Xw3UXtPFudz6mVrp7kapf74VQ2Ab2MmybS6P5k",
+                  "EUxxZ8JBAeL8KC4aFpA1iN1wdvhkvr2PQkjcvGmMCbQK",
+                  "2uyxj1Fr3MYUvCxjNKwDAzJHPpzyQH6JvzAteDu3NoA8"
+                ],
+                "allocationPlan": {
+                  "status": "allocated-not-funded",
+                  "sourceCollectionSignature": "3BwBAJLbzqh1yuaGygLQorLY3CqfzVpczfVcbfWZkW6irGTwAM36zGJdQhnP67ZQ9bKJMBWsqRYxrq39h9b1HN6k",
+                  "settlementSignature": "2nfrNEBcp1C2wdw1w7G3X5sxhddctJfgM9uCd6kZbpCRM4hnCdjosGEp5fhxvuG7MbYgbaaLdgj8JtGZy86WwkXF",
+                  "mint": "QqvonqUsVNXXkvYi9qd8o3X3hYgTQMbQHRBsTnC969d",
+                  "programId": "9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf",
+                  "allocationVersion": 2,
+                  "creatorPoolBeforeLamports": "0",
+                  "creatorPoolAfterLamports": "44413",
+                  "grossLamports": "55517",
+                  "creatorPoolLamports": "44413",
+                  "creatorDirected": {
+                    "walletLamports": "27758",
+                    "holderLamports": "16654",
+                    "xLamports": "0",
+                    "xUserId": null,
+                    "xHandle": null
+                  },
+                  "protocol": {
+                    "operationsLamports": "4441",
+                    "referralLamports": [
+                      "333",
+                      "138",
+                      "83"
+                    ],
+                    "communityLamports": "2220",
+                    "buybackLamports": "2775"
+                  },
+                  "agency": {
+                    "amountLamports": "1110",
+                    "status": "allocated-not-executed"
+                  }
+                }
+              }
+            },
+            "reconciliation": {
+              "collectedLamports": "55517",
+              "allocatedLamports": "55513",
+              "routerRoundingDustLamports": "4",
+              "categoryLamports": [
+                "44413",
+                "4441",
+                "333",
+                "138",
+                "83",
+                "2220",
+                "2775",
+                "1110"
+              ],
+              "receipts": [
+                {
+                  "collectionSignature": "3BwBAJLbzqh1yuaGygLQorLY3CqfzVpczfVcbfWZkW6irGTwAM36zGJdQhnP67ZQ9bKJMBWsqRYxrq39h9b1HN6k",
+                  "settlement": {
+                    "signature": "2nfrNEBcp1C2wdw1w7G3X5sxhddctJfgM9uCd6kZbpCRM4hnCdjosGEp5fhxvuG7MbYgbaaLdgj8JtGZy86WwkXF",
+                    "slot": 530384342
+                  }
+                }
+              ],
+              "scope": "Finalized native collections and all eight on-chain category allocations, including agency and router dust"
+            },
+            "payments": [
+              {
+                "level": 1,
+                "recipient": "AryY24Xw3UXtPFudz6mVrp7kapf74VQ2Ab2MmybS6P5k",
+                "amount": "333",
+                "signature": "3pGMS78Cffm5BintGD5faQS2HuHn5qF5HcBrHSpEGgpTPqFpyy4YdWKKPYvfhusyfdrZBYBQdigvs34QJEQiYd2r",
+                "proof": {
+                  "signature": "3pGMS78Cffm5BintGD5faQS2HuHn5qF5HcBrHSpEGgpTPqFpyy4YdWKKPYvfhusyfdrZBYBQdigvs34QJEQiYd2r",
+                  "cluster": "devnet",
+                  "genesisHash": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+                  "slot": 530384658,
+                  "blockTime": 1796627855,
+                  "feePayer": "AryY24Xw3UXtPFudz6mVrp7kapf74VQ2Ab2MmybS6P5k",
+                  "feeLamports": 10000,
+                  "mint": "QqvonqUsVNXXkvYi9qd8o3X3hYgTQMbQHRBsTnC969d",
+                  "programId": "9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf",
+                  "category": 2,
+                  "amount": "333",
+                  "recipient": "AryY24Xw3UXtPFudz6mVrp7kapf74VQ2Ab2MmybS6P5k",
+                  "vault": "HuMctvsELKB7Zx4fLLDF7sP7wayF1pRMmsEEBXw5zXvn",
+                  "withdrawal": "2JE3Wv6EzbhJKuxsxqFLGu8AVWq23zebY8Dc2xkb2dki",
+                  "balanceDeltaVerified": true,
+                  "authorization": "immutable-mint-automation",
+                  "protectedPolicy": true,
+                  "beneficiary": 4,
+                  "holderAmount": "0",
+                  "approval": "5Hytq8AwR84m9pJK8nKzSu9rY6b5ivLfPb3BzNcxJjvp",
+                  "collectionSignature": "3BwBAJLbzqh1yuaGygLQorLY3CqfzVpczfVcbfWZkW6irGTwAM36zGJdQhnP67ZQ9bKJMBWsqRYxrq39h9b1HN6k",
+                  "level": 1,
+                  "status": "finalized",
+                  "finalizedAt": "2026-12-07T07:17:53.639Z"
+                },
+                "balances": {
+                  "recipientDeltaLamports": "-9667",
+                  "vaultDeltaLamports": "-333",
+                  "feeLamports": "10000"
+                },
+                "anonymousStatus": 401,
+                "wrongSessionStatus": 403,
+                "dashboard": {
+                  "wallet": "4cVbMr6yCb6utug4dSMd9eN5nYMPyRCH1BGCTHVUENk9",
+                  "level": 1,
+                  "inviterWallet": "AryY24Xw3UXtPFudz6mVrp7kapf74VQ2Ab2MmybS6P5k",
+                  "qualified": true,
+                  "joinedAt": "2026-12-07T07:14:11.970Z",
+                  "source": "community",
+                  "coinsCreated": 1,
+                  "feesCollectedLamports": "55517",
+                  "bonusPaidLamports": "333",
+                  "bonusClaimableLamports": "0"
+                }
+              },
+              {
+                "level": 2,
+                "recipient": "EUxxZ8JBAeL8KC4aFpA1iN1wdvhkvr2PQkjcvGmMCbQK",
+                "amount": "138",
+                "signature": "8GiWcpsv9u14XWcMWDYXghSGJf8gYNo32kKwEVkUYye95g62ZndkrqjN9onAufvH3gLD1cdzYQV5MSwYyU6Wrkv",
+                "proof": {
+                  "signature": "8GiWcpsv9u14XWcMWDYXghSGJf8gYNo32kKwEVkUYye95g62ZndkrqjN9onAufvH3gLD1cdzYQV5MSwYyU6Wrkv",
+                  "cluster": "devnet",
+                  "genesisHash": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+                  "slot": 530384836,
+                  "blockTime": 1796627898,
+                  "feePayer": "EUxxZ8JBAeL8KC4aFpA1iN1wdvhkvr2PQkjcvGmMCbQK",
+                  "feeLamports": 10000,
+                  "mint": "QqvonqUsVNXXkvYi9qd8o3X3hYgTQMbQHRBsTnC969d",
+                  "programId": "9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf",
+                  "category": 3,
+                  "amount": "138",
+                  "recipient": "EUxxZ8JBAeL8KC4aFpA1iN1wdvhkvr2PQkjcvGmMCbQK",
+                  "vault": "BoAqdEyCag5heMpABWLZGfa6FLgAG8BYTPexVBXAQSGE",
+                  "withdrawal": "88usWKx52gHu4JbL3mKv5tcMbxYnW4i56gyQYFxMMa7m",
+                  "balanceDeltaVerified": true,
+                  "authorization": "immutable-mint-automation",
+                  "protectedPolicy": true,
+                  "beneficiary": 5,
+                  "holderAmount": "0",
+                  "approval": "Bh2edPfskM5kQXxtsygskmwzLmbTTmnoba66MW3HKQPt",
+                  "collectionSignature": "3BwBAJLbzqh1yuaGygLQorLY3CqfzVpczfVcbfWZkW6irGTwAM36zGJdQhnP67ZQ9bKJMBWsqRYxrq39h9b1HN6k",
+                  "level": 2,
+                  "status": "finalized",
+                  "finalizedAt": "2026-12-07T07:18:21.653Z"
+                },
+                "balances": {
+                  "recipientDeltaLamports": "-9862",
+                  "vaultDeltaLamports": "-138",
+                  "feeLamports": "10000"
+                },
+                "anonymousStatus": 401,
+                "wrongSessionStatus": 403,
+                "dashboard": {
+                  "wallet": "4cVbMr6yCb6utug4dSMd9eN5nYMPyRCH1BGCTHVUENk9",
+                  "level": 2,
+                  "inviterWallet": "AryY24Xw3UXtPFudz6mVrp7kapf74VQ2Ab2MmybS6P5k",
+                  "qualified": true,
+                  "joinedAt": "2026-12-07T07:14:11.970Z",
+                  "source": "community",
+                  "coinsCreated": 1,
+                  "feesCollectedLamports": "55517",
+                  "bonusPaidLamports": "138",
+                  "bonusClaimableLamports": "0"
+                }
+              },
+              {
+                "level": 3,
+                "recipient": "2uyxj1Fr3MYUvCxjNKwDAzJHPpzyQH6JvzAteDu3NoA8",
+                "amount": "83",
+                "signature": "5na56RVAZ3nqy63k1ZLrwkKM5mWAzhtap8T4p4f1j9ScHEjFUP4Qp5C4AKVYMWycMUAQ9exnhyK9jiDz5GnrJUCn",
+                "proof": {
+                  "signature": "5na56RVAZ3nqy63k1ZLrwkKM5mWAzhtap8T4p4f1j9ScHEjFUP4Qp5C4AKVYMWycMUAQ9exnhyK9jiDz5GnrJUCn",
+                  "cluster": "devnet",
+                  "genesisHash": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+                  "slot": 530384922,
+                  "blockTime": 1796627918,
+                  "feePayer": "2uyxj1Fr3MYUvCxjNKwDAzJHPpzyQH6JvzAteDu3NoA8",
+                  "feeLamports": 10000,
+                  "mint": "QqvonqUsVNXXkvYi9qd8o3X3hYgTQMbQHRBsTnC969d",
+                  "programId": "9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf",
+                  "category": 4,
+                  "amount": "83",
+                  "recipient": "2uyxj1Fr3MYUvCxjNKwDAzJHPpzyQH6JvzAteDu3NoA8",
+                  "vault": "3yNAL2Sg5eVjrLh6C8F585diqyt38N9DiHz3hmnNoovr",
+                  "withdrawal": "6omdmc7bHSkWmttiZRGaifAsG1cU8Y9WGJKiPyLEj6Xq",
+                  "balanceDeltaVerified": true,
+                  "authorization": "immutable-mint-automation",
+                  "protectedPolicy": true,
+                  "beneficiary": 6,
+                  "holderAmount": "0",
+                  "approval": "HP29Kd92VHF25PWpPSp3Dd4UXW3ukTCzxFfv3sWn13BQ",
+                  "collectionSignature": "3BwBAJLbzqh1yuaGygLQorLY3CqfzVpczfVcbfWZkW6irGTwAM36zGJdQhnP67ZQ9bKJMBWsqRYxrq39h9b1HN6k",
+                  "level": 3,
+                  "status": "finalized",
+                  "finalizedAt": "2026-12-07T07:18:54.994Z"
+                },
+                "balances": {
+                  "recipientDeltaLamports": "-9917",
+                  "vaultDeltaLamports": "-83",
+                  "feeLamports": "10000"
+                },
+                "anonymousStatus": 401,
+                "wrongSessionStatus": 403,
+                "dashboard": {
+                  "wallet": "4cVbMr6yCb6utug4dSMd9eN5nYMPyRCH1BGCTHVUENk9",
+                  "level": 3,
+                  "inviterWallet": "AryY24Xw3UXtPFudz6mVrp7kapf74VQ2Ab2MmybS6P5k",
+                  "qualified": true,
+                  "joinedAt": "2026-12-07T07:14:11.970Z",
+                  "source": "community",
+                  "coinsCreated": 1,
+                  "feesCollectedLamports": "55517",
+                  "bonusPaidLamports": "83",
+                  "bonusClaimableLamports": "0"
+                }
+              }
+            ]
+          }
+        },
+        "outcome": "passed"
+      },
+      {
+        "id": "cleanup",
+        "refundFailures": [],
+        "wallets": [
+          {
+            "kind": "fund",
+            "label": "referred-trader",
+            "lamports": "40000000",
+            "signature": "2dD7nSb93UFDGca2QGPKptqAhFP53GKQ4HsUBoKjLThH2yEBugLfwFZjr8Qaqyz63S4wvAhFabHHQKHVyrrZmG1p"
+          },
+          {
+            "kind": "fund",
+            "label": "referrer",
+            "lamports": "5000000",
+            "signature": "2u2oTZRixpWERjR6mK1ZHGj51FiPob479wGyaRbhaqXT3jAjQLo3zTYQ9RGy2x1XxUDBpDo5dxGvmjVPmtFGvD3r"
+          },
+          {
+            "kind": "fund",
+            "label": "referrer-level-2",
+            "lamports": "5000000",
+            "signature": "s8puvcSiVFW22bdg3iicNa8eqRiEEw2KtCzRr3RQMtagkJy1wZQkYEDFCbcD9b3P7ocpmqdvjScSozouQCFLWoQ"
+          },
+          {
+            "kind": "fund",
+            "label": "referrer-level-3",
+            "lamports": "5000000",
+            "signature": "4aH4TLGV8oBqCY8STgLSTT6jQJCaavLvNAj1GesFokY9aqekyVU6CXHKWzN6W9iNbqSfo53g91Psqua4kPFtYp8M"
+          },
+          {
+            "kind": "fund",
+            "label": "creator-referral-lifecycle",
+            "lamports": "250000000",
+            "signature": "634xu5EmzjxTR7ywHDbzSdbjMxhUWDc4o3ug8xFHN9wiqtcZGEdkSvcrQGVsx1dbp699weTdFShYjPCiVCo2PBxp"
+          },
+          {
+            "kind": "fund",
+            "label": "referral-fixture-trader",
+            "lamports": "25000000",
+            "signature": "cRnfSF9NEnjvY8gEtPtR7vnfe8M6kvWJUKHjZGuPoiaf5TrxduHMFZ8xuTuQDjg2wNxm8EuB95Xu1mXrScaJjbP"
+          },
+          {
+            "kind": "refund",
+            "label": "referrer",
+            "lamports": "4655733",
+            "signature": "66TAU6KF4878Zii3dmdeFykwDTWYh6L8AQS7H6rkihE52gC6KDcdmxvY2sLAMLpBVrPD89ReUfhxza2MwAk87GQp"
+          },
+          {
+            "kind": "refund",
+            "label": "referred-trader",
+            "lamports": "18010676",
+            "signature": "5a1mBgcnCLoYbk3X6VfasjG4YiCSqCbJRgQWtKwFuhqZzxF1rz7hZ6KtjtGvcKAmKJMsgzaVfWdXdfkCZjkMogb"
+          },
+          {
+            "kind": "refund",
+            "label": "referrer-level-2",
+            "lamports": "4655538",
+            "signature": "3KU3P1JemQw986w17BzBsjfZaSDo3FZ62Gr4Rkj1Cxjo3Z3oBPwQ3kkKzmBfoSHG4aPVzgU7z2gL7GYsoexz3ctB"
+          },
+          {
+            "kind": "refund",
+            "label": "referrer-level-3",
+            "lamports": "4655483",
+            "signature": "33Edra84HKs76cAzvMPeqzMxazq24PVigzAkQb2V9wMe5SuZdLhpc3anksoyhGSqAAr8kriYjywVkHgjf7LDp2LT"
+          },
+          {
+            "kind": "refund",
+            "label": "creator-referral-lifecycle",
+            "lamports": "212833082",
+            "signature": "28NukC8SHzX43fMME2mJtdugKwURGbH4BQV7VLUTCHUGrBiw9mkDKuJiVHbrYkGx1oLXjsmQCNDHFV2QRZTjcDut"
+          },
+          {
+            "kind": "refund",
+            "label": "referral-fixture-trader",
+            "lamports": "13110675",
+            "signature": "2m8nWgjbeU8BUJPZ4dxZt8oswBWy7ztRn7xCP1sar8jrzthMqUmZte1raFV47HexHiWLJdPdHnCa6zi1f6BF29nj"
+          }
+        ],
+        "budget": {
+          "capLamports": "350000000",
+          "committedLamports": "330000000",
+          "perFlow": {
+            "referral-lifecycle": "330000000"
+          }
+        }
+      }
+    ],
+    "budget": {
+      "capLamports": "350000000",
+      "committedLamports": "330000000",
+      "perFlow": {
+        "referral-lifecycle": "330000000"
+      }
+    }
+  },
+  "firstAttempt": {
+    "outcome": "failed",
+    "reason": "Transient HTTP503 on level3 after the earlier helper retry burst; superseded by the full accepted run and safely recovered below."
+  },
+  "expiredAttemptRetryEvidence": {
+    "checkedAt": "2026-12-07T07:20:23.421Z",
+    "output": [
+      {
+        "bucket": "v3ReferralPayouts",
+        "key": "21wrqSDAhPxerPWt1JU4DRy7sb4DZmSXNesaoWR5r1EvEgzpNykinexcYSaK9XhAtp54yfRdMUyjaE4NWQya2uQ6:3",
+        "status": "verification-pending",
+        "signature": "3skGXjnsPic6esegFavh6Y7dQgovUM1PZT9Tp7gVU9tN8Y82ADq8jQb9uYePCQFgmVHPEZDu5qHwPpD6EUvY1ue2",
+        "startedAt": "2026-12-07T07:17:08.968Z",
+        "lastValidBlockHeight": 517434459,
+        "receiptAddress": "9PVyopo5bf1Lv5fLNL6kyr3FVmoiimsT2DLGrZwwdzGS",
+        "retry": {
+          "retry": true,
+          "reason": "Finalized expiry and absent transaction and immutable receipt verified."
+        },
+        "elapsedMs": 1081,
+        "calls": [
+          {
+            "method": "getSignatureStatuses",
+            "ms": 292,
+            "result": {
+              "context": {
+                "slot": 530385356
+              },
+              "value": [
+                null
+              ]
+            }
+          },
+          {
+            "method": "isBlockhashValid",
+            "ms": 127,
+            "result": {
+              "context": {
+                "apiVersion": "4.5.0-rc.1",
+                "slot": 530385357
+              },
+              "value": false
+            }
+          },
+          {
+            "method": "getSignatureStatuses",
+            "ms": 285,
+            "result": {
+              "context": {
+                "slot": 530385357
+              },
+              "value": [
+                null
+              ]
+            }
+          },
+          {
+            "method": "getBlockHeight",
+            "ms": 585,
+            "result": 517435109
+          },
+          {
+            "method": "getAccountInfo",
+            "ms": 602,
+            "result": "absent"
+          },
+          {
+            "method": "getTransaction",
+            "ms": 780,
+            "result": "absent"
+          }
+        ]
+      }
+    ]
+  },
+  "recoveredFirstAttemptLevel3": {
+    "checkedAt": "2026-12-07T07:21:45.153Z",
+    "proof": {
+      "signature": "2ae1y1nmEBpXAiS4TDR7JKtgvqmM3AfT8qrKNmKxjKESgohLbrFevnZxteVG7zSMNUnzbwCQnsPzjtTxnkunrLPf",
+      "cluster": "devnet",
+      "genesisHash": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+      "slot": 530385636,
+      "blockTime": 1796628088,
+      "feePayer": "DCkXjKTo1h1sqy5f7SvH2rAydE7ELNVQgiYssP59oKuZ",
+      "feeLamports": 10000,
+      "mint": "3qWQGwtTCTAQyJYso5tTcrkoetEW8UgBJCu4bN8Uep3x",
+      "programId": "9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf",
+      "category": 4,
+      "amount": "83",
+      "recipient": "DCkXjKTo1h1sqy5f7SvH2rAydE7ELNVQgiYssP59oKuZ",
+      "vault": "EVLy2HzmSvw4tKXR2uChHRA9WXXHg6VYqBzK7UbmFPrZ",
+      "withdrawal": "9PVyopo5bf1Lv5fLNL6kyr3FVmoiimsT2DLGrZwwdzGS",
+      "balanceDeltaVerified": true,
+      "authorization": "immutable-mint-automation",
+      "protectedPolicy": true,
+      "beneficiary": 6,
+      "holderAmount": "0",
+      "approval": "3GdXT2L8TLQCnxNCoJ2QvU6yvFWVMR94zTWRc52yovZi",
+      "collectionSignature": "21wrqSDAhPxerPWt1JU4DRy7sb4DZmSXNesaoWR5r1EvEgzpNykinexcYSaK9XhAtp54yfRdMUyjaE4NWQya2uQ6",
+      "level": 3,
+      "status": "finalized",
+      "finalizedAt": "2026-12-07T07:21:45.225Z"
+    },
+    "balances": {
+      "recipientDeltaLamports": "-9917",
+      "vaultDeltaLamports": "-83",
+      "feeLamports": "10000"
+    },
+    "refundFailures": [],
+    "transfers": [
+      {
+        "kind": "fund",
+        "label": "referral-level3-recovery",
+        "lamports": "100000",
+        "signature": "2fcaneUSmzQXgSESvcW8r1LW7WbXeBKnjV1Yr99gqYeYBXFHpU517CxQJVzrseNdAheYYxQuPqWzBrd6523rWEPc"
+      },
+      {
+        "kind": "refund",
+        "label": "referral-level3-recovery",
+        "lamports": "85083",
+        "signature": "591cKhpcHns1KYr3apAb13ZS8AcQJLbcEHQWzu21hfUSXh7M3MwzDEY9eqw98cNYihQUisxmpVhxZURC7zsLqxEb"
+      }
+    ]
+  }
+}

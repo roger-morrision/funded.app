@@ -19,8 +19,8 @@ export default defineFlow({
     'POST /api/airdrops/claims/prepare with an invented migration signature: refused, nothing prepared',
     'Unauthenticated claims/status, claims/prepare-qa and approval-instruction are 401',
     'With the API token: claims/status for the mint reports unprepared/prepared/opened (read only)',
-    'NOT automated: community reserve funding receipt, migration-based snapshot (prepare / prepare-qa) and opening need a creator signature, a real Pump migration and an admin or keeper token; per-recipient claim payouts are server-paid by the community delivery worker',
-    'NOT automated: X-account and holder-reward claims need a real X OAuth session; holder/daily-bonus/creator payouts are covered by their own flows'],
+    'Community reserve funding, genuine migration snapshot, opening, automatic recipient delivery and sell-back are automated by community-claim',
+    'Fresh X-account claims still need real X OAuth; holder, daily-bonus, creator and referral payouts have separate flows or receipt auditors'],
   pre: async ctx => [await apiCheck(ctx, 'rewards-automatic', '/api/rewards/automatic', d => typeof d === 'object')],
   async run(ctx) {
     const mint = targetMint(ctx);
@@ -57,7 +57,7 @@ export default defineFlow({
     return { mint: r.mint, reserve: reserve ? { status: reserve.status, verified: reserve.verified, claimPreparation: reserve.claimPreparation, reservedTokens: reserve.reservedTokens } : 'no reserve row',
       coverage: r.reserves.data.coverage, allocationForOutsider: r.allocation.status, prepareWithInventedSignature: r.prepareStatus, unauthenticated: r.anonymous,
       authorizedStatus: r.authorized ? { http: r.authorized.status, status: r.authorized.data?.status } : 'skipped: no API token',
-      notAutomated: ['reserve funding receipt', 'migration snapshot prepare/prepare-qa + opening (creator signature, real Pump migration, admin token)',
-        'per-recipient claim payout (server-paid delivery worker)', 'X-account claims (real X OAuth session)'] };
+      coveredSeparately: ['community-claim: reserve, migration, opening, delivery and sell-back', 'verify-devnet-reward-receipts.mjs: holder and daily-bonus receipts'],
+      notAutomated: ['Fresh X-account identity and claim authentication (real X OAuth session)'] };
   },
 });

@@ -1,0 +1,149 @@
+{
+  "recordedAt": "2026-12-07T07:28:40.538Z",
+  "scope": "Devnet flow coverage audit; financial proof checks plus new referral lifecycle automation",
+  "actualUnresolvedFinancialFailures": [],
+  "financialFailureConclusion": "None demonstrated by the selected live and stored-receipt evidence; this is not a guarantee of every unexercised scenario.",
+  "harnessCoverage": {
+    "passedLive": 10,
+    "observationOrPartial": 6,
+    "manualAuthenticationBlocked": 2
+  },
+  "flows": [
+    {
+      "id": "launch-standard",
+      "status": "passed-live"
+    },
+    {
+      "id": "buy-and-sell",
+      "status": "passed-live"
+    },
+    {
+      "id": "collect-and-settle",
+      "status": "passed-live"
+    },
+    {
+      "id": "creator-payout",
+      "status": "passed-live"
+    },
+    {
+      "id": "launch-promotion",
+      "status": "passed-live"
+    },
+    {
+      "id": "developer-unlock",
+      "status": "passed-live"
+    },
+    {
+      "id": "listing-purchase",
+      "status": "passed-live"
+    },
+    {
+      "id": "boost-purchase",
+      "status": "passed-live"
+    },
+    {
+      "id": "community-claim",
+      "status": "passed-live"
+    },
+    {
+      "id": "referral-lifecycle",
+      "status": "passed-live"
+    },
+    {
+      "id": "holder-rewards",
+      "status": "observation-harness; independent stored recipient proofs verified"
+    },
+    {
+      "id": "daily-bonus",
+      "status": "observation-harness; recorded rankings, allocations and recipient proofs verified"
+    },
+    {
+      "id": "protocol-payouts",
+      "status": "observation-harness; all finalized operations/community receipts independently verified; referrals exercised separately"
+    },
+    {
+      "id": "buyback-burn",
+      "status": "observation-harness; all finalized protocol and agency buybacks independently verified"
+    },
+    {
+      "id": "airdrop-claims",
+      "status": "guard-only observation; positive lifecycle verified by community-claim"
+    },
+    {
+      "id": "recovery",
+      "status": "live fault/restart scenario not exercised; isolated database recovery/atomic journal check passed"
+    },
+    {
+      "id": "x-payout",
+      "status": "fresh owner OAuth/identity/wallet binding manual; historical payouts independently verified"
+    },
+    {
+      "id": "admin-operations-withdrawal",
+      "status": "fresh admin wallet/email verification manual; stored withdrawal independently verified"
+    }
+  ],
+  "automatedEvidence": {
+    "referralLevels": [
+      {
+        "level": 1,
+        "amountLamports": "333",
+        "signature": "3pGMS78Cffm5BintGD5faQS2HuHn5qF5HcBrHSpEGgpTPqFpyy4YdWKKPYvfhusyfdrZBYBQdigvs34QJEQiYd2r"
+      },
+      {
+        "level": 2,
+        "amountLamports": "138",
+        "signature": "8GiWcpsv9u14XWcMWDYXghSGJf8gYNo32kKwEVkUYye95g62ZndkrqjN9onAufvH3gLD1cdzYQV5MSwYyU6Wrkv"
+      },
+      {
+        "level": 3,
+        "amountLamports": "83",
+        "signature": "5na56RVAZ3nqy63k1ZLrwkKM5mWAzhtap8T4p4f1j9ScHEjFUP4Qp5C4AKVYMWycMUAQ9exnhyK9jiDz5GnrJUCn"
+      }
+    ],
+    "holderSchedules": 13,
+    "holderRecipientCredits": 35,
+    "dailyBonusPayments": 50,
+    "financialRecords": 109,
+    "financialRecordKinds": {
+      "admin-withdrawal": 1,
+      "x-payout": 4,
+      "operations": 35,
+      "community": 35,
+      "buyback": 26,
+      "agency-buyback": 8
+    },
+    "unverifiedRecords": 0,
+    "pendingRecords": 0,
+    "isolatedAdminJournal": {
+      "postgresRoundTrip": true,
+      "restartRecovery": true,
+      "atomicSinglePreparation": true,
+      "isolatedDatabase": true
+    }
+  },
+  "manualRemaining": [
+    "Fresh X OAuth account-owner verification, wallet binding and claim journey",
+    "Fresh allowlisted admin wallet signature, emailed one-time code and withdrawal authorization",
+    "Coordinated live financial-worker restart after submission; verify same-signature recovery and no second transfer"
+  ],
+  "scheduledOrUnexercised": [
+    "A fresh future UTC daily-bonus cutoff must occur naturally; latest completed stored day verified",
+    "Adversarial duplicate-event and live timeout/crash injection beyond the bounded helper regressions remain separate coverage"
+  ],
+  "historicalXLimit": "Historical finalized transaction/Merkle/vault/credit proofs verified. Current payment PDAs have been retired, so those current-PDA checks are unavailable; fresh authentication is not inferred from historical payments.",
+  "validation": {
+    "rootTests": 514,
+    "failures": 0,
+    "syntaxFiles": 1580,
+    "sourceSize": "passed",
+    "independentReview": "No material findings",
+    "cce": "CLI/tools unavailable; index and savings could not run"
+  },
+  "operations": "No live service deployment or worker restart performed by this audit. New financial writes were bounded throwaway-wallet Devnet referral fixtures and their verified recovery.",
+  "reproduce": {
+    "exportRewards": "Inside Devnet app: node scripts/export-devnet-reward-audit.mjs OUTPUT.json 2026-12-06",
+    "verifyRewards": "node scripts/verify-devnet-reward-receipts.mjs EXPORT.json RPC_URL_FILE OUTPUT.json",
+    "verifyRemaining": "Inside Devnet app: node scripts/verify-devnet-remaining-financial-receipts.mjs --output OUTPUT.json --protocol-sample 100",
+    "referral": "Configured Devnet harness: node scripts/devnet-e2e/run.mjs --live --flow=referral-lifecycle"
+  }
+}

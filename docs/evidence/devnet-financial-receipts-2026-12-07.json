@@ -1,0 +1,957 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-12-07T07:26:10.920Z",
+  "scope": "read-only-stored-Devnet-financial-receipts",
+  "programId": "9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf",
+  "programDataSha256": "1210b68e76dc6c4fdf27918ac34439613a72a66ab2c6d14ed11c6351fcd9eddf",
+  "transactionsSigned": 0,
+  "transactionsSubmitted": 0,
+  "selections": {
+    "v3OperationsPayout": {
+      "finalized": 35,
+      "selected": 35,
+      "limit": 100
+    },
+    "v3CommunityFunding": {
+      "finalized": 35,
+      "selected": 35,
+      "limit": 100
+    },
+    "v3BuybackOrders": {
+      "finalized": 26,
+      "selected": 26,
+      "limit": null
+    },
+    "v3AgencyExecutions": {
+      "finalized": 8,
+      "selected": 8,
+      "limit": null
+    }
+  },
+  "pending": [],
+  "results": [
+    {
+      "kind": "admin-withdrawal",
+      "key": "withdraw:2WF3n9mHMTuBuwZuGWayzmDCsnLsdoNRmGcJHNT5H8bw3WuWWYUA4hMdFeCoCXZH8XCzC8hyZFokBGAqXhVLNErg",
+      "status": "verified",
+      "signature": "2WF3n9mHMTuBuwZuGWayzmDCsnLsdoNRmGcJHNT5H8bw3WuWWYUA4hMdFeCoCXZH8XCzC8hyZFokBGAqXhVLNErg",
+      "slot": 528169084,
+      "amountLamports": "1000000",
+      "feeLamports": "10000",
+      "scope": "finalized-source-debit-destination-credit"
+    },
+    {
+      "kind": "x-payout",
+      "key": "direct:x:3W8PVZpTR8bqMYcQTxxvktLofoxqu7cWKZYT5VgLSfotxPZ6yQt5CitECg8RSHZiTpk22eZpCVjpt4wo88g8FKYs",
+      "status": "verified",
+      "signature": "5uX4Sxs96cuVk3eqz14B9eoGG6oLic5cvYYWWuAWrqhEUmaXNykTgfPyFKJymfj9gi5qYpYkjhGycSLo2PsBFhwa",
+      "recipient": "CZSLsFEzBCEDtdh17s9UfUKpupD6u5BMxQex8aKJdHu6",
+      "amountLamports": "202878",
+      "scope": "historical-finalized-instruction-Merkle-proof-vault-debit-recipient-credit",
+      "currentPaymentPdaPresent": false,
+      "currentPdaVerification": {
+        "status": "unavailable",
+        "reason": "Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- '9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf'\n"
+      },
+      "fullSourceVerification": {
+        "status": "unavailable",
+        "reason": "Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- '9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf'\n"
+      }
+    },
+    {
+      "kind": "x-payout",
+      "key": "direct:x:xb5e70a2ffb62f2ae1a53848808394cfc0e9021d0f",
+      "status": "verified",
+      "signature": "LsKJ1bPEBE1xwaqgodXfTUFDfknk3vyQvACjDVdYsgfSztFg85gP3PG3B4cqHBvbus6bVjkVDsYyho797pirMhB",
+      "recipient": "2actLkm7XNzh9d5cEt4VqkbA8Hgmdj6sfsMM8KexKZrP",
+      "amountLamports": "489769",
+      "scope": "historical-finalized-instruction-Merkle-proof-vault-debit-recipient-credit",
+      "currentPaymentPdaPresent": false,
+      "currentPdaVerification": {
+        "status": "unavailable",
+        "reason": "Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- '9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf'\n"
+      },
+      "fullSourceVerification": {
+        "status": "unavailable",
+        "reason": "Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- '9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf'\n"
+      }
+    },
+    {
+      "kind": "x-payout",
+      "key": "direct:x:xb22681a186b84d043738de3b453c90819766ba983",
+      "status": "verified",
+      "signature": "5v1NtLdoMEdXRYjVS7p9RMmGKfJPa5KYUNTRpfmP7Ei1ibU1bZTTJnEGEtKeXCRVBzcuhSHKCuxQCwzGV1X7kKp7",
+      "recipient": "ER7zhtSwfSu7B5Wb7uFwnWSZPLMmezmSXieY5JyLFzXC",
+      "amountLamports": "898429",
+      "scope": "historical-finalized-instruction-Merkle-proof-vault-debit-recipient-credit",
+      "currentPaymentPdaPresent": false,
+      "currentPdaVerification": {
+        "status": "unavailable",
+        "reason": "Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- '9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf'\n"
+      },
+      "fullSourceVerification": {
+        "status": "unavailable",
+        "reason": "Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- '9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf'\n"
+      }
+    },
+    {
+      "kind": "x-payout",
+      "key": "direct:x:xb2478c10f101f16f7056e11913bc869bc65603e3b",
+      "status": "verified",
+      "signature": "5yVgVKSFd7kc99BkYp5kVWJNw5Cbpkn9JCgEomFFAzKPRFgzb5Ffgo23Bri58QVdTBsopjVNe4NL94g186ZskXvs",
+      "recipient": "ER7zhtSwfSu7B5Wb7uFwnWSZPLMmezmSXieY5JyLFzXC",
+      "amountLamports": "2948899",
+      "scope": "historical-finalized-instruction-Merkle-proof-vault-debit-recipient-credit",
+      "currentPaymentPdaPresent": false,
+      "currentPdaVerification": {
+        "status": "unavailable",
+        "reason": "Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- '9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf'\n"
+      },
+      "fullSourceVerification": {
+        "status": "unavailable",
+        "reason": "Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- '9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf'\n"
+      }
+    },
+    {
+      "kind": "operations",
+      "key": "3BwBAJLbzqh1yuaGygLQorLY3CqfzVpczfVcbfWZkW6irGTwAM36zGJdQhnP67ZQ9bKJMBWsqRYxrq39h9b1HN6k",
+      "status": "verified",
+      "signature": "33FeeajQ3DesiKrWxdxgrKJ1mRr7pqcYAiY3BfnoE164Cm3RqWJSrV2wXx9VTtWtAuPdo76k98GDzCYTUkDh6Tnb",
+      "amountLamports": "4441",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "operations",
+      "key": "21wrqSDAhPxerPWt1JU4DRy7sb4DZmSXNesaoWR5r1EvEgzpNykinexcYSaK9XhAtp54yfRdMUyjaE4NWQya2uQ6",
+      "status": "verified",
+      "signature": "4WtS1i7hcVasPSy479A7sXaHTsr1tC9NU9AQ21jsPSo4vk3A4NzmPdKJ1vHG87Dm9LCMWzdoWNa7P8Vh37y7yAAL",
+      "amountLamports": "4441",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "operations",
+      "key": "4gQDLapwGnfNdipTMhSQBHZbrximVSTDsJA4bxQkK5SeoLM2ZE54Nb7GuHfx4dSQD8UjvqKcdtwejWvoUPXPfB82",
+      "status": "verified",
+      "signature": "2Gu8Hgo7yn9yRbS6cFhHKjKVW5bov3mGZgoPYDf4u2UV3HcvEhUzoBf4wn1sAi34TmGjzxZsawFhbHrMn1VAFqC4",
+      "amountLamports": "20287",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "operations",
+      "key": "4zFCa8Ra3fnpziU5en87PBr6GYpTcmafH9sHeqMqxCcNmcBmwmRTEEzC8XutSgi7jzFzwYAyFjEV57D2zBNKwWKh",
+      "status": "verified",
+      "signature": "35edM3rKpk1378PFUA7xdgiQTYGbWbkjPTBn5bVM5d7WkmUbrFgpkx8HA85uMqGYqYG6idstxnThgn8G8y2UeBP8",
+      "amountLamports": "20287",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "operations",
+      "key": "5PqePaLuXaqKLWUph62625fcymtWYes3jwsF7PEv9UVh4Du7sXQJmZGEaoQZqkMqu9hi5NbWuh3i6rNDhbC6bRav",
+      "status": "verified",
+      "signature": "3o2T4pbzC2g5Ryf49NuzYuDaSfkmLUqqEDD6vMbABhrYs7q3QeyeLzUmQLRGgbga4f9DDnLwcaD4c4CRnh16y8Lg",
+      "amountLamports": "17923",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "operations",
+      "key": "57wAJxoEyiifpc8zjFDKQscPCPhEkSGM5qXv1KVgvbuJ1vVN17qfRtxV8ET5jNbcQqad1rcCqkzEV6suJHRwehDC",
+      "status": "verified",
+      "signature": "37e1t8Z6evfZ7ahn1x7qvTajAi6EK8uavijgjvJhR1m3HiAnj4tJ8ngCh75kRVB7ACqQZ5e8H45g1B5jw7bv7QN8",
+      "amountLamports": "20287",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "operations",
+      "key": "nvnxGq7fJ3bmT3g3fi5XJm64aaY6xxtxRMLdQBT2Gx74SP8Jxhx6pBCBoXH1TCFmzxhwEJtF6Xikvc2XZG8x8tL",
+      "status": "verified",
+      "signature": "4WnN25171aUxz145uJ8MXnE9gcs2JGfevWhMga1mACZZaCHHUv77ycNbPNkixyVjuQcM2reR2nuCCFK9cRv6GbE3",
+      "amountLamports": "20287",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "operations",
+      "key": "2xvfBrhwwqout5ZiD4UezH54dTswedNFMmXgcNtSvaEHTS2xxK2pyNmBhqXt7kqFchepQcUu1wgz8PdhRMcjtV85",
+      "status": "verified",
+      "signature": "2qRfawv74xPPi1KiXuRNQZyx7UVJepjhDEMPAkMSb9YSRyBDngaRAS5BJram5dSzagr88fJsW2hRyBWYCjDysnbv",
+      "amountLamports": "20287",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "operations",
+      "key": "2e6oKvXZvPvWirzMWphmkcncxo71B2eCUfSgHjrnURE9TEipHZVySqCdtHZiUocxpVrhVGgncpJGc9b4o4kyYdcG",
+      "status": "verified",
+      "signature": "2yy5pYiMUxwkXkHqGicjwQjQqrwAVXwFfd8Ak9h7yUpSkeWBzhA9cZ2GoBEfQFjCTtmnWJ9sfPHg2JnoRfxEGM1r",
+      "amountLamports": "11852",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "operations",
+      "key": "5gBancDbc9A68PxtKo4mvd32qsDyTqnRjkc7QhPPHAMorEBiLQhA6C33KhfBCpx71atF8yBPh4SumqrUPpx9sv68",
+      "status": "verified",
+      "signature": "4N9z1QcaiQBF3RL3TQcYiCPoF5VYUUYDvo1S5udTHxbTNznWTfvW9qG37hK95hYu8wamZJe2EZDAfWDonaqS5Xq6",
+      "amountLamports": "11852",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "operations",
+      "key": "48mtJ8sZh1QQ4WtY3FZPGeRomDPxPLqcm8GnCXQy9qer5PdXQ3fa3Qe5CfYiquPz1pdKMGD1SWTgtmAXgaNMZJoR",
+      "status": "verified",
+      "signature": "5ANZE99eVshRwWWA3f5CDn9BUoV37pBNhoZntmP1eGVLuSkPRpcQbnxrTxUh69TKfQYpGi37vmZuhY4ooXJGXQTb",
+      "amountLamports": "118550",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "operations",
+      "key": "u4yoCU61QLeWsJDv7sueWABHAWJPu5Eedt2iZXQnGe1he7J3Ta6Eue4LY9Eamv9s7KRD75kWU9VnMa8xPUmvzTt",
+      "status": "verified",
+      "signature": "5hf94Ud9f1FymJSAoWBr8JLwFApa3dZA8CRC6W9RL5YnfUco31sgvUJJDHW7wvhDquj4hrsHihMx7MYTEHARcpni",
+      "amountLamports": "59259",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "operations",
+      "key": "4sDik4pbv2Bz2vsFS4Hxx8ovoKeLrEctLRdthCyaosf7ZmNptKLFAySPKULiDpck2C3HT4Et6j89rWckK9Utx5bV",
+      "status": "verified",
+      "signature": "4jcbroSVJdxf55qJoSNHJ2KPRwog1h1FWHbMeSttnnKSqDbBHJn7tU2UgzGRzwbNbcJXC6WCqSCjpoEJGS8SofNB",
+      "amountLamports": "59259",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "operations",
+      "key": "2FMxZutfd2zUoqkG5XLtjtMDs2nDjiz1GcZw9QnHAdq5ey81FLJfxLU6ewHYKcSNvRCSphY6EtoT3aJQtaLkRebQ",
+      "status": "verified",
+      "signature": "3vtLr756TWz3WP8haWwSVNKpLM9CQyBR8X5aE9G1je5He8MnNbZEDzGCJ361X6kSd2zeyWFLWzTBEM4eh4mRVXp8",
+      "amountLamports": "213333",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "operations",
+      "key": "AC7ebRs39RGYH7MrSjoEaU5XjNSereqBfjDPv9WovTvo7Yvm6jefpno3thxhQLRst4Ez9mcSrwSq8rtGcmnYGoJ",
+      "status": "verified",
+      "signature": "DhKxCSZFG2LJZViqso6TgT91Ei8CPQ5ep2ysK74S89KtFqjPxtrrxEMWgsf5beaTfyf8QCcfnZzXunjbbQG4Xee",
+      "amountLamports": "317187",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "operations",
+      "key": "4fwf5apcPVT6bw73BZG3dqwzsfPH1yci6oLZv2fx93dDTTVn4PwK8mwSWqunX8AsPpxFMzJM7nAtWmDq1F7jy2B5",
+      "status": "verified",
+      "signature": "UVeQbmCPLivmunT7v3xp5CaaK21WAD2aSa41VtA9hxvRDqWPrC8CfiJ3rYrsc6esF6Shk1WXMuiMD2VUGoVrTJU",
+      "amountLamports": "23704",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "operations",
+      "key": "4tVSsNquSnUE9oTeHS8eFa3RJ4N81FkZN8y3wd4nAPpZybLgLg3PdEoCMKpyfA2JsjR88A4f4wYr7FaDySHMap8r",
+      "status": "verified",
+      "signature": "LD6G99vNt9pTEbuyRPKB9TdZs6QQycr33eszxNxt569BFU56KiAcxk5MgiZ6WB9ktEvfkmpxZyuYWaLfKhPRnPV",
+      "amountLamports": "37626",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "operations",
+      "key": "2rMMiob33Jm5q1LYHma4RgDj3UYWfaV8DH3ENE2Fy6TfDZEGGaeDKrDTAxSZqe3Tph7U84kRZkdF3UAfoGHJPoUp",
+      "status": "verified",
+      "signature": "5WgALfuKH49DqhxbDW7DVJh8N9EtgNdy6RERTLqpjnarkwVQckQ6EziqPJbYo5HQR5oAmDSdadUXTEDbC4gSPFws",
+      "amountLamports": "11852",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "operations",
+      "key": "36GQK6iMyX66DysKyq63RrSA9pZMo1YJqT3deaDw8rhpmcQekoM4EXpMRCprAMWv8ctYMPDnu4JzKkKtWkozDv1e",
+      "status": "verified",
+      "signature": "5WgALfuKH49DqhxbDW7DVJh8N9EtgNdy6RERTLqpjnarkwVQckQ6EziqPJbYo5HQR5oAmDSdadUXTEDbC4gSPFws",
+      "amountLamports": "11852",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "operations",
+      "key": "464E4GweAeWyGqvoSwZzuxh6oy2u5WppD74wk6gCmU3QgcKRoMkzPF4xSVjm1bstkB1MCAJyCWkqekMG6XgxZh7w",
+      "status": "verified",
+      "signature": "5ukxDB5gQSoVbY1iCT2ZNfLFkT6HiTc1X4p6ZSnc6qE5bnzRTRb6CMUJMGXf9RXq8JDtJkrJS5AGj61PG1bJzrFy",
+      "amountLamports": "11864",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "operations",
+      "key": "51CyHBb1nSeA895rn6FqDwLkQRS9xqfqdLi2tRSvaEzJ2qTGeq8Ng5SLuTAyEmsgMXwfQGkVf8GogjQnJ6ExMyMn",
+      "status": "verified",
+      "signature": "e6S5Xdto5bbUVrcLshxNpP6JgQTH5CXMAgbS6sFVNf65FAk9hU3z4aKydBFgQyi8ipzGJEjZzY9yiPtwSxSwAhE",
+      "amountLamports": "107127",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "operations",
+      "key": "yqdehSnpY9eYhqLMGJd4ob4ZBotqAkPpjuTXEwbTwX5yHoSDsFwCH9vDPouvm298ps8P9981YekCgkjD7MMLwrU",
+      "status": "verified",
+      "signature": "5cYCuWBt3WGpuJXxvsLAUgb1PMVKWbjsci3XvMDudRtbeW8VKTZKfTbs4xRpqgz499kJgVXhQBc5tusUTxxWWZTg",
+      "amountLamports": "11852",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "operations",
+      "key": "4hXhXGSkEQqQvEceoy9G3natPCzKj46qc19Cix83qgybDEcSDFVWVvufzrYw5RYr9cddZfYx4xVQRreuQj33kJsz",
+      "status": "verified",
+      "signature": "4gsdJN5RTaZSDqiKV5uupcPJ3PbXy3365sGDf5H4hCBwajw9KkgPhcKxSBKW2A9qJoaCEmAj5AcmxUQTSUuDt8jH",
+      "amountLamports": "11852",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "operations",
+      "key": "4CGBH7nkiWx4DFVUxtL8NrbEEdcAiny17L4fprx6damft5YSMBbqfp1x2rU4cG3NARDSU8SHeVvED2cV46TyHWc3",
+      "status": "verified",
+      "signature": "677fECXJbjL6DD6B7fjBnwX4Bd6GbEMiXfdUAPeEeGdgGw5YnF8Lc8Nea2BpnXmXCfYFs4JdYhN7CUdeaJ3w29wf",
+      "amountLamports": "11852",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "operations",
+      "key": "amwPpW721iSYwPNQjJwTTu2yHBXZn2Drkjpwg4mY6btRwzWdnkS4AEuecWW17owPwb7sZPPcBLJk8zcZrH4x7KQ",
+      "status": "verified",
+      "signature": "4XShiJQcT6k8o2YG6pGQb6MWnWo2WVudgK3i7cYLM6nH7t3tceb2bcRiEqW9zhmB5cRXvF2j8iarUyhUw11JLidP",
+      "amountLamports": "11852",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "operations",
+      "key": "2p2eXeMYurF9jw21BerEasLy35xLBNbhts2AT8k7Jnf2PGvZzGKNo6RbtoDJzjJLac7BhQNJZTG5SbxPgSsneNLr",
+      "status": "verified",
+      "signature": "3WwYJ6MTtfH9afHzHpd8BDTwhSBhsQYoFnUYoVxwzZWRF89h5WeNHUWxnvsAmz4pmCKqAp5bJTLX3Xh8aPrd4zte",
+      "amountLamports": "49478",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "operations",
+      "key": "5YJqkxHFMPJYpYNK5f3iUZosiXhttGr3DDv5tEyygDqQVGRJJyL8G3BTD1B7RyWrKC5ewopmH3y43eUEXAmGpvoS",
+      "status": "verified",
+      "signature": "3d1WF531pqFMztLuimmFGJQRxeMD25aJpqNDJhJAGrrdB99oBZzh2khYv4nkJFajc8Pmy9h1WV6SLr1nmyMNgGcS",
+      "amountLamports": "187802",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "operations",
+      "key": "5RF74XcrKFMEaErXmXYXBJLnZgVcBGUuVwcTxBkYuNqs4r61HJbCCoTpPBsC8dDwizXMVp6AZBcokbdnZXedWdjA",
+      "status": "verified",
+      "signature": "29BYzVMKiF8BTFtDkh95x3KuTenxfLeyVj9d1rfogkvm92PzUtwpRWVDswEPzhmj576ziHsXhaLay9T6RsQciQ2V",
+      "amountLamports": "204013",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "operations",
+      "key": "4ZkFLXEEvQ932bQBB4GtHdaXSEx1ZCgGhspcu8iQmpzuuSQiYYyNqP19YfFxG1Sj2VT5o3Mgxy5bAj485d9GwXo8",
+      "status": "verified",
+      "signature": "4e9MtacZ2JeH6Sp9gw6DYw87YVQ1UfkBunnr6ctN638XiC9X8e2RvLR6uAxck1yeTBYFuHFbVJEQBF1rc3p8Fnas",
+      "amountLamports": "20287",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "operations",
+      "key": "5k2BoeHmdP9ubfwefpeF3eP6TjbGn1da3sydpZhcT1caiiRWn2f71RF2pjm4aHUq8VXYPCqAyww7ddJuZ4wW6iPv",
+      "status": "verified",
+      "signature": "5dEBR28AZqjFbK8Xys22tzv4mfY4jFZuFACdV66ZMT4Stxoquj8JqXyTBwjJsLR6TQ51Y8aDEXjLh8NNFLYCqjHx",
+      "amountLamports": "20287",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "operations",
+      "key": "3NwjaCDoxCjyxzFig2XGUsp4jNprVMyU3j5t421Cx495RAG9g3zZUMh6jWa9TyVw7Ycyd1udMF1yJB1V2BktdF76",
+      "status": "verified",
+      "signature": "RvMWbdgX3wPYEt68XbvwdTcPixAYvHQecLyxsFkhMNbXCpXfGChXkgnMSuN36TbLAfnydyXCH35LKuAhZ9kXoAn",
+      "amountLamports": "20287",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "operations",
+      "key": "3W8PVZpTR8bqMYcQTxxvktLofoxqu7cWKZYT5VgLSfotxPZ6yQt5CitECg8RSHZiTpk22eZpCVjpt4wo88g8FKYs",
+      "status": "verified",
+      "signature": "2ENgxvVczS6fwhV5gNWx1VnjVvqzHe1fUz2ASxWLyT5Yuwh6rjAma57zRzNdrrYoZ82LnaiizRxA7guWQdck5DCn",
+      "amountLamports": "20287",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "operations",
+      "key": "4M7jKjqLTnN2fYZsyWFv4TXDbPb9CzGyxAMooezTcrwu23YjDQ9WoC4Lw9KYzpsdj1rP257fkMRwYW5xi7RZa7qa",
+      "status": "verified",
+      "signature": "5yi3Yfzkn2RfBHMx6tWtSUaUoFC332d9GnQJESDhQWctUeMm2siTDRxVssJNbN4d1u1YZpeP5JFa1LqEjkUg7fp4",
+      "amountLamports": "20287",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "operations",
+      "key": "4UQeq1HrggWaUTS9KfQEpzNtADBQvZXEi33mWL5JPn6oMmxzvqRXHmLzNkJJ9kgTaBb2qGbkmDpiiUpKMpGveDYS",
+      "status": "verified",
+      "signature": "5LdbnCoVn7UrxUMiMZgbwYqNNHJw4Dko7Jx19i1NBhre3V37kinUaL46LwLyEqNSoBDGTMhgsBmgE8hrrRy5pXMk",
+      "amountLamports": "20287",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "operations",
+      "key": "skePX19svW9x2zKs5bygHVnPPHVrCtg2Sj5WgdaKrzjz5fpLQVZ94dfG8gRs1955JrnbSSzp3L4ybmVodjhiz9J",
+      "status": "verified",
+      "signature": "5Ayjuy1ypuN4WRWCEwQF4zaaH9YqwACg8BLDiU9CigsMdcUB2UJSkLsZNywFDcAiCvzNwYDPk8MrHGavFWTYyAoj",
+      "amountLamports": "261758",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "community",
+      "key": "3BwBAJLbzqh1yuaGygLQorLY3CqfzVpczfVcbfWZkW6irGTwAM36zGJdQhnP67ZQ9bKJMBWsqRYxrq39h9b1HN6k",
+      "status": "verified",
+      "signature": "4n77bHjuBw7Jdgxh6tjBqwVERRuFxc93Xonqg3YQGuuK445Bvj1TaGk1THdw5QXdfi7PoYTZCDFgL9SCCrtjxfuF",
+      "amountLamports": "2220",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "community",
+      "key": "21wrqSDAhPxerPWt1JU4DRy7sb4DZmSXNesaoWR5r1EvEgzpNykinexcYSaK9XhAtp54yfRdMUyjaE4NWQya2uQ6",
+      "status": "verified",
+      "signature": "5CJbeB9zxEGAnKL9UWBcWj2dBtvBDo7CnstDDo5UtLiZ2oxYG9uf2xzU6uFtdkzZBgckzMqbj6JXSNm6HVCjarxA",
+      "amountLamports": "2220",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "community",
+      "key": "4gQDLapwGnfNdipTMhSQBHZbrximVSTDsJA4bxQkK5SeoLM2ZE54Nb7GuHfx4dSQD8UjvqKcdtwejWvoUPXPfB82",
+      "status": "verified",
+      "signature": "5Y9XahjzJqQXo3a6WonoSECuGNUJUnDCPspBDxedeEfbBCUZ2tvpbvmTYdsKRCT1gX9j1KFREcccnn4bHkS56WoS",
+      "amountLamports": "10143",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "community",
+      "key": "4zFCa8Ra3fnpziU5en87PBr6GYpTcmafH9sHeqMqxCcNmcBmwmRTEEzC8XutSgi7jzFzwYAyFjEV57D2zBNKwWKh",
+      "status": "verified",
+      "signature": "5TTi6jBW6vm4idAwpP9oofmbhtYmNBN5kHDKtq1QxTDxyzEgtB2qWcmsDCkVPwCmrmHHvQGVizqu9dQd7EH9wsu",
+      "amountLamports": "10143",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "community",
+      "key": "5PqePaLuXaqKLWUph62625fcymtWYes3jwsF7PEv9UVh4Du7sXQJmZGEaoQZqkMqu9hi5NbWuh3i6rNDhbC6bRav",
+      "status": "verified",
+      "signature": "3gdwx821Ai9CKtnkK9eWsTAuzhdJzbPP9FVcnmnQwJqdQTMaQKaWJr9RF5pKDXv84MLqSKTpcNrhwZ13qYZe4nmt",
+      "amountLamports": "8962",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "community",
+      "key": "57wAJxoEyiifpc8zjFDKQscPCPhEkSGM5qXv1KVgvbuJ1vVN17qfRtxV8ET5jNbcQqad1rcCqkzEV6suJHRwehDC",
+      "status": "verified",
+      "signature": "3Wxh6tyPrs1KicoNQyj3C4b3wKZkSkn14VUX4WfoBHftihstPQacBh2f5zhTjt1RhYisBoBfALK4jkxb9ZDUySxS",
+      "amountLamports": "10143",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "community",
+      "key": "nvnxGq7fJ3bmT3g3fi5XJm64aaY6xxtxRMLdQBT2Gx74SP8Jxhx6pBCBoXH1TCFmzxhwEJtF6Xikvc2XZG8x8tL",
+      "status": "verified",
+      "signature": "L9AbWay7PteJ6kty2sqi2JHUWHymkdtuNkARJbwv7XoB8yxbKwSioA7oBbQZ4qbGDPHRLDCzi66fzmcC2qDVNrQ",
+      "amountLamports": "10143",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "community",
+      "key": "2xvfBrhwwqout5ZiD4UezH54dTswedNFMmXgcNtSvaEHTS2xxK2pyNmBhqXt7kqFchepQcUu1wgz8PdhRMcjtV85",
+      "status": "verified",
+      "signature": "4eb6vyzxq7oPR11MfgwJYBSkoQP7RG4WzvrJ4otKzeU985oUvcpGNVfnXz6xdntdm3tLxB6HJ5NrFHtF64vTFQW6",
+      "amountLamports": "10143",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "community",
+      "key": "2e6oKvXZvPvWirzMWphmkcncxo71B2eCUfSgHjrnURE9TEipHZVySqCdtHZiUocxpVrhVGgncpJGc9b4o4kyYdcG",
+      "status": "verified",
+      "signature": "4R3j123s2a8CYNyypuZEzgeCPcWsZrwgWyAVp11H2UwCLYCxpmHKuKUMVNeb5SqffnpojpEEkE62zKRcvF3dLF3V",
+      "amountLamports": "5926",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "community",
+      "key": "5gBancDbc9A68PxtKo4mvd32qsDyTqnRjkc7QhPPHAMorEBiLQhA6C33KhfBCpx71atF8yBPh4SumqrUPpx9sv68",
+      "status": "verified",
+      "signature": "yW6Qcz4Dbtc2ETwe4nCZfpFEc1Ek4TGnUkLih1gchw4s1foh5SyDGsoUm6Rtcd7hmYQZ5vSxT1cMyrBnNR8n5Yu",
+      "amountLamports": "5926",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "community",
+      "key": "48mtJ8sZh1QQ4WtY3FZPGeRomDPxPLqcm8GnCXQy9qer5PdXQ3fa3Qe5CfYiquPz1pdKMGD1SWTgtmAXgaNMZJoR",
+      "status": "verified",
+      "signature": "61k1A4LSXFv88G51VTwPjaKkkUhu5RLLQRMFoBVPLoJnbG8yWkhSRjKke7LiriRiW5cnXcFnEsnRokCH2rzBkZbN",
+      "amountLamports": "59275",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "community",
+      "key": "u4yoCU61QLeWsJDv7sueWABHAWJPu5Eedt2iZXQnGe1he7J3Ta6Eue4LY9Eamv9s7KRD75kWU9VnMa8xPUmvzTt",
+      "status": "verified",
+      "signature": "D4P5H21kNEargQyUmwd3ouDffFmFZJ9eE53xDL753dEk7qofAc4N2jB19ASXsU6dnQKXPDUdzAZnykVuAAZA4V3",
+      "amountLamports": "29629",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "community",
+      "key": "4sDik4pbv2Bz2vsFS4Hxx8ovoKeLrEctLRdthCyaosf7ZmNptKLFAySPKULiDpck2C3HT4Et6j89rWckK9Utx5bV",
+      "status": "verified",
+      "signature": "4JYJYsE4ouPmkC8yCkN24LFTjNab6XWkjN5QzUT9W82gbzdxYTuk5T2SfTedvZqDLfDkKn93wp8DEAB8fv2neTNY",
+      "amountLamports": "29629",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "community",
+      "key": "2FMxZutfd2zUoqkG5XLtjtMDs2nDjiz1GcZw9QnHAdq5ey81FLJfxLU6ewHYKcSNvRCSphY6EtoT3aJQtaLkRebQ",
+      "status": "verified",
+      "signature": "3NNtSyLwNj1rrUAvswzxZ4Xn8mGeNHPjLuyFkDTVCYVE7SxMZqEXSq9dXjdThQAQAnsuWJSNutSBGE3747YDXTME",
+      "amountLamports": "106667",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "community",
+      "key": "AC7ebRs39RGYH7MrSjoEaU5XjNSereqBfjDPv9WovTvo7Yvm6jefpno3thxhQLRst4Ez9mcSrwSq8rtGcmnYGoJ",
+      "status": "verified",
+      "signature": "4LXvQmeY1vYJDm791hksuqJBRMXQ3xqs7DVhKaBUqoGc6tGC2HJDsrMvWhA34oB97K8D1TZQNEuibt1FMVskDVhr",
+      "amountLamports": "158593",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "community",
+      "key": "4fwf5apcPVT6bw73BZG3dqwzsfPH1yci6oLZv2fx93dDTTVn4PwK8mwSWqunX8AsPpxFMzJM7nAtWmDq1F7jy2B5",
+      "status": "verified",
+      "signature": "35fvENbtiEHnfTe95r4vwjwRqxhsg6x3ALnGFbTZWWcLTgmrU3SR5mfJYW7ZFrQmmjFtMrG88e6Z2cJL5m3Mvf9X",
+      "amountLamports": "11852",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "community",
+      "key": "4tVSsNquSnUE9oTeHS8eFa3RJ4N81FkZN8y3wd4nAPpZybLgLg3PdEoCMKpyfA2JsjR88A4f4wYr7FaDySHMap8r",
+      "status": "verified",
+      "signature": "4fNAHedSPTmX447rhaXTpZmqLHg8woyqrQoEtnqFfTFQc8jyqSSsUf546PHZNdXQDGFj1beus7NqbotzCXr3TYSq",
+      "amountLamports": "18813",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "community",
+      "key": "2rMMiob33Jm5q1LYHma4RgDj3UYWfaV8DH3ENE2Fy6TfDZEGGaeDKrDTAxSZqe3Tph7U84kRZkdF3UAfoGHJPoUp",
+      "status": "verified",
+      "signature": "56gwn5zN1tS2gVVRdJRiFdVCNkp3ya9LQGLUAYY6nAwHUmGgVPGu8isCfXWcNyxigzsUePuo5VEB4nqLKy3zgDR2",
+      "amountLamports": "5926",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "community",
+      "key": "36GQK6iMyX66DysKyq63RrSA9pZMo1YJqT3deaDw8rhpmcQekoM4EXpMRCprAMWv8ctYMPDnu4JzKkKtWkozDv1e",
+      "status": "verified",
+      "signature": "56gwn5zN1tS2gVVRdJRiFdVCNkp3ya9LQGLUAYY6nAwHUmGgVPGu8isCfXWcNyxigzsUePuo5VEB4nqLKy3zgDR2",
+      "amountLamports": "5926",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "community",
+      "key": "464E4GweAeWyGqvoSwZzuxh6oy2u5WppD74wk6gCmU3QgcKRoMkzPF4xSVjm1bstkB1MCAJyCWkqekMG6XgxZh7w",
+      "status": "verified",
+      "signature": "3Y1TTnXVZ8TWhADSfGSExqwLnAWY6yQoy9FoeQtVA3wCZnvFGoTyYrNmKr3KLiHiZ38FfVvLJqsWb4jRG8MBxasL",
+      "amountLamports": "5932",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "community",
+      "key": "51CyHBb1nSeA895rn6FqDwLkQRS9xqfqdLi2tRSvaEzJ2qTGeq8Ng5SLuTAyEmsgMXwfQGkVf8GogjQnJ6ExMyMn",
+      "status": "verified",
+      "signature": "53mKYPhaB45PXi4Wz8u7uWcEqc9FdvCuddWoQmN18t4JWc1csdk45KgphX6EQBGovDUFXM86MNoihKLyH3MxL3wW",
+      "amountLamports": "53563",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "community",
+      "key": "yqdehSnpY9eYhqLMGJd4ob4ZBotqAkPpjuTXEwbTwX5yHoSDsFwCH9vDPouvm298ps8P9981YekCgkjD7MMLwrU",
+      "status": "verified",
+      "signature": "5UmAHHAq1FspjWkHLDs2YSpwYp8vcHoH2rxyAy29zagChc7cSVuPxzyjUUmNQDwbYvLjAZpzzDyUKrQ7nGN3WXHf",
+      "amountLamports": "5926",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "community",
+      "key": "4hXhXGSkEQqQvEceoy9G3natPCzKj46qc19Cix83qgybDEcSDFVWVvufzrYw5RYr9cddZfYx4xVQRreuQj33kJsz",
+      "status": "verified",
+      "signature": "fgAMhAM2KgN4Mg9Q9SyphhMsyBRBZt6UFdcEBxKauQY7P3gwfsTCzNwNkW589b47HxBhvW85rg95iqsvhPmU5rZ",
+      "amountLamports": "5926",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "community",
+      "key": "4CGBH7nkiWx4DFVUxtL8NrbEEdcAiny17L4fprx6damft5YSMBbqfp1x2rU4cG3NARDSU8SHeVvED2cV46TyHWc3",
+      "status": "verified",
+      "signature": "3oRHYsjfF3NHFDQG4HNeKyTJPxeAJBMg2ipiDhz6jzBUmSvosKePrD58kG1G61Q7SZ1ZUf1iB2nwzURiQGN8Uq6a",
+      "amountLamports": "5926",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "community",
+      "key": "amwPpW721iSYwPNQjJwTTu2yHBXZn2Drkjpwg4mY6btRwzWdnkS4AEuecWW17owPwb7sZPPcBLJk8zcZrH4x7KQ",
+      "status": "verified",
+      "signature": "62Zv5QAuQVB5jeaMcgMxFZnjLS6hiHsKsHCWBXmRg2NKsRuVm5niggc9Lvfk2p6cgMS4bGUCYxbAof3qRf5adiCJ",
+      "amountLamports": "5926",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "community",
+      "key": "2p2eXeMYurF9jw21BerEasLy35xLBNbhts2AT8k7Jnf2PGvZzGKNo6RbtoDJzjJLac7BhQNJZTG5SbxPgSsneNLr",
+      "status": "verified",
+      "signature": "2yKXDJRrwt6t4q1W1M6krfHFb6g2Qbj4YduKMQpGVGpnhBody6puVvUEBLqLvVm5NAHmYxM4PpxkCKkuG7ha3p5f",
+      "amountLamports": "24739",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "community",
+      "key": "5YJqkxHFMPJYpYNK5f3iUZosiXhttGr3DDv5tEyygDqQVGRJJyL8G3BTD1B7RyWrKC5ewopmH3y43eUEXAmGpvoS",
+      "status": "verified",
+      "signature": "529A7Lu73cB3JyL7qmeLrWZqPk1nWJ38TcBsnhRxRpNeJqwEVcHa7VUphVhQarxzMf8oQbxaoSeooF6qwYwCb2ZX",
+      "amountLamports": "93901",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "community",
+      "key": "5RF74XcrKFMEaErXmXYXBJLnZgVcBGUuVwcTxBkYuNqs4r61HJbCCoTpPBsC8dDwizXMVp6AZBcokbdnZXedWdjA",
+      "status": "verified",
+      "signature": "34R48rAuWdswTtD5TKLoP4scuppQwNduBX7oh9YmouqrDy7uGNNdeZ3g66H6WSaijWZbX3rfi5L2sw87C4iUQ9y9",
+      "amountLamports": "102006",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "community",
+      "key": "4ZkFLXEEvQ932bQBB4GtHdaXSEx1ZCgGhspcu8iQmpzuuSQiYYyNqP19YfFxG1Sj2VT5o3Mgxy5bAj485d9GwXo8",
+      "status": "verified",
+      "signature": "3a5suRu6eJR2DqgEU8ckFFyuRmkK2sxrYqra4CyS4KPcVS47wTjez7G9cWm35xg3tRK2Hsj6YcwRsroZDNRdhsw8",
+      "amountLamports": "10143",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "community",
+      "key": "5k2BoeHmdP9ubfwefpeF3eP6TjbGn1da3sydpZhcT1caiiRWn2f71RF2pjm4aHUq8VXYPCqAyww7ddJuZ4wW6iPv",
+      "status": "verified",
+      "signature": "5oDs9XmwxscpWjPbLMUfFJYPCXac5wY9JX5sLrF3JtPecWLNfvjhb3KiinFCSVVA8hmpoUPyVHk812sMeTZhLhub",
+      "amountLamports": "10143",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "community",
+      "key": "3NwjaCDoxCjyxzFig2XGUsp4jNprVMyU3j5t421Cx495RAG9g3zZUMh6jWa9TyVw7Ycyd1udMF1yJB1V2BktdF76",
+      "status": "verified",
+      "signature": "54by3FQ7Jtf7Rw7ZyJ1JrW9w7W2mqrrD1ekAF4Vm6Q5xqHgKxxGGbvn6doZ2LZtVBX5YSpkUJWNZBZnNfEXAiqKz",
+      "amountLamports": "10143",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "community",
+      "key": "skePX19svW9x2zKs5bygHVnPPHVrCtg2Sj5WgdaKrzjz5fpLQVZ94dfG8gRs1955JrnbSSzp3L4ybmVodjhiz9J",
+      "status": "verified",
+      "signature": "2m82E4sjUpe1PbaaKgg2wpVeg2xhSd4LgjxGrM7mfSwGDJcPevpg4zj99zgnn6QXjsHRM65hLqEwgFPQM5TQoFUQ",
+      "amountLamports": "130879",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "community",
+      "key": "4UQeq1HrggWaUTS9KfQEpzNtADBQvZXEi33mWL5JPn6oMmxzvqRXHmLzNkJJ9kgTaBb2qGbkmDpiiUpKMpGveDYS",
+      "status": "verified",
+      "signature": "4xbjzxFAeKGwMifLTtFw55kpwFZsHHH3Eo2DY9W8e9VFyuqyS7oghWkHWeKLSxNTXmmTFxjZ1w5eaucnuzFv7RV9",
+      "amountLamports": "10143",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "community",
+      "key": "3W8PVZpTR8bqMYcQTxxvktLofoxqu7cWKZYT5VgLSfotxPZ6yQt5CitECg8RSHZiTpk22eZpCVjpt4wo88g8FKYs",
+      "status": "verified",
+      "signature": "xHBTteXK2Jyo8pshAXrcHy2m68oAh6TFugifzATbcvbpMwzJmZFPxagStjP9LqpGyVvqbhWCuLqWzaBBLCTqJgA",
+      "amountLamports": "10143",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "community",
+      "key": "4M7jKjqLTnN2fYZsyWFv4TXDbPb9CzGyxAMooezTcrwu23YjDQ9WoC4Lw9KYzpsdj1rP257fkMRwYW5xi7RZa7qa",
+      "status": "verified",
+      "signature": "2LgAxT4ZE2bKcS9ogyz2RwHSfE7F9nR2VfW7aeKcVEU4s8rCYrwf3mWPDx5m3aHvj6kdWvwSSo1LeNNjoSiUjt4D",
+      "amountLamports": "10143",
+      "scope": "collection-settlement-finalized-funding"
+    },
+    {
+      "kind": "buyback",
+      "key": "4gQDLapwGnfNdipTMhSQBHZbrximVSTDsJA4bxQkK5SeoLM2ZE54Nb7GuHfx4dSQD8UjvqKcdtwejWvoUPXPfB82",
+      "status": "verified",
+      "signature": "BSuQMkEVfgkPJtRPrxbnyaiHEhroJkkvbvBrjQ2q6yVANP2uvwgL8hjAxGUGERjgd3QqfRnrVwq38BKRhNR8Phd",
+      "burnedBaseUnits": "475",
+      "spentLamports": "12679"
+    },
+    {
+      "kind": "buyback",
+      "key": "4zFCa8Ra3fnpziU5en87PBr6GYpTcmafH9sHeqMqxCcNmcBmwmRTEEzC8XutSgi7jzFzwYAyFjEV57D2zBNKwWKh",
+      "status": "verified",
+      "signature": "3Q7VdA8pShk4eMcj5gZ9pu9HKt8f6j5dziyR68orzY9899mvjC6spNBGWQ4TGgQJuSpSTRhkWh1DHRcRbJhXHaDH",
+      "burnedBaseUnits": "475",
+      "spentLamports": "12679"
+    },
+    {
+      "kind": "buyback",
+      "key": "5PqePaLuXaqKLWUph62625fcymtWYes3jwsF7PEv9UVh4Du7sXQJmZGEaoQZqkMqu9hi5NbWuh3i6rNDhbC6bRav",
+      "status": "verified",
+      "signature": "36WToJjFyehQb4GHE4eeUYhsJgXRxrXUAp6NdsJ76d4sT9FqkuXMKXrsgGZFsx3A1Uin6J9hrgSYSNYqhc86atnN",
+      "burnedBaseUnits": "420",
+      "spentLamports": "11202"
+    },
+    {
+      "kind": "buyback",
+      "key": "57wAJxoEyiifpc8zjFDKQscPCPhEkSGM5qXv1KVgvbuJ1vVN17qfRtxV8ET5jNbcQqad1rcCqkzEV6suJHRwehDC",
+      "status": "verified",
+      "signature": "4PYHrL3tgaXT8oA5uL8pqZpedLvP9r8ZoZmKNoB6kWJH1HdGePVB5WRp8gPgCdqx5k5i1CXUmZTEsywNhfS9TMsv",
+      "burnedBaseUnits": "475",
+      "spentLamports": "12679"
+    },
+    {
+      "kind": "buyback",
+      "key": "nvnxGq7fJ3bmT3g3fi5XJm64aaY6xxtxRMLdQBT2Gx74SP8Jxhx6pBCBoXH1TCFmzxhwEJtF6Xikvc2XZG8x8tL",
+      "status": "verified",
+      "signature": "uYnWu3SdYwNEexwVSDQu7Nj1NaGh1ECzNPsQHN7WeWAs12vox1EeeSJjPJ27TroP1FUme34dL927Vrp2zyYHTAn",
+      "burnedBaseUnits": "475",
+      "spentLamports": "12679"
+    },
+    {
+      "kind": "buyback",
+      "key": "2xvfBrhwwqout5ZiD4UezH54dTswedNFMmXgcNtSvaEHTS2xxK2pyNmBhqXt7kqFchepQcUu1wgz8PdhRMcjtV85",
+      "status": "verified",
+      "signature": "4WUrQrK6Ve3HUx2NHU1PDJw7h5DXufw9vX7VyJrZUkfMaiTJcJjdhdHWpN8tZb4NjBmr6KZY5RiYF2Gibgs2jrC6",
+      "burnedBaseUnits": "475",
+      "spentLamports": "12679"
+    },
+    {
+      "kind": "buyback",
+      "key": "aggregate:6zNzvSRKjhD29GnHgWUfY3pBSBztTgpfHSDCpUzi16yi",
+      "status": "verified",
+      "signature": "65NNTiMQeyhrbWdhVKmjvjGxfQksve3vpEsHDdjKB7Y7RpJPSQ5J3njTjLG6LR4oZNjzpPNAHV4CRgpnsxRcaUvZ",
+      "burnedBaseUnits": "555",
+      "spentLamports": "14815"
+    },
+    {
+      "kind": "buyback",
+      "key": "aggregate:Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6",
+      "status": "verified",
+      "signature": "3ZLYpEJwhUCSJ4qwnyAi5TM1fAG4VXsGsVKfTCZtzCSu2XHYD8fyr6gXk8MM8FTYysqEFKtKToCGwMa5kNK7Ykk6",
+      "burnedBaseUnits": "1945",
+      "spentLamports": "51859"
+    },
+    {
+      "kind": "buyback",
+      "key": "48mtJ8sZh1QQ4WtY3FZPGeRomDPxPLqcm8GnCXQy9qer5PdXQ3fa3Qe5CfYiquPz1pdKMGD1SWTgtmAXgaNMZJoR",
+      "status": "verified",
+      "signature": "3RMVdktdHaXq3m1D2v9SXJANAjhhFaXJ3ubeiQ34C9fR2FeUKThHxvGqfGCt3ZFnZk4bSX7tZdinsZRFYGgVEvUM",
+      "burnedBaseUnits": "2779",
+      "spentLamports": "74094"
+    },
+    {
+      "kind": "buyback",
+      "key": "u4yoCU61QLeWsJDv7sueWABHAWJPu5Eedt2iZXQnGe1he7J3Ta6Eue4LY9Eamv9s7KRD75kWU9VnMa8xPUmvzTt",
+      "status": "verified",
+      "signature": "2pKa24WcmgL3xqjrYaeU2EQAt3UNCDn6frGd2MsFQBcfBkEKbwm7Ke1gGLrksqRQ38QSqv8sqzL9gCSXe8R55tSN",
+      "burnedBaseUnits": "1389",
+      "spentLamports": "37037"
+    },
+    {
+      "kind": "buyback",
+      "key": "AC7ebRs39RGYH7MrSjoEaU5XjNSereqBfjDPv9WovTvo7Yvm6jefpno3thxhQLRst4Ez9mcSrwSq8rtGcmnYGoJ",
+      "status": "verified",
+      "signature": "5DpTz6AgcwR1rDr57jW561Vof4cPXRdjsgfqXE1kdUVdjFYmuSZTaHvwvVgsp5Vm7WcBVBunjirFTZYjzvVArMb8",
+      "burnedBaseUnits": "7436",
+      "spentLamports": "198242"
+    },
+    {
+      "kind": "buyback",
+      "key": "2FMxZutfd2zUoqkG5XLtjtMDs2nDjiz1GcZw9QnHAdq5ey81FLJfxLU6ewHYKcSNvRCSphY6EtoT3aJQtaLkRebQ",
+      "status": "verified",
+      "signature": "2LiNgS8WkFBQp9erFArRfaFp2KFTviNsRufgXBnVa6M2qo1Lzdxspe2v9HFFDvsz7tn9wKrhvC28DbxjMVqVzAU2",
+      "burnedBaseUnits": "5001",
+      "spentLamports": "133333"
+    },
+    {
+      "kind": "buyback",
+      "key": "4sDik4pbv2Bz2vsFS4Hxx8ovoKeLrEctLRdthCyaosf7ZmNptKLFAySPKULiDpck2C3HT4Et6j89rWckK9Utx5bV",
+      "status": "verified",
+      "signature": "5FBG6QeJjdr1voP2CrRwwg8bV8WpgAt5qMyZMaAAUDFhaMCHAzyJbQGAaUBuEb7cx284sZPpLrHJeHWjuuzExHyF",
+      "burnedBaseUnits": "1389",
+      "spentLamports": "37037"
+    },
+    {
+      "kind": "buyback",
+      "key": "4fwf5apcPVT6bw73BZG3dqwzsfPH1yci6oLZv2fx93dDTTVn4PwK8mwSWqunX8AsPpxFMzJM7nAtWmDq1F7jy2B5",
+      "status": "verified",
+      "signature": "3PoUsJaUE8XxzCewMVCY3MhQArBgrSsgDSsKWkkDz5JTTUosy1NYfx5CXWLGRRTYGXzujn82nUCY9XhZiijKcuma",
+      "burnedBaseUnits": "555",
+      "spentLamports": "14815"
+    },
+    {
+      "kind": "buyback",
+      "key": "4tVSsNquSnUE9oTeHS8eFa3RJ4N81FkZN8y3wd4nAPpZybLgLg3PdEoCMKpyfA2JsjR88A4f4wYr7FaDySHMap8r",
+      "status": "verified",
+      "signature": "3ZN3Py3NjsonQkCY6qG6mcCpscS8DnFbuK4uMgbmNjxGnCXhVBo5oVjyt1uSHcSkPJFrtJcaFV9E75DvKRLUR6mK",
+      "burnedBaseUnits": "882",
+      "spentLamports": "23516"
+    },
+    {
+      "kind": "buyback",
+      "key": "51CyHBb1nSeA895rn6FqDwLkQRS9xqfqdLi2tRSvaEzJ2qTGeq8Ng5SLuTAyEmsgMXwfQGkVf8GogjQnJ6ExMyMn",
+      "status": "verified",
+      "signature": "6a6HUSwoMmMvLXDQEF5EahMUg78yFyRRd5sUH8PwENTVkhmBhH6akoFKLjimpWivzboiTGSQzCGQU7BtH3Pn5L5",
+      "burnedBaseUnits": "2511",
+      "spentLamports": "66955"
+    },
+    {
+      "kind": "buyback",
+      "key": "2p2eXeMYurF9jw21BerEasLy35xLBNbhts2AT8k7Jnf2PGvZzGKNo6RbtoDJzjJLac7BhQNJZTG5SbxPgSsneNLr",
+      "status": "verified",
+      "signature": "5MTcHhKTYED284AtgRkTRUxRgVepukd5DKgbgWDKtQwyp2aBEb8Y7pivMUeaUvABeDKhiG24fvbEskdirLEsaLSF",
+      "burnedBaseUnits": "1160",
+      "spentLamports": "30924"
+    },
+    {
+      "kind": "buyback",
+      "key": "5YJqkxHFMPJYpYNK5f3iUZosiXhttGr3DDv5tEyygDqQVGRJJyL8G3BTD1B7RyWrKC5ewopmH3y43eUEXAmGpvoS",
+      "status": "verified",
+      "signature": "3V594GDDeaPqC4RotR5WFeK9dMRSzfaPseg6gYn9zDdVELAfDGrBUwMM2SEJWBPrzTFQUM5f9V9WzGrHMFediAsm",
+      "burnedBaseUnits": "4744",
+      "spentLamports": "117376"
+    },
+    {
+      "kind": "buyback",
+      "key": "5RF74XcrKFMEaErXmXYXBJLnZgVcBGUuVwcTxBkYuNqs4r61HJbCCoTpPBsC8dDwizXMVp6AZBcokbdnZXedWdjA",
+      "status": "verified",
+      "signature": "ttvCo7fKZVKpv1ZEYngeV9KtrZJahhtS3xbXr8Lfnqq9GGhGBtf8VqrYQURHQpvEsjZh2yAHXfwq8dB8oLh2xD9",
+      "burnedBaseUnits": "5153",
+      "spentLamports": "127508"
+    },
+    {
+      "kind": "buyback",
+      "key": "4ZkFLXEEvQ932bQBB4GtHdaXSEx1ZCgGhspcu8iQmpzuuSQiYYyNqP19YfFxG1Sj2VT5o3Mgxy5bAj485d9GwXo8",
+      "status": "verified",
+      "signature": "4pba4ofJ2TmUE64Ar6YhhJWrobJTTuKJoomQBibhfnG8C8VrrdkwJgA3G5mUKLnPhwguDtxb5xLQKvBy6VBmr7PK",
+      "burnedBaseUnits": "1038",
+      "spentLamports": "12679"
+    },
+    {
+      "kind": "buyback",
+      "key": "5k2BoeHmdP9ubfwefpeF3eP6TjbGn1da3sydpZhcT1caiiRWn2f71RF2pjm4aHUq8VXYPCqAyww7ddJuZ4wW6iPv",
+      "status": "verified",
+      "signature": "sX1AJvCY75T962ovQzv1jkYq9x9G8cmoE1yYP2dVQWaP23RNRxvyUvbVU7c4r2Pfp1eiYYKyPfydLVzHkbjssxL",
+      "burnedBaseUnits": "1038",
+      "spentLamports": "12679"
+    },
+    {
+      "kind": "buyback",
+      "key": "3NwjaCDoxCjyxzFig2XGUsp4jNprVMyU3j5t421Cx495RAG9g3zZUMh6jWa9TyVw7Ycyd1udMF1yJB1V2BktdF76",
+      "status": "verified",
+      "signature": "26ogXPF8TGw2JfzgKeWybMEnM91TYJ51yGEiUMvkQerTb4xSBYWcYkZCZcZ54YkMQnsrYi7eP6K9BupYyfNh5PKY",
+      "burnedBaseUnits": "1038",
+      "spentLamports": "12679"
+    },
+    {
+      "kind": "buyback",
+      "key": "skePX19svW9x2zKs5bygHVnPPHVrCtg2Sj5WgdaKrzjz5fpLQVZ94dfG8gRs1955JrnbSSzp3L4ybmVodjhiz9J",
+      "status": "verified",
+      "signature": "5q5C5evjfDAT5fHQxKfLrxgjq44mFH4j3x7E5cyR1TARk4cUeXW7PBiLwxVSmttcgdYNzu1RVgBX3mF9puQzujjH",
+      "burnedBaseUnits": "13406",
+      "spentLamports": "163599"
+    },
+    {
+      "kind": "buyback",
+      "key": "3W8PVZpTR8bqMYcQTxxvktLofoxqu7cWKZYT5VgLSfotxPZ6yQt5CitECg8RSHZiTpk22eZpCVjpt4wo88g8FKYs",
+      "status": "verified",
+      "signature": "3oNFu99s8ESXg1g7kgC2vqv7LmHJRkxJWokgS9NGtFkQ5o78XMFpYjZ9st5R9rUhCU7NWkiHqpXxeuAmsGrHgTDw",
+      "burnedBaseUnits": "1038",
+      "spentLamports": "12679"
+    },
+    {
+      "kind": "buyback",
+      "key": "4M7jKjqLTnN2fYZsyWFv4TXDbPb9CzGyxAMooezTcrwu23YjDQ9WoC4Lw9KYzpsdj1rP257fkMRwYW5xi7RZa7qa",
+      "status": "verified",
+      "signature": "2ujMJEgtQzJZsjtmk892TWAWLzybWhwaaDpXEMhrzMHNdft2jAeAgkKN4LeERNtJb1EPxT24sUGGWJDBisisDPdb",
+      "burnedBaseUnits": "1038",
+      "spentLamports": "12679"
+    },
+    {
+      "kind": "buyback",
+      "key": "4UQeq1HrggWaUTS9KfQEpzNtADBQvZXEi33mWL5JPn6oMmxzvqRXHmLzNkJJ9kgTaBb2qGbkmDpiiUpKMpGveDYS",
+      "status": "verified",
+      "signature": "42YjUyGq84CEsnPynzQBwsxSgV8TwCXvazgZ3pxGYPrBccbgCZ6PuZNdubqKwUQj7BMKEtt4Dzhbo9gUC1E7DVn6",
+      "burnedBaseUnits": "1038",
+      "spentLamports": "12679"
+    },
+    {
+      "kind": "agency-buyback",
+      "key": "agency:692nhvjsQGgESS2xRnmRdaz9hUmBtXubZJLCasf9dNnC:1:0",
+      "status": "verified",
+      "signature": "2GrsZVxuahJKdkKBbM5EgutJZzEhguxRJaGCvbdfTjKFKSWJBxTArDucsnfASpFF4zFQkpqWeojrUWgKYRhwEoN",
+      "burnedBaseUnits": "9426846592",
+      "spentLamports": "48976"
+    },
+    {
+      "kind": "agency-buyback",
+      "key": "agency:692nhvjsQGgESS2xRnmRdaz9hUmBtXubZJLCasf9dNnC:2:0",
+      "status": "verified",
+      "signature": "5aGL4NVGvdT3bo14t6Dwy8BgF5wm7BNWsEskGky7xuTtiHjnMudx1sA48QA6JUjUDqmPENoz7yRXi7BM4wJj84dW",
+      "burnedBaseUnits": "9425878075",
+      "spentLamports": "48976"
+    },
+    {
+      "kind": "agency-buyback",
+      "key": "agency:6zNzvSRKjhD29GnHgWUfY3pBSBztTgpfHSDCpUzi16yi:1:0",
+      "status": "verified",
+      "signature": "Qr7QzKe3ff7rJg599K1s8d5F57zxySFDXSDPqJFeVoa9Kr9FUaL1HTKLXzpxr7B3K79BHD6kEHJjE4hBTRabHq2",
+      "burnedBaseUnits": "2912735420",
+      "spentLamports": "66315"
+    },
+    {
+      "kind": "agency-buyback",
+      "key": "agency:6zNzvSRKjhD29GnHgWUfY3pBSBztTgpfHSDCpUzi16yi:2:0",
+      "status": "verified",
+      "signature": "5eb7nHuacykuiR8egymTs3CeFGzkiL9xDPYKkw4PD7mvh7yGtFw633PbrQCHDvnexvwCnLUaZ6Pt7tVW8XBnmasb",
+      "burnedBaseUnits": "2912541849",
+      "spentLamports": "66315"
+    },
+    {
+      "kind": "agency-buyback",
+      "key": "agency:Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6:1:0",
+      "status": "verified",
+      "signature": "3fwj53HBvZxnuNFJt5mukYpVEKp93wQj9dTwJUcQNBypfbnPTixAkhCMyc5kZPv1L7cj69ThTRWCrh3dnVkWuz8b",
+      "burnedBaseUnits": "6239366714",
+      "spentLamports": "25501"
+    },
+    {
+      "kind": "agency-buyback",
+      "key": "agency:Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6:2:0",
+      "status": "verified",
+      "signature": "4YaZ7rATBfbgmTuGNq2BgBGs9bFD5KwJxYhUHNaJvCn23LenPCyKHkm7nNvpusrYYyMXp5LSho7jtK5snA7Jh3z9",
+      "burnedBaseUnits": "6238990359",
+      "spentLamports": "25501"
+    },
+    {
+      "kind": "agency-buyback",
+      "key": "agency:wVuV4nH9Rp3pBnhSmobo3BRp3nSW9mnoak3pfq3EaYc:1:0",
+      "status": "verified",
+      "signature": "5Z8ymAZbbVcevJGRFU7MS6Ye4SNA4yRp51sR4A6zdfyakvCC8wvCfCu4RtrUKEHxRfNSzhYAg1YxCuFeYutAPQZp",
+      "burnedBaseUnits": "18978152077",
+      "spentLamports": "35255"
+    },
+    {
+      "kind": "agency-buyback",
+      "key": "agency:wVuV4nH9Rp3pBnhSmobo3BRp3nSW9mnoak3pfq3EaYc:2:0",
+      "status": "verified",
+      "signature": "3LRcUu9jcTwuyRKyyQRYPQpQ8ftqv3Yx8bcofymaPakrTxh6Jk6GUL8WTgxHhCrL7Psk9wXmGcTHajvMt7rCxLLf",
+      "burnedBaseUnits": "18975804802",
+      "spentLamports": "35255"
+    }
+  ],
+  "unverifiedCount": 0,
+  "manualRemaining": [
+    "Fresh X OAuth identity/claim journey",
+    "Fresh admin wallet/email-authorized withdrawal"
+  ],
+  "isolatedAdminJournal": {
+    "status": "not-run",
+    "reason": "Separate local Docker test; this audit creates no containers."
+  }
+}
