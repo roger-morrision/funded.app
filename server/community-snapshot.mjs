@@ -129,6 +129,29 @@ function sum(rows) {
   return positive(rows).reduce((total, row) => total + row.balance, 0n);
 }
 
+// Supply can shrink after the cutoff even with mint authority disabled. Only
+// restore decreases proven by successful SPL burn instructions in this receipt.
+function verifiedBurnedSupply(transaction, mint) {
+  if (transaction.meta?.err) return 0n;
+  const keys = transactionKeys(transaction);
+  const message = transaction.transaction.message;
+  const instructions = [...(message.instructions || message.compiledInstructions || []),
+    ...(transaction.meta?.innerInstructions || []).flatMap(group => group.instructions || [])];
+  return instructions.reduce((total, instruction) => {
+    const program = instruction.programId ? new PublicKey(instruction.programId) : keys[instruction.programIdIndex];
+    if (!program || ![TOKEN_PROGRAM_ID, TOKEN_2022_PROGRAM_ID].some(key => key.equals(program))) return total;
+    if (instruction.parsed) {
+      const { type, info } = instruction.parsed;
+      if (!['burn', 'burnChecked'].includes(type) || info?.mint !== mint) return total;
+      return total + amount(type === 'burn' ? info.amount : info.tokenAmount?.amount);
+    }
+    const data = instructionBytes(instruction), accounts = instruction.accounts || instruction.accountKeyIndexes;
+    if (![8, 15].includes(data[0]) || data.length !== (data[0] === 8 ? 9 : 10)
+      || !keys[accounts?.[1]]?.equals(new PublicKey(mint))) return total;
+    return total + data.readBigUInt64LE(1);
+  }, 0n);
+}
+
 async function completeFinalizedBase(connection, mintKey,retainEvidence=false) {
   const mintAddress = mintKey.toBase58();
   try {
@@ -189,7 +212,7 @@ export function reverseReplayCommunitySnapshot({ mint, migrationSlot, migrationB
     || !Number.isSafeInteger(baseSlot) || baseSlot < migrationSlot || baseSlot - migrationSlot > MAX_REPLAY_SLOTS) {
     throw new Error('Migration-to-base replay exceeds the verified bounded slot range.');
   }
-  const supply = amount(String(supplyBaseUnits));
+  let supply = amount(String(supplyBaseUnits));
   if (supply <= 0n) throw new Error('Eligibility mint has no positive supply.');
   const ledger = new Map();
   for (const row of baseAccounts || []) {
@@ -217,6 +240,10 @@ export function reverseReplayCommunitySnapshot({ mint, migrationSlot, migrationB
       const tx = block.transactions[txIndex];
       const post = rowsFromTransaction(tx, mintKey, 'postTokenBalances');
       const pre = rowsFromTransaction(tx, mintKey, 'preTokenBalances');
+      const decrease = sum(pre) - sum(post);
+      if (decrease < 0n || decrease !== verifiedBurnedSupply(tx, mintKey))
+        throw new Error('Historical supply change does not match a verified SPL burn.');
+      supply += decrease;
       for (const account of new Set([...post.keys(), ...pre.keys()])) {
         const expectedPost = post.get(account), observed = ledger.get(account);
         if ((expectedPost?.balance || 0n) !== (observed?.balance || 0n)

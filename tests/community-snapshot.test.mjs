@@ -5,7 +5,31 @@ import { PublicKey } from '@solana/web3.js';
 import { NATIVE_MINT, TOKEN_PROGRAM_ID } from '@solana/spl-token';
 import { PUMP_PROGRAM_ID } from '@pump-fun/pump-sdk';
 import { PUMP_AMM_PROGRAM_ID, canonicalPumpPoolPda } from '@pump-fun/pump-swap-sdk';
-import { captureExactCommunitySnapshot } from '../server/community-snapshot.mjs';
+import { captureExactCommunitySnapshot, reverseReplayCommunitySnapshot } from '../server/community-snapshot.mjs';
+
+test('reverse replay restores a verified burn to the migration-slot supply', () => {
+  const balance = value => [{ accountIndex: 0, mint: mint.toBase58(), owner: holders[0].toBase58(), uiTokenAmount: { amount: String(value) } }];
+  const burn = { transaction: { message: { accountKeys: [accounts[0]], instructions: [{ programId: TOKEN_PROGRAM_ID,
+    parsed: { type: 'burnChecked', info: { mint: mint.toBase58(), tokenAmount: { amount: '5' } } } }] } },
+    meta: { err: null, preTokenBalances: balance(105), postTokenBalances: balance(100) } };
+  const input = { mint, migrationSlot: 1000, migrationBlockTime: 1795000000, baseSlot: 1001,
+    baseAccounts: [{ account: accounts[0], wallet: holders[0], balance: '100' }], supplyBaseUnits: '100',
+    blockSlots: [1001], blocks: new Map([[1001, { parentSlot: 1000, transactions: [burn] }]]) };
+  const snapshot = reverseReplayCommunitySnapshot(input);
+  assert.equal(snapshot.supplyBaseUnits, '105');
+  assert.equal(snapshot.accounts[0].balance, '105');
+  burn.transaction.message.instructions = [];
+  assert.throws(() => reverseReplayCommunitySnapshot(input), /verified.*burn/i);
+  const data = Buffer.alloc(10); data[0] = 15; data.writeBigUInt64LE(5n, 1); data[9] = 6;
+  burn.transaction.message.accountKeys.push(mint, TOKEN_PROGRAM_ID);
+  burn.meta.innerInstructions = [{ index: 0, instructions: [{ programIdIndex: 2, accounts: [0, 1], data }] }];
+  assert.equal(reverseReplayCommunitySnapshot(input).supplyBaseUnits, '105');
+  data.writeBigUInt64LE(4n, 1);
+  assert.throws(() => reverseReplayCommunitySnapshot(input), /verified.*burn/i);
+  data.writeBigUInt64LE(5n, 1);
+  burn.meta.preTokenBalances = balance(95);
+  assert.throws(() => reverseReplayCommunitySnapshot(input), /verified.*burn/i);
+});
 
 const migrationSlot = 1_000;
 const mint = new PublicKey(Buffer.alloc(32, 1));
