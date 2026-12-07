@@ -57,6 +57,22 @@ test('Docs supplementary cards start collapsed and retain the same disclosure wh
 });
 
 for (const width of [320, 390, 900, 1280]) {
+  test(`hero carousel controls preserve the following section at ${width}px`, async () => {
+    const browser = await chromium.launch();
+    try {
+      const page = await browser.newPage({ viewport: { width, height: 844 } });
+      await fixture(page, section('<section class="hero-section"') + '<section id="after-hero">Featured tokens</section>', 'overview');
+      const top = () => page.locator('#after-hero').evaluate(node => node.getBoundingClientRect().top);
+      const initial = await top();
+      await page.evaluate(async () => {
+        const { initializeHeroBenefitsCarousel } = await import('/src/features/home/hero-benefits-carousel.js');
+        initializeHeroBenefitsCarousel();
+      });
+      await page.waitForTimeout(100);
+      assert.ok(Math.abs(await top() - initial) <= 1, `carousel controls moved the following section by ${await top() - initial}px`);
+      if (width <= 560) assert.ok(await page.locator('.hero-benefits-nav').isVisible());
+    } finally { await browser.close(); }
+  });
   test(`Analytics chart mount and populated proof totals keep following content still at ${width}px`, async () => {
     const browser = await chromium.launch();
     try {
