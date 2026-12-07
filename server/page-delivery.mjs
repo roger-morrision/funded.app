@@ -157,6 +157,12 @@ export function createPageDelivery({ staticRoot, store, solanaCluster, respond, 
                       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' });
                       return end(res, exploreTemplate);
                     }
+            // Wallet pages carry their tab title from the first byte; the app can take seconds to start on phones.
+            if (readRequest && /^\/wallet\/[1-9A-HJ-NP-Za-km-z]{32,44}\/?$/.test(url.pathname)) {
+              const page = (await readTemplate()).replace(/<title>[^<]*<\/title>/, '<title>Wallet · richpad.fun</title>');
+              res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' });
+              return end(res, page);
+            }
             if (readRequest && isAppPagePath(url.pathname)) return await serveStatic('/', res);
     if (readRequest && !url.pathname.startsWith('/api/')) return await serveStatic(url.pathname, res);
     return false;

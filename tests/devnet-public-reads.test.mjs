@@ -83,3 +83,12 @@ test('a failed token config read is not kept', async () => {
   await handle({ method: 'GET' }, {}, new URL('https://x.test/api/token-config'));
   assert.deepEqual(sent.map(row => row.status), [503, 200]);
 });
+
+test('a wallet page is served with its tab title already set', async () => {
+  const pages = createPageDelivery({ staticRoot: '.', solanaCluster: 'devnet', store: {}, respond: () => {} });
+  const res = response();
+  assert.equal(await pages.handlePages({ method: 'GET' }, res, new URL(`https://x.test/wallet/${WALLET}`)), true);
+  assert.equal(res.status, 200);
+  assert.match(String(res.body), /<title>Wallet · richpad\.fun<\/title>/);
+  assert.equal(String(res.body).match(/<title>/g).length, 1);
+});
