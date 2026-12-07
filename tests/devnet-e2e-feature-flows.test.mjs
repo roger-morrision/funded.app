@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Keypair } from '@solana/web3.js';
+import { Keypair, SendTransactionError } from '@solana/web3.js';
 import bs58 from 'bs58';
 import nacl from 'tweetnacl';
 import { retryTransient } from '../scripts/devnet-e2e/retry.mjs';
@@ -11,7 +11,15 @@ import { isRefusal } from '../scripts/devnet-e2e/flows/airdrop-claims.mjs';
 import { createApi } from '../scripts/devnet-e2e/api.mjs';
 import { decodeBoostPayment } from '../server/boost-payment-journal.mjs';
 import { boostMemo } from '../boost-offer.js';
-import communityClaim, { communityCycle } from '../scripts/devnet-e2e/flows/community-claim.mjs';
+import communityClaim, { communityCycle, retryableSellBack } from '../scripts/devnet-e2e/flows/community-claim.mjs';
+
+test('sell-back retries only an explicit preflight blockhash rejection', () => {
+  const rejected = new SendTransactionError({ action: 'simulate', signature: '', transactionMessage: 'Blockhash not found', logs: [] });
+  assert.equal(retryableSellBack(rejected), true);
+  assert.equal(retryableSellBack(new SendTransactionError({ action: 'send', signature: 'sent', transactionMessage: 'Blockhash not found' })), false);
+  for (const message of ['confirmation timed out', 'fetch failed', '429', 'block height exceeded', 'Blockhash not found'])
+    assert.equal(retryableSellBack(new Error(message)), false);
+});
 
 test('community cycle sells back even when drop observation fails', async () => {
   let sold = 0;

@@ -1,4 +1,4 @@
-import { PublicKey } from '@solana/web3.js';
+import { PublicKey, SendTransactionError } from '@solana/web3.js';
 import { mkdir, writeFile } from 'node:fs/promises';
 import bs58 from 'bs58';
 import { defineFlow } from '../flow.mjs';
@@ -9,6 +9,9 @@ import { apiCheck, hasEnv } from './common.mjs';
 
 const GRADUATOR = 'graduator-community-claim';
 const GRADUATOR_LAMPORTS = 940_000_000n; // ~0.85 SOL completes a fresh Devnet curve, plus fees and slippage
+
+export const retryableSellBack = error => error instanceof SendTransactionError
+  && /^Simulation failed\.[\s\S]*Blockhash not found/i.test(error.message);
 
 export async function communityCycle(work, sellBack) {
   let result, recovery;
@@ -72,7 +75,7 @@ export default defineFlow({
         const accounts = await ctx.chain.connection.getParsedTokenAccountsByOwner(buyer.publicKey, { mint }, 'finalized');
         const raw = accounts.value.reduce((sum, row) => sum + BigInt(row.account.data.parsed.info.tokenAmount.amount), 0n);
         if (raw > 0n) {
-          // Rebuild (fresh quote and blockhash) on each attempt: an expired or unknown blockhash is transient.
+          // A preflight blockhash rejection proves this send was refused.
           let lastError;
           for (let attempt = 0; attempt < 4; attempt += 1) {
             try {
@@ -80,7 +83,7 @@ export default defineFlow({
               return { signature: await ctx.chain.sendFinalized(sell.instructions, [buyer]) };
             } catch (error) {
               lastError = error;
-              if (!/blockhash|block height exceeded|429|timed? ?out|fetch failed/i.test(String(error.message))) throw error;
+              if (!retryableSellBack(error)) throw error;
               await (ctx.sleep || (ms => new Promise(resolve => setTimeout(resolve, ms))))(3_000);
             }
           }

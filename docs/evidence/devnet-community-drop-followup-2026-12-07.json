@@ -1,0 +1,171 @@
+{
+  "recordedAt": "2026-12-07T06:43:06.154Z",
+  "scope": "Independent Devnet community acceptance after the snapshot fix; no Mainnet deployment",
+  "deployment": {
+    "checkedAt": "2026-12-07T06:26:14.112414+00:00",
+    "previousRevision": "8024d808c1cf74c0bc154aa7fd37a0ef8c7669e5",
+    "revision": "610279e4a426080a2eb34b5fa77c02cd4b5b8aef",
+    "image": "sha256:223a8564a8bd700a0cebafd27a604c7865c13bbbc242bccf367b693488d79696",
+    "compose": "/opt/funded-vip-devnet/610279e4/compose.json",
+    "snapshotSha256": "0e3d7ebceb342e3adbd568f8cc15b23902c79728ec56b2a0f29b1e996bca6677",
+    "mainnetUnchanged": true,
+    "mainnetContainers": 7,
+    "imageTests": 57,
+    "deploymentObservation": "Concurrent deployment already published the exact approved snapshot fix; older candidate was not activated."
+  },
+  "postRunDeployment": {
+    "revision": "1b9410c2913e68e240d69761b94ea39f62cc0bc2",
+    "compose": "/opt/funded-vip-devnet/1b9410c2-analytics/compose.json",
+    "snapshotSha256": "0e3d7ebceb342e3adbd568f8cc15b23902c79728ec56b2a0f29b1e996bca6677",
+    "mainnetUnchanged": true,
+    "mainnetContainers": 7,
+    "note": "A concurrent analytics release retained the exact snapshot fix."
+  },
+  "harnessCommitAtLiveRun": "be52db943efb3340499243d91b4da732723d12a5",
+  "acceptedRun": {
+    "mode": "live",
+    "deployedRevision": "610279e4a426080a2eb34b5fa77c02cd4b5b8aef",
+    "acceptance": {
+      "status": "passed-selected-flows",
+      "accepted": true,
+      "exitCode": 0
+    },
+    "flows": [
+      {
+        "id": "community-claim",
+        "status": "complete",
+        "needs": [
+          "FUNDED_E2E_FUNDER_KEY_FILE",
+          "about 1.2 SOL (about 0.6 SOL returns from the sell-back)"
+        ],
+        "budgetLamports": "1250000000",
+        "mode": "live",
+        "verification": {
+          "mint": "EMo643V4pzd8C2nUVtgPXRhgBNegUZyWFJK1GCmgtKpT",
+          "migrationSlot": 530373926,
+          "merkleRoot": "ad7f3eeb8498d9602755c5df2488dcdb9f83a28f2bf1d58506f127f9de15a4a9",
+          "openingSignature": "5ox8LkogL1du3oTYGVskpLpjUD5XWiabNnKdmcRx33fbRciPJp6SuS4KdT2Ev8y9etWtPEUNLF4CVS8BPMYH8Zqm",
+          "wallets": 28,
+          "delivered": 28,
+          "totalBaseUnits": "30000000000000",
+          "claimedBaseUnits": "29999999999992",
+          "roundingDustBaseUnits": "8",
+          "graduationSignatures": [
+            "31tfdk5DfrKHfsrNTfCT5DgcFu9JekdsKmd8oZ4JY7C2W2UgsJjP3hk7Yvx1VbzuM9tJHZnmNFDCDpKZUfGJkU1Q"
+          ],
+          "sellBack": {
+            "signature": "3ZuTxPTJTDvdAWyEypGPJt6EUSkH7mYMiCQWvXacH18N3Pzz1AMWaWEZVHry5SyeNr4KPoz3mf26cQVZudaawmfW"
+          }
+        },
+        "outcome": "passed"
+      },
+      {
+        "id": "cleanup",
+        "refundFailures": [],
+        "wallets": [
+          {
+            "kind": "fund",
+            "label": "creator-community-claim",
+            "lamports": "250000000",
+            "signature": "aS3618YY65TPa9EXpZoVxWsCheJwisDhQQ2bRrmLHfqj1eP248J7WxxDpZfksCuEq1MYRx1fMmgf8pu7w3VtZmU"
+          },
+          {
+            "kind": "fund",
+            "label": "graduator-community-claim",
+            "lamports": "940000000",
+            "signature": "HquxeP1EJacAatUa5WxtvogCMvWWeidxJZxYo3Ca9KuUZtShgHmsBJCWPdFXhFg7aVefqcDrGjnpmxy6frfnJ3e"
+          },
+          {
+            "kind": "refund",
+            "label": "creator-community-claim",
+            "lamports": "212840807",
+            "signature": "jMy9qtzPaZFYnd2W9Nmp3eF2BLjTRZiLTpDbYGpAP9Ea7QsnoAMeUakQVe5mjm6hvH2mW8SbAiVsgrbvMnZwZVb"
+          },
+          {
+            "kind": "refund",
+            "label": "graduator-community-claim",
+            "lamports": "719024247",
+            "signature": "5KinsjJvanjcaBY8exupAkub7vb4oW9nMFNAhZKajgAfN9PvZSfgCN5ddmeEAhrEYHtcG6MsiWWYNzeEz94EdcZA"
+          }
+        ],
+        "budget": {
+          "capLamports": "3000000000",
+          "committedLamports": "1190000000",
+          "perFlow": {
+            "community-claim": "1190000000"
+          }
+        }
+      }
+    ],
+    "budget": {
+      "capLamports": "3000000000",
+      "committedLamports": "1190000000",
+      "perFlow": {
+        "community-claim": "1190000000"
+      }
+    }
+  },
+  "independentFinalizedDropAudit": {
+    "checkedAt": "2026-12-07T06:39:16.782Z",
+    "mint": "EMo643V4pzd8C2nUVtgPXRhgBNegUZyWFJK1GCmgtKpT",
+    "drop": "8GzRfVueSs9dz3sAnEoYuvWJLZ1ApbfYRCcHYSKMsPia",
+    "root": "ad7f3eeb8498d9602755c5df2488dcdb9f83a28f2bf1d58506f127f9de15a4a9",
+    "migrationSlot": 530373926,
+    "snapshotSlot": 530373926,
+    "leafCount": 28,
+    "verifiedPaidWalletCount": 28,
+    "totalBaseUnits": "30000000000000",
+    "claimedBaseUnits": "29999999999992",
+    "closed": false
+  },
+  "sellBackProof": {
+    "signature": "3ZuTxPTJTDvdAWyEypGPJt6EUSkH7mYMiCQWvXacH18N3Pzz1AMWaWEZVHry5SyeNr4KPoz3mf26cQVZudaawmfW",
+    "slot": 530375159,
+    "finalized": true,
+    "feePayerNetSolCreditLamports": "641443017"
+  },
+  "earlierAttemptAndRecovery": {
+    "checkedAt": "2026-12-07T06:32:50.481Z",
+    "mint": "7TAfAty3K1h4dZ1vj6xZqeCzdKXeGYnKJ8q4SZqY8Eji",
+    "outcome": "failed",
+    "reason": "No snapshot captured within the 256-slot window after deployment; reserve receipt and canonical migration were verified.",
+    "migrationSignature": "317ymcW8qZaZ4e47vQHrai8RK9xSCdSsu4FQkHZAAaRv9giQPtneXWsJoocek8b4Fz6qfAM82QZQBUMsuGz96N2x",
+    "migrationSlot": 530372061,
+    "sellBack": {
+      "signature": "61sjBeXWk8TdZdwD51PyrQ5LSFRSD5UeEbxqWnvRff21GiUfZnxkBG6Z1mXCKqubeC1c4JsJVNB7H1JZKqrSW7R8",
+      "tokenBaseUnits": "763100000000000",
+      "solBalanceDeltaLamports": "641443017"
+    },
+    "refundFailures": [],
+    "refunds": [
+      {
+        "kind": "refund",
+        "label": "graduator",
+        "lamports": "719024247",
+        "signature": "NQU6UPFAuphrLGRsFV3bfuiXdKzaRDtUjmNFgpwJTre7VRhiCbsH8GkkyZxM1gt68chobzaPVfBwgkFpJoyBaHn"
+      },
+      {
+        "kind": "refund",
+        "label": "creator",
+        "lamports": "212840807",
+        "signature": "3Qk3tqyVNc8cpfp14BnyN1zKuzRkN7sMZE24YiQCiyPzMY2N77NnW87ypahupSjQZrtGUbczaoupDK6YWwW7fTz4"
+      }
+    ]
+  },
+  "retryCorrection": {
+    "problem": "Rebuilding after an ambiguous send or confirmation error can retry a stale full token balance.",
+    "change": "Retry only SDK preflight simulation failures explicitly reporting Blockhash not found. Other errors stop rebuilding and preserve the recovery key.",
+    "regression": "Test rejects send-action errors, generic blockhash messages, timeouts, network failures,429 and block-height confirmation errors.",
+    "liveScope": "Successful live run preceded this error-path-only restriction; successful send and confirmation path is unchanged."
+  },
+  "validation": {
+    "rootTests": 488,
+    "rootFailures": 0,
+    "snapshotTestsInsideRunningImage": 57,
+    "archiveAndReplayTests": 47,
+    "syntax": "Full 1572-file syntax check plus current changed-flow syntax check passed",
+    "sourceSize": "passed",
+    "codeReview": "No material findings after narrowed preflight-only retry",
+    "cce": "Unavailable in this environment; index and savings commands could not run."
+  }
+}
