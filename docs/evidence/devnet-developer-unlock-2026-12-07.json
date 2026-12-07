@@ -1,0 +1,68 @@
+{
+  "recordedAt": "2026-12-07",
+  "scope": "Live Devnet run of scripts/devnet-e2e flow developer-unlock with a throwaway creator wallet funded from the e2e funder; test SOL only.",
+  "command": "FUNDED_E2E_LIVE=devnet-ephemeral node scripts/devnet-e2e/run.mjs --live --flow=developer-unlock",
+  "report": {
+    "mode": "live",
+    "acceptance": {
+      "status": "passed-selected-flows",
+      "accepted": true,
+      "exitCode": 0
+    },
+    "flows": [
+      {
+        "id": "developer-unlock",
+        "status": "complete",
+        "needs": [
+          "FUNDED_E2E_FUNDER_KEY_FILE"
+        ],
+        "budgetLamports": "260000000",
+        "mode": "live",
+        "verification": {
+          "mint": "EuzVM3qzbH13wwQ7tnauDXRhmAtSb5MR8WsuPvnZiDxV",
+          "amount": "34281146476108",
+          "unlockAt": "2026-12-07T02:13:58.000Z",
+          "earlyRejection": "{\"InstructionError\":[1,{\"Custom\":6000}]}",
+          "releasedBy": "creator",
+          "releaseSignature": "5orgm8w8dyouKqLdRMyEV8oGxHiXXD5U9mihDTDs9aGy247WZ9pY2612bXnFQBhXGsmiS5x7xsnmXon2tvzj9whS",
+          "releasedAt": "2026-12-07T02:14:19.000Z",
+          "creatorBalance": "34281146476108",
+          "repeatRejection": "{\"InstructionError\":[1,{\"Custom\":6001}]}"
+        },
+        "outcome": "passed"
+      },
+      {
+        "id": "cleanup",
+        "refundFailures": [],
+        "wallets": [
+          {
+            "kind": "fund",
+            "label": "creator-developer-unlock",
+            "lamports": "250000000",
+            "signature": "4xvQcLwz9uw7qW6Sk2THyM1ZD8yuepNyEStqoxyNw5FMHMGNNyCxFhMjahXototU2EepwS4o23ZFRGKPNYsjnwwA"
+          },
+          {
+            "kind": "refund",
+            "label": "creator-developer-unlock",
+            "lamports": "200833519",
+            "signature": "4TtEERkAVrxbf556ksDitZZ4qvtw3hVmtFrhXXfrAtKF7yeTn2u77bZyRhTWN9HriZX5ffxrcTkK7HiuBPWTdXc6"
+          }
+        ],
+        "budget": {
+          "capLamports": "3000000000",
+          "committedLamports": "250000000",
+          "perFlow": {
+            "developer-unlock": "250000000"
+          }
+        }
+      }
+    ],
+    "budget": {
+      "capLamports": "3000000000",
+      "committedLamports": "250000000",
+      "perFlow": {
+        "developer-unlock": "250000000"
+      }
+    }
+  }
+}
