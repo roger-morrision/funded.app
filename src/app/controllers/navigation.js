@@ -234,7 +234,11 @@ export function createNavigationController(appState) {
       status: ['Service status', 'Live service checks'],
     }[route] || ['Overview', 'Verified activity and next steps'];
     if (appState.coinRouteRequested()) copy = ['Token', 'Market activity and trade'];
-    if (appState.walletRouteRequested()) copy = ['Wallet', 'Balances and confirmed activity'];
+    if (appState.walletRouteRequested()) {
+      copy = ['Wallet', 'Balances and confirmed activity'];
+      // Name the tab now; the workspace module that owns titles can load a few seconds later.
+      document.title = 'Wallet · richpad.fun';
+    }
     if (requestedHash === 'community') copy = ['Favorites', 'Favorite tokens and followed wallets'];
     if (requestedHash === 'capital-flow') copy = ['Fee distribution', 'Published fee allocation'];
     if (requestedHash === 'buybacks') copy = ['Burn $RICH', '$RICH actions and receipts'];

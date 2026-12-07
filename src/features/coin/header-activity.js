@@ -6,7 +6,8 @@ export function renderHeaderActivity(market,{document=globalThis.document}={}) {
   for(const [id,raw,integer] of [['coin-strip-volume',market?.volume24hSol,false],['coin-strip-trades',market?.tradeCount,true]]){
     const node=document.getElementById(id);if(!node)continue;
     const value=raw==null?NaN:Number(raw),valid=ready&&Number.isFinite(value)&&value>=0&&(!integer||Number.isSafeInteger(value));
-    node.textContent=valid?`${partial?'≥':''}${integer?value.toLocaleString('en-US'):formatOnChainNumber(value,4)}`:market?.status==='loading'?'Checking…':'Unavailable';
+    // Volume here is SOL from the verified trade scan; indexed coins show USD instead, so name the unit.
+    node.textContent=valid?`${partial?'≥':''}${integer?value.toLocaleString('en-US'):`${formatOnChainNumber(value,4)} SOL`}`:market?.status==='loading'?'Checking…':'Unavailable';
     node.title=valid?(partial?'Partial verified 24-hour trade scan; more activity may exist.':'Verified 24-hour trade scan.'):'Waiting for verified market activity.';
   }
 }
