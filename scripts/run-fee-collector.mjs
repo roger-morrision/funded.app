@@ -6,6 +6,7 @@ import {join} from 'node:path';
 import { createWorkerLifecycle, WorkerStoppingError } from './worker-lifecycle.mjs';
 import { createTradeWakePoll } from './trade-wake-poll.mjs';
 import {runFeeCollectorLoop,collectFeeCandidates,feeCollectionIntervalMs} from './fee-collector-loop.mjs';
+import {workerJsonResponse} from './worker-json-response.mjs';
 
 const heartbeat = join(tmpdir(),'funded-fee-collector-status.json');
 const intervalMs = Math.max(60_000, Number(process.env.FUNDED_FEE_COLLECTION_TICK_MS || 60_000));
@@ -28,9 +29,7 @@ if (process.argv.includes('--check')) {
     // Leave time for the server's 15-second vault read to return its status.
     const readTimeoutMs = path.endsWith('/fee-activity?view=balance') ? 30_000 : 15_000;
     const response = await fetch(`${api}${path}`, { method:body ? 'POST' : 'GET', headers:{ authorization:`Bearer ${token}`, ...(body ? { 'content-type':'application/json' } : {}) }, body:body ? JSON.stringify(body) : undefined, signal:AbortSignal.timeout(['/api/keeper/collect','/api/keeper/settle-v3','/api/keeper/disburse-v3','/api/keeper/disburse-v3-batch','/api/keeper/reconcile-v3-collection'].includes(path) ? 120_000 : readTimeoutMs) });
-    const data = await response.json();
-    if (!response.ok) throw new Error(`${path}: ${response.status} ${String(data.error || 'request failed').slice(0, 160)}`);
-    return data;
+    return workerJsonResponse(response,path);
   }
   async function tick() {
     const candidates = await request('/api/keeper/collection-candidates');
