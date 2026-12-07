@@ -41,7 +41,10 @@ export async function v3ReferralPaymentSummary({ state, connection, cluster,
           throw new Error('Referral receipt does not match its frozen entitlement.');
         const cacheKey = JSON.stringify({ cluster, row, route, creator:launch.creatorWallet,
           settlement:settlement.settlementSignature, entitlement });
-        let proof = proofCache.get(cacheKey);
+        let proof = await proofCache.get(cacheKey,proof=>financialRecordNetwork(proof,cluster,{legacyDevnet:true})
+          &&proof.signature===row.signature&&proof.recipient===row.recipient&&proof.mint===row.mint
+          &&proof.programId===route.programId&&proof.category===row.category&&proof.amount===String(row.amount)
+          &&proof.balanceDeltaVerified===true&&address.test(proof.withdrawal||''));
         if (!proof) {
           const transaction = await connection.getTransaction(row.signature, { commitment:'finalized', maxSupportedTransactionVersion:1 });
           const authority = key(transaction?.transaction?.message?.accountKeys?.[0]
@@ -53,14 +56,14 @@ export async function v3ReferralPaymentSummary({ state, connection, cluster,
             withdrawalId:v3DisbursementId(`referral-${row.level}`, settlement.settlementSignature),
             category:row.category, amount:row.amount, recipient:row.recipient,
             protectedPolicy:row.protectedPolicy === true, beneficiary:row.level + 3, holderAmount:0n }, row.collectionSignature);
-          if (!financialRecordNetwork(proof,cluster,{legacyDevnet:true}) || proof.signature !== row.signature || proof.recipient !== row.recipient
+        }
+        if (!financialRecordNetwork(proof,cluster,{legacyDevnet:true}) || proof.signature !== row.signature || proof.recipient !== row.recipient
             || proof.mint !== row.mint || proof.programId !== route.programId || proof.category !== row.category
             || proof.amount !== String(row.amount) || proof.balanceDeltaVerified !== true
             || !Number.isSafeInteger(proof.slot) || proof.slot <= 0 || !address.test(proof.withdrawal || ''))
             throw new Error('Finalized referral payment proof unavailable.');
-          if (proofCache.size >= 5_000) proofCache.clear();
-          proofCache.set(cacheKey, proof);
-        }
+        if (proofCache.size >= 5_000) proofCache.clear();
+        await proofCache.set(cacheKey, proof);
         const identity = `${row.programId}:${proof.withdrawal}`;
         if (!seen.has(identity)) {
           seen.add(identity); paid += BigInt(proof.amount); count++;

@@ -226,9 +226,12 @@ export async function dailyPaymentHistory({connection,state,selection,proofCache
         const mint=candidate.source.mint, source=candidate.source.collectionSignature;
         const key=bonusHash({cluster,candidate,launch:state.launches?.[mint],collection:state.collections?.[source],
           settlement:state.v3Settlements?.[source],funding:state.v3CommunityFunding?.[source]});
-        let proof=proofCache.get(key);
+        let proof=await proofCache.get(key);
+        if(proof&&(proof.to!==candidate.leaf.recipient||String(proof.amountLamports)!==candidate.leaf.amount
+          ||proof.mint!==mint||proof.source!=='daily-bonus'
+          ||candidate.payment.signature&&proof.signature!==candidate.payment.signature))proof=null;
         if (!proof) {proof=await loadDailyPayment({connection,state,candidate,cluster});
-          if (proofCache.size>=1000) proofCache.delete(proofCache.keys().next().value); proofCache.set(key,proof);}
+          if (proofCache.size>=1000) proofCache.delete(proofCache.keys().next().value); await proofCache.set(key,proof);}
         rows.push(proof);
       } catch {unavailable++;}
     }));
