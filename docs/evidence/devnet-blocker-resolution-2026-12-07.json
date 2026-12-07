@@ -1,0 +1,339 @@
+{
+  "checkedAt": "2026-12-07T09:26:22.219Z",
+  "scope": "Resolution of offline fixture blockers plus expanded regression and scoped live restart verification",
+  "artifactResolution": {
+    "status": "resolved",
+    "workflowRun": "https://github.com/roger-morrision/funded.app/actions/runs/47606284840",
+    "artifactId": 15969033969,
+    "artifactRevision": "5d346f83f7cd260b8825c528073f08c231a27907",
+    "zipSha256": "e77e610897d19e09e55c94f24f873bcfea0b1c25551725ff2010f6f379b510ff",
+    "reviewBinary": {
+      "bytes": 1149776,
+      "sha256": "f349aca61b089f89be44aa7f832a4b23a00813a3815b3785b4c69b3fd6127e6e"
+    },
+    "qualification": "Exact binary matches current review candidate; retrieving it does not approve or deploy the Mainnet candidate.",
+    "retainedFile": ".secrets/mainnet-readiness-artifacts/review-f349aca61b089f89.so",
+    "localFixtureConfig": ".secrets/devnet-offline-fixtures.env",
+    "reproduce": "node --env-file=.secrets/devnet-offline-fixtures.env --test tests/readiness/reward-payout-restart.test.mjs tests/readiness/reward-payout-journal.test.mjs"
+  },
+  "validation": {
+    "security": {
+      "tests": 553,
+      "passed": 553,
+      "failed": 0,
+      "skipped": 0,
+      "todo": 0,
+      "required": 531,
+      "requiredPassed": 531,
+      "success": true
+    },
+    "productionIntegrationLinux": {
+      "tests": 181,
+      "passed": 181,
+      "failed": 0,
+      "skipped": 0,
+      "todo": 0,
+      "required": 176,
+      "requiredPassed": 176,
+      "success": true,
+      "network": "none; actual role HTTP uses container loopback",
+      "repositoryMount": "read-only",
+      "node": "v24.22.3"
+    },
+    "previouslyBlockedRecoverySuites": {
+      "passed": 26,
+      "failed": 0,
+      "skipped": 0
+    },
+    "earlierWindowsIntegration": {
+      "initial": {
+        "passed": 172,
+        "failed": 8,
+        "skipped": 1
+      },
+      "diagnosticRerun": {
+        "passed": 180,
+        "failed": 0,
+        "skipped": 1
+      },
+      "qualification": "Initial eight runtime failures did not reproduce in the direct ten-case runtime run or full diagnostic rerun. The final Linux inventory passed all required cases. No application fix or specific cause is inferred for the initial transient result."
+    }
+  },
+  "liveAuthenticationGuards": {
+    "checkedAt": "2026-12-07T09:22:23.032Z",
+    "results": [
+      {
+        "method": "GET",
+        "path": "/api/admin/session",
+        "status": 401,
+        "expected": 401,
+        "passed": true,
+        "error": "Sign in with the configured admin wallet."
+      },
+      {
+        "method": "POST",
+        "path": "/api/admin/email-confirmation",
+        "status": 401,
+        "expected": 401,
+        "passed": true,
+        "error": "Sign in with the configured admin wallet."
+      },
+      {
+        "method": "POST",
+        "path": "/api/admin/withdrawals/prepare",
+        "status": 401,
+        "expected": 401,
+        "passed": true,
+        "error": "Sign in with the configured admin wallet."
+      },
+      {
+        "method": "GET",
+        "path": "/api/x-fee/claims",
+        "status": 401,
+        "expected": 401,
+        "passed": true,
+        "error": "Sign in with X to view claims."
+      }
+    ]
+  },
+  "liveWorkerRestart": {
+    "checkedAt": "2026-12-07T09:23:48Z",
+    "worker": "funded-vip-devnet-buyback-worker-1",
+    "before": {
+      "id": "e950aeaf4ffef430971a6fffd03cc72ec0f44960da1e1a35cfedb92bf05bfaf8",
+      "startedAt": "2026-12-07T08:54:44.807863813Z",
+      "restartCount": 0,
+      "image": "sha256:5aab67159f2292f26baa5a49046dbf1992d2e3cef2d200a84a2ce28160d241f1"
+    },
+    "after": {
+      "id": "e950aeaf4ffef430971a6fffd03cc72ec0f44960da1e1a35cfedb92bf05bfaf8",
+      "startedAt": "2026-12-07T09:23:48.390673518Z",
+      "restartCount": 0,
+      "image": "sha256:5aab67159f2292f26baa5a49046dbf1992d2e3cef2d200a84a2ce28160d241f1"
+    },
+    "protectedUnchanged": true,
+    "protected": {
+      "richpad-mainnet-app-1": {
+        "id": "9db00c51ff7b860aedb9343c04339839123a02d1070b4932d0e2e629773871ef",
+        "startedAt": "2026-12-06T16:17:04.597919509Z",
+        "restartCount": 0,
+        "image": "sha256:1520d72e23c279d6af1816b2ab572bbb2fe7ee21222c81e431e01575df7687bf"
+      },
+      "richpad-mainnet-rpc-gateway-1": {
+        "id": "4f8c81a889dc7266491f8543aaf2bc350b1edab03a90a76e7acc81765a8695af",
+        "startedAt": "2026-12-06T16:16:58.791076152Z",
+        "restartCount": 0,
+        "image": "sha256:1520d72e23c279d6af1816b2ab572bbb2fe7ee21222c81e431e01575df7687bf"
+      },
+      "richpad-program-mainnet-prep-db-1": {
+        "id": "b28448a4f77b13d1650c13883ed0fa8ade2077beba23d8f1f3f06c8c2bd7b1c4",
+        "startedAt": "2026-11-24T01:12:23.664280417Z",
+        "restartCount": 0,
+        "image": "sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73"
+      },
+      "richpad-program-mainnet-prep-cache-1": {
+        "id": "6baaddbe5626613a01df0b46f6f11de1a99ed80539101ecc7128766048fca0b8",
+        "startedAt": "2026-11-24T01:12:23.660390628Z",
+        "restartCount": 0,
+        "image": "sha256:21090af93f8324db2f0f0f4f38a7c60369d47d917e000c3423d89d2ae2883537"
+      },
+      "richpad-mainnet-https-1": {
+        "id": "d151cc014f7aa185e74b27eb3aa5f092c4aeadcdf10ca832481a74cb3ae15d6e",
+        "startedAt": "2026-11-17T01:57:03.576988713Z",
+        "restartCount": 0,
+        "image": "sha256:78bd35025c7ba85961dd149ae670315129954e77abe2383ac47c89106b35ade9"
+      },
+      "richpad-mainnet-db-1": {
+        "id": "9dfad8bcec5a4e445b3a211f87192647c546049d6b2660e1d1221eb1aa6a13dd",
+        "startedAt": "2026-11-17T01:57:03.572435585Z",
+        "restartCount": 0,
+        "image": "sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73"
+      },
+      "richpad-mainnet-rpc-cache-1": {
+        "id": "472896c8c9b1f47732ee77e62fa40a6ce97435403986434dc2409d49830325a4",
+        "startedAt": "2026-11-17T01:57:03.553150867Z",
+        "restartCount": 0,
+        "image": "sha256:21090af93f8324db2f0f0f4f38a7c60369d47d917e000c3423d89d2ae2883537"
+      },
+      "funded-vip-devnet-app-1": {
+        "id": "5dffa4ff46aa03431b3346732ff9f2ebf47234de7c7e265707bec402cf5e6ae0",
+        "startedAt": "2026-12-07T08:54:44.809007591Z",
+        "restartCount": 0,
+        "image": "sha256:5aab67159f2292f26baa5a49046dbf1992d2e3cef2d200a84a2ce28160d241f1"
+      }
+    },
+    "state": "running",
+    "finalizedRecords": 26,
+    "allOriginalRecordsUnchanged": true,
+    "noNewOrderRecords": true,
+    "workerCheckedAt": "2026-12-07T09:24:03.151Z",
+    "originalSignatures": [
+      {
+        "key": "2FMxZutfd2zUoqkG5XLtjtMDs2nDjiz1GcZw9QnHAdq5ey81FLJfxLU6ewHYKcSNvRCSphY6EtoT3aJQtaLkRebQ",
+        "signature": "2LiNgS8WkFBQp9erFArRfaFp2KFTviNsRufgXBnVa6M2qo1Lzdxspe2v9HFFDvsz7tn9wKrhvC28DbxjMVqVzAU2"
+      },
+      {
+        "key": "2p2eXeMYurF9jw21BerEasLy35xLBNbhts2AT8k7Jnf2PGvZzGKNo6RbtoDJzjJLac7BhQNJZTG5SbxPgSsneNLr",
+        "signature": "5MTcHhKTYED284AtgRkTRUxRgVepukd5DKgbgWDKtQwyp2aBEb8Y7pivMUeaUvABeDKhiG24fvbEskdirLEsaLSF"
+      },
+      {
+        "key": "2xvfBrhwwqout5ZiD4UezH54dTswedNFMmXgcNtSvaEHTS2xxK2pyNmBhqXt7kqFchepQcUu1wgz8PdhRMcjtV85",
+        "signature": "4WUrQrK6Ve3HUx2NHU1PDJw7h5DXufw9vX7VyJrZUkfMaiTJcJjdhdHWpN8tZb4NjBmr6KZY5RiYF2Gibgs2jrC6"
+      },
+      {
+        "key": "3NwjaCDoxCjyxzFig2XGUsp4jNprVMyU3j5t421Cx495RAG9g3zZUMh6jWa9TyVw7Ycyd1udMF1yJB1V2BktdF76",
+        "signature": "26ogXPF8TGw2JfzgKeWybMEnM91TYJ51yGEiUMvkQerTb4xSBYWcYkZCZcZ54YkMQnsrYi7eP6K9BupYyfNh5PKY"
+      },
+      {
+        "key": "3W8PVZpTR8bqMYcQTxxvktLofoxqu7cWKZYT5VgLSfotxPZ6yQt5CitECg8RSHZiTpk22eZpCVjpt4wo88g8FKYs",
+        "signature": "3oNFu99s8ESXg1g7kgC2vqv7LmHJRkxJWokgS9NGtFkQ5o78XMFpYjZ9st5R9rUhCU7NWkiHqpXxeuAmsGrHgTDw"
+      },
+      {
+        "key": "48mtJ8sZh1QQ4WtY3FZPGeRomDPxPLqcm8GnCXQy9qer5PdXQ3fa3Qe5CfYiquPz1pdKMGD1SWTgtmAXgaNMZJoR",
+        "signature": "3RMVdktdHaXq3m1D2v9SXJANAjhhFaXJ3ubeiQ34C9fR2FeUKThHxvGqfGCt3ZFnZk4bSX7tZdinsZRFYGgVEvUM"
+      },
+      {
+        "key": "4M7jKjqLTnN2fYZsyWFv4TXDbPb9CzGyxAMooezTcrwu23YjDQ9WoC4Lw9KYzpsdj1rP257fkMRwYW5xi7RZa7qa",
+        "signature": "2ujMJEgtQzJZsjtmk892TWAWLzybWhwaaDpXEMhrzMHNdft2jAeAgkKN4LeERNtJb1EPxT24sUGGWJDBisisDPdb"
+      },
+      {
+        "key": "4UQeq1HrggWaUTS9KfQEpzNtADBQvZXEi33mWL5JPn6oMmxzvqRXHmLzNkJJ9kgTaBb2qGbkmDpiiUpKMpGveDYS",
+        "signature": "42YjUyGq84CEsnPynzQBwsxSgV8TwCXvazgZ3pxGYPrBccbgCZ6PuZNdubqKwUQj7BMKEtt4Dzhbo9gUC1E7DVn6"
+      },
+      {
+        "key": "4ZkFLXEEvQ932bQBB4GtHdaXSEx1ZCgGhspcu8iQmpzuuSQiYYyNqP19YfFxG1Sj2VT5o3Mgxy5bAj485d9GwXo8",
+        "signature": "4pba4ofJ2TmUE64Ar6YhhJWrobJTTuKJoomQBibhfnG8C8VrrdkwJgA3G5mUKLnPhwguDtxb5xLQKvBy6VBmr7PK"
+      },
+      {
+        "key": "4fwf5apcPVT6bw73BZG3dqwzsfPH1yci6oLZv2fx93dDTTVn4PwK8mwSWqunX8AsPpxFMzJM7nAtWmDq1F7jy2B5",
+        "signature": "3PoUsJaUE8XxzCewMVCY3MhQArBgrSsgDSsKWkkDz5JTTUosy1NYfx5CXWLGRRTYGXzujn82nUCY9XhZiijKcuma"
+      },
+      {
+        "key": "4gQDLapwGnfNdipTMhSQBHZbrximVSTDsJA4bxQkK5SeoLM2ZE54Nb7GuHfx4dSQD8UjvqKcdtwejWvoUPXPfB82",
+        "signature": "BSuQMkEVfgkPJtRPrxbnyaiHEhroJkkvbvBrjQ2q6yVANP2uvwgL8hjAxGUGERjgd3QqfRnrVwq38BKRhNR8Phd"
+      },
+      {
+        "key": "4sDik4pbv2Bz2vsFS4Hxx8ovoKeLrEctLRdthCyaosf7ZmNptKLFAySPKULiDpck2C3HT4Et6j89rWckK9Utx5bV",
+        "signature": "5FBG6QeJjdr1voP2CrRwwg8bV8WpgAt5qMyZMaAAUDFhaMCHAzyJbQGAaUBuEb7cx284sZPpLrHJeHWjuuzExHyF"
+      },
+      {
+        "key": "4tVSsNquSnUE9oTeHS8eFa3RJ4N81FkZN8y3wd4nAPpZybLgLg3PdEoCMKpyfA2JsjR88A4f4wYr7FaDySHMap8r",
+        "signature": "3ZN3Py3NjsonQkCY6qG6mcCpscS8DnFbuK4uMgbmNjxGnCXhVBo5oVjyt1uSHcSkPJFrtJcaFV9E75DvKRLUR6mK"
+      },
+      {
+        "key": "4zFCa8Ra3fnpziU5en87PBr6GYpTcmafH9sHeqMqxCcNmcBmwmRTEEzC8XutSgi7jzFzwYAyFjEV57D2zBNKwWKh",
+        "signature": "3Q7VdA8pShk4eMcj5gZ9pu9HKt8f6j5dziyR68orzY9899mvjC6spNBGWQ4TGgQJuSpSTRhkWh1DHRcRbJhXHaDH"
+      },
+      {
+        "key": "51CyHBb1nSeA895rn6FqDwLkQRS9xqfqdLi2tRSvaEzJ2qTGeq8Ng5SLuTAyEmsgMXwfQGkVf8GogjQnJ6ExMyMn",
+        "signature": "6a6HUSwoMmMvLXDQEF5EahMUg78yFyRRd5sUH8PwENTVkhmBhH6akoFKLjimpWivzboiTGSQzCGQU7BtH3Pn5L5"
+      },
+      {
+        "key": "57wAJxoEyiifpc8zjFDKQscPCPhEkSGM5qXv1KVgvbuJ1vVN17qfRtxV8ET5jNbcQqad1rcCqkzEV6suJHRwehDC",
+        "signature": "4PYHrL3tgaXT8oA5uL8pqZpedLvP9r8ZoZmKNoB6kWJH1HdGePVB5WRp8gPgCdqx5k5i1CXUmZTEsywNhfS9TMsv"
+      },
+      {
+        "key": "5PqePaLuXaqKLWUph62625fcymtWYes3jwsF7PEv9UVh4Du7sXQJmZGEaoQZqkMqu9hi5NbWuh3i6rNDhbC6bRav",
+        "signature": "36WToJjFyehQb4GHE4eeUYhsJgXRxrXUAp6NdsJ76d4sT9FqkuXMKXrsgGZFsx3A1Uin6J9hrgSYSNYqhc86atnN"
+      },
+      {
+        "key": "5RF74XcrKFMEaErXmXYXBJLnZgVcBGUuVwcTxBkYuNqs4r61HJbCCoTpPBsC8dDwizXMVp6AZBcokbdnZXedWdjA",
+        "signature": "ttvCo7fKZVKpv1ZEYngeV9KtrZJahhtS3xbXr8Lfnqq9GGhGBtf8VqrYQURHQpvEsjZh2yAHXfwq8dB8oLh2xD9"
+      },
+      {
+        "key": "5YJqkxHFMPJYpYNK5f3iUZosiXhttGr3DDv5tEyygDqQVGRJJyL8G3BTD1B7RyWrKC5ewopmH3y43eUEXAmGpvoS",
+        "signature": "3V594GDDeaPqC4RotR5WFeK9dMRSzfaPseg6gYn9zDdVELAfDGrBUwMM2SEJWBPrzTFQUM5f9V9WzGrHMFediAsm"
+      },
+      {
+        "key": "5k2BoeHmdP9ubfwefpeF3eP6TjbGn1da3sydpZhcT1caiiRWn2f71RF2pjm4aHUq8VXYPCqAyww7ddJuZ4wW6iPv",
+        "signature": "sX1AJvCY75T962ovQzv1jkYq9x9G8cmoE1yYP2dVQWaP23RNRxvyUvbVU7c4r2Pfp1eiYYKyPfydLVzHkbjssxL"
+      },
+      {
+        "key": "AC7ebRs39RGYH7MrSjoEaU5XjNSereqBfjDPv9WovTvo7Yvm6jefpno3thxhQLRst4Ez9mcSrwSq8rtGcmnYGoJ",
+        "signature": "5DpTz6AgcwR1rDr57jW561Vof4cPXRdjsgfqXE1kdUVdjFYmuSZTaHvwvVgsp5Vm7WcBVBunjirFTZYjzvVArMb8"
+      },
+      {
+        "key": "aggregate:6zNzvSRKjhD29GnHgWUfY3pBSBztTgpfHSDCpUzi16yi",
+        "signature": "65NNTiMQeyhrbWdhVKmjvjGxfQksve3vpEsHDdjKB7Y7RpJPSQ5J3njTjLG6LR4oZNjzpPNAHV4CRgpnsxRcaUvZ"
+      },
+      {
+        "key": "aggregate:Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6",
+        "signature": "3ZLYpEJwhUCSJ4qwnyAi5TM1fAG4VXsGsVKfTCZtzCSu2XHYD8fyr6gXk8MM8FTYysqEFKtKToCGwMa5kNK7Ykk6"
+      },
+      {
+        "key": "nvnxGq7fJ3bmT3g3fi5XJm64aaY6xxtxRMLdQBT2Gx74SP8Jxhx6pBCBoXH1TCFmzxhwEJtF6Xikvc2XZG8x8tL",
+        "signature": "uYnWu3SdYwNEexwVSDQu7Nj1NaGh1ECzNPsQHN7WeWAs12vox1EeeSJjPJ27TroP1FUme34dL927Vrp2zyYHTAn"
+      },
+      {
+        "key": "skePX19svW9x2zKs5bygHVnPPHVrCtg2Sj5WgdaKrzjz5fpLQVZ94dfG8gRs1955JrnbSSzp3L4ybmVodjhiz9J",
+        "signature": "5q5C5evjfDAT5fHQxKfLrxgjq44mFH4j3x7E5cyR1TARk4cUeXW7PBiLwxVSmttcgdYNzu1RVgBX3mF9puQzujjH"
+      },
+      {
+        "key": "u4yoCU61QLeWsJDv7sueWABHAWJPu5Eedt2iZXQnGe1he7J3Ta6Eue4LY9Eamv9s7KRD75kWU9VnMa8xPUmvzTt",
+        "signature": "2pKa24WcmgL3xqjrYaeU2EQAt3UNCDn6frGd2MsFQBcfBkEKbwm7Ke1gGLrksqRQ38QSqv8sqzL9gCSXe8R55tSN"
+      }
+    ],
+    "queuedAllocations": [
+      {
+        "amountLamports": "2775",
+        "status": "below-minimum-order"
+      },
+      {
+        "amountLamports": "2775",
+        "status": "below-minimum-order"
+      }
+    ],
+    "scope": "Live finalized-record persistence and duplicate-order observation after graceful worker restart; no in-flight transaction crash was injected."
+  },
+  "liveReadiness": [
+    {
+      "path": "/api/health",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "path": "/api/v3-launch-config",
+      "httpStatus": 200,
+      "ready": true,
+      "reasons": []
+    }
+  ],
+  "dailyStatus": {
+    "payoutEnabled": true,
+    "worker": {
+      "status": "active",
+      "failures": [],
+      "checkedAt": "2026-12-07T09:25:17.000Z"
+    },
+    "schedule": {
+      "periodSeconds": 86400,
+      "mode": "daily"
+    },
+    "nextCutoffAt": "2026-12-08T00:00:00.000Z",
+    "latestCompletedDay": "2026-12-06"
+  },
+  "remainingVerification": [
+    {
+      "item": "Fresh X OAuth and wallet-binding journey",
+      "status": "account-owner-step",
+      "reason": "User cannot complete account-owner interaction now."
+    },
+    {
+      "item": "Fresh allowlisted admin wallet and email-code withdrawal journey",
+      "status": "account-owner-step",
+      "reason": "User cannot complete account-owner interaction now; unauthenticated guards passed."
+    },
+    {
+      "item": "Fresh daily UTC cutoff",
+      "status": "scheduled",
+      "nextCutoffAt": "2026-12-08T00:00:00.000Z",
+      "reason": "Production daily schedule retained; no artificial clock or QA-mode switch."
+    },
+    {
+      "item": "Deliberate crash during an in-flight live financial transaction",
+      "status": "not-exercised",
+      "reason": "Offline pending-send recovery and live finalized-record restart checks passed; no live pending-send crash was injected."
+    }
+  ],
+  "operations": "One Devnet buyback-worker restart; no deployment, Mainnet restart, email delivery or new financial transfer initiated by this followup."
+}

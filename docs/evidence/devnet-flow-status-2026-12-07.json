@@ -71,7 +71,7 @@
     },
     {
       "id": "recovery",
-      "status": "live fault/restart scenario not exercised; isolated database journal and 87 additional offline recovery/duplicate-event checks passed; two additional suites blocked by missing exact review ELF"
+      "status": "partial: 87 earlier offline checks and 26 formerly blocked journal/restart tests passed; live buyback worker restart preserved all 26 finalized signatures; live in-flight crash not exercised"
     },
     {
       "id": "x-payout",
@@ -122,9 +122,9 @@
     }
   },
   "manualRemaining": [
-    "Fresh X OAuth account-owner verification, wallet binding and claim journey",
-    "Fresh allowlisted admin wallet signature, emailed one-time code and withdrawal authorization",
-    "Coordinated live financial-worker restart after submission; verify same-signature recovery and no second transfer"
+    "Fresh X OAuth account-owner verification, wallet binding and claim journey (owner unavailable now)",
+    "Fresh allowlisted admin wallet signature, emailed one-time code and withdrawal authorization (owner unavailable now)",
+    "Deliberate live in-flight transaction interruption and exact same-signature reconciliation; graceful finalized-record restart verified separately"
   ],
   "scheduledOrUnexercised": [
     "A fresh future UTC daily-bonus cutoff must occur naturally; latest completed stored day verified",
@@ -151,7 +151,22 @@
     "evidence": "devnet-recovery-followup-2026-12-07.json",
     "offlineTestsPassed": 87,
     "offlineTestsFailed": 0,
-    "artifactBlockedSuites": 2,
-    "liveWorkerRestartExercised": false
+    "artifactBlockedSuites": 0,
+    "liveWorkerRestartExercised": false,
+    "artifactResolutionEvidence": "devnet-blocker-resolution-2026-12-07.json"
+  },
+  "latestVerificationAt": "2026-12-07T09:26:22.219Z",
+  "automatedBlockerResolution": {
+    "evidence": "devnet-blocker-resolution-2026-12-07.json",
+    "reviewBinaryResolved": true,
+    "securityPassed": 553,
+    "productionIntegrationLinuxPassed": 181,
+    "productionIntegrationLinuxSkipped": 0,
+    "recoverySuitesPassed": 26,
+    "liveAuthGuardsPassed": 4,
+    "liveBuybackWorkerRestart": true,
+    "finalizedSignaturesPreserved": 26,
+    "mainnetContainersUnchanged": 7,
+    "nextDailyCutoffAt": "2026-12-08T00:00:00.000Z"
   }
 }
