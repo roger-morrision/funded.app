@@ -66,8 +66,10 @@ export function renderProofStrip(app, document = globalThis.document) {
     (section.querySelector('.section-heading') || section.firstElementChild)?.after(strip);
   }
   const items = proofTotals(app.analyticsSummary, {decimals:app.fundedBurnState?.status === 'ready' && app.analyticsSummary?.homeFeeAllocations?.protocolBuybacks?.mint === app.PROTOCOL_FUNDED_MINT ? app.fundedBurnState.decimals : null});
+  // While checking, show the same six cards with dashes so the strip keeps its final size.
+  const placeholder = proofTotals({}).map(item => ({ ...item, lamports: null, value: '—', note: 'Checking…' }));
   const markup = items
     ? `<div class="proof-totals-head"><strong>Paid out so far</strong><a href="#payments/history">See every receipt →</a></div><div class="proof-totals-grid">${proofTotalsMarkup(items, { solUsd: app.coinSolUsdPrice })}</div>`
-    : '<div class="proof-totals-head"><strong>Paid out so far</strong><small>Checking payment records…</small></div>';
+    : `<div class="proof-totals-head"><strong>Paid out so far</strong><small>Checking payment records…</small></div><div class="proof-totals-grid" aria-busy="true">${proofTotalsMarkup(placeholder)}</div>`;
   if (strip.dataset.markup !== markup) { strip.innerHTML = markup; strip.dataset.markup = markup; }
 }

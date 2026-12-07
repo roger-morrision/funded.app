@@ -73,6 +73,8 @@ function upgradeAnalyticsDashboard() {
   const explanation = byId('analytics-range-status');
   if (heading) heading.textContent = 'Richpad at a glance';
   if (explanation) explanation.textContent = 'Checking confirmed activity…';
+  // index.html already ships the full card set; rebuilding it would only move the page.
+  if (dashboard.querySelector('[data-analytics-metric="wallets"]')) { document.dispatchEvent(new Event('funded:analytics-upgraded')); return; }
   dashboard.classList.add('analytics-kpis-complete');
   dashboard.setAttribute('aria-label', 'Richpad protocol key figures');
   dashboard.innerHTML = `

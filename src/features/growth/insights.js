@@ -45,21 +45,30 @@ function chartSvg(buckets) {
 
 export function mountPayoutChart(document = globalThis.document) {
   const page = document.getElementById('analytics-detail');
-  if (!page || document.getElementById('insights-payout-chart')) return Boolean(page);
-  const card = el(document, 'section', 'insights-chart panel'); card.id = 'insights-payout-chart';
-  card.innerHTML = '<header><div><p class="eyebrow">Last 14 days</p><h2>Verified payouts per day</h2></div><ul class="insights-legend"></ul></header><div class="insights-chart-body"><p class="field-help">Loading verified payouts…</p></div>';
+  if (!page) return false;
+  // index.html ships the card so the page does not move when it mounts.
+  let card = document.getElementById('insights-payout-chart');
+  if (card?.dataset.mounted) return true;
+  if (!card) {
+    card = el(document, 'section', 'insights-chart panel'); card.id = 'insights-payout-chart';
+    card.innerHTML = '<header><div><p class="eyebrow">Last 14 days</p><h2>Verified payouts per day</h2></div><ul class="insights-legend"></ul></header><div class="insights-chart-body"></div>';
+    const anchor = page.querySelector(':scope > .section-heading');
+    if (anchor) anchor.after(card); else page.prepend(card);
+  }
+  card.dataset.mounted = 'true';
   card.querySelector('.insights-legend').innerHTML = SERIES.map(([, label, , color]) => `<li><i style="background:${color}"></i>${label}</li>`).join('');
-  const anchor = page.querySelector(':scope > .section-heading');
-  if (anchor) anchor.after(card); else page.prepend(card);
+  const body = card.querySelector('.insights-chart-body');
+  // Every state keeps the same chart frame, so loading, empty and loaded are the same height.
+  const show = (buckets, note) => { body.innerHTML = chartSvg(buckets) + `<p class="field-help">${note}</p>`; };
+  show(dailyPayouts([]), 'Loading verified payouts…');
   let loaded = false;
   const load = async () => {
     if (loaded || location.hash !== '#analytics-detail') return; loaded = true;
     const history = await getJSON('/api/evidence/payment-history', { timeout: 30000 });
-    const body = card.querySelector('.insights-chart-body');
-    if (!Array.isArray(history?.verifiedPayouts)) { body.innerHTML = '<p class="field-help">Payout history is unavailable right now.</p>'; loaded = false; return; }
+    if (!Array.isArray(history?.verifiedPayouts)) { show(dailyPayouts([]), 'Payout history is unavailable right now.'); loaded = false; return; }
     const buckets = dailyPayouts(history.verifiedPayouts);
     const total = buckets.reduce((sum, b) => sum + b.holders + b.bonus + b.other, 0n);
-    body.innerHTML = total === 0n ? '<p class="field-help">No verified payouts in the last 14 days.</p>' : chartSvg(buckets) + `<p class="field-help">${sol(total)} verified in the last 14 days. Hover a bar for details.</p>`;
+    show(buckets, total === 0n ? 'No verified payouts in the last 14 days.' : `${sol(total)} verified in the last 14 days. Hover a bar for details.`);
   };
   void load(); globalThis.addEventListener?.('hashchange', load);
   return true;
