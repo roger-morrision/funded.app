@@ -11,7 +11,7 @@ import {v3SourceAllocation,residualDisbursementId} from './v3-residual-source.mj
 import {financialRecordNetwork} from './financial-network.mjs';
 import {assertRpcNetwork,requireSolanaCluster} from '../solana-network.js';
 import { xScheduleClaims } from './v3-x-claim-batch.mjs';
-import { loadRowFunding } from './v3-batch-funding.mjs';
+import { loadRowFunding,paymentReceiptLamports } from './v3-batch-funding.mjs';
 import {createPaymentProofCache} from './payment-proof-cache.mjs';
 
 const ADDRESS = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
@@ -233,7 +233,7 @@ export function createPaymentHistoryReader({ readEvidence, rewardsStore, store, 
               let proof=await verifiedDirect.get(proofKey,proof=>financialRecordNetwork(proof,cluster,{legacyDevnet:true})
                 &&proof.signature===row.signature&&proof.recipient===row.recipient&&proof.mint===row.mint
                 &&proof.programId===route.programId&&proof.category===(operations?1:0)&&proof.amount===String(row.amount)
-                &&proof.balanceDeltaVerified===true);
+                &&proof.balanceDeltaVerified===true&&paymentReceiptLamports(row,proof)!==null);
               const transaction = proof ? null : await connection.getTransaction(row.signature, {
                 commitment:'finalized', maxSupportedTransactionVersion:1 });
               const authority = proof?.feePayer || addressOf(transaction?.transaction?.message?.accountKeys?.[0]
@@ -253,9 +253,11 @@ export function createPaymentHistoryReader({ readEvidence, rewardsStore, store, 
                 || proof.slot <= 0 || proof.feePayer !== authority
                 || !Number.isSafeInteger(proof.feeLamports) || proof.feeLamports < 0)
                 throw new Error('Creator payment proof does not match');
+              const receiptAmount=paymentReceiptLamports(row,proof);
+              if(receiptAmount===null)throw new Error('Payment receipt amount is unavailable.');
               await verifiedDirect.set(proofKey,proof);
               creators.push({ signature:row.signature, source:operations?'v3-operations':'v3-creator-wallet', to:row.recipient,
-                mint:row.mint, amountLamports:amount, actualReceivedLamports:amount,
+                mint:row.mint, amountLamports:receiptAmount, actualReceivedLamports:receiptAmount-(proof.feePayer===row.recipient?proof.feeLamports:0),
                 feeLamports:proof.feeLamports, feePayer:authority,
                 slot:proof.slot, blockTime:proof.blockTime ?? null });
             } catch { unavailable += 1; }
@@ -276,9 +278,10 @@ export function createPaymentHistoryReader({ readEvidence, rewardsStore, store, 
     const rows = [...new Map([...attributed, ...automatic, ...creators, ...daily.rows, ...referralReceipts].filter(row =>
       ADDRESS.test(String(row.to || '')) && SIGNATURE.test(String(row.signature || ''))
       && Number.isSafeInteger(row.actualReceivedLamports)
-      && (row.actualReceivedLamports > 0 || row.feePayer === row.to
-        && Number.isSafeInteger(row.recipientRentLamports) && row.recipientRentLamports > 0
-        && row.actualReceivedLamports === row.amountLamports - row.feeLamports - row.recipientRentLamports)
+      && Number.isSafeInteger(row.amountLamports)&&row.amountLamports>0
+      && Number.isSafeInteger(row.recipientRentLamports??0)&&(row.recipientRentLamports??0)>=0
+      && BigInt(row.actualReceivedLamports)===BigInt(row.amountLamports)-(row.feePayer===row.to
+        &&Number.isSafeInteger(row.feeLamports)?BigInt(row.feeLamports)+BigInt(row.recipientRentLamports??0):0n)
       && (row.feeLamports === null || Number.isSafeInteger(row.feeLamports) && row.feeLamports >= 0)
       && ADDRESS.test(String(row.feePayer || '')))
       .map(row => [`${row.signature}:${row.to}`, row])).values()]

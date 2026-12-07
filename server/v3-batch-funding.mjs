@@ -23,6 +23,17 @@ export function validBatchRow(row,source){
   return /^[1-9]\d*$/.test(String(batch.totalAmount))&&String(total)===String(batch.totalAmount)&&Boolean(mine)&&mine.amount===row.amount;
 }
 
+// Collection rows describe shares; public receipt rows describe one actual
+// transaction/recipient transfer. Never let completion order choose a share.
+export function paymentReceiptLamports(row,proof){
+  if(proof?.amount!==String(row.amount))return null;
+  const amount=row.batch?validBatchRow(row,row.collectionSignature)
+    &&proof.batchTotalAmount===row.batch.totalAmount?proof.batchTotalAmount:null
+    :proof.batchTotalAmount===undefined?proof.amount:null;
+  if(!/^[1-9]\d*$/.test(String(amount))||BigInt(amount)>BigInt(Number.MAX_SAFE_INTEGER))return null;
+  return Number(amount);
+}
+
 // Load a payout proof for one ledger row. Rows from a combined payout are checked
 // against the combined withdrawal and total, then shown with their own share so
 // callers' per-collection amount checks keep working.

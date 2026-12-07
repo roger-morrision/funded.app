@@ -3,7 +3,7 @@ import { v3ReferralEntitlement } from './v3-referral-entitlement.mjs';
 import { v3DisbursementId } from './v3-disbursement-id.mjs';
 import {financialRecordNetwork} from './financial-network.mjs';
 import {assertRpcNetwork,requireSolanaCluster} from '../solana-network.js';
-import { loadRowFunding } from './v3-batch-funding.mjs';
+import { loadRowFunding,paymentReceiptLamports } from './v3-batch-funding.mjs';
 
 const address = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 const signature = /^[1-9A-HJ-NP-Za-km-z]{64,88}$/;
@@ -44,7 +44,7 @@ export async function v3ReferralPaymentSummary({ state, connection, cluster,
         let proof = await proofCache.get(cacheKey,proof=>financialRecordNetwork(proof,cluster,{legacyDevnet:true})
           &&proof.signature===row.signature&&proof.recipient===row.recipient&&proof.mint===row.mint
           &&proof.programId===route.programId&&proof.category===row.category&&proof.amount===String(row.amount)
-          &&proof.balanceDeltaVerified===true&&address.test(proof.withdrawal||''));
+          &&proof.balanceDeltaVerified===true&&address.test(proof.withdrawal||'')&&paymentReceiptLamports(row,proof)!==null);
         if (!proof) {
           const transaction = await connection.getTransaction(row.signature, { commitment:'finalized', maxSupportedTransactionVersion:1 });
           const authority = key(transaction?.transaction?.message?.accountKeys?.[0]
@@ -62,13 +62,15 @@ export async function v3ReferralPaymentSummary({ state, connection, cluster,
             || proof.amount !== String(row.amount) || proof.balanceDeltaVerified !== true
             || !Number.isSafeInteger(proof.slot) || proof.slot <= 0 || !address.test(proof.withdrawal || ''))
             throw new Error('Finalized referral payment proof unavailable.');
+        const receiptAmount=paymentReceiptLamports(row,proof);
+        if(receiptAmount===null)throw new Error('Referral receipt amount is unavailable.');
         if (proofCache.size >= 5_000) proofCache.clear();
         await proofCache.set(cacheKey, proof);
         const identity = `${row.programId}:${proof.withdrawal}`;
         if (!seen.has(identity)) {
-          seen.add(identity); paid += BigInt(proof.amount); count++;
+          seen.add(identity); paid += BigInt(receiptAmount); count++;
           onVerified({signature:proof.signature,source:'v3-referral',to:proof.recipient,mint:row.mint,
-            amountLamports:Number(proof.amount),actualReceivedLamports:Number(proof.amount),
+            amountLamports:receiptAmount,actualReceivedLamports:receiptAmount-(proof.feePayer===proof.recipient?proof.feeLamports:0),
             feeLamports:proof.feeLamports,feePayer:proof.feePayer,slot:proof.slot,blockTime:proof.blockTime??null});
         }
       } catch { unavailable++; }
