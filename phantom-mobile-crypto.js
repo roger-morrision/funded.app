@@ -147,6 +147,20 @@ export function verifyPhantomLaunchSignatures(original,signed,publicKey,context)
   return signed;
 }
 
+// Claims return only the fee payer's signature. The payout API checks the exact
+// instructions again before adding its authority signature and broadcasting.
+export function verifyPhantomClaimSignatures(original,signed,publicKey){
+  if(!(original instanceof Transaction)||!(signed instanceof Transaction)
+    ||original.feePayer?.toBase58()!==publicKey
+    ||!sameBytes(original.serializeMessage(),signed.serializeMessage()))
+    throw new Error('Phantom changed the reviewed claim. Nothing was submitted.');
+  const signature=signed.signatures.find(entry=>entry.publicKey.toBase58()===publicKey)?.signature;
+  if(!signature||!nacl.sign.detached.verify(signed.serializeMessage(),signature,bs58.decode(publicKey))
+    ||signed.signatures.some(entry=>entry.publicKey.toBase58()!==publicKey&&entry.signature))
+    throw new Error('Phantom returned an invalid claim signature. Nothing was submitted.');
+  return signed;
+}
+
 export function verifyPhantomMobileTransaction(original, encodedSigned, publicKey, refreshedBlockhash = null, launchSigning = null){
   const versioned = original instanceof VersionedTransaction;
   const signed = versioned ? VersionedTransaction.deserialize(bs58.decode(encodedSigned || '')) : Transaction.from(bs58.decode(encodedSigned || ''));
@@ -161,6 +175,7 @@ export function verifyPhantomMobileTransaction(original, encodedSigned, publicKe
     if (versioned) expected.message.recentBlockhash = refreshedBlockhash;
     else expected.recentBlockhash = refreshedBlockhash;
   }
+  if(original.fundedClaimSummary?.kind==='claim')return verifyPhantomClaimSignatures(expected,signed,publicKey);
   const inspection = inspectPhantomTradeTransaction(expected, signed);
   if (!inspection.ok) throw new Error(`Phantom returned a different transaction (${inspection.code}). Nothing was submitted.`);
   const signedMessage = versioned ? signed.message.serialize() : signed.serializeMessage();

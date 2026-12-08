@@ -25,7 +25,7 @@ async function page(summary,v0=false){
  }}};
  const html=renderTradeSignerPage('a'.repeat(48)).html;
  const script=[...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map(x=>x[1]).find(s=>s.includes('function showReview'));
- const sandbox={window,document:{querySelector:node},fetch,Uint8Array,BigInt,Number,URL,
+ const sandbox={window,document:{querySelector:node,body:{dataset:{}}},fetch,Uint8Array,BigInt,Number,URL,
   atob:s=>Buffer.from(s,'base64').toString('binary'),btoa:s=>Buffer.from(s,'binary').toString('base64'),setInterval:()=>0,clearInterval(){}};
  vm.runInNewContext(script,sandbox);
  await tick();await tick();return{node,posted,outcome:result=>sandbox.showOutcome(result),version:()=>signedVersion,approve:async()=>{await node('#sign').click();await tick();}};
@@ -56,4 +56,23 @@ test('promotion and developer approvals describe their own assets and destinatio
  const developer=await page({...base,stepKind:'developer-buy',paymentAmount:'1000000',maximumPaymentAmount:'1100000',paymentDecimals:6,paymentUnit:'USDC',developerBaseUnits:'123000000',tokenDecimals:6});
  assert.equal(developer.node('#trade-title').textContent,'Developer buy TEST');
  assert.equal(developer.node('#token-amount').textContent,'123 TEST');assert.match(developer.node('#fee-note').textContent,/developer lock/);
+});
+
+test('a wallet-paid claim is reviewable and approval does not claim the payout has finalized',async()=>{
+ const f=await page({kind:'claim',mint:String(mint.publicKey),amountLamports:'123456789',recipient:String(payer.publicKey)});
+ assert.equal(f.node('#sign').disabled,false,f.node('#status').textContent);
+ assert.equal(f.node('#heading').textContent,'Review claim');
+ assert.equal(f.node('#claim-amount').textContent,'0.123456789 SOL');
+ assert.equal(f.node('#claim-recipient').textContent,String(payer.publicKey));
+ await f.approve();assert.equal(f.posted.length,1);
+ assert.equal(f.node('#heading').textContent,'Claim approved');
+ assert.match(f.node('#outcome-detail').textContent,/desktop.*verification/i);
+ assert.equal(f.node('#receipt-amounts').hidden,true);
+});
+
+test('a claim without a per-transaction SOL amount leaves the amount unavailable',async()=>{
+ const f=await page({kind:'claim'});
+ assert.equal(f.node('#sign').disabled,false,f.node('#status').textContent);
+ assert.equal(f.node('#claim-amount-row').hidden,true);
+ assert.equal(f.node('#claim-recipient').textContent,'Review destination in Phantom');
 });

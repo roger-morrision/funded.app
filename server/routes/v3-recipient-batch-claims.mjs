@@ -243,7 +243,7 @@ export function createV3RecipientBatchRoutes({ store, solanaCluster, solanaRpcUr
     const input = req.internalInput || await claimBody(req);
     if (!input?.walletSignedTransaction)
       return json(res, ...await walletClaimRequest({ claimRead, wallet, instructions,
-        details:{ mint, kind, ...(level ? { level } : {}), collections:sources, amountLamports:String(total) } }));
+        details:{ mint, kind, recipient:recipient.toBase58(), ...(level ? { level } : {}), collections:sources, amountLamports:String(total) } }));
     let transaction, latest;
     try {
       transaction = verifyWalletPaidClaim({ signedTransaction:input.walletSignedTransaction, instructions, wallet, authority:authority.publicKey });

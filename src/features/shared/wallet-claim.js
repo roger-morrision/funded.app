@@ -24,8 +24,16 @@ export function walletClaimSigner(appState,session){
     if(typeof provider?.signTransaction!=='function'&&typeof provider?.signAllTransactions!=='function')
       throw new Error('This wallet cannot approve claims. Connect a wallet that can sign transactions.');
     const {Transaction}=await appState.getSolana();
-    const transactions=preparedList.flatMap(data=>typeof data.transaction==='string'?[data.transaction]:data.transactions)
-      .map(encoded=>Transaction.from(appState.base64ToBytes(encoded)));
+    const transactions=preparedList.flatMap(data=>{
+      const encodedList=typeof data.transaction==='string'?[data.transaction]:data.transactions;
+      return encodedList.map(encoded=>{
+        const transaction=Transaction.from(appState.base64ToBytes(encoded));
+        transaction.fundedClaimSummary={kind:'claim',...(data.mint?{mint:data.mint}:{}),
+          ...(encodedList.length===1&&data.amountLamports!==undefined?{amountLamports:String(data.amountLamports)}:{}),
+          ...(data.recipient?{recipient:data.recipient}:{})};
+        return transaction;
+      });
+    });
     try{
       const {blockhash}=await (await appState.getTradePreviewConnection()).getLatestBlockhash('confirmed');
       if(blockhash)for(const transaction of transactions)transaction.recentBlockhash=blockhash;

@@ -19,9 +19,18 @@ h1{font-size:clamp(1.75rem,6vw,2.2rem);line-height:1.16;letter-spacing:-.03em;ma
 #outcome[data-state="finalized"]{border-color:#4b9276;background:#192b28}#outcome[data-state="failed"]{border-color:#a5586e;background:#30202b}
 a{display:inline-flex;align-items:center;justify-content:center;min-height:2.7rem;padding:.5rem .75rem;border:1px solid #8171b4;border-radius:.6rem;color:#e4d9ff;text-decoration:none;font-weight:650}
 a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #e0ceff;outline-offset:3px}.receipt-actions{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1.2rem}.receipt-actions a{flex:1}[hidden]{display:none!important}
+body[data-request-kind="claim"]{--calm-headline:#f5c451;--fv-accent:#f4a340}
+body[data-request-kind="claim"] h1,body[data-request-kind="claim"] h2,#claim-amount{color:var(--calm-headline)}
+body[data-request-kind="claim"] button{background:var(--fv-accent)}
+#claim-amount{font-family:ui-monospace,monospace;font-variant-numeric:tabular-nums;font-size:clamp(1rem,4vw,1.35rem);overflow-wrap:normal;white-space:nowrap;max-width:100%;overflow-x:auto}
 </style>
 <p class="eyebrow">Solana · richpad.fun</p>
 <h1 id="heading">Review trade</h1><p id="intro">Check the amounts, then approve the transaction in Phantom.</p>
+<section class="card" id="claim-review" hidden aria-label="Claim review"><h2>Claim payout</h2>
+<div class="amount-block" id="claim-amount-row" hidden><span class="label">Claim amount</span><strong class="amount" id="claim-amount"></strong></div>
+<p class="label">Recipient</p><code class="mint" id="claim-recipient"></code>
+<p id="claim-mint-row" hidden><span class="label">Token mint</span><code class="mint" id="claim-mint"></code></p>
+<p>Your wallet pays the Solana network fee. Review the full transaction in Phantom. Return to the desktop for payout verification.</p></section>
 <section class="card" id="review" hidden aria-label="Trade review">
 <h2 id="trade-title">Trade</h2><div class="flow">
 <div class="amount-block"><span class="label" id="sol-label">Estimated SOL to wallet</span><strong class="amount" id="sol-amount"></strong><span class="subtle" id="sol-hint"></span></div>
@@ -45,6 +54,18 @@ const number=(value,digits=9)=>Number(value).toLocaleString('en-US',{maximumFrac
 function units(raw,decimals){let value=BigInt(raw),negative=value<0n;if(negative)value=-value;const scale=10n**BigInt(decimals),whole=(value/scale).toString().replace(/\\B(?=(\\d{3})+(?!\\d))/g,','),fraction=(value%scale).toString().padStart(decimals,'0').replace(/0+$/,'');return (negative?'-':'+')+whole+(fraction?'.'+fraction:'');}
 function showReview(summary){
  if(!summary)throw new Error('Trade details are unavailable. Refresh the desktop tab and start a new trade.');
+ if(summary.kind==='claim'){
+  document.body.dataset.requestKind='claim';document.title='Review richpad.fun claim';
+  document.querySelector('#heading').textContent='Review claim';
+  document.querySelector('#intro').textContent='Check the recipient and network fee, then approve the claim transaction in Phantom.';
+  document.querySelector('#claim-review').hidden=false;
+  document.querySelector('#claim-recipient').textContent=summary.recipient||'Review destination in Phantom';
+  document.querySelector('#claim-amount-row').hidden=summary.amountLamports===undefined;
+  if(summary.amountLamports!==undefined)document.querySelector('#claim-amount').textContent=units(summary.amountLamports,9).slice(1)+' SOL';
+  document.querySelector('#claim-mint-row').hidden=!summary.mint;
+  if(summary.mint)document.querySelector('#claim-mint').textContent=summary.mint;
+  button.textContent='Approve Claim in Phantom';return;
+ }
  if(summary.kind==='launch'){
   const paymentUnit=summary.paymentUnit||'SOL';
   document.querySelector('#heading').textContent='Review coin launch';
@@ -125,6 +146,14 @@ function showOutcome(result){
  const setText=(selector,value)=>{document.querySelector(selector).textContent=value;};
  panel.hidden=false;panel.dataset.state=state;
  document.querySelector('#review').hidden=true;document.querySelector('#wallet-row').hidden=true;button.hidden=true;
+ if(summary?.kind==='claim'){
+  document.querySelector('#claim-review').hidden=true;document.querySelector('#receipt-amounts').hidden=true;
+  setText('#heading',state==='finalized'?'Claim transaction finalized':state==='failed'?'Claim transaction failed':state==='submitted'?'Claim submitted':'Claim approved');
+  setText('#intro',state==='failed'?'The Solana transaction did not settle.':'Check the desktop tab for payout verification.');
+  setText('#outcome-title',state==='finalized'?'Transaction confirmed':state==='failed'?'Transaction failed':state==='submitted'?'Waiting for confirmation':'Signature received');
+  setText('#outcome-detail',result.error||'Return to the desktop tab for claim submission and payout verification.');
+  status.hidden=true;clearInterval(pollTimer);window.scrollTo(0,0);return;
+ }
  const link=document.querySelector('#explorer');
  if(result.signature){link.href='https://explorer.solana.com/tx/'+encodeURIComponent(result.signature)+'?cluster=devnet';link.hidden=false;}
  if(state==='finalized'){
@@ -182,7 +211,7 @@ function showOutcome(result){
 }
 async function pollStatus(){try{const response=await fetch('/api/mobile-wallet/trade-status/'+id,{cache:'no-store'});if(!response.ok)throw new Error('Status expired. Check the desktop tab or Solana Explorer.');showOutcome(await response.json());}catch(error){status.textContent=error.message||'Could not check Solana status.';}}
 fetch('/api/mobile-wallet/trade-request/'+id,{cache:'no-store'}).then(async response=>{if(!response.ok)throw new Error('Wallet request expired. Start again on the desktop.');request=await response.json();if(!window.solanaWeb3?.Transaction)throw new Error('Transaction decoder did not load. Reload this page.');document.querySelector('#wallet').textContent=request.publicKey;showReview(request.summary);button.disabled=false;status.textContent='Review the amounts and wallet, then approve in Phantom.'}).catch(error=>status.textContent=error.message);
-button.addEventListener('click',async()=>{button.disabled=true;try{const provider=window.phantom?.solana||window.solana;if(!provider?.signTransaction)throw new Error('Open this page inside Phantom on your phone.');const connected=await provider.connect();const address=String(connected?.publicKey||provider.publicKey||'');if(address!==request.publicKey)throw new Error('Wrong wallet selected. Switch Phantom to '+request.publicKey+' and try again.');status.textContent='Refreshing the Solana transaction before approval…';const refreshed=await fetch('/api/mobile-wallet/trade-refresh/'+id,{method:'POST'});if(!refreshed.ok)throw new Error((await refreshed.json()).error||'Could not refresh the transaction. Start again on the desktop.');const current=await refreshed.json();const bytes=Uint8Array.from(atob(current.transaction),character=>character.charCodeAt(0));const parsed=window.solanaWeb3.VersionedTransaction.deserialize(bytes);const transaction=parsed.version==='legacy'?window.solanaWeb3.Transaction.from(bytes):parsed;status.textContent='Review the transaction in Phantom…';const signed=await provider.signTransaction(transaction);const signedBytes=signed.serialize({requireAllSignatures:false,verifySignatures:false});const encoded=btoa(Array.from(signedBytes,byte=>String.fromCharCode(byte)).join(''));const response=await fetch('/api/mobile-wallet/trade/'+id,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({transaction:encoded})});if(!response.ok)throw new Error((await response.json()).error||'Could not return the signed transaction to the desktop.');button.hidden=true;status.textContent='Signature received. Waiting for Solana submission and finalization…';await pollStatus();if(!['finalized','failed'].includes(document.querySelector('#outcome').dataset.state))pollTimer=setInterval(pollStatus,2000);}catch(error){status.textContent=error.message||'Signing failed.';button.disabled=false}});
+button.addEventListener('click',async()=>{button.disabled=true;try{const provider=window.phantom?.solana||window.solana;if(!provider?.signTransaction)throw new Error('Open this page inside Phantom on your phone.');const connected=await provider.connect();const address=String(connected?.publicKey||provider.publicKey||'');if(address!==request.publicKey)throw new Error('Wrong wallet selected. Switch Phantom to '+request.publicKey+' and try again.');status.textContent='Refreshing the Solana transaction before approval…';const refreshed=await fetch('/api/mobile-wallet/trade-refresh/'+id,{method:'POST'});if(!refreshed.ok)throw new Error((await refreshed.json()).error||'Could not refresh the transaction. Start again on the desktop.');const current=await refreshed.json();const bytes=Uint8Array.from(atob(current.transaction),character=>character.charCodeAt(0));const parsed=window.solanaWeb3.VersionedTransaction.deserialize(bytes);const transaction=parsed.version==='legacy'?window.solanaWeb3.Transaction.from(bytes):parsed;status.textContent='Review the transaction in Phantom…';const signed=await provider.signTransaction(transaction);const signedBytes=signed.serialize({requireAllSignatures:false,verifySignatures:false});const encoded=btoa(Array.from(signedBytes,byte=>String.fromCharCode(byte)).join(''));const response=await fetch('/api/mobile-wallet/trade/'+id,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({transaction:encoded})});if(!response.ok)throw new Error((await response.json()).error||'Could not return the signed transaction to the desktop.');button.hidden=true;status.textContent='Signature received. Waiting for Solana submission and finalization…';await pollStatus();if(request.summary?.kind!=='claim'&&!['finalized','failed'].includes(document.querySelector('#outcome').dataset.state))pollTimer=setInterval(pollStatus,2000);}catch(error){status.textContent=error.message||'Signing failed.';button.disabled=false}});
 </script></html>`;
   return { html, nonce };
 }

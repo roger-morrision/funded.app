@@ -2,6 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {chromium,expect} from '@playwright/test';
 import {renderClaimSignerPage} from '../server/claim-signer-page.mjs';
+import {renderTradeSignerPage} from '../server/trade-signer-page.mjs';
+import {readFileSync} from 'node:fs';
+import {createRequire} from 'node:module';
+import {Keypair,SystemProgram,Transaction} from '@solana/web3.js';
 
 test('launch policy presents structured details while signing the untouched original message',async()=>{
  const browser=await chromium.launch();
@@ -37,6 +41,63 @@ test('launch policy presents structured details while signing the untouched orig
   await expect(page.getByRole('status')).toContainText('Signature received');
   assert.equal(await page.evaluate(()=>window.signedText),message);
   assert.equal(Buffer.from(submitted.signature,'base64').length,64);
+  assert.deepEqual(errors,[]);
+ }finally{await browser.close();}
+});
+
+test('mobile claims show exact amounts and sign inside Phantom at phone and desktop widths',async()=>{
+ const browser=await chromium.launch();
+ try{
+  const wallet=Keypair.generate(),authority=Keypair.generate();
+  const transaction=new Transaction({feePayer:wallet.publicKey,recentBlockhash:Keypair.generate().publicKey.toBase58()})
+   .add(SystemProgram.transfer({fromPubkey:authority.publicKey,toPubkey:wallet.publicKey,lamports:123456789}));
+  const request={publicKey:String(wallet.publicKey),transaction:transaction.serialize({requireAllSignatures:false,verifySignatures:false}).toString('base64'),
+   summary:{kind:'claim',mint:String(authority.publicKey),recipient:String(wallet.publicKey),amountLamports:'123456789'}};
+  const web3=readFileSync(createRequire(import.meta.url).resolve('@solana/web3.js/lib/index.iife.min.js'),'utf8');
+  const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[];let submitted;
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.route('http://claim.test/**',route=>{
+   const path=new URL(route.request().url()).pathname;
+   if(path.endsWith('/web3.js'))return route.fulfill({contentType:'application/javascript',body:web3});
+   if(path.includes('trade-request')||path.includes('trade-refresh'))return route.fulfill({json:request});
+   if(path.includes('trade-status'))return route.fulfill({json:{status:'signed'}});
+   if(route.request().method()==='POST'){submitted=route.request().postDataJSON();return route.fulfill({json:{status:'complete'}});}
+   return route.fulfill({contentType:'text/html',body:renderTradeSignerPage('a'.repeat(48)).html});
+  });
+  await page.addInitScript(secret=>{window.phantom={solana:{
+   connect:async()=>({publicKey:window.solanaWeb3.Keypair.fromSecretKey(Uint8Array.from(secret)).publicKey}),
+   signTransaction:async transaction=>{transaction.partialSign(window.solanaWeb3.Keypair.fromSecretKey(Uint8Array.from(secret)));return transaction;}
+  }};},[...wallet.secretKey]);
+  await page.goto('http://claim.test/');
+  await expect(page.getByRole('heading',{name:'Review claim'})).toBeVisible();
+  await expect(page.getByRole('button',{name:'Approve Claim in Phantom'})).toBeEnabled();
+  await expect(page.locator('#claim-amount')).toHaveText('0.123456789 SOL');
+  await expect(page.locator('#claim-recipient')).toHaveText(String(wallet.publicKey));
+  for(const width of [320,390,900,1280]){
+   await page.setViewportSize({width,height:844});
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+   assert.equal(await page.locator('#heading').evaluate(node=>getComputedStyle(node).color),'rgb(245, 196, 81)');
+   assert.equal(await page.locator('#claim-amount').evaluate(node=>getComputedStyle(node).color),'rgb(245, 196, 81)');
+   assert.equal(await page.locator('#sign').evaluate(node=>getComputedStyle(node).backgroundColor),'rgb(244, 163, 64)');
+   assert.ok((await page.locator('#sign').boundingBox()).height>=44);
+   assert.equal(await page.locator('#claim-review').evaluate(node=>getComputedStyle(node).borderTopWidth),'1px');
+  }
+  request.summary.amountLamports='1';await page.reload();
+  await expect(page.locator('#claim-amount')).toHaveText('0.000000001 SOL');
+  delete request.summary.amountLamports;await page.reload();
+  await expect(page.locator('#claim-amount-row')).toBeHidden();
+  delete request.summary.recipient;await page.reload();
+  await expect(page.locator('#claim-recipient')).toHaveText('Review destination in Phantom');
+  request.summary.recipient=String(wallet.publicKey);
+  request.summary.amountLamports='123456789';await page.reload();
+  await page.setViewportSize({width:390,height:844});
+  await page.screenshot({path:'tmp/creator-claim-review-mobile.png',fullPage:true});
+  await page.locator('#sign').click();
+  await expect(page.getByRole('heading',{name:'Claim approved'})).toBeVisible();
+  await expect(page.locator('#outcome-detail')).toContainText('payout verification');
+  const signed=Transaction.from(Buffer.from(submitted.transaction,'base64'));
+  assert.equal(signed.verifySignatures(false),true);
+  assert.equal(signed.signatures.find(row=>row.publicKey.equals(authority.publicKey)).signature,null);
   assert.deepEqual(errors,[]);
  }finally{await browser.close();}
 });

@@ -113,6 +113,27 @@ test('generic unsigned legacy trades retain their existing refresh behavior',asy
  const refreshed=await r.call(`/api/mobile-wallet/trade-refresh/${id}`,{});assert.equal(refreshed.status,200);assert.equal(r.refreshes(),1);
  assert.equal(Transaction.from(Buffer.from(refreshed.data.transaction,'base64')).recentBlockhash,fresh);
 });
+
+test('only claims allow the payout authority to sign later, with the exact reviewed message and wallet signature',async()=>{
+ for(const variant of ['claim','trade','changed','unsigned','authority-signed']){
+  const original=new Transaction({feePayer:payer.publicKey,recentBlockhash:hash}).add(SystemProgram.transfer({fromPubkey:mint.publicKey,toPubkey:payer.publicKey,lamports:123}));
+  const r=relayFixture();
+  assert.equal((await register(r,original,{launchSigning:undefined,summary:variant==='trade'?undefined:{kind:'claim',amountLamports:'123'}})).status,201);
+  await r.call(`/api/mobile-wallet/trade-refresh/${id}`,{});
+  const signed=clone(original);signed.recentBlockhash=fresh;
+  if(variant==='changed')signed.instructions[0]=SystemProgram.transfer({fromPubkey:mint.publicKey,toPubkey:payer.publicKey,lamports:999});
+  if(variant!=='unsigned')signed.partialSign(payer);
+  if(variant==='authority-signed')signed.partialSign(mint);
+  const result=await r.call(`/api/mobile-wallet/trade/${id}`,{transaction:Buffer.from(wire(signed)).toString('base64')});
+  assert.equal(result.status,variant==='claim'?200:400,variant+': '+JSON.stringify(result.data));
+ }
+});
+
+test('relay rejects malformed claim review metadata',async()=>{
+ for(const bad of [{amountLamports:'-1'},{amountLamports:'1e9'},{amountLamports:123},{mint:'invalid'},{recipient:'invalid'}]){
+  const r=relayFixture();assert.equal((await register(r,fixture(false),{launchSigning:undefined,summary:{kind:'claim',...bad}})).status,400);
+ }
+});
 for(const v0 of [false,true])test(`${v0?'v0':'legacy'} mobile controller forwards launch context and rejects changed expiry`,async()=>{
  for(const expiry of [100,101]){
   const session={publicKey:String(payer.publicKey),session:bs58.encode(nacl.sign(Buffer.from(JSON.stringify({app_url:origin,chain:'solana',cluster:'devnet'})),payer.secretKey)),

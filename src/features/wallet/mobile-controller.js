@@ -47,7 +47,7 @@ export function createMobileWalletController({
       if (!dialog.open) { if (typeof dialog.showModal === 'function') dialog.showModal(); else dialog.setAttribute('open', ''); }
       return;
     }
-    dialog.querySelector('h2').textContent = phase === 'connect' ? 'Connect Phantom to this desktop' : phase === 'sign-fallback' ? 'Approve the message in Phantom' : phase === 'transaction' ? 'Review the Solana trade in Phantom' : 'Approve the claim in Phantom';
+    dialog.querySelector('h2').textContent = phase === 'connect' ? 'Connect Phantom to this desktop' : phase === 'sign-fallback' ? 'Approve the message in Phantom' : phase === 'claim-transaction' ? 'Review the claim in Phantom' : phase === 'transaction' ? 'Review the Solana trade in Phantom' : 'Approve the claim in Phantom';
     const steps = dialog.querySelectorAll('.mobile-wallet-steps span');
     if (steps.length === 3) {
       steps[0].textContent = 'Scan this QR with Phantom on your phone';
@@ -60,6 +60,11 @@ export function createMobileWalletController({
     qr.alt = phase === 'connect' ? 'Scan to connect Phantom mobile wallet to this desktop' : phase === 'sign-fallback' ? 'Scan to open richpad.fun signer in Phantom' : phase === 'transaction' ? 'Scan to sign the Solana trade transaction with Phantom mobile wallet' : 'Scan to sign claim message with Phantom mobile wallet';
     qr.hidden = false;
     qrLabel.textContent = 'Waiting for approval in Phantom · expires in 5 minutes';
+    if(phase==='claim-transaction'){
+      if(steps.length===3)steps[1].textContent='Review the claim transaction and network fee, then approve';
+      message.textContent='Review this claim inside Phantom. Your wallet pays the network fee. Return to this desktop for payout verification.';
+      qr.alt='Scan to review the claim transaction in Phantom';
+    }
     if (!dialog.open) { if (typeof dialog.showModal === 'function') dialog.showModal(); else dialog.setAttribute('open', ''); }
   }
   async function waitForMobileWalletFlow(flow, version){
@@ -95,6 +100,7 @@ export function createMobileWalletController({
       async signTransaction(transaction){
         if (!provider.isConnected) throw new Error('Reconnect the mobile wallet before trading.');
         const transactionRequest = { publicKey:session.publicKey, transaction:Buffer.from('message' in transaction ? transaction.serialize() : transaction.serialize({ requireAllSignatures:false, verifySignatures:false })).toString('base64'), ...(Number.isSafeInteger(transaction.fundedLastValidBlockHeight) ? { lastValidBlockHeight:transaction.fundedLastValidBlockHeight } : {}), ...(transaction.fundedTradeSummary ? { summary:transaction.fundedTradeSummary } : {}), ...(transaction.fundedLaunchSummary ? { summary:transaction.fundedLaunchSummary } : {}) };
+        if(transaction.fundedClaimSummary)transactionRequest.summary=transaction.fundedClaimSummary;
         if(transaction.fundedLaunchSigning!==undefined){
           transactionRequest.launchSigning={localSignerPublicKeys:[...transaction.fundedLaunchSigning.localSignerPublicKeys]};
         }
@@ -103,7 +109,7 @@ export function createMobileWalletController({
         const version = ++mobileWalletRequestVersion;
         const signerUrl = `${window.location.origin}/api/mobile-wallet/trade/${flow.id}`;
         const browseLink = `https://phantom.app/ul/browse/${encodeURIComponent(signerUrl)}?ref=${encodeURIComponent(window.location.origin)}`;
-        showMobileWalletRequest(browseLink, 'transaction');
+        showMobileWalletRequest(browseLink, transactionRequest.summary?.kind==='claim'?'claim-transaction':'transaction');
         try {
           const result = await waitForMobileWalletFlow(flow, version);
           if (!Number.isSafeInteger(result.lastValidBlockHeight) || result.lastValidBlockHeight <= 0) throw new Error('Phantom returned a trade without a verified Solana expiry. Nothing was submitted.');
