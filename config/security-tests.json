@@ -969,6 +969,7 @@
       "path": "tests/app-trade-referral-receipt.test.mjs",
       "requiredTests": [
         "receipt rejects Mainnet before querying transaction",
+        "PostgreSQL jsonb field ordering preserves valid allocations and still rejects changed level amounts",
         "receipt rejects failed finalized transaction and missing actual trade",
         "paired recipient metadata must prove exact actual mint owner decimals and net credit",
         "receipt ledger credits a quote and signature once; unproven public hints never persist",
@@ -993,6 +994,7 @@
     {
       "path": "tests/app-trade-referral-backfill.test.mjs",
       "requiredTests": [
+        "quote coverage hash survives PostgreSQL jsonb object-key ordering but binds every amount and array position",
         "missed browser receipts are recovered from finalized quote-memo history exactly once",
         "a complete finalized empty scan proves no payment; an RPC gap never does",
         "backfill never scans Mainnet or closes a quote before its expiry is finalized",

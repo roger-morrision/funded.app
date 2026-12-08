@@ -1,9 +1,9 @@
-import { createHash } from 'node:crypto';
+import { allocationAuditHash } from './allocation-audit-hash.mjs';
 import { PublicKey } from '@solana/web3.js';
 import bs58 from 'bs58';
 import { assertRpcNetwork } from '../solana-network.js';
 
-export const appTradeReferralQuoteHash = quote => createHash('sha256').update(JSON.stringify(quote)).digest('hex');
+export const appTradeReferralQuoteHash = allocationAuditHash;
 const times = quote => {
   const start = Date.parse(quote.createdAt), end = Date.parse(quote.expiresAt);
   if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || end <= start)

@@ -44,6 +44,13 @@ function fixture(paired=false){
 test('receipt rejects Mainnet before querying transaction',async()=>{
  await assert.rejects(verifyAppTradeReferralReceipt({connection:{},quote:{cluster:'mainnet-beta'},signature:'1'.repeat(88)}),/Devnet/);
 });
+test('PostgreSQL jsonb field ordering preserves valid allocations and still rejects changed level amounts',async()=>{
+ const context=fixture();
+ context.quote.levels=context.quote.levels.map(({level,recipient,amountRaw})=>({amountRaw,recipient,level}));
+ assert.equal((await verifyAppTradeReferralReceipt(context)).finalized,true);
+ context.quote.levels[0].amountRaw='60001';
+ await assert.rejects(verifyAppTradeReferralReceipt(context),/allocation changed/);
+});
 test('receipt rejects failed finalized transaction and missing actual trade',async()=>{
  const context=fixture();context.transaction.meta.err={InstructionError:[0,'failed']};
  await assert.rejects(verifyAppTradeReferralReceipt(context),/receipt|transaction|failed/i);

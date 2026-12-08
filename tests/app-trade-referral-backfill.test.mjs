@@ -12,6 +12,14 @@ const quote = { id: 'fee_1', cluster: 'devnet', trader, mint: Keypair.generate()
   treasury: Keypair.generate().publicKey.toBase58(), referralVault: Keypair.generate().publicKey.toBase58(),
   upline: [Keypair.generate().publicKey.toBase58()], levels: [], policy: {}, policyRevision: 1,
   createdAt: new Date(start * 1000).toISOString(), expiresAt: new Date((start + 300) * 1000).toISOString() };
+test('quote coverage hash survives PostgreSQL jsonb object-key ordering but binds every amount and array position',()=>{
+ const reorder=value=>Array.isArray(value)?value.map(reorder):value&&typeof value==='object'
+  ?Object.fromEntries(Object.entries(value).reverse().map(([key,item])=>[key,reorder(item)])):value;
+ const original={...quote,levels:[{level:1,recipient:trader,amountRaw:'2'},{level:2,recipient:trader,amountRaw:'1'}]};
+ assert.equal(appTradeReferralQuoteHash(original),appTradeReferralQuoteHash(reorder(original)));
+ assert.notEqual(appTradeReferralQuoteHash(original),appTradeReferralQuoteHash({...original,feeRaw:'1'}));
+ assert.notEqual(appTradeReferralQuoteHash(original),appTradeReferralQuoteHash({...original,levels:[...original.levels].reverse()}));
+});
 function fixture(pages) {
   const state = { appTradeReferralQuotes: { fee_1: structuredClone(quote) } }, calls = [], recorded = [];
   const store = { read: async () => structuredClone(state), update: async fn => fn(state) };

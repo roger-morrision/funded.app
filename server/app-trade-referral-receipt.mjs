@@ -1,4 +1,5 @@
 import {PublicKey, SystemProgram} from '@solana/web3.js';
+import {isDeepStrictEqual} from 'node:util';
 import {NATIVE_MINT, TOKEN_PROGRAM_ID, TOKEN_2022_PROGRAM_ID,unpackMint,getAssociatedTokenAddressSync} from '@solana/spl-token';
 import {getPumpAmmProgram} from '@pump-fun/pump-swap-sdk';
 import {assertRpcNetwork} from '../solana-network.js';
@@ -103,7 +104,7 @@ export async function verifyAppTradeReferralReceipt({connection,quote,signature}
  let allocation;try{allocation=allocateTradeReferralFee({feeRaw:quote.feeRaw,trader:quote.trader,upline:quote.upline,policy:quote.policy});}
  catch(error){throw fail(error.message);}
  if(allocation.treasuryRaw!==quote.treasuryRaw||allocation.referralRaw!==quote.referralRaw
-  ||JSON.stringify(allocation.levels)!==JSON.stringify(quote.levels))throw fail('Saved trade referral allocation changed.');
+  ||!isDeepStrictEqual(allocation.levels,quote.levels))throw fail('Saved trade referral allocation changed.');
  const computed=(raw(quote.quoteAmountRaw)*BigInt(quote.tradeBps)+9999n)/10000n;
  if(computed!==raw(quote.feeRaw))throw fail('Saved trade fee is not derived from the quoted gross amount.');
  verifyAppTradeFeeTransfers({transaction,quote,quoteTokenProgram});

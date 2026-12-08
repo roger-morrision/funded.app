@@ -1,4 +1,5 @@
 import bs58 from 'bs58';
+import {isDeepStrictEqual} from 'node:util';
 import {PublicKey,SystemProgram,Transaction} from '@solana/web3.js';
 import {NATIVE_MINT,TOKEN_PROGRAM_ID,TOKEN_2022_PROGRAM_ID,getAssociatedTokenAddressSync,
  createAssociatedTokenAccountIdempotentInstruction,createTransferCheckedInstruction,getMint} from '@solana/spl-token';
@@ -131,7 +132,7 @@ export function createAppTradeReferralClaims({store,connection,cluster,referralS
    if(prior&&prior.status!=='claimable')return prior;
    if(prior&&(!prior.history?.length||prior.history.some(attempt=>attempt.signature===bs58.encode(transaction.signature))))
     throw fail(409,'Approve a fresh claim in your wallet. The previous wallet approval belongs to a failed transaction.');
-   const saved=entitlement(current,quoteId,level,wallet);if(JSON.stringify(saved.quote)!==JSON.stringify(quote))throw fail(409,'Saved entitlement changed.');
+   const saved=entitlement(current,quoteId,level,wallet);if(!isDeepStrictEqual(saved.quote,quote))throw fail(409,'Saved entitlement changed.');
    await signTransaction(transaction,[signer],{mode:'partial'});
    const row={id,quoteId,level,wallet,recipient:wallet,mint:quote.mint,asset:quote.quoteMint===String(NATIVE_MINT)?'SOL':quote.quoteMint,
     source:quote.referralVault,amountRaw:item.amountRaw,quoteMint:quote.quoteMint,quoteDecimals:quote.quoteDecimals,
