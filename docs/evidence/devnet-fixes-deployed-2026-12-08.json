@@ -330,10 +330,90 @@
     }
   ],
   "remaining": [
-    "Public settlement scan progress under load; independent full audit verified all35.",
-    "Fresh native holder/protocol/buyback source collection is being reconciled after one502; finalized buy is retained and will not be repeated.",
-    "Fresh naturally closed three-level daily bonus acceptance and helper review.",
-    "Fresh dedicated community-airdrop lifecycle and remaining worker modes beyond the two selected legacy cases.",
-    "Owner X claim and admin wallet/email-code financial journeys."
-  ]
+    "Public settlement status scan must complete for the current36-record inventory.",
+    "Fresh native holder/protocol/buyback payout proofs and natural-window full-three-level daily bonus acceptance.",
+    "Dedicated fresh community-airdrop lifecycle and worker modes beyond the two selected legacy cases.",
+    "Owner wallet Quick Buy approval path, X claim and admin wallet/email-code financial journeys.",
+    "Fee-collector unhealthy heartbeat is under read-only diagnosis; do not interpret app health as all workers verified."
+  ],
+  "followupRelease": {
+    "revision": "3aac70c4e94bd238f58913a68648092ce14cbf82",
+    "compose": "/opt/funded-vip-devnet/3aac70c4-ui-flows/compose.json",
+    "image": "sha256:45584aa8cbada05935d9b39a4460faf26b5a815fd570c400fe3e1b137f9f0afb",
+    "committedBlobsVerified": 2534,
+    "previousCompose": "/opt/funded-vip-devnet/5d8178a6-ui-flows/compose.json",
+    "mainnetUnchanged": true,
+    "mainnetCount": 7,
+    "validation": {
+      "exactSourceRootTests": {
+        "passed": 738,
+        "failed": 0,
+        "skipped": 0
+      },
+      "exactSourceSecurity": {
+        "passed": 690,
+        "failed": 0,
+        "skipped": 0,
+        "requiredPassed": 652
+      },
+      "productionBuild": "passed",
+      "sourceSize": "passed",
+      "cssBudget": "unchanged and passed"
+    },
+    "fixes": [
+      "Inner collection service uses the same strict terminal no-fee exception as its route.",
+      "Interrupted status scans retain independently verified collection proofs; settlement proof still required, same five-minute life, thirty-second deadline and 100-entry limit.",
+      "Ported Quick Buy menu retains its original button and displays preparation feedback; native modified/middle-link gestures remain available."
+    ],
+    "publicStatus": {
+      "cluster": "devnet",
+      "build": "3aac70c4e94bd238f58913a68648092ce14cbf82",
+      "status": "operational",
+      "checks": [
+        {
+          "id": "storage",
+          "status": "operational"
+        },
+        {
+          "id": "network",
+          "status": "operational"
+        }
+      ],
+      "observedAt": "2026-12-08T07:48:45.315Z",
+      "scope": "storage-network-and-v3-settlement-evidence",
+      "settlementVerified": false,
+      "settlementEvidence": {
+        "verified": false,
+        "scope": "all-recorded-v3-collections",
+        "recorded": null,
+        "checked": 0,
+        "reason": "snapshot-pending",
+        "status": "pending"
+      },
+      "mainnetActivationAuthorized": false,
+      "respondedAt": "2026-12-08T07:48:45.559Z"
+    },
+    "workerHealthAtCheck": "The collector is unhealthy after a completed degraded cycle with one concurrent settlement409. That exact source is now finalized; awaiting the next clean cycle. No process restart or fatal failure."
+  },
+  "freshNative": {
+    "status": "original buy and positive collection/settlement finalized; remaining payout and bonus acceptance in progress",
+    "originalBuySignature": "wA5zcphHg1BbHAi1cGaLKu1pa6akRfFPWHHs9dpMXvXWcSbWsjtqTrp8nNuVVHcEDtvuzdfoEmg2jymYMxXFbrx",
+    "originalBuyDebitLamports": "101004999",
+    "collectionSignature": "5Bpd2zDNavAYpiibFM2bpiRuLdagAaED8h4hL7qdjymWw2KjSuA2WhTT5Whz6KcwJxAefBjTECLUmAox6RQukBN3",
+    "collectionSlot": 530751681,
+    "settlementSignature": "uxjmts1DzYzHTpTFjueLTjT9gvHH6ocWGTXBgkSawnP3PpMZGgEuhmY5cSPawKrQQdPHeURwKNg1tY19buTZjeY",
+    "settlementSlot": 530751897,
+    "settlementBlockTime": 1796715971,
+    "collectedLamports": "296297",
+    "distinctAdditionalBuy": {
+      "signature": "4MWzE78FybLMLj2bEVjdGqBH25r2uPNJXfyWxVmXGWaPq1762kVHBXQYqPkRGBwRuLzhoRFHFKrqyC8xbczD3FMW",
+      "slot": 530752288,
+      "blockTime": 1796716065,
+      "amountLamports": "1000000",
+      "actualDebitLamports": "1014999",
+      "aggregateBuyDebitsLamports": "102019998",
+      "aggregateCapLamports": "120000000",
+      "purpose": "A separate real app-fee receipt inside the actual07:45–07:50 settlement window; the original confirmed0.1SOL trade was not repeated."
+    }
+  }
 }
