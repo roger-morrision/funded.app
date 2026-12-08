@@ -122,3 +122,13 @@ Database migrations are not run by the release; the database is shared and is no
 - Mainnet releases follow `docs/mainnet-nonprogram-site-release.md`, not this document.
 - Another session may have deployed after you. Re-read the tip (above) before every activation, and mention in your
   report which compose file you started from.
+
+## Trading-fee referral release — December 8, 2026
+
+Owner-authorized release `affece868343521b0aad46df7dba50bed70d4ec9` runs from `/opt/funded-vip-devnet/affece86-trading-referrals/compose.json`, with `FUNDED_APP_TRADE_REFERRALS_ENABLED=true`. The release began at `/opt/funded-vip-devnet/ec22c305-analytics/compose.json` and merged its deployed analytics changes before building. All 2,509 committed source blobs were verified before the server build; unchanged assets were reused from the previous source tree to avoid the slow full-archive upload.
+
+Acceptance found and fixed PostgreSQL object-key ordering in allocation proofs, legacy scan hash refresh, and reuse of one approval for two equal-sized entitlements. New claims bind the quote and level in a signed memo, with an atomic signature uniqueness check. Existing pending wires retain their original recovery identity.
+
+Final checks: 666 root tests and 645 security checks passed. Public API acceptance verified two fresh trades and six finalized SOL claims on the final build. Across both deployed acceptance runs, twelve claims were paid, with zero pending or duplicate signatures and no outstanding commissions. Every Devnet service was healthy; all seven Mainnet containers retained their IDs and start times. Public health, build identity, referral readiness and V3 launch readiness passed. Unused native QA balances were refunded. Live paired-token execution and the earlier owner-authentication/worker fault-injection gaps remain outside this evidence.
+
+See [the deployed release manifest and transaction signatures](evidence/app-trading-fee-referrals-deployed-2026-12-08.json). To stop new referral quotes while preserving funded obligations, keep this code and disable the feature flag; claims and receipt recovery remain available.

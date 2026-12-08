@@ -1,5 +1,7 @@
 {
   "date": "2026-12-08",
+  "recordedBeforeDeployment": true,
+  "followUpDeploymentEvidence": "app-trading-fee-referrals-deployed-2026-12-08.json",
   "branch": "codex/devnet-acceptance-gaps",
   "scope": "Three-level app trading-fee commissions and full-fee Daily referrer ranking implementation",
   "deployment": { "deployed": false, "activated": false, "mainnetSupported": false },

@@ -1,0 +1,842 @@
+{
+  "checkedAt": "2026-12-08T05:16:54.563Z",
+  "scope": "Deployed funded.vip Devnet trading-fee referrals",
+  "deployment": {
+    "origin": "https://funded.vip",
+    "revision": "affece868343521b0aad46df7dba50bed70d4ec9",
+    "image": "sha256:93076bc382a403081467d84bea0e1cae3cfd1b628771ba148f1a96290909f45a",
+    "initialCompose": "/opt/funded-vip-devnet/ec22c305-analytics/compose.json",
+    "compose": "/opt/funded-vip-devnet/affece86-trading-referrals/compose.json",
+    "preservedDeployedAnalyticsRevision": "ec22c305dc393b2340d0e6ed0760136e33115167",
+    "committedSourceBlobsVerified": 2509,
+    "enabled": true,
+    "ready": true,
+    "mainnetContainersUnchanged": 7,
+    "healthOk": true,
+    "status": "operational",
+    "launchReady": true
+  },
+  "policy": {
+    "basis": "Percent of collected app trading fee",
+    "L1": 0.6,
+    "L2": 0.25,
+    "L3": 0.15,
+    "revision": 1,
+    "referralVault": "4RJVZeopRvJPBXYYzWxQbF7zBDkMUGbUPZ8Rsxi2pjRc",
+    "treasury": "CmhmRtKYExJC76R5nsPV9ovPYacoEQFEL7VhaKRZmLy2",
+    "additionalTraderCharge": false
+  },
+  "verification": {
+    "finalBuildTrades": 2,
+    "finalBuildFinalizedClaims": 6,
+    "totalDeployedFinalizedClaims": 12,
+    "claimsBindQuoteAndLevel": true,
+    "exactMessagesAndAllSignaturesVerified": true,
+    "sourceDebitsAndRecipientNetCreditsVerified": true,
+    "replayReturnsOriginalSignature": true,
+    "guards": [
+      "anonymous-quote-rejected",
+      "wrong-wallet-quote-rejected",
+      "wrong-recipient-claim-rejected"
+    ],
+    "ledger": {
+      "scope": "all-deployed-app-trading-referral-payments",
+      "receipts": 4,
+      "payments": 12,
+      "paid": 12,
+      "pending": 0,
+      "duplicateSignatures": 0,
+      "outstandingRawByMint": {}
+    },
+    "unusedQANativeBalancesRefunded": true,
+    "notes": "Recipients pay network fees; verified credits are commission minus the actual transaction fee. QA used disposable wallets with normal signed sessions and first-touch attribution via public APIs. No owner credentials or owner-wallet approvals were used."
+  },
+  "fixesFoundDuringAcceptance": [
+    "Replaced object-order-sensitive allocation equality with exact semantic comparison after PostgreSQL jsonb reordered saved fields.",
+    "Canonical quote hashes preserve all values and array order; legacy completed scans are safely reverified.",
+    "Wallet-approved claim memos bind the quote and referral level. Duplicate active/history signatures are rejected atomically before signing.",
+    "Recovered the original finalized buy receipt after the persistence fix instead of submitting a replacement buy."
+  ],
+  "validation": {
+    "root": {
+      "passed": 666,
+      "failed": 0,
+      "skipped": 0
+    },
+    "security": {
+      "passed": 645,
+      "failed": 0,
+      "skipped": 0
+    },
+    "sourceSize": "Passed for 1918 maintained files",
+    "sourceSyntax": "Full merged tree passed; subsequent changed production modules rechecked",
+    "productionImageBuild": "Passed",
+    "focusedIndependentReview": "PostgreSQL and scan-migration changes reviewed; claim-identity regression reproduced and fixed with red/green evidence",
+    "cssBudget": "Existing file/color overage remains; deployment work added no CSS changes"
+  },
+  "qualification": {
+    "liveAsset": "SOL",
+    "pairedTokenLiveExecution": false,
+    "pairedTokenEncodedRegression": true,
+    "ownerOAuthAndAdminEmailChecks": false,
+    "productionWorkerCrashFaultInjection": false,
+    "noMainnetOperations": true
+  },
+  "firstDeployedAcceptance": {
+    "scope": "deployed-Devnet-public-API-referral-payouts",
+    "origin": "https://funded.vip",
+    "startedAt": "2026-12-08T05:08:15.322Z",
+    "status": "verified",
+    "funds": [
+      {
+        "wallet": "8VqMC4wyRovr4J3TYNdZh3X5yYa7HzfXng3XHecAkpAT",
+        "amountLamports": "2000000",
+        "signature": "3HuYFoofKpU4EfJAZ5LAh7hvvGRRwW5NtPr5MwjzZU3QUUh6W3Ez4HBy6pXNDpKkaJQugoVckCDNxP9ndFnCAaav"
+      }
+    ],
+    "attributions": [
+      {
+        "lock": "first-touch",
+        "source": "direct",
+        "status": "active",
+        "wallet": "77CqkBTzF7iTYFT8Q6LvHskhr2uvkATy23txxayBFy54",
+        "capturedAt": "2026-12-08T05:01:11.626Z",
+        "inviterCode": "FND-857CE04F04A5",
+        "inviterWallet": "BwrJ5L2o49S14mPFzE4QFnkFzPuGfweVW5tkDZkb12cn"
+      },
+      {
+        "lock": "first-touch",
+        "source": "direct",
+        "status": "active",
+        "wallet": "4NPsvYy6F97RYkHUe9pXGXbnhM4dzLD49Dw1FHVghLE7",
+        "capturedAt": "2026-12-08T05:01:14.162Z",
+        "inviterCode": "FND-92FCCD6DB3F2",
+        "inviterWallet": "77CqkBTzF7iTYFT8Q6LvHskhr2uvkATy23txxayBFy54"
+      },
+      {
+        "lock": "first-touch",
+        "source": "direct",
+        "status": "active",
+        "wallet": "8VqMC4wyRovr4J3TYNdZh3X5yYa7HzfXng3XHecAkpAT",
+        "capturedAt": "2026-12-08T05:01:14.999Z",
+        "inviterCode": "FND-EB1841107089",
+        "inviterWallet": "4NPsvYy6F97RYkHUe9pXGXbnhM4dzLD49Dw1FHVghLE7"
+      }
+    ],
+    "trades": [
+      {
+        "side": "buy",
+        "signature": "4DitcLZt9JHCfnd38P1UQeEWqcH36T4eWYMoJ8MgLtkBSqCVNC9RQuSDmC5mA8igZ3A1PyAN6Hj3JLtrNaV1zs4q",
+        "quote": {
+          "id": "7ea64165-15ca-4b6d-b28c-d5bc81be25dd",
+          "mint": "C5JFX2W3YtLDmiZeUTcYjfLqXPWmW2GZZC5fbxv7ut64",
+          "side": "buy",
+          "feeRaw": "50000",
+          "levels": [
+            {
+              "level": 1,
+              "amountRaw": "300",
+              "recipient": "4NPsvYy6F97RYkHUe9pXGXbnhM4dzLD49Dw1FHVghLE7"
+            },
+            {
+              "level": 2,
+              "amountRaw": "125",
+              "recipient": "77CqkBTzF7iTYFT8Q6LvHskhr2uvkATy23txxayBFy54"
+            },
+            {
+              "level": 3,
+              "amountRaw": "75",
+              "recipient": "BwrJ5L2o49S14mPFzE4QFnkFzPuGfweVW5tkDZkb12cn"
+            }
+          ],
+          "policy": {
+            "version": "app-trade-referrals-v1",
+            "levelUnits": [
+              "60000",
+              "25000",
+              "15000"
+            ],
+            "denominator": "10000000"
+          },
+          "trader": "8VqMC4wyRovr4J3TYNdZh3X5yYa7HzfXng3XHecAkpAT",
+          "upline": [
+            "4NPsvYy6F97RYkHUe9pXGXbnhM4dzLD49Dw1FHVghLE7",
+            "77CqkBTzF7iTYFT8Q6LvHskhr2uvkATy23txxayBFy54",
+            "BwrJ5L2o49S14mPFzE4QFnkFzPuGfweVW5tkDZkb12cn"
+          ],
+          "cluster": "devnet",
+          "tradeBps": 100,
+          "treasury": "CmhmRtKYExJC76R5nsPV9ovPYacoEQFEL7VhaKRZmLy2",
+          "createdAt": "2026-12-08T05:01:20.948Z",
+          "expiresAt": "2026-12-08T05:06:20.948Z",
+          "quoteMint": "So11111111111111111111111111111111111111112",
+          "poolAddress": "EKKUWqwbZKeq4hdth8kdYuHZBtvxDCu3kZahHATbba32",
+          "referralRaw": "500",
+          "treasuryRaw": "49500",
+          "quoteDecimals": 9,
+          "referralVault": "4RJVZeopRvJPBXYYzWxQbF7zBDkMUGbUPZ8Rsxi2pjRc",
+          "policyRevision": 1,
+          "quoteAmountRaw": "5000000"
+        },
+        "finalized": true,
+        "independentReceiptVerified": true,
+        "recoveredOriginalReceipt": true
+      },
+      {
+        "side": "sell",
+        "signature": "5pqJ7DuvaLg6Z58YZnk9kNAuTCAaoe4aRG176n2GBPBvN8mFH24Fa9LXMdLbSHBAVUbxhZNVKFhNGcALUwDbTWAx",
+        "quote": {
+          "id": "789a5952-188d-4da2-89c4-a4c113fa5653",
+          "cluster": "devnet",
+          "trader": "8VqMC4wyRovr4J3TYNdZh3X5yYa7HzfXng3XHecAkpAT",
+          "mint": "C5JFX2W3YtLDmiZeUTcYjfLqXPWmW2GZZC5fbxv7ut64",
+          "side": "sell",
+          "quoteMint": "So11111111111111111111111111111111111111112",
+          "quoteDecimals": 9,
+          "quoteAmountRaw": "4970082",
+          "tradeBps": 100,
+          "treasury": "CmhmRtKYExJC76R5nsPV9ovPYacoEQFEL7VhaKRZmLy2",
+          "referralVault": "4RJVZeopRvJPBXYYzWxQbF7zBDkMUGbUPZ8Rsxi2pjRc",
+          "feeRaw": "49701",
+          "treasuryRaw": "49205",
+          "referralRaw": "496",
+          "levels": [
+            {
+              "level": 1,
+              "recipient": "4NPsvYy6F97RYkHUe9pXGXbnhM4dzLD49Dw1FHVghLE7",
+              "amountRaw": "298"
+            },
+            {
+              "level": 2,
+              "recipient": "77CqkBTzF7iTYFT8Q6LvHskhr2uvkATy23txxayBFy54",
+              "amountRaw": "124"
+            },
+            {
+              "level": 3,
+              "recipient": "BwrJ5L2o49S14mPFzE4QFnkFzPuGfweVW5tkDZkb12cn",
+              "amountRaw": "74"
+            }
+          ],
+          "upline": [
+            "4NPsvYy6F97RYkHUe9pXGXbnhM4dzLD49Dw1FHVghLE7",
+            "77CqkBTzF7iTYFT8Q6LvHskhr2uvkATy23txxayBFy54",
+            "BwrJ5L2o49S14mPFzE4QFnkFzPuGfweVW5tkDZkb12cn"
+          ],
+          "policy": {
+            "version": "app-trade-referrals-v1",
+            "denominator": "10000000",
+            "levelUnits": [
+              "60000",
+              "25000",
+              "15000"
+            ]
+          },
+          "policyRevision": 1,
+          "poolAddress": "EKKUWqwbZKeq4hdth8kdYuHZBtvxDCu3kZahHATbba32",
+          "createdAt": "2026-12-08T05:08:45.589Z",
+          "expiresAt": "2026-12-08T05:13:45.589Z"
+        },
+        "finalized": true,
+        "independentReceiptVerified": true
+      }
+    ],
+    "claims": [
+      {
+        "quoteId": "7ea64165-15ca-4b6d-b28c-d5bc81be25dd",
+        "level": 1,
+        "wallet": "4NPsvYy6F97RYkHUe9pXGXbnhM4dzLD49Dw1FHVghLE7",
+        "amountRaw": "300",
+        "signature": "5nQewTGw1eEst9UjxaCrjrJaj5JFsmEvBVt2yeQe3HAZ2BpBpsLP33APF1rGeRwo5WaKcSxifG8QAjDrvLUL5tXS",
+        "status": "finalized",
+        "exactMessageVerified": true,
+        "allSignaturesVerified": true,
+        "sourceDebitVerified": true,
+        "recipientNetCreditVerified": true,
+        "replaySameSignature": true,
+        "networkFeeLamports": "10000",
+        "slot": 530712696
+      },
+      {
+        "quoteId": "7ea64165-15ca-4b6d-b28c-d5bc81be25dd",
+        "level": 2,
+        "wallet": "77CqkBTzF7iTYFT8Q6LvHskhr2uvkATy23txxayBFy54",
+        "amountRaw": "125",
+        "signature": "5Te9QwzKo9eWoMSxTbrAnyYKLEpH371kstj5TTzkttHmWpouozWP8PDbDdAZo2z5TvCemogR1GKMDz8kQ7bBhTUZ",
+        "status": "finalized",
+        "exactMessageVerified": true,
+        "allSignaturesVerified": true,
+        "sourceDebitVerified": true,
+        "recipientNetCreditVerified": true,
+        "replaySameSignature": true,
+        "networkFeeLamports": "10000",
+        "slot": 530712746
+      },
+      {
+        "quoteId": "7ea64165-15ca-4b6d-b28c-d5bc81be25dd",
+        "level": 3,
+        "wallet": "BwrJ5L2o49S14mPFzE4QFnkFzPuGfweVW5tkDZkb12cn",
+        "amountRaw": "75",
+        "signature": "Fmq94659nEsSt7UxXqv8jiwCS68hb3Vnfv6p6K2tf6H4udE3ewXEbXjgrp5qDWx9HCjPvCXWW21QMcD66NAFQ1n",
+        "status": "finalized",
+        "exactMessageVerified": true,
+        "allSignaturesVerified": true,
+        "sourceDebitVerified": true,
+        "recipientNetCreditVerified": true,
+        "replaySameSignature": true,
+        "networkFeeLamports": "10000",
+        "slot": 530712799
+      },
+      {
+        "quoteId": "789a5952-188d-4da2-89c4-a4c113fa5653",
+        "level": 1,
+        "wallet": "4NPsvYy6F97RYkHUe9pXGXbnhM4dzLD49Dw1FHVghLE7",
+        "amountRaw": "298",
+        "signature": "abURXwePBP48TA9N2rjxkTkc6QJcS49zCznnsVTUUHrHwr9MJeQuNryiwCxnsWvaD4C7PvK2jjU1MDNggsJYLTQ",
+        "status": "finalized",
+        "exactMessageVerified": true,
+        "allSignaturesVerified": true,
+        "sourceDebitVerified": true,
+        "recipientNetCreditVerified": true,
+        "replaySameSignature": true,
+        "networkFeeLamports": "10000",
+        "slot": 530712848
+      },
+      {
+        "quoteId": "789a5952-188d-4da2-89c4-a4c113fa5653",
+        "level": 2,
+        "wallet": "77CqkBTzF7iTYFT8Q6LvHskhr2uvkATy23txxayBFy54",
+        "amountRaw": "124",
+        "signature": "5CgiQk3EiZiAGAJpkpqdeLjWMymCymj46Y6uwC8zDKuEjmbW7gpX8bsq74xLyDLwidpv5TTsf2ThxK44HG2Bnkbz",
+        "status": "finalized",
+        "exactMessageVerified": true,
+        "allSignaturesVerified": true,
+        "sourceDebitVerified": true,
+        "recipientNetCreditVerified": true,
+        "replaySameSignature": true,
+        "networkFeeLamports": "10000",
+        "slot": 530712908
+      },
+      {
+        "quoteId": "789a5952-188d-4da2-89c4-a4c113fa5653",
+        "level": 3,
+        "wallet": "BwrJ5L2o49S14mPFzE4QFnkFzPuGfweVW5tkDZkb12cn",
+        "amountRaw": "74",
+        "signature": "4Fx7AiQj3jLCp8PZp27HnKaUYzRNVkoaqHsHF1aNqcn7HNUXVxgb75AUF3jFsG2qZaAHoS9YoAw1nDArVWq1Dx6B",
+        "status": "finalized",
+        "exactMessageVerified": true,
+        "allSignaturesVerified": true,
+        "sourceDebitVerified": true,
+        "recipientNetCreditVerified": true,
+        "replaySameSignature": true,
+        "networkFeeLamports": "10000",
+        "slot": 530712959
+      }
+    ],
+    "refunds": [
+      {
+        "wallet": "8VqMC4wyRovr4J3TYNdZh3X5yYa7HzfXng3XHecAkpAT",
+        "signature": "5BHC5UdfgG5hyW36KVGAFunKWrgSpFwBKrFejSMb44rpRQoCfx2o65P5Dmp9xjFhLV8rvx96MyHaBNdBx9C5qjXw"
+      },
+      {
+        "wallet": "4NPsvYy6F97RYkHUe9pXGXbnhM4dzLD49Dw1FHVghLE7",
+        "signature": "3U68mnQzRzzhipNnhLG1osuW5GNLpiR7mMQCQitdvncfm7T1tb4fkvQ8kRohQCYDvRqoPzrVBNzooibuFyXS6hnZ"
+      },
+      {
+        "wallet": "77CqkBTzF7iTYFT8Q6LvHskhr2uvkATy23txxayBFy54",
+        "signature": "1uc6BxK5aEi5ABvkVaV9Bkqzavm3xWHhse8vMjFVs7trYtpUA7xzcxmih1ZmzgXP3Mun4vZteCvxwi6N6UcJeQg"
+      },
+      {
+        "wallet": "BwrJ5L2o49S14mPFzE4QFnkFzPuGfweVW5tkDZkb12cn",
+        "signature": "4M2So4JXpc4FFQomvqpDZiBnHhoFmR8mdKfy1uLh8mTR8cC5WpTLxw2QLV1e4khJP8AWsLe3cztMAzMNNzXs4vRG"
+      }
+    ],
+    "guards": [
+      "anonymous-quote-rejected",
+      "wrong-wallet-quote-rejected",
+      "wrong-recipient-claim-rejected"
+    ],
+    "health": {
+      "ok": true,
+      "service": "funded-api",
+      "launchPolicy": {
+        "cluster": "devnet",
+        "feeRouterProgramId": "9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf",
+        "feeRouterScope": "per-mint-v3",
+        "fundedMint": "C5JFX2W3YtLDmiZeUTcYjfLqXPWmW2GZZC5fbxv7ut64",
+        "burnAmounts": {
+          "boost": 25000
+        },
+        "burnUsdTargets": {
+          "pro": 150,
+          "premier": 300
+        },
+        "serviceFees": {
+          "policy": {
+            "tradeBps": 100,
+            "launchLamports": "20000000",
+            "proUsd": 150,
+            "premierUsd": 300,
+            "listingUsd": 300
+          },
+          "revision": 0,
+          "hash": "0a546be836486938ac1b150869b47308992ef3aea243cc1c884c0ad1ab2364a5",
+          "updatedAt": null,
+          "appliesTo": "new quotes; issued quotes retain their approved amount until expiry"
+        },
+        "burnPricing": "verified-pool-spot"
+      },
+      "external": {
+        "solanaKeeper": true,
+        "automaticRewards": true,
+        "feeRouter": true,
+        "birdeye": false,
+        "pumpFun": true,
+        "xOAuth": true
+      }
+    },
+    "configuration": {
+      "enabled": true,
+      "claimsEnabled": true,
+      "ready": true,
+      "cluster": "devnet",
+      "referralVault": "4RJVZeopRvJPBXYYzWxQbF7zBDkMUGbUPZ8Rsxi2pjRc",
+      "treasury": "CmhmRtKYExJC76R5nsPV9ovPYacoEQFEL7VhaKRZmLy2",
+      "policy": {
+        "version": "app-trade-referrals-v1",
+        "denominator": "10000000",
+        "levelUnits": [
+          "60000",
+          "25000",
+          "15000"
+        ]
+      },
+      "policyRevision": 1
+    },
+    "buildStatus": {
+      "build": "228251f2f84a0f10f1ce70450bc12cd741591f24",
+      "cluster": "devnet",
+      "status": "operational"
+    },
+    "revision": "228251f2f84a0f10f1ce70450bc12cd741591f24",
+    "checkedAt": "2026-12-08T05:10:42.244Z"
+  },
+  "finalBuildAcceptance": {
+    "scope": "deployed-Devnet-public-API-referral-payouts",
+    "origin": "https://funded.vip",
+    "startedAt": "2026-12-08T05:13:51.093Z",
+    "status": "verified",
+    "funds": [
+      {
+        "wallet": "8xwRSuerJ6r7dLU5FNA3b88Xw9Dxd7jVS7QekjTZ497d",
+        "amountLamports": "50000000",
+        "signature": "373CgQKT1Zw6H62nyeVwLfVWoT6Kk5tK8kZJfpwzAvidj26PMNEMzCb2nq6a8yU7PbxuLYptfSWQX6BBQHnC2PeG"
+      },
+      {
+        "wallet": "r9c8YdnQ3N6KzfUkWYhYMYr3Dd3NpAfTtbng1Qci6eo",
+        "amountLamports": "1100000",
+        "signature": "QjRZ29gFW1tinEB7E2jmXHf54W74mnLVqLxLwh7A7zLCKGH7bgQHKTtX94J1K9tLqwcFVJ7GDYZj14oGxH52VsS"
+      },
+      {
+        "wallet": "EJ5xzignNCz7CQujMJinemXTF8KgP6M7n1nYjEa7LwKZ",
+        "amountLamports": "1100000",
+        "signature": "3b4hWfhCsZpCHPWKb4hJb3Ap6SMb5UDeZugkxgAaJgvrFTUdVequKWhDNZKsnRRMyAfEDWczw4LS4xWypajrHzR5"
+      },
+      {
+        "wallet": "HvPijdbWDoB91pZsPJLpW4bQGU9ugUCsPPMsjKbEJonF",
+        "amountLamports": "1100000",
+        "signature": "56bYgH1cyB26gH12hgZxbSHDjKA1F4PH5rkUDHUkpYRTx46kK5tdfj1j4i2nG6xhVLNPcEGZhw358vniemVGT9Dp"
+      }
+    ],
+    "attributions": [
+      {
+        "wallet": "EJ5xzignNCz7CQujMJinemXTF8KgP6M7n1nYjEa7LwKZ",
+        "inviterWallet": "HvPijdbWDoB91pZsPJLpW4bQGU9ugUCsPPMsjKbEJonF",
+        "inviterCode": "FND-60E3EDE615F1",
+        "source": "direct",
+        "capturedAt": "2026-12-08T05:14:04.197Z",
+        "lock": "first-touch",
+        "status": "active"
+      },
+      {
+        "wallet": "r9c8YdnQ3N6KzfUkWYhYMYr3Dd3NpAfTtbng1Qci6eo",
+        "inviterWallet": "EJ5xzignNCz7CQujMJinemXTF8KgP6M7n1nYjEa7LwKZ",
+        "inviterCode": "FND-CF0A7E4CDB31",
+        "source": "direct",
+        "capturedAt": "2026-12-08T05:14:05.170Z",
+        "lock": "first-touch",
+        "status": "active"
+      },
+      {
+        "wallet": "8xwRSuerJ6r7dLU5FNA3b88Xw9Dxd7jVS7QekjTZ497d",
+        "inviterWallet": "r9c8YdnQ3N6KzfUkWYhYMYr3Dd3NpAfTtbng1Qci6eo",
+        "inviterCode": "FND-677FAEF75F2C",
+        "source": "direct",
+        "capturedAt": "2026-12-08T05:14:07.285Z",
+        "lock": "first-touch",
+        "status": "active"
+      }
+    ],
+    "trades": [
+      {
+        "side": "buy",
+        "signature": "mU8QvRziUc4NXWZYmrQwEinSQJrPStanKwwpc1BLZZKFuSqsg3LdvQDLFCa76hB1EF4V8TSUVSQssVANEY1vBw4",
+        "quote": {
+          "id": "fb73e500-7f84-4b5f-a085-6762a3fcf387",
+          "cluster": "devnet",
+          "trader": "8xwRSuerJ6r7dLU5FNA3b88Xw9Dxd7jVS7QekjTZ497d",
+          "mint": "C5JFX2W3YtLDmiZeUTcYjfLqXPWmW2GZZC5fbxv7ut64",
+          "side": "buy",
+          "quoteMint": "So11111111111111111111111111111111111111112",
+          "quoteDecimals": 9,
+          "quoteAmountRaw": "5000000",
+          "tradeBps": 100,
+          "treasury": "CmhmRtKYExJC76R5nsPV9ovPYacoEQFEL7VhaKRZmLy2",
+          "referralVault": "4RJVZeopRvJPBXYYzWxQbF7zBDkMUGbUPZ8Rsxi2pjRc",
+          "feeRaw": "50000",
+          "treasuryRaw": "49500",
+          "referralRaw": "500",
+          "levels": [
+            {
+              "level": 1,
+              "recipient": "r9c8YdnQ3N6KzfUkWYhYMYr3Dd3NpAfTtbng1Qci6eo",
+              "amountRaw": "300"
+            },
+            {
+              "level": 2,
+              "recipient": "EJ5xzignNCz7CQujMJinemXTF8KgP6M7n1nYjEa7LwKZ",
+              "amountRaw": "125"
+            },
+            {
+              "level": 3,
+              "recipient": "HvPijdbWDoB91pZsPJLpW4bQGU9ugUCsPPMsjKbEJonF",
+              "amountRaw": "75"
+            }
+          ],
+          "upline": [
+            "r9c8YdnQ3N6KzfUkWYhYMYr3Dd3NpAfTtbng1Qci6eo",
+            "EJ5xzignNCz7CQujMJinemXTF8KgP6M7n1nYjEa7LwKZ",
+            "HvPijdbWDoB91pZsPJLpW4bQGU9ugUCsPPMsjKbEJonF"
+          ],
+          "policy": {
+            "version": "app-trade-referrals-v1",
+            "denominator": "10000000",
+            "levelUnits": [
+              "60000",
+              "25000",
+              "15000"
+            ]
+          },
+          "policyRevision": 1,
+          "poolAddress": "EKKUWqwbZKeq4hdth8kdYuHZBtvxDCu3kZahHATbba32",
+          "createdAt": "2026-12-08T05:14:32.238Z",
+          "expiresAt": "2026-12-08T05:19:32.238Z"
+        },
+        "finalized": true,
+        "independentReceiptVerified": true
+      },
+      {
+        "side": "sell",
+        "signature": "5GEQ77LXPkYJ46KoN2mo5nxCpn9u1ifKFoLb247qHoi2K3XMwJuD5iJi7nyRZGNH9FM6mKEPnPXi4pLy9jngXCtf",
+        "quote": {
+          "id": "e098a69f-eff7-4f55-afe6-9cae5002d76f",
+          "cluster": "devnet",
+          "trader": "8xwRSuerJ6r7dLU5FNA3b88Xw9Dxd7jVS7QekjTZ497d",
+          "mint": "C5JFX2W3YtLDmiZeUTcYjfLqXPWmW2GZZC5fbxv7ut64",
+          "side": "sell",
+          "quoteMint": "So11111111111111111111111111111111111111112",
+          "quoteDecimals": 9,
+          "quoteAmountRaw": "4970089",
+          "tradeBps": 100,
+          "treasury": "CmhmRtKYExJC76R5nsPV9ovPYacoEQFEL7VhaKRZmLy2",
+          "referralVault": "4RJVZeopRvJPBXYYzWxQbF7zBDkMUGbUPZ8Rsxi2pjRc",
+          "feeRaw": "49701",
+          "treasuryRaw": "49205",
+          "referralRaw": "496",
+          "levels": [
+            {
+              "level": 1,
+              "recipient": "r9c8YdnQ3N6KzfUkWYhYMYr3Dd3NpAfTtbng1Qci6eo",
+              "amountRaw": "298"
+            },
+            {
+              "level": 2,
+              "recipient": "EJ5xzignNCz7CQujMJinemXTF8KgP6M7n1nYjEa7LwKZ",
+              "amountRaw": "124"
+            },
+            {
+              "level": 3,
+              "recipient": "HvPijdbWDoB91pZsPJLpW4bQGU9ugUCsPPMsjKbEJonF",
+              "amountRaw": "74"
+            }
+          ],
+          "upline": [
+            "r9c8YdnQ3N6KzfUkWYhYMYr3Dd3NpAfTtbng1Qci6eo",
+            "EJ5xzignNCz7CQujMJinemXTF8KgP6M7n1nYjEa7LwKZ",
+            "HvPijdbWDoB91pZsPJLpW4bQGU9ugUCsPPMsjKbEJonF"
+          ],
+          "policy": {
+            "version": "app-trade-referrals-v1",
+            "denominator": "10000000",
+            "levelUnits": [
+              "60000",
+              "25000",
+              "15000"
+            ]
+          },
+          "policyRevision": 1,
+          "poolAddress": "EKKUWqwbZKeq4hdth8kdYuHZBtvxDCu3kZahHATbba32",
+          "createdAt": "2026-12-08T05:14:44.917Z",
+          "expiresAt": "2026-12-08T05:19:44.917Z"
+        },
+        "finalized": true,
+        "independentReceiptVerified": true
+      }
+    ],
+    "claims": [
+      {
+        "quoteId": "fb73e500-7f84-4b5f-a085-6762a3fcf387",
+        "level": 1,
+        "wallet": "r9c8YdnQ3N6KzfUkWYhYMYr3Dd3NpAfTtbng1Qci6eo",
+        "amountRaw": "300",
+        "signature": "5FTPLdEFhNptErc8fjWrdzf2HoPmJLVQW6odtDd3cJCZfVqzj4wkZNqg73tJM1cv6HGKgM7waRY8zHmLdbi9EH63",
+        "status": "finalized",
+        "exactMessageVerified": true,
+        "allSignaturesVerified": true,
+        "sourceDebitVerified": true,
+        "recipientNetCreditVerified": true,
+        "replaySameSignature": true,
+        "entitlementMemoVerified": true,
+        "networkFeeLamports": "10000",
+        "slot": 530714176
+      },
+      {
+        "quoteId": "fb73e500-7f84-4b5f-a085-6762a3fcf387",
+        "level": 2,
+        "wallet": "EJ5xzignNCz7CQujMJinemXTF8KgP6M7n1nYjEa7LwKZ",
+        "amountRaw": "125",
+        "signature": "Wgirr8hZe3skLevErHgGvJGZEvftmDKpTQhVNxBeKtQAThUsjdd44DSTYZd1pg78JTrnosmwSsE48x7m8UNTyrE",
+        "status": "finalized",
+        "exactMessageVerified": true,
+        "allSignaturesVerified": true,
+        "sourceDebitVerified": true,
+        "recipientNetCreditVerified": true,
+        "replaySameSignature": true,
+        "entitlementMemoVerified": true,
+        "networkFeeLamports": "10000",
+        "slot": 530714232
+      },
+      {
+        "quoteId": "fb73e500-7f84-4b5f-a085-6762a3fcf387",
+        "level": 3,
+        "wallet": "HvPijdbWDoB91pZsPJLpW4bQGU9ugUCsPPMsjKbEJonF",
+        "amountRaw": "75",
+        "signature": "2Chj5pq4RBF2aWoCFYcQxsAWv9u5iWCg5Qu2whU9jMntzTzTcG4zTDm7H8oLZXt8nWNZSvp8jVEJUnxu5eP3m9yq",
+        "status": "finalized",
+        "exactMessageVerified": true,
+        "allSignaturesVerified": true,
+        "sourceDebitVerified": true,
+        "recipientNetCreditVerified": true,
+        "replaySameSignature": true,
+        "entitlementMemoVerified": true,
+        "networkFeeLamports": "10000",
+        "slot": 530714284
+      },
+      {
+        "quoteId": "e098a69f-eff7-4f55-afe6-9cae5002d76f",
+        "level": 1,
+        "wallet": "r9c8YdnQ3N6KzfUkWYhYMYr3Dd3NpAfTtbng1Qci6eo",
+        "amountRaw": "298",
+        "signature": "3E68GjiYZTQdbHNP88jFhZHPYHa88vqjDxQwDM2UhCvgkAfYQyGDnaF5hfC5wUYDd6MQSt4kq55vVuA9s9jMs6Te",
+        "status": "finalized",
+        "exactMessageVerified": true,
+        "allSignaturesVerified": true,
+        "sourceDebitVerified": true,
+        "recipientNetCreditVerified": true,
+        "replaySameSignature": true,
+        "entitlementMemoVerified": true,
+        "networkFeeLamports": "10000",
+        "slot": 530714339
+      },
+      {
+        "quoteId": "e098a69f-eff7-4f55-afe6-9cae5002d76f",
+        "level": 2,
+        "wallet": "EJ5xzignNCz7CQujMJinemXTF8KgP6M7n1nYjEa7LwKZ",
+        "amountRaw": "124",
+        "signature": "urtAammvvyj3GWXG2gQaBD4WnDPVcNEt2MtWcPM33yWhYgPAada4cHC6phkc63eVJncS4hC1D9C4a4cAyZDgWaa",
+        "status": "finalized",
+        "exactMessageVerified": true,
+        "allSignaturesVerified": true,
+        "sourceDebitVerified": true,
+        "recipientNetCreditVerified": true,
+        "replaySameSignature": true,
+        "entitlementMemoVerified": true,
+        "networkFeeLamports": "10000",
+        "slot": 530714404
+      },
+      {
+        "quoteId": "e098a69f-eff7-4f55-afe6-9cae5002d76f",
+        "level": 3,
+        "wallet": "HvPijdbWDoB91pZsPJLpW4bQGU9ugUCsPPMsjKbEJonF",
+        "amountRaw": "74",
+        "signature": "2CM4JqkpAdNFLmi875qkvKxnmsTPZEZo8kWsQHRE8ZUUUCQm9L9QUrJVSxApiySC92THRWgboKZzKPZGancrXcm",
+        "status": "finalized",
+        "exactMessageVerified": true,
+        "allSignaturesVerified": true,
+        "sourceDebitVerified": true,
+        "recipientNetCreditVerified": true,
+        "replaySameSignature": true,
+        "entitlementMemoVerified": true,
+        "networkFeeLamports": "10000",
+        "slot": 530714460
+      }
+    ],
+    "refunds": [
+      {
+        "wallet": "8xwRSuerJ6r7dLU5FNA3b88Xw9Dxd7jVS7QekjTZ497d",
+        "signature": "4tgAeKKV4wWXXkHVfUsE6np2y1nph1bDBrZDrGZjcgFt4bXaDLLEPooLkh37nSuqvt18QwsbPujovMNB3iR6qFzQ"
+      },
+      {
+        "wallet": "r9c8YdnQ3N6KzfUkWYhYMYr3Dd3NpAfTtbng1Qci6eo",
+        "signature": "3ocuygXpRUnYrzpTXSBmXdHzKEtD43QXENoMCb8rGTBQgbZ7w5mQJB2YUuAjvjGv79b2o929ZWDBzC29UmgFss7H"
+      },
+      {
+        "wallet": "EJ5xzignNCz7CQujMJinemXTF8KgP6M7n1nYjEa7LwKZ",
+        "signature": "Qzq3E8tfVuo3nx3F6U8M2WNEYbVJT1o1cJYFcbGpuqPLJsRNzBh4Nsqh4vTv3bTB8d6onq4v6Rf42offQJQV5Ub"
+      },
+      {
+        "wallet": "HvPijdbWDoB91pZsPJLpW4bQGU9ugUCsPPMsjKbEJonF",
+        "signature": "34S7CJX7waUqdmNCAMGWCwXccJ13XqkZmxTBa8VaZ2sbS8crZ1hGd9fnzjXGiEsxJ5qZddnziNwhkXY5bDDb4RM8"
+      }
+    ],
+    "guards": [
+      "anonymous-quote-rejected",
+      "wrong-wallet-quote-rejected",
+      "wrong-recipient-claim-rejected"
+    ],
+    "health": {
+      "ok": true,
+      "service": "funded-api",
+      "launchPolicy": {
+        "cluster": "devnet",
+        "feeRouterProgramId": "9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf",
+        "feeRouterScope": "per-mint-v3",
+        "fundedMint": "C5JFX2W3YtLDmiZeUTcYjfLqXPWmW2GZZC5fbxv7ut64",
+        "burnAmounts": {
+          "boost": 25000
+        },
+        "burnUsdTargets": {
+          "pro": 150,
+          "premier": 300
+        },
+        "serviceFees": {
+          "policy": {
+            "tradeBps": 100,
+            "launchLamports": "20000000",
+            "proUsd": 150,
+            "premierUsd": 300,
+            "listingUsd": 300
+          },
+          "revision": 0,
+          "hash": "0a546be836486938ac1b150869b47308992ef3aea243cc1c884c0ad1ab2364a5",
+          "updatedAt": null,
+          "appliesTo": "new quotes; issued quotes retain their approved amount until expiry"
+        },
+        "burnPricing": "verified-pool-spot"
+      },
+      "external": {
+        "solanaKeeper": true,
+        "automaticRewards": true,
+        "feeRouter": true,
+        "birdeye": false,
+        "pumpFun": true,
+        "xOAuth": true
+      }
+    },
+    "configuration": {
+      "enabled": true,
+      "claimsEnabled": true,
+      "ready": true,
+      "cluster": "devnet",
+      "referralVault": "4RJVZeopRvJPBXYYzWxQbF7zBDkMUGbUPZ8Rsxi2pjRc",
+      "treasury": "CmhmRtKYExJC76R5nsPV9ovPYacoEQFEL7VhaKRZmLy2",
+      "policy": {
+        "version": "app-trade-referrals-v1",
+        "denominator": "10000000",
+        "levelUnits": [
+          "60000",
+          "25000",
+          "15000"
+        ]
+      },
+      "policyRevision": 1
+    },
+    "buildStatus": {
+      "build": "affece868343521b0aad46df7dba50bed70d4ec9",
+      "cluster": "devnet",
+      "status": "operational"
+    },
+    "revision": "affece868343521b0aad46df7dba50bed70d4ec9",
+    "checkedAt": "2026-12-08T05:16:43.105Z"
+  },
+  "containers": {
+    "mainnetUnchanged": true,
+    "mainnetCount": 7,
+    "compose": "/opt/funded-vip-devnet/affece86-trading-referrals/compose.json",
+    "services": {
+      "funded-vip-devnet-tunnel-1": {
+        "status": "running",
+        "health": null,
+        "restartCount": 0,
+        "image": "sha256:55c7e3e8d89d5e8d20b75a82f3602cbf98e06db406e73e282073cfdc5a9a3af6"
+      },
+      "funded-vip-devnet-app-1": {
+        "status": "running",
+        "health": "healthy",
+        "restartCount": 0,
+        "image": "sha256:93076bc382a403081467d84bea0e1cae3cfd1b628771ba148f1a96290909f45a"
+      },
+      "funded-vip-devnet-agency-buyback-worker-1": {
+        "status": "running",
+        "health": "healthy",
+        "restartCount": 0,
+        "image": "sha256:93076bc382a403081467d84bea0e1cae3cfd1b628771ba148f1a96290909f45a"
+      },
+      "funded-vip-devnet-fee-collector-1": {
+        "status": "running",
+        "health": "healthy",
+        "restartCount": 0,
+        "image": "sha256:93076bc382a403081467d84bea0e1cae3cfd1b628771ba148f1a96290909f45a"
+      },
+      "funded-vip-devnet-buyback-worker-1": {
+        "status": "running",
+        "health": "healthy",
+        "restartCount": 0,
+        "image": "sha256:93076bc382a403081467d84bea0e1cae3cfd1b628771ba148f1a96290909f45a"
+      },
+      "funded-vip-devnet-price-signer-1": {
+        "status": "running",
+        "health": "healthy",
+        "restartCount": 0,
+        "image": "sha256:f868774526b86241817ba0f5ad1adead7533bd2406e85aa32e197108733dc10c"
+      },
+      "funded-vip-devnet-rpc-gateway-1": {
+        "status": "running",
+        "health": "healthy",
+        "restartCount": 0,
+        "image": "sha256:bc6950a04271c2fb6ab740d8ef5c0f384d2cb931ee2157e791036e4c68120f77"
+      },
+      "funded-vip-devnet-rpc-cache-1": {
+        "status": "running",
+        "health": "healthy",
+        "restartCount": 0,
+        "image": "sha256:5af80107c1eeecb484a2269b80a26d12bfa6521787da4663bd9f19f60a163483"
+      },
+      "funded-vip-devnet-db-1": {
+        "status": "running",
+        "health": "healthy",
+        "restartCount": 0,
+        "image": "sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73"
+      }
+    }
+  }
+}
