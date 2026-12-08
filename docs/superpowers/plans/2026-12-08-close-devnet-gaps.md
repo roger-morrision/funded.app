@@ -21,14 +21,17 @@
 
 ## Execution
 
-- [ ] Settlement inventory: red/green regressions, strict shared scope, deployed 35/35 funded-collection verification.
+- [x] Settlement inventory: red/green regressions and strict shared scope deployed. The public audit completed 37/37 funded records at 11:07:41 UTC; cold scans can still report explicit warming/refresh states.
 - [x] CSS budget: consolidate an owning stylesheet, reuse matching tokens, computed-style and responsive checks, build.
 - [x] Paired referral acceptance: locate funded QA quote asset and pool; execute bounded buy/sell and six L1–L3 claims; prove actual token deltas and replay. All temporary balances refunded and empty token accounts closed.
 - [x] Historical quote-price coverage: assess supported live quote assets and approved immutable feeds. The current supported assets have SOL/USDC coverage; retain explicit unknown-price failures for future unsupported assets.
-- [ ] Fresh holder/protocol/buyback lifecycle: choose controlled QA sources, execute bounded actual flows and independent receipt proofs.
+- [x] Fresh native holder/protocol/buyback lifecycle: bounded actual buys, exact fresh collection/settlement, four holder credits, operations/community funding and buyback/burn independently proved. QA sellback finalized and token balance returned to zero. This covers the native source; further buyback variants and crash boundaries remain below.
 - [ ] Daily bonus: execute a naturally completed approved QA window using production scoring and payout machinery, retaining original timestamps and funding identity.
 - [ ] Dedicated airdrop harness: add positive real allocation/delivery proofs through the genuine community lifecycle.
 - [ ] Worker recovery/adversarial matrix: exercise production worker code with durable pending attempts, duplicate/timeout/crash boundaries and exact same-signature reconciliation; isolate shared schedules from fault injection.
+- [x] Fix and deploy the default bitmap single/batch and Daily Bonus journal gap.
+- [ ] Run actual default-path two-leaf SOL/USDC crash, timeout and duplicate recovery acceptance.
+- [ ] Fix Devnet migration-snapshot owner approval journaling while preserving offline Mainnet ownership; verify the positive community lifecycle under cumulative budgets.
 - [ ] X/admin: owner completes fresh authentication, bounded financial journey and negative/replay checks.
 - [ ] Independent review, current source/build/security/browser checks, committed Devnet release and post-deploy verification.
 - [ ] Record exact evidence and any prerequisites that still require the owner or external state.
@@ -44,3 +47,19 @@ Real isolated production-scheduler SOL and USDC payouts passed lost-acknowledgem
 The fresh native buy finalized once. Its subsequent collection stopped on a second zero-fee guard inside the service, which is being corrected; do not repeat the buy. The bonus helper remains unapplied pending review fixes. See `docs/evidence/devnet-fixes-deployed-2026-12-08.json` for public signatures and exact limits.
 
 Follow-up `3aac70c4e94bd238f58913a68648092ce14cbf82` is deployed from `/opt/funded-vip-devnet/3aac70c4-ui-flows/compose.json`. Its isolated source passed 738 root tests and 690 security checks. The inner service guard, collection-proof checkpoint and Quick Buy preparation feedback are included. The original native buy's positive collection and settlement have now finalized. A distinct 0.001 SOL trade supplied a real fee receipt in that settlement's actual 07:45–07:50 window, with aggregate buy debits below the original 0.12 SOL envelope. Holder/protocol receipts, the reviewed bonus helper and owner journeys remain in progress. The fee collector's previous completed cycle retained one concurrent settlement409; its exact source is reconciled, and the next clean cycle is being checked.
+
+## Resume checkpoint
+
+The separate Phantom claim fix `43722a13` is now deployed. The native lifecycle is fully proved in `docs/evidence/fresh-native-lifecycle-2026-12-08.json`, including the sellback. Commit `5a4e4b67` adds the bitmap receipt reader and reviewed bonus acceptance helper; it has not yet been deployed.
+
+The bonus preview remains unassigned with exact hash `c2605925e785b261acf88fb4a9821b919e0f2cef7eaf34a2f9d4a92c49c7f6b1`: 7,902 lamports to four existing QA recipients, 3,950 retained, all three frozen ancestors independently scored on full fees across all genuine window evidence. The authority cap is 5,000,000 lamports with a 3 SOL floor. No bonus apply has run. Its exact plan is retained under `tmp/fresh-native-qa-bonus-reviewed-apply-plan.json`.
+
+Review then exposed missing original-wire persistence in default bitmap batches and separate Devnet snapshot approvals. These are being repaired in production paths before the final live tests. Mainnet owner key loading stays prohibited. The prospective positive airdrop uses the existing QA E5VLCW coin, with a combined design cap of 398,000,000 lamports for a new graduator, 50,000,000 for scoped authority execution, and 2,000,000 for the separate approval owner, plus at most 10,000 funder transfer fees. No new funding, graduation, snapshot approval or delivery has been authorized for execution yet; the finished harness, shared cap and unsigned gates require root review first.
+
+## Deployed payout-journal checkpoint
+
+`eb1eea770e503a5baa6898afe0d1a4ca043bc1b2` is deployed from `/opt/funded-vip-devnet/eb1eea77-ui-flows/compose.json`. Its exact committed export passed 819 root tests, 772 security cases (730 required), syntax/source limits, the production build and unchanged CSS budgets (138 files, 537 important declarations, 2,683 hex colors). All service health checks and public launch readiness passed; all seven Mainnet containers retained IDs and start times.
+
+The release journals shared bitmap wires and every included leaf before transport, including the normal Daily Bonus source row. Devnet snapshot approval now uses a durable original-wire journal and separate owner limits; a selected QA mint can carry an immutable cumulative authority budget. Creator claims now mount under Creator fees, including when loaded before the Rewards workspace. Live 320/390px checks found no clipped claim fields or page overflow; the claim-all explanation starts eight pixels below its button.
+
+The first actual default SOL probe stopped before setup, signing or broadcast because its harness requested a legacy rent absent from the correct bitmap quote. The small opcode-table fix and regression are ready for a follow-up release. No USDC probe has run. Two bonus apply attempts then stopped on active global-ledger lock contention before snapshot assignment, cycle creation or any signed wire; both source run locks were released and read-only inspection confirmed no financial attempt. Diagnose the contention before retry; never remove a live lock or infer a failed payout from a timeout.

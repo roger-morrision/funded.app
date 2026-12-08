@@ -13,7 +13,7 @@ import {getAssociatedTokenAddressSync,TOKEN_PROGRAM_ID,unpackMint} from '@solana
 import {buildRewardManifest} from '../../reward-merkle.js';
 import {rewardAddresses,rewardReserveAddress} from '../../server/automatic-reward-chain.mjs';
 import {SOLANA_GENESIS} from '../../solana-network.js';
-import {DEVNET_USDC,sha256,quoteProbeBudget,attemptIdentity,setupInstructionRent,SETUP_ACCOUNT_BYTES,bitmapProbe,probePayoutMaximumDebit,bitmapProbeAttempt} from './reward-worker-acceptance.mjs';
+import {DEVNET_USDC,sha256,quoteProbeBudget,attemptIdentity,bitmapProbe,probePayoutMaximumDebit,bitmapProbeAttempt,probeSetupRentCosts} from './reward-worker-acceptance.mjs';
 import {probeConnection,probeChain,probeAuthority,loadProbe,oneProbeRow,enforceFeeAndReserve,verifyProbeBitmapPayout,readBitmapProbeRecipients} from './reward-worker-runtime.mjs';
 
 const {values}=parseArgs({options:{prepare:{type:'boolean'},live:{type:'boolean'},recover:{type:'boolean'},
@@ -112,8 +112,7 @@ async function run(){
       const authority=probeAuthority(spec),chain=probeChain(connection,spec,authority);
       assert.equal((await chain.readiness()).constrainedPayouts,true);
       const rent=bytes=>spec.budget.rents.find(row=>row.bytes===bytes).lamports;
-      const costs=new Map(Object.keys(SETUP_ACCOUNT_BYTES)
-        .map(name=>[sha256('global:'+name).slice(0,16),setupInstructionRent(name,spec.budget)]));
+      const costs=probeSetupRentCosts(spec);
       const send=connection.sendRawTransaction.bind(connection);let setupBudget=0,sends=0;
       connection.sendRawTransaction=async(wire,options)=>{
         const tx=Transaction.from(wire);let cost=spec.budget.maximumFeePerTransactionLamports;

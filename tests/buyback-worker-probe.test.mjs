@@ -1,0 +1,104 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {Keypair,PublicKey,TransactionInstruction,TransactionMessage,VersionedTransaction} from '@solana/web3.js';
+import bs58 from 'bs58';
+import {PROGRAM_ID,PROGRAM_DATA_SHA256} from '../scripts/devnet-e2e/config.mjs';
+import {v3BuybackId} from '../server/v3-buyback-instruction.mjs';
+import {messageTemplateHash,requireBuybackProbe,requireBuybackWire,guardBuybackJournal,guardBuybackBroadcast,eligibleQaBuybackSources,actualBuybackCrashEstablished,buybackAttemptIdentity} from '../scripts/devnet-e2e/buyback-worker-acceptance.mjs';
+import {recoveryBuybackEnvironment} from '../scripts/devnet-e2e/buyback-worker-probe.mjs';
+import {checkBuybackUnsigned} from '../scripts/devnet-e2e/buyback-worker-runtime.mjs';
+import {execFile} from 'node:child_process';import {promisify} from 'node:util';import {fileURLToPath} from 'node:url';
+import {readFile} from 'node:fs/promises';
+const key=n=>Keypair.fromSeed(new Uint8Array(32).fill(n)),source=bs58.encode(Buffer.alloc(64,7));
+function fixture(){
+ const authority=key(1),price=key(2),mint='Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6',signatureKey=source;
+ const tx=new VersionedTransaction(new TransactionMessage({payerKey:authority.publicKey,recentBlockhash:String(key(4).publicKey),instructions:[new TransactionInstruction({programId:new PublicKey(PROGRAM_ID),
+  keys:[{pubkey:price.publicKey,isSigner:true,isWritable:false},{pubkey:key(5).publicKey,isSigner:false,isWritable:true}],data:Buffer.from('offline-boundary-fixture')})]}).compileToV0Message());
+ const unsignedTransactionBase64=Buffer.from(tx.serialize()).toString('base64');tx.sign([authority,price]);
+ const spec={version:1,cluster:'devnet',programId:PROGRAM_ID,programDataSha256:PROGRAM_DATA_SHA256,mint,source,settlementSignature:bs58.encode(Buffer.alloc(64,8)),authority:String(authority.publicKey),priceSigner:String(price.publicKey),
+  orderKey:signatureKey,round:1,buybackId:v3BuybackId([source]).toString('hex'),venue:'curve',messageTemplateHash:messageTemplateHash(tx.message),
+  qaProvenance:{mint,accepted:true,artifactSha256:'a'.repeat(64)},maximumAuthorityDebitLamports:'5000000',maximumVaultDebitLamports:'20000',minimumAuthorityLamports:'3000000000',
+  quote:{maxTotalDebit:'20000',minBaseAmountOut:'10'},unsignedTransactionBase64,preparedAt:new Date().toISOString(),deadlineAt:new Date(Date.now()+240000).toISOString()};
+ const row={status:'verification-pending',programId:PROGRAM_ID,approvedHash:PROGRAM_DATA_SHA256,mint,collectionSignature:source,settlementSignature:spec.settlementSignature,
+  round:1,buybackId:spec.buybackId,signature:bs58.encode(tx.signatures[0]),signedTransaction:Buffer.from(tx.serialize()).toString('base64'),blockhash:tx.message.recentBlockhash,lastValidBlockHeight:100,
+  priceSigner:spec.priceSigner,maxTotalDebit:'20000',minBaseAmountOut:'10'};
+ let state={launches:{marker:true},v3BuybackOrders:{[signatureKey]:row}};
+ const store={read:async()=>JSON.parse(JSON.stringify(state)),update:async fn=>{const draft=JSON.parse(JSON.stringify(state)),result=await fn(draft);state=draft;return result;}};
+ return{tx,spec,row,store,state:()=>state};
+}
+test('buyback fault plans admit only explicitly proven QA Devnet source and bounded native caps',()=>{
+ const f=fixture();assert.equal(requireBuybackProbe(f.spec),f.spec);
+ for(const mutate of [s=>s.cluster='mainnet-beta',s=>s.qaProvenance.mint=String(key(9).publicKey),s=>s.maximumAuthorityDebitLamports='5000001',s=>s.minimumAuthorityLamports='0',s=>s.maximumVaultDebitLamports='100001',s=>s.venue='unknown',s=>s.unsignedTransactionBase64=Buffer.from(f.tx.serialize()).toString('base64')]){
+  const bad=structuredClone(f.spec);mutate(bad);assert.throws(()=>requireBuybackProbe(bad));}
+});
+test('journal transport gate requires the actual exact durable wire before forwarding any packet',async()=>{
+ const f=fixture();let sent=0;const gate=guardBuybackBroadcast({store:f.store,spec:f.spec,broadcast:async()=>{sent++;return f.row.signature;}});
+ assert.equal(await gate(f.tx.serialize()),f.row.signature);assert.equal(sent,1);
+ const altered=VersionedTransaction.deserialize(f.tx.serialize());altered.signatures[0][0]^=1;
+ await assert.rejects(gate(altered.serialize()));assert.equal(sent,1);
+ for(const mutate of [r=>r.blockhash=String(key(9).publicKey),r=>r.lastValidBlockHeight=0,r=>r.signedTransaction+='\n',r=>r.maxTotalDebit='20001']){
+  const row=structuredClone(f.row);mutate(row);assert.throws(()=>requireBuybackWire(row,f.spec));}
+});
+test('scoped production-store guard rejects other coins and any original-attempt replacement or deletion atomically',async()=>{
+ const f=fixture(),store=guardBuybackJournal(f.store,f.spec,{original:f.row});
+ await store.update(s=>{s.v3BuybackOrders[f.spec.orderKey].status='finalized';});
+ await assert.rejects(store.update(s=>{s.launches.marker=false;}));assert.equal(f.state().launches.marker,true);
+ await assert.rejects(store.update(s=>{delete s.v3BuybackOrders[f.spec.orderKey].signedTransaction;}));
+ await assert.rejects(store.update(s=>{s.v3BuybackOrders.other={status:'queued'};}));assert.equal(f.state().v3BuybackOrders.other,undefined);
+});
+test('spent sources and pre-existing signatures cannot be relabelled accepted-send crash evidence',()=>{
+ const f=fixture(),launch={mint:f.spec.mint,cluster:'devnet',onchainVerified:true,pumpFeeRoute:{programId:PROGRAM_ID,scope:'per-mint-v3'}};
+ const state={launches:{[f.spec.mint]:launch},collections:{[source]:{signature:source,mint:f.spec.mint,status:'collected',onchainVerified:true,cluster:'devnet'}},
+  v3Settlements:{[source]:{status:'finalized',mint:f.spec.mint,allocationPlan:{protocol:{buybackLamports:'20000'}}}},v3BuybackOrders:{}};
+ const options={state,qaMints:[f.spec.mint],programId:PROGRAM_ID};assert.equal(eligibleQaBuybackSources(options).length,1);
+ state.v3BuybackOrders[source]={...f.row};assert.equal(eligibleQaBuybackSources(options).length,0);
+ state.v3BuybackOrders[source]={...f.row,status:'finalized',finalized:true,vaultDebitVerified:true,burnInstructionVerified:true,spentLamports:'20000'};
+ assert.equal(eligibleQaBuybackSources(options).length,0);assert.equal(eligibleQaBuybackSources({...options,qaMints:[]}).length,0);
+});
+
+test('unsigned budget guards stop changed messages, excessive fees, excess simulation debits and reserve breaches before signer access',async()=>{
+ const f=fixture();let after=3099000000,fee=10000,calls=0;const connection={getBalance:async()=>3100000000,getFeeForMessage:async()=>({value:fee}),
+  simulateTransaction:async()=>{calls++;return{value:{err:null,accounts:[{lamports:after}]}};}};
+ assert.equal((await checkBuybackUnsigned(connection,f.spec,f.tx)).simulatedAuthorityDebitLamports,'1000000');
+ after=3094000000;await assert.rejects(checkBuybackUnsigned(connection,f.spec,f.tx));after=2999999999;await assert.rejects(checkBuybackUnsigned(connection,f.spec,f.tx));
+ after=3099000000;fee=5000001;const before=calls;await assert.rejects(checkBuybackUnsigned(connection,f.spec,f.tx));assert.equal(calls,before);
+ fee=10000;const changed=VersionedTransaction.deserialize(f.tx.serialize());changed.message.compiledInstructions[0].data[0]^=1;
+ await assert.rejects(checkBuybackUnsigned(connection,f.spec,changed));assert.equal(calls,before);
+});
+
+test('recovery environment contains RPC/database context but no authority or independent price signer credentials',()=>{
+ const env=recoveryBuybackEnvironment({SOLANA_CLUSTER:'devnet',SOLANA_RPC_URL_FILE:'rpc-path',DATABASE_URL_FILE:'db-path',FUNDED_V3_AUTHORITY_KEYPAIR:'private',
+  FUNDED_V3_AUTHORITY_KEYPAIR_FILE:'private-path',FUNDED_DEVNET_BUYBACK_PRICE_SIGNER_TOKEN_FILE:'price-secret',FUNDED_DEVNET_BUYBACK_PRICE_SIGNER_URL:'sign-service'});
+ assert.deepEqual(env,{SOLANA_CLUSTER:'devnet',SOLANA_RPC_URL_FILE:'rpc-path',DATABASE_URL_FILE:'db-path'});
+});
+
+test('an original finalized proof alone never establishes an accepted-send child crash',()=>{
+ const proof={signature:'original',wireHash:'wire',messageHash:'message'},event={type:'submitted-before-worker-confirmation',pid:42,identity:{signature:'original'},wireHash:'wire',messageHash:'message',counters:{broadcastCalls:1,confirmationCalls:0}};
+ assert.equal(actualBuybackCrashEstablished({},proof),false);
+ const report={acceptedSendBoundary:event,crash:{killedChild:true,killedPid:42,messages:[structuredClone(event)]}};
+ assert.equal(actualBuybackCrashEstablished(report,proof),true);
+ for(const mutate of [r=>delete r.crash,r=>r.crash.killedPid=7,r=>r.acceptedSendBoundary.counters.confirmationCalls=1,r=>r.crash.messages=[]]){
+  const bad=structuredClone(report);mutate(bad);assert.equal(actualBuybackCrashEstablished(bad,proof),false);
+ }
+});
+
+test('the actual child timeout stage invokes production recovery before direct proof and refuses any replacement work',async()=>{
+ const text=await readFile(new URL('../scripts/devnet-e2e/buyback-worker-child.mjs',import.meta.url),'utf8');
+ const marker="\n if(values.mode==='timeout-recovery'){\n";
+ const start=text.indexOf(marker);assert(start>=0,'The actual child timeout branch must remain identifiable.');
+ const branch=text.slice(start+marker.length,text.indexOf('\n }else{',start));
+ const execute=new Function('assert','route','proveOriginalBuyback','connection','store','spec','counters','env','original','buybackAttemptIdentity','return (async()=>{'+branch+'})();');
+ const names=['priceSigningRequests','authoritySigningCalls','broadcastCalls','freshBlockhashCalls','quoteCalls'];
+ for(const invalid of [null,'wire',...names]){
+  const f=fixture(),original=structuredClone(f.row),counters=Object.fromEntries([...names,'injectedReadTimeouts'].map(name=>[name,0])),calls=[];
+  const route=async()=>{calls.push('production-route');counters.injectedReadTimeouts++;if(invalid==='wire')await f.store.update(s=>{s.v3BuybackOrders[f.spec.orderKey].blockhash=String(key(9).publicKey);});else if(invalid)counters[invalid]++;};
+  const prove=async()=>{calls.push('direct-proof');counters.injectedReadTimeouts++;throw Error('Injected archival timeout');};
+  const run=()=>execute(assert,route,prove,{},f.store,f.spec,counters,{},original,buybackAttemptIdentity);
+  if(invalid)await assert.rejects(run());else{await run();assert.deepEqual(calls,['production-route','direct-proof']);assert.equal(counters.injectedReadTimeouts,2);}
+ }
+});
+
+test('command entry points refuse ambiguous modes and standalone children before any live dependency',async()=>{
+ const execute=promisify(execFile),probe=fileURLToPath(new URL('../scripts/devnet-e2e/buyback-worker-probe.mjs',import.meta.url)),child=fileURLToPath(new URL('../scripts/devnet-e2e/buyback-worker-child.mjs',import.meta.url));
+ for(const args of [[],['--prepare','--run']])await assert.rejects(execute(process.execPath,[probe,...args],{env:{PATH:process.env.PATH,SOLANA_CLUSTER:'devnet'}}),error=>/Choose exactly one/.test(error.stderr));
+ await assert.rejects(execute(process.execPath,[child],{env:{PATH:process.env.PATH}}),error=>/parent IPC/.test(error.stderr));
+});

@@ -1137,6 +1137,7 @@
         "bitmap probes require the exact approved two-recipient split and invoke execute with no selected ID",
         "actual bitmap budget charges 179-byte cycle and existing-recipient fee only, never legacy payment rent",
         "one approved missing canonical USDC ATA adds only its real rent to the retained payout cap",
+        "setup transport quotes only the current asset and receipt mode, with no legacy174 lookup for bitmap plans",
         "only explicit live authority getter loads the production file-backed environment before resolving its signer",
         "probe signer runs its bounded read-only pre-sign guard before accessing the existing local key or counting a signature",
         "financial runner refuses ambiguous modes or incomplete public plans and child refuses standalone execution before RPC",
@@ -1295,6 +1296,56 @@
       "requiredTests": [
         "snapshot approvals require a readable durable journal before signing",
         "the app owner (upgrade authority) key is never loaded outside Devnet"
+      ]
+    },
+    {
+      "path": "tests/fresh-qa-bonus-lock-retry.test.mjs",
+      "requiredTests": [
+        "a real cross-process lock held beyond two seconds is waited out and its committed unknown wire blocks replacement",
+        "even an exact EEXIST after a real committed mutator is never replayed",
+        "aggregate, callback, other path, other syscall and queue errors are never retried",
+        "retry waiting has a thirty-second ceiling and never enters a mutator after its deadline"
+      ]
+    },
+    {
+      "path": "tests/buyback-worker-probe.test.mjs",
+      "requiredTests": [
+        "buyback fault plans admit only explicitly proven QA Devnet source and bounded native caps",
+        "journal transport gate requires the actual exact durable wire before forwarding any packet",
+        "scoped production-store guard rejects other coins and any original-attempt replacement or deletion atomically",
+        "spent sources and pre-existing signatures cannot be relabelled accepted-send crash evidence",
+        "unsigned budget guards stop changed messages, excessive fees, excess simulation debits and reserve breaches before signer access",
+        "recovery environment contains RPC/database context but no authority or independent price signer credentials",
+        "an original finalized proof alone never establishes an accepted-send child crash",
+        "the actual child timeout stage invokes production recovery before direct proof and refuses any replacement work",
+        "command entry points refuse ambiguous modes and standalone children before any live dependency"
+      ]
+    },
+    {
+      "path": "tests/community-positive-runner.test.mjs",
+      "requiredTests": [
+        "one actual setup plus one main trade persist distinct originals; restart never signs a second main trade",
+        "uncertain setup blocks new wallet signatures; failed durable save prevents broadcast-ready result",
+        "separate setup and main debit estimates share the original funded buy cap",
+        "reconcile releases runner lock only after proof for every attempted original; uncertainty retains it",
+        "restart after finalized main trade retries its original public receipt and completes without another signing step",
+        "actual oversized SDK preparation signs canonical setup then refreshed main with different durable action identities",
+        "SDK lost-ack setup restart uses original journal and cannot reach a new wallet approval"
+      ]
+    },
+    {
+      "path": "tests/community-runner-lock.test.mjs",
+      "requiredTests": [
+        "actual crashed stage lock is claimed only by reconcile after the original PID exits; state is read under the new lock",
+        "a running PID lock and a replaced ownership marker cannot be removed"
+      ]
+    },
+    {
+      "path": "tests/community-runner-envelope.test.mjs",
+      "requiredTests": [
+        "actual funding and migration JSON persistence rejects malformed maps and keyed rows before an inert transport can run",
+        "funding and migration send guard rereads the durable JSON and refuses dropped or changed wire bytes",
+        "truthy arrays and values that JSON would discard cannot form a durable runner envelope"
       ]
     }
   ]

@@ -22,6 +22,9 @@ export function setupInstructionRent(name,budget){
   const rent=budget.rents.find(row=>row.bytes===bytes)?.lamports;
   assert(Number.isSafeInteger(rent)&&rent>0,'The setup account rent quote is missing.');return rent;
 }
+export const probeSetupRentCosts=spec=>new Map(['initialize_reward_vault','initialize_reward_reserve',
+  (bitmapProbe(spec)?'create_bitmap_cycle':'create_reward_cycle')+(spec.asset==='USDC'?'_token':'')]
+  .map(name=>[sha256('global:'+name).slice(0,16),setupInstructionRent(name,spec.budget)]));
 export function requireProbeSpec(spec){
   assert(spec?.version===1&&spec.cluster==='devnet','Only version-1 Devnet probes are allowed.');
   assert(/^[a-f0-9]{24}$/.test(spec.runId),'An isolated random run ID is required.');

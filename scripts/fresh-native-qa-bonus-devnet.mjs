@@ -30,6 +30,7 @@ import {dailyPaymentCandidates,dailyPaymentHistory} from '../server/daily-bonus-
 import {guardRpcFinancialResponse} from '../server/rpc-financial-integers.mjs';
 import {createAutomaticRewardChain} from '../server/automatic-reward-chain.mjs';
 import {createFreshQaBonusSignerGuard,withFreshQaBonusRun,FRESH_BONUS_BUDGET,freshQaBonusMap,freshQaBonusAttempts} from './devnet-e2e/fresh-qa-bonus-guards.mjs';
+import {createQaBonusLockRetryStore} from './devnet-e2e/fresh-qa-bonus-lock-retry.mjs';
 
 const positive=value=>/^[1-9]\d*$/.test(String(value));
 export function createFreshQaBonusReadOnlyStore(pool){
@@ -248,7 +249,8 @@ async function main(args){
   const configured=async name=>process.env[`${name}_FILE`]?(await readFile(process.env[`${name}_FILE`],'utf8')).trim():process.env[name];
   const databaseUrl=await configured('DATABASE_URL');
   const store=options.apply?createPostgresStore(databaseUrl):createFreshQaBonusReadOnlyStore(new pg.Pool(pgPoolConfig(databaseUrl)));
-  const rewardStore=createAutomaticRewardStore(rewardLedgerPath());
+  const ledgerPath=rewardLedgerPath(),baseRewardStore=createAutomaticRewardStore(ledgerPath);
+  const rewardStore=options.apply?createQaBonusLockRetryStore(baseRewardStore,{path:ledgerPath}):baseRewardStore;
   const deadline=AbortSignal.timeout(300000),connection=new Connection(await configured('SOLANA_RPC_URL'),{commitment:'finalized',disableRetryOnRateLimit:true,
     fetch:(url,init)=>guardRpcFinancialResponse(fetch,url,{...init,signal:AbortSignal.any([deadline,AbortSignal.timeout(20000)])})});
   const readPrice=createHeliusBonusPriceReader({rpcUrl:await configured('FUNDED_HELIUS_MAINNET_RPC_URL')});

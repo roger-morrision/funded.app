@@ -1,0 +1,75 @@
+import assert from 'node:assert/strict';import {fork} from 'node:child_process';
+import {parseArgs} from 'node:util';import {readFile,mkdir,open,rename,realpath} from 'node:fs/promises';
+import {resolve,dirname,basename} from 'node:path';import {randomBytes} from 'node:crypto';import {fileURLToPath} from 'node:url';
+import {buybackHash,requireBuybackProbe,actualBuybackCrashEstablished} from './buyback-worker-acceptance.mjs';
+import {buybackProbeStore,buybackProbeConnection,prepareBuybackProbe} from './buyback-worker-runtime.mjs';
+export const recoveryBuybackEnvironment=env=>Object.fromEntries(['PATH','SystemRoot','WINDIR','TEMP','TMP','HOME','SOLANA_CLUSTER','SOLANA_RPC_URL','SOLANA_RPC_URL_FILE',
+ 'DATABASE_URL','DATABASE_URL_FILE','DATABASE_SSL','DATABASE_CA_CERT_PATH','CORS_ORIGIN','FUNDED_BUILD_ID','FUNDED_V3_BUYBACK_ENABLED','FUNDED_V3_FEE_ROUTER_PROGRAM_ID',
+ 'FUNDED_V3_PROGRAM_DATA_SHA256','FUNDED_V3_BUYBACK_LOOKUP_TABLE','FUNDED_V3_SETTLEMENT_ENABLED','FUNDED_V3_CURVE_BUYBACK_ENABLED'].filter(key=>env[key]!==undefined).map(key=>[key,env[key]]));
+async function durable(path,value,{exclusive=false}={}){
+ const temporary=exclusive?path:path+'.part',file=await open(temporary,exclusive?'wx':'w',0o600);
+ try{await file.writeFile(JSON.stringify(value,null,2)+'\n');await file.sync();}finally{await file.close();}
+ if(!exclusive)await rename(temporary,path);
+}
+async function child(spec,planPath,digest,mode,onAccepted=async()=>{}){
+ const env=mode==='crash'?process.env:recoveryBuybackEnvironment(process.env);
+ const processHandle=fork(fileURLToPath(new URL('./buyback-worker-child.mjs',import.meta.url)),['--plan',planPath,'--digest',digest,'--mode',mode],{env,stdio:['ignore','ignore','pipe','ipc'],windowsHide:true});
+ return new Promise((resolveResult,reject)=>{
+  const messages=[];let killed=false,diagnostic='';const timeout=mode==='crash'?Math.min(180000,Math.max(1,Date.parse(spec.deadlineAt)-Date.now())):180000;
+  const timer=setTimeout(()=>{processHandle.kill('SIGTERM');reject(Error('Only the probe child timed out; retain the production journal and use --recover.'));},timeout);
+  processHandle.stderr.on('data',bytes=>{diagnostic=(diagnostic+String(bytes)).replace(/https?:\/\/[^\s"']+/g,'[redacted-url]').slice(-1000);});
+  processHandle.on('message',message=>{
+   messages.push(message);
+   if(mode==='crash'&&message.type==='submitted-before-worker-confirmation'){
+    void Promise.resolve().then(async()=>{
+     assert.equal(message.counters.broadcastCalls,1);assert.equal(message.counters.confirmationCalls,0);
+     assert.equal(message.pid,processHandle.pid);
+     await onAccepted(message);killed=true;processHandle.kill('SIGKILL');
+    }).catch(error=>{processHandle.kill('SIGTERM');reject(error);});
+   }
+  });
+  processHandle.on('error',error=>{clearTimeout(timer);reject(error);});
+  processHandle.on('exit',code=>{clearTimeout(timer);
+   if(mode==='crash'&&killed)return resolveResult({mode,killedChild:true,killedPid:processHandle.pid,messages});
+   const complete=messages.find(row=>row.type==='completed');if(code===0&&complete)return resolveResult({mode,messages});
+   reject(Error(messages.find(row=>row.type==='error')?.reason||diagnostic||'Probe child exited without its required acceptance boundary.'));
+  });
+ });
+}
+async function main(){
+ const {values}=parseArgs({options:{prepare:{type:'boolean'},run:{type:'boolean'},recover:{type:'boolean'},mint:{type:'string'},source:{type:'string'},'qa-artifact':{type:'string'},
+  directory:{type:'string'},plan:{type:'string'},digest:{type:'string'},deadline:{type:'string'},'authority-cap':{type:'string'},'vault-cap':{type:'string'}}});
+ assert.equal([values.prepare,values.run,values.recover].filter(Boolean).length,1,'Choose exactly one explicit prepare/run/recover mode.');
+ assert.equal(process.env.SOLANA_CLUSTER,'devnet');
+ if(values.prepare){
+  assert(values.mint&&values.source&&values['qa-artifact']&&values.directory);const store=await buybackProbeStore();
+  try{const connection=await buybackProbeConnection(),spec=await prepareBuybackProbe({store,connection,mint:values.mint,source:values.source,qaArtifact:values['qa-artifact'],
+   deadlineAt:values.deadline,maximumAuthorityDebitLamports:values['authority-cap']||'5000000',maximumVaultDebitLamports:values['vault-cap']||'100000'});
+   spec.runId=randomBytes(8).toString('hex');spec.directory=resolve(values.directory,'funded-buyback-worker-crash-'+spec.runId);await mkdir(spec.directory,{recursive:false,mode:0o700});
+   const planPath=resolve(spec.directory,'plan.json');await durable(planPath,spec,{exclusive:true});const digest=buybackHash(await readFile(planPath));
+   console.log(JSON.stringify({mode:'read-only-prepare',planPath,digest,spec,transactionsSigned:0,transactionsSubmitted:0}));
+  }finally{await store.close();}return;
+ }
+ assert(values.plan&&/^[a-f0-9]{64}$/.test(values.digest||''));const planPath=resolve(values.plan),bytes=await readFile(planPath);assert.equal(buybackHash(bytes),values.digest);
+ const spec=requireBuybackProbe(JSON.parse(bytes));assert.equal(await realpath(dirname(planPath)),spec.directory);assert.equal(basename(spec.directory),'funded-buyback-worker-crash-'+spec.runId);
+ if(values.run)assert.equal(process.env.FUNDED_BUYBACK_CRASH_LIVE,'devnet-reviewed-single-source','Live financial acceptance awaits the exact public plan and root budget approval.');
+ const path=resolve(spec.directory,'report.json');let previous={};
+ if(values.run)try{await readFile(path);assert.fail('An existing report must use --recover; never replace an unknown attempt.');}catch(error){assert.equal(error.code,'ENOENT');}
+ if(values.recover)try{previous=JSON.parse(await readFile(path,'utf8'));assert.equal(previous.planDigest,values.digest);}catch(error){if(error.code!=='ENOENT')throw error;}
+ const report={...previous,mode:values.run?'actual-accepted-send-crash':'original-recovery',planDigest:values.digest,scope:'one-real-source-production-buyback-journal',venue:spec.venue,startedAt:previous.startedAt||new Date().toISOString(),status:'incomplete'};
+ await durable(path,report);
+ try{
+  if(values.run){report.crash=await child(spec,planPath,values.digest,'crash',async message=>{report.acceptedSendBoundary=message;await durable(path,report);});await durable(path,report);}
+  report.timeout=await child(spec,planPath,values.digest,'timeout-recovery');await durable(path,report);
+  report.recovery=await child(spec,planPath,values.digest,'recovery');await durable(path,report);
+  report.duplicate=await child(spec,planPath,values.digest,'recovery');
+  const proof=report.recovery.messages.find(message=>message.type==='proof')?.proof,duplicate=report.duplicate.messages.find(message=>message.type==='proof')?.proof;
+  assert(proof&&duplicate&&proof.signature===duplicate.signature&&proof.wireHash===duplicate.wireHash&&proof.messageHash===duplicate.messageHash);
+  if(report.acceptedSendBoundary){const submitted=report.acceptedSendBoundary;assert.equal(proof.signature,submitted.identity.signature);assert.equal(proof.wireHash,submitted.wireHash);}
+  report.actualCrashAcceptance=actualBuybackCrashEstablished(report,proof);
+  report.status=report.actualCrashAcceptance?'verified':'original-proof-verified-fault-not-established';report.completedAt=new Date().toISOString();
+  report.limits='Real source and production route/journal. One child accepted-send fault, not an app-container crash or post-migration acceptance unless actual venue is amm. Initial normal production route may request two identical authority signatures; recovery requests none.';
+ }catch(error){report.error=String(error.message).replace(/https?:\/\/[^\s"']+/g,'[redacted-url]').slice(0,400);process.exitCode=1;}
+ await durable(path,report);console.log(JSON.stringify({reportPath:path,...report}));
+}
+if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url))main().catch(error=>{console.error(String(error.message).replace(/https?:\/\/[^\s"']+/g,'[redacted-url]'));process.exitCode=1;});

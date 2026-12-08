@@ -5,7 +5,7 @@ import {mkdtemp,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {spawnSync} from 'node:child_process';
-import {quoteProbeBudget,requireProbeSpec,guardPayoutBroadcast,attemptIdentity,setupInstructionRent,BITMAP_PROBE_RECIPIENTS,probePayoutMaximumDebit,DEVNET_USDC,guardBitmapPayoutBroadcast,bitmapProbeAttempt} from '../scripts/devnet-e2e/reward-worker-acceptance.mjs';
+import {quoteProbeBudget,requireProbeSpec,guardPayoutBroadcast,attemptIdentity,setupInstructionRent,BITMAP_PROBE_RECIPIENTS,probePayoutMaximumDebit,DEVNET_USDC,guardBitmapPayoutBroadcast,bitmapProbeAttempt,probeSetupRentCosts,sha256} from '../scripts/devnet-e2e/reward-worker-acceptance.mjs';
 import {createAutomaticRewardStore} from '../server/automatic-reward-store.mjs';
 import {requirePayoutAttempt} from '../server/reward-payout-journal.mjs';
 import {createAutomaticRewardChain} from '../server/automatic-reward-chain.mjs';
@@ -51,6 +51,16 @@ test('one approved missing canonical USDC ATA adds only its real rent to the ret
  assert.equal(input.budget.maximumAuthorityDebitLamports,'3405225');assert.equal(probePayoutMaximumDebit(input),764475);
  assert.equal(input.budget.rents.filter(row=>row.bytes===165).length,2);assert(!input.budget.rents.some(row=>row.bytes===100));
  input.recipientPreflight[0].ataExists=false;await assert.rejects(quoteProbeBudget(connection,input),/one|approved/i);
+});
+
+test('setup transport quotes only the current asset and receipt mode, with no legacy174 lookup for bitmap plans',()=>{
+ for(const [asset,mode,cycle,bytes]of [['SOL',true,'create_bitmap_cycle',179],['USDC',true,'create_bitmap_cycle_token',179],
+  ['SOL',false,'create_reward_cycle',174],['USDC',false,'create_reward_cycle_token',174]]){
+  const input=mode?bitmapSpec(asset):{...spec(),asset};input.budget={rents:[{bytes:73,lamports:517575},{bytes:81,lamports:538175},{bytes,lamports:790525}]};
+  const costs=probeSetupRentCosts(input),disc=name=>sha256('global:'+name).slice(0,16);
+  assert.deepEqual([...costs.keys()],[disc('initialize_reward_vault'),disc('initialize_reward_reserve'),disc(cycle)]);
+  assert.equal(costs.get(disc(cycle)),790525);assert.equal(costs.size,3);
+ }
 });
 
 test('only explicit live authority getter loads the production file-backed environment before resolving its signer',()=>{
