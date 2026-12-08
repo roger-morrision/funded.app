@@ -1140,6 +1140,24 @@
         "probe spec refuses unapproved networks, amounts, aliases and larger budgets",
         "broadcast gate rereads durable wire before the real transport and preserves the original attempt on mismatch"
       ]
+    },
+    {
+      "path": "tests/fee-router-no-fee-retry.test.mjs",
+      "requiredTests": [
+        "the actual collection service permits another fee check after an exact terminal zero-fee attempt",
+        "the inner collection service still blocks pending, nonzero, malformed and contradictory attempts"
+      ]
+    },
+    {
+      "path": "tests/settlement-source-checkpoint.test.mjs",
+      "requiredTests": [
+        "35 completed collection proofs survive aborted settlements, then every settlement is independently verified",
+        "the real status-reader abort retains only a source checkpoint until a later fully proved scan",
+        "checkpoint expiry and future clocks require fresh source proof and cannot extend the complete-pair lifetime",
+        "every stored input, deployment, authority and network boundary still gates a checkpoint hit",
+        "invalid or interrupted collection proofs never become checkpoints or a verified status",
+        "source-only checkpoints cannot bypass settlement fields, authorization or the shared 100-entry limit"
+      ]
     }
   ]
 }

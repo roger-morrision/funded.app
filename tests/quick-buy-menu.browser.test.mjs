@@ -38,7 +38,10 @@ async function fixture({rich=false}={}){
       apiRequest:async path=>path==='/api/service-fees'?{available:true,data:{cluster:'devnet',hash:'a'.repeat(64),revision:1,
         recipient:mint,tradeRecipient:mint,policy:{tradeBps:100,launchLamports:'20000000',proUsd:150,premierUsd:300,listingUsd:300},tradeReferrals:{enabled:false}}}:{available:true,data:{}}};
     const item={address:mint,symbol:'TEST'};
-    document.querySelector('#cards').innerHTML=quickBuyMenuMarkup(item,x=>x,quickBuyLinksMarkup(item,x=>x));
+    document.querySelector('#cards').innerHTML=`<div id="asset-grid"><article class="asset-card" data-mint="${mint}">${quickBuyMenuMarkup(item,x=>x,quickBuyLinksMarkup(item,x=>x))}</article></div>`;
+    // Core card navigation registers before optional Discovery intent in start.js.
+    Object.assign(window.app,{coinRouteRequested:()=>false,walletRouteRequested:()=>false,exploreInitialLoadStarted:true});
+    (await import('/src/app/startup/coin-navigation.js')).initializeCoinNavigation(window.app);
     initializeDiscoveryIntent(window.app);
   },{mint:rich?richMint:mint,rich});
   return{browser,page,errors,server};
@@ -53,6 +56,7 @@ test('Explorer Quick Buy menu prepares one trade and requests one wallet approva
       await expect.poll(()=>page.evaluate(()=>window.approvals.length)).toBe(['0.5','1','2'].indexOf(amount)+1)
         .catch(async error=>{throw new Error(error.message+'\n'+JSON.stringify({errors,state:await page.evaluate(async()=>({prepared:window.prepared,toasts:window.toasts,importError:await import('/src/features/trade/quick-buy.js').then(()=>null).catch(e=>e.stack||e.message)}))}));});
       await expect(page.getByRole('button',{name:'Quick Buy TEST'})).toHaveText('Quick Buy');
+      assert.match(page.url(),/\/quick-buy-fixture$/,'preset clicks must not fall through to token-page navigation');
     }
     assert.deepEqual(await page.evaluate(()=>window.prepared),['0.5','1','2'].map(amount=>({mint,amount})));
     assert.deepEqual(await page.evaluate(()=>window.approvals),['0.5','1','2'].map(amount=>({mint,amount})));
@@ -68,6 +72,33 @@ test('Quick Buy uses the activated RICH pool route before one wallet approval',a
       .catch(async error=>{throw new Error(error.message+'\n'+JSON.stringify(await page.evaluate(()=>({prepared:window.prepared,toasts:window.toasts}))));});
     assert.deepEqual(await page.evaluate(()=>window.prepared),[{mint:richMint,amount:'0.5',cluster:'devnet',poolAddress:'EKKUWqwbZKeq4hdth8kdYuHZBtvxDCu3kZahHATbba32'}]);
     assert.deepEqual(errors,[]);
+  }finally{await browser.close();await server.close();}
+});
+test('ported Quick Buy keeps Preparing feedback on its originating button and restores it after cancel or preparation failure',async()=>{
+  const {browser,page,server}=await fixture();
+  try{
+    await page.evaluate(()=>{const request=window.app.apiRequest;window.app.apiRequest=async(...args)=>{
+      if(args[0]==='/api/service-fees')await new Promise((resolve,reject)=>{window.releasePreparation=resolve;window.failPreparation=reject;});return request(...args);};});
+    const toggle=page.getByRole('button',{name:'Quick Buy TEST'});
+    await toggle.click();await page.getByRole('link',{name:'Buy 0.5 SOL',exact:true}).click();
+    await expect(toggle).toHaveText('Preparing…');assert.equal(await page.evaluate(()=>window.approvals.length),0);
+    await page.evaluate(()=>window.releasePreparation());await expect.poll(()=>page.evaluate(()=>window.approvals.length)).toBe(1);
+    await expect(toggle).toHaveText('Quick Buy');assert.equal(await page.evaluate(()=>window.prepared.length),1);
+    await toggle.click();await page.getByRole('link',{name:'Buy 1 SOL',exact:true}).click();await expect(toggle).toHaveText('Preparing…');
+    await page.evaluate(()=>window.failPreparation(new Error('Fee read unavailable')));await expect(toggle).toHaveText('Quick Buy');
+    assert.equal(await page.evaluate(()=>window.approvals.length),1);assert.equal(await page.evaluate(()=>window.toasts.at(-1)),'Fee read unavailable');
+  }finally{await browser.close();await server.close();}
+});
+test('modified and middle preset clicks retain native review-link navigation without preparing a trade',async()=>{
+  const {browser,page,server}=await fixture();
+  try{
+    await page.context().route('**/token/**',route=>route.fulfill({contentType:'text/html',body:'<h1>Token review destination</h1>'}));
+    await page.getByRole('button',{name:'Quick Buy TEST'}).click();
+    for(const options of [{modifiers:['Control']},{button:'middle'}]){
+      const opening=page.waitForEvent('popup');await page.getByRole('link',{name:'Buy 0.5 SOL',exact:true}).click(options);
+      const popup=await opening;await popup.waitForLoadState();assert.match(popup.url(),new RegExp(`/token/${mint}\\?reviewBuy=0\\.5$`));await popup.close();
+    }
+    assert.equal(await page.evaluate(()=>window.prepared.length),0);assert.equal(await page.evaluate(()=>window.approvals.length),0);
   }finally{await browser.close();await server.close();}
 });
 test('configured RICH Quick Buy preserves interactive wallet authentication and the pool-bound referral quote',async()=>{

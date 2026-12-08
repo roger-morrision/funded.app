@@ -1,0 +1,339 @@
+{
+  "scope": "Devnet fix release and bounded actual financial acceptance",
+  "recordedAt": "2026-12-08T07:31:40.881Z",
+  "release": {
+    "revision": "5d8178a621220ff040531c2bbc45f95e69303d0d",
+    "compose": "/opt/funded-vip-devnet/5d8178a6-ui-flows/compose.json",
+    "image": "sha256:3db91539fddad3389ac207fa06d8828e74ca8ab0ae6d57c9a62e450f4b667c08",
+    "committedBlobsVerified": 2531,
+    "previousCompose": "/opt/funded-vip-devnet/affece86-trading-referrals/compose.json",
+    "mainnetUnchanged": true,
+    "mainnetCount": 7
+  },
+  "validation": {
+    "exactSourceRootTests": {
+      "passed": 728,
+      "failed": 0,
+      "skipped": 0
+    },
+    "exactSourceSecurity": {
+      "passed": 682,
+      "failed": 0,
+      "skipped": 0,
+      "requiredPassed": 644
+    },
+    "productionBuild": "passed",
+    "cssBudget": {
+      "files": 138,
+      "fileLimit": 138,
+      "important": 537,
+      "importantLimit": 538,
+      "hexColors": 2683,
+      "hexColorLimit": 2683
+    }
+  },
+  "ui": {
+    "liveRewards": {
+      "widths": [
+        320,
+        390
+      ],
+      "fullClaimedAndUnclaimed": true,
+      "pageOverflow": false,
+      "clippedAmountFields": 0,
+      "claimAllNoteBelowButton": true
+    },
+    "browserFixtureCoverage": [
+      "320/390/900/1280px populated reward details and enlarged text",
+      "creator and referral artwork including unavailable images",
+      "locked-token artwork and scrollable dates",
+      "wallet history logos/symbols and holder-only deep link",
+      "Calls avatar/wallet/token native navigation",
+      "creator details action",
+      "airdrop migration/read-unavailable states",
+      "verified buyback Explorer links"
+    ],
+    "incorrectAppPaysNetworkFeeSentenceRemoved": true
+  },
+  "quickBuy": {
+    "configuredRichPoolFixDeployed": true,
+    "menuAmountsSol": [
+      0.5,
+      1,
+      2
+    ],
+    "browserMockApprovalAndReferralCases": 3,
+    "richUnsignedRoute": "configured verified pool; old curve route fails",
+    "ewaf3vUnsignedQuotes": "All three amounts succeeded on the existing migrated pool; live Retry quote also returned an estimate.",
+    "ownerApprovalStillRequired": true,
+    "userReportedExactTokenNotConfirmed": true
+  },
+  "pairedReferrals": {
+    "status": "verified",
+    "mint": "2ufEtcM8hX8knuU35RVCpBL6tqUp4QcApkLcRa3fN4qa",
+    "quoteMint": "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU",
+    "trades": [
+      {
+        "side": "buy",
+        "signature": "pRJTu5igJY4K3b3pc8ZHMPhnMgSWKnTsnof3kDxUNMhx33H82ut5bLXU973bwRNf4LXUhCzbs8pWqFsGDPr2Pa4",
+        "quoteId": "e17059b2-b141-4c01-9abf-906e211c6a8d",
+        "feeRaw": "2000",
+        "finalized": true,
+        "independentReceiptVerified": true,
+        "independentExactTokenFeeDeltasVerified": true,
+        "treasuryTokenCreditRaw": "1980",
+        "referralTokenCreditRaw": "20"
+      },
+      {
+        "side": "sell",
+        "signature": "3E5zppHYZWCpKqgf9EB4A2FzpTKvZ9Z4w2cRnSQbGju6KSEHowLZWP1Kspwv3VuxZEWmQ3xJAh7isRKedWCetKhA",
+        "quoteId": "45290530-5845-48a4-a9b1-7448d20dd7c1",
+        "feeRaw": "1951",
+        "finalized": true,
+        "independentReceiptVerified": true,
+        "independentExactTokenFeeDeltasVerified": true,
+        "treasuryTokenCreditRaw": "1934",
+        "referralTokenCreditRaw": "17"
+      }
+    ],
+    "claims": [
+      {
+        "quoteId": "e17059b2-b141-4c01-9abf-906e211c6a8d",
+        "level": 1,
+        "wallet": "Bi9mja73NP2BtG7sTfeMR7LvZRekGjBjHi9dGs8oG5Hj",
+        "amountRaw": "12",
+        "signature": "54xhQa3bZhYbBPVvkBb59j3qNGBCbwmJno84y6DXuD35hu63WXCnWEhXz7GHve9Jkrd6V3AUNErVeK3sSSmxJBL1",
+        "status": "finalized",
+        "networkFeeLamports": "10000",
+        "ataRentLamports": "754475",
+        "recipientSolDebitLamports": "764475",
+        "exactMessageVerified": true,
+        "allSignaturesVerified": true,
+        "sourceTokenDebitVerified": true,
+        "recipientTokenCreditVerified": true,
+        "recipientSolFeeAndRentVerified": true,
+        "replaySameSignature": true,
+        "entitlementMemoVerified": true,
+        "slot": 530743648
+      },
+      {
+        "quoteId": "e17059b2-b141-4c01-9abf-906e211c6a8d",
+        "level": 2,
+        "wallet": "32JmunbhkURSznafQ9SH2ExZK2eg5eTHSi26HUZQ3tkY",
+        "amountRaw": "5",
+        "signature": "5f7Sjr9XhUjMbrzhPsq42JY7iDsmg6WNm3zmbFbVaohAd5Ju39bq9RVJeMj9feD6anbprYd3ZPdWBv7oMpbiPhiS",
+        "status": "finalized",
+        "networkFeeLamports": "10000",
+        "ataRentLamports": "754475",
+        "recipientSolDebitLamports": "764475",
+        "exactMessageVerified": true,
+        "allSignaturesVerified": true,
+        "sourceTokenDebitVerified": true,
+        "recipientTokenCreditVerified": true,
+        "recipientSolFeeAndRentVerified": true,
+        "replaySameSignature": true,
+        "entitlementMemoVerified": true,
+        "slot": 530743786
+      },
+      {
+        "quoteId": "e17059b2-b141-4c01-9abf-906e211c6a8d",
+        "level": 3,
+        "wallet": "4DEVdETriyFjBuCDjgGpNm2GCzXt2mNqCLb8qLbRZtuh",
+        "amountRaw": "3",
+        "signature": "2LQBquxfMwBTeVr3y8CFH3Sb6S5bunna3jTsrfa7xormrqdh2vV3i8CkWETLsYEWPh2HYniNvzUKSQT4D6agAN2g",
+        "status": "finalized",
+        "networkFeeLamports": "10000",
+        "ataRentLamports": "754475",
+        "recipientSolDebitLamports": "764475",
+        "exactMessageVerified": true,
+        "allSignaturesVerified": true,
+        "sourceTokenDebitVerified": true,
+        "recipientTokenCreditVerified": true,
+        "recipientSolFeeAndRentVerified": true,
+        "replaySameSignature": true,
+        "entitlementMemoVerified": true,
+        "slot": 530743980
+      },
+      {
+        "quoteId": "45290530-5845-48a4-a9b1-7448d20dd7c1",
+        "level": 1,
+        "wallet": "Bi9mja73NP2BtG7sTfeMR7LvZRekGjBjHi9dGs8oG5Hj",
+        "amountRaw": "11",
+        "signature": "sgohQtUNuA1Bbx1woN1RKCsApz9ddW6wqgkyE6BuGU3cdZNrvEJqBJ2sFSNB7qdzBMeFtL9SNcFMV3vZq1bmHSV",
+        "status": "finalized",
+        "networkFeeLamports": "10000",
+        "ataRentLamports": "0",
+        "recipientSolDebitLamports": "10000",
+        "exactMessageVerified": true,
+        "allSignaturesVerified": true,
+        "sourceTokenDebitVerified": true,
+        "recipientTokenCreditVerified": true,
+        "recipientSolFeeAndRentVerified": true,
+        "replaySameSignature": true,
+        "entitlementMemoVerified": true,
+        "slot": 530744148
+      },
+      {
+        "quoteId": "45290530-5845-48a4-a9b1-7448d20dd7c1",
+        "level": 2,
+        "wallet": "32JmunbhkURSznafQ9SH2ExZK2eg5eTHSi26HUZQ3tkY",
+        "amountRaw": "4",
+        "signature": "4JoMFQS7MpqhtB4ex5u5pqZGp2UkQN371x3NhhNdm6r95MH8JpanEPddiwVwQ4jQMZA6qHMGY7m3UQR5LGB45k3q",
+        "status": "finalized",
+        "networkFeeLamports": "10000",
+        "ataRentLamports": "0",
+        "recipientSolDebitLamports": "10000",
+        "exactMessageVerified": true,
+        "allSignaturesVerified": true,
+        "sourceTokenDebitVerified": true,
+        "recipientTokenCreditVerified": true,
+        "recipientSolFeeAndRentVerified": true,
+        "replaySameSignature": true,
+        "entitlementMemoVerified": true,
+        "slot": 530744299
+      },
+      {
+        "quoteId": "45290530-5845-48a4-a9b1-7448d20dd7c1",
+        "level": 3,
+        "wallet": "4DEVdETriyFjBuCDjgGpNm2GCzXt2mNqCLb8qLbRZtuh",
+        "amountRaw": "2",
+        "signature": "3ha3y6sWcXbY3b3rV2sGeJ1W9GRqTSWqrWBKxuGF7JDy9aa83uJnDENQQebYgHiXY3243fSipR6hexdq8bLpifLr",
+        "status": "finalized",
+        "networkFeeLamports": "10000",
+        "ataRentLamports": "0",
+        "recipientSolDebitLamports": "10000",
+        "exactMessageVerified": true,
+        "allSignaturesVerified": true,
+        "sourceTokenDebitVerified": true,
+        "recipientTokenCreditVerified": true,
+        "recipientSolFeeAndRentVerified": true,
+        "replaySameSignature": true,
+        "entitlementMemoVerified": true,
+        "slot": 530744450
+      }
+    ],
+    "guards": [
+      "anonymous-quote-rejected",
+      "wrong-wallet-quote-rejected",
+      "wrong-recipient-claim-rejected"
+    ],
+    "qaFinalLamports": 569047810,
+    "refundedAndQaTokenAccountsClosed": true,
+    "nativeFundingLamports": "29000000",
+    "netNativeCostLamports": "1591850",
+    "netUsdcCostRaw": "8855"
+  },
+  "workerRecovery": [
+    {
+      "asset": "SOL",
+      "status": "verified",
+      "amount": "1000000",
+      "authority": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+      "recipient": "CmhmRtKYExJC76R5nsPV9ovPYacoEQFEL7VhaKRZmLy2",
+      "setupSignatures": [
+        "2WAqkTbHZUoQnk9cvPt8mpZv5ZeCwAVhWf2spkL4XxJMNJgzzkDtDN9bouRWfxF5zfoPg5duLqguMBZdiPzb6uUS",
+        "5XHyqXNJNGPzzMuxH2KmguLyUNpAwBsQngvAFWvToMdXbeqqtg5r6S7JSkcTs4cYZo8fQdqyPAdzrPiE7wyVcDRs",
+        "2y4XxzE9P2G3QQ46x6U6uk8F9aSRrqKWmoqNdaRopXsh452Y3ToVhoXoXEgor2UNGrEpUMARG3qdscnThE5oN7wE",
+        "27anSMPbAWmrTneF9kMCdzWCe3n7UUSf3q5TmZMN5DayMTbt9AKkyceu84K43PDCbWTE9hpQNc7gu22gTmXwcDfZ"
+      ],
+      "payout": {
+        "signature": "4Et16G7CG5DYKRs2EL6AAdUZAY3iHuaJu7ejgj3A3VETjSo2UouWyhe3exYCcu4vmn2djytddap32gph4onCpzNM",
+        "messageHash": "7d1a9239fa156b149184fbb0b617ddc2f214f043d85eee0f6d811b9fddac6784",
+        "wireSha256": "a0d0b3ab0facd4a557d237ab2fd75ede29dd435116118a2ee90a2a1696c74575"
+      },
+      "crash": {
+        "broadcastCalls": 1,
+        "freshBlockhashCalls": 1,
+        "signingCalls": null,
+        "confirmationCalls": 0,
+        "injectedReadTimeouts": 0,
+        "injectedSubmissionTimeouts": 1,
+        "blockedConfirmationPolls": 1
+      },
+      "workerKilledBeforeConfirmation": true,
+      "timeoutRecovery": {
+        "broadcastCalls": 0,
+        "freshBlockhashCalls": 0,
+        "signingCalls": 0,
+        "confirmationCalls": 0,
+        "injectedReadTimeouts": 4
+      },
+      "recovery": {
+        "broadcastCalls": 0,
+        "freshBlockhashCalls": 0,
+        "signingCalls": 0,
+        "confirmationCalls": 0,
+        "injectedReadTimeouts": 0
+      },
+      "duplicateRecovery": {
+        "broadcastCalls": 0,
+        "freshBlockhashCalls": 0,
+        "signingCalls": 0,
+        "confirmationCalls": 0,
+        "injectedReadTimeouts": 0
+      },
+      "actualAuthorityDebitLamports": "3445500",
+      "recipientFeesLamports": "0",
+      "limits": "One selected-ID legacy-receipt payout per asset; injected lost submission acknowledgement after real RPC acceptance, blocked first confirmation RPC then child SIGKILL, injected recovery read timeout, real finalized reconciliation and duplicate recovery. This is not automatic bitmap batching, full HTTP worker capacity, authority rotation or container crash acceptance."
+    },
+    {
+      "asset": "USDC",
+      "status": "verified",
+      "amount": "1",
+      "authority": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+      "recipient": "CmhmRtKYExJC76R5nsPV9ovPYacoEQFEL7VhaKRZmLy2",
+      "setupSignatures": [
+        "3RDfcdxWb5KyNE7NSa8kksH7Kj7mPdLNW72SoJNLE9BpxdeZkcoM3fLfSFRpRX3XsvrjJGnC8NwFdwHzgbtW5HVd",
+        "37d768BYc1xHSDfkDHpvK5nMMsq6awpNoTPKBvLHV1EaJuQAiCHF83xXJJwY8Uv2Xh7A8ZWahNnpMVTkDJnqD88o",
+        "2pv9XHLveazRnEMeeJeXsxDxsZuzsSVQgi2SWCn3PNa5XmwCCgGNuqF9tZ5zLKM1i27WkspTMgAnYJ34k6v6BVry",
+        "4mamLXrKLGoFGftk2ZdmKYyHmWYT7ws6pZ7qxTywJQc54TkRRsCCbrKjbrmCATB7xVHhJyxHtpKNZ2PxDir5PT4X"
+      ],
+      "payout": {
+        "signature": "4FAae8bwGsNa6aT9YDduzo6mQXY5eLETRGe6fAuqdUcW1bH5q46q7MUSVoV65j3fuN7vSnpGMovUmwhypDvXeeRW",
+        "messageHash": "d0fca3be10a624d3633b7aab8343000c89fcce3e09d2bc456cb438779abf6d91",
+        "wireSha256": "5228103d215e760c3d71b0454d35cf9e46971486dcb0ed628156f007b8b8ca85"
+      },
+      "crash": {
+        "broadcastCalls": 1,
+        "freshBlockhashCalls": 1,
+        "signingCalls": null,
+        "confirmationCalls": 0,
+        "injectedReadTimeouts": 0,
+        "injectedSubmissionTimeouts": 1,
+        "blockedConfirmationPolls": 1
+      },
+      "workerKilledBeforeConfirmation": true,
+      "timeoutRecovery": {
+        "broadcastCalls": 0,
+        "freshBlockhashCalls": 0,
+        "signingCalls": 0,
+        "confirmationCalls": 0,
+        "injectedReadTimeouts": 4
+      },
+      "recovery": {
+        "broadcastCalls": 0,
+        "freshBlockhashCalls": 0,
+        "signingCalls": 0,
+        "confirmationCalls": 0,
+        "injectedReadTimeouts": 0
+      },
+      "duplicateRecovery": {
+        "broadcastCalls": 0,
+        "freshBlockhashCalls": 0,
+        "signingCalls": 0,
+        "confirmationCalls": 0,
+        "injectedReadTimeouts": 0
+      },
+      "actualAuthorityDebitLamports": "3199975",
+      "recipientFeesLamports": "0",
+      "limits": "One selected-ID legacy-receipt payout per asset; injected lost submission acknowledgement after real RPC acceptance, blocked first confirmation RPC then child SIGKILL, injected recovery read timeout, real finalized reconciliation and duplicate recovery. This is not automatic bitmap batching, full HTTP worker capacity, authority rotation or container crash acceptance."
+    }
+  ],
+  "remaining": [
+    "Public settlement scan progress under load; independent full audit verified all35.",
+    "Fresh native holder/protocol/buyback source collection is being reconciled after one502; finalized buy is retained and will not be repeated.",
+    "Fresh naturally closed three-level daily bonus acceptance and helper review.",
+    "Fresh dedicated community-airdrop lifecycle and remaining worker modes beyond the two selected legacy cases.",
+    "Owner X claim and admin wallet/email-code financial journeys."
+  ]
+}

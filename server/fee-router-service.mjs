@@ -13,6 +13,7 @@ import { LAUNCH_TIER_USD } from '../launch-tier-quote.js';
 import { readServiceFees } from './service-fees.mjs';
 import {assertRpcNetwork} from '../solana-network.js';
 import { createRemoteSigner } from './remote-signer.mjs';
+import {recordedV3Collections} from './v3-settlement-status.mjs';
 import { sendFinalizedSolPayout as sendFinalizedReferral, reconcileFinalizedSolPayout as reconcileFinalizedReferral, solToLamports } from './referral-sol-transfer.mjs';
 
 // One service per API instance. Inject RPC/signing dependencies for isolated tests.
@@ -138,8 +139,10 @@ export function createFeeRouterService({
     }
     const router = deriveMintRouterV3(v3ProgramId, mintKey);
     const main = await store.read();
-    if (Object.values(main.collections || {}).some(row => row.mint === mintKey.toBase58()
-      && row.scope === 'per-mint-v3' && main.v3Settlements?.[row.signature]?.status !== 'finalized')) {
+    const audited=recordedV3Collections(main,solanaCluster);
+    if (Object.entries(main.collections || {}).some(([signature,row]) => row?.mint === mintKey.toBase58()
+      && row.scope === 'per-mint-v3' && (row.cluster!==solanaCluster||Object.hasOwn(audited,signature))
+      && main.v3Settlements?.[row.signature]?.status !== 'finalized')) {
       throw new Error('A prior V3 collection needs finalized settlement before another collection.');
     }
     const readiness = await verifyV3LaunchRouterReadiness({ connection, programId:v3ProgramId,cluster:solanaCluster,

@@ -66,6 +66,10 @@ export async function verifyRecordedV3Settlements({ state, connection, programId
       || evidence.sha256 !== approvedHash.toLowerCase() || !global.verified
       || cluster==='mainnet-beta'&&!mainnetReleaseVerified(evidence,program,approvedHash.toLowerCase())
       || !global.authority) return result(false, recorded, 0, 'approved-program-unverified');
+    const remember = (key,value) => {
+      verifiedProofCache.set(key,value);
+      while(verifiedProofCache.size>100)verifiedProofCache.delete(verifiedProofCache.keys().next().value);
+    };
     const verifyCollection = async collection => {
       const launch = state.launches?.[collection.mint];
       const settlement = state.v3Settlements?.[collection.signature];
@@ -84,21 +88,30 @@ export async function verifyRecordedV3Settlements({ state, connection, programId
         || settlement.expectedLamports !== String(collection.collectedLamports)
         || !settlement.settlementSignature)
         return 'record-mismatch-or-pending';
-      // Finalized receipts cannot change. Remember only complete verified
-      // pairs, keyed by every stored input and the freshly checked deployment.
-      // An interrupted 30-second scan can then finish its remaining records on
-      // the next pass without trusting a stale label or changed policy.
+      // Finalized proofs are bound to every stored input and the freshly
+      // checked deployment. A complete source may survive an interrupted
+      // settlement read, but only a complete pair can certify this record.
       const cacheKey=verifiedProofCache&&allocationAuditHash({collection,settlement,launch,
         cluster,program,approvedHash,authority:global.authority.toBase58()});
       const cachedAt=cacheKey&&verifiedProofCache.get(cacheKey);
       if(Number.isSafeInteger(cachedAt)&&Date.now()-cachedAt>=0&&Date.now()-cachedAt<300000)return null;
-      const source = await loadCollection({ connection, signature:collection.signature,cluster,
-        programId:program, mint:collection.mint, launch });
+      const sourceKey=cacheKey&&`source:${cacheKey}`,checkpoint=sourceKey&&verifiedProofCache.get(sourceKey);
+      const sourceAge=Date.now()-checkpoint?.checkedAt;
+      const sourceFresh=Number.isSafeInteger(checkpoint?.checkedAt)
+        &&sourceAge>=0&&sourceAge<300000;
+      const source = sourceFresh ? {signature:checkpoint.signature,router:checkpoint.router,
+        claimId:Buffer.from(checkpoint.claimId,'hex'),expectedLamports:BigInt(checkpoint.expectedLamports)}
+        : await loadCollection({ connection, signature:collection.signature,cluster,
+          programId:program, mint:collection.mint, launch });
       if (!source || source.signature !== collection.signature
         || source.claimId.toString('hex') !== collection.claimId
         || source.expectedLamports !== BigInt(collection.collectedLamports)
         || source.router !== collection.router)
         return 'collection-proof-unavailable';
+      const sourceCheckedAt=sourceFresh?checkpoint.checkedAt:Date.now();
+      if(sourceKey&&!sourceFresh)remember(sourceKey,{checkedAt:sourceCheckedAt,
+        signature:source.signature,router:source.router,claimId:source.claimId.toString('hex'),
+        expectedLamports:String(source.expectedLamports)});
       const proof = await loadSettlement({ connection,cluster,
         signature:settlement.settlementSignature, programId:program,
         mint:collection.mint, authority:global.authority,
@@ -113,8 +126,9 @@ export async function verifyRecordedV3Settlements({ state, connection, programId
       if (proof.authorization !== settlement.authorization)
         return 'settlement-authorization-mismatch';
       if(cacheKey){
-        verifiedProofCache.set(cacheKey,Date.now());
-        while(verifiedProofCache.size>100)verifiedProofCache.delete(verifiedProofCache.keys().next().value);
+        // One entry per record. Do not extend the source's five-minute life
+        // when a later scan finally finishes its settlement proof.
+        verifiedProofCache.delete(sourceKey);remember(cacheKey,sourceCheckedAt);
       }
       return null;
     };

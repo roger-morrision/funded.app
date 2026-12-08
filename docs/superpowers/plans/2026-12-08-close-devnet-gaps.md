@@ -22,9 +22,9 @@
 ## Execution
 
 - [ ] Settlement inventory: red/green regressions, strict shared scope, deployed 35/35 funded-collection verification.
-- [ ] CSS budget: consolidate an owning stylesheet, reuse matching tokens, computed-style and responsive checks, build.
-- [ ] Paired referral acceptance: locate funded QA quote asset and pool; prepare bounded buy/sell and L1–L3 claims; prove actual token deltas and replay.
-- [ ] Historical quote-price coverage: assess supported live quote assets and approved immutable feeds; implement only evidence-backed extensions and retain explicit unknown-price failures.
+- [x] CSS budget: consolidate an owning stylesheet, reuse matching tokens, computed-style and responsive checks, build.
+- [x] Paired referral acceptance: locate funded QA quote asset and pool; execute bounded buy/sell and six L1–L3 claims; prove actual token deltas and replay. All temporary balances refunded and empty token accounts closed.
+- [x] Historical quote-price coverage: assess supported live quote assets and approved immutable feeds. The current supported assets have SOL/USDC coverage; retain explicit unknown-price failures for future unsupported assets.
 - [ ] Fresh holder/protocol/buyback lifecycle: choose controlled QA sources, execute bounded actual flows and independent receipt proofs.
 - [ ] Daily bonus: execute a naturally completed approved QA window using production scoring and payout machinery, retaining original timestamps and funding identity.
 - [ ] Dedicated airdrop harness: add positive real allocation/delivery proofs through the genuine community lifecycle.
@@ -32,3 +32,13 @@
 - [ ] X/admin: owner completes fresh authentication, bounded financial journey and negative/replay checks.
 - [ ] Independent review, current source/build/security/browser checks, committed Devnet release and post-deploy verification.
 - [ ] Record exact evidence and any prerequisites that still require the owner or external state.
+
+## Verified release checkpoint
+
+`5d8178a621220ff040531c2bbc45f95e69303d0d` is deployed from `/opt/funded-vip-devnet/5d8178a6-ui-flows/compose.json`. Its isolated committed-source export passed 728 root tests, 682 security checks, the production build and unchanged CSS budgets. All seven Mainnet containers retained IDs and start times.
+
+The responsive reward details, artwork and navigation fixes are included, along with configured-pool RICH Quick Buy. Live Rewards checks at 320/390px showed complete exact amounts, no overflow and the claim-all note below its button. Generic EWAF3V quotes succeeded for all three Quick Buy amounts; the owner's final approval path still needs their action.
+
+Real isolated production-scheduler SOL and USDC payouts passed lost-acknowledgement, child-process kill, recovery-read timeout, same-signature reconciliation and duplicate recovery. This covers selected legacy receipts, not all automatic bitmap/batching or container failures.
+
+The fresh native buy finalized once. Its subsequent collection stopped on a second zero-fee guard inside the service, which is being corrected; do not repeat the buy. The bonus helper remains unapplied pending review fixes. See `docs/evidence/devnet-fixes-deployed-2026-12-08.json` for public signatures and exact limits.

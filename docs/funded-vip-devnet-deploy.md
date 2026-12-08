@@ -132,3 +132,11 @@ Acceptance found and fixed PostgreSQL object-key ordering in allocation proofs, 
 Final checks: 666 root tests and 645 security checks passed. Public API acceptance verified two fresh trades and six finalized SOL claims on the final build. Across both deployed acceptance runs, twelve claims were paid, with zero pending or duplicate signatures and no outstanding commissions. Every Devnet service was healthy; all seven Mainnet containers retained their IDs and start times. Public health, build identity, referral readiness and V3 launch readiness passed. Unused native QA balances were refunded. Live paired-token execution and the earlier owner-authentication/worker fault-injection gaps remain outside this evidence.
 
 See [the deployed release manifest and transaction signatures](evidence/app-trading-fee-referrals-deployed-2026-12-08.json). To stop new referral quotes while preserving funded obligations, keep this code and disable the feature flag; claims and receipt recovery remain available.
+
+## Devnet UI and paired referral acceptance — December 8, 2026
+
+Release `5d8178a621220ff040531c2bbc45f95e69303d0d` runs from `/opt/funded-vip-devnet/5d8178a6-ui-flows/compose.json`, starting from the `affece86-trading-referrals` tip. All 2,531 committed blobs were verified before the server build. An isolated source export passed 728 root tests, 682 security checks, the production build and unchanged CSS budgets. All seven Mainnet containers remained unchanged.
+
+This release adds complete mobile claim details, token artwork and navigation links, strict zero-fee inventory classification, packet-safe paired-token account setup and configured-pool RICH Quick Buy. Live USDC buy/sell acceptance verified six L1–L3 payouts and same-signature replay, then refunded unused QA balances. Isolated production-scheduler SOL/USDC crash recovery also verified original signatures without replacement sends. Owner claim/admin journeys and the remaining fresh lifecycle checks are not covered by these results.
+
+See [the release evidence and remaining acceptance scope](evidence/devnet-fixes-deployed-2026-12-08.json). A subsequent fresh native collection exposed an additional service-level zero-fee guard; the finalized buy must be retained while that guard is repaired.
