@@ -82,7 +82,7 @@ test('an original finalized proof alone never establishes an accepted-send child
 });
 
 test('the actual child timeout stage invokes production recovery before direct proof and refuses any replacement work',async()=>{
- const text=await readFile(new URL('../scripts/devnet-e2e/buyback-worker-child.mjs',import.meta.url),'utf8');
+ const text=(await readFile(new URL('../scripts/devnet-e2e/buyback-worker-child.mjs',import.meta.url),'utf8')).replaceAll('\r\n','\n');
  const marker="\n if(values.mode==='timeout-recovery'){\n";
  const start=text.indexOf(marker);assert(start>=0,'The actual child timeout branch must remain identifiable.');
  const branch=text.slice(start+marker.length,text.indexOf('\n }else{',start));
