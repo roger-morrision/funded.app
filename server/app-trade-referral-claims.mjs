@@ -1,6 +1,6 @@
 import bs58 from 'bs58';
 import {isDeepStrictEqual} from 'node:util';
-import {PublicKey,SystemProgram,Transaction} from '@solana/web3.js';
+import {PublicKey,SystemProgram,Transaction,TransactionInstruction} from '@solana/web3.js';
 import {NATIVE_MINT,TOKEN_PROGRAM_ID,TOKEN_2022_PROGRAM_ID,getAssociatedTokenAddressSync,
  createAssociatedTokenAccountIdempotentInstruction,createTransferCheckedInstruction,getMint} from '@solana/spl-token';
 import {assertRpcNetwork} from '../solana-network.js';
@@ -34,7 +34,9 @@ async function instructionsFor(connection,quote,item,signer,wallet){
  if(!signer?.publicKey?.equals(from)||signer.remoteRole&&signer.remoteRole!=='referral')
   throw fail(503,'The dedicated referral payout signer is unavailable.');
  if(from.equals(to))throw fail(409,'Referral source and recipient must differ.');
- if(quote.quoteMint===String(NATIVE_MINT))return {instructions:[SystemProgram.transfer({fromPubkey:from,toPubkey:to,lamports:amount})],extraLamports:0n};
+ const memo=new TransactionInstruction({programId:new PublicKey('MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr'),
+  keys:[{pubkey:to,isSigner:true,isWritable:false}],data:Buffer.from(`app-trade-referral-claim:${quote.id}:${item.level}`)});
+ if(quote.quoteMint===String(NATIVE_MINT))return {instructions:[SystemProgram.transfer({fromPubkey:from,toPubkey:to,lamports:amount}),memo],extraLamports:0n};
  const mint=new PublicKey(quote.quoteMint),account=await connection.getAccountInfo(mint,'finalized');
  if(!account||![TOKEN_PROGRAM_ID,TOKEN_2022_PROGRAM_ID].some(program=>account.owner.equals(program)))throw fail(503,'Claim quote mint is unavailable.');
  const tokenProgram=account.owner,token=await getMint(connection,mint,'finalized',tokenProgram);
@@ -43,7 +45,7 @@ async function instructionsFor(connection,quote,item,signer,wallet){
  const destinationInfo=await connection.getAccountInfo(destination,'confirmed');
  const extraLamports=destinationInfo?0n:BigInt(await connection.getMinimumBalanceForRentExemption(165,'confirmed'));
  return {instructions:[createAssociatedTokenAccountIdempotentInstruction(to,destination,to,mint,tokenProgram),
-  createTransferCheckedInstruction(source,mint,destination,from,amount,quote.quoteDecimals,[],tokenProgram)],extraLamports};
+  createTransferCheckedInstruction(source,mint,destination,from,amount,quote.quoteDecimals,[],tokenProgram),memo],extraLamports};
 }
 
 // Reconcile the journal's original signature. A successful status without exact asset deltas
@@ -130,8 +132,11 @@ export function createAppTradeReferralClaims({store,connection,cluster,referralS
   const payment=await store.update(async current=>{
    current.appTradeReferralPayments||={};const prior=current.appTradeReferralPayments[id];
    if(prior&&prior.status!=='claimable')return prior;
-   if(prior&&(!prior.history?.length||prior.history.some(attempt=>attempt.signature===bs58.encode(transaction.signature))))
+   const signature=bs58.encode(transaction.signature);
+   if(prior&&(!prior.history?.length||prior.history.some(attempt=>attempt.signature===signature)))
     throw fail(409,'Approve a fresh claim in your wallet. The previous wallet approval belongs to a failed transaction.');
+   if(Object.values(current.appTradeReferralPayments).some(row=>[row,...(row.history||[])].some(attempt=>attempt.signature===signature)))
+    throw fail(409,'This approval signature was already used by another claim attempt. Approve a fresh claim in your wallet.');
    const saved=entitlement(current,quoteId,level,wallet);if(!isDeepStrictEqual(saved.quote,quote))throw fail(409,'Saved entitlement changed.');
    await signTransaction(transaction,[signer],{mode:'partial'});
    const row={id,quoteId,level,wallet,recipient:wallet,mint:quote.mint,asset:quote.quoteMint===String(NATIVE_MINT)?'SOL':quote.quoteMint,

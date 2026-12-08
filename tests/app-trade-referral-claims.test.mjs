@@ -34,6 +34,45 @@ test('claims derive recipient and amount from finalized saved entitlement only',
  assert.equal(prepared.status,'awaiting-wallet-signature');assert.equal(prepared.amountRaw,'60000');
  assert.equal(String(Transaction.from(Buffer.from(prepared.transaction,'base64')).feePayer),String(wallet.publicKey));
 });
+
+test('equal entitlements require distinct exact wallet approvals even with the same blockhash',async()=>{
+ const {claims,state,connection}=setup(),owner=String(wallet.publicKey);
+ state.appTradeReferralReceipts.q2=structuredClone(state.appTradeReferralReceipts.q);state.appTradeReferralReceipts.q2.quote.id='q2';
+ const blockhash=String(Keypair.generate().publicKey);connection.getLatestBlockhash=async()=>({blockhash,lastValidBlockHeight:200});
+ const first=await claims.claim({wallet:owner,quoteId:'q',level:1}),second=await claims.claim({wallet:owner,quoteId:'q2',level:1});
+ const tx=Transaction.from(Buffer.from(first.transaction,'base64')),other=Transaction.from(Buffer.from(second.transaction,'base64'));
+ assert.notDeepEqual(tx.serializeMessage(),other.serializeMessage());
+ assert.equal(tx.instructions.at(-1).data.toString(),'app-trade-referral-claim:q:1');
+ tx.partialSign(wallet);const approval=tx.serialize({requireAllSignatures:false}).toString('base64');
+ await claims.claim({wallet:owner,quoteId:'q',level:1,walletSignedTransaction:approval});
+ await assert.rejects(claims.claim({wallet:owner,quoteId:'q2',level:1,walletSignedTransaction:approval}),/no longer matches/i);
+ assert.equal(state.appTradeReferralPayments['q2:1'],undefined);
+ other.partialSign(wallet);await claims.claim({wallet:owner,quoteId:'q2',level:1,walletSignedTransaction:other.serialize({requireAllSignatures:false}).toString('base64')});
+ assert.notEqual(state.appTradeReferralPayments['q:1'].signature,state.appTradeReferralPayments['q2:1'].signature);
+ assert.equal(await claims.reservedLamports(),120000n);
+});
+
+for(const history of [false,true])test(`an approval signature already journaled in another ${history?'historical':'active'} attempt cannot be signed again`,async()=>{
+ const {claims,state,sends}=setup(),request={wallet:String(wallet.publicKey),quoteId:'q',level:1};
+ const prepared=await claims.claim(request),tx=Transaction.from(Buffer.from(prepared.transaction,'base64'));tx.partialSign(wallet);
+ const previous={signature:bs58.encode(tx.signature)};
+ state.appTradeReferralPayments={other:history?{history:[previous]}:previous};
+ await assert.rejects(claims.claim({...request,walletSignedTransaction:tx.serialize({requireAllSignatures:false}).toString('base64')}),/already.*attempt|signature.*used/i);
+ assert.equal(state.appTradeReferralPayments['q:1'],undefined);assert.equal(sends(),0);
+});
+
+test('a pre-memo pending attempt reconciles its original signed wire without preparing a replacement',async()=>{
+ const {claims,state,connection}=setup(),tx=new Transaction({feePayer:wallet.publicKey,recentBlockhash:String(Keypair.generate().publicKey)})
+  .add(SystemProgram.transfer({fromPubkey:signer.publicKey,toPubkey:wallet.publicKey,lamports:60000}));
+ tx.sign(wallet,signer);const signature=bs58.encode(tx.signature),wire=tx.serialize().toString('base64');
+ state.appTradeReferralPayments={'q:1':{id:'q:1',quoteId:'q',level:1,wallet:String(wallet.publicKey),source:String(signer.publicKey),
+  amountRaw:'60000',quoteMint:String(NATIVE_MINT),quoteDecimals:9,signature,signedTransaction:wire,status:'pending'}};
+ connection.getLatestBlockhash=async()=>{throw Error('must not prepare replacement');};
+ connection.sendRawTransaction=async bytes=>{assert.equal(bytes.toString('base64'),wire);return signature;};
+ const result=await claims.claim({wallet:String(wallet.publicKey),quoteId:'q',level:1});
+ assert.equal(result.signature,signature);assert.equal(result.status,'verification-pending');
+ assert.equal(state.appTradeReferralPayments['q:1'].signedTransaction,wire);
+});
 test('uncertain broadcast persists exact signed wire and never refreshes or re-signs',async()=>{
  const context=setup(),{claims,state,connection}=context;
  const prepared=await claims.claim({wallet:String(wallet.publicKey),quoteId:'q',level:1});

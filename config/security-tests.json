@@ -982,6 +982,8 @@
       "path": "tests/app-trade-referral-claims.test.mjs",
       "requiredTests": [
         "claims derive recipient and amount from finalized saved entitlement only",
+        "equal entitlements require distinct exact wallet approvals even with the same blockhash",
+        "a pre-memo pending attempt reconciles its original signed wire without preparing a replacement",
         "uncertain broadcast persists exact signed wire and never refreshes or re-signs",
         "changed wallet payout instructions cannot obtain referral authority signature or broadcast",
         "finalized recipient-paid SOL receipt releases reserve once and repeat never broadcasts",
