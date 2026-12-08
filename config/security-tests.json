@@ -1158,6 +1158,46 @@
         "invalid or interrupted collection proofs never become checkpoints or a verified status",
         "source-only checkpoints cannot bypass settlement fields, authorization or the shared 100-entry limit"
       ]
+    },
+    {
+      "path": "tests/fresh-native-qa-bonus.test.mjs",
+      "requiredTests": [
+        "fresh QA bonus selects only the settled source window and a one-mint 300s cohort",
+        "fresh QA bonus refuses historical, unclosed, foreign or unfunded source windows",
+        "fresh QA bonus refuses a source already assigned to another snapshot",
+        "fresh QA bonus persists each exact signed attempt before the RPC can broadcast it",
+        "a saved bonus send with an uncertain outcome blocks any replacement broadcast",
+        "malformed persisted journals and source-prefix rows refuse before status queries or broadcast",
+        "exact fresh bonus review keeps real source allocation and rejects changed window or scoring policy",
+        "fresh bonus acceptance checks full fee scores for all three frozen ancestors",
+        "full fee review includes genuine other-mint app receipts without filtering",
+        "Devnet review includes genuine other-mint USDC fee receipts when the snapshot omits cluster",
+        "QA bonus apply cannot start without the explicit reviewed hash",
+        "CLI preview reads the production repository in a database read-only transaction without migrations"
+      ]
+    },
+    {
+      "path": "tests/fresh-qa-bonus-guards.test.mjs",
+      "requiredTests": [
+        "fresh bonus signing refuses unrelated transfers, cycles and modified review bytes",
+        "an existing local authority keypair signs only after exact scope and budget checks",
+        "fresh bonus guard blocks reserve or cumulative budget breaches before remote signing",
+        "saved signed attempts bind signature, lifetime, costs and exact reviewed scope before reconciliation",
+        "an unresolved previously signed wire blocks a second signature before any signer call",
+        "the bounded exact bitmap cycle can be signed and its exact wire alone may broadcast",
+        "production bitmap payout batches sign only reviewed leaves with a fee-only bound and no empty account RPC",
+        "a source-wide durable run lock excludes a second helper before any financial work",
+        "JSON-persisted malformed run and transaction containers stop before financial work",
+        "a present malformed keyed run is never replaced before financial work"
+      ]
+    },
+    {
+      "path": "tests/bitmap-automatic-payout-proof.test.mjs",
+      "requiredTests": [
+        "automatic holder verifier proves actual shared bitmap batches and exact per-recipient credits",
+        "bitmap automatic holder proof rejects changed cycle, paid bit, instruction and transfer evidence",
+        "expired bitmap cycles preserve historical paid-leaf proofs while rejecting unpaid leaves"
+      ]
     }
   ]
 }

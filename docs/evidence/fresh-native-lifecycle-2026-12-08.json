@@ -1,0 +1,105 @@
+{
+  "scope": "Actual Devnet native lifecycle and independent chain proof; bonus payout excluded",
+  "checkedAt": "2026-12-08T08:14:52.205Z",
+  "mint": "Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6",
+  "programId": "9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf",
+  "approvedHash": "1210b68e76dc6c4fdf27918ac34439613a72a66ab2c6d14ed11c6351fcd9eddf",
+  "accepted": true,
+  "baselineSlot": 530745416,
+  "auditorTransactionsSigned": 0,
+  "auditorTransactionsSubmitted": 0,
+  "originalBuy": {
+    "signature": "wA5zcphHg1BbHAi1cGaLKu1pa6akRfFPWHHs9dpMXvXWcSbWsjtqTrp8nNuVVHcEDtvuzdfoEmg2jymYMxXFbrx",
+    "debitLamports": "101004999"
+  },
+  "distinctWindowBuy": {
+    "signature": "4MWzE78FybLMLj2bEVjdGqBH25r2uPNJXfyWxVmXGWaPq1762kVHBXQYqPkRGBwRuLzhoRFHFKrqyC8xbczD3FMW",
+    "debitLamports": "1014999",
+    "windowStart": 1796715900,
+    "windowEnd": 1796716200
+  },
+  "collection": {
+    "signature": "5Bpd2zDNavAYpiibFM2bpiRuLdagAaED8h4hL7qdjymWw2KjSuA2WhTT5Whz6KcwJxAefBjTECLUmAox6RQukBN3",
+    "slot": 530751681
+  },
+  "settlement": {
+    "signature": "uxjmts1DzYzHTpTFjueLTjT9gvHH6ocWGTXBgkSawnP3PpMZGgEuhmY5cSPawKrQQdPHeURwKNg1tY19buTZjeY",
+    "slot": 530751897
+  },
+  "holderFunding": {
+    "signature": "5W4zbhoF1g94rTk9RyahdqMtSdNw1haRWiQmo84XNtWKn9hJK9Azv5jEq5DbUEVPji2u9MdeJ9S9pqwmhKG17EVE",
+    "slot": 530752520,
+    "amount": "88889",
+    "recipient": "2mF41CPXFZmCJY3wU8sbJAWpjfE3MNPw9UFdeU621aox"
+  },
+  "holderPayout": {
+    "id": "Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6:1796716200:holder:SOL",
+    "mint": "Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6",
+    "periodStart": 1796716200,
+    "recipients": 4,
+    "amount": "88887",
+    "payments": [
+      {
+        "recipient": "2rKN7AQkKK6n3iPFKs7P1kS9LGNyg5kim8qMPdCz4KYi",
+        "amount": "458",
+        "signature": "37KDypvGmzMne9GSZ3tsywyBrQf1wAYrNbfw12miBxfGu8uXjZPCvFXdsGAnToY2UW8WTMfigHe8s8v2xefMn9Pf",
+        "slot": 530754360
+      },
+      {
+        "recipient": "7ngaVZdeipr6uZy2inh267PjZLLYFuAfsPoTRZixjJMk",
+        "amount": "19273",
+        "signature": "37KDypvGmzMne9GSZ3tsywyBrQf1wAYrNbfw12miBxfGu8uXjZPCvFXdsGAnToY2UW8WTMfigHe8s8v2xefMn9Pf",
+        "slot": 530754360
+      },
+      {
+        "recipient": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+        "amount": "1687",
+        "signature": "37KDypvGmzMne9GSZ3tsywyBrQf1wAYrNbfw12miBxfGu8uXjZPCvFXdsGAnToY2UW8WTMfigHe8s8v2xefMn9Pf",
+        "slot": 530754360
+      },
+      {
+        "recipient": "Gv3uSJu2Ki7eqC6V4H1Fc31MMXLih6TJR19a5sydPfr7",
+        "amount": "67469",
+        "signature": "37KDypvGmzMne9GSZ3tsywyBrQf1wAYrNbfw12miBxfGu8uXjZPCvFXdsGAnToY2UW8WTMfigHe8s8v2xefMn9Pf",
+        "slot": 530754360
+      }
+    ],
+    "frozenCycleVerified": true,
+    "recipientCreditsVerified": true,
+    "vaultDebitsVerified": true
+  },
+  "operations": {
+    "signature": "4K8u3hADpdPbDdM4T7p8Kgz3fJS7dWDb2eNsq4o7Fuf9zU8HXAh5bVXEEYSPFPgQCnSBRQaYFsvryB6FZiHSuFPf",
+    "slot": 530752840,
+    "amount": "23704",
+    "recipient": "BgWBgNSFTQDreBwTHrWdmjNkkiZfA9QgDHrWwnZvJFWz"
+  },
+  "community": {
+    "signature": "3MbLXn6rZu9JP8LwcU5M7ubS5Q9rouMRTosw9ZjvXT475ekQaprHpAnvPrC7i8jxbWwhUY8PnPWGVJwwKqBfUd5x",
+    "slot": 530752682,
+    "amount": "11852",
+    "recipient": "2mF41CPXFZmCJY3wU8sbJAWpjfE3MNPw9UFdeU621aox"
+  },
+  "buyback": {
+    "signature": "tPJkFa6u7A94H1gAwRp84MfFcb3mxqZ1bbWuQLbgmUQbyer8jSKmSAvqEMX6MNYyRiJDMQJ3dFeeiftuhtoVUci",
+    "slot": 530752342,
+    "spentLamports": "14815",
+    "burnedBaseUnits": "555"
+  },
+  "sellback": {
+    "status": "native-qa-sellback-finalized",
+    "mint": "Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6",
+    "signature": "4HtcgxbnUKXFzCPzKRfmA9N3jZFJm7U8f911xN8ZYKeE641nBvKSinFeotyNV6GqSRvH1ryrbEfgGUg1rE3JzFK5",
+    "slot": 530757598,
+    "tokenBaseUnits": "15453457167451",
+    "refundLamports": "97517845",
+    "quoteId": "c41dc754-2f63-42b0-bdd4-d3cf2a7449a1",
+    "remainingBaseUnits": "0",
+    "journal": "tmp/fresh-native-sellback-1796717332760.jsonl"
+  },
+  "aggregateBuyDebitLamports": "102019998",
+  "refundLamports": "97517845",
+  "tradingNetDebitLamports": "4502153",
+  "evidence": "tmp/fresh-native-lifecycle-proof.json",
+  "auditedWithLocalBitmapReaderFix": true
+}

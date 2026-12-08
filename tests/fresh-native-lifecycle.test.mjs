@@ -36,6 +36,14 @@ test('a previously indexing unfrozen schedule can pay a newly collected pool wit
   const x=fixture();x.before.ledger.schedules={fresh:{id:'fresh',status:'indexing',mint,kind:'holder',payments:{}}};
   assert.equal(selectFreshNativeLifecycle(x).poolId,`v3:${source}`);
 });
+
+test('fresh holder allocation accounts for explicit proportional rounding dust retained in the vault',()=>{
+ const x=fixture(),schedule=x.after.ledger.schedules.fresh;
+ schedule.manifest.totalAmount='299999';schedule.manifest.leaves=[{recipient:'recipient',amount:'150000'},{recipient:'second',amount:'149999'}];
+ schedule.payments.second={signature:'9'.repeat(88),amount:'149999',finalized:true,balanceDeltaVerified:true};schedule.remainderAmount='1';
+ assert.equal(selectFreshNativeLifecycle(x).schedule.remainderAmount,'1');
+ for(const remainder of ['2','300000','-1','invalid']){schedule.remainderAmount=remainder;assert.throws(()=>selectFreshNativeLifecycle(x));}
+});
 test('fresh lifecycle rejects missing or conflicting positive funding and source attribution',()=>{
   for(const mutate of [
     x=>{x.after.state.v3CommunityFunding[source].amount='0';},

@@ -54,8 +54,11 @@ export function selectFreshNativeLifecycle({before,after,mint,collectionSignatur
     &&!prior?.manifest&&!prior?.cycle&&prior?.status!=='paid', 'A newly paid unfrozen holder schedule must consume the fresh pool.');
   assert(Array.isArray(schedule.manifest?.leaves)&&schedule.manifest.leaves.length>0&&schedule.manifest.leaves.length<=32,
     'Fresh QA acceptance is bounded to 1..32 actual recipients.');
+  const remainder=String(schedule.remainderAmount??'0');
+  assert(/^\d+$/.test(remainder)&&BigInt(remainder)<BigInt(schedule.manifest.leaves.length),
+    'Only explicit proportional rounding dust may remain in the holder vault.');
   assert.equal(schedule.poolIds.reduce((sum,id)=>sum+BigInt(ledger.rewardPools[id].amount),0n),
-    BigInt(schedule.manifest.totalAmount),'Every assigned holder lamport must appear in the paid manifest.');
+    BigInt(schedule.manifest.totalAmount)+BigInt(remainder),'Every assigned holder lamport must be paid or accounted as rounding dust.');
   const buybacks=Object.entries(state.v3BuybackOrders||{}).filter(([,row])=>row.mint===mint
     &&row.collectionSignature===source&&row.status==='finalized'&&row.signature
     &&positive(row.burnedBaseUnits)&&positive(row.spentLamports));
@@ -88,6 +91,12 @@ export async function assertFreshTransactions({connection,signatures,baselineSlo
 }
 
 export async function auditFreshNativeLifecycle({connection,...input}){
+  // Share identical finalized reads across the independent production verifiers
+  // within this one audit, including shared bitmap batch receipts.
+  const original=connection,cached=Object.create(connection),reads=new Map();
+  for(const method of ['getTransaction','getAccountInfo','getSignatureStatuses','getParsedTransaction','getGenesisHash'])
+    cached[method]=(...args)=>{const key=method+JSON.stringify(args);if(!reads.has(key))reads.set(key,original[method](...args));return reads.get(key);};
+  connection=cached;
   const selected=selectFreshNativeLifecycle(input),{after,mint,collectionSignature:source,before}=input;
   const {state,ledger,programId,approvedHash}=after;
   const transactions=await assertFreshTransactions({connection,signatures:selected.signatures,baselineSlot:before.slot});

@@ -18,6 +18,7 @@ import {loadFinalizedV3RewardFunding} from './v3-reward-funding-proof.mjs';
 import {v3SourceAllocation,v3ResidualAllocation,residualDisbursementId} from './v3-residual-source.mjs';
 import {xClaimPayoutExpectation} from './v3-x-claim-batch.mjs';
 import {loadRowFunding} from './v3-batch-funding.mjs';
+import {loadBitmapAutomaticPayoutProof} from './bitmap-automatic-payout-proof.mjs';
 
 const discriminator=name=>createHash('sha256').update(name).digest().subarray(0,8);
 const finalized=row=>row?.finalized===true&&row.balanceDeltaVerified===true;
@@ -56,6 +57,8 @@ export async function loadAutomaticPayoutProof({connection,programId,authority,s
   }
   assert(leaf&&payment?.amount===leaf.amount&&verifyRewardProof({cycleId:schedule.manifest.cycleId,asset:'SOL',recipient,amount:leaf.amount,index:leaf.index,proof:leaf.proof,root:schedule.manifest.root}));
   const addresses=rewardAddresses({programId,authority,mint:schedule.mint,cycleId:schedule.manifest.cycleId,recipient});
+  if(payment.bitmap===true||schedule.receiptMode==='bitmap')
+    return loadBitmapAutomaticPayoutProof({connection,programId,authority,schedule,recipient,addresses,leaf,payment});
   assert.equal(payment.payment,addresses.payment.toBase58());assert.equal(schedule.cycle,addresses.cycle.toBase58());
   const [tx,account,cycle]=await Promise.all([connection.getTransaction(payment.signature,{commitment:'finalized',maxSupportedTransactionVersion:1}),connection.getAccountInfo(addresses.payment,'finalized'),connection.getAccountInfo(addresses.cycle,'finalized')]);
   assert(tx&&tx.meta?.err===null&&tx.transaction.signatures.includes(payment.signature));
