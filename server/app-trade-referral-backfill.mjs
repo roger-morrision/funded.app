@@ -53,7 +53,8 @@ export function createAppTradeReferralBackfill({ store, connection, service, clu
       const state = await store.read();
       const pending = Object.values(state.appTradeReferralQuotes || {}).filter(quote => quote.cluster === cluster
         && state.appTradeReferralReceipts?.[quote.id]?.finalized !== true
-        && state.appTradeReferralScans?.[quote.id]?.status !== 'complete')
+        && (state.appTradeReferralScans?.[quote.id]?.status !== 'complete'
+          || state.appTradeReferralScans[quote.id].quoteHash !== appTradeReferralQuoteHash(quote)))
         .sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt)).slice(0, maxQuotes);
       if (!pending.length) return;
       const client = rpc(); await assertRpcNetwork(client, cluster);

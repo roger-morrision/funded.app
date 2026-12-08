@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Keypair, TransactionInstruction, PublicKey } from '@solana/web3.js';
 import bs58 from 'bs58';
+import {createHash} from 'node:crypto';
 import { createAppTradeReferralBackfill, assertAppTradeReferralCoverage, appTradeReferralQuoteHash } from '../server/app-trade-referral-backfill.mjs';
 import { SOLANA_GENESIS } from '../solana-network.js';
 
@@ -52,6 +53,16 @@ test('a complete finalized empty scan proves no payment; an RPC gap never does',
   const pending = createAppTradeReferralBackfill({ ...unavailable, cluster: 'devnet', enabled: true, logger: { error() {} } });
   await pending.tick();
   assert.throws(() => assertAppTradeReferralCoverage({ state: unavailable.state, cluster: 'devnet', window: { start, end: start + 86400 } }), /indexing|coverage/i);
+});
+test('completed scans with legacy ordered quote hashes are reverified under canonical identity',async()=>{
+ const f=fixture([[]]),oldHash=createHash('sha256').update(JSON.stringify(quote)).digest('hex');
+ assert.notEqual(oldHash,appTradeReferralQuoteHash(quote));
+ f.state.appTradeReferralScans={fee_1:{status:'complete',quoteHash:oldHash,cutoffSlot:100,throughBlockTime:start+1000}};
+ await createAppTradeReferralBackfill({...f,cluster:'devnet',enabled:true}).tick();
+ assert.equal(f.calls.length,1);
+ assert.equal(f.state.appTradeReferralScans.fee_1.status,'complete');
+ assert.equal(f.state.appTradeReferralScans.fee_1.quoteHash,appTradeReferralQuoteHash(quote));
+ assertAppTradeReferralCoverage({state:f.state,cluster:'devnet',window:{start,end:start+86400}});
 });
 
 test('backfill never scans Mainnet or closes a quote before its expiry is finalized', async () => {

@@ -997,6 +997,7 @@
         "quote coverage hash survives PostgreSQL jsonb object-key ordering but binds every amount and array position",
         "missed browser receipts are recovered from finalized quote-memo history exactly once",
         "a complete finalized empty scan proves no payment; an RPC gap never does",
+        "completed scans with legacy ordered quote hashes are reverified under canonical identity",
         "backfill never scans Mainnet or closes a quote before its expiry is finalized",
         "malformed or non-finalized checkpoints cannot certify missing receipts",
         "quote clock-skew allowance keeps midnight trades in prior-day coverage",
