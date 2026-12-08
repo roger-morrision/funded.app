@@ -146,13 +146,17 @@ export function renderVerifiedReceiptEvidence({ receiptEvidence, analyticsSummar
   if (payoutCard) {
     payoutCard.querySelector('span').textContent = 'Finalized payments';
     payoutCard.querySelector('strong').textContent = paymentHistoryEvidence && paymentHistoryEvidence.status !== 'unavailable' ? String(historyPayouts.length) : '—';
-    const recorded = Number(paymentHistoryEvidence?.checkedAutomatic || 0)
-      + Number(paymentHistoryEvidence?.checkedCreator || 0) + Number(paymentHistoryEvidence?.checkedDaily || 0)
-      + Number(paymentHistoryEvidence?.checkedOperations || 0) + Number(paymentHistoryEvidence?.checkedReferral || 0);
+    const coverage = paymentHistoryEvidence?.payoutCoverage;
+    const commonScope = coverage?.scope === 'v3-sol-recipient-receipts'
+      && ['verified','partial'].includes(coverage.status)
+      && Number.isSafeInteger(coverage.recorded) && coverage.recorded >= historyPayouts.length
+      && Number.isSafeInteger(coverage.verified) && coverage.verified === historyPayouts.length;
+    const recorded = commonScope ? coverage.recorded : null;
+    const coverageUnavailable = Boolean(coverage && !commonScope);
     const checkedAt = Date.parse(paymentHistoryEvidence?.generatedAt || '');
     const freshness = Number.isFinite(checkedAt)
       ? ` · checked ${new Date(checkedAt).toISOString().slice(11, 16)} UTC` : '';
-    payoutCard.querySelector('small').innerHTML = `<b>COUNT</b>${!receiptEvidenceChecked && !paymentHistoryEvidence ? 'Checking payment history' : !paymentHistoryEvidence || paymentHistoryEvidence.status === 'unavailable' ? 'Payment history unavailable' : recorded ? `${historyPayouts.length}/${recorded} finalized payouts indexed${freshness}` : historyPayouts.length ? `${historyPayouts.length} finalized payouts indexed${freshness}` : 'No finalized payments in available history'}`;
+    payoutCard.querySelector('small').innerHTML = `<b>COUNT</b>${!receiptEvidenceChecked && !paymentHistoryEvidence ? 'Checking payment history' : !paymentHistoryEvidence || paymentHistoryEvidence.status === 'unavailable' ? 'Payment history unavailable' : coverageUnavailable ? `Receipt coverage unavailable${freshness}` : recorded ? `${historyPayouts.length}/${recorded} finalized payouts indexed${freshness}` : historyPayouts.length ? `${historyPayouts.length} finalized payouts indexed${freshness}` : 'No finalized payments in available history'}`;
   }
   const list = document.querySelector('#payment-list');
   if (!list) return;

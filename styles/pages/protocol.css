@@ -54,6 +54,7 @@ body.page-route-buybacks .burn-tier-card .burn-tier-row:nth-child(4) i em { back
 body.page-route-buybacks .burn-tier-card .field-help { margin-top: 17px; line-height: 1.6; }
 body.page-route-docs .workspace-shortcuts { grid-column: 1 / -1; width: 100%; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 1px; border: 1px solid var(--line); background: var(--line); }
 body.page-route-docs #docs { display: block !important; padding-top: 8px; }
+body.page-route-docs .docs-guide-loading { min-height:100dvh;color:var(--fv-text-muted); }
 body.page-route-docs .docs-guide-layout { display: grid; grid-template-columns: 230px minmax(0,1fr); gap: 32px; min-height: 560px; }
 body.page-route-docs .docs-guide-nav { display: flex; flex-direction: column; align-items: stretch; padding: 6px 14px 0 0; border-right: 1px solid var(--line); }
 body.page-route-docs .docs-guide-nav .docs-back { display: block; margin: 0 0 15px; color: #82909a; font: 700 10px 'DM Mono',monospace; text-decoration: none; text-transform: uppercase; letter-spacing: .04em; }

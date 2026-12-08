@@ -27,7 +27,7 @@ export function createWalletHoldingsRoute({ connection, free, tokenCache = null,
     const key = new PublicKey(owner), rpc = connection();
     const [lamports, ...programs] = await Promise.all([
       rpc.getBalance(key, 'confirmed'),
-      ...[TOKEN_PROGRAM, TOKEN_2022_PROGRAM].map(programId => rpc.getParsedTokenAccountsByOwner(key, { programId: new PublicKey(programId) }, 'confirmed').catch(() => ({ value: [] }))),
+      ...[TOKEN_PROGRAM, TOKEN_2022_PROGRAM].map(programId => rpc.getParsedTokenAccountsByOwner(key, { programId: new PublicKey(programId) }, 'confirmed')),
     ]);
     const byMint = new Map();
     for (const program of programs) for (const row of program.value || []) {
@@ -71,12 +71,16 @@ export function createWalletHoldingsRoute({ connection, free, tokenCache = null,
     if (!match) return false;
     let owner;
     try { owner = new PublicKey(decodeURIComponent(match[1])).toBase58(); } catch { return json(res, 400, { error: 'A valid Solana wallet is required.' }); }
-    const hit = cache.get(owner);
-    if (hit && Date.now() - hit.at < 60_000) return json(res, 200, await hit.value);
-    const value = load(owner);
-    cache.set(owner, { at: Date.now(), value });
-    if (cache.size > 500) cache.delete(cache.keys().next().value);
-    try { return json(res, 200, await value); }
-    catch { cache.delete(owner); return json(res, 503, { error: 'Wallet holdings are unavailable right now.' }); }
+    let value;
+    try {
+      const hit = cache.get(owner);
+      value = hit && Date.now() - hit.at < 60_000 ? hit.value : load(owner);
+      if (value !== hit?.value) cache.set(owner, { at: Date.now(), value });
+      if (cache.size > 500) cache.delete(cache.keys().next().value);
+      return json(res, 200, await value);
+    } catch {
+      if (cache.get(owner)?.value === value) cache.delete(owner);
+      return json(res, 503, { error: 'Wallet holdings are unavailable right now.' });
+    }
   };
 }

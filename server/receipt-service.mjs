@@ -1,16 +1,24 @@
 import { createHash } from 'node:crypto';
-import { selectReceiptCandidates } from './receipt-candidates.mjs';
+import { selectReceiptCandidates,FINALIZED_COLLECTION_LIMIT } from './receipt-candidates.mjs';
 import { verifyCollectionReceipt, verifyPayoutReceipt } from './receipt-evidence.mjs';
 import { createReadCache } from './read-cache.mjs';
 import { receiptFingerprint, cachedReceiptProof } from './receipt-history.mjs';
 
-export function createReceiptEvidenceReader({ store, cluster, connectionFactory, officialGenesis, maxActive = 4, commitment = 'confirmed' }) {
+function evidenceResult(base,candidates,unavailableRecords){
+  const checked=candidates.collections.length+candidates.payouts.length;
+  const verified=base.verifiedCollections.length+base.verifiedPayouts.length;
+  const incomplete=unavailableRecords>0||checked<candidates.coverage.recordedCollections+candidates.coverage.recordedPayouts||verified<checked;
+  return{...base,status:verified?incomplete?'partial':'onchain-indexed':unavailableRecords?'unavailable':'unverified-records',
+    reason:incomplete?`Only matching ${base.commitment} transaction deltas are displayed; totals may be incomplete.`:`All checked receipts have ${base.commitment} matching balance deltas.`,unavailableRecords};
+}
+
+export function createReceiptEvidenceReader({ store, cluster, connectionFactory, officialGenesis, maxActive = 4, commitment = 'confirmed',now=Date.now }) {
   if (!['confirmed','finalized'].includes(commitment)) throw new Error('Unsupported receipt commitment.');
   if (!['devnet','mainnet-beta'].includes(cluster)) throw new Error('Unsupported receipt cluster.');
   const globalCache = createReadCache({ ttlMs: 30_000, maxEntries: 1 });
   const scopedCache = createReadCache({ ttlMs: 30_000, maxEntries: 100 });
   let active = 0;
-  async function verify(candidates) {
+  async function verify(candidates,{indexedOnly=false}={}) {
     const { collections, payouts, coverage, scope } = candidates;
     const base = { cluster, generatedAt: new Date().toISOString(), verifiedCollections: [], verifiedPayouts: [], coverage, scope, commitment, indexedRecords:0 };
     const unavailable = reason => ({ ...base, status: 'unavailable', reason });
@@ -28,7 +36,12 @@ export function createReceiptEvidenceReader({ store, cluster, connectionFactory,
       const pending=[];
       let indexed=new Map();
       if(commitment==='finalized') {
-        try { indexed=new Map((await store.readReceiptProofs(work.map(item=>receiptFingerprint(item.kind,item.record)))).map(entry=>[entry.key,entry])); }
+        try {
+          for(let offset=0;offset<work.length;offset+=24){
+            const entries=await store.readReceiptProofs(work.slice(offset,offset+24).map(item=>receiptFingerprint(item.kind,item.record)));
+            for(const entry of entries)indexed.set(entry.key,entry);
+          }
+        }
         catch { base.indexStorage='unavailable'; }
       }
       for(const item of work) {
@@ -37,6 +50,7 @@ export function createReceiptEvidenceReader({ store, cluster, connectionFactory,
         if(proof){item.target.push({...proof,verifiedAt:entry.verifiedAt});base.indexedRecords++;}
         else pending.push({...item,key});
       }
+      if(indexedOnly)return evidenceResult(base,candidates,pending.length);
       let connection;
       if(pending.length) {
         connection = connectionFactory();
@@ -60,18 +74,42 @@ export function createReceiptEvidenceReader({ store, cluster, connectionFactory,
         }));
       }
       if(additions.length) {
-        try { await store.writeReceiptProofs([...new Map(additions.map(entry=>[entry.key,entry])).values()]);base.indexStorage='persistent'; }
+        try {
+          const entries=[...new Map(additions.map(entry=>[entry.key,entry])).values()];
+          for(let offset=0;offset<entries.length;offset+=24)await store.writeReceiptProofs(entries.slice(offset,offset+24));
+          base.indexStorage='persistent';
+        }
         catch { base.indexStorage='unavailable'; }
       }
-      const checked = collections.length + payouts.length;
-      const verified = base.verifiedCollections.length + base.verifiedPayouts.length;
-      const incomplete = unavailableRecords > 0 || checked < coverage.recordedCollections + coverage.recordedPayouts || verified < checked;
-      return { ...base, status: verified ? incomplete ? 'partial' : 'onchain-indexed' : unavailableRecords ? 'unavailable' : 'unverified-records',
-        reason: incomplete ? `Only matching ${commitment} transaction deltas are displayed; totals may be incomplete.` : `All checked receipts have ${commitment} matching balance deltas.`, unavailableRecords };
+      return evidenceResult(base,candidates,unavailableRecords);
     } finally { active -= 1; }
   }
+  // A cold global index must not hold Analytics behind the full RPC backfill.
+  // Seed a separate immutable snapshot from durable proofs, then let one scan
+  // replace it on completion. Scoped operator/backfill readers still await RPC.
+  let latestGlobal,latestKey,seedLoad,background,nextRefresh=0;
+  const verifiedCount=value=>value.verifiedCollections.length+value.verifiedPayouts.length;
+  async function finalizedGlobal(){
+    if(latestGlobal&&now()<nextRefresh)return latestGlobal;
+    if(seedLoad)return seedLoad;
+    seedLoad=(async()=>{
+      const candidates=await store.readReceiptCandidates(cluster,{collectionLimit:FINALIZED_COLLECTION_LIMIT});
+      const key=createHash('sha256').update(JSON.stringify(candidates)).digest('hex');
+      const seed=await verify(candidates,{indexedOnly:true});
+      if(latestKey!==key||!latestGlobal||verifiedCount(seed)>=verifiedCount(latestGlobal))latestGlobal=seed;
+      latestKey=key;nextRefresh=now()+30000;
+      if(!background&&verifiedCount(latestGlobal)<candidates.collections.length+candidates.payouts.length){
+        background=verify(candidates).then(value=>{
+          if(latestKey===key&&verifiedCount(value)>=verifiedCount(latestGlobal)){latestGlobal=value;nextRefresh=now()+30000;}
+        })
+          .catch(()=>{}).finally(()=>{background=null;});
+      }
+      return latestGlobal;
+    })().finally(()=>{seedLoad=null;});
+    return seedLoad;
+  }
   return async (scopedState = null) => {
-    if (!scopedState) return globalCache('global', async () => verify(await store.readReceiptCandidates(cluster)));
+    if (!scopedState) return commitment==='finalized'?finalizedGlobal():globalCache('global', async () => verify(await store.readReceiptCandidates(cluster)));
     const candidates = selectReceiptCandidates(scopedState, cluster, { creatorScoped: true });
     // Financial record edits invalidate cached evidence, even within the 30-second TTL.
     const fingerprint = createHash('sha256').update(JSON.stringify(candidates)).digest('hex');

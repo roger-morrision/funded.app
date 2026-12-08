@@ -1,6 +1,6 @@
 import {expectedCreatorRewardAmount} from '../v3-reward-funding-records.mjs';
 import { Connection, PublicKey } from '@solana/web3.js';
-import { v3AutomaticRewardStatus } from '../v3-automatic-status.mjs';
+import { v3AutomaticRewardStatus,v3CommunityExecutionHistory } from '../v3-automatic-status.mjs';
 import { jackpotPreview } from '../jackpot-model.mjs';
 import { v3RewardExperience } from '../v3-reward-experience.mjs';
 import { readV3BuybackDashboard } from '../v3-buyback-dashboard.mjs';
@@ -304,8 +304,9 @@ export function createRewardStatusRoutes({
         env.FUNDED_V3_FEE_ROUTER_PROGRAM_ID,env.FUNDED_V3_BUYBACK_AGGREGATION_ENABLED==='true'));
       const buybackCurrent = await currentBuyback(rewards,dashboard,pendingBuybacks,program);
       status.modes.buyback = currentBurns.length ? 'verified-v3-devnet-execution' : 'accrual-only-execution-unavailable';
-      const migrationReady = status.modes.community === 'verified-token-airdrop-cycle';
-      const qaClaimReady = status.modes.community === 'v3-community-qa-claim-recorded';
+      const communityHistory=v3CommunityExecutionHistory(buybackState,rewards);
+      const migrationReady = communityHistory.migrationVerified;
+      const qaClaimReady = communityHistory.qaClaimVerified;
       const communityReason = 'Fresh migration eligibility, funded cycle and claim-worker readiness have not been verified.';
       status.routeReadiness = { x, community:{ ready:false, executionReady:false,
         historicalExecutionVerified:migrationReady || qaClaimReady,

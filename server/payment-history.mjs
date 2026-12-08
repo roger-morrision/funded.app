@@ -11,7 +11,9 @@ import {v3SourceAllocation,residualDisbursementId} from './v3-residual-source.mj
 import {financialRecordNetwork} from './financial-network.mjs';
 import {assertRpcNetwork,requireSolanaCluster} from '../solana-network.js';
 import { xScheduleClaims } from './v3-x-claim-batch.mjs';
-import { loadRowFunding } from './v3-batch-funding.mjs';
+import { loadRowFunding,paymentReceiptLamports } from './v3-batch-funding.mjs';
+import {createPaymentProofCache} from './payment-proof-cache.mjs';
+import {v3PaymentAuthority} from './v3-payment-authority.mjs';
 
 const ADDRESS = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 const SIGNATURE = /^[1-9A-HJ-NP-Za-km-z]{64,88}$/;
@@ -76,9 +78,11 @@ export function createPaymentHistoryReader({ readEvidence, rewardsStore, store, 
   loadReferralPayment = loadFinalizedV3RewardFunding, loadOperationsPayment = loadFinalizedV3RewardFunding }) {
   requireSolanaCluster(cluster);
   const cache = createReadCache({ ttlMs:30_000, maxEntries:1 });
-  const verifiedAutomatic = new Map();
-  const verifiedReferrals = new Map();
-  const verifiedDaily = new Map();
+  const proofCache=kind=>createPaymentProofCache({store,cluster,kind});
+  const verifiedAutomatic = proofCache('automatic');
+  const verifiedReferrals = proofCache('referral');
+  const verifiedDaily = proofCache('daily');
+  const verifiedDirect = proofCache('direct');
   const rebuild = () => cache('recent', async () => {
     // V3 history verifies its own receipts; a legacy scan must not block it.
     const [evidence, ledger, state] = await Promise.all([v3Only ? {} : readEvidence(), rewardsStore.read(), store?.read?.() ?? {}]);
@@ -171,11 +175,13 @@ export function createPaymentHistoryReader({ readEvidence, rewardsStore, store, 
           await Promise.all(candidates.slice(i, i + 4).map(async ({ schedule, recipient, payment }) => {
             try {
               const key = JSON.stringify({cluster,kind:schedule.kind,asset:schedule.asset,payment,recipient});
-              let proof = verifiedAutomatic.get(key);
+              let proof = await verifiedAutomatic.get(key);
+              if(proof&&(proof.signature!==payment.signature||proof.to!==recipient||proof.amountLamports!==Number(payment.amount)
+                ||proof.source!==`automatic-${schedule.kind}`))proof=null;
               if (!proof) {
                 const tx = await connection.getTransaction(payment.signature, { commitment:'finalized', maxSupportedTransactionVersion:1 });
                 proof = verifyAutomaticPayment(schedule, recipient, payment, tx);
-                if (proof) verifiedAutomatic.set(key, proof);
+                if (proof) await verifiedAutomatic.set(key, proof);
               }
               if (proof) {
                 const request = schedule.kind === 'x' ? ledger.fundingRequests?.[schedule.sourceId] : null;
@@ -224,12 +230,18 @@ export function createPaymentHistoryReader({ readEvidence, rewardsStore, store, 
                 || settlement.allocationPlan?.status !== 'allocated-not-funded'
                 || String(operations?identity.allocation.protocol?.operationsLamports:identity.allocation.creatorDirected?.walletLamports) !== String(row.amount))
                 throw new Error('Payment lacks a matching V3 allocation');
-              const transaction = await connection.getTransaction(row.signature, {
+              const proofKey=JSON.stringify({cluster,sourceKey,row,route,creator:launch.creatorWallet,settlement:settlement.settlementSignature,allocation:identity.allocation});
+              let proof=await verifiedDirect.get(proofKey,proof=>financialRecordNetwork(proof,cluster,{legacyDevnet:true})
+                &&proof.signature===row.signature&&proof.recipient===row.recipient&&proof.mint===row.mint
+                &&proof.programId===route.programId&&proof.category===(operations?1:0)&&proof.amount===String(row.amount)
+                &&proof.balanceDeltaVerified===true&&paymentReceiptLamports(row,proof)!==null);
+              const transaction = proof ? null : await connection.getTransaction(row.signature, {
                 commitment:'finalized', maxSupportedTransactionVersion:1 });
-              const authority = addressOf(transaction?.transaction?.message?.accountKeys?.[0]
+              const feePayer = proof?.feePayer || addressOf(transaction?.transaction?.message?.accountKeys?.[0]
                 || transaction?.transaction?.message?.staticAccountKeys?.[0]);
+              const authority = proof?.feePayer || v3PaymentAuthority(transaction,route.programId);
               if (!ADDRESS.test(authority)) throw new Error('Missing transaction authority');
-              const proof = await loadRowFunding(operations?loadOperationsPayment:loadCreatorPayment, row, { connection, cluster, transaction, signature:row.signature,
+              proof ||= await loadRowFunding(operations?loadOperationsPayment:loadCreatorPayment, row, { connection, cluster, transaction, signature:row.signature,
                 programId:route.programId, mint:row.mint, authority, creator:launch.creatorWallet,
                 initialAuthority:route.initialAuthority,
                 withdrawalId:identity.residualPlanHash?residualDisbursementId('creator-wallet',settlement.settlementSignature,identity.residualPlanHash)
@@ -240,12 +252,15 @@ export function createPaymentHistoryReader({ readEvidence, rewardsStore, store, 
                 || proof.mint !== row.mint || proof.programId !== route.programId
                 || proof.category !== (operations?1:0) || proof.amount !== String(row.amount)
                 || proof.balanceDeltaVerified !== true || !Number.isSafeInteger(proof.slot)
-                || proof.slot <= 0 || proof.feePayer !== authority
+                || proof.slot <= 0 || proof.feePayer !== feePayer
                 || !Number.isSafeInteger(proof.feeLamports) || proof.feeLamports < 0)
                 throw new Error('Creator payment proof does not match');
+              const receiptAmount=paymentReceiptLamports(row,proof);
+              if(receiptAmount===null)throw new Error('Payment receipt amount is unavailable.');
+              await verifiedDirect.set(proofKey,proof);
               creators.push({ signature:row.signature, source:operations?'v3-operations':'v3-creator-wallet', to:row.recipient,
-                mint:row.mint, amountLamports:amount, actualReceivedLamports:amount,
-                feeLamports:proof.feeLamports, feePayer:authority,
+                mint:row.mint, amountLamports:receiptAmount, actualReceivedLamports:receiptAmount-(proof.feePayer===row.recipient?proof.feeLamports:0),
+                feeLamports:proof.feeLamports, feePayer,
                 slot:proof.slot, blockTime:proof.blockTime ?? null });
             } catch { unavailable += 1; }
           }));
@@ -265,9 +280,10 @@ export function createPaymentHistoryReader({ readEvidence, rewardsStore, store, 
     const rows = [...new Map([...attributed, ...automatic, ...creators, ...daily.rows, ...referralReceipts].filter(row =>
       ADDRESS.test(String(row.to || '')) && SIGNATURE.test(String(row.signature || ''))
       && Number.isSafeInteger(row.actualReceivedLamports)
-      && (row.actualReceivedLamports > 0 || row.feePayer === row.to
-        && Number.isSafeInteger(row.recipientRentLamports) && row.recipientRentLamports > 0
-        && row.actualReceivedLamports === row.amountLamports - row.feeLamports - row.recipientRentLamports)
+      && Number.isSafeInteger(row.amountLamports)&&row.amountLamports>0
+      && Number.isSafeInteger(row.recipientRentLamports??0)&&(row.recipientRentLamports??0)>=0
+      && BigInt(row.actualReceivedLamports)===BigInt(row.amountLamports)-(row.feePayer===row.to
+        &&Number.isSafeInteger(row.feeLamports)?BigInt(row.feeLamports)+BigInt(row.recipientRentLamports??0):0n)
       && (row.feeLamports === null || Number.isSafeInteger(row.feeLamports) && row.feeLamports >= 0)
       && ADDRESS.test(String(row.feePayer || '')))
       .map(row => [`${row.signature}:${row.to}`, row])).values()]

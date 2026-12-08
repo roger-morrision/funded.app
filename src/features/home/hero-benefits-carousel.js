@@ -35,7 +35,9 @@ function buildControls(list, narrow, hold) {
   const dots = document.createElement('div');
   dots.className = 'hero-benefits-dots';
   nav.append(prev, dots, next);
-  list.after(nav);
+  const slot = list.nextElementSibling;
+  if (slot?.classList.contains('hero-benefits-control-slot')) slot.append(nav);
+  else list.after(nav);
   const pageWidth = () => list.clientWidth;
   const pages = () => Math.max(1, Math.round(list.scrollWidth / Math.max(1, pageWidth())));
   const page = () => Math.min(pages() - 1, Math.round(list.scrollLeft / Math.max(1, pageWidth())));

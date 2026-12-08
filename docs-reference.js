@@ -186,6 +186,7 @@ export function mountDocsReference(root) {
     visible[next].focus();
   });
   shell.append(nav, article);
+  const placeholder = root.querySelector(':scope > .docs-guide-loading');
   const oldCards = [...root.querySelectorAll(':scope > .support-card')];
   if (oldCards.length) {
     const more = document.createElement('details');
@@ -195,9 +196,10 @@ export function mountDocsReference(root) {
     grid.className = 'docs-more-grid';
     grid.append(...oldCards);
     more.append(grid);
-    root.prepend(shell);
     root.append(more);
-  } else root.prepend(shell);
+  }
+  if (placeholder) placeholder.replaceWith(shell);
+  else root.prepend(shell);
   let pendingListingReveal = null;
   const retireListingReveal = () => {
     if (!pendingListingReveal) return;

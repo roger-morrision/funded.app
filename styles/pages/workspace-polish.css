@@ -240,9 +240,11 @@ html body #main-content .home-featured { order:1;min-width:0;max-width:100%;marg
 .home-featured-heading { display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px; }
 .home-featured-heading h2 { margin:0;font-size:22px; }
 .home-featured-heading p { margin:5px 0 0;color:var(--cp-muted);font-size:13px; }
-.home-featured-controls { display:flex;align-items:center;gap:12px; }
+.home-featured-controls { display:flex;align-items:center;gap:12px;min-height:44px; }
 .home-featured-controls a { color:var(--cp-accent);font-size:13px;text-decoration:none; }
 .home-featured-controls button { min-height:44px;min-width:68px;padding:8px 12px;border:1px solid var(--cp-line);border-radius:8px;background:var(--cp-surface);color:var(--cp-text); }
+.home-featured-content { display:flex;flex-direction:column;min-height:228px; }
+.home-featured-content > [data-featured-status] { order:1;margin:0; }
 .home-featured-viewport { overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;max-width:100%;border-radius:12px;padding:3px 0 8px; }
 .home-featured-track,.home-featured-group { display:flex;width:max-content; }
 .home-featured-group { gap:14px;padding-right:14px; }

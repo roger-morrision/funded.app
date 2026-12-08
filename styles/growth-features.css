@@ -195,6 +195,11 @@ html body #main-content .coin-creator-links { display: flex; flex-wrap: wrap; ga
 html body #main-content .insights-chart { margin: 0 0 20px; padding: 18px; }
 html body #main-content .insights-chart header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 10px; margin-bottom: 10px; }
 html body #main-content .insights-chart h2 { margin: 2px 0 0; font-size: 18px; }
+/* Keep late notes and populated proof totals inside their loading footprint. */
+html body #main-content .insights-chart-body .field-help { min-height:3em; }
+html body #main-content #proof-totals .proof-total { min-height:180px; }
+html body #main-content #proof-totals .proof-totals-head > * { display:flex;align-items:center;min-height:44px; }
+@media(max-width:560px) { html body #main-content #proof-totals .proof-totals-head { display:grid;grid-template-columns:1fr;gap:0; } }
 html body #main-content .insights-legend { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; padding: 0; list-style: none; font-size: 12px; color: var(--fv-text-muted, #a8b2bc); }
 html body #main-content .insights-legend i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 3px; }
 html body #main-content .insights-chart-svg { width: 100%; height: auto; }

@@ -180,7 +180,7 @@ export function createStore(filePath = resolve(process.cwd(), 'data', 'funded-st
         return output;
       });
     },
-    async readReceiptCandidates(cluster) { return selectReceiptCandidates(await load(), cluster); },
+    async readReceiptCandidates(cluster,options) { return selectReceiptCandidates(await load(), cluster,options); },
     async readCreatorState(id, cluster, options) { return scopedCreatorState(await load(),id,cluster,options); },
     async readCreatorDirectory({ cluster, ...options }) { return directoryPage(creatorDirectoryRecords(await load(), cluster), options); },
     async read() { return structuredClone(await load()); },

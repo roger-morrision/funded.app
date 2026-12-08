@@ -1,4 +1,4 @@
-import { RECEIPT_WINDOW } from '../receipt-candidates.mjs';
+import { RECEIPT_WINDOW,collectionReceiptLimit } from '../receipt-candidates.mjs';
 import { encodeReceiptCursor } from '../receipt-history.mjs';
 import { backfillPosition } from '../receipt-backfill.mjs';
 import { receiptWorkerOutcome } from '../receipt-worker-status.mjs';
@@ -89,7 +89,8 @@ export function createReceiptsRepository({ pool, ensureReady }) {
         return {state,nextCursor:rows.length>RECEIPT_WINDOW?encodeReceiptCursor(selected.at(-1).entity_key):null,checkedPayouts:selected.length};
       }catch(error){await client.query('ROLLBACK');throw error;}finally{client.release();}
     },
-    async readReceiptCandidates(cluster) {
+    async readReceiptCandidates(cluster,{collectionLimit=RECEIPT_WINDOW}={}) {
+      collectionLimit=collectionReceiptLimit(collectionLimit);
       await ensureReady();
       const client = await pool.connect();
       try {
@@ -100,7 +101,7 @@ export function createReceiptsRepository({ pool, ensureReady }) {
           const args = [bucket, cluster, status];
           const count = await client.query('SELECT record_count AS count FROM receipt_counts WHERE bucket=$1 AND cluster=$2',[bucket,cluster]);
           const rows = await client.query(`SELECT payload FROM state_entities WHERE ${filter}
-            ORDER BY COALESCE(NULLIF(payload->>'recordedAt',''),payload->>'paidAt','') COLLATE "C" DESC, entity_key COLLATE "C" LIMIT $4`, [...args, RECEIPT_WINDOW]);
+            ORDER BY COALESCE(NULLIF(payload->>'recordedAt',''),payload->>'paidAt','') COLLATE "C" DESC, entity_key COLLATE "C" LIMIT $4`, [...args, bucket==='collections'?collectionLimit:RECEIPT_WINDOW]);
           result[bucket] = rows.rows.map(row => row.payload);
           const recorded=Number(count.rows[0]?.count||0);
           if(!Number.isSafeInteger(recorded))throw new Error('Receipt count exceeds supported precision.');
