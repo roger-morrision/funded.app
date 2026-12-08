@@ -114,7 +114,7 @@ async function run(mint,asset,mode) {
     emit({type:'archived-proof',asset,signature:archived.signature,reclaimed:true});
   }else{
     const saved=parseCycleFields(cycleInfo);assert(saved.bitmap);for(const leaf of manifest.leaves)assert(bitmapPaid(saved.bitmap,leaf.index));
-    const recovered=await retryRead(()=>chain.submitLeaves({...plan,payments:{}},[manifest.leaves[0]]));
+    const recovered=await retryRead(()=>chain.submitLeaves(plan,[manifest.leaves[0]],{store,recoveryOnly:true}));
     assert(recovered[0].result?.alreadyPaid);assert(recovered[0].result.signature);emit({type:'crash-recovery',asset,signature:recovered[0].result.signature,alreadyPaid:true});
     for(const leaf of manifest.leaves){const p=rewardAddresses({programId:process.env.FUNDED_V3_FEE_ROUTER_PROGRAM_ID,authority:authority.publicKey,mint,cycleId:manifest.cycleId,recipient:leaf.recipient}).payment;
       assert.equal(await connection.getAccountInfo(p,'finalized'),null);}

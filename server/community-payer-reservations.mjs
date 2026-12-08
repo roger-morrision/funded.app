@@ -1,11 +1,13 @@
 import {PublicKey} from '@solana/web3.js';
+import {enforceCommunityMintBudget,bindCommunityMintMaximum} from './community-mint-budget.mjs';
 const BUCKET='communityExecutions',META='__payer_reservations_v1';
 const MAX_FEE=100000n,MAX_RENT=10000000n,LEGACY_BOUND=MAX_FEE+MAX_RENT;
 const copy=value=>structuredClone(value);
 const positiveSlot=value=>Number.isSafeInteger(value)&&value>0;
 function metadata(state){
-  const value=state[BUCKET]?.[META]||{version:1,revision:0,balanceSlotFloor:0};
-  if(value.version!==1||!Number.isSafeInteger(value.revision)||value.revision<0||value.revision>=Number.MAX_SAFE_INTEGER
+  if(Object.hasOwn(state,BUCKET)&&(!state[BUCKET]||typeof state[BUCKET]!=='object'||Array.isArray(state[BUCKET])))throw Error('Community payer journal container is invalid.');
+  const value=Object.hasOwn(state[BUCKET]||{},META)?state[BUCKET][META]:{version:1,revision:0,balanceSlotFloor:0};
+  if(!value||typeof value!=='object'||Array.isArray(value)||value.version!==1||!Number.isSafeInteger(value.revision)||value.revision<0||value.revision>=Number.MAX_SAFE_INTEGER
     ||!Number.isSafeInteger(value.balanceSlotFloor)||value.balanceSlotFloor<0)throw Error('Community payer reservation metadata is invalid.');
   return value;
 }
@@ -90,6 +92,9 @@ export function createCommunityPayerReservations({store,connection,key,payer,int
         else if(active.signature||active.token!==token||active.leaseUntil<=now())return null;
         const reservation=active.debitReservation||quote||{kind:'legacy-conservative-v1',totalLamports:String(LEGACY_BOUND)};
         const total=quoteTotal(reservation),other=rows.filter(([rowKey])=>rowKey!==key).reduce((sum,[,row])=>sum+liability(row,now()),0n);
+        if(enforceCommunityMintBudget({state,key,intent:active.intent,total,now:now()})){
+          bindCommunityMintMaximum(active,reservation);
+        }
         if(BigInt(balance.value)-other-total<BigInt(reserveLamports))throw Error('Community execution would breach the protected payer reserve including pending liabilities.');
         if(!active.debitReservation){active.debitReservation=copy(reservation);advance(state);}
         return{row:copy(active)};

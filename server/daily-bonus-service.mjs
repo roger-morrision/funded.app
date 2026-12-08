@@ -211,6 +211,7 @@ export function createDailyBonusService({ store, rewardStore, connection, progra
             ...(plan.payoutAt !== snapshot.end ? { payoutAt:plan.payoutAt } : {}) };
         });
         const cycle = await chain.ensureCycle(plan,{bitmap:cluster==='devnet'});
+        plan.cycle=cycle.address;plan.receiptMode=cycle.receiptMode;
         await rewardStore.transaction(state => Object.assign(state.dailyBonusSnapshots[day].payouts[source.collectionSignature],
           { status:'distributing', cycle:cycle.address,receiptMode:cycle.receiptMode, ...(cycle.signature ? { cycleSignature:cycle.signature } : {}) }));
         await payDailyBonusLeaves({ chain, plan, readLedger, rewardStore, day, source, snapshot, cluster, now });

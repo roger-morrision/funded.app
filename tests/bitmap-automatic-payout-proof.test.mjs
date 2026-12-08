@@ -35,7 +35,6 @@ test('bitmap automatic holder proof rejects changed cycle, paid bit, instruction
   const x=fixture();mutate(x);await assert.rejects(loadAutomaticPayoutProof(x),undefined,mutate.toString());
  }
 });
-
 test('expired bitmap cycles preserve historical paid-leaf proofs while rejecting unpaid leaves',async()=>{
  const x=fixture(),other=x.schedule.manifest.leaves[1].recipient,message=x.tx.transaction.message;
  x.bytes[173]=0;x.bytes[178]=1;x.bytes.writeBigUInt64LE(100n,144);
@@ -45,4 +44,3 @@ test('expired bitmap cycles preserve historical paid-leaf proofs while rejecting
  await assert.rejects(loadAutomaticPayoutProof({...x,recipient:other}),/bitmap entitlement/);
  x.bytes[173]=2;await assert.rejects(loadAutomaticPayoutProof(x),/bitmap|flag/i);
 });
-

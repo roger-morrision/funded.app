@@ -1134,11 +1134,17 @@
     {
       "path": "tests/devnet-reward-worker-probe.test.mjs",
       "requiredTests": [
+        "bitmap probes require the exact approved two-recipient split and invoke execute with no selected ID",
+        "actual bitmap budget charges 179-byte cycle and existing-recipient fee only, never legacy payment rent",
+        "one approved missing canonical USDC ATA adds only its real rent to the retained payout cap",
         "only explicit live authority getter loads the production file-backed environment before resolving its signer",
+        "probe signer runs its bounded read-only pre-sign guard before accessing the existing local key or counting a signature",
         "financial runner refuses ambiguous modes or incomplete public plans and child refuses standalone execution before RPC",
         "probe budget counts all setup/payout rent, five fees and SOL entitlement and preserves the 3 SOL floor",
         "probe spec refuses unapproved networks, amounts, aliases and larger budgets",
-        "broadcast gate rereads durable wire before the real transport and preserves the original attempt on mismatch"
+        "broadcast gate rereads durable wire before the real transport and preserves the original attempt on mismatch",
+        "bitmap broadcast gate requires the actual durable whole group and identical original-wire references for both members",
+        "offline synthetic bank: production chain journals before submission, catches lost acknowledgement, and a fresh store reconciles without signing"
       ]
     },
     {
@@ -1197,6 +1203,98 @@
         "automatic holder verifier proves actual shared bitmap batches and exact per-recipient credits",
         "bitmap automatic holder proof rejects changed cycle, paid bit, instruction and transfer evidence",
         "expired bitmap cycles preserve historical paid-leaf proofs while rejecting unpaid leaves"
+      ]
+    },
+    {
+      "path": "tests/reward-bitmap-journal.test.mjs",
+      "requiredTests": [
+        "default bitmap SOL batch persists the exact signed group before transport and publishes every leaf atomically",
+        "default bitmap USDC batch persists the exact signed group before transport and publishes every leaf atomically",
+        "unknown bitmap submission survives a fresh chain without replacement, then reconciles the entire original batch",
+        "the literal default scheduler execute() recovers its original bitmap group before any replacement signing",
+        "single bitmap submitLeaf uses the same durable group journal and read-only recovery",
+        "USDC bitmap proof accounts for exactly one missing ATA plus fee and both token credits",
+        "failed, incomplete and changed finalized transaction evidence never publishes an unpaid bitmap member",
+        "the four-recipient bitmap bound retains one exact wire and every included member proof",
+        "lost acknowledgement and dropped paid publication retain one attempt and cannot create another signature",
+        "bitmap writes require a durable store before blockhash or signing",
+        "present malformed payments maps stop bitmap preparation before blockhash or signature",
+        "a payments map corrupted during final proof cannot commit verified attempts or member payments",
+        "two concurrent bitmap workers cannot both prepare or sign the same unpaid group",
+        "a different included leaf changing during single-member recovery prevents publication of the entire batch",
+        "corrupt attempt, partial ownership, authority and frozen leaf mutations fail closed without replacement"
+      ]
+    },
+    {
+      "path": "tests/daily-bonus-bitmap-store.test.mjs",
+      "requiredTests": [
+        "daily bonus bitmap batches use the production journal in their exact nested source row",
+        "JSON-roundtripped daily bonus unknown attempts and failed paid publication preserve the exact group across retries",
+        "daily bonus adapter rejects changed snapshot, source, manifest and network before a fresh signature",
+        "daily bonus JSON facade rejects every present malformed payments map before fresh signing or verified publication"
+      ]
+    },
+    {
+      "path": "tests/devnet-reward-worker-bitmap.test.mjs",
+      "requiredTests": [
+        "offline actual default bitmap SOL probe survives JSON/disk restart and recovers both original members without a signer",
+        "offline actual default bitmap USDC probe survives JSON/disk restart and recovers both original members without a signer"
+      ]
+    },
+    {
+      "path": "tests/devnet-reward-worker-bitmap-guards.test.mjs",
+      "requiredTests": [
+        "bounded presign guard accepts exact native and classic USDC batches with existing or one quoted missing ATA",
+        "recipient/source reread rejects extra unquoted missing ATA, corrupted owner/mint and frozen or unfunded real-USDC source",
+        "scope, fee, actual ATA debit and protected-reserve simulation failures refuse before a signature"
+      ]
+    },
+    {
+      "path": "tests/community-approval-journal.test.mjs",
+      "requiredTests": [
+        "approval persists exact wire, validates proof and restart never signs or pays twice",
+        "lost acknowledgement retains only original signed wire across restart",
+        "corrupt saved wire, changed scope and unrelated existing approval reject before signing or replacement",
+        "preexisting approval must bind the full frozen snapshot, program and owner without another debit",
+        "owner reserve, exact quote cap, wrong network and persistence failure prevent broadcast",
+        "ambiguous original expiry never authorizes an automatic replacement",
+        "receipt signatures, matching finalized slot, complete metadata and exact debit are mandatory on restart",
+        "two concurrent attempts cannot sign two approvals for the same snapshot",
+        "keyed corrupt approval containers and reservation metadata reject before signer access",
+        "a fee increase in the final confirmed journal quote cannot exceed the 2m approval cap before signing"
+      ]
+    },
+    {
+      "path": "tests/community-mint-budget.test.mjs",
+      "requiredTests": [
+        "internal initialization is Devnet-only immutable and refuses any existing unsigned or signed financial attempt",
+        "all normal worker reservations atomically share the selected-mint50m cap even with ample3SOL reserve",
+        "actual finalized native debit reduces a hold while unknown and failed-without-native-proof keep maximum liability",
+        "owner approval is separate, while malformed cap state and changed program or payer cannot evade the cap",
+        "proven unlanded original keeps its frozen quote evidence and a new action attempt may requote safely",
+        "releasing a mint debit maximum requires a crypto-bound finalized receipt with exact native balances"
+      ]
+    },
+    {
+      "path": "tests/community-positive-controls.test.mjs",
+      "requiredTests": [
+        "graduation includes app fee, slippage, setup, migration and fees while protecting the real funder",
+        "migration requires actual complete curve and positive unsigned simulation, with exact payer cost inside cap",
+        "delivery uses actual missing ATAs and variable leaves, includes owner approval separately and demands durable bounded signing"
+      ]
+    },
+    {
+      "path": "tests/community-positive-proof.test.mjs",
+      "requiredTests": [
+        "positive delivery uses actual leaf count, including current 28-recipient manifests rather than legacy 26",
+        "no payment count, duplicate entitlement or invented aggregate can replace exact finalized recipient proofs"
+      ]
+    },
+    {
+      "path": "tests/community-app-owner.test.mjs",
+      "requiredTests": [
+        "snapshot approvals require a readable durable journal before signing",
+        "the app owner (upgrade authority) key is never loaded outside Devnet"
       ]
     }
   ]

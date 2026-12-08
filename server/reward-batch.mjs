@@ -19,7 +19,7 @@ export function rewardBatchTransaction(prepared, payer, blockhash, units = REWAR
 
 export function createRewardBatchSubmitter({ cluster, connection, authority, prepareLeaf, inspectLeaf, submitLeaf, send,
   requireReady = async () => {}, verify = verifyRewardBatch }) {
-  return async function submitLeaves(plan, leaves) {
+  return async function submitLeaves(plan, leaves, {beforeBroadcast,beforePrepareTransaction} = {}) {
     if (cluster !== 'devnet') throw new Error('Reward batching is enabled on Devnet only.');
     if (!Array.isArray(leaves) || !leaves.length || leaves.length > REWARD_BATCH_LIMITS.recipients
       || new Set(leaves.map(leaf => leaf.recipient)).size !== leaves.length)
@@ -46,6 +46,7 @@ export function createRewardBatchSubmitter({ cluster, connection, authority, pre
       // Split only before signing/submission. A failed/ambiguous send must be
       // reconciled through payment PDAs on a later pass, never blindly resent.
       try {
+        if(beforePrepareTransaction)await beforePrepareTransaction();
         const { blockhash } = await connection.getLatestBlockhash('finalized');
         transaction = rewardBatchTransaction(rows, authority.publicKey, blockhash);
         const simulated = await connection.simulateTransaction(new VersionedTransaction(transaction.compileMessage()),
@@ -63,7 +64,7 @@ export function createRewardBatchSubmitter({ cluster, connection, authority, pre
         return;
       }
       try {
-        const signature = await send(transaction);
+        const signature = await send(transaction,beforeBroadcast?{beforeBroadcast:payload=>beforeBroadcast({...payload,rows})}:{});
         await requireReady(plan);
         const results = await verify({ connection, authority:authority.publicKey, plan, rows, signature, inspectLeaf });
         rows.forEach((row, index) => outcomes.set(row.leaf.recipient, { leaf:row.leaf, result:results[index] }));
@@ -81,7 +82,7 @@ export async function* rewardPayoutGroups({ chain, plan, leaves, batch = true, s
   const width = enabled ? REWARD_BATCH_LIMITS.recipients : 1;
   for (let offset = 0; offset < leaves.length; offset += width) {
     const group = leaves.slice(offset, offset + width);
-    yield { leaves:group, submit:() => enabled ? chain.submitLeaves(plan, group)
+    yield { leaves:group, submit:() => enabled ? chain.submitLeaves(plan, group,{store})
       : Promise.all(group.map(async leaf => {
         try { return { leaf, result:await chain.submitLeaf(plan, leaf,{store}) }; }
         catch (error) { return { leaf, error }; }

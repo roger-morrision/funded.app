@@ -28,6 +28,7 @@ import {parseProtocolGuard,rewardReviewDelaySeconds,routerHeaderLength} from '..
 import {executeRewardExpiry} from './reward-expiry-journal.mjs';
 import {readCommittedRewardContext} from './reward-committed-context.mjs';
 import {executeRewardPayout} from './reward-payout-journal.mjs';
+import {createBitmapBatchSubmitter,submitBitmapLeaf} from './reward-bitmap-journal.mjs';
 import {cycleIntent} from './guardian-cycle-intents.mjs';
 export {readProgramDataEvidence};
 
@@ -397,8 +398,10 @@ export function createAutomaticRewardChain({ connection, programId, authority, e
   }
 
   async function submitLeaf(plan,leaf,{store,recoveryOnly=false}={}){
+    if(plan.receiptMode==='bitmap')return submitBitmapLeaf(submitLeaves,plan,leaf,{store,recoveryOnly});
     if(store)return executeRewardPayout({store,plan,leaf,connection,programId:program,currentAuthority:authority.publicKey,
-      cluster,expectedProgramDataSha256,prepareLeaf,send,recoveryOnly,submitBitmap:submitUnjournaledLeaf});
+      cluster,expectedProgramDataSha256,prepareLeaf,send,recoveryOnly,
+      submitBitmap:()=>submitBitmapLeaf(submitLeaves,{...plan,receiptMode:'bitmap'},leaf,{store,recoveryOnly})});
     if(recoveryOnly||cluster==='mainnet-beta')throw new Error('Durable payout store required; no fresh signing authorized.');
     return submitUnjournaledLeaf(plan,leaf);
   }
@@ -484,8 +487,10 @@ export function createAutomaticRewardChain({ connection, programId, authority, e
       cluster,expectedProgramDataSha256,send,requireReady,recoveryOnly});
   }
 
-  const submitLeaves = createRewardBatchSubmitter({ cluster, connection, authority, requireReady,
+  const rawSubmitLeaves = createRewardBatchSubmitter({ cluster, connection, authority, requireReady,
     prepareLeaf:(plan, leaf) => prepareLeaf(plan, leaf, true), inspectLeaf:inspectReadyLeaf, submitLeaf, send });
+  const submitLeaves=createBitmapBatchSubmitter({committedContext,rawSubmitLeaves,connection,programId:program,currentAuthority:authority.publicKey,
+    cluster,expectedProgramDataSha256});
   const cleanupReceipts=rewardReceiptCleanup({cluster,connection,program,authority,legacyRouter,parseCycle:parseCycleFields,requireReady,send,
     verifyArchive:(plan,leaf,signature)=>findRewardPayout(connection,{program,...rewardAddresses({programId:program,authority:authority.publicKey,mint:plan.mint,cycleId:plan.manifest.cycleId,recipient:leaf.recipient}),manifest:plan.manifest,leaf,bitmap:false},signature),
     addresses:(plan,leaf)=>rewardAddresses({programId:program,authority:authority.publicKey,mint:plan.mint,cycleId:plan.manifest.cycleId,recipient:leaf?.recipient})});

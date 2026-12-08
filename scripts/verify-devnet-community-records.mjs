@@ -11,6 +11,8 @@ import { verifyPumpMigrationTransaction } from '../server/community-snapshot.mjs
 import { readCommunityReserveStatus, verifiedCommunityClaimedWalletCount } from '../server/community-reserve-status.mjs';
 import { buildCommunityClaimInstruction, supportsProgramRecipients } from '../server/community-claim-chain.mjs';
 import { verifyCommunityDelivery } from '../server/community-delivery-proof.mjs';
+import { verifySnapshotApprovalAccount } from '../server/community-approval-journal.mjs';
+import { communityAddresses } from '../server/community-claim-chain.mjs';
 
 assert.equal(process.env.SOLANA_CLUSTER, 'devnet');
 const programId = new PublicKey(process.env.FUNDED_V3_FEE_ROUTER_PROGRAM_ID);
@@ -78,6 +80,13 @@ for (const [mint, record] of Object.entries(ledger.communityDrops || {})) {
 for (const [key, row] of executions) {
   if (row.status !== 'finalized' || row.intent?.action === 'open') continue;
   const record = ledger.communityDrops?.[row.intent?.mint];
+  if(row.intent?.action==='approve'){
+    assert(record&&row.intent.kind==='snapshot-approval-v1'&&key===`community:${record.mint}:approve`);
+    assert.equal(row.intent.programId,record.programId);assert.equal(row.intent.root,record.manifest.root);assert.equal(row.intent.snapshotHash,record.manifest.snapshotHash);
+    const {approval}=communityAddresses({programId,authority:record.authority,mint:record.mint});
+    assert(verifySnapshotApprovalAccount({info:await connection.getAccountInfo(approval,'finalized'),record,appOwner:row.intent.authority,approval}));
+    continue; // Snapshot approval is not a recipient token-payment entitlement.
+  }
   assert(record?.openingSignature, `${key}: drop did not open.`);
   const recipient = row.intent.action;
   const leaf = record.manifest.leaves.find(item => item.recipient === recipient);

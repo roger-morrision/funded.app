@@ -5,6 +5,7 @@ import {allocationAuditHash} from './allocation-audit-hash.mjs';
 import {DEVNET_GENESIS_HASH} from './automatic-reward-chain.mjs';
 import {signTransaction} from './transaction-signing.mjs';
 import {boundedCommunityDebit,createCommunityPayerReservations,releaseCommunityReservation} from './community-payer-reservations.mjs';
+import {communityMintDebitProof} from './community-mint-budget.mjs';
 
 const BUCKET='communityExecutions',RESERVE=3000000000n;
 const snapshot=value=>structuredClone(value);
@@ -44,10 +45,12 @@ async function unlandable(connection,row){
 // after the saved blockhash is provably expired with no finalized receipt.
 export async function executeCommunityJournal({store,connection,key,intent,authority,prepare,prove,
   now=()=>Date.now(),leaseMs=60000,reserveLamports=String(RESERVE),reconcileOnly=false,deferFreshProof=false,expiresAt}){
-  if(!/^community:[1-9A-HJ-NP-Za-km-z]{32,44}:(open|[1-9A-HJ-NP-Za-km-z]{32,44})$/.test(key)
+  const ownerApproval=key===`community:${intent?.mint}:approve`&&intent?.action==='approve'&&intent?.kind==='snapshot-approval-v1';
+  if(!/^community:[1-9A-HJ-NP-Za-km-z]{32,44}:(open|approve|[1-9A-HJ-NP-Za-km-z]{32,44})$/.test(key)
+    ||(key.endsWith(':approve')||intent?.action==='approve')&&!ownerApproval
     ||intent?.cluster!=='devnet'||!/^[a-f0-9]{64}$/.test(String(intent.approvedHash))
     ||intent.authority!==undefined&&intent.authority!==String(authority.publicKey)
-    ||(!reconcileOnly&&typeof prepare!=='function')||typeof prove!=='function'||BigInt(reserveLamports)<RESERVE)
+    ||(!reconcileOnly&&typeof prepare!=='function')||typeof prove!=='function'||BigInt(reserveLamports)<(ownerApproval?500000000n:RESERVE))
     throw new Error('A bounded, approved Devnet community execution is required.');
   if(await connection.getGenesisHash()!==DEVNET_GENESIS_HASH)throw new Error('Community execution requires Devnet.');
   const intentHash=allocationAuditHash(intent),token=randomUUID(),at=now();
@@ -77,13 +80,16 @@ export async function executeCommunityJournal({store,connection,key,intent,autho
     if(!proof)return null;
     if(proof.signature!==current.signature||proof.finalized!==true||proof.balanceDeltaVerified!==true)
       throw new Error('Community execution lacks finalized balance-change proof.');
+    const native=await communityMintDebitProof({store,connection,row:current});
+    if(native.required&&!native.proof)return null;
+    if(native.proof&&native.proof.slot!==proof.slot)throw Error('Community mint debit proof bank differs from its delivery proof.');
     return store.update(state=>{
       const active=state[BUCKET]?.[key];
       if(active?.signature!==current.signature||active.intentHash!==intentHash)return null;
       releaseCommunityReservation(state,active,{slot:proof.slot,at:now()});
       const {signedTransaction,...rest}=active;
       const verifiedAt=new Date(now()).toISOString();
-      state[BUCKET][key]={...rest,status:'finalized',proof:snapshot(proof),
+      state[BUCKET][key]={...rest,status:'finalized',proof:snapshot(proof),...(native.proof?{mintDebitProof:snapshot(native.proof)}:{}),
         finalizedAt:active.finalizedAt||verifiedAt,lastVerifiedAt:verifiedAt};
       return{status:'finalized',signature:current.signature,key,proof:snapshot(proof)};
     });
@@ -92,7 +98,11 @@ export async function executeCommunityJournal({store,connection,key,intent,autho
     const verified=await reconcile(row);if(verified)return verified;
     const outcome=(await connection.getSignatureStatuses([row.signature],{searchTransactionHistory:true})).value?.[0];
     if(outcome?.confirmationStatus==='finalized'&&outcome.err){
+      const native=await communityMintDebitProof({store,connection,row,failed:true});
+      if(native.required&&!native.proof)return pending(row);
+      if(native.proof&&native.proof.slot!==outcome.slot)throw Error('Community failed debit proof bank differs from its finalized status.');
       await store.update(state=>{const active=state[BUCKET]?.[key];if(active?.signature===row.signature){
+        if(native.proof)active.mintDebitProof=snapshot(native.proof);
         releaseCommunityReservation(state,active,{slot:outcome.slot,at:now()});
         active.status='failed-finalized';active.failedAt=new Date(now()).toISOString();
         if(Number.isSafeInteger(outcome.slot)&&outcome.slot>0)active.failedSlot=outcome.slot;}});
@@ -110,7 +120,9 @@ export async function executeCommunityJournal({store,connection,key,intent,autho
         releaseCommunityReservation(state,active,{unlanded:true,at:now()});
         const {signature,signedTransaction,blockhash,lastValidBlockHeight,evidence,evidenceHash,...rest}=active;
         state[BUCKET][key]={...rest,status:'expired-unlanded',leaseUntil:0,
-          expiredAttempts:[...(active.expiredAttempts||[]),{signature,blockhash,lastValidBlockHeight,expiredAt:new Date(now()).toISOString()}].slice(-10)};
+          expiredAttempts:[...(active.expiredAttempts||[]),{signature,blockhash,lastValidBlockHeight,expiredAt:new Date(now()).toISOString(),
+            ...(active.mintDebitMaximumLamports!==undefined?{mintDebitMaximumLamports:active.mintDebitMaximumLamports,mintDebitQuote:snapshot(active.mintDebitQuote),
+              mintDebitMaximumHash:active.mintDebitMaximumHash}:{} )}].slice(-10)};
         return true;
       });
       return retired?{status:'expired-unlanded',signature:row.signature,key}:pending(row);
@@ -132,6 +144,7 @@ export async function executeCommunityJournal({store,connection,key,intent,autho
     if(deadlinePassed())return {status:'expired',key};
     if(!valid.value)throw Error('Community execution quote expired.');
     const quote=boundedCommunityDebit(fee.value,built.estimatedRentLamports,token);
+    if(ownerApproval&&BigInt(quote.totalLamports)>2000000n)throw Error('Snapshot approval exceeds the 2m debit cap.');
     if(!await budget.reserve({quote}))return{status:deadlinePassed()?'expired':'preparation-superseded',key};
     if(deadlinePassed())return{status:'expired',key};
     await signTransaction(tx,[authority]);

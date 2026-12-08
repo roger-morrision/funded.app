@@ -86,7 +86,7 @@ export function createCommunityAutoDelivery({connection,store,service,authority,
       throw new Error('Existing community drop needs opening-receipt reconciliation.');
     }
     // A separate app-owner wallet approves the snapshot first; the authority then only opens the drop.
-    if(appOwner)await ensureSnapshotApproval({connection,service,appOwner,mint:record.mint,approval,expiresAt,now});
+    if(appOwner)await ensureSnapshotApproval({connection,store,service,appOwner,mint:record.mint,approval,record,programId,approvedHash,expiresAt,now});
     return run(record,'open',{prepare:async()=>{
       const instructions=[];
       if(!appOwner&&!await connection.getAccountInfo(approval,'finalized'))instructions.push(await service.approvalInstruction({mint:record.mint,appOwner:payer.toBase58()}));

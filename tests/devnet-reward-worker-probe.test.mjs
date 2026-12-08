@@ -5,17 +5,53 @@ import {mkdtemp,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {spawnSync} from 'node:child_process';
-import {quoteProbeBudget,requireProbeSpec,guardPayoutBroadcast,attemptIdentity,setupInstructionRent} from '../scripts/devnet-e2e/reward-worker-acceptance.mjs';
+import {quoteProbeBudget,requireProbeSpec,guardPayoutBroadcast,attemptIdentity,setupInstructionRent,BITMAP_PROBE_RECIPIENTS,probePayoutMaximumDebit,DEVNET_USDC,guardBitmapPayoutBroadcast,bitmapProbeAttempt} from '../scripts/devnet-e2e/reward-worker-acceptance.mjs';
 import {createAutomaticRewardStore} from '../server/automatic-reward-store.mjs';
 import {requirePayoutAttempt} from '../server/reward-payout-journal.mjs';
 import {createAutomaticRewardChain} from '../server/automatic-reward-chain.mjs';
 import {recoverSavedRewardPayouts} from '../server/reward-payout-recovery.mjs';
-import {denySigner,probeAuthority} from '../scripts/devnet-e2e/reward-worker-runtime.mjs';
+import {denySigner,probeAuthority,executeProbeScheduler,instrumentProbeSigner} from '../scripts/devnet-e2e/reward-worker-runtime.mjs';
 
 const publicKey=()=>String(Keypair.generate().publicKey);
 const spec=()=>({version:1,cluster:'devnet',runId:'a'.repeat(24),asset:'SOL',amount:'1000000',
   authority:publicKey(),programId:publicKey(),programDataSha256:'b'.repeat(64),mint:publicKey(),recipient:publicKey(),
   maximumAuthorityDebitLamports:'12000000'});
+const bitmapSpec=(asset='SOL')=>({...spec(),executionMode:'default-bitmap-batch',asset,amount:asset==='SOL'?'1000000':'2',
+ recipient:BITMAP_PROBE_RECIPIENTS[0],recipients:[...BITMAP_PROBE_RECIPIENTS],usdcMint:DEVNET_USDC,
+ recipientPreflight:BITMAP_PROBE_RECIPIENTS.map(recipient=>({recipient,ataExists:true})),maximumAuthorityDebitLamports:asset==='SOL'?'12000000':'20000000'});
+
+test('bitmap probes require the exact approved two-recipient split and invoke execute with no selected ID',async()=>{
+ for(const asset of ['SOL','USDC']){
+  const input=bitmapSpec(asset);assert.equal(requireProbeSpec(input).recipients.length,2);
+  let args;await executeProbeScheduler({execute:async(...values)=>{args=values;}},input);assert.deepEqual(args,[]);
+  for(const patch of [{recipients:[input.recipient,input.recipient]},{recipients:[input.recipient,publicKey()]},
+   {amount:asset==='SOL'?'500000':'1'},{executionMode:'other'},{recipient:publicKey()}])assert.throws(()=>requireProbeSpec({...input,...patch}));
+ }
+ let args;const legacy={...spec(),plan:{id:'legacy'}};await executeProbeScheduler({execute:async(...values)=>{args=values;}},legacy);
+ assert.equal(args.length,2);assert.deepEqual(args[1],[legacy.plan.id]);
+});
+
+test('actual bitmap budget charges 179-byte cycle and existing-recipient fee only, never legacy payment rent',async()=>{
+ const rents={73:1398960,81:1454640,179:2136720,165:2039280};
+ const connection={getMinimumBalanceForRentExemption:async bytes=>{assert(bytes!==100&&bytes!==174);return rents[bytes];},getBalance:async()=>3100000000};
+ for(const asset of ['SOL','USDC']){
+  const input=bitmapSpec(asset),budget=await quoteProbeBudget(connection,input);input.budget=budget;
+  assert.equal(budget.rents.filter(row=>row.bytes===179).length,1);assert(!budget.rents.some(row=>row.bytes===100||row.bytes===174));
+  assert.equal(probePayoutMaximumDebit(input),10000);
+  assert.equal(setupInstructionRent(asset==='SOL'?'create_bitmap_cycle':'create_bitmap_cycle_token',budget),rents[179]);
+  assert.equal(budget.tokenDebitUnits,asset==='USDC'?'2':'0');assert.equal(budget.maximumTransactions,5);
+ }
+});
+
+test('one approved missing canonical USDC ATA adds only its real rent to the retained payout cap',async()=>{
+ const input=bitmapSpec('USDC');input.recipientPreflight[1].ataExists=false;
+ const rents={73:517575,81:538175,179:790525,165:754475};
+ const connection={getMinimumBalanceForRentExemption:async n=>rents[n],getBalance:async()=>7828319978};
+ input.budget=await quoteProbeBudget(connection,input);
+ assert.equal(input.budget.maximumAuthorityDebitLamports,'3405225');assert.equal(probePayoutMaximumDebit(input),764475);
+ assert.equal(input.budget.rents.filter(row=>row.bytes===165).length,2);assert(!input.budget.rents.some(row=>row.bytes===100));
+ input.recipientPreflight[0].ataExists=false;await assert.rejects(quoteProbeBudget(connection,input),/one|approved/i);
+});
 
 test('only explicit live authority getter loads the production file-backed environment before resolving its signer',()=>{
  const input=spec(),order=[],authority={publicKey:Keypair.generate().publicKey};input.authority=String(authority.publicKey);
@@ -23,6 +59,13 @@ test('only explicit live authority getter loads the production file-backed envir
   order.push('service');return{v3AuthorityKeypair:()=>{order.push('authority');return authority;}};}}),authority);
  assert.deepEqual(order,['load','service','authority']);
  assert.equal(String(denySigner(input.authority).publicKey),input.authority);assert.deepEqual(order,['load','service','authority']);
+});
+
+test('probe signer runs its bounded read-only pre-sign guard before accessing the existing local key or counting a signature',async()=>{
+ let reads=0,guarded=0;const counter={signingCalls:0},authority={publicKey:Keypair.generate().publicKey,get secretKey(){reads++;throw Error('Private key must not be reached.');}};
+ const signer=instrumentProbeSigner(authority,counter,{beforeSign:async()=>{guarded++;throw Error('Pre-sign bound refused.');}});
+ await assert.rejects(signer.remoteSign(Buffer.from('message'),'legacy'),/Pre-sign bound/);
+ assert.equal(guarded,1);assert.equal(reads,0);assert.equal(counter.signingCalls,0);
 });
 
 test('financial runner refuses ambiguous modes or incomplete public plans and child refuses standalone execution before RPC',()=>{
@@ -77,6 +120,20 @@ test('broadcast gate rereads durable wire before the real transport and preserve
   const bad=guardPayoutBroadcast({store,planId:'p',recipient:'recipient',verify:()=>{},broadcast:async()=>sends++});
   await assert.rejects(bad(Buffer.from('different')),/durable signed wire/);assert.equal(sends,1);
   assert.equal(attempt.state,'prepared');assert.equal(attemptIdentity(attempt).signature,'sig');
+});
+
+test('bitmap broadcast gate requires the actual durable whole group and identical original-wire references for both members',async()=>{
+ const wire=Buffer.from('signed-bitmap-public-fixture'),leaves=BITMAP_PROBE_RECIPIENTS.map(recipient=>({recipient,amount:'500000'}));
+ const attempt={version:1,mode:'bitmap',state:'prepared',leaves,signature:'original',messageHash:'batch',transactionBase64:wire.toString('base64')};
+ const plan={manifest:{leaves},bitmapPayoutAttempts:{batch:attempt},payoutAttempts:Object.fromEntries(leaves.map(({recipient})=>[recipient,
+  {version:2,mode:'bitmap',state:'prepared',batchId:'batch',messageHash:'batch',signature:'original'}]))};
+ let sends=0,verified=0;
+ const make=saved=>guardBitmapPayoutBroadcast({store:{read:async()=>({schedules:{p:saved}})},planId:'p',manifest:plan.manifest,verify:()=>verified++,broadcast:async()=>{sends++;return'original';}});
+ const gate=make(plan);assert.equal(await gate(wire),'original');assert.equal(sends,1);assert.equal(verified,1);await assert.rejects(gate(wire),/one broadcast/);
+ for(const mutate of [x=>{delete x.bitmapPayoutAttempts;},x=>{delete x.payoutAttempts[leaves[1].recipient];},
+  x=>{x.payoutAttempts[leaves[1].recipient].signature='replacement';},x=>{x.bitmapPayoutAttempts.batch.leaves=x.bitmapPayoutAttempts.batch.leaves.slice(0,1);},
+  x=>{x.manifest.leaves[0].amount='1';}]){const saved=structuredClone(plan);mutate(saved);await assert.rejects(make(saved)(wire));}
+ assert.equal(sends,1);assert.equal(bitmapProbeAttempt(plan),attempt);
 });
 
 test('offline synthetic bank: production chain journals before submission, catches lost acknowledgement, and a fresh store reconciles without signing',

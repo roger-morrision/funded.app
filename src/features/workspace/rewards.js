@@ -26,6 +26,7 @@ export function rewards() {
   // The wallet prompt lives once, in the earnings card; panels don't repeat it.
   const creator = node('div'); creator.id = 'rewards-creator';
   creator.innerHTML = '<div class="reward-section-intro"><p class="eyebrow">Your launches</p><h2>Creator rewards</h2><p>Earn your saved share of creator fees. Review available claims and confirmed SOL payments.</p></div><div class="reward-creator-gate"><div class="reward-creator-actions"><a class="secondary-button" href="#my-launches">Open Portfolio →</a></div></div>';
+  const creatorClaims=$('#creator-claim-panel',x);if(creatorClaims)creator.append(creatorClaims);
   const personal = $('[data-personal-rewards]'); if(personal)creator.append(personal);
   const xSummary = $('[data-x-rewards]',personal || creator);if(xSummary)x.prepend(xSummary);
   const holder = node('div'); holder.id = 'rewards-holder';

@@ -45,7 +45,9 @@ export async function claimAllCreatorFees({session,load,ensureSession,assertCurr
 // Loads and renders the creator fee panel for the signed-in wallet. Hidden when the wallet
 // created no V3 coin; asks for the free wallet sign-in when the session is missing.
 export async function refreshCreatorClaimPanel(appState,{document=globalThis.document}={}) {
-  const panel=earningsPanel(document,'creator-claim-panel',document.querySelector('#x-claim-panel'));if(!panel)return;
+  const creatorHost=document.querySelector('#rewards-creator');
+  const panel=earningsPanel(document,'creator-claim-panel',creatorHost||document.querySelector('#x-claim-panel'));if(!panel)return;
+  if(creatorHost&&panel.parentElement!==creatorHost)creatorHost.append(panel);
   const session=appState.captureWalletSession?.();
   if(!session?.address){panel.hidden=true;panel.replaceChildren();return;}
   const load=async()=>(await appState.apiRequest(`/api/creator-claims?wallet=${encodeURIComponent(session.address)}`)).data;
