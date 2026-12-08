@@ -1,0 +1,132 @@
+{
+  "scope": "Owner-authorized funded.vip Devnet creator-fee mobile claim fix deployment. Live relay verification uses synthetic identities and submits no blockchain transaction.",
+  "recordedAt": "2026-12-08T11:06:45.962880+00:00",
+  "release": {
+    "revision": "43722a1333516b47258e3c0fcd45b1b7c18c86a7",
+    "image": "sha256:e375b4ae175c749f794c5b3aad984ed2b2f9adb32eeb0cb08a10725608e8e523",
+    "previousCompose": "/opt/funded-vip-devnet/3aac70c4-ui-flows/compose.json",
+    "compose": "/opt/funded-vip-devnet/43722a13-creator-claim/compose.json",
+    "mainnetUnchanged": true,
+    "mainnetContainers": 7,
+    "verifiedSourceFiles": 2535,
+    "services": [
+      {
+        "service": "app",
+        "state": "running",
+        "health": "healthy"
+      },
+      {
+        "service": "fee-collector",
+        "state": "running",
+        "health": "healthy"
+      },
+      {
+        "service": "buyback-worker",
+        "state": "running",
+        "health": "healthy"
+      },
+      {
+        "service": "agency-buyback-worker",
+        "state": "running",
+        "health": "healthy"
+      },
+      {
+        "service": "rpc-gateway",
+        "state": "running",
+        "health": "healthy"
+      },
+      {
+        "service": "rpc-cache",
+        "state": "running",
+        "health": "healthy"
+      },
+      {
+        "service": "price-signer",
+        "state": "running",
+        "health": "healthy"
+      },
+      {
+        "service": "db",
+        "state": "running",
+        "health": "healthy"
+      },
+      {
+        "service": "tunnel",
+        "state": "running",
+        "health": null
+      }
+    ],
+    "liveSourceFilesVerified": 6,
+    "frontendSourceDigest": "e4201b15c311783af6746faf39c96c61a1955af6b1b402e4e1c713925bdd8ccd"
+  },
+  "changes": [
+    "Explicit claim review metadata and exact SOL amount display for Phantom mobile",
+    "Wallet-first claim signature verification preserves exact prepared transaction bytes; payout API adds authority signature after verification",
+    "Prepared batch claims supply actual recipients, including reward vaults; unknown destinations remain explicit"
+  ],
+  "validation": {
+    "root": {
+      "tests": 742,
+      "pass": 741,
+      "fail": 0,
+      "skipped": 1
+    },
+    "security": {
+      "counts": {
+        "tests": 694,
+        "passed": 693,
+        "failed": 0,
+        "skipped": 1,
+        "todo": 0
+      },
+      "required": 652,
+      "requiredPassed": 652,
+      "success": true
+    },
+    "syntaxCheckedJavaScriptFiles": 1647,
+    "sourceSizeMaintainedCodeFiles": 1939,
+    "sourceSizePassed": true,
+    "cssBudget": {
+      "files": 138,
+      "important": 537,
+      "hexColors": 2683,
+      "passed": true
+    },
+    "productionBuildPassed": true,
+    "rawMobileSecurityRegressions": {
+      "passed": 30,
+      "failed": 0
+    }
+  },
+  "liveVerification": {
+    "observedAt": "2026-12-08T11:04:16.883Z",
+    "origin": "https://funded.vip",
+    "revision": "43722a1333516b47258e3c0fcd45b1b7c18c86a7",
+    "health": true,
+    "cluster": "devnet",
+    "frontendSourceDigest": "e4201b15c311783af6746faf39c96c61a1955af6b1b402e4e1c713925bdd8ccd",
+    "mainnetEnabled": false,
+    "claimReview": true,
+    "exactAmount": true,
+    "recipient": true,
+    "approvalEnabled": true,
+    "walletSignatureReturned": true,
+    "payoutVerifierAccepted": true,
+    "approvalDoesNotClaimPayment": true,
+    "viewports": [
+      320,
+      390,
+      900,
+      1280
+    ],
+    "pageErrors": [],
+    "scope": "Synthetic wallet and payout authority; live mobile relay and served review page. No blockchain transaction submitted.",
+    "blockchainTransactionSubmitted": false,
+    "launchReady": true
+  },
+  "rollback": {
+    "compose": "/opt/funded-vip-devnet/3aac70c4-ui-flows/compose.json",
+    "databaseMigrations": false,
+    "programUpgrade": false
+  }
+}
