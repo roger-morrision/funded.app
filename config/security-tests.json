@@ -1366,6 +1366,24 @@
         "two complete raw banks with different replay provenance authenticate the same original eligibility cutoff",
         "different original cutoff, balances, supply, coverage or finality never pass as equivalent provenance"
       ]
+    },
+    {
+      "path": "tests/community-aborted-cleanup.test.mjs",
+      "requiredTests": [
+        "aborted cleanup has a distinct explicit revision-pinned GO and cannot inherit positive authorization",
+        "the genuine expired original run can be returned while remaining explicitly unverified",
+        "changed wallet, funder, original receipt, slot, current program hash or window cannot enter aborted cleanup",
+        "the normal positive loader rejects the honest aborted bundle instead of treating forensic receipts as an airdrop proof"
+      ]
+    },
+    {
+      "path": "tests/community-legacy-archive-recovery.test.mjs",
+      "requiredTests": [
+        "archive activation permits status reads only for genuinely absent evidence on expired Devnet legacy records",
+        "expired unarchived status cannot become claimable or expose new approval opening or payment instructions",
+        "actual automatic payment recovery authenticates the existing legacy receipt after archive activation with zero signer hash or send calls",
+        "an expired legacy opening reconciles only its retained original receipt after archive activation"
+      ]
     }
   ]
 }

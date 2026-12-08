@@ -78,9 +78,18 @@ export function createCommunityClaimService({ connection, store, programId, auth
     expectedProgramDataSha256:row.snapshotEvidence?.expectedProgramDataSha256||expectedCommunityProgramDataSha256,
     reservedBaseUnits:row.reservedBaseUnits,manifestRoot:row.manifest?.root,snapshotHash:row.manifest?.snapshotHash,
     claimWindowSeconds:row.manifest?.claimWindowSeconds,expiresAt:row.manifest?.expiresAt});
+  // Archive rollout cannot reconstruct a historical raw bank. Expired Devnet
+  // records may expose only their status and original finalized receipts.
+  const expiredLegacy=record=>cluster==='devnet'&&(record?.cluster||'devnet')==='devnet'
+    &&record&&!Object.hasOwn(record,'snapshotEvidence')
+    &&Number.isSafeInteger(record.manifest?.claimWindowSeconds)&&record.manifest.claimWindowSeconds>0
+    &&Number.isSafeInteger(record.snapshot?.blockTime)&&record.snapshot.blockTime>0
+    &&Number.isSafeInteger(record.manifest?.expiresAt)&&record.manifest.expiresAt>0
+    &&record.manifest.expiresAt===record.snapshot.blockTime+record.manifest.claimWindowSeconds
+    &&Math.floor(Date.now()/1000)>=record.manifest.expiresAt;
   async function verifyArchive(record){
     if(!record)return record;
-    if(record.snapshotEvidence){
+    if(Object.hasOwn(record,'snapshotEvidence')){
       if(!snapshotArchive)throw new Error('Saved snapshot requires its archive verifier; no current-balance fallback.');
       if(record.snapshotBasis!=='pump-migration'||record.automaticDeliveryVersion!==2)throw new Error('Saved archive migration mode differs.');
       await snapshotArchive.read(record.snapshotEvidence,{context:archiveContext(record),snapshot:record.snapshot});
@@ -92,7 +101,7 @@ export function createCommunityClaimService({ connection, store, programId, auth
       const {claimWindowSeconds,expiresAt,...published}=record.manifest;
       if(!isDeepStrictEqual(published,rebuilt)||!Number.isSafeInteger(claimWindowSeconds)||claimWindowSeconds<=0
         ||expiresAt!==record.snapshot.blockTime+claimWindowSeconds)throw new Error('Community manifest differs from its raw archive or frozen deadline.');
-    }else if(snapshotArchive)throw new Error('Existing snapshot lacks its original raw bank archive; it cannot be recaptured from current balances.');
+    }else if(snapshotArchive&&!expiredLegacy(record))throw new Error('Existing snapshot lacks its original raw bank archive; it cannot be recaptured from current balances.');
     return record;
   }
   async function prepared(mint) {
@@ -238,6 +247,7 @@ export function createCommunityClaimService({ connection, store, programId, auth
   async function openingInstruction(mint) {
     await assertReviewedProgram();
     const record = await prepared(mint);
+    if(expiredLegacy(record))throw new Error('Expired legacy community manifests allow receipt reconciliation only.');
     if (!record || record.openingSignature) throw new Error('Prepared, unopened community manifest is required.');
     const reserve = await readReserve(record);
     if (reserve.status !== 'funded' || reserve.verified !== true)
@@ -254,6 +264,7 @@ export function createCommunityClaimService({ connection, store, programId, auth
   async function approvalInstruction({ mint, appOwner }) {
     await assertReviewedProgram();
     const record = await prepared(mint);
+    if(expiredLegacy(record))throw new Error('Expired legacy community manifests allow receipt reconciliation only.');
     if (!record) throw new Error('A verified immutable community manifest must be prepared before approval.');
     const evidence = await programEvidence(connection, program,{cluster});
     const programData = evidence.programData;
@@ -302,7 +313,7 @@ export function createCommunityClaimService({ connection, store, programId, auth
         throw new Error('Community payment account conflicts with the published proof.');
       return { status:'claimed', drop:record.manifest.drop, recipient, amount:leaf.amount, payment:payment.toBase58() };
     }
-    if (verified.status === 'drop-closed' || verified.expiresAt && Math.floor(Date.now() / 1000) >= verified.expiresAt)
+    if (expiredLegacy(record) || verified.status === 'drop-closed' || verified.expiresAt && Math.floor(Date.now() / 1000) >= verified.expiresAt)
       return { status:'expired', drop:record.manifest.drop, recipient };
     // Historical distributions and manual claims retain their signing rules.
     // In new migration distributions the platform signs for delivery to the owner's ATA.

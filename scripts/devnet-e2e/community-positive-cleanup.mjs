@@ -4,32 +4,30 @@ import {Connection,PublicKey,Keypair,Transaction,SystemProgram,VersionedTransact
 import {getAssociatedTokenAddressSync,getMint,unpackAccount,createCloseAccountInstruction,ASSOCIATED_TOKEN_PROGRAM_ID,NATIVE_MINT} from '@solana/spl-token';
 import bs58 from 'bs58';import nacl from 'tweetnacl';
 import {buildTradeTransaction,submitTrade} from '../../pump-trading.js';import {verifyAppTradeReferralReceipt} from '../../server/app-trade-referral-receipt.mjs';
-import {verifyPositiveCommunityDrop} from './community-positive-proof.mjs';import {validateCommunityRunState,validateCommunitySetupStorage} from './community-runner-envelope.mjs';
+import {validateCommunitySetupStorage} from './community-runner-envelope.mjs';
+import {assertCleanupAuthorization,loadCleanupEligibility} from './community-aborted-cleanup.mjs';
 import {acquireCommunityRunnerLock} from './community-runner-lock.mjs';import {DEVNET_GENESIS_HASH,PROGRAM_ID,PROGRAM_DATA_SHA256} from './config.mjs';
 import {fenceRewardLedgerDirectory} from '../../server/reward-store-durability.mjs';
 import {cleanupSellAmount,verifyCleanupBaseReceipt,verifyCleanupSellReceipt,verifyCleanupRefundReceipt,verifiedEmptyCleanupAta,validateCleanupState,createCleanupJournal} from './community-cleanup-journal.mjs';
 process.on('uncaughtException',error=>{console.error(String(error?.message||error).replace(/https?:\/\/[^\s"']+/g,'[redacted-url]'));process.exit(1);});
-const [action,localRevision,deployedRevision,privateDirectory,positiveBundleFile]=process.argv.slice(2),MINT='BkLnJSsxPGhmbuXhKwtqhQ1C9Chwcp3Abe6hanRgWjuB',FUNDER='47W7HSNkRYeTax4FeeVeDnFK747BCzhtFzeBSz9zgyhc';
-assert(['sell','close-refund','reconcile'].includes(action)&&[localRevision,deployedRevision].every(v=>/^[a-f0-9]{40}$/.test(v||''))&&privateDirectory&&positiveBundleFile,
- 'Usage: node scripts/devnet-e2e/community-positive-cleanup.mjs <sell|close-refund|reconcile> <committedLocalRevision> <deployedRevision> <privateRunDirectory> <positiveBundle.json>');
-assert.equal(process.env.QA_COMMUNITY_CLEANUP_APPROVED,localRevision,'Explicit cleanup GO for the committed local revision is required.');
+const [action,localRevision,deployedRevision,privateDirectory,bundleFile,mode]=process.argv.slice(2),abortedRun=mode==='--aborted-run',MINT='BkLnJSsxPGhmbuXhKwtqhQ1C9Chwcp3Abe6hanRgWjuB',FUNDER='47W7HSNkRYeTax4FeeVeDnFK747BCzhtFzeBSz9zgyhc';
+assert(['sell','close-refund','reconcile'].includes(action)&&[localRevision,deployedRevision].every(v=>/^[a-f0-9]{40}$/.test(v||''))&&privateDirectory&&bundleFile&&(!mode||abortedRun)&&process.argv.length<=8,
+ 'Usage: node scripts/devnet-e2e/community-positive-cleanup.mjs <sell|close-refund|reconcile> <committedLocalRevision> <deployedRevision> <privateRunDirectory> <bundle.json> [--aborted-run]');
+assertCleanupAuthorization({abortedRun,localRevision});
 const execute=promisify(execFile);assert.equal((await execute('git',['rev-parse','HEAD'])).stdout.trim(),localRevision);
-const ownFiles=['scripts/devnet-e2e/community-positive-cleanup.mjs','scripts/devnet-e2e/community-cleanup-journal.mjs','scripts/devnet-e2e/community-positive-proof.mjs',
+const ownFiles=['scripts/devnet-e2e/community-positive-cleanup.mjs','scripts/devnet-e2e/community-cleanup-journal.mjs','scripts/devnet-e2e/community-aborted-cleanup.mjs','scripts/devnet-e2e/community-positive-proof.mjs',
  'scripts/devnet-e2e/community-runner-lock.mjs','scripts/devnet-e2e/community-runner-envelope.mjs','scripts/devnet-e2e/config.mjs','pump-trading.js','phantom-mobile-crypto.js',
  'trade-account-setup.js','funded-burn.js','server/app-trade-referral-receipt.mjs','package.json','package-lock.json'];
 await execute('git',['ls-files','--error-unmatch',...ownFiles]);await execute('git',['diff','--quiet','HEAD','--',...ownFiles]);
 const directory=resolve(privateDirectory);assert(directory.replaceAll('\\','/').includes('/.secrets/'));
 const lock=await acquireCommunityRunnerLock({directory,action:action==='reconcile'?'reconcile':'cleanup'}),statePath=join(directory,'cleanup-state.json');
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex'),safe=value=>{assert(Number.isSafeInteger(value)&&value>=0);return BigInt(value);};
-const restore=v=>Array.isArray(v)?v.map(restore):v&&typeof v==='object'?Object.keys(v).length===1&&typeof v.$bytes==='string'?Buffer.from(v.$bytes,'base64'):Object.fromEntries(Object.entries(v).map(([k,x])=>[k,restore(x)])):v;
 const connection=new Connection((await readFile('.secrets/onchain-current-policy-rpc-url','utf8')).trim(),{commitment:'finalized',disableRetryOnRateLimit:true});assert.equal(await connection.getGenesisHash(),DEVNET_GENESIS_HASH);
 const token=(await readFile('.secrets/funded-vip-devnet-20261201/secrets/api-token','utf8')).trim();let cookie='';
 async function api(path,input){const response=await fetch('https://funded.vip'+path,{method:input?'POST':'GET',redirect:'error',signal:AbortSignal.timeout(30000),headers:{origin:'https://funded.vip',authorization:`Bearer ${token}`,...(input?{'content-type':'application/json'}:{}),...(cookie?{cookie}:{})},...(input?{body:JSON.stringify(input)}:{})});
  const value=await response.json();if(!response.ok)throw Error(`API ${path}: ${response.status} ${value.error||'Unavailable'}`);const session=response.headers.getSetCookie?.().find(v=>v.startsWith('funded_referral_session='));if(session)cookie=session.split(';')[0];return value;}
 assert.equal((await api('/api/status')).build,deployedRevision);const fees=await api('/api/service-fees');assert(fees.cluster==='devnet'&&fees.policy.tradeBps===100&&fees.tradeReferrals?.enabled&&fees.tradeReferrals.ready);
-const bundleBytes=await readFile(positiveBundleFile),bundle=JSON.parse(bundleBytes);assert(bundle.record?.mint===MINT&&bundle.expectedProgramId===PROGRAM_ID&&bundle.expectedHash===PROGRAM_DATA_SHA256&&bundle.deployedRevision===deployedRevision);
-const independentArchive=restore(JSON.parse(await readFile(bundle.independentArchivePath,'utf8'))),positive=await verifyPositiveCommunityDrop({...bundle,independentArchive,connection});assert(positive.paymentCount===positive.recipientCount&&positive.recipientCount>0);
-const originalBytes=await readFile(join(directory,'state.json')),original=validateCommunityRunState(JSON.parse(originalBytes));assert(original.mint===MINT&&original.revision===deployedRevision&&original.completed.capture===true&&original.completed.buy&&original.completed.migration);
+const eligibility=await loadCleanupEligibility({connection,bundleFile,directory,deployedRevision,abortedRun}),{original,originalBytes}=eligibility;
 const wallet=new PublicKey(original.wallet),mint=new PublicKey(MINT),mintInfo=await connection.getAccountInfo(mint,'finalized');assert(mintInfo);
 const tokenProgram=mintInfo.owner,mintState=await getMint(connection,mint,'finalized',tokenProgram),decimals=mintState.decimals,ata=getAssociatedTokenAddressSync(mint,wallet,false,tokenProgram);
 let expectedNative=0n,genuineRaw=0n,originalSpent=0n,originalNetwork=0n;
@@ -41,7 +39,7 @@ for(const row of Object.values(original.wires)){
  if(payer===String(wallet))originalNetwork+=safe(tx.meta.fee);genuineRaw+=tokenDelta(tx);
 }
 assert(genuineRaw>0n&&originalSpent<=398000000n&&originalNetwork<=50000n);
-const binding={mint:MINT,wallet:String(wallet),funder:FUNDER,localRevision,deployedRevision,originalStateHash:hash(originalBytes),positiveBundleHash:hash(bundleBytes),genuineRaw:String(genuineRaw),tokenProgram:String(tokenProgram),decimals,originalSpentLamports:String(originalSpent),originalNetworkLamports:String(originalNetwork)};
+const binding={mint:MINT,wallet:String(wallet),funder:FUNDER,localRevision,deployedRevision,originalStateHash:hash(originalBytes),...eligibility.binding,genuineRaw:String(genuineRaw),tokenProgram:String(tokenProgram),decimals,originalSpentLamports:String(originalSpent),originalNetworkLamports:String(originalNetwork)};
 let state;try{state=validateCleanupState(JSON.parse(await readFile(statePath,'utf8')));}catch(error){if(error.code!=='ENOENT')throw error;state={version:1,...binding,actions:{}};}
 for(const [key,value] of Object.entries(binding))assert.deepEqual(state[key],value,'Cleanup immutable source identity changed.');
 async function save(){await lock.assertHeld();validateCleanupState(state);const path=statePath+'.tmp',handle=await open(path,'w',0o600);try{await handle.writeFile(JSON.stringify(state,null,2));await handle.sync();}finally{await handle.close();}await rename(path,statePath);await fenceRewardLedgerDirectory(directory);assert.deepEqual(JSON.parse(await readFile(statePath,'utf8')),state);}
@@ -54,7 +52,7 @@ async function prove(row){const [tx,statuses]=await Promise.all([connection.getT
 await journal.proveAll(prove);
 let cleanupDelta=0n;for(const row of Object.values(state.actions)){const tx=await connection.getTransaction(row.signature,{commitment:'finalized',maxSupportedTransactionVersion:1});cleanupDelta+=safe(tx.meta.postBalances[0])-safe(tx.meta.preBalances[0]);}
 assert.equal(safe(await connection.getBalance(wallet,'finalized')),expectedNative+cleanupDelta,'Unexplained native funding or debit must be reconciled first.');
-if(action==='reconcile'){await lock.release();console.log(JSON.stringify({scope:'community-cleanup',mint:MINT,actions:Object.values(state.actions).map(row=>({label:row.label,signature:row.signature,proof:row.proof}))}));process.exit(0);}
+if(action==='reconcile'){await lock.release();console.log(JSON.stringify({scope:'community-cleanup',acceptance:eligibility.acceptance,mint:MINT,actions:Object.values(state.actions).map(row=>({label:row.label,signature:row.signature,proof:row.proof}))}));process.exit(0);}
 const signer=Keypair.fromSecretKey(bs58.decode((await readFile(join(directory,'graduator.key'),'utf8')).trim()));assert(signer.publicKey.equals(wallet));
 const rawSend=connection.sendRawTransaction.bind(connection);connection.sendRawTransaction=async(wire,options)=>{await journal.beforeSend(bs58.encode(wire.subarray(1,65)),wire);await lock.assertHeld();return rawSend(wire,options);};
 function budget(nextCharge,nextFee){const rows=Object.values(state.actions);const charges=rows.reduce((sum,row)=>sum+BigInt(row.budgetChargeLamports),0n),network=rows.reduce((sum,row)=>sum+BigInt(row.networkFeeCapLamports),0n);
@@ -93,4 +91,4 @@ if(action==='sell'){
  const row=await journal.prepare('close-refund',async()=>{await lock.assertHeld();transaction.sign(signer);return {signature:bs58.encode(transaction.signature),transactionBase64:transaction.serialize().toString('base64'),wallet:String(wallet),mint:MINT,funder:FUNDER,ata:String(ata),tokenProgram:String(tokenProgram),rentLamports:verified.rentLamports,refundLamports:String(refund),budgetChargeLamports:String(fee),networkFeeCapLamports:String(fee),lastValidBlockHeight:latest.lastValidBlockHeight};});
  const sent=await connection.sendRawTransaction(Buffer.from(row.transactionBase64,'base64'),{skipPreflight:false,preflightCommitment:'confirmed',maxRetries:0});assert.equal(sent,row.signature);await finalized(row.signature);
 }
-await journal.verifyDisk();await lock.release();console.log(JSON.stringify({scope:'community-cleanup',mint:MINT,wallet:String(wallet),actions:Object.values(state.actions).map(row=>({label:row.label,signature:row.signature,proof:row.proof}))}));
+await journal.verifyDisk();await lock.release();console.log(JSON.stringify({scope:'community-cleanup',acceptance:eligibility.acceptance,mint:MINT,wallet:String(wallet),actions:Object.values(state.actions).map(row=>({label:row.label,signature:row.signature,proof:row.proof}))}));
