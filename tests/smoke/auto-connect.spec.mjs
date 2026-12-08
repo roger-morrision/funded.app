@@ -9,6 +9,9 @@ test.describe('Auto-connect dev wallet on launch page', () => {
       'Local Devnet API is unavailable; the Vite fallback is not a launch test.');
     const health = await response.json();
     test.skip(health?.launchPolicy?.cluster !== 'devnet', 'Local API is not configured for Devnet.');
+    const walletResponse = await request.get('/api/dev-wallet');
+    test.skip([403, 503].includes(walletResponse.status()), 'Local automatic development wallet is disabled or unconfigured.');
+    expect(walletResponse.ok(), 'Development wallet capability probe failed').toBeTruthy();
   });
   test('shows launch status for a connected dev wallet', async ({ page }) => {
     // Navigate to launch page with forX parameter to trigger custom policy

@@ -19,6 +19,7 @@ export function verifyBonusSnapshotRevision(record){
       cluster:snapshot.cluster||'devnet',programId:snapshot.programId,
       traderEligibility:snapshot.policy.traderEligibility||'all-wallets-v1',
       scoringBasis:snapshot.policy.scoringBasis||'lamports-v1',
+      referralScoring:snapshot.policy.referralScoring,
       eligibilityBasis:snapshot.eligibilityBasis||'collection-time-v1',now:snapshot.end});
     if(!snapshot.reconciliation){
       if(!isDeepStrictEqual(snapshot,rebuilt))throw new Error('Invalid daily snapshot.');
@@ -52,9 +53,9 @@ export function appendDailyBonusResidual(prior,next){
   if(prior.day!==next.day||prior.start!==next.start||prior.end!==next.end
     ||prior.cluster!==next.cluster||prior.programId!==next.programId
     ||!isDeepStrictEqual(prior.policy,next.policy))throw new Error('Bonus reconciliation cannot change a frozen window or policy.');
-  for(const [kind,key] of [['collections',row=>row.signature],['trades',row=>`${row.signature}:${row.logIndex}:${row.mint}`]]){
-    const current=new Map(next.evidence[kind].map(row=>[key(row),row]));
-    if(prior.evidence[kind].some(row=>!isDeepStrictEqual(current.get(key(row)),row)))
+  for(const [kind,key] of [['collections',row=>row.signature],['trades',row=>`${row.signature}:${row.logIndex}:${row.mint}`],['referralTrades',row=>row.signature]]){
+    const current=new Map((next.evidence[kind]||[]).map(row=>[key(row),row]));
+    if((prior.evidence[kind]||[]).some(row=>!isDeepStrictEqual(current.get(key(row)),row)))
       throw new Error('Reserved bonus evidence cannot be removed or modified; only additive evidence can be reconciled.');
   }
   if(isDeepStrictEqual(prior.evidence,next.evidence))throw new Error('No additive evidence exists; the prepared or paid daily bonus remains unchanged.');

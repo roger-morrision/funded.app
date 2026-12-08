@@ -1,8 +1,9 @@
 import {claimReferralReward,claimReferralRewardsBatch} from './claim-reward.js';
-import {claimAllGroups,claimAllMessage as sharedClaimAllMessage,lamportsToSol} from '../shared/claim-all-loop.js';
+import {claimAllGroups,claimAllMessage as sharedClaimAllMessage,lamportsToSol,assetAmountGroups,labelledAssetAmounts} from '../shared/claim-all-loop.js';
 import {earningsPanel,renderEarningsPanel,renderEarningsPanelNotice,claimCoinRows} from '../shared/earnings-panel.js';
 import {loadPairedClaims,pairedCoins,pairedTotals,claimAllPaired,combinedClaimMessage} from '../shared/paired-claims.js';
 import {createClaimTogether,walletClaimSigner} from '../shared/wallet-claim.js';
+import {loadTradeReferralClaims,tradeReferralSolClaims,tradeReferralPairedCoins,applyTradeReferralMetricRoles} from '../fees/trade-referrals-client.js';
 
 // Referral rewards stay in each coin's on-chain referral vault until claimed. They never
 // expire: every new fee collection adds to the unclaimed balance, and the referrer can
@@ -14,6 +15,7 @@ const add=(bucket,key,amount)=>{bucket[key]+=amount;bucket.earned+=amount;};
 export function summarizeReferralEarnings(claims=[],coins={}) {
   const total=empty(),levels={1:empty(),2:empty(),3:empty()},byCoin=new Map();
   for(const claim of claims){
+    if(claim.source==='app-trade-fee'&&claim.quoteMint!=='So11111111111111111111111111111111111111112')continue;
     const key=STATUS_KEY[claim?.status];
     if(!key||!levels[claim.level])continue;
     const amount=BigInt(claim.amountLamports||'0');
@@ -36,7 +38,8 @@ export function referralClaimGroups(claims=[]) {
   const groups=new Map();
   for(const claim of claims){
     if(claim?.status!=='claimable')continue;
-    const key=`${claim.mint}:${claim.level}`;
+    if(claim.source==='app-trade-fee'&&claim.quoteMint!=='So11111111111111111111111111111111111111112')continue;
+    const key=claim.source==='app-trade-fee'?`trade:${claim.quoteId}:${claim.level}`:`${claim.mint}:${claim.level}`;
     if(!groups.has(key))groups.set(key,{key,mint:claim.mint,level:claim.level,items:[],amountLamports:0n});
     const group=groups.get(key);group.items.push(claim);group.amountLamports+=BigInt(claim.amountLamports||'0');
   }
@@ -62,8 +65,8 @@ export async function refreshReferralClaimPanel(appState,{document=globalThis.do
   const session=appState.captureWalletSession?.();
   if(!session?.address){panel.hidden=true;panel.replaceChildren();return;}
   const load=async()=>(await appState.apiRequest(`/api/referral-claims?wallet=${encodeURIComponent(session.address)}`)).data;
-  let data,paired;
-  try{[data,paired]=await Promise.all([load(),loadPairedClaims(appState,session)]);}
+  let data,paired,trading;
+  try{[data,paired,trading]=await Promise.all([load(),loadPairedClaims(appState,session),loadTradeReferralClaims(appState,session)]);}
   catch(error){
     if(!appState.isWalletSessionCurrent?.(session))return;
     // Signed out: the creator fee panel shows the one sign-in button; this panel fills in after it.
@@ -72,13 +75,15 @@ export async function refreshReferralClaimPanel(appState,{document=globalThis.do
     return;
   }
   if(!appState.isWalletSessionCurrent?.(session)||data?.wallet!==session.address)return;
-  const summary=summarizeReferralEarnings(data.claims,data.coins);
+  const summary=summarizeReferralEarnings([...(data.claims||[]),...tradeReferralSolClaims(trading)],data.coins);
   const sol=value=>`${lamportsToSol(value)} SOL`;
   for(const coin of summary.coins)coin.detail=[1,2,3].filter(level=>coin.levels[level].earned>0n)
     .map(level=>`L${level} ${sol(coin.levels[level].earned)}`).join(' · ');
-  renderEarningsPanel(panel,{title:'Referral bonus',summary,paired:pairedCoins(paired,'referral'),claimLabel:'Claim all referral bonus',buttonId:'referral-panel-claim-all',
-    note:'Referral rewards stay in each coin’s on-chain vault, never expire and keep adding up. Claim any time.',
+  renderEarningsPanel(panel,{title:'Referral bonus',summary,paired:[...pairedCoins(paired,'referral'),...tradeReferralPairedCoins(trading)],claimLabel:'Claim all referral bonus',buttonId:'referral-panel-claim-all',
+    protectAmounts:true,
+    note:'Creator-fee and trading-fee commissions accrue in their collected asset. Unclaimed commissions remain owed; only verified payments count as claimed.',
     onClaimCoin:mint=>claim(mint),onClaim:()=>claim(null)});
+  if(trading.claims.length)applyTradeReferralMetricRoles(panel);
   async function claim(mint){
     await claimReferralsEverywhere({appState,session,mint,format:lamportsToSol,loadSol:async()=>(await load())?.claims||[]});
     await refreshReferralClaimPanel(appState,{document});
@@ -89,12 +94,34 @@ export async function refreshReferralClaimPanel(appState,{document=globalThis.do
 // The wallet approves (and pays the network fee for) every claim transaction in one step.
 export async function claimReferralsEverywhere({appState,session,mint,format,loadSol}) {
   try{
-    const together=createClaimTogether(walletClaimSigner(appState,session),2);
+    const together=createClaimTogether(walletClaimSigner(appState,session),3);
     const shared={session,mint,together,ensureSession:s=>appState.walletSignIn.ensure(s),assertCurrent:s=>appState.assertWalletSessionCurrent(s),request:(...args)=>appState.apiRequest(...args)};
-    const [outcome,tokens]=await Promise.all([claimAllReferralRewards({...shared,load:loadSol}),
-      claimAllPaired({...shared,kind:'referral',load:()=>loadPairedClaims(appState,session,{fresh:true})})]);
-    appState.showToast(combinedClaimMessage(outcome,tokens,format,'referral rewards'));
+    const trading=()=>loadTradeReferralClaims(appState,session);
+    const [outcome,tokens,tradeTokens]=await Promise.all([
+      claimAllReferralRewards({...shared,load:async()=>[...await loadSol(),...tradeReferralSolClaims(await trading())]}),
+      claimAllPaired({...shared,kind:'referral',load:()=>loadPairedClaims(appState,session,{fresh:true})}),
+      claimAllTradeReferralTokens({...shared,load:trading})]);
+    const tokenOutcome={paidCoins:tokens.paidCoins+tradeTokens.paidCoins,pending:tokens.pending+tradeTokens.pending,
+      failures:[...tokens.failures,...tradeTokens.failures],paidText:[...tokens.paidText,...tradeTokens.paidText]};
+    appState.showToast(combinedClaimMessage(outcome,tokenOutcome,format,'referral rewards'));
   }catch(error){appState.showToast(error.message||'Referral claim unavailable.');}
+}
+
+export async function claimAllTradeReferralTokens({session,load,mint=null,ensureSession,assertCurrent,request,together=null}){
+  const paid=new Map();
+  const outcome=await claimAllGroups({together,load:async()=>{
+    const data=await load();
+    return (data.claims||[]).filter(row=>row.source==='app-trade-fee'&&row.status==='claimable'
+      &&row.quoteMint!=='So11111111111111111111111111111111111111112'&&(!mint||row.mint===mint))
+      .map(claim=>({key:`${claim.quoteId}:${claim.level}`,mint:claim.mint,amountLamports:0n,claim,
+        coin:tradeReferralPairedCoins({claims:[claim]})[0]}));
+  },claimGroup:async(group,wrap)=>{
+    const proof=await claimReferralReward({session,claim:group.claim,ensureSession,assertCurrent,request:wrap?wrap(request):request});
+    if(proof.status!=='finalized')return 'pending';
+    const prior=paid.get(group.claim.quoteMint)||{amount:0n,format:group.coin.format};
+    prior.amount+=BigInt(group.claim.amountRaw);paid.set(group.claim.quoteMint,prior);return 'paid';
+  }});
+  return {...outcome,paidText:[...paid.values()].map(row=>row.format(row.amount))};
 }
 
 const cell=(tag,text,className)=>{const node=document.createElement(tag);node.textContent=text;if(className)node.className=className;return node;};
@@ -107,17 +134,18 @@ export function renderReferralEarnings(panel,summary,{format,onClaimAll,onClaimC
   const sol=value=>`${format(value.toString())} SOL`;
   panel.hidden=summary.total.earned<=0n&&!paired.length;
   if(panel.hidden)return;
-  const amounts=field=>[...(summary.total[field]>0n?[sol(summary.total[field])]:[]),...pairedTotals(paired,field)].join(' + ')||'0 SOL';
-  const head=document.createElement('div');head.className='referral-ledger-row';
-  const totals=document.createElement('div');
-  const pending=amounts('pending');
-  totals.append(cell('strong',`Total earned ${amounts('earned')}`),document.createElement('br'),
-    cell('small',`Claimed ${amounts('paid')} · Unclaimed ${amounts('claimable')}`
-      +(pending!=='0 SOL'?` · Verifying ${pending}`:'')));
+  const parts=field=>[...(summary.total[field]>0n?[sol(summary.total[field])]:[]),...pairedTotals(paired,field)];
+  const amounts=field=>parts(field).length?parts(field):['0 SOL'];
+  const head=document.createElement('div');head.className='referral-ledger-row payout-summary-row';
+  const totals=document.createElement('div');totals.className='payout-summary-totals';
+  totals.append(labelledAssetAmounts(document,'strong','Total earned',amounts('earned')),labelledAssetAmounts(document,'small','Claimed',amounts('paid')),
+    labelledAssetAmounts(document,'small','Unclaimed',amounts('claimable')));
+  if(parts('pending').length)totals.append(labelledAssetAmounts(document,'small','Verifying',parts('pending')));
   const actions=document.createElement('div');actions.className='referral-receipt-actions';
-  if(amounts('claimable')!=='0 SOL'){
-    const idle=`Claim all (${amounts('claimable')})`;
-    const button=cell('button',idle,'primary-button');button.type='button';button.id='referral-claim-all';
+  if(parts('claimable').length){
+    const button=cell('button','','primary-button payout-amount-button');button.type='button';button.id='referral-claim-all';
+    const renderButton=()=>button.replaceChildren(document.createTextNode('Claim all'),assetAmountGroups(document,parts('claimable')));
+    renderButton();
     button.addEventListener('click',async()=>{
       if(panel.dataset.claiming)return;
       panel.dataset.claiming='true';
@@ -126,18 +154,18 @@ export function renderReferralEarnings(panel,summary,{format,onClaimAll,onClaimC
       try{await onClaimAll();}finally{
         delete panel.dataset.claiming;
         for(const other of panel.querySelectorAll('button'))other.disabled=false;
-        if(button.isConnected)button.textContent=idle;
+        if(button.isConnected)renderButton();
       }
     });
     actions.append(button);
   }
   head.append(totals,actions);
-  const hint=cell('p','Rewards never expire. New fee collections keep adding to your unclaimed balance; claim any time and come back later for anything new.','field-help');
+  const hint=cell('p','Creator-fee and trading-fee commissions accrue in their collected asset. Unclaimed commissions remain owed; only verified payments count as claimed.','field-help');
   const levels=document.createElement('div');levels.className='referral-earnings-levels';
   for(const level of [1,2,3]){
     const row=summary.levels[level];if(row.earned<=0n)continue;
-    const line=document.createElement('div');line.className='referral-ledger-row';
-    line.append(cell('strong',`Level ${level}`),cell('span',`Earned ${sol(row.earned)}`),cell('small',`Unclaimed ${sol(row.claimable)}`));
+    const line=document.createElement('div');line.className='referral-ledger-row payout-coin-row';
+    line.append(cell('strong',`Level ${level}`),labelledAssetAmounts(document,'span','Earned',[sol(row.earned)]),labelledAssetAmounts(document,'small','Unclaimed',[sol(row.claimable)]));
     levels.append(line);
   }
   const coins=document.createElement('div');coins.className='referral-earnings-coins';
@@ -150,6 +178,7 @@ export function renderReferralEarnings(panel,summary,{format,onClaimAll,onClaimC
     for(const button of panel.querySelectorAll('button'))button.disabled=true;
     try{await onClaimCoin(mint);}finally{delete panel.dataset.claiming;for(const button of panel.querySelectorAll('button'))button.disabled=false;}
   });
-  coins.append(...claimCoinRows(document,{summary:{coins:[...summary.coins,...paired]},onClaimCoin:claimCoin}));
+  coins.append(...claimCoinRows(document,{summary:{coins:[...summary.coins,...paired]},protectAmounts:true,onClaimCoin:claimCoin}));
   panel.append(head,hint,cell('h4','By level'),levels,cell('h4','By coin'),coins);
+  applyTradeReferralMetricRoles(panel);
 }

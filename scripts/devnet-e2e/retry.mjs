@@ -8,7 +8,7 @@ export async function retryTransient(fn, { tries = 5, baseMs = 1_500, sleep = re
   for (let attempt = 0; attempt < tries; attempt++) {
     try { return await fn(); } catch (error) {
       last = error;
-      if (!TRANSIENT.test(String(error?.message || error)) || attempt === tries - 1) throw error;
+      if (error?.retryable === false || !TRANSIENT.test(String(error?.message || error)) || attempt === tries - 1) throw error;
       await sleep(baseMs * 2 ** attempt);
     }
   }

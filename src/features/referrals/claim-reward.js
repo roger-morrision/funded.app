@@ -4,13 +4,16 @@ export async function claimReferralReward({session,claim,ensureSession,assertCur
   assertCurrent(session);
   if(!await ensureSession(session))throw new Error('Sign in with your wallet again to claim your reward.');
   assertCurrent(session);
-  const path=`/api/tokens/${encodeURIComponent(claim.mint)}/v3-referral-payout/${encodeURIComponent(claim.collectionSignature)}/${claim.level}`;
+  const trading=claim.source==='app-trade-fee';
+  const path=trading?`/api/trade-referrals/claims/${encodeURIComponent(claim.quoteId)}/${claim.level}`
+    :`/api/tokens/${encodeURIComponent(claim.mint)}/v3-referral-payout/${encodeURIComponent(claim.collectionSignature)}/${claim.level}`;
   const result=await request(path,{method:'POST',body:{}});
   assertCurrent(session);
   const proof=result.data;
   if(!proof||proof.recipient!==session.address||proof.mint!==claim.mint
-    ||proof.collectionSignature!==claim.collectionSignature||proof.level!==claim.level
-    ||proof.amount!==String(claim.amountLamports))
+    ||proof.level!==claim.level||(trading
+      ?proof.quoteId!==claim.quoteId||proof.amountRaw!==String(claim.amountRaw)||JSON.stringify(proof.asset)!==JSON.stringify(claim.asset)||proof.quoteMint!==claim.quoteMint||proof.quoteDecimals!==claim.quoteDecimals
+      :proof.collectionSignature!==claim.collectionSignature||proof.amount!==String(claim.amountLamports)))
     throw new Error(proof?.error||'Referral claim verification is unavailable.');
   if(proof.status==='verification-pending'&&proof.signature)return proof;
   if(proof.status!=='finalized'||!proof.signature||proof.balanceDeltaVerified!==true)

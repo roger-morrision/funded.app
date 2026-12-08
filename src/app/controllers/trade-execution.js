@@ -2,7 +2,7 @@ import { refreshServiceFees, appTradeBps, appTradeRecipient } from '../../featur
 import { buyRequiredLamports, buyRequiredQuoteUnits, hasBuyQuoteBalance } from '../../../trade-spend-guard.js';
 import {ownerMintParsedAccounts} from '../../features/shared/owner-mint-accounts.js';
 import { recordFlowTiming } from '../../features/experience/flow-timing.js';
-import { estimateTradeNetworkFee } from '../../features/experience/trade-costs.js';
+import { estimateTradeNetworkFee,estimateTradeAccountCosts } from '../../features/experience/trade-costs.js';
 import { recordTradeRecovery,uncertainTrade } from '../../features/experience/trade-recovery-store.js';
 import {expiredUnlandedTrade} from '../../features/experience/trade-expiry.js';
 import {createTradeQuoteRetry} from '../../features/experience/trade-quote-retry.js';
@@ -12,6 +12,7 @@ import { TRADE_QUOTE_TTL_MS, TRADE_QUOTE_REFRESH_MS, TRADE_SIGNING_REFRESH_AFTER
 import { tradeTokenSymbol } from '../../../trade-quote-display.js';
 import { serverCoinIdentity } from '../../features/coin/server-identity.js';
 import {buildRichTradeTransaction} from '../../features/trade/lazy-trading.js';
+import {createTradeReferralQuoteProvider,recordTradeReferral} from '../../features/fees/trade-referrals-client.js';
 const offeredBuyCalls = new Set();
 // Dependencies and mutable application state are read live through appState.
 export function createTradeExecutionController(appState) {
@@ -66,6 +67,7 @@ export function createTradeExecutionController(appState) {
       const rich=mint===appState.PROTOCOL_FUNDED_MINT&&appState.APP_CLUSTER===appState.EXPLORE_CLUSTER&&!(appState.EXPLORE_CLUSTER==='mainnet-beta'&&!appState.PROTOCOL_FUNDED_SWAP_POOL);
       const builder=rich?buildRichTradeTransaction:appState.buildTradeTransaction;
       const trade = await builder({ connection: previewConnection, side, mint, user: session.provider.publicKey, amount, slippagePercent, feeOwner: appTradeRecipient(appState), feeBps: appTradeBps(appState),
+        tradeReferralQuoteProvider:createTradeReferralQuoteProvider(appState),
         ...(rich?{cluster:appState.APP_CLUSTER,poolAddress:appState.PROTOCOL_FUNDED_SWAP_POOL}:{}) });
       const expectedQuoteMint = appState.coinTradeEstimate?.mint === mint ? appState.coinTradeEstimate.quoteMint : null;
       if (expectedQuoteMint && trade.quoteMint !== expectedQuoteMint)
@@ -225,6 +227,7 @@ export function createTradeExecutionController(appState) {
           ownerMintParsedAccounts(activeConnection, session.provider.publicKey, new PublicKey(trade.quoteMint), 'confirmed'),
         ]);
         const quoteRaw = accounts.value.reduce((total, row) => total + BigInt(row.account.data.parsed.info.tokenAmount.amount), 0n);
+        if(trade.feePolicy?.tradeReferralQuote)trade.networkCostsLamports=await estimateTradeAccountCosts(activeConnection,trade);
         const spendInputs = {amount, quoteDecimals:trade.quoteDecimals, slippagePercent, feeBps:appTradeBps(appState), trade};
         if (!hasBuyQuoteBalance({quoteRaw,solLamports:sol}, spendInputs)) {
           const needed = buyRequiredQuoteUnits(spendInputs);
@@ -250,17 +253,18 @@ export function createTradeExecutionController(appState) {
       const result = await appState.submitTrade({ connection: activeConnection, provider: session.provider, side, mint, user: session.provider.publicKey, amount, slippagePercent, feeOwner: appTradeRecipient(appState), feeBps: appTradeBps(appState), preparedTrade: appState.tradePreview.trade, tokenName:shownCoin ? document.querySelector('#coin-page-title')?.textContent?.trim() : '', tokenSymbol:shownCoin ? document.querySelector('#coin-symbol')?.textContent?.trim() : '', assertWalletCurrent: () => appState.assertWalletSessionCurrent(session), onPrepared: ({signature,lastValidBlockHeight})=>{
         appState.assertWalletSessionCurrent(session);
         submittedSignature=signature;
-        const pending={signature,lastValidBlockHeight,mint,side,walletAddress:session.address,feeLamports:appState.tradePreview.trade.feeLamports,broadcastUncertain:true,progress:'signed'};
+        const pending={signature,lastValidBlockHeight,mint,side,walletAddress:session.address,feeLamports:appState.tradePreview.trade.feeLamports,
+          tradeReferralQuoteId:appState.tradePreview.trade.feePolicy?.tradeReferralQuote?.id||null,broadcastUncertain:true,progress:'signed'};
         recordTradeRecovery(pending);appState.pendingTradeVerifications.set(signature,pending);
       },onStatus: message => { if (appState.isWalletSessionCurrent(session)) appState.setTradeStatus(message); } });
       submittedSignature = result.signature;
-      const recovery = {signature:submittedSignature,lastValidBlockHeight:result.lastValidBlockHeight,broadcastUncertain:false,progress:'confirmed',mint,side,walletAddress:session.address,symbol:shownCoin ? document.querySelector('#coin-symbol')?.textContent : 'token',feeLamports:result.feeLamports};
+      const recovery = {signature:submittedSignature,lastValidBlockHeight:result.lastValidBlockHeight,broadcastUncertain:false,progress:'confirmed',mint,side,walletAddress:session.address,symbol:shownCoin ? document.querySelector('#coin-symbol')?.textContent : 'token',feeLamports:result.feeLamports,tradeReferralQuoteId:result.feePolicy?.tradeReferralQuote?.id||null};
       recordTradeRecovery(recovery); appState.pendingTradeVerifications.set(submittedSignature,recovery);
       if(appState.isWalletSessionCurrent(session))appState.setTradeReceiptStatus('Trade confirmed on Solana. Waiting for finalization, then checking token balance change and trade history.', submittedSignature);
       const finalization = await appState.waitForSignatureConfirmation(activeConnection, { signature:submittedSignature, commitment:'finalized' });
       if (finalization.value?.err) { const failure = new Error('The submitted transaction failed on-chain.'); failure.finalizedFailure = true; throw failure; }
       if (!appState.isWalletSessionCurrent(session)) return;
-      appState.pendingTradeVerifications.set(submittedSignature, { signature:submittedSignature, mint, side, walletAddress:session.address,
+      appState.pendingTradeVerifications.set(submittedSignature, { ...recovery,signature:submittedSignature, mint, side, walletAddress:session.address,
         symbol:shownCoin ? (document.querySelector('#coin-symbol')?.textContent?.trim() || 'token') : 'token', feeLamports:result.feeLamports,lastValidBlockHeight:result.lastValidBlockHeight,broadcastUncertain:false,progress:'confirmed' });
       appState.setTradeReceiptStatus(`${side === 'buy' ? 'Buy' : 'Sell'} finalized. Checking token balance change and indexed trade row.`, submittedSignature);
       await appState.verifyPendingTrade(activeConnection, submittedSignature);
@@ -270,7 +274,7 @@ export function createTradeExecutionController(appState) {
       const signature = submittedSignature || error.signature;
       if (signature) {
         const previous=appState.pendingTradeVerifications.get(signature);
-        const recovery = {signature,mint,side,walletAddress:session.address,broadcastUncertain:previous?.broadcastUncertain??true,progress:previous?.progress||'signed',lastValidBlockHeight:error.lastValidBlockHeight??previous?.lastValidBlockHeight,feeLamports:appState.tradePreview?.trade?.feeLamports ?? null,state:error.finalizedFailure ? 'failed' : 'pending'};
+        const recovery = {signature,mint,side,walletAddress:session.address,tradeReferralQuoteId:previous?.tradeReferralQuoteId||appState.tradePreview?.trade?.feePolicy?.tradeReferralQuote?.id||null,broadcastUncertain:previous?.broadcastUncertain??true,progress:previous?.progress||'signed',lastValidBlockHeight:error.lastValidBlockHeight??previous?.lastValidBlockHeight,feeLamports:appState.tradePreview?.trade?.feeLamports ?? null,state:error.finalizedFailure ? 'failed' : 'pending'};
         recordTradeRecovery(recovery); if (!error.finalizedFailure) appState.pendingTradeVerifications.set(signature,recovery); else appState.pendingTradeVerifications.delete(signature);
       }
       if (appState.isWalletSessionCurrent(session)) {
@@ -341,6 +345,12 @@ export function createTradeExecutionController(appState) {
       if(evidence.receiptVerified)void appState.apiRequest('/api/trades/finalized', {method:'POST',body:{
         signature:pending.signature,mint:pending.mint,wallet:pending.walletAddress},
         signal:AbortSignal.timeout(15000)}).catch(()=>{});
+      if(evidence.receiptVerified&&pending.tradeReferralQuoteId){
+        try{await recordTradeReferral(appState,pending);}catch{
+          appState.setTradeReceiptStatus('Trade finalized. Trading-fee referral receipt is awaiting verification; check this saved trade again.',pending.signature);
+          return;
+        }
+      }
       if (!evidence.complete) {
         const reason = !evidence.receiptVerified
           ? receipt.status==='rejected'||pending.progress==='indexing'?tradeVerificationUnavailable(pending):'Finalized token balance change is not verified yet. Check this transaction again before retrying the trade.'

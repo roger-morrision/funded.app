@@ -13,10 +13,11 @@ import { deriveAgencyPolicyV3 } from '../mint-router-v3-token.js';
 import { deriveMintAutomationV3, verifyMintAutomationV3 } from '../mint-automation-v3.js';
 import {provisionalBonusWindow} from './daily-bonus-schedule.mjs';
 import {abortableBonusReads} from './daily-bonus-read-scope.mjs';
+import {bonusReferralFields,assertReferralScoring,readBonusReferralTrades} from './daily-bonus-referrals.mjs';
 
 const compare=(a,b)=>a===b?0:a<b?-1:1;
 
-async function pairedReferrer({connection,programId,launch}) {
+export async function readPairedBonusReferrals({connection,programId,launch,referralScoring}) {
   const address=deriveMintAutomationV3(programId,launch.mint);
   const info=await connection.getAccountInfo(address,'finalized');
   if (!info) throw new Error('Paired Daily bonus needs a frozen on-chain referral upline.');
@@ -26,7 +27,8 @@ async function pairedReferrer({connection,programId,launch}) {
   if (!verifyMintAutomationV3(info,{programId,mint:launch.mint,creator:launch.creatorWallet,
     policy:deriveAgencyPolicyV3(programId,launch.mint),recipients}))
     throw new Error('Paired Daily bonus frozen recipient record differs from the mint policy.');
-  return recipients[1].equals(PublicKey.default)?null:recipients[1].toBase58();
+  const upline=recipients.slice(1).map(key=>key.equals(PublicKey.default)?null:key.toBase58());
+  return {referrer:upline[0],...bonusReferralFields(upline,launch.creatorWallet,referralScoring)};
 }
 
 async function pairedTrades({connection,launch,quoteMint,window,cluster,score,limitPages=20,
@@ -93,12 +95,13 @@ export function createDailyBonusUsdEvidenceIndex({rewardStore,store,readPrice}) 
     return scoreBonusQuoteUsd({quoteMint,cluster,amountRaw,at,signal,
       readPrice:async()=>evidence});
   };
-  return async function read({connection,state,programId,cluster='devnet',day,now,qaMints,eligibilityBasis,provisional=false,window:liveWindow,signal}) {
+  return async function read({connection,state,programId,cluster='devnet',day,now,qaMints,eligibilityBasis,provisional=false,window:liveWindow,signal,referralScoring}) {
+    assertReferralScoring(referralScoring);
     signal?.throwIfAborted();connection=abortableBonusReads(connection,signal);
     if(eligibilityBasis!=='settlement-time-v1')throw new Error('Common USD bonus ranking requires finalized settlement-time evidence.');
     const {dailyBonusWindow}=await import('./daily-bonus.mjs');
     const window=provisional?provisionalBonusWindow(day,now,liveWindow):dailyBonusWindow(day,now);
-    if(provisional){const key=`${cluster}:${programId}:${day}:${window.end}`;
+    if(provisional){const key=`${cluster}:${programId}:${day}:${window.end}:${referralScoring||'direct-v1'}`;
       if(key!==liveKey){liveKey=key;const liveState={},quotes=new Map();
         liveSession={quotes,paired:new Map(),readSol:createDailyBonusEvidenceIndex({pagesPerTick:8,transactionsPerTick:8,
           verifyQuotes:async({launches})=>{if(launches.some(row=>!quotes.get(row.mint)?.equals(NATIVE_MINT)))throw new Error('Finalized SOL quote evidence is incomplete.');},
@@ -121,7 +124,7 @@ export function createDailyBonusUsdEvidenceIndex({rewardStore,store,readPrice}) 
     // that launch's trades and settlement fees are absent from the evidence.
     if(ineligibleLaunches.length)throw new Error(`Daily bonus common USD ranking is blocked: ${ineligibleLaunches.length} launch(es) lack reviewed historical USD price evidence (${ineligibleLaunches.map(row=>row.mint).sort().join(', ')}).`);
     const solState={...state,launches:Object.fromEntries(solLaunches.map(row=>[row.mint,row]))};
-    const sol=await readSolEvidence({connection,state:solState,programId,cluster,day,now,qaMints,eligibilityBasis,provisional,window});
+    const sol=await readSolEvidence({connection,state:solState,programId,cluster,day,now,qaMints,eligibilityBasis,provisional,window,referralScoring,skipAppReferralTrades:true});
     if(sol.complete===false)return sol;
     const collections=[];
     for(const row of sol.collections)collections.push({...row,...await score({quoteMint:NATIVE_MINT,cluster,
@@ -152,7 +155,7 @@ export function createDailyBonusUsdEvidenceIndex({rewardStore,store,readPrice}) 
         &&row.blockTime>=window.start&&row.blockTime<window.end);
       // A trade-only window has no settled fee recipient to attribute. Do not
       // require a future settlement's automation record for its trader scores.
-      const referrer=windowSources.length?await pairedReferrer({connection,programId,launch}):null;
+      const attribution=windowSources.length?await readPairedBonusReferrals({connection,programId,launch,referralScoring}):{referrer:null};
       for(const source of windowSources){
         const portions=conversions.flatMap(row=>(row.allocations||[]).filter(item=>item.settlementSignature===source.signature));
         const spent=portions.reduce((sum,row)=>sum+BigInt(row.spentQuoteRaw),0n);
@@ -160,7 +163,7 @@ export function createDailyBonusUsdEvidenceIndex({rewardStore,store,readPrice}) 
           reason:'Waiting for exact paired-token Daily bonus conversion into SOL.'};
         const communityLamports=portions.reduce((sum,row)=>sum+BigInt(row.receivedLamports),0n);
         collections.push({signature:source.signature,settlementSignature:source.signature,
-          mint:launch.mint,creator:launch.creatorWallet,referrer,blockTime:source.blockTime,
+          mint:launch.mint,creator:launch.creatorWallet,...attribution,blockTime:source.blockTime,
           settlementBlockTime:source.blockTime,finalized:true,amountRaw:source.grossQuoteRaw,
           communityLamports:String(communityLamports),
           dailyBonusVersion:launch.feeDistribution?.fixedFunded?.communityRewards?.dailyBonus?.version||null,
@@ -173,6 +176,8 @@ export function createDailyBonusUsdEvidenceIndex({rewardStore,store,readPrice}) 
       trades.push(...paired.rows);
       coverage.push({mint:launch.mint,complete:true,routes:2,paired:true,settlementHistoryComplete:true});
     }
-    return {complete:true,eligibilityBasis,scoringBasis:'common-usd-v2',collections,trades,coverage};
+    const app=await readBonusReferralTrades({connection,state,cluster,window,mints:new Set(launches.map(row=>row.mint)),referralScoring,score,signal});
+    if(app.complete===false)return app;
+    return {complete:true,eligibilityBasis,scoringBasis:'common-usd-v2',collections,trades,coverage,...app};
   };
 }

@@ -5,6 +5,7 @@ import {verifySolQuotedBonusLaunch} from './daily-bonus-quote-gate.mjs';
 import {bonusWindowKey,provisionalBonusWindow} from './daily-bonus-schedule.mjs';
 import {bonusQuoteAsset} from './daily-bonus-usd-score.mjs';
 import {bonusUsdMicros} from './daily-bonus-helius-price.mjs';
+import {bonusReferralUpline,assertReferralScoring} from './daily-bonus-referrals.mjs';
 
 export function rankLiveBonus(entries){
   const totals=new Map();
@@ -66,7 +67,8 @@ export function createLiveBonusReader({connection,programId,cluster='devnet',rea
 
 // Provisional rankings share the finalized USD evidence path, with an isolated
 // current-window index. They never create snapshots, assignments or payouts.
-export function createLiveUsdBonusReader({connection,programId,cluster,readEvidence,schedule,now,maxReadMs=20_000}){
+export function createLiveUsdBonusReader({connection,programId,cluster,readEvidence,schedule,now,maxReadMs=20_000,referralScoring}){
+  assertReferralScoring(referralScoring);
   let startAt,job,lastAttempt=0,window,result,key,generation=0;
   const empty={status:'awaiting-finalized',traders:null,creators:null,referrals:null,indexedMints:0,totalMints:0,checkedAt:null};
   return function read(state,start,end){
@@ -89,22 +91,26 @@ export function createLiveUsdBonusReader({connection,programId,cluster,readEvide
         if(typeof readEvidence!=='function')throw new Error('Historical common USD ranking reader is unavailable.');
         const evidence=await Promise.race([readEvidence({connection,state,programId,cluster,day,now:now(),
           qaMints:schedule.allMints?'*':schedule.mints,eligibilityBasis:'settlement-time-v1',provisional:true,window:slice,
-          signal:task.controller.signal}),aborted]);
+          signal:task.controller.signal,referralScoring}),aborted]);
         if(capturedGeneration!==generation)return;
         if(evidence.complete===false){result={...empty,status:'indexing',reason:evidence.reason,totalMints:launches.length,
           ...(evidence.progress?{progress:evidence.progress}:{})};return;}
         const covered=new Set(evidence.coverage.filter(row=>row.complete===true).map(row=>row.mint));
+        const appCoverage=evidence.referralTradeCoverage||[];
+        if(appCoverage.some(row=>row.complete!==true||row.scope!=='app-fee-quote-receipts'))throw new Error('Incomplete app fee quote receipt coverage.');
+        const appCovered=new Set(appCoverage.map(row=>row.mint));
         const allowed=new Set(launches.map(row=>row.mint));
         if(evidence.coverage.some(row=>row.complete!==true||!allowed.has(row.mint))||launches.some(row=>!covered.has(row.mint)))
           throw new Error('Complete finalized common USD coverage is required.');
         const groups={creators:new Map(),referrals:new Map(),traders:new Map()};
-        for(const [kind,rows] of [['collections',evidence.collections],['trades',evidence.trades]]){
+        for(const [kind,rows] of [['collections',evidence.collections],['trades',evidence.trades],...(referralScoring?[['referralTrades',evidence.referralTrades||[]]]:[])]){
           const seen=new Set();
           for(const row of rows){
             const id=kind==='trades'?`${row.signature}:${row.logIndex}:${row.mint}`:row.signature;
             if(seen.has(id))throw new Error('Duplicate provisional bonus evidence.');seen.add(id);
-            const at=kind==='trades'?row.blockTime:row.settlementBlockTime,quote=bonusQuoteAsset(row.quoteMint,cluster);
-            if(!covered.has(row.mint)||row.finalized!==true||!Number.isSafeInteger(at)||at<slice.start||at>=slice.end
+            const at=kind==='collections'?row.settlementBlockTime:row.blockTime,quote=bonusQuoteAsset(row.quoteMint,cluster);
+            if(kind==='referralTrades'&&String(row.feeRaw)!==String(row.amountRaw))throw new Error('App referral score must use the verified full fee.');
+            if(!(covered.has(row.mint)||kind==='referralTrades'&&appCovered.has(row.mint))||row.finalized!==true||!Number.isSafeInteger(at)||at<slice.start||at>=slice.end
               ||row.quoteAsset!==quote.asset||row.quoteDecimals!==quote.decimals
               ||bonusUsdMicros({asset:quote.asset,amountRaw:row.amountRaw,decimals:quote.decimals,tradeTime:at,priceEvidence:row.priceEvidence,cluster})!==String(row.scoreUsdMicros))
               throw new Error('Provisional common USD score lacks finalized evidence.');
@@ -112,7 +118,11 @@ export function createLiveUsdBonusReader({connection,programId,cluster,readEvide
               if(category==='traders'&&!PublicKey.isOnCurve(new PublicKey(value).toBytes()))return;
               groups[category].set(value,(groups[category].get(value)||0n)+BigInt(row.scoreUsdMicros));};
             if(kind==='trades')add('traders',row.wallet);
-            else{add('creators',row.creator);if(row.referrer)add('referrals',row.referrer);}
+            else{
+              if(kind==='collections')add('creators',row.creator);
+              if(referralScoring){for(const recipient of bonusReferralUpline(row.referralUpline,kind==='collections'?row.creator:row.trader))if(recipient)add('referrals',recipient);}
+              else if(row.referrer)add('referrals',row.referrer);
+            }
           }
         }
         const ranks=Object.fromEntries(Object.entries(groups).map(([category,totals])=>[category,

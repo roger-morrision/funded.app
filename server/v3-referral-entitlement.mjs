@@ -1,15 +1,16 @@
 import { PublicKey } from '@solana/web3.js';
 
 // Freeze first-touch edges at the first qualified V3 fee settlement.
-export function v3ReferralUpline({ creatorWallet, attributions = {}, qualifiedAt }) {
-  if (!Number.isSafeInteger(qualifiedAt) || qualifiedAt <= 0) return [];
+export function v3ReferralUpline({ creatorWallet, attributions = {}, qualifiedAt, qualifiedAtMs }) {
+  const cutoff=qualifiedAtMs===undefined?qualifiedAt*1000:qualifiedAtMs;
+  if (!Number.isSafeInteger(cutoff) || cutoff <= 0 || qualifiedAtMs===undefined&&!Number.isSafeInteger(qualifiedAt)) return [];
   let child = new PublicKey(creatorWallet).toBase58();
   const seen = new Set([child]), upline = [];
   for (let level = 1; level <= 3; level++) {
     const row = attributions[child];
     const capturedAt = Date.parse(row?.capturedAt || '');
     if (row?.wallet !== child || row?.lock !== 'first-touch'
-      || !Number.isFinite(capturedAt) || capturedAt > qualifiedAt * 1000) break;
+      || !Number.isFinite(capturedAt) || capturedAt > cutoff) break;
     const parent = new PublicKey(row.inviterWallet).toBase58();
     if (seen.has(parent)) throw new Error('Referral graph contains a self-link or cycle.');
     seen.add(parent);

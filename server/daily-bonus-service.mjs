@@ -18,12 +18,14 @@ import {BONUS_EVIDENCE_COVERAGE_VERSION} from './daily-bonus-evidence-version.mj
 import { payDailyBonusLeaves } from './daily-bonus-payments.mjs';
 import {createLiveBonusReader,createLiveUsdBonusReader} from './daily-bonus-live.mjs';
 import { plannedRewardPayoutAt } from '../protocol-guard.js';
+import {THREE_LEVEL_REFERRAL_SCORING,assertReferralScoring} from './daily-bonus-referrals.mjs';
 
 export function createDailyBonusService({ store, rewardStore, connection, programId, authority,
   expectedProgramDataSha256, cluster, payoutEnabled = false, readEvidence, readUsdEvidence,
   chainFactory = createAutomaticRewardChain, loadFunding = loadFinalizedV3RewardFunding,
   verifyPolicy = verifyMintPolicyV3Account, now = () => Math.floor(Date.now() / 1000),
-  readPool = readBonusPool, poolTimeoutMs = 12_000, schedule = DEFAULT_BONUS_SCHEDULE, eligibilityBasis='settlement-time-v1', scoringBasis='lamports-v1' }) {
+  readPool = readBonusPool, poolTimeoutMs = 12_000, schedule = DEFAULT_BONUS_SCHEDULE, eligibilityBasis='settlement-time-v1', scoringBasis='lamports-v1',referralScoring=THREE_LEVEL_REFERRAL_SCORING }) {
+  assertReferralScoring(referralScoring);
   if(!['collection-time-v1','settlement-time-v1'].includes(eligibilityBasis))throw new Error('Unknown bonus eligibility basis.');
   if(!['lamports-v1','common-usd-v2'].includes(scoringBasis))throw new Error('Unknown bonus scoring basis.');
   assertBonusNetwork(cluster,{schedule});
@@ -36,7 +38,7 @@ export function createDailyBonusService({ store, rewardStore, connection, progra
   let poolCache, poolRead;
   const poolProofCache=new Map();
   const liveBonus=createLiveBonusReader({connection,programId,now,cluster});
-  const liveUsdBonus=createLiveUsdBonusReader({connection,programId,now,cluster,schedule,readEvidence:readUsdEvidence});
+  const liveUsdBonus=createLiveUsdBonusReader({connection,programId,now,cluster,schedule,readEvidence:readUsdEvidence,referralScoring});
   async function dashboard(options) {
     const at = now();
     const sameDay = poolCache?.day === currentBonusStart(at,schedule);
@@ -47,7 +49,7 @@ export function createDailyBonusService({ store, rewardStore, connection, progra
         let value, timer; const controller = new AbortController();
         try {
           value = await Promise.race([
-            (async () => readPool({ state:await store.read(), connection, programId, cluster, now:at, schedule, signal:controller.signal,proofCache:poolProofCache }))(),
+            (async () => readPool({ state:await store.read(), connection, programId, cluster, now:at, schedule, signal:controller.signal,proofCache:poolProofCache,referralScoring }))(),
             new Promise(resolve => { timer = setTimeout(() => {
               controller.abort(); resolve({ status:'unavailable', categoryLamports:null });
             }, poolTimeoutMs); timer.unref(); }),
@@ -64,7 +66,7 @@ export function createDailyBonusService({ store, rewardStore, connection, progra
     const liveStart=currentBonusStart(now(),schedule);
     const live=scoringBasis==='common-usd-v2'?liveUsdBonus(await store.read(),liveStart,liveStart+schedule.periodSeconds)
       :liveBonus(await store.read(),liveStart,liveStart+schedule.periodSeconds);
-    return { cluster, scoringBasis, serverTime:new Date(now() * 1000).toISOString(),
+    return { cluster, scoringBasis,referralScoring, serverTime:new Date(now() * 1000).toISOString(),
       today:{...live,day:new Date(liveStart*1000).toISOString(),provisional:true,
         creators:scoringBasis==='common-usd-v2'?live.creators:poolCache.day===liveStart?poolCache.value.liveRankings?.creators||null:null,
         referrals:scoringBasis==='common-usd-v2'?live.referrals:poolCache.day===liveStart?poolCache.value.liveRankings?.referrals||null:null},
@@ -88,9 +90,10 @@ export function createDailyBonusService({ store, rewardStore, connection, progra
       || Object.keys(prior?.payouts || {}).length || scoringBasis !== 'common-usd-v2'))
       throw new Error('Only an unused Devnet QA snapshot can be repriced.');
     const scoring=repriceUnused ? scoringBasis : prior?.snapshot.policy.scoringBasis|| (prior?'lamports-v1':scoringBasis);
+    const referrals=prior?prior.snapshot.policy.referralScoring:referralScoring;
     const reader=scoring==='common-usd-v2'?readUsdEvidence:readIndexedEvidence;
     if(!reader)throw new Error('Historical common USD ranking reader is unavailable.');
-    const evidence = await reader({ connection, state:await store.read(), programId, cluster, day, now:now(), qaMints:schedule.allMints ? '*' : schedule.mints,eligibilityBasis:basis });
+    const evidence = await reader({ connection, state:await store.read(), programId, cluster, day, now:now(), qaMints:schedule.allMints ? '*' : schedule.mints,eligibilityBasis:basis,referralScoring:referrals });
     if (evidence.complete === false) return evidence;
     const ledger = await readLedger();
     const excluded = evidence.collections
@@ -98,7 +101,7 @@ export function createDailyBonusService({ store, rewardStore, connection, progra
         prior.snapshot.sources.find(source=>source.collectionSignature===row.signature)||{collectionSignature:row.signature},ledger.dailyBonusAssignments[row.signature])))
       .map(row=>row.signature);
     const traderEligibility=prior && !repriceUnused ? (prior.snapshot.policy.traderEligibility||'all-wallets-v1') : DAILY_BONUS_POLICY.traderEligibility;
-    return { ...evidence,eligibilityBasis:basis,scoringBasis:scoring,traderEligibility, ...((excluded.length||prior?.snapshot.evidence.excludedCollectionSignatures?.length)
+    return { ...evidence,eligibilityBasis:basis,scoringBasis:scoring,traderEligibility,referralScoring:referrals, ...((excluded.length||prior?.snapshot.evidence.excludedCollectionSignatures?.length)
       ? { excludedCollectionSignatures:[...new Set([...excluded,...(prior?.snapshot.evidence.excludedCollectionSignatures||[])])] } : {}) };
   }
   async function capture(day = latestBonusDay(now(),schedule)) {

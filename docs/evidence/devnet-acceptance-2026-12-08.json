@@ -1,0 +1,66 @@
+{
+  "scope": "Devnet acceptance follow-up: current finalized receipt audits, isolated live crash recovery, current browser and integration checks",
+  "baseRevision": "c12ace2f",
+  "branch": "codex/devnet-acceptance-gaps",
+  "liveRuntime": {
+    "image": "sha256:475f51234020a6fb8ac191cb19cccab55ed0afa150b76dc58a120f739ed10efc",
+    "compose": "/opt/funded-vip-devnet/ec22c305-analytics/compose.json",
+    "servicesDeployed": false,
+    "productionWorkersFaultInjected": false,
+    "mainnetOperations": 0
+  },
+  "verified": {
+    "holderSchedules": 13,
+    "dailyBonusDay": "2026-12-07",
+    "dailyBonusPayments": 45,
+    "financialRecords": 109,
+    "unverifiedFinancialRecords": 0,
+    "pendingFinancialRecords": 0,
+    "isolatedLiveCrashProbe": {
+      "status": "verified",
+      "signature": "2EtYdu2kfB4VBfX1qbpjddadLSZuWMhumUhNLLYmrfw3ZtniekJvByFoNxsXYwXYXCBfCvcES3cbvzmV4Gmyt61Y",
+      "amountLamports": "1000000",
+      "processKilledBeforeConfirmation": true,
+      "exactMessageAndBalanceProof": true,
+      "duplicateRecoveryReadVerified": true,
+      "transactionsSubmittedDuringRecovery": 0,
+      "unusedQAFundsRefunded": true,
+      "qualification": "Isolated system-transfer submission process. Does not certify crash recovery at every production reward/buyback worker boundary."
+    }
+  },
+  "fixes": [
+    "Funding and refunds no longer retry signer operations after ambiguous submission failures.",
+    "Transient retry wrapper respects explicit non-retryable financial errors.",
+    "A confirmation timeout reconciles the original signature rather than requesting replacement signing.",
+    "RPC account deltas reject unsafe integer balances.",
+    "The bounded crash probe fsyncs signed wire bytes before broadcast; recovery never signs or submits.",
+    "Probe input/output separation rejects Windows case aliases and existing hardlink aliases before RPC access.",
+    "Development-wallet smoke tests check the wallet capability rather than assuming every Devnet deployment permits automatic wallet access."
+  ],
+  "validation": {
+    "rootRegression": { "passed": 527, "failed": 0, "skipped": 0 },
+    "sourceSize": "passed; 1880 maintained code files",
+    "syntax": "1585 files passed before final file-alias guard; changed files rechecked separately",
+    "focusedRecoveryTests": 13,
+    "browser": { "passed": 76, "skipped": 6, "failed": 0, "scope": "Current local Devnet production browser build; isolated read-only API proxy to funded.vip; desktop and mobile. Four skips require local automatic development wallets; two exercise Mainnet-only trader ranking." },
+    "productionIntegration": { "passed": 180, "skipped": 1, "failed": 0, "requiredPassed": 176, "required": 176 },
+    "independentReview": "One P1 file-alias issue reproduced with failing tests, fixed, and re-reviewed. No remaining concrete findings.",
+    "productionBrowserBuild": "passed",
+    "cssBudget": { "status": "existing-baseline-failure", "files": "139/138", "hexColors": "2686/2683", "important": "537/538", "cssFilesChangedByThisTask": 0 },
+    "cce": "CLI and graph tools unavailable; index/savings cannot run."
+  },
+  "remaining": [
+    { "flow": "x-payout", "status": "owner-in-progress", "required": "Fresh X OAuth, receiving-wallet binding, new claim plus wrong-identity/replay checks. Historical proofs and anonymous guards do not replace this journey." },
+    { "flow": "admin-operations-withdrawal", "status": "owner-step", "required": "Fresh allowlisted wallet signature, per-action emailed code and authorized bounded Devnet withdrawal; verify receipt and duplicate/destination rejection." },
+    { "flow": "production-financial-worker-crash", "status": "not-exercised", "required": "A production-code reward/buyback worker interrupted during its own pending financial attempt. Isolated transfer probe and finalized-record worker restart are narrower evidence." },
+    { "flow": "fresh-integrated-observers", "status": "partial", "required": "Holder, protocol and buyback observers retain their scoped partial status; historical finalized receipts are verified, not relabelled as new integrated executions." },
+    { "flow": "dedicated-airdrop-claims", "status": "guard-only-harness", "required": "The separate community lifecycle already passed 28/28 deliveries; this dedicated harness remains guard-only." },
+    { "flow": "full-adversarial-worker-matrix", "status": "partial", "required": "Live duplicate-event/timeout/crash injection across all production workers and pre/post-migration buyback variants remains outside the isolated transfer proof." }
+  ],
+  "evidence": [
+    "devnet-reward-receipts-2026-12-08.json",
+    "devnet-financial-receipts-2026-12-08.json",
+    "devnet-isolated-crash-recovery-2026-12-08.json"
+  ],
+  "ownerBrowser": "Existing Edge funded.vip Rewards tab discovered; repeated focus-emulation timeouts prevented agent inspection. Owner was asked to complete sign-in and wallet binding directly. No passwords, wallet approvals or email codes were requested in chat."
+}

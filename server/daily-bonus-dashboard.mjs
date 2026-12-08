@@ -8,6 +8,7 @@ import { loadFinalizedV3Settlement } from './v3-settlement-proof.mjs';
 import { DEFAULT_BONUS_SCHEDULE, currentBonusStart, bonusWindowKey } from './daily-bonus-schedule.mjs';
 import {rankLiveBonus} from './daily-bonus-live.mjs';
 import {assertSolQuotedBonusLaunches} from './daily-bonus-quote-gate.mjs';
+import {bonusReferralUpline,assertReferralScoring,readBonusReferralTrades} from './daily-bonus-referrals.mjs';
 
 const integer = value => /^(0|[1-9]\d*)$/.test(String(value)) ? BigInt(value) : null;
 const categories = POLICY.categories;
@@ -101,7 +102,8 @@ export function bonusDashboardHistory(ledger, { category = 'all', page = 1, page
 // Read only finalized indexed collections under a saved Daily bonus policy.
 // This pool is an allocation, not a vault balance or a payment promise.
 export async function readBonusPool({ state, connection, programId, now, signal, cluster='devnet', schedule = DEFAULT_BONUS_SCHEDULE, proofCache=new Map(),
-  verifyCollection = verifyV3PumpCollection, loadSettlement = loadFinalizedV3Settlement }) {
+  verifyCollection = verifyV3PumpCollection, loadSettlement = loadFinalizedV3Settlement,referralScoring }) {
+  assertReferralScoring(referralScoring);
   const start = currentBonusStart(now,schedule);
   signal?.throwIfAborted();
   await assertBonusRpc(connection,cluster,{schedule});
@@ -138,7 +140,7 @@ export async function readBonusPool({ state, connection, programId, now, signal,
     const launch = state.launches[row.mint], settled = state.v3Settlements[row.signature];
     if(!financialRecordNetwork(settled,cluster,{legacyDevnet:true}))throw new Error('Bonus settlement belongs to another network.');
     if(!/^[a-f0-9]{64}$/.test(String(row.claimId||'')))throw new Error('Bonus source claim identity is unavailable.');
-    const key=bonusHash({cluster,programId,row,settled,launch});
+    const key=bonusHash({cluster,programId,row,settled,launch,...(referralScoring?{referralScoring}:{})});
     let verified=proofCache.get(key);
     if(!verified){
       const proof = await loadSettlement({ connection, cluster, signature:settled.settlementSignature, programId,
@@ -159,10 +161,15 @@ export async function readBonusPool({ state, connection, programId, now, signal,
     }
     if(verified.blockTime<start||verified.blockTime>=start+schedule.periodSeconds||verified.blockTime>now)continue;
     creators.push([launch.creatorWallet,verified.amountLamports]);
-    if(settled.referralUpline?.[0])referrals.push([settled.referralUpline[0],verified.amountLamports]);
+    if(referralScoring){for(const recipient of bonusReferralUpline(settled.referralUpline,launch.creatorWallet))if(recipient)referrals.push([recipient,verified.amountLamports]);}
+    else if(settled.referralUpline?.[0])referrals.push([settled.referralUpline[0],verified.amountLamports]);
     const shares = splitBonusLamports(BigInt(verified.communityLamports), POLICY.categoryWeights);
     shares.forEach((value, index) => { values[index] += value; }); collections++;
   }
+  const app=await readBonusReferralTrades({connection,state,cluster,window:{start,end:Math.min(now+1,start+schedule.periodSeconds)},
+    mints:new Set(launches.map(row=>row.mint)),referralScoring,signal});
+  if(app.complete===false)return {status:'awaiting-finalized-app-fees',reason:app.reason,categoryLamports:null,liveRankings:null};
+  for(const row of app.referralTrades||[])for(const recipient of row.referralUpline)if(recipient)referrals.push([recipient,row.amountLamports]);
   return { status:'verified-indexed-settlements', day:bonusWindowKey(start,schedule),
     collections,liveRankings:{creators:rankLiveBonus(creators),referrals:rankLiveBonus(referrals)},
     categoryLamports:Object.fromEntries(categories.map((key, index) => [key, String(values[index])])) };

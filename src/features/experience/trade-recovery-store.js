@@ -4,7 +4,9 @@ const KEY = `funded.trade-recovery.${NET}.v1`;
 let memory = [];
 const unsaved=new Map(),key=row=>`${row.walletAddress}:${row.signature}`;
 const progress=value=>['signed','confirmed','indexing'].includes(value)?value:'signed';
+const quoteId=value=>typeof value==='string'&&/^[-a-zA-Z0-9_]{1,128}$/.test(value)?value:null;
 const publicRow=row=>({cluster:NET,signature:row.signature,walletAddress:row.walletAddress,mint:row.mint,side:row.side,
+  tradeReferralQuoteId:quoteId(row.tradeReferralQuoteId),
   lastValidBlockHeight:Number.isSafeInteger(row.lastValidBlockHeight)?row.lastValidBlockHeight:null,broadcastUncertain:row.broadcastUncertain!==false,
   symbol:typeof row.symbol==='string'?row.symbol.slice(0,32):'token',feeLamports:Number.isSafeInteger(row.feeLamports)&&row.feeLamports>=0?row.feeLamports:null,
   progress:progress(row.progress),state:row.state,at:row.at,updatedAt:Number.isFinite(Date.parse(row.updatedAt))?row.updatedAt:row.at});
@@ -21,6 +23,7 @@ export function recordTradeRecovery(row, storage = globalThis.localStorage) {
   if (!address(row.walletAddress) || !address(row.mint) || !signature(row.signature) || !['buy','sell'].includes(row.side)) return false;
   const prior = readTradeRecovery(storage).find(item => item.signature === row.signature && item.walletAddress === row.walletAddress);
   const next = {cluster:NET,signature:row.signature,walletAddress:row.walletAddress,mint:row.mint,side:row.side,
+    tradeReferralQuoteId:quoteId(row.tradeReferralQuoteId)||prior?.tradeReferralQuoteId||null,
     lastValidBlockHeight:Number.isSafeInteger(row.lastValidBlockHeight)?row.lastValidBlockHeight:prior?.lastValidBlockHeight??null,
     broadcastUncertain:typeof row.broadcastUncertain==='boolean'?row.broadcastUncertain:prior?.broadcastUncertain??true,
     symbol:String(row.symbol || prior?.symbol || 'token').slice(0, 32),feeLamports:Number.isSafeInteger(row.feeLamports) && row.feeLamports >= 0 ? row.feeLamports : prior?.feeLamports ?? null,

@@ -1,3 +1,18 @@
+/* Exact payout amounts wrap between assets, never within a number and unit. */
+.payout-amount-groups { display:inline-flex;flex-wrap:wrap;gap:.3em;max-width:100%;vertical-align:baseline; }
+.payout-asset-amount { display:inline-block;white-space:nowrap;overflow-wrap:normal;word-break:normal;font-family:var(--fv-font-data,monospace);font-variant-numeric:tabular-nums;font-size:max(1em,.8125rem); }
+html body #main-content :is(#referral-claim-center,#referral-claim-panel) .payout-summary-row { display:flex;flex-wrap:wrap;align-items:start;gap:var(--fv-space-3,12px); }
+html body #main-content :is(#referral-claim-center,#referral-claim-panel) .payout-summary-totals { flex:1 1 22rem;min-width:0; }
+html body #main-content :is(#referral-claim-center,#referral-claim-panel) .payout-summary-totals > strong { display:block;font:600 .875rem/1.6 var(--fv-font-data,monospace); }
+html body #main-content :is(#referral-claim-center,#referral-claim-panel) .payout-summary-totals > small { display:block;font:400 .8125rem/1.6 var(--fv-font-ui,sans-serif); }
+html body #main-content :is(#referral-claim-center,#referral-claim-panel) .payout-amount-button { display:flex;flex-wrap:wrap;justify-content:center;gap:.3em;max-width:100%;white-space:normal;min-height:44px; }
+html body #main-content :is(#referral-claim-center,#referral-claim-panel) .payout-coin-status { display:flex;flex-wrap:wrap;gap:.25em .75em; }
+@media(max-width:600px) {
+  html body #main-content :is(#referral-claim-center,#referral-claim-panel) .payout-coin-row { display:flex;flex-wrap:wrap;gap:var(--fv-space-3,12px); }
+  html body #main-content :is(#referral-claim-center,#referral-claim-panel) .payout-coin-row > div:first-child { flex-basis:100%; }
+  html body #main-content :is(#referral-claim-center,#referral-claim-panel) .payout-coin-row > .payout-amount-line { flex:1 1 12rem;min-width:0; }
+}
+
 /* Referral workspace: keep the qualification path visible and make missing data legible. */
 body.page-route-referrals .main-content > .ui-disclosure[data-workspace-route="referrals"] {
   width: 100%;

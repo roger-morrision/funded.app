@@ -28,9 +28,11 @@ export async function finalizedAdminTransfer(rpc,signature){
     ||tx.meta.preBalances[sourceIndex]-tx.meta.postBalances[sourceIndex]!==amount+(sourcePays?fee:0))return null;
   return{tx,source,destination,amount,feePayer:adminPays?destination:source};
 }
-export function createAdminWithdrawals({store,env,connection,roles,signerFor,solanaCluster='devnet',now=Date.now}){
+export function createAdminWithdrawals({store,env,connection,roles,signerFor,solanaCluster='devnet',now=Date.now,protectedSources=()=>[]}){
   const policy=createWithdrawalPolicy({store,env,now});
+  const reservedSources = new Set();
   function sourceRole(source,admin){
+    if (reservedSources.has(source)) throw error(409,'Trading-fee referral funds are reserved for earned commissions.');
     const row=roles().find(row=>row.address===source&&row.withdrawable);
     if(!row||source===admin)throw error(400,'Choose an app source different from the signed-in admin wallet.');
     return row;
@@ -102,6 +104,7 @@ export function createAdminWithdrawals({store,env,connection,roles,signerFor,sol
   const handle=async function handle(req,res,url,{session,sessionId,body,json}){
     if(!url.pathname.startsWith('/api/admin/withdrawals/'))return false;
     try{
+      for (const source of await protectedSources()) reservedSources.add(source);
       const admin=session.wallet,path=url.pathname;
       if(req.method==='GET'&&path==='/api/admin/withdrawals/requests')return await policy.handle(req,res,path,{admin,json});
       const rpc=await verifiedRpc();

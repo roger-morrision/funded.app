@@ -89,6 +89,11 @@ export function createFeeRouterService({
   }
 
   async function executeSolPayout({ recipientWallet, amountSol, onSigned }) {
+    const ledger = env.FUNDED_APP_TRADE_REFERRALS_ENABLED === 'true' || typeof store?.read !== 'function' ? null : await store.read();
+    if (env.FUNDED_APP_TRADE_REFERRALS_ENABLED === 'true' || Object.keys(ledger?.appTradeReferralReceipts || {}).length
+      || Object.keys(ledger?.appTradeReferralPayments || {}).length
+      || Object.values(ledger?.appTradeReferralQuotes || {}).some(quote => quote.upline?.length))
+      throw new Error('The referral payout wallet is reserved for app trading-fee commissions; use V3 creator-fee claims.');
     const payer = referralPayoutKeypair();
     if (!payer || (env.SOLANA_REFERRAL_PAYOUT_CONFIGURED !== 'true' && !devnetTestMode)) throw new Error('Dedicated referral payout wallet is not configured.');
     const recipient = new PublicKey(recipientWallet);

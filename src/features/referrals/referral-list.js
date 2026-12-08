@@ -14,7 +14,7 @@ const EMPTY={'signed-out':'Sign in with your wallet to see your referral list. C
 export function updateReferralList(data,state='signed-out'){latest=data;emptyState=state;render();}
 
 const lamports=value=>{try{return BigInt(String(value??'0'));}catch{return 0n;}};
-const sol=value=>{const n=Number(lamports(value))/1e9;return n?`${n<0.0001?n.toExponential(1):n.toLocaleString('en-US',{maximumFractionDigits:4})} SOL`:'0 SOL';};
+const sol=value=>{const n=lamports(value),whole=n/1000000000n,fraction=String(n%1000000000n).padStart(9,'0').replace(/0+$/,'');return `${whole}${fraction?`.${fraction}`:''} SOL`;};
 const sourceLabel=value=>{const text=String(value||'').trim();if(!text||text.toLowerCase()==='direct')return 'Direct link';return text.toLowerCase()==='x'?'X':text.charAt(0).toUpperCase()+text.slice(1);};
 const short=wallet=>`${wallet.slice(0,4)}…${wallet.slice(-4)}`;
 function joined(iso){
@@ -29,7 +29,7 @@ function summary(rows){
   const sum=key=>rows.reduce((total,row)=>total+lamports(row[key]),0n);
   const box=document.createElement('div');box.className='referral-list-summary';
   for(const [label,value,role] of [['Referrals',String(rows.length),'holders'],['Coins created',String(rows.reduce((n,row)=>n+(row.coinsCreated||0),0)),'trades'],
-    ['Fees collected',sol(sum('feesCollectedLamports')),'cap'],['Bonus earned',sol(sum('bonusPaidLamports')),'success'],['To claim',sol(sum('bonusClaimableLamports')),'volume']]){
+    ['Fees collected',sol(sum('feesCollectedLamports')),'cap'],['Verified payments',sol(sum('bonusPaidLamports')),'success'],['Commissions owed',sol(sum('bonusClaimableLamports')),'volume']]){
     const item=document.createElement('div');item.dataset.role=role;
     item.append(cell('span','',label),cell('strong','',value));box.append(item);
   }
@@ -53,7 +53,7 @@ function render(){
   root.append(summary(rows));
   const wrap=document.createElement('div');wrap.className='referral-list-scroll';
   const table=document.createElement('table');table.className='referral-list-table';
-  table.innerHTML='<thead><tr><th scope="col">Wallet</th><th scope="col">Invited by</th><th scope="col">Joined</th><th scope="col">Link source</th><th scope="col" class="numeric">Coins created</th><th scope="col" class="numeric">24h volume</th><th scope="col" class="numeric">Fees collected</th><th scope="col" class="numeric">Bonus earned</th><th scope="col" class="numeric">To claim</th><th scope="col">Status</th></tr></thead>';
+  table.innerHTML='<thead><tr><th scope="col">Wallet</th><th scope="col">Invited by</th><th scope="col">Joined</th><th scope="col">Link source</th><th scope="col" class="numeric">Coins created</th><th scope="col" class="numeric">24h volume</th><th scope="col" class="numeric">Fees collected</th><th scope="col" class="numeric">Verified payments</th><th scope="col" class="numeric">Commissions owed</th><th scope="col">Status</th></tr></thead>';
   const body=document.createElement('tbody');
   for(const row of rows){
     const tr=document.createElement('tr');tr.className='referral-list-row';

@@ -3,6 +3,7 @@ import bs58 from 'bs58';
 import { PublicKey } from '@solana/web3.js';
 import { bonusHash } from './daily-bonus.mjs';
 import {financialRecordNetwork} from './financial-network.mjs';
+import {bonusReferralFields,assertReferralScoring} from './daily-bonus-referrals.mjs';
 
 const discriminators=['settle_mint_v3','recover_qa_settlement_v3','settle_agency_mint_v3',
   'settle_mint_v3_auto','settle_agency_mint_v3_auto']
@@ -30,7 +31,8 @@ export function dailyBonusSettlementReferences(transaction,{programId,mint,polic
 }
 
 export async function finalizedBonusSettlementSources({job,state,byMint,programId,connection,
-  verifyCollection,loadSettlement,remainingReads,cluster='devnet'}){
+  verifyCollection,loadSettlement,remainingReads,cluster='devnet',referralScoring}){
+  assertReferralScoring(referralScoring);
   const collections=[];let reads=0;
   for(const reference of Object.values(job.settlements||{})){
     const matches=Object.entries(state.v3Settlements||{}).filter(([,value])=>
@@ -46,7 +48,7 @@ export async function finalizedBonusSettlementSources({job,state,byMint,programI
       ||!financialRecordNetwork(settled,cluster,{legacyDevnet:true})
       ||settled.collectionSignature!==source||!Array.isArray(settled.referralUpline))
       throw new Error('Indexed bonus settlement conflicts with its recorded source.');
-    const fingerprint=bonusHash({reference,recorded,settled});
+    const fingerprint=bonusHash({reference,recorded,settled,...(referralScoring?{referralScoring}:{})});
     let proved=job.verifiedCollections[source];
     if(proved?.fingerprint!==fingerprint){
       if(remainingReads-reads<2)return {complete:false,reason:'Verifying finalized settlement-time bonus coverage.',reads};
@@ -70,6 +72,7 @@ export async function finalizedBonusSettlementSources({job,state,byMint,programI
       proved=job.verifiedCollections[source]={fingerprint,value:{mint:reference.mint,signature:source,
         blockTime:tx.blockTime,slot:tx.slot,settlementSignature:reference.signature,
         settlementBlockTime:reference.blockTime,settlementSlot:reference.slot,creator:launch.creatorWallet,referrer,
+        ...bonusReferralFields(settled.referralUpline,launch.creatorWallet,referralScoring),
         amountLamports:reference.amountLamports,claimId:reference.claimId,finalized:true,
         communityLamports:String(proof.categoryLamports[5]),
         dailyBonusVersion:launch.feeDistribution?.fixedFunded?.communityRewards?.dailyBonus?.version||null}};

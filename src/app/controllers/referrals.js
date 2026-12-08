@@ -7,6 +7,8 @@ import {claimReferralReward} from '../../features/referrals/claim-reward.js';
 import {claimReferralsEverywhere, renderReferralEarnings, summarizeReferralEarnings} from '../../features/referrals/claim-all.js';
 import {loadPairedClaims, pairedCoins} from '../../features/shared/paired-claims.js';
 import {walletPayingRequest} from '../../features/shared/wallet-claim.js';
+import {loadTradeReferralClaims,tradeReferralSolClaims,tradeReferralPairedCoins} from '../../features/fees/trade-referrals-client.js';
+import {formatUnits} from '../../features/shared/paired-claims.js';
 import { readReferralAttribution, writeReferralAttribution, clearReferralAttribution } from '../../features/referrals/attribution-storage.js';
 // Dependencies and mutable application state are read live through appState.
 export function createReferralsController(appState) {
@@ -262,9 +264,10 @@ function updateReferralStatus(state){
     try { await appState.syncServerReferralState({ register:false, interactive:false }); }
     catch { attributionUnavailable = true; }
     if (!appState.isWalletSessionCurrent(session)) return;
-    const [result, dashboardResult] = await Promise.all([
+    const [result, dashboardResult,tradingResult] = await Promise.all([
       appState.apiRequest(`/api/referral-claims?wallet=${encodeURIComponent(walletAddress)}`).catch(() => ({ available: false })),
       appState.apiRequest(`/api/referrals/dashboard?wallet=${encodeURIComponent(walletAddress)}`).catch(() => ({ available: false })),
+      loadTradeReferralClaims(appState,session).catch(()=>null),
     ]);
     if (!appState.isWalletSessionCurrent(session)) return;
     appState.renderShareInsights(dashboardResult);
@@ -281,32 +284,43 @@ function updateReferralStatus(state){
     if (dashboardResult.available) { const active = document.querySelector('#referral-active-creators'); if (active) active.textContent = String(dashboardResult.data.qualifiedCreators ?? '—'); const conversion = document.querySelector('#referral-conversion-rate'); if (conversion) conversion.textContent = dashboardResult.data.conversionRate == null ? '—' : `${dashboardResult.data.conversionRate}%`; }
     const history = result.available ? readReferralHistory(result.data?.claims) : null;
     if (!history) { clearReferralMetrics({ network:false }); updateReferralStatus('unavailable'); appState.renderReferralClaimPrompt('Referral payout history unavailable', 'We cannot verify payout receipts right now. Try again later.'); appState.renderReferralLedgerEmpty('Receipts unavailable', 'Payout receipts could not be loaded. Try again later.'); return; }
-    const claims = history.claims;
-    updateReferralStatus(claims.length ? 'recorded' : 'ready');
-    const paidLamports = history.paidLamports;
+    const claims = [...history.claims,...tradeReferralSolClaims(tradingResult)];
+    updateReferralStatus(claims.length||tradingResult?.claims?.length ? 'recorded' : 'ready');
+    const paidLamports = history.paidLamports+tradeReferralSolClaims(tradingResult).filter(row=>row.status==='paid').reduce((sum,row)=>sum+BigInt(row.amountRaw),0n);
     const paidNode = document.querySelector('#referral-paid-total'); if (paidNode) paidNode.textContent = `${formatReferralLamports(paidLamports)} SOL`;
     const ledger = document.querySelector('#referral-ledger-list');
-    if (ledger) { ledger.hidden = false; ledger.replaceChildren(); if (!claims.length) appState.renderReferralLedgerEmpty('No payouts yet', 'Your referral payouts show up here once they are sent, each with a Solana receipt.'); }
+    if (ledger) { ledger.hidden = false; ledger.replaceChildren(); if (!claims.length&&!tradingResult?.claims?.length) appState.renderReferralLedgerEmpty('No payouts yet', 'Your referral payouts show up here once they are sent, each with a Solana receipt.'); }
     let panel = document.querySelector('#referral-claim-center');
     if (!panel) { panel = document.createElement('div'); panel.id = 'referral-claim-center'; panel.className = 'referral-dashboard'; panel.setAttribute('aria-live', 'polite'); dashboard.querySelector('.referral-kpi-grid')?.after(panel); }
     panel.replaceChildren(); panel.hidden = true;
     const note = document.querySelector('#referral-history-note');
-    if (note) note.textContent = 'Rewards stay in each coin’s on-chain referral vault and never expire. Every new fee collection adds to your unclaimed balance: claim any time, daily, weekly or monthly, and come back later for anything new. Only paid receipts count toward received totals. Daily referrer bonuses are automatic.';
+    if (note) note.textContent = 'Creator-fee and trading-fee commissions accrue in their collected asset. Unclaimed commissions remain owed; only verified payments count toward received totals. Daily referrer bonuses are automatic.'+(tradingResult===null?' Trading-fee commissions are unavailable; shown totals cover creator fees only.':'');
     document.querySelector('#referral-expiry-banner')?.remove();
     // Claim one coin (mint) or every coin (null), SOL and pair-token coins alike.
     const claimReferrals = async mint => {
       await claimReferralsEverywhere({ appState, session, mint, format:formatReferralLamports, loadSol:async () => readReferralHistory((await appState.apiRequest(`/api/referral-claims?wallet=${encodeURIComponent(walletAddress)}`)).data?.claims)?.claims || [] });
       await refreshReferralClaims();
     };
-    const paired = pairedCoins(await loadPairedClaims(appState, session), 'referral');
+    const paired = [...pairedCoins(await loadPairedClaims(appState, session), 'referral'),...tradeReferralPairedCoins(tradingResult)];
     if (!appState.isWalletSessionCurrent?.(session)) return;
     renderReferralEarnings(panel, summarizeReferralEarnings(claims, result.data?.coins), { format:formatReferralLamports, paired, onClaimAll:() => claimReferrals(null), onClaimCoin:claimReferrals });
-    for (const claim of claims.slice().reverse()) {
+    const tokenTradeClaims=(tradingResult?.claims||[]).filter(row=>row.quoteMint!=='So11111111111111111111111111111111111111112');
+    for (const claim of [...claims,...tokenTradeClaims].reverse()) {
       const row = document.createElement('div'); row.className = 'referral-ledger-row';
       const label = document.createElement('div'), level = document.createElement('strong'), status = document.createElement('small');
       const coin = result.data?.coins?.[claim.mint];
-      level.textContent = `${coin?.symbol ? `$${coin.symbol} · ` : ''}Level ${claim.level}`; status.textContent = referralClaimStatusLabel(claim.status); label.append(level, status);
-      const amount = document.createElement('b'); amount.textContent = `${formatReferralLamports(claim.amountLamports || '0')} ${claim.asset}`;
+      level.textContent = `${coin?.symbol ? `$${coin.symbol} · ` : ''}${claim.source==='app-trade-fee'?'Trading fee · ':''}Level ${claim.level}`; status.textContent = referralClaimStatusLabel(claim.status); label.append(level, status);
+      const asset=typeof claim.asset==='string'?claim.asset:claim.asset?.symbol||claim.quoteMint;
+      const amount = document.createElement('b'); amount.textContent = claim.source==='app-trade-fee'
+        ?`${formatUnits(claim.amountRaw,claim.quoteDecimals)} ${asset===claim.quoteMint?`${asset.slice(0,4)}…${asset.slice(-4)}`:asset}`
+        :`${formatReferralLamports(claim.amountLamports || '0')} ${claim.asset}`;
+      if(claim.source==='app-trade-fee'){
+        amount.title=`Collected asset: ${claim.quoteMint}`;
+        amount.dataset.tradeReferralAmount='';
+        amount.dataset.metricValue='';
+        amount.style.color='var(--calm-headline)';
+        amount.style.setProperty('--metric-neutral-color','var(--calm-headline)');
+      }
       const actions = document.createElement('div'); actions.className = 'referral-receipt-actions'; row.append(label, amount, actions);
       if(['claimable','verification-pending'].includes(claim.status)){
         const button=document.createElement('button');button.type='button';button.className='primary-button';
@@ -328,7 +342,7 @@ function updateReferralStatus(state){
         const proof = document.createElement('a'); proof.textContent = 'Transaction ↗'; proof.title = claim.payoutSignature;
         proof.href = appState.exploreExplorer(`tx/${encodeURIComponent(claim.payoutSignature)}`);
         proof.target = '_blank'; proof.rel = 'noopener noreferrer'; actions.append(proof);
-        if (BigInt(claim.amountLamports) > 0n) {
+        if (claim.source!=='app-trade-fee'&&BigInt(claim.amountLamports) > 0n) {
           const sharePaid = document.createElement('button'); sharePaid.type = 'button'; sharePaid.className = 'secondary-button'; sharePaid.textContent = 'Share receipt';
           sharePaid.addEventListener('click', async () => {
             sharePaid.disabled = true;

@@ -3,6 +3,8 @@ import { assertTradeLimits } from '../experience/trade-preferences.js';
 import { recordTradeRecovery } from '../experience/trade-recovery-store.js';
 import { buyRequiredQuoteUnits, hasBuyQuoteBalance } from '../../../trade-spend-guard.js';
 import { ownerMintParsedAccounts } from '../shared/owner-mint-accounts.js';
+import {createTradeReferralQuoteProvider,recordTradeReferral} from '../fees/trade-referrals-client.js';
+import {estimateTradeAccountCosts} from '../experience/trade-costs.js';
 const WSOL = 'So11111111111111111111111111111111111111112';
 
 // Quick buy from a token card: builds the same route as the trade panel (direct
@@ -31,14 +33,15 @@ export async function quickBuy(app, { mint, amountSol, symbol = '', dexId = '', 
     const slippagePercent = 1;
     assertTradeLimits({ slippagePercent });
     const common = { connection, provider: session.provider, side: 'buy', mint, user: session.provider.publicKey, amount: String(amountSol), slippagePercent,
-      feeOwner: appTradeRecipient(app), feeBps: appTradeBps(app) };
+      feeOwner: appTradeRecipient(app), feeBps: appTradeBps(app),tradeReferralQuoteProvider:createTradeReferralQuoteProvider(app) };
     const trade = await lazy.buildTradeTransaction(common);
     const balance = await connection.getBalance(session.provider.publicKey, 'confirmed');
     if (trade.quoteMint && trade.quoteMint !== WSOL) {
       const { PublicKey } = await app.getSolana();
       const accounts = await ownerMintParsedAccounts(connection, session.provider.publicKey, new PublicKey(trade.quoteMint), 'confirmed');
       const quoteRaw = accounts.value.reduce((total, row) => total + BigInt(row.account.data.parsed.info.tokenAmount.amount), 0n);
-      const spendInputs = { amount: String(amountSol), quoteDecimals: trade.quoteDecimals, slippagePercent, feeBps: appTradeBps(app), trade };
+      if(trade.feePolicy?.tradeReferralQuote)trade.networkCostsLamports=await estimateTradeAccountCosts(connection,trade);
+      const spendInputs = { amount: Number(amountSol), quoteDecimals: trade.quoteDecimals, slippagePercent, feeBps: appTradeBps(app), trade };
       if (!hasBuyQuoteBalance({ quoteRaw, solLamports: balance }, spendInputs)) {
         const needed = buyRequiredQuoteUnits(spendInputs);
         throw new Error(`Insufficient ${trade.quoteSymbol}: this buy needs up to ${needed == null ? '—' : (Number(needed) / 10 ** trade.quoteDecimals).toFixed(trade.quoteDecimals)} ${trade.quoteSymbol} plus SOL for network/account costs.`);
@@ -52,11 +55,22 @@ export async function quickBuy(app, { mint, amountSol, symbol = '', dexId = '', 
     const result = await lazy.submitTrade({ ...common, preparedTrade: trade, tokenSymbol: symbol, tokenName: '',
       assertWalletCurrent: () => app.assertWalletSessionCurrent?.(session),
       onPrepared: ({ signature, lastValidBlockHeight }) => {
-        pending = { signature, lastValidBlockHeight, mint, side: 'buy', walletAddress: session.address, feeLamports: trade.feeLamports, broadcastUncertain: true, progress: 'signed' };
+        pending = { signature, lastValidBlockHeight, mint, side: 'buy', walletAddress: session.address, feeLamports: trade.feeLamports,
+          tradeReferralQuoteId:trade.feePolicy?.tradeReferralQuote?.id||null,broadcastUncertain: true, progress: 'signed' };
         recordTradeRecovery(pending);
       },
       onStatus: () => {} });
-    if (pending) recordTradeRecovery({ ...pending, state: 'verified', broadcastUncertain: false });
+    if(pending?.tradeReferralQuoteId){
+      recordTradeRecovery({...pending,broadcastUncertain:false,progress:'confirmed'});
+      app.pendingTradeVerifications?.set(pending.signature,{...pending,broadcastUncertain:false,progress:'confirmed'});
+      void (async()=>{try{
+        const finalized=await app.waitForSignatureConfirmation(connection,{signature:pending.signature,commitment:'finalized'});
+        if(finalized.value?.err)return;
+        await recordTradeReferral(app,pending);
+        recordTradeRecovery({...pending,state:'verified',broadcastUncertain:false});
+        app.pendingTradeVerifications?.delete(pending.signature);
+      }catch{/* The saved quote identity is retried by trade recovery. */}})();
+    }else if (pending) recordTradeRecovery({ ...pending, state: 'verified', broadcastUncertain: false });
     app.showToast?.(`Bought ${ticker} with ${amountSol} ${trade.quoteSymbol || 'SOL'}. Confirmed on Solana.`);
     void app.refreshWalletInfo?.(); void app.refreshPortfolioHoldings?.();
     // Offer a call right after a confirmed buy, as on the token page.

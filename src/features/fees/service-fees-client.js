@@ -1,6 +1,7 @@
 import { apiRequest } from '../../../client.js';
 import { currentServiceFees, setCurrentServiceFees, serviceFeeSol, validateServiceFees } from '../../../service-fees.js';
 import { setListingPriceUsd } from '../../../listing-policy.js';
+import {validateTradeReferralConfig} from './trade-referrals-client.js';
 
 let verifiedLaunchFeeLamports = null;
 let latestFeeRequest = 0;
@@ -17,6 +18,7 @@ export async function refreshServiceFees(appState = null) {
       || !Number.isSafeInteger(data.revision) || data.revision < 0 || typeof data.recipient !== 'string'
       || typeof data.tradeRecipient !== 'string') throw new Error('Current app service fees are unavailable. Refresh before signing.');
     validateServiceFees(data.policy);
+    validateTradeReferralConfig(data.tradeReferrals,cluster);
   } catch (error) {
     if (request === latestFeeRequest) {
       verifiedLaunchFeeLamports = null;

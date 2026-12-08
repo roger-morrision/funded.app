@@ -8,7 +8,7 @@ import { launchTierAmounts } from '../../launch-tier-quote.js';
 // Dispatch after shared authorization and rate checks; preserve caller route order.
 export function createLaunchQuoteRoutes({
   store, body, clientKey, currentLaunchTierPricing, fundedTokenMint, id,
-  respond,getPrimaryRich,
+  respond,getPrimaryRich,tradeReferralConfiguration,
   env = process.env,
   solanaCluster = String(env.VITE_SOLANA_CLUSTER || env.SOLANA_CLUSTER || 'devnet').trim(),
 }) {
@@ -25,7 +25,8 @@ export function createLaunchQuoteRoutes({
       if (!['devnet','mainnet-beta'].includes(solanaCluster)) return json(res,503,{error:'Service fees are unavailable for this network.'});
       const fees = await readServiceFees(store);
       return json(res,200,{ ...fees, cluster:solanaCluster, recipient:serviceFeeRecipient(env),
-        tradeRecipient:new PublicKey(env.FUNDED_TRADE_FEE_OWNER).toBase58() });
+        tradeRecipient:new PublicKey(env.FUNDED_TRADE_FEE_OWNER).toBase58(),
+        ...(tradeReferralConfiguration?{tradeReferrals:await tradeReferralConfiguration()}: {}) });
     }
     if (req.method === 'POST' && url.pathname === '/api/launch-service-quote') {
       if (!allowedAuthOrigin(req,env.CORS_ORIGIN)) return json(res,403,{error:'Request the launch fee quote from richpad.fun.'});

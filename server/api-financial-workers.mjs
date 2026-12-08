@@ -29,6 +29,7 @@ export function startApiFinancialWorkers({env=process.env,startCommunity,startHo
 }
 
 export function startApiFinancialWorkerServices(context) {
+  context.appTradeReferrals?.start();
   const privateRecovery=selectMainnetTokenConversionRecovery(context);
   // Outflow alerts watch treasuries on every network, including Mainnet.
   try{startOutflowAlerts(context);}catch{console.error(JSON.stringify({event:'outflow_alerts_start_failed'}));}

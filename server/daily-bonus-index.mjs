@@ -13,6 +13,7 @@ import {deriveAgencyPolicyV3} from '../agency-mint-router-v3.js';
 import {BONUS_EVIDENCE_COVERAGE_VERSION} from './daily-bonus-evidence-version.mjs';
 import {assertSolQuotedBonusLaunches} from './daily-bonus-quote-gate.mjs';
 import {provisionalBonusWindow} from './daily-bonus-schedule.mjs';
+import {bonusReferralFields,assertReferralScoring,readBonusReferralTrades} from './daily-bonus-referrals.mjs';
 
 const signature = /^[1-9A-HJ-NP-Za-km-z]{64,88}$/;
 const launchFingerprint = row => bonusHash({ mint:row.mint, creator:row.creatorWallet,
@@ -24,7 +25,8 @@ export function createDailyBonusEvidenceIndex({ rewardStore, pageSize = 100,
   loadSettlement = loadFinalizedV3Settlement, decodeTrade = dailyBonusTradeRows, completeReceipt,
   verifyQuotes=assertSolQuotedBonusLaunches }) {
   const running = new Map();
-  async function read({ connection, state, programId, day, now, qaMints, cluster='devnet', eligibilityBasis='collection-time-v1', provisional=false, window:liveWindow }) {
+  async function read({ connection, state, programId, day, now, qaMints, cluster='devnet', eligibilityBasis='collection-time-v1', provisional=false, window:liveWindow,referralScoring,skipAppReferralTrades=false }) {
+    assertReferralScoring(referralScoring);
     if(!['collection-time-v1','settlement-time-v1'].includes(eligibilityBasis))throw new Error('Unknown bonus eligibility basis.');
     const settlementTime=eligibilityBasis==='settlement-time-v1',indexBucket=settlementTime?'dailyBonusSettlementIndexes':'dailyBonusIndexes';
     const window = provisional ? provisionalBonusWindow(day,now,liveWindow) : dailyBonusWindow(day, now);
@@ -55,6 +57,11 @@ export function createDailyBonusEvidenceIndex({ rewardStore, pageSize = 100,
       .sort((a,b) => a.mint.localeCompare(b.mint));
     await verifyQuotes({ connection, launches });
     const byMint = new Map(launches.map(row => [row.mint,row]));
+    const finish=async evidence=>{
+      if(skipAppReferralTrades)return evidence;
+      const app=await readBonusReferralTrades({connection,state,cluster,window,mints:new Set(byMint.keys()),referralScoring});
+      return app.complete===false?app:{...evidence,...app};
+    };
     for (const mint of Object.keys(job.mints)) if (!byMint.has(mint))
       throw new Error('An indexed daily bonus launch disappeared; reconcile its evidence.');
     for (const launch of launches) {
@@ -158,11 +165,11 @@ export function createDailyBonusEvidenceIndex({ rewardStore, pageSize = 100,
       await persist(); return { complete:false, day, reason:'Indexing finalized history.', progress };
     }
     if(settlementTime){
-      const result=await finalizedBonusSettlementSources({job,state,byMint,programId,connection,cluster,verifyCollection,loadSettlement,remainingReads:transactionsPerTick-transactions});
+      const result=await finalizedBonusSettlementSources({job,state,byMint,programId,connection,cluster,verifyCollection,loadSettlement,remainingReads:transactionsPerTick-transactions,referralScoring});
       await persist();
       if(!result.complete)return {complete:false,day,reason:result.reason,progress};
-      return {complete:true,eligibilityBasis,collections:result.collections,trades:Object.values(job.trades),
-        coverage:launches.map(row=>({mint:row.mint,complete:true,routes:2,settlementHistoryComplete:true}))};
+      return finish({complete:true,eligibilityBasis,collections:result.collections,trades:Object.values(job.trades),
+        coverage:launches.map(row=>({mint:row.mint,complete:true,routes:2,settlementHistoryComplete:true}))});
     }
     const collections = [];
     let waiting = null;
@@ -176,7 +183,7 @@ export function createDailyBonusEvidenceIndex({ rewardStore, pageSize = 100,
         || recorded.claimId !== row.claimId || settled.mint !== row.mint || settled.collectionSignature !== row.signature
         || !Array.isArray(settled.referralUpline))
         throw new Error('Indexed daily bonus collection conflicts with its recorded attribution.');
-      const fingerprint = bonusHash({ row, settled });
+      const fingerprint = bonusHash({ row, settled,...(referralScoring?{referralScoring}:{}) });
       let proved = job.verifiedCollections[row.signature];
       if (proved?.fingerprint !== fingerprint) {
         if (transactions >= transactionsPerTick) { waiting = 'Verifying finalized settlement coverage.'; break; }
@@ -189,6 +196,7 @@ export function createDailyBonusEvidenceIndex({ rewardStore, pageSize = 100,
         if (referrer === launch.creatorWallet) throw new Error('Daily bonus self-referral is invalid.');
         proved = job.verifiedCollections[row.signature] = { fingerprint, value:{ ...row,
           settlementSignature:settled.settlementSignature, creator:launch.creatorWallet, referrer,
+          ...bonusReferralFields(settled.referralUpline,launch.creatorWallet,referralScoring),
           finalized:true, communityLamports:String(proof.categoryLamports[5]),
           dailyBonusVersion:launch.feeDistribution?.fixedFunded?.communityRewards?.dailyBonus?.version || null } };
       }
@@ -196,11 +204,11 @@ export function createDailyBonusEvidenceIndex({ rewardStore, pageSize = 100,
     }
     await persist();
     if (waiting) return { complete:false, day, reason:waiting, progress };
-    return { complete:true, collections, trades:Object.values(job.trades),
-      coverage:launches.map(row => ({ mint:row.mint, complete:true, routes:2, collectionHistoryComplete:true })) };
+    return finish({ complete:true, collections, trades:Object.values(job.trades),
+      coverage:launches.map(row => ({ mint:row.mint, complete:true, routes:2, collectionHistoryComplete:true })) });
   }
   return args => {
-    const id = `${args.cluster||'devnet'}:${args.programId}:${args.day}:${args.eligibilityBasis||'collection-time-v1'}`;
+    const id = `${args.cluster||'devnet'}:${args.programId}:${args.day}:${args.eligibilityBasis||'collection-time-v1'}:${args.referralScoring||'direct-v1'}:${Boolean(args.skipAppReferralTrades)}`;
     if (!running.has(id)) running.set(id, read(args).finally(() => running.delete(id)));
     return running.get(id);
   };

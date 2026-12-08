@@ -1,7 +1,7 @@
 import BN from 'bn.js';
 import { OnlinePumpSdk, PUMP_SDK, getBuyTokenAmountFromSolAmount, getSellSolAmountFromTokenAmount } from '@pump-fun/pump-sdk';
 import { OnlinePumpAmmSdk, PUMP_AMM_PROGRAM_ID, PUMP_AMM_SDK, buyQuoteInput, canonicalPumpPoolPda, poolPda, sellBaseInput } from '@pump-fun/pump-swap-sdk';
-import { PublicKey, SystemProgram, Transaction } from '@solana/web3.js';
+import { PublicKey, SystemProgram, Transaction, TransactionInstruction } from '@solana/web3.js';
 import { NATIVE_MINT, TOKEN_2022_PROGRAM_ID, TOKEN_PROGRAM_ID, getAssociatedTokenAddressSync, createAssociatedTokenAccountIdempotentInstruction, createTransferCheckedInstruction } from '@solana/spl-token';
 import bs58 from 'bs58';
 import {inspectPhantomTradeTransaction} from './phantom-mobile-crypto.js';
@@ -50,19 +50,36 @@ function requireMint(mint) {
 const quoteSymbolForMint = mint => ['4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU', 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v'].includes(mint.toBase58())
   ? 'USDC' : mint.equals(NATIVE_MINT) ? 'SOL' : `${mint.toBase58().slice(0, 4)}…`;
 
-function appendTradeAppFee(instructions, { userKey, feePolicy, quoteMint, quoteTokenProgram, quoteDecimals, gross }) {
+export async function appendTradeAppFee(instructions, { userKey, mint, side, feePolicy, quoteMint, quoteTokenProgram, quoteDecimals, gross, poolAddress = null, tradeReferralQuoteProvider = null }) {
   const feeLamports = calculateTradeFee(gross, feePolicy);
-  if (quoteMint.equals(NATIVE_MINT)) {
-    instructions.push(SystemProgram.transfer({ fromPubkey:userKey, toPubkey:new PublicKey(feePolicy.feeOwner), lamports:feeLamports }));
-  } else {
-    const owner = new PublicKey(feePolicy.feeOwner);
+  let destinations=[{recipient:feePolicy.feeOwner,amountRaw:String(feeLamports)}];
+  if(tradeReferralQuoteProvider){
+    const quote=await tradeReferralQuoteProvider({trader:userKey.toBase58(),mint:mint.toBase58(),side,quoteMint:quoteMint.toBase58(),quoteDecimals,
+      quoteAmountRaw:gross.toString(),feeRaw:String(feeLamports),...(poolAddress?{poolAddress}:{})});
+    if(!quote||quote.trader!==userKey.toBase58()||quote.mint!==mint.toBase58()||quote.side!==side||quote.quoteMint!==quoteMint.toBase58()
+      ||quote.quoteDecimals!==quoteDecimals||quote.feeRaw!==String(feeLamports)||quote.treasury!==feePolicy.feeOwner
+      ||!/^(0|[1-9]\d*)$/.test(quote.treasuryRaw)||!/^(0|[1-9]\d*)$/.test(quote.referralRaw)
+      ||BigInt(quote.treasuryRaw)+BigInt(quote.referralRaw)!==BigInt(feeLamports)||Date.parse(quote.expiresAt)<=Date.now())
+      throw new Error('Trading-fee referral quote does not match this trade.');
+    feePolicy.tradeReferralQuote=quote;
+    destinations=[{recipient:quote.treasury,amountRaw:quote.treasuryRaw},{recipient:quote.referralVault,amountRaw:quote.referralRaw}];
+  }
+  for(const destination of destinations){
+    if(BigInt(destination.amountRaw)===0n)continue;
+    const owner = new PublicKey(destination.recipient);
+    if (quoteMint.equals(NATIVE_MINT)) {
+      instructions.push(SystemProgram.transfer({ fromPubkey:userKey, toPubkey:owner, lamports:BigInt(destination.amountRaw) }));
+      continue;
+    }
     const source = getAssociatedTokenAddressSync(quoteMint, userKey, false, quoteTokenProgram);
     const recipient = getAssociatedTokenAddressSync(quoteMint, owner, false, quoteTokenProgram);
     instructions.push(createAssociatedTokenAccountIdempotentInstruction(userKey, source, userKey, quoteMint, quoteTokenProgram));
     instructions.push(createAssociatedTokenAccountIdempotentInstruction(userKey, recipient, owner, quoteMint, quoteTokenProgram));
     instructions.push(createTransferCheckedInstruction(source, quoteMint, recipient, userKey,
-      BigInt(feeLamports), quoteDecimals, [], quoteTokenProgram));
+      BigInt(destination.amountRaw), quoteDecimals, [], quoteTokenProgram));
   }
+  if(feePolicy.tradeReferralQuote)instructions.push(new TransactionInstruction({programId:new PublicKey('MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr'),
+    keys:[{pubkey:userKey,isSigner:true,isWritable:false}],data:Buffer.from(`app-trade-referrals:${feePolicy.tradeReferralQuote.id}`)}));
   return feeLamports;
 }
 
@@ -87,14 +104,18 @@ function poolQuoteArgs(state) {
   };
 }
 
+export function assertVerifiedQuotePoolIdentity(state,poolKey,mintKey,quoteMint){
+  if(!state.poolAccountInfo?.owner.equals(PUMP_AMM_PROGRAM_ID)||!state.pool.baseMint.equals(mintKey)||!state.pool.quoteMint.equals(quoteMint)
+    ||!poolPda(state.pool.index,state.pool.creator,mintKey,quoteMint).equals(poolKey))throw new Error('The PumpSwap pool identity is not verified.');
+}
 function assertVerifiedSolPool(state, poolKey, mintKey) {
-  if (!state.poolAccountInfo?.owner.equals(PUMP_AMM_PROGRAM_ID) || !state.pool.baseMint.equals(mintKey) || !state.pool.quoteMint.equals(NATIVE_MINT) || !poolPda(state.pool.index, state.pool.creator, mintKey, NATIVE_MINT).equals(poolKey) || state.poolBaseAmount.lte(new BN(0)) || state.poolQuoteAmount.lte(new BN(0))) throw new Error('A verified SOL-quoted PumpSwap pool is unavailable.');
+  assertVerifiedQuotePoolIdentity(state,poolKey,mintKey,NATIVE_MINT);
+  if (state.poolBaseAmount.lte(new BN(0)) || state.poolQuoteAmount.lte(new BN(0))) throw new Error('A verified SOL-quoted PumpSwap pool is unavailable.');
 }
 
 function assertVerifiedQuotePool(state, poolKey, mintKey, quoteMint) {
-  if (!state.poolAccountInfo?.owner.equals(PUMP_AMM_PROGRAM_ID) || !state.pool.baseMint.equals(mintKey)
-    || !state.pool.quoteMint.equals(quoteMint) || !poolPda(state.pool.index, state.pool.creator, mintKey, quoteMint).equals(poolKey)
-    || state.poolBaseAmount.lte(new BN(0)) || state.poolQuoteAmount.lte(new BN(0)))
+  assertVerifiedQuotePoolIdentity(state,poolKey,mintKey,quoteMint);
+  if (state.poolBaseAmount.lte(new BN(0)) || state.poolQuoteAmount.lte(new BN(0)))
     throw new Error('A verified paired-token PumpSwap pool is unavailable.');
 }
 
@@ -134,7 +155,7 @@ export async function fetchVerifiedPoolBuyQuote({ connection, mint, poolAddress,
     tokenDecimals, feeLamports:calculateTradeFee(solAmount, feePolicy), feePolicy, pool:poolKey.toBase58() };
 }
 
-async function buildGraduatedTrade({ connection, side, mintKey, userKey, amount, slippage, tokenDecimals, feePolicy, snapshot, poolAddress = null,
+async function buildGraduatedTrade({ connection, side, mintKey, userKey, amount, slippage, tokenDecimals, feePolicy, snapshot, tradeReferralQuoteProvider = null, poolAddress = null,
   quoteMint = NATIVE_MINT, quoteDecimals = 9, quoteTokenProgram = TOKEN_PROGRAM_ID }) {
   const poolKey = poolAddress ? requireMint(poolAddress) : canonicalPumpPoolPda(mintKey, quoteMint);
   const pool = await new OnlinePumpAmmSdk(connection).swapSolanaState(poolKey, userKey);
@@ -148,18 +169,18 @@ async function buildGraduatedTrade({ connection, side, mintKey, userKey, amount,
     const quoted = buyQuoteInput({ ...args, quote: solAmount, slippage });
     if (quoted.base.lte(new BN(0))) throw new Error('The pool quote has no token output.');
     const instructions = await PUMP_AMM_SDK.buyQuoteInput(pool, solAmount, slippage);
-    const feeLamports = appendTradeAppFee(instructions, { userKey, feePolicy, quoteMint, quoteTokenProgram, quoteDecimals, gross:solAmount });
+    const feeLamports = await appendTradeAppFee(instructions, { userKey, mint:mintKey, side, tradeReferralQuoteProvider, poolAddress:poolKey.toBase58(),feePolicy, quoteMint, quoteTokenProgram, quoteDecimals, gross:solAmount });
     return { route, side, mint: mintKey, user: userKey, inputAmount: Number(amount), slippagePercent: slippage, instructions, quoteAmount: solAmount, maximumInputAmount: quoted.maxQuote, outputAmount: quoted.base, minimumOutputAmount: quoted.base, tokenDecimals, quoteMint:quoteMint.toBase58(), quoteDecimals, quoteSymbol, feeLamports, feePolicy, snapshot: { ...snapshot, ...(quoteMint.equals(NATIVE_MINT) ? {swapQuoteReservesSol:Number(pool.poolQuoteAmount.toString()) / LAMPORTS_PER_SOL} : {}) }, pool: poolKey.toBase58() };
   }
   const tokenAmount = tradeUnits(amount, tokenDecimals);
   const quoted = sellBaseInput({ ...args, base: tokenAmount, slippage });
   if (quoted.uiQuote.lte(new BN(0)) || quoted.minQuote.lte(new BN(0))) throw new Error(`The pool quote has no ${quoteSymbol} output.`);
   const instructions = await PUMP_AMM_SDK.sellBaseInput(pool, tokenAmount, slippage);
-  const feeLamports = appendTradeAppFee(instructions, { userKey, feePolicy, quoteMint, quoteTokenProgram, quoteDecimals, gross:quoted.uiQuote });
+  const feeLamports = await appendTradeAppFee(instructions, { userKey, mint:mintKey, side, tradeReferralQuoteProvider, poolAddress:poolKey.toBase58(),feePolicy, quoteMint, quoteTokenProgram, quoteDecimals, gross:quoted.uiQuote });
   return { route, side, mint: mintKey, user: userKey, inputAmount: Number(amount), slippagePercent: slippage, instructions, quoteAmount: quoted.uiQuote, outputAmount: quoted.uiQuote, minimumOutputAmount: quoted.minQuote, tokenDecimals, quoteMint:quoteMint.toBase58(), quoteDecimals, quoteSymbol, feeLamports, feePolicy, snapshot, pool: poolKey.toBase58() };
 }
 
-export async function buildVerifiedPoolTradeTransaction({ connection, side, mint, user, amount, slippagePercent = 1, feeOwner, feeBps = DEFAULT_TRADE_FEE_BPS, poolAddress }) {
+export async function buildVerifiedPoolTradeTransaction({ connection, side, mint, user, amount, slippagePercent = 1, feeOwner, feeBps = DEFAULT_TRADE_FEE_BPS, poolAddress, tradeReferralQuoteProvider = null }) {
   const mintKey = requireMint(mint), userKey = requireMint(user), poolKey = requireMint(poolAddress);
   const slippage = Number(slippagePercent);
   if (!['buy', 'sell'].includes(side)) throw new Error('Trade side must be buy or sell.');
@@ -171,7 +192,7 @@ export async function buildVerifiedPoolTradeTransaction({ connection, side, mint
   if (!mintAccount.value || (!mintAccount.value.owner.equals(TOKEN_PROGRAM_ID) && !mintAccount.value.owner.equals(TOKEN_2022_PROGRAM_ID))) throw new Error('The configured token mint is not verified.');
   const tokenDecimals = Number(mintAccount.value.data?.parsed?.info?.decimals);
   if (!Number.isInteger(tokenDecimals) || tokenDecimals < 0 || tokenDecimals > 18) throw new Error('Token decimals could not be verified.');
-  return buildGraduatedTrade({ connection, side, mintKey, userKey, amount, slippage, tokenDecimals, feePolicy, poolAddress:poolKey });
+  return buildGraduatedTrade({ connection, side, mintKey, userKey, amount, slippage, tokenDecimals, feePolicy, tradeReferralQuoteProvider, poolAddress:poolKey });
 }
 
 export function formatBondingCurveSnapshot({ mint, bondingCurve, slot = null, observedAt = new Date().toISOString(), initialRealTokenReserves = null }) {
@@ -255,7 +276,7 @@ export async function fetchGraduatedPoolSnapshot({ connection, mint, tokenDecima
   return formatGraduatedPoolSnapshot({ mint: mintKey, poolKey, state, tokenDecimals, slot });
 }
 
-export async function buildTradeTransaction({ connection, side, mint, user, amount, slippagePercent = 1, feeOwner, feeBps = DEFAULT_TRADE_FEE_BPS }) {
+export async function buildTradeTransaction({ connection, side, mint, user, amount, slippagePercent = 1, feeOwner, feeBps = DEFAULT_TRADE_FEE_BPS, tradeReferralQuoteProvider = null }) {
   const mintKey = requireMint(mint);
   const userKey = user instanceof PublicKey ? user : new PublicKey(String(user || '').trim());
   const slippage = Number(slippagePercent);
@@ -288,7 +309,7 @@ export async function buildTradeTransaction({ connection, side, mint, user, amou
   const quoteMint = state.quoteMint.toBase58();
   const quoteSymbol = quoteSymbolForMint(state.quoteMint);
   if (state.bondingCurve.complete) return buildGraduatedTrade({ connection, side, mintKey, userKey, amount, slippage, tokenDecimals,
-    feePolicy, snapshot, quoteMint:state.quoteMint, quoteDecimals, quoteTokenProgram:state.quoteTokenProgram });
+    feePolicy, tradeReferralQuoteProvider, snapshot, quoteMint:state.quoteMint, quoteDecimals, quoteTokenProgram:state.quoteTokenProgram });
   const feeConfig=await sdk.fetchFeeConfig();
   const mintSupply=new BN(String(mintAccount.value.data.parsed.info.supply));
   const curveQuote={global,feeConfig,mintSupply,bondingCurve:state.bondingCurve,quoteMint:state.quoteMint};
@@ -311,7 +332,7 @@ export async function buildTradeTransaction({ connection, side, mint, user, amou
       quoteMint: state.quoteMint,
       quoteTokenProgram: state.quoteTokenProgram,
     });
-    const feeLamports = appendTradeAppFee(instructions, { userKey, feePolicy, quoteMint:state.quoteMint, quoteTokenProgram:state.quoteTokenProgram, quoteDecimals, gross:solAmount });
+    const feeLamports = await appendTradeAppFee(instructions, { userKey, mint:mintKey, side, tradeReferralQuoteProvider, feePolicy, quoteMint:state.quoteMint, quoteTokenProgram:state.quoteTokenProgram, quoteDecimals, gross:solAmount });
     return { route: 'curve', side, mint: mintKey, user: userKey, inputAmount: Number(amount), slippagePercent: slippage, instructions, quoteAmount: solAmount, outputAmount: tokenAmount, tokenDecimals, quoteMint, quoteDecimals, quoteSymbol, feeLamports, feePolicy, snapshot };
   }
 
@@ -331,14 +352,16 @@ export async function buildTradeTransaction({ connection, side, mint, user, amou
     quoteMint: state.quoteMint,
     quoteTokenProgram: state.quoteTokenProgram,
   });
-  const feeLamports = appendTradeAppFee(instructions, { userKey, feePolicy, quoteMint:state.quoteMint, quoteTokenProgram:state.quoteTokenProgram, quoteDecimals, gross:solAmount });
+  const feeLamports = await appendTradeAppFee(instructions, { userKey, mint:mintKey, side, tradeReferralQuoteProvider, feePolicy, quoteMint:state.quoteMint, quoteTokenProgram:state.quoteTokenProgram, quoteDecimals, gross:solAmount });
   return { route: 'curve', side, mint: mintKey, user: userKey, inputAmount: Number(amount), slippagePercent: slippage, instructions, quoteAmount: solAmount, outputAmount: solAmount, tokenDecimals, quoteMint, quoteDecimals, quoteSymbol, feeLamports, feePolicy, snapshot };
 }
 
-export async function submitTrade({ connection, provider, side, mint, user, amount, slippagePercent = 1, feeOwner, feeBps = DEFAULT_TRADE_FEE_BPS, preparedTrade = null, tokenName = '', tokenSymbol = '', onStatus = () => {}, onPrepared = () => {}, assertWalletCurrent = () => {} }) {
+export async function submitTrade({ connection, provider, side, mint, user, amount, slippagePercent = 1, feeOwner, feeBps = DEFAULT_TRADE_FEE_BPS, preparedTrade = null, tradeReferralQuoteProvider = null, tokenName = '', tokenSymbol = '', onStatus = () => {}, onPrepared = () => {}, assertWalletCurrent = () => {} }) {
   if (!provider?.signTransaction) throw new Error('Connect a wallet that can sign transactions.');
   onStatus(`Reading ${side} quote and Solana state…`);
-  const trade = preparedTrade || await buildTradeTransaction({ connection, side, mint, user, amount, slippagePercent, feeOwner, feeBps });
+  const trade = preparedTrade || await buildTradeTransaction({ connection, side, mint, user, amount, slippagePercent, feeOwner, feeBps,tradeReferralQuoteProvider });
+  if(trade.feePolicy?.tradeReferralQuote&&!(Date.parse(trade.feePolicy.tradeReferralQuote.expiresAt)>Date.now()+5000))
+    throw new Error('The trading-fee referral quote expired. Review a fresh quote.');
   if (trade.side !== side || !trade.mint.equals(requireMint(mint)) || !trade.user.equals(requireMint(user)) || trade.inputAmount !== Number(amount) || trade.slippagePercent !== Number(slippagePercent)) throw new Error('The trade quote no longer matches the selected trade.');
   assertPositiveQuoteAmount(trade.outputAmount, side === 'sell' ? (trade.quoteSymbol || 'SOL') : 'token');
   if (provider.remoteMobile && trade.quoteMint && trade.quoteMint !== NATIVE_MINT.toBase58())
@@ -376,6 +399,8 @@ export async function submitTrade({ connection, provider, side, mint, user, amou
   const reviewed=Transaction.from(transaction.serialize({requireAllSignatures:false,verifySignatures:false}));
   const walletSigned = await provider.signTransaction(transaction);
   assertWalletCurrent();
+  if(trade.feePolicy?.tradeReferralQuote&&!(Date.parse(trade.feePolicy.tradeReferralQuote.expiresAt)>Date.now()+5000))
+    throw new Error('The trading-fee referral quote expired during wallet approval. Review a fresh quote.');
   // Compare canonical wire transactions on both sides. Compilation promotes
   // account permissions across instructions; wallet objects can retain the
   // original per-instruction flags or come from another web3.js instance.

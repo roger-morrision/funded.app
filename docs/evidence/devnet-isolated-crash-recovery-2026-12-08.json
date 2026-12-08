@@ -1,0 +1,30 @@
+{
+  "checkedAt": "2026-12-08T03:00:53.769Z",
+  "scope": "isolated-live-devnet-system-transfer-crash-recovery",
+  "status": "verified",
+  "productionWorkerFaultInjected": false,
+  "signerKeysSaved": false,
+  "maximumTransferLamports": "1000000",
+  "transactionsSubmittedDuringRecovery": 0,
+  "payer": "8UDEg8rinRg7WHoSoiSqkXQhHpTxPuC3PiJTtDKfA9SX",
+  "recipient": "C8asRorQSXdEcoG8pxNKfXcEq6GxHA1Y2CcKu3U7MLvh",
+  "fundingSignature": "57NrzUkXQZdXqFofH5qYmLQhaLntL37RdxwV3KQKtB1iKHnM2VuZMjkMdaJns4xRJ7dP58Fs2GUNytZMEiveBzUj",
+  "funder": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+  "signature": "2EtYdu2kfB4VBfX1qbpjddadLSZuWMhumUhNLLYmrfw3ZtniekJvByFoNxsXYwXYXCBfCvcES3cbvzmV4Gmyt61Y",
+  "crashAt": "2026-12-08T03:00:55.445Z",
+  "workerKilledBeforeConfirmation": true,
+  "statusAtRecovery": "unknown",
+  "proof": {
+    "signature": "2EtYdu2kfB4VBfX1qbpjddadLSZuWMhumUhNLLYmrfw3ZtniekJvByFoNxsXYwXYXCBfCvcES3cbvzmV4Gmyt61Y",
+    "slot": 530680642,
+    "recipient": "C8asRorQSXdEcoG8pxNKfXcEq6GxHA1Y2CcKu3U7MLvh",
+    "payer": "8UDEg8rinRg7WHoSoiSqkXQhHpTxPuC3PiJTtDKfA9SX",
+    "amountLamports": "1000000",
+    "feeLamports": "5000",
+    "balanceDeltaVerified": true,
+    "exactMessageVerified": true,
+    "transactionsSubmitted": 0
+  },
+  "duplicateRecoveryVerified": true,
+  "refundSignature": "2isqHZVkLrs921zGK936aMUDgbHg2XoWqBeDYiVRCxyQUtxX8kAtbaktL5AvBLYNr9phwHjfJZfhRaedzYkgLtnb"
+}

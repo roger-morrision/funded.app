@@ -2,6 +2,8 @@ import { createBurnRecovery, readPendingBurn, savePendingBurn } from '../../feat
 import { fundedBuyFailureMessage, fundedBurnFailureMessage } from '../../features/funded/buy-feedback.js';
 import {createFundedBuyQuotes,currentFundedBuyQuote,FUNDED_BUY_QUOTE_TTL} from '../../features/funded/buy-quotes.js';
 import {fetchRichMarketSnapshot} from '../../features/trade/lazy-trading.js';
+import {recordTradeRecovery,uncertainTrade} from '../../features/experience/trade-recovery-store.js';
+import {recordTradeReferral} from '../../features/fees/trade-referrals-client.js';
 // Dependencies and mutable application state are read live through appState.
 export function createFundedTradingController(appState) {
   const burnRecovery = createBurnRecovery(appState);
@@ -95,12 +97,21 @@ export function createFundedTradingController(appState) {
     if (!appState.wallet) { await appState.connectWallet(); buyQuotes.invalidate(); return; }
     const session = appState.captureWalletSession();
     if (!session || !appState.canSignTransactions(session.provider)) return appState.renderFundedBuyControl('Open the app in a wallet that can sign Solana transactions.');
+    const saved=uncertainTrade(session.address,appState.PROTOCOL_FUNDED_MINT,appState.pendingTradeVerifications);
+    if(saved){
+      appState.pendingTradeVerifications?.set(saved.signature,saved);
+      await appState.verifyPendingTrade?.(null,saved.signature);
+      appState.assertWalletSessionCurrent(session);
+      if(uncertainTrade(session.address,appState.PROTOCOL_FUNDED_MINT,appState.pendingTradeVerifications))
+        return appState.renderFundedBuyControl(`Check the saved trade ${saved.signature} in Transactions to review before buying again.`);
+    }
     const preview = currentFundedBuyQuote(appState,amount);
     if (!preview?.trade?.instructions) { buyQuotes.invalidate(); return; }
     appState.fundedBuyBusy = true;
     buyQuotes.pause();
     appState.renderFundedBuyControl();
     let submittedSignature = null;
+    let recovery=null;
     try {
       const rpc = await appState.getTradePreviewConnection();
       appState.assertWalletSessionCurrent(session);
@@ -116,19 +127,41 @@ export function createFundedTradingController(appState) {
         appState.fundedBuyBusy=false;buyQuotes.invalidate();return;
       }
       const preparedTrade = preview.trade;
+      if(appState.serviceFeeConfig?.tradeReferrals?.enabled&&!preparedTrade.feePolicy?.tradeReferralQuote)
+        throw new Error('Trading-fee referral proof is unavailable. Refresh the $RICH quote before signing.');
       appState.fundedBuyPreview = null;
-      const result = await appState.submitTrade({ connection:rpc, provider:session.provider, side:'buy', mint, user:session.provider.publicKey, amount, slippagePercent:1, feeOwner:preparedTrade.feePolicy.feeOwner, feeBps:preparedTrade.feePolicy.feeBps, preparedTrade, tokenName:'RICH', tokenSymbol:'RICH', assertWalletCurrent:()=>appState.assertWalletSessionCurrent(session), onStatus:appState.renderFundedBuyControl });
+      const result = await appState.submitTrade({ connection:rpc, provider:session.provider, side:'buy', mint, user:session.provider.publicKey, amount, slippagePercent:1, feeOwner:preparedTrade.feePolicy.feeOwner, feeBps:preparedTrade.feePolicy.feeBps, preparedTrade, tokenName:'RICH', tokenSymbol:'RICH', assertWalletCurrent:()=>appState.assertWalletSessionCurrent(session), onStatus:appState.renderFundedBuyControl,
+        onPrepared:({signature,lastValidBlockHeight})=>{
+          appState.assertWalletSessionCurrent(session);submittedSignature=signature;
+          recovery={signature,lastValidBlockHeight,walletAddress:session.address,mint:mint.toBase58(),side:'buy',symbol:'RICH',
+            feeLamports:preparedTrade.feeLamports,tradeReferralQuoteId:preparedTrade.feePolicy?.tradeReferralQuote?.id||null,broadcastUncertain:true,progress:'signed'};
+          recordTradeRecovery(recovery);appState.pendingTradeVerifications?.set(signature,recovery);
+        }});
       submittedSignature = result.signature;
-      await appState.waitForSignatureConfirmation(rpc, { signature:result.signature, commitment:'finalized' });
+      recovery={...recovery,signature:result.signature,lastValidBlockHeight:result.lastValidBlockHeight,walletAddress:session.address,mint:mint.toBase58(),side:'buy',symbol:'RICH',
+        feeLamports:preparedTrade.feeLamports,tradeReferralQuoteId:preparedTrade.feePolicy?.tradeReferralQuote?.id||null,broadcastUncertain:false,progress:'confirmed'};
+      recordTradeRecovery(recovery);appState.pendingTradeVerifications?.set(result.signature,recovery);
+      const finalized=await appState.waitForSignatureConfirmation(rpc, { signature:result.signature, commitment:'finalized' });
+      if(finalized.value?.err){const error=new Error('The $RICH buy failed on-chain.');error.finalizedFailure=true;throw error;}
+      await recordTradeReferral(appState,recovery);
       appState.assertWalletSessionCurrent(session);
       const after = BigInt((await rpc.getTokenAccountBalance(tokenAccount, 'finalized')).value.amount);
       const minimum = BigInt((result.minimumOutputAmount || result.outputAmount).toString());
       if (after - before < minimum) throw new Error(`Transaction ${result.signature} finalized, but the expected $RICH balance increase was not observed.`);
+      recordTradeRecovery({...recovery,state:'verified'});appState.pendingTradeVerifications?.delete(result.signature);
       document.querySelector('#funded-buy-amount').value = '';
       appState.renderFundedBuyControl(`Buy finalized: ${result.signature}. Received ${Number(after - before) / 10 ** result.tokenDecimals} $RICH.`);
       appState.showToast('Verified $RICH buy finalized on Solana');
       void appState.loadFundedBurnState({ force:true });
     } catch (error) {
+      const signature=error.signature||submittedSignature;
+      if(signature){
+        recovery={...recovery,signature,walletAddress:session.address,mint:appState.PROTOCOL_FUNDED_MINT,side:'buy',symbol:'RICH',
+          tradeReferralQuoteId:recovery?.tradeReferralQuoteId||preview.trade.feePolicy?.tradeReferralQuote?.id||null,
+          broadcastUncertain:recovery?.broadcastUncertain??true,progress:recovery?.progress||'signed',state:error.finalizedFailure?'failed':'pending'};
+        recordTradeRecovery(recovery);
+        if(error.finalizedFailure)appState.pendingTradeVerifications?.delete(signature);else appState.pendingTradeVerifications?.set(signature,recovery);
+      }
       appState.fundedBuyPreview = null;
       appState.renderFundedBuyControl(error.signature || submittedSignature
         ? `Confirmation is uncertain for ${error.signature || submittedSignature}. Check that signature on Solana before trying again.`

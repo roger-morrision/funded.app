@@ -11,6 +11,7 @@ import { verifyV3PumpCollection } from './v3-collection-proof.mjs';
 import { loadFinalizedV3Settlement } from './v3-settlement-proof.mjs';
 import { v3AllocationPlan } from './v3-allocation-plan.mjs';
 import { dailyBonusWindow } from './daily-bonus.mjs';
+import {bonusReferralFields,assertReferralScoring,readBonusReferralTrades} from './daily-bonus-referrals.mjs';
 import { completeFinalizedEventReceipt } from './finalized-event-receipt.mjs';
 import {assertSolQuotedBonusLaunches} from './daily-bonus-quote-gate.mjs';
 import {completeAtomicBonusMarketPrefix} from './daily-bonus-atomic-prefix.mjs';
@@ -140,7 +141,8 @@ export async function readDailyBonusTrades({ connection, launch, window, cluster
 
 export async function readDailyBonusEvidence({ connection, state, programId, day, now, qaMints, cluster='devnet',
   readTrades = readDailyBonusTrades, verifyCollection = verifyV3PumpCollection,
-  loadSettlement = loadFinalizedV3Settlement }) {
+  loadSettlement = loadFinalizedV3Settlement,referralScoring }) {
+  assertReferralScoring(referralScoring);
   const window = dailyBonusWindow(day, now);
   await assertBonusRpc(connection,cluster,{window});
   const finalizedSlot = await connection.getSlot('finalized');
@@ -178,7 +180,7 @@ export async function readDailyBonusEvidence({ connection, state, programId, day
     const referrer = settled.referralUpline[0] || null;
     if (referrer && referrer === launch.creatorWallet) throw new Error('Daily bonus self-referral is invalid.');
     collections.push({ signature:row.signature, settlementSignature:settled.settlementSignature,
-      mint:row.mint, creator:launch.creatorWallet, referrer, blockTime:tx.blockTime, finalized:true,
+      mint:row.mint, creator:launch.creatorWallet, referrer,...bonusReferralFields(settled.referralUpline,launch.creatorWallet,referralScoring), blockTime:tx.blockTime, finalized:true,
       amountLamports:String(collected.expectedLamports), communityLamports:plan.protocol.communityLamports,
       dailyBonusVersion:launch.feeDistribution?.fixedFunded?.communityRewards?.dailyBonus?.version || null });
   }
@@ -186,5 +188,6 @@ export async function readDailyBonusEvidence({ connection, state, programId, day
     const result = await readTrades({ connection, launch, window, cluster });
     trades.push(...result.rows); coverage.push(result.coverage);
   }
-  return { collections, trades, coverage };
+  const app=await readBonusReferralTrades({connection,state,cluster,window,referralScoring});
+  return app.complete===false?app:{ collections, trades, coverage,...app };
 }

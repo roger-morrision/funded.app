@@ -1,6 +1,7 @@
 import {refreshServiceFees,appTradeBps,appTradeRecipient} from '../fees/service-fees-client.js';
 import {fundedBuyFailureMessage} from './buy-feedback.js';
 import {buildRichTradeTransaction,fetchRichBuyQuote} from '../trade/lazy-trading.js';
+import {createTradeReferralQuoteProvider} from '../fees/trade-referrals-client.js';
 
 export const FUNDED_BUY_QUOTE_TTL = 15_000;
 export function currentFundedBuyQuote(app,amount,now=Date.now()) {
@@ -10,7 +11,7 @@ export function currentFundedBuyQuote(app,amount,now=Date.now()) {
 }
 
 // Only read while the controls are visible. A debounce and retry cooldown bound RPC traffic.
-export function createFundedBuyQuotes(app) {
+export function createFundedBuyQuotes(app,{buildTrade=buildRichTradeTransaction,readQuote=fetchRichBuyQuote}={}) {
   let generation=0,flight=null,timer=null,lastAttempt=-Infinity,notBefore=0,paused=false;
   const input=()=>globalThis.document?.querySelector('#funded-buy-amount');
   const visible=()=>!globalThis.document?.hidden && Boolean(input()?.getClientRects().length);
@@ -35,8 +36,8 @@ export function createFundedBuyQuotes(app) {
         const args={connection:rpc,cluster:app.APP_CLUSTER,side:'buy',mint:app.PROTOCOL_FUNDED_MINT,poolAddress:app.PROTOCOL_FUNDED_SWAP_POOL,
           amount,slippagePercent:1,feeOwner:appTradeRecipient(app),feeBps:appTradeBps(app)};
         const trade=session && app.canSignTransactions(session.provider)
-          ? await buildRichTradeTransaction({...args,user:session.provider.publicKey})
-          : await fetchRichBuyQuote(args);
+          ? await buildTrade({...args,user:session.provider.publicKey,tradeReferralQuoteProvider:createTradeReferralQuoteProvider(app)})
+          : await readQuote(args);
         if(!matches()) return;
         if(session) app.assertWalletSessionCurrent(session);
         app.fundedBuyPreview={trade,amount,wallet:address,provider,preparedAt:Date.now(),quote:app.describeTradeQuote(trade,1,'$RICH')};

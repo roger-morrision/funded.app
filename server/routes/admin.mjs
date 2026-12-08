@@ -42,7 +42,7 @@ const ipLimit = (map, key, limit, windowMs) => {
 };
 
 export function createAdminRoutes({ store, body:readBody, respond, solanaCluster, solanaRpcUrl, automaticRewardStore,
-  keeperKeypair, referralPayoutKeypair, v3AuthorityKeypair, dailyBonusRuntime, env = process.env,
+  keeperKeypair, referralPayoutKeypair, v3AuthorityKeypair, dailyBonusRuntime, env = process.env,protectedSources,
   connectionFactory = url => new Connection(url, 'finalized'),
   verifyResidualReadiness = verifyV3LaunchRouterReadiness,
   reviewResiduals = reviewV3AllocationResiduals,
@@ -83,7 +83,7 @@ export function createAdminRoutes({ store, body:readBody, respond, solanaCluster
   const connection = () => connectionFactory(solanaRpcUrl);
   const inventory=createAdminWallets({env,keeperKeypair,v3AuthorityKeypair,referralPayoutKeypair});
   const roleAddresses=inventory.roles;
-  const handleWithdrawals=createAdminWithdrawals({store,env,connection,roles:roleAddresses,signerFor:inventory.signerFor,solanaCluster});
+  const handleWithdrawals=createAdminWithdrawals({store,env,connection,roles:roleAddresses,signerFor:inventory.signerFor,solanaCluster,protectedSources});
   const operationsPayouts=createOperationsPayoutPolicy({store,env});
   // Everything else in this file stays Devnet-only until individually reviewed
   // for Mainnet; only admin sign-in, the OTP-gated operations-payout approval

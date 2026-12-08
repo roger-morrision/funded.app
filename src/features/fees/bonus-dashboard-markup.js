@@ -4,7 +4,7 @@ import {bonusRankCopy} from './fee-policy-copy.js';
 export function bonusRulesOutline(qa = false) {
   const ranks = bonusRankCopy().replace(/ of the category budget$/, '');
   return [
-    ['Pool split', '⅓ each to creators, direct referrers and traders'],
+    ['Pool split', '⅓ each to creators, referrers and traders'],
     ['Per category', ranks],
     ['Snapshot', qa ? 'Devnet QA: every 5 minutes (selected test coins)' : 'Daily at 00:00 UTC'],
     ['Payout', 'Automatic after verification · no claim needed'],
@@ -16,7 +16,7 @@ export const HOME_BONUS_MARKUP = `
           <div class="bonus-clock"><span data-bonus-cutoff-label>Next snapshot · 00:00 UTC</span><strong data-bonus-countdown aria-label="Time until next bonus snapshot">—:—:—</strong></div>
           <div class="bonus-pool-grid">
             <article><span class="bonus-category-mark" aria-hidden="true">01</span><h3>Creator bonus</h3><strong data-bonus-pool="creators">— SOL</strong><p>Top creators by finalized settled fees</p><small>${bonusRankCopy()}</small><a href="#bonuses" data-bonus-category-link="creators">See creator payouts →</a></article>
-            <article><span class="bonus-category-mark" aria-hidden="true">02</span><h3>Referral bonus</h3><strong data-bonus-pool="referrals">— SOL</strong><p>Top referrers by referred settled fees</p><small>${bonusRankCopy()}</small><a href="#bonuses" data-bonus-category-link="referrals">See referrer payouts →</a></article>
+            <article><span class="bonus-category-mark" aria-hidden="true">02</span><h3>Referral bonus</h3><strong data-bonus-pool="referrals">— SOL</strong><p>Full fees across referral levels 1–3</p><small>${bonusRankCopy()}</small><a href="#bonuses" data-bonus-category-link="referrals">See referrer payouts →</a></article>
             <article><span class="bonus-category-mark" aria-hidden="true">03</span><h3>Trader bonus</h3><strong data-bonus-pool="traders">— SOL</strong><p>Top traders by verified SOL volume</p><small>${bonusRankCopy()}</small><a href="#bonuses" data-bonus-category-link="traders">See trader payouts →</a></article>
           </div>
           <p class="field-help"><strong>Allocations, not payments.</strong> Automatic payouts follow snapshot and funding verification. No claim needed.</p>

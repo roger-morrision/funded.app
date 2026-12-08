@@ -1,4 +1,4 @@
-import {claimAllButton,lamportsToSol} from './claim-all-loop.js';
+import {claimAllButton,lamportsToSol,assetAmountGroups,labelledAssetAmounts} from './claim-all-loop.js';
 import {pairedTotals as pairedTokenTotals} from './paired-claims.js';
 
 const text=(tag,value,className)=>{const node=document.createElement(tag);node.textContent=value;if(className)node.className=className;return node;};
@@ -15,20 +15,27 @@ export function earningsPanel(document,id,anchor) {
 
 // One row per coin: earned, claimed and unclaimed, with its own claim button when something
 // is unclaimed. The coin's claim pays all of its unclaimed collections (and levels) at once.
-export function claimCoinRows(document,{summary,onClaimCoin}) {
+export function claimCoinRows(document,{summary,onClaimCoin,protectAmounts=false}) {
   return summary.coins.map(coin=>{
     // SOL coins show SOL; pair-token coins carry their own token format.
     const sol=coin.format||(value=>`${lamportsToSol(value)} SOL`);
     const row=document.createElement('div');row.className='referral-ledger-row';row.dataset.mint=coin.mint;
+    if(protectAmounts)row.classList.add('payout-coin-row');
     const name=document.createElement('div');
     const link=text('a',coin.label);link.href=`/token/${encodeURIComponent(coin.mint)}`;name.append(link);
     if(coin.detail)name.append(document.createElement('br'),text('small',coin.detail));
-    row.append(name,text('span',`Earned ${sol(coin.earned)}`),text('small',`Claimed ${sol(coin.paid)} · Unclaimed ${sol(coin.claimable)}`
+    if(protectAmounts){
+      const status=document.createElement('small');status.className='payout-coin-status';
+      status.append(labelledAssetAmounts(document,'span','Claimed',[sol(coin.paid)]),labelledAssetAmounts(document,'span','Unclaimed',[sol(coin.claimable)]));
+      if(coin.pending>0n)status.append(labelledAssetAmounts(document,'span','Verifying',[sol(coin.pending)]));
+      row.append(name,labelledAssetAmounts(document,'span','Earned',[sol(coin.earned)]),status);
+    }else row.append(name,text('span',`Earned ${sol(coin.earned)}`),text('small',`Claimed ${sol(coin.paid)} · Unclaimed ${sol(coin.claimable)}`
       +(coin.pending>0n?` · Verifying ${sol(coin.pending)}`:'')));
     if(onClaimCoin&&coin.claimable>0n){
       const button=text('button',`Claim ${sol(coin.claimable)}`,'secondary-button');button.type='button';button.dataset.claimMint=coin.mint;
-      button.addEventListener('click',()=>{const idle=button.textContent;button.textContent='Claiming…';
-        Promise.resolve(onClaimCoin(coin.mint)).finally(()=>{if(button.isConnected)button.textContent=idle;});});
+      const render=()=>{button.textContent=`Claim ${sol(coin.claimable)}`;if(protectAmounts){button.classList.add('payout-amount-button');button.replaceChildren(document.createTextNode('Claim '),assetAmountGroups(document,[sol(coin.claimable)]));}};
+      render();button.addEventListener('click',()=>{button.textContent='Claiming…';
+        Promise.resolve(onClaimCoin(coin.mint)).finally(()=>{if(button.isConnected)render();});});
       row.append(button);
     }
     return row;
@@ -36,7 +43,7 @@ export function claimCoinRows(document,{summary,onClaimCoin}) {
 }
 
 // `paired` lists pair-token coins (amounts in their own token) shown and claimed with the SOL ones.
-export function renderEarningsPanel(panel,{title,summary,claimLabel,buttonId,note,onClaim,onClaimCoin,paired=[]}) {
+export function renderEarningsPanel(panel,{title,summary,claimLabel,buttonId,note,onClaim,onClaimCoin,paired=[],protectAmounts=false}) {
   panel.replaceChildren();
   panel.hidden=summary.total.earned<=0n&&!paired.length;
   if(panel.hidden)return;
@@ -44,7 +51,13 @@ export function renderEarningsPanel(panel,{title,summary,claimLabel,buttonId,not
   const head=document.createElement('div');head.className='referral-ledger-row';
   const totals=document.createElement('div');
   const pending=amounts(summary.total.pending,'pending');
-  totals.append(text('strong',`Earned ${amounts(summary.total.earned,'earned')}`),document.createElement('br'),
+  const parts=field=>[...(summary.total[field]>0n?[`${lamportsToSol(summary.total[field])} SOL`]:[]),...pairedTokenTotals(paired,field)];
+  if(protectAmounts){
+    head.classList.add('payout-summary-row');totals.className='payout-summary-totals';
+    totals.append(labelledAssetAmounts(document,'strong','Earned',parts('earned')),labelledAssetAmounts(document,'small','Claimed',parts('paid').length?parts('paid'):['0 SOL']),
+      labelledAssetAmounts(document,'small','Unclaimed',parts('claimable').length?parts('claimable'):['0 SOL']));
+    if(parts('pending').length)totals.append(labelledAssetAmounts(document,'small','Verifying',parts('pending')));
+  }else totals.append(text('strong',`Earned ${amounts(summary.total.earned,'earned')}`),document.createElement('br'),
     text('small',`Claimed ${amounts(summary.total.paid,'paid')} · Unclaimed ${amounts(summary.total.claimable,'claimable')}`
       +(pending!=='0'?` · Verifying ${pending}`:'')));
   head.append(totals);
@@ -56,9 +69,9 @@ export function renderEarningsPanel(panel,{title,summary,claimLabel,buttonId,not
     try{await action();}finally{delete panel.dataset.claiming;for(const button of panel.querySelectorAll('button'))button.disabled=false;}
   };
   const unclaimed=amounts(summary.total.claimable,'claimable');
-  if(unclaimed!=='0')head.append(claimAllButton({label:claimLabel,amountText:unclaimed,id:buttonId,onClaim:exclusive(onClaim)}));
+  if(unclaimed!=='0')head.append(claimAllButton({label:claimLabel,amountText:unclaimed,amountParts:protectAmounts?parts('claimable'):null,id:buttonId,onClaim:exclusive(onClaim)}));
   const list=document.createElement('div');list.className='earnings-claim-coins';
-  list.append(...claimCoinRows(panel.ownerDocument,{summary:{coins:[...summary.coins,...paired]},onClaimCoin:onClaimCoin&&(mint=>exclusive(()=>onClaimCoin(mint))())}));
+  list.append(...claimCoinRows(panel.ownerDocument,{summary:{coins:[...summary.coins,...paired]},protectAmounts,onClaimCoin:onClaimCoin&&(mint=>exclusive(()=>onClaimCoin(mint))())}));
   panel.append(text('h3',title),head,...(note?[text('p',note,'field-help')]:[]),list);
 }
 

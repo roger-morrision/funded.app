@@ -1,0 +1,344 @@
+{
+  "scope": "isolated-live-Devnet-app-fee-referrals",
+  "maximumFundingLamports": "60000000",
+  "productionDeployment": false,
+  "productionReferralGraphChanged": false,
+  "events": [
+    {
+      "type": "fund",
+      "wallet": "9WrRBJ38ySff7Abttx1YrMMi2fKSYyv2cDPGRo2Wpjhb",
+      "amountLamports": "50000000",
+      "signature": "5UsqVZ5KvbhhmjwHBo4xjXc9WKRKC55p6EgqBQ8N2YNj5mnJYFoB5LCG44QkomuYe11eq8VzzRfczhZRnBqiHyAB"
+    },
+    {
+      "type": "fund",
+      "wallet": "42nshMSovnLyTgzhtfRq3ifjBz5iDSGQW7PtwRZ6JANR",
+      "amountLamports": "2000000",
+      "signature": "4yQfihqpXBnPf5tZAzXetjycJv4whqYF6d4PLGH3jYNxZ6c23yywURrr994woChSjSjRH93uXEkN6HeW7uUaxX2E"
+    },
+    {
+      "type": "fund",
+      "wallet": "Gqwkn8zoebU2K9A7CPVKV5jfFgkyMMSNM66R2GsjZyK6",
+      "amountLamports": "1100000",
+      "signature": "jz9ybueApkqc46MENd6WJTNZq6hQHVnFwcN5WZCdnv2ZzfLvPnZWyK75SjF3153MTtmpqr53M1hXWR6BnGSNKP9"
+    },
+    {
+      "type": "fund",
+      "wallet": "7F6CFBEbVzqBiToNVEPYQj9M1h435a76jF9h57c6wBfS",
+      "amountLamports": "1100000",
+      "signature": "wuUrMEwkJA2TUrnrmVU6Bd8G5vLxfyzazzxmHDzqNXz5fxVhA6rPXrkzGSJha9WiCiZsvhQjKAKK8fkHBwS8KMG"
+    },
+    {
+      "type": "fund",
+      "wallet": "4Sap8EpFAvgBxwwUP3Doz2nBiobg7AVo7G8Xqxr1CLLV",
+      "amountLamports": "1100000",
+      "signature": "4yfgBtq6ZA8T7Z1iVH3LuFhjFrkzd5Kd4JqoUFQALb5v5sA6x87veMqCzyaiGzi1z53EhRcmGfWsut68phiGWX1u"
+    },
+    {
+      "type": "buy",
+      "quoteId": "ec4ddc64-b243-4a8f-901f-fce11a20c937",
+      "signature": "4k1Lm2yAHrZYA4sjWFuKXgXui5BGwuR2FcS5Ni4QeK3QB59eonZHn2v4MXYXgqPwLV3r7DGjTbcxQwDLKZaY58yr",
+      "fullAppFeeRaw": "50000",
+      "referralRaw": "500",
+      "levels": [
+        {
+          "level": 1,
+          "recipient": "Gqwkn8zoebU2K9A7CPVKV5jfFgkyMMSNM66R2GsjZyK6",
+          "amountRaw": "300"
+        },
+        {
+          "level": 2,
+          "recipient": "7F6CFBEbVzqBiToNVEPYQj9M1h435a76jF9h57c6wBfS",
+          "amountRaw": "125"
+        },
+        {
+          "level": 3,
+          "recipient": "4Sap8EpFAvgBxwwUP3Doz2nBiobg7AVo7G8Xqxr1CLLV",
+          "amountRaw": "75"
+        }
+      ],
+      "quoteMint": "So11111111111111111111111111111111111111112",
+      "poolAddress": "EKKUWqwbZKeq4hdth8kdYuHZBtvxDCu3kZahHATbba32",
+      "receiptFinalized": true
+    },
+    {
+      "type": "sell",
+      "quoteId": "f71c9f45-2b96-4a13-8c60-a96884a5d362",
+      "signature": "ZW9adna1pfW5vPV2ybhEtV6PKJ8mmoLvCbTFiqtdsobiZUdv6Ev9sE24qfcy95d3uFPBmpNZLp6sUVd6kkro1Rv",
+      "fullAppFeeRaw": "49701",
+      "referralRaw": "496",
+      "levels": [
+        {
+          "level": 1,
+          "recipient": "Gqwkn8zoebU2K9A7CPVKV5jfFgkyMMSNM66R2GsjZyK6",
+          "amountRaw": "298"
+        },
+        {
+          "level": 2,
+          "recipient": "7F6CFBEbVzqBiToNVEPYQj9M1h435a76jF9h57c6wBfS",
+          "amountRaw": "124"
+        },
+        {
+          "level": 3,
+          "recipient": "4Sap8EpFAvgBxwwUP3Doz2nBiobg7AVo7G8Xqxr1CLLV",
+          "amountRaw": "74"
+        }
+      ],
+      "quoteMint": "So11111111111111111111111111111111111111112",
+      "poolAddress": "EKKUWqwbZKeq4hdth8kdYuHZBtvxDCu3kZahHATbba32",
+      "receiptFinalized": true
+    }
+  ],
+  "claims": [
+    {
+      "quoteId": "ec4ddc64-b243-4a8f-901f-fce11a20c937",
+      "level": 1,
+      "recipient": "Gqwkn8zoebU2K9A7CPVKV5jfFgkyMMSNM66R2GsjZyK6",
+      "amountRaw": "300",
+      "signature": "3Z7sCiD7nr2cuG9Qq9ZgvEj1vfTKPRg5YAzGrvGarikf5k6NPfdbB15LfTzqYmzXWTBPDT2jhfb6nQcuxhKpsB1Z",
+      "balanceDeltaVerified": true,
+      "replaySameSignature": true
+    },
+    {
+      "quoteId": "ec4ddc64-b243-4a8f-901f-fce11a20c937",
+      "level": 2,
+      "recipient": "7F6CFBEbVzqBiToNVEPYQj9M1h435a76jF9h57c6wBfS",
+      "amountRaw": "125",
+      "signature": "63ZeToS8pgDcLj4dcjdkDDE3kesm8wF5GfPKjKC1wuBTJkq9jWLpbYTqgiUzWvQmuo1vKxVP4AjMyQN3vkNGe7Tq",
+      "balanceDeltaVerified": true,
+      "replaySameSignature": true
+    },
+    {
+      "quoteId": "ec4ddc64-b243-4a8f-901f-fce11a20c937",
+      "level": 3,
+      "recipient": "4Sap8EpFAvgBxwwUP3Doz2nBiobg7AVo7G8Xqxr1CLLV",
+      "amountRaw": "75",
+      "signature": "45Eyr1zZZHASfnEEAdapwPdnnV8LStVyhRM9wV1jkEBBVNYUSAgiLhGGC2CZyBvrjHpfPkMs4GHmV281yWT55m7V",
+      "balanceDeltaVerified": true,
+      "replaySameSignature": true
+    },
+    {
+      "quoteId": "f71c9f45-2b96-4a13-8c60-a96884a5d362",
+      "level": 1,
+      "recipient": "Gqwkn8zoebU2K9A7CPVKV5jfFgkyMMSNM66R2GsjZyK6",
+      "amountRaw": "298",
+      "signature": "thgtRJBrvp1wAre6DEcGr7gg8foHc3onLLHXQoyTihmrS8qwS7QVU9nVSTieMjjBtmmS4BcCxNmUb8pLA8neZbW",
+      "balanceDeltaVerified": true,
+      "replaySameSignature": true
+    },
+    {
+      "quoteId": "f71c9f45-2b96-4a13-8c60-a96884a5d362",
+      "level": 2,
+      "recipient": "7F6CFBEbVzqBiToNVEPYQj9M1h435a76jF9h57c6wBfS",
+      "amountRaw": "124",
+      "signature": "4rSHSa6AxpPvMFr8wAkkFAYnQPxKR81PpfLYwDQds47rshcaYnZoZcAr9rbe7PoCoQJMJfvTnkWhcRwq6YpGci1w",
+      "balanceDeltaVerified": true,
+      "replaySameSignature": true
+    },
+    {
+      "quoteId": "f71c9f45-2b96-4a13-8c60-a96884a5d362",
+      "level": 3,
+      "recipient": "4Sap8EpFAvgBxwwUP3Doz2nBiobg7AVo7G8Xqxr1CLLV",
+      "amountRaw": "74",
+      "signature": "5k87Bi4fSAQpMhbshdBuqorkC6YFb8ebs2tARENLrabydW6gsrWfzPF4qT3hrnTN5aYPJEDSzb2h7XwmsMnzUmJH",
+      "balanceDeltaVerified": true,
+      "replaySameSignature": true
+    }
+  ],
+  "refunds": [
+    {
+      "wallet": "9WrRBJ38ySff7Abttx1YrMMi2fKSYyv2cDPGRo2Wpjhb",
+      "signature": "4UaQ4g8ttzgJWCZtkQBquWicCAA2q9EwR9XHCbJDXWBvhKMFBoYzoTc4NVn3zfNvK72FT4S6NbCFUSAfsyTXiLuG"
+    },
+    {
+      "wallet": "42nshMSovnLyTgzhtfRq3ifjBz5iDSGQW7PtwRZ6JANR",
+      "signature": "5CriKAqqgxC5jFyFkk2uCqmiva2saAawaf7MsauwwQ8K2MZ7eBTRa6H5vwvxS6yrSJWUjZSAGqrqnNfmMfUGagce"
+    },
+    {
+      "wallet": "Gqwkn8zoebU2K9A7CPVKV5jfFgkyMMSNM66R2GsjZyK6",
+      "signature": "2A7QPiJ9i4TDAE1ezAGDgM761Ede8MJ3PGxxgttmELFTHSMNwnNvtfLukXEPFNxBERkpUHfdmSNnjGKjBwXf7uUD"
+    },
+    {
+      "wallet": "7F6CFBEbVzqBiToNVEPYQj9M1h435a76jF9h57c6wBfS",
+      "signature": "4a4grib5uRG8bNwyQnvjMirstku9ZJfB16hbwwGDoVgBoYyvfJR1ta7ArRF2atGptrHxXp1KVJzotMgorPCFkhyz"
+    },
+    {
+      "wallet": "4Sap8EpFAvgBxwwUP3Doz2nBiobg7AVo7G8Xqxr1CLLV",
+      "signature": "2H7r3SUzBFnWNhpvXjZMmxfUHLWSKVMYZyJTT4EcvVuN3MXAX3CeKBX81eHq1D42pVmeeoCG7eoo9z6E1ZWVDzhu"
+    }
+  ],
+  "status": "verified",
+  "checkedAt": "2026-12-08T04:02:26.905Z",
+  "independentlyRecheckedAt": "2026-12-08T04:07:48.620Z",
+  "independentFunding": [
+    {
+      "signature": "4k1Lm2yAHrZYA4sjWFuKXgXui5BGwuR2FcS5Ni4QeK3QB59eonZHn2v4MXYXgqPwLV3r7DGjTbcxQwDLKZaY58yr",
+      "side": "buy",
+      "feeRaw": "50000",
+      "treasuryRaw": "49500",
+      "referralRaw": "500",
+      "levels": [
+        {
+          "level": 1,
+          "recipient": "Gqwkn8zoebU2K9A7CPVKV5jfFgkyMMSNM66R2GsjZyK6",
+          "amountRaw": "300"
+        },
+        {
+          "level": 2,
+          "recipient": "7F6CFBEbVzqBiToNVEPYQj9M1h435a76jF9h57c6wBfS",
+          "amountRaw": "125"
+        },
+        {
+          "level": 3,
+          "recipient": "4Sap8EpFAvgBxwwUP3Doz2nBiobg7AVo7G8Xqxr1CLLV",
+          "amountRaw": "75"
+        }
+      ],
+      "slot": 530695787,
+      "quoteMint": "So11111111111111111111111111111111111111112",
+      "poolAddress": "EKKUWqwbZKeq4hdth8kdYuHZBtvxDCu3kZahHATbba32"
+    },
+    {
+      "signature": "ZW9adna1pfW5vPV2ybhEtV6PKJ8mmoLvCbTFiqtdsobiZUdv6Ev9sE24qfcy95d3uFPBmpNZLp6sUVd6kkro1Rv",
+      "side": "sell",
+      "feeRaw": "49701",
+      "treasuryRaw": "49205",
+      "referralRaw": "496",
+      "levels": [
+        {
+          "level": 1,
+          "recipient": "Gqwkn8zoebU2K9A7CPVKV5jfFgkyMMSNM66R2GsjZyK6",
+          "amountRaw": "298"
+        },
+        {
+          "level": 2,
+          "recipient": "7F6CFBEbVzqBiToNVEPYQj9M1h435a76jF9h57c6wBfS",
+          "amountRaw": "124"
+        },
+        {
+          "level": 3,
+          "recipient": "4Sap8EpFAvgBxwwUP3Doz2nBiobg7AVo7G8Xqxr1CLLV",
+          "amountRaw": "74"
+        }
+      ],
+      "slot": 530695820,
+      "quoteMint": "So11111111111111111111111111111111111111112",
+      "poolAddress": "EKKUWqwbZKeq4hdth8kdYuHZBtvxDCu3kZahHATbba32"
+    }
+  ],
+  "independentPayments": [
+    {
+      "signature": "3Z7sCiD7nr2cuG9Qq9ZgvEj1vfTKPRg5YAzGrvGarikf5k6NPfdbB15LfTzqYmzXWTBPDT2jhfb6nQcuxhKpsB1Z",
+      "quoteId": "ec4ddc64-b243-4a8f-901f-fce11a20c937",
+      "level": 1,
+      "amountRaw": "300",
+      "feeLamports": "10000",
+      "recipientNetDeltaLamports": "-9700",
+      "sourceDebitVerified": true,
+      "exactMessageVerified": true,
+      "recipientCreditVerified": true,
+      "finalized": true,
+      "slot": 530695845
+    },
+    {
+      "signature": "63ZeToS8pgDcLj4dcjdkDDE3kesm8wF5GfPKjKC1wuBTJkq9jWLpbYTqgiUzWvQmuo1vKxVP4AjMyQN3vkNGe7Tq",
+      "quoteId": "ec4ddc64-b243-4a8f-901f-fce11a20c937",
+      "level": 2,
+      "amountRaw": "125",
+      "feeLamports": "10000",
+      "recipientNetDeltaLamports": "-9875",
+      "sourceDebitVerified": true,
+      "exactMessageVerified": true,
+      "recipientCreditVerified": true,
+      "finalized": true,
+      "slot": 530695865
+    },
+    {
+      "signature": "45Eyr1zZZHASfnEEAdapwPdnnV8LStVyhRM9wV1jkEBBVNYUSAgiLhGGC2CZyBvrjHpfPkMs4GHmV281yWT55m7V",
+      "quoteId": "ec4ddc64-b243-4a8f-901f-fce11a20c937",
+      "level": 3,
+      "amountRaw": "75",
+      "feeLamports": "10000",
+      "recipientNetDeltaLamports": "-9925",
+      "sourceDebitVerified": true,
+      "exactMessageVerified": true,
+      "recipientCreditVerified": true,
+      "finalized": true,
+      "slot": 530695885
+    },
+    {
+      "signature": "thgtRJBrvp1wAre6DEcGr7gg8foHc3onLLHXQoyTihmrS8qwS7QVU9nVSTieMjjBtmmS4BcCxNmUb8pLA8neZbW",
+      "quoteId": "f71c9f45-2b96-4a13-8c60-a96884a5d362",
+      "level": 1,
+      "amountRaw": "298",
+      "feeLamports": "10000",
+      "recipientNetDeltaLamports": "-9702",
+      "sourceDebitVerified": true,
+      "exactMessageVerified": true,
+      "recipientCreditVerified": true,
+      "finalized": true,
+      "slot": 530695907
+    },
+    {
+      "signature": "4rSHSa6AxpPvMFr8wAkkFAYnQPxKR81PpfLYwDQds47rshcaYnZoZcAr9rbe7PoCoQJMJfvTnkWhcRwq6YpGci1w",
+      "quoteId": "f71c9f45-2b96-4a13-8c60-a96884a5d362",
+      "level": 2,
+      "amountRaw": "124",
+      "feeLamports": "10000",
+      "recipientNetDeltaLamports": "-9876",
+      "sourceDebitVerified": true,
+      "exactMessageVerified": true,
+      "recipientCreditVerified": true,
+      "finalized": true,
+      "slot": 530695927
+    },
+    {
+      "signature": "5k87Bi4fSAQpMhbshdBuqorkC6YFb8ebs2tARENLrabydW6gsrWfzPF4qT3hrnTN5aYPJEDSzb2h7XwmsMnzUmJH",
+      "quoteId": "f71c9f45-2b96-4a13-8c60-a96884a5d362",
+      "level": 3,
+      "amountRaw": "74",
+      "feeLamports": "10000",
+      "recipientNetDeltaLamports": "-9926",
+      "sourceDebitVerified": true,
+      "exactMessageVerified": true,
+      "recipientCreditVerified": true,
+      "finalized": true,
+      "slot": 530695947
+    }
+  ],
+  "qualification": "Isolated real Devnet buy/sell, app-fee transfers and wallet-paid claims. Uses disposable QA graph and signer, not the deployed app referral graph or owner OAuth sessions. Paired-token proofs use encoded regressions, not a live paired-token execution. No live application deployment.",
+  "independentBonusRanking": {
+    "scope": "Isolated naturally completed five-minute SOL-only Devnet QA window; not a global app daily snapshot",
+    "day": "qa5m:2026-12-08T04:00:00Z@7b8b0573d0b9",
+    "start": 1796702400,
+    "end": 1796702700,
+    "hash": "64251982eb814e4df7e2a88d6582158c74f4ca6f5403444ae6a340729295f0e4",
+    "fullFeesLamports": "99701",
+    "referralScoring": "three-level-full-fees-v1",
+    "ranks": [
+      {
+        "rank": 1,
+        "wallet": "4Sap8EpFAvgBxwwUP3Doz2nBiobg7AVo7G8Xqxr1CLLV",
+        "scoreLamports": "99701",
+        "percentOfCategory": 50,
+        "bonusLamports": "0"
+      },
+      {
+        "rank": 2,
+        "wallet": "7F6CFBEbVzqBiToNVEPYQj9M1h435a76jF9h57c6wBfS",
+        "scoreLamports": "99701",
+        "percentOfCategory": 30,
+        "bonusLamports": "0"
+      },
+      {
+        "rank": 3,
+        "wallet": "Gqwkn8zoebU2K9A7CPVKV5jfFgkyMMSNM66R2GsjZyK6",
+        "scoreLamports": "99701",
+        "percentOfCategory": 20,
+        "bonusLamports": "0"
+      }
+    ],
+    "bonusFundingSources": 0,
+    "bonusPaymentsSubmitted": 0
+  }
+}

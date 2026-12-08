@@ -9,6 +9,7 @@ const buckets = ['launches', 'listings', 'listingQuotes', 'boostQuotes', 'boostR
 const referralBuckets = { referralCodes: 'codes', referralWallets: 'wallets', referralAttributions: 'attributions', referralChallenges: 'challenges' };
 buckets.push('creatorProfiles', 'top100Snapshots');
 buckets.push('productIssues');
+buckets.push('appTradeReferralQuotes','appTradeReferralReceipts','appTradeReferralPayments','appTradeReferralScans');
 buckets.push('adminSettings', 'adminAudit', 'adminWithdrawalIntents');
 buckets.push('launchServiceQuotes');
 buckets.push('launchSymbolReservations');
@@ -29,7 +30,7 @@ function baseState() {
   return { version: 4, launches: {}, listings: {}, listingQuotes: {}, boostQuotes: {}, boostReceipts: {}, launchTierQuotes: {}, xPublicTradeShares: {}, settlements: {}, v3Settlements: {}, v3TokenBonusSources: {}, v3TokenBonusConversions: {}, v3TokenBonusScans: {}, v3MintAutomationInitializations: {}, v3CommunityFunding: {}, v3CreatorRewardFunding: {}, v3HolderRewardFunding: {}, v3CreatorWalletPayout: {}, v3ReferralPayouts: {}, v3OperationsPayout: {}, v3XClaims: {}, v3BuybackOrders: {}, obligations: {}, claims: {}, referralClaims: {}, payouts: {}, collections: {}, burnReceipts: {}, buybackOrders: {}, communityReserveReceipts: {}, launchReviews: {}, alerts: {}, xIntake: {}, coinChats: {}, shareVisits: {}, creatorProfiles: {}, referrals: { codes: {}, wallets: {}, attributions: {}, challenges: {} } };
 }
 
-function initialState() { return { ...baseState(), v3PairedXClaims:{}, mainnetTrades:{}, mainnetTradeCursor:{}, pairLaunches:{}, projectUpdates:{}, launchPostEmails:{}, developerTokenReleases:{}, boostPayments:{}, top100Snapshots:{}, productIssues:{}, adminSettings:{}, adminAudit:{}, adminWithdrawalIntents:{}, adminJwtRevocations:{}, adminWithdrawalRequests:{}, outflowWatch:{}, outflowAlerts:{}, launchServiceQuotes:{}, launchSymbolReservations:{}, v3AllocationResidualPlans:{}, v3AgencyExecutions:{}, v3AgencyPromotions:{}, communityExecutions:{}, manualReferralPayoutClaims:{} }; }
+function initialState() { return { ...baseState(), appTradeReferralQuotes:{}, appTradeReferralReceipts:{}, appTradeReferralPayments:{}, appTradeReferralScans:{}, v3PairedXClaims:{}, mainnetTrades:{}, mainnetTradeCursor:{}, pairLaunches:{}, projectUpdates:{}, launchPostEmails:{}, developerTokenReleases:{}, boostPayments:{}, top100Snapshots:{}, productIssues:{}, adminSettings:{}, adminAudit:{}, adminWithdrawalIntents:{}, adminJwtRevocations:{}, adminWithdrawalRequests:{}, outflowWatch:{}, outflowAlerts:{}, launchServiceQuotes:{}, launchSymbolReservations:{}, v3AllocationResidualPlans:{}, v3AgencyExecutions:{}, v3AgencyPromotions:{}, communityExecutions:{}, manualReferralPayoutClaims:{} }; }
 
 function normalizeState(state) {
   const next = { ...initialState(), ...state };
@@ -63,6 +64,8 @@ function normalizeState(state) {
   next.v3HolderRewardFunding ||= {};
   next.v3CreatorWalletPayout ||= {};
   next.v3ReferralPayouts ||= {};
+  next.appTradeReferralQuotes ||= {}; next.appTradeReferralReceipts ||= {};
+  next.appTradeReferralPayments ||= {}; next.appTradeReferralScans ||= {};
   next.v3OperationsPayout ||= {}; next.v3PairedXClaims ||= {};
   next.v3XClaims ||= {};
   next.v3BuybackOrders ||= {};

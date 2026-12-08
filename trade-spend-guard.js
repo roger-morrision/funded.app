@@ -1,5 +1,7 @@
 const LAMPORTS_PER_SOL = 1_000_000_000;
 export const TRADE_COST_ALLOWANCE_LAMPORTS = 5_000_000n;
+export const tradeAccountCostLamports=trade=>typeof trade?.networkCostsLamports==='string'&&/^(0|[1-9]\d*)$/.test(trade.networkCostsLamports)
+  ?BigInt(trade.networkCostsLamports):TRADE_COST_ALLOWANCE_LAMPORTS;
 
 export function buyRequiredLamports({ amountSol, slippagePercent, feeBps, trade = null }) {
   if (!Number.isFinite(amountSol) || amountSol <= 0 || !Number.isFinite(slippagePercent) || slippagePercent < 0.1 || slippagePercent > 10 || !Number.isInteger(feeBps) || feeBps < 0 || feeBps > 500) return null;
@@ -13,7 +15,7 @@ export function buyRequiredLamports({ amountSol, slippagePercent, feeBps, trade 
   const appFee = trade?.feeLamports != null
     ? BigInt(trade.feeLamports.toString())
     : (amountLamports * BigInt(feeBps) + 9_999n) / 10_000n;
-  return maximumSpend + appFee + TRADE_COST_ALLOWANCE_LAMPORTS;
+  return maximumSpend + appFee + tradeAccountCostLamports(trade);
 }
 
 export function hasBuyBalance(balanceLamports, inputs) {
@@ -39,5 +41,5 @@ export function buyRequiredQuoteUnits({ amount, quoteDecimals, slippagePercent, 
 export function hasBuyQuoteBalance({ quoteRaw, solLamports }, inputs) {
   const required = buyRequiredQuoteUnits(inputs);
   return required != null && quoteRaw != null && BigInt(quoteRaw) >= required
-    && solLamports != null && BigInt(solLamports) >= TRADE_COST_ALLOWANCE_LAMPORTS;
+    && solLamports != null && BigInt(solLamports) >= tradeAccountCostLamports(inputs.trade);
 }

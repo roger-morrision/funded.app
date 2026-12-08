@@ -188,13 +188,13 @@ Rewards separates claims from automatic payouts: Coin creator, Coin holder, X cl
 
 Route: `#referrals`. In-app guide: `#docs/referrals`.
 
-Share your invite link. A creator's upline is frozen at first touch. Levels pay 0.6% / 0.25% / 0.15% of that creator's gross collected creator fees (1% total). Open Referrals with the earning wallet, choose Claim reward and sign the claim message; the payout is SOL. Missing levels stay in the community reserve. The Daily referrer bonus is a separate, automatic program.
+Share your invite link. Creator fees and app trading fees accrue commissions to the frozen three-level upline at the published creator-fee referral rates: currently 0.6% / 0.25% / 0.15% of the full fee (1% total). An app trading-fee quote freezes the trader's first-touch upline, rates and asset without adding another fee. App fee commissions retain the collected SOL or paired token. Open Referrals with the earning wallet, choose Claim reward and review its claim message or transaction. Missing app-fee levels and integer dust stay with the trading-fee treasury; creator-fee missing levels retain their saved reserve rules. The Daily referrer bonus is a separate, automatic program.
 
 ## Daily bonuses
 
 Route: `#bonuses`. In-app guide: `#docs/daily-bonus`.
 
-The 4% Daily bonus pool is split equally between creators, direct referrers and traders. Each category pays its top three 50% / 30% / 20% after the UTC day closes at 00:00 UTC. Winners receive SOL automatically after the snapshot and source funding are verified; there is no claim. Devnet QA and fast-test mode use labeled 5-minute windows (fast-test covers the last two hours). See [Daily bonus rules](daily-bonus-policy.md).
+The 4% Daily bonus pool is split equally between creators, referrers and traders. Referrers rank by full verified creator fees and app trading fees across levels 1–3, without commission weighting; supported mixed assets use verified historical USD prices. App fees contribute referral scores only, without funding the bonus pool a second time. Each category pays its top three 50% / 30% / 20% after the UTC day closes at 00:00 UTC. Winners receive SOL automatically after the snapshot and source funding are verified; there is no claim. Existing snapshots retain their original rules and paid rankings. Devnet QA and fast-test mode use labeled 5-minute windows (fast-test covers the last two hours). See [Daily bonus rules](daily-bonus-policy.md).
 
 ## Airdrops
 

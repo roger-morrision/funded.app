@@ -1,0 +1,73 @@
+{
+  "date": "2026-12-08",
+  "branch": "codex/devnet-acceptance-gaps",
+  "scope": "Three-level app trading-fee commissions and full-fee Daily referrer ranking implementation",
+  "deployment": { "deployed": false, "activated": false, "mainnetSupported": false },
+  "policy": {
+    "basis": "Effective creator-fee referral rates, applied to collected app trading fees",
+    "sharedPoolPercent": 20,
+    "levelPercentOfSharedPool": [3, 1.25, 0.75],
+    "levelPercentOfCollectedAppFee": [0.6, 0.25, 0.15],
+    "defaultTradingFeeBps": 100,
+    "additionalTraderCharge": false,
+    "missingLevelsAndRoundingDust": "App treasury",
+    "ranking": "Full verified fees across levels 1-3, not commission-weighted",
+    "rankingVersion": "three-level-full-fees-v1"
+  },
+  "implemented": [
+    "Authenticated immutable quotes bind first-touch ancestors, policy, side, actual quote asset and exact funding amounts.",
+    "Existing app fee atomically splits between treasury and dedicated referral funding in the signed trade.",
+    "Finalized successful Pump/PumpSwap trade and exact same-transaction fee transfers are independently proved.",
+    "SOL and paired-token commissions remain separate assets in Referrals and Rewards.",
+    "Recipient-approved wallet-paid claims persist signed attempts before submission and reconcile the original identity.",
+    "Bounded receipt backfill recovers missing browser submissions and blocks incomplete bonus evidence.",
+    "Disabling new quotes preserves old claims, receipt recovery and reserved-wallet withdrawal protection.",
+    "Historical bonus snapshots retain their scoring version; new rankings include verified full fees across all three levels."
+  ],
+  "liveDevnet": {
+    "manifest": "app-trading-fee-referrals-live-2026-12-08.json",
+    "scope": "Isolated disposable referral graph; actual RICH PumpSwap buy and sell using production transaction builders and receipt verification",
+    "finalizedTrades": 2,
+    "finalizedClaims": 6,
+    "allThreeLevelsOnBothSides": true,
+    "independentExactMessageAndBalanceProof": true,
+    "replayRetainsOriginalSignatures": true,
+    "reservedLamportsAfterClaims": "0",
+    "unusedNativeWalletBalancesRefunded": true,
+    "fullFeeRanking": {
+      "scope": "Naturally completed five-minute SOL-only QA window, not a global app daily snapshot",
+      "fullFeesLamports": "99701",
+      "eachAncestorScoreLamports": "99701",
+      "ancestors": 3,
+      "bonusPaymentsSubmitted": 0,
+      "appFeesCountedAsBonusFunding": false
+    },
+    "productionReferralGraphChanged": false,
+    "ownerAuthenticationExercised": false,
+    "pairedTokenLiveExecution": false
+  },
+  "validation": {
+    "rootRegression": { "passed": 612, "failed": 0, "skipped": 0 },
+    "security": { "passed": 637, "failed": 0, "skipped": 0, "requiredPassed": 603, "required": 603 },
+    "productionIntegration": { "passed": 180, "failed": 0, "skipped": 1, "requiredPassed": 176, "required": 176 },
+    "browserSmoke": { "passed": 76, "failed": 0, "skipped": 6, "qualification": "Current local Devnet production build before final amount-group styling; read-only public API proxy. Four automatic-development-wallet and two Mainnet-only cases are capability-gated." },
+    "finalClientAndSharedUIRegression": { "passed": 29, "failed": 0, "skipped": 0 },
+    "pairedTokenProofs": "Encoded transaction, receipt and claim regression cases; no live paired-token execution",
+    "renderedUI": "Populated Referrals and Rewards panels at 320, 390, 900 and 1280px. At 320/390px also 125% root text: exact amount/unit groups remain one line, assets wrap separately, no horizontal overflow, readable fonts. Runtime gold metric animation, refresh, reduced motion and restored claim-button amounts verified.",
+    "productionBuild": "passed; nonfatal service-fees-client static/dynamic import warning",
+    "sourceSize": "passed; 1904 maintained code files",
+    "diffCheck": "passed",
+    "independentFinancialReview": "No further material findings after fixes and 38 focused regressions",
+    "cssBudget": { "status": "existing-baseline-failure", "files": "139/138", "hexColors": "2686/2683", "important": "537/538", "countsChanged": false },
+    "cce": "CLI and graph unavailable; index and savings could not run"
+  },
+  "remaining": [
+    "Deploy and enable the Devnet feature with a ready dedicated referral signer; current deployed app has not been updated.",
+    "Execute the paired-token financial flow live; encoded proof regressions are narrower evidence.",
+    "Provide reviewed historical prices for eligible assets beyond supported SOL/USDC bonus scoring; unpriced eligible assets intentionally block ranking with an explicit reason.",
+    "Complete the original fresh owner X sign-in/wallet-binding and administrator wallet/email-code journeys.",
+    "Complete production financial-worker crash/fault injection and remaining fresh observer/adversarial acceptance; isolated QA proofs do not certify these.",
+    "Resolve the pre-existing CSS file/color budget overage."
+  ],
+  "priorAcceptance": "devnet-acceptance-2026-12-08.json"
+}

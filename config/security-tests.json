@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "scope": "Current-source community opening/replay/history rejection coverage plus fail-closed security runner; local mocked fixtures, not full security audit or chain acceptance.",
+  "scope": "Current-source security regressions including app trading-fee referral policy, atomic funding, receipt proofs, durable wallet-paid claims, backfill, rollback protection and versioned bonus scoring; local fixtures, not independent audit or live deployment acceptance.",
   "files": [
     {
       "path": "tests/security/holder-index-scan-limit.test.mjs",
@@ -941,6 +941,138 @@
       "requiredTests": [
         "snapshot revocation is forbidden to hot signing keys",
         "Mainnet automation setup includes creator consent in the signed message"
+      ]
+    },
+    {
+      "path": "tests/app-trade-referral-policy.test.mjs",
+      "requiredTests": [
+        "app fee commissions use the exact effective creator-fee percentages",
+        "missing levels and raw-unit dust remain in treasury without redistributing rewards",
+        "large SOL or token raw amounts stay exact and conserved",
+        "malformed amounts, inconsistent policies and self/cyclic uplines fail closed"
+      ]
+    },
+    {
+      "path": "tests/app-trade-referral-service.test.mjs",
+      "requiredTests": [
+        "quote freezes server-derived fee, first-touch upline and active revision",
+        "quote rounds fee up exactly and rejects untrusted fee, network, and malformed side",
+        "cycles fail closed; future first-touch edges do not earn",
+        "quote creation is capped per wallet and active unscanned quotes globally",
+        "routes require same origin, bounded mutations, quote owner and claim owner sessions",
+        "paired quote decimals come from the actual mint; caller decimals cannot change amounts",
+        "readiness requires the configured dedicated signable referral handle and published policy",
+        "first-touch quote timing preserves milliseconds and excludes later edges within the same second"
+      ]
+    },
+    {
+      "path": "tests/app-trade-referral-receipt.test.mjs",
+      "requiredTests": [
+        "receipt rejects Mainnet before querying transaction",
+        "receipt rejects failed finalized transaction and missing actual trade",
+        "paired recipient metadata must prove exact actual mint owner decimals and net credit",
+        "receipt ledger credits a quote and signature once; unproven public hints never persist",
+        "permanent semantic receipt errors have a stable code while RPC gaps remain retryable",
+        "paired referral funding must reach the exact canonical ATA used for claims",
+        "a frozen independently verified noncanonical PumpSwap pool earns fees without relaxing other wallet callers"
+      ]
+    },
+    {
+      "path": "tests/app-trade-referral-claims.test.mjs",
+      "requiredTests": [
+        "claims derive recipient and amount from finalized saved entitlement only",
+        "uncertain broadcast persists exact signed wire and never refreshes or re-signs",
+        "changed wallet payout instructions cannot obtain referral authority signature or broadcast",
+        "finalized recipient-paid SOL receipt releases reserve once and repeat never broadcasts",
+        "paired claims retain actual asset, mint decimals and exact funded amount",
+        "proven finalized failure restores owed claim and requires a fresh wallet approval before one successful payment",
+        "unlanded or mismatched failure proof cannot unlock a fresh payout attempt",
+        "unsafe or negative native balances and a mismatched landed message cannot settle a claim"
+      ]
+    },
+    {
+      "path": "tests/app-trade-referral-backfill.test.mjs",
+      "requiredTests": [
+        "missed browser receipts are recovered from finalized quote-memo history exactly once",
+        "a complete finalized empty scan proves no payment; an RPC gap never does",
+        "backfill never scans Mainnet or closes a quote before its expiry is finalized",
+        "malformed or non-finalized checkpoints cannot certify missing receipts",
+        "quote clock-skew allowance keeps midnight trades in prior-day coverage",
+        "a memo-only invalid receipt cannot poison later quotes or snapshot coverage"
+      ]
+    },
+    {
+      "path": "tests/app-trade-referral-runtime.test.mjs",
+      "requiredTests": [
+        "enabled runtime exposes exact published policy and reserves the referral pool from admin withdrawals",
+        "disabled/Mainnet runtimes do not acquire a payout capability or enable new writes",
+        "an enabled runtime with unavailable signer fails closed rather than silently routing all fees to treasury",
+        "admin withdrawal cannot draw on the active referral commission pool",
+        "disabling quotes or rotating the signer does not unlock existing or potentially landed fee pools",
+        "quote rollback retains authenticated claim and receipt recovery routes"
+      ]
+    },
+    {
+      "path": "tests/app-trade-referral-persistence.test.mjs",
+      "requiredTests": [
+        "file-store restart preserves frozen quotes, funded receipts, uncertain attempts and backfill checkpoints",
+        "Postgres entity projection registers all four financial and recovery buckets",
+        "legacy referral transfer helper cannot spend the active app-commission wallet",
+        "legacy transfers remain blocked after the quote feature is rolled back"
+      ]
+    },
+    {
+      "path": "tests/daily-bonus-three-level.test.mjs",
+      "requiredTests": [
+        "new referral rule scores full fees at every frozen level without changing bonus funding",
+        "legacy snapshots remain byte-for-byte direct-only when new attribution is present",
+        "three-level score rejects duplicate, self, cyclic or unfrozen attribution",
+        "app fee receipts score referrals once but never create a second funding source",
+        "app fee evidence reader verifies exact frozen receipt and blocks known unresolved attempts only for new rules",
+        "app receipt reader bounds archival RPC by immutable quote interval rather than mutable receipt blockTime",
+        "quote candidate bounds include midnight skew and exact expiry while excluding next-window candidates",
+        "no-ancestor unsupported app fee cannot affect referral ranks and needs no proof or price scoring",
+        "an eligible referral fee in an unpriced asset visibly blocks rather than silently dropping its score",
+        "mixed SOL and USDC app full fees sum by USD at mixed levels with exact frozen price evidence",
+        "new service captures default three-level rule and retains exact old snapshot bytes on replay",
+        "settlement proof cache separates legacy rows from three-level frozen attribution",
+        "provisional common USD referrals use full creator and app fees for every frozen level",
+        "paired automation verifies and freezes recipients one, two and three while historical readers stay direct-only"
+      ]
+    },
+    {
+      "path": "tests/public-post-policy.test.mjs",
+      "requiredTests": [
+        "public POST dispatch admits exact new referral routes while retaining wallet/session checks in handlers"
+      ]
+    },
+    {
+      "path": "tests/trade-referrals-client.test.mjs",
+      "requiredTests": [
+        "quote provider freezes exact fee basis and rejects unavailable or altered quotes",
+        "SOL fees split into exact treasury and referral transfers with quote memo",
+        "paired-token fee transfers retain quote mint and decimals",
+        "trade referral claims preserve distinct identity and asset units",
+        "recovery preserves quote identity across receipt updates and reloads",
+        "a referral quote that expires during wallet approval is never broadcast",
+        "saved trade receipt is cleared only for its exact finalized quote and signature",
+        "disabling new quotes preserves existing commissions and their claim path"
+      ]
+    },
+    {
+      "path": "tests/funded-trade-referrals.test.mjs",
+      "requiredTests": [
+        "the connected funded quote obtains a frozen referral quote through the actual quote owner",
+        "funded completion retains the signed quote identity when finalized receipt recording fails",
+        "the funded dialog refuses a fee-only preview after referrals are enabled"
+      ]
+    },
+    {
+      "path": "tests/trade-account-costs.test.mjs",
+      "requiredTests": [
+        "paired first buy counts each missing ATA once using actual RPC rent and exact message fee",
+        "existing ATAs incur no rent and missing RPC evidence rejects before signing",
+        "Token-2022 ATA rent includes immutable-owner account space from the mint program"
       ]
     }
   ]

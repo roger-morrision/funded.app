@@ -29,7 +29,7 @@ export function feeBenefitExplanation(key){
       links:[['Invite link & referral payouts','#referrals']],
     },
     community:{
-      who:'The top 3 wallets in each of three categories: creators by finalized settled creator fees, direct referrers by their referred creators’ settled fees, and traders by finalized buy and sell SOL volume. Participation alone does not earn a ranked award.',
+      who:'The top 3 wallets in each of three categories: creators by finalized settled creator fees, referrers by full verified creator and app trading fees across levels 1–3, and traders by finalized buy and sell quote volume. Referral scores use full fees rather than commission-weighted fees. Supported assets use common historical USD values. Participation alone does not earn a ranked award.',
       when:'Each standard UTC day closes at 00:00 UTC. Rankings are fixed after that completed window is verified. Fees enter the window in which settlement finalizes. Winners are paid after the snapshot, from the day’s settled creator fees; the cutoff is not an immediate payment promise.',
       receive:'Winning wallets receive SOL automatically after each 00:00 UTC snapshot. No manual claim or recipient signature is required. Each trade may wake ready processing, but cannot pay an unfinished ranking window. Check Daily bonuses for current availability and receipts.',
       conditions:`Each category receives one third of the bonus pool. Within that category, 1st receives ${ranks[0]}%, 2nd ${ranks[1]}% and 3rd ${ranks[2]}%. Unfilled ranks retain their share in the reserve. Only explicitly labeled Devnet QA programs use five-minute ranking windows.`,

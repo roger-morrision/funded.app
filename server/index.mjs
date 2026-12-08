@@ -5,6 +5,8 @@ import {createAgencyProgressReader} from './agency-progress.mjs';
 import { createPublicTradeSharingRoutes } from './routes/public-trade-sharing.mjs';
 import {deploymentCluster,mainnetMutationBlocked} from './network-write-policy.mjs';
 import {startApiFinancialWorkerServices} from './api-financial-workers.mjs';
+import {createAppTradeReferralRuntime} from './app-trade-referral-runtime.mjs';
+import {publicPostAllowed} from './public-post-policy.mjs';
 import {createLaunchPostEmailWorker} from './launch-post-email.mjs';
 import {createMigrationPostEmailWatcher} from './migration-post-email.mjs';
 import { createLaunchSupportRoutes } from './routes/launch-support.mjs';
@@ -192,10 +194,7 @@ function authorized(req) {
 function requireAuthorized(req, res) { if (authorized(req)) return true; json(res, 401, { error: 'Keeper/indexer API authorization is required.' }); return false; }
 // Retired public claim paths reach the V3 router's 410 guard without an auth
 // challenge; no legacy write handler is registered below it.
-function publicPost(path) { return publicPostPaths.has(path) || publicWalletSignedV3Post(path) || /^\/api\/tokens\/[^/]+\/(?:v3-x-claim\/[^/]+\/(?:prepare|verify|execute)|v3-x-claim-batch\/execute)$/.test(path)
-  || /^\/api\/sol-claims\/[^/]+\/(?:prepare|verify|attest|execute)$/.test(path)
-  || /^\/api\/referral-claims\/[^/]+\/(?:verify|execute)$/.test(path)
-  || /^\/api\/tokens\/[^/]+\/(?:creator-claim\/(?:prepare|request|settle)|reward-funding\/settle)$/.test(path); }
+const publicPost=path=>publicPostAllowed(path,{paths:publicPostPaths,walletSignedV3:publicWalletSignedV3Post});
 function localDevWalletRequest(req, path) {
   if (!devMode || !/^\/api\/dev-wallet\/sign-(?:transaction|message)$/.test(path)) return false;
   try {
@@ -253,7 +252,7 @@ const {
   launchPolicyConfig,
   collectPumpCreatorFees,
 } = createFeeRouterService({ store, solanaCluster, solanaRpcUrl, fundedTokenMint, devnetTestMode, xConfig, resolveXUser });
-
+const appTradeReferrals=createAppTradeReferralRuntime({store,solanaCluster,solanaRpcUrl,referralPayoutKeypair,body,respond:json,referralSession,clientKey});
 const readReceiptEvidence = createReceiptEvidenceReader({ store, cluster: solanaCluster,
   connectionFactory: () => createReceiptRpcConnection(solanaRpcUrl, 'confirmed'),
   officialGenesis: () => solanaCluster === 'devnet' ? Promise.resolve(DEVNET_GENESIS_HASH) : new Connection(clusterApiUrl(solanaCluster), 'confirmed').getGenesisHash() });
@@ -369,14 +368,14 @@ const handleV3Routes = createV3Routes({
   solanaCluster, solanaRpcUrl, v3AuthorityKeypair, respond:json,
 });
 const handleAdminRoutes = createAdminRoutes({ store, body, respond:json, solanaCluster,
-  solanaRpcUrl, keeperKeypair, referralPayoutKeypair, v3AuthorityKeypair, dailyBonusRuntime,automaticRewardStore, adminJwt });
+  solanaRpcUrl, keeperKeypair, referralPayoutKeypair, v3AuthorityKeypair, dailyBonusRuntime,automaticRewardStore, adminJwt,protectedSources:appTradeReferrals.protectedSources });
 
 const handleDiscoveryRoutes = createDiscoveryRoutes({
   store, solanaCluster, solanaRpcUrl, birdeyeChain, fetchBirdeye, fetchPump, clientKey, respond: json, tokenCache, freeMarketData,
   warmMarketActivity: mints => handleTokenMarketRoutes.warmMarketActivity(mints),
 });
 const handleLaunchQuoteRoutes = createLaunchQuoteRoutes({
-  getPrimaryRich, store, solanaCluster, body, clientKey, currentLaunchTierPricing, fundedTokenMint, id, respond: json,
+  getPrimaryRich, store, solanaCluster, body, clientKey, currentLaunchTierPricing, fundedTokenMint, id, respond: json,tradeReferralConfiguration:appTradeReferrals.configuration,
 });
 const handleDevnetMetadataRoutes = createDevnetMetadataRoutes({store,solanaCluster,solanaRpcUrl,devnetMetadataOrigin,body,respond:json,allowMainnetPublishing:pairLaunchEnabled({solanaCluster}),atomicLaunchEnabled:async()=>{const config=await v3LaunchConfig();return config.ready===true&&config.atomicLaunchV1?.enabled===true;}});
 const handleRewardStatusRoutes = createRewardStatusRoutes({
@@ -444,6 +443,7 @@ async function handle(req, res) {
     if (await handleAirdropsRoutes(req, res, url, requestId)) return;
     if (await handleServiceStatus(req, res, url)) return;
     if (await handleLaunchQuoteRoutes(req, res, url)) return;
+    if (await appTradeReferrals.handle(req,res,url)) return;
     if (await handleXIdentityRoutes(req, res, url, requestId)) return;
     if (await handleXWebhookRoutes(req, res, url)) return;
     if (await handleOperationsStatus(req, res, url)) return;
@@ -495,6 +495,6 @@ async function handle(req, res) {
 
 await startShareVisitCleanup({ store });
 startAppListener({port,host,handle,solanaRpcUrl});
-startApiFinancialWorkerServices({solanaCluster,solanaRpcUrl,fundedTokenMint,getPrimaryRich,automaticRewardStore,v3AuthorityKeypair,keeperKeypair,referralPayoutKeypair,dailyBonusRuntime,store});
+startApiFinancialWorkerServices({solanaCluster,solanaRpcUrl,fundedTokenMint,getPrimaryRich,automaticRewardStore,v3AuthorityKeypair,keeperKeypair,referralPayoutKeypair,dailyBonusRuntime,store,appTradeReferrals});
 createLaunchPostEmailWorker({store,connection:new Connection(solanaRpcUrl,'finalized'),cluster:solanaCluster}).start();
 createMigrationPostEmailWatcher({store,connection:new Connection(solanaRpcUrl,'finalized'),cluster:solanaCluster}).start();

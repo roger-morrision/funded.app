@@ -49,14 +49,36 @@ export const lamportsToSol=value=>{
   return `${whole}${fraction?`.${fraction}`:''}`;
 };
 
+// Keep each exact amount and its unit together while allowing asset groups to
+// wrap independently. These nodes contain display text only, never HTML.
+export function assetAmountGroups(document,amounts){
+  const group=document.createElement('span');group.className='payout-amount-groups';
+  amounts.forEach((amount,index)=>{
+    if(index)group.append(document.createTextNode(' + '));
+    const value=document.createElement('span');value.className='payout-asset-amount';value.textContent=amount;
+    group.append(value);
+  });
+  return group;
+}
+export function labelledAssetAmounts(document,tag,label,amounts){
+  const node=document.createElement(tag);node.className='payout-amount-line';
+  node.append(document.createTextNode(`${label} `),assetAmountGroups(document,amounts));return node;
+}
+
 // A "Claim all (X SOL)" button that disables itself while claiming.
-export function claimAllButton({label,amountLamports,amountText=null,onClaim,id}) {
+export function claimAllButton({label,amountLamports,amountText=null,amountParts=null,onClaim,id}) {
   const idle=`${label} (${amountText||`${lamportsToSol(amountLamports)} SOL`})`;
   const button=document.createElement('button');button.type='button';button.className='primary-button';button.textContent=idle;
+  const render=()=>{
+    if(!amountParts){button.textContent=idle;return;}
+    button.classList.add('payout-amount-button');
+    button.replaceChildren(document.createTextNode(label),assetAmountGroups(document,amountParts));
+  };
+  render();
   if(id)button.id=id;
   button.addEventListener('click',async()=>{
     button.disabled=true;button.textContent='Claiming…';
-    try{await onClaim();}finally{if(button.isConnected){button.disabled=false;button.textContent=idle;}}
+    try{await onClaim();}finally{if(button.isConnected){button.disabled=false;render();}}
   });
   return button;
 }

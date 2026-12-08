@@ -13,7 +13,7 @@ const address=value=>value?.toBase58?.() || value?.pubkey?.toBase58?.() || Strin
 // Decode only successful, finalized receipts belonging to this wallet. The
 // wallet's token-balance metadata supplies mint/decimal identities; PumpSwap
 // receipts must also identify that mint's canonical SOL pool.
-export function walletTradeRows({transaction,reference,wallet,decodePoolEvent,anyQuote=false}) {
+export function walletTradeRows({transaction,reference,wallet,decodePoolEvent,anyQuote=false,allowedPools=[]}) {
   if (!transaction || transaction.meta?.err!==null || transaction.slot!==reference.slot
     || !Number.isSafeInteger(transaction.slot)||transaction.slot<1||reference.confirmationStatus!=='finalized'
     || transaction.transaction?.signatures?.[0]!==reference.signature
@@ -55,9 +55,10 @@ export function walletTradeRows({transaction,reference,wallet,decodePoolEvent,an
       const trades=curve?decodePumpTrades([event.log],key,{anyQuote})
         : quotes.flatMap(quoteMint=>{
           const canonical=canonicalPumpPoolPda(key,quoteMint);
-          if(!eventPool?.equals(canonical))return [];
+          const allowed=allowedPools.some(row=>row.poolAddress===eventPool?.toBase58()&&row.mint===mint&&row.quoteMint===quoteMint.toBase58());
+          if(!eventPool?.equals(canonical)&&!allowed)return [];
           return decodePumpSwapTrades([`Program ${event.program} invoke [1]`,event.log,
-            `Program ${event.program} success`],canonical,decodePoolEvent,{quoteMint});
+            `Program ${event.program} success`],eventPool,decodePoolEvent,{quoteMint});
         });
       for (const trade of trades) {
         if (trade.trader!==wallet) continue;
@@ -72,7 +73,7 @@ export function walletTradeRows({transaction,reference,wallet,decodePoolEvent,an
           side:trade.isBuy?'buy':'sell',solLamports:paired?null:String(trade.solLamports),
           ...(paired?{quoteMint:trade.quoteMint,quoteAmountRaw:String(quoteRaw),
             quoteDecimals:mints.get(trade.quoteMint).decimals}:{}),
-          tokenAmountRaw:String(trade.tokenAmountRaw),finalized:true});
+          tokenAmountRaw:String(trade.tokenAmountRaw),...(pool?{poolAddress:eventPool.toBase58()}:{}),finalized:true});
       }
     }
     // This wallet's event in a pool not paired with SOL (for example a USDC-paired
