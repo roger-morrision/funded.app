@@ -1,0 +1,154 @@
+{
+  "version": 1,
+  "accepted": true,
+  "scope": "actual-production-default-bitmap-two-recipient-child-fault-recovery",
+  "build": "479d3d82ec2ac5a11a1aed3a0c3bbedf056409ef",
+  "observedAt": "2026-12-08T12:33:22.858949+00:00",
+  "results": [
+    {
+      "asset": "SOL",
+      "plan": "/app/data/qa/reward-worker-default-bitmap/479d3d82/sol/funded-reward-worker-crash-4368b038c64bddcde89d106e/plan.json",
+      "digest": "fb8e8d36bd34ab66786867f78f522482059681c2bcf12bf0b6fa791c31295f92",
+      "reportPath": "/app/data/qa/reward-worker-default-bitmap/479d3d82/sol/funded-reward-worker-crash-4368b038c64bddcde89d106e/report.json",
+      "fullReportSha256": "a680179e2003dad658eeda65fcb3620cbb97c2e3c3cd57b07f680142c6fa09a7",
+      "payout": {
+        "signature": "2HYWjCJHf146zEH6EV55tdDjbCX2MdhStEJs67TZ1RU8kQWMg1J6WwvdQ67oLRn3t7xSee461wNnoay7A4iNXSRr",
+        "messageHash": "a7b372d2ca3e0e492dd2b0d3bb0d72735d6d4ad5072e411a6bc666d6bcbf69c5",
+        "cycleBytes": 179,
+        "recipientAtaRentLamports": "0",
+        "legacyPaymentRentLamports": "0",
+        "recipientFeesLamports": "0",
+        "members": [
+          {
+            "recipient": "CmhmRtKYExJC76R5nsPV9ovPYacoEQFEL7VhaKRZmLy2",
+            "amount": "500000",
+            "signature": "2HYWjCJHf146zEH6EV55tdDjbCX2MdhStEJs67TZ1RU8kQWMg1J6WwvdQ67oLRn3t7xSee461wNnoay7A4iNXSRr",
+            "messageHash": "a7b372d2ca3e0e492dd2b0d3bb0d72735d6d4ad5072e411a6bc666d6bcbf69c5",
+            "vaultDebitVerified": true,
+            "recipientCreditVerified": true
+          },
+          {
+            "recipient": "7ngaVZdeipr6uZy2inh267PjZLLYFuAfsPoTRZixjJMk",
+            "amount": "500000",
+            "signature": "2HYWjCJHf146zEH6EV55tdDjbCX2MdhStEJs67TZ1RU8kQWMg1J6WwvdQ67oLRn3t7xSee461wNnoay7A4iNXSRr",
+            "messageHash": "a7b372d2ca3e0e492dd2b0d3bb0d72735d6d4ad5072e411a6bc666d6bcbf69c5",
+            "vaultDebitVerified": true,
+            "recipientCreditVerified": true
+          }
+        ]
+      },
+      "crashCounters": {
+        "broadcastCalls": 1,
+        "freshBlockhashCalls": 2,
+        "signingCalls": 1,
+        "confirmationCalls": 0,
+        "injectedReadTimeouts": 0,
+        "injectedSubmissionTimeouts": 1,
+        "blockedConfirmationPolls": 1
+      },
+      "timeoutRecoveryCounters": {
+        "broadcastCalls": 0,
+        "freshBlockhashCalls": 0,
+        "signingCalls": 0,
+        "confirmationCalls": 0,
+        "injectedReadTimeouts": 6
+      },
+      "recoveryCounters": {
+        "broadcastCalls": 0,
+        "freshBlockhashCalls": 0,
+        "signingCalls": 0,
+        "confirmationCalls": 0,
+        "injectedReadTimeouts": 0
+      },
+      "duplicateCounters": {
+        "broadcastCalls": 0,
+        "freshBlockhashCalls": 0,
+        "signingCalls": 0,
+        "confirmationCalls": 0,
+        "injectedReadTimeouts": 0
+      },
+      "actualAuthorityDebitLamports": "2871275",
+      "maximumAuthorityDebitLamports": "12000000",
+      "setupSignatures": [
+        "4CZiAeaCYmgW6BnWmD1HfJjFzPmrJuFVuip5JvFW1yVhUihRZSZ7v5Y6c3n6CjuMTPcszj9wETPEmSCHMXVwy7Jw",
+        "33oZhmsFtuHT2PUqWvidY3pfTAb44AEutq4Z7SpR6N6sugdd5sWMUSa9H6ac8pszeFCwDcXUJvK8fv183gPwHQwv",
+        "QZcFHQdH24y3RgMjxGtEmi8kRroGAuCWXKTv2dV4mhmTgLvq5rakHkBkzopNSRALHKXgAmaqgVaFpodTSRJrpx6",
+        "3eFPXtnfrdXy2vZrhZsaBy4UoxeRyHHBSheFdtFNFEgikdcYsceTmrzqsz2GZh339t9wiWKDZs3n1gweSVKA2LgD"
+      ],
+      "finalizedSlot": 530821910
+    },
+    {
+      "asset": "USDC",
+      "plan": "/app/data/qa/reward-worker-default-bitmap/479d3d82/usdc/funded-reward-worker-crash-52a061749d0f5b268c2abd9f/plan.json",
+      "digest": "93e04c65601ad007fc5e579b03b69acd243b49f28fb43debed86e52771067f67",
+      "reportPath": "/app/data/qa/reward-worker-default-bitmap/479d3d82/usdc/funded-reward-worker-crash-52a061749d0f5b268c2abd9f/report.json",
+      "fullReportSha256": "e795f82c9e1046cd88a22a984519e5c6054db5e2e4fa578c641aaf4fe020e188",
+      "payout": {
+        "signature": "4VcZy4Ay96mMXRF9VD9FVKdJCpuPafK7yPRdfdURmmiqAceYUTJaB57h6mnczwD6JENLMpS98M2WhESSoTnZ7h9C",
+        "messageHash": "b289ebec117ab6be8f403587d97087d526a16d971a840f95400ac764cfc14500",
+        "cycleBytes": 179,
+        "recipientAtaRentLamports": "754475",
+        "legacyPaymentRentLamports": "0",
+        "recipientFeesLamports": "0",
+        "members": [
+          {
+            "recipient": "CmhmRtKYExJC76R5nsPV9ovPYacoEQFEL7VhaKRZmLy2",
+            "amount": "1",
+            "signature": "4VcZy4Ay96mMXRF9VD9FVKdJCpuPafK7yPRdfdURmmiqAceYUTJaB57h6mnczwD6JENLMpS98M2WhESSoTnZ7h9C",
+            "messageHash": "b289ebec117ab6be8f403587d97087d526a16d971a840f95400ac764cfc14500",
+            "vaultDebitVerified": true,
+            "recipientCreditVerified": true
+          },
+          {
+            "recipient": "7ngaVZdeipr6uZy2inh267PjZLLYFuAfsPoTRZixjJMk",
+            "amount": "1",
+            "signature": "4VcZy4Ay96mMXRF9VD9FVKdJCpuPafK7yPRdfdURmmiqAceYUTJaB57h6mnczwD6JENLMpS98M2WhESSoTnZ7h9C",
+            "messageHash": "b289ebec117ab6be8f403587d97087d526a16d971a840f95400ac764cfc14500",
+            "vaultDebitVerified": true,
+            "recipientCreditVerified": true
+          }
+        ]
+      },
+      "crashCounters": {
+        "broadcastCalls": 1,
+        "freshBlockhashCalls": 2,
+        "signingCalls": 1,
+        "confirmationCalls": 0,
+        "injectedReadTimeouts": 0,
+        "injectedSubmissionTimeouts": 1,
+        "blockedConfirmationPolls": 1
+      },
+      "timeoutRecoveryCounters": {
+        "broadcastCalls": 0,
+        "freshBlockhashCalls": 0,
+        "signingCalls": 0,
+        "confirmationCalls": 0,
+        "injectedReadTimeouts": 6
+      },
+      "recoveryCounters": {
+        "broadcastCalls": 0,
+        "freshBlockhashCalls": 0,
+        "signingCalls": 0,
+        "confirmationCalls": 0,
+        "injectedReadTimeouts": 0
+      },
+      "duplicateCounters": {
+        "broadcastCalls": 0,
+        "freshBlockhashCalls": 0,
+        "signingCalls": 0,
+        "confirmationCalls": 0,
+        "injectedReadTimeouts": 0
+      },
+      "actualAuthorityDebitLamports": "3380225",
+      "maximumAuthorityDebitLamports": "20000000",
+      "setupSignatures": [
+        "4tBHbF6p5W3ycebBxkF2hKVBKgdshpd36j8WodfNmwjGS8Dp2YY4JcK7N8XWnBSH1ogJ86GSN3PMBxtzSoseyZFA",
+        "3Gxm6dYYik4cXjW4nPebLwpDDozr1ofV3pKu7q8UTgWXHE5ZG5Lw56Ss8F5nzeCuDTLFxXDaCJsYasbipRNusGUd",
+        "5EWAYKhC7VnoVTHXijS28bRChrD4kJVLtmJUrvVotrAptjFAkijP6P3Wh3KVw5sU7idotoi3pvxXUwPEWbczRxhD",
+        "oFZDQTbyt49qPgKqp1wC9XJ8UeviYnCcTdVNzVsznsSWbDFR8G8QZ5pR6YDyLb2uRFZ8m1ZyJWckW6jA3FwbTNr"
+      ],
+      "finalizedSlot": 530823154
+    }
+  ],
+  "combinedAuthorityDebitLamports": "6251500"
+}

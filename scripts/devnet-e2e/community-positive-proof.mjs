@@ -9,6 +9,28 @@ import {readProgramDataEvidence,rewardAddresses} from '../../server/automatic-re
 import {verifyCommunitySnapshotArchive} from '../../server/community-snapshot-archive.mjs';
 import {DEVNET_GENESIS_HASH} from './config.mjs';
 
+export function verifyIndependentCommunityCutoff({independentArchive,context,recordSnapshot}){
+ // Each archive authenticates its own later raw bank and complete replay.
+ // Only these two replay-provenance fields may differ at one eligibility cutoff.
+ const verified=verifyCommunitySnapshotArchive(independentArchive,{context});
+ const canonical=snapshot=>{
+  assert(snapshot&&typeof snapshot==='object'&&!Array.isArray(snapshot));
+  const {baseSlot,replayedBlocks,accounts,...cutoff}=snapshot;
+  assert(Number.isSafeInteger(cutoff.slot)&&cutoff.slot>0&&Number.isSafeInteger(cutoff.blockTime)&&cutoff.blockTime>0);
+  assert(cutoff.finalized===true&&cutoff.coverage==='finalized-exact-slot-v1'&&cutoff.source==='complete-finalized-base-plus-reverse-block-replay-v1');
+  assert.equal(new PublicKey(cutoff.mint).toBase58(),cutoff.mint);
+  assert(Number.isSafeInteger(baseSlot)&&baseSlot>=cutoff.slot&&baseSlot-cutoff.slot<=256&&Number.isSafeInteger(replayedBlocks)&&replayedBlocks>=0
+   &&replayedBlocks<=baseSlot-cutoff.slot&&(baseSlot===cutoff.slot?replayedBlocks===0:replayedBlocks>0));
+  const units=value=>{assert(typeof value==='string'&&/^[1-9]\d*$/.test(value));const amount=BigInt(value);assert(amount<=0xffffffffffffffffn);return amount;};
+  const supply=units(cutoff.supplyBaseUnits),seen=new Set();assert(Array.isArray(accounts)&&accounts.length>0);let total=0n;
+  const rows=accounts.map(row=>{assert(row&&typeof row==='object'&&!Array.isArray(row));assert.equal(new PublicKey(row.wallet).toBase58(),row.wallet);
+   assert(!seen.has(row.wallet));seen.add(row.wallet);total+=units(row.balance);return {...row};}).sort((a,b)=>a.wallet.localeCompare(b.wallet));
+  assert.equal(total,supply);return {...cutoff,accounts:rows};
+ };
+ assert.deepEqual(canonical(recordSnapshot),canonical(verified.snapshot),'Server and independent archives differ at the original complete eligibility cutoff.');
+ return verified.snapshot;
+}
+
 // Only finalized transaction-specific proofs supplied by the live verifier may
 // enter this accumulator. A count or a current recipient balance is insufficient.
 export function fullPositiveCommunityDelivery({leaves,payments,claimedBaseUnits,reservedBaseUnits}){
@@ -56,9 +78,7 @@ export async function verifyPositiveCommunityDrop({connection,launch,record,exec
   fundingSignature:record.fundingSignature,snapshotBasis:'pump-migration',automaticDeliveryVersion:2,expectedProgramDataSha256:expectedHash,
   reservedBaseUnits:record.reservedBaseUnits,manifestRoot:record.manifest.root,snapshotHash:record.manifest.snapshotHash,
   claimWindowSeconds:record.manifest.claimWindowSeconds,expiresAt:record.manifest.expiresAt};
- verifyCommunitySnapshotArchive(independentArchive,{context,snapshot:record.snapshot});
- const independentSnapshot=independentArchive.snapshot;
- assert.deepEqual(record.snapshot,independentSnapshot,'Server snapshot must equal independently captured exact migration-slot balances.');
+ const independentSnapshot=verifyIndependentCommunityCutoff({independentArchive,context,recordSnapshot:record.snapshot});
  assert.equal(record.manifest.expiresAt,migration.blockTime+30*86400,'Never extend or replace the genuine migration deadline.');
  const {vault}=rewardAddresses({programId:record.programId,authority:record.authority,mint:record.mint});
  const rebuilt=buildCommunityManifest({drop:record.manifest.drop,launchMint:record.mint,eligibilityMint:record.eligibilityMint,

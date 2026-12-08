@@ -1347,6 +1347,25 @@
         "funding and migration send guard rereads the durable JSON and refuses dropped or changed wire bytes",
         "truthy arrays and values that JSON would discard cannot form a durable runner envelope"
       ]
+    },
+    {
+      "path": "tests/community-positive-cleanup.test.mjs",
+      "requiredTests": [
+        "full genuine raw sell amount must round-trip through the production numeric API without changing one base unit",
+        "a sale proves full token debit and positive net SOL credit, independently requiring the normal app fee receipt",
+        "close and refund prove only the empty canonical ATA rent plus exact native return to the fixed funder",
+        "cleanup journal persists exact signed wire before transport and unknown originals forbid another signature after restart",
+        "only the canonical initialized empty ATA owned by this graduator can be closed",
+        "production submitTrade sell signs once and cannot reach transport before its cleanup wire is durable",
+        "cleanup budgets and corrupt JSON cannot authorize later close or replacement signatures"
+      ]
+    },
+    {
+      "path": "tests/community-positive-cutoff.test.mjs",
+      "requiredTests": [
+        "two complete raw banks with different replay provenance authenticate the same original eligibility cutoff",
+        "different original cutoff, balances, supply, coverage or finality never pass as equivalent provenance"
+      ]
     }
   ]
 }
