@@ -1,5 +1,6 @@
 import {claimAllButton,lamportsToSol,assetAmountGroups,labelledAssetAmounts} from './claim-all-loop.js';
 import {pairedTotals as pairedTokenTotals} from './paired-claims.js';
+import {loadTokenArtwork} from './token-artwork.js';
 
 const text=(tag,value,className)=>{const node=document.createElement(tag);node.textContent=value;if(className)node.className=className;return node;};
 
@@ -21,15 +22,19 @@ export function claimCoinRows(document,{summary,onClaimCoin,protectAmounts=false
     const sol=coin.format||(value=>`${lamportsToSol(value)} SOL`);
     const row=document.createElement('div');row.className='referral-ledger-row';row.dataset.mint=coin.mint;
     if(protectAmounts)row.classList.add('payout-coin-row');
-    const name=document.createElement('div');
+    const identity=document.createElement('div');identity.className='earnings-token-identity';
+    const logo=document.createElement('span');logo.className='earnings-token-logo';logo.setAttribute('aria-hidden','true');
+    logo.textContent=String(coin.label||'Token').replace(/^\$/,'').trim().slice(0,1).toUpperCase()||'?';
+    const name=document.createElement('div');name.className='earnings-token-name';
     const link=text('a',coin.label);link.href=`/token/${encodeURIComponent(coin.mint)}`;name.append(link);
     if(coin.detail)name.append(document.createElement('br'),text('small',coin.detail));
+    identity.append(logo,name);loadTokenArtwork(logo,coin.mint,coin.imageUri);
     if(protectAmounts){
       const status=document.createElement('small');status.className='payout-coin-status';
       status.append(labelledAssetAmounts(document,'span','Claimed',[sol(coin.paid)]),labelledAssetAmounts(document,'span','Unclaimed',[sol(coin.claimable)]));
       if(coin.pending>0n)status.append(labelledAssetAmounts(document,'span','Verifying',[sol(coin.pending)]));
-      row.append(name,labelledAssetAmounts(document,'span','Earned',[sol(coin.earned)]),status);
-    }else row.append(name,text('span',`Earned ${sol(coin.earned)}`),text('small',`Claimed ${sol(coin.paid)} · Unclaimed ${sol(coin.claimable)}`
+      row.append(identity,labelledAssetAmounts(document,'span','Earned',[sol(coin.earned)]),status);
+    }else row.append(identity,text('span',`Earned ${sol(coin.earned)}`),text('small',`Claimed ${sol(coin.paid)} · Unclaimed ${sol(coin.claimable)}`
       +(coin.pending>0n?` · Verifying ${sol(coin.pending)}`:'')));
     if(onClaimCoin&&coin.claimable>0n){
       const button=text('button',`Claim ${sol(coin.claimable)}`,'secondary-button');button.type='button';button.dataset.claimMint=coin.mint;

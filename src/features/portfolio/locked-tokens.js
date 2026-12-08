@@ -1,4 +1,5 @@
 import {developerLockDisplay,walletDeveloperLocks} from './developer-lock-display.js';
+import {loadTokenArtwork} from '../shared/token-artwork.js';
 
 export function mountLockedTokens(app,{document=globalThis.document,window=globalThis.window}={}) {
   const tabs=document.querySelector('.portfolio-view-tabs');if(!tabs)return;
@@ -37,7 +38,12 @@ export function mountLockedTokens(app,{document=globalThis.document,window=globa
       const live=locks.get(launch.mint),lock=live||{...launch.developerTokenLock,verified:false};
       const info=developerLockDisplay(lock),row=document.createElement('tr');
       const token=document.createElement('td'),link=text('a',launch.symbol||launch.name||'Token');link.href=`/token/${encodeURIComponent(launch.mint)}`;
-      token.append(link);if(launch.name&&launch.name!==launch.symbol)token.append(text('small',launch.name));
+      const identity=document.createElement('div');identity.className='portfolio-lock-token';
+      const avatar=text('span',String(launch.symbol||launch.name||'Token').replace(/^\$/,'').trim().slice(0,1).toUpperCase()||'?');
+      avatar.className='portfolio-token-avatar';avatar.setAttribute('aria-hidden','true');
+      const name=document.createElement('div');name.className='portfolio-token-identity';name.append(link);
+      if(launch.name&&launch.name!==launch.symbol)name.append(text('small',launch.name));
+      identity.append(avatar,name);token.append(identity);loadTokenArtwork(avatar,launch.mint,launch.imageUri);
       const amount=text('td',info.amount||'Checking…');amount.className='portfolio-lock-amount';amount.title='Original developer allocation';
       const state=document.createElement('td'),badge=text('span',info.state);badge.className='portfolio-lock-status';
       badge.dataset.state=live?.verified?lock.status:'unavailable';state.append(badge,text('small',live?.verified?'Escrow verified':'Live verification unavailable'));

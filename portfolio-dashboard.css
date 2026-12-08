@@ -91,3 +91,7 @@ html body #main-content .portfolio-creator-tools-content .role-panel { box-shado
  html body #main-content .portfolio-holding-value { grid-column: 2; grid-row: 1; font-weight: 700; }
  html body #main-content .portfolio-holding-balance { grid-column: 2; grid-row: 2; color: var(--muted); font-size: 11px; }
 }
+.portfolio-lock-token { display:flex;align-items:center;gap:10px;min-width:160px; }
+.portfolio-lock-token .portfolio-token-avatar { width:32px;height:32px;flex:0 0 32px;border-radius:var(--ds-radius);border-color:var(--fv-border);background:var(--fv-surface-raised);color:var(--fv-text); }
+.portfolio-lock-token .portfolio-token-avatar img { object-fit:contain; }
+.portfolio-lock-token .portfolio-token-identity small { white-space:normal;overflow:visible;text-overflow:clip; }

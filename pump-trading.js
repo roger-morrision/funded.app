@@ -8,6 +8,7 @@ import {inspectPhantomTradeTransaction} from './phantom-mobile-crypto.js';
 import {waitForSignatureConfirmation} from './funded-burn.js';
 import { describeTradeQuote } from './trade-quote-display.js';
 import { readPoolDisplayState } from './pool-display-state.js';
+import {preparePacketSafeTrade} from './trade-account-setup.js';
 
 const LAMPORTS_PER_SOL = 1_000_000_000;
 
@@ -356,7 +357,7 @@ export async function buildTradeTransaction({ connection, side, mint, user, amou
   return { route: 'curve', side, mint: mintKey, user: userKey, inputAmount: Number(amount), slippagePercent: slippage, instructions, quoteAmount: solAmount, outputAmount: solAmount, tokenDecimals, quoteMint, quoteDecimals, quoteSymbol, feeLamports, feePolicy, snapshot };
 }
 
-export async function submitTrade({ connection, provider, side, mint, user, amount, slippagePercent = 1, feeOwner, feeBps = DEFAULT_TRADE_FEE_BPS, preparedTrade = null, tradeReferralQuoteProvider = null, tokenName = '', tokenSymbol = '', onStatus = () => {}, onPrepared = () => {}, assertWalletCurrent = () => {} }) {
+export async function submitTrade({ connection, provider, side, mint, user, amount, slippagePercent = 1, feeOwner, feeBps = DEFAULT_TRADE_FEE_BPS, preparedTrade = null, tradeReferralQuoteProvider = null, tokenName = '', tokenSymbol = '', onStatus = () => {}, onPrepared = () => {}, onSetupPrepared, setupStorage, assertWalletCurrent = () => {} }) {
   if (!provider?.signTransaction) throw new Error('Connect a wallet that can sign transactions.');
   onStatus(`Reading ${side} quote and Solana state…`);
   const trade = preparedTrade || await buildTradeTransaction({ connection, side, mint, user, amount, slippagePercent, feeOwner, feeBps,tradeReferralQuoteProvider });
@@ -366,6 +367,10 @@ export async function submitTrade({ connection, provider, side, mint, user, amou
   assertPositiveQuoteAmount(trade.outputAmount, side === 'sell' ? (trade.quoteSymbol || 'SOL') : 'token');
   if (provider.remoteMobile && trade.quoteMint && trade.quoteMint !== NATIVE_MINT.toBase58())
     throw new Error('Token-paired trades require a wallet that can review the paired-token fee and transfer instructions in-app.');
+  await preparePacketSafeTrade({connection,provider,trade,assertWalletCurrent,onStatus,onSetupPrepared,setupStorage,
+    refreshTrade:()=>buildTradeTransaction({connection,side,mint,user,amount,slippagePercent,feeOwner,feeBps,tradeReferralQuoteProvider})});
+  if(trade.feePolicy?.tradeReferralQuote&&!(Date.parse(trade.feePolicy.tradeReferralQuote.expiresAt)>Date.now()+5000))
+    throw new Error('The trading-fee referral quote expired. Review a fresh quote.');
   const latest = await connection.getLatestBlockhash('confirmed');
   const transaction = new Transaction({ recentBlockhash: latest.blockhash, feePayer: user }).add(...trade.instructions);
   if (provider.remoteMobile) {

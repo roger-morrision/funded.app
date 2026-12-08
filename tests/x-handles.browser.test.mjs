@@ -70,23 +70,27 @@ for(const width of [390,1280])test(`creator directory, profile, management and s
  const {browser,page}=await setup(width,true);
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  try{
-  const creator={id:'123',handle:'@Gold_Creator',name:'Creator',cluster:'devnet',identityVerified:true,coinCount:0,coins:[],updates:[],receipts:[],profile:{}};
+  const creator={id:'123',handle:'@Gold_Creator',name:'Creator @Gold_Creator',cluster:'devnet',identityVerified:true,coinCount:0,coins:[],updates:[],receipts:[],profile:{}};
   await page.route('**/api/**',route=>{
    const path=new URL(route.request().url()).pathname;
    return route.fulfill({json:path==='/api/creators'?{cluster:'devnet',creators:[creator]}:path==='/api/creators/123'?creator:path==='/api/creator-support/me'?{user:{id:'123',username:'Gold_Creator'},csrf:'fixture',coins:[],profile:{}}:[]});
   });
   await page.evaluate(async()=>{location.hash='#creators';await import('/creator-support-ui.js');});
-  await expect(page.locator('.creator-card .x-handle')).toHaveText('@Gold_Creator');
-  await expect(page.locator('.creator-card .x-handle')).toHaveCSS('color','rgb(245, 196, 81)');
+  await expect(page.locator('.creator-card .x-handle')).toHaveCount(2);
+  for(const handle of await page.locator('.creator-card .x-handle').all())await expect(handle).toHaveCSS('color','rgb(245, 196, 81)');
   await expectHandleLinks(page);
-  await expect(page.locator('.creator-card h2 a')).toHaveAttribute('href','/creator/x/123');
+  await expect(page.locator('.creator-card h2 a')).toHaveAttribute('href','https://x.com/Gold_Creator');
+  await expect(page.locator('.creator-card a.secondary-button')).toHaveText('View creator details →');
+  await expect(page.locator('.creator-card a.secondary-button')).toHaveAttribute('href','/creator/x/123');
+  await expect(page.locator('.creator-card p a[href="/creator/x/123"]')).toHaveText('0 verified support policies');
   await page.evaluate(()=>{location.hash='#creator/123';});
-  await expect(page.locator('.creator-hero .x-handle')).toHaveText('@Gold_Creator');
-  await expect(page.locator('.creator-hero .x-handle')).toHaveCSS('color','rgb(245, 196, 81)');
+  await expect(page.locator('.creator-hero .x-handle')).toHaveText(['@Gold_Creator','@Gold_Creator']);
+  for(const handle of await page.locator('.creator-hero .x-handle').all())await expect(handle).toHaveCSS('color','rgb(245, 196, 81)');
   await expectHandleLinks(page);
   await page.evaluate(()=>{location.hash='#creator-settings';});
   await expect(page.locator('.creator-settings-page h1 .x-handle')).toHaveText('@Gold_Creator');
   await expect(page.locator('.creator-settings-page h1 .x-handle')).toHaveCSS('color','rgb(245, 196, 81)');
+  creator.name='Creator';
   await page.evaluate(async()=>{const {navigation}=await import('/src/features/workspace/navigation.js');navigation();document.querySelector('#header-search-dialog').showModal();});
   await page.locator('#header-search-input').fill('Gold');
   await expect(page.locator('#header-search-results .x-handle')).toHaveText('@Gold_Creator');

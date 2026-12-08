@@ -1,6 +1,6 @@
 import { financialRows } from './financial-model.js';
 import { initializeReadyQueue } from './ready-queue.js';
-import { rewardHistoryRows, readCreatorHistory } from './reward-history-model.js';
+import { rewardHistoryRows, readCreatorHistory,holderPayoutHistoryRoute } from './reward-history-model.js';
 import { mountRewardHistoryControls } from './reward-history-controls.js';
 import { renderFinancialRecords } from './financial-activity-view.js';
 import {focusFilterRecovery} from '../shared/filter-recovery.js';
@@ -56,7 +56,8 @@ export function initializeFinancialCenter(app) {
     const range=history.values();
     const selected = rewardHistoryRows(rows,app.connectedWalletAddress,{...range,scope:scopeControl.value,status:filter});
     limit=Math.min(limit,Math.max(10,Math.ceil(selected.length/10)*10));
-    renderFinancialRecords(list,selected.slice(limit-10,limit),expanded,root.querySelector('#financial-center-title'));
+    renderFinancialRecords(list,selected.slice(limit-10,limit),expanded,root.querySelector('#financial-center-title'),mint=>
+      app.verifiedLaunchPolicyForMint?.(mint)||window.fundedVerifiedSearchCandidates?.(mint)?.find(row=>row.mint===mint&&!row.type));
     // "0 of 0" would repeat the empty-state message, so the count stays blank.
     root.querySelector('[data-flow-count]').textContent=loading?'':selected.length?`${limit-9}–${Math.min(limit,selected.length)} of ${selected.length} loaded records`:missing.length&&(!personal||app.connectedWalletAddress)?'Records unavailable':'';
     root.querySelector('.financial-list-footer').hidden=!selected.length||loading;
@@ -65,7 +66,7 @@ export function initializeFinancialCenter(app) {
     more.hidden=false;more.disabled=loading||selected.length<=limit;previous.disabled=loading||limit<=10;
     pageStatus.textContent=selected.length?`Page ${limit/10} of ${Math.ceil(selected.length/10)}`:'';
     const active=document.activeElement,owned=empty.contains(active);
-    empty.hidden=selected.length>0||loading||!hasLoaded||(personal&&!app.connectedWalletAddress);reset.hidden=filter==='all'&&!range.query&&!range.from&&!range.to;
+    empty.hidden=selected.length>0||loading||!hasLoaded||(personal&&!app.connectedWalletAddress&&range.type!=='holder');reset.hidden=filter==='all'&&range.type==='all'&&!range.query&&!range.from&&!range.to;
     const message=personal&&!app.connectedWalletAddress
       ? {kind:'disconnected',title:'Connect a wallet to see your activity.',note:'Your SOL payments and creator approvals appear here. Token claims are listed under Token airdrops.'}
       : financialEmptyMessage(scoped.length>0,missing);
@@ -84,7 +85,7 @@ export function initializeFinancialCenter(app) {
   }
   async function refresh(force = false) {
     // #rewards and #funded-holder-token-rewards are shared-link aliases for the payments route.
-    if (document.hidden || !/^#(?:payments|rewards$|funded-holder-token-rewards$)/.test(location.hash)) return;
+    if (document.hidden || !/^#(?:payments|rewards(?:\/|$)|funded-holder-token-rewards$)/.test(location.hash)) return;
     const wallet = app.connectedWalletAddress || '', key = wallet;
     if (loading || !force && lastKey === key && Date.now() - lastAt < 30000) return;
     lastKey = key; lastAt = Date.now(); const id = ++request;
@@ -113,12 +114,22 @@ export function initializeFinancialCenter(app) {
   const changePage=delta=>{limit+=delta;render();const heading=root.querySelector('#financial-center-title');heading.tabIndex=-1;heading.focus({preventScroll:true});heading.scrollIntoView({block:'start'});};
   more.addEventListener('click',()=>changePage(10));previous.addEventListener('click',()=>changePage(-10));
   root.querySelector('[data-flow-refresh]').addEventListener('click', () => void refresh(true));
-  window.addEventListener('hashchange', () => void refresh());
-  window.addEventListener('funded:route-change', () => void refresh());
+  let historyLocation='';
+  const selectHolderHistory=()=>{scopeControl.value='personal';expanded.clear();history.selectType('holder');};
+  const syncHistoryRoute=()=>{
+    if(historyLocation!==location.href){historyLocation=location.href;if(holderPayoutHistoryRoute(location.hash))selectHolderHistory();}
+    void refresh();
+  };
+  window.addEventListener('funded:holder-payout-history',selectHolderHistory);
+  window.addEventListener('funded:token-identities',event=>{
+    if(event.detail?.mints?.some(mint=>rows.some(row=>row.mint===mint)))render();
+  });
+  window.addEventListener('hashchange',syncHistoryRoute);
+  window.addEventListener('funded:route-change',syncHistoryRoute);
   // Wallet-state updates (and X claim summaries) fire this event even when the
   // wallet is unchanged; only a different wallet should reset these records.
   let identity = app.connectedWalletAddress || '';
   window.addEventListener('funded:reward-identity-change', () => { const wallet = app.connectedWalletAddress || ''; if (wallet === identity) return; identity = wallet; ++request; loading = false; rows = []; limit=10; hasLoaded=false; missingSources=[]; nextCutoff=null; expanded.clear(); render(); ready(rows,{checking:!!app.connectedWalletAddress}); root.querySelector('[data-flow-scope]').textContent=wallet?'Checking rewards for this wallet…':'';root.querySelector('[data-flow-checked]').textContent='';status.textContent = wallet ? 'Wallet changed. Loading activity for this wallet…' : 'Wallet disconnected. Loading public activity…'; void refresh(true); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) void refresh(); });
-  setInterval(() => void refresh(), 60000); void refresh();
+  setInterval(() => void refresh(), 60000);syncHistoryRoute();
 }

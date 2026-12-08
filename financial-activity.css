@@ -24,6 +24,9 @@ html body.product-experience-style #financial-center .financial-record { padding
 #financial-center .financial-record-main { display: grid; grid-template-columns: 28px minmax(0,1fr) minmax(120px,auto); align-items: start; gap: 10px; }
 #financial-center .financial-record-icon { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 7px; color: #9eb3d3; background: #202e43; }
 #financial-center .financial-record-icon svg { width: 18px; height: 18px; }
+#financial-center .financial-record-main:has(.financial-record-icon.compact-token-logo) { grid-template-columns:36px minmax(0,1fr) auto; }
+#financial-center .financial-record-icon.compact-token-logo { display:grid;width:36px;height:36px;overflow:hidden; }
+#financial-center .financial-record-icon.compact-token-logo img { display:block;width:100%;height:100%;object-fit:cover; }
 html body.product-experience-style #financial-center .financial-record h3 { margin: 0 0 4px; font-size: 15px; line-height: 1.4; }
 #financial-center .financial-record-copy { min-width: 0; }
 #financial-center .financial-record-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-bottom: 6px; color: #95a6bf; font-size: 12px; }
@@ -57,6 +60,7 @@ html body.product-experience-style #financial-center .financial-empty p + p { ma
 @media(max-width:700px) {
   html body.product-experience-style #financial-center { padding: 18px 14px; }
   html body.product-experience-style #financial-center > .financial-heading { align-items: flex-start; flex-wrap: wrap; gap: 12px; }
+  html body.product-experience-style #financial-center > .financial-heading > div { flex:1 1 100%;min-width:0; }
   html body.product-experience-style #financial-center .ready-queue { grid-template-columns: minmax(0,1fr); gap: 8px; padding: 14px; }
   html body.product-experience-style #financial-center .ready-queue > div { grid-column: 1; grid-row: auto; max-width: 100%; }
   #financial-center .financial-toolbar { gap: 10px 12px; }
@@ -64,6 +68,10 @@ html body.product-experience-style #financial-center .financial-empty p + p { ma
   #financial-center .financial-toolbar select { min-width: 0; flex: 1; }
   #financial-center .financial-record-main { grid-template-columns: minmax(0,1fr) minmax(90px,40%); gap: 12px; }
   #financial-center .financial-record-icon { display: none; }
+  html body.product-experience-style #financial-center .financial-record-main:has(.financial-record-icon.compact-token-logo) { grid-template-columns:36px minmax(0,1fr); }
+  #financial-center .financial-record-main:has(.compact-token-logo) .financial-record-icon { grid-column:1;grid-row:1; }
+  #financial-center .financial-record-main:has(.compact-token-logo) .financial-record-copy { grid-column:2;grid-row:1;min-width:0; }
+  #financial-center .financial-record-main:has(.compact-token-logo) .financial-record-value { grid-column:2;grid-row:2;justify-self:start;text-align:left; }
   html body.product-experience-style #financial-center .financial-record { padding: 10px 10px 0; }
   #financial-center .financial-record-value > strong { font-size: 14px; }
   #financial-center .financial-record-meta { font-size: 11px; }

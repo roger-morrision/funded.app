@@ -16,8 +16,8 @@ test('a migrated coin shows its taken snapshot instead of pending eligibility', 
   assert.equal(status(expired), 'Snapshot taken · 5 wallets · distribution closed');
 });
 
-test('a funded coin that has not migrated waits for the snapshot', () => {
-  assert.equal(status(reply({ status: 'funded' })), 'Vault funded · awaiting migration snapshot');
+test('a funded coin describes the migration trigger without implying snapshot preparation has begun', () => {
+  assert.equal(status(reply({ status: 'funded' })), 'Vault funded · airdrop after migration');
 });
 
 test('unfunded or unverifiable vaults are not described as eligible', () => {

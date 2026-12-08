@@ -1,4 +1,5 @@
 import { $, node, $$, tabs } from './dom.js';
+import {holderPayoutHistoryRoute} from '../experience/reward-history-model.js';
 
 // Rewards page: two views. Earnings = one expandable row per reward type (each
 // holds that type's existing panel); History = one payment list with Mine / All.
@@ -51,6 +52,9 @@ export function rewards() {
   holderSchedule?.querySelector(':scope > p')?.remove();
   const scheduleHeading = holderSchedule?.querySelector('h3');
   if(scheduleHeading)scheduleHeading.textContent = 'Next reward cycle';
+  const holderHistoryLink=node('a','auto-reward-link text-button','View coin holder payout history');
+  holderHistoryLink.href='#payments/activity/holders';holderHistoryLink.dataset.holderPayoutHistory='';
+  automatic?.append(holderHistoryLink);
 
   // History: Mine = the connected wallet's recorded activity (#financial-center
   // mounts into it); All = public confirmed payouts. No wallet → All only.
@@ -65,7 +69,8 @@ export function rewards() {
   const showHistory = scope => {
     const wallet = Boolean(document.documentElement.dataset.connectedWallet);
     if (scope) historyScope = scope;
-    const shown = wallet ? historyScope || 'mine' : 'all';
+    const holderOnly=holderPayoutHistoryRoute(location.hash)||historyMine.dataset.rewardHistoryType==='holder';
+    const shown = wallet ? historyScope || 'mine' : holderOnly?'mine':'all';
     scopeBar.hidden = !wallet; historyMine.hidden = shown !== 'mine'; historyAll.hidden = shown !== 'all';
     for (const button of scopeBar.querySelectorAll('button')) button.setAttribute('aria-pressed', String(button.dataset.historyScope === shown));
   };
@@ -102,6 +107,11 @@ export function rewards() {
     else if (key === 'overview') select('overview', focus);
     else openRow(key, focus);
   };
+  holderHistoryLink.addEventListener('click',event=>{
+    if(event.button||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+    historyMine.dataset.rewardHistoryType='holder';select('history',true);showHistory('mine');
+    window.dispatchEvent(new CustomEvent('funded:holder-payout-history'));
+  });
   $$('[data-reward-open]',root).forEach(button=>button.addEventListener('click',()=>open(button.dataset.rewardOpen,true)));
   for(const tab of root.querySelectorAll(':scope > .ui-tabs > [role="tab"]'))tab.dataset.rewardOpen=tab.getAttribute('aria-controls').replace('rewards-','');
   $$('a[href="#payments"]',personal || creator).forEach(link=>link.addEventListener('click',()=>openRow('x',true)));
@@ -109,7 +119,8 @@ export function rewards() {
   const syncHistoryRoute=()=>{
     if (historyLocation===location.href) return;
     historyLocation=location.href;
-    if (location.hash==='#payments/history') { select('history'); showHistory('all'); }
+    if (holderPayoutHistoryRoute(location.hash)) {historyMine.dataset.rewardHistoryType='holder';select('history');showHistory('mine');}
+    else if (location.hash==='#payments/history') { select('history'); showHistory('all'); }
     else if (location.hash==='#payments/activity') { select('history'); showHistory('mine'); }
     else if (location.hash==='#payments/holders') openRow('holder', true);
     else if (location.hash==='#payments/creator') openRow('creator', true);

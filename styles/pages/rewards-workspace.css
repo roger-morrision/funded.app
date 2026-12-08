@@ -233,6 +233,36 @@ html body #main-content #payments .x-claim-reward:is(.selected,:focus-within) { 
 html body #main-content #payments .x-claim-reward-copy { min-width:0; }
 html body #main-content #payments :is(.x-claim-reward-copy > strong,.reward-history-amount strong) { color:var(--reward-accent);white-space:nowrap;font-variant-numeric:tabular-nums;font-size:13px; }
 html body #main-content #payments .x-claim-reward-copy > strong { overflow-wrap:normal; }
+html body #main-content #payments #x-claim-all-bar { display:grid;grid-template-columns:minmax(0,1fr);justify-items:start;gap:var(--fv-space-2);margin-block:var(--fv-space-3); }
+html body #main-content #payments #x-claim-all-bar > :is(button,small) { max-width:100%;margin:0; }
+html body #main-content #payments #x-claim-all-bar > small { display:block;white-space:normal;line-height:1.5; }
+html body #main-content #payments #sol-claim-list { container-type:inline-size; }
+html body #main-content #payments #sol-claim-list .x-claim-reward { display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start; }
+html body #main-content #payments #sol-claim-list .x-claim-reward-copy { display:flex;flex-direction:column;gap:var(--fv-space-1);min-width:0; }
+html body #main-content #payments #sol-claim-list .x-claim-coin { width:auto;margin:0;align-items:start;white-space:normal; }
+html body #main-content #payments #sol-claim-list .x-claim-token-symbol { overflow:visible;text-overflow:clip;white-space:normal;overflow-wrap:anywhere; }
+html body #main-content #payments #sol-claim-list .x-claim-reward-copy > :is(strong,small,time) { overflow:visible;text-overflow:clip;white-space:normal;text-align:left;font-size:.8125rem; }
+html body #main-content #payments #sol-claim-list .x-claim-reward-copy > :is(strong,.x-claim-claimed) { display:flex;flex-wrap:wrap;column-gap:var(--fv-space-1); }
+html body #main-content #payments #sol-claim-list .payout-asset-amount { display:inline-block;white-space:nowrap;overflow-wrap:normal;font-family:var(--fv-font-data);font-variant-numeric:tabular-nums;color:var(--reward-accent); }
+html body #main-content #payments .earnings-token-identity { display:flex;align-items:center;gap:var(--fv-space-2);min-width:0; }
+html body #main-content #payments .earnings-token-logo { display:grid;place-items:center;flex:none;width:36px;height:36px;overflow:hidden;border:1px solid var(--token-card-border);border-radius:var(--ds-radius);background:var(--token-card-surface);color:var(--reward-accent); }
+html body #main-content #payments .earnings-token-logo img { display:block;width:100%;height:100%;object-fit:cover; }
+html body #main-content #payments .earnings-token-name { min-width:0;overflow-wrap:anywhere; }
+html body #main-content #payments .earnings-claim-panel .payout-amount-line { display:flex;flex-wrap:wrap;column-gap:var(--fv-space-1); }
+html body #main-content #payments .earnings-claim-panel .payout-asset-amount { display:inline-block;white-space:nowrap;overflow-wrap:normal;font-family:var(--fv-font-data);font-variant-numeric:tabular-nums; }
+html body #main-content #payments .earnings-claim-panel .payout-coin-status { display:flex;flex-wrap:wrap;gap:var(--fv-space-1) var(--fv-space-2); }
+@media(max-width:900px) {
+  html body #main-content #payments .earnings-claim-panel .referral-ledger-row { grid-template-columns:minmax(0,1fr); }
+  html body #main-content #payments .earnings-claim-panel .referral-ledger-row > * { min-width:0;max-width:100%; }
+  html body #main-content #payments .earnings-claim-panel .referral-ledger-row > button { width:100%;min-height:44px; }
+}
+@container(max-width:650px) {
+  html body #main-content #payments #sol-claim-list .x-claim-reward { grid-template-columns:minmax(0,1fr);gap:var(--fv-space-2); }
+  html body #main-content #payments #sol-claim-list .x-claim-reward > :is(.x-claim-reward-copy,button,.payment-receipt-link) { grid-column:1;grid-row:auto; }
+  html body #main-content #payments #sol-claim-list .x-claim-reward-state { justify-self:start; }
+  html body #main-content #payments #sol-claim-list .x-claim-reward > button { width:100%;min-height:44px;margin:0; }
+  html body #main-content #payments #sol-claim-list .payment-receipt-link { justify-self:start;min-width:44px;min-height:44px; }
+}
 html body #main-content #payments :is(.reward-section-intro .eyebrow,.reward-section-intro h2) { display:none; }
 html body #main-content #payments #rewards-creator .reward-creator-gate { padding-top:12px; }
 html body #main-content #payments #reward-portfolio { order:1;margin:0;padding:0;border:0;background:none; }

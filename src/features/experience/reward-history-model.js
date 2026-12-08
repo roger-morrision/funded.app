@@ -1,10 +1,13 @@
 import { newestFirst, solText } from './financial-model.js';
 import { rewardDashboardGroup } from './reward-dashboard-model.js';
 
-export function rewardHistoryRows(rows, wallet, { scope = 'personal', status = 'all', query = '', from = '', to = '', sort = 'newest' } = {}) {
+export const holderPayoutHistoryRoute=hash=>/^#(?:payments|rewards)\/activity\/holders$/.test(hash||'');
+
+export function rewardHistoryRows(rows, wallet, { scope = 'personal', status = 'all', type = 'all', query = '', from = '', to = '', sort = 'newest' } = {}) {
   if (from && to && from > to) return [];
   const selected = rows.filter(row => {
     if (scope === 'personal' ? !wallet || row.wallet !== wallet : Boolean(row.wallet)) return false;
+    if (type==='holder' && (row.rewardKind!=='holder'||row.stage!=='Verified'||!row.id?.startsWith('paid:'))) return false;
     if (status !== 'all' && (status.startsWith('dashboard-') ? rewardDashboardGroup(row, wallet) !== status.slice(10) : row.stage !== status)) return false;
     const search=query.trim();
     if (search && !String(row.title||'').toLowerCase().includes(search.toLowerCase())

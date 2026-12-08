@@ -45,6 +45,39 @@ async function setup(width=1280){
  return {browser,page,errors};
 }
 
+test('mobile X cards show full identities and claimed values with claim-all explanation below its button',async()=>{
+ const {browser,page,errors}=await setup(390);
+ try{
+  await page.evaluate(async()=>{
+   const mint=window.xClaims[0].mint;
+   window.xClaims=[{id:'ready',mint,scope:'per-mint-v3',canPrepare:true,amountLamports:'67212'},
+    {...window.xClaims[0],id:'paid',amountLamports:'898429',amountSol:0.000898429}];
+   await window.loadIdentity();
+   const {renderXClaimAll}=await import('/src/features/rewards/x-claim-all.js');
+   renderXClaimAll({captureWalletSession:()=>({address:document.documentElement.dataset.connectedWallet})},window.xClaims);
+   document.querySelector('.x-claim-token-symbol').textContent='Example token with a fully visible long identity';
+  });
+  await page.locator('#rewards-row-x > summary').click();
+  for(const width of [320,390,546,900,1280])for(const enlarged of [false,true]){
+   await page.setViewportSize({width,height:1000});
+   await page.evaluate(enlarged=>document.documentElement.style.fontSize=enlarged?'20px':'16px',enlarged);
+   const card=page.locator('#sol-claim-list .x-claim-reward').first();
+   await expect(card).toContainText('Claimed: 0.000898429 SOL');
+   for(const selector of ['.x-claim-token-symbol','.x-claim-claimed','strong']){
+    const geometry=await card.locator(selector).evaluate(node=>{const box=node.getBoundingClientRect(),card=node.closest('.x-claim-reward').getBoundingClientRect();return {fits:node.scrollWidth<=node.clientWidth+1,left:box.left>=card.left,right:box.right<=card.right+1,ellipsis:getComputedStyle(node).textOverflow};});
+    assert(geometry.fits&&geometry.left&&geometry.right,`${selector} is fully visible at ${width}px enlarged=${enlarged}`);
+    assert.notEqual(geometry.ellipsis,'ellipsis');
+   }
+   const layout=await page.locator('#x-claim-all-bar').evaluate(node=>{const button=node.querySelector('button').getBoundingClientRect(),note=node.querySelector('small').getBoundingClientRect();return {buttonBottom:button.bottom,noteTop:note.top};});
+   assert(layout.noteTop>=layout.buttonBottom,'Claim-all explanation starts below the button');
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  }
+  await page.setViewportSize({width:390,height:1100});await page.evaluate(()=>document.documentElement.style.fontSize='16px');
+  await page.screenshot({path:'tmp/rewards-mobile-full-details.png',fullPage:true});
+  assert.deepEqual(errors,[]);
+ }finally{await browser.close();}
+});
+
 test('runtime metric formatting preserves gold Rewards values and account actions after refresh',async()=>{
  const {browser,page,errors}=await setup();
  try{

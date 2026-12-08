@@ -14,6 +14,31 @@ const result = (verified, recorded, checked, reason) => ({
   ...(!verified ? { reason } : {}),
 });
 
+// Terminal no-fee attempts never created a funded claim. Keep every ambiguous
+// or contradictory row in the audit, including pending attempts and any row
+// with a settlement, so this exception cannot hide an unsettled collection.
+export function recordedV3Collections(state, cluster) {
+  return Object.fromEntries(Object.entries(state?.collections || {}).filter(([key,row]) => {
+    if (row?.scope !== 'per-mint-v3' || row.cluster !== cluster) return false;
+    if (row.status !== 'no-fees' || row.collectedLamports !== 0
+      || row.onchainVerified !== false || row.attribution !== 'unverified'
+      || row.claimId != null || !Number.isSafeInteger(row.slot) || row.slot <= 0
+      || key !== row.signature || !/^[1-9A-HJ-NP-Za-km-z]{64,88}$/.test(row.signature)
+      || Object.hasOwn(state?.v3Settlements || {}, row.signature)) return true;
+    try {
+      if (!financialRecordNetwork(row,cluster)) return true;
+      for (const address of [row.mint,row.router,row.programId])
+        if (typeof address !== 'string' || new PublicKey(address).toBase58() !== address) return true;
+      const launch = state?.launches?.[row.mint];
+      return !(launch?.onchainVerified === true && financialRecordNetwork(launch,cluster)
+        && launch.pumpFeeRoute?.scope === 'per-mint-v3'
+        && launch.pumpFeeRoute.verified === true
+        && launch.pumpFeeRoute.programId === row.programId
+        && launch.pumpFeeRoute.router === row.router);
+    } catch { return true; }
+  }));
+}
+
 // A persisted `finalized` label is insufficient. Recheck the approved program,
 // source collection, category claim, exact settlement instruction and balances.
 export async function verifyRecordedV3Settlements({ state, connection, programId, cluster='devnet',
@@ -21,8 +46,7 @@ export async function verifyRecordedV3Settlements({ state, connection, programId
   verifyGlobal = verifyFeeRouterAccount,
   loadCollection = loadFinalizedV3PumpCollection,
   loadSettlement = loadFinalizedV3Settlement, verifiedProofCache }) {
-  const collections = Object.values(state?.collections || {}).filter(row =>
-    row?.scope === 'per-mint-v3' && row.cluster === cluster);
+  const collections = Object.values(recordedV3Collections(state,cluster));
   const recorded = collections.length;
   if (!recorded) return result(false, 0, 0, 'no-v3-collections');
   if (!Number.isSafeInteger(maxRecords) || maxRecords < 1 || recorded > maxRecords)

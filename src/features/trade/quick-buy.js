@@ -18,6 +18,7 @@ export async function quickBuy(app, { mint, amountSol, symbol = '', dexId = '', 
   const label = button?.textContent;
   const setLabel = text => { if (button) button.textContent = text; };
   const ticker = symbol ? `$${String(symbol).replace(/^\$/, '')}` : 'this token';
+  let trade=null;
   try {
     if (!app.wallet) await app.connectWallet();
     const session = app.captureWalletSession?.();
@@ -34,7 +35,12 @@ export async function quickBuy(app, { mint, amountSol, symbol = '', dexId = '', 
     assertTradeLimits({ slippagePercent });
     const common = { connection, provider: session.provider, side: 'buy', mint, user: session.provider.publicKey, amount: String(amountSol), slippagePercent,
       feeOwner: appTradeRecipient(app), feeBps: appTradeBps(app),tradeReferralQuoteProvider:createTradeReferralQuoteProvider(app) };
-    const trade = await lazy.buildTradeTransaction(common);
+    // Match the token page: activated RICH may use its configured pool rather
+    // than a Pump bonding curve or the canonical migrated pool.
+    const rich=mint===app.PROTOCOL_FUNDED_MINT&&app.APP_CLUSTER===app.EXPLORE_CLUSTER
+      &&!(app.EXPLORE_CLUSTER==='mainnet-beta'&&!app.PROTOCOL_FUNDED_SWAP_POOL);
+    const build=rich?lazy.buildRichTradeTransaction:lazy.buildTradeTransaction;
+    trade = await build({...common,...(rich?{cluster:app.APP_CLUSTER,poolAddress:app.PROTOCOL_FUNDED_SWAP_POOL}:{})});
     const balance = await connection.getBalance(session.provider.publicKey, 'confirmed');
     if (trade.quoteMint && trade.quoteMint !== WSOL) {
       const { PublicKey } = await app.getSolana();
@@ -59,7 +65,10 @@ export async function quickBuy(app, { mint, amountSol, symbol = '', dexId = '', 
           tradeReferralQuoteId:trade.feePolicy?.tradeReferralQuote?.id||null,broadcastUncertain: true, progress: 'signed' };
         recordTradeRecovery(pending);
       },
-      onStatus: () => {} });
+      onStatus: message => {
+        app.setTradeStatus?.(message);
+        if(message.startsWith('Approve token account setup:'))app.showToast?.(message);
+      } });
     if(pending?.tradeReferralQuoteId){
       recordTradeRecovery({...pending,broadcastUncertain:false,progress:'confirmed'});
       app.pendingTradeVerifications?.set(pending.signature,{...pending,broadcastUncertain:false,progress:'confirmed'});
@@ -78,7 +87,9 @@ export async function quickBuy(app, { mint, amountSol, symbol = '', dexId = '', 
     return result;
   } catch (error) {
     const message = String(error?.message || error || 'The buy could not be completed.');
-    app.showToast?.(/reject|declin|cancel/i.test(message) ? 'Buy cancelled in the wallet. Nothing was spent.' : message);
+    app.showToast?.(/reject|declin|cancel/i.test(message) ? trade?.accountSetup?.signature
+      ? 'Buy cancelled in the wallet. Completed token account setup remains available; its rent and network fee were paid.'
+      : 'Buy cancelled in the wallet. Nothing was spent.' : message);
     void app.apiRequest?.('/api/client-errors', { method: 'POST', body: { area: 'quick-buy', side: 'buy', mint, message: message.slice(0, 300) } }).catch(() => {});
   } finally {
     busy = false;

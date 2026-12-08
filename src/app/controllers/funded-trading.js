@@ -3,7 +3,7 @@ import { fundedBuyFailureMessage, fundedBurnFailureMessage } from '../../feature
 import {createFundedBuyQuotes,currentFundedBuyQuote,FUNDED_BUY_QUOTE_TTL} from '../../features/funded/buy-quotes.js';
 import {fetchRichMarketSnapshot} from '../../features/trade/lazy-trading.js';
 import {recordTradeRecovery,uncertainTrade} from '../../features/experience/trade-recovery-store.js';
-import {recordTradeReferral} from '../../features/fees/trade-referrals-client.js';
+import {recordTradeReferral,createTradeReferralQuoteProvider} from '../../features/fees/trade-referrals-client.js';
 // Dependencies and mutable application state are read live through appState.
 export function createFundedTradingController(appState) {
   const burnRecovery = createBurnRecovery(appState);
@@ -130,7 +130,7 @@ export function createFundedTradingController(appState) {
       if(appState.serviceFeeConfig?.tradeReferrals?.enabled&&!preparedTrade.feePolicy?.tradeReferralQuote)
         throw new Error('Trading-fee referral proof is unavailable. Refresh the $RICH quote before signing.');
       appState.fundedBuyPreview = null;
-      const result = await appState.submitTrade({ connection:rpc, provider:session.provider, side:'buy', mint, user:session.provider.publicKey, amount, slippagePercent:1, feeOwner:preparedTrade.feePolicy.feeOwner, feeBps:preparedTrade.feePolicy.feeBps, preparedTrade, tokenName:'RICH', tokenSymbol:'RICH', assertWalletCurrent:()=>appState.assertWalletSessionCurrent(session), onStatus:appState.renderFundedBuyControl,
+      const result = await appState.submitTrade({ connection:rpc, provider:session.provider, side:'buy', mint, user:session.provider.publicKey, amount, slippagePercent:1, feeOwner:preparedTrade.feePolicy.feeOwner, feeBps:preparedTrade.feePolicy.feeBps, preparedTrade, tradeReferralQuoteProvider:createTradeReferralQuoteProvider(appState), tokenName:'RICH', tokenSymbol:'RICH', assertWalletCurrent:()=>appState.assertWalletSessionCurrent(session), onStatus:appState.renderFundedBuyControl,
         onPrepared:({signature,lastValidBlockHeight})=>{
           appState.assertWalletSessionCurrent(session);submittedSignature=signature;
           recovery={signature,lastValidBlockHeight,walletAddress:session.address,mint:mint.toBase58(),side:'buy',symbol:'RICH',

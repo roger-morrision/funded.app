@@ -7,6 +7,20 @@ import { loadFinalizedV3Settlement as loadV3Settlement } from '../v3-settlement-
 import { recordedV3AllocationPlan } from '../v3-allocation-plan.mjs';
 import { pausedFeeCollectionMints } from '../fee-collection-pause.mjs';
 import {batchedAutomaticV3Actions} from '../automatic-v3-batch-actions.mjs';
+import {recordedV3Collections} from '../v3-settlement-status.mjs';
+
+const completedNoFeeAttempt=(state,mint,signature,audited,cluster)=>{
+  const row=state.collections?.[signature];
+  return Object.hasOwn(state.collections||{},signature)&&row?.mint===mint
+    &&row.scope==='per-mint-v3'&&row.cluster===cluster&&!Object.hasOwn(audited,signature);
+};
+const collectionAlertStatus=(state,mint,audited,cluster)=>{
+  const alert=state.alerts?.[`fee-collect:${mint}`];
+  // Older reconciliation closed the collection but retained its review alert.
+  // Only the exact strictly recognized terminal attempt may release that lock.
+  return alert?.status==='review-required'
+    &&completedNoFeeAttempt(state,mint,alert.signature,audited,cluster)?'no-fees':alert?.status||null;
+};
 
 // Called after the shared request policy, rate limit, and authorization checks.
 // Return true only after sending a response; false lets the router continue.
@@ -65,6 +79,7 @@ export function createKeeperCollectionRoutes({
     if (req.method === 'GET' && url.pathname === '/api/keeper/collection-candidates') {
       if (!requireAuthorized(req, res)) return true;
       const state = await store.read();
+      const audited=recordedV3Collections(state,solanaCluster);
       const launches = Object.values(state.launches || {}).filter(row => !row.archivedAt && row.onchainVerified
         && row.cluster === 'devnet' && row.pumpFeeRoute?.router
         && row.pumpFeeRoute.router === row.creator
@@ -93,7 +108,7 @@ export function createKeeperCollectionRoutes({
         minimumCollectionLamports:'10000000', mints:launches.map(row => ({ mint:row.mint,
         scope:row.pumpFeeRoute.scope, collectionStatus:pausedMints.has(row.mint) ? 'collection-paused' : pendingV3Settlements.some(source=>source.mint===row.mint)
           ? env.FUNDED_V3_AUTO_SETTLEMENT_ENABLED === 'true' ? 'awaiting-automatic-settlement'
-            : 'awaiting-creator-settlement' : state.alerts?.[`fee-collect:${row.mint}`]?.status || null })),
+            : 'awaiting-creator-settlement' : collectionAlertStatus(state,row.mint,audited,solanaCluster) })),
         pendingSettlements:[], pendingV3Settlements });
     }
     if (req.method === 'POST' && url.pathname === '/api/keeper/collect') {
@@ -110,9 +125,12 @@ export function createKeeperCollectionRoutes({
         return json(res, 410, { error:'V2 fee collection is retired. A verified V3 launch is required.' });
       const started = await store.update(state => {
         const key = `fee-collect:${mintKey}`;
-        if (state.alerts?.[key] && !['complete','nothing-to-collect','no-fees','retryable-before-submission'].includes(state.alerts[key].status)) return false;
-        const pending = Object.values(state.collections || {}).find(row=>row.mint===mintKey
-          && row.scope==='per-mint-v3' && state.v3Settlements?.[row.signature]?.status!=='finalized');
+        const audited=recordedV3Collections(state,solanaCluster);
+        if (state.alerts?.[key] && !['complete','nothing-to-collect','no-fees','retryable-before-submission']
+          .includes(collectionAlertStatus(state,mintKey,audited,solanaCluster))) return false;
+        const pending = Object.entries(state.collections || {}).find(([signature,row])=>row?.mint===mintKey
+          && row.scope==='per-mint-v3' && !completedNoFeeAttempt(state,mintKey,signature,audited,solanaCluster)
+          && state.v3Settlements?.[row.signature]?.status!=='finalized')?.[1];
         if(pending) return { awaitingSettlement:pending.signature };
         state.alerts ||= {};
         state.alerts[key] = { mint:mintKey, status:'executing', startedAt:new Date().toISOString() };

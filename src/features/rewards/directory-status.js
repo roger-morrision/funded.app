@@ -15,6 +15,6 @@ export function airdropDirectoryStatus(reserves, mint, cluster, nowSeconds = Mat
       ? `Snapshot taken · ${wallets.toLocaleString()} ${wallets === 1 ? 'wallet' : 'wallets'}` : 'Snapshot taken';
     return `${snapshot} · ${claim.status === 'closed' ? 'distribution closed' : 'automatic delivery'}`;
   }
-  if (reserve.status === 'funded' && reserve.verified === true) return 'Vault funded · awaiting migration snapshot';
+  if (reserve.status === 'funded' && reserve.verified === true) return 'Vault funded · airdrop after migration';
   return 'Vault funding not verified';
 }

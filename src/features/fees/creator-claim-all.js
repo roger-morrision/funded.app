@@ -60,7 +60,7 @@ export async function refreshCreatorClaimPanel(appState,{document=globalThis.doc
     return;
   }
   if(!appState.isWalletSessionCurrent?.(session)||data?.wallet!==session.address)return;
-  renderEarningsPanel(panel,{title:'Creator fees',summary:summarizeCreatorFees(data.claims,data.coins),paired:pairedCoins(paired,'creator'),
+  renderEarningsPanel(panel,{title:'Creator fees',summary:summarizeCreatorFees(data.claims,data.coins),paired:pairedCoins(paired,'creator'),protectAmounts:true,
     claimLabel:'Claim all creator fees',buttonId:'creator-claim-all',
     note:'Your creator share stays in each coin’s on-chain vault and keeps adding up with every fee collection. Claim any time.',
     onClaimCoin:mint=>claim(mint),onClaim:()=>claim(null)});

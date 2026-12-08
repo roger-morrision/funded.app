@@ -1,6 +1,10 @@
 /* Coin call cards (Coin calls page and home "Chat & calls"): caller with the
    change since the call and age; the message; a token row with market cap,
    holding value and its change; a share action. */
+@media(max-width:900px) {
+  html body #main-content a.callout-avatar { width:44px;height:44px;min-width:44px;min-height:44px; }
+  html body #main-content a.callout-author { display:inline-flex;align-items:center;min-height:44px; }
+}
 html body #main-content .callout-card > header.callout-head-row { align-items: flex-start; }
 html body #main-content .callout-name { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
 html body #main-content .callout-name .callout-author { color: var(--fv-text); font-weight: 700; text-decoration: none; }

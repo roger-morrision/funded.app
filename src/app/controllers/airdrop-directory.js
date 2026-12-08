@@ -14,6 +14,7 @@ export function createAirdropDirectoryController(appState) {
       const claimVerification = reserveStatus === 'loading' ? 'checking'
         : reserveStatus === 'ready' && reserve?.verified === true ? 'verified' : 'unavailable';
       const market = appState.assets.find(item => item.address === launch.mint);
+      const onCurve = isOnCurveAirdrop({ claimPublished: claimState.published }, market);
       const claimActive = claimVerification === 'verified' && claimState.claimActive;
       const claimedTokens = claimState.published && /^\d+$/.test(String(reserve.claimedBaseUnits)) && /^\d+$/.test(String(reserve.totalBaseUnits))
         && BigInt(reserve.totalBaseUnits) > 0n
@@ -51,7 +52,8 @@ export function createAirdropDirectoryController(appState) {
         migrationAt: claimState.published && Number.isSafeInteger(Number(reserve.migrationAt)) && Number(reserve.migrationAt) > 0
           ? Number(reserve.migrationAt) : null,
         status: claimState.status,
-        statusLabel: claimVerification === 'verified' ? claimState.label : claimVerification === 'checking' ? 'Checking delivery…' : 'Delivery unavailable',
+        statusLabel: onCurve ? `Awaiting verified migration${claimVerification === 'unavailable' ? ' · Airdrop status check unavailable' : claimVerification === 'checking' ? ' · Checking airdrop status…' : ''}`
+          : claimVerification === 'verified' ? claimState.label : claimVerification === 'checking' ? 'Checking airdrop status…' : 'Airdrop status check unavailable',
         merkleRoot: claimState.published ? reserve.merkleRoot : null,
         snapshotHash: claimState.published ? reserve.snapshotHash : null,
         deadline: claimState.published && reserve.expiresAt
@@ -59,7 +61,7 @@ export function createAirdropDirectoryController(appState) {
           : 'After the holder snapshot',
         snapshot: claimVerification !== 'verified' ? '-' : claimState.published ? `${snapshotLabel} slot ${reserve.migrationSlot}` : 'Not taken yet',
         walletAllocation: null,
-        onCurve: isOnCurveAirdrop({ claimPublished: claimState.published }, market),
+        onCurve,
       }];
     });
   }
@@ -172,17 +174,18 @@ export function createAirdropDirectoryController(appState) {
       const walletCheck = appState.communityWalletAllocations.get(program.id);
       const checking = walletCheck?.status === 'checking' && walletCheck.wallet === appState.connectedWalletAddress && walletCheck.snapshotHash === program.snapshotHash;
       const snapshotReady = program.eligibleWallets != null;
-      const unknownClaim = program.claimVerification === 'checking' ? 'Checking delivery…'
-        : program.claimVerification === 'unavailable' ? 'Delivery unavailable' : null;
+      const unknownClaim = program.claimVerification === 'checking' ? 'Checking airdrop status…'
+        : program.claimVerification === 'unavailable' ? 'Airdrop status check unavailable' : null;
+      const inlineStatus = program.onCurve ? 'Awaiting verified migration' : unknownClaim || (program.claimActive ? 'Automatic delivery' : program.status === 'closed' ? 'Distribution closed' : 'Awaiting migration');
       const snapshotLabel = unknownClaim ? program.claimVerification === 'checking' ? 'Checking…' : 'Unavailable'
         : snapshotReady ? `${appState.formatPolicyTokenCount(program.eligibleWallets)} wallets` : 'Pending';
-      const cardData = appState.tokenCardData({ mint: program.id, policy: appState.verifiedLaunchPolicyForMint(program.id), reserve: { mint: program.id, verified: program.vaultVerified } });
+      const cardData = appState.tokenCardData({ mint: program.id, market: appState.assets.find(item => item.address === program.id), policy: appState.verifiedLaunchPolicyForMint(program.id), reserve: { mint: program.id, verified: program.vaultVerified } });
       return `<article class="token-card-shell airdrop-directory-card" data-logo-mint="${safeMint}">
         <div class="directory-card-top"><span class="claim-token-mark" aria-hidden="true" title="Project artwork not published for this token">${appState.escapeHtml(program.symbol.slice(0, 2).toUpperCase())}</span><div class="directory-project-info"><span class="directory-token-identity"><strong>${safeSymbol}</strong>${appState.exploreBoostAmountMarkup(program.id)}<a href="/token/${encodeURIComponent(program.id)}">${appState.escapeHtml(program.name)}</a></span>
         <div class="directory-facts"><div class="directory-allocation-line"><span>Reserved tokens</span><strong>${appState.formatPolicyTokenCount(program.reservedTokens)}</strong></div><div><span>Snapshot</span><strong>${snapshotLabel}</strong></div>
         ${curveTab || appState.airdropDirectoryStatus === 'distributed' ? '' : `<div class="directory-funding-line"><span>Funding</span><strong>${cardData.reserveState === 'verified' ? 'Confirmed' : program.claimVerification === 'checking' ? 'Checking…' : program.claimVerification === 'unavailable' ? 'Unavailable' : 'Not confirmed'}</strong></div>`}</div>
         </div></div><div class="directory-card-links" role="group" aria-label="${safeSymbol} links and addresses">${appState.exploreSocialLinksMarkup({ address: program.id, symbol: program.symbol })}${copyAddressAction(program.id, 'token', 'CA')}${copyAddressAction(cardData.launchWallet, 'creator', 'Wallet')}${program.claimPublished ? `<small class="directory-migration-time">${program.migrationAt ? `${program.snapshotBasis === 'devnet-qa-cutoff' ? 'Devnet QA cutoff' : program.snapshotBasis === 'pump-migration' ? 'Migrated' : 'Snapshot recorded'} ${utcMoment(program.migrationAt * 1000)}` : 'Snapshot time unavailable'}</small>` : ''}<small class="directory-evidence">${appState.escapeHtml(program.statusLabel)} · ${appState.escapeHtml(appState.tokenCardEvidenceLabel(cardData))}</small></div>
-        <div class="directory-footer"><span class="airdrop-status ${program.status}" data-inline-status>${unknownClaim || (program.claimActive ? 'Automatic delivery' : program.status === 'closed' ? 'Distribution closed' : program.onCurve ? 'On curve' : 'Awaiting migration')}</span>${program.claimActive ? `<div class="directory-wallet-allocation"><small>Your allocation</small><b>${appState.escapeHtml(appState.directoryWalletAmount(program))}</b></div>` : ''}<div class="token-card-actions">${appState.tokenCardWatchMarkup(program.id, program.symbol)}${appState.tokenCardShareMarkup(program.id, program.symbol, program.name)}${curveTab ? '' : `<button type="button" class="secondary-button directory-claim" data-directory-mint="${safeMint}" aria-controls="airdrop-selected-program" aria-expanded="${selectedMint === program.id}" ${checking ? 'disabled' : ''}>${appState.connectedWalletAddress && program.claimActive ? 'Allocation pending' : 'View airdrop'}</button>`}</div></div>
+        <div class="directory-footer"><span class="airdrop-status ${program.status}" data-inline-status>${inlineStatus}</span>${program.claimActive ? `<div class="directory-wallet-allocation"><small>Your allocation</small><b>${appState.escapeHtml(appState.directoryWalletAmount(program))}</b></div>` : ''}<div class="token-card-actions">${appState.tokenCardWatchMarkup(program.id, program.symbol)}${appState.tokenCardShareMarkup(program.id, program.symbol, program.name)}${curveTab ? '' : `<button type="button" class="secondary-button directory-claim" data-directory-mint="${safeMint}" aria-controls="airdrop-selected-program" aria-expanded="${selectedMint === program.id}" ${checking ? 'disabled' : ''}>${appState.connectedWalletAddress && program.claimActive ? 'Allocation pending' : 'View airdrop'}</button>`}</div></div>
       </article>`;
     }).join('') || `<div class="empty-state">${appState.verifiedLaunchPoliciesStatus !== 'ready' ? '-' : query ? 'No airdrops match your search.' : appState.airdropDirectoryStatus === 'distributed' ? 'No completed airdrops yet.' : appState.airdropDirectoryStatus === 'curve' && list.dataset.stagesStatus !== 'ready' ? '-' : appState.airdropDirectoryStatus === 'curve' ? 'No coins on curve yet.' : 'No airdrops yet.'}</div>`;
     if (focusedMint) {

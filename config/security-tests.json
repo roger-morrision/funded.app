@@ -1079,6 +1079,67 @@
         "existing ATAs incur no rent and missing RPC evidence rejects before signing",
         "Token-2022 ATA rent includes immutable-owner account space from the mint program"
       ]
+    },
+    {
+      "path": "tests/settlement-status-no-fees.test.mjs",
+      "requiredTests": [
+        "settlement audit excludes terminal zero-fee attempts from funded collection proofs",
+        "an inventory containing only zero-fee attempts cannot claim verified settlements",
+        "pending, nonzero, malformed and contradictory zero-fee records remain audit failures",
+        "funded collection settlement proofs remain mandatory beside zero-fee attempts",
+        "a finalized stored settlement still requires both live collection and settlement proofs",
+        "status reader uses the same funded inventory and invalidates it when a zero-fee record becomes pending",
+        "a newly recorded settlement for a zero-fee attempt invalidates cached funded evidence",
+        "status reader preserves sanitized failure arrays for conflicting zero-fee records"
+      ]
+    },
+    {
+      "path": "tests/keeper-no-fee-retry.test.mjs",
+      "requiredTests": [
+        "a finalized zero-fee attempt does not permanently block the next collection",
+        "legacy review-required alerts for terminal zero-fee attempts are retryable to both worker discovery and collection",
+        "ambiguous zero-fee rows and unrelated review or executing locks still block collection",
+        "an unlocked alert cannot hide pending, nonzero or malformed collections through the zero-fee exception",
+        "a terminal zero-fee attempt cannot override an operational mint pause"
+      ]
+    },
+    {
+      "path": "tests/trade-account-setup.test.mjs",
+      "requiredTests": [
+        "oversized paired packet creates canonical accounts separately then refreshes quote and keeps swap atomic",
+        "normal packet remains identical without setup or account reads",
+        "noncanonical ATA instruction and mutable token identity fail before trade approval",
+        "uncertain setup retains original exact wire and blocks replacement signing",
+        "validated existing accounts avoid setup signing but still refresh oversized trade",
+        "wrong stored token mint/owner, frozen account and wrong mint program fail before signing",
+        "changed wallet setup message, insufficient rent and failed journal persist never broadcast",
+        "wallet switch after setup signing prevents broadcast and pending journal blocks another approval",
+        "finalized original setup recovery continues without replacement setup signature",
+        "original setup stays pending for wrong landed signatures, slot, missing metadata or unsafe balances",
+        "callback-only recovery is rejected before signing because it cannot reload the original pending setup",
+        "unsafe, fractional and nonnumeric wallet balance rejects before signing setup"
+      ]
+    },
+    {
+      "path": "tests/fresh-native-lifecycle.test.mjs",
+      "requiredTests": [
+        "fresh lifecycle selects only a newly funded source, assigned holder pool and source-bound buyback",
+        "historical collection, payout, schedule and buyback signatures cannot satisfy fresh acceptance",
+        "a previously indexing unfrozen schedule can pay a newly collected pool with fresh receipts",
+        "fresh lifecycle rejects missing or conflicting positive funding and source attribution",
+        "fresh receipt verification requires successful finalized transactions after the actual baseline slot",
+        "fresh trade simulation refuses a debit above the approved 120m envelope or malformed balances"
+      ]
+    },
+    {
+      "path": "tests/devnet-reward-worker-probe.test.mjs",
+      "requiredTests": [
+        "only explicit live authority getter loads the production file-backed environment before resolving its signer",
+        "financial runner refuses ambiguous modes or incomplete public plans and child refuses standalone execution before RPC",
+        "probe budget counts all setup/payout rent, five fees and SOL entitlement and preserves the 3 SOL floor",
+        "probe spec refuses unapproved networks, amounts, aliases and larger budgets",
+        "broadcast gate rereads durable wire before the real transport and preserves the original attempt on mismatch"
+      ]
     }
   ]
 }

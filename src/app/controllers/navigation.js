@@ -149,7 +149,8 @@ export function createNavigationController(appState) {
     if (hash.startsWith('coin/')) return 'overview';
     if (hash === 'referral-faq') return 'referrals';
     if (hash.startsWith('docs/')) return 'docs';
-    if (hash === 'funded-holder-token-rewards' || /^payments\/(history|holders|activity|creator|x)$/.test(hash)) return 'payments';
+    if (hash === 'funded-holder-token-rewards' || /^payments\/(history|holders|activity|creator|x)$/.test(hash)
+      || /^(?:payments|rewards)\/activity\/holders$/.test(hash)) return 'payments';
     // Shared links often use the sidebar label instead of the route name.
     const labelRoutes = { ...PUBLIC_ROUTE_ALIASES, 'coin-calls': 'callouts', top300: 'top100', listing: 'list', listings: 'list', 'get-listed': 'list', leaderboards: 'leaderboard', referral: 'referrals', airdrop: 'airdrops', 'daily-bonuses': 'bonuses', analytics: 'analytics-detail', help: 'docs' };
     if (labelRoutes[hash]) return labelRoutes[hash];

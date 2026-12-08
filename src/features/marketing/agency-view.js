@@ -5,6 +5,7 @@ import { renderAgencyHistory } from './agency-history.js';
 import {agencyTokenTable} from './agency-token-table.js';
 import {buybackProgressTable} from './buyback-progress.js';
 import { readLaunchAgencySelection } from './agency-selection.js';
+import {agencyBuybackReceipt} from './agency-buyback-receipt.js';
 
 const agentDescription = agent => agent.id === 'x-promotion'
   ? 'Up to one X post per 24 hours. Billed after the post is verified.'
@@ -112,19 +113,22 @@ export function initMarketingAgency(document = globalThis.document) {
           if(tokens.length===0){
             container.innerHTML = '<p class="agent-tokens-empty">No eligible tokens</p>';
           }else{
-            let html = '<table class="agent-tokens-table"><thead><tr><th>Token</th><th>Symbol</th><th class="numeric">Market cap</th><th>Time</th></tr></thead><tbody>';
+            const buybackAgent=agentId==='buyback-100k'||agentId==='buyback-300k';
+            let html = `<table class="agent-tokens-table"><thead><tr><th>Token</th><th>Symbol</th><th class="numeric">Market cap</th><th>Time</th>${buybackAgent?'<th>Transaction</th>':''}</tr></thead><tbody>`;
             for(const t of tokens.slice(0,10)){
               const initials = escapeHtml((t.symbol || t.name || 'T').replace(/^\$/, '').slice(0, 2).toUpperCase());
               const cap = Number.isFinite(t.marketCapUsd) && t.marketCapUsd > 0 ? '≈' + formatCompactUsd(t.marketCapUsd) : '—';
+              const receipt=buybackAgent?agencyBuybackReceipt(data,t.mint,agentId):null;
               let timeHtml = '';
               if(agentId === 'x-promotion' && t.createdAt){
                 timeHtml = `<time datetime="${escapeHtml(t.createdAt)}">${formatRelativeTime(t.createdAt)}</time>`;
-              }else if((agentId === 'buyback-100k' || agentId === 'buyback-300k') && t.buybackExecutedAt){
-                timeHtml = `<time datetime="${escapeHtml(t.buybackExecutedAt)}">${formatRelativeTime(t.buybackExecutedAt)}</time>`;
+              }else if(receipt?.finalizedAt){
+                timeHtml = `<time datetime="${escapeHtml(receipt.finalizedAt)}">${formatRelativeTime(receipt.finalizedAt)}</time>`;
               }else{
                 timeHtml = `<time datetime="${escapeHtml(t.updatedAt)}">${formatRelativeTime(t.updatedAt)}</time>`;
               }
-              html += `<tr><td><a class="agent-token-link" href="/token/${escapeHtml(t.mint)}" data-logo-mint="${escapeHtml(t.mint)}"><span class="agency-token-logo" aria-hidden="true">${initials}</span><span class="agent-token-name">${escapeHtml(t.name)}</span></a></td><td><code>${escapeHtml(t.symbol)}</code></td><td class="numeric agent-token-mc">${cap}</td><td>${timeHtml}</td></tr>`;
+              const explorer=receipt?`<a class="agency-buyback-receipt payment-receipt-link" href="https://explorer.solana.com/tx/${encodeURIComponent(receipt.signature)}${import.meta.env?.VITE_SOLANA_CLUSTER==='mainnet-beta'?'':'?cluster=devnet'}" target="_blank" rel="noopener noreferrer" aria-label="View ${escapeHtml(t.symbol||t.name)} buyback transaction on Solana Explorer" title="View buyback on Solana Explorer"><span aria-hidden="true">↗</span></a>`:'<span>Awaiting verified execution</span>';
+              html += `<tr><td><a class="agent-token-link" href="/token/${escapeHtml(t.mint)}" data-logo-mint="${escapeHtml(t.mint)}"><span class="agency-token-logo" aria-hidden="true">${initials}</span><span class="agent-token-name">${escapeHtml(t.name)}</span></a></td><td><code>${escapeHtml(t.symbol)}</code></td><td class="numeric agent-token-mc">${cap}</td><td>${timeHtml}</td>${buybackAgent?`<td>${explorer}</td>`:''}</tr>`;
             }
             html += '</tbody></table>';
             container.innerHTML = html;

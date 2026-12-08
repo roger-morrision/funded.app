@@ -2,6 +2,7 @@ import {icon} from '../../../ui-icons.js';
 import { tokenArtworkUrl } from '../shared/token-artwork.js';
 import { callFigures, usdShort, signedUsd, multipleBadge, openCallShare } from './call-share.js';
 import { solUsdPrice } from '../shared/token-identity.js';
+import {walletDetailHref} from '../shared/wallet-links.js';
 // Callouts: chat posts that call a coin. The server records the market cap at
 // the moment of the call, and whether the caller held the coin. This page shows
 // every call live in three columns (latest, top callers, conviction) with how
@@ -76,6 +77,15 @@ export function splitCalloutColumns(rows, topCallers = []) {
 }
 
 const hue = address => [...String(address)].reduce((sum, char) => (sum * 31 + char.charCodeAt(0)) % 360, 7);
+function callerAvatarMarkup(author){
+  const href=walletDetailHref(author),initial=escape(String(author).slice(0,2)),style=`--callout-hue:${hue(author)}`;
+  return href?`<a class="callout-avatar" href="${href}" style="${style}" aria-label="View wallet ${escape(author)}" title="View wallet ${escape(author)}"><span aria-hidden="true">${initial}</span></a>`
+    :`<span class="callout-avatar" style="${style}" aria-hidden="true">${initial}</span>`;
+}
+function callerWalletMarkup(author){
+  const href=walletDetailHref(author),label=escape(shortWallet(author));
+  return href?`<a class="callout-author" href="${href}" title="View wallet ${escape(author)}">${label}</a>`:`<span class="callout-author">${label}</span>`;
+}
 function formatHolding(percent) { return percent >= 1 ? `${percent.toFixed(1)}%` : percent >= 0.01 ? `${percent.toFixed(2)}%` : '<0.01%'; }
 
 const shortAge = (iso, nowMs) => timeAgo(iso, nowMs).replace(/ ago$/, '');
@@ -94,7 +104,7 @@ export function calloutRowMarkup(row, { solUsd, wallet, nowMs = Date.now(), fres
   const badge = multipleBadge(f.multiple);
   const holdChange = Number.isFinite(f.holdChangeUsd) ? `<span class="callout-pnl" data-trend="${f.holdChangeUsd >= 0 ? 'up' : 'down'}">${escape(signedUsd(f.holdChangeUsd))}</span>` : '';
   return `<li class="callout-card${row.holdingPercent > 0 ? ' is-conviction' : ''}${fresh ? ' is-new' : ''}" data-callout-id="${escape(row.id)}">
-  <header class="callout-head-row"><span class="callout-avatar" style="--callout-hue:${hue(row.author)}" aria-hidden="true">${escape(String(row.author).slice(0, 2))}</span><span class="callout-who"><span class="callout-name"><a class="callout-author" href="/wallet/${encodeURIComponent(row.author)}">${escape(shortWallet(row.author))}</a>${you}${badge ? `<b class="callout-x" data-trend="${trend}" title="Market cap now vs. at the call">${escape(badge)}</b>` : ''}${row.holdingPercent > 0 ? '<span class="callout-holder" title="Held the coin when calling">Holder</span>' : ''}</span><small><button type="button" class="callout-filter-author" data-callout-author="${escape(row.author)}">${escape(record)}</button></small></span><time class="callout-age" datetime="${escape(row.createdAt)}">${escape(shortAge(row.createdAt, nowMs))}</time></header>
+  <header class="callout-head-row">${callerAvatarMarkup(row.author)}<span class="callout-who"><span class="callout-name">${callerWalletMarkup(row.author)}${you}${badge ? `<b class="callout-x" data-trend="${trend}" title="Market cap now vs. at the call">${escape(badge)}</b>` : ''}${row.holdingPercent > 0 ? '<span class="callout-holder" title="Held the coin when calling">Holder</span>' : ''}</span><small><button type="button" class="callout-filter-author" data-callout-author="${escape(row.author)}">${escape(record)}</button></small></span><time class="callout-age" datetime="${escape(row.createdAt)}">${escape(shortAge(row.createdAt, nowMs))}</time></header>
   <p class="callout-text">${escape(row.text)}</p>
   <div class="callout-foot"><a class="callout-token-row" href="/token/${encodeURIComponent(row.mint)}" title="${escape(row.token?.name || 'Open coin')}">${image}<strong>${escape(symbol.startsWith('$') ? symbol : `$${symbol}`)}</strong><span><i>MC</i> ${escape(usdShort(f.currentCapUsd ?? f.calledCapUsd))}</span>${Number.isFinite(f.holdUsd) ? `<span><i>Hold</i> ${escape(usdShort(f.holdUsd))}</span>` : ''}${holdChange}<span class="callout-chevron" aria-hidden="true">›</span></a>
   <div class="callout-actions"><button type="button" class="callout-like" data-like-call="${escape(row.id)}" data-mint="${escape(row.mint)}" data-liked="${wallet && Array.isArray(row.likedBy) && row.likedBy.includes(wallet) ? 'true' : 'false'}" aria-label="Like this call" title="Like">${icon('heart')}<span class="callout-like-count">${Number(row.likeCount) > 0 ? escape(String(row.likeCount)) : ''}</span></button><button type="button" class="callout-comment" data-comment-call="${escape(row.id)}" data-mint="${escape(row.mint)}" data-author="${escape(row.author)}" aria-label="Reply in this coin's chat" title="Reply in chat">${icon('chat')}</button><button type="button" class="callout-share" data-share-call="${escape(row.id)}" aria-label="Share this call">${icon('share')}</button></div></div>
@@ -106,7 +116,7 @@ export function topCallersMarkup(rows, wallet) {
   if (!rows?.length) return '<li class="callouts-leaders-empty">No ranked callers yet this week. Make the first call.</li>';
   // Servers mark callers below the minimum call count as unranked (ranked:false).
   let rank = 0;
-  return rows.map(row => `<li${wallet && row.author === wallet ? ' class="is-you" aria-current="true"' : ''}><span class="callouts-rank"${row.ranked === false ? ' title="Needs 3 calls in 7 days to rank"' : ''}>${row.ranked === false ? '—' : `#${++rank}`}</span><span class="callout-avatar" style="--callout-hue:${hue(row.author)}" aria-hidden="true">${escape(String(row.author).slice(0, 2))}</span><a class="callout-author" href="/wallet/${encodeURIComponent(row.author)}" title="View wallet ${escape(row.author)}">${escape(shortWallet(row.author))}</a><button type="button" class="callout-copy" data-callout-author="${escape(row.author)}" aria-label="Filter calls by this wallet" title="Show only this wallet's calls">⌕</button><b data-trend="${multipleTrend(row.avgMultiple)}">${escape(formatMultiple(row.avgMultiple))} mean peak</b><small>${Number.isInteger(row.hits) ? row.hits : Math.round(row.hitRate * row.calls)} of ${row.calls} calls reached 2x${row.ranked === false ? ' · unranked until 3 calls' : row.calls < 5 ? ' · small sample' : ''}</small></li>`).join('');
+  return rows.map(row => `<li${wallet && row.author === wallet ? ' class="is-you" aria-current="true"' : ''}><span class="callouts-rank"${row.ranked === false ? ' title="Needs 3 calls in 7 days to rank"' : ''}>${row.ranked === false ? '—' : `#${++rank}`}</span>${callerAvatarMarkup(row.author)}${callerWalletMarkup(row.author)}<button type="button" class="callout-copy" data-callout-author="${escape(row.author)}" aria-label="Filter calls by this wallet" title="Show only this wallet's calls">⌕</button><b data-trend="${multipleTrend(row.avgMultiple)}">${escape(formatMultiple(row.avgMultiple))} mean peak</b><small>${Number.isInteger(row.hits) ? row.hits : Math.round(row.hitRate * row.calls)} of ${row.calls} calls reached 2x${row.ranked === false ? ' · unranked until 3 calls' : row.calls < 5 ? ' · small sample' : ''}</small></li>`).join('');
 }
 
 const readSeen = () => { try { return localStorage.getItem(SEEN_KEY) || ''; } catch { return ''; } };

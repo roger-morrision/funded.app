@@ -130,7 +130,7 @@
 .portfolio-pnl.is-positive { color: #5ff0a8; } .portfolio-pnl.is-negative { color: #ff8a96; } .portfolio-pnl-none { color: #8796b3; }
 
 /* Post-buy "Call now" pop-up. */
-.post-buy-call { width: min(460px, calc(100vw - 32px)); padding: 0; border: 1px solid var(--fv-border, #2a3550); border-radius: 16px; background: var(--fv-surface, #121a2b); color: var(--fv-text, #eef2fb); box-shadow: 0 24px 60px rgba(0,0,0,.45); }
+.post-buy-call { width: min(460px, calc(100vw - 32px)); padding: 0; border: 1px solid var(--fv-border, #2a3550); border-radius: 16px; background: var(--fv-surface, #121a26); color: var(--fv-text, #f3f6fa); box-shadow: 0 24px 60px rgba(0,0,0,.45); }
 .post-buy-call::backdrop { background: rgba(5,8,16,.65); }
 .post-buy-call-body { display: grid; gap: 12px; margin: 0; padding: 22px; }
 .post-buy-call-kicker { margin: 0; color: #5ff0a8; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }

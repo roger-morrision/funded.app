@@ -1,0 +1,83 @@
+// One bounded native buy through the normal wallet-session/referral quote
+// client, then one collection and explicit settlement request. Dry-run default.
+import assert from 'node:assert/strict';
+import {open} from 'node:fs/promises';
+import {resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {PublicKey,Transaction,VersionedTransaction} from '@solana/web3.js';
+import {createContext} from './harness.mjs';
+import {createChain} from './chain.mjs';
+import {referralSession,expectStatus} from './flows/feature-support.mjs';
+import {collectAndSettleReferral} from './flows/referral-lifecycle.mjs';
+import {buildTradeTransaction} from '../../pump-trading.js';
+
+export const FRESH_TRADE_CAP_LAMPORTS=120000000;
+const QA_MINTS=new Set(['Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6','6zNzvSRKjhD29GnHgWUfY3pBSBztTgpfHSDCpUzi16yi']);
+export function assertFreshTradeDebit(before,after){
+  assert(Number.isSafeInteger(before)&&Number.isSafeInteger(after)&&after>=0&&before>after
+    &&before-after<=FRESH_TRADE_CAP_LAMPORTS,'Fresh native trade exceeds its 120m lamport envelope or balances are unavailable.');
+}
+export async function executeFreshNativeTrade({ctx,mint,journal}){
+  assert(!ctx.dryRun&&QA_MINTS.has(mint)&&ctx.api.hasToken());
+  const connection=ctx.chain.connection,payer=ctx.funder;
+  assert.equal(await ctx.chain.programDataSha256(ctx.config.programId),ctx.config.programDataSha256);
+  const baselineSlot=await connection.getSlot('finalized');
+  const candidates=expectStatus(await ctx.api.get('/api/keeper/collection-candidates',{auth:true}),200,'keeper collection candidates');
+  assert(![...(candidates.pendingV3Collections||[]),...(candidates.pendingV3Settlements||[])]
+    .some(row=>row.mint===mint),'Reconcile existing pending collections before creating a fresh source.');
+  const fees=expectStatus(await ctx.api.get('/api/service-fees'),200,'service fees');
+  assert.equal(fees.cluster,'devnet');assert.equal(fees.tradeReferrals?.enabled,true);
+  assert(Number.isSafeInteger(fees.policy?.tradeBps)&&fees.policy.tradeBps>0&&fees.policy.tradeBps<=500);
+  const session=await referralSession(ctx,payer);
+  const trade=await buildTradeTransaction({connection,side:'buy',mint:new PublicKey(mint),user:payer.publicKey,
+    amount:0.1,slippagePercent:3,feeOwner:fees.tradeRecipient,feeBps:fees.policy.tradeBps,
+    tradeReferralQuoteProvider:async input=>expectStatus(await ctx.api.post('/api/trade-referrals/quote',input,
+      {cookie:session.cookie}),200,'trading fee referral quote')});
+  assert.equal(trade.quoteMint,'So11111111111111111111111111111111111111112');
+  const quote=trade.feePolicy.tradeReferralQuote;assert(quote?.id&&Date.parse(quote.expiresAt)>Date.now()+15000);
+  const block=await connection.getLatestBlockhash('confirmed');
+  const unsigned=new Transaction({recentBlockhash:block.blockhash,feePayer:payer.publicKey}).add(...trade.instructions);
+  const before=await connection.getBalance(payer.publicKey,'confirmed');
+  assert(before>=FRESH_TRADE_CAP_LAMPORTS,'QA payer cannot fund the approved envelope.');
+  const simulation=await connection.simulateTransaction(new VersionedTransaction(unsigned.compileMessage()),{
+    sigVerify:false,replaceRecentBlockhash:true,commitment:'confirmed',
+    accounts:{encoding:'base64',addresses:[payer.publicKey.toBase58()]}});
+  assert.equal(simulation.value.err,null,'Normal app trade simulation failed.');
+  const simulatedAfter=simulation.value.accounts?.[0]?.lamports;
+  assertFreshTradeDebit(before,simulatedAfter);
+  await journal({event:'reviewed-trade',mint,payer:payer.publicKey.toBase58(),baselineSlot,
+    quoteId:quote.id,buyLamports:'100000000',maximumDebitLamports:String(FRESH_TRADE_CAP_LAMPORTS),
+    simulatedDebitLamports:String(before-simulatedAfter)});
+  assert.equal(await connection.getBalance(payer.publicKey,'confirmed'),before,'QA payer changed after simulation; review concurrent spending first.');
+  const chain=createChain(connection,{persistSigned:row=>journal({event:'signed-buy',...row})});
+  // Deliberately no retry around signing/submission. Any uncertain outcome is
+  // reconciled from the exact signature saved above before another spend.
+  const buySignature=await chain.sendFinalized(trade.instructions,[payer]);
+  const after=await connection.getBalance(payer.publicKey,'finalized');assertFreshTradeDebit(before,after);
+  const recorded=expectStatus(await ctx.api.post('/api/trade-referrals/record',{
+    quoteId:quote.id,signature:buySignature},{cookie:session.cookie}),200,'trading fee receipt');
+  assert(recorded.status==='finalized'&&recorded.finalized===true&&recorded.signature===buySignature);
+  await journal({event:'finalized-buy',mint,buySignature,actualDebitLamports:String(before-after)});
+  const settlement=await collectAndSettleReferral({...ctx,env:{...ctx.env,FUNDED_E2E_POLL_TIMEOUT_MS:'120000'}},mint);
+  const source=await connection.getTransaction(settlement.collectionSignature,{commitment:'finalized',maxSupportedTransactionVersion:1});
+  assert(source?.meta?.err===null&&source.slot>baselineSlot,'The collection must independently finalize after the pre-buy baseline.');
+  await journal({event:'collection-and-settlement',mint,...settlement});
+  return{mint,payer:payer.publicKey.toBase58(),baselineSlot,buySignature,...settlement,
+    actualDebitLamports:String(before-after),note:'Keep purchased tokens through the holder cutoff. Worker payout/burn receipts require the separate fresh lifecycle audit.'};
+}
+async function main(args){
+  const execute=args.includes('--execute'),rest=args.filter(arg=>arg!=='--execute');
+  assert(rest.length===2&&QA_MINTS.has(rest[0]),'Usage: fresh-native-trade.mjs QA_MINT NEW_JOURNAL.jsonl [--execute]');
+  if(!execute){console.log(JSON.stringify({mode:'read-only-plan',mint:rest[0],buyLamports:'100000000',maximumDebitLamports:String(FRESH_TRADE_CAP_LAMPORTS),
+    stages:['wallet session','normal app referral quote','unsigned simulation and cap check','one signed buy with durable journal','app trade receipt','one collect and explicit settle']}));return;}
+  const file=await open(rest[1],'wx',0o600);
+  try{
+    const journal=async row=>{await file.write(JSON.stringify({...row,at:new Date().toISOString()})+'\n');await file.sync();};
+    const ctx=await createContext({live:true});
+    const result=await executeFreshNativeTrade({ctx,mint:rest[0],journal});
+    console.log(JSON.stringify({status:'fresh-native-source-finalized',...result}));
+  }finally{await file.close();}
+}
+if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href)
+  main(process.argv.slice(2)).catch(error=>{console.error(JSON.stringify({status:'refused-or-reconcile',
+    reason:String(error.message).replace(/https?:\/\/[^\s"']+/g,'[redacted-url]').slice(0,300)}));process.exitCode=1;});
