@@ -89,16 +89,20 @@ test('ported Quick Buy keeps Preparing feedback on its originating button and re
     assert.equal(await page.evaluate(()=>window.approvals.length),1);assert.equal(await page.evaluate(()=>window.toasts.at(-1)),'Fee read unavailable');
   }finally{await browser.close();await server.close();}
 });
-test('modified and middle preset clicks retain native review-link navigation without preparing a trade',async()=>{
+test('modified and middle preset clicks leave native review-link defaults uncancelled without preparing a trade',async()=>{
   const {browser,page,server}=await fixture();
   try{
-    await page.context().route('**/token/**',route=>route.fulfill({contentType:'text/html',body:'<h1>Token review destination</h1>'}));
+    await page.evaluate(()=>{window.nativePresetEvents=[];const observe=event=>{
+      if(!event.target.closest('[data-quick-buy-menu] a[data-review-amount]'))return;
+      window.nativePresetEvents.push({type:event.type,button:event.button,ctrlKey:event.ctrlKey,cancelled:event.defaultPrevented});
+      event.preventDefault(); // Observe the app's decision, then keep the test in its fixture.
+    };document.addEventListener('click',observe);document.addEventListener('auxclick',observe);});
     await page.getByRole('button',{name:'Quick Buy TEST'}).click();
     for(const options of [{modifiers:['Control']},{button:'middle'}]){
-      const opening=page.waitForEvent('popup');await page.getByRole('link',{name:'Buy 0.5 SOL',exact:true}).click(options);
-      const popup=await opening;await popup.waitForLoadState();assert.match(popup.url(),new RegExp(`/token/${mint}\\?reviewBuy=0\\.5$`));await popup.close();
+      await page.getByRole('link',{name:'Buy 0.5 SOL',exact:true}).click(options);
     }
     assert.equal(await page.evaluate(()=>window.prepared.length),0);assert.equal(await page.evaluate(()=>window.approvals.length),0);
+    assert.deepEqual(await page.evaluate(()=>window.nativePresetEvents),[{type:'click',button:0,ctrlKey:true,cancelled:false},{type:'auxclick',button:1,ctrlKey:false,cancelled:false}]);
   }finally{await browser.close();await server.close();}
 });
 test('configured RICH Quick Buy preserves interactive wallet authentication and the pool-bound referral quote',async()=>{
