@@ -19,7 +19,7 @@ import { ensureJournaledClaimAutomation, boundedClaimWork } from '../v3-claim-au
 import { allowedAuthOrigin } from '../x-auth.mjs';
 import { batchWithdrawalId } from '../v3-batch-funding.mjs';
 import { verifyWalletPaidClaim, walletClaimExpiry, walletClaimRequest } from '../wallet-paid-claim.mjs';
-import { createClaimJobs } from '../v3-claim-jobs.mjs';
+import { createClaimJobs,claimJobResponder } from '../v3-claim-jobs.mjs';
 
 const ROUTE = /^\/api\/tokens\/([^/]+)\/v3-(creator-wallet|referral)-claim-batch(?:\/([1-3]))?$/;
 
@@ -44,11 +44,8 @@ export function createV3RecipientBatchRoutes({ store, solanaCluster, solanaRpcUr
   retryState = creatorSettlementRetryState,
   originAllowed = allowedAuthOrigin, body = async () => ({}) }) {
   const runClaimJob = createClaimJobs({ waitMs:jobWaitMs });
-  const claimBody = async req => { try { return req.claimBody ??= (await body(req)) || {}; } catch { return {}; } };
-  const json = (res, ...args) => {
-    if (res?.captured) { res.captured.value = { status:args[0], data:args[1] }; return true; }
-    respond(res, ...args); return true;
-  };
+  const claimBody = async req => req.claimBody ??= (await body(req)) || {};
+  const json=claimJobResponder(respond);
   async function claimBatch(req, res, url) {
     const match = req.method === 'POST' ? url.pathname.match(internalX ? X_FUNDING_ROUTE : ROUTE) : null;
     if (!match) return false;
@@ -295,8 +292,12 @@ export function createV3RecipientBatchRoutes({ store, solanaCluster, solanaRpcUr
     if (!match) return false;
     if (internalX) return claimBatch(req, res, url);
     const session = await referralSession(req);
-    if (!session?.wallet) return claimBatch(req, res, url);
-    return runClaimJob({ key:`${match[2]}:${match[1]}:${match[3] || ''}:${session.wallet}`, respond, res,
+    if (!session?.wallet || !Number.isFinite(session.expiresAt) || session.expiresAt <= Date.now()
+      || solanaCluster !== 'devnet' || !originAllowed(req, env.CORS_ORIGIN)) return claimBatch(req, res, url);
+    // Ending the HTTP response can drain an unread IncomingMessage. Retain the
+    // bounded, validated body before any job can answer202 and outlive it.
+    await claimBody(req);
+    return runClaimJob({ key:`${match[2]}:${match[1]}:${match[3] || ''}:${session.wallet}`, respond:json, res,
       start:target => claimBatch(req, target, url) });
   };
 }

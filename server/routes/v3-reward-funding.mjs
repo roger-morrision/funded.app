@@ -35,6 +35,7 @@ import { signTransaction } from '../transaction-signing.mjs';
 import {recoverRecipientV3Claim,pendingV3Claim} from '../v3-recipient-claim-recovery.mjs';
 import {withFundingProofDeadline} from '../v3-funding-proof-deadline.mjs';
 import {ensureJournaledClaimAutomation,boundedClaimWork} from '../v3-claim-automation.mjs';
+import {createClaimJobs,claimJobResponder} from '../v3-claim-jobs.mjs';
 
 export function createV3RewardFundingRoutes({ body, store, solanaCluster, solanaRpcUrl,
   v3AuthorityKeypair, rewardStore, requireAuthorized = () => false, respond, env = process.env,
@@ -45,7 +46,7 @@ export function createV3RewardFundingRoutes({ body, store, solanaCluster, solana
   proofTimeoutMs = 85_000,
   claimProofTimeoutMs = 6_000,
   claimSubmissionTimeoutMs = 8_000,
-  claimSignTimeoutMs = 8_000,
+  claimSignTimeoutMs = 8_000, jobWaitMs = 25_000, claimDeadlineMs = 120_000,
   verifyReadiness = verifyV3LaunchRouterReadiness,
   rewardChainFactory = createAutomaticRewardChain,
   schedulerFactory = createRewardScheduler,
@@ -57,7 +58,8 @@ export function createV3RewardFundingRoutes({ body, store, solanaCluster, solana
   submitTransaction = submitCreatorSettlement,
   retryState = creatorSettlementRetryState,
   originAllowed = allowedAuthOrigin }) {
-  const json = (...args) => { respond(...args); return true; };
+  const runClaimJob=createClaimJobs({waitMs:jobWaitMs});
+  const json=claimJobResponder(respond);
   return async function handleV3RewardFunding(req, res, url) {
     const automatic=req.method==='POST'&&url.pathname==='/api/keeper/disburse-v3';
     if(automatic&&!requireAuthorized(req,res))return true;
@@ -109,7 +111,7 @@ export function createV3RewardFundingRoutes({ body, store, solanaCluster, solana
     // User claims use the existing wallet-ownership session. Administrative
     // residual transfers retain their separate OTP and creator approval flow.
     const recipientClaim=!automatic&&(kind==='referral'||kind==='creator-wallet'&&residualHash===undefined);
-    const claimDeadlineAt=Date.now()+25_000;
+    const claimDeadlineAt=Date.now()+claimDeadlineMs;
     const claimSession=recipientClaim?await referralSession(req):null;
     if(recipientClaim&&(!claimSession?.wallet||!Number.isFinite(claimSession.expiresAt)||claimSession.expiresAt<=Date.now()))
       return json(res,401,{error:'Sign in with the earning wallet to claim this payout.'});
@@ -139,6 +141,7 @@ export function createV3RewardFundingRoutes({ body, store, solanaCluster, solana
       || settled.mint !== mint || settled.allocationPlan?.status !== 'allocated-not-funded') {
       return json(res, 409, { error:'A matching finalized V3 settlement and payable allocation are required.' });
     }
+    async function executeFunding(res){
     const claimRead=async read=>(await withFundingProofDeadline({connectionFactory,url:solanaRpcUrl,
       store,timeoutMs:Math.max(1,Math.min(proofTimeoutMs,claimProofTimeoutMs,claimDeadlineAt-Date.now()))},read)).value;
     const claimWork=work=>boundedClaimWork(work,Math.min(claimSignTimeoutMs,claimDeadlineAt-Date.now()));
@@ -148,7 +151,7 @@ export function createV3RewardFundingRoutes({ body, store, solanaCluster, solana
     if(recovered)return json(res,recovered.status,recovered.data);
     let verified,commitReconciliation;
     try {
-      const completed=await withFundingProofDeadline({connectionFactory,url:solanaRpcUrl,store,timeoutMs:recipientClaim?Math.min(proofTimeoutMs,15_000):proofTimeoutMs},async ({connection,store:proofStore,signal})=>{
+      const completed=await withFundingProofDeadline({connectionFactory,url:solanaRpcUrl,store,timeoutMs:recipientClaim?Math.max(1,Math.min(proofTimeoutMs,claimDeadlineAt-Date.now())):proofTimeoutMs},async ({connection,store:proofStore,signal})=>{
         const reject=(status,error)=>({rejection:{status,error}});
         const readiness = await retryUnavailableReadiness(() => verifyReadiness({ connection, programId,cluster:solanaCluster,
           expectedProgramDataSha256:approvedHash, mint,
@@ -490,5 +493,8 @@ export function createV3RewardFundingRoutes({ body, store, solanaCluster, solana
     if (!result) return json(res, 409, { error:'Finalized funding state changed; reconcile its signature.' });
     await enrollHolderPool(result);
     return json(res, 200, result);
+    }
+    if(!recipientClaim)return executeFunding(res);
+    return runClaimJob({key:`${kind}:${mint}:${collectionSignature}:${level||''}:${claimSession.wallet}`,respond:json,res,start:target=>executeFunding(target)});
   };
 }

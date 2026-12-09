@@ -15,7 +15,7 @@ import {expectedCreatorRewardAmount,creatorRewardHolderLamports} from '../v3-rew
 import {xBatchId} from '../v3-x-claim-batch.mjs';
 import {loadRowFunding} from '../v3-batch-funding.mjs';
 import {prepareXBatch} from '../v3-x-batch-prepare.mjs';
-import {createClaimJobs} from '../v3-claim-jobs.mjs';
+import {createClaimJobs,claimJobResponder} from '../v3-claim-jobs.mjs';
 import {WALLET_SIGNATURE_STATUS} from '../wallet-paid-claim.mjs';
 
 const SIGNATURE = /^[1-9A-HJ-NP-Za-km-z]{64,88}$/;
@@ -33,12 +33,9 @@ export function createV3XClaimRoutes({ store, rewardStore, xSession,
   verifyPolicy = verifyMintPolicyV3Account,
   originAllowed = allowedAuthOrigin, body = async () => ({}) }) {
   const runClaimJob = createClaimJobs();
-  const claimBody = async req => { try { return req.claimBody ??= (await body(req)) || {}; } catch { return {}; } };
+  const claimBody = async req => req.claimBody ??= (await body(req)) || {};
   // A capture target lets the combined claim run each collection's checks and read its result.
-  const json = (res, ...args) => {
-    if (res?.captured) { res.captured.value = { status:args[0], data:args[1] }; return true; }
-    respond(res, ...args); return true;
-  };
+  const json=claimJobResponder(respond);
   async function executeBatch(req, res, m) {
     if (solanaCluster !== 'devnet' || !originAllowed(req, env.CORS_ORIGIN))
       return json(res, 403, { error:'V3 X claims require the Devnet app origin.' });
@@ -164,7 +161,9 @@ export function createV3XClaimRoutes({ store, rewardStore, xSession,
     if (batchMatch) {
       const claimant = String((await xSession(req))?.user?.id || '');
       if (!claimant) return await executeBatch(req, res, batchMatch);
-      return await runClaimJob({ key:`x:${batchMatch[1]}:${claimant}`, respond, res, start:target => executeBatch(req, target, batchMatch) });
+      if(solanaCluster!=='devnet'||!originAllowed(req,env.CORS_ORIGIN))return executeBatch(req,res,batchMatch);
+      await claimBody(req);
+      return await runClaimJob({ key:`x:${batchMatch[1]}:${claimant}`, respond:json, res, start:target => executeBatch(req, target, batchMatch) });
     }
     const match = req.method === 'POST' ? url.pathname.match(
       /^\/api\/tokens\/([^/]+)\/v3-x-claim\/([^/]+)\/(prepare|verify|execute)$/) : null;

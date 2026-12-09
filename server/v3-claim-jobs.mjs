@@ -1,5 +1,11 @@
 // A combined claim verifies every finalized settlement of a token, which can outlast an
 // HTTP request on a busy coin. The work runs detached; callers poll the same claim.
+export const claimJobResponder=respond=>(res,status,data)=>{
+  if(res?.captured)res.captured.value={status,data};
+  else respond(res,status,data);
+  return true;
+};
+
 export function createClaimJobs({ waitMs = 25_000, keepMs = 120_000 } = {}) {
   const jobs = new Map();
   return async function runClaimJob({ key, start, respond, res }) {
