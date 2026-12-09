@@ -30,3 +30,5 @@
 Ruling: Continue inline without an intermediate approval pause. The user explicitly requested repair after the failed live test; the existing deployment authorization covers this creator-claim correction.
 
 Ruling: Preserve concurrent shared-checkout edits. Validate their relevant backend fixes in this isolated checkout based on the currently deployed revision `479d3d82ec2ac5a11a1aed3a0c3bbedf056409ef`.
+
+Live follow-up: Release `78334093` reached wallet approval and durable payout journaling. Its first QA packet expired without an on-chain receipt; recovery's six-second proof scope repeatedly stayed pending. A read-only check measured 5,139ms for the required transaction/status/expiry/receipt checks. Increase the default recovery proof budget to 30 seconds inside the unchanged 120-second overall deadline. The seven-second receipt regression failed at the old default and passed at the new one; independent review found no signing or duplicate-payment changes.
