@@ -1464,7 +1464,12 @@
         "changed retained source history rejects approval before another proof or authority signature",
         "slow valid single proof survives25.7s behind202 and polling shares one bounded proof job",
         "a detached single proof still aborts at its bounded deadline without late writes or signatures",
-        "saved-claim recovery can verify a seven-second receipt without requesting a replacement approval"
+        "saved-claim recovery can verify a seven-second receipt without requesting a replacement approval",
+        "an expired absent original can resume its replacement approval without repeating cold history",
+        "expired original recovery rejects a changed payment during wallet approval",
+        "expired original recovery rejects a changed source during wallet approval",
+        "expired combined original resumes after fresh absence proof without repeating cold history",
+        "expired combined original cannot reset its actor deadline while resuming a wallet approval"
       ]
     },
     {

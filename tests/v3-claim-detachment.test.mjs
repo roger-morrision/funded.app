@@ -187,3 +187,67 @@ test('saved-claim recovery can verify a seven-second receipt without requesting 
  t.mock.timers.tick(7000);for(let i=0;i<20;i++)await turn();await route({method:'POST'},{},url);
  assert.equal(response.status,200);assert.equal(response.data.status,'finalized');assert.equal(response.data.signature,row.signature);assert.equal(f.counts.sends,0);
 });
+
+test('an expired absent original can resume its replacement approval without repeating cold history',async t=>{
+ const f=fixture(),source=Object.keys(f.state.collections)[0],settled=f.state.v3Settlements[source];
+ f.state.v3CreatorWalletPayout={[source]:{cluster:'devnet',mint:settled.mint,programId:f.state.collections[source].programId,
+  collectionSignature:source,category:0,recipient:String(f.wallet.publicKey),amount:settled.allocationPlan.creatorDirected.walletLamports,
+  signature:'expired-original',status:'verification-pending'}};
+ let recoveryReads=0;f.args.retryState=async()=>{recoveryReads++;return{retry:true};};
+ const post=await httpRoute(t,f,createV3RewardFundingRoutes),prepared=await post({});
+ assert.equal(prepared.data.status,'awaiting-wallet-signature');const coldReads=f.counts.settlementReads;
+ const tx=Transaction.from(Buffer.from(prepared.data.transaction,'base64'));tx.partialSign(f.wallet);
+ let result=await post({walletSignedTransaction:tx.serialize({requireAllSignatures:false}).toString('base64')});
+ for(let i=0;result.data.status==='verifying'&&i<20;i++)result=await post({});
+ assert.equal(result.status,200,JSON.stringify(result.data));assert.equal(result.data.status,'finalized');
+ assert.equal(f.counts.sends,1);assert.equal(f.counts.signs,1);assert.equal(f.counts.settlementReads,coldReads);
+ assert.equal(recoveryReads,2,'The original must be proven absent again immediately before replacing it.');
+});
+
+for(const change of ['payment','source'])test(`expired original recovery rejects a changed ${change} during wallet approval`,async t=>{
+ const f=fixture(),source=Object.keys(f.state.collections)[0],settled=f.state.v3Settlements[source];
+ f.state.v3CreatorWalletPayout={[source]:{cluster:'devnet',mint:settled.mint,programId:f.state.collections[source].programId,
+  collectionSignature:source,category:0,recipient:String(f.wallet.publicKey),amount:settled.allocationPlan.creatorDirected.walletLamports,
+  signature:'expired-original',status:'verification-pending'}};
+ f.args.retryState=async()=>({retry:true});
+ const post=await httpRoute(t,f,createV3RewardFundingRoutes),prepared=await post({});
+ assert.equal(prepared.data.status,'awaiting-wallet-signature');
+ const tx=Transaction.from(Buffer.from(prepared.data.transaction,'base64'));tx.partialSign(f.wallet);
+ await f.args.store.update(state=>{if(change==='payment')state.v3CreatorWalletPayout[source].signature='concurrent-original';
+  else state.collections[source].claimId='f'.repeat(64);});
+ const result=await post({walletSignedTransaction:tx.serialize({requireAllSignatures:false}).toString('base64')});
+ assert.equal(result.status,409);assert.equal(f.counts.signs,0);assert.equal(f.counts.sends,0);
+});
+
+function expiredBatch(f){
+ const sources=Object.keys(f.state.collections).sort(),mint=f.state.collections[sources[0]].mint;
+ const batch={withdrawalId:'a'.repeat(64),sources:sources.map(source=>({source,amount:f.state.v3Settlements[source].allocationPlan.creatorDirected.walletLamports}))};
+ batch.totalAmount=String(batch.sources.reduce((sum,row)=>sum+BigInt(row.amount),0n));
+ f.state.v3CreatorWalletPayout=Object.fromEntries(batch.sources.map(({source,amount})=>[source,{cluster:'devnet',mint,
+  programId:f.state.collections[source].programId,collectionSignature:source,category:0,recipient:String(f.wallet.publicKey),amount,
+  batch,signature:'expired-batch-original',status:'verification-pending'}]));
+ f.args.retryState=async()=>({retry:true});return batch;
+}
+
+test('expired combined original resumes after fresh absence proof without repeating cold history',async t=>{
+ const f=fixture({batch:true});expiredBatch(f);let recoveryReads=0;f.args.retryState=async()=>{recoveryReads++;return{retry:true};};
+ const post=await httpRoute(t,f),prepared=await post({});assert.equal(prepared.data.status,'awaiting-wallet-signature');
+ const coldReads=f.counts.settlementReads,tx=Transaction.from(Buffer.from(prepared.data.transaction,'base64'));tx.partialSign(f.wallet);
+ let result=await post({walletSignedTransaction:tx.serialize({requireAllSignatures:false}).toString('base64')});
+ for(let i=0;result.data.status==='verifying'&&i<20;i++)result=await post({});
+ assert.equal(result.status,200,JSON.stringify(result.data));assert.equal(f.counts.sends,1);assert.equal(f.counts.signs,1);
+ assert.equal(f.counts.settlementReads,coldReads);assert.equal(recoveryReads,2);
+});
+
+test('expired combined original cannot reset its actor deadline while resuming a wallet approval',async t=>{
+ const f=fixture({batch:true,body:async req=>req.input||{}});expiredBatch(f);let response;
+ t.mock.timers.enable({apis:['setTimeout','Date'],now:1000});f.args.deadlineMs=50;
+ const route=createV3RecipientBatchRoutes({...f.args,respond:(_res,status,data)=>{response={status,data};}}),url=new URL(f.path,'http://local');
+ await route({method:'POST',input:{}},{},url);assert.equal(response.data.status,'awaiting-wallet-signature');
+ const tx=Transaction.from(Buffer.from(response.data.transaction,'base64'));tx.partialSign(f.wallet);
+ const gate=f.gate();t.after(()=>gate.release.resolve());t.mock.timers.tick(49);
+ const signed=route({method:'POST',input:{walletSignedTransaction:tx.serialize({requireAllSignatures:false}).toString('base64')}},{},url);
+ await gate.entered.promise;t.mock.timers.tick(20);gate.release.resolve();for(let i=0;i<30;i++)await turn();await signed;
+ assert.equal(f.counts.signs,0);assert.equal(f.counts.sends,0);
+ assert(Object.values(f.state.v3CreatorWalletPayout).every(row=>row.signature==='expired-batch-original'));
+});

@@ -43,7 +43,7 @@ export function createV3RecipientBatchRoutes({ store, solanaCluster, solanaRpcUr
   submitTransaction = submitCreatorSettlement,
   retryState = creatorSettlementRetryState,
   originAllowed = allowedAuthOrigin, body = async () => ({}) }) {
-  const {runClaimJob,json,awaitWalletInput,preparationAvailable}=createWalletClaimJobs({respond,waitMs:jobWaitMs});
+  const {runClaimJob,json,awaitWalletInput,preparationAvailable,claimDeadline}=createWalletClaimJobs({respond,waitMs:jobWaitMs});
   const claimBody = async req => req.claimBody ??= (await body(req)) || {};
   async function claimBatch(req, res, url) {
     const match = req.method === 'POST' ? url.pathname.match(internalX ? X_FUNDING_ROUTE : ROUTE) : null;
@@ -70,7 +70,7 @@ export function createV3RecipientBatchRoutes({ store, solanaCluster, solanaRpcUr
       return json(res, 503, { error:'The approved V3 Devnet program is not configured.' });
     let authority;
     try { authority = v3AuthorityKeypair(); } catch {}
-    const deadlineAt = Math.min(Date.now() + deadlineMs,claimSession.expiresAt);
+    const deadlineAt = Math.min(Date.now() + deadlineMs,claimSession.expiresAt,claimDeadline(res));
     const ledger = kind === 'referral' ? 'v3ReferralPayouts' : kind === 'creator-reward' ? 'v3CreatorRewardFunding' : 'v3CreatorWalletPayout';
     const category = kind === 'referral' ? level + 1 : 0;
     const beneficiary = kind === 'creator-wallet' ? 0 : kind === 'creator-reward' ? 1 : category + 2;
@@ -117,6 +117,19 @@ export function createV3RecipientBatchRoutes({ store, solanaCluster, solanaRpcUr
     const open = Object.values(state[ledger] || {}).find(row => row?.batch && row.status !== 'finalized'
       && row.mint === mint && row.recipient === payee && row.category === category);
     let openBatch = null, openSignature = null;
+    const readOpen = () => claimRead(async ({ connection }) => {
+      const proof = await loadFunding({ connection, signature:openSignature, ...proofInput(openBatch) });
+      if (proof && financialRecordNetwork(proof, solanaCluster, { legacyDevnet:true }) && proof.signature === openSignature
+        && proof.amount === openBatch.totalAmount && proof.balanceDeltaVerified === true) return { funded:proof };
+      return { retry:await retryState({ connection, signatures:[openSignature], blockhash:open.blockhash,
+        receiptAddress:open.receiptAddress, lastValidBlockHeight:open.lastValidBlockHeight }) };
+    });
+    const finishOpen = async funded => {
+      const done = await store.update(current => finalizeRows(current, openBatch, funded, openSignature));
+      return done ? json(res, 200, { status:'finalized', mint, kind, ...(level ? { level } : {}), wallet,
+        collections:openBatch.sources.map(item => item.source), amountLamports:openBatch.totalAmount, signature:openSignature })
+        : json(res, 409, { error:'Claim state changed during recovery.' });
+    };
     if (open) {
       openBatch = open.batch; openSignature = open.signature;
       const members = openBatch.sources.map(item => state[ledger]?.[keyOf(item.source)]);
@@ -124,20 +137,9 @@ export function createV3RecipientBatchRoutes({ store, solanaCluster, solanaRpcUr
         return json(res, 409, { error:'The saved combined claim is inconsistent. Contact support before retrying.' });
       let funded, retry;
       try {
-        ({ funded, retry } = await claimRead(async ({ connection }) => {
-          const proof = await loadFunding({ connection, signature:openSignature, ...proofInput(openBatch) });
-          if (proof && financialRecordNetwork(proof, solanaCluster, { legacyDevnet:true }) && proof.signature === openSignature
-            && proof.amount === openBatch.totalAmount && proof.balanceDeltaVerified === true) return { funded:proof };
-          return { retry:await retryState({ connection, signatures:[openSignature], blockhash:open.blockhash,
-            receiptAddress:open.receiptAddress, lastValidBlockHeight:open.lastValidBlockHeight }) };
-        }));
+        ({ funded, retry } = await readOpen());
       } catch { return pending(openSignature, openBatch); }
-      if (funded) {
-        const done = await store.update(current => finalizeRows(current, openBatch, funded, openSignature));
-        return done ? json(res, 200, { status:'finalized', mint, kind, ...(level ? { level } : {}), wallet,
-          collections:openBatch.sources.map(item => item.source), amountLamports:openBatch.totalAmount, signature:openSignature })
-          : json(res, 409, { error:'Claim state changed during recovery.' });
-      }
+      if (funded) return finishOpen(funded);
       if (!retry?.retry) return pending(openSignature, openBatch);
     }
     if((req.internalInput||req.claimBody)?.walletSignedTransaction&&!preparationAvailable(res)&&!open)
@@ -246,7 +248,13 @@ export function createV3RecipientBatchRoutes({ store, solanaCluster, solanaRpcUr
       input=await awaitWalletInput(res);if(!input)return true;
       if(claimSession.expiresAt<=Date.now())return json(res,401,{error:'Sign in with the earning wallet again.'});
       const fresh=await resumedClaimState({store,state,mint,ledger,keys:sources.map(keyOf)});
-      if(fresh.original)return claimBatch(req,res,url);
+      if(fresh.original){
+        if(!open||sources.some(source=>!isDeepStrictEqual(fresh.current[ledger]?.[keyOf(source)],state[ledger]?.[keyOf(source)])))
+          return json(res,409,{error:'The original combined claim changed. Recover its payment before preparing again.'});
+        let recovered;try{recovered=await readOpen();}catch{return pending(openSignature,openBatch);}
+        if(recovered.funded)return finishOpen(recovered.funded);
+        if(!recovered.retry?.retry)return pending(openSignature,openBatch);
+      }
       if(fresh.changed)return json(res,409,{error:'The frozen combined claim sources changed. Review this claim again.'});
       try{const ready=await claimRead(({connection})=>verifyReadiness({connection,programId,cluster:solanaCluster,
         expectedProgramDataSha256:approvedHash,mint,creatorWallet:launch.creatorWallet,

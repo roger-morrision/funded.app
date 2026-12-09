@@ -51,6 +51,6 @@ const scope=(state,mint)=>[state.launches?.[mint],...['collections','v3Settlemen
  Object.entries(state[bucket]||{}).filter(([,row])=>row?.mint===mint).sort(([a],[b])=>a.localeCompare(b)))];
 export async function resumedClaimState({store,state,mint,ledger,keys}){
  const current=await store.read();
- if(keys.some(key=>current[ledger]?.[key]))return{current,original:true};
- return{current,changed:!isDeepStrictEqual(scope(state,mint),scope(current,mint))};
+ return{current,original:keys.some(key=>current[ledger]?.[key]),
+  changed:!isDeepStrictEqual(scope(state,mint),scope(current,mint))};
 }

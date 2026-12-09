@@ -401,7 +401,9 @@ export function createV3RewardFundingRoutes({ body, store, solanaCluster, solana
       if(fresh.original){
         const original=await recoverRecipientV3Claim({recipientClaim,kind,level,claimSession,settled,collectionSignature,
           state:fresh.current,store,ledger,solanaCluster,mint,programId,launch,authority,claimRead,loadFunding,retryState});
-        return original?json(res,original.status,original.data):pendingClaim(fresh.current[ledger][ledgerKey]);
+        if(original)return json(res,original.status,original.data);
+        if(!isDeepStrictEqual(fresh.current[ledger][ledgerKey],state[ledger]?.[ledgerKey]))
+          return json(res,409,{error:'The original claim changed. Review its payment before preparing again.'});
       }
       if(fresh.changed)return json(res,409,{error:'The frozen claim source changed. Review this claim again.'});
       try{const ready=await claimRead(({connection})=>verifyReadiness({connection,programId,cluster:solanaCluster,
