@@ -1447,6 +1447,36 @@
         "upgrade cannot create a missing journal change immutable original bindings or expand398m/50k expense limits",
         "an existing refund original permits read-only reconciliation but can never authorize another refund or sell"
       ]
+    },
+    {
+      "path": "tests/v3-claim-detachment.test.mjs",
+      "requiredTests": [
+        "real HTTP detached batch retains the exact signed body after early202 and retries never submit a replacement",
+        "detached claims reject oversized or malformed bodies before starting proof work",
+        "a signed batch POST colliding with an unsigned poll is retained and never repeats the cold proof",
+        "X batch captures its signed body before entering detached proof work",
+        "real HTTP X approval resumes nested production funding before any second cold history pass",
+        "real HTTP single X funding keeps cold and signed polls202 through the actual internal adapter",
+        "single X funding signer released after its trusted wallet deadline cannot journal or send",
+        "the actual X adapter carries the earlier outer actor deadline before any new wallet preparation",
+        "public request JSON cannot invent the trusted internal X wallet expiry scope",
+        "recipient batch cold proof cannot prepare a wallet message after its earlier session expiry",
+        "changed retained source history rejects approval before another proof or authority signature",
+        "slow valid single proof survives25.7s behind202 and polling shares one bounded proof job",
+        "a detached single proof still aborts at its bounded deadline without late writes or signatures",
+        "saved-claim recovery can verify a seven-second receipt without requesting a replacement approval"
+      ]
+    },
+    {
+      "path": "tests/wallet-claim-verification.test.mjs",
+      "requiredTests": [
+        "slow claim preparation and submission poll the existing job and send the wallet approval once",
+        "a verification job that never completes stops with a bounded retry message and never signs",
+        "a stalled HTTP request 1 cannot outlive the claim deadline",
+        "a stalled HTTP request 2 cannot outlive the claim deadline",
+        "caller cancellation stops the polling request without signing or resubmitting",
+        "a previously cancelled claim starts no request or wallet approval"
+      ]
     }
   ]
 }
