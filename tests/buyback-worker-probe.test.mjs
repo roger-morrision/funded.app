@@ -124,6 +124,13 @@ test('buyback controller observes a real SIGKILL only after its accepted boundar
  assert.equal(result.signal,'SIGKILL');assert.equal(result.killedChild,true);assert.equal(result.timedOut,false);assert.equal(result.killedPid,processHandle.pid);
  assert.deepEqual(JSON.parse(await readFile(path,'utf8')),result.messages[0]);
 });
+test('production candidate IPC approval is returned only after the actual unsigned proposal is durably saved',async t=>{
+ const base=await mkdtemp(join(tmpdir(),'buyback-candidate-'));t.after(()=>rm(base,{recursive:true,force:true}));const file=join(base,'child.mjs'),saved=join(base,'candidate.json');
+ await writeFile(file,"process.on('message',m=>{if(m.type==='approve-production-candidate'&&m.candidateDigest==='exact-digest'&&m.messageHash==='exact-message'){process.send({type:'completed',approved:true});process.disconnect();}});process.send({type:'production-unsigned-candidate',candidateDigest:'exact-digest',candidate:{messageHash:'exact-message'}});");
+ const child=fork(file,[],{stdio:['ignore','ignore','pipe','ipc']});t.after(()=>{if(child.exitCode===null&&!child.killed)child.kill('SIGKILL');});
+ const result=await observeBuybackProbeChild(child,{mode:'crash',timeout:3000,onCandidate:async event=>{const f=await open(saved,'wx');try{await f.writeFile(JSON.stringify(event));await f.sync();}finally{await f.close();}return{candidateDigest:event.candidateDigest,messageHash:event.candidate.messageHash};}});
+ assert.equal(result.exitCode,0);assert.equal(result.messages.at(-1).approved,true);assert.equal(JSON.parse(await readFile(saved,'utf8')).candidateDigest,'exact-digest');assert.equal(result.killedChild,false);
+});
 
 test('the actual child timeout stage invokes production recovery before direct proof and refuses any replacement work',async()=>{
  const text=(await readFile(new URL('../scripts/devnet-e2e/buyback-worker-child.mjs',import.meta.url),'utf8')).replaceAll('\r\n','\n');

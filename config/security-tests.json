@@ -1338,6 +1338,7 @@
         "failed actual buyback child preserves observed counters and IPC in its durable report without network access",
         "buyback timeout waits for in-flight accepted-boundary persistence before final report settlement",
         "buyback controller observes a real SIGKILL only after its accepted boundary is durably saved",
+        "production candidate IPC approval is returned only after the actual unsigned proposal is durably saved",
         "child journal admission preserves signing deadline and original-wire guards without repeating production chain proofs"
       ]
     },
@@ -1741,6 +1742,24 @@
       "requiredTests": [
         "fresh migration replaces only priority price while preserving the required compute limit and exact business instruction",
         "fresh migration rejects duplicate unknown malformed or late compute budget instructions without altering business order"
+      ]
+    },
+    {
+      "path": "tests/buyback-production-review.test.mjs",
+      "requiredTests": [
+        "actual production route stops unsigned review before independent price or authority signing",
+        "AMM SDK independently selects protocol and buyback fee recipients so unchanged budgets need actual-message review",
+        "changed production candidate preserves custody, original source caps and deadline until exact IPC hash approval",
+        "expired original watchdog refuses approved production hash without signing or extending its lifetime"
+      ]
+    },
+    {
+      "path": "tests/buyback-review-stream.test.mjs",
+      "requiredTests": [
+        "actual streaming bridge defaults to no approval with zero financial signatures or packets",
+        "actual streaming bridge exact approval signs the same unsigned message once after durable proposal and original journal",
+        "actual streaming bridge rejects changed persisted wire and a second candidate with zero financial signatures",
+        "actual streaming bridge cannot replace an existing signed original journal"
       ]
     },
     {

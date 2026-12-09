@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "recordedAt": "2026-12-09T10:40:27.368Z",
   "scope": "Local Linux container production holder admission and default bitmap worker under resource limits; all bank, funding, price, finality and balance facts synthetic",
-  "status": "both-1000-recipient-local-workloads-passed-exact-deployed-image-repeat-pending",
+  "status": "both-1000-recipient-local-runtime-workloads-passed-with-separate-exact-image-followup",
   "remoteMutationsByThisAgent": 0,
   "onChainTransactions": 0,
   "mainnetChanges": false,
@@ -354,13 +354,19 @@
   ],
   "budgetAndProvenanceGates": {
     "live1000RecipientsApproved": false,
-    "unchangedPricedHolderMinimumUsd": 520,
     "existingProbeCapsLamports": {
       "SOL": 12000000,
       "USDC": 20000000
     },
     "protectedReserveLamports": 3000000000,
     "financialCapIncreases": 0,
-    "qualification": "Existing live probe is restricted to two approved recipients and total 1000000 SOL lamports / 2 Devnet USDC raw units. Fresh exact quotes and reviewed recipient/funding provenance are required for a new live 1000-recipient plan."
+    "qualification": "Existing live probe is restricted to two approved recipients and total 1000000 SOL lamports / 2 Devnet USDC raw units. Fresh exact quotes and reviewed recipient/funding provenance are required for a new live 1000-recipient plan.",
+    "unchangedStandardPricedHolderMinimumUsd": 520,
+    "policyQualification": "Standard usd-20-hourly-v1 uses a $520-equivalent pool/distribution-cost threshold at 1000 recipients. Existing Devnet QA policies can use different frozen minima; $520 is not a universal Devnet QA requirement."
+  },
+  "exactDeployedImageFollowup": {
+    "path": "docs/evidence/devnet-reward-exact-image-workload-2026-12-09.json",
+    "image": "sha256:88b0fa6477df3c431e1a76ca37a27aa3b24b28144a74dbd3b938df28003012f3",
+    "status": "both-assets-passed-under-resource-limits"
   }
 }

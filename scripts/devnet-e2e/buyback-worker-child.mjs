@@ -8,6 +8,7 @@ import {loadServerEnvironment} from '../../server/environment.mjs';import {creat
 import {buybackProbeStore,buybackProbeConnection,checkBuybackUnsigned,proveOriginalBuyback} from './buyback-worker-runtime.mjs';
 import {buybackHash,requireBuybackProbe,requireBuybackWire,guardBuybackJournal,guardBuybackBroadcast,buybackAttemptIdentity} from './buyback-worker-acceptance.mjs';
 import {waitForProbeTermination} from './probe-child-checkpoint.mjs';
+import {productionCandidate,waitForProductionApproval} from './buyback-production-review.mjs';
 const {values}=parseArgs({options:{plan:{type:'string'},digest:{type:'string'},mode:{type:'string'}}});
 assert(process.send,'Buyback child requires the parent IPC fault controller.');
 assert(['crash','timeout-recovery','recovery'].includes(values.mode));
@@ -65,6 +66,7 @@ try{
     // production authority calls must exactly match that authorized message.
     assert.equal(buybackHash(message),spec.authorizedMessageHash);
     await checkBuybackUnsigned(connection,spec,new VersionedTransaction(MessageV0.deserialize(message)));
+    assert(Date.now()<Date.parse(spec.deadlineAt)-30000,'QA window ended during authority preflight.');
     if(typeof signer.remoteSign==='function')return signer.remoteSign(message,version);
     return nacl.sign.detached(message,signer.secretKey);
    }};
@@ -74,10 +76,20 @@ try{
  const env={...process.env,FUNDED_V3_BUYBACK_MAX_ORDER_LAMPORTS:spec.maximumVaultDebitLamports};
  const route=createV3BuybackRoutes({body:async()=>({}),store,solanaCluster:'devnet',solanaRpcUrl:'unused-by-injected-factory',env,
   v3AuthorityKeypair:getAuthority,connectionFactory:()=>connection,respond:(_res,status,body)=>{response={status,body};},
+  reviewUnsigned:async actual=>{
+   assert.equal(values.mode,'crash','Recovery cannot propose another unsigned transaction.');checkpoint('actual-production-review');
+   const candidate=productionCandidate({initial:spec,initialPlanDigest:values.digest,...actual});
+   candidate.spec.preflight=await checkBuybackUnsigned(connection,candidate.spec,actual.transaction);
+   const approved=await waitForProductionApproval(process,candidate,{deadlineAt:spec.deadlineAt});
+   Object.assign(spec,approved);assert.equal(buybackHash(actual.transaction.message.serialize()),candidate.messageHash);
+   await checkBuybackUnsigned(connection,spec,actual.transaction);
+   assert(Date.now()<Date.parse(spec.deadlineAt)-30000,'QA window ended during exact production review.');
+  },
   requestPriceSignature:async(url,init)=>{
    checkpoint('price-signing');counters.priceSigningRequests++;assert.equal(values.mode,'crash');assert.equal(counters.priceSigningRequests,1);
    assert(Date.now()<Date.parse(spec.deadlineAt)-30000,'QA window ended before independent price signing.');
    const transaction=VersionedTransaction.deserialize(Buffer.from(JSON.parse(init.body).transaction,'base64'));await checkBuybackUnsigned(connection,spec,transaction);
+   assert(Date.now()<Date.parse(spec.deadlineAt)-30000,'QA window ended during price preflight.');
    spec.authorizedTemplateWire=Buffer.from(transaction.serialize()).toString('base64');spec.authorizedMessageHash=buybackHash(transaction.message.serialize());
    return fetch(url,init);
   },quote:async args=>{checkpoint('quote');counters.quoteCalls++;assert.equal(values.mode,'crash','Recovery quote prohibited.');return quoteV3Buyback(args);}});

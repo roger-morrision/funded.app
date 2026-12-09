@@ -1,0 +1,554 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-09T11:14:36.949Z",
+  "scope": "Exact immutable deployed baseline image/native production dependencies and fixtures; admitted 1000-recipient default bitmap worker; all funding, price, account, bank and finality facts synthetic",
+  "status": "both-assets-passed-under-resource-limits",
+  "image": "sha256:88b0fa6477df3c431e1a76ca37a27aa3b24b28144a74dbd3b938df28003012f3",
+  "testedRevision": "45adbf0ac4be07d9bf7661650bf8ce59b9f020be",
+  "node": "v24.23.0",
+  "runId": "67309f349390",
+  "imagePreflight": {
+    "scope": "exact-deployed-image-read-only-native-source-preflight",
+    "checkedAt": "2026-12-09T10:53:42.010Z",
+    "image": "sha256:88b0fa6477df3c431e1a76ca37a27aa3b24b28144a74dbd3b938df28003012f3",
+    "revision": "45adbf0ac4be07d9bf7661650bf8ce59b9f020be",
+    "native": {
+      "node": "v24.23.0",
+      "build": "45adbf0ac4be07d9bf7661650bf8ce59b9f020be",
+      "files": [
+        {
+          "path": "server/reward-scheduler.mjs",
+          "sha256": "a6e2a083e84d89d1b31b9bafbc29d2adef5a43a734ec2d86c25ea144674ed68e",
+          "expectedCanonicalLfSha256": "a6e2a083e84d89d1b31b9bafbc29d2adef5a43a734ec2d86c25ea144674ed68e",
+          "actualSha256": "a6e2a083e84d89d1b31b9bafbc29d2adef5a43a734ec2d86c25ea144674ed68e",
+          "actualCanonicalLfSha256": "a6e2a083e84d89d1b31b9bafbc29d2adef5a43a734ec2d86c25ea144674ed68e",
+          "exists": true
+        },
+        {
+          "path": "server/automatic-reward-chain.mjs",
+          "sha256": "a68b9c1514eca333cb735f04f982d14d37ab8a3de2de1ac9ad7a455532c6dd0e",
+          "expectedCanonicalLfSha256": "cd9aae7286ee1d3c49c8060c3a46d3eb11651f44cacb8b72fa51f08494f5e4f0",
+          "actualSha256": "cd9aae7286ee1d3c49c8060c3a46d3eb11651f44cacb8b72fa51f08494f5e4f0",
+          "actualCanonicalLfSha256": "cd9aae7286ee1d3c49c8060c3a46d3eb11651f44cacb8b72fa51f08494f5e4f0",
+          "exists": true
+        },
+        {
+          "path": "server/automatic-reward-store.mjs",
+          "sha256": "316dc336f70137f8791411b0983d925519220fe09a4aef5361e50236ee1080b6",
+          "expectedCanonicalLfSha256": "e7d95e50121ac1d1a5584a916a303869b0bbed33beefb5227d3cd4365c76a3f1",
+          "actualSha256": "e7d95e50121ac1d1a5584a916a303869b0bbed33beefb5227d3cd4365c76a3f1",
+          "actualCanonicalLfSha256": "e7d95e50121ac1d1a5584a916a303869b0bbed33beefb5227d3cd4365c76a3f1",
+          "exists": true
+        },
+        {
+          "path": "server/reward-bitmap-journal.mjs",
+          "sha256": "d2ea784760eb49e05db5cda9caef8766d11c0b797e2ae74006b8d573d68901a6",
+          "expectedCanonicalLfSha256": "d2ea784760eb49e05db5cda9caef8766d11c0b797e2ae74006b8d573d68901a6",
+          "actualSha256": "d2ea784760eb49e05db5cda9caef8766d11c0b797e2ae74006b8d573d68901a6",
+          "actualCanonicalLfSha256": "d2ea784760eb49e05db5cda9caef8766d11c0b797e2ae74006b8d573d68901a6",
+          "exists": true
+        },
+        {
+          "path": "server/reward-bitmap-attempt.mjs",
+          "sha256": "b2fada0627cb11fb6b41da0006153e79043d0d59efcad16930f152b1df529503",
+          "expectedCanonicalLfSha256": "b2fada0627cb11fb6b41da0006153e79043d0d59efcad16930f152b1df529503",
+          "actualSha256": "b2fada0627cb11fb6b41da0006153e79043d0d59efcad16930f152b1df529503",
+          "actualCanonicalLfSha256": "b2fada0627cb11fb6b41da0006153e79043d0d59efcad16930f152b1df529503",
+          "exists": true
+        },
+        {
+          "path": "server/reward-payout-evidence.mjs",
+          "sha256": "78e81473c34ea3615fdbf5be960a82f3b07207db44ae33c0d9b05dad663858d6",
+          "expectedCanonicalLfSha256": "78e81473c34ea3615fdbf5be960a82f3b07207db44ae33c0d9b05dad663858d6",
+          "actualSha256": "78e81473c34ea3615fdbf5be960a82f3b07207db44ae33c0d9b05dad663858d6",
+          "actualCanonicalLfSha256": "78e81473c34ea3615fdbf5be960a82f3b07207db44ae33c0d9b05dad663858d6",
+          "exists": true
+        },
+        {
+          "path": "reward-merkle.js",
+          "sha256": "4fdca4c9fc97d05a50ce77b65e6c26e8969ec8625630210cbf076f1d30900e26",
+          "expectedCanonicalLfSha256": "4fdca4c9fc97d05a50ce77b65e6c26e8969ec8625630210cbf076f1d30900e26",
+          "actualSha256": "4fdca4c9fc97d05a50ce77b65e6c26e8969ec8625630210cbf076f1d30900e26",
+          "actualCanonicalLfSha256": "4fdca4c9fc97d05a50ce77b65e6c26e8969ec8625630210cbf076f1d30900e26",
+          "exists": true
+        },
+        {
+          "path": "tests/readiness/reward-bitmap-fixture.mjs",
+          "sha256": "9be3f196674cbec137ed2990761384f86f048fd3443c670632bed8ba4ca3bfea",
+          "mode": "readonly",
+          "qualification": "synthetic bank only",
+          "expectedCanonicalLfSha256": "9be3f196674cbec137ed2990761384f86f048fd3443c670632bed8ba4ca3bfea",
+          "actualSha256": "9be3f196674cbec137ed2990761384f86f048fd3443c670632bed8ba4ca3bfea",
+          "actualCanonicalLfSha256": "9be3f196674cbec137ed2990761384f86f048fd3443c670632bed8ba4ca3bfea",
+          "exists": true
+        },
+        {
+          "path": "tests/readiness/reward-payout-fixture-core.mjs",
+          "sha256": "206461073e73e9a3793cbabd0a707f14063da7f176bc97fc215bb27cbfb84eed",
+          "mode": "readonly",
+          "qualification": "synthetic bank only",
+          "expectedCanonicalLfSha256": "b85649a2453f597bc51b2574705de32be9584679881b3dd78fe90c29181cd7a5",
+          "actualSha256": "b85649a2453f597bc51b2574705de32be9584679881b3dd78fe90c29181cd7a5",
+          "actualCanonicalLfSha256": "b85649a2453f597bc51b2574705de32be9584679881b3dd78fe90c29181cd7a5",
+          "exists": true
+        },
+        {
+          "path": "tests/readiness/devnet-payout-context.mjs",
+          "sha256": "70395f464dbd4a50b7c3767584ad7fa8b4cd2da0d386760d92eaf9e7c7cea863",
+          "mode": "readonly",
+          "qualification": "synthetic bank only",
+          "expectedCanonicalLfSha256": "70395f464dbd4a50b7c3767584ad7fa8b4cd2da0d386760d92eaf9e7c7cea863",
+          "actualSha256": "70395f464dbd4a50b7c3767584ad7fa8b4cd2da0d386760d92eaf9e7c7cea863",
+          "actualCanonicalLfSha256": "70395f464dbd4a50b7c3767584ad7fa8b4cd2da0d386760d92eaf9e7c7cea863",
+          "exists": true
+        }
+      ]
+    },
+    "harness": {
+      "path": "scripts/devnet-e2e/reward-bitmap-scale.mjs",
+      "sha256": "7e1ca957b522198188b6bfbb5c95eede246c3560ae59b35487cf2927ccd3b7c4",
+      "mode": "readonly"
+    },
+    "productionFilesMatched": true,
+    "fixtureFilesMatched": true,
+    "hashQualification": "Local raw CRLF hashes are retained. Image raw bytes must exactly equal canonical LF source hashes; no semantic or other content differences are accepted.",
+    "archive": {
+      "path": "tmp/devnet-acceptance-image-45adbf0a.tar.gz",
+      "bytes": 223483891,
+      "sha256": "cca0380c98da9500369676bad15bc05ddd27266a928cf41fe56e86766c12681e"
+    }
+  },
+  "results": [
+    {
+      "asset": "SOL",
+      "reportPath": "tmp/reward-exactimage-sol1000-20261209.json",
+      "reportSha256": "c9e5f575509ed2c13336ada730aec013fb12446dd3013b2035214653cfdb7dab",
+      "report": {
+        "scope": "offline-admitted-default-bitmap-worker-real-journal-synthetic-bank",
+        "asset": "SOL",
+        "count": 1000,
+        "admission": {
+          "actualPrepare": true,
+          "policy": "usd-20-hourly-v1",
+          "eligibleCount": 1000,
+          "cap": 1000,
+          "overCapRejected": true
+        },
+        "passes": 32,
+        "perPass": [
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          8
+        ],
+        "paid": 1000,
+        "syntheticSignedTransactions": 500,
+        "largestWireBytes": 1106,
+        "manifestSha256": "de8ad874895653c09b35422255055a4d906d6c0121f6d072ff36f10ec8c7469d",
+        "ledgerBytes": 7599873,
+        "elapsedMs": 640002.193351,
+        "resource": {
+          "node": "v24.23.0",
+          "platform": "linux",
+          "peakRssKiB": 245796,
+          "constrainedMemoryBytes": 536870912,
+          "beforeCgroup": {
+            "memory.max": "536870912",
+            "memory.swap.max": "0",
+            "memory.peak": "53850112",
+            "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+            "cpu.max": "75000 100000",
+            "cpu.stat": "usage_usec 603741\nuser_usec 490049\nsystem_usec 113691\nnice_usec 0\nnr_periods 8\nnr_throttled 7\nthrottled_usec 192836\nnr_bursts 0\nburst_usec 0"
+          },
+          "afterCgroup": {
+            "memory.max": "536870912",
+            "memory.swap.max": "0",
+            "memory.peak": "246071296",
+            "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+            "cpu.max": "75000 100000",
+            "cpu.stat": "usage_usec 478703257\nuser_usec 436669390\nsystem_usec 42033866\nnice_usec 0\nnr_periods 6407\nnr_throttled 6382\nthrottled_usec 813671679\nnr_bursts 0\nburst_usec 0"
+          }
+        },
+        "duplicatePass": {
+          "submitted": 0,
+          "signs": 0,
+          "broadcasts": 0,
+          "freshBlockhashes": 0
+        },
+        "networkCalls": 0,
+        "onChainTransactions": 0,
+        "limits": "All accounts, funding, prices, finality and balance facts are synthetic. Real production admission/default scheduler/chain signatures/journal/fsync store. No HTTP/background-service or live financial-throughput certification."
+      },
+      "exitMetricsPath": "tmp/reward-exactimage-sol1000-final-metrics-20261209.json",
+      "exitMetricsSha256": "401a22f3638c810a185e885389472ad2c047877e146cbb13fe9368d781162ee5",
+      "exitMetrics": {
+        "scope": "exact-image-after-worker-exit-observation",
+        "observedAt": "2026-12-09T11:05:59.031Z",
+        "exitCode": 0,
+        "resourceUsage": {
+          "userCPUTime": 436669645,
+          "systemCPUTime": 42029566,
+          "maxRSS": 245796,
+          "sharedMemorySize": 0,
+          "unsharedDataSize": 0,
+          "unsharedStackSize": 0,
+          "minorPageFault": 10268306,
+          "majorPageFault": 3,
+          "swappedOut": 0,
+          "fsRead": 44473,
+          "fsWrite": 15698432,
+          "ipcSent": 0,
+          "ipcReceived": 0,
+          "signalsCount": 0,
+          "voluntaryContextSwitches": 896776,
+          "involuntaryContextSwitches": 15478
+        },
+        "cgroup": {
+          "cpu.max": "75000 100000",
+          "cpu.stat": "usage_usec 478704903\nuser_usec 436671036\nsystem_usec 42033866\nnice_usec 0\nnr_periods 6407\nnr_throttled 6382\nthrottled_usec 813671679\nnr_bursts 0\nburst_usec 0",
+          "memory.max": "536870912",
+          "memory.swap.max": "0",
+          "memory.peak": "246071296",
+          "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+          "io.stat": "8:48 rbytes=22761472 wbytes=8025260032 rios=1253 wios=3205 dbytes=0 dios=0"
+        },
+        "qualification": "Kernel counters after full workload and report writes, before this small metrics file; per-device io.stat is retained without summing layered devices."
+      },
+      "container": {
+        "asset": "SOL",
+        "id": "8ca82edbf0b375fcccceaef9d7d9db29e9c82b9c2684d04589b795a174410fb5",
+        "name": "funded-reward-exactimage-sol-20261209-67309f349390",
+        "image": "sha256:88b0fa6477df3c431e1a76ca37a27aa3b24b28144a74dbd3b938df28003012f3",
+        "volume": "funded-reward-exactimage-sol-20261209-67309f349390-ledger",
+        "created": "2026-12-09T10:55:18.112431839Z",
+        "harnessSha256": "7e1ca957b522198188b6bfbb5c95eede246c3560ae59b35487cf2927ccd3b7c4",
+        "exitObserverSha256": "fd92219946f607fe74db0f16057584d234c9c32df8bf235dab6da455646ecfc2",
+        "sourceOverlays": [
+          "scripts/devnet-e2e/reward-bitmap-scale.mjs"
+        ],
+        "fixtureOverlays": [],
+        "secretMounts": [],
+        "environmentOverrides": [],
+        "resources": {
+          "cpu": 0.75,
+          "memoryBytes": 536870912,
+          "swapBytes": 0,
+          "pids": 128,
+          "capDrop": [
+            "ALL"
+          ],
+          "securityOpt": [
+            "no-new-privileges"
+          ],
+          "readonlyRootfs": true,
+          "network": "none",
+          "user": "1000:1000"
+        },
+        "mounts": [
+          {
+            "type": "volume",
+            "name": "funded-reward-exactimage-sol-20261209-67309f349390-ledger",
+            "source": "/var/lib/docker/volumes/funded-reward-exactimage-sol-20261209-67309f349390-ledger/_data",
+            "destination": "/qa",
+            "rw": true
+          },
+          {
+            "type": "bind",
+            "name": null,
+            "source": "C:/Data/funded.app/scripts/devnet-e2e/reward-bitmap-scale.mjs",
+            "destination": "/app/scripts/devnet-e2e/reward-bitmap-scale.mjs",
+            "rw": false
+          }
+        ],
+        "finalState": {
+          "status": "exited",
+          "exitCode": 0,
+          "oomKilled": false,
+          "startedAt": "2026-12-09T10:55:18.162127601Z",
+          "finishedAt": "2026-12-09T11:05:59.050007049Z"
+        }
+      }
+    },
+    {
+      "asset": "USDC",
+      "reportPath": "tmp/reward-exactimage-usdc1000-20261209.json",
+      "reportSha256": "6ce96a5a05ed4f21cd2bc6cb5392cc83f4aab68270c380685de0b848ec618d86",
+      "report": {
+        "scope": "offline-admitted-default-bitmap-worker-real-journal-synthetic-bank",
+        "asset": "USDC",
+        "count": 1000,
+        "admission": {
+          "actualPrepare": true,
+          "policy": "usd-20-hourly-v1",
+          "eligibleCount": 1000,
+          "cap": 1000,
+          "overCapRejected": true
+        },
+        "passes": 32,
+        "perPass": [
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          8
+        ],
+        "paid": 1000,
+        "syntheticSignedTransactions": 996,
+        "largestWireBytes": 1198,
+        "manifestSha256": "af56fc086eddea73729d03e4ec802386b339b8de2eecea4a336afe38664ece53",
+        "ledgerBytes": 9118245,
+        "elapsedMs": 1046027.768678,
+        "resource": {
+          "node": "v24.23.0",
+          "platform": "linux",
+          "peakRssKiB": 273792,
+          "constrainedMemoryBytes": 536870912,
+          "beforeCgroup": {
+            "memory.max": "536870912",
+            "memory.swap.max": "0",
+            "memory.peak": "45821952",
+            "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+            "cpu.max": "75000 100000",
+            "cpu.stat": "usage_usec 495736\nuser_usec 412452\nsystem_usec 83283\nnice_usec 0\nnr_periods 7\nnr_throttled 6\nthrottled_usec 436726\nnr_bursts 0\nburst_usec 0"
+          },
+          "afterCgroup": {
+            "memory.max": "536870912",
+            "memory.swap.max": "0",
+            "memory.peak": "245596160",
+            "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+            "cpu.max": "75000 100000",
+            "cpu.stat": "usage_usec 782295653\nuser_usec 711298510\nsystem_usec 70997142\nnice_usec 0\nnr_periods 10467\nnr_throttled 10434\nthrottled_usec 1360651101\nnr_bursts 0\nburst_usec 0"
+          }
+        },
+        "duplicatePass": {
+          "submitted": 0,
+          "signs": 0,
+          "broadcasts": 0,
+          "freshBlockhashes": 0
+        },
+        "networkCalls": 0,
+        "onChainTransactions": 0,
+        "limits": "All accounts, funding, prices, finality and balance facts are synthetic. Real production admission/default scheduler/chain signatures/journal/fsync store. No HTTP/background-service or live financial-throughput certification."
+      },
+      "exitMetricsPath": "tmp/reward-exactimage-usdc1000-final-metrics-20261209.json",
+      "exitMetricsSha256": "90bb83861d95621a473181e2b5792f1d64c8187ffbe13e335d0c76fcc71f10dc",
+      "exitMetrics": {
+        "scope": "exact-image-after-worker-exit-observation",
+        "observedAt": "2026-12-09T11:12:46.856Z",
+        "exitCode": 0,
+        "resourceUsage": {
+          "userCPUTime": 711294143,
+          "systemCPUTime": 70996706,
+          "maxRSS": 273792,
+          "sharedMemorySize": 0,
+          "unsharedDataSize": 0,
+          "unsharedStackSize": 0,
+          "minorPageFault": 18909236,
+          "majorPageFault": 0,
+          "swappedOut": 0,
+          "fsRead": 25,
+          "fsWrite": 29251304,
+          "ipcSent": 0,
+          "ipcReceived": 0,
+          "signalsCount": 0,
+          "voluntaryContextSwitches": 1488819,
+          "involuntaryContextSwitches": 26197
+        },
+        "cgroup": {
+          "cpu.max": "75000 100000",
+          "cpu.stat": "usage_usec 782296071\nuser_usec 711298891\nsystem_usec 70997180\nnice_usec 0\nnr_periods 10467\nnr_throttled 10434\nthrottled_usec 1360651101\nnr_bursts 0\nburst_usec 0",
+          "memory.max": "536870912",
+          "memory.swap.max": "0",
+          "memory.peak": "245596160",
+          "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+          "io.stat": "8:48 rbytes=4096 wbytes=14960275456 rios=1 wios=5475 dbytes=0 dios=0"
+        },
+        "qualification": "Kernel counters after full workload and report writes, before this small metrics file; per-device io.stat is retained without summing layered devices."
+      },
+      "container": {
+        "asset": "USDC",
+        "id": "abef066f64ef45155e5c54684a6b9bdd428598c18ea3b5c97d570ab8ebc73945",
+        "name": "funded-reward-exactimage-usdc-20261209-67309f349390",
+        "image": "sha256:88b0fa6477df3c431e1a76ca37a27aa3b24b28144a74dbd3b938df28003012f3",
+        "volume": "funded-reward-exactimage-usdc-20261209-67309f349390-ledger",
+        "created": "2026-12-09T10:55:18.955283046Z",
+        "harnessSha256": "7e1ca957b522198188b6bfbb5c95eede246c3560ae59b35487cf2927ccd3b7c4",
+        "exitObserverSha256": "fd92219946f607fe74db0f16057584d234c9c32df8bf235dab6da455646ecfc2",
+        "sourceOverlays": [
+          "scripts/devnet-e2e/reward-bitmap-scale.mjs"
+        ],
+        "fixtureOverlays": [],
+        "secretMounts": [],
+        "environmentOverrides": [],
+        "resources": {
+          "cpu": 0.75,
+          "memoryBytes": 536870912,
+          "swapBytes": 0,
+          "pids": 128,
+          "capDrop": [
+            "ALL"
+          ],
+          "securityOpt": [
+            "no-new-privileges"
+          ],
+          "readonlyRootfs": true,
+          "network": "none",
+          "user": "1000:1000"
+        },
+        "mounts": [
+          {
+            "type": "volume",
+            "name": "funded-reward-exactimage-usdc-20261209-67309f349390-ledger",
+            "source": "/var/lib/docker/volumes/funded-reward-exactimage-usdc-20261209-67309f349390-ledger/_data",
+            "destination": "/qa",
+            "rw": true
+          },
+          {
+            "type": "bind",
+            "name": null,
+            "source": "C:/Data/funded.app/scripts/devnet-e2e/reward-bitmap-scale.mjs",
+            "destination": "/app/scripts/devnet-e2e/reward-bitmap-scale.mjs",
+            "rw": false
+          }
+        ],
+        "finalState": {
+          "status": "exited",
+          "exitCode": 0,
+          "oomKilled": false,
+          "startedAt": "2026-12-09T10:55:19.006240917Z",
+          "finishedAt": "2026-12-09T11:12:46.873229731Z"
+        }
+      }
+    }
+  ],
+  "sourceEquivalence": {
+    "laterSourceCommit": "6bbde9cf1a721a6247674d03455a6513c9516176",
+    "baselineRevision": "45adbf0ac4be07d9bf7661650bf8ce59b9f020be",
+    "checkedScopes": [
+      "server/reward-*.mjs",
+      "server/automatic-reward-*.mjs",
+      "reward-merkle.js",
+      "automatic-rewards.js",
+      "package.json",
+      "package-lock.json",
+      "server/program-data-evidence.mjs",
+      "server/financial-network.mjs",
+      "server/transaction-signing.mjs",
+      "solana-network.js",
+      "protocol-guard.js"
+    ],
+    "changedFiles": [],
+    "qualification": "Runtime source/dependencies in these scopes are unchanged across the later source commit. These reports execute the explicitly recorded baseline image, not an unrecorded later image."
+  },
+  "observedAssertions": [
+    "Actual production register/funding-record/snapshot/prepare path admits 1000 under unchanged cap; 1001 rejects",
+    "Default execute() pays 32 per pass then 8 without selected IDs",
+    "Every exact SDK-signed wire is durable before synthetic broadcast",
+    "All 1000 global indexes/bitmap bits, member proofs, amounts and reserve liability verified",
+    "Duplicate default pass signs/broadcasts/obtains fresh blockhash zero times",
+    "Both containers exit 0 with OOM false and no cgroup OOM events"
+  ],
+  "environment": {
+    "network": "none",
+    "secretMounts": [],
+    "elfMounts": [],
+    "environmentOverrides": [],
+    "fixtureOverlays": [],
+    "onlySourceOverlay": "scripts/devnet-e2e/reward-bitmap-scale.mjs (readonly; SHA256 pinned)",
+    "ledgerFilesystem": "Separate dedicated local Docker Linux named volume per asset; not the remote Devnet storage mount"
+  },
+  "financialActions": {
+    "networkCalls": 0,
+    "onChainTransactions": 0,
+    "authorityAccess": 0,
+    "capIncreases": 0,
+    "mainnetChanges": 0,
+    "realAuthoritySigningCalls": 0,
+    "syntheticSdkSignatures": 1496
+  },
+  "measurementQualification": "Exit-only import observer reads kernel cgroup/io and process counters after the workload/report writes, before its small metrics file. No application methods were replaced. Per-device io.stat is retained without summing layered devices. Whole-ledger write cost is material; no throughput or latency SLA is certified.",
+  "remainingLiveFinancialAcceptance": {
+    "owner": "User/operations must supply and approve genuine cohort and exact retained public funding plan",
+    "requires": [
+      "1000 genuinely eligible distinct holders with authentic finalized-history provenance and reviewed public recipient manifest",
+      "Selected frozen holder policy and fresh verified eligibility/price inputs",
+      "Exact real funding, transaction fee and missing recipient ATA rent budget within approved caps and protected reserve"
+    ],
+    "noSyntheticHoldersOrSilentCapExpansion": true,
+    "existingProbeCapsLamports": {
+      "SOL": 12000000,
+      "USDC": 20000000
+    },
+    "protectedReserveLamports": 3000000000,
+    "policyQualification": "Standard usd-20-hourly-v1 uses a $520-equivalent pool/distribution-cost threshold at 1000 recipients. Existing Devnet QA policies can use different frozen minima; $520 is not a universal Devnet QA requirement.",
+    "cachedEvidence": {
+      "path": "tmp/reward-existing-holder-cache-census-20261209.json",
+      "sha256": "b262c87bb95ba7e74107f6b42c0221f1d7fe1769625582860875c831bdcfa543",
+      "sourceCheckedAt": "2026-12-09T02:13:43.191Z",
+      "distinctHistoricalRecipients": 5,
+      "policy": "usd-qa-hourly-v1",
+      "qualification": "Historical frozen paid manifest, not fresh verified holder snapshots/quotes or an approved 1000-recipient workload. No inference about all currently eligible Devnet holders is supported."
+    }
+  },
+  "notCertified": [
+    "Live 1000-recipient payments, SBF execution or consensus",
+    "Current genuine 1000-holder eligibility/funding provenance",
+    "HTTP/background-service cadence or sustained production-storage endurance",
+    "Remote Devnet volume recovery in this local workload; root recorded that separately"
+  ]
+}

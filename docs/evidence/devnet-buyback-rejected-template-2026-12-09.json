@@ -1,0 +1,177 @@
+{
+  "scope": "genuine new Devnet source; pre-signing fault attempt rejected, no accepted-send crash established",
+  "runId": "a94e52d718c063bf",
+  "build": "6bbde9cf1a721a6247674d03455a6513c9516176",
+  "status": "crash-not-established-source-sale-and-new-ata-cleanup-verified",
+  "buySignature": "64JbroUy1k1C8Cq3KxxhsBAExCRroms9ypyhZb9HxkAXCzCUrCw7Cx4wkV1oCQoApNkH7RH6FjVjmzmeGnz5JJBV",
+  "collectionSignature": "iz4dfr8sxf5MXDL2ZBHifHJtxJ4VeRVFEzHk4emyfdjGy2xVwodzCfVojYLbDYQWtrN7xiDJJfkfks8STkDeAZT",
+  "settlementSignature": "JsJFhQLP4egxEA7uXWYzziks9FXvNfBwXDnqHNpdB8fdPfMZgDxzRj7213HkKoHCzy49viqo3dDAtR5TzUyeGxA",
+  "actualBuyDebitLamports": "101772349",
+  "keeperDebitLamports": "5000",
+  "sourceAuthorityDebitLamports": "726000",
+  "probe": {
+    "reportPath": "/app/data/qa/buyback-root-a94e52d718c063bf/funded-buyback-worker-crash-ba5c4b039ba38ddc/report.json",
+    "mode": "actual-accepted-send-crash",
+    "planDigest": "44d955185cdcab01934ab40feefb70cb3e7f9d28c9867ca790ae69e7c85ca90d",
+    "scope": "one-real-source-production-buyback-journal",
+    "venue": "amm",
+    "startedAt": "2026-12-09T11:15:57.616Z",
+    "status": "incomplete",
+    "crash": {
+      "mode": "crash",
+      "killedChild": false,
+      "killedPid": null,
+      "pid": 619,
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "messages": [
+        {
+          "type": "stage",
+          "stage": "connection",
+          "elapsedMs": 0,
+          "remainingWindowMs": 183007,
+          "counters": {
+            "priceSigningRequests": 0,
+            "authoritySigningCalls": 0,
+            "broadcastCalls": 0,
+            "freshBlockhashCalls": 0,
+            "quoteCalls": 0,
+            "confirmationCalls": 0,
+            "injectedReadTimeouts": 0
+          }
+        },
+        {
+          "type": "stage",
+          "stage": "journal",
+          "elapsedMs": 275,
+          "remainingWindowMs": 182733,
+          "counters": {
+            "priceSigningRequests": 0,
+            "authoritySigningCalls": 0,
+            "broadcastCalls": 0,
+            "freshBlockhashCalls": 0,
+            "quoteCalls": 0,
+            "confirmationCalls": 0,
+            "injectedReadTimeouts": 0
+          }
+        },
+        {
+          "type": "stage",
+          "stage": "journal-admission",
+          "elapsedMs": 2383,
+          "remainingWindowMs": 180625,
+          "counters": {
+            "priceSigningRequests": 0,
+            "authoritySigningCalls": 0,
+            "broadcastCalls": 0,
+            "freshBlockhashCalls": 0,
+            "quoteCalls": 0,
+            "confirmationCalls": 0,
+            "injectedReadTimeouts": 0
+          }
+        },
+        {
+          "type": "stage",
+          "stage": "production-route",
+          "elapsedMs": 2388,
+          "remainingWindowMs": 180619,
+          "counters": {
+            "priceSigningRequests": 0,
+            "authoritySigningCalls": 0,
+            "broadcastCalls": 0,
+            "freshBlockhashCalls": 0,
+            "quoteCalls": 0,
+            "confirmationCalls": 0,
+            "injectedReadTimeouts": 0
+          }
+        },
+        {
+          "type": "stage",
+          "stage": "quote",
+          "elapsedMs": 13232,
+          "remainingWindowMs": 169776,
+          "counters": {
+            "priceSigningRequests": 0,
+            "authoritySigningCalls": 0,
+            "broadcastCalls": 0,
+            "freshBlockhashCalls": 0,
+            "quoteCalls": 0,
+            "confirmationCalls": 0,
+            "injectedReadTimeouts": 0
+          }
+        },
+        {
+          "type": "stage",
+          "stage": "price-signing",
+          "elapsedMs": 18109,
+          "remainingWindowMs": 164898,
+          "counters": {
+            "priceSigningRequests": 0,
+            "authoritySigningCalls": 0,
+            "broadcastCalls": 0,
+            "freshBlockhashCalls": 1,
+            "quoteCalls": 1,
+            "confirmationCalls": 0,
+            "injectedReadTimeouts": 0
+          }
+        },
+        {
+          "type": "error",
+          "reason": "A changed quote requires a new public plan review.\n+ actual - expected\n\n+ '077dccdee1bd8a2fc7e92945fe6ed4cf2545e71797f3954fd42597bcad75d9e7'\n- '294b8d37de6e1cd4afffce5e57ebb1689aee26debe07e0eb4fb7114050256e9e'\n",
+          "stage": "price-signing",
+          "elapsedMs": 18115,
+          "remainingWindowMs": 164892,
+          "counters": {
+            "priceSigningRequests": 1,
+            "authoritySigningCalls": 0,
+            "broadcastCalls": 0,
+            "freshBlockhashCalls": 1,
+            "quoteCalls": 1,
+            "confirmationCalls": 0,
+            "injectedReadTimeouts": 0
+          }
+        }
+      ]
+    },
+    "error": "A changed quote requires a new public plan review.\n+ actual - expected\n\n+ '077dccdee1bd8a2fc7e92945fe6ed4cf2545e71797f3954fd42597bcad75d9e7'\n- '294b8d37de6e1cd4afffce5e57ebb1689aee26debe07e0eb4fb7114050256e9e'\n"
+  },
+  "watchdogRelease": {
+    "released": true,
+    "workerId": "873c22362f3a7b871982da7a707af3911846099c71797b076f2f78779a3aac0d",
+    "build": "6bbde9cf1a721a6247674d03455a6513c9516176"
+  },
+  "cleanup": {
+    "status": "verified",
+    "signature": "5372253RLs92KBG6csL82y8bsdutTPg9VDNo9cZhTFrsJR1Z3KDFKGfWwkWqzJtenPZ3dvCVcnDdbt2GxwATFWVf"
+  },
+  "cleanupNetCreditLamports": "96552274",
+  "tokenDebitRaw": "15313066572985",
+  "retainedPreexistingRaw": "0",
+  "sourceJournalSha256": "950a6da7f593c0e0281a3329ba0abe5be312e6142db4813f2c6bb22762458641",
+  "mainnetMutations": 0,
+  "qualification": "The exact AMM message guard rejected a changed quote before authority signing or send. A subsequent normal worker burn, if present, is not crash acceptance. The initial mistyped cleanup approval was refused without signing; one subsequently reviewed cleanup finalized.",
+  "emptyAtaClose": {
+    "scope": "one-original-new-empty-ata-close-only",
+    "status": "verified-closed-original-new-ata",
+    "planDigest": "5e0963eb9a32159840f2c9bb8e061676b720dbf052908830fa21ab3cedeb5e70",
+    "signature": "LyNwpMV4931fMJyCC7YehhxEXNawEkDB17Dh6ze82BPsHLvGkkbyM7fXBuZNFXDcLp1EomQqhrx7igx6FtR4BN3",
+    "originalBuy": "64JbroUy1k1C8Cq3KxxhsBAExCRroms9ypyhZb9HxkAXCzCUrCw7Cx4wkV1oCQoApNkH7RH6FjVjmzmeGnz5JJBV",
+    "originalSale": "5372253RLs92KBG6csL82y8bsdutTPg9VDNo9cZhTFrsJR1Z3KDFKGfWwkWqzJtenPZ3dvCVcnDdbt2GxwATFWVf",
+    "ata": "BpvsZMhu8J5dVRyk49LnnjpTf8sgj79oxNjABAsNR2pN",
+    "returnedRentLamports": "767350",
+    "funderNetCreditLamports": "762350",
+    "networkFeeLamports": "5000",
+    "rentReturnedTo": "47W7HSNkRYeTax4FeeVeDnFK747BCzhtFzeBSz9zgyhc",
+    "closedAtaVerified": true,
+    "cryptographicReceipt": {
+      "signature": "LyNwpMV4931fMJyCC7YehhxEXNawEkDB17Dh6ze82BPsHLvGkkbyM7fXBuZNFXDcLp1EomQqhrx7igx6FtR4BN3",
+      "slot": 531168980,
+      "payer": "47W7HSNkRYeTax4FeeVeDnFK747BCzhtFzeBSz9zgyhc",
+      "feeLamports": "5000",
+      "payerDeltaLamports": "762350"
+    },
+    "noNewBuyHoldCollectionOrBurn": true
+  },
+  "emptyAtaCloseHelperSha256": "5db1739ac7c786bf13127015f0156ea8fa389b6173d75d055dcd5408d0b83364"
+}

@@ -37,7 +37,7 @@ export function createV3BuybackRoutes({ body, store, solanaCluster,
   connectionFactory=url=>new Connection(url,'finalized'),
   verifyReadiness=verifyV3LaunchRouterReadiness,
   loadSettlement=loadFinalizedV3Settlement,
-  quote=quoteV3Buyback, loadProof=loadFinalizedV3Buyback, requestPriceSignature=fetch,
+  quote=quoteV3Buyback, loadProof=loadFinalizedV3Buyback, requestPriceSignature=fetch, reviewUnsigned=null,
   submit=submitV3BuybackTransaction, originAllowed=allowedAuthOrigin,
   readDashboard=readV3BuybackDashboard }) {
   const json=(...args)=>{respond(...args);return true;};
@@ -318,6 +318,7 @@ export function createV3BuybackRoutes({ body, store, solanaCluster,
     try{reserveCheck=await verifyV3BuybackAuthorityReserve({connection,transaction:signed,authority:authority.publicKey,priceSigner:priceService.signer,setupCount:setupInstructions.length});}
     catch{return json(res,503,{error:'Verified buyback fees, setup rent and authority balance are unavailable.'});}
     if(!reserveCheck.ready)return json(res,409,{error:'Buyback setup and transaction fees would breach the protected 3 SOL authority reserve.'});
+    if(reviewUnsigned)await reviewUnsigned({transaction:signed,quoted,built,mint,source:collectionSignature,orderKey:next.key,round:next.round,buybackId:id.toString('hex')});
     await cosignBuyback({connection,transaction:signed,program:programId,service:priceService,request:requestPriceSignature});
     await signTransaction(signed,[authority]);
     const signature=bs58.encode(signed.signatures[0]);

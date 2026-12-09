@@ -3,6 +3,7 @@ import {parseArgs} from 'node:util';import {readFile,mkdir,open,rename,realpath}
 import {resolve,dirname,basename} from 'node:path';import {randomBytes} from 'node:crypto';import {fileURLToPath} from 'node:url';
 import {buybackHash,requireBuybackProbe,actualBuybackCrashEstablished} from './buyback-worker-acceptance.mjs';
 import {buybackProbeStore,buybackProbeConnection,prepareBuybackProbe} from './buyback-worker-runtime.mjs';
+import {productionCandidateBytes,requireProductionSpec} from './buyback-production-review.mjs';
 export const recoveryBuybackEnvironment=env=>Object.fromEntries(['PATH','SystemRoot','WINDIR','TEMP','TMP','HOME','SOLANA_CLUSTER','SOLANA_RPC_URL','SOLANA_RPC_URL_FILE',
  'DATABASE_URL','DATABASE_URL_FILE','DATABASE_SSL','DATABASE_CA_CERT_PATH','CORS_ORIGIN','FUNDED_BUILD_ID','FUNDED_V3_BUYBACK_ENABLED','FUNDED_V3_FEE_ROUTER_PROGRAM_ID',
  'FUNDED_V3_PROGRAM_DATA_SHA256','FUNDED_V3_BUYBACK_LOOKUP_TABLE','FUNDED_V3_SETTLEMENT_ENABLED','FUNDED_V3_CURVE_BUYBACK_ENABLED'].filter(key=>env[key]!==undefined).map(key=>[key,env[key]]));
@@ -11,21 +12,26 @@ async function durable(path,value,{exclusive=false}={}){
  try{await file.writeFile(JSON.stringify(value,null,2)+'\n');await file.sync();}finally{await file.close();}
  if(!exclusive)await rename(temporary,path);
 }
-async function child(spec,planPath,digest,mode,onAccepted=async()=>{}){
+async function child(spec,planPath,digest,mode,onAccepted=async()=>{},onCandidate){
  const env=mode==='crash'?process.env:recoveryBuybackEnvironment(process.env);
  const processHandle=fork(fileURLToPath(new URL('./buyback-worker-child.mjs',import.meta.url)),['--plan',planPath,'--digest',digest,'--mode',mode],{env,stdio:['ignore','ignore','pipe','ipc'],windowsHide:true});
  const timeout=mode==='crash'?Math.min(180000,Math.max(1,Date.parse(spec.deadlineAt)-Date.now())):180000;
- return observeBuybackProbeChild(processHandle,{mode,timeout,onAccepted});
+ return observeBuybackProbeChild(processHandle,{mode,timeout,onAccepted,onCandidate});
 }
-export function observeBuybackProbeChild(processHandle,{mode,timeout,onAccepted=async()=>{}}){
+export function observeBuybackProbeChild(processHandle,{mode,timeout,onAccepted=async()=>{},onCandidate=async()=>{throw Error('Exact production candidate review is required.');}}){
  return new Promise((resolveResult,reject)=>{
-  const messages=[];let killed=false,diagnostic='',failure=null,timedOut=false,settled=false,pendingAcceptance=null;
+  const messages=[];let killed=false,diagnostic='',failure=null,timedOut=false,settled=false,pendingAcceptance=null,pendingCandidate=null;
   const result=(code=null,signal=null)=>({mode,killedChild:killed&&signal==='SIGKILL',killedPid:killed?processHandle.pid:null,pid:processHandle.pid,exitCode:code,signal,timedOut,messages});
   const fail=(error,detail)=>{if(settled)return;settled=true;error.probeChildResult=detail;reject(error);};
   const timer=setTimeout(()=>{timedOut=true;failure=Error('Only the probe child timed out; retain the production journal and use --recover.');processHandle.kill('SIGKILL');},timeout);
   processHandle.stderr.on('data',bytes=>{diagnostic=(diagnostic+String(bytes)).replace(/https?:\/\/[^\s"']+/g,'[redacted-url]').slice(-1000);});
   processHandle.on('message',message=>{
    messages.push(message);
+   if(message.type==='production-unsigned-candidate'){
+    if(mode!=='crash'||pendingCandidate){failure=Error('Only one production unsigned candidate may be reviewed.');processHandle.kill('SIGKILL');return;}
+    pendingCandidate=Promise.resolve().then(()=>onCandidate(message)).then(approval=>{if(!settled&&!timedOut)processHandle.send({type:'approve-production-candidate',...approval});})
+     .catch(error=>{failure=error;processHandle.kill('SIGKILL');});
+   }
    if(mode==='crash'&&message.type==='submitted-before-worker-confirmation'&&!pendingAcceptance){
     pendingAcceptance=Promise.resolve().then(async()=>{
      assert.equal(message.counters.broadcastCalls,1);assert.equal(message.counters.confirmationCalls,0);
@@ -34,8 +40,8 @@ export function observeBuybackProbeChild(processHandle,{mode,timeout,onAccepted=
     }).catch(error=>{failure=error;processHandle.kill('SIGKILL');});
    }
   });
-  processHandle.on('error',async error=>{clearTimeout(timer);await pendingAcceptance;fail(error,result());});
-  processHandle.on('exit',async(code,signal)=>{clearTimeout(timer);await pendingAcceptance;if(settled)return;const detail=result(code,signal);
+  processHandle.on('error',async error=>{clearTimeout(timer);await pendingCandidate;await pendingAcceptance;fail(error,result());});
+  processHandle.on('exit',async(code,signal)=>{clearTimeout(timer);await pendingCandidate;await pendingAcceptance;if(settled)return;const detail=result(code,signal);
    if(!failure&&mode==='crash'&&detail.killedChild){settled=true;return resolveResult(detail);}
    const complete=messages.find(row=>row.type==='completed');if(!failure&&code===0&&complete){settled=true;return resolveResult(detail);}
    fail(failure||Error(messages.find(row=>row.type==='error')?.reason||diagnostic||'Probe child exited without its required acceptance boundary.'),detail);
@@ -63,12 +69,29 @@ async function main(){
  if(values.run)try{await readFile(path);assert.fail('An existing report must use --recover; never replace an unknown attempt.');}catch(error){assert.equal(error.code,'ENOENT');}
  if(values.recover)try{previous=JSON.parse(await readFile(path,'utf8'));assert.equal(previous.planDigest,values.digest);}catch(error){if(error.code!=='ENOENT')throw error;}
  const report={...previous,mode:values.run?'actual-accepted-send-crash':'original-recovery',planDigest:values.digest,scope:'one-real-source-production-buyback-journal',venue:spec.venue,startedAt:previous.startedAt||new Date().toISOString(),status:'incomplete'};
+ let executionSpec=spec,executionPlanPath=planPath,executionDigest=values.digest;
+ if(values.recover&&previous.approvedProductionPlan){const approved=previous.approvedProductionPlan;assert.equal(dirname(resolve(approved.path)),spec.directory);
+  const saved=await readFile(approved.path);assert.equal(buybackHash(saved),approved.digest);executionSpec=requireProductionSpec(spec,JSON.parse(saved));executionPlanPath=approved.path;executionDigest=approved.digest;}
  await durable(path,report);let stage;
  try{
-  if(values.run){stage='crash';report.crash=await child(spec,planPath,values.digest,'crash',async message=>{report.acceptedSendBoundary=message;await durable(path,report);});await durable(path,report);}
-  stage='timeout';report.timeout=await child(spec,planPath,values.digest,'timeout-recovery');await durable(path,report);
-  stage='recovery';report.recovery=await child(spec,planPath,values.digest,'recovery');await durable(path,report);
-  stage='duplicate';report.duplicate=await child(spec,planPath,values.digest,'recovery');
+  if(values.run){stage='crash';report.crash=await child(spec,planPath,values.digest,'crash',async message=>{report.acceptedSendBoundary=message;await durable(path,report);},async message=>{
+   const candidate=message.candidate;assert.equal(candidate.initialPlanDigest,values.digest);requireProductionSpec(spec,candidate.spec);
+   assert.equal(buybackHash(productionCandidateBytes(candidate)),message.candidateDigest);
+   const proposalPath=resolve(spec.directory,'production-candidate.json');await durable(proposalPath,candidate,{exclusive:true});
+   report.productionCandidate={path:proposalPath,digest:message.candidateDigest,messageHash:candidate.messageHash};await durable(path,report);
+   console.log(JSON.stringify({event:'production-candidate-awaiting-root',candidateDigest:message.candidateDigest,messageHash:candidate.messageHash,initialPlanDigest:values.digest,source:spec.source,build:process.env.FUNDED_BUILD_ID,candidate}));
+   const approvalPath=resolve(spec.directory,'production-approval.json'),until=Math.min(Date.parse(spec.deadlineAt)-30000,Date.now()+60000);let approval;
+   while(Date.now()<until){try{approval=JSON.parse(await readFile(approvalPath,'utf8'));break;}catch(error){if(error.code!=='ENOENT')throw error;}await new Promise(resolve=>setTimeout(resolve,100));}
+   assert(approval,'Exact production approval timed out; no signing authorized.');assert.equal(approval.action,'approve-production-candidate');assert.equal(approval.candidateDigest,message.candidateDigest);
+   assert.equal(approval.messageHash,candidate.messageHash);assert.equal(approval.initialPlanDigest,values.digest);assert.equal(approval.source,spec.source);assert.equal(approval.build,process.env.FUNDED_BUILD_ID);
+   assert(Date.now()<Date.parse(spec.deadlineAt)-30000,'Original signing window expired during review.');
+   executionSpec=requireProductionSpec(spec,candidate.spec);executionPlanPath=resolve(spec.directory,'approved-production-plan.json');await durable(executionPlanPath,executionSpec,{exclusive:true});executionDigest=buybackHash(await readFile(executionPlanPath));
+   report.approvedProductionPlan={path:executionPlanPath,digest:executionDigest,candidateDigest:message.candidateDigest,messageHash:candidate.messageHash};await durable(path,report);
+   return{candidateDigest:message.candidateDigest,messageHash:candidate.messageHash};
+  });await durable(path,report);}
+  stage='timeout';report.timeout=await child(executionSpec,executionPlanPath,executionDigest,'timeout-recovery');await durable(path,report);
+  stage='recovery';report.recovery=await child(executionSpec,executionPlanPath,executionDigest,'recovery');await durable(path,report);
+  stage='duplicate';report.duplicate=await child(executionSpec,executionPlanPath,executionDigest,'recovery');
   const proof=report.recovery.messages.find(message=>message.type==='proof')?.proof,duplicate=report.duplicate.messages.find(message=>message.type==='proof')?.proof;
   assert(proof&&duplicate&&proof.signature===duplicate.signature&&proof.wireHash===duplicate.wireHash&&proof.messageHash===duplicate.messageHash);
   if(report.acceptedSendBoundary){const submitted=report.acceptedSendBoundary;assert.equal(proof.signature,submitted.identity.signature);assert.equal(proof.wireHash,submitted.wireHash);}

@@ -1,0 +1,19 @@
+{
+  "scope": "separately requested Devnet X claim transaction check",
+  "status": "finalized-paid",
+  "readOnly": true,
+  "claimSignature": "49j7eGpUG797Y5VCbPgGZbZ1QTB8UamBpsnRZ2P7nabvAAf3NCyGnMxdcLiqgN8rvhE8qYx6aLjAqcPUGgzQTbyu",
+  "claimSlot": 531149672,
+  "fundingSignature": "3PeRyAFVZtixgQx1aitRudDV6ZVK41v6znaHwsHz8AdijTPbkL4eu5yTf2fJtbP7JEoYo3uo977sGq7EGEc1p4HA",
+  "fundingSlot": 531149316,
+  "receivingWallet": "2actLkm7XNzh9d5cEt4VqkbA8Hgmdj6sfsMM8KexKZrP",
+  "grossPayoutLamports": "711269",
+  "walletNetworkFeeLamports": "85000",
+  "appPayoutNetworkFeeLamports": "5000",
+  "walletNetAcrossBothTransactionsLamports": "626269",
+  "qualification": "Wallet paid funding-step network fee; final automatic payout network fee was app-paid. Screenshot and chain evidence confirm payment, not a fully wallet-paid fee model.",
+  "rawProofSha256": {
+    "tmp/devnet-x-claim-49j-check.json": "39fcf163770fc01c779cbca2a9774e02aa846e1eb03a06bfda154bf6aa23e0ef",
+    "tmp/devnet-x-claim-49j-funding-check.json": "5be3ab09ffa7526f22096ddb92989af3e3df0376838a487a082b619c47787fd9"
+  }
+}
