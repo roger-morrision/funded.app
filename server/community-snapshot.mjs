@@ -9,6 +9,7 @@ import {communityBankEvidence} from './community-bank-evidence.mjs';
 
 const TOKEN_ACCOUNT_MIN_SIZE = 165;
 const MAX_REPLAY_SLOTS = 256;
+const REPLAY_BLOCK_READ_CONCURRENCY = 4;
 const MIGRATE_V2_DISCRIMINATOR = createHash('sha256').update('global:migrate_v2').digest().subarray(0, 8);
 const CREATE_POOL_DISCRIMINATOR=createHash('sha256').update('global:create_pool').digest().subarray(0,8);
 const QA_MEMO_PROGRAM = new PublicKey('MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr');
@@ -296,6 +297,29 @@ export async function captureQaCommunitySnapshot({ connection, mint, launchMint,
   return captureAtFinalizedSlot({ connection, mintKey, mintAddress, transaction, maxReplaySlots });
 }
 
+async function finalizedReplayBlocks({connection,slots,migrationSlot,baseSlot}){
+  if(slots.some((slot,index)=>!Number.isSafeInteger(slot)||slot<=migrationSlot||slot>baseSlot
+    ||index>0&&slot<=slots[index-1]))throw new Error('Finalized block slot list is invalid.');
+  if((slots.at(-1)??migrationSlot)!==baseSlot)throw new Error('Finalized replay history is incomplete: the holder base slot is missing.');
+  const values=new Array(slots.length);let next=0,failed=false,firstError;
+  async function worker(){
+    while(!failed&&next<slots.length){
+      const index=next++,slot=slots[index];
+      try{
+        const block=await connection.getParsedBlock(slot,{commitment:'finalized',transactionDetails:'full',rewards:false,maxSupportedTransactionVersion:1});
+        if(!block)throw new Error(`Finalized block ${slot} is unavailable.`);
+        values[index]=block;
+      }catch(error){if(!failed){failed=true;firstError=error;}}
+    }
+  }
+  // Keep the preparation owned until every already-started read drains. A
+  // missing block stops queued reads and can never publish partial evidence.
+  await Promise.allSettled(Array.from({length:Math.min(REPLAY_BLOCK_READ_CONCURRENCY,slots.length)},worker));
+  if(failed)throw firstError;
+  // Completion order must not alter reverse replay or retained archive bytes.
+  return new Map(slots.map((slot,index)=>[slot,values[index]]));
+}
+
 async function captureAtFinalizedSlot({ connection, mintKey, mintAddress, transaction, maxReplaySlots, onEvidence,migrationStatus,earlyBase }) {
   const migrationSlot = transaction.slot;
   const finalizedTip = await connection.getSlot('finalized');
@@ -309,15 +333,9 @@ async function captureAtFinalizedSlot({ connection, mintKey, mintAddress, transa
   if (baseSlot < migrationSlot || baseSlot - migrationSlot > Math.min(maxReplaySlots, MAX_REPLAY_SLOTS)) {
     throw new Error('Migration is outside the bounded historical replay window; an archival exact-slot snapshot is required.');
   }
-  const slots = baseSlot === migrationSlot ? [] : await connection.getBlocks(migrationSlot + 1, baseSlot, 'finalized');
-  if (!Array.isArray(slots)) throw new Error('Finalized block list is unavailable.');
-  const blocks = new Map();
-  for (const slot of slots) {
-    const block = await connection.getParsedBlock(slot, { commitment:'finalized', transactionDetails:'full', rewards:false,
-      maxSupportedTransactionVersion:1 });
-    if (!block) throw new Error(`Finalized block ${slot} is unavailable.`);
-    blocks.set(slot, block);
-  }
+  const listedSlots = baseSlot === migrationSlot ? [] : await connection.getBlocks(migrationSlot + 1, baseSlot, 'finalized');
+  if (!Array.isArray(listedSlots)) throw new Error('Finalized block list is unavailable.');
+  const slots=[...listedSlots],blocks=await finalizedReplayBlocks({connection,slots,migrationSlot,baseSlot});
   const input = { mint:mintAddress, migrationSlot, migrationBlockTime:transaction.blockTime,
     baseSlot, baseAccounts:base.accounts, supplyBaseUnits:String(base.supply), blockSlots:slots, blocks };
   const snapshot = reverseReplayCommunitySnapshot(input);

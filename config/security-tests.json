@@ -1427,6 +1427,15 @@
         "correctly named reward option preserves old holder option and rejects mixed aliases",
         "typed holder credits keep the original proof bytes and reject cross-kind signature reuse"
       ]
+    },
+    {
+      "path": "tests/community-snapshot-concurrency.test.mjs",
+      "requiredTests": [
+        "the actual snapshot fetches at most four finalized blocks concurrently and archives exact slot order despite out-of-order responses",
+        "a missing or errored finalized block drains every started read and publishes no snapshot or substitute",
+        "invalid produced slot identities fail before requesting any block instead of sorting filtering or substituting history",
+        "out-of-order completion cannot hide a broken finalized parent chain or a missing requested produced slot"
+      ]
     }
   ]
 }

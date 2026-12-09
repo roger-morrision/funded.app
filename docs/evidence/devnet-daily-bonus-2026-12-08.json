@@ -1,0 +1,511 @@
+{
+  "version": 1,
+  "scope": "devnet-daily-bonus-paid-and-replay",
+  "cluster": "devnet",
+  "date": "2026-12-08",
+  "build": "479d3d82ec2ac5a11a1aed3a0c3bbedf056409ef",
+  "status": "verified",
+  "applyCheckedAt": "2026-12-08T12:33:20.849Z",
+  "replayCheckedAt": "2026-12-08T12:37:16.697Z",
+  "mint": "Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6",
+  "source": "5Bpd2zDNavAYpiibFM2bpiRuLdagAaED8h4hL7qdjymWw2KjSuA2WhTT5Whz6KcwJxAefBjTECLUmAox6RQukBN3",
+  "day": "qa5m:2026-12-08T07:45:00Z@6671269308fc",
+  "snapshotHash": "c2605925e785b261acf88fb4a9821b919e0f2cef7eaf34a2f9d4a92c49c7f6b1",
+  "inputArtifacts": [
+    {
+      "name": "fresh-native-bonus-479d3d82-apply.json",
+      "sha256": "b97ac5e4c90664b88d713d3e1d7b5e33eb9910d9a04081c8dd823e404b0da5f3"
+    },
+    {
+      "name": "fresh-native-bonus-479d3d82-replay.json",
+      "sha256": "bb161fb696fc7c6b27a0b41a8f6844d95c8e4aee3d8fcab65228541a1519d599"
+    }
+  ],
+  "snapshot": {
+    "version": 1,
+    "day": "qa5m:2026-12-08T07:45:00Z@6671269308fc",
+    "start": 1796715900,
+    "end": 1796716200,
+    "periodSeconds": 300,
+    "qa": true,
+    "cohort": "6671269308fc",
+    "eligibilityBasis": "settlement-time-v1",
+    "policy": {
+      "version": 1,
+      "periodSeconds": 300,
+      "timezone": "UTC",
+      "categories": [
+        "creators",
+        "referrals",
+        "traders"
+      ],
+      "categoryWeights": [
+        1,
+        1,
+        1
+      ],
+      "rankPercents": [
+        50,
+        30,
+        20
+      ],
+      "metrics": {
+        "creators": "settled-creator-fee-usd-micros",
+        "referrals": "three-level-full-fees-usd-micros",
+        "traders": "finalized-trading-volume-usd-micros"
+      },
+      "tieBreak": "wallet-address-ascending",
+      "traderEligibility": "direct-signers-v1",
+      "unfilledRank": "retain-in-community-vault",
+      "scoringBasis": "common-usd-v2",
+      "eligibilityBasis": "settlement-time-v1",
+      "referralScoring": "three-level-full-fees-v1",
+      "qa": true
+    },
+    "rankings": {
+      "creators": [
+        {
+          "rank": 1,
+          "wallet": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+          "scoreUsdMicros": "17636",
+          "percentOfCategory": 50,
+          "bonusLamports": "1976"
+        }
+      ],
+      "referrals": [
+        {
+          "rank": 1,
+          "wallet": "4yRRW1ikd1JaSzZFCngnx2ChuUHu1FRdRCTS6m5NN42v",
+          "scoreUsdMicros": "18231",
+          "percentOfCategory": 50,
+          "bonusLamports": "1976"
+        },
+        {
+          "rank": 2,
+          "wallet": "7ngaVZdeipr6uZy2inh267PjZLLYFuAfsPoTRZixjJMk",
+          "scoreUsdMicros": "18231",
+          "percentOfCategory": 30,
+          "bonusLamports": "1185"
+        },
+        {
+          "rank": 3,
+          "wallet": "9wFEV3bLscLqvXVYwXMyF5CaniccndLi4fGivSCuYs3R",
+          "scoreUsdMicros": "18231",
+          "percentOfCategory": 20,
+          "bonusLamports": "790"
+        }
+      ],
+      "traders": [
+        {
+          "rank": 1,
+          "wallet": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+          "scoreUsdMicros": "59589",
+          "percentOfCategory": 50,
+          "bonusLamports": "1975"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "collectionSignature": "5Bpd2zDNavAYpiibFM2bpiRuLdagAaED8h4hL7qdjymWw2KjSuA2WhTT5Whz6KcwJxAefBjTECLUmAox6RQukBN3",
+        "settlementSignature": "uxjmts1DzYzHTpTFjueLTjT9gvHH6ocWGTXBgkSawnP3PpMZGgEuhmY5cSPawKrQQdPHeURwKNg1tY19buTZjeY",
+        "mint": "Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6",
+        "amountLamports": "11852",
+        "payableLamports": "7902",
+        "retainedLamports": "3950",
+        "allocations": [
+          {
+            "recipient": "4yRRW1ikd1JaSzZFCngnx2ChuUHu1FRdRCTS6m5NN42v",
+            "amount": "1976"
+          },
+          {
+            "recipient": "7ngaVZdeipr6uZy2inh267PjZLLYFuAfsPoTRZixjJMk",
+            "amount": "1185"
+          },
+          {
+            "recipient": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+            "amount": "3951"
+          },
+          {
+            "recipient": "9wFEV3bLscLqvXVYwXMyF5CaniccndLi4fGivSCuYs3R",
+            "amount": "790"
+          }
+        ]
+      }
+    ],
+    "evidence": {
+      "collections": [
+        {
+          "mint": "Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6",
+          "signature": "5Bpd2zDNavAYpiibFM2bpiRuLdagAaED8h4hL7qdjymWw2KjSuA2WhTT5Whz6KcwJxAefBjTECLUmAox6RQukBN3",
+          "blockTime": 1796715919,
+          "slot": 530751681,
+          "settlementSignature": "uxjmts1DzYzHTpTFjueLTjT9gvHH6ocWGTXBgkSawnP3PpMZGgEuhmY5cSPawKrQQdPHeURwKNg1tY19buTZjeY",
+          "settlementBlockTime": 1796715971,
+          "settlementSlot": 530751897,
+          "creator": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+          "referrer": "7ngaVZdeipr6uZy2inh267PjZLLYFuAfsPoTRZixjJMk",
+          "referralUpline": [
+            "7ngaVZdeipr6uZy2inh267PjZLLYFuAfsPoTRZixjJMk",
+            "9wFEV3bLscLqvXVYwXMyF5CaniccndLi4fGivSCuYs3R",
+            "4yRRW1ikd1JaSzZFCngnx2ChuUHu1FRdRCTS6m5NN42v"
+          ],
+          "amountLamports": "296297",
+          "claimId": "682e8a05943ddb453efbedb3dfb7eca214c921ddca13297032844578a6c1b4b0",
+          "finalized": true,
+          "communityLamports": "11852",
+          "dailyBonusVersion": 1,
+          "quoteMint": "So11111111111111111111111111111111111111112",
+          "quoteAsset": "SOL",
+          "quoteDecimals": 9,
+          "amountRaw": "296297",
+          "scoreUsdMicros": "17636",
+          "priceEvidence": {
+            "signature": "2soisCtAsmFQmfL4EsqdtUEqsd8X8MDVFUMtnUbvCELNwpTZjieCwFQCmmCi5FY649oBaLXvXQvj7dA7okAjojE6",
+            "slot": 478912438,
+            "blockTime": 1796715968,
+            "instructionIndex": 0,
+            "feedAccount": "7UVimffxr9ow1uXYxsr4LHAcV58mLzhmwaeKvJ1pjLiE",
+            "feedId": "ef0d8b6fda2ceba41da15d4095d1da392a0d2f8ed0c6c7bc0f4cfac8c280b56d",
+            "price": "5952449065",
+            "confidence": "1076932",
+            "exponent": -8,
+            "publishTime": 1796715966,
+            "previousPublishTime": 1796715965,
+            "messageSha256": "0aa2d2e8d5300002fc7a9cf1ab568dac6d5f541a477994a5d23265c7cfb476c2",
+            "source": "helius-finalized-pyth-mainnet-v1"
+          }
+        }
+      ],
+      "trades": [
+        {
+          "signature": "4MWzE78FybLMLj2bEVjdGqBH25r2uPNJXfyWxVmXGWaPq1762kVHBXQYqPkRGBwRuLzhoRFHFKrqyC8xbczD3FMW",
+          "logIndex": 45,
+          "mint": "Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6",
+          "wallet": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+          "blockTime": 1796716065,
+          "slot": 530752288,
+          "amountLamports": "999999",
+          "finalized": true,
+          "quoteMint": "So11111111111111111111111111111111111111112",
+          "quoteAsset": "SOL",
+          "quoteDecimals": 9,
+          "amountRaw": "999999",
+          "scoreUsdMicros": "59589",
+          "priceEvidence": {
+            "signature": "2wzMVF1QQbJoWYBcLAPMKfYUfGSccpqdBxQ83w8jG7LHNXRsgWtbkgeuLFvMGHvUqvfVSZ6nWofAzLEqy7814xud",
+            "slot": 478912864,
+            "blockTime": 1796716059,
+            "instructionIndex": 1,
+            "feedAccount": "7UVimffxr9ow1uXYxsr4LHAcV58mLzhmwaeKvJ1pjLiE",
+            "feedId": "ef0d8b6fda2ceba41da15d4095d1da392a0d2f8ed0c6c7bc0f4cfac8c280b56d",
+            "price": "5958966510",
+            "confidence": "1457823",
+            "exponent": -8,
+            "publishTime": 1796716058,
+            "previousPublishTime": 1796716057,
+            "messageSha256": "1315b2f1936b12d3d4a0bdde9b4c5b00ff2e112a7b09b51eadb68cae861b10f0",
+            "source": "helius-finalized-pyth-mainnet-v1"
+          }
+        }
+      ],
+      "coverage": [
+        {
+          "mint": "Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6",
+          "complete": true,
+          "routes": 2,
+          "settlementHistoryComplete": true
+        }
+      ],
+      "referralTradesVersion": 1,
+      "referralTrades": [
+        {
+          "signature": "4MWzE78FybLMLj2bEVjdGqBH25r2uPNJXfyWxVmXGWaPq1762kVHBXQYqPkRGBwRuLzhoRFHFKrqyC8xbczD3FMW",
+          "quoteId": "714d121e-18fd-4c45-8910-e84d2155b704",
+          "quote": {
+            "id": "714d121e-18fd-4c45-8910-e84d2155b704",
+            "mint": "Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6",
+            "side": "buy",
+            "feeRaw": "10000",
+            "levels": [
+              {
+                "level": 1,
+                "amountRaw": "60",
+                "recipient": "7ngaVZdeipr6uZy2inh267PjZLLYFuAfsPoTRZixjJMk"
+              },
+              {
+                "level": 2,
+                "amountRaw": "25",
+                "recipient": "9wFEV3bLscLqvXVYwXMyF5CaniccndLi4fGivSCuYs3R"
+              },
+              {
+                "level": 3,
+                "amountRaw": "15",
+                "recipient": "4yRRW1ikd1JaSzZFCngnx2ChuUHu1FRdRCTS6m5NN42v"
+              }
+            ],
+            "policy": {
+              "version": "app-trade-referrals-v1",
+              "levelUnits": [
+                "60000",
+                "25000",
+                "15000"
+              ],
+              "denominator": "10000000"
+            },
+            "trader": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+            "upline": [
+              "7ngaVZdeipr6uZy2inh267PjZLLYFuAfsPoTRZixjJMk",
+              "9wFEV3bLscLqvXVYwXMyF5CaniccndLi4fGivSCuYs3R",
+              "4yRRW1ikd1JaSzZFCngnx2ChuUHu1FRdRCTS6m5NN42v"
+            ],
+            "cluster": "devnet",
+            "tradeBps": 100,
+            "treasury": "CmhmRtKYExJC76R5nsPV9ovPYacoEQFEL7VhaKRZmLy2",
+            "createdAt": "2026-12-08T07:47:44.401Z",
+            "expiresAt": "2026-12-08T07:52:44.401Z",
+            "quoteMint": "So11111111111111111111111111111111111111112",
+            "poolAddress": "9XxXxGWF6fUeXMtb2yuvCaWaczoUrJGkEs6FLnRpkhTg",
+            "referralRaw": "100",
+            "treasuryRaw": "9900",
+            "quoteDecimals": 9,
+            "referralVault": "4RJVZeopRvJPBXYYzWxQbF7zBDkMUGbUPZ8Rsxi2pjRc",
+            "policyRevision": 1,
+            "quoteAmountRaw": "1000000"
+          },
+          "mint": "Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6",
+          "trader": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+          "blockTime": 1796716065,
+          "finalized": true,
+          "referralUpline": [
+            "7ngaVZdeipr6uZy2inh267PjZLLYFuAfsPoTRZixjJMk",
+            "9wFEV3bLscLqvXVYwXMyF5CaniccndLi4fGivSCuYs3R",
+            "4yRRW1ikd1JaSzZFCngnx2ChuUHu1FRdRCTS6m5NN42v"
+          ],
+          "feeRaw": "10000",
+          "quoteMint": "So11111111111111111111111111111111111111112",
+          "quoteAsset": "SOL",
+          "quoteDecimals": 9,
+          "amountRaw": "10000",
+          "scoreUsdMicros": "595",
+          "priceEvidence": {
+            "signature": "2wzMVF1QQbJoWYBcLAPMKfYUfGSccpqdBxQ83w8jG7LHNXRsgWtbkgeuLFvMGHvUqvfVSZ6nWofAzLEqy7814xud",
+            "slot": 478912864,
+            "blockTime": 1796716059,
+            "instructionIndex": 1,
+            "feedAccount": "7UVimffxr9ow1uXYxsr4LHAcV58mLzhmwaeKvJ1pjLiE",
+            "feedId": "ef0d8b6fda2ceba41da15d4095d1da392a0d2f8ed0c6c7bc0f4cfac8c280b56d",
+            "price": "5958966510",
+            "confidence": "1457823",
+            "exponent": -8,
+            "publishTime": 1796716058,
+            "previousPublishTime": 1796716057,
+            "messageSha256": "1315b2f1936b12d3d4a0bdde9b4c5b00ff2e112a7b09b51eadb68cae861b10f0",
+            "source": "helius-finalized-pyth-mainnet-v1"
+          }
+        }
+      ],
+      "referralTradeCoverage": [
+        {
+          "mint": "Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6",
+          "complete": true,
+          "scope": "app-fee-quote-receipts"
+        }
+      ]
+    },
+    "hash": "c2605925e785b261acf88fb4a9821b919e0f2cef7eaf34a2f9d4a92c49c7f6b1"
+  },
+  "manifest": {
+    "version": 1,
+    "cycleId": "faa9d56f874a4adcd0e68c450d48737f9f2629346b07c55f3c5ec035d5ffb5cd",
+    "asset": "SOL",
+    "root": "bb4f9b3115a4072ab308fc7dc64b5d8b68260272f63860629434048d539bb9ec",
+    "totalAmount": "7902",
+    "leaves": [
+      {
+        "index": 0,
+        "recipient": "4yRRW1ikd1JaSzZFCngnx2ChuUHu1FRdRCTS6m5NN42v",
+        "amount": "1976",
+        "hash": "fa0569d4ef94c0404d65a17a913e6a8a52481258e40c7aea6b93f9aeed9dd66d",
+        "proof": [
+          "ba35556efca8603a70d7fdc7e3d0e48618ba8d04e1a10c57d5f0736951031de3",
+          "6ecd8507ad46cc42176a29e2a20d44a13f7cbcd91e7c3b42d78c01cb04b2d787"
+        ]
+      },
+      {
+        "index": 1,
+        "recipient": "7ngaVZdeipr6uZy2inh267PjZLLYFuAfsPoTRZixjJMk",
+        "amount": "1185",
+        "hash": "ba35556efca8603a70d7fdc7e3d0e48618ba8d04e1a10c57d5f0736951031de3",
+        "proof": [
+          "fa0569d4ef94c0404d65a17a913e6a8a52481258e40c7aea6b93f9aeed9dd66d",
+          "6ecd8507ad46cc42176a29e2a20d44a13f7cbcd91e7c3b42d78c01cb04b2d787"
+        ]
+      },
+      {
+        "index": 2,
+        "recipient": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+        "amount": "3951",
+        "hash": "bb97f73b63296f11691a353dc3e0a81834d03575ffc23b5bb512dff808cf6b92",
+        "proof": [
+          "88a2e4fb175d117180797269b57cf4c721958e53b9064190b7621eccaa3574e1",
+          "5ed86003ec3a04904dd7d242f28fbe44eb5b21e3fa68b61635414eeadc8a85f8"
+        ]
+      },
+      {
+        "index": 3,
+        "recipient": "9wFEV3bLscLqvXVYwXMyF5CaniccndLi4fGivSCuYs3R",
+        "amount": "790",
+        "hash": "88a2e4fb175d117180797269b57cf4c721958e53b9064190b7621eccaa3574e1",
+        "proof": [
+          "bb97f73b63296f11691a353dc3e0a81834d03575ffc23b5bb512dff808cf6b92",
+          "5ed86003ec3a04904dd7d242f28fbe44eb5b21e3fa68b61635414eeadc8a85f8"
+        ]
+      }
+    ]
+  },
+  "fundingProof": {
+    "mint": "Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6",
+    "recipient": "2mF41CPXFZmCJY3wU8sbJAWpjfE3MNPw9UFdeU621aox",
+    "payoutKind": "community",
+    "amountLamports": "11852",
+    "netLamports": "11852",
+    "feeLamports": "5000",
+    "rentLamports": "0",
+    "occurredAt": "2026-12-08T07:49:19.000Z",
+    "proofs": [
+      {
+        "signature": "3MbLXn6rZu9JP8LwcU5M7ubS5Q9rouMRTosw9ZjvXT475ekQaprHpAnvPrC7i8jxbWwhUY8PnPWGVJwwKqBfUd5x",
+        "slot": 530752682,
+        "cluster": "devnet",
+        "commitment": "finalized",
+        "verified": true
+      }
+    ]
+  },
+  "payouts": [
+    {
+      "recipient": "4yRRW1ikd1JaSzZFCngnx2ChuUHu1FRdRCTS6m5NN42v",
+      "amountLamports": "1976",
+      "signature": "zTmqKYMbp1BeAuFouh8hSqf13QxUj5SqohxvpESKhUm1u6iNHdrqo482dZSHayn9ETUHT1anGAkKEovkym9RhPf",
+      "slot": 530824079,
+      "blockTime": 1796733275,
+      "finalized": true,
+      "balanceDeltaVerified": true,
+      "actualReceivedLamports": "1976",
+      "recipientRentLamports": "0",
+      "paymentAccount": "35GViQ2H2RgpfFiyfPdDn6HVNab5eNb8msfrmu8cJt7a",
+      "cycleId": "faa9d56f874a4adcd0e68c450d48737f9f2629346b07c55f3c5ec035d5ffb5cd"
+    },
+    {
+      "recipient": "7ngaVZdeipr6uZy2inh267PjZLLYFuAfsPoTRZixjJMk",
+      "amountLamports": "1185",
+      "signature": "zTmqKYMbp1BeAuFouh8hSqf13QxUj5SqohxvpESKhUm1u6iNHdrqo482dZSHayn9ETUHT1anGAkKEovkym9RhPf",
+      "slot": 530824079,
+      "blockTime": 1796733275,
+      "finalized": true,
+      "balanceDeltaVerified": true,
+      "actualReceivedLamports": "1185",
+      "recipientRentLamports": "0",
+      "paymentAccount": "35GViQ2H2RgpfFiyfPdDn6HVNab5eNb8msfrmu8cJt7a",
+      "cycleId": "faa9d56f874a4adcd0e68c450d48737f9f2629346b07c55f3c5ec035d5ffb5cd"
+    },
+    {
+      "recipient": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+      "amountLamports": "3951",
+      "signature": "zTmqKYMbp1BeAuFouh8hSqf13QxUj5SqohxvpESKhUm1u6iNHdrqo482dZSHayn9ETUHT1anGAkKEovkym9RhPf",
+      "slot": 530824079,
+      "blockTime": 1796733275,
+      "finalized": true,
+      "balanceDeltaVerified": true,
+      "actualReceivedLamports": "3951",
+      "recipientRentLamports": "0",
+      "paymentAccount": "35GViQ2H2RgpfFiyfPdDn6HVNab5eNb8msfrmu8cJt7a",
+      "cycleId": "faa9d56f874a4adcd0e68c450d48737f9f2629346b07c55f3c5ec035d5ffb5cd"
+    },
+    {
+      "recipient": "9wFEV3bLscLqvXVYwXMyF5CaniccndLi4fGivSCuYs3R",
+      "amountLamports": "790",
+      "signature": "zTmqKYMbp1BeAuFouh8hSqf13QxUj5SqohxvpESKhUm1u6iNHdrqo482dZSHayn9ETUHT1anGAkKEovkym9RhPf",
+      "slot": 530824079,
+      "blockTime": 1796733275,
+      "finalized": true,
+      "balanceDeltaVerified": true,
+      "actualReceivedLamports": "790",
+      "recipientRentLamports": "0",
+      "paymentAccount": "35GViQ2H2RgpfFiyfPdDn6HVNab5eNb8msfrmu8cJt7a",
+      "cycleId": "faa9d56f874a4adcd0e68c450d48737f9f2629346b07c55f3c5ec035d5ffb5cd"
+    }
+  ],
+  "totals": {
+    "fundedLamports": "11852",
+    "paidLamports": "7902",
+    "retainedInCommunityVaultLamports": "3950",
+    "recipientCount": 4,
+    "paidPlusRetainedEqualsFunded": true
+  },
+  "referralFullFeeScoring": {
+    "basis": "Each of the three ancestors receives the full eligible fee score, without referral commission weighting.",
+    "collectionScoreUsdMicros": "17636",
+    "appTradeFeeScoreUsdMicros": "595",
+    "eachAncestorScoreUsdMicros": "18231",
+    "ancestors": [
+      "7ngaVZdeipr6uZy2inh267PjZLLYFuAfsPoTRZixjJMk",
+      "9wFEV3bLscLqvXVYwXMyF5CaniccndLi4fGivSCuYs3R",
+      "4yRRW1ikd1JaSzZFCngnx2ChuUHu1FRdRCTS6m5NN42v"
+    ]
+  },
+  "originalJournal": [
+    {
+      "signature": "4PAGTTH46mPXM1njRKmA4CLuN6RAmbsDXpFNcP5WJWLHKujKGMuqK2oL8BGETNFHwbeiMaAj77XhHDgheNXiwurd",
+      "status": "finalized",
+      "finalizedSlot": 530823996
+    },
+    {
+      "signature": "zTmqKYMbp1BeAuFouh8hSqf13QxUj5SqohxvpESKhUm1u6iNHdrqo482dZSHayn9ETUHT1anGAkKEovkym9RhPf",
+      "status": "finalized",
+      "finalizedSlot": 530824079
+    }
+  ],
+  "nativeCosts": {
+    "fundingTransferFeeLamports": "5000",
+    "fundingTransferRentLamports": "0",
+    "payoutTransactions": [
+      {
+        "signature": "zTmqKYMbp1BeAuFouh8hSqf13QxUj5SqohxvpESKhUm1u6iNHdrqo482dZSHayn9ETUHT1anGAkKEovkym9RhPf",
+        "slot": 530824079,
+        "feeLamports": "5000",
+        "feePayer": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y"
+      }
+    ],
+    "firstJournalTransactionCost": null,
+    "firstJournalTransactionCostNote": "The input evidence records its finalized signature and slot, but does not include its native fee or rent debit. Payout transaction fee is counted once for the four recipients."
+  },
+  "apply": {
+    "transactionsSigned": 2,
+    "transactionsSubmitted": 2,
+    "authorityBudget": {
+      "maximumCostLamports": "5000000",
+      "minimumAuthorityLamports": "3000000000",
+      "maximumFeeLamports": "50000"
+    }
+  },
+  "replay": {
+    "scope": "real-paid-daily-bonus-signer-denied-replay",
+    "status": "verified",
+    "counters": {
+      "signing": 0,
+      "broadcast": 0,
+      "freshBlockhash": 0
+    },
+    "originalJournalSignatures": [
+      "4PAGTTH46mPXM1njRKmA4CLuN6RAmbsDXpFNcP5WJWLHKujKGMuqK2oL8BGETNFHwbeiMaAj77XhHDgheNXiwurd",
+      "zTmqKYMbp1BeAuFouh8hSqf13QxUj5SqohxvpESKhUm1u6iNHdrqo482dZSHayn9ETUHT1anGAkKEovkym9RhPf"
+    ],
+    "immutableAssignmentAndWireSet": true
+  },
+  "limits": [
+    "This is the genuine 300-second QA Daily Bonus cohort named by day, not a full calendar-day campaign.",
+    "This evidence covers Daily Bonus payments and replay only; it does not establish archived community-airdrop acceptance or owner browser journeys."
+  ]
+}
