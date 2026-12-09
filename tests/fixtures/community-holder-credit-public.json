@@ -1,0 +1,669 @@
+{
+  "bundle": {
+    "version": 1,
+    "scope": "production-holder-credit",
+    "cluster": "devnet",
+    "programId": "9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf",
+    "approvedHash": "1210b68e76dc6c4fdf27918ac34439613a72a66ab2c6d14ed11c6351fcd9eddf",
+    "authority": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+    "mint": "BkLnJSsxPGhmbuXhKwtqhQ1C9Chwcp3Abe6hanRgWjuB",
+    "wallet": "HZdygnYG7QzGnUsWB9oJSQzGVLDknzf8hvc4f5ELTQbV",
+    "credits": [
+      {
+        "signature": "4CgRaxZ7EiKHN5otFP5mvAaT9QLJvmLVBU6Uk9nXvUrnB1EygJRhqovTHGY96JQe5h8X14AnDvyGZ29h4jUUn17U",
+        "slot": 530831361,
+        "amountLamports": "14340",
+        "scheduleId": "BkLnJSsxPGhmbuXhKwtqhQ1C9Chwcp3Abe6hanRgWjuB:1796731200:holder:SOL",
+        "cycle": "Ddv2RHVpAhyyrkNfAAmECnbjTkV5KNfpALJgjwX3Beed"
+      }
+    ],
+    "state": {
+      "launches": {
+        "BkLnJSsxPGhmbuXhKwtqhQ1C9Chwcp3Abe6hanRgWjuB": {
+          "id": "launch_1796459970078_1a196d777073d032",
+          "uri": "https://funded.vip/m/BkLnJSsxPGhmbuXhKwtqhQ1C9Chwcp3Abe6hanRgWjuB",
+          "mint": "BkLnJSsxPGhmbuXhKwtqhQ1C9Chwcp3Abe6hanRgWjuB",
+          "name": "E2E backlog 5vlcw",
+          "slot": 529686276,
+          "chain": "solana",
+          "source": "pump-onchain-create-event",
+          "symbol": "E5VLCW",
+          "cluster": "devnet",
+          "creator": "C1oUV9DLMB7GtwqpLzjcaxxTM6ucYMWkbt6odhTiixjH",
+          "discord": "",
+          "twitter": "",
+          "website": "",
+          "xUserId": "2076871542202638336",
+          "feePayer": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+          "imageUri": "https://funded.vip/default.svg",
+          "solClaim": {
+            "mode": "x-handle-sol-claim",
+            "safety": {
+              "idempotencyKey": "claim-signature-and-obligation-id",
+              "noPrivateKeysInBrowser": true
+            },
+            "source": "funded-app-pump-fee-router-claim",
+            "recipient": "@JohnTrand83",
+            "payoutRail": {
+              "type": "solana",
+              "asset": "SOL",
+              "status": "claimable-after-x-identity-verification"
+            },
+            "feeRouterAddress": "C1oUV9DLMB7GtwqpLzjcaxxTM6ucYMWkbt6odhTiixjH",
+            "forwardingStatus": "awaiting-mint-verified-collection",
+            "claimRequirements": [
+              "x-handle-attestation",
+              "wallet-signature",
+              "one-time-claim-token"
+            ],
+            "sharePercentOfCreatorFees": 30
+          },
+          "telegram": "",
+          "blockTime": 1796459964,
+          "signature": "4HmiQWjq5h897R6Jxkz1s73UcKbeWvP5M17wBHXavgXVxoKMBuorHG76fZz9GkKmirfFAVsP3KAMKS9A3P8zeAxK",
+          "updatedAt": "2026-12-05T08:39:30.079Z",
+          "description": "Devnet e2e fixture. No value.",
+          "genesisHash": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+          "metadataUri": "https://funded.vip/m/BkLnJSsxPGhmbuXhKwtqhQ1C9Chwcp3Abe6hanRgWjuB",
+          "pumpFeeRoute": {
+            "scope": "per-mint-v3",
+            "router": "C1oUV9DLMB7GtwqpLzjcaxxTM6ucYMWkbt6odhTiixjH",
+            "percent": 100,
+            "verified": true,
+            "programId": "9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf",
+            "transaction": "4HmiQWjq5h897R6Jxkz1s73UcKbeWvP5M17wBHXavgXVxoKMBuorHG76fZz9GkKmirfFAVsP3KAMKS9A3P8zeAxK",
+            "protocolSplit": {
+              "agencyPercent": 10,
+              "buybackPercent": 25,
+              "communityPercent": 20,
+              "operationsPercent": 40,
+              "referralLevelPercents": [
+                3,
+                1.25,
+                0.75
+              ]
+            },
+            "initialAuthority": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y"
+          },
+          "tokenProgram": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+          "creatorWallet": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+          "feeDistribution": {
+            "immutable": true,
+            "settlement": {
+              "source": "creator-fees-actually-claimed-by-funded-app-router",
+              "failureRule": "retain-pending-obligation-never-reallocate",
+              "accountingRule": "create-all-obligations-before-any-payout",
+              "idempotencyKey": "pump-fee-claim-transaction-signature"
+            },
+            "fixedFunded": {
+              "status": "policy-defined-settlement-requires-verified-receipts",
+              "percent": 20,
+              "operations": {
+                "percentOfFundedRevenue": 40,
+                "effectivePercentOfCreatorFees": 8
+              },
+              "appReferral": {
+                "basis": "funded-app-revenue-from-invited-guest-creators",
+                "levels": [
+                  {
+                    "level": 1,
+                    "relationship": "direct-inviter",
+                    "percentOfFundedRevenue": 3,
+                    "effectivePercentOfCreatorFees": 0.6
+                  },
+                  {
+                    "level": 2,
+                    "relationship": "inviter-upline",
+                    "percentOfFundedRevenue": 1.25,
+                    "effectivePercentOfCreatorFees": 0.25
+                  },
+                  {
+                    "level": 3,
+                    "relationship": "second-upline",
+                    "percentOfFundedRevenue": 0.75,
+                    "effectivePercentOfCreatorFees": 0.15
+                  }
+                ],
+                "maxDepth": 3,
+                "safeguards": [
+                  "reject-self-referral",
+                  "reject-repeated-account-in-chain",
+                  "lock-upline-after-first-qualified-event"
+                ],
+                "attribution": "account-level-first-touch",
+                "qualification": "collected-revenue-only-no-recruitment-bounty",
+                "uplineResolution": "server-referral-graph-at-first-qualified-event",
+                "percentOfFundedRevenue": 5,
+                "unattributedDestination": "community-growth-reserve",
+                "effectivePercentOfCreatorFees": 1
+              },
+              "fundedBuyback": {
+                "vault": "dedicated-buyback-pda",
+                "action": "buyback-and-burn",
+                "burnInstruction": "BurnChecked",
+                "allocationTiming": "when-creator-fees-are-actually-claimed",
+                "failedExecutionRule": "keep-pending-never-reroute",
+                "percentOfFundedRevenue": 25,
+                "effectivePercentOfCreatorFees": 5
+              },
+              "marketingAgency": {
+                "status": "policy-not-execution-proof",
+                "budgetRule": "equal-selected-agents; retain unselected budget",
+                "destination": "dedicated-v3-agency-vault",
+                "percentOfFundedRevenue": 10,
+                "effectivePercentOfCreatorFees": 2
+              },
+              "communityRewards": {
+                "use": "daily-top-three-bonuses",
+                "dailyBonus": {
+                  "metrics": {
+                    "traders": "finalized-trading-volume-lamports",
+                    "creators": "collected-creator-fee-lamports",
+                    "referrals": "direct-referred-collected-fee-lamports"
+                  },
+                  "version": 1,
+                  "tieBreak": "wallet-address-ascending",
+                  "timezone": "UTC",
+                  "categories": [
+                    "creators",
+                    "referrals",
+                    "traders"
+                  ],
+                  "rankPercents": [
+                    50,
+                    30,
+                    20
+                  ],
+                  "unfilledRank": "retain-in-community-vault",
+                  "periodSeconds": 86400,
+                  "categoryWeights": [
+                    1,
+                    1,
+                    1
+                  ],
+                  "traderEligibility": "direct-signers-v1"
+                },
+                "payoutMode": "verified-daily-snapshot-and-funded-reward-cycle",
+                "destination": "community-program-reserve",
+                "percentOfFundedRevenue": 20,
+                "effectivePercentOfCreatorFees": 4
+              }
+            },
+            "creatorDirected": {
+              "shares": {
+                "solClaimPercent": 30,
+                "creatorWalletPercent": 20,
+                "holderAirdropPercent": 30
+              },
+              "status": "policy-defined-settlement-requires-verified-receipts",
+              "percent": 80,
+              "recipients": {
+                "xAccount": "@JohnTrand83",
+                "xPayoutMode": null,
+                "solClaimMode": "x-handle-wallet-verification",
+                "creatorWallet": "connected-creator-wallet",
+                "holderAirdrop": "holder-rewards-vault"
+              }
+            },
+            "pumpCreatorFeeRoute": {
+              "setup": "pump-create-v2-creator-is-router-pda",
+              "percent": 100,
+              "shareBps": 10000,
+              "userRole": "payer-not-creator-fee-authority",
+              "recipient": "funded-app-fee-router-pda",
+              "authorityRule": "creator-wallet-never-receives-pump-fee-authority",
+              "routerAddress": "C1oUV9DLMB7GtwqpLzjcaxxTM6ucYMWkbt6odhTiixjH",
+              "activationGate": "bonding-curve-creator-equals-verified-router-pda"
+            }
+          },
+          "marketingAgency": {
+            "version": "marketing-agency-v1",
+            "configRevision": "4",
+            "selectedAgents": [
+              "buyback-100k",
+              "buyback-300k"
+            ]
+          },
+          "onchainVerified": true,
+          "policySignature": "4FfhtXh323fALt51U3odAYh2L1NB6babW9juqdArRnjqfAsVSwgK71x1wKc8x4ngCoNPMKNVTsj5fFsWth9Ju3ca",
+          "policyStatement": "funded.app launch policy v1\n{\"mint\":\"BkLnJSsxPGhmbuXhKwtqhQ1C9Chwcp3Abe6hanRgWjuB\",\"creatorWallet\":\"8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk\",\"cluster\":\"devnet\",\"transaction\":\"4HmiQWjq5h897R6Jxkz1s73UcKbeWvP5M17wBHXavgXVxoKMBuorHG76fZz9GkKmirfFAVsP3KAMKS9A3P8zeAxK\",\"feeRouter\":\"C1oUV9DLMB7GtwqpLzjcaxxTM6ucYMWkbt6odhTiixjH\",\"feeRouterScope\":\"per-mint-v3\",\"feeRouterProgramId\":\"9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf\",\"feeRouterInitialAuthority\":\"7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y\",\"protocolSplit\":{\"operationsPercent\":40,\"referralLevelPercents\":[3,1.25,0.75],\"communityPercent\":20,\"buybackPercent\":25,\"agencyPercent\":10},\"marketingAgency\":{\"version\":\"marketing-agency-v1\",\"configRevision\":\"4\",\"selectedAgents\":[\"buyback-100k\",\"buyback-300k\"]},\"communityAllocation\":3,\"creatorWalletPercent\":20,\"holderAirdropPercent\":30,\"solClaimPercent\":30,\"xRecipient\":\"@JohnTrand83\",\"xUserId\":\"2076871542202638336\",\"launchServiceFee\":{\"quoteId\":\"launch_service_1796459962116_c75d8c1f51fe880d\",\"policyHash\":\"0a546be836486938ac1b150869b47308992ef3aea243cc1c884c0ad1ab2364a5\",\"amountLamports\":\"20000000\",\"recipient\":\"CmhmRtKYExJC76R5nsPV9ovPYacoEQFEL7VhaKRZmLy2\"}}",
+          "communityAirdrop": {
+            "claim": {
+              "status": "requires-migration-snapshot-and-published-claims",
+              "mechanism": "merkle-proof-from-funded-community-vault",
+              "windowDays": 30,
+              "expiredFunds": "app-owner-reward-authority-wallet",
+              "doubleClaimProtection": "recipient-payment-pda"
+            },
+            "model": "community-allocation-funded-at-launch",
+            "reserve": {
+              "vault": "5Sc4HP5EWm2P6bCZdtzNsxgRgj8RvxJDBoHmq2H3FeTX",
+              "status": "funded",
+              "custody": "reward-vault-pda",
+              "funding": "atomic-pump-create-buy-transfer",
+              "signature": "4HmiQWjq5h897R6Jxkz1s73UcKbeWvP5M17wBHXavgXVxoKMBuorHG76fZz9GkKmirfFAVsP3KAMKS9A3P8zeAxK",
+              "purchasePrice": null,
+              "creatorCanWithdraw": false
+            },
+            "snapshot": {
+              "status": "pending-migration",
+              "trigger": "launch-migration"
+            },
+            "safeguards": {
+              "publicReceipts": true,
+              "sybilScreening": "not-implemented",
+              "minimumHoldingPeriodDays": 0,
+              "maxWalletAllocationPercent": null
+            },
+            "eligibility": {
+              "rule": "holder-balance-at-migration-snapshot",
+              "asset": "$RICH",
+              "distribution": "pro-rata"
+            },
+            "reservedTokens": 30000000,
+            "allocationPercent": 3,
+            "productionRequirements": [
+              "migration-time-holder-snapshot",
+              "claim-proof-publisher",
+              "verified-app-owner-reward-authority"
+            ]
+          },
+          "communityReserve": {
+            "vault": "5Sc4HP5EWm2P6bCZdtzNsxgRgj8RvxJDBoHmq2H3FeTX",
+            "verified": true,
+            "fundedTokens": "30000000",
+            "tokenAccount": "HZ4TLjNziLveM8KfNL44GG1LNXwn55pWSsK4h3gzpzoF",
+            "fundingSignature": "4HmiQWjq5h897R6Jxkz1s73UcKbeWvP5M17wBHXavgXVxoKMBuorHG76fZz9GkKmirfFAVsP3KAMKS9A3P8zeAxK",
+            "atomicWithPumpLaunch": true
+          },
+          "createdTimestamp": 1796459963,
+          "launchProtection": {
+            "version": 2,
+            "launchedAt": "2026-12-05T08:39:24.000Z",
+            "enforcement": "funded-platform-authority",
+            "creatorFeeUnlockAt": null,
+            "symbolBlockedUntil": "2026-12-05T20:39:24.000Z"
+          },
+          "launchServiceFee": {
+            "slot": 529686276,
+            "cluster": "devnet",
+            "quoteId": "launch_service_1796459962116_c75d8c1f51fe880d",
+            "category": "launch-service-fee",
+            "finalized": true,
+            "recipient": "CmhmRtKYExJC76R5nsPV9ovPYacoEQFEL7VhaKRZmLy2",
+            "signature": "4HmiQWjq5h897R6Jxkz1s73UcKbeWvP5M17wBHXavgXVxoKMBuorHG76fZz9GkKmirfFAVsP3KAMKS9A3P8zeAxK",
+            "policyHash": "0a546be836486938ac1b150869b47308992ef3aea243cc1c884c0ad1ab2364a5",
+            "genesisHash": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+            "amountLamports": "20000000",
+            "balanceDeltaVerified": true
+          },
+          "onchainVerifiedAt": "2026-12-05T08:39:25.640Z",
+          "developerTokenLock": {
+            "amount": "0",
+            "status": "not-selected",
+            "version": 1,
+            "verified": true,
+            "lockSeconds": 43200
+          },
+          "communityAllocation": 3
+        }
+      },
+      "v3HolderRewardFunding": {
+        "411EVK8YiEfKmbEKTJiQEcF4MJN28paEQmDjiRJ6dvGcMzc5RSpcQPPGmE4KdT8rcDJbBjv9wJmCkXnG3tWaiqNk": {
+          "mint": "BkLnJSsxPGhmbuXhKwtqhQ1C9Chwcp3Abe6hanRgWjuB",
+          "slot": 530827087,
+          "vault": "4eVL7gKJio9FavdL6VTSV24yJQDfXA3Vd4HP5Z9VU66c",
+          "amount": "312838",
+          "status": "finalized",
+          "cluster": "devnet",
+          "approval": null,
+          "category": 0,
+          "feePayer": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+          "blockTime": 1796733996,
+          "programId": "9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf",
+          "recipient": "5Sc4HP5EWm2P6bCZdtzNsxgRgj8RvxJDBoHmq2H3FeTX",
+          "signature": "5xDcgiwoqaJ8c1ZAvL1SaWJ5zd8KyP7nCwbWugLTpp6jEkrsYRCpbPF7XVgeTk2vhzKiPxXQxTipitABs1zHT2rS",
+          "withdrawal": "GykNFXRx738QwJ2mUsgoN7DE4nvCEgLLhcsHhNpt2zdS",
+          "beneficiary": 1,
+          "feeLamports": 5000,
+          "finalizedAt": "2026-12-08T12:46:42.688Z",
+          "genesisHash": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+          "holderAmount": "312838",
+          "authorization": "immutable-mint-automation",
+          "protectedPolicy": true,
+          "collectionSignature": "411EVK8YiEfKmbEKTJiQEcF4MJN28paEQmDjiRJ6dvGcMzc5RSpcQPPGmE4KdT8rcDJbBjv9wJmCkXnG3tWaiqNk",
+          "balanceDeltaVerified": true
+        }
+      },
+      "collections": {
+        "411EVK8YiEfKmbEKTJiQEcF4MJN28paEQmDjiRJ6dvGcMzc5RSpcQPPGmE4KdT8rcDJbBjv9wJmCkXnG3tWaiqNk": {
+          "id": "411EVK8YiEfKmbEKTJiQEcF4MJN28paEQmDjiRJ6dvGcMzc5RSpcQPPGmE4KdT8rcDJbBjv9wJmCkXnG3tWaiqNk",
+          "mint": "BkLnJSsxPGhmbuXhKwtqhQ1C9Chwcp3Abe6hanRgWjuB",
+          "slot": 530825939,
+          "scope": "per-mint-v3",
+          "router": "C1oUV9DLMB7GtwqpLzjcaxxTM6ucYMWkbt6odhTiixjH",
+          "status": "collected",
+          "claimId": "8eb0eb8a8d33892a0846fb04f4af0b33b5d77bfa6383931a3f4ff75bbc8636e5",
+          "cluster": "devnet",
+          "programId": "9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf",
+          "signature": "411EVK8YiEfKmbEKTJiQEcF4MJN28paEQmDjiRJ6dvGcMzc5RSpcQPPGmE4KdT8rcDJbBjv9wJmCkXnG3tWaiqNk",
+          "recordedAt": "2026-12-08T12:42:13.385Z",
+          "attribution": "mint-verified",
+          "reconciledAt": "2026-12-08T12:43:09.671Z",
+          "afterLamports": 1645347,
+          "requestedMint": "BkLnJSsxPGhmbuXhKwtqhQ1C9Chwcp3Abe6hanRgWjuB",
+          "beforeLamports": 602554,
+          "onchainVerified": true,
+          "collectedLamports": 1042793
+        }
+      },
+      "v3Settlements": {
+        "411EVK8YiEfKmbEKTJiQEcF4MJN28paEQmDjiRJ6dvGcMzc5RSpcQPPGmE4KdT8rcDJbBjv9wJmCkXnG3tWaiqNk": {
+          "mint": "BkLnJSsxPGhmbuXhKwtqhQ1C9Chwcp3Abe6hanRgWjuB",
+          "slot": 530826235,
+          "claim": "5neyVE8sd8xan7nWy7Z6wEhQguGwis9nbCh1bnUunsR6",
+          "policy": "5n8Nrk17TV2hZb1yaWJ9qiCEBMB5Y6bDF5gbVMGkkX44",
+          "router": "C1oUV9DLMB7GtwqpLzjcaxxTM6ucYMWkbt6odhTiixjH",
+          "status": "finalized",
+          "claimId": "8eb0eb8a8d33892a0846fb04f4af0b33b5d77bfa6383931a3f4ff75bbc8636e5",
+          "cluster": "devnet",
+          "position": {
+            "settledAfterLamports": "2550166",
+            "policySettledLamports": "2550166",
+            "settledBeforeLamports": "1507373",
+            "creatorPoolAfterLamports": "2040132",
+            "creatorPoolBeforeLamports": "1205898"
+          },
+          "blockTime": 1796733793,
+          "programId": "9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf",
+          "signature": "3Lu1o26BpDaGuQVQiUpecmepX6pywu6pRAcUmgpLfQtocmX4a5Mbyi1Lw1pSqP7Ws5wXktdkcLpLYY4sEboWVpeY",
+          "finalizedAt": "2026-12-08T12:43:28.611Z",
+          "genesisHash": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+          "approvedHash": "1210b68e76dc6c4fdf27918ac34439613a72a66ab2c6d14ed11c6351fcd9eddf",
+          "authorization": "authority-fixed-policy",
+          "allocationPlan": {
+            "mint": "BkLnJSsxPGhmbuXhKwtqhQ1C9Chwcp3Abe6hanRgWjuB",
+            "agency": {
+              "status": "allocated-not-executed",
+              "amountLamports": "20856"
+            },
+            "status": "allocated-not-funded",
+            "protocol": {
+              "buybackLamports": "52140",
+              "referralLamports": [
+                "6256",
+                "2607",
+                "1564"
+              ],
+              "communityLamports": "41712",
+              "operationsLamports": "83424"
+            },
+            "programId": "9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf",
+            "grossLamports": "1042793",
+            "creatorDirected": {
+              "xHandle": "@JohnTrand83",
+              "xUserId": "2076871542202638336",
+              "xLamports": "312838",
+              "holderLamports": "312838",
+              "walletLamports": "208559"
+            },
+            "allocationVersion": 2,
+            "creatorPoolLamports": "834234",
+            "settlementSignature": "3Lu1o26BpDaGuQVQiUpecmepX6pywu6pRAcUmgpLfQtocmX4a5Mbyi1Lw1pSqP7Ws5wXktdkcLpLYY4sEboWVpeY",
+            "creatorPoolAfterLamports": "2040132",
+            "creatorPoolBeforeLamports": "1205898",
+            "sourceCollectionSignature": "411EVK8YiEfKmbEKTJiQEcF4MJN28paEQmDjiRJ6dvGcMzc5RSpcQPPGmE4KdT8rcDJbBjv9wJmCkXnG3tWaiqNk"
+          },
+          "referralUpline": [
+            "7ngaVZdeipr6uZy2inh267PjZLLYFuAfsPoTRZixjJMk",
+            "9wFEV3bLscLqvXVYwXMyF5CaniccndLi4fGivSCuYs3R",
+            "4yRRW1ikd1JaSzZFCngnx2ChuUHu1FRdRCTS6m5NN42v"
+          ],
+          "allocationModel": "carry",
+          "categoryLamports": [
+            "834234",
+            "83424",
+            "6256",
+            "2607",
+            "1564",
+            "41712",
+            "52140",
+            "20856"
+          ],
+          "expectedLamports": "1042793",
+          "collectionSignature": "411EVK8YiEfKmbEKTJiQEcF4MJN28paEQmDjiRJ6dvGcMzc5RSpcQPPGmE4KdT8rcDJbBjv9wJmCkXnG3tWaiqNk",
+          "settlementSignature": "3Lu1o26BpDaGuQVQiUpecmepX6pywu6pRAcUmgpLfQtocmX4a5Mbyi1Lw1pSqP7Ws5wXktdkcLpLYY4sEboWVpeY"
+        }
+      }
+    },
+    "ledger": {
+      "schedules": {
+        "BkLnJSsxPGhmbuXhKwtqhQ1C9Chwcp3Abe6hanRgWjuB:1796731200:holder:SOL": {
+          "id": "BkLnJSsxPGhmbuXhKwtqhQ1C9Chwcp3Abe6hanRgWjuB:1796731200:holder:SOL",
+          "mint": "BkLnJSsxPGhmbuXhKwtqhQ1C9Chwcp3Abe6hanRgWjuB",
+          "kind": "holder",
+          "asset": "SOL",
+          "status": "paid",
+          "receiptMode": "bitmap",
+          "periodStart": 1796731200,
+          "cutoffAt": 1796734800,
+          "payoutAt": 1796734800,
+          "cycle": "Ddv2RHVpAhyyrkNfAAmECnbjTkV5KNfpALJgjwX3Beed",
+          "poolIds": [
+            "v3:411EVK8YiEfKmbEKTJiQEcF4MJN28paEQmDjiRJ6dvGcMzc5RSpcQPPGmE4KdT8rcDJbBjv9wJmCkXnG3tWaiqNk"
+          ],
+          "remainderAmount": "2",
+          "manifest": {
+            "version": 1,
+            "cycleId": "02e0c0503f1e1574d9cad5044825b9effccc37ec98d59059503834991b4ce6c0",
+            "asset": "SOL",
+            "root": "9d825ace2cd38d11175648772f4145057387e5fbcab7427e81e2986fa07393dc",
+            "totalAmount": "312836",
+            "leaves": [
+              {
+                "index": 0,
+                "recipient": "2actLkm7XNzh9d5cEt4VqkbA8Hgmdj6sfsMM8KexKZrP",
+                "amount": "82249",
+                "hash": "42d659f72be7257f69ef7e7d71b6facfe510b455d587cd206e6e9d9d0f7b2aac",
+                "proof": [
+                  "dc946c76e21a793b2a383d188b46c6f85b4fe4a41aa0343326277c9f7dee1bac",
+                  "664b3bbf3d1e56eaad120eec970ec808eb304ff32a92e99167e3529dbcfe0e6b",
+                  "d893bae73ad7b1ebe648c286a2ed60390aaa7683b2d9b69ed617b466311fc16c"
+                ]
+              },
+              {
+                "index": 1,
+                "recipient": "7ngaVZdeipr6uZy2inh267PjZLLYFuAfsPoTRZixjJMk",
+                "amount": "76358",
+                "hash": "dc946c76e21a793b2a383d188b46c6f85b4fe4a41aa0343326277c9f7dee1bac",
+                "proof": [
+                  "42d659f72be7257f69ef7e7d71b6facfe510b455d587cd206e6e9d9d0f7b2aac",
+                  "664b3bbf3d1e56eaad120eec970ec808eb304ff32a92e99167e3529dbcfe0e6b",
+                  "d893bae73ad7b1ebe648c286a2ed60390aaa7683b2d9b69ed617b466311fc16c"
+                ]
+              },
+              {
+                "index": 2,
+                "recipient": "BgWBgNSFTQDreBwTHrWdmjNkkiZfA9QgDHrWwnZvJFWz",
+                "amount": "2395",
+                "hash": "b45ac47207f1ec917c02571fa411acfe3180f3c5d8f8132294a88bc03140e538",
+                "proof": [
+                  "5bc9a5a32b51ed7ab5fdbca9fd44964b47a557afb7be652b3f4f9bb7ea07ad9f",
+                  "4c5f4325fc78f04f66c68427c227ae52ba99bcdbe8b26cf0a239f9f77c4b0355",
+                  "d893bae73ad7b1ebe648c286a2ed60390aaa7683b2d9b69ed617b466311fc16c"
+                ]
+              },
+              {
+                "index": 3,
+                "recipient": "Gv3uSJu2Ki7eqC6V4H1Fc31MMXLih6TJR19a5sydPfr7",
+                "amount": "137494",
+                "hash": "5bc9a5a32b51ed7ab5fdbca9fd44964b47a557afb7be652b3f4f9bb7ea07ad9f",
+                "proof": [
+                  "b45ac47207f1ec917c02571fa411acfe3180f3c5d8f8132294a88bc03140e538",
+                  "4c5f4325fc78f04f66c68427c227ae52ba99bcdbe8b26cf0a239f9f77c4b0355",
+                  "d893bae73ad7b1ebe648c286a2ed60390aaa7683b2d9b69ed617b466311fc16c"
+                ]
+              },
+              {
+                "index": 4,
+                "recipient": "HZdygnYG7QzGnUsWB9oJSQzGVLDknzf8hvc4f5ELTQbV",
+                "amount": "14340",
+                "hash": "d893bae73ad7b1ebe648c286a2ed60390aaa7683b2d9b69ed617b466311fc16c",
+                "proof": [
+                  "b8f30a3f2238ee30359483950aceb12d250bd8c71cbe71503fc67c3ee5cce899"
+                ]
+              }
+            ]
+          },
+          "payments": {
+            "HZdygnYG7QzGnUsWB9oJSQzGVLDknzf8hvc4f5ELTQbV": {
+              "status": "paid",
+              "bitmap": true,
+              "amount": "14340",
+              "amountReceived": "14340",
+              "index": 4,
+              "signature": "4CgRaxZ7EiKHN5otFP5mvAaT9QLJvmLVBU6Uk9nXvUrnB1EygJRhqovTHGY96JQe5h8X14AnDvyGZ29h4jUUn17U",
+              "payment": "Ddv2RHVpAhyyrkNfAAmECnbjTkV5KNfpALJgjwX3Beed",
+              "finalized": true,
+              "balanceDeltaVerified": true,
+              "payoutTransactionVerified": true,
+              "batch": {
+                "recipients": 1,
+                "feeLamports": "5000",
+                "slot": 530831361
+              },
+              "paidAt": "2026-12-08T13:04:03.903Z"
+            }
+          }
+        }
+      },
+      "rewardPools": {
+        "v3:411EVK8YiEfKmbEKTJiQEcF4MJN28paEQmDjiRJ6dvGcMzc5RSpcQPPGmE4KdT8rcDJbBjv9wJmCkXnG3tWaiqNk": {
+          "id": "v3:411EVK8YiEfKmbEKTJiQEcF4MJN28paEQmDjiRJ6dvGcMzc5RSpcQPPGmE4KdT8rcDJbBjv9wJmCkXnG3tWaiqNk",
+          "mint": "BkLnJSsxPGhmbuXhKwtqhQ1C9Chwcp3Abe6hanRgWjuB",
+          "kind": "holder",
+          "asset": "SOL",
+          "amount": "312838",
+          "fundedAt": 1796734002,
+          "fundingSignature": "5xDcgiwoqaJ8c1ZAvL1SaWJ5zd8KyP7nCwbWugLTpp6jEkrsYRCpbPF7XVgeTk2vhzKiPxXQxTipitABs1zHT2rS",
+          "balanceDeltaVerified": true,
+          "status": "assigned",
+          "scheduleId": "BkLnJSsxPGhmbuXhKwtqhQ1C9Chwcp3Abe6hanRgWjuB:1796731200:holder:SOL"
+        }
+      }
+    }
+  },
+  "receipt": {
+    "blockTime": 1796735022,
+    "meta": {
+      "computeUnitsConsumed": 20164,
+      "costUnits": 22711,
+      "err": null,
+      "fee": 5000,
+      "innerInstructions": [],
+      "loadedAddresses": {
+        "readonly": [],
+        "writable": []
+      },
+      "logMessages": [
+        "Program ComputeBudget111111111111111111111111111111 invoke [1]",
+        "Program ComputeBudget111111111111111111111111111111 success",
+        "Program 9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf invoke [1]",
+        "Program log: Instruction: PayoutBitmapSol",
+        "Program data: hKC+ddexE1+7wRtw4/wQtlbnJYHYm/bTDWLPE8GpuP8kUL3sWP+GqvYXYxrU+8aynpwqTKRX+Nz/47cZTJ/YH4NeNJHs9cxsAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEOAAAAAAAAAQ4AAAAAAAABAAAAA==",
+        "Program 9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf consumed 20014 of 23039 compute units",
+        "Program 9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf success"
+      ],
+      "postBalances": [
+        7803552228,
+        804439,
+        538175,
+        790525,
+        40967163,
+        1,
+        833120,
+        1
+      ],
+      "postTokenBalances": [],
+      "preBalances": [
+        7803557228,
+        818779,
+        538175,
+        790525,
+        40952823,
+        1,
+        833120,
+        1
+      ],
+      "preTokenBalances": [],
+      "rewards": [],
+      "status": {
+        "Ok": null
+      }
+    },
+    "slot": 530831361,
+    "transaction": {
+      "message": {
+        "header": {
+          "numReadonlySignedAccounts": 0,
+          "numReadonlyUnsignedAccounts": 3,
+          "numRequiredSignatures": 1
+        },
+        "accountKeys": [
+          "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+          "5Sc4HP5EWm2P6bCZdtzNsxgRgj8RvxJDBoHmq2H3FeTX",
+          "AqKNbpGZ9g2chi4wmonesaEwzC5yyPzkZ9RPFyScaFo5",
+          "Ddv2RHVpAhyyrkNfAAmECnbjTkV5KNfpALJgjwX3Beed",
+          "HZdygnYG7QzGnUsWB9oJSQzGVLDknzf8hvc4f5ELTQbV",
+          "11111111111111111111111111111111",
+          "9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf",
+          "ComputeBudget111111111111111111111111111111"
+        ],
+        "recentBlockhash": "5mgWEewEccutF3n9erbhx41iunudiVPFpB426h4To9h6",
+        "instructions": [
+          {
+            "accounts": [],
+            "data": "HuV3cj",
+            "programIdIndex": 7,
+            "stackHeight": 1
+          },
+          {
+            "accounts": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "data": "4rNiMkeJYET9bYZb3CvkivjTEStbgscevryAeoasTLEn7AgKTKZEUDnB6JKtyrTHmEedcjgi3WPx4",
+            "programIdIndex": 6,
+            "stackHeight": 1
+          }
+        ],
+        "indexToProgramIds": {}
+      },
+      "signatures": [
+        "4CgRaxZ7EiKHN5otFP5mvAaT9QLJvmLVBU6Uk9nXvUrnB1EygJRhqovTHGY96JQe5h8X14AnDvyGZ29h4jUUn17U"
+      ]
+    },
+    "transactionIndex": 5,
+    "version": "legacy"
+  },
+  "transactionBase64": "AaAfhmFKEoVRTOhMgQKTyLKdC3GZzabxo8YqvWxZfVo/rEAeu1tmLXGUkNv9BLJJI0Qa0Bk2B+DPOQv4KSwt9Q8BAAMIYtXuzNNbwV7715zx/uNg2rPN6/DQpu0VBGVwE6ZkMV9B/egTl1c+xDdSfj8flSpIpzLG/QK8oPLg3dIKHS9gxpIZ1b4frko3f26LlPYUFtxc77sFRudVRVrmUwRVcc5gu8EbcOP8ELZW5yWB2Jv20w1izxPBqbj/JFC97Fj/hqr2F2Ma1PvGsp6cKkykV/jc/+O3GUyf2B+DXjSR7PXMbAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAejnmk1b6xHgf2/TRd242gROxhTVfBzf99kMeSyVIIyQDBkZv5SEXMv/srbpyw5vnvIzlu8X3EmssQ5s6QAAAAEbg+H7oyKSpvWboYfxP1WWjwHdQOo2mF/I5urU/YtdlAgcABQKVWgAABgYAAQIDBAU4jjYlns+wRvsEOAAAAAAAAAQAAAABAAAAuPMKPyI47jA1lIOVCs6xLSUL2MccvnFQP8Z8PuXM6Jk=",
+  "statusReceipt": {
+    "confirmationStatus": "finalized",
+    "confirmations": null,
+    "err": null,
+    "slot": 530831361,
+    "status": {
+      "Ok": null
+    }
+  },
+  "cycleAccount": {
+    "owner": "9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf",
+    "executable": false,
+    "lamports": 790525,
+    "dataBase64": "Lu19ymas3UxB/egTl1c+xDdSfj8flSpIpzLG/QK8oPLg3dIKHS9gxgLgwFA/HhV02crVBEglue/8zDfsmNWQWVA4NJkbTObAnYJazizTjREXVkh3L0FFBXOH5fvKt0J+geKYb6Bzk9wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAATGBAAAAAAABMYEAAAAAABQ/xdrAAAAAFD/F2sAAAAABQAAAP4BAQAAAB8="
+  }
+}

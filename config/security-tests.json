@@ -1384,6 +1384,40 @@
         "actual automatic payment recovery authenticates the existing legacy receipt after archive activation with zero signer hash or send calls",
         "an expired legacy opening reconciles only its retained original receipt after archive activation"
       ]
+    },
+    {
+      "path": "tests/community-close-journal.test.mjs",
+      "requiredTests": [
+        "actual expired closer reserves the shared budget and persists exact original wire and signature before its only broadcast",
+        "lost acknowledgement and unavailable proof preserve one original; signer-free restart reconciles without replacement or rebroadcast",
+        "malformed close maps and unsafe authority reserve fail closed before signing or transport",
+        "an expired unknown original close is never retired or replaced even when its blockhash cannot land",
+        "canonical source and mint corruption stop the actual closer before private signing",
+        "historical finalized closes are explicitly adopted as receipt reconciliation without invented lifetime or presign evidence",
+        "a legacy close with missing proof and an already closed account cannot request a fresh signature",
+        "two independent close callers share one atomic preparation lease and one original broadcast",
+        "the immutable per-mint cap includes other genuine pending community liabilities before signing a close",
+        "receipt mutation and frozen expiry owner or canonical remainder changes cannot be accepted or cause a replacement",
+        "a matching finalized failed original records its exact authenticated fee and keeps the same signature without replacement",
+        "canonical missing Token2022 ATA includes its immutable-owner extension in the real presign rent bound",
+        "terminal batch history skips RPC only after exact durable proof matches the immutable record; changed records reenter verification",
+        "terminal history with corrupt retained token/native evidence falls back to strict verification and never signs",
+        "an existing canonical remainder ATA costs only its actual transaction fee",
+        "a genuine legacy signed close receipt is adopted after the fact with no fabricated signing lifetime",
+        "correctly signed canonical close bytes reject any changed signer or writable header privileges",
+        "terminal receipt semantics cannot be moved to a different ordinary mint or relabeled root even after summary hashes are recomputed",
+        "normal original lifetime metadata must match both retained wire and finalized receipt; historical adoption alone may lack it",
+        "an authenticated fee-only failure before chain expiry is reconciled without relaxing successful-close expiry"
+      ]
+    },
+    {
+      "path": "tests/community-holder-credit.test.mjs",
+      "requiredTests": [
+        "only exact finalized production holder credit, paid bitmap and vault debit may explain the native difference",
+        "wrong wallet, mint, scope, amount, duplicate, failed receipt and unpaid bitmap reject",
+        "incoming credit option is explicit, unique and limited to aborted cleanup; empty archive requires reconcile",
+        "only a validated zero-action cleanup state can be archived; original state and signed journals stay untouched"
+      ]
     }
   ]
 }

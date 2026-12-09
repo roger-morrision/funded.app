@@ -46,8 +46,10 @@ async function unlandable(connection,row){
 export async function executeCommunityJournal({store,connection,key,intent,authority,prepare,prove,
   now=()=>Date.now(),leaseMs=60000,reserveLamports=String(RESERVE),reconcileOnly=false,deferFreshProof=false,expiresAt}){
   const ownerApproval=key===`community:${intent?.mint}:approve`&&intent?.action==='approve'&&intent?.kind==='snapshot-approval-v1';
-  if(!/^community:[1-9A-HJ-NP-Za-km-z]{32,44}:(open|approve|[1-9A-HJ-NP-Za-km-z]{32,44})$/.test(key)
+  const closeExecution=key===`community:${intent?.mint}:close`&&intent?.action==='close'&&intent?.kind==='community-close-v1';
+  if(!/^community:[1-9A-HJ-NP-Za-km-z]{32,44}:(open|approve|close|[1-9A-HJ-NP-Za-km-z]{32,44})$/.test(key)
     ||(key.endsWith(':approve')||intent?.action==='approve')&&!ownerApproval
+    ||(key.endsWith(':close')||intent?.action==='close'||intent?.kind==='community-close-v1')&&!closeExecution
     ||intent?.cluster!=='devnet'||!/^[a-f0-9]{64}$/.test(String(intent.approvedHash))
     ||intent.authority!==undefined&&intent.authority!==String(authority.publicKey)
     ||(!reconcileOnly&&typeof prepare!=='function')||typeof prove!=='function'||BigInt(reserveLamports)<(ownerApproval?500000000n:RESERVE))
@@ -109,6 +111,9 @@ export async function executeCommunityJournal({store,connection,key,intent,autho
       return{status:'failed-finalized',signature:row.signature,key};
     }
     if(outcome?.confirmationStatus==='finalized'||!row.signedTransaction)return pending(row);
+    // Close originals never gain a replacement lifetime or automatic replay.
+    // Missing archival proof requires the same original to be reconciled.
+    if(closeExecution)return pending(row);
     if(!(await connection.isBlockhashValid(row.blockhash,'finalized')).value){
       if(outcome||!await unlandable(connection,row))return pending(row);
       // Past lastValidBlockHeight (plus margin) with no finalized receipt the

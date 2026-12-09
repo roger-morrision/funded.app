@@ -24,7 +24,7 @@ export async function startShareVisitCleanup({ store, scheduleInterval = setInte
 }
 
 export function startCommunityClaimIndex({
-  solanaCluster, solanaRpcUrl, fundedTokenMint, automaticRewardStore,
+  solanaCluster, solanaRpcUrl, fundedTokenMint, automaticRewardStore, store,
   v3AuthorityKeypair,
   env = process.env, scheduleTimeout = setTimeout, scheduleInterval = setInterval,
   createConnection = url => new Connection(url, 'finalized'),
@@ -49,7 +49,8 @@ export function startCommunityClaimIndex({
         claims: result.payments.length, indexedAt: result.indexedAt }));
       // Return unclaimed tokens to the app owner once a drop's window ends.
       if (env.FUNDED_COMMUNITY_DROP_AUTO_CLOSE !== 'false') await closeExpired({ connection: createConnection(solanaRpcUrl),
-        ledger: automaticRewardStore, programId: env.FUNDED_V3_FEE_ROUTER_PROGRAM_ID, authority: signer, logger });
+        ledger: automaticRewardStore, store, programId: env.FUNDED_V3_FEE_ROUTER_PROGRAM_ID, authority: signer,
+        expectedProgramDataSha256:env.FUNDED_V3_PROGRAM_DATA_SHA256,cluster:solanaCluster,logger });
     } catch (error) {
       logger.error(JSON.stringify({ event: 'community_claim_index_failed', reason: String(error.message || error).slice(0, 180) }));
     } finally { indexing = false; }

@@ -13,6 +13,7 @@ import { buildCommunityClaimInstruction, supportsProgramRecipients } from '../se
 import { verifyCommunityDelivery } from '../server/community-delivery-proof.mjs';
 import { verifySnapshotApprovalAccount } from '../server/community-approval-journal.mjs';
 import { communityAddresses } from '../server/community-claim-chain.mjs';
+import { verifyCommunityClose } from '../server/community-close-proof.mjs';
 
 assert.equal(process.env.SOLANA_CLUSTER, 'devnet');
 const programId = new PublicKey(process.env.FUNDED_V3_FEE_ROUTER_PROGRAM_ID);
@@ -80,6 +81,12 @@ for (const [mint, record] of Object.entries(ledger.communityDrops || {})) {
 for (const [key, row] of executions) {
   if (row.status !== 'finalized' || row.intent?.action === 'open') continue;
   const record = ledger.communityDrops?.[row.intent?.mint];
+  if(row.intent?.action==='close'){
+    assert(record&&row.intent.kind==='community-close-v1'&&key===`community:${record.mint}:close`);
+    const proof=await verifyCommunityClose({connection,signature:row.signature,intent:row.intent,record});
+    assert(proof?.finalized&&proof.balanceDeltaVerified);
+    continue; // The typed expired remainder return is not a recipient allocation.
+  }
   if(row.intent?.action==='approve'){
     assert(record&&row.intent.kind==='snapshot-approval-v1'&&key===`community:${record.mint}:approve`);
     assert.equal(row.intent.programId,record.programId);assert.equal(row.intent.root,record.manifest.root);assert.equal(row.intent.snapshotHash,record.manifest.snapshotHash);
