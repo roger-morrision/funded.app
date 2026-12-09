@@ -1,0 +1,71 @@
+{
+  "date": "2026-12-09",
+  "scope": "Local Devnet reward acceptance engineering; production scheduler, chain and store with an offline synthetic account and finality bank",
+  "status": "local-coverage-expanded-live-certification-still-required",
+  "remoteMutations": 0,
+  "networkCallsInNewWorkloads": 0,
+  "mainnetChanges": false,
+  "schedulerAdmissionCapChanged": false,
+  "fixed": [
+    {
+      "issue": "An unresolved promise after IPC does not keep Node alive. The reward crash probe could naturally exit before the parent SIGKILL when RPC sockets no longer held the event loop.",
+      "change": "The reward crash checkpoint now waits with a referenced keepalive timer, retaining the exact confirmation boundary until forced termination.",
+      "red": "The subprocess regression using the former unresolved-promise behavior exited naturally with an unsettled top-level await instead of staying held.",
+      "green": "The child remains alive without an RPC socket and then exits with SIGKILL from its parent.",
+      "files": ["scripts/devnet-e2e/reward-worker-child.mjs", "scripts/devnet-e2e/reward-worker-runtime.mjs", "tests/devnet-reward-worker-checkpoint.test.mjs"]
+    },
+    {
+      "issue": "The offline bitmap fixture retained only the latest transaction and allocated only one bitmap byte, preventing realistic multipage and split-batch proof coverage.",
+      "change": "The fixture now retains transaction history, allocates the actual bitmap length, credits each global index once, and supplies the exact synthetic cohort liability and funds. Its input remains bounded at 1,000.",
+      "file": "tests/readiness/reward-bitmap-fixture.mjs"
+    }
+  ],
+  "newCoverage": {
+    "defaultWorkerCapacity": {
+      "assets": ["SOL", "Devnet USDC"],
+      "leavesPerAsset": 33,
+      "defaultExecutePasses": 2,
+      "paidLeavesByPass": [32, 1],
+      "signedSyntheticTransactionsPerAsset": 17,
+      "largestWireBytes": {"SOL": 850, "USDC": 1070},
+      "assertions": ["Exact wire durable before every broadcast", "Global leaf indexes and every member proof preserved", "Exact synthetic cycle distribution and reserve liability", "Third pass creates no new signature, blockhash or transfer"],
+      "file": "tests/readiness/reward-default-worker-capacity.test.mjs"
+    },
+    "forcedProcessRecovery": {
+      "assets": ["SOL", "Devnet USDC"],
+      "ledgerVersionsAtPreparedAndPaidCuts": [1, 2],
+      "cuts": ["Signed journal staged while ledger lock is held", "Durable prepared wire before transport", "Submitted payout with acknowledgement lost before confirmation polling", "Durable verified proof and payments before schedule status update"],
+      "submittedAttemptRecoveryFaults": ["Signature-status timeout", "Transaction-read timeout", "Changed transaction balance evidence", "Proof-publication failure before commit", "Committed proof-publication acknowledgement lost"],
+      "assertions": ["Actual distinct child processes killed and restarted", "Recovery uses a public-key-only deny-signer", "Zero recovery signing, broadcasts and fresh blockhashes", "Original signed wire and all included leaves remain unchanged", "Unknown or changed evidence never becomes paid", "Lost proof acknowledgement resumes from committed proof without duplicate payments", "A lock held across SIGKILL retains its owner marker and blocks automatic recovery"],
+      "files": ["tests/readiness/reward-default-worker-recovery.test.mjs", "tests/readiness/reward-default-worker-recovery-child.mjs"]
+    }
+  },
+  "verification": {
+    "platform": "win32",
+    "node": "v24.22.3",
+    "command": "node --test tests/devnet-reward-worker-checkpoint.test.mjs tests/devnet-reward-worker-probe.test.mjs tests/readiness/reward-default-worker-capacity.test.mjs tests/readiness/reward-default-worker-recovery.test.mjs tests/reward-bitmap-journal.test.mjs tests/devnet-reward-worker-bitmap.test.mjs",
+    "exitCode": 0,
+    "tests": 44,
+    "passed": 43,
+    "failed": 0,
+    "skipped": 1,
+    "skipReason": "Existing historical offline fixture test requires FUNDED_OFFLINE_USDC_SELL_CAPTURE; none of the new recovery or capacity tests was skipped.",
+    "durationMs": 34753.9377,
+    "localLog": "tmp/reward-default-worker-local-verification.log",
+    "syntaxChecksPassed": true,
+    "diffWhitespaceCheckPassed": true
+  },
+  "notCertified": [
+    "Live financial throughput or a fully admitted 1,000-recipient worker run",
+    "HTTP/background-service or Docker/container restart acceptance",
+    "Linux production-volume directory-fsync and backup/restore behavior",
+    "Program execution or consensus; synthetic finality remains synthetic",
+    "Authority rotation or every pre-/post-migration operational failure boundary"
+  ],
+  "externalAcceptancePlan": [
+    "Run the existing Devnet reward-worker probe with retained, reviewed public plan digests and its bounded budgets in a dedicated isolated ledger; use recovery-only mode for any already signed attempt.",
+    "Keep original signed journals and proof inventory across a supervised container kill/restart on the actual Devnet storage mount. Reconcile exact signatures and balance deltas before marking acceptance complete.",
+    "Investigate any surviving lock by its recorded PID/host and retain ledger, signature and filesystem evidence. Do not auto-expire the lock or prepare replacement financial transactions.",
+    "Run an approved staged workload within the existing 1,000-recipient admission cap under production CPU/memory/storage limits, recording complete-chain evidence, recovery latency and balances. A 70,000-leaf manifest or local 33-leaf synthetic run does not satisfy this requirement."
+  ]
+}

@@ -1322,7 +1322,11 @@
         "recovery environment contains RPC/database context but no authority or independent price signer credentials",
         "an original finalized proof alone never establishes an accepted-send child crash",
         "the actual child timeout stage invokes production recovery before direct proof and refuses any replacement work",
-        "command entry points refuse ambiguous modes and standalone children before any live dependency"
+        "command entry points refuse ambiguous modes and standalone children before any live dependency",
+        "buyback crash acceptance requires the observed SIGKILL signal, not only a requested kill",
+        "failed actual buyback child preserves observed counters and IPC in its durable report without network access",
+        "buyback timeout waits for in-flight accepted-boundary persistence before final report settlement",
+        "buyback controller observes a real SIGKILL only after its accepted boundary is durably saved"
       ]
     },
     {
@@ -1495,7 +1499,8 @@
         "funding requires a real new finalized deposit and protected balances including liabilities",
         "delivery latency gate uses actual variable leaf count and rejects insufficient unchanged window",
         "fresh private keys are persisted once before public identity can authorize a proposal; partial or changed identity cannot be replaced",
-        "new deposit acceptance proves its actual signed transfer, exact finalized credit and post-baseline slot"
+        "new deposit acceptance proves its actual signed transfer, exact finalized credit and post-baseline slot",
+        "delivery readiness rejects an unsupported wave size that would falsely fit the frozen window"
       ]
     },
     {
@@ -1626,6 +1631,36 @@
         "Mainnet status preserves its original full-store read even when a narrow method is available",
         "Devnet status remains compatible with stores that do not implement the narrow snapshot method",
         "a failed narrow snapshot cannot fall back to an unrelated full-store snapshot or a cached positive proof"
+      ]
+    },
+    {
+      "path": "tests/devnet-reward-worker-checkpoint.test.mjs",
+      "requiredTests": [
+        "crash checkpoint holds a real child alive until forced termination without a live RPC socket"
+      ]
+    },
+    {
+      "path": "tests/readiness/reward-default-worker-capacity.test.mjs",
+      "requiredTests": [
+        "default bitmap worker pays 33 SOL entitlements over two bounded disk-backed passes",
+        "default bitmap worker pays 33 USDC entitlements over two bounded disk-backed passes"
+      ]
+    },
+    {
+      "path": "tests/readiness/reward-default-worker-recovery.test.mjs",
+      "requiredTests": [
+        "SOL SIGKILL at prepared survives actual fresh-process recovery from v1",
+        "SOL SIGKILL at paid survives actual fresh-process recovery from v1",
+        "SOL SIGKILL at prepared survives actual fresh-process recovery from v2",
+        "SOL SIGKILL at paid survives actual fresh-process recovery from v2",
+        "SOL killed submitted worker reconciles original wire across RPC, proof and storage failures in fresh processes",
+        "SOL SIGKILL while signed journal is locked preserves owner marker and refuses automatic financial recovery",
+        "USDC SIGKILL at prepared survives actual fresh-process recovery from v1",
+        "USDC SIGKILL at paid survives actual fresh-process recovery from v1",
+        "USDC SIGKILL at prepared survives actual fresh-process recovery from v2",
+        "USDC SIGKILL at paid survives actual fresh-process recovery from v2",
+        "USDC killed submitted worker reconciles original wire across RPC, proof and storage failures in fresh processes",
+        "USDC SIGKILL while signed journal is locked preserves owner marker and refuses automatic financial recovery"
       ]
     }
   ]

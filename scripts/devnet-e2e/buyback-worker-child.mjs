@@ -7,6 +7,7 @@ import {quoteV3Buyback} from '../../server/v3-buyback-quote.mjs';
 import {loadServerEnvironment} from '../../server/environment.mjs';import {createFeeRouterService} from '../../server/fee-router-service.mjs';
 import {buybackProbeStore,buybackProbeConnection,readBuybackSource,checkBuybackUnsigned,proveOriginalBuyback} from './buyback-worker-runtime.mjs';
 import {buybackHash,requireBuybackProbe,requireBuybackWire,guardBuybackJournal,guardBuybackBroadcast,buybackAttemptIdentity} from './buyback-worker-acceptance.mjs';
+import {waitForProbeTermination} from './probe-child-checkpoint.mjs';
 const {values}=parseArgs({options:{plan:{type:'string'},digest:{type:'string'},mode:{type:'string'}}});
 assert(process.send,'Buyback child requires the parent IPC fault controller.');
 assert(['crash','timeout-recovery','recovery'].includes(values.mode));
@@ -35,7 +36,7 @@ try{
   connection.getSignatureStatuses=async(...args)=>{
    if(accepted&&args[0]?.includes(accepted.identity.signature)){
     process.send({type:'submitted-before-worker-confirmation',pid:process.pid,identity:accepted.identity,wireHash:accepted.wireHash,messageHash:accepted.messageHash,counters});
-    await new Promise(()=>{});
+    await waitForProbeTermination();
    }counters.confirmationCalls++;return actualStatus(...args);
   };
  }else{

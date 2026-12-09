@@ -4,10 +4,12 @@ import bs58 from 'bs58';
 import {PROGRAM_ID,PROGRAM_DATA_SHA256} from '../scripts/devnet-e2e/config.mjs';
 import {v3BuybackId} from '../server/v3-buyback-instruction.mjs';
 import {messageTemplateHash,requireBuybackProbe,requireBuybackWire,guardBuybackJournal,guardBuybackBroadcast,eligibleQaBuybackSources,actualBuybackCrashEstablished,buybackAttemptIdentity} from '../scripts/devnet-e2e/buyback-worker-acceptance.mjs';
-import {recoveryBuybackEnvironment} from '../scripts/devnet-e2e/buyback-worker-probe.mjs';
+import {recoveryBuybackEnvironment,observeBuybackProbeChild} from '../scripts/devnet-e2e/buyback-worker-probe.mjs';
 import {checkBuybackUnsigned} from '../scripts/devnet-e2e/buyback-worker-runtime.mjs';
-import {execFile} from 'node:child_process';import {promisify} from 'node:util';import {fileURLToPath} from 'node:url';
-import {readFile} from 'node:fs/promises';
+import {execFile,fork} from 'node:child_process';import {promisify} from 'node:util';import {fileURLToPath} from 'node:url';
+import {readFile,mkdtemp,mkdir,writeFile,rm,open} from 'node:fs/promises';import {once} from 'node:events';
+import {join} from 'node:path';import {tmpdir} from 'node:os';
+import {buybackHash} from '../scripts/devnet-e2e/buyback-worker-acceptance.mjs';
 const key=n=>Keypair.fromSeed(new Uint8Array(32).fill(n)),source=bs58.encode(Buffer.alloc(64,7));
 function fixture(){
  const authority=key(1),price=key(2),mint='Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6',signatureKey=source;
@@ -74,11 +76,50 @@ test('recovery environment contains RPC/database context but no authority or ind
 test('an original finalized proof alone never establishes an accepted-send child crash',()=>{
  const proof={signature:'original',wireHash:'wire',messageHash:'message'},event={type:'submitted-before-worker-confirmation',pid:42,identity:{signature:'original'},wireHash:'wire',messageHash:'message',counters:{broadcastCalls:1,confirmationCalls:0}};
  assert.equal(actualBuybackCrashEstablished({},proof),false);
- const report={acceptedSendBoundary:event,crash:{killedChild:true,killedPid:42,messages:[structuredClone(event)]}};
+ const report={acceptedSendBoundary:event,crash:{killedChild:true,killedPid:42,signal:'SIGKILL',messages:[structuredClone(event)]}};
  assert.equal(actualBuybackCrashEstablished(report,proof),true);
  for(const mutate of [r=>delete r.crash,r=>r.crash.killedPid=7,r=>r.acceptedSendBoundary.counters.confirmationCalls=1,r=>r.crash.messages=[]]){
   const bad=structuredClone(report);mutate(bad);assert.equal(actualBuybackCrashEstablished(bad,proof),false);
  }
+});
+
+test('buyback crash acceptance requires the observed SIGKILL signal, not only a requested kill',()=>{
+ const proof={signature:'original',wireHash:'wire',messageHash:'message'},event={type:'submitted-before-worker-confirmation',pid:42,identity:{signature:'original'},wireHash:'wire',messageHash:'message',counters:{broadcastCalls:1,confirmationCalls:0}};
+ const report={acceptedSendBoundary:event,crash:{killedChild:true,killedPid:42,signal:'SIGKILL',messages:[structuredClone(event)]}};
+ assert.equal(actualBuybackCrashEstablished(report,proof),true);
+ for(const signal of [undefined,null,'SIGTERM']){const bad=structuredClone(report);bad.crash.signal=signal;assert.equal(actualBuybackCrashEstablished(bad,proof),false);}
+});
+
+test('failed actual buyback child preserves observed counters and IPC in its durable report without network access',async t=>{
+ const base=await mkdtemp(join(tmpdir(),'buyback-failure-'));t.after(()=>rm(base,{recursive:true,force:true}));
+ const f=fixture(),runId='0123456789abcdef',directory=join(base,'funded-buyback-worker-crash-'+runId);await mkdir(directory);
+ const plan=join(directory,'plan.json'),bytes=JSON.stringify({...f.spec,runId,directory});await writeFile(plan,bytes);
+ const execute=promisify(execFile),probe=fileURLToPath(new URL('../scripts/devnet-e2e/buyback-worker-probe.mjs',import.meta.url));
+ await assert.rejects(execute(process.execPath,[probe,'--recover','--plan',plan,'--digest',buybackHash(bytes)],{env:{PATH:process.env.PATH,SOLANA_CLUSTER:'devnet',SOLANA_RPC_URL:'invalid-endpoint'}}));
+ const report=JSON.parse(await readFile(join(directory,'report.json'),'utf8'));
+ assert.equal(report.status,'incomplete');assert.equal(report.timeout?.mode,'timeout-recovery');
+ const error=report.timeout.messages.find(row=>row.type==='error');assert(error);
+ assert.deepEqual(error.counters,{priceSigningRequests:0,authoritySigningCalls:0,broadcastCalls:0,freshBlockhashCalls:0,quoteCalls:0,confirmationCalls:0,injectedReadTimeouts:0});
+ assert.equal(report.timeout.killedChild,false);assert.equal(report.timeout.exitCode,1);assert.equal(report.actualCrashAcceptance,undefined);
+});
+
+test('buyback timeout waits for in-flight accepted-boundary persistence before final report settlement',async t=>{
+ const base=await mkdtemp(join(tmpdir(),'buyback-controller-'));t.after(()=>rm(base,{recursive:true,force:true}));
+ const file=join(base,'child.mjs');await writeFile(file,"process.on('message',()=>process.send({type:'submitted-before-worker-confirmation',pid:process.pid,counters:{broadcastCalls:1,confirmationCalls:0}}));process.send('ready');setInterval(()=>{},1000);");
+ const processHandle=fork(file,[],{stdio:['ignore','ignore','pipe','ipc']});t.after(()=>{if(processHandle.exitCode===null&&!processHandle.killed)processHandle.kill('SIGKILL');});
+ await once(processHandle,'message');
+ let persisted=false;const observed=observeBuybackProbeChild(processHandle,{mode:'crash',timeout:300,onAccepted:async()=>{await new Promise(resolve=>setTimeout(resolve,450));persisted=true;}});
+ processHandle.send('go');
+ await assert.rejects(observed,error=>{assert.equal(persisted,true);assert.equal(error.probeChildResult.timedOut,true);assert.equal(error.probeChildResult.signal,'SIGKILL');assert.equal(error.probeChildResult.killedChild,false);assert.equal(error.probeChildResult.messages.length,1);return true;});
+});
+
+test('buyback controller observes a real SIGKILL only after its accepted boundary is durably saved',async t=>{
+ const base=await mkdtemp(join(tmpdir(),'buyback-controller-'));t.after(()=>rm(base,{recursive:true,force:true}));
+ const file=join(base,'child.mjs');await writeFile(file,"process.send({type:'submitted-before-worker-confirmation',pid:process.pid,counters:{broadcastCalls:1,confirmationCalls:0}});setInterval(()=>{},1000);");
+ const processHandle=fork(file,[],{stdio:['ignore','ignore','pipe','ipc']});t.after(()=>{if(processHandle.exitCode===null&&!processHandle.killed)processHandle.kill('SIGKILL');});
+ const path=join(base,'accepted.json');const result=await observeBuybackProbeChild(processHandle,{mode:'crash',timeout:5000,onAccepted:async event=>{const file=await open(path,'wx');try{await file.writeFile(JSON.stringify(event));await file.sync();}finally{await file.close();}}});
+ assert.equal(result.signal,'SIGKILL');assert.equal(result.killedChild,true);assert.equal(result.timedOut,false);assert.equal(result.killedPid,processHandle.pid);
+ assert.deepEqual(JSON.parse(await readFile(path,'utf8')),result.messages[0]);
 });
 
 test('the actual child timeout stage invokes production recovery before direct proof and refuses any replacement work',async()=>{

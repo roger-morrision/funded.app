@@ -14,25 +14,31 @@ async function durable(path,value,{exclusive=false}={}){
 async function child(spec,planPath,digest,mode,onAccepted=async()=>{}){
  const env=mode==='crash'?process.env:recoveryBuybackEnvironment(process.env);
  const processHandle=fork(fileURLToPath(new URL('./buyback-worker-child.mjs',import.meta.url)),['--plan',planPath,'--digest',digest,'--mode',mode],{env,stdio:['ignore','ignore','pipe','ipc'],windowsHide:true});
+ const timeout=mode==='crash'?Math.min(180000,Math.max(1,Date.parse(spec.deadlineAt)-Date.now())):180000;
+ return observeBuybackProbeChild(processHandle,{mode,timeout,onAccepted});
+}
+export function observeBuybackProbeChild(processHandle,{mode,timeout,onAccepted=async()=>{}}){
  return new Promise((resolveResult,reject)=>{
-  const messages=[];let killed=false,diagnostic='';const timeout=mode==='crash'?Math.min(180000,Math.max(1,Date.parse(spec.deadlineAt)-Date.now())):180000;
-  const timer=setTimeout(()=>{processHandle.kill('SIGTERM');reject(Error('Only the probe child timed out; retain the production journal and use --recover.'));},timeout);
+  const messages=[];let killed=false,diagnostic='',failure=null,timedOut=false,settled=false,pendingAcceptance=null;
+  const result=(code=null,signal=null)=>({mode,killedChild:killed&&signal==='SIGKILL',killedPid:killed?processHandle.pid:null,pid:processHandle.pid,exitCode:code,signal,timedOut,messages});
+  const fail=(error,detail)=>{if(settled)return;settled=true;error.probeChildResult=detail;reject(error);};
+  const timer=setTimeout(()=>{timedOut=true;failure=Error('Only the probe child timed out; retain the production journal and use --recover.');processHandle.kill('SIGKILL');},timeout);
   processHandle.stderr.on('data',bytes=>{diagnostic=(diagnostic+String(bytes)).replace(/https?:\/\/[^\s"']+/g,'[redacted-url]').slice(-1000);});
   processHandle.on('message',message=>{
    messages.push(message);
-   if(mode==='crash'&&message.type==='submitted-before-worker-confirmation'){
-    void Promise.resolve().then(async()=>{
+   if(mode==='crash'&&message.type==='submitted-before-worker-confirmation'&&!pendingAcceptance){
+    pendingAcceptance=Promise.resolve().then(async()=>{
      assert.equal(message.counters.broadcastCalls,1);assert.equal(message.counters.confirmationCalls,0);
      assert.equal(message.pid,processHandle.pid);
-     await onAccepted(message);killed=true;processHandle.kill('SIGKILL');
-    }).catch(error=>{processHandle.kill('SIGTERM');reject(error);});
+     await onAccepted(message);if(!settled&&!timedOut)killed=processHandle.kill('SIGKILL');
+    }).catch(error=>{failure=error;processHandle.kill('SIGKILL');});
    }
   });
-  processHandle.on('error',error=>{clearTimeout(timer);reject(error);});
-  processHandle.on('exit',code=>{clearTimeout(timer);
-   if(mode==='crash'&&killed)return resolveResult({mode,killedChild:true,killedPid:processHandle.pid,messages});
-   const complete=messages.find(row=>row.type==='completed');if(code===0&&complete)return resolveResult({mode,messages});
-   reject(Error(messages.find(row=>row.type==='error')?.reason||diagnostic||'Probe child exited without its required acceptance boundary.'));
+  processHandle.on('error',async error=>{clearTimeout(timer);await pendingAcceptance;fail(error,result());});
+  processHandle.on('exit',async(code,signal)=>{clearTimeout(timer);await pendingAcceptance;if(settled)return;const detail=result(code,signal);
+   if(!failure&&mode==='crash'&&detail.killedChild){settled=true;return resolveResult(detail);}
+   const complete=messages.find(row=>row.type==='completed');if(!failure&&code===0&&complete){settled=true;return resolveResult(detail);}
+   fail(failure||Error(messages.find(row=>row.type==='error')?.reason||diagnostic||'Probe child exited without its required acceptance boundary.'),detail);
   });
  });
 }
@@ -57,19 +63,19 @@ async function main(){
  if(values.run)try{await readFile(path);assert.fail('An existing report must use --recover; never replace an unknown attempt.');}catch(error){assert.equal(error.code,'ENOENT');}
  if(values.recover)try{previous=JSON.parse(await readFile(path,'utf8'));assert.equal(previous.planDigest,values.digest);}catch(error){if(error.code!=='ENOENT')throw error;}
  const report={...previous,mode:values.run?'actual-accepted-send-crash':'original-recovery',planDigest:values.digest,scope:'one-real-source-production-buyback-journal',venue:spec.venue,startedAt:previous.startedAt||new Date().toISOString(),status:'incomplete'};
- await durable(path,report);
+ await durable(path,report);let stage;
  try{
-  if(values.run){report.crash=await child(spec,planPath,values.digest,'crash',async message=>{report.acceptedSendBoundary=message;await durable(path,report);});await durable(path,report);}
-  report.timeout=await child(spec,planPath,values.digest,'timeout-recovery');await durable(path,report);
-  report.recovery=await child(spec,planPath,values.digest,'recovery');await durable(path,report);
-  report.duplicate=await child(spec,planPath,values.digest,'recovery');
+  if(values.run){stage='crash';report.crash=await child(spec,planPath,values.digest,'crash',async message=>{report.acceptedSendBoundary=message;await durable(path,report);});await durable(path,report);}
+  stage='timeout';report.timeout=await child(spec,planPath,values.digest,'timeout-recovery');await durable(path,report);
+  stage='recovery';report.recovery=await child(spec,planPath,values.digest,'recovery');await durable(path,report);
+  stage='duplicate';report.duplicate=await child(spec,planPath,values.digest,'recovery');
   const proof=report.recovery.messages.find(message=>message.type==='proof')?.proof,duplicate=report.duplicate.messages.find(message=>message.type==='proof')?.proof;
   assert(proof&&duplicate&&proof.signature===duplicate.signature&&proof.wireHash===duplicate.wireHash&&proof.messageHash===duplicate.messageHash);
   if(report.acceptedSendBoundary){const submitted=report.acceptedSendBoundary;assert.equal(proof.signature,submitted.identity.signature);assert.equal(proof.wireHash,submitted.wireHash);}
   report.actualCrashAcceptance=actualBuybackCrashEstablished(report,proof);
   report.status=report.actualCrashAcceptance?'verified':'original-proof-verified-fault-not-established';report.completedAt=new Date().toISOString();
   report.limits='Real source and production route/journal. One child accepted-send fault, not an app-container crash or post-migration acceptance unless actual venue is amm. Initial normal production route may request two identical authority signatures; recovery requests none.';
- }catch(error){report.error=String(error.message).replace(/https?:\/\/[^\s"']+/g,'[redacted-url]').slice(0,400);process.exitCode=1;}
+ }catch(error){if(stage&&error.probeChildResult)report[stage]=error.probeChildResult;report.error=String(error.message).replace(/https?:\/\/[^\s"']+/g,'[redacted-url]').slice(0,400);process.exitCode=1;}
  await durable(path,report);console.log(JSON.stringify({reportPath:path,...report}));
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url))main().catch(error=>{console.error(String(error.message).replace(/https?:\/\/[^\s"']+/g,'[redacted-url]'));process.exitCode=1;});

@@ -69,7 +69,7 @@ export function guardBuybackBroadcast({store,spec,broadcast}){
 }
 export function actualBuybackCrashEstablished(report,proof){
  const event=report.acceptedSendBoundary,observed=report.crash?.messages?.find(row=>row.type==='submitted-before-worker-confirmation');
- return Boolean(event&&observed&&report.crash.killedChild===true&&event.pid===report.crash.killedPid
+ return Boolean(event&&observed&&report.crash.killedChild===true&&report.crash.signal==='SIGKILL'&&event.pid===report.crash.killedPid
   &&buybackHash(event)===buybackHash(observed)&&event.counters?.broadcastCalls===1&&event.counters?.confirmationCalls===0
   &&event.identity?.signature===proof?.signature&&event.wireHash===proof?.wireHash&&event.messageHash===proof?.messageHash);
 }

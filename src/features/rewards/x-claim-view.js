@@ -26,7 +26,7 @@ export function syncXClaimFlow({
     const row=selected;
     const summary=document.querySelector('#selected-claim-summary');
     if(summary)summary.textContent=row?.dataset.claimSummary||`Claim ${claimId}`;
-    if(v3Selected)renderTransactionReview(review,{network:APP_CLUSTER,amount:row?.dataset.claimSummary||'See the selected reward',recipient:address,fees:'The app pays transaction fees. No extra wallet signature or OTP.',result:'Pay this reward to your signed-in wallet; confirmed on chain before showing paid'});
+    if(v3Selected)renderTransactionReview(review,{network:APP_CLUSTER,amount:row?.dataset.claimSummary||'See the selected reward',recipient:address,fees:'Your receiving wallet pays the network fee. Approve the transaction in your wallet.',result:'Pay this reward to your signed-in wallet; confirmed on chain before showing paid'});
   }
   if(walletReview)walletReview.hidden=!v3Selected;
   if(button){
@@ -97,7 +97,7 @@ export function resetSolClaimStatus({
     const paidCount=document.querySelectorAll('#sol-claim-list .x-claim-reward-state.paid').length;
     const awaitingCreator=document.querySelector('#sol-claim-list [data-claim-status="automatic-awaiting-creator-signature"]');
     status.textContent=!connected?'Sign in with X to see your rewards.'
-      : chosen ? !address?'Sign in with the receiving wallet.':'Click Claim. The app signs and pays the network fee.'
+      : chosen ? !address?'Sign in with the receiving wallet.':'Click Claim, then approve the transaction; your wallet pays the network fee.'
       : readyCount?'Select a funded reward to claim.'
       : paidCount?'Verified payments are listed above.'
       : 'No funded V3 X reward is ready for a claim.';

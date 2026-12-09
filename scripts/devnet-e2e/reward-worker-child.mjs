@@ -6,7 +6,7 @@ import {PublicKey} from '@solana/web3.js';
 import {createRewardScheduler} from '../../server/reward-scheduler.mjs';
 import {requirePayoutAttempt} from '../../server/reward-payout-journal.mjs';
 import {attemptIdentity,guardPayoutBroadcast,bitmapProbe,bitmapProbeAttempt,guardBitmapPayoutBroadcast,probePayoutMaximumDebit} from './reward-worker-acceptance.mjs';
-import {loadProbe,probeConnection,probeAuthority,probeChain,oneProbeRow,enforceFeeAndReserve,parseProbeWire,executeProbeScheduler,instrumentProbeSigner,guardBitmapProbeSignature} from './reward-worker-runtime.mjs';
+import {loadProbe,probeConnection,probeAuthority,probeChain,oneProbeRow,enforceFeeAndReserve,parseProbeWire,executeProbeScheduler,instrumentProbeSigner,guardBitmapProbeSignature,waitForProbeTermination} from './reward-worker-runtime.mjs';
 
 const {values}=parseArgs({options:{plan:{type:'string'},digest:{type:'string'},mode:{type:'string'}}});
 assert(process.send,'Reward child requires a parent IPC channel.');
@@ -43,8 +43,7 @@ if(values.mode==='crash'){
       counters.blockedConfirmationPolls=1;
       process.send({type:'submitted-before-worker-confirmation',...attemptIdentity(acknowledgedAttempt),counters});
       // Reaching this point proves production caught the transport timeout.
-      // IPC keeps this child alive until SIGKILL, before any confirmation RPC.
-      await new Promise(()=>{});
+      await waitForProbeTermination();
     }
     counters.confirmationCalls++;return status(...args);
   };

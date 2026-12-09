@@ -18,6 +18,7 @@ import {rewardBatchTransaction} from '../../server/reward-batch.mjs';
 import {requireProbeSpec,sha256,bitmapProbe,bitmapProbeAttempt,bitmapMissingAtas,probePayoutMaximumDebit,DEVNET_USDC} from './reward-worker-acceptance.mjs';
 
 export const denySigner=publicKey=>({publicKey:new PublicKey(publicKey),remoteSign:async()=>{throw Error('Recovery must never sign.');}});
+export {waitForProbeTermination} from './probe-child-checkpoint.mjs';
 export const executeProbeScheduler=(scheduler,spec)=>bitmapProbe(spec)?scheduler.execute():scheduler.execute(Math.floor(Date.now()/1000),[spec.plan.id]);
 export function instrumentProbeSigner(signer,counters,{beforeSign=async()=>{}}={}){
   return{publicKey:signer.publicKey,remoteRole:signer.remoteRole,remoteSign:async(bytes,version)=>{
