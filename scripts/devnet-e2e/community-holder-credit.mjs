@@ -21,9 +21,9 @@ export function parseCleanupCreditOptions(flags,{action}){
  assert(!result.archiveEmptyState||result.abortedRun&&action==='reconcile','Empty cleanup-state archival requires aborted reconcile.');return result;
 }
 export function pacedReads(connection){
- let tail=Promise.resolve(),last=0;const methods=new Set(['getGenesisHash','getAccountInfo','getAccountInfoAndContext','getTransaction','getParsedTransaction','getSignatureStatuses','getSignaturesForAddress','getBlockSignatures']);
+ let tail=Promise.resolve(),last=0;
  return new Proxy(connection,{get(target,name){const value=Reflect.get(target,name,target);if(typeof value!=='function')return value;
-  if(!methods.has(name))return value.bind(target);return async(...args)=>{const turn=tail.then(async()=>{await new Promise(resolve=>setTimeout(resolve,Math.max(0,last+500-Date.now())));last=Date.now();});tail=turn.catch(()=>{});await turn;return value.apply(target,args);};}});
+  if(!String(name).startsWith('get'))return value.bind(target);return async(...args)=>{const turn=tail.then(async()=>{await new Promise(resolve=>setTimeout(resolve,Math.max(0,last+1000-Date.now())));last=Date.now();});tail=turn.catch(()=>{});await turn;return value.apply(target,args);};}});
 }
 export async function verifyCleanupHolderCredits({bundle,connection,verifierFactory=createAutomaticPayoutVerifier,paced=true}){
  assert(plain(bundle)&&bundle.version===1&&bundle.scope==='production-holder-credit'&&bundle.cluster==='devnet');
