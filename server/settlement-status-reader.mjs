@@ -15,12 +15,17 @@ const evidence = (recorded, reason, extra = {}) => ({
 // can produce a verified result; requests never wait for its full RPC budget.
 export function createSettlementStatusReader({ readSnapshot, verify,
   now = Date.now, responseWaitMs = 250, verificationTimeoutMs = 30_000,
-  maxAgeMs = 60_000, snapshotTimeoutMs = 6_000, progressRetryMs = maxAgeMs }) {
+  maxAgeMs = 60_000, snapshotTimeoutMs = 6_000, progressRetryMs = maxAgeMs,
+  autoResumeProgress = false }) {
   for (const [value,limit] of [[responseWaitMs,500],[verificationTimeoutMs,30_000],
     [snapshotTimeoutMs,6_000],[maxAgeMs,60_000],[progressRetryMs,maxAgeMs]])
     if (!Number.isSafeInteger(value) || value <= 0 || value > limit)
       throw new RangeError('Status timing budgets must stay within their supported limits.');
-  let reading, running, completed, latestKey;
+  let reading, running, completed, latestKey, continuation;
+  function cancelContinuation() {
+    if (continuation) clearTimeout(continuation.timer);
+    continuation = null;
+  }
   // Include aborted dependencies that have not acknowledged cancellation. A
   // healthy replacement is allowed, but uncooperative providers cannot cause
   // an unbounded accumulation of retired work across successive timeouts.
@@ -57,7 +62,7 @@ export function createSettlementStatusReader({ readSnapshot, verify,
           state: { collections, launches, v3Settlements } });
         return { ...snapshot, recorded: Object.keys(collections).length,
           key: allocationAuditHash(snapshot) };
-      }).catch(error => { completed = null; latestKey = null; throw error; })
+      }).catch(error => { cancelContinuation(); completed = null; latestKey = null; throw error; })
         .finally(() => {
           clearTimeout(timer); controller.abort(); if (reading === task) reading = null;
         });
@@ -77,7 +82,8 @@ export function createSettlementStatusReader({ readSnapshot, verify,
     checkedAt: new Date(entry.checkedAt).toISOString(),
     expiresAt: new Date(entry.checkedAt + entry.ttlMs).toISOString(), cached });
 
-  function start(context) {
+  function start(context, resumeUntil = now() + 300_000) {
+    cancelContinuation();
     if (verificationJobs.size >= 2)
       return evidence(context.recorded,'verification-capacity-unavailable',{status:'unavailable'});
     const controller = new AbortController();
@@ -141,6 +147,26 @@ export function createSettlementStatusReader({ readSnapshot, verify,
         ? progressRetryMs : maxAgeMs;
       completed = { key: context.key, proof: safe, checkedAt: now(), ttlMs };
       if (running === slot) running = null;
+      if (autoResumeProgress && context.identity.cluster === 'devnet'
+        && !safe.verified && safe.reason === 'verification-timeout' && progressed && !failed
+        && now() + ttlMs + verificationTimeoutMs <= resumeUntil) {
+        // A sparse status audience must not strand complete finalized proofs.
+        // Only productive Devnet passes continue, inside the original checkpoint
+        // horizon. Every pass retains its own deadline and fresh inventory gate.
+        const entry = completed, next = {};
+        continuation = next;
+        next.timer = setTimeout(async () => {
+          try {
+            if (continuation !== next || completed !== entry || running || latestKey !== context.key) return;
+            const current = await readInputs();
+            if (continuation !== next || completed !== entry || running || latestKey !== context.key
+              || current.key !== context.key || now() + verificationTimeoutMs > resumeUntil) return;
+            await start(current, resumeUntil);
+          } catch { /* A failed fresh inventory read stops this continuation. */ }
+          finally { if (continuation === next) continuation = null; }
+        }, ttlMs);
+        next.timer.unref?.();
+      }
       return present(completed, false);
     });
     return slot.promise;
@@ -156,7 +182,7 @@ export function createSettlementStatusReader({ readSnapshot, verify,
       const age = completed ? now() - completed.checkedAt : Infinity;
       if (completed?.key === context.key && age >= 0 && age < completed.ttlMs)
         return present(completed, true);
-      if(completed?.key!==context.key)completed=null;
+      if(completed?.key!==context.key){cancelContinuation();completed=null;}
       if (running) {
         if (running.key !== context.key) return pending(context);
         return running.promise;

@@ -1,0 +1,43 @@
+# Remaining Devnet fixes and release
+
+> **For agentic workers:** Use executing-plans for implementation and dispatching-parallel-agents for independent problem domains. Review before release.
+
+**Goal:** Fix independently actionable Devnet defects, verify actual financial and browser flows, deploy Devnet only, and identify genuine owner prerequisites.
+
+**Architecture:** Preserve the existing program, economic policy, original transaction identities and durable archives. Diagnose settlement status rather than weakening proof requirements. Use existing bounded QA tooling for crash/migration acceptance and retain honest distinctions between historical proof, fresh execution and owner authentication.
+
+**Tech stack:** Node 24, existing Solana Devnet program, PostgreSQL, Playwright, Docker Compose.
+
+**Spec:** The user's instruction in this chat: fix remaining issues possible on Devnet, verify flows and deploy, keep Mainnet untouched, list owner steps. Baseline d73921a1 on codex/devnet-acceptance-gaps; previous inventory and devnet-followup-2026-12-09.json.
+
+## Constraints
+
+- Never deploy, modify, sign or spend on Mainnet. Retain before/after Mainnet container identities and public release identity.
+- Preserve concurrent changes; use the existing dedicated task branch. No new worktree or branch switch is necessary for this continuation.
+- No owner impersonation or owner private-key loading. X OAuth, owner wallet approvals and email codes are owner actions.
+- Journal original signed wires before transport; reconcile uncertain sends without replacement payment.
+- Do not raise financial budgets or protocol limits to bypass acceptance.
+- Follow existing genuine QA budget/stage gates. Preserve historical archives; do not reconstruct missing raw evidence from current state.
+- Keep UI design and CSS budget unchanged unless a reproduced UI defect requires an owning correction.
+
+## Tasks
+
+- [ ] Dependency advisory: reproduce production npm audit; update direct and transitive ws to patched compatible versions only; verify dependency tree, audit and affected WebSocket tests.
+- [ ] Settlement status: reproduce cold-cache timeout/progress behavior; add failing behavioral regressions; fix scheduling/checkpoint behavior without changing finality/custody proofs; verify cold and warm live status.
+- [ ] Existing acceptance tools: inspect actual buyback pending-attempt crash and fresh archived-migration readiness. Fix tool defects with red/green regressions. Run bounded genuine Devnet acceptance when budget, readiness and archived inputs support it; record external prerequisites otherwise.
+- [ ] Scale and worker coverage: inspect the existing 1,001-holder and operational recovery acceptance, complete independently safe measurements and coverage without raising the cap or inventing a new protocol.
+- [ ] Run current focused/full source, security, integration, browser, build and CSS checks from exact source. Obtain independent review and fix actionable findings.
+- [ ] Commit and publish the scoped Devnet release branch when supported; deploy the exact reviewed source to funded.vip only with current Compose ancestry, archives and journals retained.
+- [ ] Verify public identity, strict financial evidence and service health; verify Mainnet container/release identities unchanged; record precise evidence and remaining owner actions.
+
+## Progress ledger
+
+- Ruling: the user explicitly authorizes implementation, Devnet QA and deployment; no intermediate plan approval is required. No new feature design or policy change is authorized by this maintenance scope.
+- CCE and review-graph tools remain unavailable. Use bounded repository searches and targeted reads; recheck CLI availability before completion.
+- Dependency advisory reproduced, then direct ws 8.23.1 and transitive ws 7.5.14 installed; fresh audit reports zero vulnerabilities. Clean installation exposed two browser tests importing undeclared esbuild; pinned dev dependency 0.28.2 restores both (11 focused cases pass).
+- Settlement sparse-caller starvation reproduced RED, fixed by Devnet-only productive bounded continuation, GREEN 30 focused cases. Independent review reports no unresolved findings; Mainnet never opts in. Six new cases are explicitly required in the security inventory.
+- Owner supplied 5 SOL, independently verified finalized signature 5BPVEZhBGwNHbuKmuZ6viaMT1S5dmZakuFxBBPhG176Lvy3DZPSjLPTE9W5qbUHHb58i81LxA9CzNbcHxTb5KXx8 at slot 531112868. Fixed an unnecessarily exact 2-SOL QA deposit gate: accept >=2 SOL while requiring the exact real signed transfer/credit and retaining the 1.2-SOL lifecycle ceiling. Seven manifest cases and 23 fresh-lifecycle cases pass.
+- Current source: 983/983 root tests; 933/933 security cases, all 889 required; integration 180 passed with one nonrequired platform skip, all 176 required passed. Required captured-market and exact-ELF fixtures supplied by the existing private fixture environment; missing artifacts were not substituted or skipped for admission. Build, syntax and source/CSS budgets pass. Final exact-source export and deployment verification follow.
+- Initial live smoke: 75 passed, six prerequisite skips, one mobile Airdrops heading timeout. Repeated investigation found slow semantic route readiness with correct rendered controls and no errors; a focused test synchronization correction awaits final verification. No production UI changed.
+- All three Devnet Node runtimes carry old ws. Rebuild app and gateway from reviewed source. Price signer receives a dependency-only derivative of its current immutable image, preserving signer source/configuration/journals; the tracked Docker recipe copies only the two patched ws packages and corresponding lock metadata. Reviewer caught and corrected ARG scope before build.
+- Mainnet baseline captured: seven richpad containers with exact IDs, start times and images. No Mainnet mutation performed.

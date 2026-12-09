@@ -83,6 +83,9 @@ test('Airdrops keeps the wallet gate and searchable directory attached', async (
   await page.route('**/api/dev-wallet', route => route.fulfill({ status:503, contentType:'application/json',
     body:JSON.stringify({ error:'Local Solana wallet role is not configured.' }) }));
   await page.goto('/#airdrops', { waitUntil: 'domcontentloaded' });
+  // A lazy route can mount after DOMContentLoaded; use the same semantic
+  // readiness gate as the public-page checks before inspecting its controls.
+  await expect(page).toHaveTitle(/^Airdrops/, { timeout: 20_000 });
   const airdrops = page.locator('#airdrops');
   await expect(airdrops.getByRole('heading', { name: 'Airdrops', exact: true })).toBeVisible();
   await expect(airdrops.getByRole('region', { name: 'Wallet eligibility' })

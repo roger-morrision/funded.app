@@ -1537,6 +1537,12 @@
     {
       "path": "tests/settlement-status-progress.test.mjs",
       "requiredTests": [
+        "one Devnet status visit completes productive bounded scans without callers keeping checkpoints alive",
+        "background continuation stops on RPC failures and on a pass that saves no new proof",
+        "a changed inventory stops a scheduled continuation before it can launch another proof scan",
+        "a failed fresh inventory read stops a scheduled continuation without unhandled work",
+        "continuation work cannot outlive the original five-minute checkpoint horizon",
+        "Mainnet status never starts automatic continuations even when explicitly offered progress",
         "stock 30s scans and 60s retry cache starve 39 real proofs; progress retry finishes inside the unchanged five-minute cache",
         "no-progress timeouts and actual RPC failures retain the normal 60s backoff",
         "successful complete proofs retain their full 60s TTL after opting into partial retries",
