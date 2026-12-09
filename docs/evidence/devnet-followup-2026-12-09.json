@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "recordedAt": "2026-12-09T07:01:04.396Z",
+  "recordedAt": "2026-12-09T07:43:54.570Z",
   "scope": "Devnet follow-up fixes, actual QA cleanup, strict current receipt audit and explicit remaining owner prerequisites",
   "status": "owner-and-fresh-funding-steps-remain",
   "deployedSource": {
@@ -454,9 +454,9 @@
     "physicalPhantomVerified": false
   },
   "publicSettlementAudit": {
-    "at": "2026-12-09T06:40:50.620Z",
+    "at": "2026-12-09T07:03:07.943Z",
     "http": 200,
-    "build": "d1bc73a33172db0bc7da82c365bb59c07ae7296b",
+    "build": "6e761138bf92a7294f270fd2b504f5d6c21fda09",
     "status": "operational",
     "settlementVerified": true,
     "evidence": {
@@ -465,8 +465,8 @@
       "recorded": 39,
       "checked": 39,
       "status": "verified",
-      "checkedAt": "2026-12-09T06:40:46.670Z",
-      "expiresAt": "2026-12-09T06:41:46.670Z",
+      "checkedAt": "2026-12-09T07:02:30.684Z",
+      "expiresAt": "2026-12-09T07:03:30.684Z",
       "cached": true
     }
   },
@@ -627,7 +627,7 @@
       "important": 537,
       "hexColors": 2683
     },
-    "activation": "deployed-current-public-audit-pending"
+    "activation": "deployed-and-public-39-of-39-verified"
   },
   "ownerCreatorClaim": {
     "observedBuild": "33c6270bbb0e838fde2bdb5fcbeedafb24d4608f",
@@ -654,7 +654,18 @@
       "1275081"
     ],
     "cause": "not-established-generic-relay-code-collapses-multiple-validation-failures",
-    "ownerPayoutAccepted": false
+    "ownerPayoutAccepted": false,
+    "latestRetry": {
+      "observedAt": "2026-12-09T07:42:38.630Z",
+      "error": "Trade request unavailable",
+      "classification": "expired-mobile-flow",
+      "mobileFlowLifetimeSeconds": 300,
+      "elapsedSincePreparedRequestMinutes": 40,
+      "payoutAttemptRows": 0,
+      "unclaimedLamports": "2448848",
+      "ownerPayoutAccepted": false,
+      "recovery": "Expired desktop QR closed; enabled TEST1 claim button left ready for owner to generate a fresh request when their phone is ready."
+    }
   },
   "ownerClaimDiagnosticRelease": {
     "revision": "d1bc73a33172db0bc7da82c365bb59c07ae7296b",
@@ -768,8 +779,21 @@
     "activation": "deployed-and-public-39-of-39-verified"
   },
   "currentPublicAudit": {
+    "at": "2026-12-09T07:03:07.943Z",
+    "http": 200,
     "build": "6e761138bf92a7294f270fd2b504f5d6c21fda09",
-    "status": "warming"
+    "status": "operational",
+    "settlementVerified": true,
+    "evidence": {
+      "verified": true,
+      "scope": "all-recorded-v3-collections",
+      "recorded": 39,
+      "checked": 39,
+      "status": "verified",
+      "checkedAt": "2026-12-09T07:02:30.684Z",
+      "expiresAt": "2026-12-09T07:03:30.684Z",
+      "cached": true
+    }
   },
   "ownerClaimColdLoadFix": {
     "revision": "6e761138bf92a7294f270fd2b504f5d6c21fda09",
