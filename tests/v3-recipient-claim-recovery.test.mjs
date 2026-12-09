@@ -4,6 +4,7 @@ import {PublicKey,Keypair} from '@solana/web3.js';
 import {createV3RewardFundingRoutes} from '../server/routes/v3-reward-funding.mjs';
 import {ensureJournaledClaimAutomation} from '../server/v3-claim-automation.mjs';
 import {v3AllocationPlan} from '../server/v3-allocation-plan.mjs';
+import {recoverRecipientV3Claim} from '../server/v3-recipient-claim-recovery.mjs';
 const key=n=>new PublicKey(new Uint8Array(32).fill(n)).toBase58();
 function fixture({status='finalized',wrongWallet=false,slow=false,proof=true,creatorClaim=false,fresh=false,submissionError=false,setup=false,signerStalled=false,tiny=false}={}) {
  const wallet=Keypair.generate(),mint=key(1),programId=key(2),recipient=wallet.publicKey.toBase58(),creator=key(4),source='2'.repeat(88),signature='3'.repeat(88);
@@ -35,6 +36,30 @@ function fixture({status='finalized',wrongWallet=false,slow=false,proof=true,cre
 }
 test('paid claim replay verifies only its own exact funding proof and returns the same signature',async()=>{
  const f=fixture();const {response,sends}=await f.run();assert.equal(response.status,200);assert.equal(response.data.signature,f.row.signature);assert.equal(response.data.amount,'10');assert.equal(sends,0);
+});
+
+test('repeated collection replay preserves the combined withdrawal identity and total',async()=>{
+ const source='2'.repeat(88),signature='3'.repeat(88),mint=key(1),programId=key(2),recipient=key(3);
+ const batch={withdrawalId:'a'.repeat(64),totalAmount:'20',sources:[{source,amount:'10'},{source:'4'.repeat(88),amount:'10'}]};
+ const row={status:'finalized',cluster:'devnet',signature,mint,programId,collectionSignature:source,category:0,recipient,amount:'10',batch};
+ const settled={status:'finalized',settlementSignature:source,allocationPlan:{creatorDirected:{walletLamports:'10'}}};
+ const launch={creatorWallet:recipient,pumpFeeRoute:{initialAuthority:key(5)}};
+ const state={launches:{[mint]:launch},v3Settlements:{[source]:settled},v3CreatorWalletPayout:{[source]:row}},reads=[];
+ const args={recipientClaim:true,kind:'creator-wallet',claimSession:{wallet:recipient},settled,collectionSignature:source,state,
+  store:{update:async change=>change(state)},ledger:'v3CreatorWalletPayout',solanaCluster:'devnet',mint,programId,launch,
+  authority:{publicKey:new PublicKey(key(6))},claimRead:read=>read({connection:{}}),retryState:()=>assert.fail('A paid claim cannot request another send'),
+  loadFunding:async input=>{reads.push({withdrawalId:input.withdrawalId.toString('hex'),amount:String(input.amount)});
+   return input.withdrawalId.toString('hex')===batch.withdrawalId&&input.amount===20n
+    ?{cluster:'devnet',signature,mint,programId,category:0,recipient,amount:'20',balanceDeltaVerified:true}:null;}};
+ for(let i=0;i<2;i++){
+  const result=await recoverRecipientV3Claim(args);assert.equal(result.status,200);assert.equal(result.data.signature,signature);
+  assert.deepEqual(state.v3CreatorWalletPayout[source].batch,batch);assert.equal(result.data.batchTotalAmount,'20');
+ }
+ assert.deepEqual(reads,[{withdrawalId:batch.withdrawalId,amount:'20'},{withdrawalId:batch.withdrawalId,amount:'20'}]);
+ args.state=structuredClone(state);
+ args.store.update=async change=>{state.v3CreatorWalletPayout[source].batch={...batch,withdrawalId:'b'.repeat(64)};return change(state);};
+ const conflict=await recoverRecipientV3Claim(args);assert.equal(conflict.status,409);
+ assert.equal(state.v3CreatorWalletPayout[source].batch.withdrawalId,'b'.repeat(64),'A changed batch cannot be overwritten by an earlier proof.');
 });
 test('wrong referral wallet is rejected before RPC even when RPC is stalled',async()=>{
  const {response,reads,sends}=await fixture({wrongWallet:true,slow:true}).run();assert.equal(response.status,403);assert.equal(reads,0);assert.equal(sends,0);

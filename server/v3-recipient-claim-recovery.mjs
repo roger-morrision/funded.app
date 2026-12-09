@@ -60,12 +60,13 @@ export async function recoverRecipientV3Claim({recipientClaim,kind,level,claimSe
       if(funded){
         const result=await store.update(current=>{
           const row=current[ledger]?.[savedKey];
-          if(row?.signature!==savedClaim.signature||row.recipient!==expectedRecipient||row.amount!==expectedAmount)return null;
+          if(row?.signature!==savedClaim.signature||row.recipient!==expectedRecipient||row.amount!==expectedAmount
+            ||!isDeepStrictEqual(row.batch,savedClaim.batch))return null;
           if(!isDeepStrictEqual(current.v3Settlements?.[collectionSignature]?.allocationPlan,settled.allocationPlan)
             ||current.v3Settlements[collectionSignature].status!=='finalized'
             ||kind==='creator-wallet'&&current.launches?.[mint]?.creatorWallet!==claimSession.wallet
             ||kind==='referral'&&current.v3Settlements[collectionSignature].referralUpline?.[level-1]!==claimSession.wallet)return null;
-          return current[ledger][savedKey]={...funded,collectionSignature,...(level?{level}:{}),status:'finalized',
+          return current[ledger][savedKey]={...funded,...(savedClaim.batch?{batch:savedClaim.batch}:{}),collectionSignature,...(level?{level}:{}),status:'finalized',
             finalizedAt:row.finalizedAt||new Date().toISOString()};
         });
         return result?{status:200,data:result}:{status:409,data:{error:'Claim state changed during recovery.'}};

@@ -731,6 +731,7 @@
       "path": "tests/v3-recipient-claim-recovery.test.mjs",
       "requiredTests": [
         "paid claim replay verifies only its own exact funding proof and returns the same signature",
+        "repeated collection replay preserves the combined withdrawal identity and total",
         "wrong referral wallet is rejected before RPC even when RPC is stalled",
         "stalled signed claim recovery returns pending same signature without sending again",
         "signed claim with exact finalized proof is recovered without broadcast",
