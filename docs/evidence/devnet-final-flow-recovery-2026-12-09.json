@@ -1,0 +1,609 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-09T09:57:47.477Z",
+  "scope": "Devnet remaining-flow repairs and actual owner claim verification; Mainnet untouched",
+  "status": "deployed-with-explicit-remaining-acceptance-gaps",
+  "release": {
+    "revision": "45adbf0ac4be07d9bf7661650bf8ce59b9f020be",
+    "base": "efc913f6d72b0870a8146cfa7177d9918160ef0d",
+    "sourceBlobs": 2641,
+    "changedFiles": 26,
+    "archiveSha256": "d128a1ea57d200318f4fdc539c6f93dc527041011d00bb84ec4e2b5ff2ed0217",
+    "at": "2026-12-09T09:49:38.958239+00:00",
+    "compose": "/opt/funded-vip-devnet/45adbf0a-final-flow-recovery/compose.json",
+    "previousCompose": "/opt/funded-vip-devnet/efc913f6-remaining-status/compose.json",
+    "appImage": "sha256:88b0fa6477df3c431e1a76ca37a27aa3b24b28144a74dbd3b938df28003012f3",
+    "gatewayImage": "sha256:f3abe62cded895c0739e272cced39c2eeb9a7fe69fe7a9bb8cbeb031d6879a0a",
+    "priceSignerImage": "sha256:f24cab2a1364225b4c1d7368625589619763bf6caec19a9c86af8e6efb965b5c",
+    "mainnetUnchanged": true,
+    "mainnetCount": 7,
+    "gatewayAndPriceSignerUnchanged": true,
+    "branch": "codex/devnet-acceptance-gaps",
+    "published": true
+  },
+  "fixes": [
+    "Migration readiness rejects unsupported waves above four recipients, matching the actual production preparer.",
+    "Reward and buyback child fault checkpoints stay alive until the controller terminates them.",
+    "Buyback reports retain child IPC and observed counters on failure; no missing counter is invented as zero.",
+    "Crash acceptance requires an observed SIGKILL exit, and timeout/error settlement waits for in-flight accepted-boundary persistence to avoid competing report writes.",
+    "Three stale X claim statements now explain receiving-wallet approval and its network fee; the existing wallet-paid funding path and separate automatic payout fee payer are unchanged.",
+    "A browser timeout is classified as pending while the detached server may continue; future confirmation steps stay unchecked and no replacement approval or signed-body resend occurs.",
+    "A Rewards list refresh failure cannot overwrite a finalized, verified paid receipt or its original Explorer link."
+  ],
+  "verification": {
+    "root": {
+      "passed": 1026,
+      "failed": 0,
+      "skipped": 0
+    },
+    "security": {
+      "tests": 994,
+      "passed": 994,
+      "failed": 0,
+      "skipped": 0,
+      "todo": 0,
+      "required": 950,
+      "requiredPassed": 950
+    },
+    "integration": {
+      "tests": 181,
+      "passed": 180,
+      "failed": 0,
+      "skipped": 1,
+      "todo": 0,
+      "required": 176,
+      "requiredPassed": 176,
+      "scope": "Unchanged production HTTP/conversion paths; one nonrequired Windows platform skip."
+    },
+    "syntaxFiles": 1734,
+    "maintainedSourceFiles": 2029,
+    "productionBuild": "passed",
+    "css": {
+      "files": 138,
+      "important": 537,
+      "hexColors": 2683
+    },
+    "deployedPublicPages": {
+      "desktop": 19,
+      "mobile": 19,
+      "passed": 38,
+      "failed": 0,
+      "skipped": 0,
+      "flaky": 0
+    },
+    "renderedXClaim": {
+      "widths": [
+        390,
+        1280
+      ],
+      "feeWording": "receiving wallet pays claim/funding fee",
+      "pendingIsNeutral": true,
+      "futureConfirmationUnchecked": true,
+      "paidReceiptSurvivesRefreshFailure": true,
+      "touchTargetMinimumPixels": 44,
+      "horizontalOverflow": false,
+      "previews": [
+        "tmp/x-claim-wallet-fee-390.png",
+        "tmp/x-claim-pending-390.png"
+      ]
+    },
+    "independentReview": "No remaining actionable findings after report-persistence race and post-success refresh correction.",
+    "cce": "CLI/context graph unavailable; targeted repository discovery used."
+  },
+  "ownerCreatorClaim": {
+    "readOnly": true,
+    "checkedAt": "2026-12-09T09:35:23.006Z",
+    "build": "efc913f6d72b0870a8146cfa7177d9918160ef0d",
+    "mint": "692nhvjsQGgESS2xRnmRdaz9hUmBtXubZJLCasf9dNnC",
+    "wallet": "2actLkm7XNzh9d5cEt4VqkbA8Hgmdj6sfsMM8KexKZrP",
+    "status": "owner-creator-claim-finalized",
+    "proofs": [
+      {
+        "source": "5RF74XcrKFMEaErXmXYXBJLnZgVcBGUuVwcTxBkYuNqs4r61HJbCCoTpPBsC8dDwizXMVp6AZBcokbdnZXedWdjA",
+        "signature": "2jmQJZeHQDjiqAR74SaNtEjVVazcQVT9Bq2zmfbmySDSGaq5NERyUwXYACxpWZJuVxLzQDPnDMEvYWCDjwNMv5L6",
+        "amountLamports": "1275081",
+        "finalized": true,
+        "balanceDeltaVerified": true
+      },
+      {
+        "source": "5YJqkxHFMPJYpYNK5f3iUZosiXhttGr3DDv5tEyygDqQVGRJJyL8G3BTD1B7RyWrKC5ewopmH3y43eUEXAmGpvoS",
+        "signature": "2jmQJZeHQDjiqAR74SaNtEjVVazcQVT9Bq2zmfbmySDSGaq5NERyUwXYACxpWZJuVxLzQDPnDMEvYWCDjwNMv5L6",
+        "amountLamports": "1173767",
+        "finalized": true,
+        "balanceDeltaVerified": true
+      }
+    ],
+    "transactions": [
+      {
+        "signature": "2jmQJZeHQDjiqAR74SaNtEjVVazcQVT9Bq2zmfbmySDSGaq5NERyUwXYACxpWZJuVxLzQDPnDMEvYWCDjwNMv5L6",
+        "slot": 531138833,
+        "feePayer": "2actLkm7XNzh9d5cEt4VqkbA8Hgmdj6sfsMM8KexKZrP",
+        "ownerSigned": true,
+        "cryptographicSignaturesVerified": 2,
+        "networkFeeLamports": "85000",
+        "ownerNetCreditLamports": "2363848",
+        "finalized": true
+      }
+    ],
+    "signingCalls": 0,
+    "broadcastCalls": 0
+  },
+  "ownerXClaim": {
+    "readOnly": true,
+    "checkedAt": "2026-12-09T09:39:31.497Z",
+    "build": "efc913f6d72b0870a8146cfa7177d9918160ef0d",
+    "status": "owner-X-claim-finalized",
+    "wallet": "2actLkm7XNzh9d5cEt4VqkbA8Hgmdj6sfsMM8KexKZrP",
+    "mint": "Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6",
+    "batchId": "xbc3bbf69a1c6d51b8e72a64b9c1d912b289083321",
+    "collections": 5,
+    "amountLamports": "424550",
+    "fundingBalanceDeltaVerified": true,
+    "payoutBalanceDeltaVerified": true,
+    "transactions": [
+      {
+        "label": "funding",
+        "signature": "3o2bY1fRQmoMAugn84NgCwfe8dXNQyy7JX81L2AWxbazjuNaaMn7Uz6Wuy2rxeNEjZseysTLFNfdftJ8zdig3Zak",
+        "slot": 531139518,
+        "feePayer": "2actLkm7XNzh9d5cEt4VqkbA8Hgmdj6sfsMM8KexKZrP",
+        "networkFeeLamports": "85000",
+        "cryptographicSignaturesVerified": 2,
+        "finalized": true
+      },
+      {
+        "label": "payout",
+        "signature": "2ALZm6g464FXs44qnXTa18Cv5HqYa5LAdWyiLCJMvwU3kSfro5S6BncpHd9MBWQP47Lebfgy18eQKS6YL114dJUu",
+        "slot": 531139902,
+        "feePayer": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+        "networkFeeLamports": "5000",
+        "cryptographicSignaturesVerified": 1,
+        "finalized": true
+      }
+    ],
+    "signingCalls": 0,
+    "broadcastCalls": 0
+  },
+  "liveStatus": {
+    "checkedAt": "2026-12-09T09:57:08.685Z",
+    "revision": "45adbf0ac4be07d9bf7661650bf8ce59b9f020be",
+    "readOnly": true,
+    "ordinarySingleRequests": true,
+    "statusRecords": [
+      {
+        "cluster": "devnet",
+        "build": "45adbf0ac4be07d9bf7661650bf8ce59b9f020be",
+        "status": "operational",
+        "checks": [
+          {
+            "id": "storage",
+            "status": "operational"
+          },
+          {
+            "id": "network",
+            "status": "operational"
+          }
+        ],
+        "observedAt": "2026-12-09T09:55:48.472Z",
+        "scope": "storage-network-and-v3-settlement-evidence",
+        "settlementVerified": false,
+        "settlementEvidence": {
+          "verified": false,
+          "scope": "all-recorded-v3-collections",
+          "recorded": 41,
+          "checked": 0,
+          "reason": "verification-pending",
+          "status": "pending",
+          "refreshing": true,
+          "lastVerified": {
+            "verified": true,
+            "scope": "all-recorded-v3-collections",
+            "recorded": 41,
+            "checked": 41,
+            "checkedAt": "2026-12-09T09:55:30.472Z",
+            "expiresAt": "2026-12-09T09:56:30.472Z",
+            "fresh": false
+          }
+        },
+        "mainnetActivationAuthorized": false,
+        "respondedAt": "2026-12-09T09:56:35.995Z"
+      },
+      {
+        "cluster": "devnet",
+        "build": "45adbf0ac4be07d9bf7661650bf8ce59b9f020be",
+        "status": "operational",
+        "checks": [
+          {
+            "id": "storage",
+            "status": "operational"
+          },
+          {
+            "id": "network",
+            "status": "operational"
+          }
+        ],
+        "observedAt": "2026-12-09T09:57:07.332Z",
+        "scope": "storage-network-and-v3-settlement-evidence",
+        "settlementVerified": true,
+        "settlementEvidence": {
+          "verified": true,
+          "scope": "all-recorded-v3-collections",
+          "recorded": 41,
+          "checked": 41,
+          "status": "verified",
+          "checkedAt": "2026-12-09T09:56:58.375Z",
+          "expiresAt": "2026-12-09T09:57:58.375Z",
+          "cached": true
+        },
+        "mainnetActivationAuthorized": false,
+        "respondedAt": "2026-12-09T09:57:07.353Z"
+      }
+    ],
+    "xFeeCopyDeployed": true,
+    "mainnetPublicUnchanged": true,
+    "mainnetBuild": {
+      "schemaVersion": 1,
+      "cluster": "mainnet-beta",
+      "exploreCluster": "mainnet-beta",
+      "mainnetEnabled": true,
+      "mainnetReadOnly": false,
+      "readOnlyPreview": false,
+      "devWalletEnabled": false,
+      "publicIdentity": {
+        "routerProgram": "",
+        "fundedMint": "Bv1a7cEj5aRnJQhMw4kRQqAFesMSd5LwcDnUzq52BMmr",
+        "fundedPool": "",
+        "tradeFeeRecipient": "M1HfA8vPXwGGn8uv5p9BZSYjsh4jhxhoMfDx2sGsj4M",
+        "tradeFeeBps": "100",
+        "apiBase": "/"
+      },
+      "sourceDigest": "2f9d5bcb5bee6f9461a2010d9c1d15004269433056999da55d3a647ffe97240f"
+    },
+    "mainnetStatus": {
+      "cluster": "mainnet-beta",
+      "build": "e1ec36795c76f34208b06dfc78ac86a4ffc529d7",
+      "status": "operational",
+      "checks": [
+        {
+          "id": "storage",
+          "status": "operational"
+        },
+        {
+          "id": "network",
+          "status": "operational"
+        }
+      ],
+      "observedAt": "2026-12-09T09:57:09.651Z",
+      "scope": "storage-network-and-v3-settlement-evidence",
+      "settlementVerified": false,
+      "settlementEvidence": {
+        "verified": false,
+        "scope": "all-recorded-v3-collections",
+        "recorded": 0,
+        "checked": 0,
+        "reason": "v3-settlement-disabled",
+        "status": "unavailable",
+        "checkedAt": "2026-12-09T09:57:09.649Z",
+        "expiresAt": "2026-12-09T09:58:09.649Z",
+        "cached": false
+      },
+      "mainnetActivationAuthorized": false,
+      "respondedAt": "2026-12-09T09:57:09.651Z"
+    }
+  },
+  "services": {
+    "checkedAt": "2026-12-09T09:56:51.234344+00:00",
+    "revision": "45adbf0ac4be07d9bf7661650bf8ce59b9f020be",
+    "mainnetUnchanged": true,
+    "mainnetCount": 7,
+    "allHealthy": true,
+    "services": {
+      "app": {
+        "id": "d00fe2baa15526cbd5da1b1e27842b6ff5a11c5456f149abe7005bc6f2080317",
+        "image": "sha256:88b0fa6477df3c431e1a76ca37a27aa3b24b28144a74dbd3b938df28003012f3",
+        "status": "running",
+        "health": "healthy",
+        "restarts": 0,
+        "paused": false
+      },
+      "rpc-gateway": {
+        "id": "c0b34d2e8ca101da80757c12effae978e9bd89aeb03955a9c9719de431bb4ab3",
+        "image": "sha256:f3abe62cded895c0739e272cced39c2eeb9a7fe69fe7a9bb8cbeb031d6879a0a",
+        "status": "running",
+        "health": "healthy",
+        "restarts": 0,
+        "paused": false
+      },
+      "price-signer": {
+        "id": "36afd0cf5cfd90744670e2a4f9525a72bce9e6d8c8fa0941029a9e8a5ff8bb17",
+        "image": "sha256:f24cab2a1364225b4c1d7368625589619763bf6caec19a9c86af8e6efb965b5c",
+        "status": "running",
+        "health": "healthy",
+        "restarts": 0,
+        "paused": false
+      },
+      "fee-collector": {
+        "id": "0835fde0cb45b922e569667619cc8afd31cdfe39563b9ee672646c7591962d93",
+        "image": "sha256:88b0fa6477df3c431e1a76ca37a27aa3b24b28144a74dbd3b938df28003012f3",
+        "status": "running",
+        "health": "healthy",
+        "restarts": 0,
+        "paused": false
+      },
+      "buyback-worker": {
+        "id": "be48aa4bf96871b53031c4c6c99d18904ec7d56a12ba43e02e1151f62334f6bf",
+        "image": "sha256:88b0fa6477df3c431e1a76ca37a27aa3b24b28144a74dbd3b938df28003012f3",
+        "status": "running",
+        "health": "healthy",
+        "restarts": 0,
+        "paused": false
+      },
+      "agency-buyback-worker": {
+        "id": "c980969c3e778e5a7d3f5db7d4ba8bf4bc23a57dd5e643e316a1ff1ddabf8440",
+        "image": "sha256:88b0fa6477df3c431e1a76ca37a27aa3b24b28144a74dbd3b938df28003012f3",
+        "status": "running",
+        "health": "healthy",
+        "restarts": 0,
+        "paused": false
+      },
+      "db": {
+        "id": "391b73a8a54089765eef52706caf9a4708e4c1e6031933a8e5ccfae085c1c162",
+        "image": "sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73",
+        "status": "running",
+        "health": "healthy",
+        "restarts": 0,
+        "paused": false
+      },
+      "rpc-cache": {
+        "id": "9bb316163d2233d067c05600667ec00d41d85620cfc63a18b8b9973ed9c44685",
+        "image": "sha256:5af80107c1eeecb484a2269b80a26d12bfa6521787da4663bd9f19f60a163483",
+        "status": "running",
+        "health": "healthy",
+        "restarts": 0,
+        "paused": false
+      },
+      "tunnel": {
+        "id": "d8a38f8d904a3ca52019e60146d29452608558cf2ba957522a4b1d47547245f2",
+        "image": "sha256:55c7e3e8d89d5e8d20b75a82f3602cbf98e06db406e73e282073cfdc5a9a3af6",
+        "status": "running",
+        "health": null,
+        "restarts": 0,
+        "paused": false
+      }
+    }
+  },
+  "localWorkerRecovery": {
+    "report": "docs/evidence/devnet-reward-local-recovery-2026-12-09.json",
+    "scope": "Production scheduler, chain and durable store with actual killed/restarted child processes and an offline synthetic bank; not fresh live financial certification.",
+    "assets": [
+      "SOL",
+      "Devnet USDC"
+    ],
+    "leavesPerCapacityCase": 33,
+    "passes": [
+      32,
+      1
+    ],
+    "faults": [
+      "held journal lock",
+      "durable prepared original",
+      "accepted synthetic submission with lost acknowledgement",
+      "durable paid proof",
+      "RPC unavailable or changed receipt",
+      "proof commit failure",
+      "lost proof commit acknowledgement"
+    ],
+    "newSigningDuringRecovery": 0,
+    "recoveryBroadcasts": 0
+  },
+  "migrationReadiness": {
+    "readOnly": true,
+    "scope": "approved-public-QA-launches-without-community-drops",
+    "checkedAt": "2026-12-09T09:43:10.336Z",
+    "build": "efc913f6d72b0870a8146cfa7177d9918160ef0d",
+    "genesisVerified": true,
+    "programIdentityVerified": true,
+    "runtimeAndSelectedStateStable": true,
+    "changedInputs": [],
+    "approvedWalletCount": 2,
+    "approvedMintCount": 7,
+    "qaLaunchesInspected": 29,
+    "excludedExistingDrops": 24,
+    "excludedExistingAttemptsOrCaps": 0,
+    "otherSelectedMintSlackLamports": "107940000",
+    "recordedMemoChargeLamports": "5000",
+    "candidates": [
+      {
+        "mint": "2ufEtcM8hX8knuU35RVCpBL6tqUp4QcApkLcRa3fN4qa",
+        "creator": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+        "qaProvenance": "approved-public-QA-wallet",
+        "funded": true,
+        "poolAbsent": true,
+        "curveComplete": false,
+        "frozen300SecondPolicy": true,
+        "benchmarkCandidate": false,
+        "readiness": "nearcomplete-needs-exact-buy-quote-setup-and-simulation",
+        "frozenPolicyVerified": true,
+        "actualClaimWindowSeconds": 300,
+        "nativeSolCurve": false,
+        "remainingCurveQuoteEstimateLamports": "12013923",
+        "estimateIsUnsignedQuoteOrSimulation": false,
+        "conservativeMigrationAndWorkerMaximumLamports": "72060000",
+        "remainingCompletionBuySetupMaximumLamports": "35875000",
+        "roughQuoteWithinRemainingCeiling": true,
+        "fullFresh300SecondAcceptance": false
+      },
+      {
+        "mint": "66oirnLUTUaJAMY5HWkM1Cmv6FzHrvBh4TpCjoyzEWSn",
+        "creator": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+        "qaProvenance": "approved-public-QA-wallet",
+        "funded": true,
+        "poolAbsent": true,
+        "curveComplete": false,
+        "frozen300SecondPolicy": false,
+        "benchmarkCandidate": false,
+        "readiness": "frozen-policy-unverified",
+        "frozenPolicyVerified": false,
+        "nativeSolCurve": true,
+        "remainingCurveQuoteEstimateLamports": "818562341",
+        "estimateIsUnsignedQuoteOrSimulation": false,
+        "conservativeMigrationAndWorkerMaximumLamports": "72060000",
+        "remainingCompletionBuySetupMaximumLamports": "35875000",
+        "roughQuoteWithinRemainingCeiling": false,
+        "fullFresh300SecondAcceptance": false
+      },
+      {
+        "mint": "7TAfAty3K1h4dZ1vj6xZqeCzdKXeGYnKJ8q4SZqY8Eji",
+        "creator": "5UoXY5wsx3KeNCKtgE8mho5oFkANLoVS2oNaG2ELkMrc",
+        "qaProvenance": "approved-public-QA-mint",
+        "funded": true,
+        "poolAbsent": false,
+        "curveComplete": true,
+        "frozen300SecondPolicy": true,
+        "benchmarkCandidate": false,
+        "readiness": "already-migrated-no-new-cutoff",
+        "frozenPolicyVerified": true,
+        "actualClaimWindowSeconds": 300,
+        "nativeSolCurve": true,
+        "remainingCurveQuoteEstimateLamports": "0",
+        "estimateIsUnsignedQuoteOrSimulation": false,
+        "conservativeMigrationAndWorkerMaximumLamports": "72060000",
+        "remainingCompletionBuySetupMaximumLamports": "35875000",
+        "roughQuoteWithinRemainingCeiling": true,
+        "fullFresh300SecondAcceptance": false
+      },
+      {
+        "mint": "8HrZpe6mwyewhATdNUs9HS9eHHfZ9a5WJaBVLzaeY78C",
+        "creator": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+        "qaProvenance": "approved-public-QA-wallet",
+        "funded": true,
+        "poolAbsent": true,
+        "curveComplete": false,
+        "frozen300SecondPolicy": false,
+        "benchmarkCandidate": false,
+        "readiness": "frozen-policy-unverified",
+        "frozenPolicyVerified": false,
+        "nativeSolCurve": true,
+        "remainingCurveQuoteEstimateLamports": "841424639",
+        "estimateIsUnsignedQuoteOrSimulation": false,
+        "conservativeMigrationAndWorkerMaximumLamports": "72060000",
+        "remainingCompletionBuySetupMaximumLamports": "35875000",
+        "roughQuoteWithinRemainingCeiling": false,
+        "fullFresh300SecondAcceptance": false
+      },
+      {
+        "mint": "GVxZ6jLr7dn4xT7MrVmXCPXrC69ZoVHw32EgRdtkdy4q",
+        "creator": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+        "qaProvenance": "approved-public-QA-wallet",
+        "funded": true,
+        "poolAbsent": true,
+        "curveComplete": false,
+        "frozen300SecondPolicy": false,
+        "benchmarkCandidate": false,
+        "readiness": "frozen-policy-unverified",
+        "frozenPolicyVerified": false,
+        "nativeSolCurve": true,
+        "remainingCurveQuoteEstimateLamports": "841424636",
+        "estimateIsUnsignedQuoteOrSimulation": false,
+        "conservativeMigrationAndWorkerMaximumLamports": "72060000",
+        "remainingCompletionBuySetupMaximumLamports": "35875000",
+        "roughQuoteWithinRemainingCeiling": false,
+        "fullFresh300SecondAcceptance": false
+      }
+    ],
+    "nextStep": "Only a stable completed un-migrated candidate can proceed to a separately reviewed bounded migration simulation/journal plan; nearcomplete candidates first need an exact unsigned buy/setup quote. This inventory authorizes no mutation and proves no throughput.",
+    "inventoryExitCode": 0,
+    "unitsQualification": "The non-native-SOL curve numeric reserve estimate uses its quote asset units, not lamports. It is excluded from this native-SOL bootstrap; no budget comparison or readiness claim is made from that number."
+  },
+  "remaining": {
+    "ownerSteps": [
+      "Approve and complete an actual Quick Buy in the owner wallet.",
+      "Complete allowlisted admin-wallet authentication and emailed single-use code for a bounded Devnet withdrawal."
+    ],
+    "engineering": [
+      {
+        "flow": "buyback-accepted-send-crash",
+        "status": "unverified",
+        "reason": "Every eligible explicitly proven QA source is already spent. No new buy, hold or financial submission was made in this continuation; normal burns and local controller tests are not live crash acceptance."
+      },
+      {
+        "flow": "fresh-complete-archived-migration",
+        "status": "not-executed",
+        "reason": "No stable candidate in the explicit QA inventory qualifies for the native-SOL bounded bootstrap; current full production delivery-throughput evidence is absent. Original ec76 proposal and archives remain preserved, with no invented timing, reopened drop, larger budget or extended window."
+      },
+      {
+        "flow": "larger-scale-full-operational-failure-matrix",
+        "status": "partial",
+        "reason": "Local 33-leaf/default-worker and real subprocess fault coverage is expanded. Fresh live container/production-volume and admitted 1,000-recipient financial throughput acceptance remain uncertified; the 1,000 cap remains unchanged."
+      }
+    ],
+    "historicalArchive": "Historical Bk8/28 lacks a surviving authentic raw archive; later current-state proofs cannot certify it.",
+    "additionalFundingRequired": false
+  },
+  "mainnet": {
+    "containersUnchanged": 7,
+    "publicConfigurationUnchanged": true,
+    "mutations": 0,
+    "readOnlyChecksPerformed": true
+  },
+  "artifacts": [
+    {
+      "path": "tmp/devnet-fixall-release-root.log",
+      "sha256": "11ff3b5ac8f674002886b67daf71293ee90edc59818cb6408343acce08c584f6"
+    },
+    {
+      "path": "tmp/devnet-fixall-release-security.json",
+      "sha256": "35dc048226e283fe42deff509bd699da41a6d9e3cea76d01ccd102e31789ece9"
+    },
+    {
+      "path": "tmp/devnet-fixall-integration.json",
+      "sha256": "5bc3fbae72edaf0ea77179fade4b31b46ead9d5ff755fc04f44a2b9b06a653ac"
+    },
+    {
+      "path": "tmp/devnet-fixall-release.json",
+      "sha256": "f9802cc35595075ca847444bb09fac4b3a108dd493170d186493bd25b26ca0a7"
+    },
+    {
+      "path": "tmp/devnet-fixall-activation.json",
+      "sha256": "b69ec8a21a97889b8611c480f863dcae3b55a84d02818be793ac99155a5ddb3b"
+    },
+    {
+      "path": "tmp/devnet-fixall-services.json",
+      "sha256": "5ef96078554d696953fe76b1d16de659cdb928c154473ce54dd0dbc02de42d8c"
+    },
+    {
+      "path": "tmp/devnet-fixall-public.json",
+      "sha256": "df6b14b6d8e21f77b18301f08d5fa3fe0d4f17f9c87c97091ae455c202564c76"
+    },
+    {
+      "path": "tmp/devnet-fixall-owner-claim.json",
+      "sha256": "3c99c36889aea11c3161a9c6cb8ce7b8fd47c59fa18c7985a884749164e33e76"
+    },
+    {
+      "path": "tmp/devnet-fixall-x-proof.json",
+      "sha256": "15bd9c9d541430e4b6a14086b8d1a3b5b752fe42663d74c692c6d6883423e977"
+    },
+    {
+      "path": "tmp/devnet-fixall-migration-candidates.json",
+      "sha256": "07005507cdd6b3913f3779fc1ecd79a5d581bb2a6beba1ef5791875507ae5e12"
+    },
+    {
+      "path": "tmp/devnet-fixall-pages.json",
+      "sha256": "4044a067df014de49927ffa43edff60b7c860598c8b72b2d25fe9a1f2d563fcd"
+    },
+    {
+      "path": "tmp/devnet-fixall-x-refresh-focused.log",
+      "sha256": "5040a5accc09f38f30ef857824393d8e7a26bf4deb82c68c02f4de8f34ca3e57"
+    },
+    {
+      "path": "tmp/devnet-fixall-public-cold-window.log",
+      "sha256": "d1f5c02c91093fb8f0dbf6e4dd5230c7466f99ee197d2e9b10f631675fa7b7cf"
+    }
+  ],
+  "coldStart": {
+    "collectorFirstReadySeconds": 212,
+    "collectorFirstReadyAt": "2026-12-09T09:52:58.406Z",
+    "collectorSecondReadyAt": "2026-12-09T09:55:51.751Z",
+    "firstOrdinaryStatusWindow": "Did not publish fresh verification during cold startup and concurrent page checks; failure log retained. Later ordinary requests verified 41/41, including a subsequent TTL refresh.",
+    "limits": "Final healthy/fresh results do not certify instantaneous cold-start readiness or whole-worker throughput."
+  }
+}
