@@ -1418,6 +1418,15 @@
         "incoming credit option is explicit, unique and limited to aborted cleanup; empty archive requires reconcile",
         "only a validated zero-action cleanup state can be archived; original state and signed journals stay untouched"
       ]
+    },
+    {
+      "path": "tests/community-reward-credit.test.mjs",
+      "requiredTests": [
+        "two genuine Daily Bonus leaves prove full native credits without expanding the funding allowance",
+        "wrong reward kind, source, cycle, recipient, mint, amount, duplicate, failed proof or receipt reject",
+        "correctly named reward option preserves old holder option and rejects mixed aliases",
+        "typed holder credits keep the original proof bytes and reject cross-kind signature reuse"
+      ]
     }
   ]
 }

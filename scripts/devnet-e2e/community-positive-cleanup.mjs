@@ -6,18 +6,19 @@ import bs58 from 'bs58';import nacl from 'tweetnacl';
 import {buildTradeTransaction,submitTrade} from '../../pump-trading.js';import {verifyAppTradeReferralReceipt} from '../../server/app-trade-referral-receipt.mjs';
 import {validateCommunitySetupStorage} from './community-runner-envelope.mjs';
 import {assertCleanupAuthorization,loadCleanupEligibility} from './community-aborted-cleanup.mjs';
-import {parseCleanupCreditOptions,verifyCleanupHolderCredits,archiveEmptyCleanupState} from './community-holder-credit.mjs';
+import {parseCleanupCreditOptions,archiveEmptyCleanupState} from './community-holder-credit.mjs';
+import {verifyCleanupRewardCredits} from './community-reward-credit.mjs';
 import {acquireCommunityRunnerLock} from './community-runner-lock.mjs';import {DEVNET_GENESIS_HASH,PROGRAM_ID,PROGRAM_DATA_SHA256} from './config.mjs';
 import {fenceRewardLedgerDirectory} from '../../server/reward-store-durability.mjs';
 import {cleanupSellAmount,verifyCleanupBaseReceipt,verifyCleanupSellReceipt,verifyCleanupRefundReceipt,verifiedEmptyCleanupAta,validateCleanupState,createCleanupJournal} from './community-cleanup-journal.mjs';
 process.on('uncaughtException',error=>{console.error(String(error?.message||error).replace(/https?:\/\/[^\s"']+/g,'[redacted-url]'));process.exit(1);});
 const [action,localRevision,deployedRevision,privateDirectory,bundleFile,...flags]=process.argv.slice(2),MINT='BkLnJSsxPGhmbuXhKwtqhQ1C9Chwcp3Abe6hanRgWjuB',FUNDER='47W7HSNkRYeTax4FeeVeDnFK747BCzhtFzeBSz9zgyhc';
 assert(['sell','close-refund','reconcile'].includes(action)&&[localRevision,deployedRevision].every(v=>/^[a-f0-9]{40}$/.test(v||''))&&privateDirectory&&bundleFile,
- 'Usage: node scripts/devnet-e2e/community-positive-cleanup.mjs <sell|close-refund|reconcile> <committedLocalRevision> <deployedRevision> <privateRunDirectory> <bundle.json> [--aborted-run] [--incoming-holder-credit <proof.json>] [--archive-empty-state]');
+ 'Usage: node scripts/devnet-e2e/community-positive-cleanup.mjs <sell|close-refund|reconcile> <committedLocalRevision> <deployedRevision> <privateRunDirectory> <bundle.json> [--aborted-run] [--incoming-holder-credit <proof.json> | --incoming-reward-credit <proof.json>] [--archive-empty-state]');
 const options=parseCleanupCreditOptions(flags,{action}),{abortedRun}=options;
 assertCleanupAuthorization({abortedRun,localRevision});
 const execute=promisify(execFile);assert.equal((await execute('git',['rev-parse','HEAD'])).stdout.trim(),localRevision);
-const ownFiles=['scripts/devnet-e2e/community-positive-cleanup.mjs','scripts/devnet-e2e/community-holder-credit.mjs','scripts/devnet-e2e/community-cleanup-journal.mjs','scripts/devnet-e2e/community-aborted-cleanup.mjs','scripts/devnet-e2e/community-positive-proof.mjs',
+const ownFiles=['scripts/devnet-e2e/community-positive-cleanup.mjs','scripts/devnet-e2e/community-holder-credit.mjs','scripts/devnet-e2e/community-reward-credit.mjs','scripts/devnet-e2e/community-cleanup-journal.mjs','scripts/devnet-e2e/community-aborted-cleanup.mjs','scripts/devnet-e2e/community-positive-proof.mjs',
  'scripts/devnet-e2e/community-runner-lock.mjs','scripts/devnet-e2e/community-runner-envelope.mjs','scripts/devnet-e2e/config.mjs','pump-trading.js','phantom-mobile-crypto.js',
  'trade-account-setup.js','funded-burn.js','server/app-trade-referral-receipt.mjs','package.json','package-lock.json'];
 await execute('git',['ls-files','--error-unmatch',...ownFiles]);await execute('git',['diff','--quiet','HEAD','--',...ownFiles]);
@@ -42,7 +43,7 @@ for(const row of Object.values(original.wires)){
 }
 assert(genuineRaw>0n&&originalSpent<=398000000n&&originalNetwork<=50000n);
 let incoming={totalLamports:'0',credits:[]},incomingBinding={};if(options.incomingHolderBundleFile){
- const bytes=await readFile(options.incomingHolderBundleFile);incoming=await verifyCleanupHolderCredits({bundle:JSON.parse(bytes),connection});
+ const bytes=await readFile(options.incomingHolderBundleFile);incoming=await verifyCleanupRewardCredits({bundle:JSON.parse(bytes),connection});
  incomingBinding={incomingHolderBundleHash:hash(bytes),incomingHolderCredits:incoming.credits};
 }
 expectedNative+=BigInt(incoming.totalLamports);

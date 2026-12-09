@@ -14,13 +14,13 @@ export function parseCleanupCreditOptions(flags,{action}){
  for(let i=0;i<flags.length;i++){const flag=flags[i];assert(!seen.has(flag),'Duplicate cleanup option.');seen.add(flag);
   if(flag==='--aborted-run')result.abortedRun=true;
   else if(flag==='--archive-empty-state')result.archiveEmptyState=true;
-  else if(flag==='--incoming-holder-credit'){const file=flags[++i];assert(typeof file==='string'&&file.length>0&&!file.startsWith('--'),'Incoming holder proof bundle is required.');result.incomingHolderBundleFile=file;}
+  else if(flag==='--incoming-holder-credit'||flag==='--incoming-reward-credit'){assert(!result.incomingHolderBundleFile,'Incoming credit aliases are mutually exclusive.');const file=flags[++i];assert(typeof file==='string'&&file.length>0&&!file.startsWith('--'),'Incoming holder proof bundle is required.');result.incomingHolderBundleFile=file;}
   else assert.fail('Unknown cleanup option.');
  }
  assert(!result.incomingHolderBundleFile||result.abortedRun,'Incoming holder credits are limited to this explicit aborted QA cleanup.');
  assert(!result.archiveEmptyState||result.abortedRun&&action==='reconcile','Empty cleanup-state archival requires aborted reconcile.');return result;
 }
-function pacedReads(connection){
+export function pacedReads(connection){
  let tail=Promise.resolve(),last=0;const methods=new Set(['getGenesisHash','getAccountInfo','getAccountInfoAndContext','getTransaction','getParsedTransaction','getSignatureStatuses','getSignaturesForAddress','getBlockSignatures']);
  return new Proxy(connection,{get(target,name){const value=Reflect.get(target,name,target);if(typeof value!=='function')return value;
   if(!methods.has(name))return value.bind(target);return async(...args)=>{const turn=tail.then(async()=>{await new Promise(resolve=>setTimeout(resolve,Math.max(0,last+500-Date.now())));last=Date.now();});tail=turn.catch(()=>{});await turn;return value.apply(target,args);};}});

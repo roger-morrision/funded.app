@@ -1,0 +1,2157 @@
+{
+  "bundle": {
+    "version": 1,
+    "scope": "production-reward-credit",
+    "cluster": "devnet",
+    "programId": "9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf",
+    "approvedHash": "1210b68e76dc6c4fdf27918ac34439613a72a66ab2c6d14ed11c6351fcd9eddf",
+    "authority": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+    "mint": "BkLnJSsxPGhmbuXhKwtqhQ1C9Chwcp3Abe6hanRgWjuB",
+    "wallet": "HZdygnYG7QzGnUsWB9oJSQzGVLDknzf8hvc4f5ELTQbV",
+    "credits": [
+      {
+        "kind": "bonus",
+        "mint": "BkLnJSsxPGhmbuXhKwtqhQ1C9Chwcp3Abe6hanRgWjuB",
+        "snapshotId": "2026-12-08",
+        "source": "411EVK8YiEfKmbEKTJiQEcF4MJN28paEQmDjiRJ6dvGcMzc5RSpcQPPGmE4KdT8rcDJbBjv9wJmCkXnG3tWaiqNk",
+        "signature": "4qmin5Kmsh9VsQ41wPTZF8eN1WSTCcXi6AtizcExpUkHyERkDZMup1XEjxgM6pwCNGGvjcbEX7xAgYnsCn8tDr9d",
+        "slot": 531000032,
+        "amountLamports": "6952",
+        "cycle": "HStAjw9VUFxZKHhbWn2vXdWT54SCG4HtDndREJQaVaEB"
+      },
+      {
+        "kind": "bonus",
+        "mint": "Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6",
+        "snapshotId": "2026-12-08",
+        "source": "5iXbdbabwiSmrmWihAoyN98NTY3bF8rFAdTRfszFL8JbhjeEmXW2gjppjwZL1PAQAkV8zEhZmqkw4SNVhms4UQUD",
+        "signature": "3KsCkxkh9ARWUP7ofknuRywv8dWz8M3dfN2J3StfKfqKMYZa5KKpFk8REApmG2mqWDyoEK2SEquEPnasEsunTPGh",
+        "slot": 531000667,
+        "amountLamports": "2014",
+        "cycle": "C4LEMqFo2wrc5sFETgP1x2u7MLTcYBn4FGqrWa5VhtHq"
+      }
+    ],
+    "state": {},
+    "ledger": {
+      "dailyBonusSnapshots": {
+        "2026-12-08": {
+          "snapshot": {
+            "version": 1,
+            "day": "2026-12-08",
+            "start": 1796688000,
+            "end": 1796774400,
+            "eligibilityBasis": "settlement-time-v1",
+            "policy": {
+              "version": 1,
+              "periodSeconds": 86400,
+              "timezone": "UTC",
+              "categories": [
+                "creators",
+                "referrals",
+                "traders"
+              ],
+              "categoryWeights": [
+                1,
+                1,
+                1
+              ],
+              "rankPercents": [
+                50,
+                30,
+                20
+              ],
+              "metrics": {
+                "creators": "settled-creator-fee-usd-micros",
+                "referrals": "three-level-full-fees-usd-micros",
+                "traders": "finalized-trading-volume-usd-micros"
+              },
+              "tieBreak": "wallet-address-ascending",
+              "traderEligibility": "direct-signers-v1",
+              "unfilledRank": "retain-in-community-vault",
+              "scoringBasis": "common-usd-v2",
+              "eligibilityBasis": "settlement-time-v1",
+              "referralScoring": "three-level-full-fees-v1"
+            },
+            "rankings": {
+              "creators": [
+                {
+                  "rank": 1,
+                  "wallet": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+                  "scoreUsdMicros": "98258",
+                  "percentOfCategory": 50,
+                  "bonusLamports": "8967"
+                }
+              ],
+              "referrals": [
+                {
+                  "rank": 1,
+                  "wallet": "4yRRW1ikd1JaSzZFCngnx2ChuUHu1FRdRCTS6m5NN42v",
+                  "scoreUsdMicros": "216629",
+                  "percentOfCategory": 50,
+                  "bonusLamports": "8967"
+                },
+                {
+                  "rank": 2,
+                  "wallet": "7ngaVZdeipr6uZy2inh267PjZLLYFuAfsPoTRZixjJMk",
+                  "scoreUsdMicros": "216629",
+                  "percentOfCategory": 30,
+                  "bonusLamports": "5380"
+                },
+                {
+                  "rank": 3,
+                  "wallet": "9wFEV3bLscLqvXVYwXMyF5CaniccndLi4fGivSCuYs3R",
+                  "scoreUsdMicros": "216629",
+                  "percentOfCategory": 20,
+                  "bonusLamports": "3587"
+                }
+              ],
+              "traders": [
+                {
+                  "rank": 1,
+                  "wallet": "HZdygnYG7QzGnUsWB9oJSQzGVLDknzf8hvc4f5ELTQbV",
+                  "scoreUsdMicros": "20904405",
+                  "percentOfCategory": 50,
+                  "bonusLamports": "8966"
+                },
+                {
+                  "rank": 2,
+                  "wallet": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+                  "scoreUsdMicros": "11837299",
+                  "percentOfCategory": 30,
+                  "bonusLamports": "5380"
+                },
+                {
+                  "rank": 3,
+                  "wallet": "jyc6nduhF4WYBGEiPm4zLukK9UhhSnqGRy1BJRs3xEL",
+                  "scoreUsdMicros": "395019",
+                  "percentOfCategory": 20,
+                  "bonusLamports": "3587"
+                }
+              ]
+            },
+            "sources": [
+              {
+                "collectionSignature": "411EVK8YiEfKmbEKTJiQEcF4MJN28paEQmDjiRJ6dvGcMzc5RSpcQPPGmE4KdT8rcDJbBjv9wJmCkXnG3tWaiqNk",
+                "settlementSignature": "3Lu1o26BpDaGuQVQiUpecmepX6pywu6pRAcUmgpLfQtocmX4a5Mbyi1Lw1pSqP7Ws5wXktdkcLpLYY4sEboWVpeY",
+                "mint": "BkLnJSsxPGhmbuXhKwtqhQ1C9Chwcp3Abe6hanRgWjuB",
+                "amountLamports": "41712",
+                "payableLamports": "34760",
+                "retainedLamports": "6952",
+                "allocations": [
+                  {
+                    "recipient": "4yRRW1ikd1JaSzZFCngnx2ChuUHu1FRdRCTS6m5NN42v",
+                    "amount": "6952"
+                  },
+                  {
+                    "recipient": "7ngaVZdeipr6uZy2inh267PjZLLYFuAfsPoTRZixjJMk",
+                    "amount": "4171"
+                  },
+                  {
+                    "recipient": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+                    "amount": "11123"
+                  },
+                  {
+                    "recipient": "9wFEV3bLscLqvXVYwXMyF5CaniccndLi4fGivSCuYs3R",
+                    "amount": "2781"
+                  },
+                  {
+                    "recipient": "HZdygnYG7QzGnUsWB9oJSQzGVLDknzf8hvc4f5ELTQbV",
+                    "amount": "6952"
+                  },
+                  {
+                    "recipient": "jyc6nduhF4WYBGEiPm4zLukK9UhhSnqGRy1BJRs3xEL",
+                    "amount": "2781"
+                  }
+                ]
+              },
+              {
+                "collectionSignature": "5iXbdbabwiSmrmWihAoyN98NTY3bF8rFAdTRfszFL8JbhjeEmXW2gjppjwZL1PAQAkV8zEhZmqkw4SNVhms4UQUD",
+                "settlementSignature": "3BCEAbb39WgSM2becFRHT9yuBNi4f5ZCGyJ1SmJgw5RbWyfWqMtwaMLJsdH2H1adMjNwKFSoP2jGnEV9Ppbzdcuj",
+                "mint": "Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6",
+                "amountLamports": "12089",
+                "payableLamports": "10074",
+                "retainedLamports": "2015",
+                "allocations": [
+                  {
+                    "recipient": "4yRRW1ikd1JaSzZFCngnx2ChuUHu1FRdRCTS6m5NN42v",
+                    "amount": "2015"
+                  },
+                  {
+                    "recipient": "7ngaVZdeipr6uZy2inh267PjZLLYFuAfsPoTRZixjJMk",
+                    "amount": "1209"
+                  },
+                  {
+                    "recipient": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+                    "amount": "3224"
+                  },
+                  {
+                    "recipient": "9wFEV3bLscLqvXVYwXMyF5CaniccndLi4fGivSCuYs3R",
+                    "amount": "806"
+                  },
+                  {
+                    "recipient": "HZdygnYG7QzGnUsWB9oJSQzGVLDknzf8hvc4f5ELTQbV",
+                    "amount": "2014"
+                  },
+                  {
+                    "recipient": "jyc6nduhF4WYBGEiPm4zLukK9UhhSnqGRy1BJRs3xEL",
+                    "amount": "806"
+                  }
+                ]
+              }
+            ],
+            "evidence": {
+              "collections": [
+                {
+                  "mint": "BkLnJSsxPGhmbuXhKwtqhQ1C9Chwcp3Abe6hanRgWjuB",
+                  "signature": "411EVK8YiEfKmbEKTJiQEcF4MJN28paEQmDjiRJ6dvGcMzc5RSpcQPPGmE4KdT8rcDJbBjv9wJmCkXnG3tWaiqNk",
+                  "blockTime": 1796733722,
+                  "slot": 530825939,
+                  "settlementSignature": "3Lu1o26BpDaGuQVQiUpecmepX6pywu6pRAcUmgpLfQtocmX4a5Mbyi1Lw1pSqP7Ws5wXktdkcLpLYY4sEboWVpeY",
+                  "settlementBlockTime": 1796733793,
+                  "settlementSlot": 530826235,
+                  "creator": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+                  "referrer": "7ngaVZdeipr6uZy2inh267PjZLLYFuAfsPoTRZixjJMk",
+                  "referralUpline": [
+                    "7ngaVZdeipr6uZy2inh267PjZLLYFuAfsPoTRZixjJMk",
+                    "9wFEV3bLscLqvXVYwXMyF5CaniccndLi4fGivSCuYs3R",
+                    "4yRRW1ikd1JaSzZFCngnx2ChuUHu1FRdRCTS6m5NN42v"
+                  ],
+                  "amountLamports": "1042793",
+                  "claimId": "8eb0eb8a8d33892a0846fb04f4af0b33b5d77bfa6383931a3f4ff75bbc8636e5",
+                  "finalized": true,
+                  "communityLamports": "41712",
+                  "dailyBonusVersion": 1,
+                  "quoteMint": "So11111111111111111111111111111111111111112",
+                  "quoteAsset": "SOL",
+                  "quoteDecimals": 9,
+                  "amountRaw": "1042793",
+                  "scoreUsdMicros": "62639",
+                  "priceEvidence": {
+                    "signature": "3G9rRbkae6vgRRAdHdGGQF6EtuiT86Y7zgGmj4mV2UqxipgPUBFnVygN5RAFiBebrWUJPBqzfrb2y4pK9o6LVqvW",
+                    "slot": 478995867,
+                    "blockTime": 1796733768,
+                    "instructionIndex": 7,
+                    "feedAccount": "7UVimffxr9ow1uXYxsr4LHAcV58mLzhmwaeKvJ1pjLiE",
+                    "feedId": "ef0d8b6fda2ceba41da15d4095d1da392a0d2f8ed0c6c7bc0f4cfac8c280b56d",
+                    "price": "6006864311",
+                    "confidence": "1181210",
+                    "exponent": -8,
+                    "publishTime": 1796733766,
+                    "previousPublishTime": 1796733765,
+                    "messageSha256": "9715b1c5560417afec6315625992c6f5b010de5eb3012a765e50f19c66090957",
+                    "source": "helius-finalized-pyth-mainnet-v1"
+                  }
+                },
+                {
+                  "mint": "Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6",
+                  "signature": "5Bpd2zDNavAYpiibFM2bpiRuLdagAaED8h4hL7qdjymWw2KjSuA2WhTT5Whz6KcwJxAefBjTECLUmAox6RQukBN3",
+                  "blockTime": 1796715919,
+                  "slot": 530751681,
+                  "settlementSignature": "uxjmts1DzYzHTpTFjueLTjT9gvHH6ocWGTXBgkSawnP3PpMZGgEuhmY5cSPawKrQQdPHeURwKNg1tY19buTZjeY",
+                  "settlementBlockTime": 1796715971,
+                  "settlementSlot": 530751897,
+                  "creator": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+                  "referrer": "7ngaVZdeipr6uZy2inh267PjZLLYFuAfsPoTRZixjJMk",
+                  "referralUpline": [
+                    "7ngaVZdeipr6uZy2inh267PjZLLYFuAfsPoTRZixjJMk",
+                    "9wFEV3bLscLqvXVYwXMyF5CaniccndLi4fGivSCuYs3R",
+                    "4yRRW1ikd1JaSzZFCngnx2ChuUHu1FRdRCTS6m5NN42v"
+                  ],
+                  "amountLamports": "296297",
+                  "claimId": "682e8a05943ddb453efbedb3dfb7eca214c921ddca13297032844578a6c1b4b0",
+                  "finalized": true,
+                  "communityLamports": "11852",
+                  "dailyBonusVersion": 1,
+                  "quoteMint": "So11111111111111111111111111111111111111112",
+                  "quoteAsset": "SOL",
+                  "quoteDecimals": 9,
+                  "amountRaw": "296297",
+                  "scoreUsdMicros": "17636",
+                  "priceEvidence": {
+                    "signature": "2soisCtAsmFQmfL4EsqdtUEqsd8X8MDVFUMtnUbvCELNwpTZjieCwFQCmmCi5FY649oBaLXvXQvj7dA7okAjojE6",
+                    "slot": 478912438,
+                    "blockTime": 1796715968,
+                    "instructionIndex": 0,
+                    "feedAccount": "7UVimffxr9ow1uXYxsr4LHAcV58mLzhmwaeKvJ1pjLiE",
+                    "feedId": "ef0d8b6fda2ceba41da15d4095d1da392a0d2f8ed0c6c7bc0f4cfac8c280b56d",
+                    "price": "5952449065",
+                    "confidence": "1076932",
+                    "exponent": -8,
+                    "publishTime": 1796715966,
+                    "previousPublishTime": 1796715965,
+                    "messageSha256": "0aa2d2e8d5300002fc7a9cf1ab568dac6d5f541a477994a5d23265c7cfb476c2",
+                    "source": "helius-finalized-pyth-mainnet-v1"
+                  }
+                },
+                {
+                  "mint": "Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6",
+                  "signature": "5iXbdbabwiSmrmWihAoyN98NTY3bF8rFAdTRfszFL8JbhjeEmXW2gjppjwZL1PAQAkV8zEhZmqkw4SNVhms4UQUD",
+                  "blockTime": 1796717382,
+                  "slot": 530757773,
+                  "settlementSignature": "3BCEAbb39WgSM2becFRHT9yuBNi4f5ZCGyJ1SmJgw5RbWyfWqMtwaMLJsdH2H1adMjNwKFSoP2jGnEV9Ppbzdcuj",
+                  "settlementBlockTime": 1796717398,
+                  "settlementSlot": 530757839,
+                  "creator": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+                  "referrer": "7ngaVZdeipr6uZy2inh267PjZLLYFuAfsPoTRZixjJMk",
+                  "referralUpline": [
+                    "7ngaVZdeipr6uZy2inh267PjZLLYFuAfsPoTRZixjJMk",
+                    "9wFEV3bLscLqvXVYwXMyF5CaniccndLi4fGivSCuYs3R",
+                    "4yRRW1ikd1JaSzZFCngnx2ChuUHu1FRdRCTS6m5NN42v"
+                  ],
+                  "amountLamports": "302228",
+                  "claimId": "0b2bb13eb518eaee0463c46a6a6cb4b575df185a35a2a7fe1b912600045b19bf",
+                  "finalized": true,
+                  "communityLamports": "12089",
+                  "dailyBonusVersion": 1,
+                  "quoteMint": "So11111111111111111111111111111111111111112",
+                  "quoteAsset": "SOL",
+                  "quoteDecimals": 9,
+                  "amountRaw": "302228",
+                  "scoreUsdMicros": "17983",
+                  "priceEvidence": {
+                    "signature": "3ZCEMrCfXocXGGDbGGKYCMLg1DcSPLcnCbbwHRaKjc6sryVEUye9tv7k4ecfp5tAP4gkqKegbPvYF9gCE58oG6nF",
+                    "slot": 478919012,
+                    "blockTime": 1796717375,
+                    "instructionIndex": 5,
+                    "feedAccount": "7UVimffxr9ow1uXYxsr4LHAcV58mLzhmwaeKvJ1pjLiE",
+                    "feedId": "ef0d8b6fda2ceba41da15d4095d1da392a0d2f8ed0c6c7bc0f4cfac8c280b56d",
+                    "price": "5950433370",
+                    "confidence": "1161731",
+                    "exponent": -8,
+                    "publishTime": 1796717374,
+                    "previousPublishTime": 1796717373,
+                    "messageSha256": "f5176091cd5b9fbbf222c3ec420a1d24eb6cca4bd3cbce07d787596b49e8b365",
+                    "source": "helius-finalized-pyth-mainnet-v1"
+                  }
+                }
+              ],
+              "trades": [
+                {
+                  "signature": "3E5zppHYZWCpKqgf9EB4A2FzpTKvZ9Z4w2cRnSQbGju6KSEHowLZWP1Kspwv3VuxZEWmQ3xJAh7isRKedWCetKhA",
+                  "logIndex": 23,
+                  "mint": "2ufEtcM8hX8knuU35RVCpBL6tqUp4QcApkLcRa3fN4qa",
+                  "wallet": "jyc6nduhF4WYBGEiPm4zLukK9UhhSnqGRy1BJRs3xEL",
+                  "blockTime": 1796713962,
+                  "slot": 530743532,
+                  "quoteMint": "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU",
+                  "amountRaw": "197528",
+                  "finalized": true,
+                  "quoteAsset": "USDC",
+                  "quoteDecimals": 6,
+                  "scoreUsdMicros": "197509",
+                  "priceEvidence": {
+                    "signature": "4NTt62tSbWfKk8BpHUWg38FUUMh6ymmQyaaNn3zrzCdnjrCYNTzd33zD8LwyvnJ3BNoRUdSV28aKaN6z8pC1SN17",
+                    "slot": 478902834,
+                    "blockTime": 1796713913,
+                    "instructionIndex": 4,
+                    "feedAccount": "Dpw1EAVrSB1ibxiDQyTAW6Zip3J4Btk2x4SgApQCeFbX",
+                    "feedId": "eaa020c61cc479712813461ce153894a96a6c00b21ed0cfc2798d1f9a9e9c94a",
+                    "price": "99990668",
+                    "confidence": "4340",
+                    "exponent": -8,
+                    "publishTime": 1796713912,
+                    "previousPublishTime": 1796713911,
+                    "messageSha256": "419a6736424b331aa6b985f6296675b2de3d47a7cc0281b0dcdadb24d88e2f20",
+                    "source": "helius-finalized-pyth-mainnet-v1"
+                  }
+                },
+                {
+                  "signature": "3sdzR84MV9YLFa55SB9hpRT4Jvjk1v74S1dMN8UATH9nXpif3BngoD1tekF9CLoC5uFwWAdJ5acMR8gPwDHAqawU",
+                  "logIndex": 71,
+                  "mint": "BkLnJSsxPGhmbuXhKwtqhQ1C9Chwcp3Abe6hanRgWjuB",
+                  "wallet": "5Gv5MYoi2thAC5L4i46jFUfwuDX8HnbPMKM3j4To5a72",
+                  "blockTime": 1796735118,
+                  "slot": 530831762,
+                  "amountLamports": "25184",
+                  "finalized": true,
+                  "quoteMint": "So11111111111111111111111111111111111111112",
+                  "quoteAsset": "SOL",
+                  "quoteDecimals": 9,
+                  "amountRaw": "25184",
+                  "scoreUsdMicros": "1508",
+                  "priceEvidence": {
+                    "signature": "542ftwJ6fcjedn59CLHzEto7Qe6e7LgVvLEdpbdrDJKxR7YUNWo1WubMyLrkX66EQdT6T6yqmCt5zUfdx4ZnwmQU",
+                    "slot": 479001984,
+                    "blockTime": 1796735076,
+                    "instructionIndex": 10,
+                    "feedAccount": "7UVimffxr9ow1uXYxsr4LHAcV58mLzhmwaeKvJ1pjLiE",
+                    "feedId": "ef0d8b6fda2ceba41da15d4095d1da392a0d2f8ed0c6c7bc0f4cfac8c280b56d",
+                    "price": "5990079682",
+                    "confidence": "1075682",
+                    "exponent": -8,
+                    "publishTime": 1796735074,
+                    "previousPublishTime": 1796735073,
+                    "messageSha256": "fb6920c54c6f3f1dc44236e20c159777da22ec52ae2bc78ee7b5f90e953973e9",
+                    "source": "helius-finalized-pyth-mainnet-v1"
+                  }
+                },
+                {
+                  "signature": "46wCpJgL9YGNccpqKWiD4YifLKjmDasyZVw3rgL4ZToCxy6kDuot6jnXGQK6jr8tuqwXD7YjwEP7kwD3PfbbuGqK",
+                  "logIndex": 41,
+                  "mint": "BkLnJSsxPGhmbuXhKwtqhQ1C9Chwcp3Abe6hanRgWjuB",
+                  "wallet": "HZdygnYG7QzGnUsWB9oJSQzGVLDknzf8hvc4f5ELTQbV",
+                  "blockTime": 1796733652,
+                  "slot": 530825646,
+                  "amountLamports": "347597482",
+                  "finalized": true,
+                  "quoteMint": "So11111111111111111111111111111111111111112",
+                  "quoteAsset": "SOL",
+                  "quoteDecimals": 9,
+                  "amountRaw": "347597482",
+                  "scoreUsdMicros": "20904405",
+                  "priceEvidence": {
+                    "signature": "zDZXcEZxRyHFv6zA3sw8v8oeAkS8BK26cn6ngrpXqi5mREnpYBuqKumEHPdQbnDgLkKEnWXegArVFNKBUKtZLmt",
+                    "slot": 478995111,
+                    "blockTime": 1796733609,
+                    "instructionIndex": 5,
+                    "feedAccount": "7UVimffxr9ow1uXYxsr4LHAcV58mLzhmwaeKvJ1pjLiE",
+                    "feedId": "ef0d8b6fda2ceba41da15d4095d1da392a0d2f8ed0c6c7bc0f4cfac8c280b56d",
+                    "price": "6013969225",
+                    "confidence": "1362331",
+                    "exponent": -8,
+                    "publishTime": 1796733607,
+                    "previousPublishTime": 1796733606,
+                    "messageSha256": "9d42d99824716a66e3756f29f8cc9fb964bd2d1295dcdadf0b713f55278ea288",
+                    "source": "helius-finalized-pyth-mainnet-v1"
+                  }
+                },
+                {
+                  "signature": "4HtcgxbnUKXFzCPzKRfmA9N3jZFJm7U8f911xN8ZYKeE641nBvKSinFeotyNV6GqSRvH1ryrbEfgGUg1rE3JzFK5",
+                  "logIndex": 40,
+                  "mint": "Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6",
+                  "wallet": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+                  "blockTime": 1796717339,
+                  "slot": 530757598,
+                  "amountLamports": "98507925",
+                  "finalized": true,
+                  "quoteMint": "So11111111111111111111111111111111111111112",
+                  "quoteAsset": "SOL",
+                  "quoteDecimals": 9,
+                  "amountRaw": "98507925",
+                  "scoreUsdMicros": "5860769",
+                  "priceEvidence": {
+                    "signature": "3G1fmhYirRBPfatBZABsD7KGTrQ2iDn2215wdroee8q9J6gLdhqejReWs99Rt9hmDbBDNuULmKPWRVjQJ5gXoDie",
+                    "slot": 478918766,
+                    "blockTime": 1796717322,
+                    "instructionIndex": 5,
+                    "feedAccount": "7UVimffxr9ow1uXYxsr4LHAcV58mLzhmwaeKvJ1pjLiE",
+                    "feedId": "ef0d8b6fda2ceba41da15d4095d1da392a0d2f8ed0c6c7bc0f4cfac8c280b56d",
+                    "price": "5949541422",
+                    "confidence": "1053578",
+                    "exponent": -8,
+                    "publishTime": 1796717321,
+                    "previousPublishTime": 1796717320,
+                    "messageSha256": "4a7602b4b0da129f57842f458cda68c6544914b50bc802936564ed7e72d1f430",
+                    "source": "helius-finalized-pyth-mainnet-v1"
+                  }
+                },
+                {
+                  "signature": "4MWzE78FybLMLj2bEVjdGqBH25r2uPNJXfyWxVmXGWaPq1762kVHBXQYqPkRGBwRuLzhoRFHFKrqyC8xbczD3FMW",
+                  "logIndex": 45,
+                  "mint": "Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6",
+                  "wallet": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+                  "blockTime": 1796716065,
+                  "slot": 530752288,
+                  "amountLamports": "999999",
+                  "finalized": true,
+                  "quoteMint": "So11111111111111111111111111111111111111112",
+                  "quoteAsset": "SOL",
+                  "quoteDecimals": 9,
+                  "amountRaw": "999999",
+                  "scoreUsdMicros": "59589",
+                  "priceEvidence": {
+                    "signature": "2wzMVF1QQbJoWYBcLAPMKfYUfGSccpqdBxQ83w8jG7LHNXRsgWtbkgeuLFvMGHvUqvfVSZ6nWofAzLEqy7814xud",
+                    "slot": 478912864,
+                    "blockTime": 1796716059,
+                    "instructionIndex": 1,
+                    "feedAccount": "7UVimffxr9ow1uXYxsr4LHAcV58mLzhmwaeKvJ1pjLiE",
+                    "feedId": "ef0d8b6fda2ceba41da15d4095d1da392a0d2f8ed0c6c7bc0f4cfac8c280b56d",
+                    "price": "5958966510",
+                    "confidence": "1457823",
+                    "exponent": -8,
+                    "publishTime": 1796716058,
+                    "previousPublishTime": 1796716057,
+                    "messageSha256": "1315b2f1936b12d3d4a0bdde9b4c5b00ff2e112a7b09b51eadb68cae861b10f0",
+                    "source": "helius-finalized-pyth-mainnet-v1"
+                  }
+                },
+                {
+                  "signature": "DhbsQ6YhFfhVkUAT1McJFrZKJsjaHH8AhRo641GnzXKsdKArmEZwZtQjKBejy1CJzzWAc5Bu9X1KXxpJqGkFWAf",
+                  "logIndex": 110,
+                  "mint": "BkLnJSsxPGhmbuXhKwtqhQ1C9Chwcp3Abe6hanRgWjuB",
+                  "wallet": "5Gv5MYoi2thAC5L4i46jFUfwuDX8HnbPMKM3j4To5a72",
+                  "blockTime": 1796735068,
+                  "slot": 530831555,
+                  "amountLamports": "25184",
+                  "finalized": true,
+                  "quoteMint": "So11111111111111111111111111111111111111112",
+                  "quoteAsset": "SOL",
+                  "quoteDecimals": 9,
+                  "amountRaw": "25184",
+                  "scoreUsdMicros": "1507",
+                  "priceEvidence": {
+                    "signature": "4vQvSLkatqrebi1MF1zRJLabCSWU4sS8mnsQmArQDXQm4oRj3A1RLreMMRYjnPaELM8oKCpxsmvZzzgiGpUWQsLn",
+                    "slot": 479001752,
+                    "blockTime": 1796735026,
+                    "instructionIndex": 9,
+                    "feedAccount": "7UVimffxr9ow1uXYxsr4LHAcV58mLzhmwaeKvJ1pjLiE",
+                    "feedId": "ef0d8b6fda2ceba41da15d4095d1da392a0d2f8ed0c6c7bc0f4cfac8c280b56d",
+                    "price": "5986802200",
+                    "confidence": "1697800",
+                    "exponent": -8,
+                    "publishTime": 1796735024,
+                    "previousPublishTime": 1796735023,
+                    "messageSha256": "86a72666e30cecd5d4ff8ae1d88133b4076924cdcf3d9f745ea960d4c213df22",
+                    "source": "helius-finalized-pyth-mainnet-v1"
+                  }
+                },
+                {
+                  "signature": "pRJTu5igJY4K3b3pc8ZHMPhnMgSWKnTsnof3kDxUNMhx33H82ut5bLXU973bwRNf4LXUhCzbs8pWqFsGDPr2Pa4",
+                  "logIndex": 42,
+                  "mint": "2ufEtcM8hX8knuU35RVCpBL6tqUp4QcApkLcRa3fN4qa",
+                  "wallet": "jyc6nduhF4WYBGEiPm4zLukK9UhhSnqGRy1BJRs3xEL",
+                  "blockTime": 1796713940,
+                  "slot": 530743440,
+                  "quoteMint": "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU",
+                  "amountRaw": "197529",
+                  "finalized": true,
+                  "quoteAsset": "USDC",
+                  "quoteDecimals": 6,
+                  "scoreUsdMicros": "197510",
+                  "priceEvidence": {
+                    "signature": "4NTt62tSbWfKk8BpHUWg38FUUMh6ymmQyaaNn3zrzCdnjrCYNTzd33zD8LwyvnJ3BNoRUdSV28aKaN6z8pC1SN17",
+                    "slot": 478902834,
+                    "blockTime": 1796713913,
+                    "instructionIndex": 4,
+                    "feedAccount": "Dpw1EAVrSB1ibxiDQyTAW6Zip3J4Btk2x4SgApQCeFbX",
+                    "feedId": "eaa020c61cc479712813461ce153894a96a6c00b21ed0cfc2798d1f9a9e9c94a",
+                    "price": "99990668",
+                    "confidence": "4340",
+                    "exponent": -8,
+                    "publishTime": 1796713912,
+                    "previousPublishTime": 1796713911,
+                    "messageSha256": "419a6736424b331aa6b985f6296675b2de3d47a7cc0281b0dcdadb24d88e2f20",
+                    "source": "helius-finalized-pyth-mainnet-v1"
+                  }
+                },
+                {
+                  "signature": "wA5zcphHg1BbHAi1cGaLKu1pa6akRfFPWHHs9dpMXvXWcSbWsjtqTrp8nNuVVHcEDtvuzdfoEmg2jymYMxXFbrx",
+                  "logIndex": 45,
+                  "mint": "Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6",
+                  "wallet": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+                  "blockTime": 1796714447,
+                  "slot": 530745557,
+                  "amountLamports": "99999999",
+                  "finalized": true,
+                  "quoteMint": "So11111111111111111111111111111111111111112",
+                  "quoteAsset": "SOL",
+                  "quoteDecimals": 9,
+                  "amountRaw": "99999999",
+                  "scoreUsdMicros": "5916941",
+                  "priceEvidence": {
+                    "signature": "5koNMjDejhdE3u6eMBpbHJkmmQgH2p8e4vPxtjUovWe5an6hhrX2vgJTaVsSjvNXN6CvTifQxsLWPTAwf3kBd73U",
+                    "slot": 478905319,
+                    "blockTime": 1796714443,
+                    "instructionIndex": 0,
+                    "feedAccount": "7UVimffxr9ow1uXYxsr4LHAcV58mLzhmwaeKvJ1pjLiE",
+                    "feedId": "ef0d8b6fda2ceba41da15d4095d1da392a0d2f8ed0c6c7bc0f4cfac8c280b56d",
+                    "price": "5916941285",
+                    "confidence": "1128983",
+                    "exponent": -8,
+                    "publishTime": 1796714441,
+                    "previousPublishTime": 1796714440,
+                    "messageSha256": "0c43f1ac57c0f99c55a02e1411324d7a81b23ec51880760dc9cdb8fffef96c9b",
+                    "source": "helius-finalized-pyth-mainnet-v1"
+                  }
+                }
+              ],
+              "coverage": [
+                {
+                  "mint": "22PQnuHWfXVeAKn7M2MZ8DUhUv8MntupPSa9YVrcmJHc",
+                  "complete": true,
+                  "routes": 2,
+                  "settlementHistoryComplete": true
+                },
+                {
+                  "mint": "273eXUTfPnkkeuZJMhEyCLU37wyhDyMHxeT7ZBmWHVwA",
+                  "complete": true,
+                  "routes": 2,
+                  "settlementHistoryComplete": true
+                },
+                {
+                  "mint": "2GUQGEfrZj8Q6Y74A7RhFLJxxQxCeVrFjpbqqtJ96LLe",
+                  "complete": true,
+                  "routes": 2,
+                  "settlementHistoryComplete": true
+                },
+                {
+                  "mint": "2ufEtcM8hX8knuU35RVCpBL6tqUp4QcApkLcRa3fN4qa",
+                  "complete": true,
+                  "routes": 2,
+                  "paired": true,
+                  "settlementHistoryComplete": true
+                },
+                {
+                  "mint": "33NPS7SsXjrY81c3dmKj1y8PFPtNLr3foCnZ3kJJFZzf",
+                  "complete": true,
+                  "routes": 2,
+                  "settlementHistoryComplete": true
+                },
+                {
+                  "mint": "3HbixgUUXLDB5nKw962EGUeCyumq5ytoSoLR7DY6xmnp",
+                  "complete": true,
+                  "routes": 2,
+                  "settlementHistoryComplete": true
+                },
+                {
+                  "mint": "3kDJF3eXQXv3oQEhHa2jLpskV6GtgXT37AzvrNTpfCbb",
+                  "complete": true,
+                  "routes": 2,
+                  "settlementHistoryComplete": true
+                },
+                {
+                  "mint": "3qWQGwtTCTAQyJYso5tTcrkoetEW8UgBJCu4bN8Uep3x",
+                  "complete": true,
+                  "routes": 2,
+                  "settlementHistoryComplete": true
+                },
+                {
+                  "mint": "3qzKr51y42HPpr8LUk22T4EzCmFjkXjZFLcTzBVkdynG",
+                  "complete": true,
+                  "routes": 2,
+                  "settlementHistoryComplete": true
+                },
+                {
+                  "mint": "4WE37CmdRc5D6vqKQuvn7tiwm2Cxn5Bop9Mg1mc7BjmE",
+                  "complete": true,
+                  "routes": 2,
+                  "settlementHistoryComplete": true
+                },
+                {
+                  "mint": "5N6CB7Jy48pQRbdLPcJziwD5jtLsqT3w7o6G8DhcAtY6",
+                  "complete": true,
+                  "routes": 2,
+                  "settlementHistoryComplete": true
+                },
+                {
+                  "mint": "5SDsMoVAQ1SM6f8mRq6SzfcSkCsRxbCA3pL4BEVF3wdg",
+                  "complete": true,
+                  "routes": 2,
+                  "settlementHistoryComplete": true
+                },
+                {
+                  "mint": "5bmkEavru6zZ96i6AeEBsmrKEBxwUeKv5RRKp6weXBhD",
+                  "complete": true,
+                  "routes": 2,
+                  "settlementHistoryComplete": true
+                },
+                {
+                  "mint": "5da3YAT9TiQo6CNofuq5XzbUQmninukak3DEvTRaH2FW",
+                  "complete": true,
+                  "routes": 2,
+                  "settlementHistoryComplete": true
+                },
+                {
+                  "mint": "5nmk9L535SjX5EM2p54FcJLPPfT67FBQBKRr9VG29jf7",
+                  "complete": true,
+                  "routes": 2,
+                  "settlementHistoryComplete": true
+                },
+                {
+                  "mint": "66oirnLUTUaJAMY5HWkM1Cmv6FzHrvBh4TpCjoyzEWSn",
+                  "complete": true,
+                  "routes": 2,
+                  "settlementHistoryComplete": true
+                },
+                {
+                  "mint": "692nhvjsQGgESS2xRnmRdaz9hUmBtXubZJLCasf9dNnC",
+                  "complete": true,
+                  "routes": 2,
+                  "settlementHistoryComplete": true
+                },
+                {
+                  "mint": "6zNzvSRKjhD29GnHgWUfY3pBSBztTgpfHSDCpUzi16yi",
+                  "complete": true,
+                  "routes": 2,
+                  "settlementHistoryComplete": true
+                },
+                {
+                  "mint": "79cyrRRjteXsXyfN1RUzpVjNuLW1GHZVac7ZS1giWjTe",
+                  "complete": true,
+                  "routes": 2,
+                  "settlementHistoryComplete": true
+                },
+                {
+                  "mint": "7PsPXbNL1pWwGqb4rU9vjqRicH27w3bUc7Lar81muy39",
+                  "complete": true,
+                  "routes": 2,
+                  "settlementHistoryComplete": true
+                },
+                {
+                  "mint": "7TAfAty3K1h4dZ1vj6xZqeCzdKXeGYnKJ8q4SZqY8Eji",
+                  "complete": true,
+                  "routes": 2,
+                  "settlementHistoryComplete": true
+                },
+                {
+                  "mint": "7cANLdrcvu6RfHm7y2CzWsPWzhWqdx8kKL6JBVNdcz7a",
+                  "complete": true,
+                  "routes": 2,
+                  "settlementHistoryComplete": true
+                },
+                {
+                  "mint": "7iApMYCmHdJMC5si5YBmeAg1faidySF48yvJYqyfs5U2",
+                  "complete": true,
+                  "routes": 2,
+                  "settlementHistoryComplete": true
+                },
+                {
+                  "mint": "8HrZpe6mwyewhATdNUs9HS9eHHfZ9a5WJaBVLzaeY78C",
+                  "complete": true,
+                  "routes": 2,
+                  "settlementHistoryComplete": true
+                },
+                {
+                  "mint": "8Tb3PmpiyDABB8W8hxhReAGB1KKY8Pmzy2x2jZqDDgBW",
+                  "complete": true,
+                  "routes": 2,
+                  "settlementHistoryComplete": true
+                },
+                {
+                  "mint": "8ceEuv5397ALHx5kHuRZc9fzs5v3N6pBgxSEdQMTGYuW",
+                  "complete": true,
+                  "routes": 2,
+                  "settlementHistoryComplete": true
+                },
+                {
+                  "mint": "8po6fTmjFUdZKFWs23vxfeA6bYFYeeaQF5Mjofe6iTCU",
+                  "complete": true,
+                  "routes": 2,
+                  "settlementHistoryComplete": true
+                },
+                {
+                  "mint": "9CUmcPCfDPQ3hzEeL7wypLCu9iSDKKuq8yUADP2TvhRy",
+                  "complete": true,
+                  "routes": 2,
+                  "settlementHistoryComplete": true
+                },
+                {
+                  "mint": "9NKzb2dNCn8Ghdjvt2gAXPAovDsNV1vJXFYrzhYqT4nc",
+                  "complete": true,
+                  "routes": 2,
+                  "settlementHistoryComplete": true
+                },
+                {
+                  "mint": "9sCiAoiT8kxjQ9AQCAmadGbeHQ3xaZjVhzbUxR1R7ssF",
+                  "complete": true,
+                  "routes": 2,
+                  "settlementHistoryComplete": true
+                },
+                {
+                  "mint": "AMGDPboHyWbFRaXP6nzfugGmos7KJXb2McWWXA7VpJ5f",
+                  "complete": true,
+                  "routes": 2,
+                  "settlementHistoryComplete": true
+                },
+                {
+                  "mint": "AQHBrTj4GqCgJ9yid9SXAjYi4FCiGrjGJ3PmGeJEwMGK",
+                  "complete": true,
+                  "routes": 2,
+                  "settlementHistoryComplete": true
+                },
+                {
+                  "mint": "Ac45dr9doFJjCYwUPxr8TQfXmRqWP1zdPYUGyxbyxfCK",
+                  "complete": true,
+                  "routes": 2,
+                  "settlementHistoryComplete": true
+                },
+                {
+                  "mint": "BFm9TS9EADbXPih4Sspq7ytUkFPG4Ek9NP3j8XthZpje",
+                  "complete": true,
+                  "routes": 2,
+                  "settlementHistoryComplete": true
+                },
+                {
+                  "mint": "BRMnhNCP4VpvrCnoqrtrD3gVnu14CqKH6F2Mudm7SSUP",
+                  "complete": true,
+                  "routes": 2,
+                  "settlementHistoryComplete": true
+                },
+                {
+                  "mint": "BUkmhQ2Qc1QMZu7SJCZ13jhxzQLn25EJemRFumbU34Ab",
+                  "complete": true,
+                  "routes": 2,
+                  "settlementHistoryComplete": true
+                },
+                {
+                  "mint": "BkLnJSsxPGhmbuXhKwtqhQ1C9Chwcp3Abe6hanRgWjuB",
+                  "complete": true,
+                  "routes": 2,
+                  "settlementHistoryComplete": true
+                },
+                {
+                  "mint": "CUqkDbsdp4mzkW4WXdwiCmDmDtq67ucBQAV5o2ycpmtW",
+                  "complete": true,
+                  "routes": 2,
+                  "settlementHistoryComplete": true
+                },
+                {
+                  "mint": "Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6",
+                  "complete": true,
+                  "routes": 2,
+                  "settlementHistoryComplete": true
+                },
+                {
+                  "mint": "DZoktpanEtmbHPT8eRGUNvCionwr4rAtoBRWX8fLkLiN",
+                  "complete": true,
+                  "routes": 2,
+                  "settlementHistoryComplete": true
+                },
+                {
+                  "mint": "DtvGoX3qNXCw59MruQoK4ayjavgWcBQ2ox3ghSMwYgs3",
+                  "complete": true,
+                  "routes": 2,
+                  "settlementHistoryComplete": true
+                },
+                {
+                  "mint": "DxeoUEY3sNT21nn6b1DDuthc3Zo9ifzHbVZ5m8ct2huS",
+                  "complete": true,
+                  "routes": 2,
+                  "settlementHistoryComplete": true
+                },
+                {
+                  "mint": "EAFdMMfopfvYxcLkir8CxERourDtDJczd91JZQTPadro",
+                  "complete": true,
+                  "routes": 2,
+                  "settlementHistoryComplete": true
+                },
+                {
+                  "mint": "EMo643V4pzd8C2nUVtgPXRhgBNegUZyWFJK1GCmgtKpT",
+                  "complete": true,
+                  "routes": 2,
+                  "settlementHistoryComplete": true
+                },
+                {
+                  "mint": "EsPy7xJAXXfmvURac47p5Bkdrgcc31xrXFZzewURjVry",
+                  "complete": true,
+                  "routes": 2,
+                  "settlementHistoryComplete": true
+                },
+                {
+                  "mint": "EuzVM3qzbH13wwQ7tnauDXRhmAtSb5MR8WsuPvnZiDxV",
+                  "complete": true,
+                  "routes": 2,
+                  "settlementHistoryComplete": true
+                },
+                {
+                  "mint": "F6J7S5WgsgZB9f67TotFFGFb2yLb8GYrmXXMwku76jH1",
+                  "complete": true,
+                  "routes": 2,
+                  "settlementHistoryComplete": true
+                },
+                {
+                  "mint": "F6zfv2QBhtH8cnkZRxUHgk8emfn1nD9cwNrfxNNpig42",
+                  "complete": true,
+                  "routes": 2,
+                  "settlementHistoryComplete": true
+                },
+                {
+                  "mint": "FcZjNK5HhoNodkjfd56VdS2rEEHbjHrkwSorhQPfemuw",
+                  "complete": true,
+                  "routes": 2,
+                  "settlementHistoryComplete": true
+                },
+                {
+                  "mint": "GHJmjtPHmRiy5XBzgGbLdy6NkAw9HXbbbAiW37TYkni1",
+                  "complete": true,
+                  "routes": 2,
+                  "settlementHistoryComplete": true
+                },
+                {
+                  "mint": "GURbxaritWfFVqZf3xzKQbF7feVJNzBk6ftoH1ZmYXv7",
+                  "complete": true,
+                  "routes": 2,
+                  "settlementHistoryComplete": true
+                },
+                {
+                  "mint": "GVxZ6jLr7dn4xT7MrVmXCPXrC69ZoVHw32EgRdtkdy4q",
+                  "complete": true,
+                  "routes": 2,
+                  "settlementHistoryComplete": true
+                },
+                {
+                  "mint": "GbtqUpnu3KVkY3pbN8YvNNVinbhEUZsd6nR6E6Ubn74n",
+                  "complete": true,
+                  "routes": 2,
+                  "settlementHistoryComplete": true
+                },
+                {
+                  "mint": "HPufcE9bwigDbi43Nh9AQtXbMuunsN57SdwLRUQDG5Ar",
+                  "complete": true,
+                  "routes": 2,
+                  "settlementHistoryComplete": true
+                },
+                {
+                  "mint": "Ho6kfwgndEVdPCT5zuGANjPzhruPach3wfGRSbHC8o48",
+                  "complete": true,
+                  "routes": 2,
+                  "settlementHistoryComplete": true
+                },
+                {
+                  "mint": "HuPtAH2xrUK4fwvx2xmWmufUP2dGvnkoegErqjWkmrmT",
+                  "complete": true,
+                  "routes": 2,
+                  "settlementHistoryComplete": true
+                },
+                {
+                  "mint": "J4M4k3ujkdnAHLp9BkHyS6ELPRrZATvy3Hik4YuYc4Dx",
+                  "complete": true,
+                  "routes": 2,
+                  "settlementHistoryComplete": true
+                },
+                {
+                  "mint": "LB6rNw4sDAvb8CqbSywzncMWudNz4p3bYVjcmHEQx6N",
+                  "complete": true,
+                  "routes": 2,
+                  "settlementHistoryComplete": true
+                },
+                {
+                  "mint": "QqvonqUsVNXXkvYi9qd8o3X3hYgTQMbQHRBsTnC969d",
+                  "complete": true,
+                  "routes": 2,
+                  "settlementHistoryComplete": true
+                },
+                {
+                  "mint": "wVuV4nH9Rp3pBnhSmobo3BRp3nSW9mnoak3pfq3EaYc",
+                  "complete": true,
+                  "routes": 2,
+                  "settlementHistoryComplete": true
+                }
+              ],
+              "referralTradesVersion": 1,
+              "referralTrades": [
+                {
+                  "signature": "3E5zppHYZWCpKqgf9EB4A2FzpTKvZ9Z4w2cRnSQbGju6KSEHowLZWP1Kspwv3VuxZEWmQ3xJAh7isRKedWCetKhA",
+                  "quoteId": "45290530-5845-48a4-a9b1-7448d20dd7c1",
+                  "quote": {
+                    "id": "45290530-5845-48a4-a9b1-7448d20dd7c1",
+                    "mint": "2ufEtcM8hX8knuU35RVCpBL6tqUp4QcApkLcRa3fN4qa",
+                    "side": "sell",
+                    "feeRaw": "1951",
+                    "levels": [
+                      {
+                        "level": 1,
+                        "amountRaw": "11",
+                        "recipient": "Bi9mja73NP2BtG7sTfeMR7LvZRekGjBjHi9dGs8oG5Hj"
+                      },
+                      {
+                        "level": 2,
+                        "amountRaw": "4",
+                        "recipient": "32JmunbhkURSznafQ9SH2ExZK2eg5eTHSi26HUZQ3tkY"
+                      },
+                      {
+                        "level": 3,
+                        "amountRaw": "2",
+                        "recipient": "4DEVdETriyFjBuCDjgGpNm2GCzXt2mNqCLb8qLbRZtuh"
+                      }
+                    ],
+                    "policy": {
+                      "version": "app-trade-referrals-v1",
+                      "levelUnits": [
+                        "60000",
+                        "25000",
+                        "15000"
+                      ],
+                      "denominator": "10000000"
+                    },
+                    "trader": "jyc6nduhF4WYBGEiPm4zLukK9UhhSnqGRy1BJRs3xEL",
+                    "upline": [
+                      "Bi9mja73NP2BtG7sTfeMR7LvZRekGjBjHi9dGs8oG5Hj",
+                      "32JmunbhkURSznafQ9SH2ExZK2eg5eTHSi26HUZQ3tkY",
+                      "4DEVdETriyFjBuCDjgGpNm2GCzXt2mNqCLb8qLbRZtuh"
+                    ],
+                    "cluster": "devnet",
+                    "tradeBps": 100,
+                    "treasury": "CmhmRtKYExJC76R5nsPV9ovPYacoEQFEL7VhaKRZmLy2",
+                    "createdAt": "2026-12-08T07:12:40.793Z",
+                    "expiresAt": "2026-12-08T07:17:40.793Z",
+                    "quoteMint": "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU",
+                    "referralRaw": "17",
+                    "treasuryRaw": "1934",
+                    "quoteDecimals": 6,
+                    "referralVault": "4RJVZeopRvJPBXYYzWxQbF7zBDkMUGbUPZ8Rsxi2pjRc",
+                    "policyRevision": 1,
+                    "quoteAmountRaw": "195058"
+                  },
+                  "mint": "2ufEtcM8hX8knuU35RVCpBL6tqUp4QcApkLcRa3fN4qa",
+                  "trader": "jyc6nduhF4WYBGEiPm4zLukK9UhhSnqGRy1BJRs3xEL",
+                  "blockTime": 1796713962,
+                  "finalized": true,
+                  "referralUpline": [
+                    "Bi9mja73NP2BtG7sTfeMR7LvZRekGjBjHi9dGs8oG5Hj",
+                    "32JmunbhkURSznafQ9SH2ExZK2eg5eTHSi26HUZQ3tkY",
+                    "4DEVdETriyFjBuCDjgGpNm2GCzXt2mNqCLb8qLbRZtuh"
+                  ],
+                  "feeRaw": "1951",
+                  "quoteMint": "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU",
+                  "quoteAsset": "USDC",
+                  "quoteDecimals": 6,
+                  "amountRaw": "1951",
+                  "scoreUsdMicros": "1950",
+                  "priceEvidence": {
+                    "signature": "4NTt62tSbWfKk8BpHUWg38FUUMh6ymmQyaaNn3zrzCdnjrCYNTzd33zD8LwyvnJ3BNoRUdSV28aKaN6z8pC1SN17",
+                    "slot": 478902834,
+                    "blockTime": 1796713913,
+                    "instructionIndex": 4,
+                    "feedAccount": "Dpw1EAVrSB1ibxiDQyTAW6Zip3J4Btk2x4SgApQCeFbX",
+                    "feedId": "eaa020c61cc479712813461ce153894a96a6c00b21ed0cfc2798d1f9a9e9c94a",
+                    "price": "99990668",
+                    "confidence": "4340",
+                    "exponent": -8,
+                    "publishTime": 1796713912,
+                    "previousPublishTime": 1796713911,
+                    "messageSha256": "419a6736424b331aa6b985f6296675b2de3d47a7cc0281b0dcdadb24d88e2f20",
+                    "source": "helius-finalized-pyth-mainnet-v1"
+                  }
+                },
+                {
+                  "signature": "4DitcLZt9JHCfnd38P1UQeEWqcH36T4eWYMoJ8MgLtkBSqCVNC9RQuSDmC5mA8igZ3A1PyAN6Hj3JLtrNaV1zs4q",
+                  "quoteId": "7ea64165-15ca-4b6d-b28c-d5bc81be25dd",
+                  "quote": {
+                    "id": "7ea64165-15ca-4b6d-b28c-d5bc81be25dd",
+                    "mint": "C5JFX2W3YtLDmiZeUTcYjfLqXPWmW2GZZC5fbxv7ut64",
+                    "side": "buy",
+                    "feeRaw": "50000",
+                    "levels": [
+                      {
+                        "level": 1,
+                        "amountRaw": "300",
+                        "recipient": "4NPsvYy6F97RYkHUe9pXGXbnhM4dzLD49Dw1FHVghLE7"
+                      },
+                      {
+                        "level": 2,
+                        "amountRaw": "125",
+                        "recipient": "77CqkBTzF7iTYFT8Q6LvHskhr2uvkATy23txxayBFy54"
+                      },
+                      {
+                        "level": 3,
+                        "amountRaw": "75",
+                        "recipient": "BwrJ5L2o49S14mPFzE4QFnkFzPuGfweVW5tkDZkb12cn"
+                      }
+                    ],
+                    "policy": {
+                      "version": "app-trade-referrals-v1",
+                      "levelUnits": [
+                        "60000",
+                        "25000",
+                        "15000"
+                      ],
+                      "denominator": "10000000"
+                    },
+                    "trader": "8VqMC4wyRovr4J3TYNdZh3X5yYa7HzfXng3XHecAkpAT",
+                    "upline": [
+                      "4NPsvYy6F97RYkHUe9pXGXbnhM4dzLD49Dw1FHVghLE7",
+                      "77CqkBTzF7iTYFT8Q6LvHskhr2uvkATy23txxayBFy54",
+                      "BwrJ5L2o49S14mPFzE4QFnkFzPuGfweVW5tkDZkb12cn"
+                    ],
+                    "cluster": "devnet",
+                    "tradeBps": 100,
+                    "treasury": "CmhmRtKYExJC76R5nsPV9ovPYacoEQFEL7VhaKRZmLy2",
+                    "createdAt": "2026-12-08T05:01:20.948Z",
+                    "expiresAt": "2026-12-08T05:06:20.948Z",
+                    "quoteMint": "So11111111111111111111111111111111111111112",
+                    "poolAddress": "EKKUWqwbZKeq4hdth8kdYuHZBtvxDCu3kZahHATbba32",
+                    "referralRaw": "500",
+                    "treasuryRaw": "49500",
+                    "quoteDecimals": 9,
+                    "referralVault": "4RJVZeopRvJPBXYYzWxQbF7zBDkMUGbUPZ8Rsxi2pjRc",
+                    "policyRevision": 1,
+                    "quoteAmountRaw": "5000000"
+                  },
+                  "mint": "C5JFX2W3YtLDmiZeUTcYjfLqXPWmW2GZZC5fbxv7ut64",
+                  "trader": "8VqMC4wyRovr4J3TYNdZh3X5yYa7HzfXng3XHecAkpAT",
+                  "blockTime": 1796706081,
+                  "finalized": true,
+                  "referralUpline": [
+                    "4NPsvYy6F97RYkHUe9pXGXbnhM4dzLD49Dw1FHVghLE7",
+                    "77CqkBTzF7iTYFT8Q6LvHskhr2uvkATy23txxayBFy54",
+                    "BwrJ5L2o49S14mPFzE4QFnkFzPuGfweVW5tkDZkb12cn"
+                  ],
+                  "feeRaw": "50000",
+                  "quoteMint": "So11111111111111111111111111111111111111112",
+                  "quoteAsset": "SOL",
+                  "quoteDecimals": 9,
+                  "amountRaw": "50000",
+                  "scoreUsdMicros": "2985",
+                  "priceEvidence": {
+                    "signature": "6n7VgacSKwn2XRkg93P9rUvY9TYsRj2RvKUxZ29pXSRFKFsnprYhXzCbr2iAtCk8Ur699sBWNr2ysji1V473KNm",
+                    "slot": 478866023,
+                    "blockTime": 1796706055,
+                    "instructionIndex": 10,
+                    "feedAccount": "7UVimffxr9ow1uXYxsr4LHAcV58mLzhmwaeKvJ1pjLiE",
+                    "feedId": "ef0d8b6fda2ceba41da15d4095d1da392a0d2f8ed0c6c7bc0f4cfac8c280b56d",
+                    "price": "5970433063",
+                    "confidence": "1579437",
+                    "exponent": -8,
+                    "publishTime": 1796706054,
+                    "previousPublishTime": 1796706053,
+                    "messageSha256": "47e4bb973d4ccef29c553d17dede3b660b2eb71c346427422b92aedc1a311523",
+                    "source": "helius-finalized-pyth-mainnet-v1"
+                  }
+                },
+                {
+                  "signature": "4HtcgxbnUKXFzCPzKRfmA9N3jZFJm7U8f911xN8ZYKeE641nBvKSinFeotyNV6GqSRvH1ryrbEfgGUg1rE3JzFK5",
+                  "quoteId": "c41dc754-2f63-42b0-bdd4-d3cf2a7449a1",
+                  "quote": {
+                    "id": "c41dc754-2f63-42b0-bdd4-d3cf2a7449a1",
+                    "mint": "Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6",
+                    "side": "sell",
+                    "feeRaw": "985080",
+                    "levels": [
+                      {
+                        "level": 1,
+                        "amountRaw": "5910",
+                        "recipient": "7ngaVZdeipr6uZy2inh267PjZLLYFuAfsPoTRZixjJMk"
+                      },
+                      {
+                        "level": 2,
+                        "amountRaw": "2462",
+                        "recipient": "9wFEV3bLscLqvXVYwXMyF5CaniccndLi4fGivSCuYs3R"
+                      },
+                      {
+                        "level": 3,
+                        "amountRaw": "1477",
+                        "recipient": "4yRRW1ikd1JaSzZFCngnx2ChuUHu1FRdRCTS6m5NN42v"
+                      }
+                    ],
+                    "policy": {
+                      "version": "app-trade-referrals-v1",
+                      "levelUnits": [
+                        "60000",
+                        "25000",
+                        "15000"
+                      ],
+                      "denominator": "10000000"
+                    },
+                    "trader": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+                    "upline": [
+                      "7ngaVZdeipr6uZy2inh267PjZLLYFuAfsPoTRZixjJMk",
+                      "9wFEV3bLscLqvXVYwXMyF5CaniccndLi4fGivSCuYs3R",
+                      "4yRRW1ikd1JaSzZFCngnx2ChuUHu1FRdRCTS6m5NN42v"
+                    ],
+                    "cluster": "devnet",
+                    "tradeBps": 100,
+                    "treasury": "CmhmRtKYExJC76R5nsPV9ovPYacoEQFEL7VhaKRZmLy2",
+                    "createdAt": "2026-12-08T08:08:58.114Z",
+                    "expiresAt": "2026-12-08T08:13:58.114Z",
+                    "quoteMint": "So11111111111111111111111111111111111111112",
+                    "poolAddress": "9XxXxGWF6fUeXMtb2yuvCaWaczoUrJGkEs6FLnRpkhTg",
+                    "referralRaw": "9849",
+                    "treasuryRaw": "975231",
+                    "quoteDecimals": 9,
+                    "referralVault": "4RJVZeopRvJPBXYYzWxQbF7zBDkMUGbUPZ8Rsxi2pjRc",
+                    "policyRevision": 1,
+                    "quoteAmountRaw": "98507925"
+                  },
+                  "mint": "Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6",
+                  "trader": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+                  "blockTime": 1796717339,
+                  "finalized": true,
+                  "referralUpline": [
+                    "7ngaVZdeipr6uZy2inh267PjZLLYFuAfsPoTRZixjJMk",
+                    "9wFEV3bLscLqvXVYwXMyF5CaniccndLi4fGivSCuYs3R",
+                    "4yRRW1ikd1JaSzZFCngnx2ChuUHu1FRdRCTS6m5NN42v"
+                  ],
+                  "feeRaw": "985080",
+                  "quoteMint": "So11111111111111111111111111111111111111112",
+                  "quoteAsset": "SOL",
+                  "quoteDecimals": 9,
+                  "amountRaw": "985080",
+                  "scoreUsdMicros": "58607",
+                  "priceEvidence": {
+                    "signature": "3G1fmhYirRBPfatBZABsD7KGTrQ2iDn2215wdroee8q9J6gLdhqejReWs99Rt9hmDbBDNuULmKPWRVjQJ5gXoDie",
+                    "slot": 478918766,
+                    "blockTime": 1796717322,
+                    "instructionIndex": 5,
+                    "feedAccount": "7UVimffxr9ow1uXYxsr4LHAcV58mLzhmwaeKvJ1pjLiE",
+                    "feedId": "ef0d8b6fda2ceba41da15d4095d1da392a0d2f8ed0c6c7bc0f4cfac8c280b56d",
+                    "price": "5949541422",
+                    "confidence": "1053578",
+                    "exponent": -8,
+                    "publishTime": 1796717321,
+                    "previousPublishTime": 1796717320,
+                    "messageSha256": "4a7602b4b0da129f57842f458cda68c6544914b50bc802936564ed7e72d1f430",
+                    "source": "helius-finalized-pyth-mainnet-v1"
+                  }
+                },
+                {
+                  "signature": "4MWzE78FybLMLj2bEVjdGqBH25r2uPNJXfyWxVmXGWaPq1762kVHBXQYqPkRGBwRuLzhoRFHFKrqyC8xbczD3FMW",
+                  "quoteId": "714d121e-18fd-4c45-8910-e84d2155b704",
+                  "quote": {
+                    "id": "714d121e-18fd-4c45-8910-e84d2155b704",
+                    "mint": "Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6",
+                    "side": "buy",
+                    "feeRaw": "10000",
+                    "levels": [
+                      {
+                        "level": 1,
+                        "amountRaw": "60",
+                        "recipient": "7ngaVZdeipr6uZy2inh267PjZLLYFuAfsPoTRZixjJMk"
+                      },
+                      {
+                        "level": 2,
+                        "amountRaw": "25",
+                        "recipient": "9wFEV3bLscLqvXVYwXMyF5CaniccndLi4fGivSCuYs3R"
+                      },
+                      {
+                        "level": 3,
+                        "amountRaw": "15",
+                        "recipient": "4yRRW1ikd1JaSzZFCngnx2ChuUHu1FRdRCTS6m5NN42v"
+                      }
+                    ],
+                    "policy": {
+                      "version": "app-trade-referrals-v1",
+                      "levelUnits": [
+                        "60000",
+                        "25000",
+                        "15000"
+                      ],
+                      "denominator": "10000000"
+                    },
+                    "trader": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+                    "upline": [
+                      "7ngaVZdeipr6uZy2inh267PjZLLYFuAfsPoTRZixjJMk",
+                      "9wFEV3bLscLqvXVYwXMyF5CaniccndLi4fGivSCuYs3R",
+                      "4yRRW1ikd1JaSzZFCngnx2ChuUHu1FRdRCTS6m5NN42v"
+                    ],
+                    "cluster": "devnet",
+                    "tradeBps": 100,
+                    "treasury": "CmhmRtKYExJC76R5nsPV9ovPYacoEQFEL7VhaKRZmLy2",
+                    "createdAt": "2026-12-08T07:47:44.401Z",
+                    "expiresAt": "2026-12-08T07:52:44.401Z",
+                    "quoteMint": "So11111111111111111111111111111111111111112",
+                    "poolAddress": "9XxXxGWF6fUeXMtb2yuvCaWaczoUrJGkEs6FLnRpkhTg",
+                    "referralRaw": "100",
+                    "treasuryRaw": "9900",
+                    "quoteDecimals": 9,
+                    "referralVault": "4RJVZeopRvJPBXYYzWxQbF7zBDkMUGbUPZ8Rsxi2pjRc",
+                    "policyRevision": 1,
+                    "quoteAmountRaw": "1000000"
+                  },
+                  "mint": "Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6",
+                  "trader": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+                  "blockTime": 1796716065,
+                  "finalized": true,
+                  "referralUpline": [
+                    "7ngaVZdeipr6uZy2inh267PjZLLYFuAfsPoTRZixjJMk",
+                    "9wFEV3bLscLqvXVYwXMyF5CaniccndLi4fGivSCuYs3R",
+                    "4yRRW1ikd1JaSzZFCngnx2ChuUHu1FRdRCTS6m5NN42v"
+                  ],
+                  "feeRaw": "10000",
+                  "quoteMint": "So11111111111111111111111111111111111111112",
+                  "quoteAsset": "SOL",
+                  "quoteDecimals": 9,
+                  "amountRaw": "10000",
+                  "scoreUsdMicros": "595",
+                  "priceEvidence": {
+                    "signature": "2wzMVF1QQbJoWYBcLAPMKfYUfGSccpqdBxQ83w8jG7LHNXRsgWtbkgeuLFvMGHvUqvfVSZ6nWofAzLEqy7814xud",
+                    "slot": 478912864,
+                    "blockTime": 1796716059,
+                    "instructionIndex": 1,
+                    "feedAccount": "7UVimffxr9ow1uXYxsr4LHAcV58mLzhmwaeKvJ1pjLiE",
+                    "feedId": "ef0d8b6fda2ceba41da15d4095d1da392a0d2f8ed0c6c7bc0f4cfac8c280b56d",
+                    "price": "5958966510",
+                    "confidence": "1457823",
+                    "exponent": -8,
+                    "publishTime": 1796716058,
+                    "previousPublishTime": 1796716057,
+                    "messageSha256": "1315b2f1936b12d3d4a0bdde9b4c5b00ff2e112a7b09b51eadb68cae861b10f0",
+                    "source": "helius-finalized-pyth-mainnet-v1"
+                  }
+                },
+                {
+                  "signature": "5GEQ77LXPkYJ46KoN2mo5nxCpn9u1ifKFoLb247qHoi2K3XMwJuD5iJi7nyRZGNH9FM6mKEPnPXi4pLy9jngXCtf",
+                  "quoteId": "e098a69f-eff7-4f55-afe6-9cae5002d76f",
+                  "quote": {
+                    "id": "e098a69f-eff7-4f55-afe6-9cae5002d76f",
+                    "mint": "C5JFX2W3YtLDmiZeUTcYjfLqXPWmW2GZZC5fbxv7ut64",
+                    "side": "sell",
+                    "feeRaw": "49701",
+                    "levels": [
+                      {
+                        "level": 1,
+                        "amountRaw": "298",
+                        "recipient": "r9c8YdnQ3N6KzfUkWYhYMYr3Dd3NpAfTtbng1Qci6eo"
+                      },
+                      {
+                        "level": 2,
+                        "amountRaw": "124",
+                        "recipient": "EJ5xzignNCz7CQujMJinemXTF8KgP6M7n1nYjEa7LwKZ"
+                      },
+                      {
+                        "level": 3,
+                        "amountRaw": "74",
+                        "recipient": "HvPijdbWDoB91pZsPJLpW4bQGU9ugUCsPPMsjKbEJonF"
+                      }
+                    ],
+                    "policy": {
+                      "version": "app-trade-referrals-v1",
+                      "levelUnits": [
+                        "60000",
+                        "25000",
+                        "15000"
+                      ],
+                      "denominator": "10000000"
+                    },
+                    "trader": "8xwRSuerJ6r7dLU5FNA3b88Xw9Dxd7jVS7QekjTZ497d",
+                    "upline": [
+                      "r9c8YdnQ3N6KzfUkWYhYMYr3Dd3NpAfTtbng1Qci6eo",
+                      "EJ5xzignNCz7CQujMJinemXTF8KgP6M7n1nYjEa7LwKZ",
+                      "HvPijdbWDoB91pZsPJLpW4bQGU9ugUCsPPMsjKbEJonF"
+                    ],
+                    "cluster": "devnet",
+                    "tradeBps": 100,
+                    "treasury": "CmhmRtKYExJC76R5nsPV9ovPYacoEQFEL7VhaKRZmLy2",
+                    "createdAt": "2026-12-08T05:14:44.917Z",
+                    "expiresAt": "2026-12-08T05:19:44.917Z",
+                    "quoteMint": "So11111111111111111111111111111111111111112",
+                    "poolAddress": "EKKUWqwbZKeq4hdth8kdYuHZBtvxDCu3kZahHATbba32",
+                    "referralRaw": "496",
+                    "treasuryRaw": "49205",
+                    "quoteDecimals": 9,
+                    "referralVault": "4RJVZeopRvJPBXYYzWxQbF7zBDkMUGbUPZ8Rsxi2pjRc",
+                    "policyRevision": 1,
+                    "quoteAmountRaw": "4970089"
+                  },
+                  "mint": "C5JFX2W3YtLDmiZeUTcYjfLqXPWmW2GZZC5fbxv7ut64",
+                  "trader": "8xwRSuerJ6r7dLU5FNA3b88Xw9Dxd7jVS7QekjTZ497d",
+                  "blockTime": 1796706885,
+                  "finalized": true,
+                  "referralUpline": [
+                    "r9c8YdnQ3N6KzfUkWYhYMYr3Dd3NpAfTtbng1Qci6eo",
+                    "EJ5xzignNCz7CQujMJinemXTF8KgP6M7n1nYjEa7LwKZ",
+                    "HvPijdbWDoB91pZsPJLpW4bQGU9ugUCsPPMsjKbEJonF"
+                  ],
+                  "feeRaw": "49701",
+                  "quoteMint": "So11111111111111111111111111111111111111112",
+                  "quoteAsset": "SOL",
+                  "quoteDecimals": 9,
+                  "amountRaw": "49701",
+                  "scoreUsdMicros": "2966",
+                  "priceEvidence": {
+                    "signature": "2pPgHRZuvuD4Vo3o2r5XNZ7zt1XoNcwimKWZBWEZfobUscJ5NqYhNMnRLNWTdnqxzSCuc9crWCkmDKiQWWQF45Ji",
+                    "slot": 478869710,
+                    "blockTime": 1796706842,
+                    "instructionIndex": 5,
+                    "feedAccount": "7UVimffxr9ow1uXYxsr4LHAcV58mLzhmwaeKvJ1pjLiE",
+                    "feedId": "ef0d8b6fda2ceba41da15d4095d1da392a0d2f8ed0c6c7bc0f4cfac8c280b56d",
+                    "price": "5967790100",
+                    "confidence": "1241150",
+                    "exponent": -8,
+                    "publishTime": 1796706839,
+                    "previousPublishTime": 1796706838,
+                    "messageSha256": "d90feaaf1aae91292e0ac5db88942a1ca2945056bc66e0745ea016bd4493698f",
+                    "source": "helius-finalized-pyth-mainnet-v1"
+                  }
+                },
+                {
+                  "signature": "5pqJ7DuvaLg6Z58YZnk9kNAuTCAaoe4aRG176n2GBPBvN8mFH24Fa9LXMdLbSHBAVUbxhZNVKFhNGcALUwDbTWAx",
+                  "quoteId": "789a5952-188d-4da2-89c4-a4c113fa5653",
+                  "quote": {
+                    "id": "789a5952-188d-4da2-89c4-a4c113fa5653",
+                    "mint": "C5JFX2W3YtLDmiZeUTcYjfLqXPWmW2GZZC5fbxv7ut64",
+                    "side": "sell",
+                    "feeRaw": "49701",
+                    "levels": [
+                      {
+                        "level": 1,
+                        "amountRaw": "298",
+                        "recipient": "4NPsvYy6F97RYkHUe9pXGXbnhM4dzLD49Dw1FHVghLE7"
+                      },
+                      {
+                        "level": 2,
+                        "amountRaw": "124",
+                        "recipient": "77CqkBTzF7iTYFT8Q6LvHskhr2uvkATy23txxayBFy54"
+                      },
+                      {
+                        "level": 3,
+                        "amountRaw": "74",
+                        "recipient": "BwrJ5L2o49S14mPFzE4QFnkFzPuGfweVW5tkDZkb12cn"
+                      }
+                    ],
+                    "policy": {
+                      "version": "app-trade-referrals-v1",
+                      "levelUnits": [
+                        "60000",
+                        "25000",
+                        "15000"
+                      ],
+                      "denominator": "10000000"
+                    },
+                    "trader": "8VqMC4wyRovr4J3TYNdZh3X5yYa7HzfXng3XHecAkpAT",
+                    "upline": [
+                      "4NPsvYy6F97RYkHUe9pXGXbnhM4dzLD49Dw1FHVghLE7",
+                      "77CqkBTzF7iTYFT8Q6LvHskhr2uvkATy23txxayBFy54",
+                      "BwrJ5L2o49S14mPFzE4QFnkFzPuGfweVW5tkDZkb12cn"
+                    ],
+                    "cluster": "devnet",
+                    "tradeBps": 100,
+                    "treasury": "CmhmRtKYExJC76R5nsPV9ovPYacoEQFEL7VhaKRZmLy2",
+                    "createdAt": "2026-12-08T05:08:45.589Z",
+                    "expiresAt": "2026-12-08T05:13:45.589Z",
+                    "quoteMint": "So11111111111111111111111111111111111111112",
+                    "poolAddress": "EKKUWqwbZKeq4hdth8kdYuHZBtvxDCu3kZahHATbba32",
+                    "referralRaw": "496",
+                    "treasuryRaw": "49205",
+                    "quoteDecimals": 9,
+                    "referralVault": "4RJVZeopRvJPBXYYzWxQbF7zBDkMUGbUPZ8Rsxi2pjRc",
+                    "policyRevision": 1,
+                    "quoteAmountRaw": "4970082"
+                  },
+                  "mint": "C5JFX2W3YtLDmiZeUTcYjfLqXPWmW2GZZC5fbxv7ut64",
+                  "trader": "8VqMC4wyRovr4J3TYNdZh3X5yYa7HzfXng3XHecAkpAT",
+                  "blockTime": 1796706526,
+                  "finalized": true,
+                  "referralUpline": [
+                    "4NPsvYy6F97RYkHUe9pXGXbnhM4dzLD49Dw1FHVghLE7",
+                    "77CqkBTzF7iTYFT8Q6LvHskhr2uvkATy23txxayBFy54",
+                    "BwrJ5L2o49S14mPFzE4QFnkFzPuGfweVW5tkDZkb12cn"
+                  ],
+                  "feeRaw": "49701",
+                  "quoteMint": "So11111111111111111111111111111111111111112",
+                  "quoteAsset": "SOL",
+                  "quoteDecimals": 9,
+                  "amountRaw": "49701",
+                  "scoreUsdMicros": "2961",
+                  "priceEvidence": {
+                    "signature": "5gFzoxRKMQ8qtJLd7Cgt4ymkQJ57XBchDBVCqhg2MrkBoERJrrxV2VyB2ZWkpNRmX4axbNEXuNbECL59Em4TLNzv",
+                    "slot": 478868033,
+                    "blockTime": 1796706484,
+                    "instructionIndex": 7,
+                    "feedAccount": "7UVimffxr9ow1uXYxsr4LHAcV58mLzhmwaeKvJ1pjLiE",
+                    "feedId": "ef0d8b6fda2ceba41da15d4095d1da392a0d2f8ed0c6c7bc0f4cfac8c280b56d",
+                    "price": "5958802747",
+                    "confidence": "1294034",
+                    "exponent": -8,
+                    "publishTime": 1796706482,
+                    "previousPublishTime": 1796706481,
+                    "messageSha256": "89532e45fc99b15df405c64c6c07e1e67749f79bee346df945b82cdab0fe6fff",
+                    "source": "helius-finalized-pyth-mainnet-v1"
+                  }
+                },
+                {
+                  "signature": "mU8QvRziUc4NXWZYmrQwEinSQJrPStanKwwpc1BLZZKFuSqsg3LdvQDLFCa76hB1EF4V8TSUVSQssVANEY1vBw4",
+                  "quoteId": "fb73e500-7f84-4b5f-a085-6762a3fcf387",
+                  "quote": {
+                    "id": "fb73e500-7f84-4b5f-a085-6762a3fcf387",
+                    "mint": "C5JFX2W3YtLDmiZeUTcYjfLqXPWmW2GZZC5fbxv7ut64",
+                    "side": "buy",
+                    "feeRaw": "50000",
+                    "levels": [
+                      {
+                        "level": 1,
+                        "amountRaw": "300",
+                        "recipient": "r9c8YdnQ3N6KzfUkWYhYMYr3Dd3NpAfTtbng1Qci6eo"
+                      },
+                      {
+                        "level": 2,
+                        "amountRaw": "125",
+                        "recipient": "EJ5xzignNCz7CQujMJinemXTF8KgP6M7n1nYjEa7LwKZ"
+                      },
+                      {
+                        "level": 3,
+                        "amountRaw": "75",
+                        "recipient": "HvPijdbWDoB91pZsPJLpW4bQGU9ugUCsPPMsjKbEJonF"
+                      }
+                    ],
+                    "policy": {
+                      "version": "app-trade-referrals-v1",
+                      "levelUnits": [
+                        "60000",
+                        "25000",
+                        "15000"
+                      ],
+                      "denominator": "10000000"
+                    },
+                    "trader": "8xwRSuerJ6r7dLU5FNA3b88Xw9Dxd7jVS7QekjTZ497d",
+                    "upline": [
+                      "r9c8YdnQ3N6KzfUkWYhYMYr3Dd3NpAfTtbng1Qci6eo",
+                      "EJ5xzignNCz7CQujMJinemXTF8KgP6M7n1nYjEa7LwKZ",
+                      "HvPijdbWDoB91pZsPJLpW4bQGU9ugUCsPPMsjKbEJonF"
+                    ],
+                    "cluster": "devnet",
+                    "tradeBps": 100,
+                    "treasury": "CmhmRtKYExJC76R5nsPV9ovPYacoEQFEL7VhaKRZmLy2",
+                    "createdAt": "2026-12-08T05:14:32.238Z",
+                    "expiresAt": "2026-12-08T05:19:32.238Z",
+                    "quoteMint": "So11111111111111111111111111111111111111112",
+                    "poolAddress": "EKKUWqwbZKeq4hdth8kdYuHZBtvxDCu3kZahHATbba32",
+                    "referralRaw": "500",
+                    "treasuryRaw": "49500",
+                    "quoteDecimals": 9,
+                    "referralVault": "4RJVZeopRvJPBXYYzWxQbF7zBDkMUGbUPZ8Rsxi2pjRc",
+                    "policyRevision": 1,
+                    "quoteAmountRaw": "5000000"
+                  },
+                  "mint": "C5JFX2W3YtLDmiZeUTcYjfLqXPWmW2GZZC5fbxv7ut64",
+                  "trader": "8xwRSuerJ6r7dLU5FNA3b88Xw9Dxd7jVS7QekjTZ497d",
+                  "blockTime": 1796706873,
+                  "finalized": true,
+                  "referralUpline": [
+                    "r9c8YdnQ3N6KzfUkWYhYMYr3Dd3NpAfTtbng1Qci6eo",
+                    "EJ5xzignNCz7CQujMJinemXTF8KgP6M7n1nYjEa7LwKZ",
+                    "HvPijdbWDoB91pZsPJLpW4bQGU9ugUCsPPMsjKbEJonF"
+                  ],
+                  "feeRaw": "50000",
+                  "quoteMint": "So11111111111111111111111111111111111111112",
+                  "quoteAsset": "SOL",
+                  "quoteDecimals": 9,
+                  "amountRaw": "50000",
+                  "scoreUsdMicros": "2983",
+                  "priceEvidence": {
+                    "signature": "2pPgHRZuvuD4Vo3o2r5XNZ7zt1XoNcwimKWZBWEZfobUscJ5NqYhNMnRLNWTdnqxzSCuc9crWCkmDKiQWWQF45Ji",
+                    "slot": 478869710,
+                    "blockTime": 1796706842,
+                    "instructionIndex": 5,
+                    "feedAccount": "7UVimffxr9ow1uXYxsr4LHAcV58mLzhmwaeKvJ1pjLiE",
+                    "feedId": "ef0d8b6fda2ceba41da15d4095d1da392a0d2f8ed0c6c7bc0f4cfac8c280b56d",
+                    "price": "5967790100",
+                    "confidence": "1241150",
+                    "exponent": -8,
+                    "publishTime": 1796706839,
+                    "previousPublishTime": 1796706838,
+                    "messageSha256": "d90feaaf1aae91292e0ac5db88942a1ca2945056bc66e0745ea016bd4493698f",
+                    "source": "helius-finalized-pyth-mainnet-v1"
+                  }
+                },
+                {
+                  "signature": "pRJTu5igJY4K3b3pc8ZHMPhnMgSWKnTsnof3kDxUNMhx33H82ut5bLXU973bwRNf4LXUhCzbs8pWqFsGDPr2Pa4",
+                  "quoteId": "e17059b2-b141-4c01-9abf-906e211c6a8d",
+                  "quote": {
+                    "id": "e17059b2-b141-4c01-9abf-906e211c6a8d",
+                    "mint": "2ufEtcM8hX8knuU35RVCpBL6tqUp4QcApkLcRa3fN4qa",
+                    "side": "buy",
+                    "feeRaw": "2000",
+                    "levels": [
+                      {
+                        "level": 1,
+                        "amountRaw": "12",
+                        "recipient": "Bi9mja73NP2BtG7sTfeMR7LvZRekGjBjHi9dGs8oG5Hj"
+                      },
+                      {
+                        "level": 2,
+                        "amountRaw": "5",
+                        "recipient": "32JmunbhkURSznafQ9SH2ExZK2eg5eTHSi26HUZQ3tkY"
+                      },
+                      {
+                        "level": 3,
+                        "amountRaw": "3",
+                        "recipient": "4DEVdETriyFjBuCDjgGpNm2GCzXt2mNqCLb8qLbRZtuh"
+                      }
+                    ],
+                    "policy": {
+                      "version": "app-trade-referrals-v1",
+                      "levelUnits": [
+                        "60000",
+                        "25000",
+                        "15000"
+                      ],
+                      "denominator": "10000000"
+                    },
+                    "trader": "jyc6nduhF4WYBGEiPm4zLukK9UhhSnqGRy1BJRs3xEL",
+                    "upline": [
+                      "Bi9mja73NP2BtG7sTfeMR7LvZRekGjBjHi9dGs8oG5Hj",
+                      "32JmunbhkURSznafQ9SH2ExZK2eg5eTHSi26HUZQ3tkY",
+                      "4DEVdETriyFjBuCDjgGpNm2GCzXt2mNqCLb8qLbRZtuh"
+                    ],
+                    "cluster": "devnet",
+                    "tradeBps": 100,
+                    "treasury": "CmhmRtKYExJC76R5nsPV9ovPYacoEQFEL7VhaKRZmLy2",
+                    "createdAt": "2026-12-08T07:12:18.676Z",
+                    "expiresAt": "2026-12-08T07:17:18.676Z",
+                    "quoteMint": "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU",
+                    "referralRaw": "20",
+                    "treasuryRaw": "1980",
+                    "quoteDecimals": 6,
+                    "referralVault": "4RJVZeopRvJPBXYYzWxQbF7zBDkMUGbUPZ8Rsxi2pjRc",
+                    "policyRevision": 1,
+                    "quoteAmountRaw": "200000"
+                  },
+                  "mint": "2ufEtcM8hX8knuU35RVCpBL6tqUp4QcApkLcRa3fN4qa",
+                  "trader": "jyc6nduhF4WYBGEiPm4zLukK9UhhSnqGRy1BJRs3xEL",
+                  "blockTime": 1796713940,
+                  "finalized": true,
+                  "referralUpline": [
+                    "Bi9mja73NP2BtG7sTfeMR7LvZRekGjBjHi9dGs8oG5Hj",
+                    "32JmunbhkURSznafQ9SH2ExZK2eg5eTHSi26HUZQ3tkY",
+                    "4DEVdETriyFjBuCDjgGpNm2GCzXt2mNqCLb8qLbRZtuh"
+                  ],
+                  "feeRaw": "2000",
+                  "quoteMint": "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU",
+                  "quoteAsset": "USDC",
+                  "quoteDecimals": 6,
+                  "amountRaw": "2000",
+                  "scoreUsdMicros": "1999",
+                  "priceEvidence": {
+                    "signature": "4NTt62tSbWfKk8BpHUWg38FUUMh6ymmQyaaNn3zrzCdnjrCYNTzd33zD8LwyvnJ3BNoRUdSV28aKaN6z8pC1SN17",
+                    "slot": 478902834,
+                    "blockTime": 1796713913,
+                    "instructionIndex": 4,
+                    "feedAccount": "Dpw1EAVrSB1ibxiDQyTAW6Zip3J4Btk2x4SgApQCeFbX",
+                    "feedId": "eaa020c61cc479712813461ce153894a96a6c00b21ed0cfc2798d1f9a9e9c94a",
+                    "price": "99990668",
+                    "confidence": "4340",
+                    "exponent": -8,
+                    "publishTime": 1796713912,
+                    "previousPublishTime": 1796713911,
+                    "messageSha256": "419a6736424b331aa6b985f6296675b2de3d47a7cc0281b0dcdadb24d88e2f20",
+                    "source": "helius-finalized-pyth-mainnet-v1"
+                  }
+                },
+                {
+                  "signature": "wA5zcphHg1BbHAi1cGaLKu1pa6akRfFPWHHs9dpMXvXWcSbWsjtqTrp8nNuVVHcEDtvuzdfoEmg2jymYMxXFbrx",
+                  "quoteId": "530d8a86-5ebe-41cb-ba40-f0ed02990e4e",
+                  "quote": {
+                    "id": "530d8a86-5ebe-41cb-ba40-f0ed02990e4e",
+                    "mint": "Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6",
+                    "side": "buy",
+                    "feeRaw": "1000000",
+                    "levels": [
+                      {
+                        "level": 1,
+                        "amountRaw": "6000",
+                        "recipient": "7ngaVZdeipr6uZy2inh267PjZLLYFuAfsPoTRZixjJMk"
+                      },
+                      {
+                        "level": 2,
+                        "amountRaw": "2500",
+                        "recipient": "9wFEV3bLscLqvXVYwXMyF5CaniccndLi4fGivSCuYs3R"
+                      },
+                      {
+                        "level": 3,
+                        "amountRaw": "1500",
+                        "recipient": "4yRRW1ikd1JaSzZFCngnx2ChuUHu1FRdRCTS6m5NN42v"
+                      }
+                    ],
+                    "policy": {
+                      "version": "app-trade-referrals-v1",
+                      "levelUnits": [
+                        "60000",
+                        "25000",
+                        "15000"
+                      ],
+                      "denominator": "10000000"
+                    },
+                    "trader": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+                    "upline": [
+                      "7ngaVZdeipr6uZy2inh267PjZLLYFuAfsPoTRZixjJMk",
+                      "9wFEV3bLscLqvXVYwXMyF5CaniccndLi4fGivSCuYs3R",
+                      "4yRRW1ikd1JaSzZFCngnx2ChuUHu1FRdRCTS6m5NN42v"
+                    ],
+                    "cluster": "devnet",
+                    "tradeBps": 100,
+                    "treasury": "CmhmRtKYExJC76R5nsPV9ovPYacoEQFEL7VhaKRZmLy2",
+                    "createdAt": "2026-12-08T07:20:44.123Z",
+                    "expiresAt": "2026-12-08T07:25:44.123Z",
+                    "quoteMint": "So11111111111111111111111111111111111111112",
+                    "poolAddress": "9XxXxGWF6fUeXMtb2yuvCaWaczoUrJGkEs6FLnRpkhTg",
+                    "referralRaw": "10000",
+                    "treasuryRaw": "990000",
+                    "quoteDecimals": 9,
+                    "referralVault": "4RJVZeopRvJPBXYYzWxQbF7zBDkMUGbUPZ8Rsxi2pjRc",
+                    "policyRevision": 1,
+                    "quoteAmountRaw": "100000000"
+                  },
+                  "mint": "Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6",
+                  "trader": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+                  "blockTime": 1796714447,
+                  "finalized": true,
+                  "referralUpline": [
+                    "7ngaVZdeipr6uZy2inh267PjZLLYFuAfsPoTRZixjJMk",
+                    "9wFEV3bLscLqvXVYwXMyF5CaniccndLi4fGivSCuYs3R",
+                    "4yRRW1ikd1JaSzZFCngnx2ChuUHu1FRdRCTS6m5NN42v"
+                  ],
+                  "feeRaw": "1000000",
+                  "quoteMint": "So11111111111111111111111111111111111111112",
+                  "quoteAsset": "SOL",
+                  "quoteDecimals": 9,
+                  "amountRaw": "1000000",
+                  "scoreUsdMicros": "59169",
+                  "priceEvidence": {
+                    "signature": "5koNMjDejhdE3u6eMBpbHJkmmQgH2p8e4vPxtjUovWe5an6hhrX2vgJTaVsSjvNXN6CvTifQxsLWPTAwf3kBd73U",
+                    "slot": 478905319,
+                    "blockTime": 1796714443,
+                    "instructionIndex": 0,
+                    "feedAccount": "7UVimffxr9ow1uXYxsr4LHAcV58mLzhmwaeKvJ1pjLiE",
+                    "feedId": "ef0d8b6fda2ceba41da15d4095d1da392a0d2f8ed0c6c7bc0f4cfac8c280b56d",
+                    "price": "5916941285",
+                    "confidence": "1128983",
+                    "exponent": -8,
+                    "publishTime": 1796714441,
+                    "previousPublishTime": 1796714440,
+                    "messageSha256": "0c43f1ac57c0f99c55a02e1411324d7a81b23ec51880760dc9cdb8fffef96c9b",
+                    "source": "helius-finalized-pyth-mainnet-v1"
+                  }
+                }
+              ],
+              "referralTradeCoverage": [
+                {
+                  "mint": "2ufEtcM8hX8knuU35RVCpBL6tqUp4QcApkLcRa3fN4qa",
+                  "complete": true,
+                  "scope": "app-fee-quote-receipts"
+                },
+                {
+                  "mint": "C5JFX2W3YtLDmiZeUTcYjfLqXPWmW2GZZC5fbxv7ut64",
+                  "complete": true,
+                  "scope": "app-fee-quote-receipts"
+                },
+                {
+                  "mint": "Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6",
+                  "complete": true,
+                  "scope": "app-fee-quote-receipts"
+                }
+              ],
+              "excludedCollectionSignatures": [
+                "5Bpd2zDNavAYpiibFM2bpiRuLdagAaED8h4hL7qdjymWw2KjSuA2WhTT5Whz6KcwJxAefBjTECLUmAox6RQukBN3"
+              ]
+            },
+            "hash": "53aafb78c77f57945e89c7dcb45192a516d125484a76837e87e5dd2f0db5d673"
+          },
+          "payouts": {
+            "411EVK8YiEfKmbEKTJiQEcF4MJN28paEQmDjiRJ6dvGcMzc5RSpcQPPGmE4KdT8rcDJbBjv9wJmCkXnG3tWaiqNk": {
+              "manifest": {
+                "version": 1,
+                "cycleId": "ae557c11d28c655843debeb35756aa2eade4637a1f0d0e8b9cd4cbda70a7adab",
+                "asset": "SOL",
+                "root": "f32e8f85830efb43ff601bd03d2ac457413e66e36c34ec644c5a4fd9fc0d6b4c",
+                "totalAmount": "34760",
+                "leaves": [
+                  {
+                    "index": 0,
+                    "recipient": "4yRRW1ikd1JaSzZFCngnx2ChuUHu1FRdRCTS6m5NN42v",
+                    "amount": "6952",
+                    "hash": "769a444d74527d748567bb0e360d6826e55dd66e44237f4366f120df746f4768",
+                    "proof": [
+                      "063e8c548ff8063a50aa3d6e58aef19a4b488c625e8339441b75960571406683",
+                      "764f2a7549d0c266c3b6ec4071bee51ad6ba2d52ac7c4d8952837ff6f56e772e",
+                      "faebbdb7a2d55f0ba573e997b1bed30cb6ceac3fd9fabedf5302b73d4a524daf"
+                    ]
+                  },
+                  {
+                    "index": 1,
+                    "recipient": "7ngaVZdeipr6uZy2inh267PjZLLYFuAfsPoTRZixjJMk",
+                    "amount": "4171",
+                    "hash": "063e8c548ff8063a50aa3d6e58aef19a4b488c625e8339441b75960571406683",
+                    "proof": [
+                      "769a444d74527d748567bb0e360d6826e55dd66e44237f4366f120df746f4768",
+                      "764f2a7549d0c266c3b6ec4071bee51ad6ba2d52ac7c4d8952837ff6f56e772e",
+                      "faebbdb7a2d55f0ba573e997b1bed30cb6ceac3fd9fabedf5302b73d4a524daf"
+                    ]
+                  },
+                  {
+                    "index": 2,
+                    "recipient": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+                    "amount": "11123",
+                    "hash": "059e9b381ff515bdc2e010249707f6fd0289637f73f95360b7981b9415a0d9a3",
+                    "proof": [
+                      "5763a3e99e01fa4617c6cc3c01cba05f277ca0004f1e6a445fe2449f5588df22",
+                      "a4084fd38f0a3794fbf8fe88738d347566c5b9b116e1915b8437e94897a0d434",
+                      "faebbdb7a2d55f0ba573e997b1bed30cb6ceac3fd9fabedf5302b73d4a524daf"
+                    ]
+                  },
+                  {
+                    "index": 3,
+                    "recipient": "9wFEV3bLscLqvXVYwXMyF5CaniccndLi4fGivSCuYs3R",
+                    "amount": "2781",
+                    "hash": "5763a3e99e01fa4617c6cc3c01cba05f277ca0004f1e6a445fe2449f5588df22",
+                    "proof": [
+                      "059e9b381ff515bdc2e010249707f6fd0289637f73f95360b7981b9415a0d9a3",
+                      "a4084fd38f0a3794fbf8fe88738d347566c5b9b116e1915b8437e94897a0d434",
+                      "faebbdb7a2d55f0ba573e997b1bed30cb6ceac3fd9fabedf5302b73d4a524daf"
+                    ]
+                  },
+                  {
+                    "index": 4,
+                    "recipient": "HZdygnYG7QzGnUsWB9oJSQzGVLDknzf8hvc4f5ELTQbV",
+                    "amount": "6952",
+                    "hash": "df756859284f4b40fdf1f49473a0ccbfe08734e8eb4046b43d5a64c215146c58",
+                    "proof": [
+                      "7f82d3f1092699ce414457a67bd4d5ab4d22aef15e1d25c8c7bdc6c383ece184",
+                      "72d63bbde6866eddf7304a89af71fc42725a118c55a3a1c052d0ce475359aa85"
+                    ]
+                  },
+                  {
+                    "index": 5,
+                    "recipient": "jyc6nduhF4WYBGEiPm4zLukK9UhhSnqGRy1BJRs3xEL",
+                    "amount": "2781",
+                    "hash": "7f82d3f1092699ce414457a67bd4d5ab4d22aef15e1d25c8c7bdc6c383ece184",
+                    "proof": [
+                      "df756859284f4b40fdf1f49473a0ccbfe08734e8eb4046b43d5a64c215146c58",
+                      "72d63bbde6866eddf7304a89af71fc42725a118c55a3a1c052d0ce475359aa85"
+                    ]
+                  }
+                ]
+              },
+              "status": "awaiting-recipient-funding",
+              "fundingSignature": "2WrxQSm62uKKtJ7fGqxD9P2VCs3HRWNHeMGFQWUm4nTfnojumorrWS5UpQBvYbcyUSBpTFbrapdoQTu5PHAmbBTK",
+              "cycle": "HStAjw9VUFxZKHhbWn2vXdWT54SCG4HtDndREJQaVaEB",
+              "receiptMode": "bitmap",
+              "payments": {
+                "HZdygnYG7QzGnUsWB9oJSQzGVLDknzf8hvc4f5ELTQbV": {
+                  "status": "paid",
+                  "bitmap": true,
+                  "amount": "6952",
+                  "amountReceived": "6952",
+                  "index": 4,
+                  "signature": "4qmin5Kmsh9VsQ41wPTZF8eN1WSTCcXi6AtizcExpUkHyERkDZMup1XEjxgM6pwCNGGvjcbEX7xAgYnsCn8tDr9d",
+                  "payment": "HStAjw9VUFxZKHhbWn2vXdWT54SCG4HtDndREJQaVaEB",
+                  "finalized": true,
+                  "balanceDeltaVerified": true,
+                  "payoutTransactionVerified": true,
+                  "batch": {
+                    "recipients": 1,
+                    "feeLamports": "5000",
+                    "slot": 531000032
+                  },
+                  "paidAt": "2026-12-09T00:17:09.022Z"
+                }
+              }
+            },
+            "5iXbdbabwiSmrmWihAoyN98NTY3bF8rFAdTRfszFL8JbhjeEmXW2gjppjwZL1PAQAkV8zEhZmqkw4SNVhms4UQUD": {
+              "manifest": {
+                "version": 1,
+                "cycleId": "a9ebfda9cd4b2f4f6f04f8cc932e3ae7ccf7487f39f8dd145f37dba647c1c08a",
+                "asset": "SOL",
+                "root": "7b2029eb1460babb097acf0d9294cc29a2beeb95f641f2de8575715036e484e9",
+                "totalAmount": "10074",
+                "leaves": [
+                  {
+                    "index": 0,
+                    "recipient": "4yRRW1ikd1JaSzZFCngnx2ChuUHu1FRdRCTS6m5NN42v",
+                    "amount": "2015",
+                    "hash": "91b53948d491d98060c00a86d973a9825dcffa51ac320caeb80db45871b5e754",
+                    "proof": [
+                      "345f258722751a743081e601cb8a759cd558226ce4729cd29fcef6bcf0748523",
+                      "2c9e7bebe8854a0ebf4cb18375ff7a90217df79f867ba64e302d6557e79c2ec5",
+                      "c7694984c0e10a97ce23ad4c84f19fc0bd8a0667c72d9728d14d8290edef7ca5"
+                    ]
+                  },
+                  {
+                    "index": 1,
+                    "recipient": "7ngaVZdeipr6uZy2inh267PjZLLYFuAfsPoTRZixjJMk",
+                    "amount": "1209",
+                    "hash": "345f258722751a743081e601cb8a759cd558226ce4729cd29fcef6bcf0748523",
+                    "proof": [
+                      "91b53948d491d98060c00a86d973a9825dcffa51ac320caeb80db45871b5e754",
+                      "2c9e7bebe8854a0ebf4cb18375ff7a90217df79f867ba64e302d6557e79c2ec5",
+                      "c7694984c0e10a97ce23ad4c84f19fc0bd8a0667c72d9728d14d8290edef7ca5"
+                    ]
+                  },
+                  {
+                    "index": 2,
+                    "recipient": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+                    "amount": "3224",
+                    "hash": "274174dbc9ea857d451c1810dc659d659974f1d993eb72969c7c490e939c9ebf",
+                    "proof": [
+                      "df79595a77684781d5057cd9cb8fa9a39dafaa1276706589de1dfb10ab98eff5",
+                      "03eb97b6fd8d975e7170f8007e13bd956909dc83060e72e1317ff5d7980268b5",
+                      "c7694984c0e10a97ce23ad4c84f19fc0bd8a0667c72d9728d14d8290edef7ca5"
+                    ]
+                  },
+                  {
+                    "index": 3,
+                    "recipient": "9wFEV3bLscLqvXVYwXMyF5CaniccndLi4fGivSCuYs3R",
+                    "amount": "806",
+                    "hash": "df79595a77684781d5057cd9cb8fa9a39dafaa1276706589de1dfb10ab98eff5",
+                    "proof": [
+                      "274174dbc9ea857d451c1810dc659d659974f1d993eb72969c7c490e939c9ebf",
+                      "03eb97b6fd8d975e7170f8007e13bd956909dc83060e72e1317ff5d7980268b5",
+                      "c7694984c0e10a97ce23ad4c84f19fc0bd8a0667c72d9728d14d8290edef7ca5"
+                    ]
+                  },
+                  {
+                    "index": 4,
+                    "recipient": "HZdygnYG7QzGnUsWB9oJSQzGVLDknzf8hvc4f5ELTQbV",
+                    "amount": "2014",
+                    "hash": "e78bb8d68c5e5c53621fb06ff0383ca83dacbecfa06e096b64aa5968f49a9702",
+                    "proof": [
+                      "8410720e7a2496a28383fab50e26306f514c67a4c712548d937e8a6e69032d1c",
+                      "a19d4cd9828b5138d7172df23b99d405241aeecb90b7abf4c177281c0ad9d1d4"
+                    ]
+                  },
+                  {
+                    "index": 5,
+                    "recipient": "jyc6nduhF4WYBGEiPm4zLukK9UhhSnqGRy1BJRs3xEL",
+                    "amount": "806",
+                    "hash": "8410720e7a2496a28383fab50e26306f514c67a4c712548d937e8a6e69032d1c",
+                    "proof": [
+                      "e78bb8d68c5e5c53621fb06ff0383ca83dacbecfa06e096b64aa5968f49a9702",
+                      "a19d4cd9828b5138d7172df23b99d405241aeecb90b7abf4c177281c0ad9d1d4"
+                    ]
+                  }
+                ]
+              },
+              "status": "awaiting-recipient-funding",
+              "fundingSignature": "hAxK2dy9kuNApJaAjaKtY6V2hYasAJmk64zqEnXmTd2ELYnX8jGSymetGCvfg7bUkUi2j3gikehHEhy6voUtmay",
+              "cycle": "C4LEMqFo2wrc5sFETgP1x2u7MLTcYBn4FGqrWa5VhtHq",
+              "receiptMode": "bitmap",
+              "payments": {
+                "HZdygnYG7QzGnUsWB9oJSQzGVLDknzf8hvc4f5ELTQbV": {
+                  "status": "paid",
+                  "bitmap": true,
+                  "amount": "2014",
+                  "amountReceived": "2014",
+                  "index": 4,
+                  "signature": "3KsCkxkh9ARWUP7ofknuRywv8dWz8M3dfN2J3StfKfqKMYZa5KKpFk8REApmG2mqWDyoEK2SEquEPnasEsunTPGh",
+                  "payment": "C4LEMqFo2wrc5sFETgP1x2u7MLTcYBn4FGqrWa5VhtHq",
+                  "finalized": true,
+                  "balanceDeltaVerified": true,
+                  "payoutTransactionVerified": true,
+                  "batch": {
+                    "recipients": 1,
+                    "feeLamports": "5000",
+                    "slot": 531000667
+                  },
+                  "paidAt": "2026-12-09T00:19:25.730Z"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "receipts": [
+    {
+      "signature": "4qmin5Kmsh9VsQ41wPTZF8eN1WSTCcXi6AtizcExpUkHyERkDZMup1XEjxgM6pwCNGGvjcbEX7xAgYnsCn8tDr9d",
+      "transactionBase64": "AcAb+lLsGMkbMrdcZSBzY0EQbko9foZOrHXHBAF3AyeViMkpYGgQx8kMpIMhgts/lYZnKbxCzEc18hMdlKK2hggBAAMIYtXuzNNbwV7715zx/uNg2rPN6/DQpu0VBGVwE6ZkMV9B/egTl1c+xDdSfj8flSpIpzLG/QK8oPLg3dIKHS9gxpIZ1b4frko3f26LlPYUFtxc77sFRudVRVrmUwRVcc5g9Fxd57pgdhfrnQp++0kzILYdYAEcp+Z7J+NBcDULyDD2F2Ma1PvGsp6cKkykV/jc/+O3GUyf2B+DXjSR7PXMbAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAejnmk1b6xHgf2/TRd242gROxhTVfBzf99kMeSyVIIyQDBkZv5SEXMv/srbpyw5vnvIzlu8X3EmssQ5s6QAAAAGcLcr5bS0g4bTm7xVSKBogJiAEVFCl8UF6AMDPQOOSsAgcABQLlWwAABgYAAQIDBAVYjjYlns+wRvsoGwAAAAAAAAQAAAACAAAAf4LT8Qkmmc5BRFeme9TVq00irvFeHSXIx73Gw4Ps4YRy1ju95oZu3fcwSomvcfxCcloRjFWjocBS0M5HU1mqhQ==",
+      "receipt": {
+        "blockTime": 1796775404,
+        "meta": {
+          "computeUnitsConsumed": 20456,
+          "costUnits": 23011,
+          "err": null,
+          "fee": 5000,
+          "innerInstructions": [],
+          "loadedAddresses": {
+            "readonly": [],
+            "writable": []
+          },
+          "logMessages": [
+            "Program ComputeBudget111111111111111111111111111111 invoke [1]",
+            "Program ComputeBudget111111111111111111111111111111 success",
+            "Program 9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf invoke [1]",
+            "Program log: Instruction: PayoutBitmapSol",
+            "Program data: hKC+ddexE1/0XF3numB2F+udCn77STMgth1gARyn5nsn40FwNQvIMPYXYxrU+8aynpwqTKRX+Nz/47cZTJ/YH4NeNJHs9cxsAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAoGwAAAAAAACgbAAAAAAAABAAAAA==",
+            "Program 9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf consumed 20306 of 23375 compute units",
+            "Program 9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf success"
+          ],
+          "postBalances": [
+            7798786953,
+            772460,
+            538175,
+            790525,
+            40974115,
+            1,
+            833120,
+            1
+          ],
+          "postTokenBalances": [],
+          "preBalances": [
+            7798791953,
+            779412,
+            538175,
+            790525,
+            40967163,
+            1,
+            833120,
+            1
+          ],
+          "preTokenBalances": [],
+          "rewards": [],
+          "status": {
+            "Ok": null
+          }
+        },
+        "slot": 531000032,
+        "transaction": {
+          "message": {
+            "header": {
+              "numReadonlySignedAccounts": 0,
+              "numReadonlyUnsignedAccounts": 3,
+              "numRequiredSignatures": 1
+            },
+            "accountKeys": [
+              "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+              "5Sc4HP5EWm2P6bCZdtzNsxgRgj8RvxJDBoHmq2H3FeTX",
+              "AqKNbpGZ9g2chi4wmonesaEwzC5yyPzkZ9RPFyScaFo5",
+              "HStAjw9VUFxZKHhbWn2vXdWT54SCG4HtDndREJQaVaEB",
+              "HZdygnYG7QzGnUsWB9oJSQzGVLDknzf8hvc4f5ELTQbV",
+              "11111111111111111111111111111111",
+              "9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf",
+              "ComputeBudget111111111111111111111111111111"
+            ],
+            "recentBlockhash": "7wF7q3fWjMnovvQ4vD7SLVidAyWivRYWqNTwkBBdQxkT",
+            "instructions": [
+              {
+                "accounts": [],
+                "data": "Kx6PeF",
+                "programIdIndex": 7,
+                "stackHeight": 1
+              },
+              {
+                "accounts": [
+                  0,
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ],
+                "data": "29Mejt1pHfnzSuQ5BNxiWsg2gGdYWcPxuZQSfG6azNtDh2fCru62RPERZMP6XvwsUSQWgQ22SBrBJ8SNwRrT8KKBMkTUxNkye7qVnCV6eSwTHThM8WRBs63CQ",
+                "programIdIndex": 6,
+                "stackHeight": 1
+              }
+            ],
+            "indexToProgramIds": {}
+          },
+          "signatures": [
+            "4qmin5Kmsh9VsQ41wPTZF8eN1WSTCcXi6AtizcExpUkHyERkDZMup1XEjxgM6pwCNGGvjcbEX7xAgYnsCn8tDr9d"
+          ]
+        },
+        "transactionIndex": 16,
+        "version": "legacy"
+      },
+      "statusReceipt": {
+        "confirmationStatus": "finalized",
+        "confirmations": null,
+        "err": null,
+        "slot": 531000032,
+        "status": {
+          "Ok": null
+        }
+      },
+      "cycleAccount": {
+        "owner": "9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf",
+        "dataBase64": "Lu19ymas3UxB/egTl1c+xDdSfj8flSpIpzLG/QK8oPLg3dIKHS9gxq5VfBHSjGVYQ96+s1dWqi6t5GN6Hw0Oi5zUy9pwp62r8y6PhYMO+0P/YBvQPSrEV0E+ZuNsNOxkTFpP2fwNa0wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMiHAAAAAAAA63wAAAAAAAAAmhhrAAAAAACaGGsAAAAABgAAAP8BAQAAAB8=",
+        "lamports": 790525,
+        "executable": false
+      }
+    },
+    {
+      "signature": "3KsCkxkh9ARWUP7ofknuRywv8dWz8M3dfN2J3StfKfqKMYZa5KKpFk8REApmG2mqWDyoEK2SEquEPnasEsunTPGh",
+      "transactionBase64": "AXRNja+5hm0laVgU+4fDcrUsSxtr8RtCBZYWhUGYNMTftJPKcbVsjDwQkruqj1m+ANSEUM73LGNdZbVl16akPgYBAAMIYtXuzNNbwV7715zx/uNg2rPN6/DQpu0VBGVwE6ZkMV8aMSGEavshiRccwTfJT5MgEwAJjvJfD6zASNLOXGxet6RLCtwdSPPvet5YYQjDfKLypcFX2V4R+RFRqL9KC4g81V21ujYHEdhBIBYe1bweXLml0Wvc7myVibjl6X+tTfD2F2Ma1PvGsp6cKkykV/jc/+O3GUyf2B+DXjSR7PXMbAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAejnmk1b6xHgf2/TRd242gROxhTVfBzf99kMeSyVIIyQDBkZv5SEXMv/srbpyw5vnvIzlu8X3EmssQ5s6QAAAAB8xYNZVPIHzKofA/YyPzBEvIQa+lv4KpAl1205pEKxaAgcABQLlWwAABgYAAQMCBAVYjjYlns+wRvveBwAAAAAAAAQAAAACAAAAhBByDnoklqKDg/q1DiYwb1FMZ6THElSNk36KbmkDLRyhnUzZgotRONcXLfI7mdQFJBruy5C3q/TBdygcCtnR1A==",
+      "receipt": {
+        "blockTime": 1796775555,
+        "meta": {
+          "computeUnitsConsumed": 20456,
+          "costUnits": 23011,
+          "err": null,
+          "fee": 5000,
+          "innerInstructions": [],
+          "loadedAddresses": {
+            "readonly": [],
+            "writable": []
+          },
+          "logMessages": [
+            "Program ComputeBudget111111111111111111111111111111 invoke [1]",
+            "Program ComputeBudget111111111111111111111111111111 success",
+            "Program 9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf invoke [1]",
+            "Program log: Instruction: PayoutBitmapSol",
+            "Program data: hKC+ddexE1+kSwrcHUjz73reWGEIw3yi8qXBV9leEfkRUai/SguIPPYXYxrU+8aynpwqTKRX+Nz/47cZTJ/YH4NeNJHs9cxsAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADeBwAAAAAAAN4HAAAAAAAABAAAAA==",
+            "Program 9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf consumed 20306 of 23375 compute units",
+            "Program 9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf success"
+          ],
+          "postBalances": [
+            7797981428,
+            546290,
+            790525,
+            538175,
+            40976129,
+            1,
+            833120,
+            1
+          ],
+          "postTokenBalances": [],
+          "preBalances": [
+            7797986428,
+            548304,
+            790525,
+            538175,
+            40974115,
+            1,
+            833120,
+            1
+          ],
+          "preTokenBalances": [],
+          "rewards": [],
+          "status": {
+            "Ok": null
+          }
+        },
+        "slot": 531000667,
+        "transaction": {
+          "message": {
+            "header": {
+              "numReadonlySignedAccounts": 0,
+              "numReadonlyUnsignedAccounts": 3,
+              "numRequiredSignatures": 1
+            },
+            "accountKeys": [
+              "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+              "2mF41CPXFZmCJY3wU8sbJAWpjfE3MNPw9UFdeU621aox",
+              "C4LEMqFo2wrc5sFETgP1x2u7MLTcYBn4FGqrWa5VhtHq",
+              "FMtibMg7aiy7e3Ens47XursLJQrkvg9Wkd7boDgQB6pw",
+              "HZdygnYG7QzGnUsWB9oJSQzGVLDknzf8hvc4f5ELTQbV",
+              "11111111111111111111111111111111",
+              "9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf",
+              "ComputeBudget111111111111111111111111111111"
+            ],
+            "recentBlockhash": "36mJvZA5FHwbLSoQH184ZDABP8jmLQiGkmgxoMrJjnty",
+            "instructions": [
+              {
+                "accounts": [],
+                "data": "Kx6PeF",
+                "programIdIndex": 7,
+                "stackHeight": 1
+              },
+              {
+                "accounts": [
+                  0,
+                  1,
+                  3,
+                  2,
+                  4,
+                  5
+                ],
+                "data": "29Mejt1pHfo2RtBjy2RFhQp7UDoXhc3kupy5HtRAC1T2S8rkcUsXM2toTggf2yd75WVVkoRnokxcwHp5omFEDMdeKr3JSdvNUjJxaEbJTwLay9j7mjUo2t315",
+                "programIdIndex": 6,
+                "stackHeight": 1
+              }
+            ],
+            "indexToProgramIds": {}
+          },
+          "signatures": [
+            "3KsCkxkh9ARWUP7ofknuRywv8dWz8M3dfN2J3StfKfqKMYZa5KKpFk8REApmG2mqWDyoEK2SEquEPnasEsunTPGh"
+          ]
+        },
+        "transactionIndex": 14,
+        "version": "legacy"
+      },
+      "statusReceipt": {
+        "confirmationStatus": "finalized",
+        "confirmations": null,
+        "err": null,
+        "slot": 531000667,
+        "status": {
+          "Ok": null
+        }
+      },
+      "cycleAccount": {
+        "owner": "9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf",
+        "dataBase64": "Lu19ymas3UwaMSGEavshiRccwTfJT5MgEwAJjvJfD6zASNLOXGxet6nr/anNSy9PbwT4zJMuOufM90h/OfjdFF8326ZHwcCKeyAp6xRgursJes8NkpTMKaK+65X2QfLehXVxUDbkhOkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFonAAAAAAAANCQAAAAAAAAAmhhrAAAAAACaGGsAAAAABgAAAP0BAQAAAB8=",
+        "lamports": 790525,
+        "executable": false
+      }
+    }
+  ]
+}
