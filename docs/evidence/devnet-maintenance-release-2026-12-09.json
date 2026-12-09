@@ -1,1623 +1,565 @@
 {
   "schemaVersion": 1,
-  "recordedAt": "2026-12-09T08:38:03.803Z",
-  "scope": "Devnet maintenance, source and actual deployed acceptance; Mainnet preserved",
-  "status": "verified-source-status-visibility-correction-awaiting-rollout",
+  "recordedAt": "2026-12-09T09:02:17.950Z",
+  "scope": "Devnet maintenance release, actual verification and explicit remaining acceptance gaps",
+  "status": "deployed-and-verified-with-explicit-remaining-gaps",
   "release": {
-    "revision": "ec76db5cf2c6a72b6638f6a502b28d900398c347",
+    "revision": "efc913f6d72b0870a8146cfa7177d9918160ef0d",
+    "origin": "https://funded.vip",
     "branch": "codex/devnet-acceptance-gaps",
     "published": true,
-    "origin": "https://funded.vip",
-    "compose": "/opt/funded-vip-devnet/ec76db5c-remaining-release/compose.json",
-    "appImage": "sha256:3d0fd5b3d4bbf470721f2f835e1287cf7dff3b02f6612404db6c5887ff5b26e0",
+    "gitTree": "df1c58bf8fb75aa72703f7ce52fc95a86cb60422",
+    "verifiedSourceBlobs": 2633,
+    "at": "2026-12-09T08:51:39.777643+00:00",
+    "compose": "/opt/funded-vip-devnet/efc913f6-remaining-status/compose.json",
+    "previousCompose": "/opt/funded-vip-devnet/1a585203-ui-flows/compose.json",
+    "appImage": "sha256:620bfdd57117c36ecfafefe7e4239807dba3b09bad5c25f7c232788e8dbebb1b",
     "gatewayImage": "sha256:f3abe62cded895c0739e272cced39c2eeb9a7fe69fe7a9bb8cbeb031d6879a0a",
-    "priceSignerOverlay": "sha256:f24cab2a1364225b4c1d7368625589619763bf6caec19a9c86af8e6efb965b5c",
-    "priceSignerOriginalSourceRevision": "ec3fa6b09bc27d5ce882ba6185a931a81306e3b9",
-    "sourceBlobManifestEntries": 2626,
-    "previousCompose": "/opt/funded-vip-devnet/6e761138-ui-flows/compose.json"
+    "priceSignerImage": "sha256:f24cab2a1364225b4c1d7368625589619763bf6caec19a9c86af8e6efb965b5c",
+    "mainnetUnchanged": true,
+    "mainnetCount": 7,
+    "gatewayAndPriceSignerUnchanged": true
   },
   "fixes": [
     "Direct ws 8.23.1 and transitive ws 7.5.14 patched on Devnet app, workers, gateway and dependency-only price-signer overlay; fresh production audit zero vulnerabilities.",
     "Devnet productive settlement verification continues within the original five-minute checkpoint horizon without requiring frequent public polling; each pass retains its 30-second budget, input/finality checks and capacity limits. Mainnet opt-in disabled.",
     "Fresh QA deposit validator accepts a genuine deposit >=2 SOL while proving its exact declared signed transfer/credit; all original 1.2 SOL lifecycle and balance-floor limits remain fixed.",
     "Pinned explicit esbuild dev dependency resolves clean-install browser test imports.",
-    "Airdrops smoke waits for existing semantic route readiness before asserting unchanged controls."
+    "Airdrops smoke waits for existing semantic route readiness before asserting unchanged controls.",
+    "Devnet status reads exactly its three complete verification buckets in one atomic SQL statement, preserving the same frozen input hash while avoiding full-ledger response-deadline starvation.",
+    "Preserved the concurrent independently reviewed bounded Phantom ComputeBudget and ATA-rent correction; all owner/business/signature/fee protections retained."
   ],
-  "validation": {
+  "verification": {
     "root": {
-      "tests": 983,
-      "passed": 983,
+      "tests": 1016,
+      "passed": 1016,
       "failed": 0,
-      "skipped": 0,
-      "logSha256": "6f417e5229d355473b092419bcc3dd4f57e06e67d1344ed36589f20e8ab9f2d9"
+      "skipped": 0
     },
     "security": {
-      "tests": 933,
-      "passed": 933,
+      "tests": 970,
+      "passed": 970,
       "failed": 0,
       "skipped": 0,
       "todo": 0,
-      "required": 889,
-      "requiredPassed": 889
+      "required": 926,
+      "requiredPassed": 926
     },
     "integration": {
       "tests": 181,
       "passed": 180,
       "failed": 0,
-      "skipped": [
-        {
-          "file": "tests/readiness/token-conversion-bootstrap.test.mjs",
-          "name": "file custody stays lazy through bootstrap and invalid requests, then signs after durable review once"
-        }
-      ],
+      "skipped": 1,
       "todo": 0,
       "required": 176,
-      "requiredPassed": 176
+      "requiredPassed": 176,
+      "skippedCases": [
+        {
+          "file": "tests/readiness/token-conversion-bootstrap.test.mjs",
+          "name": "file custody stays lazy through bootstrap and invalid requests, then signs after durable review once",
+          "status": "skipped"
+        }
+      ],
+      "scope": "Production integration of unchanged routes; 176 required cases passed, with one nonrequired Windows platform skip."
     },
     "browser": {
-      "passed": 76,
-      "skipped": 6,
-      "failed": 0,
-      "scope": "Full deployed public read-only desktop/mobile smoke; no owner authentication or transaction approval",
-      "summary": {
-        "target": "https://funded.vip",
-        "revision": "ec76db5cf2c6a72b6638f6a502b28d900398c347",
-        "before": {
-          "at": "2026-12-09T08:05:29.785Z",
-          "target": "https://funded.vip",
-          "http": 200,
-          "expected": "ec76db5cf2c6a72b6638f6a502b28d900398c347",
-          "build": "ec76db5cf2c6a72b6638f6a502b28d900398c347",
-          "status": "operational"
-        },
-        "after": {
-          "at": "2026-12-09T08:11:48.549Z",
-          "target": "https://funded.vip",
-          "http": 200,
-          "expected": "ec76db5cf2c6a72b6638f6a502b28d900398c347",
-          "build": "ec76db5cf2c6a72b6638f6a502b28d900398c347",
-          "status": "operational"
-        },
-        "stats": {
-          "startTime": "2026-12-09T08:05:42.920Z",
-          "duration": 354775.99,
-          "expected": 76,
-          "skipped": 6,
-          "unexpected": 0,
-          "flaky": 0
-        },
-        "byProject": {
-          "desktop": {
-            "passed": 38,
-            "skipped": 3,
-            "failed": 0
-          },
-          "mobile": {
-            "passed": 38,
-            "skipped": 3,
-            "failed": 0
-          }
-        },
-        "passed": [
-          {
-            "project": "desktop",
-            "name": "search opens a matching page with Arrow and Enter",
-            "file": "navigation.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "mobile",
-            "name": "search opens a matching page with Arrow and Enter",
-            "file": "navigation.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "desktop",
-            "name": "Portfolio navigation focuses its visible heading",
-            "file": "navigation.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "mobile",
-            "name": "Portfolio navigation focuses its visible heading",
-            "file": "navigation.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "desktop",
-            "name": "search navigation focuses the destination heading",
-            "file": "navigation.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "mobile",
-            "name": "search navigation focuses the destination heading",
-            "file": "navigation.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "desktop",
-            "name": "a delayed first creator result can be opened with Enter",
-            "file": "navigation.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "mobile",
-            "name": "a delayed first creator result can be opened with Enter",
-            "file": "navigation.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "desktop",
-            "name": "reopening search retries a failed token lookup",
-            "file": "navigation.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "mobile",
-            "name": "reopening search retries a failed token lookup",
-            "file": "navigation.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "desktop",
-            "name": "search restores page matches when reopened with an existing query",
-            "file": "navigation.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "mobile",
-            "name": "search restores page matches when reopened with an existing query",
-            "file": "navigation.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "desktop",
-            "name": "unmatched search preserves the query in Explore",
-            "file": "navigation.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "mobile",
-            "name": "unmatched search preserves the query in Explore",
-            "file": "navigation.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "desktop",
-            "name": "late token lookup preserves an explicit wallet selection",
-            "file": "navigation.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "mobile",
-            "name": "late token lookup preserves an explicit wallet selection",
-            "file": "navigation.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "desktop",
-            "name": "help contains focus, blocks the background and restores its trigger",
-            "file": "navigation.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "mobile",
-            "name": "help contains focus, blocks the background and restores its trigger",
-            "file": "navigation.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "desktop",
-            "name": "help guide links navigate and dismiss the overlay",
-            "file": "navigation.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "mobile",
-            "name": "help guide links navigate and dismiss the overlay",
-            "file": "navigation.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "desktop",
-            "name": "help and search fit a narrow phone",
-            "file": "navigation.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "mobile",
-            "name": "help and search fit a narrow phone",
-            "file": "navigation.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "desktop",
-            "name": "public routes stay usable during a service outage",
-            "file": "navigation.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "mobile",
-            "name": "public routes stay usable during a service outage",
-            "file": "navigation.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "desktop",
-            "name": "guest favorites survive reload and can be removed",
-            "file": "nonprogram.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "mobile",
-            "name": "guest favorites survive reload and can be removed",
-            "file": "nonprogram.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "desktop",
-            "name": "referral links preserve first touch across navigation and reload",
-            "file": "nonprogram.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "mobile",
-            "name": "referral links preserve first touch across navigation and reload",
-            "file": "nonprogram.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "desktop",
-            "name": "token trading controls and boost dialog remain usable without signing",
-            "file": "nonprogram.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "mobile",
-            "name": "token trading controls and boost dialog remain usable without signing",
-            "file": "nonprogram.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "desktop",
-            "name": "page /",
-            "file": "pages.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "mobile",
-            "name": "page /",
-            "file": "pages.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "desktop",
-            "name": "page /#explore",
-            "file": "pages.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "mobile",
-            "name": "page /#explore",
-            "file": "pages.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "desktop",
-            "name": "page /#top100",
-            "file": "pages.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "mobile",
-            "name": "page /#top100",
-            "file": "pages.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "desktop",
-            "name": "page /#portfolio",
-            "file": "pages.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "mobile",
-            "name": "page /#portfolio",
-            "file": "pages.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "desktop",
-            "name": "page /#rewards",
-            "file": "pages.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "mobile",
-            "name": "page /#rewards",
-            "file": "pages.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "desktop",
-            "name": "page /#payments",
-            "file": "pages.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "mobile",
-            "name": "page /#payments",
-            "file": "pages.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "desktop",
-            "name": "page /#calls",
-            "file": "pages.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "mobile",
-            "name": "page /#calls",
-            "file": "pages.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "desktop",
-            "name": "page /#creators",
-            "file": "pages.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "mobile",
-            "name": "page /#creators",
-            "file": "pages.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "desktop",
-            "name": "page /#referrals",
-            "file": "pages.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "mobile",
-            "name": "page /#referrals",
-            "file": "pages.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "desktop",
-            "name": "page /#bonuses",
-            "file": "pages.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "mobile",
-            "name": "page /#bonuses",
-            "file": "pages.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "desktop",
-            "name": "page /#airdrops",
-            "file": "pages.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "mobile",
-            "name": "page /#airdrops",
-            "file": "pages.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "desktop",
-            "name": "page /#leaderboard",
-            "file": "pages.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "mobile",
-            "name": "page /#leaderboard",
-            "file": "pages.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "desktop",
-            "name": "page /#list",
-            "file": "pages.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "mobile",
-            "name": "page /#list",
-            "file": "pages.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "desktop",
-            "name": "page /#buybacks",
-            "file": "pages.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "mobile",
-            "name": "page /#buybacks",
-            "file": "pages.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "desktop",
-            "name": "page /#docs",
-            "file": "pages.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "mobile",
-            "name": "page /#docs",
-            "file": "pages.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "desktop",
-            "name": "Airdrops keeps the wallet gate and searchable directory attached",
-            "file": "pages.spec.mjs",
-            "status": "expected",
-            "annotations": [
-              {
-                "type": "airdrop-directory-state",
-                "description": "{\"indexed\":60}"
-              }
-            ]
-          },
-          {
-            "project": "mobile",
-            "name": "Airdrops keeps the wallet gate and searchable directory attached",
-            "file": "pages.spec.mjs",
-            "status": "expected",
-            "annotations": [
-              {
-                "type": "airdrop-directory-state",
-                "description": "{\"indexed\":60}"
-              }
-            ]
-          },
-          {
-            "project": "desktop",
-            "name": "token page for an Explore coin",
-            "file": "pages.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "mobile",
-            "name": "token page for an Explore coin",
-            "file": "pages.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "desktop",
-            "name": "wallet page for a recent caller",
-            "file": "pages.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "mobile",
-            "name": "wallet page for a recent caller",
-            "file": "pages.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "desktop",
-            "name": "Top 100 keeps its sort in the address",
-            "file": "pages.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "mobile",
-            "name": "Top 100 keeps its sort in the address",
-            "file": "pages.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "desktop",
-            "name": "slow startup exposes recovery and removes it after readiness",
-            "file": "startup-recovery.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "mobile",
-            "name": "slow startup exposes recovery and removes it after readiness",
-            "file": "startup-recovery.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "desktop",
-            "name": "an unavailable fee policy keeps actions gated with visible recovery",
-            "file": "startup-recovery.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "mobile",
-            "name": "an unavailable fee policy keeps actions gated with visible recovery",
-            "file": "startup-recovery.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "desktop",
-            "name": "a stalled fee policy times out instead of leaving a frozen app",
-            "file": "startup-recovery.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "mobile",
-            "name": "a stalled fee policy times out instead of leaving a frozen app",
-            "file": "startup-recovery.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "desktop",
-            "name": "optional module failure shows guidance while core navigation works",
-            "file": "startup-recovery.spec.mjs",
-            "status": "expected"
-          },
-          {
-            "project": "mobile",
-            "name": "optional module failure shows guidance while core navigation works",
-            "file": "startup-recovery.spec.mjs",
-            "status": "expected"
-          }
-        ],
-        "skipped": [
-          {
-            "project": "desktop",
-            "name": "shows launch status for a connected dev wallet",
-            "file": "auto-connect.spec.mjs",
-            "status": "skipped",
-            "annotations": [
-              {
-                "type": "skip",
-                "description": "Developer wallet checks require a local app.",
-                "location": {
-                  "file": "C:\\Data\\funded.app\\tests\\smoke\\auto-connect.spec.mjs",
-                  "line": 6,
-                  "column": 10
-                }
-              }
-            ]
-          },
-          {
-            "project": "mobile",
-            "name": "shows launch status for a connected dev wallet",
-            "file": "auto-connect.spec.mjs",
-            "status": "skipped",
-            "annotations": [
-              {
-                "type": "skip",
-                "description": "Developer wallet checks require a local app.",
-                "location": {
-                  "file": "C:\\Data\\funded.app\\tests\\smoke\\auto-connect.spec.mjs",
-                  "line": 6,
-                  "column": 10
-                }
-              }
-            ]
-          },
-          {
-            "project": "desktop",
-            "name": "should auto-connect dev wallet and show wallet balance",
-            "file": "auto-connect.spec.mjs",
-            "status": "skipped",
-            "annotations": [
-              {
-                "type": "skip",
-                "description": "Developer wallet checks require a local app.",
-                "location": {
-                  "file": "C:\\Data\\funded.app\\tests\\smoke\\auto-connect.spec.mjs",
-                  "line": 6,
-                  "column": 10
-                }
-              }
-            ]
-          },
-          {
-            "project": "mobile",
-            "name": "should auto-connect dev wallet and show wallet balance",
-            "file": "auto-connect.spec.mjs",
-            "status": "skipped",
-            "annotations": [
-              {
-                "type": "skip",
-                "description": "Developer wallet checks require a local app.",
-                "location": {
-                  "file": "C:\\Data\\funded.app\\tests\\smoke\\auto-connect.spec.mjs",
-                  "line": 6,
-                  "column": 10
-                }
-              }
-            ]
-          },
-          {
-            "project": "desktop",
-            "name": "an open empty leaderboard picks up a newly indexed trade without a reload",
-            "file": "leaderboard-refresh.spec.mjs",
-            "status": "skipped",
-            "annotations": [
-              {
-                "type": "skip",
-                "description": "Trader ranking is a Mainnet-only feature.",
-                "location": {
-                  "file": "C:\\Data\\funded.app\\tests\\smoke\\leaderboard-refresh.spec.mjs",
-                  "line": 7,
-                  "column": 8
-                }
-              }
-            ]
-          },
-          {
-            "project": "mobile",
-            "name": "an open empty leaderboard picks up a newly indexed trade without a reload",
-            "file": "leaderboard-refresh.spec.mjs",
-            "status": "skipped",
-            "annotations": [
-              {
-                "type": "skip",
-                "description": "Trader ranking is a Mainnet-only feature.",
-                "location": {
-                  "file": "C:\\Data\\funded.app\\tests\\smoke\\leaderboard-refresh.spec.mjs",
-                  "line": 7,
-                  "column": 8
-                }
-              }
-            ]
-          }
-        ],
-        "failed": []
-      },
-      "revisionBefore": {
-        "at": "2026-12-09T08:05:29.785Z",
-        "target": "https://funded.vip",
-        "http": 200,
-        "expected": "ec76db5cf2c6a72b6638f6a502b28d900398c347",
-        "build": "ec76db5cf2c6a72b6638f6a502b28d900398c347",
-        "status": "operational"
-      },
-      "revisionAfter": {
-        "at": "2026-12-09T08:11:48.549Z",
-        "target": "https://funded.vip",
-        "http": 200,
-        "expected": "ec76db5cf2c6a72b6638f6a502b28d900398c347",
-        "build": "ec76db5cf2c6a72b6638f6a502b28d900398c347",
-        "status": "operational"
-      }
-    },
-    "productionBuild": "passed",
-    "syntaxFiles": 1724,
-    "maintainedSourceFiles": 2018,
-    "css": {
-      "files": 138,
-      "important": 537,
-      "hexColors": 2683
-    },
-    "independentReview": "No unresolved actionable findings. Docker ARG scoping corrected before build; live status independently observed verified39/39.",
-    "exactOfflineFixtures": "Existing hash-pinned captured public market and ELF fixture references; not fabricated or substituted.",
-    "cce": "CLI and graph tools unavailable; targeted repository discovery used; index/savings unavailable."
-  },
-  "settlementVerificationAfterDeployment": {
-    "cluster": "devnet",
-    "build": "ec76db5cf2c6a72b6638f6a502b28d900398c347",
-    "status": "operational",
-    "checks": [
-      {
-        "id": "storage",
-        "status": "operational"
-      },
-      {
-        "id": "network",
-        "status": "operational"
-      }
-    ],
-    "observedAt": "2026-12-09T08:08:17.539Z",
-    "scope": "storage-network-and-v3-settlement-evidence",
-    "settlementVerified": true,
-    "settlementEvidence": {
-      "verified": true,
-      "scope": "all-recorded-v3-collections",
-      "recorded": 39,
-      "checked": 39,
-      "status": "verified",
-      "checkedAt": "2026-12-09T08:07:51.972Z",
-      "expiresAt": "2026-12-09T08:08:51.972Z",
-      "cached": true
-    },
-    "mainnetActivationAuthorized": false,
-    "respondedAt": "2026-12-09T08:08:25.140Z"
-  },
-  "mainnet": {
-    "operations": 0,
-    "unchangedContainerCount": 7,
-    "before": "tmp/devnet-remaining-baseline.json",
-    "after": "tmp/devnet-remaining-postdeploy.json",
-    "scope": "Exact seven richpad container IDs, start times and images compared. No Mainnet configuration, signer, transaction, database or image changed."
-  },
-  "qaFunding": {
-    "readOnly": true,
-    "checkedAt": "2026-12-09T07:50:17.311Z",
-    "build": "6e761138bf92a7294f270fd2b504f5d6c21fda09",
-    "genesisHash": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
-    "signature": "5BPVEZhBGwNHbuKmuZ6viaMT1S5dmZakuFxBBPhG176Lvy3DZPSjLPTE9W5qbUHHb58i81LxA9CzNbcHxTb5KXx8",
-    "slot": 531112868,
-    "afterSlot": 531042504,
-    "blockTime": 1796802420,
-    "recipient": "47W7HSNkRYeTax4FeeVeDnFK747BCzhtFzeBSz9zgyhc",
-    "amountLamports": "5000000000",
-    "finalized": true,
-    "cryptographicSignaturesVerified": 1,
-    "signedTransfers": [
-      {
-        "from": "dev2JBjyB5CshoGsiJCwzdmJYiEUwAXMdqDR7txoFBJ",
-        "to": "47W7HSNkRYeTax4FeeVeDnFK747BCzhtFzeBSz9zgyhc",
-        "lamports": "5000000000"
-      }
-    ],
-    "transactionsSigned": 0,
-    "transactionsSubmitted": 0,
-    "availableForNewQa": true,
-    "additionalOwnerDepositRequired": false
-  },
-  "freshMigration": {
-    "status": "not-executed-required-delivery-benchmark-unavailable",
-    "proposalHash": "378308af22698aabd74cbd15b50a6107fe62094d9ac45b4db4b50a942f8aa1a9",
-    "newMint": "4EYF8gQNaA13TZiCCvuDSZ3hr4aUsoU9utAdKAnNkwXR",
-    "newWallet": "5sXrgFM1f85jPCpm1G8qxhseTT1agpoU9GRKtexcsxNb",
-    "maximumAllInLamports": "1200000000",
-    "memoComponent": {
-      "signature": "5iMozVDJA2YrkEFKDWhJL27UqVd1uL9R3aZwyx8ZAe574mfT93Wqpo965FqJLbboqVwhwfcMxxoc6eyLDR12kZHg",
-      "feeLamports": "5000",
-      "captureElapsedMs": 1432,
-      "coverage": "genuine QA memo cutoff and current strict bank/replay component; not migration/archive/delivery acceptance"
-    },
-    "blocker": "No active/unexpired unpaid drop exists among26 current records to benchmark a current production delivery wave. The completion-buy gate requires actual delivery timing and fresh evidence with at least30s margin in the unchanged300s window. No synthetic/historical replay is relabelled as current delivery.",
-    "proposalRuntimeNote": "Original unfunded and unsigned ec76 proposal preserved; explicit new deployment binding required before a future fund/launch stage. Current funding is sufficient; no extra owner deposit required."
-  },
-  "buybackCrash": {
-    "status": "not-established-two-guarded-pre-sign-stops",
-    "acceptedSendBoundaryEntries": 0,
-    "financialWireCounters": "not recorded by failed child reports; no fabricated zero count",
-    "currentWorkerUnpaused": true,
-    "watchdogsInactive": true,
-    "details": "docs/evidence/devnet-financial-acceptance-followup-2026-12-09.json"
-  },
-  "scale": {
-    "maxEligibleHolders": 1000,
-    "acceptedBoundary": 1000,
-    "rejectedBoundary": 1001,
-    "largerFinancialAcceptance": false,
-    "manifestOnlyScale": 70000,
-    "remaining": "Larger scheduler cohort requires reviewed bounded paging/sharding and actual whole-worker financial/load acceptance; cap not raised."
-  },
-  "ownerSteps": [
-    "Approve a fresh creator claim on the physical Phantom device and report any classified rejection; QA signatures are not owner-wallet acceptance.",
-    "Complete real X OAuth, bind receiving wallet and perform a fresh claim so identity mismatch/replay can be verified.",
-    "Approve an actual Quick Buy transaction in the owner wallet.",
-    "Complete allowlisted admin-wallet authentication and single-use emailed withdrawal code for the bounded Devnet withdrawal."
-  ],
-  "qualifications": [
-    "Focused and offline tests are not live financial acceptance.",
-    "Full worker/container fault matrix and pre-/post-migration variants are not blanket-certified.",
-    "Historic Bk8/28 delivery and missing original raw archive remain explicitly uncertified."
-  ],
-  "activation": {
-    "checkedAt": "2026-12-09T08:04:07.584807+00:00",
-    "revision": "ec76db5cf2c6a72b6638f6a502b28d900398c347",
-    "compose": "/opt/funded-vip-devnet/ec76db5c-remaining-release/compose.json",
-    "previousCompose": "/opt/funded-vip-devnet/6e761138-ui-flows/compose.json",
-    "appImage": "sha256:3d0fd5b3d4bbf470721f2f835e1287cf7dff3b02f6612404db6c5887ff5b26e0",
-    "gatewayImage": "sha256:f3abe62cded895c0739e272cced39c2eeb9a7fe69fe7a9bb8cbeb031d6879a0a",
-    "priceOverlayImage": "sha256:f24cab2a1364225b4c1d7368625589619763bf6caec19a9c86af8e6efb965b5c",
-    "mainnetUnchanged": true,
-    "mainnetCount": 7
-  },
-  "concurrentRollout": {
-    "revision": "1a585203a4ad6438493ead1129b14db0b7e96f76",
-    "compose": "/opt/funded-vip-devnet/1a585203-ui-flows/compose.json",
-    "appImage": "sha256:ea1f3bfd0a7c9baf60cf6c598de60b0fd7d34710dfe3ca68be72cc7d6e1d028e",
-    "includesOriginalFixes": true,
-    "localMergeRevision": "656bd6618fd4acfaddef4d7083f58bfd034f3222",
-    "codeTree": "938923744add129d9b6f99c8be7412704f4303d5",
-    "independentChangedClaimTests": 57,
-    "ownerPhantomCause": "Real returned transaction added bounded ComputeBudget prefix; compatibility fix independently reviewed, owner payout still requires actual approval."
-  },
-  "currentValidation": {
-    "root": {
-      "tests": 1010,
-      "passed": 1010,
-      "failed": 0,
-      "skipped": 0,
-      "logSha256": "ce8b5fe6dd2fa5c766b8b0c8bd61615bccd5e17d7b3640c2032d87b04dd59b98"
-    },
-    "security": {
-      "tests": 964,
-      "passed": 964,
-      "failed": 0,
-      "skipped": 0,
-      "todo": 0,
-      "required": 920,
-      "requiredPassed": 920
-    },
-    "browser": {
-      "target": "https://funded.vip",
-      "revision": "1a585203a4ad6438493ead1129b14db0b7e96f76",
-      "revisionStable": true,
-      "before": {
-        "at": "2026-12-09T08:21:35.813Z",
-        "target": "https://funded.vip",
-        "http": 200,
-        "expected": "1a585203a4ad6438493ead1129b14db0b7e96f76",
-        "build": "1a585203a4ad6438493ead1129b14db0b7e96f76",
-        "status": "operational"
-      },
-      "after": {
-        "at": "2026-12-09T08:27:19.265Z",
-        "target": "https://funded.vip",
-        "http": 200,
-        "expected": "1a585203a4ad6438493ead1129b14db0b7e96f76",
-        "build": "1a585203a4ad6438493ead1129b14db0b7e96f76",
-        "status": "operational"
-      },
-      "stats": {
-        "startTime": "2026-12-09T08:21:40.237Z",
-        "duration": 327010.348,
-        "expected": 76,
+      "fullCurrentFrontendBeforeFinalBackendOnlyFix": {
+        "revision": "1a585203a4ad6438493ead1129b14db0b7e96f76",
+        "passed": 76,
         "skipped": 6,
-        "unexpected": 0,
-        "flaky": 0
+        "failed": 0,
+        "revisionStable": true,
+        "skipScope": "On each viewport: two local-only development-wallet cases and one Mainnet-only leaderboard-refresh case."
       },
-      "byProject": {
-        "desktop": {
-          "passed": 38,
-          "skipped": 3,
-          "failed": 0
-        },
-        "mobile": {
-          "passed": 38,
-          "skipped": 3,
-          "failed": 0
-        }
+      "finalDeployedPublicPages": {
+        "revision": "efc913f6d72b0870a8146cfa7177d9918160ef0d",
+        "desktop": 19,
+        "mobile": 19,
+        "passed": 38,
+        "skipped": 0,
+        "failed": 0,
+        "revisionStable": true
       },
-      "passed": [
-        {
-          "project": "desktop",
-          "name": "search opens a matching page with Arrow and Enter",
-          "file": "navigation.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "mobile",
-          "name": "search opens a matching page with Arrow and Enter",
-          "file": "navigation.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "desktop",
-          "name": "Portfolio navigation focuses its visible heading",
-          "file": "navigation.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "mobile",
-          "name": "Portfolio navigation focuses its visible heading",
-          "file": "navigation.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "desktop",
-          "name": "search navigation focuses the destination heading",
-          "file": "navigation.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "mobile",
-          "name": "search navigation focuses the destination heading",
-          "file": "navigation.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "desktop",
-          "name": "a delayed first creator result can be opened with Enter",
-          "file": "navigation.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "mobile",
-          "name": "a delayed first creator result can be opened with Enter",
-          "file": "navigation.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "desktop",
-          "name": "reopening search retries a failed token lookup",
-          "file": "navigation.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "mobile",
-          "name": "reopening search retries a failed token lookup",
-          "file": "navigation.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "desktop",
-          "name": "search restores page matches when reopened with an existing query",
-          "file": "navigation.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "mobile",
-          "name": "search restores page matches when reopened with an existing query",
-          "file": "navigation.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "desktop",
-          "name": "unmatched search preserves the query in Explore",
-          "file": "navigation.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "mobile",
-          "name": "unmatched search preserves the query in Explore",
-          "file": "navigation.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "desktop",
-          "name": "late token lookup preserves an explicit wallet selection",
-          "file": "navigation.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "mobile",
-          "name": "late token lookup preserves an explicit wallet selection",
-          "file": "navigation.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "desktop",
-          "name": "help contains focus, blocks the background and restores its trigger",
-          "file": "navigation.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "mobile",
-          "name": "help contains focus, blocks the background and restores its trigger",
-          "file": "navigation.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "desktop",
-          "name": "help guide links navigate and dismiss the overlay",
-          "file": "navigation.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "mobile",
-          "name": "help guide links navigate and dismiss the overlay",
-          "file": "navigation.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "desktop",
-          "name": "help and search fit a narrow phone",
-          "file": "navigation.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "mobile",
-          "name": "help and search fit a narrow phone",
-          "file": "navigation.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "desktop",
-          "name": "public routes stay usable during a service outage",
-          "file": "navigation.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "mobile",
-          "name": "public routes stay usable during a service outage",
-          "file": "navigation.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "desktop",
-          "name": "guest favorites survive reload and can be removed",
-          "file": "nonprogram.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "mobile",
-          "name": "guest favorites survive reload and can be removed",
-          "file": "nonprogram.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "desktop",
-          "name": "referral links preserve first touch across navigation and reload",
-          "file": "nonprogram.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "mobile",
-          "name": "referral links preserve first touch across navigation and reload",
-          "file": "nonprogram.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "desktop",
-          "name": "token trading controls and boost dialog remain usable without signing",
-          "file": "nonprogram.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "mobile",
-          "name": "token trading controls and boost dialog remain usable without signing",
-          "file": "nonprogram.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "desktop",
-          "name": "page /",
-          "file": "pages.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "mobile",
-          "name": "page /",
-          "file": "pages.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "desktop",
-          "name": "page /#explore",
-          "file": "pages.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "mobile",
-          "name": "page /#explore",
-          "file": "pages.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "desktop",
-          "name": "page /#top100",
-          "file": "pages.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "mobile",
-          "name": "page /#top100",
-          "file": "pages.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "desktop",
-          "name": "page /#portfolio",
-          "file": "pages.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "mobile",
-          "name": "page /#portfolio",
-          "file": "pages.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "desktop",
-          "name": "page /#rewards",
-          "file": "pages.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "mobile",
-          "name": "page /#rewards",
-          "file": "pages.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "desktop",
-          "name": "page /#payments",
-          "file": "pages.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "mobile",
-          "name": "page /#payments",
-          "file": "pages.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "desktop",
-          "name": "page /#calls",
-          "file": "pages.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "mobile",
-          "name": "page /#calls",
-          "file": "pages.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "desktop",
-          "name": "page /#creators",
-          "file": "pages.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "mobile",
-          "name": "page /#creators",
-          "file": "pages.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "desktop",
-          "name": "page /#referrals",
-          "file": "pages.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "mobile",
-          "name": "page /#referrals",
-          "file": "pages.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "desktop",
-          "name": "page /#bonuses",
-          "file": "pages.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "mobile",
-          "name": "page /#bonuses",
-          "file": "pages.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "desktop",
-          "name": "page /#airdrops",
-          "file": "pages.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "mobile",
-          "name": "page /#airdrops",
-          "file": "pages.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "desktop",
-          "name": "page /#leaderboard",
-          "file": "pages.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "mobile",
-          "name": "page /#leaderboard",
-          "file": "pages.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "desktop",
-          "name": "page /#list",
-          "file": "pages.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "mobile",
-          "name": "page /#list",
-          "file": "pages.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "desktop",
-          "name": "page /#buybacks",
-          "file": "pages.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "mobile",
-          "name": "page /#buybacks",
-          "file": "pages.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "desktop",
-          "name": "page /#docs",
-          "file": "pages.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "mobile",
-          "name": "page /#docs",
-          "file": "pages.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "desktop",
-          "name": "Airdrops keeps the wallet gate and searchable directory attached",
-          "file": "pages.spec.mjs",
-          "status": "expected",
-          "annotations": [
-            {
-              "type": "airdrop-directory-state",
-              "description": "{\"indexed\":60}"
-            }
-          ]
-        },
-        {
-          "project": "mobile",
-          "name": "Airdrops keeps the wallet gate and searchable directory attached",
-          "file": "pages.spec.mjs",
-          "status": "expected",
-          "annotations": [
-            {
-              "type": "airdrop-directory-state",
-              "description": "{\"indexed\":60}"
-            }
-          ]
-        },
-        {
-          "project": "desktop",
-          "name": "token page for an Explore coin",
-          "file": "pages.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "mobile",
-          "name": "token page for an Explore coin",
-          "file": "pages.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "desktop",
-          "name": "wallet page for a recent caller",
-          "file": "pages.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "mobile",
-          "name": "wallet page for a recent caller",
-          "file": "pages.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "desktop",
-          "name": "Top 100 keeps its sort in the address",
-          "file": "pages.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "mobile",
-          "name": "Top 100 keeps its sort in the address",
-          "file": "pages.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "desktop",
-          "name": "slow startup exposes recovery and removes it after readiness",
-          "file": "startup-recovery.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "mobile",
-          "name": "slow startup exposes recovery and removes it after readiness",
-          "file": "startup-recovery.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "desktop",
-          "name": "an unavailable fee policy keeps actions gated with visible recovery",
-          "file": "startup-recovery.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "mobile",
-          "name": "an unavailable fee policy keeps actions gated with visible recovery",
-          "file": "startup-recovery.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "desktop",
-          "name": "a stalled fee policy times out instead of leaving a frozen app",
-          "file": "startup-recovery.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "mobile",
-          "name": "a stalled fee policy times out instead of leaving a frozen app",
-          "file": "startup-recovery.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "desktop",
-          "name": "optional module failure shows guidance while core navigation works",
-          "file": "startup-recovery.spec.mjs",
-          "status": "expected"
-        },
-        {
-          "project": "mobile",
-          "name": "optional module failure shows guidance while core navigation works",
-          "file": "startup-recovery.spec.mjs",
-          "status": "expected"
-        }
-      ],
-      "skipped": [
-        {
-          "project": "desktop",
-          "name": "shows launch status for a connected dev wallet",
-          "file": "auto-connect.spec.mjs",
-          "status": "skipped",
-          "annotations": [
-            {
-              "type": "skip",
-              "description": "Developer wallet checks require a local app.",
-              "location": {
-                "file": "C:\\Data\\funded.app\\tests\\smoke\\auto-connect.spec.mjs",
-                "line": 6,
-                "column": 10
-              }
-            }
-          ]
-        },
-        {
-          "project": "mobile",
-          "name": "shows launch status for a connected dev wallet",
-          "file": "auto-connect.spec.mjs",
-          "status": "skipped",
-          "annotations": [
-            {
-              "type": "skip",
-              "description": "Developer wallet checks require a local app.",
-              "location": {
-                "file": "C:\\Data\\funded.app\\tests\\smoke\\auto-connect.spec.mjs",
-                "line": 6,
-                "column": 10
-              }
-            }
-          ]
-        },
-        {
-          "project": "desktop",
-          "name": "should auto-connect dev wallet and show wallet balance",
-          "file": "auto-connect.spec.mjs",
-          "status": "skipped",
-          "annotations": [
-            {
-              "type": "skip",
-              "description": "Developer wallet checks require a local app.",
-              "location": {
-                "file": "C:\\Data\\funded.app\\tests\\smoke\\auto-connect.spec.mjs",
-                "line": 6,
-                "column": 10
-              }
-            }
-          ]
-        },
-        {
-          "project": "mobile",
-          "name": "should auto-connect dev wallet and show wallet balance",
-          "file": "auto-connect.spec.mjs",
-          "status": "skipped",
-          "annotations": [
-            {
-              "type": "skip",
-              "description": "Developer wallet checks require a local app.",
-              "location": {
-                "file": "C:\\Data\\funded.app\\tests\\smoke\\auto-connect.spec.mjs",
-                "line": 6,
-                "column": 10
-              }
-            }
-          ]
-        },
-        {
-          "project": "desktop",
-          "name": "an open empty leaderboard picks up a newly indexed trade without a reload",
-          "file": "leaderboard-refresh.spec.mjs",
-          "status": "skipped",
-          "annotations": [
-            {
-              "type": "skip",
-              "description": "Trader ranking is a Mainnet-only feature.",
-              "location": {
-                "file": "C:\\Data\\funded.app\\tests\\smoke\\leaderboard-refresh.spec.mjs",
-                "line": 7,
-                "column": 8
-              }
-            }
-          ]
-        },
-        {
-          "project": "mobile",
-          "name": "an open empty leaderboard picks up a newly indexed trade without a reload",
-          "file": "leaderboard-refresh.spec.mjs",
-          "status": "skipped",
-          "annotations": [
-            {
-              "type": "skip",
-              "description": "Trader ranking is a Mainnet-only feature.",
-              "location": {
-                "file": "C:\\Data\\funded.app\\tests\\smoke\\leaderboard-refresh.spec.mjs",
-                "line": 7,
-                "column": 8
-              }
-            }
-          ]
-        }
-      ],
-      "failed": []
+      "limits": "Read-only public UI and offline provider cases; owner authentication and physical wallet approval are separate."
     },
-    "syntaxFiles": 1727,
-    "maintainedSourceFiles": 2022,
-    "build": "passed",
+    "syntaxFiles": 1728,
+    "maintainedSourceFiles": 2023,
+    "productionBuild": "passed",
     "css": {
       "files": 138,
       "important": 537,
       "hexColors": 2683
     },
-    "limits": "Full root/security/current public UI; original production-integration tests180passed/1platformskip/176required and changed claim delta57passed. Not all14 owner-authenticated live acceptance cases."
+    "independentReview": "No unresolved actionable findings. Snapshot/performance, dependency, deposit and concurrent claim delta reviewed separately.",
+    "hashPinnedOfflineFixtures": true,
+    "cce": "CCE CLI and graph tools unavailable; targeted repository discovery used; index/savings unavailable."
   },
-  "financialEvidence": "docs/evidence/devnet-financial-acceptance-followup-2026-12-09.json",
-  "independentChainCleanup": {
-    "scope": "independent-root-readonly-finalized-QA-trade-and-cleanup",
-    "checkedAt": "2026-12-09T08:35:15.055Z",
-    "cluster": "devnet",
-    "proofs": [
-      {
-        "label": "buy",
-        "signature": "Y1joc9JhWYkT6PHAVVszABGqTig6mDV7cMRXsoSw3Fsj6RpL5Fnerjd74GzDW3pq39j6huFBF1V4wyrBRsGrMV4",
-        "slot": 531119219,
-        "finalized": true,
-        "cryptographicSignaturesVerified": 1,
-        "feeLamports": "5000",
-        "qaFunderDeltaLamports": "-101772349",
-        "tokenDeltaBaseUnits": "15313589081347"
-      },
-      {
-        "label": "sale",
-        "signature": "4vdX356VCSKPNRGMCrT1MYkN4yvrLgjyrWDuts28tvR9DP1j2cSdVhzYnsw2Y3uNfdUR9fzNGBikjNgx8Tds1UtC",
-        "slot": 531121607,
-        "finalized": true,
-        "cryptographicSignaturesVerified": 1,
-        "feeLamports": "5000",
-        "qaFunderDeltaLamports": "96552274",
-        "tokenDeltaBaseUnits": "-15313589081347"
-      },
-      {
-        "label": "close",
-        "signature": "sP17wAYnMsTi3KsUJS79HXMnj58WH6SmPF4MwkWxTpp7oHWvRnz9y1xikdT2eZieznp9PCbFjdzXMBKu43zN8F1",
-        "slot": 531123039,
-        "finalized": true,
-        "cryptographicSignaturesVerified": 1,
-        "feeLamports": "5000",
-        "qaFunderDeltaLamports": "762350",
-        "tokenDeltaBaseUnits": "0"
-      }
-    ],
-    "tokenAccount": "BpvsZMhu8J5dVRyk49LnnjpTf8sgj79oxNjABAsNR2pN",
-    "tokenAccountClosed": true,
-    "finalQaFunderLamports": "6528520573",
-    "signingCalls": 0,
-    "broadcastCalls": 0,
-    "crashAcceptance": false
-  },
-  "currentPublicSettlementSamples": [
-    {
-      "http": 200,
-      "data": {
-        "cluster": "devnet",
-        "build": "1a585203a4ad6438493ead1129b14db0b7e96f76",
-        "status": "operational",
-        "checks": [
-          {
-            "id": "storage",
-            "status": "operational"
-          },
-          {
-            "id": "network",
-            "status": "operational"
+  "settlementStatus": {
+    "scope": "all-recorded-v3-collections",
+    "recorded": 41,
+    "checked": 41,
+    "verified": true,
+    "ordinarySingleRequests": true,
+    "initialFreshVerification": {
+      "target": "https://funded.vip",
+      "expected": "efc913f6d72b0870a8146cfa7177d9918160ef0d",
+      "readOnly": true,
+      "ordinarySingleRequests": true,
+      "startedAt": "2026-12-09T08:53:27.899Z",
+      "polls": [
+        {
+          "at": "2026-12-09T08:53:28.969Z",
+          "ms": 1069,
+          "http": 200,
+          "build": "efc913f6d72b0870a8146cfa7177d9918160ef0d",
+          "status": "operational",
+          "settlementVerified": false,
+          "evidence": {
+            "verified": false,
+            "scope": "all-recorded-v3-collections",
+            "recorded": 41,
+            "checked": 0,
+            "reason": "verification-pending",
+            "status": "pending"
           }
-        ],
-        "observedAt": "2026-12-09T08:35:57.209Z",
-        "scope": "storage-network-and-v3-settlement-evidence",
-        "settlementVerified": false,
-        "settlementEvidence": {
-          "verified": false,
-          "scope": "all-recorded-v3-collections",
-          "recorded": null,
-          "checked": 0,
-          "reason": "snapshot-pending",
-          "status": "pending"
         },
-        "mainnetActivationAuthorized": false,
-        "respondedAt": "2026-12-09T08:35:57.786Z"
-      }
+        {
+          "at": "2026-12-09T08:53:59.380Z",
+          "ms": 406,
+          "http": 200,
+          "build": "efc913f6d72b0870a8146cfa7177d9918160ef0d",
+          "status": "operational",
+          "settlementVerified": false,
+          "evidence": {
+            "verified": false,
+            "scope": "all-recorded-v3-collections",
+            "recorded": 41,
+            "checked": 0,
+            "reason": "verification-timeout",
+            "status": "unavailable",
+            "checkedAt": "2026-12-09T08:53:56.893Z",
+            "expiresAt": "2026-12-09T08:54:11.893Z",
+            "cached": true
+          }
+        },
+        {
+          "at": "2026-12-09T08:54:29.884Z",
+          "ms": 493,
+          "http": 200,
+          "build": "efc913f6d72b0870a8146cfa7177d9918160ef0d",
+          "status": "operational",
+          "settlementVerified": true,
+          "evidence": {
+            "verified": true,
+            "scope": "all-recorded-v3-collections",
+            "recorded": 41,
+            "checked": 41,
+            "status": "verified",
+            "checkedAt": "2026-12-09T08:54:27.417Z",
+            "expiresAt": "2026-12-09T08:55:27.417Z",
+            "cached": true
+          }
+        }
+      ],
+      "verified": true,
+      "finishedAt": "2026-12-09T08:54:29.884Z"
     },
-    {
-      "http": 200,
-      "data": {
-        "cluster": "devnet",
-        "build": "1a585203a4ad6438493ead1129b14db0b7e96f76",
-        "status": "operational",
-        "checks": [
-          {
-            "id": "storage",
-            "status": "operational"
-          },
-          {
-            "id": "network",
-            "status": "operational"
+    "ttlRefreshVerification": {
+      "expected": "efc913f6d72b0870a8146cfa7177d9918160ef0d",
+      "readOnly": true,
+      "ordinarySingleRequests": true,
+      "polls": [
+        {
+          "at": "2026-12-09T08:57:37.786Z",
+          "ms": 1203,
+          "http": 200,
+          "build": "efc913f6d72b0870a8146cfa7177d9918160ef0d",
+          "status": "operational",
+          "settlementVerified": true,
+          "evidence": {
+            "verified": true,
+            "scope": "all-recorded-v3-collections",
+            "recorded": 41,
+            "checked": 41,
+            "status": "verified",
+            "checkedAt": "2026-12-09T08:56:46.803Z",
+            "expiresAt": "2026-12-09T08:57:46.803Z",
+            "cached": true
           }
-        ],
-        "observedAt": "2026-12-09T08:35:57.209Z",
-        "scope": "storage-network-and-v3-settlement-evidence",
-        "settlementVerified": false,
-        "settlementEvidence": {
-          "verified": false,
-          "scope": "all-recorded-v3-collections",
-          "recorded": null,
-          "checked": 0,
-          "reason": "snapshot-pending",
-          "status": "pending"
-        },
-        "mainnetActivationAuthorized": false,
-        "respondedAt": "2026-12-09T08:35:57.786Z"
-      }
-    }
-  ],
-  "snapshotVisibilityCorrection": {
-    "scope": "Devnet only; Mainnet and legacy store reads unchanged",
-    "productionFiles": [
-      "server/postgres/ledger.mjs",
-      "server/routes/service-status.mjs"
-    ],
-    "readBuckets": [
+        }
+      ],
+      "verified": true
+    },
+    "semantics": "An expired proof is explicitly stale/refreshing while a new bounded verification runs; it is never relabelled fresh."
+  },
+  "snapshotReadCorrection": {
+    "responseBudgetMs": 250,
+    "verificationPassBudgetMs": 30000,
+    "checkpointHorizonMs": 300000,
+    "buckets": [
       "launches",
       "collections",
       "v3Settlements"
     ],
-    "atomicStatements": 1,
-    "responseBudgetMs": 250,
-    "verificationPassBudgetMs": 30000,
-    "hashEquivalence": true,
-    "linuxNarrowReadMs": [
+    "statements": 1,
+    "fullAndNarrowInputHashesIdentical": true,
+    "measuredLinuxNarrowReadMs": [
       24,
       74
     ],
-    "linuxFullReadMs": [
+    "measuredLinuxFullReadMs": [
       106,
       147
     ],
-    "focusedPassed": 57,
-    "independentReview": "No unresolved findings; 30 focused tests independently rerun",
-    "sourceChecks": {
-      "rootPassed": 1016,
-      "securityPassed": 970,
-      "securityRequired": 926,
-      "securityRequiredPassed": 926,
-      "syntaxFiles": 1728,
-      "maintainedSourceFiles": 2023,
-      "productionBuild": "passed",
-      "css": {
-        "files": 138,
-        "important": 537,
-        "hexColors": 2683
+    "mainnetAndLegacyStorePathsUnchanged": true
+  },
+  "services": {
+    "checkedAt": "2026-12-09T08:56:16.854999+00:00",
+    "revision": "efc913f6d72b0870a8146cfa7177d9918160ef0d",
+    "compose": "/opt/funded-vip-devnet/efc913f6-remaining-status/compose.json",
+    "mainnetUnchanged": true,
+    "mainnetCount": 7,
+    "services": {
+      "app": {
+        "id": "a312cceae0edd482ab35d7115064ea6c2b8b96d77f180a2f9452d234548726de",
+        "image": "sha256:620bfdd57117c36ecfafefe7e4239807dba3b09bad5c25f7c232788e8dbebb1b",
+        "startedAt": "2026-12-09T08:51:28.037405879Z",
+        "status": "running",
+        "health": "healthy",
+        "restarts": 0,
+        "paused": false,
+        "ws": {
+          "direct": "8.23.1",
+          "transitive": "7.5.14"
+        }
+      },
+      "rpc-gateway": {
+        "id": "c0b34d2e8ca101da80757c12effae978e9bd89aeb03955a9c9719de431bb4ab3",
+        "image": "sha256:f3abe62cded895c0739e272cced39c2eeb9a7fe69fe7a9bb8cbeb031d6879a0a",
+        "startedAt": "2026-12-09T08:03:53.26834341Z",
+        "status": "running",
+        "health": "healthy",
+        "restarts": 0,
+        "paused": false,
+        "ws": {
+          "direct": "8.23.1",
+          "transitive": "7.5.14"
+        }
+      },
+      "price-signer": {
+        "id": "36afd0cf5cfd90744670e2a4f9525a72bce9e6d8c8fa0941029a9e8a5ff8bb17",
+        "image": "sha256:f24cab2a1364225b4c1d7368625589619763bf6caec19a9c86af8e6efb965b5c",
+        "startedAt": "2026-12-09T08:03:53.269120012Z",
+        "status": "running",
+        "health": "healthy",
+        "restarts": 0,
+        "paused": false,
+        "ws": {
+          "direct": "8.23.1",
+          "transitive": "7.5.14"
+        }
+      },
+      "fee-collector": {
+        "id": "cad9e06f42a73d7dc5e1f07934934b252c5957b78b0a12bb5bd0a174c196bc08",
+        "image": "sha256:620bfdd57117c36ecfafefe7e4239807dba3b09bad5c25f7c232788e8dbebb1b",
+        "startedAt": "2026-12-09T08:51:28.035374518Z",
+        "status": "running",
+        "health": "healthy",
+        "restarts": 0,
+        "paused": false
+      },
+      "buyback-worker": {
+        "id": "134af12ed94cccf8a52fe0ae9fc79b4c46cdf6f735ff6c47fc3f76f7048b6c8c",
+        "image": "sha256:620bfdd57117c36ecfafefe7e4239807dba3b09bad5c25f7c232788e8dbebb1b",
+        "startedAt": "2026-12-09T08:51:28.031044949Z",
+        "status": "running",
+        "health": "healthy",
+        "restarts": 0,
+        "paused": false
+      },
+      "agency-buyback-worker": {
+        "id": "deb438b2c50ca882f689668389f4e0fd8338f0ee846d0e4eef4274ea25e4f11d",
+        "image": "sha256:620bfdd57117c36ecfafefe7e4239807dba3b09bad5c25f7c232788e8dbebb1b",
+        "startedAt": "2026-12-09T08:51:28.027743607Z",
+        "status": "running",
+        "health": "healthy",
+        "restarts": 0,
+        "paused": false
+      },
+      "db": {
+        "id": "391b73a8a54089765eef52706caf9a4708e4c1e6031933a8e5ccfae085c1c162",
+        "image": "sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73",
+        "startedAt": "2026-12-01T04:50:20.467856187Z",
+        "status": "running",
+        "health": "healthy",
+        "restarts": 0,
+        "paused": false
+      },
+      "rpc-cache": {
+        "id": "9bb316163d2233d067c05600667ec00d41d85620cfc63a18b8b9973ed9c44685",
+        "image": "sha256:5af80107c1eeecb484a2269b80a26d12bfa6521787da4663bd9f19f60a163483",
+        "startedAt": "2026-12-04T23:57:44.666359346Z",
+        "status": "running",
+        "health": "healthy",
+        "restarts": 0,
+        "paused": false
+      },
+      "tunnel": {
+        "id": "f82fa1a902f1c9ccc131d2a419579fea5662b9449940831959dba9016c32469c",
+        "image": "sha256:55c7e3e8d89d5e8d20b75a82f3602cbf98e06db406e73e282073cfdc5a9a3af6",
+        "startedAt": "2026-12-09T08:51:39.530867242Z",
+        "status": "running",
+        "health": null,
+        "restarts": 0,
+        "paused": false
       }
+    }
+  },
+  "mainnet": {
+    "operations": 0,
+    "unchanged": true,
+    "containerCount": 7,
+    "proof": "Exact seven richpad container IDs, start times and images compared to the initial baseline during activation and final health verification.",
+    "unchangedPublicConfiguration": true,
+    "publicBaselineProof": {
+      "readOnly": true,
+      "checkedAt": "2026-12-09T09:02:17.835Z",
+      "build": {
+        "schemaVersion": 1,
+        "cluster": "mainnet-beta",
+        "exploreCluster": "mainnet-beta",
+        "mainnetEnabled": true,
+        "mainnetReadOnly": false,
+        "readOnlyPreview": false,
+        "devWalletEnabled": false,
+        "publicIdentity": {
+          "routerProgram": "",
+          "fundedMint": "Bv1a7cEj5aRnJQhMw4kRQqAFesMSd5LwcDnUzq52BMmr",
+          "fundedPool": "",
+          "tradeFeeRecipient": "M1HfA8vPXwGGn8uv5p9BZSYjsh4jhxhoMfDx2sGsj4M",
+          "tradeFeeBps": "100",
+          "apiBase": "/"
+        },
+        "sourceDigest": "2f9d5bcb5bee6f9461a2010d9c1d15004269433056999da55d3a647ffe97240f"
+      },
+      "status": {
+        "cluster": "mainnet-beta",
+        "build": "e1ec36795c76f34208b06dfc78ac86a4ffc529d7",
+        "status": "operational",
+        "checks": [
+          {
+            "id": "storage",
+            "status": "operational"
+          },
+          {
+            "id": "network",
+            "status": "operational"
+          }
+        ],
+        "observedAt": "2026-12-09T09:02:18.768Z",
+        "scope": "storage-network-and-v3-settlement-evidence",
+        "settlementVerified": false,
+        "settlementEvidence": {
+          "verified": false,
+          "scope": "all-recorded-v3-collections",
+          "recorded": 0,
+          "checked": 0,
+          "reason": "v3-settlement-disabled",
+          "status": "unavailable",
+          "checkedAt": "2026-12-09T09:02:18.764Z",
+          "expiresAt": "2026-12-09T09:03:18.764Z",
+          "cached": false
+        },
+        "mainnetActivationAuthorized": false,
+        "respondedAt": "2026-12-09T09:02:18.768Z"
+      },
+      "unchangedFromInitialPublicBaseline": true
+    }
+  },
+  "dependencyPatch": {
+    "directWs": "8.23.1",
+    "transitiveWs": "7.5.14",
+    "freshProductionAudit": "zero vulnerabilities",
+    "actualRuntimeVersionsVerified": [
+      "app",
+      "rpc-gateway",
+      "price-signer"
+    ],
+    "workersUseVerifiedAppImage": true,
+    "priceSignerSourceProof": {
+      "baseImage": "sha256:f868774526b86241817ba0f5ad1adead7533bd2406e85aa32e197108733dc10c",
+      "patchedImage": "funded-vip-devnet-price-ws:ec76db5cf2c6a72b6638f6a502b28d900398c347",
+      "sourceUnchanged": true,
+      "proof": {
+        "files": 2269,
+        "sha256": "9f3de538f1f0009c87c66bc48360ab5322b6de55bd89bebfa020525a986f6b97"
+      },
+      "excluded": [
+        "node_modules",
+        "dist",
+        "data",
+        "package.json",
+        "package-lock.json"
+      ]
+    }
+  },
+  "financialQa": {
+    "report": "docs/evidence/devnet-financial-acceptance-followup-2026-12-09.json",
+    "depositLamports": "5000000000",
+    "additionalOwnerFundingRequired": false,
+    "newPurchasedTokenBalance": "0",
+    "newTokenAccountClosed": true,
+    "finalObservedQaFunderLamports": "6528520573",
+    "independentFinalizedTradeAndCleanup": {
+      "scope": "independent-root-readonly-finalized-QA-trade-and-cleanup",
+      "checkedAt": "2026-12-09T08:35:15.055Z",
+      "cluster": "devnet",
+      "proofs": [
+        {
+          "label": "buy",
+          "signature": "Y1joc9JhWYkT6PHAVVszABGqTig6mDV7cMRXsoSw3Fsj6RpL5Fnerjd74GzDW3pq39j6huFBF1V4wyrBRsGrMV4",
+          "slot": 531119219,
+          "finalized": true,
+          "cryptographicSignaturesVerified": 1,
+          "feeLamports": "5000",
+          "qaFunderDeltaLamports": "-101772349",
+          "tokenDeltaBaseUnits": "15313589081347"
+        },
+        {
+          "label": "sale",
+          "signature": "4vdX356VCSKPNRGMCrT1MYkN4yvrLgjyrWDuts28tvR9DP1j2cSdVhzYnsw2Y3uNfdUR9fzNGBikjNgx8Tds1UtC",
+          "slot": 531121607,
+          "finalized": true,
+          "cryptographicSignaturesVerified": 1,
+          "feeLamports": "5000",
+          "qaFunderDeltaLamports": "96552274",
+          "tokenDeltaBaseUnits": "-15313589081347"
+        },
+        {
+          "label": "close",
+          "signature": "sP17wAYnMsTi3KsUJS79HXMnj58WH6SmPF4MwkWxTpp7oHWvRnz9y1xikdT2eZieznp9PCbFjdzXMBKu43zN8F1",
+          "slot": 531123039,
+          "finalized": true,
+          "cryptographicSignaturesVerified": 1,
+          "feeLamports": "5000",
+          "qaFunderDeltaLamports": "762350",
+          "tokenDeltaBaseUnits": "0"
+        }
+      ],
+      "tokenAccount": "BpvsZMhu8J5dVRyk49LnnjpTf8sgj79oxNjABAsNR2pN",
+      "tokenAccountClosed": true,
+      "finalQaFunderLamports": "6528520573",
+      "signingCalls": 0,
+      "broadcastCalls": 0,
+      "crashAcceptance": false
     },
-    "deployment": "pending"
-  }
+    "actual": "One buy, exact-position sale, two genuine collections/settlements, two later normal buyback/burns, one rent-return close, one memo component benchmark.",
+    "crashAcceptance": false,
+    "temporaryHoldsReleased": true,
+    "watchdogsInactive": true,
+    "qualification": "Both crash probes stopped before accepted-send. Failed child reports did not persist signing/broadcast counters; null is not presented as a fabricated zero. Normal finalized burns are not crash acceptance."
+  },
+  "remaining": {
+    "ownerSteps": [
+      "Approve a fresh creator claim on the physical Phantom device and report any classified rejection; QA signatures are not owner-wallet acceptance.",
+      "Complete real X OAuth, bind receiving wallet and perform a fresh claim so identity mismatch/replay can be verified.",
+      "Approve an actual Quick Buy transaction in the owner wallet.",
+      "Complete allowlisted admin-wallet authentication and single-use emailed withdrawal code for the bounded Devnet withdrawal."
+    ],
+    "engineering": [
+      {
+        "flow": "buyback-accepted-send-crash",
+        "status": "unverified",
+        "reason": "Both bounded pre-sign safety windows expired. Genuine sources subsequently finalized through the normal worker; no replacement buy or fabricated fault result was used."
+      },
+      {
+        "flow": "fresh-complete-archived-migration",
+        "status": "not-executed",
+        "reason": "Current actual delivery-throughput benchmark unavailable: all 26 existing drops inactive/expired. Capture and archive capability components passed; they do not satisfy the complete positive lifecycle. Original unsigned ec76 proposal preserved and requires a reviewed current-runtime binding before execution.",
+        "additionalFundingRequired": false
+      },
+      {
+        "flow": "larger-scale-and-full-worker-failure-matrix",
+        "status": "partial",
+        "reason": "Current scheduler cap of 1,000 preserved; 1,001 rejects safely. A 70,000-leaf manifest test is not whole-worker financial-scale acceptance. Not every worker/container/pre-/post-migration failure boundary is certified."
+      }
+    ],
+    "historicalLimit": "The historical Bk8/28 run has no surviving authentic raw archive; current balances or new successful flows cannot certify that historical completeness."
+  },
+  "rolloutHistory": [
+    {
+      "revision": "ec76db5cf2c6a72b6638f6a502b28d900398c347",
+      "role": "Initial dependency and productive-continuation release; 39/39 verified."
+    },
+    {
+      "revision": "1a585203a4ad6438493ead1129b14db0b7e96f76",
+      "role": "Concurrent Phantom correction retained through explicit review/handoff and source merge; 57 affected cases independently passed; full checks passed: 1,010 root, 964 security and 76 browser cases."
+    },
+    {
+      "revision": "efc913f6d72b0870a8146cfa7177d9918160ef0d",
+      "role": "Final narrow status snapshot correction; 1,016 root and 970 security cases passed, plus 38 deployed pages; 41/41 ordinary status and TTL refresh verified."
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "tmp/devnet-remaining-narrow-root.log",
+      "sha256": "c280fe0bce887bc0e3a228867d1a37a5820a6c7c133b83063a6416ce26378b3b"
+    },
+    {
+      "path": "tmp/devnet-remaining-narrow-security.json",
+      "sha256": "7bf95fcb2f6f20d8e8291398c2112b405743f08663ec5d7becffbe5b849dda6d"
+    },
+    {
+      "path": "tmp/devnet-remaining-narrow-syntax.log",
+      "sha256": "edcf54848088af12a80c26dac84e845366859d471066246812823bffb828855e"
+    },
+    {
+      "path": "tmp/devnet-remaining-narrow-build.log",
+      "sha256": "39a2750eb6c4d21631343862a7c7d5d855dfd6dce88403cf20cdd60a77d5b2e8"
+    },
+    {
+      "path": "tmp/devnet-remaining-integration-final.json",
+      "sha256": "6b406fc3dd5da8388c56d1b121654d38edf61d2d92fd472d481f51c3fb034f5c"
+    },
+    {
+      "path": "tmp/devnet-remaining-current-1a-summary.json",
+      "sha256": "0797016c5ba7d179490a3bb7e86fb370c79cfa055335de10360e0145b96a6721"
+    },
+    {
+      "path": "tmp/devnet-final-status-pages-summary.json",
+      "sha256": "b0ec226195b4d192071c5850773c7e42b9f87642c0a78c41d266775ce4c4d720"
+    },
+    {
+      "path": "tmp/devnet-final-single-status.json",
+      "sha256": "4b56d1c3293a866f0ab90e8bb89117eff6c2d2539ab2a8522b61db3a7eee6667"
+    },
+    {
+      "path": "tmp/devnet-final-refresh-status.json",
+      "sha256": "20dd42b48e8eca1aaf45ad27166005097be4e3eb199b47ccaeb74bdeb36a25ea"
+    },
+    {
+      "path": "tmp/devnet-final-status-activation.json",
+      "sha256": "04c75da3f76bfa8657401582c46aac9fbca503f830c7ede4b57071c0299317e3"
+    },
+    {
+      "path": "tmp/devnet-final-status-services.json",
+      "sha256": "8ad32b75bb351f42ffbbc49645e5874e7011dcdd8e3f528acfc71b1da3c457ed"
+    },
+    {
+      "path": "tmp/current-1a-status-latency.json",
+      "sha256": "9361a6243346c6267f63ab841e9996f264a47a9db5133fa07fdce80f6e6507d5"
+    },
+    {
+      "path": "tmp/current-1a-narrow-repository-verification.json",
+      "sha256": "f7a60191d15e7dd203202b53772367c94a47a252fd3ea3820e94c43bb81cba70"
+    },
+    {
+      "path": "tmp/settlement-snapshot-red-green.json",
+      "sha256": "97aa46e9e5d135117da4b489c6917ce86cefccb1552d8203d4a9ec026eb190da"
+    },
+    {
+      "path": "tmp/devnet-remaining-independent-chain.json",
+      "sha256": "c6e790c92a73a573699b6fda310f6e7c5d5f550a1b6418d3c793ac0e8db4165b"
+    }
+  ]
 }
