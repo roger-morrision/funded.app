@@ -25,13 +25,14 @@ export function createServiceStatusRoutes({
     enabled:env.FUNDED_V3_SETTLEMENT_ENABLED === 'true',
     programEvidenceRpcUrl:process.env.FUNDED_PROGRAM_EVIDENCE_RPC_URL || '' });
   const settlementStatus = createSettlementStatusReader({
+    progressRetryMs:15_000,
     readSnapshot:async () => {
       const config = identity();
       return { identity:config, state:['devnet','mainnet-beta'].includes(config.cluster) && config.enabled
         ? await store.read() : {} };
     },
-    verify:async ({state,identity:config,signal}) => {
-      if (readSettlementEvidence) return readSettlementEvidence({state,signal});
+    verify:async ({state,identity:config,signal,onProgress,onFailure}) => {
+      if (readSettlementEvidence) return readSettlementEvidence({state,signal,onProgress,onFailure});
       if (!['devnet','mainnet-beta'].includes(config.cluster) || !config.enabled)
         return { verified:false, scope:'all-recorded-v3-collections', recorded:0,
           checked:0, reason:'v3-settlement-disabled' };
@@ -40,7 +41,7 @@ export function createServiceStatusRoutes({
           disableRetryOnRateLimit:true, fetch:(target,options) => fetch(target,{...options,
             signal:options?.signal ? AbortSignal.any([signal,options.signal]) : signal})}),
         programId:config.programId,approvedHash:config.approvedHash,
-        verifiedProofCache:verifiedSettlementProofs});
+        verifiedProofCache:verifiedSettlementProofs,onProgress,onFailure});
     },
   });
   const json = (...args) => { respond(...args); return true; };

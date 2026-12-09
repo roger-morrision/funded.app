@@ -1483,6 +1483,67 @@
         "caller cancellation stops the polling request without signing or resubmitting",
         "a previously cancelled claim starts no request or wallet approval"
       ]
+    },
+    {
+      "path": "tests/community-fresh-manifest.test.mjs",
+      "requiredTests": [
+        "fresh proposal pins public QA identities and immutable exact all-in limits",
+        "funding requires a real new finalized deposit and protected balances including liabilities",
+        "delivery latency gate uses actual variable leaf count and rejects insufficient unchanged window",
+        "fresh private keys are persisted once before public identity can authorize a proposal; partial or changed identity cannot be replaced",
+        "new deposit acceptance proves its actual signed transfer, exact finalized credit and post-baseline slot"
+      ]
+    },
+    {
+      "path": "tests/community-fresh-runner.test.mjs",
+      "requiredTests": [
+        "a partially signed SDK launch is durable before its mint co-signature and exact full wire before transport",
+        "array/null/keyed-row corruption or stale disk cannot authorize an unjournaled transport",
+        "the actual launch executor loses its acknowledgment only after the complete original wire is durable, and restart cannot replace it",
+        "actual controller refreshes finalized funding before the same-journal fund-to-launch transition",
+        "actual migration controller refuses a failed observer after funding/buy completion before another signature",
+        "actual buy and migration transports recheck observer failure during blockhash and durable journal awaits"
+      ]
+    },
+    {
+      "path": "tests/community-fresh-capture.test.mjs",
+      "requiredTests": [
+        "observer is armed before the sole completion buy, preserves its original migration, and drains both acquisitions",
+        "buy or capture failures retain separate original reasons and never invoke an extra buy",
+        "readiness pins stable archive and selected-budget identity while current availability and freshness remain separate gates",
+        "archive readiness rejects overlay and tmpfs directories and accepts an actual persistent mounted ancestor",
+        "a failed genuine migration observer becomes unarmed before any later wallet approval"
+      ]
+    },
+    {
+      "path": "tests/community-fresh-proof.test.mjs",
+      "requiredTests": [
+        "fresh capture context uses the exact authenticated 300-second policy rather than 30-day metadata",
+        "two genuine synthetic raw banks replay to the same cutoff under the frozen 300-second context while cutoff/balance mutations reject",
+        "typed finalized close is an optional terminal action, never a recipient or a duplicate delivery"
+      ]
+    },
+    {
+      "path": "tests/community-fresh-cleanup.test.mjs",
+      "requiredTests": [
+        "cleanup requires the actual complete fresh archived proof and a single genuine full sale",
+        "a refund requires the original full sell proof and canonical empty token account, without authorizing a new sale"
+      ]
+    },
+    {
+      "path": "tests/settlement-status-progress.test.mjs",
+      "requiredTests": [
+        "stock 30s scans and 60s retry cache starve 39 real proofs; progress retry finishes inside the unchanged five-minute cache",
+        "no-progress timeouts and actual RPC failures retain the normal 60s backoff",
+        "successful complete proofs retain their full 60s TTL after opting into partial retries",
+        "changed inventory immediately invalidates a partial retry and never publishes the old scan",
+        "a saved source earns one short retry; reusing it during another stalled settlement earns no further acceleration",
+        "progress arriving after cancellation cannot shorten a no-progress failure backoff",
+        "an old inventory finishing after a change cannot publish its proof or bypass the new input scan",
+        "the public collection status route opts into progress retries and forwards verifier failures",
+        "an actual RPC error keeps the normal backoff even when another record saved valid proof progress",
+        "an observed RPC error also keeps normal backoff when other records make progress until the deadline"
+      ]
     }
   ]
 }

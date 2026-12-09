@@ -15,9 +15,9 @@ const evidence = (recorded, reason, extra = {}) => ({
 // can produce a verified result; requests never wait for its full RPC budget.
 export function createSettlementStatusReader({ readSnapshot, verify,
   now = Date.now, responseWaitMs = 250, verificationTimeoutMs = 30_000,
-  maxAgeMs = 60_000, snapshotTimeoutMs = 6_000 }) {
+  maxAgeMs = 60_000, snapshotTimeoutMs = 6_000, progressRetryMs = maxAgeMs }) {
   for (const [value,limit] of [[responseWaitMs,500],[verificationTimeoutMs,30_000],
-    [snapshotTimeoutMs,6_000],[maxAgeMs,60_000]])
+    [snapshotTimeoutMs,6_000],[maxAgeMs,60_000],[progressRetryMs,maxAgeMs]])
     if (!Number.isSafeInteger(value) || value <= 0 || value > limit)
       throw new RangeError('Status timing budgets must stay within their supported limits.');
   let reading, running, completed, latestKey;
@@ -75,7 +75,7 @@ export function createSettlementStatusReader({ readSnapshot, verify,
   const present = (entry, cached) => structuredClone({ ...entry.proof,
     status: entry.proof.verified ? 'verified' : 'unavailable',
     checkedAt: new Date(entry.checkedAt).toISOString(),
-    expiresAt: new Date(entry.checkedAt + maxAgeMs).toISOString(), cached });
+    expiresAt: new Date(entry.checkedAt + entry.ttlMs).toISOString(), cached });
 
   function start(context) {
     if (verificationJobs.size >= 2)
@@ -83,9 +83,11 @@ export function createSettlementStatusReader({ readSnapshot, verify,
     const controller = new AbortController();
     const slot = { key: context.key, controller };
     running = slot;
-    let timer;
+    let timer, progressed = false, failed = false;
     const raw = tracked(async () => {
-      const proof = await verify({ ...context, signal: controller.signal });
+      const proof = await verify({ ...context, signal: controller.signal,
+        onProgress: () => { if (!controller.signal.aborted) progressed = true; },
+        onFailure: () => { if (!controller.signal.aborted) failed = true; } });
       if (controller.signal.aborted) return evidence(context.recorded, 'verification-timeout');
       // Observe the inventory again even if no other request arrived while the
       // scan ran. Its completion must not certify an input that has since changed.
@@ -132,7 +134,12 @@ export function createSettlementStatusReader({ readSnapshot, verify,
           reason:reasons.has(row?.reason) ? row.reason : 'finalized-evidence-unavailable',
         }));
       }
-      completed = { key: context.key, proof: safe, checkedAt: now() };
+      // A cold scan can need several bounded passes. Resume saved proof work
+      // before its five-minute checkpoints expire, without accelerating failed
+      // RPCs or scans that saved no new evidence.
+      const ttlMs = !safe.verified && safe.reason === 'verification-timeout' && progressed && !failed
+        ? progressRetryMs : maxAgeMs;
+      completed = { key: context.key, proof: safe, checkedAt: now(), ttlMs };
       if (running === slot) running = null;
       return present(completed, false);
     });
@@ -147,7 +154,7 @@ export function createSettlementStatusReader({ readSnapshot, verify,
         return pending(context);
       latestKey = context.key;
       const age = completed ? now() - completed.checkedAt : Infinity;
-      if (completed?.key === context.key && age >= 0 && age < maxAgeMs)
+      if (completed?.key === context.key && age >= 0 && age < completed.ttlMs)
         return present(completed, true);
       if(completed?.key!==context.key)completed=null;
       if (running) {

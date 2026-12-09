@@ -45,7 +45,7 @@ export async function verifyRecordedV3Settlements({ state, connection, programId
   approvedHash, maxRecords = 100, readProgram = readProgramDataEvidence,
   verifyGlobal = verifyFeeRouterAccount,
   loadCollection = loadFinalizedV3PumpCollection,
-  loadSettlement = loadFinalizedV3Settlement, verifiedProofCache }) {
+  loadSettlement = loadFinalizedV3Settlement, verifiedProofCache, onProgress, onFailure }) {
   const collections = Object.values(recordedV3Collections(state,cluster));
   const recorded = collections.length;
   if (!recorded) return result(false, 0, 0, 'no-v3-collections');
@@ -109,9 +109,12 @@ export async function verifyRecordedV3Settlements({ state, connection, programId
         || source.router !== collection.router)
         return 'collection-proof-unavailable';
       const sourceCheckedAt=sourceFresh?checkpoint.checkedAt:Date.now();
-      if(sourceKey&&!sourceFresh)remember(sourceKey,{checkedAt:sourceCheckedAt,
-        signature:source.signature,router:source.router,claimId:source.claimId.toString('hex'),
-        expectedLamports:String(source.expectedLamports)});
+      if(sourceKey&&!sourceFresh){
+        remember(sourceKey,{checkedAt:sourceCheckedAt,
+          signature:source.signature,router:source.router,claimId:source.claimId.toString('hex'),
+          expectedLamports:String(source.expectedLamports)});
+        onProgress?.();
+      }
       const proof = await loadSettlement({ connection,cluster,
         signature:settlement.settlementSignature, programId:program,
         mint:collection.mint, authority:global.authority,
@@ -128,7 +131,7 @@ export async function verifyRecordedV3Settlements({ state, connection, programId
       if(cacheKey){
         // One entry per record. Do not extend the source's five-minute life
         // when a later scan finally finishes its settlement proof.
-        verifiedProofCache.delete(sourceKey);remember(cacheKey,sourceCheckedAt);
+        verifiedProofCache.delete(sourceKey);remember(cacheKey,sourceCheckedAt);onProgress?.();
       }
       return null;
     };
@@ -139,8 +142,11 @@ export async function verifyRecordedV3Settlements({ state, connection, programId
     for (let offset = 0; offset < collections.length; offset += 4) {
       const batch = collections.slice(offset, offset + 4);
       const outcomes = await Promise.all(batch.map(async collection => {
-        try { return await verifyCollection(collection); }
-        catch { return 'finalized-evidence-unavailable'; }
+        try {
+          const reason = await verifyCollection(collection);
+          if(reason)onFailure?.();
+          return reason;
+        } catch { onFailure?.(); return 'finalized-evidence-unavailable'; }
       }));
       for (const [index, reason] of outcomes.entries()) {
         if (reason) failures.push({ mint:batch[index].mint,

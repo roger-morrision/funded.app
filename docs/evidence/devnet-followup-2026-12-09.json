@@ -1,0 +1,274 @@
+{
+  "version": 1,
+  "recordedAt": "2026-12-09T03:40:47.774Z",
+  "scope": "Devnet follow-up fixes, actual QA cleanup, strict current receipt audit and explicit remaining owner prerequisites",
+  "status": "owner-and-fresh-funding-steps-remain",
+  "deployedSource": {
+    "rootRelease": "ca37b353b6ab0c0af497e8b9b2d25f9209787a1c",
+    "subsequentVerifiedBuild": "f9e64e7352ce1274afe8fa952239158a917e4fad",
+    "currentObservedBuild": "2d1a0c9e440b5fc0cfae83802e20358abab2015a",
+    "preservesRootReleaseAncestry": true,
+    "archiveDirectory": "/app/data/community-snapshot-archive",
+    "archiveEnabled": true
+  },
+  "exactSourceChecks": {
+    "build": "f9e64e7352ce1274afe8fa952239158a917e4fad",
+    "root": {
+      "passed": 925,
+      "failed": 0,
+      "skipped": 0
+    },
+    "security": {
+      "tests": 878,
+      "passed": 878,
+      "failed": 0,
+      "skipped": 0,
+      "todo": 0,
+      "required": 836,
+      "requiredPassed": 836
+    },
+    "syntaxFiles": 1712,
+    "productionBuild": "passed",
+    "css": {
+      "files": 138,
+      "important": 537,
+      "hexColors": 2683
+    },
+    "current2d1Delta": {
+      "scope": "120 to 240-second bounded claim job plus regression; source, session and original-wire guards retained",
+      "relatedTestsPassed": 66
+    }
+  },
+  "responsiveRewards": {
+    "checkedRuntime": "ca37b353b6ab0c0af497e8b9b2d25f9209787a1c",
+    "frontendUnchangedThrough": "2d1a0c9e440b5fc0cfae83802e20358abab2015a",
+    "viewports": [
+      {
+        "width": 320,
+        "scrollWidth": 310,
+        "cards": 5,
+        "visibleFields": 20,
+        "clipped": 0,
+        "claimNoteBelowButton": true,
+        "creatorPanelUnderCreatorSection": true
+      },
+      {
+        "width": 390,
+        "scrollWidth": 380,
+        "cards": 5,
+        "visibleFields": 20,
+        "clipped": 0,
+        "claimNoteBelowButton": true,
+        "creatorPanelUnderCreatorSection": true
+      },
+      {
+        "width": 900,
+        "scrollWidth": 890,
+        "cards": 5,
+        "visibleFields": 20,
+        "clipped": 0,
+        "claimNoteBelowButton": true,
+        "creatorPanelUnderCreatorSection": true
+      },
+      {
+        "width": 1280,
+        "scrollWidth": 1270,
+        "cards": 5,
+        "visibleFields": 20,
+        "clipped": 0,
+        "claimNoteBelowButton": true,
+        "creatorPanelUnderCreatorSection": true
+      }
+    ],
+    "claimAllObserved": "0.002000846 SOL"
+  },
+  "originalQaCleanup": {
+    "runtime": {
+      "mode": "reviewed-runtime-upgrade",
+      "runtimeRevision": "2a3b7aec4dd9a6573e83025405a510b2806aad4c",
+      "currentDeployment": "17c69dd63732a31a62cad40e34de8f113ee669e0",
+      "originalLocalRevision": "248afd4c2ad2464e3d6af816c504c095df9a2a43",
+      "originalDeployedRevision": "479d3d82ec2ac5a11a1aed3a0c3bbedf056409ef"
+    },
+    "mint": "BkLnJSsxPGhmbuXhKwtqhQ1C9Chwcp3Abe6hanRgWjuB",
+    "wallet": "HZdygnYG7QzGnUsWB9oJSQzGVLDknzf8hvc4f5ELTQbV",
+    "funder": "47W7HSNkRYeTax4FeeVeDnFK747BCzhtFzeBSz9zgyhc",
+    "airdropVerified": false,
+    "actions": [
+      {
+        "label": "sell",
+        "signature": "KAZkwYkiZmqAYAXSFv8msPMpq6qL6Jq6wM54BPFocUnCu6byEFoCXVCbDYZAkpJ5VL9cMAxYAKfPWdADiYsB1pE",
+        "proof": {
+          "signature": "KAZkwYkiZmqAYAXSFv8msPMpq6qL6Jq6wM54BPFocUnCu6byEFoCXVCbDYZAkpJ5VL9cMAxYAKfPWdADiYsB1pE",
+          "finalized": true,
+          "slot": 531034684,
+          "netCreditLamports": "301623219",
+          "tokenDebitRaw": "121243435079764",
+          "networkFeeLamports": "5000",
+          "appFeeLamports": "3047114"
+        }
+      },
+      {
+        "label": "close-refund",
+        "signature": "49eGggBeZYWNLXWgjbBMUjEicoBEL6vCWkEPjKJZQk1HtXRjKMf29qBcjCxQgHPKs5hL8Quu45HZpjY4KyD3UBWo",
+        "proof": {
+          "signature": "49eGggBeZYWNLXWgjbBMUjEicoBEL6vCWkEPjKJZQk1HtXRjKMf29qBcjCxQgHPKs5hL8Quu45HZpjY4KyD3UBWo",
+          "finalized": true,
+          "slot": 531042504,
+          "networkFeeLamports": "5000",
+          "funderCreditLamports": "343361698",
+          "returnedRentLamports": "767350",
+          "nativeRefundLamports": "342594348"
+        }
+      }
+    ],
+    "finalWalletLamports": "0",
+    "canonicalTokenAccountClosed": true,
+    "verifiedIncomingRewardsLamports": "23306"
+  },
+  "normalSaleBuyback": {
+    "readOnly": true,
+    "checkedAt": "2026-12-09T02:48:20.560Z",
+    "build": "783340937a2fe0708321b41b92966fb2cf8227da",
+    "scope": "normal-production-buyback-after-the-original-QA-sale",
+    "source": "5752Rii9Fn997qmzJCPUowyvaGMNWGaDYVpdZspjJpTyhCUbvebwEJPKBhiREMij7Uj6r9k1gchYSdvZQvMQ2RHu",
+    "mint": "BkLnJSsxPGhmbuXhKwtqhQ1C9Chwcp3Abe6hanRgWjuB",
+    "signature": "2f3pQVxPmR3geXKRBoWqeZ1wjpiLKEohSTxg1wWntwRHDxRBG3Vi3ffygcvniXUMJh58mrLdTYzpFt8UkuXN8pHj",
+    "slot": 531036127,
+    "venue": "amm",
+    "actualCrashAcceptance": false,
+    "transactionsSigned": 0,
+    "transactionsSubmitted": 0,
+    "proof": {
+      "cluster": "devnet",
+      "genesisHash": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+      "signature": "2f3pQVxPmR3geXKRBoWqeZ1wjpiLKEohSTxg1wWntwRHDxRBG3Vi3ffygcvniXUMJh58mrLdTYzpFt8UkuXN8pHj",
+      "slot": 531036127,
+      "sourceMint": "BkLnJSsxPGhmbuXhKwtqhQ1C9Chwcp3Abe6hanRgWjuB",
+      "receipt": "EYMi377k9xAkJXB98s8swi9uj3VVqrR5HQZeoHEK4CT7",
+      "vault": "5irsdxgCBgiX4dGhuExX2qza85EaPLmJxtkVLFhSs5wk",
+      "spentLamports": "46293",
+      "burnedBaseUnits": "1736",
+      "fundedMint": "C5JFX2W3YtLDmiZeUTcYjfLqXPWmW2GZZC5fbxv7ut64",
+      "pool": "EKKUWqwbZKeq4hdth8kdYuHZBtvxDCu3kZahHATbba32",
+      "burnedAt": "2026-12-09T02:40:34.000Z",
+      "finalized": true,
+      "agencyPolicy": true,
+      "agent": 255,
+      "category": 6,
+      "vaultDebitVerified": true,
+      "burnInstructionVerified": true,
+      "balanceDeltaVerified": true
+    }
+  },
+  "archivedHistory": {
+    "checkedBuild": "f9e64e7352ce1274afe8fa952239158a917e4fad",
+    "legacyReadable": 26,
+    "originalSignaturesPreserved": 349,
+    "originalBkPaidRecipients": 8,
+    "originalBkClose": "3eRnDjR4vBZDetKMtyyTb56SrSGtCsyXUqaFLrozizcNugJEexStS8omrTXAANpZoLN2xL8LXoxcK7NgUd78MaW4",
+    "mainnetUnchanged": true,
+    "mainnetContainers": 7,
+    "historicalRawSnapshotsBackfilled": false
+  },
+  "strictCurrentSettlementAudit": {
+    "readOnly": true,
+    "build": "2d1a0c9e440b5fc0cfae83802e20358abab2015a",
+    "startedAt": "2026-12-09T03:28:05.309Z",
+    "recorded": 39,
+    "proof": {
+      "verified": true,
+      "scope": "all-recorded-v3-collections",
+      "recorded": 39,
+      "checked": 39
+    },
+    "elapsedMs": 114489,
+    "aborted": false,
+    "freshEmptyCache": true,
+    "completeCacheEntries": 39,
+    "sourceOnlyCheckpoints": 0,
+    "inputHash": "ec5d69e4061302c08c87484199efc245751b3603ae6d96b3c95c4cda862392fd",
+    "finalInputHash": "ec5d69e4061302c08c87484199efc245751b3603ae6d96b3c95c4cda862392fd",
+    "inputsUnchanged": true,
+    "stages": {
+      "collection": {
+        "completed": 39,
+        "allPassed": true,
+        "minMs": 2151,
+        "maxMs": 10212,
+        "meanMs": 5682
+      },
+      "settlement": {
+        "completed": 39,
+        "allPassed": true,
+        "minMs": 1188,
+        "maxMs": 7599,
+        "meanMs": 4344
+      },
+      "program": {
+        "completed": 1,
+        "allPassed": true,
+        "minMs": 4343,
+        "maxMs": 4343,
+        "meanMs": 4343
+      },
+      "global": {
+        "completed": 1,
+        "allPassed": true,
+        "minMs": 1090,
+        "maxMs": 1090,
+        "meanMs": 1090
+      }
+    },
+    "rpcCounts": {
+      "getGenesisHash": 40,
+      "getAccountInfo": 275,
+      "getTransaction": 117
+    },
+    "rpcErrors": [],
+    "signingCalls": 0,
+    "blockhashCalls": 0,
+    "broadcastCalls": 0,
+    "ledgerWrites": 0,
+    "findings": [
+      "Fresh current39 production proofs all pass; no historical37-only result reused.",
+      "Cold actual proof workload114.489s exceeds public30s scan budget.",
+      "Two actual30s scans preserve progress6→16 complete pairs plus source checkpoints.",
+      "Public negative proof result is cached60s; source/pair checkpoints have300s lifetime. This slows warming; starvation is a risk, not established.",
+      "App replaced03:25:44Z with2d1a0c9e during diagnostic, resetting private proof cache.",
+      "Database full read78–185ms, no observed blocking wait; no evidence typed close maintenance is deadlocked."
+    ],
+    "artifacts": [
+      "tmp/f9-settlement-readonly-diagnostics.json",
+      "tmp/f9-settlement-proof-readonly-diagnostics.json",
+      "tmp/current39-settlement-complete-readonly-diagnostics.json",
+      "tmp/current-settlement-server-facts.json"
+    ]
+  },
+  "pending": [
+    {
+      "flow": "public-settlement-indicator",
+      "status": "scheduling-fix-reviewed-not-yet-deployed",
+      "details": "All 39 records independently verified; partial progress must resume before the existing five-minute proof cache expires."
+    },
+    {
+      "flow": "live-qa-creator-claim",
+      "status": "reviewing-guarded-one-approval-runner",
+      "ownerWalletTest": false
+    },
+    {
+      "flow": "fresh-complete-archived-migration",
+      "status": "awaiting-new-devnet-funding-measured-readiness-and-stage-go",
+      "historicalBkAcceptedAsFullPositive": false
+    },
+    {
+      "flow": "buyback-accepted-send-crash",
+      "status": "unverified",
+      "details": "A concurrent deployment removed the paused worker; normal finalized buyback is explicitly not a crash test."
+    },
+    {
+      "flow": "owner-x-creator-quickbuy-admin",
+      "status": "owner-wallet-account-and-email-steps-required"
+    }
+  ]
+}
