@@ -30,7 +30,9 @@ export function createServiceStatusRoutes({
     readSnapshot:async () => {
       const config = identity();
       return { identity:config, state:['devnet','mainnet-beta'].includes(config.cluster) && config.enabled
-        ? await store.read() : {} };
+        ? config.cluster === 'devnet' && typeof store.readSettlementStatusInputs === 'function'
+          ? await store.readSettlementStatusInputs() : await store.read()
+        : {} };
     },
     verify:async ({state,identity:config,signal,onProgress,onFailure}) => {
       if (readSettlementEvidence) return readSettlementEvidence({state,signal,onProgress,onFailure});

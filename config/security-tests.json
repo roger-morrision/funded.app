@@ -1616,6 +1616,17 @@
         "a claim with unavailable destination and Phantom fee prefix survives the mobile handoff and returns a verifiable wallet signature",
         "claim symbols use bounded exact-mint metadata without changing the transaction message or inventing placeholders"
       ]
+    },
+    {
+      "path": "tests/settlement-status-snapshot.test.mjs",
+      "requiredTests": [
+        "Devnet narrow snapshots publish valid proofs that 300ms full reads hide without changing the frozen inputs",
+        "settlement status repository reads all three complete input buckets in one consistent database statement",
+        "new collections, settlement changes and launch policy changes invalidate the narrow snapshot proof immediately",
+        "Mainnet status preserves its original full-store read even when a narrow method is available",
+        "Devnet status remains compatible with stores that do not implement the narrow snapshot method",
+        "a failed narrow snapshot cannot fall back to an unrelated full-store snapshot or a cached positive proof"
+      ]
     }
   ]
 }

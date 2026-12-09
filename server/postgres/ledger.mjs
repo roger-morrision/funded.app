@@ -176,6 +176,18 @@ export async function projectCreatorDirectory(client, state, changedIds = null) 
 // Legacy ledger writes keep their exclusive lock and projection updates together.
 export function createLedgerRepository({ pool, ensureReady }) {
   return {
+    async readSettlementStatusInputs() {
+      await ensureReady();
+      // One statement gives the verifier a consistent inventory without reading
+      // unrelated payout histories and other growing ledger buckets.
+      const { rows } = await pool.query(
+        'SELECT bucket, entity_key, payload FROM state_entities WHERE bucket=ANY($1::text[])',
+        [['launches','collections','v3Settlements']]
+      );
+      const inputs = { launches:Object.create(null), collections:Object.create(null), v3Settlements:Object.create(null) };
+      for (const { bucket, entity_key, payload } of rows) inputs[bucket][entity_key] = payload;
+      return inputs;
+    },
     async readDeveloperReleaseStatus(key) {
       await ensureReady();
       const {rows}=await pool.query("SELECT entity_key, payload FROM state_entities WHERE bucket='developerTokenReleases' AND entity_key=ANY($1::text[])",[ ['worker',key] ]);

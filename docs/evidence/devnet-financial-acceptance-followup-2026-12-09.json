@@ -1,0 +1,450 @@
+{
+  "version": 1,
+  "recordedAt": "2026-12-09T08:33:26.245Z",
+  "scope": "Actual bounded Devnet QA source, sale cleanup, memo component capture and two guarded pre-sign probe stops; public evidence contains no signed wires or private keys",
+  "cluster": "devnet",
+  "genesisHash": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+  "runtime": {
+    "originalQaRuntimeRevision": "ec76db5cf2c6a72b6638f6a502b28d900398c347",
+    "initialSourceDeployment": "ec76db5cf2c6a72b6638f6a502b28d900398c347",
+    "observedConcurrentRollout": "1a585203a4ad6438493ead1129b14db0b7e96f76",
+    "cleanupReviewedDeployment": "1a585203a4ad6438493ead1129b14db0b7e96f76",
+    "handoff": "Root independently reviewed the unchanged QA/buyback/trade/collection/settlement paths before authorizing cleanup and the final separate hold on1a585; originalec76 journals and proposal retained."
+  },
+  "genuineFunding": {
+    "checkedAt": "2026-12-09T07:50:17.311Z",
+    "genesisHash": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+    "signature": "5BPVEZhBGwNHbuKmuZ6viaMT1S5dmZakuFxBBPhG176Lvy3DZPSjLPTE9W5qbUHHb58i81LxA9CzNbcHxTb5KXx8",
+    "slot": 531112868,
+    "afterSlot": 531042504,
+    "blockTime": 1796802420,
+    "recipient": "47W7HSNkRYeTax4FeeVeDnFK747BCzhtFzeBSz9zgyhc",
+    "amountLamports": "5000000000",
+    "finalized": true,
+    "cryptographicSignaturesVerified": 1,
+    "signedTransfers": [
+      {
+        "from": "dev2JBjyB5CshoGsiJCwzdmJYiEUwAXMdqDR7txoFBJ",
+        "to": "47W7HSNkRYeTax4FeeVeDnFK747BCzhtFzeBSz9zgyhc",
+        "lamports": "5000000000"
+      }
+    ],
+    "fundingPrerequisiteSatisfied": true
+  },
+  "sourceBuy": {
+    "signature": "Y1joc9JhWYkT6PHAVVszABGqTig6mDV7cMRXsoSw3Fsj6RpL5Fnerjd74GzDW3pq39j6huFBF1V4wyrBRsGrMV4",
+    "wireSha256": "1b8ae2fe4a022c5ac387686bb3bd0c32b12db1ddfd8c7cb0545d386674c032cd",
+    "actualDebitLamports": "101772349",
+    "maximumQaPayerDebitLamports": "120000000",
+    "mint": "Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6",
+    "wallet": "47W7HSNkRYeTax4FeeVeDnFK747BCzhtFzeBSz9zgyhc",
+    "purchasedTokenRaw": "15313589081347",
+    "preexistingTokenRaw": "0",
+    "signedOriginalJournaledAndSyncedBeforeTransport": true,
+    "distinctBuyTransactions": 1
+  },
+  "sources": [
+    {
+      "kind": "buy-created",
+      "mint": "Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6",
+      "collectionSignature": "3cmdgKnkNTXaA8AuLD7SsqzBSF2mrRCZdnKziYw1YLu2UbeJPoj6fHgbKjCFfW9p5RerswSczJmRae8rXYLmu2nu",
+      "settlementSignature": "4FESALrmJmeCPfe5Mpa1iFnrx6A4EesEurb7SZoJTNpFcpuerLYzNjs8R6XCtbN8fokb8ttBUf9DQj1puTfESdmE",
+      "buybackAllocationLamports": "14815",
+      "actualOriginalReceiptCosts": [
+        {
+          "kind": "collection",
+          "signature": "3cmdgKnkNTXaA8AuLD7SsqzBSF2mrRCZdnKziYw1YLu2UbeJPoj6fHgbKjCFfW9p5RerswSczJmRae8rXYLmu2nu",
+          "payer": "3nA4cRAKSXBupbRQ9gcktV7VkDL1E2Wn48VpjXMkp7Bm",
+          "slot": 531119422,
+          "payerBeforeLamports": "2556820098",
+          "payerAfterLamports": "2556815098",
+          "actualDebitLamports": "5000",
+          "networkFeeLamports": "5000"
+        },
+        {
+          "kind": "settlement",
+          "signature": "4FESALrmJmeCPfe5Mpa1iFnrx6A4EesEurb7SZoJTNpFcpuerLYzNjs8R6XCtbN8fokb8ttBUf9DQj1puTfESdmE",
+          "payer": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+          "slot": 531119574,
+          "payerBeforeLamports": "7791707353",
+          "payerAfterLamports": "7790981353",
+          "actualDebitLamports": "726000",
+          "networkFeeLamports": "5000"
+        }
+      ],
+      "canonicalSettlementAuthorityMaximumLamports": "3362800",
+      "authorizedSettlementAuthorityCapLamports": "5000000",
+      "authorizedCollectionKeeperCapLamports": "5000"
+    },
+    {
+      "kind": "genuine-cleanup-sale-created",
+      "mint": "Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6",
+      "collectionSignature": "3KPLPcmGp69owLsNnhscdkR5oNdRxEVrn8vHNJkWiiDqAvjchcf7MJaAVsab2jT9z9heKnrKM9Ne28dnCw5hkjsJ",
+      "settlementSignature": "ZgHbEDj4YcdymJs2ghE8y5mxiv4YPw1jWdaFZ5UYDFGoPMGHTtXNqNbCF5yZ74rgkJbKw7wJQfm8QZ4kpKsEvuj",
+      "buybackAllocationLamports": "14815",
+      "actualOriginalReceiptCosts": [
+        {
+          "kind": "collection",
+          "signature": "3KPLPcmGp69owLsNnhscdkR5oNdRxEVrn8vHNJkWiiDqAvjchcf7MJaAVsab2jT9z9heKnrKM9Ne28dnCw5hkjsJ",
+          "payer": "3nA4cRAKSXBupbRQ9gcktV7VkDL1E2Wn48VpjXMkp7Bm",
+          "slot": 531121870,
+          "actualDebitLamports": "5000",
+          "networkFeeLamports": "5000"
+        },
+        {
+          "kind": "settlement",
+          "signature": "ZgHbEDj4YcdymJs2ghE8y5mxiv4YPw1jWdaFZ5UYDFGoPMGHTtXNqNbCF5yZ74rgkJbKw7wJQfm8QZ4kpKsEvuj",
+          "payer": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+          "slot": 531122164,
+          "actualDebitLamports": "726000",
+          "networkFeeLamports": "5000"
+        }
+      ],
+      "canonicalSettlementAuthorityMaximumLamports": "3362800",
+      "authorizedSettlementAuthorityCapLamports": "5000000",
+      "authorizedCollectionKeeperCapLamports": "5000"
+    }
+  ],
+  "sourceCosts": {
+    "bothSettlementAuthorityActualLamports": "1452000",
+    "bothCollectionKeeperActualLamports": "10000",
+    "authorityProtectedFloorLamports": "3000000000",
+    "receiptSpecificCostsUsed": true,
+    "initialAuthorityBalanceLamports": "7791707353",
+    "finalObservedAuthorityBalanceLamports": "7783324953",
+    "aggregateProductionAuthorityBalanceDecreaseLamports": "8382400",
+    "otherProductionActivitySeparatelyObservedNotAssignedToControllerReceiptCosts": true
+  },
+  "crashProbes": {
+    "actualAcceptedSendCrashAcceptance": false,
+    "authorizedSeparateHoldCount": 2,
+    "maximumEachHoldSeconds": 285,
+    "additionalBuys": 0,
+    "additionalHoldsAfterSecond": 0,
+    "reports": [
+      {
+        "path": "/app/data/qa/buyback-worker-ec76-agent/funded-buyback-worker-crash-6f7120e6e7b48de0/report.json",
+        "sha256": "7165b40885b7cab8dbb657e3815a66d069584dcd6f16b0691e98f7a13798fde7",
+        "status": "incomplete",
+        "error": "QA window ended before independent price signing.",
+        "acceptedSendBoundaryPresent": false,
+        "actualCrashAcceptance": false,
+        "startedAt": "2026-12-09T08:15:05.745Z",
+        "planDigest": "4d75c8398053db6411a22d1ab23fabba2133ae065dc344bdb7ec194b1935c3ba",
+        "observedParentCounters": {
+          "acceptedSendBoundaryEntries": 0,
+          "actualCrashAccepted": 0
+        },
+        "childSigningAndBroadcastRuntimeCountersPersisted": false,
+        "counterLimit": "Failed harness parent reports preserve the early guard reason but not child runtime counters; no measured signing/broadcast counts are invented."
+      },
+      {
+        "path": "/app/data/qa/buyback-worker-ec76-agent/funded-buyback-worker-crash-f140558dc5037160/report.json",
+        "sha256": "156f79ca8b266f4011ab9ff6f37e92c19e125915b06c11a6e4396979cac1a264",
+        "status": "incomplete",
+        "error": "The bounded QA pause window has insufficient signing time; leave the source unverified.",
+        "acceptedSendBoundaryPresent": false,
+        "actualCrashAcceptance": false,
+        "startedAt": "2026-12-09T08:25:23.280Z",
+        "planDigest": "c6d88b8dd13779b041139c597fe096e4f6e5921b48e3bebeedec4c8fd684e3f1",
+        "observedParentCounters": {
+          "acceptedSendBoundaryEntries": 0,
+          "actualCrashAccepted": 0
+        },
+        "childSigningAndBroadcastRuntimeCountersPersisted": false,
+        "counterLimit": "Failed harness parent reports preserve the early guard reason but not child runtime counters; no measured signing/broadcast counts are invented."
+      }
+    ],
+    "limits": "Both probes stopped before accepted-send/crash boundaries under their original signing watchdogs. Normal finalized worker burns after unpause are separately classified below and never satisfy crash acceptance."
+  },
+  "normalProductionBuybacks": [
+    {
+      "source": "3cmdgKnkNTXaA8AuLD7SsqzBSF2mrRCZdnKziYw1YLu2UbeJPoj6fHgbKjCFfW9p5RerswSczJmRae8rXYLmu2nu",
+      "status": "finalized",
+      "signature": "29LZNb5uf9rrYDd4Vk257njY1fbjBnVjKHyYbKycnKpuB1A5NZ8XG8TKXSj113tqDHyqkZXruTHmhg6qde5jRpnW",
+      "hasOriginalSignedWire": true,
+      "spentLamports": "14815",
+      "burnedBaseUnits": "555",
+      "actualTransactionFinalized": true,
+      "slot": 531120131,
+      "blockTime": 1796804158,
+      "authorityDebitLamports": "877775",
+      "networkFeeLamports": "10000",
+      "actualCrashAcceptance": false,
+      "classification": "normal-production-worker-original-after-unpause"
+    },
+    {
+      "source": "3KPLPcmGp69owLsNnhscdkR5oNdRxEVrn8vHNJkWiiDqAvjchcf7MJaAVsab2jT9z9heKnrKM9Ne28dnCw5hkjsJ",
+      "status": "finalized",
+      "signature": "MGZ6SpHNH6ANjiCPA2s2gcCieBi7TPD872A7q5p7KNky8182nes4BG3Fq47jukz4N3dhvi6gya3jQpbYyfCoTFR",
+      "hasOriginalSignedWire": true,
+      "spentLamports": "14815",
+      "burnedBaseUnits": "555",
+      "actualTransactionFinalized": true,
+      "slot": 531122906,
+      "blockTime": 1796804821,
+      "authorityDebitLamports": "877775",
+      "networkFeeLamports": "10000",
+      "actualCrashAcceptance": false,
+      "classification": "normal-production-worker-original-after-unpause"
+    }
+  ],
+  "cleanup": {
+    "saleSignature": "4vdX356VCSKPNRGMCrT1MYkN4yvrLgjyrWDuts28tvR9DP1j2cSdVhzYnsw2Y3uNfdUR9fzNGBikjNgx8Tds1UtC",
+    "saleWireSha256": "9d8d803b9a8ff231877569ebe11a125b4d4ef649a23e78317cec49605a13c803",
+    "saleProof": {
+      "signature": "4vdX356VCSKPNRGMCrT1MYkN4yvrLgjyrWDuts28tvR9DP1j2cSdVhzYnsw2Y3uNfdUR9fzNGBikjNgx8Tds1UtC",
+      "finalized": true,
+      "slot": 531121607,
+      "netCreditLamports": "96552274",
+      "tokenDebitRaw": "15313589081347",
+      "networkFeeLamports": "5000",
+      "appFeeLamports": "975327"
+    },
+    "distinctCleanupSales": 1,
+    "preexistingTokensPreserved": true,
+    "allPurchasedTokensSold": true,
+    "closeSignature": "sP17wAYnMsTi3KsUJS79HXMnj58WH6SmPF4MwkWxTpp7oHWvRnz9y1xikdT2eZieznp9PCbFjdzXMBKu43zN8F1",
+    "closeWireSha256": "cbe2badb68a54398f708a219955a6639508f3ad7368e0ad3ed95d24a4878c5de",
+    "closeProof": {
+      "signature": "sP17wAYnMsTi3KsUJS79HXMnj58WH6SmPF4MwkWxTpp7oHWvRnz9y1xikdT2eZieznp9PCbFjdzXMBKu43zN8F1",
+      "slot": 531123039,
+      "payer": "47W7HSNkRYeTax4FeeVeDnFK747BCzhtFzeBSz9zgyhc",
+      "feeLamports": "5000",
+      "payerDeltaLamports": "762350"
+    },
+    "rentReturnedLamports": "767350",
+    "canonicalTokenAccount": "BpvsZMhu8J5dVRyk49LnnjpTf8sgj79oxNjABAsNR2pN",
+    "canonicalTokenAccountAbsent": true,
+    "qaFunderFinalLamports": "6528520573",
+    "qaFunderStartingAfterRealDepositLamports": "6532983298",
+    "qaFunderNetDecreaseIncludingMemoLamports": "4462725",
+    "allProceedsAndReturnedRentAlreadyAtQaFunder": true
+  },
+  "componentCapture": {
+    "scope": "actual-qa-memo-component-capture-timing-only",
+    "actualPumpMigration": false,
+    "financialLifecycleAcceptance": false,
+    "signature": "5iMozVDJA2YrkEFKDWhJL27UqVd1uL9R3aZwyx8ZAe574mfT93Wqpo965FqJLbboqVwhwfcMxxoc6eyLDR12kZHg",
+    "slot": 531116167,
+    "networkFeeLamports": "5000",
+    "chargedAgainstFreshOtherSelectedMintMaximumLamports": "5000",
+    "captureElapsedMs": 1432,
+    "holderWallets": 29,
+    "replayedBlocks": 3,
+    "cutoffSlot": 531116167,
+    "baseSlot": 531116170,
+    "completedAt": "2026-12-09T08:00:12.750Z",
+    "evidenceHash": "13b4019fcaa0dd98486eae3c819bdb0d2ff867da0bbe3daf9079fc563b6f5f97"
+  },
+  "archiveCapability": {
+    "scope": "filesystem-component-capability-only",
+    "persistentWritableMount": true,
+    "actualNodeUser": 1000,
+    "durabilityProbe": "fsync-rename-directory-fsync-readback-unlink-directory-fsync",
+    "directory": "/app/data/community-snapshot-archive",
+    "entriesBefore": 0,
+    "entriesAfter": 0,
+    "freshLifecycleReady": false
+  },
+  "freshMigrationProposal": {
+    "status": "held-unfunded-original-binding-stale",
+    "manifestHash": "378308af22698aabd74cbd15b50a6107fe62094d9ac45b4db4b50a942f8aa1a9",
+    "localRevision": "ec76db5cf2c6a72b6638f6a502b28d900398c347",
+    "deployedRevision": "ec76db5cf2c6a72b6638f6a502b28d900398c347",
+    "currentObservedDeployment": "1a585203a4ad6438493ead1129b14db0b7e96f76",
+    "mint": "4EYF8gQNaA13TZiCCvuDSZ3hr4aUsoU9utAdKAnNkwXR",
+    "wallet": "5sXrgFM1f85jPCpm1G8qxhseTT1agpoU9GRKtexcsxNb",
+    "deposit": {
+      "signature": "5BPVEZhBGwNHbuKmuZ6viaMT1S5dmZakuFxBBPhG176Lvy3DZPSjLPTE9W5qbUHHb58i81LxA9CzNbcHxTb5KXx8",
+      "slot": 531112868,
+      "afterSlot": 531042504,
+      "amountLamports": "5000000000"
+    },
+    "limits": {
+      "fundingLamports": "1147990000",
+      "transferFeeLamports": "10000",
+      "authorityLamports": "50000000",
+      "ownerLamports": "2000000",
+      "allInLamports": "1200000000",
+      "launchLamports": "100000000",
+      "buyLamports": "920000000",
+      "migrationLamports": "20000000",
+      "networkLamports": "50000"
+    },
+    "floors": {
+      "funderLamports": "1137000000",
+      "authorityLamports": "3000000000",
+      "ownerLamports": "500000000"
+    },
+    "originalManifestUnmodified": true,
+    "stageFundExecuted": false,
+    "stageLaunchExecuted": false,
+    "stageBuyExecuted": false,
+    "expectedStrictGateResult": "Originalec76 proposal must reject current1a deployment and changed localHEAD; no bypass or rewritten identity.",
+    "remainingReadiness": [
+      "No actual current eligible production delivery wave exists among26 observed existing drops.",
+      "The actual QA-memo capture component benchmark is not a Pump-migration archive or delivery throughput benchmark.",
+      "The production archive path rejects QA-cutoff shortcuts while durable migration archives are enabled.",
+      "No fresh migration purchase is authorized without genuine current delivery readiness and an explicitly reviewed current manifest binding."
+    ]
+  },
+  "scale": {
+    "actualAutomaticSchedulerMaximumHolders": 1000,
+    "boundaryAccepted": 1000,
+    "boundaryRejected": 1001,
+    "boundaryCommand": "node scripts/check-holder-scale-gate.mjs",
+    "localManifestCoverageHolders": 70000,
+    "actualAbove1000HolderPayoutAccepted": false
+  },
+  "servicesAndLeases": {
+    "readOnly": true,
+    "checkedAt": "2026-12-09T08:31:58.435145+00:00",
+    "services": [
+      {
+        "name": "funded-vip-devnet-tunnel-1",
+        "id": "c773d048f204ef624b4bc3cee0796c384d0437b6ba9ad9c45a5aa598570db99d",
+        "status": "running",
+        "paused": false,
+        "health": null,
+        "restartCount": 0,
+        "revision": null
+      },
+      {
+        "name": "funded-vip-devnet-app-1",
+        "id": "da3f38691f3b7d5d184607d84808c233942e0f3ab3bf8dcf89775eb732f8cb21",
+        "status": "running",
+        "paused": false,
+        "health": "healthy",
+        "restartCount": 0,
+        "revision": "1a585203a4ad6438493ead1129b14db0b7e96f76"
+      },
+      {
+        "name": "funded-vip-devnet-agency-buyback-worker-1",
+        "id": "6310871d6f0cac4a273cd37d3b6513cbe9d28f06d3aee35f7015784037562ffd",
+        "status": "running",
+        "paused": false,
+        "health": "healthy",
+        "restartCount": 0,
+        "revision": "1a585203a4ad6438493ead1129b14db0b7e96f76"
+      },
+      {
+        "name": "funded-vip-devnet-buyback-worker-1",
+        "id": "c5653aa96a41dc6c079ebdfc4050ada4650a0f9cb8b4c7ad5147d58318ae45a3",
+        "status": "running",
+        "paused": false,
+        "health": "healthy",
+        "restartCount": 0,
+        "revision": "1a585203a4ad6438493ead1129b14db0b7e96f76"
+      },
+      {
+        "name": "funded-vip-devnet-fee-collector-1",
+        "id": "d8796a38605beda3cb565928d37ed9604a2f3f8072bae933d4019bdceaf4ca35",
+        "status": "running",
+        "paused": false,
+        "health": "healthy",
+        "restartCount": 0,
+        "revision": "1a585203a4ad6438493ead1129b14db0b7e96f76"
+      },
+      {
+        "name": "funded-vip-devnet-price-signer-1",
+        "id": "36afd0cf5cfd90744670e2a4f9525a72bce9e6d8c8fa0941029a9e8a5ff8bb17",
+        "status": "running",
+        "paused": false,
+        "health": "healthy",
+        "restartCount": 0,
+        "revision": "ec3fa6b09bc27d5ce882ba6185a931a81306e3b9"
+      },
+      {
+        "name": "funded-vip-devnet-rpc-gateway-1",
+        "id": "c0b34d2e8ca101da80757c12effae978e9bd89aeb03955a9c9719de431bb4ab3",
+        "status": "running",
+        "paused": false,
+        "health": "healthy",
+        "restartCount": 0,
+        "revision": "ec76db5cf2c6a72b6638f6a502b28d900398c347"
+      },
+      {
+        "name": "funded-vip-devnet-rpc-cache-1",
+        "id": "9bb316163d2233d067c05600667ec00d41d85620cfc63a18b8b9973ed9c44685",
+        "status": "running",
+        "paused": false,
+        "health": "healthy",
+        "restartCount": 0,
+        "revision": null
+      },
+      {
+        "name": "funded-vip-devnet-db-1",
+        "id": "391b73a8a54089765eef52706caf9a4708e4c1e6031933a8e5ccfae085c1c162",
+        "status": "running",
+        "paused": false,
+        "health": "healthy",
+        "restartCount": 0,
+        "revision": null
+      }
+    ],
+    "leases": [
+      {
+        "leaseDirectory": "/tmp/funded-devnet-buyback-pause.J5Bz363e",
+        "workerId": "14f4396e0696dd44907ffdc19f49d19bf1c15fac1a318dfbd8dccae3feb26be7",
+        "deadlineAt": "2026-12-09T08:15:45+00:00",
+        "watchdogState": "inactive",
+        "workerState": {
+          "originalWorkerPresent": false,
+          "originalWorkerStatus": "removed-by-subsequent-reviewed-release"
+        }
+      },
+      {
+        "leaseDirectory": "/tmp/funded-devnet-buyback-pause.S9wkX3LQ",
+        "workerId": "c5653aa96a41dc6c079ebdfc4050ada4650a0f9cb8b4c7ad5147d58318ae45a3",
+        "deadlineAt": "2026-12-09T08:26:04+00:00",
+        "watchdogState": "inactive",
+        "workerState": {
+          "originalWorkerPresent": true,
+          "running": true,
+          "paused": false,
+          "id": "c5653aa96a41dc6c079ebdfc4050ada4650a0f9cb8b4c7ad5147d58318ae45a3"
+        }
+      }
+    ],
+    "currentBuybackWorkerUnpaused": true
+  },
+  "verification": {
+    "freshModulesAfterDepositFix": {
+      "tests": 23,
+      "passed": 23,
+      "failed": 0
+    },
+    "additionalRecovery": {
+      "tests": 74,
+      "passed": 73,
+      "failed": 0,
+      "skipped": 1
+    },
+    "scaleManifestTests": {
+      "tests": 3,
+      "passed": 3,
+      "failed": 0
+    },
+    "cceAvailable": false
+  },
+  "evidenceArtifacts": [
+    "tmp/financial-deposit-proof-readonly-20261209-agent.json",
+    "tmp/financial-zero-fee-proof-readonly-20261209-agent.json",
+    "tmp/community-capture-memo-component-20261209-agent.json",
+    "tmp/financial-acceptance-final-readonly-20261209-agent.json",
+    "tmp/financial-lease-services-readonly-20261209-agent.json"
+  ],
+  "pending": [
+    {
+      "flow": "buyback-accepted-send-crash",
+      "status": "unverified-two-bounded-pre-sign-stops",
+      "ownerFundingRequired": false
+    },
+    {
+      "flow": "fresh-complete-archived-migration",
+      "status": "blocked-current-delivery-readiness-and-reviewed-current-proposal-binding",
+      "ownerFundingRequired": false
+    }
+  ]
+}
