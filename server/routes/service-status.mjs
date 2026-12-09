@@ -26,6 +26,7 @@ export function createServiceStatusRoutes({
     programEvidenceRpcUrl:process.env.FUNDED_PROGRAM_EVIDENCE_RPC_URL || '' });
   const settlementStatus = createSettlementStatusReader({
     progressRetryMs:15_000,
+    autoResumeProgress:solanaCluster === 'devnet',
     readSnapshot:async () => {
       const config = identity();
       return { identity:config, state:['devnet','mainnet-beta'].includes(config.cluster) && config.enabled
