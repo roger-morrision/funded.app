@@ -1,22 +1,22 @@
 {
   "version": 1,
-  "recordedAt": "2026-12-09T04:03:34.296Z",
+  "recordedAt": "2026-12-09T06:59:40.624Z",
   "scope": "Devnet follow-up fixes, actual QA cleanup, strict current receipt audit and explicit remaining owner prerequisites",
   "status": "owner-and-fresh-funding-steps-remain",
   "deployedSource": {
-    "rootRelease": "d1bc73a33172db0bc7da82c365bb59c07ae7296b",
-    "currentObservedBuild": "d1bc73a33172db0bc7da82c365bb59c07ae7296b",
-    "compose": "/opt/funded-vip-devnet/d1bc73a3-ui-flows/compose.json",
-    "image": "sha256:2859ee2c642a92edf2898a99f6976384e1be264569b14b0c7651e5088e577218",
+    "rootRelease": "6e761138bf92a7294f270fd2b504f5d6c21fda09",
+    "currentObservedBuild": "6e761138bf92a7294f270fd2b504f5d6c21fda09",
+    "compose": "/opt/funded-vip-devnet/6e761138-ui-flows/compose.json",
+    "image": "sha256:19fc84f90d3ad8abdca9e513f5aa664b05be9611550a538637cedaefbed6c679",
     "preservesRootReleaseAncestry": true,
     "includesCreatorClaimBatchFix": "9cf25ea5e8c26cfd9c51930caab37ac9567892e0",
     "archiveDirectory": "/app/data/community-snapshot-archive",
     "archiveEnabled": true
   },
   "exactSourceChecks": {
-    "build": "d1bc73a33172db0bc7da82c365bb59c07ae7296b",
+    "build": "6e761138bf92a7294f270fd2b504f5d6c21fda09",
     "root": {
-      "passed": 973,
+      "passed": 975,
       "failed": 0,
       "skipped": 0
     },
@@ -30,13 +30,15 @@
       "requiredPassed": 883
     },
     "syntaxFiles": 1724,
-    "maintainedSourceFiles": 2016,
+    "maintainedSourceFiles": 2018,
     "productionBuild": "passed",
     "css": {
       "files": 138,
       "important": 537,
       "hexColors": 2683
-    }
+    },
+    "rootCommand": "node --test --test-concurrency=4 --test-reporter=spec tests/*.test.mjs",
+    "validationNote": "Initial parallel run failed the existing real-lock timing counter. The unchanged case passed in isolation, and the full suite passed with four workers. Initial and final logs are retained."
   },
   "responsiveRewards": {
     "checkedRuntime": "ca37b353b6ab0c0af497e8b9b2d25f9209787a1c",
@@ -545,10 +547,7 @@
     ]
   },
   "postDeployHealth": {
-    "capturedAt": "2026-12-09T06:40:53.945Z",
-    "appAndMonitoredWorkers": "healthy",
-    "tunnel": "running-no-healthcheck",
-    "allRestartCounts": 0,
+    "capturedAt": "2026-12-09T06:57:10.310Z",
     "mainnetUnchanged": true,
     "mainnetContainers": 7,
     "services": {
@@ -562,25 +561,25 @@
         "status": "running",
         "health": "healthy",
         "restartCount": 0,
-        "image": "sha256:2859ee2c642a92edf2898a99f6976384e1be264569b14b0c7651e5088e577218"
+        "image": "sha256:19fc84f90d3ad8abdca9e513f5aa664b05be9611550a538637cedaefbed6c679"
       },
       "funded-vip-devnet-agency-buyback-worker-1": {
         "status": "running",
         "health": "healthy",
         "restartCount": 0,
-        "image": "sha256:2859ee2c642a92edf2898a99f6976384e1be264569b14b0c7651e5088e577218"
+        "image": "sha256:19fc84f90d3ad8abdca9e513f5aa664b05be9611550a538637cedaefbed6c679"
       },
       "funded-vip-devnet-buyback-worker-1": {
         "status": "running",
         "health": "healthy",
         "restartCount": 0,
-        "image": "sha256:2859ee2c642a92edf2898a99f6976384e1be264569b14b0c7651e5088e577218"
+        "image": "sha256:19fc84f90d3ad8abdca9e513f5aa664b05be9611550a538637cedaefbed6c679"
       },
       "funded-vip-devnet-fee-collector-1": {
         "status": "running",
-        "health": "healthy",
+        "health": "starting",
         "restartCount": 0,
-        "image": "sha256:2859ee2c642a92edf2898a99f6976384e1be264569b14b0c7651e5088e577218"
+        "image": "sha256:19fc84f90d3ad8abdca9e513f5aa664b05be9611550a538637cedaefbed6c679"
       },
       "funded-vip-devnet-price-signer-1": {
         "status": "running",
@@ -617,8 +616,8 @@
     "newDepositObserved": false
   },
   "currentDeployedRelease": {
-    "revision": "d1bc73a33172db0bc7da82c365bb59c07ae7296b",
-    "rootPassed": 973,
+    "revision": "6e761138bf92a7294f270fd2b504f5d6c21fda09",
+    "rootPassed": 975,
     "securityPassed": 925,
     "securityRequiredPassed": 883,
     "syntaxFiles": 1724,
@@ -628,7 +627,7 @@
       "important": 537,
       "hexColors": 2683
     },
-    "activation": "deployed-and-public-39-of-39-verified"
+    "activation": "deployed-current-public-audit-pending"
   },
   "ownerCreatorClaim": {
     "observedBuild": "33c6270bbb0e838fde2bdb5fcbeedafb24d4608f",
@@ -755,11 +754,11 @@
     "ownerRetry": "not-started"
   },
   "priorVerifiedRelease": {
-    "revision": "33c6270bbb0e838fde2bdb5fcbeedafb24d4608f",
-    "rootPassed": 958,
-    "securityPassed": 911,
-    "securityRequiredPassed": 869,
-    "syntaxFiles": 1723,
+    "revision": "d1bc73a33172db0bc7da82c365bb59c07ae7296b",
+    "rootPassed": 973,
+    "securityPassed": 925,
+    "securityRequiredPassed": 883,
+    "syntaxFiles": 1724,
     "build": "passed",
     "css": {
       "files": 138,
@@ -767,5 +766,30 @@
       "hexColors": 2683
     },
     "activation": "deployed-and-public-39-of-39-verified"
+  },
+  "currentPublicAudit": {
+    "build": "6e761138bf92a7294f270fd2b504f5d6c21fda09",
+    "status": "warming"
+  },
+  "ownerClaimColdLoadFix": {
+    "revision": "6e761138bf92a7294f270fd2b504f5d6c21fda09",
+    "review": "clear",
+    "focusedBrowserPassed": 14,
+    "mounting": "independent-of-X-at-startup-and-wallet-identity-changes",
+    "ownerPayoutAccepted": false,
+    "liveVerification": {
+      "checkedAt": "2026-12-09 06:59:40 UTC",
+      "build": "6e761138bf92a7294f270fd2b504f5d6c21fda09",
+      "url": "https://funded.vip/#rewards",
+      "freshReload": true,
+      "xDisconnected": true,
+      "creatorClaimVisible": true,
+      "creatorClaimEnabled": true,
+      "wallet": "2actLkm7XNzh9d5cEt4VqkbA8Hgmdj6sfsMM8KexKZrP",
+      "mint": "692nhvjsQGgESS2xRnmRdaz9hUmBtXubZJLCasf9dNnC",
+      "tokenSymbol": "TEST1",
+      "unclaimedLamports": "2448848",
+      "ownerPayoutAccepted": false
+    }
   }
 }
