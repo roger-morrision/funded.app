@@ -89,3 +89,30 @@ export function inspectLaunchWalletMessage(originalMessageBytes,returnedMessageB
     return fee>MAX_PRIORITY_FEE?result(false,'priority-fee-too-high',fee):result(true,'compute-budget-added',fee);
   }catch{return result(false,'malformed-message');}
 }
+
+// Claims independently cap the complete accepted budget, including a budget
+// already present in the prepared message. Launch exact-message semantics stay
+// unchanged. The shared comparison still freezes every business account/byte.
+export function inspectClaimWalletMessage(originalMessageBytes,returnedMessageBytes){
+  const comparison=inspectLaunchWalletMessage(originalMessageBytes,returnedMessageBytes);
+  if(!comparison.ok)return comparison;
+  try{
+    let units=MAX_UNITS,microLamports=0n,business=false;
+    const seen=new Set();
+    for(const ix of decode(returnedMessageBytes).instructions){
+      if(ix.program.key!==COMPUTE_BUDGET){business=true;continue;}
+      const data=Uint8Array.from(ix.data),type=data[0];
+      if(business||ix.program.signer||ix.program.writable||ix.accounts.length||seen.has(type)||seen.size>=2)
+        return result(false,'unsafe-compute-budget');
+      seen.add(type);
+      const view=new DataView(data.buffer,data.byteOffset,data.byteLength);
+      if(type===2&&data.length===5){
+        units=BigInt(view.getUint32(1,true));
+        if(units<1n||units>MAX_UNITS)return result(false,'unsafe-compute-budget');
+      }else if(type===3&&data.length===9)microLamports=view.getBigUint64(1,true);
+      else return result(false,'unsafe-compute-budget');
+    }
+    const fee=(units*microLamports+999_999n)/1_000_000n;
+    return fee>MAX_PRIORITY_FEE?result(false,'priority-fee-too-high',fee):result(true,comparison.code,fee);
+  }catch{return result(false,'malformed-message');}
+}

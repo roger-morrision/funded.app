@@ -416,7 +416,7 @@ export function createV3RewardFundingRoutes({ body, store, solanaCluster, solana
     try{
       if(walletPayer){
         walletSigned=verifyWalletPaidClaim({signedTransaction:input.walletSignedTransaction,instructions:payoutInstructions,wallet:walletPayer,authority:authority.publicKey});
-        const expiry=await claimRead(({connection})=>walletClaimExpiry(connection,walletSigned.recentBlockhash));
+        const expiry=await claimRead(({connection})=>walletClaimExpiry(connection,walletSigned));
         if(expiry===null)return json(res,409,{error:'The wallet approval expired. Claim again.',code:'WALLET_APPROVAL_EXPIRED'});
         latest={lastValidBlockHeight:expiry};
       }else if(operatorSigned)latest=recipientClaim?await claimRead(({connection})=>connection.getLatestBlockhash('finalized')):await connection.getLatestBlockhash('finalized');}

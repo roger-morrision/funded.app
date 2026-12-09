@@ -373,6 +373,7 @@ export function createMobileWalletRelay({ appOrigin, now = Date.now, getLatestBl
           if(claim){try{verifyPhantomClaimSignatures(unsigned,signed,flow.transactionRequest.publicKey);}
             catch(error){
               instructionDifference=tradeInstructionDifference(unsigned,signed);
+              if(error.claimMessageInspection?.code==='priority-fee-too-high')priorityFeeDetails=error.claimMessageInspection;
               throw tradeSignatureFailure(Object.hasOwn(TRADE_SIGNATURE_ERRORS,error.code)?error.code:'other-signature-invalid');
             }}
           const inspection = claim||flow.transactionRequest.launchSigning!==undefined?{ok:true}:inspectPhantomTradeTransaction(unsigned, signed);
@@ -392,8 +393,8 @@ export function createMobileWalletRelay({ appOrigin, now = Date.now, getLatestBl
           const code = Object.hasOwn(TRADE_SIGNATURE_ERRORS, error?.code) ? error.code : 'invalid-encoding';
           console.warn(JSON.stringify({ event:'mobile-trade-signature-rejected', code, ...(instructionDifference ? { instructionDifference } : {}) }));
           const message = priorityFeeDetails
-            ? `Phantom added a ${formatSolLamports(priorityFeeDetails.priorityFeeLamports)} SOL priority fee; the Solana limit is ${formatSolLamports(priorityFeeDetails.maxPriorityFeeLamports)} SOL. Nothing was submitted.`
-            : TRADE_SIGNATURE_ERRORS[code];
+            ? `Phantom added a ${formatSolLamports(priorityFeeDetails.priorityFeeLamports)} SOL priority fee; the app limit is ${formatSolLamports(priorityFeeDetails.maxPriorityFeeLamports)} SOL. Nothing was submitted.`
+            : flow.transactionRequest.summary?.kind==='claim'?TRADE_SIGNATURE_ERRORS[code].replaceAll('trade','claim'):TRADE_SIGNATURE_ERRORS[code];
           reply(res, 400, { code, error:message });
           return true;
         }

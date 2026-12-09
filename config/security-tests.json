@@ -991,7 +991,10 @@
         "paired claims retain actual asset, mint decimals and exact funded amount",
         "proven finalized failure restores owed claim and requires a fresh wallet approval before one successful payment",
         "unlanded or mismatched failure proof cannot unlock a fresh payout attempt",
-        "unsafe or negative native balances and a mismatched landed message cannot settle a claim"
+        "unsafe or negative native balances and a mismatched landed message cannot settle a claim",
+        "priority claim fee failures stop the actual service before journal, authority signing or transport",
+        "priority approval is cosigned and durably submitted unchanged, with original replay retained",
+        "Token-2022 priority claim reserves ImmutableOwner ATA rent above the legacy threshold before signing"
       ]
     },
     {
@@ -1555,7 +1558,7 @@
     {
       "path": "tests/mobile-claim-validation-errors.test.mjs",
       "requiredTests": [
-        "mobile claim identifies compute prefix rejection and retains an unsigned pending flow",
+        "mobile claim identifies excessive compute prefix rejection and retains an unsigned pending flow",
         "mobile claim identifies blockhash rejection and retains an unsigned pending flow",
         "mobile claim identifies fee payer rejection and retains an unsigned pending flow",
         "mobile claim identifies missing wallet signature rejection and retains an unsigned pending flow",
@@ -1568,7 +1571,50 @@
         "mobile claim symbol metadata validation: \"  \"",
         "mobile claim symbol metadata validation: \"aaaaaaaaaaaaaaaaa\"",
         "mobile claim symbol metadata validation: \"TEST\\n1\"",
-        "mobile claim symbol metadata validation: \"<TEST>\""
+        "mobile claim symbol metadata validation: \"<TEST>\"",
+        "mobile claim identifies payout mutation with fee prefix rejection and retains an unsigned pending flow",
+        "mobile claim identifies duplicate compute limits rejection and retains an unsigned pending flow",
+        "mobile claim preserves a bounded Phantom fee prefix and returns only the wallet signature"
+      ]
+    },
+    {
+      "path": "tests/claim-wallet-message.test.mjs",
+      "requiredTests": [
+        "claim inspector permits only a bounded network prefix and reports total fee",
+        "claim inspector audits total existing fee even for an unchanged original message",
+        "claim inspector rejects malformed duplicate trailing and unsupported budgets",
+        "claim inspector retains exact business fields and priority rounding cap"
+      ]
+    },
+    {
+      "path": "tests/wallet-claim-compute-budget.test.mjs",
+      "requiredTests": [
+        "bounded Phantom compute prefix and actual wallet message survive authority cosigning",
+        "canonical exact approval keeps existing expiry behavior without a new fee RPC",
+        "original reviewed compute price is also audited and funded from the actual message",
+        "signed business amount, recipient, payer, order, data and privileges remain exact",
+        "excess, duplicate, unknown, nonleading and malformed budgets are rejected",
+        "claim program, mint, recipient, signer identities and writable privileges stay bound",
+        "signature must cover actual accepted message, with no nonwallet signature supplied",
+        "oversized packet is rejected before any authority signature",
+        "actual quoted priority fee plus extra rent and protected rent floor are checked",
+        "priority-only extra rent is freshly checked and unavailable rent fails closed",
+        "paired submit protects missing wallet ATA rent before authority signing, but X keeper rent is separate",
+        "priority ATA allocation derives legacy165 and extension-free Token2022 ImmutableOwner170, rejecting unsupported context",
+        "unknown or unsafe actual fee, balance, rent and extra debit fail closed",
+        "mutating a verified priority message or using an unverified transaction cannot bypass the fee gate"
+      ]
+    },
+    {
+      "path": "tests/mobile-claim-handoff.test.mjs",
+      "requiredTests": [
+        "a claim with wallet destination survives the mobile handoff and returns a verifiable wallet signature",
+        "a claim with vault destination survives the mobile handoff and returns a verifiable wallet signature",
+        "a claim with unavailable destination survives the mobile handoff and returns a verifiable wallet signature",
+        "a claim with wallet destination and Phantom fee prefix survives the mobile handoff and returns a verifiable wallet signature",
+        "a claim with vault destination and Phantom fee prefix survives the mobile handoff and returns a verifiable wallet signature",
+        "a claim with unavailable destination and Phantom fee prefix survives the mobile handoff and returns a verifiable wallet signature",
+        "claim symbols use bounded exact-mint metadata without changing the transaction message or inventing placeholders"
       ]
     }
   ]

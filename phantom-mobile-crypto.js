@@ -2,7 +2,7 @@ import { APP_NET } from './src/features/shared/app-network.js';
 import bs58 from 'bs58';
 import nacl from 'tweetnacl';
 import { Transaction, VersionedTransaction } from '@solana/web3.js';
-import {inspectLaunchWalletMessage} from './launch-wallet-message.js';
+import {inspectLaunchWalletMessage,inspectClaimWalletMessage} from './launch-wallet-message.js';
 
 const COMPUTE_BUDGET_PROGRAM = 'ComputeBudget111111111111111111111111111111';
 const MAX_COMPUTE_UNITS = 1_400_000n;
@@ -147,8 +147,8 @@ export function verifyPhantomLaunchSignatures(original,signed,publicKey,context)
   return signed;
 }
 
-// Claims return only the fee payer's signature. The payout API checks the exact
-// instructions again before adding its authority signature and broadcasting.
+// Claims return only the fee payer's signature. The payout API checks the payout
+// and bounded network fee again before authority signing and broadcasting.
 export function verifyPhantomClaimSignatures(original,signed,publicKey){
   const fail=(code,message)=>{throw Object.assign(new Error(message+' Nothing was submitted.'),{code});};
   if(!(original instanceof Transaction)||!(signed instanceof Transaction))
@@ -157,8 +157,9 @@ export function verifyPhantomClaimSignatures(original,signed,publicKey){
     fail('fee-payer-changed','Phantom changed the reviewed claim fee payer.');
   if(original.recentBlockhash!==signed.recentBlockhash)
     fail('blockhash-changed','Phantom changed the reviewed claim blockhash.');
-  if(!sameBytes(original.serializeMessage(),signed.serializeMessage()))
-    fail('instructions-changed','Phantom changed the reviewed claim instructions.');
+  const inspection=inspectClaimWalletMessage(original.serializeMessage(),signed.serializeMessage());
+  if(!inspection.ok)throw Object.assign(new Error('Phantom changed the reviewed claim instructions. Nothing was submitted.'),
+    {code:inspection.code,claimMessageInspection:inspection});
   const signature=signed.signatures.find(entry=>entry.publicKey.toBase58()===publicKey)?.signature;
   if(!signature)fail('wallet-signature-missing','Phantom did not sign the claim with the connected wallet.');
   if(!nacl.sign.detached.verify(signed.serializeMessage(),signature,bs58.decode(publicKey)))
