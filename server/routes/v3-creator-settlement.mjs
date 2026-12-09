@@ -15,6 +15,7 @@ import { recordedV3AllocationPlan } from '../v3-allocation-plan.mjs';
 import { allowedAuthOrigin } from '../x-auth.mjs';
 import { v3ReferralUpline } from '../v3-referral-entitlement.mjs';
 import { signTransaction } from '../transaction-signing.mjs';
+import {qaAncillaryBudget,assertQaAncillaryScope,quoteQaAncillaryMaximum,qaAncillaryRentBound,reserveQaAncillaryAttempt,assertQaAncillaryHeld,bindQaAncillarySigned,reconcileQaAncillaryAttempt,guardQaAncillaryConnection} from '../community-qa-ancillary-budget.mjs';
 
 export function createV3CreatorSettlementRoutes({ body, store, solanaCluster, solanaRpcUrl,
   v3AuthorityKeypair, requireAuthorized = () => false, respond, env = process.env,
@@ -57,9 +58,11 @@ export function createV3CreatorSettlementRoutes({ body, store, solanaCluster, so
     if (!programId || !/^[a-f0-9]{64}$/i.test(approvedHash)||!programAllowed(solanaCluster,programId,approvedHash)) {
       return json(res, 503, { error:'The reviewed V3 program is not configured for this network.' });
     }
-    let authority;
-    try { authority = v3AuthorityKeypair(); } catch {}
     const state = await store.read();
+    const qa=qaAncillaryBudget(state,mint);
+    let authority;
+    try { authority = qa?{publicKey:new PublicKey(qa.configuration.authority)}:v3AuthorityKeypair(); } catch {}
+    if(qa)assertQaAncillaryScope(qa.configuration,{cluster:solanaCluster,mint,authority:String(authority.publicKey),programId,approvedHash});
     const collection = state.collections?.[collectionSignature];
     const launch = state.launches?.[mint];
     if (!authority || !launch?.onchainVerified || !financialRecordNetwork(launch,solanaCluster)
@@ -128,6 +131,7 @@ export function createV3CreatorSettlementRoutes({ body, store, solanaCluster, so
     if (prior?.settlementSignature) {
       const finalized = await loadSettlement({ ...proofInput, signature:prior.settlementSignature });
       if (matchingProof(finalized,prior.settlementSignature)) {
+        if(qa)await reconcileQaAncillaryAttempt({store,mint,signature:prior.settlementSignature,connection});
         const result = await store.update(current => {
           const row = current.v3Settlements?.[collectionSignature];
           if (row?.settlementSignature !== prior.settlementSignature) return null;
@@ -163,7 +167,10 @@ export function createV3CreatorSettlementRoutes({ body, store, solanaCluster, so
       : verifyTransaction({ signedTransaction:input.creatorSignedTransaction,
         instruction:settlement.instruction, authority:authority.publicKey,
         creator:launch.creatorWallet });
+    let qaReservation=null;
+    if(qa){const maximumRentLamports=await qaAncillaryRentBound({connection,kind:'settlement'}),maximumDebitLamports=await quoteQaAncillaryMaximum({connection,transaction,configuration:qa.configuration,kind:'settlement',maximumRentLamports});qaReservation=await reserveQaAncillaryAttempt({store,mint,kind:'settlement',transaction,maximumDebitLamports,sources:[collectionSignature]});if(!qaReservation)throw Error('Enrolled QA ancillary fence disappeared before settlement.');await assertQaAncillaryHeld({store,mint,attemptId:qaReservation.attemptId,transaction});authority=v3AuthorityKeypair();if(!authority||String(authority.publicKey)!==qa.configuration.authority)throw Error('QA settlement authority differs from enrollment.');}
     await signTransaction(transaction, [authority], { mode: 'partial' });
+    if(qa)await bindQaAncillarySigned({store,mint,attemptId:qaReservation.attemptId,transaction});
     const settlementSignature = bs58.encode(transaction.signature);
     const locked = await store.update(current => {
       const row = current.collections?.[collectionSignature];
@@ -184,12 +191,13 @@ export function createV3CreatorSettlementRoutes({ body, store, solanaCluster, so
       return true;
     });
     if (!locked) return json(res, 409, { error:'V3 settlement state changed before submission.' });
-    const submitted = await submitTransaction({ connection, transaction, authority, automatic });
+    const submitted = await submitTransaction({ connection:guardQaAncillaryConnection({store,connection,mint,attemptId:qaReservation?.attemptId}), transaction, authority, automatic });
     if (submitted !== settlementSignature) throw new Error('Finalized V3 settlement signature changed.');
     const finalized = await loadSettlement({ ...proofInput, signature:submitted });
     if (!matchingProof(finalized,submitted)) {
       throw new Error('Finalized V3 category settlement proof is unavailable; reconcile before retrying.');
     }
+    if(qa)await reconcileQaAncillaryAttempt({store,mint,signature:submitted,connection});
     const result = await store.update(current => {
       const row = current.v3Settlements?.[collectionSignature];
       if (row?.settlementSignature !== submitted) return null;

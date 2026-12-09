@@ -1,4 +1,5 @@
 import bs58 from 'bs58';
+import {assertQaAncillaryActor} from '../community-qa-ancillary-budget.mjs';
 import { Connection, PublicKey } from '@solana/web3.js';
 import { verifyMintFeeLedgerAccount, verifyMintFeeRouterAccount } from '../../fee-router.js';
 import { createAutomaticRewardChain, rewardAddresses } from '../automatic-reward-chain.mjs';
@@ -50,6 +51,7 @@ export function createRewardFundingRoutes({ store, automaticRewardStore, solanaC
     const readiness = await mintRouterReadiness({ creatorSigned:true });
     if (!readiness.ready) return json(res, 503, { error:'Creator-signed mint-router settlement is unavailable.', reasons:readiness.reasons });
     const config = feeRouterConfig();
+    await assertQaAncillaryActor({store,mint,actor:'legacy-reward-funding'});
     const authority = routerAuthorityKeypair();
     if (!config?.programId || !authority || authority.publicKey.toBase58() !== process.env.FUNDED_REWARD_AUTHORITY)
       return json(res, 503, { error:'Reward vault authority does not match the configured router signer.' });

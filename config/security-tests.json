@@ -1330,6 +1330,7 @@
         "scoped production-store guard rejects other coins and any original-attempt replacement or deletion atomically",
         "spent sources and pre-existing signatures cannot be relabelled accepted-send crash evidence",
         "unsigned budget guards stop changed messages, excessive fees, excess simulation debits and reserve breaches before signer access",
+        "sealed unsigned economics use the actual confirmed blockhash with context fence instead of replacing its lifetime in simulation",
         "recovery environment contains RPC/database context but no authority or independent price signer credentials",
         "an original finalized proof alone never establishes an accepted-send child crash",
         "the actual child timeout stage invokes production recovery before direct proof and refuses any replacement work",
@@ -1339,6 +1340,7 @@
         "buyback timeout waits for in-flight accepted-boundary persistence before final report settlement",
         "buyback controller observes a real SIGKILL only after its accepted boundary is durably saved",
         "production candidate IPC approval is returned only after the actual unsigned proposal is durably saved",
+        "lifetime seal precedes signer access and full signed-original fsync precedes physical transport in actual IPC subprocess",
         "child journal admission preserves signing deadline and original-wire guards without repeating production chain proofs"
       ]
     },
@@ -1750,7 +1752,9 @@
         "actual production route stops unsigned review before independent price or authority signing",
         "AMM SDK independently selects protocol and buyback fee recipients so unchanged budgets need actual-message review",
         "changed production candidate preserves custody, original source caps and deadline until exact IPC hash approval",
-        "expired original watchdog refuses approved production hash without signing or extending its lifetime"
+        "expired original watchdog refuses approved production hash without signing or extending its lifetime",
+        "fresh signing lifetime flag requires an explicit matching root approval instead of silently replacing the message",
+        "durable lifetime and signed-original acknowledgements cannot be replaced by an unmatched hash"
       ]
     },
     {
@@ -1763,10 +1767,47 @@
       ]
     },
     {
+      "path": "tests/buyback-signing-lifetime.test.mjs",
+      "requiredTests": [
+        "near-expiry confirmed blockhash is rejected by remaining block height before any authority signing",
+        "one fresh confirmed lifetime requires explicit template-review policy and no existing signature",
+        "confirmed lifetime context fence rejects a stale backend or invalid blockhash",
+        "already-signed exact buyback is cryptographically verified and never authority-signed again before original transport"
+      ]
+    },
+    {
       "path": "tests/devnet-reward-container-recovery.test.mjs",
       "requiredTests": [
         "isolated recovery audit validates signed original, preserves source and reconstructs only a new clone",
         "scale harness rejects above the unchanged admission cap before creating output"
+      ]
+    },
+    {
+      "path": "tests/community-qa-ancillary-budget.test.mjs",
+      "requiredTests": [
+        "absent enrollment is a no-op without RPC or mutation; corrupt present config fails closed",
+        "immutable root-only registration requires unused Devnet mint and wallet and no prior financial rows",
+        "three permanent collection original slots include failed unsigned and uncertain attempts; fourth concurrent reservation rejects",
+        "settlement and buyback caps accumulate every original across rounds and unknown signed attempts retain reservations",
+        "aggregate reserves its full overhead against each participating source and cannot reset individual rounds",
+        "pre-sign and pre-send fence bind the exact immutable message and original signed bytes",
+        "exact finalized original receipt reconciles actual debit while status-only or changed message stays fully charged",
+        "actual unsigned quote uses fixed worst-case rent plus exact fee and rejects simulation overrun or payer credit",
+        "immutable enrolled actor policy denies every extra funding claim conversion or agency actor before execution",
+        "actual raw transport re-reads signed reservation and refuses a disappeared fence before physical send",
+        "fixed current rent recipe reserves all possible persistent creations and stays below unchanged5m; unknown footprint rejects",
+        "curve buyback worst-case rent includes authority-funded user volume accumulator before the5m admission cap",
+        "selected authority quote preserves protected3SOL plus all future50m delivery and30m ancillary capacity",
+        "authority transport rechecks reservation after awaited balance floor read before physical send"
+      ]
+    },
+    {
+      "path": "tests/community-qa-ancillary-integration.test.mjs",
+      "requiredTests": [
+        "normal collector fourth QA original rejects before keeper secret getter signing or physical send",
+        "normal category funding route denies enrolled creator funding before authority getter",
+        "actual settlement cumulative cap rejects a new original before authority key or submit",
+        "actual selected onchain-policy buyback and agency actors reject before any per-mint signer access"
       ]
     }
   ]

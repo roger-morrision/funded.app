@@ -1,0 +1,230 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-09T12:04:56.801Z",
+  "scope": "Fresh read-only genuine Devnet eligibility-mint raw holder census; no financial actions",
+  "status": "complete-snapshot-proves-current-cohort-below-1000",
+  "freshEvidence": {
+    "path": "tmp/devnet-holder-census-current-app-20261209.json",
+    "sha256": "9e317343d6f320098b57fef214ddf8faf3967332fe94ff46817e02f2399b9a48",
+    "scope": "genuine-Devnet-holder-complete-largest-read-only-census",
+    "eligibilityMint": "BkLnJSsxPGhmbuXhKwtqhQ1C9Chwcp3Abe6hanRgWjuB",
+    "build": "03230fac7300c181da7a36269f6ac427d2461113",
+    "networkWrites": 0,
+    "signingCalls": 0,
+    "status": "verified-complete-raw-holder-snapshot",
+    "observedAt": "2026-12-09T12:01:32.937Z",
+    "genesisHash": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+    "slot": 531176688,
+    "tokenProgram": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "rpcMethods": {
+      "getGenesisHash": 1,
+      "getAccountInfo": 1,
+      "getTokenLargestAccounts": 1,
+      "getMultipleAccounts": 1
+    },
+    "counts": {
+      "returnedTokenAccounts": 17,
+      "nonzeroTokenAccounts": 12,
+      "listedNonzeroTokenAccounts": 12,
+      "rawDistinctNonzeroOwners": 12,
+      "listedDistinctNonzeroOwners": 12,
+      "canonicalNonzeroAtaAccounts": 12
+    },
+    "supply": {
+      "mintUnits": "999987521642927",
+      "baseAccountUnits": "999987521642927",
+      "accountWithheldUnits": "0",
+      "mintWithheldUnits": "0",
+      "exactCoverageVerified": true,
+      "mintAndOwnersSameBank": true
+    },
+    "rawOwnerUpperBound": 12,
+    "thousandEligibleHoldersImpossibleAtThisSnapshot": true,
+    "ownerRows": [
+      {
+        "owner": "2actLkm7XNzh9d5cEt4VqkbA8Hgmdj6sfsMM8KexKZrP",
+        "baseUnits": "178290150559353",
+        "offCurve": false
+      },
+      {
+        "owner": "2g3UKQwFvdKeHcPTzZLWc8tVXKD1ejh4PLs9Kghgpzjj",
+        "baseUnits": "38047",
+        "offCurve": false
+      },
+      {
+        "owner": "2HwjRn8f8Lq8Bq2ZMWcxkHG1zxCNf3EBPh44nB35xC6x",
+        "baseUnits": "37918",
+        "offCurve": false
+      },
+      {
+        "owner": "3xp4upujxb9EYJKJh27xs27Nzp1p58788pA2QUEbH5mi",
+        "baseUnits": "800502",
+        "offCurve": false
+      },
+      {
+        "owner": "47W7HSNkRYeTax4FeeVeDnFK747BCzhtFzeBSz9zgyhc",
+        "baseUnits": "2559106",
+        "offCurve": false
+      },
+      {
+        "owner": "4E3f4TENEH5mvFpT6vAhXHiTEkJGgU9k7b7fZYhthx7C",
+        "baseUnits": "3769",
+        "offCurve": false
+      },
+      {
+        "owner": "4LjUyGdY5UfeuqxKN2ELgxiY5AsxfFVpMh4QdF4xNRfM",
+        "baseUnits": "30057",
+        "offCurve": false
+      },
+      {
+        "owner": "4yRRW1ikd1JaSzZFCngnx2ChuUHu1FRdRCTS6m5NN42v",
+        "baseUnits": "18965615",
+        "offCurve": false
+      },
+      {
+        "owner": "5dskz53jRK2aiMWhm9ZxM8B1K1GTVw9X6gFAKB9gcU1Y",
+        "baseUnits": "328130956722691",
+        "offCurve": true
+      },
+      {
+        "owner": "7ngaVZdeipr6uZy2inh267PjZLLYFuAfsPoTRZixjJMk",
+        "baseUnits": "165520822779167",
+        "offCurve": false
+      },
+      {
+        "owner": "BgWBgNSFTQDreBwTHrWdmjNkkiZfA9QgDHrWwnZvJFWz",
+        "baseUnits": "29999977442717",
+        "offCurve": false
+      },
+      {
+        "owner": "Gv3uSJu2Ki7eqC6V4H1Fc31MMXLih6TJR19a5sydPfr7",
+        "baseUnits": "298045591703985",
+        "offCurve": false
+      }
+    ],
+    "ownerRowsSha256": "43617ea92010d027ada06a2a0b907b2814b77d788078e7daf69eebc29f9d59d7",
+    "exclusions": {
+      "offCurveOwners": 1,
+      "runtimeOperatorExclusions": "unmeasured; upper bound includes every owner"
+    },
+    "unmeasured": [
+      "Current USD price and actual policy eligibility",
+      "Complete finalized holding history",
+      "Funding/fees/ATA budget"
+    ],
+    "qualification": "At most 20 addresses discovered; full exact same-bank supply coverage is mandatory before a total or upper bound is certified. No whole account data persisted.",
+    "transport": {
+      "kind": "existing-pinned-SSH-current-Devnet-app-RPC",
+      "container": "funded-vip-devnet-app-1",
+      "id": "0278c158027beadf26cef11b99d05d314bd92518dd0f6a095a715b3fda250dcd",
+      "image": "sha256:4fc9cc34436387cfef7a2d90b61769fa359949a7c0b6b3cb6fd5229d6dfec494",
+      "remoteFilesWritten": 0
+    }
+  },
+  "genuineEligibilityProvenance": {
+    "path": "tmp/community-holder-credit-ledger-20261209.json",
+    "sha256": "e1cb807aad348d3850a324fc877407f52e2c4fcc4fb5da48d5b11c52beb654aa",
+    "sourceCheckedAt": "2026-12-09T02:13:43.191Z",
+    "programId": "9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf",
+    "approvedHash": "1210b68e76dc6c4fdf27918ac34439613a72a66ab2c6d14ed11c6351fcd9eddf",
+    "mint": "BkLnJSsxPGhmbuXhKwtqhQ1C9Chwcp3Abe6hanRgWjuB",
+    "launch": [
+      {
+        "mint": "BkLnJSsxPGhmbuXhKwtqhQ1C9Chwcp3Abe6hanRgWjuB",
+        "cluster": "devnet",
+        "onchainVerified": true,
+        "creatorWallet": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+        "genesisHash": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG"
+      }
+    ],
+    "historicalHolderPolicy": {
+      "policy": "usd-qa-hourly-v1",
+      "quoteSource": "finalized-PumpSwap-reserves-plus-SOL-USD",
+      "quoteObservedAt": "2026-12-08T13:02:14.917Z",
+      "tokenPriceUsd": 2.4175790256645723e-7,
+      "solUsd": 59.9,
+      "minimumTokenUnits": "41363694398",
+      "minimumHolderUsd": 0.01,
+      "minimumPoolUsd": 0.001,
+      "eligibleCount": 5,
+      "minimumPoolLamports": "16695"
+    },
+    "qualification": "Retained real paid holder policy/launch identifies the genuine mint. Historical price and five-recipient manifest were not reused as current eligibility."
+  },
+  "excludedFinancialProbeNamespaces": [
+    {
+      "asset": "SOL",
+      "namespaceMint": "BLzDqFs1EGsYXfcCMzoXZVZjps7ShWrosNZUxzv7s9HN",
+      "path": "tmp/reward-worker-default-bitmap-479d3d82-SOL-live-result.json",
+      "sha256": "a680179e2003dad658eeda65fcb3620cbb97c2e3c3cd57b07f680142c6fa09a7",
+      "qualification": "Generated isolated reward-vault namespace from reward-worker-probe.mjs; not a genuine holder eligibility mint."
+    },
+    {
+      "asset": "USDC",
+      "namespaceMint": "2Aot6z5Gbe8GBqXZ4RzEeg9vSPDxYABn7AykKEjaoQDj",
+      "path": "tmp/reward-worker-default-bitmap-479d3d82-USDC-live-result.json",
+      "sha256": "e795f82c9e1046cd88a22a984519e5c6054db5e2e4fa578c641aaf4fe020e188",
+      "qualification": "Generated isolated reward-vault namespace from reward-worker-probe.mjs; not a genuine holder eligibility mint."
+    }
+  ],
+  "conclusion": {
+    "rawCurrentNonzeroOwnerUpperBound": 12,
+    "currentOnCurveNonzeroOwnerUpperBound": 11,
+    "canSupplyCurrent1000HolderCohort": false,
+    "appliesOnlyToMint": "BkLnJSsxPGhmbuXhKwtqhQ1C9Chwcp3Abe6hanRgWjuB",
+    "appliesAtSlot": 531176688,
+    "qualification": "Supply conservation in the same bank proves completeness. Raw owner count includes all operators/protocol owners. This does not assess historical closed-period eligibility or claim a current USD-qualified count."
+  },
+  "method": {
+    "discovery": "At most 20 token-largest addresses; discovery alone is not a census",
+    "snapshot": "One contextual batch reads the actual mint and discovered token accounts atomically",
+    "coverage": "Exact base plus supported withheld amounts equals full mint supply; duplicate accounts are rejected",
+    "partialResultsNeverUsedAsUpperBound": true,
+    "knownExclusions": {
+      "offCurveOwners": 1,
+      "operatorExclusions": "unmeasured; conservative raw bound includes them"
+    },
+    "credentialHandling": "Existing current Devnet app RPC setting read internally; no RPC URLs, keys or whole account bytes output/persisted",
+    "remoteFilesWritten": 0
+  },
+  "earlierAttempts": {
+    "localFullScan": {
+      "status": "unsupported",
+      "rpcErrorCode": -32010,
+      "reason": "Token-2022 excluded from account secondary indexes"
+    },
+    "localLargest": {
+      "status": "rate-limited",
+      "httpStatus": 429
+    },
+    "knownSet": {
+      "path": "tmp/devnet-holder-census-final-20261209.json",
+      "sha256": "d941964e91580f8353a653e3d01ac97f8b15d90ebd4682141f2b44605f0792ba",
+      "status": "incomplete and never certified",
+      "missingRawUnits": "22435014",
+      "qualification": "Retained to show why five listed owners were not incorrectly treated as the complete census."
+    }
+  },
+  "remainingLive1000Requirements": [
+    "A genuine selected eligibility mint/cohort with 1000 eligible distinct holders and authentic finalized history/public recipient manifest; this checked mint has at most 12 current nonzero owners",
+    "Fresh current frozen policy/price and time-weighted eligibility checks for the selected cohort",
+    "Exact real funding, payout fees and recipient ATA budget within approved caps/reserve; no synthetic holders or silent cap expansion"
+  ],
+  "financialActions": {
+    "networkWrites": 0,
+    "financialSigningCalls": 0,
+    "holderCreation": 0,
+    "funding": 0,
+    "capChanges": 0
+  },
+  "helpers": [
+    {
+      "path": "tmp/devnet-holder-census-remote-readonly-20261209.mjs",
+      "sha256": "d8c7720ca3cb4c54d27c576b65689acee0c2dc53d0230e0e48bfcb03dfe387e2"
+    },
+    {
+      "path": "tmp/devnet-holder-census-remote-readonly-20261209.py",
+      "sha256": "bda24e2686badebd645e03948bdd1a05a589e455b9cd8eb89eda34c6047e5647"
+    }
+  ]
+}

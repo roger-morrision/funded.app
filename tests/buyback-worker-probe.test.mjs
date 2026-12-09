@@ -66,6 +66,13 @@ test('unsigned budget guards stop changed messages, excessive fees, excess simul
  fee=10000;const changed=VersionedTransaction.deserialize(f.tx.serialize());changed.message.compiledInstructions[0].data[0]^=1;
  await assert.rejects(checkBuybackUnsigned(connection,f.spec,changed));assert.equal(calls,before);
 });
+test('sealed unsigned economics use the actual confirmed blockhash with context fence instead of replacing its lifetime in simulation',async()=>{
+ const f=fixture(),lifetime={blockhash:f.tx.message.recentBlockhash,lastValidBlockHeight:250,minContextSlot:100,commitment:'confirmed'};let feeSlot=101,simulationCalls=0;
+ const connection={getBalance:async(_key,config)=>{assert.deepEqual(config,{commitment:'confirmed',minContextSlot:100});return 3100000000;},
+  getFeeForMessage:async(_message,commitment)=>{assert.equal(commitment,'confirmed');return{context:{slot:feeSlot},value:10000};},
+  simulateTransaction:async(_tx,config)=>{simulationCalls++;assert.equal(config.replaceRecentBlockhash,false);assert.equal(config.minContextSlot,100);return{context:{slot:101},value:{err:null,accounts:[{lamports:3099000000}]}};}};
+ assert.equal((await checkBuybackUnsigned(connection,f.spec,f.tx,{lifetime})).feeLamports,'10000');feeSlot=99;await assert.rejects(checkBuybackUnsigned(connection,f.spec,f.tx,{lifetime}),/behind/);assert.equal(simulationCalls,1);
+});
 
 test('recovery environment contains RPC/database context but no authority or independent price signer credentials',()=>{
  const env=recoveryBuybackEnvironment({SOLANA_CLUSTER:'devnet',SOLANA_RPC_URL_FILE:'rpc-path',DATABASE_URL_FILE:'db-path',FUNDED_V3_AUTHORITY_KEYPAIR:'private',
@@ -130,6 +137,15 @@ test('production candidate IPC approval is returned only after the actual unsign
  const child=fork(file,[],{stdio:['ignore','ignore','pipe','ipc']});t.after(()=>{if(child.exitCode===null&&!child.killed)child.kill('SIGKILL');});
  const result=await observeBuybackProbeChild(child,{mode:'crash',timeout:3000,onCandidate:async event=>{const f=await open(saved,'wx');try{await f.writeFile(JSON.stringify(event));await f.sync();}finally{await f.close();}return{candidateDigest:event.candidateDigest,messageHash:event.candidate.messageHash};}});
  assert.equal(result.exitCode,0);assert.equal(result.messages.at(-1).approved,true);assert.equal(JSON.parse(await readFile(saved,'utf8')).candidateDigest,'exact-digest');assert.equal(result.killedChild,false);
+});
+test('lifetime seal precedes signer access and full signed-original fsync precedes physical transport in actual IPC subprocess',async t=>{
+ const base=await mkdtemp(join(tmpdir(),'buyback-seals-'));t.after(()=>rm(base,{recursive:true,force:true}));const file=join(base,'child.mjs'),order=[];
+ await writeFile(file,"let sign=0,send=0;process.on('message',m=>{if(m.type==='ack-signing-lifetime-seal'){sign++;process.send({type:'signed-original-before-transport',digest:'wire',record:{signedTransaction:'original-wire',signature:'original-signature',sign,send}});}if(m.type==='ack-signed-original'){send++;process.send({type:'completed',sign,send});process.disconnect();}});process.send({type:'signing-lifetime-sealed',digest:'lifetime',record:{messageHash:'exact-message',sign,send}});");
+ const child=fork(file,[],{stdio:['ignore','ignore','pipe','ipc']});t.after(()=>{if(child.exitCode===null&&!child.killed)child.kill('SIGKILL');});
+ const persist=async(name,message)=>{const f=await open(join(base,name),'wx');try{await f.writeFile(JSON.stringify(message.record));await f.sync();}finally{await f.close();}order.push(name);};
+ const result=await observeBuybackProbeChild(child,{mode:'crash',timeout:3000,onLifetimeSeal:async m=>{assert.equal(m.record.sign,0);assert.equal(m.record.send,0);await persist('lifetime.json',m);},
+  onSignedOriginal:async m=>{assert.equal(m.record.sign,1);assert.equal(m.record.send,0);assert.equal(JSON.parse(await readFile(join(base,'lifetime.json'),'utf8')).messageHash,'exact-message');await persist('original.json',m);}});
+ assert.deepEqual(order,['lifetime.json','original.json']);assert.equal(result.messages.at(-1).send,1);assert.equal(JSON.parse(await readFile(join(base,'original.json'),'utf8')).signedTransaction,'original-wire');
 });
 
 test('the actual child timeout stage invokes production recovery before direct proof and refuses any replacement work',async()=>{

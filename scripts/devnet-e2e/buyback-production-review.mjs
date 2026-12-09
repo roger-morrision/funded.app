@@ -1,10 +1,15 @@
 import assert from 'node:assert/strict';
+import {VersionedTransaction} from '@solana/web3.js';
 import {buybackHash,requireBuybackProbe,messageTemplateHash} from './buyback-worker-acceptance.mjs';
 export const productionCandidateBytes=candidate=>Buffer.from(JSON.stringify(candidate,null,2)+'\n');
 export function requireProductionSpec(initial,proposed){
  requireBuybackProbe(initial);requireBuybackProbe(proposed);
  const changing=new Set(['messageTemplateHash','unsignedTransactionBase64','quote','preflight']);
+ if(initial.lifetimePolicy==='one-confirmed-after-template-review')changing.add('signingLifetime');
  for(const key of new Set([...Object.keys(initial),...Object.keys(proposed)]))if(!changing.has(key))assert.deepEqual(proposed[key],initial[key],`Production candidate changed immutable ${key}.`);
+ if(proposed.signingLifetime){const lifetime=proposed.signingLifetime;assert.equal(initial.lifetimePolicy,'one-confirmed-after-template-review');
+  assert(lifetime.commitment==='confirmed'&&Number.isSafeInteger(lifetime.minContextSlot)&&lifetime.minContextSlot>=0&&Number.isSafeInteger(lifetime.lastValidBlockHeight)&&lifetime.lastValidBlockHeight>0);
+  assert.equal(VersionedTransaction.deserialize(Buffer.from(proposed.unsignedTransactionBase64,'base64')).message.recentBlockhash,lifetime.blockhash);}
  assert(BigInt(proposed.quote.maxTotalDebit)<=BigInt(initial.quote.maxTotalDebit),'Production review cannot increase the original source spend.');return proposed;
 }
 export function productionCandidate({initial,initialPlanDigest,transaction,quoted,built,source,mint,orderKey,round,buybackId}){
@@ -22,8 +27,17 @@ export function waitForProductionApproval(ipc,candidate,{deadlineAt,now=Date.now
  return new Promise((resolve,reject)=>{let timer;
   const finish=(error,value)=>{clearTimeout(timer);ipc.off('message',receive);error?reject(error):resolve(value);};
   const receive=message=>{if(message?.type!=='approve-production-candidate')return;
-   try{assert.equal(message.candidateDigest,digest,'Production candidate approval hash differs.');assert.equal(message.messageHash,candidate.messageHash);assert(now()<Date.parse(deadlineAt)-30000,'Original QA signing deadline expired during review.');finish(null,candidate.spec);}catch(error){finish(error);}};
+   try{assert.equal(message.candidateDigest,digest,'Production candidate approval hash differs.');assert.equal(message.messageHash,candidate.messageHash);
+    if(candidate.spec.lifetimePolicy==='one-confirmed-after-template-review')assert.equal(message.allowFreshSigningLifetime,true,'Explicit one-fresh-lifetime root approval is required.');
+    assert(now()<Date.parse(deadlineAt)-30000,'Original QA signing deadline expired during review.');finish(null,candidate.spec);}catch(error){finish(error);}};
   ipc.on('message',receive);timer=setTimeout(()=>finish(Error('Exact production candidate approval timed out; no signing authorized.')),Math.min(remaining,maxWaitMs));
   ipc.send({type:'production-unsigned-candidate',candidateDigest:digest,candidate});
+ });
+}
+export function awaitDurableBuybackAck(ipc,record,{type,ackType,deadlineAt,maxWaitMs=5000}={}){
+ const digest=buybackHash(productionCandidateBytes(record)),remaining=Date.parse(deadlineAt)-Date.now()-30000;assert(remaining>0,'Original signing window expired before durable seal.');
+ return new Promise((resolve,reject)=>{let timer;const done=error=>{clearTimeout(timer);ipc.off('message',receive);error?reject(error):resolve(digest);};
+  const receive=message=>{if(message?.type!==ackType)return;try{assert.equal(message.digest,digest);done();}catch(error){done(error);}};
+  ipc.on('message',receive);timer=setTimeout(()=>done(Error('Durable buyback seal acknowledgement timed out.')),Math.min(maxWaitMs,remaining));ipc.send({type,digest,record});
  });
 }

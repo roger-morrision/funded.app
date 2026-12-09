@@ -23,6 +23,10 @@ import {buybackExecutionPolicy,buybackAgeEligible,remainingBuybackDailyBudget} f
 import {expiredTransactionAbsent} from '../expired-transaction-recovery.mjs';
 import {estimateBuybackComputeBudget} from '../buyback-compute-budget.mjs';
 import { signTransaction } from '../transaction-signing.mjs';
+import {verifyBuybackLifetime} from '../buyback-signing-lifetime.mjs';
+import {getMint,getAccountLenForMint} from '@solana/spl-token';
+import {isCurveBuy} from '../v3-buyback-curve.mjs';
+import {qaAncillaryBudget,assertQaAncillaryScope,quoteQaAncillaryMaximum,qaAncillaryRentBound,reserveQaAncillaryAttempt,assertQaAncillaryHeld,bindQaAncillarySigned,reconcileQaAncillaryAttempt,guardQaAncillaryConnection} from '../community-qa-ancillary-budget.mjs';
 
 const SIGNATURE=/^[1-9A-HJ-NP-Za-km-z]{64,88}$/;
 
@@ -69,10 +73,12 @@ export function createV3BuybackRoutes({ body, store, solanaCluster,
     const executionPolicy=buybackExecutionPolicy(env);
     if(!programId||!/^[a-f0-9]{64}$/i.test(hash)||!lookupAddress)
       return json(res,503,{error:'Approved V3 program and buyback lookup table are required.'});
+    const state=await store.read(),qa=qaAncillaryBudget(state,mint);
+    if(qa&&unindexed)throw Error('Enrolled QA mint denies unbudgeted onchain-policy buybacks without an enrolled collection source.');
     let authority;
-    try{authority=v3AuthorityKeypair();}
+    try{authority=qa?{publicKey:new PublicKey(qa.configuration.authority)}:v3AuthorityKeypair();}
     catch{return json(res,503,{error:'V3 authority signer is unavailable.'});}
-    const state=await store.read();
+    if(qa)assertQaAncillaryScope(qa.configuration,{cluster:solanaCluster,mint,authority:String(authority.publicKey),programId,approvedHash:hash});
     const connection=connectionFactory(solanaRpcUrl);
     let creator, initialAuthority, split=null, remaining, settlementSignature=null,sourceBudgets=null;
     if(!aggregate&&activeAggregateOrder(state,mint))
@@ -200,6 +206,7 @@ export function createV3BuybackRoutes({ body, store, solanaCluster,
     if(saved?.signature){
       const proof=await proofFor(saved);
       if(proof){
+        if(qa)await reconcileQaAncillaryAttempt({store,mint,signature:saved.signature,connection});
         const finalized=await store.update(current=>{
           const row=current.v3BuybackOrders?.[next.key];
           if(row?.signature!==saved.signature) return null;
@@ -222,6 +229,7 @@ export function createV3BuybackRoutes({ body, store, solanaCluster,
         return json(res,409,{error:'The expired transaction has no observed signature or receipt; the same immutable buyback ID is queued for recovery.'});
       }
       if(outcome?.confirmationStatus==='finalized'&&outcome.err){
+        if(qa)await reconcileQaAncillaryAttempt({store,mint,signature:saved.signature,connection});
         const retried=await store.update(current=>{
           const row=current.v3BuybackOrders?.[next.key];
           if(row?.signature!==saved.signature)return null;
@@ -298,7 +306,8 @@ export function createV3BuybackRoutes({ body, store, solanaCluster,
       commitment:'finalized'});
     if(!lookup.value||!lookup.value.key.equals(new PublicKey(lookupAddress)))
       return json(res,503,{error:'The V3 buyback address lookup table is unavailable.'});
-    const latest=await connection.getLatestBlockhash('finalized');
+    const context=await connection.getLatestBlockhashAndContext('confirmed');
+    let latest={...context.value,minContextSlot:context.context.slot,commitment:'confirmed',obtainedAt:new Date().toISOString()};
     const setupInstructions=v3BuybackFeeSetup({pumpBuyInstruction:quoted.pumpBuyInstruction,authority:authority.publicKey,
       curveCreatorVaultRentLamports:quoted.curveCreatorVaultRentLamports||'0'});
     const transactionInput={
@@ -315,17 +324,27 @@ export function createV3BuybackRoutes({ body, store, solanaCluster,
     const expiresAt=new Date(Date.now()+60_000).toISOString();
     const signed=VersionedTransaction.deserialize(Buffer.from(preparedTransaction,'base64'));
     let reserveCheck;
-    try{reserveCheck=await verifyV3BuybackAuthorityReserve({connection,transaction:signed,authority:authority.publicKey,priceSigner:priceService.signer,setupCount:setupInstructions.length});}
+    try{reserveCheck=await verifyV3BuybackAuthorityReserve({connection,transaction:signed,authority:authority.publicKey,priceSigner:priceService.signer,setupCount:setupInstructions.length,feeCommitment:'confirmed',minContextSlot:latest.minContextSlot});}
     catch{return json(res,503,{error:'Verified buyback fees, setup rent and authority balance are unavailable.'});}
     if(!reserveCheck.ready)return json(res,409,{error:'Buyback setup and transaction fees would breach the protected 3 SOL authority reserve.'});
-    if(reviewUnsigned)await reviewUnsigned({transaction:signed,quoted,built,mint,source:collectionSignature,orderKey:next.key,round:next.round,buybackId:id.toString('hex')});
+    if(reviewUnsigned){const reviewed=await reviewUnsigned({transaction:signed,quoted,built,mint,source:collectionSignature,orderKey:next.key,round:next.round,buybackId:id.toString('hex'),lifetime:latest});
+      if(reviewed?.lifetime){if(reviewed.lifetime.blockhash!==signed.message.recentBlockhash)throw Error('Reviewed signing lifetime differs from its actual message.');latest=reviewed.lifetime;}
+    }
+    preparedTransaction=Buffer.from(signed.serialize()).toString('base64');
+    if(signed.message.recentBlockhash!==latest.blockhash)throw Error('Actual buyback message differs from its signing lifetime.');
+    await verifyBuybackLifetime(connection,latest,{minimumRemainingBlocks:40});
+    let qaReservation=null;
+    if(qa){const curve=isCurveBuy(quoted.pumpBuyInstruction),baseMint=quoted.pumpBuyInstruction.keys[curve?2:3].pubkey,baseAccountSize=getAccountLenForMint(await getMint(connection,baseMint,'finalized',quoted.baseTokenProgram)),maximumRentLamports=await qaAncillaryRentBound({connection,kind:'buyback',baseAccountSize,...(curve?{curveCreatorVaultRentLamports:quoted.curveCreatorVaultRentLamports||'0'}:{})}),maximumDebitLamports=await quoteQaAncillaryMaximum({connection,transaction:signed,configuration:qa.configuration,kind:'buyback',maximumRentLamports});qaReservation=await reserveQaAncillaryAttempt({store,mint,kind:'buyback',transaction:signed,maximumDebitLamports,sources:aggregate?sourceBudgets.map(s=>s.source):[collectionSignature]});if(!qaReservation)throw Error('Enrolled QA ancillary fence disappeared before buyback.');await assertQaAncillaryHeld({store,mint,attemptId:qaReservation.attemptId,transaction:signed});authority=v3AuthorityKeypair();if(!authority||String(authority.publicKey)!==qa.configuration.authority)throw Error('QA buyback authority differs from enrollment.');}
     await cosignBuyback({connection,transaction:signed,program:programId,service:priceService,request:requestPriceSignature});
+    await verifyBuybackLifetime(connection,latest,{minimumRemainingBlocks:20});
     await signTransaction(signed,[authority]);
+    if(qa)await bindQaAncillarySigned({store,mint,attemptId:qaReservation.attemptId,transaction:signed});
     const signature=bs58.encode(signed.signatures[0]);
     const row={status:'verification-pending',mint,collectionSignature,
       programId,approvedHash:hash.toLowerCase(),
       settlementSignature,sourceKind:aggregate?'aggregate-collections':unindexed?'onchain-policy':'collection',
       blockhash:latest.blockhash,lastValidBlockHeight:latest.lastValidBlockHeight,
+      blockhashCommitment:latest.commitment,blockhashContextSlot:latest.minContextSlot,blockhashObtainedAt:latest.obtainedAt,
       receiptAddress:built.receipt.toBase58(),
       ...(saved.expiredSignatures?{expiredSignatures:saved.expiredSignatures}:{}),
       ...(saved.failedSignatures?{failedSignatures:saved.failedSignatures}:{}),
@@ -365,10 +384,11 @@ export function createV3BuybackRoutes({ body, store, solanaCluster,
       return current.v3BuybackOrders[next.key]={...row,cycleId:saved.cycleId,round:next.round};
     });
     if(!prepared)return json(res,409,{error:'Another V3 buyback execution is active.'});
-    const submitted=await submit({connection,transaction:signed,authority});
+    const submitted=await submit({connection:guardQaAncillaryConnection({store,connection,mint,attemptId:qaReservation?.attemptId}),transaction:signed,authority,lifetime:latest});
     if(submitted!==signature) throw new Error('Submitted V3 buyback signature changed.');
     const proof=await proofFor(row);
     if(!proof)return json(res,503,{error:'Finalized V3 burn proof is unavailable; reconcile the recorded signature.'});
+    if(qa)await reconcileQaAncillaryAttempt({store,mint,signature,connection});
     const finalized=await store.update(current=>{
       const active=current.v3BuybackOrders?.[next.key];
       if(active?.signature!==signature)return null;

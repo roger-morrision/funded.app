@@ -1,5 +1,6 @@
 import {isDeepStrictEqual} from 'node:util';
 import bs58 from 'bs58';
+import {assertQaAncillaryActor} from '../community-qa-ancillary-budget.mjs';
 import {PublicKey,Transaction} from '@solana/web3.js';
 import {SharedRpcConnection as Connection} from '../rpc-connection.mjs';
 import {ensureMintAutomationV3} from '../mint-automation-v3.mjs';
@@ -62,6 +63,7 @@ export function createV3CategoryBatchRoutes({body,store,solanaCluster,solanaRpcU
       return json(res,400,{error:'A bounded list of valid collection signatures is required.'});
     const programId=String(env.FUNDED_V3_FEE_ROUTER_PROGRAM_ID||'').trim(),approvedHash=String(env.FUNDED_V3_PROGRAM_DATA_SHA256||'').trim();
     if(!programId||!/^[a-f0-9]{64}$/i.test(approvedHash))return json(res,503,{error:'The approved V3 Devnet program is not configured.'});
+    await assertQaAncillaryActor({store,mint,actor:'category-batch-funding'});
     let authority;try{authority=v3AuthorityKeypair();}catch{}
     let state=await store.read();
     const launch=state.launches?.[mint];

@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {EventEmitter} from 'node:events';import {readFile} from 'node:fs/promises';
 import {Keypair,PublicKey,TransactionInstruction,TransactionMessage,VersionedTransaction} from '@solana/web3.js';import {getFeeRecipient,getBuybackFeeRecipient} from '@pump-fun/pump-swap-sdk';
-import {productionCandidate,waitForProductionApproval,requireProductionSpec} from '../scripts/devnet-e2e/buyback-production-review.mjs';
+import {productionCandidate,waitForProductionApproval,requireProductionSpec,awaitDurableBuybackAck} from '../scripts/devnet-e2e/buyback-production-review.mjs';
 import {buybackHash,messageTemplateHash} from '../scripts/devnet-e2e/buyback-worker-acceptance.mjs';import {PROGRAM_ID,PROGRAM_DATA_SHA256} from '../scripts/devnet-e2e/config.mjs';
 const key=n=>Keypair.fromSeed(new Uint8Array(32).fill(n)).publicKey;
 function fixture(){const source='3cmdgKnkNTXaA8AuLD7SsqzBSF2mrRCZdnKziYw1YLu2UbeJPoj6fHgbKjCFfW9p5RerswSczJmRae8rXYLmu2nu',mint='Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6';
@@ -15,9 +15,9 @@ function candidateFixture(){const f=fixture();f.initial.buybackId=v3BuybackId([f
  source:f.initial.source,mint:f.initial.mint,orderKey:f.initial.orderKey,round:1,buybackId:f.initial.buybackId});return{...f,candidate};}
 test('actual production route stops unsigned review before independent price or authority signing',async()=>{
  const text=(await readFile(new URL('../server/routes/v3-buyback.mjs',import.meta.url),'utf8')).replaceAll('\r\n','\n'),start=text.indexOf('    if(!reserveCheck.ready)'),end=text.indexOf('\n    const signature=',start);
- const execute=new Function('reserveCheck','json','res','reviewUnsigned','connection','signed','programId','priceService','requestPriceSignature','authority','cosignBuyback','signTransaction','quoted','built','mint','collectionSignature','next','id','return(async()=>{'+text.slice(start,end)+'})();');
+ const execute=new Function('reserveCheck','json','res','reviewUnsigned','connection','signed','programId','priceService','requestPriceSignature','authority','cosignBuyback','signTransaction','quoted','built','mint','collectionSignature','next','id','latest','return(async()=>{'+text.slice(start,end)+'})();');
  let price=0,authority=0,review=0;
- await assert.rejects(execute({ready:true},()=>{}, {},async()=>{review++;throw Error('Exact actual-production root approval absent.');},{},{},PROGRAM_ID,{},()=>{},{},async()=>{price++;},async()=>{authority++;},{},{},'mint','source',{key:'source',round:1},Buffer.alloc(32)),/approval absent/);
+ await assert.rejects(execute({ready:true},()=>{}, {},async()=>{review++;throw Error('Exact actual-production root approval absent.');},{},{},PROGRAM_ID,{},()=>{},{},async()=>{price++;},async()=>{authority++;},{},{},'mint','source',{key:'source',round:1},Buffer.alloc(32),{}),/approval absent/);
  assert.deepEqual({price,authority,review},{price:0,authority:0,review:1});
 });
 test('AMM SDK independently selects protocol and buyback fee recipients so unchanged budgets need actual-message review',()=>{
@@ -39,4 +39,16 @@ test('expired original watchdog refuses approved production hash without signing
  const {initial,candidate}=candidateFixture(),ipc=new EventEmitter();let request,now=Date.now();ipc.send=row=>{request=row;};
  const pending=waitForProductionApproval(ipc,candidate,{deadlineAt:initial.deadlineAt,now:()=>now});now=Date.parse(initial.deadlineAt)-29000;
  ipc.emit('message',{type:'approve-production-candidate',candidateDigest:request.candidateDigest,messageHash:candidate.messageHash});await assert.rejects(pending,/deadline expired/);
+});
+test('fresh signing lifetime flag requires an explicit matching root approval instead of silently replacing the message',async()=>{
+ const {candidate}=candidateFixture();candidate.spec.lifetimePolicy='one-confirmed-after-template-review';const ipc=new EventEmitter();let request;ipc.send=row=>{request=row;};
+ const pending=waitForProductionApproval(ipc,candidate,{deadlineAt:candidate.spec.deadlineAt});ipc.emit('message',{type:'approve-production-candidate',candidateDigest:request.candidateDigest,messageHash:candidate.messageHash});
+ await assert.rejects(pending,/Explicit one-fresh-lifetime/);
+});
+test('durable lifetime and signed-original acknowledgements cannot be replaced by an unmatched hash',async()=>{
+ for(const [type,ackType]of [['signing-lifetime-sealed','ack-signing-lifetime-seal'],['signed-original-before-transport','ack-signed-original']]){
+  const ipc=new EventEmitter();let request;ipc.send=row=>{request=row;};let permitted=false;
+  const pending=awaitDurableBuybackAck(ipc,{wire:'exact-original'},{type,ackType,deadlineAt:new Date(Date.now()+120000).toISOString()}).then(()=>{permitted=true;});
+  assert.equal(permitted,false);assert.equal(request.type,type);ipc.emit('message',{type:ackType,digest:'wrong-original'});await assert.rejects(pending);assert.equal(permitted,false);
+ }
 });

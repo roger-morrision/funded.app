@@ -14,6 +14,7 @@ import { readServiceFees } from './service-fees.mjs';
 import {assertRpcNetwork} from '../solana-network.js';
 import { createRemoteSigner } from './remote-signer.mjs';
 import {recordedV3Collections} from './v3-settlement-status.mjs';
+import {qaAncillaryBudget,assertQaAncillaryScope,quoteQaAncillaryMaximum,reserveQaAncillaryAttempt,assertQaAncillaryHeld,bindQaAncillarySigned,reconcileQaAncillaryAttempt} from './community-qa-ancillary-budget.mjs';
 import { sendFinalizedSolPayout as sendFinalizedReferral, reconcileFinalizedSolPayout as reconcileFinalizedReferral, solToLamports } from './referral-sol-transfer.mjs';
 
 // One service per API instance. Inject RPC/signing dependencies for isolated tests.
@@ -115,12 +116,13 @@ export function createFeeRouterService({
     return { ...proof, amountSol: Number(amountSol), cluster: solanaCluster };
   }
   async function collectPumpCreatorFees({ requestedMint, onSigned }) {
-    const keeper = keeperKeypair();
+    const mintKey = new PublicKey(String(requestedMint || ''));
+    const qa=qaAncillaryBudget(await store.read(),String(mintKey));
+    let keeper = qa?{publicKey:new PublicKey(qa.configuration.keeper)}:keeperKeypair();
     if (!keeper || (env.SOLANA_KEEPER_CONFIGURED !== 'true' && !devnetTestMode))
       throw new Error('Keeper configuration is required.');
     const connection = new Connection(solanaRpcUrl, 'confirmed');
     await assertRpcNetwork(connection,solanaCluster);
-    const mintKey = new PublicKey(String(requestedMint || ''));
     const launch = await store.readLaunch(mintKey.toBase58());
     if (!launch?.onchainVerified || launch.cluster !== solanaCluster) throw new Error('A verified launch for this mint is required before collection.');
     if (launch.pumpFeeRoute?.scope !== 'per-mint-v3')
@@ -132,7 +134,7 @@ export function createFeeRouterService({
       throw new Error('V3 collection is not activated for this immutable launch policy.');
     }
     let v3Authority;
-    try { v3Authority = v3AuthorityKeypair(); } catch {}
+    try { v3Authority = qa?{publicKey:new PublicKey(qa.configuration.authority)}:v3AuthorityKeypair(); } catch {}
     if (!v3Authority || v3Authority.publicKey.toBase58() !== launch.pumpFeeRoute.initialAuthority
       || v3Authority.publicKey.equals(keeper.publicKey)) {
       throw new Error('A separate signer matching the V3 settlement authority is required before collection.');
@@ -168,11 +170,14 @@ export function createFeeRouterService({
     const transaction = new Transaction().add(...instructions);
     transaction.recentBlockhash = latest.blockhash; transaction.feePayer = keeper.publicKey;
     transaction.lastValidBlockHeight = latest.lastValidBlockHeight;
-    const signature = await sendAndConfirmTransaction(connection, transaction, [keeper], {onSigned:signed=>onSigned({
+    let reservation=null;
+    if(qa){assertQaAncillaryScope(qa.configuration,{cluster:solanaCluster,mint:String(mintKey),authority:String(v3Authority.publicKey),keeper:String(keeper.publicKey),programId:v3ProgramId,approvedHash:env.FUNDED_V3_PROGRAM_DATA_SHA256});const maximumDebitLamports=await quoteQaAncillaryMaximum({connection,transaction,configuration:qa.configuration,kind:'collection',maximumRentLamports:'0'});reservation=await reserveQaAncillaryAttempt({store,mint:String(mintKey),kind:'collection',transaction,maximumDebitLamports});if(!reservation)throw Error('Enrolled QA ancillary fence disappeared before collection.');await assertQaAncillaryHeld({store,mint:String(mintKey),attemptId:reservation.attemptId,transaction});keeper=keeperKeypair();if(!keeper||String(keeper.publicKey)!==qa.configuration.keeper)throw Error('QA collection keeper differs from enrollment.');}
+    const signature = await sendAndConfirmTransaction(connection, transaction, [keeper], {onSigned:async signed=>{if(qa)await bindQaAncillarySigned({store,mint:String(mintKey),attemptId:reservation.attemptId,transaction});await onSigned({
       ...signed,requestedMint:mintKey.toBase58(),mint:mintKey.toBase58(),scope:'per-mint-v3',
       router:router.address.toBase58(),programId:v3ProgramId,beforeLamports,cluster:solanaCluster,
       status:'verification-pending',attribution:'unverified',onchainVerified:false,
-    })});
+    });if(qa)await assertQaAncillaryHeld({store,mint:String(mintKey),attemptId:reservation.attemptId,transaction,requireSigned:true});}});
+    if(qa)await reconcileQaAncillaryAttempt({store,mint:String(mintKey),signature,connection});
     const afterLamports = await connection.getBalance(router.address, 'confirmed').catch(() => null);
     let proof = null;
     try { proof = await loadFinalizedV3PumpCollection({ connection, signature,cluster:solanaCluster,

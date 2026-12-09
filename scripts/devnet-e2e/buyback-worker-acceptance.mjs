@@ -36,7 +36,7 @@ export function requireBuybackProbe(spec){
  return spec;
 }
 export function buybackAttemptIdentity(row){
- return Object.fromEntries(['signature','signedTransaction','blockhash','lastValidBlockHeight','buybackId','programId','approvedHash','mint','collectionSignature','settlementSignature',
+ return Object.fromEntries(['signature','signedTransaction','blockhash','lastValidBlockHeight','blockhashCommitment','blockhashContextSlot','blockhashObtainedAt','buybackId','programId','approvedHash','mint','collectionSignature','settlementSignature',
   'receiptAddress','baseTokenProgram','priceSigner','spendableQuoteIn','minBaseAmountOut','maxTotalDebit','pumpProgram','pumpData','pumpKeys','round','cycleId','sourceKind','sourceBudgets','curveCreatorVaultRentLamports'].map(name=>[name,row[name]]));
 }
 export function requireBuybackWire(row,spec){

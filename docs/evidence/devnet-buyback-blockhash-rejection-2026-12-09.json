@@ -1,0 +1,373 @@
+{
+  "scope": "exact production unsigned approval succeeded; signed-original RPC preflight rejection",
+  "runId": "320bd4fc2b84a024",
+  "build": "03230fac7300c181da7a36269f6ac427d2461113",
+  "status": "accepted-send-crash-not-established-original-reconciliation-pending",
+  "buySignature": "R5eLhmNsf6oUKF8GduHcKQuCDPQCrH2a6r6RPUfEERei7ZzZ1JCT1QzUqNcDmLjjmoSY5xwUSfPGqsMDZ2Xa1Qg",
+  "collectionSignature": "2qVncGzLaeBKU9LKJUdabnu8CYgMoJACrwjXXcUEsU1cnhrGzHp9rWxdYPsTrKFJCLNWgkDVbdQMfpXaGY4oQnvS",
+  "settlementSignature": "1fM8igL7qpTWwMDKmGgmLSYm29De4N47Y46SyHteizrWohjyhbFFBqiJU9mdFh1yE2J2awnqB6cAX4DQV2J9wJg",
+  "buyDebitLamports": "101772349",
+  "probe": {
+    "reportPath": "/app/data/qa/buyback-root-320bd4fc2b84a024/funded-buyback-worker-crash-35957b5ddc19ce88/report.json",
+    "mode": "actual-accepted-send-crash",
+    "planDigest": "6c6704536507820772121e9d355d5ae042f8be54b19fbddb474a4c7bbb7576eb",
+    "scope": "one-real-source-production-buyback-journal",
+    "venue": "amm",
+    "startedAt": "2026-12-09T11:42:48.209Z",
+    "status": "incomplete",
+    "productionCandidate": {
+      "path": "/app/data/qa/buyback-root-320bd4fc2b84a024/funded-buyback-worker-crash-35957b5ddc19ce88/production-candidate.json",
+      "digest": "0e125d453c10966d394b6b02bffb681e6c0c4cf5f66eeb17c27174d5d4a21713",
+      "messageHash": "e13b48973f15f23dab7bfc3d49c1fe302ee1af21e32ad4241bb7505c38dda7a6"
+    },
+    "approvedProductionPlan": {
+      "path": "/app/data/qa/buyback-root-320bd4fc2b84a024/funded-buyback-worker-crash-35957b5ddc19ce88/approved-production-plan.json",
+      "digest": "79587c6b222f639b99a8ffefdf69be403edfa27ddf3cd6a00f00f8f57e915998",
+      "candidateDigest": "0e125d453c10966d394b6b02bffb681e6c0c4cf5f66eeb17c27174d5d4a21713",
+      "messageHash": "e13b48973f15f23dab7bfc3d49c1fe302ee1af21e32ad4241bb7505c38dda7a6"
+    },
+    "crash": {
+      "mode": "crash",
+      "killedChild": false,
+      "killedPid": null,
+      "pid": 427,
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "messages": [
+        {
+          "type": "stage",
+          "stage": "connection",
+          "elapsedMs": 0,
+          "remainingWindowMs": 171967,
+          "counters": {
+            "priceSigningRequests": 0,
+            "authoritySigningCalls": 0,
+            "broadcastCalls": 0,
+            "freshBlockhashCalls": 0,
+            "quoteCalls": 0,
+            "confirmationCalls": 0,
+            "injectedReadTimeouts": 0
+          }
+        },
+        {
+          "type": "stage",
+          "stage": "journal",
+          "elapsedMs": 205,
+          "remainingWindowMs": 171761,
+          "counters": {
+            "priceSigningRequests": 0,
+            "authoritySigningCalls": 0,
+            "broadcastCalls": 0,
+            "freshBlockhashCalls": 0,
+            "quoteCalls": 0,
+            "confirmationCalls": 0,
+            "injectedReadTimeouts": 0
+          }
+        },
+        {
+          "type": "stage",
+          "stage": "journal-admission",
+          "elapsedMs": 408,
+          "remainingWindowMs": 171559,
+          "counters": {
+            "priceSigningRequests": 0,
+            "authoritySigningCalls": 0,
+            "broadcastCalls": 0,
+            "freshBlockhashCalls": 0,
+            "quoteCalls": 0,
+            "confirmationCalls": 0,
+            "injectedReadTimeouts": 0
+          }
+        },
+        {
+          "type": "stage",
+          "stage": "production-route",
+          "elapsedMs": 412,
+          "remainingWindowMs": 171554,
+          "counters": {
+            "priceSigningRequests": 0,
+            "authoritySigningCalls": 0,
+            "broadcastCalls": 0,
+            "freshBlockhashCalls": 0,
+            "quoteCalls": 0,
+            "confirmationCalls": 0,
+            "injectedReadTimeouts": 0
+          }
+        },
+        {
+          "type": "stage",
+          "stage": "quote",
+          "elapsedMs": 7597,
+          "remainingWindowMs": 164370,
+          "counters": {
+            "priceSigningRequests": 0,
+            "authoritySigningCalls": 0,
+            "broadcastCalls": 0,
+            "freshBlockhashCalls": 0,
+            "quoteCalls": 0,
+            "confirmationCalls": 0,
+            "injectedReadTimeouts": 0
+          }
+        },
+        {
+          "type": "stage",
+          "stage": "actual-production-review",
+          "elapsedMs": 10820,
+          "remainingWindowMs": 161147,
+          "counters": {
+            "priceSigningRequests": 0,
+            "authoritySigningCalls": 0,
+            "broadcastCalls": 0,
+            "freshBlockhashCalls": 1,
+            "quoteCalls": 1,
+            "confirmationCalls": 0,
+            "injectedReadTimeouts": 0
+          }
+        },
+        {
+          "type": "production-unsigned-candidate",
+          "candidateDigest": "0e125d453c10966d394b6b02bffb681e6c0c4cf5f66eeb17c27174d5d4a21713",
+          "candidate": {
+            "version": 1,
+            "kind": "exact-production-unsigned-buyback",
+            "initialPlanDigest": "6c6704536507820772121e9d355d5ae042f8be54b19fbddb474a4c7bbb7576eb",
+            "source": "2qVncGzLaeBKU9LKJUdabnu8CYgMoJACrwjXXcUEsU1cnhrGzHp9rWxdYPsTrKFJCLNWgkDVbdQMfpXaGY4oQnvS",
+            "mint": "Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6",
+            "orderKey": "2qVncGzLaeBKU9LKJUdabnu8CYgMoJACrwjXXcUEsU1cnhrGzHp9rWxdYPsTrKFJCLNWgkDVbdQMfpXaGY4oQnvS",
+            "round": 1,
+            "buybackId": "3b7f5d7fe0dfed2c8e2075fae3f6bdc068a589eb85fe0c4b183d9f2a36566b89",
+            "spec": {
+              "version": 1,
+              "cluster": "devnet",
+              "programId": "9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf",
+              "programDataSha256": "1210b68e76dc6c4fdf27918ac34439613a72a66ab2c6d14ed11c6351fcd9eddf",
+              "mint": "Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6",
+              "source": "2qVncGzLaeBKU9LKJUdabnu8CYgMoJACrwjXXcUEsU1cnhrGzHp9rWxdYPsTrKFJCLNWgkDVbdQMfpXaGY4oQnvS",
+              "settlementSignature": "1fM8igL7qpTWwMDKmGgmLSYm29De4N47Y46SyHteizrWohjyhbFFBqiJU9mdFh1yE2J2awnqB6cAX4DQV2J9wJg",
+              "authority": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+              "priceSigner": "29FSTxMEWVTxSCZRdeP7yngAvj5BHQPqZMoq5jpibQ9T",
+              "orderKey": "2qVncGzLaeBKU9LKJUdabnu8CYgMoJACrwjXXcUEsU1cnhrGzHp9rWxdYPsTrKFJCLNWgkDVbdQMfpXaGY4oQnvS",
+              "round": 1,
+              "buybackId": "3b7f5d7fe0dfed2c8e2075fae3f6bdc068a589eb85fe0c4b183d9f2a36566b89",
+              "venue": "amm",
+              "messageTemplateHash": "6ff251ebe9a5cf09095c631058e9ce9c9b204606616683dbe9543ab89f3cfde8",
+              "qaProvenance": {
+                "mint": "Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6",
+                "accepted": true,
+                "artifactSha256": "f16c4425ed58107229737f67360d2a581b14ef44fce8b55cff3d90bd1395638b"
+              },
+              "maximumAuthorityDebitLamports": "4274000",
+              "maximumVaultDebitLamports": "100000",
+              "unsignedTransactionBase64": "AgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAIBBQ1i1e7M01vBXvvXnPH+42Das83r8NCm7RUEZXATpmQxXxD4qODjHdcDha41Av/m74MJdYSkzW7AZqv5g6y7wFXmFmp6h0JxuhFgvutx74mjamCdDAp3G8l9QGuNF14QijX+bg1WG9qRKIOaEfNt/PG2It/DR4izCm2w4t5Q3efpQnQbICfQRBy0qt1HramE/49Q08tDu1wlnY8QQ5xbcMYJGuHLG/ToxIBbOSByc+/Ec0MMie+1Rqol1dt8l4iFgmolvI84BVIBlOqBCxKUQuiyTWu2IFij0laCv5Jt/m82TRwHHj0Z1VUh/CW3kijLA+MwbfYngMwVlfWt3HxZd+9cAwZGb+UhFzL/7K26csOb57yM5bvF9xJrLEObOkAAAACMlyWPTiSJ8bs9ECkUjg2DC1oTmdr/EIQEjnvY2+n4WXo55pNW+sR4H9v00XduNoETsYU1Xwc3/fZDHkslSCMkcEHVOda7txkl0PVYG/Ddvt+kvceHfNlK91YWHyGbYbWvruCqWo8IHfautlslfykn8d9dUNNZFua57MFhyPG3YyYZYJpfnI3LRf2oxoCNZGCVonIPHuFFfPTDW1J45uzrBggABQIwVwUACQYAAgMNFBUBAQkGAA4WFxQVAQEJBgAPGBcUFQEBCQYAEBkXFBUBAQosAAsMGgQDDQIFEQYVFQkbFBwBEQMdDRcCBRITFg4VFRQJHhsPGB8HICEZECKCAbCaKIVOD7RZO39df+Df7SyOIHX64/a9wGilieuF/gxLGD2fKjZWa4kG/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA3zkAAAAAAAAlAgAAAAAAAN85AAAAAAAADwAAAAAAAAAB6YpoewYCtk1zgSPcEKlCkGHFIRm7XXTbKOB+PRzU/2wHCRoQMwcLDA8EBRkDETI7Bj0IDxIUFT4=",
+              "receiptAddress": "3YJrAq59RuZGz5xMP5VGkJCgVqdJxzgGHg9qpurM7KR6",
+              "vault": "J8BtP3MFAusdq7XTyRgMkzg4isxvo7XL6XzV94EMG1SZ",
+              "fundedMint": "C5JFX2W3YtLDmiZeUTcYjfLqXPWmW2GZZC5fbxv7ut64",
+              "pool": "EKKUWqwbZKeq4hdth8kdYuHZBtvxDCu3kZahHATbba32",
+              "minimumAuthorityLamports": "3000000000",
+              "quote": {
+                "maxTotalDebit": "14815",
+                "minBaseAmountOut": "549"
+              },
+              "preparedAt": "2026-12-09T11:42:27.208Z",
+              "deadlineAt": "2026-12-09T11:45:41.669114+00:00",
+              "limits": "One source, original wire, accepted-send child crash only. No post-migration claim unless venue is actually amm. No owner/public coin spending.",
+              "preflight": {
+                "feeLamports": "10000",
+                "simulatedAuthorityDebitLamports": "877775",
+                "authorityBalanceLamports": "7766519253"
+              },
+              "runId": "35957b5ddc19ce88",
+              "directory": "/app/data/qa/buyback-root-320bd4fc2b84a024/funded-buyback-worker-crash-35957b5ddc19ce88"
+            },
+            "originalTemplateHash": "071bcd3bd0f8b1bb5f8f080d54ed157d3b1390eb0807a85a893162bba72bfa36",
+            "messageTemplateHash": "6ff251ebe9a5cf09095c631058e9ce9c9b204606616683dbe9543ab89f3cfde8",
+            "messageHash": "e13b48973f15f23dab7bfc3d49c1fe302ee1af21e32ad4241bb7505c38dda7a6",
+            "wireHash": "f8c568d168c24288c9e3b5c94c26727ea88b75829b9827edc3e83b1e22db413b",
+            "limits": "Unsigned proposal only. No price/authority signature, replacement quote, blockhash or broadcast is authorized until exact parent approval."
+          }
+        },
+        {
+          "type": "stage",
+          "stage": "price-signing",
+          "elapsedMs": 31002,
+          "remainingWindowMs": 140965,
+          "counters": {
+            "priceSigningRequests": 0,
+            "authoritySigningCalls": 0,
+            "broadcastCalls": 0,
+            "freshBlockhashCalls": 1,
+            "quoteCalls": 1,
+            "confirmationCalls": 0,
+            "injectedReadTimeouts": 0
+          }
+        },
+        {
+          "type": "stage",
+          "stage": "authority-signing",
+          "elapsedMs": 41899,
+          "remainingWindowMs": 130067,
+          "counters": {
+            "priceSigningRequests": 1,
+            "authoritySigningCalls": 0,
+            "broadcastCalls": 0,
+            "freshBlockhashCalls": 1,
+            "quoteCalls": 1,
+            "confirmationCalls": 0,
+            "injectedReadTimeouts": 0
+          }
+        },
+        {
+          "type": "stage",
+          "stage": "authority-signing",
+          "elapsedMs": 44121,
+          "remainingWindowMs": 127846,
+          "counters": {
+            "priceSigningRequests": 1,
+            "authoritySigningCalls": 1,
+            "broadcastCalls": 0,
+            "freshBlockhashCalls": 1,
+            "quoteCalls": 1,
+            "confirmationCalls": 0,
+            "injectedReadTimeouts": 0
+          }
+        },
+        {
+          "type": "stage",
+          "stage": "broadcast",
+          "elapsedMs": 45544,
+          "remainingWindowMs": 126423,
+          "counters": {
+            "priceSigningRequests": 1,
+            "authoritySigningCalls": 2,
+            "broadcastCalls": 0,
+            "freshBlockhashCalls": 1,
+            "quoteCalls": 1,
+            "confirmationCalls": 0,
+            "injectedReadTimeouts": 0
+          }
+        },
+        {
+          "type": "error",
+          "reason": "Simulation failed. \nMessage: Transaction simulation failed: Blockhash not found. \nLogs: \n[]. \nCatch the `SendTransactionError` and call `getLogs()` on it for full details.",
+          "stage": "broadcast",
+          "elapsedMs": 45797,
+          "remainingWindowMs": 126169,
+          "counters": {
+            "priceSigningRequests": 1,
+            "authoritySigningCalls": 2,
+            "broadcastCalls": 1,
+            "freshBlockhashCalls": 1,
+            "quoteCalls": 1,
+            "confirmationCalls": 0,
+            "injectedReadTimeouts": 0
+          }
+        }
+      ]
+    },
+    "error": "Simulation failed. \nMessage: Transaction simulation failed: Blockhash not found. \nLogs: \n[]. \nCatch the `SendTransactionError` and call `getLogs()` on it for full details."
+  },
+  "watchdogRelease": {
+    "released": true,
+    "workerId": "829e6a15d4be80918e98a7f2bb822e43a2698569b972d3dc51c13f921a14b37d",
+    "build": "03230fac7300c181da7a36269f6ac427d2461113"
+  },
+  "cleanupSale": {
+    "status": "verified",
+    "signature": "4AR4JZUPTemjt6vjqVCSHo16ncQ4x1PAvrHUGupfh7VaCXkESgdpFSjWN6YXtaJiznA6VRg3kd4mPmffRHquEpYR"
+  },
+  "cleanupNetCreditLamports": "96552274",
+  "emptyAtaClose": {
+    "scope": "one-original-new-empty-ata-close-only",
+    "status": "verified-closed-original-new-ata",
+    "planDigest": "4bdc2dc8caced5e64b0be41051db02aea3f27d3079d7fab58f7b116eec957cbb",
+    "signature": "3RySDJ3PB5Q1XY7BNmzAwXaWcz1JsNJxpawaJtq8EVvYSNTVuNtNgNifCDPJFW38votwYzfGG6b3xTDv9Gyi8SYR",
+    "originalBuy": "R5eLhmNsf6oUKF8GduHcKQuCDPQCrH2a6r6RPUfEERei7ZzZ1JCT1QzUqNcDmLjjmoSY5xwUSfPGqsMDZ2Xa1Qg",
+    "originalSale": "4AR4JZUPTemjt6vjqVCSHo16ncQ4x1PAvrHUGupfh7VaCXkESgdpFSjWN6YXtaJiznA6VRg3kd4mPmffRHquEpYR",
+    "ata": "BpvsZMhu8J5dVRyk49LnnjpTf8sgj79oxNjABAsNR2pN",
+    "returnedRentLamports": "767350",
+    "funderNetCreditLamports": "762350",
+    "networkFeeLamports": "5000",
+    "rentReturnedTo": "47W7HSNkRYeTax4FeeVeDnFK747BCzhtFzeBSz9zgyhc",
+    "closedAtaVerified": true,
+    "cryptographicReceipt": {
+      "signature": "3RySDJ3PB5Q1XY7BNmzAwXaWcz1JsNJxpawaJtq8EVvYSNTVuNtNgNifCDPJFW38votwYzfGG6b3xTDv9Gyi8SYR",
+      "slot": 531173064,
+      "payer": "47W7HSNkRYeTax4FeeVeDnFK747BCzhtFzeBSz9zgyhc",
+      "feeLamports": "5000",
+      "payerDeltaLamports": "762350"
+    },
+    "noNewBuyHoldCollectionOrBurn": true
+  },
+  "sourceJournalSha256": "51bdeff49aa96fa252919f9d35b0fffec154b6dc7ad3d887b0f7d5527afd36ec",
+  "qualification": "RPC preflight returned Blockhash not found. Two authority signing calls and one broadcast attempt occurred; no accepted-send SIGKILL or crash recovery acceptance is established. Current projection was subsequently removed by ordinary reconciliation/aggregation. No independent original signed-wire copy was captured before rejection; raw-byte recovery is not claimed. Lifetime/receipt audit remains separate.",
+  "retainedCandidateLifetimeAudit": {
+    "readOnly": true,
+    "build": "03230fac7300c181da7a36269f6ac427d2461113",
+    "candidateBlockhash": "3ZiwJyMbmuh2xKw34sHURCjrryV3YtuDpRVpJbgqryXx",
+    "originalSignedBytesAvailable": false,
+    "originalSignatureAvailable": false,
+    "originalStatusNotAuditable": "Signed original was not independently retained; current individual projection was removed. No signature is invented.",
+    "checkedAt": "2026-12-09T11:54:34.466Z",
+    "anchor": {
+      "slot": 531171812,
+      "blockTime": 1796816523
+    },
+    "broadcastBracket": {
+      "before": {
+        "slot": 531172191,
+        "previousBlockhash": "DWQ5rDyiLJ7WXTgSNN59p49ApDLs8thH5xfQAUYsNHTH",
+        "blockhash": "5gpDnQRTSfcm1uQrM9jBeVvjA3zzW754XMifUGfg2zFG",
+        "parentSlot": 531172190,
+        "blockTime": 1796816613,
+        "blockHeight": 518209230
+      },
+      "after": {
+        "slot": 531172192,
+        "previousBlockhash": "5gpDnQRTSfcm1uQrM9jBeVvjA3zzW754XMifUGfg2zFG",
+        "blockhash": "BVz2ZrQNwB6JtYBvgp5qcaTGsmRxEn9pFodHzssPxTRc",
+        "parentSlot": 531172191,
+        "blockTime": 1796816614,
+        "blockHeight": 518209231
+      },
+      "epoch": 1796816613.753
+    },
+    "conservativeBeforeBroadcast": {
+      "before": {
+        "slot": 531172187,
+        "blockHeight": 518209226,
+        "blockTime": 1796816612,
+        "blockhash": "2r468orYE1igaveqFCJk2euE72SxDb4nspYT5dT8bten",
+        "parentSlot": 531172186,
+        "previousBlockhash": "6ax4ckKwYFRixNtqSDVcfWjUdY6iHgHHS996jD835nzi"
+      },
+      "after": {
+        "slot": 531172188,
+        "previousBlockhash": "2r468orYE1igaveqFCJk2euE72SxDb4nspYT5dT8bten",
+        "blockhash": "F4c4uiSh3pPv5xwxWUAXoER5Py3Kxjcwt9pnaHCvrYL8",
+        "parentSlot": 531172187,
+        "blockTime": 1796816613,
+        "blockHeight": 518209227
+      },
+      "epoch": 1796816612
+    },
+    "blockhashOrigin": {
+      "slot": 531172043,
+      "previousBlockhash": "6pzHKseK2b3fjdhd5YUM8De1taJX2zCofFcNLGSM98qa",
+      "blockhash": "3ZiwJyMbmuh2xKw34sHURCjrryV3YtuDpRVpJbgqryXx",
+      "parentSlot": 531172042,
+      "blockTime": 1796816578,
+      "blockHeight": 518209086
+    },
+    "conservativeAgeBlocksAtBroadcast": 140,
+    "ageBlocksAtBroadcastBracket": {
+      "before": 144,
+      "after": 145
+    },
+    "historicalReads": 30,
+    "actualPreflightCommitment": "confirmed (captured production sendRawTransaction option)",
+    "blockhashFetchedCommitment": "finalized (deployed production builder)",
+    "privateFullAuditSha256": "ea5138ef2681655f9613a6f4ea3bdbe329110fb8624e81f8a7ffb79556996b45",
+    "interpretation": "Historical heights put the candidate at nominal age144-145 near send. The original lastValidBlockHeight and sending-bank context were not retained, so exact expiry versus backend-context mismatch remains unresolved. No original signature/status proof is claimed."
+  }
+}

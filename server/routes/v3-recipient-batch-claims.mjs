@@ -1,5 +1,6 @@
 import { isDeepStrictEqual } from 'node:util';
 import bs58 from 'bs58';
+import {assertQaAncillaryActor} from '../community-qa-ancillary-budget.mjs';
 import { PublicKey, Transaction } from '@solana/web3.js';
 import { SharedRpcConnection as Connection } from '../rpc-connection.mjs';
 import { deriveMintPolicyV3 } from '../../mint-router-v3.js';
@@ -68,6 +69,7 @@ export function createV3RecipientBatchRoutes({ store, solanaCluster, solanaRpcUr
     const approvedHash = String(env.FUNDED_V3_PROGRAM_DATA_SHA256 || '').trim();
     if (!programId || !/^[a-f0-9]{64}$/i.test(approvedHash))
       return json(res, 503, { error:'The approved V3 Devnet program is not configured.' });
+    await assertQaAncillaryActor({store,mint,actor:'recipient-batch-claim'});
     let authority;
     try { authority = v3AuthorityKeypair(); } catch {}
     const deadlineAt = Math.min(Date.now() + deadlineMs,claimSession.expiresAt,claimDeadline(res));

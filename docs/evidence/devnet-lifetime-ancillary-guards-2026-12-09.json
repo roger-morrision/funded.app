@@ -1,0 +1,32 @@
+{
+  "scope": "final local source checks before Devnet-only deployment; genuine new crash acceptance and migration execution remain pending",
+  "baseRevision": "03230fac7300c181da7a36269f6ac427d2461113",
+  "rootTests": 1098,
+  "securityTests": 1066,
+  "requiredSecurityCases": 1023,
+  "syntaxFiles": 1759,
+  "build": "passed",
+  "independentSourceReview": "no remaining blockers; final curve rent regression independently passed",
+  "sourceFreezeSha256": "488feb6b920c32e346872f91d4533168946a4c7092e9fc0f1082719e3c380907",
+  "coreGuard": "one confirmed lifetime after explicit template approval; seal before signing; raw original archive before physical transport",
+  "qaBudget": {
+    "enrollment": "default-off internal operator only, before funding",
+    "collectionOriginals": 3,
+    "keeperPerOriginalLamports": "5000",
+    "settlementCumulativePerSourceLamports": "5000000",
+    "buybackCumulativePerSourceLamports": "5000000",
+    "uncertainHolds": "retained",
+    "otherUnbudgetedActors": "denied for enrolled mint",
+    "bootstrapProposedMaximumLamports": "1142075000",
+    "allInCapLamports": "1200000000",
+    "userBootstrapRiskAccepted": false,
+    "financialAdmission": false
+  },
+  "artifacts": {
+    "tmp/devnet-lifetime-budget-final-root.log": "f96dd26357d98d012ecf3313db7e9b72618647309df553f3d949e902c608c06b",
+    "tmp/devnet-lifetime-budget-final-security.json": "a6480484bcfe363df12c653235829a21a9cbdfe5dd4fd6e947e1a0251e5c0834",
+    "tmp/devnet-lifetime-budget-syntax.log": "6633330fab42568808a2a42c3b3a860d4a713da4465cc9d79522210dca0c7817",
+    "tmp/devnet-lifetime-budget-build.log": "1527a0b980cb57ed16feef2c84aa5d55cf57357fff92b0e85277a42e27975efb"
+  },
+  "nonSemanticPostReviewChange": "Trimmed one extra blank line at the end of the ancillary-budget test file; assertions and production source unchanged."
+}

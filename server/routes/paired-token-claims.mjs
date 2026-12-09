@@ -1,4 +1,5 @@
 import { Connection, PublicKey } from '@solana/web3.js';
+import {assertQaAncillaryActor} from '../community-qa-ancillary-budget.mjs';
 import { allowedAuthOrigin } from '../x-auth.mjs';
 import { ensureMintAutomationV3 } from '../mint-automation-v3.mjs';
 import { pairedClaimInstructions, submitPairedClaim } from '../paired-token-wallet-claims.mjs';
@@ -53,6 +54,7 @@ export function createPairedTokenClaimRoutes({ store, rewardStore, referralSessi
       return json(res, 401, { error:'Sign in with your wallet to claim.' });
     const wallet = session.wallet, xUserId = kind === 'x' ? await xUserOf(req) : null;
     if (kind === 'x' && !xUserId) return json(res, 401, { error:'Sign in with X to claim this X reward.' });
+    await assertQaAncillaryActor({store,mint,actor:'paired-token-claim'});
     let keeper; try { keeper = v3AuthorityKeypair(); } catch {}
     if (!keeper?.publicKey) return json(res, 503, { error:'The payout signer is not configured.' });
     const state = await store.read();

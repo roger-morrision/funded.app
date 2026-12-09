@@ -3,6 +3,7 @@ import {ADMIN_EMAIL_AUTHORIZED} from '../admin-email-verification.mjs';
 import {buildV3PolicyApproval,buildV3PolicyDisbursement} from '../v3-policy-builders.mjs';
 import {verifyWalletPaidClaim,walletClaimExpiry,walletClaimRequest} from '../wallet-paid-claim.mjs';
 import bs58 from 'bs58';
+import {assertQaAncillaryActor} from '../community-qa-ancillary-budget.mjs';
 import { PublicKey, Transaction } from '@solana/web3.js';
 import {SharedRpcConnection as Connection} from '../rpc-connection.mjs';
 import {ensureMintAutomationV3} from '../mint-automation-v3.mjs';
@@ -97,6 +98,7 @@ export function createV3RewardFundingRoutes({ body, store, solanaCluster, solana
     let mint;
     try { mint = new PublicKey(decodeURIComponent(match[1])).toBase58(); }
     catch { return json(res, 400, { error:'A valid mint is required.' }); }
+    await assertQaAncillaryActor({store,mint,actor:match[2]});
     const collectionSignature = decodeURIComponent(match[3]);
     if (!/^[1-9A-HJ-NP-Za-km-z]{64,88}$/.test(collectionSignature)) {
       return json(res, 400, { error:'A valid collection signature is required.' });

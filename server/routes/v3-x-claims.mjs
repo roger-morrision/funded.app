@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import {assertQaAncillaryActor} from '../community-qa-ancillary-budget.mjs';
 import { isDeepStrictEqual } from 'node:util';
 import { Connection, PublicKey } from '@solana/web3.js';
 import { createAutomaticRewardChain, rewardAddresses } from '../automatic-reward-chain.mjs';
@@ -90,6 +91,7 @@ export function createV3XClaimRoutes({ store, rewardStore, xSession,
       const single = await executeSingle(sources[0]);if(!single)return true;
       return json(res, single.status, single.status === 200 ? { ...single.data, collections:sources } : single.data);
     }
+    await assertQaAncillaryActor({store,mint,actor:'x-claim'});
     let authority;
     try { authority = v3AuthorityKeypair(); } catch {}
     const programId = String(env.FUNDED_V3_FEE_ROUTER_PROGRAM_ID || ''), approvedHash = String(env.FUNDED_V3_PROGRAM_DATA_SHA256 || '');
@@ -244,6 +246,7 @@ export function createV3XClaimRoutes({ store, rewardStore, xSession,
       return json(res, 409, { error:'This X reward is part of a combined payout. Use the combined claim.' });
     if (state.v3XClaims?.[claimKey]?.wallet && state.v3XClaims[claimKey].wallet !== wallet)
       return json(res, 403, { error:'This X reward is already bound to another wallet.' });
+    await assertQaAncillaryActor({store,mint,actor:'x-claim'});
     let authority;
     try { authority = v3AuthorityKeypair(); } catch {}
     if (!authority?.publicKey || authority.publicKey.toBase58() !== launch.pumpFeeRoute.initialAuthority)

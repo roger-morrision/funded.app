@@ -39,11 +39,14 @@ export async function readBuybackSource({store,connection,mint,source}){
  const allocation=v3AllocationPlan({launch,settlement:{...proof,programId:PROGRAM_ID,collectionSignature:source,settlementSignature:settled.settlementSignature}});
  assert(isDeepStrictEqual(allocation,settled.allocationPlan));return{state,launch,collection,settled};
 }
-export async function checkBuybackUnsigned(connection,spec,transaction){
+export async function checkBuybackUnsigned(connection,spec,transaction,{lifetime=spec.signingLifetime}={}){
  requireBuybackProbe(spec);assert.equal(messageTemplateHash(transaction.message),spec.messageTemplateHash,'A changed quote requires a new public plan review.');
- const authority=new PublicKey(spec.authority),[balance,fee]=await Promise.all([connection.getBalance(authority,'finalized'),connection.getFeeForMessage(transaction.message,'finalized')]);
+ const commitment=lifetime?'confirmed':'finalized',context=lifetime?{commitment,minContextSlot:lifetime.minContextSlot}:commitment;
+ const authority=new PublicKey(spec.authority),[balance,fee]=await Promise.all([connection.getBalance(authority,context),connection.getFeeForMessage(transaction.message,commitment)]);
+ if(lifetime)assert(Number.isSafeInteger(fee?.context?.slot)&&fee.context.slot>=lifetime.minContextSlot,'Buyback fee response is behind its signing lifetime.');
  assert(Number.isSafeInteger(balance)&&Number.isSafeInteger(fee?.value)&&fee.value>0&&BigInt(fee.value)<=BigInt(spec.maximumAuthorityDebitLamports));
- const sim=await connection.simulateTransaction(transaction,{sigVerify:false,replaceRecentBlockhash:true,commitment:'confirmed',accounts:{encoding:'base64',addresses:[spec.authority]}});
+ const sim=await connection.simulateTransaction(transaction,{sigVerify:false,replaceRecentBlockhash:!lifetime,commitment:'confirmed',...(lifetime?{minContextSlot:lifetime.minContextSlot}:{}),accounts:{encoding:'base64',addresses:[spec.authority]}});
+ if(lifetime)assert(Number.isSafeInteger(sim?.context?.slot)&&sim.context.slot>=lifetime.minContextSlot,'Buyback simulation is behind its signing lifetime.');
  const after=sim.value?.accounts?.[0]?.lamports;assert(sim.value?.err===null&&Number.isSafeInteger(after)&&after<=balance
   &&BigInt(balance-after)<=BigInt(spec.maximumAuthorityDebitLamports)&&BigInt(after)>=3000000000n,'Unsigned buyback exceeds its exact authority cap or reserve.');
  return{feeLamports:String(fee.value),simulatedAuthorityDebitLamports:String(balance-after),authorityBalanceLamports:String(balance)};

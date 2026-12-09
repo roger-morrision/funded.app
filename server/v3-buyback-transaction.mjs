@@ -2,6 +2,7 @@ import bs58 from 'bs58';
 import { ComputeBudgetProgram, PublicKey, TransactionMessage,
   VersionedTransaction } from '@solana/web3.js';
 import { signTransaction } from './transaction-signing.mjs';
+import {hasValidBuybackAuthoritySignature,verifyBuybackLifetime} from './buyback-signing-lifetime.mjs';
 
 export function prepareV3BuybackTransaction({ instruction, authority,
   blockhash, lookupTable, setupInstructions=[],computeUnitLimit=350_000,computeUnitPriceMicroLamports=0 }) {
@@ -22,15 +23,18 @@ export function prepareV3BuybackTransaction({ instruction, authority,
 }
 
 export async function submitV3BuybackTransaction({ connection, transaction,
-  authority, timeoutMs=90_000, pollMs=1000 }) {
+  authority, lifetime=null, timeoutMs=90_000, pollMs=1000 }) {
+  if(lifetime&&lifetime.blockhash!==transaction.message.recentBlockhash)throw new Error('Signing lifetime differs from the original transaction.');
   if (!(await connection.isBlockhashValid(transaction.message.recentBlockhash,
     'confirmed')).value)
     throw new Error('The protected V3 quote expired; prepare a fresh buyback.');
-  await signTransaction(transaction, [authority]);
+  if(lifetime)await verifyBuybackLifetime(connection,lifetime,{minimumRemainingBlocks:10});
+  if(!hasValidBuybackAuthoritySignature(transaction,authority))await signTransaction(transaction, [authority]);
   const signature=bs58.encode(transaction.signatures[0]);
   try {
     const submitted=await connection.sendRawTransaction(transaction.serialize(),{
-      skipPreflight:false,preflightCommitment:'confirmed',maxRetries:2 });
+      skipPreflight:false,preflightCommitment:'confirmed',maxRetries:2,
+      ...(lifetime?{minContextSlot:lifetime.minContextSlot}:{}) });
     if (submitted!==signature) throw new Error('RPC changed the V3 buyback signature.');
   } catch(error) {
     if (!/429|too many requests|timed? out|fetch failed|network/i.test(String(error?.message||error)))

@@ -1,4 +1,5 @@
 import { validateInput, invalidRequest } from '../http-policy.mjs';
+import {assertQaAncillaryActor} from '../community-qa-ancillary-budget.mjs';
 import { deriveXFeeObligation } from '../x-fee-guard.mjs';
 import { renewClaimChallenge } from '../../reward-discovery.js';
 import { randomBytes } from 'node:crypto';
@@ -115,6 +116,7 @@ export function createSolClaimsRoutes({
       const readiness = await xFeeReadiness({ creatorSigned:true });
       if (!readiness.ready) return json(res, 503, { error: 'Mint-router payout is not active on Devnet.', reasons: readiness.reasons });
       const config = feeRouterConfig();
+      await assertQaAncillaryActor({store,mint:obligation.mint,actor:'legacy-sol-claim'});
       const authority = routerAuthorityKeypair();
       const connection = new Connection(solanaRpcUrl, 'confirmed');
       const launch = state.launches[obligation.mint];

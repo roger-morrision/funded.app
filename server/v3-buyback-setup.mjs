@@ -47,15 +47,16 @@ export function v3BuybackFeeSetup({pumpBuyInstruction:buy,authority,curveCreator
   return[createAssociatedTokenAccountIdempotentInstruction(payer,ata,vault,mint,baseProgram),...fees];
 }
 
-export async function verifyV3BuybackAuthorityReserve({connection,transaction,authority,priceSigner,setupCount}){
+export async function verifyV3BuybackAuthorityReserve({connection,transaction,authority,priceSigner,setupCount,feeCommitment='finalized',minContextSlot=null}){
   const signer=new PublicKey(authority);
   if(!Number.isInteger(setupCount)||setupCount<0||setupCount>4
     ||transaction.message.header.numRequiredSignatures!==(priceSigner?2:1)||!transaction.message.staticAccountKeys[0].equals(signer)
     ||(priceSigner&&!transaction.message.staticAccountKeys[1].equals(priceSigner)))
     throw new Error('A bounded authority-only buyback is required.');
   const [fee,balance,...rents]=await Promise.all([
-    connection.getFeeForMessage(transaction.message,'finalized'),connection.getBalance(signer,'finalized'),
+    connection.getFeeForMessage(transaction.message,feeCommitment),connection.getBalance(signer,'finalized'),
     ...[10240,209,256,165].map(size=>connection.getMinimumBalanceForRentExemption(size,'finalized'))]);
+  if(minContextSlot!==null&&(!Number.isSafeInteger(fee?.context?.slot)||fee.context.slot<minContextSlot))throw Error('Buyback reserve fee response predates its signing context.');
   if(![fee.value,balance].every(value=>Number.isSafeInteger(value)&&value>=0)
     ||!rents.every(value=>Number.isSafeInteger(value)&&value>0))
     throw new Error('Verified buyback fees, rent and payer balance are unavailable.');

@@ -17,6 +17,7 @@ export function observeProductionReviewStream(processHandle,{initialSpec,initial
      assert.equal(buybackHash(await saved.read()),row.candidateDigest,'Persisted production wire changed during review.');
      assert.equal(approval.action,'approve-production-candidate');assert.equal(approval.digest,row.candidateDigest);assert.equal(approval.messageHash,row.messageHash);
      assert.equal(approval.initialPlanDigest,initialPlanDigest);assert.equal(approval.build,build);assert.equal(approval.source,initialSpec.source);
+     if(initialSpec.lifetimePolicy==='one-confirmed-after-template-review')assert.equal(approval.allowFreshSigningLifetime,true,'Root must explicitly approve one fresh signing lifetime.');
      assert(now()<Date.parse(initialSpec.deadlineAt)-30000,'Original watchdog expired during production review.');
      await approveCandidate({...approval,candidateDigest:row.candidateDigest});
     }).catch(fail);

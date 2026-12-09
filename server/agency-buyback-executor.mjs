@@ -1,4 +1,5 @@
 import {agencyPreparationWait} from './agency-preparation-retry.mjs';
+import {enforceQaAncillaryActor} from './community-qa-ancillary-budget.mjs';
 import {DEFAULT_AGENCY_RULES} from '../config/agency-rules.js';
 import {createHash} from 'node:crypto';
 import {PublicKey,TransactionInstruction,VersionedTransaction} from '@solana/web3.js';
@@ -23,6 +24,7 @@ export async function runAgencyMilestone({store,connection,mint,agent,programId,
   const step=(phase,action)=>diagnostics?diagnostics.step(phase,{mint,agent},action):action();
   if(![1,2].includes(agent))throw new Error('An own-coin milestone agent is required.');
   const state=await step('state-read',()=>store.read());
+  enforceQaAncillaryActor({state,mint,actor:'agency-buyback'});
   const key=`agency:${mint}:${agent}:0`,saved=state.v3AgencyExecutions?.[key];
   const waiting=agencyPreparationWait(saved,now());if(waiting)return {...waiting,mint,agent};
   // A crashed unsigned preparation has no active owner. Expose recovery even
