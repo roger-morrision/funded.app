@@ -172,3 +172,18 @@ test('a detached single proof still aborts at its bounded deadline without late 
  t.mock.timers.tick(85000);gate.release.resolve();for(let i=0;i<20;i++)await turn();await route(req(),{},url);
  assert.equal(response.status,503);assert.equal(response.data.code,'V3_PROOF_TIMEOUT');assert.deepEqual(f.state,before);assert.equal(f.counts.sends,0);assert.equal(f.counts.proofCalls,1);
 });
+
+test('saved-claim recovery can verify a seven-second receipt without requesting a replacement approval',async t=>{
+ const f=fixture({body:async()=>({})}),source=f.path.split('/').at(-1),settlement=f.state.v3Settlements[source];
+ const amount=settlement.allocationPlan.creatorDirected.walletLamports;
+ const row={cluster:'devnet',mint:settlement.mint,programId:f.state.collections[source].programId,collectionSignature:source,
+  category:0,recipient:String(f.wallet.publicKey),amount,signature:'saved-original-payment',status:'verification-pending'};
+ f.state.v3CreatorWalletPayout={[source]:row};const entered=deferred();let response;
+ f.args.loadFunding=async()=>{entered.resolve();await new Promise(resolve=>setTimeout(resolve,7000));return{...row,balanceDeltaVerified:true};};
+ f.args.verifyReadiness=()=>assert.fail('Recovery must not rerun unrelated readiness');
+ t.mock.timers.enable({apis:['setTimeout','Date'],now:Date.now()});
+ const route=createV3RewardFundingRoutes({...f.args,respond:(_res,status,data)=>{response={status,data};}}),url=new URL(f.path,'http://local');
+ const initial=route({method:'POST'},{},url);await entered.promise;t.mock.timers.tick(6);await initial;assert.equal(response.data.status,'verifying');
+ t.mock.timers.tick(7000);for(let i=0;i<20;i++)await turn();await route({method:'POST'},{},url);
+ assert.equal(response.status,200);assert.equal(response.data.status,'finalized');assert.equal(response.data.signature,row.signature);assert.equal(f.counts.sends,0);
+});

@@ -9,10 +9,33 @@ export const needsWalletSignature=data=>data?.status===WALLET_SIGNATURE_STATUS
 // Wraps an API request: an answer asking for the wallet's approval is signed (by `signOne`)
 // and the same request is repeated once with the signature(s).
 export const walletPaying=(request,signOne)=>async(path,options={})=>{
-  const result=await request(path,options);
+  const waitForJob=async initialOptions=>{
+    options.signal?.throwIfAborted();
+    const controller=new AbortController(),cancel=()=>controller.abort(options.signal.reason);
+    let stop;
+    const stopped=new Promise((_,reject)=>{stop=()=>reject(controller.signal.reason);controller.signal.addEventListener('abort',stop,{once:true});});
+    const timer=setTimeout(()=>controller.abort(new Error('Claim verification is still running. Check this same claim again shortly.')),120_000);
+    const send=async requestOptions=>{
+      controller.signal.throwIfAborted();
+      return Promise.race([request(path,{...requestOptions,signal:controller.signal}),stopped]);
+    };
+    options.signal?.addEventListener('abort',cancel,{once:true});
+    try{
+      let result=await send(initialOptions);
+      while(result?.data?.status==='verifying'&&result.data.retryable===true){
+        await Promise.race([new Promise(resolve=>setTimeout(resolve,1000)),stopped]);
+        // Poll the existing job without sending a signed approval a second time.
+        result=await send(options);
+      }
+      return result;
+    }finally{
+      clearTimeout(timer);options.signal?.removeEventListener('abort',cancel);controller.signal.removeEventListener('abort',stop);
+    }
+  };
+  const result=await waitForJob(options);
   if(!needsWalletSignature(result?.data))return result;
   const signed=await signOne(result.data);
-  return request(path,{...options,body:{...(options.body||{}),...signed}});
+  return waitForJob({...options,body:{...(options.body||{}),...signed}});
 };
 
 // Signs prepared claims, all in one wallet approval when the wallet can sign several at once.

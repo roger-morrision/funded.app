@@ -77,7 +77,9 @@ test('a wallet-paying request signs the prepared claim and repeats the same requ
     return { data: options.body?.walletSignedTransaction ? { status: 'paid' } : { status: 'awaiting-wallet-signature', transaction: 'AAAA' } }; };
   const result = await walletPaying(request, async data => ({ walletSignedTransaction: `signed:${data.transaction}` }))('/claim', { method: 'POST', body: { a: 1 } });
   assert.deepEqual(result.data, { status: 'paid' });
-  assert.deepEqual(requests[1], ['/claim', { method: 'POST', body: { a: 1, walletSignedTransaction: 'signed:AAAA' } }]);
+  const {signal,...submittedOptions}=requests[1][1];
+  assert.deepEqual([requests[1][0],submittedOptions], ['/claim', { method: 'POST', body: { a: 1, walletSignedTransaction: 'signed:AAAA' } }]);
+  assert.equal(signal.aborted,false);
   const plain = await walletPaying(async () => ({ data: { status: 'verifying' } }), () => assert.fail('no signature needed'))('/x');
   assert.equal(plain.data.status, 'verifying');
 });

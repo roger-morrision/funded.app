@@ -44,7 +44,7 @@ export function createV3RewardFundingRoutes({ body, store, solanaCluster, solana
   initializeClaimAutomation = ensureJournaledClaimAutomation,
   connectionFactory = (url,options='finalized') => new Connection(url, options),
   proofTimeoutMs = 85_000,
-  claimProofTimeoutMs = 6_000,
+  claimProofTimeoutMs = 30_000,
   claimSubmissionTimeoutMs = 8_000,
   claimSignTimeoutMs = 8_000,
   jobWaitMs = 25_000, claimDeadlineMs = 120_000,
