@@ -15,7 +15,7 @@ import {expectedCreatorRewardAmount,creatorRewardHolderLamports} from '../v3-rew
 import {xBatchId} from '../v3-x-claim-batch.mjs';
 import {loadRowFunding} from '../v3-batch-funding.mjs';
 import {prepareXBatch} from '../v3-x-batch-prepare.mjs';
-import {createClaimJobs} from '../v3-claim-jobs.mjs';
+import {createWalletClaimJobs} from '../v3-wallet-claim-jobs.mjs';
 import {WALLET_SIGNATURE_STATUS} from '../wallet-paid-claim.mjs';
 
 const SIGNATURE = /^[1-9A-HJ-NP-Za-km-z]{64,88}$/;
@@ -31,14 +31,10 @@ export function createV3XClaimRoutes({ store, rewardStore, xSession,
   loadSettlement = loadFinalizedV3Settlement,
   loadFunding = loadFinalizedV3RewardFunding,
   verifyPolicy = verifyMintPolicyV3Account,
-  originAllowed = allowedAuthOrigin, body = async () => ({}) }) {
-  const runClaimJob = createClaimJobs();
-  const claimBody = async req => { try { return req.claimBody ??= (await body(req)) || {}; } catch { return {}; } };
+  originAllowed = allowedAuthOrigin, body = async () => ({}),jobWaitMs=25000,deadlineMs=240000 }) {
+  const {runClaimJob,json,awaitWalletInput,claimDeadline}=createWalletClaimJobs({respond,waitMs:jobWaitMs});
+  const claimBody = async req => req.claimBody ??= (await body(req)) || {};
   // A capture target lets the combined claim run each collection's checks and read its result.
-  const json = (res, ...args) => {
-    if (res?.captured) { res.captured.value = { status:args[0], data:args[1] }; return true; }
-    respond(res, ...args); return true;
-  };
   async function executeBatch(req, res, m) {
     if (solanaCluster !== 'devnet' || !originAllowed(req, env.CORS_ORIGIN))
       return json(res, 403, { error:'V3 X claims require the Devnet app origin.' });
@@ -71,19 +67,27 @@ export function createV3XClaimRoutes({ store, rewardStore, xSession,
         && state.v3XClaims?.[key]?.status !== 'paid' && !state.v3XClaims?.[key]?.batchId
         && !existing[`direct:x:${key}`]).map(([key]) => key).sort();
     const forward = async (key, step) => {
-      const target = { captured:{} };
+      const target = { captured:{},walletClaimDeadlineAt:claimDeadline(res) };
       await handleV3XClaims(req, target, new URL(`http://internal/api/tokens/${encodeURIComponent(mint)}/v3-x-claim/${encodeURIComponent(key)}/${step}`));
       return target.captured.value || { status:503, data:{ error:'X claim check did not finish.' } };
+    };
+    const executeSingle=async key=>{
+      let result=await forward(key,'execute');
+      if(result.data?.status===WALLET_SIGNATURE_STATUS){
+        json(res,result.status,result.data);if(!await awaitWalletInput(res))return null;
+        result=await forward(key,'execute');
+      }
+      return result;
     };
     // A single claim started before batching resumes on its own schedule, never in a batch.
     if (!open.length) for (const [key, row] of Object.entries(state.v3XClaims || {})) {
       if (row.mint !== mint || row.xUserId !== userId || row.batchId || row.status === 'paid' || !existing[`direct:x:${key}`]) continue;
-      const resumed = await forward(key, 'execute');
+      const resumed = await executeSingle(key);if(!resumed)return true;
       if (resumed.status !== 200) return json(res, resumed.status, resumed.data);
     }
     if (!sources.length) return json(res, 409, { error:'No ready X rewards were found for this token.' });
     if (sources.length === 1) {
-      const single = await forward(sources[0], 'execute');
+      const single = await executeSingle(sources[0]);if(!single)return true;
       return json(res, single.status, single.status === 200 ? { ...single.data, collections:sources } : single.data);
     }
     let authority;
@@ -103,10 +107,15 @@ export function createV3XClaimRoutes({ store, rewardStore, xSession,
       const unfunded = sources.filter(key => !rows[key]);
       const interrupted = Object.values(rows).some(row => row?.mint === mint && row.batch && row.status !== 'finalized');
       if (!interrupted && unfunded.length < 2) break;
-      const funded = await fundXRewardsBatch({ mint, xUserId:userId, wallet, expiresAt:walletSession.expiresAt, sources:unfunded,
+      const funded = await fundXRewardsBatch({ mint, xUserId:userId, wallet, expiresAt:Math.min(walletSession.expiresAt,claimDeadline(res)), sources:unfunded,
         walletSignedTransaction:interrupted ? undefined : signed });
       if (!interrupted) signed = undefined;
-      if (funded.data?.status === WALLET_SIGNATURE_STATUS) return json(res, 202, { ...funded.data, wallet, step:'x-funding' });
+      if (funded.data?.status === WALLET_SIGNATURE_STATUS){
+        json(res,202,{...funded.data,wallet,step:'x-funding'});
+        const resumed=await awaitWalletInput(res);if(!resumed)return true;
+        signed=resumed.walletSignedTransaction;round--;continue;
+      }
+      if(funded.status===202)return json(res,202,{...funded.data,wallet,step:'x-funding'});
       if (funded.status !== 200) return json(res, funded.status >= 400 ? funded.status : 503,
         { error:funded.data?.error || 'Reward funding is pending verification. Retry this claim shortly.', retryable:true });
     }
@@ -115,7 +124,7 @@ export function createV3XClaimRoutes({ store, rewardStore, xSession,
       connection, solanaCluster, loadSettlement, loadFunding, verifyPolicy,
       sessionsCurrent:async () => {
         const [currentX, currentWallet] = await Promise.all([xSession(req), referralSession(req)]);
-        return String(currentX?.user?.id || '') === userId && currentWallet?.wallet === wallet
+        return Date.now()<claimDeadline(res)&&String(currentX?.user?.id || '') === userId && currentWallet?.wallet === wallet
           && Number.isFinite(currentWallet?.expiresAt) && currentWallet.expiresAt > Date.now();
       } });
     if (prepared.error) return json(res, prepared.error.status, prepared.error.data);
@@ -164,7 +173,12 @@ export function createV3XClaimRoutes({ store, rewardStore, xSession,
     if (batchMatch) {
       const claimant = String((await xSession(req))?.user?.id || '');
       if (!claimant) return await executeBatch(req, res, batchMatch);
-      return await runClaimJob({ key:`x:${batchMatch[1]}:${claimant}`, respond, res, start:target => executeBatch(req, target, batchMatch) });
+      if(solanaCluster!=='devnet'||!originAllowed(req,env.CORS_ORIGIN))return executeBatch(req,res,batchMatch);
+      const walletSession=await referralSession(req);
+      if(!walletSession?.wallet||!Number.isFinite(walletSession.expiresAt)||walletSession.expiresAt<=Date.now())return executeBatch(req,res,batchMatch);
+      const input=await claimBody(req);
+      return await runClaimJob({key:`x:${batchMatch[1]}:${claimant}:${walletSession.wallet}:${env.FUNDED_V3_FEE_ROUTER_PROGRAM_ID}:${env.FUNDED_V3_PROGRAM_DATA_SHA256}`,
+        input,deadlineAt:Math.min(Date.now()+deadlineMs,walletSession.expiresAt),res,start:target=>executeBatch(req,target,batchMatch)});
     }
     const match = req.method === 'POST' ? url.pathname.match(
       /^\/api\/tokens\/([^/]+)\/v3-x-claim\/([^/]+)\/(prepare|verify|execute)$/) : null;
@@ -196,8 +210,10 @@ export function createV3XClaimRoutes({ store, rewardStore, xSession,
       && state.v3Settlements?.[collectionSignature]?.allocationPlan?.status === 'allocated-not-funded') {
       // The receiving wallet signs (and pays the fee for) the transfer into the reward vault.
       const funded = await fundCreatorReward({ mint, collectionSignature, feePayer:wallet,
+        expiresAt:Math.min(walletSession.expiresAt,claimDeadline(res),res.walletClaimDeadlineAt??Infinity),
         walletSignedTransaction:(await claimBody(req)).walletSignedTransaction });
       if (funded.data?.status === WALLET_SIGNATURE_STATUS) return json(res, 202, { ...funded.data, wallet, step:'x-funding' });
+      if(funded.status===202)return json(res,202,{...funded.data,wallet,step:'x-funding'});
       if (funded.status !== 200) return json(res, funded.status >= 400 ? funded.status : 503,
         { error:funded.data?.error || 'Reward funding is pending verification. Retry this claim shortly.', retryable:true });
       state = await store.read();

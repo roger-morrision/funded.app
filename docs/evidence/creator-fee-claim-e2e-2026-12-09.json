@@ -1,0 +1,153 @@
+{
+  "schemaVersion": 1,
+  "outcome": "failed",
+  "accepted": false,
+  "checkedAt": "2026-12-09T02:10:22.615Z",
+  "origin": "https://funded.vip",
+  "build": "479d3d82ec2ac5a11a1aed3a0c3bbedf056409ef",
+  "cluster": "devnet",
+  "scope": "Existing dedicated QA creator fees, live website buttons, restored QA mobile-wallet session, hosted mobile review, real wallet cryptographic approval, live public claim APIs and independent Devnet RPC. No physical Phantom device was exercised.",
+  "mint": "Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6",
+  "creator": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+  "successfulChecks": {
+    "walletOwnershipSession": true,
+    "anonymousClaimRejected": true,
+    "wrongWalletRejected": true,
+    "creatorDashboardVisible": true,
+    "desktopClaimButtonsClicked": true,
+    "desktopQrLinkVerified": true,
+    "mobileReviewDisplayedCorrectAmountAndRecipient": true,
+    "walletApprovalSignedExactPreparedTransaction": true,
+    "unsignedOnChainSimulationSucceeded": true,
+    "walletApprovals": 1
+  },
+  "singleClaim": {
+    "collectionSignature": "5Bpd2zDNavAYpiibFM2bpiRuLdagAaED8h4hL7qdjymWw2KjSuA2WhTT5Whz6KcwJxAefBjTECLUmAox6RQukBN3",
+    "amountLamports": "59259",
+    "attempts": 4,
+    "httpStatus": 503,
+    "errorCode": "V3_PROOF_TIMEOUT",
+    "error": "Finalized V3 funding proof verification timed out. Retry shortly.",
+    "walletApprovalReached": false,
+    "payoutFinalized": false
+  },
+  "combinedClaim": {
+    "collections": [
+      "5PqePaLuXaqKLWUph62625fcymtWYes3jwsF7PEv9UVh4Du7sXQJmZGEaoQZqkMqu9hi5NbWuh3i6rNDhbC6bRav",
+      "36GQK6iMyX66DysKyq63RrSA9pZMo1YJqT3deaDw8rhpmcQekoM4EXpMRCprAMWv8ctYMPDnu4JzKkKtWkozDv1e",
+      "2rMMiob33Jm5q1LYHma4RgDj3UYWfaV8DH3ENE2Fy6TfDZEGGaeDKrDTAxSZqe3Tph7U84kRZkdF3UAfoGHJPoUp",
+      "5iXbdbabwiSmrmWihAoyN98NTY3bF8rFAdTRfszFL8JbhjeEmXW2gjppjwZL1PAQAkV8zEhZmqkw4SNVhms4UQUD",
+      "5Bpd2zDNavAYpiibFM2bpiRuLdagAaED8h4hL7qdjymWw2KjSuA2WhTT5Whz6KcwJxAefBjTECLUmAox6RQukBN3"
+    ],
+    "amountLamports": "223773",
+    "initialHttpStatus": 202,
+    "initialStatus": "verifying",
+    "mobileReviewApproved": true,
+    "approvalSignature": "4fZjizQvZRSyrvabdCe2L8muQPcckM5BWnHBFnxadg46U6kyz7pMwz8rGHZojb23fWRbYM5oCSY2hKedthyhvc4Y",
+    "quotedNetworkFeeLamports": "10000",
+    "afterSignedPost": {
+      "httpStatus": 202,
+      "status": "verifying"
+    },
+    "laterRecovery": {
+      "httpStatus": 202,
+      "status": "awaiting-wallet-signature"
+    },
+    "replacementApprovalMade": false,
+    "payoutFinalized": false
+  },
+  "blockers": [
+    {
+      "id": "single-claim-proof-deadline",
+      "severity": "blocks-single-claim",
+      "source": "server/routes/v3-reward-funding.mjs",
+      "endpointDeadlineMs": 15000,
+      "readOnlyLiveProofDurationMs": 25687,
+      "settlementsVerified": 12,
+      "stages": [
+        {
+          "stage": "readiness",
+          "ms": 4672,
+          "result": {
+            "ready": true,
+            "protectedPolicy": true
+          }
+        },
+        {
+          "stage": "allocation-reconciliation",
+          "ms": 15096,
+          "result": {
+            "inMemoryOnly": true
+          }
+        },
+        {
+          "stage": "reward-readiness",
+          "ms": 1126,
+          "result": {
+            "constrainedPayouts": true
+          }
+        },
+        {
+          "stage": "selected-settlement",
+          "ms": 4793,
+          "result": {
+            "verified": true,
+            "amount": "296297"
+          }
+        }
+      ],
+      "finding": "All four proof stages succeeded independently, but their measured total exceeded the recipient endpoint deadline."
+    },
+    {
+      "id": "detached-combined-claim-request-body",
+      "severity": "blocks-slow-combined-claim",
+      "source": "server/routes/v3-recipient-batch-claims.mjs",
+      "finding": "The detached job reads the HTTP request body after slow proof work. The early 202 response drains the unread body; its eventual read times out and is converted to an empty object, requesting wallet approval again.",
+      "productionHelperHttpReproduction": {
+        "lateBodyRead": {
+          "signedBodyRetained": false,
+          "error": "Request body timed out."
+        },
+        "bodyBufferedBeforeDetachedJob": {
+          "signedBodyRetained": true
+        },
+        "networkScope": "local loopback only",
+        "blockchainTransactions": 0
+      }
+    }
+  ],
+  "independentChainCheck": {
+    "observedApprovalSignature": "4fZjizQvZRSyrvabdCe2L8muQPcckM5BWnHBFnxadg46U6kyz7pMwz8rGHZojb23fWRbYM5oCSY2hKedthyhvc4Y",
+    "signatureStatus": null,
+    "approvalBlockhashValid": false,
+    "walletBalanceBeforeLamports": "564565642",
+    "walletBalanceAfterLamports": "564565642",
+    "walletBalanceUnchanged": true,
+    "finalizedPayoutObserved": false
+  },
+  "creatorFeeTotals": {
+    "allocatedLamports": "763466",
+    "confirmedPaidLamports": "539693",
+    "stillUnpaidLamports": "223773"
+  },
+  "remainingUnverified": [
+    "Finalized creator payout from this approval",
+    "Payout balance delta and category-vault debit",
+    "Paid-receipt same-signature replay"
+  ],
+  "changes": {
+    "runtimeSourceChanged": false,
+    "configurationChanged": false,
+    "deploymentPerformed": false,
+    "entitlementsEdited": false,
+    "newWalletsFunded": false
+  },
+  "artifacts": {
+    "desktop": "tmp/creator-fee-e2e-20261209/batch-desktop-qr.png",
+    "mobileReview": "tmp/creator-fee-e2e-20261209/batch-phone-review.png",
+    "singleRequests": "tmp/creator-fee-e2e-20261209/single-run.log",
+    "combinedRequests": "tmp/creator-fee-e2e-20261209/batch-retry.log",
+    "recovery": "tmp/creator-fee-e2e-20261209/batch-recovery.log",
+    "readOnlyProofProfile": "tmp/creator-fee-e2e-20261209/proof-profile.log"
+  }
+}

@@ -19,7 +19,7 @@ import { ensureJournaledClaimAutomation, boundedClaimWork } from '../v3-claim-au
 import { allowedAuthOrigin } from '../x-auth.mjs';
 import { batchWithdrawalId } from '../v3-batch-funding.mjs';
 import { verifyWalletPaidClaim, walletClaimExpiry, walletClaimRequest } from '../wallet-paid-claim.mjs';
-import { createClaimJobs } from '../v3-claim-jobs.mjs';
+import { createWalletClaimJobs,resumedClaimState } from '../v3-wallet-claim-jobs.mjs';
 
 const ROUTE = /^\/api\/tokens\/([^/]+)\/v3-(creator-wallet|referral)-claim-batch(?:\/([1-3]))?$/;
 
@@ -43,12 +43,8 @@ export function createV3RecipientBatchRoutes({ store, solanaCluster, solanaRpcUr
   submitTransaction = submitCreatorSettlement,
   retryState = creatorSettlementRetryState,
   originAllowed = allowedAuthOrigin, body = async () => ({}) }) {
-  const runClaimJob = createClaimJobs({ waitMs:jobWaitMs });
-  const claimBody = async req => { try { return req.claimBody ??= (await body(req)) || {}; } catch { return {}; } };
-  const json = (res, ...args) => {
-    if (res?.captured) { res.captured.value = { status:args[0], data:args[1] }; return true; }
-    respond(res, ...args); return true;
-  };
+  const {runClaimJob,json,awaitWalletInput,preparationAvailable}=createWalletClaimJobs({respond,waitMs:jobWaitMs});
+  const claimBody = async req => req.claimBody ??= (await body(req)) || {};
   async function claimBatch(req, res, url) {
     const match = req.method === 'POST' ? url.pathname.match(internalX ? X_FUNDING_ROUTE : ROUTE) : null;
     if (!match) return false;
@@ -74,7 +70,7 @@ export function createV3RecipientBatchRoutes({ store, solanaCluster, solanaRpcUr
       return json(res, 503, { error:'The approved V3 Devnet program is not configured.' });
     let authority;
     try { authority = v3AuthorityKeypair(); } catch {}
-    const deadlineAt = Date.now() + deadlineMs;
+    const deadlineAt = Math.min(Date.now() + deadlineMs,claimSession.expiresAt);
     const ledger = kind === 'referral' ? 'v3ReferralPayouts' : kind === 'creator-reward' ? 'v3CreatorRewardFunding' : 'v3CreatorWalletPayout';
     const category = kind === 'referral' ? level + 1 : 0;
     const beneficiary = kind === 'creator-wallet' ? 0 : kind === 'creator-reward' ? 1 : category + 2;
@@ -144,6 +140,8 @@ export function createV3RecipientBatchRoutes({ store, solanaCluster, solanaRpcUr
       }
       if (!retry?.retry) return pending(openSignature, openBatch);
     }
+    if((req.internalInput||req.claimBody)?.walletSignedTransaction&&!preparationAvailable(res)&&!open)
+      return json(res,409,{code:'WALLET_CLAIM_PREPARATION_REQUIRED',error:'This signing preparation is unavailable. Recover any original payment before preparing again.'});
     // Choose the members: the open batch exactly, else every payable collection.
     const payable = new Map();
     const consider = source => {
@@ -240,10 +238,22 @@ export function createV3RecipientBatchRoutes({ store, solanaCluster, solanaRpcUr
     }
     // The claimer's wallet (the X owner's receiving wallet for X funding) pays the network fee.
     const instructions = approval ? [approval.instruction, payout.instruction] : [payout.instruction];
-    const input = req.internalInput || await claimBody(req);
-    if (!input?.walletSignedTransaction)
-      return json(res, ...await walletClaimRequest({ claimRead, wallet, instructions,
-        details:{ mint, kind, recipient:recipient.toBase58(), ...(level ? { level } : {}), collections:sources, amountLamports:String(total) } }));
+    let input = req.internalInput || await claimBody(req);
+    if (!input?.walletSignedTransaction){
+      const request=await walletClaimRequest({claimRead,wallet,instructions,
+        details:{mint,kind,recipient:recipient.toBase58(),...(level?{level}:{}),collections:sources,amountLamports:String(total)}});
+      json(res,...request);if(request[1].status!=='awaiting-wallet-signature')return true;
+      input=await awaitWalletInput(res);if(!input)return true;
+      if(claimSession.expiresAt<=Date.now())return json(res,401,{error:'Sign in with the earning wallet again.'});
+      const fresh=await resumedClaimState({store,state,mint,ledger,keys:sources.map(keyOf)});
+      if(fresh.original)return claimBatch(req,res,url);
+      if(fresh.changed)return json(res,409,{error:'The frozen combined claim sources changed. Review this claim again.'});
+      try{const ready=await claimRead(({connection})=>verifyReadiness({connection,programId,cluster:solanaCluster,
+        expectedProgramDataSha256:approvedHash,mint,creatorWallet:launch.creatorWallet,
+        initialAuthority:launch.pumpFeeRoute.initialAuthority,split:launch.pumpFeeRoute.protocolSplit}));
+        if(!ready.ready||ready.configuredRouter!==state.collections[sources[0]].router)return json(res,503,{error:'The current claim deployment is not verified.',retryable:true});
+      }catch{return json(res,503,{error:'Current claim readiness is unavailable. Retry this original claim.',retryable:true});}
+    }
     let transaction, latest;
     try {
       transaction = verifyWalletPaidClaim({ signedTransaction:input.walletSignedTransaction, instructions, wallet, authority:authority.publicKey });
@@ -293,10 +303,14 @@ export function createV3RecipientBatchRoutes({ store, solanaCluster, solanaRpcUr
   return async function handleV3RecipientBatchClaims(req, res, url) {
     const match = req.method === 'POST' ? url.pathname.match(internalX ? X_FUNDING_ROUTE : ROUTE) : null;
     if (!match) return false;
-    if (internalX) return claimBatch(req, res, url);
     const session = await referralSession(req);
-    if (!session?.wallet) return claimBatch(req, res, url);
-    return runClaimJob({ key:`${match[2]}:${match[1]}:${match[3] || ''}:${session.wallet}`, respond, res,
+    if (!session?.wallet || !Number.isFinite(session.expiresAt) || session.expiresAt <= Date.now()
+      || solanaCluster !== 'devnet' || !internalX&&!originAllowed(req, env.CORS_ORIGIN)) return claimBatch(req, res, url);
+    // Ending the HTTP response can drain an unread IncomingMessage. Retain the
+    // bounded, validated body before any job can answer202 and outlive it.
+    const input=internalX?req.internalInput:await claimBody(req);
+    return runClaimJob({key:`${internalX?'x-funding':match[2]}:${match[1]}:${match[3]||''}:${session.wallet}:${env.FUNDED_V3_FEE_ROUTER_PROGRAM_ID}:${env.FUNDED_V3_PROGRAM_DATA_SHA256}:${internalX?JSON.stringify([input.xUserId,[...input.sources].sort()]):''}`,
+      input,deadlineAt:Math.min(Date.now()+deadlineMs,session.expiresAt),res,
       start:target => claimBatch(req, target, url) });
   };
 }

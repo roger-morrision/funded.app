@@ -29,10 +29,10 @@ export function createV3Routes(dependencies) {
     env:{ ...(dependencies.env || process.env), FUNDED_V3_AUTO_DISBURSEMENT_ENABLED:'true' },
     respond:(res, status, data) => { res.result = { status, data }; } });
   // The X owner's receiving wallet pays the funding transaction's network fee.
-  const fundCreatorReward = async ({ mint, collectionSignature, feePayer, walletSignedTransaction }) => {
+  const fundCreatorReward = async ({ mint, collectionSignature, feePayer, expiresAt, walletSignedTransaction }) => {
     const out = {};
     await fundingRoute({ method:'POST', headers:{}, internalInput:{ mint, collectionSignature, action:'creator-reward-funding',
-      claimFeePayer:feePayer, walletSignedTransaction } },
+      claimFeePayer:feePayer,claimFeePayerExpiresAt:expiresAt, walletSignedTransaction } },
       out, new URL('http://internal/api/keeper/disburse-v3'));
     return out.result || { status:500, data:{} };
   };
