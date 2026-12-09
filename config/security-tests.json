@@ -3,6 +3,14 @@
   "scope": "Current-source security regressions including app trading-fee referral policy, atomic funding, receipt proofs, durable wallet-paid claims, backfill, rollback protection and versioned bonus scoring; local fixtures, not independent audit or live deployment acceptance.",
   "files": [
     {
+      "path": "tests/claim-progress.browser.test.mjs",
+      "requiredTests": [
+        "a timed-out X claim keeps unverified payout confirmation pending",
+        "the X controller reports a browser timeout as pending without claiming failure or payment",
+        "a verified X payout stays paid when refreshing the Rewards list fails"
+      ]
+    },
+    {
       "path": "tests/security/holder-index-scan-limit.test.mjs",
       "requiredTests": [
         "provider scan-limit fallback verifies indexed addresses against full on-chain mint supply",
@@ -1484,6 +1492,7 @@
     {
       "path": "tests/wallet-claim-verification.test.mjs",
       "requiredTests": [
+        "a timeout after wallet approval preserves the original claim and never resends the signed body",
         "slow claim preparation and submission poll the existing job and send the wallet approval once",
         "a verification job that never completes stops with a bounded retry message and never signs",
         "a stalled HTTP request 1 cannot outlive the claim deadline",

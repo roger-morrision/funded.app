@@ -30,7 +30,23 @@ test('a verification job that never completes stops with a bounded retry message
  await turn();t.mock.timers.tick(120001);await turn();
  assert.equal(done,true,'The polling deadline must finish without another full request window');
  await pending;assert.equal(result,undefined);assert.match(error?.message||'',/verification.*still running|check.*claim/i);
+ assert.equal(error.code,'WALLET_CLAIM_PENDING','A browser timeout does not prove the detached claim failed');
  assert.ok(calls<=2);
+});
+
+test('a timeout after wallet approval preserves the original claim and never resends the signed body',async t=>{
+ t.mock.timers.enable({apis:['setTimeout','Date'],now:Date.now()});
+ const bodies=[];let approvals=0,error;
+ const pending=walletPaying(async(_path,options)=>{
+  bodies.push(options.body);
+  return{data:bodies.length===1?{status:'awaiting-wallet-signature',transaction:'original-preparation'}:{status:'verifying',retryable:true}};
+ },async()=>{approvals++;return{walletSignedTransaction:'original-wallet-approval'};})('/claim',{method:'POST',body:{source:'original-source'}})
+  .catch(value=>{error=value;});
+ await turn();t.mock.timers.tick(1000);await turn();t.mock.timers.tick(120001);await pending;
+ assert.equal(error.code,'WALLET_CLAIM_PENDING');assert.equal(approvals,1);
+ assert.equal(bodies.filter(body=>body.walletSignedTransaction).length,1);
+ assert(bodies.every(body=>body.source==='original-source'));
+ const completedRequests=bodies.length;t.mock.timers.tick(60000);await turn();assert.equal(bodies.length,completedRequests);
 });
 
 for(const stallAt of [1,2])test(`a stalled HTTP request ${stallAt} cannot outlive the claim deadline`,async t=>{
@@ -43,6 +59,7 @@ for(const stallAt of [1,2])test(`a stalled HTTP request ${stallAt} cannot outliv
  await turn();if(stallAt===2){t.mock.timers.tick(1000);await turn();}
  t.mock.timers.tick(120001);await turn();assert.equal(done,true,'The unresolved HTTP operation must not keep the phase alive');
  await pending;assert.match(error?.message||'',/verification.*still running/i);assert.equal(signal.aborted,true);
+ assert.equal(error.code,'WALLET_CLAIM_PENDING');
 });
 
 test('caller cancellation stops the polling request without signing or resubmitting',async()=>{

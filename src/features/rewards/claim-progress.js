@@ -11,13 +11,15 @@ const sol = lamports => {
 };
 
 export function createClaimProgress(root, { explorerHref = () => '', now = Date.now, schedule = setInterval, cancel = clearInterval } = {}) {
-  if (!root) return { start() {}, step() {}, note() {}, success() {}, fail() {}, stop() {} };
+  if (!root) return { start() {}, step() {}, note() {}, success() {}, pending() {}, fail() {}, stop() {} };
   const doc = root.ownerDocument;
   const el = (tag, className, text) => { const node = doc.createElement(tag); if (className) node.className = className; if (text != null) node.textContent = text; return node; };
   let current = null, startedAt = 0, stepStartedAt = 0, noteText = '', timer = null, finished = false;
   const state = id => {
     const index = CLAIM_STEPS.findIndex(([key]) => key === id), at = CLAIM_STEPS.findIndex(([key]) => key === current);
-    return finished === 'failed' && index === at ? 'failed' : finished ? 'done' : index < at ? 'done' : index === at ? 'active' : 'pending';
+    if (finished === true || index < at) return 'done';
+    if (index > at || finished === 'pending') return 'pending';
+    return finished === 'failed' ? 'failed' : 'active';
   };
   function renderSteps() {
     root.replaceChildren();
@@ -49,6 +51,13 @@ export function createClaimProgress(root, { explorerHref = () => '', now = Date.
         el('span', '', ` in ${Math.max(1, Math.round((now() - startedAt) / 1000))}s. Finalized on Solana and verified.`));
       const href = signature ? explorerHref(signature) : '';
       if (href) { const link = el('a', '', 'View payout transaction'); link.href = href; link.target = '_blank'; link.rel = 'noopener noreferrer'; box.append(doc.createElement('br'), link); }
+      root.append(box);
+    },
+    pending(message) {
+      cancel(timer); timer = null; finished = 'pending'; renderSteps();
+      const box = el('div', 'claim-result pending');
+      box.append(el('strong', '', 'Claim status pending. '),
+        el('span', '', `${message || 'The claim outcome is not confirmed yet.'} The server may still finish this claim. Refresh Rewards to check its existing payment before trying again.`));
       root.append(box);
     },
     fail(message) {

@@ -3,6 +3,7 @@
 // again with the signatures; the app checks the wallet signed exactly what it prepared before
 // adding its payout authority's signature.
 export const WALLET_SIGNATURE_STATUS='awaiting-wallet-signature';
+export const WALLET_CLAIM_PENDING='WALLET_CLAIM_PENDING';
 export const needsWalletSignature=data=>data?.status===WALLET_SIGNATURE_STATUS
   &&(typeof data.transaction==='string'||Array.isArray(data.transactions)&&data.transactions.every(item=>typeof item==='string'));
 
@@ -14,7 +15,7 @@ export const walletPaying=(request,signOne)=>async(path,options={})=>{
     const controller=new AbortController(),cancel=()=>controller.abort(options.signal.reason);
     let stop;
     const stopped=new Promise((_,reject)=>{stop=()=>reject(controller.signal.reason);controller.signal.addEventListener('abort',stop,{once:true});});
-    const timer=setTimeout(()=>controller.abort(new Error('Claim verification is still running. Check this same claim again shortly.')),120_000);
+    const timer=setTimeout(()=>controller.abort(Object.assign(new Error('Claim verification is still running. Check this same claim again shortly.'),{code:WALLET_CLAIM_PENDING})),120_000);
     const send=async requestOptions=>{
       controller.signal.throwIfAborted();
       return Promise.race([request(path,{...requestOptions,signal:controller.signal}),stopped]);

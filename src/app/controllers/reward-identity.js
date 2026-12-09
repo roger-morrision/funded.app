@@ -1,6 +1,6 @@
 import {claimXRewardsBatch} from '../../features/rewards/claim-x-reward.js';
 import {createClaimProgress} from '../../features/rewards/claim-progress.js';
-import {walletPayingRequest} from '../../features/shared/wallet-claim.js';
+import {walletPayingRequest,WALLET_CLAIM_PENDING} from '../../features/shared/wallet-claim.js';
 import {refreshXClaimAll} from '../../features/rewards/x-claim-all.js';
 import {refreshCreatorClaimPanel} from '../../features/fees/creator-claim-all.js';
 import {refreshReferralClaimPanel} from '../../features/referrals/claim-all.js';
@@ -59,10 +59,12 @@ export function createRewardIdentityController(appState) {
           status.textContent='Verifying every reward of this token on-chain before paying. This can take a minute…';}});
       progress.success({amountLamports:proof.amountLamports,signature:proof.payment.signature});
       status.textContent='X rewards paid and verified.';
-      await appState.refreshXClaims();
+      try { await appState.refreshXClaims(); }
+      catch { status.textContent='X rewards paid and verified. Refresh Rewards to update the list.'; }
     } catch(error) {
       status.textContent=error.message||'V3 X payout is unavailable.';
-      progress.fail(error.message||'V3 X payout is unavailable.');
+      if(error?.code===WALLET_CLAIM_PENDING)progress.pending(error.message);
+      else progress.fail(error.message||'V3 X payout is unavailable.');
     }
     finally { progress.stop();button.textContent=idleLabel;button.disabled=false;appState.syncXClaimFlow(); }
   }
