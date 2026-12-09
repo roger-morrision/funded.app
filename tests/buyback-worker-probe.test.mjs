@@ -100,6 +100,9 @@ test('failed actual buyback child preserves observed counters and IPC in its dur
  assert.equal(report.status,'incomplete');assert.equal(report.timeout?.mode,'timeout-recovery');
  const error=report.timeout.messages.find(row=>row.type==='error');assert(error);
  assert.deepEqual(error.counters,{priceSigningRequests:0,authoritySigningCalls:0,broadcastCalls:0,freshBlockhashCalls:0,quoteCalls:0,confirmationCalls:0,injectedReadTimeouts:0});
+ assert.equal(error.stage,'connection');assert(Number.isFinite(error.elapsedMs)&&error.elapsedMs>=0);
+ const first=report.timeout.messages.find(row=>row.type==='stage');assert.equal(first.stage,'connection');
+ assert(first.elapsedMs>=0&&Number.isFinite(first.remainingWindowMs));
  assert.equal(report.timeout.killedChild,false);assert.equal(report.timeout.exitCode,1);assert.equal(report.actualCrashAcceptance,undefined);
 });
 
@@ -127,15 +130,32 @@ test('the actual child timeout stage invokes production recovery before direct p
  const marker="\n if(values.mode==='timeout-recovery'){\n";
  const start=text.indexOf(marker);assert(start>=0,'The actual child timeout branch must remain identifiable.');
  const branch=text.slice(start+marker.length,text.indexOf('\n }else{',start));
- const execute=new Function('assert','route','proveOriginalBuyback','connection','store','spec','counters','env','original','buybackAttemptIdentity','return (async()=>{'+branch+'})();');
+ const execute=new Function('assert','route','proveOriginalBuyback','connection','store','spec','counters','env','original','buybackAttemptIdentity','checkpoint','return (async()=>{'+branch+'})();');
  const names=['priceSigningRequests','authoritySigningCalls','broadcastCalls','freshBlockhashCalls','quoteCalls'];
  for(const invalid of [null,'wire',...names]){
   const f=fixture(),original=structuredClone(f.row),counters=Object.fromEntries([...names,'injectedReadTimeouts'].map(name=>[name,0])),calls=[];
   const route=async()=>{calls.push('production-route');counters.injectedReadTimeouts++;if(invalid==='wire')await f.store.update(s=>{s.v3BuybackOrders[f.spec.orderKey].blockhash=String(key(9).publicKey);});else if(invalid)counters[invalid]++;};
   const prove=async()=>{calls.push('direct-proof');counters.injectedReadTimeouts++;throw Error('Injected archival timeout');};
-  const run=()=>execute(assert,route,prove,{},f.store,f.spec,counters,{},original,buybackAttemptIdentity);
+  const run=()=>execute(assert,route,prove,{},f.store,f.spec,counters,{},original,buybackAttemptIdentity,()=>{});
   if(invalid)await assert.rejects(run());else{await run();assert.deepEqual(calls,['production-route','direct-proof']);assert.equal(counters.injectedReadTimeouts,2);}
  }
+});
+
+test('child journal admission preserves signing deadline and original-wire guards without repeating production chain proofs',async()=>{
+ const text=(await readFile(new URL('../scripts/devnet-e2e/buyback-worker-child.mjs',import.meta.url),'utf8')).replaceAll('\r\n','\n');
+ const start=text.indexOf(' const connection=await buybackProbeConnection();'),end=text.indexOf('\n const store=guardBuybackJournal',start);
+ assert(start>=0&&end>start);
+ const admission=new Function('assert','buybackProbeConnection','buybackProbeStore','readBuybackSource','spec','values','process','requireBuybackWire','checkpoint',
+  'let baseStore;return (async()=>{'+text.slice(start,end)+';return original;})();');
+ const f=fixture(),store={read:async()=>({v3BuybackOrders:{}})},env={FUNDED_BUYBACK_CRASH_LIVE:'devnet-reviewed-single-source'};
+ const run=(mode,spec=f.spec)=>admission(assert,async()=>({}),async()=>store,async()=>{throw Error('Duplicate full readiness/settlement proof exhausted signing headroom.');},spec,{mode},{env},requireBuybackWire,()=>{});
+ assert.equal(await run('crash'),undefined);
+ await assert.rejects(run('crash',{...f.spec,deadlineAt:new Date(Date.now()+29000).toISOString()}),/insufficient signing time/);
+ store.read=async()=>({v3BuybackOrders:{[f.spec.orderKey]:f.row}});
+ await assert.rejects(run('crash'),/pre-existing signed burn/);
+ assert.deepEqual(await run('recovery'),f.row);
+ store.read=async()=>({v3BuybackOrders:{[f.spec.orderKey]:{...f.row,blockhash:String(key(9).publicKey)}}});
+ await assert.rejects(run('recovery'));
 });
 
 test('command entry points refuse ambiguous modes and standalone children before any live dependency',async()=>{

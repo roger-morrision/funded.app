@@ -10,10 +10,11 @@ export class UncertainTransactionError extends Error {
   }
 }
 
-export function createChain(connection, { persistSigned } = {}) {
+export function createChain(connection, { persistSigned, beforeSign } = {}) {
   async function sendFinalized(instructions, signers) {
     const block = await connection.getLatestBlockhash('finalized');
     const tx = new Transaction({ recentBlockhash: block.blockhash, feePayer: signers[0].publicKey }).add(...instructions);
+    if (beforeSign) await beforeSign({ transaction:tx, block });
     tx.sign(...signers);
     const signature = bs58.encode(tx.signature), wire = tx.serialize();
     await persistSigned?.({ signature, transactionBase64: wire.toString('base64'), ...block });

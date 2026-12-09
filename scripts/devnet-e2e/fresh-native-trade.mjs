@@ -17,7 +17,7 @@ export function assertFreshTradeDebit(before,after){
   assert(Number.isSafeInteger(before)&&Number.isSafeInteger(after)&&after>=0&&before>after
     &&before-after<=FRESH_TRADE_CAP_LAMPORTS,'Fresh native trade exceeds its 120m lamport envelope or balances are unavailable.');
 }
-export async function executeFreshNativeTrade({ctx,mint,journal}){
+export async function executeFreshNativeTrade({ctx,mint,journal,beforeBuySubmission=async()=>{},beforeBuySigning=async()=>{}}){
   assert(!ctx.dryRun&&QA_MINTS.has(mint)&&ctx.api.hasToken());
   const connection=ctx.chain.connection,payer=ctx.funder;
   assert.equal(await ctx.chain.programDataSha256(ctx.config.programId),ctx.config.programDataSha256);
@@ -49,7 +49,17 @@ export async function executeFreshNativeTrade({ctx,mint,journal}){
     quoteId:quote.id,buyLamports:'100000000',maximumDebitLamports:String(FRESH_TRADE_CAP_LAMPORTS),
     simulatedDebitLamports:String(before-simulatedAfter)});
   assert.equal(await connection.getBalance(payer.publicKey,'confirmed'),before,'QA payer changed after simulation; review concurrent spending first.');
-  const chain=createChain(connection,{persistSigned:row=>journal({event:'signed-buy',...row})});
+  const chain=createChain(connection,{persistSigned:row=>journal({event:'signed-buy',...row}),beforeSign:async details=>{
+    assert.equal(await connection.getBalance(payer.publicKey,'confirmed'),before,'QA payer changed before final financial signing.');
+    await beforeBuySigning({...details,mint,payer:payer.publicKey.toBase58(),quoteId:quote.id,quoteExpiresAt:quote.expiresAt});
+    assert(Date.parse(quote.expiresAt)>Date.now()+15000,'The reviewed trade quote expired before financial transaction signing.');
+  }});
+  // A root controller can prepare the unsigned trade before starting its
+  // bounded buyback-worker watchdog. No source-creating buy precedes admission.
+  await beforeBuySubmission({mint,baselineSlot,payer:payer.publicKey.toBase58(),quoteId:quote.id,quoteExpiresAt:quote.expiresAt,
+    maximumDebitLamports:String(FRESH_TRADE_CAP_LAMPORTS)});
+  assert(Date.parse(quote.expiresAt)>Date.now()+15000,'The reviewed trade quote expired during watchdog admission; no buy was signed.');
+  assert.equal(await connection.getBalance(payer.publicKey,'confirmed'),before,'QA payer changed during watchdog admission; no buy was signed.');
   // Deliberately no retry around signing/submission. Any uncertain outcome is
   // reconciled from the exact signature saved above before another spend.
   const buySignature=await chain.sendFinalized(trade.instructions,[payer]);

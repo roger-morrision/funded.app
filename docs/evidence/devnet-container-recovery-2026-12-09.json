@@ -1,0 +1,640 @@
+{
+  "scope": "real-devnet-restored-original-container-acceptance",
+  "runId": "32b31de36ee669fe10b1e9fd",
+  "baselineSha256": "3793ba9ab62b3921141b498674a274ddbb39f5020b3e95440347f0881cb4fb52",
+  "helperSha256": "020496baa0864f6bafef1015b41959e586908b8b8e2964853c378706a4612400",
+  "image": "sha256:88b0fa6477df3c431e1a76ca37a27aa3b24b28144a74dbd3b938df28003012f3",
+  "revision": "45adbf0ac4be07d9bf7661650bf8ce59b9f020be",
+  "sourceVolume": "funded_vip_devnet_rewards_20261201",
+  "runDirectory": "/tmp/devnet-reward-container-32b31de36ee669fe10b1e9fd",
+  "qaDirectory": "/var/lib/docker/volumes/funded_vip_devnet_rewards_20261201/_data/qa/container-recovery-32b31de36ee669fe10b1e9fd",
+  "assets": [
+    "SOL",
+    "USDC"
+  ],
+  "cuts": [
+    "before-recovery",
+    "proof-commit"
+  ],
+  "maximumPhaseSeconds": 120,
+  "limits": {
+    "cpu": 0.75,
+    "memoryBytes": 536870912,
+    "swapBytes": 0,
+    "pids": 128,
+    "capDrop": [
+      "ALL"
+    ],
+    "noNewPrivileges": true
+  },
+  "newSigningAuthorized": false,
+  "broadcastAuthorized": false,
+  "qualification": "Real historical two-leaf chain proofs, reconstructed prepared state, isolated same-volume container kill/restart; no live 1000-recipient or HTTP/background-service certification.",
+  "startedAt": "2026-12-09T10:42:49.488084+00:00",
+  "status": "verified",
+  "results": [
+    {
+      "asset": "SOL",
+      "cut": "before-recovery",
+      "clone": "/var/lib/docker/volumes/funded_vip_devnet_rewards_20261201/_data/qa/container-recovery-32b31de36ee669fe10b1e9fd/sol-before-recovery",
+      "identity": {
+        "signature": "2HYWjCJHf146zEH6EV55tdDjbCX2MdhStEJs67TZ1RU8kQWMg1J6WwvdQ67oLRn3t7xSee461wNnoay7A4iNXSRr",
+        "messageHash": "a7b372d2ca3e0e492dd2b0d3bb0d72735d6d4ad5072e411a6bc666d6bcbf69c5",
+        "wireSha256": "619aef6e9d4707828cb94a7266750fbc31cb792c606936547d989e50a4e7276e"
+      },
+      "crash": {
+        "id": "ac95bd0e9a0fcc1867e114abcd6a66694fc7942a5a06d6a1e92b5dccfb5ebaaf",
+        "name": "funded-qa-reward-32b31de36ee6-sol-before-recovery-crash",
+        "image": "sha256:88b0fa6477df3c431e1a76ca37a27aa3b24b28144a74dbd3b938df28003012f3",
+        "mounts": [
+          {
+            "Type": "volume",
+            "Name": "funded_vip_devnet_rewards_20261201",
+            "Source": "/var/lib/docker/volumes/funded_vip_devnet_rewards_20261201/_data",
+            "Destination": "/app/data/qa/reward-worker-default-bitmap/479d3d82/sol/funded-reward-worker-crash-4368b038c64bddcde89d106e",
+            "RW": true
+          },
+          {
+            "Type": "bind",
+            "Name": null,
+            "Source": "/tmp/devnet-reward-container-32b31de36ee669fe10b1e9fd/reward-container-recovery.mjs",
+            "Destination": "/app/scripts/devnet-e2e/reward-container-recovery.mjs",
+            "RW": false
+          }
+        ],
+        "volumeSubpath": "qa/container-recovery-32b31de36ee669fe10b1e9fd/sol-before-recovery",
+        "resourceBoundsVerified": true,
+        "exitCode": 137,
+        "oomKilled": false,
+        "checkpointDirectoryFsynced": true,
+        "checkpointSha256": "908424241788c766dbed80054977c3317662a30c64e692c71e4c5196c08631ae",
+        "ledgerSha256AtCut": "131f7dbfd5215b734b2e2ec87c77becd6bf96859944b5cc0879b81e51210f017",
+        "attemptStateAtCut": "prepared",
+        "paidRecordsAtCut": 0
+      },
+      "recoveries": [
+        {
+          "id": "e85243d784975d9e5e34128ffccd2e0305bcd2436eda3a501ceba69a336bb9a1",
+          "name": "funded-qa-reward-32b31de36ee6-sol-before-recovery-restart",
+          "image": "sha256:88b0fa6477df3c431e1a76ca37a27aa3b24b28144a74dbd3b938df28003012f3",
+          "mounts": [
+            {
+              "Type": "volume",
+              "Name": "funded_vip_devnet_rewards_20261201",
+              "Source": "/var/lib/docker/volumes/funded_vip_devnet_rewards_20261201/_data",
+              "Destination": "/app/data/qa/reward-worker-default-bitmap/479d3d82/sol/funded-reward-worker-crash-4368b038c64bddcde89d106e",
+              "RW": true
+            },
+            {
+              "Type": "bind",
+              "Name": null,
+              "Source": "/tmp/devnet-reward-container-32b31de36ee669fe10b1e9fd/reward-container-recovery.mjs",
+              "Destination": "/app/scripts/devnet-e2e/reward-container-recovery.mjs",
+              "RW": false
+            }
+          ],
+          "volumeSubpath": "qa/container-recovery-32b31de36ee669fe10b1e9fd/sol-before-recovery",
+          "resourceBoundsVerified": true,
+          "exitCode": 0,
+          "oomKilled": false,
+          "report": {
+            "scope": "restored-historical-real-devnet-original-container-recovery",
+            "asset": "SOL",
+            "identity": {
+              "signature": "2HYWjCJHf146zEH6EV55tdDjbCX2MdhStEJs67TZ1RU8kQWMg1J6WwvdQ67oLRn3t7xSee461wNnoay7A4iNXSRr",
+              "messageHash": "a7b372d2ca3e0e492dd2b0d3bb0d72735d6d4ad5072e411a6bc666d6bcbf69c5",
+              "wireSha256": "619aef6e9d4707828cb94a7266750fbc31cb792c606936547d989e50a4e7276e"
+            },
+            "planDigest": "fb8e8d36bd34ab66786867f78f522482059681c2bcf12bf0b6fa791c31295f92",
+            "paidCount": 2,
+            "status": "paid",
+            "counters": {
+              "signingCalls": 0,
+              "broadcastCalls": 0,
+              "freshBlockhashCalls": 0
+            },
+            "elapsedMs": 24731.149533,
+            "cgroup": {
+              "cpu.max": "75000 100000",
+              "memory.max": "536870912",
+              "memory.swap.max": "0",
+              "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+              "memory.peak": "45797376"
+            },
+            "node": "v24.23.0",
+            "platform": "linux",
+            "build": "45adbf0ac4be07d9bf7661650bf8ce59b9f020be",
+            "limits": "Real finalized chain evidence for the retained original signed two-leaf payout. Isolated reconstructed prepared journal. External controller must separately record actual container SIGKILL/restart and production mount identity; this alone does not prove those actions or live 1000-recipient throughput."
+          }
+        },
+        {
+          "id": "4acad2b26b75e8a2dfa6ba110fad4739accb9e62a6490eb1b126b428b3f65f9d",
+          "name": "funded-qa-reward-32b31de36ee6-sol-before-recovery-duplicate",
+          "image": "sha256:88b0fa6477df3c431e1a76ca37a27aa3b24b28144a74dbd3b938df28003012f3",
+          "mounts": [
+            {
+              "Type": "volume",
+              "Name": "funded_vip_devnet_rewards_20261201",
+              "Source": "/var/lib/docker/volumes/funded_vip_devnet_rewards_20261201/_data",
+              "Destination": "/app/data/qa/reward-worker-default-bitmap/479d3d82/sol/funded-reward-worker-crash-4368b038c64bddcde89d106e",
+              "RW": true
+            },
+            {
+              "Type": "bind",
+              "Name": null,
+              "Source": "/tmp/devnet-reward-container-32b31de36ee669fe10b1e9fd/reward-container-recovery.mjs",
+              "Destination": "/app/scripts/devnet-e2e/reward-container-recovery.mjs",
+              "RW": false
+            }
+          ],
+          "volumeSubpath": "qa/container-recovery-32b31de36ee669fe10b1e9fd/sol-before-recovery",
+          "resourceBoundsVerified": true,
+          "exitCode": 0,
+          "oomKilled": false,
+          "report": {
+            "scope": "restored-historical-real-devnet-original-container-recovery",
+            "asset": "SOL",
+            "identity": {
+              "signature": "2HYWjCJHf146zEH6EV55tdDjbCX2MdhStEJs67TZ1RU8kQWMg1J6WwvdQ67oLRn3t7xSee461wNnoay7A4iNXSRr",
+              "messageHash": "a7b372d2ca3e0e492dd2b0d3bb0d72735d6d4ad5072e411a6bc666d6bcbf69c5",
+              "wireSha256": "619aef6e9d4707828cb94a7266750fbc31cb792c606936547d989e50a4e7276e"
+            },
+            "planDigest": "fb8e8d36bd34ab66786867f78f522482059681c2bcf12bf0b6fa791c31295f92",
+            "paidCount": 2,
+            "status": "paid",
+            "counters": {
+              "signingCalls": 0,
+              "broadcastCalls": 0,
+              "freshBlockhashCalls": 0
+            },
+            "elapsedMs": 30569.094510000003,
+            "cgroup": {
+              "cpu.max": "75000 100000",
+              "memory.max": "536870912",
+              "memory.swap.max": "0",
+              "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+              "memory.peak": "47169536"
+            },
+            "node": "v24.23.0",
+            "platform": "linux",
+            "build": "45adbf0ac4be07d9bf7661650bf8ce59b9f020be",
+            "limits": "Real finalized chain evidence for the retained original signed two-leaf payout. Isolated reconstructed prepared journal. External controller must separately record actual container SIGKILL/restart and production mount identity; this alone does not prove those actions or live 1000-recipient throughput."
+          }
+        }
+      ]
+    },
+    {
+      "asset": "SOL",
+      "cut": "proof-commit",
+      "clone": "/var/lib/docker/volumes/funded_vip_devnet_rewards_20261201/_data/qa/container-recovery-32b31de36ee669fe10b1e9fd/sol-proof-commit",
+      "identity": {
+        "signature": "2HYWjCJHf146zEH6EV55tdDjbCX2MdhStEJs67TZ1RU8kQWMg1J6WwvdQ67oLRn3t7xSee461wNnoay7A4iNXSRr",
+        "messageHash": "a7b372d2ca3e0e492dd2b0d3bb0d72735d6d4ad5072e411a6bc666d6bcbf69c5",
+        "wireSha256": "619aef6e9d4707828cb94a7266750fbc31cb792c606936547d989e50a4e7276e"
+      },
+      "crash": {
+        "id": "55aa5a44fcef907b151bc78b2622f9bb026ffcf81c8dce5304fa041cf7b736ce",
+        "name": "funded-qa-reward-32b31de36ee6-sol-proof-commit-crash",
+        "image": "sha256:88b0fa6477df3c431e1a76ca37a27aa3b24b28144a74dbd3b938df28003012f3",
+        "mounts": [
+          {
+            "Type": "volume",
+            "Name": "funded_vip_devnet_rewards_20261201",
+            "Source": "/var/lib/docker/volumes/funded_vip_devnet_rewards_20261201/_data",
+            "Destination": "/app/data/qa/reward-worker-default-bitmap/479d3d82/sol/funded-reward-worker-crash-4368b038c64bddcde89d106e",
+            "RW": true
+          },
+          {
+            "Type": "bind",
+            "Name": null,
+            "Source": "/tmp/devnet-reward-container-32b31de36ee669fe10b1e9fd/reward-container-recovery.mjs",
+            "Destination": "/app/scripts/devnet-e2e/reward-container-recovery.mjs",
+            "RW": false
+          }
+        ],
+        "volumeSubpath": "qa/container-recovery-32b31de36ee669fe10b1e9fd/sol-proof-commit",
+        "resourceBoundsVerified": true,
+        "exitCode": 137,
+        "oomKilled": false,
+        "checkpointDirectoryFsynced": true,
+        "checkpointSha256": "393826a5fb6c0e2f8040411bc3dcfa953019b9b9ebdb97540baaa2a857268cb9",
+        "ledgerSha256AtCut": "4eadcb22f196094c0df47c6d9d457034d767289435139750e764a4cd82f795dc",
+        "attemptStateAtCut": "verified",
+        "paidRecordsAtCut": 2
+      },
+      "recoveries": [
+        {
+          "id": "2d98be64e16ff1184f9936ede13689f82f00d2db0f89595a1f6ddfaf964502db",
+          "name": "funded-qa-reward-32b31de36ee6-sol-proof-commit-restart",
+          "image": "sha256:88b0fa6477df3c431e1a76ca37a27aa3b24b28144a74dbd3b938df28003012f3",
+          "mounts": [
+            {
+              "Type": "volume",
+              "Name": "funded_vip_devnet_rewards_20261201",
+              "Source": "/var/lib/docker/volumes/funded_vip_devnet_rewards_20261201/_data",
+              "Destination": "/app/data/qa/reward-worker-default-bitmap/479d3d82/sol/funded-reward-worker-crash-4368b038c64bddcde89d106e",
+              "RW": true
+            },
+            {
+              "Type": "bind",
+              "Name": null,
+              "Source": "/tmp/devnet-reward-container-32b31de36ee669fe10b1e9fd/reward-container-recovery.mjs",
+              "Destination": "/app/scripts/devnet-e2e/reward-container-recovery.mjs",
+              "RW": false
+            }
+          ],
+          "volumeSubpath": "qa/container-recovery-32b31de36ee669fe10b1e9fd/sol-proof-commit",
+          "resourceBoundsVerified": true,
+          "exitCode": 0,
+          "oomKilled": false,
+          "report": {
+            "scope": "restored-historical-real-devnet-original-container-recovery",
+            "asset": "SOL",
+            "identity": {
+              "signature": "2HYWjCJHf146zEH6EV55tdDjbCX2MdhStEJs67TZ1RU8kQWMg1J6WwvdQ67oLRn3t7xSee461wNnoay7A4iNXSRr",
+              "messageHash": "a7b372d2ca3e0e492dd2b0d3bb0d72735d6d4ad5072e411a6bc666d6bcbf69c5",
+              "wireSha256": "619aef6e9d4707828cb94a7266750fbc31cb792c606936547d989e50a4e7276e"
+            },
+            "planDigest": "fb8e8d36bd34ab66786867f78f522482059681c2bcf12bf0b6fa791c31295f92",
+            "paidCount": 2,
+            "status": "paid",
+            "counters": {
+              "signingCalls": 0,
+              "broadcastCalls": 0,
+              "freshBlockhashCalls": 0
+            },
+            "elapsedMs": 35161.169361,
+            "cgroup": {
+              "cpu.max": "75000 100000",
+              "memory.max": "536870912",
+              "memory.swap.max": "0",
+              "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+              "memory.peak": "47804416"
+            },
+            "node": "v24.23.0",
+            "platform": "linux",
+            "build": "45adbf0ac4be07d9bf7661650bf8ce59b9f020be",
+            "limits": "Real finalized chain evidence for the retained original signed two-leaf payout. Isolated reconstructed prepared journal. External controller must separately record actual container SIGKILL/restart and production mount identity; this alone does not prove those actions or live 1000-recipient throughput."
+          }
+        },
+        {
+          "id": "91400460ce459aa8a88f09f32f6ce89a3955fb128831c07aff22012fc35879dd",
+          "name": "funded-qa-reward-32b31de36ee6-sol-proof-commit-duplicate",
+          "image": "sha256:88b0fa6477df3c431e1a76ca37a27aa3b24b28144a74dbd3b938df28003012f3",
+          "mounts": [
+            {
+              "Type": "volume",
+              "Name": "funded_vip_devnet_rewards_20261201",
+              "Source": "/var/lib/docker/volumes/funded_vip_devnet_rewards_20261201/_data",
+              "Destination": "/app/data/qa/reward-worker-default-bitmap/479d3d82/sol/funded-reward-worker-crash-4368b038c64bddcde89d106e",
+              "RW": true
+            },
+            {
+              "Type": "bind",
+              "Name": null,
+              "Source": "/tmp/devnet-reward-container-32b31de36ee669fe10b1e9fd/reward-container-recovery.mjs",
+              "Destination": "/app/scripts/devnet-e2e/reward-container-recovery.mjs",
+              "RW": false
+            }
+          ],
+          "volumeSubpath": "qa/container-recovery-32b31de36ee669fe10b1e9fd/sol-proof-commit",
+          "resourceBoundsVerified": true,
+          "exitCode": 0,
+          "oomKilled": false,
+          "report": {
+            "scope": "restored-historical-real-devnet-original-container-recovery",
+            "asset": "SOL",
+            "identity": {
+              "signature": "2HYWjCJHf146zEH6EV55tdDjbCX2MdhStEJs67TZ1RU8kQWMg1J6WwvdQ67oLRn3t7xSee461wNnoay7A4iNXSRr",
+              "messageHash": "a7b372d2ca3e0e492dd2b0d3bb0d72735d6d4ad5072e411a6bc666d6bcbf69c5",
+              "wireSha256": "619aef6e9d4707828cb94a7266750fbc31cb792c606936547d989e50a4e7276e"
+            },
+            "planDigest": "fb8e8d36bd34ab66786867f78f522482059681c2bcf12bf0b6fa791c31295f92",
+            "paidCount": 2,
+            "status": "paid",
+            "counters": {
+              "signingCalls": 0,
+              "broadcastCalls": 0,
+              "freshBlockhashCalls": 0
+            },
+            "elapsedMs": 19395.000798999998,
+            "cgroup": {
+              "cpu.max": "75000 100000",
+              "memory.max": "536870912",
+              "memory.swap.max": "0",
+              "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+              "memory.peak": "47894528"
+            },
+            "node": "v24.23.0",
+            "platform": "linux",
+            "build": "45adbf0ac4be07d9bf7661650bf8ce59b9f020be",
+            "limits": "Real finalized chain evidence for the retained original signed two-leaf payout. Isolated reconstructed prepared journal. External controller must separately record actual container SIGKILL/restart and production mount identity; this alone does not prove those actions or live 1000-recipient throughput."
+          }
+        }
+      ]
+    },
+    {
+      "asset": "USDC",
+      "cut": "before-recovery",
+      "clone": "/var/lib/docker/volumes/funded_vip_devnet_rewards_20261201/_data/qa/container-recovery-32b31de36ee669fe10b1e9fd/usdc-before-recovery",
+      "identity": {
+        "signature": "4VcZy4Ay96mMXRF9VD9FVKdJCpuPafK7yPRdfdURmmiqAceYUTJaB57h6mnczwD6JENLMpS98M2WhESSoTnZ7h9C",
+        "messageHash": "b289ebec117ab6be8f403587d97087d526a16d971a840f95400ac764cfc14500",
+        "wireSha256": "8e444f641c7c86ffb5037dd0c5e64b220da500459416945bbd1ce18775c531b8"
+      },
+      "crash": {
+        "id": "d0a109cc58417e1aa0e2e193cfba3d7c7be97377266736a5bd6bf919045a15c9",
+        "name": "funded-qa-reward-32b31de36ee6-usdc-before-recovery-crash",
+        "image": "sha256:88b0fa6477df3c431e1a76ca37a27aa3b24b28144a74dbd3b938df28003012f3",
+        "mounts": [
+          {
+            "Type": "volume",
+            "Name": "funded_vip_devnet_rewards_20261201",
+            "Source": "/var/lib/docker/volumes/funded_vip_devnet_rewards_20261201/_data",
+            "Destination": "/app/data/qa/reward-worker-default-bitmap/479d3d82/usdc/funded-reward-worker-crash-52a061749d0f5b268c2abd9f",
+            "RW": true
+          },
+          {
+            "Type": "bind",
+            "Name": null,
+            "Source": "/tmp/devnet-reward-container-32b31de36ee669fe10b1e9fd/reward-container-recovery.mjs",
+            "Destination": "/app/scripts/devnet-e2e/reward-container-recovery.mjs",
+            "RW": false
+          }
+        ],
+        "volumeSubpath": "qa/container-recovery-32b31de36ee669fe10b1e9fd/usdc-before-recovery",
+        "resourceBoundsVerified": true,
+        "exitCode": 137,
+        "oomKilled": false,
+        "checkpointDirectoryFsynced": true,
+        "checkpointSha256": "714c0afbd877f9037441b2cfe2b074e027e745228b3893828ff7ad90547d6524",
+        "ledgerSha256AtCut": "5fbc4bf8d18188e4af0a13c55a69ca20784e8a2defeb800b1be43db3c0c678e8",
+        "attemptStateAtCut": "prepared",
+        "paidRecordsAtCut": 0
+      },
+      "recoveries": [
+        {
+          "id": "f294454dcd519a3835988ef9aefde40e4706256bc466ef187914ab1d0834eb44",
+          "name": "funded-qa-reward-32b31de36ee6-usdc-before-recovery-restart",
+          "image": "sha256:88b0fa6477df3c431e1a76ca37a27aa3b24b28144a74dbd3b938df28003012f3",
+          "mounts": [
+            {
+              "Type": "volume",
+              "Name": "funded_vip_devnet_rewards_20261201",
+              "Source": "/var/lib/docker/volumes/funded_vip_devnet_rewards_20261201/_data",
+              "Destination": "/app/data/qa/reward-worker-default-bitmap/479d3d82/usdc/funded-reward-worker-crash-52a061749d0f5b268c2abd9f",
+              "RW": true
+            },
+            {
+              "Type": "bind",
+              "Name": null,
+              "Source": "/tmp/devnet-reward-container-32b31de36ee669fe10b1e9fd/reward-container-recovery.mjs",
+              "Destination": "/app/scripts/devnet-e2e/reward-container-recovery.mjs",
+              "RW": false
+            }
+          ],
+          "volumeSubpath": "qa/container-recovery-32b31de36ee669fe10b1e9fd/usdc-before-recovery",
+          "resourceBoundsVerified": true,
+          "exitCode": 0,
+          "oomKilled": false,
+          "report": {
+            "scope": "restored-historical-real-devnet-original-container-recovery",
+            "asset": "USDC",
+            "identity": {
+              "signature": "4VcZy4Ay96mMXRF9VD9FVKdJCpuPafK7yPRdfdURmmiqAceYUTJaB57h6mnczwD6JENLMpS98M2WhESSoTnZ7h9C",
+              "messageHash": "b289ebec117ab6be8f403587d97087d526a16d971a840f95400ac764cfc14500",
+              "wireSha256": "8e444f641c7c86ffb5037dd0c5e64b220da500459416945bbd1ce18775c531b8"
+            },
+            "planDigest": "93e04c65601ad007fc5e579b03b69acd243b49f28fb43debed86e52771067f67",
+            "paidCount": 2,
+            "status": "paid",
+            "counters": {
+              "signingCalls": 0,
+              "broadcastCalls": 0,
+              "freshBlockhashCalls": 0
+            },
+            "elapsedMs": 17130.017286,
+            "cgroup": {
+              "cpu.max": "75000 100000",
+              "memory.max": "536870912",
+              "memory.swap.max": "0",
+              "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+              "memory.peak": "47890432"
+            },
+            "node": "v24.23.0",
+            "platform": "linux",
+            "build": "45adbf0ac4be07d9bf7661650bf8ce59b9f020be",
+            "limits": "Real finalized chain evidence for the retained original signed two-leaf payout. Isolated reconstructed prepared journal. External controller must separately record actual container SIGKILL/restart and production mount identity; this alone does not prove those actions or live 1000-recipient throughput."
+          }
+        },
+        {
+          "id": "774d2bdccc774d6731dd2e43d4b54b2fa149055def6e0971ab4b93568a68d46c",
+          "name": "funded-qa-reward-32b31de36ee6-usdc-before-recovery-duplicate",
+          "image": "sha256:88b0fa6477df3c431e1a76ca37a27aa3b24b28144a74dbd3b938df28003012f3",
+          "mounts": [
+            {
+              "Type": "volume",
+              "Name": "funded_vip_devnet_rewards_20261201",
+              "Source": "/var/lib/docker/volumes/funded_vip_devnet_rewards_20261201/_data",
+              "Destination": "/app/data/qa/reward-worker-default-bitmap/479d3d82/usdc/funded-reward-worker-crash-52a061749d0f5b268c2abd9f",
+              "RW": true
+            },
+            {
+              "Type": "bind",
+              "Name": null,
+              "Source": "/tmp/devnet-reward-container-32b31de36ee669fe10b1e9fd/reward-container-recovery.mjs",
+              "Destination": "/app/scripts/devnet-e2e/reward-container-recovery.mjs",
+              "RW": false
+            }
+          ],
+          "volumeSubpath": "qa/container-recovery-32b31de36ee669fe10b1e9fd/usdc-before-recovery",
+          "resourceBoundsVerified": true,
+          "exitCode": 0,
+          "oomKilled": false,
+          "report": {
+            "scope": "restored-historical-real-devnet-original-container-recovery",
+            "asset": "USDC",
+            "identity": {
+              "signature": "4VcZy4Ay96mMXRF9VD9FVKdJCpuPafK7yPRdfdURmmiqAceYUTJaB57h6mnczwD6JENLMpS98M2WhESSoTnZ7h9C",
+              "messageHash": "b289ebec117ab6be8f403587d97087d526a16d971a840f95400ac764cfc14500",
+              "wireSha256": "8e444f641c7c86ffb5037dd0c5e64b220da500459416945bbd1ce18775c531b8"
+            },
+            "planDigest": "93e04c65601ad007fc5e579b03b69acd243b49f28fb43debed86e52771067f67",
+            "paidCount": 2,
+            "status": "paid",
+            "counters": {
+              "signingCalls": 0,
+              "broadcastCalls": 0,
+              "freshBlockhashCalls": 0
+            },
+            "elapsedMs": 20201.915369,
+            "cgroup": {
+              "cpu.max": "75000 100000",
+              "memory.max": "536870912",
+              "memory.swap.max": "0",
+              "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+              "memory.peak": "45260800"
+            },
+            "node": "v24.23.0",
+            "platform": "linux",
+            "build": "45adbf0ac4be07d9bf7661650bf8ce59b9f020be",
+            "limits": "Real finalized chain evidence for the retained original signed two-leaf payout. Isolated reconstructed prepared journal. External controller must separately record actual container SIGKILL/restart and production mount identity; this alone does not prove those actions or live 1000-recipient throughput."
+          }
+        }
+      ]
+    },
+    {
+      "asset": "USDC",
+      "cut": "proof-commit",
+      "clone": "/var/lib/docker/volumes/funded_vip_devnet_rewards_20261201/_data/qa/container-recovery-32b31de36ee669fe10b1e9fd/usdc-proof-commit",
+      "identity": {
+        "signature": "4VcZy4Ay96mMXRF9VD9FVKdJCpuPafK7yPRdfdURmmiqAceYUTJaB57h6mnczwD6JENLMpS98M2WhESSoTnZ7h9C",
+        "messageHash": "b289ebec117ab6be8f403587d97087d526a16d971a840f95400ac764cfc14500",
+        "wireSha256": "8e444f641c7c86ffb5037dd0c5e64b220da500459416945bbd1ce18775c531b8"
+      },
+      "crash": {
+        "id": "0aeec92e2056d3ff0c8ba0c56eaedda9e02bb826cfa2b76911d2b2c70417e65a",
+        "name": "funded-qa-reward-32b31de36ee6-usdc-proof-commit-crash",
+        "image": "sha256:88b0fa6477df3c431e1a76ca37a27aa3b24b28144a74dbd3b938df28003012f3",
+        "mounts": [
+          {
+            "Type": "volume",
+            "Name": "funded_vip_devnet_rewards_20261201",
+            "Source": "/var/lib/docker/volumes/funded_vip_devnet_rewards_20261201/_data",
+            "Destination": "/app/data/qa/reward-worker-default-bitmap/479d3d82/usdc/funded-reward-worker-crash-52a061749d0f5b268c2abd9f",
+            "RW": true
+          },
+          {
+            "Type": "bind",
+            "Name": null,
+            "Source": "/tmp/devnet-reward-container-32b31de36ee669fe10b1e9fd/reward-container-recovery.mjs",
+            "Destination": "/app/scripts/devnet-e2e/reward-container-recovery.mjs",
+            "RW": false
+          }
+        ],
+        "volumeSubpath": "qa/container-recovery-32b31de36ee669fe10b1e9fd/usdc-proof-commit",
+        "resourceBoundsVerified": true,
+        "exitCode": 137,
+        "oomKilled": false,
+        "checkpointDirectoryFsynced": true,
+        "checkpointSha256": "269722c60722016abd546fa2a6acc04ec34a91ef24dde0d5cc04677dc02bb94f",
+        "ledgerSha256AtCut": "d451fbf1b09603bac22739a9983a78e62d565d7f9efb50716dedb55760ad101b",
+        "attemptStateAtCut": "verified",
+        "paidRecordsAtCut": 2
+      },
+      "recoveries": [
+        {
+          "id": "4b71a1e563f9ba6f8118b532f550fc7b13559866ce7123e12e5ee7784b33e3e1",
+          "name": "funded-qa-reward-32b31de36ee6-usdc-proof-commit-restart",
+          "image": "sha256:88b0fa6477df3c431e1a76ca37a27aa3b24b28144a74dbd3b938df28003012f3",
+          "mounts": [
+            {
+              "Type": "volume",
+              "Name": "funded_vip_devnet_rewards_20261201",
+              "Source": "/var/lib/docker/volumes/funded_vip_devnet_rewards_20261201/_data",
+              "Destination": "/app/data/qa/reward-worker-default-bitmap/479d3d82/usdc/funded-reward-worker-crash-52a061749d0f5b268c2abd9f",
+              "RW": true
+            },
+            {
+              "Type": "bind",
+              "Name": null,
+              "Source": "/tmp/devnet-reward-container-32b31de36ee669fe10b1e9fd/reward-container-recovery.mjs",
+              "Destination": "/app/scripts/devnet-e2e/reward-container-recovery.mjs",
+              "RW": false
+            }
+          ],
+          "volumeSubpath": "qa/container-recovery-32b31de36ee669fe10b1e9fd/usdc-proof-commit",
+          "resourceBoundsVerified": true,
+          "exitCode": 0,
+          "oomKilled": false,
+          "report": {
+            "scope": "restored-historical-real-devnet-original-container-recovery",
+            "asset": "USDC",
+            "identity": {
+              "signature": "4VcZy4Ay96mMXRF9VD9FVKdJCpuPafK7yPRdfdURmmiqAceYUTJaB57h6mnczwD6JENLMpS98M2WhESSoTnZ7h9C",
+              "messageHash": "b289ebec117ab6be8f403587d97087d526a16d971a840f95400ac764cfc14500",
+              "wireSha256": "8e444f641c7c86ffb5037dd0c5e64b220da500459416945bbd1ce18775c531b8"
+            },
+            "planDigest": "93e04c65601ad007fc5e579b03b69acd243b49f28fb43debed86e52771067f67",
+            "paidCount": 2,
+            "status": "paid",
+            "counters": {
+              "signingCalls": 0,
+              "broadcastCalls": 0,
+              "freshBlockhashCalls": 0
+            },
+            "elapsedMs": 19149.733726,
+            "cgroup": {
+              "cpu.max": "75000 100000",
+              "memory.max": "536870912",
+              "memory.swap.max": "0",
+              "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+              "memory.peak": "44732416"
+            },
+            "node": "v24.23.0",
+            "platform": "linux",
+            "build": "45adbf0ac4be07d9bf7661650bf8ce59b9f020be",
+            "limits": "Real finalized chain evidence for the retained original signed two-leaf payout. Isolated reconstructed prepared journal. External controller must separately record actual container SIGKILL/restart and production mount identity; this alone does not prove those actions or live 1000-recipient throughput."
+          }
+        },
+        {
+          "id": "8d170a6c405297a394620701b199933b9b85e44e1ad59e454039eedde1156a07",
+          "name": "funded-qa-reward-32b31de36ee6-usdc-proof-commit-duplicate",
+          "image": "sha256:88b0fa6477df3c431e1a76ca37a27aa3b24b28144a74dbd3b938df28003012f3",
+          "mounts": [
+            {
+              "Type": "bind",
+              "Name": null,
+              "Source": "/tmp/devnet-reward-container-32b31de36ee669fe10b1e9fd/reward-container-recovery.mjs",
+              "Destination": "/app/scripts/devnet-e2e/reward-container-recovery.mjs",
+              "RW": false
+            },
+            {
+              "Type": "volume",
+              "Name": "funded_vip_devnet_rewards_20261201",
+              "Source": "/var/lib/docker/volumes/funded_vip_devnet_rewards_20261201/_data",
+              "Destination": "/app/data/qa/reward-worker-default-bitmap/479d3d82/usdc/funded-reward-worker-crash-52a061749d0f5b268c2abd9f",
+              "RW": true
+            }
+          ],
+          "volumeSubpath": "qa/container-recovery-32b31de36ee669fe10b1e9fd/usdc-proof-commit",
+          "resourceBoundsVerified": true,
+          "exitCode": 0,
+          "oomKilled": false,
+          "report": {
+            "scope": "restored-historical-real-devnet-original-container-recovery",
+            "asset": "USDC",
+            "identity": {
+              "signature": "4VcZy4Ay96mMXRF9VD9FVKdJCpuPafK7yPRdfdURmmiqAceYUTJaB57h6mnczwD6JENLMpS98M2WhESSoTnZ7h9C",
+              "messageHash": "b289ebec117ab6be8f403587d97087d526a16d971a840f95400ac764cfc14500",
+              "wireSha256": "8e444f641c7c86ffb5037dd0c5e64b220da500459416945bbd1ce18775c531b8"
+            },
+            "planDigest": "93e04c65601ad007fc5e579b03b69acd243b49f28fb43debed86e52771067f67",
+            "paidCount": 2,
+            "status": "paid",
+            "counters": {
+              "signingCalls": 0,
+              "broadcastCalls": 0,
+              "freshBlockhashCalls": 0
+            },
+            "elapsedMs": 11672.788532,
+            "cgroup": {
+              "cpu.max": "75000 100000",
+              "memory.max": "536870912",
+              "memory.swap.max": "0",
+              "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+              "memory.peak": "45146112"
+            },
+            "node": "v24.23.0",
+            "platform": "linux",
+            "build": "45adbf0ac4be07d9bf7661650bf8ce59b9f020be",
+            "limits": "Real finalized chain evidence for the retained original signed two-leaf payout. Isolated reconstructed prepared journal. External controller must separately record actual container SIGKILL/restart and production mount identity; this alone does not prove those actions or live 1000-recipient throughput."
+          }
+        }
+      ]
+    }
+  ],
+  "sourcePreserved": true,
+  "mainnetUnchanged": true,
+  "finishedAt": "2026-12-09T10:46:32.548218+00:00"
+}

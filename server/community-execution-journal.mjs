@@ -6,6 +6,7 @@ import {DEVNET_GENESIS_HASH} from './automatic-reward-chain.mjs';
 import {signTransaction} from './transaction-signing.mjs';
 import {boundedCommunityDebit,createCommunityPayerReservations,releaseCommunityReservation} from './community-payer-reservations.mjs';
 import {communityMintDebitProof} from './community-mint-budget.mjs';
+import {enforceCommunityQaArchiveBarrier} from './community-qa-archive-barrier.mjs';
 
 const BUCKET='communityExecutions',RESERVE=3000000000n;
 const snapshot=value=>structuredClone(value);
@@ -66,6 +67,7 @@ export async function executeCommunityJournal({store,connection,key,intent,autho
       throw new Error('The immutable community execution intent changed.');
     if(lookupOnly())return {owned:false,row:existing};
     if(existing?.signature||existing?.leaseUntil>at)return{owned:false,row:snapshot(existing)};
+    enforceCommunityQaArchiveBarrier({state,intent,expiresAt});
     if(existing?.debitReservation)releaseCommunityReservation(state,existing,{unlanded:true,at});
     const row={...existing,key,intent:snapshot(intent),intentHash,status:'preparing',token,leaseUntil:at+leaseMs,
       createdAt:existing?.createdAt||new Date(at).toISOString()};
@@ -152,6 +154,7 @@ export async function executeCommunityJournal({store,connection,key,intent,autho
     if(ownerApproval&&BigInt(quote.totalLamports)>2000000n)throw Error('Snapshot approval exceeds the 2m debit cap.');
     if(!await budget.reserve({quote}))return{status:deadlinePassed()?'expired':'preparation-superseded',key};
     if(deadlinePassed())return{status:'expired',key};
+    enforceCommunityQaArchiveBarrier({state:await store.read(),intent,expiresAt});
     await signTransaction(tx,[authority]);
     if(deadlinePassed())return{status:'expired',key};
     const signedTransaction=Buffer.from(tx.serialize()).toString('base64'),signature=bs58.encode(tx.signatures[0]);
@@ -173,6 +176,7 @@ export async function executeCommunityJournal({store,connection,key,intent,autho
   // Existing signatures are never requoted or replaced by this reserve check.
   if(!await budget.reserve({signature:row.signature}))return pending(row);
   if(lookupOnly())return pending(row);
+  enforceCommunityQaArchiveBarrier({state:await store.read(),intent,expiresAt});
   // Saved signed bytes are immutable. Neither a timeout nor a process restart
   // authorizes a fresh signature, quote, X post, or debit for this action key.
   try{

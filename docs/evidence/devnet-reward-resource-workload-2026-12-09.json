@@ -1,0 +1,366 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-09T10:40:27.368Z",
+  "scope": "Local Linux container production holder admission and default bitmap worker under resource limits; all bank, funding, price, finality and balance facts synthetic",
+  "status": "both-1000-recipient-local-workloads-passed-exact-deployed-image-repeat-pending",
+  "remoteMutationsByThisAgent": 0,
+  "onChainTransactions": 0,
+  "mainnetChanges": false,
+  "schedulerAdmissionCapChanged": false,
+  "runtimeProductionSourceChanges": false,
+  "localImage": "sha256:21ccf451ac269f14859897ec49ebadca097683852dbf6944ba4f9d34f9730457",
+  "deployedImageNotUsedInTheseRuns": "sha256:88b0fa6477df3c431e1a76ca37a27aa3b24b28144a74dbd3b938df28003012f3",
+  "resources": {
+    "perContainerCpu": 0.75,
+    "perContainerMemoryBytes": 536870912,
+    "swapBytes": 0,
+    "pids": 128,
+    "network": "none",
+    "uid": 1000,
+    "readonlyRootFilesystem": true,
+    "readonlyWorkspace": true,
+    "ledgerFilesystem": "dedicated local Docker named Linux volume funded-reward-scale-20261209; not the remote Devnet volume"
+  },
+  "harnesses": [
+    {
+      "path": "scripts/devnet-e2e/reward-bitmap-scale.mjs",
+      "sha256": "7e1ca957b522198188b6bfbb5c95eede246c3560ae59b35487cf2927ccd3b7c4"
+    },
+    {
+      "path": "scripts/devnet-e2e/reward-container-recovery.mjs",
+      "sha256": "020496baa0864f6bafef1015b41959e586908b8b8e2964853c378706a4612400"
+    }
+  ],
+  "results": [
+    {
+      "path": "tmp/reward-bitmap-scale-sol1000-20261209.json",
+      "sha256": "a07524586abc0d03c3788f408580d3dd5520ee9e64c8df2469f3cbb1b416018e",
+      "report": {
+        "scope": "offline-admitted-default-bitmap-worker-real-journal-synthetic-bank",
+        "asset": "SOL",
+        "count": 1000,
+        "admission": {
+          "actualPrepare": true,
+          "policy": "usd-20-hourly-v1",
+          "eligibleCount": 1000,
+          "cap": 1000,
+          "overCapRejected": true
+        },
+        "passes": 32,
+        "perPass": [
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          8
+        ],
+        "paid": 1000,
+        "syntheticSignedTransactions": 500,
+        "largestWireBytes": 1106,
+        "manifestSha256": "de8ad874895653c09b35422255055a4d906d6c0121f6d072ff36f10ec8c7469d",
+        "ledgerBytes": 7599873,
+        "elapsedMs": 686120.003858,
+        "resource": {
+          "node": "v24.22.3",
+          "platform": "linux",
+          "peakRssKiB": 235168,
+          "constrainedMemoryBytes": 536870912,
+          "beforeCgroup": {
+            "memory.max": "536870912",
+            "memory.swap.max": "0",
+            "memory.peak": "44470272",
+            "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+            "cpu.max": "75000 100000",
+            "cpu.stat": "usage_usec 707170\nuser_usec 494258\nsystem_usec 212911\nnice_usec 0\nnr_periods 12\nnr_throttled 5\nthrottled_usec 305470\nnr_bursts 0\nburst_usec 0"
+          },
+          "afterCgroup": {
+            "memory.max": "536870912",
+            "memory.swap.max": "0",
+            "memory.peak": "220663808",
+            "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+            "cpu.max": "75000 100000",
+            "cpu.stat": "usage_usec 514359942\nuser_usec 470848475\nsystem_usec 43511467\nnice_usec 0\nnr_periods 6873\nnr_throttled 6866\nthrottled_usec 893080020\nnr_bursts 0\nburst_usec 0"
+          }
+        },
+        "duplicatePass": {
+          "submitted": 0,
+          "signs": 0,
+          "broadcasts": 0,
+          "freshBlockhashes": 0
+        },
+        "networkCalls": 0,
+        "onChainTransactions": 0,
+        "limits": "All accounts, funding, prices, finality and balance facts are synthetic. Real production admission/default scheduler/chain signatures/journal/fsync store. No HTTP/background-service or live financial-throughput certification."
+      }
+    },
+    {
+      "path": "tmp/reward-bitmap-scale-usdc1000-20261209.json",
+      "sha256": "e1a82a7270d20f399c07125289dbe71975604b3ccdf499832c4995cda694f681",
+      "report": {
+        "scope": "offline-admitted-default-bitmap-worker-real-journal-synthetic-bank",
+        "asset": "USDC",
+        "count": 1000,
+        "admission": {
+          "actualPrepare": true,
+          "policy": "usd-20-hourly-v1",
+          "eligibleCount": 1000,
+          "cap": 1000,
+          "overCapRejected": true
+        },
+        "passes": 32,
+        "perPass": [
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          8
+        ],
+        "paid": 1000,
+        "syntheticSignedTransactions": 996,
+        "largestWireBytes": 1198,
+        "manifestSha256": "af56fc086eddea73729d03e4ec802386b339b8de2eecea4a336afe38664ece53",
+        "ledgerBytes": 9118245,
+        "elapsedMs": 1081125.9605579998,
+        "resource": {
+          "node": "v24.22.3",
+          "platform": "linux",
+          "peakRssKiB": 276100,
+          "constrainedMemoryBytes": 536870912,
+          "beforeCgroup": {
+            "memory.max": "536870912",
+            "memory.swap.max": "0",
+            "memory.peak": "46030848",
+            "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+            "cpu.max": "75000 100000",
+            "cpu.stat": "usage_usec 637507\nuser_usec 486985\nsystem_usec 150522\nnice_usec 0\nnr_periods 12\nnr_throttled 5\nthrottled_usec 351518\nnr_bursts 0\nburst_usec 0"
+          },
+          "afterCgroup": {
+            "memory.max": "536870912",
+            "memory.swap.max": "0",
+            "memory.peak": "252674048",
+            "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+            "cpu.max": "75000 100000",
+            "cpu.stat": "usage_usec 809838299\nuser_usec 740837955\nsystem_usec 69000344\nnice_usec 0\nnr_periods 10823\nnr_throttled 10815\nthrottled_usec 1466361244\nnr_bursts 0\nburst_usec 0"
+          }
+        },
+        "duplicatePass": {
+          "submitted": 0,
+          "signs": 0,
+          "broadcasts": 0,
+          "freshBlockhashes": 0
+        },
+        "networkCalls": 0,
+        "onChainTransactions": 0,
+        "limits": "All accounts, funding, prices, finality and balance facts are synthetic. Real production admission/default scheduler/chain signatures/journal/fsync store. No HTTP/background-service or live financial-throughput certification."
+      }
+    }
+  ],
+  "containerMetadata": [
+    {
+      "name": "/funded-reward-scale-sol-20261209-v2",
+      "id": "4cd046e2a99d2a3c2958128027dbfe296b67794104ceed8ca754d0cca2f29822",
+      "image": "sha256:21ccf451ac269f14859897ec49ebadca097683852dbf6944ba4f9d34f9730457",
+      "created": "2026-12-09T10:20:42.845328261Z",
+      "user": "1000:1000",
+      "resources": {
+        "memory": 536870912,
+        "memorySwap": 536870912,
+        "nanoCpus": 750000000,
+        "pidsLimit": 128,
+        "readonlyRootfs": true,
+        "networkMode": "none"
+      },
+      "mounts": [
+        {
+          "type": "bind",
+          "name": null,
+          "source": "C:/Data/funded.app",
+          "destination": "/app",
+          "rw": false
+        },
+        {
+          "type": "volume",
+          "name": "funded-reward-scale-20261209",
+          "source": "/var/lib/docker/volumes/funded-reward-scale-20261209/_data",
+          "destination": "/qa",
+          "rw": true
+        },
+        {
+          "type": "volume",
+          "name": "funded-reward-scale-deps-20261209",
+          "source": "/var/lib/docker/volumes/funded-reward-scale-deps-20261209/_data",
+          "destination": "/app/node_modules",
+          "rw": false
+        }
+      ],
+      "state": {
+        "status": "exited",
+        "exitCode": 0,
+        "oomKilled": false,
+        "finishedAt": "2026-12-09T10:32:14.307462256Z"
+      }
+    },
+    {
+      "name": "/funded-reward-scale-usdc-20261209",
+      "id": "fc01c983f30959dcf607f83531e7d37551b4afc4e5464f990d3ae62347d01007",
+      "image": "sha256:21ccf451ac269f14859897ec49ebadca097683852dbf6944ba4f9d34f9730457",
+      "created": "2026-12-09T10:21:13.297133098Z",
+      "user": "1000:1000",
+      "resources": {
+        "memory": 536870912,
+        "memorySwap": 536870912,
+        "nanoCpus": 750000000,
+        "pidsLimit": 128,
+        "readonlyRootfs": true,
+        "networkMode": "none"
+      },
+      "mounts": [
+        {
+          "type": "bind",
+          "name": null,
+          "source": "C:/Data/funded.app",
+          "destination": "/app",
+          "rw": false
+        },
+        {
+          "type": "volume",
+          "name": "funded-reward-scale-20261209",
+          "source": "/var/lib/docker/volumes/funded-reward-scale-20261209/_data",
+          "destination": "/qa",
+          "rw": true
+        },
+        {
+          "type": "volume",
+          "name": "funded-reward-scale-deps-20261209",
+          "source": "/var/lib/docker/volumes/funded-reward-scale-deps-20261209/_data",
+          "destination": "/app/node_modules",
+          "rw": false
+        }
+      ],
+      "state": {
+        "status": "exited",
+        "exitCode": 0,
+        "oomKilled": false,
+        "finishedAt": "2026-12-09T10:39:15.753329167Z"
+      }
+    }
+  ],
+  "focusedVerification": {
+    "command": "node --test tests/devnet-reward-container-recovery.test.mjs",
+    "windows": {
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    "linuxResourceLimitedContainer": {
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "log": "tmp/reward-container-recovery-focused-linux-20261209.log"
+    },
+    "covers": [
+      "cryptographic wire audit",
+      "file and stdin invocation",
+      "source bytes preserved during clone",
+      "existing clone refusal",
+      "changed signed wire refusal",
+      "retained lock rejection",
+      "1001 recipient CLI rejection"
+    ],
+    "syntaxChecks": [
+      "node --check for both new harnesses",
+      "python -m py_compile for reviewed host controller"
+    ],
+    "whitespaceCheckPassed": true,
+    "cce": "CLI unavailable; cce savings attempt failed because command is absent"
+  },
+  "operatingCost": {
+    "pointInTimeDockerMetrics": {
+      "scope": "local-docker-point-in-time-only",
+      "observedAt": "2026-12-09T10:38:09.134Z",
+      "metrics": {
+        "BlockIO": "0B / 14.1GB",
+        "CPUPerc": "76.14%",
+        "Container": "funded-reward-scale-usdc-20261209",
+        "ID": "fc01c983f309",
+        "MemPerc": "41.38%",
+        "MemUsage": "211.9MiB / 512MiB",
+        "Name": "funded-reward-scale-usdc-20261209",
+        "NetIO": "0B / 0B",
+        "PIDs": "11"
+      }
+    },
+    "qualification": "Docker reported 14.1GB writes near completion of USDC. This is a point-in-time container counter, not final physical disk write accounting. Whole-ledger publication cost is material; no throughput or latency SLA was specified or certified."
+  },
+  "notCertified": [
+    "Live financial throughput or consensus",
+    "Actual deployed-image execution in these two reports",
+    "Actual remote Devnet storage mount or container restart in these two reports",
+    "HTTP/background-service cadence, sustained storage endurance, authority rotation"
+  ],
+  "budgetAndProvenanceGates": {
+    "live1000RecipientsApproved": false,
+    "unchangedPricedHolderMinimumUsd": 520,
+    "existingProbeCapsLamports": {
+      "SOL": 12000000,
+      "USDC": 20000000
+    },
+    "protectedReserveLamports": 3000000000,
+    "financialCapIncreases": 0,
+    "qualification": "Existing live probe is restricted to two approved recipients and total 1000000 SOL lamports / 2 Devnet USDC raw units. Fresh exact quotes and reviewed recipient/funding provenance are required for a new live 1000-recipient plan."
+  }
+}

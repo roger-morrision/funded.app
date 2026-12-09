@@ -35,9 +35,10 @@ export function communityMintBudget(state,intent){
 }
 // Internal QA-operator primitive only: no HTTP route or public budget setter.
 // Publish before graduation so every normal worker sees the same immutable cap.
-export async function initializeCommunityMintBudget({store,connection,cluster,mint,authority,programId,approvedHash,limitLamports}){
+export async function initializeCommunityMintBudget({store,connection,cluster,mint,authority,programId,approvedHash,limitLamports,archiveBarrierProposalHash}){
  assert.equal(cluster,'devnet');assert.equal(await connection.getGenesisHash(),DEVNET_GENESIS_HASH);
  const config={version:1,cluster,genesisHash:DEVNET_GENESIS_HASH,mint,authority,programId,approvedHash,limitLamports:String(limitLamports)};
+ if(archiveBarrierProposalHash!==undefined){assert(/^[a-f0-9]{64}$/.test(archiveBarrierProposalHash));config.archiveBarrierProposalHash=archiveBarrierProposalHash;}
  communityMintBudget({[BUCKET]:{[BUDGETS]:{[mint]:config}}},{...config});
  return store.update(state=>{
   const configs=budgets(state);if(Object.hasOwn(configs,mint)){assert(isDeepStrictEqual(configs[mint],config),'Community mint budget is immutable.');return structuredClone(config);}

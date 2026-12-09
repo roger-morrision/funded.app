@@ -22,6 +22,19 @@ export function verifyFreshSignedReceipt({wireBase64,signature,tx,status}){
  assert.equal(signed.signatures.length,message.header.numRequiredSignatures);signed.signatures.forEach((s,i)=>assert(nacl.sign.detached.verify(message.serialize(),s,keys[i].toBytes())));const count=keys.length+(tx.meta.loadedAddresses?.writable?.length||0)+(tx.meta.loadedAddresses?.readonly?.length||0);assert(tx.meta.preBalances?.length===count&&tx.meta.postBalances?.length===count);tx.meta.preBalances.forEach(safe);tx.meta.postBalances.forEach(safe);return{signature,slot:tx.slot,payer:String(keys[0]),feeLamports:String(safe(tx.meta.fee)),payerDeltaLamports:String(safe(tx.meta.postBalances[0])-safe(tx.meta.preBalances[0]))};
 }
 export function freshExecutionActions({record,executions}){assert(Array.isArray(executions));const required=new Set(['approve','open',...record.manifest.leaves.map(l=>l.recipient)]),seen=new Set();for(const row of executions){const action=row.intent?.action;assert(row.status==='finalized'&&typeof action==='string'&&!seen.has(action));seen.add(action);if(action==='close')assert.equal(row.intent.kind,'community-close-v1');else assert(required.has(action));}assert([...required].every(a=>seen.has(a))&&seen.size<=required.size+1);return seen;}
+// Raw-bank pair proof only; it never classifies financial delivery as successful.
+export async function verifyFreshOriginalArchivePair({manifest:m,record,policy,serverArchiveDirectory,independentCapture,independentArchiveDirectory}){
+ const context=freshArchiveContext({manifest:m,record,policy});
+ assert(independentCapture?.scope==='independent-original-migration-archive'&&independentCapture.manifestHash===digest(m)&&independentCapture.migrationSignature===record.migrationSignature);
+ assert.notEqual(independentArchiveDirectory,serverArchiveDirectory,'Separate archive acquisitions are required.');
+ assert.notEqual(independentCapture.pointer?.sha256,record.snapshotEvidence?.sha256,'Independent raw-bank evidence must have distinct provenance.');
+ const server=await readFreshArchive({directory:serverArchiveDirectory,pointer:record.snapshotEvidence,context,snapshot:record.snapshot});
+ const independent=await readFreshArchive({directory:independentArchiveDirectory,pointer:independentCapture.pointer,context});
+ const snapshot=verifyIndependentCommunityCutoff({independentArchive:independent,context,recordSnapshot:server.snapshot});
+ const rebuilt=freshCommunityManifest({manifest:m,migrationSignature:record.migrationSignature,snapshot});
+ assert.deepEqual(rebuilt,record.manifest,'Complete canonical manifest including frozen deadline must match.');
+ return{context,snapshot,rebuilt};
+}
 export async function verifyFreshPositiveCommunityDrop({manifest,connection,launch,record,executions,serverArchiveDirectory,independentCapture,independentArchiveDirectory}){
  const m=assertFreshManifest(manifest,{sealed:true});assert.equal(await connection.getGenesisHash(),m.genesisHash);const program=await readProgramDataEvidence(connection,new PublicKey(m.programId));assert(program.account?.executable&&program.sha256===m.programDataSha256);
  const policy=await readFreshFrozenPolicy({connection,mint:m.mint,programId:m.programId});assert.deepEqual(policy,m.frozenPolicy);assert(policy.creator===m.wallet&&policy.authority===m.authority);assert(launch.onchainVerified===true&&launch.cluster==='devnet'&&launch.mint===m.mint&&launch.creatorWallet===m.wallet&&launch.signature===m.launch.signature&&launch.pumpFeeRoute?.programId===m.programId);

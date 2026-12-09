@@ -1,0 +1,163 @@
+{
+  "version": 1,
+  "scope": "devnet-default-off-archived-migration-bootstrap-preparation",
+  "recordedAt": "2026-12-09T10:52:13.472Z",
+  "sourceBaseRevision": "9a626b69981d8c2857e7c6082cba8d0670e4ca54",
+  "observedDeployedRevision": "45adbf0ac4be07d9bf7661650bf8ce59b9f020be",
+  "sourceStatus": "uncommitted-maintenance-preparation-awaiting-root-review",
+  "proposalSpec": "docs/superpowers/specs/2026-12-09-devnet-migration-bootstrap-proposal.md",
+  "bootstrapRiskText": "One Devnet lifecycle without prior genuine current migration-capture or production-delivery timing; the original 300-second window can expire after spending. Acceptance remains unverified until both original archives and every delivery independently verify. Maximum 1.2 SOL including cleanup, unchanged protected floors, one completion buy and one genuine migration, no repeat lifecycle or deadline extension.",
+  "bootstrapRiskTextSha256": "370937269804308142b746a9a414324e52ee243646217ca26195c9c810c232d4",
+  "normalMeasuredModeUnchanged": true,
+  "bootstrapRiskApprovalPresent": false,
+  "financialGoIssued": false,
+  "financialActions": 0,
+  "unchangedLimits": {
+    "fundingLamports": "1147990000",
+    "transferFeeLamports": "10000",
+    "authorityLamports": "50000000",
+    "ownerLamports": "2000000",
+    "allInLamports": "1200000000",
+    "launchLamports": "100000000",
+    "buyLamports": "920000000",
+    "migrationLamports": "20000000",
+    "networkLamports": "50000"
+  },
+  "unchangedFloors": {
+    "funderLamports": "1137000000",
+    "authorityLamports": "3000000000",
+    "ownerLamports": "500000000"
+  },
+  "implemented": [
+    "separate risk token plus exact manifest/stage GO, including funding",
+    "durable selected-mint archive barrier checked by normal journal before signing and transport",
+    "raw independent/server archive authentication and canonical original-cutoff manifest before shared release",
+    "manifest/original-journal/failure-report-bound abort-sell and abort-refund; positive cleanup gate unchanged",
+    "explicit zero-price migration policy preserving exact original CU limit and migrate business instruction",
+    "exact original fee and successful unsigned simulation gates before lazy signer access",
+    "selected-mint barrier persisted in validated funding gate before funder key access; later stages require its continued presence",
+    "observer lifetime rechecked after asynchronous barrier reads before signing and final transport"
+  ],
+  "verification": {
+    "focusedTests": 134,
+    "passed": 134,
+    "failed": 0,
+    "skipped": 0,
+    "sourceSyntaxFiles": 10,
+    "diffCheckPassed": true,
+    "cceAvailable": false,
+    "fullSecuritySweepRun": false,
+    "independentReviewComplete": false,
+    "deploymentPerformed": false
+  },
+  "feeEvidence": {
+    "historicalPriorityFeeLamports": "140000",
+    "historicalBaseFeeLamports": "5000",
+    "originalExactCurrentMessageFeeLamports": "145000",
+    "normalizedExactCurrentMessageFeeLamports": "5000",
+    "preservedComputeUnitLimit": 1400000,
+    "simulationPerformed": false,
+    "genuineFreshMigrationAcceptance": false
+  },
+  "budget": {
+    "conservativeBaseEconomicMaximumLamports": "1092060000",
+    "otherSelectedMintSlackMaximumLamports": "107940000",
+    "membershipResolved": false,
+    "broadPriorKnownCpoAndMemoGrossLamports": "104999899",
+    "broadRemainingBeforeOtherBoundsLamports": "2940101",
+    "saleRefundCreditOffsetsAllowed": false,
+    "newBuybackSourceAdded": false,
+    "fundingMayProceed": false
+  },
+  "acceptance": {
+    "genuineMigration": false,
+    "genuineFullProductionDelivery": false,
+    "archiveBarrierLiveAcceptance": false,
+    "abortedCleanupLiveAcceptance": false,
+    "mainnetActions": 0
+  },
+  "sourceFiles": [
+    {
+      "path": "scripts/devnet-e2e/community-fresh-manifest.mjs",
+      "sha256": "6072c786d1064cbb540f3c69e9ee0e0a7b8348dc9afb58f55771c06e7c342391"
+    },
+    {
+      "path": "scripts/devnet-e2e/community-fresh-runner.mjs",
+      "sha256": "6aa0fe6b47a347416f4db2dd31ae6e32aab534572db1ea3572fe2dbc1b86c17d"
+    },
+    {
+      "path": "scripts/devnet-e2e/community-fresh-capture.mjs",
+      "sha256": "136b45d89414d2f22cb8e781ec11093c4178e1751d7af16abd55e33f4f261194"
+    },
+    {
+      "path": "scripts/devnet-e2e/community-fresh-proof.mjs",
+      "sha256": "07bd95b06ff09aa481c1119e0a798be1caf68ef14c4fae0581c6a8a58a77f45e"
+    },
+    {
+      "path": "scripts/devnet-e2e/community-fresh-aborted-cleanup.mjs",
+      "sha256": "085525c27c600f72fae3d9aaab3488feac91a4c92b024ed285aa2ed802c7de53"
+    },
+    {
+      "path": "scripts/devnet-e2e/community-fresh-archive-barrier.mjs",
+      "sha256": "3f46cc5a6e96ff218f7ac61bb0269d0ac86de7e9723e6749d28390c7714b7652"
+    },
+    {
+      "path": "scripts/devnet-e2e/community-fresh-migration-budget.mjs",
+      "sha256": "d9e91c90a8ac1b428e812f3bc6b09b76dcaa7bb633c6c9eca09d55f46aa262c6"
+    },
+    {
+      "path": "server/community-qa-archive-barrier.mjs",
+      "sha256": "df2f416f3c955c18f1b922f091d676a1ebdd755fd70f042750387c5ed3afff0d"
+    },
+    {
+      "path": "server/community-execution-journal.mjs",
+      "sha256": "f7670004348d496936c00c3d580ca99858a55513838e11982bcae077c380b17f"
+    },
+    {
+      "path": "server/community-mint-budget.mjs",
+      "sha256": "d69cb8064c322b67c8b3ecd7d4efb018a7612e2d6db3cd4eea1c187f1d1e47e8"
+    },
+    {
+      "path": "tests/community-fresh-bootstrap.test.mjs",
+      "sha256": "442c4508eda0e0cf104efd812b68e7208fcf1ce437585b51232f901452fae59d"
+    },
+    {
+      "path": "tests/community-qa-archive-barrier.test.mjs",
+      "sha256": "129d5a71904b52605e194e75174525f814faf2cecd04dfd6455f9a2da2bd9994"
+    },
+    {
+      "path": "tests/community-fresh-aborted-cleanup.test.mjs",
+      "sha256": "d53c66d902687b9b9a9d1f2f82059c22113818720416e05f77d28e0a55cd3758"
+    },
+    {
+      "path": "tests/community-fresh-migration-budget.test.mjs",
+      "sha256": "8b03513b5699ad3468659e7de28d34f3ca30e886a43926ee76eaa5c47e81d59a"
+    },
+    {
+      "path": "tests/community-fresh-runner.test.mjs",
+      "sha256": "6a869a00ad3fc05d05d9d9bf1f691859572c29b75a375d993e777054b9c810f5"
+    },
+    {
+      "path": "tests/community-fresh-proof.test.mjs",
+      "sha256": "f23be735bb4f1d23180d4ea81dc8607960c419cdbf7d423d60103ff0bf513239"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "tmp/devnet-migration-bootstrap-readonly-20261209.json",
+      "sha256": "3f1b4bb6cf0b21f4741e04741fcd4486f586241a253f22948346aa0f8fcb2e48"
+    },
+    {
+      "path": "tmp/devnet-migration-priority-fee-readonly-20261209.json",
+      "sha256": "2c9ca7d6249fe363de1ede7d0108feae6c8d0e15b6f4387f4ebe3f293dd5d020"
+    },
+    {
+      "path": "tmp/devnet-migration-fee-normalization-readonly-20261209.json",
+      "sha256": "da1d71c0c9263c48ae58d785dceb4efab4376db83cb13def7b8e8f425d732ab0"
+    },
+    {
+      "path": "tmp/community-fresh-bootstrap-focused-20261209.log",
+      "sha256": "db6f8a3c14ea1c712f1eacf74100108a4f3f2049c6574712f1caf154d1580c38"
+    }
+  ]
+}

@@ -1140,7 +1140,10 @@
         "a previously indexing unfrozen schedule can pay a newly collected pool with fresh receipts",
         "fresh lifecycle rejects missing or conflicting positive funding and source attribution",
         "fresh receipt verification requires successful finalized transactions after the actual baseline slot",
-        "fresh trade simulation refuses a debit above the approved 120m envelope or malformed balances"
+        "fresh trade simulation refuses a debit above the approved 120m envelope or malformed balances",
+        "fresh holder allocation accounts for explicit proportional rounding dust retained in the vault",
+        "fresh source waits for the bounded watchdog admission before its only buy submission",
+        "actual fresh buy helper checks its quote again after a delayed blockhash before any financial signature"
       ]
     },
     {
@@ -1334,7 +1337,8 @@
         "buyback crash acceptance requires the observed SIGKILL signal, not only a requested kill",
         "failed actual buyback child preserves observed counters and IPC in its durable report without network access",
         "buyback timeout waits for in-flight accepted-boundary persistence before final report settlement",
-        "buyback controller observes a real SIGKILL only after its accepted boundary is durably saved"
+        "buyback controller observes a real SIGKILL only after its accepted boundary is durably saved",
+        "child journal admission preserves signing deadline and original-wire guards without repeating production chain proofs"
       ]
     },
     {
@@ -1520,7 +1524,12 @@
         "the actual launch executor loses its acknowledgment only after the complete original wire is durable, and restart cannot replace it",
         "actual controller refreshes finalized funding before the same-journal fund-to-launch transition",
         "actual migration controller refuses a failed observer after funding/buy completion before another signature",
-        "actual buy and migration transports recheck observer failure during blockhash and durable journal awaits"
+        "actual buy and migration transports recheck observer failure during blockhash and durable journal awaits",
+        "actual controller rejects a 145k priority fee before simulation signer access or transport under unchanged 50k cap",
+        "actual aborted fund-only cleanup refunds the original funder once and preserves unverified classification",
+        "actual aborted cleanup refuses unrelated wallet inventory and unresolved originals before quote or signing",
+        "actual bootstrap arms its durable barrier before the funder key and rejects a disappeared fence before launch signing",
+        "actual bootstrap rechecks observer lifetime after asynchronous pre-sign and final transport barrier reads"
       ]
     },
     {
@@ -1670,6 +1679,75 @@
         "USDC SIGKILL at paid survives actual fresh-process recovery from v2",
         "USDC killed submitted worker reconciles original wire across RPC, proof and storage failures in fresh processes",
         "USDC SIGKILL while signed journal is locked preserves owner marker and refuses automatic financial recovery"
+      ]
+    },
+    {
+      "path": "tests/buyback-readonly-timing.test.mjs",
+      "requiredTests": [
+        "read-only timing refuses missing genuine provenance and any changed build or network before dependency access",
+        "reviewed public keeper requires an authentic finalized source payer and rejects configured conflict or forged source before financial calls",
+        "spent-source timing records the actual unsigned failure without certifying fresh-source readiness",
+        "cost stage timing retains its actual start and completion instead of refreshing old evidence at audit end"
+      ]
+    },
+    {
+      "path": "tests/buyback-source-controls.test.mjs",
+      "requiredTests": [
+        "cost admission binds reviewed mint and exact public roles and refuses stale individual guard stages",
+        "actual collection/settlement helper refreshes cost and exact lease evidence immediately before both POSTs",
+        "stale refreshed cost or changed/expired lease blocks source POST after every awaited check",
+        "final buy signing admission rechecks quote and lease after delayed verification awaits"
+      ]
+    },
+    {
+      "path": "tests/devnet-chain-before-sign.test.mjs",
+      "requiredTests": [
+        "delayed fresh blockhash beyond quote or lease expiry refuses every financial signature and transport",
+        "final signing hook preserves default chain callers and exact wire journal-before-transport ordering"
+      ]
+    },
+    {
+      "path": "tests/community-fresh-bootstrap.test.mjs",
+      "requiredTests": [
+        "bootstrap is default-off and exact-stage GO alone cannot authorize even fresh funding",
+        "bootstrap declares absence of prior measurements and cannot change caps, repeat count or risk text",
+        "bootstrap sealing preserves proposal risk authorization and explicitly hashes unmeasured readiness",
+        "bootstrap runner requires the real community execution store before any RPC identity or financial signer access"
+      ]
+    },
+    {
+      "path": "tests/community-qa-archive-barrier.test.mjs",
+      "requiredTests": [
+        "pending QA archive barrier blocks actual journal signing and survives a fresh store reader",
+        "only matching distinct persisted archive-pair release permits the selected journal and cannot be rebound",
+        "unselected mints remain unchanged while wrong or removed release metadata fails closed for selected mints",
+        "selected-mint budget binding detects a missing barrier map and pre-sign recheck catches corruption after preparation",
+        "an existing null or corrupt selected-mint barrier cannot be overwritten by rearming",
+        "a corrupt present selected-mint barrier fails closed before budget arming and cannot be treated as unselected",
+        "new Node processes reconstruct the same pending and released selected-mint barrier from durable state",
+        "released archive barrier rejects a changed frozen delivery deadline before signing"
+      ]
+    },
+    {
+      "path": "tests/community-fresh-aborted-cleanup.test.mjs",
+      "requiredTests": [
+        "aborted fresh authorization pins original manifest journal and failure report without classifying success",
+        "aborted cleanup permits only exact genuine full sale then one refund and handles a fund-only zero-token return",
+        "aborted refund unsigned message contains only the exact residual return to the original funder"
+      ]
+    },
+    {
+      "path": "tests/community-fresh-migration-budget.test.mjs",
+      "requiredTests": [
+        "fresh migration replaces only priority price while preserving the required compute limit and exact business instruction",
+        "fresh migration rejects duplicate unknown malformed or late compute budget instructions without altering business order"
+      ]
+    },
+    {
+      "path": "tests/devnet-reward-container-recovery.test.mjs",
+      "requiredTests": [
+        "isolated recovery audit validates signed original, preserves source and reconstructs only a new clone",
+        "scale harness rejects above the unchanged admission cap before creating output"
       ]
     }
   ]
