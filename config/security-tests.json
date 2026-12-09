@@ -1436,6 +1436,17 @@
         "invalid produced slot identities fail before requesting any block instead of sorting filtering or substituting history",
         "out-of-order completion cannot hide a broken finalized parent chain or a missing requested produced slot"
       ]
+    },
+    {
+      "path": "tests/community-cleanup-runtime-upgrade.test.mjs",
+      "requiredTests": [
+        "upgrade flags are paired explicit and preserve original positional provenance and all unrelated credit flags",
+        "the new committed runtime and its explicit GO authorize execution while the original revision and GO cannot be substituted",
+        "current deployment must be the requested operational Devnet build with unchanged fee and recipient policy",
+        "the actual public KAZ sale retains its exact wire and proves full token debit and301623219 credit before upgrade signing can be allowed",
+        "upgrade cannot create a missing journal change immutable original bindings or expand398m/50k expense limits",
+        "an existing refund original permits read-only reconciliation but can never authorize another refund or sell"
+      ]
     }
   ]
 }
