@@ -2,13 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import bs58 from 'bs58';
 import nacl from 'tweetnacl';
-import {Keypair,PublicKey,SystemProgram,Transaction} from '@solana/web3.js';
+import {ComputeBudgetProgram,Keypair,PublicKey,SystemProgram,Transaction} from '@solana/web3.js';
 import {createMobileWalletController} from '../src/features/wallet/mobile-controller.js';
 import {walletClaimSigner} from '../src/features/shared/wallet-claim.js';
 import {createMobileWalletRelay} from '../server/mobile-wallet-relay.mjs';
 import {prepareWalletPaidClaim,verifyWalletPaidClaim} from '../server/wallet-paid-claim.mjs';
 
-for(const recipientKind of ['wallet','vault','unavailable'])test(`a claim with ${recipientKind} destination survives the mobile handoff and returns a verifiable wallet signature`,async()=>{
+for(const withBudget of [false,true])for(const recipientKind of ['wallet','vault','unavailable'])test(`a claim with ${recipientKind} destination${withBudget?' and Phantom fee prefix':''} survives the mobile handoff and returns a verifiable wallet signature`,async()=>{
  const origin='https://funded.vip',wallet=Keypair.generate(),authority=Keypair.generate(),mint=Keypair.generate().publicKey;
  const hash=Keypair.generate().publicKey.toBase58(),fresh=Keypair.generate().publicKey.toBase58();
  const recipient=recipientKind==='vault'?Keypair.generate().publicKey:wallet.publicKey;
@@ -33,7 +33,9 @@ for(const recipientKind of ['wallet','vault','unavailable'])test(`a claim with $
    assert.deepEqual(request.summary,{kind:'claim',mint:String(mint),tokenSymbol:'tEsT&7',amountLamports:'123456789',...recipientDetails});
    assert.match(field('heading').textContent,/claim/i);
    const refreshed=await call(`/api/mobile-wallet/trade-refresh/${id}`,{});
-   const transaction=Transaction.from(Buffer.from(refreshed.transaction,'base64'));transaction.partialSign(wallet);
+   const transaction=Transaction.from(Buffer.from(refreshed.transaction,'base64'));
+   if(withBudget)transaction.instructions.unshift(ComputeBudgetProgram.setComputeUnitLimit({units:200000}),ComputeBudgetProgram.setComputeUnitPrice({microLamports:1000}));
+   transaction.partialSign(wallet);
    await call(`/api/mobile-wallet/trade/${id}`,{transaction:transaction.serialize({requireAllSignatures:false,verifySignatures:false}).toString('base64')});
    return{available:true,data:await call(path,null,'GET',options.headers)};
   },getSolana:async()=>({PublicKey}),getWallet:()=>null,activateWallet:value=>{provider=value;},
@@ -49,7 +51,11 @@ for(const recipientKind of ['wallet','vault','unavailable'])test(`a claim with $
   transaction:prepareWalletPaidClaim({instructions,wallet:wallet.publicKey,blockhash:hash})}]);
  const transaction=verifyWalletPaidClaim({signedTransaction:signed.walletSignedTransaction,instructions,wallet:wallet.publicKey,authority:authority.publicKey});
  assert.equal(transaction.recentBlockhash,fresh);
+ assert.equal(transaction.instructions.length,withBudget?3:1);
+ const approvedMessage=transaction.serializeMessage(),approvedSignature=Buffer.from(transaction.signatures.find(entry=>entry.publicKey.equals(wallet.publicKey)).signature);
  transaction.partialSign(authority);assert.equal(transaction.verifySignatures(),true);
+ assert.deepEqual(transaction.serializeMessage(),approvedMessage);
+ assert.deepEqual(transaction.signatures.find(entry=>entry.publicKey.equals(wallet.publicKey)).signature,approvedSignature);
 });
 
 

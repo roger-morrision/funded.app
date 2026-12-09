@@ -6,6 +6,7 @@ import { buildTokenApprovalInstruction, buildTokenDisbursementInstruction, deriv
   deriveAgencyPolicyV3 } from '../mint-router-v3-token.js';
 import { signTransaction } from './transaction-signing.mjs';
 import { verifyWalletPaidClaim, walletClaimExpiry } from './wallet-paid-claim.mjs';
+import {walletClaimAtaRent} from './wallet-claim-ata-rent.mjs';
 
 const fail = (status, message, code) => Object.assign(new Error(message), { status, ...(code ? { code } : {}) });
 export const pairedRewardVault = (programId, keeper, mint) => PublicKey.findProgramAddressSync(
@@ -37,7 +38,7 @@ export async function pairedClaimInstructions({ connection, programId, keeper, l
   const instructions = [createAssociatedTokenAccountIdempotentInstruction(x ? keeper.publicKey : payer, destination, owner, quote, tokenProgram)];
   if (share.kind === 'referral') instructions.push(buildTokenApprovalInstruction({ ...base, recipient:owner }));
   instructions.push(buildTokenDisbursementInstruction({ ...base, tokenProgram, recipientOwner:owner, holderAmount:0n }));
-  return { instructions, destination, owner, category, beneficiary, amount, ledgerAddress, program, level:share.level || null };
+  return { instructions, destination, owner, quoteMint:quote, tokenProgram, category, beneficiary, amount, ledgerAddress, program, level:share.level || null };
 }
 
 const tokenBalance = async (connection, address) => {
@@ -60,7 +61,9 @@ async function finalized(connection, signature, { timeoutMs, pollMs, sleep }) {
 export async function submitPairedClaim({ connection, keeper, built, signedTransaction, wallet, sign = signTransaction,
   timeoutMs = 90_000, pollMs = 1000, sleep = ms => new Promise(resolve => setTimeout(resolve, ms)) }) {
   const transaction = verifyWalletPaidClaim({ signedTransaction, instructions:built.instructions, wallet, authority:keeper.publicKey });
-  if (await walletClaimExpiry(connection, transaction.recentBlockhash) === null)
+  if (await walletClaimExpiry(connection, transaction, {extraLamports:built.extraLamports??0n,
+    extraRent:async()=>built.owner.equals(new PublicKey(wallet))
+      ?walletClaimAtaRent({connection,mint:built.quoteMint,owner:built.owner,destination:built.destination,tokenProgram:built.tokenProgram}):0}) === null)
     throw fail(409, 'The wallet approval expired. Claim again.', 'WALLET_APPROVAL_EXPIRED');
   const [before, ledgerBefore] = await Promise.all([tokenBalance(connection, built.destination),
     connection.getAccountInfo(built.ledgerAddress, 'finalized').then(info => decodeTokenLedgerV3(info.data))]);

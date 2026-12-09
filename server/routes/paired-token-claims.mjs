@@ -90,7 +90,7 @@ export function createPairedTokenClaimRoutes({ store, rewardStore, referralSessi
             instructions:built.instructions, details:{ ...base, amountUnits:String(built.amount) } }));
           transaction = verifyWalletPaidClaim({ signedTransaction:input.walletSignedTransaction, instructions:built.instructions,
             wallet, authority:keeper.publicKey });
-          lastValidBlockHeight = await walletClaimExpiry(connection, transaction.recentBlockhash);
+          lastValidBlockHeight = await walletClaimExpiry(connection, transaction, {extraLamports:built.extraLamports??0n});
           if (lastValidBlockHeight === null) return json(res, 409, { error:'The wallet approval expired. Claim again.', code:'WALLET_APPROVAL_EXPIRED' });
         }
         const scheduler = schedulerFactory({ store:rewardStore, chain:chainFactory({ connection, programId:programId(), authority:keeper,

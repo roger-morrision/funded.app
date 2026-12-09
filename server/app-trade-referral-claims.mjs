@@ -6,6 +6,7 @@ import {NATIVE_MINT,TOKEN_PROGRAM_ID,TOKEN_2022_PROGRAM_ID,getAssociatedTokenAdd
 import {assertRpcNetwork} from '../solana-network.js';
 import {signTransaction} from './transaction-signing.mjs';
 import {prepareWalletPaidClaim,verifyWalletPaidClaim,walletClaimExpiry,walletFeeShortfall,walletFeeShortfallError} from './wallet-paid-claim.mjs';
+import {walletClaimAtaRent} from './wallet-claim-ata-rent.mjs';
 const fail=(status,message)=>Object.assign(Error(message),{status});
 const address=value=>value?.pubkey?address(value.pubkey):value?.toBase58?.()||String(value);
 const visible=payment=>{const {signedTransaction,history,...publicPayment}=payment;return {...publicPayment,...(history?{history:history.map(visible)}:{}),source:'app-trade-fee',
@@ -45,7 +46,9 @@ async function instructionsFor(connection,quote,item,signer,wallet){
  const destinationInfo=await connection.getAccountInfo(destination,'confirmed');
  const extraLamports=destinationInfo?0n:BigInt(await connection.getMinimumBalanceForRentExemption(165,'confirmed'));
  return {instructions:[createAssociatedTokenAccountIdempotentInstruction(to,destination,to,mint,tokenProgram),
-  createTransferCheckedInstruction(source,mint,destination,from,amount,quote.quoteDecimals,[],tokenProgram),memo],extraLamports};
+  createTransferCheckedInstruction(source,mint,destination,from,amount,quote.quoteDecimals,[],tokenProgram),memo],extraLamports,
+  extraRent:async()=>{const actual=BigInt(await walletClaimAtaRent({connection,mint,owner:to,destination,tokenProgram}));
+   return Number(actual>extraLamports?actual-extraLamports:0n);}};
 }
 
 // Reconcile the journal's original signature. A successful status without exact asset deltas
@@ -127,7 +130,7 @@ export function createAppTradeReferralClaims({store,connection,cluster,referralS
     lastValidBlockHeight:latest.lastValidBlockHeight,transaction:prepareWalletPaidClaim({instructions:built.instructions,wallet,blockhash:latest.blockhash})};
   }
   const transaction=verifyWalletPaidClaim({signedTransaction:walletSignedTransaction,instructions:built.instructions,wallet,authority:signer.publicKey});
-  const expiry=await walletClaimExpiry(client,transaction.recentBlockhash);
+  const expiry=await walletClaimExpiry(client,transaction,{extraLamports:built.extraLamports??0n,extraRent:built.extraRent});
   if(expiry===null)throw fail(409,'The wallet approval expired. Claim again.');
   const payment=await store.update(async current=>{
    current.appTradeReferralPayments||={};const prior=current.appTradeReferralPayments[id];

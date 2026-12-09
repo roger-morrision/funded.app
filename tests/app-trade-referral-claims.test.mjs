@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {Keypair,Transaction,SystemProgram,PublicKey} from '@solana/web3.js';
-import {NATIVE_MINT,TOKEN_PROGRAM_ID,MintLayout,decodeTransferCheckedInstruction} from '@solana/spl-token';
+import {Keypair,Transaction,SystemProgram,PublicKey,ComputeBudgetProgram} from '@solana/web3.js';
+import {NATIVE_MINT,TOKEN_PROGRAM_ID,TOKEN_2022_PROGRAM_ID,MintLayout,decodeTransferCheckedInstruction} from '@solana/spl-token';
 import {createAppTradeReferralClaims} from '../server/app-trade-referral-claims.mjs';
 import {SOLANA_GENESIS} from '../solana-network.js';
 import bs58 from 'bs58';
@@ -28,6 +28,54 @@ function setup(){
  };
  return {state,store,connection,sends:()=>sends,claims:createAppTradeReferralClaims({store,connection,cluster:'devnet',referralSigner:()=>signer})};
 }
+
+test('priority claim fee failures stop the actual service before journal, authority signing or transport',async()=>{
+ for(const fee of [null,12000]){
+  const {claims,state,store,connection,sends}=setup();
+  const prepared=await claims.claim({wallet:String(wallet.publicKey),quoteId:'q',level:1});
+  const tx=Transaction.from(Buffer.from(prepared.transaction,'base64'));
+  tx.instructions.unshift(ComputeBudgetProgram.setComputeUnitLimit({units:200000}),ComputeBudgetProgram.setComputeUnitPrice({microLamports:10000}));
+  tx.partialSign(wallet);
+  let writes=0;store.update=async()=>{writes++;throw Error('must not journal or authority-sign an unaffordable approval');};
+  connection.getFeeForMessage=async message=>{assert.deepEqual(message.serialize(),tx.serializeMessage());return {value:fee};};
+  connection.getBalance=async()=>901000;
+  await assert.rejects(claims.claim({wallet:String(wallet.publicKey),quoteId:'q',level:1,walletSignedTransaction:tx.serialize({requireAllSignatures:false}).toString('base64')}),
+   error=>error.code===(fee===null?'WALLET_CLAIM_FEE_UNAVAILABLE':'WALLET_FEE_FUNDS_REQUIRED'));
+  assert.equal(writes,0);assert.equal(sends(),0);assert.equal(state.appTradeReferralPayments,undefined);
+ }
+});
+
+test('priority approval is cosigned and durably submitted unchanged, with original replay retained',async()=>{
+ const {claims,state,connection,sends}=setup();
+ const prepared=await claims.claim({wallet:String(wallet.publicKey),quoteId:'q',level:1});
+ const tx=Transaction.from(Buffer.from(prepared.transaction,'base64'));
+ tx.instructions.unshift(ComputeBudgetProgram.setComputeUnitLimit({units:200000}),ComputeBudgetProgram.setComputeUnitPrice({microLamports:10000}));
+ tx.partialSign(wallet);const message=tx.serializeMessage(),walletSignature=Buffer.from(tx.signature);
+ connection.getFeeForMessage=async()=>({value:12000});
+ const result=await claims.claim({wallet:String(wallet.publicKey),quoteId:'q',level:1,walletSignedTransaction:tx.serialize({requireAllSignatures:false}).toString('base64')});
+ const saved=state.appTradeReferralPayments['q:1'],signed=Transaction.from(Buffer.from(saved.signedTransaction,'base64'));
+ assert.deepEqual(signed.serializeMessage(),message);assert.deepEqual(signed.signature,walletSignature);assert.equal(signed.verifySignatures(),true);
+ connection.getFeeForMessage=async()=>{throw Error('a known original must not request a new approval fee');};
+ assert.equal((await claims.claim({wallet:String(wallet.publicKey),quoteId:'q',level:1})).signature,result.signature);
+ assert.equal(state.appTradeReferralPayments['q:1'].signedTransaction,saved.signedTransaction);assert.ok(sends()>0);
+});
+
+test('Token-2022 priority claim reserves ImmutableOwner ATA rent above the legacy threshold before signing',async()=>{
+ const {claims,state,store,connection,sends}=setup(),mint=Keypair.generate().publicKey;
+ state.appTradeReferralReceipts.q.quote.quoteMint=String(mint);state.appTradeReferralReceipts.q.quote.quoteDecimals=6;
+ const data=Buffer.alloc(MintLayout.span);MintLayout.encode({mintAuthorityOption:0,mintAuthority:PublicKey.default,supply:1000000000n,
+  decimals:6,isInitialized:true,freezeAuthorityOption:0,freezeAuthority:PublicKey.default},data);
+ connection.getAccountInfo=async address=>address.equals(mint)?{data,owner:TOKEN_2022_PROGRAM_ID}:null;
+ connection.getMinimumBalanceForRentExemption=async size=>size===170?2074080:size===165?2039280:890880;
+ connection.getBalance=async()=>890880+12000+2039280;connection.getFeeForMessage=async()=>({value:12000});
+ const prepared=await claims.claim({wallet:String(wallet.publicKey),quoteId:'q',level:1});
+ const tx=Transaction.from(Buffer.from(prepared.transaction,'base64'));
+ tx.instructions.unshift(ComputeBudgetProgram.setComputeUnitLimit({units:200000}),ComputeBudgetProgram.setComputeUnitPrice({microLamports:10000}));tx.partialSign(wallet);
+ let writes=0;store.update=async()=>{writes++;throw Error('must not sign or journal');};
+ await assert.rejects(claims.claim({wallet:String(wallet.publicKey),quoteId:'q',level:1,walletSignedTransaction:tx.serialize({requireAllSignatures:false}).toString('base64')}),
+  error=>error.code==='WALLET_FEE_FUNDS_REQUIRED'&&error.minimumTopUpLamports==='34800');
+ assert.equal(writes,0);assert.equal(sends(),0);assert.equal(state.appTradeReferralPayments,undefined);
+});
 test('claims derive recipient and amount from finalized saved entitlement only',async()=>{
  const {claims}=setup();await assert.rejects(claims.claim({wallet:String(signer.publicKey),quoteId:'q',level:1}),/belong|recipient/i);
  const prepared=await claims.claim({wallet:String(wallet.publicKey),quoteId:'q',level:1,amountRaw:'999999'});
