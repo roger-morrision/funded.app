@@ -1,0 +1,328 @@
+{
+  "status": "passed",
+  "checkedAt": "2026-12-09T03:46:31.621649+00:00",
+  "deployment": {
+    "revision": "9cf25ea5e8c26cfd9c51930caab37ac9567892e0",
+    "image": "sha256:6dc21e4b86d1ee578443cccc2d7f50687baf577ca64fa79bd39f59d284ea8201",
+    "compose": "/opt/funded-vip-devnet/9cf25ea5-creator-claim-receipt/compose.json",
+    "previousCompose": "/opt/funded-vip-devnet/2d1a0c9e-creator-claim-window/compose.json",
+    "mainnetUnchanged": true,
+    "mainnetContainers": 7,
+    "observedAt": "2026-12-09T03:45:53.798133+00:00",
+    "services": [
+      {
+        "service": "app",
+        "state": "running",
+        "health": "healthy"
+      },
+      {
+        "service": "fee-collector",
+        "state": "running",
+        "health": "healthy"
+      },
+      {
+        "service": "buyback-worker",
+        "state": "running",
+        "health": "healthy"
+      },
+      {
+        "service": "agency-buyback-worker",
+        "state": "running",
+        "health": "healthy"
+      },
+      {
+        "service": "rpc-gateway",
+        "state": "running",
+        "health": "healthy"
+      },
+      {
+        "service": "rpc-cache",
+        "state": "running",
+        "health": "healthy"
+      },
+      {
+        "service": "price-signer",
+        "state": "running",
+        "health": "healthy"
+      },
+      {
+        "service": "db",
+        "state": "running",
+        "health": "healthy"
+      },
+      {
+        "service": "tunnel",
+        "state": "running",
+        "health": null
+      }
+    ],
+    "verifiedSourceFiles": 2610,
+    "liveRuntimeSourceFilesVerified": 8,
+    "frontendSourceDigest": "46f9f538ba137fb3bd111cd3ae74a1ec9ce48f234dde652fc1f380274eaf7249"
+  },
+  "fixes": [
+    "Single claims retain a fixed four-minute overall window with shorter proof, recovery, signing and submission budgets.",
+    "Verified combined withdrawal identity is preserved across repeated per-collection receipt checks.",
+    "Bounded signed bodies are retained before detached jobs answer202.",
+    "Slow claims poll one bounded job and submit one wallet approval.",
+    "Signed approvals resume the verified preparation without another cold history scan.",
+    "Unchanged expired originals are freshly proved absent before replacement; changed source or payment records reject approval.",
+    "Combined recovery retains the original actor deadline and cannot sign or journal after it."
+  ],
+  "validation": {
+    "root": {
+      "passed": 927,
+      "failed": 0,
+      "skipped": 0
+    },
+    "security": {
+      "passed": 880,
+      "requiredPassed": 838,
+      "required": 838,
+      "failed": 0,
+      "skipped": 0
+    },
+    "syntaxFiles": 1712,
+    "maintainedCodeFiles": 2006,
+    "sourceBudgetsPassed": true,
+    "cssBudget": {
+      "files": 138,
+      "important": 537,
+      "hexColors": 2683
+    },
+    "productionBuildPassed": true,
+    "independentReview": "No remaining claim findings;35 focused detachment and receipt-recovery tests independently passed."
+  },
+  "live": {
+    "executionBuild": "2d1a0c9e440b5fc0cfae83802e20358abab2015a",
+    "batchHarnessContinuation": "The original batch execution finalized200. The first harness assumed a completed batch could be recovered again, received the correct409 empty response, and stopped before member replay. This continuation independently verified the existing payment and performed two member replays each; no new transaction approval or submission occurred.",
+    "batchOriginalMobileConsoleCaptured": false,
+    "finalReplays": {
+      "build": "9cf25ea5e8c26cfd9c51930caab37ac9567892e0",
+      "checkedAt": "2026-12-09T03:43:59.607Z",
+      "replays": [
+        {
+          "source": "5Bpd2zDNavAYpiibFM2bpiRuLdagAaED8h4hL7qdjymWw2KjSuA2WhTT5Whz6KcwJxAefBjTECLUmAox6RQukBN3",
+          "signature": "XgFvE5NvksYDcZZxb2svFu2z6bCyd49hFbKZKQTwQkjQdsVdNyufnT5xL2KPB8huffCBsHDtgG1buaTUBETTwfC",
+          "round": 1,
+          "status": "finalized"
+        },
+        {
+          "source": "5PqePaLuXaqKLWUph62625fcymtWYes3jwsF7PEv9UVh4Du7sXQJmZGEaoQZqkMqu9hi5NbWuh3i6rNDhbC6bRav",
+          "signature": "5oFSSBbRQFhQ2xBQ1jGuSf6cSYxTBf6G16LDQB74uNQT8dazmCD8PPi17SmBmtxikuZti3jQL6cfCMHHSBfFL6tg",
+          "round": 1,
+          "status": "finalized"
+        },
+        {
+          "source": "36GQK6iMyX66DysKyq63RrSA9pZMo1YJqT3deaDw8rhpmcQekoM4EXpMRCprAMWv8ctYMPDnu4JzKkKtWkozDv1e",
+          "signature": "5oFSSBbRQFhQ2xBQ1jGuSf6cSYxTBf6G16LDQB74uNQT8dazmCD8PPi17SmBmtxikuZti3jQL6cfCMHHSBfFL6tg",
+          "round": 1,
+          "status": "finalized"
+        },
+        {
+          "source": "2rMMiob33Jm5q1LYHma4RgDj3UYWfaV8DH3ENE2Fy6TfDZEGGaeDKrDTAxSZqe3Tph7U84kRZkdF3UAfoGHJPoUp",
+          "signature": "5oFSSBbRQFhQ2xBQ1jGuSf6cSYxTBf6G16LDQB74uNQT8dazmCD8PPi17SmBmtxikuZti3jQL6cfCMHHSBfFL6tg",
+          "round": 1,
+          "status": "finalized"
+        },
+        {
+          "source": "5iXbdbabwiSmrmWihAoyN98NTY3bF8rFAdTRfszFL8JbhjeEmXW2gjppjwZL1PAQAkV8zEhZmqkw4SNVhms4UQUD",
+          "signature": "5oFSSBbRQFhQ2xBQ1jGuSf6cSYxTBf6G16LDQB74uNQT8dazmCD8PPi17SmBmtxikuZti3jQL6cfCMHHSBfFL6tg",
+          "round": 1,
+          "status": "finalized"
+        },
+        {
+          "source": "5Bpd2zDNavAYpiibFM2bpiRuLdagAaED8h4hL7qdjymWw2KjSuA2WhTT5Whz6KcwJxAefBjTECLUmAox6RQukBN3",
+          "signature": "XgFvE5NvksYDcZZxb2svFu2z6bCyd49hFbKZKQTwQkjQdsVdNyufnT5xL2KPB8huffCBsHDtgG1buaTUBETTwfC",
+          "round": 2,
+          "status": "finalized"
+        },
+        {
+          "source": "5PqePaLuXaqKLWUph62625fcymtWYes3jwsF7PEv9UVh4Du7sXQJmZGEaoQZqkMqu9hi5NbWuh3i6rNDhbC6bRav",
+          "signature": "5oFSSBbRQFhQ2xBQ1jGuSf6cSYxTBf6G16LDQB74uNQT8dazmCD8PPi17SmBmtxikuZti3jQL6cfCMHHSBfFL6tg",
+          "round": 2,
+          "status": "finalized"
+        },
+        {
+          "source": "36GQK6iMyX66DysKyq63RrSA9pZMo1YJqT3deaDw8rhpmcQekoM4EXpMRCprAMWv8ctYMPDnu4JzKkKtWkozDv1e",
+          "signature": "5oFSSBbRQFhQ2xBQ1jGuSf6cSYxTBf6G16LDQB74uNQT8dazmCD8PPi17SmBmtxikuZti3jQL6cfCMHHSBfFL6tg",
+          "round": 2,
+          "status": "finalized"
+        },
+        {
+          "source": "2rMMiob33Jm5q1LYHma4RgDj3UYWfaV8DH3ENE2Fy6TfDZEGGaeDKrDTAxSZqe3Tph7U84kRZkdF3UAfoGHJPoUp",
+          "signature": "5oFSSBbRQFhQ2xBQ1jGuSf6cSYxTBf6G16LDQB74uNQT8dazmCD8PPi17SmBmtxikuZti3jQL6cfCMHHSBfFL6tg",
+          "round": 2,
+          "status": "finalized"
+        },
+        {
+          "source": "5iXbdbabwiSmrmWihAoyN98NTY3bF8rFAdTRfszFL8JbhjeEmXW2gjppjwZL1PAQAkV8zEhZmqkw4SNVhms4UQUD",
+          "signature": "5oFSSBbRQFhQ2xBQ1jGuSf6cSYxTBf6G16LDQB74uNQT8dazmCD8PPi17SmBmtxikuZti3jQL6cfCMHHSBfFL6tg",
+          "round": 2,
+          "status": "finalized"
+        }
+      ],
+      "walletBalanceBeforeLamports": "564769415",
+      "walletBalanceAfterLamports": "564769415",
+      "batchEmptyReplayStatus": 409,
+      "creatorTotals": {
+        "id": "creator",
+        "label": "Coin creator",
+        "percent": 20,
+        "recipient": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+        "path": "automatic verified payout",
+        "allocatedLamports": "763466",
+        "confirmedPaidLamports": "763466",
+        "withoutConfirmedPayoutLamports": "0",
+        "deliveryStatus": [
+          "paid"
+        ],
+        "payoutSignatures": [
+          "5R2n6nsNrXFxfcFefAMoNuEyYLPY6nZhVz3sYsvv6tFKkhJRx7DhYiHJwHp5HoUHbVsz6xU3CaowEjD8vqSdgwXr",
+          "5oFSSBbRQFhQ2xBQ1jGuSf6cSYxTBf6G16LDQB74uNQT8dazmCD8PPi17SmBmtxikuZti3jQL6cfCMHHSBfFL6tg",
+          "2f9vnJ4zXDiMhQt6bF2mFEhZESKLQCtMKwYocoFx1hfHMx2Ucmog91cCLVeKs7KJ284Nqzz6gX5YRwR1sL2P2qFn",
+          "XgFvE5NvksYDcZZxb2svFu2z6bCyd49hFbKZKQTwQkjQdsVdNyufnT5xL2KPB8huffCBsHDtgG1buaTUBETTwfC"
+        ]
+      }
+    },
+    "origin": "https://funded.vip",
+    "cluster": "devnet",
+    "mint": "Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6",
+    "qaWallet": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+    "scope": "Live desktop buttons,390px hosted mobile claim review,signature relay and real Devnet payouts using the dedicated QA wallet signer. No physical Phantom device was exercised.",
+    "priorApprovals": {
+      "checkedAt": "2026-12-09T03:22:12.340Z",
+      "result": [
+        {
+          "signature": "65vZ3c6PMhb5rq4EDmwg7W4ZFnSgFvzjBxq1d3gA8JK3Uhf8WCVoNsFuNxrjddiaNdKAPVSUQfAjVd4ikRB9GUxq",
+          "status": null,
+          "receipt": null,
+          "hashValid": false,
+          "approvedAt": "2026-12-09T02:36:11.578Z"
+        },
+        {
+          "signature": "43vx82Jpbc2FZyvgZjcX8RHhaLXPFu4ME26kdyUCyDUtWiL6CJi2qmjyDyBoNyztjpiwHNV59ZqPETdf1Yme963J",
+          "status": null,
+          "receipt": null,
+          "hashValid": false,
+          "approvedAt": "2026-12-09T03:02:44.130Z"
+        },
+        {
+          "signature": "3kaJEvJPwT5PdgHgYFS8BHNypAusqvZZTc3g8N6CToVbZt2TGPw7e7jwR8a3WVw1awAjDUptcoR9oPP4DjBfEeHB",
+          "status": null,
+          "receipt": null,
+          "hashValid": false,
+          "approvedAt": "2026-12-09T03:20:08.827Z"
+        }
+      ]
+    },
+    "single": {
+      "replayBuild": "9cf25ea5e8c26cfd9c51930caab37ac9567892e0",
+      "kind": "single",
+      "signature": "XgFvE5NvksYDcZZxb2svFu2z6bCyd49hFbKZKQTwQkjQdsVdNyufnT5xL2KPB8huffCBsHDtgG1buaTUBETTwfC",
+      "amountLamports": "59259",
+      "walletBalanceBeforeLamports": "564565642",
+      "collections": [
+        "5Bpd2zDNavAYpiibFM2bpiRuLdagAaED8h4hL7qdjymWw2KjSuA2WhTT5Whz6KcwJxAefBjTECLUmAox6RQukBN3"
+      ],
+      "receipt": {
+        "finalized": true,
+        "slot": 531049184,
+        "feeLamports": "10000",
+        "walletNetCreditLamports": "49259",
+        "vault": "G4Y1h72N7q2FNZxEXmtzGLieG8fBvtcoFBDEkpF3LJ2m",
+        "vaultDebitLamports": "59259",
+        "walletBalanceAfterLamports": 564614901
+      },
+      "replayVerified": true,
+      "desktopClaimClicked": true,
+      "desktopQrLinkVerified": true,
+      "mobileReviewApproved": true,
+      "unchangedPreparedInstructions": true,
+      "walletPaidNetworkFee": true,
+      "anonymousStatus": 401,
+      "wrongWalletStatus": 403,
+      "pageErrors": [],
+      "phoneErrors": [],
+      "finalCreatorTotals": {
+        "id": "creator",
+        "label": "Coin creator",
+        "percent": 20,
+        "recipient": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+        "path": "automatic verified payout",
+        "allocatedLamports": "763466",
+        "confirmedPaidLamports": "598952",
+        "withoutConfirmedPayoutLamports": "164514",
+        "deliveryStatus": [
+          "paid"
+        ],
+        "payoutSignatures": [
+          "5R2n6nsNrXFxfcFefAMoNuEyYLPY6nZhVz3sYsvv6tFKkhJRx7DhYiHJwHp5HoUHbVsz6xU3CaowEjD8vqSdgwXr",
+          "2f9vnJ4zXDiMhQt6bF2mFEhZESKLQCtMKwYocoFx1hfHMx2Ucmog91cCLVeKs7KJ284Nqzz6gX5YRwR1sL2P2qFn",
+          "XgFvE5NvksYDcZZxb2svFu2z6bCyd49hFbKZKQTwQkjQdsVdNyufnT5xL2KPB8huffCBsHDtgG1buaTUBETTwfC"
+        ]
+      }
+    },
+    "batch": {
+      "replayBuild": "9cf25ea5e8c26cfd9c51930caab37ac9567892e0",
+      "kind": "batch",
+      "signature": "5oFSSBbRQFhQ2xBQ1jGuSf6cSYxTBf6G16LDQB74uNQT8dazmCD8PPi17SmBmtxikuZti3jQL6cfCMHHSBfFL6tg",
+      "amountLamports": "164514",
+      "walletBalanceBeforeLamports": "564614901",
+      "collections": [
+        "5PqePaLuXaqKLWUph62625fcymtWYes3jwsF7PEv9UVh4Du7sXQJmZGEaoQZqkMqu9hi5NbWuh3i6rNDhbC6bRav",
+        "36GQK6iMyX66DysKyq63RrSA9pZMo1YJqT3deaDw8rhpmcQekoM4EXpMRCprAMWv8ctYMPDnu4JzKkKtWkozDv1e",
+        "2rMMiob33Jm5q1LYHma4RgDj3UYWfaV8DH3ENE2Fy6TfDZEGGaeDKrDTAxSZqe3Tph7U84kRZkdF3UAfoGHJPoUp",
+        "5iXbdbabwiSmrmWihAoyN98NTY3bF8rFAdTRfszFL8JbhjeEmXW2gjppjwZL1PAQAkV8zEhZmqkw4SNVhms4UQUD"
+      ],
+      "receipt": {
+        "finalized": true,
+        "slot": 531049839,
+        "feeLamports": "10000",
+        "walletNetCreditLamports": "154514",
+        "vault": "G4Y1h72N7q2FNZxEXmtzGLieG8fBvtcoFBDEkpF3LJ2m",
+        "vaultDebitLamports": "164514",
+        "walletBalanceAfterLamports": 564769415
+      },
+      "replayVerified": true,
+      "desktopClaimClicked": true,
+      "desktopQrLinkVerified": true,
+      "mobileReviewApproved": true,
+      "unchangedPreparedInstructions": true,
+      "walletPaidNetworkFee": true,
+      "anonymousStatus": 401,
+      "wrongWalletStatus": 403,
+      "pageErrors": [],
+      "phoneErrors": null,
+      "finalCreatorTotals": {
+        "id": "creator",
+        "label": "Coin creator",
+        "percent": 20,
+        "recipient": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+        "path": "automatic verified payout",
+        "allocatedLamports": "763466",
+        "confirmedPaidLamports": "763466",
+        "withoutConfirmedPayoutLamports": "0",
+        "deliveryStatus": [
+          "paid"
+        ],
+        "payoutSignatures": [
+          "5R2n6nsNrXFxfcFefAMoNuEyYLPY6nZhVz3sYsvv6tFKkhJRx7DhYiHJwHp5HoUHbVsz6xU3CaowEjD8vqSdgwXr",
+          "5oFSSBbRQFhQ2xBQ1jGuSf6cSYxTBf6G16LDQB74uNQT8dazmCD8PPi17SmBmtxikuZti3jQL6cfCMHHSBfFL6tg",
+          "2f9vnJ4zXDiMhQt6bF2mFEhZESKLQCtMKwYocoFx1hfHMx2Ucmog91cCLVeKs7KJ284Nqzz6gX5YRwR1sL2P2qFn",
+          "XgFvE5NvksYDcZZxb2svFu2z6bCyd49hFbKZKQTwQkjQdsVdNyufnT5xL2KPB8huffCBsHDtgG1buaTUBETTwfC"
+        ]
+      }
+    },
+    "totals": {
+      "grossLamports": "223773",
+      "networkFeeLamports": "20000",
+      "walletNetCreditLamports": "203773",
+      "walletBalanceBeforeLamports": "564565642",
+      "walletBalanceAfterLamports": "564769415"
+    }
+  },
+  "limitations": [
+    "Dedicated Devnet QA signer adapter used for approval; physical Phantom app/device was not exercised."
+  ]
+}
