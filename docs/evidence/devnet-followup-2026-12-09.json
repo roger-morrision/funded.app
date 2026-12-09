@@ -1,47 +1,46 @@
 {
   "version": 1,
-  "recordedAt": "2026-12-09T03:40:47.774Z",
+  "recordedAt": "2026-12-09T04:03:34.296Z",
   "scope": "Devnet follow-up fixes, actual QA cleanup, strict current receipt audit and explicit remaining owner prerequisites",
   "status": "owner-and-fresh-funding-steps-remain",
   "deployedSource": {
-    "rootRelease": "ca37b353b6ab0c0af497e8b9b2d25f9209787a1c",
-    "subsequentVerifiedBuild": "f9e64e7352ce1274afe8fa952239158a917e4fad",
-    "currentObservedBuild": "2d1a0c9e440b5fc0cfae83802e20358abab2015a",
+    "rootRelease": "33c6270bbb0e838fde2bdb5fcbeedafb24d4608f",
+    "currentObservedBuild": "33c6270bbb0e838fde2bdb5fcbeedafb24d4608f",
+    "compose": "/opt/funded-vip-devnet/33c6270b-ui-flows/compose.json",
+    "image": "sha256:67c5e31c53684f31328adb45dc1c4434c18c3d0cb8e447a5c127bcb108450142",
     "preservesRootReleaseAncestry": true,
+    "includesCreatorClaimBatchFix": "9cf25ea5e8c26cfd9c51930caab37ac9567892e0",
     "archiveDirectory": "/app/data/community-snapshot-archive",
     "archiveEnabled": true
   },
   "exactSourceChecks": {
-    "build": "f9e64e7352ce1274afe8fa952239158a917e4fad",
+    "build": "33c6270bbb0e838fde2bdb5fcbeedafb24d4608f",
     "root": {
-      "passed": 925,
+      "passed": 958,
       "failed": 0,
       "skipped": 0
     },
     "security": {
-      "tests": 878,
-      "passed": 878,
+      "tests": 911,
+      "passed": 911,
       "failed": 0,
       "skipped": 0,
       "todo": 0,
-      "required": 836,
-      "requiredPassed": 836
+      "required": 869,
+      "requiredPassed": 869
     },
-    "syntaxFiles": 1712,
+    "syntaxFiles": 1723,
+    "maintainedSourceFiles": 2015,
     "productionBuild": "passed",
     "css": {
       "files": 138,
       "important": 537,
       "hexColors": 2683
-    },
-    "current2d1Delta": {
-      "scope": "120 to 240-second bounded claim job plus regression; source, session and original-wire guards retained",
-      "relatedTestsPassed": 66
     }
   },
   "responsiveRewards": {
     "checkedRuntime": "ca37b353b6ab0c0af497e8b9b2d25f9209787a1c",
-    "frontendUnchangedThrough": "2d1a0c9e440b5fc0cfae83802e20358abab2015a",
+    "frontendUnchangedThrough": "33c6270bbb0e838fde2bdb5fcbeedafb24d4608f",
     "viewports": [
       {
         "width": 320,
@@ -169,7 +168,16 @@
     "originalBkClose": "3eRnDjR4vBZDetKMtyyTb56SrSGtCsyXUqaFLrozizcNugJEexStS8omrTXAANpZoLN2xL8LXoxcK7NgUd78MaW4",
     "mainnetUnchanged": true,
     "mainnetContainers": 7,
-    "historicalRawSnapshotsBackfilled": false
+    "historicalRawSnapshotsBackfilled": false,
+    "currentFastCheck": {
+      "checkedBuild": "33c6270bbb0e838fde2bdb5fcbeedafb24d4608f",
+      "checkedAt": "2026-12-09T03:54:03.413Z",
+      "legacyReadable": 26,
+      "originalSignaturesPreserved": 349,
+      "archivePathUnchanged": true,
+      "nodeWritable": true,
+      "rawHistoricalEvidenceBackfilled": false
+    }
   },
   "strictCurrentSettlementAudit": {
     "readOnly": true,
@@ -247,19 +255,10 @@
   },
   "pending": [
     {
-      "flow": "public-settlement-indicator",
-      "status": "scheduling-fix-reviewed-not-yet-deployed",
-      "details": "All 39 records independently verified; partial progress must resume before the existing five-minute proof cache expires."
-    },
-    {
-      "flow": "live-qa-creator-claim",
-      "status": "reviewing-guarded-one-approval-runner",
-      "ownerWalletTest": false
-    },
-    {
       "flow": "fresh-complete-archived-migration",
       "status": "awaiting-new-devnet-funding-measured-readiness-and-stage-go",
-      "historicalBkAcceptedAsFullPositive": false
+      "historicalBkAcceptedAsFullPositive": false,
+      "details": "No new faucet deposit observed. Complete all-in budget and actual capture timing/readiness gates before any new funding, launch or completion buy. Original Bk delivered only eight of 28 leaves and has no surviving authentic raw migration archive."
     },
     {
       "flow": "buyback-accepted-send-crash",
@@ -270,5 +269,365 @@
       "flow": "owner-x-creator-quickbuy-admin",
       "status": "owner-wallet-account-and-email-steps-required"
     }
-  ]
+  ],
+  "creatorQaIndependent": {
+    "accepted": true,
+    "checkedAt": "2026-12-09T03:48:20.880Z",
+    "scope": "Independent read-only verification of TWO existing genuine QA creator originals and current same-signature member replays; no new payout.",
+    "buildBefore": {
+      "build": "9cf25ea5e8c26cfd9c51930caab37ac9567892e0",
+      "checkedAt": "2026-12-09T03:47:40.511Z"
+    },
+    "buildAfter": {
+      "build": "9cf25ea5e8c26cfd9c51930caab37ac9567892e0",
+      "checkedAt": "2026-12-09T03:48:20.880Z"
+    },
+    "genesisHash": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+    "programId": "9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf",
+    "programDataSha256": "1210b68e76dc6c4fdf27918ac34439613a72a66ab2c6d14ed11c6351fcd9eddf",
+    "localSourceHead": "33c6270bbb0e838fde2bdb5fcbeedafb24d4608f",
+    "originals": [
+      {
+        "kind": "single",
+        "signature": "XgFvE5NvksYDcZZxb2svFu2z6bCyd49hFbKZKQTwQkjQdsVdNyufnT5xL2KPB8huffCBsHDtgG1buaTUBETTwfC",
+        "sources": [
+          "5Bpd2zDNavAYpiibFM2bpiRuLdagAaED8h4hL7qdjymWw2KjSuA2WhTT5Whz6KcwJxAefBjTECLUmAox6RQukBN3"
+        ],
+        "sourceAmounts": [
+          {
+            "source": "5Bpd2zDNavAYpiibFM2bpiRuLdagAaED8h4hL7qdjymWw2KjSuA2WhTT5Whz6KcwJxAefBjTECLUmAox6RQukBN3",
+            "amount": "59259"
+          }
+        ],
+        "withdrawalId": "8a982e4992cc0827647cacb2c5e5a8e819b2ec95fefde2cd0e3c36c0c575294e",
+        "amountLamports": "59259",
+        "finalized": true,
+        "slot": 531049184,
+        "blockTime": 1796787160,
+        "feePayer": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+        "networkFeeLamports": "10000",
+        "creatorNetCreditLamports": "49259",
+        "authorityReceiptRentLamports": "641175",
+        "authorityPostLamports": "7792348528",
+        "receipt": "mgUZ82itcWDNEZ1bwkMQQDEK6kGLWnvGRXGwqVTqpfU",
+        "vault": "G4Y1h72N7q2FNZxEXmtzGLieG8fBvtcoFBDEkpF3LJ2m",
+        "originalWireSha256": "553c01c51adf57a15f0655a4e678bbdfed724a7dcdcfb89cc81d1775707d8b16",
+        "cryptoSignaturesVerified": 2,
+        "canonicalMessageAndPrivilegesVerified": true,
+        "allNativeAccountDeltasVerified": true,
+        "productionFundingProof": {
+          "signature": "XgFvE5NvksYDcZZxb2svFu2z6bCyd49hFbKZKQTwQkjQdsVdNyufnT5xL2KPB8huffCBsHDtgG1buaTUBETTwfC",
+          "cluster": "devnet",
+          "genesisHash": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+          "slot": 531049184,
+          "blockTime": 1796787160,
+          "feePayer": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+          "feeLamports": 10000,
+          "mint": "Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6",
+          "programId": "9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf",
+          "category": 0,
+          "amount": "59259",
+          "recipient": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+          "vault": "G4Y1h72N7q2FNZxEXmtzGLieG8fBvtcoFBDEkpF3LJ2m",
+          "withdrawal": "mgUZ82itcWDNEZ1bwkMQQDEK6kGLWnvGRXGwqVTqpfU",
+          "balanceDeltaVerified": true,
+          "authorization": "immutable-mint-automation",
+          "protectedPolicy": true,
+          "beneficiary": 0,
+          "holderAmount": "0",
+          "approval": null
+        }
+      },
+      {
+        "kind": "batch",
+        "signature": "5oFSSBbRQFhQ2xBQ1jGuSf6cSYxTBf6G16LDQB74uNQT8dazmCD8PPi17SmBmtxikuZti3jQL6cfCMHHSBfFL6tg",
+        "sources": [
+          "2rMMiob33Jm5q1LYHma4RgDj3UYWfaV8DH3ENE2Fy6TfDZEGGaeDKrDTAxSZqe3Tph7U84kRZkdF3UAfoGHJPoUp",
+          "36GQK6iMyX66DysKyq63RrSA9pZMo1YJqT3deaDw8rhpmcQekoM4EXpMRCprAMWv8ctYMPDnu4JzKkKtWkozDv1e",
+          "5PqePaLuXaqKLWUph62625fcymtWYes3jwsF7PEv9UVh4Du7sXQJmZGEaoQZqkMqu9hi5NbWuh3i6rNDhbC6bRav",
+          "5iXbdbabwiSmrmWihAoyN98NTY3bF8rFAdTRfszFL8JbhjeEmXW2gjppjwZL1PAQAkV8zEhZmqkw4SNVhms4UQUD"
+        ],
+        "sourceAmounts": [
+          {
+            "source": "2rMMiob33Jm5q1LYHma4RgDj3UYWfaV8DH3ENE2Fy6TfDZEGGaeDKrDTAxSZqe3Tph7U84kRZkdF3UAfoGHJPoUp",
+            "amount": "29630"
+          },
+          {
+            "source": "5PqePaLuXaqKLWUph62625fcymtWYes3jwsF7PEv9UVh4Du7sXQJmZGEaoQZqkMqu9hi5NbWuh3i6rNDhbC6bRav",
+            "amount": "44808"
+          },
+          {
+            "source": "5iXbdbabwiSmrmWihAoyN98NTY3bF8rFAdTRfszFL8JbhjeEmXW2gjppjwZL1PAQAkV8zEhZmqkw4SNVhms4UQUD",
+            "amount": "60446"
+          },
+          {
+            "source": "36GQK6iMyX66DysKyq63RrSA9pZMo1YJqT3deaDw8rhpmcQekoM4EXpMRCprAMWv8ctYMPDnu4JzKkKtWkozDv1e",
+            "amount": "29630"
+          }
+        ],
+        "withdrawalId": "7747cb504ec95b589b09bed6e75411852d7aa1b422eec64ade08a04ff28774e9",
+        "amountLamports": "164514",
+        "finalized": true,
+        "slot": 531049839,
+        "blockTime": 1796787317,
+        "feePayer": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+        "networkFeeLamports": "10000",
+        "creatorNetCreditLamports": "154514",
+        "authorityReceiptRentLamports": "641175",
+        "authorityPostLamports": "7791707353",
+        "receipt": "Gc95mpwQsTPHi1mCorUFqc5J9PepGZf4Tw55ZHaxNVYi",
+        "vault": "G4Y1h72N7q2FNZxEXmtzGLieG8fBvtcoFBDEkpF3LJ2m",
+        "originalWireSha256": "903ec16a97aa26355e4cb908f1478a29061a18033f43bea87bb866070f145465",
+        "cryptoSignaturesVerified": 2,
+        "canonicalMessageAndPrivilegesVerified": true,
+        "allNativeAccountDeltasVerified": true,
+        "productionFundingProof": {
+          "signature": "5oFSSBbRQFhQ2xBQ1jGuSf6cSYxTBf6G16LDQB74uNQT8dazmCD8PPi17SmBmtxikuZti3jQL6cfCMHHSBfFL6tg",
+          "cluster": "devnet",
+          "genesisHash": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+          "slot": 531049839,
+          "blockTime": 1796787317,
+          "feePayer": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+          "feeLamports": 10000,
+          "mint": "Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6",
+          "programId": "9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf",
+          "category": 0,
+          "amount": "164514",
+          "recipient": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+          "vault": "G4Y1h72N7q2FNZxEXmtzGLieG8fBvtcoFBDEkpF3LJ2m",
+          "withdrawal": "Gc95mpwQsTPHi1mCorUFqc5J9PepGZf4Tw55ZHaxNVYi",
+          "balanceDeltaVerified": true,
+          "authorization": "immutable-mint-automation",
+          "protectedPolicy": true,
+          "beneficiary": 0,
+          "holderAmount": "0",
+          "approval": null
+        }
+      }
+    ],
+    "replays": [
+      {
+        "source": "5Bpd2zDNavAYpiibFM2bpiRuLdagAaED8h4hL7qdjymWw2KjSuA2WhTT5Whz6KcwJxAefBjTECLUmAox6RQukBN3",
+        "signature": "XgFvE5NvksYDcZZxb2svFu2z6bCyd49hFbKZKQTwQkjQdsVdNyufnT5xL2KPB8huffCBsHDtgG1buaTUBETTwfC",
+        "http": 200,
+        "status": "finalized"
+      },
+      {
+        "source": "2rMMiob33Jm5q1LYHma4RgDj3UYWfaV8DH3ENE2Fy6TfDZEGGaeDKrDTAxSZqe3Tph7U84kRZkdF3UAfoGHJPoUp",
+        "signature": "5oFSSBbRQFhQ2xBQ1jGuSf6cSYxTBf6G16LDQB74uNQT8dazmCD8PPi17SmBmtxikuZti3jQL6cfCMHHSBfFL6tg",
+        "http": 200,
+        "status": "finalized"
+      },
+      {
+        "source": "36GQK6iMyX66DysKyq63RrSA9pZMo1YJqT3deaDw8rhpmcQekoM4EXpMRCprAMWv8ctYMPDnu4JzKkKtWkozDv1e",
+        "signature": "5oFSSBbRQFhQ2xBQ1jGuSf6cSYxTBf6G16LDQB74uNQT8dazmCD8PPi17SmBmtxikuZti3jQL6cfCMHHSBfFL6tg",
+        "http": 200,
+        "status": "finalized"
+      },
+      {
+        "source": "5PqePaLuXaqKLWUph62625fcymtWYes3jwsF7PEv9UVh4Du7sXQJmZGEaoQZqkMqu9hi5NbWuh3i6rNDhbC6bRav",
+        "signature": "5oFSSBbRQFhQ2xBQ1jGuSf6cSYxTBf6G16LDQB74uNQT8dazmCD8PPi17SmBmtxikuZti3jQL6cfCMHHSBfFL6tg",
+        "http": 200,
+        "status": "finalized"
+      },
+      {
+        "source": "5iXbdbabwiSmrmWihAoyN98NTY3bF8rFAdTRfszFL8JbhjeEmXW2gjppjwZL1PAQAkV8zEhZmqkw4SNVhms4UQUD",
+        "signature": "5oFSSBbRQFhQ2xBQ1jGuSf6cSYxTBf6G16LDQB74uNQT8dazmCD8PPi17SmBmtxikuZti3jQL6cfCMHHSBfFL6tg",
+        "http": 200,
+        "status": "finalized"
+      }
+    ],
+    "emptyCombinedReplayHttp": 409,
+    "walletBalanceBeforeLamports": "564769415",
+    "walletBalanceAfterLamports": "564769415",
+    "counts": {
+      "financialApprovals": 0,
+      "transactionSubmissions": 0,
+      "freshBlockhashRequests": 0,
+      "ownershipMessageSignatures": 1,
+      "rpcReads": 16
+    },
+    "physicalPhantomTested": false,
+    "uiLimit": "Prior other-chat QA mobile relay acceptance is input provenance. This run independently verifies chain and API only; it does not claim a new physical Phantom or UI approval.",
+    "physicalPhantomVerified": false
+  },
+  "publicSettlementAudit": {
+    "at": "2026-12-09T03:57:17.430Z",
+    "http": 200,
+    "build": "33c6270bbb0e838fde2bdb5fcbeedafb24d4608f",
+    "status": "operational",
+    "settlementVerified": true,
+    "evidence": {
+      "verified": true,
+      "scope": "all-recorded-v3-collections",
+      "recorded": 39,
+      "checked": 39,
+      "status": "verified",
+      "checkedAt": "2026-12-09T03:57:13.002Z",
+      "expiresAt": "2026-12-09T03:58:13.002Z",
+      "cached": true
+    }
+  },
+  "collector": {
+    "readOnly": true,
+    "build": "33c6270bbb0e838fde2bdb5fcbeedafb24d4608f",
+    "checkedAt": "2026-12-09T03:57:33.549Z",
+    "health": "healthy",
+    "restartCount": 0,
+    "failingStreak": 0,
+    "startedAt": "2026-12-09T03:52:45.993118893Z",
+    "heartbeat": {
+      "status": "ready",
+      "at": "2026-12-09T03:55:51.334Z",
+      "checked": 60,
+      "collected": 0,
+      "settled": 0,
+      "disbursed": 0,
+      "settlementErrors": 0,
+      "pausedMints": [],
+      "pendingSettlement": 0
+    },
+    "heartbeatAgeSeconds": 102.215,
+    "firstFullCycleAfterStartSeconds": 185.340882,
+    "lastThreeHealthExitCodes": [
+      0,
+      0,
+      0
+    ],
+    "priorProbeError": "ENOENT /tmp/funded-fee-collector-status.json before first full cycle wrote heartbeat",
+    "startupFetchError": "2026-12-09T03:52:46.863780851Z Fee collector: fetch failed",
+    "startupFetchErrorHasKnownFinancialScopeOrSignature": false,
+    "currentPendingCollections": 0,
+    "currentPendingSettlements": 0,
+    "currentPendingDisbursements": 0,
+    "nonterminalRows": 0,
+    "originalMetadataCounts": {
+      "v3Settlements": {
+        "finalized": 39
+      },
+      "v3CommunityFunding": {
+        "finalized": 39
+      },
+      "v3CreatorRewardFunding": {
+        "finalized": 23
+      },
+      "v3CreatorWalletPayout": {
+        "finalized": 15
+      },
+      "v3ReferralPayouts": {
+        "finalized": 33
+      },
+      "v3OperationsPayout": {
+        "finalized": 39
+      },
+      "collections": {
+        "collected": 39,
+        "no-fees": 2
+      },
+      "v3XClaims": {
+        "paid": 15
+      },
+      "v3HolderRewardFunding": {
+        "finalized": 30
+      }
+    },
+    "diagnosis": "Startup/first full 60-mint scan outlasted Docker health start window. First completed cycle ready with zero errors; health recovered without intervention. No 409 or unresolved original found. Worker has no persisted lastError/current-mint field; timestamped log retains one startup fetch failure only.",
+    "action": "No restart, retry, config change or grace extension warranted by these observations. Preserve current worker; later heartbeat can verify continued full-cycle progress.",
+    "limitations": "Metadata-only pending audit; no extra heavy transaction proofs. Health is as observed at checkedAt, not a guarantee for future probes.",
+    "signingCalls": 0,
+    "blockhashCalls": 0,
+    "broadcastCalls": 0,
+    "ledgerWrites": 0,
+    "artifacts": [
+      "tmp/33c6270b-collector-health-readonly.txt",
+      "tmp/33c6270b-collector-health-final-readonly.txt",
+      "tmp/33c6270b-collector-pending-originals-readonly.json"
+    ]
+  },
+  "postDeployHealth": {
+    "checkedAt": "2026-12-09 04:04:30 UTC",
+    "appAndMonitoredWorkers": "healthy",
+    "tunnel": "running-no-healthcheck",
+    "allRestartCounts": 0,
+    "mainnetUnchanged": true,
+    "mainnetContainers": 7,
+    "services": {
+      "funded-vip-devnet-tunnel-1": {
+        "status": "running",
+        "health": null,
+        "restartCount": 0,
+        "image": "sha256:55c7e3e8d89d5e8d20b75a82f3602cbf98e06db406e73e282073cfdc5a9a3af6"
+      },
+      "funded-vip-devnet-app-1": {
+        "status": "running",
+        "health": "healthy",
+        "restartCount": 0,
+        "image": "sha256:67c5e31c53684f31328adb45dc1c4434c18c3d0cb8e447a5c127bcb108450142"
+      },
+      "funded-vip-devnet-agency-buyback-worker-1": {
+        "status": "running",
+        "health": "healthy",
+        "restartCount": 0,
+        "image": "sha256:67c5e31c53684f31328adb45dc1c4434c18c3d0cb8e447a5c127bcb108450142"
+      },
+      "funded-vip-devnet-buyback-worker-1": {
+        "status": "running",
+        "health": "healthy",
+        "restartCount": 0,
+        "image": "sha256:67c5e31c53684f31328adb45dc1c4434c18c3d0cb8e447a5c127bcb108450142"
+      },
+      "funded-vip-devnet-fee-collector-1": {
+        "status": "running",
+        "health": "healthy",
+        "restartCount": 0,
+        "image": "sha256:67c5e31c53684f31328adb45dc1c4434c18c3d0cb8e447a5c127bcb108450142"
+      },
+      "funded-vip-devnet-price-signer-1": {
+        "status": "running",
+        "health": "healthy",
+        "restartCount": 0,
+        "image": "sha256:f868774526b86241817ba0f5ad1adead7533bd2406e85aa32e197108733dc10c"
+      },
+      "funded-vip-devnet-rpc-gateway-1": {
+        "status": "running",
+        "health": "healthy",
+        "restartCount": 0,
+        "image": "sha256:bc6950a04271c2fb6ab740d8ef5c0f384d2cb931ee2157e791036e4c68120f77"
+      },
+      "funded-vip-devnet-rpc-cache-1": {
+        "status": "running",
+        "health": "healthy",
+        "restartCount": 0,
+        "image": "sha256:5af80107c1eeecb484a2269b80a26d12bfa6521787da4663bd9f19f60a163483"
+      },
+      "funded-vip-devnet-db-1": {
+        "status": "running",
+        "health": "healthy",
+        "restartCount": 0,
+        "image": "sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73"
+      }
+    }
+  },
+  "freshFunding": {
+    "checkedAt": "2026-12-09T04:03:13.981Z",
+    "cluster": "devnet",
+    "funder": "47W7HSNkRYeTax4FeeVeDnFK747BCzhtFzeBSz9zgyhc",
+    "balanceLamports": "1532983298",
+    "expectedAfterRefundLamports": "1532983298",
+    "newDepositObserved": false
+  },
+  "currentDeployedRelease": {
+    "revision": "33c6270bbb0e838fde2bdb5fcbeedafb24d4608f",
+    "rootPassed": 958,
+    "securityPassed": 911,
+    "securityRequiredPassed": 869,
+    "syntaxFiles": 1723,
+    "build": "passed",
+    "css": {
+      "files": 138,
+      "important": 537,
+      "hexColors": 2683
+    },
+    "activation": "deployed-and-public-39-of-39-verified"
+  }
 }
