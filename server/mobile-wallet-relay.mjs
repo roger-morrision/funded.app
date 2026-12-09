@@ -30,6 +30,8 @@ const payerSignature = (transaction, payer) => transaction instanceof VersionedT
 function validTradeSummary(summary) {
   if(summary?.kind==='claim')return ['mint','recipient'].every(name=>summary[name]===undefined
     ||typeof summary[name]==='string'&&B58.test(summary[name])&&bs58.decode(summary[name]).length===32)
+    &&(summary.tokenSymbol===undefined||typeof summary.tokenSymbol==='string'&&summary.tokenSymbol.trim().length>0
+      &&summary.tokenSymbol.length<=16&&!/[\x00-\x1f<>]/.test(summary.tokenSymbol))
     &&(summary.amountLamports===undefined||typeof summary.amountLamports==='string'&&/^[1-9]\d{0,19}$/.test(summary.amountLamports));
   if(summary?.kind==='launch'){
     if(summary.stepKind!==undefined&&!['initialize-mint-router','launch','promotion-burn','developer-buy'].includes(summary.stepKind))return false;
@@ -369,7 +371,10 @@ export function createMobileWalletRelay({ appOrigin, now = Date.now, getLatestBl
           }
           const claim=flow.transactionRequest.summary?.kind==='claim';
           if(claim){try{verifyPhantomClaimSignatures(unsigned,signed,flow.transactionRequest.publicKey);}
-            catch{throw tradeSignatureFailure('other-signature-invalid');}}
+            catch(error){
+              instructionDifference=tradeInstructionDifference(unsigned,signed);
+              throw tradeSignatureFailure(Object.hasOwn(TRADE_SIGNATURE_ERRORS,error.code)?error.code:'other-signature-invalid');
+            }}
           const inspection = claim||flow.transactionRequest.launchSigning!==undefined?{ok:true}:inspectPhantomTradeTransaction(unsigned, signed);
           if (!inspection.ok) {
             instructionDifference = tradeInstructionDifference(unsigned, signed);

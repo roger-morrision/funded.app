@@ -22,6 +22,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #e0
 body[data-request-kind="claim"]{--calm-headline:#f5c451;--fv-accent:#f4a340}
 body[data-request-kind="claim"] h1,body[data-request-kind="claim"] h2,#claim-amount{color:var(--calm-headline)}
 body[data-request-kind="claim"] button{background:var(--fv-accent)}
+.claim-token-symbol{display:block;font-weight:700;color:var(--calm-headline);overflow-wrap:anywhere}
 #claim-amount{font-family:ui-monospace,monospace;font-variant-numeric:tabular-nums;font-size:clamp(1rem,4vw,1.35rem);overflow-wrap:normal;white-space:nowrap;max-width:100%;overflow-x:auto}
 </style>
 <p class="eyebrow">Solana · richpad.fun</p>
@@ -29,6 +30,7 @@ body[data-request-kind="claim"] button{background:var(--fv-accent)}
 <section class="card" id="claim-review" hidden aria-label="Claim review"><h2>Claim payout</h2>
 <div class="amount-block" id="claim-amount-row" hidden><span class="label">Claim amount</span><strong class="amount" id="claim-amount"></strong></div>
 <p class="label">Recipient</p><code class="mint" id="claim-recipient"></code>
+<p id="claim-symbol-row" hidden><span class="label">Token symbol</span><span id="claim-symbol"></span></p>
 <p id="claim-mint-row" hidden><span class="label">Token mint</span><code class="mint" id="claim-mint"></code></p>
 <p>Your wallet pays the Solana network fee. Review the full transaction in Phantom. Return to the desktop for payout verification.</p></section>
 <section class="card" id="review" hidden aria-label="Trade review">
@@ -62,6 +64,9 @@ function showReview(summary){
   document.querySelector('#claim-recipient').textContent=summary.recipient||'Review destination in Phantom';
   document.querySelector('#claim-amount-row').hidden=summary.amountLamports===undefined;
   if(summary.amountLamports!==undefined)document.querySelector('#claim-amount').textContent=units(summary.amountLamports,9).slice(1)+' SOL';
+  const symbol=typeof summary.tokenSymbol==='string'&&summary.tokenSymbol.length<=16&&summary.tokenSymbol.trim()&&!/[\\x00-\\x1f<>]/.test(summary.tokenSymbol)?summary.tokenSymbol.trim():null;
+  document.querySelector('#claim-symbol-row').hidden=!summary.mint;
+  const symbolLabel=document.querySelector('#claim-symbol');symbolLabel.textContent=symbol||'Symbol unavailable';symbolLabel.className=symbol?'claim-token-symbol':'subtle';
   document.querySelector('#claim-mint-row').hidden=!summary.mint;
   if(summary.mint)document.querySelector('#claim-mint').textContent=summary.mint;
   button.textContent='Approve Claim in Phantom';return;

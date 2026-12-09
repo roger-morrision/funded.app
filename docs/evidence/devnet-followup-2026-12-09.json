@@ -629,5 +629,32 @@
       "hexColors": 2683
     },
     "activation": "deployed-and-public-39-of-39-verified"
+  },
+  "ownerCreatorClaim": {
+    "observedBuild": "33c6270bbb0e838fde2bdb5fcbeedafb24d4608f",
+    "wallet": "2actLkm7XNzh9d5cEt4VqkbA8Hgmdj6sfsMM8KexKZrP",
+    "mint": "692nhvjsQGgESS2xRnmRdaz9hUmBtXubZJLCasf9dNnC",
+    "tokenSymbol": "TEST1",
+    "walletSignIn": "verified-in-rendered-creator-panel-after-owner-Phantom-message",
+    "availableLamports": "2448848",
+    "claim": "rejected-before-relay-handoff-completed",
+    "rejections": [
+      {
+        "at": "2026-12-09T06:10:29.138006748Z",
+        "code": "other-signature-invalid"
+      },
+      {
+        "at": "2026-12-09T06:10:41.060672586Z",
+        "code": "other-signature-invalid"
+      }
+    ],
+    "postRejectionInventoryAt": "2026-12-09T06:13:51.241Z",
+    "payoutAttemptRows": 0,
+    "finalizedSettlementCreatorAmounts": [
+      "1173767",
+      "1275081"
+    ],
+    "cause": "not-established-generic-relay-code-collapses-multiple-validation-failures",
+    "ownerPayoutAccepted": false
   }
 }

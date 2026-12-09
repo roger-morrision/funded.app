@@ -1545,6 +1545,25 @@
         "an actual RPC error keeps the normal backoff even when another record saved valid proof progress",
         "an observed RPC error also keeps normal backoff when other records make progress until the deadline"
       ]
+    },
+    {
+      "path": "tests/mobile-claim-validation-errors.test.mjs",
+      "requiredTests": [
+        "mobile claim identifies compute prefix rejection and retains an unsigned pending flow",
+        "mobile claim identifies blockhash rejection and retains an unsigned pending flow",
+        "mobile claim identifies fee payer rejection and retains an unsigned pending flow",
+        "mobile claim identifies missing wallet signature rejection and retains an unsigned pending flow",
+        "mobile claim identifies invalid wallet signature rejection and retains an unsigned pending flow",
+        "mobile claim identifies additional authority signature rejection and retains an unsigned pending flow",
+        "mobile claim symbol metadata validation: \"TEST1\"",
+        "mobile claim symbol metadata validation: \"aaaaaaaaaaaaaaaa\"",
+        "mobile claim symbol metadata validation: undefined",
+        "mobile claim symbol metadata validation: \"\"",
+        "mobile claim symbol metadata validation: \"  \"",
+        "mobile claim symbol metadata validation: \"aaaaaaaaaaaaaaaaa\"",
+        "mobile claim symbol metadata validation: \"TEST\\n1\"",
+        "mobile claim symbol metadata validation: \"<TEST>\""
+      ]
     }
   ]
 }

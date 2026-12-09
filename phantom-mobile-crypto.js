@@ -150,14 +150,21 @@ export function verifyPhantomLaunchSignatures(original,signed,publicKey,context)
 // Claims return only the fee payer's signature. The payout API checks the exact
 // instructions again before adding its authority signature and broadcasting.
 export function verifyPhantomClaimSignatures(original,signed,publicKey){
-  if(!(original instanceof Transaction)||!(signed instanceof Transaction)
-    ||original.feePayer?.toBase58()!==publicKey
-    ||!sameBytes(original.serializeMessage(),signed.serializeMessage()))
-    throw new Error('Phantom changed the reviewed claim. Nothing was submitted.');
+  const fail=(code,message)=>{throw Object.assign(new Error(message+' Nothing was submitted.'),{code});};
+  if(!(original instanceof Transaction)||!(signed instanceof Transaction))
+    fail('instructions-changed','Phantom changed the reviewed claim format.');
+  if(original.feePayer?.toBase58()!==publicKey||signed.feePayer?.toBase58()!==publicKey)
+    fail('fee-payer-changed','Phantom changed the reviewed claim fee payer.');
+  if(original.recentBlockhash!==signed.recentBlockhash)
+    fail('blockhash-changed','Phantom changed the reviewed claim blockhash.');
+  if(!sameBytes(original.serializeMessage(),signed.serializeMessage()))
+    fail('instructions-changed','Phantom changed the reviewed claim instructions.');
   const signature=signed.signatures.find(entry=>entry.publicKey.toBase58()===publicKey)?.signature;
-  if(!signature||!nacl.sign.detached.verify(signed.serializeMessage(),signature,bs58.decode(publicKey))
-    ||signed.signatures.some(entry=>entry.publicKey.toBase58()!==publicKey&&entry.signature))
-    throw new Error('Phantom returned an invalid claim signature. Nothing was submitted.');
+  if(!signature)fail('wallet-signature-missing','Phantom did not sign the claim with the connected wallet.');
+  if(!nacl.sign.detached.verify(signed.serializeMessage(),signature,bs58.decode(publicKey)))
+    fail('wallet-signature-invalid','The connected wallet claim signature did not verify.');
+  if(signed.signatures.some(entry=>entry.publicKey.toBase58()!==publicKey&&entry.signature))
+    fail('other-signature-invalid','Phantom returned an unexpected additional claim signature.');
   return signed;
 }
 

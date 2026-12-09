@@ -30,7 +30,7 @@ for(const recipientKind of ['wallet','vault','unavailable'])test(`a claim with $
    if(path==='/api/mobile-wallet/relay'){registered=options.body;return{available:true,data:await call(path,options.body)};}
    const id=registered.id;
    const request=await call(`/api/mobile-wallet/trade-request/${id}`,null,'GET');
-   assert.deepEqual(request.summary,{kind:'claim',mint:String(mint),amountLamports:'123456789',...recipientDetails});
+   assert.deepEqual(request.summary,{kind:'claim',mint:String(mint),tokenSymbol:'tEsT&7',amountLamports:'123456789',...recipientDetails});
    assert.match(field('heading').textContent,/claim/i);
    const refreshed=await call(`/api/mobile-wallet/trade-refresh/${id}`,{});
    const transaction=Transaction.from(Buffer.from(refreshed.transaction,'base64'));transaction.partialSign(wallet);
@@ -42,7 +42,7 @@ for(const recipientKind of ['wallet','vault','unavailable'])test(`a claim with $
   sessionStorage:{getItem:()=>JSON.stringify(session),setItem(){},removeItem(){}}
  });
  assert.equal(await controller.restore(),true);
- const appState={assertWalletSessionCurrent(){},getSolana:async()=>({Transaction}),base64ToBytes:value=>Buffer.from(value,'base64'),
+ const appState={EXPLORE_CLUSTER:'devnet',verifiedLaunchPolicies:[{mint:String(mint),symbol:'tEsT&7',onchainVerified:true,cluster:'devnet'}],assertWalletSessionCurrent(){},getSolana:async()=>({Transaction}),base64ToBytes:value=>Buffer.from(value,'base64'),
   bytesToBase64:value=>Buffer.from(value).toString('base64'),getTradePreviewConnection:async()=>({getLatestBlockhash:async()=>({blockhash:hash})})};
  const [signed]=await walletClaimSigner(appState,{address:String(wallet.publicKey),provider})([{mint:String(mint),amountLamports:'123456789',...recipientDetails,
   ...(recipientKind==='vault'?{step:'x-funding'}:{}),
@@ -50,4 +50,10 @@ for(const recipientKind of ['wallet','vault','unavailable'])test(`a claim with $
  const transaction=verifyWalletPaidClaim({signedTransaction:signed.walletSignedTransaction,instructions,wallet:wallet.publicKey,authority:authority.publicKey});
  assert.equal(transaction.recentBlockhash,fresh);
  transaction.partialSign(authority);assert.equal(transaction.verifySignatures(),true);
+});
+
+
+test('claim symbols use bounded exact-mint metadata without changing the transaction message or inventing placeholders',async()=>{const wallet=Keypair.generate(),mint=String(Keypair.generate().publicKey),blockhash=String(Keypair.generate().publicKey),transaction=new Transaction({feePayer:wallet.publicKey,recentBlockhash:blockhash}).add(SystemProgram.transfer({fromPubkey:wallet.publicKey,toPubkey:Keypair.generate().publicKey,lamports:1})),encoded=transaction.serialize({requireAllSignatures:false,verifySignatures:false}).toString('base64'),message=transaction.serializeMessage();
+ const cases=[{data:{tokenSymbol:'ApiCase'},expected:'ApiCase'},{rows:[{mint,symbol:'mIxEd',onchainVerified:true,cluster:'devnet'}],expected:'mIxEd'},{data:{tokenSymbol:'Q&"TEST'},expected:'Q&"TEST'},{data:{tokenSymbol:'W'.repeat(16)},expected:'W'.repeat(16)},{data:{tokenSymbol:'W'.repeat(17)}},{data:{tokenSymbol:'<img src=x>'}},{data:{tokenSymbol:'bad\nlabel'}},{rows:[{mint:String(wallet.publicKey),symbol:'WRONG',onchainVerified:true,cluster:'devnet'}]},{rows:[{mint,symbol:'UNVERIFIED',onchainVerified:false,cluster:'devnet'}]},{rows:[{mint,symbol:'OTHERCHAIN',onchainVerified:true,cluster:'mainnet-beta'}]},{assets:[{address:mint,symbol:mint.slice(0,4)+'…'}]}];
+ for(const item of cases){let approvals=0;const appState={EXPLORE_CLUSTER:'devnet',verifiedLaunchPolicies:item.rows||[],assets:item.assets||[],assertWalletSessionCurrent(){},getSolana:async()=>({Transaction}),base64ToBytes:value=>Buffer.from(value,'base64'),bytesToBase64:value=>Buffer.from(value).toString('base64'),getTradePreviewConnection:async()=>({getLatestBlockhash:async()=>({blockhash})})},provider={signTransaction:async tx=>{approvals++;assert.equal(tx.fundedClaimSummary.tokenSymbol,item.expected);assert.equal(tx.fundedClaimSummary.mint,mint);assert.deepEqual(tx.serializeMessage(),message);return tx;}};await walletClaimSigner(appState,{provider})([{mint,transaction:encoded,...item.data}]);assert.equal(approvals,1);}
 });

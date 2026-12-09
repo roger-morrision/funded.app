@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {chromium,expect} from '@playwright/test';
 import {renderClaimSignerPage} from '../server/claim-signer-page.mjs';
 import {renderTradeSignerPage} from '../server/trade-signer-page.mjs';
-import {readFileSync} from 'node:fs';
+import {readFileSync,writeFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {Keypair,SystemProgram,Transaction} from '@solana/web3.js';
 
@@ -52,9 +52,10 @@ test('mobile claims show exact amounts and sign inside Phantom at phone and desk
   const transaction=new Transaction({feePayer:wallet.publicKey,recentBlockhash:Keypair.generate().publicKey.toBase58()})
    .add(SystemProgram.transfer({fromPubkey:authority.publicKey,toPubkey:wallet.publicKey,lamports:123456789}));
   const request={publicKey:String(wallet.publicKey),transaction:transaction.serialize({requireAllSignatures:false,verifySignatures:false}).toString('base64'),
-   summary:{kind:'claim',mint:String(authority.publicKey),recipient:String(wallet.publicKey),amountLamports:'123456789'}};
+   summary:{kind:'claim',mint:String(authority.publicKey),tokenSymbol:'tEsT7',recipient:String(wallet.publicKey),amountLamports:'123456789'}};
   const web3=readFileSync(createRequire(import.meta.url).resolve('@solana/web3.js/lib/index.iife.min.js'),'utf8');
-  const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[];let submitted;
+  const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[],computed=[];let submitted;
+  const symbolStyle=node=>{const style=getComputedStyle(node),card=getComputedStyle(node.closest('.card'));return{text:node.textContent,color:style.color,fontSize:style.fontSize,fontWeight:style.fontWeight,overflowWrap:style.overflowWrap,cardBorderWidth:card.borderTopWidth,cardBorderColor:card.borderTopColor,cardBackground:card.backgroundColor,pageWidth:document.documentElement.scrollWidth,viewportWidth:innerWidth,fullMint:document.querySelector('#claim-mint').textContent};};
   page.on('pageerror',error=>errors.push(error.message));
   await page.route('http://claim.test/**',route=>{
    const path=new URL(route.request().url()).pathname;
@@ -66,13 +67,15 @@ test('mobile claims show exact amounts and sign inside Phantom at phone and desk
   });
   await page.addInitScript(secret=>{window.phantom={solana:{
    connect:async()=>({publicKey:window.solanaWeb3.Keypair.fromSecretKey(Uint8Array.from(secret)).publicKey}),
-   signTransaction:async transaction=>{transaction.partialSign(window.solanaWeb3.Keypair.fromSecretKey(Uint8Array.from(secret)));return transaction;}
+   signTransaction:async transaction=>{window.claimApprovedMessage=Array.from(transaction.serializeMessage());transaction.partialSign(window.solanaWeb3.Keypair.fromSecretKey(Uint8Array.from(secret)));return transaction;}
   }};},[...wallet.secretKey]);
   await page.goto('http://claim.test/');
   await expect(page.getByRole('heading',{name:'Review claim'})).toBeVisible();
   await expect(page.getByRole('button',{name:'Approve Claim in Phantom'})).toBeEnabled();
   await expect(page.locator('#claim-amount')).toHaveText('0.123456789 SOL');
   await expect(page.locator('#claim-recipient')).toHaveText(String(wallet.publicKey));
+  await expect(page.locator('#claim-symbol')).toHaveText('tEsT7');
+  await expect(page.locator('#claim-mint')).toHaveText(String(authority.publicKey));
   for(const width of [320,390,900,1280]){
    await page.setViewportSize({width,height:844});
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
@@ -81,7 +84,16 @@ test('mobile claims show exact amounts and sign inside Phantom at phone and desk
    assert.equal(await page.locator('#sign').evaluate(node=>getComputedStyle(node).backgroundColor),'rgb(244, 163, 64)');
    assert.ok((await page.locator('#sign').boundingBox()).height>=44);
    assert.equal(await page.locator('#claim-review').evaluate(node=>getComputedStyle(node).borderTopWidth),'1px');
+   computed.push({variant:'known',width,...await page.locator('#claim-symbol').evaluate(symbolStyle)});
   }
+  for(const value of ['W'.repeat(16),'Q&"TEST',undefined,'<img src=x>','W'.repeat(17),'bad\nlabel']){
+   request.summary.tokenSymbol=value;await page.reload();const expected=typeof value==='string'&&value.length<=16&&!/[\x00-\x1f<>]/.test(value)?value:'Symbol unavailable';
+   await expect(page.locator('#claim-symbol')).toHaveText(expected);
+   assert.equal(await page.locator('#claim-symbol img,#claim-symbol script,#claim-symbol svg').count(),0);
+   for(const width of [320,390,900,1280]){await page.setViewportSize({width,height:844});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);await expect(page.locator('#claim-mint')).toHaveText(String(authority.publicKey));const color=await page.locator('#claim-symbol').evaluate(node=>getComputedStyle(node).color);assert.equal(color,expected==='Symbol unavailable'?'rgb(168, 159, 186)':'rgb(245, 196, 81)');computed.push({variant:expected==='Symbol unavailable'?'unavailable':'bounded-known',width,...await page.locator('#claim-symbol').evaluate(symbolStyle)});}
+  }
+  writeFileSync('tmp/claim-symbol-review-computed.json',JSON.stringify({scope:'mocked-phone-claim-review-symbol',financialActions:0,viewports:[320,390,900,1280],cases:computed},null,2)+'\n');
+  request.summary.tokenSymbol='tEsT7';
   request.summary.amountLamports='1';await page.reload();
   await expect(page.locator('#claim-amount')).toHaveText('0.000000001 SOL');
   delete request.summary.amountLamports;await page.reload();
@@ -97,6 +109,7 @@ test('mobile claims show exact amounts and sign inside Phantom at phone and desk
   await expect(page.locator('#outcome-detail')).toContainText('payout verification');
   const signed=Transaction.from(Buffer.from(submitted.transaction,'base64'));
   assert.equal(signed.verifySignatures(false),true);
+  assert.deepEqual(Buffer.from(await page.evaluate(()=>window.claimApprovedMessage)),transaction.serializeMessage());
   assert.equal(signed.signatures.find(row=>row.publicKey.equals(authority.publicKey)).signature,null);
   assert.deepEqual(errors,[]);
  }finally{await browser.close();}

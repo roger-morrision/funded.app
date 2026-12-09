@@ -38,6 +38,17 @@ export const walletPaying=(request,signOne)=>async(path,options={})=>{
   return waitForJob({...options,body:{...(options.body||{}),...signed}});
 };
 
+
+const boundedClaimSymbol=value=>typeof value==='string'&&value.length<=16&&value.trim()&&!/[\x00-\x1f<>]/.test(value)?value.trim():null;
+function claimTokenSymbol(appState,data){
+  if(typeof data.mint!=='string'||!data.mint)return null;
+  const supplied=boundedClaimSymbol(data.tokenSymbol);if(supplied)return supplied;
+  const launch=appState.verifiedLaunchPolicyForMint?.(data.mint)
+    ||(Array.isArray(appState.verifiedLaunchPolicies)?appState.verifiedLaunchPolicies.find(row=>row.mint===data.mint):null);
+  return launch?.mint===data.mint&&launch.onchainVerified===true&&typeof appState.EXPLORE_CLUSTER==='string'
+    &&launch.cluster===appState.EXPLORE_CLUSTER?boundedClaimSymbol(launch.symbol):null;
+}
+
 // Signs prepared claims, all in one wallet approval when the wallet can sign several at once.
 // A fresh blockhash is set first so a claim prepared a while ago is still valid when sent.
 export function walletClaimSigner(appState,session){
@@ -49,9 +60,10 @@ export function walletClaimSigner(appState,session){
     const {Transaction}=await appState.getSolana();
     const transactions=preparedList.flatMap(data=>{
       const encodedList=typeof data.transaction==='string'?[data.transaction]:data.transactions;
+      const tokenSymbol=claimTokenSymbol(appState,data);
       return encodedList.map(encoded=>{
         const transaction=Transaction.from(appState.base64ToBytes(encoded));
-        transaction.fundedClaimSummary={kind:'claim',...(data.mint?{mint:data.mint}:{}),
+        transaction.fundedClaimSummary={kind:'claim',...(data.mint?{mint:data.mint}:{}),...(tokenSymbol?{tokenSymbol}:{}),
           ...(encodedList.length===1&&data.amountLamports!==undefined?{amountLamports:String(data.amountLamports)}:{}),
           ...(data.recipient?{recipient:data.recipient}:{})};
         return transaction;
