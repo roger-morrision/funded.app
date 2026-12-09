@@ -1,0 +1,209 @@
+{
+  "version": 1,
+  "recordedAt": "2026-12-09T08:20:33.661Z",
+  "scope": "Phantom bounded claim-fee compatibility on Devnet; owner on-chain acceptance still pending",
+  "status": "deployed-ready-for-owner-approval",
+  "deployed": {
+    "revision": "1a585203a4ad6438493ead1129b14db0b7e96f76",
+    "claimFix": "94c61016",
+    "preservedDependencyStatusRelease": "ec76db5cf2c6a72b6638f6a502b28d900398c347",
+    "compose": "/opt/funded-vip-devnet/1a585203-ui-flows/compose.json",
+    "image": "sha256:ea1f3bfd0a7c9baf60cf6c598de60b0fd7d34710dfe3ca68be72cc7d6e1d028e",
+    "verifiedSourceBlobs": 2630
+  },
+  "cause": {
+    "observedAt": "2026-12-09T07:49:26.095444051Z",
+    "code": "instructions-changed",
+    "payerUnchanged": true,
+    "blockhashUnchanged": true,
+    "expectedBusinessProgram": "9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf",
+    "returnedLeadingPrograms": [
+      "ComputeBudget111111111111111111111111111111",
+      "ComputeBudget111111111111111111111111111111"
+    ],
+    "claimBroadcastFromRejectedResponse": false
+  },
+  "policy": {
+    "maxComputeUnits": 1400000,
+    "maxPriorityFeeLamports": 5000000,
+    "businessBytesAndPrivilegesUnchanged": true,
+    "walletSignsActualAcceptedMessage": true,
+    "nonwalletSignaturesRejectedBeforeAuthorityCosign": true,
+    "actualFeeAndRentCheckedBeforeAuthoritySigning": true,
+    "packetMaximumBytes": 1232,
+    "supportedAtaBytes": {
+      "legacy": 165,
+      "extensionFreeToken2022ImmutableOwner": 170
+    },
+    "unsupportedMintExtensions": "fail-closed on the new priority approval path",
+    "originalExpiryReplayAndJournalGuardsPreserved": true
+  },
+  "checks": {
+    "root": {
+      "passed": 1010,
+      "failed": 0,
+      "skipped": 0
+    },
+    "security": {
+      "tests": 964,
+      "passed": 964,
+      "failed": 0,
+      "skipped": 0,
+      "todo": 0,
+      "required": 920,
+      "requiredPassed": 920
+    },
+    "integration": {
+      "tests": 181,
+      "passed": 180,
+      "failed": 0,
+      "skipped": 1,
+      "todo": 0,
+      "required": 176,
+      "requiredPassed": 176,
+      "skipScope": "One nonrequired platform case; all required cases passed"
+    },
+    "syntaxFiles": 1727,
+    "maintainedSourceFiles": 2022,
+    "productionBuild": true,
+    "css": {
+      "files": 138,
+      "important": 537,
+      "hexColors": 2683
+    },
+    "runtimeAuditVulnerabilities": 0,
+    "independentReview": "CLEAR after Token-2022 ATA-rent correction"
+  },
+  "live": {
+    "publicSettlementAudit": {
+      "at": "2026-12-09T08:19:40.927Z",
+      "http": 200,
+      "build": "1a585203a4ad6438493ead1129b14db0b7e96f76",
+      "status": "operational",
+      "settlementVerified": true,
+      "evidence": {
+        "verified": true,
+        "scope": "all-recorded-v3-collections",
+        "recorded": 40,
+        "checked": 40,
+        "status": "verified",
+        "checkedAt": "2026-12-09T08:19:32.890Z",
+        "expiresAt": "2026-12-09T08:20:32.890Z",
+        "cached": true
+      }
+    },
+    "services": {
+      "mainnetUnchanged": true,
+      "mainnetCount": 7,
+      "compose": "/opt/funded-vip-devnet/1a585203-ui-flows/compose.json",
+      "services": {
+        "funded-vip-devnet-tunnel-1": {
+          "status": "running",
+          "health": null,
+          "restartCount": 0,
+          "image": "sha256:55c7e3e8d89d5e8d20b75a82f3602cbf98e06db406e73e282073cfdc5a9a3af6"
+        },
+        "funded-vip-devnet-app-1": {
+          "status": "running",
+          "health": "healthy",
+          "restartCount": 0,
+          "image": "sha256:ea1f3bfd0a7c9baf60cf6c598de60b0fd7d34710dfe3ca68be72cc7d6e1d028e"
+        },
+        "funded-vip-devnet-agency-buyback-worker-1": {
+          "status": "running",
+          "health": "healthy",
+          "restartCount": 0,
+          "image": "sha256:ea1f3bfd0a7c9baf60cf6c598de60b0fd7d34710dfe3ca68be72cc7d6e1d028e"
+        },
+        "funded-vip-devnet-buyback-worker-1": {
+          "status": "running",
+          "health": "healthy",
+          "restartCount": 0,
+          "image": "sha256:ea1f3bfd0a7c9baf60cf6c598de60b0fd7d34710dfe3ca68be72cc7d6e1d028e"
+        },
+        "funded-vip-devnet-fee-collector-1": {
+          "status": "running",
+          "health": "healthy",
+          "restartCount": 0,
+          "image": "sha256:ea1f3bfd0a7c9baf60cf6c598de60b0fd7d34710dfe3ca68be72cc7d6e1d028e"
+        },
+        "funded-vip-devnet-price-signer-1": {
+          "status": "running",
+          "health": "healthy",
+          "restartCount": 0,
+          "image": "sha256:f24cab2a1364225b4c1d7368625589619763bf6caec19a9c86af8e6efb965b5c"
+        },
+        "funded-vip-devnet-rpc-gateway-1": {
+          "status": "running",
+          "health": "healthy",
+          "restartCount": 0,
+          "image": "sha256:f3abe62cded895c0739e272cced39c2eeb9a7fe69fe7a9bb8cbeb031d6879a0a"
+        },
+        "funded-vip-devnet-rpc-cache-1": {
+          "status": "running",
+          "health": "healthy",
+          "restartCount": 0,
+          "image": "sha256:5af80107c1eeecb484a2269b80a26d12bfa6521787da4663bd9f19f60a163483"
+        },
+        "funded-vip-devnet-db-1": {
+          "status": "running",
+          "health": "healthy",
+          "restartCount": 0,
+          "image": "sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73"
+        }
+      }
+    },
+    "patchedGatewayAndPriceSignerContainersPreserved": true,
+    "feeQuote": {
+      "readOnly": true,
+      "noSigningOrBroadcast": true,
+      "build": "1a585203a4ad6438493ead1129b14db0b7e96f76",
+      "at": "2026-12-09T08:19:29.969Z",
+      "requiredSignatures": 2,
+      "priorityFeeLamports": 200,
+      "quotedFeeLamports": 10200,
+      "balanceLamports": 3280973954,
+      "rentFloorLamports": 329600,
+      "scope": "Unsigned read-only two-signer probe through deployed RPC; not an owner approval or payout"
+    }
+  },
+  "ownerClaim": {
+    "wallet": "2actLkm7XNzh9d5cEt4VqkbA8Hgmdj6sfsMM8KexKZrP",
+    "mint": "692nhvjsQGgESS2xRnmRdaz9hUmBtXubZJLCasf9dNnC",
+    "symbol": "TEST1",
+    "unclaimedLamports": "2448848",
+    "unclaimedSol": "0.002448848",
+    "payoutRowsBeforeRetry": 0,
+    "inventoryAt": "2026-12-09T08:17:06.503Z",
+    "liveRewardsReloaded": true,
+    "claimAndClaimAllButtonsEnabled": true,
+    "freshQrNotYetCreated": true,
+    "actualOwnerApproval": "pending",
+    "finalizedPayoutProof": "pending"
+  },
+  "limits": [
+    "No owner private key loaded, owner signature generated or owner payout submitted by the agent.",
+    "Fixture signatures and the live unsigned fee quote do not establish actual Phantom or payout acceptance.",
+    "Other remaining owner and fresh migration/crash-recovery acceptance flows are not marked complete by this release."
+  ],
+  "artifacts": {
+    "directory": "C:/Data/funded.app/tmp/phantom-compute-release",
+    "sha256": {
+      "manifest.json": "ae05e31dda083d536025ab6fe4c6460d63c7fc2dc227fde9500a58df36535896",
+      "delta.tar.gz": "4582e653d8db7de021afce72b83345f26c79e9218fce32492c2a0700154e3052",
+      "root.log": "428470d7bdcc975416a086b40cfc791c110e57f551d698715780e52133fba3ee",
+      "security.json": "cfa70b622a1f5fc36d70c8c059d39ea9f8c1690a7bb07692deb1ccd2ccdc9fe3",
+      "integration.json": "b1ea685976fe3e3a314ab4ee9a414db26079532a49a6c275d373cd117e12d016",
+      "activation.log": "f6e88c5b6a3ceba45c95397e3a86c5df878039b04bde8ecd20e2d6855397d005",
+      "services.json": "582e67b43d491c7703cef3a8ba78ea5350545a94ec94d5e9f0b253e9bf1e1e0e",
+      "public-audit-verified.json": "12c4ad510f73b8ea6c203ad98e89a1f2d2476deb289681b8a8c5aeafa1dfb114",
+      "live-fee-quote.json": "6bf4ca09a5427bd743fe54c7fe763b19c27f0d16dd32f08fe6462664b75ce681",
+      "before-owner-claim-inventory.json": "322cc9644f1ca058757b1eb5f549be68f2900df9e923b18dfc042602868a2a3a"
+    }
+  },
+  "codeNavigation": {
+    "cce": "CLI and tools unavailable; targeted repository navigation used",
+    "indexUpdated": false,
+    "savingsEstimate": null
+  }
+}
