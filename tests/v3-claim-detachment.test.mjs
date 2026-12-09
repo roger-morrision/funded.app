@@ -251,3 +251,24 @@ test('expired combined original cannot reset its actor deadline while resuming a
  assert.equal(f.counts.signs,0);assert.equal(f.counts.sends,0);
  assert(Object.values(f.state.v3CreatorWalletPayout).every(row=>row.signature==='expired-batch-original'));
 });
+
+test('slow preparation preserves bounded time for wallet review and fresh original-payment checks',async t=>{
+ const f=fixture({body:async req=>req.input||{}}),source=Object.keys(f.state.collections)[0],settled=f.state.v3Settlements[source];
+ f.state.v3CreatorWalletPayout={[source]:{cluster:'devnet',mint:settled.mint,programId:f.state.collections[source].programId,
+  collectionSignature:source,category:0,recipient:String(f.wallet.publicKey),amount:settled.allocationPlan.creatorDirected.walletLamports,
+  signature:'expired-original',status:'verification-pending'}};
+ t.mock.timers.enable({apis:['setTimeout','Date'],now:1000});
+ f.args.referralSession=async()=>({wallet:String(f.wallet.publicKey),expiresAt:301000});
+ const entered=[deferred(),deferred()];let recoveries=0,response;
+ f.args.retryState=async()=>{entered[recoveries++].resolve();await new Promise(resolve=>setTimeout(resolve,20000));return{retry:true};};
+ const gate=f.gate();t.after(()=>gate.release.resolve());
+ const route=createV3RewardFundingRoutes({...f.args,respond:(_res,status,data)=>{response={status,data};}}),url=new URL(f.path,'http://local');
+ const initial=route({method:'POST',input:{}},{},url);await entered[0].promise;t.mock.timers.tick(20000);await initial;
+ await gate.entered.promise;t.mock.timers.tick(75000);gate.release.resolve();for(let i=0;i<30;i++)await turn();
+ await route({method:'POST',input:{}},{},url);assert.equal(response.data.status,'awaiting-wallet-signature');
+ const coldReads=f.counts.settlementReads,tx=Transaction.from(Buffer.from(response.data.transaction,'base64'));tx.partialSign(f.wallet);
+ t.mock.timers.tick(20000);const signed=route({method:'POST',input:{walletSignedTransaction:tx.serialize({requireAllSignatures:false}).toString('base64')}},{},url);
+ await entered[1].promise;t.mock.timers.tick(20000);for(let i=0;i<30;i++)await turn();await signed;
+ await route({method:'POST',input:{}},{},url);
+ assert.equal(response.status,200,JSON.stringify(response.data));assert.equal(f.counts.sends,1);assert.equal(f.counts.settlementReads,coldReads);
+});

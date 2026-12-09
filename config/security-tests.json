@@ -1469,7 +1469,8 @@
         "expired original recovery rejects a changed payment during wallet approval",
         "expired original recovery rejects a changed source during wallet approval",
         "expired combined original resumes after fresh absence proof without repeating cold history",
-        "expired combined original cannot reset its actor deadline while resuming a wallet approval"
+        "expired combined original cannot reset its actor deadline while resuming a wallet approval",
+        "slow preparation preserves bounded time for wallet review and fresh original-payment checks"
       ]
     },
     {

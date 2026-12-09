@@ -47,7 +47,7 @@ export function createV3RewardFundingRoutes({ body, store, solanaCluster, solana
   claimProofTimeoutMs = 30_000,
   claimSubmissionTimeoutMs = 8_000,
   claimSignTimeoutMs = 8_000,
-  jobWaitMs = 25_000, claimDeadlineMs = 120_000,
+  jobWaitMs = 25_000, claimDeadlineMs = 240_000,
   verifyReadiness = verifyV3LaunchRouterReadiness,
   rewardChainFactory = createAutomaticRewardChain,
   schedulerFactory = createRewardScheduler,
