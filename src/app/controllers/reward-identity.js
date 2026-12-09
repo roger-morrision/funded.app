@@ -6,6 +6,11 @@ import {refreshCreatorClaimPanel} from '../../features/fees/creator-claim-all.js
 import {refreshReferralClaimPanel} from '../../features/referrals/claim-all.js';
 // Dependencies and mutable application state are read live through appState.
 export function createRewardIdentityController(appState) {
+  // Wallet rewards do not require an X account. Mount them on wallet restoration
+  // and identity changes even when X is signed out or its request is unavailable.
+  async function refreshWalletClaimPanels() {
+    await Promise.allSettled([refreshCreatorClaimPanel(appState),refreshReferralClaimPanel(appState)]);
+  }
   // app-source: 1004
   function renderXClaimSummary(claims) {
     return appState.renderXClaimSummaryFeature(claims, {  });
@@ -23,8 +28,7 @@ export function createRewardIdentityController(appState) {
     const claims = await appState.refreshXClaimsFeature({ renderXClaimSummary: appState.renderXClaimSummary, syncXClaimFlow: appState.syncXClaimFlow, verifiedLaunchPolicyForMint: appState.verifiedLaunchPolicyForMint, updateClaimBindingReview: appState.updateClaimBindingReview, resetSolClaimStatus: appState.resetSolClaimStatus, apiRequest: appState.apiRequest });
     // "Claim all" for X rewards above the list, and the creator fee panel beside it.
     void refreshXClaimAll(appState, claims).catch(() => {});
-    void refreshCreatorClaimPanel(appState).catch(() => {});
-    void refreshReferralClaimPanel(appState).catch(() => {});
+    void refreshWalletClaimPanels();
     return claims;
   }
   // app-source-end
@@ -63,5 +67,5 @@ export function createRewardIdentityController(appState) {
     finally { progress.stop();button.textContent=idleLabel;button.disabled=false;appState.syncXClaimFlow(); }
   }
 
-  return { renderXClaimSummary, loadXIdentity, refreshXClaims, submitV3XClaim };
+  return { renderXClaimSummary, loadXIdentity, refreshXClaims, refreshWalletClaimPanels, submitV3XClaim };
 }

@@ -21,6 +21,7 @@
 - [x] Make the smallest diagnostic classification change in `phantom-mobile-crypto.js` and `server/mobile-wallet-relay.mjs`; retain all existing rejection conditions and record only safe instruction differences.
 - [x] Add known symbol metadata in `src/features/shared/wallet-claim.js`, validate optional symbols in the relay, and render the symbol alongside the full mint in `server/trade-signer-page.mjs`.
 - [ ] Run focused handoff/crypto/browser checks, independent review, exact committed-source checks and deploy within the existing authorized scope.
+- [x] Fix the evidenced cold-load Creator fees gate: load wallet claim controls when X is disconnected, refresh after wallet restoration, and preserve their mount across workspace renders. Verify the actual startup/controller path before the next owner retry.
 - [ ] Reproduce the owner request with the classified result. Correct only its evidenced cause, with a failing regression and independent review before deployment.
 - [ ] Have the owner approve the final request and independently verify its original finalized receipt, exact wallet/vault/fee deltas and replay behavior. Do not label a diagnostic deployment or QA signature as owner payout acceptance.
 
@@ -31,3 +32,11 @@ The diagnostic regressions failed with the old generic code and pass with the cl
 The symbol change passed six focused handoff/browser tests and 28 computed-style cases at 320/390/900/1280px, preserving full mint visibility and signed message bytes. The old rejected QR expired and was closed through the UI; the full 2,448,848 lamports remained unclaimed. Post-rejection inventory at 06:13:51 UTC had two finalized creator allocations and zero payout-attempt rows.
 
 The actual phone-side failure cause is still unknown. An exact committed-33c offline reproduction accepts the intentionally absent authority signature; multiple different mutations reproduce the old generic error. Do not label any of those mutations as the real owner's cause without the next classified result. CCE tooling is unavailable in this session; discovery used targeted repository reads and independent focused review.
+
+## Deployed diagnostic checkpoint
+
+Release `d1bc73a33172db0bc7da82c365bb59c07ae7296b` is deployed from `/opt/funded-vip-devnet/d1bc73a3-ui-flows/compose.json`. The exact committed export passed 973 root tests and 925 security cases (all 883 required), with no failures or skips, syntax checks on 1,724 JavaScript files, source limits for 2,016 maintained files, the production build and unchanged CSS budgets. The public audit verified all 39 settlements at 06:40:46 UTC; all monitored services became healthy with zero restarts, and seven Mainnet containers retained their IDs and start times.
+
+A fresh browser reload then exposed an existing cold-load gate: creator controls were refreshed only through the authenticated X path. With X disconnected, the Creator fees section contained its intro and Portfolio link but no claim/sign-in panel, even after normal Portfolio-to-Rewards navigation. The next owner request is held until this rendering path is corrected. The diagnostic release did not relax claim validation and has not established the physical Phantom rejection cause.
+
+The cold-load fix passed its reproducing RED cases and all 14 focused Creator/Rewards cleanup browser checks, including both wallet restoration orders, repeated renders, disconnect cleanup and 320/390/900/1280px. Independent review also exercised actual runtime registration: the new wallet refresh method is installed before startup, its listener is registered once, and wallet-authenticated events do not recurse through reward-identity-change. Existing wallet/provider/version guards remain intact. Exact-source release validation and live rollout follow this checkpoint.

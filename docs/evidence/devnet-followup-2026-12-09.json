@@ -4,33 +4,33 @@
   "scope": "Devnet follow-up fixes, actual QA cleanup, strict current receipt audit and explicit remaining owner prerequisites",
   "status": "owner-and-fresh-funding-steps-remain",
   "deployedSource": {
-    "rootRelease": "33c6270bbb0e838fde2bdb5fcbeedafb24d4608f",
-    "currentObservedBuild": "33c6270bbb0e838fde2bdb5fcbeedafb24d4608f",
-    "compose": "/opt/funded-vip-devnet/33c6270b-ui-flows/compose.json",
-    "image": "sha256:67c5e31c53684f31328adb45dc1c4434c18c3d0cb8e447a5c127bcb108450142",
+    "rootRelease": "d1bc73a33172db0bc7da82c365bb59c07ae7296b",
+    "currentObservedBuild": "d1bc73a33172db0bc7da82c365bb59c07ae7296b",
+    "compose": "/opt/funded-vip-devnet/d1bc73a3-ui-flows/compose.json",
+    "image": "sha256:2859ee2c642a92edf2898a99f6976384e1be264569b14b0c7651e5088e577218",
     "preservesRootReleaseAncestry": true,
     "includesCreatorClaimBatchFix": "9cf25ea5e8c26cfd9c51930caab37ac9567892e0",
     "archiveDirectory": "/app/data/community-snapshot-archive",
     "archiveEnabled": true
   },
   "exactSourceChecks": {
-    "build": "33c6270bbb0e838fde2bdb5fcbeedafb24d4608f",
+    "build": "d1bc73a33172db0bc7da82c365bb59c07ae7296b",
     "root": {
-      "passed": 958,
+      "passed": 973,
       "failed": 0,
       "skipped": 0
     },
     "security": {
-      "tests": 911,
-      "passed": 911,
+      "tests": 925,
+      "passed": 925,
       "failed": 0,
       "skipped": 0,
       "todo": 0,
-      "required": 869,
-      "requiredPassed": 869
+      "required": 883,
+      "requiredPassed": 883
     },
-    "syntaxFiles": 1723,
-    "maintainedSourceFiles": 2015,
+    "syntaxFiles": 1724,
+    "maintainedSourceFiles": 2016,
     "productionBuild": "passed",
     "css": {
       "files": 138,
@@ -452,9 +452,9 @@
     "physicalPhantomVerified": false
   },
   "publicSettlementAudit": {
-    "at": "2026-12-09T03:57:17.430Z",
+    "at": "2026-12-09T06:40:50.620Z",
     "http": 200,
-    "build": "33c6270bbb0e838fde2bdb5fcbeedafb24d4608f",
+    "build": "d1bc73a33172db0bc7da82c365bb59c07ae7296b",
     "status": "operational",
     "settlementVerified": true,
     "evidence": {
@@ -463,8 +463,8 @@
       "recorded": 39,
       "checked": 39,
       "status": "verified",
-      "checkedAt": "2026-12-09T03:57:13.002Z",
-      "expiresAt": "2026-12-09T03:58:13.002Z",
+      "checkedAt": "2026-12-09T06:40:46.670Z",
+      "expiresAt": "2026-12-09T06:41:46.670Z",
       "cached": true
     }
   },
@@ -545,7 +545,7 @@
     ]
   },
   "postDeployHealth": {
-    "checkedAt": "2026-12-09 04:04:30 UTC",
+    "capturedAt": "2026-12-09T06:40:53.945Z",
     "appAndMonitoredWorkers": "healthy",
     "tunnel": "running-no-healthcheck",
     "allRestartCounts": 0,
@@ -562,25 +562,25 @@
         "status": "running",
         "health": "healthy",
         "restartCount": 0,
-        "image": "sha256:67c5e31c53684f31328adb45dc1c4434c18c3d0cb8e447a5c127bcb108450142"
+        "image": "sha256:2859ee2c642a92edf2898a99f6976384e1be264569b14b0c7651e5088e577218"
       },
       "funded-vip-devnet-agency-buyback-worker-1": {
         "status": "running",
         "health": "healthy",
         "restartCount": 0,
-        "image": "sha256:67c5e31c53684f31328adb45dc1c4434c18c3d0cb8e447a5c127bcb108450142"
+        "image": "sha256:2859ee2c642a92edf2898a99f6976384e1be264569b14b0c7651e5088e577218"
       },
       "funded-vip-devnet-buyback-worker-1": {
         "status": "running",
         "health": "healthy",
         "restartCount": 0,
-        "image": "sha256:67c5e31c53684f31328adb45dc1c4434c18c3d0cb8e447a5c127bcb108450142"
+        "image": "sha256:2859ee2c642a92edf2898a99f6976384e1be264569b14b0c7651e5088e577218"
       },
       "funded-vip-devnet-fee-collector-1": {
         "status": "running",
         "health": "healthy",
         "restartCount": 0,
-        "image": "sha256:67c5e31c53684f31328adb45dc1c4434c18c3d0cb8e447a5c127bcb108450142"
+        "image": "sha256:2859ee2c642a92edf2898a99f6976384e1be264569b14b0c7651e5088e577218"
       },
       "funded-vip-devnet-price-signer-1": {
         "status": "running",
@@ -617,11 +617,11 @@
     "newDepositObserved": false
   },
   "currentDeployedRelease": {
-    "revision": "33c6270bbb0e838fde2bdb5fcbeedafb24d4608f",
-    "rootPassed": 958,
-    "securityPassed": 911,
-    "securityRequiredPassed": 869,
-    "syntaxFiles": 1723,
+    "revision": "d1bc73a33172db0bc7da82c365bb59c07ae7296b",
+    "rootPassed": 973,
+    "securityPassed": 925,
+    "securityRequiredPassed": 883,
+    "syntaxFiles": 1724,
     "build": "passed",
     "css": {
       "files": 138,
@@ -656,5 +656,116 @@
     ],
     "cause": "not-established-generic-relay-code-collapses-multiple-validation-failures",
     "ownerPayoutAccepted": false
+  },
+  "ownerClaimDiagnosticRelease": {
+    "revision": "d1bc73a33172db0bc7da82c365bb59c07ae7296b",
+    "compose": "/opt/funded-vip-devnet/d1bc73a3-ui-flows/compose.json",
+    "image": "sha256:2859ee2c642a92edf2898a99f6976384e1be264569b14b0c7651e5088e577218",
+    "rootPassed": 973,
+    "securityPassed": 925,
+    "requiredPassed": 883,
+    "failed": 0,
+    "skipped": 0,
+    "syntaxFiles": 1724,
+    "maintainedSourceFiles": 2016,
+    "build": "passed",
+    "css": {
+      "files": 138,
+      "important": 537,
+      "hexColors": 2683
+    },
+    "publicSettlementAudit": {
+      "at": "2026-12-09T06:40:50.620Z",
+      "http": 200,
+      "build": "d1bc73a33172db0bc7da82c365bb59c07ae7296b",
+      "status": "operational",
+      "settlementVerified": true,
+      "evidence": {
+        "verified": true,
+        "scope": "all-recorded-v3-collections",
+        "recorded": 39,
+        "checked": 39,
+        "status": "verified",
+        "checkedAt": "2026-12-09T06:40:46.670Z",
+        "expiresAt": "2026-12-09T06:41:46.670Z",
+        "cached": true
+      }
+    },
+    "mainnetUnchanged": true,
+    "serviceHealth": {
+      "funded-vip-devnet-tunnel-1": {
+        "status": "running",
+        "health": null,
+        "restartCount": 0,
+        "image": "sha256:55c7e3e8d89d5e8d20b75a82f3602cbf98e06db406e73e282073cfdc5a9a3af6"
+      },
+      "funded-vip-devnet-app-1": {
+        "status": "running",
+        "health": "healthy",
+        "restartCount": 0,
+        "image": "sha256:2859ee2c642a92edf2898a99f6976384e1be264569b14b0c7651e5088e577218"
+      },
+      "funded-vip-devnet-agency-buyback-worker-1": {
+        "status": "running",
+        "health": "healthy",
+        "restartCount": 0,
+        "image": "sha256:2859ee2c642a92edf2898a99f6976384e1be264569b14b0c7651e5088e577218"
+      },
+      "funded-vip-devnet-buyback-worker-1": {
+        "status": "running",
+        "health": "healthy",
+        "restartCount": 0,
+        "image": "sha256:2859ee2c642a92edf2898a99f6976384e1be264569b14b0c7651e5088e577218"
+      },
+      "funded-vip-devnet-fee-collector-1": {
+        "status": "running",
+        "health": "healthy",
+        "restartCount": 0,
+        "image": "sha256:2859ee2c642a92edf2898a99f6976384e1be264569b14b0c7651e5088e577218"
+      },
+      "funded-vip-devnet-price-signer-1": {
+        "status": "running",
+        "health": "healthy",
+        "restartCount": 0,
+        "image": "sha256:f868774526b86241817ba0f5ad1adead7533bd2406e85aa32e197108733dc10c"
+      },
+      "funded-vip-devnet-rpc-gateway-1": {
+        "status": "running",
+        "health": "healthy",
+        "restartCount": 0,
+        "image": "sha256:bc6950a04271c2fb6ab740d8ef5c0f384d2cb931ee2157e791036e4c68120f77"
+      },
+      "funded-vip-devnet-rpc-cache-1": {
+        "status": "running",
+        "health": "healthy",
+        "restartCount": 0,
+        "image": "sha256:5af80107c1eeecb484a2269b80a26d12bfa6521787da4663bd9f19f60a163483"
+      },
+      "funded-vip-devnet-db-1": {
+        "status": "running",
+        "health": "healthy",
+        "restartCount": 0,
+        "image": "sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73"
+      }
+    },
+    "phoneSymbolMockedCases": 28,
+    "realPhoneSymbolReview": "not-yet-verified",
+    "claimValidation": "unchanged-acceptance-specific-diagnostics-only",
+    "coldCreatorPanel": "missing-when-X-disconnected-fix-in-progress",
+    "ownerRetry": "not-started"
+  },
+  "priorVerifiedRelease": {
+    "revision": "33c6270bbb0e838fde2bdb5fcbeedafb24d4608f",
+    "rootPassed": 958,
+    "securityPassed": 911,
+    "securityRequiredPassed": 869,
+    "syntaxFiles": 1723,
+    "build": "passed",
+    "css": {
+      "files": 138,
+      "important": 537,
+      "hexColors": 2683
+    },
+    "activation": "deployed-and-public-39-of-39-verified"
   }
 }

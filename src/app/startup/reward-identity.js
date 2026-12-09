@@ -1,5 +1,8 @@
 // Startup runs in the order declared in start.js.
 export function initializeRewardIdentity(appState) {
+  const refreshWalletClaims=()=>{void appState.refreshWalletClaimPanels();};
+  window.addEventListener('funded:reward-identity-change',refreshWalletClaims);
+  refreshWalletClaims();
   // app-source: 1007
   document.querySelector('#x-sign-in')?.addEventListener('click', async event => {
     const button = event.currentTarget;

@@ -57,7 +57,7 @@ export async function refreshCreatorClaimPanel(appState,{document=globalThis.doc
     if(!appState.isWalletSessionCurrent?.(session))return;
     const unauthorized=error?.status===401;
     renderEarningsPanelNotice(panel,{title:unauthorized?'Creator fees and referral bonus':'Creator fees',unauthorized,onSignIn:async()=>{
-      try{if(await appState.ensureReferralSession(session,{interactive:true}))await (appState.refreshXClaims?.()??refreshCreatorClaimPanel(appState,{document}));}
+      try{if(await appState.ensureReferralSession(session,{interactive:true}))await (appState.refreshWalletClaimPanels?.()??refreshCreatorClaimPanel(appState,{document}));}
       catch(signInError){appState.showToast?.(signInError.message||'Wallet sign-in unavailable.');}}});
     return;
   }
