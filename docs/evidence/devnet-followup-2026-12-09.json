@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "recordedAt": "2026-12-09T06:59:40.624Z",
+  "recordedAt": "2026-12-09T07:01:04.396Z",
   "scope": "Devnet follow-up fixes, actual QA cleanup, strict current receipt audit and explicit remaining owner prerequisites",
   "status": "owner-and-fresh-funding-steps-remain",
   "deployedSource": {
@@ -547,7 +547,7 @@
     ]
   },
   "postDeployHealth": {
-    "capturedAt": "2026-12-09T06:57:10.310Z",
+    "capturedAt": "2026-12-09T07:01:03.256Z",
     "mainnetUnchanged": true,
     "mainnetContainers": 7,
     "services": {
@@ -577,7 +577,7 @@
       },
       "funded-vip-devnet-fee-collector-1": {
         "status": "running",
-        "health": "starting",
+        "health": "healthy",
         "restartCount": 0,
         "image": "sha256:19fc84f90d3ad8abdca9e513f5aa664b05be9611550a538637cedaefbed6c679"
       },
