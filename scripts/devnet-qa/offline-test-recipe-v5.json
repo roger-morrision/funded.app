@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "scope": "maintained-offline-host-tools-only",
+  "appSecurityInventory": false,
+  "defaultMode": "inert/prepared-only",
+  "runtimes": {
+    "node": "24",
+    "python": "3.12; supply an actual absolute executable path, never the WindowsApps stub",
+    "knownWindowsPython": "C:/Users/TuanTran/AppData/Local/Programs/Python/Python312/python.exe"
+  },
+  "nodeTests": [
+    "scripts/devnet-qa/tests/watchdog-session-v5.test.mjs",
+    "scripts/devnet-qa/tests/security/devnet-qa-controller-plan-v4.test.mjs",
+    "scripts/devnet-qa/tests/security/qa-source-controller-v5.test.mjs"
+  ],
+  "pythonTests": [
+    "scripts/devnet-qa/tests/buyback-watchdog-v5.test.py",
+    "scripts/devnet-qa/tests/watchdog-session-v5.test.py",
+    "scripts/devnet-qa/tests/test_host_deadline.py",
+    "scripts/devnet-qa/tests/test_local_connector.py"
+  ],
+  "expected": {
+    "nodeFraming": 6,
+    "nodeSTOPAndLazyController": 6,
+    "host": 13,
+    "stage": 8,
+    "sameAnchorBoundary": 3,
+    "connectorAndDefaultInert": 2
+  },
+  "staticProductDependencies": [
+    "server/devnet-qa-source-fence.mjs",
+    "tests/helpers/qa-root-required-sources.json"
+  ],
+  "credentialConnector": {
+    "path": "tmp/remote-deploy.py",
+    "committed": false,
+    "defaultLoaded": false,
+    "missingError": "LOCAL_SSH_CONNECTOR_REQUIRED"
+  },
+  "financialAdmission": false,
+  "acceptedSendCrashAcceptance": false,
+  "forbiddenDuringTests": [
+    "actual SSH connection",
+    "Docker or PG access",
+    "RPC",
+    "real host pause/timer commands",
+    "private key loading",
+    "financial transactions"
+  ]
+}

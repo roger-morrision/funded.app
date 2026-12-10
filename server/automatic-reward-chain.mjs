@@ -1,9 +1,13 @@
+import{finalizedSend}from'./reward-finalized-send.mjs';
+export{finalizedSend}from'./reward-finalized-send.mjs';
+import{assertQaRewardFileNativeSupported}from'./devnet-qa-reward-file-native-policy-v4.mjs';
+import{getQaSourceActorFacade,requireQaSourceActorFacade}from'./devnet-qa-source-actors-v4.mjs';
+import{QA_SOURCE_MINT}from'./devnet-qa-source-fence.mjs';
 import {parseCycleFields,parseCycle,parseLegacyCycle,parseReserve,parsePayment} from './reward-account-codec.mjs';
 export {parseReserve} from './reward-account-codec.mjs';
 import {rewardBitmap,bitmapPaid,rewardReceiptCleanup} from './reward-rent.mjs';
 import {findRewardPayout} from './reward-payout-evidence.mjs';
 import { createHash } from 'node:crypto';
-import bs58 from 'bs58';
 import {
   PublicKey,
   SystemProgram,
@@ -22,7 +26,6 @@ import {readProgramDataEvidence} from './program-data-evidence.mjs';
 import {requireNativeRewardRecipient} from './native-reward-recipient.mjs';
 import {assertRpcNetwork,requireSolanaCluster,SOLANA_GENESIS} from '../solana-network.js';
 import {financialProgramAllowed,financialRecordNetwork} from './financial-network.mjs';
-import { signTransaction } from './transaction-signing.mjs';
 import { createRewardBatchSubmitter } from './reward-batch.mjs';
 import {parseProtocolGuard,rewardReviewDelaySeconds,routerHeaderLength} from '../protocol-guard.js';
 import {executeRewardExpiry} from './reward-expiry-journal.mjs';
@@ -96,55 +99,6 @@ export function communityProgramReserveAddress({ programId, authority }) {
   return rewardAddresses({ programId, authority, mint:programId }).vault;
 }
 
-export async function finalizedSend(connection, transaction, signers, { pollMs = 1000, timeoutMs = 90_000,
-  cluster = 'devnet', programId, expectedProgramDataSha256, beforeBroadcast } = {}) {
-  if (!Array.isArray(signers) || !signers.length) throw new Error('A reward transaction signer is required.');
-  if (!financialProgramAllowed(cluster,programId,expectedProgramDataSha256)) throw new Error('Reward program has no reviewed release for this network.');
-  await assertRpcNetwork(connection,cluster);
-  if (cluster==='mainnet-beta') {
-    const evidence=await readProgramDataEvidence(connection,new PublicKey(programId),{cluster});
-    if (!evidence.account?.executable || evidence.sha256!==expectedProgramDataSha256?.toLowerCase())
-      throw new Error('Reward program does not match the reviewed Mainnet release.');
-  }
-  const latest = await connection.getLatestBlockhash('finalized');
-  const fresh = new Transaction({ feePayer:transaction.feePayer || signers[0].publicKey,
-    recentBlockhash:latest.blockhash }).add(...transaction.instructions);
-  await signTransaction(fresh, signers);
-  const signature = bs58.encode(fresh.signature);
-  const wire=fresh.serialize();
-  if(beforeBroadcast)await beforeBroadcast({signature,transactionBase64:wire.toString('base64'),blockhash:latest.blockhash,lastValidBlockHeight:latest.lastValidBlockHeight});
-  try {
-    const submitted = await connection.sendRawTransaction(wire, {
-      skipPreflight:false, preflightCommitment:'confirmed', maxRetries:2 });
-    if (submitted !== signature) throw new Error('RPC returned a different reward transaction signature.');
-  } catch (error) {
-    // A transport failure can occur after submission. Reconcile this exact
-    // signature; never sign a fresh transaction while its outcome is unknown.
-    if (!/429|too many requests|timed? out|fetch failed|network/i.test(String(error?.message || error))) throw error;
-  }
-  const deadline = Date.now() + timeoutMs;
-  let lastRpcError = null;
-  while (Date.now() < deadline) {
-    try {
-      const status = (await connection.getSignatureStatuses([signature], { searchTransactionHistory:true })).value?.[0];
-      if (status?.err) throw new Error(`Reward transaction failed: ${JSON.stringify(status.err)}`);
-      if (status?.confirmationStatus === 'finalized') return signature;
-      const height = await connection.getBlockHeight('finalized');
-      if (height > latest.lastValidBlockHeight) break;
-      lastRpcError = null;
-    } catch (error) {
-      if (/Reward transaction failed:/.test(String(error?.message || error))) throw error;
-      lastRpcError = error;
-    }
-    await new Promise(resolveWait => setTimeout(resolveWait, pollMs));
-  }
-  const finalStatus = await connection.getSignatureStatuses([signature], { searchTransactionHistory:true }).catch(() => null);
-  const status = finalStatus?.value?.[0];
-  if (status?.err) throw new Error(`Reward transaction failed: ${JSON.stringify(status.err)}`);
-  if (status?.confirmationStatus === 'finalized') return signature;
-  throw new Error(`Reward transaction ${signature} has no verified finalized receipt; reconcile before retrying.${lastRpcError ? ` Last RPC error: ${String(lastRpcError.message || lastRpcError)}` : ''}`);
-}
-
 // Grace after payout_at before expire_reward_cycle may release a cycle's unpaid
 // commitment; matches REWARD_CYCLE_EXPIRY_GRACE_SECONDS in the program build.
 export function rewardCycleExpiryGraceSeconds(cluster) { return cluster === 'devnet' ? 600 : 30 * 24 * 60 * 60; }
@@ -169,6 +123,11 @@ export function createAutomaticRewardChain({ connection, programId, authority, e
     xWalletClaim,program,authority,expectedProgramDataSha256,cluster,connection,
     requireReady,ensureCycle,prepareLeaf,finalizedSend,executeRewardExpiry,
   });
+  function requireTypedQaPreparation(plan){
+    if(!xTransport||plan.mint!==QA_SOURCE_MINT)return;
+    const selected=xWalletClaim?.qaFacade?requireQaSourceActorFacade(xWalletClaim.qaFacade):getQaSourceActorFacade({mode:'retention'});
+    if(selected){if(selected.mint!==plan.mint)throw Error('Typed QA preparation belongs to another selected mint.');selected.requireFreshPreparation();}
+  }
 
   async function readiness() {
     if (!financialProgramAllowed(cluster,program.toBase58(),expectedProgramDataSha256))
@@ -209,6 +168,7 @@ export function createAutomaticRewardChain({ connection, programId, authority, e
       if (!validVault(existing)) throw new Error('Reward vault account failed program and authority verification.');
       return vault;
     }
+    assertQaRewardFileNativeSupported(mint);
     const instruction = new TransactionInstruction({
       programId: program,
       keys: [{ pubkey: authority.publicKey, isSigner: true, isWritable: true }, { pubkey: new PublicKey(mint), isSigner: false, isWritable: false }, { pubkey: vault, isSigner: false, isWritable: true }, { pubkey: legacyRouter, isSigner: false, isWritable: false }, { pubkey: SystemProgram.programId, isSigner: false, isWritable: false }],
@@ -260,6 +220,8 @@ export function createAutomaticRewardChain({ connection, programId, authority, e
     }else if(plan.cycleSignature||Object.keys(plan.payments||{}).length||['distributing','paid','expired'].includes(plan.status)){
       throw new Error('Prior commitment lacks its saved cycle binding; reconcile before initialization.');
     }
+    if(!xTransport)assertQaRewardFileNativeSupported(plan.mint);
+    else requireTypedQaPreparation(plan);
     if(plan.kind==='x'&&(!xContext||xWalletContext(plan,xContext).hash!==xContext.hash))throw Object.assign(Error('New X reward cycles require explicit receiving-wallet fee approval.'),{code:'X_WALLET_APPROVAL_REQUIRED'});
     const vault = await ensureVault(plan.mint);
     const reserve = await ensureReserve(vault, plan.manifest.asset);
@@ -362,6 +324,8 @@ export function createAutomaticRewardChain({ connection, programId, authority, e
       const proof=prior.bitmap?await findRewardPayout(connection,{program,cycle,vault,payment,manifest:plan.manifest,leaf,bitmap:true},plan.payments?.[leaf.recipient]?.signature):null;
       return { paid:{ signature: proof?.signature||prior.signature||await recoverPaymentSignature(connection,payment), finalized: true, balanceDeltaVerified: true, amountReceived: prior.amountReceived, payment: prior.payment, bitmap:prior.bitmap===true, alreadyPaid: true } };
     }
+    if(!xTransport)assertQaRewardFileNativeSupported(plan.mint);
+    else requireTypedQaPreparation(plan);
     const proof = Buffer.concat(leaf.proof.map(node => hex32(node, 'proof node')));
     const data = Buffer.concat([discriminator('global', plan.receiptMode==='bitmap' ? (plan.manifest.asset==='SOL'?'payout_bitmap_sol':'payout_bitmap_token') : (plan.manifest.asset === 'SOL' ? 'payout_reward_sol' : 'payout_reward_token')), u64(leaf.amount), u32(leaf.index), u32(leaf.proof.length), proof]);
     const recipient = new PublicKey(leaf.recipient);
@@ -457,6 +421,7 @@ export function createAutomaticRewardChain({ connection, programId, authority, e
   }
 
   async function fundSolVault({ mint, amount }) {
+    assertQaRewardFileNativeSupported(mint);
     const vault = await ensureVault(mint), lamports = BigInt(amount);
     if (lamports <= 0n || lamports > BigInt(Number.MAX_SAFE_INTEGER)) throw new Error('Invalid SOL vault funding amount.');
     const before = await connection.getBalance(vault, 'finalized');
@@ -468,6 +433,7 @@ export function createAutomaticRewardChain({ connection, programId, authority, e
   }
 
   async function fundTokenVault({ mint, asset, amount, decimals }) {
+    assertQaRewardFileNativeSupported(mint);
     const vault = await ensureVault(mint), assetKey = new PublicKey(asset), assetInfo = await connection.getAccountInfo(assetKey, 'finalized');
     if (!assetInfo || (!assetInfo.owner.equals(TOKEN_PROGRAM_ID) && !assetInfo.owner.equals(TOKEN_2022_PROGRAM_ID))) throw new Error('Funding asset is not a supported SPL mint.');
     const gross = BigInt(amount);

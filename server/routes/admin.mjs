@@ -1,3 +1,5 @@
+import{getQaSourceActorFacade}from'../devnet-qa-source-actors-v4.mjs';
+import{refuseQaSelectedAdminResidual}from'../devnet-qa-direct-actor-gate-v4.mjs';
 import { randomBytes } from 'node:crypto';
 import { handleAdminServiceFees } from '../service-fees.mjs';
 import {handleAdminXPosts} from '../admin-x-posts.mjs';
@@ -47,7 +49,7 @@ export function createAdminRoutes({ store, body:readBody, respond, solanaCluster
   verifyResidualReadiness = verifyV3LaunchRouterReadiness,
   reviewResiduals = reviewV3AllocationResiduals,
   recordResidualPlan = recordV3AllocationResidualPlan, emailVerificationOptions = {},
-  residualTransferFactory=createV3RewardFundingRoutes, adminJwt = createAdminJwt({ env, cluster:solanaCluster }) }) {
+  residualTransferFactory=createV3RewardFundingRoutes,qaSourceActors=getQaSourceActorFacade({env}), adminJwt = createAdminJwt({ env, cluster:solanaCluster }) }) {
   const bodies=new WeakMap();
   const body=req=>{if(!bodies.has(req))bodies.set(req,Promise.resolve().then(()=>readBody(req)));return bodies.get(req);};
   const transferResidual=residualTransferFactory({body,store,solanaCluster,solanaRpcUrl,v3AuthorityKeypair,
@@ -203,6 +205,7 @@ export function createAdminRoutes({ store, body:readBody, respond, solanaCluster
       const input=await body(req),mint=validWallet(input.mint),signature=String(input.collectionSignature||'');
       if(!mint||!['creator-wallet','creator-reward'].includes(input.kind)||!/^[a-f0-9]{64}$/.test(input.residualPlanHash||'')
         ||!/^[1-9A-HJ-NP-Za-km-z]{64,88}$/.test(signature))return json(res,400,{error:'A valid reviewed residual transfer is required.'});
+      refuseQaSelectedAdminResidual({facade:qaSourceActors,mint});
       const suffix=input.kind==='creator-wallet'?'payout':'funding';
       return transferResidual(req,res,new URL(`/api/tokens/${mint}/v3-${input.kind}-${suffix}/${signature}`,origin()));
     }

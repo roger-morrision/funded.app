@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import{assertQaRewardFileNativeSupported}from'./devnet-qa-reward-file-native-policy-v4.mjs';
 import {createHash} from 'node:crypto';
 import {PublicKey,SystemProgram,Transaction,TransactionInstruction} from '@solana/web3.js';
 import {TOKEN_PROGRAM_ID,TOKEN_2022_PROGRAM_ID,getAssociatedTokenAddressSync,createAssociatedTokenAccountIdempotentInstruction,
@@ -193,6 +194,7 @@ export async function executeRewardPayout({store,plan,leaf,connection,programId,
   };
   if(prior)return finish(prior);
   if(recoveryOnly)return {status:'no-saved-payout-attempt'};
+  assertQaRewardFileNativeSupported(plan.mint);
   const prepared=await prepareLeaf(plan,leaf);
   // Preserve the pre-existing Devnet legacy-receipt reader. It must never be
   // used to attribute a durable attempt or admit historical Mainnet payment.

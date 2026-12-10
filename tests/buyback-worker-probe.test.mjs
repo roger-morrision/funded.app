@@ -1,3 +1,4 @@
+import{loadQaSourceProbeOwner,qaSourceProbeRequest}from'../scripts/devnet-e2e/qa-source-owner-v4.mjs';
 import test from 'node:test';import assert from 'node:assert/strict';
 import {Keypair,PublicKey,TransactionInstruction,TransactionMessage,VersionedTransaction} from '@solana/web3.js';
 import bs58 from 'bs58';
@@ -105,10 +106,10 @@ test('overlapped fresh economics preserve cap and floor refusals and a delayed f
 
 test('actual QA transport uses one final deadline-aware lifetime proof after its archived original and refuses expiry during that proof',async()=>{
  const text=(await readFile(new URL('../scripts/devnet-e2e/buyback-worker-child.mjs',import.meta.url),'utf8')).replaceAll('\r\n','\n'),marker='broadcast:async(wire,row)=>{',start=text.indexOf(marker),end=text.indexOf('\n  }});',start);assert(start>=0&&end>start);
- const execute=new Function('assert','signedOriginalGate','verifyBuybackLifetime','connection','activeLifetime','spec','checkpoint','counters','actualSend','buybackAttemptIdentity','requireBuybackWire','wire','row','let lastLifetimeObservation,accepted;return(async()=>{'+text.slice(start+marker.length,end)+'})();');
+ const execute=new Function('assert','signedOriginalGate','verifyBuybackLifetime','connection','activeLifetime','spec','checkpoint','counters','actualSend','buybackAttemptIdentity','requireBuybackWire','wire','row','qaBridge','physicalOptions','let lastLifetimeObservation,accepted;return(async()=>{'+text.slice(start+marker.length,end)+'})();');
  for(const invalid of[null,'deadline','context','height']){const f=fixture(),events=[],lifetime={blockhash:f.row.blockhash,lastValidBlockHeight:100,minContextSlot:10,commitment:'confirmed'},counters={broadcastCalls:0};let proofs=0,sends=0,now=Date.now();f.spec.deadlineAt=new Date(now+40000).toISOString();
   const connection={getBlockHeight:async()=>{await new Promise(resolve=>setImmediate(resolve));if(invalid==='deadline')now+=11000;return invalid==='height'?95:50;},isBlockhashValid:async()=>({context:{slot:invalid==='context'?9:11},value:true})},verify=async(c,l,options)=>{proofs++;events.push('final-proof');assert.equal(options.minimumRemainingBlocks,10);assert.equal(options.deadlineAt,f.spec.deadlineAt);return verifyBuybackLifetime(c,l,{...options,now:()=>now});},archive={requireArchived:()=>events.push('archived-original')},send=async()=>{events.push('physical-send');sends++;return f.row.signature;};
-  const run=()=>execute(assert,archive,verify,connection,lifetime,f.spec,()=>{},counters,send,buybackAttemptIdentity,requireBuybackWire,f.tx.serialize(),f.row);
+  const run=()=>execute(assert,archive,verify,connection,lifetime,f.spec,()=>{},counters,send,buybackAttemptIdentity,requireBuybackWire,f.tx.serialize(),f.row,null,null);
   if(invalid){await assert.rejects(run());assert.equal(sends,0);}else{assert.equal(await run(),f.row.signature);assert.equal(proofs,1);assert.deepEqual(events,['archived-original','final-proof','physical-send']);assert.equal(sends,1);}
  }
 });
@@ -192,13 +193,13 @@ test('the actual child timeout stage invokes production recovery before direct p
  const marker="\n if(values.mode==='timeout-recovery'){\n";
  const start=text.indexOf(marker);assert(start>=0,'The actual child timeout branch must remain identifiable.');
  const branch=text.slice(start+marker.length,text.indexOf('\n }else{',start));
- const execute=new Function('assert','route','proveOriginalBuyback','connection','store','spec','counters','env','original','buybackAttemptIdentity','checkpoint','return (async()=>{'+branch+'})();');
+ const execute=new Function('assert','route','proveOriginalBuyback','connection','store','spec','counters','env','original','buybackAttemptIdentity','checkpoint','qaRequest','return (async()=>{'+branch+'})();');
  const names=['priceSigningRequests','authoritySigningCalls','broadcastCalls','freshBlockhashCalls','quoteCalls'];
  for(const invalid of [null,'wire',...names]){
   const f=fixture(),original=structuredClone(f.row),counters=Object.fromEntries([...names,'injectedReadTimeouts'].map(name=>[name,0])),calls=[];
   const route=async()=>{calls.push('production-route');counters.injectedReadTimeouts++;if(invalid==='wire')await f.store.update(s=>{s.v3BuybackOrders[f.spec.orderKey].blockhash=String(key(9).publicKey);});else if(invalid)counters[invalid]++;};
   const prove=async()=>{calls.push('direct-proof');counters.injectedReadTimeouts++;throw Error('Injected archival timeout');};
-  const run=()=>execute(assert,route,prove,{},f.store,f.spec,counters,{},original,buybackAttemptIdentity,()=>{});
+  const run=()=>execute(assert,route,prove,{},f.store,f.spec,counters,{},original,buybackAttemptIdentity,()=>{},()=>qaSourceProbeRequest(null,{spec:f.spec,mode:'timeout-recovery',origin:'https://funded.vip'}));
   if(invalid)await assert.rejects(run());else{await run();assert.deepEqual(calls,['production-route','direct-proof']);assert.equal(counters.injectedReadTimeouts,2);}
  }
 });
@@ -207,10 +208,10 @@ test('child journal admission preserves signing deadline and original-wire guard
  const text=(await readFile(new URL('../scripts/devnet-e2e/buyback-worker-child.mjs',import.meta.url),'utf8')).replaceAll('\r\n','\n');
  const start=text.indexOf(' const connection=await buybackProbeConnection();'),end=text.indexOf('\n const store=guardBuybackJournal',start);
  assert(start>=0&&end>start);
- const admission=new Function('assert','buybackProbeConnection','buybackProbeStore','readBuybackSource','spec','values','process','requireBuybackWire','checkpoint',
+ const admission=new Function('assert','buybackProbeConnection','buybackProbeStore','readBuybackSource','spec','values','process','requireBuybackWire','checkpoint','loadQaSourceProbeOwner','qaSourceProbeRequest',
   'let baseStore;return (async()=>{'+text.slice(start,end)+';return original;})();');
  const f=fixture(),store={read:async()=>({v3BuybackOrders:{}})},env={FUNDED_BUYBACK_CRASH_LIVE:'devnet-reviewed-single-source'};
- const run=(mode,spec=f.spec)=>admission(assert,async()=>({}),async()=>store,async()=>{throw Error('Duplicate full readiness/settlement proof exhausted signing headroom.');},spec,{mode},{env},requireBuybackWire,()=>{});
+ const run=(mode,spec=f.spec)=>admission(assert,async()=>({}),async()=>store,async()=>{throw Error('Duplicate full readiness/settlement proof exhausted signing headroom.');},spec,{mode},{env},requireBuybackWire,()=>{},loadQaSourceProbeOwner,qaSourceProbeRequest);
  assert.equal(await run('crash'),undefined);
  await assert.rejects(run('crash',{...f.spec,deadlineAt:new Date(Date.now()+29000).toISOString()}),/insufficient signing time/);
  store.read=async()=>({v3BuybackOrders:{[f.spec.orderKey]:f.row}});

@@ -1,0 +1,33 @@
+{
+  "version": 5,
+  "cluster": "devnet",
+  "mint": "Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6",
+  "venue": "amm",
+  "reviewedTarget": null,
+  "case": null,
+  "rootGo": null,
+  "operatorGo": null,
+  "oneFreshSigningLifetime": true,
+  "caps": {
+    "buyLamports": "120000000",
+    "authorityAggregateLamports": "5000000",
+    "keeperAggregateLamports": "5000",
+    "authorityFloorLamports": "3000000000",
+    "holdSeconds": 285,
+    "signingReserveSeconds": 30,
+    "unmeasuredAllowanceMs": 200000
+  },
+  "roles": [
+    "buyback-worker",
+    "fee-collector"
+  ],
+  "economicAdmission": {
+    "status": "blocked",
+    "approvedAuxiliaryLamports": null,
+    "reason": "Exact combined gross core envelope and cleanup/protocol descendant classification are not admitted."
+  },
+  "provisioningAdmission": {
+    "status": "blocked",
+    "reason": "Root-control source contracts implemented; actual root-owned readonly mount, six-PID inventory/capacity, new deployment, timing and full financial handoff remain unadmitted."
+  }
+}

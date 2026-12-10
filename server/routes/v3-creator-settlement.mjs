@@ -1,3 +1,8 @@
+import{guardQaSourceAncillaryConnection,qaSourcePhysicalForSignPermit}from'../devnet-qa-source-physical-v4.mjs';
+import{submitQaSourceSettlement}from'../devnet-qa-settlement-original-v4.mjs';
+import{createHash}from'node:crypto';
+import{getQaSourceAdmission,qaSourceStore}from'../devnet-qa-source-admission.mjs';
+import{enterQaSourceRequest,qaSourceReconcileOnly,qaSourceBeforeSign,qaSourceBeforeSend,qaSourceBindOriginal,finalizeQaSourceSignature}from'../devnet-qa-source-http-gate.mjs';
 import bs58 from 'bs58';
 import {isDeepStrictEqual} from 'node:util';
 import {assertRpcNetwork,SOLANA_GENESIS} from '../../solana-network.js';
@@ -17,8 +22,8 @@ import { v3ReferralUpline } from '../v3-referral-entitlement.mjs';
 import { signTransaction } from '../transaction-signing.mjs';
 import {qaAncillaryBudget,assertQaAncillaryScope,quoteQaAncillaryMaximum,qaAncillaryRentBound,reserveQaAncillaryAttempt,assertQaAncillaryHeld,bindQaAncillarySigned,reconcileQaAncillaryAttempt,guardQaAncillaryConnection} from '../community-qa-ancillary-budget.mjs';
 
-export function createV3CreatorSettlementRoutes({ body, store, solanaCluster, solanaRpcUrl,
-  v3AuthorityKeypair, requireAuthorized = () => false, respond, env = process.env,
+export function createV3CreatorSettlementRoutes({ body, store:baseStore, solanaCluster, solanaRpcUrl,
+  v3AuthorityKeypair, requireAuthorized = () => false, respond, env = process.env, qaSourceAdmission=getQaSourceAdmission({env}),
   connectionFactory = url => new Connection(url, 'finalized'),
   verifyReadiness = verifyV3LaunchRouterReadiness,
   loadCollection = loadFinalizedV3PumpCollection,
@@ -58,6 +63,8 @@ export function createV3CreatorSettlementRoutes({ body, store, solanaCluster, so
     if (!programId || !/^[a-f0-9]{64}$/i.test(approvedHash)||!programAllowed(solanaCluster,programId,approvedHash)) {
       return json(res, 503, { error:'The reviewed V3 program is not configured for this network.' });
     }
+    const store=qaSourceStore(baseStore,qaSourceAdmission,mint);
+    await enterQaSourceRequest({req,admission:qaSourceAdmission,mint,kind:'settlement',sourceSignature:collectionSignature,findOriginal:s=>s.v3Settlements?.[collectionSignature]?.settlementSignature?{signature:s.v3Settlements[collectionSignature].settlementSignature}:null});
     const state = await store.read();
     const qa=qaAncillaryBudget(state,mint);
     let authority;
@@ -135,12 +142,14 @@ export function createV3CreatorSettlementRoutes({ body, store, solanaCluster, so
         const result = await store.update(current => {
           const row = current.v3Settlements?.[collectionSignature];
           if (row?.settlementSignature !== prior.settlementSignature) return null;
+          finalizeQaSourceSignature(current,{admission:qaSourceAdmission,mint,signature:prior.settlementSignature});
           return current.v3Settlements[collectionSignature] =
             recordedFinalized(finalized, prior.settlementSignature, current);
         });
         return result ? json(res, 200, result)
           : json(res, 409, { error:'Settlement state changed during recovery.' });
       }
+      if(qaSourceReconcileOnly(req))return json(res,409,{error:'The exact original is proof-only; replacement/quote/sign/send is forbidden.'});
       if(prior.status==='finalized')return json(res,409,{error:'Stored finalized settlement could not be reverified; no new transaction was signed.'});
       const retry = await retryState({ connection, signatures:[prior.settlementSignature],
         blockhash:prior.blockhash,receiptAddress:prior.receiptAddress,lastValidBlockHeight:prior.lastValidBlockHeight });
@@ -169,6 +178,7 @@ export function createV3CreatorSettlementRoutes({ body, store, solanaCluster, so
         creator:launch.creatorWallet });
     let qaReservation=null;
     if(qa){const maximumRentLamports=await qaAncillaryRentBound({connection,kind:'settlement'}),maximumDebitLamports=await quoteQaAncillaryMaximum({connection,transaction,configuration:qa.configuration,kind:'settlement',maximumRentLamports});qaReservation=await reserveQaAncillaryAttempt({store,mint,kind:'settlement',transaction,maximumDebitLamports,sources:[collectionSignature]});if(!qaReservation)throw Error('Enrolled QA ancillary fence disappeared before settlement.');await assertQaAncillaryHeld({store,mint,attemptId:qaReservation.attemptId,transaction});authority=v3AuthorityKeypair();if(!authority||String(authority.publicKey)!==qa.configuration.authority)throw Error('QA settlement authority differs from enrollment.');}
+    const qaSignCheck=await qaSourceBeforeSign(req,{transaction,role:'authority'});if(qaSignCheck)qaSignCheck();
     await signTransaction(transaction, [authority], { mode: 'partial' });
     if(qa)await bindQaAncillarySigned({store,mint,attemptId:qaReservation.attemptId,transaction});
     const settlementSignature = bs58.encode(transaction.signature);
@@ -181,6 +191,7 @@ export function createV3CreatorSettlementRoutes({ body, store, solanaCluster, so
         || row.collectedLamports !== collection.collectedLamports
         || existing?.status === 'finalized'
         || existing?.settlementSignature !== prior?.settlementSignature) return false;
+      qaSourceBindOriginal(req,current,{signature:settlementSignature,messageHash:createHash('sha256').update(transaction.serializeMessage()).digest('hex')});
       current.v3Settlements ||= {};
       current.v3Settlements[collectionSignature] = { collectionSignature,
         settlementSignature, mint, status:'verification-pending',
@@ -191,7 +202,8 @@ export function createV3CreatorSettlementRoutes({ body, store, solanaCluster, so
       return true;
     });
     if (!locked) return json(res, 409, { error:'V3 settlement state changed before submission.' });
-    const submitted = await submitTransaction({ connection:guardQaAncillaryConnection({store,connection,mint,attemptId:qaReservation?.attemptId}), transaction, authority, automatic });
+    const sourceGuard=qaSourcePhysicalForSignPermit(qaSignCheck),transport=guardQaSourceAncillaryConnection({sourceGuard,store,connection,mint,attemptId:qaReservation?.attemptId});
+    const submitted = sourceGuard?await submitQaSourceSettlement({connection:transport,transaction,automatic}):await submitTransaction({connection:transport,transaction,authority,automatic});
     if (submitted !== settlementSignature) throw new Error('Finalized V3 settlement signature changed.');
     const finalized = await loadSettlement({ ...proofInput, signature:submitted });
     if (!matchingProof(finalized,submitted)) {
@@ -207,6 +219,7 @@ export function createV3CreatorSettlementRoutes({ body, store, solanaCluster, so
         && row.programId === programId && row.approvedHash === approvedHash.toLowerCase()
         && isDeepStrictEqual(row.categoryLamports,finalized.categoryLamports) ? row : null;
       if (row.status !== 'verification-pending') return null;
+      finalizeQaSourceSignature(current,{admission:qaSourceAdmission,mint,signature:submitted});
       return current.v3Settlements[collectionSignature] = recordedFinalized(finalized, submitted, current);
     });
     return result ? json(res, 200, result)

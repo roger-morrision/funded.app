@@ -24,7 +24,7 @@ export function createXWalletChainActions({xWalletClaim,program,authority,expect
     let proofs=await xTransport.reconcileAll(),payout=proofs.find(p=>p.phase==='payout');
     if(!payout&&!recoveryOnly){
       const cycle=await ensureCycle(plan);
-      await store.transaction(state=>{const row=state.schedules?.[plan.id];if(!row||xWalletContext(row,xContext).hash!==xContext.hash)throw Error('X source changed before cycle publication.');row.cycle=cycle.address;row.receiptMode='legacy';row.cycleSignature||=cycle.signature||null;row.status='distributing';});
+      await xTransport.commitVerifiedPhaseMetadata('cycle',state=>{const row=state.schedules?.[plan.id];if(!row||xWalletContext(row,xContext).hash!==xContext.hash)throw Error('X source changed before cycle publication.');row.cycle=cycle.address;row.receiptMode='legacy';row.cycleSignature||=cycle.signature||null;row.status='distributing';});
       const prepared=await prepareLeaf(plan,leaf);
       if(prepared.paid)throw Error('An existing X payment needs its own exact durable original; no historical substitution is allowed.');
       await xTransport.send(prepared.transaction);proofs=await xTransport.reconcileAll();payout=proofs.find(p=>p.phase==='payout');
@@ -39,7 +39,7 @@ export function createXWalletChainActions({xWalletClaim,program,authority,expect
     const total=[...fees.values()].reduce((n,p)=>n+BigInt(p.feeLamports),0n),post=proofs.reduce((n,p)=>n+BigInt(p.feeLamports),0n);
     const result={...payout,walletNetworkFeesLamports:String(total),postFundingWalletNetworkFeesLamports:String(post),
       feeCoverage:funding===undefined?'post-funded-stages-only':'complete-retained-originals',netClaimLamports:funding===undefined?null:String(BigInt(leaf.amount)-total)};
-    return store.transaction(state=>{const row=state.schedules?.[plan.id],attempt=row?.xWalletAttempts?.payout;
+    return xTransport.commitVerifiedPhaseMetadata('payout',state=>{const row=state.schedules?.[plan.id],attempt=row?.xWalletAttempts?.payout;
       if(!row||xWalletContext(row,xContext).hash!==xContext.hash||attempt?.state!=='verified'||attempt.signature!==result.signature
         ||attempt.proofHash!==expiryObjectHash(payout))throw Error('X payment lacks its durable exact original proof.');
       const previous=row.payments?.[leaf.recipient];if(previous?.status==='paid'&&previous.signature!==result.signature)throw Error('An X reward already has another original payment.');

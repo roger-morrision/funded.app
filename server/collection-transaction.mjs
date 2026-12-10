@@ -1,24 +1,32 @@
 import bs58 from 'bs58';
 import {createHash} from 'node:crypto';
 import {signTransaction} from './transaction-signing.mjs';
+import {qaSourcePhysicalForSignPermit,prepareQaSourceSend} from './devnet-qa-source-physical-v4.mjs';
 
 // Persist the exact signed identity before the first network submission. A
 // timeout or process restart can then reconcile that identity without signing
 // a second collection. The durable callback must succeed before any broadcast.
 export async function sendJournaledCollection(connection,transaction,signers,{
- onSigned,maxPolls=60,pollDelayMs=1500,
+ onSigned,beforeSign,beforeSend,maxPolls=60,pollDelayMs=1500,
 }={}){
  if(typeof onSigned!=='function'||!Number.isSafeInteger(transaction.lastValidBlockHeight))
   throw Error('A durable collection journal and bounded blockhash are required.');
+ const signCheck=beforeSign?await beforeSign(transaction):null;
+ if(signCheck)signCheck();
  await signTransaction(transaction,signers);
  const wire=transaction.serialize(),signature=bs58.encode(transaction.signature);
  await onSigned({signature,blockhash:transaction.recentBlockhash,lastValidBlockHeight:transaction.lastValidBlockHeight,
-  wireHash:createHash('sha256').update(wire).digest('hex')});
+  wireHash:createHash('sha256').update(wire).digest('hex'),
+  ...(beforeSign?{messageHash:createHash('sha256').update(transaction.serializeMessage()).digest('hex'),signedTransaction:wire.toString('base64')}:{})});
+ const sendCheck=beforeSend?await beforeSend(transaction):null;
+ if(sendCheck)sendCheck();
+ const sourceGuard=qaSourcePhysicalForSignPermit(signCheck),options={skipPreflight:false,preflightCommitment:'confirmed',maxRetries:2};
+ const sourceSend=sourceGuard?await prepareQaSourceSend({sourceGuard,connection,wire,options}):null;
  let cause;
  try{
-  const sent=await connection.sendRawTransaction(wire,{skipPreflight:false,preflightCommitment:'confirmed',maxRetries:2});
+  const sent=await(sourceSend?sourceSend():connection.sendRawTransaction(wire,options));
   if(sent!==signature)throw Error('RPC returned a different collection signature.');
- }catch(error){cause=error;}
+ }catch(error){if(error.code==='QA_SOURCE_FENCE_DENIED')throw error;cause=error;}
  for(let poll=0;poll<maxPolls;poll++){
   try{
    const status=(await connection.getSignatureStatuses([signature],{searchTransactionHistory:true})).value[0];

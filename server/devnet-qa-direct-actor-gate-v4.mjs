@@ -1,0 +1,8 @@
+import assert from'node:assert/strict';import{requireQaSourceActorFacade,requireQaSourceActorFacadeContext}from'./devnet-qa-source-actors-v4.mjs';import{verifyQaAutomationOriginal}from'./devnet-qa-automation-quiescence-v4.mjs';import{qaSourceDigest}from'./devnet-qa-source-fence.mjs';
+// First-case policy is intentionally narrow: existing Standard automation only.
+// No new selected setup/admin signer or replacement is introduced by this guard.
+export async function reconcileQaExistingAutomation({facade,input,authority,read}){
+ requireQaSourceActorFacade(facade);assert.equal(String(input.mint),facade.mint);const{store,configuration}=requireQaSourceActorFacadeContext(facade),deployment=configuration.manifest.descriptor.deployment;assert.equal(String(authority.publicKey),deployment.authority,'Actual automation authority differs.');assert.equal(typeof read,'function');
+ return read(async({connection})=>{const state=await store.read(),proof=await verifyQaAutomationOriginal({state,connection,deployment,mint:facade.mint,input});const current=await store.read();assert.equal(qaSourceDigest({launch:state.launches?.[facade.mint],row:state.v3MintAutomationInitializations?.[facade.mint]}),qaSourceDigest({launch:current.launches?.[facade.mint],row:current.v3MintAutomationInitializations?.[facade.mint]}),'Automation original/source changed during native proof.');return{ready:true,qaOriginalOnly:true,initializationSignature:proof.signature};});
+}
+export function refuseQaSelectedAdminResidual({facade,mint}){if(!facade)return;requireQaSourceActorFacade(facade);if(mint===facade.mint)throw Object.assign(Error('Selected QA source permits no new direct admin residual work; reconcile the exact existing original.'),{statusCode:409,code:'QA_SOURCE_FENCE_DENIED'});}

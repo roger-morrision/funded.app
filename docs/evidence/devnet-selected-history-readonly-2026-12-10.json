@@ -1,0 +1,410 @@
+{
+  "schemaVersion": 1,
+  "curatedOn": "2026-12-11",
+  "scope": "Dated selected Cpo diagnostic aggregates and source feasibility; not native history, quiescence or financial acceptance",
+  "runtimeRevision": "e76e2f78a7b9513ad95ff0f531fa8218a69e98f1",
+  "runtimeImage": "sha256:9609eb0d9a560d8fc55cc0a6f1951c682a1e437994d6450e309489d4556c1cfd",
+  "mint": "Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6",
+  "observedAt": "2026-12-10T17:02:36.589Z",
+  "outcome": {
+    "diagnosticCompleted": true,
+    "physicalAppDbBeforeAfterMatch": true,
+    "helperCommand": "EXIT_0_COMPLETE_JSON",
+    "appChildUid": 1000,
+    "appChildGid": 1000,
+    "rpcCalls": 0,
+    "signatures": 0,
+    "applicationWrites": 0,
+    "crossStoreAtomic": false,
+    "serializedFileProof": false,
+    "nativeProof": false,
+    "nativeQuiescence": false,
+    "financialAdmission": false,
+    "newFundingAuthority": false,
+    "allFlowsVerified": false,
+    "nativeAdmission": false,
+    "quiescenceProof": false
+  },
+  "earlierAttempt": {
+    "observedAt": "2026-12-10T16:49:05.166Z",
+    "appChildUid": 0,
+    "phase": "database-configuration",
+    "recordedReason": "UNKNOWN",
+    "stoppedBeforePg": true,
+    "selectedHistoryCaptured": false,
+    "permissionCause": {
+      "observedAt": "2026-12-10T16:52:03.673136Z",
+      "category": "EACCES",
+      "confirmedByMetadataOnlyProbe": true,
+      "privateConfigurationOwnerUid": 1000,
+      "privateConfigurationMode": "0400",
+      "uid1000ReadAccess": true,
+      "credentialContentsReadByProbe": false
+    },
+    "retryAutomatic": false
+  },
+  "pg": {
+    "observedAt": "2026-12-10T17:02:33.689Z",
+    "repeatableRead": true,
+    "readOnly": true,
+    "broadCandidates": 270,
+    "exactInputRows": 214,
+    "historyRows": 212,
+    "projectionHash": "4507afb4aff08a4afd95cc6b6be2be23ee50182a9c27f1b16d5d1fec1441dd1b",
+    "buckets": {
+      "collections": {
+        "rows": 27,
+        "recordedStatus": {
+          "collected": 26,
+          "no-fees": 1
+        },
+        "originalMarkerRows": 27,
+        "signatureShapedRows": 27
+      },
+      "v3Settlements": {
+        "rows": 26,
+        "recordedStatus": {
+          "finalized": 26
+        },
+        "originalMarkerRows": 26,
+        "signatureShapedRows": 26
+      },
+      "v3MintAutomationInitializations": {
+        "rows": 0,
+        "recordedStatus": {},
+        "originalMarkerRows": 0,
+        "signatureShapedRows": 0
+      },
+      "v3BuybackOrders": {
+        "rows": 18,
+        "recordedStatus": {
+          "finalized": 18
+        },
+        "originalMarkerRows": 18,
+        "signatureShapedRows": 18
+      },
+      "v3AgencyExecutions": {
+        "rows": 2,
+        "recordedStatus": {
+          "finalized": 2
+        },
+        "originalMarkerRows": 2,
+        "signatureShapedRows": 2
+      },
+      "v3AgencyPromotions": {
+        "rows": 0,
+        "recordedStatus": {},
+        "originalMarkerRows": 0,
+        "signatureShapedRows": 0
+      },
+      "v3CommunityFunding": {
+        "rows": 26,
+        "recordedStatus": {
+          "finalized": 26
+        },
+        "originalMarkerRows": 26,
+        "signatureShapedRows": 26
+      },
+      "v3CreatorRewardFunding": {
+        "rows": 14,
+        "recordedStatus": {
+          "finalized": 14
+        },
+        "originalMarkerRows": 14,
+        "signatureShapedRows": 14
+      },
+      "v3HolderRewardFunding": {
+        "rows": 26,
+        "recordedStatus": {
+          "finalized": 26
+        },
+        "originalMarkerRows": 26,
+        "signatureShapedRows": 26
+      },
+      "v3CreatorWalletPayout": {
+        "rows": 12,
+        "recordedStatus": {
+          "finalized": 12
+        },
+        "originalMarkerRows": 12,
+        "signatureShapedRows": 12
+      },
+      "v3ReferralPayouts": {
+        "rows": 21,
+        "recordedStatus": {
+          "finalized": 21
+        },
+        "originalMarkerRows": 21,
+        "signatureShapedRows": 21
+      },
+      "v3OperationsPayout": {
+        "rows": 26,
+        "recordedStatus": {
+          "finalized": 26
+        },
+        "originalMarkerRows": 26,
+        "signatureShapedRows": 26
+      },
+      "v3XClaims": {
+        "rows": 14,
+        "recordedStatus": {
+          "paid": 14
+        },
+        "originalMarkerRows": 14,
+        "signatureShapedRows": 14
+      },
+      "tickets": {
+        "rows": 0,
+        "recordedStatus": {},
+        "originalMarkerRows": 0,
+        "signatureShapedRows": 0
+      },
+      "actors": {
+        "rows": 0,
+        "recordedStatus": {},
+        "originalMarkerRows": 0,
+        "signatureShapedRows": 0
+      }
+    },
+    "predicateObservations": {
+      "unsupportedHistoryRows": 113,
+      "unresolvedCollectionLock": 0,
+      "malformedAlert": 0,
+      "nonXCreatorFunding": 14,
+      "unresolvedActors": 0
+    }
+  },
+  "file": {
+    "bytes": 14120881,
+    "sha256": "d6d71c986ea482c2e7937af175d5eea0bbda9fbe925dbda91660f0b5eb0f44d3",
+    "stableFdAndNamedIdentity": true,
+    "serializationLockHeld": false,
+    "projectionHash": "0d3c1b180d9e64eef49ef9bd56ae7d73c38d3e043dca30813bb523f7dcfd1f5d",
+    "buckets": {
+      "programs": {
+        "rows": 1,
+        "recordedStatus": {
+          "other": 1
+        },
+        "originalMarkerRows": 0,
+        "signatureShapedRows": 0
+      },
+      "schedules": {
+        "rows": 1806,
+        "recordedStatus": {
+          "skipped": 1,
+          "paid": 13,
+          "deferred": 1610,
+          "blocked": 180,
+          "indexing": 2
+        },
+        "originalMarkerRows": 13,
+        "signatureShapedRows": 13
+      },
+      "rewardPools": {
+        "rows": 26,
+        "recordedStatus": {
+          "available": 7,
+          "other": 19
+        },
+        "originalMarkerRows": 0,
+        "signatureShapedRows": 0
+      },
+      "obligations": {
+        "rows": 0,
+        "recordedStatus": {},
+        "originalMarkerRows": 0,
+        "signatureShapedRows": 0
+      },
+      "batches": {
+        "rows": 0,
+        "recordedStatus": {},
+        "originalMarkerRows": 0,
+        "signatureShapedRows": 0
+      },
+      "buyOrders": {
+        "rows": 0,
+        "recordedStatus": {},
+        "originalMarkerRows": 0,
+        "signatureShapedRows": 0
+      },
+      "fundingRequests": {
+        "rows": 0,
+        "recordedStatus": {},
+        "originalMarkerRows": 0,
+        "signatureShapedRows": 0
+      },
+      "dailyBonusSnapshots": {
+        "rows": 7,
+        "recordedStatus": {
+          "other": 7
+        },
+        "originalMarkerRows": 7,
+        "signatureShapedRows": 7
+      },
+      "nativeBudgets": {
+        "rows": 0,
+        "recordedStatus": {},
+        "originalMarkerRows": 0,
+        "signatureShapedRows": 0
+      },
+      "communityDrops": {
+        "rows": 1,
+        "recordedStatus": {
+          "other": 1
+        },
+        "originalMarkerRows": 0,
+        "signatureShapedRows": 0
+      },
+      "financialReconciliation": {
+        "rows": 2,
+        "recordedStatus": {
+          "other": 2
+        },
+        "originalMarkerRows": 1,
+        "signatureShapedRows": 1
+      }
+    },
+    "cohorts": {
+      "holder:skipped": {
+        "n": 1,
+        "leaves": 0,
+        "unknownLeaves": 1
+      },
+      "holder:paid": {
+        "n": 11,
+        "leaves": 31,
+        "unknownLeaves": 0
+      },
+      "holder:deferred": {
+        "n": 1610,
+        "leaves": 0,
+        "unknownLeaves": 1610
+      },
+      "holder:blocked": {
+        "n": 180,
+        "leaves": 0,
+        "unknownLeaves": 180
+      },
+      "holder:indexing": {
+        "n": 2,
+        "leaves": 0,
+        "unknownLeaves": 2
+      },
+      "x:paid": {
+        "n": 2,
+        "leaves": 2,
+        "unknownLeaves": 0
+      }
+    },
+    "selectedXRecordedShapes": {
+      "n": 2,
+      "paidLegacy": 2,
+      "paidModern": 0,
+      "otherStatus": 0,
+      "withOriginalMarkers": 2
+    },
+    "predicateObservations": {
+      "scheduleIdentity": 0,
+      "scheduleContainer": 0,
+      "nativeSchedule": 11,
+      "programShape": 0,
+      "otherBucketObligation": 36,
+      "globalMalformedScheduleRows": 0
+    },
+    "unknownSelectedRootContainers": 5
+  },
+  "interpretation": {
+    "unsupportedHistoryRows": {
+      "count": 113,
+      "meaning": "Current A5 lacks admitted native-history coverage for these recorded classes; this does not mean 113 bad transactions or 113 unpaid debts.",
+      "classes": {
+        "agencyExecutions": 2,
+        "communityFunding": 26,
+        "holderFunding": 26,
+        "creatorWalletPayout": 12,
+        "referralPayouts": 21,
+        "operationsPayout": 26
+      }
+    },
+    "additionalCreatorFundingShapeStop": 14,
+    "selectedVersusGlobalX": "This selected Cpo capture has2 recorded-paid legacy X schedules; the earlier12:34:59 global FILE observation had6 legacy X rows across mints. Neither is native proof.14 PG X claim rows may share payout groups; no join or distinct-signature count is established here.",
+    "historyBound": {
+      "observedRows": 212,
+      "maximumRows": 128,
+      "proofMilliseconds": 30000,
+      "unchanged": true,
+      "admittedGeneralPrevalidatedCodecProven": false,
+      "note": "Signature deduplication does not change the current row-count predicate; no history may be omitted, relabeled or rewritten to fit."
+    },
+    "nativeFileGaps": "11 recorded-paid holder schedules/31 leaves,26 pools,1 communityDrop,7 daily snapshots,2 reconciliation containers and5 unknown selected root containers require exact immutable/native joins or remain unsupported.7 pools are labeled available;19 OTHER is not proof of assigned/spent/zero.",
+    "noFeeCollectionGap": "One of27 collections is labeled no-fees; current collected+settlement history loop has no admitted no-fee branch. The maintained no-fee verifier can recheck its genuine original, never invent a settlement.",
+    "historyOnlyDoesNotPermit": "No NEW selected root-mode X even ARMED, wallet-fee legacy conversion, fresh actor, pending clear, ledger rewrite, late historical bank reconstruction, new source/mint/cohort or funded retry."
+  },
+  "nextGates": [
+    "Source-reviewed history-only native verifier coverage and exact genuine retained input inventory; recorded finalized/paid is never a receipt.",
+    "Root-owned bounded original/provider/account evidence where authentic retained input exists. Missing historical manifest/bank/cohort remains UNKNOWN; no reconstruction.",
+    "212 exceeds the unchanged 128-row admission bound; no proven general checkpoint codec or new-case admission follows this diagnostic.",
+    "Actual remaining liabilities require supported original/cleanup paths and a separately finite reviewed budget/authorization. Existing core caps and the consumed bootstrap lifecycle remain unchanged."
+  ],
+  "unchangedCaseLimits": {
+    "buyLamports": 120000000,
+    "authorityAggregateLamports": 5000000,
+    "keeperAggregateLamports": 5000,
+    "authorityFloorLamports": 3000000000,
+    "leaseSeconds": 285,
+    "signingReserveSeconds": 30,
+    "armSeconds": 9,
+    "unmeasuredAllowanceMilliseconds": 200000,
+    "auxiliaryProtocolAuthorityLamportsProposedUnapproved": 5174850,
+    "saleKeeperLamportsProposedUnapproved": 5000,
+    "refundOffsetsAllowed": false
+  },
+  "syntheticReader": {
+    "correctionReviewed": true,
+    "handlesActualMainPlusTwoIndexingProducerShape": true,
+    "actualPartialArchiveRefused": true,
+    "firstSafeRefusal": "ARCHIVE_ENTRY",
+    "completeArchiveCompatibilityCertified": false,
+    "originalCaseClosedIncomplete": true,
+    "recordedSyntheticPayments": 948,
+    "target": 1000,
+    "usdcStarted": false,
+    "reopened": false,
+    "acceptance": false
+  },
+  "sourceEvidence": [
+    {
+      "path": "tmp/root-current-projection-e76-v3-20261210-result.json",
+      "sha256": "304577e41b84a50f9f5a6d3c759fc606b46f60b2ca676d00bfa3f661dbefbe72"
+    },
+    {
+      "path": "tmp/root-current-projection-e76-20261210-result.json",
+      "sha256": "f114edb009ed594888df590a1b2df486c785e206aeba9e876709875e12aac5e3"
+    },
+    {
+      "path": "tmp/devnet-db-permission-shape-readonly-20261210.json",
+      "sha256": "20e5c4726c1dc95fe4ec069e72fb356776900aebf7ebc3febce30ab355d0a9e4"
+    },
+    {
+      "path": "tmp/qa-native-history-feasibility-20261211/plan.md",
+      "sha256": "01e3c82b2ac75d17d51c3c8ed3bdd78b32840c8444bd7428fad2d0ac96fdc083"
+    },
+    {
+      "path": "tmp/qa-native-history-feasibility-20261211/source-evidence.json",
+      "sha256": "1288c547881495f4fd4e9c3bd8054656774398ce3948ecdea360b2f29dc258e5"
+    },
+    {
+      "path": "tmp/qa-native-history-feasibility-20261211/freeze.json",
+      "sha256": "0f167073496a7708af2318dfd014a498fdb9339f53ed5f37b56e84f0fa7cc812"
+    },
+    {
+      "path": "tmp/root-synthetic1000-reader-v2-actual-negative-20261210.json",
+      "sha256": "c241b8563b92357bc1dc485ba9e6e991ee397573661634cbe9dbf1fd2c28b25b"
+    },
+    {
+      "path": "tmp/synthetic1000-evidence-independent-review-20261210/final-reader-v2-review.md",
+      "sha256": "c20aaf4aee577185b75d6eb49774297ac9fd50a155dd2ca02d59988fbe3a1e2e"
+    }
+  ]
+}

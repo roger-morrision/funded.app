@@ -5,8 +5,8 @@ import {Keypair,PublicKey,Transaction} from '@solana/web3.js';import bs58 from '
 import {buildRewardManifest,SOL_ASSET_MINT} from '../../reward-merkle.js';import {devnetPayoutContext} from '../readiness/devnet-payout-context.mjs';
 import {xWalletContext,xWalletAddresses,inspectXWalletStage} from '../../server/x-wallet-reward-proof.mjs';
 const pair=n=>Keypair.fromSeed(new Uint8Array(32).fill(n)),disc=n=>createHash('sha256').update('account:'+n).digest().subarray(0,8);
-export function xWalletChainFixture({sourceId='source',fundingSignature='synthetic-finalized-funding'}={}){
- const base=devnetPayoutContext(),authority=pair(33),wallet=pair(38),program=base.expected.programId,mint=base.expected.mint;
+export function xWalletChainFixture({sourceId='source',fundingSignature='synthetic-finalized-funding',mint:overrideMint=null}={}){
+ const base=devnetPayoutContext(),authority=pair(33),wallet=pair(38),program=base.expected.programId,mint=overrideMint?new PublicKey(overrideMint):base.expected.mint;
  const id='direct:x:'+sourceId,manifest=buildRewardManifest({cycleId:createHash('sha256').update('funded-direct-cycle-v1:'+id).digest('hex'),asset:'SOL',allocations:[{recipient:String(wallet.publicKey),amount:'200000'}]});
  const plan={id,kind:'x',cluster:'devnet',mint:String(mint),asset:'SOL',sourceId,fundingSignature,cutoffAt:1000,payoutAt:1000,manifest,status:'prepared',payments:{},feePayerMode:'recipient-wallet-v1',xClaim:{wallet:String(wallet.publicKey),userId:'synthetic-X-owner',sourceHash:'b'.repeat(64),fundingFeeProofs:[]}};
  const context=xWalletContext(plan,{programId:String(program),authority:String(authority.publicKey),programDataSha256:base.release.programDataSha256}),a=xWalletAddresses(plan,context),rows=new Map(),balances=new Map([[String(authority.publicKey),4000000000],[String(wallet.publicKey),2000000000]]),receipts=new Map();

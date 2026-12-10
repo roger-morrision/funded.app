@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import{assertQaRewardFileNativeSupported}from'./devnet-qa-reward-file-native-policy-v4.mjs';
 import {Transaction} from '@solana/web3.js';
 import {SOLANA_GENESIS} from '../solana-network.js';
 import {reviewedMainnetManifest} from '../mainnet-program.js';
@@ -42,6 +43,7 @@ export async function executeRewardExpiry({store,plan,connection,programId,curre
   };
   if(prior)return finish(prior);
   if(recoveryOnly)return {expired:false,status:'no-saved-expiry-attempt'};
+  assertQaRewardFileNativeSupported(plan.mint);
   await requireReady(plan);
   const before=await readRewardExpiryContext(options);
   if(!before.record.reserved)return {expired:false,status:'inactive-cycle-without-attributed-expiry',address:before.cycle};

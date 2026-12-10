@@ -1,3 +1,4 @@
+import{createQaSourceV3Boundary}from'../devnet-qa-source-v3-boundary.mjs';
 import { createV3CreatorSettlementRoutes } from './v3-creator-settlement.mjs';
 import { createV3RewardFundingRoutes } from './v3-reward-funding.mjs';
 import { createV3XClaimRoutes } from './v3-x-claims.mjs';
@@ -19,6 +20,7 @@ const retiredV2Path = path => path === '/api/settlements/claims'
 
 // Keep V3 settlement before category funding at the same dispatch position.
 export function createV3Routes(dependencies) {
+  const qaSourceBoundary=createQaSourceV3Boundary(dependencies);dependencies=qaSourceBoundary.dependencies;
   const settlement = createV3CreatorSettlementRoutes(dependencies);
   const rewardFunding = createV3RewardFundingRoutes(dependencies);
   // On-demand creator reward funding for an X claim: the same operator-signed
@@ -52,12 +54,12 @@ export function createV3Routes(dependencies) {
   const buyback = createV3BuybackRoutes(dependencies);
   const tradeWake=createTradeFinancialWakeRoutes(dependencies);
   const pairedClaims=createPairedTokenClaimRoutes(dependencies);
-  return async (req, res, url) => {
+  return qaSourceBoundary.wrap(async (req, res, url) => {
     if (['GET', 'POST'].includes(req.method) && retiredV2Path(url.pathname)) {
       dependencies.respond(res, 410, { error:'The V2 fee route is retired. This action requires a verified V3 launch and payout path.' });
       return true;
     }
     return await tradeWake(req,res,url) || await settlement(req, res, url) || await recipientBatch(req, res, url) || await categoryBatch(req, res, url) || await rewardFunding(req, res, url)
       || await xClaims(req, res, url) || await buyback(req, res, url) || await pairedClaims(req, res, url);
-  };
+  });
 }

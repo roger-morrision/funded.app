@@ -1,3 +1,4 @@
+import{getQaSourceAdmission,qaSourceStore}from'./devnet-qa-source-admission.mjs';
 import {randomUUID} from 'node:crypto';
 import bs58 from 'bs58';
 import {PublicKey,VersionedTransaction} from '@solana/web3.js';
@@ -15,13 +16,14 @@ const pending=row=>({status:'verification-pending',signature:row.signature,key:r
 // The signed bytes and signature are committed before broadcast. An ambiguous
 // outcome can only rebroadcast those same bytes. Replacement requires finalized
 // expiry, an absent transaction, and an absent immutable milestone receipt.
-export async function executeAgencyJournal({store,connection,key,intent,authority,prepare,prove,
+export async function executeAgencyJournal({store:baseStore,connection,key,intent,authority,prepare,prove,
   now=()=>Date.now(),leaseMs=180000,reserveLamports=String(RESERVE),reconcileOnly=false}){
   if(!/^agency:[1-9A-HJ-NP-Za-km-z]{32,44}:[012]:\d{1,10}$/.test(key)
     ||intent?.cluster!=='devnet'||!/^[a-f0-9]{64}$/.test(String(intent.approvedHash))
     ||typeof prepare!=='function'||typeof prove!=='function'||BigInt(reserveLamports)<RESERVE)
     throw new Error('A bounded, approved Devnet agency execution is required.');
   if(await connection.getGenesisHash()!==DEVNET_GENESIS_HASH)throw new Error('Agency execution requires Devnet.');
+  const qaSourceAdmission=getQaSourceAdmission(),store=qaSourceStore(baseStore,qaSourceAdmission,intent.mint);
   const intentHash=allocationAuditHash(intent),token=randomUUID(),at=now();
   const acquired=await store.update(state=>{
     state[BUCKET]||={};const existing=state[BUCKET][key];
@@ -29,6 +31,7 @@ export async function executeAgencyJournal({store,connection,key,intent,authorit
       throw new Error('The immutable agency execution intent changed.');
     if(reconcileOnly&&!existing?.signature)throw new Error('Reconciliation requires an existing signed agency attempt.');
     if(existing?.signature||agencyPreparationWait(existing,at))return{owned:false,row:snapshot(existing)};
+    if(qaSourceAdmission&&intent.mint===qaSourceAdmission.mint)qaSourceAdmission.admit(state,{req:{headers:{}},mint:intent.mint,kind:'agency'});
     const row={...existing,key,intent:snapshot(intent),intentHash,status:'preparing',token,leaseUntil:at+leaseMs,
       createdAt:existing?.createdAt||new Date(at).toISOString()};
     state[BUCKET][key]=row;return{owned:true,row:snapshot(row)};

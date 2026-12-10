@@ -5,6 +5,7 @@ import {TOKEN_2022_PROGRAM_ID,unpackMint,getAccountLen,getExtensionTypes,getAcco
 import {SOLANA_GENESIS} from '../solana-network.js';
 import {readCommittedRewardContext} from './reward-committed-context.mjs';
 import {expiryDigest,expiryObjectHash} from './reward-expiry-attempt.mjs';
+import{assertQaRewardFileNativeSupported}from'./devnet-qa-reward-file-native-policy-v4.mjs';
 import {bitmapIntentHash,bitmapAccountSnapshot,requireBitmapPayoutAttempt} from './reward-bitmap-attempt.mjs';
 import {finalizedBitmapPayoutAttempt} from './reward-bitmap-proof.mjs';
 import {bitmapPaid} from './reward-rent.mjs';
@@ -61,6 +62,7 @@ export async function executeBitmapPayoutBatch({store,plan,leaves,submit,recover
    catch(error){for(const leaf of attempt.leaves)results.set(leaf.recipient,{error});}}
   return leaves.map(leaf=>({leaf,...(results.get(leaf.recipient)?.error?{error:results.get(leaf.recipient).error}:results.has(leaf.recipient)
    ?{result:results.get(leaf.recipient)}:{error:Error('Reconcile the original bitmap group before preparing another batch.')} )}));}
+ assertQaRewardFileNativeSupported(plan.mint);
  assert(typeof submit==='function','Fresh bitmap submission is unavailable.');
  const owner=randomUUID(),leaseMs=180000;
  const owns=r=>{const lease=r.bitmapPreparation;assert(plain(lease)&&lease.owner===owner&&lease.intentHash===intent

@@ -1,3 +1,5 @@
+import{getQaSourceActorFacade,requireQaSourceActorFacade}from'./devnet-qa-source-actors-v4.mjs';
+import{reconcileQaExistingAutomation}from'./devnet-qa-direct-actor-gate-v4.mjs';
 import {PublicKey,Transaction} from '@solana/web3.js';
 import bs58 from 'bs58';
 import {buildInitializeMintAutomationV3,verifyMintAutomationV3} from '../mint-automation-v3.js';
@@ -14,7 +16,8 @@ export async function boundedClaimWork(work,timeoutMs){
 // Account initialization has its own durable signature. It can never be
 // mistaken for a payout receipt or replaced while the outcome is ambiguous.
 export async function ensureJournaledClaimAutomation({store,connection,authority,input,read,run,authorize,
- submit=submitCreatorSettlement,retryState=creatorSettlementRetryState,submissionTimeoutMs=8000}){
+ submit=submitCreatorSettlement,retryState=creatorSettlementRetryState,submissionTimeoutMs=8000,qaSourceActors=getQaSourceActorFacade()}){
+ if(qaSourceActors){requireQaSourceActorFacade(qaSourceActors);if(String(input.mint)===qaSourceActors.mint)return reconcileQaExistingAutomation({facade:qaSourceActors,input,authority,read});}
  const built=buildInitializeMintAutomationV3({...input,authority:authority.publicKey});
  const intent={cluster:'devnet',programId:String(new PublicKey(input.programId)),mint:String(new PublicKey(input.mint)),
   authority:String(authority.publicKey),creator:String(new PublicKey(input.creator)),policy:String(new PublicKey(input.policy)),

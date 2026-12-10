@@ -2220,6 +2220,212 @@
         "a rejected later X approval retains verified spent fees and the pending summary never invents gross or positive net",
         "pending fee metadata from another wallet or malformed decimals never become spent user fees"
       ]
+    },
+    {
+      "path": "tests/security/devnet-qa-actor-facade-v4.test.mjs",
+      "requiredTests": [
+        "V4 actor facade stays default-off before root files or database and rejects fake factory labels"
+      ]
+    },
+    {
+      "path": "tests/security/devnet-qa-automation-v4.test.mjs",
+      "requiredTests": [
+        "automation quiescence uses exact existing signed original immutable account and gross native rent/fee proof without signs or transport",
+        "automation proof snapshots original and trusted deployment before its first awaited network observation",
+        "automation missing provenance wrong account program interval failed receipt unsafe context and cap/floor violations refuse"
+      ]
+    },
+    {
+      "path": "tests/security/devnet-qa-case-barrier-v4.test.mjs",
+      "requiredTests": [
+        "legacy finite release entry cannot silently clear an issued source signer or unknown FILE reservation",
+        "reserving closing quarantined and expired-unresolved cases block buffered collection without private-owner impersonation",
+        "late release of a closed case cannot quarantine it or alter a newer case"
+      ]
+    },
+    {
+      "path": "tests/security/devnet-qa-original-witness-v4.test.mjs",
+      "requiredTests": [
+        "QA archived-original witness cannot be supplied by a boolean callback copied token or a standalone parentless process"
+      ]
+    },
+    {
+      "path": "tests/security/devnet-qa-physical-v4.test.mjs",
+      "requiredTests": [
+        "source physical bridge rejects caller brands callbacks copied connections and standalone probe construction without any packet"
+      ]
+    },
+    {
+      "path": "tests/security/devnet-qa-settlement-original-v4.test.mjs",
+      "requiredTests": [
+        "selected settlement submission sends the already archived original without any second authority signing call"
+      ]
+    },
+    {
+      "path": "tests/security/devnet-qa-source-history-v4.test.mjs",
+      "requiredTests": [
+        "history proof rejects unsupported selected actors and unknown original states before a native observation can be treated as clearance",
+        "history keeps an empty original set distinct from verified historical financial rows"
+      ]
+    },
+    {
+      "path": "tests/security/qa-source-alert-presence-v5.test.mjs",
+      "requiredTests": [
+        "present null collection alert is malformed metadata, never absent in either source predicate",
+        "present false collection alert is malformed metadata, never absent in either source predicate",
+        "present zero collection alert is malformed metadata, never absent in either source predicate",
+        "present empty-string collection alert is malformed metadata, never absent in either source predicate",
+        "present undefined collection alert is malformed metadata, never absent in either source predicate",
+        "present array collection alert is malformed metadata, never absent in either source predicate",
+        "genuinely missing alert keeps legacy null snapshot; present unknown object remains distinguishable and refuses history",
+        "legitimate recognized lock snapshots preserve exact fields and missing alerts remain allowed by history"
+      ]
+    },
+    {
+      "path": "tests/security/qa-source-inert-v5.test.mjs",
+      "requiredTests": [
+        "inert metadata readiness uses no application imports and an out-of-phase activation fails before any context",
+        "fixed parent prestarts four real distinct children before inventory and closes only its owned children",
+        "invalid role and malformed binding never load application or accept caller proof objects",
+        "missing actual root control refuses a well-formed bind with zero application imports",
+        "bootstrap static dependency closure is builtins-only and cannot rewrite argv or accept dynamic module paths",
+        "same-process genuine reader binds once without SDK/application, then rejects duplicate activation lifecycle",
+        "original absolute case expiry after guard binding refuses before dynamic application imports"
+      ]
+    },
+    {
+      "path": "tests/reward-file-identity-projection.test.mjs",
+      "requiredTests": [
+        "only an unmodified actual FILE repository can expose its private identity",
+        "selected projection retains nested signed originals but ignores a separate unrelated-mint row",
+        "new selected financial data in an unknown bucket cannot disappear from readonly-delta detection",
+        "selected schedule key mismatch and corrupt containers fail before a quiescence observation can be built",
+        "selected identities used as nested keys and unattributed future originals cannot evade the selected projection"
+      ]
+    },
+    {
+      "path": "tests/reward-file-native-stop.test.mjs",
+      "requiredTests": [
+        "unsupported selected native payout stops before prepare or signing, while original-only absence stays an explicit unproved result",
+        "unsupported selected expiry stops before readiness or transaction preparation without replacing a missing original",
+        "unsupported selected cleanup stops before app-funded readiness or any new cleanup original",
+        "unsupported selected bitmap work stops before creating a preparation lease or invoking submit",
+        "unsupported selected native SOL and token funding stop before any readiness RPC or key access",
+        "default-off and an unselected mint preserve the native preparation boundary without granting selected work from public labels"
+      ]
+    },
+    {
+      "path": "tests/reward-file-factory-policy.test.mjs",
+      "requiredTests": [
+        "default-off synchronous factory returns the actual repository without reading invalid PG or manifest configuration",
+        "enabled constructor rejects missing exact root metadata before creating any FILE state"
+      ]
+    },
+    {
+      "path": "tests/reward-file-archive-capacity.test.mjs",
+      "requiredTests": [
+        "pre-sign archive slots share the original 64-entry queue bound and remain durable through graceful drain"
+      ]
+    },
+    {
+      "path": "tests/qa-root-control.test.mjs",
+      "requiredTests": [
+        "default OFF returns null with zero new filesystem/proc IO",
+        "standby is selected-deny and the same private handle later binds one actual root-file tuple",
+        "closing and deletion revoke new work without losing the bound retention tuple or allowing rearm",
+        "current control after an awaited gate refuses before any signer or physical send",
+        "unsafe root file owner fails closed before permission",
+        "extra hardlink fails closed before permission",
+        "symlink control fails closed before permission",
+        "unsafe writable parent fails closed before permission",
+        "writable directory mount fails closed before permission",
+        "file-only mount fails closed before permission",
+        "extra child overmount fails closed before permission",
+        "changed reviewed source bytes fails closed before permission",
+        "missing required source hash fails closed before permission",
+        "unreviewed optional source path fails closed before permission",
+        "wrong actual boot member fails closed before permission",
+        "raw duplicate-key control fails closed before permission",
+        "unknown force override fails closed before permission",
+        "a real file mutation during FD read is retained as refusal, never accepted by its prior hash",
+        "same-process env aliases cannot create a second handle or disable a bound configured feature",
+        "valid phase advance cannot replace a non-app writer process in the immutable bound inventory",
+        "root-file mode cannot manufacture or inherit a per-case legacy environment hash pin"
+      ]
+    },
+    {
+      "path": "tests/qa-root-roles.test.mjs",
+      "requiredTests": [
+        "exact prestarted qa-source-metadata may share only the app container with its own attested process identity",
+        "exact prestarted qa-buyback-parent may share only the app container with its own attested process identity",
+        "exact prestarted qa-buyback-crash may share only the app container with its own attested process identity",
+        "exact prestarted qa-buyback-timeout may share only the app container with its own attested process identity",
+        "exact prestarted qa-buyback-recovery may share only the app container with its own attested process identity",
+        "exact prestarted qa-buyback-duplicate may share only the app container with its own attested process identity",
+        "a subset of the fixed inert roles is refused without a process shortcut",
+        "an arbitrary QA role is refused without a process shortcut",
+        "wrong fixed argv hash is refused without a process shortcut",
+        "same-container label with different PID namespace is refused without a process shortcut",
+        "inert role in a different container is refused without a process shortcut",
+        "duplicate actual process tuple under two role labels is refused without a process shortcut",
+        "ordinary writer sharing app container is refused without a process shortcut"
+      ]
+    },
+    {
+      "path": "tests/qa-root-file-standby.test.mjs",
+      "requiredTests": [
+        "enabled standby preserves actual FILE objects and unrelated writes, denies selected deltas, and cannot bootstrap missing history"
+      ]
+    },
+    {
+      "path": "tests/qa-root-native-policy.test.mjs",
+      "requiredTests": [
+        "root standby denies selected native preparation while unrelated mint remains outside the selected policy"
+      ]
+    },
+    {
+      "path": "tests/qa-root-typed-entry.test.mjs",
+      "requiredTests": [
+        "a revoked selected typed-X entry stops before fresh vault/reserve/cycle preparation or instructions"
+      ]
+    },
+    {
+      "path": "tests/qa-root-typed-default.test.mjs",
+      "requiredTests": [
+        "feature OFF preserves the normal selected typed-X SDK journey and exact original paid restart"
+      ]
+    },
+    {
+      "path": "tests/qa-x-native-intent.test.mjs",
+      "requiredTests": [
+        "native X actor intent is deterministic per actual context and phase, module branded, with no network or signing capability",
+        "native signing intent binds actual wallet-approved message and request without changing the per-wire actor key",
+        "wrong phase context approval wallet signature and changed native instructions cannot create an actor signing intent",
+        "transport intent seals only the same complete two-signature original and cannot substitute its message or wire",
+        "unbranded original and quiescence proof labels can never clear actor or case reservations",
+        "actual unfunded automation vault and funding templates each produce distinct native wallet signing intents"
+      ]
+    },
+    {
+      "path": "tests/qa-x-native-bank.test.mjs",
+      "requiredTests": [
+        "synthetic native bank uses real loader and policy/withdrawal codecs for all three exact prefund originals",
+        "synthetic two-member batch has one shared native funding original for the exact summed amount"
+      ]
+    },
+    {
+      "path": "tests/qa-x-transport-interface.test.mjs",
+      "requiredTests": [
+        "default-off funded metadata publication preserves the exact original transaction callback identity",
+        "unselected mint never loads configured QA manifest database or credentials even while feature flag is enabled",
+        "selected mint rejects a caller facade label before any storage mutation native read signature or send"
+      ]
+    },
+    {
+      "path": "tests/qa-x-preparation-control.test.mjs",
+      "requiredTests": [
+        "selected X retention constructor refuses missing static root control before any storage RPC signing or wallet approval"
+      ]
     }
   ]
 }

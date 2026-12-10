@@ -1,5 +1,6 @@
 import { PublicKey, Transaction, TransactionInstruction } from '@solana/web3.js';
 import { createHash } from 'node:crypto';
+import{assertQaRewardFileNativeSupported}from'./devnet-qa-reward-file-native-policy-v4.mjs';
 export const rewardDiscriminator = (space,name) => createHash('sha256').update(`${space}:${name}`).digest().subarray(0,8);
 export const MAX_BITMAP_LEAVES = 65536;
 
@@ -19,6 +20,7 @@ export const bitmapPaid=(bitmap,index)=>Number.isSafeInteger(index)&&index>=0&&i
 export function rewardReceiptCleanup({cluster,connection,program,authority,legacyRouter,addresses,parseCycle,requireReady,send,verifyArchive}) {
   return async plan=>{
     if(cluster!=='devnet')throw new Error('Reward receipt cleanup is Devnet only.');
+    assertQaRewardFileNativeSupported(plan.mint);
     await requireReady(plan);
     const {vault,cycle}=addresses(plan);
     const info=await connection.getAccountInfo(cycle,'finalized'),saved=parseCycle(info);

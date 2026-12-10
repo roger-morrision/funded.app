@@ -1,3 +1,5 @@
+import{getQaSourceAdmission,requireQaSourceRoleBeforePreparation}from'./devnet-qa-source-admission.mjs';
+import{QA_SOURCE_MINT}from'./devnet-qa-source-fence.mjs';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import bs58 from 'bs58';
@@ -115,10 +117,11 @@ export function createFeeRouterService({
     const proof = await reconcileFinalizedSolPayout({ connection, payer, recipient, lamports, signature });
     return { ...proof, amountSol: Number(amountSol), cluster: solanaCluster };
   }
-  async function collectPumpCreatorFees({ requestedMint, onSigned }) {
+  async function collectPumpCreatorFees({ requestedMint, onSigned, beforeSign, beforeSend }) {
     const mintKey = new PublicKey(String(requestedMint || ''));
     const qa=qaAncillaryBudget(await store.read(),String(mintKey));
     let keeper = qa?{publicKey:new PublicKey(qa.configuration.keeper)}:keeperKeypair();
+    if(String(mintKey)===QA_SOURCE_MINT)requireQaSourceRoleBeforePreparation(getQaSourceAdmission({env}),{mint:String(mintKey),kind:'collection',payer:keeper?String(keeper.publicKey):null});
     if (!keeper || (env.SOLANA_KEEPER_CONFIGURED !== 'true' && !devnetTestMode))
       throw new Error('Keeper configuration is required.');
     const connection = new Connection(solanaRpcUrl, 'confirmed');
@@ -172,7 +175,7 @@ export function createFeeRouterService({
     transaction.lastValidBlockHeight = latest.lastValidBlockHeight;
     let reservation=null;
     if(qa){assertQaAncillaryScope(qa.configuration,{cluster:solanaCluster,mint:String(mintKey),authority:String(v3Authority.publicKey),keeper:String(keeper.publicKey),programId:v3ProgramId,approvedHash:env.FUNDED_V3_PROGRAM_DATA_SHA256});const maximumDebitLamports=await quoteQaAncillaryMaximum({connection,transaction,configuration:qa.configuration,kind:'collection',maximumRentLamports:'0'});reservation=await reserveQaAncillaryAttempt({store,mint:String(mintKey),kind:'collection',transaction,maximumDebitLamports});if(!reservation)throw Error('Enrolled QA ancillary fence disappeared before collection.');await assertQaAncillaryHeld({store,mint:String(mintKey),attemptId:reservation.attemptId,transaction});keeper=keeperKeypair();if(!keeper||String(keeper.publicKey)!==qa.configuration.keeper)throw Error('QA collection keeper differs from enrollment.');}
-    const signature = await sendAndConfirmTransaction(connection, transaction, [keeper], {onSigned:async signed=>{if(qa)await bindQaAncillarySigned({store,mint:String(mintKey),attemptId:reservation.attemptId,transaction});await onSigned({
+    const signature = await sendAndConfirmTransaction(connection, transaction, [keeper], {beforeSign,beforeSend,onSigned:async signed=>{if(qa)await bindQaAncillarySigned({store,mint:String(mintKey),attemptId:reservation.attemptId,transaction});await onSigned({
       ...signed,requestedMint:mintKey.toBase58(),mint:mintKey.toBase58(),scope:'per-mint-v3',
       router:router.address.toBase58(),programId:v3ProgramId,beforeLamports,cluster:solanaCluster,
       status:'verification-pending',attribution:'unverified',onchainVerified:false,

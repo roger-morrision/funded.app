@@ -1,0 +1,180 @@
+{
+  "version": 1,
+  "scope": "explicit local native/maintained-host test selection; descriptive only",
+  "applicationSecurityInventory": {
+    "path": "config/security-tests.json",
+    "nativePgSuitesIncluded": false,
+    "maintainedHostSuitesIncluded": false,
+    "silentNativeSkips": false
+  },
+  "native": {
+    "platform": "Linux",
+    "runtime": "Node24 with reviewed installed dependencies",
+    "files": [
+      "tests/native-linux/devnet-qa-collection-boundary-v4.test.mjs",
+      "tests/native-linux/devnet-qa-composite-v4.test.mjs",
+      "tests/native-linux/devnet-qa-direct-actors-v4.test.mjs",
+      "tests/native-linux/devnet-qa-physical-child-v4.test.mjs",
+      "tests/native-linux/devnet-qa-source-actors-v4.test.mjs",
+      "tests/native-linux/devnet-qa-source-admission-v4.test.mjs",
+      "tests/native-linux/devnet-qa-source-contract-v4.test.mjs",
+      "tests/native-linux/qa-source-alert-postgres-v5.test.mjs",
+      "tests/native-linux/qa-source-configured-root-v5.test.mjs",
+      "tests/native-linux/qa-source-metadata-session-v5.test.mjs",
+      "tests/native-linux/qa-source-root-no-active-v5.test.mjs",
+      "tests/native-linux/reward-file-quiescence-v4.test.mjs",
+      "tests/native-linux/qa-root-file-deferred.test.mjs",
+      "tests/native-linux/qa-root-file-configured.test.mjs",
+      "tests/native-linux/qa-x-original-postgres.test.mjs",
+      "tests/native-linux/qa-x-control-approval-postgres.test.mjs",
+      "tests/native-linux/qa-x-control-draft-postgres.test.mjs",
+      "tests/native-linux/qa-x-control-retention-postgres.test.mjs"
+    ],
+    "nodeArgv": [
+      "node",
+      "--test",
+      "--test-concurrency=1",
+      "tests/native-linux/devnet-qa-collection-boundary-v4.test.mjs",
+      "tests/native-linux/devnet-qa-composite-v4.test.mjs",
+      "tests/native-linux/devnet-qa-direct-actors-v4.test.mjs",
+      "tests/native-linux/devnet-qa-physical-child-v4.test.mjs",
+      "tests/native-linux/devnet-qa-source-actors-v4.test.mjs",
+      "tests/native-linux/devnet-qa-source-admission-v4.test.mjs",
+      "tests/native-linux/devnet-qa-source-contract-v4.test.mjs",
+      "tests/native-linux/qa-source-alert-postgres-v5.test.mjs",
+      "tests/native-linux/qa-source-configured-root-v5.test.mjs",
+      "tests/native-linux/qa-source-metadata-session-v5.test.mjs",
+      "tests/native-linux/qa-source-root-no-active-v5.test.mjs",
+      "tests/native-linux/reward-file-quiescence-v4.test.mjs",
+      "tests/native-linux/qa-root-file-deferred.test.mjs",
+      "tests/native-linux/qa-root-file-configured.test.mjs",
+      "tests/native-linux/qa-x-original-postgres.test.mjs",
+      "tests/native-linux/qa-x-control-approval-postgres.test.mjs",
+      "tests/native-linux/qa-x-control-draft-postgres.test.mjs",
+      "tests/native-linux/qa-x-control-retention-postgres.test.mjs"
+    ],
+    "expectedDistinctCases": 51,
+    "expectedSkippedCases": 0,
+    "requiredGuards": {
+      "QA_SOURCE_TEST_DB_GO": "disposable-network-none-unix",
+      "QA_REWARD_FILE_TEST_GO": "disposable-network-none-unix"
+    },
+    "databaseGroups": [
+      {
+        "database": "funded_qa_source_v4_test",
+        "files": [
+          "tests/native-linux/devnet-qa-collection-boundary-v4.test.mjs",
+          "tests/native-linux/devnet-qa-composite-v4.test.mjs",
+          "tests/native-linux/devnet-qa-direct-actors-v4.test.mjs",
+          "tests/native-linux/devnet-qa-source-actors-v4.test.mjs",
+          "tests/native-linux/devnet-qa-source-admission-v4.test.mjs",
+          "tests/native-linux/devnet-qa-source-contract-v4.test.mjs",
+          "tests/native-linux/qa-source-alert-postgres-v5.test.mjs",
+          "tests/native-linux/qa-source-configured-root-v5.test.mjs",
+          "tests/native-linux/qa-source-metadata-session-v5.test.mjs",
+          "tests/native-linux/qa-source-root-no-active-v5.test.mjs"
+        ],
+        "nodeArgv": [
+          "node",
+          "--test",
+          "--test-concurrency=1",
+          "tests/native-linux/devnet-qa-collection-boundary-v4.test.mjs",
+          "tests/native-linux/devnet-qa-composite-v4.test.mjs",
+          "tests/native-linux/devnet-qa-direct-actors-v4.test.mjs",
+          "tests/native-linux/devnet-qa-source-actors-v4.test.mjs",
+          "tests/native-linux/devnet-qa-source-admission-v4.test.mjs",
+          "tests/native-linux/devnet-qa-source-contract-v4.test.mjs",
+          "tests/native-linux/qa-source-alert-postgres-v5.test.mjs",
+          "tests/native-linux/qa-source-configured-root-v5.test.mjs",
+          "tests/native-linux/qa-source-metadata-session-v5.test.mjs",
+          "tests/native-linux/qa-source-root-no-active-v5.test.mjs"
+        ],
+        "requiredGuards": {
+          "QA_SOURCE_TEST_DB_GO": "disposable-network-none-unix"
+        }
+      },
+      {
+        "database": "funded_qa_bridge_v4_test",
+        "files": [
+          "tests/native-linux/devnet-qa-physical-child-v4.test.mjs"
+        ],
+        "nodeArgv": [
+          "node",
+          "--test",
+          "--test-concurrency=1",
+          "tests/native-linux/devnet-qa-physical-child-v4.test.mjs"
+        ],
+        "requiredGuards": {
+          "QA_SOURCE_TEST_DB_GO": "disposable-network-none-unix"
+        }
+      },
+      {
+        "database": "funded_qa_reward_file_test",
+        "files": [
+          "tests/native-linux/reward-file-quiescence-v4.test.mjs",
+          "tests/native-linux/qa-root-file-deferred.test.mjs",
+          "tests/native-linux/qa-root-file-configured.test.mjs"
+        ],
+        "nodeArgv": [
+          "node",
+          "--test",
+          "--test-concurrency=1",
+          "tests/native-linux/reward-file-quiescence-v4.test.mjs",
+          "tests/native-linux/qa-root-file-deferred.test.mjs",
+          "tests/native-linux/qa-root-file-configured.test.mjs"
+        ],
+        "requiredGuards": {
+          "QA_REWARD_FILE_TEST_GO": "disposable-network-none-unix"
+        }
+      },
+      {
+        "database": "funded_qa_x_test",
+        "files": [
+          "tests/native-linux/qa-x-original-postgres.test.mjs",
+          "tests/native-linux/qa-x-control-approval-postgres.test.mjs",
+          "tests/native-linux/qa-x-control-draft-postgres.test.mjs",
+          "tests/native-linux/qa-x-control-retention-postgres.test.mjs"
+        ],
+        "nodeArgv": [
+          "node",
+          "--test",
+          "--test-concurrency=1",
+          "tests/native-linux/qa-x-original-postgres.test.mjs",
+          "tests/native-linux/qa-x-control-approval-postgres.test.mjs",
+          "tests/native-linux/qa-x-control-draft-postgres.test.mjs",
+          "tests/native-linux/qa-x-control-retention-postgres.test.mjs"
+        ],
+        "requiredGuards": {
+          "QA_SOURCE_TEST_DB_GO": "disposable-network-none-unix"
+        }
+      }
+    ],
+    "prerequisites": [
+      "Explicit root approval for existing disposable owned-PG/FILE test databases only; never a deployed or production database.",
+      "Linux network-none test environment with the maintained local Unix-socket fixture, exact reviewed source/runtime/dependencies and isolated test files.",
+      "Verify each exact disposable database identity before fixture setup; run serially and retain complete pass/fail/skip output.",
+      "Provide the reviewed public ancestor fixtures through the three documented environment variables; do not load private runtime dotenv or wallet-key files.",
+      "Do not enable old-baseline comparison flags or silently skip native suites."
+    ],
+    "publicFixtureInputs": [
+      "FUNDED_OFFLINE_USDC_SELL_CAPTURE",
+      "FUNDED_OFFLINE_PRODUCTION_ELF",
+      "FUNDED_OFFLINE_REVIEW_ELF"
+    ],
+    "qualification": "Local genuine owned-PG/FILE state plus synthetic bank/physical models only; not live chain, accepted-send crash, economic or financial admission."
+  },
+  "maintainedHost": {
+    "recipe": "scripts/devnet-qa/offline-test-recipe-v5.json",
+    "sha256": "98c673d12795d13c6f0f1cfbd7640603d4362011bb8977c1b607e7b576fb0042",
+    "applicationInventory": false,
+    "runtimes": {
+      "node": "24",
+      "python": "3.12; supply the actual absolute executable per the maintained host recipe, not a WindowsApps stub"
+    },
+    "qualification": "Separate maintained offline host-tool suite; never duplicated into application security inventory."
+  },
+  "automaticExecution": false,
+  "financialAdmission": false,
+  "acceptedSendCrashAcceptance": false,
+  "mainnetRuntimeAction": false
+}
