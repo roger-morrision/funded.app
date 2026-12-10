@@ -1872,6 +1872,119 @@
         "permanent authorization failures remain unavailable without retry",
         "actual HTML proxy failures retain status for recovery while malformed success and submissions fail closed"
       ]
+    },
+    {
+      "path": "tests/security/mainnet-buyback-price-runtime.test.mjs",
+      "requiredTests": [
+        "Mainnet buyback public admission requires committed exact distinct policy source roles limits and operational digest",
+        "Mainnet price bootstrap rejects invalid admission before RPC credential references or custody",
+        "Mainnet price journal requires exact provisioned restore witness and rejects missing or coherent older copies",
+        "actual canonical Mainnet review signs only after durable original reservation and saves exact signature before acknowledgement",
+        "network-aware activation requires committed Mainnet review before RPC and preserves default Devnet behavior",
+        "real instruction review rejects wrong amounts order program and existing signatures before custody",
+        "restart keeps exact signed original and refuses coherent rollback against the retained latest witness digest",
+        "unknown signed original retains its hold until genuine finalized expiry and absent receipt without another signature",
+        "unsigned reservation after custody failure is preserved and can expire only through the same proof path",
+        "reconciliation archives exact fully signed original before awaiting unknown finality and never replaces bytes",
+        "post-sign expiry archives the actual original signature and refuses acknowledgement without allowing replacement",
+        "close waits for an admitted in-flight operation before releasing its journal ownership",
+        "exact finalized cryptographic original reconciles native debit and immutable receipt while corrupt proof retains the hold",
+        "actual private loopback service authenticates and serializes requests with one durable signature and no implicit listener",
+        "changed genesis program bytes or independent signer activation never reaches custody",
+        "journal accounting keeps unresolved native debit charged beyond the rolling-day cutoff",
+        "runtime code revision and reviewed graph image binding are distinct from the unchanged contract artifact revision",
+        "paused reconcile-only boot preserves original identity and resolves exposure with zero custody while signing boot refuses",
+        "finalized failure stays a finalized failure when expiry and receipt absence resolve only price exposure",
+        "reviewed runtime graph uses platform-independent binary path ordering rather than host locale",
+        "own-coin observation valid at review expires after awaited durable reservation before any custody signature",
+        "runtime-only external review can never replace or admit the actual unreviewed committed economic release",
+        "public command default and check never read private references and start requires a separate exact GO"
+      ]
+    },
+    {
+      "path": "tests/security/mainnet-signing-readiness.test.mjs",
+      "requiredTests": [
+        "public signing preparation verifies complete fabricated Mainnet program bytes and roles without claiming execution support",
+        "public signing preparation rejects incomplete release before RPC and unknown changed bytes or roles fail closed",
+        "mirrored launch reader exposes signing prerequisites while activation flags still grant neither launch nor signer",
+        "conversion readiness reuses the existing real public validator without reading files or admitting a runtime",
+        "actual launch and signer boot guards still refuse Mainnet before wallet keys credentials or RPC"
+      ]
+    },
+    {
+      "path": "tests/mainnet-snapshot-approval-offline.test.mjs",
+      "requiredTests": [
+        "offline approval verifies original raw archive and complete cohort then imports one detached signature on the exact reviewed message",
+        "changed archive record cohort instruction and review hash fail before unsigned preparation",
+        "fresh lifetime exact message and cold signature cannot be substituted refreshed or replayed as another approval",
+        "selected default cold signer and guardian policy remain the owner chosen identities without any key or transport loading",
+        "detached import binds the entire reviewed request including original lifetime metadata",
+        "CLI refuses Windows secret paths before any public-artifact filesystem lookup",
+        "unadmitted default refuses and ELF hash cannot replace the full deployed ProgramData hash"
+      ]
+    },
+    {
+      "path": "tests/readiness/community-indexed-fragments.test.mjs",
+      "requiredTests": [
+        "complete2720 cohort continues past misleading total/short-page until EMPTY and qualifies28 reordered same-slot fragments",
+        "a short page followed by another positive page cannot terminate a legacy-size census",
+        "fragment errors cannot qualify a mixed, incomplete, duplicated or forged bank",
+        "duplicate addresses across distinct pages refuse instead of silently deduplicating",
+        "10000 accounts require an eleventh EMPTY page; overflow and absent EMPTY fail closed"
+      ]
+    },
+    {
+      "path": "tests/readiness/community-fragmented-archive.test.mjs",
+      "requiredTests": [
+        "a complete raw fragmented bank verifies real signed migration/replay and legacy v1 remains valid",
+        "recomputed fragment hashes cannot hide wrong slot/mint/header/layout/coverage/index provenance or base",
+        "a failed fragmented proof cannot publish a content-addressed positive archive",
+        "actual indexed capture publishes fragmented bank then restarts offline without any recapture"
+      ]
+    },
+    {
+      "path": "tests/community-capture-hooks.test.mjs",
+      "requiredTests": [
+        "earliest original raw bank is handed off before delayed migration and replay",
+        "partial original block handoffs survive later replay failure but never publish evidence",
+        "durability callback rejection cannot be ignored or publish positive evidence",
+        "default capture results remain identical and partial forensic data cannot bypass pool qualification",
+        "a block persistence rejection drains every already-started original read before rejecting",
+        "invalid forensic hook types start no network work"
+      ]
+    },
+    {
+      "path": "tests/community-capture-error-graph.test.mjs",
+      "requiredTests": [
+        "nested original AggregateError cause and capture phase survive",
+        "URLs credentials long encoded values and raw key arrays never enter error report",
+        "cycles wide/deep graphs and very long messages remain bounded without dropping root phase",
+        "data-only inspection does not invoke getters or serialize attached RPC/header objects"
+      ]
+    },
+    {
+      "path": "tests/community-capture-forensic-inputs.test.mjs",
+      "requiredTests": [
+        "raw base handoff is durable and visibly forensic only before it resolves",
+        "every original block is immutable; repeated base or block cannot overwrite first bytes",
+        "progress and sanitized failure survive without a positive archive or retry action",
+        "method fallback reasons are sanitized before durable progress instead of being silently discarded"
+      ]
+    },
+    {
+      "path": "tests/community-capture-forensic-observer.test.mjs",
+      "requiredTests": [
+        "actual observer retains original bank/block/error before aggregate failure and never releases or publishes a pair"
+      ]
+    },
+    {
+      "path": "tests/readiness/community-fragment-diagnostics.test.mjs",
+      "requiredTests": [
+        "mixed-slot original response and exact IDs/slots become immutable forensic progress before refusal",
+        "observer receives a clone and cannot repair mixed slots or mutate the original response",
+        "default reader without a forensic hook retains exactly the same refusal and request count",
+        "tagged observer failure stops actual capture before fallback or positive evidence publication"
+      ]
     }
   ]
 }

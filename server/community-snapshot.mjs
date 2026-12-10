@@ -4,7 +4,7 @@ import { PublicKey } from '@solana/web3.js';
 import { NATIVE_MINT, TOKEN_2022_PROGRAM_ID, TOKEN_PROGRAM_ID } from '@solana/spl-token';
 import { PUMP_PROGRAM_ID } from '@pump-fun/pump-sdk';
 import { PUMP_AMM_PROGRAM_ID, canonicalPumpPoolPda } from '@pump-fun/pump-swap-sdk';
-import {readIndexedCommunityBase} from './community-indexed-base.mjs';
+import {readIndexedCommunityBase,CommunityFragmentObserverError} from './community-indexed-base.mjs';
 import {communityBankEvidence} from './community-bank-evidence.mjs';
 
 const TOKEN_ACCOUNT_MIN_SIZE = 165;
@@ -153,13 +153,15 @@ function verifiedBurnedSupply(transaction, mint) {
   }, 0n);
 }
 
-async function completeFinalizedBase(connection, mintKey,retainEvidence=false) {
+async function completeFinalizedBase(connection, mintKey,retainEvidence=false,onProgress) {
   const mintAddress = mintKey.toBase58();
   try {
-    const indexed=await readIndexedCommunityBase({connection,mintKey,retainEvidence});
+    const indexed=await readIndexedCommunityBase({connection,mintKey,retainEvidence,onProgress});
     if(indexed)return indexed;
   } catch(error) {
+    if(error instanceof CommunityFragmentObserverError)throw error;
     if(/mint authority/.test(String(error?.message||error)))throw error;
+    if(onProgress)await onProgress({phase:'indexed-base-fallback',error});
     // Standard RPCs can lack this index. The existing atomic paths below
     // remain available; every successful path still proves full supply.
   }
@@ -186,7 +188,9 @@ async function completeFinalizedBase(connection, mintKey,retainEvidence=false) {
   } catch (error) {
     // A failed bounded read may still be served by the complete program index.
     if (/mint authority/.test(String(error?.message || error))) throw error;
+    if(onProgress)await onProgress({phase:'largest-base-fallback',error});
   }
+  if(onProgress)await onProgress({phase:'split-bank-fallback'});
   const mintInfo = await connection.getAccountInfo(mintKey, 'finalized');
   if (!mintInfo || (!mintInfo.owner.equals(TOKEN_PROGRAM_ID) && !mintInfo.owner.equals(TOKEN_2022_PROGRAM_ID))
     || mintInfo.data.length < 82 || mintInfo.data.readUInt32LE(0) !== 0) {
@@ -266,22 +270,32 @@ export function reverseReplayCommunitySnapshot({ mint, migrationSlot, migrationB
     baseSlot, replayedBlocks:orderedSlots.length, supplyBaseUnits:String(supply), accounts };
 }
 
-export async function captureExactCommunitySnapshot({ connection, mint, launchMint, migrationSignature, maxReplaySlots = MAX_REPLAY_SLOTS, onEvidence }) {
+export async function captureExactCommunitySnapshot({ connection, mint, launchMint, migrationSignature, maxReplaySlots = MAX_REPLAY_SLOTS, onEvidence, onBase, onBlock, onProgress }) {
   const mintKey = new PublicKey(mint), mintAddress = mintKey.toBase58(), launchKey = new PublicKey(launchMint);
   if(typeof migrationSignature!=='string'||!migrationSignature.trim()
     ||!Number.isSafeInteger(maxReplaySlots)||maxReplaySlots<=0)throw new Error('A migration signature and positive bounded replay range are required.');
+  for(const callback of [onBase,onBlock,onProgress])if(callback!==undefined&&typeof callback!=='function')throw new Error('Original capture hooks must be functions.');
   // Freeze the earliest complete bank while independent migration checks run.
   // Settle failures immediately, and drain the prefetch on every failure so
   // the prepare job's in-flight guard cannot release with bank reads running.
-  const earlyBase=completeFinalizedBase(connection,mintKey,Boolean(onEvidence))
-    .then(base=>({ok:true,base}),error=>({ok:false,error}));
+  const earlyBase=completeFinalizedBase(connection,mintKey,Boolean(onEvidence||onBase),onProgress)
+    .then(async base=>{
+      if(onBase)await onBase({mint:mintAddress,migrationSignature,baseSlot:base.slot,baseAccounts:base.accounts,
+        supplyBaseUnits:String(base.supply),bankEvidence:base.bankEvidence});
+      if(onProgress)await onProgress({phase:'base-frozen',baseSlot:base.slot});
+      return{ok:true,base};
+    }).catch(error=>({ok:false,error}));
   try {
+    if(onProgress)await onProgress({phase:'migration-read-start'});
     const transaction = await connection.getTransaction(migrationSignature, { commitment:'finalized', maxSupportedTransactionVersion:1 });
     const { pool } = verifyPumpMigrationTransaction({ transaction, launchMint:launchKey });
+    if(onProgress)await onProgress({phase:'migration-verified',migrationSlot:transaction.slot,migrationBlockTime:transaction.blockTime,
+      migrationTransaction:transaction,migrationMessageBase64:typeof transaction.transaction?.message?.serialize==='function'?Buffer.from(transaction.transaction.message.serialize()).toString('base64'):null});
     const poolInfo = await connection.getAccountInfo(pool, 'finalized');
     if (!poolInfo?.owner.equals(PUMP_AMM_PROGRAM_ID)) throw new Error('Canonical migrated pool is unavailable or has the wrong owner.');
     const migrationStatus=onEvidence?await connection.getSignatureStatuses([migrationSignature],{searchTransactionHistory:true}):null;
-    return await captureAtFinalizedSlot({ connection, mintKey, mintAddress, transaction, maxReplaySlots, onEvidence,migrationStatus,earlyBase });
+    if(onProgress)await onProgress({phase:'migration-status-read',migrationStatus});
+    return await captureAtFinalizedSlot({ connection, mintKey, mintAddress, transaction, maxReplaySlots, onEvidence,migrationStatus,earlyBase,onBlock,onProgress });
   } catch(error) {
     await earlyBase;
     throw error;
@@ -297,7 +311,7 @@ export async function captureQaCommunitySnapshot({ connection, mint, launchMint,
   return captureAtFinalizedSlot({ connection, mintKey, mintAddress, transaction, maxReplaySlots });
 }
 
-async function finalizedReplayBlocks({connection,slots,migrationSlot,baseSlot}){
+async function finalizedReplayBlocks({connection,slots,migrationSlot,baseSlot,onBlock,onProgress}){
   if(slots.some((slot,index)=>!Number.isSafeInteger(slot)||slot<=migrationSlot||slot>baseSlot
     ||index>0&&slot<=slots[index-1]))throw new Error('Finalized block slot list is invalid.');
   if((slots.at(-1)??migrationSlot)!==baseSlot)throw new Error('Finalized replay history is incomplete: the holder base slot is missing.');
@@ -308,7 +322,9 @@ async function finalizedReplayBlocks({connection,slots,migrationSlot,baseSlot}){
       try{
         const block=await connection.getParsedBlock(slot,{commitment:'finalized',transactionDetails:'full',rewards:false,maxSupportedTransactionVersion:1});
         if(!block)throw new Error(`Finalized block ${slot} is unavailable.`);
+        if(onBlock)await onBlock({slot,block,migrationSlot,baseSlot});
         values[index]=block;
+        if(onProgress)await onProgress({phase:'block-retained',slot,migrationSlot,baseSlot});
       }catch(error){if(!failed){failed=true;firstError=error;}}
     }
   }
@@ -320,7 +336,7 @@ async function finalizedReplayBlocks({connection,slots,migrationSlot,baseSlot}){
   return new Map(slots.map((slot,index)=>[slot,values[index]]));
 }
 
-async function captureAtFinalizedSlot({ connection, mintKey, mintAddress, transaction, maxReplaySlots, onEvidence,migrationStatus,earlyBase }) {
+async function captureAtFinalizedSlot({ connection, mintKey, mintAddress, transaction, maxReplaySlots, onEvidence,migrationStatus,earlyBase,onBlock,onProgress }) {
   const migrationSlot = transaction.slot;
   const finalizedTip = await connection.getSlot('finalized');
   if (finalizedTip < migrationSlot || finalizedTip - migrationSlot > Math.min(maxReplaySlots, MAX_REPLAY_SLOTS)) {
@@ -335,10 +351,12 @@ async function captureAtFinalizedSlot({ connection, mintKey, mintAddress, transa
   }
   const listedSlots = baseSlot === migrationSlot ? [] : await connection.getBlocks(migrationSlot + 1, baseSlot, 'finalized');
   if (!Array.isArray(listedSlots)) throw new Error('Finalized block list is unavailable.');
-  const slots=[...listedSlots],blocks=await finalizedReplayBlocks({connection,slots,migrationSlot,baseSlot});
+  const slots=[...listedSlots];if(onProgress)await onProgress({phase:'replay-start',migrationSlot,baseSlot,slots});
+  const blocks=await finalizedReplayBlocks({connection,slots,migrationSlot,baseSlot,onBlock,onProgress});
   const input = { mint:mintAddress, migrationSlot, migrationBlockTime:transaction.blockTime,
     baseSlot, baseAccounts:base.accounts, supplyBaseUnits:String(base.supply), blockSlots:slots, blocks };
   const snapshot = reverseReplayCommunitySnapshot(input);
+  if(onProgress)await onProgress({phase:'replay-verified',migrationSlot,baseSlot});
   // An auditor can retain the complete replay inputs without expanding the live ledger.
   if (onEvidence) await onEvidence({ version:1, ...input, blocks:[...blocks],bankEvidence:base.bankEvidence,migrationTransaction:transaction,migrationStatus,
     migrationMessageBase64:typeof transaction.transaction?.message?.serialize==='function'?Buffer.from(transaction.transaction.message.serialize()).toString('base64'):null },snapshot);

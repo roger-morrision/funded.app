@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "reviewer": "Independent parallel AI source/test review; not a professional audit",
+  "at": "2026-12-10T07:25:54.140Z",
+  "status": "clean-with-explicit-live-admission-gates",
+  "sourceBaseline": "55e45efd24852679ec87ed85fc3aae48edd3bc9b",
+  "freezePath": "tmp/mainnet-runtime-work-20261210/price-runtime-source-freeze.json",
+  "freezeSha256": "552ceb2d1de23fa0efb887dfa04082d9cb5c9539550c11d55c6ca5768f6f57a5",
+  "stagedMappingsVerified": 14,
+  "canonicalSourceAndTestsVerified": 13,
+  "canonicalGraph": {
+    "fileCount": 85,
+    "sha256": "d2e13e5057249c3497bc248388cfd062178797beb692ea4882e07d8004eba0e4"
+  },
+  "findings": [],
+  "verifiedBoundaries": [
+    "Actual baked committed reviewed contract/economic release gate executes before opening runtime-only external review, identity, RPC/auth/custody. External runtime-only schema cannot contain a replacement release or policy.",
+    "Runtime source R/image I/code graph G are independently bound and may differ from unchanged contract source. Root0444/nonsymlink/single-link runtime identity plus actual85-file graph verified before credentials; physical image authenticity remains root host-attestation responsibility.",
+    "Policy exact-equals independently hashed committed distinct buyback policy; role distinctness, 2SOL daily/1SOL order upper bounds, onchain assets and private loopback listener enforced.",
+    "Original journal provisioned only; expected independent latest witness required. Coherent old restore rejected; partial/changed publication fails closed. Unknown reserved/signed debit stays charged beyond rolling-day cutoff and blocks same vault.",
+    "Post-sign signature is verified and durably journaled before ACK; post-sign expiry retains signature and refuses ACK/replacement. Full signed original immutable and archived before reconciliation awaits.",
+    "Finalized failure preserves original error/status/fee/native payer delta. Expiry+receipt absence resolves price exposure only, never relabels original as successful or unlanded.",
+    "Paused reconcile-only mode separately operational-digest-bound, preserves original context, builds no custody resolver, refuses signing and still proves current authority/guardian/program/assets.",
+    "Own-coin observation age -5..60s and35s work bound checked after awaited work and before signing; post-sign expiry archived before refused acknowledgement.",
+    "Narrow shared adapter defaults to unchanged Devnet path; Mainnet activation requires exact committed review before RPC. No generic Devnet signing service widened."
+  ],
+  "tests": {
+    "canonical": {
+      "command": "node --test tests/security/mainnet-buyback-price-runtime.test.mjs tests/security/mainnet-signing-readiness.test.mjs",
+      "cwd": "C:/Data/funded.app/tmp/mainnet-runtime-canonical-test-20261210",
+      "pass": 28,
+      "fail": 0,
+      "skip": 0,
+      "network": "global external fetch denied; fabricated public account/market bank; actual SDK instruction/crypto/journal/loopback"
+    },
+    "nativeLinux": {
+      "pass": 2,
+      "fail": 0,
+      "skip": 0,
+      "imageId": "sha256:21ccf451ac269f14859897ec49ebadca097683852dbf6944ba4f9d34f9730457",
+      "permissions": [
+        "UID1000 actual canonical custody fixture mode0400/single-link/symlink/wrong-message/expiry/failure-latch",
+        "UID0 actual canonical public runtime identity mode0444/single-link/symlink"
+      ],
+      "isolation": "networknone/read-only canonical public tree; capdropALL/no-new-privileges; private tmpfs; no .secrets or production mounts",
+      "syntheticKeysOnly": true
+    }
+  },
+  "qualifications": [
+    "Current actual committed release remains unadmitted; zero actual Mainnet keys/RPC/signatures/sends/deployments or configuration changes.",
+    "Public --check verifies records/runtime identity only and does not claim journal/witness/custody/network activation.",
+    "Own-coin regression is a post-review freshness boundary unit, not a fully reviewed own-coin market or onchain acceptance proof.",
+    "Latest witness freshness requires separately retained anchor/operational approval; local files cannot establish freshness if both external anchor and approval are rolled back.",
+    "Proxy/cross-container topology, actual selected custody provisioning/backups, live independent signing/authority transport, both venues/all14 financial cases remain unverified.",
+    "Runtime code and policy records must be committed/rebuilt and exact futureR/I/G reviewed before any future operational Mainnet start. This source/test review is not activation approval."
+  ],
+  "maintainedEdits": 0,
+  "actualRoleKeyReads": 0,
+  "mainnetRpcCalls": 0,
+  "actualFinancialSignatures": 0,
+  "actualSubmissions": 0,
+  "deployments": 0
+}

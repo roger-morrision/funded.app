@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "status": "awaiting-independent-review",
   "deployEligible": false,
-  "sourceRevision": "7a5993042be21325b3b1bf80253b32245cb50fd0",
-  "contractTree": "91947437a909c06994ce4c07ece9c3e2d98374c9",
+  "sourceRevision": "55e45efd24852679ec87ed85fc3aae48edd3bc9b",
+  "contractTree": "9ab900862d62fd7cbb35fac0e577307ec5d306dc",
   "programId": "ExUNAWehW776wp6Aw8noYkuGDMvgdHYKdk7jGm6PXghZ",
   "conversionPools": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v:Gf7sXMoP8iRw4iiXmJ1nq4vxcRycbGXy5RL8a8LnTd3v",
   "binary": {
@@ -19,6 +19,15 @@
     "strip=true",
     "locked=true"
   ],
-  "evidence": "docs/evidence/mainnet-candidate-rebuild-2026-12-06.json",
-  "reviewScope": "Audit-remediated source (router co-sign, creator-consent payouts, snapshot remainder owner, 30-day community window) rebuilt in two clean Linux clones, byte-identical to GitHub CI. Deployment eligibility, independent owner-accepted review, custody admission and live Mainnet financial acceptance remain open."
+  "evidence": "docs/evidence/mainnet-candidate-verification-2026-12-10.json",
+  "reviewScope": "Current contract tree rebuilt with the pinned compiler to the unchanged exact ELF. 71 core and 17 finalized-public-snapshot CPI VM cases passed. Conditional AI review is recorded; owner release admission, full deployed ProgramData hash, custody and live acceptance remain open. deployEligible stays false.",
+  "conditionalReview": {
+    "status": "conditional-ai-review-recorded-not-release-admission",
+    "reference": "docs/reviews/mainnet-independent-review-2026-12-10.json",
+    "priorExactBinaryReview": "docs/reviews/mainnet-independent-review-2026-12-07.md",
+    "sourceRevision": "55e45efd24852679ec87ed85fc3aae48edd3bc9b",
+    "binarySha256": "f349aca61b089f89be44aa7f832a4b23a00813a3815b3785b4c69b3fd6127e6e",
+    "professionalAudit": false,
+    "activationAuthorized": false
+  }
 }

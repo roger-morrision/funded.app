@@ -25,6 +25,10 @@ jobs:
           node --input-type=module -e "import('./src/lib/env.js').then(({ validateRuntimeEnv }) => validateRuntimeEnv({ VITE_SOLANA_CLUSTER: 'devnet', VITE_API_BASE_URL: '/', VITE_ALLOW_MAINNET: 'false' })).then(() => console.log('env ok'))"
       - run: npm run check
       - run: npm run test:security
+      - name: Verify native Linux price-key custody
+        run: node --test tests/native-linux/mainnet-buyback-price-custody.test.mjs
+      - name: Verify root-owned public runtime identity
+        run: sudo "$(command -v node)" --test tests/native-linux/mainnet-buyback-runtime-identity.test.mjs
       - run: node --test tests/readiness/reward-shutdown.test.mjs tests/readiness/api-entrypoint.test.mjs tests/readiness/display-sol-usd-quote.test.mjs tests/readiness/token-conversion-file-custody.test.mjs tests/readiness/community-mainnet-archive.test.mjs tests/readiness/check-production-ready.test.mjs tests/readiness/feed-performance.test.mjs tests/readiness/v3-buyback-worker-cycle.test.mjs tests/readiness/pending-release-replacement.test.mjs
       - run: npm run build
         env:

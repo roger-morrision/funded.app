@@ -1,0 +1,64 @@
+{
+  "scope": "supplementary-conditional-AI-review-not-professional-security-audit",
+  "checkedAt": "2026-12-10T06:29:34.642Z",
+  "sourceRevision": "55e45efd24852679ec87ed85fc3aae48edd3bc9b",
+  "sourceTree": "4f172a2cff65dfe708fb41e52efcbae444e724d2",
+  "contractTree": "9ab900862d62fd7cbb35fac0e577307ec5d306dc",
+  "priorConditionalReview": "docs/reviews/mainnet-independent-review-2026-12-07.md",
+  "priorContractTree": "91947437a909c06994ce4c07ece9c3e2d98374c9",
+  "sourceDiffPaths": [
+    "contracts/funded-fee-router/Cargo.lock",
+    "contracts/funded-fee-router/programs/developer-token-lock/Cargo.toml",
+    "contracts/funded-fee-router/programs/funded-fee-router/Cargo.toml"
+  ],
+  "instructionSourceChanged": false,
+  "exactELF": {
+    "bytes": 1149776,
+    "sha256": "f349aca61b089f89be44aa7f832a4b23a00813a3815b3785b4c69b3fd6127e6e",
+    "reviewerLocallyHashed": true,
+    "byteIdenticalToPriorReviewedCandidate": true
+  },
+  "compilerHashFromPublicBuildMetadata": "e74835c5f7b9147151f8d1970e4433a3e5c6f95fc9b1c1bcaffdb423b54678bd",
+  "lockfileSha256": "388cc9337ee662c95c3cec9c4744edd3a74b4f00a33eaf1d471e6c1b160a0c24",
+  "publicEvidenceManifest": {
+    "path": "tmp/mainnet-current55-verification-public-20261210.json",
+    "sha256": "c1504ae149b51de648e9afe0787a8160da51827eab1e45bdb408028b06bcff3a"
+  },
+  "results": {
+    "currentHarnessCpiPassed": 17,
+    "currentHarnessCorePassed": 71,
+    "failures": 0,
+    "ignored": 0,
+    "fixtureCount": 5,
+    "linuxSyntheticCustodyGuardianPassed": 15
+  },
+  "logAndFixtureHashesVerified": true,
+  "reviewerPerformedFreshCompilation": false,
+  "rootCoreHarnessCleanExitRecheckPending": false,
+  "conditionalAssessment": "Same unchanged executable and current-source VM evidence support carrying forward the prior conditional exact-binary AI review; release admission, custody and all selected-release live financial gates remain.",
+  "remaining": [
+    "Explicit reviewed release metadata for current source/tree and full deployed ProgramData hash (never ELF substitute)",
+    "Actual selected custody/guardian/treasury backup/binding/runtime admission and guardian live cancel/pause/email/unpause drill",
+    "Fresh quote/peak-funding/setup/canary/readiness under already accepted15SOL cap",
+    "Genuine selected-release cold snapshot approval/finalization and all14live financial acceptance cases"
+  ],
+  "activationApproved": false,
+  "mainnetKeysRead": 0,
+  "mainnetSignatures": 0,
+  "mainnetSends": 0,
+  "reviewerNetworkCalls": 0,
+  "finalCoreHarnessExit": {
+    "code": 0,
+    "failedCoreGroups": 0,
+    "sourceCleanBeforeAndAfter": true,
+    "basis": "Direct root observation of tool session27843; reviewer independently verified all71 prior public log assertions and unchanged exact ELF, but did not execute this compiler/harness invocation."
+  },
+  "coldApprovalTool": {
+    "path": "tmp/mainnet-snapshot-approval-offline.agent-a-v2.mjs",
+    "sha256": "13798c021fa1be75f8646aa740cc08923cf494e3e09c33223d21c15a1ec429de",
+    "offlineTests": 7,
+    "mainnetDefault": "Refuses until selected reviewedMainnetManifest supplies the full deployed ProgramData hash; ELF hash is separate metadata.",
+    "genuineSelectedKeyColdSignatureObserved": false,
+    "transportAllowed": false
+  }
+}

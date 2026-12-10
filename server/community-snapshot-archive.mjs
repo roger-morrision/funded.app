@@ -8,6 +8,7 @@ import bs58 from 'bs58';
 import nacl from 'tweetnacl';
 import {SOLANA_GENESIS} from '../solana-network.js';
 import {decodeCommunityBankLayout} from './community-bank-layout.mjs';
+import {verifyCommunityBankFragments} from './community-bank-evidence.mjs';
 import {reverseReplayCommunitySnapshot,verifyPumpMigrationTransaction} from './community-snapshot.mjs';
 import {fenceRewardLedgerDirectory,rewardStoreFailure} from './reward-store-durability.mjs';
 
@@ -55,11 +56,15 @@ export function verifyCommunitySnapshotArchive(payload,expected={}){
   for(const name of ['programId','authority','creator','launchMint','eligibilityMint'])assert(key(c[name])===c[name],'Canonical capture identities required.');
   if(expected.context)assert(canonical(c)===canonical(expected.context),'Archive context differs from the saved immutable record.');
   const bank=e?.bankEvidence;
+  if(bank?.version===2)verifyCommunityBankFragments(bank);
+  else {
   assert(bank?.version===1&&bank.sameBank===true&&['indexed-atomic-bank','largest-atomic-bank'].includes(bank.source)
     &&Number.isSafeInteger(bank.slot)&&bank.slot===e.baseSlot&&bank.mintContextSlot===bank.slot,
     'Exact-bank archival evidence requires a common mint/account context; split reads are unqualified.');
   assert(bank.observedContext?.slot===bank.slot&&bank.readMethod==='getMultipleAccountsInfoAndContext'&&bank.commitment==='finalized',
     'Atomic finalized RPC bank provenance differs.');
+  }
+  assert(bank.slot===e.baseSlot,'Raw bank differs from the replay base slot.');
   const program=bank.mint?.account?.owner;
   assert([String(TOKEN_PROGRAM_ID),String(TOKEN_2022_PROGRAM_ID)].includes(program)&&bank.mint.address===c.eligibilityMint&&e.mint===c.eligibilityMint,'Archive eligibility mint differs.');
   const mint=rawAccount(bank.mint,program);

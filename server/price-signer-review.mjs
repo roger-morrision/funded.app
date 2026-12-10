@@ -72,7 +72,7 @@ export async function reviewBuyback({connection,config,signer,request,marketQuot
   assert(transaction.signatures.every(s=>s.every(b=>b===0)),'Only unsigned transactions may be reviewed.');
   assert(await connection.getGenesisHash()===network.genesisHash,'Price review RPC does not match the approved network.');
   await verifiedProgram(connection,config);
-  assert(await priceSignerActivated(connection,program,signer),'Price signer is not activated.');
+  assert(await priceSignerActivated(connection,program,signer,{cluster:network.cluster}),'Price signer is not activated.');
   const slot=await connection.getSlot('finalized'),time=await connection.getBlockTime(slot);
   assert(Number.isSafeInteger(time)&&Math.abs(now/1000-time)<=90,'Finalized RPC data is stale.');
   assert((await connection.isBlockhashValid(message.recentBlockhash,'confirmed')).value,'Blockhash has expired.');

@@ -7,7 +7,7 @@
   "fundedPool": "58XqWPXDGp3GfU9DAFxs8C1GJwTLdHdQhJRofAF5yWTV",
   "upgradeAuthority": "5ThgFz4yFPX6fQ8mdaPjtKXeYYA6RwEMjkC2vaPMA6oi",
   "programDataSha256": null,
-  "sourceRevision": "7a5993042be21325b3b1bf80253b32245cb50fd0",
+  "sourceRevision": "55e45efd24852679ec87ed85fc3aae48edd3bc9b",
   "binary": {
     "bytes": 1149776,
     "sha256": "f349aca61b089f89be44aa7f832a4b23a00813a3815b3785b4c69b3fd6127e6e"
@@ -30,17 +30,39 @@
   "assetConfiguration": "onchain-v1",
   "candidate": {
     "recordedStatus": "built-and-reproduced-awaiting-independent-review",
-    "sourceTree": "91947437a909c06994ce4c07ece9c3e2d98374c9",
+    "sourceTree": "9ab900862d62fd7cbb35fac0e577307ec5d306dc",
     "toolchain": "cargo-build-sbf 4.1.0; platform-tools v1.54; rustc 1.89.0",
     "compilerSha256": "e74835c5f7b9147151f8d1970e4433a3e5c6f95fc9b1c1bcaffdb423b54678bd",
-    "lockfileSha256": "d09534a70f3c4f4fa3d70297aa2b8f9b8f3cb38ecc4ee6e62bfd264412f35b33",
+    "lockfileSha256": "388cc9337ee662c95c3cec9c4744edd3a74b4f00a33eaf1d471e6c1b160a0c24",
     "buildSettings": "features=mainnet-v3-program; arch=v0; opt-level=z; strip=true; locked=true",
     "conversionPools": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v:Gf7sXMoP8iRw4iiXmJ1nq4vxcRycbGXy5RL8a8LnTd3v",
-    "independentRebuilds": 2,
+    "historicalIndependentRebuilds": 2,
+    "historicalRebuildEvidence": "docs/evidence/mainnet-candidate-rebuild-2026-12-06.json",
     "rebuildsByteIdentical": true,
-    "builtBy": "scripts/build-mainnet-contract.sh from two clean Linux clones of the committed revision; identical to GitHub CI run 47606284840",
-    "artifactEvidence": "docs/evidence/mainnet-candidate-rebuild-2026-12-06.json",
-    "note": "Exact current candidate built and locally verified. These are build reproductions and offline tests, not independent production approval or live acceptance. ProgramData hash stays null before finalized deployment.",
-    "evidence": "docs/evidence/mainnet-candidate-rebuild-2026-12-06.json"
+    "builtBy": "scripts/build-mainnet-contract.sh from one clean Linux clone of 55e45efd; byte-identical to the prior reviewed ELF. Current-source CI admission is separate.",
+    "artifactEvidence": "docs/evidence/mainnet-candidate-verification-2026-12-10.json",
+    "note": "Current source reproduced the exact prior reviewed ELF. Historical two-build/CI evidence is retained in the Dec6 record; Dec10 separately records one clean current-source build and 88 local VM cases. ProgramData hash and executable independentReview admission remain null before actual deployment/admission.",
+    "evidence": "docs/evidence/mainnet-candidate-verification-2026-12-10.json",
+    "currentSourceBuild": {
+      "sourceRevision": "55e45efd24852679ec87ed85fc3aae48edd3bc9b",
+      "contractTree": "9ab900862d62fd7cbb35fac0e577307ec5d306dc",
+      "sourceTree": "4f172a2cff65dfe708fb41e52efcbae444e724d2",
+      "compilerSha256": "e74835c5f7b9147151f8d1970e4433a3e5c6f95fc9b1c1bcaffdb423b54678bd",
+      "lockfileSha256": "388cc9337ee662c95c3cec9c4744edd3a74b4f00a33eaf1d471e6c1b160a0c24",
+      "bytes": 1149776,
+      "sha256": "f349aca61b089f89be44aa7f832a4b23a00813a3815b3785b4c69b3fd6127e6e",
+      "cleanSource": true,
+      "localBuilds": 1,
+      "byteIdenticalToPriorReviewedCandidate": true
+    }
+  },
+  "conditionalReview": {
+    "status": "conditional-ai-review-recorded-not-release-admission",
+    "reference": "docs/reviews/mainnet-independent-review-2026-12-10.json",
+    "priorExactBinaryReview": "docs/reviews/mainnet-independent-review-2026-12-07.md",
+    "sourceRevision": "55e45efd24852679ec87ed85fc3aae48edd3bc9b",
+    "binarySha256": "f349aca61b089f89be44aa7f832a4b23a00813a3815b3785b4c69b3fd6127e6e",
+    "professionalAudit": false,
+    "activationAuthorized": false
   }
 }

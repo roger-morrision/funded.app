@@ -1,0 +1,896 @@
+{
+  "version": 1,
+  "readOnly": true,
+  "checkedAt": "2026-12-10T06:16:37.008Z",
+  "cluster": "mainnet-beta",
+  "sourceRevision": "55e45efd24852679ec87ed85fc3aae48edd3bc9b",
+  "candidate": {
+    "sourceRevision": "7a5993042be21325b3b1bf80253b32245cb50fd0",
+    "contractTree": "91947437a909c06994ce4c07ece9c3e2d98374c9",
+    "programId": "ExUNAWehW776wp6Aw8noYkuGDMvgdHYKdk7jGm6PXghZ",
+    "path": ".secrets/mainnet-readiness-artifacts/review-f349aca61b089f89.so",
+    "bytes": 1149776,
+    "sha256": "f349aca61b089f89be44aa7f832a4b23a00813a3815b3785b4c69b3fd6127e6e",
+    "magicVerified": true
+  },
+  "keysLoaded": 0,
+  "signatures": 0,
+  "transactionsSubmitted": 0,
+  "serverChanges": 0,
+  "chainChanges": 0,
+  "mainnetActivationAuthorized": false,
+  "ownerAcceptedCeilingLamports": "15000000000",
+  "newTokenOrPoolLaunchProposed": false,
+  "errors": [],
+  "genesis": "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d",
+  "blockhash": {
+    "blockhash": "A68GViL9WD2k85Gk2dkywsTYABTdcSkfmsoxTarUuz2t",
+    "lastValidBlockHeight": 457703565,
+    "contextSlot": 479695443,
+    "observedAt": "2026-12-10T06:16:37.285Z"
+  },
+  "feePayers": {
+    "initializeRouter": "AhqtNTDn7F1JVJGnSbWHtGCDFmxMunJPEgUbfPxQyz95",
+    "configureGuard": "5ThgFz4yFPX6fQ8mdaPjtKXeYYA6RwEMjkC2vaPMA6oi",
+    "configurePriceSigner": "5ThgFz4yFPX6fQ8mdaPjtKXeYYA6RwEMjkC2vaPMA6oi",
+    "configurePrimaryAsset": "5ThgFz4yFPX6fQ8mdaPjtKXeYYA6RwEMjkC2vaPMA6oi"
+  },
+  "setup": {
+    "status": "offline-unsigned-preparation",
+    "cluster": "mainnet-beta",
+    "programId": "ExUNAWehW776wp6Aw8noYkuGDMvgdHYKdk7jGm6PXghZ",
+    "guardPolicy": {
+      "mode": "no-practical-daily-cap",
+      "dailyCapLamports": "18446744073709551615",
+      "semantics": "The Contract still counts u64 daily outflows and rejects arithmetic overflow; guardian pause remains active."
+    },
+    "programData": "ETH5QpSQrKAqS1y2RDntJzXeTU9D79u1gz8hCUY4zsQT",
+    "preconditions": [
+      "The selected ExUNA program is freshly deployed and finalized with the independently reviewed ELF and upgrade authority.",
+      "Follow each ordered step's account-state preconditions; configuring the embedded guard requires the router initialized by the preceding step.",
+      "The selected mint and pool are refreshed from finalized Mainnet accounts before any signing."
+    ],
+    "steps": [
+      {
+        "name": "initializeRouter",
+        "purpose": "Create the fresh router; operator pays its account rent.",
+        "preconditions": [
+          "The executable program ExUNAWehW776wp6Aw8noYkuGDMvgdHYKdk7jGm6PXghZ and loader ProgramData ETH5QpSQrKAqS1y2RDntJzXeTU9D79u1gz8hCUY4zsQT must bind the selected upgrade authority 5ThgFz4yFPX6fQ8mdaPjtKXeYYA6RwEMjkC2vaPMA6oi.",
+          "Canonical router 67pjQPubkLoeEYNXX5eeCWm8zCM4PBseQRmpAJ4wEND must be absent or empty and System-owned (0 data bytes); prefunded lamports are preserved."
+        ],
+        "status": "instruction-built",
+        "instruction": {
+          "programId": "ExUNAWehW776wp6Aw8noYkuGDMvgdHYKdk7jGm6PXghZ",
+          "dataBase64": "r69tHw2Ym+0=",
+          "accounts": [
+            {
+              "index": 0,
+              "address": "AhqtNTDn7F1JVJGnSbWHtGCDFmxMunJPEgUbfPxQyz95",
+              "signer": true,
+              "writable": true
+            },
+            {
+              "index": 1,
+              "address": "5ThgFz4yFPX6fQ8mdaPjtKXeYYA6RwEMjkC2vaPMA6oi",
+              "signer": true,
+              "writable": false
+            },
+            {
+              "index": 2,
+              "address": "67pjQPubkLoeEYNXX5eeCWm8zCM4PBseQRmpAJ4wEND",
+              "signer": false,
+              "writable": true
+            },
+            {
+              "index": 3,
+              "address": "ExUNAWehW776wp6Aw8noYkuGDMvgdHYKdk7jGm6PXghZ",
+              "signer": false,
+              "writable": false
+            },
+            {
+              "index": 4,
+              "address": "ETH5QpSQrKAqS1y2RDntJzXeTU9D79u1gz8hCUY4zsQT",
+              "signer": false,
+              "writable": false
+            },
+            {
+              "index": 5,
+              "address": "11111111111111111111111111111111",
+              "signer": false,
+              "writable": false
+            }
+          ]
+        },
+        "message": {
+          "version": 0,
+          "feePayer": "AhqtNTDn7F1JVJGnSbWHtGCDFmxMunJPEgUbfPxQyz95",
+          "recentBlockhash": "A68GViL9WD2k85Gk2dkywsTYABTdcSkfmsoxTarUuz2t",
+          "messageBase64": "gAIBAwaQL7Cey5IW7suHkfdJauNFRj3VQ5J7AJ/oZGwWo5vV6EJF15vnCgxeXthyZTajWuqT25pzskGQkrU+JHZudU5xAU+eaFNxfL7ee7yRhXytPGH2URRknIsX60AAKuG4sKLPXdDtzhJJ9Uiz/spnsWz58zp6Mi6S3NblhIHoGLrIXMfjNVSNSyGbQ+gyfMGeWYRQbenp4BGHYeuVgKbBy8UQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACHCU2qcMb7mFXVdkp1udwkLvW8JdzJf+t702XMma7sIQEDBgABAgMEBQivr20fDZib7QA=",
+          "messageSha256": "e47d5be23de6680dfd33e1b18906fad38449bed7c3f324d9f427e516b6ec61d2",
+          "requiredSigners": [
+            "AhqtNTDn7F1JVJGnSbWHtGCDFmxMunJPEgUbfPxQyz95",
+            "5ThgFz4yFPX6fQ8mdaPjtKXeYYA6RwEMjkC2vaPMA6oi"
+          ],
+          "instruction": {
+            "programId": "ExUNAWehW776wp6Aw8noYkuGDMvgdHYKdk7jGm6PXghZ",
+            "dataBase64": "r69tHw2Ym+0=",
+            "accounts": [
+              {
+                "index": 0,
+                "address": "AhqtNTDn7F1JVJGnSbWHtGCDFmxMunJPEgUbfPxQyz95",
+                "signer": true,
+                "writable": true
+              },
+              {
+                "index": 1,
+                "address": "5ThgFz4yFPX6fQ8mdaPjtKXeYYA6RwEMjkC2vaPMA6oi",
+                "signer": true,
+                "writable": false
+              },
+              {
+                "index": 2,
+                "address": "67pjQPubkLoeEYNXX5eeCWm8zCM4PBseQRmpAJ4wEND",
+                "signer": false,
+                "writable": true
+              },
+              {
+                "index": 3,
+                "address": "ExUNAWehW776wp6Aw8noYkuGDMvgdHYKdk7jGm6PXghZ",
+                "signer": false,
+                "writable": false
+              },
+              {
+                "index": 4,
+                "address": "ETH5QpSQrKAqS1y2RDntJzXeTU9D79u1gz8hCUY4zsQT",
+                "signer": false,
+                "writable": false
+              },
+              {
+                "index": 5,
+                "address": "11111111111111111111111111111111",
+                "signer": false,
+                "writable": false
+              }
+            ]
+          },
+          "feeQuoteLamports": "10000",
+          "feeQuoteContextSlot": 479695445,
+          "feeQuoteObservedAt": "2026-12-10T06:16:37.656Z"
+        },
+        "unresolved": [],
+        "expectedRentPayer": "AhqtNTDn7F1JVJGnSbWHtGCDFmxMunJPEgUbfPxQyz95"
+      },
+      {
+        "name": "configureGuard",
+        "purpose": "Set guardian and the owner-selected u64::MAX practical no-cap value.",
+        "preconditions": [
+          "The executable program ExUNAWehW776wp6Aw8noYkuGDMvgdHYKdk7jGm6PXghZ and loader ProgramData ETH5QpSQrKAqS1y2RDntJzXeTU9D79u1gz8hCUY4zsQT must bind the selected upgrade authority 5ThgFz4yFPX6fQ8mdaPjtKXeYYA6RwEMjkC2vaPMA6oi.",
+          "The same canonical router 67pjQPubkLoeEYNXX5eeCWm8zCM4PBseQRmpAJ4wEND must already be initialized under program ExUNAWehW776wp6Aw8noYkuGDMvgdHYKdk7jGm6PXghZ, have exactly 131 bytes and record operator AhqtNTDn7F1JVJGnSbWHtGCDFmxMunJPEgUbfPxQyz95.",
+          "Guard fields occupy that router's bytes 74 through 130; no separate guard account is created."
+        ],
+        "status": "instruction-built",
+        "instruction": {
+          "programId": "ExUNAWehW776wp6Aw8noYkuGDMvgdHYKdk7jGm6PXghZ",
+          "dataBase64": "WJvnbtq3asX//////////w==",
+          "accounts": [
+            {
+              "index": 0,
+              "address": "5ThgFz4yFPX6fQ8mdaPjtKXeYYA6RwEMjkC2vaPMA6oi",
+              "signer": true,
+              "writable": false
+            },
+            {
+              "index": 1,
+              "address": "7RH4Wdmj5Z6ixiKJgcTdxnPPyqmE6m2vt6uio6naFxNZ",
+              "signer": false,
+              "writable": false
+            },
+            {
+              "index": 2,
+              "address": "67pjQPubkLoeEYNXX5eeCWm8zCM4PBseQRmpAJ4wEND",
+              "signer": false,
+              "writable": true
+            },
+            {
+              "index": 3,
+              "address": "ExUNAWehW776wp6Aw8noYkuGDMvgdHYKdk7jGm6PXghZ",
+              "signer": false,
+              "writable": false
+            },
+            {
+              "index": 4,
+              "address": "ETH5QpSQrKAqS1y2RDntJzXeTU9D79u1gz8hCUY4zsQT",
+              "signer": false,
+              "writable": false
+            }
+          ]
+        },
+        "message": {
+          "version": 0,
+          "feePayer": "5ThgFz4yFPX6fQ8mdaPjtKXeYYA6RwEMjkC2vaPMA6oi",
+          "recentBlockhash": "A68GViL9WD2k85Gk2dkywsTYABTdcSkfmsoxTarUuz2t",
+          "messageBase64": "gAEAAwVCRdeb5woMXl7YcmU2o1rqk9uac7JBkJK1PiR2bnVOcQFPnmhTcXy+3nu8kYV8rTxh9lEUZJyLF+tAACrhuLCiz13Q7c4SSfVIs/7KZ7Fs+fM6ejIuktzW5YSB6Bi6yFxfXjh+Z+KWUFqvek1Ffl2yL1QQq6bpvIzz0G0fU7TRPsfjNVSNSyGbQ+gyfMGeWYRQbenp4BGHYeuVgKbBy8UQhwlNqnDG+5hV1XZKdbncJC71vCXcyX/re9NlzJmu7CEBAgUAAwECBBBYm+du2rdqxf//////////AA==",
+          "messageSha256": "6ecac76b3209ad1f572ae7233ea9b6276bee8c8bca1f65273a59d4ed4207ab94",
+          "requiredSigners": [
+            "5ThgFz4yFPX6fQ8mdaPjtKXeYYA6RwEMjkC2vaPMA6oi"
+          ],
+          "instruction": {
+            "programId": "ExUNAWehW776wp6Aw8noYkuGDMvgdHYKdk7jGm6PXghZ",
+            "dataBase64": "WJvnbtq3asX//////////w==",
+            "accounts": [
+              {
+                "index": 0,
+                "address": "5ThgFz4yFPX6fQ8mdaPjtKXeYYA6RwEMjkC2vaPMA6oi",
+                "signer": true,
+                "writable": true
+              },
+              {
+                "index": 1,
+                "address": "7RH4Wdmj5Z6ixiKJgcTdxnPPyqmE6m2vt6uio6naFxNZ",
+                "signer": false,
+                "writable": false
+              },
+              {
+                "index": 2,
+                "address": "67pjQPubkLoeEYNXX5eeCWm8zCM4PBseQRmpAJ4wEND",
+                "signer": false,
+                "writable": true
+              },
+              {
+                "index": 3,
+                "address": "ExUNAWehW776wp6Aw8noYkuGDMvgdHYKdk7jGm6PXghZ",
+                "signer": false,
+                "writable": false
+              },
+              {
+                "index": 4,
+                "address": "ETH5QpSQrKAqS1y2RDntJzXeTU9D79u1gz8hCUY4zsQT",
+                "signer": false,
+                "writable": false
+              }
+            ]
+          },
+          "feeQuoteLamports": "5000",
+          "feeQuoteContextSlot": 479695445,
+          "feeQuoteObservedAt": "2026-12-10T06:16:37.694Z"
+        },
+        "unresolved": [],
+        "expectedRentPayer": null
+      },
+      {
+        "name": "configurePriceSigner",
+        "purpose": "Create price signer configuration; admin pays its account rent.",
+        "preconditions": [
+          "The executable program ExUNAWehW776wp6Aw8noYkuGDMvgdHYKdk7jGm6PXghZ and loader ProgramData ETH5QpSQrKAqS1y2RDntJzXeTU9D79u1gz8hCUY4zsQT must bind the selected upgrade authority 5ThgFz4yFPX6fQ8mdaPjtKXeYYA6RwEMjkC2vaPMA6oi.",
+          "Price configuration 7iUSLh3w4AjEKEsDXSsWoc5LDjySbQxuKwJAhsFrSL25 must be absent for this fresh setup; admin 5ThgFz4yFPX6fQ8mdaPjtKXeYYA6RwEMjkC2vaPMA6oi and selected price signer CDCGMm998cb5zDwmeC31KAZWukD2KKYKPsNHVjdicmEF must authorize its initialization."
+        ],
+        "status": "instruction-built",
+        "instruction": {
+          "programId": "ExUNAWehW776wp6Aw8noYkuGDMvgdHYKdk7jGm6PXghZ",
+          "dataBase64": "IOJUtxPhXFY=",
+          "accounts": [
+            {
+              "index": 0,
+              "address": "5ThgFz4yFPX6fQ8mdaPjtKXeYYA6RwEMjkC2vaPMA6oi",
+              "signer": true,
+              "writable": true
+            },
+            {
+              "index": 1,
+              "address": "CDCGMm998cb5zDwmeC31KAZWukD2KKYKPsNHVjdicmEF",
+              "signer": true,
+              "writable": false
+            },
+            {
+              "index": 2,
+              "address": "ExUNAWehW776wp6Aw8noYkuGDMvgdHYKdk7jGm6PXghZ",
+              "signer": false,
+              "writable": false
+            },
+            {
+              "index": 3,
+              "address": "ETH5QpSQrKAqS1y2RDntJzXeTU9D79u1gz8hCUY4zsQT",
+              "signer": false,
+              "writable": false
+            },
+            {
+              "index": 4,
+              "address": "7iUSLh3w4AjEKEsDXSsWoc5LDjySbQxuKwJAhsFrSL25",
+              "signer": false,
+              "writable": true
+            },
+            {
+              "index": 5,
+              "address": "11111111111111111111111111111111",
+              "signer": false,
+              "writable": false
+            }
+          ]
+        },
+        "message": {
+          "version": 0,
+          "feePayer": "5ThgFz4yFPX6fQ8mdaPjtKXeYYA6RwEMjkC2vaPMA6oi",
+          "recentBlockhash": "A68GViL9WD2k85Gk2dkywsTYABTdcSkfmsoxTarUuz2t",
+          "messageBase64": "gAIBAwZCRdeb5woMXl7YcmU2o1rqk9uac7JBkJK1PiR2bnVOcaaQQ1aWEXW+6kmz+BAfnZvykedNBC2klecJdgjxTjE4Y8X1LQO9RtevpAE5ONXvJuCrbIgN1s/n5gNWTLWrHiLPXdDtzhJJ9Uiz/spnsWz58zp6Mi6S3NblhIHoGLrIXMfjNVSNSyGbQ+gyfMGeWYRQbenp4BGHYeuVgKbBy8UQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACHCU2qcMb7mFXVdkp1udwkLvW8JdzJf+t702XMma7sIQEDBgABAwQCBQgg4lS3E+FcVgA=",
+          "messageSha256": "e7846e2804d110f05dc5cb15a5af8da7e3766b10a8a5faefe6c79cecfaa7fd6c",
+          "requiredSigners": [
+            "5ThgFz4yFPX6fQ8mdaPjtKXeYYA6RwEMjkC2vaPMA6oi",
+            "CDCGMm998cb5zDwmeC31KAZWukD2KKYKPsNHVjdicmEF"
+          ],
+          "instruction": {
+            "programId": "ExUNAWehW776wp6Aw8noYkuGDMvgdHYKdk7jGm6PXghZ",
+            "dataBase64": "IOJUtxPhXFY=",
+            "accounts": [
+              {
+                "index": 0,
+                "address": "5ThgFz4yFPX6fQ8mdaPjtKXeYYA6RwEMjkC2vaPMA6oi",
+                "signer": true,
+                "writable": true
+              },
+              {
+                "index": 1,
+                "address": "CDCGMm998cb5zDwmeC31KAZWukD2KKYKPsNHVjdicmEF",
+                "signer": true,
+                "writable": false
+              },
+              {
+                "index": 2,
+                "address": "ExUNAWehW776wp6Aw8noYkuGDMvgdHYKdk7jGm6PXghZ",
+                "signer": false,
+                "writable": false
+              },
+              {
+                "index": 3,
+                "address": "ETH5QpSQrKAqS1y2RDntJzXeTU9D79u1gz8hCUY4zsQT",
+                "signer": false,
+                "writable": false
+              },
+              {
+                "index": 4,
+                "address": "7iUSLh3w4AjEKEsDXSsWoc5LDjySbQxuKwJAhsFrSL25",
+                "signer": false,
+                "writable": true
+              },
+              {
+                "index": 5,
+                "address": "11111111111111111111111111111111",
+                "signer": false,
+                "writable": false
+              }
+            ]
+          },
+          "feeQuoteLamports": "10000",
+          "feeQuoteContextSlot": 479695445,
+          "feeQuoteObservedAt": "2026-12-10T06:16:37.732Z"
+        },
+        "unresolved": [],
+        "expectedRentPayer": "5ThgFz4yFPX6fQ8mdaPjtKXeYYA6RwEMjkC2vaPMA6oi"
+      },
+      {
+        "name": "configurePrimaryAsset",
+        "purpose": "Create primary asset current and immutable revision 1; admin pays both rents.",
+        "preconditions": [
+          "The executable program ExUNAWehW776wp6Aw8noYkuGDMvgdHYKdk7jGm6PXghZ and loader ProgramData ETH5QpSQrKAqS1y2RDntJzXeTU9D79u1gz8hCUY4zsQT must bind the selected upgrade authority 5ThgFz4yFPX6fQ8mdaPjtKXeYYA6RwEMjkC2vaPMA6oi.",
+          "Current asset configuration 2huzE6jPLyaQ4Sx86CZuqSAPR7HWSaQfJ1jeb8P3CKRe and immutable revision 1 6A41tL4Y1NZiVyAnif62fYWEt6WzeS5HyDoAu4hzFcxT must be absent before the fresh primary-asset initialization."
+        ],
+        "status": "instruction-built",
+        "instruction": {
+          "programId": "ExUNAWehW776wp6Aw8noYkuGDMvgdHYKdk7jGm6PXghZ",
+          "dataBase64": "NApHRBRotZwBAAAAAAAAAAA=",
+          "accounts": [
+            {
+              "index": 0,
+              "address": "5ThgFz4yFPX6fQ8mdaPjtKXeYYA6RwEMjkC2vaPMA6oi",
+              "signer": true,
+              "writable": true
+            },
+            {
+              "index": 1,
+              "address": "ExUNAWehW776wp6Aw8noYkuGDMvgdHYKdk7jGm6PXghZ",
+              "signer": false,
+              "writable": false
+            },
+            {
+              "index": 2,
+              "address": "ETH5QpSQrKAqS1y2RDntJzXeTU9D79u1gz8hCUY4zsQT",
+              "signer": false,
+              "writable": false
+            },
+            {
+              "index": 3,
+              "address": "2huzE6jPLyaQ4Sx86CZuqSAPR7HWSaQfJ1jeb8P3CKRe",
+              "signer": false,
+              "writable": true
+            },
+            {
+              "index": 4,
+              "address": "6A41tL4Y1NZiVyAnif62fYWEt6WzeS5HyDoAu4hzFcxT",
+              "signer": false,
+              "writable": true
+            },
+            {
+              "index": 5,
+              "address": "7R4MP6VX7n3RMNhL9zsk5Zu5ibZvwq8npUYnRq7epump",
+              "signer": false,
+              "writable": false
+            },
+            {
+              "index": 6,
+              "address": "58XqWPXDGp3GfU9DAFxs8C1GJwTLdHdQhJRofAF5yWTV",
+              "signer": false,
+              "writable": false
+            },
+            {
+              "index": 7,
+              "address": "11111111111111111111111111111111",
+              "signer": false,
+              "writable": false
+            }
+          ]
+        },
+        "message": {
+          "version": 0,
+          "feePayer": "5ThgFz4yFPX6fQ8mdaPjtKXeYYA6RwEMjkC2vaPMA6oi",
+          "recentBlockhash": "A68GViL9WD2k85Gk2dkywsTYABTdcSkfmsoxTarUuz2t",
+          "messageBase64": "gAEABQhCRdeb5woMXl7YcmU2o1rqk9uac7JBkJK1PiR2bnVOcRlW1NxqUTq9D9jZQIawA6OhTtkwQ1R06zq2ep306cl1TJwSPzHHRNjTnDjSVmyTIyeVY+LKjaIFFQg+1k3EyfzPXdDtzhJJ9Uiz/spnsWz58zp6Mi6S3NblhIHoGLrIXMfjNVSNSyGbQ+gyfMGeWYRQbenp4BGHYeuVgKbBy8UQX0/ZtIhpmzjjnmVKSy/gdYTxMCHma4s8hi+ZwQM+9t89XK4brAhpU5tPzYYtGx3+YwP0dmP3aKWhU34MxEb4FAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAhwlNqnDG+5hV1XZKdbncJC71vCXcyX/re9NlzJmu7CEBAwgAAwQBAgUGBxE0CkdEFGi1nAEAAAAAAAAAAAA=",
+          "messageSha256": "be35e61708301e9950bd6292f9e75f80f1a4ed10384efda855ae24ef726603fe",
+          "requiredSigners": [
+            "5ThgFz4yFPX6fQ8mdaPjtKXeYYA6RwEMjkC2vaPMA6oi"
+          ],
+          "instruction": {
+            "programId": "ExUNAWehW776wp6Aw8noYkuGDMvgdHYKdk7jGm6PXghZ",
+            "dataBase64": "NApHRBRotZwBAAAAAAAAAAA=",
+            "accounts": [
+              {
+                "index": 0,
+                "address": "5ThgFz4yFPX6fQ8mdaPjtKXeYYA6RwEMjkC2vaPMA6oi",
+                "signer": true,
+                "writable": true
+              },
+              {
+                "index": 1,
+                "address": "ExUNAWehW776wp6Aw8noYkuGDMvgdHYKdk7jGm6PXghZ",
+                "signer": false,
+                "writable": false
+              },
+              {
+                "index": 2,
+                "address": "ETH5QpSQrKAqS1y2RDntJzXeTU9D79u1gz8hCUY4zsQT",
+                "signer": false,
+                "writable": false
+              },
+              {
+                "index": 3,
+                "address": "2huzE6jPLyaQ4Sx86CZuqSAPR7HWSaQfJ1jeb8P3CKRe",
+                "signer": false,
+                "writable": true
+              },
+              {
+                "index": 4,
+                "address": "6A41tL4Y1NZiVyAnif62fYWEt6WzeS5HyDoAu4hzFcxT",
+                "signer": false,
+                "writable": true
+              },
+              {
+                "index": 5,
+                "address": "7R4MP6VX7n3RMNhL9zsk5Zu5ibZvwq8npUYnRq7epump",
+                "signer": false,
+                "writable": false
+              },
+              {
+                "index": 6,
+                "address": "58XqWPXDGp3GfU9DAFxs8C1GJwTLdHdQhJRofAF5yWTV",
+                "signer": false,
+                "writable": false
+              },
+              {
+                "index": 7,
+                "address": "11111111111111111111111111111111",
+                "signer": false,
+                "writable": false
+              }
+            ]
+          },
+          "feeQuoteLamports": "5000",
+          "feeQuoteContextSlot": 479695447,
+          "feeQuoteObservedAt": "2026-12-10T06:16:37.768Z"
+        },
+        "unresolved": [],
+        "expectedRentPayer": "5ThgFz4yFPX6fQ8mdaPjtKXeYYA6RwEMjkC2vaPMA6oi"
+      }
+    ],
+    "warning": "Offline only. Message blockhash and fee quotes are time-sensitive; this is not a signing request or release approval."
+  },
+  "bankSlot": 479695444,
+  "accounts": [
+    {
+      "role": "deploymentPayer",
+      "address": "E9tQpKSi29HczaYdJKbiPLf2uhYEbNhq19muExsRdmgL",
+      "exists": false,
+      "lamports": "0",
+      "dataBytes": 0,
+      "owner": null,
+      "executable": false
+    },
+    {
+      "role": "adminUpgrade",
+      "address": "5ThgFz4yFPX6fQ8mdaPjtKXeYYA6RwEMjkC2vaPMA6oi",
+      "exists": false,
+      "lamports": "0",
+      "dataBytes": 0,
+      "owner": null,
+      "executable": false
+    },
+    {
+      "role": "program",
+      "address": "ExUNAWehW776wp6Aw8noYkuGDMvgdHYKdk7jGm6PXghZ",
+      "exists": false,
+      "lamports": "0",
+      "dataBytes": 0,
+      "owner": null,
+      "executable": false
+    },
+    {
+      "role": "automationOperator",
+      "address": "AhqtNTDn7F1JVJGnSbWHtGCDFmxMunJPEgUbfPxQyz95",
+      "exists": false,
+      "lamports": "0",
+      "dataBytes": 0,
+      "owner": null,
+      "executable": false
+    },
+    {
+      "role": "priceAttestor",
+      "address": "CDCGMm998cb5zDwmeC31KAZWukD2KKYKPsNHVjdicmEF",
+      "exists": false,
+      "lamports": "0",
+      "dataBytes": 0,
+      "owner": null,
+      "executable": false
+    },
+    {
+      "role": "offlineGuardian",
+      "address": "7RH4Wdmj5Z6ixiKJgcTdxnPPyqmE6m2vt6uio6naFxNZ",
+      "exists": false,
+      "lamports": "0",
+      "dataBytes": 0,
+      "owner": null,
+      "executable": false
+    },
+    {
+      "role": "primaryMint",
+      "address": "7R4MP6VX7n3RMNhL9zsk5Zu5ibZvwq8npUYnRq7epump",
+      "exists": true,
+      "lamports": "397242272",
+      "dataBytes": 420,
+      "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+      "executable": false
+    },
+    {
+      "role": "primaryPool",
+      "address": "58XqWPXDGp3GfU9DAFxs8C1GJwTLdHdQhJRofAF5yWTV",
+      "exists": true,
+      "lamports": "2179320",
+      "dataBytes": 301,
+      "owner": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+      "executable": false
+    },
+    {
+      "role": "operationsTreasury",
+      "address": "21W82ivaV1za8Q1LtUVE7DbtEPrdk3NReQauxTPRj93w",
+      "exists": false,
+      "lamports": "0",
+      "dataBytes": 0,
+      "owner": null,
+      "executable": false
+    },
+    {
+      "role": "tradeFeeTreasury",
+      "address": "GZXvgSz1tVjAJsKGH43NtL14wmmAw6XC9HpFdpKamXy7",
+      "exists": false,
+      "lamports": "0",
+      "dataBytes": 0,
+      "owner": null,
+      "executable": false
+    },
+    {
+      "role": "boostTreasury",
+      "address": "8LjewmLC3Uqn9i4tj3XBtzAcMa4XbkwK7EkXoBwfGzYs",
+      "exists": false,
+      "lamports": "0",
+      "dataBytes": 0,
+      "owner": null,
+      "executable": false
+    },
+    {
+      "role": "revenueTreasury",
+      "address": "EFfF8MLbbXxMR59fZE622yiMYEpBNWuiETYvV7qZhkjb",
+      "exists": false,
+      "lamports": "0",
+      "dataBytes": 0,
+      "owner": null,
+      "executable": false
+    },
+    {
+      "role": "programData",
+      "address": "ETH5QpSQrKAqS1y2RDntJzXeTU9D79u1gz8hCUY4zsQT",
+      "exists": false,
+      "lamports": "0",
+      "dataBytes": 0,
+      "owner": null,
+      "executable": false
+    },
+    {
+      "role": "router",
+      "address": "67pjQPubkLoeEYNXX5eeCWm8zCM4PBseQRmpAJ4wEND",
+      "exists": false,
+      "lamports": "0",
+      "dataBytes": 0,
+      "owner": null,
+      "executable": false
+    },
+    {
+      "role": "priceConfig",
+      "address": "7iUSLh3w4AjEKEsDXSsWoc5LDjySbQxuKwJAhsFrSL25",
+      "exists": false,
+      "lamports": "0",
+      "dataBytes": 0,
+      "owner": null,
+      "executable": false
+    },
+    {
+      "role": "primaryAssetCurrent",
+      "address": "2huzE6jPLyaQ4Sx86CZuqSAPR7HWSaQfJ1jeb8P3CKRe",
+      "exists": false,
+      "lamports": "0",
+      "dataBytes": 0,
+      "owner": null,
+      "executable": false
+    },
+    {
+      "role": "primaryAssetRevision1",
+      "address": "6A41tL4Y1NZiVyAnif62fYWEt6WzeS5HyDoAu4hzFcxT",
+      "exists": false,
+      "lamports": "0",
+      "dataBytes": 0,
+      "owner": null,
+      "executable": false
+    }
+  ],
+  "mint": {
+    "address": "7R4MP6VX7n3RMNhL9zsk5Zu5ibZvwq8npUYnRq7epump",
+    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "decimals": 6,
+    "supply": "950383002411662",
+    "mintAuthority": null,
+    "freezeAuthority": null
+  },
+  "pool": {
+    "address": "58XqWPXDGp3GfU9DAFxs8C1GJwTLdHdQhJRofAF5yWTV",
+    "owner": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+    "dataBytes": 301,
+    "baseMint": "7R4MP6VX7n3RMNhL9zsk5Zu5ibZvwq8npUYnRq7epump",
+    "quoteMint": "So11111111111111111111111111111111111111112",
+    "baseVault": "BFJrGT3GeqS687P9tP2PRBsR79cYkGWGeHCKjKMsXpei",
+    "quoteVault": "74ZYuWP3FWeuyMoVUqTUBCjDWsZwkeZXm9vgDNQNwEbv",
+    "sha256": "f2c74541e4270871c9868cacdea64607b615c1b44f3be725c94eb8f7875c0f12",
+    "vaultBankSlot": 479695444,
+    "vaults": [
+      {
+        "address": "BFJrGT3GeqS687P9tP2PRBsR79cYkGWGeHCKjKMsXpei",
+        "tokenProgram": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+        "mint": "7R4MP6VX7n3RMNhL9zsk5Zu5ibZvwq8npUYnRq7epump",
+        "authority": "58XqWPXDGp3GfU9DAFxs8C1GJwTLdHdQhJRofAF5yWTV",
+        "amount": "316423467337024",
+        "nativeReserve": null,
+        "isFrozen": false
+      },
+      {
+        "address": "74ZYuWP3FWeuyMoVUqTUBCjDWsZwkeZXm9vgDNQNwEbv",
+        "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+        "mint": "So11111111111111111111111111111111111111112",
+        "authority": "58XqWPXDGp3GfU9DAFxs8C1GJwTLdHdQhJRofAF5yWTV",
+        "amount": "87618940065",
+        "nativeReserve": "1488440",
+        "isFrozen": false
+      }
+    ]
+  },
+  "rent": {
+    "program": {
+      "bytes": 36,
+      "lamports": "422300"
+    },
+    "programData": {
+      "bytes": 1149821,
+      "lamports": "2961118675"
+    },
+    "loaderBuffer": {
+      "bytes": 1149813,
+      "lamports": "2961098075"
+    },
+    "router": {
+      "bytes": 131,
+      "lamports": "666925"
+    },
+    "priceConfig": {
+      "bytes": 40,
+      "lamports": "432600"
+    },
+    "primaryAssetEach": {
+      "bytes": 177,
+      "lamports": "785375"
+    }
+  },
+  "knownCosts": {
+    "permanentProgramRentLamports": "2961540975",
+    "temporaryBufferLamports": "2961098075",
+    "fourSetupRentLamports": "2670275",
+    "fourExactSetupMessageFeesLamports": "30000",
+    "fourSetupRentAndFeesLamports": "2700275",
+    "operatingReserveLamports": "3000000000",
+    "minimumKnownCapitalWithSamePayerBufferReuseExcludingUnknownFeesAndCostsLamports": "5964241250",
+    "conservativeRentOverlapCapitalPlusKnownSetupReserveExcludingUnknownLamports": "8925339325",
+    "payerCurrentBalanceLamports": "0",
+    "samePayerKnownMinimumShortfallLamports": "5964241250",
+    "doubleRentIsNotMinimumFunding": true,
+    "standardAgaveCliTemporaryBufferFundingLamports": "2961118675",
+    "standardAgaveCliBufferOverMinimumRentLamports": "20600",
+    "conservativeOverlapWithStandardAgaveCliBufferLamports": "8925359925"
+  },
+  "roleSetupFunding": [
+    {
+      "role": "adminUpgrade",
+      "address": "5ThgFz4yFPX6fQ8mdaPjtKXeYYA6RwEMjkC2vaPMA6oi",
+      "currentLamports": "0",
+      "knownSetupRentLamports": "2003350",
+      "knownSetupMessageFeesLamports": "20000",
+      "knownSetupMinimumLamports": "2023350",
+      "knownSetupShortfallLamports": "2023350",
+      "guardianOperationalFeesUnknown": false
+    },
+    {
+      "role": "automationOperator",
+      "address": "AhqtNTDn7F1JVJGnSbWHtGCDFmxMunJPEgUbfPxQyz95",
+      "currentLamports": "0",
+      "knownSetupRentLamports": "666925",
+      "knownSetupMessageFeesLamports": "10000",
+      "knownSetupMinimumLamports": "676925",
+      "knownSetupShortfallLamports": "676925",
+      "guardianOperationalFeesUnknown": false
+    },
+    {
+      "role": "priceAttestor",
+      "address": "CDCGMm998cb5zDwmeC31KAZWukD2KKYKPsNHVjdicmEF",
+      "currentLamports": "0",
+      "knownSetupRentLamports": "0",
+      "knownSetupMessageFeesLamports": "0",
+      "knownSetupMinimumLamports": "0",
+      "knownSetupShortfallLamports": "0",
+      "guardianOperationalFeesUnknown": false
+    },
+    {
+      "role": "offlineGuardian",
+      "address": "7RH4Wdmj5Z6ixiKJgcTdxnPPyqmE6m2vt6uio6naFxNZ",
+      "currentLamports": "0",
+      "knownSetupRentLamports": "0",
+      "knownSetupMessageFeesLamports": "0",
+      "knownSetupMinimumLamports": "0",
+      "knownSetupShortfallLamports": "0",
+      "guardianOperationalFeesUnknown": true
+    }
+  ],
+  "unknowns": [
+    {
+      "item": "Loader create-buffer/write/deploy/close exact messages and exact count/signers",
+      "status": "UNKNOWN",
+      "reason": "No final buffer public identity, actual CLI artifact/flags or exact unsigned loader message set supplied;900/1000-byte upload estimates are not exact fee quotes."
+    },
+    {
+      "item": "Address lookup table creation/extensions/deactivation rent and fees",
+      "status": "UNKNOWN",
+      "reason": "No exact table address/instructions, entry count, payer or lifecycle provided."
+    },
+    {
+      "item": "Guardian initial operational funding and monitored-call fees",
+      "status": "UNKNOWN",
+      "reason": "No exact guardian messages/call-count bound/reserve supplied."
+    },
+    {
+      "item": "Capped canary principal/servicefees/rent/slippage/cleanup",
+      "status": "UNKNOWN",
+      "reason": "No exact canary instructions and finite per-case cost ledger supplied."
+    },
+    {
+      "item": "Initialization beyond the four explicit setup instructions",
+      "status": "UNKNOWN",
+      "reason": "Treasury/configuration/automation routes may require further account setup; none is silently counted as zero."
+    },
+    {
+      "item": "Funding-transfer transaction fees",
+      "status": "UNKNOWN",
+      "reason": "No funded source wallet or exact funding messages supplied; current role minimums exclude transfer-message fees."
+    },
+    {
+      "item": "Current selected pool feature flags and full canary admissibility",
+      "status": "UNKNOWN",
+      "reason": "Ownership, base/quote mint and both token-vault identities/balances refreshed. No complete SDK feature-flag/replay admission is claimed by this cost screen."
+    }
+  ],
+  "fundingInterpretation": {
+    "loader": "Fresh Loader-v3 drains Buffer lamports to its deployment payer before allocating ProgramData in the SAME instruction; funding capital can be reused if and only if the reviewed deploy uses the same recipient/payer. Buffer is not an additional permanent cost or a sale/refund offset.",
+    "minimum": "Known lower bound only. Full minimum = known same-payer capital + exact loader fees + exact additional setup/LUT/guardian/canary/funding fees and any retained buffer exposure.",
+    "conservativeOverlap": "Shown as a deliberately conservative simultaneous-rent reservation. It is not claimed to be required by the standard same-payer Loader-v3 path.",
+    "cap": "15 SOL already owner-accepted; current unknowns prevent full-budget admission. No new funding authorization or transfer proposed by this observation."
+  },
+  "payerReferenceResolution": {
+    "selectedPublicIdentity": "E9tQpKSi29HczaYdJKbiPLf2uhYEbNhq19muExsRdmgL",
+    "configuredReference": ".secrets/mainnet-release-wallets/superseded-20261122/deployment-payer-keypair.json",
+    "existingPublicCustodyEvidence": "docs/evidence/selected-custody-local-2026-11-30.json",
+    "publicEvidenceMatchesConfiguredReference": true,
+    "newerFilenameAlternative": {
+      "reference": ".secrets/mainnet-release-wallets/deployment-payer-mainnet-20261126.json",
+      "publicIdentityFromPriorEvidence": "EnXiB4urWc7xoTGHw7sYSibb9wHLU4Nkk15TxZmXrSqR",
+      "selected": false
+    },
+    "privateKeyRevalidationPerformed": false,
+    "note": "Resolved by public recorded identity only; directory label superseded does not authorize substituting another public payer.",
+    "publicEvidenceObservedAt": "2026-11-30T02:49:00.373Z",
+    "publicEvidenceActuallyCompared": true
+  },
+  "status": "PARTIAL_EXACT_READONLY_COST_INVENTORY",
+  "fullBudgetComplete": false,
+  "deploymentAuthorized": false,
+  "finishedAt": "2026-12-10T06:16:37.768Z",
+  "quoteTemporalScope": {
+    "accountBalancesAndPdaAbsence": "One finalized getMultipleAccounts bank at slot479695444",
+    "setupFeeContext": "Per-message quote context slots retained individually; not one atomic fee bank.",
+    "rent": "getMinimumBalanceForRentExemption has no context-slot result; each genuine public quote was made within checkedAt..finishedAt. Rerun before deployment.",
+    "blockhash": "Historical unsigned inventory only. Must rebuild with a current blockhash and re-quote before signing."
+  },
+  "proposedFundingPlan": {
+    "status": "PROPOSAL_ONLY_INCOMPLETE_NOT_AUTHORIZATION",
+    "selectedFundingDestination": "E9tQpKSi29HczaYdJKbiPLf2uhYEbNhq19muExsRdmgL",
+    "allSelectedRolesCurrentlyZero": true,
+    "approvedCeilingLamports": "15000000000",
+    "knownAllocationLamports": {
+      "samePayerLoaderCapital": "2961540975",
+      "adminUpgradeFourSetupShare": "2023350",
+      "automationOperatorInitializeAndThreeSolReserve": "3000676925",
+      "priceAttestorSetupFees": "0",
+      "guardianKnownSetupFees": "0"
+    },
+    "knownAllocationTotalLamports": "5964241250",
+    "operatingReserveDistribution": "Proposed3SOL at selected automation operator, preserving it after router rent/fee. Distribution is a planning proposal, not an owner decision or transfer.",
+    "unknownAdditionalLamports": null,
+    "conditionalMaximumUnknownAboveSamePayerKnownCapitalLamports": "9035758750",
+    "conditionalMaximumUnknownUnderConservativeCliBufferOverlapLamports": "6074640075",
+    "executionOrder": [
+      "Pin exact release/CLI/loader buffer public identity, zero-priority instructions, original-attempt policy and all loader-message fee quotes.",
+      "Complete exact LUT/guardian/canary/additional-setup/funding-transfer instructions and finite debit bounds.",
+      "Present final aggregate peak, permanent rent, fees, reserve distribution and every original identity for root release admission under existing15SOL ceiling.",
+      "If later authorized, fund selectedE9payer only for the reviewed full requirement; allocate selectedowner/operator amounts via separately reviewed exact funding messages.",
+      "Deploy once with exactmaxlen1149776 and samepayer buffer refund destination, verifyfinalizedbytes/authority before the orderedfour setup messages.",
+      "Retain original unknown transactions/buffers for reconciliation; do not budget a new buffer or refund credit as an extra deployment allowance."
+    ],
+    "fundingTransfersPrepared": false,
+    "reasonNoExactFinalFundingAmount": "Loader message fees, LUT, guardian, capped canary, remaining initialization and funding-transfer messages remain unknown.5.964241250SOL is only the known lower bound, never a complete required funding quote."
+  },
+  "sources": {
+    "loaderFreshDeployRefundOrder": "https://github.com/anza-xyz/agave/blob/v4.1.2/programs/bpf_loader/src/lib.rs#L259-L280",
+    "cliBufferFundingAndExactMessages": "https://github.com/anza-xyz/agave/blob/v4.1.2/cli/src/program.rs#L2433-L2551",
+    "exactFeeRpc": "https://solana.com/developers/docs/rpc/http/getfeeformessage",
+    "rentRpc": "https://solana.com/developers/docs/rpc/http/getminimumbalanceforrentexemption"
+  },
+  "loaderCapitalNotes": [
+    "The observed buffer rent is minimum rent for37+ELFbytes. StandardAgavev4.1.2 freshCLI instead funds buffer at ProgramData rent,20,600lamports more; this is a temporary overfund, not additional permanent rent.",
+    "At finalized freshdeploy Loader-v3 credits the entirebuffer to SAMEdeploymentpayer BEFORE creating ProgramData; this supports samecapital reuse. CLI/samepayer/onebuffer/oneoriginal assumptions must be pinned in actual execution.",
+    "Conservative overlap is8.925359925SOL using standardCLI buffer overfund, knownfoursetup and3SOLreserve. This is not a minimum requirement, and excludes all unknown fees/cases."
+  ],
+  "focusedBuilderVerification": {
+    "command": "node --test tests/readiness/mainnet-setup-unsigned.test.mjs",
+    "passed": 7,
+    "failed": 0,
+    "skipped": 0
+  }
+}

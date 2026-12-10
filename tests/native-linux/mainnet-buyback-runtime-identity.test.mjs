@@ -1,0 +1,10 @@
+// Public synthetic host attestation only. Run in a root-UID Linux test process;
+// this file never creates a signing key, contacts RPC or starts a service.
+import test from 'node:test';import assert from 'node:assert/strict';import {mkdtemp,writeFile,readFile,chmod,rm,link,symlink} from 'node:fs/promises';import {tmpdir} from 'node:os';import {resolve,join,dirname} from 'node:path';import {pathToFileURL} from 'node:url';
+assert.equal(process.platform,'linux');assert.equal(process.geteuid(),0,'Native public attestation fixture must be owned by root.');
+const root=resolve('.'),path=resolve('server/mainnet-buyback-price-admission.mjs');let source=await readFile(path,'utf8');for(const match of [...source.matchAll(/from\s*['"]([^'"]+)['"]/g)]){const name=match[1],url=name.startsWith('.')?pathToFileURL(resolve(root,'server',name)).href:name.startsWith('node:')?name:import.meta.resolve(name);source=source.replaceAll(`'${name}'`,`'${url}'`);}
+const {readMainnetBuybackRuntimeIdentity}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
+test('native root-owned readonly public runtime identity requires canonical single-link UID0 mode0444 bytes',async t=>{
+ const directory=await mkdtemp(join(tmpdir(),'mainnet-public-runtime-identity-'));t.after(()=>rm(directory,{recursive:true,force:true}));const file=join(directory,'runtime.json'),identity={schemaVersion:1,sourceRevision:'b'.repeat(40),imageId:'sha256:'+'c'.repeat(64),graphSha256:'d'.repeat(64)};await writeFile(file,JSON.stringify(identity),{mode:0o444});assert.deepEqual(await readMainnetBuybackRuntimeIdentity(file),identity);
+ await chmod(file,0o644);await assert.rejects(readMainnetBuybackRuntimeIdentity(file));await chmod(file,0o444);const hard=join(directory,'hard.json');await link(file,hard);await assert.rejects(readMainnetBuybackRuntimeIdentity(file));await rm(hard);const symbolic=join(directory,'symbolic.json');await symlink(file,symbolic);await assert.rejects(readMainnetBuybackRuntimeIdentity(symbolic));
+});

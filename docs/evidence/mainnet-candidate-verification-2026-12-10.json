@@ -1,0 +1,233 @@
+{
+  "checkedAt": "2026-12-10T06:23:49.500Z",
+  "scope": "local-VM-public-finalized-snapshots-not-mainnet-financial-acceptance",
+  "sourceRevision": "55e45efd24852679ec87ed85fc3aae48edd3bc9b",
+  "sourceTree": "4f172a2cff65dfe708fb41e52efcbae444e724d2",
+  "contractTree": "9ab900862d62fd7cbb35fac0e577307ec5d306dc",
+  "binary": {
+    "bytes": 1149776,
+    "sha256": "f349aca61b089f89be44aa7f832a4b23a00813a3815b3785b4c69b3fd6127e6e"
+  },
+  "compilerSha256": "e74835c5f7b9147151f8d1970e4433a3e5c6f95fc9b1c1bcaffdb423b54678bd",
+  "lockfileSha256": "388cc9337ee662c95c3cec9c4744edd3a74b4f00a33eaf1d471e6c1b160a0c24",
+  "buildSettings": [
+    "features=mainnet-v3-program",
+    "arch=v0",
+    "platform-tools=v1.54",
+    "opt-level=z",
+    "strip=true",
+    "locked=true"
+  ],
+  "sourceStatus": "",
+  "results": [
+    {
+      "name": "primary",
+      "passed": 4,
+      "failed": 0,
+      "ignored": 0,
+      "logSha256": "f897c914376ebe8c462ee5c3e58b531fd1a94cb2ae1f2cec5ec4e669f337a4b6"
+    },
+    {
+      "name": "sell5",
+      "passed": 4,
+      "failed": 0,
+      "ignored": 0,
+      "logSha256": "7d932592a76b6fbe08574d95d91b353cfd09c58b0436b7cccbfd4ed72b53883a"
+    },
+    {
+      "name": "sell6",
+      "passed": 4,
+      "failed": 0,
+      "ignored": 0,
+      "logSha256": "bbda37d4388d351200490695353d9c0d14b0232e55bea4a85f5dad9d9022831f"
+    },
+    {
+      "name": "sell7",
+      "passed": 4,
+      "failed": 0,
+      "ignored": 0,
+      "logSha256": "6a7784a63e311d34928633d2f8b7c996da7b1c28978d682e28805005780bbd48"
+    },
+    {
+      "name": "milestone",
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "logSha256": "47c7af29b59a74b5cc6a56c88e9ebe08ac21b5e4cc9b9f5ab27ace13bda07bf0"
+    },
+    {
+      "name": "core-app_account_setup",
+      "passed": 4,
+      "failed": 0,
+      "ignored": 0,
+      "logSha256": "bae911113fc4f59550431162220875dfa6d01b5dc38da9a9567423765c27a73c"
+    },
+    {
+      "name": "core-rich_assets",
+      "passed": 11,
+      "failed": 0,
+      "ignored": 0,
+      "logSha256": "9ad106d4ff8156a628628c51fd99adb887b3f1427f1efff36a4f8815a87fb4ad"
+    },
+    {
+      "name": "core-protocol_guard",
+      "passed": 25,
+      "failed": 0,
+      "ignored": 0,
+      "logSha256": "150433b459ff6ddb5fb67b012166700ae1397554dad4a83d032e901403142383"
+    },
+    {
+      "name": "core-reward_mainnet_gates",
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "logSha256": "be2c80c55312321c139f312aaed5e9231a972fd5dd39b5d7ca8616305dfc3efb"
+    },
+    {
+      "name": "core-fresh_loader_deploy",
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "logSha256": "69f22ec33e835498caddb1d3b0544c7c9832fb5f9065cdb7a336246c65f4856d"
+    },
+    {
+      "name": "core-lib",
+      "passed": 29,
+      "failed": 0,
+      "ignored": 0,
+      "logSha256": "846c281fa6a77603724f69cf2a570cca7f152bc5c33400493dd6b507059ee588"
+    }
+  ],
+  "totalPassed": 88,
+  "failures": 0,
+  "ignored": 0,
+  "fixtures": [
+    {
+      "name": "primary",
+      "sha256": "b42f1f09118cfb560382585ac9bb62b5373007e5ca2e2ab222e262fa6823c8b2",
+      "observedAt": "2026-12-10T06:09:56.197Z",
+      "slot": 479693571,
+      "cluster": "mainnet-beta",
+      "programs": [
+        {
+          "address": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+          "programData": "6naEzKeUuFh1Jeeu51NXQgr5qkXgXtc9WKNct4xynVJc",
+          "file": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA.so",
+          "bytes": 10485715,
+          "sha256": "f805e0e4f4af4113e4b131b845de63d4c3562c0c7dc26a7d92b1717253e2f47e"
+        },
+        {
+          "address": "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ",
+          "programData": "75Uu23mqWBb8LM8vDppqC1mQAnCcBuLXhVaDezVMQLRw",
+          "file": "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ.so",
+          "bytes": 948944,
+          "sha256": "303fd7a4540bcd42e9ce715cb7ee5bcde9a1dae27605955d6a45228ed9503e73"
+        }
+      ]
+    },
+    {
+      "name": "milestone",
+      "sha256": "fbb18647348ae2450a30880312477dc8144bd6af7d288aa769bda3ad95f0899b",
+      "observedAt": "2026-12-10T06:10:04.372Z",
+      "slot": 479693610,
+      "cluster": "mainnet-beta",
+      "programs": [
+        {
+          "address": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+          "programData": "6naEzKeUuFh1Jeeu51NXQgr5qkXgXtc9WKNct4xynVJc",
+          "file": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA.so",
+          "bytes": 10485715,
+          "sha256": "f805e0e4f4af4113e4b131b845de63d4c3562c0c7dc26a7d92b1717253e2f47e"
+        },
+        {
+          "address": "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ",
+          "programData": "75Uu23mqWBb8LM8vDppqC1mQAnCcBuLXhVaDezVMQLRw",
+          "file": "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ.so",
+          "bytes": 948944,
+          "sha256": "303fd7a4540bcd42e9ce715cb7ee5bcde9a1dae27605955d6a45228ed9503e73"
+        }
+      ]
+    },
+    {
+      "name": "sell5",
+      "sha256": "bf9c4214a07e626ee579f08bdab95fc114bba42cc5b1a16c37e3ba480a74096c",
+      "observedAt": "2026-12-10T06:10:56.919Z",
+      "slot": 479693851,
+      "cluster": "mainnet-beta",
+      "programs": [
+        {
+          "address": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+          "programData": "6naEzKeUuFh1Jeeu51NXQgr5qkXgXtc9WKNct4xynVJc",
+          "file": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA.so",
+          "bytes": 10485715,
+          "sha256": "f805e0e4f4af4113e4b131b845de63d4c3562c0c7dc26a7d92b1717253e2f47e"
+        },
+        {
+          "address": "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ",
+          "programData": "75Uu23mqWBb8LM8vDppqC1mQAnCcBuLXhVaDezVMQLRw",
+          "file": "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ.so",
+          "bytes": 948944,
+          "sha256": "303fd7a4540bcd42e9ce715cb7ee5bcde9a1dae27605955d6a45228ed9503e73"
+        }
+      ]
+    },
+    {
+      "name": "sell6",
+      "sha256": "b9df67d54021090de72cc4bbc4f9744d578f1c2db588efb9ad777ba38ca7a233",
+      "observedAt": "2026-12-10T06:11:21.134Z",
+      "slot": 479693962,
+      "cluster": "mainnet-beta",
+      "programs": [
+        {
+          "address": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+          "programData": "6naEzKeUuFh1Jeeu51NXQgr5qkXgXtc9WKNct4xynVJc",
+          "file": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA.so",
+          "bytes": 10485715,
+          "sha256": "f805e0e4f4af4113e4b131b845de63d4c3562c0c7dc26a7d92b1717253e2f47e"
+        },
+        {
+          "address": "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ",
+          "programData": "75Uu23mqWBb8LM8vDppqC1mQAnCcBuLXhVaDezVMQLRw",
+          "file": "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ.so",
+          "bytes": 948944,
+          "sha256": "303fd7a4540bcd42e9ce715cb7ee5bcde9a1dae27605955d6a45228ed9503e73"
+        }
+      ]
+    },
+    {
+      "name": "sell7",
+      "sha256": "7e609f69bc3773ca20f1e18da94a8cb36a616c6fd53339638700ac10f2b2bcca",
+      "observedAt": "2026-12-10T06:11:23.000Z",
+      "slot": 479693971,
+      "cluster": "mainnet-beta",
+      "programs": [
+        {
+          "address": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+          "programData": "6naEzKeUuFh1Jeeu51NXQgr5qkXgXtc9WKNct4xynVJc",
+          "file": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA.so",
+          "bytes": 10485715,
+          "sha256": "f805e0e4f4af4113e4b131b845de63d4c3562c0c7dc26a7d92b1717253e2f47e"
+        },
+        {
+          "address": "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ",
+          "programData": "75Uu23mqWBb8LM8vDppqC1mQAnCcBuLXhVaDezVMQLRw",
+          "file": "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ.so",
+          "bytes": 948944,
+          "sha256": "303fd7a4540bcd42e9ce715cb7ee5bcde9a1dae27605955d6a45228ed9503e73"
+        }
+      ]
+    }
+  ],
+  "custodyGuardian": {
+    "pass": 15,
+    "fail": 0,
+    "skip": 0,
+    "scope": "synthetic fixture keys on actual Linux; no selected custody admission",
+    "logSha256": "06472a64bf6119593090fb525ab55f16901529791e1fc52996cb0bd18ec6df03"
+  },
+  "mainnetKeysLoaded": 0,
+  "mainnetTransactionsSigned": 0,
+  "mainnetTransactionsSubmitted": 0,
+  "mainnetActivationAuthorized": false,
+  "liveCasesVerified": 0
+}

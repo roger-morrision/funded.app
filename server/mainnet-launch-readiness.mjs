@@ -1,19 +1,21 @@
 import {reviewedMainnetManifest} from '../mainnet-program.js';
 import {PROTOCOL_FEE_SPLIT} from '../config/protocol-fee-split.js';
-import {mainnetLaunchIdentities,readMainnetLaunchContext} from './mainnet-launch-context.mjs';
+import {mainnetLaunchIdentities} from './mainnet-launch-context.mjs';
+import {mainnetExecutionSupport,readMainnetSigningReadiness} from './mainnet-signing-readiness.mjs';
 import {activeProtocolFeeSplit} from './active-protocol-fee.mjs';
 
 // Readiness is deliberately separate from launch execution. This public reader
 // receives neither signer getters nor custody resolvers and never starts workers.
 export function createMainnetLaunchReadiness({env,store,solanaRpcUrl,connectionFactory,
-  verificationTimeoutMs=30000,release=reviewedMainnetManifest()}){
+  verificationTimeoutMs=30000,release=reviewedMainnetManifest(),conversion}){
   release=structuredClone(release);
   let pending;
   const check=async()=>{
     const result={ready:false,cluster:'mainnet-beta',programId:env.FUNDED_V3_FEE_ROUTER_PROGRAM_ID||null,
       initialAuthority:null,beneficiaryRoutingOnChainEnforced:false,protocolSplit:PROTOCOL_FEE_SPLIT,
       reasons:['Mainnet launch execution remains disabled pending production integration and activation approval.'],
-      preparation:{status:'blocked',scope:'public-program-prerequisites-only',signingEnabled:false,reason:null}};
+      preparation:{status:'blocked',scope:'public-program-prerequisites-only',signingEnabled:false,reason:null},
+      signingReadiness:{status:'unverified',executionSupport:mainnetExecutionSupport(),signingEnabled:false,financialAdmission:false,activationAuthorized:false}};
     const controller=new AbortController();let timer;
     try{
       const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>{controller.abort();reject(Error('Timed out'));},verificationTimeoutMs);});
@@ -25,8 +27,9 @@ export function createMainnetLaunchReadiness({env,store,solanaRpcUrl,connectionF
         return result;
       }
       const connection=connectionFactory(solanaRpcUrl,{signal:controller.signal});
-      const proof=await Promise.race([readMainnetLaunchContext({connection,env,release,store}),
+      const signing=await Promise.race([readMainnetSigningReadiness({connection,env,release,store,conversion}),
         timeout]);
+      const proof=signing.publicContext;result.signingReadiness=signing;
       result.initialAuthority=proof.operator;result.protocolSplit=proof.protocolSplit;
       result.beneficiaryRoutingOnChainEnforced=true;
       result.preparation={...result.preparation,status:'verified',proof};

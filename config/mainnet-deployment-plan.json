@@ -42,7 +42,7 @@
   "genesisHash": "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d",
   "mainnetActivationAuthorized": false,
   "productionReleaseRevision": null,
-  "referenceArtifactStatus": "Current ExUNA candidate: 1149776 bytes, SHA-256 f349aca61b089f89be44aa7f832a4b23a00813a3815b3785b4c69b3fd6127e6e, contract tree 91947437a909c06994ce4c07ece9c3e2d98374c9. Two clean local builds and GitHub CI are byte-identical. Independent owner-accepted production review, custody admission, funding and live acceptance remain open; Mainnet activation remains disabled.",
+  "referenceArtifactStatus": "Current ExUNA candidate: 1149776 bytes, SHA-256 f349aca61b089f89be44aa7f832a4b23a00813a3815b3785b4c69b3fd6127e6e, current 55 contract tree 9ab900862d62fd7cbb35fac0e577307ec5d306dc and lockfile SHA-256 388cc9337ee662c95c3cec9c4744edd3a74b4f00a33eaf1d471e6c1b160a0c24. One clean current-source build reproduced the unchanged prior reviewed ELF; historical two-build/CI evidence remains separately recorded. Current-source local VM verification passed 88 cases (71 core and 17 finalized-public-snapshot CPI). Conditional AI review is recorded, not executable release admission or professional audit. Full deployed ProgramData hash, custody admission, funding and all 14 live cases remain open; Mainnet activation remains disabled.",
   "reviewCandidateReference": "config/mainnet-review-candidate.json",
   "currentPlaceholderBuild": {
     "variant": "productionBuildCheck",

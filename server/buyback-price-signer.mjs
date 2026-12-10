@@ -3,6 +3,8 @@ import {readFileSync} from 'node:fs';
 import {PublicKey} from '@solana/web3.js';
 import nacl from 'tweetnacl';
 import {DEVNET_GENESIS_HASH} from './automatic-reward-chain.mjs';
+import {requireSolanaCluster,SOLANA_GENESIS} from '../solana-network.js';
+import {reviewedMainnetManifest} from '../mainnet-program.js';
 
 export const priceConfigAddress = program => PublicKey.findProgramAddressSync(
   [Buffer.from('buyback-price-signer-v1')], new PublicKey(program))[0];
@@ -23,10 +25,15 @@ export function buybackPriceService(env=process.env) {
   return {signer,endpoint,token};
 }
 
-export async function priceSignerActivated(connection,program,signer) {
+export async function priceSignerActivated(connection,program,signer,{cluster='devnet'}={}) {
+  requireSolanaCluster(cluster);
+  if(cluster==='mainnet-beta'){
+    const release=reviewedMainnetManifest();
+    if(!release||release.programId!==String(program))throw Error('Mainnet price activation requires the exact committed reviewed program.');
+  }
   const [genesis,account]=await Promise.all([connection.getGenesisHash(),
     connection.getAccountInfo(priceConfigAddress(program),'finalized')]);
-  return genesis===DEVNET_GENESIS_HASH&&account?.owner.equals(new PublicKey(program))===true&&account.data.length===40
+  return genesis===(cluster==='devnet'?DEVNET_GENESIS_HASH:SOLANA_GENESIS[cluster])&&account?.owner.equals(new PublicKey(program))===true&&account.data.length===40
     &&account.data.subarray(0,8).equals(discriminator)&&account.data.subarray(8).equals(signer.toBuffer());
 }
 

@@ -45,7 +45,7 @@ test('split-read program fallback preserves legacy capture but cannot qualify an
 
 test('indexed base retains mint and token bytes from the same atomic context',async t=>{
   const f=await communityArchiveFixture(t),connection={...f.connection,rpcEndpoint:'https://offline.invalid'};
-  const base=await readIndexedCommunityBase({connection,mintKey:f.eligibility,retainEvidence:true,fetchImpl:async()=>({ok:true,json:async()=>({result:{token_accounts:f.addresses.map(address=>({address:String(address)}))}})})});
+  const base=await readIndexedCommunityBase({connection,mintKey:f.eligibility,retainEvidence:true,fetchImpl:async(_url,o)=>({ok:true,json:async()=>({result:{token_accounts:JSON.parse(o.body).params.page===1?f.addresses.map(address=>({address:String(address)})):[]}})})});
   assert.equal(base.bankEvidence.sameBank,true);assert.equal(base.bankEvidence.source,'indexed-atomic-bank');assert.equal(base.bankEvidence.mintContextSlot,base.slot);
   assert.equal(Buffer.from(base.bankEvidence.mint.account.dataBase64,'base64').readBigUInt64LE(36),100n);
 });
@@ -107,7 +107,7 @@ test('a corrupt existing content-addressed file refuses idempotent publication a
 
 test('indexed capture qualifies through prepareFresh durable publication and offline restart',async t=>{
   const f=await communityArchiveFixture(t);f.connection.rpcEndpoint='https://offline.invalid';
-  t.mock.method(globalThis,'fetch',async()=>({ok:true,json:async()=>({result:{token_accounts:f.addresses.map(address=>({address:String(address)}))}})}));
+  t.mock.method(globalThis,'fetch',async(_url,o)=>({ok:true,json:async()=>({result:{token_accounts:JSON.parse(o.body).params.page===1?f.addresses.map(address=>({address:String(address)})):[]}})}));
   f.connection.getTokenLargestAccounts=async()=>{throw Error('Indexed path must be retained');};
   const record=await f.service().prepare(f.input),payload=JSON.parse(await readFile(join(f.directory,record.snapshotEvidence.sha256+'.json'),'utf8'));
   assert.equal(payload.evidence.bankEvidence.source,'indexed-atomic-bank');assert.equal(payload.evidence.bankEvidence.observedContext.slot,1002);

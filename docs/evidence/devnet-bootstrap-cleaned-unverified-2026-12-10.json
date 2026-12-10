@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "readOnly": true,
+  "checkedAt": "2026-12-10T06:50:03.189Z",
+  "baseReport": "tmp/devnet-bootstrap-final-original-only-forensics-55e45efd-20261210.json",
+  "baseReportSha256": "219456daa7236d885ce611c562dfb3a327fbdfcb24d7bfa30208b28574e1f00a",
+  "status": "cleaned-unverified",
+  "airdropVerified": false,
+  "fullDualArchiveProof": false,
+  "oneFundedLifecycleConsumed": true,
+  "noFurtherFundedRetry": true,
+  "expiredOriginalWindow": {
+    "expiresAt": 1796884603,
+    "observedAfterExpiry": true,
+    "unpaidCanonicalRecipients": 28,
+    "onchainOrNormalLedgerPayoutRows": 0,
+    "barrier": "pending",
+    "reopenForbidden": true
+  },
+  "serverOriginal": {
+    "directory": "tmp/devnet-bootstrap-server-only-original-preservation-55e45efd-20261210",
+    "sha256": "17f00244c5aaf7840103bce6977e73ef18f772a01f9f10af7dbe79d7c17996df",
+    "bytes": 5068784,
+    "verifiedServerOnlyCopy": true,
+    "notIndependentAcquisition": true
+  },
+  "finalWalletLamports": "0",
+  "authorityFloorSatisfied": true,
+  "ownerFloorSatisfied": true,
+  "actualAndPendingLiabilitiesAllZero": true,
+  "ancillary": {
+    "configurationHash": "92ad5c4c9bfc1c469e335f44fc07f76c85e5b44cd1b7e621963e8efb83b6f916",
+    "sourceCount": 0,
+    "rows": 0,
+    "fullRemainingMaximumLamports": "30015000",
+    "capsEnforced": true
+  },
+  "grossCostScreen": {
+    "nativeLaunchAndBuyActualDebitsPlusFundSellRefundFeesPlusSavedSellAppFeeReservationLamports": "903809171",
+    "noSaleOrRefundCreditOffsets": true,
+    "savedSellAppFeeReservationLamports": "6487258",
+    "walletNetworkFeesLamports": "25000",
+    "walletNetworkCapLamports": "50000",
+    "funderNetworkFeeLamports": "5000",
+    "authorityAndOwnerPayoutDebitsLamports": "0",
+    "ancillaryObservedDebitsLamports": "0",
+    "underApproved1_2b": true,
+    "underOriginal1_142075b": true,
+    "feeReservationBasis": "Sellappfee is the saved approvedoriginal quote reservation; root verifiedactualsale/referralreceipt separately. No sale/refundcapital is subtracted."
+  },
+  "rootIndependentRefundProof": "tmp/devnet-bootstrap-root-refund-proof-55e45efd-20261210.json",
+  "originalJournalHash": "007616c9da3656fdfa217b1879987de7b79b12e6acfac490ff2d64176c790591",
+  "signatures": 0,
+  "submissions": 0,
+  "serverMutations": 0,
+  "refundProof": {
+    "checkedAt": "2026-12-10T06:45:53.223Z",
+    "cluster": "devnet",
+    "readOnly": true,
+    "exactOriginal": true,
+    "signature": "4GMT4GP5zKxvymdY2yQ5TQHQjLEAwcAwk6TonDmNcZdDjEgM1cjCag6sFRvvJcPU8VVgJhbmif3Puj1pXPoeKAFx",
+    "finalized": true,
+    "slot": 531456888,
+    "networkFeeLamports": "5000",
+    "funderCreditLamports": "892888454",
+    "returnedRentLamports": "767350",
+    "nativeRefundLamports": "892121104",
+    "walletBalanceLamports": "0",
+    "purchasedTokenAccountClosed": true,
+    "fundedLifecycles": 1,
+    "completionBuys": 1,
+    "allFiveWalletOriginalsFinalized": true,
+    "airdropVerified": false,
+    "independentArchivePersisted": false,
+    "newFundingForbidden": true,
+    "mainnetActions": 0
+  },
+  "saleProof": {
+    "checkedAt": "2026-12-10T06:43:36.658Z",
+    "readOnly": true,
+    "exactOriginal": true,
+    "signature": "4PsLzhRZF5eGxEvpB3Fd8UEQz9eRPb3bHaRXCALnC9tJCUHNjGnLvT6cPhZNMs45ASEqPjSiPXohC2vBF8mjn9uu",
+    "finalized": true,
+    "slot": 531455320,
+    "netCreditLamports": "641443017",
+    "tokenDebitRaw": "763100000000000",
+    "networkFeeLamports": "5000",
+    "appFeeLamports": "6487258",
+    "airdropVerified": false,
+    "mainnetActions": 0
+  },
+  "tradeRecords": {
+    "buy": {
+      "signature": "43BfKsGKXQQbmo6iWtoNJZWuaRT3jvjosfeigNn5GGX11YquMatmJ23PeaZUKTxQcjYeVpb9e1pgLookvXtz9U7u",
+      "finalized": true,
+      "httpStatus": 200,
+      "checkedAt": "2026-12-10T06:50:43.649Z"
+    },
+    "sell": {
+      "signature": "4PsLzhRZF5eGxEvpB3Fd8UEQz9eRPb3bHaRXCALnC9tJCUHNjGnLvT6cPhZNMs45ASEqPjSiPXohC2vBF8mjn9uu",
+      "finalized": true,
+      "httpStatus": 200,
+      "checkedAt": "2026-12-10T06:45:23.809Z"
+    }
+  }
+}

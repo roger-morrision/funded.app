@@ -1,0 +1,26 @@
+{
+  "checkedAt": "2026-12-10T06:01:58.442Z",
+  "readOnly": true,
+  "endpointOrigin": "https://api.mainnet-beta.solana.com",
+  "genesisHash": "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d",
+  "slot": 479691341,
+  "methods": [
+    "getGenesisHash",
+    "getMultipleAccounts"
+  ],
+  "program": {
+    "address": "ExUNAWehW776wp6Aw8noYkuGDMvgdHYKdk7jGm6PXghZ",
+    "exists": false,
+    "executable": null,
+    "owner": null
+  },
+  "deploymentPayer": {
+    "address": "E9tQpKSi29HczaYdJKbiPLf2uhYEbNhq19muExsRdmgL",
+    "exists": false,
+    "lamports": 0
+  },
+  "walletOrCredentialAccess": false,
+  "signatures": 0,
+  "transactions": 0,
+  "mainnetMutations": 0
+}

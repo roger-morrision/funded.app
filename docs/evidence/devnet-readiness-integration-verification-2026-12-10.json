@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-12-10T07:58:54.555Z",
+  "baseline": "55e45efd24852679ec87ed85fc3aae48edd3bc9b",
+  "scope": "Local source integration verification before Devnet deployment; not financial acceptance",
+  "checks": [
+    {
+      "name": "root",
+      "command": "node --test --test-concurrency=4 tests/*.test.mjs",
+      "log": "tmp/reviewed-integration-root-bounded-20261210.log",
+      "sha256": "890383f18c8c12e4a3936593ab09876c4c0ab08078f3523f6d583c6eec1ea591",
+      "passed": 1162,
+      "failures": 0,
+      "skipped": 0
+    },
+    {
+      "name": "canonicalArchive",
+      "command": "node --test focused canonical archive/forensic files",
+      "log": "tmp/reviewed-integration-final-archive-20261210.log",
+      "sha256": "6d8431b244a68b8fd201f2b7129730230bd33254c1b8a381bcf095fa63668aed",
+      "passed": 55,
+      "failures": 0,
+      "skipped": 0
+    },
+    {
+      "name": "security",
+      "command": "node scripts/security-tests.mjs",
+      "log": "tmp/reviewed-integration-security-final-20261210.log",
+      "sha256": "4e710d6acfae318ca8b9b2cbff3ee1cff49cd5e59fae57ac3dbed4e0233f053d",
+      "passed": 1167,
+      "failures": 0,
+      "skipped": 0
+    },
+    {
+      "name": "build",
+      "command": "npm run build",
+      "log": "tmp/reviewed-integration-build-20261210.log",
+      "sha256": "ceb8da3c8050c289945f6e87b47ad72667b092fe03390be5fff631a10d739078",
+      "passed": null,
+      "failures": 0,
+      "skipped": 0
+    },
+    {
+      "name": "syntax",
+      "command": "node scripts/check-source.mjs plus three diagnostics files",
+      "log": "tmp/reviewed-integration-source-20261210.log",
+      "sha256": "fb487b915438e9f990d3596b4978ce23de72d14edd7c98e972403e46d7678884",
+      "passed": 1787,
+      "failures": 0,
+      "skipped": 0
+    }
+  ],
+  "requiredSecurityCases": 1124,
+  "sourceSizeMaintainedFiles": 2083,
+  "cssBudget": "passed",
+  "nativeLinux": {
+    "checkedAt": "2026-12-10T07:56:47.618Z",
+    "status": "clean-offline-diagnostic-source-review",
+    "freeze": "tmp/community-fragment-diagnostics-20261210/freeze.json",
+    "freezeSha256": "76045d6b3ce6463464a8eb413d33e3789e8f29f142aeb71b867f184ad2474e5b",
+    "overlay": {
+      "pass": 62,
+      "fail": 0,
+      "skip": 0,
+      "durationMs": 4567.777
+    },
+    "native": {
+      "pass": 75,
+      "fail": 0,
+      "skip": 0,
+      "durationMs": 24734.831926,
+      "exitCode": 0,
+      "log": "tmp/community-native-diagnostics-review-20261210.log",
+      "scratch": "tmp/community-native-diagnostics-review-20261210",
+      "basis": "Current canonical public-source scratch from prior71-test run plus exact two frozen diagnostic source mirrors and one test; no ignored resolver.",
+      "imageId": "sha256:21ccf451ac269f14859897ec49ebadca097683852dbf6944ba4f9d34f9730457",
+      "isolation": "UID1000/networknone/read-only root+source/0.75CPU/512MiB/no swap/pids128/capdropALL/no-new-privileges/private128MiBtmpfs; no secrets/env/index mounts",
+      "autoRemovedContainer": "funded-fragments-native-20261210-b",
+      "sourceManifest": "tmp/community-native-diagnostics-source-manifest-20261210.json",
+      "sourceManifestSha256": "5d3206227e5a825a6858d1f26be5e4e4e51b9405a524f16f64cc7ce42866db23",
+      "logSha256": "8201d79a6ea2e2e8419da99d7b92c4ca3b523db0c7db76a0702eda8988607136",
+      "command": "docker run --rm --name funded-fragments-native-20261210-b --network none --cpus 0.75 --memory 512m --memory-swap 512m --pids-limit 128 --read-only --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 --tmpfs /tmp:rw,nosuid,nodev,noexec,size=128m,mode=1777 --mount type=bind,source=C:\\Data\\funded.app\\tmp\\community-native-diagnostics-review-20261210,target=/app/source,readonly --workdir /app/source --entrypoint node sha256:21ccf451ac269f14859897ec49ebadca097683852dbf6944ba4f9d34f9730457 --test tests/readiness/community-fragment-diagnostics.test.mjs tests/readiness/community-indexed-fragments.test.mjs tests/readiness/community-fragmented-archive.test.mjs tests/readiness/community-archive.test.mjs tests/readiness/community-bank-layout.test.mjs tests/readiness/community-archive-layout-qa.test.mjs tests/readiness/community-mainnet-archive.test.mjs tests/community-capture-error-graph.test.mjs tests/community-capture-forensic-inputs.test.mjs tests/community-capture-forensic-observer.test.mjs tests/community-capture-hooks.test.mjs",
+      "containerAbsentConfirmed": true
+    },
+    "sourceHashes": {
+      "server/community-indexed-base.mjs": "48ee5e371cf1e90ae1592c3680f755cd54d6d8cdb9fbd95660e6b0a3362a5f79",
+      "server/community-snapshot.mjs": "f3816a3f41ba288107f083260ff53d2a8eac8653f9521b67791b592deb2f4362",
+      "tests/readiness/community-fragment-diagnostics.test.mjs": "4127e273ecb21db540a4d6ad7e4744eccecddb0e0cc3d86ec4d8d002b6e776ab"
+    },
+    "findings": [],
+    "verified": [
+      "Awaited25MBbounded structured clone of parsed raw fragment response before validation; public IDs/slots and requests retained without endpoint/headers.",
+      "Observer mutation cannot change original qualification; absence of hook retains original rejection/request count.",
+      "Durability observer error preserves cause and stops actual capture without fallback or positive archive.",
+      "Common-slot/mint/partition/supply/ABI/archive checks unchanged; forensic output never acceptance."
+    ],
+    "qualification": "Synthetic bank and real local file durability tests only; does not retrospectively supply lost actual response slots, prove current Mainnet coherent bank, migration or financial readiness.",
+    "mainnetRpcCalls": 0,
+    "keysRead": 0,
+    "signatures": 0,
+    "submissions": 0,
+    "trackedSourceEdits": 0
+  },
+  "qualifications": [
+    "Initial maximally concurrent root run had one 4-second timeout; isolated case passed and full bounded-concurrency rerun passed all 1162.",
+    "71 core plus 17 public-snapshot Mainnet CPI VM cases are separate local VM evidence.",
+    "One funded Devnet bootstrap was cleaned but remains unverified; no replacement archive or funded retry.",
+    "Live Mainnet cohort checks refused rate-limited or incoherent-bank responses.",
+    "Mainnet runtime and cold-approval tools remain unadmitted and disabled."
+  ],
+  "mainnetChanges": 0,
+  "mainnetSignatures": 0
+}
