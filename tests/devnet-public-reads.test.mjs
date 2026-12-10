@@ -3,9 +3,39 @@ import assert from 'node:assert/strict';
 import { createPageDelivery } from '../server/page-delivery.mjs';
 import { createDirectoryRoutes } from '../server/routes/directory.mjs';
 import { createMainnetMarketRoutes } from '../server/routes/mainnet-market.mjs';
+import {createDiscoveryRoutes} from '../server/routes/discovery.mjs';
 
 const MINT = '6zNzvSRKjhD29GnHgWUfY3pBSBztTgpfHSDCpUzi16yi';
 const WALLET = '5ThgFz4yFPX6fQ8mdaPjtKXeYYA6RwEMjkC2vaPMA6oi';
+
+test('public launch pages omit invalid seed mints before pagination without changing stored records', async () => {
+  const launch = mint => ({mint, onchainVerified:true, cluster:'devnet', pumpFeeRoute:{scope:'per-mint-v3'}});
+  const records = [launch('Agent1PromoToken11111111111111111111111111111111'), launch(MINT), launch('z'.repeat(44)), launch(WALLET)];
+  const sent = [];
+  const handle = createDirectoryRoutes({store:{readLaunches:async()=>records}, solanaCluster:'devnet', route:()=>null,
+    respond:(_res,status,data)=>sent.push({status,data})});
+  for (const query of ['', '?limit=1&offset=1']) {
+    assert.equal(await handle({method:'GET'}, {}, new URL('https://x.test/api/launches'+query)), true);
+  }
+  assert.deepEqual(sent.map(row=>row.status), [200,200]);
+  assert.deepEqual(sent[0].data.map(row=>row.mint), [MINT,WALLET]);
+  assert.deepEqual(sent[1].data.map(row=>row.mint), [WALLET]);
+  assert.equal(records.length,4);
+});
+
+test('Devnet Explore never returns or requests snapshots for invalid seed mints',async()=>{
+  const invalid='Agent1PromoToken11111111111111111111111111111111';
+  const row=mint=>({mint,name:'TEST',symbol:'TEST',chain:'solana',cluster:'devnet',onchainVerified:true,serviceFeeVersion:1,pumpFeeRoute:{scope:'per-mint-v3'}});
+  const sent=[],snapshots=[];
+  const handle=createDiscoveryRoutes({solanaCluster:'devnet',solanaRpcUrl:'http://127.0.0.1:1',Connection:class {},
+    store:{readLaunches:async()=>[row(invalid),row(MINT)],read:async()=>({listings:{invalid:row('z'.repeat(44)),valid:row(WALLET)}})},
+    readAccountSnapshot:async mints=>{snapshots.push(mints);return null;},respond:(_res,status,data)=>sent.push({status,data})});
+  assert.equal(await handle({method:'GET'},{},new URL('https://x.test/api/pump/explore')),true);
+  assert.equal(sent[0].status,200);
+  assert.deepEqual(sent[0].data.items.map(item=>item.mint).sort(),[MINT,WALLET].sort());
+  assert.equal(sent[0].data.total,2);
+  assert.deepEqual(snapshots[0].sort(),[MINT,WALLET].sort());
+});
 
 function response() {
   const out = { status: 0, headers: {}, body: null };

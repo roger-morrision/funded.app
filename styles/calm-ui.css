@@ -53,13 +53,13 @@ html body #main-content#main-content :is(.coin-symbol, .coin-transaction-side, l
 html body #main-content#main-content :is(
   .text-button, .rewards-help-link, .hero-secondary-action, .home-featured-controls > a,
   .home-receipts > a, .home-community-heading > a, .top100-method-link > a, .referral-tier-strip > a,
-  .projects-empty-actions > a, .panel-heading > a, header > a, .home-faq-more > summary, .ui-disclosure > summary,
+  .projects-empty-actions > a:not(.primary-button), .panel-heading > a, header > a:not(.primary-button), .home-faq-more > summary, .ui-disclosure > summary,
   .earnings-row-action
 ) {
   color: var(--calm-link);
 }
 html body #main-content#main-content :is(.text-button, .rewards-help-link, .home-receipts > a, .home-community-heading > a,
-  .top100-method-link > a, .referral-tier-strip > a, .panel-heading > a, header > a):hover { text-decoration: underline; text-underline-offset: 3px; }
+  .top100-method-link > a, .referral-tier-strip > a, .panel-heading > a, header > a:not(.primary-button)):hover { text-decoration: underline; text-underline-offset: 3px; }
 /* The secondary hero action is an outline in neutral grey, beside the one amber button. */
 html body #main-content#main-content .hero-actions .hero-secondary-action { border-color: var(--calm-selected-border); background: transparent; }
 html body #main-content#main-content .hero-actions .hero-secondary-action:hover { background: var(--calm-selected-bg); }

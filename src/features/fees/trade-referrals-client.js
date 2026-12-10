@@ -1,5 +1,6 @@
 import {formatUnits} from '../shared/paired-claims.js';
 import {allocateTradeReferralFee} from '../../../app-trade-referrals.js';
+import {refreshServiceFees} from './service-fees-client.js';
 
 const SOL='So11111111111111111111111111111111111111112';
 const ADDRESS=/^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
@@ -52,7 +53,7 @@ export function createTradeReferralQuoteProvider(appState){
 }
 export async function loadTradeReferralClaims(appState,session){
   if(appState.APP_CLUSTER!=='devnet')return {wallet:session.address,claims:[]};
-  if(!appState.serviceFeeConfig)await (await import('./service-fees-client.js')).refreshServiceFees(appState);
+  if(!appState.serviceFeeConfig)await refreshServiceFees(appState);
   const config=appState.serviceFeeConfig?.tradeReferrals;
   if(!config?.enabled&&!config?.claimsEnabled)return {wallet:session.address,claims:[]};
   const response=await appState.apiRequest(`/api/trade-referrals/claims?wallet=${encodeURIComponent(session.address)}`);

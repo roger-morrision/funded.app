@@ -9,6 +9,7 @@ import { LISTING_PRICE_USD, listingBurnTokens } from '../../listing-policy.js';
 import { readServiceFees } from '../service-fees.mjs';
 import { createPortfolioMetadataReader } from '../portfolio-token-metadata.mjs';
 import {featuredTokens,FEATURED_WINDOW_MS} from '../../src/features/home/featured-data.js';
+import {isTokenMint} from '../token-mint.mjs';
 
 // Called after the shared request policy, rate limit, and authorization checks.
 // Return true only after sending a response; false lets the router continue.
@@ -97,7 +98,7 @@ export function createDirectoryRoutes({
       if ((requestedLimit != null && !/^\d+$/.test(requestedLimit)) || (requestedOffset != null && !/^\d+$/.test(requestedOffset))) return json(res, 400, { error: 'limit and offset must be non-negative integers.' });
       const limit = requestedLimit == null ? null : Math.min(100, Number(requestedLimit));
       const offset = requestedOffset == null ? 0 : Math.min(100_000, Number(requestedOffset));
-      const launches = (await store.readLaunches()).filter(item => item.pumpFeeRoute?.scope === 'per-mint-v3');
+      const launches = (await store.readLaunches()).filter(item => isTokenMint(item?.mint) && item.pumpFeeRoute?.scope === 'per-mint-v3');
       return json(res, 200, limit == null ? launches : launches.slice(offset, offset + limit));
     }
     if (req.method === 'GET' && url.pathname === '/api/listings/config') {

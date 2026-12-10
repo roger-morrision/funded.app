@@ -5,6 +5,7 @@ import { sortDevnetLaunches } from '../explore-registry.mjs';
 import { verifyPumpLaunch as verifyLaunch } from '../launch-verification.mjs';
 import { createExploreAccountSnapshot } from '../explore-account-snapshot.mjs';
 import { createVolumeChangeTracker } from '../volume-change.mjs';
+import {isTokenMint} from '../token-mint.mjs';
 
 // Dispatch after shared authorization and rate checks; preserve caller route order.
 // Jupiter reports the 24h holder change as a percentage of its own holder count;
@@ -215,7 +216,7 @@ export function createDiscoveryRoutes({
       const sort = ['market_cap', 'created_timestamp', 'last_trade_timestamp'].includes(url.searchParams.get('sort')) ? url.searchParams.get('sort') : 'market_cap';
       if (solanaCluster === 'devnet') {
         const connection = new Connection(solanaRpcUrl, 'confirmed');
-        const candidates = (await store.readLaunches()).filter(item => item?.mint
+        const candidates = (await store.readLaunches()).filter(item => isTokenMint(item?.mint)
           && item?.chain === 'solana' && (item.cluster || 'devnet') === 'devnet'
           && item.pumpFeeRoute?.scope === 'per-mint-v3');
         const alreadyVerified = candidates.filter(item => item.onchainVerified);
@@ -234,7 +235,7 @@ export function createDiscoveryRoutes({
         }));
         const v3Mints = new Set(candidates.map(item => item.mint));
         const paidListings = Object.values((await store.read()).listings || {})
-          .filter(item => (v3Mints.has(item.mint) || item.serviceFeeVersion === 1) && item.cluster === 'devnet' && item.onchainVerified === true)
+          .filter(item => isTokenMint(item?.mint) && (v3Mints.has(item.mint) || item.serviceFeeVersion === 1) && item.cluster === 'devnet' && item.onchainVerified === true)
           .map(item => ({ mint: item.mint, name: item.name || 'Paid listing', symbol: item.symbol || 'TOKEN',
             createdTimestamp: Math.floor(Date.parse(item.listedAt) / 1000), listingPayment: { signature: item.signature, amountTokens: item.amountTokens, verified: true } }));
         const launchItems = [...alreadyVerified, ...newlyVerified.filter(Boolean)].map(normalizePumpToken).filter(Boolean);

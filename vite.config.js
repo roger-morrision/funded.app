@@ -81,7 +81,7 @@ export default defineConfig(({ mode }) => {
     server: {
       // Trace HTML and generated evidence must not reload an active app or test page.
       // Sibling worktrees, build output and audit dumps are not app source; watching them stalls startup.
-      watch: { ignored:['**/tmp/**', '**/test-results/**', '**/playwright-report/**', '**/.worktrees/**', '**/.tmp-*/**', '**/dist/**', '**/dist-mainnet-readonly/**', '**/audit-records/**', '**/.secrets/**', '**/contracts/**', '**/data/**'] },
+      watch: { ignored:['**/tmp/**', '**/test-results/**', '**/playwright-report/**', '**/.worktrees/**', '**/.claude/worktrees/**', '**/.tmp-*/**', '**/dist/**', '**/dist-mainnet-readonly/**', '**/audit-records/**', '**/.secrets/**', '**/contracts/**', '**/data/**'] },
       // Keep the browser Host so OAuth callback inference and exact-origin POST checks
       // use the Vite origin that owns the session cookie.
       proxy: apiProxy,
@@ -93,7 +93,7 @@ export default defineConfig(({ mode }) => {
         input: { main:'index.html', admin:'admin.html', welcome:'welcome.html', feeWithdrawals:'fee-withdrawals.html' },
         output: {
           strictExecutionOrder: true,
-          codeSplitting: { includeDependenciesRecursively: false, groups: [{ name(id, ctx) {
+          codeSplitting: { includeDependenciesRecursively: false, groups: [{ debugName: 'application-areas-and-sdks', name(id, ctx) {
             if (!id.includes('node_modules')) return appSourceGroup(id, ctx?.getModuleInfo?.bind(ctx));
             // The browser entry installs Buffer before importing the Solana SDK.
             // Keep its implementation outside the SDK chunk so importing Buffer
