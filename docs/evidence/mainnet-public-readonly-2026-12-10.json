@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "scope": "bounded-public-mainnet-genesis-selected-program-and-deployment-payer-read",
+  "readOnly": true,
+  "checkedAt": "2026-12-10T01:53:33.009Z",
+  "endpointOrigin": "https://api.mainnet-beta.solana.com",
+  "genesisHash": "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d",
+  "commitment": "finalized",
+  "slot": 479621819,
+  "methods": ["getGenesisHash", "getMultipleAccounts"],
+  "rpcCalls": 2,
+  "accountRead": {
+    "dataSlice": {"offset": 0, "length": 0},
+    "program": {
+      "address": "ExUNAWehW776wp6Aw8noYkuGDMvgdHYKdk7jGm6PXghZ",
+      "exists": false,
+      "owner": null,
+      "executable": null
+    },
+    "payer": {
+      "address": "E9tQpKSi29HczaYdJKbiPLf2uhYEbNhq19muExsRdmgL",
+      "exists": false,
+      "lamports": 0
+    }
+  },
+  "identitySource": "config/mainnet-deployment-plan.json selectedPublicIdentities",
+  "qualification": "Contemporaneous public account observation only. No rent refresh, token/pool inspection, deployed-runtime admission or financial acceptance was performed.",
+  "walletOrCredentialAccess": false,
+  "signatures": 0,
+  "transactions": 0,
+  "mainnetMutations": 0,
+  "provenance": "Recorded from the agent's successful two-call public read at the stated timestamp; no second RPC read was made while the later Devnet financial hold was active."
+}

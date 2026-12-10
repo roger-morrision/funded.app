@@ -1,0 +1,300 @@
+{
+  "version": 1,
+  "recordedAt": "2026-12-10T02:14:15.772Z",
+  "cluster": "devnet",
+  "build": "ee33ffdf50f3b10e9f6f7060c1c6cad8d840e9d5",
+  "image": "sha256:c4425f6ffe7f6d6f4496d68c925030994f9cadce0d660571cf0fb94c386c82f3",
+  "roles": {
+    "mint": "Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6",
+    "funder": "47W7HSNkRYeTax4FeeVeDnFK747BCzhtFzeBSz9zgyhc",
+    "authority": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+    "keeper": "3nA4cRAKSXBupbRQ9gcktV7VkDL1E2Wn48VpjXMkp7Bm",
+    "priceSigner": "29FSTxMEWVTxSCZRdeP7yngAvj5BHQPqZMoq5jpibQ9T"
+  },
+  "status": "financial-cases-cleaned; accepted-send crash recovery remains unverified",
+  "actualCrashAcceptance": false,
+  "verifiedCrashVenues": [],
+  "attemptedVenue": "amm",
+  "bothVenuesVerified": false,
+  "mainnetMutations": 0,
+  "agentProductionEdits": 0,
+  "agentDeployments": 0,
+  "caps": {
+    "buyEnvelopeLamports": "120000000",
+    "perCollectedSourceCumulativeAuthorityLamports": "5000000",
+    "keeperLamports": "5000",
+    "authorityFloorLamports": "3000000000",
+    "watchdogSeconds": 285,
+    "signingReserveSeconds": 30
+  },
+  "cases": [
+    {
+      "runId": "29f971074c9730ce",
+      "venue": "amm",
+      "actualCrashAcceptance": false,
+      "acceptedSendObserved": false,
+      "acceptedSendSigkillEstablished": false,
+      "buy": {
+        "signature": "31jMCmko7XUZaMvdNi8jy2eBiyjLefxB3p45GigRHGnsU1SDfp8Vp3Uz9PTP7QtDmG3oU6fLMxGgtM8Sv8pY33kT",
+        "slot": 531189204,
+        "payer": "47W7HSNkRYeTax4FeeVeDnFK747BCzhtFzeBSz9zgyhc",
+        "feeLamports": "5000",
+        "payerDeltaLamports": "-101772349",
+        "actualDebitLamports": "101772349"
+      },
+      "sale": {
+        "signature": "4Qbb865eok7p99KnJY8tAAzCZ8AYC5H7HAs9L6n7LrA6HKmLxcmohZtFwd6L9EtUnX8vbfXJ5RKDGcL39VhzN7Uu",
+        "slot": 531383847,
+        "payer": "47W7HSNkRYeTax4FeeVeDnFK747BCzhtFzeBSz9zgyhc",
+        "feeLamports": "5000",
+        "payerDeltaLamports": "96552274",
+        "tokenAmountRaw": "15312021663222",
+        "retainedPreexistingRaw": "0",
+        "netCreditLamports": "96552274"
+      },
+      "close": {
+        "signature": "3HVvQdRXHGv47cArKGEcaxXb6wihZDv8rnDRdi53tfwqKayytcFcxDqLY5Dmm8UTTajEycbffRKP6wkVjKBABzKQ",
+        "slot": 531386028,
+        "payer": "47W7HSNkRYeTax4FeeVeDnFK747BCzhtFzeBSz9zgyhc",
+        "feeLamports": "5000",
+        "payerDeltaLamports": "762350",
+        "returnedRentLamports": "767350",
+        "netCreditLamports": "762350",
+        "ata": "BpvsZMhu8J5dVRyk49LnnjpTf8sgj79oxNjABAsNR2pN",
+        "ataAbsentVerified": true
+      },
+      "source": {
+        "collectionSignature": "4GQVUm99y48eqS2fM1d6wEJf3Hn9UMT1XEgvmovJYnGcrCHu9cfTbvZmp9qpuwKGzPucExRuPYRHB5EeJodh2gFx",
+        "settlementSignature": "PLFAfQmCwohZk18JWBXzTZjt4ALns276PnDrCvMtkWKMJko31AAcv5ZCfr1A69XCqUvtu5ksWxWTYyQo8HYgW65",
+        "keeperDebitLamports": "5000",
+        "settlementAuthorityDebitLamports": "726000",
+        "actualFinalizedSourceCostsIndependentlyCheckedDuringClose": true
+      },
+      "cleanup": {
+        "saleFinalized": true,
+        "newAtaRentClosed": true,
+        "originalOnly": true,
+        "replacementSignatures": 0,
+        "closeExecutionRpc429": true,
+        "closeOriginalSignerFreeReconciliation": true,
+        "windowsDirectoryFsyncSupported": false
+      },
+      "controlledProbe": {
+        "status": "no-crash-run-started"
+      },
+      "originalsSha256": {
+        "manifest": "0bdbe9f35a594ad6de807f7b2dc2764301c8614aca4ee9bbe6afc2476cf12da9",
+        "sourceJournal": "8eb1ff679bc0231275f52f3f2831afe8e391c6eb9fe713c32beb030a674bd201",
+        "initialRunReport": "28106d4db9c009188cec19a661bc4b852a94f76888a06fd36283d20de7402519",
+        "ataClosePlan": "e71260ba57af039ae03794b714125cb5e8d4a6b13b39fb5fc7d12896d0b743c0",
+        "signedOriginalClose": "a4911b853fcf28f96bd779477587d6f2dceaf0247390d04ca50aca06c68ba727"
+      },
+      "lease": {
+        "released": true,
+        "workerId": "ceebe9adb07a130f58dd56ea234e4cd5c702d614725e08105428868014b8d68c",
+        "deadlineAt": "2026-12-09T12:55:58.894326+00:00"
+      },
+      "qualification": "Historical initial burn approval timed out overnight. Wallet sale and new ATA close are independently finalized; this does not establish crash recovery."
+    },
+    {
+      "runId": "1dcc5f093d29729d",
+      "status": "unfunded-fail-closed-preflight",
+      "error": "Cost evidence is stale or absent.",
+      "contextCreated": false,
+      "authStatements": 0,
+      "newHolds": 0,
+      "sourcesCreated": 0,
+      "financialSignatures": 0,
+      "transactionsSubmitted": 0,
+      "workerUnpausedVerified": true,
+      "clockEvidence": {
+        "localReceivedAt": "2026-12-10T02:02:15.5943429+00:00",
+        "unchangedRemoteCheckedAt": "2026-12-10T02:02:15.726Z",
+        "localReceiptMinusRemoteMs": -132,
+        "cause": "Remote checkedAt was132ms ahead of local receipt; strict age>=0 rejected fresh audit.",
+        "repair": "New versioned tmp wrapper waits at most1s for local clock to reach unchanged timestamp, rejects larger skew or stopped clock; maintained30s/nonnegative guards unchanged."
+      },
+      "originalsSha256": {
+        "manifest": "fa1fa03596393afdc23edfafa275a22d3f830e4272f6ba236db6ec08e446f019",
+        "report": "0daf6caf54e74ca96890737b9944740cfd245947bba0e5df1f0ae2fceca04730",
+        "journal": "72fa7a5d7afe5987c19d43e65de71d6516dc9366a43c61a4249239a26ac14353"
+      }
+    },
+    {
+      "runId": "c97a03c786fe696c",
+      "venue": "amm",
+      "actualCrashAcceptance": false,
+      "acceptedSendObserved": false,
+      "acceptedSendSigkillEstablished": false,
+      "buy": {
+        "signature": "3v2ndHb8mA1G2EUTeAGENydk3e1g5B1g6zB2wpv1t1v27htSRUyfMi9bCEZVi4kgCY8J16Z9G1SAAyMKE6DsKqzf",
+        "slot": 531387572,
+        "payer": "47W7HSNkRYeTax4FeeVeDnFK747BCzhtFzeBSz9zgyhc",
+        "feeLamports": "5000",
+        "payerDeltaLamports": "-101772349",
+        "actualDebitLamports": "101772349"
+      },
+      "sale": {
+        "signature": "4r3JJggsD6M5cDNfLP9zFL9R1MnJyBGa99knm71BxBzkHDJh2B5o3D3zwLgGdqWYKvZuRuuV1NLkHDfdFLBQkEEY",
+        "slot": 531388910,
+        "payer": "47W7HSNkRYeTax4FeeVeDnFK747BCzhtFzeBSz9zgyhc",
+        "feeLamports": "5000",
+        "payerDeltaLamports": "96552274",
+        "tokenAmountRaw": "15311499261815",
+        "retainedPreexistingRaw": "0",
+        "netCreditLamports": "96552274"
+      },
+      "close": {
+        "signature": "2fkCJVmGpTG2fgYbRuTZrjHRoNyVMpcByKm24S2dmBdwFeLz4ZEgHFW78qmCV3WXC2W59aW95mr9Uh8yUHVBxM5N",
+        "slot": 531389072,
+        "payer": "47W7HSNkRYeTax4FeeVeDnFK747BCzhtFzeBSz9zgyhc",
+        "feeLamports": "5000",
+        "payerDeltaLamports": "762350",
+        "returnedRentLamports": "767350",
+        "netCreditLamports": "762350",
+        "ata": "BpvsZMhu8J5dVRyk49LnnjpTf8sgj79oxNjABAsNR2pN",
+        "ataAbsentVerified": true
+      },
+      "source": {
+        "collectionSignature": "hkbYNjwcwbnWQdip2LdabC9rKodD2BRaYLggXSpCkEpbEXHeSd7r2bi5tubpJTZL22AmnAzA1gK2SUCqmGqS5vh",
+        "settlementSignature": "2zXx9j88eph1CAgxDK8qGSSXHXW5mxQpaaeMo2C86jjSUkZRioJYHXP5ZmQJPRYp6GCiSxm6nzzpLthGp3ChcRN7",
+        "keeperDebitLamports": "5000",
+        "settlementAuthorityDebitLamports": "726000",
+        "actualFinalizedSourceCostsIndependentlyCheckedDuringClose": true
+      },
+      "cleanup": {
+        "saleFinalized": true,
+        "newAtaRentClosed": true,
+        "originalOnly": true,
+        "replacementSignatures": 0,
+        "closeExecutionRpc429": true,
+        "closeOriginalSignerFreeReconciliation": true,
+        "windowsDirectoryFsyncSupported": false
+      },
+      "controlledProbe": {
+        "status": "incomplete",
+        "error": "Exact production approval timed out; no signing authorized.",
+        "stages": [
+          {
+            "stage": "connection",
+            "elapsedMs": 0,
+            "remainingWindowMs": 85360,
+            "counters": {
+              "priceSigningRequests": 0,
+              "authoritySigningCalls": 0,
+              "broadcastCalls": 0,
+              "freshBlockhashCalls": 0,
+              "quoteCalls": 0,
+              "confirmationCalls": 0,
+              "injectedReadTimeouts": 0
+            }
+          },
+          {
+            "stage": "journal",
+            "elapsedMs": 117,
+            "remainingWindowMs": 85243,
+            "counters": {
+              "priceSigningRequests": 0,
+              "authoritySigningCalls": 0,
+              "broadcastCalls": 0,
+              "freshBlockhashCalls": 0,
+              "quoteCalls": 0,
+              "confirmationCalls": 0,
+              "injectedReadTimeouts": 0
+            }
+          },
+          {
+            "stage": "journal-admission",
+            "elapsedMs": 301,
+            "remainingWindowMs": 85059,
+            "counters": {
+              "priceSigningRequests": 0,
+              "authoritySigningCalls": 0,
+              "broadcastCalls": 0,
+              "freshBlockhashCalls": 0,
+              "quoteCalls": 0,
+              "confirmationCalls": 0,
+              "injectedReadTimeouts": 0
+            }
+          },
+          {
+            "stage": "production-route",
+            "elapsedMs": 305,
+            "remainingWindowMs": 85056,
+            "counters": {
+              "priceSigningRequests": 0,
+              "authoritySigningCalls": 0,
+              "broadcastCalls": 0,
+              "freshBlockhashCalls": 0,
+              "quoteCalls": 0,
+              "confirmationCalls": 0,
+              "injectedReadTimeouts": 0
+            }
+          },
+          {
+            "stage": "quote",
+            "elapsedMs": 32976,
+            "remainingWindowMs": 52384,
+            "counters": {
+              "priceSigningRequests": 0,
+              "authoritySigningCalls": 0,
+              "broadcastCalls": 0,
+              "freshBlockhashCalls": 0,
+              "quoteCalls": 0,
+              "confirmationCalls": 0,
+              "injectedReadTimeouts": 0
+            }
+          },
+          {
+            "stage": "actual-production-review",
+            "elapsedMs": 38860,
+            "remainingWindowMs": 46500,
+            "counters": {
+              "priceSigningRequests": 0,
+              "authoritySigningCalls": 0,
+              "broadcastCalls": 0,
+              "freshBlockhashCalls": 1,
+              "quoteCalls": 1,
+              "confirmationCalls": 0,
+              "injectedReadTimeouts": 0
+            }
+          }
+        ],
+        "childKilledAfterAcceptedSend": false
+      },
+      "originalsSha256": {
+        "manifest": "e24bdcbcd8dcc1e7aa3a63ee437ad3baa5031233e96c944790dfed29862a42fd",
+        "sourceJournal": "019a82875121c3ebec5c21b5460b75ac60f17446e0d2f8fdd3795a589d360b3f",
+        "initialRunReport": "07654fd4f081fa603609bc9c6bcee57124463e3fecbf56fb25a988a3a8904eb4",
+        "ataClosePlan": "87108610cfddadc673aebaec039c010f7ab12a37f80552eff41cc31150ca3bd3",
+        "signedOriginalClose": "4bead0f331bb3dc4339ae0b37c5bbd723412efb3294f908f92c40e54773c20da"
+      },
+      "lease": {
+        "released": true,
+        "workerId": "ceebe9adb07a130f58dd56ea234e4cd5c702d614725e08105428868014b8d68c",
+        "deadlineAt": "2026-12-10T02:11:51.419595+00:00"
+      },
+      "qualification": "Financial source finalized; delegated operator approval arrived after the original signing cutoff. No price or authority signature, burn broadcast, lifetime seal or signed burn archive was made. The late production approval was refused by cleanup action/digest guards, then a fresh original-only cleanup plan succeeded."
+    }
+  ],
+  "sourceControls": {
+    "exactBuildContainerImagePins": true,
+    "devnetGenesisVerified": true,
+    "oneWatchdogBeforeBuySignature": true,
+    "freshPerOperationCostLiabilityLeaseChecks": true,
+    "originalSourceAndJournalPreserved": true,
+    "oneFreshSigningLifetimeRequiresSeparateExactApproval": true,
+    "bothDurableSealsRequiredBeforeSigningAndTransport": true,
+    "clockBarrierOfflineTestsPassed": 5,
+    "existingControllerOfflineTestsPassed": 8
+  },
+  "c97TimingQualification": "Actual production candidate was emitted with46500ms remaining, leaving16500ms for approval before the unchanged30s reserve. Agent tool/validator handoff arrived late. This is operator latency, not a stale candidate or demonstrated production defect.",
+  "finalControlledFinancialSlot": {
+    "clear": true,
+    "workerReleased": true,
+    "allControlledFinancialOriginalsReconciled": true,
+    "noFurtherFinancialCaseAuthorized": true,
+    "ordinaryWorkerOutcomeSeparateFromControlledCrashAcceptance": true
+  },
+  "evidenceScope": "Public signatures, roles, aggregate measurements and SHA256 commitments only; private paths, RPC endpoints, signed wire bytes and secrets are omitted."
+}

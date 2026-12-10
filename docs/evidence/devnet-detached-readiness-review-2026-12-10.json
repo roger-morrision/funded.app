@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "recordedAtUtc": "2026-12-10 02:17:38 UTC",
+  "status": "maintained-source-independently-reviewed-no-blockers",
+  "scope": "Offline independent review of detached bootstrap funding-readiness consent, audit, original-wire and signing/transport boundaries; not execution-package or financial admission",
+  "sourceFreeze": {
+    "path": "tmp/devnet-detached-readiness-source-freeze-20261210.json",
+    "sha256": "1b06882f49a3e119007e919b882ff0c0c1930dacfa6a9351b67e1ee798ddeda8",
+    "allFiveRawHashesIndependentlyMatched": true
+  },
+  "files": [
+    {
+      "path": "scripts/devnet-e2e/community-fresh-manifest.mjs",
+      "sha256": "9c7816f87cb037421d2185566f9d4522d78054c668ff15cf5b3734c6313a3738"
+    },
+    {
+      "path": "scripts/devnet-e2e/community-fresh-runner.mjs",
+      "sha256": "5469973902db5430248b6a1879fa2735200f6097d187000d9612cf564618d7ba"
+    },
+    {
+      "path": "tests/community-fresh-readiness.test.mjs",
+      "sha256": "405499b2c947501e8953db9d229fa0cef8ec3bf4a91f4669d2dcdb022d0824fa"
+    },
+    {
+      "path": "tests/community-fresh-runner.test.mjs",
+      "sha256": "74620f4f6bd09189831c8f70337171b2b7dd36d0afdfea21f4b26421b67ae40d"
+    },
+    {
+      "path": "config/security-tests.json",
+      "sha256": "4c59558c809a2c1c0ba6da23115c56d2326050e74def59b58c6354d5ec86de7d"
+    }
+  ],
+  "independentVerification": {
+    "command": "node --test tests/community-fresh-readiness.test.mjs tests/community-fresh-runner.test.mjs tests/community-fresh-manifest.test.mjs tests/community-fresh-bootstrap.test.mjs",
+    "passed": 36,
+    "failed": 0,
+    "skipped": 0,
+    "exitCode": 0,
+    "durationMs": 9645.6569,
+    "scope": "Offline fixtures and actual maintained runner/journal code; no real financial signing or RPC"
+  },
+  "reviewedInvariants": [
+    "Canonical explicit bootstrap-only static contract binds source/runtime/deployment target, identities, immutable creation provenance and deposit, fixed limits/floors/cleanup/ancillary scope and unchanged total maximum",
+    "Detached genuine observation refresh preserves manifest and enrollment identity; ordinary legacy exact-hash mode is unchanged",
+    "Strict data-only certificate binds manifest and contract plus paired fresh role balances and raw bounded funder/authority/owner liabilities, with matching pending mirrors and hashes",
+    "Actual live role-balance gate deducts funder pending liabilities and enforces protected floors; actual unsigned funding message and transfer-plus-fee simulation remain exact",
+    "Full certificate and digest are durably audited/read back before signer access; original funding wire references its exact certificate",
+    "Any original wire forbids observation refresh or replacement regardless of claimed status or expiry",
+    "Post-sign freshness rejection occurs after exact signed original persistence; transport checks same-certificate freshness again after awaited blockhash/barrier/lock work"
+  ],
+  "concreteRegressionEvidence": [
+    "Expired pre-key observations can be replaced by fresh genuine observations on the same enrolled unused identity with zero keys/signatures/transports on the rejected attempt",
+    "Funder pending liability or changed unsigned simulation rejects before key/sign/transport",
+    "Post-sign expiry retains the exact complete unsubmitted original and cannot refresh or replace it",
+    "Expiry during awaited pre-transport blockhash read produces zero physical sends"
+  ],
+  "optionalRetainedFixtureSupplement": {
+    "scope": "Single existing optional offline original-bank recovery case omitted by the environment-free full root run; not a broad rerun or live acceptance",
+    "command": "node --env-file=.secrets/devnet-offline-fixtures.env --test --test-name-pattern=\"offline synthetic bank: production chain journals before submission\" tests/devnet-reward-worker-probe.test.mjs",
+    "test": "offline synthetic bank: production chain journals before submission, catches lost acknowledgement, and a fresh store reconciles without signing",
+    "passed": 1,
+    "failed": 0,
+    "skipped": 0,
+    "exitCode": 0,
+    "durationMs": 686.8129,
+    "existingCapture": {
+      "path": "data/qa-evidence/mainnet-production-packet-20261122/usdc-sell-capture.json",
+      "bytes": 232646,
+      "sha256": "e0a2d89f34bcf94421c225f2d5fe2ae2ab27c2c9fa4b162396a3eb38805e6aa3",
+      "provenance": "Existing retained public capture selected by FUNDED_OFFLINE_USDC_SELL_CAPTURE in the previously retained fixture environment; no new capture was created. Historical market bytes remain historical, while all payout bank/finality facts in this test are synthetic. The fixture separately validates the current review ELF's pinned length and hash."
+    },
+    "networkCalls": 0,
+    "financialActions": 0
+  },
+  "pendingTemporaryPackageAdmission": [
+    "Implement and independently review the actual lazy genuine observations callback against the exact pinned deployed target and source bytes",
+    "Revalidate the same certificate after controller awaits immediately before key access, and after key-file awaits immediately before the actual signature",
+    "Review default-off authorization, stable consent/creation provenance, no-original refresh boundary, exact deployment/source/target pins and cleanup behavior in the final temporary package",
+    "Use the newly committed compatible runtime/source/deployment target and honest canonical dependency re-pins; old ee33/6bb pins do not certify the changed runner",
+    "Prepare a fresh exact execution packet and actual stage GO before any enrollment or financial execution"
+  ],
+  "decisions": {
+    "userSeparateDevnetBootstrapRiskAnd1200000000LamportScopeApproved": true,
+    "capIncreaseApproved": false,
+    "mainnetActivationApproved": false
+  },
+  "financialAdmission": false,
+  "financialActions": 0,
+  "networkCallsByThisReview": 0,
+  "mainnetMutations": 0,
+  "sourceEditsByReviewer": 0
+}

@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "scope": "Devnet detached funding-readiness repair verification",
+  "checkedAt": "2026-12-10T02:25:44.488382+00:00",
+  "status": "checks-passed-awaiting-devnet-deployment",
+  "baseRevision": "ee33ffdf50f3b10e9f6f7060c1c6cad8d840e9d5",
+  "fix": "A canonical immutable bootstrap funding contract permits genuinely fresh observations for the same enrolled unused identity; original signed wires never refresh or replace.",
+  "verification": {
+    "focused": {
+      "passed": 36,
+      "failed": 0
+    },
+    "root": {
+      "tests": 1111,
+      "passed": 1110,
+      "failed": 0,
+      "skipped": 1,
+      "qualification": "The single environment-gated retained offline fixture case was run separately and passed1/1; no new capture or live Mainnet action."
+    },
+    "security": {
+      "success": true,
+      "counts": {
+        "tests": 1079,
+        "passed": 1079,
+        "failed": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "required": 1036,
+      "requiredPassed": 1036
+    },
+    "syntaxJavaScriptFiles": 1760,
+    "sourceSizeMaintainedFiles": 2055,
+    "productionBuild": "passed",
+    "independentReview": "docs/evidence/devnet-detached-readiness-review-2026-12-10.json"
+  },
+  "formatOnlyCorrection": {
+    "path": "server/routes/v3-reward-funding.mjs",
+    "change": "Consolidated two import wraps to meet existing500-line budget; non-whitespace bytes identical.",
+    "semanticChange": false
+  },
+  "files": [
+    {
+      "path": "scripts/devnet-e2e/community-fresh-manifest.mjs",
+      "canonicalLfSha256": "0cce7bcae4466f47509d8c2bb931976142f3f384448bf998bebd698bed626eca"
+    },
+    {
+      "path": "scripts/devnet-e2e/community-fresh-runner.mjs",
+      "canonicalLfSha256": "c265beb504e452fe1a46ade3fea27ebda67125f031cab36c33839261a6715c7a"
+    },
+    {
+      "path": "server/routes/v3-reward-funding.mjs",
+      "canonicalLfSha256": "09bc0aeba9c54871f6f56b5ea0c87ce874e25f9b1c61bed5bd116c3a302a1ec1"
+    },
+    {
+      "path": "tests/community-fresh-readiness.test.mjs",
+      "canonicalLfSha256": "405499b2c947501e8953db9d229fa0cef8ec3bf4a91f4669d2dcdb022d0824fa"
+    },
+    {
+      "path": "tests/community-fresh-runner.test.mjs",
+      "canonicalLfSha256": "82daa52fc398e2fb0bd49fb29a40fbed68c166fd2008f37a689603abf45c658d"
+    },
+    {
+      "path": "config/security-tests.json",
+      "canonicalLfSha256": "4c59558c809a2c1c0ba6da23115c56d2326050e74def59b58c6354d5ec86de7d"
+    }
+  ],
+  "remaining": [
+    "Deploy reviewed source to Devnet and match clean execution runtime",
+    "Admit exact detached-readiness controller package and current target before bootstrap funding",
+    "Run bounded live buyback with prepared operator driver; existing failed cases remain unverified",
+    "Execute the separately approved1.2SOL archived migration lifecycle",
+    "Genuine1000-recipient financial cohort/manifest/funding scope remains absent"
+  ],
+  "mainnetMutations": 0,
+  "bootstrapFinancialActions": 0
+}

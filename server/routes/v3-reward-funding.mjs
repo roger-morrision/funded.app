@@ -10,14 +10,12 @@ import {ensureMintAutomationV3} from '../mint-automation-v3.mjs';
 import {deriveMintPolicyV3} from '../../mint-router-v3.js';
 import {deriveAgencyPolicyV3} from '../../agency-mint-router-v3.js';
 import { buildMintRouterV3DisbursementInstruction } from '../../mint-router-v3.js';
-import { buildProtectedMintV3ApprovalInstruction,
-  buildProtectedMintV3DisbursementInstruction } from '../../protected-mint-router-v3.js';
+import { buildProtectedMintV3ApprovalInstruction, buildProtectedMintV3DisbursementInstruction } from '../../protected-mint-router-v3.js';
 import { createAutomaticRewardChain } from '../automatic-reward-chain.mjs';
 import { createRewardScheduler } from '../reward-scheduler.mjs';
 import { holderFundingMinimumLamports } from '../reward-scheduler.mjs';
 import { AUTOMATIC_REWARDS } from '../../automatic-rewards.js';
-import { prepareCreatorSettlement, verifyCreatorSettlement,
-  submitCreatorSettlement, creatorSettlementRetryState } from '../creator-settlement-transaction.mjs';
+import { prepareCreatorSettlement, verifyCreatorSettlement, submitCreatorSettlement, creatorSettlementRetryState } from '../creator-settlement-transaction.mjs';
 import { verifyV3LaunchRouterReadiness, retryUnavailableReadiness, readinessRejection } from '../v3-launch-readiness.mjs';
 import { loadFinalizedV3Settlement } from '../v3-settlement-proof.mjs';
 import { loadRowFunding } from '../v3-batch-funding.mjs';

@@ -1532,7 +1532,11 @@
         "actual aborted fund-only cleanup refunds the original funder once and preserves unverified classification",
         "actual aborted cleanup refuses unrelated wallet inventory and unresolved originals before quote or signing",
         "actual bootstrap arms its durable barrier before the funder key and rejects a disappeared fence before launch signing",
-        "actual bootstrap rechecks observer lifetime after asynchronous pre-sign and final transport barrier reads"
+        "actual bootstrap rechecks observer lifetime after asynchronous pre-sign and final transport barrier reads",
+        "actual detached fund expiry before key permits fresh observations on the same enrolled unused manifest",
+        "actual detached funder pending liabilities and changed unsigned simulation reject before signer or transport",
+        "actual detached post-sign expiry preserves exact signed original before refusal and cannot refresh or replace it",
+        "actual detached funding transport rechecks freshness after awaited blockhash read with zero physical sends"
       ]
     },
     {
@@ -1808,6 +1812,20 @@
         "normal category funding route denies enrolled creator funding before authority getter",
         "actual settlement cumulative cap rejects a new original before authority key or submit",
         "actual selected onchain-policy buyback and agency actors reject before any per-mint signer access"
+      ]
+    },
+    {
+      "path": "tests/community-fresh-readiness.test.mjs",
+      "requiredTests": [
+        "old full-readiness hash expires and a genuine refresh changes the immutable enrollment identity",
+        "detached canonical contract freezes exact consent while genuine refreshed evidence preserves manifest and enrollment hashes",
+        "detached readiness is bootstrap-only, rejects dual binding and cannot override canonical limits floors scope cleanup or lineitems",
+        "fresh observations reject wrong identities source deployment contract hashes pending mirrors and fabricated or ahead timestamps",
+        "legacy exact-hash funding path remains exact, fresh and independent of detached bootstrap mode",
+        "enrolled unused identity can refresh genuine evidence after expiry while preserving all earlier audits and manifest",
+        "funding admission snapshots plain facts before durable audit and rejects mutated active audit without key access",
+        "any saved funding original blocks readiness refresh even if its status or expiry looks absent",
+        "a failed audit fence or an expired final pre-key check cannot expose a signer"
       ]
     }
   ]

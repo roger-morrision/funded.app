@@ -47,6 +47,8 @@ Start with the [all-page product guide](product-guide.md) for current features, 
 
 These records preserve their original scope. Their build IDs, counts, activation statements and receipts are not current deployment guarantees. Future designs are not enabled features.
 
+- [Remaining Devnet and Mainnet acceptance — 10 December 2026](devnet-mainnet-remaining-acceptance-2026-12-10.md)
+
 - [Selectable developer locks: Devnet deployment and verification, 8 November 2026](developer-lock-periods-2026-11-08.md)
 - [Admin follow-up review - 2 November 2026](admin-followup-review-2026-11-02.md)
 - [Admin review — 1 November 2026](admin-review-2026-11-01.md)
