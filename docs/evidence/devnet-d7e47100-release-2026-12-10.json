@@ -1,0 +1,274 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-10T17:36:03.332388+00:00",
+  "scope": "Devnet source deployment and service health; no live financial acceptance inferred",
+  "revision": "d7e47100f812946fb9fbeba606c4e73c8a454ee4",
+  "image": "sha256:11d8308a9eca02da405d811982609ba4463756b800879e26f4b556fabb5d70e9",
+  "activatedAt": "2026-12-10T17:31:35.048628+00:00",
+  "healthyAt": "2026-12-10T17:34:38.191622+00:00",
+  "compose": "/opt/funded-vip-devnet/d7e47100-live-acceptance/compose.json",
+  "previousRevision": "e76e2f78a7b9513ad95ff0f531fa8218a69e98f1",
+  "services": {
+    "agency-buyback-worker": {
+      "id": "bee3c73f0aa6b18a06e13dbeebf5c43f08185e16d68758a6b548014a87fb96a2",
+      "image": "sha256:11d8308a9eca02da405d811982609ba4463756b800879e26f4b556fabb5d70e9",
+      "startedAt": "2026-12-10T17:31:23.390372618Z",
+      "status": "running",
+      "paused": false,
+      "restarts": 0,
+      "health": "healthy"
+    },
+    "app": {
+      "id": "b6196a8df2980d0a5c5c9788bfa0a9f69b7605597988bacdfb84fd3377d65a4f",
+      "image": "sha256:11d8308a9eca02da405d811982609ba4463756b800879e26f4b556fabb5d70e9",
+      "startedAt": "2026-12-10T17:31:23.392156018Z",
+      "status": "running",
+      "paused": false,
+      "restarts": 0,
+      "health": "healthy"
+    },
+    "buyback-worker": {
+      "id": "6492ad8472735c66d4914bd840dfa83c0a01eb66ea9007b56cdfc202089420aa",
+      "image": "sha256:11d8308a9eca02da405d811982609ba4463756b800879e26f4b556fabb5d70e9",
+      "startedAt": "2026-12-10T17:31:23.401706386Z",
+      "status": "running",
+      "paused": false,
+      "restarts": 0,
+      "health": "healthy"
+    },
+    "db": {
+      "id": "391b73a8a54089765eef52706caf9a4708e4c1e6031933a8e5ccfae085c1c162",
+      "image": "sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73",
+      "startedAt": "2026-12-01T04:50:20.467856187Z",
+      "status": "running",
+      "paused": false,
+      "restarts": 0,
+      "health": "healthy"
+    },
+    "fee-collector": {
+      "id": "eaee8889c54b7248c4ac242ec0bc07832a61d1f453913c88150537e9977d6602",
+      "image": "sha256:11d8308a9eca02da405d811982609ba4463756b800879e26f4b556fabb5d70e9",
+      "startedAt": "2026-12-10T17:31:23.401816715Z",
+      "status": "running",
+      "paused": false,
+      "restarts": 0,
+      "health": "healthy"
+    },
+    "price-signer": {
+      "id": "36afd0cf5cfd90744670e2a4f9525a72bce9e6d8c8fa0941029a9e8a5ff8bb17",
+      "image": "sha256:f24cab2a1364225b4c1d7368625589619763bf6caec19a9c86af8e6efb965b5c",
+      "startedAt": "2026-12-09T08:03:53.269120012Z",
+      "status": "running",
+      "paused": false,
+      "restarts": 0,
+      "health": "healthy"
+    },
+    "rpc-cache": {
+      "id": "9bb316163d2233d067c05600667ec00d41d85620cfc63a18b8b9973ed9c44685",
+      "image": "sha256:5af80107c1eeecb484a2269b80a26d12bfa6521787da4663bd9f19f60a163483",
+      "startedAt": "2026-12-04T23:57:44.666359346Z",
+      "status": "running",
+      "paused": false,
+      "restarts": 0,
+      "health": "healthy"
+    },
+    "rpc-gateway": {
+      "id": "c0b34d2e8ca101da80757c12effae978e9bd89aeb03955a9c9719de431bb4ab3",
+      "image": "sha256:f3abe62cded895c0739e272cced39c2eeb9a7fe69fe7a9bb8cbeb031d6879a0a",
+      "startedAt": "2026-12-09T08:03:53.26834341Z",
+      "status": "running",
+      "paused": false,
+      "restarts": 0,
+      "health": "healthy"
+    },
+    "tunnel": {
+      "id": "c6e1eaaa515b524736d555f6ecb8ccb8e012a867a3e2f964e563ac1a1dc1972f",
+      "image": "sha256:55c7e3e8d89d5e8d20b75a82f3602cbf98e06db406e73e282073cfdc5a9a3af6",
+      "startedAt": "2026-12-10T17:31:34.788978274Z",
+      "status": "running",
+      "paused": false,
+      "restarts": 0,
+      "health": null
+    }
+  },
+  "qaFlags": {
+    "app": {
+      "sourceFenceEnabled": false,
+      "rootControlConfigured": false,
+      "cluster": "devnet",
+      "build": "d7e47100f812946fb9fbeba606c4e73c8a454ee4"
+    },
+    "fee-collector": {
+      "sourceFenceEnabled": false,
+      "rootControlConfigured": false,
+      "cluster": "devnet",
+      "build": "d7e47100f812946fb9fbeba606c4e73c8a454ee4"
+    },
+    "buyback-worker": {
+      "sourceFenceEnabled": false,
+      "rootControlConfigured": false,
+      "cluster": "devnet",
+      "build": "d7e47100f812946fb9fbeba606c4e73c8a454ee4"
+    },
+    "agency-buyback-worker": {
+      "sourceFenceEnabled": false,
+      "rootControlConfigured": false,
+      "cluster": "devnet",
+      "build": "d7e47100f812946fb9fbeba606c4e73c8a454ee4"
+    }
+  },
+  "health": {
+    "servicesRunning": 9,
+    "allConfiguredHealthchecksHealthy": true,
+    "tunnelHasHealthcheck": false,
+    "restarts": 0,
+    "qaSourceFenceAndRootControlOff": true,
+    "fourUntouchedInfrastructureServicesUnchanged": true
+  },
+  "mainnet": {
+    "identities": {
+      "richpad-mainnet-app-1": {
+        "id": "9db00c51ff7b860aedb9343c04339839123a02d1070b4932d0e2e629773871ef",
+        "startedAt": "2026-12-06T16:17:04.597919509Z",
+        "image": "sha256:1520d72e23c279d6af1816b2ab572bbb2fe7ee21222c81e431e01575df7687bf"
+      },
+      "richpad-mainnet-db-1": {
+        "id": "9dfad8bcec5a4e445b3a211f87192647c546049d6b2660e1d1221eb1aa6a13dd",
+        "startedAt": "2026-11-17T01:57:03.572435585Z",
+        "image": "sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73"
+      },
+      "richpad-mainnet-https-1": {
+        "id": "d151cc014f7aa185e74b27eb3aa5f092c4aeadcdf10ca832481a74cb3ae15d6e",
+        "startedAt": "2026-11-17T01:57:03.576988713Z",
+        "image": "sha256:78bd35025c7ba85961dd149ae670315129954e77abe2383ac47c89106b35ade9"
+      },
+      "richpad-mainnet-rpc-cache-1": {
+        "id": "472896c8c9b1f47732ee77e62fa40a6ce97435403986434dc2409d49830325a4",
+        "startedAt": "2026-11-17T01:57:03.553150867Z",
+        "image": "sha256:21090af93f8324db2f0f0f4f38a7c60369d47d917e000c3423d89d2ae2883537"
+      },
+      "richpad-mainnet-rpc-gateway-1": {
+        "id": "4f8c81a889dc7266491f8543aaf2bc350b1edab03a90a76e7acc81765a8695af",
+        "startedAt": "2026-12-06T16:16:58.791076152Z",
+        "image": "sha256:1520d72e23c279d6af1816b2ab572bbb2fe7ee21222c81e431e01575df7687bf"
+      },
+      "richpad-program-mainnet-prep-cache-1": {
+        "id": "6baaddbe5626613a01df0b46f6f11de1a99ed80539101ecc7128766048fca0b8",
+        "startedAt": "2026-11-24T01:12:23.660390628Z",
+        "image": "sha256:21090af93f8324db2f0f0f4f38a7c60369d47d917e000c3423d89d2ae2883537"
+      },
+      "richpad-program-mainnet-prep-db-1": {
+        "id": "b28448a4f77b13d1650c13883ed0fa8ade2077beba23d8f1f3f06c8c2bd7b1c4",
+        "startedAt": "2026-11-24T01:12:23.664280417Z",
+        "image": "sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73"
+      }
+    },
+    "count": 7,
+    "physicalIdentitiesUnchangedBeforeAfter": true,
+    "runtimeActions": 0,
+    "selectedLiveCasesStillUnverified": 14
+  },
+  "retainedDevnetContainerIdentitiesUnchanged": 8,
+  "verification": {
+    "localSecurityPassed": 1378,
+    "requiredRegressionsPassed": 1335,
+    "baseline1244Preserved": true,
+    "securityFailures": 0,
+    "securitySkips": 0,
+    "finalGitLfNativeDistinctPassed": 51,
+    "nativeSkips": 0,
+    "nativeCasesCountedOnce": true,
+    "actualLocalPgFile": true,
+    "nativeBankAndRootPhysicalModelsSynthetic": true,
+    "hostNodePassed": 12,
+    "hostPythonPassed": 26,
+    "syntaxFiles": 1920,
+    "sourceBudgetFiles": 2219,
+    "sourceBudgetBaselineIncreased": false,
+    "buildAndCssPassed": true,
+    "finalSourceGitBlobsVerifiedBeforeAfterNative": 2885,
+    "runtimeFilesGitLfMatched": 638,
+    "runtimeSourceBytes": 4149316,
+    "frontendIndexSha256": "f7ef9c6b11c01af63f74bfad3b957de6646a4776938f73d6a165869a4e5ebacc",
+    "frontendUnchanged": true,
+    "hostedCi": {
+      "runId": 48603846622,
+      "head": "d7e47100f812946fb9fbeba606c4e73c8a454ee4",
+      "conclusion": "success",
+      "url": "https://github.com/roger-morrision/funded.app/actions/runs/48603846622",
+      "jobs": {
+        "docker-image": 149357154204,
+        "application": 149357155037
+      },
+      "contractRunClaimed": false
+    },
+    "publicGetHealthAndLaunchConfig200": true
+  },
+  "preservedIntermediateObservations": [
+    "Image checker V1 included13 retired V2 files intentionally excluded by committed Docker ignore; corrected V2 independently proves those absent and all638 shipped files exact. No product/image rebuild for this correction.",
+    "First health postflight recorded fee-collector starting, zero restarts; later read-only observation found healthy. No redeploy or service restart.",
+    "One Python query-string health request returned403; separate normal Node public health/config GETs returned200. No cause assigned or authenticated flow claimed."
+  ],
+  "remaining": {
+    "financialCaseAdmitted": false,
+    "liveAcceptedSendBuybackCrashVerified": false,
+    "freshDualArchiveMigrationVerified": false,
+    "currentFull1000Verified": false,
+    "prior1000Case": "closed incomplete948/1000SOL,USDC notstarted; no replay/resource increase",
+    "currentNativeHistory": "212rows exceed unchanged128; unsupported classes/legacyX/FILEpool proof gaps remain; diagnostic counts are not failed transactions or debts",
+    "newRootModeX": "unsupported evenARMED; normal defaultOFF X journey still needs fresh owner verification",
+    "fullFinancialOperatorHandoff": false,
+    "ownerJourneys": [
+      "fresh wallet-paid X phases/wholeclaim fees",
+      "Quick Buy",
+      "admin wallet authentication/emailOTP/boundedwithdrawal"
+    ],
+    "ordinaryDailyAndWiderRecoveryOperations": "unverified boundaries retained in acceptance inventory"
+  },
+  "evidencePins": {
+    "activation": {
+      "path": "tmp/root-next-activation-20261211.json",
+      "sha256": "7c2e6b5bab3923cff3108f8ebcfe9123b1236c52cd53d4741c6b15ea6af1132a"
+    },
+    "healthyPostflight": {
+      "path": "tmp/root-next-service-postflight-v2-20261211.json",
+      "sha256": "b937dd87b8863b781b5fb3f764305da6ddf204ae2b1a584eef10080646caf798"
+    },
+    "initialStartingPostflight": {
+      "path": "tmp/root-next-service-postflight-20261211.json",
+      "sha256": "976ad8cc799892dc440df53956625a4211e7d15b0bfabbcc31f64419221f9776"
+    },
+    "imageSource": {
+      "path": "tmp/root-next-image-source-v2-20261211.json",
+      "sha256": "3e134037aaddaeb1217fa245b83dbd01bbfd83643a831994df67ee7ff3a11d0a"
+    },
+    "runtimeSource": {
+      "path": "tmp/root-next-runtime-source-20261211.json",
+      "sha256": "91044a547d5f29a01afe38cc40281287fc6640f86e5260150e77daca6d718ced"
+    },
+    "publicHealth": {
+      "path": "tmp/root-next-public-health-v2-20261211.json",
+      "sha256": "ad1341117031b1e9317828313e2eb3c1428e031bafc095d31edbe7393dd27cd1"
+    },
+    "publicPython403": {
+      "path": "tmp/root-next-public-health-python-refused-20261211.json",
+      "sha256": "086bb7ee969fb9fefdbdf8e5ced80f24d7f090defc7c7ef1bca0821fc4f8f567"
+    },
+    "localSecurity": {
+      "path": "tmp/root-combined-security-20261211-summary.json",
+      "sha256": "43d0cc84623838eb082717e52a9d822096a54ba78d3a685de9fa69fe30249c38"
+    },
+    "exactGitLfNative": {
+      "path": "tmp/root-final-gitlf-native-20261211/report.json",
+      "sha256": "108d782714f0c61524d717e2f2b6d631a6627b5593e664d3321a83f0e1c76e9e"
+    },
+    "hostedCi": {
+      "path": "tmp/ci-d7e47100-readonly-monitor-20261211/result.json",
+      "sha256": "c9744ff04c8cb285050ebed4543cd270d0e4a2cbbd135272776c06b40bc1fab7"
+    },
+    "sharedSourceReview": {
+      "path": "tmp/review-combined-mainnet-parent-20261211/final-report.json",
+      "sha256": "d982603e949cd119416a5248fbd8f8fa83e6a1acb391e045104c18eba5a8af2d"
+    }
+  }
+}
