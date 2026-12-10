@@ -447,6 +447,13 @@
       ]
     },
     {
+      "path": "tests/community-delivery-budget-recovery.test.mjs",
+      "requiredTests": [
+        "actual budgeted runtime proves successful originals before new work and completes all28 under unchanged50m without duplicate signs or sends",
+        "budgeted successful-status hints never release unknown or corrupt native originals and recovery cannot quote sign or send after expiry"
+      ]
+    },
+    {
       "path": "tests/v3-funding-proof-deadline.test.mjs",
       "requiredTests": [
         "slow funding proof aborts its transport and prevents late reconciliation writes",

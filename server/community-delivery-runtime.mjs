@@ -7,11 +7,13 @@ import {findRecentCommunityMigration,createMigrationCandidateReader} from './com
 import {rpcQuotaExhausted,retryableRpcError,rpcWorkerWaitMs} from '../rpc-retry.js';
 import {createCommunityReceiptCache} from './community-receipt-cache.mjs';
 import {retireExpiredUnsignedCommunityExecutions} from './community-execution-journal.mjs';
+import {communityMintBudget} from './community-mint-budget.mjs';
 
 const unavailableRpc=error=>rpcQuotaExhausted(error)||retryableRpcError(error)
   ||/\b50[0234]\b|fetch failed|upstream is unavailable|operation was aborted|timeout/i.test(String(error?.message||error));
 const expired=(record,at)=>Number.isSafeInteger(record?.manifest?.expiresAt)&&Math.floor(at/1000)>=record.manifest.expiresAt;
 const pendingSigned=row=>Boolean(row?.signature&&row.status!=='failed-finalized'&&(row.status!=='finalized'||!row.proof));
+const pendingNative=row=>Boolean(row?.signature&&row.status!=='failed-finalized'&&row.mintDebitMaximumLamports&&!row.mintDebitProof);
 
 // Runs inside the primary API process. All sends have durable journals and
 // on-chain payment PDAs, so process restarts and manual recovery cannot double pay.
@@ -45,14 +47,15 @@ export function createCommunityDeliveryRuntime({store,automaticRewardStore,solan
   // Scheduling hints only: a signature status never substitutes for payment
   // proof. Keep missing attempts revisitable while rotating bounded status reads.
   const pendingRecovery=new Map();
-  async function recoveryLeaf(record,attempt){
-    if(expired(record,now())){pendingRecovery.delete(record.mint);return null;}
-    const pending=record.manifest.leaves.filter(leaf=>pendingSigned(attempt(leaf.recipient)));
-    if(!pending.length){pendingRecovery.delete(record.mint);return null;}
+  async function recoveryLeaves(record,attempt,budgeted){
+    if(expired(record,now())&&!budgeted){pendingRecovery.delete(record.mint);return [];}
+    const pending=record.manifest.leaves.filter(leaf=>pendingSigned(attempt(leaf.recipient))||budgeted&&pendingNative(attempt(leaf.recipient)));
+    if(!pending.length){pendingRecovery.delete(record.mint);return [];}
     const bySignature=new Map(pending.map(leaf=>[attempt(leaf.recipient).signature,leaf]));
-    const state=pendingRecovery.get(record.mint)||{cursor:0,missing:new Set()};
+    const state=pendingRecovery.get(record.mint)||{cursor:0,missing:new Set(),native:new Set()};
     pendingRecovery.set(record.mint,state);
     for(const signature of state.missing)if(!bySignature.has(signature))state.missing.delete(signature);
+    for(const signature of state.native)if(!bySignature.has(signature))state.native.delete(signature);
     const selected=new Set([...state.missing].slice(0,128));
     const start=state.cursor%pending.length;let scanned=0;
     for(;scanned<pending.length&&selected.size<256;scanned++)selected.add(attempt(pending[(start+scanned)%pending.length].recipient).signature);
@@ -64,12 +67,20 @@ export function createCommunityDeliveryRuntime({store,automaticRewardStore,solan
     response.value.forEach((status,index)=>{
       if(status===null||status.confirmationStatus==='finalized'&&status.err!==null)state.missing.add(signatures[index]);
       else state.missing.delete(signatures[index]);
+      if(budgeted&&status?.confirmationStatus==='finalized'&&status.err===null
+        &&pendingNative(attempt(bySignature.get(signatures[index]).recipient)))state.native.add(signatures[index]);
+      else state.native.delete(signatures[index]);
     });
-    // One recovery slot leaves seven fresh slots even during repeated ambiguity.
+    // Preserve one missing-original slot. Budgeted successful originals get at
+    // most the remaining three/four slots; status is only a scheduling hint.
+    const recoveries=[];
     const signature=state.missing.values().next().value;
-    if(!signature)return null;
-    state.missing.delete(signature);state.missing.add(signature);
-    return bySignature.get(signature);
+    if(signature){state.missing.delete(signature);state.missing.add(signature);recoveries.push({leaf:bySignature.get(signature),reconcileOnly:false});}
+    for(const original of [...state.native].slice(0,4-recoveries.length)){
+      state.native.delete(original);state.native.add(original);
+      recoveries.push({leaf:bySignature.get(original),reconcileOnly:true});
+    }
+    return recoveries;
   }
   async function tick({preparationOnly=false}={}){
     const mode=preparationOnly?'prepare':'deliver';
@@ -119,9 +130,11 @@ export function createCommunityDeliveryRuntime({store,automaticRewardStore,solan
             return live&&!expired(live,now())&&live.manifest.leaves.some(leaf=>
               !completed.has([live.mint,live.manifest.root,live.openingSignature,leaf.index,leaf.recipient,leaf.amount].join(':')));
           })){waiting++;continue;}
-          if(!preparationOnly&&expired(saved,now())&&!pendingSigned(attempt('open'))
-            &&!saved.manifest.leaves.some(leaf=>pendingSigned(attempt(leaf.recipient)))){waiting++;continue;}
           const config=communityProgramForLaunch(launch,env,v3AuthorityKeypair);
+          const budgeted=Boolean(communityMintBudget(app,{cluster:solanaCluster,mint:launch.mint,
+            authority:config.authority,programId:config.programId,approvedHash:config.expectedHash}));
+          if(!preparationOnly&&expired(saved,now())&&!pendingSigned(attempt('open'))
+            &&!saved.manifest.leaves.some(leaf=>pendingSigned(attempt(leaf.recipient))||budgeted&&pendingNative(attempt(leaf.recipient)))){waiting++;continue;}
           let record=ledger.communityDrops?.[launch.mint];
           const eligibilityMint=record?.eligibilityMint||(getPrimaryRich?(await getPrimaryRich()).fundedMint:fundedTokenMint);
           const serviceConnection=preparationOnly?connection:createCommunityReceiptCache(connection);
@@ -152,7 +165,7 @@ export function createCommunityDeliveryRuntime({store,automaticRewardStore,solan
           // Rotate a bounded page so delayed recipients cannot starve later wallets.
           const count=record.manifest.leaves.length;
           const cursor=Number(ledger.communityDeliveryCursors?.[launch.mint]||0)%Math.max(1,count);
-          const recovery=await recoveryLeaf(record,attempt);
+          const recovery=await recoveryLeaves(record,attempt,budgeted);
           let pageError=null;
           const unsigned=leaf=>!attempt(leaf.recipient)?.signature
             &&!completed.has([record.mint,record.manifest.root,record.openingSignature,leaf.index,leaf.recipient,leaf.amount].join(':'));
@@ -167,7 +180,7 @@ export function createCommunityDeliveryRuntime({store,automaticRewardStore,solan
             if(stopped)return false;
             // Expired eligibility never starts a fresh proof/payment attempt.
             // Saved signed attempts still enter the ordinary receipt verifier.
-            if(expired(record,now())&&!pendingSigned(attempt(leaf.recipient)))return false;
+            if(expired(record,now())&&!pendingSigned(attempt(leaf.recipient))&&!(budgeted&&pendingNative(attempt(leaf.recipient))))return false;
             const proofKey=[record.mint,record.manifest.root,record.openingSignature,leaf.index,leaf.recipient,leaf.amount].join(':');
             if(completed.has(proofKey))return false;
             examined++;
@@ -185,13 +198,18 @@ export function createCommunityDeliveryRuntime({store,automaticRewardStore,solan
             }
             return true;
           };
-          const recovered=recovery&&await payLeaf(recovery)?1:0;
+          const recoveredRecipients=new Set();
+          await Promise.allSettled(recovery.map(async({leaf,reconcileOnly})=>{
+            if(await payLeaf(leaf,reconcileOnly?entry=>delivery.reconcileOriginal(record,entry):undefined))recoveredRecipients.add(leaf.recipient);
+          }));
+          if(pageError)throw pageError;
+          const recovered=recoveredRecipients.size;
           let checked=0;
           while(checked<Math.min(count,8-recovered)&&!stopped&&!pageError&&now()>=rpcRetryAt){
             const leaves=[];
             while(checked<Math.min(count,8-recovered)&&leaves.length<4){
               const leaf=record.manifest.leaves[(cursor+checked++)%count];
-              if(recovered&&leaf.recipient===recovery.recipient||!eligible(leaf))continue;
+              if(recoveredRecipients.has(leaf.recipient)||!eligible(leaf))continue;
               leaves.push(leaf);
             }
             if(!leaves.length)continue;

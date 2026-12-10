@@ -99,6 +99,13 @@ export function createCommunityAutoDelivery({connection,store,service,authority,
     const proof=await service.recipientProof({mint:record.mint,wallet:leaf.recipient,allowRecentProgramProof:false,forAutomaticDelivery:true});
     return payFromProof(record,leaf,proof);
   }
+  async function reconcileOriginal(record,leaf){
+    const built=buildCommunityClaimInstruction({programId,authority:payer,mint:record.mint,tokenProgram:record.tokenProgram,
+      manifest:record.manifest,recipient:leaf.recipient,payer,allowProgramRecipient:supportsProgramRecipients(record)});
+    // Receipt-only lookup cannot prepare, quote, sign, or rebroadcast an attempt.
+    return run(record,leaf.recipient,{reconcileOnly:true,
+      prove:row=>verifyDelivery({connection,signature:row.signature,built,programId,recipient:leaf.recipient,index:leaf.index})});
+  }
   async function payFromProof(record,leaf,proof,quoted,{deferFreshProof=false,executionConnection=connection}={}){
     const reconcileOnly=proof.status==='claimed'||proof.status==='expired';
     if(proof.status!=='claimable'){
@@ -147,5 +154,5 @@ export function createCommunityAutoDelivery({connection,store,service,authority,
       return payFromProof(bound,actual,proofs.get(leaf.recipient),quoted,{deferFreshProof:true,executionConnection:waveConnection});
     };
   }
-  return {open,pay,prepareWave};
+  return {open,pay,prepareWave,reconcileOriginal};
 }
