@@ -1,0 +1,33 @@
+{
+  "attempts": {},
+  "configuration": {
+    "mint": "8etXhsfapQ3hMWBfwQASXBRniSHKLJ6dPNHqccPznQFj",
+    "keeper": "3nA4cRAKSXBupbRQ9gcktV7VkDL1E2Wn48VpjXMkp7Bm",
+    "wallet": "DcwLNpTpauWE8267wUXubXo6gfXnxrtDnLvKFGPVYPee",
+    "cluster": "devnet",
+    "version": 1,
+    "authority": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+    "programId": "9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf",
+    "actorPolicy": {
+      "allowed": [
+        "collection",
+        "settlement",
+        "buyback",
+        "atomic-launch",
+        "community-delivery",
+        "community-owner-approval"
+      ],
+      "version": 1,
+      "denyAllOtherActors": true
+    },
+    "genesisHash": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+    "approvedHash": "1210b68e76dc6c4fdf27918ac34439613a72a66ab2c6d14ed11c6351fcd9eddf",
+    "proposalHash": "40f95e10f61cdb86407ec239925c260fa540ed1e83038d0d4ae7c7037ec22b96",
+    "runDirectoryHash": "713496092536a8b4502118caf3209870815895ecdd416c5bea764b44065cfbb5",
+    "maximumCollectionOriginals": 3,
+    "sourceBuybackMaximumLamports": "5000000",
+    "collectionKeeperMaximumLamports": "5000",
+    "sourceSettlementMaximumLamports": "5000000"
+  },
+  "configurationHash": "7d4937cbd7ef4bb4c0b8a40b7f73a5a9aeca697093d79fd4e1831c731c119b5f"
+}

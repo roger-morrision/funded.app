@@ -1818,7 +1818,11 @@
         "fixed current rent recipe reserves all possible persistent creations and stays below unchanged5m; unknown footprint rejects",
         "curve buyback worst-case rent includes authority-funded user volume accumulator before the5m admission cap",
         "selected authority quote preserves protected3SOL plus all future50m delivery and30m ancillary capacity",
-        "authority transport rechecks reservation after awaited balance floor read before physical send"
+        "authority transport rechecks reservation after awaited balance floor read before physical send",
+        "captured PostgreSQL JSONB enrollment keeps its original builder hash and immutable record without rewriting metadata",
+        "recursive JSONB key reordering preserves legacy configuration and actor policy hashes through idempotent enrollment and reservations",
+        "JSONB reopened finalized proofs retain exact legacy hashes full error payloads and cumulative charges without signing again",
+        "known ancillary configuration and finalized proof schemas reject added missing or changed fields instead of dropping them from hashes"
       ]
     },
     {

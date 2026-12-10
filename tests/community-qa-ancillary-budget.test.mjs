@@ -1,9 +1,14 @@
 import test from'node:test';import assert from'node:assert/strict';import{Keypair,Transaction,SystemProgram,VersionedTransaction}from'@solana/web3.js';import bs58 from'bs58';import{createHash}from'node:crypto';
+import{readFile}from'node:fs/promises';
 const api=await import('../server/community-qa-ancillary-budget.mjs').catch(()=>({}));
 const key=()=>Keypair.generate(),payer=key(),wallet=key(),mint=key(),program=key();
 const config={version:1,cluster:'devnet',genesisHash:'EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG',mint:String(mint.publicKey),wallet:String(wallet.publicKey),authority:String(payer.publicKey),keeper:String(payer.publicKey),programId:String(program.publicKey),approvedHash:'a'.repeat(64),proposalHash:'b'.repeat(64),runDirectoryHash:'c'.repeat(64),maximumCollectionOriginals:3,collectionKeeperMaximumLamports:'5000',sourceSettlementMaximumLamports:'5000000',sourceBuybackMaximumLamports:'5000000'};
 config.actorPolicy={version:1,allowed:['collection','settlement','buyback','atomic-launch','community-delivery','community-owner-approval'],denyAllOtherActors:true};
 function memory(){let state={};return{read:async()=>structuredClone(state),update:async fn=>{const next=structuredClone(state),result=fn(next);state=next;return structuredClone(result);}};}
+const hash=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
+function jsonb(value){if(Array.isArray(value))return value.map(jsonb);if(value&&typeof value==='object')return Object.fromEntries(Object.keys(value).sort((a,b)=>Buffer.byteLength(a)-Buffer.byteLength(b)||Buffer.compare(Buffer.from(a),Buffer.from(b))).map(k=>[k,jsonb(value[k])]));return value;}
+function reopenedJsonb(initial){let state=jsonb(initial);return{read:async()=>structuredClone(state),update:async fn=>{const next=structuredClone(state),result=fn(next);state=jsonb(next);return jsonb(structuredClone(result));}};}
+const selectedBudget=(state,selected=config.mint)=>state.communityExecutions.__qa_ancillary_budgets_v1[selected];
 const chain={getGenesisHash:async()=>config.genesisHash,getAccountInfo:async()=>null,getBalance:async()=>0};
 const tx=(n=1)=>new Transaction({feePayer:payer.publicKey,recentBlockhash:String(key().publicKey)}).add(SystemProgram.transfer({fromPubkey:payer.publicKey,toPubkey:wallet.publicKey,lamports:n}));
 async function enrolled(){assert.equal(typeof api.registerQaAncillaryBudget,'function');const store=memory();await api.registerQaAncillaryBudget({store,connection:chain,configuration:config});return store;}
@@ -24,4 +29,38 @@ test('curve buyback worst-case rent includes authority-funded user volume accumu
 
 test('selected authority quote preserves protected3SOL plus all future50m delivery and30m ancillary capacity',async()=>{const t=tx(),connection={getGenesisHash:chain.getGenesisHash,getFeeForMessage:async()=>({value:5000}),getBalance:async()=>3080004999,simulateTransaction:async()=>({value:{err:null,accounts:[{lamports:3079999999}]}})};await assert.rejects(api.quoteQaAncillaryMaximum({connection,transaction:t,configuration:config,kind:'settlement',maximumRentLamports:'0'}),/protected|reserve/i);});
 test('authority transport rechecks reservation after awaited balance floor read before physical send',async()=>{const store=await enrolled(),s=await source(store),t=tx(),r=await reserve(store,'buyback',t,'5000000',[s]);t.sign(payer);await api.bindQaAncillarySigned({store,mint:config.mint,attemptId:r.attemptId,transaction:t});let sent=0;const connection={getBalance:async()=>{await store.update(s=>{delete s.communityExecutions.__qa_ancillary_budgets_v1[config.mint];});return 4000000000;},sendRawTransaction:async()=>{sent++;return bs58.encode(t.signature);}};const guarded=api.guardQaAncillaryConnection({store,connection,mint:config.mint,attemptId:r.attemptId});await assert.rejects(guarded.sendRawTransaction(t.serialize()));assert.equal(sent,0);});
+
+test('captured PostgreSQL JSONB enrollment keeps its original builder hash and immutable record without rewriting metadata',async()=>{
+ const row=JSON.parse(await readFile(new URL('./fixtures/qa-ancillary-postgres-jsonb-enrollment.json',import.meta.url),'utf8')),mint=row.configuration.mint,state={communityExecutions:{__qa_ancillary_budgets_v1:{[mint]:row}}},before=JSON.stringify(state);
+ assert.equal(row.configurationHash,'7d4937cbd7ef4bb4c0b8a40b7f73a5a9aeca697093d79fd4e1831c731c119b5f');assert.notEqual(hash(row.configuration),row.configurationHash);
+ const original=api.qaAncillaryBudget(state,mint);assert.equal(original,row);assert.equal(api.qaAncillarySummary(state,mint).configurationHash,row.configurationHash);assert.equal(JSON.stringify(state),before);
+ const c=row.configuration,built=api.qaAncillaryConfigurationFromManifest({cluster:'devnet',completionReadiness:{mode:'devnet-single-lifecycle-bootstrap-v1'},phase:'sealed',mint:c.mint,wallet:c.wallet,authority:c.authority,programId:c.programId,programDataSha256:c.approvedHash,proposalHash:c.proposalHash,runDirectoryHash:c.runDirectoryHash},c.keeper);assert.deepEqual(built,c);assert.equal(hash(built),row.configurationHash);
+});
+
+test('recursive JSONB key reordering preserves legacy configuration and actor policy hashes through idempotent enrollment and reservations',async()=>{
+ const store=reopenedJsonb({}),legacy=hash(config);await api.registerQaAncillaryBudget({store,connection:chain,configuration:config});assert.equal(selectedBudget(await store.read()).configurationHash,legacy);assert.notEqual(hash(selectedBudget(await store.read()).configuration),legacy);
+ const before=JSON.stringify(await store.read());await api.registerQaAncillaryBudget({store,connection:chain,configuration:jsonb(config)});assert.equal(JSON.stringify(await store.read()),before);
+ const s=await source(store);await reserve(store,'settlement',tx(),'5000000',[s]);await assert.rejects(reserve(store,'settlement',tx(),'1',[s]));assert.equal(api.qaAncillarySummary(await store.read(),config.mint).sources[0].settlementChargedLamports,'5000000');
+});
+
+test('JSONB reopened finalized proofs retain exact legacy hashes full error payloads and cumulative charges without signing again',async()=>{
+ for(const err of[null,'AccountInUse',{InstructionError:[1,{Custom:6032}]},{InsufficientFundsForRent:{account_index:2}}]){
+  const store=await enrolled(),s=await source(store),t=tx(),r=await reserve(store,'buyback',t,'5000000',[s]);t.sign(payer);await api.bindQaAncillarySigned({store,mint:config.mint,attemptId:r.attemptId,transaction:t});
+  const signature=bs58.encode(t.signature),message=t.compileMessage(),debit=err===null?1000000:5000,receipt={slot:10,transaction:{message,signatures:[signature]},meta:{err,fee:5000,preBalances:message.accountKeys.map((_,i)=>i===0?10000000:0),postBalances:message.accountKeys.map((_,i)=>i===0?10000000-debit:0)}},connection={getTransaction:async()=>receipt,getSignatureStatuses:async()=>({value:[{slot:10,err:structuredClone(err),confirmationStatus:'finalized'}]})};
+  const proof=await api.reconcileQaAncillaryAttempt({store,mint:config.mint,signature,connection}),before=selectedBudget(await store.read()).attempts[r.attemptId],reopened=reopenedJsonb(await store.read());assert.equal(before.proofHash,hash(proof));assert.notEqual(hash(jsonb(proof)),before.proofHash);
+  assert.equal(api.qaAncillarySummary(await reopened.read(),config.mint).sources[0].buybackChargedLamports,String(debit));assert.deepEqual(await api.reconcileQaAncillaryAttempt({store:reopened,mint:config.mint,signature,connection}),proof);
+  const saved=selectedBudget(await reopened.read()).attempts[r.attemptId];assert.equal(saved.proofHash,before.proofHash);assert.equal(saved.signedTransaction,before.signedTransaction);assert.equal(saved.messageHash,before.messageHash);assert.deepEqual(saved.proof.err,err);
+  await reserve(reopened,'buyback',tx(),String(5000000-debit),[s]);await assert.rejects(reserve(reopened,'buyback',tx(),'1',[s]));
+ }
+});
+
+test('known ancillary configuration and finalized proof schemas reject added missing or changed fields instead of dropping them from hashes',async()=>{
+ const store=await enrolled(),base=await store.read();for(const field of Object.keys(config)){const changed=structuredClone(base),c=selectedBudget(changed).configuration;delete c[field];selectedBudget(changed).configurationHash=hash(c);assert.throws(()=>api.qaAncillaryBudget(changed,config.mint));}
+ for(const nested of[false,true]){const changed=structuredClone(base),c=selectedBudget(changed).configuration;if(nested)c.actorPolicy.unreviewed=true;else c.unreviewed=true;selectedBudget(changed).configurationHash=hash(c);assert.throws(()=>api.qaAncillaryBudget(changed,config.mint));}
+ for(const field of Object.keys(config.actorPolicy)){const changed=structuredClone(base),c=selectedBudget(changed).configuration;delete c.actorPolicy[field];selectedBudget(changed).configurationHash=hash(c);assert.throws(()=>api.qaAncillaryBudget(changed,config.mint));}
+ const s=await source(store),t=tx(),r=await reserve(store,'buyback',t,'5000000',[s]);t.sign(payer);await api.bindQaAncillarySigned({store,mint:config.mint,attemptId:r.attemptId,transaction:t});const signed=selectedBudget(await store.read()).attempts[r.attemptId],proof={signature:signed.signature,messageHash:signed.messageHash,slot:10,actualDebitLamports:'5000',feeLamports:'5000',err:null};await store.update(state=>Object.assign(selectedBudget(state).attempts[r.attemptId],{proof,proofHash:hash(proof)}));
+ const verified=await store.read();for(const field of[...Object.keys(proof),'extra']){const changed=structuredClone(verified),a=selectedBudget(changed).attempts[r.attemptId];if(field==='extra')a.proof.extra='unreviewed';else delete a.proof[field];a.proofHash=hash(a.proof);assert.throws(()=>api.qaAncillaryBudget(changed,config.mint));}
+ const changed=structuredClone(verified);selectedBudget(changed).attempts[r.attemptId].proof.err={InstructionError:[2,{Custom:7}]};assert.throws(()=>api.qaAncillaryBudget(changed,config.mint));
+ const ambiguous=structuredClone(verified),a=selectedBudget(ambiguous).attempts[r.attemptId];a.proof.err={InstructionError:[2,{Custom:7}],unreviewed:true};a.proofHash=hash(a.proof);assert.throws(()=>api.qaAncillaryBudget(ambiguous,config.mint),/ambiguous legacy/);
+});
 
