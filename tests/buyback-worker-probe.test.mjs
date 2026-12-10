@@ -6,6 +6,7 @@ import {v3BuybackId} from '../server/v3-buyback-instruction.mjs';
 import {messageTemplateHash,requireBuybackProbe,requireBuybackWire,guardBuybackJournal,guardBuybackBroadcast,eligibleQaBuybackSources,actualBuybackCrashEstablished,buybackAttemptIdentity} from '../scripts/devnet-e2e/buyback-worker-acceptance.mjs';
 import {recoveryBuybackEnvironment,observeBuybackProbeChild} from '../scripts/devnet-e2e/buyback-worker-probe.mjs';
 import {checkBuybackUnsigned} from '../scripts/devnet-e2e/buyback-worker-runtime.mjs';
+import {verifyBuybackLifetime} from '../server/buyback-signing-lifetime.mjs';
 import {execFile,fork} from 'node:child_process';import {promisify} from 'node:util';import {fileURLToPath} from 'node:url';
 import {readFile,mkdtemp,mkdir,writeFile,rm,open} from 'node:fs/promises';import {once} from 'node:events';
 import {join} from 'node:path';import {tmpdir} from 'node:os';
@@ -72,6 +73,44 @@ test('sealed unsigned economics use the actual confirmed blockhash with context 
   getFeeForMessage:async(_message,commitment)=>{assert.equal(commitment,'confirmed');return{context:{slot:feeSlot},value:10000};},
   simulateTransaction:async(_tx,config)=>{simulationCalls++;assert.equal(config.replaceRecentBlockhash,false);assert.equal(config.minContextSlot,100);return{context:{slot:101},value:{err:null,accounts:[{lamports:3099000000}]}};}};
  assert.equal((await checkBuybackUnsigned(connection,f.spec,f.tx,{lifetime})).feeLamports,'10000');feeSlot=99;await assert.rejects(checkBuybackUnsigned(connection,f.spec,f.tx,{lifetime}),/behind/);assert.equal(simulationCalls,1);
+});
+
+test('fresh unsigned simulation waits for its balance but proceeds while the independent fee read is pending',async()=>{
+ const f=fixture(),lifetime={blockhash:f.tx.message.recentBlockhash,lastValidBlockHeight:250,minContextSlot:100,commitment:'confirmed'};let resolveBalance,resolveFee,simulations=0;
+ const balance=new Promise(resolve=>{resolveBalance=resolve;}),fee=new Promise(resolve=>{resolveFee=resolve;}),connection={getBalance:()=>balance,getFeeForMessage:()=>fee,simulateTransaction:async()=>{simulations++;return{context:{slot:101},value:{err:null,accounts:[{lamports:3099000000}]}};}};
+ const pending=checkBuybackUnsigned(connection,f.spec,f.tx,{lifetime});
+ try{await new Promise(resolve=>setImmediate(resolve));assert.equal(simulations,0);resolveBalance(3100000000);await new Promise(resolve=>setImmediate(resolve));assert.equal(simulations,1,'Simulation must not wait for an unrelated fee response.');}
+ finally{resolveBalance(3100000000);resolveFee({context:{slot:101},value:10000});}
+ assert.equal((await pending).simulatedAuthorityDebitLamports,'1000000');
+});
+
+test('a failed fee read prevents a late balance response from starting an orphan unsigned simulation',async()=>{
+ for(const reason of[Error('Fee RPC unavailable'),undefined,null,false,0]){const f=fixture();let resolveBalance,rejectFee,simulations=0;const balance=new Promise(resolve=>{resolveBalance=resolve;}),fee=new Promise((_resolve,reject)=>{rejectFee=reject;}),connection={getBalance:()=>balance,getFeeForMessage:()=>fee,simulateTransaction:async()=>{simulations++;return{value:{err:null,accounts:[{lamports:3099000000}]}};}};
+  const pending=checkBuybackUnsigned(connection,f.spec,f.tx),refused=pending.then(()=>assert.fail('A rejected fee must refuse admission.'),error=>assert.equal(error,reason));await new Promise(resolve=>setImmediate(resolve));rejectFee(reason);await refused;resolveBalance(3100000000);await new Promise(resolve=>setImmediate(resolve));assert.equal(simulations,0);
+ }
+});
+
+test('a delayed rejected balance never starts unsigned simulation while its independent fee result is still pending',async()=>{
+ const f=fixture();let rejectBalance,resolveFee,simulations=0;const balance=new Promise((_resolve,reject)=>{rejectBalance=reject;}),fee=new Promise(resolve=>{resolveFee=resolve;}),connection={getBalance:()=>balance,getFeeForMessage:()=>fee,simulateTransaction:async()=>{simulations++;}};
+ const pending=checkBuybackUnsigned(connection,f.spec,f.tx),refused=assert.rejects(pending,/Balance RPC unavailable/);await new Promise(resolve=>setImmediate(resolve));rejectBalance(Error('Balance RPC unavailable'));await refused;resolveFee({value:10000});await new Promise(resolve=>setImmediate(resolve));assert.equal(simulations,0);
+});
+
+test('overlapped fresh economics preserve cap and floor refusals and a delayed fee cannot pass the final signing deadline',async()=>{
+ const f=fixture(),lifetime={blockhash:f.tx.message.recentBlockhash,lastValidBlockHeight:250,minContextSlot:100,commitment:'confirmed'};let after=3094000000,reads=0,signs=0;
+ const connection={getBalance:async()=>{reads++;return 3100000000;},getFeeForMessage:async()=>{await new Promise(resolve=>setImmediate(resolve));return{context:{slot:101},value:10000};},simulateTransaction:async()=>({context:{slot:101},value:{err:null,accounts:[{lamports:after}]}}),getBlockHeight:async()=>100,isBlockhashValid:async()=>({context:{slot:101},value:true})};
+ await assert.rejects(checkBuybackUnsigned(connection,f.spec,f.tx,{lifetime}),/cap or reserve/);after=2999999999;await assert.rejects(checkBuybackUnsigned(connection,f.spec,f.tx,{lifetime}),/cap or reserve/);assert.equal(reads,2);
+ after=3099000000;let now=Date.now();const deadlineAt=new Date(now+40000).toISOString();connection.getFeeForMessage=async()=>{await new Promise(resolve=>setImmediate(resolve));now+=11000;return{context:{slot:101},value:10000};};
+ await assert.rejects((async()=>{await checkBuybackUnsigned(connection,f.spec,f.tx,{lifetime});await verifyBuybackLifetime(connection,lifetime,{minimumRemainingBlocks:40,deadlineAt,now:()=>now});signs++;})(),/deadline expired/);assert.equal(signs,0);assert.equal(reads,3);
+});
+
+test('actual QA transport uses one final deadline-aware lifetime proof after its archived original and refuses expiry during that proof',async()=>{
+ const text=(await readFile(new URL('../scripts/devnet-e2e/buyback-worker-child.mjs',import.meta.url),'utf8')).replaceAll('\r\n','\n'),marker='broadcast:async(wire,row)=>{',start=text.indexOf(marker),end=text.indexOf('\n  }});',start);assert(start>=0&&end>start);
+ const execute=new Function('assert','signedOriginalGate','verifyBuybackLifetime','connection','activeLifetime','spec','checkpoint','counters','actualSend','buybackAttemptIdentity','requireBuybackWire','wire','row','let lastLifetimeObservation,accepted;return(async()=>{'+text.slice(start+marker.length,end)+'})();');
+ for(const invalid of[null,'deadline','context','height']){const f=fixture(),events=[],lifetime={blockhash:f.row.blockhash,lastValidBlockHeight:100,minContextSlot:10,commitment:'confirmed'},counters={broadcastCalls:0};let proofs=0,sends=0,now=Date.now();f.spec.deadlineAt=new Date(now+40000).toISOString();
+  const connection={getBlockHeight:async()=>{await new Promise(resolve=>setImmediate(resolve));if(invalid==='deadline')now+=11000;return invalid==='height'?95:50;},isBlockhashValid:async()=>({context:{slot:invalid==='context'?9:11},value:true})},verify=async(c,l,options)=>{proofs++;events.push('final-proof');assert.equal(options.minimumRemainingBlocks,10);assert.equal(options.deadlineAt,f.spec.deadlineAt);return verifyBuybackLifetime(c,l,{...options,now:()=>now});},archive={requireArchived:()=>events.push('archived-original')},send=async()=>{events.push('physical-send');sends++;return f.row.signature;};
+  const run=()=>execute(assert,archive,verify,connection,lifetime,f.spec,()=>{},counters,send,buybackAttemptIdentity,requireBuybackWire,f.tx.serialize(),f.row);
+  if(invalid){await assert.rejects(run());assert.equal(sends,0);}else{assert.equal(await run(),f.row.signature);assert.equal(proofs,1);assert.deepEqual(events,['archived-original','final-proof','physical-send']);assert.equal(sends,1);}
+ }
 });
 
 test('recovery environment contains RPC/database context but no authority or independent price signer credentials',()=>{

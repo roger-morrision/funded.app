@@ -25,10 +25,10 @@ export function prepareV3BuybackTransaction({ instruction, authority,
 export async function submitV3BuybackTransaction({ connection, transaction,
   authority, lifetime=null, timeoutMs=90_000, pollMs=1000 }) {
   if(lifetime&&lifetime.blockhash!==transaction.message.recentBlockhash)throw new Error('Signing lifetime differs from the original transaction.');
-  if (!(await connection.isBlockhashValid(transaction.message.recentBlockhash,
+  if(lifetime)await verifyBuybackLifetime(connection,lifetime,{minimumRemainingBlocks:10});
+  else if (!(await connection.isBlockhashValid(transaction.message.recentBlockhash,
     'confirmed')).value)
     throw new Error('The protected V3 quote expired; prepare a fresh buyback.');
-  if(lifetime)await verifyBuybackLifetime(connection,lifetime,{minimumRemainingBlocks:10});
   if(!hasValidBuybackAuthoritySignature(transaction,authority))await signTransaction(transaction, [authority]);
   const signature=bs58.encode(transaction.signatures[0]);
   try {

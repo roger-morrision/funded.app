@@ -1341,7 +1341,12 @@
         "buyback controller observes a real SIGKILL only after its accepted boundary is durably saved",
         "production candidate IPC approval is returned only after the actual unsigned proposal is durably saved",
         "lifetime seal precedes signer access and full signed-original fsync precedes physical transport in actual IPC subprocess",
-        "child journal admission preserves signing deadline and original-wire guards without repeating production chain proofs"
+        "child journal admission preserves signing deadline and original-wire guards without repeating production chain proofs",
+        "fresh unsigned simulation waits for its balance but proceeds while the independent fee read is pending",
+        "a failed fee read prevents a late balance response from starting an orphan unsigned simulation",
+        "a delayed rejected balance never starts unsigned simulation while its independent fee result is still pending",
+        "overlapped fresh economics preserve cap and floor refusals and a delayed fee cannot pass the final signing deadline",
+        "actual QA transport uses one final deadline-aware lifetime proof after its archived original and refuses expiry during that proof"
       ]
     },
     {
@@ -1785,7 +1790,9 @@
         "near-expiry confirmed blockhash is rejected by remaining block height before any authority signing",
         "one fresh confirmed lifetime requires explicit template-review policy and no existing signature",
         "confirmed lifetime context fence rejects a stale backend or invalid blockhash",
-        "already-signed exact buyback is cryptographically verified and never authority-signed again before original transport"
+        "already-signed exact buyback is cryptographically verified and never authority-signed again before original transport",
+        "supplied lifetime performs one context-fenced validity read while legacy submission retains its standalone check",
+        "supplied lifetime refuses invalid context, invalid hash and delayed expiry before any signing or physical send"
       ]
     },
     {

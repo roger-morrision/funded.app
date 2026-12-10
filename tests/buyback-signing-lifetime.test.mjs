@@ -26,3 +26,16 @@ test('already-signed exact buyback is cryptographically verified and never autho
  const connection={isBlockhashValid:async()=>({value:true}),sendRawTransaction:async wire=>{sends++;assert(Buffer.from(wire).equals(original));return bs58.encode(tx.signatures[0]);},getSignatureStatuses:async()=>({value:[{confirmationStatus:'finalized',err:null}]})};
  await submitV3BuybackTransaction({connection,transaction:tx,authority});assert.equal(signing,0);assert.equal(sends,1);assert(Buffer.from(tx.serialize()).equals(original));
 });
+
+test('supplied lifetime performs one context-fenced validity read while legacy submission retains its standalone check',async()=>{
+ for(const supplied of[false,true]){const tx=transaction();tx.sign([key(1)]);let valid=0,height=0,sends=0;
+  const connection={isBlockhashValid:async(_hash,config)=>{valid++;if(supplied)assert.deepEqual(config,{commitment:'confirmed',minContextSlot:100});else assert.equal(config,'confirmed');return{context:{slot:101},value:true};},getBlockHeight:async()=>{height++;return 100;},sendRawTransaction:async()=>{sends++;return bs58.encode(tx.signatures[0]);},getSignatureStatuses:async()=>({value:[{confirmationStatus:'finalized',err:null}]})};
+  await submitV3BuybackTransaction({connection,transaction:tx,authority:key(1),...(supplied?{lifetime:{blockhash:tx.message.recentBlockhash,lastValidBlockHeight:250,minContextSlot:100,commitment:'confirmed'}}:{})});assert.equal(valid,1);assert.equal(height,supplied?1:0);assert.equal(sends,1);
+ }
+});
+
+test('supplied lifetime refuses invalid context, invalid hash and delayed expiry before any signing or physical send',async()=>{
+ for(const invalid of['context','hash','expiry']){const tx=transaction();let signs=0,sends=0;const connection={isBlockhashValid:async()=>({context:{slot:invalid==='context'?99:101},value:invalid!=='hash'}),getBlockHeight:async()=>{await new Promise(resolve=>setImmediate(resolve));return invalid==='expiry'?245:100;},sendRawTransaction:async()=>{sends++;}};
+  await assert.rejects(submitV3BuybackTransaction({connection,transaction:tx,authority:{publicKey:key(1).publicKey,remoteSign:async()=>{signs++;throw Error('Financial signing must remain unreachable.');}},lifetime:{blockhash:tx.message.recentBlockhash,lastValidBlockHeight:250,minContextSlot:100,commitment:'confirmed'}}));assert.equal(signs,0);assert.equal(sends,0);
+ }
+});

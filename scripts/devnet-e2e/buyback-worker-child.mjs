@@ -48,7 +48,6 @@ try{
  if(values.mode==='crash'){
   const gate=guardBuybackBroadcast({store,spec,broadcast:async(wire,row)=>{
    signedOriginalGate.requireArchived(wire,row);
-   lastLifetimeObservation=await verifyBuybackLifetime(connection,activeLifetime,{minimumRemainingBlocks:10,deadlineAt:spec.deadlineAt});
    const sendOptions={skipPreflight:false,preflightCommitment:'confirmed',maxRetries:2,minContextSlot:activeLifetime.minContextSlot};
    lastLifetimeObservation=await verifyBuybackLifetime(connection,activeLifetime,{minimumRemainingBlocks:10,deadlineAt:spec.deadlineAt});
    checkpoint('broadcast');counters.broadcastCalls++;assert.equal(counters.broadcastCalls,1);const signature=await actualSend(wire,sendOptions);
