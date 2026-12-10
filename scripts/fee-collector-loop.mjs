@@ -13,7 +13,7 @@ export function feeCollectionIntervalMs(env=process.env){
 // Each collection creates one settlement; the X reward is funded when the X user claims. A per-mint window
 // batches fees so a busy token yields one reward per window, not one per burst.
 export async function collectFeeCandidates({candidates,pausedMints,lifecycle,request,minimumLamports,onError,
-  minIntervalMs=0,lastCollectedAt=new Map(),now=()=>Date.now()}){
+  minIntervalMs=0,lastCollectedAt=new Map(),now=()=>Date.now(),wait=ms=>new Promise(resolve=>setTimeout(resolve,ms))}){
   let collected=0,errors=0;
   for(const candidate of candidates){
     lifecycle.assertRunning();
@@ -22,7 +22,16 @@ export async function collectFeeCandidates({candidates,pausedMints,lifecycle,req
     if(minIntervalMs>0&&now()-(lastCollectedAt.get(candidate.mint)??-Infinity)<minIntervalMs)continue;
     let stage='fee-read';
     try{
-      const activity=await request(`/api/tokens/${encodeURIComponent(candidate.mint)}/fee-activity?view=balance`);
+      const path=`/api/tokens/${encodeURIComponent(candidate.mint)}/fee-activity?view=balance`;
+      let activity;
+      try{activity=await request(path);}
+      catch(error){
+        const transient=[502,503,504].includes(error.status)
+          ||error.name==='TypeError'&&/fetch failed|failed to fetch/i.test(error.message)
+          ||error.name==='TimeoutError';
+        if(!transient)throw error;
+        await wait(500);lifecycle.assertRunning();activity=await request(path);
+      }
       const pump=activity.overview?.pump;
       if(activity.overview?.available!==true||pump?.status!=='confirmed'||!/^\d+$/.test(String(pump.accruedLamports)))continue;
       if(BigInt(pump.accruedLamports)<minimumLamports(candidate.mint))continue;

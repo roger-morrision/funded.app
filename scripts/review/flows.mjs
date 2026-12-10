@@ -15,7 +15,12 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
   const errors = [];
   page.on('pageerror', e => errors.push('pageerror ' + e.message.slice(0, 140)));
   page.on('response', r => { const u = new URL(r.url()); if (u.pathname.startsWith('/api/') && r.status() >= 400 && ![404, 429].includes(r.status())) errors.push(`${r.status()} ${u.pathname}`); });
-  const go = async path => { await page.goto(BASE + path, { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(3500); };
+  const go = async path => {
+    await page.goto(BASE + path, { waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => document.body.dataset.bootstrapState === 'ready', null, { timeout:25000 });
+    await page.waitForSelector('body.product-flows-ready', { timeout:25000 });
+    await page.waitForTimeout(3500);
+  };
   const step = async (name, fn) => {
     const before = errors.length;
     try { const out = await fn(); record(`${viewport.width} OK   ${name}: ${out ?? ''}`); }
@@ -78,9 +83,11 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
     const out = [];
     for (const r of ['5m', '1h', '6h', '24h']) {
       const b = page.locator('.coin-chart-panel button, [data-chart-range]', { hasText: new RegExp(`^${r}$`) }).first();
-      if (!await b.isVisible().catch(() => false)) { out.push(`${r}:missing`); continue; }
+      await b.waitFor({state:'visible',timeout:15000});
       await b.click(); await page.waitForTimeout(900);
-      out.push(`${r}:${await b.getAttribute('aria-pressed') ?? (await b.getAttribute('class'))?.includes('active')}`);
+      const selected = await b.getAttribute('aria-pressed') ?? (await b.getAttribute('class'))?.includes('active');
+      if(selected !== true && selected !== 'true')throw new Error(`chart range ${r} did not select`);
+      out.push(`${r}:${selected}`);
     }
     return out.join(' ');
   });
