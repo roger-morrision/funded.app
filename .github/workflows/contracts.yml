@@ -15,6 +15,8 @@ jobs:
   bytecode:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
+    env:
+      FUNDED_PRODUCTION_CANDIDATE: /tmp/funded-production-review-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: dtolnay/rust-toolchain@1.97.1
@@ -55,23 +57,23 @@ jobs:
           export FUNDED_MAINNET_PROGRAM_ID="$(node -p "require('./config/mainnet-deployment-plan.json').mainnetProgramId")"
           export FUNDED_MAINNET_CONVERSION_POOLS="$(node -p "require('./config/mainnet-review-candidate.json').conversionPools")"
           node -e "const p=require('./config/mainnet-deployment-plan.json'), a=require('./config/mainnet-review-candidate.json'); if(p.mainnetProgramId!==a.programId || !a.conversionPools) throw Error('Selected candidate build inputs differ');"
-          candidate="$GITHUB_WORKSPACE/contracts/funded-fee-router/target/deploy/production-review"
+          candidate="$FUNDED_PRODUCTION_CANDIDATE"
           bash scripts/build-mainnet-contract.sh "$candidate"
           sha256sum "$candidate/funded_fee_router.so"
           wc -c "$candidate/funded_fee_router.so"
       - name: Verify selected production review candidate
         id: production_candidate
         continue-on-error: true
-        run: node scripts/verify-mainnet-review-candidate.mjs contracts/funded-fee-router/target/deploy/production-review
+        run: node scripts/verify-mainnet-review-candidate.mjs "$FUNDED_PRODUCTION_CANDIDATE"
       - name: Retain unreviewed production candidate for exact review
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: unreviewed-production-candidate-${{ github.sha }}
           path: |
-            contracts/funded-fee-router/target/deploy/production-review/funded_fee_router.so
-            contracts/funded-fee-router/target/deploy/production-review/*.txt
-            contracts/funded-fee-router/target/deploy/production-review/*.sha256
+            ${{ env.FUNDED_PRODUCTION_CANDIDATE }}/funded_fee_router.so
+            ${{ env.FUNDED_PRODUCTION_CANDIDATE }}/*.txt
+            ${{ env.FUNDED_PRODUCTION_CANDIDATE }}/*.sha256
           if-no-files-found: ignore
           retention-days: 7
       - name: Build developer token lock bytecode
@@ -124,6 +126,8 @@ jobs:
           cache: npm
       # verify-contract-candidate.mjs imports @solana/web3.js through server modules.
       - run: npm ci
+      - name: Install test browser and system dependencies
+        run: npx playwright install --with-deps chromium
       - run: npm run test:security
       - name: Verify application policy decoding and carried allocations
         run: node --test tests/mint-router-v3-protected-policy.test.mjs tests/allocation-remainder.test.mjs
@@ -193,7 +197,7 @@ jobs:
         run: |
           # Offline LiteSVM rehearsal. The test preallocates the program account;
           # it verifies upload, buffer recycling and finalization, not production signing.
-          production_elf="$GITHUB_WORKSPACE/contracts/funded-fee-router/target/deploy/production-review"
+          production_elf="$FUNDED_PRODUCTION_CANDIDATE"
           node scripts/verify-mainnet-review-candidate.mjs "$production_elf"
           export FUNDED_MAINNET_PROGRAM_ID="$(node -p "require('./config/mainnet-review-candidate.json').programId")"
           export FUNDED_MAINNET_CONVERSION_POOLS="$(node -p "require('./config/mainnet-review-candidate.json').conversionPools")"
@@ -212,7 +216,7 @@ jobs:
         shell: bash
         run: |
           # Read-only RPC captures; every transaction below executes only in LiteSVM.
-          production_elf="$GITHUB_WORKSPACE/contracts/funded-fee-router/target/deploy/production-review"
+          production_elf="$FUNDED_PRODUCTION_CANDIDATE"
           node scripts/verify-mainnet-review-candidate.mjs "$production_elf"
           export FUNDED_MAINNET_PROGRAM_ID="$(node -p "require('./config/mainnet-review-candidate.json').programId")"
           export FUNDED_MAINNET_CONVERSION_POOLS="$(node -p "require('./config/mainnet-review-candidate.json').conversionPools")"
@@ -256,7 +260,7 @@ jobs:
           sha256sum target/deploy/devnet-configurable/funded_fee_router.so >> target/deploy/bytecode.sha256
           sha256sum target/deploy/mainnet-build-check/funded_fee_router.so >> target/deploy/bytecode.sha256
           sha256sum target/deploy/financial-fixture/funded_fee_router.so >> target/deploy/bytecode.sha256
-          sha256sum target/deploy/production-review/funded_fee_router.so >> target/deploy/bytecode.sha256
+          sha256sum "$FUNDED_PRODUCTION_CANDIDATE/funded_fee_router.so" >> target/deploy/bytecode.sha256
           wc -c target/deploy/funded_fee_router.so target/deploy/developer_token_lock.so target/deploy/devnet-v3/funded_fee_router.so target/deploy/mainnet-build-check/funded_fee_router.so target/deploy/devnet-configurable/funded_fee_router.so > target/deploy/bytecode-sizes.txt
       - name: Require frozen candidate identities
         if: always()
@@ -274,9 +278,9 @@ jobs:
             contracts/funded-fee-router/target/deploy/devnet-configurable/funded_fee_router.so
             contracts/funded-fee-router/target/deploy/mainnet-build-check/funded_fee_router.so
             contracts/funded-fee-router/target/deploy/financial-fixture/funded_fee_router.so
-            contracts/funded-fee-router/target/deploy/production-review/funded_fee_router.so
-            contracts/funded-fee-router/target/deploy/production-review/*.txt
-            contracts/funded-fee-router/target/deploy/production-review/*.sha256
+            ${{ env.FUNDED_PRODUCTION_CANDIDATE }}/funded_fee_router.so
+            ${{ env.FUNDED_PRODUCTION_CANDIDATE }}/*.txt
+            ${{ env.FUNDED_PRODUCTION_CANDIDATE }}/*.sha256
             contracts/funded-fee-router/target/deploy/source-revision.txt
             contracts/funded-fee-router/target/deploy/bytecode.sha256
             contracts/funded-fee-router/target/deploy/bytecode-sizes.txt

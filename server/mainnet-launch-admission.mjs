@@ -1,0 +1,17 @@
+import assert from'node:assert/strict';import{createHash}from'node:crypto';import{PublicKey}from'@solana/web3.js';import{reviewedMainnetManifest}from'../mainnet-program.js';
+const canonical=v=>Array.isArray(v)?v.map(canonical):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v;
+export const mainnetLaunchDigest=v=>createHash('sha256').update(Buffer.isBuffer(v)?v:JSON.stringify(canonical(v))).digest('hex');
+export const exactLaunchObject=(v,keys)=>assert(v&&Object.getPrototypeOf(v)===Object.prototype&&Object.keys(v).sort().join(',')===[...keys].sort().join(','),'Unexpected or missing launch fields.');
+export function launchLamports(v,{zero=false}={}){assert(typeof v==='string'&&(zero?/^(0|[1-9]\d*)$/:/^[1-9]\d*$/).test(v));const n=BigInt(v);assert(n<=BigInt(Number.MAX_SAFE_INTEGER));return n;}
+export function mainnetLaunchOperationalDigest(deployment){const d=structuredClone(deployment);delete d.activation.digest;return mainnetLaunchDigest(d);}
+export function requireMainnetLaunchAdmission({deployment:d,env=process.env,operation}){
+ assert(['prepare','register'].includes(operation),'This path has no signing capability.');const release=reviewedMainnetManifest();assert(release,'The actual committed reviewed Mainnet release is required before any launch reference or RPC.');
+ const p=release.mainnetLaunchPolicy;exactLaunchObject(p,['schemaVersion','cluster','abi','programId','programDataSha256','operator','metadataOrigin','serviceRecipient','servicePolicyHash','maximumCreatorDebitLamports','maximumOperatorDebitLamports','authorityFloorLamports','maximumNetworkFeeLamports']);
+ assert(p.schemaVersion===1&&p.cluster==='mainnet-beta'&&p.abi==='agency-top-level-v3-standard-native');assert.equal(p.programId,release.programId);assert.equal(p.programDataSha256,release.programDataSha256);assert.equal(p.operator,env.FUNDED_V3_OPERATOR_PUBLIC_KEY);
+ for(const name of['operator','serviceRecipient'])assert.equal(new PublicKey(p[name]).toBase58(),p[name]);assert.notEqual(p.operator,p.serviceRecipient);const origin=new URL(p.metadataOrigin);assert(origin.protocol==='https:'&&!origin.username&&!origin.password&&origin.origin===p.metadataOrigin);
+ assert(/^[a-f0-9]{64}$/.test(p.servicePolicyHash));for(const name of['maximumCreatorDebitLamports','maximumOperatorDebitLamports','authorityFloorLamports','maximumNetworkFeeLamports'])launchLamports(p[name]);assert(BigInt(p.authorityFloorLamports)>=3000000000n&&BigInt(p.maximumNetworkFeeLamports)<=50000n);
+ assert.equal(release.independentReview.mainnetLaunchPolicySha256,mainnetLaunchDigest(p),'Distinct committed independent launch-policy review required.');
+ exactLaunchObject(d,['schemaVersion','cluster','runtimeSourceRevision','contractReleaseHash','launchPolicyHash','activation']);assert(d.schemaVersion===1&&d.cluster==='mainnet-beta'&&/^[a-f0-9]{40}$/.test(d.runtimeSourceRevision)&&d.runtimeSourceRevision===env.FUNDED_BUILD_ID);assert.equal(d.contractReleaseHash,mainnetLaunchDigest(release));assert.equal(d.launchPolicyHash,mainnetLaunchDigest(p));
+ exactLaunchObject(d.activation,['status','reference','digest']);assert(d.activation.status==='approved'&&typeof d.activation.reference==='string'&&d.activation.reference.trim()&&!/REPLACE|PLACEHOLDER/i.test(d.activation.reference));assert.equal(d.activation.digest,mainnetLaunchOperationalDigest(d),'Separate exact operational launch admission required.');
+ return{release,policy:p,admissionHash:d.activation.digest,runtimeSourceRevision:d.runtimeSourceRevision,operation};
+}

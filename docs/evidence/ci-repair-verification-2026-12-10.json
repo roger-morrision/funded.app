@@ -1,0 +1,52 @@
+{
+  "at": "2026-12-10T10:30:58.424Z",
+  "scope": "Local source verification before hosted CI; no runtime deployment by this record",
+  "baseline": "151900589f079a80df090bf01d23d0a054b4e47d",
+  "frozenReviewSha256": "d9d1459eaac27a47bbd3ce67591064ee9dd085fde45c98459e6d191d625e031d",
+  "mappings": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "sha256": "92001c419528600d13aa200ee62f3798f3c5fd0fcaf2cb4526a931d1b491f1e0"
+    },
+    {
+      "path": ".github/workflows/contracts.yml",
+      "sha256": "a9a0a4f178af82e7e391ee02fb00c326158625f2c13f553446cb9b924bf3ecbb"
+    },
+    {
+      "path": "tests/claim-progress.browser.test.mjs",
+      "sha256": "4a50988f0d80c617407fbc39a2a6f9c9be80e9f65034af125718d79dcef579dd"
+    },
+    {
+      "path": "tests/security/ci-environment.test.mjs",
+      "sha256": "651d922f23ec88ec04304dced5b8beb192a1bed3bf3b052ebc41ab016fd17417"
+    },
+    {
+      "path": "tests/helpers/claim-browser-launch-failure.mjs",
+      "sha256": "9edc2b6b0c04caaa3f71b2e93554b7f2f4c61eb6a8834fcf1a763656c55a14f6"
+    },
+    {
+      "path": "config/security-tests.json",
+      "sha256": "4cb9335947e396e465ffcde08219f9a243eb8a642ecf914e11a0318cf4dd4aa1"
+    }
+  ],
+  "tests": {
+    "security": {
+      "passed": 1171,
+      "failed": 0,
+      "skipped": 0,
+      "required": 1128,
+      "requiredPassed": 1128
+    },
+    "focusedCi": 4,
+    "realBrowser": 3
+  },
+  "changes": [
+    "Install locked Playwright Chromium and system dependencies before browser-dependent security tests.",
+    "Use an uncached per-run/per-attempt production candidate path; strict existing-directory refusal remains unchanged.",
+    "Register Vite teardown before browser launch so missing browsers fail without leaking a test server.",
+    "Preserve all baseline security cases and register four mandatory CI regressions."
+  ],
+  "hostedCi": "pending-next-commit",
+  "mainnetChanges": 0,
+  "financialActions": 0
+}

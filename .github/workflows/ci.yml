@@ -24,6 +24,8 @@ jobs:
         run: >-
           node --input-type=module -e "import('./src/lib/env.js').then(({ validateRuntimeEnv }) => validateRuntimeEnv({ VITE_SOLANA_CLUSTER: 'devnet', VITE_API_BASE_URL: '/', VITE_ALLOW_MAINNET: 'false' })).then(() => console.log('env ok'))"
       - run: npm run check
+      - name: Install test browser and system dependencies
+        run: npx playwright install --with-deps chromium
       - run: npm run test:security
       - name: Verify native Linux price-key custody
         run: node --test tests/native-linux/mainnet-buyback-price-custody.test.mjs

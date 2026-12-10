@@ -1,0 +1,273 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-10T10:43:22.072Z",
+  "scope": "Devnet-one-controlled-attempt-plus-separate-normal-background-observations",
+  "runId": "85429334695f2f51",
+  "build": "151900589f079a80df090bf01d23d0a054b4e47d",
+  "status": "incomplete-cleaned",
+  "actualCrashAcceptance": false,
+  "controlledCollectionSignatureReceived": false,
+  "stop": {
+    "observedGuardMessage": "Reconcile the original collection journal before any further operation.",
+    "actualHttpResponseRetained": false,
+    "rootCause": "UNKNOWN: the guard rejected a missing signature before retaining HTTP status/body. The message alone does not prove an old journal."
+  },
+  "originalWalletProof": {
+    "checkedAt": "2026-12-10T10:17:36.088Z",
+    "readOnly": true,
+    "runId": "85429334695f2f51",
+    "build": "151900589f079a80df090bf01d23d0a054b4e47d",
+    "actualCrashAcceptance": false,
+    "signatures": 0,
+    "submissions": 0,
+    "buy": {
+      "signature": "EJU9hQfBqeBjhD4trvUScVuYvBAu4HywzWPv5qtWMTeNDttb2kUgf3PTbnHdM5YBrXEU22oFNfZtvvSsv9aaWoB",
+      "slot": 531507059,
+      "finalized": true,
+      "feeLamports": "5000",
+      "actualDebitLamports": "101772349",
+      "purchasedRaw": "15310454565929"
+    },
+    "sale": {
+      "signature": "5VWWFz7aLdFyeUGVx4qhb596j612iwhKAGBCBg26Ps8RBAj64j29hTkZGa9v4LK3Hq8Xm7ZnrTZiYvxTNq8cy4yV",
+      "slot": 531507169,
+      "finalized": true,
+      "feeLamports": "5000",
+      "soldRaw": "15310454565929",
+      "netCreditLamports": "96552274"
+    },
+    "current": {
+      "aggregateAuthorityDifferenceSinceEntryLamports": "-8382400",
+      "aggregateKeeperDifferenceSinceEntryLamports": "-10000",
+      "aggregateChangeNotAttributedToThisCase": true,
+      "slot": 531509883,
+      "funderLamports": "6245926996",
+      "authorityLamports": "7721108403",
+      "keeperLamports": "2556750098",
+      "purchasedRaw": "0",
+      "ata": "BpvsZMhu8J5dVRyk49LnnjpTf8sgj79oxNjABAsNR2pN",
+      "ataRentLamports": "767350"
+    },
+    "collectionCandidates": {
+      "httpStatus": 200,
+      "keys": [
+        "cluster",
+        "automaticSettlementEnabled",
+        "pendingV3Collections",
+        "pendingV3Disbursements",
+        "minimumCollectionLamports",
+        "mints",
+        "pendingSettlements",
+        "pendingV3Settlements"
+      ],
+      "selected": [
+        {
+          "mint": "Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6",
+          "collectionStatus": "complete"
+        }
+      ],
+      "pendingCollections": [],
+      "pendingSettlements": []
+    },
+    "status": "original-buy-and-cleanup-independently-verified",
+    "rpcCalls": 5
+  },
+  "workerRelease": {
+    "released": true,
+    "workerId": "d76386a8d0dc178b869ca27339d7e33bf49aca213a4a71cc859ae20e7d5816ec",
+    "build": "151900589f079a80df090bf01d23d0a054b4e47d"
+  },
+  "normalBackground": {
+    "observations": {
+      "at": "2026-12-10T10:18:34.373Z",
+      "readOnly": true,
+      "authority": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+      "caseRunId": "85429334695f2f51",
+      "transactionsSigned": 0,
+      "transactionsSubmitted": 0,
+      "rows": [
+        {
+          "signature": "2wteqGpBMB2h1C6V1XW9sWZVQhbGPoF3XD4EaBAxPyy7PZjugtgyxTMKZXQAneu7Bmm1SEndULTJubkBhJKoNAvV",
+          "slot": 531507236,
+          "blockTime": "2026-12-10T10:07:03.000Z",
+          "feePayer": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+          "feeLamports": "5000",
+          "authorityDeltaLamports": "-726000",
+          "containsSelectedMint": true,
+          "instructions": [
+            "Program log: Instruction: SettleAgencyMintV3Auto"
+          ]
+        },
+        {
+          "signature": "4zsCHEfWmb26CnZGHav6kqrAMXAuBBs2c8JnD5AZBbfk52fV3R1kQeDAA7yUqmWN2Twbi4AVsqWp2tp6ryrsHHcN",
+          "slot": 531507441,
+          "blockTime": "2026-12-10T10:07:52.000Z",
+          "feePayer": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+          "feeLamports": "10000",
+          "authorityDeltaLamports": "-877775",
+          "containsSelectedMint": true,
+          "instructions": [
+            "Program log: Instruction: BuybackConfiguredAgencyMintV3",
+            "Program log: Instruction: BuyExactQuoteIn",
+            "Program log: Instruction: GetFeesWithQuoteMint"
+          ]
+        },
+        {
+          "signature": "4W9RbX7bLvuUs5G6kiLtjMi2bCcoKyeAEhxPEtJ5ePjo4BBUVqYEm3u863sZjq1YtHaA4PPJ6BiqkWzW9Qm9oqV6",
+          "slot": 531507879,
+          "blockTime": "2026-12-10T10:09:38.000Z",
+          "feePayer": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+          "feeLamports": "5000",
+          "authorityDeltaLamports": "-646175",
+          "containsSelectedMint": true,
+          "instructions": [
+            "Program log: Instruction: DisburseAgencyMintV3"
+          ]
+        },
+        {
+          "signature": "B3sUn28YUVfw1SxwZD7wbWW6WWQyGLsdJhKDP7XoViqT7yyncmhJ3VBK6viYdpmJzbwsQJ4ZDNvZQSgAieJGvL6",
+          "slot": 531507936,
+          "blockTime": "2026-12-10T10:09:52.000Z",
+          "feePayer": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+          "feeLamports": "5000",
+          "authorityDeltaLamports": "-646175",
+          "containsSelectedMint": true,
+          "instructions": [
+            "Program log: Instruction: DisburseAgencyMintV3"
+          ]
+        },
+        {
+          "signature": "3e9inwgBEYuYaiLQrbYew2N7MMcNCQghp8MHsrKG4kmi2wfsLvP9WMQetuSmDsCeoWCtX5U8pphEDjvdGkbrwh2p",
+          "slot": 531508000,
+          "blockTime": "2026-12-10T10:10:07.000Z",
+          "feePayer": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+          "feeLamports": "5000",
+          "authorityDeltaLamports": "-1295075",
+          "containsSelectedMint": true,
+          "instructions": [
+            "Program log: Instruction: ApproveAgencyWithdrawalV3",
+            "Program log: Instruction: DisburseAgencyMintV3"
+          ]
+        },
+        {
+          "signature": "2jXg5UTrmYehuXsJknt5fJupLTwdKnycLrrrmnym977bf2e4j8dfnr3izVDQunoQkFaGNusPipdKqJpafZkfVmYn",
+          "slot": 531508451,
+          "blockTime": "2026-12-10T10:11:54.000Z",
+          "feePayer": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+          "feeLamports": "5000",
+          "authorityDeltaLamports": "-726000",
+          "containsSelectedMint": true,
+          "instructions": [
+            "Program log: Instruction: SettleAgencyMintV3Auto"
+          ]
+        },
+        {
+          "signature": "5CVhFmUswQvE8kUM5Bn8j3nRZR6kWuDArazrC62x8cL845rCVWGdGX8TQ1L3kh9rTHaB3kaNmEJEpFuSJoh8eruV",
+          "slot": 531508756,
+          "blockTime": "2026-12-10T10:13:07.000Z",
+          "feePayer": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+          "feeLamports": "10000",
+          "authorityDeltaLamports": "-877775",
+          "containsSelectedMint": true,
+          "instructions": [
+            "Program log: Instruction: BuybackConfiguredAgencyMintV3",
+            "Program log: Instruction: BuyExactQuoteIn",
+            "Program log: Instruction: GetFeesWithQuoteMint"
+          ]
+        },
+        {
+          "signature": "3uZDzWnxA2UX83EemhSGJtaTt6J1PsQHh29EXpKQxYBWnT7msXYQddvF1WXbVjVEsGu1okL7jXkKG255pKCjxE1Z",
+          "slot": 531508871,
+          "blockTime": "2026-12-10T10:13:35.000Z",
+          "feePayer": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+          "feeLamports": "5000",
+          "authorityDeltaLamports": "-646175",
+          "containsSelectedMint": true,
+          "instructions": [
+            "Program log: Instruction: DisburseAgencyMintV3"
+          ]
+        },
+        {
+          "signature": "5StYT4Bdd3txYapzG7NGD8fb4y6ehXuS9G2mGtSyvXvZTASCmvwcRMrdx8zgBaWhaSzTEFHBsDe7b1EFbEPCNRfL",
+          "slot": 531508927,
+          "blockTime": "2026-12-10T10:13:48.000Z",
+          "feePayer": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+          "feeLamports": "5000",
+          "authorityDeltaLamports": "-646175",
+          "containsSelectedMint": true,
+          "instructions": [
+            "Program log: Instruction: DisburseAgencyMintV3"
+          ]
+        },
+        {
+          "signature": "2gX3oJiDmKagY31r6scWJoMKqiLaa1HP15AhcwuPXkSf6MFJ5MLEhvY1VEbD3m9Jcj12TyCztrJmMeErJ9SnzDBz",
+          "slot": 531508977,
+          "blockTime": "2026-12-10T10:14:00.000Z",
+          "feePayer": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+          "feeLamports": "5000",
+          "authorityDeltaLamports": "-1295075",
+          "containsSelectedMint": true,
+          "instructions": [
+            "Program log: Instruction: ApproveAgencyWithdrawalV3",
+            "Program log: Instruction: DisburseAgencyMintV3"
+          ]
+        }
+      ],
+      "status": "readonly-authority-attribution-observations",
+      "totalObservedAuthorityDeltaLamports": "-8382400",
+      "rpcCalls": 11
+    },
+    "categoryDecoding": {
+      "at": "2026-12-10T10:26:03.964Z",
+      "readOnly": true,
+      "transactionsSigned": 0,
+      "transactionsSubmitted": 0,
+      "rows": [
+        {
+          "signature": "4zsCHEfWmb26CnZGHav6kqrAMXAuBBs2c8JnD5AZBbfk52fV3R1kQeDAA7yUqmWN2Twbi4AVsqWp2tp6ryrsHHcN",
+          "slot": 531507441,
+          "discriminator": "b09a28854e0fb459",
+          "category": 6,
+          "agent": 255,
+          "authority": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+          "sourceMint": "Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6",
+          "boughtMint": "C5JFX2W3YtLDmiZeUTcYjfLqXPWmW2GZZC5fbxv7ut64",
+          "pool": "EKKUWqwbZKeq4hdth8kdYuHZBtvxDCu3kZahHATbba32",
+          "maxQuoteLamports": "14815",
+          "minimumBaseOut": "549",
+          "maximumTotalDebitLamports": "14815"
+        },
+        {
+          "signature": "5CVhFmUswQvE8kUM5Bn8j3nRZR6kWuDArazrC62x8cL845rCVWGdGX8TQ1L3kh9rTHaB3kaNmEJEpFuSJoh8eruV",
+          "slot": 531508756,
+          "discriminator": "b09a28854e0fb459",
+          "category": 6,
+          "agent": 255,
+          "authority": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+          "sourceMint": "Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6",
+          "boughtMint": "C5JFX2W3YtLDmiZeUTcYjfLqXPWmW2GZZC5fbxv7ut64",
+          "pool": "EKKUWqwbZKeq4hdth8kdYuHZBtvxDCu3kZahHATbba32",
+          "maxQuoteLamports": "14815",
+          "minimumBaseOut": "549",
+          "maximumTotalDebitLamports": "14815"
+        }
+      ],
+      "qualification": "Instruction classification only. Process/worker role requires separate journal/config correlation."
+    },
+    "authorityAggregateDebitsLamports": "8382400",
+    "settlementAndBuybackDebitsLamports": "3207550",
+    "protocolDisbursementDebitsLamports": "5174850",
+    "keeperAggregateDecreaseSinceEntryLamports": "10000",
+    "workerProcessAttribution": "Not established by instruction name or category alone.",
+    "countsAsCrashAcceptance": false
+  },
+  "accounting": {
+    "walletNetDecreaseLamports": "5220075",
+    "emptyNewAtaRentLamports": "767350",
+    "ataClosed": false,
+    "noSaleCreditOffsetsForSpendingAuthority": true,
+    "ancillaryCostsNotAssumedZero": true
+  },
+  "freshSourcesOrReplacementTransactionsAuthorizedByEvidence": 0,
+  "mainnetMutations": 0
+}

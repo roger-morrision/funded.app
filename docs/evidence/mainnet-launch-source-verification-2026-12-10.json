@@ -1,0 +1,144 @@
+{
+  "at": "2026-12-10T10:40:58.819Z",
+  "scope": "disabled-offline-source-only",
+  "frozenSourceSha256": "9d63fd01858e929d93e4c23fe33329aa37f1508fce5746142aa41251b4b1201a",
+  "mappings": [
+    {
+      "path": "server/mainnet-launch-accounts.mjs",
+      "sha256": "1a0d91e515f029abfdf10c9f594df026b79f272433d1bf3c71212c6c50d03f60",
+      "frozenSha256": "1a0d91e515f029abfdf10c9f594df026b79f272433d1bf3c71212c6c50d03f60"
+    },
+    {
+      "path": "server/mainnet-launch-admission.mjs",
+      "sha256": "2634fda41a935a487c61810f2dbac12047cda103961ff9243cb93572249f7ef4",
+      "frozenSha256": "2634fda41a935a487c61810f2dbac12047cda103961ff9243cb93572249f7ef4"
+    },
+    {
+      "path": "server/mainnet-launch-instructions.mjs",
+      "sha256": "e9727ff53ccd3154de7223a802c15e42ed3c8655f163073e83dfed22e5ef0729",
+      "frozenSha256": "e9727ff53ccd3154de7223a802c15e42ed3c8655f163073e83dfed22e5ef0729"
+    },
+    {
+      "path": "server/mainnet-launch-postgres.mjs",
+      "sha256": "57efa494f30a7cc2af6c861768273a05485ac17d0f3e479748a74687cf1fc9ed",
+      "frozenSha256": "57efa494f30a7cc2af6c861768273a05485ac17d0f3e479748a74687cf1fc9ed"
+    },
+    {
+      "path": "server/mainnet-launch-preparation.mjs",
+      "sha256": "1696346f5995dc0bf7711814f4621ba8c15172abac9de76958919c95411ee3ad",
+      "frozenSha256": "1696346f5995dc0bf7711814f4621ba8c15172abac9de76958919c95411ee3ad"
+    },
+    {
+      "path": "server/mainnet-launch-registration.mjs",
+      "sha256": "b877873790e6843cf162abab0fc8512af5661382846d91903f11c39824c7f3e1",
+      "frozenSha256": "b877873790e6843cf162abab0fc8512af5661382846d91903f11c39824c7f3e1"
+    },
+    {
+      "path": "tests/security/mainnet-launch-admission.test.mjs",
+      "sha256": "d68f15059bc4b0a473f2f0fac3620428df5b866387553ded2880dc0712ac5114",
+      "frozenSha256": "d68f15059bc4b0a473f2f0fac3620428df5b866387553ded2880dc0712ac5114"
+    },
+    {
+      "path": "tests/security/mainnet-launch-instructions.test.mjs",
+      "sha256": "5188dc902fa6b1aa41dfd56abe9929472069b9ce68f2f08f918ba321cb8e503c",
+      "frozenSha256": "5188dc902fa6b1aa41dfd56abe9929472069b9ce68f2f08f918ba321cb8e503c"
+    },
+    {
+      "path": "tests/security/mainnet-launch-preparation.test.mjs",
+      "sha256": "87f053357b8966cd603cea4789654a2e5b9b53bdce06c529bc63d717389f3bc4",
+      "frozenSha256": "87f053357b8966cd603cea4789654a2e5b9b53bdce06c529bc63d717389f3bc4"
+    },
+    {
+      "path": "tests/security/mainnet-launch-registration.test.mjs",
+      "sha256": "a3141042b67b53a727270152a777ce4d075bea5fa02fd809b52acb9751c5597f",
+      "frozenSha256": "a3141042b67b53a727270152a777ce4d075bea5fa02fd809b52acb9751c5597f"
+    },
+    {
+      "path": "tests/security/mainnet-launch-standard-fixture.mjs",
+      "sha256": "9a0a6438d7bdd077382391ca917d585260d6ce5729b0bc8494e67f53175c8065",
+      "frozenSha256": "9a0a6438d7bdd077382391ca917d585260d6ce5729b0bc8494e67f53175c8065"
+    },
+    {
+      "path": "tests/native-linux/mainnet-launch-postgres.test.mjs",
+      "sha256": "a5fc57ec8718c89a796e717d59bfd20a00a6a19adaead84401db08a07582c3d3",
+      "frozenSha256": "a5fc57ec8718c89a796e717d59bfd20a00a6a19adaead84401db08a07582c3d3"
+    },
+    {
+      "path": "docs/mainnet-launch-operations.md",
+      "sha256": "18b313883601064742e0c097b9f8fcdb370c637de37a37603243b1d2bacd717f",
+      "frozenSha256": "a34ee150c59f8a9b9e71fcb3174c3a0c60f7633d195d772434f325346d2b71ba"
+    }
+  ],
+  "canonicalRootPortable": {
+    "success": true,
+    "counts": {
+      "tests": 15,
+      "failed": 0,
+      "passed": 15,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "topLevel": 15,
+      "suites": 0
+    },
+    "duration_ms": 3191.144
+  },
+  "producerVerification": {
+    "portable": {
+      "cwd": "tmp/mainnet-launch-canonical-test-15190058-20261210",
+      "command": [
+        "node",
+        "--test",
+        "tests/security/mainnet-launch-admission.test.mjs",
+        "tests/security/mainnet-launch-instructions.test.mjs",
+        "tests/security/mainnet-launch-preparation.test.mjs",
+        "tests/security/mainnet-launch-registration.test.mjs",
+        "tests/security/launch-burn-order.test.mjs",
+        "tests/security/mainnet-release.test.mjs",
+        "tests/security/mainnet-signing-readiness.test.mjs",
+        "tests/security/buyback-base-setup.test.mjs",
+        "tests/buyback-source-controls.test.mjs"
+      ],
+      "pass": 47,
+      "fail": 0,
+      "skip": 0,
+      "exitCode": 0
+    },
+    "postgres": {
+      "cwd": "tmp/mainnet-launch-canonical-test-15190058-20261210",
+      "command": [
+        "node",
+        "--test",
+        "tests/native-linux/mainnet-launch-postgres.test.mjs"
+      ],
+      "environment": "disposable network-none PostgreSQL17 Unix socket, synchronous_commit/fsync/full_page_writes ON after final tests",
+      "pass": 16,
+      "fail": 0,
+      "skip": 0,
+      "exitCode": 0
+    },
+    "syntax": {
+      "files": 12,
+      "exitCode": 0
+    },
+    "testFixtures": "Synthetic banks and deterministic insecure TEST keys; real SDK/crypto/repository/PG transactions. No live receipt or custody acceptance."
+  },
+  "independentReviewPortable": {
+    "pass": 15,
+    "fail": 0,
+    "skip": 0
+  },
+  "docIntegrationWordingUpdated": true,
+  "actualCommittedAdmission": false,
+  "mainnetSignatures": 0,
+  "mainnetTransactions": 0,
+  "mainnetDeployment": 0,
+  "routeAndSignatureTransportImplemented": false,
+  "combinedCanonicalSecurity": {
+    "passed": 1186,
+    "failed": 0,
+    "skipped": 0,
+    "required": 1143,
+    "requiredPassed": 1143
+  }
+}

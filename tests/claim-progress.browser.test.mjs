@@ -42,8 +42,8 @@ test('a timed-out X claim keeps unverified payout confirmation pending',async()=
  }finally{await browser.close();}
 });
 
-test('the X controller reports a browser timeout as pending without claiming failure or payment',async()=>{
- const server=await createServer({server:{host:'127.0.0.1',port:0},logLevel:'silent'});await server.listen();
+test('the X controller reports a browser timeout as pending without claiming failure or payment',async t=>{
+ const server=await createServer({server:{host:'127.0.0.1',port:0},logLevel:'silent'});t.after(()=>server.close());await server.listen();
  const browser=await chromium.launch();
  try{
   const page=await browser.newPage();
@@ -86,11 +86,11 @@ test('the X controller reports a browser timeout as pending without claiming fai
    console.log(JSON.stringify({scope:'X claim pending timeout',width,...visual}));
    await page.screenshot({path:`tmp/x-claim-pending-${width}.png`,fullPage:true});
   }
- }finally{await browser.close();await server.close();}
+ }finally{await browser.close();}
 });
 
-test('a verified X payout stays paid when refreshing the Rewards list fails',async()=>{
- const server=await createServer({server:{host:'127.0.0.1',port:0},logLevel:'silent'});await server.listen();
+test('a verified X payout stays paid when refreshing the Rewards list fails',async t=>{
+ const server=await createServer({server:{host:'127.0.0.1',port:0},logLevel:'silent'});t.after(()=>server.close());await server.listen();
  const browser=await chromium.launch();
  try{
   const page=await browser.newPage();
@@ -114,5 +114,5 @@ test('a verified X payout stays paid when refreshing the Rewards list fails',asy
   await expect(page.locator('#sol-claim-submit')).toBeEnabled();
   assert.equal(await page.evaluate(()=>window.refreshes),1);
   assert.deepEqual(await page.evaluate(()=>window.requests),[{path:'/api/tokens/M/v3-x-claim-batch/execute',body:{}}]);
- }finally{await browser.close();await server.close();}
+ }finally{await browser.close();}
 });

@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-10T10:43:22.079Z",
+  "revision": "151900589f079a80df090bf01d23d0a054b4e47d",
+  "image": "sha256:630286a8988bd150faef2ee7213153a4e87e2d42a9ef85c838f5924b96928247",
+  "serviceAudit": {
+    "checkedAt": "2026-12-10T10:16:12.715813+00:00",
+    "revision": "151900589f079a80df090bf01d23d0a054b4e47d",
+    "mainnetUnchanged": true,
+    "mainnetCount": 7,
+    "allHealthy": true,
+    "services": {
+      "app": {
+        "id": "72d3a7f438ba51f96f5c01f6d60b38dd6bfc622a89e31ad9f210ea287bb8e0b9",
+        "image": "sha256:630286a8988bd150faef2ee7213153a4e87e2d42a9ef85c838f5924b96928247",
+        "status": "running",
+        "health": "healthy",
+        "restarts": 0,
+        "paused": false
+      },
+      "rpc-gateway": {
+        "id": "c0b34d2e8ca101da80757c12effae978e9bd89aeb03955a9c9719de431bb4ab3",
+        "image": "sha256:f3abe62cded895c0739e272cced39c2eeb9a7fe69fe7a9bb8cbeb031d6879a0a",
+        "status": "running",
+        "health": "healthy",
+        "restarts": 0,
+        "paused": false
+      },
+      "price-signer": {
+        "id": "36afd0cf5cfd90744670e2a4f9525a72bce9e6d8c8fa0941029a9e8a5ff8bb17",
+        "image": "sha256:f24cab2a1364225b4c1d7368625589619763bf6caec19a9c86af8e6efb965b5c",
+        "status": "running",
+        "health": "healthy",
+        "restarts": 0,
+        "paused": false
+      },
+      "fee-collector": {
+        "id": "df13e62412bd144941219a0f358660ffae598ff225384711527267e670a37988",
+        "image": "sha256:630286a8988bd150faef2ee7213153a4e87e2d42a9ef85c838f5924b96928247",
+        "status": "running",
+        "health": "healthy",
+        "restarts": 0,
+        "paused": false
+      },
+      "buyback-worker": {
+        "id": "d76386a8d0dc178b869ca27339d7e33bf49aca213a4a71cc859ae20e7d5816ec",
+        "image": "sha256:630286a8988bd150faef2ee7213153a4e87e2d42a9ef85c838f5924b96928247",
+        "status": "running",
+        "health": "healthy",
+        "restarts": 0,
+        "paused": false
+      },
+      "agency-buyback-worker": {
+        "id": "ad3b941355d0adda67f8bcccb92c231b5720e8833b5502383f041a9ce535bbf8",
+        "image": "sha256:630286a8988bd150faef2ee7213153a4e87e2d42a9ef85c838f5924b96928247",
+        "status": "running",
+        "health": "healthy",
+        "restarts": 0,
+        "paused": false
+      },
+      "db": {
+        "id": "391b73a8a54089765eef52706caf9a4708e4c1e6031933a8e5ccfae085c1c162",
+        "image": "sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73",
+        "status": "running",
+        "health": "healthy",
+        "restarts": 0,
+        "paused": false
+      },
+      "rpc-cache": {
+        "id": "9bb316163d2233d067c05600667ec00d41d85620cfc63a18b8b9973ed9c44685",
+        "image": "sha256:5af80107c1eeecb484a2269b80a26d12bfa6521787da4663bd9f19f60a163483",
+        "status": "running",
+        "health": "healthy",
+        "restarts": 0,
+        "paused": false
+      },
+      "tunnel": {
+        "id": "efa2076e1a8170bcf433dfcd4501aaa311e6988d900aa91dd31d4de608ccfc52",
+        "image": "sha256:55c7e3e8d89d5e8d20b75a82f3602cbf98e06db406e73e282073cfdc5a9a3af6",
+        "status": "running",
+        "health": null,
+        "restarts": 0,
+        "paused": false
+      }
+    }
+  },
+  "publicAudit": {
+    "checkedAt": "2026-12-10T09:47:43.445Z",
+    "settlementEvidence": {
+      "verified": true,
+      "scope": "all-recorded-v3-collections",
+      "recorded": 51,
+      "checked": 51,
+      "status": "verified",
+      "checkedAt": "2026-12-10T09:47:26.515Z",
+      "expiresAt": "2026-12-10T09:48:26.515Z",
+      "cached": true
+    },
+    "mainnetPublicUnchanged": true,
+    "xFeeCopyDeployed": true,
+    "qualification": "This was the dated51/51 public check before the two later Cpo collection cycles. Fee copy verifies wallet-funded transaction wording; later X payout remains authority-paid until the separately reviewed wallet-fee implementation is deployed."
+  },
+  "selectedProgramDeploymentOrUpgrade": false,
+  "mainnetChanges": 0
+}

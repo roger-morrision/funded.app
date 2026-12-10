@@ -1985,6 +1985,50 @@
         "default reader without a forensic hook retains exactly the same refusal and request count",
         "tagged observer failure stops actual capture before fallback or positive evidence publication"
       ]
+    },
+    {
+      "path": "tests/security/ci-environment.test.mjs",
+      "requiredTests": [
+        "default security inventory registers the CI environment regressions",
+        "security workflow jobs install the locked test browser before browser-dependent cases",
+        "production candidate CI uses a unique uncached path without clearing existing artifacts or weakening the build guard",
+        "a browser launch failure closes actual Vite fixtures and reports all failures without hanging the security runner"
+      ]
+    },
+    {
+      "path": "tests/security/mainnet-launch-admission.test.mjs",
+      "requiredTests": [
+        "typed committed launch policy and separate exact operational record admit only unsigned preparation and original registration",
+        "actual unadmitted release and runtime-only overrides cannot admit launch; wrong role caps digest and source refuse"
+      ]
+    },
+    {
+      "path": "tests/security/mainnet-launch-instructions.test.mjs",
+      "requiredTests": [
+        "actual available Mainnet SDK instruction set forms one unsigned v0 with only creator mint and optional vault operator",
+        "existing exact reward vault removes the operator signature; optional intent cannot be silently omitted"
+      ]
+    },
+    {
+      "path": "tests/security/mainnet-launch-preparation.test.mjs",
+      "requiredTests": [
+        "actual committed unadmitted launch refuses before any store reference RPC or wallet capability",
+        "full real SDK Standard preparation proves unsigned economics/context without granting an arbitrary store persistence authority",
+        "tampered optional intent, missing symbol lease, wrong fee treasury, cap and floor failures never save or sign",
+        "unsigned review exposes actual compiled signer order and lifetime proofs survive no delayed work or saved-proposal mutation",
+        "delayed exact simulation or changed saved quote after awaited publication refuses before durable intent",
+        "caller PostgreSQL labels or booleans cannot admit an arbitrary store for financial intent persistence",
+        "account proof or zero-fee ambiguity rejects unsafe reserve custody before creating an unsigned intent",
+        "thirty-second freshness starts before awaited metadata work rather than granting a new quote lifetime afterwards"
+      ]
+    },
+    {
+      "path": "tests/security/mainnet-launch-registration.test.mjs",
+      "requiredTests": [
+        "default unadmitted registration refuses before store connection or custody reference",
+        "even a complete synthetic signed original cannot admit a caller-labelled PostgreSQL store",
+        "coherently rehashed semantics cannot substitute another intent behind an unchanged original memo"
+      ]
     }
   ]
 }

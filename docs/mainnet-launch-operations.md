@@ -1,0 +1,34 @@
+# Mainnet Standard launch preparation and original registration
+
+This source package is integrated for offline preparation and review. Mainnet admission, route/signature handoff, transport and deployment remain disabled; it is not evidence of a live launch. Its public source test basis is commit `151900589f079a80df090bf01d23d0a054b4e47d`. The reviewed contract source remains the separate 55/tree9ab source and f349 ELF. An ELF digest must never be substituted for the full deployed ProgramData digest.
+
+## Supported transaction
+
+Only native-SOL Standard launches with zero developer buy, an integer 3–50% community allocation and no promotion are supported. Unsupported escrow, paired assets, linked allocations and optional intent refuse. The full top-level transaction uses actual SDK builders: agency initialization; Pump create, creator ATA and exact reserve purchase; reward-vault initialization if absent; canonical reserve ATA and TransferChecked; exact saved service fee and memo; complete intent memo. Agency initialization can precede creation because its mint account is unchecked. Vault initialization follows creation. Creator and mint sign; the operator signs and pays only when vault creation is required. The complete v0 transaction must fit 1232 bytes with independently checked warmed lookup tables. There is no splitting or arbitrary additional instruction API.
+
+## Admission and interfaces
+
+All server-owned configuration below must be resolved outside request input. The actual committed `reviewedMainnetManifest()` must already admit the contract and contain a separately reviewed typed `mainnetLaunchPolicy`. A runtime-only record cannot replace the contract or policy. `requireMainnetLaunchAdmission` also binds a distinct operational digest to the exact runtime revision. The current committed release is unadmitted, so defaults refuse before any database connection or RPC.
+
+1. `createMainnetLaunchPostgresStore({databaseUrl, deployment, env})` owns its PostgreSQL pool and the actual maintained ledger repository. There is no caller-store, Pool injection or boolean durability admission. It requires the already provisioned schema; it does not migrate or initialize financial history.
+2. `prepareMainnetLaunch({connection, store, env, deployment, request, now})` reads saved published metadata, exact service quote and ticker reservation, then builds and simulates the complete zero-signature transaction. It verifies fee, debit caps, operator floor, immutable account contents, LUTs, role/program context and confirmed lifetime after awaited work. It grants no signing or broadcast authority.
+3. `savePreparedMainnetLaunch({store, env, deployment, prepared, now})` accepts only the exact same-process verified proposal and the owned PG adapter. It commits the proposal before any future wallet handoff, refuses replacement, and rechecks expiry after commit. An original committed during an expired or uncertain acknowledgement remains retained; no fresh wallet-admissible result is returned.
+4. External creator/mint/operator consent and signature collection are outside this packet. No private-key, signer, broadcast or generic Devnet-signer widening is implemented. Any future handoff must review the exact complete message and retain this original identity.
+5. `archiveSignedMainnetLaunch({store, env, deployment, request})` checks every signature and the exact saved message, commits the full signed original and reads it back before returning an archive ACK. This is forensic retention, including a late original. The ACK explicitly has `transportAllowed:false` and grants no broadcast permission. No signature replacement, lifetime refresh or retry is permitted.
+6. `registerMainnetLaunch({connection, store, env, deployment, request, now})` first retains that same original, then obtains actual finalized receipt/message/signatures and validates the original Pump event, native/token/fee deltas, immutable allocations and fresh current program/account state. Original initial supply comes from the finalized event; a later unrelated holder burn cannot rewrite the original or invalidate an unchanged reserve. It atomically records an idempotent verified common launch record. Missing, failed, conflicting or uncertain originals remain retained and do not create replacement work.
+
+## PostgreSQL boundary
+
+Every actual repository write transaction checks `synchronous_commit`, `fsync` and `full_page_writes` ON on its own transaction connection before mutator execution and before COMMIT. The actual COMMIT command must be acknowledged; uncertainty poisons the adapter. A reopened adapter can reconcile the retained original, never replace it. This is PostgreSQL transaction semantics, not a new file-store or independent witness durability claim.
+
+Per-mint originals occupy `communityExecutions` keys prefixed `__funded_mainnet_launch_originals_v1__:`. Canonical public keys cannot collide with that prefix. The adapter privately maps these rows to `mainnetLaunchIntents` and protects immutable original fields. Actual repository round-trip, metadata projection, ordinary community payer/reservation/retirement and delivery tests prove these rows neither expose original internals in normal launch projections nor become payout work. No bucket or existing journal hashes are converted.
+
+The selected database identity, restore freshness, production disk/storage guarantees, backups and operational recovery remain separate live admission dependencies. Local tests use synthetic data on network-none disposable PG/tmpfs and do not certify a Mainnet database or custody ceremony.
+
+## Verification and promotion
+
+Six maintained source modules live under `server/`; their tests use canonical paths under `tests/security/` and `tests/native-linux/`. The pre-integration source freeze retains exact mapped hashes and the isolated Git15190058 verification basis. Staging-loader imports are not part of the maintained tests.
+
+Observed final result: 47 portable canonical/ancestor checks and 16 actual PostgreSQL native checks, all passing with zero skips. Tests use deterministic insecure TEST keys, real local cryptography and SDK instructions, and synthetic public chain/account banks. External network and financial transport are unavailable. The native suite also covers real COMMIT acknowledgement loss, rollback, unsafe DB settings, failed/unknown original retention, commit-time expiry, signed archive ACK ordering, projection isolation and common record fields.
+
+Independent source review and canonical portable checks passed; native PostgreSQL evidence remains the separate recorded local test scope. Root owns any future operational admission and deployment. Existing Mainnet launch403/signing/activation guards stay unchanged. No live finalized receipt or financial acceptance is fabricated by these tests.
