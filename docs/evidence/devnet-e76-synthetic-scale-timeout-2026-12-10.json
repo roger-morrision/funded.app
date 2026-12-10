@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-10T13:31:09.734Z",
+  "scope": "Closed current-image synthetic resource case; incomplete, not financial or recovery acceptance",
+  "runId": "f0f46e0369acda0d",
+  "revision": "e76e2f78a7b9513ad95ff0f531fa8218a69e98f1",
+  "image": "sha256:9609eb0d9a560d8fc55cc0a6f1951c682a1e437994d6450e309489d4556c1cfd",
+  "admissionDigest": "2fea80b232cb03889d2d900b8124c6d9a5dc26dc4df2c6af5fa51dd238c32d15",
+  "sourceManifestSha256": "7a6c3b99b9f1938afcf86596ffc7ffafedc27fe90eb4f190a12ec6e98b9e710d",
+  "sourceFilesVerified": 57,
+  "limits": {
+    "network": "none",
+    "uid": 1000,
+    "capabilitiesAdded": 0,
+    "cpu": 0.75,
+    "memoryBytes": 536870912,
+    "swapBytes": 0,
+    "pids": 128,
+    "perAssetMs": 1200000,
+    "overallMs": 2700000
+  },
+  "result": {
+    "status": "incomplete-timeout",
+    "asset": "SOL",
+    "target": 1000,
+    "recordedSyntheticPayments": 948,
+    "bitmapAttempts": 475,
+    "bitmapAttemptStates": {
+      "verified": 474,
+      "prepared": 1
+    },
+    "containerExitCode": 137,
+    "oomKilled": false,
+    "failure": {
+      "code": "COMMAND_TIMEOUT",
+      "stage": "wait-original"
+    },
+    "finalReportPresent": false,
+    "finalMetricsPresent": false,
+    "usdcStarted": false,
+    "replayed": false,
+    "reopened": false,
+    "capsIncreased": false
+  },
+  "sampledResources": {
+    "checkedAt": "2026-12-10T13:23:49.099198+00:00",
+    "elapsedSeconds": 1077.718413,
+    "final": false,
+    "cgroup": {
+      "cpu.stat": "usage_usec 806725789\nuser_usec 749342390\nsystem_usec 57383399\ncore_sched.force_idle_usec 0\nnr_periods 10776\nnr_throttled 10729\nthrottled_usec 1176135758\nnr_bursts 0\nburst_usec 0",
+      "cpu.max": "75000 100000",
+      "io.stat": "8:0 rbytes=1056768 wbytes=6497497088 rios=79 wios=14009 dbytes=0 dios=0",
+      "memory.peak": "199864320",
+      "memory.current": "172167168",
+      "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+      "memory.max": "536870912",
+      "memory.swap.max": "0"
+    }
+  },
+  "preservation": {
+    "originalContainerRetained": true,
+    "originalSolVolumeRetained": true,
+    "unusedUsdcInitializationVolumeRetained": true,
+    "completeDurableExportsVerified": 2,
+    "downloadedFiles": [
+      {
+        "path": "workload-console.json",
+        "bytes": 15266,
+        "sha256": "3676d5d1ad6d13bb7ce1066b218368c05ec62ff4c4def25c53f75f70bc9f7112"
+      },
+      {
+        "path": "workload-stderr.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "events.jsonl",
+        "bytes": 30775,
+        "sha256": "202449678c5565f0a4ec560ba2b0726d8a334d0adf57c658e8cea33a98e73443"
+      },
+      {
+        "path": "sol-container.log",
+        "bytes": 4978,
+        "sha256": "efcd0d9b9ef44b64eca882a4fc38036fc5fbc310e748d6394b23af33f2ec94a9"
+      },
+      {
+        "path": "sol-qa.tar",
+        "bytes": 8368640,
+        "sha256": "b4416766fbc5abb00ae073fd8652610325255f3173d817ce7de1eb64a6a7e719"
+      },
+      {
+        "path": "initialization-receipt.json",
+        "bytes": 1686,
+        "sha256": "feb6287d32b175ffa2ae15d6b0ee84f44c034ecb82578a168c41fd3498bd7710"
+      },
+      {
+        "path": "initialization-events.jsonl",
+        "bytes": 1330,
+        "sha256": "c01bbc62d7475625fd733c6b8c3c31ac5e300b1c69d432c9045dd9019627a292"
+      }
+    ],
+    "archiveSha256": "b4416766fbc5abb00ae073fd8652610325255f3173d817ce7de1eb64a6a7e719",
+    "ledgerBytes": 7338092,
+    "lockRetained": true
+  },
+  "postflight": {
+    "checkedAt": "2026-12-10T13:26:59.974861+00:00",
+    "devnetHealthyServices": 9,
+    "restarts": 0,
+    "mainnetContainersCompared": 7,
+    "mainnetUnchanged": true
+  },
+  "confirmedHelperIssue": "The original QA archive verifier assumed one schedule; the actual producer retains one admitted schedule plus two future indexing rows. Correction is separate staged QA code, not an application or harness change.",
+  "limitations": [
+    "948 are recorded synthetic-bank payments, not real recipient credits.",
+    "The synthetic bank is not persisted for a fresh-process replay; this is not accepted-send crash recovery.",
+    "Missing final report/metrics and nonzero exit prohibit acceptance.",
+    "Historical successful images do not qualify this current-image timeout.",
+    "No USDC continuation, old-case retry, resource increase or new financial attempt is admitted."
+  ],
+  "artifacts": [
+    {
+      "path": "tmp/synthetic1000-e76-workload-actual-20261210.json",
+      "sha256": "a61f7be869232bc92d20ffa15d280babe539f0231d9f2310602abeb9c28a0ed9"
+    },
+    {
+      "path": "tmp/synthetic1000-e76-original-forensic-counts-20261210.json",
+      "sha256": "e54211d2e25d36c36332f39db7fd231275f5974a2e6b649a6cdada32339fe92a"
+    },
+    {
+      "path": "tmp/synthetic1000-e76-post-timeout-services-20261210.json",
+      "sha256": "f8c7051359f3aac3e065ac1bf93c544cd119248acc2a1433dc1fbbbb7542a55e"
+    },
+    {
+      "path": "tmp/synthetic1000-e76-cgroup-1-20261210.json",
+      "sha256": "94105f37a2f546936c4fd12557690ed500042719d0abe84cda02daea473ed948"
+    },
+    {
+      "path": "tmp/synthetic1000-e76-original-artifacts-f0f46e0369acda0d-20261210/download-manifest.json",
+      "sha256": "7524d406a055892c485c6b37a9eebaffd5952fd5bfb5d0201135e97b91826ff3"
+    }
+  ],
+  "financialAcceptance": false,
+  "mainnetActions": 0
+}
