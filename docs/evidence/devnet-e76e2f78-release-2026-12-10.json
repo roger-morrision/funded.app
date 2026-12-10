@@ -1,0 +1,166 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-10T12:47:47.599Z",
+  "scope": "Actual Devnet deployment and dated read-only health/FILE aggregates; separate from live financial acceptance",
+  "revision": "e76e2f78a7b9513ad95ff0f531fa8218a69e98f1",
+  "image": "sha256:9609eb0d9a560d8fc55cc0a6f1951c682a1e437994d6450e309489d4556c1cfd",
+  "activatedAt": "2026-12-10T12:05:43.993566+00:00",
+  "composeSucceeded": true,
+  "activationSucceeded": true,
+  "healthCheckedAt": "2026-12-10T12:46:36.334931+00:00",
+  "allNineServicesRunning": true,
+  "allHealthChecksHealthy": true,
+  "allRestartCountsZero": true,
+  "nonePaused": true,
+  "mainnet": {
+    "unchanged": true,
+    "containersCompared": 7,
+    "comparison": "Complete physical container inventory, IDs, images and start times; no Mainnet runtime changes"
+  },
+  "publicRelease": {
+    "checkedAt": "2026-12-10T12:07:56Z",
+    "healthHttp": 200,
+    "healthOk": true,
+    "launchConfigHttp": 200,
+    "launchConfigReady": true,
+    "cluster": "devnet",
+    "frontendSha256": "f7ef9c6b11c01af63f74bfad3b957de6646a4776938f73d6a165869a4e5ebacc"
+  },
+  "sourceIntegrity": {
+    "gitBlobsVerified": 2783,
+    "changedFilesFrom15190058": 77,
+    "archiveSha256": "303140f20015ae8c57558c1b59b1042cb64016fddb70da1f6def1adbb36da0c1",
+    "runtimeBackendHashesVerified": 15
+  },
+  "hostedCi": {
+    "commit": "e76e2f78a7b9513ad95ff0f531fa8218a69e98f1",
+    "repository": "roger-morrision/funded.app",
+    "verification": "independent read-only GitHub connector",
+    "run": {
+      "id": 48541331153,
+      "name": "Application checks",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/roger-morrision/funded.app/actions/runs/48541331153"
+    },
+    "jobs": [
+      {
+        "id": 149133923410,
+        "name": "docker-image",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 149133923929,
+        "name": "application",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    "limits": "Source CI proof only. No contract run returned for this commit. Prior exact f362 contract success remains separate evidence. No deployment, genuine funded1000 or accepted-send crash acceptance inferred. No workflow triggered or rerun."
+  },
+  "legacyXFileObservation": {
+    "checkedAt": "2026-12-10T12:34:59.499826+00:00",
+    "scope": "recorded FILE aggregates only; not entitlement census or unsigned proof",
+    "schedules": {
+      "total": 4945,
+      "nonX": 4939,
+      "malformed": 0,
+      "xIdWithoutKindUnknown": 0
+    },
+    "x": {
+      "total": 6,
+      "feeMode": {
+        "legacyAbsent": 6,
+        "recipientWalletV1": 0,
+        "otherOrMalformed": 0
+      },
+      "recordedStatus": {
+        "prepared": 0,
+        "blocked": 0,
+        "indexing": 0,
+        "distributing": 0,
+        "paid": 6,
+        "expired": 0,
+        "cancelled": 0,
+        "failed": 0,
+        "otherOrMissing": 0
+      },
+      "dispositionMarkers": {
+        "originalObserved": 6,
+        "holdObserved": 0,
+        "malformedUnknown": 0,
+        "noObservedMarkersUnknown": 0
+      },
+      "legacy": {
+        "recordedPaid": 6,
+        "recordedNonPaid": 0,
+        "recordedStatusUnknown": 0,
+        "nonPaidNoObservedDispositionMarkersUnknown": 0
+      },
+      "fundingSignatureShape": {
+        "present": 6,
+        "absentOrMalformedUnknown": 0
+      },
+      "paidProofShape": {
+        "commonComplete": 6,
+        "otherIncompleteOrUnsupported": 0
+      }
+    },
+    "readOnly": {
+      "ledgerFilesRead": 1,
+      "rpcCalls": 0,
+      "signatures": 0,
+      "mutations": 0
+    },
+    "limitations": [
+      "Recorded paid-proof shapes are not native chain verification.",
+      "Zero recorded nonpaid FILE rows is not an entitlement census, cross-store quiescence or proof of unsigned history.",
+      "No legacy conversion or financial admission follows from these aggregates."
+    ]
+  },
+  "liveAcceptance": {
+    "freshWalletPaidX": false,
+    "ownerQuickBuy": false,
+    "adminWalletEmailOtp": false,
+    "buybackAcceptedSendCrash": false,
+    "freshDualArchiveMigration": false,
+    "genuineFunded1000": false,
+    "currentImageSynthetic1000": false
+  },
+  "artifacts": [
+    {
+      "path": "tmp/devnet-claims-final-20261210-activation.json",
+      "sha256": "5dbe1c673b9314b90be516c4879d51276efc3e96375d77dc4c5dea19a48871f2"
+    },
+    {
+      "path": "tmp/devnet-claims-final-20261210-service-audit-v2.json",
+      "sha256": "ee8ce8c82f54bb5da0875b670494f9a67ca3a382d7b49a9ef1c1d4a613dd9850"
+    },
+    {
+      "path": "tmp/synthetic1000-e76-runtime-readonly-20261210.json",
+      "sha256": "f328482232c5b6be0e88e0013158d6665ab0fc45182a2251e79f3cff44ed9af6"
+    },
+    {
+      "path": "tmp/devnet-e76-public-audit-20261210.json",
+      "sha256": "4f6240eaf071e94d864d75602f712405df8581dc9165430007c486f8f7313d73"
+    },
+    {
+      "path": "tmp/devnet-claims-final-20261210-runtime-source.json",
+      "sha256": "54e73e527cac1f633a840cef270d563f3a3c60867d6dc26d54c5c9fdd25026e4"
+    },
+    {
+      "path": "tmp/legacy-x-census-e76-root-v4-capture-20261210.json",
+      "sha256": "561d16c56e225f03b8c516b171508f3f917deb2f4b28a3d895d377d94c9f85cd"
+    },
+    {
+      "path": "tmp/ci-repair-work-20261210/hosted-ci-e76e2f78-verified.json",
+      "sha256": "2977652e19d3ce04cdb19143ad9697c79ece2be7897cd93e511aceb946f5317e"
+    }
+  ],
+  "limitations": [
+    "Deployment and source/CI success do not certify actual financial recovery.",
+    "The old buyback case and consumed 1.2 SOL bootstrap remain cleaned/incomplete; neither is reopened.",
+    "Current-image synthetic workload preparation is separate, with no current-image runtime result claimed."
+  ]
+}
