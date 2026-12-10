@@ -1,0 +1,288 @@
+{
+  "version": 1,
+  "recordedAt": "2026-12-10T02:47:57.508Z",
+  "cluster": "devnet",
+  "build": "8efb2c0f7a886678b78f33a962a42462f150cc63",
+  "image": "sha256:0a6d8a277b0dca80e0e6fba272b917d3bd07a4844773ceed70cc1076b41c6fca",
+  "runId": "1b45696daa043564",
+  "status": "failed controlled crash acceptance; original expired/absent and wallet cleaned",
+  "actualCrashAcceptance": false,
+  "acceptedSendObserved": false,
+  "observedAcceptedSendSigkill": false,
+  "verifiedCrashVenues": [],
+  "attemptedVenue": "amm",
+  "bothVenuesVerified": false,
+  "mainnetMutations": 0,
+  "agentProductionEdits": 0,
+  "agentDeployments": 0,
+  "roles": {
+    "mint": "Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6",
+    "funder": "47W7HSNkRYeTax4FeeVeDnFK747BCzhtFzeBSz9zgyhc",
+    "authority": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+    "keeper": "3nA4cRAKSXBupbRQ9gcktV7VkDL1E2Wn48VpjXMkp7Bm",
+    "priceSigner": "29FSTxMEWVTxSCZRdeP7yngAvj5BHQPqZMoq5jpibQ9T"
+  },
+  "caps": {
+    "buyEnvelopeLamports": "120000000",
+    "cumulativeControlledAuthorityLamports": "5000000",
+    "keeperLamports": "5000",
+    "authorityFloorLamports": "3000000000",
+    "watchdogSeconds": 285,
+    "signingReserveSeconds": 30
+  },
+  "source": {
+    "buy": {
+      "signature": "3Umofnb4U3hDrc9yS5UoRpWs2mfeLNbSV6Vm86Fw86BkCCQUPBS5ykMshtnTYHYdSkjmdKAyeQbx8PJ1RZV2GUFc",
+      "slot": 531394580,
+      "payer": "47W7HSNkRYeTax4FeeVeDnFK747BCzhtFzeBSz9zgyhc",
+      "feeLamports": "5000",
+      "payerDeltaLamports": "-101772349"
+    },
+    "actualBuyDebitLamports": "101772349",
+    "collectionSignature": "411tdKTT1AS8oELxwCb9PiC83JG6z9eCkKNKikfRBSBf2rBGgQeHkCHQnjLuLmZ1vn8hHoYXYcUajQ75C4zpkJYJ",
+    "settlementSignature": "4k4UgXB7aVWej4bMwpR9YC6qtd1gaeucv3awW395N3sHtZsTPWTDxxdRJdsp2BhySQgaSZVrbp9kCawrug8maYje",
+    "keeperDebitLamports": "5000",
+    "settlementAuthorityDebitLamports": "726000",
+    "finalizedCostsIndependentlyCheckedDuringClose": true
+  },
+  "operator": {
+    "initialAndCandidateExactApprovalsDispatched": true,
+    "approvalCount": 2,
+    "refusalCount": 1,
+    "maximumSuccessfulDispatchMs": 8.231100000004517,
+    "oneCaseLock": true,
+    "noRetry": true,
+    "cleanupFailedClosed": true,
+    "cleanupRefusalCause": "Driver attempted to reconstruct builder per-instruction flags from a deserialized legacy transaction; shared key privileges are promoted at compilation. Exact durable plan digest was intact. Frozen v1 evidence remains unchanged; versioned v2 checks exact canonical compiled message/wire plus the unchanged durable plan/builder hash binding."
+  },
+  "controlledBurn": {
+    "signatureIdentifier": "313P6tLCtYuuf7gDWLWcwcyr9WjAM2AFz9HNJUitvUdbEsua6JxPoGZCNDNM43czKHD7Y3exLpJbRrE9ppnZMrp2",
+    "priceSigningRequests": 1,
+    "authoritySigningCalls": 1,
+    "physicalBroadcastCalls": 0,
+    "quoteCalls": 1,
+    "freshBlockhashCalls": 2,
+    "childKilledAfterAcceptedSend": false,
+    "error": "Insufficient remaining block height for protected signing.",
+    "stages": [
+      {
+        "stage": "connection",
+        "elapsedMs": 0,
+        "remainingWindowMs": 122469,
+        "counters": {
+          "priceSigningRequests": 0,
+          "authoritySigningCalls": 0,
+          "broadcastCalls": 0,
+          "freshBlockhashCalls": 0,
+          "quoteCalls": 0,
+          "confirmationCalls": 0,
+          "injectedReadTimeouts": 0
+        },
+        "lifetimeObservation": null
+      },
+      {
+        "stage": "journal",
+        "elapsedMs": 114,
+        "remainingWindowMs": 122355,
+        "counters": {
+          "priceSigningRequests": 0,
+          "authoritySigningCalls": 0,
+          "broadcastCalls": 0,
+          "freshBlockhashCalls": 0,
+          "quoteCalls": 0,
+          "confirmationCalls": 0,
+          "injectedReadTimeouts": 0
+        },
+        "lifetimeObservation": null
+      },
+      {
+        "stage": "journal-admission",
+        "elapsedMs": 704,
+        "remainingWindowMs": 121765,
+        "counters": {
+          "priceSigningRequests": 0,
+          "authoritySigningCalls": 0,
+          "broadcastCalls": 0,
+          "freshBlockhashCalls": 0,
+          "quoteCalls": 0,
+          "confirmationCalls": 0,
+          "injectedReadTimeouts": 0
+        },
+        "lifetimeObservation": null
+      },
+      {
+        "stage": "production-route",
+        "elapsedMs": 708,
+        "remainingWindowMs": 121761,
+        "counters": {
+          "priceSigningRequests": 0,
+          "authoritySigningCalls": 0,
+          "broadcastCalls": 0,
+          "freshBlockhashCalls": 0,
+          "quoteCalls": 0,
+          "confirmationCalls": 0,
+          "injectedReadTimeouts": 0
+        },
+        "lifetimeObservation": null
+      },
+      {
+        "stage": "quote",
+        "elapsedMs": 24789,
+        "remainingWindowMs": 97680,
+        "counters": {
+          "priceSigningRequests": 0,
+          "authoritySigningCalls": 0,
+          "broadcastCalls": 0,
+          "freshBlockhashCalls": 0,
+          "quoteCalls": 0,
+          "confirmationCalls": 0,
+          "injectedReadTimeouts": 0
+        },
+        "lifetimeObservation": null
+      },
+      {
+        "stage": "actual-production-review",
+        "elapsedMs": 31721,
+        "remainingWindowMs": 90748,
+        "counters": {
+          "priceSigningRequests": 0,
+          "authoritySigningCalls": 0,
+          "broadcastCalls": 0,
+          "freshBlockhashCalls": 1,
+          "quoteCalls": 1,
+          "confirmationCalls": 0,
+          "injectedReadTimeouts": 0
+        },
+        "lifetimeObservation": null
+      },
+      {
+        "stage": "price-signing",
+        "elapsedMs": 49306,
+        "remainingWindowMs": 73163,
+        "counters": {
+          "priceSigningRequests": 0,
+          "authoritySigningCalls": 0,
+          "broadcastCalls": 0,
+          "freshBlockhashCalls": 2,
+          "quoteCalls": 1,
+          "confirmationCalls": 0,
+          "injectedReadTimeouts": 0
+        },
+        "lifetimeObservation": {
+          "height": 518428658,
+          "remainingBlocks": 126,
+          "validityContextSlot": 531395417,
+          "checkedAt": "2026-12-10T02:38:38.744Z"
+        }
+      },
+      {
+        "stage": "authority-signing",
+        "elapsedMs": 62086,
+        "remainingWindowMs": 60383,
+        "counters": {
+          "priceSigningRequests": 1,
+          "authoritySigningCalls": 0,
+          "broadcastCalls": 0,
+          "freshBlockhashCalls": 2,
+          "quoteCalls": 1,
+          "confirmationCalls": 0,
+          "injectedReadTimeouts": 0
+        },
+        "lifetimeObservation": {
+          "height": 518428678,
+          "remainingBlocks": 106,
+          "validityContextSlot": 531395441,
+          "checkedAt": "2026-12-10T02:38:44.190Z"
+        }
+      }
+    ],
+    "errorElapsedMs": 74497,
+    "errorRemainingWindowMs": 47972,
+    "lastSuccessfulLifetimeObservation": {
+      "height": 518428758,
+      "remainingBlocks": 26,
+      "validityContextSlot": 531395521,
+      "checkedAt": "2026-12-10T02:39:03.909Z"
+    },
+    "signingLifetime": {
+      "blockhash": "6ys1Xi1dZV2773DJGJhF3pUcgL16NF2vzw6sSsiwtC2B",
+      "lastValidBlockHeight": 518428784,
+      "minContextSlot": 531395393,
+      "commitment": "confirmed",
+      "obtainedAt": "2026-12-10T02:38:32.908Z"
+    },
+    "lifetimeSealDurablyAcknowledged": true,
+    "lifetimeSealSha256": "77435a62ec15cf963d6795e84921381c110e42f5046bdd4d637fa8f85e5c6416",
+    "rawOriginalArchiveRetained": false,
+    "rawOriginalRecoveryVerified": false,
+    "archiveGap": "The QA full-original archive hook ran only at physical transport. A post-sign horizon guard stopped before that hook. Ordinary maintained recovery later removed the SQL signed-wire projection, retaining the expired signature identifier; the selected historical A mint was not enrolled in the new ancillary archive registry. No signed bytes were reconstructed or re-signed.",
+    "absence": {
+      "checkedAt": "2026-12-10T02:43:03.265Z",
+      "maintainedExpiredAbsence": true,
+      "finalizedHeight": 518429744,
+      "lastValidBlockHeight": 518428784,
+      "signatureStatus": null,
+      "finalizedReceiptAbsent": true,
+      "receiptContext": {
+        "apiVersion": "4.5.0-rc.1",
+        "slot": 531396523
+      },
+      "sqlProjectionStatus": "queued",
+      "ancillaryEnrolled": false
+    },
+    "qualification": "The original signature is independently expired and absent under the maintained RPC predicate; exact signed bytes were not retained. No original-only timeout/recovery/duplicate acceptance was established. Any later ordinary-worker replacement or aggregate result is separate."
+  },
+  "cleanup": {
+    "originalOnly": true,
+    "sale": {
+      "signature": "KNyDnoVfAHk5unS68bga2RdsnMtuFWn2TPbwrLoBjMGuPZ4QdZG6nmrYyLciApV1Mgv3mGmvGh7yQbQ7MaugHHw",
+      "slot": 531396828,
+      "payer": "47W7HSNkRYeTax4FeeVeDnFK747BCzhtFzeBSz9zgyhc",
+      "feeLamports": "5000",
+      "payerDeltaLamports": "96552274"
+    },
+    "tokenAmountRaw": "15310976896052",
+    "retainedPreexistingTokenRaw": "0",
+    "saleNetCreditLamports": "96552274",
+    "close": {
+      "signature": "3jSbBo8dmdA8LbnmGJZuJCMvnQZWAZ2nmmGvdFJB5EBngTLkFN3uYy9KUcVV13EwZZrBCzL5JYS4mMKD4uBAYtMf",
+      "slot": 531396975,
+      "payer": "47W7HSNkRYeTax4FeeVeDnFK747BCzhtFzeBSz9zgyhc",
+      "feeLamports": "5000",
+      "payerDeltaLamports": "762350"
+    },
+    "returnedRentLamports": "767350",
+    "closeNetCreditLamports": "762350",
+    "ata": "BpvsZMhu8J5dVRyk49LnnjpTf8sgj79oxNjABAsNR2pN",
+    "ataAbsentVerified": true,
+    "closeExecutionRpc429AfterDurableOriginal": true,
+    "signerFreeCloseReconciliation": true,
+    "replacementSignatures": 0,
+    "windowsDirectoryFsyncSupported": false
+  },
+  "lease": {
+    "deadlineAt": "2026-12-10T02:39:55.591241+00:00",
+    "holdSeconds": 285,
+    "released": true,
+    "workerId": "3ca623f6785e38740b527aab48cd60dbf3ffe6e75cad68cb41960f78d6128f24"
+  },
+  "financialSlot": {
+    "clear": true,
+    "originalBurnExpiryAndAbsenceReconciled": true,
+    "walletOriginalsFinalized": true,
+    "noFurtherFinancialCaseAuthorized": true
+  },
+  "originalsSha256": {
+    "manifest": "4a57e434689fef576629e88703b5473e93bbe89bdc5dbf52fcbdefccbf382b90",
+    "sourceJournal": "854f52f48a3a7da1f67865627547a5be799e51c160f8dde6151216f19984a920",
+    "initialReport": "013568023ad072a061ff7cc1acac5b50214da42c85c2e7e7d679c634a1c20000",
+    "operatorJournal": "230ff07c4951064fe1a21a084295b650bbfc94939b0cf25f52bd5e0e6c33be52",
+    "productionCandidate": "4d14bccbec4b83047ccb2b700b40307373112405c08899cb7fd00c297d44055c",
+    "lifetimeSeal": "77435a62ec15cf963d6795e84921381c110e42f5046bdd4d637fa8f85e5c6416",
+    "sqlSnapshot": "2a59c4111a892ac53149b9e744dbb23e15277efc90804ce38432a07ff1e606b0",
+    "expiryAbsenceAudit": "ea45d3ad0570a931035fa365ece60ddf80a04f93d7fe7dec22cd6c6ee9413da5",
+    "ataClosePlan": "24a8b74a1bc0e977f8a50b198ee9c4e74eda125330d2a624a4d9812aca1ca9dd",
+    "signedOriginalClose": "d754bbc4d88fd49e5aa69967fd4c2cd39b5682c827000beca10d0d98ac28cc88"
+  },
+  "qualification": "One AMM attempt failed its remaining-block-height guard before broadcast. This is not successful crash recovery, production-scale acceptance, or both-venue verification. Public signatures, role identities, measurements and hashes only; private paths, endpoints, secrets and signed raw wire bytes are omitted."
+}

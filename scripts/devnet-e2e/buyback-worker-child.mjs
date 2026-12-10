@@ -6,11 +6,12 @@ import {createV3BuybackRoutes} from '../../server/routes/v3-buyback.mjs';
 import {quoteV3Buyback} from '../../server/v3-buyback-quote.mjs';
 import {loadServerEnvironment} from '../../server/environment.mjs';import {createFeeRouterService} from '../../server/fee-router-service.mjs';
 import {buybackProbeStore,buybackProbeConnection,checkBuybackUnsigned,proveOriginalBuyback} from './buyback-worker-runtime.mjs';
-import {buybackHash,requireBuybackProbe,requireBuybackWire,guardBuybackJournal,guardBuybackBroadcast,buybackAttemptIdentity} from './buyback-worker-acceptance.mjs';
+import {buybackHash,requireBuybackProbe,requireBuybackWire,guardBuybackJournal,guardBuybackBroadcast,createBuybackSignedOriginalGate,buybackAttemptIdentity} from './buyback-worker-acceptance.mjs';
 import {waitForProbeTermination} from './probe-child-checkpoint.mjs';
 import {productionCandidate,productionCandidateBytes,waitForProductionApproval,awaitDurableBuybackAck} from './buyback-production-review.mjs';
 import {acquireApprovedBuybackLifetime,verifyBuybackLifetime} from '../../server/buyback-signing-lifetime.mjs';
 import {messageTemplateHash} from './buyback-worker-acceptance.mjs';
+import {submitV3BuybackTransaction} from '../../server/v3-buyback-transaction.mjs';
 const {values}=parseArgs({options:{plan:{type:'string'},digest:{type:'string'},mode:{type:'string'}}});
 assert(process.send,'Buyback child requires the parent IPC fault controller.');
 assert(['crash','timeout-recovery','recovery'].includes(values.mode));
@@ -36,15 +37,19 @@ try{
  const store=guardBuybackJournal(baseStore,spec,{original:values.mode==='crash'?undefined:original});
  const actualLatest=connection.getLatestBlockhash.bind(connection),actualContext=connection.getLatestBlockhashAndContext.bind(connection),actualSend=connection.sendRawTransaction.bind(connection),actualStatus=connection.getSignatureStatuses.bind(connection);
  let accepted=null,authority,activeLifetime=null,sealedMessageHash=null,sealedPreflightAt=0;
+ const signedOriginalGate=createBuybackSignedOriginalGate({store,spec,submit:submitV3BuybackTransaction,archive:async({wire,row})=>{
+  assert.equal(values.mode,'crash','Recovery cannot archive a replacement original.');checkpoint('signed-original-archive');
+  const record={version:1,kind:'signed-buyback-before-post-sign-submit-guards',row,wireHash:buybackHash(wire),messageHash:buybackHash(requireBuybackWire(row,spec).transaction.message.serialize()),lifetime:activeLifetime,lifetimeObservation:lastLifetimeObservation,lifetimeObservationScope:'last-successful-pre-authority-guard',archivedAt:new Date().toISOString(),sendOptions:{skipPreflight:false,preflightCommitment:'confirmed',maxRetries:2,minContextSlot:activeLifetime.minContextSlot}};
+  await awaitDurableBuybackAck(process,record,{type:'signed-original-before-transport',ackType:'ack-signed-original',deadlineAt:spec.deadlineAt});
+ }});
  connection.getLatestBlockhash=async(...args)=>{counters.freshBlockhashCalls++;assert.equal(values.mode,'crash','Recovery cannot request a new signing lifetime.');return actualLatest(...args);};
  connection.getLatestBlockhashAndContext=async(...args)=>{counters.freshBlockhashCalls++;assert.equal(values.mode,'crash','Recovery signing lifetime prohibited.');
   assert(counters.freshBlockhashCalls<=(spec.lifetimePolicy==='one-confirmed-after-template-review'?2:1),'Only the explicitly reviewed signing lifetime may be selected.');return actualContext(...args);};
  if(values.mode==='crash'){
   const gate=guardBuybackBroadcast({store,spec,broadcast:async(wire,row)=>{
+   signedOriginalGate.requireArchived(wire,row);
    lastLifetimeObservation=await verifyBuybackLifetime(connection,activeLifetime,{minimumRemainingBlocks:10,deadlineAt:spec.deadlineAt});
    const sendOptions={skipPreflight:false,preflightCommitment:'confirmed',maxRetries:2,minContextSlot:activeLifetime.minContextSlot};
-   checkpoint('signed-original-archive');const record={version:1,kind:'signed-buyback-before-physical-transport',row,wireHash:buybackHash(wire),messageHash:buybackHash(requireBuybackWire(row,spec).transaction.message.serialize()),lifetime:activeLifetime,lifetimeObservation:lastLifetimeObservation,sendOptions};
-   await awaitDurableBuybackAck(process,record,{type:'signed-original-before-transport',ackType:'ack-signed-original',deadlineAt:spec.deadlineAt});
    lastLifetimeObservation=await verifyBuybackLifetime(connection,activeLifetime,{minimumRemainingBlocks:10,deadlineAt:spec.deadlineAt});
    checkpoint('broadcast');counters.broadcastCalls++;assert.equal(counters.broadcastCalls,1);const signature=await actualSend(wire,sendOptions);
    assert.equal(signature,row.signature);accepted={identity:buybackAttemptIdentity(row),...requireBuybackWire(row,spec)};return signature;
@@ -86,6 +91,7 @@ try{
  const env={...process.env,FUNDED_V3_BUYBACK_MAX_ORDER_LAMPORTS:spec.maximumVaultDebitLamports};
  const route=createV3BuybackRoutes({body:async()=>({}),store,solanaCluster:'devnet',solanaRpcUrl:'unused-by-injected-factory',env,
   v3AuthorityKeypair:getAuthority,connectionFactory:()=>connection,respond:(_res,status,body)=>{response={status,body};},
+  submit:input=>{assert.equal(values.mode,'crash','Recovery cannot submit a replacement original.');return signedOriginalGate.submit(input);},
   reviewUnsigned:async actual=>{
    assert.equal(values.mode,'crash','Recovery cannot propose another unsigned transaction.');checkpoint('actual-production-review');
    const candidate=productionCandidate({initial:spec,initialPlanDigest:values.digest,...actual});

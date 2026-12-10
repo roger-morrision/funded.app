@@ -1771,6 +1771,15 @@
       ]
     },
     {
+      "path": "tests/buyback-signed-original-archive.test.mjs",
+      "requiredTests": [
+        "expired signing cutoff still archives and ACKs full original before production horizon refusal with zero sends",
+        "archive failure or changed SQL wire prevents every post-sign submission guard and physical send",
+        "acknowledged exact original gates valid transport without a second archive or signing",
+        "signed-original forensic ACK remains bounded after signing cutoff while unsigned lifetime seal still refuses"
+      ]
+    },
+    {
       "path": "tests/buyback-signing-lifetime.test.mjs",
       "requiredTests": [
         "near-expiry confirmed blockhash is rejected by remaining block height before any authority signing",

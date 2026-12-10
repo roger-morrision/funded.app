@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "checkedAt": "2026-12-10T02:49:54.024Z",
+  "scope": "approved QA-child-only original archival ordering; no production builder/lifetime/RPC/cap/floor changes",
+  "head": "8efb2c0f7a886678b78f33a962a42462f150cc63",
+  "sourceFrozen": true,
+  "files": [
+    {
+      "path": "config/security-tests.json",
+      "rawSha256": "0232640ce3fa53a60c443bba22f3cafcf7c53b2d6dc56f97a1f8f7fa55261033",
+      "canonicalLfSha256": "0232640ce3fa53a60c443bba22f3cafcf7c53b2d6dc56f97a1f8f7fa55261033"
+    },
+    {
+      "path": "scripts/devnet-e2e/buyback-production-review.mjs",
+      "rawSha256": "a2d2527a6ccee63d046db152e0bbda837d7abeab0231245222411b51293d0f82",
+      "canonicalLfSha256": "a2d2527a6ccee63d046db152e0bbda837d7abeab0231245222411b51293d0f82"
+    },
+    {
+      "path": "scripts/devnet-e2e/buyback-worker-acceptance.mjs",
+      "rawSha256": "85d6b4499d43652e764d447b11185956c5ce4e127f76cce939a1c0399b272e37",
+      "canonicalLfSha256": "85d6b4499d43652e764d447b11185956c5ce4e127f76cce939a1c0399b272e37"
+    },
+    {
+      "path": "scripts/devnet-e2e/buyback-worker-child.mjs",
+      "rawSha256": "d9e565461dc8bf74d246a0ab79d0f00c610ff2faf9d889e412437fdfa51315e8",
+      "canonicalLfSha256": "d9e565461dc8bf74d246a0ab79d0f00c610ff2faf9d889e412437fdfa51315e8"
+    },
+    {
+      "path": "tests/buyback-signed-original-archive.test.mjs",
+      "rawSha256": "34f882f0b919f70b0e003e2c59d9bc9d4316c40ff4a6ec26f3c286b16d1e7a95",
+      "canonicalLfSha256": "34f882f0b919f70b0e003e2c59d9bc9d4316c40ff4a6ec26f3c286b16d1e7a95"
+    }
+  ],
+  "verification": {
+    "focusedFiles": 5,
+    "tests": 35,
+    "passed": 35,
+    "failed": 0,
+    "skipped": 0,
+    "syntaxFiles": 4,
+    "diffCheck": true,
+    "communityRuntimeDependencies": 123,
+    "communityRuntimeUnchangedAgainst": "8efb2c0f7a886678b78f33a962a42462f150cc63",
+    "patchOverlapWithCommunityRuntime": [],
+    "cce": "unavailable"
+  },
+  "guarantees": [
+    "Exact complete signed SQL original cryptographically validated and byte-equal to actual transaction before archival",
+    "Durable exact-digest original ACK precedes every awaited production post-sign submission guard",
+    "Physical transport re-reads SQL original and requires previously acknowledged identical bytes; no second ACK",
+    "Evidence-only original ACK remains bounded at <=5000ms after signing cutoff; unchanged seal cutoff and transport signing guards apply",
+    "Archive/ACK failure and changed SQL wire cause zero submission guards and zero physical sends",
+    "No replacement signing or second original; all financial caps, one-fresh lifetime policy, 285+30 bounds unchanged"
+  ],
+  "actualCaseDiagnosis": {
+    "case": "1b45696daa043564",
+    "counters": {
+      "price": 1,
+      "authority": 1,
+      "broadcast": 0
+    },
+    "lastSuccessfulPreAuthorityRemaining": 26,
+    "laterFailedGuardHeight": "not logged; not inferred as26",
+    "freshLifetimeAt": "2026-12-10T02:38:32.908Z",
+    "sealProofAt": "2026-12-10T02:38:38.744Z",
+    "preAuthorityProofAt": "2026-12-10T02:39:03.909Z",
+    "signedSqlRowAt": "2026-12-10T02:39:04.216Z",
+    "authorityProofToStoredSignatureMilliseconds": 307,
+    "archivePreviously": "Only at sendRawTransaction wrapper, after unchanged submitter horizon guards; pre-send refusal skipped independent full-wire archive"
+  },
+  "latencyProposalOnly": {
+    "implementationAuthorized": false,
+    "findings": [
+      "Roughly31s fresh-lifetime-to-pre-authority span is mostly repeated RPC checks and price signing path; actual successful pre-authority proof to stored authority-signed row is307ms",
+      "verifyBuybackLifetime already reads height and validity concurrently; unsigned balance and fee are concurrent before sequential simulation",
+      "Current timestamps cannot attribute exact per-RPC latency; retain thresholds40/20/10, one fresh lifetime, every signing/transport guard",
+      "Two existing min10 transport guards are retained despite archival moving earlier; any deduplication requires separate root review"
+    ],
+    "next": "Use bounded per-check timing diagnostics before considering safe concurrency or duplicate-check removal; no freshness/TTL relaxation"
+  },
+  "financialActions": 0,
+  "networkActions": 0,
+  "mainnetMutations": 0,
+  "qualifiedPending": "Real accepted-send crash acceptance remains unverified; this is focused offline regression evidence only."
+}

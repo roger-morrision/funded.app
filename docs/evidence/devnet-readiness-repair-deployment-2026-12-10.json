@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "scope": "Devnet readiness-repair deployment verification; no bootstrap financial admission",
+  "recordedAt": "2026-12-10T02:32:16.777721+00:00",
+  "release": {
+    "revision": "8efb2c0f7a886678b78f33a962a42462f150cc63",
+    "base": "ee33ffdf50f3b10e9f6f7060c1c6cad8d840e9d5",
+    "sourceBlobs": 2684,
+    "changedFiles": 12,
+    "archiveSha256": "19782d8b1f189eb03e53322c3194e7341d69976e13058a30ebefffe6e2687ac3"
+  },
+  "activation": {
+    "revision": "8efb2c0f7a886678b78f33a962a42462f150cc63",
+    "at": "2026-12-10T02:28:43.953209+00:00",
+    "compose": "/opt/funded-vip-devnet/8efb2c0f-live-acceptance/compose.json",
+    "previousCompose": "/opt/funded-vip-devnet/ee33ffdf-live-acceptance/compose.json",
+    "appImage": "sha256:0a6d8a277b0dca80e0e6fba272b917d3bd07a4844773ceed70cc1076b41c6fca",
+    "gatewayImage": "sha256:f3abe62cded895c0739e272cced39c2eeb9a7fe69fe7a9bb8cbeb031d6879a0a",
+    "priceSignerImage": "sha256:f24cab2a1364225b4c1d7368625589619763bf6caec19a9c86af8e6efb965b5c",
+    "mainnetUnchanged": true,
+    "mainnetCount": 7,
+    "gatewayAndPriceSignerUnchanged": true
+  },
+  "health": {
+    "checkedAt": "2026-12-10T02:31:23.945255+00:00",
+    "revision": "8efb2c0f7a886678b78f33a962a42462f150cc63",
+    "mainnetUnchanged": true,
+    "mainnetCount": 7,
+    "allHealthy": true,
+    "services": {
+      "app": {
+        "id": "2c3319f9a7c17cf578d0f012e3524b9edcecb3f395d15644d651085cb0dea7e8",
+        "image": "sha256:0a6d8a277b0dca80e0e6fba272b917d3bd07a4844773ceed70cc1076b41c6fca",
+        "status": "running",
+        "health": "healthy",
+        "restarts": 0,
+        "paused": false
+      },
+      "rpc-gateway": {
+        "id": "c0b34d2e8ca101da80757c12effae978e9bd89aeb03955a9c9719de431bb4ab3",
+        "image": "sha256:f3abe62cded895c0739e272cced39c2eeb9a7fe69fe7a9bb8cbeb031d6879a0a",
+        "status": "running",
+        "health": "healthy",
+        "restarts": 0,
+        "paused": false
+      },
+      "price-signer": {
+        "id": "36afd0cf5cfd90744670e2a4f9525a72bce9e6d8c8fa0941029a9e8a5ff8bb17",
+        "image": "sha256:f24cab2a1364225b4c1d7368625589619763bf6caec19a9c86af8e6efb965b5c",
+        "status": "running",
+        "health": "healthy",
+        "restarts": 0,
+        "paused": false
+      },
+      "fee-collector": {
+        "id": "e46ce268575fba18722068721cb92627197347ca4f5eb6042926158006765b32",
+        "image": "sha256:0a6d8a277b0dca80e0e6fba272b917d3bd07a4844773ceed70cc1076b41c6fca",
+        "status": "running",
+        "health": "healthy",
+        "restarts": 0,
+        "paused": false
+      },
+      "buyback-worker": {
+        "id": "3ca623f6785e38740b527aab48cd60dbf3ffe6e75cad68cb41960f78d6128f24",
+        "image": "sha256:0a6d8a277b0dca80e0e6fba272b917d3bd07a4844773ceed70cc1076b41c6fca",
+        "status": "running",
+        "health": "healthy",
+        "restarts": 0,
+        "paused": false
+      },
+      "agency-buyback-worker": {
+        "id": "ec33543c585c323a4e72c3821f4aa5e4bec0dcb186796d819978cd1de176d588",
+        "image": "sha256:0a6d8a277b0dca80e0e6fba272b917d3bd07a4844773ceed70cc1076b41c6fca",
+        "status": "running",
+        "health": "healthy",
+        "restarts": 0,
+        "paused": false
+      },
+      "db": {
+        "id": "391b73a8a54089765eef52706caf9a4708e4c1e6031933a8e5ccfae085c1c162",
+        "image": "sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73",
+        "status": "running",
+        "health": "healthy",
+        "restarts": 0,
+        "paused": false
+      },
+      "rpc-cache": {
+        "id": "9bb316163d2233d067c05600667ec00d41d85620cfc63a18b8b9973ed9c44685",
+        "image": "sha256:5af80107c1eeecb484a2269b80a26d12bfa6521787da4663bd9f19f60a163483",
+        "status": "running",
+        "health": "healthy",
+        "restarts": 0,
+        "paused": false
+      },
+      "tunnel": {
+        "id": "6dcd18775609d09cd8b3ab68afd46984108fa803e1380b76ef32ffee16e88835",
+        "image": "sha256:55c7e3e8d89d5e8d20b75a82f3602cbf98e06db406e73e282073cfdc5a9a3af6",
+        "status": "running",
+        "health": null,
+        "restarts": 0,
+        "paused": false
+      }
+    }
+  },
+  "publicVerification": {
+    "checkedAt": "2026-12-10T02:30:46.377Z",
+    "revision": "8efb2c0f7a886678b78f33a962a42462f150cc63",
+    "settlementEvidence": {
+      "verified": true,
+      "scope": "all-recorded-v3-collections",
+      "recorded": 49,
+      "checked": 49,
+      "status": "verified",
+      "checkedAt": "2026-12-10T02:30:43.838Z",
+      "expiresAt": "2026-12-10T02:31:43.838Z",
+      "cached": true
+    },
+    "mainnetPublicUnchanged": true,
+    "xFeeCopyDeployed": true
+  },
+  "financialFlowAcceptance": "not-inferred-from-health-or-unit-tests",
+  "bootstrapFundingTransactions": 0,
+  "mainnetMutations": 0
+}

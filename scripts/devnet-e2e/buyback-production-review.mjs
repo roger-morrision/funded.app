@@ -35,9 +35,12 @@ export function waitForProductionApproval(ipc,candidate,{deadlineAt,now=Date.now
  });
 }
 export function awaitDurableBuybackAck(ipc,record,{type,ackType,deadlineAt,maxWaitMs=5000}={}){
- const digest=buybackHash(productionCandidateBytes(record)),remaining=Date.parse(deadlineAt)-Date.now()-30000;assert(remaining>0,'Original signing window expired before durable seal.');
+ const digest=buybackHash(productionCandidateBytes(record)),remaining=Date.parse(deadlineAt)-Date.now()-30000,originalArchive=type==='signed-original-before-transport'&&ackType==='ack-signed-original';assert(Number.isFinite(remaining)&&Number.isSafeInteger(maxWaitMs)&&maxWaitMs>0&&maxWaitMs<=5000);
+ // A signed original remains evidence after signing permission expires. This
+ // ACK grants no signing or transport permission; their own guards stay exact.
+ if(!originalArchive)assert(remaining>0,'Original signing window expired before durable seal.');
  return new Promise((resolve,reject)=>{let timer;const done=error=>{clearTimeout(timer);ipc.off('message',receive);error?reject(error):resolve(digest);};
   const receive=message=>{if(message?.type!==ackType)return;try{assert.equal(message.digest,digest);done();}catch(error){done(error);}};
-  ipc.on('message',receive);timer=setTimeout(()=>done(Error('Durable buyback seal acknowledgement timed out.')),Math.min(maxWaitMs,remaining));ipc.send({type,digest,record});
+  ipc.on('message',receive);timer=setTimeout(()=>done(Error('Durable buyback seal acknowledgement timed out.')),originalArchive?maxWaitMs:Math.min(maxWaitMs,remaining));ipc.send({type,digest,record});
  });
 }

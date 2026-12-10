@@ -67,6 +67,16 @@ export function guardBuybackBroadcast({store,spec,broadcast}){
  return async wire=>{const state=await store.read(),row=state.v3BuybackOrders?.[spec.orderKey],saved=requireBuybackWire(row,spec);
   assert(saved.wire.equals(Buffer.from(wire)),'The actual journal must contain this exact wire before physical transport.');return broadcast(wire,row);};
 }
+// Evidence first: a fully signed SQL original must survive even when the
+// unchanged production submitter refuses its next block-height/deadline check.
+export function createBuybackSignedOriginalGate({store,spec,archive,submit}){
+ assert(typeof archive==='function'&&typeof submit==='function');let started=false,acknowledged=false,savedWire=null;
+ const requireArchived=(wire,row)=>{assert(acknowledged&&savedWire,'The exact signed original has no durable archive acknowledgement.');const saved=requireBuybackWire(row,spec);assert(saved.wire.equals(Buffer.from(wire))&&savedWire.equals(Buffer.from(wire)),'Transport differs from the acknowledged original.');};
+ return{requireArchived,async submit(input){assert(!started,'Only one signed original may enter the archive gate.');started=true;
+  const state=await store.read(),row=state.v3BuybackOrders?.[spec.orderKey],saved=requireBuybackWire(row,spec),wire=Buffer.from(input.transaction.serialize());assert(saved.wire.equals(wire),'Actual signed submission differs from its durable SQL original.');savedWire=Buffer.from(wire);
+  await archive({wire:Buffer.from(wire),row:structuredClone(row)});acknowledged=true;assert(savedWire.equals(Buffer.from(input.transaction.serialize())),'Signed original changed during archival.');requireArchived(wire,row);return submit(input);
+ }};
+}
 export function actualBuybackCrashEstablished(report,proof){
  const event=report.acceptedSendBoundary,observed=report.crash?.messages?.find(row=>row.type==='submitted-before-worker-confirmation');
  return Boolean(event&&observed&&report.crash.killedChild===true&&report.crash.signal==='SIGKILL'&&event.pid===report.crash.killedPid
