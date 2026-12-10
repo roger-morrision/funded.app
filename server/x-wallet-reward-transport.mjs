@@ -1,0 +1,156 @@
+import assert from 'node:assert/strict';
+import {createHash,randomUUID} from 'node:crypto';
+import {PublicKey,Transaction,VersionedTransaction} from '@solana/web3.js';
+import bs58 from 'bs58';
+import {verifyWalletPaidClaim,prepareWalletPaidClaim} from './wallet-paid-claim.mjs';
+import {signTransaction} from './transaction-signing.mjs';
+import {expiryObjectHash} from './reward-expiry-attempt.mjs';
+import {xWalletContext,inspectXWalletStage,requireXWalletOriginal,verifyXWalletReceipt,X_WALLET_MAX_PRIORITY} from './x-wallet-reward-proof.mjs';
+import {SOLANA_GENESIS} from '../solana-network.js';
+
+const digest=b=>createHash('sha256').update(b).digest('hex');
+const pending=(attempt,message='The existing X original needs finalized reconciliation; no replacement is authorized.')=>Object.assign(Error(message),{
+ code:'X_WALLET_ORIGINAL_PENDING',data:{status:'verification-pending',code:'X_WALLET_ORIGINAL_PENDING',signature:attempt?.signature||null,
+  walletSignatureRetained:Boolean(attempt?.walletSignedTransaction),authoritySigningStarted:Boolean(attempt?.signingToken),retryable:true,originalOnly:true}});
+const approval=data=>Object.assign(Error('Approve this exact X claim phase in your receiving wallet.'),{code:'X_WALLET_APPROVAL_REQUIRED',data});
+const safe=n=>Number.isSafeInteger(n)&&n>=0;
+const requestFor=row=>({...structuredClone(row.request),status:'awaiting-wallet-signature'});
+
+// This transport is constructed by the X route/chain only. It never creates a
+// recipient signature, replaces an original, or changes a shared payout schema.
+export function createXWalletPhaseTransport({connection,storage,policy,context,authority,assertCurrent,requestApproval,now=Date.now}){
+ assert(context.cluster==='devnet'&&context.genesisHash===SOLANA_GENESIS.devnet&&/^[a-f0-9]{64}$/.test(context.hash)&&String(authority?.publicKey)===context.authority);
+ assert(new Set([context.wallet,context.authority,context.programId]).size===3&&[context.wallet,context.authority].every(k=>PublicKey.isOnCurve(new PublicKey(k).toBytes())));
+ assert(typeof assertCurrent==='function'&&typeof requestApproval==='function'&&['readStage','changeStage','assertContext'].every(k=>typeof storage?.[k]==='function'));
+ assert(['validateContext','inspectStage','requireOriginal','verifyReceipt'].every(k=>typeof policy?.[k]==='function')&&Array.isArray(policy.phases)&&policy.phases.length<=4&&policy.phases.length>0
+  &&new Set(policy.phases).size===policy.phases.length&&policy.phases.every(p=>['vault','reserve','cycle','payout','automation','funding'].includes(p)));
+ policy.validateContext();
+ let running=false;
+ const read=async phase=>structuredClone(await storage.readStage(phase));
+ const change=(phase,mutate)=>storage.changeStage(phase,mutate);
+ async function feeSummary(){
+  const fees=new Map();let unresolved=false;
+  const add=p=>{assert(typeof p?.signature==='string'&&p.signature&&p.feePayer===context.wallet&&/^(0|[1-9]\d*)$/.test(String(p.feeLamports)));const old=fees.get(p.signature);assert(!old||old===String(p.feeLamports),'Conflicting X original fee.');fees.set(p.signature,String(p.feeLamports));};
+  const outer=policy.readOuterUserFees?await policy.readOuterUserFees():null;
+  if(!outer)for(const p of policy.priorWalletFeeProofs||[])add(p);
+  if(outer){assert(Array.isArray(outer.proofs)&&typeof outer.complete==='boolean');for(const p of outer.proofs)add(p);unresolved=outer.unresolvedOriginal;}
+  for(const phase of policy.phases){const a=await read(phase);if(!a)continue;
+   if(a.proof&&['verified','finalized-failed'].includes(a.state)){
+    const original=policy.requireOriginal(a),p=a.proof;assert(a.proofHash===expiryObjectHash(p)&&p.contextHash===context.hash&&p.phase===phase&&p.signature===original.signature&&p.finalized&&p.balanceDeltaVerified&&p.feePayer===context.wallet);add(p);
+   }else if(a.signingToken||a.transactionBase64)unresolved=true;
+  }
+  const complete=outer?outer.complete&&policy.priorWalletFeeCoverage!=='incomplete':policy.priorWalletFeeCoverage==='complete';
+  return{knownUserNetworkFeesLamports:String([...fees.values()].reduce((n,v)=>n+BigInt(v),0n)),userFeeCoverage:complete?'complete-retained-originals':'partial-lower-bound',feeSummaryScope:outer?'captured-outer-claim':'current-phase-context',outerClaimFeeScopeHash:outer?.scopeHash||null,outerClaimGrossRewardLamports:outer?.grossRewardLamports||null,unresolvedOriginal:unresolved,blockingOriginalStatus:outer?.blockingOriginals?.some(p=>p.status==='finalized-failed')?'finalized-failed':null};
+ }
+ async function approvalRequest(saved){
+  const request=requestFor(saved),summary=await feeSummary(),gross=summary.outerClaimGrossRewardLamports??policy.approvalDetails?.grossRewardLamports??policy.approvalDetails?.plannedRewardLamports;
+  assert(/^(0|[1-9]\d*)$/.test(String(gross)));const known=BigInt(summary.knownUserNetworkFeesLamports),quote=BigInt(request.quotedNetworkFeeLamports),maximum=BigInt(request.maximumNetworkFeeLamports),complete=summary.userFeeCoverage==='complete-retained-originals';
+  return{...request,...summary,wholeClaimNetLamports:null,remainingPhaseFeeCoverage:'unmeasured-until-required-phases-finish',estimatedNetAfterQuotedPhaseLamports:complete?String(BigInt(gross)-known-quote):null,
+   netAfterMaximumPhaseFeeLamports:complete?String(BigInt(gross)-known-maximum):null,quotedCostMeetsOrExceedsGross:known+quote>=BigInt(gross),maximumCostMeetsOrExceedsGross:known+maximum>=BigInt(gross)};
+ }
+ async function retainFeeSummary(error){try{error.data={...(error.data||{}),...await feeSummary()};}catch{error.data={...(error.data||{}),feeSummaryUnavailable:true};}return error;}
+ const fresh=started=>assert(now()-started>=0&&now()-started<=30000,'X claim public facts expired before signing or transport.');
+ async function quoteRent(stage){
+  const sizes=stage.rentSizes||[stage.rentSize];assert(Array.isArray(sizes)&&sizes.length>0&&sizes.length<=16&&sizes.every(n=>Number.isSafeInteger(n)&&n>0&&n<=10000));
+  const items=await Promise.all(sizes.map(async size=>({size,lamports:await connection.getMinimumBalanceForRentExemption(size,'confirmed')})));
+  assert(items.every(i=>safe(i.lamports)&&i.lamports>0));const total=items.reduce((n,i)=>n+i.lamports,0);assert(safe(total)&&total>0);return{total,items};
+ }
+ async function current(){policy.validateContext();await assertCurrent();await storage.assertContext();if(policy.readOuterUserFees){const outer=await policy.readOuterUserFees();const foreign=outer.blockingOriginals?.find(p=>p.contextHash!==context.hash);if(foreign)throw pending({signature:foreign.signature},foreign.status==='finalized-failed'?'A finalized-failed original in this outer X claim remains original-only; no fresh signature is authorized.':'An original in this outer X claim is unresolved; no fresh signature is authorized.');}}
+ async function reconcile(phase){
+  const saved=await read(phase);if(!saved)return null;
+  if(!saved.transactionBase64){if(saved.state==='signing')throw pending(saved);return null;}
+  const original=policy.requireOriginal(saved);assert(original.transaction.verifySignatures()&&original.transaction.signatures.length===2
+   &&String(original.transaction.signatures[0].publicKey)===context.wallet&&String(original.transaction.signatures[1].publicKey)===context.authority);
+  const proof=await policy.verifyReceipt(saved);if(!proof)throw pending(saved);
+  assert(proof.contextHash===context.hash&&proof.phase===phase&&proof.signature===original.signature&&proof.finalized===true&&proof.balanceDeltaVerified===true
+   &&proof.feePayer===context.wallet&&String(proof.feeLamports)===String(saved.feeLamports)&&typeof proof.failed==='boolean');
+  await change(phase,(_all,active)=>{assert(active?.transactionBase64===saved.transactionBase64&&active.contextHash===context.hash);active.state=proof.failed?'finalized-failed':'verified';active.proof=structuredClone(proof);active.proofHash=expiryObjectHash(proof);});
+  if(proof.failed)throw pending({...saved,signature:proof.signature},'This exact X original finalized with an on-chain failure. Its receipt and fee are retained; no replacement is authorized.');
+  return proof;
+ }
+ async function reconcileAll(){try{const proofs=[];for(const phase of policy.phases){const proof=await reconcile(phase);if(proof)proofs.push(proof);}return proofs;}catch(error){throw await retainFeeSummary(error);}}
+ async function createDraft(stage){
+  const started=now();await current();assert(await connection.getGenesisHash()===context.genesisHash);
+  const [latest,slot,rents]=await Promise.all([connection.getLatestBlockhash('confirmed'),connection.getSlot('confirmed'),quoteRent(stage)]),rent=rents.total;
+  assert(Number.isSafeInteger(slot)&&slot>0&&safe(rent)&&rent>0&&Number.isSafeInteger(latest?.lastValidBlockHeight)&&latest.lastValidBlockHeight>0);
+  const transaction=prepareWalletPaidClaim({instructions:stage.expected.instructions,wallet:context.wallet,blockhash:latest.blockhash}),tx=Transaction.from(Buffer.from(transaction,'base64'));
+  const [fee,balance,minimum,operator]=await Promise.all([connection.getFeeForMessage(tx.compileMessage(),'confirmed'),connection.getBalance(new PublicKey(context.wallet),{commitment:'confirmed',minContextSlot:slot}),connection.getMinimumBalanceForRentExemption(0,'confirmed'),connection.getBalance(authority.publicKey,{commitment:'confirmed',minContextSlot:slot})]);
+  assert(safe(fee?.value)&&fee.value===10000&&fee.context?.slot>=slot&&safe(balance)&&safe(minimum)&&safe(operator)&&BigInt(balance)>=BigInt(fee.value)+BigInt(minimum)
+   &&BigInt(operator)>=3000000000n+BigInt(rent),'Current X network fee, wallet funds or protected authority rent reserve is unavailable.');fresh(started);
+  const walletApprovalId=expiryObjectHash({contextHash:context.hash,phase:stage.phase,transaction,feeLamports:fee.value,rentLamports:rent});
+  const details=structuredClone(policy.approvalDetails||{});
+  const request={...details,mode:'x-recipient-wallet-v1',walletApprovalId,phase:stage.phase,recipient:context.wallet,wallet:context.wallet,feePayer:context.wallet,
+   transaction,
+   quotedNetworkFeeLamports:String(fee.value),maximumNetworkFeeLamports:String(10000+X_WALLET_MAX_PRIORITY),maximumPriorityFeeLamports:String(X_WALLET_MAX_PRIORITY),
+   maximumWalletDebitLamports:String(10000+X_WALLET_MAX_PRIORITY),authorityAccountRentLamports:String(rent),authorityAccountRentItems:rents.items,principalPayer:details.principalPayer||'reward-vault',accountRentPayer:context.authority,
+   message:`Your receiving wallet pays this ${stage.phase} transaction's network fee. Account rent is paid by the app authority; the gross reward is unchanged.`};
+  const draft={version:1,schema:'x-recipient-wallet-original-v1',phase:stage.phase,contextHash:context.hash,state:'awaiting-wallet',request,
+   walletApprovalId,blockhash:latest.blockhash,lastValidBlockHeight:latest.lastValidBlockHeight,rentLamports:rent,createdAt:new Date(now()).toISOString()};
+  return change(stage.phase,(all,existing)=>{if(existing){assert(existing.contextHash===context.hash);return structuredClone(existing);}all[stage.phase]=draft;return structuredClone(draft);});
+ }
+ async function send(transaction){
+  if(running)throw pending(null,'Another X original is already being processed.');running=true;
+  try{
+   const stage=policy.inspectStage(transaction);assert(policy.phases.includes(stage.phase));await reconcileAll();
+   let saved=await read(stage.phase);
+   if(saved?.transactionBase64){const proof=await reconcile(stage.phase);return proof.signature;}
+   if(saved?.state==='signing')throw pending(saved);
+   saved||=await createDraft(stage);
+   let signed;
+   if(saved.walletSignedTransaction)signed=saved.walletSignedTransaction;
+   else{
+    const request=await approvalRequest(saved),input=await requestApproval(request);if(!input)throw approval(request);
+    assert(input.walletApprovalId===saved.walletApprovalId,'The wallet approval belongs to another X phase.');
+    signed=input.walletSignedTransaction;
+   }
+   const walletTx=verifyWalletPaidClaim({signedTransaction:signed,instructions:stage.expected.instructions,wallet:context.wallet,authority:context.authority});
+   assert(walletTx.signatures.length===2&&String(walletTx.signatures[0].publicKey)===context.wallet&&String(walletTx.signatures[1].publicKey)===context.authority);
+   await change(stage.phase,(_all,active)=>{assert(active?.walletApprovalId===saved.walletApprovalId&&!active.signingToken&&!active.transactionBase64);
+    if(active.walletSignedTransaction)assert(active.walletSignedTransaction===signed,'An X wallet-signed original cannot be replaced.');active.walletSignedTransaction=signed;active.state='wallet-approved';});
+   const started=now();await current();assert(await connection.getGenesisHash()===context.genesisHash);const slot=await connection.getSlot('confirmed');assert(Number.isSafeInteger(slot)&&slot>0);
+   const [valid,height,fee,walletBalance,minimum,operatorBalance,rent]=await Promise.all([
+    connection.isBlockhashValid(walletTx.recentBlockhash,{commitment:'confirmed',minContextSlot:slot}),connection.getBlockHeight('confirmed'),
+    connection.getFeeForMessage(walletTx.compileMessage(),'confirmed'),connection.getBalance(new PublicKey(context.wallet),{commitment:'confirmed',minContextSlot:slot}),
+    connection.getMinimumBalanceForRentExemption(0,'confirmed'),connection.getBalance(authority.publicKey,{commitment:'confirmed',minContextSlot:slot}),quoteRent(stage)]);
+   const rentLamports=rent.total;
+   assert(valid?.value===true&&valid.context?.slot>=slot&&safe(height)&&safe(fee?.value)&&fee.value>=10000&&fee.value<=Number(saved.request.maximumNetworkFeeLamports)
+    &&fee.context?.slot>=slot&&safe(walletBalance)&&safe(minimum)&&BigInt(walletBalance)>=BigInt(fee.value)+BigInt(minimum)
+    &&safe(operatorBalance)&&rentLamports<=saved.rentLamports&&BigInt(operatorBalance)>=3000000000n+BigInt(rentLamports),'The exact wallet-approved X fee, lifetime, funds or authority rent reserve is unavailable.');
+   const lastValidBlockHeight=walletTx.recentBlockhash===saved.blockhash?saved.lastValidBlockHeight:height+151;
+   assert(lastValidBlockHeight>height,'The original X wallet blockhash expired.');
+   const versioned=VersionedTransaction.deserialize(walletTx.serialize({requireAllSignatures:false})),simulation=await connection.simulateTransaction(versioned,{commitment:'confirmed',minContextSlot:slot,sigVerify:false,replaceRecentBlockhash:false});
+   assert(simulation?.context?.slot>=slot&&simulation.value?.err===null,'Exact X wallet-approved transaction simulation failed.');
+   await current();fresh(started);
+   const signingToken=randomUUID();await change(stage.phase,(_all,active)=>{assert(active?.state==='wallet-approved'&&active.walletSignedTransaction===signed&&!active.signingToken&&!active.transactionBase64);active.state='signing';active.signingToken=signingToken;});
+   await current();fresh(started);await signTransaction(walletTx,[authority],{mode:'partial'});
+   // Archive before any awaited post-sign check, even if the work window ended.
+   const bytes=walletTx.serialize({requireAllSignatures:false,verifySignatures:false}),attempt={...saved,state:'signed-unverified',signingToken,walletSignedTransaction:signed,transactionBase64:bytes.toString('base64'),signature:bs58.encode(walletTx.signature),
+    messageHash:digest(walletTx.serializeMessage()),blockhash:walletTx.recentBlockhash,lastValidBlockHeight,feeLamports:fee.value,rentLamports,observationSlot:slot};
+   await change(stage.phase,(all,active)=>{assert(active?.signingToken===signingToken&&active.state==='signing'&&!active.transactionBase64);all[stage.phase]=attempt;});
+   policy.requireOriginal(attempt);
+   await change(stage.phase,(_all,active)=>{assert(active?.transactionBase64===attempt.transactionBase64&&active.state==='signed-unverified');active.state='signed';});
+   await current();const finalValidity=await connection.isBlockhashValid(attempt.blockhash,{commitment:'confirmed',minContextSlot:slot});
+   assert(finalValidity?.value===true&&finalValidity.context?.slot>=slot);fresh(started);
+   await change(stage.phase,(_all,active)=>{assert(active?.transactionBase64===attempt.transactionBase64&&!active.transportIntent);active.transportIntent=true;});fresh(started);
+   try{const signature=await connection.sendRawTransaction(bytes,{skipPreflight:false,preflightCommitment:'confirmed',maxRetries:0});assert(signature===attempt.signature);}catch{/* Unknown outcome retains the same original. */}
+   const proof=await reconcile(stage.phase);return proof.signature;
+  }catch(error){throw await retainFeeSummary(error);}finally{running=false;}
+ }
+ return Object.freeze({context,send,reconcile,reconcileAll,feeSummary,async pendingRequest(){for(const phase of policy.phases){const saved=await read(phase);if(saved?.state==='awaiting-wallet')return approvalRequest(saved);}return null;}});
+}
+
+// Fixed funded-X wrapper. Verifier callbacks come from maintained modules and
+// internal factories, never request JSON, environment flags or approval booleans.
+export function createXWalletRewardTransport({connection,store,plan,context,authority,assertCurrent,requestApproval,readOuterUserFees=null,now=Date.now}){
+ const validateContext=()=>assert.deepEqual(xWalletContext(plan,context),context);
+ const row=state=>{const saved=state.schedules?.[plan.id];assert(saved&&xWalletContext(saved,context).hash===context.hash,'X source or receiving wallet changed.');return saved;};
+ const storage={assertContext:async()=>{row(await store.read());},readStage:async phase=>row(await store.read()).xWalletAttempts?.[phase],
+  changeStage:(phase,mutate)=>store.transaction(state=>{const saved=row(state);saved.xWalletAttempts||={};return mutate(saved.xWalletAttempts,saved.xWalletAttempts[phase]);})};
+ const policy={validateContext,phases:['vault','reserve','cycle','payout'],
+  readOuterUserFees,
+  priorWalletFeeProofs:plan.xClaim.fundingFeeProofs??plan.xClaim.knownFundingFeeProofs??[],priorWalletFeeCoverage:plan.xClaim.fundingFeeProofs===undefined?'incomplete':'complete',
+  inspectStage:transaction=>inspectXWalletStage(transaction,{plan,context}),requireOriginal:attempt=>requireXWalletOriginal(attempt,{plan,context}),
+  verifyReceipt:attempt=>verifyXWalletReceipt({connection,plan,context,attempt}),
+  approvalDetails:{mint:plan.mint,amountLamports:plan.manifest.totalAmount,grossRewardLamports:plan.manifest.totalAmount,principalPayer:'reward-vault'}};
+ return createXWalletPhaseTransport({connection,storage,policy,context,authority,assertCurrent,requestApproval,now});
+}

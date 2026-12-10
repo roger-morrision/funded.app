@@ -1,0 +1,77 @@
+import assert from 'node:assert/strict';
+import {allocationAuditHash} from './allocation-audit-hash.mjs';
+import {expiryObjectHash} from './reward-expiry-attempt.mjs';
+import {assertXPrefundingContext,requireXPrefundingOriginal} from './x-wallet-prefund-proof.mjs';
+const pick=(value,names)=>Object.fromEntries(names.map(name=>[name,value?.[name]]));
+// Internal read-only closure. Neither HTTP JSON nor an environment flag can
+// replace the captured outer claim, or turn unverified history into spent fees.
+export async function createXClaimOuterFeeReader({store,mint,userId,wallet,sources,programId,authority,approvedHash}){
+ assert(Array.isArray(sources)&&sources.length>0&&new Set(sources).size===sources.length);
+ const selected=[...sources].sort(),set=new Set(selected),identity=state=>{
+  const launch=state.launches?.[mint];assert(launch?.mint===mint&&launch.cluster==='devnet'&&launch.onchainVerified===true&&String(launch.xUserId)===String(userId)
+   &&launch.pumpFeeRoute?.programId===programId&&launch.pumpFeeRoute.initialAuthority===authority);
+  return allocationAuditHash({mint,userId:String(userId),wallet,sources:selected,launch:pick(launch,['mint','cluster','genesisHash','onchainVerified','xUserId','creatorWallet','pumpFeeRoute','feeDistribution']),
+   records:selected.map(source=>{const c=state.collections?.[source],s=state.v3Settlements?.[source];assert(c?.mint===mint&&c.signature===source&&c.cluster==='devnet'&&c.onchainVerified&&s?.mint===mint&&s.status==='finalized'&&String(s.allocationPlan?.creatorDirected?.xUserId)===String(userId));
+    return{source,collection:pick(c,['signature','mint','cluster','genesisHash','scope','status','onchainVerified','attribution','programId','claimId','collectedLamports','router']),settlement:pick(s,['mint','cluster','genesisHash','status','collectionSignature','settlementSignature','allocationPlan'])};})});
+ },captured=identity(await store.read());
+ const read=async()=>{
+  const state=await store.read();assert(identity(state)===captured,'The captured outer X claim source set changed.');
+  const fees=new Map(),contexts=new Set(),pending=new Map(),failedOriginals=[];let complete=true;
+  const add=p=>{assert(p.feePayer===wallet&&typeof p.signature==='string'&&/^(0|[1-9]\d*)$/.test(String(p.feeLamports)));const tuple={signature:p.signature,feePayer:wallet,feeLamports:String(p.feeLamports)},prior=fees.get(tuple.signature);assert(!prior||allocationAuditHash(prior)===allocationAuditHash(tuple),'Conflicting outer X fee original.');fees.set(tuple.signature,tuple);};
+  for(const source of selected){const row=state.v3CreatorRewardFunding?.[source];if(!row)continue;
+   const envelope=row.xWalletPreFunding;
+   if(!envelope){complete=false;continue;} // Legacy/unknown fee assertions are not native-original evidence.
+   const context=assertXPrefundingContext(envelope.context),i=context.intent;
+   assert(context.wallet===wallet&&context.authority===authority&&context.programId===programId&&context.programDataSha256===approvedHash&&i.mint===mint,'The outer X fee original belongs to another identity.');
+   assert(i.sources.some(s=>s.source===source),'The X fee original does not contain its selected source.');const contained=i.sources.every(s=>set.has(s.source));if(!contained)complete=false;
+   for(const member of i.sources){if(!set.has(member.source))continue;const s=state.v3Settlements?.[member.source];assert(s?.settlementSignature===member.settlementSignature&&allocationAuditHash(s.allocationPlan)===member.allocationHash&&String(s.allocationPlan.creatorDirected.xLamports)===member.amount,'The outer X fee source original changed.');
+    const sibling=state.v3CreatorRewardFunding?.[member.source]?.xWalletPreFunding;assert(sibling&&allocationAuditHash(sibling)===allocationAuditHash(envelope),'A shared X fee original has inconsistent member records.');}
+   if(row.xWalletFeeProofs!==undefined){assert(allocationAuditHash(row.xWalletFeeProofs)===row.xWalletFeeProofsHash,'The stored X fee tuple hash changed.');
+    for(const tuple of row.xWalletFeeProofs){const a=envelope.attempts?.[tuple.phase];assert(a?.proof&&a.proof.signature===tuple.signature&&a.proof.feePayer===tuple.feePayer&&String(a.proof.feeLamports)===String(tuple.feeLamports),'The stored X fee tuple differs from its native original.');}}
+   if(contexts.has(context.hash))continue;contexts.add(context.hash);
+   for(const [phase,a]of Object.entries(envelope.attempts||{})){
+    if(!a.transactionBase64){if(a.signingToken){complete=false;pending.set(a.signature||'context:'+context.hash,context.hash);}continue;}
+    const original=requireXPrefundingOriginal(a,{context}),p=a.proof;
+    if(!p||!['verified','finalized-failed'].includes(a.state)){complete=false;pending.set(original.signature,context.hash);continue;}
+    assert(a.proofHash===expiryObjectHash(p)&&p.contextHash===context.hash&&p.phase===phase&&p.signature===original.signature&&p.finalized===true&&p.balanceDeltaVerified===true&&typeof p.failed==='boolean'&&p.feePayer===wallet&&String(p.feeLamports)===String(a.feeLamports),'The retained outer X native fee proof differs.');if(contained)add(p);if(p.failed)failedOriginals.push({signature:p.signature,contextHash:context.hash,status:'finalized-failed'});
+   }
+  }
+  const proofs=[...fees.values()].sort((a,b)=>a.signature.localeCompare(b.signature));
+  const pendingOriginals=[...pending].map(([key,contextHash])=>({signature:key.startsWith('context:')?null:key,contextHash,status:'unknown'}));
+  return{scopeHash:captured,proofs,grossRewardLamports:String(selected.reduce((n,key)=>n+BigInt(state.v3Settlements[key].allocationPlan.creatorDirected.xLamports),0n)),knownUserNetworkFeesLamports:String(proofs.reduce((n,p)=>n+BigInt(p.feeLamports),0n)),complete,unresolvedOriginal:pending.size>0,pendingSignatures:[...pending.keys()].filter(s=>!s.startsWith('context:')).sort(),pendingOriginals,blockingOriginals:[...pendingOriginals,...failedOriginals]};
+ };read.assertState=state=>assert(identity(state)===captured,'The captured outer X claim changed before its durable signing reservation.');return Object.freeze(read);
+}
+export function xClaimSourceHash(state,{mint,userId,wallet,sources}){
+ assert(Array.isArray(sources)&&sources.length>0&&new Set(sources).size===sources.length);
+ const launch=state.launches?.[mint];assert(launch?.mint===mint&&String(launch.xUserId)===String(userId));
+ const rows=sources.map(source=>{
+  const c=state.collections?.[source],s=state.v3Settlements?.[source],f=state.v3CreatorRewardFunding?.[source],x=state.v3XClaims?.[source];
+  assert(c&&s&&f&&x,'Complete X source bindings are required.');
+  return{source,
+   collection:pick(c,['signature','mint','cluster','genesisHash','scope','status','onchainVerified','attribution','programId','claimId','collectedLamports','router']),
+   settlement:pick(s,['mint','cluster','genesisHash','status','collectionSignature','settlementSignature','allocationPlan']),
+   funding:pick(f,['mint','cluster','genesisHash','status','programId','signature','recipient','amount','balanceDeltaVerified','batch','residualPlanHash','holderAmount','feePayer','feeLamports','xWalletFeeProofs','xWalletFeeProofsHash']),
+   claim:pick(x,['collectionSignature','sourceCollectionSignature','residualPlanHash','mint','xUserId','wallet','amountLamports','fundingSignature','batchId'])};
+ });
+ return allocationAuditHash({version:1,mint,userId:String(userId),wallet,sources,launch:pick(launch,['mint','cluster','genesisHash','onchainVerified','xUserId','creatorWallet','pumpFeeRoute','feeDistribution']),rows});
+}
+export function xClaimFundingFees(state,{sources,wallet}){
+ const known=new Map(),historicalOther=new Map();let complete=true;
+ const add=proof=>{
+  assert(typeof proof?.signature==='string'&&proof.signature.length>0&&typeof proof.feePayer==='string'&&/^[0-9]+$/.test(String(proof.feeLamports)));
+  const value={phase:proof.phase||'funding',signature:proof.signature,feePayer:proof.feePayer,feeLamports:String(proof.feeLamports),...(proof.authorityAccountRentLamports!==undefined?{authorityAccountRentLamports:String(proof.authorityAccountRentLamports)}:{})};
+  const map=value.feePayer===wallet?known:historicalOther,prior=map.get(value.signature);
+  if(prior)assert(allocationAuditHash(prior)===allocationAuditHash(value),'Conflicting original X fee proof.');map.set(value.signature,value);
+ };
+ for(const source of sources){
+  const funding=state.v3CreatorRewardFunding?.[source];assert(funding?.status==='finalized');
+  if(funding.xWalletFeeProofs!==undefined){
+   const proofs=funding.xWalletFeeProofs;assert(Array.isArray(proofs)&&allocationAuditHash(proofs)===funding.xWalletFeeProofsHash,'Immutable X funding fee proof hash differs.');
+   assert(proofs.some(p=>p.signature===funding.signature),'Original funding fee is missing.');proofs.forEach(add);
+  }else if(typeof funding.feePayer==='string'&&/^[0-9]+$/.test(String(funding.feeLamports))){add({phase:'funding',signature:funding.signature,feePayer:funding.feePayer,feeLamports:funding.feeLamports});complete=false;}
+  else complete=false;
+ }
+ const sorted=map=>[...map.values()].sort((a,b)=>a.signature<b.signature?-1:a.signature>b.signature?1:0);
+ return{fundingFeeProofs:complete?sorted(known):undefined,knownFundingFeeProofs:sorted(known),historicalOtherFeeProofs:sorted(historicalOther),
+  fundingFeeCoverage:complete?'complete-retained-originals':'incomplete-historical-funding'};
+}

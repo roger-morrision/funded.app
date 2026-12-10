@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-10T12:00:33.150Z",
+  "scope": "Reviewed integrated source and offline verification; deployment and live wallet acceptance are separate",
+  "integrationBase": "26c67ff3cc383deffde053cdfb51bc96eae015e6",
+  "sourcePackages": {
+    "walletV3": "ee68f6b8b6229cbe4bc27c497827c62f796f77f19e582abf07a78f1069f7a562",
+    "extractionV4": "fb9ea8eb61f211f07f9ac3e902692a5ad86b42df07c5d2f3d8d9c77ec9937759"
+  },
+  "sources": [
+    {
+      "path": "server/x-wallet-reward-proof.mjs",
+      "sha256": "ad72f6507a4bc152e66dca6f2d00c02945d0535f7660a825dda543ecbc38f192"
+    },
+    {
+      "path": "server/x-wallet-reward-transport.mjs",
+      "sha256": "281421f0db5a2e202f8686cb06861d1d374e97ecc98c56164d92e71575d0a8a0"
+    },
+    {
+      "path": "server/x-wallet-claim-source.mjs",
+      "sha256": "6790834d2041b857d3269c3b804d6659430cb626edf17a33bf66729bcb78a833"
+    },
+    {
+      "path": "server/automatic-reward-chain.mjs",
+      "sha256": "cf2870c8f602ca3a817e8eaafa93f3f75942b06fcb030bfd9ffa545b5c911c8e"
+    },
+    {
+      "path": "server/reward-scheduler.mjs",
+      "sha256": "e8ca641a8258f963c4aa3bb95ae8d9bbf49ba988d195ae62e7425c940e6e56ae"
+    },
+    {
+      "path": "server/reward-rent.mjs",
+      "sha256": "c18650a9e92c30441f18493d6972d92785772c47b3fb60de3282c2b61e925ab1"
+    },
+    {
+      "path": "server/routes/v3-x-claims.mjs",
+      "sha256": "b738c815dec87482537f279853b2bcb45e444519c2f9a918037f61687d9df2cd"
+    },
+    {
+      "path": "src/features/shared/wallet-claim.js",
+      "sha256": "c087e844bcd9273858124f0b2a68179c3a7769bf180d53b60b8674887ba8b469"
+    },
+    {
+      "path": "src/features/rewards/claim-x-reward.js",
+      "sha256": "e93988a398848483bf34d902ac63d51b33ca7c2fceda9a9bc5a039b28f8c76d5"
+    },
+    {
+      "path": "src/features/rewards/x-claim-all.js",
+      "sha256": "20cdb401028406a6428f479cda615495ca3a15d335e7605ab2113c89dd5ecbb8"
+    },
+    {
+      "path": "server/x-wallet-prefund-proof.mjs",
+      "sha256": "df319eeb0e6466c7229a6867a057e756f417cf22ee0faeabbe651515f30ed3bf"
+    },
+    {
+      "path": "server/x-wallet-prefund.mjs",
+      "sha256": "28b79a9c051f088d3cc6c02ed69cc9a34580a03e9247d6781778a641c4fddb70"
+    },
+    {
+      "path": "server/routes/v3-routes.mjs",
+      "sha256": "bc98965034e5ccedb83050dab375d54f3c016578f31bdc101e441636f676d808"
+    },
+    {
+      "path": "server/routes/v3-reward-funding.mjs",
+      "sha256": "bd3ad9630132fb50b716012f10b7c135072c99434f78cf89807257f53202641d"
+    },
+    {
+      "path": "server/routes/v3-recipient-batch-claims.mjs",
+      "sha256": "f6d3ca5d2832176fdb0eb276abca96a294f1d84b4fd1665d42037549383592cd"
+    },
+    {
+      "path": "server/x-wallet-public-response.mjs",
+      "sha256": "bad19829cb9150fefc3df058ccc7f5fd8fd08e5e7d741aa922eb770782e889be"
+    },
+    {
+      "path": "server/x-wallet-chain-actions.mjs",
+      "sha256": "424468a99368dc191c18359ba2f0bea98c32a3073b87f5a250b0f40e89401a93"
+    },
+    {
+      "path": "server/direct-reward-scheduler.mjs",
+      "sha256": "669b50fa98c0cefc77b414a10d1b47c7a1a7450caf750f6213b37507fdf12cd2"
+    }
+  ],
+  "behavior": [
+    "New X setup, funding, reserve, cycle and payout transactions require the receiving wallet as network-fee payer; app-funded account rent and principal remain separate.",
+    "Exact source/user/wallet/program context is checked after awaits; complete signed originals persist before transport and uncertain outcomes retain their original identity.",
+    "Cumulative verified wallet fees deduplicate source groups and signatures; incomplete coverage remains a partial lower bound and whole-claim net stays unknown while phases remain.",
+    "Recovered paid originals reach complete client validation; pending responses preserve validated fee metadata through the claim-all summary.",
+    "Public response projection excludes internal fields while retaining the explicit unsigned wallet-approval contract.",
+    "Fresh background X payouts, expiry and cleanup cannot create app-paid signatures; ordinary holder/community/Operations funding remains separate."
+  ],
+  "verification": {
+    "rootSecurity": {
+      "tests": 1287,
+      "passed": 1287,
+      "failed": 0,
+      "skipped": 0,
+      "todo": 0,
+      "required": 1244,
+      "requiredPassed": 1244,
+      "sha256": "c3fc69c8bdbb67aa65117685ea37f7851d55ab0daa0883022b0608efd3dece3e"
+    },
+    "rootFocusedNetworkDenied": 16,
+    "rootSyntaxFiles": 1835,
+    "rootSourceBudgetFiles": 2130,
+    "productionBuildPassed": true,
+    "css": {
+      "files": 138,
+      "important": 537,
+      "hexColors": 2683
+    },
+    "independentWalletV3": {
+      "portable": 85,
+      "nestedDeadline": 1
+    },
+    "independentExtraction": {
+      "passed": 161,
+      "skipped": 0,
+      "temporaryProvenanceCasesIncluded": true
+    },
+    "producerNative": {
+      "passed": 12,
+      "actualPostgresCases": 4,
+      "portableAncestors": 8,
+      "independentlyRerunByRoot": false
+    }
+  },
+  "limitations": [
+    "Synthetic banks and offline signatures are not live wallet or payout acceptance.",
+    "Unsigned legacy X schedules have no admitted migration path; signed or unknown originals remain reconciliation-only.",
+    "Genuine owner X approval, Quick Buy and admin wallet/email OTP journeys remain separate.",
+    "Only four production extraction files were promoted; implementation-hash provenance tests remain temporary artifacts."
+  ],
+  "liveWalletAcceptance": false,
+  "mainnetRuntimeActions": 0
+}

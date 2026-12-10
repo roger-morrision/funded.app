@@ -2069,6 +2069,157 @@
         "real producer pending rows require canonical mint and actual per-array collection identity even for unrelated mints",
         "pending snapshot rejects missing or contradictory per-array signature aliases from a real producer baseline"
       ]
+    },
+    {
+      "path": "tests/x-wallet-background-guards.test.mjs",
+      "requiredTests": [
+        "actual authority-only chain cannot create a new X payout without wallet approval",
+        "background due X schedules cannot create cycles payouts or fresh expiry transactions",
+        "automatic paid receipt cleanup excludes X while retaining ordinary non-X cleanup",
+        "direct X cleanup refuses before network and X expiry without an original never signs",
+        "new X direct schedules freeze explicit wallet fee identity while old schedules cannot be silently converted"
+      ]
+    },
+    {
+      "path": "tests/x-wallet-chain-integration.test.mjs",
+      "requiredTests": [
+        "actual production chain creates missing reserve/cycle and pays X with wallet fees, unchanged gross and exact original restart"
+      ]
+    },
+    {
+      "path": "tests/x-wallet-claim-source.test.mjs",
+      "requiredTests": [
+        "X immutable source hash excludes display progress but rejects changed principal wallet allocation or original source",
+        "shared funding signatures are charged once and absent historical fee data remains explicitly unknown"
+      ]
+    },
+    {
+      "path": "tests/x-wallet-fee-progress.test.mjs",
+      "requiredTests": [
+        "cumulative X quote includes prior actual-user fee tuples and warns at gross without presenting a final net or signing",
+        "an unknown later phase preserves already paid user fees and its exact original across restart without new spending"
+      ]
+    },
+    {
+      "path": "tests/x-wallet-fee-ui.browser.test.mjs",
+      "requiredTests": [
+        "X approval fee quote preserves gross/rent distinction and readable bounded layout at3203909001280"
+      ]
+    },
+    {
+      "path": "tests/x-wallet-full-journey.test.mjs",
+      "requiredTests": [
+        "actual dispatcher completes six explicit wallet-paid X phases for 1 sources with full gross versus fee evidence",
+        "actual dispatcher completes six explicit wallet-paid X phases for 2 sources with full gross versus fee evidence"
+      ]
+    },
+    {
+      "path": "tests/x-wallet-multigroup-fees.test.mjs",
+      "requiredTests": [
+        "outer X fee scope deduplicates a finalized historical group before a new group and survives reordered JSON restart",
+        "outer X fee scope rejects captured user, wallet or source allocation changes and excludes unverifiable or authority-paid history",
+        "a historical group changed during awaited readiness blocks the new group before cosigning and retains its wallet original",
+        "an unknown original in a different historical group keeps its hold and forbids any new group quote or signature",
+        "another receiving wallet or changed captured X owner cannot inherit historical user-fee originals",
+        "a shared historical group crossing the selected source boundary stays an explicit partial lower bound without arbitrary fee allocation",
+        "a genuinely failed historical native receipt retains its paid fee and blocks new spending with accurate finalized-failed classification"
+      ]
+    },
+    {
+      "path": "tests/x-wallet-pending-envelope.test.mjs",
+      "requiredTests": [
+        "unknown pre-funding original retains exact pending identity and known fees through actual single X route",
+        "unknown pre-funding original retains exact public pending identity through actual batch X route",
+        "actual X adapter refuses conflicting supplied mint or receiving wallet without overwriting the identity"
+      ]
+    },
+    {
+      "path": "tests/x-wallet-prefund-flow.test.mjs",
+      "requiredTests": [
+        "three explicit wallet-paid pre-funding phases finish exact funding with immutable fee proofs, then restart signs/sends nothing new",
+        "unknown signed setup remains durable and cannot fall back to app-funded setup or replace the original after restart",
+        "wrong approval or changed frozen allocation reaches no authority signing or transport",
+        "actual file-store restart retains an unknown full setup original and requires no replacement signature or send",
+        "actual PostgreSQL entity projection and reordered JSONB preserve unknown originals in the existing financial bucket",
+        "another persisted context holding the same setup target blocks authority signing before any transport",
+        "a combined X funding original has one fee proof set and distinct exact member amounts through restart",
+        "changed X owner after awaited readiness cannot reach authority cosigning or transport"
+      ]
+    },
+    {
+      "path": "tests/x-wallet-prefund-proof.test.mjs",
+      "requiredTests": [
+        "unfunded context is canonical through JSONB key reordering and never pretends funding is finalized",
+        "automation vault and funding have exact receiving-wallet fee payer and fixed business/rent roles",
+        "changed wallet, extra transfer or mutated funding business instruction cannot become an approval",
+        "actual signed automation/vault/funding originals attribute receiving-wallet fee and authority rent independently",
+        "different rent/fee payer, changed program bytes and mutated original receipt cannot become funding-fee proofs",
+        "a finalized failed original records only its actual wallet fee and cannot claim setup or funding"
+      ]
+    },
+    {
+      "path": "tests/x-wallet-prefund-routes.test.mjs",
+      "requiredTests": [
+        "internal single X funding forwards exact approval and immediately returns wallet-paid setup without app setup fallback",
+        "internal X batch returns each distinct202 phase directly and preserves approval ID without detached actor reuse",
+        "ordinary public batch instance still cannot enter the private X funding route",
+        "fresh automatic X allocation cannot fall back to an authority-paid setup without receiving-wallet approval"
+      ]
+    },
+    {
+      "path": "tests/x-wallet-public-response.test.mjs",
+      "requiredTests": [
+        "public X pending projection preserves the bounded original and fee contract while dropping all nested/internal/provider fields",
+        "public X pending projection rejects identity conflicts and wrong fee/hash/boolean/signature schemas without coerced values",
+        "public X approval projection retains the exact real producer unsigned message and explicit cost fields only",
+        "public X approval projection rejects supplied identity, signed-original bytes and malformed nested fee/rent schemas before wallet presentation"
+      ]
+    },
+    {
+      "path": "tests/x-wallet-reward-native-proof.test.mjs",
+      "requiredTests": [
+        "actual signed original proves gross reward, user fee debit, net user credit and separate authority rent",
+        "wallet fee or authority rent cannot be reassigned or subsidized; receipt and deployed bytes remain exact",
+        "finalized on-chain failure retains exact original status and actual fee without claiming reward payment"
+      ]
+    },
+    {
+      "path": "tests/x-wallet-reward-proof.test.mjs",
+      "requiredTests": [
+        "fixed X stages bind the complete immutable source, wallet and exact ordinary reward ABI",
+        "exact two-signature original accepts existing bounded priority policy and rejects changed source, signer, message and fee payer"
+      ]
+    },
+    {
+      "path": "tests/x-wallet-reward-transport.test.mjs",
+      "requiredTests": [
+        "X transport requests an explicit exact fee-bound wallet approval and signs nothing without it",
+        "full two-signature original is durable before lost ACK and restart cannot sign resend or replace it",
+        "different phase approval or expired blockhash reaches zero authority signatures",
+        "post-sign stale facts preserve the full exact original before refusing physical transport",
+        "failed exact simulation and failed signing-reservation persistence both stop before authority signature",
+        "invalid authority signer output is retained as the exact original bytes before refusal and never transported or replaced"
+      ]
+    },
+    {
+      "path": "tests/x-wallet-route.test.mjs",
+      "requiredTests": [
+        "actual single X route requests each wallet-paid phase and returns genuine gross/fee-aware payout after original-only restart",
+        "unresolved legacy authority-paid X rows remain visible and cannot silently become a fresh wallet-paid attempt"
+      ]
+    },
+    {
+      "path": "tests/x-wallet-ui-approval.test.mjs",
+      "requiredTests": [
+        "X-only wallet wrapper requests each distinct explicit phase and echoes approval ID without replaying signed bodies",
+        "same phase twice wrong receiving wallet or excessive approval count stops before another owner signature",
+        "owner rejection or a lost signed-request response remains pending original verification with no automated retry",
+        "ordinary non-X wallet claims keep the existing one-approval contract",
+        "X claim-all classifies rejected or unknown originals as pending and keeps gross fees and net distinct",
+        "X wallet approval for another receiving session reaches no provider or wallet signature",
+        "a rejected later X approval retains verified spent fees and the pending summary never invents gross or positive net",
+        "pending fee metadata from another wallet or malformed decimals never become spent user fees"
+      ]
     }
   ]
 }

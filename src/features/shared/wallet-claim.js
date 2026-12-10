@@ -1,3 +1,4 @@
+import {assetAmountGroups,lamportsToSol} from './claim-all-loop.js';
 // Claims are paid for by the claimer's wallet. A claim is first sent unsigned; the app answers
 // with the exact transaction(s) to approve. The wallet signs them and the same claim is sent
 // again with the signatures; the app checks the wallet signed exactly what it prepared before
@@ -10,6 +11,24 @@ export const needsWalletSignature=data=>data?.status===WALLET_SIGNATURE_STATUS
 // Wraps an API request: an answer asking for the wallet's approval is signed (by `signOne`)
 // and the same request is repeated once with the signature(s).
 export const walletPaying=(request,signOne)=>async(path,options={})=>{
+  const match=path.match(/^\/api\/tokens\/([^/]+)\/v3-x-claim(?:-batch\/execute|\/[^/]+\/execute)$/),xClaim=Boolean(match);
+  const pollOptions=xClaim?{...options,body:{...(options.body||{})}}:options;
+  if(xClaim)for(const key of ['walletSignedTransaction','walletSignedTransactions','walletApprovalId'])delete pollOptions.body[key];
+  let approvals=0,phased=false,scope=null,lastPhase=-1,ownerAttempted=false,lastKnownFees=null,lastFeeCoverage='partial-lower-bound';
+  const seen=new Set(),counts=new Map(),phases=['automation','vault','funding','reserve','cycle','payout'];
+  const pending=(message,cause,code='X_WALLET_CLAIM_PENDING')=>Object.assign(new Error(message+(lastKnownFees===null?'':` Known verified receiving-wallet network fees${lastFeeCoverage==='partial-lower-bound'?' (partial lower bound)':''}: ${lamportsToSol(lastKnownFees)} SOL. The remaining cost and payment outcome need verification.`),{cause}),{code,originalOnly:true,knownUserNetworkFeesLamports:lastKnownFees,userFeeCoverage:lastFeeCoverage});
+  const validatePhase=data=>{
+    const number=value=>typeof value==='string'&&/^(0|[1-9]\d*)$/.test(value)?BigInt(value):null;
+    const quoted=number(data.quotedNetworkFeeLamports),maximum=number(data.maximumNetworkFeeLamports),priority=number(data.maximumPriorityFeeLamports),rent=number(data.authorityAccountRentLamports),order=phases.indexOf(data.phase);
+    if(!xClaim||data.mode!=='x-recipient-wallet-v1'||!/^[a-f0-9]{64}$/.test(data.walletApprovalId)||data.mint!==decodeURIComponent(match[1])
+      ||typeof data.wallet!=='string'||!data.wallet||data.recipient!==data.wallet||data.feePayer!==data.wallet||typeof data.accountRentPayer!=='string'||data.accountRentPayer===data.wallet
+      ||quoted===null||maximum===null||priority===null||rent===null||quoted<10000n||quoted>maximum||maximum>5010000n||priority>5000000n||number(data.maximumWalletDebitLamports)!==maximum
+      ||order<0||order<lastPhase||seen.has(data.walletApprovalId)||approvals>=8||(counts.get(data.phase)||0)>=(data.phase==='funding'?3:1)
+      ||scope&&(scope.wallet!==data.wallet||scope.mint!==data.mint))
+      throw pending('This X approval changed or already has an original. Check the existing claim before approving again.');
+    if(number(data.knownUserNetworkFeesLamports)!==null){lastKnownFees=data.knownUserNetworkFeesLamports;lastFeeCoverage=data.feeSummaryScope==='captured-outer-claim'&&/^[a-f0-9]{64}$/.test(data.outerClaimFeeScopeHash||'')&&data.userFeeCoverage==='complete-retained-originals'?'complete-retained-originals':'partial-lower-bound';}
+    phased=true;scope||={wallet:data.wallet,mint:data.mint};lastPhase=order;counts.set(data.phase,(counts.get(data.phase)||0)+1);seen.add(data.walletApprovalId);
+  };
   const waitForJob=async initialOptions=>{
     options.signal?.throwIfAborted();
     const controller=new AbortController(),cancel=()=>controller.abort(options.signal.reason);
@@ -26,21 +45,58 @@ export const walletPaying=(request,signOne)=>async(path,options={})=>{
       while(result?.data?.status==='verifying'&&result.data.retryable===true){
         await Promise.race([new Promise(resolve=>setTimeout(resolve,1000)),stopped]);
         // Poll the existing job without sending a signed approval a second time.
-        result=await send(options);
+        result=await send(pollOptions);
       }
       return result;
     }finally{
       clearTimeout(timer);options.signal?.removeEventListener('abort',cancel);controller.signal.removeEventListener('abort',stop);
     }
   };
-  const result=await waitForJob(options);
-  if(!needsWalletSignature(result?.data))return result;
-  const signed=await signOne(result.data);
-  return waitForJob({...options,body:{...(options.body||{}),...signed}});
+  try{
+    let result=await waitForJob(options);
+    while(needsWalletSignature(result?.data)){
+      const data=result.data,isPhase=data.mode==='x-recipient-wallet-v1';
+      if(isPhase)validatePhase(data);
+      else if(phased)throw pending('The X approval protocol changed. Check the existing original claim before continuing.');
+      else if(approvals)return result;
+      let signed;ownerAttempted=true;
+      try{signed=await signOne(data);}catch(error){if(xClaim)throw pending('Wallet approval stopped. Earlier X transactions may have finalized; check this same claim and its original receipts before continuing.',error,'X_WALLET_APPROVAL_STOPPED');throw error;}
+      approvals++;
+      result=await waitForJob({...pollOptions,body:{...(pollOptions.body||{}),...signed,...(isPhase?{walletApprovalId:data.walletApprovalId}:{})}});
+      if(!xClaim)return result;
+    }
+    return result;
+  }catch(error){
+    if(xClaim&&ownerAttempted&&!['X_WALLET_CLAIM_PENDING','X_WALLET_APPROVAL_STOPPED'].includes(error.code))
+      throw pending('This X transaction may still finalize. Check the same claim and its original receipts before approving anything else.',error);
+    throw error;
+  }
 };
 
 
 const boundedClaimSymbol=value=>typeof value==='string'&&value.length<=16&&value.trim()&&!/[\x00-\x1f<>]/.test(value)?value.trim():null;
+const xPhaseLabels={automation:'Prepare payout destinations',vault:'Prepare reward vault',funding:'Fund X rewards',reserve:'Prepare reward reserve',cycle:'Prepare X payment',payout:'Receive X reward'};
+function xFeeDetails(data){
+  const integer=v=>typeof v==='string'&&/^(0|[1-9]\d*)$/.test(v),label=xPhaseLabels[data.phase];
+  if(data.mode!=='x-recipient-wallet-v1'||!label||![data.quotedNetworkFeeLamports,data.maximumNetworkFeeLamports,data.maximumPriorityFeeLamports,data.authorityAccountRentLamports].every(integer)
+    ||BigInt(data.quotedNetworkFeeLamports)>BigInt(data.maximumNetworkFeeLamports)||BigInt(data.maximumNetworkFeeLamports)>5010000n||BigInt(data.maximumPriorityFeeLamports)>5000000n)
+    throw Object.assign(new Error('The exact X network-fee quote is unavailable. Check the existing claim before approving.'),{code:'X_WALLET_CLAIM_PENDING'});
+  const gross=integer(data.outerClaimGrossRewardLamports)?data.outerClaimGrossRewardLamports:integer(data.grossRewardLamports)?data.grossRewardLamports:integer(data.plannedRewardLamports)?data.plannedRewardLamports:null,known=integer(data.knownUserNetworkFeesLamports)?data.knownUserNetworkFeesLamports:null;
+  return{label,quote:lamportsToSol(data.quotedNetworkFeeLamports)+' SOL',maximum:lamportsToSol(data.maximumNetworkFeeLamports)+' SOL',rent:lamportsToSol(data.authorityAccountRentLamports)+' SOL',
+    gross:gross===null?null:lamportsToSol(gross)+' SOL',planned:data.fundingVerified===false,known:known===null?null:lamportsToSol(known)+' SOL',
+    fullFeeScope:data.feeSummaryScope==='captured-outer-claim'&&data.userFeeCoverage==='complete-retained-originals',costWarning:gross!==null&&known!==null&&BigInt(known)+BigInt(data.quotedNetworkFeeLamports)>=BigInt(gross)};
+}
+export function renderXWalletFeeApproval(document,data){
+  const details=xFeeDetails(data),bar=document?.querySelector?.('#x-claim-all-bar');if(!bar)return null;
+  let view=document.querySelector('#x-claim-wallet-fee-status');if(!view){view=document.createElement('div');view.id='x-claim-wallet-fee-status';view.className='transaction-progress';view.setAttribute('role','status');view.setAttribute('aria-live','polite');bar.append(view);}
+  view.replaceChildren();const label=document.createElement('strong');label.textContent=details.label;view.append(label);
+  const line=(text,amount,suffix='',gross=false)=>{const span=document.createElement('span'),value=assetAmountGroups(document,[amount]);span.style.color='var(--fv-text)';value.style.color=gross?'var(--reward-accent, var(--calm-headline))':'var(--fv-text)';for(const child of value.children)child.style.color='inherit';if(gross)value.dataset.xWalletGross='';span.append(document.createTextNode(text),value,document.createTextNode(suffix));view.append(span);};
+  if(details.gross)line(details.planned?'Planned gross reward: ':'Reward is gross: ',details.gross,' before your network fees.',true);
+  if(details.known!==null)line(details.fullFeeScope?'Your verified network fees across this claim: ':'Known user-paid fees (partial lower bound): ',details.known);else{const unknown=document.createElement('span');unknown.textContent='Earlier user-paid fees are unavailable; they are not assumed to be zero.';view.append(unknown);}
+  line('Your quoted network fee: ',details.quote);line('Maximum including optional wallet priority: ',details.maximum);line('App-funded account rent: ',details.rent);
+  if(details.costWarning){const warning=document.createElement('strong');warning.textContent='Known fees plus this quoted phase meet or exceed the gross reward, before any remaining fees or optional priority. Review the cost before approving.';view.append(warning);}
+  const pending=document.createElement('span');pending.textContent='Whole-claim net is unknown while required phases remain. Further approvals and fees may be needed; optional priority can increase each fee up to the displayed maximum. Approval requested; payment is not yet verified. Optional receipt-rent cleanup is separate.';view.append(pending);return view;
+}
 function claimTokenSymbol(appState,data){
   if(typeof data.mint!=='string'||!data.mint)return null;
   const supplied=boundedClaimSymbol(data.tokenSymbol);if(supplied)return supplied;
@@ -55,6 +111,11 @@ function claimTokenSymbol(appState,data){
 export function walletClaimSigner(appState,session){
   return async preparedList=>{
     appState.assertWalletSessionCurrent(session);
+    for(const data of preparedList)if(data.mode==='x-recipient-wallet-v1'){
+      if(data.wallet!==session.address||data.recipient!==session.address||data.feePayer!==session.address)throw Object.assign(new Error('The X approval is bound to another receiving wallet.'),{code:'X_WALLET_CLAIM_PENDING'});
+      const fee=xFeeDetails(data);renderXWalletFeeApproval(appState.document||globalThis.document,data);
+      appState.showToast?.(`${fee.label}. Your network-fee quote: ${fee.quote}; maximum with optional wallet priority: ${fee.maximum}. App-funded account rent: ${fee.rent}. Payment remains unverified.`);
+    }
     const provider=session.provider;
     if(typeof provider?.signTransaction!=='function'&&typeof provider?.signAllTransactions!=='function')
       throw new Error('This wallet cannot approve claims. Connect a wallet that can sign transactions.');
@@ -64,9 +125,11 @@ export function walletClaimSigner(appState,session){
       const tokenSymbol=claimTokenSymbol(appState,data);
       return encodedList.map(encoded=>{
         const transaction=Transaction.from(appState.base64ToBytes(encoded));
+        if(data.mode==='x-recipient-wallet-v1'&&String(transaction.feePayer)!==session.address)throw Object.assign(new Error('The exact X transaction has another network-fee payer.'),{code:'X_WALLET_CLAIM_PENDING'});
         transaction.fundedClaimSummary={kind:'claim',...(data.mint?{mint:data.mint}:{}),...(tokenSymbol?{tokenSymbol}:{}),
           ...(encodedList.length===1&&data.amountLamports!==undefined?{amountLamports:String(data.amountLamports)}:{}),
-          ...(data.recipient?{recipient:data.recipient}:{})};
+          ...(data.recipient?{recipient:data.recipient}:{}),...(data.mode==='x-recipient-wallet-v1'?{mode:data.mode,phase:data.phase,walletApprovalId:data.walletApprovalId,
+            quotedNetworkFeeLamports:data.quotedNetworkFeeLamports,maximumNetworkFeeLamports:data.maximumNetworkFeeLamports,authorityAccountRentLamports:data.authorityAccountRentLamports,accountRentPayer:data.accountRentPayer}:{} )};
         return transaction;
       });
     });

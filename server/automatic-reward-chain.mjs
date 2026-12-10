@@ -30,6 +30,8 @@ import {readCommittedRewardContext} from './reward-committed-context.mjs';
 import {executeRewardPayout} from './reward-payout-journal.mjs';
 import {createBitmapBatchSubmitter,submitBitmapLeaf} from './reward-bitmap-journal.mjs';
 import {cycleIntent} from './guardian-cycle-intents.mjs';
+import {createXWalletChainActions,createXWalletCleanupGuard} from './x-wallet-chain-actions.mjs';
+import {xWalletContext} from './x-wallet-reward-proof.mjs';
 export {readProgramDataEvidence};
 
 // Solana may be reset. Keep this value aligned with the current official
@@ -158,11 +160,15 @@ export async function recoverPaymentSignature(connection, payment) {
   } catch { return null; }
 }
 
-export function createAutomaticRewardChain({ connection, programId, authority, expectedProgramDataSha256, expectedVersion = REWARD_PROGRAM_VERSION, cluster = 'devnet', recordIntent = null }) {
+export function createAutomaticRewardChain({ connection, programId, authority, expectedProgramDataSha256, expectedVersion = REWARD_PROGRAM_VERSION, cluster = 'devnet', recordIntent = null, xWalletClaim = null }) {
   requireSolanaCluster(cluster);
   const program = new PublicKey(programId);
   const [legacyRouter] = PublicKey.findProgramAddressSync([ROUTER_SEED], program);
   if (!authority?.publicKey) throw new Error('A reward authority signer is required.');
+  const {xContext,xTransport,send,executeWalletX,expireCycle}=createXWalletChainActions({
+    xWalletClaim,program,authority,expectedProgramDataSha256,cluster,connection,
+    requireReady,ensureCycle,prepareLeaf,finalizedSend,executeRewardExpiry,
+  });
 
   async function readiness() {
     if (!financialProgramAllowed(cluster,program.toBase58(),expectedProgramDataSha256))
@@ -187,11 +193,6 @@ export function createAutomaticRewardChain({ connection, programId, authority, e
     const ready = await readiness();
     if (!ready.constrainedPayouts) throw new Error(`Reward chain unavailable: ${ready.reasons.join(', ')}`);
   }
-  async function send(transaction,options={}) {
-    await requireReady();
-    return finalizedSend(connection,transaction,[authority],{cluster,programId:program.toBase58(),expectedProgramDataSha256,...options});
-  }
-
   async function ensureVault(mint) {
     await requireReady();
     const { vault } = rewardAddresses({ programId: program, authority: authority.publicKey, mint });
@@ -259,6 +260,7 @@ export function createAutomaticRewardChain({ connection, programId, authority, e
     }else if(plan.cycleSignature||Object.keys(plan.payments||{}).length||['distributing','paid','expired'].includes(plan.status)){
       throw new Error('Prior commitment lacks its saved cycle binding; reconcile before initialization.');
     }
+    if(plan.kind==='x'&&(!xContext||xWalletContext(plan,xContext).hash!==xContext.hash))throw Object.assign(Error('New X reward cycles require explicit receiving-wallet fee approval.'),{code:'X_WALLET_APPROVAL_REQUIRED'});
     const vault = await ensureVault(plan.mint);
     const reserve = await ensureReserve(vault, plan.manifest.asset);
     const { cycle } = rewardAddresses({ programId: program, authority: authority.publicKey, mint: plan.mint, cycleId: plan.manifest.cycleId });
@@ -398,6 +400,9 @@ export function createAutomaticRewardChain({ connection, programId, authority, e
   }
 
   async function submitLeaf(plan,leaf,{store,recoveryOnly=false}={}){
+    // Existing authority-paid X originals retain the legacy validator. This
+    // entrypoint can reconcile them, but can never create a new X signature.
+    if(plan.kind==='x')recoveryOnly=true;
     if(plan.receiptMode==='bitmap')return submitBitmapLeaf(submitLeaves,plan,leaf,{store,recoveryOnly});
     if(store)return executeRewardPayout({store,plan,leaf,connection,programId:program,currentAuthority:authority.publicKey,
       cluster,expectedProgramDataSha256,prepareLeaf,send,recoveryOnly,
@@ -480,21 +485,14 @@ export function createAutomaticRewardChain({ connection, programId, authority, e
       grossAmount: gross.toString(), balanceDeltaVerified: true };
   }
 
-  // Release the unpaid part of a reserved cycle that can never be fully paid.
-  // Tokens stay in the vault; the program rejects every later payout of the cycle.
-  async function expireCycle(plan,{store,recoveryOnly=false}={}) {
-    return executeRewardExpiry({store,plan,connection,programId:program,currentAuthority:authority.publicKey,
-      cluster,expectedProgramDataSha256,send,requireReady,recoveryOnly});
-  }
-
   const rawSubmitLeaves = createRewardBatchSubmitter({ cluster, connection, authority, requireReady,
     prepareLeaf:(plan, leaf) => prepareLeaf(plan, leaf, true), inspectLeaf:inspectReadyLeaf, submitLeaf, send });
   const submitLeaves=createBitmapBatchSubmitter({committedContext,rawSubmitLeaves,connection,programId:program,currentAuthority:authority.publicKey,
     cluster,expectedProgramDataSha256});
-  const cleanupReceipts=rewardReceiptCleanup({cluster,connection,program,authority,legacyRouter,parseCycle:parseCycleFields,requireReady,send,
+  const rawCleanupReceipts=rewardReceiptCleanup({cluster,connection,program,authority,legacyRouter,parseCycle:parseCycleFields,requireReady,send,
     verifyArchive:(plan,leaf,signature)=>findRewardPayout(connection,{program,...rewardAddresses({programId:program,authority:authority.publicKey,mint:plan.mint,cycleId:plan.manifest.cycleId,recipient:leaf.recipient}),manifest:plan.manifest,leaf,bitmap:false},signature),
     addresses:(plan,leaf)=>rewardAddresses({programId:program,authority:authority.publicKey,mint:plan.mint,cycleId:plan.manifest.cycleId,recipient:leaf?.recipient})});
-  return { cleanupReceipts,cluster, readiness, ensureVault, ensureCycle, inspectLeaf, submitLeaf, submitLeaves, expireCycle, fundSolVault, fundTokenVault,
+  const cleanupReceipts=createXWalletCleanupGuard(rawCleanupReceipts);  return { cleanupReceipts,cluster, readiness, ensureVault, ensureCycle, inspectLeaf, submitLeaf, submitLeaves, expireCycle, fundSolVault, fundTokenVault, executeWalletX,
     paymentSignature: payment => recoverPaymentSignature(connection, payment),
     cycleExpiryGraceSeconds: rewardCycleExpiryGraceSeconds(cluster) };
 }

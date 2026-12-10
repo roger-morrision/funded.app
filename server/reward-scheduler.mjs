@@ -16,6 +16,7 @@ import { plannedRewardPayoutAt, rewardReviewDelaySeconds } from '../protocol-gua
 import { commitReviewedCycles } from './reward-cycle-commit.mjs';
 import { backfillPaymentSignatures } from './reward-signature-backfill.mjs';
 import {recoverSavedRewardPayouts} from './reward-payout-recovery.mjs';
+import {createDirectRewardRecorder} from './direct-reward-scheduler.mjs';
 export { unpayableCycleSchedule } from './reward-cycle-expiry.mjs';
 
 const pricedHolderPolicy = config => ['usd-20-hourly-v1', QA_HOLDER_POLICY]
@@ -253,29 +254,7 @@ export function createRewardScheduler({ store, indexer, chain, quoteReader = nul
     return row;
   }
 
-  async function recordDirectFunded(input) {
-    const amount = requireUnits(String(input.amount), 'Direct reward amount');
-    if (!input.id || !input.mint || !input.recipient || !input.fundingSignature || input.balanceDeltaVerified !== true || !['creator', 'x', 'community', 'operations'].includes(input.kind)) throw new Error('A direct reward requires a kind, recipient, immutable ID, finalized funding signature, and verified balance delta.');
-    const fundedAt = Number(input.fundedAt || Math.floor(Date.now() / 1000));
-    const id = `direct:${input.kind}:${input.id}`, cycleId = createHash('sha256').update(`funded-direct-cycle-v1:${id}`).digest('hex');
-    const manifest = buildRewardManifest({ cycleId, asset:String(input.asset || 'SOL'), allocations:[{ recipient:String(input.recipient), amount }] });
-    const row = { id, mint:String(input.mint), asset:String(input.asset || 'SOL'), kind:input.kind, periodStart:fundedAt - 1, cutoffAt:fundedAt, payoutAt:plannedRewardPayoutAt(cluster, fundedAt), status:'prepared', sourceId:String(input.id), fundingSignature:String(input.fundingSignature), balanceDeltaVerified:true, manifest, payments:{}, ...(input.batch ? { batch:input.batch } : {}), createdAt:new Date().toISOString() };
-    return store.transaction(state => {
-      state.schedules ||= {};
-      const prior = state.schedules[id];
-      if (prior) {
-        if (prior.manifest?.root !== row.manifest.root || prior.mint !== row.mint
-          || prior.kind !== row.kind || prior.asset !== row.asset
-          || JSON.stringify(prior.batch || null) !== JSON.stringify(row.batch || null)
-          || prior.sourceId !== row.sourceId || prior.fundingSignature !== row.fundingSignature
-          || prior.balanceDeltaVerified !== true)
-          throw new Error('Direct reward ID already exists with different immutable data.');
-        return structuredClone(prior);
-      }
-      state.schedules[id] = row;
-      return structuredClone(row);
-    });
-  }
+  const recordDirectFunded=createDirectRewardRecorder({store,cluster,requireUnits});
 
   async function recordSnapshotAirdrop(input) {
     const amount = requireUnits(String(input.amount), 'Airdrop reserve amount'), snapshot = input.snapshot;
@@ -445,12 +424,19 @@ export function createRewardScheduler({ store, indexer, chain, quoteReader = nul
   }
 
   async function execute(now = Math.floor(Date.now() / 1000), onlyIds = null) {
-    const selected = onlyIds === null ? null : new Set(onlyIds);
+    let selected = onlyIds === null ? null : new Set(onlyIds);
     await expireUnpayableCycles({store,chain,now,selected,recoveryOnly:true});
     await recoverSavedRewardPayouts({store,chain,selected});
     const ready = await chain.readiness();
     await store.transaction(state => { state.serviceStatus = { constrainedPayouts: ready.constrainedPayouts === true, reasons: ready.reasons || [], reason: ready.constrainedPayouts ? null : `On-chain automatic payout is unavailable: ${(ready.reasons || []).join(', ')}`, checkedAt: new Date().toISOString() }; });
     if (!ready.constrainedPayouts) return { status: 'unavailable', reasons: ready.reasons, submitted: 0 };
+    // X is an owner-requested wallet-paid journey. Recovery above remains
+    // original-only; all fresh commitment/expiry/payment work excludes X.
+    const executionSelection=await readLockedRewardProjection(store,state=>{
+      const rows=Object.values(state.schedules||{}).filter(p=>selected===null||selected.has(p.id));
+      return rows.some(p=>p.kind==='x')?rows.filter(p=>p.kind!=='x').map(p=>p.id):null;
+    });
+    if(executionSelection!==null)selected=new Set(executionSelection);
     await expireUnpayableCycles({ store, chain, now, selected, skipSavedAttempts:true });
     await backfillPaymentSignatures({ store, chain }).catch(() => 0);
     await commitReviewedCycles({ store, chain, cluster, now, selected, screen: async plan => !await blockedHolderManifest(plan) });

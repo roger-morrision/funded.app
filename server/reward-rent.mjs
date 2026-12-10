@@ -65,7 +65,7 @@ export function rewardReceiptCleanup({cluster,connection,program,authority,legac
 
 export async function cleanupPaidSchedules({store,chain,limit=1}) {
   if(chain.cluster!=='devnet'||!chain.cleanupReceipts)return;
-  const plans=await store.transaction(state=>structuredClone(Object.values(state.schedules||{}).filter(p=>p.status==='paid'&&!p.receiptCleanup?.complete
+  const plans=await store.transaction(state=>structuredClone(Object.values(state.schedules||{}).filter(p=>p.kind!=='x'&&p.status==='paid'&&!p.receiptCleanup?.complete
     &&(!p.receiptCleanup?.retryAfter||Date.now()>=p.receiptCleanup.retryAfter)).slice(0,limit)));
   for(const plan of plans)try{
     const result=await chain.cleanupReceipts(plan);

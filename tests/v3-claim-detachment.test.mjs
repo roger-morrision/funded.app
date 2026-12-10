@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {setImmediate as turn} from 'node:timers/promises';
-import {Keypair,Transaction} from '@solana/web3.js';
+import {Keypair,Transaction,SystemProgram} from '@solana/web3.js';
 import bs58 from 'bs58';
 import nacl from 'tweetnacl';
 import {readJsonBody} from '../server/request-body.mjs';
@@ -72,50 +72,49 @@ test('X batch captures its signed body before entering detached proof work',asyn
  const pending=route({method:'POST',input},{},new URL(`/api/tokens/${key(3).publicKey}/v3-x-claim-batch/execute`,'http://local'));
  try{await entered.promise;assert.equal(reads,1);assert.deepEqual(retained,input);}finally{release.resolve();await pending;}
 });
+// These three tests isolate actual HTTP/dispatcher/deadline wiring. The phase
+// coordinator is a trusted spy; the separate shared-core/native-proof suites
+// exercise genuine two-signature originals and durable receipt reconciliation.
+function phasedXBoundary(f){
+ const calls=[],wallet=String(f.wallet.publicKey);let n=0,prepared;
+ const execute=async args=>{calls.push(args);assert.equal(args.wallet,wallet);assert(args.authorize());
+  if(args.input.walletSignedTransaction){assert.equal(args.input.walletApprovalId,prepared.walletApprovalId);const tx=Transaction.from(Buffer.from(args.input.walletSignedTransaction,'base64'));assert.equal(tx.serializeMessage().toString('base64'),prepared.message);const sig=tx.signatures.find(s=>String(s.publicKey)===wallet)?.signature;assert(sig&&nacl.sign.detached.verify(tx.serializeMessage(),sig,f.wallet.publicKey.toBytes()));n++;}
+  const phase=['automation','vault','funding'][n],tx=new Transaction({feePayer:f.wallet.publicKey,recentBlockhash:String(key(6).publicKey)}).add(SystemProgram.transfer({fromPubkey:key(2).publicKey,toPubkey:key(3).publicKey,lamports:1}));
+  prepared={walletApprovalId:String(n+1).repeat(64),message:tx.serializeMessage().toString('base64')};
+  return{status:202,data:{status:'awaiting-wallet-signature',mode:'x-recipient-wallet-v1',phase,walletApprovalId:prepared.walletApprovalId,transaction:tx.serialize({requireAllSignatures:false}).toString('base64'),wallet,recipient:wallet,feePayer:wallet,accountRentPayer:String(key(2).publicKey),mint:Object.keys(f.state.launches)[0],plannedRewardLamports:String(args.sources.reduce((n,s)=>n+BigInt(s.amount),0n)),fundingVerified:false,principalPayer:'category-vault',quotedNetworkFeeLamports:'10000',maximumNetworkFeeLamports:'5010000',maximumPriorityFeeLamports:'5000000',maximumWalletDebitLamports:'5010000',authorityAccountRentLamports:'1',authorityAccountRentItems:[{size:phase==='automation'?233:phase==='vault'?73:121,lamports:1}]}};
+ };return{calls,execute};
+}
 test('real HTTP X approval resumes nested production funding before any second cold history pass',async t=>{
- const f=fixture({batch:true,x:true}),mint=Object.keys(f.state.launches)[0];
- const inner=createV3RecipientBatchRoutes({...f.args,internalX:true,referralSession:async req=>req.internalSession,
-  respond:(res,status,data)=>{res.result={status,data};}});
- const fundXRewardsBatch=async input=>{const out={};await inner({method:'POST',internalSession:{wallet:input.wallet,expiresAt:input.expiresAt},internalInput:{xUserId:input.xUserId,sources:input.sources,walletSignedTransaction:input.walletSignedTransaction}},out,new URL(`/api/tokens/${mint}/v3-x-funding-batch`,'http://internal'));return out.result;};
- f.path=`/api/tokens/${mint}/v3-x-claim-batch/execute`;
- const post=await httpRoute(t,f,args=>createV3XClaimRoutes({...args,xSession:async()=>({user:{id:'123'}}),rewardStore:{read:async()=>({schedules:{}})},
-  fundXRewardsBatch,verifyPolicy:async()=>({verified:false})}));
+ const f=fixture({batch:true,x:true}),mint=Object.keys(f.state.launches)[0],phases=phasedXBoundary(f);
+ const inner=createV3RecipientBatchRoutes({...f.args,xWalletPrefunding:phases.execute,internalX:true,referralSession:async req=>req.internalSession,respond:(res,status,data)=>{res.result={status,data};}});
+ const fundXRewardsBatch=async input=>{const out={};await inner({method:'POST',internalSession:{wallet:input.wallet,expiresAt:input.expiresAt},internalInput:{xUserId:input.xUserId,sources:input.sources,walletApprovalId:input.walletApprovalId,walletSignedTransaction:input.walletSignedTransaction}},out,new URL(`/api/tokens/${mint}/v3-x-funding-batch`,'http://internal'));return out.result;};
+ f.path=`/api/tokens/${mint}/v3-x-claim-batch/execute`;const post=await httpRoute(t,f,args=>createV3XClaimRoutes({...args,xSession:async()=>({user:{id:'123'}}),rewardStore:{read:async()=>({schedules:{}})},fundXRewardsBatch,verifyPolicy:async()=>({verified:false})}));
  let prepared=await post({});for(let i=0;prepared.data.status==='verifying'&&i<30;i++)prepared=await post({});
- assert.equal(prepared.data.status,'awaiting-wallet-signature');const coldReads=f.counts.settlementReads;
- const approved=Transaction.from(Buffer.from(prepared.data.transaction,'base64'));approved.partialSign(f.wallet);const gate=f.gate();
- const signed=post({walletSignedTransaction:approved.serialize({requireAllSignatures:false}).toString('base64')});await gate.entered.promise;
- assert.equal((await signed).status,202);gate.release.resolve();
- let result;for(let i=0;i<40;i++){await new Promise(r=>setTimeout(r,5));result=await post({});if(result.status!==202)break;}
- // This unit bank deliberately stops at the independent X payout policy gate;
- // the real nested funding route and signed-wire journal have completed first.
- assert.equal(result.status,409);assert.match(result.data.error,/immutable V3 creator fee policy/);
- assert.equal(f.counts.sends,1);assert.equal(f.counts.signs,1);assert.equal(f.counts.readsAtSend,coldReads);
- assert(Object.values(f.state.v3CreatorRewardFunding).every(row=>row.status==='finalized'));
- await post({});assert.equal(f.counts.sends,1);
+ assert.equal(prepared.data.phase,'automation');const approved=Transaction.from(Buffer.from(prepared.data.transaction,'base64'));approved.partialSign(f.wallet);
+ let result=await post({walletApprovalId:prepared.data.walletApprovalId,walletSignedTransaction:approved.serialize({requireAllSignatures:false}).toString('base64')});
+ for(let i=0;result.data.status==='verifying'&&i<30;i++)result=await post({});
+ assert.equal(result.status,202);assert.equal(result.data.phase,'vault');assert.notEqual(result.data.walletApprovalId,prepared.data.walletApprovalId);
+ assert.equal(phases.calls.at(-1).input.walletApprovalId,prepared.data.walletApprovalId);assert.equal(f.counts.sends+f.counts.signs,0,'No historical app-paid setup/funding path may run.');
 });
 test('real HTTP single X funding keeps cold and signed polls202 through the actual internal adapter',async t=>{
- const f=fixture({x:true}),mint=Object.keys(f.state.launches)[0];f.path=`/api/tokens/${mint}/v3-x-claim-batch/execute`;
- const cold=f.gate();t.after(()=>cold.release.resolve());const post=await httpRoute(t,f,args=>createV3Routes({...args,xSession:async()=>({user:{id:'123'}}),rewardStore:{read:async()=>({schedules:{}})},verifyPolicy:async()=>({verified:false})}));
+ const f=fixture({x:true}),mint=Object.keys(f.state.launches)[0],phases=phasedXBoundary(f);f.path=`/api/tokens/${mint}/v3-x-claim-batch/execute`;
+ const cold=f.gate();t.after(()=>cold.release.resolve());const post=await httpRoute(t,f,args=>createV3Routes({...args,xWalletPrefunding:phases.execute,xSession:async()=>({user:{id:'123'}}),rewardStore:{read:async()=>({schedules:{}})},verifyPolicy:async()=>({verified:false})}));
  assert.equal((await post({})).status,202);assert.equal((await post({})).status,202);cold.release.resolve();
- let prepared;for(let i=0;i<40;i++){await new Promise(r=>setTimeout(r,5));prepared=await post({});if(prepared.data.status==='awaiting-wallet-signature')break;assert.equal(prepared.status,202);}
- assert.equal(prepared.data.status,'awaiting-wallet-signature');const coldReads=f.counts.settlementReads;
- const tx=Transaction.from(Buffer.from(prepared.data.transaction,'base64'));tx.partialSign(f.wallet);const signedGate=f.gate();t.after(()=>signedGate.release.resolve());
- const signed=post({walletSignedTransaction:tx.serialize({requireAllSignatures:false}).toString('base64')});await signedGate.entered.promise;
- assert.equal((await signed).status,202);assert.equal((await post({})).status,202);signedGate.release.resolve();
- let result;for(let i=0;i<40;i++){await new Promise(r=>setTimeout(r,5));result=await post({});if(result.status!==202)break;}
- assert.equal(result.status,409);assert.equal(f.counts.sends,1);assert.equal(f.counts.signs,1);assert.equal(f.counts.readsAtSend,coldReads);
+ let prepared;for(let i=0;i<40;i++){await new Promise(r=>setTimeout(r,5));prepared=await post({});if(prepared.data.phase==='automation')break;assert.equal(prepared.status,202);}
+ assert.equal(prepared.data.phase,'automation');const tx=Transaction.from(Buffer.from(prepared.data.transaction,'base64'));tx.partialSign(f.wallet);
+ let result=await post({walletApprovalId:prepared.data.walletApprovalId,walletSignedTransaction:tx.serialize({requireAllSignatures:false}).toString('base64')});
+ for(let i=0;result.data.status==='verifying'&&i<30;i++)result=await post({});
+ assert.equal(result.status,202);assert.equal(result.data.phase,'vault');assert.equal(phases.calls.at(-1).input.walletApprovalId,prepared.data.walletApprovalId);assert.equal(f.counts.sends+f.counts.signs,0);
 });
 test('single X funding signer released after its trusted wallet deadline cannot journal or send',async t=>{
- const f=fixture({x:true,body:async req=>req.internalInput}),source=Object.keys(f.state.collections)[0],mint=Object.keys(f.state.launches)[0],started=deferred(),release=deferred();let response,signCalls=0;
- t.mock.timers.enable({apis:['setTimeout','Date'],now:Date.now()});t.after(()=>release.resolve());const expiresAt=Date.now()+50;
- const route=createV3RewardFundingRoutes({...f.args,claimDeadlineMs:1000,claimSignTimeoutMs:500,requireAuthorized:()=>true,
-  env:{...f.args.env,FUNDED_V3_AUTO_DISBURSEMENT_ENABLED:'true'},v3AuthorityKeypair:()=>({publicKey:key(2).publicKey,remoteSign:async bytes=>{signCalls++;started.resolve();await release.promise;return nacl.sign.detached(bytes,key(2).secretKey);}}),respond:(_res,status,data)=>{response={status,data};}});
- const request=wire=>({method:'POST',internalInput:{mint,collectionSignature:source,action:'creator-reward-funding',claimFeePayer:String(f.wallet.publicKey),claimFeePayerExpiresAt:expiresAt,walletSignedTransaction:wire}}),url=new URL('/api/keeper/disburse-v3','http://internal');
- await route(request(),{},url);assert.equal(response.data.status,'awaiting-wallet-signature',JSON.stringify(response));const tx=Transaction.from(Buffer.from(response.data.transaction,'base64'));tx.partialSign(f.wallet);
- const pending=route(request(tx.serialize({requireAllSignatures:false}).toString('base64')),{},url);await started.promise;t.mock.timers.tick(51);await pending;release.resolve();for(let i=0;i<20;i++)await turn();
- assert.equal(signCalls,1);assert.equal(f.counts.sends,0);assert.equal(Object.keys(f.state.v3CreatorRewardFunding||{}).length,0,'A late signature cannot create a payout journal');
- const renewed=request();renewed.internalInput.claimFeePayerExpiresAt=Date.now()+1000;await route(renewed,{},url);assert.equal(response.status,503);assert.equal(signCalls,1);
+ const f=fixture({x:true,body:async req=>req.internalInput}),source=Object.keys(f.state.collections)[0],mint=Object.keys(f.state.launches)[0],gate=f.gate();let response,phaseCalls=0;
+ t.mock.timers.enable({apis:['setTimeout','Date'],now:Date.now()});t.after(()=>gate.release.resolve());const expiresAt=Date.now()+50;
+ const route=createV3RewardFundingRoutes({...f.args,xWalletPrefunding:async()=>{phaseCalls++;assert.fail('Expired setup must not reach the phase engine.');},claimDeadlineMs:1000,requireAuthorized:()=>true,env:{...f.args.env,FUNDED_V3_AUTO_DISBURSEMENT_ENABLED:'true'},respond:(_res,status,data)=>{response={status,data};}});
+ const pending=route({method:'POST',internalInput:{mint,collectionSignature:source,action:'creator-reward-funding',claimFeePayer:String(f.wallet.publicKey),claimFeePayerExpiresAt:expiresAt}}, {},new URL('/api/keeper/disburse-v3','http://internal'));
+ await gate.entered.promise;t.mock.timers.tick(51);gate.release.resolve();await pending;for(let i=0;i<20;i++)await turn();
+ assert.notEqual(response.data.status,'awaiting-wallet-signature');assert.equal(phaseCalls,0);assert.equal(f.counts.signs+f.counts.sends,0);assert.equal(Object.keys(f.state.v3CreatorRewardFunding||{}).length,0);
 });
+
 test('the actual X adapter carries the earlier outer actor deadline before any new wallet preparation',async t=>{
  const f=fixture({x:true}),mint=Object.keys(f.state.launches)[0],gate=f.gate();let response,blockhashReads=0;
  t.mock.timers.enable({apis:['setTimeout','Date'],now:Date.now()});t.after(()=>gate.release.resolve());const ordinary=f.args.connectionFactory;

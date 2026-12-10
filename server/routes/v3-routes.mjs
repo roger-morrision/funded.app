@@ -29,10 +29,10 @@ export function createV3Routes(dependencies) {
     env:{ ...(dependencies.env || process.env), FUNDED_V3_AUTO_DISBURSEMENT_ENABLED:'true' },
     respond:(res, status, data) => { res.result = { status, data }; } });
   // The X owner's receiving wallet pays the funding transaction's network fee.
-  const fundCreatorReward = async ({ mint, collectionSignature, feePayer, expiresAt, walletSignedTransaction }) => {
+  const fundCreatorReward = async ({ mint, collectionSignature, feePayer, expiresAt, walletApprovalId, walletSignedTransaction,readOuterUserFees }) => {
     const out = {};
-    await fundingRoute({ method:'POST', headers:{}, internalInput:{ mint, collectionSignature, action:'creator-reward-funding',
-      claimFeePayer:feePayer,claimFeePayerExpiresAt:expiresAt, walletSignedTransaction } },
+    await fundingRoute({ method:'POST', headers:{},internalXOuterFeeReader:readOuterUserFees, internalInput:{ mint, collectionSignature, action:'creator-reward-funding',
+      claimFeePayer:feePayer,claimFeePayerExpiresAt:expiresAt, walletApprovalId, walletSignedTransaction } },
       out, new URL('http://internal/api/keeper/disburse-v3'));
     return out.result || { status:500, data:{} };
   };
@@ -40,9 +40,9 @@ export function createV3Routes(dependencies) {
   const xFunding = createV3RecipientBatchRoutes({ ...dependencies, internalX:true,
     referralSession:async req => req.internalSession,
     respond:(res, status, data) => { res.result = { status, data }; } });
-  const fundXRewardsBatch = async ({ mint, xUserId, wallet, expiresAt, sources, walletSignedTransaction }) => {
+  const fundXRewardsBatch = async ({ mint, xUserId, wallet, expiresAt, sources, walletApprovalId, walletSignedTransaction,readOuterUserFees }) => {
     const out = {};
-    await xFunding({ method:'POST', headers:{}, internalSession:{ wallet, expiresAt }, internalInput:{ xUserId, sources, walletSignedTransaction } },
+    await xFunding({ method:'POST', headers:{},internalXOuterFeeReader:readOuterUserFees, internalSession:{ wallet, expiresAt }, internalInput:{ xUserId, sources, walletApprovalId, walletSignedTransaction } },
       out, new URL(`http://internal/api/tokens/${encodeURIComponent(mint)}/v3-x-funding-batch`));
     return out.result || { status:500, data:{} };
   };

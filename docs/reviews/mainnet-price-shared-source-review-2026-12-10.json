@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-10T12:00:33.156Z",
+  "scope": "Shared source dependency review only; no runtime or economic admission",
+  "datedReviewedGraph": {
+    "files": 85,
+    "sha256": "d2e13e5057249c3497bc248388cfd062178797beb692ea4882e07d8004eba0e4"
+  },
+  "sourceReviewedGraph": {
+    "files": 90,
+    "sha256": "950de30459fcb2640390ae859f9c06747f5de0c431f8467e34a7c652a9dcc212"
+  },
+  "cause": "The price signer imports the Devnet genesis constant through automatic-reward-chain, which also imports the X wallet helpers.",
+  "addedFiles": 5,
+  "changedFiles": 2,
+  "offlineTestsPassed": 42,
+  "importTimeIoOrSigningFound": false,
+  "independentReviewSha256": "bd4d98ad011af868e5e70dcc52a8cef32da7446f8f7a54685f25de698e376ca1",
+  "canonicalConfirmationSha256": "541f5a3389c043ffef1284f1fcd729f39536b3b090fc80975235b3ca3f736764",
+  "liveRuntimeAdmitted": false,
+  "releaseTrustUpdated": false,
+  "programDataAndEconomicAdmissionUnchanged": true,
+  "mainnetActions": 0
+}

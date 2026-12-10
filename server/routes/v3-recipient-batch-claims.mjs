@@ -21,6 +21,7 @@ import { allowedAuthOrigin } from '../x-auth.mjs';
 import { batchWithdrawalId } from '../v3-batch-funding.mjs';
 import { verifyWalletPaidClaim, walletClaimExpiry, walletClaimRequest } from '../wallet-paid-claim.mjs';
 import { createWalletClaimJobs,resumedClaimState } from '../v3-wallet-claim-jobs.mjs';
+import {executeXWalletPrefunding} from '../x-wallet-prefund.mjs';
 
 const ROUTE = /^\/api\/tokens\/([^/]+)\/v3-(creator-wallet|referral)-claim-batch(?:\/([1-3]))?$/;
 
@@ -34,6 +35,7 @@ const X_FUNDING_ROUTE = /^\/api\/tokens\/([^/]+)\/v3-x-funding-batch$/;
 export function createV3RecipientBatchRoutes({ store, solanaCluster, solanaRpcUrl, v3AuthorityKeypair,
   respond, env = process.env, referralSession = async () => null,
   initializeClaimAutomation = ensureJournaledClaimAutomation,
+  xWalletPrefunding = executeXWalletPrefunding,
   connectionFactory = (url, options = 'finalized') => new Connection(url, options),
   proofTimeoutMs = 150_000, claimProofTimeoutMs = 10_000, claimSubmissionTimeoutMs = 8_000, claimSignTimeoutMs = 8_000,
   deadlineMs = 240_000, internalX = false, jobWaitMs = 25_000,
@@ -137,14 +139,17 @@ export function createV3RecipientBatchRoutes({ store, solanaCluster, solanaRpcUr
       const members = openBatch.sources.map(item => state[ledger]?.[keyOf(item.source)]);
       if (members.some(row => !row || row.signature !== openSignature || !isDeepStrictEqual(row.batch, openBatch)))
         return json(res, 409, { error:'The saved combined claim is inconsistent. Contact support before retrying.' });
+      if(!internalX||!open.xWalletPreFunding){
       let funded, retry;
       try {
         ({ funded, retry } = await readOpen());
       } catch { return pending(openSignature, openBatch); }
       if (funded) return finishOpen(funded);
+      if(internalX)return json(res,409,{status:'verification-pending',code:'X_WALLET_ORIGINAL_PENDING',signature:openSignature,originalOnly:true,retryable:true});
       if (!retry?.retry) return pending(openSignature, openBatch);
+      }
     }
-    if((req.internalInput||req.claimBody)?.walletSignedTransaction&&!preparationAvailable(res)&&!open)
+    if(!internalX&&(req.internalInput||req.claimBody)?.walletSignedTransaction&&!preparationAvailable(res)&&!open)
       return json(res,409,{code:'WALLET_CLAIM_PREPARATION_REQUIRED',error:'This signing preparation is unavailable. Recover any original payment before preparing again.'});
     // Choose the members: the open batch exactly, else every payable collection.
     const payable = new Map();
@@ -212,6 +217,11 @@ export function createV3RecipientBatchRoutes({ store, solanaCluster, solanaRpcUr
     if (String(total) !== batch.totalAmount) return json(res, 409, { error:'The combined claim amount changed. Refresh and retry.' });
     const connection = connectionFactory(solanaRpcUrl);
     const firstSettled = state.v3Settlements[sources[0]];
+    if(internalX){
+      const result=await xWalletPrefunding({store,connection,authority,programId,approvedHash,mint,launch,sources:members.map(({source,amount})=>({source,amount})),wallet,input:req.internalInput,
+        expiresAt:deadlineAt,operationsRecipient:env.FUNDED_V3_OPERATIONS_RECIPIENT,verifyReadiness,loadFunding,readOuterUserFees:req.internalXOuterFeeReader,authorize:()=>Date.now()<deadlineAt&&claimSession.expiresAt>Date.now()});
+      return json(res,result.status,result.data);
+    }
     try {
       const setup = await initializeClaimAutomation({ store, connection, authority, read:claimRead, run:claimWork,
         input:{ programId, mint, creator:launch.creatorWallet,
@@ -319,6 +329,7 @@ export function createV3RecipientBatchRoutes({ store, solanaCluster, solanaRpcUr
     // Ending the HTTP response can drain an unread IncomingMessage. Retain the
     // bounded, validated body before any job can answer202 and outlive it.
     const input=internalX?req.internalInput:await claimBody(req);
+    if(internalX)return claimBatch(req,res,url);
     return runClaimJob({key:`${internalX?'x-funding':match[2]}:${match[1]}:${match[3]||''}:${session.wallet}:${env.FUNDED_V3_FEE_ROUTER_PROGRAM_ID}:${env.FUNDED_V3_PROGRAM_DATA_SHA256}:${internalX?JSON.stringify([input.xUserId,[...input.sources].sort()]):''}`,
       input,deadlineAt:Math.min(Date.now()+deadlineMs,session.expiresAt),res,
       start:target => claimBatch(req, target, url) });

@@ -19,10 +19,28 @@ export function xClaimGroups(claims=[]) {
 }
 
 export async function claimAllXRewards({session,load,ensureSession,assertCurrent,request,maxSteps=60,together=null}) {
-  return claimAllGroups({maxSteps,together,load:async()=>xClaimGroups(await load()),claimGroup:async(group,wrap)=>{
-    const proof=await claimXRewardsBatch({session,mint:group.mint,ensureSession,assertCurrent,request:wrap?wrap(request):request});
-    return proof.status==='paid'?'paid':'pending';
+  const receipts=[],paidMints=new Set(),pendingFees=new Map();
+  const result=await claimAllGroups({maxSteps,together,load:async()=>xClaimGroups(await load()).filter(group=>!paidMints.has(group.mint)),claimGroup:async(group,wrap)=>{
+    try{
+      const proof=await claimXRewardsBatch({session,mint:group.mint,ensureSession,assertCurrent,request:wrap?wrap(request):request});
+      if(proof.status!=='paid')return'pending';
+      group.amountLamports=BigInt(proof.amountLamports);paidMints.add(group.mint);receipts.push(proof);return'paid';
+    }catch(error){if(['X_WALLET_CLAIM_PENDING','X_WALLET_APPROVAL_STOPPED','WALLET_CLAIM_PENDING'].includes(error.code)){if(/^(0|[1-9]\d*)$/.test(String(error.knownUserNetworkFeesLamports)))pendingFees.set(group.mint,{fee:BigInt(error.knownUserNetworkFeesLamports),complete:error.userFeeCoverage==='complete-retained-originals'});return'pending';}throw error;}
   }});
+  if(!receipts.length&&!pendingFees.size)return result;
+  const known=receipts.filter(r=>/^[0-9]+$/.test(String(r.payment.walletNetworkFeesLamports))),complete=receipts.every(r=>r.payment.feeCoverage==='complete-retained-originals'&&/^-?[0-9]+$/.test(String(r.payment.netClaimLamports)));
+  return{...result,walletFeeSummary:{grossLamports:String(result.paidLamports),knownNetworkFeesLamports:known.length?String(known.reduce((n,r)=>n+BigInt(r.payment.walletNetworkFeesLamports),0n)):null,
+    complete:complete&&pendingFees.size===0,netLamports:complete&&pendingFees.size===0?String(receipts.reduce((n,r)=>n+BigInt(r.payment.netClaimLamports),0n)):null,
+    pendingNetworkFeesLamports:pendingFees.size?String([...pendingFees.values()].reduce((n,v)=>n+v.fee,0n)):null,pendingFeeCoverage:[...pendingFees.values()].every(v=>v.complete)?'complete-retained-originals':'partial-lower-bound'}};
+}
+const signedSol=value=>{const n=BigInt(value);return(n<0n?'-':'')+lamportsToSol(String(n<0n?-n:n));};
+export function xWalletFeeMessage(summary){
+  if(!summary)return'';
+  const pending=summary.pendingNetworkFeesLamports!==null&&summary.pendingNetworkFeesLamports!==undefined?` Known verified receiving-wallet network fees already spent on pending claims${summary.pendingFeeCoverage==='partial-lower-bound'?' (partial lower bound)':''}: ${signedSol(summary.pendingNetworkFeesLamports)} SOL. Their final reward and remaining costs are unverified.`:'';
+  const gross=`SOL rewards shown are gross (${signedSol(summary.grossLamports)} SOL).`;
+  if(summary.knownNetworkFeesLamports===null)return`${gross} Historical network-fee totals remain unavailable.${pending}`;
+  const fees=`${summary.complete?'Your network fees':'Known receiving-wallet network fees'}: ${signedSol(summary.knownNetworkFeesLamports)} SOL.`;
+  return`${gross} ${fees} ${summary.complete?`Net after these fees: ${signedSol(summary.netLamports)} SOL.`:'A full net amount is unavailable while fee coverage or pending claims remain unresolved.'}${pending}`;
 }
 
 // Renders (or clears) the "Claim all X rewards" bar above the Rewards list. `paired` is the
@@ -55,8 +73,8 @@ export function renderXClaimAll(appState,claims,{document=globalThis.document,pa
     const current=appState.captureWalletSession?.();
     if(!current?.address){appState.showToast('Connect the wallet that should receive your X rewards.');return;}
     try{
-      // The receiving wallet approves (and pays the network fee for) every coin's transfer into
-      // its reward vault in one step; the app pays the payouts from the vaults.
+      // Each required X phase is separately visible to the wallet. Signed
+      // originals remain pending until their exact receipts are verified.
       const together=createClaimTogether(walletClaimSigner(appState,current),mint?1:2);
       const shared={session:current,together,ensureSession:s=>appState.walletSignIn.ensure(s,{interactive:true}),
         assertCurrent:s=>appState.assertWalletSessionCurrent(s),request:(...args)=>appState.apiRequest(...args)};
@@ -64,7 +82,7 @@ export function renderXClaimAll(appState,claims,{document=globalThis.document,pa
       const [outcome,pairedOutcome]=await Promise.all([
         mint?null:claimAllXRewards({...shared,load:async()=>(await appState.apiRequest('/api/x-fee/claims')).data?.claims||[]}),
         claimAllPaired({...shared,kind:'x',mint,load:()=>loadPairedClaims(appState,current,{fresh:true})})]);
-      appState.showToast(combinedClaimMessage(outcome,pairedOutcome,lamportsToSol,'X rewards'));
+      appState.showToast([combinedClaimMessage(outcome,pairedOutcome,lamportsToSol,'X rewards'),xWalletFeeMessage(outcome?.walletFeeSummary)].filter(Boolean).join(' '));
     }catch(error){appState.showToast(error.message||'X reward claim unavailable.');}
   };
   const children=[];
@@ -74,7 +92,7 @@ export function renderXClaimAll(appState,claims,{document=globalThis.document,pa
     if(!ready)button.title='Sign in with X and connect your receiving wallet first.';
     const count=groups.length+tokens.filter(coin=>coin.claimable>0n).length;
     const note=document.createElement('small');
-    note.textContent=`${count} coin${count===1?'':'s'} ready. One payout per coin; your wallet approves them once and pays the network fee for moving each reward into its vault.`;
+    note.textContent=`${count} coin${count===1?'':'s'} ready. SOL amounts are gross. Your receiving wallet reviews each required setup, funding and payout transaction and pays its network fee. Account rent remains app-funded. Check any pending original before approving again.`;
     children.push(button,note);
   }
   if(tokens.length){
