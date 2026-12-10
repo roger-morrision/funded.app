@@ -1836,6 +1836,24 @@
         "any saved funding original blocks readiness refresh even if its status or expiry looks absent",
         "a failed audit fence or an expired final pre-key check cannot expose a signer"
       ]
+    },
+    {
+      "path": "tests/token-creator.test.mjs",
+      "requiredTests": [
+        "creator lookup admits eight distinct pending mints while same-mint joins and cache hits stay available",
+        "creator cache retains sixty-second negative retry and one-day known answers",
+        "default creator SDK transport disables rate-limit retries and requests a ten-second abort deadline",
+        "default creator SDK transport aborts a pending local RPC when its deadline signal fires"
+      ]
+    },
+    {
+      "path": "tests/fee-read-recovery.test.mjs",
+      "requiredTests": [
+        "collector recovers one temporary balance read failure without inventing fees or submitting a collection",
+        "collector bounds failed reads and never retries a failed financial submission",
+        "permanent authorization failures remain unavailable without retry",
+        "actual HTML proxy failures retain status for recovery while malformed success and submissions fail closed"
+      ]
     }
   ]
 }
