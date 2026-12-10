@@ -147,9 +147,11 @@ test('bitmap broadcast gate requires the actual durable whole group and identica
 });
 
 test('offline synthetic bank: production chain journals before submission, catches lost acknowledgement, and a fresh store reconciles without signing',
-  {skip:!process.env.FUNDED_OFFLINE_USDC_SELL_CAPTURE,timeout:10000},async t=>{
-  const {historicalPayoutFixture}=await import('./readiness/reward-payout-fixture.mjs');
-  const f=historicalPayoutFixture(),dir=await mkdtemp(join(tmpdir(),'reward-probe-offline-'));
+  {timeout:10000},async t=>{
+  let networkCalls=0;t.mock.method(globalThis,'fetch',()=>{networkCalls++;throw Error('Offline synthetic bank forbids external network.');});
+  const {createPayoutFixture}=await import('./readiness/reward-payout-fixture-core.mjs');
+  const {devnetPayoutContext}=await import('./readiness/devnet-payout-context.mjs');
+  const f=createPayoutFixture(devnetPayoutContext()),dir=await mkdtemp(join(tmpdir(),'reward-probe-offline-'));f.plan.id='synthetic-payout-probe';
   t.after(()=>rm(dir,{recursive:true,force:true}));const path=join(dir,'ledger.json'),store=createAutomaticRewardStore(path);
   await store.transaction(s=>{s.schedules[f.plan.id]=f.plan;});
   const options={programId:f.program,currentAuthority:f.operator,cluster:'devnet',expectedProgramDataSha256:f.release.programDataSha256};
@@ -179,5 +181,5 @@ test('offline synthetic bank: production chain journals before submission, catch
   assert.equal(result.payoutAttempts[String(f.recipient)].state,'verified');
   assert.equal(result.payments[String(f.recipient)].status,'paid');
   assert.deepEqual(attemptIdentity(result.payoutAttempts[String(f.recipient)]),identity);
-  assert.equal(f.sends,1);assert.equal(f.latestCalls,latest);
+  assert.equal(f.sends,1);assert.equal(f.latestCalls,latest);assert.equal(networkCalls,0);
 });
