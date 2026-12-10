@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-10T11:20:10.150Z",
+  "scope": "Integrated source and offline regression verification; no deployment or fresh financial attempt",
+  "baseline": "f362559065e627510cd5c3b2b45df9ba566ce439",
+  "reviewedPackageSha256": "68d25ad3d28838f92a406c49b944727365230e06ed49dbc4c9d0da7157a08b0b",
+  "mappings": [
+    {
+      "path": "scripts/devnet-e2e/buyback-source-controls.mjs",
+      "sha256": "a3934c908103ec29a63996f357c6cc2f76fc1882e759f18ffa2fc712c64730f7"
+    },
+    {
+      "path": "scripts/devnet-e2e/fresh-native-trade.mjs",
+      "sha256": "1bcf9e30b177e9a6f94481322956a9b7ba6e737318f7c5ba6e08c2c785864683"
+    },
+    {
+      "path": "tests/buyback-source-controls.test.mjs",
+      "sha256": "828cdf03d955c1346e32a1d8ae7566e7be1346d14fc42118abc1e3c984940dcd"
+    },
+    {
+      "path": "tests/buyback-collection-preentry.test.mjs",
+      "sha256": "60df558725f029e52e4ac5551443fe451e3031f325d4b16307d78c10bbcf5cc9"
+    },
+    {
+      "path": "server/routes/keeper-collection.mjs",
+      "sha256": "fe1973c81947ac9915d05b633f836682e4efe1d523fec4d6c1eb4d0d04eeb2e5"
+    },
+    {
+      "path": "tests/fresh-native-lifecycle.test.mjs",
+      "sha256": "decb704e3004458b289a084e613ffcc0217e557d9d3b7ab03abc0f9352ef5998"
+    }
+  ],
+  "changes": [
+    "Retain sanitized collection HTTP outcomes before checking identity; no financial POST replay.",
+    "Reject unresolved or ambiguous collection originals before a funded buy and immediately before signing.",
+    "Snapshot exact protected request bodies and options before awaited checks.",
+    "Restrict bounded proof reconciliation to the exact newly admitted original.",
+    "Update two extracted-block test fixtures to inject the actual new guard and explicit producer-shaped readiness; all watchdog and zero-sign assertions retained."
+  ],
+  "tests": {
+    "focusedNetworkDenied": {
+      "passed": 48,
+      "failed": 0,
+      "skipped": 0
+    },
+    "fullSecurity": {
+      "tests": 1221,
+      "passed": 1221,
+      "failed": 0,
+      "skipped": 0,
+      "todo": 0,
+      "required": 1178,
+      "requiredPassed": 1178,
+      "success": true,
+      "artifact": "tmp/root-collection-v3-security-fixed-fixtures-20261210.json",
+      "sha256": "958b415dd6cbf2e5bad69167ffa2973e676ce48545c92ea2b8470b9479d46341"
+    }
+  },
+  "limitations": [
+    "Historical missing HTTP response remains unrecovered and its cause unknown.",
+    "GET readiness reads do not establish atomic selected-source isolation.",
+    "No live crash recovery acceptance, new source, cap increase or Mainnet runtime action."
+  ],
+  "mainnetActions": 0
+}

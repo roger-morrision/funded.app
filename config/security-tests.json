@@ -1715,7 +1715,33 @@
         "cost admission binds reviewed mint and exact public roles and refuses stale individual guard stages",
         "actual collection/settlement helper refreshes cost and exact lease evidence immediately before both POSTs",
         "stale refreshed cost or changed/expired lease blocks source POST after every awaited check",
-        "final buy signing admission rechecks quote and lease after delayed verification awaits"
+        "final buy signing admission rechecks quote and lease after delayed verification awaits",
+        "real keeper 409 lock response is summarized before missing-identity stop",
+        "real keeper empty success and no-fees preserve statuses without replacement POST",
+        "response evidence drops untrusted fields and rejects nested or error-status signatures",
+        "transport failures retain unknown-outcome marker without exception text or retry",
+        "response journal failure prevents settlement even when original collection returned identity",
+        "real keeper old-original conflict is retained but never admitted as fresh or rewritten",
+        "sanitized journal excludes credentialed URLs, Bearer values, control characters and nested key/transaction fields",
+        "real producer 200 positive collection and pending original contracts activate identity after evidence persistence",
+        "collection success with mismatched mint or incomplete finalized proof cannot unlock settlement",
+        "honest background original appearing after ready read is retained as conflict and never substituted or replayed",
+        "malformed collection amounts cannot throw before sanitized response persistence",
+        "fresh collection rejects conflicting or malformed signature aliases before admitting settlement",
+        "new pending original reconciles through actual helper and producer with bounded same-original transient rereads",
+        "reconciliation refuses unknown old or mismatched identity before forwarding and journals sanitized request first",
+        "reconciliation requires finalized exact original receipt and approved source program context before POST",
+        "same-original reconciliation is bounded by count and original deadline without replaying collection",
+        "reconciliation response is journaled before identity proof checks and failed proof blocks settlement",
+        "uncertain reconciliation transport retains sanitized outcome and permits only bounded same-original reread",
+        "reconciliation rechecks program context after awaited proof journaling before sending the same-original request",
+        "reconciliation outcome journal failure cannot authorize settlement and only the same original can be reread",
+        "collection snapshots its validated mint before awaited cost lease and admission journal callbacks",
+        "settlement snapshots admitted mint and collection identity before awaited cost lease and journal callbacks",
+        "reconciliation forwards immutable new-original snapshot when caller mutates request during request or proof journaling",
+        "protected payload snapshots reject unknown inherited accessor and non-JSON shapes without forwarding",
+        "protected requests retain original auth cookie and timeout options when caller changes options during awaited guards",
+        "payload snapshots preserve valid null-prototype JSON and own nonenumerable authentication options"
       ]
     },
     {
@@ -2028,6 +2054,20 @@
         "default unadmitted registration refuses before store connection or custody reference",
         "even a complete synthetic signed original cannot admit a caller-labelled PostgreSQL store",
         "coherently rehashed semantics cannot substitute another intent behind an unchanged original memo"
+      ]
+    },
+    {
+      "path": "tests/buyback-collection-preentry.test.mjs",
+      "requiredTests": [
+        "actual fresh trade refuses keeper review lock before service fees, wallet auth or buy preparation",
+        "real candidate blocking statuses require original reconciliation without journal mutation",
+        "readiness requires unique eligible mint, explicit recognized status and complete Devnet snapshot",
+        "exact pending original blocks buy and only independently terminal producer state releases readiness",
+        "lock after preparation is rechecked through actual chain hook before signer, journal or broadcast",
+        "ready final signing guard preserves caller lease admission and rejects a quote expired during that await",
+        "real candidate projection surfaces every ambiguous original blocked by POST and stops before funded buy",
+        "real producer pending rows require canonical mint and actual per-array collection identity even for unrelated mints",
+        "pending snapshot rejects missing or contradictory per-array signature aliases from a real producer baseline"
       ]
     }
   ]

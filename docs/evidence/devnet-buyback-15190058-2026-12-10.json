@@ -269,5 +269,35 @@
     "ancillaryCostsNotAssumedZero": true
   },
   "freshSourcesOrReplacementTransactionsAuthorizedByEvidence": 0,
-  "mainnetMutations": 0
+  "mainnetMutations": 0,
+  "emptyAtaCleanup": {
+    "recordedAt": "2026-12-10T11:15:12.909Z",
+    "scope": "one-original-new-empty-ata-close-only",
+    "status": "verified-closed-original-new-ata",
+    "planDigest": "73bef27d431849e8b85262fc6d615f41245ad66e3a8b5f12b662853264ffdb5e",
+    "signature": "5FWZhYJGgxAaL45M7bEsdDCcnySrjYLugGiqtSM7Xz241yuAAugiNghwKTD6U9HckfkTxFTxSgFmY2DVPwAnirHm",
+    "originalBuy": "EJU9hQfBqeBjhD4trvUScVuYvBAu4HywzWPv5qtWMTeNDttb2kUgf3PTbnHdM5YBrXEU22oFNfZtvvSsv9aaWoB",
+    "originalSale": "5VWWFz7aLdFyeUGVx4qhb596j612iwhKAGBCBg26Ps8RBAj64j29hTkZGa9v4LK3Hq8Xm7ZnrTZiYvxTNq8cy4yV",
+    "ata": "BpvsZMhu8J5dVRyk49LnnjpTf8sgj79oxNjABAsNR2pN",
+    "returnedRentLamports": "767350",
+    "funderNetCreditLamports": "762350",
+    "networkFeeLamports": "5000",
+    "rentReturnedTo": "47W7HSNkRYeTax4FeeVeDnFK747BCzhtFzeBSz9zgyhc",
+    "closedAtaVerified": true,
+    "cryptographicReceipt": {
+      "signature": "5FWZhYJGgxAaL45M7bEsdDCcnySrjYLugGiqtSM7Xz241yuAAugiNghwKTD6U9HckfkTxFTxSgFmY2DVPwAnirHm",
+      "slot": 531523744,
+      "payer": "47W7HSNkRYeTax4FeeVeDnFK747BCzhtFzeBSz9zgyhc",
+      "feeLamports": "5000",
+      "payerDeltaLamports": "762350"
+    },
+    "noNewBuyHoldCollectionOrBurn": true,
+    "helperSha256": "2f476e1184204b37d7ffc6d24425cd6ba6113414956371d5971709dd60d6d010",
+    "independentReview": "tmp/empty-ata-close-854-v2-static-review-20261210.md",
+    "offlineFreshnessRegressionsPassed": 8,
+    "newAuthorityActions": 0,
+    "newKeeperActions": 0,
+    "mainnetActions": 0,
+    "qualification": "Only the newly created empty ATA was closed. The original controlled recovery case remains incomplete and its collection HTTP outcome unknown."
+  }
 }

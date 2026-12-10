@@ -46,7 +46,23 @@
     "Register Vite teardown before browser launch so missing browsers fail without leaking a test server.",
     "Preserve all baseline security cases and register four mandatory CI regressions."
   ],
-  "hostedCi": "pending-next-commit",
+  "hostedCi": {
+    "verifiedAt": "2026-12-10T11:09:59.788612+00:00",
+    "commit": "f362559065e627510cd5c3b2b45df9ba566ce439",
+    "event": "push",
+    "application": {
+      "runId": 48528348316,
+      "conclusion": "success",
+      "url": "https://github.com/roger-morrision/funded.app/actions/runs/48528348316"
+    },
+    "contractBytecode": {
+      "runId": 48528348375,
+      "jobId": 149088922017,
+      "conclusion": "success",
+      "url": "https://github.com/roger-morrision/funded.app/actions/runs/48528348375"
+    },
+    "scope": "Hosted builds and regression checks; no deployment or live financial acceptance."
+  },
   "mainnetChanges": 0,
   "financialActions": 0
 }

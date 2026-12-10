@@ -17,14 +17,45 @@ export function assertFreshTradeDebit(before,after){
   assert(Number.isSafeInteger(before)&&Number.isSafeInteger(after)&&after>=0&&before>after
     &&before-after<=FRESH_TRADE_CAP_LAMPORTS,'Fresh native trade exceeds its 120m lamport envelope or balances are unavailable.');
 }
+const readyCollectionStatuses=new Set([null,'complete','nothing-to-collect','no-fees','retryable-before-submission']);
+const canonicalMint=value=>{try{return typeof value==='string'&&new PublicKey(value).toBase58()===value;}catch{return false;}};
+const pendingCollectionIdentity=(row,field)=>{
+  const signature=row?.[field],alias=field==='signature'?'collectionSignature':'signature';
+  return row&&canonicalMint(row.mint)&&typeof signature==='string'&&/^[1-9A-HJ-NP-Za-km-z]{64,88}$/.test(signature)
+    &&(!Object.hasOwn(row,alias)||row[alias]===signature);
+};
+export async function requireFreshCollectionReadiness(ctx,mint){
+  assert(canonicalMint(mint),'Collection target mint must be canonical.');
+  const candidates=expectStatus(await ctx.api.get('/api/keeper/collection-candidates',{auth:true}),200,'keeper collection candidates');
+  assert(candidates?.cluster==='devnet'&&Array.isArray(candidates.mints)&&Array.isArray(candidates.pendingV3Collections)
+    &&Array.isArray(candidates.pendingV3Settlements),'Collection readiness snapshot is incomplete.');
+  const matches=candidates.mints.filter(row=>row?.mint===mint);
+  assert(matches.length===1&&matches[0].scope==='per-mint-v3'&&Object.hasOwn(matches[0],'collectionStatus')
+    &&readyCollectionStatuses.has(matches[0].collectionStatus),'Collection is not ready; reconcile the original lock before creating a fresh source.');
+  const pending=[...candidates.pendingV3Collections,...candidates.pendingV3Settlements];
+  assert(candidates.pendingV3Collections.every(row=>pendingCollectionIdentity(row,'signature'))
+    &&candidates.pendingV3Settlements.every(row=>pendingCollectionIdentity(row,'collectionSignature')),
+    'Collection readiness contains an ambiguous pending identity.');
+  assert(!pending.some(row=>row.mint===mint),
+    'Reconcile existing pending collections before creating a fresh source.');
+  return matches[0];
+}
+export function createFreshNativeTradeSigningGuard({ctx,mint,payer,before,connection,quote,beforeBuySigning=async()=>{}}){
+  return async details=>{
+    assert.equal(await connection.getBalance(payer,'confirmed'),before,'QA payer changed before final financial signing.');
+    // Re-read after unsigned preparation/watchdog admission, before the final
+    // caller lease check. This read never reconciles, replaces or signs a source.
+    await requireFreshCollectionReadiness(ctx,mint);
+    await beforeBuySigning({...details,mint,payer:payer.toBase58(),quoteId:quote.id,quoteExpiresAt:quote.expiresAt});
+    assert(Date.parse(quote.expiresAt)>Date.now()+15000,'The reviewed trade quote expired before financial transaction signing.');
+  };
+}
 export async function executeFreshNativeTrade({ctx,mint,journal,beforeBuySubmission=async()=>{},beforeBuySigning=async()=>{}}){
   assert(!ctx.dryRun&&QA_MINTS.has(mint)&&ctx.api.hasToken());
   const connection=ctx.chain.connection,payer=ctx.funder;
   assert.equal(await ctx.chain.programDataSha256(ctx.config.programId),ctx.config.programDataSha256);
   const baselineSlot=await connection.getSlot('finalized');
-  const candidates=expectStatus(await ctx.api.get('/api/keeper/collection-candidates',{auth:true}),200,'keeper collection candidates');
-  assert(![...(candidates.pendingV3Collections||[]),...(candidates.pendingV3Settlements||[])]
-    .some(row=>row.mint===mint),'Reconcile existing pending collections before creating a fresh source.');
+  await requireFreshCollectionReadiness(ctx,mint);
   const fees=expectStatus(await ctx.api.get('/api/service-fees'),200,'service fees');
   assert.equal(fees.cluster,'devnet');assert.equal(fees.tradeReferrals?.enabled,true);
   assert(Number.isSafeInteger(fees.policy?.tradeBps)&&fees.policy.tradeBps>0&&fees.policy.tradeBps<=500);
@@ -49,11 +80,8 @@ export async function executeFreshNativeTrade({ctx,mint,journal,beforeBuySubmiss
     quoteId:quote.id,buyLamports:'100000000',maximumDebitLamports:String(FRESH_TRADE_CAP_LAMPORTS),
     simulatedDebitLamports:String(before-simulatedAfter)});
   assert.equal(await connection.getBalance(payer.publicKey,'confirmed'),before,'QA payer changed after simulation; review concurrent spending first.');
-  const chain=createChain(connection,{persistSigned:row=>journal({event:'signed-buy',...row}),beforeSign:async details=>{
-    assert.equal(await connection.getBalance(payer.publicKey,'confirmed'),before,'QA payer changed before final financial signing.');
-    await beforeBuySigning({...details,mint,payer:payer.publicKey.toBase58(),quoteId:quote.id,quoteExpiresAt:quote.expiresAt});
-    assert(Date.parse(quote.expiresAt)>Date.now()+15000,'The reviewed trade quote expired before financial transaction signing.');
-  }});
+  const chain=createChain(connection,{persistSigned:row=>journal({event:'signed-buy',...row}),
+    beforeSign:createFreshNativeTradeSigningGuard({ctx,mint,payer:payer.publicKey,before,connection,quote,beforeBuySigning})});
   // A root controller can prepare the unsigned trade before starting its
   // bounded buyback-worker watchdog. No source-creating buy precedes admission.
   await beforeBuySubmission({mint,baselineSlot,payer:payer.publicKey.toBase58(),quoteId:quote.id,quoteExpiresAt:quote.expiresAt,

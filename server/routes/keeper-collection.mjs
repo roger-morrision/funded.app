@@ -80,6 +80,11 @@ export function createKeeperCollectionRoutes({
       if (!requireAuthorized(req, res)) return true;
       const state = await store.read();
       const audited=recordedV3Collections(state,solanaCluster);
+      // Match POST admission exactly: malformed originals still hold the mint
+      // even when they cannot qualify for the settlement/pending projections.
+      const unresolvedCollectionMints=new Set(Object.entries(state.collections||{}).filter(([signature,row])=>
+        row?.scope==='per-mint-v3'&&!completedNoFeeAttempt(state,row.mint,signature,audited,solanaCluster)
+        &&state.v3Settlements?.[row.signature]?.status!=='finalized').map(([,row])=>row.mint));
       const launches = Object.values(state.launches || {}).filter(row => !row.archivedAt && row.onchainVerified
         && row.cluster === 'devnet' && row.pumpFeeRoute?.router
         && row.pumpFeeRoute.router === row.creator
@@ -108,7 +113,8 @@ export function createKeeperCollectionRoutes({
         minimumCollectionLamports:'10000000', mints:launches.map(row => ({ mint:row.mint,
         scope:row.pumpFeeRoute.scope, collectionStatus:pausedMints.has(row.mint) ? 'collection-paused' : pendingV3Settlements.some(source=>source.mint===row.mint)
           ? env.FUNDED_V3_AUTO_SETTLEMENT_ENABLED === 'true' ? 'awaiting-automatic-settlement'
-            : 'awaiting-creator-settlement' : collectionAlertStatus(state,row.mint,audited,solanaCluster) })),
+            : 'awaiting-creator-settlement' : unresolvedCollectionMints.has(row.mint)?'review-required'
+            : collectionAlertStatus(state,row.mint,audited,solanaCluster) })),
         pendingSettlements:[], pendingV3Settlements });
     }
     if (req.method === 'POST' && url.pathname === '/api/keeper/collect') {
