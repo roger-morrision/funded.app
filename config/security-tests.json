@@ -3,6 +3,35 @@
   "scope": "Current-source security regressions including app trading-fee referral policy, atomic funding, receipt proofs, durable wallet-paid claims, backfill, rollback protection and versioned bonus scoring; local fixtures, not independent audit or live deployment acceptance.",
   "files": [
     {
+      "path": "tests/purchase-call-ledger.test.mjs",
+      "requiredTests": [
+        "PostgreSQL whole-ledger reload preserves purchase call attribution during unrelated journal updates",
+        "PostgreSQL migration normalizes absent and null purchase call buckets while preserving legacy purchase attribution"
+      ]
+    },
+    {
+      "path": "tests/callout-purchase.test.mjs",
+      "requiredTests": [
+        "purchase reader keeps transaction amounts and reserve MC separate from current wallet holdings"
+      ]
+    },
+    {
+      "path": "tests/purchase-call-routes.test.mjs",
+      "requiredTests": [
+        "three purchases with the same text record separate immutable purchase snapshots; receipt retry is idempotent",
+        "receipt identity survives chat/feed pruning and store reload",
+        "a purchase claim without server proof cannot become a call",
+        "retry repairs a feed write that failed after the chat message was saved",
+        "a verified buy without historical entry reserves never borrows the current MC for performance"
+      ]
+    },
+    {
+      "path": "tests/purchase-call.browser.test.mjs",
+      "requiredTests": [
+        "chat, Calls and Home show the receipt amount and entry MC for each buy without duplicate rows"
+      ]
+    },
+    {
       "path": "tests/claim-progress.browser.test.mjs",
       "requiredTests": [
         "a timed-out X claim keeps unverified payout confirmation pending",
