@@ -78,6 +78,44 @@ export async function loadV3SettlementPosition({ connection, signature, slot, pr
   while (!done) {
     const refs = await connection.getSignaturesForAddress(policyAddress,{limit:1000,...(before?{before}:{})},'finalized');
     if (!Array.isArray(refs) || refs.length > 1000) throw new Error('Invalid finalized policy history.');
+    const candidates = [], transactions = new Map();
+    let nextRead = 0;
+    if (cluster === 'devnet') {
+      // Admit the page before dispatching any read-ahead. The ordinary ordered
+      // verifier below still checks every ref and every transaction's contents.
+      const pageSeen = new Set(seen);
+      let previousPageSlot = previousSlot;
+      for (const ref of refs) {
+        if (!/^[1-9A-HJ-NP-Za-km-z]{64,88}$/.test(ref.signature || '') || pageSeen.has(ref.signature)
+          || ref.confirmationStatus !== 'finalized' || !Number.isSafeInteger(ref.slot) || ref.slot < 1 || ref.slot > previousPageSlot)
+          throw new Error('Finalized policy history has an ordering or finality gap.');
+        pageSeen.add(ref.signature); previousPageSlot = ref.slot;
+        if (ref.slot < slot) break;
+        if (ref.signature === signature) { if (ref.err) throw new Error('Settlement failed.'); continue; }
+        if (ref.slot > snapshot.context.slot || ref.err) continue;
+        if (ref.slot === slot) {
+          const index = order.indexOf(ref.signature);
+          if (index < 0) throw new Error('Policy history disagrees with its finalized block.');
+          if (index < targetIndex) continue;
+        }
+        candidates.push(ref);
+      }
+    }
+    const readTransaction = async ref => {
+      if (cluster !== 'devnet') return connection.getTransaction(ref.signature,{commitment:'finalized',maxSupportedTransactionVersion:1});
+      if (!transactions.has(ref.signature)) {
+        // A fixed window bounds RPC pressure and pending work. A rejected or
+        // deadline-aborted read prevents dispatch of any following window.
+        const window = candidates.slice(nextRead,nextRead + 4);
+        const values = await Promise.all(window.map(item => Promise.resolve().then(() =>
+          connection.getTransaction(item.signature,{commitment:'finalized',maxSupportedTransactionVersion:1}))));
+        nextRead += window.length;
+        window.forEach((item,index) => transactions.set(item.signature,values[index]));
+      }
+      const value = transactions.get(ref.signature);
+      transactions.delete(ref.signature);
+      return value;
+    };
     for (const ref of refs) {
       if (!/^[1-9A-HJ-NP-Za-km-z]{64,88}$/.test(ref.signature || '') || seen.has(ref.signature)
         || ref.confirmationStatus !== 'finalized' || !Number.isSafeInteger(ref.slot) || ref.slot < 1 || ref.slot > previousSlot)
@@ -91,7 +129,7 @@ export async function loadV3SettlementPosition({ connection, signature, slot, pr
         if (index < 0) throw new Error('Policy history disagrees with its finalized block.');
         if (index < targetIndex) continue;
       }
-      const tx = await connection.getTransaction(ref.signature,{commitment:'finalized',maxSupportedTransactionVersion:1});
+      const tx = await readTransaction(ref);
       if (!tx || tx.slot !== ref.slot || tx.meta?.err !== null || tx.transaction?.signatures?.[0] !== ref.signature)
         throw new Error('Finalized later settlement history is unavailable.');
       const message = tx.transaction.message;

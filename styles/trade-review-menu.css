@@ -4,3 +4,7 @@ html body > .quick-buy-menu a.card-review-buy:focus-visible { outline:2px solid 
 html body #main-content .home-launch-card .home-launch-card-actions.has-buy-presets { grid-template-columns:minmax(0,1fr) 44px 44px; }
 html body #main-content#main-content .home-launch-card .home-launch-card-actions > .quick-buy-menu-host { justify-self:start; align-self:center; width:auto; height:36px; min-height:36px; min-width:0; border:0; background:transparent; padding:0; }
 html body #main-content#main-content .quick-buy-toggle { display:inline-flex; align-items:center; justify-content:center; text-align:center; width:auto; min-width:96px; height:36px; min-height:36px; margin:0; padding:0 12px; font:700 12px/1 sans-serif; white-space:nowrap; }
+@media (max-width:600px), (pointer:coarse) {
+ html body #main-content#main-content .quick-buy-toggle,
+ html body #main-content#main-content .home-launch-card .home-launch-card-actions > .quick-buy-menu-host { height:44px; min-height:44px; }
+}

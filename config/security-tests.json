@@ -239,6 +239,12 @@
     {
       "path": "tests/security/configurable-settlement-history.test.mjs",
       "requiredTests": [
+        "Devnet cumulative history uses bounded parallel finalized reads without skipping proof",
+        "Mainnet cumulative history keeps transaction reads serial",
+        "Devnet cumulative history rejects malformed pages before starting transaction reads",
+        "Devnet cumulative history stops later read windows after a rejected transaction proof",
+        "Devnet cumulative history deadline stops further windows and observes late read rejections",
+        "Devnet cumulative history observes late window rejections after a synchronous read failure",
         "cumulative settlement reconstruction survives both configurable buyback variants",
         "unknown writable policy instructions still block cumulative settlement payouts"
       ]
@@ -2466,6 +2472,7 @@
     {
       "path": "tests/quick-buy-menu.browser.test.mjs",
       "requiredTests": [
+        "Quick Buy button follows preparation wallet approval and confirmation before restoring its label",
         "Quick Buy directs a remote Phantom wallet to the current app host before trade preparation"
       ]
     },

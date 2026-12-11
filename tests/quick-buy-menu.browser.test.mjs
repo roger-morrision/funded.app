@@ -94,14 +94,43 @@ test('ported Quick Buy keeps Preparing feedback on its originating button and re
   try{
     await page.evaluate(()=>{const request=window.app.apiRequest;window.app.apiRequest=async(...args)=>{
       if(args[0]==='/api/service-fees')await new Promise((resolve,reject)=>{window.releasePreparation=resolve;window.failPreparation=reject;});return request(...args);};});
-    const toggle=page.getByRole('button',{name:'Quick Buy TEST'});
+    const toggle=page.locator('[data-quick-buy-toggle]');
     await toggle.click();await page.getByRole('link',{name:'Buy 0.5 SOL',exact:true}).click();
-    await expect(toggle).toHaveText('Preparing…');assert.equal(await page.evaluate(()=>window.approvals.length),0);
+    await expect(toggle).toHaveText('Preparing buy…');assert.equal(await page.evaluate(()=>window.approvals.length),0);
     await page.evaluate(()=>window.releasePreparation());await expect.poll(()=>page.evaluate(()=>window.approvals.length)).toBe(1);
     await expect(toggle).toHaveText('Quick Buy');assert.equal(await page.evaluate(()=>window.prepared.length),1);
-    await toggle.click();await page.getByRole('link',{name:'Buy 1 SOL',exact:true}).click();await expect(toggle).toHaveText('Preparing…');
+    await toggle.click();await page.getByRole('link',{name:'Buy 1 SOL',exact:true}).click();await expect(toggle).toHaveText('Preparing buy…');
     await page.evaluate(()=>window.failPreparation(new Error('Fee read unavailable')));await expect(toggle).toHaveText('Quick Buy');
     assert.equal(await page.evaluate(()=>window.approvals.length),1);assert.equal(await page.evaluate(()=>window.toasts.at(-1)),'Fee read unavailable');
+  }finally{await browser.close();await server.close();}
+});
+
+test('Quick Buy button follows preparation wallet approval and confirmation before restoring its label',async()=>{
+  const {browser,page,server}=await fixture();
+  try{
+    await page.route('**/pump-trading.js*',route=>route.fulfill({contentType:'text/javascript',body:`
+      export async function buildTradeTransaction(input){window.prepared.push({mint:String(input.mint),amount:input.amount});return{quoteMint:'So11111111111111111111111111111111111111112',quoteSymbol:'SOL',feePolicy:{},instructions:[],side:'buy',inputAmount:Number(input.amount),user:input.user};}
+      export async function submitTrade(input){input.onStatus('Waiting for wallet approval…');await input.provider.signTransaction({});input.onStatus('Wallet signed. Submitting trade to Solana…');await new Promise(resolve=>window.releaseSubmission=resolve);input.onStatus('Confirming trade on Solana…');await new Promise(resolve=>window.releaseConfirmation=resolve);return{signature:'fixture-only',confirmedAt:new Date().toISOString()};}
+    `}));
+    await page.evaluate(()=>{
+      const request=window.app.apiRequest;window.app.apiRequest=async(...args)=>{if(args[0]==='/api/service-fees')await new Promise(resolve=>window.releasePreparation=resolve);return request(...args);};
+      window.app.wallet.signTransaction=async()=>{window.approvals.push('requested');await new Promise(resolve=>window.releaseApproval=resolve);return{};};
+    });
+    const button=page.locator('[data-quick-buy-toggle]');
+    await button.click();await page.getByRole('link',{name:'Buy 0.5 SOL',exact:true}).click();
+    await expect(button).toHaveText('Preparing buy…');assert.equal(await page.evaluate(()=>window.approvals.length),0);
+    await expect(button).toHaveAccessibleName('Preparing buy… $TEST');
+    await page.evaluate(()=>window.releasePreparation());
+    await expect(button).toHaveText('Approve in wallet…');assert.equal(await page.evaluate(()=>window.approvals.length),1);
+    await expect(button).toHaveAccessibleName('Approve in wallet… $TEST');
+    await page.evaluate(()=>window.releaseApproval());
+    await expect(button).toHaveText('Confirming buy…');assert.equal(await page.evaluate(()=>window.toasts.length),0);
+    await expect(button).toHaveAccessibleName('Confirming buy… $TEST');
+    await page.evaluate(()=>window.releaseSubmission());await expect(button).toHaveText('Confirming buy…');
+    await page.evaluate(()=>window.releaseConfirmation());await expect(button).toHaveText('Quick Buy');
+    await expect(button).toHaveAccessibleName('Quick Buy TEST');
+    assert.equal(await page.evaluate(()=>window.approvals.length),1);
+    assert.match(await page.evaluate(()=>window.toasts[0]),/^Bought \$TEST/);
   }finally{await browser.close();await server.close();}
 });
 test('modified and middle preset clicks leave native review-link defaults uncancelled without preparing a trade',async()=>{

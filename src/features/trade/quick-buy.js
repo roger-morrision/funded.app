@@ -16,10 +16,12 @@ export async function quickBuy(app, { mint, amountSol, symbol = '', dexId = '', 
   if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(mint || '') || !(Number(amountSol) > 0)) return;
   busy = true;
   const label = button?.textContent;
-  const setLabel = text => { if (button) button.textContent = text; };
+  const accessibleLabel = button?.getAttribute('aria-label');
   const ticker = symbol ? `$${String(symbol).replace(/^\$/, '')}` : 'this token';
+  const setLabel = text => { if (button) { button.textContent = text; button.setAttribute('aria-label', `${text} ${ticker}`); } };
   let trade=null;
   try {
+    setLabel('Preparing buy…');
     if (!app.wallet) await app.connectWallet();
     const session = app.captureWalletSession?.();
     if (!session?.provider || !app.canSignTransactions?.(session.provider)) throw new Error('Connect a wallet that can sign transactions to buy.');
@@ -27,7 +29,6 @@ export async function quickBuy(app, { mint, amountSol, symbol = '', dexId = '', 
       const host = globalThis.location?.host || 'this app';
       throw new Error(`Open ${host} inside the Phantom app to buy with your phone wallet.`);
     }
-    setLabel('Preparing…');
     await refreshServiceFees(app);
     const lazy = await import('./lazy-trading.js');
     if (dexId) lazy.setTradeVenueHint?.(mint, dexId);
@@ -69,6 +70,8 @@ export async function quickBuy(app, { mint, amountSol, symbol = '', dexId = '', 
         recordTradeRecovery(pending);
       },
       onStatus: message => {
+        if (message === 'Waiting for wallet approval…') setLabel('Approve in wallet…');
+        if (message === 'Wallet signed. Submitting trade to Solana…' || message === 'Confirming trade on Solana…') setLabel('Confirming buy…');
         app.setTradeStatus?.(message);
         if(message.startsWith('Approve token account setup:'))app.showToast?.(message);
       } });
@@ -96,6 +99,10 @@ export async function quickBuy(app, { mint, amountSol, symbol = '', dexId = '', 
     void app.apiRequest?.('/api/client-errors', { method: 'POST', body: { area: 'quick-buy', side: 'buy', mint, message: message.slice(0, 300) } }).catch(() => {});
   } finally {
     busy = false;
-    if (button && label != null) button.textContent = label;
+    if (button && label != null) {
+      button.textContent = label;
+      if (accessibleLabel == null) button.removeAttribute('aria-label');
+      else button.setAttribute('aria-label', accessibleLabel);
+    }
   }
 }
