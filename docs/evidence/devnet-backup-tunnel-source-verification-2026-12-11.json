@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-11T03:12:22.758Z",
+  "scope": "Dependent Devnet tunnel resume source fix and isolated Docker verification",
+  "issue": "Tunnel shares app network namespace. A stopped/restarted app can leave a running tunnel attached to the prior namespace; the prior backup resumed only financial writers.",
+  "observedLive": {
+    "publicFailure": "Cloudflare530/1033",
+    "appHealthy": true,
+    "exactTunnelManualRestartAt": "2026-12-11T03:05:03.630314674Z",
+    "fourEdgeRegistrationsBy": "2026-12-11T03:05:08Z",
+    "publicRecovered": true,
+    "mainnetUnchanged": true,
+    "qualification": "No pre-restart namespace inode was captured for that outage; the local Docker fixture independently reproduced the namespace lifecycle boundary."
+  },
+  "fix": [
+    "Admit exact tunnel image, config, read-only mounts and app shared-network relationship",
+    "Attempt all original writer resumes before refreshing only the original dependent tunnel",
+    "Require a running original app, exact tunnel ID/config/mounts and a freshly shared network namespace after refresh",
+    "Keep dependent recovery errors in the durable report; deploy both reviewed Python files together"
+  ],
+  "verification": {
+    "pythonTests": 17,
+    "failed": 0,
+    "sourceBudgetFiles": 2222,
+    "sourceBudgetIncreased": false,
+    "mainScriptLines": 492,
+    "companionLines": 54,
+    "independentReviewPassed": true,
+    "actualLocalDockerNamespaceReproductionPassed": true,
+    "localContainersRemoved": true,
+    "pythonCompilePassed": true,
+    "diffCheckPassed": true
+  },
+  "qualification": "No app/worker or Mainnet source deployment is included by this tool-only source verification. Final committed tool preflight and any later live verification are recorded separately.",
+  "artifacts": [
+    {
+      "path": "scripts/devnet-backup-restore.py",
+      "sha256": "b6e433b7ee7b48f328d69b82907ba290c0790a3f8d7a33a6cb8824a8ab4eb403"
+    },
+    {
+      "path": "scripts/devnet_backup_tunnel.py",
+      "sha256": "121fec1acbc6babd8fd14931253f8a371f72787a1b7be0ac734b2d24a52f6a13"
+    },
+    {
+      "path": "tests/devnet_backup_restore_test.py",
+      "sha256": "add1e4bc7a5070da39f32c39a3cdae23d0527c86f4bf3dd7dbd939e05962ee1d"
+    },
+    {
+      "path": "tmp/devnet-continue-tunnel-tests-root-20261211.log",
+      "sha256": "349794fb2344d534f06835ad70a10da5bc391a2787aea9c24f9ebf1d69fad5cb"
+    },
+    {
+      "path": "tmp/devnet-continue-tunnel-netns-local-20261211.json",
+      "sha256": "bb6a8b2a4f4b4b77a2571183768ecc7b47d7b8bd74713f563907890d2808653f"
+    },
+    {
+      "path": "tmp/devnet-continue-tunnel-recovery-20261211.json",
+      "sha256": "35f65bae1a412a45e705bac314e92b05aaf225bf0789d6ccde4c8cacae23fcd7"
+    }
+  ]
+}

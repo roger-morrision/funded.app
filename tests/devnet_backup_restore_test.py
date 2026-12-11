@@ -157,6 +157,8 @@ class BackupAdmissionTests(unittest.TestCase):
                                   'Destination': mounts[role], 'RW': True}]
             cfg['services'][role] = spec
             rows[name] = row
+        cfg['services']['tunnel']['network_mode'] = 'service:app'
+        rows[project + '-tunnel-1']['HostConfig'] = {'NetworkMode': 'container:' + rows[project + '-app-1']['Id']}
         ledger = root / 'funded_vip_devnet_app' / 'automatic-rewards.json'
         ledger.write_text('{}')
         path.write_text(json.dumps(cfg))
@@ -183,7 +185,8 @@ class BackupAdmissionTests(unittest.TestCase):
 
         def probe(target=output):
             with patch.object(backup, 'DEVNET_ROOT', root), patch.object(backup, 'run', side_effect=run), \
-                 patch.object(backup, 'inspect', side_effect=inspect):
+                 patch.object(backup, 'inspect', side_effect=inspect), \
+                 patch.object(backup.devnet_backup_tunnel, 'network_namespace', return_value=(1, 10)):
                 return backup.inspect_target(path, target)
 
         return cfg, rows, images, path, output, ledger, probe
@@ -216,6 +219,7 @@ class BackupAdmissionTests(unittest.TestCase):
             found = probe()
             self.assertEqual((found['revision'], found['priceSignerRevision']), ('1' * 40, '2' * 40))
             self.assertEqual(found['files']['app'], ledger.parent)
+            self.assertEqual(found['tunnelNamespace'], (1, 10))
             self.assertFalse(output.exists())
             self.assertEqual(active.read_text(), 'still held')
             with self.assertRaisesRegex(ValueError, 'Unresolved ledger lock'):
@@ -227,7 +231,9 @@ class BackupAdmissionTests(unittest.TestCase):
             ('runtime-hash', 'config or health'), ('db-mount', 'Running mounts'),
             ('db-output', 'inside a financial volume'), ('older-case-lock', 'Unresolved ledger lock'),
             ('mainnet', 'explicitly identify'), ('foreign-runtime', 'Unexpected running Devnet'),
-            ('db-image-volume', 'unreviewed data mount'),
+            ('db-image-volume', 'unreviewed data mount'), ('missing-tunnel', 'missing services'),
+            ('tunnel-wrong-app', 'not bound to the exact app'), ('tunnel-wrong-mode', 'must share its app'),
+            ('tunnel-hash', 'config or health'),
         ]:
             with self.subTest(change=change), tempfile.TemporaryDirectory() as folder:
                 root = Path(folder)
@@ -254,6 +260,14 @@ class BackupAdmissionTests(unittest.TestCase):
                     app['Config']['Labels']['com.docker.compose.project'] = 'richpad-mainnet'
                 if change == 'db-image-volume':
                     images[db['Image']]['Config']['Volumes']['/var/lib/postgresql/other'] = {}
+                if change == 'missing-tunnel':
+                    del rows['funded-vip-devnet-tunnel-1']
+                if change == 'tunnel-wrong-app':
+                    rows['funded-vip-devnet-tunnel-1']['HostConfig']['NetworkMode'] = 'container:' + db['Id']
+                if change == 'tunnel-wrong-mode':
+                    cfg['services']['tunnel']['network_mode'] = 'bridge'
+                if change == 'tunnel-hash':
+                    rows['funded-vip-devnet-tunnel-1']['Config']['Labels']['com.docker.compose.config-hash'] = db['Id']
                 with self.assertRaisesRegex(ValueError, message):
                     probe(output)
                 self.assertFalse(output.exists())
@@ -311,6 +325,7 @@ class BackupAdmissionTests(unittest.TestCase):
 
         with patch.object(backup, 'run', side_effect=run), \
              patch.object(backup, 'inspect', side_effect=lambda name: {'Id': name, 'State': {'Running': True, 'Health': {'Status': 'healthy'}}}), \
+             patch.object(backup.devnet_backup_tunnel, 'refresh_tunnel', return_value=False), \
              patch.object(backup, 'save_report', side_effect=lambda _output, report: reports.append(report.copy())):
             with self.assertRaises(subprocess.CalledProcessError):
                 backup.execute_backup(target, Path('unused'))
@@ -318,6 +333,78 @@ class BackupAdmissionTests(unittest.TestCase):
         self.assertEqual(reports[-1]['status'], 'failed')
         self.assertEqual(reports[-1]['snapshotError']['exitCode'], 12)
         self.assertEqual(reports[-1]['resumeErrors']['price-signer']['exitCode'], 13)
+
+    def test_partial_snapshot_refreshes_the_retained_tunnel_after_the_app_and_all_writers_resume(self):
+        for mode in ['app-restarted', 'app-unchanged', 'tunnel-refresh-failed', 'tunnel-still-stale']:
+            with self.subTest(mode=mode):
+                ids = {role: role + '-id' for role in [*backup.WRITERS, 'tunnel']}
+                target = dict(revision='1' * 40, appImage='app-image', priceSignerRevision='2' * 40,
+                              priceSignerImage='signer-image', databaseImage='db-image', databaseBytes=10,
+                              financialFileBytes=10, ids=ids, stamps={})
+                attempts, reports = [], []
+                rows = {name: {'Id': name, 'Image': role + '-image', 'State': {'Running': True, 'StartedAt': 'original',
+                        'Pid': index + 10, 'Health': {'Status': 'healthy'}}, 'Config': {'Labels': {
+                        'com.docker.compose.project.config_files': '/devnet/compose.json', 'com.docker.compose.config-hash': role,
+                        'com.docker.compose.project': 'funded-vip-devnet', 'com.docker.compose.service': role}},
+                        'Mounts': []} for index, (role, name) in enumerate(ids.items())}
+                tunnel = rows[ids['tunnel']]
+                tunnel['HostConfig'] = {'NetworkMode': 'container:' + ids['app']}
+                for role, name in ids.items():
+                    row = rows[name]
+                    target['stamps'][role] = (name, row['Image'], 'original', '/devnet/compose.json', role, {})
+                target['tunnelNamespace'] = (1, 1)
+
+                def run(args, **_):
+                    action, name = args[1], args[-1]
+                    attempts.append((action, name))
+                    if action == 'start' and name == ids['app'] and mode != 'app-unchanged':
+                        rows[name]['State'].update(StartedAt='restarted', Pid=100)
+                    if action == 'restart':
+                        if mode == 'tunnel-refresh-failed':
+                            raise subprocess.TimeoutExpired(args, 30)
+                        tunnel['State']['StartedAt'] = 'restarted'
+                        if mode != 'tunnel-still-stale':
+                            tunnel['State']['Pid'] = 101
+
+                def inspect(name):
+                    return rows[name]
+
+                def stat_namespace(path):
+                    pid = int(path.parts[-3])
+                    return type('Stat', (), {'st_dev': 1, 'st_ino': 2 if pid >= 100 else 1})()
+
+                with patch.object(backup, 'run', side_effect=run), patch.object(backup, 'inspect', side_effect=inspect), \
+                     patch.object(Path, 'stat', autospec=True, side_effect=stat_namespace), \
+                     patch.object(backup, 'write_snapshot', side_effect=ValueError('failed after possible app stop')), \
+                     patch.object(backup, 'save_report', side_effect=lambda _output, report: reports.append(report.copy())):
+                    with self.assertRaises(ValueError):
+                        backup.execute_backup(target, Path('unused'))
+                expected = [('start', ids[role]) for role in reversed(backup.WRITERS)]
+                if mode != 'app-unchanged':
+                    expected.append(('restart', ids['tunnel']))
+                self.assertEqual(attempts, expected)
+                report = reports[-1]
+                self.assertTrue(report['writersResumed'])
+                failed = mode in ('tunnel-refresh-failed', 'tunnel-still-stale')
+                self.assertEqual(report['tunnelNamespaceVerified'], not failed)
+                if failed:
+                    expected_error = 'TimeoutExpired' if mode == 'tunnel-refresh-failed' else 'ValueError'
+                    self.assertEqual(report['tunnelError']['errorType'], expected_error)
+                else:
+                    self.assertEqual(report['tunnelRefreshed'], mode == 'app-restarted')
+
+    def test_tunnel_does_not_restart_against_an_app_that_failed_to_stay_running(self):
+        helper = backup.devnet_backup_tunnel
+        app = {'Id': 'app-id', 'Image': 'app-image', 'State': {'Running': False, 'Pid': 0, 'StartedAt': 'restarted'},
+               'Config': {'Labels': {'com.docker.compose.project.config_files': '/devnet/compose.json',
+                                     'com.docker.compose.config-hash': 'app-hash'}}, 'Mounts': []}
+        tunnel = dict(app, Id='tunnel-id', Image='tunnel-image', HostConfig={'NetworkMode': 'container:app-id'})
+        rows = {'app-id': app, 'tunnel-id': tunnel}
+        target = { 'ids': {'app': 'app-id', 'tunnel': 'tunnel-id'}, 'stamps': {
+            role: (*helper.service_stamp(row, Path)[:2], 'original', *helper.service_stamp(row, Path)[3:])
+            for role, row in [('app', app), ('tunnel', tunnel)]}, 'tunnelNamespace': (1, 1)}
+        with self.assertRaisesRegex(ValueError, 'app or tunnel process is unavailable'):
+            helper.refresh_tunnel(target, rows.__getitem__, lambda *_a, **_k: self.fail('Unavailable app must never refresh tunnel'), Path)
 
     def test_restore_and_exact_cleanup_failures_are_both_retained_without_command_text(self):
         image, container = 'sha256:' + 'b' * 64, 'c' * 64

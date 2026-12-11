@@ -7,6 +7,7 @@ journal describe the same stopped state. Services restart even on failure.
 """
 import argparse
 import hashlib
+import importlib.util
 import json
 import os
 from pathlib import Path, PurePosixPath
@@ -15,10 +16,16 @@ import shutil
 import signal
 import stat
 import subprocess
+import sys
 import tarfile
 import time
 import traceback
 import uuid
+
+sys.dont_write_bytecode = True
+tunnel_spec = importlib.util.spec_from_file_location('devnet_backup_tunnel', Path(__file__).with_name('devnet_backup_tunnel.py'))
+devnet_backup_tunnel = importlib.util.module_from_spec(tunnel_spec)
+tunnel_spec.loader.exec_module(devnet_backup_tunnel)
 
 PROJECT = 'funded-vip-devnet'
 DEVNET_ROOT = Path('/opt/funded-vip-devnet')
@@ -193,13 +200,13 @@ def inspect_target(compose_path, output):
         labels = row['Config']['Labels']
         require(labels.get('com.docker.compose.project') == PROJECT and labels.get('com.docker.compose.service') == service
                 and SHA.fullmatch(row['Id']) and row['State']['Running'], 'Unexpected running Devnet container identity')
-        if service not in {*WRITERS, 'db'}:
+        if service not in {*WRITERS, 'db', 'tunnel'}:
             continue
         config_file = Path(labels['com.docker.compose.project.config_files'])
         require(config_file.is_relative_to(DEVNET_ROOT) and config_file.name == 'compose.json'
-                and (service not in APP_ROLES or config_file == compose_path), 'Runtime is detached from the current Devnet Compose')
+                and (service not in {*APP_ROLES, 'tunnel'} or config_file == compose_path), 'Runtime is detached from the current Devnet Compose')
         require(SHA.fullmatch(hashes[service]) and labels.get('com.docker.compose.config-hash') == hashes[service]
-                and row['State'].get('Health', {}).get('Status') == 'healthy', 'Devnet service config or health differs')
+                and (service == 'tunnel' or row['State'].get('Health', {}).get('Status') == 'healthy'), 'Devnet service config or health differs')
         image = settings['image']
         require(IMAGE.fullmatch(image) and row['Image'] == row['Config']['Image'] == image, 'Service must use the exact local immutable image')
         env = service_environment(row['Config']['Env'])
@@ -217,8 +224,9 @@ def inspect_target(compose_path, output):
         if service in FINANCIAL_MOUNTS:
             endpoints[service] = mounts[FINANCIAL_MOUNTS[service]]
         ids[service] = row['Id']
-        stamps[service] = (row['Id'], image, row['State']['StartedAt'], str(config_file), hashes[service],
-                           {target: identity(item[1]) for target, item in mounts.items()})
+        stamps[service] = devnet_backup_tunnel.service_stamp(row, identity)
+    require(cfg['services']['tunnel']['network_mode'] == 'service:app', 'Compose tunnel must share its app network namespace')
+    tunnel_namespace = devnet_backup_tunnel.shared_namespace(roles['app'], roles['tunnel'])
     require(len({entry[3] for entry in endpoints.values()}) == len(FINANCIAL_MOUNTS)
             and len({identity(entry[1]) for entry in endpoints.values()}) == len(FINANCIAL_MOUNTS), 'Financial volumes alias')
     other_mounts = [Path(mount['Source']).resolve() for service in RUNNING_ROLES - {*WRITERS, 'db'}
@@ -239,7 +247,8 @@ def inspect_target(compose_path, output):
     require((identity(compose_path), digest(compose_path)) == compose_stamp, 'Compose changed during backup admission')
     return {'revision': revision, 'appImage': app_image, 'priceSignerRevision': signer_revision,
             'priceSignerImage': signer['image'], 'databaseImage': database_image, 'databaseBytes': db_size,
-            'financialFileBytes': sizes, 'ids': ids, 'stamps': stamps, 'files': files, 'composeStamp': compose_stamp}
+            'financialFileBytes': sizes, 'ids': ids, 'stamps': stamps, 'files': files, 'composeStamp': compose_stamp,
+            'tunnelNamespace': tunnel_namespace}
 
 
 def lock_file(path, create=False):
@@ -253,7 +262,7 @@ def verify_lock(path, stream):
 
 
 def admitted_identity(target):
-    return target['ids'], target['stamps'], target['composeStamp']
+    return target['ids'], target['stamps'], target['composeStamp'], target['tunnelNamespace']
 
 
 def error_record(error):
@@ -429,8 +438,14 @@ def execute_backup(target, output):
         finally:
             resume_errors, pending = resume_writers(target['ids'])
             report.update(writersResumed=not pending, resumeErrors=resume_errors, unhealthyWriters=pending)
+            try:
+                report['tunnelRefreshed'] = devnet_backup_tunnel.refresh_tunnel(target, inspect, run, identity)
+                report['tunnelNamespaceVerified'] = True
+            except Exception as error:
+                report.update(tunnelNamespaceVerified=False, tunnelError=failure_info(error))
             save_report(output, report)
         require(report['writersResumed'] and not report['resumeErrors'], 'One or more writers did not resume cleanly')
+        require(report['tunnelNamespaceVerified'], 'Devnet tunnel namespace verification failed')
         for name in ('database.dump', 'app.tar.gz', 'price-signer.tar.gz'):
             path = output / name
             report['artifacts'][name] = {'sha256': digest(path), 'bytes': path.stat().st_size}
