@@ -37,6 +37,11 @@ export function mountCalloutIntent(app) {
     const field = form.querySelector('input:not([type="checkbox"])');
     // Text written in the post-buy call pop-up on another page arrives here for review.
     let draft = ''; try { draft = sessionStorage.getItem('funded.postBuyCall.text') || ''; sessionStorage.removeItem('funded.postBuyCall.text'); } catch { /* optional */ }
+    try {
+      const purchase=JSON.parse(sessionStorage.getItem('funded.postBuyCall.purchase')||'null');
+      sessionStorage.removeItem('funded.postBuyCall.purchase');
+      if(purchase?.mint===app.getCoinMintAddress()&&address(purchase.author)&&/^[1-9A-HJ-NP-Za-km-z]{64,88}$/.test(purchase.signature||''))app.postBuyCallPurchase=purchase;
+    } catch { /* optional */ }
     if (field && draft && !field.value) { field.value = draft.slice(0, Number(field.maxLength) > 0 ? Number(field.maxLength) : 280); field.dispatchEvent(new Event('input', { bubbles: true })); }
     field?.focus({preventScroll:true}); form.scrollIntoView({block:'center'});
     fulfilled = true;

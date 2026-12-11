@@ -1,5 +1,5 @@
 import {escapeHtml as esc} from '../shared/display.js';
-import { callFigures, usdShort, signedUsd, multipleBadge, openCallShare } from '../callouts/call-share.js';
+import { callFigures, callMetricsMarkup, multipleBadge, openCallShare } from '../callouts/call-share.js';
 import { solUsdPrice } from '../shared/token-identity.js';
 import { icon } from '../../../ui-icons.js';
 
@@ -15,14 +15,13 @@ export function communityMessageMarkup(row, token = {}, solUsd = null, wallet = 
   const hue = [...String(row.author)].reduce((sum,c) => sum+c.charCodeAt(0),0)%360;
   const change = row.callout?.marketChangePercent;
   const calledCapSol = row.callout?.marketCapSol;
-  const currentCapSol = Number.isFinite(change) && calledCapSol > 0 ? calledCapSol * (1 + change / 100) : null;
-  const f = row.callout ? callFigures({ calledCapSol, currentCapSol, holdingPercent: row.callout.holdingPercent, solUsd }) : null;
+  const currentCapSol = row.callout?.currentMarketCapSol ?? (Number.isFinite(change) && calledCapSol > 0 ? calledCapSol * (1 + change / 100) : null);
+  const f = row.callout ? callFigures({ calledCapSol, currentCapSol, holdingPercent: row.callout.holdingPercent, solUsd, purchase:row.callout.purchase }) : null;
   const badge = f ? multipleBadge(f.multiple) : '';
   const trend = f && Number.isFinite(f.multiple) ? (f.multiple >= 1.05 ? 'up' : f.multiple <= 0.95 ? 'down' : 'flat') : 'flat';
   const symbol = token.symbol ? `$${token.symbol}` : short(row.mint);
   const logo = /^https:\/\//.test(token.logoUri || token.imageUri || '') ? `<img src="${esc(token.logoUri || token.imageUri)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : esc(String(token.symbol || '?').slice(0,2).toUpperCase());
-  const holdChange = f && Number.isFinite(f.holdChangeUsd) ? `<span class="home-call-pnl" data-trend="${f.holdChangeUsd >= 0 ? 'up' : 'down'}">${esc(signedUsd(f.holdChangeUsd))}</span>` : '';
-  const figures = f ? `<span><i>MC</i> ${esc(usdShort(f.currentCapUsd ?? f.calledCapUsd))}</span>${Number.isFinite(f.holdUsd) ? `<span><i>Hold</i> ${esc(usdShort(f.holdUsd))}</span>` : ''}${holdChange}` : '';
+  const figures = f ? callMetricsMarkup(f) : '';
   return `<article class="home-community-message home-call-card${row.callout ? ' is-call' : ''}" data-message-id="${esc(row.id)}">
     <header><span class="home-call-avatar" style="--author-hue:${hue}" aria-hidden="true">${esc(String(row.author).slice(0,2))}</span><a class="home-community-author" style="--author-hue:${hue}" href="/wallet/${encodeURIComponent(row.author)}">${esc(short(row.author))}</a>${badge ? `<b class="home-call-x" data-trend="${trend}" title="Market cap now vs. at the call">${esc(badge)}</b>` : row.callout ? '' : '<span class="home-community-kind">Chat</span>'}<time datetime="${esc(row.createdAt)}" title="${esc(row.createdAt)}">${esc(age(row.createdAt))}</time></header>
     <p>${esc(row.text)}</p>
@@ -100,7 +99,7 @@ export function mountHomeCommunity(app, document = globalThis.document) {
     const row=messages.find(item=>item.id===share.dataset.shareMessage);if(!row?.callout)return;
     const change=row.callout.marketChangePercent,called=row.callout.marketCapSol;
     void openCallShare({call:{id:row.id,mint:row.mint,author:row.author,text:row.text,createdAt:row.createdAt,calledMarketCapSol:called,
-      currentMarketCapSol:Number.isFinite(change)&&called>0?called*(1+change/100):null,holdingPercent:row.callout.holdingPercent,token:{symbol:tokenFor(row.mint).symbol||''}},
+      currentMarketCapSol:row.callout.currentMarketCapSol??(Number.isFinite(change)&&called>0?called*(1+change/100):null),holdingPercent:row.callout.holdingPercent,purchase:row.callout.purchase,token:{symbol:tokenFor(row.mint).symbol||''}},
       solUsd:app.coinSolUsdPrice||solUsdPrice(),wallet:app.connectedWalletAddress||null,referralCode:app.registeredShareCode?.()||''});
   });
   window.addEventListener('funded:token-identities',()=>{lastMarkup='';if(active())render();});

@@ -9,6 +9,7 @@ const buckets = ['launches', 'listings', 'listingQuotes', 'boostQuotes', 'boostR
 const referralBuckets = { referralCodes: 'codes', referralWallets: 'wallets', referralAttributions: 'attributions', referralChallenges: 'challenges' };
 buckets.push('creatorProfiles', 'top100Snapshots');
 buckets.push('productIssues');
+buckets.push('purchaseCalls');
 buckets.push('appTradeReferralQuotes','appTradeReferralReceipts','appTradeReferralPayments','appTradeReferralScans');
 buckets.push('adminSettings', 'adminAudit', 'adminWithdrawalIntents');
 buckets.push('launchServiceQuotes');

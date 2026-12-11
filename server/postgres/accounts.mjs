@@ -51,7 +51,12 @@ export function createAccountsRepository({ pool, ensureReady }) {
       const result = await pool.query('SELECT payload FROM state_entities WHERE bucket = $1 AND entity_key = $2', ['coinChats', mint]);
       return Array.isArray(result.rows[0]?.payload) ? result.rows[0].payload.slice(-limit) : [];
     },
-    async updateCoinChat(mint, mutator) {
+    async readPurchaseCall(id) {
+      await ensureReady();
+      const result=await pool.query('SELECT payload FROM state_entities WHERE bucket=$1 AND entity_key=$2',['purchaseCalls',id]);
+      return result.rows[0]?.payload||null;
+    },
+    async updateCoinChat(mint, mutator, {purchaseId=null}={}) {
       await ensureReady();
       const client = await pool.connect();
       try {
@@ -59,10 +64,15 @@ export function createAccountsRepository({ pool, ensureReady }) {
         // Coordinate with legacy whole-ledger writers, while unrelated chats coexist.
         await client.query('SELECT pg_advisory_xact_lock_shared(81730421)');
         await client.query('SELECT pg_advisory_xact_lock(81730425, hashtext($1))', [mint]);
+        if(purchaseId){
+          const prior=await client.query('SELECT payload FROM state_entities WHERE bucket=$1 AND entity_key=$2',['purchaseCalls',purchaseId]);
+          if(prior.rows.length){await client.query('COMMIT');return {status:409,error:'This purchase already has a call.'};}
+        }
         const row = await client.query('SELECT payload FROM state_entities WHERE bucket=$1 AND entity_key=$2', ['coinChats', mint]);
         const messages = Array.isArray(row.rows[0]?.payload) ? row.rows[0].payload : [];
         const result = mutator(messages);
         if (result && typeof result.then === 'function') throw new Error('Chat mutations must be synchronous.');
+        if(purchaseId&&result?.status===201)await client.query('INSERT INTO state_entities(bucket,entity_key,payload) VALUES($1,$2,$3::jsonb) ON CONFLICT DO NOTHING',['purchaseCalls',purchaseId,JSON.stringify({id:purchaseId,mint})]);
         await client.query('INSERT INTO state_entities(bucket,entity_key,payload) VALUES($1,$2,$3::jsonb) ON CONFLICT(bucket,entity_key) DO UPDATE SET payload=EXCLUDED.payload', ['coinChats', mint, JSON.stringify(messages.slice(-100))]);
         await client.query('COMMIT');
         return result;

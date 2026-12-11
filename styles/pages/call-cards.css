@@ -24,6 +24,7 @@ html body #main-content :is(.callout-token-row, .home-call-token) i { color: var
 html body #main-content :is(.callout-pnl, .home-call-pnl)[data-trend="up"] { color: #5ff0a8; font-weight: 700; }
 html body #main-content :is(.callout-pnl, .home-call-pnl)[data-trend="down"] { color: #ff8a96; font-weight: 700; }
 html body #main-content .callout-chevron { color: var(--fv-text-subtle); }
+html body #main-content .callout-purchase-amount { white-space:nowrap; font-family:var(--fv-font-data,monospace); font-variant-numeric:tabular-nums; }
 html body #main-content :is(.callout-share, .home-call-share) { min-height: 32px; margin-left: auto; padding: 0 12px; border: 1px solid var(--fv-border); border-radius: 999px; background: transparent; color: var(--fv-text-muted); font-size: 12px; font-weight: 600; cursor: pointer; }
 html body #main-content :is(.callout-share, .home-call-share):hover { border-color: var(--fv-accent, #f5b900); color: var(--fv-text); }
 html body #main-content .callout-card .callout-figures { margin: 0; color: var(--fv-text-subtle); font-size: 11px; }
