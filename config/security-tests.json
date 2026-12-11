@@ -7,7 +7,9 @@
       "requiredTests": [
         "a timed-out X claim keeps unverified payout confirmation pending",
         "the X controller reports a browser timeout as pending without claiming failure or payment",
-        "a verified X payout stays paid when refreshing the Rewards list fails"
+        "a verified X payout stays paid when refreshing the Rewards list fails",
+        "the X controller keeps retained originals and stopped wallet approvals pending without retrying",
+        "X preparation asks for wallet approval only when the prepared transaction reaches the wallet"
       ]
     },
     {
@@ -672,6 +674,10 @@
     {
       "path": "tests/security/combined-wallet-client.test.mjs",
       "requiredTests": [
+        "genuine SIWS bytes from another realm reach real server signature verification",
+        "SIWS byte validation rejects other views and forged Uint8Array tags before verification",
+        "cross-realm SIWS bytes retain account and signature size validation",
+        "oversized SIWS arrays are rejected before copying despite forged own length",
         "combined SIWS uses exactly one signIn and sends only public proof",
         "reuses a verified same-wallet session without a prompt",
         "SIWS cancellation never falls back or submits proof",
@@ -2464,6 +2470,18 @@
       "requiredTests": [
         "server transaction reads accept version 1 transactions",
         "installed web3.js reads version 1 messages like version 0 for account keys"
+      ]
+    },
+    {
+      "path": "tests/wallet-connect-races.test.mjs",
+      "requiredTests": [
+        "returning focus during wallet approval does not cancel combined sign-in",
+        "late passive Phantom discovery cannot supersede an interactive connection",
+        "an earlier Phantom restore event cannot cancel explicit approval in another wallet",
+        "an older same-provider rejection cannot clear a newer connection guard",
+        "approved wallet verification failure shows its actual error in the global toast",
+        "manual disconnect still cancels a pending combined wallet approval",
+        "cancelled explicit approval releases passive wallet reconciliation"
       ]
     }
   ]

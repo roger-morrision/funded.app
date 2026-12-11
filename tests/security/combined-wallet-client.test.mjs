@@ -2,14 +2,96 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import nacl from 'tweetnacl';
 import bs58 from 'bs58';
+import { runInNewContext } from 'node:vm';
 import * as combined from '../../wallet-combined-signin.js';
 import {createWalletSignIn} from '../../wallet-signin.js';
+import {createCombinedWalletAuth} from '../../server/combined-wallet-auth.mjs';
 const origin='https://funded.vip',cluster='devnet';
 const kp=nacl.sign.keyPair(),wallet=bs58.encode(kp.publicKey);
 const challenge=(kind='siws',now=Date.now())=>({challengeId:'a'.repeat(43),kind,origin,cluster,expiresAt:now+60000,...(kind==='siws'?{input:{domain:'funded.vip',uri:origin+'/',version:'1',statement:'Sign in',nonce:'a'.repeat(48),chainId:'solana:devnet',issuedAt:new Date(now).toISOString(),expirationTime:new Date(now+60000).toISOString()}}:{appUrl:origin+'/?walletAuthNonce='+ 'b'.repeat(48)})});
 const verified=()=>({authenticated:true,wallet,expiresAt:Date.now()+60000});
 const provider=()=>({isConnected:true,publicKey:{toBase58:()=>wallet},signTransaction:async()=>{},signIn:async()=>({account:{address:wallet,publicKey:kp.publicKey},signedMessage:new TextEncoder().encode('signed message'),signature:new Uint8Array(64),signatureType:'ed25519'})});
 const request=async(path)=>({available:true,data:path.endsWith('/prepare')?challenge():{authenticated:false}});
+
+test('genuine SIWS bytes from another realm reach real server signature verification', async () => {
+ const foreignBytes=runInNewContext('(bytes) => new Uint8Array(bytes)');
+ for (const field of ['publicKey','signature','signedMessage']) {
+  const records=new Map();
+  const auth=createCombinedWalletAuth({
+   authPut:async (_kind,key,value)=>records.set(key,value),
+   authRead:async (_kind,key)=>records.get(key),
+   authTake:async (_kind,key)=>{const value=records.get(key);records.delete(key);return value;},
+  },async address=>({...verified(),wallet:address}));
+  const c=await auth.prepareCombined('siws',origin,cluster),i=c.input;
+  const message=new TextEncoder().encode(`${i.domain} wants you to sign in with your Solana account:\n${wallet}\n\n${i.statement}\n\nURI: ${i.uri}\nVersion: ${i.version}\nChain ID: ${i.chainId}\nNonce: ${i.nonce}\nIssued At: ${i.issuedAt}\nExpiration Time: ${i.expirationTime}`);
+  const output={account:{address:wallet,publicKey:kp.publicKey},signedMessage:message,signature:nacl.sign.detached(message,kp.secretKey),signatureType:'ed25519'};
+  const bytes=field==='publicKey'?output.account:output;
+  bytes[field]=foreignBytes(bytes[field]);
+  const p=provider();p.signIn=async()=>output;
+  const result=await combined.connectWalletWithCombinedSignIn({provider:p,
+   request:async path=>({available:true,data:path.endsWith('/prepare')?c:{authenticated:false}}),
+   complete:body=>auth.verifyCombined(body,origin,cluster),origin,cluster});
+  assert.equal(result.authenticated,true,`${field} must retain its Uint8Array contract across realms`);
+ }
+});
+
+test('SIWS byte validation rejects other views and forged Uint8Array tags before verification', async () => {
+ const forgedView=new Uint16Array(32);Object.defineProperty(forgedView,Symbol.toStringTag,{value:'Uint8Array'});
+ const invalid=[new DataView(new ArrayBuffer(64)),new Uint16Array(32),forgedView,
+  {[Symbol.toStringTag]:'Uint8Array',length:64},Array(64).fill(0)];
+ for (const field of ['publicKey','signature','signedMessage']) for (const value of invalid) {
+  const p=provider(),output=await p.signIn();
+  (field==='publicKey'?output.account:output)[field]=value;
+  p.signIn=async()=>output;
+  await assert.rejects(combined.connectWalletWithCombinedSignIn({provider:p,request,
+   complete:()=>assert.fail('Invalid byte types reached verification.'),origin,cluster}),
+   field==='publicKey'?/Wallet account changed/:/Invalid SIWS signature output/);
+ }
+});
+
+test('cross-realm SIWS bytes retain account and signature size validation', async () => {
+ const foreignBytes=runInNewContext('(bytes) => new Uint8Array(bytes)');
+ const invalid=[
+  ['publicKey',nacl.sign.keyPair().publicKey,/Wallet account changed/],
+  ['signature',new Uint8Array(0),/Invalid SIWS signature output/],
+  ['signature',new Uint8Array(63),/Invalid SIWS signature output/],
+  ['signature',new Uint8Array(65),/Invalid SIWS signature output/],
+  ['signedMessage',new Uint8Array(0),/Invalid SIWS signature output/],
+  ['signedMessage',new Uint8Array(6145),/Invalid SIWS signature output/],
+ ];
+ for (const [field,value,error] of invalid) {
+  const p=provider(),output=await p.signIn();
+  (field==='publicKey'?output.account:output)[field]=foreignBytes(value);
+  p.signIn=async()=>output;
+  await assert.rejects(combined.connectWalletWithCombinedSignIn({provider:p,request,
+   complete:()=>assert.fail('Invalid wallet proof reached verification.'),origin,cluster}),error);
+ }
+});
+
+test('oversized SIWS arrays are rejected before copying despite forged own length', async () => {
+ const NativeUint8Array=Uint8Array;
+ for (const [field,size,error] of [
+  ['publicKey',33,/Wallet account changed/],
+  ['signature',65,/Invalid SIWS signature output/],
+  ['signedMessage',6145,/Invalid SIWS signature output/],
+ ]) {
+  const p=provider(),output=await p.signIn(),oversized=new NativeUint8Array(size);
+  Object.defineProperty(oversized,'length',{get:()=>field==='publicKey'?32:field==='signature'?64:1});
+  (field==='publicKey'?output.account:output)[field]=oversized;
+  let copies=0,completions=0,retries=0;
+  p.signIn=async()=>output;
+  globalThis.Uint8Array=class extends NativeUint8Array {
+   constructor(value,...args) { if(value===oversized)copies++;super(value,...args); }
+  };
+  try {
+   await assert.rejects(combined.connectWalletWithCombinedSignIn({provider:p,request,
+    complete:()=>{completions++;},connect:()=>{retries++;},origin,cluster}),error);
+  } finally {globalThis.Uint8Array=NativeUint8Array;}
+  assert.equal(copies,0,`${field} must be bounded before allocating a copy`);
+  assert.equal(completions,0);
+  assert.equal(retries,0);
+ }
+});
 
 test('combined SIWS uses exactly one signIn and sends only public proof',async()=>{
  const p=provider();let prompts=0,body;

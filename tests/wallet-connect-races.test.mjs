@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { Keypair } from '@solana/web3.js';
 import { createWalletConnectController } from '../src/app/controllers/wallet-connect.js';
 import { createWalletSessionController } from '../src/app/controllers/wallet-session.js';
+import { createTradeStateController } from '../src/app/controllers/trade-state.js';
+import { createWalletSignIn } from '../wallet-signin.js';
 import { connectWalletProvider, selectRememberedWalletProvider, walletAddress } from '../wallet-core.js';
 
 const publicKey = Keypair.fromSeed(new Uint8Array(32).fill(44)).publicKey;
@@ -120,6 +122,63 @@ test('an earlier Phantom restore event cannot cancel explicit approval in anothe
   assert.equal(f.state.wallet, selected);
   assert.equal(f.state.walletConnectPendingProvider, null);
   assert.deepEqual(f.notices, []);
+});
+
+test('an older same-provider rejection cannot clear a newer connection guard', async t => {
+  const f = fixture(t), firstStarted = deferred(), cancelFirst = deferred();
+  const secondStarted = deferred(), finishSecond = deferred();
+  let attempts = 0;
+  f.provider.signIn = async () => {
+    if (++attempts === 1) {
+      firstStarted.resolve();
+      await cancelFirst.promise;
+      throw Object.assign(new Error('First approval cancelled'), { code:4001 });
+    }
+    const result = output(f.provider);
+    secondStarted.resolve();
+    await finishSecond.promise;
+    return result;
+  };
+  const first = f.state.connectWallet();
+  await firstStarted.promise;
+  const second = f.state.connectWallet();
+  await secondStarted.promise;
+  cancelFirst.resolve();
+  await first;
+  f.state.reconcileWalletState();
+  finishSecond.resolve();
+  await second;
+  assert.equal(f.verified.length, 1, 'The newer approved connection must reach verification.');
+  assert.equal(f.state.wallet, f.provider);
+  assert.equal(f.state.walletConnectPendingProvider, null);
+  assert.deepEqual(f.notices, []);
+});
+
+test('approved wallet verification failure shows its actual error in the global toast', async t => {
+  const f = fixture(t), request = f.state.apiRequest, calls = [], classes = new Set();
+  let approvals = 0;
+  f.provider.signIn = async () => { approvals++; return output(f.provider); };
+  f.state.apiRequest = async path => {
+    calls.push(path);
+    if (path.endsWith('/combined/verify')) throw new Error('Wallet sign-in verification is temporarily unavailable.');
+    if (path.endsWith('/prepare')) return request(path);
+    return { available:true, data:{ authenticated:false } };
+  };
+  f.state.walletSignIn = createWalletSignIn({ request:f.state.apiRequest, assertCurrent:() => {} });
+  // Exercise the shared toast renderer through its text-only DOM boundary.
+  f.state.toast = { textContent:'', classList:{
+    add:name => classes.add(name), remove:name => classes.delete(name), contains:name => classes.has(name),
+  } };
+  f.state.showToast = createTradeStateController(f.state).showToast;
+  t.after(() => clearTimeout(f.state.toastTimer));
+  await f.state.connectWallet();
+  assert.equal(approvals, 1);
+  assert.equal(f.state.wallet, null);
+  assert.equal(f.state.walletConnectPendingProvider, null);
+  assert.equal(f.state.toast.textContent, 'Connection failed: Wallet sign-in verification is temporarily unavailable.');
+  assert.equal(classes.has('show'), true);
+  assert.deepEqual(calls, ['/api/referrals/session/combined/prepare', '/api/referrals/session',
+    '/api/referrals/session/combined/verify', '/api/referrals/session/logout']);
 });
 
 test('manual disconnect still cancels a pending combined wallet approval', async t => {

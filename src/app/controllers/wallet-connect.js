@@ -139,6 +139,7 @@ export function createWalletConnectController(appState) {
     const provider = choice.provider;
     const request = ++appState.walletConnectRequest;
     appState.walletConnectPendingProvider = provider;
+    appState.walletConnectPendingRequest = request;
     try {
       const connected = await connectWalletWithCombinedSignIn({provider,request:appState.apiRequest,
         complete:(input,options)=>appState.walletSignIn.completeCombined(input,options),
@@ -155,11 +156,17 @@ export function createWalletConnectController(appState) {
     catch (error) {
       if (request !== appState.walletConnectRequest) return;
       const message = `Connection failed: ${error.message}`;
-      appState.showToast('Connection was not completed. Open your wallet and try Connect wallet again.');
+      appState.showToast(message);
       if (!appState.wallet) appState.setWalletState('Connection failed', 'Check your wallet and try again.');
       appState.setLaunchStatus(message, true);
     }
-    finally { if(appState.walletConnectPendingProvider===provider)appState.walletConnectPendingProvider=null; }
+    finally {
+      // A previous attempt using the same provider must not clear a newer attempt's guard.
+      if (appState.walletConnectPendingProvider === provider && appState.walletConnectPendingRequest === request) {
+        appState.walletConnectPendingProvider = null;
+        appState.walletConnectPendingRequest = null;
+      }
+    }
   }
   // app-source-end
 

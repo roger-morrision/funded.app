@@ -5,6 +5,17 @@ import { canSignTransactions, connectWalletProvider, walletAddress } from './wal
 
 const fail = message => { throw new Error(message); };
 const chainId = cluster => `solana:${cluster === 'mainnet-beta' ? 'mainnet' : cluster}`;
+const typedArrayPrototype = Object.getPrototypeOf(Uint8Array.prototype);
+const typedArrayName = Object.getOwnPropertyDescriptor(typedArrayPrototype, Symbol.toStringTag).get;
+const typedArrayLength = Object.getOwnPropertyDescriptor(typedArrayPrototype, 'length').get;
+function uint8ArrayBytes(value, minLength, maxLength = minLength) {
+  // Wallet bytes can originate in another realm; inspect their internal type
+  // and length before copying, without trusting realm-local instanceof,
+  // Symbol.toStringTag, or a forged own length property.
+  if (typedArrayName.call(value) !== 'Uint8Array') return null;
+  const length = typedArrayLength.call(value);
+  return length >= minLength && length <= maxLength ? new Uint8Array(value) : null;
+}
 function address(value) {
   if (typeof value !== 'string' || bs58.decode(value).length !== 32 || bs58.encode(bs58.decode(value)) !== value) fail('Invalid wallet account.');
   return value;
@@ -66,12 +77,13 @@ export async function connectWalletWithCombinedSignIn({ provider, request, compl
   assertCurrent();
   if (Array.isArray(output)) { if (output.length !== 1) fail('Invalid SIWS output.'); output = output[0]; }
   const wallet = address(output?.account?.address);
+  const publicKey = output.account.publicKey === undefined ? undefined : uint8ArrayBytes(output.account.publicKey, 32);
   if (wallet !== walletAddress(provider) || !canSignTransactions(provider)
-    || (output.account.publicKey !== undefined && (!(output.account.publicKey instanceof Uint8Array) || bs58.encode(output.account.publicKey) !== wallet))) fail('Wallet account changed during sign-in.');
-  if (!(output.signature instanceof Uint8Array) || output.signature.length !== 64
-    || !(output.signedMessage instanceof Uint8Array) || output.signedMessage.length === 0 || output.signedMessage.length > 6144
+    || (publicKey !== undefined && (!publicKey || bs58.encode(publicKey) !== wallet))) fail('Wallet account changed during sign-in.');
+  const signature = uint8ArrayBytes(output.signature, 64), signedMessage = uint8ArrayBytes(output.signedMessage, 1, 6144);
+  if (!signature || !signedMessage
     || (output.signatureType !== undefined && output.signatureType !== 'ed25519')) fail('Invalid SIWS signature output.');
-  const body = { challengeId:challenge.challengeId, kind:'siws', wallet, signedMessage:Buffer.from(output.signedMessage).toString('base64'), signature:bs58.encode(output.signature),
+  const body = { challengeId:challenge.challengeId, kind:'siws', wallet, signedMessage:Buffer.from(signedMessage).toString('base64'), signature:bs58.encode(signature),
     ...(output.signatureType === undefined ? {} : { signatureType:output.signatureType }) };
   // Keep account checks inside the cookie-changing queue so a late switch
   // triggers its cleanup before the verification task can settle.
