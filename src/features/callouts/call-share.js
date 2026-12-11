@@ -30,8 +30,8 @@ export const multipleBadge = multiple => Number.isFinite(multiple) && multiple >
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 export function purchasedSolText(lamports) {
   if(typeof lamports!=='string'||!/^\d+$/.test(lamports))return '—';
-  const amount=BigInt(lamports),fraction=String(amount%1000000000n).padStart(9,'0').replace(/0+$/,'');
-  return `${amount/1000000000n}${fraction?`.${fraction}`:''} SOL`;
+  const hundredths=(BigInt(lamports)+9999999n)/10000000n;
+  return `${hundredths/100n}.${String(hundredths%100n).padStart(2,'0')} SOL`;
 }
 export function callMetricsMarkup(figures) {
   const purchase=figures.purchase;

@@ -2,7 +2,7 @@ import {claimXRewardsBatch} from './claim-x-reward.js';
 import {claimAllGroups,claimAllButton,lamportsToSol} from '../shared/claim-all-loop.js';
 import {claimCoinRows} from '../shared/earnings-panel.js';
 import {loadPairedClaims,pairedCoins,pairedTotals,claimAllPaired,combinedClaimMessage} from '../shared/paired-claims.js';
-import {createClaimTogether,walletClaimSigner} from '../shared/wallet-claim.js';
+import {createClaimTogether,walletClaimSigner,unusableXWalletApproval,UNUSABLE_X_WALLET_APPROVAL_MESSAGE} from '../shared/wallet-claim.js';
 
 // X rewards stay in each coin's vault until the X account owner claims, and keep adding up
 // with every fee collection. One "Claim all X rewards" click pays every coin with ready
@@ -19,16 +19,17 @@ export function xClaimGroups(claims=[]) {
 }
 
 export async function claimAllXRewards({session,load,ensureSession,assertCurrent,request,maxSteps=60,together=null}) {
-  const receipts=[],paidMints=new Set(),pendingFees=new Map();
+  const receipts=[],paidMints=new Set(),pendingFees=new Map();let blocked=0;
   const result=await claimAllGroups({maxSteps,together,load:async()=>xClaimGroups(await load()).filter(group=>!paidMints.has(group.mint)),claimGroup:async(group,wrap)=>{
     try{
       const proof=await claimXRewardsBatch({session,mint:group.mint,ensureSession,assertCurrent,request:wrap?wrap(request):request});
       if(proof.status!=='paid')return'pending';
       group.amountLamports=BigInt(proof.amountLamports);paidMints.add(group.mint);receipts.push(proof);return'paid';
-    }catch(error){if(error.originalOnly===true||['X_WALLET_CLAIM_PENDING','X_WALLET_APPROVAL_STOPPED','WALLET_CLAIM_PENDING'].includes(error.code)){if(/^(0|[1-9]\d*)$/.test(String(error.knownUserNetworkFeesLamports)))pendingFees.set(group.mint,{fee:BigInt(error.knownUserNetworkFeesLamports),complete:error.userFeeCoverage==='complete-retained-originals'});return'pending';}throw error;}
+    }catch(error){if(error.originalOnly===true||['X_WALLET_CLAIM_PENDING','X_WALLET_APPROVAL_STOPPED','WALLET_CLAIM_PENDING'].includes(error.code)){if(unusableXWalletApproval(error,{mint:group.mint,wallet:session.address}))blocked++;if(/^(0|[1-9]\d*)$/.test(String(error.knownUserNetworkFeesLamports)))pendingFees.set(group.mint,{fee:BigInt(error.knownUserNetworkFeesLamports),complete:error.userFeeCoverage==='complete-retained-originals'});return'pending';}throw error;}
   }});
+  if(blocked){result.blocked=blocked;result.pending-=blocked;}
   if(!receipts.length&&!pendingFees.size)return result;
-  const known=receipts.filter(r=>/^[0-9]+$/.test(String(r.payment.walletNetworkFeesLamports))),complete=receipts.every(r=>r.payment.feeCoverage==='complete-retained-originals'&&/^-?[0-9]+$/.test(String(r.payment.netClaimLamports)));
+  const known=receipts.filter(r=>/^[0-9]+$/.test(String(r.payment.walletNetworkFeesLamports))),complete=blocked===0&&receipts.every(r=>r.payment.feeCoverage==='complete-retained-originals'&&/^-?[0-9]+$/.test(String(r.payment.netClaimLamports)));
   return{...result,walletFeeSummary:{grossLamports:String(result.paidLamports),knownNetworkFeesLamports:known.length?String(known.reduce((n,r)=>n+BigInt(r.payment.walletNetworkFeesLamports),0n)):null,
     complete:complete&&pendingFees.size===0,netLamports:complete&&pendingFees.size===0?String(receipts.reduce((n,r)=>n+BigInt(r.payment.netClaimLamports),0n)):null,
     pendingNetworkFeesLamports:pendingFees.size?String([...pendingFees.values()].reduce((n,v)=>n+v.fee,0n)):null,pendingFeeCoverage:[...pendingFees.values()].every(v=>v.complete)?'complete-retained-originals':'partial-lower-bound'}};
@@ -82,7 +83,8 @@ export function renderXClaimAll(appState,claims,{document=globalThis.document,pa
       const [outcome,pairedOutcome]=await Promise.all([
         mint?null:claimAllXRewards({...shared,load:async()=>(await appState.apiRequest('/api/x-fee/claims')).data?.claims||[]}),
         claimAllPaired({...shared,kind:'x',mint,load:()=>loadPairedClaims(appState,current,{fresh:true})})]);
-      appState.showToast([combinedClaimMessage(outcome,pairedOutcome,lamportsToSol,'X rewards'),xWalletFeeMessage(outcome?.walletFeeSummary)].filter(Boolean).join(' '));
+      const message=outcome?.blocked&&!outcome.pending&&!outcome.paidCoins&&!outcome.failures.length&&!pairedOutcome?.pending&&!pairedOutcome?.paidCoins&&!pairedOutcome?.failures?.length?'':combinedClaimMessage(outcome,pairedOutcome,lamportsToSol,'X rewards');
+      appState.showToast([message,outcome?.blocked?`${outcome.blocked} claim${outcome.blocked===1?'':'s'} blocked. ${UNUSABLE_X_WALLET_APPROVAL_MESSAGE}`:'',xWalletFeeMessage(outcome?.walletFeeSummary)].filter(Boolean).join(' '));
     }catch(error){appState.showToast(error.message||'X reward claim unavailable.');}
   };
   const children=[];

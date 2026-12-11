@@ -1,6 +1,6 @@
 import {claimXRewardsBatch} from '../../features/rewards/claim-x-reward.js';
 import {createClaimProgress} from '../../features/rewards/claim-progress.js';
-import {walletPayingRequest,WALLET_CLAIM_PENDING} from '../../features/shared/wallet-claim.js';
+import {walletPayingRequest,WALLET_CLAIM_PENDING,unusableXWalletApproval} from '../../features/shared/wallet-claim.js';
 import {refreshXClaimAll} from '../../features/rewards/x-claim-all.js';
 import {refreshCreatorClaimPanel} from '../../features/fees/creator-claim-all.js';
 import {refreshReferralClaimPanel} from '../../features/referrals/claim-all.js';
@@ -65,7 +65,8 @@ export function createRewardIdentityController(appState) {
       catch { status.textContent='X rewards paid and verified. Refresh Rewards to update the list.'; }
     } catch(error) {
       status.textContent=error.message||'V3 X payout is unavailable.';
-      if(error?.originalOnly===true||[WALLET_CLAIM_PENDING,'X_WALLET_CLAIM_PENDING','X_WALLET_APPROVAL_STOPPED','X_WALLET_ORIGINAL_PENDING'].includes(error?.code))progress.pending(error.message);
+      if(unusableXWalletApproval(error,{mint,wallet:session.address}))progress.blocked(error.message);
+      else if(error?.originalOnly===true||[WALLET_CLAIM_PENDING,'X_WALLET_CLAIM_PENDING','X_WALLET_APPROVAL_STOPPED','X_WALLET_ORIGINAL_PENDING'].includes(error?.code))progress.pending(error.message);
       else progress.fail(error.message||'V3 X payout is unavailable.');
     }
     finally { progress.stop();button.textContent=idleLabel;button.disabled=false;appState.syncXClaimFlow(); }

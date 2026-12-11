@@ -4,6 +4,56 @@ import {readFile} from 'node:fs/promises';
 import {chromium,expect} from '@playwright/test';
 import {createServer} from 'vite';
 
+test('a bound unusable X approval shows a retained-original block through actual HTTP and wallet wrapper without another approval',async t=>{
+ const server=await createServer({server:{host:'127.0.0.1',port:0},logLevel:'silent'});t.after(()=>server.close());await server.listen();
+ const browser=await chromium.launch();
+ try{
+  const page=await browser.newPage();
+  const shell=await readFile(new URL('../index.html',import.meta.url),'utf8');
+  const styles=[...shell.matchAll(/<link[^>]*rel="stylesheet"[^>]*>/g)].map(match=>match[0]).join('\n');
+  const dialog=shell.match(/<dialog class="info-dialog x-claim-dialog"[\s\S]*?<\/dialog>/)[0];
+  const mint='11111111111111111111111111111111';
+  await page.route('**/unusable-fixture',route=>route.fulfill({contentType:'text/html',body:`<meta name="viewport" content="width=device-width,initial-scale=1">${styles}<body class="page-route page-route-payments product-experience-style"><main id="main-content"><p id="sol-claim-status"></p><input id="sol-claim-id" value="original"><div id="sol-claim-list"><div data-claim-id="original" data-mint="${mint}" data-claim-scope="per-mint-v3"></div></div></main>${dialog}</body>`}));
+  let requests=0;
+  for(const status of [409,200])for(const bound of [true,false]){
+   await page.route('**/v3-x-claim-batch/execute',route=>{requests++;return route.fulfill({status,contentType:'application/json',body:JSON.stringify({status:'verification-pending',code:'X_WALLET_ORIGINAL_PENDING',originalOnly:true,mint,wallet:bound?'W':'other-wallet',blockingOriginalStatus:'wallet-approval-unusable',retryable:false,walletSignatureRetained:true,authoritySigningStarted:false,error:'Retain the original receipt.'})});});
+   await page.goto(`http://127.0.0.1:${server.httpServer.address().port}/unusable-fixture`);
+   await page.evaluate(async()=>{
+    const {createRewardIdentityController}=await import('/src/app/controllers/reward-identity.js');
+    const {apiRequest}=await import('/client.js');
+    const button=document.querySelector('#sol-claim-submit');button.hidden=false;button.disabled=false;
+    (await import('/src/features/rewards/x-claim-dialog.js')).openXClaimDialog();
+    window.approvals=0;window.blockhashReads=0;window.refreshes=0;
+    const provider={signTransaction:()=>{window.approvals++;throw Error('Unexpected new approval');}};
+    const controller=createRewardIdentityController({captureWalletSession:()=>({address:'W',provider}),walletSignIn:{ensure:async()=>true},assertWalletSessionCurrent(){},syncXClaimFlow(){},refreshXClaims:async()=>{window.refreshes++;},getTradePreviewConnection:async()=>{window.blockhashReads++;throw Error('Unexpected blockhash read');},apiRequest});
+    await controller.submitV3XClaim();
+   });
+   if(bound){
+    await expect(page.locator('.claim-result')).toContainText('Saved approval needs review');
+    await expect(page.locator('.claim-result')).toContainText('retained');
+    await expect(page.locator('.claim-result')).toContainText('A new approval requires separate authorization');
+    await expect(page.locator('.claim-result')).not.toContainText('server may still finish');
+    await expect(page.locator('.claim-result')).not.toContainText('Refresh Rewards');
+   }else await expect(page.locator('.claim-result.pending')).toContainText('The server may still finish');
+   assert.deepEqual(await page.evaluate(()=>({approvals:window.approvals,blockhashReads:window.blockhashReads,refreshes:window.refreshes})),{approvals:0,blockhashReads:0,refreshes:0});
+   await expect(page.locator('.claim-result.paid')).toHaveCount(0);
+   await expect(page.locator('#sol-claim-submit')).toBeEnabled();
+   if(bound&&status===409)for(const width of [320,390,900,1280]){
+    await page.setViewportSize({width,height:900});
+    const visual=await page.locator('#sol-claim-progress').evaluate(node=>{
+     const style=getComputedStyle(node),label=node.querySelector('.claim-result strong'),blocked=node.querySelector('.claim-step.failed'),done=node.querySelector('.claim-step.done');
+     return{overflow:document.documentElement.scrollWidth>innerWidth,labelColor:getComputedStyle(label).color,blockedColor:getComputedStyle(blocked).color,doneColor:getComputedStyle(done).color,border:style.border,borderRadius:style.borderRadius,background:style.backgroundColor,buttonHeight:document.querySelector('#sol-claim-submit').getBoundingClientRect().height};
+    });
+    assert.equal(visual.overflow,false);assert.notEqual(visual.blockedColor,visual.doneColor);assert(visual.buttonHeight>=44);
+    console.log(JSON.stringify({scope:'Saved X approval needs review',width,...visual}));
+    await page.screenshot({path:`tmp/x-claim-unusable-${width}.png`,fullPage:true});
+   }
+   await page.unroute('**/v3-x-claim-batch/execute');
+  }
+  assert.equal(requests,4,'Each outcome must stop after one request');
+ }finally{await browser.close();}
+});
+
 test('a timed-out X claim keeps unverified payout confirmation pending',async()=>{
  const browser=await chromium.launch();
  try{

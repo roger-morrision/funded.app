@@ -11,7 +11,7 @@ const sol = lamports => {
 };
 
 export function createClaimProgress(root, { explorerHref = () => '', now = Date.now, schedule = setInterval, cancel = clearInterval } = {}) {
-  if (!root) return { start() {}, step() {}, note() {}, success() {}, pending() {}, fail() {}, stop() {} };
+  if (!root) return { start() {}, step() {}, note() {}, success() {}, pending() {}, blocked() {}, fail() {}, stop() {} };
   const doc = root.ownerDocument;
   const el = (tag, className, text) => { const node = doc.createElement(tag); if (className) node.className = className; if (text != null) node.textContent = text; return node; };
   let current = null, startedAt = 0, stepStartedAt = 0, noteText = '', timer = null, finished = false;
@@ -58,6 +58,13 @@ export function createClaimProgress(root, { explorerHref = () => '', now = Date.
       const box = el('div', 'claim-result pending');
       box.append(el('strong', '', 'Claim status pending. '),
         el('span', '', `${message || 'The claim outcome is not confirmed yet.'} The server may still finish this claim. Refresh Rewards to check its existing payment before trying again.`));
+      root.append(box);
+    },
+    blocked(message) {
+      cancel(timer); timer = null; finished = 'failed'; renderSteps();
+      const box = el('div', 'claim-result pending');
+      box.append(el('strong', '', 'Saved approval needs review. '),
+        el('span', '', String(message || 'The saved approval is not currently valid for submission. The original is retained. A new approval requires separate authorization; no new approval has been requested.').replace(/^Saved approval needs review\. /,'')));
       root.append(box);
     },
     fail(message) {

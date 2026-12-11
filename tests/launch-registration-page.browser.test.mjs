@@ -7,7 +7,7 @@ async function fixture(width=1280){
   await page.route('https://launch.test/**',async route=>{
     const path=new URL(route.request().url()).pathname;
     if(path==='/api/launches')return route.fulfill({contentType:'application/json',body:'[]'});
-    if(path==='/')return route.fulfill({contentType:'text/html',body:'<section id="launch"><input id="token-image"><div id="token-image-picker"></div><div id="launch-status"></div></section><section id="my-launches"><div class="portfolio-launches-heading"></div></section>'});
+    if(path==='/')return route.fulfill({contentType:'text/html',body:'<main id="main-content"><section id="launch"><input id="token-image"><div id="token-image-picker"></div><div id="launch-status"></div></section><section id="my-launches"><div class="portfolio-launches-heading"></div></section></main>'});
     return route.fulfill({contentType:'text/javascript',body:await readFile(new URL('..'+path,import.meta.url))});
   });
   await page.goto('https://launch.test/');return{browser,page};
@@ -21,21 +21,77 @@ for(const width of [1280,390])test(`launch registration recovery stays on Launch
     },{mint,signature});
     const mount=()=>page.evaluate(async()=>{await import('/adoption-ui.js');});
     await mount();
-    await expect(page.locator('#launch [aria-label="Unfinished launch receipts"] button')).toBeVisible();
-    await expect(page.locator('#my-launches [aria-label="Unfinished launch receipts"] button')).toBeVisible();
+    const launchRecover=page.locator('#launch [aria-label="Unfinished launch receipts"]').getByRole('button',{name:'Verify and register existing launch'});
+    const portfolioRecover=page.locator('#my-launches [aria-label="Unfinished launch receipts"]').getByRole('button',{name:'Verify and register existing launch'});
+    await expect(launchRecover).toBeVisible();
+    await expect(portfolioRecover).toBeVisible();
     await page.evaluate(()=>dispatchEvent(new CustomEvent('funded:launch-registration-state',{detail:{id:'test-launch',pending:true}})));
-    await expect(page.locator('#launch [aria-label="Unfinished launch receipts"] button')).toBeDisabled();
-    await expect(page.locator('#my-launches [aria-label="Unfinished launch receipts"] button')).toBeDisabled();
+    await expect(launchRecover).toBeDisabled();
+    await expect(portfolioRecover).toBeDisabled();
     await page.evaluate(()=>dispatchEvent(new CustomEvent('funded:launch-registration-state',{detail:{id:'test-launch',pending:false}})));
-    await page.locator('#launch [aria-label="Unfinished launch receipts"] button').click();
+    await launchRecover.click();
     await page.evaluate(()=>dispatchEvent(new CustomEvent('funded:recovery-result',{detail:{id:'test-launch',pending:true,message:'Checking registration…'}})));
-    await expect(page.locator('#launch [aria-label="Unfinished launch receipts"] button')).toBeDisabled();
-    await expect(page.locator('#my-launches [aria-label="Unfinished launch receipts"] button')).toBeDisabled();
+    await expect(launchRecover).toBeDisabled();
+    await expect(portfolioRecover).toBeDisabled();
     await page.reload();await mount();
-    await expect(page.locator('#my-launches [aria-label="Unfinished launch receipts"] button')).toBeEnabled();
+    await expect(portfolioRecover).toBeEnabled();
     await page.evaluate(async()=>{const {recordLaunchEvent}=await import('/launch-journal.js');recordLaunchEvent('test-launch',{state:'completed'});});
     await expect(page.locator('#launch [aria-label="Unfinished launch receipts"]')).toBeHidden();
     await expect(page.locator('#my-launches [aria-label="Unfinished launch receipts"]')).toBeHidden();
+  }finally{await browser.close();}
+});
+
+for(const width of [1280,390])test(`ignoring a launch draft hides its reminder across reload while preserving uncertain original receipts at ${width}px`,async()=>{
+  const {browser,page}=await fixture(width),pendingSignature='2'.repeat(88);
+  try{
+    const original=await page.evaluate(({mint,signature,pendingSignature})=>{
+      const rows=[{id:'testing-six',mint,name:'Testing6',symbol:'TEST6',payer:mint,cluster:'devnet',state:'unknown',step:'developer-buy',signature:pendingSignature,updatedAt:'2026-12-11T00:00:00.000Z',events:[{step:'launch',state:'confirmed',signature},{step:'developer-buy',state:'unknown',signature:pendingSignature}]}];
+      const text=JSON.stringify(rows);localStorage.setItem('funded.launch.journal.v1',text);
+      localStorage.setItem('funded.launch.'+mint,JSON.stringify({mint,creatorWallet:mint}));
+      window.recoveries=0;window.addEventListener('funded:recover-registration',()=>window.recoveries++);
+      return text;
+    },{mint,signature,pendingSignature});
+    const css=(await Promise.all(['styles/clarity.css','styles/experience/projects.css','styles/experience/launch.css','styles/consistency.css','styles/design-system.css','styles/calm-ui.css'].map(file=>readFile(new URL('../'+file,import.meta.url),'utf8')))).join('\n');
+    const mount=async()=>{await page.evaluate(async css=>{const style=document.createElement('style');style.textContent=css;document.head.append(style);await import('/adoption-ui.js');},css);};
+    await mount();
+    const reminder=page.locator('#launch-page-recovery-panel'),history=page.locator('#launch-recovery-panel');
+    const ignore=reminder.getByRole('button',{name:'Ignore draft',exact:true});
+    await expect(ignore).toBeVisible({timeout:1500});
+    const size=await ignore.boundingBox();expect(size.height).toBeGreaterThanOrEqual(44);
+    await ignore.click();
+    await expect(reminder).toBeHidden();
+    await expect(page.locator('#launch-page-recovery-panel + [role="status"]')).toBeFocused();
+    await expect(history).toContainText(pendingSignature);
+    await expect(history).toContainText('registration does not settle a pending developer buy');
+    await expect(history.getByRole('button',{name:'Verify and register existing launch'})).toBeEnabled();
+    await expect(history.getByRole('link',{name:'Check original transaction'})).toHaveAttribute('href',`https://explorer.solana.com/tx/${signature}?cluster=devnet`);
+    expect(await page.evaluate(()=>localStorage.getItem('funded.launch.journal.v1'))).toBe(original);
+    expect(await page.evaluate(()=>window.recoveries)).toBe(0);
+    await page.reload();await mount();
+    await expect(reminder).toBeHidden();await expect(history).toContainText(pendingSignature);
+    expect(await page.evaluate(()=>localStorage.getItem('funded.launch.journal.v1'))).toBe(original);
+    await page.evaluate(async()=>{const {recordLaunchEvent}=await import('/launch-journal.js');recordLaunchEvent('testing-six',{state:'unknown',step:'developer-buy',signature:'3'.repeat(88)});});
+    await expect(reminder).toBeVisible();
+    await expect(reminder).toContainText('3'.repeat(88));
+    await expect(history).toContainText(pendingSignature);
+  }finally{await browser.close();}
+});
+
+test('an unsaved ignore preference leaves the draft reminder visible with its original receipts',async()=>{
+  const {browser,page}=await fixture();
+  try{
+    const original=await page.evaluate(({mint,signature})=>{
+      const text=JSON.stringify([{id:'testing-six',mint,payer:mint,cluster:'devnet',state:'unknown',signature,events:[{step:'launch',state:'unknown',signature}]}]);
+      localStorage.setItem('funded.launch.journal.v1',text);
+      Storage.prototype.setItem=()=>{throw Error('Storage unavailable');};
+      return text;
+    },{mint,signature});
+    await page.evaluate(async()=>{await import('/adoption-ui.js');});
+    const reminder=page.locator('#launch-page-recovery-panel');
+    await reminder.getByRole('button',{name:'Ignore draft',exact:true}).click();
+    await expect(reminder).toBeVisible();
+    await expect(page.locator('#launch-page-recovery-panel + [role="status"]')).toContainText('could not be hidden');
+    expect(await page.evaluate(()=>localStorage.getItem('funded.launch.journal.v1'))).toBe(original);
   }finally{await browser.close();}
 });
 test('an unregistered launch cannot open a launch success dialog',async()=>{

@@ -6,8 +6,9 @@ import {chromium} from '@playwright/test';
 const mint='So11111111111111111111111111111111111111112',wallet='11111111111111111111111111111111';
 
 test('chat, Calls and Home show the receipt amount and entry MC for each buy without duplicate rows',async()=>{
- const server=await createServer({server:{host:'127.0.0.1',port:0},logLevel:'silent'});await server.listen();const browser=await chromium.launch();
+ const server=await createServer({server:{host:'127.0.0.1',port:0},logLevel:'silent'});await server.listen();let browser;
  try{
+  browser=await chromium.launch();
   const shell=await readFile(new URL('../index.html',import.meta.url),'utf8'),styles=[...shell.matchAll(/<link[^>]*rel="stylesheet"[^>]*>/g)].map(m=>m[0]).join('');
   const page=await browser.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.route('**/purchase-fixture',route=>route.fulfill({contentType:'text/html',body:`<meta name="viewport" content="width=device-width,initial-scale=1">${styles}<body class="page-route page-route-coin product-experience-style"><main id="main-content"><section id="coin-page" class="coin-page"><div id="coin-activity-list"></div></section><section id="callouts"><ul id="calls"></ul></section><section id="home-community"></section></main></body>`}));
@@ -35,12 +36,17 @@ test('chat, Calls and Home show the receipt amount and entry MC for each buy wit
     mountMetricAccents();mountMetricMotion();
    },{mint,wallet});
    const pills=page.locator('.coin-community-message .callout-token-row');
-   assert.match(await pills.nth(0).innerText(),/Bought\s+0\.000000001 SOL/);
-   assert.match(await pills.nth(1).innerText(),/Bought\s+0\.2 SOL/);
-   assert.match(await pills.nth(2).innerText(),/Bought\s+0\.1 SOL/);
+   assert.match(await pills.nth(0).innerText(),/Bought\s+0\.01 SOL/);
+   assert.match(await pills.nth(1).innerText(),/Bought\s+0\.20 SOL/);
+   assert.match(await pills.nth(2).innerText(),/Bought\s+0\.10 SOL/);
    assert.match(await pills.nth(2).innerText(),/Entry MC\s+\$10\.00K/);
    assert.match(await pills.nth(0).innerText(),/Now MC\s+\$40\.00K/);
-   for(const selector of ['#calls','#home-community'])assert.match(await page.locator(selector).innerText(),/0\.000000001 SOL/);
+   for(const selector of ['#calls','#home-community'])assert.match(await page.locator(selector).innerText(),/0\.01 SOL/);
+   const rounded=await page.evaluate(async()=>{
+    const {purchasedSolText}=await import('/src/features/callouts/call-share.js');
+    return [null,'0','10000000','10000001','1234567890','18446744073709551615'].map(purchasedSolText);
+   });
+   assert.deepEqual(rounded,['—','0.00 SOL','0.01 SOL','0.02 SOL','1.24 SOL','18446744073.71 SOL']);
    await page.locator('#coin-chat-input').fill('Just bought $TEST10.');await page.locator('#coin-chat-form button').click();
    assert.equal(await page.locator('[data-chat-message]').count(),3,'a retried message replaces its existing ID');
    await page.evaluate(async({mint,wallet})=>{
@@ -53,8 +59,8 @@ test('chat, Calls and Home show the receipt amount and entry MC for each buy wit
    assert.equal(await page.evaluate(()=>window.app.postBuyCallPurchase),null,'successful posting consumes the purchase intent');
    const layout=await page.evaluate(()=>({overflow:document.documentElement.scrollWidth>innerWidth,pills:[...document.querySelectorAll('.callout-token-row')].map(el=>({border:getComputedStyle(el).borderTopWidth,width:el.scrollWidth,client:el.clientWidth}))}));
    assert.equal(layout.overflow,false);assert(layout.pills.every(p=>p.border==='1px'&&p.width<=p.client+1));
-   if(width===1280){await mkdir('artifacts',{recursive:true});await page.screenshot({path:'artifacts/purchase-calls-desktop.png',fullPage:true});}
+   if(width===1280){await mkdir('tmp/purchase-call-render',{recursive:true});await page.screenshot({path:'tmp/purchase-call-render/desktop.png',fullPage:true});}
   }
   assert.deepEqual(errors,[]);
- }finally{await browser.close();await server.close();}
+ }finally{await browser?.close();await server.close();}
 });

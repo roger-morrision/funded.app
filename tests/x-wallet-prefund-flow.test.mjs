@@ -27,6 +27,7 @@ export function fixture(t,{count=1}={}){
   sendRawTransaction:async bytes=>{f.sends++;state=await options.store.read();const tx=Transaction.from(bytes),stage=inspectXPrefundingStage(tx,{context}),phase=stage.phase,target=xPrefundingTarget(context,phase),row=state.v3CreatorRewardFunding[source].xWalletPreFunding.attempts[phase];assert.equal(row.transactionBase64,Buffer.from(bytes).toString('base64'));assert.equal(row.transportIntent,true);assert(tx.verifySignatures());assert.equal(String(tx.feePayer),context.wallet);f.seen.push(phase);
    const message=tx.compileMessage(),keys=message.accountKeys.map(String),pre=keys.map(k=>k===String(target)?0:4000000000),post=[...pre],add=(key,n)=>post[keys.indexOf(String(key))]+=n;add(context.wallet,-10000);add(context.authority,-1000);add(target,1000);if(phase==='funding'){add(context.intent.sourceVault,-Number(context.intent.amountLamports));add(context.intent.recipient,Number(context.intent.amountLamports));}
    const signature=bs58.encode(tx.signature);f.accounts.set(String(target),{owner:new PublicKey(programId),executable:false,lamports:1000,data:targetData(phase)});f.receipts.set(signature,{slot:600,transaction:{message,signatures:tx.signatures.map(s=>bs58.encode(s.signature))},meta:{err:null,fee:10000,preBalances:pre,postBalances:post}});if(f.lost)throw Error('Synthetic lost ACK');return signature;}};
+ f.connection=connection;
  const signer={publicKey:authority.publicKey,remoteSign:async message=>{f.signs++;return nacl.sign.detached(message,authority.secretKey);}};
  const options={store,connection,authority:signer,programId,approvedHash:bank.release.programDataSha256,mint,launch,sources:sources.map(({source,amount})=>({source,amount})),wallet:String(wallet.publicKey),expiresAt:Date.now()+240000,operationsRecipient:String(pair(35).publicKey),verifyReadiness:async()=>{if(f.onReadiness)await f.onReadiness();return{ready:true,protectedPolicy:true};},loadFunding:async input=>({signature:input.signature,amount:context.intent.amountLamports,feePayer:context.wallet,feeLamports:10000,balanceDeltaVerified:true,cluster:'devnet',genesisHash:context.genesisHash,programId,mint,recipient:context.intent.recipient,category:0,withdrawal:context.intent.withdrawal}),authorize:()=>true};
  f.useStore=next=>{options.store=next;f.store=next;};f.run=async input=>{const out=await api.executeXWalletPrefunding({...options,input:input||{}});state=await options.store.read();return out;};f.approve=response=>{const tx=Transaction.from(Buffer.from(response.data.transaction,'base64'));tx.partialSign(wallet);return{walletApprovalId:response.data.walletApprovalId,walletSignedTransaction:tx.serialize({requireAllSignatures:false}).toString('base64')};};return f;
@@ -74,4 +75,69 @@ test('a combined X funding original has one fee proof set and distinct exact mem
 test('changed X owner after awaited readiness cannot reach authority cosigning or transport',async t=>{
  const f=fixture(t),request=await f.run();f.onReadiness=async()=>{await f.store.update(s=>{s.launches[f.context.intent.mint].xUserId='456';});};
  const result=await f.run(f.approve(request));assert.notEqual(result.status,200);assert.equal(f.signs,0);assert.equal(f.sends,0);assert.equal(Object.values(f.state().v3CreatorRewardFunding)[0].xWalletPreFunding.attempts.automation.walletSignedTransaction,f.approve(request).walletSignedTransaction);
+});
+
+async function retainedWalletApproval(t,{count=1,funding=false,refreshed=false}={}){
+ const f=fixture(t,{count});let request=await f.run();
+ if(funding)for(const phase of ['automation','vault']){assert.equal(request.data.phase,phase);request=await f.run(f.approve(request));}
+ const phase=request.data.phase,input=f.approve(request);
+ if(refreshed){const tx=Transaction.from(Buffer.from(request.data.transaction,'base64'));tx.recentBlockhash=String(pair(92).publicKey);tx.partialSign(f.wallet);input.walletSignedTransaction=tx.serialize({requireAllSignatures:false}).toString('base64');}
+ f.onReadiness=async()=>{throw Error('Synthetic stopped readiness after wallet approval');};
+ await f.run(input);
+ const attempt=()=>Object.values(f.state().v3CreatorRewardFunding)[0].xWalletPreFunding.attempts[phase];
+ assert.equal(attempt().state,'wallet-approved');assert.equal(attempt().walletSignedTransaction,input.walletSignedTransaction);
+ return{f,phase,attempt,input};
+}
+
+test('fresh Devnet lifetime evidence classifies an unchanged wallet-only X funding approval without signing or journal changes',async t=>{
+ const {f,attempt}=await retainedWalletApproval(t,{count:3,funding:true,refreshed:true}),before=allocationAuditHash(f.state()),retained=structuredClone(attempt()),signs=f.signs,sends=f.sends,latest=f.latest;
+ const approved=Transaction.from(Buffer.from(retained.walletSignedTransaction,'base64'));let checked=0;
+ assert.notEqual(approved.recentBlockhash,retained.blockhash,'The wallet-refreshed hash is the approval being diagnosed');
+ f.connection.getSlot=async commitment=>{assert.equal(commitment,'finalized');return 600;};
+ f.connection.isBlockhashValid=async(blockhash,options)=>{checked++;assert.equal(blockhash,approved.recentBlockhash);assert.deepEqual(options,checked===1?{commitment:'finalized',minContextSlot:600}:{commitment:'confirmed',minContextSlot:601});return{context:{slot:601},value:false};};
+ const result=await f.run();
+ assert.equal(result.data.code,'X_WALLET_ORIGINAL_PENDING');assert.equal(result.data.blockingOriginalStatus,'wallet-approval-unusable');assert.equal(result.data.retryable,false);
+ assert.equal(result.data.walletSignatureRetained,true);assert.equal(result.data.authoritySigningStarted,false);assert.equal(checked,2);
+ assert.equal(allocationAuditHash(f.state()),before);assert.deepEqual(attempt(),retained);assert.equal(f.signs,signs);assert.equal(f.sends,sends);assert.equal(f.latest,latest);
+});
+
+test('unknown network finality or malformed wallet-only X approvals remain pending without unusable classification',async t=>{
+ for(const mode of ['network','rpc','stale','unknown','valid','confirmed-rpc','confirmed-stale','malformed','signature','intent','authority','changed','bytes-changed','source-changed']){
+  const {f,phase}=await retainedWalletApproval(t);let reads=0;
+  f.connection.isBlockhashValid=async(_blockhash,{commitment})=>{reads++;if(mode==='rpc'||mode==='confirmed-rpc'&&commitment==='confirmed')throw Error('Synthetic finality unavailable');
+   if(mode==='changed')await f.store.update(state=>{for(const row of Object.values(state.v3CreatorRewardFunding))row.xWalletPreFunding.attempts[phase].signingToken='concurrent-signing-marker';});
+   if(mode==='bytes-changed')await f.store.update(state=>{for(const row of Object.values(state.v3CreatorRewardFunding))row.xWalletPreFunding.attempts[phase].walletSignedTransaction='concurrently-changed';});
+   if(mode==='source-changed')await f.store.update(state=>{state.launches[f.context.intent.mint].xUserId='456';});
+   return{context:{slot:mode==='stale'||mode==='confirmed-stale'&&commitment==='confirmed'?599:600},value:mode==='unknown'?null:mode==='valid'};};
+  if(mode==='network')f.connection.getGenesisHash=async()=> 'wrong-network';
+  if(mode==='malformed')await f.store.update(state=>{for(const row of Object.values(state.v3CreatorRewardFunding))row.xWalletPreFunding.attempts[phase].walletSignedTransaction='invalid';});
+  if(['signature','intent','authority'].includes(mode))await f.store.update(state=>{for(const row of Object.values(state.v3CreatorRewardFunding)){const saved=row.xWalletPreFunding.attempts[phase],tx=Transaction.from(Buffer.from(saved.walletSignedTransaction,'base64'));
+   if(mode==='signature')tx.signatures[0].signature=Buffer.alloc(64);if(mode==='intent'){tx.instructions[0].data[0]^=1;tx.partialSign(f.wallet);}if(mode==='authority')tx.partialSign(f.authority);
+   saved.walletSignedTransaction=tx.serialize({requireAllSignatures:false,verifySignatures:false}).toString('base64');}});
+  const before=['changed','bytes-changed','source-changed'].includes(mode)?null:allocationAuditHash(await f.store.read()),result=await f.run();
+  assert.notEqual(result.data.blockingOriginalStatus,'wallet-approval-unusable',mode);assert.notEqual(result.status,200);assert.equal(result.data.originalOnly,true);assert.equal(result.data.retryable,true);
+  if(before)assert.equal(allocationAuditHash(f.state()),before,mode);
+  assert.equal(f.signs,0);assert.equal(f.sends,0);assert.equal(f.latest,1);if(['network','malformed','signature','intent','authority'].includes(mode))assert.equal(reads,0);
+ }
+});
+
+test('an X authority signing marker remains original-only and never uses the wallet-only expiry diagnostic',async t=>{
+ const {f,phase}=await retainedWalletApproval(t);
+ await f.store.update(state=>{for(const row of Object.values(state.v3CreatorRewardFunding)){const saved=row.xWalletPreFunding.attempts[phase];saved.state='signing';saved.signingToken='retained-uncertain-authority-operation';}});
+ f.connection.isBlockhashValid=async()=>assert.fail('Authority signing must retain original reconciliation');
+ const before=allocationAuditHash(await f.store.read()),result=await f.run();assert.equal(result.data.code,'X_WALLET_ORIGINAL_PENDING');
+ assert.notEqual(result.data.blockingOriginalStatus,'wallet-approval-unusable');assert.equal(result.data.retryable,true);assert.equal(allocationAuditHash(f.state()),before);assert.equal(f.signs+f.sends,0);
+});
+
+test('a confirmed-valid wallet-refreshed X approval is not unusable merely because its hash is not finalized',async t=>{
+ const {f}=await retainedWalletApproval(t,{refreshed:true}),before=allocationAuditHash(f.state());
+ f.connection.isBlockhashValid=async(_blockhash,{commitment})=>({context:{slot:commitment==='finalized'?600:601},value:commitment==='confirmed'});
+ const result=await f.run();assert.notEqual(result.data.blockingOriginalStatus,'wallet-approval-unusable');assert.equal(result.data.retryable,true);
+ assert.equal(allocationAuditHash(f.state()),before);assert.equal(f.signs+f.sends,0);assert.equal(f.latest,1);
+});
+
+test('a still-usable retained wallet-only X approval continues its existing signing path without replacement',async t=>{
+ const {f,attempt,input}=await retainedWalletApproval(t,{refreshed:true});f.onReadiness=null;
+ const result=await f.run();assert.equal(result.status,202);assert.equal(result.data.phase,'vault');assert.equal(attempt().walletSignedTransaction,input.walletSignedTransaction);
+ assert.equal(attempt().state,'verified');assert.equal(f.signs,1);assert.equal(f.sends,1);assert.equal(f.latest,2);
 });

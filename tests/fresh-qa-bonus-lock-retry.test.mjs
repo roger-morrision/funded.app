@@ -5,15 +5,18 @@ import {createQaBonusLockRetryStore} from '../scripts/devnet-e2e/fresh-qa-bonus-
 const storeUrl=new URL('../server/automatic-reward-store.mjs',import.meta.url).href;
 const busy=path=>Object.assign(Error('lock busy'),{code:'EEXIST',syscall:'open',path:path+'.lock'});
 async function fixture(t){const dir=await mkdtemp(join(tmpdir(),'qa-bonus-lock-retry-'));t.after(()=>rm(dir,{recursive:true,force:true}));const path=join(dir,'ledger.json'),store=createAutomaticRewardStore(path);await store.transaction(()=>{});return{path,store};}
-test('a real cross-process lock held beyond two seconds is waited out and its committed unknown wire blocks replacement',async t=>{
+test('a real cross-process lock held beyond two seconds is waited out and its committed unknown wire blocks replacement',{timeout:15000},async t=>{
  const f=await fixture(t),wire={signature:'offline-original-attempt',transactionBase64:Buffer.from('original opaque offline wire; not a financial proof').toString('base64')};
- const code=`const {createAutomaticRewardStore}=await import(${JSON.stringify(storeUrl)});const store=createAutomaticRewardStore(${JSON.stringify(f.path)});await store.transaction(async state=>{state.qaUnknown=${JSON.stringify(wire)};process.send({type:'locked',pid:process.pid});await new Promise(r=>setTimeout(r,3100));});process.send({type:'committed'});process.disconnect();`;
+ const code=`const watchdog=setTimeout(()=>process.exit(1),10000);const released=new Promise(resolve=>process.on('message',message=>{if(message.type==='release')resolve();}));const {createAutomaticRewardStore}=await import(${JSON.stringify(storeUrl)});const store=createAutomaticRewardStore(${JSON.stringify(f.path)});await store.transaction(async state=>{state.qaUnknown=${JSON.stringify(wire)};process.send({type:'locked',pid:process.pid});await Promise.all([new Promise(r=>setTimeout(r,3100)),released]);});process.send({type:'committed'});clearTimeout(watchdog);process.disconnect();`;
  const child=spawn(process.execPath,['--input-type=module','-e',code],{stdio:['ignore','ignore','pipe','ipc'],windowsHide:true});
  t.after(()=>{if(child.exitCode===null)child.kill('SIGTERM');});
  const exited=new Promise((res,rej)=>{child.on('exit',code=>code===0?res():rej(Error('Lock fixture child failed.')));child.on('error',rej);});
- await new Promise((res,rej)=>{child.on('message',message=>{if(message.type==='locked')res();});child.on('error',rej);});
+ exited.catch(()=>{});
+ await Promise.race([new Promise((res,rej)=>{child.on('message',message=>{if(message.type==='locked')res();});child.on('error',rej);}),exited.then(()=>{throw Error('Lock fixture exited before acquiring its lock.');})]);
  const owner=await readFile(f.path+'.lock','utf8');assert(owner.includes(`pid=${child.pid} `));
- let entered=0,signs=0,sends=0,attempts=0;const base={...f.store,transaction:fn=>{attempts++;return f.store.transaction(fn);}};
+ // Release only after the first outer attempt exhausts its inner lock retries.
+ // A fixed sleep alone can finish before the parent is scheduled under load.
+ let entered=0,signs=0,sends=0,attempts=0;const base={...f.store,transaction:fn=>{attempts++;if(attempts===2)child.send({type:'release'});return f.store.transaction(fn);}};
  const retry=createQaBonusLockRetryStore(base,{path:f.path,maxWaitMs:8000}),started=Date.now();
  await assert.rejects(retry.transaction(state=>{entered++;assert.deepEqual(state.qaUnknown,wire);if(state.qaUnknown)throw Error('Original wire is uncertain; no replacement.');signs++;sends++;}),/Original wire is uncertain/);
  await exited;assert(Date.now()-started>=2000);assert(attempts>=2);assert.equal(entered,1);assert.equal(signs,0);assert.equal(sends,0);assert.deepEqual((await f.store.read()).qaUnknown,wire);

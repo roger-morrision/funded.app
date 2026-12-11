@@ -1,8 +1,36 @@
 // X ownership is checked by the server; wallet ownership uses the existing sign-in.
+import {unusableXWalletApproval,UNUSABLE_X_WALLET_APPROVAL_MESSAGE} from '../shared/wallet-claim.js';
+import {lamportsToSol} from '../shared/claim-all-loop.js';
+const boundUnusable=(value,identity)=>{
+  if(!unusableXWalletApproval(value,identity))return null;
+  const known=typeof value.knownUserNetworkFeesLamports==='string'&&/^(0|[1-9]\d{0,29})$/.test(value.knownUserNetworkFeesLamports)?value.knownUserNetworkFeesLamports:null;
+  const complete=value.feeSummaryScope==='captured-outer-claim'&&/^[a-f0-9]{64}$/.test(value.outerClaimFeeScopeHash||'')&&value.userFeeCoverage==='complete-retained-originals';
+  return Object.assign(new Error(UNUSABLE_X_WALLET_APPROVAL_MESSAGE+(known===null?'':` Known verified receiving-wallet network fees${complete?'':' (partial lower bound)'}: ${lamportsToSol(known)} SOL. The final reward and remaining costs remain unverified.`)),{
+    code:'X_WALLET_CLAIM_PENDING',originalOnly:true,mint:identity.mint,wallet:identity.wallet,
+    blockingOriginalStatus:'wallet-approval-unusable',retryable:false,walletSignatureRetained:true,authoritySigningStarted:false,
+    ...(known===null?{}:{knownUserNetworkFeesLamports:known,userFeeCoverage:complete?'complete-retained-originals':'partial-lower-bound'}),
+  });
+};
+async function requestClaim(request,path,identity){
+  try{return await request(path,{method:'POST',body:{}});}
+  catch(error){
+    const blocked=boundUnusable(error,identity);if(blocked)throw blocked;
+    // An unbound or contradictory diagnostic remains an unknown pending outcome.
+    if(error&&typeof error==='object'&&['blockingOriginalStatus','walletSignatureRetained','authoritySigningStarted'].some(key=>key in error)){
+      const unknown=new Error(typeof error.message==='string'?error.message:'X reward claim verification is unavailable.');
+      if(Number.isInteger(error.status)&&error.status>=100&&error.status<=599)unknown.status=error.status;
+      if(['WALLET_CLAIM_PENDING','X_WALLET_CLAIM_PENDING','X_WALLET_APPROVAL_STOPPED','X_WALLET_ORIGINAL_PENDING','X_WALLET_PREFUNDING_REFUSED','X_WALLET_PUBLIC_RESPONSE_REFUSED','X_LEGACY_ORIGINAL_RECONCILIATION_REQUIRED','V3_PROOF_TIMEOUT','WALLET_CLAIM_CHANGED'].includes(error.code))unknown.code=error.code;
+      if(typeof error.originalOnly==='boolean')unknown.originalOnly=error.originalOnly;
+      throw unknown;
+    }
+    throw error;
+  }
+}
 const pendingProof=(proof,{mint,wallet})=>{
   // A recovered original may already be paid. It must reach the complete paid
   // receipt validation below rather than being demoted to an unknown outcome.
   if(proof?.status==='paid')return;
+  const blocked=boundUnusable(proof,{mint,wallet});if(blocked)throw blocked;
   if(proof?.originalOnly===true||['verification-pending','awaiting-wallet-signature'].includes(proof?.status)){
     const bound=proof.mint===mint&&proof.wallet===wallet,known=bound&&typeof proof.knownUserNetworkFeesLamports==='string'&&/^(0|[1-9]\d{0,29})$/.test(proof.knownUserNetworkFeesLamports)?proof.knownUserNetworkFeesLamports:undefined;
     const scope=bound&&proof.feeSummaryScope==='captured-outer-claim'&&/^[a-f0-9]{64}$/.test(proof.outerClaimFeeScopeHash||'');
@@ -14,7 +42,7 @@ export async function claimXReward({session,mint,collectionSignature,amountLampo
   assertCurrent(session);
   if(!await ensureSession(session))throw new Error('Sign in with your receiving wallet to claim this reward.');
   assertCurrent(session);
-  const result=await request(`/api/tokens/${encodeURIComponent(mint)}/v3-x-claim/${encodeURIComponent(collectionSignature)}/execute`,{method:'POST',body:{}});
+  const result=await requestClaim(request,`/api/tokens/${encodeURIComponent(mint)}/v3-x-claim/${encodeURIComponent(collectionSignature)}/execute`,{mint,wallet:session.address});
   assertCurrent(session);
   const proof=result.data;
   pendingProof(proof,{mint,wallet:session.address});
@@ -39,7 +67,7 @@ export async function claimXRewardsBatch({session,mint,ensureSession,assertCurre
   onStep('server');
   let proof;
   for(let attempt=0;;attempt++){
-    const result=await request(`/api/tokens/${encodeURIComponent(mint)}/v3-x-claim-batch/execute`,{method:'POST',body:{}});
+    const result=await requestClaim(request,`/api/tokens/${encodeURIComponent(mint)}/v3-x-claim-batch/execute`,{mint,wallet:session.address});
     assertCurrent(session);
     proof=result.data;
     if(proof?.status!=='verifying')break;

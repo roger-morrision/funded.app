@@ -32,6 +32,27 @@ export function readLaunchJournal(storage = globalThis.localStorage) {
     return publicRows(JSON.parse(storage.getItem(JOURNAL_KEY)||'[]'));
   } catch {return [];}
 }
+function reminderPreference(row){
+  if(!row||typeof row.id!=='string'||!row.id||!['devnet','testnet','mainnet-beta'].includes(row.cluster)
+    ||typeof row.payer!=='string'||!row.payer)throw Error('Invalid launch reminder scope');
+  const key='funded.launch.reminder.ignore.v1:'+JSON.stringify([row.cluster,row.payer,row.id]);
+  const revision=JSON.stringify([row.updatedAt||'',row.state,row.step,row.signature,
+    (Array.isArray(row.events)?row.events:[]).filter(event=>event?.signature).map(event=>[event.step,event.state,event.signature])]);
+  return {key,revision};
+}
+export function isLaunchReminderDismissed(row,storage){
+  try{const {key,revision}=reminderPreference(row);return (storage??globalThis.localStorage).getItem(key)===revision;}
+  catch{return false;}
+}
+export function dismissLaunchReminder(row,storage){
+  try{
+    const {key,revision}=reminderPreference(row),preferences=storage??globalThis.localStorage;
+    preferences.setItem(key,revision);
+    if(preferences.getItem(key)!==revision)throw Error('Preference was not retained');
+  }catch{throw Error('This draft reminder could not be hidden on this device. Its original receipts are unchanged.');}
+  // A display preference never changes journal state, receipts, or recovery eligibility.
+  globalThis.dispatchEvent?.(new Event('funded:launch-reminder'));
+}
 function safeFields(event){return Object.fromEntries(fields.filter(k=>event[k]!=null).map(k=>[k,typeof event[k]==='number'?event[k]:String(event[k]).slice(0,600)]));}
 export function recordLaunchEvent(id, event, storage = globalThis.localStorage) {
   if(typeof id!=='string'||!id||id.length>200)throw new Error('A valid launch recovery identifier is required.');
