@@ -5,6 +5,13 @@ import {assetAmountGroups,lamportsToSol} from './claim-all-loop.js';
 // adding its payout authority's signature.
 export const WALLET_SIGNATURE_STATUS='awaiting-wallet-signature';
 export const WALLET_CLAIM_PENDING='WALLET_CLAIM_PENDING';
+export const UNUSABLE_X_WALLET_APPROVAL_MESSAGE='Saved approval needs review. The saved wallet approval is not currently valid for submission. The original is retained, and authority signing has not started. A new approval requires separate authorization; no new approval has been requested.';
+export const unusableXWalletApproval=(value,{mint,wallet})=>Boolean(value?.originalOnly===true
+  &&['X_WALLET_ORIGINAL_PENDING','X_WALLET_CLAIM_PENDING'].includes(value.code)
+  &&(value.status===undefined||value.status==='verification-pending'||[409,503].includes(value.status))
+  &&typeof mint==='string'&&mint&&value.mint===mint&&typeof wallet==='string'&&wallet&&value.wallet===wallet
+  &&value.blockingOriginalStatus==='wallet-approval-unusable'&&value.retryable===false
+  &&value.walletSignatureRetained===true&&value.authoritySigningStarted===false);
 export const needsWalletSignature=data=>data?.status===WALLET_SIGNATURE_STATUS
   &&(typeof data.transaction==='string'||Array.isArray(data.transactions)&&data.transactions.every(item=>typeof item==='string'));
 
@@ -14,7 +21,7 @@ export const walletPaying=(request,signOne)=>async(path,options={})=>{
   const match=path.match(/^\/api\/tokens\/([^/]+)\/v3-x-claim(?:-batch\/execute|\/[^/]+\/execute)$/),xClaim=Boolean(match);
   const pollOptions=xClaim?{...options,body:{...(options.body||{})}}:options;
   if(xClaim)for(const key of ['walletSignedTransaction','walletSignedTransactions','walletApprovalId'])delete pollOptions.body[key];
-  let approvals=0,phased=false,scope=null,lastPhase=-1,ownerAttempted=false,lastKnownFees=null,lastFeeCoverage='partial-lower-bound';
+  let approvals=0,phased=false,scope=null,lastPhase=-1,ownerAttempted=false,lastKnownFees=null,lastFeeCoverage='partial-lower-bound',lastFeeScopeHash=null;
   const seen=new Set(),counts=new Map(),phases=['automation','vault','funding','reserve','cycle','payout'];
   const pending=(message,cause,code='X_WALLET_CLAIM_PENDING')=>Object.assign(new Error(message+(lastKnownFees===null?'':` Known verified receiving-wallet network fees${lastFeeCoverage==='partial-lower-bound'?' (partial lower bound)':''}: ${lamportsToSol(lastKnownFees)} SOL. The remaining cost and payment outcome need verification.`),{cause}),{code,originalOnly:true,knownUserNetworkFeesLamports:lastKnownFees,userFeeCoverage:lastFeeCoverage});
   const validatePhase=data=>{
@@ -26,7 +33,7 @@ export const walletPaying=(request,signOne)=>async(path,options={})=>{
       ||order<0||order<lastPhase||seen.has(data.walletApprovalId)||approvals>=8||(counts.get(data.phase)||0)>=(data.phase==='funding'?3:1)
       ||scope&&(scope.wallet!==data.wallet||scope.mint!==data.mint))
       throw pending('This X approval changed or already has an original. Check the existing claim before approving again.');
-    if(number(data.knownUserNetworkFeesLamports)!==null){lastKnownFees=data.knownUserNetworkFeesLamports;lastFeeCoverage=data.feeSummaryScope==='captured-outer-claim'&&/^[a-f0-9]{64}$/.test(data.outerClaimFeeScopeHash||'')&&data.userFeeCoverage==='complete-retained-originals'?'complete-retained-originals':'partial-lower-bound';}
+    if(number(data.knownUserNetworkFeesLamports)!==null){lastKnownFees=data.knownUserNetworkFeesLamports;lastFeeCoverage=data.feeSummaryScope==='captured-outer-claim'&&/^[a-f0-9]{64}$/.test(data.outerClaimFeeScopeHash||'')&&data.userFeeCoverage==='complete-retained-originals'?'complete-retained-originals':'partial-lower-bound';lastFeeScopeHash=lastFeeCoverage==='complete-retained-originals'?data.outerClaimFeeScopeHash:null;}
     phased=true;scope||={wallet:data.wallet,mint:data.mint};lastPhase=order;counts.set(data.phase,(counts.get(data.phase)||0)+1);seen.add(data.walletApprovalId);
   };
   const waitForJob=async initialOptions=>{
@@ -67,7 +74,11 @@ export const walletPaying=(request,signOne)=>async(path,options={})=>{
     }
     return result;
   }catch(error){
-    if(xClaim&&ownerAttempted&&!['X_WALLET_CLAIM_PENDING','X_WALLET_APPROVAL_STOPPED'].includes(error.code))
+    if(xClaim&&unusableXWalletApproval(error,{mint:decodeURIComponent(match[1]),wallet:scope?.wallet||error.wallet})&&lastKnownFees!==null)
+      Object.assign(error,{knownUserNetworkFeesLamports:lastKnownFees,userFeeCoverage:lastFeeCoverage,
+        ...(lastFeeScopeHash?{feeSummaryScope:'captured-outer-claim',outerClaimFeeScopeHash:lastFeeScopeHash}:{})});
+    if(xClaim&&ownerAttempted&&!['X_WALLET_CLAIM_PENDING','X_WALLET_APPROVAL_STOPPED'].includes(error.code)
+      &&!unusableXWalletApproval(error,{mint:decodeURIComponent(match[1]),wallet:scope?.wallet||error.wallet}))
       throw pending('This X transaction may still finalize. Check the same claim and its original receipts before approving anything else.',error);
     throw error;
   }

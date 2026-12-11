@@ -1,6 +1,6 @@
 import { apiRequest } from './client.js';
 import { PRODUCT_EVENTS, productCounterExport } from './product-events.js';
-import { readLaunchJournal, recordLaunchEvent, policyMatchesJournal, journalRecovery } from './launch-journal.js';
+import { readLaunchJournal, recordLaunchEvent, policyMatchesJournal, journalRecovery, isLaunchReminderDismissed, dismissLaunchReminder } from './launch-journal.js';
 const $ = selector => document.querySelector(selector);
 
 const imageTools=document.createElement('div');imageTools.className='adoption-tools image-picker-actions';
@@ -40,7 +40,8 @@ for(const [selector,panelId] of [['#launch-status','launch-page-recovery-panel']
   const render = () => {
     const rows = readLaunchJournal().filter(row => row.cluster === 'devnet'
       && ['submitted', 'confirmed', 'unknown', 'verification-pending', 'registration-pending'].includes(row.state)
-      && launchSignature(row));
+      && launchSignature(row)
+      && (panelId!=='launch-page-recovery-panel'||!isLaunchReminderDismissed(row)));
     panel.hidden = rows.length === 0;
     panel.replaceChildren();
     if (!rows.length) return;
@@ -84,10 +85,25 @@ for(const [selector,panelId] of [['#launch-status','launch-page-recovery-panel']
         missing.textContent = 'Saved registration details are unavailable on this device. Keep the receipt; do not create another coin.';
         item.append(missing);
       }
+      if(panelId==='launch-page-recovery-panel'){
+        const ignore=document.createElement('button');
+        ignore.type='button';ignore.className='secondary-button';ignore.textContent='Ignore draft';
+        ignore.title='Hide this reminder on this device. Original receipts remain in Portfolio.';
+        ignore.disabled=Boolean(recoveringId);
+        ignore.addEventListener('click',()=>{
+          if(recoveringId)return;
+          try{dismissLaunchReminder(row);feedback.textContent='Draft reminder hidden on this device. Original receipts remain in Portfolio → Unfinished launch receipts.';}
+          catch(error){feedback.textContent=error.message;}
+          feedback.hidden=false;feedback.tabIndex=-1;feedback.focus({preventScroll:true});
+        });
+        item.append(ignore);
+      }
       panel.append(item);
     }
   };
   window.addEventListener('funded:journal', render);
+  window.addEventListener('funded:launch-reminder',render);
+  window.addEventListener('storage',render);
   window.addEventListener('funded:launch-registration-state',event=>{
     if(event.detail?.pending)recoveringId=event.detail.id;
     else if(recoveringId===event.detail?.id)recoveringId=null;

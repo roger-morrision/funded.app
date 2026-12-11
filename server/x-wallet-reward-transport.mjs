@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {createHash,randomUUID} from 'node:crypto';
+import {isDeepStrictEqual} from 'node:util';
 import {PublicKey,Transaction,VersionedTransaction} from '@solana/web3.js';
 import bs58 from 'bs58';
 import {verifyWalletPaidClaim,prepareWalletPaidClaim} from './wallet-paid-claim.mjs';
@@ -70,7 +71,10 @@ export function createXWalletPhaseTransport({connection,storage,policy,context,a
   return{...request,...summary,wholeClaimNetLamports:null,remainingPhaseFeeCoverage:'unmeasured-until-required-phases-finish',estimatedNetAfterQuotedPhaseLamports:complete?String(BigInt(gross)-known-quote):null,
    netAfterMaximumPhaseFeeLamports:complete?String(BigInt(gross)-known-maximum):null,quotedCostMeetsOrExceedsGross:known+quote>=BigInt(gross),maximumCostMeetsOrExceedsGross:known+maximum>=BigInt(gross)};
  }
- async function retainFeeSummary(error){try{error.data={...(error.data||{}),...await feeSummary()};}catch{error.data={...(error.data||{}),feeSummaryUnavailable:true};}return error;}
+ async function retainFeeSummary(error){
+  const diagnostic=error.data?.blockingOriginalStatus==='wallet-approval-unusable'?{blockingOriginalStatus:'wallet-approval-unusable',retryable:false,walletSignatureRetained:true,authoritySigningStarted:false}:{};
+  try{error.data={...(error.data||{}),...await feeSummary(),...diagnostic};}catch{error.data={...(error.data||{}),feeSummaryUnavailable:true,...diagnostic};}return error;
+ }
  const fresh=started=>assert(now()-started>=0&&now()-started<=30000,'X claim public facts expired before signing or transport.');
  async function quoteRent(stage){
   const sizes=stage.rentSizes||[stage.rentSize];assert(Array.isArray(sizes)&&sizes.length>0&&sizes.length<=16&&sizes.every(n=>Number.isSafeInteger(n)&&n>0&&n<=10000));
@@ -78,9 +82,41 @@ export function createXWalletPhaseTransport({connection,storage,policy,context,a
   assert(items.every(i=>safe(i.lamports)&&i.lamports>0));const total=items.reduce((n,i)=>n+i.lamports,0);assert(safe(total)&&total>0);return{total,items};
  }
  async function current(){policy.validateContext();await assertCurrent();await storage.assertContext();if(policy.readOuterUserFees){const outer=await policy.readOuterUserFees();const foreign=outer.blockingOriginals?.find(p=>p.contextHash!==context.hash);if(foreign)throw pending({signature:foreign.signature},foreign.status==='finalized-failed'?'A finalized-failed original in this outer X claim remains original-only; no fresh signature is authorized.':'An original in this outer X claim is unresolved; no fresh signature is authorized.');}}
+ async function inspectRetainedWalletApproval(phase,saved){
+  // Status evidence only: this path cannot renew, sign, simulate, send or save.
+  // It runs before expensive current-readiness checks so an unusable retained
+  // partial cannot be mistaken for an approval that is still being requested.
+  if(context.cluster!=='devnet'||saved.state!=='wallet-approved'||!saved.walletSignedTransaction)return;
+  let unusable=false;
+  try{
+   policy.validateContext();await storage.assertContext();
+   assert(saved.version===1&&saved.schema==='x-recipient-wallet-original-v1'&&saved.contextHash===context.hash&&saved.phase===phase
+    &&!saved.signingToken&&!saved.transactionBase64&&!saved.signature&&/^[a-f0-9]{64}$/.test(saved.walletApprovalId)
+    &&saved.request?.walletApprovalId===saved.walletApprovalId&&saved.request.phase===phase);
+   const signed=saved.walletSignedTransaction;assert(typeof signed==='string'&&signed.length<=2400);
+   const bytes=Buffer.from(signed,'base64');assert(bytes.length<=1232&&bytes.toString('base64')===signed);
+   const stage=policy.inspectStage(Transaction.from(bytes));assert(stage.phase===phase);
+   const walletTx=verifyWalletPaidClaim({signedTransaction:signed,instructions:stage.expected.instructions,wallet:context.wallet,authority:context.authority});
+   assert(walletTx.signatures.length===2&&String(walletTx.signatures[0].publicKey)===context.wallet
+    &&String(walletTx.signatures[1].publicKey)===context.authority&&walletTx.signatures[1].signature===null);
+   const started=now();assert(await connection.getGenesisHash()===context.genesisHash);
+   const slot=await connection.getSlot('finalized');assert(Number.isSafeInteger(slot)&&slot>0);
+   const valid=await connection.isBlockhashValid(walletTx.recentBlockhash,{commitment:'finalized',minContextSlot:slot});
+   assert(typeof valid?.value==='boolean'&&Number.isSafeInteger(valid.context?.slot)&&valid.context.slot>=slot);fresh(started);
+   // A newer wallet hash can be missing from an older finalized bank. Refuse
+   // the diagnostic if the current confirmed view still recognizes it.
+   const confirmed=valid.value===false?await connection.isBlockhashValid(walletTx.recentBlockhash,{commitment:'confirmed',minContextSlot:valid.context.slot}):null;
+   if(confirmed)assert(typeof confirmed.value==='boolean'&&Number.isSafeInteger(confirmed.context?.slot)&&confirmed.context.slot>=valid.context.slot);
+   else assert(valid.value===true);
+   await storage.assertContext();assert(isDeepStrictEqual(await read(phase),saved),'The retained wallet approval changed during status verification.');fresh(started);
+   unusable=valid.value===false&&confirmed.value===false;
+  }catch{throw pending(saved);}
+  if(unusable){const error=pending(saved,'The saved wallet approval is not currently valid for submission. It remains retained for review; no replacement is authorized.');
+   Object.assign(error.data,{blockingOriginalStatus:'wallet-approval-unusable',retryable:false,walletSignatureRetained:true,authoritySigningStarted:false});throw error;}
+ }
  async function reconcile(phase){
   const saved=await read(phase);if(!saved)return null;
-  if(!saved.transactionBase64){if(saved.state==='signing')throw pending(saved);return null;}
+  if(!saved.transactionBase64){if(saved.state==='signing'||saved.signingToken)throw pending(saved);await inspectRetainedWalletApproval(phase,saved);return null;}
   const original=policy.requireOriginal(saved);assert(original.transaction.verifySignatures()&&original.transaction.signatures.length===2
    &&String(original.transaction.signatures[0].publicKey)===context.wallet&&String(original.transaction.signatures[1].publicKey)===context.authority);
   const actor=await actorFor(phase);let actorRow=actor?await actorState(actor):null;
