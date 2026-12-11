@@ -3,7 +3,7 @@
   "scope": "Current-source security regressions including app trading-fee referral policy, atomic funding, receipt proofs, durable wallet-paid claims, backfill, rollback protection and versioned bonus scoring; local fixtures, not independent audit or live deployment acceptance.",
   "files": [
     {
-      "path": "tests/purchase-call-ledger.test.mjs",
+      "path": "tests/purchase-call-ledger-recovery.test.mjs",
       "requiredTests": [
         "PostgreSQL whole-ledger reload preserves purchase call attribution during unrelated journal updates",
         "PostgreSQL migration normalizes absent and null purchase call buckets while preserving legacy purchase attribution"
@@ -2585,6 +2585,39 @@
         "ignoring a launch draft hides its reminder across reload while preserving uncertain original receipts at 390px",
         "an unsaved ignore preference leaves the draft reminder visible with its original receipts",
         "an unregistered launch cannot open a launch success dialog"
+      ]
+    },
+    {
+      "path": "tests/daily-bonus-status-policy.test.mjs",
+      "requiredTests": [
+        "status describes the active common-usd-v2 three-level policy even with payouts disabled",
+        "status describes the active lamports-v1 three-level policy even with payouts disabled",
+        "status reports each frozen policy without relabeling historical snapshots or changing their bytes",
+        "a missing historical policy is explicitly unavailable rather than inferred from current rules",
+        "active QA policy reports its actual five-minute period while retained daily policies stay frozen",
+        "policy extraction preserves the existing legacy and current snapshot hashes",
+        "unconfigured runtime remains unavailable without claiming an active configured scoring rule"
+      ]
+    },
+    {
+      "path": "tests/devnet-selected-original-census.test.mjs",
+      "requiredTests": [
+        "actual expired funding shape retains nested approval under an unsigned outer label",
+        "nested unresolved attempts survive terminal outer states and unrelated mint rows are excluded",
+        "matching-looking and mismatched verification markers never clear native reconciliation",
+        "producer state aliases preserve unsigned drafts and original blockers",
+        "historical finalized wires are retained without claiming a pending state",
+        "unsigned refused drafts need no financial reconciliation but retained markers still do",
+        "Mainnet and malformed selected attempts refuse with redacted errors",
+        "a known signature under an unsigned prompt is still an unresolved recorded original",
+        "fixed input and output bounds refuse instead of truncating"
+      ]
+    },
+    {
+      "path": "tests/purchase-call-ledger.test.mjs",
+      "requiredTests": [
+        "fresh PostgreSQL ledger initializes purchase calls and preserves financial originals across updates",
+        "legacy PostgreSQL migration normalizes missing or null purchase calls without losing retained originals"
       ]
     }
   ]
