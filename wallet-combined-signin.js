@@ -76,8 +76,14 @@ export async function connectWalletWithCombinedSignIn({ provider, request, compl
   let output = await provider.signIn(challenge.input);
   assertCurrent();
   if (Array.isArray(output)) { if (output.length !== 1) fail('Invalid SIWS output.'); output = output[0]; }
-  const wallet = address(output?.account?.address);
-  const publicKey = output.account.publicKey === undefined ? undefined : uint8ArrayBytes(output.account.publicKey, 32);
+  // Raw Phantom returns address (a PublicKey or string); Wallet Standard
+  // returns account.address. Validate the returned identity, never substitute
+  // the provider's current key for a missing or malformed response identity.
+  const rawWallet = output?.address === undefined ? undefined
+    : address(typeof output.address === 'string' ? output.address : output.address?.toBase58?.());
+  const wallet = address(output?.account === undefined ? rawWallet : output.account?.address);
+  if (rawWallet !== undefined && rawWallet !== wallet) fail('Wallet account changed during sign-in.');
+  const publicKey = output.account?.publicKey === undefined ? undefined : uint8ArrayBytes(output.account.publicKey, 32);
   if (wallet !== walletAddress(provider) || !canSignTransactions(provider)
     || (publicKey !== undefined && (!publicKey || bs58.encode(publicKey) !== wallet))) fail('Wallet account changed during sign-in.');
   const signature = uint8ArrayBytes(output.signature, 64), signedMessage = uint8ArrayBytes(output.signedMessage, 1, 6144);

@@ -13,6 +13,55 @@ const verified=()=>({authenticated:true,wallet,expiresAt:Date.now()+60000});
 const provider=()=>({isConnected:true,publicKey:{toBase58:()=>wallet},signTransaction:async()=>{},signIn:async()=>({account:{address:wallet,publicKey:kp.publicKey},signedMessage:new TextEncoder().encode('signed message'),signature:new Uint8Array(64),signatureType:'ed25519'})});
 const request=async(path)=>({available:true,data:path.endsWith('/prepare')?challenge():{authenticated:false}});
 
+test('raw Phantom SIWS address formats reach real server signature verification with one approval', async () => {
+ for (const format of ['public-key', 'string']) {
+  const records=new Map();let prompts=0;
+  const auth=createCombinedWalletAuth({authPut:async(_kind,key,value)=>records.set(key,value),
+   authRead:async(_kind,key)=>records.get(key),authTake:async(_kind,key)=>{const value=records.get(key);records.delete(key);return value;}},
+   async address=>({...verified(),wallet:address}));
+  const c=await auth.prepareCombined('siws',origin,cluster),i=c.input;
+  const message=new TextEncoder().encode(`${i.domain} wants you to sign in with your Solana account:\n${wallet}\n\n${i.statement}\n\nURI: ${i.uri}\nVersion: ${i.version}\nChain ID: ${i.chainId}\nNonce: ${i.nonce}\nIssued At: ${i.issuedAt}\nExpiration Time: ${i.expirationTime}`);
+  const p=provider();p.signIn=async()=>{prompts++;return {address:format==='string'?wallet:p.publicKey,
+   signedMessage:message,signature:nacl.sign.detached(message,kp.secretKey)};};
+  p.connect=()=>assert.fail('second connect prompt');p.signMessage=()=>assert.fail('second sign prompt');
+  const result=await combined.connectWalletWithCombinedSignIn({provider:p,
+   request:async path=>({available:true,data:path.endsWith('/prepare')?c:{authenticated:false}}),
+   complete:body=>auth.verifyCombined(body,origin,cluster),origin,cluster});
+  assert.equal(result.authenticated,true);assert.equal(result.provider,p);assert.equal(prompts,1);
+ }
+});
+
+test('raw Phantom SIWS rejects missing malformed and conflicting account addresses without fallback', async () => {
+ const other=bs58.encode(nacl.sign.keyPair().publicKey);
+ for (const fields of [{},{address:null},{address:{}},{address:{toString:()=>wallet}},
+  {address:'1111'},{address:other},{address:{toBase58:()=>other}},
+  {account:{address:wallet},address:other},{account:{address:other},address:wallet},
+  {account:{},address:wallet},{account:null,address:wallet}]) {
+  const p=provider(),output=await p.signIn();delete output.account;Object.assign(output,fields);
+  p.signIn=async()=>output;
+  await assert.rejects(combined.connectWalletWithCombinedSignIn({provider:p,request,
+   complete:()=>assert.fail('invalid account reached verification'),connect:()=>assert.fail('fallback'),origin,cluster}));
+ }
+});
+
+test('raw Phantom SIWS cannot authenticate a different signer or modified challenge', async () => {
+ for (const tamper of ['signer','message']) {
+  const records=new Map();let issued=0;
+  const auth=createCombinedWalletAuth({authPut:async(_kind,key,value)=>records.set(key,value),
+   authRead:async(_kind,key)=>records.get(key),authTake:async(_kind,key)=>{const value=records.get(key);records.delete(key);return value;}},
+   async()=>{issued++;return verified();});
+  const c=await auth.prepareCombined('siws',origin,cluster),i=c.input;
+  const message=new TextEncoder().encode(`${i.domain} wants you to sign in with your Solana account:\n${wallet}\n\n${i.statement}\n\nURI: ${i.uri}\nVersion: ${i.version}\nChain ID: ${i.chainId}\nNonce: ${i.nonce}\nIssued At: ${i.issuedAt}\nExpiration Time: ${i.expirationTime}${tamper==='message'?' altered':''}`);
+  const p=provider();p.signIn=async()=>({address:p.publicKey,signedMessage:message,
+   signature:nacl.sign.detached(message,tamper==='signer'?nacl.sign.keyPair().secretKey:kp.secretKey)});
+  let completed=0;
+  await assert.rejects(combined.connectWalletWithCombinedSignIn({provider:p,
+   request:async path=>({available:true,data:path.endsWith('/prepare')?c:{authenticated:false}}),
+   complete:body=>{completed++;return auth.verifyCombined(body,origin,cluster);},origin,cluster}),/Wallet sign-in could not be completed/);
+  assert.equal(completed,1);assert.equal(issued,0);assert.equal(records.size,1);
+ }
+});
+
 test('genuine SIWS bytes from another realm reach real server signature verification', async () => {
  const foreignBytes=runInNewContext('(bytes) => new Uint8Array(bytes)');
  for (const field of ['publicKey','signature','signedMessage']) {
@@ -164,8 +213,14 @@ test('combined completion cannot authenticate from a caller boolean without serv
 });
 
 test('wallet changes during combined HTTP verification clear issued cookies before rejecting', async () => {
-  for (const change of ['account', 'disconnect']) {
+  for (const format of ['standard', 'raw']) for (const change of ['account', 'disconnect']) {
     const p = provider();
+    if (format === 'raw') {
+      const output = await p.signIn();
+      delete output.account;
+      output.address = p.publicKey;
+      p.signIn = async () => output;
+    }
     const started = deferred(), finish = deferred(), events = [];
     const api = async path => {
       events.push(path);

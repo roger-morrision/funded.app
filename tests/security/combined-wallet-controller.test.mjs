@@ -19,6 +19,24 @@ const previousWindow=globalThis.window;
 test('wallet controller combines an explicit connection and sign-in without separate connect or message calls',async()=>{
  globalThis.window={location:{origin:'https://funded.vip'}};try{const f=fixture();await f.controller.connectWallet();assert.equal(f.signIns,1);assert.equal(f.connects,0);assert.equal(f.messages,0);assert.equal(f.activations.length,1);assert.equal(f.activations[0].opts.interactiveSignIn,false);assert.equal(f.activations[0].opts.verifiedSignIn,String(pub));assert.equal(f.state.walletConnectPendingProvider,null);}finally{globalThis.window=previousWindow;}
 });
+test('raw Phantom approval activates its returned address only after backend verification',async()=>{
+ globalThis.window={location:{origin:'https://funded.vip'}};
+ try {
+  const f=fixture();let verified=false;
+  f.provider.isPhantom=true;
+  f.provider.signIn=async()=>{f.signIns++;f.provider.isConnected=true;f.provider.publicKey=pub;return{address:pub,signedMessage:new Uint8Array([1]),signature:new Uint8Array(64)};};
+  f.state.walletSignIn.completeCombined=async(body,{assertCurrent})=>{assertCurrent();assert.equal(body.wallet,String(pub));assert.equal(f.activations.length,0);verified=true;return{authenticated:true,wallet:String(pub),expiresAt:Date.now()+3600000};};
+  const activate=f.state.activateWallet;
+  f.state.activateWallet=(provider,message,options)=>{assert.equal(verified,true);assert.equal(walletAddress(provider),String(pub));activate(provider,message,options);};
+  await f.controller.connectWallet();
+  assert.equal(f.signIns,1);assert.equal(f.connects,0);assert.equal(f.messages,0);
+  assert.equal(f.activations.length,1);assert.equal(f.activations[0].provider,f.provider);
+  assert.equal(f.activations[0].opts.verifiedSignIn,String(pub));
+  assert.equal(f.activations[0].opts.interactiveSignIn,false);
+  assert.equal(f.state.walletConnectPendingProvider,null);assert.deepEqual(f.notices,[]);
+ } finally {globalThis.window=previousWindow;}
+});
+
 test('unsupported combined wallet connects once and does not automatically request website sign-in',async()=>{
  globalThis.window={location:{origin:'https://funded.vip'}};try{const f=fixture({capable:false});await f.controller.connectWallet();assert.equal(f.connects,1);assert.equal(f.messages,0);assert.equal(f.activations[0].opts.interactiveSignIn,false);assert(!f.activations[0].opts.verifiedSignIn);}finally{globalThis.window=previousWindow;}
 });

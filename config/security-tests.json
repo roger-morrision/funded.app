@@ -674,6 +674,9 @@
     {
       "path": "tests/security/combined-wallet-client.test.mjs",
       "requiredTests": [
+        "raw Phantom SIWS address formats reach real server signature verification with one approval",
+        "raw Phantom SIWS rejects missing malformed and conflicting account addresses without fallback",
+        "raw Phantom SIWS cannot authenticate a different signer or modified challenge",
         "genuine SIWS bytes from another realm reach real server signature verification",
         "SIWS byte validation rejects other views and forged Uint8Array tags before verification",
         "cross-realm SIWS bytes retain account and signature size validation",
@@ -701,6 +704,7 @@
     {
       "path": "tests/security/combined-wallet-controller.test.mjs",
       "requiredTests": [
+        "raw Phantom approval activates its returned address only after backend verification",
         "wallet controller combines an explicit connection and sign-in without separate connect or message calls",
         "unsupported combined wallet connects once and does not automatically request website sign-in",
         "cancelled combined wallet approval never falls through to another wallet prompt",
