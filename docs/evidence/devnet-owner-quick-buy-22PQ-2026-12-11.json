@@ -1,0 +1,124 @@
+{
+  "schema": "devnet-owner-quick-buy-native-receipt-v1",
+  "sampledAt": "2026-12-11T06:29:48.443Z",
+  "scope": "Exact token buy independently native-verified. User reported Quick Buy in another Phantom browser; buyer-wallet ownership confirmation is pending. Chain data does not distinguish Quick Buy from the shared normal trade builder.",
+  "mint": "22PQnuHWfXVeAKn7M2MZ8DUhUv8MntupPSa9YVrcmJHc",
+  "tokenSymbol": "E2NCF9",
+  "genesis": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+  "signature": "5CJvFjADpt5VPx5op2gthwPi9Kp67tgBtbchacXGbFtrDPJ9MSjM4g8PJ6wJJDgaT5efFtk4rMk3jWPJeNNPt894",
+  "slot": 531811471,
+  "blockTimeUtc": "2026-12-11T06:22:06.000Z",
+  "blockTimeBangkok": "2026-12-11 13:22:06 +07:00",
+  "buyer": "ER7zhtSwfSu7B5Wb7uFwnWSZPLMmezmSXieY5JyLFzXC",
+  "connectedBrowserWallet": "2actLkm7XNzh9d5cEt4VqkbA8Hgmdj6sfsMM8KexKZrP",
+  "status": "NATIVE_BUY_VERIFIED_OWNER_BINDING_PENDING",
+  "finalized": true,
+  "onchainError": null,
+  "allSignaturesVerified": true,
+  "route": "curve",
+  "tokenCredit": {
+    "account": "CsTbjfHrzAPA8kSu6eakixAipzeidAGDwHj6TdCVNQfZ",
+    "baseUnits": "399813033005911",
+    "decimals": 6,
+    "display": "399813033.005911"
+  },
+  "native": {
+    "tradeSpendIncludingMarketFeesLamports": "500000000",
+    "curvePaymentLamports": "493827159",
+    "marketFeeTransfersLamports": "6172841",
+    "appFeeLamports": "5000000",
+    "networkFeeLamports": "5000",
+    "newTokenAccountRentDepositLamports": "767350",
+    "totalWalletDebitLamports": "505772350",
+    "allNativeDeltasConserved": true,
+    "allTokenCreditMatched": true,
+    "accountBytes": 170,
+    "rentQuoteLamports": "767350"
+  },
+  "appFee": {
+    "recipient": "CmhmRtKYExJC76R5nsPV9ovPYacoEQFEL7VhaKRZmLy2",
+    "basisPoints": 100,
+    "currentPolicyHash": "0a546be836486938ac1b150869b47308992ef3aea243cc1c884c0ad1ab2364a5",
+    "actualTransferMatchesCurrentPolicy": true
+  },
+  "nativeTransfers": [
+    {
+      "from": "ER7zhtSwfSu7B5Wb7uFwnWSZPLMmezmSXieY5JyLFzXC",
+      "to": "CmhmRtKYExJC76R5nsPV9ovPYacoEQFEL7VhaKRZmLy2",
+      "lamports": "5000000"
+    },
+    {
+      "from": "ER7zhtSwfSu7B5Wb7uFwnWSZPLMmezmSXieY5JyLFzXC",
+      "to": "6nuJRfuB8BkHMhWDDGK4NuYGuqLNDDZe8Awicc9yA2fF",
+      "lamports": "1481482"
+    },
+    {
+      "from": "ER7zhtSwfSu7B5Wb7uFwnWSZPLMmezmSXieY5JyLFzXC",
+      "to": "JCx1ugFoiLCjetkDetQWvDEGhqmSqkfKFyB7uEAwyjKW",
+      "lamports": "493827159"
+    },
+    {
+      "from": "ER7zhtSwfSu7B5Wb7uFwnWSZPLMmezmSXieY5JyLFzXC",
+      "to": "6QgPshH1egekJ2TURfakiiApDdv98qfRuRe7RectX8xs",
+      "lamports": "4222224"
+    },
+    {
+      "from": "ER7zhtSwfSu7B5Wb7uFwnWSZPLMmezmSXieY5JyLFzXC",
+      "to": "A7hAgCzFw14fejgCp387JUJRMNyz4j89JKnhtKU8piqW",
+      "lamports": "469135"
+    }
+  ],
+  "nativeBalanceDeltas": [
+    {
+      "address": "ER7zhtSwfSu7B5Wb7uFwnWSZPLMmezmSXieY5JyLFzXC",
+      "before": "965291820",
+      "after": "459519470",
+      "delta": "-505772350"
+    },
+    {
+      "address": "6nuJRfuB8BkHMhWDDGK4NuYGuqLNDDZe8Awicc9yA2fF",
+      "before": "625897",
+      "after": "2107379",
+      "delta": "1481482"
+    },
+    {
+      "address": "6QgPshH1egekJ2TURfakiiApDdv98qfRuRe7RectX8xs",
+      "before": "141144263769",
+      "after": "141148485993",
+      "delta": "4222224"
+    },
+    {
+      "address": "A7hAgCzFw14fejgCp387JUJRMNyz4j89JKnhtKU8piqW",
+      "before": "39125422",
+      "after": "39594557",
+      "delta": "469135"
+    },
+    {
+      "address": "CmhmRtKYExJC76R5nsPV9ovPYacoEQFEL7VhaKRZmLy2",
+      "before": "15541282216",
+      "after": "15546282216",
+      "delta": "5000000"
+    },
+    {
+      "address": "CsTbjfHrzAPA8kSu6eakixAipzeidAGDwHj6TdCVNQfZ",
+      "before": "0",
+      "after": "767350",
+      "delta": "767350"
+    },
+    {
+      "address": "JCx1ugFoiLCjetkDetQWvDEGhqmSqkfKFyB7uEAwyjKW",
+      "before": "136717440",
+      "after": "630544599",
+      "delta": "493827159"
+    }
+  ],
+  "sourceCandidatesSha256": "ff4102176fadc4170d02157412236a71b5d31e9ba44d9e1d516a4b146243f3cc",
+  "methods": [
+    "getGenesisHash",
+    "getSignatureStatuses",
+    "getAccountInfo",
+    "getMinimumBalanceForRentExemption"
+  ],
+  "transactionsSubmitted": 0,
+  "mainnetAccess": false
+}

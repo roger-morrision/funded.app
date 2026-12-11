@@ -49,6 +49,8 @@ All **14 selected-release live financial cases remain unverified**. Exact case I
 
 ## Owner-only actions and fixed decisions
 
+**Quick Buy follow-up, 11 December:** the reported Phantom purchase for mint `22PQnuHWfXVeAKn7M2MZ8DUhUv8MntupPSa9YVrcmJHc` has a finalized native buy receipt, exact token credit and full debit/fee/rent conservation. Buyer `ER7z…FzXC` still needs the owner's confirmation because the walkthrough browser is connected to `2act…KZrP`. A repeat purchase is unnecessary. [Native receipt and scoped status](evidence/devnet-owner-quick-buy-22PQ-2026-12-11.json).
+
 Owner Quick Buy, admin wallet/email OTP, genuine identity claims where required, and cold-wallet transaction signing require the actual owner/user journey; offline tests cannot impersonate them. Actual selected custody/backup and exact operational release records must be admitted by the responsible owner before a future Mainnet start. Deployment, canary and activation remain separate actions; this document performs none.
 
 The 15 SOL ceiling, selected mint/pool/upgrade authority, offline upgrade-owner policy and same-host backup risk are settled decisions. The separate Devnet 1.2 SOL bootstrap budget was approved and one lifecycle has now been consumed/cleaned; it is not renewed funding authority. No cap increase, holder creation, automatic retry, silent historical reconstruction or new permission request is implied.

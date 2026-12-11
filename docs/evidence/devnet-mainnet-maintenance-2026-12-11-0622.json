@@ -1,0 +1,49 @@
+{
+  "startedAt": "2026-12-11T06:22:42.917Z",
+  "completedAt": "2026-12-11T06:22:44.195Z",
+  "method": "GET",
+  "checks": [
+    {
+      "success": true,
+      "origin": "https://funded.vip",
+      "path": "/api/status",
+      "httpStatus": 200,
+      "cluster": "devnet",
+      "build": "728a9bfa676cb7648fa6260c51661cf183996ad7",
+      "status": "operational"
+    },
+    {
+      "success": true,
+      "origin": "https://funded.vip",
+      "path": "/api/health",
+      "httpStatus": 200,
+      "cluster": "devnet",
+      "ok": true
+    },
+    {
+      "success": true,
+      "origin": "https://richpad.fun",
+      "path": "/api/status",
+      "httpStatus": 200,
+      "cluster": "mainnet-beta",
+      "build": "e1ec36795c76f34208b06dfc78ac86a4ffc529d7",
+      "status": "operational"
+    },
+    {
+      "success": true,
+      "origin": "https://richpad.fun",
+      "path": "/api/health",
+      "httpStatus": 200,
+      "cluster": "mainnet-beta",
+      "ok": true
+    }
+  ],
+  "ownerQuickBuy": {
+    "state": "IN_PROGRESS_AWAITING_USER_TOKEN_SELECTION_AND_APPROVAL",
+    "verified": false,
+    "browserAndWalletNotModified": true
+  },
+  "financialOperations": 0,
+  "mainnetMutations": 0,
+  "sourceEvidenceProbesRepeated": false
+}
