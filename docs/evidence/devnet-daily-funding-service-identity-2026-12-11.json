@@ -1,0 +1,293 @@
+{
+  "schema": "devnet-daily-funding-service-identity-v1",
+  "scope": "Read-only physical container identity comparison; no Mainnet deployment, restart, configuration or transaction operation.",
+  "before": {
+    "capturedAtUtc": "2026-12-11T05:03:46.546027+00:00",
+    "mainnet": {
+      "richpad-mainnet-app-1": {
+        "id": "9db00c51ff7b860aedb9343c04339839123a02d1070b4932d0e2e629773871ef",
+        "imageId": "sha256:1520d72e23c279d6af1816b2ab572bbb2fe7ee21222c81e431e01575df7687bf",
+        "imageReference": "sha256:1520d72e23c279d6af1816b2ab572bbb2fe7ee21222c81e431e01575df7687bf",
+        "startedAt": "2026-12-06T16:17:04.597919509Z"
+      },
+      "richpad-mainnet-db-1": {
+        "id": "9dfad8bcec5a4e445b3a211f87192647c546049d6b2660e1d1221eb1aa6a13dd",
+        "imageId": "sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73",
+        "imageReference": "postgres@sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73",
+        "startedAt": "2026-11-17T01:57:03.572435585Z"
+      },
+      "richpad-mainnet-https-1": {
+        "id": "d151cc014f7aa185e74b27eb3aa5f092c4aeadcdf10ca832481a74cb3ae15d6e",
+        "imageId": "sha256:78bd35025c7ba85961dd149ae670315129954e77abe2383ac47c89106b35ade9",
+        "imageReference": "caddy@sha256:78bd35025c7ba85961dd149ae670315129954e77abe2383ac47c89106b35ade9",
+        "startedAt": "2026-11-17T01:57:03.576988713Z"
+      },
+      "richpad-mainnet-rpc-cache-1": {
+        "id": "472896c8c9b1f47732ee77e62fa40a6ce97435403986434dc2409d49830325a4",
+        "imageId": "sha256:21090af93f8324db2f0f0f4f38a7c60369d47d917e000c3423d89d2ae2883537",
+        "imageReference": "redis@sha256:21090af93f8324db2f0f0f4f38a7c60369d47d917e000c3423d89d2ae2883537",
+        "startedAt": "2026-11-17T01:57:03.553150867Z"
+      },
+      "richpad-mainnet-rpc-gateway-1": {
+        "id": "4f8c81a889dc7266491f8543aaf2bc350b1edab03a90a76e7acc81765a8695af",
+        "imageId": "sha256:1520d72e23c279d6af1816b2ab572bbb2fe7ee21222c81e431e01575df7687bf",
+        "imageReference": "sha256:1520d72e23c279d6af1816b2ab572bbb2fe7ee21222c81e431e01575df7687bf",
+        "startedAt": "2026-12-06T16:16:58.791076152Z"
+      },
+      "richpad-program-mainnet-prep-cache-1": {
+        "id": "6baaddbe5626613a01df0b46f6f11de1a99ed80539101ecc7128766048fca0b8",
+        "imageId": "sha256:21090af93f8324db2f0f0f4f38a7c60369d47d917e000c3423d89d2ae2883537",
+        "imageReference": "sha256:21090af93f8324db2f0f0f4f38a7c60369d47d917e000c3423d89d2ae2883537",
+        "startedAt": "2026-11-24T01:12:23.660390628Z"
+      },
+      "richpad-program-mainnet-prep-db-1": {
+        "id": "b28448a4f77b13d1650c13883ed0fa8ade2077beba23d8f1f3f06c8c2bd7b1c4",
+        "imageId": "sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73",
+        "imageReference": "sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73",
+        "startedAt": "2026-11-24T01:12:23.664280417Z"
+      }
+    },
+    "devnet": {
+      "funded-vip-devnet-agency-buyback-worker-1": {
+        "id": "071c67c74b6878ac9c18f0f92e6f9694b6f4b67daac6dbcda962c830086ac36d",
+        "imageId": "sha256:2bf05ae80a8136ce6b8cd4fbcb68ee5c83ab58a4f2cc8caa8a6e3b28c20f869a",
+        "imageReference": "sha256:2bf05ae80a8136ce6b8cd4fbcb68ee5c83ab58a4f2cc8caa8a6e3b28c20f869a",
+        "startedAt": "2026-12-11T03:19:23.032526077Z",
+        "running": true,
+        "health": "healthy",
+        "restartCount": 0
+      },
+      "funded-vip-devnet-app-1": {
+        "id": "288000755c71509f4f77e0a0fa9f04b339797ee34511bc6cd517e167aa6f3507",
+        "imageId": "sha256:2bf05ae80a8136ce6b8cd4fbcb68ee5c83ab58a4f2cc8caa8a6e3b28c20f869a",
+        "imageReference": "sha256:2bf05ae80a8136ce6b8cd4fbcb68ee5c83ab58a4f2cc8caa8a6e3b28c20f869a",
+        "startedAt": "2026-12-11T03:19:22.769579076Z",
+        "running": true,
+        "health": "healthy",
+        "restartCount": 0
+      },
+      "funded-vip-devnet-buyback-worker-1": {
+        "id": "d9be808fd407300e50f13c4256227adbd93343984c6079a2359e4c5ace9ee9b6",
+        "imageId": "sha256:2bf05ae80a8136ce6b8cd4fbcb68ee5c83ab58a4f2cc8caa8a6e3b28c20f869a",
+        "imageReference": "sha256:2bf05ae80a8136ce6b8cd4fbcb68ee5c83ab58a4f2cc8caa8a6e3b28c20f869a",
+        "startedAt": "2026-12-11T03:19:23.304852143Z",
+        "running": true,
+        "health": "healthy",
+        "restartCount": 0
+      },
+      "funded-vip-devnet-db-1": {
+        "id": "391b73a8a54089765eef52706caf9a4708e4c1e6031933a8e5ccfae085c1c162",
+        "imageId": "sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73",
+        "imageReference": "sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73",
+        "startedAt": "2026-12-01T04:50:20.467856187Z",
+        "running": true,
+        "health": "healthy",
+        "restartCount": 0
+      },
+      "funded-vip-devnet-fee-collector-1": {
+        "id": "276078c78bb449ec53ac682dfebd2d8d98149f4851e27890836dd066386493e2",
+        "imageId": "sha256:2bf05ae80a8136ce6b8cd4fbcb68ee5c83ab58a4f2cc8caa8a6e3b28c20f869a",
+        "imageReference": "sha256:2bf05ae80a8136ce6b8cd4fbcb68ee5c83ab58a4f2cc8caa8a6e3b28c20f869a",
+        "startedAt": "2026-12-11T03:19:23.722889079Z",
+        "running": true,
+        "health": "healthy",
+        "restartCount": 0
+      },
+      "funded-vip-devnet-price-signer-1": {
+        "id": "36afd0cf5cfd90744670e2a4f9525a72bce9e6d8c8fa0941029a9e8a5ff8bb17",
+        "imageId": "sha256:f24cab2a1364225b4c1d7368625589619763bf6caec19a9c86af8e6efb965b5c",
+        "imageReference": "sha256:f24cab2a1364225b4c1d7368625589619763bf6caec19a9c86af8e6efb965b5c",
+        "startedAt": "2026-12-11T03:19:22.537973755Z",
+        "running": true,
+        "health": "healthy",
+        "restartCount": 0
+      },
+      "funded-vip-devnet-rpc-cache-1": {
+        "id": "9bb316163d2233d067c05600667ec00d41d85620cfc63a18b8b9973ed9c44685",
+        "imageId": "sha256:5af80107c1eeecb484a2269b80a26d12bfa6521787da4663bd9f19f60a163483",
+        "imageReference": "redis:8-alpine",
+        "startedAt": "2026-12-04T23:57:44.666359346Z",
+        "running": true,
+        "health": "healthy",
+        "restartCount": 0
+      },
+      "funded-vip-devnet-rpc-gateway-1": {
+        "id": "c0b34d2e8ca101da80757c12effae978e9bd89aeb03955a9c9719de431bb4ab3",
+        "imageId": "sha256:f3abe62cded895c0739e272cced39c2eeb9a7fe69fe7a9bb8cbeb031d6879a0a",
+        "imageReference": "sha256:f3abe62cded895c0739e272cced39c2eeb9a7fe69fe7a9bb8cbeb031d6879a0a",
+        "startedAt": "2026-12-09T08:03:53.26834341Z",
+        "running": true,
+        "health": "healthy",
+        "restartCount": 0
+      },
+      "funded-vip-devnet-tunnel-1": {
+        "id": "2fc6b5cc176935efb396141da7029bc9881238cfbd60bfdabbab8b30fc4c06fc",
+        "imageId": "sha256:55c7e3e8d89d5e8d20b75a82f3602cbf98e06db406e73e282073cfdc5a9a3af6",
+        "imageReference": "sha256:55c7e3e8d89d5e8d20b75a82f3602cbf98e06db406e73e282073cfdc5a9a3af6",
+        "startedAt": "2026-12-11T03:21:35.099648223Z",
+        "running": true,
+        "health": null,
+        "restartCount": 0
+      }
+    }
+  },
+  "after": {
+    "capturedAtUtc": "2026-12-11T05:27:23.789556+00:00",
+    "mainnet": {
+      "richpad-mainnet-app-1": {
+        "id": "9db00c51ff7b860aedb9343c04339839123a02d1070b4932d0e2e629773871ef",
+        "imageId": "sha256:1520d72e23c279d6af1816b2ab572bbb2fe7ee21222c81e431e01575df7687bf",
+        "imageReference": "sha256:1520d72e23c279d6af1816b2ab572bbb2fe7ee21222c81e431e01575df7687bf",
+        "startedAt": "2026-12-06T16:17:04.597919509Z"
+      },
+      "richpad-mainnet-db-1": {
+        "id": "9dfad8bcec5a4e445b3a211f87192647c546049d6b2660e1d1221eb1aa6a13dd",
+        "imageId": "sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73",
+        "imageReference": "postgres@sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73",
+        "startedAt": "2026-11-17T01:57:03.572435585Z"
+      },
+      "richpad-mainnet-https-1": {
+        "id": "d151cc014f7aa185e74b27eb3aa5f092c4aeadcdf10ca832481a74cb3ae15d6e",
+        "imageId": "sha256:78bd35025c7ba85961dd149ae670315129954e77abe2383ac47c89106b35ade9",
+        "imageReference": "caddy@sha256:78bd35025c7ba85961dd149ae670315129954e77abe2383ac47c89106b35ade9",
+        "startedAt": "2026-11-17T01:57:03.576988713Z"
+      },
+      "richpad-mainnet-rpc-cache-1": {
+        "id": "472896c8c9b1f47732ee77e62fa40a6ce97435403986434dc2409d49830325a4",
+        "imageId": "sha256:21090af93f8324db2f0f0f4f38a7c60369d47d917e000c3423d89d2ae2883537",
+        "imageReference": "redis@sha256:21090af93f8324db2f0f0f4f38a7c60369d47d917e000c3423d89d2ae2883537",
+        "startedAt": "2026-11-17T01:57:03.553150867Z"
+      },
+      "richpad-mainnet-rpc-gateway-1": {
+        "id": "4f8c81a889dc7266491f8543aaf2bc350b1edab03a90a76e7acc81765a8695af",
+        "imageId": "sha256:1520d72e23c279d6af1816b2ab572bbb2fe7ee21222c81e431e01575df7687bf",
+        "imageReference": "sha256:1520d72e23c279d6af1816b2ab572bbb2fe7ee21222c81e431e01575df7687bf",
+        "startedAt": "2026-12-06T16:16:58.791076152Z"
+      },
+      "richpad-program-mainnet-prep-cache-1": {
+        "id": "6baaddbe5626613a01df0b46f6f11de1a99ed80539101ecc7128766048fca0b8",
+        "imageId": "sha256:21090af93f8324db2f0f0f4f38a7c60369d47d917e000c3423d89d2ae2883537",
+        "imageReference": "sha256:21090af93f8324db2f0f0f4f38a7c60369d47d917e000c3423d89d2ae2883537",
+        "startedAt": "2026-11-24T01:12:23.660390628Z"
+      },
+      "richpad-program-mainnet-prep-db-1": {
+        "id": "b28448a4f77b13d1650c13883ed0fa8ade2077beba23d8f1f3f06c8c2bd7b1c4",
+        "imageId": "sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73",
+        "imageReference": "sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73",
+        "startedAt": "2026-11-24T01:12:23.664280417Z"
+      }
+    },
+    "devnet": {
+      "funded-vip-devnet-agency-buyback-worker-1": {
+        "id": "071c67c74b6878ac9c18f0f92e6f9694b6f4b67daac6dbcda962c830086ac36d",
+        "imageId": "sha256:2bf05ae80a8136ce6b8cd4fbcb68ee5c83ab58a4f2cc8caa8a6e3b28c20f869a",
+        "imageReference": "sha256:2bf05ae80a8136ce6b8cd4fbcb68ee5c83ab58a4f2cc8caa8a6e3b28c20f869a",
+        "startedAt": "2026-12-11T03:19:23.032526077Z",
+        "running": true,
+        "health": "healthy",
+        "restartCount": 0
+      },
+      "funded-vip-devnet-app-1": {
+        "id": "288000755c71509f4f77e0a0fa9f04b339797ee34511bc6cd517e167aa6f3507",
+        "imageId": "sha256:2bf05ae80a8136ce6b8cd4fbcb68ee5c83ab58a4f2cc8caa8a6e3b28c20f869a",
+        "imageReference": "sha256:2bf05ae80a8136ce6b8cd4fbcb68ee5c83ab58a4f2cc8caa8a6e3b28c20f869a",
+        "startedAt": "2026-12-11T03:19:22.769579076Z",
+        "running": true,
+        "health": "healthy",
+        "restartCount": 0
+      },
+      "funded-vip-devnet-buyback-worker-1": {
+        "id": "d9be808fd407300e50f13c4256227adbd93343984c6079a2359e4c5ace9ee9b6",
+        "imageId": "sha256:2bf05ae80a8136ce6b8cd4fbcb68ee5c83ab58a4f2cc8caa8a6e3b28c20f869a",
+        "imageReference": "sha256:2bf05ae80a8136ce6b8cd4fbcb68ee5c83ab58a4f2cc8caa8a6e3b28c20f869a",
+        "startedAt": "2026-12-11T03:19:23.304852143Z",
+        "running": true,
+        "health": "healthy",
+        "restartCount": 0
+      },
+      "funded-vip-devnet-db-1": {
+        "id": "391b73a8a54089765eef52706caf9a4708e4c1e6031933a8e5ccfae085c1c162",
+        "imageId": "sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73",
+        "imageReference": "sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73",
+        "startedAt": "2026-12-01T04:50:20.467856187Z",
+        "running": true,
+        "health": "healthy",
+        "restartCount": 0
+      },
+      "funded-vip-devnet-fee-collector-1": {
+        "id": "276078c78bb449ec53ac682dfebd2d8d98149f4851e27890836dd066386493e2",
+        "imageId": "sha256:2bf05ae80a8136ce6b8cd4fbcb68ee5c83ab58a4f2cc8caa8a6e3b28c20f869a",
+        "imageReference": "sha256:2bf05ae80a8136ce6b8cd4fbcb68ee5c83ab58a4f2cc8caa8a6e3b28c20f869a",
+        "startedAt": "2026-12-11T03:19:23.722889079Z",
+        "running": true,
+        "health": "healthy",
+        "restartCount": 0
+      },
+      "funded-vip-devnet-price-signer-1": {
+        "id": "36afd0cf5cfd90744670e2a4f9525a72bce9e6d8c8fa0941029a9e8a5ff8bb17",
+        "imageId": "sha256:f24cab2a1364225b4c1d7368625589619763bf6caec19a9c86af8e6efb965b5c",
+        "imageReference": "sha256:f24cab2a1364225b4c1d7368625589619763bf6caec19a9c86af8e6efb965b5c",
+        "startedAt": "2026-12-11T03:19:22.537973755Z",
+        "running": true,
+        "health": "healthy",
+        "restartCount": 0
+      },
+      "funded-vip-devnet-rpc-cache-1": {
+        "id": "9bb316163d2233d067c05600667ec00d41d85620cfc63a18b8b9973ed9c44685",
+        "imageId": "sha256:5af80107c1eeecb484a2269b80a26d12bfa6521787da4663bd9f19f60a163483",
+        "imageReference": "redis:8-alpine",
+        "startedAt": "2026-12-04T23:57:44.666359346Z",
+        "running": true,
+        "health": "healthy",
+        "restartCount": 0
+      },
+      "funded-vip-devnet-rpc-gateway-1": {
+        "id": "c0b34d2e8ca101da80757c12effae978e9bd89aeb03955a9c9719de431bb4ab3",
+        "imageId": "sha256:f3abe62cded895c0739e272cced39c2eeb9a7fe69fe7a9bb8cbeb031d6879a0a",
+        "imageReference": "sha256:f3abe62cded895c0739e272cced39c2eeb9a7fe69fe7a9bb8cbeb031d6879a0a",
+        "startedAt": "2026-12-09T08:03:53.26834341Z",
+        "running": true,
+        "health": "healthy",
+        "restartCount": 0
+      },
+      "funded-vip-devnet-tunnel-1": {
+        "id": "2fc6b5cc176935efb396141da7029bc9881238cfbd60bfdabbab8b30fc4c06fc",
+        "imageId": "sha256:55c7e3e8d89d5e8d20b75a82f3602cbf98e06db406e73e282073cfdc5a9a3af6",
+        "imageReference": "sha256:55c7e3e8d89d5e8d20b75a82f3602cbf98e06db406e73e282073cfdc5a9a3af6",
+        "startedAt": "2026-12-11T03:21:35.099648223Z",
+        "running": true,
+        "health": null,
+        "restartCount": 0
+      }
+    }
+  },
+  "mainnetAllSevenPhysicalTuplesUnchanged": true,
+  "devnetAllNinePhysicalTuplesUnchanged": true,
+  "devnetConfiguredHealthyChecks": 8,
+  "devnetContainerRestarts": 0,
+  "applicationRevision": "728a9bfa676cb7648fa6260c51661cf183996ad7",
+  "intermediateCheckAtUtc": "2026-12-11T05:12:11.493882+00:00",
+  "publicReadiness": {
+    "time": "2026-12-11T05:27:18.806Z",
+    "get": {
+      "/api/status": {
+        "status": 200,
+        "cluster": "devnet",
+        "build": "728a9bfa676cb7648fa6260c51661cf183996ad7"
+      },
+      "/api/health": {
+        "status": 200,
+        "cluster": "devnet",
+        "ok": true
+      },
+      "/build-settings.json": {
+        "status": 200,
+        "cluster": "devnet",
+        "exploreCluster": "devnet",
+        "mainnetEnabled": false
+      }
+    }
+  },
+  "finalPayoutAuditAtUtc": "2026-12-11T05:27:27.722Z",
+  "finalPayoutAuditFile": "devnet-daily-payouts-verified-2026-12-11.json"
+}

@@ -1,0 +1,808 @@
+{
+  "sampledAt": "2026-12-11T05:27:27.722Z",
+  "scope": "Independent read-only finalized Devnet verification of exactly the 17 previously pending Daily leaves and authorized recipient-account funding. Binds native receipts to unchanged source manifests and stable FILE/public publication. Historical ranking evidence is outside this audit.",
+  "preflightSha256": "fbf69afb0b1591b4142838e90584556d80eb19c9a5ed2ec0dfda1446a9784afe",
+  "stablePublication": {
+    "sampledAt": "2026-12-11T05:26:04.489Z",
+    "sha256": "f365089cb197b56a09e8b7039844df05c19a183a814edd9038cf7fd7b0b1c0b0",
+    "size": 14852409,
+    "stable": true
+  },
+  "nativeFundingEvidenceSha256": "ed578f5c0c56306bc25f3729e0f3ce6dacacb37d6bed2d051caf942e74deb59f",
+  "authorizedRecipientFundingEvidenceSha256": "00542bf949b54be8f9057de3b8b4b3b485eefa9a4e57289ea099ae725a1d9914",
+  "methods": [
+    "getGenesisHash",
+    "getAccountInfo",
+    "getAccountInfo",
+    "getAccountInfo",
+    "getSignatureStatuses",
+    "getTransaction",
+    "getTransaction",
+    "getTransaction",
+    "getTransaction",
+    "getTransaction",
+    "getTransaction",
+    "getTransaction",
+    "getTransaction",
+    "getTransaction",
+    "getTransaction",
+    "getTransaction",
+    "getTransaction",
+    "getTransaction",
+    "getTransaction",
+    "getTransaction",
+    "getTransaction",
+    "getTransaction",
+    "getTransaction",
+    "getMultipleAccounts"
+  ],
+  "signaturesCreatedByAuditor": 0,
+  "transactionsSubmittedByAuditor": 0,
+  "publication": {
+    "stableFile": true,
+    "publicAndFileMatch": true,
+    "selectedSourcesPaid": 17,
+    "selectedDayAwaitingRecipientFundingLeaves": 0,
+    "duplicateLeafIdentities": 0
+  },
+  "devnetGenesisAndProgramPinned": true,
+  "accountFunding": {
+    "signature": "3WuqLTX76szv3aL7hfQSUei1M8kR8RAfTbB3LjLNPZ2E6Bb8191eFFBLeiKg95nrUbdSXzN38kSTvfb6MQiK7Zzv",
+    "slot": 531793623,
+    "blockTime": 1796965839,
+    "sourceWallet": "47W7HSNkRYeTax4FeeVeDnFK747BCzhtFzeBSz9zgyhc",
+    "recipients": [
+      {
+        "recipient": "HZdygnYG7QzGnUsWB9oJSQzGVLDknzf8hvc4f5ELTQbV",
+        "lamports": "329600"
+      },
+      {
+        "recipient": "jyc6nduhF4WYBGEiPm4zLukK9UhhSnqGRy1BJRs3xEL",
+        "lamports": "329600"
+      },
+      {
+        "recipient": "xePyT1fp26gbjpfhMdAarKKy1DvK6si6JpmMw9QdNZR",
+        "lamports": "329600"
+      }
+    ],
+    "totalPrincipalLamports": "988800",
+    "feeLamports": "5000",
+    "sourceDebitLamports": "993800",
+    "conservationVerified": true
+  },
+  "payouts": {
+    "verifiedLeaves": 17,
+    "uniquePayoutTransactions": 17,
+    "recipientCreditsLamports": "29412",
+    "sourceVaultDebitsLamports": "29412",
+    "payoutNetworkFeesLamports": "85000",
+    "finalizedBankSlot": 531797919,
+    "allExactBitmapBitsPaid": true,
+    "recipients": [
+      {
+        "recipient": "HZdygnYG7QzGnUsWB9oJSQzGVLDknzf8hvc4f5ELTQbV",
+        "fundedLamports": "329600",
+        "rewardedLamports": "11998",
+        "finalizedBalanceLamports": "341598",
+        "otherNetLamports": "0"
+      },
+      {
+        "recipient": "jyc6nduhF4WYBGEiPm4zLukK9UhhSnqGRy1BJRs3xEL",
+        "fundedLamports": "329600",
+        "rewardedLamports": "3587",
+        "finalizedBalanceLamports": "333187",
+        "otherNetLamports": "0"
+      },
+      {
+        "recipient": "xePyT1fp26gbjpfhMdAarKKy1DvK6si6JpmMw9QdNZR",
+        "fundedLamports": "329600",
+        "rewardedLamports": "13827",
+        "finalizedBalanceLamports": "343427",
+        "otherNetLamports": "0"
+      }
+    ],
+    "proofs": [
+      {
+        "signature": "4tz31hZLyDGh7BZUcT32oYq3jnd7Ubk7yXMLkunvtHWxPB3GduW1dmv5ppKYPWJ5P7YajKenJrgmG4gEp6oypNDA",
+        "finalized": true,
+        "balanceDeltaVerified": true,
+        "amount": "1185",
+        "amountReceived": "1185",
+        "slot": 531794762,
+        "blockTime": 1796966114,
+        "feeLamports": 5000,
+        "feePayer": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+        "day": "2026-12-09",
+        "sourceCollectionSignature": "2qVncGzLaeBKU9LKJUdabnu8CYgMoJACrwjXXcUEsU1cnhrGzHp9rWxdYPsTrKFJCLNWgkDVbdQMfpXaGY4oQnvS",
+        "cycle": "89SQpGdZh1vjJXbGk9nipTVz3ozE29Fbro2ff5PvbMUy",
+        "leafIndex": 5,
+        "recipient": "HZdygnYG7QzGnUsWB9oJSQzGVLDknzf8hvc4f5ELTQbV",
+        "vault": "2mF41CPXFZmCJY3wU8sbJAWpjfE3MNPw9UFdeU621aox",
+        "reserve": "FMtibMg7aiy7e3Ens47XursLJQrkvg9Wkd7boDgQB6pw",
+        "snapshotHash": "09a4eb1fbe9f4b0dff0590ea0a18ca7a79b27cb58b771ca27c88be742e0ab699",
+        "root": "11c390117dd88b9bb35d4afccf4875b421b65c03243b42a209db072ef0258cc3"
+      },
+      {
+        "signature": "3n16Jw4scLBtqkjw15WeWw9QA9XVGZQVRDNqUynGWw42sGVjTzW95tUZMGVF8yEZAAzQjx1k2pAQSweeSsNDozc3",
+        "finalized": true,
+        "balanceDeltaVerified": true,
+        "amount": "1185",
+        "amountReceived": "1185",
+        "slot": 531794888,
+        "blockTime": 1796966144,
+        "feeLamports": 5000,
+        "feePayer": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+        "day": "2026-12-09",
+        "sourceCollectionSignature": "3KPLPcmGp69owLsNnhscdkR5oNdRxEVrn8vHNJkWiiDqAvjchcf7MJaAVsab2jT9z9heKnrKM9Ne28dnCw5hkjsJ",
+        "cycle": "56jtqtNzX1vpoNatZZAmzPzUEP5aPwVt5rNHkdnUXzLR",
+        "leafIndex": 5,
+        "recipient": "HZdygnYG7QzGnUsWB9oJSQzGVLDknzf8hvc4f5ELTQbV",
+        "vault": "2mF41CPXFZmCJY3wU8sbJAWpjfE3MNPw9UFdeU621aox",
+        "reserve": "FMtibMg7aiy7e3Ens47XursLJQrkvg9Wkd7boDgQB6pw",
+        "snapshotHash": "09a4eb1fbe9f4b0dff0590ea0a18ca7a79b27cb58b771ca27c88be742e0ab699",
+        "root": "3b27a8f42de75f8bd18a1e5f082400a23d1ae817d2cab5de76b216d92459ba09"
+      },
+      {
+        "signature": "2sXfWYD36mE5MYWX7jVHfZPNFVbXjtjeda8xDc4kVw9mqCBSRpzSyGmXgVR4YBAHXJsaPZKSQWaZ9QYhHhsEgaw5",
+        "finalized": true,
+        "balanceDeltaVerified": true,
+        "amount": "1185",
+        "amountReceived": "1185",
+        "slot": 531795062,
+        "blockTime": 1796966185,
+        "feeLamports": 5000,
+        "feePayer": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+        "day": "2026-12-09",
+        "sourceCollectionSignature": "3WgnogfRDsd9RrHuDYBuQ9CQHgVZJ1MQYTKsCLGSnbKMtpYub34vgPxfhcqvxbuaLXJJXnaasR33dZPFGFxeHusv",
+        "cycle": "FiqwnfxaJq5o9J13J4Zo3k8oAhwgqk5Q9uWQAfnTsDv1",
+        "leafIndex": 5,
+        "recipient": "HZdygnYG7QzGnUsWB9oJSQzGVLDknzf8hvc4f5ELTQbV",
+        "vault": "2mF41CPXFZmCJY3wU8sbJAWpjfE3MNPw9UFdeU621aox",
+        "reserve": "FMtibMg7aiy7e3Ens47XursLJQrkvg9Wkd7boDgQB6pw",
+        "snapshotHash": "09a4eb1fbe9f4b0dff0590ea0a18ca7a79b27cb58b771ca27c88be742e0ab699",
+        "root": "cc03c3b293a86e19f175893e5b83b86cc982965e1e67812cab57b5d302b0ff0c"
+      },
+      {
+        "signature": "X1GwQ4RGqQ9HRUtPwtEEo4aHVtKU4kCoPGiq4TBJJdrNjfcpiUJVCxU6XzqLFeekLHtt93TPWD6RA4QL11B2SUQ",
+        "finalized": true,
+        "balanceDeltaVerified": true,
+        "amount": "1185",
+        "amountReceived": "1185",
+        "slot": 531795216,
+        "blockTime": 1796966222,
+        "feeLamports": 5000,
+        "feePayer": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+        "day": "2026-12-09",
+        "sourceCollectionSignature": "3Y15i6qkXAWU789q1fY3bdiEULKAUkz9TjmvpTnju6ikfe2kJsE6RP2CX16JKhDBFCDBr8BJBpNEE2Nrurzc86UM",
+        "cycle": "Fr5mTPx8h6eazQ444LEP9ZPNPonVSPvAz2hGWA51wJwe",
+        "leafIndex": 5,
+        "recipient": "HZdygnYG7QzGnUsWB9oJSQzGVLDknzf8hvc4f5ELTQbV",
+        "vault": "2mF41CPXFZmCJY3wU8sbJAWpjfE3MNPw9UFdeU621aox",
+        "reserve": "FMtibMg7aiy7e3Ens47XursLJQrkvg9Wkd7boDgQB6pw",
+        "snapshotHash": "09a4eb1fbe9f4b0dff0590ea0a18ca7a79b27cb58b771ca27c88be742e0ab699",
+        "root": "d0eae024923690397e52993c7f456ee890cc009c49f8a3bad1a5fd01a418bd4d"
+      },
+      {
+        "signature": "1AvcpP13TzD73rSURzVfaHWwuyqDhujnmQrfCAEj6y4Xy71eqXQcAqVruZF3rcXC142yQe9E7b5XNAPJVdi7Suv",
+        "finalized": true,
+        "balanceDeltaVerified": true,
+        "amount": "1185",
+        "amountReceived": "1185",
+        "slot": 531795370,
+        "blockTime": 1796966259,
+        "feeLamports": 5000,
+        "feePayer": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+        "day": "2026-12-09",
+        "sourceCollectionSignature": "3cmdgKnkNTXaA8AuLD7SsqzBSF2mrRCZdnKziYw1YLu2UbeJPoj6fHgbKjCFfW9p5RerswSczJmRae8rXYLmu2nu",
+        "cycle": "nG44rMmeA4BmZKynVrczgbaZjwJ4wcUbbEc7zEqpeFs",
+        "leafIndex": 5,
+        "recipient": "HZdygnYG7QzGnUsWB9oJSQzGVLDknzf8hvc4f5ELTQbV",
+        "vault": "2mF41CPXFZmCJY3wU8sbJAWpjfE3MNPw9UFdeU621aox",
+        "reserve": "FMtibMg7aiy7e3Ens47XursLJQrkvg9Wkd7boDgQB6pw",
+        "snapshotHash": "09a4eb1fbe9f4b0dff0590ea0a18ca7a79b27cb58b771ca27c88be742e0ab699",
+        "root": "b1684f3c743a97eaa495a265d83df67f04a4e592a520b2561bfbee8755588f0f"
+      },
+      {
+        "signature": "4gUqQqLARHrBMKoFqWyPoWomm3zyNo4bocSZnBsrutyvt6UX8gMQ7SwxtSR2aXMDjJSr1aoKA7wGHydNPFXGvRvt",
+        "finalized": true,
+        "balanceDeltaVerified": true,
+        "amount": "1185",
+        "amountReceived": "1185",
+        "slot": 531795522,
+        "blockTime": 1796966296,
+        "feeLamports": 5000,
+        "feePayer": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+        "day": "2026-12-09",
+        "sourceCollectionSignature": "4GQVUm99y48eqS2fM1d6wEJf3Hn9UMT1XEgvmovJYnGcrCHu9cfTbvZmp9qpuwKGzPucExRuPYRHB5EeJodh2gFx",
+        "cycle": "AeEo7V3GDrc6NHySS3VvTF1tM2hzVqDXxhcKmXrmLiZh",
+        "leafIndex": 5,
+        "recipient": "HZdygnYG7QzGnUsWB9oJSQzGVLDknzf8hvc4f5ELTQbV",
+        "vault": "2mF41CPXFZmCJY3wU8sbJAWpjfE3MNPw9UFdeU621aox",
+        "reserve": "FMtibMg7aiy7e3Ens47XursLJQrkvg9Wkd7boDgQB6pw",
+        "snapshotHash": "09a4eb1fbe9f4b0dff0590ea0a18ca7a79b27cb58b771ca27c88be742e0ab699",
+        "root": "fcb3a1198535ce3baccf3e8286cadc68cb9ba54d74a13e51c62132091d0e319a"
+      },
+      {
+        "signature": "HVFmcW4LRjg4P2FN4J15GAMJQ5nKMDA33NohGQw9wRjFvhiqm4PVtJwBTZMK8TE7EocJVJswML7BKjGq561kSaz",
+        "finalized": true,
+        "balanceDeltaVerified": true,
+        "amount": "3703",
+        "amountReceived": "3703",
+        "slot": 531795647,
+        "blockTime": 1796966326,
+        "feeLamports": 5000,
+        "feePayer": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+        "day": "2026-12-09",
+        "sourceCollectionSignature": "5752Rii9Fn997qmzJCPUowyvaGMNWGaDYVpdZspjJpTyhCUbvebwEJPKBhiREMij7Uj6r9k1gchYSdvZQvMQ2RHu",
+        "cycle": "Do3BA1PeYzRukd95HMkjvE8R8mrtYZKbpMgtP27XQJE4",
+        "leafIndex": 5,
+        "recipient": "HZdygnYG7QzGnUsWB9oJSQzGVLDknzf8hvc4f5ELTQbV",
+        "vault": "5Sc4HP5EWm2P6bCZdtzNsxgRgj8RvxJDBoHmq2H3FeTX",
+        "reserve": "AqKNbpGZ9g2chi4wmonesaEwzC5yyPzkZ9RPFyScaFo5",
+        "snapshotHash": "09a4eb1fbe9f4b0dff0590ea0a18ca7a79b27cb58b771ca27c88be742e0ab699",
+        "root": "4568ab32ed370734e3dd41266a321761923b6b5269a1bcd8aa2a99983a5f48b9"
+      },
+      {
+        "signature": "3khZVZLhE5wEHYMqdAjyPS9Yw1QWySDwmeUZzC4Yvy2FutA53JQWGHdHQrorBsRxEwud8b8ShQNSUHdFhoA6rjmM",
+        "finalized": true,
+        "balanceDeltaVerified": true,
+        "amount": "1185",
+        "amountReceived": "1185",
+        "slot": 531795778,
+        "blockTime": 1796966357,
+        "feeLamports": 5000,
+        "feePayer": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+        "day": "2026-12-09",
+        "sourceCollectionSignature": "iz4dfr8sxf5MXDL2ZBHifHJtxJ4VeRVFEzHk4emyfdjGy2xVwodzCfVojYLbDYQWtrN7xiDJJfkfks8STkDeAZT",
+        "cycle": "FLBu23JJEpVaQPcNjYtSnKpD5BNrc9ebHMRwm5L8MqqF",
+        "leafIndex": 5,
+        "recipient": "HZdygnYG7QzGnUsWB9oJSQzGVLDknzf8hvc4f5ELTQbV",
+        "vault": "2mF41CPXFZmCJY3wU8sbJAWpjfE3MNPw9UFdeU621aox",
+        "reserve": "FMtibMg7aiy7e3Ens47XursLJQrkvg9Wkd7boDgQB6pw",
+        "snapshotHash": "09a4eb1fbe9f4b0dff0590ea0a18ca7a79b27cb58b771ca27c88be742e0ab699",
+        "root": "44ecbc1b721232a836091bbce2f0cbcfeff6332f7f1cf2b695d8f440d2faab40"
+      },
+      {
+        "signature": "53tWVvydo2Qy5nVeFcN6CHCY6Nn67eSCVvZ4NLGieetYeKZ4Kfn3bAuzDDobB3G8cuwAzBfMJgfiy8VK95kKRwfD",
+        "finalized": true,
+        "balanceDeltaVerified": true,
+        "amount": "2781",
+        "amountReceived": "2781",
+        "slot": 531794423,
+        "blockTime": 1796966032,
+        "feeLamports": 5000,
+        "feePayer": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+        "day": "2026-12-08",
+        "sourceCollectionSignature": "411EVK8YiEfKmbEKTJiQEcF4MJN28paEQmDjiRJ6dvGcMzc5RSpcQPPGmE4KdT8rcDJbBjv9wJmCkXnG3tWaiqNk",
+        "cycle": "HStAjw9VUFxZKHhbWn2vXdWT54SCG4HtDndREJQaVaEB",
+        "leafIndex": 5,
+        "recipient": "jyc6nduhF4WYBGEiPm4zLukK9UhhSnqGRy1BJRs3xEL",
+        "vault": "5Sc4HP5EWm2P6bCZdtzNsxgRgj8RvxJDBoHmq2H3FeTX",
+        "reserve": "AqKNbpGZ9g2chi4wmonesaEwzC5yyPzkZ9RPFyScaFo5",
+        "snapshotHash": "53aafb78c77f57945e89c7dcb45192a516d125484a76837e87e5dd2f0db5d673",
+        "root": "f32e8f85830efb43ff601bd03d2ac457413e66e36c34ec644c5a4fd9fc0d6b4c"
+      },
+      {
+        "signature": "5Fvf6B5XqnvduHWCsCMnDXmCkdWYDq1qjBEfqvgPrgR3KZ4L9eGj7YskdWBWXmKq6edhcPYtn45j55uhnGBE5VAS",
+        "finalized": true,
+        "balanceDeltaVerified": true,
+        "amount": "806",
+        "amountReceived": "806",
+        "slot": 531794576,
+        "blockTime": 1796966069,
+        "feeLamports": 5000,
+        "feePayer": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+        "day": "2026-12-08",
+        "sourceCollectionSignature": "5iXbdbabwiSmrmWihAoyN98NTY3bF8rFAdTRfszFL8JbhjeEmXW2gjppjwZL1PAQAkV8zEhZmqkw4SNVhms4UQUD",
+        "cycle": "C4LEMqFo2wrc5sFETgP1x2u7MLTcYBn4FGqrWa5VhtHq",
+        "leafIndex": 5,
+        "recipient": "jyc6nduhF4WYBGEiPm4zLukK9UhhSnqGRy1BJRs3xEL",
+        "vault": "2mF41CPXFZmCJY3wU8sbJAWpjfE3MNPw9UFdeU621aox",
+        "reserve": "FMtibMg7aiy7e3Ens47XursLJQrkvg9Wkd7boDgQB6pw",
+        "snapshotHash": "53aafb78c77f57945e89c7dcb45192a516d125484a76837e87e5dd2f0db5d673",
+        "root": "7b2029eb1460babb097acf0d9294cc29a2beeb95f641f2de8575715036e484e9"
+      },
+      {
+        "signature": "JN925UaqNheKJsqRA5mZDDG3tUWY2dVPStpttXJBhJ7LTBYFfSeZqpgzwptCqArusKeZBUsXqRTNcF4sBGSoixj",
+        "finalized": true,
+        "balanceDeltaVerified": true,
+        "amount": "1976",
+        "amountReceived": "1976",
+        "slot": 531797178,
+        "blockTime": 1796966693,
+        "feeLamports": 5000,
+        "feePayer": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+        "day": "2026-12-10",
+        "sourceCollectionSignature": "2nNw2b48GBHyVaLeq4KgKqHZ2oamQEFoifAMCTbPLMjmAZVRCFcr3aNpjyyiaxf7tpWVHXWqbJdGSDSHoztGmVYX",
+        "cycle": "9jkFRWxbuKaeRQ9pAu1giEkUmrMYwb9GZe3gnP64pA4u",
+        "leafIndex": 5,
+        "recipient": "xePyT1fp26gbjpfhMdAarKKy1DvK6si6JpmMw9QdNZR",
+        "vault": "2mF41CPXFZmCJY3wU8sbJAWpjfE3MNPw9UFdeU621aox",
+        "reserve": "FMtibMg7aiy7e3Ens47XursLJQrkvg9Wkd7boDgQB6pw",
+        "snapshotHash": "f6e9b8195d65ce9bc7ee25465764f7f5b062a05ad8aa928e4feda54bcde27ef6",
+        "root": "158702d9cacaa20520063f4400aa31c170c48fd5cfdd6e98cf2d714454542a45"
+      },
+      {
+        "signature": "2YdgbVZampruUdHJ8xD7iuNBwWvJ5uyYmkNj4tKUzar4ttFf6eNMShv3NEzmtGrbaBfeMym9euo5XvgQrpSbgFNu",
+        "finalized": true,
+        "balanceDeltaVerified": true,
+        "amount": "1975",
+        "amountReceived": "1975",
+        "slot": 531797308,
+        "blockTime": 1796966725,
+        "feeLamports": 5000,
+        "feePayer": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+        "day": "2026-12-10",
+        "sourceCollectionSignature": "3X1UwvhTu9mpnkvxias4VHxS3irVAVTZTVMdnvsViZaSLniFrtKqucs9X6dmM3sJEmzLEQKBWq4aTTpxkF6SoBSW",
+        "cycle": "AkePizMcGTxmKgzgrJvk2qjsCmr4BSDbkkf5rZK9aoRy",
+        "leafIndex": 5,
+        "recipient": "xePyT1fp26gbjpfhMdAarKKy1DvK6si6JpmMw9QdNZR",
+        "vault": "2mF41CPXFZmCJY3wU8sbJAWpjfE3MNPw9UFdeU621aox",
+        "reserve": "FMtibMg7aiy7e3Ens47XursLJQrkvg9Wkd7boDgQB6pw",
+        "snapshotHash": "f6e9b8195d65ce9bc7ee25465764f7f5b062a05ad8aa928e4feda54bcde27ef6",
+        "root": "56bb9985fea20e9ffebba8b3f025458ff3cc1d7526d255fa446cddebd53005d0"
+      },
+      {
+        "signature": "3E7WYRnfUqAEhMRcSTqQAwVpun8tu7DLH2caDnQftRPtBCLoftvF8e6jJkKVz1GSErw65qVxu5FYEMVxvyCQyyRk",
+        "finalized": true,
+        "balanceDeltaVerified": true,
+        "amount": "1975",
+        "amountReceived": "1975",
+        "slot": 531793712,
+        "blockTime": 1796965861,
+        "feeLamports": 5000,
+        "feePayer": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+        "day": "2026-12-10",
+        "sourceCollectionSignature": "411tdKTT1AS8oELxwCb9PiC83JG6z9eCkKNKikfRBSBf2rBGgQeHkCHQnjLuLmZ1vn8hHoYXYcUajQ75C4zpkJYJ",
+        "cycle": "93biDMo4neGDniccK2hRmZG96YCXK6sioeCZ2c2EUmn4",
+        "leafIndex": 5,
+        "recipient": "xePyT1fp26gbjpfhMdAarKKy1DvK6si6JpmMw9QdNZR",
+        "vault": "2mF41CPXFZmCJY3wU8sbJAWpjfE3MNPw9UFdeU621aox",
+        "reserve": "FMtibMg7aiy7e3Ens47XursLJQrkvg9Wkd7boDgQB6pw",
+        "snapshotHash": "f6e9b8195d65ce9bc7ee25465764f7f5b062a05ad8aa928e4feda54bcde27ef6",
+        "root": "9f42e92d6c19154915432abc3b1df579c0d45c2168c2633b98a6d2b9de1ae504"
+      },
+      {
+        "signature": "5oxNJ3RJKC2N2BSACCCTzp64nRDbUxPiDH4QoTyZpnsKRYwmipH2adp9CM1EScqmR5JaAYiXEctQTsapSv6BeD5d",
+        "finalized": true,
+        "balanceDeltaVerified": true,
+        "amount": "1976",
+        "amountReceived": "1976",
+        "slot": 531793860,
+        "blockTime": 1796965896,
+        "feeLamports": 5000,
+        "feePayer": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+        "day": "2026-12-10",
+        "sourceCollectionSignature": "4XsyrWoc3E6P5TPxcsM5SUT5945ar4Un8ALS9UxDBTAxYVbipKhTP4mHnf6sDgD7NAWVL4qeyj9cdpUAGpnS3EJS",
+        "cycle": "6VYGBaLJAUojfWf1DYpVuasJtiWdeZwyB4dujfwBNkv7",
+        "leafIndex": 5,
+        "recipient": "xePyT1fp26gbjpfhMdAarKKy1DvK6si6JpmMw9QdNZR",
+        "vault": "2mF41CPXFZmCJY3wU8sbJAWpjfE3MNPw9UFdeU621aox",
+        "reserve": "FMtibMg7aiy7e3Ens47XursLJQrkvg9Wkd7boDgQB6pw",
+        "snapshotHash": "f6e9b8195d65ce9bc7ee25465764f7f5b062a05ad8aa928e4feda54bcde27ef6",
+        "root": "a89b5dbbad94a453ad28910837362daf91cfb9c545d33c8adfcce3ec32b94ba8"
+      },
+      {
+        "signature": "4RGRyPncdXYoULVDRWjD2q1AjSLssgSUpUgRHreYbCDkj4yC8PFubDphg2dUsuJXm2sFsaQmXUQBvzS1KSK8u9kV",
+        "finalized": true,
+        "balanceDeltaVerified": true,
+        "amount": "1975",
+        "amountReceived": "1975",
+        "slot": 531794007,
+        "blockTime": 1796965931,
+        "feeLamports": 5000,
+        "feePayer": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+        "day": "2026-12-10",
+        "sourceCollectionSignature": "6ZBykNdYa7JGuSa7MJXN2XZdbwVX1PLNmbnm8LfaxsVhKx2BAgWvEjUcq3jhkLvv3ojSFXYd9aprcTNFL5UKDGy",
+        "cycle": "7PLPqABcBgSFsCH8gHDfoXaRnYCjUb46nfBV8t8ArXdz",
+        "leafIndex": 5,
+        "recipient": "xePyT1fp26gbjpfhMdAarKKy1DvK6si6JpmMw9QdNZR",
+        "vault": "2mF41CPXFZmCJY3wU8sbJAWpjfE3MNPw9UFdeU621aox",
+        "reserve": "FMtibMg7aiy7e3Ens47XursLJQrkvg9Wkd7boDgQB6pw",
+        "snapshotHash": "f6e9b8195d65ce9bc7ee25465764f7f5b062a05ad8aa928e4feda54bcde27ef6",
+        "root": "0a286b51c62c20a33bca5ce8a96647582b574d8ac66dfbb569de4007acd2e763"
+      },
+      {
+        "signature": "4ZAxpP2STMsmMge8XsbVLx8u1kZnQkRxtgHpUa6FApQjp8fxt6oMnyK62Lv2quqt7Yc257PjURCae9sDoM2AKVPR",
+        "finalized": true,
+        "balanceDeltaVerified": true,
+        "amount": "1975",
+        "amountReceived": "1975",
+        "slot": 531794123,
+        "blockTime": 1796965960,
+        "feeLamports": 5000,
+        "feePayer": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+        "day": "2026-12-10",
+        "sourceCollectionSignature": "8dqfHTzdzt9JgpFmw1PHtQm5xpKLzcumwAcYjBwPesJb1YgCmcZoYMgQ2tEopQj5oWmGzKqZ65bxZ1tVupqVbC3",
+        "cycle": "Bo84eVRmFhpXoGHKdX1AcKpkTeMw9MYmqqVjr6Z3GPm7",
+        "leafIndex": 5,
+        "recipient": "xePyT1fp26gbjpfhMdAarKKy1DvK6si6JpmMw9QdNZR",
+        "vault": "2mF41CPXFZmCJY3wU8sbJAWpjfE3MNPw9UFdeU621aox",
+        "reserve": "FMtibMg7aiy7e3Ens47XursLJQrkvg9Wkd7boDgQB6pw",
+        "snapshotHash": "f6e9b8195d65ce9bc7ee25465764f7f5b062a05ad8aa928e4feda54bcde27ef6",
+        "root": "6a8d21caf6cec9c021929ff5a5452dae60f941cc542b180716861ee0cd35a049"
+      },
+      {
+        "signature": "3gTcRcCYVZmLxyB5Rmb3D2U9XDkPC3NsRrgiaAhEd7kX6oHuxkWvRWeZhqmHeooDcvM5JkFZqFHgQb9HZy95KbPw",
+        "finalized": true,
+        "balanceDeltaVerified": true,
+        "amount": "1975",
+        "amountReceived": "1975",
+        "slot": 531794265,
+        "blockTime": 1796965994,
+        "feeLamports": 5000,
+        "feePayer": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+        "day": "2026-12-10",
+        "sourceCollectionSignature": "hkbYNjwcwbnWQdip2LdabC9rKodD2BRaYLggXSpCkEpbEXHeSd7r2bi5tubpJTZL22AmnAzA1gK2SUCqmGqS5vh",
+        "cycle": "25RBxYYDD5NJLUeq9AJWXNjgZADeKog4Tk1YzqwTodSJ",
+        "leafIndex": 5,
+        "recipient": "xePyT1fp26gbjpfhMdAarKKy1DvK6si6JpmMw9QdNZR",
+        "vault": "2mF41CPXFZmCJY3wU8sbJAWpjfE3MNPw9UFdeU621aox",
+        "reserve": "FMtibMg7aiy7e3Ens47XursLJQrkvg9Wkd7boDgQB6pw",
+        "snapshotHash": "f6e9b8195d65ce9bc7ee25465764f7f5b062a05ad8aa928e4feda54bcde27ef6",
+        "root": "e43dc31bf62c639d2eeeed8332a5ed228b59ee771800773ac81354c1f88c2209"
+      }
+    ],
+    "transactions": [
+      {
+        "signature": "4tz31hZLyDGh7BZUcT32oYq3jnd7Ubk7yXMLkunvtHWxPB3GduW1dmv5ppKYPWJ5P7YajKenJrgmG4gEp6oypNDA",
+        "slot": 531794762,
+        "feePayer": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+        "feeLamports": 5000,
+        "exactAccountDeltas": [
+          {
+            "account": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+            "lamports": "-5000"
+          },
+          {
+            "account": "2mF41CPXFZmCJY3wU8sbJAWpjfE3MNPw9UFdeU621aox",
+            "lamports": "-1185"
+          },
+          {
+            "account": "HZdygnYG7QzGnUsWB9oJSQzGVLDknzf8hvc4f5ELTQbV",
+            "lamports": "1185"
+          }
+        ],
+        "conservationVerified": true
+      },
+      {
+        "signature": "3n16Jw4scLBtqkjw15WeWw9QA9XVGZQVRDNqUynGWw42sGVjTzW95tUZMGVF8yEZAAzQjx1k2pAQSweeSsNDozc3",
+        "slot": 531794888,
+        "feePayer": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+        "feeLamports": 5000,
+        "exactAccountDeltas": [
+          {
+            "account": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+            "lamports": "-5000"
+          },
+          {
+            "account": "2mF41CPXFZmCJY3wU8sbJAWpjfE3MNPw9UFdeU621aox",
+            "lamports": "-1185"
+          },
+          {
+            "account": "HZdygnYG7QzGnUsWB9oJSQzGVLDknzf8hvc4f5ELTQbV",
+            "lamports": "1185"
+          }
+        ],
+        "conservationVerified": true
+      },
+      {
+        "signature": "2sXfWYD36mE5MYWX7jVHfZPNFVbXjtjeda8xDc4kVw9mqCBSRpzSyGmXgVR4YBAHXJsaPZKSQWaZ9QYhHhsEgaw5",
+        "slot": 531795062,
+        "feePayer": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+        "feeLamports": 5000,
+        "exactAccountDeltas": [
+          {
+            "account": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+            "lamports": "-5000"
+          },
+          {
+            "account": "2mF41CPXFZmCJY3wU8sbJAWpjfE3MNPw9UFdeU621aox",
+            "lamports": "-1185"
+          },
+          {
+            "account": "HZdygnYG7QzGnUsWB9oJSQzGVLDknzf8hvc4f5ELTQbV",
+            "lamports": "1185"
+          }
+        ],
+        "conservationVerified": true
+      },
+      {
+        "signature": "X1GwQ4RGqQ9HRUtPwtEEo4aHVtKU4kCoPGiq4TBJJdrNjfcpiUJVCxU6XzqLFeekLHtt93TPWD6RA4QL11B2SUQ",
+        "slot": 531795216,
+        "feePayer": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+        "feeLamports": 5000,
+        "exactAccountDeltas": [
+          {
+            "account": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+            "lamports": "-5000"
+          },
+          {
+            "account": "2mF41CPXFZmCJY3wU8sbJAWpjfE3MNPw9UFdeU621aox",
+            "lamports": "-1185"
+          },
+          {
+            "account": "HZdygnYG7QzGnUsWB9oJSQzGVLDknzf8hvc4f5ELTQbV",
+            "lamports": "1185"
+          }
+        ],
+        "conservationVerified": true
+      },
+      {
+        "signature": "1AvcpP13TzD73rSURzVfaHWwuyqDhujnmQrfCAEj6y4Xy71eqXQcAqVruZF3rcXC142yQe9E7b5XNAPJVdi7Suv",
+        "slot": 531795370,
+        "feePayer": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+        "feeLamports": 5000,
+        "exactAccountDeltas": [
+          {
+            "account": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+            "lamports": "-5000"
+          },
+          {
+            "account": "2mF41CPXFZmCJY3wU8sbJAWpjfE3MNPw9UFdeU621aox",
+            "lamports": "-1185"
+          },
+          {
+            "account": "HZdygnYG7QzGnUsWB9oJSQzGVLDknzf8hvc4f5ELTQbV",
+            "lamports": "1185"
+          }
+        ],
+        "conservationVerified": true
+      },
+      {
+        "signature": "4gUqQqLARHrBMKoFqWyPoWomm3zyNo4bocSZnBsrutyvt6UX8gMQ7SwxtSR2aXMDjJSr1aoKA7wGHydNPFXGvRvt",
+        "slot": 531795522,
+        "feePayer": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+        "feeLamports": 5000,
+        "exactAccountDeltas": [
+          {
+            "account": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+            "lamports": "-5000"
+          },
+          {
+            "account": "2mF41CPXFZmCJY3wU8sbJAWpjfE3MNPw9UFdeU621aox",
+            "lamports": "-1185"
+          },
+          {
+            "account": "HZdygnYG7QzGnUsWB9oJSQzGVLDknzf8hvc4f5ELTQbV",
+            "lamports": "1185"
+          }
+        ],
+        "conservationVerified": true
+      },
+      {
+        "signature": "HVFmcW4LRjg4P2FN4J15GAMJQ5nKMDA33NohGQw9wRjFvhiqm4PVtJwBTZMK8TE7EocJVJswML7BKjGq561kSaz",
+        "slot": 531795647,
+        "feePayer": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+        "feeLamports": 5000,
+        "exactAccountDeltas": [
+          {
+            "account": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+            "lamports": "-5000"
+          },
+          {
+            "account": "5Sc4HP5EWm2P6bCZdtzNsxgRgj8RvxJDBoHmq2H3FeTX",
+            "lamports": "-3703"
+          },
+          {
+            "account": "HZdygnYG7QzGnUsWB9oJSQzGVLDknzf8hvc4f5ELTQbV",
+            "lamports": "3703"
+          }
+        ],
+        "conservationVerified": true
+      },
+      {
+        "signature": "3khZVZLhE5wEHYMqdAjyPS9Yw1QWySDwmeUZzC4Yvy2FutA53JQWGHdHQrorBsRxEwud8b8ShQNSUHdFhoA6rjmM",
+        "slot": 531795778,
+        "feePayer": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+        "feeLamports": 5000,
+        "exactAccountDeltas": [
+          {
+            "account": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+            "lamports": "-5000"
+          },
+          {
+            "account": "2mF41CPXFZmCJY3wU8sbJAWpjfE3MNPw9UFdeU621aox",
+            "lamports": "-1185"
+          },
+          {
+            "account": "HZdygnYG7QzGnUsWB9oJSQzGVLDknzf8hvc4f5ELTQbV",
+            "lamports": "1185"
+          }
+        ],
+        "conservationVerified": true
+      },
+      {
+        "signature": "53tWVvydo2Qy5nVeFcN6CHCY6Nn67eSCVvZ4NLGieetYeKZ4Kfn3bAuzDDobB3G8cuwAzBfMJgfiy8VK95kKRwfD",
+        "slot": 531794423,
+        "feePayer": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+        "feeLamports": 5000,
+        "exactAccountDeltas": [
+          {
+            "account": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+            "lamports": "-5000"
+          },
+          {
+            "account": "5Sc4HP5EWm2P6bCZdtzNsxgRgj8RvxJDBoHmq2H3FeTX",
+            "lamports": "-2781"
+          },
+          {
+            "account": "jyc6nduhF4WYBGEiPm4zLukK9UhhSnqGRy1BJRs3xEL",
+            "lamports": "2781"
+          }
+        ],
+        "conservationVerified": true
+      },
+      {
+        "signature": "5Fvf6B5XqnvduHWCsCMnDXmCkdWYDq1qjBEfqvgPrgR3KZ4L9eGj7YskdWBWXmKq6edhcPYtn45j55uhnGBE5VAS",
+        "slot": 531794576,
+        "feePayer": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+        "feeLamports": 5000,
+        "exactAccountDeltas": [
+          {
+            "account": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+            "lamports": "-5000"
+          },
+          {
+            "account": "2mF41CPXFZmCJY3wU8sbJAWpjfE3MNPw9UFdeU621aox",
+            "lamports": "-806"
+          },
+          {
+            "account": "jyc6nduhF4WYBGEiPm4zLukK9UhhSnqGRy1BJRs3xEL",
+            "lamports": "806"
+          }
+        ],
+        "conservationVerified": true
+      },
+      {
+        "signature": "JN925UaqNheKJsqRA5mZDDG3tUWY2dVPStpttXJBhJ7LTBYFfSeZqpgzwptCqArusKeZBUsXqRTNcF4sBGSoixj",
+        "slot": 531797178,
+        "feePayer": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+        "feeLamports": 5000,
+        "exactAccountDeltas": [
+          {
+            "account": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+            "lamports": "-5000"
+          },
+          {
+            "account": "2mF41CPXFZmCJY3wU8sbJAWpjfE3MNPw9UFdeU621aox",
+            "lamports": "-1976"
+          },
+          {
+            "account": "xePyT1fp26gbjpfhMdAarKKy1DvK6si6JpmMw9QdNZR",
+            "lamports": "1976"
+          }
+        ],
+        "conservationVerified": true
+      },
+      {
+        "signature": "2YdgbVZampruUdHJ8xD7iuNBwWvJ5uyYmkNj4tKUzar4ttFf6eNMShv3NEzmtGrbaBfeMym9euo5XvgQrpSbgFNu",
+        "slot": 531797308,
+        "feePayer": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+        "feeLamports": 5000,
+        "exactAccountDeltas": [
+          {
+            "account": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+            "lamports": "-5000"
+          },
+          {
+            "account": "2mF41CPXFZmCJY3wU8sbJAWpjfE3MNPw9UFdeU621aox",
+            "lamports": "-1975"
+          },
+          {
+            "account": "xePyT1fp26gbjpfhMdAarKKy1DvK6si6JpmMw9QdNZR",
+            "lamports": "1975"
+          }
+        ],
+        "conservationVerified": true
+      },
+      {
+        "signature": "3E7WYRnfUqAEhMRcSTqQAwVpun8tu7DLH2caDnQftRPtBCLoftvF8e6jJkKVz1GSErw65qVxu5FYEMVxvyCQyyRk",
+        "slot": 531793712,
+        "feePayer": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+        "feeLamports": 5000,
+        "exactAccountDeltas": [
+          {
+            "account": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+            "lamports": "-5000"
+          },
+          {
+            "account": "2mF41CPXFZmCJY3wU8sbJAWpjfE3MNPw9UFdeU621aox",
+            "lamports": "-1975"
+          },
+          {
+            "account": "xePyT1fp26gbjpfhMdAarKKy1DvK6si6JpmMw9QdNZR",
+            "lamports": "1975"
+          }
+        ],
+        "conservationVerified": true
+      },
+      {
+        "signature": "5oxNJ3RJKC2N2BSACCCTzp64nRDbUxPiDH4QoTyZpnsKRYwmipH2adp9CM1EScqmR5JaAYiXEctQTsapSv6BeD5d",
+        "slot": 531793860,
+        "feePayer": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+        "feeLamports": 5000,
+        "exactAccountDeltas": [
+          {
+            "account": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+            "lamports": "-5000"
+          },
+          {
+            "account": "2mF41CPXFZmCJY3wU8sbJAWpjfE3MNPw9UFdeU621aox",
+            "lamports": "-1976"
+          },
+          {
+            "account": "xePyT1fp26gbjpfhMdAarKKy1DvK6si6JpmMw9QdNZR",
+            "lamports": "1976"
+          }
+        ],
+        "conservationVerified": true
+      },
+      {
+        "signature": "4RGRyPncdXYoULVDRWjD2q1AjSLssgSUpUgRHreYbCDkj4yC8PFubDphg2dUsuJXm2sFsaQmXUQBvzS1KSK8u9kV",
+        "slot": 531794007,
+        "feePayer": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+        "feeLamports": 5000,
+        "exactAccountDeltas": [
+          {
+            "account": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+            "lamports": "-5000"
+          },
+          {
+            "account": "2mF41CPXFZmCJY3wU8sbJAWpjfE3MNPw9UFdeU621aox",
+            "lamports": "-1975"
+          },
+          {
+            "account": "xePyT1fp26gbjpfhMdAarKKy1DvK6si6JpmMw9QdNZR",
+            "lamports": "1975"
+          }
+        ],
+        "conservationVerified": true
+      },
+      {
+        "signature": "4ZAxpP2STMsmMge8XsbVLx8u1kZnQkRxtgHpUa6FApQjp8fxt6oMnyK62Lv2quqt7Yc257PjURCae9sDoM2AKVPR",
+        "slot": 531794123,
+        "feePayer": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+        "feeLamports": 5000,
+        "exactAccountDeltas": [
+          {
+            "account": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+            "lamports": "-5000"
+          },
+          {
+            "account": "2mF41CPXFZmCJY3wU8sbJAWpjfE3MNPw9UFdeU621aox",
+            "lamports": "-1975"
+          },
+          {
+            "account": "xePyT1fp26gbjpfhMdAarKKy1DvK6si6JpmMw9QdNZR",
+            "lamports": "1975"
+          }
+        ],
+        "conservationVerified": true
+      },
+      {
+        "signature": "3gTcRcCYVZmLxyB5Rmb3D2U9XDkPC3NsRrgiaAhEd7kX6oHuxkWvRWeZhqmHeooDcvM5JkFZqFHgQb9HZy95KbPw",
+        "slot": 531794265,
+        "feePayer": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+        "feeLamports": 5000,
+        "exactAccountDeltas": [
+          {
+            "account": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+            "lamports": "-5000"
+          },
+          {
+            "account": "2mF41CPXFZmCJY3wU8sbJAWpjfE3MNPw9UFdeU621aox",
+            "lamports": "-1975"
+          },
+          {
+            "account": "xePyT1fp26gbjpfhMdAarKKy1DvK6si6JpmMw9QdNZR",
+            "lamports": "1975"
+          }
+        ],
+        "conservationVerified": true
+      }
+    ]
+  },
+  "success": true,
+  "elapsedMilliseconds": 24322
+}

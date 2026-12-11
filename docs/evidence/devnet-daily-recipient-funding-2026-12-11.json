@@ -1,0 +1,389 @@
+{
+  "schema": "devnet-daily-recipient-funding-proof-v1",
+  "scope": "Existing Devnet QA funder initializes three missing recipients; existing Daily payout commitments remain unchanged. Mainnet excluded.",
+  "funding": {
+    "sampledAt": "2026-12-11T05:10:41.877Z",
+    "genesis": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+    "signature": "3WuqLTX76szv3aL7hfQSUei1M8kR8RAfTbB3LjLNPZ2E6Bb8191eFFBLeiKg95nrUbdSXzN38kSTvfb6MQiK7Zzv",
+    "slot": 531793623,
+    "payer": "47W7HSNkRYeTax4FeeVeDnFK747BCzhtFzeBSz9zgyhc",
+    "feeLamports": "5000",
+    "payerDeltaLamports": "-993800",
+    "totalPrincipalLamports": "988800",
+    "credits": [
+      {
+        "recipient": "HZdygnYG7QzGnUsWB9oJSQzGVLDknzf8hvc4f5ELTQbV",
+        "lamports": "329600"
+      },
+      {
+        "recipient": "jyc6nduhF4WYBGEiPm4zLukK9UhhSnqGRy1BJRs3xEL",
+        "lamports": "329600"
+      },
+      {
+        "recipient": "xePyT1fp26gbjpfhMdAarKKy1DvK6si6JpmMw9QdNZR",
+        "lamports": "329600"
+      }
+    ],
+    "exactOriginalMessageVerified": true,
+    "finalized": true,
+    "methods": [
+      "getGenesisHash",
+      "getAccountInfo",
+      "getAccountInfo",
+      "getAccountInfo",
+      "getMultipleAccounts",
+      "getMinimumBalanceForRentExemption",
+      "getLatestBlockhash",
+      "getFeeForMessage",
+      "simulateTransaction",
+      "getMultipleAccounts",
+      "isBlockhashValid",
+      "getBlockHeight",
+      "sendTransaction",
+      "getGenesisHash",
+      "getSignatureStatuses",
+      "getSignatureStatuses",
+      "getTransaction"
+    ]
+  },
+  "independentPreflight": {
+    "sha256": "fbf69afb0b1591b4142838e90584556d80eb19c9a5ed2ec0dfda1446a9784afe",
+    "sampledAt": "2026-12-11T05:10:05.510Z",
+    "scope": "Independent read-only Devnet preflight for the exact 17 originally verified Daily commitments. Reuses prior source funding proofs and verifies native current reservation. No payout, transfer or ranking recertification.",
+    "previousFinalizedSlot": 531766719,
+    "originalFileSha256": "0856e065c45dd19703a46285d03ef20e6fa3c9f8d2f50c5c882fe6d97145191e",
+    "nativeFundingEvidenceSha256": "ed578f5c0c56306bc25f3729e0f3ce6dacacb37d6bed2d051caf942e74deb59f",
+    "methods": [
+      "getGenesisHash",
+      "getAccountInfo",
+      "getAccountInfo",
+      "getAccountInfo",
+      "getMultipleAccounts",
+      "getBlockTime",
+      "getMinimumBalanceForRentExemption",
+      "getMinimumBalanceForRentExemption"
+    ],
+    "signaturesCreated": 0,
+    "transactionsSubmitted": 0,
+    "genesisAndProgramVerified": true,
+    "programId": "9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf",
+    "programDataSha256": "1210b68e76dc6c4fdf27918ac34439613a72a66ab2c6d14ed11c6351fcd9eddf",
+    "finalizedBankSlot": 531793485,
+    "finalizedBankBlockTime": 1796965806,
+    "nativeAccountMinimumLamports": "329600",
+    "rentQuoteSampledAt": "2026-12-11T05:10:06.440Z",
+    "reserves": [
+      {
+        "address": "AqKNbpGZ9g2chi4wmonesaEwzC5yyPzkZ9RPFyScaFo5",
+        "vault": "5Sc4HP5EWm2P6bCZdtzNsxgRgj8RvxJDBoHmq2H3FeTX",
+        "outstandingLamports": "6484",
+        "selectedUnspentLamports": "6484",
+        "balanceLamports": "784806"
+      },
+      {
+        "address": "FMtibMg7aiy7e3Ens47XursLJQrkvg9Wkd7boDgQB6pw",
+        "vault": "2mF41CPXFZmCJY3wU8sbJAWpjfE3MNPw9UFdeU621aox",
+        "outstandingLamports": "22928",
+        "selectedUnspentLamports": "22928",
+        "balanceLamports": "607130"
+      }
+    ],
+    "wallets": [
+      {
+        "recipient": "HZdygnYG7QzGnUsWB9oJSQzGVLDknzf8hvc4f5ELTQbV",
+        "accountExists": false,
+        "finalizedBalanceLamports": "0",
+        "nativePendingLamports": "11998",
+        "minimumSeparateFundingLamports": "329600",
+        "leaves": [
+          {
+            "recipient": "HZdygnYG7QzGnUsWB9oJSQzGVLDknzf8hvc4f5ELTQbV",
+            "day": "2026-12-09",
+            "sourceCollectionSignature": "2qVncGzLaeBKU9LKJUdabnu8CYgMoJACrwjXXcUEsU1cnhrGzHp9rWxdYPsTrKFJCLNWgkDVbdQMfpXaGY4oQnvS",
+            "snapshotHash": "09a4eb1fbe9f4b0dff0590ea0a18ca7a79b27cb58b771ca27c88be742e0ab699",
+            "cycle": "89SQpGdZh1vjJXbGk9nipTVz3ozE29Fbro2ff5PvbMUy",
+            "cycleId": "49fc3e7fa5c18663f0f52979e9af8e3ca327e4bc7361290c9da5a96d6f5121e9",
+            "root": "11c390117dd88b9bb35d4afccf4875b421b65c03243b42a209db072ef0258cc3",
+            "vault": "2mF41CPXFZmCJY3wU8sbJAWpjfE3MNPw9UFdeU621aox",
+            "reserve": "FMtibMg7aiy7e3Ens47XursLJQrkvg9Wkd7boDgQB6pw",
+            "leafIndex": 5,
+            "pendingLamports": "1185",
+            "state": "native-reserved-unpaid"
+          },
+          {
+            "recipient": "HZdygnYG7QzGnUsWB9oJSQzGVLDknzf8hvc4f5ELTQbV",
+            "day": "2026-12-09",
+            "sourceCollectionSignature": "3KPLPcmGp69owLsNnhscdkR5oNdRxEVrn8vHNJkWiiDqAvjchcf7MJaAVsab2jT9z9heKnrKM9Ne28dnCw5hkjsJ",
+            "snapshotHash": "09a4eb1fbe9f4b0dff0590ea0a18ca7a79b27cb58b771ca27c88be742e0ab699",
+            "cycle": "56jtqtNzX1vpoNatZZAmzPzUEP5aPwVt5rNHkdnUXzLR",
+            "cycleId": "1fbfc66ac7ca489516df2d46d372f904e959aa798d86c08dab41f5e0ddc38d59",
+            "root": "3b27a8f42de75f8bd18a1e5f082400a23d1ae817d2cab5de76b216d92459ba09",
+            "vault": "2mF41CPXFZmCJY3wU8sbJAWpjfE3MNPw9UFdeU621aox",
+            "reserve": "FMtibMg7aiy7e3Ens47XursLJQrkvg9Wkd7boDgQB6pw",
+            "leafIndex": 5,
+            "pendingLamports": "1185",
+            "state": "native-reserved-unpaid"
+          },
+          {
+            "recipient": "HZdygnYG7QzGnUsWB9oJSQzGVLDknzf8hvc4f5ELTQbV",
+            "day": "2026-12-09",
+            "sourceCollectionSignature": "3WgnogfRDsd9RrHuDYBuQ9CQHgVZJ1MQYTKsCLGSnbKMtpYub34vgPxfhcqvxbuaLXJJXnaasR33dZPFGFxeHusv",
+            "snapshotHash": "09a4eb1fbe9f4b0dff0590ea0a18ca7a79b27cb58b771ca27c88be742e0ab699",
+            "cycle": "FiqwnfxaJq5o9J13J4Zo3k8oAhwgqk5Q9uWQAfnTsDv1",
+            "cycleId": "cad3e912adf01ecd3a934ad19f48c1bbaee040d80375bb3957beafed212bfed6",
+            "root": "cc03c3b293a86e19f175893e5b83b86cc982965e1e67812cab57b5d302b0ff0c",
+            "vault": "2mF41CPXFZmCJY3wU8sbJAWpjfE3MNPw9UFdeU621aox",
+            "reserve": "FMtibMg7aiy7e3Ens47XursLJQrkvg9Wkd7boDgQB6pw",
+            "leafIndex": 5,
+            "pendingLamports": "1185",
+            "state": "native-reserved-unpaid"
+          },
+          {
+            "recipient": "HZdygnYG7QzGnUsWB9oJSQzGVLDknzf8hvc4f5ELTQbV",
+            "day": "2026-12-09",
+            "sourceCollectionSignature": "3Y15i6qkXAWU789q1fY3bdiEULKAUkz9TjmvpTnju6ikfe2kJsE6RP2CX16JKhDBFCDBr8BJBpNEE2Nrurzc86UM",
+            "snapshotHash": "09a4eb1fbe9f4b0dff0590ea0a18ca7a79b27cb58b771ca27c88be742e0ab699",
+            "cycle": "Fr5mTPx8h6eazQ444LEP9ZPNPonVSPvAz2hGWA51wJwe",
+            "cycleId": "781c724167401b838fd941fd39dbaf99b13175be729e77ef72fc4704a6bbfdba",
+            "root": "d0eae024923690397e52993c7f456ee890cc009c49f8a3bad1a5fd01a418bd4d",
+            "vault": "2mF41CPXFZmCJY3wU8sbJAWpjfE3MNPw9UFdeU621aox",
+            "reserve": "FMtibMg7aiy7e3Ens47XursLJQrkvg9Wkd7boDgQB6pw",
+            "leafIndex": 5,
+            "pendingLamports": "1185",
+            "state": "native-reserved-unpaid"
+          },
+          {
+            "recipient": "HZdygnYG7QzGnUsWB9oJSQzGVLDknzf8hvc4f5ELTQbV",
+            "day": "2026-12-09",
+            "sourceCollectionSignature": "3cmdgKnkNTXaA8AuLD7SsqzBSF2mrRCZdnKziYw1YLu2UbeJPoj6fHgbKjCFfW9p5RerswSczJmRae8rXYLmu2nu",
+            "snapshotHash": "09a4eb1fbe9f4b0dff0590ea0a18ca7a79b27cb58b771ca27c88be742e0ab699",
+            "cycle": "nG44rMmeA4BmZKynVrczgbaZjwJ4wcUbbEc7zEqpeFs",
+            "cycleId": "aa24d69776ce16948a9a637f449bc15a93ce68ad71342873ddb1d2d54698b78f",
+            "root": "b1684f3c743a97eaa495a265d83df67f04a4e592a520b2561bfbee8755588f0f",
+            "vault": "2mF41CPXFZmCJY3wU8sbJAWpjfE3MNPw9UFdeU621aox",
+            "reserve": "FMtibMg7aiy7e3Ens47XursLJQrkvg9Wkd7boDgQB6pw",
+            "leafIndex": 5,
+            "pendingLamports": "1185",
+            "state": "native-reserved-unpaid"
+          },
+          {
+            "recipient": "HZdygnYG7QzGnUsWB9oJSQzGVLDknzf8hvc4f5ELTQbV",
+            "day": "2026-12-09",
+            "sourceCollectionSignature": "4GQVUm99y48eqS2fM1d6wEJf3Hn9UMT1XEgvmovJYnGcrCHu9cfTbvZmp9qpuwKGzPucExRuPYRHB5EeJodh2gFx",
+            "snapshotHash": "09a4eb1fbe9f4b0dff0590ea0a18ca7a79b27cb58b771ca27c88be742e0ab699",
+            "cycle": "AeEo7V3GDrc6NHySS3VvTF1tM2hzVqDXxhcKmXrmLiZh",
+            "cycleId": "2db5691337af25acb3dbacbc0500a9291032ac39223689551646a91112d12f05",
+            "root": "fcb3a1198535ce3baccf3e8286cadc68cb9ba54d74a13e51c62132091d0e319a",
+            "vault": "2mF41CPXFZmCJY3wU8sbJAWpjfE3MNPw9UFdeU621aox",
+            "reserve": "FMtibMg7aiy7e3Ens47XursLJQrkvg9Wkd7boDgQB6pw",
+            "leafIndex": 5,
+            "pendingLamports": "1185",
+            "state": "native-reserved-unpaid"
+          },
+          {
+            "recipient": "HZdygnYG7QzGnUsWB9oJSQzGVLDknzf8hvc4f5ELTQbV",
+            "day": "2026-12-09",
+            "sourceCollectionSignature": "5752Rii9Fn997qmzJCPUowyvaGMNWGaDYVpdZspjJpTyhCUbvebwEJPKBhiREMij7Uj6r9k1gchYSdvZQvMQ2RHu",
+            "snapshotHash": "09a4eb1fbe9f4b0dff0590ea0a18ca7a79b27cb58b771ca27c88be742e0ab699",
+            "cycle": "Do3BA1PeYzRukd95HMkjvE8R8mrtYZKbpMgtP27XQJE4",
+            "cycleId": "239221c2d7e07753ba646d53903d0be6a6b0f2204af3dbbd1eca40e59edd73fe",
+            "root": "4568ab32ed370734e3dd41266a321761923b6b5269a1bcd8aa2a99983a5f48b9",
+            "vault": "5Sc4HP5EWm2P6bCZdtzNsxgRgj8RvxJDBoHmq2H3FeTX",
+            "reserve": "AqKNbpGZ9g2chi4wmonesaEwzC5yyPzkZ9RPFyScaFo5",
+            "leafIndex": 5,
+            "pendingLamports": "3703",
+            "state": "native-reserved-unpaid"
+          },
+          {
+            "recipient": "HZdygnYG7QzGnUsWB9oJSQzGVLDknzf8hvc4f5ELTQbV",
+            "day": "2026-12-09",
+            "sourceCollectionSignature": "iz4dfr8sxf5MXDL2ZBHifHJtxJ4VeRVFEzHk4emyfdjGy2xVwodzCfVojYLbDYQWtrN7xiDJJfkfks8STkDeAZT",
+            "snapshotHash": "09a4eb1fbe9f4b0dff0590ea0a18ca7a79b27cb58b771ca27c88be742e0ab699",
+            "cycle": "FLBu23JJEpVaQPcNjYtSnKpD5BNrc9ebHMRwm5L8MqqF",
+            "cycleId": "a3d4659cbbe605f472b203b9c2db84907d1761c1e2ce654b479a9f3b1bb97858",
+            "root": "44ecbc1b721232a836091bbce2f0cbcfeff6332f7f1cf2b695d8f440d2faab40",
+            "vault": "2mF41CPXFZmCJY3wU8sbJAWpjfE3MNPw9UFdeU621aox",
+            "reserve": "FMtibMg7aiy7e3Ens47XursLJQrkvg9Wkd7boDgQB6pw",
+            "leafIndex": 5,
+            "pendingLamports": "1185",
+            "state": "native-reserved-unpaid"
+          }
+        ]
+      },
+      {
+        "recipient": "jyc6nduhF4WYBGEiPm4zLukK9UhhSnqGRy1BJRs3xEL",
+        "accountExists": false,
+        "finalizedBalanceLamports": "0",
+        "nativePendingLamports": "3587",
+        "minimumSeparateFundingLamports": "329600",
+        "leaves": [
+          {
+            "recipient": "jyc6nduhF4WYBGEiPm4zLukK9UhhSnqGRy1BJRs3xEL",
+            "day": "2026-12-08",
+            "sourceCollectionSignature": "411EVK8YiEfKmbEKTJiQEcF4MJN28paEQmDjiRJ6dvGcMzc5RSpcQPPGmE4KdT8rcDJbBjv9wJmCkXnG3tWaiqNk",
+            "snapshotHash": "53aafb78c77f57945e89c7dcb45192a516d125484a76837e87e5dd2f0db5d673",
+            "cycle": "HStAjw9VUFxZKHhbWn2vXdWT54SCG4HtDndREJQaVaEB",
+            "cycleId": "ae557c11d28c655843debeb35756aa2eade4637a1f0d0e8b9cd4cbda70a7adab",
+            "root": "f32e8f85830efb43ff601bd03d2ac457413e66e36c34ec644c5a4fd9fc0d6b4c",
+            "vault": "5Sc4HP5EWm2P6bCZdtzNsxgRgj8RvxJDBoHmq2H3FeTX",
+            "reserve": "AqKNbpGZ9g2chi4wmonesaEwzC5yyPzkZ9RPFyScaFo5",
+            "leafIndex": 5,
+            "pendingLamports": "2781",
+            "state": "native-reserved-unpaid"
+          },
+          {
+            "recipient": "jyc6nduhF4WYBGEiPm4zLukK9UhhSnqGRy1BJRs3xEL",
+            "day": "2026-12-08",
+            "sourceCollectionSignature": "5iXbdbabwiSmrmWihAoyN98NTY3bF8rFAdTRfszFL8JbhjeEmXW2gjppjwZL1PAQAkV8zEhZmqkw4SNVhms4UQUD",
+            "snapshotHash": "53aafb78c77f57945e89c7dcb45192a516d125484a76837e87e5dd2f0db5d673",
+            "cycle": "C4LEMqFo2wrc5sFETgP1x2u7MLTcYBn4FGqrWa5VhtHq",
+            "cycleId": "a9ebfda9cd4b2f4f6f04f8cc932e3ae7ccf7487f39f8dd145f37dba647c1c08a",
+            "root": "7b2029eb1460babb097acf0d9294cc29a2beeb95f641f2de8575715036e484e9",
+            "vault": "2mF41CPXFZmCJY3wU8sbJAWpjfE3MNPw9UFdeU621aox",
+            "reserve": "FMtibMg7aiy7e3Ens47XursLJQrkvg9Wkd7boDgQB6pw",
+            "leafIndex": 5,
+            "pendingLamports": "806",
+            "state": "native-reserved-unpaid"
+          }
+        ]
+      },
+      {
+        "recipient": "xePyT1fp26gbjpfhMdAarKKy1DvK6si6JpmMw9QdNZR",
+        "accountExists": false,
+        "finalizedBalanceLamports": "0",
+        "nativePendingLamports": "13827",
+        "minimumSeparateFundingLamports": "329600",
+        "leaves": [
+          {
+            "recipient": "xePyT1fp26gbjpfhMdAarKKy1DvK6si6JpmMw9QdNZR",
+            "day": "2026-12-10",
+            "sourceCollectionSignature": "2nNw2b48GBHyVaLeq4KgKqHZ2oamQEFoifAMCTbPLMjmAZVRCFcr3aNpjyyiaxf7tpWVHXWqbJdGSDSHoztGmVYX",
+            "snapshotHash": "f6e9b8195d65ce9bc7ee25465764f7f5b062a05ad8aa928e4feda54bcde27ef6",
+            "cycle": "9jkFRWxbuKaeRQ9pAu1giEkUmrMYwb9GZe3gnP64pA4u",
+            "cycleId": "44a1de0d154d99276631b02174f68e540b6a4ea0201c1bbf7972ba6b46f6f7cc",
+            "root": "158702d9cacaa20520063f4400aa31c170c48fd5cfdd6e98cf2d714454542a45",
+            "vault": "2mF41CPXFZmCJY3wU8sbJAWpjfE3MNPw9UFdeU621aox",
+            "reserve": "FMtibMg7aiy7e3Ens47XursLJQrkvg9Wkd7boDgQB6pw",
+            "leafIndex": 5,
+            "pendingLamports": "1976",
+            "state": "native-reserved-unpaid"
+          },
+          {
+            "recipient": "xePyT1fp26gbjpfhMdAarKKy1DvK6si6JpmMw9QdNZR",
+            "day": "2026-12-10",
+            "sourceCollectionSignature": "3X1UwvhTu9mpnkvxias4VHxS3irVAVTZTVMdnvsViZaSLniFrtKqucs9X6dmM3sJEmzLEQKBWq4aTTpxkF6SoBSW",
+            "snapshotHash": "f6e9b8195d65ce9bc7ee25465764f7f5b062a05ad8aa928e4feda54bcde27ef6",
+            "cycle": "AkePizMcGTxmKgzgrJvk2qjsCmr4BSDbkkf5rZK9aoRy",
+            "cycleId": "c54971f87309397433f9505f71f4571fc6d68e43910b44fd7ecaa6306223abb4",
+            "root": "56bb9985fea20e9ffebba8b3f025458ff3cc1d7526d255fa446cddebd53005d0",
+            "vault": "2mF41CPXFZmCJY3wU8sbJAWpjfE3MNPw9UFdeU621aox",
+            "reserve": "FMtibMg7aiy7e3Ens47XursLJQrkvg9Wkd7boDgQB6pw",
+            "leafIndex": 5,
+            "pendingLamports": "1975",
+            "state": "native-reserved-unpaid"
+          },
+          {
+            "recipient": "xePyT1fp26gbjpfhMdAarKKy1DvK6si6JpmMw9QdNZR",
+            "day": "2026-12-10",
+            "sourceCollectionSignature": "411tdKTT1AS8oELxwCb9PiC83JG6z9eCkKNKikfRBSBf2rBGgQeHkCHQnjLuLmZ1vn8hHoYXYcUajQ75C4zpkJYJ",
+            "snapshotHash": "f6e9b8195d65ce9bc7ee25465764f7f5b062a05ad8aa928e4feda54bcde27ef6",
+            "cycle": "93biDMo4neGDniccK2hRmZG96YCXK6sioeCZ2c2EUmn4",
+            "cycleId": "8056edff3fd4b39e5b31e18ec590736cf85d743bdd7d3f165304a668b894eaf9",
+            "root": "9f42e92d6c19154915432abc3b1df579c0d45c2168c2633b98a6d2b9de1ae504",
+            "vault": "2mF41CPXFZmCJY3wU8sbJAWpjfE3MNPw9UFdeU621aox",
+            "reserve": "FMtibMg7aiy7e3Ens47XursLJQrkvg9Wkd7boDgQB6pw",
+            "leafIndex": 5,
+            "pendingLamports": "1975",
+            "state": "native-reserved-unpaid"
+          },
+          {
+            "recipient": "xePyT1fp26gbjpfhMdAarKKy1DvK6si6JpmMw9QdNZR",
+            "day": "2026-12-10",
+            "sourceCollectionSignature": "4XsyrWoc3E6P5TPxcsM5SUT5945ar4Un8ALS9UxDBTAxYVbipKhTP4mHnf6sDgD7NAWVL4qeyj9cdpUAGpnS3EJS",
+            "snapshotHash": "f6e9b8195d65ce9bc7ee25465764f7f5b062a05ad8aa928e4feda54bcde27ef6",
+            "cycle": "6VYGBaLJAUojfWf1DYpVuasJtiWdeZwyB4dujfwBNkv7",
+            "cycleId": "bd7b288c465b40eb5791253d993683e8c1a52b43af6225ddc717af1a0e493f4f",
+            "root": "a89b5dbbad94a453ad28910837362daf91cfb9c545d33c8adfcce3ec32b94ba8",
+            "vault": "2mF41CPXFZmCJY3wU8sbJAWpjfE3MNPw9UFdeU621aox",
+            "reserve": "FMtibMg7aiy7e3Ens47XursLJQrkvg9Wkd7boDgQB6pw",
+            "leafIndex": 5,
+            "pendingLamports": "1976",
+            "state": "native-reserved-unpaid"
+          },
+          {
+            "recipient": "xePyT1fp26gbjpfhMdAarKKy1DvK6si6JpmMw9QdNZR",
+            "day": "2026-12-10",
+            "sourceCollectionSignature": "6ZBykNdYa7JGuSa7MJXN2XZdbwVX1PLNmbnm8LfaxsVhKx2BAgWvEjUcq3jhkLvv3ojSFXYd9aprcTNFL5UKDGy",
+            "snapshotHash": "f6e9b8195d65ce9bc7ee25465764f7f5b062a05ad8aa928e4feda54bcde27ef6",
+            "cycle": "7PLPqABcBgSFsCH8gHDfoXaRnYCjUb46nfBV8t8ArXdz",
+            "cycleId": "42cb99c9d0d95737baa7b0cef94da112c41fe06cf28cb8281152d7dd48983878",
+            "root": "0a286b51c62c20a33bca5ce8a96647582b574d8ac66dfbb569de4007acd2e763",
+            "vault": "2mF41CPXFZmCJY3wU8sbJAWpjfE3MNPw9UFdeU621aox",
+            "reserve": "FMtibMg7aiy7e3Ens47XursLJQrkvg9Wkd7boDgQB6pw",
+            "leafIndex": 5,
+            "pendingLamports": "1975",
+            "state": "native-reserved-unpaid"
+          },
+          {
+            "recipient": "xePyT1fp26gbjpfhMdAarKKy1DvK6si6JpmMw9QdNZR",
+            "day": "2026-12-10",
+            "sourceCollectionSignature": "8dqfHTzdzt9JgpFmw1PHtQm5xpKLzcumwAcYjBwPesJb1YgCmcZoYMgQ2tEopQj5oWmGzKqZ65bxZ1tVupqVbC3",
+            "snapshotHash": "f6e9b8195d65ce9bc7ee25465764f7f5b062a05ad8aa928e4feda54bcde27ef6",
+            "cycle": "Bo84eVRmFhpXoGHKdX1AcKpkTeMw9MYmqqVjr6Z3GPm7",
+            "cycleId": "4abe020bfe9c45df4d9fecde9c39cd50362e9b97741a22ec6686e512dfba826d",
+            "root": "6a8d21caf6cec9c021929ff5a5452dae60f941cc542b180716861ee0cd35a049",
+            "vault": "2mF41CPXFZmCJY3wU8sbJAWpjfE3MNPw9UFdeU621aox",
+            "reserve": "FMtibMg7aiy7e3Ens47XursLJQrkvg9Wkd7boDgQB6pw",
+            "leafIndex": 5,
+            "pendingLamports": "1975",
+            "state": "native-reserved-unpaid"
+          },
+          {
+            "recipient": "xePyT1fp26gbjpfhMdAarKKy1DvK6si6JpmMw9QdNZR",
+            "day": "2026-12-10",
+            "sourceCollectionSignature": "hkbYNjwcwbnWQdip2LdabC9rKodD2BRaYLggXSpCkEpbEXHeSd7r2bi5tubpJTZL22AmnAzA1gK2SUCqmGqS5vh",
+            "snapshotHash": "f6e9b8195d65ce9bc7ee25465764f7f5b062a05ad8aa928e4feda54bcde27ef6",
+            "cycle": "25RBxYYDD5NJLUeq9AJWXNjgZADeKog4Tk1YzqwTodSJ",
+            "cycleId": "d6a3d3087ef58dcc3d502aa1f8be6cf45a9d3c966a46dc6031b033756dce7bd0",
+            "root": "e43dc31bf62c639d2eeeed8332a5ed228b59ee771800773ac81354c1f88c2209",
+            "vault": "2mF41CPXFZmCJY3wU8sbJAWpjfE3MNPw9UFdeU621aox",
+            "reserve": "FMtibMg7aiy7e3Ens47XursLJQrkvg9Wkd7boDgQB6pw",
+            "leafIndex": 5,
+            "pendingLamports": "1975",
+            "state": "native-reserved-unpaid"
+          }
+        ]
+      }
+    ],
+    "pendingCycleCount": 17,
+    "pendingLeafCount": 17,
+    "nativePendingTotalLamports": "29412",
+    "minimumSeparateFundingTotalLamports": "988800",
+    "minimumTotalExcludesFundingTransactionFees": true,
+    "exactCommitmentsUnchanged": true,
+    "elapsedMilliseconds": 934
+  },
+  "recoveryCheck": {
+    "sampledAt": "2026-12-11T05:11:05.545Z",
+    "readOnlyRpcMethods": [
+      "getGenesisHash",
+      "getSignatureStatuses",
+      "getTransaction"
+    ],
+    "transactionsSubmitted": 0,
+    "originalFinalizedReceiptReverified": true
+  },
+  "independentFundingReview": {
+    "readOnlyRpcCalls": 3,
+    "transactionsSubmitted": 0,
+    "exactFinalizedSystemTransfersAndNativeDeltasVerified": true,
+    "existingCasePlanRefusedBeforeRpc": true
+  },
+  "execution": {
+    "fundingTransactionsSigned": 1,
+    "fundingTransactionsSubmitted": 1,
+    "automaticResend": false,
+    "privateKeyMaterialPublished": false,
+    "signedWirePublished": false
+  }
+}
