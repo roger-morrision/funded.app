@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-11T02:56:41.058Z",
+  "scope": "Devnet backup tool source compatibility and isolated local restore verification before any live quiesce",
+  "runtimeRevisionUnchanged": "728a9bfa676cb7648fa6260c51661cf183996ad7",
+  "fixes": [
+    "Admit the exact current funded-vip-devnet topology and independent pinned price signer",
+    "Bind resolved Compose hashes, immutable images, mounts, existing release lock and exact original writer IDs",
+    "Handle the current /app/data ledger and actual PostgreSQL data directory; refuse output aliases and prior reports",
+    "Always resume all original writers after partial failures and retain sanitized snapshot, resume, restore and cleanup outcomes",
+    "Bound disposable restore to its exact immutable image, final postgres PID1, network none, read-only root, 512MiB memory/no swap/one CPU/384MiB PGDATA tmpfs, with no host or anonymous data volume"
+  ],
+  "verification": {
+    "pythonBackupTests": 15,
+    "failures": 0,
+    "sourceBudgetMaintainedFiles": 2221,
+    "scriptLines": 477,
+    "scriptBytes": 26779,
+    "pythonCompilePassed": true,
+    "diffCheckPassed": true,
+    "independentReviewPassed": true,
+    "localRestore": {
+      "network": "none",
+      "tables": 24,
+      "syntheticRows": 13,
+      "pairedPgFileOriginalRecoveryPassed": true,
+      "distinctCasesAcrossRehearsalSuites": 32,
+      "updatedActualDockerRestoreHelperPassed": true
+    },
+    "linuxCustody": {
+      "passed": 38,
+      "failures": 0,
+      "skips": 0,
+      "previouslyWindowsSkippedCasePassed": true,
+      "syntheticKeysOnly": true,
+      "authenticPublicFixtureHashesUnchanged": true
+    },
+    "realTopologyReadOnlyPreflight": "passed on current Devnet topology; final committed-LF preflight remains mandatory before stopping any writer"
+  },
+  "qualifications": [
+    "No new Mainnet activity, real keys or live bank used by isolated fixture tests",
+    "The paired restore fixture used synthetic receipts and does not certify genuinely pending live originals",
+    "No remote writer stopped by these tests or the read-only preflight",
+    "The actual live snapshot/isolated restore result is a separate subsequent record"
+  ],
+  "artifacts": [
+    {
+      "path": "scripts/devnet-backup-restore.py",
+      "sha256": "fe7a2281875d86131e86df9f77e6c347aaf1f8b763b9aedd4ba421b4030f43ec"
+    },
+    {
+      "path": "tests/devnet_backup_restore_test.py",
+      "sha256": "2fcd83e5a047e63a4e887786465fb69a750020aa142db006f127fec2138b98a4"
+    },
+    {
+      "path": "tmp/devnet-continue-backup-tests-root-final-20261211.log",
+      "sha256": "c0c30ded0444f92f718f087d6c31e8efb36c249bf89b231c78f51dc6c60f128e"
+    },
+    {
+      "path": "tmp/devnet-continue-restore-20261211.md",
+      "sha256": "c09ac2f544cf294906df445441e0c15e9983d868103e38ad08bc09c6f5dd9696"
+    },
+    {
+      "path": "tmp/devnet-continue-linux-custody-20261211.json",
+      "sha256": "bcd5a688f74fe5c2d07ab598836a02174ef629fca4832a1d2059ca9eb239a883"
+    }
+  ]
+}
