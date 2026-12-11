@@ -7,7 +7,7 @@ import { createWorkerLifecycle, WorkerStoppingError } from './worker-lifecycle.m
 import { createTradeWakePoll } from './trade-wake-poll.mjs';
 import {runFeeCollectorLoop,collectFeeCandidates,feeCollectionIntervalMs} from './fee-collector-loop.mjs';
 import {workerJsonResponse} from './worker-json-response.mjs';
-import {assessFeeCollectorHealth,createFeeCollectorHealthRecorder} from './fee-collector-health.mjs';
+import {assessFeeCollectorHealth,createFeeCollectorHealthRecorder,detectFeeCollectorPid} from './fee-collector-health.mjs';
 
 const heartbeat = join(tmpdir(),'funded-fee-collector-status.json');
 const intervalMs = Math.max(60_000, Number(process.env.FUNDED_FEE_COLLECTION_TICK_MS || 60_000));
@@ -15,7 +15,8 @@ const api = String(process.env.FUNDED_FEE_COLLECTION_API || 'http://app:8787').r
 
 if (process.argv.includes('--check')) {
   const state = JSON.parse(await readFile(heartbeat, 'utf8'));
-  if (!assessFeeCollectorHealth(state,{build:process.env.FUNDED_BUILD_ID,cluster:process.env.SOLANA_CLUSTER,intervalMs,
+  const expectedPid=await detectFeeCollectorPid();
+  if (!assessFeeCollectorHealth(state,{build:process.env.FUNDED_BUILD_ID,cluster:process.env.SOLANA_CLUSTER,intervalMs,expectedPid,
     isAlive:pid=>{try{process.kill(pid,0);return true;}catch{return false;}}})) process.exitCode = 1;
 } else {
   if (process.env.SOLANA_CLUSTER !== 'devnet') throw new Error('Automatic Pump fee collection is Devnet only.');

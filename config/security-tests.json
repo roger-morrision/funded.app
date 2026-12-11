@@ -2657,6 +2657,16 @@
         "renewed unsigned draft conforms to the ordinary funding builder and unchanged fee rent lifetime guards",
         "owned PostgreSQL transaction projection preserves one-use lineage across reordered JSONB and restart"
       ]
+    },
+    {
+      "path": "tests/fee-collector-init-identity.test.mjs",
+      "requiredTests": [
+        "Docker init identifies only its exact direct Node collector child",
+        "direct PID one Node collector is recognized with an absolute entry path",
+        "wrong dead health-probe ambiguous or malformed process trees fail closed",
+        "a collector replaced during identity reads cannot inherit the prior process identity",
+        "health assessment binds the heartbeat to the detected init worker PID"
+      ]
     }
   ]
 }
