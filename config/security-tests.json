@@ -2634,6 +2634,29 @@
         "stopped workers cannot publish fresh progress or completion after an admitted request",
         "atomic heartbeat publication preserves the previous JSON when shutdown interrupts persistence"
       ]
+    },
+    {
+      "path": "tests/x-wallet-prefund-renewal.test.mjs",
+      "requiredTests": [
+        "an outer reader without an atomic renewal guard refuses before current-readiness RPC",
+        "the actual outer fee reader accepts only the new owner signature and preserves one-use restart lineage",
+        "unknown-full-wire",
+        "finalized-failed",
+        "late authentic foreign full-wire and finalized-failed originals cannot consume renewal",
+        "one exact expired approval is atomically archived and requires a new owner signature before funding",
+        "old approval bytes cannot be replayed under either the old or renewed approval ID",
+        "unmatched wallet mint context and Mainnet scope cause no renewal-specific reads or writes",
+        "native receipt status blockhash withdrawal timeout and incoherent slots all refuse before mutation",
+        "changed source sibling attempt authority signature and extra phases cannot consume admission",
+        "late source signing auth or deadline changes after native proofs fail the atomic comparison",
+        "late foreign signing in the captured outer claim cannot consume the renewal admission",
+        "ordinary outer-fee reader permits one fresh renewal approval and preserves its archive through funding",
+        "parallel renewals with real outer-fee guards return one persisted approval and remain idempotent after restart",
+        "parallel renewal and restart reuse one committed draft and an expired renewed draft cannot renew twice",
+        "a stalled native read times out without consuming the original or making a draft",
+        "renewed unsigned draft conforms to the ordinary funding builder and unchanged fee rent lifetime guards",
+        "owned PostgreSQL transaction projection preserves one-use lineage across reordered JSONB and restart"
+      ]
     }
   ]
 }
