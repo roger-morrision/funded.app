@@ -158,7 +158,11 @@ class BackupAdmissionTests(unittest.TestCase):
             cfg['services'][role] = spec
             rows[name] = row
         cfg['services']['tunnel']['network_mode'] = 'service:app'
-        rows[project + '-tunnel-1']['HostConfig'] = {'NetworkMode': 'container:' + rows[project + '-app-1']['Id']}
+        active_tunnel_hash = 'c' * 64
+        tunnel = rows[project + '-tunnel-1']
+        tunnel['HostConfig'] = {'NetworkMode': 'container:' + rows[project + '-app-1']['Id']}
+        tunnel['Config']['Labels']['com.docker.compose.config-hash'] = active_tunnel_hash
+        del tunnel['State']['Health']
         ledger = root / 'funded_vip_devnet_app' / 'automatic-rewards.json'
         ledger.write_text('{}')
         path.write_text(json.dumps(cfg))
@@ -167,11 +171,15 @@ class BackupAdmissionTests(unittest.TestCase):
                    'Env': ['FUNDED_BUILD_ID=' + revision]}} for image, revision in [(app_image, app_rev), (signer_image, signer_rev)]}
         images[db_image] = {'Id': db_image, 'Config': {'Volumes': {mounts['db']: {}}}}
 
-        def run(args, **_):
+        def run(args, **options):
             if args[-2:] == ['--format', 'json']:
                 return json.dumps(cfg)
             if args[-2:] == ['--hash', '*']:
                 return '\n'.join(f'{role} {value}' for role, value in hashes.items())
+            if args[-5:] == ['-f', '-', 'config', '--hash', 'tunnel']:
+                self.assertEqual(json.loads(options['input']), {'services': {'tunnel': {
+                    'network_mode': 'container:' + rows[project + '-app-1']['Id']}}})
+                return 'tunnel ' + active_tunnel_hash
             if args[1] == 'ps':
                 return '\n'.join(rows)
             if args[-1] == '/app/dist/build-settings.json':
@@ -233,7 +241,7 @@ class BackupAdmissionTests(unittest.TestCase):
             ('mainnet', 'explicitly identify'), ('foreign-runtime', 'Unexpected running Devnet'),
             ('db-image-volume', 'unreviewed data mount'), ('missing-tunnel', 'missing services'),
             ('tunnel-wrong-app', 'not bound to the exact app'), ('tunnel-wrong-mode', 'must share its app'),
-            ('tunnel-hash', 'config or health'),
+            ('tunnel-hash', 'config or health'), ('tunnel-unhealthy', 'config or health'), ('missing-app-health', 'config or health'),
         ]:
             with self.subTest(change=change), tempfile.TemporaryDirectory() as folder:
                 root = Path(folder)
@@ -268,6 +276,10 @@ class BackupAdmissionTests(unittest.TestCase):
                     cfg['services']['tunnel']['network_mode'] = 'bridge'
                 if change == 'tunnel-hash':
                     rows['funded-vip-devnet-tunnel-1']['Config']['Labels']['com.docker.compose.config-hash'] = db['Id']
+                if change == 'tunnel-unhealthy':
+                    rows['funded-vip-devnet-tunnel-1']['State']['Health'] = {'Status': 'unhealthy'}
+                if change == 'missing-app-health':
+                    del app['State']['Health']
                 with self.assertRaisesRegex(ValueError, message):
                     probe(output)
                 self.assertFalse(output.exists())

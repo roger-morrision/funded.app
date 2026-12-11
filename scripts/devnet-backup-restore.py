@@ -177,6 +177,9 @@ def inspect_target(compose_path, output):
                    '--format', '{{.Names}}'], text=True, timeout=20).splitlines()
     require(set(running) == set(names.values()), 'Unreviewed running Devnet writers or missing services')
     roles = {service: inspect(names[service]) for service in sorted(names)}
+    require(cfg['services']['tunnel']['network_mode'] == 'service:app', 'Compose tunnel must share its app network namespace')
+    require(SHA.fullmatch(roles['app']['Id']), 'Unexpected running Devnet app identity')
+    hashes['tunnel'] = devnet_backup_tunnel.runtime_config_hash(command[:-1], roles['app'], roles['tunnel'], run)
     revision = cfg['services']['app']['environment']['FUNDED_BUILD_ID']
     app_image = cfg['services']['app']['image']
     signer = cfg['services']['price-signer']
@@ -205,8 +208,9 @@ def inspect_target(compose_path, output):
         config_file = Path(labels['com.docker.compose.project.config_files'])
         require(config_file.is_relative_to(DEVNET_ROOT) and config_file.name == 'compose.json'
                 and (service not in {*APP_ROLES, 'tunnel'} or config_file == compose_path), 'Runtime is detached from the current Devnet Compose')
+        health = row['State'].get('Health')
         require(SHA.fullmatch(hashes[service]) and labels.get('com.docker.compose.config-hash') == hashes[service]
-                and (service == 'tunnel' or row['State'].get('Health', {}).get('Status') == 'healthy'), 'Devnet service config or health differs')
+                and ((health or {}).get('Status') == 'healthy' or service == 'tunnel' and health is None), 'Devnet service config or health differs')
         image = settings['image']
         require(IMAGE.fullmatch(image) and row['Image'] == row['Config']['Image'] == image, 'Service must use the exact local immutable image')
         env = service_environment(row['Config']['Env'])
@@ -225,7 +229,6 @@ def inspect_target(compose_path, output):
             endpoints[service] = mounts[FINANCIAL_MOUNTS[service]]
         ids[service] = row['Id']
         stamps[service] = devnet_backup_tunnel.service_stamp(row, identity)
-    require(cfg['services']['tunnel']['network_mode'] == 'service:app', 'Compose tunnel must share its app network namespace')
     tunnel_namespace = devnet_backup_tunnel.shared_namespace(roles['app'], roles['tunnel'])
     require(len({entry[3] for entry in endpoints.values()}) == len(FINANCIAL_MOUNTS)
             and len({identity(entry[1]) for entry in endpoints.values()}) == len(FINANCIAL_MOUNTS), 'Financial volumes alias')

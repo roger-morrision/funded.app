@@ -1,4 +1,5 @@
 """Exact Devnet connector identity and shared app network namespace checks."""
+import json
 from pathlib import Path
 
 
@@ -19,6 +20,18 @@ def network_namespace(row):
 def require_app_attachment(app, tunnel):
     if tunnel['HostConfig']['NetworkMode'] != 'container:' + app['Id']:
         raise ValueError('Devnet tunnel is not bound to the exact app container')
+
+
+def runtime_config_hash(compose, app, tunnel, run):
+    require_app_attachment(app, tunnel)
+    # Compose resolves service:app to the full container ID before computing
+    # the create-time service hash. Overlay only that transformation in memory.
+    overlay = {'services': {'tunnel': {'network_mode': 'container:' + app['Id']}}}
+    role, digest = run(compose + ['-f', '-', 'config', '--hash', 'tunnel'],
+                       input=json.dumps(overlay), text=True, timeout=30).split()
+    if role != 'tunnel':
+        raise ValueError('Compose tunnel runtime hash could not be determined')
+    return digest
 
 
 def shared_namespace(app, tunnel):
