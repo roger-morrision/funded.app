@@ -334,7 +334,7 @@ export function createTradeExecutionController(appState) {
             if (!appState.isWalletSessionCurrent(session) || appState.getCoinMintAddress() !== visibleMint) {
               offeredBuyCalls.delete(offerKey);return;
             }
-            module.showPostBuyCall({ mint:pending.mint, symbol:pending.symbol, app:appState });
+            module.showPostBuyCall({ mint:pending.mint, symbol:pending.symbol, signature:pending.signature, author:pending.walletAddress, app:appState });
           }).catch(() => { offeredBuyCalls.delete(offerKey); });
         }
         if (appState.tradeInputs().mint === pending.mint) {

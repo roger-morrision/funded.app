@@ -89,7 +89,10 @@ export async function quickBuy(app, { mint, amountSol, symbol = '', dexId = '', 
     app.showToast?.(`Bought ${ticker} with ${amountSol} ${trade.quoteSymbol || 'SOL'}. Confirmed on Solana.`);
     void app.refreshWalletInfo?.(); void app.refreshPortfolioHoldings?.();
     // Offer a call right after a confirmed buy, as on the token page.
-    void import('../callouts/post-buy-call.js').then(module => module.showPostBuyCall({ mint, symbol, app })).catch(() => {});
+    void import('../callouts/post-buy-call.js').then(module => {
+      if(app.isWalletSessionCurrent?.(session)===false)return;
+      module.showPostBuyCall({ mint, symbol, signature:result.signature, author:session.address, app });
+    }).catch(() => {});
     return result;
   } catch (error) {
     const message = String(error?.message || error || 'The buy could not be completed.');

@@ -2,12 +2,13 @@ import { apiRequest } from '../../../client.js';
 
 // Figures for a call card or share banner, from the call's recorded market cap
 // (SOL), the current market cap and the caller's held share of supply.
-export function callFigures({ calledCapSol, currentCapSol, holdingPercent, solUsd }) {
+export function callFigures({ calledCapSol, currentCapSol, holdingPercent, solUsd, purchase = null }) {
   const usd = Number(solUsd) > 0 ? Number(solUsd) : null;
   const called = Number(calledCapSol) > 0 ? Number(calledCapSol) : null, current = Number(currentCapSol) > 0 ? Number(currentCapSol) : null;
   const share = Number(holdingPercent) > 0 ? Number(holdingPercent) / 100 : null;
   const multiple = called && current ? current / called : null;
   return {
+    purchase, calledCapSol:called, currentCapSol:current, solUsd:usd,
     multiple, changePercent: multiple ? (multiple - 1) * 100 : null,
     calledCapUsd: called && usd ? called * usd : null, currentCapUsd: current && usd ? current * usd : null,
     holdUsd: share && current && usd ? share * current * usd : null,
@@ -27,13 +28,23 @@ export const signedUsd = value => Number.isFinite(value) ? `${value >= 0 ? '+' :
 export const multipleBadge = multiple => Number.isFinite(multiple) && multiple > 0 ? `${multiple >= 10 ? multiple.toFixed(0) : multiple >= 0.1 ? multiple.toFixed(1) : multiple.toFixed(2)}x` : '';
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+export function purchasedSolText(lamports) {
+  if(typeof lamports!=='string'||!/^\d+$/.test(lamports))return '—';
+  const amount=BigInt(lamports),fraction=String(amount%1000000000n).padStart(9,'0').replace(/0+$/,'');
+  return `${amount/1000000000n}${fraction?`.${fraction}`:''} SOL`;
+}
+export function callMetricsMarkup(figures) {
+  const purchase=figures.purchase;
+  const entry=purchase ? purchase.marketCapSol : figures.calledCapSol;
+  const cap=value=>Number.isFinite(value)&&value>0 ? figures.solUsd ? usdShort(value*figures.solUsd) : `${value} SOL` : '—';
+  const change=!purchase&&Number.isFinite(figures.holdChangeUsd) ? `<span class="callout-pnl" data-trend="${figures.holdChangeUsd>=0?'up':'down'}">${esc(signedUsd(figures.holdChangeUsd))}</span>` : '';
+  return `<span class="callout-purchase-amount"><i>Bought</i> ${esc(purchasedSolText(purchase?.solLamports))}</span><span><i>${purchase?'Entry MC':'Call MC'}</i> ${esc(cap(entry))}</span><span><i>Now MC</i> ${esc(cap(figures.currentCapSol))}</span>${!purchase&&Number.isFinite(figures.holdUsd)?`<span><i>Hold</i> ${esc(usdShort(figures.holdUsd))}</span>`:''}${change}`;
+}
 // One-line token row shown under a call: logo · $SYMBOL · MC · Hold · ±$ since the call.
 export function callPillMarkup({ mint, symbol = '', figures = {} }) {
   if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(mint || '')) return '';
   const ticker = String(symbol || '').replace(/^\$/, '') || `${mint.slice(0, 4)}…`;
-  const cap = figures.currentCapUsd ?? figures.calledCapUsd;
-  const change = Number.isFinite(figures.holdChangeUsd) ? `<span class="callout-pnl" data-trend="${figures.holdChangeUsd >= 0 ? 'up' : 'down'}">${esc(signedUsd(figures.holdChangeUsd))}</span>` : '';
-  return `<a class="callout-token-row" href="/token/${encodeURIComponent(mint)}" title="Market cap now, the caller's holding and its change since the call"><img src="/api/tokens/${encodeURIComponent(mint)}/logo" alt="" width="18" height="18" loading="lazy" decoding="async" data-initial="${esc(ticker.slice(0, 1).toUpperCase())}"><strong>$${esc(ticker)}</strong>${Number.isFinite(cap) ? `<span><i>MC</i> ${esc(usdShort(cap))}</span>` : ''}${Number.isFinite(figures.holdUsd) ? `<span><i>Hold</i> ${esc(usdShort(figures.holdUsd))}</span>` : ''}${change}<span class="callout-chevron" aria-hidden="true">›</span></a>`;
+  return `<a class="callout-token-row" href="/token/${encodeURIComponent(mint)}" title="Verified purchase amount, entry market cap and current market cap"><img src="/api/tokens/${encodeURIComponent(mint)}/logo" alt="" width="18" height="18" loading="lazy" decoding="async" data-initial="${esc(ticker.slice(0, 1).toUpperCase())}"><strong>$${esc(ticker)}</strong>${callMetricsMarkup(figures)}<span class="callout-chevron" aria-hidden="true">›</span></a>`;
 }
 
 const loadImage = src => new Promise(resolve => {
@@ -57,7 +68,7 @@ export async function openCallShare({ call, solUsd, wallet, referralCode = '', c
   if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(mint || '')) return;
   let symbol = call.token?.symbol || call.symbol || '';
   if (!symbol) symbol = (await apiRequest(`/api/tokens/market?mints=${encodeURIComponent(mint)}`, { signal: AbortSignal.timeout(6000) }).catch(() => null))?.data?.items?.[0]?.symbol || '';
-  const figures = callFigures({ calledCapSol: call.calledMarketCapSol, currentCapSol: call.currentMarketCapSol, holdingPercent: call.holdingPercent, solUsd });
+  const figures = callFigures({ calledCapSol: call.calledMarketCapSol, currentCapSol: call.currentMarketCapSol, holdingPercent: call.holdingPercent, solUsd, purchase:call.purchase });
   const logoImage = await loadImage(`${location.origin}/api/tokens/${encodeURIComponent(mint)}/logo`);
   const own = Boolean(wallet && call.author === wallet);
   const url = new URL(`/token/${encodeURIComponent(mint)}`, location.origin);

@@ -5,7 +5,7 @@ import { tokenIdentityMarkup, requestTokenIdentities } from '../shared/token-ide
 // Posting still runs through the normal chat flow and the user's own submit.
 const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[char]));
 
-export function showPostBuyCall({ mint, symbol, app, document = globalThis.document }) {
+export function showPostBuyCall({ mint, symbol, app, signature, author = app?.connectedWalletAddress, document = globalThis.document }) {
   if (!document?.body || !/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(mint || '')) return null;
   document.getElementById('post-buy-call')?.remove();
   requestTokenIdentities([mint]);
@@ -16,7 +16,7 @@ export function showPostBuyCall({ mint, symbol, app, document = globalThis.docum
   dialog.innerHTML = `<form method="dialog" class="post-buy-call-body">
     <p class="post-buy-call-kicker">Buy verified on Solana</p>
     <h2 id="post-buy-call-title">Call ${ticker ? `$${escapeHtml(ticker)}` : tokenIdentityMarkup(mint, escapeHtml, 'this coin')} now?</h2>
-    <p class="post-buy-call-copy">Post why you bought it. As a holder, your post is recorded as a call at today's market cap, and the Coin calls board tracks how it performs.</p>
+    <p class="post-buy-call-copy">Post why you bought it. Your call includes this purchase's verified amount and entry market cap, and the Coin calls board tracks how it performs.</p>
     <label class="post-buy-call-field"><span>Your call</span>
       <textarea maxlength="280" rows="3" placeholder="What makes this coin worth watching?">${ticker ? `Just bought $${escapeHtml(ticker)}. ` : 'Just bought this coin. '}</textarea></label>
     <div class="post-buy-call-actions">
@@ -35,9 +35,13 @@ export function showPostBuyCall({ mint, symbol, app, document = globalThis.docum
     const message = text.value.trim();
     if (!message) { text.focus(); return; }
     close();
+    const purchase=signature&&author?{mint,signature,author}:null;
+    if(app)app.postBuyCallPurchase=purchase;
     // Away from this coin's page, open it with the call composer.
     if (app?.getCoinMintAddress?.() !== mint) {
       try { globalThis.sessionStorage?.setItem('funded.postBuyCall.text', message); } catch { /* optional */ }
+      try { if(purchase)globalThis.sessionStorage?.setItem('funded.postBuyCall.purchase',JSON.stringify(purchase));
+        else globalThis.sessionStorage?.removeItem('funded.postBuyCall.purchase'); } catch { /* optional */ }
       globalThis.location.assign(`/token/${encodeURIComponent(mint)}?compose=callout`);
       return;
     }

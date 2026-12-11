@@ -57,13 +57,14 @@ export function createCalloutFeed({ store, readMarketCaps, readTokenMeta = mint 
     const raised = [];
     const callouts = recent.map(entry => {
       const current = caps[entry.mint]?.marketCapSol ?? null;
-      const peak = Math.max(entry.peakMarketCapSol || entry.marketCapSol, current || 0);
-      if (current && current > (entry.peakMarketCapSol || entry.marketCapSol) * 1.02) raised.push([entry.id, current]);
+      const peak = entry.marketCapSol>0 ? Math.max(entry.peakMarketCapSol || entry.marketCapSol, current || 0) : null;
+      if (entry.marketCapSol>0 && current && current > (entry.peakMarketCapSol || entry.marketCapSol) * 1.02) raised.push([entry.id, current]);
       return {
         id: entry.id, mint: entry.mint, author: entry.author, text: entry.text, createdAt: entry.createdAt,
         likeCount: likes.get(entry.id)?.length || 0, likedBy: (likes.get(entry.id) || []).slice(-200),
         token: tokens[entry.mint] || null,
         holdingPercent: Number.isFinite(entry.holdingPercent) ? entry.holdingPercent : null,
+        purchase: entry.purchase ?? null,
         calledMarketCapSol: entry.marketCapSol, currentMarketCapSol: current, peakMarketCapSol: peak,
         multiple: calloutMultiple(entry.marketCapSol, current), peakMultiple: calloutMultiple(entry.marketCapSol, peak),
         graduated: Boolean(caps[entry.mint]?.graduated),
@@ -91,10 +92,10 @@ export function createCalloutFeed({ store, readMarketCaps, readTokenMeta = mint 
   };
 }
 
-export async function recordCallout({ store, readMarketCaps, readHolderShare = null, mint, author, nowMs = Date.now() }) {
+export async function recordCallout({ store, readMarketCaps, readHolderShare = null, mint, author, nowMs = Date.now(), verifiedPurchase = false }) {
   const recent = await store.readCallouts(500);
   const repeat = [...recent].reverse().find(entry => entry.author === author && entry.mint === mint && !entry.hidden);
-  if (repeat && nowMs - Date.parse(repeat.createdAt) < CALLOUT_REPEAT_MS) return { error: 'You already called this coin in the last 30 minutes.', status: 429 };
+  if (!verifiedPurchase && repeat && nowMs - Date.parse(repeat.createdAt) < CALLOUT_REPEAT_MS) return { error: 'You already called this coin in the last 30 minutes.', status: 429 };
   const [caps, holdingPercent] = await Promise.all([
     readMarketCaps([mint], { maxAgeMs: 5_000, fresh: true }).catch(() => ({})),
     readHolderShare ? readHolderShare(author, mint).catch(() => null) : null,

@@ -12,17 +12,23 @@ export function initializeCoinChat(appState) {
     const text = input?.value.trim();
     const mint = appState.getCoinMintAddress();
     if (!text || !mint) return;
+    if(form.dataset.submitting)return;
+    form.dataset.submitting='true';
+    const purchase=appState.postBuyCallPurchase;
+    const purchaseSignature=purchase?.mint===mint&&purchase.author===appState.connectedWalletAddress?purchase.signature:null;
     const button = form.querySelector('button');
     if (button) button.disabled = true;
     try {
-      const response = await appState.tokenChatRequest('post', { text: appState.normalizeTokenChatText(text) });
+      const response = await appState.tokenChatRequest('post', { text: appState.normalizeTokenChatText(text), ...(purchaseSignature?{purchaseSignature}:{}) });
       if (!response.available || !response.data?.message) throw new Error('Your message was not confirmed. Please try again.');
-      appState.coinChatMessages = [...appState.coinChatMessages, response.data.message].slice(-50);
+      if(appState.postBuyCallPurchase===purchase)appState.postBuyCallPurchase=null;
+      if(appState.getCoinMintAddress()!==mint)return;
+      appState.coinChatMessages = [...appState.coinChatMessages.filter(row=>row.id!==response.data.message.id), response.data.message].slice(-50);
       input.value = '';
       appState.renderCoinActivityTab();
       showChatPostResult(response.data);
     } catch (error) { appState.showToast(error.message || 'Chat message could not be sent'); }
-    finally { if (button) button.disabled = false; }
+    finally { delete form.dataset.submitting; if (button) button.disabled = false; }
   });
   // app-source-end
 

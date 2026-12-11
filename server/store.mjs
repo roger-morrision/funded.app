@@ -116,12 +116,15 @@ export function createStore(filePath = resolve(process.cwd(), 'data', 'funded-st
     },
     ...createFileAuthStore(`${filePath}.auth.json`),
     async health() { await load(); return true; },
-    async updateCoinChat(mint, mutator) {
+    async readPurchaseCall(id) { return (await load()).purchaseCalls?.[id] || null; },
+    async updateCoinChat(mint, mutator, {purchaseId=null}={}) {
       return this.update(state => {
+        if(purchaseId&&state.purchaseCalls?.[purchaseId])return {status:409,error:'This purchase already has a call.'};
         state.coinChats ||= {};
         const messages = state.coinChats[mint] ||= [];
         const result = mutator(messages);
         if (result && typeof result.then === 'function') throw new Error('Chat mutations must be synchronous.');
+        if(purchaseId&&result?.status===201)(state.purchaseCalls ||= {})[purchaseId]={id:purchaseId,mint};
         state.coinChats[mint] = messages.slice(-100);
         return result;
       });

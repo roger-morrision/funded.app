@@ -1,6 +1,6 @@
 import {icon} from '../../../ui-icons.js';
 import { tokenArtworkUrl } from '../shared/token-artwork.js';
-import { callFigures, usdShort, signedUsd, multipleBadge, openCallShare } from './call-share.js';
+import { callFigures, callMetricsMarkup, usdShort, multipleBadge, openCallShare } from './call-share.js';
 import { solUsdPrice } from '../shared/token-identity.js';
 import {walletDetailHref} from '../shared/wallet-links.js';
 // Callouts: chat posts that call a coin. The server records the market cap at
@@ -99,14 +99,13 @@ export function calloutRowMarkup(row, { solUsd, wallet, nowMs = Date.now(), fres
   const you = wallet && row.author === wallet ? ' <em>you</em>' : '';
   const caller = callers.get(row.author);
   const record = caller ? `${caller.calls} call${caller.calls === 1 ? '' : 's'} · ${formatMultiple(caller.avgMultiple)} avg peak` : 'Wallet-verified caller';
-  const f = callFigures({ calledCapSol: row.calledMarketCapSol, currentCapSol: row.currentMarketCapSol, holdingPercent: row.holdingPercent, solUsd });
+  const f = callFigures({ calledCapSol: row.calledMarketCapSol, currentCapSol: row.currentMarketCapSol, holdingPercent: row.holdingPercent, solUsd, purchase:row.purchase });
   const trend = multipleTrend(f.multiple);
   const badge = multipleBadge(f.multiple);
-  const holdChange = Number.isFinite(f.holdChangeUsd) ? `<span class="callout-pnl" data-trend="${f.holdChangeUsd >= 0 ? 'up' : 'down'}">${escape(signedUsd(f.holdChangeUsd))}</span>` : '';
   return `<li class="callout-card${row.holdingPercent > 0 ? ' is-conviction' : ''}${fresh ? ' is-new' : ''}" data-callout-id="${escape(row.id)}">
   <header class="callout-head-row">${callerAvatarMarkup(row.author)}<span class="callout-who"><span class="callout-name">${callerWalletMarkup(row.author)}${you}${badge ? `<b class="callout-x" data-trend="${trend}" title="Market cap now vs. at the call">${escape(badge)}</b>` : ''}${row.holdingPercent > 0 ? '<span class="callout-holder" title="Held the coin when calling">Holder</span>' : ''}</span><small><button type="button" class="callout-filter-author" data-callout-author="${escape(row.author)}">${escape(record)}</button></small></span><time class="callout-age" datetime="${escape(row.createdAt)}">${escape(shortAge(row.createdAt, nowMs))}</time></header>
   <p class="callout-text">${escape(row.text)}</p>
-  <div class="callout-foot"><a class="callout-token-row" href="/token/${encodeURIComponent(row.mint)}" title="${escape(row.token?.name || 'Open coin')}">${image}<strong>${escape(symbol.startsWith('$') ? symbol : `$${symbol}`)}</strong><span><i>MC</i> ${escape(usdShort(f.currentCapUsd ?? f.calledCapUsd))}</span>${Number.isFinite(f.holdUsd) ? `<span><i>Hold</i> ${escape(usdShort(f.holdUsd))}</span>` : ''}${holdChange}<span class="callout-chevron" aria-hidden="true">›</span></a>
+  <div class="callout-foot"><a class="callout-token-row" href="/token/${encodeURIComponent(row.mint)}" title="${escape(row.token?.name || 'Open coin')}">${image}<strong>${escape(symbol.startsWith('$') ? symbol : `$${symbol}`)}</strong>${callMetricsMarkup(f)}<span class="callout-chevron" aria-hidden="true">›</span></a>
   <div class="callout-actions"><button type="button" class="callout-like" data-like-call="${escape(row.id)}" data-mint="${escape(row.mint)}" data-liked="${wallet && Array.isArray(row.likedBy) && row.likedBy.includes(wallet) ? 'true' : 'false'}" aria-label="Like this call" title="Like">${icon('heart')}<span class="callout-like-count">${Number(row.likeCount) > 0 ? escape(String(row.likeCount)) : ''}</span></button><button type="button" class="callout-comment" data-comment-call="${escape(row.id)}" data-mint="${escape(row.mint)}" data-author="${escape(row.author)}" aria-label="Reply in this coin's chat" title="Reply in chat">${icon('chat')}</button><button type="button" class="callout-share" data-share-call="${escape(row.id)}" aria-label="Share this call">${icon('share')}</button></div></div>
   <p class="callout-figures">Called at ${escape(usdShort(f.calledCapUsd))} MC${Number.isFinite(f.changePercent) ? ` · ${f.changePercent >= 0 ? '+' : ''}${escape(f.changePercent.toFixed(1))}% since` : ''} · peak ${escape(formatMultiple(row.peakMultiple))} · <button type="button" class="text-button callout-token-filter" data-callout-mint="${escape(row.mint)}">All calls on ${escape(symbol.startsWith('$') ? symbol : `$${symbol}`)}</button></p>
   </li>`;

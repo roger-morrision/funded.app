@@ -52,6 +52,7 @@ import {createProjectUpdateRoutes} from './routes/project-updates.mjs';
 import { createMarketingAgencyEligibleRoutes } from './routes/marketing-agency-eligible.mjs';
 import { createTokenChatRoutes } from './routes/token-chat.mjs';
 import { createCalloutRoutes, createCalloutFeed } from './routes/callouts.mjs';
+import {createCalloutPurchaseReader} from './callout-purchase.mjs';
 import { createCalloutMarketReader, createHolderShareReader, withIndexedCalloutCaps } from './callout-market.mjs';
 import { createCommunityTradeReader } from './community-trade-metrics.mjs';
 import { createReferralIdentityRoutes } from './routes/referral-identity.mjs';
@@ -304,16 +305,15 @@ const handleCommunityNames=createCommunityNameRoutes({store,respond:json});
 const readAgencyProgress=createAgencyProgressReader({connection:new SharedRpcConnection(solanaRpcUrl,'finalized'),readMarketCaps:readCalloutMarketCaps,readSolUsd:readSolUsdQuote});
 const handleProjectUpdates=createProjectUpdateRoutes({store,body,referralSession,cluster:solanaCluster,respond:json});
 const handleTokenChatRoutes = createTokenChatRoutes({
+  readPurchase:createCalloutPurchaseReader({getConnection:()=>calloutConnection ||= new Connection(solanaRpcUrl,'finalized'),cluster:solanaCluster}),
   readTradeMetrics:createCommunityTradeReader({rpcUrl:solanaRpcUrl,cluster:solanaCluster,readMarketCaps:readCalloutMarketCaps}),
-  readCalloutFeed,
-  body, walletKey, store, clientKey, tokenChatSessions, referralSession, requireAuthorized, respond: json, readMarketCaps: readCalloutMarketCaps,
+  readCalloutFeed, body, walletKey, store, clientKey, tokenChatSessions, referralSession, requireAuthorized, respond: json, readMarketCaps: readCalloutMarketCaps,
   readHolderShare: createHolderShareReader({ getConnection: () => calloutConnection ||= new Connection(solanaRpcUrl, 'confirmed') }),
 });
 const handleCalloutRoutes = createCalloutRoutes({ readFeed: readCalloutFeed, respond: json });
 const handleReferralIdentityRoutes = createReferralIdentityRoutes({
   referralSession, body, walletKey, referralAuth, requestCookieUrl, store, id, referralChallengeStatement, walletSignature, referralCodeFromBytes, respond: json, adminJwt, solanaCluster,
 });
-
 const handlePublicReportsRoutes = createPublicReportsRoutes({
   getPrimaryRich,
   publicState, store, readReceiptEvidence, readPaymentHistory, automaticRewardStore, readFinalizedEvidence, solanaCluster, databaseUrl, analyticsDeadlineMs:12_000, respond: json,
