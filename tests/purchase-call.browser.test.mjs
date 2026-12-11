@@ -35,12 +35,17 @@ test('chat, Calls and Home show the receipt amount and entry MC for each buy wit
     mountMetricAccents();mountMetricMotion();
    },{mint,wallet});
    const pills=page.locator('.coin-community-message .callout-token-row');
-   assert.match(await pills.nth(0).innerText(),/Bought\s+0\.000000001 SOL/);
-   assert.match(await pills.nth(1).innerText(),/Bought\s+0\.2 SOL/);
-   assert.match(await pills.nth(2).innerText(),/Bought\s+0\.1 SOL/);
+   assert.match(await pills.nth(0).innerText(),/Bought\s+0\.01 SOL/);
+   assert.match(await pills.nth(1).innerText(),/Bought\s+0\.20 SOL/);
+   assert.match(await pills.nth(2).innerText(),/Bought\s+0\.10 SOL/);
    assert.match(await pills.nth(2).innerText(),/Entry MC\s+\$10\.00K/);
    assert.match(await pills.nth(0).innerText(),/Now MC\s+\$40\.00K/);
-   for(const selector of ['#calls','#home-community'])assert.match(await page.locator(selector).innerText(),/0\.000000001 SOL/);
+   for(const selector of ['#calls','#home-community'])assert.match(await page.locator(selector).innerText(),/0\.01 SOL/);
+   const rounded=await page.evaluate(async()=>{
+    const {purchasedSolText}=await import('/src/features/callouts/call-share.js');
+    return [null,'0','10000000','10000001','1234567890','18446744073709551615'].map(purchasedSolText);
+   });
+   assert.deepEqual(rounded,['—','0.00 SOL','0.01 SOL','0.02 SOL','1.24 SOL','18446744073.71 SOL']);
    await page.locator('#coin-chat-input').fill('Just bought $TEST10.');await page.locator('#coin-chat-form button').click();
    assert.equal(await page.locator('[data-chat-message]').count(),3,'a retried message replaces its existing ID');
    await page.evaluate(async({mint,wallet})=>{
