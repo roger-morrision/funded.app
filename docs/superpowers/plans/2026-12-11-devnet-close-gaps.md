@@ -26,8 +26,8 @@
 - [x] Recovery owner: inspect selected-source/history/archive recovery tooling, reproduce independently fixable defects without relaxing admission bounds; add meaningful regressions and preserve all original evidence.
 - [x] Diagnostics owner: capture live Devnet/public readiness, service health and unchanged Mainnet identities; inspect owner X fee/Quick Buy/admin accessibility without signing or deployment; report evidence and executable verification commands.
 - [x] Root: review changes, close integration defects, run focused and required source/security/root/build/browser checks, and obtain independent code review.
-- [ ] Root: commit exact source, build using the current running Devnet Compose ancestry, activate only Devnet application/workers/tunnel, and verify runtime source/build identity plus unchanged Mainnet containers.
-- [ ] Root: publish dated evidence and remaining owner/engineering prerequisites; never mark a fixture or historical finalized-original replay as new live acceptance.
+- [x] Root: commit exact source, build using the current running Devnet Compose ancestry, activate only Devnet application/workers/tunnel, and verify runtime source/build identity plus unchanged Mainnet containers.
+- [x] Root: publish dated evidence and remaining owner/engineering prerequisites; never mark a fixture or historical finalized-original replay as new live acceptance.
 
 ## Review focus
 
