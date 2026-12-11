@@ -50,10 +50,12 @@ export function createRewardIdentityController(appState) {
     progress.start();
     // One click pays every ready X reward of this token in a single payout.
     try {
-      status.textContent='Claiming your X rewards. Approve the claim in your wallet; it pays the network fee…';
+      status.textContent='Verifying your X rewards on-chain and preparing the claim. This can take a minute…';
       const proof=await claimXRewardsBatch({session,mint,
         ensureSession:s=>appState.walletSignIn.ensure(s,{interactive:true}),assertCurrent:s=>appState.assertWalletSessionCurrent(s),
-        request:walletPayingRequest(appState,session),
+        request:walletPayingRequest(appState,session,undefined,{
+          onApprovalRequested:()=>{status.textContent='Approve the prepared X claim in your wallet. Your wallet pays this transaction’s network fee…';progress.note('Wallet approval requested. Review the prepared transaction and its network fee.');},
+          onApprovalSigned:()=>{status.textContent='Verifying your approved X transaction on-chain…';progress.note('Wallet approval received. Checking this transaction’s original receipt.');}}),
         onStep:id=>progress.step(id),
         onVerifying:(_,check,total)=>{progress.note(`Still verifying every reward of this token on-chain (check ${check} of ${total}). This can take a minute.`);
           status.textContent='Verifying every reward of this token on-chain before paying. This can take a minute…';}});
@@ -63,7 +65,7 @@ export function createRewardIdentityController(appState) {
       catch { status.textContent='X rewards paid and verified. Refresh Rewards to update the list.'; }
     } catch(error) {
       status.textContent=error.message||'V3 X payout is unavailable.';
-      if(error?.code===WALLET_CLAIM_PENDING)progress.pending(error.message);
+      if(error?.originalOnly===true||[WALLET_CLAIM_PENDING,'X_WALLET_CLAIM_PENDING','X_WALLET_APPROVAL_STOPPED','X_WALLET_ORIGINAL_PENDING'].includes(error?.code))progress.pending(error.message);
       else progress.fail(error.message||'V3 X payout is unavailable.');
     }
     finally { progress.stop();button.textContent=idleLabel;button.disabled=false;appState.syncXClaimFlow(); }

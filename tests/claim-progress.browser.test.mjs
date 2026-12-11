@@ -116,3 +116,71 @@ test('a verified X payout stays paid when refreshing the Rewards list fails',asy
   assert.deepEqual(await page.evaluate(()=>window.requests),[{path:'/api/tokens/M/v3-x-claim-batch/execute',body:{}}]);
  }finally{await browser.close();}
 });
+
+test('the X controller keeps retained originals and stopped wallet approvals pending without retrying',async t=>{
+ const server=await createServer({server:{host:'127.0.0.1',port:0},logLevel:'silent'});t.after(()=>server.close());await server.listen();
+ const browser=await chromium.launch();
+ try{
+  const page=await browser.newPage();
+  await page.route('**/original-pending-fixture',route=>route.fulfill({contentType:'text/html',body:'<button id="sol-claim-submit">Claim</button><p id="sol-claim-status"></p><input id="sol-claim-id" value="original"><div id="sol-claim-list"><div data-claim-id="original" data-mint="M" data-claim-scope="per-mint-v3"></div></div><div id="sol-claim-progress"></div>'}));
+  await page.goto(`http://127.0.0.1:${server.httpServer.address().port}/original-pending-fixture`);
+  for(const code of ['X_WALLET_CLAIM_PENDING','X_WALLET_APPROVAL_STOPPED','X_WALLET_ORIGINAL_PENDING']){
+   await page.evaluate(async code=>{
+    const {createRewardIdentityController}=await import('/src/app/controllers/reward-identity.js');
+    window.requests=0;window.refreshes=0;
+    const controller=createRewardIdentityController({captureWalletSession:()=>({address:'W'}),walletSignIn:{ensure:async()=>true},
+     assertWalletSessionCurrent(){},syncXClaimFlow(){},refreshXClaims:async()=>{window.refreshes++;},
+     apiRequest:async()=>{window.requests++;throw Object.assign(Error('Retain the same original receipt for verification.'),{code,originalOnly:true});}});
+    await controller.submitV3XClaim();
+   },code);
+   await expect(page.locator('.claim-result.pending')).toContainText('Claim status pending');
+   await expect(page.locator('.claim-result.failed,.claim-result.paid')).toHaveCount(0);
+   await expect(page.locator('.claim-step').nth(1)).toHaveClass('claim-step pending');
+   await expect(page.locator('.claim-step').nth(2)).toHaveClass('claim-step pending');
+   assert.equal(await page.evaluate(()=>window.requests),1,'A pending original cannot trigger an automatic retry');
+   assert.equal(await page.evaluate(()=>window.refreshes),0);
+  }
+ }finally{await browser.close();}
+});
+
+test('X preparation asks for wallet approval only when the prepared transaction reaches the wallet',async t=>{
+ const server=await createServer({server:{host:'127.0.0.1',port:0},logLevel:'silent'});t.after(()=>server.close());await server.listen();
+ const browser=await chromium.launch();
+ try{
+  const page=await browser.newPage();
+  await page.route('**/approval-stage-fixture',route=>route.fulfill({contentType:'text/html',body:'<button id="sol-claim-submit">Claim</button><p id="sol-claim-status"></p><input id="sol-claim-id" value="original"><div id="sol-claim-list"><div data-claim-id="original" data-mint="M" data-claim-scope="per-mint-v3"></div></div><div id="sol-claim-progress"></div>'}));
+  await page.goto(`http://127.0.0.1:${server.httpServer.address().port}/approval-stage-fixture`);await page.clock.install();
+  await page.evaluate(async()=>{
+   const {createRewardIdentityController}=await import('/src/app/controllers/reward-identity.js');
+   window.requests=0;window.approvals=0;window.ready=false;
+   const transaction={feePayer:'W',serialize:()=>new Uint8Array([1])};
+   const provider={signTransaction:async()=>{window.approvals++;return await new Promise(resolve=>{window.approve=()=>resolve(transaction);});}};
+   const controller=createRewardIdentityController({captureWalletSession:()=>({address:'W',provider}),walletSignIn:{ensure:async()=>true},
+    assertWalletSessionCurrent(){},syncXClaimFlow(){},getSolana:async()=>({Transaction:{from:()=>transaction}}),
+    base64ToBytes:()=>new Uint8Array([0]),bytesToBase64:()=> 'inert-approved-transaction',
+    getTradePreviewConnection:async()=>({getLatestBlockhash:async()=>new Promise(resolve=>{window.prepared=()=>resolve({blockhash:'inert-hash'});})}),
+    apiRequest:async(_path,options)=>{
+     window.requests++;
+     if(options.body.walletSignedTransaction)return await new Promise(resolve=>{window.complete=()=>resolve({data:{status:'verification-pending',originalOnly:true,mint:'M',wallet:'W',error:'Retain the original receipt.'}});});
+     return{data:window.ready?{status:'awaiting-wallet-signature',mode:'x-recipient-wallet-v1',phase:'reserve',mint:'M',wallet:'W',recipient:'W',feePayer:'W',accountRentPayer:'A',walletApprovalId:'a'.repeat(64),transaction:'inert-prepared-transaction',quotedNetworkFeeLamports:'10000',maximumNetworkFeeLamports:'5010000',maximumPriorityFeeLamports:'5000000',maximumWalletDebitLamports:'5010000',authorityAccountRentLamports:'1000'}:{status:'verifying',retryable:true}};
+    }});
+   window.claim=controller.submitV3XClaim();
+  });
+  await expect(page.locator('#sol-claim-status')).toContainText('Verifying your X rewards on-chain');
+  await expect(page.locator('#sol-claim-status')).not.toContainText('Approve');
+  assert.equal(await page.evaluate(()=>window.approvals),0);
+  await page.evaluate(()=>{window.ready=true;});await page.clock.fastForward(1001);
+  await page.waitForFunction(()=>typeof window.prepared==='function');
+  await expect(page.locator('#sol-claim-status')).not.toContainText('Approve');
+  assert.equal(await page.evaluate(()=>window.approvals),0);
+  await page.evaluate(()=>window.prepared());
+  await page.waitForFunction(()=>window.approvals===1);
+  await expect(page.locator('#sol-claim-status')).toContainText('Approve');
+  await page.evaluate(()=>window.approve());await page.waitForFunction(()=>typeof window.complete==='function');
+  await expect(page.locator('#sol-claim-status')).toContainText('Verifying your approved X transaction on-chain');
+  await expect(page.locator('#sol-claim-status')).not.toContainText('Approve the claim');
+  await page.evaluate(()=>window.complete());await page.evaluate(()=>window.claim);
+  await expect(page.locator('.claim-result.pending')).toContainText('Retain the original receipt');
+  assert.equal(await page.evaluate(()=>window.approvals),1);
+ }finally{await browser.close();}
+});

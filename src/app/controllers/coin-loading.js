@@ -262,6 +262,10 @@ export function createCoinLoadingController(appState) {
         const fallback = await marketRequest;
         if (loadId !== appState.coinLoadId) return;
         if (fallback.available) renderIndexedMarket(appState,fallback.data,mintAddress);
+      } else if (appState.EXPLORE_CLUSTER === 'devnet') {
+        // Confirmed receipts are independent of the failed reserve/mint read.
+        // Keep quantities and price charts unavailable until decimals are verified.
+        void appState.loadCoinMarketActivity(mintAddress, loadId, NaN, null, marketRequest);
       }
       const feeLedger=loadedFeeLedger;
       if (loadId !== appState.coinLoadId || !feeLedger) return;

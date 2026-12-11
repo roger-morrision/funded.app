@@ -200,6 +200,7 @@ export function createWalletConnectController(appState) {
 
   // app-source: 654
   function reconcileWalletState(){
+    if (appState.walletConnectPendingProvider) return;
     if (appState.wallet) {
       if (appState.wallet.isConnected === false || appState.walletAddress(appState.wallet) !== appState.connectedWalletAddress) appState.clearWalletState('Wallet account changed', 'Reconnect your wallet to continue safely.');
       else void appState.refreshWalletBalance();

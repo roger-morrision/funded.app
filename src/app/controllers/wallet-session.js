@@ -138,10 +138,11 @@ export function createWalletSessionController(appState) {
   // app-source: 587
   async function restoreTrustedPhantomWallet(){
     if (READ_ONLY_PREVIEW) return false;
+    if (appState.walletConnectPendingProvider) return false;
     const remembered = appState.rememberedWalletProviderId();
     if ((remembered && remembered !== 'phantom' && remembered !== 'legacy') || appState.wasWalletManuallyDisconnected() || appState.wallet) return false;
     const provider = await appState.waitForPhantomProvider();
-    if (!provider || (remembered === 'legacy' && window.solana !== provider) || appState.wasWalletManuallyDisconnected() || appState.wallet) return false;
+    if (!provider || (remembered === 'legacy' && window.solana !== provider) || appState.walletConnectPendingProvider || appState.wasWalletManuallyDisconnected() || appState.wallet) return false;
     appState.observeWalletProvider(provider);
     const request = ++appState.walletConnectRequest;
     let timeout;
@@ -246,7 +247,7 @@ export function createWalletSessionController(appState) {
   function observeWalletProvider(provider){
     if (!provider?.on || appState.observedWalletProviders.has(provider)) return;
     appState.observedWalletProviders.add(provider);
-    provider.on('connect', () => { if (appState.walletConnectPendingProvider===provider) return; if (!appState.wallet && !appState.wasWalletManuallyDisconnected() && provider.isConnected && appState.walletAddress(provider)) appState.activateWallet(provider, 'Wallet connected', { interactiveSignIn:false }); });
+    provider.on('connect', () => { if (appState.walletConnectPendingProvider) return; if (!appState.wallet && !appState.wasWalletManuallyDisconnected() && provider.isConnected && appState.walletAddress(provider)) appState.activateWallet(provider, 'Wallet connected', { interactiveSignIn:false }); });
     provider.on('disconnect', () => { if (appState.wallet === provider) { appState.markWalletManuallyDisconnected(); appState.clearWalletState(); } });
     provider.on('accountChanged', publicKey => appState.handleAccountChanged(provider, publicKey));
     const networkChanged = () => {

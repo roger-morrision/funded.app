@@ -28,6 +28,14 @@ async function requestApi(path, options) {
       : `API request failed (${response.status}).`;
     const error = new Error(data.error || fallback);
     error.status = response.status;
+    // An X original-only refusal is an uncertain receipt outcome, including
+    // when it arrives before this browser has requested a wallet signature.
+    const xClaim=path.match(/^\/api\/tokens\/([1-9A-HJ-NP-Za-km-z]{32,44})\/v3-x-claim(?:-batch\/execute|\/[^/]+\/execute)$/);
+    if(isJson&&[409,503].includes(response.status)&&xClaim&&data.mint===xClaim[1]
+      &&data.status==='verification-pending'&&data.originalOnly===true
+      &&['X_WALLET_ORIGINAL_PENDING','X_WALLET_CLAIM_PENDING','X_WALLET_PREFUNDING_REFUSED','X_WALLET_PUBLIC_RESPONSE_REFUSED','X_LEGACY_ORIGINAL_RECONCILIATION_REQUIRED','V3_PROOF_TIMEOUT','WALLET_CLAIM_CHANGED'].includes(data.code)){
+      error.code=data.code;error.originalOnly=true;
+    }
     throw error;
   }
   finishTiming(response.status === 202 ? 'pending' : 'available');

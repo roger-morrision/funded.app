@@ -108,7 +108,7 @@ function claimTokenSymbol(appState,data){
 
 // Signs prepared claims, all in one wallet approval when the wallet can sign several at once.
 // A fresh blockhash is set first so a claim prepared a while ago is still valid when sent.
-export function walletClaimSigner(appState,session){
+export function walletClaimSigner(appState,session,{onApprovalRequested=()=>{}}={}){
   return async preparedList=>{
     appState.assertWalletSessionCurrent(session);
     for(const data of preparedList)if(data.mode==='x-recipient-wallet-v1'){
@@ -138,8 +138,8 @@ export function walletClaimSigner(appState,session){
       if(blockhash)for(const transaction of transactions)transaction.recentBlockhash=blockhash;
     }catch{/* The prepared blockhash is still used. */}
     let signed;
-    if(transactions.length>1&&typeof provider.signAllTransactions==='function')signed=await provider.signAllTransactions(transactions);
-    else{signed=[];for(const transaction of transactions)signed.push(await provider.signTransaction(transaction));}
+    if(transactions.length>1&&typeof provider.signAllTransactions==='function'){onApprovalRequested();signed=await provider.signAllTransactions(transactions);}
+    else{signed=[];for(const transaction of transactions){onApprovalRequested();signed.push(await provider.signTransaction(transaction));}}
     appState.assertWalletSessionCurrent(session);
     if(!Array.isArray(signed)||signed.length!==transactions.length)throw new Error('The wallet returned an incomplete approval.');
     const encoded=signed.map(transaction=>appState.bytesToBase64(transaction.serialize({requireAllSignatures:false,verifySignatures:false})));
@@ -150,9 +150,9 @@ export function walletClaimSigner(appState,session){
 }
 
 // One claim on its own: its request asks the wallet for approval when needed.
-export const walletPayingRequest=(appState,session,request=(...args)=>appState.apiRequest(...args))=>{
-  const sign=walletClaimSigner(appState,session);
-  return walletPaying(request,async data=>(await sign([data]))[0]);
+export const walletPayingRequest=(appState,session,request=(...args)=>appState.apiRequest(...args),{onApprovalRequested,onApprovalSigned=()=>{}}={})=>{
+  const sign=walletClaimSigner(appState,session,{onApprovalRequested});
+  return walletPaying(request,async data=>{const signed=await sign([data]);onApprovalSigned();return signed[0];});
 };
 
 // Runs several claims at once and asks the wallet once for every transaction they need.

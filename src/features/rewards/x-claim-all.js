@@ -25,7 +25,7 @@ export async function claimAllXRewards({session,load,ensureSession,assertCurrent
       const proof=await claimXRewardsBatch({session,mint:group.mint,ensureSession,assertCurrent,request:wrap?wrap(request):request});
       if(proof.status!=='paid')return'pending';
       group.amountLamports=BigInt(proof.amountLamports);paidMints.add(group.mint);receipts.push(proof);return'paid';
-    }catch(error){if(['X_WALLET_CLAIM_PENDING','X_WALLET_APPROVAL_STOPPED','WALLET_CLAIM_PENDING'].includes(error.code)){if(/^(0|[1-9]\d*)$/.test(String(error.knownUserNetworkFeesLamports)))pendingFees.set(group.mint,{fee:BigInt(error.knownUserNetworkFeesLamports),complete:error.userFeeCoverage==='complete-retained-originals'});return'pending';}throw error;}
+    }catch(error){if(error.originalOnly===true||['X_WALLET_CLAIM_PENDING','X_WALLET_APPROVAL_STOPPED','WALLET_CLAIM_PENDING'].includes(error.code)){if(/^(0|[1-9]\d*)$/.test(String(error.knownUserNetworkFeesLamports)))pendingFees.set(group.mint,{fee:BigInt(error.knownUserNetworkFeesLamports),complete:error.userFeeCoverage==='complete-retained-originals'});return'pending';}throw error;}
   }});
   if(!receipts.length&&!pendingFees.size)return result;
   const known=receipts.filter(r=>/^[0-9]+$/.test(String(r.payment.walletNetworkFeesLamports))),complete=receipts.every(r=>r.payment.feeCoverage==='complete-retained-originals'&&/^-?[0-9]+$/.test(String(r.payment.netClaimLamports)));

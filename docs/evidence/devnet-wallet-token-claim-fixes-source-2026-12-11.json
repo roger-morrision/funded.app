@@ -1,0 +1,94 @@
+{
+  "schema": "devnet-wallet-token-x-fix-source-v1",
+  "recordedAt": "2026-12-11T06:55:40.391Z",
+  "baseSourceRevision": "541eef4f",
+  "deployedBaseRevision": "728a9bfa676cb7648fa6260c51661cf183996ad7",
+  "files": [
+    {
+      "path": "client.js",
+      "sha256CanonicalLf": "de6b06cb4ca2603d987745596d60ad9ae6bef9f99698ab9b984875ba264394c3"
+    },
+    {
+      "path": "src/app/controllers/coin-loading.js",
+      "sha256CanonicalLf": "bcfe3e6ef7836b956d15adb4da4a40a22820076cd90ad3fbfa44098f698b0ae1"
+    },
+    {
+      "path": "src/app/controllers/coin-state.js",
+      "sha256CanonicalLf": "c0f8c5abcd1eb6289cade9cd04e276c6bdc3a50684d55894e80d53b790e4fa73"
+    },
+    {
+      "path": "src/app/controllers/reward-identity.js",
+      "sha256CanonicalLf": "fb3f49cf00b640229bd6bb1bebd00c439704103aa8d157c28ffc8f3b04a1bf21"
+    },
+    {
+      "path": "src/app/controllers/wallet-connect.js",
+      "sha256CanonicalLf": "e6ba25b8bf14de98b03ee5f2011fa1f5937c6bfca592c5a6f5630aeef19bd5a9"
+    },
+    {
+      "path": "src/app/controllers/wallet-session.js",
+      "sha256CanonicalLf": "13da4c92d144cb2b8398fb232434caf72e909ee26036510358bcc9d67cf88aa3"
+    },
+    {
+      "path": "src/features/rewards/x-claim-all.js",
+      "sha256CanonicalLf": "57c107985b74a6d07f44a9495baf3eeafb83040ba4e2b715c94240bdd0f56b81"
+    },
+    {
+      "path": "src/features/shared/wallet-claim.js",
+      "sha256CanonicalLf": "e0e9d55c93047726c2c5dc18e08cdcf4868a4d94c0668aabb3fc862ac3e4da30"
+    },
+    {
+      "path": "tests/claim-progress.browser.test.mjs",
+      "sha256CanonicalLf": "a52b9b8e51cfd590e7d3d9594978dc512c858f33cac749aabf291452cda107dc"
+    },
+    {
+      "path": "tests/coin-history-snapshot-failure.test.mjs",
+      "sha256CanonicalLf": "4b8f4d8e471cae51e2ae2f3143c9db1db14827468eb01781483105c86ca84556"
+    },
+    {
+      "path": "tests/wallet-connect-races.test.mjs",
+      "sha256CanonicalLf": "bcf11c0c20dc01aa3f28db9a7ea06a856fb6360eb9abf9369c4e5bd9e5852e41"
+    },
+    {
+      "path": "tests/x-claim-api-pending.test.mjs",
+      "sha256CanonicalLf": "06318cd6903f691201f38120d9519c0933b0ee805ec004ae22d9dea398cef471"
+    }
+  ],
+  "reproduced": [
+    "Successful independent Devnet market history discarded after failed direct snapshot",
+    "Focus and late passive/cross-provider connect invalidating explicit SIWS",
+    "Original-only X HTTP refusals losing pending metadata",
+    "Premature X approval instructions during preparation"
+  ],
+  "verification": {
+    "initialFullRoot": {
+      "passed": 1347,
+      "failed": 0,
+      "skipped": 0
+    },
+    "latestFocusedRoot": {
+      "passed": 34,
+      "failed": 0,
+      "skipped": 0
+    },
+    "independentNewRegressions": {
+      "passed": 14,
+      "materialIssuesRemaining": 0
+    },
+    "productionBuildPassed": true,
+    "cssBudgetsPassed": true,
+    "syntaxCheckedJavaScriptFiles": 1923,
+    "sourceSizeFiles": 2226,
+    "finalFullRoot": {
+      "passed": 1350,
+      "failed": 0,
+      "skipped": 0,
+      "durationMs": 86749.8355
+    },
+    "finalProductionBuildPassed": true
+  },
+  "financialMutations": 0,
+  "mainnetMutations": 0,
+  "livePhantomAcceptance": false,
+  "liveXClaimAcceptance": false,
+  "remainingNoPromptQualification": "ESCLG4 selected snapshot has12eligibleunfunded,14paid; no newXattempt/signature. Exact private actor bottleneck unconfirmed; source history verification precedeswalletprompt."
+}
