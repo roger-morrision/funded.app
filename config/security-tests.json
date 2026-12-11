@@ -2619,6 +2619,21 @@
         "fresh PostgreSQL ledger initializes purchase calls and preserves financial originals across updates",
         "legacy PostgreSQL migration normalizes missing or null purchase calls without losing retained originals"
       ]
+    },
+    {
+      "path": "tests/fee-collector-progress-health.test.mjs",
+      "requiredTests": [
+        "62 bounded four-second reads stay in-progress beyond 150 seconds without inventing completion",
+        "progress retains the exact last completed tick and does not relabel it ready",
+        "current and prior degraded work stays unhealthy until an error-free full completion",
+        "wrong build PID network future timestamps malformed counters and dead processes fail health",
+        "progress counters cannot move backwards within a tick or hide its earlier errors",
+        "progress persistence failure propagates after one collection without retry or next candidate",
+        "progress preserves request order and failed submissions are never duplicated",
+        "a bounded read then collection records real read progress before the separate financial await",
+        "stopped workers cannot publish fresh progress or completion after an admitted request",
+        "atomic heartbeat publication preserves the previous JSON when shutdown interrupts persistence"
+      ]
     }
   ]
 }

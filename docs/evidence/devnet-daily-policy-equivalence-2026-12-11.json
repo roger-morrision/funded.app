@@ -1,0 +1,295 @@
+{
+  "comparedTo": "cef7bcd479986aafbc9e8d3376152302bb9c3f4a",
+  "cases": 32,
+  "allExactBytesEqual": true,
+  "results": [
+    {
+      "day": "2026-12-01",
+      "eligibilityBasis": "collection-time-v1",
+      "scoringBasis": "lamports-v1",
+      "traderEligibility": "all-wallets-v1",
+      "referralScoring": null,
+      "hash": "47c675fc4498957e950a71353aabf8df61ae6f9e4fab5f2d56cab26b9a6ce39e",
+      "exactBytesEqual": true
+    },
+    {
+      "day": "2026-12-01",
+      "eligibilityBasis": "collection-time-v1",
+      "scoringBasis": "lamports-v1",
+      "traderEligibility": "all-wallets-v1",
+      "referralScoring": "three-level-full-fees-v1",
+      "hash": "9bb3c47f7402fc0584b6b2e5bf0bedb2ab1e2fd96603cf9e247e28c337dd9082",
+      "exactBytesEqual": true
+    },
+    {
+      "day": "2026-12-01",
+      "eligibilityBasis": "collection-time-v1",
+      "scoringBasis": "lamports-v1",
+      "traderEligibility": "direct-signers-v1",
+      "referralScoring": null,
+      "hash": "ad5537bc636a0e14e0c89801155e8e370d5a98cf780a7a7f58a259f7e26a7cb3",
+      "exactBytesEqual": true
+    },
+    {
+      "day": "2026-12-01",
+      "eligibilityBasis": "collection-time-v1",
+      "scoringBasis": "lamports-v1",
+      "traderEligibility": "direct-signers-v1",
+      "referralScoring": "three-level-full-fees-v1",
+      "hash": "0c83b86b0f9a2800fe3149cda1e0a7e8ca60c9a59c235521be91f22ac25d1040",
+      "exactBytesEqual": true
+    },
+    {
+      "day": "2026-12-01",
+      "eligibilityBasis": "collection-time-v1",
+      "scoringBasis": "common-usd-v2",
+      "traderEligibility": "all-wallets-v1",
+      "referralScoring": null,
+      "hash": "ed4e6d16b60995fb88d2ed9640b6737477a772bb3a199e487f3a06b80e3e6c05",
+      "exactBytesEqual": true
+    },
+    {
+      "day": "2026-12-01",
+      "eligibilityBasis": "collection-time-v1",
+      "scoringBasis": "common-usd-v2",
+      "traderEligibility": "all-wallets-v1",
+      "referralScoring": "three-level-full-fees-v1",
+      "hash": "9cfcc683328db241e0e2c999054ef6957905a1d4aed47a1a28711a3a62f0ed3b",
+      "exactBytesEqual": true
+    },
+    {
+      "day": "2026-12-01",
+      "eligibilityBasis": "collection-time-v1",
+      "scoringBasis": "common-usd-v2",
+      "traderEligibility": "direct-signers-v1",
+      "referralScoring": null,
+      "hash": "a631002968beab99e4a6da365bfdac413fdf4b9804f08d7edc304553e1c5d41c",
+      "exactBytesEqual": true
+    },
+    {
+      "day": "2026-12-01",
+      "eligibilityBasis": "collection-time-v1",
+      "scoringBasis": "common-usd-v2",
+      "traderEligibility": "direct-signers-v1",
+      "referralScoring": "three-level-full-fees-v1",
+      "hash": "cdffb586394f00ddb1b79a31ad15c335234557b68a56ab0e338fce03673c7974",
+      "exactBytesEqual": true
+    },
+    {
+      "day": "2026-12-01",
+      "eligibilityBasis": "settlement-time-v1",
+      "scoringBasis": "lamports-v1",
+      "traderEligibility": "all-wallets-v1",
+      "referralScoring": null,
+      "hash": "4f1a4f6a982dc3aa09c3237f1b97954da0e43637fab2f4bfa02b54fb2db0d1ad",
+      "exactBytesEqual": true
+    },
+    {
+      "day": "2026-12-01",
+      "eligibilityBasis": "settlement-time-v1",
+      "scoringBasis": "lamports-v1",
+      "traderEligibility": "all-wallets-v1",
+      "referralScoring": "three-level-full-fees-v1",
+      "hash": "6249ab1c8a0ac2ef712cf1f1874aec385c79588df6f8ed631a6a08f73bbeea51",
+      "exactBytesEqual": true
+    },
+    {
+      "day": "2026-12-01",
+      "eligibilityBasis": "settlement-time-v1",
+      "scoringBasis": "lamports-v1",
+      "traderEligibility": "direct-signers-v1",
+      "referralScoring": null,
+      "hash": "1a1de7c53e6e16c3afa183428a37d3a19967637ccf61e5b1c7adb116064a0da5",
+      "exactBytesEqual": true
+    },
+    {
+      "day": "2026-12-01",
+      "eligibilityBasis": "settlement-time-v1",
+      "scoringBasis": "lamports-v1",
+      "traderEligibility": "direct-signers-v1",
+      "referralScoring": "three-level-full-fees-v1",
+      "hash": "0b127af30ac6acce689cbba8e4831bb740dfddc8af11231915b7cf027e7bd24a",
+      "exactBytesEqual": true
+    },
+    {
+      "day": "2026-12-01",
+      "eligibilityBasis": "settlement-time-v1",
+      "scoringBasis": "common-usd-v2",
+      "traderEligibility": "all-wallets-v1",
+      "referralScoring": null,
+      "hash": "8049b3aa1791d44a9058995d2904c3e5a7136e55f0b7beca059a1265ea480503",
+      "exactBytesEqual": true
+    },
+    {
+      "day": "2026-12-01",
+      "eligibilityBasis": "settlement-time-v1",
+      "scoringBasis": "common-usd-v2",
+      "traderEligibility": "all-wallets-v1",
+      "referralScoring": "three-level-full-fees-v1",
+      "hash": "2d6776d899bccac40cba9b5e8fee87e6f04cb2c74d3b3b08da034f291670aeac",
+      "exactBytesEqual": true
+    },
+    {
+      "day": "2026-12-01",
+      "eligibilityBasis": "settlement-time-v1",
+      "scoringBasis": "common-usd-v2",
+      "traderEligibility": "direct-signers-v1",
+      "referralScoring": null,
+      "hash": "c5f1c074d565f605e7160d919308a29b92d3bf625b8256b767f2d7548000f969",
+      "exactBytesEqual": true
+    },
+    {
+      "day": "2026-12-01",
+      "eligibilityBasis": "settlement-time-v1",
+      "scoringBasis": "common-usd-v2",
+      "traderEligibility": "direct-signers-v1",
+      "referralScoring": "three-level-full-fees-v1",
+      "hash": "e08ccd08f4b9ad9f8834b859ce15a012889fe19f893ce70b939ad52cec17a779",
+      "exactBytesEqual": true
+    },
+    {
+      "day": "qa5m:2026-12-01T00:00:00Z",
+      "eligibilityBasis": "collection-time-v1",
+      "scoringBasis": "lamports-v1",
+      "traderEligibility": "all-wallets-v1",
+      "referralScoring": null,
+      "hash": "bdf8b659c5291597d2940f229941090c445f2a34223da708d82abd5384323b95",
+      "exactBytesEqual": true
+    },
+    {
+      "day": "qa5m:2026-12-01T00:00:00Z",
+      "eligibilityBasis": "collection-time-v1",
+      "scoringBasis": "lamports-v1",
+      "traderEligibility": "all-wallets-v1",
+      "referralScoring": "three-level-full-fees-v1",
+      "hash": "0843eea650ac218542c7c8b598d276ee5d5f799d89148225860800edd7cd57dc",
+      "exactBytesEqual": true
+    },
+    {
+      "day": "qa5m:2026-12-01T00:00:00Z",
+      "eligibilityBasis": "collection-time-v1",
+      "scoringBasis": "lamports-v1",
+      "traderEligibility": "direct-signers-v1",
+      "referralScoring": null,
+      "hash": "d7545547deb99cd5de410c096c9f514f0233ab9ebae683c6e4421208db79aa10",
+      "exactBytesEqual": true
+    },
+    {
+      "day": "qa5m:2026-12-01T00:00:00Z",
+      "eligibilityBasis": "collection-time-v1",
+      "scoringBasis": "lamports-v1",
+      "traderEligibility": "direct-signers-v1",
+      "referralScoring": "three-level-full-fees-v1",
+      "hash": "02cf6b150874b8e7c5e19cdad55c1935804b0f368252bbaa4fffac6cc8b9a619",
+      "exactBytesEqual": true
+    },
+    {
+      "day": "qa5m:2026-12-01T00:00:00Z",
+      "eligibilityBasis": "collection-time-v1",
+      "scoringBasis": "common-usd-v2",
+      "traderEligibility": "all-wallets-v1",
+      "referralScoring": null,
+      "hash": "d7774da95187b6c14a61dc03c66ba35f8522a22bc2f2416e2c9688bfa4b2d818",
+      "exactBytesEqual": true
+    },
+    {
+      "day": "qa5m:2026-12-01T00:00:00Z",
+      "eligibilityBasis": "collection-time-v1",
+      "scoringBasis": "common-usd-v2",
+      "traderEligibility": "all-wallets-v1",
+      "referralScoring": "three-level-full-fees-v1",
+      "hash": "dced5827bc09233681b320c5c79e1d75c92d9d03074d22c4bd9c5fd04483c44f",
+      "exactBytesEqual": true
+    },
+    {
+      "day": "qa5m:2026-12-01T00:00:00Z",
+      "eligibilityBasis": "collection-time-v1",
+      "scoringBasis": "common-usd-v2",
+      "traderEligibility": "direct-signers-v1",
+      "referralScoring": null,
+      "hash": "2a87837128dfdc00031600ed36775f2d724afa441f38c73ee1ce580d59a402d3",
+      "exactBytesEqual": true
+    },
+    {
+      "day": "qa5m:2026-12-01T00:00:00Z",
+      "eligibilityBasis": "collection-time-v1",
+      "scoringBasis": "common-usd-v2",
+      "traderEligibility": "direct-signers-v1",
+      "referralScoring": "three-level-full-fees-v1",
+      "hash": "f08a4b590aef16d8d9d2bc6ad1609cd4bbdddc2794ab76dcb29134b26a6fca8f",
+      "exactBytesEqual": true
+    },
+    {
+      "day": "qa5m:2026-12-01T00:00:00Z",
+      "eligibilityBasis": "settlement-time-v1",
+      "scoringBasis": "lamports-v1",
+      "traderEligibility": "all-wallets-v1",
+      "referralScoring": null,
+      "hash": "010356a4d93d804c9e4ef343f9a90a5f5437c7db113b74d00c36f501c7e6c46b",
+      "exactBytesEqual": true
+    },
+    {
+      "day": "qa5m:2026-12-01T00:00:00Z",
+      "eligibilityBasis": "settlement-time-v1",
+      "scoringBasis": "lamports-v1",
+      "traderEligibility": "all-wallets-v1",
+      "referralScoring": "three-level-full-fees-v1",
+      "hash": "fa357f9c4999adc5f53bb4930bacc51397ce814c7c9e8126f0ef65f3d9f76075",
+      "exactBytesEqual": true
+    },
+    {
+      "day": "qa5m:2026-12-01T00:00:00Z",
+      "eligibilityBasis": "settlement-time-v1",
+      "scoringBasis": "lamports-v1",
+      "traderEligibility": "direct-signers-v1",
+      "referralScoring": null,
+      "hash": "17ff344f06cc77825c869513a83f2bac2c79b25854c3f5d170059eef2fbf0ba4",
+      "exactBytesEqual": true
+    },
+    {
+      "day": "qa5m:2026-12-01T00:00:00Z",
+      "eligibilityBasis": "settlement-time-v1",
+      "scoringBasis": "lamports-v1",
+      "traderEligibility": "direct-signers-v1",
+      "referralScoring": "three-level-full-fees-v1",
+      "hash": "f21ecbec485002a95923848eebd5e3b0e0fb8756eb097a6fe5cfae0f7198cb9b",
+      "exactBytesEqual": true
+    },
+    {
+      "day": "qa5m:2026-12-01T00:00:00Z",
+      "eligibilityBasis": "settlement-time-v1",
+      "scoringBasis": "common-usd-v2",
+      "traderEligibility": "all-wallets-v1",
+      "referralScoring": null,
+      "hash": "be4c397d168bdee101992d53a2db52bdf4b59e6aab0056a5e62159861c43ff1c",
+      "exactBytesEqual": true
+    },
+    {
+      "day": "qa5m:2026-12-01T00:00:00Z",
+      "eligibilityBasis": "settlement-time-v1",
+      "scoringBasis": "common-usd-v2",
+      "traderEligibility": "all-wallets-v1",
+      "referralScoring": "three-level-full-fees-v1",
+      "hash": "5c66ef2691a3c95ff523562e73415e5f28f324aaa06b0ece683207484eb7b20c",
+      "exactBytesEqual": true
+    },
+    {
+      "day": "qa5m:2026-12-01T00:00:00Z",
+      "eligibilityBasis": "settlement-time-v1",
+      "scoringBasis": "common-usd-v2",
+      "traderEligibility": "direct-signers-v1",
+      "referralScoring": null,
+      "hash": "5515524a35791edcc1dcdb2af72f170c282707fa4c9950e355431ff45889d61c",
+      "exactBytesEqual": true
+    },
+    {
+      "day": "qa5m:2026-12-01T00:00:00Z",
+      "eligibilityBasis": "settlement-time-v1",
+      "scoringBasis": "common-usd-v2",
+      "traderEligibility": "direct-signers-v1",
+      "referralScoring": "three-level-full-fees-v1",
+      "hash": "76949cf588128370d3af7905481d3f1ac200576cf62f82195b9748e16299c551",
+      "exactBytesEqual": true
+    }
+  ]
+}

@@ -1,0 +1,1072 @@
+{
+  "at": "2026-12-11T15:53:38.354Z",
+  "scope": "Public GET-only metadata verification; no new financial acceptance",
+  "metadataFixVerified": true,
+  "active": {
+    "scoringBasis": "common-usd-v2",
+    "referralScoring": "three-level-full-fees-v1",
+    "policy": {
+      "version": 1,
+      "periodSeconds": 86400,
+      "timezone": "UTC",
+      "categories": [
+        "creators",
+        "referrals",
+        "traders"
+      ],
+      "categoryWeights": [
+        1,
+        1,
+        1
+      ],
+      "rankPercents": [
+        50,
+        30,
+        20
+      ],
+      "metrics": {
+        "creators": "settled-creator-fee-usd-micros",
+        "referrals": "three-level-full-fees-usd-micros",
+        "traders": "finalized-trading-volume-usd-micros"
+      },
+      "tieBreak": "wallet-address-ascending",
+      "traderEligibility": "direct-signers-v1",
+      "unfilledRank": "retain-in-community-vault",
+      "scoringBasis": "common-usd-v2",
+      "eligibilityBasis": "settlement-time-v1",
+      "referralScoring": "three-level-full-fees-v1"
+    }
+  },
+  "snapshots": [
+    {
+      "day": "2026-12-10",
+      "hash": "f6e9b8195d65ce9bc7ee25465764f7f5b062a05ad8aa928e4feda54bcde27ef6",
+      "policy": {
+        "version": 1,
+        "periodSeconds": 86400,
+        "timezone": "UTC",
+        "categories": [
+          "creators",
+          "referrals",
+          "traders"
+        ],
+        "categoryWeights": [
+          1,
+          1,
+          1
+        ],
+        "rankPercents": [
+          50,
+          30,
+          20
+        ],
+        "metrics": {
+          "creators": "settled-creator-fee-usd-micros",
+          "referrals": "three-level-full-fees-usd-micros",
+          "traders": "finalized-trading-volume-usd-micros"
+        },
+        "tieBreak": "wallet-address-ascending",
+        "traderEligibility": "direct-signers-v1",
+        "unfilledRank": "retain-in-community-vault",
+        "scoringBasis": "common-usd-v2",
+        "eligibilityBasis": "settlement-time-v1",
+        "referralScoring": "three-level-full-fees-v1"
+      }
+    },
+    {
+      "day": "2026-12-09",
+      "hash": "09a4eb1fbe9f4b0dff0590ea0a18ca7a79b27cb58b771ca27c88be742e0ab699",
+      "policy": {
+        "version": 1,
+        "periodSeconds": 86400,
+        "timezone": "UTC",
+        "categories": [
+          "creators",
+          "referrals",
+          "traders"
+        ],
+        "categoryWeights": [
+          1,
+          1,
+          1
+        ],
+        "rankPercents": [
+          50,
+          30,
+          20
+        ],
+        "metrics": {
+          "creators": "settled-creator-fee-usd-micros",
+          "referrals": "three-level-full-fees-usd-micros",
+          "traders": "finalized-trading-volume-usd-micros"
+        },
+        "tieBreak": "wallet-address-ascending",
+        "traderEligibility": "direct-signers-v1",
+        "unfilledRank": "retain-in-community-vault",
+        "scoringBasis": "common-usd-v2",
+        "eligibilityBasis": "settlement-time-v1",
+        "referralScoring": "three-level-full-fees-v1"
+      }
+    },
+    {
+      "day": "qa5m:2026-12-08T07:45:00Z@6671269308fc",
+      "hash": "c2605925e785b261acf88fb4a9821b919e0f2cef7eaf34a2f9d4a92c49c7f6b1",
+      "policy": {
+        "version": 1,
+        "periodSeconds": 300,
+        "timezone": "UTC",
+        "categories": [
+          "creators",
+          "referrals",
+          "traders"
+        ],
+        "categoryWeights": [
+          1,
+          1,
+          1
+        ],
+        "rankPercents": [
+          50,
+          30,
+          20
+        ],
+        "metrics": {
+          "creators": "settled-creator-fee-usd-micros",
+          "referrals": "three-level-full-fees-usd-micros",
+          "traders": "finalized-trading-volume-usd-micros"
+        },
+        "tieBreak": "wallet-address-ascending",
+        "traderEligibility": "direct-signers-v1",
+        "unfilledRank": "retain-in-community-vault",
+        "scoringBasis": "common-usd-v2",
+        "eligibilityBasis": "settlement-time-v1",
+        "referralScoring": "three-level-full-fees-v1",
+        "qa": true
+      }
+    },
+    {
+      "day": "2026-12-08",
+      "hash": "53aafb78c77f57945e89c7dcb45192a516d125484a76837e87e5dd2f0db5d673",
+      "policy": {
+        "version": 1,
+        "periodSeconds": 86400,
+        "timezone": "UTC",
+        "categories": [
+          "creators",
+          "referrals",
+          "traders"
+        ],
+        "categoryWeights": [
+          1,
+          1,
+          1
+        ],
+        "rankPercents": [
+          50,
+          30,
+          20
+        ],
+        "metrics": {
+          "creators": "settled-creator-fee-usd-micros",
+          "referrals": "three-level-full-fees-usd-micros",
+          "traders": "finalized-trading-volume-usd-micros"
+        },
+        "tieBreak": "wallet-address-ascending",
+        "traderEligibility": "direct-signers-v1",
+        "unfilledRank": "retain-in-community-vault",
+        "scoringBasis": "common-usd-v2",
+        "eligibilityBasis": "settlement-time-v1",
+        "referralScoring": "three-level-full-fees-v1"
+      }
+    },
+    {
+      "day": "2026-12-07",
+      "hash": "e92225eacc8ab27cf4e626a789afb328f4d51924293ffed38345e0c792ae0d93",
+      "policy": {
+        "version": 1,
+        "periodSeconds": 86400,
+        "timezone": "UTC",
+        "categories": [
+          "creators",
+          "referrals",
+          "traders"
+        ],
+        "categoryWeights": [
+          1,
+          1,
+          1
+        ],
+        "rankPercents": [
+          50,
+          30,
+          20
+        ],
+        "metrics": {
+          "creators": "settled-creator-fee-usd-micros",
+          "referrals": "direct-referred-settled-fee-usd-micros",
+          "traders": "finalized-trading-volume-usd-micros"
+        },
+        "tieBreak": "wallet-address-ascending",
+        "traderEligibility": "direct-signers-v1",
+        "unfilledRank": "retain-in-community-vault",
+        "scoringBasis": "common-usd-v2",
+        "eligibilityBasis": "settlement-time-v1"
+      }
+    },
+    {
+      "day": "2026-12-06",
+      "hash": "b6195d807a14824555686dbd4f9b6e588a864bb46cc2b04e03aa23bb41f2f3d0",
+      "policy": {
+        "version": 1,
+        "periodSeconds": 86400,
+        "timezone": "UTC",
+        "categories": [
+          "creators",
+          "referrals",
+          "traders"
+        ],
+        "categoryWeights": [
+          1,
+          1,
+          1
+        ],
+        "rankPercents": [
+          50,
+          30,
+          20
+        ],
+        "metrics": {
+          "creators": "settled-creator-fee-usd-micros",
+          "referrals": "direct-referred-settled-fee-usd-micros",
+          "traders": "finalized-trading-volume-usd-micros"
+        },
+        "tieBreak": "wallet-address-ascending",
+        "traderEligibility": "direct-signers-v1",
+        "unfilledRank": "retain-in-community-vault",
+        "scoringBasis": "common-usd-v2",
+        "eligibilityBasis": "settlement-time-v1"
+      }
+    },
+    {
+      "day": "2026-12-05",
+      "hash": "a266e9260885dd32aaecbf5c238e37937cef9b339b2ab6807a2bb2ea36d10b13",
+      "policy": {
+        "version": 1,
+        "periodSeconds": 86400,
+        "timezone": "UTC",
+        "categories": [
+          "creators",
+          "referrals",
+          "traders"
+        ],
+        "categoryWeights": [
+          1,
+          1,
+          1
+        ],
+        "rankPercents": [
+          50,
+          30,
+          20
+        ],
+        "metrics": {
+          "creators": "settled-creator-fee-usd-micros",
+          "referrals": "direct-referred-settled-fee-usd-micros",
+          "traders": "finalized-trading-volume-usd-micros"
+        },
+        "tieBreak": "wallet-address-ascending",
+        "traderEligibility": "direct-signers-v1",
+        "unfilledRank": "retain-in-community-vault",
+        "scoringBasis": "common-usd-v2",
+        "eligibilityBasis": "settlement-time-v1"
+      }
+    },
+    {
+      "day": "2026-12-04",
+      "hash": "57faca50e57fdd035f24a2c01fbfb4d54fbddae61f9cc5bc51a9eba6bde55b2e",
+      "policy": {
+        "version": 1,
+        "periodSeconds": 86400,
+        "timezone": "UTC",
+        "categories": [
+          "creators",
+          "referrals",
+          "traders"
+        ],
+        "categoryWeights": [
+          1,
+          1,
+          1
+        ],
+        "rankPercents": [
+          50,
+          30,
+          20
+        ],
+        "metrics": {
+          "creators": "settled-creator-fee-usd-micros",
+          "referrals": "direct-referred-settled-fee-usd-micros",
+          "traders": "finalized-trading-volume-usd-micros"
+        },
+        "tieBreak": "wallet-address-ascending",
+        "traderEligibility": "direct-signers-v1",
+        "unfilledRank": "retain-in-community-vault",
+        "scoringBasis": "common-usd-v2",
+        "eligibilityBasis": "settlement-time-v1"
+      }
+    },
+    {
+      "day": "2026-12-03",
+      "hash": "ee4ced5b462b1fc777e0f1dd0d86a8a8f5ab9cb6fb399c7fc68271a6839e4574",
+      "policy": {
+        "version": 1,
+        "periodSeconds": 86400,
+        "timezone": "UTC",
+        "categories": [
+          "creators",
+          "referrals",
+          "traders"
+        ],
+        "categoryWeights": [
+          1,
+          1,
+          1
+        ],
+        "rankPercents": [
+          50,
+          30,
+          20
+        ],
+        "metrics": {
+          "creators": "settled-creator-fee-usd-micros",
+          "referrals": "direct-referred-settled-fee-usd-micros",
+          "traders": "finalized-trading-volume-usd-micros"
+        },
+        "tieBreak": "wallet-address-ascending",
+        "traderEligibility": "direct-signers-v1",
+        "unfilledRank": "retain-in-community-vault",
+        "scoringBasis": "common-usd-v2",
+        "eligibilityBasis": "settlement-time-v1"
+      }
+    },
+    {
+      "day": "2026-12-02",
+      "hash": "46f3c41e2ffc548a66c3a2c983216f826fcac2fc74abbc8ad0f15f8c4eb7009d",
+      "policy": {
+        "version": 1,
+        "periodSeconds": 86400,
+        "timezone": "UTC",
+        "categories": [
+          "creators",
+          "referrals",
+          "traders"
+        ],
+        "categoryWeights": [
+          1,
+          1,
+          1
+        ],
+        "rankPercents": [
+          50,
+          30,
+          20
+        ],
+        "metrics": {
+          "creators": "settled-creator-fee-usd-micros",
+          "referrals": "direct-referred-settled-fee-usd-micros",
+          "traders": "finalized-trading-volume-usd-micros"
+        },
+        "tieBreak": "wallet-address-ascending",
+        "traderEligibility": "direct-signers-v1",
+        "unfilledRank": "retain-in-community-vault",
+        "scoringBasis": "common-usd-v2",
+        "eligibilityBasis": "settlement-time-v1"
+      }
+    },
+    {
+      "day": "qa5m:2026-12-01T05:00:00Z@f80e54e5fdd6",
+      "hash": "4f8cd390d3242fd9f8c6ff046b07d9d53ee9aa18adcfa26ce4ac498371f31f23",
+      "policy": {
+        "version": 1,
+        "periodSeconds": 300,
+        "timezone": "UTC",
+        "categories": [
+          "creators",
+          "referrals",
+          "traders"
+        ],
+        "categoryWeights": [
+          1,
+          1,
+          1
+        ],
+        "rankPercents": [
+          50,
+          30,
+          20
+        ],
+        "metrics": {
+          "creators": "settled-creator-fee-lamports",
+          "referrals": "direct-referred-settled-fee-lamports",
+          "traders": "finalized-trading-volume-lamports"
+        },
+        "tieBreak": "wallet-address-ascending",
+        "traderEligibility": "direct-signers-v1",
+        "unfilledRank": "retain-in-community-vault",
+        "eligibilityBasis": "settlement-time-v1",
+        "qa": true
+      }
+    },
+    {
+      "day": "qa5m:2026-12-01T04:55:00Z@f80e54e5fdd6",
+      "hash": "3f0968a0ef75f2b32268d12b07fb58379ea41d6c91fa7b1529acefc1f87c73ee",
+      "policy": {
+        "version": 1,
+        "periodSeconds": 300,
+        "timezone": "UTC",
+        "categories": [
+          "creators",
+          "referrals",
+          "traders"
+        ],
+        "categoryWeights": [
+          1,
+          1,
+          1
+        ],
+        "rankPercents": [
+          50,
+          30,
+          20
+        ],
+        "metrics": {
+          "creators": "settled-creator-fee-lamports",
+          "referrals": "direct-referred-settled-fee-lamports",
+          "traders": "finalized-trading-volume-lamports"
+        },
+        "tieBreak": "wallet-address-ascending",
+        "traderEligibility": "direct-signers-v1",
+        "unfilledRank": "retain-in-community-vault",
+        "eligibilityBasis": "settlement-time-v1",
+        "qa": true
+      }
+    },
+    {
+      "day": "qa5m:2026-12-01T04:50:00Z@f80e54e5fdd6",
+      "hash": "349923bd454da4a3db92b7f0d84178b9e35e590095c03955ec2c114a9b2eecdc",
+      "policy": {
+        "version": 1,
+        "periodSeconds": 300,
+        "timezone": "UTC",
+        "categories": [
+          "creators",
+          "referrals",
+          "traders"
+        ],
+        "categoryWeights": [
+          1,
+          1,
+          1
+        ],
+        "rankPercents": [
+          50,
+          30,
+          20
+        ],
+        "metrics": {
+          "creators": "settled-creator-fee-lamports",
+          "referrals": "direct-referred-settled-fee-lamports",
+          "traders": "finalized-trading-volume-lamports"
+        },
+        "tieBreak": "wallet-address-ascending",
+        "traderEligibility": "direct-signers-v1",
+        "unfilledRank": "retain-in-community-vault",
+        "eligibilityBasis": "settlement-time-v1",
+        "qa": true
+      }
+    },
+    {
+      "day": "qa5m:2026-12-01T04:45:00Z@f80e54e5fdd6",
+      "hash": "6cb0310a3f34618261ef579d3b012be9db24882bcf45bdf758b9ee82a39cc0b6",
+      "policy": {
+        "version": 1,
+        "periodSeconds": 300,
+        "timezone": "UTC",
+        "categories": [
+          "creators",
+          "referrals",
+          "traders"
+        ],
+        "categoryWeights": [
+          1,
+          1,
+          1
+        ],
+        "rankPercents": [
+          50,
+          30,
+          20
+        ],
+        "metrics": {
+          "creators": "settled-creator-fee-lamports",
+          "referrals": "direct-referred-settled-fee-lamports",
+          "traders": "finalized-trading-volume-lamports"
+        },
+        "tieBreak": "wallet-address-ascending",
+        "traderEligibility": "direct-signers-v1",
+        "unfilledRank": "retain-in-community-vault",
+        "eligibilityBasis": "settlement-time-v1",
+        "qa": true
+      }
+    },
+    {
+      "day": "qa5m:2026-12-01T04:40:00Z@f80e54e5fdd6",
+      "hash": "74eac40ac2b865f6e8c01b59859a45e4713040e95a20ad59ae9a70be269792ed",
+      "policy": {
+        "version": 1,
+        "periodSeconds": 300,
+        "timezone": "UTC",
+        "categories": [
+          "creators",
+          "referrals",
+          "traders"
+        ],
+        "categoryWeights": [
+          1,
+          1,
+          1
+        ],
+        "rankPercents": [
+          50,
+          30,
+          20
+        ],
+        "metrics": {
+          "creators": "settled-creator-fee-lamports",
+          "referrals": "direct-referred-settled-fee-lamports",
+          "traders": "finalized-trading-volume-lamports"
+        },
+        "tieBreak": "wallet-address-ascending",
+        "traderEligibility": "direct-signers-v1",
+        "unfilledRank": "retain-in-community-vault",
+        "eligibilityBasis": "settlement-time-v1",
+        "qa": true
+      }
+    },
+    {
+      "day": "qa5m:2026-12-01T04:35:00Z@f80e54e5fdd6",
+      "hash": "11ee244c6799c1c116101f71be62fa03885ffff282ec9ec57e875a337819fda8",
+      "policy": {
+        "version": 1,
+        "periodSeconds": 300,
+        "timezone": "UTC",
+        "categories": [
+          "creators",
+          "referrals",
+          "traders"
+        ],
+        "categoryWeights": [
+          1,
+          1,
+          1
+        ],
+        "rankPercents": [
+          50,
+          30,
+          20
+        ],
+        "metrics": {
+          "creators": "settled-creator-fee-lamports",
+          "referrals": "direct-referred-settled-fee-lamports",
+          "traders": "finalized-trading-volume-lamports"
+        },
+        "tieBreak": "wallet-address-ascending",
+        "traderEligibility": "direct-signers-v1",
+        "unfilledRank": "retain-in-community-vault",
+        "eligibilityBasis": "settlement-time-v1",
+        "qa": true
+      }
+    },
+    {
+      "day": "qa5m:2026-12-01T04:30:00Z@f80e54e5fdd6",
+      "hash": "a1c4c28e8dbbeb12881d609859cde4951e2896f403c49ec9421fd7bf210241ae",
+      "policy": {
+        "version": 1,
+        "periodSeconds": 300,
+        "timezone": "UTC",
+        "categories": [
+          "creators",
+          "referrals",
+          "traders"
+        ],
+        "categoryWeights": [
+          1,
+          1,
+          1
+        ],
+        "rankPercents": [
+          50,
+          30,
+          20
+        ],
+        "metrics": {
+          "creators": "settled-creator-fee-lamports",
+          "referrals": "direct-referred-settled-fee-lamports",
+          "traders": "finalized-trading-volume-lamports"
+        },
+        "tieBreak": "wallet-address-ascending",
+        "traderEligibility": "direct-signers-v1",
+        "unfilledRank": "retain-in-community-vault",
+        "eligibilityBasis": "settlement-time-v1",
+        "qa": true
+      }
+    },
+    {
+      "day": "qa5m:2026-12-01T04:25:00Z@f80e54e5fdd6",
+      "hash": "90d6cc35fe65bd0ff3178b084295989f7b0ff9d28a19969fdef408e8cedb83aa",
+      "policy": {
+        "version": 1,
+        "periodSeconds": 300,
+        "timezone": "UTC",
+        "categories": [
+          "creators",
+          "referrals",
+          "traders"
+        ],
+        "categoryWeights": [
+          1,
+          1,
+          1
+        ],
+        "rankPercents": [
+          50,
+          30,
+          20
+        ],
+        "metrics": {
+          "creators": "settled-creator-fee-lamports",
+          "referrals": "direct-referred-settled-fee-lamports",
+          "traders": "finalized-trading-volume-lamports"
+        },
+        "tieBreak": "wallet-address-ascending",
+        "traderEligibility": "direct-signers-v1",
+        "unfilledRank": "retain-in-community-vault",
+        "eligibilityBasis": "settlement-time-v1",
+        "qa": true
+      }
+    },
+    {
+      "day": "qa5m:2026-12-01T04:20:00Z@f80e54e5fdd6",
+      "hash": "9b693de462b01eb6ce99bec854485bb28f648ca3367a6f43619f4be16f01711e",
+      "policy": {
+        "version": 1,
+        "periodSeconds": 300,
+        "timezone": "UTC",
+        "categories": [
+          "creators",
+          "referrals",
+          "traders"
+        ],
+        "categoryWeights": [
+          1,
+          1,
+          1
+        ],
+        "rankPercents": [
+          50,
+          30,
+          20
+        ],
+        "metrics": {
+          "creators": "settled-creator-fee-lamports",
+          "referrals": "direct-referred-settled-fee-lamports",
+          "traders": "finalized-trading-volume-lamports"
+        },
+        "tieBreak": "wallet-address-ascending",
+        "traderEligibility": "direct-signers-v1",
+        "unfilledRank": "retain-in-community-vault",
+        "eligibilityBasis": "settlement-time-v1",
+        "qa": true
+      }
+    },
+    {
+      "day": "qa5m:2026-12-01T04:15:00Z@f80e54e5fdd6",
+      "hash": "68e8ea39847328d5d19d05a91cf82bd9b7c7fa0243d1e9284b4d22fe401b4676",
+      "policy": {
+        "version": 1,
+        "periodSeconds": 300,
+        "timezone": "UTC",
+        "categories": [
+          "creators",
+          "referrals",
+          "traders"
+        ],
+        "categoryWeights": [
+          1,
+          1,
+          1
+        ],
+        "rankPercents": [
+          50,
+          30,
+          20
+        ],
+        "metrics": {
+          "creators": "settled-creator-fee-lamports",
+          "referrals": "direct-referred-settled-fee-lamports",
+          "traders": "finalized-trading-volume-lamports"
+        },
+        "tieBreak": "wallet-address-ascending",
+        "traderEligibility": "direct-signers-v1",
+        "unfilledRank": "retain-in-community-vault",
+        "eligibilityBasis": "settlement-time-v1",
+        "qa": true
+      }
+    },
+    {
+      "day": "qa5m:2026-12-01T04:10:00Z@f80e54e5fdd6",
+      "hash": "4e7ba82741d193cce659dd50392019ea03262e5fcde11026bfb691bea673fb54",
+      "policy": {
+        "version": 1,
+        "periodSeconds": 300,
+        "timezone": "UTC",
+        "categories": [
+          "creators",
+          "referrals",
+          "traders"
+        ],
+        "categoryWeights": [
+          1,
+          1,
+          1
+        ],
+        "rankPercents": [
+          50,
+          30,
+          20
+        ],
+        "metrics": {
+          "creators": "settled-creator-fee-lamports",
+          "referrals": "direct-referred-settled-fee-lamports",
+          "traders": "finalized-trading-volume-lamports"
+        },
+        "tieBreak": "wallet-address-ascending",
+        "traderEligibility": "direct-signers-v1",
+        "unfilledRank": "retain-in-community-vault",
+        "eligibilityBasis": "settlement-time-v1",
+        "qa": true
+      }
+    },
+    {
+      "day": "qa5m:2026-12-01T04:05:00Z@f80e54e5fdd6",
+      "hash": "f3969ca3d395350f317c354d998cf2bef4446a681f7e2a4db33b2fa93478e384",
+      "policy": {
+        "version": 1,
+        "periodSeconds": 300,
+        "timezone": "UTC",
+        "categories": [
+          "creators",
+          "referrals",
+          "traders"
+        ],
+        "categoryWeights": [
+          1,
+          1,
+          1
+        ],
+        "rankPercents": [
+          50,
+          30,
+          20
+        ],
+        "metrics": {
+          "creators": "settled-creator-fee-lamports",
+          "referrals": "direct-referred-settled-fee-lamports",
+          "traders": "finalized-trading-volume-lamports"
+        },
+        "tieBreak": "wallet-address-ascending",
+        "traderEligibility": "direct-signers-v1",
+        "unfilledRank": "retain-in-community-vault",
+        "eligibilityBasis": "settlement-time-v1",
+        "qa": true
+      }
+    },
+    {
+      "day": "qa5m:2026-12-01T04:00:00Z@f80e54e5fdd6",
+      "hash": "d33b0c6d19c2d0a0a9d6693a027a82db4291b862ba1a2615b3db5f5aab76dcab",
+      "policy": {
+        "version": 1,
+        "periodSeconds": 300,
+        "timezone": "UTC",
+        "categories": [
+          "creators",
+          "referrals",
+          "traders"
+        ],
+        "categoryWeights": [
+          1,
+          1,
+          1
+        ],
+        "rankPercents": [
+          50,
+          30,
+          20
+        ],
+        "metrics": {
+          "creators": "settled-creator-fee-lamports",
+          "referrals": "direct-referred-settled-fee-lamports",
+          "traders": "finalized-trading-volume-lamports"
+        },
+        "tieBreak": "wallet-address-ascending",
+        "traderEligibility": "direct-signers-v1",
+        "unfilledRank": "retain-in-community-vault",
+        "eligibilityBasis": "settlement-time-v1",
+        "qa": true
+      }
+    },
+    {
+      "day": "qa5m:2026-12-01T03:55:00Z@f80e54e5fdd6",
+      "hash": "e314958d5f9fecd6d0d47bfb72c60432e4df5d108544a53758f4bed6fd69a96d",
+      "policy": {
+        "version": 1,
+        "periodSeconds": 300,
+        "timezone": "UTC",
+        "categories": [
+          "creators",
+          "referrals",
+          "traders"
+        ],
+        "categoryWeights": [
+          1,
+          1,
+          1
+        ],
+        "rankPercents": [
+          50,
+          30,
+          20
+        ],
+        "metrics": {
+          "creators": "settled-creator-fee-lamports",
+          "referrals": "direct-referred-settled-fee-lamports",
+          "traders": "finalized-trading-volume-lamports"
+        },
+        "tieBreak": "wallet-address-ascending",
+        "traderEligibility": "direct-signers-v1",
+        "unfilledRank": "retain-in-community-vault",
+        "eligibilityBasis": "settlement-time-v1",
+        "qa": true
+      }
+    },
+    {
+      "day": "qa5m:2026-12-01T03:50:00Z@f80e54e5fdd6",
+      "hash": "54c9b29fe7d4687bd1a3d36b02c14cbc07698963ef3fd67d6cca1448fe95b3cb",
+      "policy": {
+        "version": 1,
+        "periodSeconds": 300,
+        "timezone": "UTC",
+        "categories": [
+          "creators",
+          "referrals",
+          "traders"
+        ],
+        "categoryWeights": [
+          1,
+          1,
+          1
+        ],
+        "rankPercents": [
+          50,
+          30,
+          20
+        ],
+        "metrics": {
+          "creators": "settled-creator-fee-lamports",
+          "referrals": "direct-referred-settled-fee-lamports",
+          "traders": "finalized-trading-volume-lamports"
+        },
+        "tieBreak": "wallet-address-ascending",
+        "traderEligibility": "direct-signers-v1",
+        "unfilledRank": "retain-in-community-vault",
+        "eligibilityBasis": "settlement-time-v1",
+        "qa": true
+      }
+    },
+    {
+      "day": "qa5m:2026-12-01T03:45:00Z@f80e54e5fdd6",
+      "hash": "0d90fc092c02a8fd49d43ccc03ef436fc8bf2a812740c191b4ad872d2944c377",
+      "policy": {
+        "version": 1,
+        "periodSeconds": 300,
+        "timezone": "UTC",
+        "categories": [
+          "creators",
+          "referrals",
+          "traders"
+        ],
+        "categoryWeights": [
+          1,
+          1,
+          1
+        ],
+        "rankPercents": [
+          50,
+          30,
+          20
+        ],
+        "metrics": {
+          "creators": "settled-creator-fee-lamports",
+          "referrals": "direct-referred-settled-fee-lamports",
+          "traders": "finalized-trading-volume-lamports"
+        },
+        "tieBreak": "wallet-address-ascending",
+        "traderEligibility": "direct-signers-v1",
+        "unfilledRank": "retain-in-community-vault",
+        "eligibilityBasis": "settlement-time-v1",
+        "qa": true
+      }
+    },
+    {
+      "day": "qa5m:2026-12-01T03:40:00Z@f80e54e5fdd6",
+      "hash": "31c7802c0636d8fc2736c7f61f8befc6c920917d8c7c0f89ae97a2b33bf80279",
+      "policy": {
+        "version": 1,
+        "periodSeconds": 300,
+        "timezone": "UTC",
+        "categories": [
+          "creators",
+          "referrals",
+          "traders"
+        ],
+        "categoryWeights": [
+          1,
+          1,
+          1
+        ],
+        "rankPercents": [
+          50,
+          30,
+          20
+        ],
+        "metrics": {
+          "creators": "settled-creator-fee-lamports",
+          "referrals": "direct-referred-settled-fee-lamports",
+          "traders": "finalized-trading-volume-lamports"
+        },
+        "tieBreak": "wallet-address-ascending",
+        "traderEligibility": "direct-signers-v1",
+        "unfilledRank": "retain-in-community-vault",
+        "eligibilityBasis": "settlement-time-v1",
+        "qa": true
+      }
+    },
+    {
+      "day": "qa5m:2026-12-01T03:35:00Z@f80e54e5fdd6",
+      "hash": "8f57f736c85a6d71fa9e5811f55a762a840ae74e5ee6c29454de3715357d5491",
+      "policy": {
+        "version": 1,
+        "periodSeconds": 300,
+        "timezone": "UTC",
+        "categories": [
+          "creators",
+          "referrals",
+          "traders"
+        ],
+        "categoryWeights": [
+          1,
+          1,
+          1
+        ],
+        "rankPercents": [
+          50,
+          30,
+          20
+        ],
+        "metrics": {
+          "creators": "settled-creator-fee-lamports",
+          "referrals": "direct-referred-settled-fee-lamports",
+          "traders": "finalized-trading-volume-lamports"
+        },
+        "tieBreak": "wallet-address-ascending",
+        "traderEligibility": "direct-signers-v1",
+        "unfilledRank": "retain-in-community-vault",
+        "eligibilityBasis": "settlement-time-v1",
+        "qa": true
+      }
+    },
+    {
+      "day": "qa5m:2026-12-01T03:30:00Z@f80e54e5fdd6",
+      "hash": "55ec52c66d3ddf590932204af690a50291bdd9bce25e7c9bd0e0abdfb039eb8c",
+      "policy": {
+        "version": 1,
+        "periodSeconds": 300,
+        "timezone": "UTC",
+        "categories": [
+          "creators",
+          "referrals",
+          "traders"
+        ],
+        "categoryWeights": [
+          1,
+          1,
+          1
+        ],
+        "rankPercents": [
+          50,
+          30,
+          20
+        ],
+        "metrics": {
+          "creators": "settled-creator-fee-lamports",
+          "referrals": "direct-referred-settled-fee-lamports",
+          "traders": "finalized-trading-volume-lamports"
+        },
+        "tieBreak": "wallet-address-ascending",
+        "traderEligibility": "direct-signers-v1",
+        "unfilledRank": "retain-in-community-vault",
+        "eligibilityBasis": "settlement-time-v1",
+        "qa": true
+      }
+    },
+    {
+      "day": "qa5m:2026-12-01T03:25:00Z@f80e54e5fdd6",
+      "hash": "a3bd3d65ac86fbf31edf7e3214192be19fe850732c9209fb6132cb111c64cdd4",
+      "policy": {
+        "version": 1,
+        "periodSeconds": 300,
+        "timezone": "UTC",
+        "categories": [
+          "creators",
+          "referrals",
+          "traders"
+        ],
+        "categoryWeights": [
+          1,
+          1,
+          1
+        ],
+        "rankPercents": [
+          50,
+          30,
+          20
+        ],
+        "metrics": {
+          "creators": "settled-creator-fee-lamports",
+          "referrals": "direct-referred-settled-fee-lamports",
+          "traders": "finalized-trading-volume-lamports"
+        },
+        "tieBreak": "wallet-address-ascending",
+        "traderEligibility": "direct-signers-v1",
+        "unfilledRank": "retain-in-community-vault",
+        "eligibilityBasis": "settlement-time-v1",
+        "qa": true
+      }
+    }
+  ],
+  "dashboard": {
+    "scoringBasis": "common-usd-v2",
+    "referralScoring": "three-level-full-fees-v1"
+  },
+  "transactionsInitiated": 0
+}
