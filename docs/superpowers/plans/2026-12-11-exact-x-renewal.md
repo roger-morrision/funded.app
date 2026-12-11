@@ -11,14 +11,18 @@
 **Files:** renewal module and prefunding integration; exact Devnet admission configuration; renewal fixture/regressions; security inventory; this plan and the owner authorization record.
 
 ## Implementation
-- [ ] Review the existing draft and its real outer-fee/session/store integration.
-- [ ] Reproduce any gaps with failing tests, then implement focused corrections.
-- [ ] Cover expired/fresh requests, archive preservation, replay/tampering, one-use CAS, competing requests, changes during proof, default production admission, JSONB/restart and absence-proof failures.
-- [ ] Register every renewal regression in the mandatory security inventory.
+- [x] Review the existing draft and its real outer-fee/session/store integration.
+- [x] Reproduce any gaps with failing tests, then implement focused corrections: atomically compare all selected outer-claim originals and exercise real reader forwarding in the fixture.
+- [x] Cover expired/fresh requests, archive preservation, replay/tampering, one-use CAS, competing requests, changes during proof, default production admission, JSONB/restart and absence-proof failures.
+- [x] Register every renewal regression in the mandatory security inventory.
 
 ## Verification and merge
-- [ ] Run the renewal, prefunding, transport and source/outer-fee regressions.
-- [ ] Run the complete root suite without shared Vite cache concurrency, security inventory, source checks and production build.
-- [ ] Address independent review findings, commit and merge to main; preserve unrelated local artifacts and edits.
+- [x] Run the renewal, prefunding, transport and source/outer-fee regressions.
+- [x] Run the complete root suite without shared Vite cache concurrency, security inventory, source checks and production build.
+- [x] Address independent review findings, commit and merge to main; preserve unrelated local artifacts and edits.
+
+Focused validation passed 64 claim/transport cases and the standalone real PostgreSQL concurrency/restart case (isolated Docker, network disabled, no production credentials). Independent follow-up review found the reported atomicity gap resolved and no remaining important issue. CCE index/savings commands are unavailable on this host.
+
+Final validation: 1,429/1,429 serial root cases; 18/18 mandatory renewal cases; syntax, source/CSS budgets and production build passed. Hosted CI for runtime commit `e88bc54b` passed 1,535/1,535 security cases and all 1,471 required cases, plus application/native custody/readiness and Docker-image checks. Evidence: `docs/evidence/x-approval-renewal-validation-2026-12-11.json`.
 
 **Evidence limits:** Offline fixtures establish implementation behavior; they do not establish a real approval, fee charge, funding or payout. The owner still needs to approve the renewed request after a separate deployment.

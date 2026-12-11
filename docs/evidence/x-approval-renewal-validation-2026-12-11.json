@@ -1,0 +1,26 @@
+{
+  "schema": "exact-x-approval-renewal-validation-v1",
+  "dateBangkok": "2026-12-11",
+  "runtimeRevision": "e88bc54b87878854b9d1fb68d4bfc80476c1b2fb",
+  "scope": "Implementation and offline validation; not a live approval, funding, payout or deployment",
+  "rootSuite": {"tests": 1429, "passed": 1429, "failed": 0, "skipped": 0, "concurrency": 1},
+  "focusedClaimTransportSuite": {"tests": 64, "passed": 64, "failed": 0, "skipped": 0},
+  "mandatoryRenewalInventory": {"tests": 18, "passed": 18, "required": 18, "requiredPassed": 18, "failed": 0, "skipped": 0},
+  "nativePostgres": {
+    "test": "tests/native-linux/x-wallet-approval-renewal-postgres.test.mjs",
+    "tests": 1, "passed": 1, "failed": 0,
+    "network": "none", "transport": "disposable Unix socket", "productionCredentialsMounted": false,
+    "validates": ["concurrent one-use renewal", "connection restart", "archive preservation", "fresh synthetic owner approval", "no duplicate authority signature or send"]
+  },
+  "review": {"importantFindingsResolved": true, "finding": "Atomically preserve the captured outer claim's no-blocking-original observation"},
+  "checks": {"syntaxFiles": 1941, "sourceBudget": "passed", "cssBudget": "passed", "productionBuild": "passed", "diffCheck": "passed"},
+  "hostedCI": {
+    "runtimeRevision": "e88bc54b87878854b9d1fb68d4bfc80476c1b2fb",
+    "url": "https://github.com/roger-morrision/funded.app/actions/runs/48827955339",
+    "application": "success", "dockerImage": "success",
+    "security": {"tests": 1535, "passed": 1535, "failed": 0, "skipped": 0, "required": 1471, "requiredPassed": 1471}
+  },
+  "additionalPublicContractAssertion": "Renewed unsigned requests pass projectXWalletApproval and remain awaiting-wallet-signature with fundingVerified false and no claimed whole-claim payout net",
+  "financialTransactionsInitiated": 0,
+  "qualifications": ["All chain/signature/balance operations in the tests are synthetic", "The owner must personally review and sign a fresh request after deployment", "The exact committed admission still requires fresh native eligibility checks at runtime", "CCE index/savings tooling is unavailable on this host"]
+}

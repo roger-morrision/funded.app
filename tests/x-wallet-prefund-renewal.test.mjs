@@ -3,6 +3,7 @@ import {Transaction} from '@solana/web3.js';
 import {allocationAuditHash as hash} from '../server/allocation-audit-hash.mjs';
 import {createLedgerRepository} from '../server/postgres/ledger.mjs';
 import {createXClaimOuterFeeReader} from '../server/x-wallet-claim-source.mjs';
+import {projectXWalletApproval} from '../server/x-wallet-public-response.mjs';
 import {xPrefundingContext} from '../server/x-wallet-prefund-proof.mjs';
 import {renewalFixture} from './fixtures/x-wallet-renewal.mjs';
 import {xPrefundingBankFixture} from './helpers/x-wallet-prefund-bank-fixture.mjs';
@@ -22,6 +23,9 @@ test('the actual outer fee reader accepts only the new owner signature and prese
  const f=renewalFixture(),c=f.context,renew=handler(f),reader=await createXClaimOuterFeeReader({store:f.store,mint:c.intent.mint,userId:'123',wallet:c.wallet,
   sources:c.intent.sources.map(s=>s.source),programId:c.programId,authority:c.authority,approvedHash:c.programDataSha256});
  const draft=await f.run(renew,{},reader);assert.equal(draft.status,202);assert.equal(draft.data.plannedRewardLamports,'812818');assert.equal(draft.data.outerClaimGrossRewardLamports,'812818');assert.equal(draft.data.feeSummaryScope,'captured-outer-claim');assert.equal(f.signs+f.sends,0);
+ const exposed=projectXWalletApproval(draft.data,{mint:c.intent.mint,wallet:c.wallet,authority:c.authority});
+ assert.equal(exposed.status,'awaiting-wallet-signature');assert.equal(exposed.walletApprovalId,draft.data.walletApprovalId);
+ assert.equal(exposed.transaction,draft.data.transaction);assert.equal(exposed.fundingVerified,false);assert.equal(exposed.wholeClaimNetLamports,null);
  const paid=await f.run(renew,f.approve(draft),reader);assert.equal(paid.status,200);assert.equal(f.signs,1);assert.equal(f.sends,1);
  const restarted=await f.run(handler(f),{},reader);assert.equal(restarted.status,200);assert.equal(f.latest,1);assert.equal(f.signs,1);assert.equal(f.sends,1);
  assert.equal(hash(f.getRecord(await f.store.read()).approvalRenewalArchive[0].original),f.admission.priorAttemptHash);
