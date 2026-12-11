@@ -1,0 +1,37 @@
+{
+  "helperSha256": "e340bf4d9a1848b339ed42c5930d09e9c2b7a9ac70afa5910c3b8bed0b7c19ae",
+  "network": "none",
+  "syntheticWorkerOnly": true,
+  "runs": [
+    {
+      "id": "230a3870b407c7c9d17151a8c5384975005f4daf49b1c6674f47eb15c9f2cf5a",
+      "init": true,
+      "memory": 536870912,
+      "memorySwap": 536870912,
+      "nanoCpus": 750000000,
+      "result": {
+        "init": true,
+        "expectedPid": 7,
+        "heartbeatPid": 7,
+        "healthy": true,
+        "wrongPidRejected": true
+      }
+    },
+    {
+      "id": "ec6d05c472a6123d3eb41be65790034d817b1dd476d11e06e612641ba938ab61",
+      "init": false,
+      "memory": 536870912,
+      "memorySwap": 536870912,
+      "nanoCpus": 750000000,
+      "result": {
+        "init": false,
+        "expectedPid": 1,
+        "heartbeatPid": 1,
+        "healthy": true,
+        "wrongPidRejected": true
+      }
+    }
+  ],
+  "success": true,
+  "helperUnchanged": true
+}

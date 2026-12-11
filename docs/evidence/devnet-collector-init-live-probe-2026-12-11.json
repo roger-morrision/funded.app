@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-11T16:57:12.753Z",
+  "scope": "Read-only execution of exact proposed detector against current live init-wrapped process",
+  "detectorSourceSha256": "eeee5ff136486aaffb878f8dc89821c0307b97e2afc195e1417511304a594837",
+  "build": "7d2c4e7f3c8870728cedaa091627a96d07a373e9",
+  "recordedPid": 7,
+  "detectedPid": 7,
+  "status": "in-progress",
+  "errors": 0,
+  "stageCount": 52,
+  "heartbeatAgeMs": 53,
+  "healthy": true
+}

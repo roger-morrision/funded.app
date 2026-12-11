@@ -15,3 +15,5 @@ The root renewal regressions cover the one-use flow, replay, malformed or missin
 `tests/native-linux/x-wallet-approval-renewal-postgres.test.mjs` additionally exercises real disposable PostgreSQL with durable settings and Unix-socket-only access. It verifies competing requests, connection restart, one persisted approval, preserved archived bytes and synthetic wallet-approved completion. Its explicit environment guard prevents accidental use as an ordinary or production database test.
 
 All transaction signatures and balances used by those tests are synthetic. No live prepare, signing, submission, funding or payout is established by this implementation or its tests. A separate Devnet deployment and the owner's personal approval are still required to exercise the renewed request.
+
+Deployment update: the [12 December Devnet release](devnet-exact-x-renewal-release-2026-12-12.md) is live. The owner must still review and approve the fresh request; the implementation tests above do not establish this claim's payout.

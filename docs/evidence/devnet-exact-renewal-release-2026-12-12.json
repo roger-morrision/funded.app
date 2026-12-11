@@ -1,0 +1,249 @@
+{
+  "schema": "exact-x-renewal-devnet-release-v1",
+  "dateBangkok": "2026-12-12",
+  "scope": "Deployment, public read-only acceptance and retained-original checks; no owner signing or payout acceptance",
+  "revision": "daa360685da3ed664bb54fdd160d4803973181a9",
+  "imageProof": {
+    "at": "2026-12-11T16:57:18.896524+00:00",
+    "image": "sha256:d75662bfd805ac25e2704bf3fc03b93d8ff8143484dacb16629bdcb368d469af",
+    "stagedGitBlobs": 2964,
+    "network": "none",
+    "readOnly": true,
+    "noLiveMounts": true,
+    "revision": "daa360685da3ed664bb54fdd160d4803973181a9",
+    "verifiedRuntimeFiles": 1027,
+    "admissionConfigVerified": true,
+    "moduleImportPassed": true,
+    "settings": {
+      "schemaVersion": 1,
+      "cluster": "devnet",
+      "exploreCluster": "devnet",
+      "mainnetEnabled": false,
+      "mainnetReadOnly": false,
+      "readOnlyPreview": false,
+      "devWalletEnabled": false,
+      "publicIdentity": {
+        "routerProgram": "9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf",
+        "fundedMint": "C5JFX2W3YtLDmiZeUTcYjfLqXPWmW2GZZC5fbxv7ut64",
+        "fundedPool": "EKKUWqwbZKeq4hdth8kdYuHZBtvxDCu3kZahHATbba32",
+        "tradeFeeRecipient": "CmhmRtKYExJC76R5nsPV9ovPYacoEQFEL7VhaKRZmLy2",
+        "tradeFeeBps": "100",
+        "apiBase": "/"
+      },
+      "sourceDigest": "ce05232a52469c7dee69a5022b4363d843ba21ad5ce5b10ed95c329e494dae53"
+    }
+  },
+  "activation": {
+    "at": "2026-12-11T17:03:21.934313+00:00",
+    "revision": "daa360685da3ed664bb54fdd160d4803973181a9",
+    "image": "sha256:d75662bfd805ac25e2704bf3fc03b93d8ff8143484dacb16629bdcb368d469af",
+    "previousCompose": "/opt/funded-vip-devnet/7d2c4e7f-claim-closeout-20261211-3c8870728cedaa091627a96d07a373e9/compose.json",
+    "compose": "/opt/funded-vip-devnet/daa36068-exact-x-renewal/compose.json",
+    "app": {
+      "id": "aaf7209eee8c53cf6ccce2b04e06e9fbb663189cc47d4fc95a7aeec0a5629d75",
+      "image": "sha256:d75662bfd805ac25e2704bf3fc03b93d8ff8143484dacb16629bdcb368d469af",
+      "startedAt": "2026-12-11T17:03:08.914390074Z"
+    },
+    "mainnetUnchanged": true,
+    "mainnetCount": 7,
+    "retainedInfrastructureUnchanged": true,
+    "runtimeBindingsUnchanged": true,
+    "ownerPriorOriginalRetained": true,
+    "ownerOriginalBefore": {
+      "records": 3,
+      "priorOriginalRetained": true,
+      "priorAttemptHash": "7bc5080aa7a5f21e8e2953779e5a8c774fb36444448c0e85498a34ac81cf72a2",
+      "sourceIdentityHash": "65a339943b0a0686b3683022586a61a50bdfe5813dfce9f38f2c5d6fcc56b242",
+      "renewalApplied": false,
+      "envelopeHash": "b14ee9882fdefbbdff565fe07f7ee1e276429b1f5cc190901ae75f603f71dc68"
+    },
+    "ownerOriginalAfter": {
+      "records": 3,
+      "priorOriginalRetained": true,
+      "priorAttemptHash": "7bc5080aa7a5f21e8e2953779e5a8c774fb36444448c0e85498a34ac81cf72a2",
+      "sourceIdentityHash": "65a339943b0a0686b3683022586a61a50bdfe5813dfce9f38f2c5d6fcc56b242",
+      "renewalApplied": false,
+      "envelopeHash": "b14ee9882fdefbbdff565fe07f7ee1e276429b1f5cc190901ae75f603f71dc68"
+    }
+  },
+  "services": {
+    "running": 9,
+    "configuredHealthy": 8,
+    "restarts": 0,
+    "at": "2026-12-11T17:05:56.826446+00:00"
+  },
+  "collector": {
+    "at": "2026-12-11T17:06:01.498499+00:00",
+    "id": "fa4871b415d0ff330cd627e4259da8a65a491554b268aeb8336ecb1bffb6c214",
+    "image": "sha256:d75662bfd805ac25e2704bf3fc03b93d8ff8143484dacb16629bdcb368d469af",
+    "init": true,
+    "health": "healthy",
+    "restartCount": 0,
+    "checks": [
+      {
+        "at": "2026-12-11T17:04:28.94216379Z",
+        "exitCode": 1,
+        "hasOutput": false
+      },
+      {
+        "at": "2026-12-11T17:04:34.225477683Z",
+        "exitCode": 1,
+        "hasOutput": false
+      },
+      {
+        "at": "2026-12-11T17:04:39.535758297Z",
+        "exitCode": 1,
+        "hasOutput": false
+      },
+      {
+        "at": "2026-12-11T17:05:09.898747564Z",
+        "exitCode": 1,
+        "hasOutput": false
+      },
+      {
+        "at": "2026-12-11T17:05:40.213645031Z",
+        "exitCode": 0,
+        "hasOutput": false
+      }
+    ],
+    "heartbeat": {
+      "row": {
+        "version": 1,
+        "role": "fee-collector",
+        "build": "daa360685da3ed664bb54fdd160d4803973181a9",
+        "pid": 7,
+        "cluster": "devnet",
+        "status": "in-progress",
+        "at": "2026-12-11T17:05:59.418Z",
+        "tickStartedAt": "2026-12-11T17:05:15.744Z",
+        "completedStageCount": 24,
+        "stage": "candidate",
+        "checked": 23,
+        "collected": 0,
+        "settled": 0,
+        "disbursed": 0,
+        "settlementErrors": 0,
+        "pendingSettlement": 0,
+        "lastCompletedTick": {
+          "status": "ready",
+          "at": "2026-12-11T17:05:10.127Z",
+          "checked": 62,
+          "collected": 0,
+          "settled": 0,
+          "disbursed": 0,
+          "settlementErrors": 0,
+          "pendingSettlement": 0
+        }
+      },
+      "now": 1797008761480,
+      "rowPidAlive": true,
+      "containerPid1": "docker-init",
+      "recordedPidCommand": "MainThread"
+    }
+  },
+  "public": {
+    "at": "2026-12-11T17:06:01.690Z",
+    "devnetLaunchReady": true,
+    "devnetXReadiness": {
+      "ready": true,
+      "executionReady": true,
+      "historicalExecutionVerified": true,
+      "verifiedV3Payments": 23,
+      "checkedAt": "2026-12-11T17:06:04.604Z",
+      "programCheckedAt": "2026-12-11T17:05:23.403Z",
+      "reasons": []
+    },
+    "settlementCheck": {
+      "readOnly": true,
+      "records": [
+        {
+          "at": "2026-12-11T17:07:09.797Z",
+          "build": "daa360685da3ed664bb54fdd160d4803973181a9",
+          "settlementEvidence": {
+            "verified": true,
+            "scope": "all-recorded-v3-collections",
+            "recorded": 53,
+            "checked": 53,
+            "status": "verified",
+            "checkedAt": "2026-12-11T17:06:13.082Z",
+            "expiresAt": "2026-12-11T17:07:13.082Z",
+            "cached": true
+          }
+        }
+      ]
+    },
+    "mainnetBuild": "e1ec36795c76f34208b06dfc78ac86a4ffc529d7",
+    "mainnetActivationAuthorized": false
+  },
+  "mainnetPhysicalIdentitiesUnchanged": true,
+  "mainnetPhysicalIdentities": {
+    "richpad-mainnet-app-1": {
+      "id": "9db00c51ff7b860aedb9343c04339839123a02d1070b4932d0e2e629773871ef",
+      "image": "sha256:1520d72e23c279d6af1816b2ab572bbb2fe7ee21222c81e431e01575df7687bf",
+      "startedAt": "2026-12-06T16:17:04.597919509Z"
+    },
+    "richpad-mainnet-db-1": {
+      "id": "9dfad8bcec5a4e445b3a211f87192647c546049d6b2660e1d1221eb1aa6a13dd",
+      "image": "sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73",
+      "startedAt": "2026-11-17T01:57:03.572435585Z"
+    },
+    "richpad-mainnet-https-1": {
+      "id": "d151cc014f7aa185e74b27eb3aa5f092c4aeadcdf10ca832481a74cb3ae15d6e",
+      "image": "sha256:78bd35025c7ba85961dd149ae670315129954e77abe2383ac47c89106b35ade9",
+      "startedAt": "2026-11-17T01:57:03.576988713Z"
+    },
+    "richpad-mainnet-rpc-cache-1": {
+      "id": "472896c8c9b1f47732ee77e62fa40a6ce97435403986434dc2409d49830325a4",
+      "image": "sha256:21090af93f8324db2f0f0f4f38a7c60369d47d917e000c3423d89d2ae2883537",
+      "startedAt": "2026-11-17T01:57:03.553150867Z"
+    },
+    "richpad-mainnet-rpc-gateway-1": {
+      "id": "4f8c81a889dc7266491f8543aaf2bc350b1edab03a90a76e7acc81765a8695af",
+      "image": "sha256:1520d72e23c279d6af1816b2ab572bbb2fe7ee21222c81e431e01575df7687bf",
+      "startedAt": "2026-12-06T16:16:58.791076152Z"
+    },
+    "richpad-program-mainnet-prep-cache-1": {
+      "id": "6baaddbe5626613a01df0b46f6f11de1a99ed80539101ecc7128766048fca0b8",
+      "image": "sha256:21090af93f8324db2f0f0f4f38a7c60369d47d917e000c3423d89d2ae2883537",
+      "startedAt": "2026-11-24T01:12:23.660390628Z"
+    },
+    "richpad-program-mainnet-prep-db-1": {
+      "id": "b28448a4f77b13d1650c13883ed0fa8ade2077beba23d8f1f3f06c8c2bd7b1c4",
+      "image": "sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73",
+      "startedAt": "2026-11-24T01:12:23.664280417Z"
+    }
+  },
+  "ownerRetainedOriginal": {
+    "records": 3,
+    "priorOriginalRetained": true,
+    "priorAttemptHash": "7bc5080aa7a5f21e8e2953779e5a8c774fb36444448c0e85498a34ac81cf72a2",
+    "sourceIdentityHash": "65a339943b0a0686b3683022586a61a50bdfe5813dfce9f38f2c5d6fcc56b242",
+    "renewalApplied": false,
+    "envelopeHash": "b14ee9882fdefbbdff565fe07f7ee1e276429b1f5cc190901ae75f603f71dc68"
+  },
+  "smoke": {
+    "baseURL": "https://funded.vip",
+    "scope": "Home, Rewards, Daily bonuses on desktop and mobile",
+    "stats": {
+      "startTime": "2026-12-11T17:04:19.322Z",
+      "duration": 33586.6,
+      "expected": 6,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "errors": []
+  },
+  "ownerActionPending": "Fresh fee review and personal Phantom approval for the same exact Bk claim; native funding/payout receipt and wallet fee/net accounting remain unverified",
+  "cleanup": {
+    "openPullRequests": 0,
+    "obsoleteRenewalLocalBranchAbsent": true,
+    "obsoleteRenewalRemoteBranchAbsent": true,
+    "worktrees": [
+      "worktree C:/Data/funded.app",
+      "HEAD daa360685da3ed664bb54fdd160d4803973181a9",
+      "branch refs/heads/main",
+      ""
+    ]
+  }
+}

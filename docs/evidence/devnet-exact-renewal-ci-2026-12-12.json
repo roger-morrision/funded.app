@@ -1,0 +1,17 @@
+{
+  "runtimeRevision": "daa360685da3ed664bb54fdd160d4803973181a9",
+  "url": "https://github.com/roger-morrision/funded.app/actions/runs/48830453426",
+  "application": "success",
+  "dockerImage": "success",
+  "scope": "local-only security regressions; not chain or deployment acceptance",
+  "counts": {
+    "tests": 1540,
+    "passed": 1540,
+    "failed": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "required": 1476,
+  "requiredPassed": 1476,
+  "success": true
+}
