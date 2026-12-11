@@ -19,6 +19,7 @@ import { payDailyBonusLeaves } from './daily-bonus-payments.mjs';
 import {createLiveBonusReader,createLiveUsdBonusReader} from './daily-bonus-live.mjs';
 import { plannedRewardPayoutAt } from '../protocol-guard.js';
 import {THREE_LEVEL_REFERRAL_SCORING,assertReferralScoring} from './daily-bonus-referrals.mjs';
+import {dailyBonusPolicy} from './daily-bonus-policy.mjs';
 
 export function createDailyBonusService({ store, rewardStore, connection, programId, authority,
   expectedProgramDataSha256, cluster, payoutEnabled = false, readEvidence, readUsdEvidence,
@@ -232,7 +233,8 @@ export function createDailyBonusService({ store, rewardStore, connection, progra
       &&app.launches?.[row.mint]?.feeDistribution?.fixedFunded?.communityRewards?.dailyBonus?.version===1
       &&app.v3Settlements?.[row.signature]?.status!=='finalized')
       .map(row=>({mint:row.mint,collectionSignature:row.signature,status:'not-eligible',reason:'Awaiting a matching finalized settlement; no bonus window assigned.'}));
-    return { cluster, policy:DAILY_BONUS_POLICY, eligibilityBasis, scoringBasis, schedule:publicBonusSchedule(schedule), payoutEnabled,
+    return { cluster, policy:structuredClone(dailyBonusPolicy({eligibilityBasis,scoringBasis,referralScoring,qa:schedule.periodSeconds===300})),
+      eligibilityBasis, scoringBasis, referralScoring, schedule:publicBonusSchedule(schedule), payoutEnabled,
       pendingSettlementSources,
       indexing:Object.values(state.dailyBonusProgress || {}).sort((a,b) => a.day.localeCompare(b.day)), nextCutoffAt:
       new Date((currentBonusStart(now(),schedule) + schedule.periodSeconds) * 1000).toISOString(),
@@ -241,7 +243,7 @@ export function createDailyBonusService({ store, rewardStore, connection, progra
           ineligibleMints:snapshot.evidence.coverage.filter(row=>row.eligible===false)
             .map(row=>({mint:row.mint,reason:row.reason})),
           eligibilityBasis:snapshot.eligibilityBasis||'collection-time-v1',reconciliation:snapshot.reconciliation||null,
-          traderEligibility:snapshot.policy.traderEligibility||'all-wallets-v1',
+          policy:structuredClone(snapshot.policy??null),traderEligibility:snapshot.policy?.traderEligibility||'all-wallets-v1',
           cutoffAt:new Date(snapshot.end * 1000).toISOString(), hash:snapshot.hash, status:state, reason,
           rankings:snapshot.rankings, allocatedLamports:String(snapshot.sources.reduce((sum, row) => sum + BigInt(row.amountLamports), 0n)),
           retainedLamports:String(snapshot.sources.reduce((sum, row) => sum + BigInt(row.retainedLamports), 0n)),

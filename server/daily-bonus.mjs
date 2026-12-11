@@ -7,6 +7,7 @@ import { bonusUsdMicros } from './daily-bonus-helius-price.mjs';
 import { bonusQuoteAsset } from './daily-bonus-usd-score.mjs';
 import { bonusWindow as dailyBonusWindow } from './daily-bonus-schedule.mjs';
 import {assertReferralScoring,bonusReferralUpline} from './daily-bonus-referrals.mjs';
+import {dailyBonusPolicy} from './daily-bonus-policy.mjs';
 export { bonusWindow as dailyBonusWindow, latestBonusDay } from './daily-bonus-schedule.mjs';
 
 export const bonusHash = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
@@ -124,16 +125,8 @@ export function buildDailyBonusSnapshot({ day, cluster='devnet', programId, coll
   if (excluded.some(id=>!fees.some(row=>row.signature === id))) throw new Error('Excluded bonus source is outside the verified window.');
   const sources = fees.filter(row => !excluded.includes(row.signature) && row.dailyBonusVersion === 1 && amount(row.communityLamports) > 0n)
     .map(row => allocateDailyBonusSource(row,rankings));
-  const basePolicy={...DAILY_BONUS_POLICY};
-  // Snapshots predating this rule must reproduce their original policy and hash.
-  if(traderEligibility==='all-wallets-v1')delete basePolicy.traderEligibility;
-  let policy=commonUsd?{...basePolicy,scoringBasis,metrics:{creators:'settled-creator-fee-usd-micros',
-    referrals:'direct-referred-settled-fee-usd-micros',traders:'finalized-trading-volume-usd-micros'},
-    ...(settlementTime?{eligibilityBasis}:{})}:settlementTime?{...basePolicy,eligibilityBasis,metrics:{...basePolicy.metrics,
-    creators:'settled-creator-fee-lamports',referrals:'direct-referred-settled-fee-lamports'}}:basePolicy;
-  if(referralScoring)policy={...policy,referralScoring,metrics:{...policy.metrics,
-    referrals:commonUsd?'three-level-full-fees-usd-micros':'three-level-full-fees-lamports'}};
-  const snapshot = { version:1, ...window, ...bonusSnapshotIdentity(cluster,programId,window), ...(settlementTime?{eligibilityBasis}:{}), policy:window.qa ? { ...policy, periodSeconds:300, qa:true } : policy, rankings, sources,
+  const policy=dailyBonusPolicy({eligibilityBasis,scoringBasis,traderEligibility,referralScoring,qa:window.qa});
+  const snapshot = { version:1, ...window, ...bonusSnapshotIdentity(cluster,programId,window), ...(settlementTime?{eligibilityBasis}:{}), policy, rankings, sources,
     evidence:{ collections:fees, trades:events, coverage:[...coverage].sort((a, b) => compareText(a.mint, b.mint)),
       ...(referralScoring?{referralTradesVersion:1,referralTrades:referralEvents,
         referralTradeCoverage:[...referralTradeCoverage].sort((a,b)=>compareText(a.mint,b.mint))}:{}),
