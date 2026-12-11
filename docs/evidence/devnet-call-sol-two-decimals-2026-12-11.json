@@ -1,0 +1,108 @@
+{
+  "schema": "call-purchase-sol-two-decimals-devnet-v1",
+  "at": "2026-12-11T16:11:27.419Z",
+  "revision": "0c9754736b2df0df39f4fe6b3d06468c8856240d",
+  "rounding": "upward to exactly two decimal places",
+  "storedLamportsUnchanged": true,
+  "examples": {
+    "0.1 SOL": "0.10 SOL",
+    "1.234 SOL": "1.24 SOL"
+  },
+  "staging": {
+    "at": "2026-12-11T16:09:05.430850+00:00",
+    "revision": "0c9754736b2df0df39f4fe6b3d06468c8856240d",
+    "baseRevision": "a8e3fb33bc33653cb886969ea1a7a6bf70f8a3f4",
+    "composeTip": "/opt/funded-vip-devnet/a8e3fb33-acceptance-verification/compose.json",
+    "source": "/opt/funded-vip-devnet/src-0c9754736b2df0df39f4fe6b3d06468c8856240d",
+    "gitBlobsVerified": 2937,
+    "sourceBytes": 132112722,
+    "deltaFiles": 2,
+    "deletedFiles": 0,
+    "noServiceMutation": true
+  },
+  "imageProof": {
+    "purchaseCallCopyPresent": true,
+    "quickBuyProgressCopyPresent": true,
+    "runtimeGitBlobsVerified": 1045,
+    "retiredBackendFilesAbsent": 13,
+    "frontendAssets": 159,
+    "newClaimPreparationCopyPresent": true,
+    "buildSettings": {
+      "cluster": "devnet",
+      "exploreCluster": "devnet",
+      "mainnetEnabled": false
+    },
+    "inspection": {
+      "network": "none",
+      "readOnly": true,
+      "memoryBytes": 268435456,
+      "cpu": 0.5,
+      "credentialsMounted": false
+    }
+  },
+  "publicChecks": {
+    "at": "2026-12-11T16:11:01.082Z",
+    "revision": "0c9754736b2df0df39f4fe6b3d06468c8856240d",
+    "checks": {
+      "/api/health": {
+        "httpStatus": 200,
+        "ok": true
+      },
+      "/api/status": {
+        "httpStatus": 200,
+        "build": "0c9754736b2df0df39f4fe6b3d06468c8856240d",
+        "cluster": "devnet",
+        "status": "operational"
+      },
+      "/api/v3-launch-config": {
+        "httpStatus": 200,
+        "ready": true,
+        "cluster": "devnet",
+        "diagnostics": {
+          "reasons": []
+        }
+      },
+      "/build-settings.json": {
+        "httpStatus": 200,
+        "cluster": "devnet",
+        "mainnetEnabled": false,
+        "sourceDigest": "c4744f0e6ad9f56ff949ea011380959d002eca22141795d19199dee2e71ea730"
+      },
+      "/api/callouts": {
+        "httpStatus": 200,
+        "calls": 16,
+        "hasPurchaseField": true
+      }
+    }
+  },
+  "browser": {
+    "at": "2026-12-11T16:11:20.535Z",
+    "results": [
+      {
+        "page": "Calls",
+        "width": 390,
+        "loaded": true,
+        "hasBoughtAndEntryLabels": true,
+        "overflow": false
+      },
+      {
+        "page": "Calls",
+        "width": 1280,
+        "loaded": true,
+        "hasBoughtAndEntryLabels": true,
+        "overflow": false
+      },
+      {
+        "page": "Token chat",
+        "mint": "5v5bNJGaz42owpeFoDMTWmbEfyHPM4NfsiyatGWxZi56",
+        "loaded": true,
+        "hasBoughtAndEntryLabels": true
+      }
+    ],
+    "pageErrors": [],
+    "financialTransactions": 0
+  },
+  "mainnetUnchanged": true,
+  "retainedInfrastructureUnchanged": true,
+  "financialTransactionsSubmitted": 0
+}

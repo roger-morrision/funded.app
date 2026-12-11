@@ -1,0 +1,202 @@
+{
+  "schema": "devnet-purchase-call-deployment-v1",
+  "at": "2026-12-11T15:56:15.449Z",
+  "revision": "a8e3fb33bc33653cb886969ea1a7a6bf70f8a3f4",
+  "origin": "https://funded.vip",
+  "compose": "/opt/funded-vip-devnet/a8e3fb33-acceptance-verification/compose.json",
+  "imageId": "sha256:2477f0ee209418b61ecba3b1b0ffb586cf96e7f671b869e512a4b1c703b1ad50",
+  "initialRelease": "d9d62ef3e6e20c821092815edc4605fa0bef1d66",
+  "correction": "PostgreSQL purchaseCalls initialization was added by concurrent Devnet verification; final active release includes that correction.",
+  "sourceVerification": {
+    "revision": "a8e3fb33bc33653cb886969ea1a7a6bf70f8a3f4",
+    "gitBlobsVerified": 2937,
+    "sourceMatchesCommit": true
+  },
+  "runtimeVerification": {
+    "purchaseCallCopyPresent": true,
+    "quickBuyProgressCopyPresent": true,
+    "runtimeGitBlobsVerified": 1045,
+    "retiredBackendFilesAbsent": 13,
+    "frontendAssets": 159,
+    "newClaimPreparationCopyPresent": true,
+    "buildSettings": {
+      "cluster": "devnet",
+      "exploreCluster": "devnet",
+      "mainnetEnabled": false
+    },
+    "inspection": {
+      "mode": "read-only-live-filesystem-hashes",
+      "credentialsPrinted": false
+    }
+  },
+  "publicChecks": {
+    "at": "2026-12-11T15:55:43.030Z",
+    "revision": "a8e3fb33bc33653cb886969ea1a7a6bf70f8a3f4",
+    "checks": {
+      "/api/health": {
+        "httpStatus": 200,
+        "ok": true
+      },
+      "/api/status": {
+        "httpStatus": 200,
+        "build": "a8e3fb33bc33653cb886969ea1a7a6bf70f8a3f4",
+        "cluster": "devnet",
+        "status": "operational"
+      },
+      "/api/v3-launch-config": {
+        "httpStatus": 200,
+        "ready": true,
+        "cluster": "devnet",
+        "diagnostics": {
+          "reasons": []
+        }
+      },
+      "/build-settings.json": {
+        "httpStatus": 200,
+        "cluster": "devnet",
+        "mainnetEnabled": false,
+        "sourceDigest": "8f75da8ed4e55cbb78f30c9c144fc66f7367ddc81ea771e65ae3fdcdbbb27e29"
+      },
+      "/api/callouts": {
+        "httpStatus": 200,
+        "calls": 14,
+        "hasPurchaseField": true
+      }
+    }
+  },
+  "browser": {
+    "at": "2026-12-11T15:53:54.733Z",
+    "results": [
+      {
+        "page": "Calls",
+        "width": 390,
+        "loaded": true,
+        "hasBoughtAndEntryLabels": true,
+        "overflow": false
+      },
+      {
+        "page": "Calls",
+        "width": 1280,
+        "loaded": true,
+        "hasBoughtAndEntryLabels": true,
+        "overflow": false
+      },
+      {
+        "page": "Token chat",
+        "mint": "5v5bNJGaz42owpeFoDMTWmbEfyHPM4NfsiyatGWxZi56",
+        "loaded": true,
+        "hasBoughtAndEntryLabels": true
+      }
+    ],
+    "pageErrors": [],
+    "financialTransactions": 0
+  },
+  "mainnetUnchanged": true,
+  "retainedInfrastructureUnchanged": true,
+  "services": {
+    "funded-vip-devnet-app-1": {
+      "id": "4c32b0cb97354cc32043ad41910356fc3063716a8c7c2632d0ee4d82903bb4ae",
+      "imageId": "sha256:2477f0ee209418b61ecba3b1b0ffb586cf96e7f671b869e512a4b1c703b1ad50",
+      "imageReference": "sha256:2477f0ee209418b61ecba3b1b0ffb586cf96e7f671b869e512a4b1c703b1ad50",
+      "startedAt": "2026-12-11T15:52:11.50768146Z",
+      "revision": "a8e3fb33bc33653cb886969ea1a7a6bf70f8a3f4",
+      "compose": "/opt/funded-vip-devnet/a8e3fb33-acceptance-verification/compose.json",
+      "state": "running",
+      "health": "healthy",
+      "restarts": 0
+    },
+    "funded-vip-devnet-fee-collector-1": {
+      "id": "9454e3c8e481b143e168e34cdd289a77a93b81c17546a2dc097206c128e58a42",
+      "imageId": "sha256:2477f0ee209418b61ecba3b1b0ffb586cf96e7f671b869e512a4b1c703b1ad50",
+      "imageReference": "sha256:2477f0ee209418b61ecba3b1b0ffb586cf96e7f671b869e512a4b1c703b1ad50",
+      "startedAt": "2026-12-11T15:52:11.5089084Z",
+      "revision": "a8e3fb33bc33653cb886969ea1a7a6bf70f8a3f4",
+      "compose": "/opt/funded-vip-devnet/a8e3fb33-acceptance-verification/compose.json",
+      "state": "running",
+      "health": "unhealthy",
+      "restarts": 0
+    },
+    "funded-vip-devnet-buyback-worker-1": {
+      "id": "9aca3de965ceb52dc48191dd2c0a1090df6dcfba19fa536176509ed659b9faa6",
+      "imageId": "sha256:2477f0ee209418b61ecba3b1b0ffb586cf96e7f671b869e512a4b1c703b1ad50",
+      "imageReference": "sha256:2477f0ee209418b61ecba3b1b0ffb586cf96e7f671b869e512a4b1c703b1ad50",
+      "startedAt": "2026-12-11T15:52:11.508237785Z",
+      "revision": "a8e3fb33bc33653cb886969ea1a7a6bf70f8a3f4",
+      "compose": "/opt/funded-vip-devnet/a8e3fb33-acceptance-verification/compose.json",
+      "state": "running",
+      "health": "healthy",
+      "restarts": 0
+    },
+    "funded-vip-devnet-agency-buyback-worker-1": {
+      "id": "cd20c4f95a4c50c6cd0f6d3dbb72e2b463f22490a3d7b77f55869ff4a2c996a1",
+      "imageId": "sha256:2477f0ee209418b61ecba3b1b0ffb586cf96e7f671b869e512a4b1c703b1ad50",
+      "imageReference": "sha256:2477f0ee209418b61ecba3b1b0ffb586cf96e7f671b869e512a4b1c703b1ad50",
+      "startedAt": "2026-12-11T15:52:11.512039949Z",
+      "revision": "a8e3fb33bc33653cb886969ea1a7a6bf70f8a3f4",
+      "compose": "/opt/funded-vip-devnet/a8e3fb33-acceptance-verification/compose.json",
+      "state": "running",
+      "health": "healthy",
+      "restarts": 0
+    },
+    "funded-vip-devnet-db-1": {
+      "id": "391b73a8a54089765eef52706caf9a4708e4c1e6031933a8e5ccfae085c1c162",
+      "imageId": "sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73",
+      "imageReference": "sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73",
+      "startedAt": "2026-12-01T04:50:20.467856187Z",
+      "revision": null,
+      "compose": "/opt/funded-vip-devnet/20261201/compose.json",
+      "state": "running",
+      "health": "healthy",
+      "restarts": 0
+    },
+    "funded-vip-devnet-rpc-gateway-1": {
+      "id": "c0b34d2e8ca101da80757c12effae978e9bd89aeb03955a9c9719de431bb4ab3",
+      "imageId": "sha256:f3abe62cded895c0739e272cced39c2eeb9a7fe69fe7a9bb8cbeb031d6879a0a",
+      "imageReference": "sha256:f3abe62cded895c0739e272cced39c2eeb9a7fe69fe7a9bb8cbeb031d6879a0a",
+      "startedAt": "2026-12-09T08:03:53.26834341Z",
+      "revision": "ec76db5cf2c6a72b6638f6a502b28d900398c347",
+      "compose": "/opt/funded-vip-devnet/ec76db5c-remaining-release/compose.json",
+      "state": "running",
+      "health": "healthy",
+      "restarts": 0
+    },
+    "funded-vip-devnet-rpc-cache-1": {
+      "id": "9bb316163d2233d067c05600667ec00d41d85620cfc63a18b8b9973ed9c44685",
+      "imageId": "sha256:5af80107c1eeecb484a2269b80a26d12bfa6521787da4663bd9f19f60a163483",
+      "imageReference": "redis:8-alpine",
+      "startedAt": "2026-12-04T23:57:44.666359346Z",
+      "revision": null,
+      "compose": "/opt/funded-vip-devnet/gw-ec3fa6b0/compose.json",
+      "state": "running",
+      "health": "healthy",
+      "restarts": 0
+    },
+    "funded-vip-devnet-price-signer-1": {
+      "id": "36afd0cf5cfd90744670e2a4f9525a72bce9e6d8c8fa0941029a9e8a5ff8bb17",
+      "imageId": "sha256:f24cab2a1364225b4c1d7368625589619763bf6caec19a9c86af8e6efb965b5c",
+      "imageReference": "sha256:f24cab2a1364225b4c1d7368625589619763bf6caec19a9c86af8e6efb965b5c",
+      "startedAt": "2026-12-11T03:19:22.537973755Z",
+      "revision": "ec3fa6b09bc27d5ce882ba6185a931a81306e3b9",
+      "compose": "/opt/funded-vip-devnet/ec76db5c-remaining-release/compose.json",
+      "state": "running",
+      "health": "healthy",
+      "restarts": 0
+    },
+    "funded-vip-devnet-tunnel-1": {
+      "id": "5afc0ee1fd2a67074fd75e03ab5e6f6a6d48c9c989839287a23717ffa0191c09",
+      "imageId": "sha256:55c7e3e8d89d5e8d20b75a82f3602cbf98e06db406e73e282073cfdc5a9a3af6",
+      "imageReference": "sha256:55c7e3e8d89d5e8d20b75a82f3602cbf98e06db406e73e282073cfdc5a9a3af6",
+      "startedAt": "2026-12-11T15:52:22.659595431Z",
+      "revision": null,
+      "compose": "/opt/funded-vip-devnet/a8e3fb33-acceptance-verification/compose.json",
+      "state": "running",
+      "health": null,
+      "restarts": 0
+    }
+  },
+  "financialTestTransactionsSubmitted": 0,
+  "qualifications": [
+    "Existing calls without purchase receipts remain unavailable; no historical purchase amount was invented.",
+    "New purchase posting still requires owner testing; no wallet connection, buy or call post was initiated."
+  ]
+}
