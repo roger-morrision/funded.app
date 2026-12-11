@@ -1,6 +1,8 @@
 # Devnet wallet, token-data and X-claim fixes — 11 December 2026
 
-Release **`ddcc8df9f6d0fa1273ddf1304ffcb72174d53992`** is deployed on Devnet in image **`sha256:1ecb9958bd91b6488003e5c94f7dd91de2488e9b8df505c22b83e0ba4a118e5a`**, from `/opt/funded-vip-devnet/ddcc8df9-wallet-token-x-fixes/compose.json`. It addresses three reproduced frontend defects reported during the owner's walkthrough. Mainnet remains untouched.
+**Superseded application identity:** the subsequent [`ddb123b7` Phantom post-approval follow-up](devnet-phantom-post-approval-followup-2026-12-11.md) is deployed. It retains the fixes below and adds validated cross-realm SIWS bytes, exact attempt cleanup and visible connection errors. Physical owner acceptance remains pending.
+
+Release **`ddcc8df9f6d0fa1273ddf1304ffcb72174d53992`** was deployed on Devnet in image **`sha256:1ecb9958bd91b6488003e5c94f7dd91de2488e9b8df505c22b83e0ba4a118e5a`**, from `/opt/funded-vip-devnet/ddcc8df9-wallet-token-x-fixes/compose.json`. It addresses three reproduced frontend defects reported during the owner's walkthrough. Mainnet remains untouched.
 
 - **Phantom sign-in:** focus reconciliation and a late automatic wallet restoration could invalidate an explicit combined sign-in. Passive discovery, reconciliation and connect events now defer while any explicit provider is pending. Cancellation, manual disconnect and account changes retain their invalidation behavior.
 - **Token data:** the token page discarded a successful independent confirmed-market response when a reserve/mint snapshot failed. Devnet now consumes that history. Unknown decimals, token quantities, prices, supply and holdings remain unavailable; pool history is labeled from observed pool trades, and late previous-token responses cannot repaint a new token.
