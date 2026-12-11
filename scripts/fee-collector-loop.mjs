@@ -13,14 +13,19 @@ export function feeCollectionIntervalMs(env=process.env){
 // Each collection creates one settlement; the X reward is funded when the X user claims. A per-mint window
 // batches fees so a busy token yields one reward per window, not one per burst.
 export async function collectFeeCandidates({candidates,pausedMints,lifecycle,request,minimumLamports,onError,
-  minIntervalMs=0,lastCollectedAt=new Map(),now=()=>Date.now(),wait=ms=>new Promise(resolve=>setTimeout(resolve,ms))}){
-  let collected=0,errors=0;
+  minIntervalMs=0,lastCollectedAt=new Map(),now=()=>Date.now(),wait=ms=>new Promise(resolve=>setTimeout(resolve,ms)),onProgress}){
+  let collected=0,errors=0,checked=0;
   for(const candidate of candidates){
     lifecycle.assertRunning();
+    candidateWork:{
     if(pausedMints.has(candidate.mint)||candidate.collectionStatus
-      &&!['complete','nothing-to-collect','no-fees','retryable-before-submission'].includes(candidate.collectionStatus))continue;
-    if(minIntervalMs>0&&now()-(lastCollectedAt.get(candidate.mint)??-Infinity)<minIntervalMs)continue;
-    let stage='fee-read';
+      &&!['complete','nothing-to-collect','no-fees','retryable-before-submission'].includes(candidate.collectionStatus))break candidateWork;
+    if(minIntervalMs>0&&now()-(lastCollectedAt.get(candidate.mint)??-Infinity)<minIntervalMs)break candidateWork;
+    const failed=async(error,stage)=>{
+      if(error instanceof WorkerStoppingError)throw error;
+      errors++;await onError({mint:candidate.mint,stage,error});
+      lifecycle.assertRunning();
+    };
     try{
       const path=`/api/tokens/${encodeURIComponent(candidate.mint)}/fee-activity?view=balance`;
       let activity;
@@ -33,19 +38,23 @@ export async function collectFeeCandidates({candidates,pausedMints,lifecycle,req
         await wait(500);lifecycle.assertRunning();activity=await request(path);
       }
       const pump=activity.overview?.pump;
-      if(activity.overview?.available!==true||pump?.status!=='confirmed'||!/^\d+$/.test(String(pump.accruedLamports)))continue;
-      if(BigInt(pump.accruedLamports)<minimumLamports(candidate.mint))continue;
-      lifecycle.assertRunning();stage='collection';
+      if(activity.overview?.available!==true||pump?.status!=='confirmed'||!/^\d+$/.test(String(pump.accruedLamports)))break candidateWork;
+      if(BigInt(pump.accruedLamports)<minimumLamports(candidate.mint))break candidateWork;
+    }catch(error){await failed(error,'fee-read');break candidateWork;}
+    // A retried read and a collection have separate bounded awaits. Publish the
+    // real read completion outside either financial error handler.
+    if(onProgress){lifecycle.assertRunning();await onProgress({stage:'fee-read',checked,collected,errors});}
+    lifecycle.assertRunning();
+    try{
       // Never retry a submission within this scan. The API records uncertain
       // outcomes, and subsequent candidate snapshots exclude those mints.
       const result=await request('/api/keeper/collect',{mint:candidate.mint});
       if(result.scope==='per-mint-v3'&&result.status==='collected'&&result.onchainVerified===true&&result.signature){collected++;lastCollectedAt.set(candidate.mint,now());}
-    }catch(error){
-      if(error instanceof WorkerStoppingError)throw error;
-      errors++;await onError({mint:candidate.mint,stage,error});
-      // Preserve an admitted request's failure before shutdown ends the scan.
-      lifecycle.assertRunning();
+    }catch(error){await failed(error,'collection');}
     }
+    // Persistence is outside the financial error handler: never retry or classify
+    // an already admitted financial request because operational progress failed.
+    if(onProgress){lifecycle.assertRunning();await onProgress({stage:'candidate',checked:++checked,collected,errors});}
   }
   return {collected,errors};
 }
