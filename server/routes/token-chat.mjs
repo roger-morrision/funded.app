@@ -20,6 +20,13 @@ async function retriedLookup(read,ms,failed=value=>value==null){
   const first=await optionalLookup(read(),ms);
   return failed(first)?(await optionalLookup(read(),ms))??first:first;
 }
+async function persistMessageCall(store,message){
+  const callout=message?.callout;if(!callout||!store.updateCallouts)return;
+  await store.updateCallouts(list=>{if(!list.some(row=>row.id===message.id))list.push({
+    id:message.id,mint:message.mint,author:message.author,text:message.text,createdAt:message.createdAt,
+    marketCapSol:callout.marketCapSol,peakMarketCapSol:callout.marketCapSol,holdingPercent:callout.holdingPercent,
+    ...(callout.purchase?{purchase:callout.purchase}:{})});});
+}
 
 function tokenChatPublicMessage(message) {
   return {
@@ -30,7 +37,7 @@ function tokenChatPublicMessage(message) {
     author: message.author,
     text: message.text,
     createdAt: message.createdAt,
-    ...(message.callout ? { callout: { marketCapSol: message.callout.marketCapSol, holdingPercent: message.callout.holdingPercent ?? null } } : {}),
+    ...(message.callout ? { callout: { marketCapSol: message.callout.marketCapSol, holdingPercent: message.callout.holdingPercent ?? null, purchase: message.callout.purchase ?? null } } : {}),
   };
 }
 function validTokenChatEnvelope(input) {
@@ -53,7 +60,7 @@ function verifyTokenChatSignature(statement, signatureValue, publicKey) {
 export function createTokenChatRoutes({
   body, walletKey, store, clientKey, tokenChatSessions, referralSession, requireAuthorized,
   respond, readMarketCaps = null, readHolderShare = null, readCalloutFeed = null, readTradeMetrics = null,
-  optionalLookupTimeoutMs = 4000,
+  optionalLookupTimeoutMs = 4000, readPurchase = null,
 }) {
 
   const json = (...args) => { respond(...args); return true; };
@@ -68,8 +75,9 @@ export function createTokenChatRoutes({
       const metrics = readTradeMetrics ? await readTradeMetrics(rows).catch(()=>({})) : {};
       const messages = rows.map(row => {
         const message = tokenChatPublicMessage(row), call = byId.get(row.id);
-        if (message.callout) message.callout = {...message.callout, purchasedSol:metrics[row.id]?.purchasedSol??null, pnlSol:metrics[row.id]?.pnlSol??null,
+        if (message.callout) message.callout = {...message.callout,
           tradeMetrics:metrics[row.id]||null,
+          currentMarketCapSol:call?.currentMarketCapSol??null,
           marketChangePercent:Number.isFinite(call?.multiple) ? (call.multiple - 1) * 100 : null};
         return message;
       });
@@ -159,40 +167,51 @@ export function createTokenChatRoutes({
         const text = validateInput(() => validateTokenChatText(input.text));
         if (sessionAddress ? sessionAddress !== author : !verifyTokenChatSignature(tokenChatPostStatement({ mint, author, text, ...envelope }), input.signature, new PublicKey(author))) return json(res, 401, { error: 'Wallet verification is invalid for this account.' });
         const requestId=typeof input.requestId==='string'&&/^[a-f0-9-]{36}$/i.test(input.requestId)?input.requestId:null;
-        const retry=(await store.readCoinChat(mint,100)).find(row=>row.author===author&&row.status==='visible'
-          &&row.text===text&&Date.now()-Date.parse(row.createdAt)<10*60_000);
-        if(retry)return json(res,200,{message:tokenChatPublicMessage(retry),calloutStatus:retry.callout?'recorded':'not-recorded',alreadyPosted:true});
+        const purchaseSignature=input.purchaseSignature == null ? null : String(input.purchaseSignature);
+        if(purchaseSignature && !/^[1-9A-HJ-NP-Za-km-z]{64,88}$/.test(purchaseSignature))return json(res,400,{error:'A valid purchase signature is required.'});
+        const purchaseId=purchaseSignature?`chat_${createHash('sha256').update(`${mint}:${author}:buy:${purchaseSignature}`).digest('hex').slice(0,24)}`:null;
+        const existing=await store.readCoinChat(mint,100);
+        const retry=existing.find(row=>row.author===author&&row.status==='visible'&&(purchaseSignature
+          ? row.callout?.purchase?.signature===purchaseSignature
+          : !row.callout?.purchase && row.text===text&&Date.now()-Date.parse(row.createdAt)<10*60_000));
+        if(retry){await persistMessageCall(store,retry);return json(res,200,{message:tokenChatPublicMessage(retry),calloutStatus:retry.callout?'recorded':'not-recorded',alreadyPosted:true});}
+        if(purchaseId&&await store.readPurchaseCall?.(purchaseId))return json(res,409,{error:'This purchase already has a call.'});
         const minute = Math.floor(Date.now() / 60_000) * 60_000;
         if (!await store.chargeRpcRate(`chat-wallet:${author}`, 1, 5, minute)) return json(res, 429, { error: 'Posting limit reached. Wait a minute before posting again.' });
+        const purchase=purchaseSignature&&readPurchase?await optionalLookup(readPurchase({signature:purchaseSignature,author,mint}),optionalLookupTimeoutMs):null;
+        if(purchaseSignature&&!purchase)return json(res,503,{error:'The finalized purchase receipt is unavailable. Please retry to attach this buy.'});
         let callout = null, calloutStatus = 'holdings-unavailable';
         // Authenticated posts become calls only from a current server-read holding.
         // Unknown/zero holdings, unavailable quotes and call limits still allow chat.
         const holding = readHolderShare ? await retriedLookup(()=>readHolderShare(author, mint),optionalLookupTimeoutMs) : null;
         if(Number.isFinite(holding)&&holding===0)calloutStatus='not-holder';
         if (Number.isFinite(holding) && holding > 0 && readMarketCaps && store.updateCallouts) {
-          const checked = await retriedLookup(()=>recordCallout({ store, readMarketCaps, readHolderShare: async () => holding, mint, author }),optionalLookupTimeoutMs,row=>!row||(row.error&&row.status===503))
+          const checked = purchase ? {cap:{marketCapSol:purchase.marketCapSol,observedAt:new Date(purchase.blockTime*1000).toISOString()},holdingPercent:holding}
+            : await retriedLookup(()=>recordCallout({ store, readMarketCaps, readHolderShare: async () => holding, mint, author, verifiedPurchase:!!purchase }),optionalLookupTimeoutMs,row=>!row||(row.error&&row.status===503))
             || {error:true,status:503};
           calloutStatus=checked.error?(checked.status===429?'repeat-call':'market-unavailable'):'rate-limited';
           if (!checked.error && await store.chargeRpcRate(`callout-wallet:${author}`, 1, 10, Math.floor(Date.now() / 3_600_000) * 3_600_000)) {
-            callout = { marketCapSol: checked.cap.marketCapSol, holdingPercent: checked.holdingPercent, observedAt: checked.cap.observedAt };
+            callout = { marketCapSol: checked.cap.marketCapSol, holdingPercent: checked.holdingPercent, observedAt: checked.cap.observedAt, ...(purchase?{purchase}:{}) };
             calloutStatus='recorded';
           }
         }
-        const messageId = sessionAddress ? requestId?`chat_${createHash('sha256').update(`${mint}:${author}:${requestId}`).digest('hex').slice(0,24)}`:`chat_${randomBytes(12).toString('hex')}` : `chat_${createHash('sha256').update(String(input.signature)).digest('hex').slice(0, 24)}`;
+        if(purchase&&!callout)return json(res,503,{error:'The purchase call could not be recorded right now. Please retry.'});
+        const messageId = purchase ? purchaseId
+          : sessionAddress ? requestId?`chat_${createHash('sha256').update(`${mint}:${author}:${requestId}`).digest('hex').slice(0,24)}`:`chat_${randomBytes(12).toString('hex')}` : `chat_${createHash('sha256').update(String(input.signature)).digest('hex').slice(0, 24)}`;
         const createdAt = new Date().toISOString();
         const outcome = await store.updateCoinChat(mint, messages => {
           const prior=messages.find(message=>message.id===messageId);
           if(prior)return prior.text===text&&prior.status==='visible'?{status:200,message:tokenChatPublicMessage(prior)}:{status:409,error:'This request ID was already used for another message.'};
           const recentByAuthor = [...messages].reverse().find(message => message.author === author);
           if (recentByAuthor && Date.now() - Date.parse(recentByAuthor.createdAt) < 10_000) return { status: 429, error: 'Wait a few seconds before posting again.' };
-          const duplicate = messages.some(message => message.author === author && message.text === text && Date.now() - Date.parse(message.createdAt) < 10 * 60_000);
+          const duplicate = !purchase && messages.some(message => message.author === author && !message.callout?.purchase && message.text === text && Date.now() - Date.parse(message.createdAt) < 10 * 60_000);
           if (duplicate) return { status: 409, error: 'This message was already posted recently.' };
           const message = { id: messageId, mint, author, text, createdAt, status: 'visible', reports: {}, ...(callout ? { callout } : {}), ...(sessionAddress ? { auth: 'wallet-session' } : { signature: String(input.signature) }) };
           messages.push(message);
           return { status: 201, message: tokenChatPublicMessage(message) };
-        });
+        },{purchaseId});
         feedCache=null;
-        if (callout && outcome.status===201) await store.updateCallouts(list => { if(!list.some(row=>row.id===messageId))list.push({ id: messageId, mint, author, text, createdAt, marketCapSol: callout.marketCapSol, peakMarketCapSol: callout.marketCapSol, holdingPercent: callout.holdingPercent }); });
+        if (outcome.message) await persistMessageCall(store,outcome.message);
         return json(res, outcome.status, outcome.error ? { error: outcome.error } : { message: outcome.message, calloutStatus });
       }
       const messageId = String(input.messageId || '').trim();

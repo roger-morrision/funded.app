@@ -53,9 +53,9 @@ export function createCoinCommunityController(appState) {
     return capUsd && solUsd > 0 ? capUsd / solUsd : null;
   }
   function callRow(item){
-    if (!item.callout || !(item.callout.marketCapSol > 0)) return '';
+    if (!item.callout || (!(item.callout.marketCapSol > 0)&&!item.callout.purchase)) return '';
     const solUsd = appState.coinSolUsdPrice || appState.coinTradeEstimate?.solUsd || solUsdPrice();
-    const figures = callFigures({ calledCapSol:item.callout.marketCapSol, currentCapSol:currentCoinCapSol(item.mint, solUsd), holdingPercent:item.callout.holdingPercent, solUsd });
+    const figures = callFigures({ calledCapSol:item.callout.marketCapSol, currentCapSol:currentCoinCapSol(item.mint, solUsd), holdingPercent:item.callout.holdingPercent, solUsd, purchase:item.callout.purchase });
     const badge = multipleBadge(figures.multiple), trend = !Number.isFinite(figures.multiple) ? 'flat' : figures.multiple >= 1.05 ? 'up' : figures.multiple <= 0.95 ? 'down' : 'flat';
     const symbol = appState.coinTradeEstimate?.mint === item.mint ? appState.coinTradeEstimate.symbol : '';
     return `<div class="callout-foot chat-call-foot"><span class="chat-call-tag">📣 Call${badge ? ` <b class="callout-x" data-trend="${trend}">${badge}</b>` : ''}</span>${callPillMarkup({ mint:item.mint, symbol, figures })}</div>`;
