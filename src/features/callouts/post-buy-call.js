@@ -3,12 +3,10 @@ import { tokenIdentityMarkup, requestTokenIdentities } from '../shared/token-ide
 // After a verified buy, offer to "call" the coin: a token chat post from a
 // holder is recorded as a call at the current market cap (Coin calls board).
 // Posting still runs through the normal chat flow and the user's own submit.
-const OPT_OUT = 'funded.postBuyCall.off';
 const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[char]));
-const optedOut = () => { try { return globalThis.localStorage?.getItem(OPT_OUT) === '1'; } catch { return false; } };
 
 export function showPostBuyCall({ mint, symbol, app, document = globalThis.document }) {
-  if (!document?.body || !/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(mint || '') || optedOut()) return null;
+  if (!document?.body || !/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(mint || '')) return null;
   document.getElementById('post-buy-call')?.remove();
   requestTokenIdentities([mint]);
   const ticker = String(symbol || '').replace(/^\$/, '').slice(0, 20);
@@ -21,16 +19,14 @@ export function showPostBuyCall({ mint, symbol, app, document = globalThis.docum
     <p class="post-buy-call-copy">Post why you bought it. As a holder, your post is recorded as a call at today's market cap, and the Coin calls board tracks how it performs.</p>
     <label class="post-buy-call-field"><span>Your call</span>
       <textarea maxlength="280" rows="3" placeholder="What makes this coin worth watching?">${ticker ? `Just bought $${escapeHtml(ticker)}. ` : 'Just bought this coin. '}</textarea></label>
-    <label class="post-buy-call-optout"><input type="checkbox"> Don't ask after every buy</label>
     <div class="post-buy-call-actions">
       <button type="button" class="post-buy-call-skip">Not now</button>
       <button type="button" class="post-buy-call-go primary-button">Call now</button>
     </div>
   </form>`;
   document.body.append(dialog);
-  const text = dialog.querySelector('textarea'), optOut = dialog.querySelector('.post-buy-call-optout input');
+  const text = dialog.querySelector('textarea');
   const close = () => {
-    if (optOut.checked) { try { globalThis.localStorage?.setItem(OPT_OUT, '1'); } catch { /* preference only */ } }
     dialog.close(); dialog.remove();
   };
   dialog.querySelector('.post-buy-call-skip').addEventListener('click', close);

@@ -9,7 +9,8 @@
         "the X controller reports a browser timeout as pending without claiming failure or payment",
         "a verified X payout stays paid when refreshing the Rewards list fails",
         "the X controller keeps retained originals and stopped wallet approvals pending without retrying",
-        "X preparation asks for wallet approval only when the prepared transaction reaches the wallet"
+        "X preparation asks for wallet approval only when the prepared transaction reaches the wallet",
+        "a bound unusable X approval shows a retained-original block through actual HTTP and wallet wrapper without another approval"
       ]
     },
     {
@@ -2164,7 +2165,12 @@
         "actual PostgreSQL entity projection and reordered JSONB preserve unknown originals in the existing financial bucket",
         "another persisted context holding the same setup target blocks authority signing before any transport",
         "a combined X funding original has one fee proof set and distinct exact member amounts through restart",
-        "changed X owner after awaited readiness cannot reach authority cosigning or transport"
+        "changed X owner after awaited readiness cannot reach authority cosigning or transport",
+        "fresh Devnet lifetime evidence classifies an unchanged wallet-only X funding approval without signing or journal changes",
+        "unknown network finality or malformed wallet-only X approvals remain pending without unusable classification",
+        "an X authority signing marker remains original-only and never uses the wallet-only expiry diagnostic",
+        "a confirmed-valid wallet-refreshed X approval is not unusable merely because its hash is not finalized",
+        "a still-usable retained wallet-only X approval continues its existing signing path without replacement"
       ]
     },
     {
@@ -2193,7 +2199,8 @@
         "public X pending projection preserves the bounded original and fee contract while dropping all nested/internal/provider fields",
         "public X pending projection rejects identity conflicts and wrong fee/hash/boolean/signature schemas without coerced values",
         "public X approval projection retains the exact real producer unsigned message and explicit cost fields only",
-        "public X approval projection rejects supplied identity, signed-original bytes and malformed nested fee/rent schemas before wallet presentation"
+        "public X approval projection rejects supplied identity, signed-original bytes and malformed nested fee/rent schemas before wallet presentation",
+        "public X unusable wallet approval exposes only its finite bound diagnostic without raw originals"
       ]
     },
     {
@@ -2493,6 +2500,62 @@
         "approved wallet verification failure shows its actual error in the global toast",
         "manual disconnect still cancels a pending combined wallet approval",
         "cancelled explicit approval releases passive wallet reconciliation"
+      ]
+    },
+    {
+      "path": "tests/x-claim-api-pending.test.mjs",
+      "requiredTests": [
+        "pending metadata cannot escape another route, mismatched mint or malformed original-only response",
+        "claim-all retains an HTTP original-only outcome as pending before wallet approval",
+        "HTTP X diagnostics retain only the exact unusable wallet approval fields and public identity",
+        "actual API and wallet wrapper classify an unusable approval only for the requested mint and receiving wallet",
+        "claim-all counts proved unusable originals separately from unknown pending without retrying or changing fee totals",
+        "a blocked original retains earlier verified receiving-wallet fees after the prior explicit phase without another approval",
+        "unusable original fee coverage requires its captured outer claim scope",
+        "a blocked coin with unknown costs prevents a full net total across otherwise verified payouts",
+        "unbound read-only X diagnostics keep unknown originals pending without mutating or copying private fields",
+        "X original-only HTTP 409 stays pending before any wallet approval",
+        "X original-only HTTP 503 stays pending before any wallet approval"
+      ]
+    },
+    {
+      "path": "tests/launch-reminder-dismissal.test.mjs",
+      "requiredTests": [
+        "ignoring a launch reminder preserves the exact original journal and pending developer-buy receipt",
+        "ignored launch reminders are scoped to their wallet cluster draft and receipt revision",
+        "corrupt unavailable and unretained reminder preferences leave the launch reminder visible"
+      ]
+    },
+    {
+      "path": "tests/post-buy-call.browser.test.mjs",
+      "requiredTests": [
+        "confirmed-buy call prompt ignores legacy opt-out and reopens after each dismissal without posting automatically"
+      ]
+    },
+    {
+      "path": "tests/post-buy-prompt-indexing.test.mjs",
+      "requiredTests": [
+        "finalized buy prompts once while indexing stays pending and eventual indexing does not reprompt",
+        "navigation changes during verification suppress the delayed popup",
+        "wallet changes while evidence is pending suppress the popup",
+        "a buy whose history is already indexed still offers exactly one call",
+        "failed buy never opens a purchase prompt",
+        "unfinalized buy never opens a purchase prompt",
+        "wrong-wallet buy never opens a purchase prompt",
+        "wrong-mint buy never opens a purchase prompt",
+        "no-increase buy never opens a purchase prompt",
+        "disconnected buy never opens a purchase prompt"
+      ]
+    },
+    {
+      "path": "tests/launch-registration-page.browser.test.mjs",
+      "requiredTests": [
+        "launch registration recovery stays on Launch and survives refresh in Portfolio at 1280px",
+        "launch registration recovery stays on Launch and survives refresh in Portfolio at 390px",
+        "ignoring a launch draft hides its reminder across reload while preserving uncertain original receipts at 1280px",
+        "ignoring a launch draft hides its reminder across reload while preserving uncertain original receipts at 390px",
+        "an unsaved ignore preference leaves the draft reminder visible with its original receipts",
+        "an unregistered launch cannot open a launch success dialog"
       ]
     }
   ]

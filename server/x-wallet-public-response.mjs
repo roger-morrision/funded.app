@@ -16,7 +16,7 @@ function fees(data,out){
  if(scope!==undefined){assert(['captured-outer-claim','current-phase-context'].includes(scope));out.feeSummaryScope=scope;}
  if(scopeHash!==undefined){assert(scopeHash===null||hash(scopeHash));out.outerClaimFeeScopeHash=scopeHash;}
  if(gross!==undefined){assert(gross===null||decimal(gross,true));out.outerClaimGrossRewardLamports=gross;}
- if(blocked!==undefined){assert(blocked===null||blocked==='finalized-failed');out.blockingOriginalStatus=blocked;}
+ if(blocked!==undefined){assert(blocked===null||['finalized-failed','wallet-approval-unusable'].includes(blocked));out.blockingOriginalStatus=blocked;}
  if(scope==='captured-outer-claim')assert(hash(scopeHash));if(scope==='current-phase-context')assert(scopeHash===undefined||scopeHash===null);
  if(out.feeSummaryUnavailable===true)assert(out.knownUserNetworkFeesLamports===undefined);
  return out;
@@ -28,7 +28,8 @@ export function projectXWalletPending(input,binding){
  const original=own(data,'originalOnly');assert(original===undefined||original===true);out.originalOnly=true;
  for(const name of['retryable','walletSignatureRetained','authoritySigningStarted']){const v=own(data,name);if(v!==undefined){assert(typeof v==='boolean');out[name]=v;}}
  out.retryable??=true;fees(data,out);
- out.error=out.blockingOriginalStatus==='finalized-failed'?'The retained X original finalized with an on-chain failure. Its fee and receipt remain recorded; no replacement is authorized.':'This exact X claim needs its wallet approval or original receipt verification. Check the same claim before retrying.';
+ if(out.blockingOriginalStatus==='wallet-approval-unusable')assert(out.retryable===false&&out.walletSignatureRetained===true&&out.authoritySigningStarted===false);
+ out.error=out.blockingOriginalStatus==='wallet-approval-unusable'?'The saved wallet approval is not currently valid for submission. It remains retained for review; no replacement is authorized.':out.blockingOriginalStatus==='finalized-failed'?'The retained X original finalized with an on-chain failure. Its fee and receipt remain recorded; no replacement is authorized.':'This exact X claim needs its wallet approval or original receipt verification. Check the same claim before retrying.';
  assert(Buffer.byteLength(JSON.stringify(out))<=4096);return out;
 }
 export function projectXWalletApproval(input,binding){
@@ -42,7 +43,7 @@ export function projectXWalletApproval(input,binding){
  for(const name of['quotedNetworkFeeLamports','maximumNetworkFeeLamports','maximumPriorityFeeLamports','maximumWalletDebitLamports','authorityAccountRentLamports']){const v=read(name);assert(decimal(v));out[name]=v;}
  assert(BigInt(out.quotedNetworkFeeLamports)>=10000n&&BigInt(out.quotedNetworkFeeLamports)<=BigInt(out.maximumNetworkFeeLamports)&&BigInt(out.maximumNetworkFeeLamports)<=10000n+BigInt(X_WALLET_MAX_PRIORITY)&&BigInt(out.maximumPriorityFeeLamports)<=BigInt(X_WALLET_MAX_PRIORITY)&&out.maximumWalletDebitLamports===out.maximumNetworkFeeLamports);
  const items=read('authorityAccountRentItems');assert(Array.isArray(items)&&items.length>0&&items.length<=16);out.authorityAccountRentItems=items.map(item=>{record(item);const size=own(item,'size'),lamports=own(item,'lamports');assert(Number.isSafeInteger(size)&&size>0&&size<=10000&&Number.isSafeInteger(lamports)&&lamports>0);return{size,lamports};});assert(String(out.authorityAccountRentItems.reduce((n,i)=>n+BigInt(i.lamports),0n))===out.authorityAccountRentLamports);
- fees(data,out);const gross=out.outerClaimGrossRewardLamports??out.grossRewardLamports??out.plannedRewardLamports,known=out.knownUserNetworkFeesLamports;
+ fees(data,out);assert(out.blockingOriginalStatus!=='wallet-approval-unusable');const gross=out.outerClaimGrossRewardLamports??out.grossRewardLamports??out.plannedRewardLamports,known=out.knownUserNetworkFeesLamports;
  out.wholeClaimNetLamports=null;out.remainingPhaseFeeCoverage='unmeasured-until-required-phases-finish';if(known!==undefined){const complete=out.userFeeCoverage==='complete-retained-originals';out.estimatedNetAfterQuotedPhaseLamports=complete?String(BigInt(gross)-BigInt(known)-BigInt(out.quotedNetworkFeeLamports)):null;out.netAfterMaximumPhaseFeeLamports=complete?String(BigInt(gross)-BigInt(known)-BigInt(out.maximumNetworkFeeLamports)):null;out.quotedCostMeetsOrExceedsGross=BigInt(known)+BigInt(out.quotedNetworkFeeLamports)>=BigInt(gross);out.maximumCostMeetsOrExceedsGross=BigInt(known)+BigInt(out.maximumNetworkFeeLamports)>=BigInt(gross);}
  out.message=`Your receiving wallet pays this ${phase} transaction's network fee. Account rent is app-funded; payment remains unverified.`;assert(Buffer.byteLength(JSON.stringify(out))<=16384);return out;
 }

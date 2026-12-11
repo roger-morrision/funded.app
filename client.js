@@ -35,6 +35,12 @@ async function requestApi(path, options) {
       &&data.status==='verification-pending'&&data.originalOnly===true
       &&['X_WALLET_ORIGINAL_PENDING','X_WALLET_CLAIM_PENDING','X_WALLET_PREFUNDING_REFUSED','X_WALLET_PUBLIC_RESPONSE_REFUSED','X_LEGACY_ORIGINAL_RECONCILIATION_REQUIRED','V3_PROOF_TIMEOUT','WALLET_CLAIM_CHANGED'].includes(data.code)){
       error.code=data.code;error.originalOnly=true;
+      if(data.code==='X_WALLET_ORIGINAL_PENDING'&&data.blockingOriginalStatus==='wallet-approval-unusable'&&data.retryable===false
+        &&data.walletSignatureRetained===true&&data.authoritySigningStarted===false
+        &&typeof data.wallet==='string'&&data.wallet.length>0&&data.wallet.length<=128){
+        Object.assign(error,{mint:data.mint,wallet:data.wallet,blockingOriginalStatus:'wallet-approval-unusable',
+          retryable:false,walletSignatureRetained:true,authoritySigningStarted:false});
+      }
     }
     throw error;
   }
