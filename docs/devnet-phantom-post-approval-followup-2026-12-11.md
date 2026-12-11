@@ -1,5 +1,7 @@
 # Devnet Phantom post-approval follow-up — 11 December 2026
 
+**Superseded application identity:** [`61710708`](devnet-phantom-native-address-fix-2026-12-11.md) is now deployed. The owner's subsequent exact `Invalid wallet account` error exposed the additional native Phantom response format mismatch, which that release fixes. The source, deployment and verification below remain dated evidence; actual owner acceptance is still pending.
+
 The owner reported that Phantom opens and approves, but funded.vip remains disconnected after release `ddcc8df9`. This follow-up addresses additional reproduced defects. Physical owner acceptance remains unconfirmed until the new release is tested in that browser.
 
 Release **`ddb123b7f28c4b5ea698ffae2b556a1786262fdb`** is deployed on Devnet in image **`sha256:2ba61085fbdf7fcf79c0a1be1154d42c76d45cc0ee7bd88cc20dcc62b204213f`**, using `/opt/funded-vip-devnet/ddb123b7-phantom-post-approval/compose.json`. It supersedes the preceding application release. [Deployment evidence](evidence/devnet-phantom-post-approval-deployed-2026-12-11.json).

@@ -1,6 +1,6 @@
 # Devnet wallet, token-data and X-claim fixes — 11 December 2026
 
-**Superseded application identity:** the subsequent [`ddb123b7` Phantom post-approval follow-up](devnet-phantom-post-approval-followup-2026-12-11.md) is deployed. It retains the fixes below and adds validated cross-realm SIWS bytes, exact attempt cleanup and visible connection errors. Physical owner acceptance remains pending.
+**Superseded application identity:** [`61710708` native Phantom address fix](devnet-phantom-native-address-fix-2026-12-11.md) is now deployed, retaining the fixes below and the intervening [`ddb123b7` follow-up](devnet-phantom-post-approval-followup-2026-12-11.md). Physical owner acceptance remains pending.
 
 Release **`ddcc8df9f6d0fa1273ddf1304ffcb72174d53992`** was deployed on Devnet in image **`sha256:1ecb9958bd91b6488003e5c94f7dd91de2488e9b8df505c22b83e0ba4a118e5a`**, from `/opt/funded-vip-devnet/ddcc8df9-wallet-token-x-fixes/compose.json`. It addresses three reproduced frontend defects reported during the owner's walkthrough. Mainnet remains untouched.
 
