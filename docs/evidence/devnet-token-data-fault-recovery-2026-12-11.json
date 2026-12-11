@@ -1,0 +1,49 @@
+{
+  "schema": "devnet-token-data-fault-recovery-v1",
+  "mint": "22PQnuHWfXVeAKn7M2MZ8DUhUv8MntupPSa9YVrcmJHc",
+  "baselineRelease": "728a9bfa676cb7648fa6260c51661cf183996ad7",
+  "fixedRelease": "ddcc8df9f6d0fa1273ddf1304ffcb72174d53992",
+  "scope": "Isolated anonymous browser contexts only; injected getAccountInfo/getMultipleAccounts/getTokenSupply failures before and after deployment, successful independent market endpoint. No owner login, wallet, claim or financial mutation.",
+  "red": {
+    "at": "2026-12-11T06:57:13.939Z",
+    "faults": 3,
+    "tradeHistoryVisible": false,
+    "unavailable": true,
+    "marketRequests": [
+      {
+        "status": 200,
+        "durationMs": 585
+      }
+    ],
+    "transactionVisible": false
+  },
+  "green": {
+    "at": "2026-12-11T07:05:50.416Z",
+    "faults": 4,
+    "historyVisible": true,
+    "unavailable": false,
+    "expectedTransactionVisible": true,
+    "marketRequests": [
+      {
+        "status": 200,
+        "durationMs": 1230
+      }
+    ],
+    "body": "Token\nExplore · Token\nCtrl K\nBuy $RICH\nDEVNET · test SOL\nCreate a coin\nConnect wallet \n← Back\nToken details\nE2NCF9\n📣 Call\nE2E launch-standard 2ncf9\n\n—\n+361.28% 24h\nto migration\n-\n\n22PQnu…rcmJHc\nCreator\n8NQC…gR2f\n⧉\n\nBoost\nAbout\n\nThis coin’s name and symbol are confirmed. Current trading and holder details are unavailable.\n\nFEE ALLOCATION\nCreator 50% · Holders 30%\nMarket cap\n—\nPrice\n—\nToken holders\n—\n24h volume\n0.4938 SOL\n24h trades\n1\nE2NCF9 · Market cap in USD\nRecent trades\nRANGE\n5m\n1h\n6h\n24h\nMarket cap\nPrice\nUSD\nSOL\nMarket cap in USD unavailable\nReset view\n\t\n\t\n\n\t\n\t\nMarket cap in USD unavailable\nToken decimals could not be verified.\nPrice history is unavailable\nChat\nMy rewards\nTrades 1\nFee collections —\nAllocations —\nHolders —\nAll\nBuys\nSells\n1 of 1 loaded trades\nDATE\n↓\n⌕\n\t\nTYPE\n↕\n⌕\n\t\nUSD EST.\n↕\n⌕\n\t\nTOKEN\n↕\n⌕\n\t\nSOL\n↕\n⌕\n\t\nPRICE EST.\n↕\n⌕\n\t\nTRADER\n↕\n⌕\n\t\nTXN\n↕\n⌕\n\n42m ago\t\n↑\nBuy\t$28.44\t\nT\n— TOKEN\n\t0.493827\t$—\tER7zht…yLFzXC\t\n↑ Buy\n↓ Sell\nAvailable balance\nConnect wallet\nConnect wallet\nSOL to spend\n SOL\n0.1 SOL\n0.25 SOL\n0.5 SOL\n1 SOL\n2 SOL\n5 SOL\nEdit quick amounts ⚙\nMax slippage %\n1%\n2%\n3%\n5%\n10%\nEstimated tokens received\nReading market reserves…\nThe estimate appears after the on-chain snapshot is verified.\nBuy in wallet\n\nBuy amount selected. Review a fresh quote before approving in your wallet.\n\nTrade Volumes\n5m\n1h\n6h\n24h\nConfirmed trades\n1\nObserved traders\n1\nCurve volume\n$28.44\nBuy volume\n$28.44\nSell volume\n$0.00\nLargest trade\n$28.44\nBuys 1\nSells 0\nFee distribution\n50%\n30%\nCreator\n50%\nHolders\n30%\nX account\n0%\nOps & marketing\n8%\nReferrals\n1%\nDaily bonus\n4%\n$RICH buyback & burn\n5%\nAI marketing & buybacks\n2%\nShare of collected creator fees\nAirdrop rule\n\n30,000,000 tokens of this coin are reserved for $RICH holders.\nHold $RICH until migration to receive tokens automatically, proportional to your share of eligible holdings.\nNo claim is needed.\n\nDelivery status: Waiting for migration verification\n\nView airdrop allocation\n\nHolder rewards · active\n\n$E2NCF9 holders earn 30% of creator fees\nReceipts →\nPaid to holders\n0 SOL\n≈ $0.00\n0 payments to 0 wallets\nAllocated, unpaid\n<0.0001 SOL\n≈ <$0.01\nPaid every hour once the holder pool reaches $20\nLast payout\nNo payout yet\nPaid every "
+  },
+  "normal": {
+    "at": "2026-12-11T07:05:50.279Z",
+    "faults": 0,
+    "historyVisible": true,
+    "unavailable": false,
+    "expectedTransactionVisible": true,
+    "marketRequests": [
+      {
+        "status": 200,
+        "durationMs": 1116
+      }
+    ],
+    "body": "Token\nExplore · Token\nCtrl K\nBuy $RICH\nDEVNET · test SOL\nCreate a coin\nConnect wallet \n← Back\nToken details\nE2NCF9\n📣 Call\nE2E launch-standard 2ncf9\n\n$0.061528\n+361.28% 24h\nto migration\n91.37%\n\n22PQnu…rcmJHc\nCreator\n8NQC…gR2f\n⧉\n\nFee owner 8NQChU…PTgR2f\nLaunched by CV1Ly2…q5prkw\nBoost\nAbout\n\ne2e\n\nDevnet e2e fixture. No value.\n\nFEE ALLOCATION\nCreator 50% · Holders 30%\nMarket cap\n$152.77\nPrice\n$0.0₆1528\nToken holders\n4\n24h volume\n0.4938 SOL\n24h trades\n1\nE2NCF9 · Market cap in USD\nRecent trades\nRANGE\n5m\n1h\n6h\n24h\nMarket cap\nPrice\nUSD\nSOL\nEstimated market cap · USD · $152.77\nReset view\n\t\n\t\n\n\t\n\t\nTotal supply 1,000,000,000\nChat\nMy rewards\nTrades 1\nFee collections 1\nAllocations 1\nHolders 4\nAll\nBuys\nSells\n1 of 1 loaded trades\nDATE\n↓\n⌕\n\t\nTYPE\n↕\n⌕\n\t\nUSD EST.\n↕\n⌕\n\t\nTOKEN\n↕\n⌕\n\t\nSOL\n↕\n⌕\n\t\nPRICE EST.\n↕\n⌕\n\t\nTRADER\n↕\n⌕\n\t\nTXN\n↕\n⌕\n\n42m ago\t\n↑\nBuy\t$28.44\t\nE\n399,813,033.01 E2NCF9\n\t0.493827\t$0.0₇7113\tER7zht…yLFzXC\t\n↑ Buy\n↓ Sell\nAvailable balance\nConnect wallet\nConnect wallet\nSOL to spend\n SOL\n0.1 SOL\n0.25 SOL\n0.5 SOL\n1 SOL\n2 SOL\n5 SOL\nEdit quick amounts ⚙\nMax slippage %\n1%\n2%\n3%\n5%\n10%\nEstimated tokens received\n≈ 34,015,282.907 E2NCF9\nPump curve reserve estimate · A live quote adds fees and slippage.\nBuy in wallet\n\nBuy amount selected. Review a fresh quote before approving in your wallet.\n\nTrade Volumes\n5m\n1h\n6h\n24h\nConfirmed trades\n1\nObserved traders\n1\nCurve volume\n$28.44\nBuy volume\n$28.44\nSell volume\n$0.00\nLargest trade\n$28.44\nBuys 1\nSells 0\nFee distribution\n50%\n30%\nCreator\n50%\nHolders\n30%\nX account\n0%\nOps & marketing\n8%\nReferrals\n1%\nDaily bonus\n4%\n$RICH buyback & burn\n5%\nAI marketing & buybacks\n2%\nShare of collected creator fees\nBenefits & policy details\nAirdrop rule\n\n30,000,000 tokens of this coin are reserved for $RICH holders.\nHold $RICH until migration to receive tokens automatically, proportional to your share of eligible holdings.\nNo claim is needed.\n\nDelivery status: Waiting for migration verification\n\nView airdrop allocation\n\nHolder rewards · active\n\n$E2NCF9 holders earn 30% of creator fees\nReceipts →\nPaid to holders\n0 SOL\n≈ $0.00\n0 payments to 0 wallets\nAllocated, unpaid\n<0.0001 SOL\n≈ <$0.01\nPaid every hour once the holder pool reaches $20\nLast payout\nNo payout yet\nPaid e"
+  },
+  "passed": true
+}

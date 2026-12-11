@@ -1,5 +1,7 @@
 # Devnet continuation results — 11 December 2026
 
+**Later application release:** [`ddcc8df9`](devnet-wallet-token-claim-fixes-2026-12-11.md) supersedes the application identity in the historical checks below. It fixes reproduced Phantom sign-in races, loss of independent token history after snapshot failure, and X pending/progress presentation. The new release passed 1,350 root tests and deployed readiness/browser checks; actual owner Phantom and ESCLG4 payout confirmation remain pending. Mainnet remains untouched.
+
 Operational backup release `e318c20eff57aaf154b468cf88321b8153b99ce7` is deployed as two Git-LF, hash-pinned Python files under `/opt/funded-vip-devnet/tools/e318c20eff57aaf154b468cf88321b8153b99ce7/`. The application remains on verified release `728a9bfa`. At **10:23:48 Bangkok time**, all nine Devnet services were running, all eight configured health checks were healthy, and all original container IDs and image IDs were retained. All seven Mainnet container ID/image/start-time tuples remained unchanged. No Mainnet configuration, deployment, key or transaction action was performed.
 
 ## Backup and restore completed
