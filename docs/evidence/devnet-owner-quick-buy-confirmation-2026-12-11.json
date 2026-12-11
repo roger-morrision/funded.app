@@ -1,0 +1,19 @@
+{
+  "schema": "devnet-owner-quick-buy-confirmation-v1",
+  "recordedDateBangkok": "2026-12-11",
+  "status": "NATIVE_BUY_VERIFIED_OWNER_BINDING_CONFIRMED",
+  "cluster": "devnet",
+  "mint": "22PQnuHWfXVeAKn7M2MZ8DUhUv8MntupPSa9YVrcmJHc",
+  "buyer": "ER7zhtSwfSu7B5Wb7uFwnWSZPLMmezmSXieY5JyLFzXC",
+  "signature": "5CJvFjADpt5VPx5op2gthwPi9Kp67tgBtbchacXGbFtrDPJ9MSjM4g8PJ6wJJDgaT5efFtk4rMk3jWPJeNNPt894",
+  "nativeEvidence": "docs/evidence/devnet-owner-quick-buy-22PQ-2026-12-11.json",
+  "ownerConfirmation": {
+    "source": "Explicit owner reply in this chat",
+    "question": "Was ER7z…FzXC the wallet you used for the successful Phantom Quick Buy of token 22PQ…Jc? The transaction is already verified; this confirmation would close the owner-attribution check without another purchase.",
+    "answer": "Yes, that was my wallet"
+  },
+  "qualification": "Prior finalized native receipt plus explicit owner attribution closes this reported Quick Buy journey. Native bytes alone do not distinguish Quick Buy from the shared trade builder.",
+  "repeatPurchaseRequired": false,
+  "transactionsInitiatedByThisVerification": 0,
+  "mainnetAccess": "read-only"
+}

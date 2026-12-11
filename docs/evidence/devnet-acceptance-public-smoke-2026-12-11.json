@@ -1,0 +1,630 @@
+{
+  "sourceRevision": "a8e3fb33bc33653cb886969ea1a7a6bf70f8a3f4",
+  "baseURL": "https://funded.vip",
+  "scope": "Public desktop/mobile read-only smoke; not owner wallet or new financial acceptance",
+  "stats": {
+    "startTime": "2026-12-11T15:53:39.338Z",
+    "duration": 394887.431,
+    "expected": 76,
+    "skipped": 6,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "errors": [],
+  "cases": [
+    {
+      "name": "shows launch status for a connected dev wallet",
+      "project": "desktop",
+      "status": "skipped",
+      "expectedStatus": "skipped",
+      "annotations": [
+        {
+          "type": "skip",
+          "description": "Developer wallet checks require a local app."
+        }
+      ]
+    },
+    {
+      "name": "shows launch status for a connected dev wallet",
+      "project": "mobile",
+      "status": "skipped",
+      "expectedStatus": "skipped",
+      "annotations": [
+        {
+          "type": "skip",
+          "description": "Developer wallet checks require a local app."
+        }
+      ]
+    },
+    {
+      "name": "should auto-connect dev wallet and show wallet balance",
+      "project": "desktop",
+      "status": "skipped",
+      "expectedStatus": "skipped",
+      "annotations": [
+        {
+          "type": "skip",
+          "description": "Developer wallet checks require a local app."
+        }
+      ]
+    },
+    {
+      "name": "should auto-connect dev wallet and show wallet balance",
+      "project": "mobile",
+      "status": "skipped",
+      "expectedStatus": "skipped",
+      "annotations": [
+        {
+          "type": "skip",
+          "description": "Developer wallet checks require a local app."
+        }
+      ]
+    },
+    {
+      "name": "an open empty leaderboard picks up a newly indexed trade without a reload",
+      "project": "desktop",
+      "status": "skipped",
+      "expectedStatus": "skipped",
+      "annotations": [
+        {
+          "type": "skip",
+          "description": "Trader ranking is a Mainnet-only feature."
+        }
+      ]
+    },
+    {
+      "name": "an open empty leaderboard picks up a newly indexed trade without a reload",
+      "project": "mobile",
+      "status": "skipped",
+      "expectedStatus": "skipped",
+      "annotations": [
+        {
+          "type": "skip",
+          "description": "Trader ranking is a Mainnet-only feature."
+        }
+      ]
+    },
+    {
+      "name": "search opens a matching page with Arrow and Enter",
+      "project": "desktop",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "search opens a matching page with Arrow and Enter",
+      "project": "mobile",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "Portfolio navigation focuses its visible heading",
+      "project": "desktop",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "Portfolio navigation focuses its visible heading",
+      "project": "mobile",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "search navigation focuses the destination heading",
+      "project": "desktop",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "search navigation focuses the destination heading",
+      "project": "mobile",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "a delayed first creator result can be opened with Enter",
+      "project": "desktop",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "a delayed first creator result can be opened with Enter",
+      "project": "mobile",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "reopening search retries a failed token lookup",
+      "project": "desktop",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "reopening search retries a failed token lookup",
+      "project": "mobile",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "search restores page matches when reopened with an existing query",
+      "project": "desktop",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "search restores page matches when reopened with an existing query",
+      "project": "mobile",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "unmatched search preserves the query in Explore",
+      "project": "desktop",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "unmatched search preserves the query in Explore",
+      "project": "mobile",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "late token lookup preserves an explicit wallet selection",
+      "project": "desktop",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "late token lookup preserves an explicit wallet selection",
+      "project": "mobile",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "help contains focus, blocks the background and restores its trigger",
+      "project": "desktop",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "help contains focus, blocks the background and restores its trigger",
+      "project": "mobile",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "help guide links navigate and dismiss the overlay",
+      "project": "desktop",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "help guide links navigate and dismiss the overlay",
+      "project": "mobile",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "help and search fit a narrow phone",
+      "project": "desktop",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "help and search fit a narrow phone",
+      "project": "mobile",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "public routes stay usable during a service outage",
+      "project": "desktop",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "public routes stay usable during a service outage",
+      "project": "mobile",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "guest favorites survive reload and can be removed",
+      "project": "desktop",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "guest favorites survive reload and can be removed",
+      "project": "mobile",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "referral links preserve first touch across navigation and reload",
+      "project": "desktop",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "referral links preserve first touch across navigation and reload",
+      "project": "mobile",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "token trading controls and boost dialog remain usable without signing",
+      "project": "desktop",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "token trading controls and boost dialog remain usable without signing",
+      "project": "mobile",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "page /",
+      "project": "desktop",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "page /",
+      "project": "mobile",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "page /#explore",
+      "project": "desktop",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "page /#explore",
+      "project": "mobile",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "page /#top100",
+      "project": "desktop",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "page /#top100",
+      "project": "mobile",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "page /#portfolio",
+      "project": "desktop",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "page /#portfolio",
+      "project": "mobile",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "page /#rewards",
+      "project": "desktop",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "page /#rewards",
+      "project": "mobile",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "page /#payments",
+      "project": "desktop",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "page /#payments",
+      "project": "mobile",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "page /#calls",
+      "project": "desktop",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "page /#calls",
+      "project": "mobile",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "page /#creators",
+      "project": "desktop",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "page /#creators",
+      "project": "mobile",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "page /#referrals",
+      "project": "desktop",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "page /#referrals",
+      "project": "mobile",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "page /#bonuses",
+      "project": "desktop",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "page /#bonuses",
+      "project": "mobile",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "page /#airdrops",
+      "project": "desktop",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "page /#airdrops",
+      "project": "mobile",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "page /#leaderboard",
+      "project": "desktop",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "page /#leaderboard",
+      "project": "mobile",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "page /#list",
+      "project": "desktop",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "page /#list",
+      "project": "mobile",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "page /#buybacks",
+      "project": "desktop",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "page /#buybacks",
+      "project": "mobile",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "page /#docs",
+      "project": "desktop",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "page /#docs",
+      "project": "mobile",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "Airdrops keeps the wallet gate and searchable directory attached",
+      "project": "desktop",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": [
+        {
+          "type": "airdrop-directory-state",
+          "description": "{\"indexed\":62}"
+        }
+      ]
+    },
+    {
+      "name": "Airdrops keeps the wallet gate and searchable directory attached",
+      "project": "mobile",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": [
+        {
+          "type": "airdrop-directory-state",
+          "description": "{\"indexed\":62}"
+        }
+      ]
+    },
+    {
+      "name": "token page for an Explore coin",
+      "project": "desktop",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "token page for an Explore coin",
+      "project": "mobile",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "wallet page for a recent caller",
+      "project": "desktop",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "wallet page for a recent caller",
+      "project": "mobile",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "Top 100 keeps its sort in the address",
+      "project": "desktop",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "Top 100 keeps its sort in the address",
+      "project": "mobile",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "slow startup exposes recovery and removes it after readiness",
+      "project": "desktop",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "slow startup exposes recovery and removes it after readiness",
+      "project": "mobile",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "an unavailable fee policy keeps actions gated with visible recovery",
+      "project": "desktop",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "an unavailable fee policy keeps actions gated with visible recovery",
+      "project": "mobile",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "a stalled fee policy times out instead of leaving a frozen app",
+      "project": "desktop",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "a stalled fee policy times out instead of leaving a frozen app",
+      "project": "mobile",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "optional module failure shows guidance while core navigation works",
+      "project": "desktop",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    },
+    {
+      "name": "optional module failure shows guidance while core navigation works",
+      "project": "mobile",
+      "status": "expected",
+      "expectedStatus": "passed",
+      "annotations": []
+    }
+  ]
+}

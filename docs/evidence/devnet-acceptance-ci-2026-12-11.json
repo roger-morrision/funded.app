@@ -1,0 +1,31 @@
+{
+  "sourceRevision": "a8e3fb33bc33653cb886969ea1a7a6bf70f8a3f4",
+  "runId": 48818163673,
+  "jobId": 150099421087,
+  "url": "https://github.com/roger-morrision/funded.app/actions/runs/48818163673",
+  "success": true,
+  "counts": {
+    "tests": 1460,
+    "passed": 1460,
+    "failed": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "required": 1396,
+  "requiredPassed": 1396,
+  "errors": [],
+  "nodeSummary": {
+    "success": true,
+    "counts": {
+      "tests": 1460,
+      "failed": 0,
+      "passed": 1460,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "topLevel": 1460,
+      "suites": 0
+    },
+    "duration_ms": 187631.977501
+  }
+}
