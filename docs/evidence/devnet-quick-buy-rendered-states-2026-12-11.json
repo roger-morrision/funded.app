@@ -1,0 +1,753 @@
+{
+  "scope": "Production card renderer and full app CSS with inert trade hooks; no owner purchase or wallet action",
+  "heightToleranceCssPixels": 0.1,
+  "cardBorderQualification": "Normal hover color transitions are present; all states retain a visible one-pixel solid frame",
+  "viewports": [
+    320,
+    390,
+    900,
+    1280
+  ],
+  "states": [
+    {
+      "stage": "Quick Buy",
+      "viewport": 320,
+      "label": "Quick Buy",
+      "aria": "Quick Buy TEST",
+      "host": {
+        "height": 44,
+        "minHeight": "44px"
+      },
+      "button": {
+        "x": 29,
+        "width": 96,
+        "height": 44,
+        "color": "rgb(244, 163, 64)",
+        "background": "rgb(40, 43, 43)",
+        "font": "700 12px / 12px Manrope, Arial, -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif",
+        "whiteSpace": "nowrap",
+        "overflow": "visible",
+        "border": "0px none rgb(120, 100, 66)"
+      },
+      "card": {
+        "x": 12,
+        "width": 286,
+        "height": 295,
+        "border": "1px solid rgb(41, 50, 58)",
+        "borderRadius": "8px",
+        "background": "rgb(17, 26, 41)"
+      },
+      "overflow": {
+        "page": false,
+        "button": false,
+        "textClipped": false,
+        "actions": false,
+        "card": false
+      },
+      "actionWidth": 252
+    },
+    {
+      "stage": "Preparing buy…",
+      "viewport": 320,
+      "label": "Preparing buy…",
+      "aria": "Preparing buy… $TEST",
+      "host": {
+        "height": 44,
+        "minHeight": "44px"
+      },
+      "button": {
+        "x": 29,
+        "width": 113.265625,
+        "height": 44,
+        "color": "rgb(244, 163, 64)",
+        "background": "rgb(40, 43, 43)",
+        "font": "700 12px / 12px Manrope, Arial, -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif",
+        "whiteSpace": "nowrap",
+        "overflow": "visible",
+        "border": "0px none rgb(120, 100, 66)"
+      },
+      "card": {
+        "x": 12,
+        "width": 286,
+        "height": 295,
+        "border": "1px solid rgb(41, 50, 58)",
+        "borderRadius": "8px",
+        "background": "rgb(17, 26, 41)"
+      },
+      "overflow": {
+        "page": false,
+        "button": false,
+        "textClipped": false,
+        "actions": false,
+        "card": false
+      },
+      "actionWidth": 252
+    },
+    {
+      "stage": "Approve in wallet…",
+      "viewport": 320,
+      "label": "Approve in wallet…",
+      "aria": "Approve in wallet… $TEST",
+      "host": {
+        "height": 44,
+        "minHeight": "44px"
+      },
+      "button": {
+        "x": 29,
+        "width": 131.828125,
+        "height": 44,
+        "color": "rgb(244, 163, 64)",
+        "background": "rgb(40, 43, 43)",
+        "font": "700 12px / 12px Manrope, Arial, -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif",
+        "whiteSpace": "nowrap",
+        "overflow": "visible",
+        "border": "0px none rgb(120, 100, 66)"
+      },
+      "card": {
+        "x": 12,
+        "width": 286,
+        "height": 295,
+        "border": "1px solid rgb(41, 50, 58)",
+        "borderRadius": "8px",
+        "background": "rgb(17, 26, 41)"
+      },
+      "overflow": {
+        "page": false,
+        "button": false,
+        "textClipped": false,
+        "actions": false,
+        "card": false
+      },
+      "actionWidth": 252
+    },
+    {
+      "stage": "Confirming buy…",
+      "viewport": 320,
+      "label": "Confirming buy…",
+      "aria": "Confirming buy… $TEST",
+      "host": {
+        "height": 44,
+        "minHeight": "44px"
+      },
+      "button": {
+        "x": 29,
+        "width": 122.25,
+        "height": 44,
+        "color": "rgb(244, 163, 64)",
+        "background": "rgb(40, 43, 43)",
+        "font": "700 12px / 12px Manrope, Arial, -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif",
+        "whiteSpace": "nowrap",
+        "overflow": "visible",
+        "border": "0px none rgb(120, 100, 66)"
+      },
+      "card": {
+        "x": 12,
+        "width": 286,
+        "height": 295,
+        "border": "1px solid rgb(41, 50, 58)",
+        "borderRadius": "8px",
+        "background": "rgb(17, 26, 41)"
+      },
+      "overflow": {
+        "page": false,
+        "button": false,
+        "textClipped": false,
+        "actions": false,
+        "card": false
+      },
+      "actionWidth": 252
+    },
+    {
+      "stage": "restored",
+      "viewport": 320,
+      "label": "Quick Buy",
+      "aria": "Quick Buy TEST",
+      "host": {
+        "height": 44,
+        "minHeight": "44px"
+      },
+      "button": {
+        "x": 29,
+        "width": 96,
+        "height": 44,
+        "color": "rgb(244, 163, 64)",
+        "background": "rgb(40, 43, 43)",
+        "font": "700 12px / 12px Manrope, Arial, -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif",
+        "whiteSpace": "nowrap",
+        "overflow": "visible",
+        "border": "0px none rgb(120, 100, 66)"
+      },
+      "card": {
+        "x": 12,
+        "width": 286,
+        "height": 295,
+        "border": "1px solid rgb(41, 50, 58)",
+        "borderRadius": "8px",
+        "background": "rgb(17, 26, 41)"
+      },
+      "overflow": {
+        "page": false,
+        "button": false,
+        "textClipped": false,
+        "actions": false,
+        "card": false
+      },
+      "actionWidth": 252
+    },
+    {
+      "stage": "Quick Buy",
+      "viewport": 390,
+      "label": "Quick Buy",
+      "aria": "Quick Buy TEST",
+      "host": {
+        "height": 44,
+        "minHeight": "44px"
+      },
+      "button": {
+        "x": 29,
+        "width": 96,
+        "height": 44,
+        "color": "rgb(244, 163, 64)",
+        "background": "rgb(40, 43, 43)",
+        "font": "700 12px / 12px Manrope, Arial, -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif",
+        "whiteSpace": "nowrap",
+        "overflow": "visible",
+        "border": "0px none rgb(120, 100, 66)"
+      },
+      "card": {
+        "x": 12,
+        "width": 356,
+        "height": 295,
+        "border": "1px solid rgb(41, 50, 58)",
+        "borderRadius": "8px",
+        "background": "rgb(17, 26, 41)"
+      },
+      "overflow": {
+        "page": false,
+        "button": false,
+        "textClipped": false,
+        "actions": false,
+        "card": false
+      },
+      "actionWidth": 322
+    },
+    {
+      "stage": "Preparing buy…",
+      "viewport": 390,
+      "label": "Preparing buy…",
+      "aria": "Preparing buy… $TEST",
+      "host": {
+        "height": 44.000030517578125,
+        "minHeight": "44px"
+      },
+      "button": {
+        "x": 29,
+        "width": 113.265625,
+        "height": 44.000030517578125,
+        "color": "rgb(244, 163, 64)",
+        "background": "rgb(40, 43, 43)",
+        "font": "700 12px / 12px Manrope, Arial, -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif",
+        "whiteSpace": "nowrap",
+        "overflow": "visible",
+        "border": "0px none rgb(120, 100, 66)"
+      },
+      "card": {
+        "x": 12,
+        "width": 356,
+        "height": 295,
+        "border": "1px solid oklab(0.317821 -0.007128 -0.0153402 / 0.981774)",
+        "borderRadius": "8px",
+        "background": "rgb(17, 26, 41)"
+      },
+      "overflow": {
+        "page": false,
+        "button": false,
+        "textClipped": false,
+        "actions": false,
+        "card": false
+      },
+      "actionWidth": 322
+    },
+    {
+      "stage": "Approve in wallet…",
+      "viewport": 390,
+      "label": "Approve in wallet…",
+      "aria": "Approve in wallet… $TEST",
+      "host": {
+        "height": 44.000030517578125,
+        "minHeight": "44px"
+      },
+      "button": {
+        "x": 29,
+        "width": 131.828125,
+        "height": 44.000030517578125,
+        "color": "rgb(244, 163, 64)",
+        "background": "rgb(40, 43, 43)",
+        "font": "700 12px / 12px Manrope, Arial, -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif",
+        "whiteSpace": "nowrap",
+        "overflow": "visible",
+        "border": "0px none rgb(120, 100, 66)"
+      },
+      "card": {
+        "x": 12,
+        "width": 356,
+        "height": 295,
+        "border": "1px solid oklab(0.317821 -0.007128 -0.0153402 / 0.981774)",
+        "borderRadius": "8px",
+        "background": "rgb(17, 26, 41)"
+      },
+      "overflow": {
+        "page": false,
+        "button": false,
+        "textClipped": false,
+        "actions": false,
+        "card": false
+      },
+      "actionWidth": 322
+    },
+    {
+      "stage": "Confirming buy…",
+      "viewport": 390,
+      "label": "Confirming buy…",
+      "aria": "Confirming buy… $TEST",
+      "host": {
+        "height": 44,
+        "minHeight": "44px"
+      },
+      "button": {
+        "x": 29,
+        "width": 122.25,
+        "height": 44,
+        "color": "rgb(244, 163, 64)",
+        "background": "rgb(40, 43, 43)",
+        "font": "700 12px / 12px Manrope, Arial, -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif",
+        "whiteSpace": "nowrap",
+        "overflow": "visible",
+        "border": "0px none rgb(120, 100, 66)"
+      },
+      "card": {
+        "x": 12,
+        "width": 356,
+        "height": 295,
+        "border": "1px solid rgb(41, 50, 58)",
+        "borderRadius": "8px",
+        "background": "rgb(17, 26, 41)"
+      },
+      "overflow": {
+        "page": false,
+        "button": false,
+        "textClipped": false,
+        "actions": false,
+        "card": false
+      },
+      "actionWidth": 322
+    },
+    {
+      "stage": "restored",
+      "viewport": 390,
+      "label": "Quick Buy",
+      "aria": "Quick Buy TEST",
+      "host": {
+        "height": 44,
+        "minHeight": "44px"
+      },
+      "button": {
+        "x": 29,
+        "width": 96,
+        "height": 44,
+        "color": "rgb(244, 163, 64)",
+        "background": "rgb(40, 43, 43)",
+        "font": "700 12px / 12px Manrope, Arial, -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif",
+        "whiteSpace": "nowrap",
+        "overflow": "visible",
+        "border": "0px none rgb(120, 100, 66)"
+      },
+      "card": {
+        "x": 12,
+        "width": 356,
+        "height": 295,
+        "border": "1px solid rgb(41, 50, 58)",
+        "borderRadius": "8px",
+        "background": "rgb(17, 26, 41)"
+      },
+      "overflow": {
+        "page": false,
+        "button": false,
+        "textClipped": false,
+        "actions": false,
+        "card": false
+      },
+      "actionWidth": 322
+    },
+    {
+      "stage": "Quick Buy",
+      "viewport": 900,
+      "label": "Quick Buy",
+      "aria": "Quick Buy TEST",
+      "host": {
+        "height": 36,
+        "minHeight": "36px"
+      },
+      "button": {
+        "x": 261,
+        "width": 96,
+        "height": 36,
+        "color": "rgb(244, 163, 64)",
+        "background": "rgb(40, 43, 43)",
+        "font": "700 12px / 12px Manrope, Arial, -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif",
+        "whiteSpace": "nowrap",
+        "overflow": "visible",
+        "border": "0px none rgb(120, 100, 66)"
+      },
+      "card": {
+        "x": 244,
+        "width": 305,
+        "height": 295,
+        "border": "1px solid rgb(41, 50, 58)",
+        "borderRadius": "8px",
+        "background": "rgb(17, 26, 41)"
+      },
+      "overflow": {
+        "page": false,
+        "button": false,
+        "textClipped": false,
+        "actions": false,
+        "card": false
+      },
+      "actionWidth": 271
+    },
+    {
+      "stage": "Preparing buy…",
+      "viewport": 900,
+      "label": "Preparing buy…",
+      "aria": "Preparing buy… $TEST",
+      "host": {
+        "height": 36,
+        "minHeight": "36px"
+      },
+      "button": {
+        "x": 261,
+        "width": 113.265625,
+        "height": 36,
+        "color": "rgb(244, 163, 64)",
+        "background": "rgb(40, 43, 43)",
+        "font": "700 12px / 12px Manrope, Arial, -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif",
+        "whiteSpace": "nowrap",
+        "overflow": "visible",
+        "border": "0px none rgb(120, 100, 66)"
+      },
+      "card": {
+        "x": 244,
+        "width": 305,
+        "height": 295,
+        "border": "1px solid oklab(0.344157 -0.00353193 -0.00674751 / 0.906461)",
+        "borderRadius": "8px",
+        "background": "rgb(17, 26, 41)"
+      },
+      "overflow": {
+        "page": false,
+        "button": false,
+        "textClipped": false,
+        "actions": false,
+        "card": false
+      },
+      "actionWidth": 271
+    },
+    {
+      "stage": "Approve in wallet…",
+      "viewport": 900,
+      "label": "Approve in wallet…",
+      "aria": "Approve in wallet… $TEST",
+      "host": {
+        "height": 36,
+        "minHeight": "36px"
+      },
+      "button": {
+        "x": 261,
+        "width": 131.828125,
+        "height": 36,
+        "color": "rgb(244, 163, 64)",
+        "background": "rgb(40, 43, 43)",
+        "font": "700 12px / 12px Manrope, Arial, -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif",
+        "whiteSpace": "nowrap",
+        "overflow": "visible",
+        "border": "0px none rgb(120, 100, 66)"
+      },
+      "card": {
+        "x": 244,
+        "width": 305,
+        "height": 295,
+        "border": "1px solid oklab(0.344157 -0.00353193 -0.00674751 / 0.906461)",
+        "borderRadius": "8px",
+        "background": "rgb(17, 26, 41)"
+      },
+      "overflow": {
+        "page": false,
+        "button": false,
+        "textClipped": false,
+        "actions": false,
+        "card": false
+      },
+      "actionWidth": 271
+    },
+    {
+      "stage": "Confirming buy…",
+      "viewport": 900,
+      "label": "Confirming buy…",
+      "aria": "Confirming buy… $TEST",
+      "host": {
+        "height": 36,
+        "minHeight": "36px"
+      },
+      "button": {
+        "x": 261,
+        "width": 122.25,
+        "height": 36,
+        "color": "rgb(244, 163, 64)",
+        "background": "rgb(40, 43, 43)",
+        "font": "700 12px / 12px Manrope, Arial, -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif",
+        "whiteSpace": "nowrap",
+        "overflow": "visible",
+        "border": "0px none rgb(120, 100, 66)"
+      },
+      "card": {
+        "x": 244,
+        "width": 305,
+        "height": 295,
+        "border": "1px solid oklab(0.344157 -0.00353193 -0.00674751 / 0.906461)",
+        "borderRadius": "8px",
+        "background": "rgb(17, 26, 41)"
+      },
+      "overflow": {
+        "page": false,
+        "button": false,
+        "textClipped": false,
+        "actions": false,
+        "card": false
+      },
+      "actionWidth": 271
+    },
+    {
+      "stage": "restored",
+      "viewport": 900,
+      "label": "Quick Buy",
+      "aria": "Quick Buy TEST",
+      "host": {
+        "height": 36.000030517578125,
+        "minHeight": "36px"
+      },
+      "button": {
+        "x": 261,
+        "width": 96,
+        "height": 36.000030517578125,
+        "color": "rgb(244, 163, 64)",
+        "background": "rgb(40, 43, 43)",
+        "font": "700 12px / 12px Manrope, Arial, -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif",
+        "whiteSpace": "nowrap",
+        "overflow": "visible",
+        "border": "0px none rgb(120, 100, 66)"
+      },
+      "card": {
+        "x": 244,
+        "width": 305,
+        "height": 295,
+        "border": "1px solid oklab(0.317967 -0.00710799 -0.0152924 / 0.98132)",
+        "borderRadius": "8px",
+        "background": "rgb(17, 26, 41)"
+      },
+      "overflow": {
+        "page": false,
+        "button": false,
+        "textClipped": false,
+        "actions": false,
+        "card": false
+      },
+      "actionWidth": 271
+    },
+    {
+      "stage": "Quick Buy",
+      "viewport": 1280,
+      "label": "Quick Buy",
+      "aria": "Quick Buy TEST",
+      "host": {
+        "height": 36,
+        "minHeight": "36px"
+      },
+      "button": {
+        "x": 261,
+        "width": 96,
+        "height": 36,
+        "color": "rgb(244, 163, 64)",
+        "background": "rgb(40, 43, 43)",
+        "font": "700 12px / 12px Manrope, Arial, -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif",
+        "whiteSpace": "nowrap",
+        "overflow": "visible",
+        "border": "0px none rgb(120, 100, 66)"
+      },
+      "card": {
+        "x": 244,
+        "width": 326,
+        "height": 295,
+        "border": "1px solid rgb(41, 50, 58)",
+        "borderRadius": "8px",
+        "background": "rgb(17, 26, 41)"
+      },
+      "overflow": {
+        "page": false,
+        "button": false,
+        "textClipped": false,
+        "actions": false,
+        "card": false
+      },
+      "actionWidth": 292
+    },
+    {
+      "stage": "Preparing buy…",
+      "viewport": 1280,
+      "label": "Preparing buy…",
+      "aria": "Preparing buy… $TEST",
+      "host": {
+        "height": 36,
+        "minHeight": "36px"
+      },
+      "button": {
+        "x": 261,
+        "width": 113.265625,
+        "height": 36,
+        "color": "rgb(244, 163, 64)",
+        "background": "rgb(40, 43, 43)",
+        "font": "700 12px / 12px Manrope, Arial, -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif",
+        "whiteSpace": "nowrap",
+        "overflow": "visible",
+        "border": "0px none rgb(120, 100, 66)"
+      },
+      "card": {
+        "x": 244,
+        "width": 326,
+        "height": 295,
+        "border": "1px solid oklab(0.312046 -0.00791652 -0.0172243 / 0.999991)",
+        "borderRadius": "8px",
+        "background": "rgb(17, 26, 41)"
+      },
+      "overflow": {
+        "page": false,
+        "button": false,
+        "textClipped": false,
+        "actions": false,
+        "card": false
+      },
+      "actionWidth": 292
+    },
+    {
+      "stage": "Approve in wallet…",
+      "viewport": 1280,
+      "label": "Approve in wallet…",
+      "aria": "Approve in wallet… $TEST",
+      "host": {
+        "height": 36,
+        "minHeight": "36px"
+      },
+      "button": {
+        "x": 261,
+        "width": 131.828125,
+        "height": 36,
+        "color": "rgb(244, 163, 64)",
+        "background": "rgb(40, 43, 43)",
+        "font": "700 12px / 12px Manrope, Arial, -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif",
+        "whiteSpace": "nowrap",
+        "overflow": "visible",
+        "border": "0px none rgb(120, 100, 66)"
+      },
+      "card": {
+        "x": 244,
+        "width": 326,
+        "height": 295,
+        "border": "1px solid oklab(0.312046 -0.00791652 -0.0172243 / 0.999991)",
+        "borderRadius": "8px",
+        "background": "rgb(17, 26, 41)"
+      },
+      "overflow": {
+        "page": false,
+        "button": false,
+        "textClipped": false,
+        "actions": false,
+        "card": false
+      },
+      "actionWidth": 292
+    },
+    {
+      "stage": "Confirming buy…",
+      "viewport": 1280,
+      "label": "Confirming buy…",
+      "aria": "Confirming buy… $TEST",
+      "host": {
+        "height": 36,
+        "minHeight": "36px"
+      },
+      "button": {
+        "x": 261,
+        "width": 122.25,
+        "height": 36,
+        "color": "rgb(244, 163, 64)",
+        "background": "rgb(40, 43, 43)",
+        "font": "700 12px / 12px Manrope, Arial, -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif",
+        "whiteSpace": "nowrap",
+        "overflow": "visible",
+        "border": "0px none rgb(120, 100, 66)"
+      },
+      "card": {
+        "x": 244,
+        "width": 326,
+        "height": 295,
+        "border": "1px solid rgb(41, 50, 58)",
+        "borderRadius": "8px",
+        "background": "rgb(17, 26, 41)"
+      },
+      "overflow": {
+        "page": false,
+        "button": false,
+        "textClipped": false,
+        "actions": false,
+        "card": false
+      },
+      "actionWidth": 292
+    },
+    {
+      "stage": "restored",
+      "viewport": 1280,
+      "label": "Quick Buy",
+      "aria": "Quick Buy TEST",
+      "host": {
+        "height": 36,
+        "minHeight": "36px"
+      },
+      "button": {
+        "x": 261,
+        "width": 96,
+        "height": 36,
+        "color": "rgb(244, 163, 64)",
+        "background": "rgb(40, 43, 43)",
+        "font": "700 12px / 12px Manrope, Arial, -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif",
+        "whiteSpace": "nowrap",
+        "overflow": "visible",
+        "border": "0px none rgb(120, 100, 66)"
+      },
+      "card": {
+        "x": 244,
+        "width": 326,
+        "height": 295,
+        "border": "1px solid rgb(41, 50, 58)",
+        "borderRadius": "8px",
+        "background": "rgb(17, 26, 41)"
+      },
+      "overflow": {
+        "page": false,
+        "button": false,
+        "textClipped": false,
+        "actions": false,
+        "card": false
+      },
+      "actionWidth": 292
+    }
+  ]
+}

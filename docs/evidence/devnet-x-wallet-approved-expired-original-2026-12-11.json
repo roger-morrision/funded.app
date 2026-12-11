@@ -1,0 +1,281 @@
+{
+  "schema": "devnet-x-wallet-approved-expired-original-evidence-v1",
+  "at": "2026-12-11T09:50:29.244Z",
+  "wallet": "2a2zynxTwG9cjSV3ubiw5iCfr2fu9e1qC7rVYDxUBnHK",
+  "cluster": "devnet",
+  "devnetGenesisMatches": true,
+  "actualMint": "BkLnJSsxPGhmbuXhKwtqhQ1C9Chwcp3Abe6hanRgWjuB",
+  "phase": "funding",
+  "requestCreatedAt": "2026-12-11T09:34:09.475Z",
+  "retainedState": "wallet-approved",
+  "topLevelFundingStatus": "awaiting-wallet-signature",
+  "sourceCount": 3,
+  "sourceManifest": {
+    "mint": "BkLnJSsxPGhmbuXhKwtqhQ1C9Chwcp3Abe6hanRgWjuB",
+    "creator": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+    "sourceVault": "4eVL7gKJio9FavdL6VTSV24yJQDfXA3Vd4HP5Z9VU66c",
+    "recipient": "5Sc4HP5EWm2P6bCZdtzNsxgRgj8RvxJDBoHmq2H3FeTX",
+    "withdrawal": "7nFZxZVN3tQJmXrsX5xNae3MWB8FZLHh8pYxKsuvavMG",
+    "fundingId": "76fcb3515d37bbced52af9cedd0e73ac26d756427432f4804833dce0052a30e5",
+    "totalAmountLamports": "812818",
+    "sources": [
+      {
+        "source": "411EVK8YiEfKmbEKTJiQEcF4MJN28paEQmDjiRJ6dvGcMzc5RSpcQPPGmE4KdT8rcDJbBjv9wJmCkXnG3tWaiqNk",
+        "amount": "312838",
+        "settlementSignature": "3Lu1o26BpDaGuQVQiUpecmepX6pywu6pRAcUmgpLfQtocmX4a5Mbyi1Lw1pSqP7Ws5wXktdkcLpLYY4sEboWVpeY",
+        "allocationHash": "ed32e1cf8af0441db37c2d06444ba079992fb33b2c97b24a7ca9a1a8a611a104"
+      },
+      {
+        "source": "5752Rii9Fn997qmzJCPUowyvaGMNWGaDYVpdZspjJpTyhCUbvebwEJPKBhiREMij7Uj6r9k1gchYSdvZQvMQ2RHu",
+        "amount": "277758",
+        "settlementSignature": "Z5wQBBAn1t8kLRd1RjsZC9HStafdEQwhsb8QrAxFENy84SVXE2gVtUPCmvuPKdxsj3FkAqKuf42QBjrpjsNZ5Nm",
+        "allocationHash": "c662faf12a229866363b5d4650385db213e5884daaa7ec60c5f4ab15517e5885"
+      },
+      {
+        "source": "u4yoCU61QLeWsJDv7sueWABHAWJPu5Eedt2iZXQnGe1he7J3Ta6Eue4LY9Eamv9s7KRD75kWU9VnMa8xPUmvzTt",
+        "amount": "222222",
+        "settlementSignature": "3L2hxDFuJZ5LicBjHbwkg9RQiQeGfGfR55Gn3bTzzAcx9d4AxzJdY4kjcgPPm1ZhzyE2WyNCYhVSzXaJ2AXqYpK8",
+        "allocationHash": "36c86e91709d07763a5d7b8ca177ba5563f6f389dd6426b5b8e89ce61f745715"
+      }
+    ]
+  },
+  "walletSignature": "3VaPe5VokvXBQJxL76gYjhMfpfxJXFWPSERMKVv6kfGNTrhznW8SaDgcgWqaYUAHvydVWETNPQ7dC4deQR2a8sHX",
+  "messageHashSha256": "1784e19427c834a37ea19fd2f949a2188e5bf78d3db25212905a0742caad62c7",
+  "exactImmutableMessageAndWalletSignatureVerified": true,
+  "rawMessageMatchesDraft": false,
+  "permittedWalletChanges": "Wallet refreshed blockhash and added bounded ComputeBudget prefix; existing pure validators passed",
+  "requiredSignatures": [
+    {
+      "address": "2a2zynxTwG9cjSV3ubiw5iCfr2fu9e1qC7rVYDxUBnHK",
+      "signaturePresent": true
+    },
+    {
+      "address": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+      "signaturePresent": false
+    }
+  ],
+  "authoritySigningStarted": false,
+  "fullySignedOriginalRetained": false,
+  "nativeStatus": null,
+  "actualWalletBlockhash": "z3Ci9KDUu8Y3WLsoqXfyjYJRrmmASxDrxSfYfLDR9at",
+  "actualBlockhashEqualsDraft": false,
+  "actualBlockhashValid": {
+    "context": {
+      "apiVersion": "4.5.0-rc.1",
+      "slot": 531863547
+    },
+    "value": false
+  },
+  "confirmedHeight": 518889533,
+  "savedDraftLastValidBlockHeight": 518885613,
+  "quotedNetworkFeeLamports": "10000",
+  "maximumNetworkFeeLamports": "5010000",
+  "walletBalanceLamports": 4759750899,
+  "walletMinimumRequiredNowLamports": 414600,
+  "authorityBalanceLamports": 7714584203,
+  "authorityMinimumRequiredNowLamports": 3000641175,
+  "authorityRentLamports": 641175,
+  "guardObservations": {
+    "actualBlockhashValid": false,
+    "currentMessageFeeWithinSavedCap": true,
+    "walletCoversFeeAndMinimum": true,
+    "authorityCoversProtectedReserveAndRent": true,
+    "authorityRentWithinSavedCap": true
+  },
+  "walletHistory": [
+    {
+      "signature": "4jHHKcwQn8yy5bwYrF2zAnfc48rarqvnDXRh4A7kkkR7QNFQPMtctwyerDNwUBCh88NcAJJSxPrYCtpNLpmdTjzn",
+      "at": "2026-12-11T09:31:03.000Z",
+      "status": "finalized",
+      "err": null
+    },
+    {
+      "signature": "53ByL25eav4x8KibPbPS3RGAjTKyADNrpjmaPxZWpxnvJhRBhCRUyU1k1htJ9PQGRMRPXRwXzBdpL4eWsAyoaXCJ",
+      "at": "2026-12-11T09:30:21.000Z",
+      "status": "finalized",
+      "err": null
+    }
+  ],
+  "nativeHistoryClassifications": [
+    {
+      "signature": "4jHHKcwQn8yy5bwYrF2zAnfc48rarqvnDXRh4A7kkkR7QNFQPMtctwyerDNwUBCh88NcAJJSxPrYCtpNLpmdTjzn",
+      "at": "2026-12-11T09:31:03.000Z",
+      "classification": "Token22PQbuy",
+      "walletSigner": true,
+      "feeLamports": 5000
+    },
+    {
+      "signature": "53ByL25eav4x8KibPbPS3RGAjTKyADNrpjmaPxZWpxnvJhRBhCRUyU1k1htJ9PQGRMRPXRwXzBdpL4eWsAyoaXCJ",
+      "at": "2026-12-11T09:30:21.000Z",
+      "classification": "Incoming5SOLDevnetairdrop",
+      "walletSigner": false,
+      "feeLamports": 5495
+    }
+  ],
+  "newXFundingOrPayoutReceiptIdentified": false,
+  "claimFeeChargedOnChainObserved": false,
+  "mainnetPhysicalIdentitiesUnchanged": 7,
+  "devnetPhysicalIdentitiesUnchanged": 9,
+  "serviceComparisonAt": "2026-12-11T09:52:47.981741+00:00",
+  "appRevision": "61710708c4b06bd27e4ca14323be199c6685879f",
+  "financialTransactionsSubmitted": 0,
+  "qualifications": [
+    "Current retained wallet-approved wire is expired; its expiry timing relative to owner approval/server processing was not logged",
+    "Persisted rows have no updated-at column and nested attempt lacks an approval timestamp",
+    "Top-level awaiting-wallet-signature alone hid the retained wallet-approved partial original; raw signed bytes never printed",
+    "No fully signed original or native receipt exists in this selected evidence, so no payout success or fee receipt is claimed",
+    "Original remains retained; no replacement, retry, cosign, send, simulation, server restart or owner-browser action was performed",
+    "In-process actor state cannot be read via available logs/endpoints; deployment decision remains root controller responsibility",
+    "Finalized planned withdrawal PDA is absent; source-vault and recipient-vault current balances alone do not establish a historical debit/credit",
+    "Screenshot fee of 0.00009 SOL is compatible with display rounding of the 85,000-lamport message quote; no exact screenshot-to-original identity is inferred",
+    "No simulation was run. Current failed validity and passing balance/fee/rent guards do not reveal which guard first refused the original"
+  ],
+  "evidenceRecordedAt": "2026-12-11T09:55:08.331Z",
+  "approvedMessageNetworkFeeQuoteLamports": 85000,
+  "networkFeeQuoteIsNotChargedReceipt": true,
+  "finalizedNativeIntentAccounts": {
+    "at": "2026-12-11T09:54:20.817Z",
+    "wallet": "2a2zynxTwG9cjSV3ubiw5iCfr2fu9e1qC7rVYDxUBnHK",
+    "scope": "Three exact immutable funding-intent accounts; finalized read-only public account metadata",
+    "devnetGenesisMatches": true,
+    "accounts": [
+      {
+        "role": "plannedFundingWithdrawal",
+        "address": "7nFZxZVN3tQJmXrsX5xNae3MWB8FZLHh8pYxKsuvavMG",
+        "durationMs": 1881,
+        "contextSlot": 531864447,
+        "accountPresent": false
+      },
+      {
+        "role": "sourceCategoryVault",
+        "address": "4eVL7gKJio9FavdL6VTSV24yJQDfXA3Vd4HP5Z9VU66c",
+        "durationMs": 1118,
+        "contextSlot": 531864452,
+        "accountPresent": true,
+        "owner": "11111111111111111111111111111111",
+        "lamports": 1837623,
+        "executable": false,
+        "dataBytes": 0,
+        "discriminatorHex": ""
+      },
+      {
+        "role": "recipientRewardVault",
+        "address": "5Sc4HP5EWm2P6bCZdtzNsxgRgj8RvxJDBoHmq2H3FeTX",
+        "durationMs": 961,
+        "contextSlot": 531864456,
+        "accountPresent": true,
+        "owner": "9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf",
+        "lamports": 778322,
+        "executable": false,
+        "dataBytes": 73,
+        "discriminatorHex": "c916dda7d010d221"
+      }
+    ]
+  },
+  "mainnetComparison": {
+    "beforeAt": "2026-12-11T09:37:57.146155+00:00",
+    "afterAt": "2026-12-11T09:54:42.562537+00:00",
+    "before": {
+      "richpad-mainnet-app-1": {
+        "id": "9db00c51ff7b860aedb9343c04339839123a02d1070b4932d0e2e629773871ef",
+        "imageId": "sha256:1520d72e23c279d6af1816b2ab572bbb2fe7ee21222c81e431e01575df7687bf",
+        "imageReference": "sha256:1520d72e23c279d6af1816b2ab572bbb2fe7ee21222c81e431e01575df7687bf",
+        "startedAt": "2026-12-06T16:17:04.597919509Z"
+      },
+      "richpad-mainnet-db-1": {
+        "id": "9dfad8bcec5a4e445b3a211f87192647c546049d6b2660e1d1221eb1aa6a13dd",
+        "imageId": "sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73",
+        "imageReference": "postgres@sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73",
+        "startedAt": "2026-11-17T01:57:03.572435585Z"
+      },
+      "richpad-mainnet-https-1": {
+        "id": "d151cc014f7aa185e74b27eb3aa5f092c4aeadcdf10ca832481a74cb3ae15d6e",
+        "imageId": "sha256:78bd35025c7ba85961dd149ae670315129954e77abe2383ac47c89106b35ade9",
+        "imageReference": "caddy@sha256:78bd35025c7ba85961dd149ae670315129954e77abe2383ac47c89106b35ade9",
+        "startedAt": "2026-11-17T01:57:03.576988713Z"
+      },
+      "richpad-mainnet-rpc-cache-1": {
+        "id": "472896c8c9b1f47732ee77e62fa40a6ce97435403986434dc2409d49830325a4",
+        "imageId": "sha256:21090af93f8324db2f0f0f4f38a7c60369d47d917e000c3423d89d2ae2883537",
+        "imageReference": "redis@sha256:21090af93f8324db2f0f0f4f38a7c60369d47d917e000c3423d89d2ae2883537",
+        "startedAt": "2026-11-17T01:57:03.553150867Z"
+      },
+      "richpad-mainnet-rpc-gateway-1": {
+        "id": "4f8c81a889dc7266491f8543aaf2bc350b1edab03a90a76e7acc81765a8695af",
+        "imageId": "sha256:1520d72e23c279d6af1816b2ab572bbb2fe7ee21222c81e431e01575df7687bf",
+        "imageReference": "sha256:1520d72e23c279d6af1816b2ab572bbb2fe7ee21222c81e431e01575df7687bf",
+        "startedAt": "2026-12-06T16:16:58.791076152Z"
+      },
+      "richpad-program-mainnet-prep-cache-1": {
+        "id": "6baaddbe5626613a01df0b46f6f11de1a99ed80539101ecc7128766048fca0b8",
+        "imageId": "sha256:21090af93f8324db2f0f0f4f38a7c60369d47d917e000c3423d89d2ae2883537",
+        "imageReference": "sha256:21090af93f8324db2f0f0f4f38a7c60369d47d917e000c3423d89d2ae2883537",
+        "startedAt": "2026-11-24T01:12:23.660390628Z"
+      },
+      "richpad-program-mainnet-prep-db-1": {
+        "id": "b28448a4f77b13d1650c13883ed0fa8ade2077beba23d8f1f3f06c8c2bd7b1c4",
+        "imageId": "sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73",
+        "imageReference": "sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73",
+        "startedAt": "2026-11-24T01:12:23.664280417Z"
+      }
+    },
+    "after": {
+      "richpad-mainnet-app-1": {
+        "id": "9db00c51ff7b860aedb9343c04339839123a02d1070b4932d0e2e629773871ef",
+        "imageId": "sha256:1520d72e23c279d6af1816b2ab572bbb2fe7ee21222c81e431e01575df7687bf",
+        "imageReference": "sha256:1520d72e23c279d6af1816b2ab572bbb2fe7ee21222c81e431e01575df7687bf",
+        "startedAt": "2026-12-06T16:17:04.597919509Z"
+      },
+      "richpad-mainnet-db-1": {
+        "id": "9dfad8bcec5a4e445b3a211f87192647c546049d6b2660e1d1221eb1aa6a13dd",
+        "imageId": "sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73",
+        "imageReference": "postgres@sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73",
+        "startedAt": "2026-11-17T01:57:03.572435585Z"
+      },
+      "richpad-mainnet-https-1": {
+        "id": "d151cc014f7aa185e74b27eb3aa5f092c4aeadcdf10ca832481a74cb3ae15d6e",
+        "imageId": "sha256:78bd35025c7ba85961dd149ae670315129954e77abe2383ac47c89106b35ade9",
+        "imageReference": "caddy@sha256:78bd35025c7ba85961dd149ae670315129954e77abe2383ac47c89106b35ade9",
+        "startedAt": "2026-11-17T01:57:03.576988713Z"
+      },
+      "richpad-mainnet-rpc-cache-1": {
+        "id": "472896c8c9b1f47732ee77e62fa40a6ce97435403986434dc2409d49830325a4",
+        "imageId": "sha256:21090af93f8324db2f0f0f4f38a7c60369d47d917e000c3423d89d2ae2883537",
+        "imageReference": "redis@sha256:21090af93f8324db2f0f0f4f38a7c60369d47d917e000c3423d89d2ae2883537",
+        "startedAt": "2026-11-17T01:57:03.553150867Z"
+      },
+      "richpad-mainnet-rpc-gateway-1": {
+        "id": "4f8c81a889dc7266491f8543aaf2bc350b1edab03a90a76e7acc81765a8695af",
+        "imageId": "sha256:1520d72e23c279d6af1816b2ab572bbb2fe7ee21222c81e431e01575df7687bf",
+        "imageReference": "sha256:1520d72e23c279d6af1816b2ab572bbb2fe7ee21222c81e431e01575df7687bf",
+        "startedAt": "2026-12-06T16:16:58.791076152Z"
+      },
+      "richpad-program-mainnet-prep-cache-1": {
+        "id": "6baaddbe5626613a01df0b46f6f11de1a99ed80539101ecc7128766048fca0b8",
+        "imageId": "sha256:21090af93f8324db2f0f0f4f38a7c60369d47d917e000c3423d89d2ae2883537",
+        "imageReference": "sha256:21090af93f8324db2f0f0f4f38a7c60369d47d917e000c3423d89d2ae2883537",
+        "startedAt": "2026-11-24T01:12:23.660390628Z"
+      },
+      "richpad-program-mainnet-prep-db-1": {
+        "id": "b28448a4f77b13d1650c13883ed0fa8ade2077beba23d8f1f3f06c8c2bd7b1c4",
+        "imageId": "sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73",
+        "imageReference": "sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73",
+        "startedAt": "2026-11-24T01:12:23.664280417Z"
+      }
+    },
+    "unchanged": 7
+  },
+  "recoveryAdmission": {
+    "automaticReplacementAuthorized": false,
+    "newBlockhashAuthorized": false,
+    "originalRetained": true,
+    "fullySignedOriginal": false,
+    "currentWireCanFinalize": false,
+    "reason": "Actual wallet-approved blockhash is invalid at confirmed commitment and authority signature is absent; existing original-only path has no admitted replacement",
+    "sourceModules": [
+      "server/x-wallet-prefund.mjs",
+      "server/x-wallet-reward-transport.mjs"
+    ],
+    "requires": "A separately reviewed recovery path must retain and reconcile the original before any new wallet approval or spending is considered"
+  }
+}

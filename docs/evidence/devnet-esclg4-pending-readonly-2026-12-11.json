@@ -1,0 +1,104 @@
+{
+  "schema": "devnet-existing-x-claim-readonly-check-v1",
+  "at": "2026-12-11T09:36:46.239Z",
+  "mint": "Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6",
+  "scope": "Selected mint PG/FILE originals and bounded Devnet app/worker logs; no prepare/execute, mutation, signature, send, retry or owner browser action",
+  "sourceStatusCounts": {
+    "paid-x-source": 14,
+    "eligible-x-source": 12
+  },
+  "selectedPGStatusCounts": {
+    "collections:collected": 26,
+    "v3Settlements:finalized": 26,
+    "v3CreatorRewardFunding:finalized": 14,
+    "v3XClaims:paid": 14,
+    "collections:no-fees": 1
+  },
+  "newestSchedules": [
+    {
+      "mint": "Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6",
+      "phase": "holder",
+      "status": "indexing",
+      "createdAt": "2026-12-11T09:32:24.028Z",
+      "signaturePresent": false,
+      "originals": []
+    },
+    {
+      "mint": "Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6",
+      "phase": "holder",
+      "status": "indexing",
+      "createdAt": "2026-12-11T09:23:56.196Z",
+      "signaturePresent": false,
+      "originals": []
+    },
+    {
+      "mint": "Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6",
+      "phase": "x",
+      "status": "paid",
+      "createdAt": "2026-12-09T09:34:04.392Z",
+      "signaturePresent": false,
+      "originals": []
+    },
+    {
+      "mint": "Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6",
+      "phase": "x",
+      "status": "paid",
+      "createdAt": "2026-12-06T00:23:35.317Z",
+      "signaturePresent": false,
+      "originals": []
+    }
+  ],
+  "selectedLedgerScheduleStatusCounts": {
+    "skipped": 1,
+    "deferred": 1987,
+    "paid": 14,
+    "indexing": 2
+  },
+  "selectedPersistedOriginalsObserved": 0,
+  "rpcReads": [
+    {
+      "method": "getGenesisHash",
+      "status": 200,
+      "durationMs": 197,
+      "staticErrors": [],
+      "resultPresent": true,
+      "devnetGenesisMatches": true
+    },
+    {
+      "method": "getAccountInfo",
+      "status": 200,
+      "durationMs": 1890,
+      "staticErrors": [],
+      "resultPresent": true,
+      "accountPresent": true
+    },
+    {
+      "method": "getSignaturesForAddress",
+      "status": 200,
+      "durationMs": 2272,
+      "staticErrors": [],
+      "resultPresent": true
+    }
+  ],
+  "rpcMetrics": {
+    "status": 200,
+    "upstreamVerified": true,
+    "requests": 1634870,
+    "upstreamRequests": 966656,
+    "upstreamFailures": 0,
+    "rateLimited": 4,
+    "queueRejected": 7,
+    "queueDepth": 9,
+    "cooldownRemainingMs": 0
+  },
+  "mainnetPhysicalIdentitiesUnchanged": 7,
+  "devnetPhysicalIdentitiesUnchanged": 9,
+  "appRevision": "61710708c4b06bd27e4ca14323be199c6685879f",
+  "qualifications": [
+    "Selected persisted records show no new X original or payment signature to verify; this is not a live in-process actor census",
+    "Runtime actor maps and current stage are not exposed by available read-only endpoints/logs",
+    "Receiving wallet and whether this attempt reached a transaction prompt remain owner confirmation",
+    "No new native receipt was identified; no payout or failure conclusion inferred from absence",
+    "Slow healthy RPC reads and queued work are observed, not a measured claim-specific bottleneck"
+  ]
+}

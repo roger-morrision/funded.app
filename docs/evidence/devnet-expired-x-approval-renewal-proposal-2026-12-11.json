@@ -1,0 +1,53 @@
+{
+  "schema": "devnet-expired-wallet-approval-renewal-proposal-v1",
+  "status": "review-only-not-admitted",
+  "createdAt": "2026-12-11T09:59:01.220Z",
+  "cluster": "devnet",
+  "wallet": "2a2zynxTwG9cjSV3ubiw5iCfr2fu9e1qC7rVYDxUBnHK",
+  "mint": "BkLnJSsxPGhmbuXhKwtqhQ1C9Chwcp3Abe6hanRgWjuB",
+  "phase": "funding",
+  "priorWalletSignature": "3VaPe5VokvXBQJxL76gYjhMfpfxJXFWPSERMKVv6kfGNTrhznW8SaDgcgWqaYUAHvydVWETNPQ7dC4deQR2a8sHX",
+  "priorMessageHash": "1784e19427c834a37ea19fd2f949a2188e5bf78d3db25212905a0742caad62c7",
+  "priorActualBlockhash": "z3Ci9KDUu8Y3WLsoqXfyjYJRrmmASxDrxSfYfLDR9at",
+  "priorObservedBlockhashValid": false,
+  "priorAuthoritySigningStarted": false,
+  "priorFullySignedOriginalRetained": false,
+  "priorNativeStatus": null,
+  "sourceManifest": {
+    "mint": "BkLnJSsxPGhmbuXhKwtqhQ1C9Chwcp3Abe6hanRgWjuB",
+    "creator": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+    "sourceVault": "4eVL7gKJio9FavdL6VTSV24yJQDfXA3Vd4HP5Z9VU66c",
+    "recipient": "5Sc4HP5EWm2P6bCZdtzNsxgRgj8RvxJDBoHmq2H3FeTX",
+    "withdrawal": "7nFZxZVN3tQJmXrsX5xNae3MWB8FZLHh8pYxKsuvavMG",
+    "fundingId": "76fcb3515d37bbced52af9cedd0e73ac26d756427432f4804833dce0052a30e5",
+    "totalAmountLamports": "812818",
+    "sources": [
+      {
+        "source": "411EVK8YiEfKmbEKTJiQEcF4MJN28paEQmDjiRJ6dvGcMzc5RSpcQPPGmE4KdT8rcDJbBjv9wJmCkXnG3tWaiqNk",
+        "amount": "312838",
+        "settlementSignature": "3Lu1o26BpDaGuQVQiUpecmepX6pywu6pRAcUmgpLfQtocmX4a5Mbyi1Lw1pSqP7Ws5wXktdkcLpLYY4sEboWVpeY",
+        "allocationHash": "ed32e1cf8af0441db37c2d06444ba079992fb33b2c97b24a7ca9a1a8a611a104"
+      },
+      {
+        "source": "5752Rii9Fn997qmzJCPUowyvaGMNWGaDYVpdZspjJpTyhCUbvebwEJPKBhiREMij7Uj6r9k1gchYSdvZQvMQ2RHu",
+        "amount": "277758",
+        "settlementSignature": "Z5wQBBAn1t8kLRd1RjsZC9HStafdEQwhsb8QrAxFENy84SVXE2gVtUPCmvuPKdxsj3FkAqKuf42QBjrpjsNZ5Nm",
+        "allocationHash": "c662faf12a229866363b5d4650385db213e5884daaa7ec60c5f4ab15517e5885"
+      },
+      {
+        "source": "u4yoCU61QLeWsJDv7sueWABHAWJPu5Eedt2iZXQnGe1he7J3Ta6Eue4LY9Eamv9s7KRD75kWU9VnMa8xPUmvzTt",
+        "amount": "222222",
+        "settlementSignature": "3L2hxDFuJZ5LicBjHbwkg9RQiQeGfGfR55Gn3bTzzAcx9d4AxzJdY4kjcgPPm1ZhzyE2WyNCYhVSzXaJ2AXqYpK8",
+        "allocationHash": "36c86e91709d07763a5d7b8ca177ba5563f6f389dd6426b5b8e89ce61f745715"
+      }
+    ]
+  },
+  "grossSourceCreditsLamports": "812818",
+  "lastMessageFeeQuoteLamports": "85000",
+  "lastMessageFeeQuoteIsNotNewQuote": true,
+  "requestedAction": "Explicit renewal admission to prepare a fresh owner-wallet approval for the same three source credits, preserving the expired signed approval and all existing fee/source/authentication guards",
+  "remainingEngineeringGate": "Existing original-only flow has no renewal admission; do not reset, replace or issue a new approval automatically",
+  "ownerAction": "Authorize the renewal admission, then review the new exact fee preview and personally approve the fresh transaction in Phantom",
+  "financialTransactionsSubmitted": 0,
+  "sourceAdmissionOrJournalMutationsPerformed": 0
+}
