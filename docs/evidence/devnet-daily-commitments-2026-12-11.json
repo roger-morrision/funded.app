@@ -1,0 +1,583 @@
+{
+  "capturedAt": "2026-12-11T02:48:59.942Z",
+  "scope": "Exact retained ordinary Daily snapshot and source commitments joined to a coherent finalized Devnet account bank. Scope is immutable pending leaves, reservation, known paid bits and source funding receipts; no independent acquisition of the full ranking/eligibility history.",
+  "capture": {
+    "file": {
+      "sampledAt": "2026-12-11T02:47:23.736Z",
+      "sha256": "0856e065c45dd19703a46285d03ef20e6fa3c9f8d2f50c5c882fe6d97145191e",
+      "size": 14703352,
+      "stable": true
+    },
+    "postgresAt": "2026-12-11T02:47:24.631Z",
+    "appRevision": "728a9bfa676cb7648fa6260c51661cf183996ad7"
+  },
+  "bounds": {
+    "maximumRpcReads": 100,
+    "maximumMilliseconds": 85000
+  },
+  "rpcMethods": {
+    "getGenesisHash": 1,
+    "getAccountInfo": 24,
+    "getMultipleAccounts": 2,
+    "getBlockTime": 1,
+    "getMinimumBalanceForRentExemption": 1,
+    "getTransaction": 17
+  },
+  "signaturesCreated": 0,
+  "transactionsSubmitted": 0,
+  "devnetGenesisAndProgramPinned": true,
+  "finalizedBankSlot": 531758164,
+  "finalizedBankBlockTime": 1796957342,
+  "vaultRentMinimumLamports": "517575",
+  "reserves": [
+    {
+      "reserve": "AqKNbpGZ9g2chi4wmonesaEwzC5yyPzkZ9RPFyScaFo5",
+      "vault": "5Sc4HP5EWm2P6bCZdtzNsxgRgj8RvxJDBoHmq2H3FeTX",
+      "outstandingLamports": "6484",
+      "selectedUnspentLamports": "6484",
+      "coversSelectedCommitments": true
+    },
+    {
+      "reserve": "FMtibMg7aiy7e3Ens47XursLJQrkvg9Wkd7boDgQB6pw",
+      "vault": "2mF41CPXFZmCJY3wU8sbJAWpjfE3MNPw9UFdeU621aox",
+      "outstandingLamports": "22928",
+      "selectedUnspentLamports": "22928",
+      "coversSelectedCommitments": true
+    }
+  ],
+  "nativeCommitments": {
+    "sources": [
+      {
+        "day": "2026-12-08",
+        "source": "411EVK8YiEfKmbEKTJiQEcF4MJN28paEQmDjiRJ6dvGcMzc5RSpcQPPGmE4KdT8rcDJbBjv9wJmCkXnG3tWaiqNk",
+        "snapshotHash": "53aafb78c77f57945e89c7dcb45192a516d125484a76837e87e5dd2f0db5d673",
+        "mint": "BkLnJSsxPGhmbuXhKwtqhQ1C9Chwcp3Abe6hanRgWjuB",
+        "cycle": "HStAjw9VUFxZKHhbWn2vXdWT54SCG4HtDndREJQaVaEB",
+        "reserve": "AqKNbpGZ9g2chi4wmonesaEwzC5yyPzkZ9RPFyScaFo5",
+        "root": "f32e8f85830efb43ff601bd03d2ac457413e66e36c34ec644c5a4fd9fc0d6b4c",
+        "cycleId": "ae557c11d28c655843debeb35756aa2eade4637a1f0d0e8b9cd4cbda70a7adab",
+        "payoutAt": 1796774400,
+        "expiryGraceElapsed": true,
+        "cycleReserved": true,
+        "unspentLamports": "2781",
+        "leaves": [
+          {
+            "recipient": "jyc6nduhF4WYBGEiPm4zLukK9UhhSnqGRy1BJRs3xEL",
+            "index": 5,
+            "amountLamports": "2781",
+            "bitmapPaid": false,
+            "legacyPaymentAccountAbsent": true,
+            "recipientAccountAbsent": true
+          }
+        ],
+        "nativeFunding": {
+          "verified": true,
+          "signature": "2WrxQSm62uKKtJ7fGqxD9P2VCs3HRWNHeMGFQWUm4nTfnojumorrWS5UpQBvYbcyUSBpTFbrapdoQTu5PHAmbBTK",
+          "slot": 530827250,
+          "amountLamports": "41712",
+          "recipient": "5Sc4HP5EWm2P6bCZdtzNsxgRgj8RvxJDBoHmq2H3FeTX"
+        }
+      },
+      {
+        "day": "2026-12-08",
+        "source": "5iXbdbabwiSmrmWihAoyN98NTY3bF8rFAdTRfszFL8JbhjeEmXW2gjppjwZL1PAQAkV8zEhZmqkw4SNVhms4UQUD",
+        "snapshotHash": "53aafb78c77f57945e89c7dcb45192a516d125484a76837e87e5dd2f0db5d673",
+        "mint": "Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6",
+        "cycle": "C4LEMqFo2wrc5sFETgP1x2u7MLTcYBn4FGqrWa5VhtHq",
+        "reserve": "FMtibMg7aiy7e3Ens47XursLJQrkvg9Wkd7boDgQB6pw",
+        "root": "7b2029eb1460babb097acf0d9294cc29a2beeb95f641f2de8575715036e484e9",
+        "cycleId": "a9ebfda9cd4b2f4f6f04f8cc932e3ae7ccf7487f39f8dd145f37dba647c1c08a",
+        "payoutAt": 1796774400,
+        "expiryGraceElapsed": true,
+        "cycleReserved": true,
+        "unspentLamports": "806",
+        "leaves": [
+          {
+            "recipient": "jyc6nduhF4WYBGEiPm4zLukK9UhhSnqGRy1BJRs3xEL",
+            "index": 5,
+            "amountLamports": "806",
+            "bitmapPaid": false,
+            "legacyPaymentAccountAbsent": true,
+            "recipientAccountAbsent": true
+          }
+        ],
+        "nativeFunding": {
+          "verified": true,
+          "signature": "hAxK2dy9kuNApJaAjaKtY6V2hYasAJmk64zqEnXmTd2ELYnX8jGSymetGCvfg7bUkUi2j3gikehHEhy6voUtmay",
+          "slot": 530758124,
+          "amountLamports": "12089",
+          "recipient": "2mF41CPXFZmCJY3wU8sbJAWpjfE3MNPw9UFdeU621aox"
+        }
+      },
+      {
+        "day": "2026-12-09",
+        "source": "2qVncGzLaeBKU9LKJUdabnu8CYgMoJACrwjXXcUEsU1cnhrGzHp9rWxdYPsTrKFJCLNWgkDVbdQMfpXaGY4oQnvS",
+        "snapshotHash": "09a4eb1fbe9f4b0dff0590ea0a18ca7a79b27cb58b771ca27c88be742e0ab699",
+        "mint": "Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6",
+        "cycle": "89SQpGdZh1vjJXbGk9nipTVz3ozE29Fbro2ff5PvbMUy",
+        "reserve": "FMtibMg7aiy7e3Ens47XursLJQrkvg9Wkd7boDgQB6pw",
+        "root": "11c390117dd88b9bb35d4afccf4875b421b65c03243b42a209db072ef0258cc3",
+        "cycleId": "49fc3e7fa5c18663f0f52979e9af8e3ca327e4bc7361290c9da5a96d6f5121e9",
+        "payoutAt": 1796860800,
+        "expiryGraceElapsed": true,
+        "cycleReserved": true,
+        "unspentLamports": "1185",
+        "leaves": [
+          {
+            "recipient": "HZdygnYG7QzGnUsWB9oJSQzGVLDknzf8hvc4f5ELTQbV",
+            "index": 5,
+            "amountLamports": "1185",
+            "bitmapPaid": false,
+            "legacyPaymentAccountAbsent": true,
+            "recipientAccountAbsent": true
+          }
+        ],
+        "nativeFunding": {
+          "verified": true,
+          "signature": "UPJzL82Yv4bSecUUbBDiRFPZCWEYdM5bbrLV4cHiMfQLNsGoTzJ3qDS2czzUZy6s8goZRcwtQuWCXZKXHJDMn1m",
+          "slot": 531171988,
+          "amountLamports": "11852",
+          "recipient": "2mF41CPXFZmCJY3wU8sbJAWpjfE3MNPw9UFdeU621aox"
+        }
+      },
+      {
+        "day": "2026-12-09",
+        "source": "3KPLPcmGp69owLsNnhscdkR5oNdRxEVrn8vHNJkWiiDqAvjchcf7MJaAVsab2jT9z9heKnrKM9Ne28dnCw5hkjsJ",
+        "snapshotHash": "09a4eb1fbe9f4b0dff0590ea0a18ca7a79b27cb58b771ca27c88be742e0ab699",
+        "mint": "Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6",
+        "cycle": "56jtqtNzX1vpoNatZZAmzPzUEP5aPwVt5rNHkdnUXzLR",
+        "reserve": "FMtibMg7aiy7e3Ens47XursLJQrkvg9Wkd7boDgQB6pw",
+        "root": "3b27a8f42de75f8bd18a1e5f082400a23d1ae817d2cab5de76b216d92459ba09",
+        "cycleId": "1fbfc66ac7ca489516df2d46d372f904e959aa798d86c08dab41f5e0ddc38d59",
+        "payoutAt": 1796860800,
+        "expiryGraceElapsed": true,
+        "cycleReserved": true,
+        "unspentLamports": "1185",
+        "leaves": [
+          {
+            "recipient": "HZdygnYG7QzGnUsWB9oJSQzGVLDknzf8hvc4f5ELTQbV",
+            "index": 5,
+            "amountLamports": "1185",
+            "bitmapPaid": false,
+            "legacyPaymentAccountAbsent": true,
+            "recipientAccountAbsent": true
+          }
+        ],
+        "nativeFunding": {
+          "verified": true,
+          "signature": "2wHtFBUTk77yKQTEUhqV2nda6o6kNBLFFXV3rmdGSskwsG3movsh9bxEYQF4se4RiU3q5h8K7YMugD1oQ3WRp5xD",
+          "slot": 531122900,
+          "amountLamports": "11852",
+          "recipient": "2mF41CPXFZmCJY3wU8sbJAWpjfE3MNPw9UFdeU621aox"
+        }
+      },
+      {
+        "day": "2026-12-09",
+        "source": "3WgnogfRDsd9RrHuDYBuQ9CQHgVZJ1MQYTKsCLGSnbKMtpYub34vgPxfhcqvxbuaLXJJXnaasR33dZPFGFxeHusv",
+        "snapshotHash": "09a4eb1fbe9f4b0dff0590ea0a18ca7a79b27cb58b771ca27c88be742e0ab699",
+        "mint": "Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6",
+        "cycle": "FiqwnfxaJq5o9J13J4Zo3k8oAhwgqk5Q9uWQAfnTsDv1",
+        "reserve": "FMtibMg7aiy7e3Ens47XursLJQrkvg9Wkd7boDgQB6pw",
+        "root": "cc03c3b293a86e19f175893e5b83b86cc982965e1e67812cab57b5d302b0ff0c",
+        "cycleId": "cad3e912adf01ecd3a934ad19f48c1bbaee040d80375bb3957beafed212bfed6",
+        "payoutAt": 1796860800,
+        "expiryGraceElapsed": true,
+        "cycleReserved": true,
+        "unspentLamports": "1185",
+        "leaves": [
+          {
+            "recipient": "HZdygnYG7QzGnUsWB9oJSQzGVLDknzf8hvc4f5ELTQbV",
+            "index": 5,
+            "amountLamports": "1185",
+            "bitmapPaid": false,
+            "legacyPaymentAccountAbsent": true,
+            "recipientAccountAbsent": true
+          }
+        ],
+        "nativeFunding": {
+          "verified": true,
+          "signature": "3cCfoMBMfeRPJkkeaHsArEbcGhvMrcq4P64ouaB59WMT3iaAJNymKyx3CM5T5U2QrZvkYgnerbsakjJXEqAW1Nms",
+          "slot": 531167291,
+          "amountLamports": "11852",
+          "recipient": "2mF41CPXFZmCJY3wU8sbJAWpjfE3MNPw9UFdeU621aox"
+        }
+      },
+      {
+        "day": "2026-12-09",
+        "source": "3Y15i6qkXAWU789q1fY3bdiEULKAUkz9TjmvpTnju6ikfe2kJsE6RP2CX16JKhDBFCDBr8BJBpNEE2Nrurzc86UM",
+        "snapshotHash": "09a4eb1fbe9f4b0dff0590ea0a18ca7a79b27cb58b771ca27c88be742e0ab699",
+        "mint": "Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6",
+        "cycle": "Fr5mTPx8h6eazQ444LEP9ZPNPonVSPvAz2hGWA51wJwe",
+        "reserve": "FMtibMg7aiy7e3Ens47XursLJQrkvg9Wkd7boDgQB6pw",
+        "root": "d0eae024923690397e52993c7f456ee890cc009c49f8a3bad1a5fd01a418bd4d",
+        "cycleId": "781c724167401b838fd941fd39dbaf99b13175be729e77ef72fc4704a6bbfdba",
+        "payoutAt": 1796860800,
+        "expiryGraceElapsed": true,
+        "cycleReserved": true,
+        "unspentLamports": "1185",
+        "leaves": [
+          {
+            "recipient": "HZdygnYG7QzGnUsWB9oJSQzGVLDknzf8hvc4f5ELTQbV",
+            "index": 5,
+            "amountLamports": "1185",
+            "bitmapPaid": false,
+            "legacyPaymentAccountAbsent": true,
+            "recipientAccountAbsent": true
+          }
+        ],
+        "nativeFunding": {
+          "verified": true,
+          "signature": "4EB59ouSZYQXazvBvSYUqVFkYhtjoUeZbG9vTKFwbZpn6hDqjxn3SgkX851WzDUbYeCtodNTXh2MtzRGRHvH4dV9",
+          "slot": 531173216,
+          "amountLamports": "11852",
+          "recipient": "2mF41CPXFZmCJY3wU8sbJAWpjfE3MNPw9UFdeU621aox"
+        }
+      },
+      {
+        "day": "2026-12-09",
+        "source": "3cmdgKnkNTXaA8AuLD7SsqzBSF2mrRCZdnKziYw1YLu2UbeJPoj6fHgbKjCFfW9p5RerswSczJmRae8rXYLmu2nu",
+        "snapshotHash": "09a4eb1fbe9f4b0dff0590ea0a18ca7a79b27cb58b771ca27c88be742e0ab699",
+        "mint": "Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6",
+        "cycle": "nG44rMmeA4BmZKynVrczgbaZjwJ4wcUbbEc7zEqpeFs",
+        "reserve": "FMtibMg7aiy7e3Ens47XursLJQrkvg9Wkd7boDgQB6pw",
+        "root": "b1684f3c743a97eaa495a265d83df67f04a4e592a520b2561bfbee8755588f0f",
+        "cycleId": "aa24d69776ce16948a9a637f449bc15a93ce68ad71342873ddb1d2d54698b78f",
+        "payoutAt": 1796860800,
+        "expiryGraceElapsed": true,
+        "cycleReserved": true,
+        "unspentLamports": "1185",
+        "leaves": [
+          {
+            "recipient": "HZdygnYG7QzGnUsWB9oJSQzGVLDknzf8hvc4f5ELTQbV",
+            "index": 5,
+            "amountLamports": "1185",
+            "bitmapPaid": false,
+            "legacyPaymentAccountAbsent": true,
+            "recipientAccountAbsent": true
+          }
+        ],
+        "nativeFunding": {
+          "verified": true,
+          "signature": "5mZgcq9rhGhfbjgeBrLHW4MHey1vufpHcsZnvmpRL5GDovDcvS8G5ayBs5uyNAQ6pbScKsoDzPskXQJUttUr7arf",
+          "slot": 531119917,
+          "amountLamports": "11852",
+          "recipient": "2mF41CPXFZmCJY3wU8sbJAWpjfE3MNPw9UFdeU621aox"
+        }
+      },
+      {
+        "day": "2026-12-09",
+        "source": "4GQVUm99y48eqS2fM1d6wEJf3Hn9UMT1XEgvmovJYnGcrCHu9cfTbvZmp9qpuwKGzPucExRuPYRHB5EeJodh2gFx",
+        "snapshotHash": "09a4eb1fbe9f4b0dff0590ea0a18ca7a79b27cb58b771ca27c88be742e0ab699",
+        "mint": "Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6",
+        "cycle": "AeEo7V3GDrc6NHySS3VvTF1tM2hzVqDXxhcKmXrmLiZh",
+        "reserve": "FMtibMg7aiy7e3Ens47XursLJQrkvg9Wkd7boDgQB6pw",
+        "root": "fcb3a1198535ce3baccf3e8286cadc68cb9ba54d74a13e51c62132091d0e319a",
+        "cycleId": "2db5691337af25acb3dbacbc0500a9291032ac39223689551646a91112d12f05",
+        "payoutAt": 1796860800,
+        "expiryGraceElapsed": true,
+        "cycleReserved": true,
+        "unspentLamports": "1185",
+        "leaves": [
+          {
+            "recipient": "HZdygnYG7QzGnUsWB9oJSQzGVLDknzf8hvc4f5ELTQbV",
+            "index": 5,
+            "amountLamports": "1185",
+            "bitmapPaid": false,
+            "legacyPaymentAccountAbsent": true,
+            "recipientAccountAbsent": true
+          }
+        ],
+        "nativeFunding": {
+          "verified": true,
+          "signature": "4vDXkUyh7Z4f4YGjCrRqY14yHz3trxg5FpdRSEmDR4tMri3Z1dCRff5pyV8LkZLYnxMLT2JU2PM1jJVaGReNen14",
+          "slot": 531189824,
+          "amountLamports": "11852",
+          "recipient": "2mF41CPXFZmCJY3wU8sbJAWpjfE3MNPw9UFdeU621aox"
+        }
+      },
+      {
+        "day": "2026-12-09",
+        "source": "5752Rii9Fn997qmzJCPUowyvaGMNWGaDYVpdZspjJpTyhCUbvebwEJPKBhiREMij7Uj6r9k1gchYSdvZQvMQ2RHu",
+        "snapshotHash": "09a4eb1fbe9f4b0dff0590ea0a18ca7a79b27cb58b771ca27c88be742e0ab699",
+        "mint": "BkLnJSsxPGhmbuXhKwtqhQ1C9Chwcp3Abe6hanRgWjuB",
+        "cycle": "Do3BA1PeYzRukd95HMkjvE8R8mrtYZKbpMgtP27XQJE4",
+        "reserve": "AqKNbpGZ9g2chi4wmonesaEwzC5yyPzkZ9RPFyScaFo5",
+        "root": "4568ab32ed370734e3dd41266a321761923b6b5269a1bcd8aa2a99983a5f48b9",
+        "cycleId": "239221c2d7e07753ba646d53903d0be6a6b0f2204af3dbbd1eca40e59edd73fe",
+        "payoutAt": 1796860800,
+        "expiryGraceElapsed": true,
+        "cycleReserved": true,
+        "unspentLamports": "3703",
+        "leaves": [
+          {
+            "recipient": "HZdygnYG7QzGnUsWB9oJSQzGVLDknzf8hvc4f5ELTQbV",
+            "index": 5,
+            "amountLamports": "3703",
+            "bitmapPaid": false,
+            "legacyPaymentAccountAbsent": true,
+            "recipientAccountAbsent": true
+          }
+        ],
+        "nativeFunding": {
+          "verified": true,
+          "signature": "4G5sGmqBjiKTByoMhGtmSKtxTSt3LaqAK1bCqZZmV684oxa5nz5X5JWnyZuCpyQhSWH1JzbmFAqmDt1oEAuD3LPD",
+          "slot": 531036186,
+          "amountLamports": "37034",
+          "recipient": "5Sc4HP5EWm2P6bCZdtzNsxgRgj8RvxJDBoHmq2H3FeTX"
+        }
+      },
+      {
+        "day": "2026-12-09",
+        "source": "iz4dfr8sxf5MXDL2ZBHifHJtxJ4VeRVFEzHk4emyfdjGy2xVwodzCfVojYLbDYQWtrN7xiDJJfkfks8STkDeAZT",
+        "snapshotHash": "09a4eb1fbe9f4b0dff0590ea0a18ca7a79b27cb58b771ca27c88be742e0ab699",
+        "mint": "Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6",
+        "cycle": "FLBu23JJEpVaQPcNjYtSnKpD5BNrc9ebHMRwm5L8MqqF",
+        "reserve": "FMtibMg7aiy7e3Ens47XursLJQrkvg9Wkd7boDgQB6pw",
+        "root": "44ecbc1b721232a836091bbce2f0cbcfeff6332f7f1cf2b695d8f440d2faab40",
+        "cycleId": "a3d4659cbbe605f472b203b9c2db84907d1761c1e2ce654b479a9f3b1bb97858",
+        "payoutAt": 1796860800,
+        "expiryGraceElapsed": true,
+        "cycleReserved": true,
+        "unspentLamports": "1185",
+        "leaves": [
+          {
+            "recipient": "HZdygnYG7QzGnUsWB9oJSQzGVLDknzf8hvc4f5ELTQbV",
+            "index": 5,
+            "amountLamports": "1185",
+            "bitmapPaid": false,
+            "legacyPaymentAccountAbsent": true,
+            "recipientAccountAbsent": true
+          }
+        ],
+        "nativeFunding": {
+          "verified": true,
+          "signature": "3hdsGh11iD1vqFhD3AptfYTG95t1BndpDZYXkbdWtuxpu7n3cfqKU5WsYC6eAvyNGNz6Nrpyy8xFCm82YW1Tzazv",
+          "slot": 531165249,
+          "amountLamports": "11852",
+          "recipient": "2mF41CPXFZmCJY3wU8sbJAWpjfE3MNPw9UFdeU621aox"
+        }
+      },
+      {
+        "day": "2026-12-10",
+        "source": "2nNw2b48GBHyVaLeq4KgKqHZ2oamQEFoifAMCTbPLMjmAZVRCFcr3aNpjyyiaxf7tpWVHXWqbJdGSDSHoztGmVYX",
+        "snapshotHash": "f6e9b8195d65ce9bc7ee25465764f7f5b062a05ad8aa928e4feda54bcde27ef6",
+        "mint": "Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6",
+        "cycle": "9jkFRWxbuKaeRQ9pAu1giEkUmrMYwb9GZe3gnP64pA4u",
+        "reserve": "FMtibMg7aiy7e3Ens47XursLJQrkvg9Wkd7boDgQB6pw",
+        "root": "158702d9cacaa20520063f4400aa31c170c48fd5cfdd6e98cf2d714454542a45",
+        "cycleId": "44a1de0d154d99276631b02174f68e540b6a4ea0201c1bbf7972ba6b46f6f7cc",
+        "payoutAt": 1796947200,
+        "expiryGraceElapsed": true,
+        "cycleReserved": true,
+        "unspentLamports": "1976",
+        "leaves": [
+          {
+            "recipient": "xePyT1fp26gbjpfhMdAarKKy1DvK6si6JpmMw9QdNZR",
+            "index": 5,
+            "amountLamports": "1976",
+            "bitmapPaid": false,
+            "legacyPaymentAccountAbsent": true,
+            "recipientAccountAbsent": true
+          }
+        ],
+        "nativeFunding": {
+          "verified": true,
+          "signature": "28q19cpttpqWTHXaCD6gGpL3XR99L2uZAbTdz5Q95cxT74AbTxSEc1cDHu53QmKXaXUWHAL9zRpYtToq1BZ3HACn",
+          "slot": 531398203,
+          "amountLamports": "11853",
+          "recipient": "2mF41CPXFZmCJY3wU8sbJAWpjfE3MNPw9UFdeU621aox"
+        }
+      },
+      {
+        "day": "2026-12-10",
+        "source": "3X1UwvhTu9mpnkvxias4VHxS3irVAVTZTVMdnvsViZaSLniFrtKqucs9X6dmM3sJEmzLEQKBWq4aTTpxkF6SoBSW",
+        "snapshotHash": "f6e9b8195d65ce9bc7ee25465764f7f5b062a05ad8aa928e4feda54bcde27ef6",
+        "mint": "Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6",
+        "cycle": "AkePizMcGTxmKgzgrJvk2qjsCmr4BSDbkkf5rZK9aoRy",
+        "reserve": "FMtibMg7aiy7e3Ens47XursLJQrkvg9Wkd7boDgQB6pw",
+        "root": "56bb9985fea20e9ffebba8b3f025458ff3cc1d7526d255fa446cddebd53005d0",
+        "cycleId": "c54971f87309397433f9505f71f4571fc6d68e43910b44fd7ecaa6306223abb4",
+        "payoutAt": 1796947200,
+        "expiryGraceElapsed": true,
+        "cycleReserved": true,
+        "unspentLamports": "1975",
+        "leaves": [
+          {
+            "recipient": "xePyT1fp26gbjpfhMdAarKKy1DvK6si6JpmMw9QdNZR",
+            "index": 5,
+            "amountLamports": "1975",
+            "bitmapPaid": false,
+            "legacyPaymentAccountAbsent": true,
+            "recipientAccountAbsent": true
+          }
+        ],
+        "nativeFunding": {
+          "verified": true,
+          "signature": "5StYT4Bdd3txYapzG7NGD8fb4y6ehXuS9G2mGtSyvXvZTASCmvwcRMrdx8zgBaWhaSzTEFHBsDe7b1EFbEPCNRfL",
+          "slot": 531508927,
+          "amountLamports": "11852",
+          "recipient": "2mF41CPXFZmCJY3wU8sbJAWpjfE3MNPw9UFdeU621aox"
+        }
+      },
+      {
+        "day": "2026-12-10",
+        "source": "411tdKTT1AS8oELxwCb9PiC83JG6z9eCkKNKikfRBSBf2rBGgQeHkCHQnjLuLmZ1vn8hHoYXYcUajQ75C4zpkJYJ",
+        "snapshotHash": "f6e9b8195d65ce9bc7ee25465764f7f5b062a05ad8aa928e4feda54bcde27ef6",
+        "mint": "Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6",
+        "cycle": "93biDMo4neGDniccK2hRmZG96YCXK6sioeCZ2c2EUmn4",
+        "reserve": "FMtibMg7aiy7e3Ens47XursLJQrkvg9Wkd7boDgQB6pw",
+        "root": "9f42e92d6c19154915432abc3b1df579c0d45c2168c2633b98a6d2b9de1ae504",
+        "cycleId": "8056edff3fd4b39e5b31e18ec590736cf85d743bdd7d3f165304a668b894eaf9",
+        "payoutAt": 1796947200,
+        "expiryGraceElapsed": true,
+        "cycleReserved": true,
+        "unspentLamports": "1975",
+        "leaves": [
+          {
+            "recipient": "xePyT1fp26gbjpfhMdAarKKy1DvK6si6JpmMw9QdNZR",
+            "index": 5,
+            "amountLamports": "1975",
+            "bitmapPaid": false,
+            "legacyPaymentAccountAbsent": true,
+            "recipientAccountAbsent": true
+          }
+        ],
+        "nativeFunding": {
+          "verified": true,
+          "signature": "4boohZh3XU189fHUW5u4XUEvUqGATqpKy8Jxta6ka6GwoqM3ABi3UkFbvzYurCqi27QsKwY97zHgpU5ZRaeN59f3",
+          "slot": 531395702,
+          "amountLamports": "11851",
+          "recipient": "2mF41CPXFZmCJY3wU8sbJAWpjfE3MNPw9UFdeU621aox"
+        }
+      },
+      {
+        "day": "2026-12-10",
+        "source": "4XsyrWoc3E6P5TPxcsM5SUT5945ar4Un8ALS9UxDBTAxYVbipKhTP4mHnf6sDgD7NAWVL4qeyj9cdpUAGpnS3EJS",
+        "snapshotHash": "f6e9b8195d65ce9bc7ee25465764f7f5b062a05ad8aa928e4feda54bcde27ef6",
+        "mint": "Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6",
+        "cycle": "6VYGBaLJAUojfWf1DYpVuasJtiWdeZwyB4dujfwBNkv7",
+        "reserve": "FMtibMg7aiy7e3Ens47XursLJQrkvg9Wkd7boDgQB6pw",
+        "root": "a89b5dbbad94a453ad28910837362daf91cfb9c545d33c8adfcce3ec32b94ba8",
+        "cycleId": "bd7b288c465b40eb5791253d993683e8c1a52b43af6225ddc717af1a0e493f4f",
+        "payoutAt": 1796947200,
+        "expiryGraceElapsed": true,
+        "cycleReserved": true,
+        "unspentLamports": "1976",
+        "leaves": [
+          {
+            "recipient": "xePyT1fp26gbjpfhMdAarKKy1DvK6si6JpmMw9QdNZR",
+            "index": 5,
+            "amountLamports": "1976",
+            "bitmapPaid": false,
+            "legacyPaymentAccountAbsent": true,
+            "recipientAccountAbsent": true
+          }
+        ],
+        "nativeFunding": {
+          "verified": true,
+          "signature": "382WwJnDq1RKNP5Rc5yzg7gekz7CQ4yEDC4PE71NVvGJ4uWJcGTz424vy46rPvsNxc8nTRo2tyJB9ckLh1dtu8Kp",
+          "slot": 531390719,
+          "amountLamports": "11853",
+          "recipient": "2mF41CPXFZmCJY3wU8sbJAWpjfE3MNPw9UFdeU621aox"
+        }
+      },
+      {
+        "day": "2026-12-10",
+        "source": "6ZBykNdYa7JGuSa7MJXN2XZdbwVX1PLNmbnm8LfaxsVhKx2BAgWvEjUcq3jhkLvv3ojSFXYd9aprcTNFL5UKDGy",
+        "snapshotHash": "f6e9b8195d65ce9bc7ee25465764f7f5b062a05ad8aa928e4feda54bcde27ef6",
+        "mint": "Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6",
+        "cycle": "7PLPqABcBgSFsCH8gHDfoXaRnYCjUb46nfBV8t8ArXdz",
+        "reserve": "FMtibMg7aiy7e3Ens47XursLJQrkvg9Wkd7boDgQB6pw",
+        "root": "0a286b51c62c20a33bca5ce8a96647582b574d8ac66dfbb569de4007acd2e763",
+        "cycleId": "42cb99c9d0d95737baa7b0cef94da112c41fe06cf28cb8281152d7dd48983878",
+        "payoutAt": 1796947200,
+        "expiryGraceElapsed": true,
+        "cycleReserved": true,
+        "unspentLamports": "1975",
+        "leaves": [
+          {
+            "recipient": "xePyT1fp26gbjpfhMdAarKKy1DvK6si6JpmMw9QdNZR",
+            "index": 5,
+            "amountLamports": "1975",
+            "bitmapPaid": false,
+            "legacyPaymentAccountAbsent": true,
+            "recipientAccountAbsent": true
+          }
+        ],
+        "nativeFunding": {
+          "verified": true,
+          "signature": "38UEEGjXd8sTHdserRcFVZw2XFMf2xvSDheCSY8QfMweqYrs7HmFesNDTf79f6wq9zf6KPwvmDhxQCHrGhEH6cti",
+          "slot": 531385494,
+          "amountLamports": "11852",
+          "recipient": "2mF41CPXFZmCJY3wU8sbJAWpjfE3MNPw9UFdeU621aox"
+        }
+      },
+      {
+        "day": "2026-12-10",
+        "source": "8dqfHTzdzt9JgpFmw1PHtQm5xpKLzcumwAcYjBwPesJb1YgCmcZoYMgQ2tEopQj5oWmGzKqZ65bxZ1tVupqVbC3",
+        "snapshotHash": "f6e9b8195d65ce9bc7ee25465764f7f5b062a05ad8aa928e4feda54bcde27ef6",
+        "mint": "Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6",
+        "cycle": "Bo84eVRmFhpXoGHKdX1AcKpkTeMw9MYmqqVjr6Z3GPm7",
+        "reserve": "FMtibMg7aiy7e3Ens47XursLJQrkvg9Wkd7boDgQB6pw",
+        "root": "6a8d21caf6cec9c021929ff5a5452dae60f941cc542b180716861ee0cd35a049",
+        "cycleId": "4abe020bfe9c45df4d9fecde9c39cd50362e9b97741a22ec6686e512dfba826d",
+        "payoutAt": 1796947200,
+        "expiryGraceElapsed": true,
+        "cycleReserved": true,
+        "unspentLamports": "1975",
+        "leaves": [
+          {
+            "recipient": "xePyT1fp26gbjpfhMdAarKKy1DvK6si6JpmMw9QdNZR",
+            "index": 5,
+            "amountLamports": "1975",
+            "bitmapPaid": false,
+            "legacyPaymentAccountAbsent": true,
+            "recipientAccountAbsent": true
+          }
+        ],
+        "nativeFunding": {
+          "verified": true,
+          "signature": "B3sUn28YUVfw1SxwZD7wbWW6WWQyGLsdJhKDP7XoViqT7yyncmhJ3VBK6viYdpmJzbwsQJ4ZDNvZQSgAieJGvL6",
+          "slot": 531507936,
+          "amountLamports": "11851",
+          "recipient": "2mF41CPXFZmCJY3wU8sbJAWpjfE3MNPw9UFdeU621aox"
+        }
+      },
+      {
+        "day": "2026-12-10",
+        "source": "hkbYNjwcwbnWQdip2LdabC9rKodD2BRaYLggXSpCkEpbEXHeSd7r2bi5tubpJTZL22AmnAzA1gK2SUCqmGqS5vh",
+        "snapshotHash": "f6e9b8195d65ce9bc7ee25465764f7f5b062a05ad8aa928e4feda54bcde27ef6",
+        "mint": "Cpo1Zn6t6nWJY6ruGhVwUqAS3Q4yXybBftv2VgBvnzv6",
+        "cycle": "25RBxYYDD5NJLUeq9AJWXNjgZADeKog4Tk1YzqwTodSJ",
+        "reserve": "FMtibMg7aiy7e3Ens47XursLJQrkvg9Wkd7boDgQB6pw",
+        "root": "e43dc31bf62c639d2eeeed8332a5ed228b59ee771800773ac81354c1f88c2209",
+        "cycleId": "d6a3d3087ef58dcc3d502aa1f8be6cf45a9d3c966a46dc6031b033756dce7bd0",
+        "payoutAt": 1796947200,
+        "expiryGraceElapsed": true,
+        "cycleReserved": true,
+        "unspentLamports": "1975",
+        "leaves": [
+          {
+            "recipient": "xePyT1fp26gbjpfhMdAarKKy1DvK6si6JpmMw9QdNZR",
+            "index": 5,
+            "amountLamports": "1975",
+            "bitmapPaid": false,
+            "legacyPaymentAccountAbsent": true,
+            "recipientAccountAbsent": true
+          }
+        ],
+        "nativeFunding": {
+          "verified": true,
+          "signature": "2e4L2XbTN7A6C3dKfmTSgFzQkBmPWZGmzYQw4WNu8iadoLHjnv5aENsEzmreirDfhyBbPy9U1TFExTgCjDjHJgMX",
+          "slot": 531388984,
+          "amountLamports": "11851",
+          "recipient": "2mF41CPXFZmCJY3wU8sbJAWpjfE3MNPw9UFdeU621aox"
+        }
+      }
+    ],
+    "refused": [],
+    "aggregateReserveVerified": true
+  },
+  "totalRpcReads": 46,
+  "elapsedMilliseconds": 21677
+}

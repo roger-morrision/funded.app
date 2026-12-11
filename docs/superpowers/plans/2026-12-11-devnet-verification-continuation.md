@@ -21,5 +21,5 @@
 - [x] Daily/holder: inspect current ordinary-period evidence and pending common-USD coverage; fix proven indexing/history defects with focused regressions.
 - [x] Restore: exercise real local PostgreSQL/FILE backup/restore and process restart boundaries with retained original identities; fix proven tooling/store defects without changing policy.
 - [x] Buyback: refresh public/service/approved source readiness and prepare an exact bounded proposal or precise blockers without transactions or new signatures.
-- [ ] Root: inspect actual historical native proof where available, integrate and independently review any changes, run appropriate checks and deploy changed source to Devnet if needed.
-- [ ] Root: record exact verification scope, compare Mainnet identities and list remaining owner actions.
+- [x] Root: inspect actual historical native proof where available, integrate and independently review any changes, run appropriate checks and deploy changed source to Devnet if needed.
+- [x] Root: record exact verification scope, compare Mainnet identities and list remaining owner actions.

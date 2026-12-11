@@ -1,0 +1,180 @@
+{
+  "sampledAt": "2026-12-11T02:37:25.585Z",
+  "originalSha256": "f240814627ec151731fa7e03b5beb449e194919e8a7f9833f2c8da9713cdd151",
+  "window": {
+    "day": "2026-12-06",
+    "start": 1796515200,
+    "end": 1796601600,
+    "seconds": 86400,
+    "snapshotHash": "b6195d807a14824555686dbd4f9b6e588a864bb46cc2b04e03aa23bb41f2f3d0",
+    "eligibilityBasis": "settlement-time-v1",
+    "scoringBasis": "common-usd-v2",
+    "referralScoring": "historical direct-only",
+    "fullEvidenceSources": 10,
+    "selectedSource": "2FMxZutfd2zUoqkG5XLtjtMDs2nDjiz1GcZw9QnHAdq5ey81FLJfxLU6ewHYKcSNvRCSphY6EtoT3aJQtaLkRebQ"
+  },
+  "holder": {
+    "periodSeconds": 3600,
+    "periodStart": 1796468400,
+    "cutoffAt": 1796472000,
+    "payoutAt": 1796472000,
+    "selectedId": "BkLnJSsxPGhmbuXhKwtqhQ1C9Chwcp3Abe6hanRgWjuB:1796468400:holder:SOL"
+  },
+  "rpcReads": {
+    "getGenesisHash": 1,
+    "getAccountInfo": 11,
+    "getTransaction": 3
+  },
+  "signaturesCreated": 0,
+  "transactionsSubmitted": 0,
+  "genesisVerified": true,
+  "programVerified": true,
+  "native": {
+    "holder": {
+      "status": "verified",
+      "schedules": [
+        {
+          "id": "BkLnJSsxPGhmbuXhKwtqhQ1C9Chwcp3Abe6hanRgWjuB:1796468400:holder:SOL",
+          "mint": "BkLnJSsxPGhmbuXhKwtqhQ1C9Chwcp3Abe6hanRgWjuB",
+          "periodStart": 1796468400,
+          "recipients": 2,
+          "amount": "88888",
+          "payments": [
+            {
+              "recipient": "7ngaVZdeipr6uZy2inh267PjZLLYFuAfsPoTRZixjJMk",
+              "amount": "31738",
+              "signature": "59JmjF9qUSmm9CNyXtS4Z72mNm48WSwJTSMUWoZJPQRaqcbk92bJPESEm9gpQy3AHpP6yfeV6bS7jqQG3WhFAvYE",
+              "slot": 529736618
+            },
+            {
+              "recipient": "Gv3uSJu2Ki7eqC6V4H1Fc31MMXLih6TJR19a5sydPfr7",
+              "amount": "57150",
+              "signature": "59JmjF9qUSmm9CNyXtS4Z72mNm48WSwJTSMUWoZJPQRaqcbk92bJPESEm9gpQy3AHpP6yfeV6bS7jqQG3WhFAvYE",
+              "slot": 529736618
+            }
+          ],
+          "frozenCycleVerified": true,
+          "recipientCreditsVerified": true,
+          "vaultDebitsVerified": true
+        }
+      ],
+      "unavailable": []
+    },
+    "daily": {
+      "status": "verified",
+      "expectedPaidRecords": 5,
+      "checkedRecords": 5,
+      "unavailable": 0,
+      "verifiedPayments": [
+        {
+          "signature": "5cA5HwSbrEukh4y9H7GPBMjvLqziq9EV5ytYbkd5THFrJaF1NvfVu1dbvuRAYRwfPCwAKbe2dL7oX6C54UMDSGaD",
+          "finalized": true,
+          "balanceDeltaVerified": true,
+          "amount": "10666",
+          "amountReceived": "10666",
+          "slot": 530321208,
+          "blockTime": 1796612614,
+          "feeLamports": 5000,
+          "feePayer": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+          "source": "daily-bonus",
+          "to": "2actLkm7XNzh9d5cEt4VqkbA8Hgmdj6sfsMM8KexKZrP",
+          "mint": "6zNzvSRKjhD29GnHgWUfY3pBSBztTgpfHSDCpUzi16yi",
+          "day": "2026-12-06",
+          "amountLamports": 10666,
+          "actualReceivedLamports": 10666,
+          "recipientRentLamports": 0,
+          "paymentAccount": "DPWfgk4WrSyNriw18y3FcFde24f6rb3Uks4y31E6c3Dr",
+          "cycleId": "99247fe4bddd863b9607b5f515dca4f3dd0f21c83a445fbbb664823aee5b71ce",
+          "paidAt": 1796612614
+        },
+        {
+          "signature": "5cA5HwSbrEukh4y9H7GPBMjvLqziq9EV5ytYbkd5THFrJaF1NvfVu1dbvuRAYRwfPCwAKbe2dL7oX6C54UMDSGaD",
+          "finalized": true,
+          "balanceDeltaVerified": true,
+          "amount": "24889",
+          "amountReceived": "24889",
+          "slot": 530321208,
+          "blockTime": 1796612614,
+          "feeLamports": 5000,
+          "feePayer": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+          "source": "daily-bonus",
+          "to": "7ngaVZdeipr6uZy2inh267PjZLLYFuAfsPoTRZixjJMk",
+          "mint": "6zNzvSRKjhD29GnHgWUfY3pBSBztTgpfHSDCpUzi16yi",
+          "day": "2026-12-06",
+          "amountLamports": 24889,
+          "actualReceivedLamports": 24889,
+          "recipientRentLamports": 0,
+          "paymentAccount": "DPWfgk4WrSyNriw18y3FcFde24f6rb3Uks4y31E6c3Dr",
+          "cycleId": "99247fe4bddd863b9607b5f515dca4f3dd0f21c83a445fbbb664823aee5b71ce",
+          "paidAt": 1796612614
+        },
+        {
+          "signature": "5cA5HwSbrEukh4y9H7GPBMjvLqziq9EV5ytYbkd5THFrJaF1NvfVu1dbvuRAYRwfPCwAKbe2dL7oX6C54UMDSGaD",
+          "finalized": true,
+          "balanceDeltaVerified": true,
+          "amount": "10667",
+          "amountReceived": "10667",
+          "slot": 530321208,
+          "blockTime": 1796612614,
+          "feeLamports": 5000,
+          "feePayer": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+          "source": "daily-bonus",
+          "to": "8ZCtLWxvBGwniEgybr1k89wS9NSaKrgxF4kPDvGvn1Wk",
+          "mint": "6zNzvSRKjhD29GnHgWUfY3pBSBztTgpfHSDCpUzi16yi",
+          "day": "2026-12-06",
+          "amountLamports": 10667,
+          "actualReceivedLamports": 10667,
+          "recipientRentLamports": 0,
+          "paymentAccount": "DPWfgk4WrSyNriw18y3FcFde24f6rb3Uks4y31E6c3Dr",
+          "cycleId": "99247fe4bddd863b9607b5f515dca4f3dd0f21c83a445fbbb664823aee5b71ce",
+          "paidAt": 1796612614
+        },
+        {
+          "signature": "5cA5HwSbrEukh4y9H7GPBMjvLqziq9EV5ytYbkd5THFrJaF1NvfVu1dbvuRAYRwfPCwAKbe2dL7oX6C54UMDSGaD",
+          "finalized": true,
+          "balanceDeltaVerified": true,
+          "amount": "7111",
+          "amountReceived": "7111",
+          "slot": 530321208,
+          "blockTime": 1796612614,
+          "feeLamports": 5000,
+          "feePayer": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+          "source": "daily-bonus",
+          "to": "8a9EqcqAEwMUeZFZtdEQuYn1P9Sq4T8EsMqFki5h2ASU",
+          "mint": "6zNzvSRKjhD29GnHgWUfY3pBSBztTgpfHSDCpUzi16yi",
+          "day": "2026-12-06",
+          "amountLamports": 7111,
+          "actualReceivedLamports": 7111,
+          "recipientRentLamports": 0,
+          "paymentAccount": "DPWfgk4WrSyNriw18y3FcFde24f6rb3Uks4y31E6c3Dr",
+          "cycleId": "99247fe4bddd863b9607b5f515dca4f3dd0f21c83a445fbbb664823aee5b71ce",
+          "paidAt": 1796612614
+        },
+        {
+          "signature": "5rdVRYaxy4oLFdM5z2VHsGJNqjiYYDHq2xCpz7osUxrjronCyFD1ZJvNyCFNJynanuKo6BxbJveEfBcEgiTUxzjv",
+          "finalized": true,
+          "balanceDeltaVerified": true,
+          "amount": "35556",
+          "amountReceived": "35556",
+          "slot": 530321260,
+          "blockTime": 1796612626,
+          "feeLamports": 5000,
+          "feePayer": "7epA9KQ5wkwo5wZ5kcY8CfVUvpwVJoAMz2RNqt2ZwK5Y",
+          "source": "daily-bonus",
+          "to": "ER7zhtSwfSu7B5Wb7uFwnWSZPLMmezmSXieY5JyLFzXC",
+          "mint": "6zNzvSRKjhD29GnHgWUfY3pBSBztTgpfHSDCpUzi16yi",
+          "day": "2026-12-06",
+          "amountLamports": 35556,
+          "actualReceivedLamports": 35556,
+          "recipientRentLamports": 0,
+          "paymentAccount": "DPWfgk4WrSyNriw18y3FcFde24f6rb3Uks4y31E6c3Dr",
+          "cycleId": "99247fe4bddd863b9607b5f515dca4f3dd0f21c83a445fbbb664823aee5b71ce",
+          "paidAt": 1796612626
+        }
+      ],
+      "note": "Rebuilds recorded ranking/allocation snapshots and validates source attribution, on-chain cycles, Merkle leaves, vault debits and recipient credits. Live worker restart is not exercised."
+    },
+    "uniqueTransactionsRead": 3
+  },
+  "success": true
+}

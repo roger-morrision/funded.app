@@ -1,0 +1,354 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-11T03:25:03.709Z",
+  "scope": "Devnet continuation: deployed host backup tooling, live quiesced backup/isolated restore, read-only native receipt verification and remaining owner actions",
+  "application": {
+    "revision": "728a9bfa676cb7648fa6260c51661cf183996ad7",
+    "image": "sha256:2bf05ae80a8136ce6b8cd4fbcb68ee5c83ab58a4f2cc8caa8a6e3b28c20f869a",
+    "publicOrigin": "https://funded.vip"
+  },
+  "tool": {
+    "revision": "e318c20eff57aaf154b468cf88321b8153b99ce7",
+    "path": "/opt/funded-vip-devnet/tools/e318c20eff57aaf154b468cf88321b8153b99ce7/devnet-backup-restore.py",
+    "files": [
+      {
+        "name": "devnet-backup-restore.py",
+        "sha256": "edc5ac2292e536d14b19ef3debf18db3cdf94b3a128edb56f36e15a72041f26c"
+      },
+      {
+        "name": "devnet_backup_tunnel.py",
+        "sha256": "5a959bb623ce25f04a880b0080d353b75ede2ea7d56a83f26ff50dd27bfab707"
+      }
+    ],
+    "bothGitLfFilesPinned": true,
+    "livePreflightPassed": true
+  },
+  "backup": {
+    "schemaVersion": 2,
+    "cluster": "devnet",
+    "project": "funded-vip-devnet",
+    "revision": "728a9bfa676cb7648fa6260c51661cf183996ad7",
+    "appImage": "sha256:2bf05ae80a8136ce6b8cd4fbcb68ee5c83ab58a4f2cc8caa8a6e3b28c20f869a",
+    "priceSignerRevision": "ec3fa6b09bc27d5ce882ba6185a931a81306e3b9",
+    "priceSignerImage": "sha256:f24cab2a1364225b4c1d7368625589619763bf6caec19a9c86af8e6efb965b5c",
+    "databaseImage": "sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73",
+    "databaseBytes": 49862323,
+    "financialFileBytes": 22136523,
+    "status": "passed-isolated-restore",
+    "writerIds": {
+      "fee-collector": "276078c78bb449ec53ac682dfebd2d8d98149f4851e27890836dd066386493e2",
+      "buyback-worker": "d9be808fd407300e50f13c4256227adbd93343984c6079a2359e4c5ace9ee9b6",
+      "agency-buyback-worker": "071c67c74b6878ac9c18f0f92e6f9694b6f4b67daac6dbcda962c830086ac36d",
+      "app": "288000755c71509f4f77e0a0fa9f04b339797ee34511bc6cd517e167aa6f3507",
+      "price-signer": "36afd0cf5cfd90744670e2a4f9525a72bce9e6d8c8fa0941029a9e8a5ff8bb17"
+    },
+    "startedAt": 1796959153,
+    "artifacts": {
+      "database.dump": {
+        "sha256": "9d91ae22c382a56d1a6d6c6f0496eda8069e3c7c0ee5fe23d5184ae088f524fd",
+        "bytes": 3590676
+      },
+      "app.tar.gz": {
+        "sha256": "1769935836a4411833d32a3e4e30d26fc1d6f3cbb95b98a62d1a63108790cfc9",
+        "bytes": 2480019
+      },
+      "price-signer.tar.gz": {
+        "sha256": "0a3130bd58e0e8ed60b7affffc0cd103a7f58d434836bc2ea932d50330e4650a",
+        "bytes": 8509
+      }
+    },
+    "consistentStoppedSnapshot": true,
+    "writersResumed": true,
+    "resumeErrors": {},
+    "unhealthyWriters": [],
+    "tunnelRefreshed": true,
+    "tunnelNamespaceVerified": true,
+    "tables": 28,
+    "rows": 17507,
+    "filesystemHashesMatched": true,
+    "databaseRowsMatched": true,
+    "noPublicRestorePorts": true,
+    "finishedAt": 1796959304,
+    "privateOutput": "/opt/funded-vip-devnet/backup-20261211-network-resume-restore",
+    "privateVerificationSha256": "6ec19b4ff80314e2b09b15004469a616fe16db3f5e62d640d231e8c19148f939",
+    "limits": {
+      "memoryMiB": 512,
+      "cpu": 1,
+      "postgresDataTmpfsMiB": 384,
+      "network": "none",
+      "rootReadOnly": true,
+      "hostDataMounts": false
+    },
+    "productionDataWasNotRestored": true
+  },
+  "postResume": {
+    "at": "2026-12-11T03:23:48.870619+00:00",
+    "runningServices": 9,
+    "configuredHealthyChecks": 8,
+    "allOriginalDevnetContainerIdsAndImagesRetained": true,
+    "feeCollector": {
+      "id": "276078c78bb449ec53ac682dfebd2d8d98149f4851e27890836dd066386493e2",
+      "startedAt": "2026-12-11T03:19:23.722889079Z",
+      "health": "healthy",
+      "restartCount": 0,
+      "heartbeat": {
+        "at": "2026-12-11T03:23:46.657Z",
+        "status": "ready",
+        "checked": 61,
+        "collected": 0,
+        "settled": 0,
+        "disbursed": 0,
+        "settlementErrors": 0,
+        "pendingSettlement": 0
+      },
+      "heartbeatAfterResume": true,
+      "heartbeatAgeSeconds": 1.585094
+    },
+    "remainingRestoreContainers": [],
+    "publicChecks": {
+      "/api/status": {
+        "status": 200,
+        "cluster": "devnet",
+        "build": "728a9bfa676cb7648fa6260c51661cf183996ad7"
+      },
+      "/api/health": {
+        "status": 200,
+        "ok": true,
+        "cluster": "devnet",
+        "xOAuth": true
+      },
+      "/api/v3-launch-config": {
+        "status": 200,
+        "ready": true,
+        "cluster": "devnet",
+        "reasons": []
+      },
+      "/build-settings.json": {
+        "status": 200,
+        "cluster": "devnet",
+        "exploreCluster": "devnet"
+      },
+      "/api/x-fee/status": {
+        "status": 200,
+        "ready": true,
+        "cluster": "devnet",
+        "scope": "per-mint-v3",
+        "reasons": []
+      },
+      "/api/x/me": {
+        "status": 200,
+        "configured": true,
+        "authenticated": false
+      },
+      "/api/x-fee/claims": {
+        "status": 401,
+        "signInRequired": true
+      },
+      "/api/admin/session": {
+        "status": 401,
+        "signInRequired": true
+      },
+      "/api/admin/fee-wallets": {
+        "status": 401,
+        "signInRequired": true
+      },
+      "/api/admin/operations-payouts/requests": {
+        "status": 401,
+        "signInRequired": true
+      },
+      "/api/pump/explore?limit=5&sort=last_trade_timestamp": {
+        "status": 200,
+        "publicListAvailable": true
+      },
+      "/status": {
+        "status": 302,
+        "sameOriginAdminRoute": true,
+        "adminPageStatus": 200,
+        "adminPageHasWalletGate": true
+      }
+    },
+    "browser": {
+      "startTime": "2026-12-11T03:22:55.589Z",
+      "duration": 35719.632999999994,
+      "expected": 6,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    }
+  },
+  "mainnet": {
+    "unchanged": true,
+    "count": 7,
+    "before": {
+      "richpad-mainnet-app-1": {
+        "id": "9db00c51ff7b860aedb9343c04339839123a02d1070b4932d0e2e629773871ef",
+        "imageId": "sha256:1520d72e23c279d6af1816b2ab572bbb2fe7ee21222c81e431e01575df7687bf",
+        "imageReference": "sha256:1520d72e23c279d6af1816b2ab572bbb2fe7ee21222c81e431e01575df7687bf",
+        "startedAt": "2026-12-06T16:17:04.597919509Z"
+      },
+      "richpad-mainnet-db-1": {
+        "id": "9dfad8bcec5a4e445b3a211f87192647c546049d6b2660e1d1221eb1aa6a13dd",
+        "imageId": "sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73",
+        "imageReference": "postgres@sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73",
+        "startedAt": "2026-11-17T01:57:03.572435585Z"
+      },
+      "richpad-mainnet-https-1": {
+        "id": "d151cc014f7aa185e74b27eb3aa5f092c4aeadcdf10ca832481a74cb3ae15d6e",
+        "imageId": "sha256:78bd35025c7ba85961dd149ae670315129954e77abe2383ac47c89106b35ade9",
+        "imageReference": "caddy@sha256:78bd35025c7ba85961dd149ae670315129954e77abe2383ac47c89106b35ade9",
+        "startedAt": "2026-11-17T01:57:03.576988713Z"
+      },
+      "richpad-mainnet-rpc-cache-1": {
+        "id": "472896c8c9b1f47732ee77e62fa40a6ce97435403986434dc2409d49830325a4",
+        "imageId": "sha256:21090af93f8324db2f0f0f4f38a7c60369d47d917e000c3423d89d2ae2883537",
+        "imageReference": "redis@sha256:21090af93f8324db2f0f0f4f38a7c60369d47d917e000c3423d89d2ae2883537",
+        "startedAt": "2026-11-17T01:57:03.553150867Z"
+      },
+      "richpad-mainnet-rpc-gateway-1": {
+        "id": "4f8c81a889dc7266491f8543aaf2bc350b1edab03a90a76e7acc81765a8695af",
+        "imageId": "sha256:1520d72e23c279d6af1816b2ab572bbb2fe7ee21222c81e431e01575df7687bf",
+        "imageReference": "sha256:1520d72e23c279d6af1816b2ab572bbb2fe7ee21222c81e431e01575df7687bf",
+        "startedAt": "2026-12-06T16:16:58.791076152Z"
+      },
+      "richpad-program-mainnet-prep-cache-1": {
+        "id": "6baaddbe5626613a01df0b46f6f11de1a99ed80539101ecc7128766048fca0b8",
+        "imageId": "sha256:21090af93f8324db2f0f0f4f38a7c60369d47d917e000c3423d89d2ae2883537",
+        "imageReference": "sha256:21090af93f8324db2f0f0f4f38a7c60369d47d917e000c3423d89d2ae2883537",
+        "startedAt": "2026-11-24T01:12:23.660390628Z"
+      },
+      "richpad-program-mainnet-prep-db-1": {
+        "id": "b28448a4f77b13d1650c13883ed0fa8ade2077beba23d8f1f3f06c8c2bd7b1c4",
+        "imageId": "sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73",
+        "imageReference": "sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73",
+        "startedAt": "2026-11-24T01:12:23.664280417Z"
+      }
+    },
+    "after": {
+      "richpad-mainnet-app-1": {
+        "id": "9db00c51ff7b860aedb9343c04339839123a02d1070b4932d0e2e629773871ef",
+        "imageId": "sha256:1520d72e23c279d6af1816b2ab572bbb2fe7ee21222c81e431e01575df7687bf",
+        "imageReference": "sha256:1520d72e23c279d6af1816b2ab572bbb2fe7ee21222c81e431e01575df7687bf",
+        "startedAt": "2026-12-06T16:17:04.597919509Z"
+      },
+      "richpad-mainnet-db-1": {
+        "id": "9dfad8bcec5a4e445b3a211f87192647c546049d6b2660e1d1221eb1aa6a13dd",
+        "imageId": "sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73",
+        "imageReference": "postgres@sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73",
+        "startedAt": "2026-11-17T01:57:03.572435585Z"
+      },
+      "richpad-mainnet-https-1": {
+        "id": "d151cc014f7aa185e74b27eb3aa5f092c4aeadcdf10ca832481a74cb3ae15d6e",
+        "imageId": "sha256:78bd35025c7ba85961dd149ae670315129954e77abe2383ac47c89106b35ade9",
+        "imageReference": "caddy@sha256:78bd35025c7ba85961dd149ae670315129954e77abe2383ac47c89106b35ade9",
+        "startedAt": "2026-11-17T01:57:03.576988713Z"
+      },
+      "richpad-mainnet-rpc-cache-1": {
+        "id": "472896c8c9b1f47732ee77e62fa40a6ce97435403986434dc2409d49830325a4",
+        "imageId": "sha256:21090af93f8324db2f0f0f4f38a7c60369d47d917e000c3423d89d2ae2883537",
+        "imageReference": "redis@sha256:21090af93f8324db2f0f0f4f38a7c60369d47d917e000c3423d89d2ae2883537",
+        "startedAt": "2026-11-17T01:57:03.553150867Z"
+      },
+      "richpad-mainnet-rpc-gateway-1": {
+        "id": "4f8c81a889dc7266491f8543aaf2bc350b1edab03a90a76e7acc81765a8695af",
+        "imageId": "sha256:1520d72e23c279d6af1816b2ab572bbb2fe7ee21222c81e431e01575df7687bf",
+        "imageReference": "sha256:1520d72e23c279d6af1816b2ab572bbb2fe7ee21222c81e431e01575df7687bf",
+        "startedAt": "2026-12-06T16:16:58.791076152Z"
+      },
+      "richpad-program-mainnet-prep-cache-1": {
+        "id": "6baaddbe5626613a01df0b46f6f11de1a99ed80539101ecc7128766048fca0b8",
+        "imageId": "sha256:21090af93f8324db2f0f0f4f38a7c60369d47d917e000c3423d89d2ae2883537",
+        "imageReference": "sha256:21090af93f8324db2f0f0f4f38a7c60369d47d917e000c3423d89d2ae2883537",
+        "startedAt": "2026-11-24T01:12:23.660390628Z"
+      },
+      "richpad-program-mainnet-prep-db-1": {
+        "id": "b28448a4f77b13d1650c13883ed0fa8ade2077beba23d8f1f3f06c8c2bd7b1c4",
+        "imageId": "sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73",
+        "imageReference": "sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73",
+        "startedAt": "2026-11-24T01:12:23.664280417Z"
+      }
+    },
+    "noConfigurationDeploymentSignaturesOrTransactionsInitiated": true
+  },
+  "verification": {
+    "backupPythonPassed": 17,
+    "backupPythonFailures": 0,
+    "sourceBudgetFiles": 2222,
+    "localPgFileRehearsalDistinctCases": 32,
+    "linuxCustodyPassed": 38,
+    "linuxCustodySkipped": 0,
+    "priorOptionalWindowsSkipPassedOnLinux": true,
+    "linuxScope": "Isolated local Linux fixture verification. Mocked bank and loopback HTTP, synthetic keys only. No live Mainnet admission.",
+    "independentReviewsPassed": true,
+    "sourceEvidence": "devnet-continuation-source-verification-2026-12-11.json",
+    "tunnelSourceEvidence": "devnet-backup-tunnel-source-verification-2026-12-11.json"
+  },
+  "nativeEvidence": {
+    "historicalCommunity": {
+      "receipts": 28,
+      "currentPaymentAccounts": 28,
+      "totalDeliveredBaseUnits": "29999999999992",
+      "qualification": "Read-only historical December 7 community native account and finalized delivery receipt re-verification; not a fresh migration, original-bank census, source admission or new payout",
+      "evidence": "devnet-historical-community-2026-12-11.json"
+    },
+    "historicalDailyAndHolder": {
+      "dailyCredits": 5,
+      "holderCredits": 2,
+      "ordinaryDailySeconds": 86400,
+      "ordinaryHolderSeconds": 3600,
+      "sourceEvidence": "devnet-historical-daily-holder-2026-12-11.json",
+      "qualification": "Historical direct-only referral policy; current complete rank/cutoff history remains a separate requirement"
+    },
+    "pendingDaily": {
+      "sampledAt": "2026-12-11T03:23:11.822Z",
+      "finalizedBankSlot": 531766719,
+      "cycles": 17,
+      "unpaidLeaves": 17,
+      "pendingLamports": "29412",
+      "minimumAccountFundingLamports": "329600",
+      "totalAccountFundingLamports": "988800",
+      "excludesFees": true,
+      "evidence": "devnet-daily-final-2026-12-11.json",
+      "originalFundingProofsVerified": 17,
+      "signatureOrTransferCreated": false
+    }
+  },
+  "priorAttempt": {
+    "backupOutput": "/opt/funded-vip-devnet/backup-20261211-continued-restore",
+    "dataRestorePassed": true,
+    "publicTunnelFailureObserved": "Cloudflare530/1033",
+    "manualSameIdTunnelRecovery": "2026-12-11T03:05:03.630314674Z",
+    "subsequentLocalDockerReproducedStaleNamespace": true,
+    "qualification": "The original outage had no pre-restart namespace inode capture; no unproven causal claim is made. The final helper refresh and namespace join were exercised successfully in the subsequent live run."
+  },
+  "ownerActions": [
+    "Choose/approve a Devnet source wallet and refresh the exact three recipient-account funding requirements in the published packet; no funds were moved",
+    "Real X OAuth and receiving-wallet approvals for the full wallet-paid claim journey",
+    "Owner Quick Buy through the normal wallet flow",
+    "Allowlisted admin wallet, one-time email code and bounded fixed-destination withdrawal"
+  ],
+  "remainingEvidence": [
+    "Full current-policy UTC rank/cutoff/history and newly finalized ordinary Daily/holder payout journey",
+    "Fresh native claim/migration lifecycle with independently acquired original archives",
+    "Admitted genuine source/history for curve and AMM accepted-send crash/restart/duplicate recovery; current approved sources have zero eligible budget and unresolved history adapters",
+    "Genuine 1000-recipient cohort/history/manifest and actual credits/endurance; prior synthetic case and consumed migration remain closed",
+    "Wider forced-failure/authority-rotation/long storage endurance and operator disaster-recovery drills; this verifies a clean stopped-state backup and isolated restore"
+  ],
+  "artifacts": [
+    {
+      "path": "docs/evidence/devnet-historical-community-2026-12-11.json",
+      "sha256": "a81033393f8778101ff06fd89c44130c7993e7adc1d58f9375c64b8ffabe2792"
+    },
+    {
+      "path": "docs/evidence/devnet-historical-daily-holder-2026-12-11.json",
+      "sha256": "f1eb687594049dd5a25d359184359d20d660c936788fab36b7845ff7cf7ea918"
+    },
+    {
+      "path": "docs/evidence/devnet-daily-commitments-2026-12-11.json",
+      "sha256": "ed578f5c0c56306bc25f3729e0f3ce6dacacb37d6bed2d051caf942e74deb59f"
+    },
+    {
+      "path": "docs/evidence/devnet-daily-final-2026-12-11.json",
+      "sha256": "b4bd0b2c210da27f1ffc698f4ce3eed5718f47c03c80bb6565600af800f3f4f8"
+    }
+  ]
+}

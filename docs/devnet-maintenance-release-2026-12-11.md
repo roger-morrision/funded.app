@@ -1,5 +1,7 @@
 # Devnet maintenance release — 11 December 2026
 
+**Continuation:** the [subsequent results](devnet-continuation-results-2026-12-11.md) add a deployed backup-tool fix, live quiesced PostgreSQL/FILE/signer restore verification, automatic tunnel recovery, the Linux custody check, and native proof for 17 pending Daily commitments. The application revision below remains current. Mainnet remains untouched.
+
 Devnet release `728a9bfa676cb7648fa6260c51661cf183996ad7` is deployed at **funded.vip** in image `sha256:2bf05ae80a8136ce6b8cd4fbcb68ee5c83ab58a4f2cc8caa8a6e3b28c20f869a`. It runs from `/opt/funded-vip-devnet/728a9bfa-verified-flows/compose.json`, preserving the running `d7e47100-live-acceptance` configuration and rollback material. No Mainnet configuration, deployment or transaction was initiated. All seven Mainnet container ID/image/start-time tuples remained identical before and after the work.
 
 ## Fixed and verified
