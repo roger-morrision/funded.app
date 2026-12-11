@@ -2520,6 +2520,13 @@
         "a known signature under an unsigned prompt is still an unresolved recorded original",
         "fixed input and output bounds refuse instead of truncating"
       ]
+    },
+    {
+      "path": "tests/purchase-call-ledger.test.mjs",
+      "requiredTests": [
+        "fresh PostgreSQL ledger initializes purchase calls and preserves financial originals across updates",
+        "legacy PostgreSQL migration normalizes missing or null purchase calls without losing retained originals"
+      ]
     }
   ]
 }
