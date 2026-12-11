@@ -63,18 +63,18 @@ export function createDailyBonusService({ store, rewardStore, connection, progra
       // so a slow pool RPC (up to poolTimeoutMs) never holds the Home page.
       if (!sameDay) await poolRead;
     }
-    const liveStart=currentBonusStart(now(),schedule);
-    const live=scoringBasis==='common-usd-v2'?liveUsdBonus(await store.read(),liveStart,liveStart+schedule.periodSeconds)
-      :liveBonus(await store.read(),liveStart,liveStart+schedule.periodSeconds);
-    return { cluster, scoringBasis,referralScoring, serverTime:new Date(now() * 1000).toISOString(),
+    const [state, ledger] = await Promise.all([store.read(), readLedger('readBonusSnapshot')]);
+    const liveAt = now(), liveStart = currentBonusStart(liveAt,schedule), liveEnd = liveStart + schedule.periodSeconds;
+    const live=scoringBasis==='common-usd-v2'?liveUsdBonus(state,liveStart,liveEnd):liveBonus(state,liveStart,liveEnd);
+    return { cluster, scoringBasis,referralScoring, serverTime:new Date(liveAt * 1000).toISOString(),
       today:{...live,day:new Date(liveStart*1000).toISOString(),provisional:true,
         creators:scoringBasis==='common-usd-v2'?live.creators:poolCache.day===liveStart?poolCache.value.liveRankings?.creators||null:null,
         referrals:scoringBasis==='common-usd-v2'?live.referrals:poolCache.day===liveStart?poolCache.value.liveRankings?.referrals||null:null},
       schedule:publicBonusSchedule(schedule),
-      nextCutoffAt:new Date((currentBonusStart(now(),schedule) + schedule.periodSeconds) * 1000).toISOString(),
+      nextCutoffAt:new Date(liveEnd * 1000).toISOString(),
       poolCheckedAt:new Date(poolCache.at * 1000).toISOString(),
-      pool:poolCache.day === currentBonusStart(now(),schedule) ? poolCache.value : { status:'unavailable', categoryLamports:null },
-      ...bonusDashboardHistory(await readLedger('readBonusSnapshot'), {...options,cluster}) };
+      pool:poolCache.day === liveStart ? poolCache.value : { status:'unavailable', categoryLamports:null },
+      ...bonusDashboardHistory(ledger, {...options,cluster}) };
   }
   const ready = async () => {
     if (!(await chain.readiness()).constrainedPayouts) throw new Error('Daily bonus requires the reviewed V3 program and authority.');

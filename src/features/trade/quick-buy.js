@@ -23,7 +23,10 @@ export async function quickBuy(app, { mint, amountSol, symbol = '', dexId = '', 
     if (!app.wallet) await app.connectWallet();
     const session = app.captureWalletSession?.();
     if (!session?.provider || !app.canSignTransactions?.(session.provider)) throw new Error('Connect a wallet that can sign transactions to buy.');
-    if (session.provider.remoteMobile) throw new Error('Open richpad.fun inside the Phantom app to buy with your phone wallet.');
+    if (session.provider.remoteMobile) {
+      const host = globalThis.location?.host || 'this app';
+      throw new Error(`Open ${host} inside the Phantom app to buy with your phone wallet.`);
+    }
     setLabel('Preparing…');
     await refreshServiceFees(app);
     const lazy = await import('./lazy-trading.js');

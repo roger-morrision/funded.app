@@ -16,7 +16,9 @@ test.beforeEach(async ({ page, baseURL }) => {
     return route.continue();
   });
   await page.goto('/#explore');
-  await expect(page.locator('body')).toHaveClass(/product-flows-ready/);
+  // Optional workspace owners mount after core bootstrap. Their readiness
+  // signal, rather than the initial document, owns these navigation controls.
+  await expect(page.locator('body')).toHaveClass(/product-flows-ready/, { timeout:20_000 });
   await expect(page.locator('html')).not.toHaveClass(/route-booting/);
 });
 

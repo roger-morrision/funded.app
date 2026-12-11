@@ -8,6 +8,8 @@ import {rewardAddresses} from '../server/automatic-reward-chain.mjs';
 import {communityAddresses} from '../server/community-claim-chain.mjs';
 import {createCommunityClaimService} from '../server/community-claim-service.mjs';
 import {createCommunityRecipientBank} from '../server/community-recipient-bank.mjs';
+import {createAirdropsRoutes} from '../server/routes/airdrops.mjs';
+import airdropClaims from '../scripts/devnet-e2e/flows/airdrop-claims.mjs';
 
 const key=n=>Keypair.fromSeed(new Uint8Array(32).fill(n)).publicKey;
 const disc=name=>createHash('sha256').update('account:'+name).digest().subarray(0,8);
@@ -55,7 +57,7 @@ function fixture(){
     getSignatureStatus:async()=>({value:{confirmationStatus:'finalized',err:null}}),getTransaction:async()=>opening};
   const service=createCommunityClaimService({connection,store:{read:async()=>({communityDrops:{[String(mint)]:record}}),transaction:async()=>assert.fail('Proof cannot write')},
     programId:program,authority,eligibilityMint:eligibility,expectedCommunityProgramDataSha256:expectedHash,snapshotArchive:null});
-  return{counts,rows,record,programData,program,mint,vault,source,drop,destination,payment,connection,
+  return{counts,rows,record,programData,program,mint,vault,source,drop,destination,payment,connection,service,
     transform:fn=>{bankTransform=fn;},run:()=>service.recipientProof({mint:String(mint),wallet:String(recipient),allowRecentProgramProof:false,forAutomaticDelivery:true}),
     validPayment:()=>{const b=Buffer.alloc(92);disc('CommunityPayment').copy(b);drop.toBuffer().copy(b,8);recipient.toBuffer().copy(b,40);b.writeBigUInt64LE(100n,72);return info(program,b);}};
 }
@@ -66,6 +68,84 @@ test('one coherent finalized bank supplies all small accounts and fresh banks re
   f.rows.set(String(f.payment),f.validPayment());assert.equal((await f.run()).status,'claimed');
   f.rows.set(String(f.payment),null);assert.equal((await f.run()).status,'claimable');
   assert.deepEqual(f.counts,{bank:3,individual:0,header:3,fullBinary:1});
+});
+
+function observerFixture(){
+  const f=fixture(), record=f.record, {mint,authority,programId,openingSignature}=record;
+  const {recipient}=record.manifest.leaves[0];
+  const store={read:async()=>({}),readLaunch:async()=>null,chargeRpcRate:async()=>true};
+  const rewardStore={read:async()=>({communityDrops:{[mint]:record}})};
+  const {handle}=createAirdropsRoutes({solanaCluster:'devnet',store,automaticRewardStore:rewardStore,
+    communityClaimService:async requested=>{assert.equal(requested,mint);return f.service;},
+    clientKey:()=> 'fixture',respond:(response,status,data)=>Object.assign(response,{status,data,ok:status===200}),
+    body:async req=>req.input,requireAuthorized:(req,res)=>{
+      if(req.auth)return true;
+      Object.assign(res,{status:401,data:{error:'Unauthorized'}});return false;
+    }});
+  const reserve={mint,authority,programId,drop:String(f.drop),status:'drop-active',verified:true,
+    snapshotBasis:'pump-migration',dropOpeningSignature:openingSignature,merkleRoot:record.manifest.root,
+    snapshotHash:record.manifest.snapshotHash,leafCount:1};
+  let transform=proof=>proof;
+  const request=async(method,path,input,auth=false)=>{
+    const url=new URL(path,'https://fixture.invalid'), response={};
+    if(url.pathname==='/api/airdrops/reserves')return {status:200,data:{reserves:[reserve]}};
+    if(url.pathname==='/api/rewards/automatic')return {status:200,data:{policy:{airdropAsset:'launched-token'}}};
+    if(url.pathname==='/api/rewards/experience')return {status:200,data:{}};
+    assert.equal(await handle({method,input,auth},response,url),true);
+    if(url.searchParams.get('wallet')===recipient)response.data=transform(response.data);
+    return response;
+  };
+  const ctx={state:{},env:{FUNDED_E2E_MINT:mint,FUNDED_E2E_AIRDROP_RECIPIENT:recipient},
+    api:{get:(path,options)=>request('GET',path,null,options?.auth),post:(path,input)=>request('POST',path,input),hasToken:()=>true}};
+  const observe=async()=>airdropClaims.verify(ctx,await airdropClaims.run(ctx));
+  return {f,recipient,reserve,observe,transform:fn=>{transform=fn;}};
+}
+
+test('standalone airdrop observer verifies an eligible recipient and its existing payment through the allocation route',async()=>{
+  const {f,recipient,observe,transform} = observerFixture();
+  const eligible=await observe();
+  assert.deepEqual(eligible.recipientAllocation,{recipient,status:'claimable',amount:'100'});
+  assert.deepEqual(eligible.authorizedStatus,{http:200,status:'opened'});
+  transform(proof=>({...proof,amount:'99'}));
+  await assert.rejects(observe(),/Merkle proof/);
+  transform(proof=>proof);
+  f.rows.set(String(f.payment),f.validPayment());
+  assert.deepEqual((await observe()).recipientAllocation,{recipient,status:'claimed',payment:String(f.payment),evidence:'api-observed'});
+});
+
+test('standalone airdrop observer omits an altered claimed amount without presenting native payment proof',async()=>{
+  const {f,recipient,observe,transform} = observerFixture();
+  transform(proof=>({...proof,amount:'99'}));
+  f.rows.set(String(f.payment),f.validPayment());
+  const {recipientAllocation}=await observe();
+  assert.deepEqual(recipientAllocation,{recipient,status:'claimed',payment:String(f.payment),evidence:'api-observed'});
+});
+
+test('standalone airdrop observer requires the canonical drop for the selected mint',async()=>{
+  const {f,reserve,observe,transform} = observerFixture();
+  const wrongMint=key(95);
+  const {drop}=communityAddresses({programId:f.program,authority:f.record.authority,mint:wrongMint});
+  reserve.drop=String(drop);
+  reserve.merkleRoot=communityLeaf({drop:String(drop),...f.record.manifest.leaves[0]}).toString('hex');
+  transform(proof=>({...proof,drop:reserve.drop,root:reserve.merkleRoot}));
+  await assert.rejects(observe(),/canonical drop/);
+});
+
+test('standalone airdrop observer rejects changed recipient and claimed payment address',async()=>{
+  const {f,observe,transform} = observerFixture();
+  transform(proof=>({...proof,recipient:String(key(82))}));
+  await assert.rejects(observe(),/selected migration drop and wallet/);
+  f.rows.set(String(f.payment),f.validPayment());
+  transform(proof=>({...proof,payment:String(key(83))}));
+  await assert.rejects(observe(),/payment does not match/);
+});
+
+test('standalone airdrop observer rejects a claimable proof for a closed migration drop',async()=>{
+  const {f,recipient,reserve,observe} = observerFixture();
+  reserve.status='drop-closed';
+  await assert.rejects(observe(),/closed migration drop/);
+  f.rows.set(String(f.payment),f.validPayment());
+  assert.deepEqual((await observe()).recipientAllocation,{recipient,status:'claimed',payment:String(f.payment),evidence:'api-observed'});
 });
 
 test('malformed bank context or value count cannot authorize a recipient',async()=>{

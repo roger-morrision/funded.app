@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-11T02:17:37.650Z",
+  "scope": "Local Devnet maintenance source verification before deployment; no new live financial acceptance",
+  "verification": {
+    "root": {
+      "passed": 1334,
+      "failed": 0,
+      "skipped": 0
+    },
+    "security": {
+      "tests": 1416,
+      "passed": 1416,
+      "failed": 0,
+      "skipped": 0,
+      "todo": 0,
+      "required": 1354,
+      "requiredPassed": 1354
+    },
+    "productionIntegration": {
+      "tests": 181,
+      "passed": 180,
+      "failed": 0,
+      "skipped": 1,
+      "todo": 0,
+      "required": 176,
+      "requiredPassed": 176,
+      "optionalSkip": "Linux native file-custody case on Windows"
+    },
+    "latestObserverAndHistoryCorrections": {
+      "passed": 27,
+      "failed": 0,
+      "skipped": 0
+    },
+    "syntaxFiles": 1920,
+    "sourceBudgetFiles": 2221,
+    "sourceBudgetIncreased": false,
+    "cssBudgetPassed": true,
+    "productionBuildPassed": true,
+    "focusedLiveBrowserReadiness": {
+      "passed": 2,
+      "failed": 0
+    },
+    "initialLiveSmoke": {
+      "passed": 74,
+      "failed": 2,
+      "skipped": 6,
+      "qualification": "Both failures were premature optional-module/deep-route readiness assertions; focused correction passed. Full postdeployment smoke remains required."
+    }
+  },
+  "fixes": [
+    "Daily provisional ties use the unchanged canonical payout rank comparator",
+    "Daily dashboard captures one UTC day/cutoff across awaited reads",
+    "Exact selected-source zero-fee history binds native Pump message and real keeper signature without inventing allocations",
+    "X original receipt lookups use repository version-1 read compatibility while exact retained originals remain required",
+    "Remote Phantom Quick Buy guidance names current app host",
+    "Standalone read-only recipient observer checks canonical drop and Merkle proof; claimed status/address are explicitly API-observed without a verified amount",
+    "Smoke waits for actual route/optional-module readiness"
+  ],
+  "review": {
+    "independentSourceReviews": true,
+    "importantFindingsRemaining": 0,
+    "correctedFindings": [
+      "Unverified claimed amount omitted",
+      "Wrong canonical mint drop refused",
+      "Closed drop cannot present claimable proof",
+      "Exact no-fee keeper signature verified"
+    ],
+    "deploymentHelpersReviewed": true
+  },
+  "limitations": [
+    "No new signature or financial transaction submitted",
+    "Ordinary 24-hour Daily/production holder acceptance remains open",
+    "Actual owner X wallet-paid claim, Quick Buy and admin wallet/email OTP remain owner journeys",
+    "No eligible unspent selected buyback source or active genuine community window in the bounded read-only inventory",
+    "Closed incomplete migration and 948/1000 synthetic SOL job remain closed; USDC not started",
+    "Selected Cpo history remains 212 rows against the unchanged 128-row/30-second bounds",
+    "No Mainnet configuration, deployment, key or transaction changed",
+    "CodeGraph and CCE CLIs/tools unavailable; cce index and cce savings attempted but could not run"
+  ],
+  "evidence": [
+    {
+      "path": "tmp/devnet-20261211-root-final.log",
+      "sha256": "08c06aac36e784ab3e37737d65db25637b1790277c89693bf81801f8454c3e49"
+    },
+    {
+      "path": "tmp/devnet-20261211-security-final.json",
+      "sha256": "9d7f0d5421c81c00f0c030e75fd3784617006761db07fee08232a173552e0dc9"
+    },
+    {
+      "path": "tmp/devnet-20261211-production-integration-final.json",
+      "sha256": "096556c49e29c5ab65a18155bef881a55e924f6d87b44ee201149fa24d080755"
+    },
+    {
+      "path": "tmp/devnet-20261211-source-final.log",
+      "sha256": "9b5e3c84e37c8806328f553e212834f4a93b7ba7bb78c8b1845c664fd0ed82e2"
+    },
+    {
+      "path": "tmp/devnet-20261211-build.log",
+      "sha256": "0fb79c1895d736af7c0dfda43f08b6cf4fa580530faba505d9dcb3ef873fb45b"
+    },
+    {
+      "path": "tmp/devnet-20261211-latest-corrections.log",
+      "sha256": "15ef97fcea858853e61aab8ad5cc3e313908dd0bac19c8dbbbd0437ca6bfa616"
+    },
+    {
+      "path": "tmp/devnet-20261211-focused-browser-green.log",
+      "sha256": "5e0659d89c67498c90039e5cf1e561136c09d88ca8eff36acc3a4b3a71ef5f1a"
+    }
+  ]
+}

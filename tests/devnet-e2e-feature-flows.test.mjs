@@ -12,6 +12,7 @@ import { createApi } from '../scripts/devnet-e2e/api.mjs';
 import { decodeBoostPayment } from '../server/boost-payment-journal.mjs';
 import { boostMemo } from '../boost-offer.js';
 import communityClaim, { communityCycle, retryableSellBack } from '../scripts/devnet-e2e/flows/community-claim.mjs';
+import holderRewards from '../scripts/devnet-e2e/flows/holder-rewards.mjs';
 
 test('sell-back retries only an explicit preflight blockhash rejection', () => {
   const rejected = new SendTransactionError({ action: 'simulate', signature: '', transactionMessage: 'Blockhash not found', logs: [] });
@@ -91,4 +92,18 @@ test('boost payment built by the flow passes the server journal decoder', () => 
 test('airdrop refusals are client errors only', () => {
   assert(isRefusal(401) && isRefusal(404) && isRefusal(422));
   assert(!isRefusal(200) && !isRefusal(500) && !isRefusal(503));
+});
+
+test('holder observer requires full recipient coverage for the target mint', async () => {
+  const mint = String(Keypair.generate().publicKey);
+  const paid = { mint, kind:'holder', status:'paid', recipientCount:3, paidCount:2, periodStart:1796169600, totalAmount:'80' };
+  const activity = { overview:{ receivers:[{ id:'holders', allocatedLamports:'80', confirmedPaidLamports:'80' }] } };
+  const ctx = { state:{}, env:{ FUNDED_E2E_MINT:mint, FUNDED_E2E_POLL_TIMEOUT_MS:'0' },
+    api:{ get:async path=>({ ok:true, status:200, data:path === '/api/rewards/automatic'
+      ? { schedules:[{ ...paid, mint:'other', paidCount:3 },paid] } : activity }) } };
+  const observed = await holderRewards.run(ctx);
+  await assert.rejects(holderRewards.verify(ctx,observed), error=>error.constructor.name === 'FlowScheduledError');
+  paid.paidCount = 3;
+  const result = await holderRewards.verify(ctx,observed);
+  assert.deepEqual(result.schedule,{ periodStart:1796169600, recipients:3, total:'80' });
 });

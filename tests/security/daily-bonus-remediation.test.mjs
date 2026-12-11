@@ -5,7 +5,9 @@ import {bondingCurvePda} from '@pump-fun/pump-sdk';
 import {dailyBonusWork} from '../../server/daily-bonus-queue.mjs';
 import {createDailyBonusService} from '../../server/daily-bonus-service.mjs';
 import {buildDailyBonusSnapshot} from '../../server/daily-bonus.mjs';
-import {createLiveUsdBonusReader} from '../../server/daily-bonus-live.mjs';
+import {createLiveUsdBonusReader,rankLiveBonus} from '../../server/daily-bonus-live.mjs';
+import {bonusWindow,latestBonusDay} from '../../server/daily-bonus-schedule.mjs';
+import {bonusDashboardHistory} from '../../server/daily-bonus-dashboard.mjs';
 import {BONUS_USD_FEEDS} from '../../server/daily-bonus-helius-price.mjs';
 import {NATIVE_MINT} from '@solana/spl-token';
 import {createDailyBonusUsdEvidenceIndex} from '../../server/daily-bonus-usd-index.mjs';
@@ -124,6 +126,95 @@ test('live USD rollover replaces a stalled generation and ignores its late evide
   assert.equal(read(app,now+43200,now+129600).status,'observed');
   finishOld({complete:false,reason:'Obsolete failure'});await new Promise(setImmediate);
   assert.equal(read(app,now+43200,now+129600).status,'observed');
+});
+
+const tiedThird = 'AKnL4NNf3DGWZJS6cPknBuEGnVsV4A4m5tgebLHaRSZ9';
+const tiedFourth = 'AaQxEDVjPVNjzotZc83KYPb5TvputcNdQuSBm4KdWwDg';
+const rankedWallets = ['9hSR6S7WPtxmTojgo6GG3k4yDPecgJY292j7xrsUGWBu',
+  'GyGKxMyg1p9SsHfm15MkNUu1u9TN2JtTspcdmrtGUdse', tiedThird, tiedFourth];
+
+test('provisional SOL ties fill the last winning rank in canonical address order',()=>{
+  const ranks = rankLiveBonus([[tiedFourth,'40'], [tiedThird,'40'], [rankedWallets[1],'60'], [rankedWallets[0],'80']]);
+  assert.deepEqual(ranks.map(row=>row.wallet), rankedWallets);
+  assert.equal(ranks[2].provisionalWinner, true);
+  assert.equal(ranks[3].provisionalWinner, false);
+});
+
+test('provisional common USD ties agree with the immutable UTC snapshot winners',async()=>{
+  const start = now - 43200, end = start + 86400, blockTime = now - 1;
+  const priceEvidence={...BONUS_USD_FEEDS.SOL,feedAccount:BONUS_USD_FEEDS.SOL.account,
+    feedId:BONUS_USD_FEEDS.SOL.id,source:'helius-finalized-pyth-mainnet-v1',blockTime:blockTime-1,
+    publishTime:blockTime-1,exponent:-6,price:'100000000'};
+  const trades = rankedWallets.map((wallet,index)=>({mint,wallet,blockTime,finalized:true,signature:`trade-${index}`,logIndex:0,
+    quoteMint:String(NATIVE_MINT),quoteAsset:'SOL',quoteDecimals:9,priceEvidence,
+    amountRaw:['3000000000','2000000000','1000000000','1000000000'][index],
+    scoreUsdMicros:['300000000','200000000','100000000','100000000'][index]})).reverse();
+  const evidence = {collections:[], trades, coverage:[{mint,complete:true}]};
+  const read = createLiveUsdBonusReader({connection:{},programId:mint,cluster:'devnet',schedule:{periodSeconds:86400},now:()=>now,
+    readEvidence:async()=>evidence});
+  read(app,start,end);
+  await new Promise(setImmediate);
+  const live = read(app,start,end);
+  const frozen = buildDailyBonusSnapshot({...evidence,day:'2026-12-02',now:end,programId:mint,scoringBasis:'common-usd-v2'});
+  assert.deepEqual(frozen.rankings.traders.map(row=>row.wallet), rankedWallets.slice(0,3));
+  assert.equal(live.status, 'observed');
+  assert.deepEqual(live.traders.filter(row=>row.provisionalWinner).map(row=>row.wallet), rankedWallets.slice(0,3));
+});
+
+test('the Daily dashboard keeps its UTC day and next cutoff aligned across a delayed read',async()=>{
+  const midnight = Date.parse('2026-12-03T00:00:00Z') / 1000;
+  let at = midnight - 1;
+  const appRead = Promise.withResolvers();
+  const service = createDailyBonusService({cluster:'devnet',programId:mint,connection:{},now:()=>at,
+    chainFactory:()=>({}),store:{read:()=>appRead.promise},rewardStore:{read:async()=>({})},
+    scoringBasis:'common-usd-v2',readUsdEvidence:async()=>({collections:[],trades:[],coverage:[]})});
+  const dashboard = service.dashboard();
+  at = midnight;
+  appRead.resolve({launches:{}});
+  const result = await dashboard;
+  assert.equal(result.serverTime, '2026-12-03T00:00:00.000Z');
+  assert.equal(result.today.day, '2026-12-03T00:00:00.000Z');
+  assert.equal(result.nextCutoffAt, '2026-12-04T00:00:00.000Z');
+});
+
+test('ordinary Daily cutoff includes the exact opening and excludes the next UTC midnight',()=>{
+  const start = Date.parse('2026-11-30T00:00:00Z') / 1000, end = start + 86400;
+  const settlement = {...source,blockTime:start-1,settlementBlockTime:start};
+  const input = {day:'2026-11-30',now:end,eligibilityBasis:'settlement-time-v1',collections:[settlement],trades:[],coverage:[{mint,complete:true}]};
+  assert.equal(latestBonusDay(end-1), '2026-11-29');
+  assert.equal(latestBonusDay(end), '2026-11-30');
+  assert.throws(()=>bonusWindow(input.day,end-1), /completed UTC day/);
+  assert.deepEqual(bonusWindow(input.day,end), {day:input.day,start,end});
+  assert.equal(buildDailyBonusSnapshot(input).rankings.creators[0].wallet, creator);
+  assert.throws(()=>buildDailyBonusSnapshot({...input,collections:[{...settlement,settlementBlockTime:end}]}), /does not belong/);
+});
+
+test('Daily history attributes verified net once beyond the latest 30 snapshots and exposes missing receipts',()=>{
+  const first = Date.parse('2026-10-01T00:00:00Z') / 1000;
+  const ledger = {dailyBonusSnapshots:{}};
+  for (let index=0;index<32;index++) {
+    const start=first+index*86400, day=new Date(start*1000).toISOString().slice(0,10);
+    const collection={...source,signature:`collection-${index}`,settlementSignature:`settlement-${index}`,
+      blockTime:start,settlementBlockTime:start,communityLamports:'600'};
+    const frozen=buildDailyBonusSnapshot({day,now,collections:[collection],eligibilityBasis:'settlement-time-v1',
+      trades:[{mint,wallet:creator,blockTime:start,finalized:true,signature:`trade-${index}`,logIndex:0,amountLamports:'7'}],
+      coverage:[{mint,complete:true}]});
+    const payment=(index===0||index===31)?{signature:bs58.encode(new Uint8Array(64).fill(index+1)),
+      amount:'200',finalized:true,balanceDeltaVerified:true,...(index===0?{amountReceived:'190'}:{})}:null;
+    const payouts=payment?{[collection.signature]:{payments:{[creator]:payment}}}:{};
+    ledger.dailyBonusSnapshots[day]={snapshot:frozen,payouts};
+  }
+  const newest = bonusDashboardHistory(ledger,{pageSize:1});
+  assert.equal(newest.snapshots,32);
+  assert.equal(newest.totalPayments,2);
+  assert.equal(newest.unavailableReceipts,1);
+  assert.equal(newest.history.rows[0].receivedLamports,null);
+  assert.deepEqual(newest.leaders.creators,[{wallet:creator,receivedLamports:'95',payments:1}]);
+  assert.deepEqual(newest.leaders.traders,[{wallet:creator,receivedLamports:'95',payments:1}]);
+  assert.deepEqual(newest.leaders.referrals,[]);
+  const oldest = bonusDashboardHistory(ledger,{page:2,pageSize:1});
+  assert.equal(oldest.history.rows[0].day,'2026-10-01');
+  assert.deepEqual(oldest.history.rows[0].categoryLamports,{creators:'95',referrals:'0',traders:'95'});
 });
 
 test('paired trading evidence with no settled fee source does not require an unrelated frozen fee referrer',async()=>{

@@ -74,6 +74,21 @@ test('Quick Buy uses the activated RICH pool route before one wallet approval',a
     assert.deepEqual(errors,[]);
   }finally{await browser.close();await server.close();}
 });
+test('Quick Buy directs a remote Phantom wallet to the current app host before trade preparation',async()=>{
+  const {browser,page,server}=await fixture();
+  try{
+    await page.evaluate(()=>{window.app.wallet.remoteMobile=true;});
+    const host=new URL(page.url()).host;
+    const toggle=page.getByRole('button',{name:'Quick Buy TEST'});
+    await toggle.click();
+    await page.getByRole('link',{name:'Buy 0.5 SOL',exact:true}).click();
+    await expect.poll(()=>page.evaluate(()=>window.toasts.at(-1))).toBe(
+      `Open ${host} inside the Phantom app to buy with your phone wallet.`
+    );
+    await expect(toggle).toHaveText('Quick Buy');
+    assert.deepEqual(await page.evaluate(()=>({prepared:window.prepared,approvals:window.approvals})),{prepared:[],approvals:[]});
+  }finally{await browser.close();await server.close();}
+});
 test('ported Quick Buy keeps Preparing feedback on its originating button and restores it after cancel or preparation failure',async()=>{
   const {browser,page,server}=await fixture();
   try{

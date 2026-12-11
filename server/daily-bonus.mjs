@@ -12,6 +12,9 @@ export { bonusWindow as dailyBonusWindow, latestBonusDay } from './daily-bonus-s
 export const bonusHash = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const wallet = value => new PublicKey(value).toBase58();
 const compareText = (a, b) => a === b ? 0 : a < b ? -1 : 1;
+// Keep tied ranks in address order regardless of the host's locale.
+export const compareBonusRanks = ([a, scoreA], [b, scoreB]) =>
+  scoreA === scoreB ? compareText(a, b) : scoreA > scoreB ? -1 : 1;
 const amount = value => {
   if (!/^(0|[1-9]\d*)$/.test(String(value))) throw new Error('Daily bonus amounts must be integer lamports.');
   return BigInt(value);
@@ -113,7 +116,7 @@ export function buildDailyBonusSnapshot({ day, cluster='devnet', programId, coll
     include('traders', row.wallet, score);
   }
   const rankings = Object.fromEntries(DAILY_BONUS_POLICY.categories.map(category => [category,
-    [...totals[category]].sort((a, b) => a[1] === b[1] ? compareText(a[0], b[0]) : a[1] > b[1] ? -1 : 1)
+    [...totals[category]].sort(compareBonusRanks)
       .slice(0, 3).map(([recipient, score], index) => ({ rank:index + 1, wallet:recipient,
         ...(commonUsd?{scoreUsdMicros:String(score)}:{scoreLamports:String(score)}),
         percentOfCategory:DAILY_BONUS_POLICY.rankPercents[index], bonusLamports:'0' }))]));

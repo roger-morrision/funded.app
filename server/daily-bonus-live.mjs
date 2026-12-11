@@ -6,6 +6,7 @@ import {bonusWindowKey,provisionalBonusWindow} from './daily-bonus-schedule.mjs'
 import {bonusQuoteAsset} from './daily-bonus-usd-score.mjs';
 import {bonusUsdMicros} from './daily-bonus-helius-price.mjs';
 import {bonusReferralUpline,assertReferralScoring} from './daily-bonus-referrals.mjs';
+import {compareBonusRanks} from './daily-bonus.mjs';
 
 export function rankLiveBonus(entries){
   const totals=new Map();
@@ -14,7 +15,7 @@ export function rankLiveBonus(entries){
     try{if(!PublicKey.isOnCurve(new PublicKey(wallet).toBytes()))continue;}catch{continue;}
     totals.set(wallet,(totals.get(wallet)||0n)+BigInt(amount));
   }
-  return [...totals].sort((a,b)=>a[1]===b[1]?a[0].localeCompare(b[0]):a[1]>b[1]?-1:1)
+  return [...totals].sort(compareBonusRanks)
     .slice(0,5).map(([wallet,score],i)=>({rank:i+1,wallet,scoreLamports:String(score),provisionalWinner:i<3}));
 }
 
@@ -126,7 +127,7 @@ export function createLiveUsdBonusReader({connection,programId,cluster,readEvide
           }
         }
         const ranks=Object.fromEntries(Object.entries(groups).map(([category,totals])=>[category,
-          [...totals].filter(([,score])=>score>0n).sort((a,b)=>a[1]===b[1]?a[0].localeCompare(b[0]):a[1]>b[1]?-1:1)
+          [...totals].filter(([,score])=>score>0n).sort(compareBonusRanks)
             .slice(0,5).map(([wallet,score],index)=>({rank:index+1,wallet,scoreUsdMicros:String(score),provisionalWinner:index<3}))]));
         result={status:'observed',...ranks,indexedMints:covered.size,totalMints:launches.length,
           checkedAt:new Date(slice.end*1000).toISOString()};window=null;

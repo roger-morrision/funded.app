@@ -9,7 +9,11 @@ test('guest favorites survive reload and can be removed',async({page})=>{
   // cannot change this test's guest persistence scope, including after reload.
   await page.route('**/api/dev-wallet',route=>route.fulfill({status:503,contentType:'application/json',
     body:JSON.stringify({error:'Local Solana wallet role is not configured.'})}));
-  await page.goto('/token/'+mint);const star=page.locator('#coin-watch');
+  await page.goto('/token/'+mint);
+  // The initial document includes the token controls while Home is still
+  // visible. Wait for the deep route to mount before testing its controls.
+  await expect(page.locator('body')).toHaveClass(/\bpage-route-coin\b/, { timeout:20_000 });
+  const star=page.locator('#coin-watch');
   await expect(star).toBeVisible();await star.click();await expect(star).toHaveAttribute('aria-pressed','true');
   await expect.poll(()=>page.evaluate(m=>JSON.parse(localStorage.getItem('richpad.favorites.guest')||'[]').includes(m),mint)).toBe(true);
   await page.reload();

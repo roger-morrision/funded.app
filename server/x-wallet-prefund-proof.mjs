@@ -55,7 +55,7 @@ export function verifyXPrefundingAccount(info,{context,phase}){
 }
 export async function verifyXPrefundingReceipt({connection,context,attempt,loadFunding}){
  const c=assertXPrefundingContext(context),i=c.intent,original=requireXPrefundingOriginal(attempt,{context:c}),statuses=await connection.getSignatureStatuses([original.signature],{searchTransactionHistory:true}),status=statuses?.value?.[0];
- if(!status||status.confirmationStatus!=='finalized')return null;const receipt=await connection.getTransaction(original.signature,{commitment:'finalized',maxSupportedTransactionVersion:0});if(!receipt)return null;
+ if(!status||status.confirmationStatus!=='finalized')return null;const receipt=await connection.getTransaction(original.signature,{commitment:'finalized',maxSupportedTransactionVersion:1});if(!receipt)return null;
  assert(Number.isSafeInteger(receipt.slot)&&receipt.slot>0&&status.slot===receipt.slot&&Number.isSafeInteger(statuses.context?.slot)&&statuses.context.slot>=receipt.slot);
  const message=receipt.transaction?.message,keys=message?.accountKeys,meta=receipt.meta;assert(Array.isArray(keys)&&Buffer.from(message.serialize()).equals(original.message)&&receipt.transaction.signatures.length===2&&receipt.transaction.signatures.every((s,index)=>s===bs58.encode(original.transaction.signatures[index].signature)));
  assert(meta&&expiryObjectHash(status.err)===expiryObjectHash(meta.err)&&meta.fee===attempt.feeLamports&&meta.preBalances?.length===keys.length&&meta.postBalances?.length===keys.length&&[...meta.preBalances,...meta.postBalances].every(n=>Number.isSafeInteger(n)&&n>=0));

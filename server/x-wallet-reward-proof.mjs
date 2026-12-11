@@ -82,7 +82,7 @@ export function requireXWalletOriginal(attempt,{plan,context}){
 export async function verifyXWalletReceipt({connection,plan,context,attempt}){
  const original=requireXWalletOriginal(attempt,{plan,context}),status=await connection.getSignatureStatuses([original.signature],{searchTransactionHistory:true}),observed=status?.value?.[0];
  if(!observed||observed.confirmationStatus!=='finalized')return null;
- const tx=await connection.getTransaction(original.signature,{commitment:'finalized',maxSupportedTransactionVersion:0});if(!tx)return null;
+ const tx=await connection.getTransaction(original.signature,{commitment:'finalized',maxSupportedTransactionVersion:1});if(!tx)return null;
  assert(Number.isSafeInteger(tx.slot)&&tx.slot>0&&observed.slot===tx.slot&&Number.isSafeInteger(status.context?.slot)&&status.context.slot>=tx.slot);
  const message=tx.transaction?.message,keys=message?.accountKeys;assert(Array.isArray(keys)&&Buffer.from(message.serialize()).equals(original.message)
   &&tx.transaction.signatures.length===2&&tx.transaction.signatures[0]===original.signature

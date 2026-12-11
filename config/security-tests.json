@@ -739,7 +739,12 @@
         "deadline interruption preserves completed SOL routes for the next live tick",
         "provisional paired settlement backfill resumes verified transaction chunks without rereading their prefix",
         "provisional paired head chunks cannot publish complete coverage before reaching their old anchor",
-        "an interrupted paired source transaction keeps the previously verified durable cursor"
+        "an interrupted paired source transaction keeps the previously verified durable cursor",
+        "provisional SOL ties fill the last winning rank in canonical address order",
+        "provisional common USD ties agree with the immutable UTC snapshot winners",
+        "the Daily dashboard keeps its UTC day and next cutoff aligned across a delayed read",
+        "ordinary Daily cutoff includes the exact opening and excludes the next UTC midnight",
+        "Daily history attributes verified net once beyond the latest 30 snapshots and exposes missing receipts"
       ]
     },
     {
@@ -2265,7 +2270,12 @@
       "path": "tests/security/devnet-qa-source-history-v4.test.mjs",
       "requiredTests": [
         "history proof rejects unsupported selected actors and unknown original states before a native observation can be treated as clearance",
-        "history keeps an empty original set distinct from verified historical financial rows"
+        "history keeps an empty original set distinct from verified historical financial rows",
+        "history proves an exact finalized zero-fee collection with no settlement or allocation",
+        "zero-fee history verifies retained message and wire bytes against the finalized receipt",
+        "zero-fee history refuses mismatched retained identities, native instructions and debits",
+        "zero-fee originals count toward the same history row bound and proof lifetime",
+        "zero-fee history rejects a canonical message with a changed blockhash under the retained keeper signature"
       ]
     },
     {
@@ -2425,6 +2435,35 @@
       "path": "tests/qa-x-preparation-control.test.mjs",
       "requiredTests": [
         "selected X retention constructor refuses missing static root control before any storage RPC signing or wallet approval"
+      ]
+    },
+    {
+      "path": "tests/community-recipient-bank.test.mjs",
+      "requiredTests": [
+        "standalone airdrop observer verifies an eligible recipient and its existing payment through the allocation route",
+        "standalone airdrop observer omits an altered claimed amount without presenting native payment proof",
+        "standalone airdrop observer requires the canonical drop for the selected mint",
+        "standalone airdrop observer rejects changed recipient and claimed payment address",
+        "standalone airdrop observer rejects a claimable proof for a closed migration drop"
+      ]
+    },
+    {
+      "path": "tests/devnet-e2e-feature-flows.test.mjs",
+      "requiredTests": [
+        "holder observer requires full recipient coverage for the target mint"
+      ]
+    },
+    {
+      "path": "tests/quick-buy-menu.browser.test.mjs",
+      "requiredTests": [
+        "Quick Buy directs a remote Phantom wallet to the current app host before trade preparation"
+      ]
+    },
+    {
+      "path": "tests/transaction-version-reads.test.mjs",
+      "requiredTests": [
+        "server transaction reads accept version 1 transactions",
+        "installed web3.js reads version 1 messages like version 0 for account keys"
       ]
     }
   ]
