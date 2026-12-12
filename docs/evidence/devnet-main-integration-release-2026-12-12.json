@@ -1,0 +1,208 @@
+{
+  "schemaVersion": 1,
+  "scope": "Devnet deployment and operational verification; not complete financial acceptance",
+  "sourceRevision": "55d636a67aa381c75e6ed02001dab7b18d317514",
+  "image": "sha256:75f63b1cd0a17cfb6367a8001119396f4e696553bc1e6d66d5e7b7c73585255d",
+  "activation": {
+    "cluster": "devnet",
+    "revision": "55d636a67aa381c75e6ed02001dab7b18d317514",
+    "appId": "0dbc9528191be995c6358d0098516db437c59d8f90db7cd3ebe0de5af3f76bb3",
+    "appImage": "sha256:75f63b1cd0a17cfb6367a8001119396f4e696553bc1e6d66d5e7b7c73585255d",
+    "frontendDigest": "41999727646d693063af892ddd36d9cc628cb40fa8dadcf7ff34a583386a6e2b",
+    "sourceProof": {
+      "verifiedSourceFiles": 2924,
+      "moduleImport": true
+    },
+    "imageTestsPassed": true,
+    "clockProbe": {
+      "cluster": "devnet",
+      "mode": "websocket",
+      "realFinalizedNotifications": 2,
+      "slots": [
+        532145996,
+        532145997
+      ],
+      "verifiedAt": "2026-12-12T04:40:16.194Z"
+    },
+    "accountFeed": {
+      "cluster": "devnet",
+      "mode": "websocket",
+      "subscriptions": 450,
+      "notifications": 0,
+      "lastNotificationAt": null,
+      "lastReconciledAt": 1797050413847,
+      "reconcileFailures": 0,
+      "sourceSlot": 532145986,
+      "droppedAccounts": 0,
+      "reconciling": false,
+      "enabled": true,
+      "cache": {
+        "cluster": "devnet",
+        "genesis": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+        "entries": 450,
+        "bytes": 57521,
+        "hits": 0,
+        "misses": 0,
+        "rejected": 0
+      }
+    },
+    "runtimeEnvironmentUnchanged": true,
+    "credentialAndDataMountsUnchanged": true,
+    "retainedServicesVerified": 5,
+    "mainnetServicesUnchanged": 7,
+    "updatedServices": [
+      "app",
+      "fee-collector",
+      "buyback-worker",
+      "agency-buyback-worker"
+    ],
+    "verifiedAt": "2026-12-12T04:40:16Z"
+  },
+  "publicFeed": {
+    "cluster": "devnet",
+    "origin": "https://funded.vip",
+    "checkedAt": "2026-12-12T04:40:49.940Z",
+    "frontendDigest": "41999727646d693063af892ddd36d9cc628cb40fa8dadcf7ff34a583386a6e2b",
+    "subscriptions": 450,
+    "notifications": 0,
+    "reconcileFailures": 0,
+    "lastReconciledAt": 1797050442932,
+    "publicSocketSnapshot": true,
+    "sourceSlot": 532146100,
+    "commitment": "finalized"
+  },
+  "publicReadiness": {
+    "build": "55d636a67aa381c75e6ed02001dab7b18d317514",
+    "status": "operational",
+    "launchReady": true,
+    "launchReasons": [],
+    "readinessReady": false,
+    "configurationComplete": false,
+    "readinessChecks": [
+      {
+        "id": "matchingNetwork",
+        "configured": true,
+        "ready": false,
+        "status": "configured-unverified"
+      },
+      {
+        "id": "feeRouterProgram",
+        "configured": true,
+        "ready": false,
+        "status": "configured-unverified"
+      },
+      {
+        "id": "productionRpc",
+        "configured": false,
+        "ready": false,
+        "status": "missing"
+      },
+      {
+        "id": "keeper",
+        "configured": true,
+        "ready": false,
+        "status": "configured-unverified"
+      },
+      {
+        "id": "persistentStore",
+        "configured": true,
+        "ready": false,
+        "status": "configured-unverified"
+      },
+      {
+        "id": "marketProvider",
+        "configured": false,
+        "ready": false,
+        "status": "missing"
+      },
+      {
+        "id": "rewardProgram",
+        "configured": true,
+        "ready": false,
+        "status": "configured-unverified"
+      },
+      {
+        "id": "communityVault",
+        "configured": true,
+        "ready": false,
+        "status": "configured-unverified"
+      },
+      {
+        "id": "xAttestation",
+        "configured": true,
+        "ready": false,
+        "status": "configured-unverified"
+      }
+    ],
+    "checkedAt": "2026-12-12T04:40:53.015Z"
+  },
+  "validation": {
+    "rootTests": {
+      "passed": 1568,
+      "failed": 0,
+      "skipped": 0
+    },
+    "security": {
+      "counts": {
+        "tests": 1637,
+        "passed": 1637,
+        "failed": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "required": 1553,
+      "requiredPassed": 1553
+    },
+    "imageTests": {
+      "tests": 41,
+      "pass": 41,
+      "fail": 0,
+      "skipped": 0
+    },
+    "deployedDesktopMobileCasesPassed": 10,
+    "sourceSyntaxFiles": 1974,
+    "sourceSizeFiles": 2277,
+    "cssBudgetsPassed": true,
+    "localProductionBuildAndManifestPassed": true,
+    "hostedApplicationAndDockerChecks": "success",
+    "hostedChecksURL": "https://github.com/roger-morrision/funded.app/actions/runs/48930452036"
+  },
+  "rollout": {
+    "initialAttempt": "Automatically rolled back after fee-collector health failure. The restored collector reproduced a startup fetch failure, followed by degraded progress with zero current settlement errors.",
+    "successfulOrder": [
+      "app healthy",
+      "buyback-worker and agency-buyback-worker healthy",
+      "fee-collector healthy"
+    ],
+    "healthChecksUnchanged": true,
+    "serverReleaseDirectory": "/opt/richpad/devnet-main-integration-20261212-55d636a6-retry1",
+    "initialComposeTip": "/opt/richpad/onchain-feed-stability-20261212/devnet/compose.candidate.json",
+    "retryComposeTip": "/opt/richpad/devnet-main-integration-20261212-55d636a6/devnet/compose.rollback.json"
+  },
+  "cleanup": {
+    "removedMergedBranches": [
+      "improve/onchain-feed",
+      "improve/onchain-feed-devnet",
+      "fix/live-feed-stability",
+      "fix/live-feed-stability-devnet",
+      "codex/x-claim-poll-recovery-20261212",
+      "codex/integrate-main-20261212"
+    ],
+    "removedWorktreeRegistrations": [
+      "mainnet-nonprogram-release",
+      "x-connected-wallet-claims"
+    ],
+    "uncommittedNotesAndEvidencePreservedOutsideRepository": true,
+    "emptyOldDirectoryStillHeldOpenByWindows": true,
+    "activeFeedSpeedWorktreePreserved": true,
+    "openPullRequestsAtInspection": 0
+  },
+  "remainingAcceptance": [
+    "Owner X wallet-paid claim finality, all phase fees and whole-claim net",
+    "Live accepted-send crash/timeout/duplicate/restore boundaries",
+    "Genuine 1000-recipient cohort/history/funding and complete delivery evidence",
+    "Current-policy ordinary full-day Daily observer/history/rank evidence and standalone claim positive journey",
+    "Historical source joins and independent dual-archive qualifications remain limited by their original evidence scopes"
+  ],
+  "separateActiveWork": "A different active chat is preparing newer feed-speed changes; they are outside this frozen release."
+}
