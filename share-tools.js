@@ -1,3 +1,4 @@
+import {purchaseCallMetrics} from './src/features/callouts/call-metric-values.js';
 // Every richpad.fun link shared from the dialog carries the sharer's referral code.
 let referralCodeProvider = () => '';
 export function setShareReferralProvider(provider) { if (typeof provider === 'function') referralCodeProvider = provider; }
@@ -260,7 +261,7 @@ export function drawCalloutCard(canvas, result, { format = 'wide' } = {}) {
   const square = format === 'square', W = square ? 1080 : 1200, H = square ? 1080 : 630, pad = 64;
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d'); if (!ctx) throw new Error('Image creation is unavailable');
-  const f = result.figures || {}, change = f.changePercent, up = !Number.isFinite(change) || change >= 0;
+  const f = result.figures || {}, change = f.purchase ? f.purchasePnlPercent : f.changePercent, up = !Number.isFinite(change) || change >= 0;
   const tone = up ? '#5ff0a8' : '#ff6b7d';
   const bg = ctx.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#0b1020'); bg.addColorStop(1, up ? '#0c2a22' : '#2a0f17');
   ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H); const branded = paintBrandBackdrop(ctx, W, H);
@@ -277,15 +278,15 @@ export function drawCalloutCard(canvas, result, { format = 'wide' } = {}) {
   ctx.fillStyle = '#ffffff'; ctx.font = '800 44px sans-serif'; ctx.fillText(`$${symbol}`, pad + logo + 20, logoY + 48);
   // Big change since the call
   ctx.fillStyle = tone; ctx.font = `800 ${square ? 150 : 128}px sans-serif`;
-  ctx.fillText(Number.isFinite(change) ? `${change >= 0 ? '+' : ''}${Math.abs(change) >= 1000 ? change.toFixed(0) : change.toFixed(1)}%` : 'New call', pad, square ? 380 : 330, square ? W - pad * 2 : 560);
-  ctx.fillStyle = '#9fc3c7'; ctx.font = '600 24px sans-serif'; ctx.fillText('market cap since the call', pad, square ? 425 : 372);
+  ctx.fillText(Number.isFinite(change) ? `${change >= 0 ? '+' : ''}${Math.abs(change) >= 1000 ? change.toFixed(0) : change.toFixed(1)}%` : f.purchase ? '—' : 'New call', pad, square ? 380 : 330, square ? W - pad * 2 : 560);
+  ctx.fillStyle = '#9fc3c7'; ctx.font = '600 24px sans-serif'; ctx.fillText(f.purchase ? 'market cap since this purchase' : 'market cap since the call', pad, square ? 425 : 372);
   // Quote bubble
   const qx = square ? pad : 660, qy = square ? 470 : 130, qw = square ? W - pad * 2 : W - 660 - pad, qh = square ? 190 : 200;
   ctx.fillStyle = 'rgba(255,255,255,0.08)'; roundedRect(ctx, qx, qy, qw, qh, 20);
   ctx.fillStyle = '#ffffff'; ctx.font = `700 ${square ? 36 : 30}px sans-serif`;
   wrapLines(ctx, `“${String(result.text || '').trim()}”`, qw - 56, 3).forEach((line, index) => ctx.fillText(line, qx + 28, qy + (square ? 62 : 56) + index * (square ? 50 : 44)));
   // Figures
-  const cells = [['Hold P&L', Number.isFinite(f.holdChangeUsd) ? `${f.holdChangeUsd >= 0 ? '+' : '-'}${callUsd(Math.abs(f.holdChangeUsd))}` : '—', Number.isFinite(f.holdChangeUsd) ? (f.holdChangeUsd >= 0 ? '#5ff0a8' : '#ff6b7d') : '#ffffff'],
+  const cells = f.purchase ? purchaseCallMetrics(f).map(({label,value,trend})=>[label,value,trend==='up'?'#5ff0a8':trend==='down'?'#ff6b7d':'#ffffff']) : [['Hold P&L', Number.isFinite(f.holdChangeUsd) ? `${f.holdChangeUsd >= 0 ? '+' : '-'}${callUsd(Math.abs(f.holdChangeUsd))}` : '—', Number.isFinite(f.holdChangeUsd) ? (f.holdChangeUsd >= 0 ? '#5ff0a8' : '#ff6b7d') : '#ffffff'],
     ['Call MC', callUsd(f.calledCapUsd), '#ffffff'], ['Hold', callUsd(f.holdUsd), '#ffffff'], ['MC now', callUsd(f.currentCapUsd), tone]];
   const gx = square ? pad : 660, gy = square ? 700 : 360, gw = (square ? W - pad * 2 : W - 660 - pad) / 2;
   cells.forEach(([label, value, color], index) => {
@@ -300,6 +301,7 @@ export function drawCalloutCard(canvas, result, { format = 'wide' } = {}) {
     ctx.textAlign = 'right'; ctx.fillStyle = '#9fc3c7'; ctx.font = '600 20px sans-serif'; ctx.fillText('Invite code', W - pad, footY - 34);
     ctx.fillStyle = '#ffffff'; ctx.font = '800 32px monospace'; ctx.fillText(String(result.referralCode).slice(0, 18), W - pad, footY + 4); ctx.textAlign = 'left';
   }
+  if(f.purchase){ctx.fillStyle='#9fc3c7';ctx.font='500 18px sans-serif';ctx.fillText('MC estimate; excludes execution differences, fees and later sales.',pad,H-18);}
   return canvas;
 }
 const bannerFormat = () => document.querySelector('#share-banner-format')?.value === 'square' ? 'square' : 'wide';
@@ -359,6 +361,7 @@ export function openShareComposer({ kind = 'coin', title, text, url, result = nu
   const note = dialog.querySelector('#share-result-note');
   const walletOption=dialog.querySelector('#share-hide-wallet')?.closest('label');if(walletOption)walletOption.hidden=kind==='launch';
   if (note) note.textContent = kind === 'callout' ? 'A call is an opinion, not advice. Figures use the market cap recorded when the call was made and the current indexed market cap.' : kind === 'referral' ? 'Invites earn referral rewards only from eligible fees. Rewards are not guaranteed.' : kind === 'coin' ? 'Sharing a token page is not an endorsement or a safety check. Tokens can lose all value.' : kind === 'listing' ? 'A listing shows the token on richpad.fun. It is not an endorsement or a safety check. Tokens can lose all value.' : kind === 'launch' ? 'This card confirms creation, not liquidity, safety, earnings or future returns. Test funds have no monetary value.' : kind === 'trade' ? 'This card confirms one finalized trade. It does not show profit, cost basis, or future returns.' : kind === 'roundtrip' ? 'The amount is the wallet SOL balance change in two finalized transactions, including fees, rent, and any other SOL movements in those receipts. It is not wallet-wide trading profit or a future return.' : 'Paid referral earnings are not trading profit or a prediction of future returns.';
+  if(note&&kind==='callout'&&result?.figures?.purchase)note.textContent='A call is an opinion, not advice. P&L estimates the original buy using its entry and current market cap. It excludes execution differences, fees and later sales.';
   if(note&&result)note.textContent+=' Image privacy controls do not hide public receipt links, transaction wallets, amounts, or text you choose to share.';
   status('Choose a channel or copy your link. You review the post before publishing.');
   updateResultPreview();

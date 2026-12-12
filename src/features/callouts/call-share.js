@@ -1,4 +1,6 @@
 import { apiRequest } from '../../../client.js';
+import {usdShort,signedUsd,purchasedSolText,purchaseCallMetrics} from './call-metric-values.js';
+export {usdShort,signedUsd,purchasedSolText} from './call-metric-values.js';
 
 // Figures for a call card or share banner, from the call's recorded market cap
 // (SOL), the current market cap and the caller's held share of supply.
@@ -23,34 +25,16 @@ export function callFigures({ calledCapSol, currentCapSol, holdingPercent, solUs
     holdChangeUsd: share && current && called && usd ? share * (current - called) * usd : null,
   };
 }
-export const usdShort = value => {
-  if (!Number.isFinite(value)) return '—';
-  const abs = Math.abs(value), sign = value < 0 ? '-' : '';
-  if (abs >= 1e9) return `${sign}$${(abs / 1e9).toFixed(2)}B`;
-  if (abs >= 1e6) return `${sign}$${(abs / 1e6).toFixed(2)}M`;
-  if (abs >= 1e3) return `${sign}$${(abs / 1e3).toFixed(2)}K`;
-  return `${sign}$${abs >= 1 || abs === 0 ? abs.toFixed(2) : abs.toPrecision(2)}`;
-};
-export const signedUsd = value => Number.isFinite(value) ? `${value >= 0 ? '+' : '-'}${usdShort(Math.abs(value))}` : '—';
 // Below 0.1x one decimal would read "0.0x" for a coin that is still trading.
 export const multipleBadge = multiple => Number.isFinite(multiple) && multiple > 0 ? `${multiple >= 10 ? multiple.toFixed(0) : multiple >= 0.1 ? multiple.toFixed(1) : multiple.toFixed(2)}x` : '';
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
-export function purchasedSolText(lamports) {
-  if(typeof lamports!=='string'||!/^\d+$/.test(lamports))return '—';
-  const hundredths=(BigInt(lamports)+9999999n)/10000000n;
-  return `${hundredths/100n}.${String(hundredths%100n).padStart(2,'0')} SOL`;
-}
 export function callMetricsMarkup(figures) {
   const purchase=figures.purchase;
-  const entry=purchase ? purchase.marketCapSol : figures.calledCapSol;
+  if(purchase)return purchaseCallMetrics(figures).map(metric=>`<span${metric.className?` class="${metric.className}"`:''}${metric.trend?` data-trend="${metric.trend}"`:''}${metric.title?` title="${esc(metric.title)}"`:''}><i>${esc(metric.label)}</i> ${esc(metric.value)}</span>`).join('');
   const cap=value=>Number.isFinite(value)&&value>0 ? figures.solUsd ? usdShort(value*figures.solUsd) : `${value} SOL` : '—';
-  const pnl=figures.purchasePnlSol;
-  const solAmount=Math.abs(pnl)>=0.01||pnl===0 ? Math.abs(pnl).toFixed(2) : Math.abs(pnl).toPrecision(2);
-  const estimate=Number.isFinite(pnl) ? `${figures.solUsd ? signedUsd(pnl*figures.solUsd) : `${pnl>=0?'+':'-'}${solAmount} SOL`} (${figures.purchasePnlPercent>=0?'+':''}${figures.purchasePnlPercent.toFixed(2)}%)` : '—';
-  const change=purchase ? `<span class="callout-pnl"${Number.isFinite(pnl)?` data-trend="${pnl>=0?'up':'down'}"`:''} title="Market-cap-based estimate for the original buy. Does not account for execution price differences, fees or later sales."><i>Est. P&amp;L</i> ${esc(estimate)}</span>`
-    : Number.isFinite(figures.holdChangeUsd) ? `<span class="callout-pnl" data-trend="${figures.holdChangeUsd>=0?'up':'down'}">${esc(signedUsd(figures.holdChangeUsd))}</span>` : '';
-  return `<span class="callout-purchase-amount"><i>Bought</i> ${esc(purchasedSolText(purchase?.solLamports))}</span><span><i>${purchase?'Entry MC':'Call MC'}</i> ${esc(cap(entry))}</span><span><i>Now MC</i> ${esc(cap(figures.currentCapSol))}</span>${!purchase&&Number.isFinite(figures.holdUsd)?`<span><i>Hold</i> ${esc(usdShort(figures.holdUsd))}</span>`:''}${change}`;
+  const change=Number.isFinite(figures.holdChangeUsd) ? `<span class="callout-pnl" data-trend="${figures.holdChangeUsd>=0?'up':'down'}">${esc(signedUsd(figures.holdChangeUsd))}</span>` : '';
+  return `<span class="callout-purchase-amount"><i>Bought</i> ${esc(purchasedSolText(null))}</span><span><i>Call MC</i> ${esc(cap(figures.calledCapSol))}</span><span><i>Now MC</i> ${esc(cap(figures.currentCapSol))}</span>${Number.isFinite(figures.holdUsd)?`<span><i>Hold</i> ${esc(usdShort(figures.holdUsd))}</span>`:''}${change}`;
 }
 // One-line token row shown under a call: logo · $SYMBOL · MC · Hold · ±$ since the call.
 export function callPillMarkup({ mint, symbol = '', figures = {} }) {
@@ -69,7 +53,8 @@ const loadImage = src => new Promise(resolve => {
 
 export function callShareText({ symbol, text, figures, own }) {
   const ticker = symbol ? `$${String(symbol).replace(/^\$/, '')}` : 'this coin';
-  const quote = String(text || '').trim().slice(0, 110);
+  const quote = String(text || '').trim().slice(0, figures.purchase ? 40 : 110);
+  if(figures.purchase)return `📣 ${own ? 'My call' : 'Call'} on ${ticker}${quote ? `: "${quote}"` : ''}\n${purchaseCallMetrics(figures).map(metric=>`${metric.label} ${metric.value}`).join(' · ')}\nMC estimate; excludes fees and later sales.\nTrack it on richpad.fun 👇`;
   const move = Number.isFinite(figures.changePercent) ? ` → now ${usdShort(figures.currentCapUsd)} (${figures.changePercent >= 0 ? '+' : ''}${figures.changePercent.toFixed(1)}%)` : '';
   return `📣 ${own ? 'My call' : 'Call'} on ${ticker}${quote ? `: "${quote}"` : ''}\nCalled at ${usdShort(figures.calledCapUsd)} MC${move}\nTrack it on richpad.fun 👇`;
 }
