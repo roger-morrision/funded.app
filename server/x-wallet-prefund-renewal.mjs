@@ -30,10 +30,16 @@ function rejectArchivedInput(input,admission){
 function lineage(record,a){
  if(!record.approvalRenewalUse&&!record.approvalRenewalArchive)return false;
  const use=record.approvalRenewalUse,archive=record.approvalRenewalArchive;
- assert(Array.isArray(archive)&&archive.length===1&&use?.admissionId===a.admissionId&&archive[0].admissionId===a.admissionId);
- const old=archive[0].original;
+ const prior=a.priorRenewalLineage;
+ if(prior&&use?.admissionId===prior.admissionId){
+  assert(Array.isArray(archive)&&archive.length===prior.archiveLength&&hash(archive)===prior.archiveHash&&hash(use)===prior.useHash,'The pinned predecessor renewal changed.');
+  return false;
+ }
+ assert(Array.isArray(archive)&&archive.length===(prior?prior.archiveLength:0)+1&&use?.admissionId===a.admissionId);
+ if(prior)assert(hash(archive.slice(0,-1))===prior.archiveHash,'The predecessor archive changed.');
+ const entry=archive.at(-1),old=entry.original;assert(entry.admissionId===a.admissionId);
  assert(hash(old)===a.priorAttemptHash&&digest(Buffer.from(old.walletSignedTransaction,'base64'))===a.priorWalletWireSha256
-  &&archive[0].originalHash===a.priorAttemptHash&&use.originalHash===a.priorAttemptHash);
+  &&entry.originalHash===a.priorAttemptHash&&use.originalHash===a.priorAttemptHash);
  const active=record.attempts?.funding;
  assert(active?.contextHash===a.contextHash&&active.phase===PHASE&&active.walletApprovalId===use.walletApprovalId
   &&hex(use.requestHash)&&hash(active.request)===use.requestHash&&active.walletApprovalId!==a.priorWalletApprovalId);
@@ -116,12 +122,15 @@ export function createXWalletPrefundingRenewal(admission){
  assert(new Set(a.sourceManifest.sources.map(s=>s.source)).size===3
   &&hash(a.memberRecordHashes.map(s=>s.source).sort())===hash(a.sourceManifest.sources.map(s=>s.source).sort())
   &&a.memberRecordHashes.every(s=>hex(s.hash))&&a.sourceManifest.sources.reduce((sum,s)=>sum+BigInt(s.amount),0n)===812818n);
+ if(a.priorRenewalLineage){const p=a.priorRenewalLineage;assert(p.archiveLength===1&&typeof p.admissionId==='string'&&p.admissionId!==a.admissionId&&hex(p.useHash)&&hex(p.archiveHash),'Only one pinned predecessor renewal is admitted.');}
  return async function renew({context,store,connection,getRecord,assertCurrent,authorize,input={},readOuterUserFees,now=Date.now}){
   // Exact scope before any renewal-specific read, parse, RPC or mutation.
   if(context?.cluster!=='devnet'||context.genesisHash!==SOLANA_GENESIS.devnet||context.wallet!==a.wallet
    ||context.intent?.mint!==a.mint||context.hash!==a.contextHash)return false;
   assertXPrefundingContext(context);assert(hash(sourceManifest(context))===hash(a.sourceManifest));
   const before=await store.read(),record=getRecord(before);rejectArchivedInput(input,a);
+  for(const entry of record.approvalRenewalArchive||[])assert(input.walletApprovalId!==entry.original.walletApprovalId
+   &&(!input.walletSignedTransaction||input.walletSignedTransaction!==entry.original.walletSignedTransaction),'An earlier archived approval cannot be reused.');
   if(lineage(record,a))return false;
   const {old,tx}=original(before,record,context,a);assert(!input.walletSignedTransaction&&!input.walletApprovalId,'Renewal needs a fresh unsigned wallet request.');
   if(readOuterUserFees)assert(typeof readOuterUserFees.captureRenewalGuard==='function','A captured outer X claim guard is required for renewal.');
@@ -142,7 +151,7 @@ export function createXWalletPrefundingRenewal(admission){
    assertOuterState?.(state);
    assert(hash(facts(state,context))===beforeHash,'The original source snapshot changed during renewal.');original(state,current,context,a);
    const archive={admissionId:a.admissionId,originalHash:a.priorAttemptHash,original:structuredClone(old),nativeAbsence:proof,renewedAt:new Date(now()).toISOString()};
-   const next={...structuredClone(current),approvalRenewalArchive:[archive],approvalRenewalUse:{admissionId:a.admissionId,originalHash:a.priorAttemptHash,
+   const next={...structuredClone(current),approvalRenewalArchive:[...structuredClone(current.approvalRenewalArchive||[]),archive],approvalRenewalUse:{admissionId:a.admissionId,originalHash:a.priorAttemptHash,
     walletApprovalId:draft.walletApprovalId,requestHash:hash(draft.request)},attempts:{funding:structuredClone(draft)}};
    for(const member of context.intent.sources)state[BUCKET][member.source].xWalletPreFunding=structuredClone(next);
    return true;

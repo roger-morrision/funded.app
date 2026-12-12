@@ -1542,6 +1542,7 @@
         "a signed batch POST colliding with an unsigned poll is retained and never repeats the cold proof",
         "X batch captures its signed body before entering detached proof work",
         "real HTTP X approval resumes nested production funding before any second cold history pass",
+        "slow real HTTP X phase polling follows its signed job without replaying approval or falling back to cold preparation",
         "real HTTP single X funding keeps cold and signed polls202 through the actual internal adapter",
         "single X funding signer released after its trusted wallet deadline cannot journal or send",
         "the actual X adapter carries the earlier outer actor deadline before any new wallet preparation",
@@ -2277,6 +2278,7 @@
       "path": "tests/x-wallet-ui-approval.test.mjs",
       "requiredTests": [
         "X-only wallet wrapper requests each distinct explicit phase and echoes approval ID without replaying signed bodies",
+        "slow X approval polling stays on the signed phase job without replaying wallet bytes or requesting that approval again",
         "same phase twice wrong receiving wallet or excessive approval count stops before another owner signature",
         "owner rejection or a lost signed-request response remains pending original verification with no automated retry",
         "ordinary non-X wallet claims keep the existing one-approval contract",
@@ -2665,6 +2667,14 @@
         "a stalled native read times out without consuming the original or making a draft",
         "renewed unsigned draft conforms to the ordinary funding builder and unchanged fee rent lifetime guards",
         "owned PostgreSQL transaction projection preserves one-use lineage across reordered JSONB and restart"
+      ]
+    },
+    {
+      "path": "tests/x-wallet-renewal-followup.test.mjs",
+      "requiredTests": [
+        "an exact followup archives both expired approvals and admits only one fresh unsigned request through restart and completion",
+        "an expired second renewed approval retains both archives and cannot consume a third renewal",
+        "a followup refuses changed predecessor archive, admission use, source or signing marker without renewal or authority signing"
       ]
     },
     {

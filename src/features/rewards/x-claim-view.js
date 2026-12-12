@@ -1,4 +1,3 @@
-import { linkWalletText } from '../shared/wallet-links.js';
 import { renderTransactionReview } from '../shared/transaction-review.js';
 import { APP_CLUSTER } from '../../../app-config.js';
 import { summarizeXClaims, formatXClaimSol } from '../../../x-claim-summary.js';
@@ -24,9 +23,7 @@ export function syncXClaimFlow({
   if(review){
     review.hidden=!v3Selected;
     const row=selected;
-    const summary=document.querySelector('#selected-claim-summary');
-    if(summary)summary.textContent=row?.dataset.claimSummary||`Claim ${claimId}`;
-    if(v3Selected)renderTransactionReview(review,{network:APP_CLUSTER,amount:row?.dataset.claimSummary||'See the selected reward',recipient:address,fees:'Your receiving wallet pays the network fee. Approve the transaction in your wallet.',result:'Pay this reward to your signed-in wallet; confirmed on chain before showing paid'});
+    if(v3Selected)renderTransactionReview(review,{network:APP_CLUSTER,includeNetwork:false,amount:row?.dataset.claimSummary||'See the selected reward',tokenMint:row?.dataset.mint||'',recipient:address,fees:'Your receiving wallet pays the network fee and needs enough SOL to cover it. Click Claim, then approve the transaction in your wallet.',result:'Pay this reward to your signed-in wallet; confirmed on chain before showing paid'});
   }
   if(walletReview)walletReview.hidden=!v3Selected;
   if(button){
@@ -57,9 +54,6 @@ export function updateClaimBindingReview({
   const check=document.querySelector('#claim-binding-agree');
   if(check && check.dataset.wallet!==address){check.checked=false;check.dataset.wallet=address;}
   if(check)check.disabled=!address;
-  const destination=document.querySelector('#claim-binding-wallet');
-  if(destination)destination.textContent=address?`Solana · ${address}`:'Connect the wallet that should receive this claim.';
-  linkWalletText(destination,address);
   syncXClaimFlow();
 }
 
