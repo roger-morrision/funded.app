@@ -112,7 +112,8 @@ async function mixedFundingFixture(t) {
   authRead:async (kind, key) => sessions.get(`${kind}:${key}`) ?? null,
   authDelete:async (kind, key) => sessions.delete(`${kind}:${key}`),
  });
- const token = await auth.issue({id:'123', username:'synthetic'});
+ const user = {id:'123', username:'synthetic'};
+ let token = await auth.issue(user);
  const authorityFallback = async () => assert.fail('No authority-paid fallback.');
  const route = createV3Routes({
   store, rewardStore, solanaCluster:'devnet', solanaRpcUrl:'https://offline.invalid',
@@ -134,6 +135,7 @@ async function mixedFundingFixture(t) {
  });
  return {store,rewardStore,current,payout,wallet,old,olderSource:olderSource.source,freshSource:freshSource.source,previousFunding,
   setWallet:address => {signedIn = address;}, onReadiness:hook => {beforeReadiness = hook;}, revoke:() => auth.revoke(token),
+  signIn:async () => {token = await auth.issue(user);},
   post:async (input = {}, expectedReceivingWallet = wallet, {suffix = 'v3-x-claim-batch/execute', authWallet} = {}) => {
    const res = {};
    await route({method:'POST', input:{expectedReceivingWallet, ...input}, xToken:token, authWallet}, res,
@@ -321,7 +323,8 @@ test('a late revoked X session preserves the exact signed funding wire and stops
  const result = await f.post(f.current.approve(approval));
  assert.equal(f.current.signs, 1);
  assert.equal(f.current.sends, 0);
- assert.equal(result.data.code, 'X_WALLET_ORIGINAL_PENDING');
+ assert.equal(result.status, 401);
+ assert.equal(result.data.signature, undefined);
  const state = await f.store.read();
  const row = state.v3CreatorRewardFunding[f.freshSource];
  const attempt = row.xWalletPreFunding.attempts.funding;
@@ -332,4 +335,13 @@ test('a late revoked X session preserves the exact signed funding wire and stops
  assert.equal(row.signature, attempt.signature);
  assert(Transaction.from(Buffer.from(row.signedTransaction,'base64')).verifySignatures());
  assert.deepEqual(state.v3XClaims || {}, {});
+ await f.signIn();
+ const retained = await f.post({walletApprovalId:approval.data.walletApprovalId}, f.wallet, {suffix:'v3-x-claim-batch/status'});
+ assert.equal(retained.status, 503);
+ assert.equal(retained.data.code, 'X_WALLET_ORIGINAL_PENDING');
+ assert.equal(retained.data.originalOnly, true);
+ assert.equal(retained.data.signature, attempt.signature);
+ assert.deepEqual(await f.store.read(), state);
+ assert.equal(f.current.signs, 1);
+ assert.equal(f.current.sends, 0);
 });

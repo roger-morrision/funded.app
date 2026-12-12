@@ -209,7 +209,8 @@ for (const batch of [false, true]) {
 
     assert.deepEqual(result, proof);
     assert.deepEqual(prompts, [[address, 1]]);
-    assert.deepEqual(requests.map(item => item.path), Array(batch ? 4 : 3).fill(path));
+    assert.deepEqual(requests.map(item => item.path), [path, path, ...(batch ? [path] : []),
+      batch ? path.replace(/\/execute$/, '/status') : path]);
     assert.deepEqual(requests.map(({ body }) => {
       const { walletSignedTransaction, ...fields } = body;
       return fields;
@@ -217,7 +218,7 @@ for (const batch of [false, true]) {
       { expectedReceivingWallet: address },
       ...(batch ? [{ expectedReceivingWallet: address }] : []),
       { expectedReceivingWallet: address, walletApprovalId: approvalId },
-      { expectedReceivingWallet: address },
+      { expectedReceivingWallet: address, ...(batch ? { walletApprovalId: approvalId } : {}) },
     ]);
   });
 }
