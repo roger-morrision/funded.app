@@ -2552,7 +2552,8 @@
         "a blocked coin with unknown costs prevents a full net total across otherwise verified payouts",
         "unbound read-only X diagnostics keep unknown originals pending without mutating or copying private fields",
         "X original-only HTTP 409 stays pending before any wallet approval",
-        "X original-only HTTP 503 stays pending before any wallet approval"
+        "X original-only HTTP 503 stays pending before any wallet approval",
+        "an absent X batch status job stays original-only through HTTP without another execute"
       ]
     },
     {
@@ -2721,6 +2722,53 @@
         "legacy X funding cannot commit over a native sibling added during receipt loading",
         "the legacy worker leaves a native batch wire intact for the owner to finalize the same original",
         "leaves rows alone when the transfer does not verify, is too new, or members disagree"
+      ]
+    },
+    {
+      "path": "tests/x-claim-job-status.test.mjs",
+      "requiredTests": [
+        "a signed X batch 202 observes its exact job while the unsigned preparation is still published",
+        "X batch status refuses missing jobs and mismatched identities without starting execution",
+        "X batch status fences a revoked session while waiting and retains bounded completed responses",
+        "a lost execute response stays observable until completed X jobs reach their retention bound",
+        "cancelling an exact X batch status poll stops further requests",
+        "a wallet switch during a validated X progress callback prevents signed transport",
+        "an original-only X batch response never advances the payout finality step",
+        "a delivered X preparation stays observable but a fresh execute checks the current ledger after it completes",
+        "an earlier X preparation does not consume a different terminal receipt of the same actor",
+        "a status-delivered X approval stays observable without replaying on a fresh execute"
+      ]
+    },
+    {
+      "path": "tests/x-claim-progress-copy.test.mjs",
+      "requiredTests": [
+        "X progress names each known phase without asserting a paid or submitted outcome",
+        "unknown or inherited phase values keep X progress generic and never display supplied content"
+      ]
+    },
+    {
+      "path": "tests/x-claim-rpc-scope.test.mjs",
+      "requiredTests": [
+        "X RPC scopes reuse one ordinary facade while keeping abortable proof configurations separate",
+        "X RPC scope keeps non-transaction methods on their actual fresh connection receiver",
+        "a finalized payload cache never outlives its abortable funding proof scope"
+      ]
+    },
+    {
+      "path": "tests/x-finalized-transaction-memo.test.mjs",
+      "requiredTests": [
+        "matching finalized reads coalesce while consumer and provider payload mutations stay isolated",
+        "version zero snapshots preserve SDK methods, public keys, and independent instruction bytes",
+        "the full explicit finalized configuration and signature determine reuse",
+        "null, failed, mismatched, malformed, and unsupported receipts retry with the original RPC behavior",
+        "unrecognized SDK-instance overrides are forwarded without invoking them",
+        "pooled and standalone byte fields stay independent of consumer buffer writes",
+        "synchronous and asynchronous RPC rejections are evicted and surfaced unchanged",
+        "concurrent rejected reads share the original rejection and allow a fresh retry",
+        "a concurrent unsupported response triggers a separate fetch for the waiting consumer",
+        "the bounded memo evicts completed entries and preserves matching in-flight reads at capacity",
+        "each facade owns its own transaction payloads even for the same connection and signature",
+        "other RPC calls run against the original receiver and read fresh data"
       ]
     }
   ]

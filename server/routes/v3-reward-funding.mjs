@@ -139,8 +139,8 @@ export function createV3RewardFundingRoutes({ body, store, solanaCluster, solana
     }
     // Authentication, the bounded body, ownership and stored source identity
     // are checked on every HTTP call before joining any detached proof work.
-    async function executeFunding(res){
-    const claimRead=async read=>(await withFundingProofDeadline({connectionFactory,url:solanaRpcUrl,
+    async function executeFunding(res,scopedConnectionFactory=typeof req.internalXOuterFeeReader?.getConnection==='function'?req.internalXOuterFeeReader.getConnection:connectionFactory){
+    const claimRead=async read=>(await withFundingProofDeadline({connectionFactory:scopedConnectionFactory,url:solanaRpcUrl,
       store,timeoutMs:Math.max(1,Math.min(proofTimeoutMs,claimProofTimeoutMs,claimDeadlineAt-Date.now()))},read)).value;
     const claimWork=work=>boundedClaimWork(work,Math.min(claimSignTimeoutMs,claimDeadlineAt-Date.now()));
     const pendingClaim=row=>json(res,202,pendingV3Claim({row,mint,collectionSignature,category,level,cluster:solanaCluster}));
@@ -152,7 +152,7 @@ export function createV3RewardFundingRoutes({ body, store, solanaCluster, solana
       return json(res,409,{code:'WALLET_CLAIM_PREPARATION_REQUIRED',error:'This signing preparation is unavailable. Recover any original payment before preparing again.'});
     let verified,commitReconciliation;
     try {
-      const completed=await verifyRecipientFunding({connectionFactory,url:solanaRpcUrl,store,
+      const completed=await verifyRecipientFunding({connectionFactory:scopedConnectionFactory,url:solanaRpcUrl,store,
         timeoutMs:walletFundingClaim?Math.max(1,Math.min(proofTimeoutMs,claimDeadlineAt-Date.now())):proofTimeoutMs,
         verifyReadiness,rewardChainFactory,loadSettlement,programId,cluster:solanaCluster,approvedHash,mint,
         launch,collection,collectionSignature,kind,residualHash,authority,state,settled});
@@ -169,7 +169,7 @@ export function createV3RewardFundingRoutes({ body, store, solanaCluster, solana
     if(!xWalletFunding&&kind==='creator-reward'&&state.v3CreatorRewardFunding?.[collectionSignature]?.xWalletPreFunding&&state.v3CreatorRewardFunding[collectionSignature].status!=='finalized')return json(res,409,{code:'X_WALLET_ORIGINAL_PENDING',originalOnly:true,error:'This X funding source is reserved for its receiving-wallet approval.'});
     // Account initialization and broadcasts retain their own journal/recovery
     // behavior and never inherit the read-only proof deadline.
-    const connection=connectionFactory(solanaRpcUrl);
+    const connection=scopedConnectionFactory(solanaRpcUrl);
     const chain=rewardChainFactory({connection,programId,authority,cluster:solanaCluster,
       expectedProgramDataSha256:approvedHash});
     let plan;

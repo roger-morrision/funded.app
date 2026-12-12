@@ -17,7 +17,8 @@ import {expectedCreatorRewardAmount,creatorRewardHolderLamports} from '../v3-rew
 import {xBatchId} from '../v3-x-claim-batch.mjs';
 import {loadRowFunding} from '../v3-batch-funding.mjs';
 import {prepareXBatch} from '../v3-x-batch-prepare.mjs';
-import {createWalletClaimJobs} from '../v3-wallet-claim-jobs.mjs';
+import {createXBatchClaimJobs} from './v3-x-batch-claim-jobs.mjs';
+import {createXClaimRpcScope} from '../x-claim-rpc-scope.mjs';
 import {WALLET_SIGNATURE_STATUS} from '../wallet-paid-claim.mjs';
 import {allowsXFundingPayer,xClaimSourceHash,xClaimFundingFees,createXClaimOuterFeeReader} from '../x-wallet-claim-source.mjs';
 import {xWalletContext,requireXWalletOriginal} from '../x-wallet-reward-proof.mjs';
@@ -26,6 +27,7 @@ import {projectXWalletPending,projectXWalletApproval,refusedXWalletPublicRespons
 
 const SIGNATURE = /^[1-9A-HJ-NP-Za-km-z]{64,88}$/;
 const OUTER_FEES=Symbol('captured-X-outer-fee-scope');
+const RPC_SCOPE=Symbol('X-claim-execute-RPC-scope');
 // Both the X identity and the receiving wallet must already be signed in.
 // A claim binds that wallet once. Every fresh setup/funding/payment network
 // fee requires an explicit receiving-wallet signature; old originals only reconcile.
@@ -39,8 +41,8 @@ export function createV3XClaimRoutes({ store, rewardStore, xSession,
   loadFunding = loadFinalizedV3RewardFunding,
   verifyPolicy = verifyMintPolicyV3Account,
   originAllowed = allowedAuthOrigin, body = async () => ({}),jobWaitMs=25000,deadlineMs=240000 }) {
-  const {runClaimJob,json,awaitWalletInput,claimDeadline}=createWalletClaimJobs({respond,waitMs:jobWaitMs});
   const claimBody = async req => req.claimBody ??= (await body(req)) || {};
+  const rpcScope=req=>req[RPC_SCOPE]??=createXClaimRpcScope(connectionFactory,solanaRpcUrl);
   const receivingWalletCurrent=async(req,res,wallet)=>{
     const input=await claimBody(req);
     if(!Object.hasOwn(input,'expectedReceivingWallet')||input.expectedReceivingWallet===wallet)return true;
@@ -51,6 +53,8 @@ export function createV3XClaimRoutes({ store, rewardStore, xSession,
     return Date.now() < deadline && String(currentX?.user?.id || '') === userId && currentWallet?.wallet === wallet
       && Number.isFinite(currentWallet?.expiresAt) && currentWallet.expiresAt > Date.now();
   };
+  const {json,awaitWalletInput,claimDeadline,handleBatchJob}=createXBatchClaimJobs({respond,waitMs:jobWaitMs,deadlineMs,
+    solanaCluster,originAllowed,env,xSession,referralSession,sessionsCurrent,claimBody,receivingWalletCurrent,executeBatch});
   const fundingReply=(res,result,binding)=>{
     try{
       if(result.data?.status===WALLET_SIGNATURE_STATUS){if(result.status!==202)throw Error('Approval response status differs.');return json(res,202,{...projectXWalletApproval(result.data,{...binding,phases:['automation','vault','funding']}),step:'x-funding'});}
@@ -136,7 +140,7 @@ export function createV3XClaimRoutes({ store, rewardStore, xSession,
         && state.v3XClaims?.[key]?.status !== 'paid' && !state.v3XClaims?.[key]?.batchId
         && !existing[`direct:x:${key}`]).map(([key]) => key).sort();
     if(sources.length){
-      req[OUTER_FEES]=await createXClaimOuterFeeReader({store,mint,userId,wallet,sources,programId:String(env.FUNDED_V3_FEE_ROUTER_PROGRAM_ID||''),authority:launch.pumpFeeRoute.initialAuthority,approvedHash:String(env.FUNDED_V3_PROGRAM_DATA_SHA256||''),sessionsCurrent:checkSessions});
+      req[OUTER_FEES]=await createXClaimOuterFeeReader({store,mint,userId,wallet,sources,programId:String(env.FUNDED_V3_FEE_ROUTER_PROGRAM_ID||''),authority:launch.pumpFeeRoute.initialAuthority,approvedHash:String(env.FUNDED_V3_PROGRAM_DATA_SHA256||''),sessionsCurrent:checkSessions,getConnection:rpcScope(req)});
       try{await req[OUTER_FEES]();}catch{return json(res,409,refusedXWalletPublicResponse({mint,wallet}));}
     }
     const forward = async (key, step) => {
@@ -185,7 +189,7 @@ export function createV3XClaimRoutes({ store, rewardStore, xSession,
     const programId = String(env.FUNDED_V3_FEE_ROUTER_PROGRAM_ID || ''), approvedHash = String(env.FUNDED_V3_PROGRAM_DATA_SHA256 || '');
     if (!authority?.publicKey || authority.publicKey.toBase58() !== launch.pumpFeeRoute.initialAuthority)
       return json(res, 503, { error:'The approved V3 reward authority is unavailable.' });
-    const connection = connectionFactory(solanaRpcUrl);
+    const connection = rpcScope(req)();
     const chain = rewardChainFactory({ connection, programId, authority, cluster:solanaCluster, expectedProgramDataSha256:approvedHash });
     if (!(await chain.readiness()).constrainedPayouts)
       return json(res, 503, { error:'The approved V3 payout program is not verified.' });
@@ -266,20 +270,7 @@ export function createV3XClaimRoutes({ store, rewardStore, xSession,
       : json(res, 409, { error:'The X claims changed after finalized payout.' });
   }
   async function handleV3XClaims(req, res, url) {
-    const batchMatch = req.method === 'POST'
-      ? url.pathname.match(/^\/api\/tokens\/([^/]+)\/v3-x-claim-batch\/execute$/) : null;
-    if (batchMatch) {
-      const claimant = String((await xSession(req))?.user?.id || '');
-      if (!claimant) return await executeBatch(req, res, batchMatch);
-      if(solanaCluster!=='devnet'||!originAllowed(req,env.CORS_ORIGIN))return executeBatch(req,res,batchMatch);
-      const walletSession=await referralSession(req);
-      if(!walletSession?.wallet||!Number.isFinite(walletSession.expiresAt)||walletSession.expiresAt<=Date.now())return executeBatch(req,res,batchMatch);
-      const input=await claimBody(req);
-      if(!await receivingWalletCurrent(req,res,walletSession.wallet))return true;
-      const phaseKey=/^[a-f0-9]{64}$/.test(input.walletApprovalId||'')?`:${input.walletApprovalId}`:'';
-      return await runClaimJob({key:`x:${batchMatch[1]}:${claimant}:${walletSession.wallet}:${env.FUNDED_V3_FEE_ROUTER_PROGRAM_ID}:${env.FUNDED_V3_PROGRAM_DATA_SHA256}${phaseKey}`,
-        input,deadlineAt:Math.min(Date.now()+deadlineMs,walletSession.expiresAt),res,start:target=>executeBatch(req,target,batchMatch)});
-    }
+    if (await handleBatchJob(req, res, url)) return true;
     const match = req.method === 'POST' ? url.pathname.match(
       /^\/api\/tokens\/([^/]+)\/v3-x-claim\/([^/]+)\/(prepare|verify|execute)$/) : null;
     if (!match) return false;
@@ -313,7 +304,7 @@ export function createV3XClaimRoutes({ store, rewardStore, xSession,
       && state.v3Settlements?.[collectionSignature]?.allocationPlan?.status === 'allocated-not-funded') {
       const deadline = Math.min(walletSession.expiresAt,claimDeadline(res),res.walletClaimDeadlineAt??Infinity);
       readOuterUserFees||=await createXClaimOuterFeeReader({store,mint,userId:String(session.user.id),wallet,sources:[claimKey],programId:String(env.FUNDED_V3_FEE_ROUTER_PROGRAM_ID||''),authority:state.launches[mint].pumpFeeRoute?.initialAuthority,approvedHash:String(env.FUNDED_V3_PROGRAM_DATA_SHA256||''),
-        sessionsCurrent:() => sessionsCurrent(req, {userId:String(session.user.id),wallet,deadline})});
+        sessionsCurrent:() => sessionsCurrent(req, {userId:String(session.user.id),wallet,deadline}),getConnection:rpcScope(req)});
       // The receiving wallet signs (and pays the fee for) the transfer into the reward vault.
       const funded = await fundCreatorReward({ mint, collectionSignature, feePayer:wallet,readOuterUserFees,
         expiresAt:deadline,
@@ -352,7 +343,7 @@ export function createV3XClaimRoutes({ store, rewardStore, xSession,
     try { authority = v3AuthorityKeypair(); } catch {}
     if (!authority?.publicKey || authority.publicKey.toBase58() !== launch.pumpFeeRoute.initialAuthority)
       return json(res, 503, { error:'The approved V3 reward authority is unavailable.' });
-    const connection = connectionFactory(solanaRpcUrl);
+    const connection = rpcScope(req)();
     const chain = rewardChainFactory({ connection, programId, authority,cluster:solanaCluster,
       expectedProgramDataSha256:approvedHash });
     if (!(await chain.readiness()).constrainedPayouts)
@@ -406,7 +397,7 @@ export function createV3XClaimRoutes({ store, rewardStore, xSession,
     if (!allowsXFundingPayer(funding, {wallet, authority:launch.pumpFeeRoute.initialAuthority, proof}))
       return json(res, 409, refusedXWalletPublicResponse({mint,wallet}));
     if(!residualPlanHash||funding.xWalletPreFunding){
-      readOuterUserFees||=await createXClaimOuterFeeReader({store,mint,userId:String(session.user.id),wallet,sources:[claimKey],programId,authority:String(authority.publicKey),approvedHash});
+      readOuterUserFees||=await createXClaimOuterFeeReader({store,mint,userId:String(session.user.id),wallet,sources:[claimKey],programId,authority:String(authority.publicKey),approvedHash,getConnection:rpcScope(req)});
       try{await readOuterUserFees();}catch{return json(res,409,refusedXWalletPublicResponse({mint,wallet}));}
     }
     // RPC verification can be slow. Recheck both sessions before binding funds.
@@ -456,7 +447,7 @@ export function createV3XClaimRoutes({ store, rewardStore, xSession,
     if (schedule.mint !== mint || schedule.manifest.leaves[0]?.recipient !== claim.wallet
       || schedule.manifest.totalAmount !== claim.amountLamports)
       return json(res, 409, { error:'The immutable X reward manifest conflicts with this claim.' });
-    readOuterUserFees||=await createXClaimOuterFeeReader({store,mint,userId:String(session.user.id),wallet:claim.wallet,sources:[claimKey],programId,authority:String(authority.publicKey),approvedHash});
+    readOuterUserFees||=await createXClaimOuterFeeReader({store,mint,userId:String(session.user.id),wallet:claim.wallet,sources:[claimKey],programId,authority:String(authority.publicKey),approvedHash,getConnection:rpcScope(req)});
     const outcome=await payWalletX({req,res,schedule,scheduler,mint,userId:String(session.user.id),wallet:claim.wallet,sources:[claimKey],connection,authority,programId,approvedHash,readOuterUserFees});
     if(!outcome)return true;
     const paid = (await rewardStore.read()).schedules?.[schedule.id];

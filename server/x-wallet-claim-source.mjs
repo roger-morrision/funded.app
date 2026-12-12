@@ -99,7 +99,7 @@ function assertFinalizedForeignFunding(state, envelope, userId) {
 
 // Internal read-only closure. Neither HTTP JSON nor an environment flag can
 // replace the captured outer claim, or turn unverified history into spent fees.
-export async function createXClaimOuterFeeReader({store,mint,userId,wallet,sources,programId,authority,approvedHash,sessionsCurrent}){
+export async function createXClaimOuterFeeReader({store,mint,userId,wallet,sources,programId,authority,approvedHash,sessionsCurrent,getConnection}){
  assert(Array.isArray(sources)&&sources.length>0&&new Set(sources).size===sources.length);
  const selected=[...sources].sort(),set=new Set(selected),identity=state=>{
   const launch=state.launches?.[mint];assert(launch?.mint===mint&&launch.cluster==='devnet'&&launch.onchainVerified===true&&String(launch.xUserId)===String(userId)
@@ -144,6 +144,7 @@ export async function createXClaimOuterFeeReader({store,mint,userId,wallet,sourc
   return{scopeHash:captured,proofs,grossRewardLamports:String(selected.reduce((n,key)=>n+BigInt(state.v3Settlements[key].allocationPlan.creatorDirected.xLamports),0n)),knownUserNetworkFeesLamports:String(proofs.reduce((n,p)=>n+BigInt(p.feeLamports),0n)),complete,unresolvedOriginal:pending.size>0,pendingSignatures:[...pending.keys()].filter(s=>!s.startsWith('context:')).sort(),pendingOriginals,blockingOriginals:[...pendingOriginals,...failedOriginals]};
  };
  const read=async()=>feesFromState(await store.read());
+ if(typeof getConnection==='function')read.getConnection=getConnection;
  read.assertState=state=>assert(identity(state)===captured,'The captured outer X claim changed before its durable signing reservation.');
  read.assertFreshEligibility=state=>{
   read.assertState(state);

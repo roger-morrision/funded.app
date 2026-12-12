@@ -2,7 +2,7 @@
 // user can see which stage is running, how long it has taken, and the final receipt or failure.
 export const CLAIM_STEPS = [
   ['wallet', 'Checking your receiving-wallet sign-in'],
-  ['server', 'Verifying your rewards on-chain, funding the reward vault and sending the payout'],
+  ['server', 'Preparing and verifying this claim'],
   ['finalize', 'Confirming the payout is finalized and your balance increased'],
 ];
 
@@ -43,7 +43,7 @@ export function createClaimProgress(root, { explorerHref = () => '', now = Date.
     start() { finished = false; current = CLAIM_STEPS[0][0]; startedAt = stepStartedAt = now(); noteText = ''; renderSteps();
       cancel(timer); timer = schedule(tick, 1000); },
     step(id) { if (finished || id === current) return; current = id; stepStartedAt = now(); noteText = ''; renderSteps(); },
-    note(text) { noteText = String(text || ''); if (!finished) renderSteps(); },
+    note(text,{resetClock=false}={}) { noteText = String(text || ''); if (!finished) { if(resetClock)stepStartedAt=now();renderSteps(); } },
     success({ amountLamports, signature = '' } = {}) {
       cancel(timer); timer = null; finished = true; renderSteps();
       const box = el('div', 'claim-result paid');
