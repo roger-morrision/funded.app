@@ -2689,7 +2689,12 @@
         "a combined X claim funds its lone fresh source with the receiving wallet before binding both rewards",
         "a combined X retry reconciles the same pending single wire and blocks a different wallet first",
         "a combined X funding relay stops if the receiving session changes during readiness checks",
-        "a combined X claim does not fund a new source if a selected claim is already bound to another wallet"
+        "a combined X claim does not fund a new source if a selected claim is already bound to another wallet",
+        "a late competing X prepare blocks combined funding before signing or sending",
+        "revoking the originating X session during inner readiness blocks funding cosigning",
+        "combined funding checks competing bindings in the signing reservation update",
+        "a late revoked X session preserves the exact signed funding wire and stops transport",
+        "the direct X funding route stops a relay when the signed-in wallet changes during inner readiness"
       ]
     },
     {

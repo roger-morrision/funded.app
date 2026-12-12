@@ -31,17 +31,22 @@ export async function executeXWalletPrefunding({store,connection,authority,progr
   const assertSources=state=>{const current=state.launches?.[mint];assert(current?.cluster==='devnet'&&current.onchainVerified===true&&current.creatorWallet===i.creator&&current.pumpFeeRoute?.scope==='per-mint-v3'&&current.pumpFeeRoute.programId===programId
     &&String(current.xUserId)===xUserId&&allocationAuditHash(current.pumpFeeRoute.protocolSplit||{})===allocationAuditHash(i.split)&&String(current.pumpFeeRoute.initialAuthority)===i.initialAuthority,'X launch/source identities changed.');
    for(const member of i.sources){const s=state.v3Settlements?.[member.source],c=state.collections?.[member.source];assert(c?.mint===mint&&c.status==='collected'&&c.onchainVerified===true&&c.cluster==='devnet'&&c.scope==='per-mint-v3'&&c.attribution==='mint-verified'&&c.programId===programId&&c.signature===member.source&&s?.mint===mint&&s.status==='finalized'&&s.settlementSignature===member.settlementSignature&&allocationAuditHash(s.allocationPlan)===member.allocationHash&&String(s.allocationPlan.creatorDirected?.xLamports)===member.amount&&String(s.allocationPlan.creatorDirected.xUserId)===xUserId,'X immutable source allocation changed.');}}
-  const getRecord=state=>{assertSources(state);const rows=i.sources.map(s=>state[BUCKET]?.[s.source]);assert(rows.every(Boolean));const r=rows[0].xWalletPreFunding;assert(r&&allocationAuditHash(r.context)===allocationAuditHash(context));assertXPrefundingContext(r.context);
+  const getRecord=(state,archive=false)=>{if(!archive)assertSources(state);const rows=i.sources.map(s=>state[BUCKET]?.[s.source]);assert(rows.every(Boolean));const r=rows[0].xWalletPreFunding;assert(r&&allocationAuditHash(r.context)===allocationAuditHash(context));assertXPrefundingContext(r.context);
    for(let n=0;n<rows.length;n++){const row=rows[n];assert(row.mint===mint&&row.recipient===i.recipient&&row.amount===i.sources[n].amount&&allocationAuditHash(row.xWalletPreFunding)===allocationAuditHash(r),'X funding members or originals differ.');}return r;};
   await store.update(state=>{assertSources(state);assert(expiresAt>now()&&authorize());const existing=i.sources.map(s=>state[BUCKET]?.[s.source]);
    if(existing.some(Boolean)){assert(existing.every(row=>row?.xWalletPreFunding),'An existing legacy funding original must be reconciled through its original path.');getRecord(state);return;}
+   readOuterUserFees?.assertFreshEligibility?.(state);
    state[BUCKET]||={};const envelope={version:1,context:structuredClone(context),attempts:{}};
    for(const member of i.sources)state[BUCKET][member.source]={status:'awaiting-wallet-signature',mode:'x-recipient-wallet-v1',mint,collectionSignature:member.source,amount:member.amount,recipient:i.recipient,category:0,cluster:'devnet',programId,
     ...(batch?{batch:structuredClone(batch)}:{}),xWalletPreFunding:structuredClone(envelope)};
   });
   const storage={assertContext:async()=>{getRecord(await store.read());},readStage:async phase=>structuredClone(getRecord(await store.read()).attempts[phase]),
-   changeStage:(phase,mutate)=>store.update(state=>{readOuterUserFees?.assertState?.(state);const saved=getRecord(state),out=mutate(saved.attempts,saved.attempts[phase]),active=saved.attempts[phase];
-    if(['automation','vault'].includes(phase)&&active?.signingToken){const target=String(xPrefundingTarget(context,phase));
+   changeStage:(phase,mutate,{freshEligibility=false,archive=false}={})=>store.update(state=>{
+    // A matching signing reservation owns its archive even if live eligibility changes.
+    if(freshEligibility&&readOuterUserFees?.assertFreshEligibility)readOuterUserFees.assertFreshEligibility(state);
+    else if(!archive)readOuterUserFees?.assertState?.(state);
+    const saved=getRecord(state,archive),out=mutate(saved.attempts,saved.attempts[phase]),active=saved.attempts[phase];
+    if(!archive&&['automation','vault'].includes(phase)&&active?.signingToken){const target=String(xPrefundingTarget(context,phase));
      for(const row of Object.values(state[BUCKET]||{})){const other=row.xWalletPreFunding,a=other?.attempts?.[phase];if(!a?.signingToken||other.context?.hash===context.hash)continue;
       assertXPrefundingContext(other.context);if(String(xPrefundingTarget(other.context,phase))===target)throw pending(a.signature||null);}}
     for(const member of i.sources){const row=state[BUCKET][member.source];row.xWalletPreFunding=structuredClone(saved);
@@ -50,12 +55,14 @@ export async function executeXWalletPrefunding({store,connection,authority,progr
    })};
   const assertCurrent=async()=>{assert(expiresAt>now()&&authorize(),'The receiving-wallet session expired.');assertSources(await store.read());
    const ready=await verifyReadiness({connection,programId,cluster:'devnet',expectedProgramDataSha256:approvedHash,mint,creatorWallet:i.creator,initialAuthority:i.initialAuthority,split:i.split});assert(ready?.ready&&ready.protectedPolicy,'Current X funding deployment or policy is not verified.');};
-  await renewExpiredApproval({store,connection,context,getRecord,assertCurrent,input,readOuterUserFees,now,authorize:()=>expiresAt>now()&&authorize()});
+  const assertFreshAuthorization=readOuterUserFees?.assertFreshAuthorization;
+  await renewExpiredApproval({store,connection,context,getRecord,assertCurrent:async()=>{await assertCurrent();await assertFreshAuthorization?.();},
+   input,readOuterUserFees,now,authorize:()=>expiresAt>now()&&authorize()});
   let consumed=false;record=getRecord(await store.read());
   if(input.walletSignedTransaction){assert(/^[a-f0-9]{64}$/.test(input.walletApprovalId));const prior=Object.values(record.attempts).find(a=>a.walletApprovalId===input.walletApprovalId);
    if(prior?.walletSignedTransaction){assert(prior.walletSignedTransaction===input.walletSignedTransaction,'A retained wallet-signed original cannot be replaced.');consumed=true;}}
   const requestApproval=async request=>{if(consumed||!input.walletSignedTransaction)return undefined;assert(input.walletApprovalId===request.walletApprovalId,'The wallet approval belongs to another X setup/funding phase.');consumed=true;return{walletApprovalId:input.walletApprovalId,walletSignedTransaction:input.walletSignedTransaction};};
-  const transport=createXWalletPhaseTransport({connection,storage,context,authority,assertCurrent,requestApproval,now,policy:{phases:X_PREFUND_PHASES,readOuterUserFees,
+  const transport=createXWalletPhaseTransport({connection,storage,context,authority,assertCurrent,requestApproval,now,policy:{phases:X_PREFUND_PHASES,readOuterUserFees,assertFreshAuthorization,
    validateContext:()=>assertXPrefundingContext(context),inspectStage:tx=>inspectXPrefundingStage(tx,{context}),requireOriginal:a=>requireXPrefundingOriginal(a,{context}),verifyReceipt:a=>verifyXPrefundingReceipt({connection,context,attempt:a,loadFunding}),
    approvalDetails:{mint,amountLamports:i.amountLamports,plannedRewardLamports:i.amountLamports,fundingVerified:false,fundingRecipient:i.recipient,principalPayer:'category-vault'}}});
   // Every existing full original reconciles BEFORE an account-presence shortcut.

@@ -99,7 +99,7 @@ function assertFinalizedForeignFunding(state, envelope, userId) {
 
 // Internal read-only closure. Neither HTTP JSON nor an environment flag can
 // replace the captured outer claim, or turn unverified history into spent fees.
-export async function createXClaimOuterFeeReader({store,mint,userId,wallet,sources,programId,authority,approvedHash}){
+export async function createXClaimOuterFeeReader({store,mint,userId,wallet,sources,programId,authority,approvedHash,sessionsCurrent}){
  assert(Array.isArray(sources)&&sources.length>0&&new Set(sources).size===sources.length);
  const selected=[...sources].sort(),set=new Set(selected),identity=state=>{
   const launch=state.launches?.[mint];assert(launch?.mint===mint&&launch.cluster==='devnet'&&launch.onchainVerified===true&&String(launch.xUserId)===String(userId)
@@ -145,12 +145,23 @@ export async function createXClaimOuterFeeReader({store,mint,userId,wallet,sourc
  };
  const read=async()=>feesFromState(await store.read());
  read.assertState=state=>assert(identity(state)===captured,'The captured outer X claim changed before its durable signing reservation.');
+ read.assertFreshEligibility=state=>{
+  read.assertState(state);
+  for(const source of selected){
+   const claim=state.v3XClaims?.[source];
+   assert(claim?.status!=='paid'&&(!claim?.wallet||claim.wallet===wallet),'A selected X claim is unavailable to this receiving wallet.');
+  }
+ };
+ read.assertFreshAuthorization=async()=>{
+  read.assertFreshEligibility(await store.read());
+  if(sessionsCurrent)assert(await sessionsCurrent(),'The originating X or receiving-wallet session changed.');
+ };
  read.captureRenewalGuard=async()=>{
   const state=await store.read(),outer=feesFromState(state);
   assert(outer.unresolvedOriginal===false&&outer.blockingOriginals.length===0,'An outer X original blocks renewal.');
   const originals=state=>allocationAuditHash(selected.map(source=>({source,funding:state.v3CreatorRewardFunding?.[source],claim:state.v3XClaims?.[source]})));
   const expected=originals(state);
-  return current=>{read.assertState(current);assert(originals(current)===expected,'The outer X originals changed during renewal.');};
+  return current=>{read.assertFreshEligibility(current);assert(originals(current)===expected,'The outer X originals changed during renewal.');};
  };
  return Object.freeze(read);
 }

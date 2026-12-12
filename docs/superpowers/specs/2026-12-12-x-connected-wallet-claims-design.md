@@ -12,6 +12,8 @@ Background legacy funding reconciliation must preserve modern wallet-native orig
 
 Batch recovery compares the same members without changing their immutable stored order. A combined claim may finish exactly one remaining source through the existing single-source funding callback before binding the combined payout; a pending single source resumes its original context. Existing successful transfers must not repeat.
 
+Fresh funding rechecks the originating X and receiving-wallet sessions after internal readiness and immediately before signing and transport. Selected-claim eligibility is checked in the durable signing reservation update. These checks use the existing asynchronous signer/RPC boundary; they cannot revoke an already produced signature. A late state or session change must preserve the complete signed original before stopping transport, rather than losing the wire during an archival guard.
+
 Existing claim approvals, direct schedules and Merkle commitments remain immutable. Moving an existing unpaid claim with a saved approval is a separate policy decision awaiting the user's answer; this change must not reset that state or reuse its signature for another receiver.
 
 Devnet alone may be deployed. Mainnet runtime, data, configuration and funds remain untouched. Owner wallet approvals and payouts require the owner; local fixtures cannot establish live payout acceptance.

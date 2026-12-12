@@ -6,6 +6,7 @@ import {xWalletRouteFixture} from './helpers/x-wallet-route-fixture.mjs';
 import {xPrefundingBankFixture} from './helpers/x-wallet-prefund-bank-fixture.mjs';
 import {createV3Routes} from '../server/routes/v3-routes.mjs';
 import {createAutomaticRewardChain} from '../server/automatic-reward-chain.mjs';
+import {createXAuth} from '../server/x-auth.mjs';
 
 test('single and batch X requests reject a changed or malformed receiving-wallet expectation before state or job work',async()=>{
  const wallet=String(Keypair.generate().publicKey),mint=String(Keypair.generate().publicKey);let reads=0,xReads=0,response;
@@ -104,15 +105,22 @@ async function mixedFundingFixture(t) {
  const {wallet, programId, programDataSha256:approvedHash, intent:{mint}} = current.context;
  payout.balances.set(wallet, 2_000_000_000);
  payout.rows.get(String(payout.a.vault)).lamports = 500_000;
- let signedIn = wallet, response, beforeReadiness;
+ let signedIn = wallet, beforeReadiness;
+ const sessions = new Map();
+ const auth = createXAuth({
+  authPut:async (kind, key, value) => sessions.set(`${kind}:${key}`, value),
+  authRead:async (kind, key) => sessions.get(`${kind}:${key}`) ?? null,
+  authDelete:async (kind, key) => sessions.delete(`${kind}:${key}`),
+ });
+ const token = await auth.issue({id:'123', username:'synthetic'});
  const authorityFallback = async () => assert.fail('No authority-paid fallback.');
  const route = createV3Routes({
   store, rewardStore, solanaCluster:'devnet', solanaRpcUrl:'https://offline.invalid',
   v3AuthorityKeypair:() => current.signer, connectionFactory:() => current.connection,
-  xSession:async () => ({user:{id:'123'}}),
-  referralSession:async () => ({wallet:signedIn, expiresAt:Date.now()+120_000}),
+  xSession:req => auth.session(req.xToken),
+  referralSession:async req => ({wallet:req.authWallet ?? signedIn, expiresAt:Date.now()+120_000}),
   requireAuthorized:() => true, originAllowed:() => true, body:async req => req.input,
-  respond:(_res,status,data) => {response = {status,data};},
+  respond:(res,status,data) => {res.response = {status,data};},
   env:{FUNDED_V3_X_CLAIMS_ENABLED:'true', FUNDED_V3_CREATOR_REWARD_FUNDING_ENABLED:'true',
    FUNDED_V3_FEE_ROUTER_PROGRAM_ID:programId, FUNDED_V3_PROGRAM_DATA_SHA256:approvedHash,
    FUNDED_V3_OPERATIONS_RECIPIENT:current.options.operationsRecipient},
@@ -125,12 +133,12 @@ async function mixedFundingFixture(t) {
   },
  });
  return {store,rewardStore,current,payout,wallet,old,olderSource:olderSource.source,freshSource:freshSource.source,previousFunding,
-  setWallet:address => {signedIn = address;}, onReadiness:hook => {beforeReadiness = hook;},
-  post:async (input = {}, expectedReceivingWallet = wallet) => {
-   response = undefined;
-   await route({method:'POST', input:{expectedReceivingWallet, ...input}}, {},
-    new URL(`/api/tokens/${mint}/v3-x-claim-batch/execute`, 'http://offline'));
-   return response;
+  setWallet:address => {signedIn = address;}, onReadiness:hook => {beforeReadiness = hook;}, revoke:() => auth.revoke(token),
+  post:async (input = {}, expectedReceivingWallet = wallet, {suffix = 'v3-x-claim-batch/execute', authWallet} = {}) => {
+   const res = {};
+   await route({method:'POST', input:{expectedReceivingWallet, ...input}, xToken:token, authWallet}, res,
+    new URL(`/api/tokens/${mint}/${suffix}`, 'http://offline'));
+   return res.response;
   },
  };
 }
@@ -218,4 +226,110 @@ test('a combined X claim does not fund a new source if a selected claim is alrea
  assert.deepEqual(await f.store.read(), before);
  assert.deepEqual((await f.rewardStore.read()).schedules || {}, {});
  assert.equal(f.current.signs + f.current.sends, 0);
+});
+
+test('a late competing X prepare blocks combined funding before signing or sending', async t => {
+ const f = await mixedFundingFixture(t);
+ const approval = await f.post();
+ assertCombinedFundingApproval(approval, f.wallet);
+ f.current.onReadiness = async () => {
+  f.current.onReadiness = null;
+  const authWallet = f.old.context.wallet;
+  const prepared = await f.post({}, authWallet, {authWallet, suffix:`v3-x-claim/${f.olderSource}/prepare`});
+  assert.equal(prepared.status, 200);
+ };
+ const result = await f.post(f.current.approve(approval));
+ assert.equal(result.status, 409);
+ assert.equal(f.current.signs, 0);
+ assert.equal(f.current.sends, 0);
+ const state = await f.store.read();
+ assert.equal(state.v3XClaims[f.olderSource].wallet, f.old.context.wallet);
+ assert.equal(state.v3XClaims[f.freshSource], undefined);
+ assert.equal(state.v3CreatorRewardFunding[f.freshSource].signature, undefined);
+ assert.deepEqual((await f.rewardStore.read()).schedules || {}, {});
+});
+
+test('revoking the originating X session during inner readiness blocks funding cosigning', async t => {
+ const f = await mixedFundingFixture(t);
+ const approval = await f.post();
+ assertCombinedFundingApproval(approval, f.wallet);
+ f.current.onReadiness = async () => {
+  f.current.onReadiness = null;
+  await f.revoke();
+ };
+ const result = await f.post(f.current.approve(approval));
+ assert([401, 409].includes(result.status));
+ assert.equal(f.current.signs, 0);
+ assert.equal(f.current.sends, 0);
+ const state = await f.store.read();
+ assert.deepEqual(state.v3XClaims || {}, {});
+ assert.equal(state.v3CreatorRewardFunding[f.freshSource].signature, undefined);
+});
+
+test('the direct X funding route stops a relay when the signed-in wallet changes during inner readiness', async t => {
+ const f = await mixedFundingFixture(t);
+ const path = {suffix:`v3-x-claim/${f.freshSource}/execute`};
+ const approval = await f.post({}, f.wallet, path);
+ assert.equal(approval.status, 202);
+ assert.equal(approval.data.phase, 'funding');
+ f.current.onReadiness = async () => {
+  f.current.onReadiness = null;
+  f.setWallet(f.old.context.wallet);
+ };
+ const result = await f.post(f.current.approve(approval), f.wallet, path);
+ assert.equal(result.status, 409);
+ const state = await f.store.read();
+ assert.deepEqual(state.v3XClaims || {}, {});
+ assert.equal(state.v3CreatorRewardFunding[f.freshSource].signature, undefined);
+ assert.equal(f.current.signs + f.current.sends, 0);
+});
+
+test('combined funding checks competing bindings in the signing reservation update', async t => {
+ const f = await mixedFundingFixture(t);
+ const approval = await f.post();
+ assertCombinedFundingApproval(approval, f.wallet);
+ const update = f.store.update;
+ f.store.update = async apply => {
+  const state = await f.store.read();
+  const attempt = state.v3CreatorRewardFunding[f.freshSource].xWalletPreFunding.attempts.funding;
+  if (attempt?.state === 'wallet-approved') {
+   f.store.update = update;
+   await update(current => {
+    current.v3XClaims = {[f.olderSource]:{wallet:f.old.context.wallet, status:'ready', xUserId:'123'}};
+   });
+  }
+  return update(apply);
+ };
+ const result = await f.post(f.current.approve(approval));
+ assert.equal(result.status, 409);
+ const {xWalletPreFunding:{attempts:{funding}}} = (await f.store.read()).v3CreatorRewardFunding[f.freshSource];
+ assert.equal(funding.state, 'wallet-approved');
+ assert.equal(funding.signingToken, undefined);
+ assert.equal(f.current.signs + f.current.sends, 0);
+});
+
+test('a late revoked X session preserves the exact signed funding wire and stops transport', async t => {
+ const f = await mixedFundingFixture(t);
+ const approval = await f.post();
+ assertCombinedFundingApproval(approval, f.wallet);
+ const sign = f.current.signer.remoteSign;
+ f.current.signer.remoteSign = async message => {
+  const signature = await sign(message);
+  await f.revoke();
+  return signature;
+ };
+ const result = await f.post(f.current.approve(approval));
+ assert.equal(f.current.signs, 1);
+ assert.equal(f.current.sends, 0);
+ assert.equal(result.data.code, 'X_WALLET_ORIGINAL_PENDING');
+ const state = await f.store.read();
+ const row = state.v3CreatorRewardFunding[f.freshSource];
+ const attempt = row.xWalletPreFunding.attempts.funding;
+ assert(attempt.signingToken);
+ assert(attempt.transactionBase64);
+ assert.equal(attempt.transportIntent, undefined);
+ assert.equal(row.signedTransaction, attempt.transactionBase64);
+ assert.equal(row.signature, attempt.signature);
+ assert(Transaction.from(Buffer.from(row.signedTransaction,'base64')).verifySignatures());
+ assert.deepEqual(state.v3XClaims || {}, {});
 });
