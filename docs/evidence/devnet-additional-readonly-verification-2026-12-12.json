@@ -1,0 +1,936 @@
+{
+  "schema": "devnet-additional-readonly-verification-v1",
+  "dateBangkok": "2026-12-12",
+  "runtimeRevision": "daa360685da3ed664bb54fdd160d4803973181a9",
+  "scope": "Fresh deployed public/anonymous checks; no new wallet approval, funding, payout or Mainnet mutation",
+  "services": {
+    "checkedAt": "2026-12-12T00:27:45.484253+00:00",
+    "devnetRunning": 9,
+    "configuredHealthy": 8,
+    "restarts": 0,
+    "mainnetPhysicalIdentitiesUnchanged": true,
+    "mainnetCount": 7
+  },
+  "collector": {
+    "at": "2026-12-12T00:27:48.837171+00:00",
+    "id": "fa4871b415d0ff330cd627e4259da8a65a491554b268aeb8336ecb1bffb6c214",
+    "image": "sha256:d75662bfd805ac25e2704bf3fc03b93d8ff8143484dacb16629bdcb368d469af",
+    "init": true,
+    "health": "healthy",
+    "restartCount": 0,
+    "checks": [
+      {
+        "at": "2026-12-12T00:25:46.081489189Z",
+        "exitCode": 0,
+        "hasOutput": false
+      },
+      {
+        "at": "2026-12-12T00:26:16.414636978Z",
+        "exitCode": 0,
+        "hasOutput": false
+      },
+      {
+        "at": "2026-12-12T00:26:46.6968074Z",
+        "exitCode": 0,
+        "hasOutput": false
+      },
+      {
+        "at": "2026-12-12T00:27:16.989498752Z",
+        "exitCode": 0,
+        "hasOutput": false
+      },
+      {
+        "at": "2026-12-12T00:27:47.251980469Z",
+        "exitCode": 0,
+        "hasOutput": false
+      }
+    ],
+    "heartbeat": {
+      "row": {
+        "version": 1,
+        "role": "fee-collector",
+        "build": "daa360685da3ed664bb54fdd160d4803973181a9",
+        "pid": 7,
+        "cluster": "devnet",
+        "status": "in-progress",
+        "at": "2026-12-12T00:27:48.485Z",
+        "tickStartedAt": "2026-12-12T00:27:05.994Z",
+        "completedStageCount": 59,
+        "stage": "candidate",
+        "checked": 58,
+        "collected": 0,
+        "settled": 0,
+        "disbursed": 0,
+        "settlementErrors": 0,
+        "pendingSettlement": 0,
+        "lastCompletedTick": {
+          "status": "ready",
+          "at": "2026-12-12T00:26:44.179Z",
+          "checked": 62,
+          "collected": 0,
+          "settled": 0,
+          "disbursed": 0,
+          "settlementErrors": 0,
+          "pendingSettlement": 0
+        }
+      },
+      "now": 1797035268816,
+      "rowPidAlive": true,
+      "containerPid1": "docker-init",
+      "recordedPidCommand": "MainThread"
+    }
+  },
+  "launchReady": true,
+  "xReadiness": {
+    "ready": true,
+    "executionReady": true,
+    "historicalExecutionVerified": true,
+    "verifiedV3Payments": 23,
+    "checkedAt": "2026-12-12T00:27:53.312Z",
+    "programCheckedAt": "2026-12-12T00:27:25.911Z",
+    "reasons": []
+  },
+  "settlementObservations": {
+    "readOnly": true,
+    "records": [
+      {
+        "at": "2026-12-12T00:31:23.789Z",
+        "build": "daa360685da3ed664bb54fdd160d4803973181a9",
+        "settlementEvidence": {
+          "verified": false,
+          "scope": "all-recorded-v3-collections",
+          "recorded": 53,
+          "checked": 0,
+          "reason": "verification-timeout",
+          "status": "unavailable",
+          "checkedAt": "2026-12-12T00:31:20.931Z",
+          "expiresAt": "2026-12-12T00:31:35.931Z",
+          "cached": true
+        }
+      },
+      {
+        "at": "2026-12-12T00:31:39.446Z",
+        "build": "daa360685da3ed664bb54fdd160d4803973181a9",
+        "settlementEvidence": {
+          "verified": false,
+          "scope": "all-recorded-v3-collections",
+          "recorded": 53,
+          "checked": 0,
+          "reason": "verification-pending",
+          "status": "pending"
+        }
+      },
+      {
+        "at": "2026-12-12T00:31:55.299Z",
+        "build": "daa360685da3ed664bb54fdd160d4803973181a9",
+        "settlementEvidence": {
+          "verified": false,
+          "scope": "all-recorded-v3-collections",
+          "recorded": 53,
+          "checked": 0,
+          "reason": "verification-pending",
+          "status": "pending"
+        }
+      },
+      {
+        "at": "2026-12-12T00:32:11.155Z",
+        "build": "daa360685da3ed664bb54fdd160d4803973181a9",
+        "settlementEvidence": {
+          "verified": false,
+          "scope": "all-recorded-v3-collections",
+          "recorded": 53,
+          "checked": 0,
+          "reason": "verification-timeout",
+          "status": "unavailable",
+          "checkedAt": "2026-12-12T00:32:06.033Z",
+          "expiresAt": "2026-12-12T00:32:21.033Z",
+          "cached": true
+        }
+      },
+      {
+        "at": "2026-12-12T00:32:26.773Z",
+        "build": "daa360685da3ed664bb54fdd160d4803973181a9",
+        "settlementEvidence": {
+          "verified": false,
+          "scope": "all-recorded-v3-collections",
+          "recorded": 53,
+          "checked": 0,
+          "reason": "verification-pending",
+          "status": "pending"
+        }
+      },
+      {
+        "at": "2026-12-12T00:32:42.582Z",
+        "build": "daa360685da3ed664bb54fdd160d4803973181a9",
+        "settlementEvidence": {
+          "verified": true,
+          "scope": "all-recorded-v3-collections",
+          "recorded": 53,
+          "checked": 53,
+          "status": "verified",
+          "checkedAt": "2026-12-12T00:32:42.123Z",
+          "expiresAt": "2026-12-12T00:33:42.123Z",
+          "cached": true
+        }
+      }
+    ]
+  },
+  "ownerOriginal": {
+    "records": 3,
+    "priorOriginalRetained": true,
+    "priorAttemptHash": "7bc5080aa7a5f21e8e2953779e5a8c774fb36444448c0e85498a34ac81cf72a2",
+    "sourceIdentityHash": "65a339943b0a0686b3683022586a61a50bdfe5813dfce9f38f2c5d6fcc56b242",
+    "renewalApplied": false,
+    "envelopeHash": "b14ee9882fdefbbdff565fe07f7ee1e276429b1f5cc190901ae75f603f71dc68"
+  },
+  "smoke": {
+    "baseURL": "https://funded.vip",
+    "stats": {
+      "startTime": "2026-12-12T00:27:41.853Z",
+      "duration": 314806.138,
+      "expected": 76,
+      "skipped": 6,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "cases": [
+      {
+        "title": "shows launch status for a connected dev wallet",
+        "project": "desktop",
+        "status": "skipped",
+        "expectedStatus": "skipped",
+        "annotations": [
+          {
+            "type": "skip",
+            "description": "Developer wallet checks require a local app.",
+            "location": {
+              "file": "C:\\Data\\funded.app\\tests\\smoke\\auto-connect.spec.mjs",
+              "line": 6,
+              "column": 10
+            }
+          }
+        ]
+      },
+      {
+        "title": "shows launch status for a connected dev wallet",
+        "project": "mobile",
+        "status": "skipped",
+        "expectedStatus": "skipped",
+        "annotations": [
+          {
+            "type": "skip",
+            "description": "Developer wallet checks require a local app.",
+            "location": {
+              "file": "C:\\Data\\funded.app\\tests\\smoke\\auto-connect.spec.mjs",
+              "line": 6,
+              "column": 10
+            }
+          }
+        ]
+      },
+      {
+        "title": "should auto-connect dev wallet and show wallet balance",
+        "project": "desktop",
+        "status": "skipped",
+        "expectedStatus": "skipped",
+        "annotations": [
+          {
+            "type": "skip",
+            "description": "Developer wallet checks require a local app.",
+            "location": {
+              "file": "C:\\Data\\funded.app\\tests\\smoke\\auto-connect.spec.mjs",
+              "line": 6,
+              "column": 10
+            }
+          }
+        ]
+      },
+      {
+        "title": "should auto-connect dev wallet and show wallet balance",
+        "project": "mobile",
+        "status": "skipped",
+        "expectedStatus": "skipped",
+        "annotations": [
+          {
+            "type": "skip",
+            "description": "Developer wallet checks require a local app.",
+            "location": {
+              "file": "C:\\Data\\funded.app\\tests\\smoke\\auto-connect.spec.mjs",
+              "line": 6,
+              "column": 10
+            }
+          }
+        ]
+      },
+      {
+        "title": "an open empty leaderboard picks up a newly indexed trade without a reload",
+        "project": "desktop",
+        "status": "skipped",
+        "expectedStatus": "skipped",
+        "annotations": [
+          {
+            "type": "skip",
+            "description": "Trader ranking is a Mainnet-only feature.",
+            "location": {
+              "file": "C:\\Data\\funded.app\\tests\\smoke\\leaderboard-refresh.spec.mjs",
+              "line": 7,
+              "column": 8
+            }
+          }
+        ]
+      },
+      {
+        "title": "an open empty leaderboard picks up a newly indexed trade without a reload",
+        "project": "mobile",
+        "status": "skipped",
+        "expectedStatus": "skipped",
+        "annotations": [
+          {
+            "type": "skip",
+            "description": "Trader ranking is a Mainnet-only feature.",
+            "location": {
+              "file": "C:\\Data\\funded.app\\tests\\smoke\\leaderboard-refresh.spec.mjs",
+              "line": 7,
+              "column": 8
+            }
+          }
+        ]
+      },
+      {
+        "title": "search opens a matching page with Arrow and Enter",
+        "project": "desktop",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "search opens a matching page with Arrow and Enter",
+        "project": "mobile",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "Portfolio navigation focuses its visible heading",
+        "project": "desktop",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "Portfolio navigation focuses its visible heading",
+        "project": "mobile",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "search navigation focuses the destination heading",
+        "project": "desktop",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "search navigation focuses the destination heading",
+        "project": "mobile",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "a delayed first creator result can be opened with Enter",
+        "project": "desktop",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "a delayed first creator result can be opened with Enter",
+        "project": "mobile",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "reopening search retries a failed token lookup",
+        "project": "desktop",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "reopening search retries a failed token lookup",
+        "project": "mobile",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "search restores page matches when reopened with an existing query",
+        "project": "desktop",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "search restores page matches when reopened with an existing query",
+        "project": "mobile",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "unmatched search preserves the query in Explore",
+        "project": "desktop",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "unmatched search preserves the query in Explore",
+        "project": "mobile",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "late token lookup preserves an explicit wallet selection",
+        "project": "desktop",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "late token lookup preserves an explicit wallet selection",
+        "project": "mobile",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "help contains focus, blocks the background and restores its trigger",
+        "project": "desktop",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "help contains focus, blocks the background and restores its trigger",
+        "project": "mobile",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "help guide links navigate and dismiss the overlay",
+        "project": "desktop",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "help guide links navigate and dismiss the overlay",
+        "project": "mobile",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "help and search fit a narrow phone",
+        "project": "desktop",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "help and search fit a narrow phone",
+        "project": "mobile",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "public routes stay usable during a service outage",
+        "project": "desktop",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "public routes stay usable during a service outage",
+        "project": "mobile",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "guest favorites survive reload and can be removed",
+        "project": "desktop",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "guest favorites survive reload and can be removed",
+        "project": "mobile",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "referral links preserve first touch across navigation and reload",
+        "project": "desktop",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "referral links preserve first touch across navigation and reload",
+        "project": "mobile",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "token trading controls and boost dialog remain usable without signing",
+        "project": "desktop",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "token trading controls and boost dialog remain usable without signing",
+        "project": "mobile",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "page /",
+        "project": "desktop",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "page /",
+        "project": "mobile",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "page /#explore",
+        "project": "desktop",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "page /#explore",
+        "project": "mobile",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "page /#top100",
+        "project": "desktop",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "page /#top100",
+        "project": "mobile",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "page /#portfolio",
+        "project": "desktop",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "page /#portfolio",
+        "project": "mobile",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "page /#rewards",
+        "project": "desktop",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "page /#rewards",
+        "project": "mobile",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "page /#payments",
+        "project": "desktop",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "page /#payments",
+        "project": "mobile",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "page /#calls",
+        "project": "desktop",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "page /#calls",
+        "project": "mobile",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "page /#creators",
+        "project": "desktop",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "page /#creators",
+        "project": "mobile",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "page /#referrals",
+        "project": "desktop",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "page /#referrals",
+        "project": "mobile",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "page /#bonuses",
+        "project": "desktop",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "page /#bonuses",
+        "project": "mobile",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "page /#airdrops",
+        "project": "desktop",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "page /#airdrops",
+        "project": "mobile",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "page /#leaderboard",
+        "project": "desktop",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "page /#leaderboard",
+        "project": "mobile",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "page /#list",
+        "project": "desktop",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "page /#list",
+        "project": "mobile",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "page /#buybacks",
+        "project": "desktop",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "page /#buybacks",
+        "project": "mobile",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "page /#docs",
+        "project": "desktop",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "page /#docs",
+        "project": "mobile",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "Airdrops keeps the wallet gate and searchable directory attached",
+        "project": "desktop",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": [
+          {
+            "type": "airdrop-directory-state",
+            "description": "{\"indexed\":62}"
+          }
+        ]
+      },
+      {
+        "title": "Airdrops keeps the wallet gate and searchable directory attached",
+        "project": "mobile",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": [
+          {
+            "type": "airdrop-directory-state",
+            "description": "{\"indexed\":62}"
+          }
+        ]
+      },
+      {
+        "title": "token page for an Explore coin",
+        "project": "desktop",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "token page for an Explore coin",
+        "project": "mobile",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "wallet page for a recent caller",
+        "project": "desktop",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "wallet page for a recent caller",
+        "project": "mobile",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "Top 100 keeps its sort in the address",
+        "project": "desktop",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "Top 100 keeps its sort in the address",
+        "project": "mobile",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "slow startup exposes recovery and removes it after readiness",
+        "project": "desktop",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "slow startup exposes recovery and removes it after readiness",
+        "project": "mobile",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "an unavailable fee policy keeps actions gated with visible recovery",
+        "project": "desktop",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "an unavailable fee policy keeps actions gated with visible recovery",
+        "project": "mobile",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "a stalled fee policy times out instead of leaving a frozen app",
+        "project": "desktop",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "a stalled fee policy times out instead of leaving a frozen app",
+        "project": "mobile",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "optional module failure shows guidance while core navigation works",
+        "project": "desktop",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      },
+      {
+        "title": "optional module failure shows guidance while core navigation works",
+        "project": "mobile",
+        "status": "expected",
+        "expectedStatus": "passed",
+        "annotations": []
+      }
+    ],
+    "errors": []
+  },
+  "anonymousAdmin": {
+    "at": "2026-12-12T00:30:18.179Z",
+    "readOnly": true,
+    "base": "https://funded.vip",
+    "privateReads": [
+      {
+        "path": "/api/admin/session",
+        "status": 401
+      },
+      {
+        "path": "/api/admin/overview",
+        "status": 401
+      },
+      {
+        "path": "/api/admin/vaults",
+        "status": 401
+      },
+      {
+        "path": "/api/admin/audit",
+        "status": 401
+      },
+      {
+        "path": "/api/admin/financial-health",
+        "status": 401
+      },
+      {
+        "path": "/api/admin/operations-payouts/requests",
+        "status": 401
+      }
+    ],
+    "layouts": [
+      {
+        "width": 320,
+        "workspaceHidden": true,
+        "signInDisabled": true,
+        "overflow": 0,
+        "menu": "opened-and-escaped"
+      },
+      {
+        "width": 390,
+        "workspaceHidden": true,
+        "signInDisabled": true,
+        "overflow": 0,
+        "menu": "opened-and-escaped"
+      },
+      {
+        "width": 900,
+        "workspaceHidden": true,
+        "signInDisabled": true,
+        "overflow": 0,
+        "menu": "not-visible"
+      },
+      {
+        "width": 1280,
+        "workspaceHidden": true,
+        "signInDisabled": true,
+        "overflow": 0,
+        "menu": "not-visible"
+      }
+    ],
+    "blockedWrites": [
+      {
+        "method": "POST",
+        "path": "/cdn-cgi/rum"
+      },
+      {
+        "method": "POST",
+        "path": "/cdn-cgi/rum"
+      },
+      {
+        "method": "POST",
+        "path": "/cdn-cgi/rum"
+      },
+      {
+        "method": "POST",
+        "path": "/cdn-cgi/rum"
+      }
+    ],
+    "scriptErrors": [],
+    "success": true
+  },
+  "findings": {
+    "newReproducedCodeDefects": 0,
+    "productionSourceChanges": 0,
+    "ownerApprovalStillPending": true,
+    "openGitHubIssues": 0
+  },
+  "qualifications": [
+    "Anonymous checks do not establish authenticated admin withdrawal or an owner X payout",
+    "Historical settlements and configuration readiness do not establish fresh financial acceptance",
+    "Current-policy full-day, authentic cohort/migration, accepted-send recovery and broader operations evidence gates remain open"
+  ]
+}
