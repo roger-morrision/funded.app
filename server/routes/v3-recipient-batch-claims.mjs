@@ -22,6 +22,7 @@ import { batchWithdrawalId } from '../v3-batch-funding.mjs';
 import { verifyWalletPaidClaim, walletClaimExpiry, walletClaimRequest } from '../wallet-paid-claim.mjs';
 import { createWalletClaimJobs,resumedClaimState } from '../v3-wallet-claim-jobs.mjs';
 import {executeXWalletPrefunding} from '../x-wallet-prefund.mjs';
+import {hasXWalletPrefundingMarker} from '../v3-reward-funding-records.mjs';
 
 const ROUTE = /^\/api\/tokens\/([^/]+)\/v3-(creator-wallet|referral)-claim-batch(?:\/([1-3]))?$/;
 
@@ -49,6 +50,8 @@ export function createV3RecipientBatchRoutes({ store, solanaCluster, solanaRpcUr
   const {runClaimJob,json,awaitWalletInput,preparationAvailable,claimDeadline}=createWalletClaimJobs({respond,waitMs:jobWaitMs});
   const claimBody = async req => req.claimBody ??= (await body(req)) || {};
   async function claimBatch(req, res, url) {
+    const scopedConnectionFactory=(...args)=>internalX&&typeof req.internalXOuterFeeReader?.getConnection==='function'
+      ?req.internalXOuterFeeReader.getConnection(...args):connectionFactory(...args);
     const match = req.method === 'POST' ? url.pathname.match(internalX ? X_FUNDING_ROUTE : ROUTE) : null;
     if (!match) return false;
     const kind = internalX ? 'creator-reward' : match[2] === 'referral' ? 'referral' : 'creator-wallet';
@@ -91,7 +94,7 @@ export function createV3RecipientBatchRoutes({ store, solanaCluster, solanaRpcUr
       return json(res, 403, { error:'These creator fees belong to a different wallet.' });
     if (kind === 'creator-reward' && (!xUserId || String(launch.xUserId) !== xUserId))
       return json(res, 403, { error:'This X account does not own the reward for this token.' });
-    const claimRead = async read => (await withFundingProofDeadline({ connectionFactory, url:solanaRpcUrl, store,
+    const claimRead = async read => (await withFundingProofDeadline({ connectionFactory:scopedConnectionFactory, url:solanaRpcUrl, store,
       timeoutMs:Math.max(1, Math.min(proofTimeoutMs, claimProofTimeoutMs, deadlineAt - Date.now())) }, read)).value;
     const claimWork = work => boundedClaimWork(work, Math.min(claimSignTimeoutMs, deadlineAt - Date.now()));
     // X rewards are funded into the token's reward vault; every other claim pays the wallet.
@@ -107,7 +110,8 @@ export function createV3RecipientBatchRoutes({ store, solanaCluster, solanaRpcUr
     const finalizeRows = (current, batch, funded, signature) => {
       for (const item of batch.sources) {
         const row = current[ledger]?.[keyOf(item.source)];
-        if (!row || row.signature !== signature || row.recipient !== payee || !isDeepStrictEqual(row.batch, batch)) return false;
+        if (!row || internalX && hasXWalletPrefundingMarker(row)
+          || row.signature !== signature || row.recipient !== payee || !isDeepStrictEqual(row.batch, batch)) return false;
       }
       for (const item of batch.sources) {
         const row = current[ledger][keyOf(item.source)];
@@ -139,6 +143,8 @@ export function createV3RecipientBatchRoutes({ store, solanaCluster, solanaRpcUr
       const members = openBatch.sources.map(item => state[ledger]?.[keyOf(item.source)]);
       if (members.some(row => !row || row.signature !== openSignature || !isDeepStrictEqual(row.batch, openBatch)))
         return json(res, 409, { error:'The saved combined claim is inconsistent. Contact support before retrying.' });
+      if (internalX && members.some(hasXWalletPrefundingMarker) && members.some(row => !row.xWalletPreFunding))
+        return json(res, 409, { error:'The retained combined X funding original is unavailable.' });
       if(!internalX||!open.xWalletPreFunding){
       let funded, retry;
       try {
@@ -175,7 +181,7 @@ export function createV3RecipientBatchRoutes({ store, solanaCluster, solanaRpcUr
     else for (const source of Object.keys(state.v3Settlements || {}))
       if (!state[ledger]?.[keyOf(source)]) consider(source);
     let sources = [...payable.keys()].sort();
-    if (openBatch && sources.join() !== openBatch.sources.map(item => item.source).join())
+    if (openBatch && !isDeepStrictEqual(sources, openBatch.sources.map(item => item.source).sort()))
       return json(res, 409, { error:'A saved combined claim no longer matches its collections. Contact support before retrying.' });
     if (sources.length < 2) return json(res, 409, { error:sources.length
       ? 'Only one payable collection was found. Use the single-collection claim.'
@@ -183,7 +189,7 @@ export function createV3RecipientBatchRoutes({ store, solanaCluster, solanaRpcUr
     // One cumulative pass verifies every finalized settlement of the token, however many unpaid collections there are.
     let verified;
     try {
-      const completed = await withFundingProofDeadline({ connectionFactory, url:solanaRpcUrl, store,
+      const completed = await withFundingProofDeadline({ connectionFactory:scopedConnectionFactory, url:solanaRpcUrl, store,
         timeoutMs:Math.max(1, Math.min(proofTimeoutMs, deadlineAt - Date.now())) }, async ({ connection, store:proofStore, signal }) => {
         const reject = (status, error) => ({ rejection:{ status, error } });
         const first = state.collections?.[sources[0]];
@@ -215,7 +221,7 @@ export function createV3RecipientBatchRoutes({ store, solanaCluster, solanaRpcUr
     const batch = openBatch || { withdrawalId:batchWithdrawalId(idKind, members.map(item => item.settlementSignature)).toString('hex'),
       totalAmount:String(total), sources:members.map(({ source, amount }) => ({ source, amount })) };
     if (String(total) !== batch.totalAmount) return json(res, 409, { error:'The combined claim amount changed. Refresh and retry.' });
-    const connection = connectionFactory(solanaRpcUrl);
+    const connection = scopedConnectionFactory(solanaRpcUrl);
     const firstSettled = state.v3Settlements[sources[0]];
     if(internalX){
       const result=await xWalletPrefunding({store,connection,authority,programId,approvedHash,mint,launch,sources:members.map(({source,amount})=>({source,amount})),wallet,input:req.internalInput,

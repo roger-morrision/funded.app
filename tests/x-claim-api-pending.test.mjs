@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {setImmediate as turn} from 'node:timers/promises';
 import {apiRequest} from '../client.js';
 import {claimAllXRewards} from '../src/features/rewards/x-claim-all.js';
 import {claimXRewardsBatch,claimXReward} from '../src/features/rewards/claim-x-reward.js';
@@ -21,6 +22,23 @@ for(const status of [409,503])test(`X original-only HTTP ${status} stays pending
  assert.equal(error.code,'X_WALLET_ORIGINAL_PENDING');assert.equal(error.originalOnly,true);
  assert.equal(error.status,status);assert.equal(error.message,'Retain this original receipt.');
  assert.equal(error.transaction,undefined);assert.equal(error.knownUserNetworkFeesLamports,undefined);
+});
+
+test('an absent X batch status job stays original-only through HTTP without another execute',async t=>{
+ t.mock.timers.enable({apis:['setTimeout','Date'],now:0});
+ const requests=[];
+ t.mock.method(globalThis,'fetch',async(url,options)=>{
+  requests.push([url,JSON.parse(options.body)]);
+  const verifying=url===path;
+  return new Response(JSON.stringify(verifying?{status:'verifying',retryable:true}:{...pending,code:'X_WALLET_CLAIM_PENDING'}),
+    {status:verifying?202:409,headers:{'content-type':'application/json'}});
+ });
+ const claim=claimXRewardsBatch({session:{address:'receiving-wallet'},mint,ensureSession:async()=>true,assertCurrent(){},
+   request:walletPaying(apiRequest,()=>assert.fail('A missing status job cannot request approval'))});
+ const rejected=assert.rejects(claim,error=>error.code==='X_WALLET_CLAIM_PENDING'&&error.originalOnly===true);
+ await turn();t.mock.timers.tick(1000);await rejected;
+ assert.deepEqual(requests,[[path,{expectedReceivingWallet:'receiving-wallet'}],
+   [path.replace(/\/execute$/,'/status'),{expectedReceivingWallet:'receiving-wallet'}]]);
 });
 
 test('pending metadata cannot escape another route, mismatched mint or malformed original-only response',async t=>{

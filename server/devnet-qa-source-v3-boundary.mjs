@@ -2,6 +2,7 @@ import{PublicKey}from'@solana/web3.js';
 import{v3BuybackNextOrder}from'./v3-buyback-orders.mjs';
 import{getQaSourceAdmission}from'./devnet-qa-source-admission.mjs';
 import{enterQaSourceRequest,captureQaSourceResponse,finishQaSourceResponse}from'./devnet-qa-source-http-gate.mjs';
+import{matchXBatchClaimPath}from'./routes/v3-x-batch-claim-jobs.mjs';
 // Wrap the actual dispatcher, preserving default-off dependency identity and
 // internal X funding body identity. All callbacks remain server-owned only.
 export function createQaSourceV3Boundary(dependencies,admission=getQaSourceAdmission({env:dependencies.env||process.env})){
@@ -10,7 +11,7 @@ export function createQaSourceV3Boundary(dependencies,admission=getQaSourceAdmis
  const body=req=>{if(!bodies.has(req))bodies.set(req,Promise.resolve(originalBody(req)).then(value=>value===req.internalInput?value:structuredClone(value)));return bodies.get(req);};
  const scoped={...dependencies,body,respond:(res,status,data)=>{const req=responseRequests.get(res);if(req)captureQaSourceResponse(req,status,data);dependencies.respond(res,status,data);}};
  return{dependencies:scoped,wrap:handler=>async(req,res,url)=>{
-  if(req.method!=='POST')return handler(req,res,url);
+  if(req.method!=='POST'||matchXBatchClaimPath(url.pathname)?.[2]==='status')return handler(req,res,url);
   let mint,kind='disbursement',sourceSignature=null;
   const token=url.pathname.match(/^\/api\/tokens\/([^/]+)\//);
   if(token){try{mint=new PublicKey(decodeURIComponent(token[1])).toBase58();}catch{return handler(req,res,url);}const buy=url.pathname.match(/\/v3-buyback\/([^/]+)$/),settle=url.pathname.match(/\/v3-settlement\/([^/]+)$/);if(buy||settle){kind=buy?'buyback':'settlement';sourceSignature=decodeURIComponent((buy||settle)[1]);}}

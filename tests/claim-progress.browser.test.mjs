@@ -121,7 +121,8 @@ test('the X controller reports a browser timeout as pending without claiming fai
   await expect(page.locator('.claim-step').nth(1)).toHaveClass('claim-step pending');
   await expect(page.locator('#sol-claim-submit')).toBeEnabled();
   const requests=await page.evaluate(()=>window.requests);
-  assert(requests.length>0);assert(requests.every(item=>item.path==='/api/tokens/M/v3-x-claim-batch/execute'&&Object.keys(item.body).length===0));
+  assert(requests.length>0);
+  for(const [index,request] of requests.entries())assert.deepEqual(request,{path:`/api/tokens/M/v3-x-claim-batch/${index?'status':'execute'}`,body:{expectedReceivingWallet:'W'}});
   const completedRequests=requests.length;
   await page.clock.fastForward(60000);
   assert.equal(await page.evaluate(()=>window.requests.length),completedRequests,'The pending outcome must not silently resubmit a claim');
@@ -163,7 +164,7 @@ test('a verified X payout stays paid when refreshing the Rewards list fails',asy
   await expect(page.locator('#sol-claim-status')).toHaveText('X rewards paid and verified. Refresh Rewards to update the list.');
   await expect(page.locator('#sol-claim-submit')).toBeEnabled();
   assert.equal(await page.evaluate(()=>window.refreshes),1);
-  assert.deepEqual(await page.evaluate(()=>window.requests),[{path:'/api/tokens/M/v3-x-claim-batch/execute',body:{}}]);
+  assert.deepEqual(await page.evaluate(()=>window.requests),[{path:'/api/tokens/M/v3-x-claim-batch/execute',body:{expectedReceivingWallet:'W'}}]);
  }finally{await browser.close();}
 });
 
@@ -198,10 +199,13 @@ test('X preparation asks for wallet approval only when the prepared transaction 
  const browser=await chromium.launch();
  try{
   const page=await browser.newPage();
-  await page.route('**/approval-stage-fixture',route=>route.fulfill({contentType:'text/html',body:'<button id="sol-claim-submit">Claim</button><p id="sol-claim-status"></p><input id="sol-claim-id" value="original"><div id="sol-claim-list"><div data-claim-id="original" data-mint="M" data-claim-scope="per-mint-v3"></div></div><div id="sol-claim-progress"></div>'}));
+  const shell=await readFile(new URL('../index.html',import.meta.url),'utf8'),styles=[...shell.matchAll(/<link[^>]*rel="stylesheet"[^>]*>/g)].map(match=>match[0]).join('\n'),dialog=shell.match(/<dialog class="info-dialog x-claim-dialog"[\s\S]*?<\/dialog>/)[0];
+  await page.route('**/approval-stage-fixture',route=>route.fulfill({contentType:'text/html',body:`<meta name="viewport" content="width=device-width,initial-scale=1">${styles}<body class="page-route page-route-payments product-experience-style"><main id="main-content"><p id="sol-claim-status"></p><input id="sol-claim-id" value="original"><div id="sol-claim-list"><div data-claim-id="original" data-mint="M" data-claim-scope="per-mint-v3"></div></div></main>${dialog}</body>`}));
   await page.goto(`http://127.0.0.1:${server.httpServer.address().port}/approval-stage-fixture`);await page.clock.install();
   await page.evaluate(async()=>{
    const {createRewardIdentityController}=await import('/src/app/controllers/reward-identity.js');
+   const button=document.querySelector('#sol-claim-submit');button.hidden=false;button.disabled=false;
+   (await import('/src/features/rewards/x-claim-dialog.js')).openXClaimDialog();
    window.requests=0;window.approvals=0;window.ready=false;
    const transaction={feePayer:'W',serialize:()=>new Uint8Array([1])};
    const provider={signTransaction:async()=>{window.approvals++;return await new Promise(resolve=>{window.approve=()=>resolve(transaction);});}};
@@ -221,16 +225,24 @@ test('X preparation asks for wallet approval only when the prepared transaction 
   assert.equal(await page.evaluate(()=>window.approvals),0);
   await page.evaluate(()=>{window.ready=true;});await page.clock.fastForward(1001);
   await page.waitForFunction(()=>typeof window.prepared==='function');
+  await expect(page.locator('#sol-claim-status')).toContainText('Preparing reward reserve');
   await expect(page.locator('#sol-claim-status')).not.toContainText('Approve');
   assert.equal(await page.evaluate(()=>window.approvals),0);
   await page.evaluate(()=>window.prepared());
   await page.waitForFunction(()=>window.approvals===1);
   await expect(page.locator('#sol-claim-status')).toContainText('Approve');
+  await expect(page.locator('#sol-claim-status')).toContainText('reward reserve');
+  for(const width of [320,390,900,1280]){
+   await page.setViewportSize({width,height:900});
+   const visual=await page.locator('#sol-claim-progress').evaluate(node=>({overflow:document.documentElement.scrollWidth>innerWidth,border:getComputedStyle(node).borderTopWidth,buttonHeight:document.querySelector('#sol-claim-submit').getBoundingClientRect().height}));
+   assert.equal(visual.overflow,false);assert.equal(visual.border,'1px');assert(visual.buttonHeight>=44);
+  }
   await page.evaluate(()=>window.approve());await page.waitForFunction(()=>typeof window.complete==='function');
-  await expect(page.locator('#sol-claim-status')).toContainText('Verifying your approved X transaction on-chain');
+  await expect(page.locator('#sol-claim-status')).toContainText('Verifying your approved reward reserve transaction on-chain');
   await expect(page.locator('#sol-claim-status')).not.toContainText('Approve the claim');
   await page.evaluate(()=>window.complete());await page.evaluate(()=>window.claim);
   await expect(page.locator('.claim-result.pending')).toContainText('Retain the original receipt');
+  await expect(page.locator('.claim-step').nth(2)).toHaveClass('claim-step pending');
   assert.equal(await page.evaluate(()=>window.approvals),1);
  }finally{await browser.close();}
 });

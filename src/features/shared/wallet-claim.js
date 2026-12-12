@@ -17,12 +17,22 @@ export const needsWalletSignature=data=>data?.status===WALLET_SIGNATURE_STATUS
 
 // Wraps an API request: an answer asking for the wallet's approval is signed (by `signOne`)
 // and the same request is repeated once with the signature(s).
-export const walletPaying=(request,signOne)=>async(path,options={})=>{
+export const walletPaying=(request,signOne)=>async(path,{assertWalletCurrent,onClaimProgress,...options}={})=>{
   const match=path.match(/^\/api\/tokens\/([^/]+)\/v3-x-claim(?:-batch\/execute|\/[^/]+\/execute)$/),xClaim=Boolean(match);
+  const batch=xClaim&&path.endsWith('/v3-x-claim-batch/execute');
+  const statusPath=batch?path.replace(/\/execute$/,'/status'):path;
   const pollOptions=xClaim?{...options,body:{...(options.body||{})}}:options;
   if(xClaim)for(const key of ['walletSignedTransaction','walletSignedTransactions','walletApprovalId'])delete pollOptions.body[key];
   let approvals=0,phased=false,scope=null,lastPhase=-1,ownerAttempted=false,lastKnownFees=null,lastFeeCoverage='partial-lower-bound',lastFeeScopeHash=null;
   const seen=new Set(),counts=new Map(),phases=['automation','vault','funding','reserve','cycle','payout'];
+  const assertCurrent=()=>{options.signal?.throwIfAborted();assertWalletCurrent?.();};
+  const report=async(stage,phase)=>{
+    if(!batch||typeof onClaimProgress!=='function')return;
+    const publicKey=value=>typeof value==='string'&&/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(value);
+    const mint=decodeURIComponent(match[1]),wallet=scope?.wallet??options.body?.expectedReceivingWallet;
+    const event={stage,...(publicKey(mint)?{mint}:{}),...(publicKey(wallet)?{wallet}:{}),...(phase?{phase}:{})};
+    assertCurrent();await onClaimProgress(event);assertCurrent();
+  };
   const pending=(message,cause,code='X_WALLET_CLAIM_PENDING')=>Object.assign(new Error(message+(lastKnownFees===null?'':` Known verified receiving-wallet network fees${lastFeeCoverage==='partial-lower-bound'?' (partial lower bound)':''}: ${lamportsToSol(lastKnownFees)} SOL. The remaining cost and payment outcome need verification.`),{cause}),{code,originalOnly:true,knownUserNetworkFeesLamports:lastKnownFees,userFeeCoverage:lastFeeCoverage});
   const validatePhase=data=>{
     const number=value=>typeof value==='string'&&/^(0|[1-9]\d*)$/.test(value)?BigInt(value):null;
@@ -31,49 +41,61 @@ export const walletPaying=(request,signOne)=>async(path,options={})=>{
       ||typeof data.wallet!=='string'||!data.wallet||data.recipient!==data.wallet||data.feePayer!==data.wallet||typeof data.accountRentPayer!=='string'||data.accountRentPayer===data.wallet
       ||quoted===null||maximum===null||priority===null||rent===null||quoted<10000n||quoted>maximum||maximum>5010000n||priority>5000000n||number(data.maximumWalletDebitLamports)!==maximum
       ||order<0||order<lastPhase||seen.has(data.walletApprovalId)||approvals>=8||(counts.get(data.phase)||0)>=(data.phase==='funding'?3:1)
+      ||batch&&options.body?.expectedReceivingWallet!==undefined&&options.body.expectedReceivingWallet!==data.wallet
       ||scope&&(scope.wallet!==data.wallet||scope.mint!==data.mint))
       throw pending('This X approval changed or already has an original. Check the existing claim before approving again.');
     if(number(data.knownUserNetworkFeesLamports)!==null){lastKnownFees=data.knownUserNetworkFeesLamports;lastFeeCoverage=data.feeSummaryScope==='captured-outer-claim'&&/^[a-f0-9]{64}$/.test(data.outerClaimFeeScopeHash||'')&&data.userFeeCoverage==='complete-retained-originals'?'complete-retained-originals':'partial-lower-bound';lastFeeScopeHash=lastFeeCoverage==='complete-retained-originals'?data.outerClaimFeeScopeHash:null;}
     phased=true;scope||={wallet:data.wallet,mint:data.mint};lastPhase=order;counts.set(data.phase,(counts.get(data.phase)||0)+1);seen.add(data.walletApprovalId);
   };
-  const waitForJob=async initialOptions=>{
-    // The server keys X phase jobs by approval ID. Keep that public identity
-    // while polling, without replaying the wallet-signed transaction bytes.
-    const jobPollOptions=xClaim&&initialOptions.body?.walletApprovalId
-      ?{...pollOptions,body:{...pollOptions.body,walletApprovalId:initialOptions.body.walletApprovalId}}:pollOptions;
+  const waitForJob=async (initialOptions,phase)=>{
     options.signal?.throwIfAborted();
+    const statusBody=batch?{expectedReceivingWallet:initialOptions.body?.expectedReceivingWallet,
+      ...(initialOptions.body?.walletApprovalId!==undefined?{walletApprovalId:initialOptions.body.walletApprovalId}:{})}:null;
+    const statusOptions=batch?{...pollOptions,body:statusBody}:pollOptions;
     const controller=new AbortController(),cancel=()=>controller.abort(options.signal.reason);
     let stop;
     const stopped=new Promise((_,reject)=>{stop=()=>reject(controller.signal.reason);controller.signal.addEventListener('abort',stop,{once:true});});
     const timer=setTimeout(()=>controller.abort(Object.assign(new Error('Claim verification is still running. Check this same claim again shortly.'),{code:WALLET_CLAIM_PENDING})),120_000);
-    const send=async requestOptions=>{
+    const send=async (requestPath,requestOptions)=>{
       controller.signal.throwIfAborted();
-      return Promise.race([request(path,{...requestOptions,signal:controller.signal}),stopped]);
+      // The X caller supplies a local guard for each poll and signed relay.
+      assertWalletCurrent?.();
+      const result=await Promise.race([request(requestPath,{...requestOptions,signal:controller.signal}),stopped]);
+      assertWalletCurrent?.();
+      return result;
     };
     options.signal?.addEventListener('abort',cancel,{once:true});
+    let pollTimer;
     try{
-      let result=await send(initialOptions);
+      let result=await send(path,initialOptions);
+      if(result?.data?.status==='verifying'&&result.data.retryable===true)
+        await Promise.race([report('verifying',phase),stopped]);
       while(result?.data?.status==='verifying'&&result.data.retryable===true){
-        await Promise.race([new Promise(resolve=>setTimeout(resolve,1000)),stopped]);
+        await Promise.race([new Promise(resolve=>{pollTimer=setTimeout(resolve,1000);}),stopped]);
         // Poll the existing job without sending a signed approval a second time.
-        result=await send(jobPollOptions);
+        result=await send(statusPath,statusOptions);
       }
       return result;
     }finally{
-      clearTimeout(timer);options.signal?.removeEventListener('abort',cancel);controller.signal.removeEventListener('abort',stop);
+      clearTimeout(timer);clearTimeout(pollTimer);options.signal?.removeEventListener('abort',cancel);controller.signal.removeEventListener('abort',stop);
     }
   };
   try{
+    await report('preparing');
     let result=await waitForJob(options);
     while(needsWalletSignature(result?.data)){
       const data=result.data,isPhase=data.mode==='x-recipient-wallet-v1';
       if(isPhase)validatePhase(data);
       else if(phased)throw pending('The X approval protocol changed. Check the existing original claim before continuing.');
       else if(approvals)return result;
+      const phase=isPhase?data.phase:undefined,approvalId=isPhase?data.walletApprovalId:undefined;
+      await report('awaiting-wallet',phase);
+      assertCurrent();
       let signed;ownerAttempted=true;
       try{signed=await signOne(data);}catch(error){if(xClaim)throw pending('Wallet approval stopped. Earlier X transactions may have finalized; check this same claim and its original receipts before continuing.',error,'X_WALLET_APPROVAL_STOPPED');throw error;}
       approvals++;
-      result=await waitForJob({...pollOptions,body:{...(pollOptions.body||{}),...signed,...(isPhase?{walletApprovalId:data.walletApprovalId}:{})}});
+      await report('wallet-signed',phase);
+      result=await waitForJob({...pollOptions,body:{...(pollOptions.body||{}),...signed,...(approvalId?{walletApprovalId:approvalId}:{})}},phase);
       if(!xClaim)return result;
     }
     return result;
@@ -135,6 +157,7 @@ export function walletClaimSigner(appState,session,{onApprovalRequested=()=>{}}=
     if(typeof provider?.signTransaction!=='function'&&typeof provider?.signAllTransactions!=='function')
       throw new Error('This wallet cannot approve claims. Connect a wallet that can sign transactions.');
     const {Transaction}=await appState.getSolana();
+    appState.assertWalletSessionCurrent(session);
     const transactions=preparedList.flatMap(data=>{
       const encodedList=typeof data.transaction==='string'?[data.transaction]:data.transactions;
       const tokenSymbol=claimTokenSymbol(appState,data);
@@ -152,9 +175,21 @@ export function walletClaimSigner(appState,session,{onApprovalRequested=()=>{}}=
       const {blockhash}=await (await appState.getTradePreviewConnection()).getLatestBlockhash('confirmed');
       if(blockhash)for(const transaction of transactions)transaction.recentBlockhash=blockhash;
     }catch{/* The prepared blockhash is still used. */}
+    const approve=async prompt=>{
+      appState.assertWalletSessionCurrent(session);
+      await onApprovalRequested();
+      appState.assertWalletSessionCurrent(session);
+      const result=await prompt();
+      appState.assertWalletSessionCurrent(session);
+      return result;
+    };
     let signed;
-    if(transactions.length>1&&typeof provider.signAllTransactions==='function'){onApprovalRequested();signed=await provider.signAllTransactions(transactions);}
-    else{signed=[];for(const transaction of transactions){onApprovalRequested();signed.push(await provider.signTransaction(transaction));}}
+    if(transactions.length>1&&typeof provider.signAllTransactions==='function'){
+      signed=await approve(()=>provider.signAllTransactions(transactions));
+    }else{
+      signed=[];
+      for(const transaction of transactions)signed.push(await approve(()=>provider.signTransaction(transaction)));
+    }
     appState.assertWalletSessionCurrent(session);
     if(!Array.isArray(signed)||signed.length!==transactions.length)throw new Error('The wallet returned an incomplete approval.');
     const encoded=signed.map(transaction=>appState.bytesToBase64(transaction.serialize({requireAllSignatures:false,verifySignatures:false})));

@@ -7,7 +7,19 @@ test('outer X fee scope rejects captured user, wallet or source allocation chang
 test('a historical group changed during awaited readiness blocks the new group before cosigning and retains its wallet original',async t=>{const f=await fixture(t),reader=await source.createXClaimOuterFeeReader(f.options);f.next.options.readOuterUserFees=reader;const request=await f.next.run();f.next.onReadiness=async()=>{await f.store.update(s=>{s.v3Settlements[f.sources[0]].allocationPlan.creatorDirected.xUserId='456';});};const result=await f.next.run(f.next.approve(request));assert.notEqual(result.status,200);assert.equal(f.next.signs+f.next.sends,0);const row=(await f.store.read()).v3CreatorRewardFunding[f.next.context.intent.sources[0].source];assert.equal(row.xWalletPreFunding.attempts.funding.walletSignedTransaction,f.next.approve(request).walletSignedTransaction);});
 test('an unknown original in a different historical group keeps its hold and forbids any new group quote or signature',async t=>{const f=await fixture(t),reader=await source.createXClaimOuterFeeReader(f.options);await f.store.update(s=>{for(const key of f.old.context.intent.sources.map(s=>s.source))s.v3CreatorRewardFunding[key].xWalletPreFunding.attempts.funding.state='signed';});f.next.options.readOuterUserFees=reader;const fees=await reader();assert.equal(fees.knownUserNetworkFeesLamports,'20000');assert.equal(fees.unresolvedOriginal,true);const result=await f.next.run();assert.equal(result.data.code,'X_WALLET_ORIGINAL_PENDING');assert.equal(result.data.knownUserNetworkFeesLamports,'20000');assert.equal(f.next.signs+f.next.sends,0);});
 
-test('another receiving wallet or changed captured X owner cannot inherit historical user-fee originals',async t=>{const f=await fixture(t),reader=await source.createXClaimOuterFeeReader(f.options),other=await source.createXClaimOuterFeeReader({...f.options,wallet:f.old.context.authority});await assert.rejects(other);await f.store.update(s=>{s.launches[f.options.mint].xUserId='456';});await assert.rejects(reader);assert.equal(f.next.signs+f.next.sends,0);});
+test('another receiving wallet never inherits historical user fees and a changed X owner still blocks the reader', async t => {
+  const f = await fixture(t);
+  const reader = await source.createXClaimOuterFeeReader(f.options);
+  const other = await source.createXClaimOuterFeeReader({...f.options, wallet: f.old.context.intent.creator});
+  const fees = await other();
+  assert.deepEqual(fees.proofs, []);
+  assert.equal(fees.knownUserNetworkFeesLamports, '0');
+  assert.equal(fees.complete, true);
+  await f.store.update(state => { state.launches[f.options.mint].xUserId = '456'; });
+  await assert.rejects(reader);
+  await assert.rejects(other);
+  assert.equal(f.next.signs + f.next.sends, 0);
+});
 
 test('a shared historical group crossing the selected source boundary stays an explicit partial lower bound without arbitrary fee allocation',async t=>{const f=await fixture(t),reader=await source.createXClaimOuterFeeReader({...f.options,sources:[f.old.context.intent.sources[0].source]});const result=await reader();assert.equal(result.knownUserNetworkFeesLamports,'0');assert.equal(result.complete,false);assert.equal(result.grossRewardLamports,'200000');assert.equal(result.unresolvedOriginal,false);assert.equal(f.next.signs+f.next.sends,0);});
 

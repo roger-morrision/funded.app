@@ -50,7 +50,8 @@ export function createXWalletPhaseTransport({connection,storage,policy,context,a
  }
  let running=false;
  const read=async phase=>structuredClone(await storage.readStage(phase));
- const change=(phase,mutate,options)=>storage.changeStage(phase,mutate,options?.fileMutationPermit?options:qa&&qaSourceFileStore?{qaActor:actors.get(phase)||null}:undefined);
+ const change=(phase,mutate,options)=>storage.changeStage(phase,mutate,
+  qa&&qaSourceFileStore&&!options?.fileMutationPermit?{...options,qaActor:actors.get(phase)||null}:options);
  async function feeSummary(){
   const fees=new Map();let unresolved=false;
   const add=p=>{assert(typeof p?.signature==='string'&&p.signature&&p.feePayer===context.wallet&&/^(0|[1-9]\d*)$/.test(String(p.feeLamports)));const old=fees.get(p.signature);assert(!old||old===String(p.feeLamports),'Conflicting X original fee.');fees.set(p.signature,String(p.feeLamports));};
@@ -156,8 +157,8 @@ export function createXWalletPhaseTransport({connection,storage,policy,context,a
    message:`Your receiving wallet pays this ${stage.phase} transaction's network fee. Account rent is paid by the app authority; the gross reward is unchanged.`};
   const draft={version:1,schema:'x-recipient-wallet-original-v1',phase:stage.phase,contextHash:context.hash,state:'awaiting-wallet',request,
    walletApprovalId,blockhash:latest.blockhash,lastValidBlockHeight:latest.lastValidBlockHeight,rentLamports:rent,createdAt:new Date(now()).toISOString()};
-  requireFreshPreparation();
-  return change(stage.phase,(all,existing)=>{if(existing){assert(existing.contextHash===context.hash);return structuredClone(existing);}all[stage.phase]=draft;return structuredClone(draft);});
+  await policy.assertFreshAuthorization?.();requireFreshPreparation();
+  return change(stage.phase,(all,existing)=>{if(existing){assert(existing.contextHash===context.hash);return structuredClone(existing);}all[stage.phase]=draft;return structuredClone(draft);},{freshEligibility:true});
  }
  async function send(transaction){
   if(running)throw pending(null,'Another X original is already being processed.');running=true;
@@ -172,7 +173,8 @@ export function createXWalletPhaseTransport({connection,storage,policy,context,a
    let signed;
    if(saved.walletSignedTransaction)signed=saved.walletSignedTransaction;
    else{
-    const request=await approvalRequest(saved);requireFreshPreparation();const input=await requestApproval(request);if(!input){requireFreshPreparation();throw approval(request);}
+    const request=await approvalRequest(saved);requireFreshPreparation();const input=await requestApproval(request);
+    if(!input){await policy.assertFreshAuthorization?.();requireFreshPreparation();throw approval(request);}
     assert(input.walletApprovalId===saved.walletApprovalId,'The wallet approval belongs to another X phase.');
     signed=input.walletSignedTransaction;
    }
@@ -193,26 +195,28 @@ export function createXWalletPhaseTransport({connection,storage,policy,context,a
    assert(lastValidBlockHeight>height,'The original X wallet blockhash expired.');
    const versioned=VersionedTransaction.deserialize(walletTx.serialize({requireAllSignatures:false})),simulation=await connection.simulateTransaction(versioned,{commitment:'confirmed',minContextSlot:slot,sigVerify:false,replaceRecentBlockhash:false});
    assert(simulation?.context?.slot>=slot&&simulation.value?.err===null,'Exact X wallet-approved transaction simulation failed.');
-   await current();fresh(started);
-   const signingToken=randomUUID();await change(stage.phase,(_all,active)=>{assert(active?.state==='wallet-approved'&&active.walletSignedTransaction===signed&&!active.signingToken&&!active.transactionBase64);active.state='signing';active.signingToken=signingToken;});
+   await current();await policy.assertFreshAuthorization?.();fresh(started);
+   const signingToken=randomUUID();await change(stage.phase,(_all,active)=>{assert(active?.state==='wallet-approved'&&active.walletSignedTransaction===signed&&!active.signingToken&&!active.transactionBase64);active.state='signing';active.signingToken=signingToken;},{freshEligibility:true});
    let archivePermit=null,signCheck=null;
    if(qa){const actor=actors.get(stage.phase),intent=nativeIntent(stage.phase,{request:saved.request,walletSignedTransaction:signed});
     if(qaSourceFileStore)archivePermit=await qa.reserveFileWritePermit({actorToken:actor,archiveIntent:intent,rewardStore:qaSourceFileStore});
     const observed=await qa.observeActor(actor);await current();fresh(started);signCheck=await qa.beforeSign(actor,{nativeIntent:intent,observed});
    }else await current();
-   fresh(started);if(signCheck)signCheck();await signTransaction(walletTx,[authority],{mode:'partial'});
+   await policy.assertFreshAuthorization?.();fresh(started);if(signCheck)signCheck();await signTransaction(walletTx,[authority],{mode:'partial'});
    // Archive before any awaited post-sign check, even if the work window ended.
    const bytes=walletTx.serialize({requireAllSignatures:false,verifySignatures:false}),attempt={...saved,state:'signed-unverified',signingToken,walletSignedTransaction:signed,transactionBase64:bytes.toString('base64'),signature:bs58.encode(walletTx.signature),
     messageHash:digest(walletTx.serializeMessage()),blockhash:walletTx.recentBlockhash,lastValidBlockHeight,feeLamports:fee.value,rentLamports,observationSlot:slot};
-   await change(stage.phase,(all,active)=>{assert(active?.signingToken===signingToken&&active.state==='signing'&&!active.transactionBase64);all[stage.phase]=attempt;},archivePermit?{fileMutationPermit:archivePermit}:undefined);
+   await change(stage.phase,(all,active)=>{assert(active?.signingToken===signingToken&&active.state==='signing'&&!active.transactionBase64);all[stage.phase]=attempt;},{archive:true,...(archivePermit?{fileMutationPermit:archivePermit}:{})});
    policy.requireOriginal(attempt);
    if(qa)await qa.bindArchived(actors.get(stage.phase),{signature:attempt.signature,messageHash:attempt.messageHash,wireHash:digest(bytes)});
    await change(stage.phase,(_all,active)=>{assert(active?.transactionBase64===attempt.transactionBase64&&active.state==='signed-unverified');active.state='signed';});
    await current();const finalValidity=await connection.isBlockhashValid(attempt.blockhash,{commitment:'confirmed',minContextSlot:slot});
-   assert(finalValidity?.value===true&&finalValidity.context?.slot>=slot);fresh(started);
-   await change(stage.phase,(_all,active)=>{assert(active?.transactionBase64===attempt.transactionBase64&&!active.transportIntent);active.transportIntent=true;});fresh(started);
+   assert(finalValidity?.value===true&&finalValidity.context?.slot>=slot);await policy.assertFreshAuthorization?.();fresh(started);
+   await change(stage.phase,(_all,active)=>{assert(active?.transactionBase64===attempt.transactionBase64&&!active.transportIntent);active.transportIntent=true;},{freshEligibility:true});fresh(started);
+   let transportCheck=null;
    if(qa){const actor=actors.get(stage.phase),observed=await qa.observeActor(actor);await current();const valid=await connection.isBlockhashValid(attempt.blockhash,{commitment:'confirmed',minContextSlot:slot});assert(valid?.value===true&&valid.context?.slot>=slot);fresh(started);
-    const check=await qa.beforeTransport(actor,{nativeIntent:nativeIntent(stage.phase,{request:attempt.request,walletSignedTransaction:attempt.walletSignedTransaction,original:attempt}),observed});fresh(started);check();}
+    transportCheck=await qa.beforeTransport(actor,{nativeIntent:nativeIntent(stage.phase,{request:attempt.request,walletSignedTransaction:attempt.walletSignedTransaction,original:attempt}),observed});}
+   await policy.assertFreshAuthorization?.();fresh(started);if(transportCheck)transportCheck();
    try{const signature=await connection.sendRawTransaction(bytes,{skipPreflight:false,preflightCommitment:'confirmed',maxRetries:0});assert(signature===attempt.signature);}catch{/* Unknown outcome retains the same original. */}
    const proof=await reconcile(stage.phase);return proof.signature;
   }catch(error){throw await retainFeeSummary(error);}finally{running=false;}

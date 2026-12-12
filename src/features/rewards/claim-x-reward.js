@@ -11,8 +11,9 @@ const boundUnusable=(value,identity)=>{
     ...(known===null?{}:{knownUserNetworkFeesLamports:known,userFeeCoverage:complete?'complete-retained-originals':'partial-lower-bound'}),
   });
 };
-async function requestClaim(request,path,identity){
-  try{return await request(path,{method:'POST',body:{}});}
+async function requestClaim(request,path,identity,assertWalletCurrent,onClaimProgress){
+  assertWalletCurrent();
+  try{return await request(path,{method:'POST',body:{expectedReceivingWallet:identity.wallet},assertWalletCurrent,...(onClaimProgress?{onClaimProgress}:{})});}
   catch(error){
     const blocked=boundUnusable(error,identity);if(blocked)throw blocked;
     // An unbound or contradictory diagnostic remains an unknown pending outcome.
@@ -39,15 +40,16 @@ const pendingProof=(proof,{mint,wallet})=>{
   }
 };
 export async function claimXReward({session,mint,collectionSignature,amountLamports,ensureSession,assertCurrent,request}) {
-  assertCurrent(session);
+  const assertWalletCurrent=()=>assertCurrent(session);
+  assertWalletCurrent();
+  const identity={mint,wallet:session.address};
   if(!await ensureSession(session))throw new Error('Sign in with your receiving wallet to claim this reward.');
-  assertCurrent(session);
-  const result=await requestClaim(request,`/api/tokens/${encodeURIComponent(mint)}/v3-x-claim/${encodeURIComponent(collectionSignature)}/execute`,{mint,wallet:session.address});
-  assertCurrent(session);
+  const result=await requestClaim(request,`/api/tokens/${encodeURIComponent(mint)}/v3-x-claim/${encodeURIComponent(collectionSignature)}/execute`,identity,assertWalletCurrent);
+  assertWalletCurrent();
   const proof=result.data;
-  pendingProof(proof,{mint,wallet:session.address});
+  pendingProof(proof,identity);
   if(!proof||proof.mint!==mint||proof.collectionSignature!==collectionSignature
-    ||proof.wallet!==session.address||proof.amountLamports!==String(amountLamports))
+    ||proof.wallet!==identity.wallet||proof.amountLamports!==String(amountLamports))
     throw new Error(proof?.error||'X reward claim verification is unavailable.');
   if(proof.status!=='paid'||!proof.payment?.signature||proof.payment.finalized!==true
     ||proof.payment.balanceDeltaVerified!==true||proof.payment.amount!==String(amountLamports))
@@ -57,32 +59,36 @@ export async function claimXReward({session,mint,collectionSignature,amountLampo
 
 // Pays every ready X reward of one token in a single payout. The server selects the
 // collections; the total shown to the user must match what was paid.
-// The server verifies every collection of a token before paying and answers 'verifying' while that
-// runs; the same request is repeated until it reports the outcome.
-export async function claimXRewardsBatch({session,mint,ensureSession,assertCurrent,request,onVerifying=()=>{},onStep=()=>{},maxPolls=24,pollMs=5000,sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms))}) {
-  assertCurrent(session);
+// The server verifies every collection of a token before paying and answers 'verifying' while that runs.
+export async function claimXRewardsBatch({session,mint,ensureSession,assertCurrent,request,onProgress,onVerifying=()=>{},onStep=()=>{},maxPolls=24,pollMs=5000,sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms))}) {
+  const assertWalletCurrent=()=>assertCurrent(session);
+  assertWalletCurrent();
+  const identity={mint,wallet:session.address};
   onStep('wallet');
   if(!await ensureSession(session))throw new Error('Sign in with your receiving wallet to claim this reward.');
-  assertCurrent(session);
+  assertWalletCurrent();
   onStep('server');
-  let proof;
+  const path=`/api/tokens/${encodeURIComponent(mint)}/v3-x-claim-batch`;
+  let proof,endpoint='execute';
   for(let attempt=0;;attempt++){
-    const result=await requestClaim(request,`/api/tokens/${encodeURIComponent(mint)}/v3-x-claim-batch/execute`,{mint,wallet:session.address});
-    assertCurrent(session);
+    const result=await requestClaim(request,`${path}/${endpoint}`,identity,assertWalletCurrent,onProgress);
+    assertWalletCurrent();
     proof=result.data;
     if(proof?.status!=='verifying')break;
+    if(proof.retryable===true)endpoint='status';
     if(attempt>=maxPolls)throw Object.assign(new Error('Still verifying this claim on-chain. Check the Rewards list again in a few minutes before retrying.'),{code:'X_WALLET_CLAIM_PENDING',originalOnly:true});
     onVerifying(proof,attempt+1,maxPolls);
     await sleep(pollMs);
-    assertCurrent(session);
+    assertWalletCurrent();
   }
-  onStep('finalize');
-  pendingProof(proof,{mint,wallet:session.address});
-  if(!proof||proof.mint!==mint||proof.wallet!==session.address||!Array.isArray(proof.collections)
+  pendingProof(proof,identity);
+  if(!proof||proof.mint!==mint||proof.wallet!==identity.wallet||!Array.isArray(proof.collections)
     ||!/^[1-9]\d*$/.test(String(proof.amountLamports)))
     throw new Error(proof?.error||'X reward claim verification is unavailable.');
   if(proof.status!=='paid'||!proof.payment?.signature||proof.payment.finalized!==true
     ||proof.payment.balanceDeltaVerified!==true||proof.payment.amount!==String(proof.amountLamports))
     throw new Error(proof.error||'Payment needs verification. Check the existing claim before retrying.');
+  onStep('finalize');
+  assertWalletCurrent();
   return proof;
 }

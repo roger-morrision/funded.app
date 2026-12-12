@@ -1,5 +1,6 @@
 import {claimXRewardsBatch} from '../../features/rewards/claim-x-reward.js';
 import {createClaimProgress} from '../../features/rewards/claim-progress.js';
+import {xClaimProgressCopy} from '../../features/rewards/x-claim-progress-copy.js';
 import {walletPayingRequest,WALLET_CLAIM_PENDING,unusableXWalletApproval} from '../../features/shared/wallet-claim.js';
 import {refreshXClaimAll} from '../../features/rewards/x-claim-all.js';
 import {refreshCreatorClaimPanel} from '../../features/fees/creator-claim-all.js';
@@ -47,6 +48,12 @@ export function createRewardIdentityController(appState) {
     const idleLabel=button.textContent;button.textContent='Claiming…';
     const progress=createClaimProgress(document.querySelector('#sol-claim-progress'),
       {explorerHref:signature=>`https://explorer.solana.com/tx/${encodeURIComponent(signature)}${appState.APP_EXPLORER_QUERY||''}`});
+    let phase,providerWaiting=false,lastProgressKey='';
+    const showProgress=stage=>{
+      const copy=xClaimProgressCopy({stage,phase});if(!copy)return;
+      const key=`${stage}:${copy.phase||''}`;status.textContent=copy.status;
+      progress.note(copy.note,{resetClock:key!==lastProgressKey});lastProgressKey=key;
+    };
     progress.start();
     // One click pays every ready X reward of this token in a single payout.
     try {
@@ -54,8 +61,12 @@ export function createRewardIdentityController(appState) {
       const proof=await claimXRewardsBatch({session,mint,
         ensureSession:s=>appState.walletSignIn.ensure(s,{interactive:true}),assertCurrent:s=>appState.assertWalletSessionCurrent(s),
         request:walletPayingRequest(appState,session,undefined,{
-          onApprovalRequested:()=>{status.textContent='Approve the prepared X claim in your wallet. Your wallet pays this transaction’s network fee…';progress.note('Wallet approval requested. Review the prepared transaction and its network fee.');},
-          onApprovalSigned:()=>{status.textContent='Verifying your approved X transaction on-chain…';progress.note('Wallet approval received. Checking this transaction’s original receipt.');}}),
+          onApprovalRequested:()=>{providerWaiting=true;showProgress('awaiting-wallet');},
+          onApprovalSigned:()=>{providerWaiting=false;showProgress('wallet-signed');}}),
+        onProgress:event=>{
+          if(event.phase)phase=event.phase;
+          showProgress(event.stage==='awaiting-wallet'&&!providerWaiting?'preparing':event.stage);
+        },
         onStep:id=>progress.step(id),
         onVerifying:(_,check,total)=>{progress.note(`Still verifying every reward of this token on-chain (check ${check} of ${total}). This can take a minute.`);
           status.textContent='Verifying every reward of this token on-chain before paying. This can take a minute…';}});

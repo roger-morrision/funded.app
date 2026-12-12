@@ -5,6 +5,12 @@
 // Holder funding for a source: the dedicated record, else the legacy combined one.
 export const holderFunding=(state,source)=>state?.v3HolderRewardFunding?.[source]||state?.v3CreatorRewardFunding?.[source];
 
+// Presence of a native field still identifies the path if the ledger is damaged.
+export function hasXWalletPrefundingMarker(row) {
+  return Boolean(row && (row.mode === 'x-recipient-wallet-v1' || Object.hasOwn(row, 'xWalletPreFunding')
+    || Object.hasOwn(row, 'xWalletFeeProofs') || Object.hasOwn(row, 'xWalletFeeProofsHash')));
+}
+
 // Holder lamports carried by a creator-reward (X-ledger) record: its stored
 // holderAmount, or the plan holder share for older unprotected combined records.
 export function creatorRewardHolderLamports(funding,creatorDirected){
