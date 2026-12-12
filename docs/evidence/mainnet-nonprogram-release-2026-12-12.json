@@ -1,0 +1,1346 @@
+{
+  "schema": "mainnet-nonprogram-release-v1",
+  "dateBangkok": "2026-12-12",
+  "scope": "Owner-authorized application and RPC gateway deployment only; no program deployment/init/activation or agent financial transaction",
+  "sourceRevision": "f6579150ddf3be38512eabe1fac67288f5959305",
+  "previousRevision": "e1ec36795c76f34208b06dfc78ac86a4ffc529d7",
+  "releaseImage": "sha256:7166f3950e9f764668877b0f8db4ec6a3ecee689e7e6902bcfe09254c30f0a1e",
+  "activation": {
+    "at": "2026-12-12T01:50:25.406728+00:00",
+    "finishedAt": "2026-12-12T01:51:51.967133+00:00",
+    "status": "switched",
+    "composeFiles": [
+      "/opt/richpad/mainnet/84e1194b3c72cf349f9895b2480b71588c3d2160/compose.json",
+      "/opt/richpad/mainnet/33381b99ff16a22cc88e1273f8f6640492b08ffd-ui-only/compose.override.json",
+      "/opt/richpad/mainnet/02bf830e2a4bbbdffbc751f1cb33d29c6ec1ec92-full-nonprogram/compose.override.json",
+      "/opt/richpad/mainnet/857a5b1b47038189390a79d3b199053c541af185-ui-only/compose.override.json",
+      "/opt/richpad/mainnet/e1ec36795c76f34208b06dfc78ac86a4ffc529d7-site-release/compose.override.json",
+      "/opt/richpad/mainnet/f6579150ddf3be38512eabe1fac67288f5959305-nonprogram-20261212/compose.override.json"
+    ],
+    "previousComposeFiles": [
+      "/opt/richpad/mainnet/84e1194b3c72cf349f9895b2480b71588c3d2160/compose.json",
+      "/opt/richpad/mainnet/33381b99ff16a22cc88e1273f8f6640492b08ffd-ui-only/compose.override.json",
+      "/opt/richpad/mainnet/02bf830e2a4bbbdffbc751f1cb33d29c6ec1ec92-full-nonprogram/compose.override.json",
+      "/opt/richpad/mainnet/857a5b1b47038189390a79d3b199053c541af185-ui-only/compose.override.json",
+      "/opt/richpad/mainnet/e1ec36795c76f34208b06dfc78ac86a4ffc529d7-site-release/compose.override.json"
+    ],
+    "onlyComposeChanges": [
+      "app.image",
+      "app.environment.FUNDED_BUILD_ID",
+      "rpc-gateway.image",
+      "rpc-gateway.environment.FUNDED_BUILD_ID"
+    ],
+    "before": {
+      "richpad-mainnet-app-1": {
+        "id": "9db00c51ff7b860aedb9343c04339839123a02d1070b4932d0e2e629773871ef",
+        "image": "sha256:1520d72e23c279d6af1816b2ab572bbb2fe7ee21222c81e431e01575df7687bf",
+        "startedAt": "2026-12-06T16:17:04.597919509Z"
+      },
+      "richpad-mainnet-rpc-gateway-1": {
+        "id": "4f8c81a889dc7266491f8543aaf2bc350b1edab03a90a76e7acc81765a8695af",
+        "image": "sha256:1520d72e23c279d6af1816b2ab572bbb2fe7ee21222c81e431e01575df7687bf",
+        "startedAt": "2026-12-06T16:16:58.791076152Z"
+      }
+    },
+    "after": {
+      "richpad-mainnet-app-1": {
+        "id": "60ddb7750ea0cc9dc82ab9a0bb8714141a6aada3d5deb32c0040ca5c812b4af9",
+        "image": "sha256:7166f3950e9f764668877b0f8db4ec6a3ecee689e7e6902bcfe09254c30f0a1e",
+        "startedAt": "2026-12-12T01:50:34.730364414Z"
+      },
+      "richpad-mainnet-rpc-gateway-1": {
+        "id": "0f406d8d358b01c795009c0d9f3b6d9f3a28d2a2f00a6a8a80d6a446ffee8cf9",
+        "image": "sha256:7166f3950e9f764668877b0f8db4ec6a3ecee689e7e6902bcfe09254c30f0a1e",
+        "startedAt": "2026-12-12T01:50:28.958639481Z"
+      }
+    },
+    "mainnetRetainedCount": 5,
+    "mainnetRetainedIdentitiesUnchanged": true,
+    "unrelatedContainersUnchanged": true,
+    "runtimeBindingsUnchanged": true,
+    "economicSettingsUnchanged": true,
+    "rollbackAvailable": true
+  },
+  "imageProof": {
+    "at": "2026-12-12T01:45:46.834046+00:00",
+    "image": "sha256:7166f3950e9f764668877b0f8db4ec6a3ecee689e7e6902bcfe09254c30f0a1e",
+    "stagedGitBlobs": 2974,
+    "archiveSha256": "df17d8a8e07d23c8e411c9c73793dcfe6ca4f6fde360aaad7ba78276d711fa20",
+    "network": "none",
+    "readOnly": true,
+    "noLiveMounts": true,
+    "imageEnvironmentChangedKeys": [
+      "FUNDED_BUILD_ID",
+      "NODE_VERSION"
+    ],
+    "nodeRuntimeChange": {
+      "before": "24.23.0",
+      "after": "24.24.0"
+    },
+    "independentBrowserSourceDigest": {
+      "revision": "f6579150ddf3be38512eabe1fac67288f5959305",
+      "files": 924,
+      "expectedBrowserSourceDigest": "54df5c6621399e15b5953621e8b35b0bd46a9e1274b8c362b8e437176dbdfb4b",
+      "method": "Independent digest of Git-blob-verified archive files; no browser build metadata used"
+    },
+    "revision": "f6579150ddf3be38512eabe1fac67288f5959305",
+    "nodeVersion": "v24.24.0",
+    "verifiedRuntimeFiles": 1061,
+    "settings": {
+      "schemaVersion": 1,
+      "cluster": "mainnet-beta",
+      "exploreCluster": "mainnet-beta",
+      "mainnetEnabled": true,
+      "mainnetReadOnly": false,
+      "readOnlyPreview": false,
+      "devWalletEnabled": false,
+      "publicIdentity": {
+        "routerProgram": "",
+        "fundedMint": "Bv1a7cEj5aRnJQhMw4kRQqAFesMSd5LwcDnUzq52BMmr",
+        "fundedPool": "",
+        "tradeFeeRecipient": "M1HfA8vPXwGGn8uv5p9BZSYjsh4jhxhoMfDx2sGsj4M",
+        "tradeFeeBps": "100",
+        "apiBase": "/"
+      },
+      "sourceDigest": "54df5c6621399e15b5953621e8b35b0bd46a9e1274b8c362b8e437176dbdfb4b"
+    },
+    "indexSha256": "af54e0ae5acfad517bbf5e5417d8be25c94cbe0e66ee256f61f5579cf33d2d33",
+    "entryAssetHashes": [
+      {
+        "path": "/assets/favicon-cdR2HNyw.svg",
+        "sha256": "633b2f31c0ce6b848fa0ce65600dab9d51056b47812a274ce3e7368cca879e8b"
+      },
+      {
+        "path": "/assets/main-BDHVdyas.js",
+        "sha256": "82a180f367e06876583f6ec247d26f50387156b80b44f3ab9cfbe99e83195760"
+      },
+      {
+        "path": "/assets/rolldown-runtime-BCiCTKAo.js",
+        "sha256": "f85e715d54a11fa37b7774ad77b536896ed01bfdfc98f485b678c81859fc8e2e"
+      },
+      {
+        "path": "/assets/modulepreload-polyfill-BCx2JXrw.js",
+        "sha256": "62c385271ed8bd20b6ae1124c2b3470ede7efe55ffba9996d3f05d93f2b46b0f"
+      },
+      {
+        "path": "/assets/technical-notices-C-SQnvmL.js",
+        "sha256": "3b118b178bfc99d2d15fecd25de7e0913890f255e93efd8078ec032bbf24d78c"
+      },
+      {
+        "path": "/assets/left-navigation-Dpzkq-4_.js",
+        "sha256": "a12e30b10368d62e8ba653431427762d7d5d88871577bfa336a53e95d2042f7c"
+      },
+      {
+        "path": "/assets/live-cache-0PhB_MAv.js",
+        "sha256": "bebcd42e795fd13277de573d173d51626d5e16f0810df0b403798a5f3dfce33c"
+      },
+      {
+        "path": "/assets/ieee754-C4HwXvbR.js",
+        "sha256": "b2370e80eda9c61561e159c0f61d47b6820e72e9d9f8cad3c4fddbc23a6e1212"
+      },
+      {
+        "path": "/assets/buffer-polyfill-1zAIC9LU.js",
+        "sha256": "13d01ba0c8929680c3733c1e0805f290fa72fe194773de5603ff0033f10cd44f"
+      },
+      {
+        "path": "/assets/preload-helper-B2qGNpxG.js",
+        "sha256": "cf6f662e3052281628c50b338e1fd3651d6c49ea9cb26154188c2d4c32f38949"
+      },
+      {
+        "path": "/assets/marketing-agency-D1QAlkg_.js",
+        "sha256": "b440c7cea22125f0f3d7cb555e944d9f051867b3d028e2d67cc4cd502c492b03"
+      },
+      {
+        "path": "/assets/distribution-policy-4UbFfh9l.js",
+        "sha256": "27493cdbd97969f8ac19fe0ee0aa1f15ea2abb5ff0ea7aabed5fac7b6aa983ce"
+      },
+      {
+        "path": "/assets/display-COn2S2k6.js",
+        "sha256": "18e9bce745a2cae87dd6b5b94e1fcb7187d02114596245ca22c9f2198c7595e0"
+      },
+      {
+        "path": "/assets/automatic-rewards-B2aCJKOI.js",
+        "sha256": "2ed3999fb0c208b829d2cb0cb637bc99a47448eb33427187689692f5cd73c6ac"
+      },
+      {
+        "path": "/assets/agency-rules-fP-6-lXC.js",
+        "sha256": "21736470d58723d51e73dcb60958107bf24fb058cd3be913a594a4e44dad8b7a"
+      },
+      {
+        "path": "/assets/fee-policy-copy-LcPlh3Vk.js",
+        "sha256": "e71584a6fe48da2eb8da3514c09acce857eb0a4306a3aced46bfe7e77aaea75c"
+      },
+      {
+        "path": "/assets/ui-icons-BG672gSI.js",
+        "sha256": "1cf54863ecea789e274aa83cd49373431c4b8f539ed44e2a9955bb3af91708ef"
+      },
+      {
+        "path": "/assets/wallet-links-GH-5WvYx.js",
+        "sha256": "d5644c6d8d97abf96d06e8cd9aff216a50a4cf912b07c0aba2e1fa68a2e1a762"
+      },
+      {
+        "path": "/assets/public-read-fetch-BICNpuMe.js",
+        "sha256": "a43085d1d1da71eb14cbcbca66ff5bb11ad083b1b4e4c8ac658a27dad8a20b6a"
+      },
+      {
+        "path": "/assets/deployment-mode-dRZ4nsSD.js",
+        "sha256": "f6030349d855f80424566f456a6eaa44a8d92909a7511beca5dc457a8f9c96fb"
+      },
+      {
+        "path": "/assets/client-DRwVGj9P.js",
+        "sha256": "44ae0471c1b26ae9d5a0c0a763f8c0f99ff097db1bc782cc6304eeb9b3f02e68"
+      },
+      {
+        "path": "/assets/technical-notices-CWxRsyGF.css",
+        "sha256": "e8a9b7a7b65061ed4af5f880ff81531905fd8bec658f6cdda77933580f32fc5e"
+      },
+      {
+        "path": "/assets/left-navigation-D4yxcDuX.css",
+        "sha256": "74b5939100a9f6beeaa091aa151ecc5f73f08d9aad319a921dbc0c35c02ab508"
+      },
+      {
+        "path": "/assets/main-CcFwAI0Q.css",
+        "sha256": "6d6cde1f9369cd275c95976a941b83793eb3c9abeeb1b247d53530acdd1a0955"
+      }
+    ]
+  },
+  "backup": {
+    "preflight": {
+      "at": "2026-12-12T01:32:56.891689+00:00",
+      "scope": "Consistent preflight backup; source database was not stopped or modified",
+      "path": "/opt/richpad/backups/mainnet-nonprogram-f6579150-20261212-preflight.dump",
+      "bytes": 216772,
+      "sha256": "2ac63f1a2a2df4e57d0a5bc004069cc12627f350e7b3ac9d195d83042cf233f7",
+      "databaseBytes": 11728563,
+      "postgresImage": "sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73",
+      "containerId": "9dfad8bcec5a4e445b3a211f87192647c546049d6b2660e1d1221eb1aa6a13dd"
+    },
+    "activation": {
+      "path": "/opt/richpad/backups/mainnet-nonprogram-f6579150-20261212-activation.dump",
+      "bytes": 216851,
+      "sha256": "505d80e6c6f55daf43c3718f43aac7848e0781cf28e58353028df6d2dc231d15"
+    },
+    "isolatedRestoreAndMigration": {
+      "at": "2026-12-12T01:46:38.880253+00:00",
+      "runId": "mnnp-205b5f1cd8",
+      "backupSha256": "2ac63f1a2a2df4e57d0a5bc004069cc12627f350e7b3ac9d195d83042cf233f7",
+      "candidateImage": "sha256:7166f3950e9f764668877b0f8db4ec6a3ecee689e7e6902bcfe09254c30f0a1e",
+      "containers": [
+        {
+          "name": "mnnp-205b5f1cd8-pg",
+          "id": "ce6b1bc6e3b6a86d82be917949c942010b91913a105178022d2c5a3ba0292720",
+          "image": "sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73",
+          "network": "none",
+          "memory": 536870912,
+          "memorySwap": 536870912,
+          "nanoCpus": 750000000
+        },
+        {
+          "name": "mnnp-205b5f1cd8-node",
+          "id": "43229584a01f4812385dc6fcdc41f7fd83d8567c79989d188e87f10e51484c05",
+          "image": "sha256:7166f3950e9f764668877b0f8db4ec6a3ecee689e7e6902bcfe09254c30f0a1e",
+          "network": "none",
+          "memory": 536870912,
+          "memorySwap": 536870912,
+          "nanoCpus": 750000000
+        }
+      ],
+      "result": {
+        "schema": "mainnet-nonprogram-isolated-database-check-v1",
+        "runtimeRevision": "f6579150ddf3be38512eabe1fac67288f5959305",
+        "network": "none",
+        "productionCredentialsMounted": false,
+        "originalTables": 24,
+        "originalRows": 1360,
+        "originalDataUnchanged": true,
+        "newTables": [],
+        "storeReadPassed": true,
+        "ledgerBuckets": 66,
+        "tableHashes": [
+          {
+            "table": "account_watchlists",
+            "rows": 7,
+            "originalColumns": 3,
+            "sha256": "fbcc18d14f23a0f4959472813420221e020996d86a523562d5e4ef1a8225de06"
+          },
+          {
+            "table": "app_state",
+            "rows": 0,
+            "originalColumns": 4,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "table": "auth_records",
+            "rows": 2,
+            "originalColumns": 4,
+            "sha256": "34238300dc5a294f2b4e2ca86ea9378eaa4f02cddc71b8da1b6a971b39a34e2c"
+          },
+          {
+            "table": "collections",
+            "rows": 0,
+            "originalColumns": 7,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "table": "creator_directory",
+            "rows": 0,
+            "originalColumns": 5,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "table": "devnet_metadata",
+            "rows": 0,
+            "originalColumns": 8,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "table": "discovered_tokens",
+            "rows": 583,
+            "originalColumns": 7,
+            "sha256": "4908916d7d384cdf3ba6f660ee2fa0a20b28a9d7841822ce3ad51b53facb1b17"
+          },
+          {
+            "table": "discovery_entries",
+            "rows": 7,
+            "originalColumns": 6,
+            "sha256": "9213cc5acf16c820fd42d47461de8f25cda25383ed5c85ab8e554b5ab7b6ae9c"
+          },
+          {
+            "table": "launches",
+            "rows": 0,
+            "originalColumns": 3,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "table": "market_activity",
+            "rows": 7,
+            "originalColumns": 4,
+            "sha256": "74b561fef188cc501d25ac0f52a7efda76d7418331a256c18c5369c508e992eb"
+          },
+          {
+            "table": "product_journey_events",
+            "rows": 0,
+            "originalColumns": 4,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "table": "product_trade_cursors",
+            "rows": 0,
+            "originalColumns": 6,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "table": "product_trade_events",
+            "rows": 0,
+            "originalColumns": 10,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "table": "product_trade_gaps",
+            "rows": 0,
+            "originalColumns": 9,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "table": "product_trade_nontrades",
+            "rows": 0,
+            "originalColumns": 7,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "table": "read_model_versions",
+            "rows": 3,
+            "originalColumns": 2,
+            "sha256": "ff68d358c7dd0f7d845009e5ae01546f2f5a519bc8ba4c9465a7831e70f8bb3c"
+          },
+          {
+            "table": "receipt_backfill",
+            "rows": 0,
+            "originalColumns": 5,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "table": "receipt_counts",
+            "rows": 0,
+            "originalColumns": 3,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "table": "receipt_proofs",
+            "rows": 0,
+            "originalColumns": 3,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "table": "referral_claims",
+            "rows": 0,
+            "originalColumns": 7,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "table": "rpc_rate_limits",
+            "rows": 643,
+            "originalColumns": 3,
+            "sha256": "0f1d4cc3851523adf0d7b546195541840ea48652d9f796749f793ae7324dd47f"
+          },
+          {
+            "table": "settlements",
+            "rows": 0,
+            "originalColumns": 6,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "table": "state_entities",
+            "rows": 107,
+            "originalColumns": 3,
+            "sha256": "056e50367dda973a74569338ee6c952b05da93035669e15f2d4095d27d8b3595"
+          },
+          {
+            "table": "state_meta",
+            "rows": 1,
+            "originalColumns": 3,
+            "sha256": "f88dd7d0a8fed0f1c08587cb2c4772482f0e5ecbebc4b55ac6578106b4195ed4"
+          }
+        ]
+      },
+      "success": true,
+      "cleanup": [
+        "mnnp-205b5f1cd8-node",
+        "mnnp-205b5f1cd8-pg",
+        "mnnp-205b5f1cd8"
+      ]
+    }
+  },
+  "verification": {
+    "gates": {
+      "revision": "f6579150ddf3be38512eabe1fac67288f5959305",
+      "ciPassed": true,
+      "rootPassed": 1435,
+      "focusedPassed": 43,
+      "localSmokePassed": true,
+      "independentReviewPassed": true,
+      "nativeDatabasePassed": true,
+      "imageRuntimeUnitPassed": true,
+      "sourceAndBuildChecksPassed": true,
+      "localSmokeScope": {
+        "completeRun": {
+          "startTime": "2026-12-12T01:36:48.101Z",
+          "duration": 216036.992,
+          "expected": 74,
+          "skipped": 4,
+          "unexpected": 4,
+          "flaky": 0
+        },
+        "followups": [
+          {
+            "startTime": "2026-12-12T01:42:25.942Z",
+            "duration": 21318.995000000003,
+            "expected": 4,
+            "skipped": 0,
+            "unexpected": 2,
+            "flaky": 0
+          },
+          {
+            "startTime": "2026-12-12T01:47:05.456Z",
+            "duration": 12947.05,
+            "expected": 2,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          }
+        ],
+        "allInitialFailuresPassedLater": true,
+        "initialFailureReason": "Existing upstream 503 data responses; no JavaScript errors",
+        "sourceChangedBetweenRuns": false
+      },
+      "ci": {
+        "revision": "f6579150ddf3be38512eabe1fac67288f5959305",
+        "run": "https://github.com/roger-morrision/funded.app/actions/runs/48912360249",
+        "application": "success",
+        "dockerImage": "success",
+        "counts": {
+          "tests": 1540,
+          "passed": 1540,
+          "failed": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "required": 1476,
+        "requiredPassed": 1476,
+        "scope": "local-only security regressions; not chain or deployment acceptance"
+      },
+      "runtimeUnit": {
+        "image": "sha256:7166f3950e9f764668877b0f8db4ec6a3ecee689e7e6902bcfe09254c30f0a1e",
+        "revision": "f6579150ddf3be38512eabe1fac67288f5959305",
+        "network": "none",
+        "readOnly": true,
+        "productionCredentialsMounted": false,
+        "exitCode": 0,
+        "counts": {
+          "tests": 27,
+          "pass": 27,
+          "fail": 0,
+          "skipped": 0
+        },
+        "tests": [
+          "tests/readiness/mainnet-nonprogram-site-plan.test.mjs",
+          "tests/confirmed-listings.test.mjs",
+          "tests/confirmed-boosts.test.mjs",
+          "tests/app-trade-referral-runtime.test.mjs",
+          "tests/trade-referrals-client.test.mjs"
+        ]
+      },
+      "independentReview": "No remaining Critical or Important findings after deployment orchestration corrections; program activation and trade referral commissions remain disabled"
+    },
+    "publicHttps": {
+      "at": "2026-12-12T01:51:45.193Z",
+      "origin": "https://richpad.fun",
+      "revision": "f6579150ddf3be38512eabe1fac67288f5959305",
+      "image": "sha256:7166f3950e9f764668877b0f8db4ec6a3ecee689e7e6902bcfe09254c30f0a1e",
+      "verified": true,
+      "build": {
+        "schemaVersion": 1,
+        "cluster": "mainnet-beta",
+        "exploreCluster": "mainnet-beta",
+        "mainnetEnabled": true,
+        "mainnetReadOnly": false,
+        "readOnlyPreview": false,
+        "devWalletEnabled": false,
+        "publicIdentity": {
+          "routerProgram": "",
+          "fundedMint": "Bv1a7cEj5aRnJQhMw4kRQqAFesMSd5LwcDnUzq52BMmr",
+          "fundedPool": "",
+          "tradeFeeRecipient": "M1HfA8vPXwGGn8uv5p9BZSYjsh4jhxhoMfDx2sGsj4M",
+          "tradeFeeBps": "100",
+          "apiBase": "/"
+        },
+        "sourceDigest": "54df5c6621399e15b5953621e8b35b0bd46a9e1274b8c362b8e437176dbdfb4b"
+      },
+      "entryAssetHashes": [
+        {
+          "path": "/assets/favicon-cdR2HNyw.svg",
+          "sha256": "633b2f31c0ce6b848fa0ce65600dab9d51056b47812a274ce3e7368cca879e8b"
+        },
+        {
+          "path": "/assets/main-BDHVdyas.js",
+          "sha256": "82a180f367e06876583f6ec247d26f50387156b80b44f3ab9cfbe99e83195760"
+        },
+        {
+          "path": "/assets/rolldown-runtime-BCiCTKAo.js",
+          "sha256": "f85e715d54a11fa37b7774ad77b536896ed01bfdfc98f485b678c81859fc8e2e"
+        },
+        {
+          "path": "/assets/modulepreload-polyfill-BCx2JXrw.js",
+          "sha256": "62c385271ed8bd20b6ae1124c2b3470ede7efe55ffba9996d3f05d93f2b46b0f"
+        },
+        {
+          "path": "/assets/technical-notices-C-SQnvmL.js",
+          "sha256": "3b118b178bfc99d2d15fecd25de7e0913890f255e93efd8078ec032bbf24d78c"
+        },
+        {
+          "path": "/assets/left-navigation-Dpzkq-4_.js",
+          "sha256": "a12e30b10368d62e8ba653431427762d7d5d88871577bfa336a53e95d2042f7c"
+        },
+        {
+          "path": "/assets/live-cache-0PhB_MAv.js",
+          "sha256": "bebcd42e795fd13277de573d173d51626d5e16f0810df0b403798a5f3dfce33c"
+        },
+        {
+          "path": "/assets/ieee754-C4HwXvbR.js",
+          "sha256": "b2370e80eda9c61561e159c0f61d47b6820e72e9d9f8cad3c4fddbc23a6e1212"
+        },
+        {
+          "path": "/assets/buffer-polyfill-1zAIC9LU.js",
+          "sha256": "13d01ba0c8929680c3733c1e0805f290fa72fe194773de5603ff0033f10cd44f"
+        },
+        {
+          "path": "/assets/preload-helper-B2qGNpxG.js",
+          "sha256": "cf6f662e3052281628c50b338e1fd3651d6c49ea9cb26154188c2d4c32f38949"
+        },
+        {
+          "path": "/assets/marketing-agency-D1QAlkg_.js",
+          "sha256": "b440c7cea22125f0f3d7cb555e944d9f051867b3d028e2d67cc4cd502c492b03"
+        },
+        {
+          "path": "/assets/distribution-policy-4UbFfh9l.js",
+          "sha256": "27493cdbd97969f8ac19fe0ee0aa1f15ea2abb5ff0ea7aabed5fac7b6aa983ce"
+        },
+        {
+          "path": "/assets/display-COn2S2k6.js",
+          "sha256": "18e9bce745a2cae87dd6b5b94e1fcb7187d02114596245ca22c9f2198c7595e0"
+        },
+        {
+          "path": "/assets/automatic-rewards-B2aCJKOI.js",
+          "sha256": "2ed3999fb0c208b829d2cb0cb637bc99a47448eb33427187689692f5cd73c6ac"
+        },
+        {
+          "path": "/assets/agency-rules-fP-6-lXC.js",
+          "sha256": "21736470d58723d51e73dcb60958107bf24fb058cd3be913a594a4e44dad8b7a"
+        },
+        {
+          "path": "/assets/fee-policy-copy-LcPlh3Vk.js",
+          "sha256": "e71584a6fe48da2eb8da3514c09acce857eb0a4306a3aced46bfe7e77aaea75c"
+        },
+        {
+          "path": "/assets/ui-icons-BG672gSI.js",
+          "sha256": "1cf54863ecea789e274aa83cd49373431c4b8f539ed44e2a9955bb3af91708ef"
+        },
+        {
+          "path": "/assets/wallet-links-GH-5WvYx.js",
+          "sha256": "d5644c6d8d97abf96d06e8cd9aff216a50a4cf912b07c0aba2e1fa68a2e1a762"
+        },
+        {
+          "path": "/assets/public-read-fetch-BICNpuMe.js",
+          "sha256": "a43085d1d1da71eb14cbcbca66ff5bb11ad083b1b4e4c8ac658a27dad8a20b6a"
+        },
+        {
+          "path": "/assets/deployment-mode-dRZ4nsSD.js",
+          "sha256": "f6030349d855f80424566f456a6eaa44a8d92909a7511beca5dc457a8f9c96fb"
+        },
+        {
+          "path": "/assets/client-DRwVGj9P.js",
+          "sha256": "44ae0471c1b26ae9d5a0c0a763f8c0f99ff097db1bc782cc6304eeb9b3f02e68"
+        },
+        {
+          "path": "/assets/technical-notices-CWxRsyGF.css",
+          "sha256": "e8a9b7a7b65061ed4af5f880ff81531905fd8bec658f6cdda77933580f32fc5e"
+        },
+        {
+          "path": "/assets/left-navigation-D4yxcDuX.css",
+          "sha256": "74b5939100a9f6beeaa091aa151ecc5f73f08d9aad319a921dbc0c35c02ab508"
+        },
+        {
+          "path": "/assets/main-CcFwAI0Q.css",
+          "sha256": "6d6cde1f9369cd275c95976a941b83793eb3c9abeeb1b247d53530acdd1a0955"
+        }
+      ],
+      "indexMatches": true,
+      "indexSha256": "af54e0ae5acfad517bbf5e5417d8be25c94cbe0e66ee256f61f5579cf33d2d33",
+      "statusOperational": true,
+      "activationAuthorized": false,
+      "economics": {
+        "fees": {
+          "policy": {
+            "tradeBps": 100,
+            "launchLamports": "20000000",
+            "proUsd": 150,
+            "premierUsd": 300,
+            "listingUsd": 300
+          },
+          "revision": 0,
+          "hash": "0a546be836486938ac1b150869b47308992ef3aea243cc1c884c0ad1ab2364a5",
+          "recipient": "M1HfA8vPXwGGn8uv5p9BZSYjsh4jhxhoMfDx2sGsj4M",
+          "tradeRecipient": "M1HfA8vPXwGGn8uv5p9BZSYjsh4jhxhoMfDx2sGsj4M",
+          "cluster": "mainnet-beta"
+        },
+        "token": {
+          "cluster": "mainnet-beta",
+          "fundedMint": "Bv1a7cEj5aRnJQhMw4kRQqAFesMSd5LwcDnUzq52BMmr",
+          "pool": null,
+          "configuration": "environment"
+        },
+        "boost": {
+          "cluster": "mainnet-beta",
+          "enabled": true,
+          "packages": [
+            {
+              "id": "10x",
+              "multiplier": 10,
+              "hours": 12,
+              "usd": 49.5
+            },
+            {
+              "id": "30x",
+              "multiplier": 30,
+              "hours": 12,
+              "usd": 124.5
+            },
+            {
+              "id": "50x",
+              "multiplier": 50,
+              "hours": 12,
+              "usd": 199.5
+            },
+            {
+              "id": "100x",
+              "multiplier": 100,
+              "hours": 24,
+              "usd": 449.5
+            },
+            {
+              "id": "500x",
+              "multiplier": 500,
+              "hours": 24,
+              "usd": 1999.5
+            }
+          ],
+          "pricingRevision": 0
+        }
+      }
+    },
+    "deployedReadOnlySmoke": {
+      "origin": "https://richpad.fun",
+      "stats": {
+        "startTime": "2026-12-12T01:52:00.744Z",
+        "duration": 501510.613,
+        "expected": 77,
+        "skipped": 4,
+        "unexpected": 1,
+        "flaky": 0
+      },
+      "errors": [],
+      "cases": [
+        {
+          "title": "shows launch status for a connected dev wallet",
+          "project": "desktop",
+          "status": "skipped",
+          "expectedStatus": "skipped",
+          "annotations": [
+            {
+              "type": "skip",
+              "description": "Developer wallet checks require a local app."
+            }
+          ]
+        },
+        {
+          "title": "shows launch status for a connected dev wallet",
+          "project": "mobile",
+          "status": "skipped",
+          "expectedStatus": "skipped",
+          "annotations": [
+            {
+              "type": "skip",
+              "description": "Developer wallet checks require a local app."
+            }
+          ]
+        },
+        {
+          "title": "should auto-connect dev wallet and show wallet balance",
+          "project": "desktop",
+          "status": "skipped",
+          "expectedStatus": "skipped",
+          "annotations": [
+            {
+              "type": "skip",
+              "description": "Developer wallet checks require a local app."
+            }
+          ]
+        },
+        {
+          "title": "should auto-connect dev wallet and show wallet balance",
+          "project": "mobile",
+          "status": "skipped",
+          "expectedStatus": "skipped",
+          "annotations": [
+            {
+              "type": "skip",
+              "description": "Developer wallet checks require a local app."
+            }
+          ]
+        },
+        {
+          "title": "an open empty leaderboard picks up a newly indexed trade without a reload",
+          "project": "desktop",
+          "status": "unexpected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "an open empty leaderboard picks up a newly indexed trade without a reload",
+          "project": "mobile",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "search opens a matching page with Arrow and Enter",
+          "project": "desktop",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "search opens a matching page with Arrow and Enter",
+          "project": "mobile",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "Portfolio navigation focuses its visible heading",
+          "project": "desktop",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "Portfolio navigation focuses its visible heading",
+          "project": "mobile",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "search navigation focuses the destination heading",
+          "project": "desktop",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "search navigation focuses the destination heading",
+          "project": "mobile",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "a delayed first creator result can be opened with Enter",
+          "project": "desktop",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "a delayed first creator result can be opened with Enter",
+          "project": "mobile",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "reopening search retries a failed token lookup",
+          "project": "desktop",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "reopening search retries a failed token lookup",
+          "project": "mobile",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "search restores page matches when reopened with an existing query",
+          "project": "desktop",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "search restores page matches when reopened with an existing query",
+          "project": "mobile",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "unmatched search preserves the query in Explore",
+          "project": "desktop",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "unmatched search preserves the query in Explore",
+          "project": "mobile",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "late token lookup preserves an explicit wallet selection",
+          "project": "desktop",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "late token lookup preserves an explicit wallet selection",
+          "project": "mobile",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "help contains focus, blocks the background and restores its trigger",
+          "project": "desktop",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "help contains focus, blocks the background and restores its trigger",
+          "project": "mobile",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "help guide links navigate and dismiss the overlay",
+          "project": "desktop",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "help guide links navigate and dismiss the overlay",
+          "project": "mobile",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "help and search fit a narrow phone",
+          "project": "desktop",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "help and search fit a narrow phone",
+          "project": "mobile",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "public routes stay usable during a service outage",
+          "project": "desktop",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "public routes stay usable during a service outage",
+          "project": "mobile",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "guest favorites survive reload and can be removed",
+          "project": "desktop",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "guest favorites survive reload and can be removed",
+          "project": "mobile",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "referral links preserve first touch across navigation and reload",
+          "project": "desktop",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "referral links preserve first touch across navigation and reload",
+          "project": "mobile",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "token trading controls and boost dialog remain usable without signing",
+          "project": "desktop",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "token trading controls and boost dialog remain usable without signing",
+          "project": "mobile",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "page /",
+          "project": "desktop",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "page /",
+          "project": "mobile",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "page /#explore",
+          "project": "desktop",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "page /#explore",
+          "project": "mobile",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "page /#top100",
+          "project": "desktop",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "page /#top100",
+          "project": "mobile",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "page /#portfolio",
+          "project": "desktop",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "page /#portfolio",
+          "project": "mobile",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "page /#rewards",
+          "project": "desktop",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "page /#rewards",
+          "project": "mobile",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "page /#payments",
+          "project": "desktop",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "page /#payments",
+          "project": "mobile",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "page /#calls",
+          "project": "desktop",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "page /#calls",
+          "project": "mobile",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "page /#creators",
+          "project": "desktop",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "page /#creators",
+          "project": "mobile",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "page /#referrals",
+          "project": "desktop",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "page /#referrals",
+          "project": "mobile",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "page /#bonuses",
+          "project": "desktop",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "page /#bonuses",
+          "project": "mobile",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "page /#airdrops",
+          "project": "desktop",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "page /#airdrops",
+          "project": "mobile",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "page /#leaderboard",
+          "project": "desktop",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "page /#leaderboard",
+          "project": "mobile",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "page /#list",
+          "project": "desktop",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "page /#list",
+          "project": "mobile",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "page /#buybacks",
+          "project": "desktop",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "page /#buybacks",
+          "project": "mobile",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "page /#docs",
+          "project": "desktop",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "page /#docs",
+          "project": "mobile",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "Airdrops keeps the wallet gate and searchable directory attached",
+          "project": "desktop",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": [
+            {
+              "type": "airdrop-directory-state",
+              "description": "{\"indexed\":0}"
+            }
+          ]
+        },
+        {
+          "title": "Airdrops keeps the wallet gate and searchable directory attached",
+          "project": "mobile",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": [
+            {
+              "type": "airdrop-directory-state",
+              "description": "{\"indexed\":0}"
+            }
+          ]
+        },
+        {
+          "title": "token page for an Explore coin",
+          "project": "desktop",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "token page for an Explore coin",
+          "project": "mobile",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "wallet page for a recent caller",
+          "project": "desktop",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "wallet page for a recent caller",
+          "project": "mobile",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "Top 100 keeps its sort in the address",
+          "project": "desktop",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "Top 100 keeps its sort in the address",
+          "project": "mobile",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "slow startup exposes recovery and removes it after readiness",
+          "project": "desktop",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "slow startup exposes recovery and removes it after readiness",
+          "project": "mobile",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "an unavailable fee policy keeps actions gated with visible recovery",
+          "project": "desktop",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "an unavailable fee policy keeps actions gated with visible recovery",
+          "project": "mobile",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "a stalled fee policy times out instead of leaving a frozen app",
+          "project": "desktop",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "a stalled fee policy times out instead of leaving a frozen app",
+          "project": "mobile",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "optional module failure shows guidance while core navigation works",
+          "project": "desktop",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        },
+        {
+          "title": "optional module failure shows guidance while core navigation works",
+          "project": "mobile",
+          "status": "expected",
+          "expectedStatus": "passed",
+          "annotations": []
+        }
+      ],
+      "followup": {
+        "stats": {
+          "startTime": "2026-12-12T02:01:04.338Z",
+          "duration": 18376.28,
+          "expected": 1,
+          "skipped": 0,
+          "unexpected": 0,
+          "flaky": 0
+        },
+        "cases": [
+          {
+            "title": "an open empty leaderboard picks up a newly indexed trade without a reload",
+            "project": "desktop",
+            "status": "expected",
+            "expectedStatus": "passed",
+            "annotations": []
+          }
+        ]
+      },
+      "allInitialFailuresPassedLater": true,
+      "initialFailureReason": "Desktop leaderboard fixture did not finish initial empty-state rendering within its 5-second assertion; unchanged-source rerun passed"
+    }
+  },
+  "independentReview": {
+    "approved": true,
+    "outstandingCritical": 0,
+    "outstandingImportant": 0,
+    "scope": "Source compatibility and corrected deployment/image/database/public-acceptance orchestration"
+  },
+  "programDeploymentOrActivation": false,
+  "mainnetActivationAuthorized": false,
+  "financialTransactionsInitiatedByAgent": 0,
+  "availableForOwnerTesting": [
+    "Existing Mainnet token listing",
+    "Paid SOL boosts",
+    "External Pump curve/AMM or supported aggregator buy/sell",
+    "Quick Buy with a supported native wallet",
+    "Referral link attribution and connected-wallet referral identity",
+    "Purchase-call sharing; entry MC/P&L only where an exact reserve-ratio proof exists"
+  ],
+  "limitations": [
+    "Mainnet app trading-referral commission accrual and claims remain disabled; implementation is Devnet-only",
+    "No owner-signed Mainnet listing burn, boost payment, buy/sell, Quick Buy or signed purchase call was performed by the agent",
+    "Remote mobile relay Quick Buy remains unsupported",
+    "Generic aggregator purchase receipts without historical reserve ratios may show unavailable entry MC/P&L",
+    "Selected-program release admission and all 14 selected-release live financial acceptance cases are unchanged",
+    "Local browser run initially observed four existing upstream 503 failures; every failed case subsequently passed, with the original run and follow-up scopes retained"
+  ]
+}
