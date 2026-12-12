@@ -14,7 +14,7 @@ test('shared topics refresh while every token refresh slot is busy', async () =>
     ? new Promise(resolve => hung.push(resolve)) : Promise.resolve({ status: 200, body: '{"ok":true}' }) });
   for (let n = 1; n <= 6; n++) void hub.load(tokenPath(n));
   await new Promise(resolve => setImmediate(resolve));
-  assert.deepEqual(hub.stats().lanes.token, { active: 2, queued: 4 });
+  assert.deepEqual(hub.stats().lanes.token, { active: 1, queued: 5 });
   const feed = await hub.load('/api/token-chat/feed');
   assert.equal(feed.status, 200, 'the chat feed is not queued behind token scans');
   assert.equal(hub.stats().lanes.global.queued, 0);

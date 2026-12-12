@@ -1,5 +1,5 @@
 import {onLiveTrade} from './invalidation.mjs';
-import {tokenTopicPaths} from '../../src/lib/live-topics.js';
+import {createLiveHintScheduler} from './hints.mjs';
 import {createLatencyMetrics} from '../latency-metrics.mjs';
 import { request as httpRequest } from 'node:http';
 import { WebSocketServer, WebSocket } from 'ws';
@@ -51,13 +51,8 @@ export function installLiveData({ server, handle, env = process.env, coldWaitMs 
   });
   const hub = createLiveHub({ read, onDemand });
   hub.start();
-  const dirty=new Map();let invalidationTimer;
-  const stopTradeHints=onLiveTrade(mint=>{
-    for(const path of [...tokenTopicPaths(mint),'/api/leaderboard/traders','/api/leaderboard/traders?window=24h','/api/leaderboard/traders?window=today','/api/analytics/summary','/api/buyback/status'])dirty.set(path,Date.now());
-    if(!invalidationTimer)invalidationTimer=setTimeout(()=>{
-      invalidationTimer=null;for(const [path,at] of dirty)hub.refreshDemanded(path,at);dirty.clear();
-    },250);
-  });
+  const hints=createLiveHintScheduler({hub});
+  const stopTradeHints=onLiveTrade(hints.invalidate);
 
   const sendJson = (res, status, body, extra = {}) => { res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...extra }); res.end(body); };
 
@@ -143,7 +138,7 @@ export function installLiveData({ server, handle, env = process.env, coldWaitMs 
   server.on('upgrade', upgrade);
   const heartbeat = setInterval(() => { for (const client of sockets.clients) { if (!client.alive?.()) client.terminate(); else client.ping(); } }, 30_000);
   heartbeat.unref?.();
-  server.on('close', () => { stopTradeHints();clearTimeout(invalidationTimer);clearInterval(heartbeat); hub.stop(); for (const client of sockets.clients) client.terminate(); });
+  server.on('close', () => { stopTradeHints();hints.stop();clearInterval(heartbeat); hub.stop(); for (const client of sockets.clients) client.terminate(); });
   liveHandle.liveHub=hub;
   return liveHandle;
 }
