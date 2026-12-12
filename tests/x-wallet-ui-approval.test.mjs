@@ -10,6 +10,24 @@ test('X-only wallet wrapper requests each distinct explicit phase and echoes app
  const result=await wrapped(path,{method:'POST',body:{}});assert.equal(result.data.status,'paid');assert.deepEqual(approvals,['reserve','cycle','payout']);
  assert.deepEqual(requests.slice(1).map(r=>r.body.walletApprovalId),['a','b','c'].map(x=>x.repeat(64)));assert.equal(requests.length,4);
 });
+
+test('slow X approval polling stays on the signed phase job without replaying wallet bytes or requesting that approval again',async()=>{
+ const requests=[],approvals=[];let current=phase('reserve','a');
+ const wrapped=walletPaying(async(_path,options)=>{
+  const body={...options.body};requests.push(body);
+  if(body.walletSignedTransaction)return{data:{status:'verifying',retryable:true}};
+  if(body.walletApprovalId){
+   assert.equal(body.walletApprovalId,current.walletApprovalId);
+   if(current.phase==='cycle')return{data:{status:'paid'}};
+   current=phase('cycle','b');return{data:current};
+  }
+  return{data:current};
+ },async data=>{approvals.push(data.phase);return{walletSignedTransaction:'approved-'+data.phase};});
+ const result=await wrapped(path,{method:'POST',body:{}});
+ assert.equal(result.data.status,'paid');assert.deepEqual(approvals,['reserve','cycle']);
+ assert.deepEqual(requests.filter(r=>r.walletApprovalId&&!r.walletSignedTransaction).map(r=>r.walletApprovalId),['a','b'].map(x=>x.repeat(64)));
+ assert.equal(requests.filter(r=>r.walletSignedTransaction).length,2);
+});
 test('same phase twice wrong receiving wallet or excessive approval count stops before another owner signature',async()=>{
  let signs=0;const repeated=phase('reserve','a');await assert.rejects(walletPaying(async()=>({data:repeated}),async()=>{signs++;return{walletSignedTransaction:'original'};})(path),e=>e.code==='X_WALLET_CLAIM_PENDING');assert.equal(signs,1);
  signs=0;let calls=0;await assert.rejects(walletPaying(async()=>({data:calls++?{...phase('cycle','b'),wallet:'OTHER'}:phase('reserve','a')}),async()=>{signs++;return{walletSignedTransaction:'original'};})(path),e=>e.code==='X_WALLET_CLAIM_PENDING');assert.equal(signs,1);

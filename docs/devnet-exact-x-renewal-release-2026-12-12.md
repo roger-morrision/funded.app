@@ -1,5 +1,7 @@
 # Exact X approval renewal release — 12 December 2026
 
+Later update: the owner's retry exposed an approval-job polling bug and the first renewed partial expired. The [09:52 Bangkok claim recovery release](x-claim-poll-recovery-2026-12-12.md) preserves both expired approvals and adds one exact followup admission with fresh native proof and personal wallet approval still required. The observations below describe the earlier release.
+
 Devnet runs `daa360685da3ed664bb54fdd160d4803973181a9`, including the owner's authorized one-use renewal for receiving wallet `2a2z…BnHK` and token `BkLn…WjuB`. Its three original credits total **812,818 lamports (0.000812818 SOL)**. The old approval remains retained. Deployment does not prepare, sign, submit or pay the claim.
 
 The renewal rechecks fresh native evidence against the actual old wallet-signed blockhash, preserves the old attempt in an archive, and atomically admits one fresh unsigned request for those exact sources. Retries reuse that request. Fresh fee/rent checks and the ordinary wallet and authority approval, transport and receipt guards remain in place. Other claims and Mainnet have no renewal admission. [Implementation](x-approval-renewal-implementation.md), [owner authorization](evidence/devnet-exact-x-renewal-owner-authorization-2026-12-11.json).

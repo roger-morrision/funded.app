@@ -1,6 +1,6 @@
 {
   "schema": "devnet-exact-x-approval-renewal-v1",
-  "admissionId": "owner-bk-funding-20261211",
+  "admissionId": "owner-bk-poll-recovery-20261212",
   "cluster": "devnet",
   "phase": "funding",
   "wallet": "2a2zynxTwG9cjSV3ubiw5iCfr2fu9e1qC7rVYDxUBnHK",
@@ -35,28 +35,34 @@
       }
     ]
   },
-  "priorWalletApprovalId": "dc146f783814267339d240129425ab973d7bc75ac19168ba43f387a4def750b4",
-  "priorWalletSignature": "3VaPe5VokvXBQJxL76gYjhMfpfxJXFWPSERMKVv6kfGNTrhznW8SaDgcgWqaYUAHvydVWETNPQ7dC4deQR2a8sHX",
-  "priorMessageHash": "1784e19427c834a37ea19fd2f949a2188e5bf78d3db25212905a0742caad62c7",
-  "priorActualBlockhash": "z3Ci9KDUu8Y3WLsoqXfyjYJRrmmASxDrxSfYfLDR9at",
-  "priorWalletWireSha256": "3281ade5ebb473c7bded370fc755677f957ba492868f8e47907cb0ed16f16773",
-  "priorAttemptHash": "7bc5080aa7a5f21e8e2953779e5a8c774fb36444448c0e85498a34ac81cf72a2",
-  "priorRequestHash": "cf182211ef15b98992e3e0690b66596fe88637a89a93f2022e399fc9306a7fa5",
-  "priorEnvelopeHash": "b14ee9882fdefbbdff565fe07f7ee1e276429b1f5cc190901ae75f603f71dc68",
+  "priorWalletApprovalId": "bd34fef66f2faf95ad26512d7b6438583b924860060d57899b100aca024ecc06",
+  "priorWalletSignature": "3BLz2xU6qoT2Fd5pDDn8sN8vb6mZQtQ9ZWHM3irjkvezgLQYGDatZSvQ2rAyzGwWKDRmkBiTiAisP4XjQnUcYV7T",
+  "priorMessageHash": "6858084a7ff7b8cffc5519bffae7c48f4d4f3ac82220dea39cc8d0253774805c",
+  "priorActualBlockhash": "74ovMxkbAP3hH3v9ZnUyn4EA7FZfKJhkL9ssrssJkuGh",
+  "priorWalletWireSha256": "bdc2d203d22ae58ce22a88d363322e8d9ddbff86b63c38b0b554835944205d12",
+  "priorAttemptHash": "1de39c2510ebbfd0a269f571507616d608cb47d857db078c938311618462b7ed",
+  "priorRequestHash": "884add8c22c4c05e23a2aa5986f7bdd85055434b4544c81d08822d0efe39a665",
+  "priorEnvelopeHash": "2e1b6557508f914f6860a9ea9d66553b5ca5444715329b08535187124a7a87b5",
   "memberRecordHashes": [
     {
       "source": "411EVK8YiEfKmbEKTJiQEcF4MJN28paEQmDjiRJ6dvGcMzc5RSpcQPPGmE4KdT8rcDJbBjv9wJmCkXnG3tWaiqNk",
-      "hash": "51dd7ca54471e2093051a2afe62eeb62aada8f3c01e54c0e759a55ae70b85f83"
+      "hash": "adb142fd180b025fec9d59edbda2f911cd7318cfc28b91a2ca56fa5484754bba"
     },
     {
       "source": "5752Rii9Fn997qmzJCPUowyvaGMNWGaDYVpdZspjJpTyhCUbvebwEJPKBhiREMij7Uj6r9k1gchYSdvZQvMQ2RHu",
-      "hash": "8dd73a4bb19f094920d3147af3ee9df9087a7f4ede290197c8b416d01266acfe"
+      "hash": "899359387a0a353dd793caf8f8a6280ec101d4f290e5513eaafca756706087c4"
     },
     {
       "source": "u4yoCU61QLeWsJDv7sueWABHAWJPu5Eedt2iZXQnGe1he7J3Ta6Eue4LY9Eamv9s7KRD75kWU9VnMa8xPUmvzTt",
-      "hash": "7013d492600e94428d5256c7923dc94f85f40de665c3f3bf4547321702f5633a"
+      "hash": "beb7136dabec244820af5f482b740bdf9fa2cc65cfb00081b6f5ec77e931d47e"
     }
   ],
-  "authorization": "Owner explicitly authorized this exact one-use Devnet renewal in this chat; fresh fees and receiving-wallet approval remain required.",
-  "publicHashEvidenceAt": "2026-12-11T16:16:21.885Z"
+  "authorization": "On 12 December 2026 the owner requested: Fix this claim error so I can claim my X rewards, identifying this exact Bk token on funded.vip. This bounded followup prepares one fresh unsigned request after native absence and expiry proof. Personal receiving-wallet approval and fresh fees remain required.",
+  "publicHashEvidenceAt": "2026-12-12T02:31:00.454Z",
+  "priorRenewalLineage": {
+    "admissionId": "owner-bk-funding-20261211",
+    "archiveLength": 1,
+    "useHash": "051964f50065b64c155f3a23a354824113c3749a6cd17632f6736bcda72e1f8c",
+    "archiveHash": "7b0077e5b48c381563f0c58bd08c4e64d6bfd031e53f63724b8cbe3b82eab307"
+  }
 }

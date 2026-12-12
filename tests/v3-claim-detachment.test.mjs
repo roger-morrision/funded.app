@@ -12,6 +12,7 @@ import {createV3XClaimRoutes} from '../server/routes/v3-x-claims.mjs';
 import {v3AllocationPlan} from '../server/v3-allocation-plan.mjs';
 import {createV3Routes} from '../server/routes/v3-routes.mjs';
 import {rewardAddresses} from '../server/automatic-reward-chain.mjs';
+import {walletPaying} from '../src/features/shared/wallet-claim.js';
 
 const key=n=>Keypair.fromSeed(Buffer.alloc(32,n));
 const deferred=()=>{let resolve;const promise=new Promise(r=>{resolve=r;});return{promise,resolve};};
@@ -42,7 +43,7 @@ async function httpRoute(t,f,createRoute=createV3RecipientBatchRoutes){
  const route=createRoute({...f.args,respond:(res,status,data)=>{res.writeHead(status,{'content-type':'application/json'});res.end(JSON.stringify(data));}});
  const server=createServer((req,res)=>{void route(req,res,new URL(req.url,'http://localhost')).catch(error=>{res.writeHead(error.statusCode||500);res.end(JSON.stringify({error:error.message}));});});
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));t.after(()=>new Promise(resolve=>{server.closeAllConnections();server.close(resolve);}));
- return async(input,{raw=false}={})=>{const res=await fetch(`http://127.0.0.1:${server.address().port}${f.path}`,{method:'POST',headers:{'content-type':'application/json'},body:raw?input:JSON.stringify(input)});return{status:res.status,data:await res.json()};};
+ return async(input,{raw=false,requestPath=f.path}={})=>{const res=await fetch(`http://127.0.0.1:${server.address().port}${requestPath}`,{method:'POST',headers:{'content-type':'application/json'},body:raw?input:JSON.stringify(input)});return{status:res.status,data:await res.json()};};
 }
 test('real HTTP detached batch retains the exact signed body after early202 and retries never submit a replacement',async t=>{
  const f=fixture({batch:true}),post=await httpRoute(t,f),prepared=await post({});assert.equal(prepared.data.status,'awaiting-wallet-signature');
@@ -96,6 +97,24 @@ test('real HTTP X approval resumes nested production funding before any second c
  assert.equal(result.status,202);assert.equal(result.data.phase,'vault');assert.notEqual(result.data.walletApprovalId,prepared.data.walletApprovalId);
  assert.equal(phases.calls.at(-1).input.walletApprovalId,prepared.data.walletApprovalId);assert.equal(f.counts.sends+f.counts.signs,0,'No historical app-paid setup/funding path may run.');
 });
+test('slow real HTTP X phase polling follows its signed job without replaying approval or falling back to cold preparation',async t=>{
+ const f=fixture({batch:true,x:true}),mint=Object.keys(f.state.launches)[0],phases=phasedXBoundary(f),release=deferred(),requests=[];
+ t.after(()=>release.resolve());
+ const inner=createV3RecipientBatchRoutes({...f.args,xWalletPrefunding:async args=>{if(args.input.walletSignedTransaction)await release.promise;return phases.execute(args);},internalX:true,referralSession:async req=>req.internalSession,respond:(res,status,data)=>{res.result={status,data};}});
+ const fundXRewardsBatch=async input=>{const out={};await inner({method:'POST',internalSession:{wallet:input.wallet,expiresAt:input.expiresAt},internalInput:{xUserId:input.xUserId,sources:input.sources,walletApprovalId:input.walletApprovalId,walletSignedTransaction:input.walletSignedTransaction}},out,new URL(`/api/tokens/${mint}/v3-x-funding-batch`,'http://internal'));return out.result;};
+ f.path=`/api/tokens/${mint}/v3-x-claim-batch/execute`;const post=await httpRoute(t,f,args=>createV3XClaimRoutes({...args,xSession:async()=>({user:{id:'123'}}),rewardStore:{read:async()=>({schedules:{}})},fundXRewardsBatch,verifyPolicy:async()=>({verified:false})}));
+ let approvals=0;
+ const request=walletPaying(async(requestPath,options)=>{
+  const body={...options.body};requests.push(body);const result=await post(body,{requestPath});
+  if(body.walletApprovalId&&!body.walletSignedTransaction&&result.data.status==='verifying')release.resolve();
+  return result.data.phase==='vault'?{data:{status:'next-phase-ready'}}:result;
+ },async data=>{approvals++;const tx=Transaction.from(Buffer.from(data.transaction,'base64'));tx.partialSign(f.wallet);return{walletSignedTransaction:tx.serialize({requireAllSignatures:false}).toString('base64')};});
+ const result=await request(f.path,{method:'POST',body:{expectedReceivingWallet:String(f.wallet.publicKey)}});
+ assert.equal(result.data.status,'next-phase-ready');assert.equal(approvals,1);
+ assert.equal(requests.filter(r=>r.walletSignedTransaction).length,1);
+ assert(requests.some(r=>r.walletApprovalId&&!r.walletSignedTransaction));assert.equal(f.counts.sends+f.counts.signs,0);
+});
+
 test('real HTTP single X funding keeps cold and signed polls202 through the actual internal adapter',async t=>{
  const f=fixture({x:true}),mint=Object.keys(f.state.launches)[0],phases=phasedXBoundary(f);f.path=`/api/tokens/${mint}/v3-x-claim-batch/execute`;
  const cold=f.gate();t.after(()=>cold.release.resolve());const post=await httpRoute(t,f,args=>createV3Routes({...args,xWalletPrefunding:phases.execute,xSession:async()=>({user:{id:'123'}}),rewardStore:{read:async()=>({schedules:{}})},verifyPolicy:async()=>({verified:false})}));

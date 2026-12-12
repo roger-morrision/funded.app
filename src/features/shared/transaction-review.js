@@ -1,6 +1,8 @@
-export function reviewRows({ network, amount, recipient, fees, result }) {
-  return [['Network', network === 'devnet' ? 'Solana Devnet · test assets' : network === 'mainnet-beta' ? 'Solana Mainnet' : 'Network unavailable'],
-    ['Amount', amount || 'Unavailable'], ['Recipient', recipient || 'Connect a receiving wallet'],
+export function reviewRows({ network, includeNetwork = true, amount, tokenMint, recipient, fees, result }) {
+  return [...(includeNetwork ? [['Network', network === 'devnet' ? 'Solana Devnet · test assets' : network === 'mainnet-beta' ? 'Solana Mainnet' : 'Network unavailable']] : []),
+    ['Amount', amount || 'Unavailable'],
+    ...(tokenMint !== undefined ? [['Token mint', tokenMint || 'Unavailable']] : []),
+    ['Recipient', recipient || 'Connect a receiving wallet'],
     ['Fees', fees || 'Unavailable · check the wallet review'], ['Expected result', result || 'Pending verification']];
 }
 

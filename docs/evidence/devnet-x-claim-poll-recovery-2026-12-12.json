@@ -1,0 +1,103 @@
+{
+  "schema": "devnet-exact-x-claim-poll-recovery-v1",
+  "scope": "Source, deployment and read-only acceptance; owner signing and payout not performed",
+  "revision": "3ce2a0f518b7d7109d651824b057e16d320eef88",
+  "branch": "codex/x-claim-poll-recovery-20261212",
+  "image": "sha256:73683b1d0bdb30eb552738e9ca6801ed17a731e35263eb0a0b0d988d921afc3a",
+  "origin": "https://funded.vip",
+  "mint": "BkLnJSsxPGhmbuXhKwtqhQ1C9Chwcp3Abe6hanRgWjuB",
+  "admission": "owner-bk-poll-recovery-20261212",
+  "verification": {
+    "rootTests": 1531,
+    "passed": 1531,
+    "failed": 0,
+    "skipped": 0,
+    "independentFocusedCases": 78,
+    "liveBrowserCases": 6,
+    "viewports": [
+      320,
+      390,
+      900,
+      1280
+    ],
+    "sourceFilesBeforeBuild": 2994,
+    "shippedGitFilesMatched": 2894,
+    "imageVerification": {
+      "network": "none",
+      "readOnly": true,
+      "moduleImports": true
+    },
+    "sourceBudget": {
+      "files": 2259,
+      "passed": true
+    },
+    "cssBudget": {
+      "files": 138,
+      "important": 537,
+      "hexColors": 2683,
+      "passed": true
+    }
+  },
+  "public": {
+    "healthy": true,
+    "asset": "/assets/main-BZ84fklM.js",
+    "assetSha256": "ddf8d7689c7a050ecfcce870e54a8bd14618fe9c50844f960ec915efbfb95075",
+    "sourceDigest": "c65350df3398dec52d87da574d507972dd09ff2fa04ae2cea4a7cca68c5f3ebe",
+    "bundleMatchesImage": true,
+    "popup": {
+      "exists": true,
+      "duplicateReward": false,
+      "duplicateWallet": false
+    }
+  },
+  "activation": {
+    "revision": "3ce2a0f518b7d7109d651824b057e16d320eef88",
+    "predecessor": "5748722a473163dc806af34b0ca8d91936617f32",
+    "at": "2026-12-12T02:52:30Z",
+    "retainedIdentitiesUnchanged": true,
+    "retainedContainers": 11,
+    "claim": {
+      "unchanged": true,
+      "members": 3,
+      "admissionPrepared": false
+    },
+    "services": {
+      "app": {
+        "state": "running",
+        "health": "healthy",
+        "restarts": 0
+      },
+      "fee-collector": {
+        "state": "running",
+        "health": "healthy",
+        "restarts": 0
+      },
+      "buyback-worker": {
+        "state": "running",
+        "health": "healthy",
+        "restarts": 0
+      },
+      "agency-buyback-worker": {
+        "state": "running",
+        "health": "healthy",
+        "restarts": 0
+      }
+    },
+    "previousCompose": "/opt/funded-vip-devnet/5748722a-x-claim-latency-20261212-473163dc806af34b0ca8d91936617f32/compose.json",
+    "compose": "/opt/funded-vip-devnet/3ce2a0f5-x-claim-recovery-20261212/compose.json"
+  },
+  "nativeReadOnlyObservation": {
+    "at": "2026-12-12T02:28:39.756Z",
+    "genesis": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+    "slot": 532113105,
+    "partialSignature": "3BLz2xU6qoT2Fd5pDDn8sN8vb6mZQtQ9ZWHM3irjkvezgLQYGDatZSvQ2rAyzGwWKDRmkBiTiAisP4XjQnUcYV7T",
+    "actualBlockhash": "74ovMxkbAP3hH3v9ZnUyn4EA7FZfKJhkL9ssrssJkuGh",
+    "signatureStatus": null,
+    "transactionPresent": false,
+    "finalizedHashValid": false,
+    "confirmedHashValid": false,
+    "withdrawalPresent": false,
+    "authoritySigned": false
+  },
+  "remaining": "Owner must hard-refresh, reopen the same claim and personally approve fresh wallet prompts; payout and final fee/net remain unverified."
+}

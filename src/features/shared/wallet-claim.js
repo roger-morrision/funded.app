@@ -37,6 +37,10 @@ export const walletPaying=(request,signOne)=>async(path,options={})=>{
     phased=true;scope||={wallet:data.wallet,mint:data.mint};lastPhase=order;counts.set(data.phase,(counts.get(data.phase)||0)+1);seen.add(data.walletApprovalId);
   };
   const waitForJob=async initialOptions=>{
+    // The server keys X phase jobs by approval ID. Keep that public identity
+    // while polling, without replaying the wallet-signed transaction bytes.
+    const jobPollOptions=xClaim&&initialOptions.body?.walletApprovalId
+      ?{...pollOptions,body:{...pollOptions.body,walletApprovalId:initialOptions.body.walletApprovalId}}:pollOptions;
     options.signal?.throwIfAborted();
     const controller=new AbortController(),cancel=()=>controller.abort(options.signal.reason);
     let stop;
@@ -52,7 +56,7 @@ export const walletPaying=(request,signOne)=>async(path,options={})=>{
       while(result?.data?.status==='verifying'&&result.data.retryable===true){
         await Promise.race([new Promise(resolve=>setTimeout(resolve,1000)),stopped]);
         // Poll the existing job without sending a signed approval a second time.
-        result=await send(pollOptions);
+        result=await send(jobPollOptions);
       }
       return result;
     }finally{
