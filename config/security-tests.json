@@ -2144,7 +2144,9 @@
         "shared funding signatures are charged once and absent historical fee data remains explicitly unknown",
         "finalized foreign X funding supports an unbound claim without charging the receiving wallet",
         "foreign X funding remains blocked until every retained original is successfully finalized",
-        "the X claim route quotes a new connected wallet after another wallet finalized vault funding"
+        "the X claim route quotes a new connected wallet after another wallet finalized vault funding",
+        "the X funding reader blocks identifiable native history without its envelope and foreign wallet-paid legacy projections",
+        "fresh single and batch receipt proofs block a foreign payer missing from envelope-free history"
       ]
     },
     {
@@ -2222,7 +2224,10 @@
         "internal single X funding forwards exact approval and immediately returns wallet-paid setup without app setup fallback",
         "internal X batch returns each distinct202 phase directly and preserves approval ID without detached actor reuse",
         "ordinary public batch instance still cannot enter the private X funding route",
-        "fresh automatic X allocation cannot fall back to an authority-paid setup without receiving-wallet approval"
+        "fresh automatic X allocation cannot fall back to an authority-paid setup without receiving-wallet approval",
+        "the internal X batch resumes its saved mixed-case native members and exact approval",
+        "the internal batch can reconcile wallet-paid legacy funding without a native envelope",
+        "the internal legacy batch path preserves native markers recorded before or during receipt loading"
       ]
     },
     {
@@ -2680,7 +2685,11 @@
         "a new connected wallet cannot rebind an existing X claim",
         "invalid retained funding cannot bind or schedule a claim for a newly connected wallet",
         "paid X entitlement stays consumed after the connected wallet changes",
-        "audited residual X prepare and verify preserve signed-wallet compatibility without ordinary-source fee lookup"
+        "audited residual X prepare and verify preserve signed-wallet compatibility without ordinary-source fee lookup",
+        "a combined X claim funds its lone fresh source with the receiving wallet before binding both rewards",
+        "a combined X retry reconciles the same pending single wire and blocks a different wallet first",
+        "a combined X funding relay stops if the receiving session changes during readiness checks",
+        "a combined X claim does not fund a new source if a selected claim is already bound to another wallet"
       ]
     },
     {
@@ -2697,6 +2706,16 @@
         "switching wallets during preparation stops the wrapper from polling the original again",
         "a single claim uses the alternate connected wallet for preparation, polls and signed relay",
         "a batch claim uses the alternate connected wallet for preparation, polls and signed relay"
+      ]
+    },
+    {
+      "path": "tests/x-funding-reconciler.test.mjs",
+      "requiredTests": [
+        "finalizes every member of a verified pending combined X funding",
+        "legacy X funding reconciliation excludes native markers on every batch member",
+        "legacy X funding cannot commit over a native sibling added during receipt loading",
+        "the legacy worker leaves a native batch wire intact for the owner to finalize the same original",
+        "leaves rows alone when the transfer does not verify, is too new, or members disagree"
       ]
     }
   ]

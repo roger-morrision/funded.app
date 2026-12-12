@@ -22,6 +22,7 @@ import { batchWithdrawalId } from '../v3-batch-funding.mjs';
 import { verifyWalletPaidClaim, walletClaimExpiry, walletClaimRequest } from '../wallet-paid-claim.mjs';
 import { createWalletClaimJobs,resumedClaimState } from '../v3-wallet-claim-jobs.mjs';
 import {executeXWalletPrefunding} from '../x-wallet-prefund.mjs';
+import {hasXWalletPrefundingMarker} from '../v3-reward-funding-records.mjs';
 
 const ROUTE = /^\/api\/tokens\/([^/]+)\/v3-(creator-wallet|referral)-claim-batch(?:\/([1-3]))?$/;
 
@@ -107,7 +108,8 @@ export function createV3RecipientBatchRoutes({ store, solanaCluster, solanaRpcUr
     const finalizeRows = (current, batch, funded, signature) => {
       for (const item of batch.sources) {
         const row = current[ledger]?.[keyOf(item.source)];
-        if (!row || row.signature !== signature || row.recipient !== payee || !isDeepStrictEqual(row.batch, batch)) return false;
+        if (!row || internalX && hasXWalletPrefundingMarker(row)
+          || row.signature !== signature || row.recipient !== payee || !isDeepStrictEqual(row.batch, batch)) return false;
       }
       for (const item of batch.sources) {
         const row = current[ledger][keyOf(item.source)];
@@ -139,6 +141,8 @@ export function createV3RecipientBatchRoutes({ store, solanaCluster, solanaRpcUr
       const members = openBatch.sources.map(item => state[ledger]?.[keyOf(item.source)]);
       if (members.some(row => !row || row.signature !== openSignature || !isDeepStrictEqual(row.batch, openBatch)))
         return json(res, 409, { error:'The saved combined claim is inconsistent. Contact support before retrying.' });
+      if (internalX && members.some(hasXWalletPrefundingMarker) && members.some(row => !row.xWalletPreFunding))
+        return json(res, 409, { error:'The retained combined X funding original is unavailable.' });
       if(!internalX||!open.xWalletPreFunding){
       let funded, retry;
       try {
@@ -175,7 +179,7 @@ export function createV3RecipientBatchRoutes({ store, solanaCluster, solanaRpcUr
     else for (const source of Object.keys(state.v3Settlements || {}))
       if (!state[ledger]?.[keyOf(source)]) consider(source);
     let sources = [...payable.keys()].sort();
-    if (openBatch && sources.join() !== openBatch.sources.map(item => item.source).join())
+    if (openBatch && !isDeepStrictEqual(sources, openBatch.sources.map(item => item.source).sort()))
       return json(res, 409, { error:'A saved combined claim no longer matches its collections. Contact support before retrying.' });
     if (sources.length < 2) return json(res, 409, { error:sources.length
       ? 'Only one payable collection was found. Use the single-collection claim.'

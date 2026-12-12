@@ -34,3 +34,7 @@ Own `server/routes/v3-x-claims.mjs`, route contract tests and shared fixture onl
 ## Task 4: Integration and release
 
 Root owns security-test inventory, spec/plan and review ledger. Review each task for spec and quality, add required regressions to inventory, run affected journeys and mandatory checks/build. Inspect affected rendered claim states using isolated contexts. Obtain independent whole-branch review, resolve findings, then integrate and deploy only Devnet under existing deployment authorization. Report personal-wallet verification and any immutable old-claim limitation accurately. Do not repeat already completed historical payouts.
+
+## Review fix wave
+
+The independent review found four release blockers within this flow. One fixer owns the complete source/test wave: protect native originals from the legacy background worker (including sibling and commit races), reject ambiguous foreign history without breaking same-wallet legacy recovery, match original/proof phases and native receipt shapes, preserve mixed-case member sets during internal batch recovery, and finish a selected single remaining/pending funding source before combined binding. Root owns additive security inventory and final release checks. Every fix needs a failing regression, focused green run and one independent scoped re-review before deployment. No source-global entitlement or immutable approval retargeting is authorized.

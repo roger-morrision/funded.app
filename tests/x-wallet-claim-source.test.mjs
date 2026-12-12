@@ -100,6 +100,18 @@ test('foreign X funding remains blocked until every retained original is success
     'changed funding amount': row => { row.amount = '199999'; },
     'changed native proof amount': row => { changeProof(funding(row), proof => { proof.funded.amount = '399999'; }); },
     'wrong native fee payer': row => { changeProof(funding(row), proof => { proof.feePayer = receivingWallet; }); },
+    'wrong native proof schema': row => { changeProof(funding(row), proof => { delete proof.schema; }); },
+    'missing native account context slot': row => { changeProof(funding(row), proof => { delete proof.accountContextSlot; }); },
+    'missing native receipt slot': row => { changeProof(funding(row), proof => { delete proof.transactionSlot; }); },
+    'native setup original under a different phase': row => {
+      const stages = attempts(row);
+      stages.automation = stages.vault;
+      delete stages.vault;
+      changeProof(stages.automation, proof => { proof.phase = 'automation'; });
+      row.xWalletFeeProofs = row.xWalletFeeProofs.filter(tuple => tuple.phase !== 'automation');
+      row.xWalletFeeProofs.find(tuple => tuple.phase === 'vault').phase = 'automation';
+      row.xWalletFeeProofsHash = allocationAuditHash(row.xWalletFeeProofs);
+    },
     'changed native proof hash': row => { funding(row).proofHash = '0'.repeat(64); },
     'missing fee evidence': row => { delete row.xWalletFeeProofs; delete row.xWalletFeeProofsHash; },
     'incomplete fee evidence': row => {
@@ -137,8 +149,32 @@ test('foreign X funding remains blocked until every retained original is success
   });
 });
 
-test('the X claim route quotes a new connected wallet after another wallet finalized vault funding', async t => {
-  const {bank, options, finalized, sources} = await foreignFundingReader(t);
+test('the X funding reader blocks identifiable native history without its envelope and foreign wallet-paid legacy projections', async t => {
+  const {bank, finalized, options, sources} = await foreignFundingReader(t);
+  const original = finalized.v3CreatorRewardFunding[sources[0]];
+  const legacy = { status:'finalized', batch:original.batch, signature:original.signature, feeLamports:10_000 };
+  for (const marker of [
+    { xWalletPreFunding:null }, { xWalletPreFunding:'malformed' }, { mode:'x-recipient-wallet-v1' },
+    { xWalletFeeProofs:null }, { xWalletFeeProofsHash:null },
+  ]) {
+    await bank.store.update(state => { state.v3CreatorRewardFunding[sources[0]] = {...legacy, ...marker}; });
+    const sameWallet = await createXClaimOuterFeeReader({...options, wallet:bank.context.wallet});
+    await assert.rejects(sameWallet);
+  }
+  for (const [payer, allowed] of [[bank.context.wallet, false], [options.wallet, true], [options.authority, true], [undefined, true]]) {
+    await bank.store.update(state => {
+      for (const source of sources) state.v3CreatorRewardFunding[source] = {...legacy, feePayer:payer};
+    });
+    const read = await createXClaimOuterFeeReader(options);
+    if (!allowed) { await assert.rejects(read); continue; }
+    const fees = await read();
+    assert.equal(fees.complete, false);
+    assert.deepEqual(fees.proofs, []);
+  }
+});
+
+async function foreignFundingRoute(t, fixture) {
+  const {bank, options} = fixture;
   const {f: payout, rewardStore} = await xWalletRouteFixture(t);
   payout.balances.set(receivingWallet, 2_000_000_000);
   payout.rows.get(String(payout.a.vault)).lamports = 500_000;
@@ -158,8 +194,20 @@ test('the X claim route quotes a new connected wallet after another wallet final
     verifyPolicy: async () => ({verified: true, protectedPolicy: true}),
   });
 
-  await route({method: 'POST', input: {expectedReceivingWallet: receivingWallet}}, {},
-    new URL(`/api/tokens/${options.mint}/v3-x-claim-batch/execute`, 'http://offline'));
+  const post = async (suffix = 'v3-x-claim-batch/execute') => {
+    response = undefined;
+    await route({method: 'POST', input: {expectedReceivingWallet: receivingWallet}}, {},
+      new URL(`/api/tokens/${options.mint}/${suffix}`, 'http://offline'));
+    return response;
+  };
+  return {post, payout, rewardStore};
+}
+
+test('the X claim route quotes a new connected wallet after another wallet finalized vault funding', async t => {
+  const fixture = await foreignFundingReader(t);
+  const {bank, finalized, sources} = fixture;
+  const {post, payout, rewardStore} = await foreignFundingRoute(t, fixture);
+  const response = await post();
 
   assert.equal(response?.status, 202, JSON.stringify(response?.data));
   assert.equal(response.data.wallet, receivingWallet);
@@ -172,5 +220,24 @@ test('the X claim route quotes a new connected wallet after another wallet final
   const [schedule] = Object.values((await rewardStore.read()).schedules);
   assert.deepEqual(schedule.xClaim.fundingFeeProofs, []);
   assert.equal(schedule.xClaim.wallet, receivingWallet);
+  assert.equal(payout.signs + payout.sends, 0);
+});
+
+test('fresh single and batch receipt proofs block a foreign payer missing from envelope-free history', async t => {
+  const fixture = await foreignFundingReader(t);
+  const {bank, sources} = fixture;
+  await bank.store.update(state => {
+    for (const source of sources) {
+      const row = state.v3CreatorRewardFunding[source];
+      for (const key of ['mode', 'xWalletPreFunding', 'xWalletFeeProofs', 'xWalletFeeProofsHash', 'feePayer']) delete row[key];
+    }
+  });
+  const {post, payout, rewardStore} = await foreignFundingRoute(t, fixture);
+  for (const path of [`v3-x-claim/${sources[0]}/prepare`, 'v3-x-claim-batch/execute']) {
+    const response = await post(path);
+    assert.equal(response.status, 409);
+    assert.deepEqual((await bank.store.read()).v3XClaims || {}, {});
+    assert.deepEqual((await rewardStore.read()).schedules || {}, {});
+  }
   assert.equal(payout.signs + payout.sends, 0);
 });

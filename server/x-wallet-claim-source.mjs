@@ -2,14 +2,28 @@ import assert from 'node:assert/strict';
 import {allocationAuditHash} from './allocation-audit-hash.mjs';
 import {expiryObjectHash} from './reward-expiry-attempt.mjs';
 import {assertXPrefundingContext,requireXPrefundingOriginal,X_PREFUND_PHASES} from './x-wallet-prefund-proof.mjs';
+import {hasXWalletPrefundingMarker} from './v3-reward-funding-records.mjs';
 const pick=(value,names)=>Object.fromEntries(names.map(name=>[name,value?.[name]]));
+
+export function allowsXFundingPayer(row, {wallet, authority, proof}) {
+  if (hasXWalletPrefundingMarker(row)) return Boolean(row.xWalletPreFunding);
+  // Older receipts may omit the payer. A known third-party payer requires native evidence.
+  return [row?.feePayer, proof?.feePayer].every(payer => payer == null || payer === wallet || payer === authority);
+}
 
 function assertRetainedNativeProof(attempt, {context, phase, signature}) {
   const proof = attempt.proof;
-  assert(attempt.proofHash === expiryObjectHash(proof) && proof.contextHash === context.hash
-    && proof.phase === phase && proof.signature === signature && proof.finalized === true
+  assert(proof?.version === 1 && proof.schema === 'x-unfunded-wallet-fee-proof-v1'
+    && attempt.proofHash === expiryObjectHash(proof) && proof.contextHash === context.hash
+    && attempt.phase === phase && proof.phase === phase && proof.signature === signature && proof.finalized === true
+    && Number.isSafeInteger(proof.transactionSlot) && proof.transactionSlot > 0
+    && Number.isSafeInteger(proof.programDataContextSlot) && proof.programDataContextSlot >= proof.transactionSlot
+    && (proof.failed || Number.isSafeInteger(proof.accountContextSlot) && proof.accountContextSlot >= proof.programDataContextSlot)
     && proof.balanceDeltaVerified === true && typeof proof.failed === 'boolean'
-    && proof.feePayer === context.wallet && String(proof.feeLamports) === String(attempt.feeLamports),
+    && proof.originalOnly === true && proof.fundingVerified === (!proof.failed && phase === 'funding')
+    && (proof.failed ? proof.error != null : proof.error === null)
+    && proof.authorityAccountRentLamports === (proof.failed ? '0' : String(attempt.rentLamports))
+    && proof.feePayer === context.wallet && proof.feeLamports === attempt.feeLamports,
   'The retained outer X native fee proof differs.');
 }
 
@@ -31,9 +45,7 @@ function assertFinalizedForeignFunding(state, envelope, userId) {
     const {signature} = requireXPrefundingOriginal(attempt, {context});
     assertRetainedNativeProof(attempt, {context, phase, signature});
     const {proof} = attempt;
-    assert(attempt.signature === signature && attempt.messageHash && proof.failed === false
-      && proof.fundingVerified === (phase === 'funding') && proof.originalOnly === true && proof.error === null
-      && proof.authorityAccountRentLamports === String(attempt.rentLamports),
+    assert(attempt.signature === signature && attempt.messageHash && proof.failed === false,
     'The foreign X funding originals must be successfully finalized.');
     return {phase, signature, feePayer: proof.feePayer, feeLamports: String(proof.feeLamports),
       authorityAccountRentLamports: proof.authorityAccountRentLamports};
@@ -101,6 +113,7 @@ export async function createXClaimOuterFeeReader({store,mint,userId,wallet,sourc
   const fees=new Map(),contexts=new Set(),pending=new Map(),failedOriginals=[];let complete=true;
   const add=p=>{assert(p.feePayer===wallet&&typeof p.signature==='string'&&/^(0|[1-9]\d*)$/.test(String(p.feeLamports)));const tuple={signature:p.signature,feePayer:wallet,feeLamports:String(p.feeLamports)},prior=fees.get(tuple.signature);assert(!prior||allocationAuditHash(prior)===allocationAuditHash(tuple),'Conflicting outer X fee original.');fees.set(tuple.signature,tuple);};
   for(const source of selected){const row=state.v3CreatorRewardFunding?.[source];if(!row)continue;
+   assert(allowsXFundingPayer(row,{wallet,authority}),'The retained X funding original is unavailable.');
    const envelope=row.xWalletPreFunding;
    if(!envelope){complete=false;continue;} // Legacy/unknown fee assertions are not native-original evidence.
    const context=assertXPrefundingContext(envelope.context),i=context.intent;

@@ -6,6 +6,7 @@ import { expectedCreatorRewardAmount, creatorRewardHolderLamports } from './v3-r
 import { loadRowFunding, validBatchRow } from './v3-batch-funding.mjs';
 import { financialRecordNetwork } from './financial-network.mjs';
 import { SOLANA_GENESIS } from '../solana-network.js';
+import { allowsXFundingPayer } from './x-wallet-claim-source.mjs';
 
 const SIGNATURE = /^[1-9A-HJ-NP-Za-km-z]{64,88}$/;
 const fail = (status, error) => ({ error:{ status, data:{ error } } });
@@ -45,6 +46,8 @@ export async function prepareXBatch({ store, mint, userId, wallet, sources, batc
     if (shared) {
       if (!funding.batch || !isDeepStrictEqual(shared.batch, funding.batch) || !validBatchRow(funding, key))
         return fail(409, 'The recorded V3 reward funding does not match its combined transfer.');
+      if (!allowsXFundingPayer(funding, {wallet, authority:launch.pumpFeeRoute.initialAuthority, proof:shared.proof}))
+        return fail(409, 'The retained X funding original is unavailable.');
     } else {
       const proof = await loadRowFunding(loadFunding, funding, { connection, cluster:solanaCluster, signature:funding.signature,
         programId, mint, authority:authority.publicKey, creator:launch.creatorWallet,
@@ -56,7 +59,9 @@ export async function prepareXBatch({ store, mint, userId, wallet, sources, batc
       if (!financialRecordNetwork(proof, solanaCluster, { legacyDevnet:true }) || !proof?.balanceDeltaVerified
         || proof.signature !== funding.signature || proof.amount !== String(amount))
         return fail(409, 'Finalized V3 reward-vault funding proof is unavailable.');
-      proofs.set(funding.signature, { batch:funding.batch });
+      if (!allowsXFundingPayer(funding, {wallet, authority:launch.pumpFeeRoute.initialAuthority, proof}))
+        return fail(409, 'The retained X funding original is unavailable.');
+      proofs.set(funding.signature, { batch:funding.batch, proof });
     }
     plans[key] = { xLamports:direct.xLamports, fundingSignature:funding.signature };
   }

@@ -8,6 +8,10 @@ Changing wallets while a claim is preparing or prompting aborts that captured op
 
 Fully finalized, successful funding by another wallet may support a payout that is still unbound. Validate retained funding originals and native proofs against their original context, preserving source membership, hashes and amounts. Only the current recipient's verified fees count toward that wallet's costs. Foreign incomplete, failed, unsigned, wallet-only, signing or uncertain originals remain blocked. Paid rewards remain globally consumed, regardless of wallet.
 
+Background legacy funding reconciliation must preserve modern wallet-native originals by leaving those rows to their dedicated recovery path, including when a native marker appears during an awaited receipt read. Ambiguous legacy funding from another user-paid wallet cannot establish modern retained-proof provenance; same-wallet recovery and authority-paid legacy behavior retain incomplete fee coverage. The retained map phase, signed attempt phase and native proof phase must agree.
+
+Batch recovery compares the same members without changing their immutable stored order. A combined claim may finish exactly one remaining source through the existing single-source funding callback before binding the combined payout; a pending single source resumes its original context. Existing successful transfers must not repeat.
+
 Existing claim approvals, direct schedules and Merkle commitments remain immutable. Moving an existing unpaid claim with a saved approval is a separate policy decision awaiting the user's answer; this change must not reset that state or reuse its signature for another receiver.
 
 Devnet alone may be deployed. Mainnet runtime, data, configuration and funds remain untouched. Owner wallet approvals and payouts require the owner; local fixtures cannot establish live payout acceptance.
