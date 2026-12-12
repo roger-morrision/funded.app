@@ -6,6 +6,7 @@ const approvalPattern = /^[a-f0-9]{64}$/;
 const statusFields = new Set(['expectedReceivingWallet', 'walletApprovalId']);
 const approvalId = input => typeof input.walletApprovalId === 'string' && approvalPattern.test(input.walletApprovalId)
   ? input.walletApprovalId : null;
+export const matchXBatchClaimPath = path => path.match(batchPath);
 
 export function createXBatchClaimJobs({ respond, waitMs, deadlineMs, solanaCluster, originAllowed, env,
   xSession, referralSession, sessionsCurrent, claimBody, receivingWalletCurrent, executeBatch }) {
@@ -13,7 +14,7 @@ export function createXBatchClaimJobs({ respond, waitMs, deadlineMs, solanaClust
     respond, waitMs, maxCompleted: 64,
   });
   async function handleBatchJob(req, res, url) {
-    const match = req.method === 'POST' && url.pathname.match(batchPath);
+    const match = req.method === 'POST' && matchXBatchClaimPath(url.pathname);
     if (!match) return false;
     const observe = match[2] === 'status';
     if (solanaCluster !== 'devnet' || !originAllowed(req, env.CORS_ORIGIN))
@@ -25,9 +26,8 @@ export function createXBatchClaimJobs({ respond, waitMs, deadlineMs, solanaClust
     catch { return json(res, 400, { error:'A valid V3 mint is required.' }); }
     const userId = String((await xSession(req))?.user?.id || '');
     if (!/^\d{1,24}$/.test(userId)) return json(res, 401, { error:'Sign in with the selected X account.' });
-    const session = await referralSession(req);
-    const wallet = session?.wallet;
-    if (!wallet || !Number.isFinite(session.expiresAt) || session.expiresAt <= Date.now())
+    const { wallet, expiresAt } = await referralSession(req) || {};
+    if (!wallet || !Number.isFinite(expiresAt) || expiresAt <= Date.now())
       return json(res, 401, { error:'Sign in with your receiving wallet to claim this reward.' });
 
     const input = await claimBody(req);
@@ -38,13 +38,20 @@ export function createXBatchClaimJobs({ respond, waitMs, deadlineMs, solanaClust
     if (!await receivingWalletCurrent(req, res, wallet)) return true;
     const key = JSON.stringify([mint, userId, wallet, String(env.FUNDED_V3_FEE_ROUTER_PROGRAM_ID || ''),
       String(env.FUNDED_V3_PROGRAM_DATA_SHA256 || ''), approvalId(input)]);
-    if (!observe) return runClaimJob({ key, input, deadlineAt: Math.min(Date.now()+deadlineMs, session.expiresAt), res,
-      start: target => executeBatch(req, target, match) });
+    const authorizeDelivery = async () => {
+      if (await sessionsCurrent(req, { userId, wallet, deadline:expiresAt })) return true;
+      json(res, 401, { error:'Your sign-in changed or expired. Sign in again to check this claim.' });
+      return false;
+    };
+    if (!observe) return runClaimJob({ key, input, deadlineAt: Math.min(Date.now()+deadlineMs, expiresAt), res,
+      authorizeDelivery, start: target => executeBatch(req, target, match) });
 
     const result = await observeClaimJob({ key, trackDelivery:true });
-    if (!await sessionsCurrent(req, { userId, wallet, deadline:session.expiresAt }))
-      return json(res, 401, { error:'Your sign-in changed or expired. Sign in again to check this claim.' });
-    if (result) { result.acknowledgeDelivery();return json(res, result.status, result.data); }
+    if (!await authorizeDelivery()) return true;
+    if (result && result.data?.code !== 'WALLET_APPROVAL_EXPIRED') {
+      result.acknowledgeDelivery();
+      return json(res, result.status, result.data);
+    }
     return json(res, 409, { status:'verification-pending', code:'X_WALLET_CLAIM_PENDING', mint, wallet,
       originalOnly:true, retryable:false, error:'Check this same X claim and its original receipts before approving anything else.' });
   }

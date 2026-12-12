@@ -34,7 +34,7 @@ const RPC_SCOPE=Symbol('X-claim-execute-RPC-scope');
 export function createV3XClaimRoutes({ store, rewardStore, xSession,
   referralSession = async () => null, v3AuthorityKeypair, solanaCluster, solanaRpcUrl,
   respond, env = process.env, fundCreatorReward = null, fundXRewardsBatch = null,
-  connectionFactory = url => new Connection(url, 'finalized'),
+  connectionFactory = (url, options = 'finalized') => new Connection(url, options),
   rewardChainFactory = createAutomaticRewardChain,
   schedulerFactory = createRewardScheduler,
   loadSettlement = loadFinalizedV3Settlement,

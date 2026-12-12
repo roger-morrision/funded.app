@@ -2736,7 +2736,10 @@
         "an original-only X batch response never advances the payout finality step",
         "a delivered X preparation stays observable but a fresh execute checks the current ledger after it completes",
         "an earlier X preparation does not consume a different terminal receipt of the same actor",
-        "a status-delivered X approval stays observable without replaying on a fresh execute"
+        "a status-delivered X approval stays observable without replaying on a fresh execute",
+        "a revoked X execute waiter cannot receive or consume the valid owner receipt",
+        "a retained expired X wallet preparation observes an original-only pending result",
+        "the selected-source dispatcher authenticates exact X status without financial admission"
       ]
     },
     {
@@ -2751,7 +2754,8 @@
       "requiredTests": [
         "X RPC scopes reuse one ordinary facade while keeping abortable proof configurations separate",
         "X RPC scope keeps non-transaction methods on their actual fresh connection receiver",
-        "a finalized payload cache never outlives its abortable funding proof scope"
+        "a finalized payload cache never outlives its abortable funding proof scope",
+        "the default X dispatcher carries funding proof cancellation into the SDK transport"
       ]
     },
     {

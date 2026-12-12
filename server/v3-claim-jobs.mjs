@@ -43,7 +43,7 @@ export function createClaimJobs({ waitMs = 25_000, keepMs = 120_000, maxComplete
       else job.deliveredProgress = value;
     }
   }
-  async function runClaimJob({ key, start, respond, res, progress, progressReady }) {
+  async function runClaimJob({ key, start, respond, res, progress, progressReady, authorizeDelivery }) {
     let job = lookup(key);
     if (!job || job.consumed) {
       const target = { captured:{} };
@@ -73,6 +73,8 @@ export function createClaimJobs({ waitMs = 25_000, keepMs = 120_000, maxComplete
       jobs.set(key, current);
     }
     const outcome = await result(job, { progress, progressReady });
+    // The caller owns the refusal response. A refused waiter cannot consume the shared result.
+    if (authorizeDelivery && !await authorizeDelivery()) return true;
     if (maxCompleted > 0) acknowledgeDelivery(job, outcome);
     else if (outcome.done && jobs.get(key) === job) {
       clearTimeout(job.expiryTimer);

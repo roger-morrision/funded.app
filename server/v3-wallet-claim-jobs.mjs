@@ -10,7 +10,7 @@ export function createWalletClaimJobs({respond,waitMs=25000,maxJobs=32,maxComple
  const progress=target=>target.captured.value?.data?.status==='awaiting-wallet-signature'?target.captured.value:null;
  const json=(res,status,data)=>{if(res?.captured){res.captured.value={status,data};if(data?.status==='awaiting-wallet-signature')res[ACTOR]?.progress.resolve();}else respond(res,status,data);return true;};
  const conflict=res=>json(res,409,{code:'WALLET_CLAIM_CONFLICT',error:'Another wallet approval is already being processed. Recover that original claim.',retryable:true});
- async function runClaimJob({key,input,deadlineAt,start,res}){
+ async function runClaimJob({key,input,deadlineAt,start,res,authorizeDelivery}){
   let actor=actors.get(key);
   if(actor){
    if(Date.now()>=actor.deadlineAt)return json(res,409,{code:'WALLET_APPROVAL_EXPIRED',error:'This claim preparation expired. Check its original payment before preparing again.'});
@@ -25,7 +25,7 @@ export function createWalletClaimJobs({respond,waitMs=25000,maxJobs=32,maxComple
    if(actors.size>=maxJobs)return json(res,503,{error:'Claim verification capacity is busy. Retry shortly.',retryable:true});
    actor={input,deadlineAt,started:false,unsignedStart:!input?.walletSignedTransaction,progress:deferred()};actors.set(key,actor);
   }
-  try{return await run({key,res,respond:json,progress,progressReady:()=>actor.progress.promise,
+  try{return await run({key,res,respond:json,progress,progressReady:()=>actor.progress.promise,authorizeDelivery,
    start:async target=>{
     actor.started=true;actor.target=target;target[ACTOR]=actor;
     try{return await start(target);}finally{delete target[ACTOR];clearTimeout(actor.timer);if(actors.get(key)===actor)actors.delete(key);}

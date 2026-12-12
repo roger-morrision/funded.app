@@ -4,9 +4,12 @@ import { setImmediate as turn } from 'node:timers/promises';
 import { createWalletClaimJobs } from '../server/v3-wallet-claim-jobs.mjs';
 import { createV3XClaimRoutes } from '../server/routes/v3-x-claims.mjs';
 import { createXBatchClaimJobs } from '../server/routes/v3-x-batch-claim-jobs.mjs';
+import { createV3Routes } from '../server/routes/v3-routes.mjs';
+import { createXAuth } from '../server/x-auth.mjs';
 import { publicPostAllowed } from '../server/public-post-policy.mjs';
 import { claimXRewardsBatch } from '../src/features/rewards/claim-x-reward.js';
 import { walletPaying } from '../src/features/shared/wallet-claim.js';
+import { rootControlFixture } from './helpers/qa-root-control-fixture.mjs';
 
 const mint = '11111111111111111111111111111111';
 const wallet = 'So11111111111111111111111111111111111111112';
@@ -24,6 +27,81 @@ const approval = {
 };
 const paid = { status: 'paid', mint, wallet, collections: ['fixture'], amountLamports: '300',
   payment: { signature: 'fixture payment', amount: '300', finalized: true, balanceDeltaVerified: true } };
+
+function authenticatedBatchJobs(t, executeBatch, deadlineMs = 2000) {
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 0 });
+  const sessions = new Map();
+  const auth = createXAuth({
+    authPut: async (_kind, key, value) => sessions.set(key, value),
+    authRead: async (_kind, key) => sessions.get(key),
+    authDelete: async (_kind, key) => sessions.delete(key),
+  });
+  const phaseSession = { wallet, expiresAt: 60000 };
+  const jobs = createXBatchClaimJobs({ waitMs: 10, deadlineMs, solanaCluster: 'devnet',
+    originAllowed: () => true, env: { FUNDED_V3_X_CLAIMS_ENABLED: 'true' },
+    xSession: req => auth.session(req.xToken), referralSession: async () => phaseSession,
+    sessionsCurrent: async (req, binding) => (await auth.session(req.xToken))?.user.id === binding.userId
+      && binding.wallet === phaseSession.wallet && Date.now() < binding.deadline,
+    claimBody: async req => req.input, receivingWalletCurrent: async () => true,
+    respond: (res, status, data) => { res.result = { status, data }; },
+    executeBatch: (req, target) => executeBatch(jobs, req, target),
+  });
+  return {
+    issue: () => auth.issue({ id: '123', username: 'synthetic' }), revoke: auth.revoke,
+    post: async (xToken, path = executePath) => {
+      const res = {};
+      await jobs.handleBatchJob({ method: 'POST', xToken, input: body }, res, new URL(path, 'http://local'));
+      return res.result;
+    },
+  };
+}
+
+test('a revoked X execute waiter cannot receive or consume the valid owner receipt', async t => {
+  const finish = Promise.withResolvers();
+  let starts = 0;
+  const f = authenticatedBatchJobs(t, async (jobs, _req, target) => {
+    starts++;
+    await finish.promise;
+    jobs.json(target, 200, paid);
+  });
+  const owner = await f.issue(), waiter = await f.issue();
+  assert.notEqual(owner, waiter);
+  const start = f.post(owner);
+  await turn();
+  t.mock.timers.tick(10);
+  assert.equal((await start).data.status, 'verifying');
+  const joining = f.post(waiter);
+  await turn();
+  assert.equal(starts, 1);
+  await f.revoke(waiter);
+  finish.resolve();
+  assert.equal((await joining).status, 401);
+  assert.deepEqual(await f.post(owner), { status: 200, data: paid });
+  assert.equal(starts, 1, 'The next authorized execute must recover the retained receipt');
+});
+
+test('a retained expired X wallet preparation observes an original-only pending result', async t => {
+  let starts = 0, resumes = 0;
+  const f = authenticatedBatchJobs(t, async (jobs, _req, target) => {
+    starts++;
+    jobs.json(target, 202, approval);
+    if (await jobs.awaitWalletInput(target)) resumes++;
+  }, 30);
+  const owner = await f.issue();
+  assert.deepEqual(await f.post(owner), { status: 202, data: approval });
+  t.mock.timers.tick(30);
+  await turn();
+  const expired = await f.post(owner, statusPath);
+  assert.equal(expired.status, 409);
+  assert.equal(expired.data.code, 'X_WALLET_CLAIM_PENDING');
+  assert.equal(expired.data.status, 'verification-pending');
+  assert.equal(expired.data.originalOnly, true);
+  assert.equal(expired.data.retryable, false);
+  assert.equal(expired.data.mint, mint);
+  assert.equal(expired.data.wallet, wallet);
+  assert.equal(starts, 1);
+  assert.equal(resumes, 0);
+});
 
 test('a signed X batch 202 observes its exact job while the unsigned preparation is still published', async t => {
   t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 0 });
@@ -312,4 +390,47 @@ test('an original-only X batch response never advances the payout finality step'
     } }),
   }), error => error.originalOnly === true);
   assert.deepEqual(steps, ['wallet', 'server']);
+});
+
+test('the selected-source dispatcher authenticates exact X status without financial admission', async t => {
+  const root = rootControlFixture(t, { missing: true });
+  const selectedMint = root.manifest.descriptor.mint;
+  const tokenPath = `/api/tokens/${selectedMint}/v3-x-claim-batch`;
+  let xReads = 0, walletReads = 0;
+  const work = [];
+  const unexpected = name => () => { work.push(name); throw Error(`Unexpected ${name}`); };
+  const route = createV3Routes({
+    env: { ...root.env, FUNDED_V3_X_CLAIMS_ENABLED: 'true' }, solanaCluster: 'devnet',
+    store: { read: unexpected('claim read'), update: unexpected('claim write') },
+    rewardStore: { read: unexpected('reward read'), transaction: unexpected('reward write') },
+    connectionFactory: unexpected('RPC'), v3AuthorityKeypair: unexpected('signer'),
+    submitTransaction: unexpected('send'), originAllowed: () => true,
+    xSession: async req => { xReads++; return req.authenticated ? { user: { id: '123' } } : null; },
+    referralSession: async () => { walletReads++; return { wallet, expiresAt: Date.now() + 60000 }; },
+    body: async req => req.input,
+    respond: (res, status, data) => { res.result = { status, data }; },
+  });
+  const post = async (suffix, authenticated) => {
+    const res = {};
+    assert.equal(await route({ method: 'POST', input: body, authenticated }, res,
+      new URL(`${tokenPath}/${suffix}`, 'http://local')), true);
+    return res.result;
+  };
+  const before = root.io();
+  const anonymous = await post('status', false);
+  const missing = await post('status', true);
+  assert.equal(anonymous.status, 401);
+  assert.equal(missing.status, 409);
+  assert.equal(missing.data.code, 'X_WALLET_CLAIM_PENDING');
+  assert.equal(missing.data.originalOnly, true);
+  assert.equal(xReads, 3, 'Status performs its initial and final X authorization');
+  assert.equal(walletReads, 2, 'Status performs its initial and final wallet authorization');
+  assert.equal(root.io(), before, 'Status never consults financial admission control');
+  for (const suffix of ['execute', 'status/extra']) {
+    const guarded = await post(suffix, true);
+    assert.equal(guarded.status, 409);
+    assert.equal(guarded.data.status, 'qa-source-isolation');
+  }
+  assert(root.io() > before, 'The selected-source guard remains active on other POSTs');
+  assert.deepEqual(work, []);
 });
