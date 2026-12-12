@@ -1,0 +1,13 @@
+# X rewards to the connected wallet
+
+The authenticated X owner may claim unclaimed rewards to whichever wallet is currently connected and has proved ownership through the existing wallet sign-in. The receiving wallet need not be the profile's primary wallet or the wallet that funded an earlier, fully finalized reward-vault transfer.
+
+The client captures the receiving wallet when the claim starts and sends that expectation on every request, poll and approval relay. The server compares it with its independently authenticated wallet session before any claim job or preparation. The expectation is an additional consistency check, never authorization by itself. Older clients without the expectation retain the existing signed-session behavior.
+
+Changing wallets while a claim is preparing or prompting aborts that captured operation. Check the captured wallet immediately before each wallet approval and after each individual signature. A newly connected wallet must start its own operation; a prepared transaction must never be silently redirected.
+
+Fully finalized, successful funding by another wallet may support a payout that is still unbound. Validate retained funding originals and native proofs against their original context, preserving source membership, hashes and amounts. Only the current recipient's verified fees count toward that wallet's costs. Foreign incomplete, failed, unsigned, wallet-only, signing or uncertain originals remain blocked. Paid rewards remain globally consumed, regardless of wallet.
+
+Existing claim approvals, direct schedules and Merkle commitments remain immutable. Moving an existing unpaid claim with a saved approval is a separate policy decision awaiting the user's answer; this change must not reset that state or reuse its signature for another receiver.
+
+Devnet alone may be deployed. Mainnet runtime, data, configuration and funds remain untouched. Owner wallet approvals and payouts require the owner; local fixtures cannot establish live payout acceptance.

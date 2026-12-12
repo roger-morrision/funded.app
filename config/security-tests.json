@@ -2141,7 +2141,10 @@
       "path": "tests/x-wallet-claim-source.test.mjs",
       "requiredTests": [
         "X immutable source hash excludes display progress but rejects changed principal wallet allocation or original source",
-        "shared funding signatures are charged once and absent historical fee data remains explicitly unknown"
+        "shared funding signatures are charged once and absent historical fee data remains explicitly unknown",
+        "finalized foreign X funding supports an unbound claim without charging the receiving wallet",
+        "foreign X funding remains blocked until every retained original is successfully finalized",
+        "the X claim route quotes a new connected wallet after another wallet finalized vault funding"
       ]
     },
     {
@@ -2171,7 +2174,7 @@
         "outer X fee scope rejects captured user, wallet or source allocation changes and excludes unverifiable or authority-paid history",
         "a historical group changed during awaited readiness blocks the new group before cosigning and retains its wallet original",
         "an unknown original in a different historical group keeps its hold and forbids any new group quote or signature",
-        "another receiving wallet or changed captured X owner cannot inherit historical user-fee originals",
+        "another receiving wallet never inherits historical user fees and a changed X owner still blocks the reader",
         "a shared historical group crossing the selected source boundary stays an explicit partial lower bound without arbitrary fee allocation",
         "a genuinely failed historical native receipt retains its paid fee and blocks new spending with accurate finalized-failed classification"
       ]
@@ -2666,6 +2669,34 @@
         "wrong dead health-probe ambiguous or malformed process trees fail closed",
         "a collector replaced during identity reads cannot inherit the prior process identity",
         "health assessment binds the heartbeat to the detected init worker PID"
+      ]
+    },
+    {
+      "path": "tests/x-connected-wallet-route.test.mjs",
+      "requiredTests": [
+        "single and batch X requests reject a changed or malformed receiving-wallet expectation before state or job work",
+        "X owner can bind a fresh claim to the authenticated connected wallet independently of the creator wallet",
+        "rejected X wallet expectations leave no claim and a matching retry requests only the authenticated wallet approval",
+        "a new connected wallet cannot rebind an existing X claim",
+        "invalid retained funding cannot bind or schedule a claim for a newly connected wallet",
+        "paid X entitlement stays consumed after the connected wallet changes",
+        "audited residual X prepare and verify preserve signed-wallet compatibility without ordinary-source fee lookup"
+      ]
+    },
+    {
+      "path": "tests/x-claim-wallet-session.test.mjs",
+      "requiredTests": [
+        "switching wallets during Solana SDK load stops the original before a wallet prompt or signed relay",
+        "switching wallets during blockhash lookup stops the original before a wallet prompt or signed relay",
+        "switching wallets during failed blockhash lookup stops the original before a wallet prompt or signed relay",
+        "switching wallets during approval callback stops the original before a wallet prompt or signed relay",
+        "switching wallets during async approval callback stops the original before a wallet prompt or signed relay",
+        "switching wallets during group approval callback stops the original before a wallet prompt or signed relay",
+        "switching wallets after the first individual signature stops the second prompt and signed relay",
+        "switching wallets after receiving a signature stops the signed relay",
+        "switching wallets during preparation stops the wrapper from polling the original again",
+        "a single claim uses the alternate connected wallet for preparation, polls and signed relay",
+        "a batch claim uses the alternate connected wallet for preparation, polls and signed relay"
       ]
     }
   ]

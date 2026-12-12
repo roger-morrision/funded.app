@@ -1,8 +1,90 @@
 import assert from 'node:assert/strict';
 import {allocationAuditHash} from './allocation-audit-hash.mjs';
 import {expiryObjectHash} from './reward-expiry-attempt.mjs';
-import {assertXPrefundingContext,requireXPrefundingOriginal} from './x-wallet-prefund-proof.mjs';
+import {assertXPrefundingContext,requireXPrefundingOriginal,X_PREFUND_PHASES} from './x-wallet-prefund-proof.mjs';
 const pick=(value,names)=>Object.fromEntries(names.map(name=>[name,value?.[name]]));
+
+function assertRetainedNativeProof(attempt, {context, phase, signature}) {
+  const proof = attempt.proof;
+  assert(attempt.proofHash === expiryObjectHash(proof) && proof.contextHash === context.hash
+    && proof.phase === phase && proof.signature === signature && proof.finalized === true
+    && proof.balanceDeltaVerified === true && typeof proof.failed === 'boolean'
+    && proof.feePayer === context.wallet && String(proof.feeLamports) === String(attempt.feeLamports),
+  'The retained outer X native fee proof differs.');
+}
+
+function assertFinalizedForeignFunding(state, envelope, userId) {
+  const {context, attempts} = envelope;
+  const {intent} = context;
+  const launch = state.launches[intent.mint];
+  assert(intent.creator === launch.creatorWallet && intent.initialAuthority === launch.pumpFeeRoute.initialAuthority
+    && allocationAuditHash(intent.split) === allocationAuditHash(launch.pumpFeeRoute.protocolSplit || {}),
+  'The foreign X funding launch context differs.');
+
+  assert(envelope.version === 1 && attempts?.funding
+    && Object.keys(attempts).every(phase => X_PREFUND_PHASES.includes(phase)),
+  'The foreign X funding must have a retained funding original.');
+  const fees = X_PREFUND_PHASES.filter(phase => Object.hasOwn(attempts, phase)).map(phase => {
+    const attempt = attempts[phase];
+    assert(attempt?.state === 'verified' && attempt.transactionBase64 && attempt.proof,
+      'The foreign X funding originals must be successfully finalized.');
+    const {signature} = requireXPrefundingOriginal(attempt, {context});
+    assertRetainedNativeProof(attempt, {context, phase, signature});
+    const {proof} = attempt;
+    assert(attempt.signature === signature && attempt.messageHash && proof.failed === false
+      && proof.fundingVerified === (phase === 'funding') && proof.originalOnly === true && proof.error === null
+      && proof.authorityAccountRentLamports === String(attempt.rentLamports),
+    'The foreign X funding originals must be successfully finalized.');
+    return {phase, signature, feePayer: proof.feePayer, feeLamports: String(proof.feeLamports),
+      authorityAccountRentLamports: proof.authorityAccountRentLamports};
+  });
+
+  const funding = attempts.funding;
+  const funded = funding.proof.funded;
+  const fundingFields = ['signature', 'mint', 'programId', 'cluster', 'genesisHash', 'recipient',
+    'category', 'withdrawal', 'balanceDeltaVerified', 'feePayer', 'feeLamports'];
+  assert.deepEqual(pick(funded, [...fundingFields, 'amount']), {
+    signature: funding.signature, mint: intent.mint, programId: context.programId, cluster: context.cluster,
+    genesisHash: context.genesisHash, recipient: intent.recipient, category: 0, withdrawal: intent.withdrawal,
+    balanceDeltaVerified: true, feePayer: context.wallet, feeLamports: funding.feeLamports,
+    amount: intent.amountLamports,
+  }, 'The foreign X funding native proof differs from its original.');
+
+  const envelopeHash = allocationAuditHash(envelope);
+  const feeHash = allocationAuditHash(fees);
+  const batch = intent.sources.length > 1 ? {
+    withdrawalId: intent.fundingId, totalAmount: intent.amountLamports,
+    sources: intent.sources.map(({source, amount}) => ({source, amount})),
+  } : undefined;
+  // The transfer funded every original member, even when only a subset is being claimed.
+  for (const member of intent.sources) {
+    const {source} = member;
+    const collection = state.collections?.[source];
+    const settlement = state.v3Settlements?.[source];
+    const allocation = settlement?.allocationPlan;
+    const row = state.v3CreatorRewardFunding?.[source];
+    assert(collection?.mint === intent.mint && collection.signature === source && collection.status === 'collected'
+      && collection.onchainVerified === true && collection.cluster === context.cluster
+      && collection.scope === 'per-mint-v3' && collection.attribution === 'mint-verified'
+      && collection.programId === context.programId
+      && settlement?.mint === intent.mint && settlement.status === 'finalized'
+      && settlement.collectionSignature === source && settlement.settlementSignature === member.settlementSignature
+      && allocationAuditHash(allocation) === member.allocationHash
+      && String(allocation?.creatorDirected?.xUserId) === String(userId)
+      && String(allocation?.creatorDirected?.xLamports) === member.amount,
+    'The foreign X funding source original changed.');
+    assert(row?.status === 'finalized' && row.collectionSignature === source && row.amount === member.amount
+      && row.signedTransaction === funding.transactionBase64 && row.receiptAddress === intent.withdrawal
+      && allocationAuditHash(row.xWalletPreFunding) === envelopeHash
+      && row.xWalletFeeProofsHash === feeHash && allocationAuditHash(row.xWalletFeeProofs) === feeHash,
+    'The foreign X funding member or retained fees differ.');
+    assert.deepEqual(row.batch, batch, 'The foreign X funding batch differs.');
+    assert.equal(row.batchTotalAmount, batch?.totalAmount, 'The foreign X funding batch amount differs.');
+    assert.deepEqual(pick(row, fundingFields), pick(funded, fundingFields),
+      'The foreign X funding member differs from its native proof.');
+  }
+}
+
 // Internal read-only closure. Neither HTTP JSON nor an environment flag can
 // replace the captured outer claim, or turn unverified history into spent fees.
 export async function createXClaimOuterFeeReader({store,mint,userId,wallet,sources,programId,authority,approvedHash}){
@@ -22,8 +104,16 @@ export async function createXClaimOuterFeeReader({store,mint,userId,wallet,sourc
    const envelope=row.xWalletPreFunding;
    if(!envelope){complete=false;continue;} // Legacy/unknown fee assertions are not native-original evidence.
    const context=assertXPrefundingContext(envelope.context),i=context.intent;
-   assert(context.wallet===wallet&&context.authority===authority&&context.programId===programId&&context.programDataSha256===approvedHash&&i.mint===mint,'The outer X fee original belongs to another identity.');
-   assert(i.sources.some(s=>s.source===source),'The X fee original does not contain its selected source.');const contained=i.sources.every(s=>set.has(s.source));if(!contained)complete=false;
+   assert(context.authority===authority&&context.programId===programId&&context.programDataSha256===approvedHash&&i.mint===mint,'The outer X fee original belongs to another identity.');
+   assert(i.sources.some(s=>s.source===source),'The X fee original does not contain its selected source.');
+   if (context.wallet !== wallet) {
+    if (!contexts.has(context.hash)) {
+     assertFinalizedForeignFunding(state, envelope, userId);
+     contexts.add(context.hash);
+    }
+    continue;
+   }
+   const contained=i.sources.every(s=>set.has(s.source));if(!contained)complete=false;
    for(const member of i.sources){if(!set.has(member.source))continue;const s=state.v3Settlements?.[member.source];assert(s?.settlementSignature===member.settlementSignature&&allocationAuditHash(s.allocationPlan)===member.allocationHash&&String(s.allocationPlan.creatorDirected.xLamports)===member.amount,'The outer X fee source original changed.');
     const sibling=state.v3CreatorRewardFunding?.[member.source]?.xWalletPreFunding;assert(sibling&&allocationAuditHash(sibling)===allocationAuditHash(envelope),'A shared X fee original has inconsistent member records.');}
    if(row.xWalletFeeProofs!==undefined){assert(allocationAuditHash(row.xWalletFeeProofs)===row.xWalletFeeProofsHash,'The stored X fee tuple hash changed.');
@@ -33,7 +123,7 @@ export async function createXClaimOuterFeeReader({store,mint,userId,wallet,sourc
     if(!a.transactionBase64){if(a.signingToken){complete=false;pending.set(a.signature||'context:'+context.hash,context.hash);}continue;}
     const original=requireXPrefundingOriginal(a,{context}),p=a.proof;
     if(!p||!['verified','finalized-failed'].includes(a.state)){complete=false;pending.set(original.signature,context.hash);continue;}
-    assert(a.proofHash===expiryObjectHash(p)&&p.contextHash===context.hash&&p.phase===phase&&p.signature===original.signature&&p.finalized===true&&p.balanceDeltaVerified===true&&typeof p.failed==='boolean'&&p.feePayer===wallet&&String(p.feeLamports)===String(a.feeLamports),'The retained outer X native fee proof differs.');if(contained)add(p);if(p.failed)failedOriginals.push({signature:p.signature,contextHash:context.hash,status:'finalized-failed'});
+    assertRetainedNativeProof(a,{context,phase,signature:original.signature});if(contained)add(p);if(p.failed)failedOriginals.push({signature:p.signature,contextHash:context.hash,status:'finalized-failed'});
    }
   }
   const proofs=[...fees.values()].sort((a,b)=>a.signature.localeCompare(b.signature));

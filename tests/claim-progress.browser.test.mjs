@@ -121,7 +121,8 @@ test('the X controller reports a browser timeout as pending without claiming fai
   await expect(page.locator('.claim-step').nth(1)).toHaveClass('claim-step pending');
   await expect(page.locator('#sol-claim-submit')).toBeEnabled();
   const requests=await page.evaluate(()=>window.requests);
-  assert(requests.length>0);assert(requests.every(item=>item.path==='/api/tokens/M/v3-x-claim-batch/execute'&&Object.keys(item.body).length===0));
+  assert(requests.length>0);
+  for(const request of requests)assert.deepEqual(request,{path:'/api/tokens/M/v3-x-claim-batch/execute',body:{expectedReceivingWallet:'W'}});
   const completedRequests=requests.length;
   await page.clock.fastForward(60000);
   assert.equal(await page.evaluate(()=>window.requests.length),completedRequests,'The pending outcome must not silently resubmit a claim');
@@ -163,7 +164,7 @@ test('a verified X payout stays paid when refreshing the Rewards list fails',asy
   await expect(page.locator('#sol-claim-status')).toHaveText('X rewards paid and verified. Refresh Rewards to update the list.');
   await expect(page.locator('#sol-claim-submit')).toBeEnabled();
   assert.equal(await page.evaluate(()=>window.refreshes),1);
-  assert.deepEqual(await page.evaluate(()=>window.requests),[{path:'/api/tokens/M/v3-x-claim-batch/execute',body:{}}]);
+  assert.deepEqual(await page.evaluate(()=>window.requests),[{path:'/api/tokens/M/v3-x-claim-batch/execute',body:{expectedReceivingWallet:'W'}}]);
  }finally{await browser.close();}
 });
 
