@@ -114,10 +114,10 @@ export function installLiveData({ server, handle, env = process.env, coldWaitMs 
     sockets.handleUpgrade(request, socket, head, client => {
       const owned = new Map(); // path -> unsubscribe
       let alive = true;
-      const push = (path, snap, { unchanged = false } = {}) => {
+      const push = (path, snap, { unchanged = false, replay = false } = {}) => {
         if (client.readyState !== WebSocket.OPEN || client.bufferedAmount >= 1_000_000) return;
         const maxAgeMs = (hub.intervalOf(path) || 30_000) * 2;
-        if(snap.triggeredAt)apiLatency.observe('eventToPush',Date.now()-snap.triggeredAt);
+        if(!replay&&snap.triggeredAt)apiLatency.observe('eventToPush',Date.now()-snap.triggeredAt);
         client.send(unchanged ? `{"op":"fresh","path":${JSON.stringify(path)},"at":${snap.at},"maxAgeMs":${maxAgeMs},"freshness":${JSON.stringify(snap.freshness||null)}}` : snapMessage(path, snap, maxAgeMs));
       };
       client.on('pong', () => { alive = true; });
@@ -132,7 +132,7 @@ export function installLiveData({ server, handle, env = process.env, coldWaitMs 
           if (!stop) continue;
           owned.set(path, stop);
           const snap = hub.snapshot(path);
-          if (snap) push(path, snap);
+          if (snap) push(path, snap, { replay:true });
         }
         if (message?.op === 'unsub') for (const path of paths) { owned.get(path)?.(); owned.delete(path); }
       });
