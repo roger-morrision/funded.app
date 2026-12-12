@@ -1,0 +1,4045 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-12-12T03:47:56.449Z",
+  "gatewayRevision": "cf81c439e8e1fe17082bdbd98d3d2a192a0c3ab0",
+  "gatewayBuild": {
+    "revision": "cf81c439e8e1fe17082bdbd98d3d2a192a0c3ab0",
+    "image": "sha256:0f2cab3f12f1d1c25ff499292c809334aae3c4d1ce27a9b0a2b959665fc36604",
+    "sourceProof": {
+      "sourceFilesVerified": 20,
+      "moduleImport": true
+    },
+    "buildInputFiles": 22
+  },
+  "tunnelRepair": {
+    "checkedAt": "2026-12-12T03:13:27Z",
+    "reason": "App restart left shared tunnel namespace detached from the active app network",
+    "beforeNamespaces": {
+      "app": "net:[4026532951]",
+      "tunnel": "net:[4026533271]"
+    },
+    "previousTunnelId": "4aa712a0a4df83e99009534626cfbc3c6276e744da97a7086a4732479c611424",
+    "tunnelId": "261615d41b74273caec8c7809257823eb00ac039c46c05db6c3713f8e5725d2c",
+    "imageUnchanged": true,
+    "credentialMountsUnchanged": true,
+    "appNotRestarted": true,
+    "network": "funded_vip_devnet_egress",
+    "independentNamespace": true,
+    "compose": "/opt/richpad/onchain-feed-20261212/devnet/compose.tunnel-independent.json"
+  },
+  "tunnelPersistence": {
+    "checkedAt": "2026-12-12T03:18:23Z",
+    "authoritativeAppConfigUpdated": true,
+    "rollbackConfigUpdated": true,
+    "changedServiceOnly": "tunnel",
+    "liveServicesNotRestarted": true,
+    "initialPreparationProofRetained": true,
+    "files": [
+      {
+        "file": "compose.candidate.json",
+        "beforeSHA256": "42f456427678961aea143a8daa751bd1ef65b4ece4382a70480afe4a43088401",
+        "afterSHA256": "2025cb0bf8cf1200f1a6e748235c65e0d5f64029e0ede63e163705b12a221c9d",
+        "privateBackup": "compose.candidate.json.before-independent-tunnel"
+      },
+      {
+        "file": "compose.rollback.json",
+        "beforeSHA256": "91a9e60eff012e4509c75b20eaf3f63874a02fb3e8ac2c7709dc24fe35553b18",
+        "afterSHA256": "4645b093bbd8f301f2a94214a98ce8323aa8c1c4c96c4b262153a539e988e2ab",
+        "privateBackup": "compose.rollback.json.before-independent-tunnel"
+      }
+    ]
+  },
+  "namespaceRecoveryTest": {
+    "checkedAt": "2026-12-12T03:17:28Z",
+    "scope": "Disposable HTTP containers on an isolated internal Docker network; no live app restart, credentials, data mounts or financial handlers",
+    "before": {
+      "shared": true,
+      "independent": true
+    },
+    "afterAppRestart": {
+      "shared": false,
+      "independent": true
+    },
+    "reproducedSharedNamespaceFailure": true,
+    "verifiedIndependentRecovery": true
+  },
+  "gatewayDeployments": [
+    {
+      "cluster": "devnet",
+      "revision": "cf81c439e8e1fe17082bdbd98d3d2a192a0c3ab0",
+      "oldGatewayId": "f7e969f260d60bf0fb04caa0c16ea4be54ed68c339078c5ff5803ef403ed8748",
+      "oldGatewayImage": "sha256:f7b7bef99f2822092ebba395a767eb8267d9ba704f1d9b49e684047debb29f86",
+      "gatewayId": "f690d54b35cce6a7fb6f09a81a53dcd18e2bbb894f8db65eb6c6c2ed042384af",
+      "gatewayImage": "sha256:0f2cab3f12f1d1c25ff499292c809334aae3c4d1ce27a9b0a2b959665fc36604",
+      "appId": "54c9aa4bc83af3f5316699d4ad2201b1b08ac86d05b6a45500c66213a11f23f1",
+      "appStartedAt": "2026-12-12T03:08:36.296972505Z",
+      "appNotRestarted": true,
+      "retainedServicesVerified": 8,
+      "runtimeEnvironmentUnchanged": true,
+      "credentialMountsUnchanged": true,
+      "gatewayHealthy": true,
+      "authoritativeConfigSHA256": "1e12d97d4975e9b6f705e887c986acb1819123a4e48cf9b96c1ab49ef365ed05",
+      "verifiedAt": "2026-12-12T03:29:39Z"
+    },
+    {
+      "cluster": "mainnet-beta",
+      "revision": "cf81c439e8e1fe17082bdbd98d3d2a192a0c3ab0",
+      "oldGatewayId": "8d1f7c1dfea4878660d6e22e76fc7c6110162fe7c36781b1360d3617e44a9c80",
+      "oldGatewayImage": "sha256:f7b7bef99f2822092ebba395a767eb8267d9ba704f1d9b49e684047debb29f86",
+      "gatewayId": "f8551e970c34fe26b3f2b9ce5d55e891a2925476b22a3882cd0ca4e61aefe04f",
+      "gatewayImage": "sha256:0f2cab3f12f1d1c25ff499292c809334aae3c4d1ce27a9b0a2b959665fc36604",
+      "appId": "751a0afbc10f4d3aa4cb0f473daf6bfefc43247b71883efb210945c8da568e21",
+      "appStartedAt": "2026-12-12T03:13:40.542431956Z",
+      "appNotRestarted": true,
+      "retainedServicesVerified": 4,
+      "runtimeEnvironmentUnchanged": true,
+      "credentialMountsUnchanged": true,
+      "gatewayHealthy": true,
+      "authoritativeConfigSHA256": "4d023346dd27b8182a5aeb8ee6e626c380b009f00efecb692106b20b0ae583b8",
+      "verifiedAt": "2026-12-12T03:29:46Z"
+    }
+  ],
+  "beforeFallbackActiveProbe": {
+    "checkedAt": "2026-12-12T03:20:51Z",
+    "results": [
+      {
+        "cluster": "devnet",
+        "checkedAt": "2026-12-12T03:20:51.674Z",
+        "scope": "Isolated read-only process inside the actual app: real finalized Clock account through deployed ingester, coalescer, hub and local browser WebSocket; public proxy measured separately. Multiple input slots may be intentionally coalesced into one current snapshot.",
+        "durationSeconds": 75,
+        "rawEvents": 298,
+        "uniqueInputSlots": 298,
+        "duplicateSlotNotifications": 0,
+        "deliveredEvents": 149,
+        "coalescedInputSlots": 149,
+        "firstSlot": 532125845,
+        "lastSlot": 532126159,
+        "regressions": 0,
+        "deliveryFromFirstArrival": {
+          "count": 149,
+          "p50Ms": 102,
+          "p95Ms": 284,
+          "maxMs": 313
+        },
+        "deliveryFromLastArrival": {
+          "count": 149,
+          "p50Ms": 102,
+          "p95Ms": 284,
+          "maxMs": 313
+        },
+        "lastRawAgeMs": 156,
+        "lastDeliveryAgeMs": 362,
+        "maxNotificationGapMs": 1628,
+        "recoveries": [
+          {
+            "ms": 1451.4184819999973,
+            "slot": 532125954,
+            "at": 27248.402066,
+            "deliveredAfterRecovery": 51
+          },
+          {
+            "ms": 1349.390142999997,
+            "slot": 532126058,
+            "at": 52172.378826,
+            "deliveredAfterRecovery": 48
+          }
+        ],
+        "feed": {
+          "cluster": "devnet",
+          "mode": "websocket",
+          "subscriptions": 1,
+          "notifications": 298,
+          "lastNotificationAt": 1797045651517,
+          "lastReconciledAt": 1797045646811,
+          "reconcileFailures": 0,
+          "sourceSlot": 532126159,
+          "droppedAccounts": 0,
+          "reconciling": false
+        },
+        "apiLatency": {
+          "background": {
+            "count": 150,
+            "meanMs": 1,
+            "maxMs": 41,
+            "p50Ms": 5,
+            "p95Ms": 5
+          },
+          "eventToPush": {
+            "count": 149,
+            "meanMs": 153,
+            "maxMs": 312,
+            "p50Ms": 250,
+            "p95Ms": 500
+          }
+        },
+        "errors": []
+      },
+      {
+        "cluster": "mainnet-beta",
+        "checkedAt": "2026-12-12T03:20:51.461Z",
+        "scope": "Isolated read-only process inside the actual app: real finalized Clock account through deployed ingester, coalescer, hub and local browser WebSocket; public proxy measured separately. Multiple input slots may be intentionally coalesced into one current snapshot.",
+        "durationSeconds": 75,
+        "rawEvents": 333,
+        "uniqueInputSlots": 333,
+        "duplicateSlotNotifications": 0,
+        "deliveredEvents": 191,
+        "coalescedInputSlots": 142,
+        "firstSlot": 480451528,
+        "lastSlot": 480451875,
+        "regressions": 0,
+        "deliveryFromFirstArrival": {
+          "count": 191,
+          "p50Ms": 127,
+          "p95Ms": 253,
+          "maxMs": 275
+        },
+        "deliveryFromLastArrival": {
+          "count": 191,
+          "p50Ms": 127,
+          "p95Ms": 253,
+          "maxMs": 275
+        },
+        "lastRawAgeMs": 39,
+        "lastDeliveryAgeMs": 462,
+        "maxNotificationGapMs": 1879,
+        "recoveries": [
+          {
+            "ms": 1674.9197889999996,
+            "slot": 480451650,
+            "at": 27312.729188,
+            "deliveredAfterRecovery": 62
+          },
+          {
+            "ms": 1731.555597999999,
+            "slot": 480451765,
+            "at": 52352.924145,
+            "deliveredAfterRecovery": 62
+          }
+        ],
+        "feed": {
+          "cluster": "mainnet-beta",
+          "mode": "websocket",
+          "subscriptions": 1,
+          "notifications": 333,
+          "lastNotificationAt": 1797045651422,
+          "lastReconciledAt": 1797045606269,
+          "reconcileFailures": 6,
+          "sourceSlot": 480451875,
+          "droppedAccounts": 0,
+          "reconciling": false
+        },
+        "apiLatency": {
+          "background": {
+            "count": 192,
+            "meanMs": 0,
+            "maxMs": 3,
+            "p50Ms": 5,
+            "p95Ms": 5
+          },
+          "eventToPush": {
+            "count": 191,
+            "meanMs": 141,
+            "maxMs": 274,
+            "p50Ms": 250,
+            "p95Ms": 500
+          }
+        },
+        "errors": []
+      }
+    ]
+  },
+  "explicitRepairFailureDiagnostic": {
+    "cluster": "mainnet-beta",
+    "checkedAt": "2026-12-12T03:22:45.621Z",
+    "scope": "Isolated read-only process inside the actual app: real finalized Clock account through deployed ingester, coalescer, hub and local browser WebSocket; public proxy measured separately. Multiple input slots may be intentionally coalesced into one current snapshot.",
+    "durationSeconds": 30,
+    "rawEvents": 127,
+    "uniqueInputSlots": 127,
+    "duplicateSlotNotifications": 0,
+    "deliveredEvents": 71,
+    "coalescedInputSlots": 56,
+    "firstSlot": 480452263,
+    "lastSlot": 480452402,
+    "regressions": 0,
+    "deliveryFromFirstArrival": {
+      "count": 71,
+      "p50Ms": 113,
+      "p95Ms": 252,
+      "maxMs": 254
+    },
+    "deliveryFromLastArrival": {
+      "count": 71,
+      "p50Ms": 113,
+      "p95Ms": 252,
+      "maxMs": 254
+    },
+    "lastRawAgeMs": 129,
+    "lastDeliveryAgeMs": 129,
+    "maxNotificationGapMs": 1873,
+    "recoveries": [
+      {
+        "ms": 1595.7597729999998,
+        "slot": 480452313,
+        "at": 12279.766062,
+        "deliveredAfterRecovery": 23
+      },
+      {
+        "ms": 1652.9094130000012,
+        "slot": 480452360,
+        "at": 22376.735592,
+        "deliveredAfterRecovery": 23
+      }
+    ],
+    "feed": {
+      "cluster": "mainnet-beta",
+      "mode": "websocket",
+      "subscriptions": 1,
+      "notifications": 127,
+      "lastNotificationAt": 1797045765492,
+      "lastReconciledAt": 1797045764960,
+      "reconcileFailures": 1,
+      "sourceSlot": 480452402,
+      "droppedAccounts": 0,
+      "reconciling": false
+    },
+    "apiLatency": {
+      "background": {
+        "count": 73,
+        "meanMs": 0,
+        "maxMs": 5,
+        "p50Ms": 5,
+        "p95Ms": 5
+      },
+      "eventToPush": {
+        "count": 72,
+        "meanMs": 132,
+        "maxMs": 253,
+        "p50Ms": 250,
+        "p95Ms": 500
+      }
+    },
+    "errors": [
+      {
+        "stage": "http-repair",
+        "minContextSlot": 480452352,
+        "message": "failed to get info for accounts SysvarC1ock11111111111111111111111111111111: Minimum context slot has not been reached"
+      }
+    ],
+    "durationMetadataCorrection": {
+      "originalReportedSeconds": 75,
+      "actualConfiguredSeconds": 30,
+      "reason": "The initial diagnostic used FEED_PROBE_SECONDS=30 but inherited the old constant output label."
+    }
+  },
+  "afterFallbackActiveProbe": {
+    "checkedAt": "2026-12-12T03:46:31Z",
+    "results": [
+      {
+        "cluster": "devnet",
+        "checkedAt": "2026-12-12T03:46:31.872Z",
+        "scope": "Isolated read-only process inside the actual app: real finalized Clock account through deployed ingester, coalescer, hub and local browser WebSocket; public proxy measured separately. Multiple input slots may be intentionally coalesced into one current snapshot.",
+        "durationSeconds": 75,
+        "rawEvents": 297,
+        "uniqueInputSlots": 297,
+        "duplicateSlotNotifications": 0,
+        "deliveredEvents": 148,
+        "coalescedInputSlots": 149,
+        "firstSlot": 532132258,
+        "lastSlot": 532132575,
+        "regressions": 0,
+        "deliveryFromFirstArrival": {
+          "count": 148,
+          "p50Ms": 101,
+          "p95Ms": 300,
+          "maxMs": 319
+        },
+        "deliveryFromLastArrival": {
+          "count": 148,
+          "p50Ms": 101,
+          "p95Ms": 300,
+          "maxMs": 319
+        },
+        "lastRawAgeMs": 7,
+        "lastDeliveryAgeMs": 335,
+        "maxNotificationGapMs": 1578,
+        "recoveries": [
+          {
+            "ms": 1343.971615999999,
+            "slot": 532132366,
+            "at": 27703.724033,
+            "deliveredAfterRecovery": 49
+          },
+          {
+            "ms": 1502.1585449999984,
+            "slot": 532132473,
+            "at": 52954.793829,
+            "deliveredAfterRecovery": 47
+          }
+        ],
+        "feed": {
+          "cluster": "devnet",
+          "mode": "websocket",
+          "subscriptions": 1,
+          "notifications": 297,
+          "lastNotificationAt": 1797047191864,
+          "lastReconciledAt": 1797047187475,
+          "reconcileFailures": 0,
+          "sourceSlot": 532132575,
+          "droppedAccounts": 0,
+          "reconciling": false
+        },
+        "apiLatency": {
+          "background": {
+            "count": 149,
+            "meanMs": 1,
+            "maxMs": 35,
+            "p50Ms": 5,
+            "p95Ms": 5
+          },
+          "eventToPush": {
+            "count": 148,
+            "meanMs": 152,
+            "maxMs": 319,
+            "p50Ms": 100,
+            "p95Ms": 500
+          }
+        },
+        "errors": []
+      },
+      {
+        "cluster": "mainnet-beta",
+        "checkedAt": "2026-12-12T03:46:31.191Z",
+        "scope": "Isolated read-only process inside the actual app: real finalized Clock account through deployed ingester, coalescer, hub and local browser WebSocket; public proxy measured separately. Multiple input slots may be intentionally coalesced into one current snapshot.",
+        "durationSeconds": 75,
+        "rawEvents": 332,
+        "uniqueInputSlots": 332,
+        "duplicateSlotNotifications": 0,
+        "deliveredEvents": 192,
+        "coalescedInputSlots": 140,
+        "firstSlot": 480458726,
+        "lastSlot": 480459074,
+        "regressions": 0,
+        "deliveryFromFirstArrival": {
+          "count": 192,
+          "p50Ms": 120,
+          "p95Ms": 253,
+          "maxMs": 254
+        },
+        "deliveryFromLastArrival": {
+          "count": 192,
+          "p50Ms": 120,
+          "p95Ms": 253,
+          "maxMs": 254
+        },
+        "lastRawAgeMs": 13,
+        "lastDeliveryAgeMs": 389,
+        "maxNotificationGapMs": 1656,
+        "recoveries": [
+          {
+            "ms": 1537.8306880000018,
+            "slot": 480458847,
+            "at": 27175.604821,
+            "deliveredAfterRecovery": 65
+          },
+          {
+            "ms": 1655.5836460000064,
+            "slot": 480458965,
+            "at": 52325.209175,
+            "deliveredAfterRecovery": 63
+          }
+        ],
+        "feed": {
+          "cluster": "mainnet-beta",
+          "mode": "websocket",
+          "subscriptions": 1,
+          "notifications": 332,
+          "lastNotificationAt": 1797047191178,
+          "lastReconciledAt": 1797047185504,
+          "reconcileFailures": 0,
+          "sourceSlot": 480459074,
+          "droppedAccounts": 0,
+          "reconciling": false
+        },
+        "apiLatency": {
+          "background": {
+            "count": 195,
+            "meanMs": 0,
+            "maxMs": 2,
+            "p50Ms": 5,
+            "p95Ms": 5
+          },
+          "eventToPush": {
+            "count": 194,
+            "meanMs": 138,
+            "maxMs": 254,
+            "p50Ms": 250,
+            "p95Ms": 500
+          }
+        },
+        "errors": []
+      }
+    ]
+  },
+  "publicStableFiveMinuteWindow": [
+    {
+      "cluster": "devnet",
+      "origin": "https://funded.vip",
+      "startedAt": "2026-12-12T03:18:08.188Z",
+      "finishedAt": "2026-12-12T03:23:13.013Z",
+      "revisionDigest": "41999727646d693063af892ddd36d9cc628cb40fa8dadcf7ff34a583386a6e2b",
+      "summary": {
+        "durationSeconds": 300,
+        "httpStatus": {
+          "count": 51,
+          "p50Ms": 483,
+          "p95Ms": 1085,
+          "maxMs": 1561
+        },
+        "httpOnchain": {
+          "count": 51,
+          "p50Ms": 480,
+          "p95Ms": 1073,
+          "maxMs": 1390
+        },
+        "socketPing": {
+          "count": 47,
+          "p50Ms": 296,
+          "p95Ms": 567,
+          "maxMs": 664
+        },
+        "socketFirstSnapshot": {
+          "count": 5,
+          "p50Ms": 1244,
+          "p95Ms": 1539,
+          "maxMs": 1539
+        },
+        "connections": 5,
+        "frames": 47,
+        "unexpectedCloses": 0,
+        "errors": 0,
+        "regressions": 0,
+        "notificationsStart": 0,
+        "notificationsEnd": 0,
+        "maxRepairAgeMs": 33986
+      },
+      "connections": [
+        {
+          "at": "2026-12-12T03:18:09.053Z",
+          "openMs": 957.8763,
+          "firstSnapshotMs": 1243.5857,
+          "firstSnapshotAfterOpenMs": 285.7080000000001
+        },
+        {
+          "at": "2026-12-12T03:19:13.388Z",
+          "openMs": 856.1026000000056,
+          "firstSnapshotMs": 1323.8345999999947,
+          "firstSnapshotAfterOpenMs": 467.7302999999956
+        },
+        {
+          "at": "2026-12-12T03:20:16.386Z",
+          "openMs": 1163.8064000000013,
+          "firstSnapshotMs": 1538.7820999999967,
+          "firstSnapshotAfterOpenMs": 374.9750000000058
+        },
+        {
+          "at": "2026-12-12T03:21:14.866Z",
+          "openMs": 875.9494999999879,
+          "firstSnapshotMs": 1155.8746999999858,
+          "firstSnapshotAfterOpenMs": 279.9219999999914
+        },
+        {
+          "at": "2026-12-12T03:22:14.133Z",
+          "openMs": 853.8500000000058,
+          "firstSnapshotMs": 1139.8594000000157,
+          "firstSnapshotAfterOpenMs": 286.00520000001416
+        }
+      ],
+      "boot": {
+        "ms": 2536.1492,
+        "readyTopics": 19
+      },
+      "errors": [],
+      "unexpectedCloses": [],
+      "firstAccountFeed": {
+        "cluster": "devnet",
+        "mode": "websocket",
+        "subscriptions": 450,
+        "notifications": 0,
+        "lastNotificationAt": null,
+        "lastReconciledAt": 1797045466219,
+        "reconcileFailures": 2,
+        "sourceSlot": 532125383,
+        "droppedAccounts": 0,
+        "reconciling": true,
+        "enabled": true,
+        "cache": {
+          "cluster": "devnet",
+          "genesis": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+          "entries": 450,
+          "bytes": 57521,
+          "hits": 17,
+          "misses": 0,
+          "rejected": 0
+        }
+      },
+      "lastAccountFeed": {
+        "cluster": "devnet",
+        "mode": "websocket",
+        "subscriptions": 450,
+        "notifications": 0,
+        "lastNotificationAt": null,
+        "lastReconciledAt": 1797045766969,
+        "reconcileFailures": 2,
+        "sourceSlot": 532126639,
+        "droppedAccounts": 0,
+        "reconciling": false,
+        "enabled": true,
+        "cache": {
+          "cluster": "devnet",
+          "genesis": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+          "entries": 450,
+          "bytes": 57521,
+          "hits": 35,
+          "misses": 0,
+          "rejected": 0
+        }
+      },
+      "httpSamples": [
+        {
+          "at": "2026-12-12T03:18:14.222Z",
+          "statusMs": 543.0968999999996,
+          "onchainMs": 1389.8100000000004,
+          "sourceSlot": 532125371,
+          "repairAgeMs": 28003,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:18:20.205Z",
+          "statusMs": 334.03770000000077,
+          "onchainMs": 968.2139999999999,
+          "sourceSlot": 532125371,
+          "repairAgeMs": 33986,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:18:26.010Z",
+          "statusMs": 792.2679000000026,
+          "onchainMs": 314.04079999999885,
+          "sourceSlot": 532125511,
+          "repairAgeMs": 864,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:18:31.898Z",
+          "statusMs": 879.7888999999996,
+          "onchainMs": 450.72130000000107,
+          "sourceSlot": 532125511,
+          "repairAgeMs": 6752,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:18:37.310Z",
+          "statusMs": 409.67459999999846,
+          "onchainMs": 407.29219999999987,
+          "sourceSlot": 532125511,
+          "repairAgeMs": 12164,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:18:43.328Z",
+          "statusMs": 1003.5893999999971,
+          "onchainMs": 1009.4711000000025,
+          "sourceSlot": 532125511,
+          "repairAgeMs": 18182,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:18:49.129Z",
+          "statusMs": 792.5891999999949,
+          "onchainMs": 765.3357000000033,
+          "sourceSlot": 532125511,
+          "repairAgeMs": 23983,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:18:55.226Z",
+          "statusMs": 1084.5079999999944,
+          "onchainMs": 417.928899999999,
+          "sourceSlot": 532125631,
+          "repairAgeMs": 2639,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:19:01.060Z",
+          "statusMs": 823.2861000000048,
+          "onchainMs": 822.3202999999994,
+          "sourceSlot": 532125631,
+          "repairAgeMs": 8473,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:19:07.009Z",
+          "statusMs": 937.6752000000051,
+          "onchainMs": 936.3208000000013,
+          "sourceSlot": 532125631,
+          "repairAgeMs": 14422,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:19:13.386Z",
+          "statusMs": 1382.8638999999966,
+          "onchainMs": 1382.180800000002,
+          "sourceSlot": 532125631,
+          "repairAgeMs": 20799,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:19:20.143Z",
+          "statusMs": 419.0795000000071,
+          "onchainMs": 409.78529999998864,
+          "sourceSlot": 532125631,
+          "repairAgeMs": 27556,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:19:25.556Z",
+          "statusMs": 394.6710000000021,
+          "onchainMs": 402.0100999999995,
+          "sourceSlot": 532125631,
+          "repairAgeMs": 4120,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:19:31.599Z",
+          "statusMs": 386.11510000001,
+          "onchainMs": 1027.6508999999933,
+          "sourceSlot": 532125749,
+          "repairAgeMs": 10163,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:19:37.629Z",
+          "statusMs": 403.40959999999905,
+          "onchainMs": 1027.1785999999993,
+          "sourceSlot": 532125749,
+          "repairAgeMs": 16193,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:19:43.143Z",
+          "statusMs": 496.62880000000587,
+          "onchainMs": 384.09249999999884,
+          "sourceSlot": 532125749,
+          "repairAgeMs": 21707,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:19:48.547Z",
+          "statusMs": 396.4470000000001,
+          "onchainMs": 395.54370000000927,
+          "sourceSlot": 532125749,
+          "repairAgeMs": 27111,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:19:53.975Z",
+          "statusMs": 383.3396999999968,
+          "onchainMs": 422.61789999999746,
+          "sourceSlot": 532125749,
+          "repairAgeMs": 3428,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:19:59.941Z",
+          "statusMs": 465.3058000000019,
+          "onchainMs": 953.5854000000108,
+          "sourceSlot": 532125879,
+          "repairAgeMs": 9394,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:20:05.415Z",
+          "statusMs": 466.9666000000143,
+          "onchainMs": 453.8953000000038,
+          "sourceSlot": 532125879,
+          "repairAgeMs": 14868,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:20:10.960Z",
+          "statusMs": 483.1506999999983,
+          "onchainMs": 529.2170000000042,
+          "sourceSlot": 532125879,
+          "repairAgeMs": 891,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:20:16.385Z",
+          "statusMs": 405.61389999999665,
+          "onchainMs": 409.49890000000596,
+          "sourceSlot": 532126001,
+          "repairAgeMs": 503,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:20:23.754Z",
+          "statusMs": 405.0993000000017,
+          "onchainMs": 818.9243000000133,
+          "sourceSlot": 532126001,
+          "repairAgeMs": 7872,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:20:29.832Z",
+          "statusMs": 449.1888999999792,
+          "onchainMs": 1073.3392999999924,
+          "sourceSlot": 532126001,
+          "repairAgeMs": 13950,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:20:35.492Z",
+          "statusMs": 633.5619000000006,
+          "onchainMs": 644.1751999999979,
+          "sourceSlot": 532126001,
+          "repairAgeMs": 19610,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:20:40.936Z",
+          "statusMs": 421.3249000000069,
+          "onchainMs": 437.73969999997644,
+          "sourceSlot": 532126001,
+          "repairAgeMs": 25054,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:20:46.342Z",
+          "statusMs": 401.800499999983,
+          "onchainMs": 392.1615999999922,
+          "sourceSlot": 532126001,
+          "repairAgeMs": 30460,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:20:51.832Z",
+          "statusMs": 479.92949999999837,
+          "onchainMs": 399.4645999999775,
+          "sourceSlot": 532126128,
+          "repairAgeMs": 2872,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:20:57.711Z",
+          "statusMs": 378.59269999997923,
+          "onchainMs": 871.5731000000087,
+          "sourceSlot": 532126128,
+          "repairAgeMs": 8751,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:21:03.602Z",
+          "statusMs": 883.7894000000088,
+          "onchainMs": 463.5451999999932,
+          "sourceSlot": 532126128,
+          "repairAgeMs": 14642,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:21:09.039Z",
+          "statusMs": 434.6566000000166,
+          "onchainMs": 414.70590000000084,
+          "sourceSlot": 532126128,
+          "repairAgeMs": 20079,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:21:14.863Z",
+          "statusMs": 401.5892000000167,
+          "onchainMs": 811.9030999999959,
+          "sourceSlot": 532126128,
+          "repairAgeMs": 25903,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:21:21.818Z",
+          "statusMs": 788.7664999999979,
+          "onchainMs": 525.6167999999889,
+          "sourceSlot": 532126128,
+          "repairAgeMs": 1453,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:21:27.653Z",
+          "statusMs": 820.7941999999748,
+          "onchainMs": 405.0384999999951,
+          "sourceSlot": 532126257,
+          "repairAgeMs": 7288,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:21:33.080Z",
+          "statusMs": 403.5532999999996,
+          "onchainMs": 412.33500000002095,
+          "sourceSlot": 532126257,
+          "repairAgeMs": 12715,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:21:38.915Z",
+          "statusMs": 826.4691999999923,
+          "onchainMs": 831.4469000000099,
+          "sourceSlot": 532126257,
+          "repairAgeMs": 18550,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:21:44.995Z",
+          "statusMs": 1066.1555999999982,
+          "onchainMs": 454.0483999999997,
+          "sourceSlot": 532126257,
+          "repairAgeMs": 24630,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:21:51.560Z",
+          "statusMs": 1560.5195999999996,
+          "onchainMs": 991.8672999999835,
+          "sourceSlot": 532126257,
+          "repairAgeMs": 3322,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:21:57.450Z",
+          "statusMs": 876.5728999999992,
+          "onchainMs": 882.55799999999,
+          "sourceSlot": 532126257,
+          "repairAgeMs": 9212,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:22:02.905Z",
+          "statusMs": 446.07380000001285,
+          "onchainMs": 446.78939999997965,
+          "sourceSlot": 532126377,
+          "repairAgeMs": 14667,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:22:08.724Z",
+          "statusMs": 814.8837999999814,
+          "onchainMs": 480.1576000000059,
+          "sourceSlot": 532126377,
+          "repairAgeMs": 20486,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:22:14.130Z",
+          "statusMs": 396.25500000000466,
+          "onchainMs": 391.644100000005,
+          "sourceSlot": 532126377,
+          "repairAgeMs": 25892,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:22:21.317Z",
+          "statusMs": 1033.3987999999954,
+          "onchainMs": 1033.4918999999936,
+          "sourceSlot": 532126505,
+          "repairAgeMs": 33079,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:22:26.731Z",
+          "statusMs": 389.6895000000077,
+          "onchainMs": 398.37369999999646,
+          "sourceSlot": 532126505,
+          "repairAgeMs": 1428,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:22:32.560Z",
+          "statusMs": 395.54369999998016,
+          "onchainMs": 815.2392000000109,
+          "sourceSlot": 532126505,
+          "repairAgeMs": 7257,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:22:38.501Z",
+          "statusMs": 833.75900000002,
+          "onchainMs": 933.9449000000022,
+          "sourceSlot": 532126505,
+          "repairAgeMs": 13198,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:22:44.470Z",
+          "statusMs": 953.8659000000334,
+          "onchainMs": 476.4732999999542,
+          "sourceSlot": 532126505,
+          "repairAgeMs": 19167,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:22:50.299Z",
+          "statusMs": 819.1743000000133,
+          "onchainMs": 412.87409999995725,
+          "sourceSlot": 532126624,
+          "repairAgeMs": 3330,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:22:56.227Z",
+          "statusMs": 918.6440999999759,
+          "onchainMs": 393.44650000002,
+          "sourceSlot": 532126624,
+          "repairAgeMs": 9258,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:23:02.093Z",
+          "statusMs": 460.344299999997,
+          "onchainMs": 856.2635000000009,
+          "sourceSlot": 532126624,
+          "repairAgeMs": 15124,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:23:08.001Z",
+          "statusMs": 898.1861000000499,
+          "onchainMs": 832.1861999999965,
+          "sourceSlot": 532126624,
+          "repairAgeMs": 21032,
+          "reconcileFailures": 2
+        }
+      ]
+    },
+    {
+      "cluster": "mainnet-beta",
+      "origin": "https://richpad.fun",
+      "startedAt": "2026-12-12T03:18:08.220Z",
+      "finishedAt": "2026-12-12T03:23:18.247Z",
+      "revisionDigest": "7adc1981a04046a572339f04e47b67b2a3ff99e1450b18770642fc259ff9bc2e",
+      "summary": {
+        "durationSeconds": 306,
+        "httpStatus": {
+          "count": 56,
+          "p50Ms": 350,
+          "p95Ms": 527,
+          "maxMs": 586
+        },
+        "httpOnchain": {
+          "count": 56,
+          "p50Ms": 354,
+          "p95Ms": 389,
+          "maxMs": 429
+        },
+        "socketPing": {
+          "count": 51,
+          "p50Ms": 230,
+          "p95Ms": 243,
+          "maxMs": 250
+        },
+        "socketFirstSnapshot": {
+          "count": 6,
+          "p50Ms": 961,
+          "p95Ms": 1002,
+          "maxMs": 1002
+        },
+        "connections": 6,
+        "frames": 65,
+        "unexpectedCloses": 0,
+        "errors": 0,
+        "regressions": 0,
+        "notificationsStart": 3,
+        "notificationsEnd": 8,
+        "maxRepairAgeMs": 28479
+      },
+      "connections": [
+        {
+          "at": "2026-12-12T03:18:08.978Z",
+          "openMs": 729.9993000000001,
+          "firstSnapshotMs": 960.6157999999999,
+          "firstSnapshotAfterOpenMs": 230.61149999999998
+        },
+        {
+          "at": "2026-12-12T03:19:12.432Z",
+          "openMs": 762.4967000000033,
+          "firstSnapshotMs": 1001.8761000000013,
+          "firstSnapshotAfterOpenMs": 239.37800000000425
+        },
+        {
+          "at": "2026-12-12T03:20:12.483Z",
+          "openMs": 740.3494000000064,
+          "firstSnapshotMs": 972.133600000001,
+          "firstSnapshotAfterOpenMs": 231.78310000000056
+        },
+        {
+          "at": "2026-12-12T03:21:12.454Z",
+          "openMs": 709.5843999999925,
+          "firstSnapshotMs": 938.1564000000071,
+          "firstSnapshotAfterOpenMs": 228.57100000002538
+        },
+        {
+          "at": "2026-12-12T03:22:12.396Z",
+          "openMs": 738.1206999999995,
+          "firstSnapshotMs": 968.364099999977,
+          "firstSnapshotAfterOpenMs": 230.24149999997462
+        },
+        {
+          "at": "2026-12-12T03:23:12.295Z",
+          "openMs": 726.2901999999885,
+          "firstSnapshotMs": 952.8046999999788,
+          "firstSnapshotAfterOpenMs": 226.51319999998668
+        }
+      ],
+      "boot": {
+        "ms": 2334.5141000000003,
+        "readyTopics": 23
+      },
+      "errors": [],
+      "unexpectedCloses": [],
+      "firstAccountFeed": {
+        "cluster": "mainnet-beta",
+        "mode": "websocket",
+        "subscriptions": 58,
+        "notifications": 3,
+        "lastNotificationAt": 1797045432369,
+        "lastReconciledAt": 1797045464143,
+        "reconcileFailures": 0,
+        "sourceSlot": 480451005,
+        "droppedAccounts": 0,
+        "reconciling": false,
+        "enabled": true,
+        "cache": {
+          "cluster": "mainnet-beta",
+          "genesis": "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d",
+          "entries": 58,
+          "bytes": 7787,
+          "hits": 18,
+          "misses": 0,
+          "rejected": 0
+        }
+      },
+      "lastAccountFeed": {
+        "cluster": "mainnet-beta",
+        "mode": "websocket",
+        "subscriptions": 58,
+        "notifications": 8,
+        "lastNotificationAt": 1797045680041,
+        "lastReconciledAt": 1797045764111,
+        "reconcileFailures": 0,
+        "sourceSlot": 480452395,
+        "droppedAccounts": 0,
+        "reconciling": false,
+        "enabled": true,
+        "cache": {
+          "cluster": "mainnet-beta",
+          "genesis": "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d",
+          "entries": 58,
+          "bytes": 7787,
+          "hits": 37,
+          "misses": 0,
+          "rejected": 0
+        }
+      },
+      "httpSamples": [
+        {
+          "at": "2026-12-12T03:18:12.622Z",
+          "statusMs": 245.72970000000078,
+          "onchainMs": 350.2399999999998,
+          "sourceSlot": 480451005,
+          "repairAgeMs": 28479,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:18:17.967Z",
+          "statusMs": 331.4449999999997,
+          "onchainMs": 340.0499999999993,
+          "sourceSlot": 480451005,
+          "repairAgeMs": 3888,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:18:23.563Z",
+          "statusMs": 585.8927999999996,
+          "onchainMs": 356.5149000000001,
+          "sourceSlot": 480451005,
+          "repairAgeMs": 9484,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:18:28.946Z",
+          "statusMs": 349.0563000000002,
+          "onchainMs": 366.5233999999982,
+          "sourceSlot": 480451139,
+          "repairAgeMs": 14867,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:18:34.284Z",
+          "statusMs": 319.5581999999995,
+          "onchainMs": 335.23029999999926,
+          "sourceSlot": 480451139,
+          "repairAgeMs": 20205,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:18:39.726Z",
+          "statusMs": 437.02319999999963,
+          "onchainMs": 428.6866000000009,
+          "sourceSlot": 480451139,
+          "repairAgeMs": 25647,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:18:45.309Z",
+          "statusMs": 578.0905000000057,
+          "onchainMs": 332.03280000000086,
+          "sourceSlot": 480451139,
+          "repairAgeMs": 1200,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:18:50.844Z",
+          "statusMs": 527.0402000000031,
+          "onchainMs": 349.20390000000043,
+          "sourceSlot": 480451139,
+          "repairAgeMs": 6735,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:18:56.265Z",
+          "statusMs": 379.5899999999965,
+          "onchainMs": 413.8332999999984,
+          "sourceSlot": 480451283,
+          "repairAgeMs": 12156,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:19:01.656Z",
+          "statusMs": 389.7563000000009,
+          "onchainMs": 389.1389999999956,
+          "sourceSlot": 480451283,
+          "repairAgeMs": 17547,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:19:07.049Z",
+          "statusMs": 360.75539999999455,
+          "onchainMs": 375.9757000000027,
+          "sourceSlot": 480451283,
+          "repairAgeMs": 22940,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:19:12.431Z",
+          "statusMs": 363.47929999999906,
+          "onchainMs": 379.02999999999884,
+          "sourceSlot": 480451283,
+          "repairAgeMs": 28322,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:19:18.828Z",
+          "statusMs": 361.54449999998906,
+          "onchainMs": 382.1826999999903,
+          "sourceSlot": 480451283,
+          "repairAgeMs": 4571,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:19:24.196Z",
+          "statusMs": 361.1631000000052,
+          "onchainMs": 365.883600000001,
+          "sourceSlot": 480451283,
+          "repairAgeMs": 9939,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:19:29.557Z",
+          "statusMs": 349.6964999999909,
+          "onchainMs": 349.1558999999979,
+          "sourceSlot": 480451424,
+          "repairAgeMs": 15300,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:19:34.920Z",
+          "statusMs": 359.43360000000393,
+          "onchainMs": 358.8926000000065,
+          "sourceSlot": 480451424,
+          "repairAgeMs": 20663,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:19:40.288Z",
+          "statusMs": 358.41130000000703,
+          "onchainMs": 357.47389999999723,
+          "sourceSlot": 480451424,
+          "repairAgeMs": 26031,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:19:45.649Z",
+          "statusMs": 352.184699999998,
+          "onchainMs": 357.85989999999583,
+          "sourceSlot": 480451424,
+          "repairAgeMs": 1540,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:19:51.019Z",
+          "statusMs": 365.1097999999911,
+          "onchainMs": 355.1054000000004,
+          "sourceSlot": 480451424,
+          "repairAgeMs": 6910,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:19:56.380Z",
+          "statusMs": 356.6134999999922,
+          "onchainMs": 355.85020000000077,
+          "sourceSlot": 480451424,
+          "repairAgeMs": 12271,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:20:01.746Z",
+          "statusMs": 363.20550000001094,
+          "onchainMs": 355.2920000000013,
+          "sourceSlot": 480451563,
+          "repairAgeMs": -60,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:20:07.122Z",
+          "statusMs": 344.3715999999986,
+          "onchainMs": 370.6490999999951,
+          "sourceSlot": 480451563,
+          "repairAgeMs": 5316,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:20:12.481Z",
+          "statusMs": 347.2476000000024,
+          "onchainMs": 346.07880000000296,
+          "sourceSlot": 480451646,
+          "repairAgeMs": 10675,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:20:18.819Z",
+          "statusMs": 343.29479999998875,
+          "onchainMs": 356.35639999998966,
+          "sourceSlot": 480451646,
+          "repairAgeMs": 4693,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:20:24.185Z",
+          "statusMs": 342.5997999999963,
+          "onchainMs": 354.24499999999534,
+          "sourceSlot": 480451646,
+          "repairAgeMs": 10059,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:20:29.536Z",
+          "statusMs": 336.3712999999989,
+          "onchainMs": 348.0716000000248,
+          "sourceSlot": 480451703,
+          "repairAgeMs": 15410,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:20:34.910Z",
+          "statusMs": 364.437099999981,
+          "onchainMs": 336.01819999999134,
+          "sourceSlot": 480451703,
+          "repairAgeMs": 20784,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:20:40.269Z",
+          "statusMs": 346.0585999999894,
+          "onchainMs": 342.10939999998664,
+          "sourceSlot": 480451703,
+          "repairAgeMs": 26143,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:20:45.621Z",
+          "statusMs": 336.62429999999586,
+          "onchainMs": 345.27110000001267,
+          "sourceSlot": 480451840,
+          "repairAgeMs": 1505,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:20:50.984Z",
+          "statusMs": 343.9967000000179,
+          "onchainMs": 347.133199999982,
+          "sourceSlot": 480451840,
+          "repairAgeMs": 6868,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:20:56.352Z",
+          "statusMs": 358.72079999998095,
+          "onchainMs": 358.12080000000424,
+          "sourceSlot": 480451840,
+          "repairAgeMs": 12236,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:21:01.732Z",
+          "statusMs": 344.79490000000806,
+          "onchainMs": 364.7730000000156,
+          "sourceSlot": 480451840,
+          "repairAgeMs": 17616,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:21:07.094Z",
+          "statusMs": 360.2407999999996,
+          "onchainMs": 359.4058999999834,
+          "sourceSlot": 480451840,
+          "repairAgeMs": 22978,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:21:12.453Z",
+          "statusMs": 342.8775000000023,
+          "onchainMs": 342.15499999999884,
+          "sourceSlot": 480451840,
+          "repairAgeMs": 28337,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:21:18.760Z",
+          "statusMs": 355.4335999999894,
+          "onchainMs": 336.4421999999904,
+          "sourceSlot": 480451974,
+          "repairAgeMs": 4609,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:21:24.106Z",
+          "statusMs": 342.3153999999922,
+          "onchainMs": 329.2164000000048,
+          "sourceSlot": 480451974,
+          "repairAgeMs": 9955,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:21:29.478Z",
+          "statusMs": 357.9966999999888,
+          "onchainMs": 363.2253999999957,
+          "sourceSlot": 480451974,
+          "repairAgeMs": 15327,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:21:34.848Z",
+          "statusMs": 345.92639999999665,
+          "onchainMs": 353.5167000000074,
+          "sourceSlot": 480451974,
+          "repairAgeMs": 20697,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:21:40.197Z",
+          "statusMs": 339.17719999997644,
+          "onchainMs": 338.625,
+          "sourceSlot": 480451974,
+          "repairAgeMs": 26046,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:21:45.564Z",
+          "statusMs": 348.91380000000936,
+          "onchainMs": 357.8381999999983,
+          "sourceSlot": 480451974,
+          "repairAgeMs": 1465,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:21:50.929Z",
+          "statusMs": 355.3436999999976,
+          "onchainMs": 353.9377000000095,
+          "sourceSlot": 480452116,
+          "repairAgeMs": 6830,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:21:56.303Z",
+          "statusMs": 358.21259999999893,
+          "onchainMs": 353.74970000001485,
+          "sourceSlot": 480452116,
+          "repairAgeMs": 12204,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:22:01.676Z",
+          "statusMs": 365.5113999999885,
+          "onchainMs": 366.1491999999853,
+          "sourceSlot": 480452116,
+          "repairAgeMs": 17577,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:22:07.040Z",
+          "statusMs": 351.0738999999885,
+          "onchainMs": 357.28019999997923,
+          "sourceSlot": 480452116,
+          "repairAgeMs": 22941,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:22:12.393Z",
+          "statusMs": 333.6916000000201,
+          "onchainMs": 346.6622999999963,
+          "sourceSlot": 480452116,
+          "repairAgeMs": 28294,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:22:18.715Z",
+          "statusMs": 344.64870000001974,
+          "onchainMs": 336.16459999998915,
+          "sourceSlot": 480452116,
+          "repairAgeMs": 4545,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:22:24.059Z",
+          "statusMs": 337.53429999999935,
+          "onchainMs": 339.8194000000076,
+          "sourceSlot": 480452255,
+          "repairAgeMs": 9889,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:22:29.410Z",
+          "statusMs": 341.24539999998524,
+          "onchainMs": 343.33420000001206,
+          "sourceSlot": 480452255,
+          "repairAgeMs": 15240,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:22:34.760Z",
+          "statusMs": 339.45939999999246,
+          "onchainMs": 341.94269999995595,
+          "sourceSlot": 480452255,
+          "repairAgeMs": 20590,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:22:40.113Z",
+          "statusMs": 342.0191000000341,
+          "onchainMs": 349.31060000002617,
+          "sourceSlot": 480452255,
+          "repairAgeMs": 25943,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:22:45.494Z",
+          "statusMs": 371.2697000000044,
+          "onchainMs": 353.70549999998184,
+          "sourceSlot": 480452255,
+          "repairAgeMs": 1383,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:22:50.842Z",
+          "statusMs": 336.39809999999125,
+          "onchainMs": 341.5887000000221,
+          "sourceSlot": 480452395,
+          "repairAgeMs": 6731,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:22:56.206Z",
+          "statusMs": 363.7202999999863,
+          "onchainMs": 362.21020000003045,
+          "sourceSlot": 480452395,
+          "repairAgeMs": 12095,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:23:01.572Z",
+          "statusMs": 336.3833999999915,
+          "onchainMs": 349.75900000002,
+          "sourceSlot": 480452395,
+          "repairAgeMs": 17461,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:23:06.927Z",
+          "statusMs": 347.77799999999115,
+          "onchainMs": 334.6567000000505,
+          "sourceSlot": 480452395,
+          "repairAgeMs": 22816,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:23:12.292Z",
+          "statusMs": 362.179700000037,
+          "onchainMs": 361.592799999984,
+          "sourceSlot": 480452395,
+          "repairAgeMs": 28181,
+          "reconcileFailures": 0
+        }
+      ]
+    }
+  ],
+  "publicPostDeployment": [
+    {
+      "cluster": "devnet",
+      "origin": "https://funded.vip",
+      "startedAt": "2026-12-12T03:30:22.776Z",
+      "finishedAt": "2026-12-12T03:33:31.679Z",
+      "revisionDigest": "41999727646d693063af892ddd36d9cc628cb40fa8dadcf7ff34a583386a6e2b",
+      "summary": {
+        "durationSeconds": 184,
+        "httpStatus": {
+          "count": 31,
+          "p50Ms": 654,
+          "p95Ms": 1403,
+          "maxMs": 2101
+        },
+        "httpOnchain": {
+          "count": 31,
+          "p50Ms": 554,
+          "p95Ms": 1391,
+          "maxMs": 1480
+        },
+        "socketPing": {
+          "count": 29,
+          "p50Ms": 356,
+          "p95Ms": 552,
+          "maxMs": 554
+        },
+        "socketFirstSnapshot": {
+          "count": 3,
+          "p50Ms": 1408,
+          "p95Ms": 1850,
+          "maxMs": 1850
+        },
+        "connections": 3,
+        "frames": 29,
+        "unexpectedCloses": 0,
+        "errors": 0,
+        "regressions": 0,
+        "notificationsStart": 0,
+        "notificationsEnd": 0,
+        "maxRepairAgeMs": 29610
+      },
+      "connections": [
+        {
+          "at": "2026-12-12T03:30:23.778Z",
+          "openMs": 874.1809000000001,
+          "firstSnapshotMs": 1408.2535,
+          "firstSnapshotAfterOpenMs": 534.069
+        },
+        {
+          "at": "2026-12-12T03:31:32.819Z",
+          "openMs": 1560.8712999999989,
+          "firstSnapshotMs": 1849.7250000000058,
+          "firstSnapshotAfterOpenMs": 288.8509000000049
+        },
+        {
+          "at": "2026-12-12T03:32:33.362Z",
+          "openMs": 819.4278000000049,
+          "firstSnapshotMs": 1107.1149999999907,
+          "firstSnapshotAfterOpenMs": 287.6854999999923
+        }
+      ],
+      "boot": {
+        "ms": 2768.6165,
+        "readyTopics": 8
+      },
+      "errors": [],
+      "unexpectedCloses": [],
+      "firstAccountFeed": {
+        "cluster": "devnet",
+        "mode": "websocket",
+        "subscriptions": 450,
+        "notifications": 0,
+        "lastNotificationAt": null,
+        "lastReconciledAt": 1797046227778,
+        "reconcileFailures": 2,
+        "sourceSlot": 532128553,
+        "droppedAccounts": 0,
+        "reconciling": false,
+        "enabled": true,
+        "cache": {
+          "cluster": "devnet",
+          "genesis": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+          "entries": 450,
+          "bytes": 57521,
+          "hits": 43,
+          "misses": 0,
+          "rejected": 0
+        }
+      },
+      "lastAccountFeed": {
+        "cluster": "devnet",
+        "mode": "websocket",
+        "subscriptions": 450,
+        "notifications": 0,
+        "lastNotificationAt": null,
+        "lastReconciledAt": 1797046397560,
+        "reconcileFailures": 2,
+        "sourceSlot": 532129265,
+        "droppedAccounts": 0,
+        "reconciling": false,
+        "enabled": true,
+        "cache": {
+          "cluster": "devnet",
+          "genesis": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+          "entries": 450,
+          "bytes": 57521,
+          "hits": 53,
+          "misses": 0,
+          "rejected": 0
+        }
+      },
+      "httpSamples": [
+        {
+          "at": "2026-12-12T03:30:28.751Z",
+          "statusMs": 791.1333000000004,
+          "onchainMs": 796.6841000000004,
+          "sourceSlot": 532128501,
+          "repairAgeMs": 973,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:30:34.600Z",
+          "statusMs": 402.85149999999885,
+          "onchainMs": 836.2907000000014,
+          "sourceSlot": 532128501,
+          "repairAgeMs": 6822,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:30:41.091Z",
+          "statusMs": 458.9915000000001,
+          "onchainMs": 1480.1656000000003,
+          "sourceSlot": 532128501,
+          "repairAgeMs": 13313,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:30:47.101Z",
+          "statusMs": 993.1617000000006,
+          "onchainMs": 869.0563000000002,
+          "sourceSlot": 532128549,
+          "repairAgeMs": 600,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:30:53.024Z",
+          "statusMs": 822.8024000000005,
+          "onchainMs": 921.851200000001,
+          "sourceSlot": 532128549,
+          "repairAgeMs": 6523,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:30:58.590Z",
+          "statusMs": 555.8201000000045,
+          "onchainMs": 554.1909000000014,
+          "sourceSlot": 532128627,
+          "repairAgeMs": 12089,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:31:04.457Z",
+          "statusMs": 859.1247000000003,
+          "onchainMs": 402.4228000000003,
+          "sourceSlot": 532128627,
+          "repairAgeMs": 17956,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:31:10.282Z",
+          "statusMs": 810.3122000000003,
+          "onchainMs": 809.0155999999988,
+          "sourceSlot": 532128627,
+          "repairAgeMs": 23781,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:31:16.111Z",
+          "statusMs": 797.8152000000046,
+          "onchainMs": 826.206299999998,
+          "sourceSlot": 532128627,
+          "repairAgeMs": 29610,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:31:21.531Z",
+          "statusMs": 377.7548999999999,
+          "onchainMs": 414.2089000000051,
+          "sourceSlot": 532128627,
+          "repairAgeMs": 886,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:31:27.400Z",
+          "statusMs": 457.94399999999587,
+          "onchainMs": 851.8276000000042,
+          "sourceSlot": 532128627,
+          "repairAgeMs": 6755,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:31:32.818Z",
+          "statusMs": 402.167300000001,
+          "onchainMs": 412.27670000000217,
+          "sourceSlot": 532128760,
+          "repairAgeMs": 12173,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:31:40.601Z",
+          "statusMs": 922.7155999999959,
+          "onchainMs": 765.9075000000012,
+          "sourceSlot": 532128760,
+          "repairAgeMs": 19956,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:31:46.059Z",
+          "statusMs": 452.4563000000053,
+          "onchainMs": 438.71570000000065,
+          "sourceSlot": 532128760,
+          "repairAgeMs": 25414,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:31:51.482Z",
+          "statusMs": 393.16689999999653,
+          "onchainMs": 410.58920000000217,
+          "sourceSlot": 532128879,
+          "repairAgeMs": 3778,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:31:57.899Z",
+          "statusMs": 1402.625899999999,
+          "onchainMs": 1390.6705000000075,
+          "sourceSlot": 532128879,
+          "repairAgeMs": 10195,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:32:03.319Z",
+          "statusMs": 418.06149999999616,
+          "onchainMs": 417.01260000000184,
+          "sourceSlot": 532128879,
+          "repairAgeMs": 15615,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:32:09.234Z",
+          "statusMs": 902.6603000000032,
+          "onchainMs": 406.3145999999979,
+          "sourceSlot": 532128879,
+          "repairAgeMs": 21530,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:32:14.757Z",
+          "statusMs": 473.38810000001104,
+          "onchainMs": 513.6160000000091,
+          "sourceSlot": 532128879,
+          "repairAgeMs": 27053,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:32:20.581Z",
+          "statusMs": 431.5258000000031,
+          "onchainMs": 822.6404000000039,
+          "sourceSlot": 532128879,
+          "repairAgeMs": 1888,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:32:26.259Z",
+          "statusMs": 670.7093000000023,
+          "onchainMs": 631.8533999999927,
+          "sourceSlot": 532129005,
+          "repairAgeMs": 7566,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:32:33.362Z",
+          "statusMs": 2101.1145999999862,
+          "onchainMs": 434.42379999998957,
+          "sourceSlot": 532129005,
+          "repairAgeMs": 14669,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:32:39.900Z",
+          "statusMs": 424.3430000000226,
+          "onchainMs": 419.5454000000027,
+          "sourceSlot": 532129005,
+          "repairAgeMs": 21207,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:32:45.894Z",
+          "statusMs": 990.1295999999857,
+          "onchainMs": 474.4064000000071,
+          "sourceSlot": 532129005,
+          "repairAgeMs": 27201,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:32:51.852Z",
+          "statusMs": 653.592799999984,
+          "onchainMs": 950.4043999999994,
+          "sourceSlot": 532129005,
+          "repairAgeMs": 4488,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:32:57.737Z",
+          "statusMs": 698.4510000000009,
+          "onchainMs": 867.7925000000105,
+          "sourceSlot": 532129127,
+          "repairAgeMs": 10373,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:33:03.178Z",
+          "statusMs": 430.9064000000071,
+          "onchainMs": 420.79200000001583,
+          "sourceSlot": 532129127,
+          "repairAgeMs": 15814,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:33:09.336Z",
+          "statusMs": 415.543399999995,
+          "onchainMs": 1143.67849999998,
+          "sourceSlot": 532129127,
+          "repairAgeMs": 21972,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:33:15.361Z",
+          "statusMs": 1013.7630999999819,
+          "onchainMs": 455.1849999999977,
+          "sourceSlot": 532129127,
+          "repairAgeMs": 27997,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:33:21.251Z",
+          "statusMs": 884.5871000000043,
+          "onchainMs": 428.277700000006,
+          "sourceSlot": 532129127,
+          "repairAgeMs": 3691,
+          "reconcileFailures": 2
+        },
+        {
+          "at": "2026-12-12T03:33:26.676Z",
+          "statusMs": 411.83909999998286,
+          "onchainMs": 390.05449999999837,
+          "sourceSlot": 532129127,
+          "repairAgeMs": 9116,
+          "reconcileFailures": 2
+        }
+      ]
+    },
+    {
+      "cluster": "mainnet-beta",
+      "origin": "https://richpad.fun",
+      "startedAt": "2026-12-12T03:30:22.808Z",
+      "finishedAt": "2026-12-12T03:33:26.807Z",
+      "revisionDigest": "7adc1981a04046a572339f04e47b67b2a3ff99e1450b18770642fc259ff9bc2e",
+      "summary": {
+        "durationSeconds": 181,
+        "httpStatus": {
+          "count": 33,
+          "p50Ms": 349,
+          "p95Ms": 652,
+          "maxMs": 936
+        },
+        "httpOnchain": {
+          "count": 33,
+          "p50Ms": 350,
+          "p95Ms": 756,
+          "maxMs": 782
+        },
+        "socketPing": {
+          "count": 31,
+          "p50Ms": 233,
+          "p95Ms": 255,
+          "maxMs": 1101
+        },
+        "socketFirstSnapshot": {
+          "count": 3,
+          "p50Ms": 1006,
+          "p95Ms": 1069,
+          "maxMs": 1069
+        },
+        "connections": 3,
+        "frames": 40,
+        "unexpectedCloses": 0,
+        "errors": 0,
+        "regressions": 0,
+        "notificationsStart": 18,
+        "notificationsEnd": 33,
+        "maxRepairAgeMs": 29610
+      },
+      "connections": [
+        {
+          "at": "2026-12-12T03:30:23.596Z",
+          "openMs": 724.6626,
+          "firstSnapshotMs": 965.6254,
+          "firstSnapshotAfterOpenMs": 240.9547
+        },
+        {
+          "at": "2026-12-12T03:31:26.118Z",
+          "openMs": 764.1254999999946,
+          "firstSnapshotMs": 1005.7490999999936,
+          "firstSnapshotAfterOpenMs": 241.6226999999999
+        },
+        {
+          "at": "2026-12-12T03:32:26.853Z",
+          "openMs": 822.6896000000124,
+          "firstSnapshotMs": 1068.9841000000015,
+          "firstSnapshotAfterOpenMs": 246.29219999999623
+        }
+      ],
+      "boot": {
+        "ms": 1059.5738000000001,
+        "readyTopics": 25
+      },
+      "errors": [],
+      "unexpectedCloses": [],
+      "firstAccountFeed": {
+        "cluster": "mainnet-beta",
+        "mode": "websocket",
+        "subscriptions": 58,
+        "notifications": 18,
+        "lastNotificationAt": 1797046145128,
+        "lastReconciledAt": 1797046225266,
+        "reconcileFailures": 0,
+        "sourceSlot": 480454549,
+        "droppedAccounts": 0,
+        "reconciling": false,
+        "enabled": true,
+        "cache": {
+          "cluster": "mainnet-beta",
+          "genesis": "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d",
+          "entries": 58,
+          "bytes": 7787,
+          "hits": 46,
+          "misses": 0,
+          "rejected": 0
+        }
+      },
+      "lastAccountFeed": {
+        "cluster": "mainnet-beta",
+        "mode": "websocket",
+        "subscriptions": 58,
+        "notifications": 33,
+        "lastNotificationAt": 1797046399107,
+        "lastReconciledAt": 1797046394190,
+        "reconcileFailures": 0,
+        "sourceSlot": 480455376,
+        "droppedAccounts": 0,
+        "reconciling": false,
+        "enabled": true,
+        "cache": {
+          "cluster": "mainnet-beta",
+          "genesis": "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d",
+          "entries": 58,
+          "bytes": 7787,
+          "hits": 57,
+          "misses": 0,
+          "rejected": 0
+        }
+      },
+      "httpSamples": [
+        {
+          "at": "2026-12-12T03:30:26.375Z",
+          "statusMs": 651.8166000000001,
+          "onchainMs": 755.6635999999999,
+          "sourceSlot": 480454498,
+          "repairAgeMs": 1109,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:30:31.738Z",
+          "statusMs": 349.03879999999845,
+          "onchainMs": 347.1802000000007,
+          "sourceSlot": 480454498,
+          "repairAgeMs": 6472,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:30:37.087Z",
+          "statusMs": 344.9024999999983,
+          "onchainMs": 345.2026999999998,
+          "sourceSlot": 480454498,
+          "repairAgeMs": 11821,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:30:42.527Z",
+          "statusMs": 426.89490000000296,
+          "onchainMs": 345.01740000000063,
+          "sourceSlot": 480454549,
+          "repairAgeMs": 17261,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:30:47.895Z",
+          "statusMs": 345.95270000000164,
+          "onchainMs": 350.7926000000007,
+          "sourceSlot": 480454549,
+          "repairAgeMs": 3800,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:30:53.683Z",
+          "statusMs": 337.2356,
+          "onchainMs": 782.0300000000025,
+          "sourceSlot": 480454549,
+          "repairAgeMs": 9588,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:30:59.035Z",
+          "statusMs": 338.33410000000003,
+          "onchainMs": 348.6771000000008,
+          "sourceSlot": 480454642,
+          "repairAgeMs": 14940,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:31:04.399Z",
+          "statusMs": 349.3061000000016,
+          "onchainMs": 351.2019999999975,
+          "sourceSlot": 480454642,
+          "repairAgeMs": 20304,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:31:09.775Z",
+          "statusMs": 366.9582999999984,
+          "onchainMs": 350.4302000000025,
+          "sourceSlot": 480454642,
+          "repairAgeMs": 25680,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:31:15.154Z",
+          "statusMs": 340.5193999999974,
+          "onchainMs": 364.6764000000039,
+          "sourceSlot": 480454642,
+          "repairAgeMs": 982,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:31:20.500Z",
+          "statusMs": 342.5257999999958,
+          "onchainMs": 339.89160000000265,
+          "sourceSlot": 480454642,
+          "repairAgeMs": 6328,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:31:26.114Z",
+          "statusMs": 604.0897000000041,
+          "onchainMs": 352.96160000000236,
+          "sourceSlot": 480454642,
+          "repairAgeMs": 11942,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:31:33.070Z",
+          "statusMs": 935.9214999999967,
+          "onchainMs": 342.607600000003,
+          "sourceSlot": 480454785,
+          "repairAgeMs": 18898,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:31:38.420Z",
+          "statusMs": 337.6395000000048,
+          "onchainMs": 335.58069999999134,
+          "sourceSlot": 480454785,
+          "repairAgeMs": 24248,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:31:43.782Z",
+          "statusMs": 356.66419999999925,
+          "onchainMs": 357.24549999999,
+          "sourceSlot": 480454785,
+          "repairAgeMs": 29610,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:31:49.139Z",
+          "statusMs": 346.568299999999,
+          "onchainMs": 336.49640000000363,
+          "sourceSlot": 480454785,
+          "repairAgeMs": 5045,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:31:54.482Z",
+          "statusMs": 332.474000000002,
+          "onchainMs": 340.76260000000184,
+          "sourceSlot": 480454785,
+          "repairAgeMs": 10388,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:31:59.842Z",
+          "statusMs": 350.4698999999964,
+          "onchainMs": 348.5769,
+          "sourceSlot": 480454929,
+          "repairAgeMs": 15748,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:32:05.215Z",
+          "statusMs": 349.61140000000887,
+          "onchainMs": 356.4557999999961,
+          "sourceSlot": 480454929,
+          "repairAgeMs": 21121,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:32:10.580Z",
+          "statusMs": 332.1432999999961,
+          "onchainMs": 353.4628999999986,
+          "sourceSlot": 480454929,
+          "repairAgeMs": 26486,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:32:15.944Z",
+          "statusMs": 354.1140000000014,
+          "onchainMs": 338.31159999998636,
+          "sourceSlot": 480454929,
+          "repairAgeMs": 1618,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:32:21.313Z",
+          "statusMs": 335.66270000000077,
+          "onchainMs": 355.86149999999907,
+          "sourceSlot": 480454929,
+          "repairAgeMs": 6987,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:32:26.851Z",
+          "statusMs": 529.675900000002,
+          "onchainMs": 528.6880999999994,
+          "sourceSlot": 480454929,
+          "repairAgeMs": 12525,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:32:33.280Z",
+          "statusMs": 350.23839999998745,
+          "onchainMs": 344.5158999999985,
+          "sourceSlot": 480455068,
+          "repairAgeMs": 18954,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:32:38.649Z",
+          "statusMs": 366.3643999999913,
+          "onchainMs": 340.9530000000086,
+          "sourceSlot": 480455068,
+          "repairAgeMs": 24323,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:32:44.000Z",
+          "statusMs": 342.9179000000004,
+          "onchainMs": 340.71709999997984,
+          "sourceSlot": 480455068,
+          "repairAgeMs": -162,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:32:49.368Z",
+          "statusMs": 358.8017000000109,
+          "onchainMs": 338.5727000000188,
+          "sourceSlot": 480455210,
+          "repairAgeMs": 5206,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:32:54.727Z",
+          "statusMs": 351.33169999998063,
+          "onchainMs": 354.1445999999996,
+          "sourceSlot": 480455210,
+          "repairAgeMs": 10565,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:33:00.089Z",
+          "statusMs": 337.6589999999851,
+          "onchainMs": 358.5432000000146,
+          "sourceSlot": 480455210,
+          "repairAgeMs": 15927,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:33:05.480Z",
+          "statusMs": 341.3815000000177,
+          "onchainMs": 375.0139999999956,
+          "sourceSlot": 480455210,
+          "repairAgeMs": 21318,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:33:10.836Z",
+          "statusMs": 354.0521000000008,
+          "onchainMs": 352.5613000000012,
+          "sourceSlot": 480455210,
+          "repairAgeMs": 26674,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:33:16.428Z",
+          "statusMs": 342.44939999998314,
+          "onchainMs": 580.6172000000079,
+          "sourceSlot": 480455351,
+          "repairAgeMs": 2238,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:33:21.799Z",
+          "statusMs": 362.55489999998827,
+          "onchainMs": 341.02720000001136,
+          "sourceSlot": 480455351,
+          "repairAgeMs": 7609,
+          "reconcileFailures": 0
+        }
+      ]
+    }
+  ],
+  "publicAfterTelemetry": [
+    {
+      "cluster": "devnet",
+      "origin": "https://funded.vip",
+      "startedAt": "2026-12-12T03:45:10.331Z",
+      "finishedAt": "2026-12-12T03:47:17.532Z",
+      "revisionDigest": "41999727646d693063af892ddd36d9cc628cb40fa8dadcf7ff34a583386a6e2b",
+      "summary": {
+        "durationSeconds": 123,
+        "httpStatus": {
+          "count": 22,
+          "p50Ms": 414,
+          "p95Ms": 834,
+          "maxMs": 998
+        },
+        "httpOnchain": {
+          "count": 22,
+          "p50Ms": 412,
+          "p95Ms": 786,
+          "maxMs": 1035
+        },
+        "socketPing": {
+          "count": 21,
+          "p50Ms": 266,
+          "p95Ms": 385,
+          "maxMs": 389
+        },
+        "socketFirstSnapshot": {
+          "count": 2,
+          "p50Ms": 863,
+          "p95Ms": 1790,
+          "maxMs": 1790
+        },
+        "connections": 2,
+        "frames": 19,
+        "unexpectedCloses": 0,
+        "errors": 0,
+        "regressions": 0,
+        "notificationsStart": 0,
+        "notificationsEnd": 0,
+        "maxRepairAgeMs": 32683
+      },
+      "connections": [
+        {
+          "at": "2026-12-12T03:45:11.153Z",
+          "openMs": 643.8980000000001,
+          "firstSnapshotMs": 863.4895000000001,
+          "firstSnapshotAfterOpenMs": 219.58950000000004
+        },
+        {
+          "at": "2026-12-12T03:46:16.121Z",
+          "openMs": 1485.0381999999954,
+          "firstSnapshotMs": 1789.5359000000026,
+          "firstSnapshotAfterOpenMs": 304.49310000000696
+        }
+      ],
+      "boot": {
+        "ms": 2405.8410999999996,
+        "readyTopics": 5
+      },
+      "errors": [],
+      "unexpectedCloses": [],
+      "firstAccountFeed": {
+        "cluster": "devnet",
+        "mode": "websocket",
+        "subscriptions": 450,
+        "notifications": 0,
+        "lastNotificationAt": null,
+        "lastReconciledAt": 1797047108459,
+        "reconcileFailures": 0,
+        "sourceSlot": 532132224,
+        "droppedAccounts": 0,
+        "reconciling": false,
+        "enabled": true,
+        "cache": {
+          "cluster": "devnet",
+          "genesis": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+          "entries": 450,
+          "bytes": 57521,
+          "hits": 2,
+          "misses": 0,
+          "rejected": 0
+        }
+      },
+      "lastAccountFeed": {
+        "cluster": "devnet",
+        "mode": "websocket",
+        "subscriptions": 450,
+        "notifications": 0,
+        "lastNotificationAt": null,
+        "lastReconciledAt": 1797047203845,
+        "reconcileFailures": 0,
+        "sourceSlot": 532132740,
+        "droppedAccounts": 0,
+        "reconciling": true,
+        "enabled": true,
+        "cache": {
+          "cluster": "devnet",
+          "genesis": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+          "entries": 450,
+          "bytes": 57521,
+          "hits": 9,
+          "misses": 0,
+          "rejected": 0
+        }
+      },
+      "httpSamples": [
+        {
+          "at": "2026-12-12T03:45:15.457Z",
+          "statusMs": 997.9306999999999,
+          "onchainMs": 1034.8833000000004,
+          "sourceSlot": 532132208,
+          "repairAgeMs": 6998,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:45:20.822Z",
+          "statusMs": 356.7418999999991,
+          "onchainMs": 344.0743999999995,
+          "sourceSlot": 532132208,
+          "repairAgeMs": 12363,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:45:26.545Z",
+          "statusMs": 419.52779999999984,
+          "onchainMs": 710.016599999999,
+          "sourceSlot": 532132208,
+          "repairAgeMs": 18086,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:45:32.271Z",
+          "statusMs": 713.5217000000011,
+          "onchainMs": 446.99329999999827,
+          "sourceSlot": 532132208,
+          "repairAgeMs": 23812,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:45:37.706Z",
+          "statusMs": 398.60009999999966,
+          "onchainMs": 421.4451000000008,
+          "sourceSlot": 532132208,
+          "repairAgeMs": -268,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:45:43.114Z",
+          "statusMs": 326.80029999999897,
+          "onchainMs": 406.20040000000154,
+          "sourceSlot": 532132208,
+          "repairAgeMs": 5140,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:45:48.590Z",
+          "statusMs": 461.0708000000013,
+          "onchainMs": 459.806399999994,
+          "sourceSlot": 532132333,
+          "repairAgeMs": 10616,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:45:54.034Z",
+          "statusMs": 435.46689999999944,
+          "onchainMs": 388.03229999999894,
+          "sourceSlot": 532132333,
+          "repairAgeMs": 16060,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:45:59.364Z",
+          "statusMs": 322.45590000000084,
+          "onchainMs": 320.2678999999989,
+          "sourceSlot": 532132333,
+          "repairAgeMs": 21390,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:46:04.822Z",
+          "statusMs": 446.18470000000525,
+          "onchainMs": 421.13490000000456,
+          "sourceSlot": 532132333,
+          "repairAgeMs": 26848,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:46:10.657Z",
+          "statusMs": 834.4106000000029,
+          "onchainMs": 366.46220000000176,
+          "sourceSlot": 532132333,
+          "repairAgeMs": 32683,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:46:16.117Z",
+          "statusMs": 447.14880000000267,
+          "onchainMs": 416.6921000000002,
+          "sourceSlot": 532132333,
+          "repairAgeMs": 1316,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:46:23.259Z",
+          "statusMs": 341.229800000001,
+          "onchainMs": 339.71199999999953,
+          "sourceSlot": 532132464,
+          "repairAgeMs": 8458,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:46:28.680Z",
+          "statusMs": 414.03029999999853,
+          "onchainMs": 413.4296999999933,
+          "sourceSlot": 532132464,
+          "repairAgeMs": 13879,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:46:34.482Z",
+          "statusMs": 467.4600000000064,
+          "onchainMs": 786.3788000000059,
+          "sourceSlot": 532132464,
+          "repairAgeMs": 19681,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:46:39.817Z",
+          "statusMs": 314.8246999999974,
+          "onchainMs": 324.763300000006,
+          "sourceSlot": 532132464,
+          "repairAgeMs": 25016,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:46:45.200Z",
+          "statusMs": 379.55749999999534,
+          "onchainMs": 377.59010000000126,
+          "sourceSlot": 532132464,
+          "repairAgeMs": 1355,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:46:50.558Z",
+          "statusMs": 348.91609999998764,
+          "onchainMs": 347.3954000000085,
+          "sourceSlot": 532132464,
+          "repairAgeMs": 6713,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:46:56.308Z",
+          "statusMs": 706.0920000000042,
+          "onchainMs": 737.4763999999996,
+          "sourceSlot": 532132585,
+          "repairAgeMs": 12463,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:47:01.725Z",
+          "statusMs": 387.9311999999918,
+          "onchainMs": 412.4829000000027,
+          "sourceSlot": 532132585,
+          "repairAgeMs": 17880,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:47:07.093Z",
+          "statusMs": 361.07630000000063,
+          "onchainMs": 360.4467000000004,
+          "sourceSlot": 532132585,
+          "repairAgeMs": 23248,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:47:12.524Z",
+          "statusMs": 430.00019999999495,
+          "onchainMs": 424.78609999999753,
+          "sourceSlot": 532132724,
+          "repairAgeMs": 28679,
+          "reconcileFailures": 0
+        }
+      ]
+    },
+    {
+      "cluster": "mainnet-beta",
+      "origin": "https://richpad.fun",
+      "startedAt": "2026-12-12T03:45:10.363Z",
+      "finishedAt": "2026-12-12T03:47:19.323Z",
+      "revisionDigest": "7adc1981a04046a572339f04e47b67b2a3ff99e1450b18770642fc259ff9bc2e",
+      "summary": {
+        "durationSeconds": 125,
+        "httpStatus": {
+          "count": 23,
+          "p50Ms": 346,
+          "p95Ms": 373,
+          "maxMs": 795
+        },
+        "httpOnchain": {
+          "count": 23,
+          "p50Ms": 345,
+          "p95Ms": 361,
+          "maxMs": 367
+        },
+        "socketPing": {
+          "count": 22,
+          "p50Ms": 231,
+          "p95Ms": 235,
+          "maxMs": 236
+        },
+        "socketFirstSnapshot": {
+          "count": 2,
+          "p50Ms": 957,
+          "p95Ms": 975,
+          "maxMs": 975
+        },
+        "connections": 2,
+        "frames": 27,
+        "unexpectedCloses": 0,
+        "errors": 0,
+        "regressions": 0,
+        "notificationsStart": 0,
+        "notificationsEnd": 3,
+        "maxRepairAgeMs": 27689
+      },
+      "connections": [
+        {
+          "at": "2026-12-12T03:45:11.149Z",
+          "openMs": 725.4582,
+          "firstSnapshotMs": 974.5409999999999,
+          "firstSnapshotAfterOpenMs": 249.08019999999988
+        },
+        {
+          "at": "2026-12-12T03:46:19.820Z",
+          "openMs": 724.3504000000103,
+          "firstSnapshotMs": 956.5270000000019,
+          "firstSnapshotAfterOpenMs": 232.17410000000382
+        }
+      ],
+      "boot": {
+        "ms": 2559.1504,
+        "readyTopics": 23
+      },
+      "errors": [],
+      "unexpectedCloses": [],
+      "firstAccountFeed": {
+        "cluster": "mainnet-beta",
+        "mode": "websocket",
+        "subscriptions": 58,
+        "notifications": 0,
+        "lastNotificationAt": null,
+        "lastReconciledAt": 1797047112809,
+        "reconcileFailures": 0,
+        "sourceSlot": 480458710,
+        "droppedAccounts": 0,
+        "reconciling": false,
+        "enabled": true,
+        "cache": {
+          "cluster": "mainnet-beta",
+          "genesis": "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d",
+          "entries": 58,
+          "bytes": 7787,
+          "hits": 1,
+          "misses": 0,
+          "rejected": 0
+        }
+      },
+      "lastAccountFeed": {
+        "cluster": "mainnet-beta",
+        "mode": "websocket",
+        "subscriptions": 58,
+        "notifications": 3,
+        "lastNotificationAt": 1797047136420,
+        "lastReconciledAt": 1797047206822,
+        "reconcileFailures": 0,
+        "sourceSlot": 480459148,
+        "droppedAccounts": 0,
+        "reconciling": false,
+        "enabled": true,
+        "cache": {
+          "cluster": "mainnet-beta",
+          "genesis": "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d",
+          "entries": 58,
+          "bytes": 7787,
+          "hits": 8,
+          "misses": 0,
+          "rejected": 0
+        }
+      },
+      "httpSamples": [
+        {
+          "at": "2026-12-12T03:45:15.041Z",
+          "statusMs": 240.48199999999997,
+          "onchainMs": 360.9898999999996,
+          "sourceSlot": 480458668,
+          "repairAgeMs": 2232,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:45:20.402Z",
+          "statusMs": 348.170900000001,
+          "onchainMs": 331.6687000000002,
+          "sourceSlot": 480458668,
+          "repairAgeMs": 3608,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:45:25.764Z",
+          "statusMs": 346.97090000000026,
+          "onchainMs": 345.1208999999999,
+          "sourceSlot": 480458668,
+          "repairAgeMs": 8970,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:45:31.117Z",
+          "statusMs": 335.7489999999998,
+          "onchainMs": 336.02440000000206,
+          "sourceSlot": 480458727,
+          "repairAgeMs": 14323,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:45:36.505Z",
+          "statusMs": 373.26520000000164,
+          "onchainMs": 356.9282999999996,
+          "sourceSlot": 480458727,
+          "repairAgeMs": 19711,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:45:41.863Z",
+          "statusMs": 354.74939999999697,
+          "onchainMs": 332.77679999999964,
+          "sourceSlot": 480458727,
+          "repairAgeMs": 25069,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:45:47.663Z",
+          "statusMs": 794.6790000000037,
+          "onchainMs": 354.8208999999988,
+          "sourceSlot": 480458727,
+          "repairAgeMs": 871,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:45:53.043Z",
+          "statusMs": 338.26520000000164,
+          "onchainMs": 367.0248999999967,
+          "sourceSlot": 480458727,
+          "repairAgeMs": 6251,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:45:58.405Z",
+          "statusMs": 353.0607000000018,
+          "onchainMs": 346.61209999999846,
+          "sourceSlot": 480458727,
+          "repairAgeMs": 11613,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:46:03.775Z",
+          "statusMs": 343.41339999999764,
+          "onchainMs": 354.65869999999995,
+          "sourceSlot": 480458867,
+          "repairAgeMs": 16983,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:46:09.132Z",
+          "statusMs": 348.68159999999625,
+          "onchainMs": 341.45010000000184,
+          "sourceSlot": 480458867,
+          "repairAgeMs": 22340,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:46:14.481Z",
+          "statusMs": 343.9203000000052,
+          "onchainMs": 336.39080000000104,
+          "sourceSlot": 480458867,
+          "repairAgeMs": 27689,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:46:19.819Z",
+          "statusMs": 328.0196999999898,
+          "onchainMs": 321.8652000000002,
+          "sourceSlot": 480458867,
+          "repairAgeMs": 2972,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:46:26.125Z",
+          "statusMs": 343.905700000003,
+          "onchainMs": 331.2039999999979,
+          "sourceSlot": 480458867,
+          "repairAgeMs": 9278,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:46:31.476Z",
+          "statusMs": 346.1146000000008,
+          "onchainMs": 344.1596000000136,
+          "sourceSlot": 480459007,
+          "repairAgeMs": 14629,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:46:36.832Z",
+          "statusMs": 353.00169999999343,
+          "onchainMs": 351.3608999999997,
+          "sourceSlot": 480459007,
+          "repairAgeMs": 19985,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:46:42.192Z",
+          "statusMs": 335.49640000000363,
+          "onchainMs": 355.07339999999385,
+          "sourceSlot": 480459007,
+          "repairAgeMs": 25345,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:46:47.552Z",
+          "statusMs": 346.18559999999707,
+          "onchainMs": 351.01540000000386,
+          "sourceSlot": 480459007,
+          "repairAgeMs": 730,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:46:52.915Z",
+          "statusMs": 353.77479999999923,
+          "onchainMs": 351.8619999999937,
+          "sourceSlot": 480459007,
+          "repairAgeMs": 6093,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:46:58.277Z",
+          "statusMs": 353.1512000000075,
+          "onchainMs": 357.6698999999935,
+          "sourceSlot": 480459007,
+          "repairAgeMs": 11455,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:47:03.624Z",
+          "statusMs": 341.68889999999374,
+          "onchainMs": 340.9765000000043,
+          "sourceSlot": 480459148,
+          "repairAgeMs": 16802,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:47:08.981Z",
+          "statusMs": 344.9600000000064,
+          "onchainMs": 329.4415000000008,
+          "sourceSlot": 480459148,
+          "repairAgeMs": 22159,
+          "reconcileFailures": 0
+        },
+        {
+          "at": "2026-12-12T03:47:14.320Z",
+          "statusMs": 336.63550000000396,
+          "onchainMs": 328.7514000000083,
+          "sourceSlot": 480459148,
+          "repairAgeMs": 27498,
+          "reconcileFailures": 0
+        }
+      ]
+    }
+  ],
+  "beforeTelemetryRuntime": {
+    "checkedAt": "2026-12-12T03:34:50Z",
+    "results": [
+      {
+        "cluster": "devnet",
+        "services": [
+          {
+            "name": "funded-vip-devnet-app-1",
+            "id": "54c9aa4bc83af3f5316699d4ad2201b1b08ac86d05b6a45500c66213a11f23f1",
+            "image": "sha256:89e0de449d1763bac7b406a9eb5cae5a51074d1398fec5c2433633059a5a03f7",
+            "startedAt": "2026-12-12T03:08:36.296972505Z",
+            "restartCount": 1,
+            "health": "healthy"
+          },
+          {
+            "name": "funded-vip-devnet-rpc-gateway-1",
+            "id": "f690d54b35cce6a7fb6f09a81a53dcd18e2bbb894f8db65eb6c6c2ed042384af",
+            "image": "sha256:0f2cab3f12f1d1c25ff499292c809334aae3c4d1ce27a9b0a2b959665fc36604",
+            "startedAt": "2026-12-12T03:29:33.623020656Z",
+            "restartCount": 0,
+            "health": "healthy"
+          }
+        ],
+        "financialPolicyUnchanged": true,
+        "gatewayMetrics": {
+          "cluster": "devnet",
+          "queueDepth": 2,
+          "upstreamFailures": 0,
+          "rateLimited": 0,
+          "queueRejected": 0,
+          "upstreamVerified": true,
+          "pacing": {
+            "minIntervalMs": 160,
+            "blockIntervalMs": 2500,
+            "sendIntervalMs": 500,
+            "maxConcurrent": 2
+          },
+          "latency": {
+            "queueWait": {
+              "count": 1789,
+              "meanMs": 603,
+              "maxMs": 3281,
+              "p50Ms": 500,
+              "p95Ms": 2500
+            },
+            "provider": {
+              "count": 1788,
+              "meanMs": 138,
+              "maxMs": 2180,
+              "p50Ms": 100,
+              "p95Ms": 500
+            },
+            "provider:getGenesisHash": {
+              "count": 1,
+              "meanMs": 317,
+              "maxMs": 317,
+              "p50Ms": 500,
+              "p95Ms": 500
+            },
+            "provider:getMultipleAccounts": {
+              "count": 647,
+              "meanMs": 121,
+              "maxMs": 788,
+              "p50Ms": 100,
+              "p95Ms": 250
+            },
+            "provider:getMinimumBalanceForRentExemption": {
+              "count": 274,
+              "meanMs": 151,
+              "maxMs": 1997,
+              "p50Ms": 250,
+              "p95Ms": 500
+            },
+            "provider:getAccountInfo": {
+              "count": 558,
+              "meanMs": 137,
+              "maxMs": 736,
+              "p50Ms": 100,
+              "p95Ms": 500
+            },
+            "provider:getSlot": {
+              "count": 48,
+              "meanMs": 99,
+              "maxMs": 320,
+              "p50Ms": 100,
+              "p95Ms": 500
+            },
+            "provider:getBlockTime": {
+              "count": 25,
+              "meanMs": 96,
+              "maxMs": 307,
+              "p50Ms": 100,
+              "p95Ms": 250
+            },
+            "provider:getProgramAccounts": {
+              "count": 30,
+              "meanMs": 311,
+              "maxMs": 1583,
+              "p50Ms": 250,
+              "p95Ms": 2500
+            },
+            "provider:getSignaturesForAddress": {
+              "count": 68,
+              "meanMs": 204,
+              "maxMs": 2180,
+              "p50Ms": 100,
+              "p95Ms": 250
+            },
+            "provider:getSignatureStatuses": {
+              "count": 65,
+              "meanMs": 116,
+              "maxMs": 307,
+              "p50Ms": 100,
+              "p95Ms": 250
+            },
+            "provider:getBalance": {
+              "count": 15,
+              "meanMs": 156,
+              "maxMs": 334,
+              "p50Ms": 100,
+              "p95Ms": 500
+            },
+            "provider:getTokenAccountsByOwner": {
+              "count": 28,
+              "meanMs": 155,
+              "maxMs": 281,
+              "p50Ms": 250,
+              "p95Ms": 500
+            },
+            "provider:getTransaction": {
+              "count": 24,
+              "meanMs": 199,
+              "maxMs": 751,
+              "p50Ms": 250,
+              "p95Ms": 500
+            },
+            "provider:getTokenAccountBalance": {
+              "count": 5,
+              "meanMs": 143,
+              "maxMs": 150,
+              "p50Ms": 250,
+              "p95Ms": 250
+            }
+          },
+          "providerPool": [
+            {
+              "tier": "free",
+              "requests": 372,
+              "failures": 9,
+              "staleResponses": 0,
+              "verified": true
+            },
+            {
+              "tier": "paid",
+              "requests": 10,
+              "failures": 10,
+              "staleResponses": 0,
+              "verified": false
+            },
+            {
+              "tier": "paid",
+              "requests": 724,
+              "failures": 0,
+              "staleResponses": 0,
+              "verified": true
+            },
+            {
+              "tier": "paid",
+              "requests": 704,
+              "failures": 0,
+              "staleResponses": 0,
+              "verified": true
+            },
+            {
+              "tier": "paid",
+              "requests": 2,
+              "failures": 1,
+              "staleResponses": 0,
+              "verified": true
+            }
+          ]
+        },
+        "recentSubscriptionErrors": {
+          "accountSubscribe.*(?:failed|error)": 0,
+          "live_account_feed_unavailable": 0,
+          "ws error": 0,
+          "429 Too Many Requests": 0
+        },
+        "live": {
+          "accountFeed": {
+            "cluster": "devnet",
+            "mode": "websocket",
+            "subscriptions": 450,
+            "notifications": 0,
+            "lastNotificationAt": null,
+            "lastReconciledAt": 1797046486865,
+            "reconcileFailures": 2,
+            "sourceSlot": 532129633,
+            "droppedAccounts": 0,
+            "reconciling": false,
+            "enabled": true,
+            "cache": {
+              "cluster": "devnet",
+              "genesis": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+              "entries": 450,
+              "bytes": 57521,
+              "hits": 59,
+              "misses": 0,
+              "rejected": 0
+            }
+          },
+          "apiLatency": {
+            "api": {
+              "count": 2229,
+              "meanMs": 788,
+              "maxMs": 11160,
+              "p50Ms": 1000,
+              "p95Ms": 2500
+            },
+            "background": {
+              "count": 453,
+              "meanMs": 572,
+              "maxMs": 15488,
+              "p50Ms": 250,
+              "p95Ms": 2500
+            }
+          },
+          "hubLatency": {
+            "queueWait": {
+              "count": 453,
+              "meanMs": 373,
+              "maxMs": 5529,
+              "p50Ms": 5,
+              "p95Ms": 5000
+            },
+            "refresh": {
+              "count": 453,
+              "meanMs": 626,
+              "maxMs": 15491,
+              "p50Ms": 500,
+              "p95Ms": 2500
+            }
+          },
+          "lanes": {
+            "global": {
+              "active": 0,
+              "queued": 0
+            },
+            "token": {
+              "active": 0,
+              "queued": 0
+            }
+          }
+        }
+      },
+      {
+        "cluster": "mainnet-beta",
+        "services": [
+          {
+            "name": "richpad-mainnet-app-1",
+            "id": "751a0afbc10f4d3aa4cb0f473daf6bfefc43247b71883efb210945c8da568e21",
+            "image": "sha256:31926a790312f8d985d5386d2ff1792c984e6e8bb8b362c17d0047221117c680",
+            "startedAt": "2026-12-12T03:13:40.542431956Z",
+            "restartCount": 0,
+            "health": "healthy"
+          },
+          {
+            "name": "richpad-mainnet-rpc-gateway-1",
+            "id": "f8551e970c34fe26b3f2b9ce5d55e891a2925476b22a3882cd0ca4e61aefe04f",
+            "image": "sha256:0f2cab3f12f1d1c25ff499292c809334aae3c4d1ce27a9b0a2b959665fc36604",
+            "startedAt": "2026-12-12T03:29:40.398682911Z",
+            "restartCount": 0,
+            "health": "healthy"
+          }
+        ],
+        "financialPolicyUnchanged": true,
+        "gatewayMetrics": {
+          "cluster": "mainnet-beta",
+          "queueDepth": 0,
+          "upstreamFailures": 0,
+          "rateLimited": 0,
+          "queueRejected": 0,
+          "upstreamVerified": true,
+          "pacing": {
+            "minIntervalMs": 160,
+            "blockIntervalMs": 2500,
+            "sendIntervalMs": 500,
+            "maxConcurrent": 2
+          },
+          "latency": {
+            "queueWait": {
+              "count": 122,
+              "meanMs": 269,
+              "maxMs": 1091,
+              "p50Ms": 100,
+              "p95Ms": 2500
+            },
+            "provider": {
+              "count": 122,
+              "meanMs": 213,
+              "maxMs": 8720,
+              "p50Ms": 100,
+              "p95Ms": 500
+            },
+            "provider:getGenesisHash": {
+              "count": 1,
+              "meanMs": 183,
+              "maxMs": 183,
+              "p50Ms": 250,
+              "p95Ms": 250
+            },
+            "provider:getTokenSupply": {
+              "count": 7,
+              "meanMs": 159,
+              "maxMs": 390,
+              "p50Ms": 100,
+              "p95Ms": 500
+            },
+            "provider:getMultipleAccounts": {
+              "count": 68,
+              "meanMs": 113,
+              "maxMs": 3182,
+              "p50Ms": 50,
+              "p95Ms": 250
+            },
+            "provider:getTokenLargestAccounts": {
+              "count": 7,
+              "meanMs": 1677,
+              "maxMs": 8720,
+              "p50Ms": 500,
+              "p95Ms": 15000
+            },
+            "provider:getSignaturesForAddress": {
+              "count": 23,
+              "meanMs": 167,
+              "maxMs": 515,
+              "p50Ms": 250,
+              "p95Ms": 500
+            },
+            "provider:getSlot": {
+              "count": 4,
+              "meanMs": 92,
+              "maxMs": 98,
+              "p50Ms": 100,
+              "p95Ms": 100
+            },
+            "provider:getAccountInfo": {
+              "count": 12,
+              "meanMs": 89,
+              "maxMs": 144,
+              "p50Ms": 100,
+              "p95Ms": 250
+            }
+          },
+          "providerPool": [
+            {
+              "tier": "free",
+              "requests": 17,
+              "failures": 0,
+              "staleResponses": 0,
+              "verified": true
+            },
+            {
+              "tier": "free",
+              "requests": 53,
+              "failures": 2,
+              "staleResponses": 2,
+              "verified": true
+            },
+            {
+              "tier": "paid",
+              "requests": 32,
+              "failures": 0,
+              "staleResponses": 0,
+              "verified": true
+            },
+            {
+              "tier": "paid",
+              "requests": 2,
+              "failures": 1,
+              "staleResponses": 0,
+              "verified": true
+            },
+            {
+              "tier": "paid",
+              "requests": 2,
+              "failures": 1,
+              "staleResponses": 0,
+              "verified": true
+            },
+            {
+              "tier": "paid",
+              "requests": 27,
+              "failures": 0,
+              "staleResponses": 0,
+              "verified": true
+            }
+          ]
+        },
+        "recentSubscriptionErrors": {
+          "accountSubscribe.*(?:failed|error)": 0,
+          "live_account_feed_unavailable": 0,
+          "ws error": 0,
+          "429 Too Many Requests": 0
+        },
+        "live": {
+          "accountFeed": {
+            "cluster": "mainnet-beta",
+            "mode": "websocket",
+            "subscriptions": 58,
+            "notifications": 35,
+            "lastNotificationAt": 1797046485144,
+            "lastReconciledAt": 1797046484175,
+            "reconcileFailures": 0,
+            "sourceSlot": 480455778,
+            "droppedAccounts": 0,
+            "reconciling": false,
+            "enabled": true,
+            "cache": {
+              "cluster": "mainnet-beta",
+              "genesis": "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d",
+              "entries": 58,
+              "bytes": 7787,
+              "hits": 63,
+              "misses": 0,
+              "rejected": 0
+            }
+          },
+          "apiLatency": {
+            "api": {
+              "count": 324,
+              "meanMs": 24,
+              "maxMs": 3612,
+              "p50Ms": 5,
+              "p95Ms": 25
+            },
+            "background": {
+              "count": 388,
+              "meanMs": 66,
+              "maxMs": 4334,
+              "p50Ms": 10,
+              "p95Ms": 250
+            },
+            "eventToPush": {
+              "count": 8,
+              "meanMs": 2375,
+              "maxMs": 17148,
+              "p50Ms": 500,
+              "p95Ms": 30000
+            }
+          },
+          "hubLatency": {
+            "queueWait": {
+              "count": 388,
+              "meanMs": 18,
+              "maxMs": 476,
+              "p50Ms": 5,
+              "p95Ms": 250
+            },
+            "refresh": {
+              "count": 388,
+              "meanMs": 71,
+              "maxMs": 4336,
+              "p50Ms": 25,
+              "p95Ms": 250
+            }
+          },
+          "lanes": {
+            "global": {
+              "active": 0,
+              "queued": 0
+            },
+            "token": {
+              "active": 0,
+              "queued": 0
+            }
+          }
+        }
+      }
+    ],
+    "tunnel": {
+      "id": "261615d41b74273caec8c7809257823eb00ac039c46c05db6c3713f8e5725d2c",
+      "image": "sha256:55c7e3e8d89d5e8d20b75a82f3602cbf98e06db406e73e282073cfdc5a9a3af6",
+      "startedAt": "2026-12-12T03:13:27.610025125Z",
+      "restartCount": 0,
+      "independentEgress": true,
+      "authoritativeAndRollbackConfigVerified": true
+    }
+  },
+  "runtime": {
+    "checkedAt": "2026-12-12T03:47:12Z",
+    "results": [
+      {
+        "cluster": "devnet",
+        "services": [
+          {
+            "name": "funded-vip-devnet-app-1",
+            "id": "a9a0a4805d2ef19c46a45e1a4886205842fb26797520d5c46cd6e170c69eb1d0",
+            "image": "sha256:d36f5a779108ee599800a2858e643aec65e5c65b693bed0097eaad8e7cd580ae",
+            "startedAt": "2026-12-12T03:43:58.216330247Z",
+            "restartCount": 0,
+            "health": "healthy"
+          },
+          {
+            "name": "funded-vip-devnet-rpc-gateway-1",
+            "id": "f690d54b35cce6a7fb6f09a81a53dcd18e2bbb894f8db65eb6c6c2ed042384af",
+            "image": "sha256:0f2cab3f12f1d1c25ff499292c809334aae3c4d1ce27a9b0a2b959665fc36604",
+            "startedAt": "2026-12-12T03:29:33.623020656Z",
+            "restartCount": 0,
+            "health": "healthy"
+          }
+        ],
+        "financialPolicyUnchanged": true,
+        "gatewayMetrics": {
+          "cluster": "devnet",
+          "queueDepth": 9,
+          "upstreamFailures": 0,
+          "rateLimited": 0,
+          "queueRejected": 0,
+          "upstreamVerified": true,
+          "pacing": {
+            "minIntervalMs": 160,
+            "blockIntervalMs": 2500,
+            "sendIntervalMs": 500,
+            "maxConcurrent": 2
+          },
+          "latency": {
+            "queueWait": {
+              "count": 5886,
+              "meanMs": 530,
+              "maxMs": 3389,
+              "p50Ms": 500,
+              "p95Ms": 2500
+            },
+            "provider": {
+              "count": 5886,
+              "meanMs": 131,
+              "maxMs": 3835,
+              "p50Ms": 100,
+              "p95Ms": 500
+            },
+            "provider:getGenesisHash": {
+              "count": 1,
+              "meanMs": 317,
+              "maxMs": 317,
+              "p50Ms": 500,
+              "p95Ms": 500
+            },
+            "provider:getMultipleAccounts": {
+              "count": 2139,
+              "meanMs": 114,
+              "maxMs": 788,
+              "p50Ms": 100,
+              "p95Ms": 250
+            },
+            "provider:getMinimumBalanceForRentExemption": {
+              "count": 915,
+              "meanMs": 152,
+              "maxMs": 3835,
+              "p50Ms": 250,
+              "p95Ms": 500
+            },
+            "provider:getAccountInfo": {
+              "count": 1990,
+              "meanMs": 137,
+              "maxMs": 736,
+              "p50Ms": 100,
+              "p95Ms": 500
+            },
+            "provider:getSlot": {
+              "count": 134,
+              "meanMs": 93,
+              "maxMs": 516,
+              "p50Ms": 100,
+              "p95Ms": 250
+            },
+            "provider:getBlockTime": {
+              "count": 58,
+              "meanMs": 98,
+              "maxMs": 307,
+              "p50Ms": 100,
+              "p95Ms": 250
+            },
+            "provider:getProgramAccounts": {
+              "count": 80,
+              "meanMs": 211,
+              "maxMs": 1583,
+              "p50Ms": 250,
+              "p95Ms": 1000
+            },
+            "provider:getSignaturesForAddress": {
+              "count": 161,
+              "meanMs": 144,
+              "maxMs": 2180,
+              "p50Ms": 100,
+              "p95Ms": 250
+            },
+            "provider:getSignatureStatuses": {
+              "count": 238,
+              "meanMs": 113,
+              "maxMs": 307,
+              "p50Ms": 100,
+              "p95Ms": 250
+            },
+            "provider:getBalance": {
+              "count": 51,
+              "meanMs": 130,
+              "maxMs": 412,
+              "p50Ms": 100,
+              "p95Ms": 500
+            },
+            "provider:getTokenAccountsByOwner": {
+              "count": 54,
+              "meanMs": 158,
+              "maxMs": 308,
+              "p50Ms": 250,
+              "p95Ms": 500
+            },
+            "provider:getTransaction": {
+              "count": 45,
+              "meanMs": 238,
+              "maxMs": 2220,
+              "p50Ms": 250,
+              "p95Ms": 500
+            },
+            "provider:getTokenAccountBalance": {
+              "count": 20,
+              "meanMs": 131,
+              "maxMs": 156,
+              "p50Ms": 250,
+              "p95Ms": 250
+            }
+          },
+          "providerPool": [
+            {
+              "tier": "free",
+              "requests": 1127,
+              "failures": 29,
+              "staleResponses": 0,
+              "verified": true
+            },
+            {
+              "tier": "paid",
+              "requests": 17,
+              "failures": 16,
+              "staleResponses": 0,
+              "verified": true
+            },
+            {
+              "tier": "paid",
+              "requests": 2469,
+              "failures": 0,
+              "staleResponses": 0,
+              "verified": true
+            },
+            {
+              "tier": "paid",
+              "requests": 2322,
+              "failures": 1,
+              "staleResponses": 0,
+              "verified": true
+            },
+            {
+              "tier": "paid",
+              "requests": 2,
+              "failures": 1,
+              "staleResponses": 0,
+              "verified": true
+            }
+          ]
+        },
+        "recentSubscriptionErrors": {
+          "accountSubscribe.*(?:failed|error)": 0,
+          "live_account_feed_unavailable": 0,
+          "ws error": 0,
+          "429 Too Many Requests": 0
+        },
+        "live": {
+          "accountFeed": {
+            "cluster": "devnet",
+            "mode": "websocket",
+            "subscriptions": 450,
+            "notifications": 0,
+            "lastNotificationAt": null,
+            "lastReconciledAt": 1797047203845,
+            "reconcileFailures": 0,
+            "sourceSlot": 532132731,
+            "droppedAccounts": 0,
+            "reconciling": true,
+            "enabled": true,
+            "cache": {
+              "cluster": "devnet",
+              "genesis": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+              "entries": 450,
+              "bytes": 57521,
+              "hits": 9,
+              "misses": 0,
+              "rejected": 0
+            }
+          },
+          "apiLatency": {
+            "api": {
+              "count": 219,
+              "meanMs": 1134,
+              "maxMs": 10217,
+              "p50Ms": 1000,
+              "p95Ms": 5000
+            },
+            "background": {
+              "count": 84,
+              "meanMs": 680,
+              "maxMs": 3301,
+              "p50Ms": 500,
+              "p95Ms": 2500
+            }
+          },
+          "hubLatency": {
+            "queueWait": {
+              "count": 84,
+              "meanMs": 704,
+              "maxMs": 5414,
+              "p50Ms": 5,
+              "p95Ms": 5000
+            },
+            "refresh": {
+              "count": 84,
+              "meanMs": 726,
+              "maxMs": 3313,
+              "p50Ms": 500,
+              "p95Ms": 2500
+            }
+          },
+          "lanes": {
+            "global": {
+              "active": 0,
+              "queued": 0
+            },
+            "token": {
+              "active": 0,
+              "queued": 0
+            }
+          }
+        }
+      },
+      {
+        "cluster": "mainnet-beta",
+        "services": [
+          {
+            "name": "richpad-mainnet-app-1",
+            "id": "de4320480af79cb4a21b7e6e2ed9e23bbc0a07071f577dd7c47408444f6b6a26",
+            "image": "sha256:45e6cae6890485eedc47eababe7b5aff4424f65799d06cd6b94ac07be00fc6c5",
+            "startedAt": "2026-12-12T03:44:12.918777863Z",
+            "restartCount": 0,
+            "health": "healthy"
+          },
+          {
+            "name": "richpad-mainnet-rpc-gateway-1",
+            "id": "f8551e970c34fe26b3f2b9ce5d55e891a2925476b22a3882cd0ca4e61aefe04f",
+            "image": "sha256:0f2cab3f12f1d1c25ff499292c809334aae3c4d1ce27a9b0a2b959665fc36604",
+            "startedAt": "2026-12-12T03:29:40.398682911Z",
+            "restartCount": 0,
+            "health": "healthy"
+          }
+        ],
+        "financialPolicyUnchanged": true,
+        "gatewayMetrics": {
+          "cluster": "mainnet-beta",
+          "queueDepth": 0,
+          "upstreamFailures": 0,
+          "rateLimited": 0,
+          "queueRejected": 0,
+          "upstreamVerified": true,
+          "pacing": {
+            "minIntervalMs": 160,
+            "blockIntervalMs": 2500,
+            "sendIntervalMs": 500,
+            "maxConcurrent": 2
+          },
+          "latency": {
+            "queueWait": {
+              "count": 324,
+              "meanMs": 228,
+              "maxMs": 1503,
+              "p50Ms": 5,
+              "p95Ms": 1000
+            },
+            "provider": {
+              "count": 324,
+              "meanMs": 152,
+              "maxMs": 8720,
+              "p50Ms": 100,
+              "p95Ms": 500
+            },
+            "provider:getGenesisHash": {
+              "count": 1,
+              "meanMs": 183,
+              "maxMs": 183,
+              "p50Ms": 250,
+              "p95Ms": 250
+            },
+            "provider:getTokenSupply": {
+              "count": 21,
+              "meanMs": 88,
+              "maxMs": 390,
+              "p50Ms": 50,
+              "p95Ms": 500
+            },
+            "provider:getMultipleAccounts": {
+              "count": 170,
+              "meanMs": 95,
+              "maxMs": 3182,
+              "p50Ms": 100,
+              "p95Ms": 250
+            },
+            "provider:getTokenLargestAccounts": {
+              "count": 21,
+              "meanMs": 698,
+              "maxMs": 8720,
+              "p50Ms": 250,
+              "p95Ms": 1000
+            },
+            "provider:getSignaturesForAddress": {
+              "count": 75,
+              "meanMs": 167,
+              "maxMs": 515,
+              "p50Ms": 250,
+              "p95Ms": 500
+            },
+            "provider:getSlot": {
+              "count": 9,
+              "meanMs": 99,
+              "maxMs": 153,
+              "p50Ms": 100,
+              "p95Ms": 250
+            },
+            "provider:getAccountInfo": {
+              "count": 27,
+              "meanMs": 116,
+              "maxMs": 485,
+              "p50Ms": 100,
+              "p95Ms": 500
+            }
+          },
+          "providerPool": [
+            {
+              "tier": "free",
+              "requests": 34,
+              "failures": 0,
+              "staleResponses": 0,
+              "verified": true
+            },
+            {
+              "tier": "free",
+              "requests": 160,
+              "failures": 3,
+              "staleResponses": 3,
+              "verified": true
+            },
+            {
+              "tier": "paid",
+              "requests": 72,
+              "failures": 0,
+              "staleResponses": 0,
+              "verified": true
+            },
+            {
+              "tier": "paid",
+              "requests": 2,
+              "failures": 1,
+              "staleResponses": 0,
+              "verified": true
+            },
+            {
+              "tier": "paid",
+              "requests": 2,
+              "failures": 1,
+              "staleResponses": 0,
+              "verified": true
+            },
+            {
+              "tier": "paid",
+              "requests": 66,
+              "failures": 0,
+              "staleResponses": 0,
+              "verified": true
+            }
+          ]
+        },
+        "recentSubscriptionErrors": {
+          "accountSubscribe.*(?:failed|error)": 0,
+          "live_account_feed_unavailable": 0,
+          "ws error": 0,
+          "429 Too Many Requests": 0
+        },
+        "live": {
+          "accountFeed": {
+            "cluster": "mainnet-beta",
+            "mode": "websocket",
+            "subscriptions": 58,
+            "notifications": 3,
+            "lastNotificationAt": 1797047136420,
+            "lastReconciledAt": 1797047206822,
+            "reconcileFailures": 0,
+            "sourceSlot": 480459148,
+            "droppedAccounts": 0,
+            "reconciling": false,
+            "enabled": true,
+            "cache": {
+              "cluster": "mainnet-beta",
+              "genesis": "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d",
+              "entries": 58,
+              "bytes": 7787,
+              "hits": 8,
+              "misses": 0,
+              "rejected": 0
+            }
+          },
+          "apiLatency": {
+            "api": {
+              "count": 67,
+              "meanMs": 83,
+              "maxMs": 3176,
+              "p50Ms": 5,
+              "p95Ms": 250
+            },
+            "background": {
+              "count": 103,
+              "meanMs": 120,
+              "maxMs": 3175,
+              "p50Ms": 25,
+              "p95Ms": 500
+            },
+            "eventToPush": {
+              "count": 1,
+              "meanMs": 297,
+              "maxMs": 297,
+              "p50Ms": 500,
+              "p95Ms": 500
+            }
+          },
+          "hubLatency": {
+            "queueWait": {
+              "count": 103,
+              "meanMs": 39,
+              "maxMs": 376,
+              "p50Ms": 5,
+              "p95Ms": 500
+            },
+            "refresh": {
+              "count": 103,
+              "meanMs": 126,
+              "maxMs": 3177,
+              "p50Ms": 50,
+              "p95Ms": 500
+            }
+          },
+          "lanes": {
+            "global": {
+              "active": 0,
+              "queued": 0
+            },
+            "token": {
+              "active": 0,
+              "queued": 0
+            }
+          }
+        }
+      }
+    ],
+    "appReleases": [
+      {
+        "cluster": "devnet",
+        "revision": "a65624a94da14f778d571b0c611520fc863d7108",
+        "appId": "a9a0a4805d2ef19c46a45e1a4886205842fb26797520d5c46cd6e170c69eb1d0",
+        "appImage": "sha256:d36f5a779108ee599800a2858e643aec65e5c65b693bed0097eaad8e7cd580ae",
+        "frontendDigest": "41999727646d693063af892ddd36d9cc628cb40fa8dadcf7ff34a583386a6e2b",
+        "sourceProof": {
+          "verifiedSourceFiles": 2915,
+          "moduleImport": true
+        },
+        "imageTestsPassed": true,
+        "clockProbe": {
+          "cluster": "devnet",
+          "mode": "websocket",
+          "realFinalizedNotifications": 2,
+          "slots": [
+            532131970,
+            532131971
+          ],
+          "verifiedAt": "2026-12-12T03:44:07.954Z"
+        },
+        "accountFeed": {
+          "cluster": "devnet",
+          "mode": "websocket",
+          "subscriptions": 450,
+          "notifications": 0,
+          "lastNotificationAt": null,
+          "lastReconciledAt": 1797047047576,
+          "reconcileFailures": 0,
+          "sourceSlot": 532131968,
+          "droppedAccounts": 0,
+          "reconciling": false,
+          "enabled": true,
+          "cache": {
+            "cluster": "devnet",
+            "genesis": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+            "entries": 450,
+            "bytes": 57521,
+            "hits": 0,
+            "misses": 0,
+            "rejected": 0
+          }
+        },
+        "runtimeEnvironmentUnchanged": true,
+        "credentialAndDataMountsUnchanged": true,
+        "retainedServicesVerified": 8,
+        "verifiedAt": "2026-12-12T03:44:08Z"
+      },
+      {
+        "cluster": "mainnet-beta",
+        "revision": "6b613b7c1be353dc0edb7a7a16d6292cb1bc0855",
+        "appId": "de4320480af79cb4a21b7e6e2ed9e23bbc0a07071f577dd7c47408444f6b6a26",
+        "appImage": "sha256:45e6cae6890485eedc47eababe7b5aff4424f65799d06cd6b94ac07be00fc6c5",
+        "frontendDigest": "7adc1981a04046a572339f04e47b67b2a3ff99e1450b18770642fc259ff9bc2e",
+        "sourceProof": {
+          "verifiedSourceFiles": 2899,
+          "moduleImport": true
+        },
+        "imageTestsPassed": true,
+        "clockProbe": {
+          "cluster": "mainnet-beta",
+          "mode": "websocket",
+          "realFinalizedNotifications": 2,
+          "slots": [
+            480458466,
+            480458467
+          ],
+          "verifiedAt": "2026-12-12T03:44:20.201Z"
+        },
+        "accountFeed": {
+          "cluster": "mainnet-beta",
+          "mode": "websocket",
+          "subscriptions": 58,
+          "notifications": 0,
+          "lastNotificationAt": null,
+          "lastReconciledAt": 1797047056978,
+          "reconcileFailures": 0,
+          "sourceSlot": 480458451,
+          "droppedAccounts": 0,
+          "reconciling": false,
+          "enabled": true,
+          "cache": {
+            "cluster": "mainnet-beta",
+            "genesis": "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d",
+            "entries": 58,
+            "bytes": 7787,
+            "hits": 0,
+            "misses": 0,
+            "rejected": 0
+          }
+        },
+        "runtimeEnvironmentUnchanged": true,
+        "credentialAndDataMountsUnchanged": true,
+        "retainedServicesVerified": 4,
+        "verifiedAt": "2026-12-12T03:44:20Z"
+      }
+    ],
+    "mountComparisons": [
+      {
+        "cluster": "devnet",
+        "sameBindings": true,
+        "reportedOrderChanged": true
+      },
+      {
+        "cluster": "mainnet-beta",
+        "sameBindings": true,
+        "reportedOrderChanged": true
+      }
+    ],
+    "tunnel": {
+      "id": "261615d41b74273caec8c7809257823eb00ac039c46c05db6c3713f8e5725d2c",
+      "image": "sha256:55c7e3e8d89d5e8d20b75a82f3602cbf98e06db406e73e282073cfdc5a9a3af6",
+      "startedAt": "2026-12-12T03:13:27.610025125Z",
+      "restartCount": 0,
+      "independentEgress": true,
+      "authoritativeAndRollbackConfigVerified": true
+    }
+  },
+  "validation": {
+    "root": {
+      "tests": 1472,
+      "pass": 1472,
+      "fail": 0,
+      "skipped": 0
+    },
+    "focused": {
+      "tests": 41,
+      "pass": 41,
+      "fail": 0,
+      "skipped": 0
+    },
+    "rpcFinancialGuards": {
+      "tests": 16,
+      "pass": 16,
+      "fail": 0,
+      "skipped": 0
+    },
+    "syntaxFiles": 1962,
+    "sourceBudgetFiles": 2265,
+    "devnetDesktopMobileSmoke": {
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "elapsedSeconds": 17
+    },
+    "review": "No blocking correctness or replay findings; independent provider-health rerun6/6 passed"
+  },
+  "limitations": [
+    "Active provider-to-browser measurements use a read-only finalized Clock account in an isolated process inside each actual app. They include deployed ingestion, coalescing and local WebSocket delivery, and exclude production token decoding/route RPC costs, public internet transit and chain-finality latency.",
+    "Only delivered slots are latency samples; intervening slots may be intentionally coalesced into the latest display state. Raw minus delivered event count is not a packet-loss measurement.",
+    "Public transport RTT, HTTP snapshot latency and first-snapshot connection time are separately measured from the Bangkok workstation. The windows establish observed operation, not a long-term availability or latency SLA.",
+    "Initial observations included a Docker daemon restart, gateway replacements and a Mainnet app replacement. Five-minute stable and three-minute post-fix windows are preserved separately. The agent gateway rollout did not restart app containers.",
+    "Devnet ordinary tracked accounts remained idle. Active finalized Clock probes, successful repair timestamps and public finalized snapshots establish the exercised delivery path.",
+    "A full primary-token topic probe found Devnet overview/trades/holders/candles404 while onchain/chat/market-activity returned200. Mainnet returned200 for all seven topics. These API coverage observations are not treated as dropped WebSocket updates.",
+    "The initial preparation config hashes remain historical. Current operational configs include the tunnel and gateway followups; run fresh preflight before preparation. Do not regenerate a deployment solely from historical compose.before.json."
+  ]
+}

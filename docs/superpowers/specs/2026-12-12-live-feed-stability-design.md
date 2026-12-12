@@ -8,4 +8,8 @@ A real finalized Mainnet Clock probe also reproduced HTTP JSON-RPC error `-32016
 
 Measure first and last provider arrival per delivered slot, count intentional coalescing separately, require delivery after each isolated reconnect, and reject missing public first snapshots. Public transport RTT and isolated provider-receipt-to-local-browser delivery are separate measurements. Neither establishes chain-finality latency.
 
+Followup investigation reproduced eventToPush counter inflation from cached snapshots immediately replayed to reconnecting clients. Exclude only those replay sends from new timing observations; preserve real event-triggered refresh measurements. The transport integration test must first reproduce the counter increase, then verify one real event still counts and replay does not. This corrects metric meaning and is not itself a delivery-speed improvement.
+
 Deploy only the tested gateway image on both networks. Keep app instances, tunnel fix, provider inputs, pacing and all other runtime policies intact. Repeat the active Clock repair/reconnect probe and public HTTP/WebSocket observation; retain sanitized evidence.
+
+The later timing correction requires app replacements. Build each from its current network-specific source baseline, preserve the independent tunnel and repaired gateway, verify every shipped source file and all credential/data bindings, and exercise the actual app's finalized upstream delivery before accepting it. Preserve the initial gateway-only verification separately from the later app rollout.
