@@ -74,6 +74,12 @@ export function createRotatingRpcTransport({ free = [], paid = [], now = Date.no
         if(response.status===200&&response.body?.id===payload.id&&response.body?.result===SOLANA_GENESIS[cluster])entry.verified=true;
         else{entry.failures++;entry.coolUntil=now()+cooldownMs;continue;}
       }
+      // A newer WebSocket observation can lead an HTTP peer. Keep the caller's
+      // minimum slot and try another paced reader rather than ending repair.
+      if(readonly&&response.status===200&&response.body?.id===payload.id&&response.body?.error?.code===-32016){
+        entry.staleResponses++;entry.failures++;entry.coolUntil=now()+cooldownMs;
+        last=response;continue;
+      }
       const slot=response.body?.result?.context?.slot;
       if(COMMITTED_CONTEXT_METHODS.has(payload.method)&&Number.isSafeInteger(slot)){
         const options=payload.params?.[['getLatestBlockhash','getStakeMinimumDelegation'].includes(payload.method)?0:1]||{};
