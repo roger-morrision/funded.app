@@ -1,0 +1,90 @@
+{
+  "schema": "owner-admin-withdrawal-native-verification-v1",
+  "checkedAt": "2026-12-12T01:17:24.496Z",
+  "cluster": "devnet",
+  "genesis": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+  "runtimeRevision": "daa360685da3ed664bb54fdd160d4803973181a9",
+  "readOnly": true,
+  "financialOperationsInitiated": 0,
+  "nativeFinality": {
+    "confirmationStatus": "finalized",
+    "transactionSlot": 532094214,
+    "finalizedObservationSlot": 532095311
+  },
+  "nativeTransfer": {
+    "slot": 532094214,
+    "blockTime": 1797037980,
+    "signature": "5gxpDrTPtowhVkFJdjWsAkowTYsY65Tt5GacUpgJQydaucUrpvHnaxQwvXFnzL5j9Ju7BuhxJvFX9KFPuWSESsBe",
+    "source": "3nA4cRAKSXBupbRQ9gcktV7VkDL1E2Wn48VpjXMkp7Bm",
+    "destination": "ER7zhtSwfSu7B5Wb7uFwnWSZPLMmezmSXieY5JyLFzXC",
+    "feePayer": "ER7zhtSwfSu7B5Wb7uFwnWSZPLMmezmSXieY5JyLFzXC",
+    "amountLamports": "100000000",
+    "feeLamports": "10000",
+    "sourcePreLamports": "2556750098",
+    "sourcePostLamports": "2456750098",
+    "destinationPreLamports": "459519470",
+    "destinationPostLamports": "559509470",
+    "sourceDebitLamports": "100000000",
+    "recipientCreditLamports": "99990000",
+    "signatures": 2,
+    "instructions": 1,
+    "err": null
+  },
+  "receipt": {
+    "at": "2026-12-12T01:13:05.979Z",
+    "slot": 532094214,
+    "action": "wallet-withdrawal",
+    "source": "3nA4cRAKSXBupbRQ9gcktV7VkDL1E2Wn48VpjXMkp7Bm",
+    "wallet": "ER7zhtSwfSu7B5Wb7uFwnWSZPLMmezmSXieY5JyLFzXC",
+    "feePayer": "ER7zhtSwfSu7B5Wb7uFwnWSZPLMmezmSXieY5JyLFzXC",
+    "finalized": true,
+    "signature": "5gxpDrTPtowhVkFJdjWsAkowTYsY65Tt5GacUpgJQydaucUrpvHnaxQwvXFnzL5j9Ju7BuhxJvFX9KFPuWSESsBe",
+    "destination": "ER7zhtSwfSu7B5Wb7uFwnWSZPLMmezmSXieY5JyLFzXC",
+    "feeLamports": "10000",
+    "amountLamports": "100000000",
+    "sourceDebitLamports": "100000000",
+    "balanceDeltaVerified": true,
+    "recipientCreditLamports": "99990000",
+    "canonicalHash": "9db9478f90db8f8ede40d52ed37c7989223fdb1bef9a109502fd77a1a8e37692"
+  },
+  "intent": {
+    "status": "finalized",
+    "amountLamports": "100000000",
+    "source": "3nA4cRAKSXBupbRQ9gcktV7VkDL1E2Wn48VpjXMkp7Bm",
+    "destination": "ER7zhtSwfSu7B5Wb7uFwnWSZPLMmezmSXieY5JyLFzXC",
+    "feePayer": "ER7zhtSwfSu7B5Wb7uFwnWSZPLMmezmSXieY5JyLFzXC",
+    "emailApprovalRecorded": true,
+    "sessionBindingRecorded": true,
+    "originalBlockhashMatches": true,
+    "protectedReserveLamports": "100000000",
+    "sourceReservePreserved": true,
+    "originalRetainedHash": "79146b1c3ad2aef18e03ee2f7fc8085744861a443dae6c77a15d839006ca2ceb"
+  },
+  "ownerConfirmation": "Owner reported that the admin withdrawal works and supplied this exact finalized 0.1 SOL receipt.",
+  "qualifications": [
+    "One successful Devnet owner withdrawal; not Mainnet acceptance",
+    "No live duplicate withdrawal, tamper, cap-exceedance, second-admin or crash/recovery test was performed",
+    "Raw signed transaction bytes, session bindings, email approval identifiers and connection secrets are omitted"
+  ],
+  "mainnetObservation": {
+    "checkedAt": "2026-12-12T01:17:54.149161+00:00",
+    "physicalIdentitiesUnchanged": true,
+    "count": 7,
+    "scope": "Read-only Docker identity comparison to the preceding verification"
+  },
+  "acceptance": {
+    "closed": [
+      "Successful Devnet owner admin withdrawal journey",
+      "Exact finalized native transfer and gross/fee/net accounting",
+      "Saved receipt and finalized original intent agree",
+      "Recorded email approval and wallet-session binding",
+      "Protected source reserve retained"
+    ],
+    "stillUnverified": [
+      "Live duplicate/tamper and email-OTP replay/expiry negative journeys",
+      "Live cap-exceedance and second-admin/delay journeys where applicable",
+      "Accepted-send crash/recovery and unknown acknowledgement boundaries",
+      "Mainnet admin withdrawal acceptance"
+    ]
+  }
+}

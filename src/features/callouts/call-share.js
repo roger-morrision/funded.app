@@ -7,8 +7,16 @@ export function callFigures({ calledCapSol, currentCapSol, holdingPercent, solUs
   const called = Number(calledCapSol) > 0 ? Number(calledCapSol) : null, current = Number(currentCapSol) > 0 ? Number(currentCapSol) : null;
   const share = Number(holdingPercent) > 0 ? Number(holdingPercent) / 100 : null;
   const multiple = called && current ? current / called : null;
+  // Mark the original buy to its own entry MC, independently of wallet holdings.
+  // This is an estimate, not a record of later sales or executable proceeds.
+  const cost = /^\d+$/.test(purchase?.solLamports ?? '') ? Number(purchase.solLamports) / 1e9 : null;
+  const entry = purchase?.marketCapSol;
+  const purchaseChange = Number.isFinite(entry) && entry > 0 && current ? current / entry - 1 : null;
+  const pnl = cost > 0 && Number.isFinite(cost) && Number.isFinite(purchaseChange) ? cost * purchaseChange : null;
+  const purchasePnlSol = Number.isFinite(pnl) && Number.isFinite(purchaseChange * 100) ? pnl : null;
   return {
     purchase, calledCapSol:called, currentCapSol:current, solUsd:usd,
+    purchasePnlSol, purchasePnlPercent: purchasePnlSol === null ? null : purchaseChange * 100,
     multiple, changePercent: multiple ? (multiple - 1) * 100 : null,
     calledCapUsd: called && usd ? called * usd : null, currentCapUsd: current && usd ? current * usd : null,
     holdUsd: share && current && usd ? share * current * usd : null,
@@ -21,7 +29,7 @@ export const usdShort = value => {
   if (abs >= 1e9) return `${sign}$${(abs / 1e9).toFixed(2)}B`;
   if (abs >= 1e6) return `${sign}$${(abs / 1e6).toFixed(2)}M`;
   if (abs >= 1e3) return `${sign}$${(abs / 1e3).toFixed(2)}K`;
-  return `${sign}$${abs >= 1 ? abs.toFixed(2) : abs.toPrecision(2)}`;
+  return `${sign}$${abs >= 1 || abs === 0 ? abs.toFixed(2) : abs.toPrecision(2)}`;
 };
 export const signedUsd = value => Number.isFinite(value) ? `${value >= 0 ? '+' : '-'}${usdShort(Math.abs(value))}` : '—';
 // Below 0.1x one decimal would read "0.0x" for a coin that is still trading.
@@ -37,7 +45,11 @@ export function callMetricsMarkup(figures) {
   const purchase=figures.purchase;
   const entry=purchase ? purchase.marketCapSol : figures.calledCapSol;
   const cap=value=>Number.isFinite(value)&&value>0 ? figures.solUsd ? usdShort(value*figures.solUsd) : `${value} SOL` : '—';
-  const change=!purchase&&Number.isFinite(figures.holdChangeUsd) ? `<span class="callout-pnl" data-trend="${figures.holdChangeUsd>=0?'up':'down'}">${esc(signedUsd(figures.holdChangeUsd))}</span>` : '';
+  const pnl=figures.purchasePnlSol;
+  const solAmount=Math.abs(pnl)>=0.01||pnl===0 ? Math.abs(pnl).toFixed(2) : Math.abs(pnl).toPrecision(2);
+  const estimate=Number.isFinite(pnl) ? `${figures.solUsd ? signedUsd(pnl*figures.solUsd) : `${pnl>=0?'+':'-'}${solAmount} SOL`} (${figures.purchasePnlPercent>=0?'+':''}${figures.purchasePnlPercent.toFixed(2)}%)` : '—';
+  const change=purchase ? `<span class="callout-pnl"${Number.isFinite(pnl)?` data-trend="${pnl>=0?'up':'down'}"`:''} title="Market-cap-based estimate for the original buy. Does not account for execution price differences, fees or later sales."><i>Est. P&amp;L</i> ${esc(estimate)}</span>`
+    : Number.isFinite(figures.holdChangeUsd) ? `<span class="callout-pnl" data-trend="${figures.holdChangeUsd>=0?'up':'down'}">${esc(signedUsd(figures.holdChangeUsd))}</span>` : '';
   return `<span class="callout-purchase-amount"><i>Bought</i> ${esc(purchasedSolText(purchase?.solLamports))}</span><span><i>${purchase?'Entry MC':'Call MC'}</i> ${esc(cap(entry))}</span><span><i>Now MC</i> ${esc(cap(figures.currentCapSol))}</span>${!purchase&&Number.isFinite(figures.holdUsd)?`<span><i>Hold</i> ${esc(usdShort(figures.holdUsd))}</span>`:''}${change}`;
 }
 // One-line token row shown under a call: logo · $SYMBOL · MC · Hold · ±$ since the call.

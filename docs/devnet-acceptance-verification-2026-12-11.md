@@ -32,7 +32,7 @@ The fee collector exposed a separate recurring operational-health defect: its co
 
 1. **Exact X approval renewal:** the owner has authorized renewal of the retained `2a2z…BnHK` / `BkLn…WjuB` funding intent for the same three source credits totaling 812,818 lamports. The one-use implementation is merged into `main` and deployed on Devnet. A fresh fee preview and personal Phantom approval remain necessary. The prior approval remains retained, and authorization or deployment alone does not establish funding or payout. [Owner authorization](evidence/devnet-exact-x-renewal-owner-authorization-2026-12-11.json), [implementation and guards](x-approval-renewal-implementation.md).
 2. **Real X payout acceptance:** use the matching X identity and receiving wallet, personally approve each required phase, and retain finalized receipts plus all wallet-paid fees and whole-claim net. No finalized ESCLG4 payout is established by this work.
-3. **Admin withdrawal:** complete the allowlisted-wallet and single-use email-OTP journey for the bounded fixed-destination operation, including exact receipt and duplicate/tamper checks.
+3. **Admin withdrawal:** the successful owner wallet/email-approved 0.1 SOL Devnet journey is now verified, including finalized native debit/credit/fee accounting and its saved original/receipt. Live duplicate/tamper, OTP replay/expiry and recovery tests remain separate. [12 December closeout](devnet-admin-withdrawal-owner-acceptance-2026-12-12.md).
 
 ## Continuing evidence gates
 
