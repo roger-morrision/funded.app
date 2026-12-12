@@ -42,6 +42,38 @@ test('chat, Calls and Home show the receipt amount and entry MC for each buy wit
    assert.match(await pills.nth(2).innerText(),/Entry MC\s+\$10\.00K/);
    assert.match(await pills.nth(0).innerText(),/Now MC\s+\$40\.00K/);
    for(const selector of ['#calls','#home-community'])assert.match(await page.locator(selector).innerText(),/0\.01 SOL/);
+   for(const selector of ['#coin-activity-list','#calls','#home-community']){
+    const pnl=page.locator(`${selector} .callout-pnl`);
+    assert.equal(await pnl.count(),3,'every purchase has its own P&L');
+    const text=await pnl.allTextContents();
+    assert(text.some(value=>/Est\. P&L\s+\+\$30\.00 \(\+300\.00%\)/.test(value)));
+    assert(text.some(value=>/Est\. P&L\s+\+\$20\.00 \(\+100\.00%\)/.test(value)));
+   }
+   const cases=await page.evaluate(async()=>{
+    const {callFigures,callMetricsMarkup}=await import('/src/features/callouts/call-share.js');
+    const render=(purchase,currentCapSol=200,solUsd=100)=>{
+     const figures=callFigures({purchase,calledCapSol:999,currentCapSol,holdingPercent:99,solUsd});
+     return {pnl:figures.purchasePnlSol,percent:figures.purchasePnlPercent,markup:callMetricsMarkup(figures)};
+    };
+    const results=[render({solLamports:'123456789',marketCapSol:100}),render({solLamports:'200000000',marketCapSol:400}),
+     render({solLamports:'200000000',marketCapSol:200}),render({solLamports:'100000000',marketCapSol:100},200,null),
+     render({solLamports:'100000000',marketCapSol:null}),render({solLamports:null,marketCapSol:100}),
+     render({solLamports:'100000000',marketCapSol:100},null)];
+    const samples=document.createElement('div');samples.id='pnl-states';
+    samples.innerHTML=results.map(value=>`<p class="callout-token-row">${value.markup}</p>`).join('');
+    document.querySelector('#coin-page').append(samples);return results;
+   });
+   assert.equal(cases[0].pnl,0.123456789,'use exact receipt cost rather than rounded Bought amount');
+   assert.equal(cases[0].percent,100,'use this purchase entry rather than the call or wallet holdings');
+   assert.equal(cases[1].pnl,-0.1);assert.match(cases[1].markup,/data-trend="down"/);
+   assert.match(cases[1].markup,/-\$10\.00 \(-50\.00%\)/);
+   assert.equal(cases[2].pnl,0);assert.match(cases[2].markup,/\+\$0\.00 \(\+0\.00%\)/);
+   assert.match(cases[3].markup,/\+0\.10 SOL \(\+100\.00%\)/);
+   for(const value of cases.slice(4)){assert.equal(value.pnl,null);assert.match(value.markup,/Est\. P&amp;L<\/i> —/);assert.doesNotMatch(value.markup,/data-trend=/);}
+   await page.waitForTimeout(150);
+   const colors=await page.locator('#pnl-states .callout-pnl').evaluateAll(elements=>elements.map(el=>getComputedStyle(el).color));
+   assert.equal(colors[0],'rgb(115, 232, 195)');assert.equal(colors[1],'rgb(247, 137, 137)');
+   assert.notEqual(colors[4],colors[0]);assert.notEqual(colors[4],colors[1]);
    const rounded=await page.evaluate(async()=>{
     const {purchasedSolText}=await import('/src/features/callouts/call-share.js');
     return [null,'0','10000000','10000001','1234567890','18446744073709551615'].map(purchasedSolText);
