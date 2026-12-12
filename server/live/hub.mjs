@@ -12,7 +12,7 @@ import { GLOBAL_TOPICS, liveTopic } from '../../src/lib/live-topics.js';
 // `read(path)` performs the real request (the app's own handler over loopback).
 // Shared topics and per-token topics refresh in separate lanes, so a page that opens many
 // token topics at once (the Explore table) cannot hold up the shared startup reads.
-export function createLiveHub({ read, now = Date.now, demandWindowMs = 120_000, tickMs = 1_000, maxTokenTopics = 300, maxConcurrent = 4, maxTokenConcurrent = 4 } = {}) {
+export function createLiveHub({ read, now = Date.now, onDemand=()=>{}, demandWindowMs = 120_000, tickMs = 1_000, maxTokenTopics = 300, maxConcurrent = 4, maxTokenConcurrent = 4 } = {}) {
   for(const limit of [maxConcurrent,maxTokenConcurrent])
     if(!Number.isInteger(limit)||limit<1||limit>16)throw Error('Invalid live refresh concurrency.');
   const snapshots = new Map(); // path -> { body, etag, at, status }
@@ -30,8 +30,9 @@ export function createLiveHub({ read, now = Date.now, demandWindowMs = 120_000, 
       const topic = liveTopic(path);
       if (!topic) return null;
       if (!topic.global && [...topics.values()].filter(item => !item.topic.global).length >= maxTokenTopics) return null;
-      row = { topic, subscribers: new Set(), demandAt: 0, refreshing: null, failures: 0, attemptedAt: -Infinity };
+      row = { topic, subscribers: new Set(), demandAt: 0, refreshing: null, failures: 0, attemptedAt: -Infinity, dirty:0 };
       topics.set(path, row);
+      if(!topic.global)onDemand(path.split('/')[3]);
     }
     return row;
   };
@@ -46,12 +47,15 @@ export function createLiveHub({ read, now = Date.now, demandWindowMs = 120_000, 
       await acquire(pool);
       latency.observe('queueWait',now()-queuedAt);
       const started=now();row.attemptedAt=started;
+      const version=row.dirty;
+      const triggeredAt=row.triggeredAt||null;
       try {
-        const { status, body } = await read(path);
+        const { status, body, freshness } = await read(path);
         if (status !== 200 || typeof body !== 'string') throw Object.assign(new Error(`status ${status}`), { status, body });
         const etag = createHash('sha1').update(body).digest('base64url').slice(0, 16);
         const previous = snapshots.get(path);
-        snapshots.set(path, { body, etag, at: now(), status });
+        snapshots.set(path, { body, etag, at: now(), status, ...(freshness?{freshness}:{}),triggeredAt });
+        if(row.dirty===version)row.triggeredAt=null;
         row.failures = 0;
         row.failureResponse=null;
         // Changed data is pushed in full; unchanged data only confirms it is still current.
@@ -63,7 +67,10 @@ export function createLiveHub({ read, now = Date.now, demandWindowMs = 120_000, 
         row.failureResponse={status:Number.isInteger(error.status)&&error.status>=400&&error.status<=599?error.status:503,
           body:typeof error.body==='string'?error.body:JSON.stringify({error:'Live snapshot is temporarily unavailable.',refreshing:true})};
         return snapshots.get(path) || null;
-      } finally { latency.observe('refresh',now()-started);release(pool);row.refreshing = null; }
+      } finally {
+        latency.observe('refresh',now()-started);release(pool);row.refreshing = null;
+        if(row.dirty!==version&&wanted(row))queueMicrotask(()=>{if(!row.refreshing)void refresh(path);});
+      }
     })();
     return row.refreshing;
   }
@@ -105,9 +112,9 @@ export function createLiveHub({ read, now = Date.now, demandWindowMs = 120_000, 
       const snap=await Promise.race([refresh(path),new Promise(resolve=>{timeout=setTimeout(()=>resolve(null),waitMs);})]).finally(()=>clearTimeout(timeout));
       return snap&&now()-snap.at<row.topic.intervalMs*4?{...snap,state:now()-snap.at<row.topic.intervalMs?'fresh':'stale'}:row.failureResponse||null;
     },
-    refreshDemanded(path) {const row=topics.get(path);if(row&&wanted(row)&&!row.refreshing)void refresh(path);},
+    refreshDemanded(path,triggeredAt) {const row=topics.get(path);if(row&&wanted(row)){row.dirty++;if(Number.isFinite(triggeredAt))row.triggeredAt=triggeredAt;if(!row.refreshing)void refresh(path);}},
     // Re-read a topic now (after a write that changes it), instead of waiting for its interval.
-    refreshNow(path) { const row = entry(path); if (row && !row.refreshing) void refresh(path); },
+    refreshNow(path) { const row = entry(path); if (row){row.dirty++;if(!row.refreshing)void refresh(path);} },
     // A handler response for a topic path (cache miss) seeds the snapshot.
     remember(path, body) {
       const row = entry(path);
@@ -125,6 +132,7 @@ export function createLiveHub({ read, now = Date.now, demandWindowMs = 120_000, 
       return () => { row.subscribers.delete(listener); row.demandAt = now(); };
     },
     snapshot: path => snapshots.get(path) || null,
+    demandedMints:()=>[...new Set([...topics.values()].filter(row=>!row.topic.global&&wanted(row)).map(row=>row.topic.path.split('/')[3]))],
     intervalOf: path => liveTopic(path)?.intervalMs ?? null,
     // Startup snapshot of the shared reads: waits briefly for cold topics, then returns what is ready.
     async boot({ waitMs = 1_500 } = {}) {
@@ -142,6 +150,9 @@ export function createLiveHub({ read, now = Date.now, demandWindowMs = 120_000, 
     stats: () => ({ topics: topics.size, snapshots: snapshots.size, activeRefreshes:lanes.global.active+lanes.token.active,
       queuedRefreshes:lanes.global.waiting.length+lanes.token.waiting.length,
       lanes:{global:{active:lanes.global.active,queued:lanes.global.waiting.length},token:{active:lanes.token.active,queued:lanes.token.waiting.length}},
-      latency:latency.snapshot(),oldestSnapshotAgeMs:Math.max(0,...[...snapshots.values()].map(row=>now()-row.at)),subscribed: [...topics.values()].filter(row => row.subscribers.size).length }),
+      latency:latency.snapshot(),oldestSnapshotAgeMs:Math.max(0,...[...snapshots.values()].map(row=>now()-row.at)),
+      sourceFreshness:{knownSnapshots:[...snapshots.values()].filter(row=>Number.isFinite(row.freshness?.observedAt)).length,
+        oldestSourceAgeMs:Math.max(0,...[...snapshots.values()].filter(row=>Number.isFinite(row.freshness?.observedAt)).map(row=>now()-row.freshness.observedAt))},
+      subscribed: [...topics.values()].filter(row => row.subscribers.size).length }),
   };
 }

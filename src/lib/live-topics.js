@@ -38,6 +38,7 @@ export const GLOBAL_TOPICS = Object.freeze([
 
 // Per-token reads, kept warm only while a token page is subscribed.
 const TOKEN_TOPICS = [
+  [new RegExp(`^/api/tokens/${MINT}/onchain$`), 15_000],
   [new RegExp(`^/api/tokens/${MINT}/overview$`), 15_000],
   [new RegExp(`^/api/tokens/${MINT}/trades$`), 20_000],
   [new RegExp(`^/api/tokens/${MINT}/market-activity$`), 20_000],
@@ -61,5 +62,5 @@ export function liveTopic(path) {
 export function tokenTopicPaths(mint) {
   if (!new RegExp(`^${MINT}$`).test(mint || '')) return [];
   const base = `/api/tokens/${mint}`;
-  return [`${base}/overview`, `${base}/trades`, `${base}/market-activity`, `${base}/holders`, `${base}/ohlcv?frame=15m`, `${base}/chat`];
+  return [`${base}/overview`, `${base}/trades`, `${base}/market-activity`, `${base}/holders`, `${base}/ohlcv?frame=15m`, `${base}/chat`, `${base}/onchain`];
 }

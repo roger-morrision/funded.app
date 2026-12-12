@@ -1,4 +1,5 @@
 import {createSolUsdQuoteReader} from '../price-quote.mjs';
+import {createOnchainDisplayRoute} from './onchain-display.mjs';
 import {recordTop100Snapshot} from '../top100-growth.mjs';
 import {createHolderRewardQuoteReader} from '../holder-reward-quote.mjs';
 import {requireSolanaCluster,assertRpcNetwork} from '../../solana-network.js';
@@ -66,8 +67,10 @@ export function createTokenMarketRoutes({
   }
   handleTokenMarketRoutes.warmMarketActivity = warmMarketActivity;
   const handleTokenCreator = createTokenCreatorRoute({ route, solanaRpcUrl, respond });
+  const handleOnchainDisplay=createOnchainDisplayRoute({cluster:solanaCluster,rpcUrl:solanaRpcUrl,getPrimaryRich,respond});
   return handleTokenMarketRoutes;
   async function handleTokenMarketRoutes(req, res, url, requestId) {
+    if(await handleOnchainDisplay(req,res,url))return true;
     if (await handleTokenCreator(req, res, url)) return true;
     const walletMatch=req.method==='GET'?/^\/api\/wallets\/([^/]+)\/trades$/.exec(url.pathname):null;
     if (walletMatch) {

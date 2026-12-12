@@ -1,4 +1,6 @@
 import { isRpcQuotaRejection } from './rpc-failover.mjs';
+import {requireSolanaCluster,SOLANA_GENESIS} from '../solana-network.js';
+import {createRpcStartQueue} from './rpc-start-queue.mjs';
 
 // Round-robin over free RPC endpoints; a rate-limited or failing endpoint cools
 // down while the others serve. Paid endpoints (e.g. Helius) are used only when
@@ -12,9 +14,20 @@ import { isRpcQuotaRejection } from './rpc-failover.mjs';
 export const PAID_FIRST_METHODS = new Set(['getTokenAccountsByOwner', 'getTokenLargestAccounts', 'getProgramAccounts',
   'getSignaturesForAddress', 'getTransaction', 'getTokenAccountsByDelegate', 'sendTransaction', 'simulateTransaction',
   'getPriorityFeeEstimate', 'getLatestBlockhash', 'isBlockhashValid', 'getAsset', 'getAssetsByOwner', 'searchAssets', 'getTokenAccounts']);
-export function createRotatingRpcTransport({ free = [], paid = [], now = Date.now, cooldownMs = 30_000, quotaCooldownMs = 3_600_000, paidFirst = PAID_FIRST_METHODS } = {}) {
+const COMMITTED_CONTEXT_METHODS=new Set(['getBalance','getAccountInfo','getMultipleAccounts','getProgramAccounts',
+  'getTokenAccountsByOwner','getTokenAccountsByDelegate','getTokenSupply','getTokenAccountBalance','getTokenLargestAccounts','getLatestBlockhash','getStakeMinimumDelegation']);
+export function createRotatingRpcTransport({ free = [], paid = [], now = Date.now, cooldownMs = 30_000, quotaCooldownMs = 3_600_000, paidFirst = PAID_FIRST_METHODS,cluster,maxSlotLag=32,minIntervalMs=0,maxConcurrent=4 } = {}) {
+  if(cluster)requireSolanaCluster(cluster);
+  if(!Number.isSafeInteger(maxSlotLag)||maxSlotLag<0)throw Error('Invalid provider slot lag limit.');
+  const heads=new Map();
+  const queue=createRpcStartQueue({minIntervalMs,maxConcurrent,blockIntervalMs:0,sendIntervalMs:0,maxQueue:128,maxQueueWaitMs:30000});
+  const call=async(entry,payload)=>{
+    const release=await queue.acquire(payload.method);
+    if(!release)throw Error('RPC pool queue deadline reached.');
+    try{return await entry.transport(payload);}finally{release();}
+  };
   const pool = [...free.map(t => ({ ...t, tier: 'free' })), ...paid.map(t => ({ ...t, tier: 'paid' }))]
-    .map(entry => ({ ...entry, coolUntil: 0, requests: 0, failures: 0 }));
+    .map(entry => ({ ...entry, coolUntil: 0, requests: 0, failures: 0,verified:false,checking:null,staleResponses:0,latestSlot:null }));
   if (!pool.length) throw Error('At least one RPC endpoint is required.');
   let cursor = 0, paidCursor = 0;
   // Endpoints that refuse a specific method (e.g. PublicNode's "indexed requests
@@ -37,13 +50,41 @@ export function createRotatingRpcTransport({ free = [], paid = [], now = Date.no
     const readonly = /^get[A-Z][A-Za-z0-9]*$/.test(payload.method) || payload.method === 'isBlockhashValid';
     let last = { status: 503, headers: {}, body: null };
     for (const entry of candidates(payload.method)) {
+      if(cluster&&!entry.verified&&payload.method!=='getGenesisHash'){
+        entry.checking||=(async()=>{
+          entry.requests++;
+          const id='funded-pool-identity';
+          try{
+            const response=await call(entry,{jsonrpc:'2.0',id,method:'getGenesisHash',params:[]});
+            entry.verified=response.status===200&&response.body?.id===id&&response.body?.result===SOLANA_GENESIS[cluster];
+          }catch{entry.verified=false;}
+          if(!entry.verified){entry.failures++;entry.coolUntil=now()+cooldownMs;}
+        })().finally(()=>{entry.checking=null;});
+        await entry.checking;if(!entry.verified)continue;
+      }
       entry.requests++;
       let response;
-      try { response = await entry.transport(payload); }
+      try { response = await call(entry,payload); }
       catch (error) {
         entry.failures++; entry.coolUntil = now() + cooldownMs;
         if (!readonly) throw error;
         continue;
+      }
+      if(cluster&&payload.method==='getGenesisHash'){
+        if(response.status===200&&response.body?.id===payload.id&&response.body?.result===SOLANA_GENESIS[cluster])entry.verified=true;
+        else{entry.failures++;entry.coolUntil=now()+cooldownMs;continue;}
+      }
+      const slot=response.body?.result?.context?.slot;
+      if(COMMITTED_CONTEXT_METHODS.has(payload.method)&&Number.isSafeInteger(slot)){
+        const options=payload.params?.[['getLatestBlockhash','getStakeMinimumDelegation'].includes(payload.method)?0:1]||{};
+        const commitment=typeof options==='string'?options:options.commitment||'finalized';
+        const required=Math.max(options.minContextSlot||0,(heads.get(commitment)||0)-maxSlotLag);
+        entry.latestSlot=slot;
+        if(slot<required){
+          entry.staleResponses++;entry.failures++;entry.coolUntil=now()+cooldownMs;
+          last={status:503,headers:{},body:{jsonrpc:'2.0',id:payload.id,error:{code:-32016,message:'RPC provider is behind the required slot.'}}};continue;
+        }
+        heads.set(commitment,Math.max(heads.get(commitment)||0,slot));
       }
       const quota = isRpcQuotaRejection(response);
       const outage = readonly && [500, 502, 503, 504].includes(response.status) && !(response.body && typeof response.body === 'object' && Object.hasOwn(response.body, 'result'));
@@ -60,7 +101,7 @@ export function createRotatingRpcTransport({ free = [], paid = [], now = Date.no
     return last;
   };
   transport.stats = () => ({ rotating: true, endpoints: pool.map(entry => ({ name: entry.name, tier: entry.tier, requests: entry.requests,
-    failures: entry.failures, coolingForMs: Math.max(0, entry.coolUntil - now()) })) });
+    failures: entry.failures,verified:entry.verified,latestSlot:entry.latestSlot,staleResponses:entry.staleResponses, coolingForMs: Math.max(0, entry.coolUntil - now()) })) });
   transport.close = () => pool.forEach(entry => entry.transport.close?.());
   return transport;
 }
