@@ -1,5 +1,7 @@
 # Live on-chain feed deployment — 12 December 2026
 
+Followup: the [live latency and stability repair](onchain-feed-latency-stability-2026-12-12.md) supersedes the tunnel restart guidance and gateway image below. The tunnel now uses its own egress network, and both gateways include bounded fallback after explicit minimum-slot rejections. The original release observations remain recorded here.
+
 The on-chain feed improvements are deployed to [Devnet](https://funded.vip) and [Mainnet](https://richpad.fun). Both app processes use their existing cluster-specific provider secret through a read-only file mount, with `FUNDED_LIVE_DATA=true`. The source pipeline, finalized account reconciliation and public browser WebSocket delivery are active on both networks. [Machine-readable verification](evidence/onchain-feed-deployment-2026-12-12.json).
 
 | Deployment | App revision | Tracked accounts | Finalized public WebSocket snapshot |
