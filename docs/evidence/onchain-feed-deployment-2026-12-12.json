@@ -1,0 +1,425 @@
+{
+  "checkedAt": "2026-12-12T03:04:42Z",
+  "results": [
+    {
+      "cluster": "devnet",
+      "revision": "bbc5370320cb480d0d13ed8fbc5906b921378b42",
+      "frontendDigest": "41999727646d693063af892ddd36d9cc628cb40fa8dadcf7ff34a583386a6e2b",
+      "sourceProof": {
+        "revision": "bbc5370320cb480d0d13ed8fbc5906b921378b42",
+        "verifiedSourceFiles": 2915,
+        "moduleImport": true
+      },
+      "candidateVerification": {
+        "cluster": "devnet",
+        "revision": "bbc5370320cb480d0d13ed8fbc5906b921378b42",
+        "clockProbe": {
+          "cluster": "devnet",
+          "mode": "websocket",
+          "realFinalizedNotifications": 2,
+          "slots": [
+            532120066,
+            532120067
+          ],
+          "verifiedAt": "2026-12-12T02:56:31.660Z"
+        },
+        "unitTestsPassed": true
+      },
+      "candidateUnitSummary": {
+        "tests": 33,
+        "pass": 33,
+        "fail": 0,
+        "skipped": 0
+      },
+      "activation": {
+        "cluster": "devnet",
+        "revision": "bbc5370320cb480d0d13ed8fbc5906b921378b42",
+        "appId": "54c9aa4bc83af3f5316699d4ad2201b1b08ac86d05b6a45500c66213a11f23f1",
+        "appImage": "sha256:89e0de449d1763bac7b406a9eb5cae5a51074d1398fec5c2433633059a5a03f7",
+        "gatewayId": "a175ad603a17af6c45d310c5e36302742d682dad5b96bcb60e12f46e55d7d452",
+        "gatewayImage": "sha256:f7b7bef99f2822092ebba395a767eb8267d9ba704f1d9b49e684047debb29f86",
+        "frontendDigest": "41999727646d693063af892ddd36d9cc628cb40fa8dadcf7ff34a583386a6e2b",
+        "accountFeed": {
+          "cluster": "devnet",
+          "mode": "websocket",
+          "subscriptions": 450,
+          "notifications": 0,
+          "lastNotificationAt": null,
+          "lastReconciledAt": 1797044365657,
+          "reconcileFailures": 0,
+          "sourceSlot": 532120787,
+          "droppedAccounts": 0,
+          "reconciling": false,
+          "enabled": true,
+          "cache": {
+            "cluster": "devnet",
+            "genesis": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+            "entries": 450,
+            "bytes": 57521,
+            "hits": 0,
+            "misses": 0,
+            "rejected": 0
+          }
+        },
+        "clockProbe": {
+          "cluster": "devnet",
+          "mode": "websocket",
+          "realFinalizedNotifications": 2,
+          "slots": [
+            532120800,
+            532120801
+          ],
+          "verifiedAt": "2026-12-12T02:59:28.548Z"
+        },
+        "retainedServicesVerified": 7,
+        "policyUnchanged": true,
+        "verifiedAt": "2026-12-12T02:59:28Z"
+      },
+      "currentServices": [
+        {
+          "service": "app",
+          "id": "54c9aa4bc83af3f5316699d4ad2201b1b08ac86d05b6a45500c66213a11f23f1",
+          "image": "sha256:89e0de449d1763bac7b406a9eb5cae5a51074d1398fec5c2433633059a5a03f7",
+          "health": "healthy",
+          "restartCount": 0
+        },
+        {
+          "service": "rpc-gateway",
+          "id": "a175ad603a17af6c45d310c5e36302742d682dad5b96bcb60e12f46e55d7d452",
+          "image": "sha256:f7b7bef99f2822092ebba395a767eb8267d9ba704f1d9b49e684047debb29f86",
+          "health": "healthy",
+          "restartCount": 0
+        }
+      ],
+      "retainedServices": [
+        {
+          "name": "funded-vip-devnet-tunnel-1",
+          "id": "4aa712a0a4df83e99009534626cfbc3c6276e744da97a7086a4732479c611424",
+          "status": "running",
+          "health": null,
+          "unchanged": false
+        },
+        {
+          "name": "funded-vip-devnet-agency-buyback-worker-1",
+          "id": "de67343355fa7bcbc053e831abfb5681fd75481430cd728392f5c6049ce57eb0",
+          "status": "running",
+          "health": "healthy",
+          "unchanged": true
+        },
+        {
+          "name": "funded-vip-devnet-buyback-worker-1",
+          "id": "5a3f9d371c486f9dfbabe919428281fcc03bc72b56b96d1c097a4b80013e5ffa",
+          "status": "running",
+          "health": "healthy",
+          "unchanged": true
+        },
+        {
+          "name": "funded-vip-devnet-fee-collector-1",
+          "id": "cdfde7548363faf903b81a16a96835f2528f066d484837722f1f715b000025f9",
+          "status": "running",
+          "health": "healthy",
+          "unchanged": true
+        },
+        {
+          "name": "funded-vip-devnet-price-signer-1",
+          "id": "36afd0cf5cfd90744670e2a4f9525a72bce9e6d8c8fa0941029a9e8a5ff8bb17",
+          "status": "running",
+          "health": "healthy",
+          "unchanged": true
+        },
+        {
+          "name": "funded-vip-devnet-rpc-cache-1",
+          "id": "9bb316163d2233d067c05600667ec00d41d85620cfc63a18b8b9973ed9c44685",
+          "status": "running",
+          "health": "healthy",
+          "unchanged": true
+        },
+        {
+          "name": "funded-vip-devnet-db-1",
+          "id": "391b73a8a54089765eef52706caf9a4708e4c1e6031933a8e5ccfae085c1c162",
+          "status": "running",
+          "health": "healthy",
+          "unchanged": true
+        }
+      ],
+      "tunnelRebind": {
+        "reason": "Tunnel service shares app network namespace and required recreation after app replacement",
+        "oldTunnelId": "6707c2831358dae2f2633af2d31a2bb960aadae7f8a84f6453f548f6c47fd3b6",
+        "tunnelId": "4aa712a0a4df83e99009534626cfbc3c6276e744da97a7086a4732479c611424",
+        "imageUnchanged": true,
+        "credentialsUnchanged": true,
+        "networkNamespaceMatchesApp": true,
+        "appUnchanged": true,
+        "verifiedAt": "2026-12-12T03:02:48Z"
+      },
+      "feed": {
+        "cluster": "devnet",
+        "mode": "websocket",
+        "subscriptions": 450,
+        "notifications": 0,
+        "lastNotificationAt": null,
+        "lastReconciledAt": 1797044673938,
+        "reconcileFailures": 0,
+        "sourceSlot": 532122080,
+        "droppedAccounts": 0,
+        "reconciling": false,
+        "enabled": true,
+        "cache": {
+          "cluster": "devnet",
+          "genesis": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+          "entries": 450,
+          "bytes": 57521,
+          "hits": 8,
+          "misses": 0,
+          "rejected": 0
+        }
+      },
+      "gatewayMetrics": {
+        "cluster": "devnet",
+        "requests": 2671,
+        "upstreamRequests": 1732,
+        "upstreamFailures": 0,
+        "rateLimited": 0,
+        "queueRejected": 0,
+        "queueDepth": 6,
+        "cacheHits": 448,
+        "coalescedReads": 51,
+        "accountBatchSavings": 436,
+        "upstreamVerified": true,
+        "pacing": {
+          "minIntervalMs": 160,
+          "blockIntervalMs": 2500,
+          "sendIntervalMs": 500,
+          "maxConcurrent": 2
+        }
+      },
+      "policyUnchanged": true,
+      "providerSecretReadOnly": true,
+      "publicVerification": {
+        "cluster": "devnet",
+        "origin": "https://funded.vip",
+        "checkedAt": "2026-12-12T03:02:57.536Z",
+        "frontendDigest": "41999727646d693063af892ddd36d9cc628cb40fa8dadcf7ff34a583386a6e2b",
+        "subscriptions": 450,
+        "notifications": 0,
+        "reconcileFailures": 0,
+        "lastReconciledAt": 1797044546925,
+        "publicSocketSnapshot": true,
+        "sourceSlot": 532121665,
+        "commitment": "finalized"
+      },
+      "smokeVerification": {
+        "command": "SMOKE_BASE_URL=https://funded.vip node node_modules/playwright/cli.js test tests/smoke/navigation.spec.mjs tests/smoke/startup-recovery.spec.mjs --grep 'Portfolio navigation|public routes stay usable|optional module failure' --reporter=list",
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "projects": [
+          "desktop",
+          "mobile"
+        ],
+        "elapsedSeconds": 20.2,
+        "evidenceKind": "Observed CLI completion in deployment session"
+      }
+    },
+    {
+      "cluster": "mainnet-beta",
+      "revision": "5eb32fa890c76d7b356bf5701fda0d822ee8bfbe",
+      "frontendDigest": "7adc1981a04046a572339f04e47b67b2a3ff99e1450b18770642fc259ff9bc2e",
+      "sourceProof": {
+        "revision": "5eb32fa890c76d7b356bf5701fda0d822ee8bfbe",
+        "verifiedSourceFiles": 2895,
+        "moduleImport": true
+      },
+      "candidateVerification": {
+        "cluster": "mainnet-beta",
+        "revision": "5eb32fa890c76d7b356bf5701fda0d822ee8bfbe",
+        "clockProbe": {
+          "cluster": "mainnet-beta",
+          "mode": "websocket",
+          "realFinalizedNotifications": 2,
+          "slots": [
+            480443216,
+            480443217
+          ],
+          "verifiedAt": "2026-12-12T02:49:59.411Z"
+        },
+        "unitTestsPassed": true
+      },
+      "candidateUnitSummary": {
+        "tests": 33,
+        "pass": 33,
+        "fail": 0,
+        "skipped": 0
+      },
+      "activation": {
+        "cluster": "mainnet-beta",
+        "revision": "5eb32fa890c76d7b356bf5701fda0d822ee8bfbe",
+        "appId": "0b3ea9dc052f83a6213903718a8f41edce87bad222f94aced29d5d0c2d7e2227",
+        "appImage": "sha256:31926a790312f8d985d5386d2ff1792c984e6e8bb8b362c17d0047221117c680",
+        "gatewayId": "da97c74965b50c0dc1ad718dc1db0692129639d2bda9ef4ca18863c0bf53443a",
+        "gatewayImage": "sha256:f7b7bef99f2822092ebba395a767eb8267d9ba704f1d9b49e684047debb29f86",
+        "frontendDigest": "7adc1981a04046a572339f04e47b67b2a3ff99e1450b18770642fc259ff9bc2e",
+        "accountFeed": {
+          "cluster": "mainnet-beta",
+          "mode": "websocket",
+          "subscriptions": 58,
+          "notifications": 0,
+          "lastNotificationAt": null,
+          "lastReconciledAt": 1797043950698,
+          "reconcileFailures": 0,
+          "sourceSlot": 480443921,
+          "droppedAccounts": 0,
+          "reconciling": false,
+          "enabled": true,
+          "cache": {
+            "cluster": "mainnet-beta",
+            "genesis": "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d",
+            "entries": 58,
+            "bytes": 7787,
+            "hits": 0,
+            "misses": 0,
+            "rejected": 0
+          }
+        },
+        "clockProbe": {
+          "cluster": "mainnet-beta",
+          "mode": "websocket",
+          "realFinalizedNotifications": 2,
+          "slots": [
+            480443935,
+            480443936
+          ],
+          "verifiedAt": "2026-12-12T02:52:33.577Z"
+        },
+        "retainedServicesVerified": 3,
+        "policyUnchanged": true,
+        "verifiedAt": "2026-12-12T02:52:33Z"
+      },
+      "currentServices": [
+        {
+          "service": "app",
+          "id": "0b3ea9dc052f83a6213903718a8f41edce87bad222f94aced29d5d0c2d7e2227",
+          "image": "sha256:31926a790312f8d985d5386d2ff1792c984e6e8bb8b362c17d0047221117c680",
+          "health": "healthy",
+          "restartCount": 0
+        },
+        {
+          "service": "rpc-gateway",
+          "id": "da97c74965b50c0dc1ad718dc1db0692129639d2bda9ef4ca18863c0bf53443a",
+          "image": "sha256:f7b7bef99f2822092ebba395a767eb8267d9ba704f1d9b49e684047debb29f86",
+          "health": "healthy",
+          "restartCount": 0
+        }
+      ],
+      "retainedServices": [
+        {
+          "name": "richpad-mainnet-https-1",
+          "id": "d151cc014f7aa185e74b27eb3aa5f092c4aeadcdf10ca832481a74cb3ae15d6e",
+          "status": "running",
+          "health": "healthy",
+          "unchanged": true
+        },
+        {
+          "name": "richpad-mainnet-db-1",
+          "id": "9dfad8bcec5a4e445b3a211f87192647c546049d6b2660e1d1221eb1aa6a13dd",
+          "status": "running",
+          "health": "healthy",
+          "unchanged": true
+        },
+        {
+          "name": "richpad-mainnet-rpc-cache-1",
+          "id": "472896c8c9b1f47732ee77e62fa40a6ce97435403986434dc2409d49830325a4",
+          "status": "running",
+          "health": "healthy",
+          "unchanged": true
+        }
+      ],
+      "tunnelRebind": null,
+      "feed": {
+        "cluster": "mainnet-beta",
+        "mode": "websocket",
+        "subscriptions": 58,
+        "notifications": 25,
+        "lastNotificationAt": 1797044662076,
+        "lastReconciledAt": 1797044670487,
+        "reconcileFailures": 0,
+        "sourceSlot": 480447277,
+        "droppedAccounts": 0,
+        "reconciling": false,
+        "enabled": true,
+        "cache": {
+          "cluster": "mainnet-beta",
+          "genesis": "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d",
+          "entries": 58,
+          "bytes": 7787,
+          "hits": 8,
+          "misses": 0,
+          "rejected": 0
+        }
+      },
+      "gatewayMetrics": {
+        "cluster": "mainnet-beta",
+        "requests": 221,
+        "upstreamRequests": 200,
+        "upstreamFailures": 0,
+        "rateLimited": 0,
+        "queueRejected": 0,
+        "queueDepth": 0,
+        "cacheHits": 12,
+        "coalescedReads": 10,
+        "accountBatchSavings": 0,
+        "upstreamVerified": true,
+        "pacing": {
+          "minIntervalMs": 160,
+          "blockIntervalMs": 2500,
+          "sendIntervalMs": 500,
+          "maxConcurrent": 2
+        }
+      },
+      "policyUnchanged": true,
+      "providerSecretReadOnly": true,
+      "publicVerification": {
+        "cluster": "mainnet-beta",
+        "origin": "https://richpad.fun",
+        "checkedAt": "2026-12-12T03:04:56.050Z",
+        "frontendDigest": "7adc1981a04046a572339f04e47b67b2a3ff99e1450b18770642fc259ff9bc2e",
+        "subscriptions": 58,
+        "notifications": 25,
+        "reconcileFailures": 0,
+        "lastReconciledAt": 1797044670487,
+        "publicSocketSnapshot": true,
+        "sourceSlot": 480447277,
+        "commitment": "finalized"
+      },
+      "smokeVerification": {
+        "command": "SMOKE_BASE_URL=https://richpad.fun node node_modules/playwright/cli.js test tests/smoke/navigation.spec.mjs tests/smoke/startup-recovery.spec.mjs --grep 'Portfolio navigation|public routes stay usable|optional module failure' --reporter=list",
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "projects": [
+          "desktop",
+          "mobile"
+        ],
+        "elapsedSeconds": 17.2,
+        "evidenceKind": "Observed CLI completion in deployment session"
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "authorization": "Deploy these changes and enable the live WebSocket feed on both devnet and mainnet.",
+  "deploymentDirectory": "/opt/richpad/onchain-feed-20261212",
+  "featureRevision": "5eb32fa890c76d7b356bf5701fda0d822ee8bfbe",
+  "baseRevisions": {
+    "devnet": "3ce2a0f518b7d7109d651824b057e16d320eef88",
+    "mainnet-beta": "f6579150ddf3be38512eabe1fac67288f5959305"
+  },
+  "operationalNotes": [
+    "Devnet was refreshed onto the concurrently deployed claim-recovery baseline before activation; its claim changes have no overlap with the 37 feed release files.",
+    "Devnet predecessor reported DRAIN_UNCONFIRMED during its existing 120-second stop window. The financial shutdown guard was not changed or bypassed; clean financial drain is not claimed.",
+    "The devnet gateway was started while app replacement waited. The tunnel then required recreation because network_mode service:app still referenced the removed app container namespace. Same tunnel image and credential mounts were verified.",
+    "The initial devnet public smoke failed during the tunnel outage. After rebinding the tunnel, all six selected desktop/mobile cases and the public finalized WebSocket snapshot check passed.",
+    "Devnet tracked accounts were idle at capture; zero ordinary feed notifications is not offered as delivery proof. A read-only real finalized Clock subscription in the activated app received two distinct increasing slots on each network.",
+    "No provider capacity increase, program deployment, financial policy activation, user wallet signature or manual financial canary was performed. Existing workers continued their configured work.",
+    "This capture establishes deployment and live feed operation, not production latency percentiles or financial acceptance."
+  ]
+}
