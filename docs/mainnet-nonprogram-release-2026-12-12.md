@@ -28,6 +28,6 @@ The agent submitted no financial transaction. Owner-signed listing burns, boost 
 
 The previous `e1ec3679` image, original Compose chain, fresh backups and exact release evidence remain on the server. The accepted overlay is `/opt/richpad/mainnet/f6579150ddf3be38512eabe1fac67288f5959305-nonprogram-20261212/compose.override.json`. A later rollback after owner activity requires preserving and reconciling any new financial originals; this deployment does not close accepted-send or financial restore/recovery acceptance.
 
-The selected on-chain program remains unadmitted and its 14 live financial acceptance cases are unchanged. Automatic Mainnet trading-referral commissions remain disabled. On-chain-feed and connected-wallet-X code outside the frozen 6579150 revision is excluded.
+The selected on-chain program remains unadmitted and its 14 live financial acceptance cases are unchanged. Automatic Mainnet trading-referral commissions remain disabled. On-chain-feed and connected-wallet-X code outside the frozen `f6579150` revision is excluded.
 
 [Machine-readable evidence](evidence/mainnet-nonprogram-release-2026-12-12.json) · [Exact-source hosted CI](https://github.com/roger-morrision/funded.app/actions/runs/48912360249) · [Remaining acceptance ledger](devnet-mainnet-remaining-acceptance-2026-12-10.md)
