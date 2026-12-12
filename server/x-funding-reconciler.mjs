@@ -3,11 +3,10 @@ import { Connection } from '@solana/web3.js';
 import { rewardAddresses } from './automatic-reward-chain.mjs';
 import { loadFinalizedV3RewardFunding } from './v3-reward-funding-proof.mjs';
 import { financialRecordNetwork } from './financial-network.mjs';
+import { hasXWalletPrefundingMarker } from './v3-reward-funding-records.mjs';
 
-// A combined X reward transfer can finalize on-chain after the claim request that sent it gave up
-// waiting ("verification pending"). Only the owner's next Claim click used to finish those rows.
-// This finalizes them in the background. It only reads the chain and never signs or resends, so
-// a transfer that did not land is left for the owner's claim to retry.
+// Finish legacy transfers that finalize after their request stops waiting.
+// The native wallet path reconciles its own wires and fee evidence when the owner returns.
 export async function reconcileXFundingRows({ store, connection, programId, authority, cluster = 'devnet',
   minAgeMs = 120_000, now = Date.now(), loadFunding = loadFinalizedV3RewardFunding, logger = console }) {
   const state = await store.read();
@@ -15,12 +14,13 @@ export async function reconcileXFundingRows({ store, connection, programId, auth
   const done = [];
   const seen = new Set();
   for (const row of Object.values(rows)) {
-    if (!row?.batch || row.status !== 'verification-pending' || !row.signature || seen.has(row.signature)) continue;
+    if (!row?.batch || hasXWalletPrefundingMarker(row) || row.status !== 'verification-pending' || !row.signature || seen.has(row.signature)) continue;
     seen.add(row.signature);
     if (now - Date.parse(row.startedAt || 0) < minAgeMs) continue;
     const { batch } = row, launch = state.launches?.[row.mint];
     const members = batch.sources.map(item => rows[item.source]);
-    if (members.some(member => !member || member.signature !== row.signature || !isDeepStrictEqual(member.batch, batch))) continue;
+    if (members.some(member => !member || hasXWalletPrefundingMarker(member)
+      || member.signature !== row.signature || !isDeepStrictEqual(member.batch, batch))) continue;
     if (!launch?.onchainVerified || launch.pumpFeeRoute?.scope !== 'per-mint-v3' || launch.pumpFeeRoute.programId !== programId) continue;
     try {
       const recipient = rewardAddresses({ programId, authority:authority.publicKey, mint:row.mint }).vault;
@@ -33,7 +33,8 @@ export async function reconcileXFundingRows({ store, connection, programId, auth
         || proof.amount !== batch.totalAmount || proof.balanceDeltaVerified !== true || proof.recipient !== row.recipient) continue;
       const saved = await store.update(current => {
         const live = batch.sources.map(item => current.v3CreatorRewardFunding?.[item.source]);
-        if (live.some(member => !member || member.status !== 'verification-pending' || member.signature !== row.signature
+        if (live.some(member => !member || hasXWalletPrefundingMarker(member)
+          || member.status !== 'verification-pending' || member.signature !== row.signature
           || !isDeepStrictEqual(member.batch, batch))) return false;
         for (const item of batch.sources) {
           const member = current.v3CreatorRewardFunding[item.source];

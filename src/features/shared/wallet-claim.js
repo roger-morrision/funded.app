@@ -17,7 +17,7 @@ export const needsWalletSignature=data=>data?.status===WALLET_SIGNATURE_STATUS
 
 // Wraps an API request: an answer asking for the wallet's approval is signed (by `signOne`)
 // and the same request is repeated once with the signature(s).
-export const walletPaying=(request,signOne)=>async(path,options={})=>{
+export const walletPaying=(request,signOne)=>async(path,{assertWalletCurrent,...options}={})=>{
   const match=path.match(/^\/api\/tokens\/([^/]+)\/v3-x-claim(?:-batch\/execute|\/[^/]+\/execute)$/),xClaim=Boolean(match);
   const pollOptions=xClaim?{...options,body:{...(options.body||{})}}:options;
   if(xClaim)for(const key of ['walletSignedTransaction','walletSignedTransactions','walletApprovalId'])delete pollOptions.body[key];
@@ -44,7 +44,11 @@ export const walletPaying=(request,signOne)=>async(path,options={})=>{
     const timer=setTimeout(()=>controller.abort(Object.assign(new Error('Claim verification is still running. Check this same claim again shortly.'),{code:WALLET_CLAIM_PENDING})),120_000);
     const send=async requestOptions=>{
       controller.signal.throwIfAborted();
-      return Promise.race([request(path,{...requestOptions,signal:controller.signal}),stopped]);
+      // The X caller supplies a local guard for each poll and signed relay.
+      assertWalletCurrent?.();
+      const result=await Promise.race([request(path,{...requestOptions,signal:controller.signal}),stopped]);
+      assertWalletCurrent?.();
+      return result;
     };
     options.signal?.addEventListener('abort',cancel,{once:true});
     try{
@@ -131,6 +135,7 @@ export function walletClaimSigner(appState,session,{onApprovalRequested=()=>{}}=
     if(typeof provider?.signTransaction!=='function'&&typeof provider?.signAllTransactions!=='function')
       throw new Error('This wallet cannot approve claims. Connect a wallet that can sign transactions.');
     const {Transaction}=await appState.getSolana();
+    appState.assertWalletSessionCurrent(session);
     const transactions=preparedList.flatMap(data=>{
       const encodedList=typeof data.transaction==='string'?[data.transaction]:data.transactions;
       const tokenSymbol=claimTokenSymbol(appState,data);
@@ -148,9 +153,21 @@ export function walletClaimSigner(appState,session,{onApprovalRequested=()=>{}}=
       const {blockhash}=await (await appState.getTradePreviewConnection()).getLatestBlockhash('confirmed');
       if(blockhash)for(const transaction of transactions)transaction.recentBlockhash=blockhash;
     }catch{/* The prepared blockhash is still used. */}
+    const approve=async prompt=>{
+      appState.assertWalletSessionCurrent(session);
+      await onApprovalRequested();
+      appState.assertWalletSessionCurrent(session);
+      const result=await prompt();
+      appState.assertWalletSessionCurrent(session);
+      return result;
+    };
     let signed;
-    if(transactions.length>1&&typeof provider.signAllTransactions==='function'){onApprovalRequested();signed=await provider.signAllTransactions(transactions);}
-    else{signed=[];for(const transaction of transactions){onApprovalRequested();signed.push(await provider.signTransaction(transaction));}}
+    if(transactions.length>1&&typeof provider.signAllTransactions==='function'){
+      signed=await approve(()=>provider.signAllTransactions(transactions));
+    }else{
+      signed=[];
+      for(const transaction of transactions)signed.push(await approve(()=>provider.signTransaction(transaction)));
+    }
     appState.assertWalletSessionCurrent(session);
     if(!Array.isArray(signed)||signed.length!==transactions.length)throw new Error('The wallet returned an incomplete approval.');
     const encoded=signed.map(transaction=>appState.bytesToBase64(transaction.serialize({requireAllSignatures:false,verifySignatures:false})));
