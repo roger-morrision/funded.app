@@ -36,9 +36,9 @@ export function startLiveSocket({ WebSocketImpl = globalThis.WebSocket } = {}) {
     socket.onmessage = event => {
       let message; try { message = JSON.parse(event.data); } catch { return; }
       if (message?.op === 'snap' && typeof message.path === 'string')
-        rememberLive(message.path, message.body, { ageMs: Math.max(0, Date.now() - Number(message.at || Date.now())), maxAgeMs: Number(message.maxAgeMs) || 30_000 });
+        rememberLive(message.path, message.body, { ageMs: Math.max(0, Date.now() - Number(message.at || Date.now())), maxAgeMs: Number(message.maxAgeMs) || 30_000, freshness:message.freshness });
       if (message?.op === 'fresh' && typeof message.path === 'string')
-        confirmLive(message.path, { ageMs: Math.max(0, Date.now() - Number(message.at || Date.now())), maxAgeMs: Number(message.maxAgeMs) || 30_000 });
+        confirmLive(message.path, { ageMs: Math.max(0, Date.now() - Number(message.at || Date.now())), maxAgeMs: Number(message.maxAgeMs) || 30_000, freshness:message.freshness });
     };
     socket.onclose = () => { socket = null; schedule(); };
     socket.onerror = () => {};

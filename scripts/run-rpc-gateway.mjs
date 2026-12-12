@@ -20,12 +20,12 @@ const paidPool=process.env.FUNDED_RPC_PAID_URLS_FILE?(await readFile(process.env
 const rotating=freeUrls.length>0||paidPool.length>1;
 const pacing=rpcGatewayCapacity(freeUrls.length>0?{minIntervalMs:160,blockIntervalMs:2500,sendIntervalMs:500,maxConcurrent:2}:rpcGatewayPacing(url));
 const hostName=value=>new URL(value).hostname;
-const primary=rotating?createRotatingRpcTransport({
+const primary=rotating?createRotatingRpcTransport({cluster,minIntervalMs:pacing.minIntervalMs,maxConcurrent:pacing.maxConcurrent,maxSlotLag:Number(process.env.FUNDED_RPC_MAX_SLOT_LAG||32),
   free:freeUrls.map(value=>({name:hostName(value),transport:createRpcUpstreamTransport(value,{maxSockets:2})})),
   paid:paidPool.length?paidPool.map((value,index)=>({name:`${hostName(value)}#${index+1}`,transport:createRpcUpstreamTransport(value,{maxSockets:2})}))
     :freeUrls.includes(url)?[]:[{name:hostName(url),transport:createRpcUpstreamTransport(url,{maxSockets:pacing.maxConcurrent})}]})
   :createRpcUpstreamTransport(url,{maxSockets:pacing.maxConcurrent});
-const transport=freeUrls.length>0?primary:isHeliusRpc(url)?createRpcFailoverTransport({primary,publicTransport:createRpcUpstreamTransport(publicRpcForCluster(cluster),{maxSockets:2}),cluster,
+const transport=freeUrls.length>0?primary:isHeliusRpc(url)||process.env.FUNDED_RPC_FALLBACK_URL?createRpcFailoverTransport({primary,publicTransport:createRpcUpstreamTransport(process.env.FUNDED_RPC_FALLBACK_URL||publicRpcForCluster(cluster),{maxSockets:2}),cluster,
   // Public Devnet can rate-limit program and settlement reads. Probe the paid
   // provider again after its transient cooldown instead of staying on public
   // RPC for ten minutes after one burst of 429 responses.

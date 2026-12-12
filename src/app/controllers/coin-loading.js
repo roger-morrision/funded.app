@@ -7,6 +7,7 @@ import { coinUnavailableMessage } from '../../features/coin/unavailable-message.
 import { renderCoinBurnDashboard } from '../../features/coin/burn-dashboard.js';
 import { rememberCoinJourney } from '../../features/experience/coin-journey-state.js';
 import { serverCoinIdentity } from '../../features/coin/server-identity.js';
+import {readSharedCoinSnapshot} from '../../features/coin/shared-snapshot.js';
 
 export function linkedSharedRouterFeeCollections(ledgerData, curveCreator) {
   const router = ledgerData?.sharedRouter;
@@ -23,10 +24,21 @@ export function verifiedV3FeeLedger(response, mint, cluster) {
 
 // Dependencies and mutable application state are read live through appState.
 export function createCoinLoadingController(appState) {
+  let directSnapshot=null;
+  globalThis.addEventListener?.('funded:live-update',event=>{
+    const mint=appState.getCoinMintAddress?.(),loadId=appState.coinLoadId;
+    if(!mint||directSnapshot?.mint!==mint||directSnapshot.loadId!==loadId||event.detail?.path!==`/api/tokens/${mint}/onchain`||appState.coinTradeEstimate?.mint!==mint)return;
+    void appState.apiRequest(event.detail.path).then(response=>{
+      const snapshot=response?.available?response.data:null;
+      if(loadId===appState.coinLoadId&&snapshot?.mint===mint&&snapshot.cluster===appState.EXPLORE_CLUSTER
+        &&snapshot.freshness?.commitment==='finalized'&&snapshot.mintInfo?.value?.data?.parsed?.info)renderEarlyMarketPrice(appState,snapshot);
+    }).catch(()=>{});
+  });
   // app-source: 981
   async function loadCoinOnChain(mintAddress){
     const isRich=mintAddress===appState.PROTOCOL_FUNDED_MINT&&appState.APP_CLUSTER===appState.EXPLORE_CLUSTER;
     const loadId = ++appState.coinLoadId;
+    directSnapshot=null;
     rememberCoinJourney({mint:mintAddress,status:'loading'});
     renderCoinBurnDashboard({mint:mintAddress,status:mintAddress?'loading':'unavailable',cluster:appState.EXPLORE_CLUSTER});
     globalThis.window?.dispatchEvent?.(new Event('funded:coin-facts-loading'));
@@ -84,9 +96,10 @@ export function createCoinLoadingController(appState) {
       const metadataProgram = new PublicKey(appState.TOKEN_METADATA_PROGRAM_ID);
       const [metadataPda] = PublicKey.findProgramAddressSync([appState.Buffer.from('metadata'), metadataProgram.toBuffer(), mint.toBuffer()], metadataProgram);
       const rpcRequest = async (promise,label) => {let timer;try{return await Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(`${label} timed out`)),12000);})]);}finally{clearTimeout(timer);}};
-      const snapshotPromise=rpcRequest(import('../../../coin-display-snapshot.js')
-        .then(({readCoinDisplaySnapshot})=>readCoinDisplaySnapshot({connection:detailConnection,mint,
-          ...(isRich?{poolAddress:appState.PROTOCOL_FUNDED_SWAP_POOL,cluster:appState.APP_CLUSTER}:{})})), 'Market snapshot RPC request')
+      const snapshotPromise=rpcRequest(readSharedCoinSnapshot({mint:mintAddress,cluster:appState.EXPLORE_CLUSTER,PublicKey,
+        apiRequest:path=>appState.apiRequest(path,{signal:AbortSignal.timeout(8000)}),
+        readDirect:()=>import('../../../coin-display-snapshot.js').then(({readCoinDisplaySnapshot})=>readCoinDisplaySnapshot({connection:detailConnection,mint,
+          ...(isRich?{poolAddress:appState.PROTOCOL_FUNDED_SWAP_POOL,cluster:appState.APP_CLUSTER}:{})}))}), 'Market snapshot RPC request')
         .then(snapshot=>{if(loadId===appState.coinLoadId) renderEarlyMarketPrice(appState,snapshot);return snapshot;});
       const [snapshotResult, metadataResult, largestResult, launchesResult] = await Promise.allSettled([
         snapshotPromise,
@@ -128,6 +141,7 @@ export function createCoinLoadingController(appState) {
         ? 'USDC' : quoteMint ? `${quoteMint.slice(0, 4)}…` : 'SOL';
       const priorQuote = appState.coinTradeEstimate?.mint === mintAddress ? appState.coinTradeEstimate.quoteMint : null;
       appState.coinTradeEstimate = { mint: mintAddress, symbol, curve, graduatedPool, decimals, quoteMint, quoteSymbol };
+      directSnapshot={mint:mintAddress,loadId};
       if (quoteMint && priorQuote !== quoteMint) {
         const input = document.querySelector('#trade-amount');
         if (input) input.value = '';

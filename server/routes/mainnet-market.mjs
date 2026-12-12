@@ -7,6 +7,7 @@ import { readBirdeyeTrades } from '../birdeye-trades.mjs';
 import { createHolderCountReader } from '../holder-count.mjs';
 import { supplyFacts, cachedOverview, mergeOverviewMetrics } from '../overview-metrics.mjs';
 import { metricNumber } from '../../market-metrics.js';
+import {onLiveTrade} from '../live/invalidation.mjs';
 
 // Mainnet external-token data: free sources first (DexScreener, Jupiter,
 // GeckoTerminal), paid Birdeye only as fallback. Results are written to the
@@ -17,7 +18,11 @@ export function createMainnetMarketRoutes({ solanaCluster, solanaRpcUrl, free, t
   // Trader ranking from the fee wallet's on-chain history, refreshed every minute.
   const tradeLedger = solanaCluster === 'mainnet-beta' ? createMainnetTradeLedger({ store, rpcUrl: solanaRpcUrl, feeOwner: process.env.FUNDED_TRADE_FEE_OWNER,
     feeBps: Number(process.env.FUNDED_TRADE_FEE_BPS) > 0 ? Number(process.env.FUNDED_TRADE_FEE_BPS) : 100 }) : null;
-  if (tradeLedger?.configured) setInterval(() => { void tradeLedger.sync().catch(() => {}); }, 60_000).unref?.();
+  const ledgerTimer=tradeLedger?.configured?setInterval(() => { void tradeLedger.sync({maxAgeMs:10_000}).catch(() => {}); }, 5_000):null;
+  ledgerTimer?.unref?.();
+  const stopLedgerHints=tradeLedger?.configured?onLiveTrade((_mint,freshness)=>{
+    if(freshness?.source!=='trade-ledger'&&(!freshness?.cluster||freshness.cluster===solanaCluster))void tradeLedger.sync({maxAgeMs:1000}).catch(()=>{});
+  }):()=>{};
   // Keep listed tokens' holder lists and counts warm so the first visitor does not wait.
   async function warmRegistryHolders() {
     const state = await store.read().catch(() => ({}));
@@ -129,7 +134,7 @@ export function createMainnetMarketRoutes({ solanaCluster, solanaRpcUrl, free, t
     return merged;
   }
 
-  return async function handleMainnetMarketRoutes(req, res, url) {
+  const handle=async function handleMainnetMarketRoutes(req, res, url) {
     if (await handleWalletHoldings(req, res, url)) return true;
     if (solanaCluster !== 'mainnet-beta') return false;
     if (await handleTokenLogo(req, res, url)) return true;
@@ -271,5 +276,7 @@ export function createMainnetMarketRoutes({ solanaCluster, solanaRpcUrl, free, t
     }
     return false;
   };
+  handle.close=()=>{clearInterval(ledgerTimer);stopLedgerHints();};
+  return handle;
 }
 export { dexMarketActivity };

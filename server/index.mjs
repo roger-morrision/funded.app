@@ -494,7 +494,7 @@ async function handle(req, res) {
 }
 
 await startShareVisitCleanup({ store });
-startAppListener({port,host,handle,solanaRpcUrl});
+startAppListener({port,host,handle,solanaRpcUrl,store,getPrimaryRich,onClose:()=>handleMainnetMarketRoutes.close?.()});
 startApiFinancialWorkerServices({solanaCluster,solanaRpcUrl,fundedTokenMint,getPrimaryRich,automaticRewardStore,v3AuthorityKeypair,keeperKeypair,referralPayoutKeypair,dailyBonusRuntime,store,appTradeReferrals});
 createLaunchPostEmailWorker({store,connection:new Connection(solanaRpcUrl,'finalized'),cluster:solanaCluster}).start();
 createMigrationPostEmailWatcher({store,connection:new Connection(solanaRpcUrl,'finalized'),cluster:solanaCluster}).start();

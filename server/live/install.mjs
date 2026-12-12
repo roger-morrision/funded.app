@@ -11,7 +11,7 @@ const SKIP_HEADERS = new Set(['date', 'content-length', 'etag', 'set-cookie', 'x
 const MAX_SOCKETS = 2_000, MAX_PATHS_PER_SOCKET = 40;
 
 // Raw JSON bodies are embedded as-is rather than re-encoded as strings.
-const snapMessage = (path, snap, maxAgeMs) => `{"op":"snap","path":${JSON.stringify(path)},"at":${snap.at},"maxAgeMs":${maxAgeMs},"body":${snap.body}}`;
+const snapMessage = (path, snap, maxAgeMs) => `{"op":"snap","path":${JSON.stringify(path)},"at":${snap.at},"maxAgeMs":${maxAgeMs},"freshness":${JSON.stringify(snap.freshness||null)},"body":${snap.body}}`;
 
 function allowedOrigin(origin, configured, host) {
   if (!origin) return false;
@@ -24,7 +24,7 @@ function allowedOrigin(origin, configured, host) {
 // coldWaitMs: how long a reader of a cold shared topic waits for the one refresh every reader
 // shares. After an idle spell a first visit asks for about twenty shared topics at once, and
 // a short wait answered several of them 503 although their refresh finished a moment later.
-export function installLiveData({ server, handle, env = process.env, coldWaitMs = 10_000 }) {
+export function installLiveData({ server, handle, env = process.env, coldWaitMs = 10_000, onDemand, getFeedStats=()=>({enabled:false}) }) {
   const enabled = env.FUNDED_LIVE_DATA !== 'false';
   if (!enabled) return handle;
   const apiLatency=createLatencyMetrics();
@@ -39,7 +39,9 @@ export function installLiveData({ server, handle, env = process.env, coldWaitMs 
       res.on('end', () => {
         const kept = {}; for (const [name, value] of Object.entries(res.headers)) if (!SKIP_HEADERS.has(name)) kept[name] = value;
         if (res.statusCode === 200 && String(res.headers['content-type'] || '').includes('application/json')) headers.set(path, kept);
-        resolve({ status: !res.headers['set-cookie'] && String(res.headers['content-type'] || '').includes('application/json') ? res.statusCode : 0, body: Buffer.concat(chunks).toString('utf8') });
+        const body=Buffer.concat(chunks).toString('utf8');
+        let freshness;try{freshness=JSON.parse(body)?.freshness;}catch{}
+        resolve({ status: !res.headers['set-cookie'] && String(res.headers['content-type'] || '').includes('application/json') ? res.statusCode : 0, body, freshness });
       });
       res.on('error', reject);
     });
@@ -47,13 +49,13 @@ export function installLiveData({ server, handle, env = process.env, coldWaitMs 
     req.on('error', reject);
     req.end();
   });
-  const hub = createLiveHub({ read });
+  const hub = createLiveHub({ read, onDemand });
   hub.start();
-  const dirty=new Set();let invalidationTimer;
+  const dirty=new Map();let invalidationTimer;
   const stopTradeHints=onLiveTrade(mint=>{
-    for(const path of [...tokenTopicPaths(mint),'/api/leaderboard/traders','/api/analytics/summary','/api/buyback/status'])dirty.add(path);
+    for(const path of [...tokenTopicPaths(mint),'/api/leaderboard/traders','/api/leaderboard/traders?window=24h','/api/leaderboard/traders?window=today','/api/analytics/summary','/api/buyback/status'])dirty.set(path,Date.now());
     if(!invalidationTimer)invalidationTimer=setTimeout(()=>{
-      invalidationTimer=null;for(const path of dirty)hub.refreshDemanded(path);dirty.clear();
+      invalidationTimer=null;for(const [path,at] of dirty)hub.refreshDemanded(path,at);dirty.clear();
     },250);
   });
 
@@ -71,13 +73,15 @@ export function installLiveData({ server, handle, env = process.env, coldWaitMs 
         sendJson(res, 200, `{"serverTime":${boot.serverTime},"entries":{${parts.join(',')}}}`, { 'x-content-type-options': 'nosniff' });
         return;
       }
-      if (path === '/api/live/status') { sendJson(res, 200, JSON.stringify({ ...hub.stats(), sockets: sockets.clients.size,apiLatency:apiLatency.snapshot() })); return; }
+      if (path === '/api/live/status') { sendJson(res, 200, JSON.stringify({ ...hub.stats(), sockets: sockets.clients.size,apiLatency:apiLatency.snapshot(),accountFeed:getFeedStats() })); return; }
       const topic = liveTopic(path);
       if (topic && !req.headers.authorization && !req.headers.cookie) {
         const snap = hub.lookup(path) || await hub.load(path, { waitMs: topic.global ? coldWaitMs : 1_500 });
         if(snap&&snap.status!==200){sendJson(res,snap.status,snap.body,{'retry-after':'2'});return;}
         if (snap) {
           const extra = { ...(headers.get(path) || {}), etag: `"${snap.etag}"`, 'cache-control': 'no-cache', 'x-live-cache': snap.state, 'x-live-checked-at': new Date(snap.at).toISOString(), 'x-live-refreshing': String(snap.state==='stale'), age: String(Math.floor((Date.now() - snap.at) / 1000)) };
+          if(Number.isSafeInteger(snap.freshness?.sourceSlot))extra['x-live-source-slot']=String(snap.freshness.sourceSlot);
+          if(snap.freshness?.commitment)extra['x-live-commitment']=snap.freshness.commitment;
           if (req.headers['if-none-match'] === `"${snap.etag}"`) { res.writeHead(304, extra); res.end(); return; }
           res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', ...extra });
           res.end(req.method === 'HEAD' ? undefined : snap.body);
@@ -113,7 +117,8 @@ export function installLiveData({ server, handle, env = process.env, coldWaitMs 
       const push = (path, snap, { unchanged = false } = {}) => {
         if (client.readyState !== WebSocket.OPEN || client.bufferedAmount >= 1_000_000) return;
         const maxAgeMs = (hub.intervalOf(path) || 30_000) * 2;
-        client.send(unchanged ? `{"op":"fresh","path":${JSON.stringify(path)},"at":${snap.at},"maxAgeMs":${maxAgeMs}}` : snapMessage(path, snap, maxAgeMs));
+        if(snap.triggeredAt)apiLatency.observe('eventToPush',Date.now()-snap.triggeredAt);
+        client.send(unchanged ? `{"op":"fresh","path":${JSON.stringify(path)},"at":${snap.at},"maxAgeMs":${maxAgeMs},"freshness":${JSON.stringify(snap.freshness||null)}}` : snapMessage(path, snap, maxAgeMs));
       };
       client.on('pong', () => { alive = true; });
       client.on('error', () => {});
@@ -139,5 +144,6 @@ export function installLiveData({ server, handle, env = process.env, coldWaitMs 
   const heartbeat = setInterval(() => { for (const client of sockets.clients) { if (!client.alive?.()) client.terminate(); else client.ping(); } }, 30_000);
   heartbeat.unref?.();
   server.on('close', () => { stopTradeHints();clearTimeout(invalidationTimer);clearInterval(heartbeat); hub.stop(); for (const client of sockets.clients) client.terminate(); });
+  liveHandle.liveHub=hub;
   return liveHandle;
 }

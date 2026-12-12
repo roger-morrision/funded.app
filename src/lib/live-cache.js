@@ -26,23 +26,27 @@ export function sweepLiveCache() {
   while (store.size > MAX_ENTRIES || storedBytes > MAX_BYTES) remove(store.keys().next().value);
 }
 
-export function rememberLive(path, body, { ageMs = 0, maxAgeMs = 30_000, quiet = false } = {}) {
+export function rememberLive(path, body, { ageMs = 0, maxAgeMs = 30_000, quiet = false, freshness=null } = {}) {
   if (typeof path !== 'string' || !liveTopic(path) || body == null) return;
+  const prior=store.get(path);
+  if(prior?.freshness?.cluster===freshness?.cluster&&Number.isSafeInteger(freshness?.sourceSlot)
+    &&freshness.sourceSlot<prior.freshness.sourceSlot)return;
   const encoded = typeof body === 'string' ? body : JSON.stringify(body), bytes = encoded.length * 2;
   remove(path);
   if (bytes > MAX_BYTES) return;
-  store.set(path, { body: encoded, bytes, receivedAt: Date.now() - Math.max(0, ageMs), maxAgeMs });
+  store.set(path, { body: encoded, bytes, receivedAt: Date.now() - Math.max(0, ageMs), maxAgeMs, freshness });
   storedBytes += bytes;
   sweepLiveCache();
   if (!quiet) globalThis.dispatchEvent?.(new CustomEvent('funded:live-update', { detail: { path } }));
 }
 
 // The server confirmed this path is unchanged: keep the local copy current.
-export function confirmLive(path, { ageMs = 0, maxAgeMs } = {}) {
+export function confirmLive(path, { ageMs = 0, maxAgeMs, freshness } = {}) {
   const entry = store.get(path);
   if (!entry) return;
   entry.receivedAt = Date.now() - Math.max(0, ageMs);
   if (maxAgeMs) entry.maxAgeMs = maxAgeMs;
+  if(freshness)entry.freshness=freshness;
 }
 
 const freshEntry = path => {
@@ -52,7 +56,7 @@ const freshEntry = path => {
   store.delete(path); store.set(path, entry);
   return entry;
 };
-const cachedResponse = entry => new Response(entry.body, { status: 200, headers: { 'content-type': 'application/json; charset=utf-8', 'x-live-cache': 'browser', 'x-live-checked-at': new Date(entry.receivedAt).toISOString(), age: String(Math.floor((Date.now()-entry.receivedAt)/1000)) } });
+const cachedResponse = entry => new Response(entry.body, { status: 200, headers: { 'content-type': 'application/json; charset=utf-8', 'x-live-cache': 'browser', 'x-live-checked-at': new Date(entry.receivedAt).toISOString(), age: String(Math.floor((Date.now()-entry.receivedAt)/1000)),...(Number.isSafeInteger(entry.freshness?.sourceSlot)?{'x-live-source-slot':String(entry.freshness.sourceSlot)}:{}) } });
 
 export function installLiveCache() {
   if (globalThis.__richpadLiveCache || typeof globalThis.fetch !== 'function' || typeof Response !== 'function') return;
@@ -92,8 +96,12 @@ export function installLiveCache() {
         shared = original(input, rest).then(async response => {
           const body = await response.text();
           const contentType = response.headers.get('content-type') || '';
+          let freshness=null;try{freshness=JSON.parse(body)?.freshness||null;}catch{}
           if (startedGeneration === generation && response.ok && contentType.includes('application/json')
-            && !/private|no-store/i.test(response.headers.get('cache-control') || '')) rememberLive(path, body, { ageMs: Math.max(0,Number(response.headers.get('age'))||0)*1000, maxAgeMs: topic.intervalMs, quiet: true });
+            && !/private|no-store/i.test(response.headers.get('cache-control') || '')) rememberLive(path, body, { ageMs: Math.max(0,Number(response.headers.get('age'))||0)*1000, maxAgeMs: topic.intervalMs, quiet: true, freshness });
+          const newer=startedGeneration===generation?freshEntry(path):null;
+          if(newer?.freshness?.cluster===freshness?.cluster&&Number.isSafeInteger(freshness?.sourceSlot)&&newer.freshness.sourceSlot>freshness.sourceSlot)
+            return {status:200,statusText:'OK',body:newer.body,headers:cachedResponse(newer).headers};
           return { status: response.status, statusText: response.statusText, body, headers: response.headers };
         }).finally(() => { if (inFlight.get(path) === shared) inFlight.delete(path); });
         inFlight.set(path, shared);
