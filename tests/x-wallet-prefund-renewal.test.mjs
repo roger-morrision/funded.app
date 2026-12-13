@@ -155,6 +155,37 @@ test('a stalled native read times out without consuming the original or making a
  const result=f.renew(renew);await new Promise(resolve=>setImmediate(resolve));t.mock.timers.tick(30001);
  await assert.rejects(result,/expired/);assert.equal(hash(await f.store.read()),before);assert.equal(f.latest,0);
 });
+
+test('initial readiness latency does not age native facts that have not been collected',async()=>{
+ const f=renewalFixture(),renew=handler(f);let checks=0;
+ f.onCurrent=async()=>{if(++checks===1)f.clock+=30001;};
+ assert.equal(await f.renew(renew),true);
+ const saved=f.getRecord(await f.store.read());
+ assert.equal(checks,2);assert.equal(saved.approvalRenewalArchive.length,1);
+ assert.equal(saved.attempts.funding.state,'awaiting-wallet');
+ assert.equal(hash(saved.approvalRenewalArchive[0].original),f.admission.priorAttemptHash);
+ assert.equal(f.signs+f.sends,0);
+});
+
+test('a stalled initial readiness check remains bounded without reading native facts or renewing',async t=>{
+ const f=renewalFixture(),renew=handler(f),before=hash(await f.store.read()),readiness=Promise.withResolvers();let failure;
+ f.onCurrent=()=>readiness.promise;t.mock.timers.enable({apis:['setTimeout']});
+ const result=f.renew(renew).catch(error=>{failure=error;});
+ await new Promise(resolve=>setImmediate(resolve));t.mock.timers.tick(30001);
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.match(failure?.message||'',/readiness verification timed out/i);await result;
+ readiness.resolve();await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(hash(await f.store.read()),before);assert.equal(f.rpc.length,0);assert.equal(f.latest,0);
+ assert.equal(f.signs+f.sends,0);
+});
+
+test('readiness latency after native observations still expires those facts without renewal',async()=>{
+ const f=renewalFixture(),renew=handler(f),before=hash(await f.store.read());let checks=0;
+ f.onCurrent=async()=>{if(++checks===2)f.clock+=30001;};
+ await assert.rejects(f.renew(renew),/expired/);
+ assert.equal(checks,2);assert.equal(hash(await f.store.read()),before);
+ assert.equal(f.signs+f.sends,0);
+});
 test('renewed unsigned draft conforms to the ordinary funding builder and unchanged fee rent lifetime guards',async()=>{
  const f=renewalFixture(),renew=handler(f);await f.run(renew);const renewed=f.getRecord(await f.store.read()).attempts.funding;
  const ordinary=renewalFixture();await ordinary.store.update(s=>{for(const r of Object.values(s.v3CreatorRewardFunding))r.xWalletPreFunding.attempts={};});

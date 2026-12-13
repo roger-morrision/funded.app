@@ -134,12 +134,21 @@ export function createXWalletPrefundingRenewal(admission){
   if(lineage(record,a))return false;
   const {old,tx}=original(before,record,context,a);assert(!input.walletSignedTransaction&&!input.walletApprovalId,'Renewal needs a fresh unsigned wallet request.');
   if(readOuterUserFees)assert(typeof readOuterUserFees.captureRenewalGuard==='function','A captured outer X claim guard is required for renewal.');
+  // Readiness precedes the native observations whose age is limited below.
+  // The final readiness/session check and atomic original checks still run.
+  let readinessTimer;
+  try{
+   await Promise.race([Promise.resolve().then(()=>assertCurrent()),new Promise((_resolve,reject)=>{
+    readinessTimer=setTimeout(()=>reject(Error('Renewal readiness verification timed out.')),30000);
+   })]);
+  }finally{clearTimeout(readinessTimer);}
+  assert(authorize());
   let expired=false,timer;
   const started=now(),fresh=()=>assert(!expired&&safe(now())&&now()>=started&&now()-started<=30000,'Renewal native facts expired.');
   const beforeHash=hash(facts(before,context));let proof,draft,assertOuterState;
   try{
    ({proof,draft}=await Promise.race([(async()=>{
-    await assertCurrent();fresh();
+    fresh();
     if(readOuterUserFees){assertOuterState=await readOuterUserFees.captureRenewalGuard();assert(typeof assertOuterState==='function');fresh();}
     const proof=await proveExpired(connection,context,tx,a,fresh);fresh();
     const draft=await freshDraft(connection,context,old,now,fresh);await assertCurrent();fresh();assert(authorize());return{proof,draft};
