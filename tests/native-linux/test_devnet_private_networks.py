@@ -38,6 +38,12 @@ def fixture():
 
 
 class PrivateNetworkReservationsTests(unittest.TestCase):
+    def module(self):
+        spec = importlib.util.spec_from_file_location("devnet_private_networks", HELPER)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module
+
     def preserve(self, config, inspections):
         self.assertTrue(HELPER.is_file(), "Private network reservation helper is missing.")
         spec = importlib.util.spec_from_file_location("devnet_private_networks", HELPER)
@@ -160,6 +166,97 @@ class PrivateNetworkReservationsTests(unittest.TestCase):
         config["services"]["unrelated"] = {"networks": ["default"], "command": ["retained"]}
         result = self.preserve(config, inspections)
         self.assertEqual(result["services"]["unrelated"], config["services"]["unrelated"])
+
+    def partial_fixture(self):
+        config, inspections = fixture()
+        config["networks"].pop("rpc-cache")
+        config["services"] = {name: config["services"][name] for name in ["app", "agency-buyback-worker"]}
+        config["services"]["agency-buyback-worker"]["command"] = ["retained", "--loop"]
+        return config, inspections
+
+    def selected(self, config, inspections, services):
+        return self.module().preserve_selected_private_network_reservations(config, inspections, services)
+
+    def test_partial_owner_compose_preserves_only_selected_service_without_inventing_definitions(self):
+        config, inspections = self.partial_fixture()
+        before = copy.deepcopy((config, inspections))
+        result = self.selected(config, inspections, ["app"])
+        self.assertEqual(set(result["networks"]), {"database", "default"})
+        self.assertEqual(set(result["services"]), {"app", "agency-buyback-worker"})
+        self.assertEqual(result["services"]["app"]["networks"]["database"], {
+            "aliases": ["app-db"], "priority": 10, "driver_opts": {"fixture": "retained"}, "ipv4_address": "172.24.0.3"})
+        self.assertEqual(result["services"]["agency-buyback-worker"], config["services"]["agency-buyback-worker"])
+        self.assertEqual((config, inspections), before)
+        self.assertEqual(self.selected(result, inspections, ["app"]), result)
+        result["services"]["agency-buyback-worker"]["command"].append("changed-result-only")
+        self.assertEqual(config["services"]["agency-buyback-worker"]["command"], ["retained", "--loop"])
+
+    def test_partial_multiple_selection_and_exact_physical_list_attachments(self):
+        config, inspections = self.partial_fixture()
+        result = self.selected(config, inspections, ["app", "agency-buyback-worker"])
+        self.assertEqual(result["services"]["app"]["networks"]["database"]["ipv4_address"], "172.24.0.3")
+        self.assertEqual(result["services"]["agency-buyback-worker"]["networks"]["database"]["ipv4_address"], "172.24.0.5")
+        config["networks"][DATABASE] = {"external": True}
+        config["networks"].pop("database")
+        config["services"]["app"]["networks"] = [DATABASE, "default"]
+        result = self.selected(config, inspections, ["app"])
+        self.assertEqual(result["services"]["app"]["networks"], {DATABASE: {"ipv4_address": "172.24.0.3"}, "default": None})
+        self.assertEqual(result["services"]["agency-buyback-worker"], config["services"]["agency-buyback-worker"])
+
+    def test_partial_still_validates_every_unselected_live_reservation_first(self):
+        changes = [lambda rows: rows.pop(),
+                   lambda rows: rows[-1]["NetworkSettings"]["Networks"][CACHE].update(IPAMConfig=None),
+                   lambda rows: rows[-1]["Config"]["Labels"].update({"com.docker.compose.project": "foreign"}),
+                   lambda rows: rows.append(copy.deepcopy(rows[-1])),
+                   lambda rows: rows[-1]["NetworkSettings"]["Networks"][CACHE]["IPAMConfig"].update(IPv4Address="172.26.0.9")]
+        for change in changes:
+            config, inspections = self.partial_fixture()
+            change(inspections)
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                self.selected(config, inspections, ["app"])
+        config, inspections = self.partial_fixture()
+        inspections[-1]["NetworkSettings"]["Networks"][CACHE]["IPAMConfig"] = None
+        with self.assertRaisesRegex(ValueError, "explicit"):
+            self.selected({"services": None}, inspections, ["app"])
+
+    def test_partial_gateway_requires_both_real_networks_and_never_synthesizes_missing_one(self):
+        config, inspections = fixture()
+        config["services"] = {"rpc-gateway": config["services"]["rpc-gateway"]}
+        result = self.selected(config, inspections, ["rpc-gateway"])
+        self.assertEqual(result["services"]["rpc-gateway"]["networks"], {
+            "database": {"ipv4_address": "172.24.0.4"}, "rpc-cache": {"ipv4_address": "172.26.0.3"}})
+        config["networks"].pop("rpc-cache")
+        with self.assertRaises(ValueError): self.selected(config, inspections, ["rpc-gateway"])
+
+    def test_partial_rejects_selected_missing_conflicting_ambiguous_or_extra_private_attachments(self):
+        changes = [lambda c: c["services"]["app"]["networks"].pop("database"),
+                   lambda c: c["services"]["app"]["networks"]["database"].update(ipv4_address="172.24.0.9"),
+                   lambda c: c["networks"].update(duplicate={"name": DATABASE}),
+                   lambda c: c["networks"].update({DATABASE: {"name": "wrong-network"}}),
+                   lambda c: c["services"]["app"].update(networks=["database", "database"])]
+        for change in changes:
+            config, inspections = self.partial_fixture()
+            change(config)
+            with self.subTest(change=change), self.assertRaises(ValueError): self.selected(config, inspections, ["app"])
+        config, inspections = self.partial_fixture()
+        config["networks"]["rpc-cache"] = {"name": CACHE}
+        config["services"]["app"]["networks"]["rpc-cache"] = None
+        with self.assertRaises(ValueError): self.selected(config, inspections, ["app"])
+
+    def test_partial_rejects_empty_duplicate_unknown_or_missing_selected_services(self):
+        for services in [[], ["app", "app"], ["unknown"], "app", {"app"}, ["db"]]:
+            config, inspections = self.partial_fixture()
+            with self.subTest(services=services), self.assertRaises(ValueError): self.selected(config, inspections, services)
+
+    def test_pure_live_validator_proves_six_endpoints_without_compose_and_detaches_result(self):
+        _, inspections = fixture()
+        before = copy.deepcopy(inspections)
+        module = self.module()
+        result = module.validate_live_private_network_reservations(inspections)
+        self.assertEqual(result, RESERVATIONS)
+        self.assertEqual(inspections, before)
+        result[DATABASE]["app"] = "changed-result-only"
+        self.assertEqual(module.validate_live_private_network_reservations(inspections), RESERVATIONS)
 
 
 if __name__ == "__main__":

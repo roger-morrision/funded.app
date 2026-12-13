@@ -36,22 +36,7 @@ def _attachments(service):
     return _mapping(networks, "Invalid service network attachments.")
 
 
-def preserve_private_network_reservations(config, inspections):
-    """Return a detached Compose object retaining the six fixed reservations.
-
-    ``inspections`` is a list/tuple of Docker container-inspection dictionaries.
-    Every private participant must have the exact Compose project/service labels
-    and explicit ``NetworkSettings.Networks[physical].IPAMConfig.IPv4Address``.
-    Both inputs remain unchanged. Missing or conflicting evidence raises ValueError.
-    Unrelated inspections and network configuration confer no reservation authority.
-    """
-    _mapping(config, "A Compose configuration object is required.")
-    _require(type(inspections) in (list, tuple) and len(inspections) <= 64,
-             "A bounded container inspection list is required.")
-    result = deepcopy(config)
-    networks = _mapping(result.get("networks"), "Explicit private network declarations are required.")
-    services = _mapping(result.get("services"), "Compose services are required.")
-    expected = {physical: dict(members) for physical, members in _RESERVATIONS}
+def _private_network_names(networks, expected, required):
     logical_names = {}
     for physical in expected:
         candidates = []
@@ -65,33 +50,24 @@ def preserve_private_network_reservations(config, inspections):
                          "An unnamed private physical network key requires external: true.")
             if key == physical or declaration.get("name") == physical:
                 candidates.append(key)
-        _require(len(candidates) == 1, "Private network declaration is absent or ambiguous: " + physical)
-        logical_names[physical] = candidates[0]
+        _require(len(candidates) == 1 if physical in required else len(candidates) <= 1,
+                 "Private network declaration is absent or ambiguous: " + physical)
+        if candidates:
+            logical_names[physical] = candidates[0]
+    return logical_names
 
-    configured = set()
-    for service, definition in services.items():
-        _require(type(service) is str, "Invalid Compose service key.")
-        definition = _mapping(definition, "Invalid Compose service definition.")
-        attachments = _attachments(definition)
-        for physical, members in expected.items():
-            logical = logical_names[physical]
-            _require(physical == logical or physical not in attachments,
-                     "Unexpected undeclared physical private network attachment.")
-            if logical not in attachments:
-                continue
-            _require(service in members, "Unexpected private network participant: " + service)
-            attachment = attachments[logical]
-            attachment = {} if attachment is None else _mapping(attachment, "Invalid private network options.")
-            address = members[service]
-            _require("ipv4_address" not in attachment or attachment["ipv4_address"] == address,
-                     "Configured private address differs: " + service)
-            attachment["ipv4_address"] = address
-            attachments[logical] = attachment
-            definition["networks"] = attachments
-            configured.add((physical, service))
+
+def validate_live_private_network_reservations(inspections):
+    """Prove all six live reservations and return their detached fixed mapping.
+
+    This evidence-only API accepts no Compose configuration and invents none.
+    It uses the same identity, completeness and explicit-IPAM checks as the
+    strict full-project preservation API.
+    """
+    _require(type(inspections) in (list, tuple) and len(inspections) <= 64,
+             "A bounded container inspection list is required.")
+    expected = {physical: dict(members) for physical, members in _RESERVATIONS}
     required = {(physical, service) for physical, members in expected.items() for service in members}
-    _require(configured == required, "An expected private service or attachment is absent.")
-
     observed, identities, addresses = set(), set(), set()
     for row in inspections:
         row = _mapping(row, "Invalid container inspection.")
@@ -120,4 +96,95 @@ def preserve_private_network_reservations(config, inspections):
                      "Current private endpoint address differs from its explicit reservation.")
             observed.add((physical, service))
     _require(observed == required, "An expected explicit private endpoint reservation is absent.")
+    return expected
+
+
+def preserve_private_network_reservations(config, inspections):
+    """Return a detached Compose object retaining the six fixed reservations.
+
+    ``inspections`` is a list/tuple of Docker container-inspection dictionaries.
+    Every private participant must have the exact Compose project/service labels
+    and explicit ``NetworkSettings.Networks[physical].IPAMConfig.IPv4Address``.
+    Both inputs remain unchanged. Missing or conflicting evidence raises ValueError.
+    Unrelated inspections and network configuration confer no reservation authority.
+    """
+    _mapping(config, "A Compose configuration object is required.")
+    _require(type(inspections) in (list, tuple) and len(inspections) <= 64,
+             "A bounded container inspection list is required.")
+    result = deepcopy(config)
+    networks = _mapping(result.get("networks"), "Explicit private network declarations are required.")
+    services = _mapping(result.get("services"), "Compose services are required.")
+    expected = {physical: dict(members) for physical, members in _RESERVATIONS}
+    logical_names = _private_network_names(networks, expected, set(expected))
+
+    configured = set()
+    for service, definition in services.items():
+        _require(type(service) is str, "Invalid Compose service key.")
+        definition = _mapping(definition, "Invalid Compose service definition.")
+        attachments = _attachments(definition)
+        for physical, members in expected.items():
+            logical = logical_names[physical]
+            _require(physical == logical or physical not in attachments,
+                     "Unexpected undeclared physical private network attachment.")
+            if logical not in attachments:
+                continue
+            _require(service in members, "Unexpected private network participant: " + service)
+            attachment = attachments[logical]
+            attachment = {} if attachment is None else _mapping(attachment, "Invalid private network options.")
+            address = members[service]
+            _require("ipv4_address" not in attachment or attachment["ipv4_address"] == address,
+                     "Configured private address differs: " + service)
+            attachment["ipv4_address"] = address
+            attachments[logical] = attachment
+            definition["networks"] = attachments
+            configured.add((physical, service))
+    required = {(physical, service) for physical, members in expected.items() for service in members}
+    _require(configured == required, "An expected private service or attachment is absent.")
+
+    validate_live_private_network_reservations(inspections)
+    return result
+
+
+def preserve_selected_private_network_reservations(config, inspections, selected_services):
+    """Preserve only selected existing definitions after proving all six endpoints.
+
+    A service-specific Compose file need declare only networks its selected
+    services actually use. No network or service definition is synthesized;
+    unselected definitions and unrelated options remain detached and unchanged.
+    """
+    expected = validate_live_private_network_reservations(inspections)
+    _mapping(config, "A Compose configuration object is required.")
+    known_services = {service for members in expected.values() for service in members}
+    _require(type(selected_services) in (list, tuple) and 0 < len(selected_services) <= len(known_services),
+             "A nonempty bounded selected service list is required.")
+    _require(all(type(service) is str and service in known_services for service in selected_services),
+             "Unknown selected private service.")
+    _require(len(set(selected_services)) == len(selected_services), "Duplicate selected private service.")
+    result = deepcopy(config)
+    networks = _mapping(result.get("networks"), "Explicit private network declarations are required.")
+    services = _mapping(result.get("services"), "Compose services are required.")
+    required = {physical for physical, members in expected.items()
+                if any(service in members for service in selected_services)}
+    logical_names = _private_network_names(networks, expected, required)
+    for service in selected_services:
+        _require(service in services, "A selected service definition is absent.")
+        definition = _mapping(services[service], "Invalid Compose service definition.")
+        attachments = _attachments(definition)
+        for physical, members in expected.items():
+            logical = logical_names.get(physical)
+            _require(physical == logical or physical not in attachments,
+                     "Unexpected undeclared physical private network attachment.")
+            if service in members:
+                _require(logical in attachments, "A selected private network attachment is absent.")
+            if logical not in attachments:
+                continue
+            _require(service in members, "Unexpected selected private network participant: " + service)
+            attachment = attachments[logical]
+            attachment = {} if attachment is None else _mapping(attachment, "Invalid private network options.")
+            address = members[service]
+            _require("ipv4_address" not in attachment or attachment["ipv4_address"] == address,
+                     "Configured private address differs: " + service)
+            attachment["ipv4_address"] = address
+            attachments[logical] = attachment
+        definition["networks"] = attachments
     return result
