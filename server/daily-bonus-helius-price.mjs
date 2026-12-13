@@ -87,6 +87,76 @@ async function waitForPriceRead(milliseconds,signal){
   finally{clearTimeout(timer);}
 }
 
+const RPC_METHODS=new Set(['getGenesisHash','getTransactionsForAddress','getTransaction','getSignatureStatuses']);
+const MAX_DIAGNOSTIC_MS=2_147_483_647;
+function priceRpcDiagnostics(value){
+  const result={};
+  if(RPC_METHODS.has(value?.method))result.method=value.method;
+  if(Number.isSafeInteger(value?.httpStatus)&&value.httpStatus>=100&&value.httpStatus<=599)result.httpStatus=value.httpStatus;
+  if(Number.isSafeInteger(value?.rpcCode))result.rpcCode=value.rpcCode;
+  if(Number.isSafeInteger(value?.attempts)&&value.attempts>=0&&value.attempts<=4)result.attempts=value.attempts;
+  for(const field of ['elapsedMs','cooldownRemainingMs']){
+    if(typeof value?.[field]==='number'&&value[field]>=0)
+      result[field]=Math.min(MAX_DIAGNOSTIC_MS,Math.ceil(value[field]));
+  }
+  return result;
+}
+class HistoricalPriceRpcError extends Error{
+  constructor(reason,diagnostics){
+    const safe=priceRpcDiagnostics(diagnostics);
+    const detail=reason==='http'?`HTTP ${safe.httpStatus}.`:reason==='rpc'?'returned an error.':
+      reason==='deadline'?'deadline cannot accommodate the provider wait.':'request failed.';
+    super(`Helius historical price RPC ${detail}`);
+    this.name='HistoricalPriceRpcError';this.code='BONUS_PRICE_RPC_FAILED';
+    this.diagnostics=Object.freeze(safe);
+  }
+}
+// Rebuild the public projection, including through referral wrappers. Provider
+// text and even a wrapper's message are deliberately not copied to status.
+export function historicalPriceFailure(error){
+  const seen=new Set();
+  for(let depth=0;error&&depth<8&&!seen.has(error);depth++,error=error.cause){
+    seen.add(error);
+    if(error instanceof HistoricalPriceRpcError){
+      return {reason:'Helius historical price RPC failed.',priceRpc:priceRpcDiagnostics(error.diagnostics)};
+    }
+  }
+  return null;
+}
+function retryAfterMilliseconds(value,now){
+  if(typeof value!=='string')return null;
+  value=value.trim();
+  // Do not let Date.parse reinterpret malformed delay-seconds as a date.
+  if(/^\d+$/.test(value))return Number(value)*1000;
+  // JavaScript dates omit leap seconds. Validate :59, then conservatively
+  // advance the advertised instant by one second rather than ignoring :60.
+  const leapSecond=/ \d{2}:\d{2}:60(?: GMT| \d{4})$/.test(value);
+  if(leapSecond)value=value.replace(/:60(?= GMT$| \d{4}$)/,':59');
+  const month='(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)';
+  const time='(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d';
+  const modern=new RegExp(`^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun), \\d{2} ${month} \\d{4} ${time} GMT$`);
+  const obsolete=new RegExp(`^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday), (\\d{2})-(${month})-(\\d{2}) (${time}) GMT$`);
+  const asctime=new RegExp(`^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) (${month}) ( [1-9]|0[1-9]|[12]\\d|3[01]) (${time}) (\\d{4})$`);
+  const old=obsolete.exec(value),ascii=asctime.exec(value);
+  if(!modern.test(value)&&!old&&!ascii)return null;
+  const asciiNormalized=ascii?`${ascii[1]}, ${ascii[3].trim().padStart(2,'0')} ${ascii[2]} ${ascii[5]} ${ascii[4]} GMT`:null;
+  let timestamp=Date.parse(asciiNormalized||value);
+  if(old){
+    const currentYear=new Date(now).getUTCFullYear();
+    let year=currentYear-currentYear%100+Number(old[4]);
+    const dateForYear=()=>Date.parse(`${old[1].slice(0,3)}, ${old[2]} ${old[3]} ${year} ${old[5]} GMT`);
+    timestamp=dateForYear();
+    const futureLimit=new Date(now);futureLimit.setUTCFullYear(currentYear+50);
+    if(timestamp>futureLimit.getTime()){year-=100;timestamp=dateForYear();}
+  }
+  if(!Number.isFinite(timestamp))return null;
+  const canonical=new Date(timestamp).toUTCString();
+  const normalized=old?`${old[1].slice(0,3)}, ${old[2]} ${old[3]} ${canonical.slice(12,16)} ${old[5]} GMT`:asciiNormalized||value;
+  if(normalized!==canonical)return null;
+  const delay=timestamp+(leapSecond?1000:0)-now;
+  return delay>0?delay:null;
+}
+
 export function createHeliusBonusPriceReader({ rpcUrl, fetchImpl = globalThis.fetch, maxAgeSeconds = 120,
   maxPages = 5, pageSize = 100, minIntervalMs=250, max429Retries=3, retryBaseMs=1000, rpcTimeoutMs=20_000 } = {}) {
   const url = new URL(rpcUrl);
@@ -100,30 +170,60 @@ export function createHeliusBonusPriceReader({ rpcUrl, fetchImpl = globalThis.fe
     || !Number.isSafeInteger(retryBaseMs)||retryBaseMs<1||retryBaseMs>10_000
     || !Number.isSafeInteger(rpcTimeoutMs)||rpcTimeoutMs<1||rpcTimeoutMs>30_000)
     throw new Error('Invalid historical price search bounds.');
-  let networkChecked = false,queue=Promise.resolve();
+  let networkChecked = false,queue=Promise.resolve(),notBefore=0;
   const rpc = async (method, params = [], signal) => {
     signal?.throwIfAborted();
     // One queue per reader prevents the transaction/status verification pair
     // from bursting the same private provider. Queueing, backoff and transport
     // share one bounded RPC deadline; cancellation never starts a queued read.
+    const started=performance.now(),deadline=started+rpcTimeoutMs;
     const requestSignal=AbortSignal.any([AbortSignal.timeout(rpcTimeoutMs),...(signal?[signal]:[])]);
+    let attempts=0,httpStatus,rpcCode;
+    const failure=reason=>new HistoricalPriceRpcError(reason,{method,httpStatus,rpcCode,attempts,
+      elapsedMs:performance.now()-started,cooldownRemainingMs:Math.max(0,notBefore-performance.now())});
+    const active=()=>{
+      requestSignal.throwIfAborted();
+      if(performance.now()>=deadline)throw failure('deadline');
+    };
+    const wait=async milliseconds=>{
+      const target=Math.max(performance.now()+milliseconds,notBefore);
+      active();
+      if(target>=deadline)throw failure('deadline');
+      // Timers may wake early; a repeated monotonic check protects notBefore.
+      while(performance.now()<target){await waitForPriceRead(Math.ceil(target-performance.now()),requestSignal);active();}
+      active();
+    };
+    const sanitized=error=>{
+      if(signal?.aborted)return signal.reason;
+      return error instanceof HistoricalPriceRpcError?error:failure(requestSignal.aborted?'deadline':'transport');
+    };
     const task=queue.then(async()=>{
       for(let attempt=0;attempt<=max429Retries;attempt++){
-        await waitForPriceRead(minIntervalMs,requestSignal);
-        const response=await priceReadWithin(requestSignal,()=>fetchImpl(url,{method:'POST',headers:{'content-type':'application/json'},
-          body:JSON.stringify({jsonrpc:'2.0',id:1,method,params}),signal:requestSignal}));
+        await wait(minIntervalMs);active();attempts++;
+        const response=await priceReadWithin(requestSignal,()=>{
+          active();return fetchImpl(url,{method:'POST',headers:{'content-type':'application/json'},
+            body:JSON.stringify({jsonrpc:'2.0',id:1,method,params}),signal:requestSignal});
+        });
+        httpStatus=response.status;
+        if(response.status===429){
+          const delay=retryAfterMilliseconds(response.headers?.get('retry-after'),Date.now());
+          if(delay!==null)notBefore=Math.max(notBefore,performance.now()+delay);
+        }
+        active();
         if(response.status===429&&attempt<max429Retries){
           if(typeof response.arrayBuffer==='function')await priceReadWithin(requestSignal,()=>response.arrayBuffer());
-          await waitForPriceRead(retryBaseMs*2**attempt,requestSignal);continue;
+          await wait(retryBaseMs*2**attempt);continue;
         }
-        if(!response.ok)throw new Error(`Helius historical price RPC HTTP ${response.status}.`);
+        if(!response.ok)throw failure('http');
         const body=await priceReadWithin(requestSignal,()=>response.json());
-        if(body.error)throw new Error(`Helius historical price RPC ${body.error.code}.`);
+        active();
+        if(body.error){rpcCode=body.error.code;throw failure('rpc');}
         return body.result;
       }
-    });
+    }).catch(error=>{throw sanitized(error);});
     queue=task.catch(()=>{});
-    return priceReadWithin(requestSignal,()=>task);
+    try{return await priceReadWithin(requestSignal,()=>task);}
+    catch(error){throw sanitized(error);}
   };
   return async function read({ asset, beforeTime, signal }) {
     signal?.throwIfAborted();

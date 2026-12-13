@@ -4,6 +4,7 @@ import {Keypair} from '@solana/web3.js';
 import {buildDailyBonusSnapshot} from '../server/daily-bonus.mjs';
 import {createDailyBonusService} from '../server/daily-bonus-service.mjs';
 import {createDailyBonusRuntime} from '../server/daily-bonus-runtime.mjs';
+import {createHeliusBonusPriceReader} from '../server/daily-bonus-helius-price.mjs';
 
 const day='2026-12-01', now=Date.parse('2026-12-02T00:00:00Z')/1000;
 const rule='three-level-full-fees-v1';
@@ -91,4 +92,40 @@ test('unconfigured runtime remains unavailable without claiming an active config
   assert.equal(response.data.payoutEnabled,false);
   assert.equal(response.data.scoringBasis,undefined);
   assert.deepEqual(response.data.snapshots,[]);
+});
+
+test('worker failure status keeps only sanitized historical price diagnostics through wrapped causes',async()=>{
+  const privateText='private-provider-key-body-params';
+  let priceError;
+  const read=createHeliusBonusPriceReader({rpcUrl:`https://mainnet.helius-rpc.com/?api-key=${privateText}`,minIntervalMs:1,
+    fetchImpl:async()=>Response.json({error:{code:-32005,message:privateText,data:{params:[privateText]}}})});
+  try{await read({asset:'SOL',beforeTime:now});}catch(error){priceError=error;}
+  assert.ok(priceError);
+  const programId=Keypair.generate().publicKey.toBase58(),mint=Keypair.generate().publicKey.toBase58();
+  for(const mode of ['capture','execute','blocked']){
+    const ledger=mode==='execute'?{dailyBonusSnapshots:{[day]:{status:'snapshotted',
+      snapshot:{sources:[{collectionSignature:'fixture-source',allocations:[{wallet:mint,amountLamports:'1'}]}]}}}}:{};
+    const logs=[],fail=()=>{throw new Error(privateText,{cause:priceError});};
+    const runtime=createDailyBonusRuntime({solanaCluster:'devnet',solanaRpcUrl:'https://offline.invalid',
+      v3AuthorityKeypair:()=>Keypair.generate(),now:()=>now,logger:{error:value=>logs.push(value)},
+      env:{FUNDED_V3_FEE_ROUTER_PROGRAM_ID:programId,FUNDED_V3_PROGRAM_DATA_SHA256:'a'.repeat(64),
+        FUNDED_DAILY_BONUS_PAYOUT_ENABLED:mode==='execute'?'true':'false'},
+      store:{read:async()=>{
+        if(mode==='blocked')fail();
+        return {launches:{[mint]:{mint,cluster:'devnet',onchainVerified:true,createdTimestamp:now-86400,
+          feeDistribution:{fixedFunded:{communityRewards:{dailyBonus:{version:1}}}}}}};
+      }},
+      rewardStore:{read:async()=>ledger,transaction:async update=>update(ledger)},
+      serviceFactory:()=>({capture:async()=>mode==='capture'?fail():{status:'snapshotted'},execute:async()=>fail()})});
+    await runtime.tick();
+    const status=ledger.dailyBonusServiceStatus;
+    assert.equal(status.status,mode==='blocked'?'blocked':'degraded',mode);
+    if(mode!=='blocked')assert.equal(status.failures.length,1,mode);
+    const failure=mode==='blocked'?status:status.failures[0];
+    assert.equal(failure.priceRpc.method,'getGenesisHash');assert.equal(failure.priceRpc.httpStatus,200);
+    assert.equal(failure.priceRpc.rpcCode,-32005);assert.equal(failure.priceRpc.attempts,1);
+    assert.ok(Number.isSafeInteger(failure.priceRpc.elapsedMs));
+    assert.equal(logs.length,mode==='blocked'?1:0);
+    assert.doesNotMatch(JSON.stringify(status)+JSON.stringify(logs),/private-provider|https:|api-key|params/);
+  }
 });

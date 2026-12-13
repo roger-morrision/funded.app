@@ -5,7 +5,7 @@ import { createDailyBonusService } from './daily-bonus-service.mjs';
 import { dailyBonusWork } from './daily-bonus-queue.mjs';
 import { bonusSchedule } from './daily-bonus-schedule.mjs';
 import {financialProgramAllowed} from './financial-network.mjs';
-import { createHeliusBonusPriceReader } from './daily-bonus-helius-price.mjs';
+import { createHeliusBonusPriceReader, historicalPriceFailure } from './daily-bonus-helius-price.mjs';
 import { createDevnetBonusPriceReader } from './daily-bonus-devnet-price.mjs';
 import { createDailyBonusUsdEvidenceIndex } from './daily-bonus-usd-index.mjs';
 
@@ -37,6 +37,7 @@ export function createDailyBonusRuntime({ store, rewardStore, solanaCluster, sol
     }
   } catch { service = null; }
   let running = false;
+  const failureStatus=error=>historicalPriceFailure(error)||{reason:String(error.message||error).slice(0,180)};
   // Five-minute QA windows older than two hours keep their snapshot but drop
   // the settlement index used to build it; the ledger file stays small.
   async function pruneQaIndexes() {
@@ -72,7 +73,7 @@ export function createDailyBonusRuntime({ store, rewardStore, solanaCluster, sol
           progressing ||= result.status === 'indexing' && (result.progress?.completedRoutes < result.progress?.routes
             || result.reason === 'Verifying finalized settlement coverage.');
         }
-        catch (error) { failures.push({ day, reason:String(error.message || error).slice(0,180) }); }
+        catch (error) { failures.push({ day, ...failureStatus(error) }); }
         await rewardStore.transaction(state => { state.dailyBonusCaptureCursor = day; });
       }
       if (env.FUNDED_DAILY_BONUS_PAYOUT_ENABLED === 'true') {
@@ -80,7 +81,7 @@ export function createDailyBonusRuntime({ store, rewardStore, solanaCluster, sol
           cluster:solanaCluster,programId:env.FUNDED_V3_FEE_ROUTER_PROGRAM_ID });
         for (const day of work.pending) {
           try { await service.execute(day); }
-          catch (error) { failures.push({ day, reason:String(error.message || error).slice(0,180) }); }
+          catch (error) { failures.push({ day, ...failureStatus(error) }); }
           await rewardStore.transaction(state => { state.dailyBonusWorkCursor = day; });
         }
       }
@@ -89,9 +90,9 @@ export function createDailyBonusRuntime({ store, rewardStore, solanaCluster, sol
         checkedAt:new Date(now() * 1000).toISOString() }; });
       return progressing;
     } catch (error) {
-      const reason = String(error.message || error).slice(0, 180);
-      await rewardStore.transaction(state => { state.dailyBonusServiceStatus = { status:'blocked', reason, checkedAt:new Date().toISOString() }; });
-      logger.error(JSON.stringify({ event:'daily_bonus_blocked', reason }));
+      const failure = failureStatus(error);
+      await rewardStore.transaction(state => { state.dailyBonusServiceStatus = { status:'blocked', ...failure, checkedAt:new Date().toISOString() }; });
+      logger.error(JSON.stringify({ event:'daily_bonus_blocked', ...failure }));
     } finally { running = false; }
   }
   return {

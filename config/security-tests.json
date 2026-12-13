@@ -957,7 +957,21 @@
         "historical price reader serializes and paces the finalized transaction and status requests",
         "a queued historical price cancellation rejects before dispatch and cannot poison the next read",
         "historical price cancellation interrupts rate-limit backoff without another request",
-        "429 recovery cannot accept a Pyth update whose signature is not finalized"
+        "429 recovery cannot accept a Pyth update whose signature is not finalized",
+        "a 60 second Retry-After fails closed inside the original deadline without retrying early",
+        "seconds Retry-After prevents an early retry while finalized evidence still succeeds",
+        "HTTP-date Retry-After prevents dispatch before the advertised time",
+        "an exhausted 429 leaves a reader-wide cooldown for the next queued call",
+        "a queued RPC cannot acquire a fresh deadline after a preceding 429",
+        "malformed and past Retry-After retain the bounded exponential fallback",
+        "valid obsolete HTTP-date cooldowns use the RFC fifty-year interpretation",
+        "asctime HTTP-date is interpreted as UTC in a non-UTC process",
+        "leap-second HTTP-date is rounded forward instead of retrying early",
+        "cancellation during provider cooldown cannot schedule a later retry",
+        "a late 429 from an aborted fetch cannot release another attempt",
+        "expired queued and in-flight RPC deadlines cannot dispatch after a late response",
+        "synchronously late transport and JSON parsing cannot outlive the original RPC deadline",
+        "provider failures retain only typed allowlisted diagnostics and never retry JSON-RPC errors"
       ]
     },
     {
@@ -2639,7 +2653,8 @@
         "a missing historical policy is explicitly unavailable rather than inferred from current rules",
         "active QA policy reports its actual five-minute period while retained daily policies stay frozen",
         "policy extraction preserves the existing legacy and current snapshot hashes",
-        "unconfigured runtime remains unavailable without claiming an active configured scoring rule"
+        "unconfigured runtime remains unavailable without claiming an active configured scoring rule",
+        "worker failure status keeps only sanitized historical price diagnostics through wrapped causes"
       ]
     },
     {
