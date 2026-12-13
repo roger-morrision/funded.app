@@ -1,0 +1,1086 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-12-13T11:17:18.731679+00:00",
+  "phase": "partial-availability-recovered",
+  "allIssuesFixed": false,
+  "scope": "Fresh read-only current status: verified Mainnet reporting release, refused Devnet immutable rollout and temporary API-only bridge. No retirement/cold-restart or accepted-send financial admission.",
+  "mainnet": {
+    "status": "reporting-rollout-verified",
+    "sourceRevision": "6eb28e99665ef0bba076c36fcc3d3bc3d25b5ab4",
+    "image": "sha256:53d33b24e564fd9d25966cbd387db08899a350420c3cf3b0a4928b2aac03284f",
+    "executionResult": {
+      "status": "reporting-rollout-verified",
+      "profile": "mainnet",
+      "sourceRevision": "6eb28e99665ef0bba076c36fcc3d3bc3d25b5ab4",
+      "image": "sha256:53d33b24e564fd9d25966cbd387db08899a350420c3cf3b0a4928b2aac03284f",
+      "programAdmission": false,
+      "financialTransactions": 0,
+      "build": "6eb28e99665ef0bba076c36fcc3d3bc3d25b5ab4",
+      "v3Ready": false
+    },
+    "planSha256": "f6cdfa2e24793bebb5744f3f57b36b4ed8a036096f1886fbf4d2926e66ffca6f",
+    "executionResultSha256": "b1005bdf37d166fac4a7e4f90ccbf328f7db0f75c44f9413ee0e489546d68db2",
+    "programAdmission": false
+  },
+  "devnet": {
+    "status": "temporary-api-only-availability-bridge",
+    "activeSourceRevision": "11f194c1bf2e4534b4a89ab0f3a001962f56a04d",
+    "activeImage": "sha256:5fb5b506ed95af5752791338721be275a2e5bb0eecdab25f09023b8683edc129",
+    "refusedImmutableCandidateRevision": "28fcd78e40478914e0a2c0df0666c4f79677939b",
+    "refusedImmutableCandidateImage": "sha256:7e9e8335bdfd686ba442d160a213eb015238da2bc931e84316e98637e3609c98",
+    "candidateDeployed": false,
+    "refusedExecution": {
+      "errorType": "UnsafeStop",
+      "step": "stop-app",
+      "code": "DRAIN_UNCONFIRMED",
+      "stage": "http-handlers",
+      "failureArtifactSha256": "3a5c477bf41abe758dd3280935e4419ede3a45b93436df0694ef4ca56071a38f",
+      "shutdownEvents": [
+        {
+          "at": "2026-12-13T10:32:36.033135941Z",
+          "event": "reward_shutdown_started",
+          "signal": "SIGTERM",
+          "handlers": 0,
+          "writeResponses": 0
+        },
+        {
+          "at": "2026-12-13T10:32:36.038785974Z",
+          "event": "reward_shutdown_failed",
+          "stage": "http-handlers",
+          "code": "DRAIN_UNCONFIRMED",
+          "signal": "SIGTERM"
+        }
+      ]
+    },
+    "bridgeProof": {
+      "checkedAt": "2026-12-13T11:06:27.626812+00:00",
+      "status": "api-only-http-bridge-verified",
+      "directory": "/opt/richpad/readiness-inventory-20261213T094511Z/api-only-http-recovery-20261213T110615533850Z",
+      "containerId": "57c344dfbed0d2066019b90f4193d877550c44f027bde7052225ed09d4258a1a",
+      "image": "sha256:5fb5b506ed95af5752791338721be275a2e5bb0eecdab25f09023b8683edc129",
+      "build": "11f194c1bf2e4534b4a89ab0f3a001962f56a04d",
+      "apiOnlyProcess": {
+        "pid": 4650,
+        "ticks": "1418109",
+        "argv": [
+          "node",
+          "--max-old-space-size=384",
+          "server/index.mjs"
+        ]
+      },
+      "originalPrimary": {
+        "pid": 8,
+        "ticks": "864231",
+        "argv": [
+          "node",
+          "server/index.mjs"
+        ]
+      },
+      "originalPrimaryAndAll16ContainerBindingsUnchanged": true,
+      "apiRole": {
+        "event": "api-financial-worker-role",
+        "mode": "api-only",
+        "started": []
+      },
+      "newProcessOutflowAlertsEnabled": false,
+      "public": {
+        "status": "operational",
+        "cluster": "devnet",
+        "build": "11f194c1bf2e4534b4a89ab0f3a001962f56a04d",
+        "settlementVerified": false
+      },
+      "sourceCodeModified": false,
+      "sixExplicitPrivateReservationsVerified": true,
+      "originalShutdownStillUnconfirmed": true,
+      "ordinaryOrFinancialDrainCertified": false,
+      "signalsSent": 0,
+      "financialTransactionsByAgent": 0,
+      "limitations": [
+        "Temporary additional API-only process, not an immutable release or old-process retirement.",
+        "Old process retains its workers, accepted jobs and failed-shutdown state.",
+        "Existing API/worker journal coordination applies; no claim actor is transferred.",
+        "The added exec process does not survive a container restart."
+      ]
+    },
+    "bridgeProofSha256": "21c21103923428564b5638e23a18ac39d673de5c03246c300e5471cff20b3ccc",
+    "originalPrimaryShutdownConfirmed": false,
+    "coldRestartAdmitted": false,
+    "containerHealthCurrentlyReflectsApiBridge": true,
+    "currentProcessAndCgroupObservation": {
+      "servers": [
+        {
+          "pid": 4650,
+          "ticks": "1418109",
+          "argv": [
+            "node",
+            "--max-old-space-size=384",
+            "server/index.mjs"
+          ]
+        },
+        {
+          "pid": 8,
+          "ticks": "864231",
+          "argv": [
+            "node",
+            "server/index.mjs"
+          ]
+        }
+      ],
+      "listeners": 1,
+      "memoryCurrentBytes": 1028292608,
+      "memoryLimitBytes": 1610612736,
+      "memoryEvents": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "temporaryReadOnlyProbeProcess": true
+    },
+    "all16ContainerIdentitiesAndBindingsUnchangedSinceRefusedAttempt": true
+  },
+  "sixExplicitPrivateReservations": {
+    "funded_vip_devnet_database": {
+      "db": "172.24.0.2",
+      "app": "172.24.0.3",
+      "rpc-gateway": "172.24.0.4",
+      "agency-buyback-worker": "172.24.0.5"
+    },
+    "funded-vip-devnet_rpc-cache": {
+      "rpc-cache": "172.26.0.2",
+      "rpc-gateway": "172.26.0.3"
+    }
+  },
+  "allSixVerified": true,
+  "currentRoles": [
+    {
+      "name": "/funded-vip-devnet-agency-buyback-worker-1",
+      "id": "b7844764a63d5f10a8e26dd058510009caf8e361fe2779809c7c36921043c9db",
+      "image": "sha256:5fb5b506ed95af5752791338721be275a2e5bb0eecdab25f09023b8683edc129",
+      "sourceBuild": "11f194c1bf2e4534b4a89ab0f3a001962f56a04d",
+      "startedAt": "2026-12-13T09:33:57.213542289Z",
+      "running": true,
+      "health": "healthy",
+      "restartCount": 0,
+      "environmentKeys": [
+        "DATABASE_URL_FILE",
+        "DEVNET_METADATA_ORIGIN",
+        "FUNDED_BUILD_ID",
+        "FUNDED_DEVNET_BUYBACK_PRICE_SIGNER",
+        "FUNDED_DEVNET_BUYBACK_PRICE_SIGNER_TOKEN_FILE",
+        "FUNDED_DEVNET_BUYBACK_PRICE_SIGNER_URL",
+        "FUNDED_PROGRAM_EVIDENCE_RPC_URL",
+        "FUNDED_RPC_GATEWAY_ENABLED",
+        "FUNDED_RPC_GATEWAY_URL",
+        "FUNDED_RPC_GATEWAY_WS_URL",
+        "FUNDED_V3_AGENCY_BUYBACK_ENABLED",
+        "FUNDED_V3_AGENCY_ENABLED",
+        "FUNDED_V3_BUYBACK_LOOKUP_TABLE",
+        "FUNDED_V3_FEE_ROUTER_PROGRAM_ID",
+        "FUNDED_V3_PROGRAM_DATA_SHA256",
+        "FUNDED_V3_ROUTER_AUTHORITY_SECRET_KEY_FILE",
+        "HOST",
+        "NODE_ENV",
+        "NODE_VERSION",
+        "PATH",
+        "PORT",
+        "SOLANA_CLUSTER",
+        "SOLANA_DEVNET_RPC_URL",
+        "SOLANA_HOLDER_INDEX_RPC_URL",
+        "SOLANA_RPC_URL",
+        "YARN_VERSION"
+      ],
+      "mountDestinationKeys": [
+        "/run/secrets/database-url",
+        "/run/secrets/price-signer-token",
+        "/run/secrets/v3-authority"
+      ],
+      "networkNames": [
+        "funded_vip_devnet_database",
+        "funded_vip_devnet_egress"
+      ]
+    },
+    {
+      "name": "/funded-vip-devnet-app-1",
+      "id": "57c344dfbed0d2066019b90f4193d877550c44f027bde7052225ed09d4258a1a",
+      "image": "sha256:5fb5b506ed95af5752791338721be275a2e5bb0eecdab25f09023b8683edc129",
+      "sourceBuild": "11f194c1bf2e4534b4a89ab0f3a001962f56a04d",
+      "startedAt": "2026-12-13T09:33:57.212818592Z",
+      "running": true,
+      "health": "healthy",
+      "restartCount": 0,
+      "environmentKeys": [
+        "AUTOMATIC_REWARD_STORE_PATH",
+        "CORS_ORIGIN",
+        "DATABASE_SSL",
+        "DATABASE_URL_FILE",
+        "DEVNET_METADATA_ORIGIN",
+        "DEV_MODE",
+        "DEV_WALLET_AUTOCONNECT",
+        "FUNDED_ADMIN_EMAIL",
+        "FUNDED_ADMIN_EMAIL_FROM",
+        "FUNDED_ADMIN_EMAIL_PROVIDER",
+        "FUNDED_ADMIN_GMAIL_APP_PASSWORD_FILE",
+        "FUNDED_ADMIN_JWT_SECRET_FILE",
+        "FUNDED_ADMIN_OPERATIONS_SIGNER_FILE",
+        "FUNDED_ADMIN_WALLETS",
+        "FUNDED_API_ONLY",
+        "FUNDED_API_TOKEN_FILE",
+        "FUNDED_APP_TRADE_REFERRALS_ENABLED",
+        "FUNDED_ATOMIC_LAUNCH_V1_ENABLED",
+        "FUNDED_BOOST_ENABLED",
+        "FUNDED_BOOST_PAYMENT_WALLET",
+        "FUNDED_BUILD_ID",
+        "FUNDED_COMMUNITY_AUTO_DELIVERY_ENABLED",
+        "FUNDED_COMMUNITY_SNAPSHOT_ARCHIVE_DIR",
+        "FUNDED_DAILY_BONUS_ENABLED",
+        "FUNDED_DAILY_BONUS_PAIRED_ENABLED",
+        "FUNDED_DAILY_BONUS_PAYOUT_ENABLED",
+        "FUNDED_DEVELOPER_AUTO_RELEASE_ENABLED",
+        "FUNDED_DEVELOPER_LOCK_PROGRAM_DATA_SHA256",
+        "FUNDED_DEVELOPER_LOCK_PROGRAM_ID",
+        "FUNDED_DEVNET_BUYBACK_PRICE_SIGNER",
+        "FUNDED_DEVNET_BUYBACK_PRICE_SIGNER_TOKEN_FILE",
+        "FUNDED_DEVNET_BUYBACK_PRICE_SIGNER_URL",
+        "FUNDED_DEVNET_QA_BUYBACK_TRIGGER_LAMPORTS",
+        "FUNDED_DEVNET_QA_FEE_COLLECTION_MIN_LAMPORTS",
+        "FUNDED_DEVNET_QA_HOLDER_MINTS",
+        "FUNDED_DEVNET_QA_HOLDER_MIN_LAMPORTS",
+        "FUNDED_DEVNET_QA_HOLDER_MIN_USD",
+        "FUNDED_DEVNET_QA_HOLDER_POOL_MIN_USD",
+        "FUNDED_DEVNET_QA_MINIMUMS_ENABLED",
+        "FUNDED_FEE_COLLECTION_PAUSED_MINTS",
+        "FUNDED_FEE_ROUTER_PROGRAM_ID",
+        "FUNDED_HELIUS_MAINNET_RPC_URL_FILE",
+        "FUNDED_LAUNCH_POST_EMAIL_ENABLED",
+        "FUNDED_LAUNCH_RESERVE_LOOKUP_TABLE",
+        "FUNDED_LIVE_ACCOUNT_RPC_URL_FILE",
+        "FUNDED_LIVE_DATA",
+        "FUNDED_OUTFLOW_ALERTS_ENABLED",
+        "FUNDED_PROGRAM_EVIDENCE_RPC_URL",
+        "FUNDED_PUMP_REVENUE_WALLET",
+        "FUNDED_QA_HOLDER_MINTS",
+        "FUNDED_QA_SHORT_REWARD_PERIODS",
+        "FUNDED_REFERRAL_EXPIRY_EFFECTIVE_AT",
+        "FUNDED_ROUTER_AUTHORITY_SECRET_KEY_FILE",
+        "FUNDED_RPC_GATEWAY_ENABLED",
+        "FUNDED_RPC_GATEWAY_URL",
+        "FUNDED_RPC_GATEWAY_WS_URL",
+        "FUNDED_SERVICE_FEE_RECIPIENT",
+        "FUNDED_SWAP_POOL",
+        "FUNDED_TOKEN_MINT",
+        "FUNDED_TRADE_FEE_BPS",
+        "FUNDED_TRADE_FEE_OWNER",
+        "FUNDED_V3_AGENCY_BUYBACK_ENABLED",
+        "FUNDED_V3_AGENCY_ENABLED",
+        "FUNDED_V3_AGENCY_NORMAL_FLOWS_ENABLED",
+        "FUNDED_V3_AUTO_DISBURSEMENT_ENABLED",
+        "FUNDED_V3_AUTO_SETTLEMENT_ENABLED",
+        "FUNDED_V3_BUYBACK_AGGREGATION_ENABLED",
+        "FUNDED_V3_BUYBACK_ENABLED",
+        "FUNDED_V3_BUYBACK_LOOKUP_TABLE",
+        "FUNDED_V3_COLLECTION_ENABLED",
+        "FUNDED_V3_COMMUNITY_ACCOUNT_SETUP",
+        "FUNDED_V3_COMMUNITY_FUNDING_ENABLED",
+        "FUNDED_V3_CREATOR_REWARD_FUNDING_ENABLED",
+        "FUNDED_V3_CREATOR_WALLET_PAYOUT_ENABLED",
+        "FUNDED_V3_FEE_ROUTER_PROGRAM_ID",
+        "FUNDED_V3_HOLDER_WORKER_ENABLED",
+        "FUNDED_V3_LAUNCH_ENABLED",
+        "FUNDED_V3_OPERATIONS_PAYOUT_ENABLED",
+        "FUNDED_V3_OPERATIONS_RECIPIENT",
+        "FUNDED_V3_PAIRED_PROTOCOL_PAYOUT_ENABLED",
+        "FUNDED_V3_PAIRED_TOKEN_WORKER_ENABLED",
+        "FUNDED_V3_PROGRAM_DATA_SHA256",
+        "FUNDED_V3_REFERRAL_PAYOUT_ENABLED",
+        "FUNDED_V3_ROUTER_AUTHORITY_SECRET_KEY_FILE",
+        "FUNDED_V3_SETTLEMENT_ENABLED",
+        "FUNDED_V3_X_CLAIMS_ENABLED",
+        "HOST",
+        "NODE_ENV",
+        "NODE_VERSION",
+        "PATH",
+        "PINATA_JWT_FILE",
+        "PORT",
+        "PUBLIC_APP_URL",
+        "SOLANA_CLUSTER",
+        "SOLANA_DEVNET_RPC_URL",
+        "SOLANA_HOLDER_INDEX_RPC_URL",
+        "SOLANA_KEEPER_CONFIGURED",
+        "SOLANA_KEEPER_SECRET_KEY_FILE",
+        "SOLANA_REFERRAL_PAYOUT_CONFIGURED",
+        "SOLANA_REFERRAL_PAYOUT_SECRET_KEY_FILE",
+        "SOLANA_RPC_URL",
+        "TRUST_PROXY",
+        "VITE_DEV_MODE",
+        "VITE_SOLANA_CLUSTER",
+        "X_BEARER_TOKEN_FILE",
+        "X_CALLBACK_URL",
+        "X_CLIENT_ID",
+        "X_CLIENT_SECRET_FILE",
+        "X_POST_ENABLED",
+        "YARN_VERSION"
+      ],
+      "mountDestinationKeys": [
+        "/app/data",
+        "/run/secrets/admin-email-password",
+        "/run/secrets/admin-jwt",
+        "/run/secrets/api-token",
+        "/run/secrets/database-url",
+        "/run/secrets/helius_bonus_price_rpc_url",
+        "/run/secrets/keeper",
+        "/run/secrets/legacy-authority",
+        "/run/secrets/onchain_live_rpc",
+        "/run/secrets/operations-signer",
+        "/run/secrets/pinata-jwt",
+        "/run/secrets/price-signer-token",
+        "/run/secrets/referral",
+        "/run/secrets/v3-authority",
+        "/run/secrets/x-bearer-token",
+        "/run/secrets/x-client-secret-selected"
+      ],
+      "networkNames": [
+        "funded_vip_devnet_database",
+        "funded_vip_devnet_egress"
+      ]
+    },
+    {
+      "name": "/funded-vip-devnet-buyback-worker-1",
+      "id": "95634fe6b37a2c4ea4e5bec2cc7b9e373e6fa2cf10f63d2654b48735295a8752",
+      "image": "sha256:75f63b1cd0a17cfb6367a8001119396f4e696553bc1e6d66d5e7b7c73585255d",
+      "sourceBuild": "55d636a67aa381c75e6ed02001dab7b18d317514",
+      "startedAt": "2026-12-13T07:10:09.876423426Z",
+      "running": true,
+      "health": "healthy",
+      "restartCount": 0,
+      "environmentKeys": [
+        "CORS_ORIGIN",
+        "DEVNET_METADATA_ORIGIN",
+        "FUNDED_API_TOKEN_FILE",
+        "FUNDED_BUILD_ID",
+        "FUNDED_DEVNET_QA_BUYBACK_TRIGGER_LAMPORTS",
+        "FUNDED_DEVNET_QA_MINIMUMS_ENABLED",
+        "FUNDED_FEE_COLLECTION_API",
+        "FUNDED_INTERNAL_APP_URL",
+        "FUNDED_PROGRAM_EVIDENCE_RPC_URL",
+        "FUNDED_RPC_GATEWAY_ENABLED",
+        "FUNDED_RPC_GATEWAY_URL",
+        "FUNDED_RPC_GATEWAY_WS_URL",
+        "FUNDED_V3_BUYBACK_ENABLED",
+        "HOST",
+        "NODE_ENV",
+        "NODE_VERSION",
+        "PATH",
+        "PORT",
+        "SOLANA_CLUSTER",
+        "SOLANA_DEVNET_RPC_URL",
+        "SOLANA_HOLDER_INDEX_RPC_URL",
+        "SOLANA_RPC_URL",
+        "YARN_VERSION"
+      ],
+      "mountDestinationKeys": [
+        "/run/secrets/api-token"
+      ],
+      "networkNames": [
+        "funded_vip_devnet_egress"
+      ]
+    },
+    {
+      "name": "/funded-vip-devnet-db-1",
+      "id": "9d0bf1b03f3b60449e952caa4e696aaff5ef3f054e845a310b3c43227b18d549",
+      "image": "sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73",
+      "sourceBuild": null,
+      "startedAt": "2026-12-13T08:28:48.935333903Z",
+      "running": true,
+      "health": "healthy",
+      "restartCount": 0,
+      "environmentKeys": [
+        "DOCKER_PG_LLVM_DEPS",
+        "GOSU_VERSION",
+        "LANG",
+        "PATH",
+        "PGDATA",
+        "PG_MAJOR",
+        "PG_SHA256",
+        "PG_VERSION",
+        "POSTGRES_DB",
+        "POSTGRES_PASSWORD_FILE",
+        "POSTGRES_USER"
+      ],
+      "mountDestinationKeys": [
+        "/run/secrets/db-password",
+        "/var/lib/postgresql/data"
+      ],
+      "networkNames": [
+        "funded_vip_devnet_database"
+      ]
+    },
+    {
+      "name": "/funded-vip-devnet-fee-collector-1",
+      "id": "94f2496e188d11bfdc4c4f3eeb6989566a0eed0fe1f6a66566dadb8eaa182db6",
+      "image": "sha256:75f63b1cd0a17cfb6367a8001119396f4e696553bc1e6d66d5e7b7c73585255d",
+      "sourceBuild": "55d636a67aa381c75e6ed02001dab7b18d317514",
+      "startedAt": "2026-12-13T07:10:09.893954702Z",
+      "running": true,
+      "health": "healthy",
+      "restartCount": 0,
+      "environmentKeys": [
+        "CORS_ORIGIN",
+        "DEVNET_METADATA_ORIGIN",
+        "FUNDED_API_TOKEN_FILE",
+        "FUNDED_BUILD_ID",
+        "FUNDED_DEVNET_QA_FEE_COLLECTION_MIN_LAMPORTS",
+        "FUNDED_DEVNET_QA_HOLDER_MINTS",
+        "FUNDED_DEVNET_QA_MINIMUMS_ENABLED",
+        "FUNDED_FEE_COLLECTION_API",
+        "FUNDED_FEE_COLLECTION_PAUSED_MINTS",
+        "FUNDED_INTERNAL_APP_URL",
+        "FUNDED_PROGRAM_EVIDENCE_RPC_URL",
+        "FUNDED_RPC_GATEWAY_ENABLED",
+        "FUNDED_RPC_GATEWAY_URL",
+        "FUNDED_RPC_GATEWAY_WS_URL",
+        "FUNDED_V3_BUYBACK_ENABLED",
+        "HOST",
+        "NODE_ENV",
+        "NODE_VERSION",
+        "PATH",
+        "PORT",
+        "SOLANA_CLUSTER",
+        "SOLANA_DEVNET_RPC_URL",
+        "SOLANA_HOLDER_INDEX_RPC_URL",
+        "SOLANA_RPC_URL",
+        "YARN_VERSION"
+      ],
+      "mountDestinationKeys": [
+        "/run/secrets/api-token"
+      ],
+      "networkNames": [
+        "funded_vip_devnet_egress"
+      ]
+    },
+    {
+      "name": "/funded-vip-devnet-price-signer-1",
+      "id": "36afd0cf5cfd90744670e2a4f9525a72bce9e6d8c8fa0941029a9e8a5ff8bb17",
+      "image": "sha256:f24cab2a1364225b4c1d7368625589619763bf6caec19a9c86af8e6efb965b5c",
+      "sourceBuild": "ec3fa6b09bc27d5ce882ba6185a931a81306e3b9",
+      "startedAt": "2026-12-13T08:42:43.340889308Z",
+      "running": true,
+      "health": "healthy",
+      "restartCount": 0,
+      "environmentKeys": [
+        "DEVNET_METADATA_ORIGIN",
+        "FUNDED_BUILD_ID",
+        "HOST",
+        "NODE_ENV",
+        "NODE_VERSION",
+        "PATH",
+        "PORT",
+        "PRICE_SIGNER_CONFIG_FILE",
+        "PRICE_SIGNER_HOST",
+        "PRICE_SIGNER_JOURNAL",
+        "PRICE_SIGNER_KEY_FILE",
+        "PRICE_SIGNER_PORT",
+        "PRICE_SIGNER_RPC_FILE",
+        "PRICE_SIGNER_TOKEN_FILE",
+        "YARN_VERSION"
+      ],
+      "mountDestinationKeys": [
+        "/run/secrets/price-signer-config",
+        "/run/secrets/price-signer-key",
+        "/run/secrets/price-signer-token",
+        "/run/secrets/solana-rpc",
+        "/state"
+      ],
+      "networkNames": [
+        "funded_vip_devnet_egress"
+      ]
+    },
+    {
+      "name": "/funded-vip-devnet-rpc-cache-1",
+      "id": "efafe23cc8dc81b3a1bf0cf41aefe37018a8c3160e273ebc3f703be74b87e5d8",
+      "image": "sha256:5af80107c1eeecb484a2269b80a26d12bfa6521787da4663bd9f19f60a163483",
+      "sourceBuild": null,
+      "startedAt": "2026-12-13T08:28:49.328222685Z",
+      "running": true,
+      "health": "healthy",
+      "restartCount": 0,
+      "environmentKeys": [
+        "PATH",
+        "REDIS_VERSION"
+      ],
+      "mountDestinationKeys": [
+        "/data"
+      ],
+      "networkNames": [
+        "funded-vip-devnet_rpc-cache"
+      ]
+    },
+    {
+      "name": "/funded-vip-devnet-rpc-gateway-1",
+      "id": "f690d54b35cce6a7fb6f09a81a53dcd18e2bbb894f8db65eb6c6c2ed042384af",
+      "image": "sha256:0f2cab3f12f1d1c25ff499292c809334aae3c4d1ce27a9b0a2b959665fc36604",
+      "sourceBuild": "cf81c439e8e1fe17082bdbd98d3d2a192a0c3ab0",
+      "startedAt": "2026-12-13T07:10:09.904707719Z",
+      "running": true,
+      "health": "healthy",
+      "restartCount": 0,
+      "environmentKeys": [
+        "FUNDED_BUILD_ID",
+        "FUNDED_RPC_FREE_URLS",
+        "FUNDED_RPC_PAID_URLS_FILE",
+        "FUNDED_RPC_REDIS_URL",
+        "FUNDED_RPC_UPSTREAM_URL_FILE",
+        "NODE_ENV",
+        "NODE_VERSION",
+        "PATH",
+        "PORT",
+        "SOLANA_CLUSTER",
+        "WS_PORT",
+        "YARN_VERSION"
+      ],
+      "mountDestinationKeys": [
+        "/run/secrets/rpc_gateway_pool",
+        "/run/secrets/rpc_gateway_upstream"
+      ],
+      "networkNames": [
+        "funded-vip-devnet_rpc-cache",
+        "funded_vip_devnet_database",
+        "funded_vip_devnet_egress"
+      ]
+    },
+    {
+      "name": "/funded-vip-devnet-tunnel-1",
+      "id": "fa1ffbc9a458c51d292a6ff68c6a338de878e165c66ba820807b240c9e72ca8e",
+      "image": "sha256:55c7e3e8d89d5e8d20b75a82f3602cbf98e06db406e73e282073cfdc5a9a3af6",
+      "sourceBuild": null,
+      "startedAt": "2026-12-13T09:33:58.452867523Z",
+      "running": true,
+      "health": null,
+      "restartCount": 0,
+      "environmentKeys": [
+        "NO_AUTOUPDATE",
+        "PATH",
+        "SSL_CERT_FILE"
+      ],
+      "mountDestinationKeys": [
+        "/run/secrets/cloudflare-token"
+      ],
+      "networkNames": [
+        "funded_vip_devnet_egress"
+      ]
+    },
+    {
+      "name": "/richpad-mainnet-app-1",
+      "id": "9fc66cf3d24f1a006d9d19bf1804d784e3fdf3c4a95a0b6e5bd7104363491f02",
+      "image": "sha256:53d33b24e564fd9d25966cbd387db08899a350420c3cf3b0a4928b2aac03284f",
+      "sourceBuild": "6eb28e99665ef0bba076c36fcc3d3bc3d25b5ab4",
+      "startedAt": "2026-12-13T10:26:01.379409864Z",
+      "running": true,
+      "health": "healthy",
+      "restartCount": 0,
+      "environmentKeys": [
+        "AUTOMATIC_REWARD_STORE_PATH",
+        "BIRDEYE_API_KEY_FILE",
+        "BIRDEYE_API_URL",
+        "BIRDEYE_CHAIN",
+        "CORS_ORIGIN",
+        "DATABASE_SSL",
+        "DATABASE_URL_FILE",
+        "DEVNET_METADATA_ORIGIN",
+        "DEVNET_TEST_MODE",
+        "DEV_MODE",
+        "DEV_WALLET_ROLE",
+        "FUNDED_ADMIN_EMAIL",
+        "FUNDED_ADMIN_EMAIL_FROM",
+        "FUNDED_ADMIN_EMAIL_PROVIDER",
+        "FUNDED_ADMIN_GMAIL_APP_PASSWORD_FILE",
+        "FUNDED_ADMIN_JWT_SECRET_FILE",
+        "FUNDED_ADMIN_PAGE_PATH",
+        "FUNDED_ADMIN_WALLETS",
+        "FUNDED_ADMIN_WITHDRAW_DESTINATIONS",
+        "FUNDED_API_ONLY",
+        "FUNDED_API_TOKEN_FILE",
+        "FUNDED_BOOST_ENABLED",
+        "FUNDED_BOOST_PAYMENT_WALLET",
+        "FUNDED_BUILD_ID",
+        "FUNDED_BUYBACK_EXECUTOR_ENABLED",
+        "FUNDED_DAILY_BONUS_ENABLED",
+        "FUNDED_DAILY_BONUS_PAYOUT_ENABLED",
+        "FUNDED_LAUNCH_POST_EMAIL_ENABLED",
+        "FUNDED_LIVE_ACCOUNT_RPC_URL_FILE",
+        "FUNDED_LIVE_DATA",
+        "FUNDED_MAINNET_NON_PROGRAM_WRITES",
+        "FUNDED_MINT_FEE_ROUTER_ENABLED",
+        "FUNDED_RPC_GATEWAY_ENABLED",
+        "FUNDED_RPC_GATEWAY_URL",
+        "FUNDED_RPC_GATEWAY_WS_URL",
+        "FUNDED_TOKEN_MINT",
+        "FUNDED_TRADE_FEE_BPS",
+        "FUNDED_TRADE_FEE_OWNER",
+        "HOST",
+        "JUPITER_API_KEY_FILE",
+        "JUPITER_RPS",
+        "METADATA_STORAGE",
+        "NODE_ENV",
+        "NODE_VERSION",
+        "PATH",
+        "PINATA_JWT_FILE",
+        "PORT",
+        "PUBLIC_APP_URL",
+        "SOLANA_CLUSTER",
+        "SOLANA_HOLDER_INDEX_RPC_URL",
+        "SOLANA_KEEPER_CONFIGURED",
+        "SOLANA_RPC_URL",
+        "TRUST_PROXY",
+        "VITE_ALLOW_MAINNET",
+        "VITE_FUNDED_BOOST_BURN_AMOUNT",
+        "VITE_FUNDED_PREMIER_BURN_AMOUNT",
+        "VITE_FUNDED_PRO_BURN_AMOUNT",
+        "VITE_FUNDED_TOKEN_MINT",
+        "VITE_JACKPOT_ENABLED",
+        "VITE_SOLANA_CLUSTER",
+        "X_BEARER_TOKEN_FILE",
+        "X_CALLBACK_URL",
+        "X_CLIENT_ID",
+        "X_CLIENT_SECRET_FILE",
+        "X_POST_ACCOUNT_STATUS",
+        "X_POST_ENABLED",
+        "YARN_VERSION"
+      ],
+      "mountDestinationKeys": [
+        "/app/config/marketing-agency.js",
+        "/app/data/automatic-rewards",
+        "/run/secrets/admin_jwt_secret",
+        "/run/secrets/birdeye_api_key",
+        "/run/secrets/database_url",
+        "/run/secrets/funded_admin_gmail_app_password",
+        "/run/secrets/funded_api_token",
+        "/run/secrets/funded_db_password",
+        "/run/secrets/jupiter_api_key",
+        "/run/secrets/onchain_live_rpc",
+        "/run/secrets/pinata_jwt",
+        "/run/secrets/x_bearer_token",
+        "/run/secrets/x_client_secret"
+      ],
+      "networkNames": [
+        "richpad_mainnet_default"
+      ]
+    },
+    {
+      "name": "/richpad-mainnet-db-1",
+      "id": "35b26625d6d59ce0c1dc2ca6e9e535e5bd94f778be91dd76da69f631cbfe5ffe",
+      "image": "sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73",
+      "sourceBuild": null,
+      "startedAt": "2026-12-13T07:10:09.897048362Z",
+      "running": true,
+      "health": "healthy",
+      "restartCount": 0,
+      "environmentKeys": [
+        "DOCKER_PG_LLVM_DEPS",
+        "GOSU_VERSION",
+        "LANG",
+        "PATH",
+        "PGDATA",
+        "PG_MAJOR",
+        "PG_SHA256",
+        "PG_VERSION",
+        "POSTGRES_DB",
+        "POSTGRES_PASSWORD_FILE",
+        "POSTGRES_USER"
+      ],
+      "mountDestinationKeys": [
+        "/run/secrets/funded_db_password",
+        "/var/lib/postgresql/data"
+      ],
+      "networkNames": [
+        "richpad_mainnet_default"
+      ]
+    },
+    {
+      "name": "/richpad-mainnet-https-1",
+      "id": "b68c933a42c8d5a1c80d8905e7cc6cf27b64ea6d8d769671dfb53ea633dcfadc",
+      "image": "sha256:78bd35025c7ba85961dd149ae670315129954e77abe2383ac47c89106b35ade9",
+      "sourceBuild": null,
+      "startedAt": "2026-12-13T07:10:09.867810029Z",
+      "running": true,
+      "health": "healthy",
+      "restartCount": 0,
+      "environmentKeys": [
+        "CADDY_VERSION",
+        "PATH",
+        "XDG_CONFIG_HOME",
+        "XDG_DATA_HOME"
+      ],
+      "mountDestinationKeys": [
+        "/config",
+        "/data",
+        "/etc/caddy/Caddyfile",
+        "/origin"
+      ],
+      "networkNames": [
+        "richpad_mainnet_default"
+      ]
+    },
+    {
+      "name": "/richpad-mainnet-rpc-cache-1",
+      "id": "69168c691a006f2350b0656000a24acd1868f18cb53e33dffe4cf10fda087d7d",
+      "image": "sha256:21090af93f8324db2f0f0f4f38a7c60369d47d917e000c3423d89d2ae2883537",
+      "sourceBuild": null,
+      "startedAt": "2026-12-13T07:10:09.838581884Z",
+      "running": true,
+      "health": "healthy",
+      "restartCount": 0,
+      "environmentKeys": [
+        "PATH",
+        "REDIS_VERSION"
+      ],
+      "mountDestinationKeys": [
+        "/data"
+      ],
+      "networkNames": [
+        "richpad_mainnet_rpc-cache"
+      ]
+    },
+    {
+      "name": "/richpad-mainnet-rpc-gateway-1",
+      "id": "f8551e970c34fe26b3f2b9ce5d55e891a2925476b22a3882cd0ca4e61aefe04f",
+      "image": "sha256:0f2cab3f12f1d1c25ff499292c809334aae3c4d1ce27a9b0a2b959665fc36604",
+      "sourceBuild": "cf81c439e8e1fe17082bdbd98d3d2a192a0c3ab0",
+      "startedAt": "2026-12-13T07:10:09.900442706Z",
+      "running": true,
+      "health": "healthy",
+      "restartCount": 0,
+      "environmentKeys": [
+        "FUNDED_BUILD_ID",
+        "FUNDED_RPC_FREE_URLS",
+        "FUNDED_RPC_PAID_URLS_FILE",
+        "FUNDED_RPC_REDIS_URL",
+        "FUNDED_RPC_UPSTREAM_URL_FILE",
+        "NODE_ENV",
+        "NODE_VERSION",
+        "PATH",
+        "PORT",
+        "SOLANA_CLUSTER",
+        "WS_PORT",
+        "YARN_VERSION"
+      ],
+      "mountDestinationKeys": [
+        "/run/secrets/rpc_gateway_paid_pool",
+        "/run/secrets/rpc_gateway_upstream"
+      ],
+      "networkNames": [
+        "richpad_mainnet_default",
+        "richpad_mainnet_rpc-cache"
+      ]
+    },
+    {
+      "name": "/richpad-program-mainnet-prep-cache-1",
+      "id": "6baaddbe5626613a01df0b46f6f11de1a99ed80539101ecc7128766048fca0b8",
+      "image": "sha256:21090af93f8324db2f0f0f4f38a7c60369d47d917e000c3423d89d2ae2883537",
+      "sourceBuild": null,
+      "startedAt": "2026-12-13T07:10:09.872002214Z",
+      "running": true,
+      "health": "healthy",
+      "restartCount": 0,
+      "environmentKeys": [
+        "PATH",
+        "REDIS_VERSION"
+      ],
+      "mountDestinationKeys": [
+        "/data",
+        "/run/secrets/redis.conf",
+        "/run/secrets/redis_password"
+      ],
+      "networkNames": [
+        "richpad-program-mainnet-prep_private"
+      ]
+    },
+    {
+      "name": "/richpad-program-mainnet-prep-db-1",
+      "id": "b28448a4f77b13d1650c13883ed0fa8ade2077beba23d8f1f3f06c8c2bd7b1c4",
+      "image": "sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73",
+      "sourceBuild": null,
+      "startedAt": "2026-12-13T07:10:09.817064846Z",
+      "running": true,
+      "health": "healthy",
+      "restartCount": 0,
+      "environmentKeys": [
+        "DOCKER_PG_LLVM_DEPS",
+        "GOSU_VERSION",
+        "LANG",
+        "PATH",
+        "PGDATA",
+        "PG_MAJOR",
+        "PG_SHA256",
+        "PG_VERSION",
+        "POSTGRES_DB",
+        "POSTGRES_INITDB_ARGS",
+        "POSTGRES_PASSWORD_FILE",
+        "POSTGRES_USER"
+      ],
+      "mountDestinationKeys": [
+        "/run/secrets/postgres_password",
+        "/var/lib/postgresql/data"
+      ],
+      "networkNames": [
+        "richpad-program-mainnet-prep_private"
+      ]
+    }
+  ],
+  "freshPublic": [
+    {
+      "profile": "mainnet",
+      "origin": "https://richpad.fun",
+      "routes": [
+        {
+          "path": "/api/health",
+          "httpStatus": 200,
+          "ok": true
+        },
+        {
+          "path": "/api/status",
+          "httpStatus": 200,
+          "status": "operational",
+          "cluster": "mainnet-beta",
+          "build": "6eb28e99665ef0bba076c36fcc3d3bc3d25b5ab4",
+          "scope": "storage-network-and-v3-settlement-evidence"
+        },
+        {
+          "path": "/api/readiness",
+          "httpStatus": 200,
+          "status": "blocked",
+          "cluster": "mainnet-beta",
+          "ready": false,
+          "scope": "configuration-only",
+          "configurationComplete": false,
+          "missing": [
+            "feeRouterProgram",
+            "productionRpc",
+            "keeper",
+            "rewardProgram",
+            "communityVault",
+            "xAttestation"
+          ]
+        },
+        {
+          "path": "/api/v3-launch-config",
+          "httpStatus": 200,
+          "cluster": "mainnet-beta",
+          "ready": false
+        }
+      ],
+      "mainnetExecutionSupport": {
+        "launchSubmission": "not-implemented",
+        "launchPreparation": "implemented-unsigned-standard-native-unadmitted",
+        "launchRegistration": "implemented-exact-original-unadmitted",
+        "launchSignatureCollection": "not-implemented",
+        "launchTransport": "not-implemented",
+        "applicationSignerService": "devnet-only",
+        "priceSignerService": "devnet-only",
+        "mainnetBuybackPriceService": "implemented-separate-runtime-unadmitted",
+        "mainnetBuybackExecution": "not-admitted-or-live-certified",
+        "tokenConversion": "separate-purpose-built-production-runtime",
+        "communitySnapshotApproval": "manual-offline-upgrade-owner",
+        "signingEnabled": false,
+        "financialAdmission": false,
+        "activationAuthorized": false
+      },
+      "dailyBonusStateAndReadOnlyProbe": {
+        "cluster": "mainnet-beta",
+        "policy": {
+          "version": 1,
+          "periodSeconds": 86400,
+          "timezone": "UTC",
+          "categories": [
+            "creators",
+            "referrals",
+            "traders"
+          ],
+          "categoryWeights": [
+            1,
+            1,
+            1
+          ],
+          "rankPercents": [
+            50,
+            30,
+            20
+          ],
+          "metrics": {
+            "creators": "collected-creator-fee-lamports",
+            "referrals": "direct-referred-collected-fee-lamports",
+            "traders": "finalized-trading-volume-lamports"
+          },
+          "tieBreak": "wallet-address-ascending",
+          "traderEligibility": "direct-signers-v1",
+          "unfilledRank": "retain-in-community-vault"
+        },
+        "snapshotEnabled": false,
+        "payoutEnabled": false,
+        "probeMethod": "GET",
+        "httpStatus": 200,
+        "worker": {
+          "status": "unavailable",
+          "reason": "Daily bonus requires a configured reviewed program and authority for the selected network."
+        },
+        "workerFailures": [],
+        "ordinarySnapshotsReturned": 0,
+        "recentOrdinarySnapshots": [],
+        "indexingCount": 0,
+        "pendingSourceCount": 0,
+        "financialMutationRequested": false,
+        "historicalOrQaSnapshotsReaccepted": false,
+        "fullDayOrPayoutAcceptanceCertified": false
+      }
+    },
+    {
+      "profile": "devnet",
+      "origin": "https://funded.vip",
+      "routes": [
+        {
+          "path": "/api/health",
+          "httpStatus": 200,
+          "ok": true
+        },
+        {
+          "path": "/api/status",
+          "httpStatus": 200,
+          "status": "operational",
+          "cluster": "devnet",
+          "build": "11f194c1bf2e4534b4a89ab0f3a001962f56a04d",
+          "scope": "storage-network-and-v3-settlement-evidence"
+        },
+        {
+          "path": "/api/readiness",
+          "httpStatus": 200,
+          "status": "blocked",
+          "cluster": "devnet",
+          "ready": false,
+          "scope": "configuration-only",
+          "configurationComplete": false,
+          "missing": [
+            "productionRpc",
+            "marketProvider"
+          ]
+        },
+        {
+          "path": "/api/v3-launch-config",
+          "httpStatus": 200,
+          "cluster": "devnet",
+          "ready": true
+        }
+      ],
+      "mainnetExecutionSupport": null,
+      "dailyBonusStateAndReadOnlyProbe": {
+        "cluster": "devnet",
+        "policy": {
+          "version": 1,
+          "periodSeconds": 86400,
+          "timezone": "UTC",
+          "categories": [
+            "creators",
+            "referrals",
+            "traders"
+          ],
+          "categoryWeights": [
+            1,
+            1,
+            1
+          ],
+          "rankPercents": [
+            50,
+            30,
+            20
+          ],
+          "metrics": {
+            "creators": "settled-creator-fee-usd-micros",
+            "referrals": "three-level-full-fees-usd-micros",
+            "traders": "finalized-trading-volume-usd-micros"
+          },
+          "tieBreak": "wallet-address-ascending",
+          "traderEligibility": "direct-signers-v1",
+          "unfilledRank": "retain-in-community-vault",
+          "scoringBasis": "common-usd-v2",
+          "eligibilityBasis": "settlement-time-v1",
+          "referralScoring": "three-level-full-fees-v1"
+        },
+        "schedule": {
+          "periodSeconds": 86400,
+          "mode": "daily"
+        },
+        "snapshotEnabled": true,
+        "payoutEnabled": true,
+        "nextCutoffAt": "2026-12-14T00:00:00.000Z",
+        "probeMethod": "GET",
+        "httpStatus": 200,
+        "worker": {
+          "status": "degraded",
+          "checkedAt": "2026-12-13T11:12:25.000Z"
+        },
+        "workerFailures": [
+          {
+            "day": "2026-12-12",
+            "reason": "Helius historical price RPC HTTP 429."
+          }
+        ],
+        "ordinarySnapshotsReturned": 10,
+        "recentOrdinarySnapshots": [
+          {
+            "day": "2026-12-11",
+            "cutoffAt": "2026-12-12T00:00:00.000Z",
+            "status": "snapshotted",
+            "allocatedLamports": "0",
+            "retainedLamports": "0"
+          },
+          {
+            "day": "2026-12-10",
+            "cutoffAt": "2026-12-11T00:00:00.000Z",
+            "status": "snapshotted",
+            "allocatedLamports": "82963",
+            "retainedLamports": "19355"
+          },
+          {
+            "day": "2026-12-09",
+            "cutoffAt": "2026-12-10T00:00:00.000Z",
+            "status": "snapshotted",
+            "allocatedLamports": "119998",
+            "retainedLamports": "27996"
+          }
+        ],
+        "indexingCount": 1,
+        "pendingSourceCount": 0,
+        "financialMutationRequested": false,
+        "historicalOrQaSnapshotsReaccepted": false,
+        "fullDayOrPayoutAcceptanceCertified": false
+      }
+    }
+  ],
+  "preparedHttpErrorScopeFix": {
+    "sourceRevision": "2b5286efa27c810223801a6a8d8abb638fb4e4e3",
+    "change": "Move the parsed URL binding into HTTP handler scope so error logging does not throw a secondary ReferenceError.",
+    "localHandlerAndShutdownRegressionTests": {
+      "coordinatorReportedPassed": 5,
+      "coordinatorReportedFailed": 0
+    },
+    "deployedInCurrentObservedImages": false,
+    "integratedCandidateCiOrDeploymentClaimed": false
+  },
+  "remainingBlockers": [
+    "Original Devnet primary reports an unconfirmed HTTP-handler drain and remains alive with its worker memory preserved.",
+    "The immutable Devnet reporting candidate was not deployed; current HTTP uses the old image in an additional API-only process.",
+    "The URL-scope source correction is prepared but not deployed in either observed image.",
+    "Daily Bonus state is observation only; historical/full-day pricing and payout acceptance are not certified."
+  ],
+  "configurationOnlyReadinessReady": false,
+  "mainnetProgramAdmission": false,
+  "ordinaryOrAcceptedSendDrainForOldDevnetPrimaryCertified": false,
+  "collectorSignalsSent": 0,
+  "collectorFinancialTransactions": 0,
+  "collectorRetiredProcesses": 0,
+  "limitations": [
+    "The exec bridge is temporary and does not survive a container restart.",
+    "No raw SQL/FILE business rows, private Compose configuration, environment values or key bytes are published."
+  ]
+}

@@ -1,0 +1,657 @@
+{
+  "checkedAt": "2026-12-13T09:45:06.459Z",
+  "repository": "roger-morrision/funded.app",
+  "workflow": ".github/workflows/ci.yml",
+  "scope": "Exact candidate GitHub CI only; no deployment or financial activation",
+  "trigger": {
+    "candidateBranchesDoNotMatchPushFilter": true,
+    "pushFilters": [
+      "main",
+      "master",
+      "enhance/**",
+      "enhancements/**"
+    ],
+    "aliasRefsCreatedAtExactCandidateCommits": true,
+    "workflowEdits": false,
+    "pullRequestsCreated": false,
+    "commentsOrReviewRequestsSent": false,
+    "forcedPushes": false,
+    "mainModified": false
+  },
+  "candidates": [
+    {
+      "profile": "devnet",
+      "sourceRevision": "7b455e5cc1c53781e61db15fc903ac6a04de76c0",
+      "baseline": "66e265749befb47a323cc4bed38203cacf0eef8a",
+      "candidateBranch": "codex/devnet-readiness-release-20261213",
+      "ciAlias": "enhance/readiness-devnet-20261213",
+      "run": {
+        "id": 49093381951,
+        "url": "https://github.com/roger-morrision/funded.app/actions/runs/49093381951",
+        "event": "push",
+        "status": "completed",
+        "conclusion": "success",
+        "runNumber": 894
+      },
+      "exactSourceProof": {
+        "artifactHeadSha": "7b455e5cc1c53781e61db15fc903ac6a04de76c0",
+        "artifactHeadBranch": "enhance/readiness-devnet-20261213",
+        "applicationLogContainsExactCheckout": true,
+        "dockerLogContainsExactCheckout": true,
+        "dockerBuildChecksHeadAgainstRevision": true,
+        "manifest": "Recorded 235 asset hashes and 1132 source hashes for 7b455e5cc1c53781e61db15fc903ac6a04de76c0."
+      },
+      "jobs": [
+        {
+          "id": 151014733144,
+          "name": "docker-image",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Run npm ci",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Build the exact revision with restrictive source permissions",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Post Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 10
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 11
+            }
+          ]
+        },
+        {
+          "id": 151014733379,
+          "name": "application",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Run npm ci",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Verify architecture environment validation",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Run npm run check",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "Install test browser and system dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7
+            },
+            {
+              "name": "Run npm run test:security",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8
+            },
+            {
+              "name": "Verify native Linux price-key custody",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9
+            },
+            {
+              "name": "Verify root-owned public runtime identity",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 10
+            },
+            {
+              "name": "Run node --test tests/readiness/reward-shutdown.test.mjs tests/readiness/api-entrypoint.test.mjs tests/readiness/display-sol-usd-quote.test.mjs tests/readiness/token-conversion-file-custody.test.mjs tests/readiness/community-mainnet-archive.test.mjs tests/readiness/check-production-ready.test.mjs tests/readiness/feed-performance.test.mjs tests/readiness/v3-buyback-worker-cycle.test.mjs tests/readiness/pending-release-replacement.test.mjs",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 11
+            },
+            {
+              "name": "Run npm run build",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 12
+            },
+            {
+              "name": "Run npm run release:manifest",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 13
+            },
+            {
+              "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 14
+            },
+            {
+              "name": "Post Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 27
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 28
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 29
+            }
+          ]
+        }
+      ],
+      "security": {
+        "scope": "local-only security regressions; not chain or deployment acceptance",
+        "node": "v24.22.3",
+        "counts": {
+          "tests": 1644,
+          "passed": 1644,
+          "failed": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "required": 1560,
+        "requiredPassed": 1560,
+        "success": true,
+        "errors": [],
+        "changedRuntimeRegressions": [
+          {
+            "file": "tests/production-readiness.test.mjs",
+            "name": "Devnet gateway and default Pump configuration do not appear as missing dependencies",
+            "status": "passed"
+          },
+          {
+            "file": "tests/production-readiness.test.mjs",
+            "name": "readiness recognizes provider credentials hydrated by the actual Devnet environment loader",
+            "status": "passed"
+          },
+          {
+            "file": "tests/production-readiness.test.mjs",
+            "name": "default and explicit Pump endpoints configure the market provider without a Birdeye key",
+            "status": "passed"
+          },
+          {
+            "file": "tests/production-readiness.test.mjs",
+            "name": "Devnet gateway exception requires the enabled gateway to match the configured RPC",
+            "status": "passed"
+          },
+          {
+            "file": "tests/production-readiness.test.mjs",
+            "name": "direct Devnet HTTPS RPC does not depend on gateway configuration",
+            "status": "passed"
+          },
+          {
+            "file": "tests/production-readiness.test.mjs",
+            "name": "Mainnet keeps strict RPC configuration constraints and never authorizes activation",
+            "status": "passed"
+          },
+          {
+            "file": "tests/production-readiness.test.mjs",
+            "name": "invalid Pump configuration still requires a usable provider credential",
+            "status": "passed"
+          },
+          {
+            "file": "tests/security/mainnet-signing-readiness.test.mjs",
+            "name": "public signing preparation verifies complete fabricated Mainnet program bytes and roles without claiming execution support",
+            "status": "passed"
+          },
+          {
+            "file": "tests/security/mainnet-signing-readiness.test.mjs",
+            "name": "public signing preparation rejects incomplete release before RPC and unknown changed bytes or roles fail closed",
+            "status": "passed"
+          },
+          {
+            "file": "tests/security/mainnet-signing-readiness.test.mjs",
+            "name": "mirrored launch reader exposes signing prerequisites while activation flags still grant neither launch nor signer",
+            "status": "passed"
+          },
+          {
+            "file": "tests/security/mainnet-signing-readiness.test.mjs",
+            "name": "conversion readiness reuses the existing real public validator without reading files or admitting a runtime",
+            "status": "passed"
+          },
+          {
+            "file": "tests/security/mainnet-signing-readiness.test.mjs",
+            "name": "actual launch and signer boot guards still refuse Mainnet before wallet keys credentials or RPC",
+            "status": "passed"
+          }
+        ]
+      },
+      "nativeLinux": {
+        "priceKeyCustody": {
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0
+        },
+        "rootOwnedRuntimeIdentity": {
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0
+        },
+        "readinessSuite": {
+          "passed": 83,
+          "failed": 0,
+          "skipped": 0
+        },
+        "actualApiSignalShutdownPassed": true
+      },
+      "syntaxFiles": 1978,
+      "dockerImageId": "sha256:a452291fc2b94ff7287b8467a0ad737209f31d7e67b978e3f7a0af0673f7e12f",
+      "artifacts": [
+        {
+          "id": 16667493609,
+          "name": "verified-devnet-build-7b455e5cc1c53781e61db15fc903ac6a04de76c0",
+          "size_in_bytes": 12078742,
+          "url": "https://api.github.com/repos/roger-morrision/funded.app/actions/artifacts/16667493609",
+          "archive_download_url": "https://api.github.com/repos/roger-morrision/funded.app/actions/artifacts/16667493609/zip",
+          "expired": false,
+          "created_at": "2026-12-13T09:40:31Z",
+          "expires_at": "2026-12-27T09:40:29Z",
+          "updated_at": "2026-12-13T09:40:31Z",
+          "digest": "sha256:92cbcad6462440af96b3e43f7c10fd4c2061ee2597429b7ab69656a0c4e764e5",
+          "workflow_run": {
+            "id": 49093381951,
+            "repository_id": 1376041499,
+            "head_repository_id": 1376041499,
+            "head_branch": "enhance/readiness-devnet-20261213",
+            "head_sha": "7b455e5cc1c53781e61db15fc903ac6a04de76c0"
+          }
+        }
+      ],
+      "retainedLogs": {
+        "application": "tmp/readiness-release-prep-20261213/devnet-github-application.log",
+        "docker": "tmp/readiness-release-prep-20261213/devnet-github-docker-image.log",
+        "security": "tmp/readiness-release-prep-20261213/devnet-github-security.json"
+      }
+    },
+    {
+      "profile": "mainnet",
+      "sourceRevision": "6eb28e99665ef0bba076c36fcc3d3bc3d25b5ab4",
+      "baseline": "bc62a2bd32c078e7132f8fafbbf9542019a216d3",
+      "candidateBranch": "codex/mainnet-readiness-release-20261213",
+      "ciAlias": "enhance/readiness-mainnet-20261213",
+      "run": {
+        "id": 49093382082,
+        "url": "https://github.com/roger-morrision/funded.app/actions/runs/49093382082",
+        "event": "push",
+        "status": "completed",
+        "conclusion": "success",
+        "runNumber": 895
+      },
+      "exactSourceProof": {
+        "artifactHeadSha": "6eb28e99665ef0bba076c36fcc3d3bc3d25b5ab4",
+        "artifactHeadBranch": "enhance/readiness-mainnet-20261213",
+        "applicationLogContainsExactCheckout": true,
+        "dockerLogContainsExactCheckout": true,
+        "dockerBuildChecksHeadAgainstRevision": true,
+        "manifest": "Recorded 235 asset hashes and 1129 source hashes for 6eb28e99665ef0bba076c36fcc3d3bc3d25b5ab4."
+      },
+      "jobs": [
+        {
+          "id": 151014732674,
+          "name": "docker-image",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Run npm ci",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Build the exact revision with restrictive source permissions",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Post Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 10
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 11
+            }
+          ]
+        },
+        {
+          "id": 151014732723,
+          "name": "application",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Run npm ci",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Verify architecture environment validation",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Run npm run check",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "Install test browser and system dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7
+            },
+            {
+              "name": "Run npm run test:security",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8
+            },
+            {
+              "name": "Verify native Linux price-key custody",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9
+            },
+            {
+              "name": "Verify root-owned public runtime identity",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 10
+            },
+            {
+              "name": "Run node --test tests/readiness/reward-shutdown.test.mjs tests/readiness/api-entrypoint.test.mjs tests/readiness/display-sol-usd-quote.test.mjs tests/readiness/token-conversion-file-custody.test.mjs tests/readiness/community-mainnet-archive.test.mjs tests/readiness/check-production-ready.test.mjs tests/readiness/feed-performance.test.mjs tests/readiness/v3-buyback-worker-cycle.test.mjs tests/readiness/pending-release-replacement.test.mjs",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 11
+            },
+            {
+              "name": "Run npm run build",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 12
+            },
+            {
+              "name": "Run npm run release:manifest",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 13
+            },
+            {
+              "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 14
+            },
+            {
+              "name": "Post Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 27
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 28
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 29
+            }
+          ]
+        }
+      ],
+      "security": {
+        "scope": "local-only security regressions; not chain or deployment acceptance",
+        "node": "v24.22.3",
+        "counts": {
+          "tests": 1547,
+          "passed": 1547,
+          "failed": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "required": 1483,
+        "requiredPassed": 1483,
+        "success": true,
+        "errors": [],
+        "changedRuntimeRegressions": [
+          {
+            "file": "tests/production-readiness.test.mjs",
+            "name": "Devnet gateway and default Pump configuration do not appear as missing dependencies",
+            "status": "passed"
+          },
+          {
+            "file": "tests/production-readiness.test.mjs",
+            "name": "readiness recognizes provider credentials hydrated by the actual Devnet environment loader",
+            "status": "passed"
+          },
+          {
+            "file": "tests/production-readiness.test.mjs",
+            "name": "default and explicit Pump endpoints configure the market provider without a Birdeye key",
+            "status": "passed"
+          },
+          {
+            "file": "tests/production-readiness.test.mjs",
+            "name": "Devnet gateway exception requires the enabled gateway to match the configured RPC",
+            "status": "passed"
+          },
+          {
+            "file": "tests/production-readiness.test.mjs",
+            "name": "direct Devnet HTTPS RPC does not depend on gateway configuration",
+            "status": "passed"
+          },
+          {
+            "file": "tests/production-readiness.test.mjs",
+            "name": "Mainnet keeps strict RPC configuration constraints and never authorizes activation",
+            "status": "passed"
+          },
+          {
+            "file": "tests/production-readiness.test.mjs",
+            "name": "invalid Pump configuration still requires a usable provider credential",
+            "status": "passed"
+          },
+          {
+            "file": "tests/security/mainnet-signing-readiness.test.mjs",
+            "name": "public signing preparation verifies complete fabricated Mainnet program bytes and roles without claiming execution support",
+            "status": "passed"
+          },
+          {
+            "file": "tests/security/mainnet-signing-readiness.test.mjs",
+            "name": "public signing preparation rejects incomplete release before RPC and unknown changed bytes or roles fail closed",
+            "status": "passed"
+          },
+          {
+            "file": "tests/security/mainnet-signing-readiness.test.mjs",
+            "name": "mirrored launch reader exposes signing prerequisites while activation flags still grant neither launch nor signer",
+            "status": "passed"
+          },
+          {
+            "file": "tests/security/mainnet-signing-readiness.test.mjs",
+            "name": "conversion readiness reuses the existing real public validator without reading files or admitting a runtime",
+            "status": "passed"
+          },
+          {
+            "file": "tests/security/mainnet-signing-readiness.test.mjs",
+            "name": "actual launch and signer boot guards still refuse Mainnet before wallet keys credentials or RPC",
+            "status": "passed"
+          }
+        ]
+      },
+      "nativeLinux": {
+        "priceKeyCustody": {
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0
+        },
+        "rootOwnedRuntimeIdentity": {
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0
+        },
+        "readinessSuite": {
+          "passed": 83,
+          "failed": 0,
+          "skipped": 0
+        },
+        "actualApiSignalShutdownPassed": true
+      },
+      "syntaxFiles": 1966,
+      "dockerImageId": "sha256:6762bdc5f13fd24c0c95dd001cb3c4e16ca6a029b30f421c06f351ade8cca429",
+      "artifacts": [
+        {
+          "id": 16667268609,
+          "name": "verified-devnet-build-6eb28e99665ef0bba076c36fcc3d3bc3d25b5ab4",
+          "size_in_bytes": 12077882,
+          "url": "https://api.github.com/repos/roger-morrision/funded.app/actions/artifacts/16667268609",
+          "archive_download_url": "https://api.github.com/repos/roger-morrision/funded.app/actions/artifacts/16667268609/zip",
+          "expired": false,
+          "created_at": "2026-12-13T09:41:00Z",
+          "expires_at": "2026-12-27T09:40:59Z",
+          "updated_at": "2026-12-13T09:41:00Z",
+          "digest": "sha256:f8a669c7ef28fe0d9efea4509ac177ef02ff1d09442d3bb3389048423debf9c0",
+          "workflow_run": {
+            "id": 49093382082,
+            "repository_id": 1376041499,
+            "head_repository_id": 1376041499,
+            "head_branch": "enhance/readiness-mainnet-20261213",
+            "head_sha": "6eb28e99665ef0bba076c36fcc3d3bc3d25b5ab4"
+          }
+        }
+      ],
+      "retainedLogs": {
+        "application": "tmp/readiness-release-prep-20261213/mainnet-github-application.log",
+        "docker": "tmp/readiness-release-prep-20261213/mainnet-github-docker-image.log",
+        "security": "tmp/readiness-release-prep-20261213/mainnet-github-security.json"
+      }
+    }
+  ],
+  "limitations": [
+    "These are candidate-specific GitHub results, not inherited results from the working branch.",
+    "Both application jobs use the existing workflow's Devnet frontend build environment, including the Mainnet-source candidate; a Mainnet production build remains separately required.",
+    "Docker images were built and tagged only inside CI runners; these image IDs do not establish a published or live deployment.",
+    "No root source files, VPS services, financial state, or existing transaction identities were changed by this CI task."
+  ]
+}
