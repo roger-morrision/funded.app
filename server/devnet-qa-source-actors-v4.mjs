@@ -5,7 +5,24 @@ import{qaSourceFenceConfiguration,qaSourceDigest,requireQaSourceArmedControl,qaS
 import{getQaRootControl}from'./devnet-qa-root-control.mjs';
 import * as core from'./devnet-qa-source-actor-state-v4.mjs';
 const owners=new WeakMap(),configured=new Map();
-let rootConfigured=null;
+let rootConfigured=null,configuredClose;
+function configuredStores(){
+ const facades=[...configured.values()];
+ if(rootConfigured)facades.push(rootConfigured.facade);
+ // Use the original owned store even if its adapter has become poisoned.
+ return [...new Set(facades.map(facade=>owners.get(facade).store))];
+}
+async function joinConfiguredStores(action){
+ const results=await Promise.allSettled(configuredStores().map(store=>store[action]()));
+ if(results.some(result=>result.status==='rejected'))
+  throw Object.assign(new Error('Configured source-fence database completion unconfirmed.'),{code:'PROCESS_DRAIN_UNCONFIRMED'});
+}
+export const configuredQaSourceFenceShutdown=Object.freeze({
+ // Existing FILE and HTTP owners can still resolve their facade until the final pool close.
+ stop(){},
+ drain:()=>joinConfiguredStores('drain'),
+ close:()=>configuredClose??=joinConfiguredStores('close'),
+});
 const nativeX=()=>import('./devnet-qa-x-quiescence.mjs');
 const nativeFile=()=>import('./devnet-qa-reward-file-quiescence.mjs');
 export function requireQaSourceActorFacade(facade,{store,configuration}={}){const e=owners.get(facade);assert(e,'Actual configured PG native-actor facade required.');requireQaSourceFencePostgres(e.store,e.configuration);if(store)assert.equal(e.store,store,'Facade belongs to another actual store.');if(configuration)assert.equal(e.configuration.manifestHash,configuration.manifestHash,'Facade belongs to another root configuration.');return facade;}
@@ -31,6 +48,7 @@ function legacyFacade(env){if(env.FUNDED_DEVNET_QA_SOURCE_FENCE_ENABLED!=='true'
 export function getQaSourceActorFacade({env=process.env,mode='fresh'}={}){
  assert(['fresh','metadata','retention'].includes(mode),'Fixed facade mode required.');
  if(env.FUNDED_DEVNET_QA_SOURCE_FENCE_ENABLED!=='true'){getQaRootControl({env});return null;}
+ assert(!configuredClose,'Configured source-fence database is closed.');
  const rootMode=env.FUNDED_DEVNET_QA_SOURCE_CONTROL_DIR!==undefined||env.FUNDED_DEVNET_QA_SOURCE_CONTROL_CODE_GO_SHA256!==undefined;
  if(!rootMode)return legacyFacade(env);
  const control=getQaRootControl({env}),bound=control.requireBound({mode:mode==='retention'&&rootConfigured?'retention':'metadata'}),url=env.DATABASE_URL||(env.DATABASE_URL_FILE?readFileSync(env.DATABASE_URL_FILE,'utf8').trim():'');

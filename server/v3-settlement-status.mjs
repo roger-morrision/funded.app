@@ -7,6 +7,7 @@ import {mainnetReleaseVerified} from './mainnet-program.mjs';
 import { loadFinalizedV3PumpCollection } from './v3-finalized-collection.mjs';
 import { loadFinalizedV3Settlement } from './v3-settlement-proof.mjs';
 import { allocationAuditHash } from './allocation-audit-hash.mjs';
+import {trackProcessOperation} from './process-lifecycle.mjs';
 
 const HEX_32 = /^[a-f0-9]{64}$/i;
 const result = (verified, recorded, checked, reason) => ({
@@ -59,8 +60,8 @@ export async function verifyRecordedV3Settlements({ state, connection, programId
     await assertRpcNetwork(connection,cluster);
     const program = new PublicKey(programId).toBase58();
     const [evidence, global] = await Promise.all([
-      readProgram(connection, program,cluster==='devnet'?{}:{cluster,rpcUrl:''}),
-      verifyGlobal({ connection, programId:program, commitment:'finalized' }),
+      trackProcessOperation('settlement-status-program',()=>readProgram(connection,program,cluster==='devnet'?{}:{cluster,rpcUrl:''})),
+      trackProcessOperation('settlement-status-global-router',()=>verifyGlobal({ connection, programId:program, commitment:'finalized' })),
     ]);
     if (!evidence.account?.executable
       || evidence.sha256 !== approvedHash.toLowerCase() || !global.verified

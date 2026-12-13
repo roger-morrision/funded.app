@@ -7,6 +7,7 @@ import { PublicKey } from '@solana/web3.js';
 import { buildMintRouterV3SettlementInstruction, deriveMintPolicyV3,
   verifyMintPolicyV3Account, protocolGrossUnits } from '../mint-router-v3.js';
 import { buildQaSettlementRecoveryInstruction, QA_RECOVERY_DISCRIMINATOR } from './devnet-qa-settlement-recovery.mjs';
+import {trackProcessOperation} from './process-lifecycle.mjs';
 
 const address = value => typeof value === 'string' ? value : value?.pubkey
   ? address(value.pubkey) : value?.toBase58?.() || '';
@@ -107,7 +108,7 @@ export async function loadV3SettlementPosition({ connection, signature, slot, pr
         // A fixed window bounds RPC pressure and pending work. A rejected or
         // deadline-aborted read prevents dispatch of any following window.
         const window = candidates.slice(nextRead,nextRead + 4);
-        const values = await Promise.all(window.map(item => Promise.resolve().then(() =>
+        const values = await Promise.all(window.map(item => trackProcessOperation('finalized-settlement-history-transaction',() =>
           connection.getTransaction(item.signature,{commitment:'finalized',maxSupportedTransactionVersion:1}))));
         nextRead += window.length;
         window.forEach((item,index) => transactions.set(item.signature,values[index]));

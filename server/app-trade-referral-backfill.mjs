@@ -1,4 +1,5 @@
 import { allocationAuditHash } from './allocation-audit-hash.mjs';
+import {createWorkerLifecycle} from './worker-lifecycle.mjs';
 import { PublicKey } from '@solana/web3.js';
 import bs58 from 'bs58';
 import { assertRpcNetwork } from '../solana-network.js';
@@ -45,8 +46,9 @@ function matchesMemo(transaction, quoteId) {
 export function createAppTradeReferralBackfill({ store, connection, service, cluster, enabled = false,
   maxQuotes = 4, pageSize = 50, maxReceipts = 8, logger = console, now = Date.now, scheduleInterval = setInterval }) {
   let running = false, timer;
+  const lifecycle=createWorkerLifecycle({name:'app-trade-referral-backfill',group:'maintenance',scheduleInterval});
   const rpc = () => typeof connection === 'function' ? connection() : connection;
-  async function tick() {
+  async function work() {
     if (running || !enabled || cluster !== 'devnet') return;
     running = true;
     try {
@@ -109,6 +111,7 @@ export function createAppTradeReferralBackfill({ store, connection, service, clu
     } catch { logger.error(JSON.stringify({ event: 'app_trade_referral_backfill_incomplete' })); }
     finally { running = false; }
   }
-  return { tick, start() { if (!enabled || cluster !== 'devnet' || timer) return; timer = scheduleInterval(() => { void tick(); }, 5000); timer.unref?.(); void tick(); },
-    stop() { clearInterval(timer); timer = null; } };
+  const tick=()=>lifecycle.run(work);
+  return { tick, start() { if (lifecycle.stopped || !enabled || cluster !== 'devnet' || timer) return; timer = lifecycle.interval(work,5000); timer.unref?.(); void tick().catch(()=>{}); },
+    stop:lifecycle.stop,drain:lifecycle.drain };
 }

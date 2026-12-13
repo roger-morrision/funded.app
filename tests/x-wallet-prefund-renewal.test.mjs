@@ -7,8 +7,36 @@ import {projectXWalletApproval} from '../server/x-wallet-public-response.mjs';
 import {xPrefundingContext} from '../server/x-wallet-prefund-proof.mjs';
 import {renewalFixture} from './fixtures/x-wallet-renewal.mjs';
 import {xPrefundingBankFixture} from './helpers/x-wallet-prefund-bank-fixture.mjs';
+import {processLifecycle} from '../server/process-lifecycle.mjs';
 const api=await import('../server/x-wallet-prefund-renewal.mjs').catch(error=>{if(error.code==='ERR_MODULE_NOT_FOUND')return{};throw error;});
 const handler=f=>{assert.equal(typeof api.createXWalletPrefundingRenewal,'function');return api.createXWalletPrefundingRenewal(f.admission);};
+
+test('renewal retains parallel authorization and native reads after draft failure',async()=>{
+ const f=renewalFixture(),renew=handler(f),before=hash(await f.store.read());
+ const {promise:lateRead,resolve}=Promise.withResolvers();
+ const {promise:lateSlot,resolve:resolveSlot}=Promise.withResolvers();
+ let checks=0;
+ const getSlot=f.connection.getSlot.bind(f.connection);
+ f.connection.getSlot=commitment=>commitment==='confirmed'?lateSlot:getSlot(commitment);
+ f.connection.getLatestBlockhash=async()=>{throw Error('Synthetic draft failure');};
+ try{
+  await assert.rejects(processLifecycle.runRoot({group:'claim',name:'fixture-renewal'},()=>renew({
+   store:f.store,connection:f.connection,context:f.context,getRecord:f.getRecord,
+   assertCurrent:()=>++checks===1?true:lateRead,authorize:()=>true,now:()=>f.clock,
+  })),/Synthetic draft failure/);
+  assert.equal(checks,2);
+  let drained=false;
+  const drain=processLifecycle.drain(['claim']).then(()=>{drained=true;});
+  await new Promise(setImmediate);
+  assert.equal(drained,false);
+  resolve(true);
+  await new Promise(setImmediate);
+  assert.equal(drained,false);
+  resolveSlot(400);
+  await drain;
+  assert.equal(hash(await f.store.read()),before);
+ }finally{resolve(true);resolveSlot(400);}
+});
 
 test('an outer reader without an atomic renewal guard refuses before current-readiness RPC',async()=>{
  const f=renewalFixture(),renew=handler(f),before=hash(await f.store.read());let currentChecks=0;

@@ -6,6 +6,7 @@ import { getAssociatedTokenAddressSync, NATIVE_MINT, TOKEN_PROGRAM_ID } from '@s
 import { decodeTokenConversionV3, decodeSolCreditV3, deriveTokenConversionV3,
   deriveSolCreditV3 } from '../mint-router-v3-token.js';
 import { TOKEN_CONVERSION_POOLS } from './v3-token-keeper.mjs';
+import { trackProcessOperation } from './process-lifecycle.mjs';
 
 const signature = /^[1-9A-HJ-NP-Za-km-z]{64,88}$/;
 const units = value => {
@@ -108,10 +109,10 @@ export async function loadFinalizedPairedBonusConversion({ connection, programId
   if (!pool) throw new Error('No reviewed SOL pool exists for this paired bonus.');
   const address=deriveTokenConversionV3(program,coin,id);
   const [record,creditAccount,quoteAccount,refs]=await Promise.all([
-    connection.getAccountInfo(address,'finalized'),
-    connection.getAccountInfo(deriveSolCreditV3(program,coin),'finalized'),
-    connection.getAccountInfo(quote,'finalized'),
-    connection.getSignaturesForAddress(address,{limit:20},'finalized'),
+    trackProcessOperation('paired-bonus-conversion-record',() => connection.getAccountInfo(address,'finalized')),
+    trackProcessOperation('paired-bonus-conversion-credit',() => connection.getAccountInfo(deriveSolCreditV3(program,coin),'finalized')),
+    trackProcessOperation('paired-bonus-conversion-quote',() => connection.getAccountInfo(quote,'finalized')),
+    trackProcessOperation('paired-bonus-conversion-references',() => connection.getSignaturesForAddress(address,{limit:20},'finalized')),
   ]);
   if (!record?.owner.equals(program) || !creditAccount?.owner.equals(program) || !quoteAccount
     || !Array.isArray(refs) || !refs.length)

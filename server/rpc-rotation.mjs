@@ -1,6 +1,7 @@
 import { isRpcQuotaRejection } from './rpc-failover.mjs';
 import {requireSolanaCluster,SOLANA_GENESIS} from '../solana-network.js';
 import {createRpcStartQueue} from './rpc-start-queue.mjs';
+import {RPC_WRITE_OUTCOME,RPC_WRITE_UNCONFIRMED,RPC_WRITE_UNSENT,providerRpcWriteOutcome,writableRpcMethod} from './rpc-write-outcome.mjs';
 
 // Round-robin over free RPC endpoints; a rate-limited or failing endpoint cools
 // down while the others serve. Paid endpoints (e.g. Helius) are used only when
@@ -48,6 +49,8 @@ export function createRotatingRpcTransport({ free = [], paid = [], now = Date.no
   }
   const transport = async payload => {
     const readonly = /^get[A-Z][A-Za-z0-9]*$/.test(payload.method) || payload.method === 'isBlockhashValid';
+    let earlierWriteUnconfirmed=false;
+    const withEarlierEvidence=response=>earlierWriteUnconfirmed ? {...response,[RPC_WRITE_OUTCOME]:RPC_WRITE_UNCONFIRMED} : response;
     let last = { status: 503, headers: {}, body: null };
     for (const entry of candidates(payload.method)) {
       if(cluster&&!entry.verified&&payload.method!=='getGenesisHash'){
@@ -97,14 +100,15 @@ export function createRotatingRpcTransport({ free = [], paid = [], now = Date.no
       const unsupported = readonly && response.body?.error && [-32601, 35, -32052].includes(response.body.error.code);
       const refused = readonly && !quota && (response.status === 403 || /personal token|not (?:supported|available)|disabled/i.test(String(response.body?.error?.message || '')));
       if (refused) { methodBlocked.set(`${entry.name}:${payload.method}`, now() + 3_600_000); last = response; continue; }
-      if (!quota && !outage && !unsupported) return response;
+      if (!quota && !outage && !unsupported) return withEarlierEvidence(response);
       entry.failures++;
       entry.coolUntil = now() + (quota && /usage|credit|quota/i.test(JSON.stringify(response.body || '')) ? quotaCooldownMs : cooldownMs);
       last = response;
       // An explicit 401/403 means the endpoint never accepted the write; another may.
-      if (!readonly && !quota && ![401, 403].includes(response.status)) return response;
+      if (!readonly && !quota && ![401, 403].includes(response.status)) return withEarlierEvidence(response);
+      if(writableRpcMethod(payload.method)&&providerRpcWriteOutcome(payload.id,response)!==RPC_WRITE_UNSENT)earlierWriteUnconfirmed=true;
     }
-    return last;
+    return withEarlierEvidence(last);
   };
   transport.stats = () => ({ rotating: true, endpoints: pool.map(entry => ({ name: entry.name, tier: entry.tier, requests: entry.requests,
     failures: entry.failures,verified:entry.verified,latestSlot:entry.latestSlot,staleResponses:entry.staleResponses, coolingForMs: Math.max(0, entry.coolUntil - now()) })) });

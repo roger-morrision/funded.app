@@ -1,4 +1,5 @@
 import {randomUUID} from 'node:crypto';
+import {createWorkerLifecycle} from './worker-lifecycle.mjs';
 import {launchPostEmailEnabled,paidLaunchPromotion,launchPostEmailDraft} from './launch-post-email.mjs';
 import {discoverMigrationEmailProof} from './promotion-migration-proof.mjs';
 
@@ -7,7 +8,8 @@ export function createMigrationPostEmailWatcher({store,connection,cluster,env=pr
   discover=discoverMigrationEmailProof,now=Date.now,logger=console}) {
   const enabled=cluster==='devnet'&&launchPostEmailEnabled(env);
   let running=false,timer;
-  async function tick(){
+  const lifecycle=createWorkerLifecycle({name:'migration-post-email',group:'maintenance'});
+  async function work(){
     if(!enabled||running)return {status:enabled?'busy':'disabled'};
     running=true;let claimed;
     try{
@@ -40,6 +42,7 @@ export function createMigrationPostEmailWatcher({store,connection,cluster,env=pr
       logger.error(JSON.stringify({event:'migration_post_email_unavailable'}));return {status:'unavailable'};
     }finally{running=false;}
   }
-  return {enabled,tick,start(){if(enabled&&!timer){void tick();timer=setInterval(()=>void tick(),60000);timer.unref();}},
-    stop(){clearInterval(timer);timer=null;}};
+  const tick=()=>lifecycle.run(work);
+  return {enabled,tick,start(){if(!lifecycle.stopped&&enabled&&!timer){void tick().catch(()=>{});timer=lifecycle.interval(work,60000);timer.unref();}},
+    stop:lifecycle.stop,drain:lifecycle.drain};
 }

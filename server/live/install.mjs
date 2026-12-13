@@ -26,7 +26,12 @@ function allowedOrigin(origin, configured, host) {
 // a short wait answered several of them 503 although their refresh finished a moment later.
 export function installLiveData({ server, handle, env = process.env, coldWaitMs = 10_000, onDemand, getFeedStats=()=>({enabled:false}) }) {
   const enabled = env.FUNDED_LIVE_DATA !== 'false';
-  if (!enabled) return handle;
+  if (!enabled) {
+    const passThrough = (req,res) => handle(req,res);
+    return Object.defineProperties(passThrough,{
+      stop:{value:()=>{}},drain:{value:async()=>{}},closeTransports:{value:async()=>{}},
+    });
+  }
   const apiLatency=createLatencyMetrics();
   const headers = new Map(); // path -> replayable response headers
   // The real read: the app's own handler over loopback, marked so this layer passes it through.
@@ -51,8 +56,9 @@ export function installLiveData({ server, handle, env = process.env, coldWaitMs 
   });
   const hub = createLiveHub({ read, onDemand });
   hub.start();
-  const dirty=new Map();let invalidationTimer;
+  const dirty=new Map();let invalidationTimer,stopped=false,socketClosure;
   const stopTradeHints=onLiveTrade(mint=>{
+    if(stopped)return;
     for(const path of [...tokenTopicPaths(mint),'/api/leaderboard/traders','/api/leaderboard/traders?window=24h','/api/leaderboard/traders?window=today','/api/analytics/summary','/api/buyback/status'])dirty.set(path,Date.now());
     if(!invalidationTimer)invalidationTimer=setTimeout(()=>{
       invalidationTimer=null;for(const [path,at] of dirty)hub.refreshDemanded(path,at);dirty.clear();
@@ -108,6 +114,7 @@ export function installLiveData({ server, handle, env = process.env, coldWaitMs 
   const upgrade = (request, socket, head) => {
     const pathname = new URL(request.url, 'http://localhost').pathname;
     if (pathname !== '/api/live') { if (pathname !== '/api/solana/ws') socket.destroy(); return; }
+    if(stopped){socket.end('HTTP/1.1 503 Service Unavailable\r\nConnection: close\r\n\r\n');return;}
     if (!allowedOrigin(request.headers.origin, env.CORS_ORIGIN || env.PUBLIC_APP_URL, request.headers['x-forwarded-host'] || request.headers.host) || sockets.clients.size >= MAX_SOCKETS) {
       socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n'); return;
     }
@@ -124,6 +131,7 @@ export function installLiveData({ server, handle, env = process.env, coldWaitMs 
       client.on('error', () => {});
       client.on('close', () => { for (const stop of owned.values()) stop(); owned.clear(); });
       client.on('message', bytes => {
+        if(stopped)return;
         let message; try { message = JSON.parse(bytes.toString()); } catch { return; }
         const paths = Array.isArray(message?.paths) ? message.paths.filter(path => typeof path === 'string').slice(0, MAX_PATHS_PER_SOCKET) : [];
         if (message?.op === 'sub') for (const path of paths) {
@@ -143,7 +151,23 @@ export function installLiveData({ server, handle, env = process.env, coldWaitMs 
   server.on('upgrade', upgrade);
   const heartbeat = setInterval(() => { for (const client of sockets.clients) { if (!client.alive?.()) client.terminate(); else client.ping(); } }, 30_000);
   heartbeat.unref?.();
-  server.on('close', () => { stopTradeHints();clearTimeout(invalidationTimer);clearInterval(heartbeat); hub.stop(); for (const client of sockets.clients) client.terminate(); });
+  function stop(){
+    if(stopped)return;
+    stopped=true;
+    stopTradeHints();
+    clearTimeout(invalidationTimer);dirty.clear();clearInterval(heartbeat);
+    hub.stop();
+  }
+  function closeTransports(){
+    if(socketClosure)return socketClosure;
+    stop();
+    socketClosure=new Promise((resolve,reject)=>sockets.close(error=>error?reject(error):resolve()));
+    for(const client of sockets.clients)client.terminate();
+    return socketClosure;
+  }
+  server.on('close',()=>{void closeTransports().catch(()=>{});});
   liveHandle.liveHub=hub;
-  return liveHandle;
+  return Object.defineProperties(liveHandle,{
+    stop:{value:stop},drain:{value:hub.drain},closeTransports:{value:closeTransports},
+  });
 }

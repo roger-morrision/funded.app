@@ -7,6 +7,7 @@ import {bonusQuoteAsset} from './daily-bonus-usd-score.mjs';
 import {bonusUsdMicros} from './daily-bonus-helius-price.mjs';
 import {bonusReferralUpline,assertReferralScoring} from './daily-bonus-referrals.mjs';
 import {compareBonusRanks} from './daily-bonus.mjs';
+import {trackProcessOperation} from './process-lifecycle.mjs';
 
 export function rankLiveBonus(entries){
   const totals=new Map();
@@ -33,7 +34,7 @@ export function createLiveBonusReader({connection,programId,cluster='devnet',rea
     for(const key of checkedQuotes)if(!allowed.has(key))checkedQuotes.delete(key);
     if(!job&&!blockedReason&&launches.length&&now()-lastAttempt>=15){
       lastAttempt=now();const launch=launches[cursor++%launches.length],capturedStart=start,checkedAt=now();
-      job=Promise.resolve().then(async()=>{
+      job=trackProcessOperation('daily-bonus-live-preview',()=>Promise.resolve().then(async()=>{
         await assertBonusRpc(connection,cluster);
         // Verify the whole cohort before showing a provisional winner. A paired
         // launch discovered later would invalidate an earlier SOL-only ranking.
@@ -50,7 +51,7 @@ export function createLiveBonusReader({connection,programId,cluster='devnet',rea
         if(startAt!==capturedStart)return;
         rows.delete(launch.mint);
         if(error.code==='BONUS_PAIRED_PRICE_UNAVAILABLE')blockedReason=error.message;
-      }).finally(()=>{job=null;});
+      }).finally(()=>{job=null;}));
     }
     const seen=new Set(),entries=[];
     for(const value of rows.values())for(const row of value.rows){
@@ -86,13 +87,13 @@ export function createLiveUsdBonusReader({connection,programId,cluster,readEvide
       const timer=setTimeout(()=>task.controller.abort(new Error('Provisional common USD evidence timed out.')),maxReadMs);timer.unref?.();
       const aborted=new Promise((_,reject)=>task.controller.signal.addEventListener('abort',()=>reject(task.controller.signal.reason),{once:true}));
       aborted.catch(()=>{});
-      task.promise=Promise.resolve().then(async()=>{
+      task.promise=trackProcessOperation('daily-bonus-usd-preview',()=>Promise.resolve().then(async()=>{
         task.controller.signal.throwIfAborted();
         provisionalBonusWindow(day,now(),slice);
         if(typeof readEvidence!=='function')throw new Error('Historical common USD ranking reader is unavailable.');
-        const evidence=await Promise.race([readEvidence({connection,state,programId,cluster,day,now:now(),
+        const evidence=await Promise.race([trackProcessOperation('daily-bonus-usd-evidence',()=>readEvidence({connection,state,programId,cluster,day,now:now(),
           qaMints:schedule.allMints?'*':schedule.mints,eligibilityBasis:'settlement-time-v1',provisional:true,window:slice,
-          signal:task.controller.signal,referralScoring}),aborted]);
+          signal:task.controller.signal,referralScoring})),aborted]);
         if(capturedGeneration!==generation)return;
         if(evidence.complete===false){result={...empty,status:'indexing',reason:evidence.reason,totalMints:launches.length,
           ...(evidence.progress?{progress:evidence.progress}:{})};return;}
@@ -132,7 +133,7 @@ export function createLiveUsdBonusReader({connection,programId,cluster,readEvide
         result={status:'observed',...ranks,indexedMints:covered.size,totalMints:launches.length,
           checkedAt:new Date(slice.end*1000).toISOString()};window=null;
       }).catch(error=>{if(capturedGeneration===generation){result={...empty,status:task.controller.signal.aborted?'indexing':'blocked',reason:error.message,totalMints:launches.length};}})
-        .finally(()=>{clearTimeout(timer);if(job===task)job=null;});
+        .finally(()=>{clearTimeout(timer);if(job===task)job=null;}));
     }
     return result||{...empty,totalMints:launches.length};
   };

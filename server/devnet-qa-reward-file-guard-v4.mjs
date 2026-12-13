@@ -1,6 +1,7 @@
 // Actual FILE object/queue and one-time boundary; no synthetic PG/proof facade.
 import assert from'node:assert/strict';
 import{installAutomaticRewardStoreBoundary,reserveAutomaticRewardStoreArchive,commitAutomaticRewardStoreTransaction,requireAutomaticRewardStoreIdentity,REWARD_LEDGER_UNCHANGED}from'./automatic-reward-file-repository.mjs';
+import{abandonUnsignedAutomaticRewardStoreArchive,markAutomaticRewardStoreArchiveSigning}from'./automatic-reward-file-repository.mjs';
 import{getQaSourceActorFacade,requireQaSourceActorFacade,requireQaSourceActorFacadeContext,createQaSourceActorFacade}from'./devnet-qa-source-actors-v4.mjs';
 import{requireQaFileWritePermit,requireQaFileWritePermitStore,requireQaActorReservation,requireQaActorReservationStore,readQaActorSnapshot}from'./devnet-qa-source-actor-state-v4.mjs';
 import{requireQaCaseReservation,requireQaCaseReservationStore,readQaCaseSnapshot}from'./devnet-qa-source-contract-v4.mjs';
@@ -19,6 +20,8 @@ export function createQaRewardFileGuard({rewardStore,sourceStore,configuration,f
 function makeGuard({rewardStore,sourceStore=null,configuration=null,facade=null,control=null,env=null}){
  requireAutomaticRewardStoreIdentity(rewardStore);if(control)requireQaRootControl(control);let capability;
  const g={rewardStore,sourceStore:null,configuration:null,facade:null,context:null,control,env};
+ g.markArchiveSigning=archiveSlot=>markAutomaticRewardStoreArchiveSigning(rewardStore,capability,archiveSlot);
+ g.abandonUnsignedArchive=archiveSlot=>abandonUnsignedAutomaticRewardStoreArchive(rewardStore,capability,archiveSlot);
  g.attach=next=>{
   requireQaSourceActorFacade(next.facade,{store:next.sourceStore,configuration:next.configuration});
   if(control){const bound=control.requireBound({manifestHash:next.configuration.manifestHash,mode:'metadata'});assert.equal(bound.deployment.rewardFilePathSha256,requireAutomaticRewardStoreIdentity(rewardStore).pathSha256);}
@@ -63,6 +66,15 @@ function makeGuard({rewardStore,sourceStore=null,configuration=null,facade=null,
 }
 export function commitQaRewardFileArchive({rewardStore,permit,mutator}){
  requireAutomaticRewardStoreIdentity(rewardStore);const g=guards.get(rewardStore),cached=file.requireCapturedQaRewardArchivePermit(permit,{rewardStore});assert(g&&typeof mutator==='function','Exact pre-admitted FILE archive permit required.');return g.execute(permit,mutator,cached).then(result=>result.result);
+}
+export function markQaRewardFileArchiveSigning({rewardStore,permit}){
+ const {archiveSlot}=file.requireCapturedQaRewardArchivePermit(permit,{rewardStore});
+ guards.get(rewardStore).markArchiveSigning(archiveSlot);
+}
+export function abandonUnsignedQaRewardFileArchive({rewardStore,permit}){
+ const {archiveSlot}=file.requireCapturedQaRewardArchivePermit(permit,{rewardStore});
+ // Drop only this process's capacity slot. The durable permit and signing row remain.
+ guards.get(rewardStore).abandonUnsignedArchive(archiveSlot);
 }
 export function captureQaRewardFileXOriginal({actor,rewardStore,contextHash,phase}){
  requireAutomaticRewardStoreIdentity(rewardStore);const g=guards.get(rewardStore);assert(g,'Configured actual FILE guard required.');return g.runtime.captureQaRewardFileXOriginal({actor,contextHash,phase});

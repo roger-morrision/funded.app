@@ -1,20 +1,18 @@
+import './process-startup.mjs';
 import {primaryRichRuntime} from './primary-rich.mjs';
 import {publicState} from './public-state.mjs';
 import {createCommunityNameRoutes} from './routes/community-names.mjs';
 import {createAgencyProgressReader} from './agency-progress.mjs';
 import { createPublicTradeSharingRoutes } from './routes/public-trade-sharing.mjs';
 import {deploymentCluster,mainnetMutationBlocked} from './network-write-policy.mjs';
-import {startApiFinancialWorkerServices} from './api-financial-workers.mjs';
+import {startApplicationServices} from './application-services.mjs';
 import {createAppTradeReferralRuntime} from './app-trade-referral-runtime.mjs';
 import {publicPostAllowed} from './public-post-policy.mjs';
-import {createLaunchPostEmailWorker} from './launch-post-email.mjs';
-import {createMigrationPostEmailWatcher} from './migration-post-email.mjs';
 import { createLaunchSupportRoutes } from './routes/launch-support.mjs';
 import { createReferralActivityRoutes } from './routes/referral-activity.mjs';
 import { createServiceStatusRoutes } from './routes/service-status.mjs';
 import { loadServerEnvironment } from './environment.mjs';
 import { createDailyBonusRuntime } from './daily-bonus-runtime.mjs';
-import { startShareVisitCleanup } from './background-maintenance.mjs';
 import { createFeeRouterService } from './fee-router-service.mjs';
 import { createPageDelivery } from './page-delivery.mjs';
 import { createDiscoveryRoutes } from './routes/discovery.mjs';
@@ -25,7 +23,6 @@ import { createLaunchQuoteRoutes } from './routes/launch-quotes.mjs';
 import { createDevnetMetadataRoutes } from './routes/devnet-metadata.mjs';
 import { createRewardStatusRoutes } from './routes/reward-status.mjs';
 import { createSolanaRpcProxy } from './rpc-proxy.mjs';
-import {startAppListener} from './listener.mjs';
 import { createMarketProviders, normalizePumpToken } from './market-providers.mjs';
 import { createLaunchTierPricing } from './launch-tier-pricing.mjs';
 import { createXIdentityRoutes } from './routes/x-identity.mjs';
@@ -72,6 +69,7 @@ import nacl from 'tweetnacl';
 import { Connection, Keypair, PublicKey, clusterApiUrl } from '@solana/web3.js';
 import { createReferralCode } from '../referral-program.js';
 import { createStore } from './store.mjs';
+import {ownProcessStore} from './process-store-ownership.mjs';
 import { rewardLedgerPath } from './reward-ledger-path.mjs';
 import { createProductMetricsStore, createProductMetricsHandler, confirmedProductTotals } from './product-metrics.mjs';
 import { financialOperations } from './product-insights.mjs';
@@ -108,7 +106,7 @@ const automaticRewardStore = createAutomaticRewardStore(rewardLedgerPath());
 const databaseUrl = process.env.FUNDED_STORE_PATH ? '' : process.env.DATABASE_URL;
 if (process.env.NODE_ENV === 'production' && !databaseUrl) throw new Error('DATABASE_URL is required in production.');
 if (process.env.NODE_ENV === 'production' && !String(process.env.FUNDED_API_TOKEN || '').trim()) throw new Error('FUNDED_API_TOKEN is required in production.');
-const store = createStore(storePath, databaseUrl);
+const store = ownProcessStore(createStore(storePath, databaseUrl));
 const maxBodyBytes = 1_000_000;
 const devnetMetadataOrigin = normalizeDevnetMetadataOrigin(process.env.DEVNET_METADATA_ORIGIN || DEVNET_METADATA_ORIGIN);
 const birdeyeApiKey = String(process.env.BIRDEYE_API_KEY || '').trim();
@@ -393,11 +391,12 @@ const { handlePublicMetadata, handlePages } = createPageDelivery({
 const { handleShareVisit, handleReferralActivity } = createReferralActivityRoutes({
   store, body, clientKey, walletKey, referralSession, respond: json,
 });
-const { handleServiceStatus, handleOperationsStatus, handleKeeperStatus } = createServiceStatusRoutes({
+const serviceStatusLifecycle = createServiceStatusRoutes({
   store, solanaCluster, solanaRpcUrl, automaticRewardStore, launchPolicyConfig,
   keeperKeypair, v3RouterConfig, birdeyeApiKey, pumpApiUrl, xOAuthConfigured,
   readSolUsdQuote, readDisplaySolUsdQuote, requireAuthorized, respond: json,
 });
+const {handleServiceStatus,handleOperationsStatus,handleKeeperStatus}=serviceStatusLifecycle;
 
 const handleDevWalletRoutes = createDevWalletRoutes({ devMode, devWalletKeypair, body, respond: json });
 const handlePublicTradeSharing = createPublicTradeSharingRoutes({ store, solanaCluster, solanaRpcUrl, clientKey, respond: json });
@@ -493,8 +492,6 @@ async function handle(req, res) {
   }
 }
 
-await startShareVisitCleanup({ store });
-startAppListener({port,host,handle,solanaRpcUrl,store,getPrimaryRich,onClose:()=>handleMainnetMarketRoutes.close?.()});
-startApiFinancialWorkerServices({solanaCluster,solanaRpcUrl,fundedTokenMint,getPrimaryRich,automaticRewardStore,v3AuthorityKeypair,keeperKeypair,referralPayoutKeypair,dailyBonusRuntime,store,appTradeReferrals});
-createLaunchPostEmailWorker({store,connection:new Connection(solanaRpcUrl,'finalized'),cluster:solanaCluster}).start();
-createMigrationPostEmailWatcher({store,connection:new Connection(solanaRpcUrl,'finalized'),cluster:solanaCluster}).start();
+await startApplicationServices({port,host,handle,solanaCluster,solanaRpcUrl,fundedTokenMint,getPrimaryRich,automaticRewardStore,
+  v3AuthorityKeypair,keeperKeypair,referralPayoutKeypair,dailyBonusRuntime,store,appTradeReferrals,
+  market:handleMainnetMarketRoutes,status:serviceStatusLifecycle,discovery:handleDiscoveryRoutes,tokenCache,productMetrics});

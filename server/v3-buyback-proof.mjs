@@ -14,6 +14,7 @@ import {assertRpcNetwork,SOLANA_GENESIS} from '../solana-network.js';
 import {isCurveBuy,PUMP_PROGRAM_ID,CURVE_BUY} from './v3-buyback-curve.mjs';
 import {verifyConfiguredDevnet} from './configured-devnet-interface.mjs';
 import {configuredDevnetProgram} from '../configured-devnet-program.js';
+import {trackProcessOperation} from './process-lifecycle.mjs';
 
 const discriminator = name => createHash('sha256').update(name).digest().subarray(0, 8);
 const address = value => typeof value === 'string' ? value : value?.toBase58?.() || '';
@@ -145,9 +146,9 @@ export async function loadFinalizedV3Buyback({ connection, signature, programId,
       quoteBefore:tx.meta.preBalances?.[quoteIndex],quoteAfter:tx.meta.postBalances?.[quoteIndex]});
     if(vaultIndex<0||spent===null||spent>BigInt(maxTotalDebit))return null;
     const [receiptInfo, policy] = await Promise.all([
-      connection.getAccountInfo(expected.receipt, 'finalized'),
-      verifyPolicy({ connection, programId, mint:sourceMint, creator,
-        initialAuthority, split }),
+      trackProcessOperation('buyback-proof-receipt',()=>connection.getAccountInfo(expected.receipt, 'finalized')),
+      trackProcessOperation('buyback-proof-policy',()=>verifyPolicy({ connection, programId, mint:sourceMint, creator,
+        initialAuthority, split })),
     ]);
     const row = Buffer.from(receiptInfo?.data || []);
     if (!receiptInfo?.owner?.equals(new PublicKey(programId)) || row.length !== (agencyPolicy?209:160)

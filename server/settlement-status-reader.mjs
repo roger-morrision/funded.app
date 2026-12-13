@@ -1,6 +1,8 @@
 import { allocationAuditHash } from './allocation-audit-hash.mjs';
 import { requireSolanaCluster } from '../solana-network.js';
 import { recordedV3Collections } from './v3-settlement-status.mjs';
+import {createWorkerLifecycle} from './worker-lifecycle.mjs';
+import {trackProcessOperation} from './process-lifecycle.mjs';
 
 const scope = 'all-recorded-v3-collections';
 const reasons = new Set(['no-v3-collections','verification-budget-exceeded','approved-program-unavailable',
@@ -22,21 +24,23 @@ export function createSettlementStatusReader({ readSnapshot, verify,
     if (!Number.isSafeInteger(value) || value <= 0 || value > limit)
       throw new RangeError('Status timing budgets must stay within their supported limits.');
   let reading, running, completed, latestKey, continuation;
+  const worker = createWorkerLifecycle({name:'settlement-status',group:'maintenance'});
   function cancelContinuation() {
-    if (continuation) clearTimeout(continuation.timer);
+    if (continuation) worker.cancelTimeout(continuation.timer);
     continuation = null;
   }
   // Include aborted dependencies that have not acknowledged cancellation. A
   // healthy replacement is allowed, but uncooperative providers cannot cause
   // an unbounded accumulation of retired work across successive timeouts.
   const inventoryReads = new Set(), verificationJobs = new Set();
-  function tracked(work, active) {
-    const promise = Promise.resolve().then(work); active.add(promise);
+  function tracked(name, work, active) {
+    const promise = trackProcessOperation(name,()=>Promise.resolve().then(work)); active.add(promise);
     void promise.then(() => active.delete(promise), () => active.delete(promise));
     return promise;
   }
 
   function readInputs() {
+    if(worker.stopped)return Promise.reject(new Error('Status inventory admission closed.'));
     if (!reading) {
       if (inventoryReads.size >= 2) {
         completed = null; latestKey = null;
@@ -44,7 +48,7 @@ export function createSettlementStatusReader({ readSnapshot, verify,
       }
       const controller = new AbortController(); let timer, task;
       task = Promise.race([
-        tracked(() => readSnapshot({signal:controller.signal}),inventoryReads),
+        tracked('settlement-status-inventory',() => readSnapshot({signal:controller.signal}),inventoryReads),
         new Promise((_,reject) => { timer = setTimeout(() => {
           controller.abort(); reject(new Error('Status inventory read timed out.'));
         },snapshotTimeoutMs); }),
@@ -83,6 +87,7 @@ export function createSettlementStatusReader({ readSnapshot, verify,
     expiresAt: new Date(entry.checkedAt + entry.ttlMs).toISOString(), cached });
 
   function start(context, resumeUntil = now() + 300_000) {
+    if(worker.stopped)return unavailable();
     cancelContinuation();
     if (verificationJobs.size >= 2)
       return evidence(context.recorded,'verification-capacity-unavailable',{status:'unavailable'});
@@ -90,7 +95,7 @@ export function createSettlementStatusReader({ readSnapshot, verify,
     const slot = { key: context.key, controller };
     running = slot;
     let timer, progressed = false, failed = false;
-    const raw = tracked(async () => {
+    const raw = tracked('settlement-status-proof',async () => {
       const proof = await verify({ ...context, signal: controller.signal,
         onProgress: () => { if (!controller.signal.aborted) progressed = true; },
         onFailure: () => { if (!controller.signal.aborted) failed = true; } });
@@ -147,7 +152,7 @@ export function createSettlementStatusReader({ readSnapshot, verify,
         ? progressRetryMs : maxAgeMs;
       completed = { key: context.key, proof: safe, checkedAt: now(), ttlMs };
       if (running === slot) running = null;
-      if (autoResumeProgress && context.identity.cluster === 'devnet'
+      if (!worker.stopped && autoResumeProgress && context.identity.cluster === 'devnet'
         && !safe.verified && safe.reason === 'verification-timeout' && progressed && !failed
         && now() + ttlMs + verificationTimeoutMs <= resumeUntil) {
         // A sparse status audience must not strand complete finalized proofs.
@@ -155,7 +160,7 @@ export function createSettlementStatusReader({ readSnapshot, verify,
         // horizon. Every pass retains its own deadline and fresh inventory gate.
         const entry = completed, next = {};
         continuation = next;
-        next.timer = setTimeout(async () => {
+        next.timer = worker.timeout(async () => {
           try {
             if (continuation !== next || completed !== entry || running || latestKey !== context.key) return;
             const current = await readInputs();
@@ -172,7 +177,9 @@ export function createSettlementStatusReader({ readSnapshot, verify,
     return slot.promise;
   }
 
-  return async function read(expectedIdentity) {
+  const unavailable=()=>evidence(null,'snapshot-unavailable',{status:'unavailable'});
+  async function read(expectedIdentity) {
+    if(worker.stopped)return unavailable();
     let context, timer;
     const refresh = async () => {
       context = await readInputs();
@@ -190,10 +197,13 @@ export function createSettlementStatusReader({ readSnapshot, verify,
       return start(context);
     };
     try {
-      return await Promise.race([refresh(), new Promise(resolve => {
+      const work=worker.run(()=>refresh().catch(unavailable));
+      return (await Promise.race([work,new Promise(resolve => {
         timer = setTimeout(() => resolve(pending(context)), responseWaitMs);
-      })]);
-    } catch { return evidence(null, 'snapshot-unavailable', { status: 'unavailable' }); }
+      })])) || unavailable();
+    } catch { return unavailable(); }
     finally { clearTimeout(timer); }
-  };
+  }
+  function stop(){worker.stop();cancelContinuation();}
+  return Object.defineProperties(read,{stop:{value:stop},drain:{value:worker.drain}});
 }

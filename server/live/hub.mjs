@@ -1,6 +1,7 @@
 import {createLatencyMetrics} from '../latency-metrics.mjs';
 import { createHash } from 'node:crypto';
 import { GLOBAL_TOPICS, liveTopic } from '../../src/lib/live-topics.js';
+import {createWorkerLifecycle} from '../worker-lifecycle.mjs';
 
 // Live data hub: keeps public API responses warm in a snapshot cache.
 // - A topic refreshes on its interval only while it has demand (a socket
@@ -18,13 +19,15 @@ export function createLiveHub({ read, now = Date.now, onDemand=()=>{}, demandWin
   const snapshots = new Map(); // path -> { body, etag, at, status }
   const topics = new Map();    // path -> { topic, subscribers:Set, demandAt, refreshing:Promise|null, failures }
   let timer = null;
+  const worker = createWorkerLifecycle({name:'live-hub',group:'maintenance'});
   const latency=createLatencyMetrics();
   const lane=limit=>({limit,active:0,waiting:[]});
   const lanes={global:lane(maxConcurrent),token:lane(maxTokenConcurrent)};
-  const acquire=pool=>pool.active<pool.limit?(pool.active++,Promise.resolve()):new Promise(resolve=>pool.waiting.push(resolve));
-  const release=pool=>{const next=pool.waiting.shift();if(next)next();else pool.active--;};
+  const acquire=pool=>pool.active<pool.limit?(pool.active++,Promise.resolve(true)):new Promise(resolve=>pool.waiting.push(resolve));
+  const release=pool=>{const next=pool.waiting.shift();if(next)next(true);else pool.active--;};
 
   const entry = path => {
+    if (worker.stopped) return null;
     let row = topics.get(path);
     if (!row) {
       const topic = liveTopic(path);
@@ -42,9 +45,14 @@ export function createLiveHub({ read, now = Date.now, onDemand=()=>{}, demandWin
     if (!row) return null;
     if (row.refreshing) return row.refreshing;
     const pool=row.topic.global?lanes.global:lanes.token;
-    row.refreshing = (async () => {
+    row.refreshing = worker.run(async () => {
       const queuedAt=now();
-      await acquire(pool);
+      const acquired=await acquire(pool);
+      if(!acquired || worker.stopped) {
+        if(acquired)release(pool);
+        row.refreshing=null;
+        return null;
+      }
       latency.observe('queueWait',now()-queuedAt);
       const started=now();row.attemptedAt=started;
       const version=row.dirty;
@@ -60,7 +68,7 @@ export function createLiveHub({ read, now = Date.now, onDemand=()=>{}, demandWin
         row.failureResponse=null;
         // Changed data is pushed in full; unchanged data only confirms it is still current.
         const unchanged = previous?.etag === etag;
-        for (const listener of row.subscribers) { try { listener(path, snapshots.get(path), { unchanged }); } catch {} }
+        if(!worker.stopped)for (const listener of row.subscribers) { try { listener(path, snapshots.get(path), { unchanged }); } catch {} }
         return snapshots.get(path);
       } catch(error) {
         row.failures = Math.min(row.failures + 1, 6);
@@ -69,9 +77,9 @@ export function createLiveHub({ read, now = Date.now, onDemand=()=>{}, demandWin
         return snapshots.get(path) || null;
       } finally {
         latency.observe('refresh',now()-started);release(pool);row.refreshing = null;
-        if(row.dirty!==version&&wanted(row))queueMicrotask(()=>{if(!row.refreshing)void refresh(path);});
+        if(!worker.stopped&&row.dirty!==version&&wanted(row))queueMicrotask(()=>{if(!row.refreshing)void refresh(path);});
       }
-    })();
+    }).catch(() => null);
     return row.refreshing;
   }
 
@@ -91,8 +99,12 @@ export function createLiveHub({ read, now = Date.now, onDemand=()=>{}, demandWin
   }
 
   return {
-    start() { if (!timer) { timer = setInterval(tick, tickMs); timer.unref?.(); } },
-    stop() { clearInterval(timer); timer = null; },
+    start() { if (!timer) { timer = worker.interval(tick,tickMs); timer?.unref?.(); } },
+    stop() {
+      worker.stop();
+      for(const pool of Object.values(lanes))for(const ready of pool.waiting.splice(0))ready(false);
+    },
+    drain:worker.drain,
     // Snapshot for an HTTP read: fresh within the interval, or stale (up to 4x) while a refresh runs.
     lookup(path) {
       const row = entry(path);
@@ -112,7 +124,7 @@ export function createLiveHub({ read, now = Date.now, onDemand=()=>{}, demandWin
       const snap=await Promise.race([refresh(path),new Promise(resolve=>{timeout=setTimeout(()=>resolve(null),waitMs);})]).finally(()=>clearTimeout(timeout));
       return snap&&now()-snap.at<row.topic.intervalMs*4?{...snap,state:now()-snap.at<row.topic.intervalMs?'fresh':'stale'}:row.failureResponse||null;
     },
-    refreshDemanded(path,triggeredAt) {const row=topics.get(path);if(row&&wanted(row)){row.dirty++;if(Number.isFinite(triggeredAt))row.triggeredAt=triggeredAt;if(!row.refreshing)void refresh(path);}},
+    refreshDemanded(path,triggeredAt) {const row=topics.get(path);if(!worker.stopped&&row&&wanted(row)){row.dirty++;if(Number.isFinite(triggeredAt))row.triggeredAt=triggeredAt;if(!row.refreshing)void refresh(path);}},
     // Re-read a topic now (after a write that changes it), instead of waiting for its interval.
     refreshNow(path) { const row = entry(path); if (row){row.dirty++;if(!row.refreshing)void refresh(path);} },
     // A handler response for a topic path (cache miss) seeds the snapshot.
@@ -127,7 +139,6 @@ export function createLiveHub({ read, now = Date.now, onDemand=()=>{}, demandWin
       if (!row) return null;
       row.subscribers.add(listener);
       row.demandAt = now();
-      const snap = snapshots.get(path);
       if (due(path,row)) void refresh(path);
       return () => { row.subscribers.delete(listener); row.demandAt = now(); };
     },
@@ -139,7 +150,11 @@ export function createLiveHub({ read, now = Date.now, onDemand=()=>{}, demandWin
       const paths = GLOBAL_TOPICS.filter(topic => topic.boot !== false).map(topic => topic.path);
       for (const path of paths) { const row = entry(path); if (row) row.demandAt = now(); }
       const cold = paths.filter(path => !snapshots.get(path) || now() - snapshots.get(path).at >= liveTopic(path).intervalMs * 4);
-      if (cold.length) await Promise.race([Promise.allSettled(cold.map(refresh)), new Promise(done => setTimeout(done, waitMs))]);
+      if (cold.length && !worker.stopped) {
+        let timeout;
+        await Promise.race([Promise.allSettled(cold.map(refresh)),new Promise(done => { timeout=setTimeout(done,waitMs); })])
+          .finally(()=>clearTimeout(timeout));
+      }
       const entries = {};
       for (const path of paths) {
         const snap = snapshots.get(path);

@@ -2,6 +2,7 @@ import bs58 from 'bs58';
 import nacl from 'tweetnacl';
 import { PublicKey, Transaction } from '@solana/web3.js';
 import { signTransaction } from './transaction-signing.mjs';
+import { trackProcessOperation } from './process-lifecycle.mjs';
 
 export function prepareCreatorSettlement({ instruction, authority, blockhash }) {
   if (!blockhash) throw new Error('A recent Devnet blockhash is required.');
@@ -42,7 +43,7 @@ export async function submitCreatorSettlement({ connection, transaction, authori
     let expired=false,timer;
     try{
       return await Promise.race([
-        (async()=>{
+        trackProcessOperation('creator-settlement-journaled-send',async()=>{
           const valid=await connection.isBlockhashValid(transaction.recentBlockhash,'confirmed');
           if(expired)throw pending;
           if(!valid.value)throw new Error('Claim blockhash expired; reconcile its saved journal.');
@@ -54,7 +55,7 @@ export async function submitCreatorSettlement({ connection, transaction, authori
             skipPreflight:false,preflightCommitment:'confirmed',maxRetries:2});
           if(submitted!==signature)throw new Error('RPC returned a different claim transaction signature.');
           return signature;
-        })(),
+        }),
         new Promise((_,reject)=>{timer=setTimeout(()=>{expired=true;reject(pending);},timeoutMs);}),
       ]);
     }finally{expired=true;clearTimeout(timer);}

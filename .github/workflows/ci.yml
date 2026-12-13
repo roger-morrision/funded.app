@@ -27,6 +27,8 @@ jobs:
       - name: Install test browser and system dependencies
         run: npx playwright install --with-deps chromium
       - run: npm run test:security
+      - name: Verify complete process retirement with native Linux signals
+        run: node --test tests/readiness/financial-process-lifecycle.test.mjs tests/application-startup-signal.test.mjs tests/financial-recovery.test.mjs
       - name: Verify native Linux price-key custody
         run: node --test tests/native-linux/mainnet-buyback-price-custody.test.mjs
       - name: Verify root-owned public runtime identity
@@ -74,3 +76,15 @@ jobs:
             build_args+=(--secret "id=proxy_ca,src=$CODEX_PROXY_CERT")
           fi
           docker build "${build_args[@]}" --tag "funded-ci:$FUNDED_CI_REVISION" .
+      - name: Build the RPC gateway image and verify it without network access
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$FUNDED_CI_REVISION"
+          build_args=(--build-arg "NODE_IMAGE=$FUNDED_CI_NODE_IMAGE" --build-arg "FUNDED_SOURCE_REVISION=$FUNDED_CI_REVISION")
+          if [ -n "${CODEX_PROXY_CERT:-}" ]; then
+            build_args+=(--secret "id=proxy_ca,src=$CODEX_PROXY_CERT")
+          fi
+          image="funded-rpc-gateway-ci:$FUNDED_CI_REVISION"
+          docker build "${build_args[@]}" --file Dockerfile.rpc-gateway --tag "$image" .
+          docker run --rm --network none "$image" node scripts/check-rpc-gateway-image.mjs

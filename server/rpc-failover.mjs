@@ -2,6 +2,7 @@ import {createRpcGateway} from './rpc-gateway.mjs';
 import {requireSolanaCluster,SOLANA_GENESIS} from '../solana-network.js';
 import {rpcWriteBlocked} from './network-write-policy.mjs';
 import {rpcSubmissionBlocked} from './rpc-submission-policy.mjs';
+import {RPC_WRITE_OUTCOME,RPC_WRITE_UNCONFIRMED,RPC_WRITE_UNSENT,providerRpcWriteOutcome,writableRpcMethod} from './rpc-write-outcome.mjs';
 
 export const PUBLIC_DEVNET_RPC='https://api.devnet.solana.com';
 export const PUBLIC_MAINNET_RPC='https://api.mainnet-beta.solana.com';
@@ -49,6 +50,7 @@ export function createRpcFailoverTransport({primary,publicTransport,recoveryInte
   }
   const transport=async payload=>{
     if(closed)throw Error('RPC transport is closed');
+    let earlierWriteUnconfirmed=false;
     const readAccounts=async addresses=>{
       const id='funded-submission-lookups';
       const response=await transport({jsonrpc:'2.0',id,method:'getMultipleAccounts',params:[addresses,{encoding:'base64',commitment:'finalized'}]});
@@ -66,12 +68,14 @@ export function createRpcFailoverTransport({primary,publicTransport,recoveryInte
       const readOutage=readonly&&[500,502,503,504].includes(response.status)
         &&!(response.body&&typeof response.body==='object'&&Object.hasOwn(response.body,'result'));
       if(!isRpcQuotaRejection(response)&&!readOutage)return response;
+      earlierWriteUnconfirmed=writableRpcMethod(payload.method)&&providerRpcWriteOutcome(payload.id,response)!==RPC_WRITE_UNSENT;
       if(!active){active=true;failovers++;nextProbeAt=now()+recoveryIntervalMs;}
     }
     if(!await fallback.initialize())return unavailable();
     publicRequests++;
     const response=await fallback.request(payload);
-    return {status:response.httpStatus,headers:{},body:response.body};
+    return {status:response.httpStatus,headers:{},body:response.body,
+      [RPC_WRITE_OUTCOME]:earlierWriteUnconfirmed?RPC_WRITE_UNCONFIRMED:response[RPC_WRITE_OUTCOME]};
   };
   transport.stats=()=>({enabled:true,cluster,activeProvider:active?`public-${cluster}`:'helius',failovers,recoveryProbes,
     primaryAttempts,publicRequests,nextPrimaryProbeInMs:active?Math.max(0,nextProbeAt-now()):0,

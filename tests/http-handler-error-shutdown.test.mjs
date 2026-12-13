@@ -11,7 +11,7 @@ import {installRewardShutdown} from '../server/reward-shutdown.mjs';
 async function failingHandler(logs) {
   const source=await readFile(new URL('../server/index.mjs',import.meta.url),'utf8');
   const start=source.indexOf('async function handle(req, res) {');
-  const end=source.indexOf('\nawait startShareVisitCleanup',start);
+  const end=source.indexOf('\nawait startApplicationServices',start);
   assert(start>=0&&end>start,'Entrypoint handler boundary must remain identifiable.');
   const responder=source.match(/^function json\(res, status, body\).*$/m)?.[0];
   assert(responder,'The actual JSON responder is required.');

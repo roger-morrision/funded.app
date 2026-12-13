@@ -1,3 +1,4 @@
+import {createWorkerLifecycle} from './worker-lifecycle.mjs';
 import {holderShareFundedByCombinedRecord} from './v3-reward-funding-records.mjs';
 import {v3BuybackSourceSpent} from './v3-buyback-orders.mjs';
 
@@ -60,12 +61,16 @@ export function financialFlowMonitor(state,rewards,{now=Date.now(),programId}={}
 }
 
 export function startFinancialFlowMonitor({store,automaticRewardStore,env=process.env,logger=console,
-  scheduleInterval=setInterval}) {
+  scheduleInterval=setInterval,cancelInterval=clearInterval}) {
+  const worker=createWorkerLifecycle({name:'financial-flow-monitor',scheduleInterval,cancelInterval});
   let running=false,lastAlertKey='';
-  const tick=async()=>{
+  const tick=async scope=>{
     if(running)return;running=true;
     try{
-      const [state,rewards]=await Promise.all([store.read(),automaticRewardStore.read()]);
+      const [state,rewards]=await Promise.all([
+        scope.runChild('financial-flow-app-read',()=>store.read()),
+        scope.runChild('financial-flow-ledger-read',()=>automaticRewardStore.read()),
+      ]);
       const report=financialFlowMonitor(state,rewards,{programId:env.FUNDED_V3_FEE_ROUTER_PROGRAM_ID});
       const alertKey=JSON.stringify(report.alerts.map(({code,mint,source,scheduleId})=>({code,mint,source,scheduleId})));
       if(alertKey!==lastAlertKey&&report.alerts.length)logger.warn(JSON.stringify({event:'financial_flow_attention',
@@ -77,6 +82,7 @@ export function startFinancialFlowMonitor({store,automaticRewardStore,env=proces
     }catch{logger.error(JSON.stringify({event:'financial_flow_monitor_unavailable'}));}
     finally{running=false;}
   };
-  const timer=scheduleInterval(()=>{void tick();},60_000);timer.unref?.();void tick();
-  return {tick,stop:()=>clearInterval(timer)};
+  worker.interval(tick,60_000).unref?.();
+  void worker.run(tick).catch(()=>{});
+  return {tick:()=>worker.run(tick),stop:worker.stop,drain:worker.drain};
 }

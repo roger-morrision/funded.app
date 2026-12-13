@@ -1,3 +1,4 @@
+import {createWorkerLifecycle} from './worker-lifecycle.mjs';
 import {loadCommunityAppOwner} from './community-app-owner.mjs';
 import {SharedRpcConnection} from './rpc-connection.mjs';
 import {communityProgramForLaunch} from './community-program-config.mjs';
@@ -24,7 +25,8 @@ export function createCommunityDeliveryRuntime({store,automaticRewardStore,solan
   scheduleTimeout=setTimeout,cancelTimeout=clearTimeout,now=Date.now}) {
   const enabled=solanaCluster==='devnet'&&env.FUNDED_COMMUNITY_AUTO_DELIVERY_ENABLED==='true';
   const running={prepare:false,deliver:false},timers={},retryAfter={prepare:20_000,deliver:20_000};
-  let stopped=false,started=false,deliveryWakePending=false,rpcRetryAt=0;
+  const worker=createWorkerLifecycle({name:'community-auto-delivery',scheduleTimeout,cancelTimeout});
+  let started=false,deliveryWakePending=false,rpcRetryAt=0;
   const timerTokens={},timerDue={};
   let appOwnerKey;
   const appOwner=()=>{if(appOwnerKey===undefined)appOwnerKey=loadCommunityAppOwner(env,{cluster:solanaCluster});return appOwnerKey;};
@@ -33,7 +35,7 @@ export function createCommunityDeliveryRuntime({store,automaticRewardStore,solan
     retryAfter.prepare=retryAfter.deliver=delay;rpcRetryAt=now()+delay;
   }
   function wakeDelivery(record){
-    if(!started||stopped||record?.snapshotBasis!=='pump-migration'||record.openingSignature
+    if(!started||worker.stopped||record?.snapshotBasis!=='pump-migration'||record.openingSignature
       ||!Number.isSafeInteger(record.manifest?.expiresAt)||expired(record,now()))return;
     if(running.deliver){deliveryWakePending=true;return;}
     const delay=Math.max(1000,rpcRetryAt-now()),due=now()+delay;
@@ -84,7 +86,7 @@ export function createCommunityDeliveryRuntime({store,automaticRewardStore,solan
   }
   async function tick({preparationOnly=false}={}){
     const mode=preparationOnly?'prepare':'deliver';
-    if(!enabled||running[mode]||stopped||now()<rpcRetryAt)return;
+    if(!enabled||running[mode]||worker.stopped||now()<rpcRetryAt)return;
     running[mode]=true;retryAfter[mode]=20_000;
     let submitted=0,paid=0,prepared=0,waiting=0,examined=0,progressUntil=0;
     const progress=record=>{const deadline=record?.manifest?.expiresAt;
@@ -107,7 +109,7 @@ export function createCommunityDeliveryRuntime({store,automaticRewardStore,solan
       let preparationPending=pending.length;
       const candidates=preparationOnly?await scanPools(connection,pending):null;
       for(const launch of launches){
-        if(stopped)break;
+        if(worker.stopped)break;
         try{
           const saved=ledger.communityDrops?.[launch.mint];
           if(!preparationOnly&&expired(saved,now())&&['open',...saved.manifest.leaves.map(leaf=>leaf.recipient)].some(action=>{
@@ -173,11 +175,11 @@ export function createCommunityDeliveryRuntime({store,automaticRewardStore,solan
           // A signed attempt still needs proof, but must not delay the last
           // never-submitted allocations inside their fixed eligibility window.
           if(unsignedLive())progress(record);
-          const eligible=leaf=>!stopped&&(!expired(record,now())||pendingSigned(attempt(leaf.recipient)))
+          const eligible=leaf=>!worker.stopped&&(!expired(record,now())||pendingSigned(attempt(leaf.recipient)))
             &&(!unsignedLive()||unsigned(leaf))
             &&!completed.has([record.mint,record.manifest.root,record.openingSignature,leaf.index,leaf.recipient,leaf.amount].join(':'));
           const payLeaf=async(leaf,pay=entry=>delivery.pay(record,entry))=>{
-            if(stopped)return false;
+            if(worker.stopped)return false;
             // Expired eligibility never starts a fresh proof/payment attempt.
             // Saved signed attempts still enter the ordinary receipt verifier.
             if(expired(record,now())&&!pendingSigned(attempt(leaf.recipient))&&!(budgeted&&pendingNative(attempt(leaf.recipient))))return false;
@@ -205,7 +207,7 @@ export function createCommunityDeliveryRuntime({store,automaticRewardStore,solan
           if(pageError)throw pageError;
           const recovered=recoveredRecipients.size;
           let checked=0;
-          while(checked<Math.min(count,8-recovered)&&!stopped&&!pageError&&now()>=rpcRetryAt){
+          while(checked<Math.min(count,8-recovered)&&!worker.stopped&&!pageError&&now()>=rpcRetryAt){
             const leaves=[];
             while(checked<Math.min(count,8-recovered)&&leaves.length<4){
               const leaf=record.manifest.leaves[(cursor+checked++)%count];
@@ -250,15 +252,17 @@ export function createCommunityDeliveryRuntime({store,automaticRewardStore,solan
   // Capture migration holdings independently of slow recipient payments.
   // A large distribution must not delay the next coin's exact-slot snapshot.
   function schedule(mode,delay=retryAfter[mode]){
-    if(!started||stopped)return;
-    if(timers[mode])cancelTimeout(timers[mode]);
+    if(!started||worker.stopped)return;
+    if(timers[mode])worker.cancelTimeout(timers[mode]);
     const token={};timerTokens[mode]=token;const wait=Math.max(delay,rpcRetryAt-now());timerDue[mode]=now()+wait;
-    timers[mode]=scheduleTimeout(async()=>{
-      if(stopped||timerTokens[mode]!==token)return;
+    timers[mode]=worker.timeout(async()=>{
+      if(worker.stopped||timerTokens[mode]!==token)return;
       delete timers[mode];delete timerDue[mode];
-      try{await tick({preparationOnly:mode==='prepare'});}catch(error){logger.error(safeReason(error));}
-      if(!timers[mode])schedule(mode);
+      try{await tick({preparationOnly:mode==='prepare'});}
+      catch(error){logger.error(safeReason(error));throw error;}
+      finally{if(!timers[mode])schedule(mode);}
     },wait);timers[mode].unref?.();
   }
-  return {enabled,tick,start(){if(enabled&&!started){started=true;schedule('prepare');schedule('deliver');}},stop(){stopped=true;for(const timer of Object.values(timers))cancelTimeout(timer);}};
+  return {enabled,tick:options=>worker.run(()=>tick(options)),stop:worker.stop,drain:worker.drain,
+    start(){if(enabled&&!started&&!worker.stopped){started=true;schedule('prepare');schedule('deliver');}}};
 }

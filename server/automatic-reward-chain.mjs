@@ -25,6 +25,7 @@ import { SOL_ASSET_MINT, verifyRewardProof } from '../reward-merkle.js';
 import {readProgramDataEvidence} from './program-data-evidence.mjs';
 import {requireNativeRewardRecipient} from './native-reward-recipient.mjs';
 import {assertRpcNetwork,requireSolanaCluster,SOLANA_GENESIS} from '../solana-network.js';
+import {trackProcessOperation} from './process-lifecycle.mjs';
 import {financialProgramAllowed,financialRecordNetwork} from './financial-network.mjs';
 import { createRewardBatchSubmitter } from './reward-batch.mjs';
 import {parseProtocolGuard,rewardReviewDelaySeconds,routerHeaderLength} from '../protocol-guard.js';
@@ -132,8 +133,13 @@ export function createAutomaticRewardChain({ connection, programId, authority, e
   async function readiness() {
     if (!financialProgramAllowed(cluster,program.toBase58(),expectedProgramDataSha256))
       return {constrainedPayouts:false,cluster,program:program.toBase58(),reasons:['program-release-not-reviewed']};
-    const genesisHash = await assertRpcNetwork(connection,cluster);
-    const [evidence, routerAccount] = await Promise.all([readProgramDataEvidence(connection, program,{cluster}), connection.getAccountInfo(legacyRouter, 'finalized')]);
+    const genesisHash = await assertRpcNetwork({
+      getGenesisHash:() => trackProcessOperation('reward-chain-network',() => connection.getGenesisHash()),
+    },cluster);
+    const [evidence, routerAccount] = await Promise.all([
+      trackProcessOperation('reward-chain-program',() => readProgramDataEvidence(connection, program,{cluster})),
+      trackProcessOperation('reward-chain-router',() => connection.getAccountInfo(legacyRouter, 'finalized')),
+    ]);
     const account = evidence.account;
     const reasons = [];
     if (genesisHash !== SOLANA_GENESIS[cluster]) reasons.push('cluster-mismatch');
@@ -395,8 +401,8 @@ export function createAutomaticRewardChain({ connection, programId, authority, e
     if (plan.manifest.asset === 'SOL') {
       after = await connection.getBalance(recipient, 'finalized');
       const [vaultAfter, cycleAfter] = await Promise.all([
-        connection.getBalance(vault, 'finalized'),
-        connection.getAccountInfo(cycle, 'finalized').then(parseCycle),
+        trackProcessOperation('reward-payout-vault',() => connection.getBalance(vault, 'finalized')),
+        trackProcessOperation('reward-payout-cycle',() => connection.getAccountInfo(cycle, 'finalized').then(parseCycle)),
       ]);
       if (BigInt(vaultBefore) - BigInt(vaultAfter) !== BigInt(leaf.amount)
         || !cycleBefore || !cycleAfter
@@ -445,7 +451,8 @@ export function createAutomaticRewardChain({ connection, programId, authority, e
     const vaultBefore = await connection.getTokenAccountBalance(destination, 'finalized').then(row => BigInt(row.value.amount)).catch(() => 0n);
     const signature = await send(transaction);
     const [sourceAfter, vaultAfter] = await Promise.all([source, destination].map(address =>
-      connection.getTokenAccountBalance(address, 'finalized').then(row => BigInt(row.value.amount))));
+      trackProcessOperation('reward-funding-token-balance',() =>
+        connection.getTokenAccountBalance(address, 'finalized').then(row => BigInt(row.value.amount)))));
     const netAmount = verifiedTokenFundingDeltas({ sourceBefore, sourceAfter, vaultBefore, vaultAfter, requestedAmount: gross });
     return { signature, vault: vault.toBase58(), tokenAccount: destination.toBase58(), amount: netAmount,
       grossAmount: gross.toString(), balanceDeltaVerified: true };

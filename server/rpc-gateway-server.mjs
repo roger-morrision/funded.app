@@ -1,5 +1,6 @@
 import {createServer} from 'node:http';
 import {WebSocketServer,WebSocket} from 'ws';
+import {RPC_WRITE_OUTCOME,RPC_WRITE_OUTCOME_HEADER} from './rpc-write-outcome.mjs';
 
 async function body(req){
   const chunks=[];let size=0;
@@ -61,7 +62,12 @@ export function createRpcSignatureServer({gateway,pollIntervalMs=2000,maxSubscri
 
 export function createRpcGatewayServer({gateway}={}){
   const server=createServer(async(req,res)=>{
-    const json=(status,value)=>{if(res.destroyed)return;res.writeHead(status,{'content-type':'application/json','cache-control':'no-store'});res.end(JSON.stringify(value));};
+    const json=(status,value,outcome)=>{
+      if(res.destroyed)return;
+      const headers={'content-type':'application/json','cache-control':'no-store'};
+      if(outcome)headers[RPC_WRITE_OUTCOME_HEADER]=outcome;
+      res.writeHead(status,headers);res.end(JSON.stringify(value));
+    };
     if(req.method==='GET'&&req.url==='/health')return json(gateway.stats().upstreamVerified?200:503,{ok:gateway.stats().upstreamVerified,cluster:gateway.stats().cluster});
     if(req.method==='GET'&&req.url==='/metrics')return json(200,gateway.stats());
     if(req.method!=='POST'||req.url!=='/')return json(404,{error:'Not found'});
@@ -71,7 +77,7 @@ export function createRpcGatewayServer({gateway}={}){
         if(!input.length||input.length>100)return json(400,{error:'A batch must contain 1 to 100 requests'});
         const results=await Promise.all(input.map(request=>gateway.request(request)));return json(200,results.map(row=>row.body));
       }
-      const response=await gateway.request(input);return json(response.httpStatus,response.body);
+      const response=await gateway.request(input);return json(response.httpStatus,response.body,response[RPC_WRITE_OUTCOME]);
     }catch{return json(400,{jsonrpc:'2.0',id:null,error:{code:-32700,message:'Invalid RPC request'}});}
   });
   server.headersTimeout=10000;server.requestTimeout=30000;server.keepAliveTimeout=30000;

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { Keypair, Transaction } from '@solana/web3.js';
 import { loadFinalizedV3RewardFunding } from '../server/v3-reward-funding-proof.mjs';
 import { buildV3PolicyApproval, buildV3PolicyDisbursement } from '../server/v3-policy-builders.mjs';
+import { createWorkerLifecycle } from '../server/worker-lifecycle.mjs';
 
 // A finalized referral payout (category 2) as getTransaction returns it, paid for by `feePayer`.
 const key = () => Keypair.generate().publicKey.toBase58();
@@ -47,4 +48,21 @@ test('a wallet-paid payout whose credit does not match the amount less the fee i
 test('an app-paid payout still needs the full amount credited', async () => {
   assert.ok(await load(finalized({ feePayer: authority.publicKey, recipientCredit: 50_000 })));
   assert.equal(await load(finalized({ feePayer: authority.publicKey, recipientCredit: 50_000 - FEE })), null);
+});
+
+test('funding proof drain joins pending policy verification after withdrawal verification fails', async () => {
+  const policy = Promise.withResolvers();
+  const worker = createWorkerLifecycle({ name:'funding-proof-test' });
+  const proof = await worker.run(() => load(finalized({}), {
+    verifyPolicy: () => policy.promise,
+    verifyWithdrawal: async () => { throw new Error('Withdrawal read unavailable'); },
+  }));
+  assert.equal(proof, null);
+  worker.stop();
+  let drained = false;
+  const drain = worker.drain().then(() => { drained = true; });
+  await new Promise(resolve => setImmediate(resolve));
+  try { assert.equal(drained, false); }
+  finally { policy.resolve(null); }
+  await drain;
 });

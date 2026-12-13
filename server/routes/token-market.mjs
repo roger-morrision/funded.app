@@ -13,6 +13,8 @@ import { createExternalTokenMarketReader } from '../external-token-market.mjs';
 import { createOffchainMetadataReader } from '../token-offchain-metadata.mjs';
 import { readVerifiedListingMint } from '../token-metadata.mjs';
 import { createTokenCreatorRoute } from './token-creator.mjs';
+import {AsyncLocalStorage} from 'node:async_hooks';
+import {trackProcessOperation} from '../process-lifecycle.mjs';
 
 // Called after the shared request policy, rate limit, and authorization checks.
 // Return true only after sending a response; false lets the router continue.
@@ -232,7 +234,7 @@ export function createTokenMarketRoutes({
     let pending = coinMarketInflight.get(address);
     if (!pending) {
       if (coinMarketInflight.size >= maxActiveMarketScans + maxWaitingMarketScans) return null;
-      pending = (async () => {
+      pending = trackProcessOperation('token-market-activity-scan',async () => {
         const busy = () => coinMarketActive >= maxActiveMarketScans
           && coinMarketWaiting.length >= maxWaitingMarketScans;
         if (busy()) return { status:429, data:{ error:'Market activity refresh is busy; retry shortly.' } };
@@ -241,7 +243,7 @@ export function createTokenMarketRoutes({
           return { status:429, data:{ error:'Market activity refresh limit reached; retry shortly.' } };
         if (busy()) return { status:429, data:{ error:'Market activity refresh is busy; retry shortly.' } };
         const data = await new Promise((resolve, reject) => {
-          const start = () => {
+          const start = AsyncLocalStorage.bind(() => {
             coinMarketActive += 1;
             (async () => {
               const signal = AbortSignal.timeout(18_000);
@@ -282,16 +284,16 @@ export function createTokenMarketRoutes({
               if (coinMarketCache.size >= 500) coinMarketCache.delete(coinMarketCache.keys().next().value);
               coinMarketCache.set(address, { at: Date.now(), data:result });
               return result;
-            })().then(resolve, reject).finally(() => {
+            })().finally(() => {
               coinMarketActive -= 1;
               coinMarketWaiting.shift()?.();
-            });
-          };
+            }).then(resolve,reject);
+          });
           if (coinMarketActive < maxActiveMarketScans) start();
           else coinMarketWaiting.push(start);
         });
         return { status:200, data };
-      })().finally(() => { coinMarketInflight.delete(address); });
+      }).finally(() => { coinMarketInflight.delete(address); });
       coinMarketInflight.set(address, pending);
     }
     return pending;

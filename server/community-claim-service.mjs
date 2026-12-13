@@ -12,6 +12,7 @@ import { captureExactCommunitySnapshot, captureQaCommunitySnapshot } from './com
 import {createCommunitySnapshotArchive} from './community-snapshot-archive.mjs';
 import {isDeepStrictEqual} from 'node:util';
 import {createCommunityRecipientBank,COMMUNITY_RECIPIENT_BANK_DRAIN} from './community-recipient-bank.mjs';
+import {trackProcessOperation} from './process-lifecycle.mjs';
 
 const key = value => new PublicKey(value).toBase58();
 const recentReadProgramProofs = new Map();
@@ -38,6 +39,15 @@ export function createCommunityClaimService({ connection, store, programId, auth
   if(snapshotArchive&&(!/^[a-f0-9]{64}$/.test(snapshotArchive.identity)||typeof snapshotArchive.save!=='function'||typeof snapshotArchive.read!=='function'))
     throw new Error('An explicit durable snapshot archive adapter is required.');
   const program = new PublicKey(programId), issuer = new PublicKey(authority), eligible = new PublicKey(eligibilityMint);
+  // The native reserve verifier can itself fail before another RPC in its fan-out settles.
+  const nativeRecipientReader = () => new Proxy(connection, {
+    get(target, name) {
+      const value = Reflect.get(target, name, target);
+      if (typeof name === 'string' && name.startsWith('get') && typeof value === 'function')
+        return (...args) => trackProcessOperation('community-recipient-rpc', () => value.apply(target, args));
+      return value;
+    },
+  });
 
   async function assertNetwork(reader=connection) {
     return assertRpcNetwork(reader,cluster);
@@ -358,7 +368,7 @@ export function createCommunityClaimService({ connection, store, programId, auth
   async function recipientProof({ mint, wallet, allowRecentProgramProof = true, forAutomaticDelivery = false }) {
     const record = await prepared(mint);
     if (!record?.openingSignature) {
-      await assertReviewedProgram(allowRecentProgramProof);
+      await assertReviewedProgram(allowRecentProgramProof,nativeRecipientReader());
       return { status:'unavailable', reason:'No verified CommunityDrop opening receipt.' };
     }
     const recipient = key(wallet);
@@ -367,15 +377,24 @@ export function createCommunityClaimService({ connection, store, programId, auth
       index:leaf.index, proof:leaf.proof, root:record.manifest.root }))
       throw new Error('Stored community proof failed local verification.');
     const payment = leaf ? communityAddresses({ programId:program, authority:issuer, mint:record.mint, recipient }).payment : null;
-    const reader=forAutomaticDelivery&&leaf?await createCommunityRecipientBank({connection,programId:program,authority:issuer,record,recipient}):connection;
+    const bank=forAutomaticDelivery&&leaf?await createCommunityRecipientBank({connection,programId:program,authority:issuer,record,recipient}):null;
+    const reader=bank??nativeRecipientReader();
     // Locally validate the immutable record/leaf first. These independent fresh
     // inputs may share RPC batches, but every verifier must finish before any
     // claimable or already-paid result can authorize delivery/reconciliation.
-    const [,verified,paid] = await Promise.all([
-      assertReviewedProgram(allowRecentProgramProof,reader),
-      readReserve(record, record.openingSignature,reader),
-      payment ? reader.getAccountInfo(payment, 'finalized') : null,
-    ]);
+    const reads = [
+      trackProcessOperation('community-recipient-program', () => assertReviewedProgram(allowRecentProgramProof,reader)),
+      trackProcessOperation('community-recipient-reserve', () => readReserve(record, record.openingSignature,reader)),
+      payment ? trackProcessOperation('community-recipient-payment', () => reader.getAccountInfo(payment,'finalized')) : null,
+    ];
+    let verified,paid;
+    try { [,verified,paid] = await Promise.all(reads); }
+    finally {
+      if (bank) {
+        await Promise.allSettled(reads);
+        await bank[COMMUNITY_RECIPIENT_BANK_DRAIN]();
+      }
+    }
     return recipientResult({record,recipient,leaf,payment,paid,verified,forAutomaticDelivery});
   }
 

@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { PublicKey, Transaction, TransactionMessage, VersionedTransaction, ComputeBudgetProgram } from '@solana/web3.js';
 import { sendAndConfirmSigned as sendAndConfirmTransaction, signTransaction } from './transaction-signing.mjs';
+import { trackProcessOperation } from './process-lifecycle.mjs';
 import { OnlinePumpSdk, creatorVaultPda } from '@pump-fun/pump-sdk';
 import { OnlinePumpAmmSdk, PUMP_AMM_SDK, buyQuoteInput, coinCreatorVaultAuthorityPda, coinCreatorVaultAtaPda } from '@pump-fun/pump-swap-sdk';
 import BN from 'bn.js';
@@ -165,7 +166,8 @@ export async function pendingTokenFees({ connection, programId, mint, quoteMint,
   const quote = new PublicKey(quoteMint), program = new PublicKey(programId);
   const owner = tokenProgram ? new PublicKey(tokenProgram) : (await connection.getAccountInfo(quote, 'finalized')).owner;
   const { router, routerToken } = deriveTokenAccountsV3(program, new PublicKey(mint), quote, owner);
-  const read = account => connection.getTokenAccountBalance(account, 'finalized').then(row => BigInt(row.value.amount)).catch(() => 0n);
+  const read = account => trackProcessOperation('paired-token-pending-fees',() =>
+    connection.getTokenAccountBalance(account, 'finalized').then(row => BigInt(row.value.amount)).catch(() => 0n));
   const [curve, amm, unallocated] = await Promise.all([
     read(getAssociatedTokenAddressSync(quote, creatorVaultPda(router), true, owner)),
     read(coinCreatorVaultAtaPda(coinCreatorVaultAuthorityPda(router), quote, owner)), read(routerToken)]);
@@ -387,9 +389,9 @@ export async function convertTokenBudgetToSol({ connection, programId, keeper, m
     if (status.value.err) throw new Error(`Conversion failed: ${JSON.stringify(status.value.err)}`);
   } else signature = await sendAndConfirmTransaction(connection, new Transaction().add(...instructions), [keeper], { commitment: 'finalized' });
   const [receiptInfo, creditInfo, tx] = await Promise.all([
-    connection.getAccountInfo(receiptAddress, 'finalized'),
-    connection.getAccountInfo(deriveSolCreditV3(program, coin), 'finalized'),
-    connection.getTransaction(signature, { commitment:'finalized', maxSupportedTransactionVersion:1 }),
+    trackProcessOperation('paired-conversion-receipt',() => connection.getAccountInfo(receiptAddress, 'finalized')),
+    trackProcessOperation('paired-conversion-credit',() => connection.getAccountInfo(deriveSolCreditV3(program, coin), 'finalized')),
+    trackProcessOperation('paired-conversion-transaction',() => connection.getTransaction(signature, { commitment:'finalized', maxSupportedTransactionVersion:1 })),
   ]);
   if (!receiptInfo?.owner.equals(program) || !creditInfo?.owner.equals(program)
     || !tx || tx.meta?.err !== null || tx.transaction.signatures[0] !== signature)

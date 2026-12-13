@@ -1,3 +1,4 @@
+import {createWorkerLifecycle} from './worker-lifecycle.mjs';
 import { isDeepStrictEqual } from 'node:util';
 import { Connection } from '@solana/web3.js';
 import { rewardAddresses } from './automatic-reward-chain.mjs';
@@ -52,13 +53,14 @@ export async function reconcileXFundingRows({ store, connection, programId, auth
 }
 
 export function startXFundingReconciler({ solanaCluster, solanaRpcUrl, store, v3AuthorityKeypair, env = process.env,
-  scheduleInterval = setInterval, createConnection = url => new Connection(url, 'finalized'), logger = console }) {
+  scheduleInterval = setInterval, cancelInterval = clearInterval, createConnection = url => new Connection(url, 'finalized'), logger = console }) {
   const programId = String(env.FUNDED_V3_FEE_ROUTER_PROGRAM_ID || '').trim();
   if (solanaCluster !== 'devnet' || !store || !programId || env.FUNDED_V3_CREATOR_REWARD_FUNDING_ENABLED !== 'true') return null;
   let authority;
   try { authority = v3AuthorityKeypair(); } catch { return null; }
   if (!authority?.publicKey) return null;
   const connection = createConnection(solanaRpcUrl);
+  const worker = createWorkerLifecycle({name:'x-funding-reconciler',scheduleInterval,cancelInterval});
   let running = false;
   const tick = async () => {
     if (running) return [];
@@ -66,6 +68,6 @@ export function startXFundingReconciler({ solanaCluster, solanaRpcUrl, store, v3
     try { return await reconcileXFundingRows({ store, connection, programId, authority, cluster:solanaCluster, logger }); }
     finally { running = false; }
   };
-  scheduleInterval(() => { void tick().catch(() => {}); }, 60_000).unref();
-  return { tick };
+  worker.interval(tick, 60_000).unref();
+  return {tick:() => worker.run(tick),stop:worker.stop,drain:worker.drain};
 }

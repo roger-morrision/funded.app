@@ -7,12 +7,14 @@ import {PublicKey} from '@solana/web3.js';
 import {requireSolanaCluster,SOLANA_GENESIS} from '../solana-network.js';
 import {rpcWriteBlocked} from './network-write-policy.mjs';
 import {rpcSubmissionBlocked} from './rpc-submission-policy.mjs';
+import {RPC_WRITE_OUTCOME,RPC_WRITE_UNSENT,RPC_WRITE_UNCONFIRMED,providerRpcWriteOutcome,writableRpcMethod} from './rpc-write-outcome.mjs';
 
 export const RPC_GATEWAY_DEVNET_GENESIS='EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG';
 const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const stable=value=>JSON.stringify(value,(_key,item)=>item&&typeof item==='object'&&!Array.isArray(item)
   ?Object.fromEntries(Object.keys(item).sort().map(key=>[key,item[key]])):item);
 const failure=(httpStatus,message,code=-32005)=>({httpStatus,body:{jsonrpc:'2.0',error:{code,message}}});
+const refused=(...args)=>({...failure(...args),[RPC_WRITE_OUTCOME]:RPC_WRITE_UNSENT});
 const readMethod=method=>/^get[A-Z][A-Za-z0-9]*$/.test(method)||method==='isBlockhashValid';
 const validRequest=request=>request?.jsonrpc==='2.0'&&typeof request.method==='string'
   &&(readMethod(request.method)||['sendTransaction','simulateTransaction','requestAirdrop'].includes(request.method))
@@ -95,34 +97,36 @@ export function createRpcGateway({transport,minIntervalMs=500,blockIntervalMs=25
     return fresh;
   }
   function upstream(request){
-    if(cooling(request.method))return Promise.resolve(failure(429,'RPC provider is cooling down; retry later.'));
-    if(queued>=maxQueue){counters.queueRejected++;return Promise.resolve(failure(429,'RPC gateway queue is full.'));}
+    if(cooling(request.method))return Promise.resolve(refused(429,'RPC provider is cooling down; retry later.'));
+    if(queued>=maxQueue){counters.queueRejected++;return Promise.resolve(refused(429,'RPC gateway queue is full.'));}
     queued++;
     return startQueue.acquire(request.method).then(async release=>{
-      if(!release)return failure(503,'RPC gateway queue deadline or capacity reached.');
+      if(!release)return refused(503,'RPC gateway queue deadline or capacity reached.');
       try{return await forward(request);}finally{release();}
     }).finally(()=>{queued--;});
   }
   async function forward(request){
-    if(cooling(request.method))return failure(429,'RPC provider is cooling down; retry later.');
+    if(cooling(request.method))return refused(429,'RPC provider is cooling down; retry later.');
     const payload={jsonrpc:'2.0',id:++sequence,method:request.method,params:request.params};
     counters.upstreamRequests++;
     const started=now();
     let response;try{response=await transport(payload);}catch{counters.upstreamFailures++;return failure(503,'RPC upstream is unavailable.');}
     finally{latency.observe('provider',now()-started);latency.observe(`provider:${request.method}`,now()-started);}
+    const outcome=writableRpcMethod(request.method)?providerRpcWriteOutcome(payload.id,response):undefined;
+    const normalized=value=>outcome ? {...value,[RPC_WRITE_OUTCOME]:outcome} : value;
     if(response.status===429||response.status===503||response.body?.error?.code===429){
       const retry=Number(response.headers?.['retry-after']);
       const until=now()+Math.max(5000,Math.min(300000,Number.isFinite(retry)&&retry>0?retry*1000:cooldownMs));
       if(/(?:specific RPC call|method rate limit)/i.test(response.body?.error?.message||''))methodCooldowns.set(request.method,until);
       else blockedUntil=until;
-      counters.rateLimited++;return failure(429,'RPC provider is rate limited; retry later.');
+      counters.rateLimited++;return normalized(failure(429,'RPC provider is rate limited; retry later.'));
     }
     if(response.status!==200||response.body?.jsonrpc!=='2.0'||response.body.id!==payload.id
-      ||!Object.hasOwn(response.body,'result')&&!response.body.error){counters.upstreamFailures++;return failure(502,'RPC upstream returned an invalid response.');}
-    if(response.body.error){const error=response.body.error;return{httpStatus:200,body:{jsonrpc:'2.0',error:{code:error.code,
+      ||!Object.hasOwn(response.body,'result')&&!response.body.error){counters.upstreamFailures++;return normalized(failure(502,'RPC upstream returned an invalid response.'));}
+    if(response.body.error){const error=response.body.error;return normalized({httpStatus:200,body:{jsonrpc:'2.0',error:{code:error.code,
       message:String(error.message||'RPC request failed').replace(/https?:\/\/[^\s"']+/g,'[provider]').slice(0,500),
-      ...(error.data!==undefined?{data:error.data}:{})}}};}
-    return{httpStatus:200,body:{jsonrpc:'2.0',result:response.body.result}};
+      ...(error.data!==undefined?{data:error.data}:{})}}});}
+    return normalized({httpStatus:200,body:{jsonrpc:'2.0',result:response.body.result}});
   }
   function batchable(request){
     if(request.method!=='getAccountInfo'||!Array.isArray(request.params)||request.params.length!==2)return false;
@@ -158,16 +162,20 @@ export function createRpcGateway({transport,minIntervalMs=500,blockIntervalMs=25
   }
   async function request(input){
     counters.requests++;
-    const id=input?.id??null,finish=response=>({...response,body:{...response.body,id}});
-    if(!validRequest(input))return finish(failure(400,'Unsupported JSON-RPC request.',-32600));
-    if(rpcWriteBlocked(cluster,input.method,env))return finish(failure(403,'Mainnet transaction submission is not activated.'));
-    if(!verified)return finish(failure(503,'RPC gateway has not verified the selected network.'));
+    const id=input?.id??null,finish=response=>{
+      const result={httpStatus:response.httpStatus,body:{...response.body,id}};
+      if(writableRpcMethod(input?.method))result[RPC_WRITE_OUTCOME]=response[RPC_WRITE_OUTCOME]??RPC_WRITE_UNCONFIRMED;
+      return result;
+    };
+    if(!validRequest(input))return finish(refused(400,'Unsupported JSON-RPC request.',-32600));
+    if(rpcWriteBlocked(cluster,input.method,env))return finish(refused(403,'Mainnet transaction submission is not activated.'));
+    if(!verified)return finish(refused(503,'RPC gateway has not verified the selected network.'));
     const readAccounts=async addresses=>{
       const response=await upstream({method:'getMultipleAccounts',params:[addresses,{encoding:'base64',commitment:'finalized'}]});
       if(response.httpStatus!==200||response.body.error)throw Error('Lookup unavailable');
       return response.body.result;
     };
-    if(await rpcSubmissionBlocked(cluster,input,{env,readAccounts}))return finish(failure(403,'Transaction is not permitted by the Mainnet non-program policy.'));
+    if(await rpcSubmissionBlocked(cluster,input,{env,readAccounts}))return finish(refused(403,'Transaction is not permitted by the Mainnet non-program policy.'));
     const readonly=readMethod(input.method),key=stable([cluster,input.method,input.params]);
     if(!readonly){
       counters.uncacheableRequests++;generation++;inflight.clear();

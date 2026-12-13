@@ -8,6 +8,8 @@ import { createHolderCountReader } from '../holder-count.mjs';
 import { supplyFacts, cachedOverview, mergeOverviewMetrics } from '../overview-metrics.mjs';
 import { metricNumber } from '../../market-metrics.js';
 import {onLiveTrade} from '../live/invalidation.mjs';
+import {createWorkerLifecycle} from '../worker-lifecycle.mjs';
+import {trackProcessOperation} from '../process-lifecycle.mjs';
 
 // Mainnet external-token data: free sources first (DexScreener, Jupiter,
 // GeckoTerminal), paid Birdeye only as fallback. Results are written to the
@@ -15,13 +17,15 @@ import {onLiveTrade} from '../live/invalidation.mjs';
 export function createMainnetMarketRoutes({ solanaCluster, solanaRpcUrl, free, tokenCache, fetchBirdeye, readMarketFallback, store, clientKey, body, respond }) {
   const json = (...args) => { respond(...args); return true; };
   const handleTokenLogo = createTokenLogoRoute({ free, tokenCache });
+  const maintenance = createWorkerLifecycle({name:'mainnet-market',group:'maintenance'});
+  const background = work => { void maintenance.run(work).catch(()=>{}); };
+  const cacheTokens = rows => background(()=>tokenCache.upsert(rows));
   // Trader ranking from the fee wallet's on-chain history, refreshed every minute.
-  const tradeLedger = solanaCluster === 'mainnet-beta' ? createMainnetTradeLedger({ store, rpcUrl: solanaRpcUrl, feeOwner: process.env.FUNDED_TRADE_FEE_OWNER,
+  const tradeLedger = solanaCluster === 'mainnet-beta' ? createMainnetTradeLedger({ store, rpcUrl: solanaRpcUrl, feeOwner: process.env.FUNDED_TRADE_FEE_OWNER, runBackground:background,
     feeBps: Number(process.env.FUNDED_TRADE_FEE_BPS) > 0 ? Number(process.env.FUNDED_TRADE_FEE_BPS) : 100 }) : null;
-  const ledgerTimer=tradeLedger?.configured?setInterval(() => { void tradeLedger.sync({maxAgeMs:10_000}).catch(() => {}); }, 5_000):null;
-  ledgerTimer?.unref?.();
+  if(tradeLedger?.configured)maintenance.interval(()=>tradeLedger.sync({maxAgeMs:10_000}).catch(()=>{}),5000)?.unref?.();
   const stopLedgerHints=tradeLedger?.configured?onLiveTrade((_mint,freshness)=>{
-    if(freshness?.source!=='trade-ledger'&&(!freshness?.cluster||freshness.cluster===solanaCluster))void tradeLedger.sync({maxAgeMs:1000}).catch(()=>{});
+    if(freshness?.source!=='trade-ledger'&&(!freshness?.cluster||freshness.cluster===solanaCluster))background(()=>tradeLedger.sync({maxAgeMs:1000}).catch(()=>{}));
   }):()=>{};
   // Keep listed tokens' holder lists and counts warm so the first visitor does not wait.
   async function warmRegistryHolders() {
@@ -31,10 +35,10 @@ export function createMainnetMarketRoutes({ solanaCluster, solanaRpcUrl, free, t
     for (const mint of [...new Set(mints)]) { await topHolders(mint).catch(() => null); await readHolderCount(mint).catch(() => null); }
   }
   if (solanaCluster === 'mainnet-beta') {
-    setTimeout(() => { void warmRegistryHolders(); }, 20_000).unref?.();
+    maintenance.timeout(warmRegistryHolders,20_000)?.unref?.();
     // Warm the Jupiter connection so the first user quote after a restart is not cold.
-    setTimeout(() => { void free.jupQuote({ inputMint: WSOL, outputMint: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', amount: 10_000_000n, slippageBps: 50 }).catch(() => null); }, 8_000).unref?.();
-    setInterval(() => { void warmRegistryHolders(); }, 4 * 60_000).unref?.();
+    maintenance.timeout(() => free.jupQuote({ inputMint: WSOL, outputMint: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', amount: 10_000_000n, slippageBps: 50 }).catch(() => null),8_000)?.unref?.();
+    maintenance.interval(warmRegistryHolders,4 * 60_000)?.unref?.();
   }
   const altCache = new Map();
   let rpc;
@@ -43,7 +47,7 @@ export function createMainnetMarketRoutes({ solanaCluster, solanaRpcUrl, free, t
   // coins, so Devnet skips those lookups; its pages name coins from their own launch records.
   const noMarket = { dexTokens: async () => new Map(), jupPrices: async () => new Map(), jupToken: async () => null };
   const handleWalletHoldings = createWalletHoldingsRoute({ connection, free: solanaCluster === 'mainnet-beta' ? free : noMarket,
-    tokenCache: solanaCluster === 'mainnet-beta' ? tokenCache : null, respond });
+    tokenCache: solanaCluster === 'mainnet-beta' ? tokenCache : null, respond, runBackground:background });
   const supplyCache = new Map();
   async function burnFacts(mint) {
     const hit = supplyCache.get(mint);
@@ -81,7 +85,10 @@ export function createMainnetMarketRoutes({ solanaCluster, solanaRpcUrl, free, t
   }
   async function rpcHolders(mint) {
     const key = new PublicKey(mint);
-    const [largest, supply] = await Promise.all([connection().getTokenLargestAccounts(key, 'confirmed'), connection().getTokenSupply(key, 'confirmed')]);
+    const [largest, supply] = await Promise.all([
+      trackProcessOperation('market-largest-token-accounts',()=>connection().getTokenLargestAccounts(key,'confirmed')),
+      trackProcessOperation('market-holder-token-supply',()=>connection().getTokenSupply(key,'confirmed')),
+    ]);
     const accounts = largest.value.slice(0, 20);
     const infos = await connection().getMultipleParsedAccounts(accounts.map(row => row.address), { commitment: 'confirmed' });
     const total = BigInt(supply.value.amount);
@@ -130,7 +137,7 @@ export function createMainnetMarketRoutes({ solanaCluster, solanaRpcUrl, free, t
     }
     const [burn, holders] = await Promise.all([burnFacts(mint).catch(() => supplyFacts(null)), readHolderCount(mint)]);
     const merged = {...mergeOverviewMetrics(cached,row,burn,holders),mint,source,stale:false,observedAt:new Date().toISOString()};
-    void tokenCache.upsert([merged]);
+    cacheTokens([merged]);
     return merged;
   }
 
@@ -195,7 +202,7 @@ export function createMainnetMarketRoutes({ solanaCluster, solanaRpcUrl, free, t
       let decimals = prices.get(mint)?.decimals ?? cached?.decimals;
       if (!Number.isInteger(decimals) && rows?.length) {
         decimals = await mintDecimals(mint);
-        if (Number.isInteger(decimals)) void tokenCache.upsert([{ ...(cached || market || {}), mint, decimals }]);
+        if (Number.isInteger(decimals)) cacheTokens([{ ...(cached || market || {}), mint, decimals }]);
       }
       const solUsd = prices.get(WSOL)?.priceUsd;
       if (!Array.isArray(rows) || !rows.length || !Number.isInteger(decimals)) {
@@ -244,7 +251,7 @@ export function createMainnetMarketRoutes({ solanaCluster, solanaRpcUrl, free, t
         const attempt = async fn => { try { return await fn(); } catch (error) { if (error?.status === 400) throw error; await new Promise(done => setTimeout(done, 1500)); return fn(); } };
         const quote = await attempt(() => free.jupQuote({ inputMint: side === 'buy' ? WSOL : mint, outputMint: side === 'buy' ? mint : WSOL, amount, slippageBps }));
         if (!quote?.outAmount || quote.error) return json(res, 404, { error: 'No swap route was found for this token and amount.' });
-        const blockhashRead = connection().getLatestBlockhash('confirmed');
+        const blockhashRead = trackProcessOperation('jupiter-build-blockhash',()=>connection().getLatestBlockhash('confirmed'));
         blockhashRead.catch(() => {});
         const instructions = await attempt(() => free.jupSwapInstructions({ quoteResponse: quote, userPublicKey: user }));
         if (instructions?.error) return json(res, 502, { error: 'The swap route could not be prepared.' });
@@ -276,7 +283,8 @@ export function createMainnetMarketRoutes({ solanaCluster, solanaRpcUrl, free, t
     }
     return false;
   };
-  handle.close=()=>{clearInterval(ledgerTimer);stopLedgerHints();};
-  return handle;
+  function stop(){maintenance.stop();stopLedgerHints();}
+  handle.close=stop;
+  return Object.defineProperties(handle,{stop:{value:stop},drain:{value:maintenance.drain}});
 }
 export { dexMarketActivity };

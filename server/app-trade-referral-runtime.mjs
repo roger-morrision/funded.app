@@ -57,6 +57,6 @@ export function createAppTradeReferralRuntime({ store, solanaCluster, solanaRpcU
       respond(res, 503, { error: 'App trading-fee referrals are not enabled on this deployment.' }); return true;
     },
     start() { if (env.FUNDED_API_ONLY !== 'true') worker.start(); },
-    stop: worker.stop, tick: worker.tick,
+    stop: worker.stop, drain:worker.drain, tick: worker.tick,
   };
 }

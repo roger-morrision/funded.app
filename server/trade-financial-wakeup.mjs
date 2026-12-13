@@ -1,3 +1,4 @@
+import {createWorkerLifecycle} from './worker-lifecycle.mjs';
 import {publishLiveTrade} from './live/invalidation.mjs';
 // A trade is a wake-up hint, never an entitlement, settlement or payment proof.
 // The durable revision lets independent workers recover missed notifications.
@@ -31,7 +32,8 @@ export function tradeWakeStatus(state) {
 
 // Coalesce bursts. A revision arriving during a run is handled on the next poll.
 export function startTradeFinancialWakeWorker({ store, run, logger=console,
-  scheduleInterval=setInterval }) {
+  scheduleInterval=setInterval,cancelInterval=clearInterval }) {
+  const worker=createWorkerLifecycle({name:'trade-financial-wakeup',scheduleInterval,cancelInterval});
   let running=false, seen=-1;
   const tick=async()=>{
     if(running)return;
@@ -43,7 +45,7 @@ export function startTradeFinancialWakeWorker({ store, run, logger=console,
     } catch { logger.error(JSON.stringify({event:'trade_financial_wakeup_failed'})); }
     finally {running=false;}
   };
-  const timer=scheduleInterval(()=>{void tick();},5000); timer.unref?.();
-  void tick();
-  return {tick,stop:()=>clearInterval(timer)};
+  worker.interval(tick,5000).unref?.();
+  void worker.run(tick).catch(()=>{});
+  return {tick:()=>worker.run(tick),stop:worker.stop,drain:worker.drain};
 }

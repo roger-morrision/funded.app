@@ -1,4 +1,5 @@
 import pg from 'pg';
+import {ownProcessStore} from './process-store-ownership.mjs';
 import { pgPoolConfig } from './db-config.mjs';
 
 // Every token the app discovers (Explore feeds, token pages, holdings) is kept
@@ -59,5 +60,7 @@ export function createTokenCache({ databaseUrl = process.env.DATABASE_URL, clust
     const key = sort === 'market_cap' ? 'marketCapUsd' : 'volume24hUsd';
     return [...memory.values()].filter(row => feed !== 'pump' || row.pumpFeed).sort((a, b) => (b[key] || 0) - (a[key] || 0)).slice(offset, offset + limit);
   }
-  return { upsert, read, list, close: () => pool?.end?.() };
+  const owned=ownProcessStore({upsert,read,list,close:()=>pool?.end?.()});
+  Object.defineProperty(owned,'stop',{value:()=>{}});
+  return owned;
 }

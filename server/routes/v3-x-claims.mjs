@@ -24,6 +24,7 @@ import {allowsXFundingPayer,xClaimSourceHash,xClaimFundingFees,createXClaimOuter
 import {xWalletContext,requireXWalletOriginal} from '../x-wallet-reward-proof.mjs';
 import {expiryObjectHash} from '../reward-expiry-attempt.mjs';
 import {projectXWalletPending,projectXWalletApproval,refusedXWalletPublicResponse} from '../x-wallet-public-response.mjs';
+import {trackProcessOperation} from '../process-lifecycle.mjs';
 
 const SIGNATURE = /^[1-9A-HJ-NP-Za-km-z]{64,88}$/;
 const OUTER_FEES=Symbol('captured-X-outer-fee-scope');
@@ -43,13 +44,15 @@ export function createV3XClaimRoutes({ store, rewardStore, xSession,
   originAllowed = allowedAuthOrigin, body = async () => ({}),jobWaitMs=25000,deadlineMs=240000 }) {
   const claimBody = async req => req.claimBody ??= (await body(req)) || {};
   const rpcScope=req=>req[RPC_SCOPE]??=createXClaimRpcScope(connectionFactory,solanaRpcUrl);
+  const readXSession=req=>trackProcessOperation('x-claim-x-session',()=>xSession(req));
+  const readWalletSession=req=>trackProcessOperation('x-claim-wallet-session',()=>referralSession(req));
   const receivingWalletCurrent=async(req,res,wallet)=>{
     const input=await claimBody(req);
     if(!Object.hasOwn(input,'expectedReceivingWallet')||input.expectedReceivingWallet===wallet)return true;
     json(res,409,{code:'WALLET_CLAIM_CHANGED',error:'Your connected receiving wallet changed. Refresh Rewards and start the claim with your current wallet.'});return false;
   };
   const sessionsCurrent = async (req, {userId, wallet, deadline}) => {
-    const [currentX, currentWallet] = await Promise.all([xSession(req), referralSession(req)]);
+    const [currentX, currentWallet] = await Promise.all([readXSession(req), readWalletSession(req)]);
     return Date.now() < deadline && String(currentX?.user?.id || '') === userId && currentWallet?.wallet === wallet
       && Number.isFinite(currentWallet?.expiresAt) && currentWallet.expiresAt > Date.now();
   };
@@ -76,7 +79,9 @@ export function createV3XClaimRoutes({ store, rewardStore, xSession,
     }
     const args={mint,userId,wallet,sources},deadline=Math.min(claimDeadline(res),res.walletClaimDeadlineAt??Infinity);
     const assertCurrent=async()=>{
-      const [x,w,current]=await Promise.all([xSession(req),referralSession(req),store.read()]);
+      const [x,w,current]=await Promise.all([
+        readXSession(req),readWalletSession(req),trackProcessOperation('x-claim-source-read',()=>store.read()),
+      ]);
       if(Date.now()>=deadline||String(x?.user?.id||'')!==userId||w?.wallet!==wallet||!Number.isFinite(w.expiresAt)||w.expiresAt<=Date.now()
         ||xClaimSourceHash(current,args)!==schedule.xClaim.sourceHash)throw Error('The exact X source or signed-in receiving wallet changed.');
     };
@@ -401,7 +406,7 @@ export function createV3XClaimRoutes({ store, rewardStore, xSession,
       try{await readOuterUserFees();}catch{return json(res,409,refusedXWalletPublicResponse({mint,wallet}));}
     }
     // RPC verification can be slow. Recheck both sessions before binding funds.
-    const [currentX, currentWallet] = await Promise.all([xSession(req), referralSession(req)]);
+    const [currentX, currentWallet] = await Promise.all([readXSession(req), readWalletSession(req)]);
     if (String(currentX?.user?.id || '') !== String(session.user.id)
       || currentWallet?.wallet !== wallet || !Number.isFinite(currentWallet?.expiresAt)
       || currentWallet.expiresAt <= Date.now())

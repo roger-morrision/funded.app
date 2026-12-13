@@ -4,6 +4,7 @@ import { PUMP_PROGRAM_ID, PUMP_SDK, bondingCurvePda } from '@pump-fun/pump-sdk';
 import { OnlinePumpAmmSdk, PUMP_AMM_PROGRAM_ID, canonicalPumpPoolPda } from '@pump-fun/pump-swap-sdk';
 import { fetchVerifiedPoolSnapshot } from '../pump-trading.js';
 import { createSolUsdQuoteReader } from './price-quote.mjs';
+import { trackProcessOperation } from './process-lifecycle.mjs';
 
 // USDC on Mainnet and Devnet: a coin paired with a stablecoin is priced 1:1 in USD.
 const STABLE_QUOTES = new Set(['EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', '4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU']);
@@ -13,7 +14,8 @@ const STABLE_QUOTES = new Set(['EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', '
 export function createHolderRewardQuoteReader({ connection, env = process.env,
   readSolUsd = createSolUsdQuoteReader(), now = Date.now,
   decodeCurve = account => PUMP_SDK.decodeBondingCurveNullable(account),
-  readPool = fetchVerifiedPoolSnapshot, readQuoteUsd = async () => null,
+  readPool = input => fetchVerifiedPoolSnapshot({ ...input, trackRead:trackProcessOperation }),
+  readQuoteUsd = async () => null,
   // Migrated paired coin: reserves of its canonical PumpSwap <coin>/<paired token> pool.
   readPairedPool = async ({ mint, quoteMint }) => {
     const pool = canonicalPumpPoolPda(mint, quoteMint);
@@ -46,9 +48,9 @@ export function createHolderRewardQuoteReader({ connection, env = process.env,
   return async function readHolderRewardQuote(mintAddress) {
     const mint = new PublicKey(mintAddress);
     const [mintAccount, curveAccount, solQuote] = await Promise.all([
-      connection.getParsedAccountInfo(mint, 'finalized'),
-      connection.getAccountInfo(bondingCurvePda(mint), 'finalized'),
-      readSolUsd(env.SOL_USD_PRICE || env.SOLANA_USD_PRICE),
+      trackProcessOperation('holder-quote-mint',() => connection.getParsedAccountInfo(mint, 'finalized')),
+      trackProcessOperation('holder-quote-curve',() => connection.getAccountInfo(bondingCurvePda(mint), 'finalized')),
+      trackProcessOperation('holder-quote-sol-usd',() => readSolUsd(env.SOL_USD_PRICE || env.SOLANA_USD_PRICE)),
     ]);
     const mintOwner = mintAccount.value?.owner;
     const decimals = Number(mintAccount.value?.data?.parsed?.info?.decimals);

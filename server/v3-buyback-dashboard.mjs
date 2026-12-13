@@ -5,6 +5,7 @@ import { v3BuybackSourceSpent, verifiedV3BuybackOrder } from './v3-buyback-order
 import { latestUnindexedV3Burn } from './v3-buyback-chain-history.mjs';
 import { STANDARD_BUYBACK_TRIGGER_LAMPORTS } from './devnet-qa-minimums.mjs';
 import {isDeletedDevnetMint} from './deleted-devnet-mints.mjs';
+import {trackProcessOperation} from './process-lifecycle.mjs';
 
 export const BUYBACK_TRIGGER_LAMPORTS = STANDARD_BUYBACK_TRIGGER_LAMPORTS;
 
@@ -51,7 +52,7 @@ export async function readUnindexedV3BuybackVaults({ connection, programId, inde
     const batch = policies.slice(offset, offset + 100);
     const accounts = typeof connection.getMultipleAccountsInfo === 'function'
       ? await connection.getMultipleAccountsInfo(batch.map(row => row.address), 'finalized')
-      : await Promise.all(batch.map(row => connection.getAccountInfo(row.address, 'finalized')));
+      : await Promise.all(batch.map(row => trackProcessOperation('buyback-unindexed-account',()=>connection.getAccountInfo(row.address, 'finalized'))));
     for (const [index, policy] of batch.entries()) {
       const vault = accounts[index];
       const { mint, address, expected } = policy;
@@ -95,7 +96,7 @@ export async function readV3BuybackDashboard({ state, programId, connection,
   const reserve = reserveLamports == null
     ? BigInt(await connection.getMinimumBalanceForRentExemption(0, 'finalized'))
     : BigInt(reserveLamports);
-  const vaults = await Promise.all([...budget].map(async ([mint, expected]) => {
+  const vaults = await Promise.all([...budget].map(([mint, expected]) => trackProcessOperation('buyback-dashboard-vault',async () => {
     const address = deriveMintVaultsV3(programId, mint)[6];
     try {
       const account = await connection.getAccountInfo(address, 'finalized');
@@ -107,7 +108,7 @@ export async function readV3BuybackDashboard({ state, programId, connection,
         balanceLamports:String(balance), pendingLamports:String(spendable < expected ? spendable : expected),
         ledgerLamports:String(expected), discrepancy:spendable < expected };
     } catch { return { mint, address:address.toBase58(), status:'unavailable' }; }
-  }));
+  })));
   const complete = vaults.every(row => row.status === 'verified' && !row.discrepancy);
   const indexedTotal = vaults.reduce((sum, row) => sum + BigInt(row.pendingLamports || '0'), 0n);
   let unindexedVaults = [];
@@ -135,7 +136,7 @@ export async function readV3BuybackDashboard({ state, programId, connection,
   try {
     // Historical display discovery must not consume the full current-custody
     // deadline. Existing finalized app receipts remain usable when it is slow.
-    const historyRead = (async () => {
+    const historyRead = trackProcessOperation('buyback-dashboard-history',async () => {
       const chainBurn = await readHistory({ connection, programId,
         indexedSignatures:new Set(receipts.map(row => row.signature)),
         indexedReceipts:new Set(receipts.map(row => row.receipt).filter(Boolean)),
@@ -150,7 +151,7 @@ export async function readV3BuybackDashboard({ state, programId, connection,
         } catch { /* The finalized receipt is still valid without a timestamp. */ }
       }
       return {last:candidate,burnedAt:timestamp};
-    })();
+    });
     const result = await Promise.race([historyRead,new Promise((_resolve,reject) => {
       historyTimer = setTimeout(() => { historyController.abort(); reject(new Error('Burn history timed out.')); },5_000);
       historyTimer.unref?.();

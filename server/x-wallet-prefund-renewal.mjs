@@ -8,6 +8,7 @@ import {allocationAuditHash as hash} from './allocation-audit-hash.mjs';
 import {prepareWalletPaidClaim,verifyWalletPaidClaim} from './wallet-paid-claim.mjs';
 import {assertXPrefundingContext,xPrefundingStageTransaction} from './x-wallet-prefund-proof.mjs';
 import {X_WALLET_MAX_PRIORITY} from './x-wallet-reward-proof.mjs';
+import {trackProcessOperation} from './process-lifecycle.mjs';
 const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
 const safe=value=>Number.isSafeInteger(value)&&value>=0;
 const hex=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value);
@@ -69,14 +70,17 @@ function original(state,record,context,a){
    &&c?.mint===a.mint&&c.signature===member.source&&c.cluster==='devnet'&&c.status==='collected'&&c.onchainVerified===true);}
  return{old,tx};
 }
+function readNativeFacts(...reads){
+ return Promise.all(reads.map(read=>trackProcessOperation('x-prefund-renewal-rpc',()=>read())));
+}
 async function proveExpired(connection,context,tx,a,fresh){
  assert(await connection.getGenesisHash()===SOLANA_GENESIS.devnet);
  const floor=await connection.getSlot('finalized');assert(safe(floor)&&floor>0);
- const [statuses,receipt,valid,withdrawal]=await Promise.all([
-  connection.getSignatureStatuses([a.priorWalletSignature],{searchTransactionHistory:true}),
-  connection.getTransaction(a.priorWalletSignature,{commitment:'finalized',maxSupportedTransactionVersion:1}),
-  connection.isBlockhashValid(tx.recentBlockhash,{commitment:'finalized',minContextSlot:floor}),
-  connection.getAccountInfoAndContext(new PublicKey(context.intent.withdrawal),{commitment:'finalized',minContextSlot:floor})]);
+ const [statuses,receipt,valid,withdrawal]=await readNativeFacts(
+  ()=>connection.getSignatureStatuses([a.priorWalletSignature],{searchTransactionHistory:true}),
+  ()=>connection.getTransaction(a.priorWalletSignature,{commitment:'finalized',maxSupportedTransactionVersion:1}),
+  ()=>connection.isBlockhashValid(tx.recentBlockhash,{commitment:'finalized',minContextSlot:floor}),
+  ()=>connection.getAccountInfoAndContext(new PublicKey(context.intent.withdrawal),{commitment:'finalized',minContextSlot:floor}));
  assert(Array.isArray(statuses?.value)&&statuses.value.length===1&&statuses.value[0]===null&&receipt===null
   &&valid?.value===false&&withdrawal?.value===null,'The expired original lacks exact native absence proof.');
  const confirmed=await connection.isBlockhashValid(tx.recentBlockhash,{commitment:'confirmed',minContextSlot:valid.context?.slot});
@@ -88,16 +92,17 @@ async function proveExpired(connection,context,tx,a,fresh){
   signatureAbsent:true,transactionAbsent:true,withdrawalAbsent:true,blockhashInvalid:true,slots};
 }
 async function freshDraft(connection,context,old,now,fresh){
- const [latest,slot,rent,height]=await Promise.all([connection.getLatestBlockhash('confirmed'),connection.getSlot('confirmed'),
-  connection.getMinimumBalanceForRentExemption(121,'confirmed'),connection.getBlockHeight('confirmed')]);
+ const [latest,slot,rent,height]=await readNativeFacts(
+  ()=>connection.getLatestBlockhash('confirmed'),()=>connection.getSlot('confirmed'),
+  ()=>connection.getMinimumBalanceForRentExemption(121,'confirmed'),()=>connection.getBlockHeight('confirmed'));
  assert(safe(slot)&&slot>0&&safe(rent)&&rent>0&&rent<=old.rentLamports&&safe(height)
   &&safe(latest?.lastValidBlockHeight)&&latest.lastValidBlockHeight>height&&latest.blockhash!==old.blockhash);
  const expected=xPrefundingStageTransaction({context,phase:PHASE}),transaction=prepareWalletPaidClaim({instructions:expected.instructions,wallet:context.wallet,blockhash:latest.blockhash});
  const tx=Transaction.from(Buffer.from(transaction,'base64'));
  assert(tx.recentBlockhash!==Transaction.from(Buffer.from(old.walletSignedTransaction,'base64')).recentBlockhash);
- const [fee,balance,minimum,operator]=await Promise.all([connection.getFeeForMessage(tx.compileMessage(),'confirmed'),
-  connection.getBalance(new PublicKey(context.wallet),{commitment:'confirmed',minContextSlot:slot}),connection.getMinimumBalanceForRentExemption(0,'confirmed'),
-  connection.getBalance(new PublicKey(context.authority),{commitment:'confirmed',minContextSlot:slot})]);
+ const [fee,balance,minimum,operator]=await readNativeFacts(()=>connection.getFeeForMessage(tx.compileMessage(),'confirmed'),
+  ()=>connection.getBalance(new PublicKey(context.wallet),{commitment:'confirmed',minContextSlot:slot}),()=>connection.getMinimumBalanceForRentExemption(0,'confirmed'),
+  ()=>connection.getBalance(new PublicKey(context.authority),{commitment:'confirmed',minContextSlot:slot}));
  assert(safe(fee?.value)&&fee.value===10000&&safe(fee.context?.slot)&&fee.context.slot>=slot&&safe(balance)&&safe(minimum)&&safe(operator)
   &&BigInt(balance)>=BigInt(fee.value)+BigInt(minimum)&&BigInt(operator)>=3000000000n+BigInt(rent));fresh();
  const walletApprovalId=hash({contextHash:context.hash,phase:PHASE,transaction,feeLamports:fee.value,rentLamports:rent});assert(walletApprovalId!==old.walletApprovalId);
@@ -138,7 +143,7 @@ export function createXWalletPrefundingRenewal(admission){
   // The final readiness/session check and atomic original checks still run.
   let readinessTimer;
   try{
-   await Promise.race([Promise.resolve().then(()=>assertCurrent()),new Promise((_resolve,reject)=>{
+   await Promise.race([trackProcessOperation('x-prefund-renewal-readiness',()=>Promise.resolve().then(()=>assertCurrent())),new Promise((_resolve,reject)=>{
     readinessTimer=setTimeout(()=>reject(Error('Renewal readiness verification timed out.')),30000);
    })]);
   }finally{clearTimeout(readinessTimer);}
@@ -147,13 +152,16 @@ export function createXWalletPrefundingRenewal(admission){
   const started=now(),fresh=()=>assert(!expired&&safe(now())&&now()>=started&&now()-started<=30000,'Renewal native facts expired.');
   const beforeHash=hash(facts(before,context));let proof,draft,assertOuterState;
   try{
-   ({proof,draft}=await Promise.race([(async()=>{
+   ({proof,draft}=await Promise.race([trackProcessOperation('x-prefund-renewal-native-facts',async()=>{
     fresh();
     if(readOuterUserFees){assertOuterState=await readOuterUserFees.captureRenewalGuard();assert(typeof assertOuterState==='function');fresh();}
     const proof=await proveExpired(connection,context,tx,a,fresh);fresh();
-    const [draft]=await Promise.all([freshDraft(connection,context,old,now,fresh),assertCurrent()]);
+    const [draft]=await Promise.all([
+     trackProcessOperation('x-prefund-renewal-draft',()=>freshDraft(connection,context,old,now,fresh)),
+     trackProcessOperation('x-prefund-renewal-authorization',()=>assertCurrent()),
+    ]);
     fresh();await readOuterUserFees?.assertFreshAuthorization?.();fresh();assert(authorize());return{proof,draft};
-   })(),new Promise((_resolve,reject)=>{timer=setTimeout(()=>{expired=true;reject(Error('Renewal native facts expired.'));},30000);})]));
+   }),new Promise((_resolve,reject)=>{timer=setTimeout(()=>{expired=true;reject(Error('Renewal native facts expired.'));},30000);})]));
   }finally{clearTimeout(timer);}
   return store.update(state=>{
    fresh();assert(authorize());readOuterUserFees?.assertState?.(state);const current=getRecord(state);

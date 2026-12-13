@@ -4,6 +4,8 @@ import {selectReceiptCandidates} from '../server/receipt-candidates.mjs';
 import {createStore} from '../server/store.mjs';import {createReceiptsRepository} from '../server/postgres/receipts.mjs';
 import {createReceiptEvidenceReader} from '../server/receipt-service.mjs';import {receiptFingerprint} from '../server/receipt-history.mjs';
 import bs58 from 'bs58';
+import {processLifecycle} from '../server/process-lifecycle.mjs';
+import {ownProcessStore} from '../server/process-store-ownership.mjs';
 const rows=Array.from({length:35},(_,i)=>({cluster:'devnet',status:'collected',signature:bs58.encode(new Uint8Array(64).fill(i+1)),mint:'So11111111111111111111111111111111111111112',router:'11111111111111111111111111111111',attribution:'mint-verified',onchainVerified:true,collectedLamports:i+1,recordedAt:new Date(1700000000000+i*1000).toISOString()}));
 const state={collections:Object.fromEntries(rows.map((r,i)=>[String(i),r])),payouts:{}};
 test('file and PostgreSQL stores support bounded full collection coverage while creator windows stay at twelve',async t=>{
@@ -43,4 +45,32 @@ test('a delayed same-candidate index seed cannot overwrite a completed fuller ba
  const read=createReceiptEvidenceReader({store,cluster:'devnet',commitment:'finalized',now:()=>now,officialGenesis:async()=> 'genesis',connectionFactory:()=>({getGenesisHash:async()=> 'genesis',getTransaction:async signature=>{calls++;await transactionGate;return{slot:123,meta:{err:null,preBalances:[1000,0],postBalances:[1000,1],fee:0},transaction:{signatures:[signature],message:{accountKeys:[rows[0].mint,rows[0].router]}}};}})});
  await read();now=31000;const reseed=read();await started;releaseTransaction();await new Promise(resolve=>setTimeout(resolve,20));releaseSeed();
  assert.equal((await reseed).verifiedCollections.length,1);assert.equal(calls,1);
+});
+
+test('finalized evidence returns a seed and joins its subsequent proof publication before store close',{timeout:3000},async()=>{
+ const transaction=Promise.withResolvers(),write=Promise.withResolvers(),writing=Promise.withResolvers();
+ const record=rows[0],persisted=[];
+ let closed=false;
+ const store=ownProcessStore({
+   readReceiptCandidates:async()=>selectReceiptCandidates({collections:{one:record}},'devnet'),
+   readReceiptProofs:async()=>persisted,
+   async writeReceiptProofs(entries){writing.resolve();await write.promise;assert.equal(closed,false);persisted.push(...entries);},
+   async close(){closed=true;},
+ });
+ const read=createReceiptEvidenceReader({store,cluster:'devnet',commitment:'finalized',officialGenesis:async()=> 'genesis',
+   connectionFactory:()=>({getGenesisHash:async()=> 'genesis',getTransaction:()=>transaction.promise})});
+ const seed=await processLifecycle.runRoot({group:'http',name:'seed-request'},()=>read());
+ assert.equal(seed.verifiedCollections.length,0);
+ const retirement=processLifecycle.drain('http').then(()=>store.close());
+ try{
+   await new Promise(setImmediate);
+   assert.equal(closed,false);
+   transaction.resolve({slot:123,meta:{err:null,preBalances:[1000,0],postBalances:[1000,1],fee:0},
+     transaction:{signatures:[record.signature],message:{accountKeys:[record.mint,record.router]}}});
+   await writing.promise;
+   assert.equal(closed,false);
+ }finally{transaction.resolve(null);write.resolve();}
+ await retirement;
+ assert.equal(closed,true);
+ assert.equal(persisted[0].proof.signature,record.signature);
 });

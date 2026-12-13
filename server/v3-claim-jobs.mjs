@@ -1,3 +1,5 @@
+import { processLifecycle } from './process-lifecycle.mjs';
+
 // A combined claim verifies every finalized settlement of a token, which can outlast an
 // HTTP request on a busy coin. The work runs detached; callers poll the same claim.
 export const claimJobResponder=respond=>(res,status,data)=>{
@@ -46,13 +48,20 @@ export function createClaimJobs({ waitMs = 25_000, keepMs = 120_000, maxComplete
   async function runClaimJob({ key, start, respond, res, progress, progressReady, authorizeDelivery }) {
     let job = lookup(key);
     if (!job || job.consumed) {
+      if (processLifecycle.isSealed('claim')) {
+        if (authorizeDelivery && !await authorizeDelivery()) return true;
+        return respond(res, 503, { error:'Claim verification is temporarily unavailable. Retry shortly.', retryable:true });
+      }
       const target = { captured:{} };
       job = { done:false, target };
       const current = job;
       removeCompleted(key);
-      current.promise = Promise.resolve().then(() => start(target))
-        .catch(() => { target.captured.value = { status:500, data:{ error:'The combined claim failed. Check it again shortly.' } }; })
-        .finally(() => {
+      current.promise = processLifecycle.runRoot({ group:'claim', name:'claim-job' }, async () => {
+        try {
+          await Promise.resolve().then(() => start(target));
+        } catch {
+          target.captured.value = { status:500, data:{ error:'The combined claim failed. Check it again shortly.' } };
+        } finally {
           current.done = true;
           current.expiresAt = Date.now() + keepMs;
           current.expiryTimer = setTimeout(() => {
@@ -69,7 +78,8 @@ export function createClaimJobs({ waitMs = 25_000, keepMs = 120_000, maxComplete
             completed.set(key, current);
             if (completed.size > maxCompleted) removeCompleted(completed.keys().next().value);
           }
-        });
+        }
+      });
       jobs.set(key, current);
     }
     const outcome = await result(job, { progress, progressReady });

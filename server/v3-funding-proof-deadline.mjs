@@ -1,3 +1,5 @@
+import {trackProcessOperation} from './process-lifecycle.mjs';
+
 // This scope is only for pre-submission evidence. Never use it to race a
 // broadcast: an expired proof deadline says nothing about transaction outcomes.
 export async function withFundingProofDeadline({connectionFactory,url,store,timeoutMs=85_000,transport=fetch},read) {
@@ -12,7 +14,10 @@ export async function withFundingProofDeadline({connectionFactory,url,store,time
     return new Promise((resolve,reject)=>{
       const abort=()=>reject(signal.reason);
       pending.add(abort);
-      Promise.resolve().then(()=>{signal.throwIfAborted();return work();}).then(resolve,reject)
+      trackProcessOperation('funding-proof-read',()=>Promise.resolve().then(()=>{
+        signal.throwIfAborted();
+        return work();
+      })).then(resolve,reject)
         .finally(()=>pending.delete(abort));
     });
   };
@@ -48,7 +53,8 @@ export async function withFundingProofDeadline({connectionFactory,url,store,time
         return result;
       }),
     };
-    const value=await Promise.race([Promise.resolve().then(()=>read({connection,store:proofStore,signal})),deadline]);
+    const value=await Promise.race([trackProcessOperation('funding-proof',()=>Promise.resolve().then(
+      ()=>read({connection,store:proofStore,signal}))),deadline]);
     let committed=false;
     return {value,commit:async()=>{
       if(committed)throw new Error('Funding reconciliation was already committed.');

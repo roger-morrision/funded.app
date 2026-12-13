@@ -1,4 +1,5 @@
 import {PublicKey} from '@solana/web3.js';
+import {createWorkerLifecycle} from './worker-lifecycle.mjs';
 import {parseProtocolGuard} from '../protocol-guard.js';
 import {effectiveEnv} from './app-limits.mjs';
 
@@ -130,9 +131,10 @@ export function createOutflowWatcher({store,connection,accounts,programId=null,e
 export function startOutflowAlerts({watcher,env=process.env,scheduleTimeout=setTimeout,scheduleInterval=setInterval,logger=console}){
   if(String(env.FUNDED_OUTFLOW_ALERTS_ENABLED||'true')==='false')return false;
   let running=false;
-  const tick=async()=>{if(running)return;running=true;
+  const lifecycle=createWorkerLifecycle({name:'outflow-alerts',group:'maintenance',scheduleTimeout,scheduleInterval});
+  const work=async()=>{if(running)return;running=true;
     try{await watcher.check();}catch{logger.error?.(JSON.stringify({event:'outflow_check_failed'}));}finally{running=false;}};
-  scheduleTimeout(()=>{void tick();},30_000).unref?.();
-  scheduleInterval(()=>{void tick();},outflowLimits(env).intervalSeconds*1000).unref?.();
-  return true;
+  lifecycle.timeout(work,30_000).unref?.();
+  lifecycle.interval(work,outflowLimits(env).intervalSeconds*1000).unref?.();
+  return{tick:()=>lifecycle.run(work),stop:lifecycle.stop,drain:lifecycle.drain};
 }

@@ -3,6 +3,7 @@ import { selectReceiptCandidates,FINALIZED_COLLECTION_LIMIT } from './receipt-ca
 import { verifyCollectionReceipt, verifyPayoutReceipt } from './receipt-evidence.mjs';
 import { createReadCache } from './read-cache.mjs';
 import { receiptFingerprint, cachedReceiptProof } from './receipt-history.mjs';
+import {trackProcessOperation} from './process-lifecycle.mjs';
 
 function evidenceResult(base,candidates,unavailableRecords){
   const checked=candidates.collections.length+candidates.payouts.length;
@@ -55,7 +56,10 @@ export function createReceiptEvidenceReader({ store, cluster, connectionFactory,
       if(pending.length) {
         connection = connectionFactory();
         try {
-          const [configured, official] = await Promise.all([connection.getGenesisHash(), officialGenesis()]);
+          const [configured, official] = await Promise.all([
+            trackProcessOperation('receipt-configured-genesis',()=>connection.getGenesisHash()),
+            trackProcessOperation('receipt-official-genesis',officialGenesis),
+          ]);
           if (!configured || configured !== official) return unavailable('Configured RPC does not match the selected Solana cluster.');
         } catch { return unavailable('Selected Solana cluster genesis could not be verified.'); }
       }
@@ -99,7 +103,7 @@ export function createReceiptEvidenceReader({ store, cluster, connectionFactory,
       if(latestKey!==key||!latestGlobal||verifiedCount(seed)>=verifiedCount(latestGlobal))latestGlobal=seed;
       latestKey=key;nextRefresh=now()+30000;
       if(!background&&verifiedCount(latestGlobal)<candidates.collections.length+candidates.payouts.length){
-        background=verify(candidates).then(value=>{
+        background=trackProcessOperation('finalized-receipt-rebuild',()=>verify(candidates)).then(value=>{
           if(latestKey===key&&verifiedCount(value)>=verifiedCount(latestGlobal)){latestGlobal=value;nextRefresh=now()+30000;}
         })
           .catch(()=>{}).finally(()=>{background=null;});

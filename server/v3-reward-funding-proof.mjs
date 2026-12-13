@@ -1,6 +1,7 @@
 import bs58 from 'bs58';
 import {assertRpcNetwork,requireSolanaCluster,SOLANA_GENESIS} from '../solana-network.js';
 import {buildV3PolicyApproval,buildV3PolicyDisbursement} from './v3-policy-builders.mjs';
+import {trackProcessOperation} from './process-lifecycle.mjs';
 import { ComputeBudgetProgram, PublicKey } from '@solana/web3.js';
 import { buildMintRouterV3DisbursementInstruction,
   verifyMintPolicyV3Account, verifyMintWithdrawalV3Account,
@@ -22,7 +23,9 @@ export async function loadFinalizedV3RewardFunding({ connection, signature, prog
   verifyApproval = verifyMintWithdrawalApprovalV3Account }) {
   try {
     requireSolanaCluster(cluster);
-    if (cluster === 'mainnet-beta') await assertRpcNetwork(connection,cluster);
+    if (cluster === 'mainnet-beta') await assertRpcNetwork({
+      getGenesisHash:() => trackProcessOperation('v3-funding-proof-network',() => connection.getGenesisHash()),
+    },cluster);
     if (![0, 2, 3, 4, 5].includes(category) && !(protectedPolicy && category === 1)) return null;
     const transaction = providedTransaction || await connection.getTransaction(signature, {
       commitment:'finalized', maxSupportedTransactionVersion:1 });
@@ -83,10 +86,12 @@ export async function loadFinalizedV3RewardFunding({ connection, signature, prog
       || BigInt(before[vaultIndex]) - BigInt(after[vaultIndex]) !== lamports
       || BigInt(after[recipientIndex]) - BigInt(before[recipientIndex]) !== lamports - recipientFee) return null;
     const [withdrawal, policy, approvalRecord] = await Promise.all([
-      verifyWithdrawal({ connection, programId, mint, withdrawalId, category, recipient, amount }),
-      verifyPolicy({ connection, programId, mint, creator, initialAuthority, split }),
-      approvalRequired ? verifyApproval({ connection, programId, mint, withdrawalId,
-        category, beneficiary, recipient, amount }) : Promise.resolve(null),
+      trackProcessOperation('v3-funding-proof-withdrawal',() =>
+        verifyWithdrawal({ connection, programId, mint, withdrawalId, category, recipient, amount })),
+      trackProcessOperation('v3-funding-proof-policy',() =>
+        verifyPolicy({ connection, programId, mint, creator, initialAuthority, split })),
+      approvalRequired ? trackProcessOperation('v3-funding-proof-approval',() =>
+        verifyApproval({ connection, programId, mint, withdrawalId, category, beneficiary, recipient, amount })) : null,
     ]);
     if (!withdrawal.verified || !policy.verified
       || protectedPolicy && !policy.protectedPolicy

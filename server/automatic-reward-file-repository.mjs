@@ -26,7 +26,27 @@ export function reserveAutomaticRewardStoreArchive(store,capability){
   requireAutomaticRewardStoreIdentity(store);const actual=actualRewardStores.get(store);assert(actual.capability===capability&&actual.boundary&&!draining,'Actual FILE archive must be reserved before shutdown/signing.');
   const queue=writeQueues.get(actual.key)||{tail:Promise.resolve(),count:0,reserved:new Set()};queue.reserved||=new Set();assert(queue.count+queue.reserved.size<64,'Reward FILE archive queue capacity is unavailable before signing.');
   const token=Object.freeze({});let resolveDone,rejectDone;const done=new Promise((resolve,reject)=>{resolveDone=resolve;rejectDone=reject;});
-  queue.reserved.add(token);writeQueues.set(actual.key,queue);reservedArchives.set(token,{identity:actual.identity,queue,consumed:false,resolveDone,rejectDone});activeTransactions.add(done);void done.then(()=>activeTransactions.delete(done),()=>activeTransactions.delete(done));return token;
+  queue.reserved.add(token);writeQueues.set(actual.key,queue);reservedArchives.set(token,{identity:actual.identity,queue,consumed:false,signingStarted:false,resolveDone,rejectDone});activeTransactions.add(done);void done.then(()=>activeTransactions.delete(done),()=>activeTransactions.delete(done));return token;
+}
+function requireUnusedArchiveSlot(store,capability,token){
+  const identity=requireAutomaticRewardStoreIdentity(store),actual=actualRewardStores.get(store),reserved=reservedArchives.get(token);
+  assert(actual.capability===capability&&actual.boundary,'Private actual FILE boundary capability required.');
+  assert(reserved?.identity===identity&&reserved.queue===writeQueues.get(actual.key)&&!reserved.consumed
+    &&reserved.queue.reserved.has(token),'Exact unused actual FILE archive slot required.');
+  return { key:actual.key, reserved };
+}
+export function markAutomaticRewardStoreArchiveSigning(store,capability,token){
+  const {reserved}=requireUnusedArchiveSlot(store,capability,token);
+  assert(!reserved.signingStarted,'Actual FILE archive signing already started.');
+  reserved.signingStarted=true;
+}
+export function abandonUnsignedAutomaticRewardStoreArchive(store,capability,token){
+  const {key,reserved}=requireUnusedArchiveSlot(store,capability,token),{queue}=reserved;
+  assert(!reserved.signingStarted,'Actual FILE archive signing may have started.');
+  reserved.consumed=true;
+  queue.reserved.delete(token);
+  if(queue.count===0&&queue.reserved.size===0)writeQueues.delete(key);
+  reserved.resolveDone();
 }
 export function commitAutomaticRewardStoreTransaction(store,capability,mutator,{archiveSlot=null}={}){
   requireAutomaticRewardStoreIdentity(store);const actual=actualRewardStores.get(store);
@@ -47,7 +67,9 @@ const activeTransactions=new Set();
 const heldLockPaths=new Set();
 process.once('exit',()=>{for(const lockPath of heldLockPaths){try{unlinkSync(lockPath);}catch{}}});
 const writeQueues=new Map();
-let draining=false;
+const queueCapacityRefusals=new WeakSet();
+export const isRewardFileQueueCapacityRefusal=error=>queueCapacityRefusals.has(error);
+let draining=false,durabilityFailed=false;
 // A mutator may return this only when it made no change to the locked state.
 // This avoids encoding the entire ledger for a proven read-only recovery
 // outcome while retaining the lock, cleanup and directory durability fence.
@@ -70,9 +92,8 @@ async function releaseLockFile(lockPath) {
 
 export async function drainAutomaticRewardTransactions() {
   draining=true;
-  const results=await Promise.allSettled([...activeTransactions]);
-  const failed=results.filter(result=>result.status==='rejected');
-  if(failed.length)throw new AggregateError(failed.map(result=>result.reason),'Active reward transaction failed during shutdown.');
+  while(activeTransactions.size)await Promise.allSettled([...activeTransactions]);
+  if(durabilityFailed)throw Object.assign(new Error('Reward durability unconfirmed.'),{code:'REWARD_DURABILITY_UNCONFIRMED'});
 }
 
 // Dedicated ledger; existing immutable launches are never rewritten. A crashed
@@ -125,7 +146,7 @@ export function createAutomaticRewardFileRepository(path) {
     await mkdir(dirname(path), { recursive: true });
     const lock = await acquireLock();
     const temp = `${path}.${randomUUID()}.tmp`;
-    let result;const errors=[];
+    let result,mutatorCompleted=false;const errors=[];
     try {
       const {state,encoded:prior}=await readSnapshot();
       if(capture){capture.before=prior;capture.published=prior!==null;}
@@ -133,6 +154,7 @@ export function createAutomaticRewardFileRepository(path) {
       const needsMigration=state.version===1;
       if (state.version === 1) state.version = 2;
       result = await mutator(state,{published:prior!==null});
+      mutatorCompleted=true;
       // Compare final bytes under the SAME lock. Only an existing, byte-identical
       // ledger can skip publication; bootstrap, migration and every changed proof
       // still serialize, fsync and rename before the transaction returns.
@@ -153,16 +175,16 @@ export function createAutomaticRewardFileRepository(path) {
         if(capture)capture.after=encoded;
       }
       else if(capture)capture.after=prior;
-    } catch(error){errors.push(error);}
-    try { await unlink(temp); } catch(error){if(error.code!=='ENOENT')errors.push(error);}
-    let closed=false;try{await lock.close();closed=true;}catch(error){errors.push(error);}
+    } catch(error){errors.push(error);if(mutatorCompleted)durabilityFailed=true;}
+    try { await unlink(temp); } catch(error){if(error.code!=='ENOENT'){errors.push(error);durabilityFailed=true;}}
+    let closed=false;try{await lock.close();closed=true;}catch(error){errors.push(error);durabilityFailed=true;}
     // A failed close retains the crash marker for investigation, as before.
-    if(closed){const released=await releaseLockFile(`${path}.lock`);if(!released.ok)errors.push(released.error);}
+    if(closed){const released=await releaseLockFile(`${path}.lock`);if(!released.ok){errors.push(released.error);durabilityFailed=true;}}
     else heldLockPaths.delete(`${path}.lock`);
     // Include no-ops, cleanup and same-filesystem ancestor creation. The promise
     // is not a successful commit until this completes; never undo a visible
     // journal or authorize another financial attempt after a fence failure.
-    try{await fenceRewardLedgerDirectory(dirname(path));}catch(error){errors.push(error);}
+    try{await fenceRewardLedgerDirectory(dirname(path));}catch(error){errors.push(error);durabilityFailed=true;}
     if(errors.length)throw rewardStoreFailure(errors);
     return result;
   }
@@ -198,13 +220,19 @@ export function createAutomaticRewardFileRepository(path) {
     if(draining&&!archiveSlot)return Promise.reject(Object.assign(new Error('Reward service is restarting; retry shortly.'),{statusCode:503}));
     const key=resolve(path),queue=writeQueues.get(key)||{tail:Promise.resolve(),count:0,reserved:new Set()};queue.reserved||=new Set();let reserved;
     if(archiveSlot){reserved=reservedArchives.get(archiveSlot);assert(reserved?.identity===actualRewardStores.get(store).identity&&reserved.queue===queue&&!reserved.consumed&&queue.reserved.has(archiveSlot),'Exact unused actual FILE archive slot required.');reserved.consumed=true;queue.reserved.delete(archiveSlot);}
-    else if(queue.count+queue.reserved.size>=64)return Promise.reject(Object.assign(new Error('Reward ledger write queue is busy; retry shortly.'),{statusCode:503}));
+    else if(queue.count+queue.reserved.size>=64){
+      const refusal=Object.assign(new Error('Reward ledger write queue is busy; retry shortly.'),{statusCode:503});
+      // A guarded call can already own an unresolved PG permit when it
+      // reaches this queue. Only direct admission proves it left no work.
+      if(!actualRewardStores.get(store).boundary)queueCapacityRefusals.add(refusal);
+      return Promise.reject(refusal);
+    }
     writeQueues.set(key,queue);queue.count++;
     const pending=queue.tail.then(()=>transaction(mutator,capture));
     queue.tail=pending.then(()=>{},()=>{});
     void queue.tail.then(()=>{queue.count--;if(queue.count===0&&queue.reserved.size===0&&writeQueues.get(key)===queue)writeQueues.delete(key);});
     activeTransactions.add(pending);
-    void pending.then(()=>{activeTransactions.delete(pending);reserved?.resolveDone();},error=>{activeTransactions.delete(pending);reserved?.rejectDone(error);});
+    void pending.then(()=>{activeTransactions.delete(pending);reserved?.resolveDone();},error=>{if(reserved)durabilityFailed=true;activeTransactions.delete(pending);reserved?.rejectDone(error);});
     return pending;
   }
   actualRewardStores.set(store,{identity:Object.freeze({pathSha256:createHash('sha256').update(resolve(path)).digest('hex')}),key:resolve(path),methods:Object.entries(store).filter(([,value])=>typeof value==='function'),enqueue});

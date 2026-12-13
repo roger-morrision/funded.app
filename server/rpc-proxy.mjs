@@ -1,5 +1,14 @@
 import {rpcWriteBlocked} from './network-write-policy.mjs';
 import {rpcSubmissionBlocked} from './rpc-submission-policy.mjs';
+import {processLifecycle} from './process-lifecycle.mjs';
+import {RPC_WRITE_OUTCOME_HEADER,RPC_WRITE_UNSENT,RPC_WRITE_COMPLETED,matchedRpcWriteOutcome,rpcHttpRateRefused,writableRpcMethod} from './rpc-write-outcome.mjs';
+
+function gatewayRefusalEnvelope(request,status,response){
+  return [400,403,429,503].includes(status)&&response?.jsonrpc==='2.0'&&response.id===(request.id??null)
+    &&!Object.hasOwn(response,'result')&&!Object.hasOwn(response,'method')
+    &&Number.isInteger(response.error?.code)&&typeof response.error?.message==='string';
+}
+
 // Created once by the server composition layer; state belongs to this instance.
 export function createSolanaRpcProxy({
   store,
@@ -13,6 +22,7 @@ export function createSolanaRpcProxy({
   env = process.env,
   centralized = process.env.FUNDED_RPC_GATEWAY_ENABLED === 'true',
   fetch = (...args) => globalThis.fetch(...args),
+  lifecycle = processLifecycle,
 }) {
   const rpcCache = new Map();
   let rpcInflight = 0;
@@ -27,6 +37,7 @@ export function createSolanaRpcProxy({
     const request = await body(req);
     if (!request || request.jsonrpc !== '2.0' || !rpcMethods.has(request.method) || !Array.isArray(request.params)) return json(res, 400, { jsonrpc: '2.0', id: request?.id ?? null, error: { code: -32600, message: 'Unsupported Solana RPC request.' } });
     if (rpcWriteBlocked(solanaCluster,request.method,env)) return json(res,403,{jsonrpc:'2.0',id:request.id??null,error:{code:-32000,message:'Mainnet transaction submission is not enabled.'}});
+    const writable = writableRpcMethod(request.method);
     if (request.method === 'getProgramAccounts' && !authorized(req)) return json(res, 401, { error: 'Privileged Solana RPC authorization is required.' });
     const now = Date.now();
     if (['sendTransaction', 'simulateTransaction'].includes(request.method) && (typeof request.params[0] !== 'string' || request.params[0].length > 3_000)) return json(res, 400, { error: 'Invalid serialized transaction.' });
@@ -60,14 +71,19 @@ export function createSolanaRpcProxy({
     const rateKey = previewRead ? `rpc-preview:${client}` : portfolioRead ? `rpc-portfolio:${client}` : `rpc:${client}`;
     const rateLimit = previewRead || portfolioRead ? 40 : 120;
     if (!await store.chargeRpcRate(rateKey, cost, rateLimit, windowStart)
-      || (['sendTransaction', 'requestAirdrop'].includes(request.method) && !await store.chargeRpcRate(`rpc-write:${client}`, 1, 10, windowStart))) return json(res, 429, { jsonrpc: '2.0', id: request.id, error: { code: 429, message: 'Solana RPC limit reached; retry shortly.' } });
+      || (writable && !await store.chargeRpcRate(`rpc-write:${client}`, 1, 10, windowStart))) return json(res, 429, { jsonrpc: '2.0', id: request.id, error: { code: 429, message: 'Solana RPC limit reached; retry shortly.' } });
     if (cached?.expiresAt > now) return json(res, 200, { ...cached.data, id: request.id });
     // Reserve three of the existing twelve slots for explicit previews/writes.
     const interactive=previewRead||['sendTransaction','simulateTransaction'].includes(request.method);
     if (rpcInflight >= (interactive?12:portfolioRead?11:9)) return json(res, 429, { jsonrpc: '2.0', id: request.id, error: { code: 429, message: 'Solana RPC is busy; retry shortly.' } });
     rpcInflight += 1;
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 15_000);
+    let timeout, forwarding;
+    const deadline = new Promise((_resolve, reject) => {
+      timeout = setTimeout(() => {controller.abort();reject(new Error('RPC deadline reached.'));},15_000);
+    });
+    // Submission-policy lookups share the deadline, but may outlive it.
+    void deadline.catch(()=>{});
     try {
       const readAccounts = async addresses => {
         const id = 'funded-submission-lookups';
@@ -79,10 +95,45 @@ export function createSolanaRpcProxy({
       };
       if (await rpcSubmissionBlocked(solanaCluster, request, {env,readAccounts})) return json(res,403,
         {jsonrpc:'2.0',id:request.id??null,error:{code:-32000,message:'Transaction is not permitted by the Mainnet non-program policy.'}});
-      const upstream = await fetch(solanaRpcUrl, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(request), signal: controller.signal });
-      const result = await upstream.json().catch(() => null);
+      const payload = JSON.stringify(request);
+      const forward = async () => {
+        const upstream = await fetch(solanaRpcUrl, { method: 'POST', headers: { 'content-type': 'application/json' }, body: payload, signal: controller.signal });
+        let bodyLost=false;
+        const result = await upstream.json().catch(error => {
+          bodyLost=!(error instanceof SyntaxError);
+          return null;
+        });
+        return {upstream,result,bodyLost};
+      };
+      controller.signal.throwIfAborted();
+      if(writable){
+        forwarding=lifecycle.runOperation('rpc-http-write-forward',async()=>{
+          let confirmed=false;
+          try{
+            const {upstream,result,bodyLost}=await forward();
+            const matched=matchedRpcWriteOutcome(request.id,result);
+            const status=upstream.status;
+            const gatewayRefusal=centralized&&gatewayRefusalEnvelope(request,status,result);
+            if(centralized){
+              // Legacy and unknown gateway versions may already have normalized
+              // contradictory provider replies into a valid-looking response.
+              const evidence=upstream.headers?.get(RPC_WRITE_OUTCOME_HEADER);
+              confirmed=(gatewayRefusal&&evidence===RPC_WRITE_UNSENT)
+                ||(matched&&status===200&&evidence===RPC_WRITE_COMPLETED);
+            }else{
+              confirmed=(!bodyLost&&rpcHttpRateRefused(status,result))||(matched&&status!==429&&status<500);
+            }
+            return {upstream,result,valid:matched||gatewayRefusal};
+          }finally{
+            if(!confirmed)lifecycle.recordFailure({group:'http',name:'rpc-http-write-forward'});
+          }
+        });
+        const release=()=>{rpcInflight-=1;};
+        void forwarding.then(release,release);
+      }
+      const {upstream,result,valid=true}=await (forwarding ? Promise.race([forwarding,deadline]) : forward());
       if (upstream.status === 429) return json(res, 429, { jsonrpc: '2.0', id: request.id, error: { code: 429, message: 'Solana RPC is rate limited; retry shortly.' } });
-      if (!result || typeof result !== 'object') return json(res, 502, { jsonrpc: '2.0', id: request.id, error: { code: -32000, message: 'Solana RPC returned an invalid response.' } });
+      if (!valid || !result || typeof result !== 'object') return json(res, 502, { jsonrpc: '2.0', id: request.id, error: { code: -32000, message: 'Solana RPC returned an invalid response.' } });
       if (cacheKey && upstream.ok && !result.error && result.result != null) {
         if (rpcCache.size > 500) rpcCache.clear();
         rpcCache.set(cacheKey, { data: result, expiresAt: Date.now() + (request.method === 'getTransaction' ? 30_000 : request.method === 'getLatestBlockhash' ? 1_000 : 5_000) });
@@ -94,7 +145,7 @@ export function createSolanaRpcProxy({
             : { err: result.result.value.err, logs: (result.result.value.logs || []).slice(-6) } }));
       return json(res, upstream.status, result);
     } catch { return json(res, 502, { jsonrpc: '2.0', id: request.id, error: { code: -32000, message: 'Solana RPC is unavailable.' } }); }
-    finally { clearTimeout(timeout); rpcInflight -= 1; }
+    finally { clearTimeout(timeout); if(!forwarding)rpcInflight -= 1; }
   }
 
   return { proxySolanaRpc };

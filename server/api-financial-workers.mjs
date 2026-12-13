@@ -18,43 +18,77 @@ export function selectMainnetTokenConversionRecovery(context){
   return selectPreparedTokenConversionRecovery(runtime);
 }
 
-// An API-only acceptance instance retains all signed routes and readiness
-// checks; the primary app remains the sole internal payout scheduler.
-export function startApiFinancialWorkers({env=process.env,startCommunity,startHolder,startDailyBonus}) {
+function financialWorkerRole(env){
   if(env.FUNDED_API_ONLY!==undefined&&!['true','false'].includes(env.FUNDED_API_ONLY))
     throw new Error('FUNDED_API_ONLY must be explicitly true or false.');
   if(env.FUNDED_API_ONLY==='true')return{mode:'api-only',started:[]};
-  startCommunity();startHolder();startDailyBonus();
   return{mode:'api-and-workers',started:['community-index','holder-payouts','daily-bonuses']};
 }
 
+// An API-only acceptance instance retains all signed routes and readiness
+// checks; the primary app remains the sole internal payout scheduler.
+export function startApiFinancialWorkers({env=process.env,startCommunity,startHolder,startDailyBonus}) {
+  const role=financialWorkerRole(env);
+  if(role.mode==='api-and-workers'){startCommunity();startHolder();startDailyBonus();}
+  return role;
+}
+
 export function startApiFinancialWorkerServices(context) {
-  context.appTradeReferrals?.start();
-  const privateRecovery=selectMainnetTokenConversionRecovery(context);
-  // Outflow alerts watch treasuries on every network, including Mainnet.
-  try{startOutflowAlerts(context);}catch{console.error(JSON.stringify({event:'outflow_alerts_start_failed'}));}
-  if(context.solanaCluster==='mainnet-beta')return privateRecovery
-    ?{mode:'mainnet-read-only',started:[],privateRecoveryWorker:privateRecovery}
-    :{mode:'mainnet-read-only',started:[]};
-  let holder;
-  const result=startApiFinancialWorkers({env:context.env,
-    startCommunity:()=>startCommunityClaimIndex(context),
-    startHolder:()=>{holder=startV3HolderRewardWorker(context);},
-    startDailyBonus:()=>context.dailyBonusRuntime.start(),
-  });
-  if(result.mode==='api-and-workers'&&context.solanaCluster==='devnet'){
-    const delivery=createCommunityDeliveryRuntime(context);
-    delivery.start();
-    if(delivery.enabled)result.started.push('community-auto-delivery');
-    const developerRelease=createDeveloperAutoRelease(context);developerRelease.start();
-    if(developerRelease.enabled)result.started.push('developer-auto-release');
-    if(startXFundingReconciler(context))result.started.push('x-funding-reconciler');
-    const pairedToken=startV3PairedTokenWorker(context);
-    if(pairedToken)result.started.push('paired-token-fees');
-    startTradeFinancialWakeWorker({store:context.automaticRewardStore,
-      run:async()=>{await holder?.tick?.();await context.dailyBonusRuntime.tick();}});
-    if(context.store)startFinancialFlowMonitor(context);
+  const controllers=[];
+  const retain=(controller,required=false)=>{
+    if(!controller&&!required)return controller;
+    if(typeof controller?.stop!=='function'||typeof controller?.drain!=='function')
+      throw new Error('Financial worker lifecycle is unavailable.');
+    controllers.push(controller);
+    return controller;
+  };
+  function stop(){
+    let failed=false;
+    for(const controller of controllers){
+      try{controller.stop();}catch{failed=true;}
+    }
+    if(failed)throw new Error('Financial worker stop failed.');
   }
-  (context.logger||console).log(JSON.stringify({event:'api-financial-worker-role',...result}));
+  async function drain(){
+    const settled=await Promise.allSettled(controllers.map(async controller=>controller.drain()));
+    if(settled.some(row=>row.status==='rejected'))throw new Error('Financial worker drain failed.');
+  }
+  const mainnet=context.solanaCluster==='mainnet-beta';
+  const privateRecovery=selectMainnetTokenConversionRecovery(context);
+  const result=mainnet?{mode:'mainnet-read-only',started:[]}:financialWorkerRole(context.env??process.env);
+  if(result.mode==='api-and-workers'&&typeof context.dailyBonusRuntime?.start!=='function')
+    throw new Error('Daily bonus worker startup is unavailable.');
+  try{
+    const referrals=retain(context.appTradeReferrals);
+    const daily=retain(context.dailyBonusRuntime);
+    referrals?.start();
+    // Outflow alerts watch treasuries on every network, including Mainnet.
+    const outflow=startOutflowAlerts(context);
+    if(outflow!==false)retain(outflow,true);
+    if(result.mode==='api-and-workers'){
+      retain(startCommunityClaimIndex(context));
+      const holder=retain(startV3HolderRewardWorker(context));
+      daily.start();
+      if(context.solanaCluster==='devnet'){
+        const delivery=retain(createCommunityDeliveryRuntime(context));
+        delivery.start();
+        if(delivery.enabled)result.started.push('community-auto-delivery');
+        const developerRelease=retain(createDeveloperAutoRelease(context));
+        developerRelease.start();
+        if(developerRelease.enabled)result.started.push('developer-auto-release');
+        if(retain(startXFundingReconciler(context)))result.started.push('x-funding-reconciler');
+        if(retain(startV3PairedTokenWorker(context)))result.started.push('paired-token-fees');
+        retain(startTradeFinancialWakeWorker({store:context.automaticRewardStore,
+          run:async()=>{await holder?.tick?.();await daily.tick();}}));
+        if(context.store)retain(startFinancialFlowMonitor(context));
+      }
+    }
+    if(!mainnet)(context.logger||console).log(JSON.stringify({event:'api-financial-worker-role',mode:result.mode,started:result.started}));
+  }catch(error){
+    try{stop();}catch{}
+    throw error;
+  }
+  Object.defineProperties(result,{stop:{value:stop},drain:{value:drain}});
+  if(privateRecovery)Object.defineProperty(result,'privateRecoveryWorker',{value:privateRecovery});
   return result;
 }

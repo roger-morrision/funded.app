@@ -1,3 +1,4 @@
+import {createWorkerLifecycle} from './worker-lifecycle.mjs';
 import { Connection, PublicKey, SystemProgram } from '@solana/web3.js';
 import { NATIVE_MINT } from '@solana/spl-token';
 import { PUMP_SDK, bondingCurvePda } from '@pump-fun/pump-sdk';
@@ -23,6 +24,7 @@ import { fundPairedBonusSources } from './daily-bonus-paired-funding.mjs';
 // router's on-chain ledger, so a repeated tick never pays twice.
 export function startV3PairedTokenWorker({ solanaCluster, solanaRpcUrl, store, automaticRewardStore, v3AuthorityKeypair,
   env = process.env, scheduleTimeout = setTimeout, scheduleInterval = setInterval,
+  cancelTimeout = clearTimeout, cancelInterval = clearInterval,
   createConnection = url => new Connection(url, 'confirmed'), logger = console }) {
   if (solanaCluster !== 'devnet' || env.FUNDED_V3_PAIRED_TOKEN_WORKER_ENABLED !== 'true' || !store || !automaticRewardStore
     || !env.FUNDED_V3_FEE_ROUTER_PROGRAM_ID || !/^[a-f0-9]{64}$/i.test(String(env.FUNDED_V3_PROGRAM_DATA_SHA256 || ''))) return null;
@@ -191,6 +193,7 @@ export function startV3PairedTokenWorker({ solanaCluster, solanaRpcUrl, store, a
     }
     return disbursed;
   }
+  const worker = createWorkerLifecycle({name:'paired-token-fees',scheduleTimeout,scheduleInterval,cancelTimeout,cancelInterval});
   let running = false;
   async function tick() {
     if (running) return { status: 'busy' };
@@ -211,7 +214,11 @@ export function startV3PairedTokenWorker({ solanaCluster, solanaRpcUrl, store, a
     } finally { running = false; }
   }
   const intervalMs = Math.max(60_000, Number(env.FUNDED_V3_PAIRED_TOKEN_TICK_MS || 300_000));
-  scheduleTimeout(() => { void tick().catch(error => logger.error('Paired-token tick failed:', error)); }, 20_000).unref?.();
-  scheduleInterval(() => { void tick().catch(error => logger.error('Paired-token tick failed:', error)); }, intervalMs).unref?.();
-  return { tick };
+  async function scheduledTick() {
+    try { await tick(); }
+    catch (error) { logger.error('Paired-token tick failed:', error); throw error; }
+  }
+  worker.timeout(scheduledTick, 20_000).unref?.();
+  worker.interval(scheduledTick, intervalMs).unref?.();
+  return {tick:() => worker.run(tick),stop:worker.stop,drain:worker.drain};
 }

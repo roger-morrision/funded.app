@@ -7,7 +7,7 @@ import{createQaSourceActorFacade}from'../../server/devnet-qa-source-actors-v4.mj
 import{requireQaActorReservation,readQaActorSnapshot}from'../../server/devnet-qa-source-actor-state-v4.mjs';
 import{prepareQaCaseReservation,readQaCaseSnapshot,qaSourceFinancialProjectionV4}from'../../server/devnet-qa-source-contract-v4.mjs';
 import{mkdtemp,rm}from'node:fs/promises';import{join}from'node:path';import{tmpdir}from'node:os';
-import{createAutomaticRewardStore}from'../../server/automatic-reward-store.mjs';
+import{createAutomaticRewardStore,drainAutomaticRewardTransactions}from'../../server/automatic-reward-store.mjs';
 import{createQaRewardFileGuard}from'../../server/devnet-qa-reward-file-guard-v4.mjs';
 import{verifyXPrefundingReceipt}from'../../server/x-wallet-prefund-proof.mjs';import{loadFinalizedV3RewardFunding}from'../../server/v3-reward-funding-proof.mjs';import{expiryObjectHash}from'../../server/reward-expiry-attempt.mjs';import{allocationAuditHash}from'../../server/allocation-audit-hash.mjs';
 import{qaXNativeFixture}from'../helpers/qa-x-native-fixture.mjs';import*as api from'../../server/devnet-qa-x-quiescence.mjs';
@@ -84,13 +84,17 @@ test('selected X transport uses actual PG per-wire permits and native receipt pr
  for(const phase of['automation','vault','funding']){const tx=xPrefundingStageTransaction({context:f.context,phase});await assert.rejects(make(false).send(tx),e=>e.code==='X_WALLET_APPROVAL_REQUIRED');const signature=await make(true).send(tx);assert.equal(typeof signature,'string');}
  assert.equal(signs,3);assert.equal(sends,3);assert.equal(quotes,3);assert.equal(f.balance(f.context.wallet),4000000000-30000);const snapshot=allocationAuditHash(await ledger.read());await make(false).reconcileAll();assert.equal(signs,3);assert.equal(sends,3);assert.equal(quotes,3);assert.equal(allocationAuditHash(await ledger.read()),snapshot);
 });
-test('selected funded X cycle and payout actors remain held until actual outer FILE metadata is durable and restart performs zero fresh work',async t=>{
+async function fundedFileFixture(t){
  const f=await setup(t),state=await ledger.read(),funding=state.v3CreatorRewardFunding[f.source],fees=[];
  for(const phase of['automation','vault','funding']){const a=f.prepare(phase).sign(),p=await verifyXPrefundingReceipt({connection:f.connection,context:f.context,attempt:a,loadFunding:loadFinalizedV3RewardFunding});Object.assign(a,{state:'verified',proof:p,proofHash:expiryObjectHash(p)});funding.xWalletPreFunding.attempts[phase]=a;fees.push({phase,signature:p.signature,feePayer:p.feePayer,feeLamports:String(p.feeLamports),authorityAccountRentLamports:String(p.authorityAccountRentLamports)});}
  Object.assign(funding,{status:'finalized',signature:funding.xWalletPreFunding.attempts.funding.signature,signedTransaction:funding.xWalletPreFunding.attempts.funding.transactionBase64,balanceDeltaVerified:true,xWalletFeeProofs:fees,xWalletFeeProofsHash:allocationAuditHash(fees)});
  state.v3XClaims={[f.source]:{cluster:'devnet',mint:f.context.intent.mint,collectionSignature:f.source,sourceCollectionSignature:f.source,wallet:f.context.wallet,xUserId:'123',amountLamports:'200000',fundingSignature:funding.signature,status:'ready'}};await ledger.update(s=>Object.assign(s,state));const sourceHash=xClaimSourceHash(await ledger.read(),{mint:f.context.intent.mint,userId:'123',wallet:f.context.wallet,sources:[f.source]}),native=qaXFundedFixture({native:f,sourceHash,fundingSignature:funding.signature,fundingFeeProofs:fees});
  const dir=await mkdtemp(join(tmpdir(),'qa-x-funded-')),file=join(dir,'rewards.json'),rewardStore=createAutomaticRewardStore(file);t.after(()=>rm(dir,{recursive:true,force:true}));await rewardStore.transaction(s=>{s.schedules[native.plan.id]=structuredClone(native.plan);});const cfg=qaXConfiguration(f,{filePath:file}),env={...cfg.env,DATABASE_URL:url,FUNDED_DEVNET_QA_SOURCE_FENCE_DATABASE_SHA256:qaSourceDigest(url)},sourceStore=createQaSourceFencePostgres({env,manifest:cfg.manifest}),facade=createQaSourceActorFacade({store:sourceStore,configuration:cfg.configuration,now:()=>at});t.after(()=>sourceStore.close());createQaRewardFileGuard({rewardStore,sourceStore,configuration:cfg.configuration,facade});
- const make=signer=>createAutomaticRewardChain({connection:native.connection,programId:native.program,authority:signer,cluster:'devnet',expectedProgramDataSha256:native.context.programDataSha256,xWalletClaim:{plan:native.plan,store:rewardStore,requestApproval:native.approve,assertCurrent:async()=>assert.equal(xClaimSourceHash(await ledger.read(),{mint:native.plan.mint,userId:'123',wallet:native.context.wallet,sources:[f.source]}),sourceHash),qaFacade:facade,now:()=>at}});
+ const make=(signer,checkAuthorization=async()=>{})=>createAutomaticRewardChain({connection:native.connection,programId:native.program,authority:signer,cluster:'devnet',expectedProgramDataSha256:native.context.programDataSha256,xWalletClaim:{plan:native.plan,store:rewardStore,requestApproval:native.approve,assertCurrent:async()=>{assert.equal(xClaimSourceHash(await ledger.read(),{mint:native.plan.mint,userId:'123',wallet:native.context.wallet,sources:[f.source]}),sourceHash);await checkAuthorization();},qaFacade:facade,now:()=>at}});
+ return{f,native,cfg,sourceStore,rewardStore,facade,make};
+}
+test('selected funded X cycle and payout actors remain held until actual outer FILE metadata is durable and restart performs zero fresh work',async t=>{
+ const {f,native,cfg,sourceStore,rewardStore,facade,make}=await fundedFileFixture(t);
  const previous=process.env.FUNDED_DEVNET_QA_SOURCE_FENCE_ENABLED;process.env.FUNDED_DEVNET_QA_SOURCE_FENCE_ENABLED='true';try{
   const result=await make(native.signer).executeWalletX(native.plan);assert.equal(result.walletNetworkFeesLamports,'60000');assert.equal(result.netClaimLamports,'140000');assert.equal(native.signs,3);assert.equal(native.sends,3);assert.equal(f.balance(f.context.wallet),4000000000+200000-60000);
   const saved=(await rewardStore.read()).schedules[native.plan.id];assert.equal(saved.status,'paid');const actors=Object.values((await sourceStore.read()).communityExecutions.__devnet_qa_source_fences_v1.actors);assert.equal(actors.length,3);assert(actors.every(a=>a.status==='finalized'));const before=allocationAuditHash(await rewardStore.read());await make({publicKey:native.authority.publicKey,remoteSign:async()=>assert.fail('No fresh signature')}).executeWalletX(native.plan);assert.equal(native.sends,3);assert.equal(native.signs,3);assert.equal(allocationAuditHash(await rewardStore.read()),before);
@@ -128,4 +132,45 @@ test('modern two-member paid batch uses the maintained schedule producer and one
   const reservation=await prepareQaCaseReservation({store:sourceStore,configuration:cfg.configuration,now:()=>at}),result=await guard.withQaRewardFileBarrier({reservation,connection:native.connection,work:async fileObservation=>api.proveQaXQuiescence({reservation,state:await readQaCaseSnapshot(reservation),connection:native.connection,fileObservation,now:()=>at})}),descriptor=(await import('../../server/devnet-qa-source-contract-v4.mjs')).requireQaCaseReservation(reservation),proof=api.requireQaXQuiescenceProof(result.proofs,{reservation,stateHash:descriptor.financialStateHash});
   assert.equal(proof.claims,2);assert.equal(proof.walletPaidPlans,1);assert.equal(proof.fundingGroups,1);assert.equal(proof.originals,6);assert.equal(new Set(Object.values(saved.xWalletAttempts).map(attempt=>attempt.signature)).size,3);assert.equal(native.sends,3);assert.equal(native.signs,3);
  }finally{if(previous===undefined)delete process.env.FUNDED_DEVNET_QA_SOURCE_FENCE_ENABLED;else process.env.FUNDED_DEVNET_QA_SOURCE_FENCE_ENABLED=previous;}
+});
+
+// Last: FILE drain permanently seals this process's repository admission.
+test('selected X pre-sign refusal releases only its unused FILE slot while retaining its durable PG permit',async t=>{
+ const {native,sourceStore,rewardStore,make}=await fundedFileFixture(t);
+ const {promise:atArchiveBoundary,resolve:reachedArchiveBoundary}=Promise.withResolvers();
+ const {promise:authorization,reject:refuseAuthorization}=Promise.withResolvers();
+ void authorization.catch(()=>{});
+ const previous=process.env.FUNDED_DEVNET_QA_SOURCE_FENCE_ENABLED;
+ process.env.FUNDED_DEVNET_QA_SOURCE_FENCE_ENABLED='true';
+ let timeout;
+ try{
+  const work=make(native.signer,async()=>{
+   const meta=(await sourceStore.read()).communityExecutions?.__devnet_qa_source_fences_v1;
+   if(!Object.values(meta?.filePermits||{}).some(permit=>permit.archiveBinding&&permit.status==='pending'))return;
+   reachedArchiveBoundary();
+   await authorization;
+  }).executeWalletX(native.plan);
+  await Promise.race([atArchiveBoundary,work.then(()=>assert.fail('No signer may finish before the archive boundary'))]);
+  let drained=false;
+  const drain=drainAutomaticRewardTransactions().then(()=>{drained=true;});
+  await new Promise(setImmediate);
+  assert.equal(drained,false);
+  refuseAuthorization(Error('Fixture native pre-sign authorization revoked'));
+  await assert.rejects(work,/Fixture native pre-sign authorization revoked/);
+  await Promise.race([drain,new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error('Unused FILE slot still holds drain')),1000);})]);
+  const meta=(await sourceStore.read()).communityExecutions.__devnet_qa_source_fences_v1;
+  const permits=Object.values(meta.filePermits).filter(permit=>permit.archiveBinding);
+  assert.equal(permits.length,1);
+  assert.equal(permits[0].status,'pending');
+  const saved=(await rewardStore.read()).schedules[native.plan.id];
+  const [attempt]=Object.values(saved.xWalletAttempts);
+  assert.equal(attempt.state,'signing');
+  assert.equal(attempt.transactionBase64,undefined);
+  assert.equal(native.signs+native.sends,0);
+ }finally{
+  refuseAuthorization(Error('Release fixture authorization'));
+  clearTimeout(timeout);
+  if(previous===undefined)delete process.env.FUNDED_DEVNET_QA_SOURCE_FENCE_ENABLED;
+  else process.env.FUNDED_DEVNET_QA_SOURCE_FENCE_ENABLED=previous;
+ }
 });

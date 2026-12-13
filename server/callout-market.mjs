@@ -4,6 +4,7 @@ import { PUMP_PROGRAM_ID, PUMP_SDK, bondingCurvePda } from '@pump-fun/pump-sdk';
 import { canonicalPumpPoolPda } from '@pump-fun/pump-swap-sdk';
 import { fetchVerifiedPoolSnapshot } from '../pump-trading.js';
 import { readCurveMetrics } from '../explore-onchain-metrics.js';
+import { trackProcessOperation } from './process-lifecycle.mjs';
 
 // Market cap in SOL for callouts, read by the server so a caller cannot
 // choose their own entry. One batched account read serves every mint in a
@@ -48,9 +49,10 @@ export function createCalloutMarketReader({ getConnection, ttlMs = 15_000, now =
     const stale = mints.filter(mint => !cache.has(mint) || now() - cache.get(mint).at >= maxAgeMs);
     const missing = stale.filter(mint => !inflight.has(mint));
     if (missing.length) {
-      const request = load(missing).then(rows => { for (const [mint, value] of rows) cache.set(mint, { at: now(), value }); },
+      const request = trackProcessOperation('callout-market-refresh', () =>
+        load(missing).then(rows => { for (const [mint, value] of rows) cache.set(mint, { at: now(), value }); },
         error => { for (const mint of missing) if (!cache.has(mint)) cache.set(mint, { at: now(), value: null }); throw error; })
-        .finally(() => { for (const mint of missing) inflight.delete(mint); });
+        .finally(() => { for (const mint of missing) inflight.delete(mint); }));
       request.catch(() => {});
       for (const mint of missing) inflight.set(mint, request);
     }

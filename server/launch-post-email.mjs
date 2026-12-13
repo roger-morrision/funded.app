@@ -1,4 +1,5 @@
 import {createHash,randomUUID} from 'node:crypto';
+import {createWorkerLifecycle} from './worker-lifecycle.mjs';
 import nodemailer from 'nodemailer';
 import {adminEmailConfig} from './admin-email-delivery.mjs';
 import {buildXPost,sanitizeXLabel,xWeightedLength} from './x-post-content.mjs';
@@ -112,8 +113,9 @@ export async function deliverLaunchPostEmail({env,draft,createTransport=options=
 export function createLaunchPostEmailWorker({store,connection,cluster,env=process.env,now=Date.now,
   deliver=deliverLaunchPostEmail,verifyLaunch=verifyPumpLaunch,verifyMigration=verifyMigrationEmailProof,logger=console}) {
   let running=false,timer;
+  const lifecycle=createWorkerLifecycle({name:'launch-post-email',group:'maintenance'});
   const enabled=launchPostEmailEnabled(env)&&['devnet','mainnet-beta'].includes(cluster);
-  async function tick(){
+  async function work(){
     if(!enabled||running)return {status:enabled?'busy':'disabled'};
     running=true;
     let claimed;
@@ -187,6 +189,7 @@ export function createLaunchPostEmailWorker({store,connection,cluster,env=proces
       return {status:'unavailable'};
     }finally{running=false;}
   }
-  return {enabled,tick,start(){if(enabled&&!timer){void tick();timer=setInterval(()=>void tick(),60000);timer.unref();}},
-    stop(){clearInterval(timer);timer=null;}};
+  const tick=()=>lifecycle.run(work);
+  return {enabled,tick,start(){if(!lifecycle.stopped&&enabled&&!timer){void tick().catch(()=>{});timer=lifecycle.interval(work,60000);timer.unref();}},
+    stop:lifecycle.stop,drain:lifecycle.drain};
 }

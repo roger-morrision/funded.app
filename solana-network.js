@@ -2,6 +2,11 @@ export const SOLANA_GENESIS = Object.freeze({
   devnet:'EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG',
   'mainnet-beta':'5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d',
 });
+// The server installs its lifecycle tracker. Browser callers use their RPC directly.
+let trackRpcOperation = (_name, work) => work();
+export function installSolanaRpcOperationTracker(track) {
+  trackRpcOperation = track;
+}
 export function requireSolanaCluster(cluster) {
   if(!Object.hasOwn(SOLANA_GENESIS,cluster))throw new Error('Unsupported Solana network.');
   return cluster;
@@ -9,7 +14,8 @@ export function requireSolanaCluster(cluster) {
 export async function assertRpcNetwork(connection,cluster,{timeoutMs=10000}={}) {
   requireSolanaCluster(cluster);let timer;
   try {
-    const genesis=await Promise.race([connection.getGenesisHash(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Network identity check timed out. No transaction was prepared.')),timeoutMs);})]);
+    const request=trackRpcOperation('solana-genesis-read',()=>connection.getGenesisHash());
+    const genesis=await Promise.race([request,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Network identity check timed out. No transaction was prepared.')),timeoutMs);})]);
     if(genesis!==SOLANA_GENESIS[cluster])throw new Error('RPC network does not match the selected network. No transaction was prepared.');
     return genesis;
   } finally {clearTimeout(timer);}

@@ -7,6 +7,7 @@ import {communityLeaf} from '../community-merkle.js';
 import {communityAddresses} from '../server/community-claim-chain.mjs';
 import {createCommunityClaimService} from '../server/community-claim-service.mjs';
 import {createCommunityAutoDelivery} from '../server/community-auto-delivery.mjs';
+import {createWorkerLifecycle} from '../server/worker-lifecycle.mjs';
 
 const key=n=>Keypair.fromSeed(new Uint8Array(32).fill(n)).publicKey;
 const turn=()=>new Promise(resolve=>setImmediate(resolve));
@@ -32,9 +33,10 @@ function fixture(){
   const service=createCommunityClaimService({connection,programId:program,authority,eligibilityMint:eligibility,
     expectedCommunityProgramDataSha256:'a'.repeat(64),snapshotArchive:null,
     store:{read:async()=>({communityDrops:{[String(mint)]:record}}),transaction:async()=>assert.fail('Proof cannot write')},
-    programEvidence:async()=>{reads.program++;return programEvidence();},reserveReader:async()=>{reads.reserve++;return reserve;}});
+    programEvidence:async()=>{reads.program++;return programEvidence();},
+    reserveReader:async({connection:reader})=>{reads.reserve++;return typeof reserve==='function'?reserve(reader):reserve;}});
   return{reads,record,leaf,program,authority,connection,service,
-    run:()=>service.recipientProof({mint:String(mint),wallet:String(recipient),allowRecentProgramProof:false,forAutomaticDelivery:true}),
+    run:(forAutomaticDelivery=true)=>service.recipientProof({mint:String(mint),wallet:String(recipient),allowRecentProgramProof:false,forAutomaticDelivery}),
     programEvidence:fn=>{programEvidence=fn;},reserve:value=>{reserve=value;},paid:value=>{paid=value;},
     validPayment:()=>{const data=Buffer.alloc(92);createHash('sha256').update('account:CommunityPayment').digest().copy(data,0,0,8);
       drop.toBuffer().copy(data,8);recipient.toBuffer().copy(data,40);data.writeBigUInt64LE(100n,72);return{owner:program,data};}};
@@ -64,6 +66,45 @@ test('a positive payment waits for pending fresh reserve validation before being
   await turn();assert.equal(settled,false);assert.equal(f.reads.payment,1);
   release({verified:false});assert.equal((await pending).status,'unavailable');
 });
+
+for(const automatic of [true,false]){
+  test(`community ${automatic?'saved-attempt':'HTTP'} proof drains reserve work after program verification fails`,async()=>{
+    const f=fixture(),reserve=Promise.withResolvers();
+    f.reserve(reserve.promise);
+    f.programEvidence(async()=>{throw new Error('Program read unavailable');});
+    const worker=createWorkerLifecycle({name:'community-proof-test'});
+    const proof=worker.run(()=>f.run(automatic).catch(error=>error.message));
+    await turn();
+    assert.equal(f.reads.reserve,1);
+    worker.stop();
+    let drained=false;
+    const drain=worker.drain().then(()=>{drained=true;});
+    await turn();
+    try{assert.equal(drained,false);}
+    finally{reserve.resolve({verified:false});}
+    assert.equal(await proof,'Program read unavailable');
+    await drain;
+  });
+
+  test(`community ${automatic?'saved-attempt':'HTTP'} proof drains raw RPCs after its reserve verifier fails fast`,async()=>{
+    const f=fixture(),slot=Promise.withResolvers();
+    f.connection.getSlot=()=>slot.promise;
+    f.connection.getBlockHeight=async()=>{throw new Error('Reserve reference unavailable');};
+    f.reserve(reader=>Promise.all([reader.getSlot(),reader.getBlockHeight()]));
+    const worker=createWorkerLifecycle({name:'community-proof-rpc-test'});
+    const proof=worker.run(()=>f.run(automatic).catch(error=>error.message));
+    await turn();
+    assert.equal(f.reads.reserve,1);
+    worker.stop();
+    let drained=false;
+    const drain=worker.drain().then(()=>{drained=true;});
+    await turn();
+    try{assert.equal(drained,false);}
+    finally{slot.resolve(10);}
+    assert.equal(await proof,'Reserve reference unavailable');
+    await drain;
+  });
+}
 
 test('fresh parallel reads still reject corrupt payments and do not cache mutable proof inputs',async()=>{
   const f=fixture();f.paid(f.validPayment());assert.equal((await f.run()).status,'claimed');

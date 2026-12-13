@@ -8,6 +8,8 @@ import { Connection } from '@solana/web3.js';
 import { verifyRecordedV3Settlements } from '../v3-settlement-status.mjs';
 import { createSettlementStatusReader } from '../settlement-status-reader.mjs';
 import { allocationAuditHash } from '../allocation-audit-hash.mjs';
+import {createWorkerLifecycle} from '../worker-lifecycle.mjs';
+import {trackProcessOperation} from '../process-lifecycle.mjs';
 
 export function createServiceStatusRoutes({
   store, solanaCluster, solanaRpcUrl, automaticRewardStore, launchPolicyConfig,
@@ -18,6 +20,7 @@ export function createServiceStatusRoutes({
   // Preserve the existing dependency-probe cache, but never use its lifetime to
   // hide a change in the collection, launch policy, or settlement inputs.
   const statusCache = createReadCache({ ttlMs: 60_000, maxEntries: 1 });
+  const probes=createWorkerLifecycle({name:'service-status-probes',group:'maintenance'});
   const verifiedSettlementProofs = new Map();
   const identity = () => ({ cluster:solanaCluster, build:env.FUNDED_BUILD_ID || CREATOR_SUPPORT_VERSION,
     rpcUrl:solanaRpcUrl, programId:env.FUNDED_V3_FEE_ROUTER_PROGRAM_ID,
@@ -51,17 +54,18 @@ export function createServiceStatusRoutes({
   async function handleServiceStatus(req, res, url) {
     if (req.method === 'GET' && url.pathname === '/api/status') {
       const config = identity();
-      const [base, proof] = await Promise.all([statusCache(allocationAuditHash(config), () => serviceStatus({
+      const [base, proof] = await Promise.all([statusCache(allocationAuditHash(config), () => probes.run(()=>serviceStatus({
         cluster: solanaCluster, build: config.build,
-        database: () => store.health(),
-        rpc: async () => {
+        database: () => trackProcessOperation('service-status-storage',()=>store.health()),
+        rpc: () => trackProcessOperation('service-status-rpc',async () => {
           const response = await fetch(solanaRpcUrl, { method: 'POST', headers: { 'content-type': 'application/json' },
             body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'getGenesisHash', params: [] }), signal: AbortSignal.timeout(5000) });
           const data = await response.json();
           if (!response.ok || data.error || typeof data.result !== 'string') throw new Error('RPC unavailable');
           return data.result;
-        },
-      })), settlementStatus(config)]);
+        }),
+      }))), settlementStatus(config)]);
+      if(!base)return json(res,503,{error:'Service status is temporarily unavailable.'});
       const currentProof = base.status === 'operational' ? proof : {
         verified:false,scope:'all-recorded-v3-collections',recorded:proof.recorded,checked:0,
         status:'unavailable',reason:'dependencies-unavailable',
@@ -103,5 +107,9 @@ export function createServiceStatusRoutes({
     }
     return false;
   }
-  return { handleServiceStatus, handleOperationsStatus, handleKeeperStatus };
+  const routes={handleServiceStatus,handleOperationsStatus,handleKeeperStatus};
+  return Object.defineProperties(routes,{
+    stop:{value:()=>{probes.stop();settlementStatus.stop();}},
+    drain:{value:()=>Promise.all([probes.drain(),settlementStatus.drain()])},
+  });
 }

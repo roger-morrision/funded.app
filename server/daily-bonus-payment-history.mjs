@@ -14,6 +14,7 @@ import {loadFinalizedPairedBonusSettlement} from './daily-bonus-paired-settlemen
 import {verifyStoredPairedBonusConversion} from './daily-bonus-paired-conversion.mjs';
 import {loadFinalizedV3RewardFunding} from './v3-reward-funding-proof.mjs';
 import {v3DisbursementId} from './v3-disbursement-id.mjs';
+import {trackProcessOperation} from './process-lifecycle.mjs';
 
 const SIGNATURE = /^[1-9A-HJ-NP-Za-km-z]{64,88}$/;
 const discriminator = (space, name) => createHash('sha256').update(`${space}:${name}`).digest().subarray(0,8);
@@ -172,7 +173,8 @@ export async function loadDailyPayment({connection,state,candidate,cluster='devn
   if (mint.toBase58() !== source.mint || !addresses.vault.equals(vaultKey)
     || payout.cycle !== addresses.cycle.toBase58() || payment.payment !== (payment.bitmap?addresses.cycle:addresses.payment).toBase58())
     throw new Error('Daily payment PDA conflicts with its manifest.');
-  const [cycleAccount,paymentAccount]=await Promise.all([addresses.cycle,addresses.payment].map(key=>connection.getAccountInfo(key,'finalized')));
+  const [cycleAccount,paymentAccount]=await Promise.all([addresses.cycle,addresses.payment]
+    .map(key=>trackProcessOperation('daily-bonus-payment-account',()=>connection.getAccountInfo(key,'finalized'))));
   const saved=parseCycleFields(cycleAccount);
   if(saved?.bitmap||saved&&!saved.reserved){
     if(cluster!=='devnet'||address(cycleAccount.owner)!==program||saved.vault!==vaultKey.toBase58()

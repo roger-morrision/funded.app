@@ -12,6 +12,7 @@ import {getQaSourceActorFacade,requireQaSourceActorFacade} from './devnet-qa-sou
 import {requireQaActorReservation,readQaActorSnapshot} from './devnet-qa-source-actor-state-v4.mjs';
 import {QA_SOURCE_MINT} from './devnet-qa-source-fence.mjs';
 import {commitQaRewardFileActorMutation,commitQaRewardFileArchive,captureQaRewardFileXOriginal} from './devnet-qa-reward-file-guard-v4.mjs';
+import {abandonUnsignedQaRewardFileArchive,markQaRewardFileArchiveSigning} from './devnet-qa-reward-file-guard-v4.mjs';
 import {createQaXActorIntent,proveQaXOriginal} from './devnet-qa-x-quiescence.mjs';
 import {allocationAuditHash} from './allocation-audit-hash.mjs';
 
@@ -198,11 +199,18 @@ export function createXWalletPhaseTransport({connection,storage,policy,context,a
    await current();await policy.assertFreshAuthorization?.();fresh(started);
    const signingToken=randomUUID();await change(stage.phase,(_all,active)=>{assert(active?.state==='wallet-approved'&&active.walletSignedTransaction===signed&&!active.signingToken&&!active.transactionBase64);active.state='signing';active.signingToken=signingToken;},{freshEligibility:true});
    let archivePermit=null,signCheck=null;
-   if(qa){const actor=actors.get(stage.phase),intent=nativeIntent(stage.phase,{request:saved.request,walletSignedTransaction:signed});
-    if(qaSourceFileStore)archivePermit=await qa.reserveFileWritePermit({actorToken:actor,archiveIntent:intent,rewardStore:qaSourceFileStore});
-    const observed=await qa.observeActor(actor);await current();fresh(started);signCheck=await qa.beforeSign(actor,{nativeIntent:intent,observed});
-   }else await current();
-   await policy.assertFreshAuthorization?.();fresh(started);if(signCheck)signCheck();await signTransaction(walletTx,[authority],{mode:'partial'});
+   try{
+    if(qa){const actor=actors.get(stage.phase),intent=nativeIntent(stage.phase,{request:saved.request,walletSignedTransaction:signed});
+     if(qaSourceFileStore)archivePermit=await qa.reserveFileWritePermit({actorToken:actor,archiveIntent:intent,rewardStore:qaSourceFileStore});
+     const observed=await qa.observeActor(actor);await current();fresh(started);signCheck=await qa.beforeSign(actor,{nativeIntent:intent,observed});
+    }else await current();
+    await policy.assertFreshAuthorization?.();fresh(started);if(signCheck)signCheck();
+   }catch(error){
+    if(archivePermit)abandonUnsignedQaRewardFileArchive({rewardStore:qaSourceFileStore,permit:archivePermit});
+    throw error;
+   }
+   if(archivePermit)markQaRewardFileArchiveSigning({rewardStore:qaSourceFileStore,permit:archivePermit});
+   await signTransaction(walletTx,[authority],{mode:'partial'});
    // Archive before any awaited post-sign check, even if the work window ended.
    const bytes=walletTx.serialize({requireAllSignatures:false,verifySignatures:false}),attempt={...saved,state:'signed-unverified',signingToken,walletSignedTransaction:signed,transactionBase64:bytes.toString('base64'),signature:bs58.encode(walletTx.signature),
     messageHash:digest(walletTx.serializeMessage()),blockhash:walletTx.recentBlockhash,lastValidBlockHeight,feeLamports:fee.value,rentLamports,observationSlot:slot};

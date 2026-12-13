@@ -3,6 +3,7 @@ import { PublicKey } from '@solana/web3.js';
 import { deriveMintRouterV3, verifyMintPolicyV3Account, verifyMintRouterV3Account } from '../mint-router-v3.js';
 import { verifyPumpLaunch } from './launch-verification.mjs';
 import { verifyV3PumpCollection } from './v3-collection-proof.mjs';
+import {trackProcessOperation} from './process-lifecycle.mjs';
 
 // This is the server-side boundary for a future v3 settlement route. It does
 // not accept transaction JSON, a launch owner, or a policy from the requester.
@@ -25,11 +26,11 @@ export async function loadFinalizedV3PumpCollection({ connection, signature, pro
     || launchProof.feePayer !== launch.creatorWallet || launchProof.signature !== route.transaction) return null;
 
   const [routerAccount, policyAccount] = await Promise.all([
-    verifyMintRouterV3Account({ connection, programId:programKey, mint:mintKey,
-      initialAuthority:route.initialAuthority }),
-    verifyMintPolicyV3Account({ connection, programId:programKey, mint:mintKey,
+    trackProcessOperation('finalized-collection-router',()=>verifyMintRouterV3Account({ connection, programId:programKey, mint:mintKey,
+      initialAuthority:route.initialAuthority })),
+    trackProcessOperation('finalized-collection-policy',()=>verifyMintPolicyV3Account({ connection, programId:programKey, mint:mintKey,
       creator:launch.creatorWallet, initialAuthority:route.initialAuthority,
-      split:route.protocolSplit }),
+      split:route.protocolSplit })),
   ]);
   if (!routerAccount.verified || !policyAccount.verified) return null;
 

@@ -2,6 +2,7 @@ import {PublicKey} from '@solana/web3.js';
 import {SharedRpcConnection} from './rpc-connection.mjs';
 import {SOLANA_GENESIS,requireSolanaCluster} from '../solana-network.js';
 import {publishLiveTrade} from './live/invalidation.mjs';
+import {trackProcessOperation} from './process-lifecycle.mjs';
 
 // Mainnet trader ranking from on-chain evidence. Every trade placed on
 // richpad.fun pays the app fee to the fee wallet in the same transaction, so the
@@ -55,7 +56,8 @@ export function rankLedgerTraders(trades, { sinceSeconds, limit = 100 } = {}) {
 }
 
 export function createMainnetTradeLedger({ store, rpcUrl, feeOwner, feeBps = 100, now = Date.now, cluster='mainnet-beta', maxPagesPerSync=5,
-  connectionFactory = url => new SharedRpcConnection(url, 'finalized') }) {
+  connectionFactory = url => new SharedRpcConnection(url, 'finalized'),
+  runBackground = work => { void trackProcessOperation('mainnet-trade-ledger-refresh',work).catch(()=>{}); } }) {
   requireSolanaCluster(cluster);
   if(!Number.isInteger(maxPagesPerSync)||maxPagesPerSync<1||maxPagesPerSync>20)throw Error('Invalid trade scan page budget.');
   const owner = (() => { try { return new PublicKey(String(feeOwner || '')).toBase58(); } catch { return null; } })();
@@ -129,7 +131,7 @@ export function createMainnetTradeLedger({ store, rpcUrl, feeOwner, feeBps = 100
   }
   async function board({ window = '24h' } = {}) {
     // Display reads use the persisted incremental ledger; indexing runs in background.
-    void sync().catch(()=>{});
+    runBackground(()=>sync().catch(()=>{}));
     const state = await store.read();
     const nowSeconds = Math.floor(now() / 1000);
     const sinceSeconds = window === 'today' ? Math.floor(Date.UTC(new Date(now()).getUTCFullYear(), new Date(now()).getUTCMonth(), new Date(now()).getUTCDate()) / 1000) : nowSeconds - 86400;

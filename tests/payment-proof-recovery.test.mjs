@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {createPaymentHistoryReader} from '../server/payment-history.mjs';
 import {PublicKey} from '@solana/web3.js';
 import {paymentReceiptLamports} from '../server/v3-batch-funding.mjs';
+import {processLifecycle} from '../server/process-lifecycle.mjs';
+import {ownProcessStore} from '../server/process-store-ownership.mjs';
 const key=n=>new PublicKey(new Uint8Array(32).fill(n)).toBase58(),source='s'.repeat(64),signature='t'.repeat(64),settled='u'.repeat(64);
 const cluster='devnet';
 for(const kind of ['referral','direct'])test(`${kind} persisted proofs survive restart and mismatched candidates recover through RPC`,async()=>{
@@ -51,4 +53,71 @@ test('malformed, missing and unsafe full-transfer batch amounts remain unavailab
  const bad=structuredClone(row);bad.batch.totalAmount='33';assert.equal(paymentReceiptLamports(bad,{amount:'12',batchTotalAmount:'33'}),null);
  const huge=String(BigInt(Number.MAX_SAFE_INTEGER)+1n);bad.batch.totalAmount=huge;bad.batch.sources[1].amount=String(BigInt(huge)-12n);
  assert.equal(paymentReceiptLamports(bad,{amount:'12',batchTotalAmount:huge}),null);
+});
+
+test('startup and a stale payment response both join late proof publications',{timeout:3000},async t=>{
+ t.mock.timers.enable({apis:['Date']});
+ let records={};
+ const persisted=new Map();
+ let closed=false,rpc,writing,commit;
+ const store=ownProcessStore({
+   read:async()=>({payouts:records}),
+   readReceiptProofs:async keys=>keys.flatMap(key=>persisted.has(key)?[persisted.get(key)]:[]),
+   async writeReceiptProofs(entries){writing.resolve();await commit.promise;assert.equal(closed,false);for(const e of entries)persisted.set(e.key,e);},
+   async close(){closed=true;},
+ });
+ const makePayout=signature=>({cluster,status:'paid',signature,from:key(1),to:key(2),amountLamports:12,source:'solana-keeper-referral-claim'});
+ const read=createPaymentHistoryReader({store,cluster,rewardsStore:{read:async()=>({})},
+   readEvidence:async()=>({}),connectionFactory:()=>({getGenesisHash:async()=>'genesis',getTransaction:()=>rpc.promise}),
+   officialGenesis:async()=>'genesis'});
+ const holdsPublication=async (record,begin,group)=>{
+   records={[record.signature]:record};
+   rpc=Promise.withResolvers();writing=Promise.withResolvers();commit=Promise.withResolvers();
+   const response=begin();
+   let drained=false;
+   const retirement=processLifecycle.drain(group).then(()=>{drained=true;});
+   try{
+     await new Promise(setImmediate);
+     assert.equal(drained,false);
+     rpc.resolve({slot:9,meta:{err:null,preBalances:[13,0],postBalances:[1,12],fee:0},
+       transaction:{signatures:[record.signature],message:{accountKeys:[record.from,record.to]}}});
+     await writing.promise;
+     assert.equal(drained,false);
+   }finally{rpc.resolve(null);commit.resolve();}
+   await retirement;
+   return response;
+ };
+ const first=await holdsPublication(makePayout(signature),read,'operation');
+ assert.equal(first.verifiedPayouts[0].signature,signature);
+ t.mock.timers.tick(31_000);
+ const next='q'.repeat(64);
+ const stale=await holdsPublication(makePayout(next),
+   ()=>processLifecycle.runRoot({group:'http',name:'stale-payment-request'},async()=>{
+     const result=await read();
+     assert.equal(result,first);
+     return result;
+   }),'http');
+ assert.equal(stale,first);
+ await store.close();
+ assert.equal((await read()).verifiedPayouts[0].signature,next);
+ assert.equal(persisted.size,2);
+});
+
+test('payment rebuild joins a deferred evidence sibling after a fail-fast ledger refusal',{timeout:3000},async()=>{
+ const deferred=Promise.withResolvers();
+ let read=false;
+ const store=ownProcessStore({async read(){read=true;return {};}});
+ const history=createPaymentHistoryReader({cluster,store,rewardsStore:{async read(){throw Error('Ledger refused');}},
+   async readEvidence(){await deferred.promise;await store.read();return {};}});
+ const response=processLifecycle.runRoot({group:'http',name:'payment-history-request'},
+   ()=>history().catch(error=>error.message));
+ assert.equal(await response,'Ledger refused');
+ let drained=false;
+ const retirement=processLifecycle.drain('http').then(()=>{drained=true;});
+ try{
+   await new Promise(setImmediate);
+   assert.equal(drained,false);
+ }finally{deferred.resolve();}
+ await retirement;
+ assert.equal(read,true);
 });

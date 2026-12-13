@@ -6,6 +6,8 @@ import {SOLANA_GENESIS} from '../../solana-network.js';
 import {createV3LaunchConfig} from '../../server/v3-launch-config.mjs';
 import {createLaunchRegistrationRoutes} from '../../server/routes/launch-registration.mjs';
 import {mainnetLaunchFixture} from './mainnet-launch-fixture.mjs';
+import {processLifecycle} from '../../server/process-lifecycle.mjs';
+import {ownProcessStore} from '../../server/process-store-ownership.mjs';
 
 test('Mainnet launch reader verifies a finalized public snapshot without granting execution',async()=>{
   const f=mainnetLaunchFixture(),result=await f.reader()();
@@ -93,4 +95,38 @@ test('Mainnet capability integration never loads a signer or admits launches thr
   const devnet=await createV3LaunchConfig({solanaCluster:'devnet',env:{},store:f.store,
     v3AuthorityKeypair:()=>{signerCalls++;return null;}})();
   assert.equal(devnet.cluster,'devnet');assert.equal(devnet.preparation,undefined);assert.equal(signerCalls,1);
+});
+
+test('Mainnet readiness times out publicly and joins the later published policy read before store close',{timeout:3000},async()=>{
+  const f=mainnetLaunchFixture(),revision=Promise.withResolvers(),revisionStarted=Promise.withResolvers();
+  const policy=Promise.withResolvers(),policyStarted=Promise.withResolvers();
+  const readRevision=f.connection.getAccountInfoAndContext;
+  f.connection.getAccountInfoAndContext=async(...args)=>{
+    revisionStarted.resolve();
+    await revision.promise;
+    return readRevision(...args);
+  };
+  let reads=0,closed=false;
+  const store=ownProcessStore({
+    async read(){
+      if(++reads===2){policyStarted.resolve();await policy.promise;assert.equal(closed,false);}
+      return f.store.read();
+    },
+    async close(){closed=true;},
+  });
+  const read=f.reader({store,verificationTimeoutMs:10});
+  const response=processLifecycle.runRoot({group:'http',name:'mainnet-readiness-request'},()=>read());
+  await revisionStarted.promise;
+  assert.equal((await response).preparation.status,'unavailable');
+  const retirement=processLifecycle.drain('http').then(()=>store.close());
+  try{
+    await new Promise(setImmediate);
+    assert.equal(closed,false);
+    revision.resolve();
+    await policyStarted.promise;
+    assert.equal(closed,false);
+  }finally{revision.resolve();policy.resolve();}
+  await retirement;
+  assert.equal(closed,true);
+  assert.equal(reads,2);
 });

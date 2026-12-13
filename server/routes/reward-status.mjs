@@ -1,4 +1,5 @@
 import {expectedCreatorRewardAmount} from '../v3-reward-funding-records.mjs';
+import {trackProcessOperation} from '../process-lifecycle.mjs';
 import { Connection, PublicKey } from '@solana/web3.js';
 import { v3AutomaticRewardStatus,v3CommunityExecutionHistory } from '../v3-automatic-status.mjs';
 import { jackpotPreview } from '../jackpot-model.mjs';
@@ -160,7 +161,7 @@ export function createRewardStatusRoutes({
       && row.approvedHash === env.FUNDED_V3_PROGRAM_DATA_SHA256.toLowerCase()) : [];
   async function currentProgram() {
     if (programSnapshot && now()-programSnapshot.at<15_000) return programSnapshot.value;
-    if (!programRead) programRead = (async () => {
+    if (!programRead) programRead = trackProcessOperation('reward-status-program',async () => {
       let value;
       try { value = await readProgramReadiness?.(); }
       catch { /* Current program or RPC verification failed closed. */ }
@@ -182,7 +183,7 @@ export function createRewardStatusRoutes({
             : ['Current V3 program and RPC readiness are unavailable.'] };
       programSnapshot = {at:now(),value:result};
       return result;
-    })().finally(() => { programRead = null; });
+    }).finally(() => { programRead = null; });
     return programRead;
   }
   async function buybackDashboard(state, thresholdLamports) {
@@ -205,10 +206,10 @@ export function createRewardStatusRoutes({
               timer = setTimeout(() => {controller.abort();reject(new Error('Buyback verification timed out.'));}, 25_000);
               timer.unref?.();
             });
-            const raw=Promise.resolve().then(()=>readBuybackDashboard({ state,
+            const raw=trackProcessOperation('reward-status-buyback-dashboard',()=>Promise.resolve().then(()=>readBuybackDashboard({ state,
               programId:env.FUNDED_V3_FEE_ROUTER_PROGRAM_ID,thresholdLamports,readHistory,
               connection:connectionFactory(solanaRpcUrl,{commitment:'finalized',disableRetryOnRateLimit:true,
-                fetch:(target,options)=>fetch(target,{...options,signal:controller.signal})}) }));
+                fetch:(target,options)=>fetch(target,{...options,signal:controller.signal})}) })));
             rawBuybackReads.add(raw);void raw.then(()=>rawBuybackReads.delete(raw),()=>rawBuybackReads.delete(raw));
             const value = await Promise.race([raw, deadline]);
             value.checkedAt = new Date(now()).toISOString();
@@ -278,8 +279,8 @@ export function createRewardStatusRoutes({
       return json(res, 200, { recorded:true });
     }
     if (req.method === 'GET' && url.pathname === '/api/rewards/automatic') {
-      const rewardRead=typeof automaticRewardStore.readAutomationSnapshot==='function'
-        ? automaticRewardStore.readAutomationSnapshot() : automaticRewardStore.read();
+      const rewardRead=trackProcessOperation('reward-status-automation-snapshot',()=>typeof automaticRewardStore.readAutomationSnapshot==='function'
+        ? automaticRewardStore.readAutomationSnapshot() : automaticRewardStore.read());
       const [buybackState, rewards] = await Promise.all([store.read(), rewardRead]);
       const status = v3AutomaticRewardStatus(buybackState, rewards);
       const xPayments = recordedV3XPayments(buybackState, rewards,
@@ -321,8 +322,8 @@ export function createRewardStatusRoutes({
       return json(res, 200, status);
     }
     if (req.method === 'GET' && url.pathname === '/api/buyback/status') {
-      const rewardRead=typeof automaticRewardStore?.readWorkerHealth==='function'
-        ? automaticRewardStore.readWorkerHealth() : automaticRewardStore?.read?.() || {};
+      const rewardRead=trackProcessOperation('reward-status-worker-health',()=>typeof automaticRewardStore?.readWorkerHealth==='function'
+        ? automaticRewardStore.readWorkerHealth() : automaticRewardStore?.read?.() || {});
       const [state,rewards] = await Promise.all([store.read(),rewardRead]);
       const thresholdLamports = buybackTriggerLamports(solanaCluster, env);
       const workerWait=url.searchParams.get('wait')==='worker';
@@ -366,8 +367,8 @@ export function createRewardStatusRoutes({
         if (url.searchParams.has('mint')) mint = new PublicKey(url.searchParams.get('mint')).toBase58();
       } catch { return json(res, 400, { error:'A valid Solana wallet and mint are required.' }); }
       const experience = await experienceReads(`${wallet || '*'}:${mint || '*'}`,async()=>{
-        const rewardRead = typeof automaticRewardStore.readFinancialSnapshot === 'function'
-          ? automaticRewardStore.readFinancialSnapshot() : automaticRewardStore.read();
+        const rewardRead = trackProcessOperation('reward-status-financial-snapshot',()=>typeof automaticRewardStore.readFinancialSnapshot === 'function'
+          ? automaticRewardStore.readFinancialSnapshot() : automaticRewardStore.read());
         const [state,rewards] = await Promise.all([store.read(),rewardRead.catch(()=>null)]);
         return v3RewardExperience(state,rewards,solanaCluster,wallet,mint);
       });

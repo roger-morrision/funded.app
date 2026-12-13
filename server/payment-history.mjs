@@ -14,6 +14,7 @@ import { xScheduleClaims } from './v3-x-claim-batch.mjs';
 import { loadRowFunding,paymentReceiptLamports } from './v3-batch-funding.mjs';
 import {createPaymentProofCache} from './payment-proof-cache.mjs';
 import {v3PaymentAuthority} from './v3-payment-authority.mjs';
+import {trackProcessOperation} from './process-lifecycle.mjs';
 
 const ADDRESS = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 const SIGNATURE = /^[1-9A-HJ-NP-Za-km-z]{64,88}$/;
@@ -85,7 +86,11 @@ export function createPaymentHistoryReader({ readEvidence, rewardsStore, store, 
   const verifiedDirect = proofCache('direct');
   const rebuild = () => cache('recent', async () => {
     // V3 history verifies its own receipts; a legacy scan must not block it.
-    const [evidence, ledger, state] = await Promise.all([v3Only ? {} : readEvidence(), rewardsStore.read(), store?.read?.() ?? {}]);
+    const [evidence, ledger, state] = await Promise.all([
+      v3Only ? {} : trackProcessOperation('payment-history-evidence',readEvidence),
+      trackProcessOperation('payment-history-reward-ledger',()=>rewardsStore.read()),
+      trackProcessOperation('payment-history-core-state',()=>store?.read?.() ?? {}),
+    ]);
     const dailySelection = dailyPaymentCandidates(ledger,cluster);
     let daily = {rows:[],checked:dailySelection.checked,
       unavailable:dailySelection.unavailable + dailySelection.candidates.length};
@@ -153,7 +158,7 @@ export function createPaymentHistoryReader({ readEvidence, rewardsStore, store, 
         } catch { /* RPC verification below remains available. */ }
         const additions = [];
         for (let i = 0; i < older.length; i += 4) {
-          await Promise.all(older.slice(i, i + 4).map(async row => {
+          await Promise.all(older.slice(i, i + 4).map(row => trackProcessOperation('payment-history-legacy-payout',async () => {
             const key = receiptFingerprint('payouts', row);
             let proof = cachedReceiptProof(indexed.get(key), 'payouts', row);
             if (!proof) {
@@ -165,7 +170,7 @@ export function createPaymentHistoryReader({ readEvidence, rewardsStore, store, 
             }
             if (proof) olderProofs.push(proof);
             else unavailable += 1;
-          }));
+          })));
         }
         if (additions.length) {
           try { await store?.writeReceiptProofs?.(additions); }
@@ -316,7 +321,7 @@ export function createPaymentHistoryReader({ readEvidence, rewardsStore, store, 
 // rebuild replaces it; a failed rebuild keeps the previous result.
 export function serveLatest(load, { refreshAfterMs, now = Date.now } = {}) {
   let latest, builtAt = 0, pending = null;
-  const refresh = () => pending ||= Promise.resolve().then(load)
+  const refresh = () => pending ||= trackProcessOperation('payment-history-rebuild',()=>Promise.resolve().then(load))
     .then(result => { latest = result; builtAt = now(); return result; })
     .finally(() => { pending = null; });
   return () => {

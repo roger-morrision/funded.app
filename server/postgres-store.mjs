@@ -1,4 +1,5 @@
 import pg from 'pg';
+import {observePostgresDurability} from './process-store-ownership.mjs';
 import { pgPoolConfig } from './db-config.mjs';
 import { migrate, createLedgerRepository } from './postgres/ledger.mjs';
 import { createClaimsRepository } from './postgres/claims.mjs';
@@ -12,7 +13,7 @@ import { createBoostRepository } from './postgres/boosts.mjs';
 const { Pool } = pg;
 
 export function createPostgresStore(databaseUrl) {
-  const pool = new Pool(pgPoolConfig(databaseUrl));
+  const pool = observePostgresDurability(new Pool(pgPoolConfig(databaseUrl)));
   // An idle connection can fail independently of a request. Never log connection URLs.
   pool.on('error', () => console.error(JSON.stringify({ event: 'database_idle_connection_failure' })));
   let ready;

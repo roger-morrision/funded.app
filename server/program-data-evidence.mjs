@@ -1,6 +1,7 @@
 import {createHash} from 'node:crypto';
 import {Connection,PublicKey} from '@solana/web3.js';
 import {SOLANA_GENESIS,requireSolanaCluster,assertRpcNetwork} from '../solana-network.js';
+import {trackProcessOperation} from './process-lifecycle.mjs';
 
 const LOADER=new PublicKey('BPFLoaderUpgradeab1e11111111111111111111111');
 const PROGRAM_DATA_CACHE_MS=10*60_000;
@@ -15,14 +16,17 @@ export async function readProgramDataEvidence(connection,program,{
 }={}) {
   requireSolanaCluster(cluster);
   const controller=new AbortController();let timer;
+  const getPrimaryGenesis=()=>trackProcessOperation('program-evidence-primary-genesis',()=>connection.getGenesisHash());
   const read=async()=>{
     let reader=connection;
-    if(cluster==='mainnet-beta'&&!rpcUrl)await assertRpcNetwork(connection,cluster);
+    if(cluster==='mainnet-beta'&&!rpcUrl)await assertRpcNetwork({getGenesisHash:getPrimaryGenesis},cluster);
     if(rpcUrl) {
       const url=new URL(rpcUrl);
       if(url.protocol!=='https:'||url.username||url.password||url.hash)throw new Error('Invalid program evidence RPC configuration.');
       reader=connectionFactory(rpcUrl,controller.signal);
-      const [primary,alternate]=await Promise.all([connection.getGenesisHash(),reader.getGenesisHash()]);
+      const [primary,alternate]=await Promise.all([
+        getPrimaryGenesis(),trackProcessOperation('program-evidence-alternate-genesis',()=>reader.getGenesisHash()),
+      ]);
       if(primary!==SOLANA_GENESIS[cluster]||alternate!==primary)throw new Error('Program evidence RPC must match the selected network and transaction provider.');
     }
     const key=new PublicKey(program),account=await reader.getAccountInfo(key,'finalized');
@@ -51,7 +55,7 @@ export async function readProgramDataEvidence(connection,program,{
   };
   if(!rpcUrl)return read();
   try {
-    return await Promise.race([read(),new Promise((_,reject)=>{timer=setTimeout(()=>{
+    return await Promise.race([trackProcessOperation('program-evidence-optional-read',read),new Promise((_,reject)=>{timer=setTimeout(()=>{
       controller.abort();reject(Object.assign(new Error('Program evidence RPC verification timed out.'),{code:'PROGRAM_EVIDENCE_TIMEOUT'}));
     },timeoutMs);})]);
   } catch(error) {
@@ -61,10 +65,10 @@ export async function readProgramDataEvidence(connection,program,{
     const optionalRateLimited=/\b429 Too Many Requests\b|\brate limits exceeded\b/i.test(String(error.message||error));
     if((error.code!=='PROGRAM_EVIDENCE_TIMEOUT'&&!optionalRateLimited)||fallbackTimeoutMs<=0)throw error;
     let fallbackTimer;
-    try{return await Promise.race([(async()=>{
-      await assertRpcNetwork(connection,cluster);
+    try{return await Promise.race([trackProcessOperation('program-evidence-fallback-read',async()=>{
+      await assertRpcNetwork({getGenesisHash:getPrimaryGenesis},cluster);
       return readProgramDataEvidence(connection,program,{rpcUrl:'',cluster});
-    })(),new Promise((_,reject)=>{fallbackTimer=setTimeout(()=>reject(new Error('Program evidence fallback timed out.')),fallbackTimeoutMs);})]);}
+    }),new Promise((_,reject)=>{fallbackTimer=setTimeout(()=>reject(new Error('Program evidence fallback timed out.')),fallbackTimeoutMs);})]);}
     finally{clearTimeout(fallbackTimer);}
   } finally {clearTimeout(timer);controller.abort();}
 }

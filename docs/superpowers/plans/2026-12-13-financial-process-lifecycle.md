@@ -6,7 +6,15 @@
 **Architecture:** One process-owned lifecycle tracks roots and scoped children. Retained worker controllers stop scheduling; raw signer/send promises remain owned beneath response deadlines; FILE and PG close only after accepted continuations finish.
 **Tech stack:** Existing Node 24, promises/timers, HTTP/WebSocket, PostgreSQL and scoped async ownership; no new dependency.
 **Spec:** Verified audit of `98c064df57cfc16386042d4268059662a0083ab8` and the contract below.
-**Status:** Follow-on design only. The current batch implements price cooldown and offline signature fragments (`eefdb826`, `0dd75cb0`), not this lifecycle. No runtime certification is included.
+**Status:** Implementation authorized by the owner's request to fix retirement and deploy both networks. Baseline `b3123ea9` includes the completed price/signature fixes. No operational retirement or drain certification is inferred from authorization or source tests.
+
+## Concrete implementation interfaces
+
+`server/process-lifecycle.mjs` exports `createProcessLifecycle()`, singleton `processLifecycle`, and `trackProcessOperation(name, work)`. A lifecycle provides `runRoot({group,name,fatal=false},work)`, `runOperation(name,work)`, `sealRoots(groups)`, `drain(groups)`, `recordFailure({group,name})` and safe `stats()`. Groups: `http`, `worker`, `maintenance`, `claim`, `operation`, `feed`. Accepted work runs in an AsyncLocalStorage scope with `runChild(name,work)`. A child's group/owner is inherited; it remains tracked after its parent completes. Closed scopes refuse late child creation. Operation failures are joined but only explicitly fatal roots/durability failures latch; the existing HTTP rejected-handler latch remains independent.
+
+`server/worker-lifecycle.mjs` exports `createWorkerLifecycle({name,group='worker',lifecycle=processLifecycle})`. Methods: `run(work)` (returns a promise, resolves false without invoking work after stop), `timeout(work,ms)` and `interval(work,ms)` (retained native timer handles; callers retain existing unref behavior), one-way idempotent `stop()`, async `drain()`, boolean getter `stopped`. It does not introduce coalescing; existing per-worker busy/coalescing behavior remains. Unexpected worker-root rejection is fatal for that controller's drain. All raw work and finalizers must be returned/awaited or explicitly tracked, not hidden behind a timeout-facing promise.
+
+Root serializes Git and security-inventory edits. Worker implementer owns financial worker modules and bootstrap aggregator. Claim implementer owns job factories and the deepest timed-out signing/submission bodies. Root owns primitives, listener/index, store durability and ancillary writers. Legacy recovery is independently audited against the actual old source; no live signal, force, latch clearing or original deletion is authorized by an implementer task.
 
 ## Constraints and release boundary
 
@@ -75,40 +83,40 @@ Never close stores early to manufacture quiescence or promote pending originals 
 ### Phase 1 — Smallest first task: isolated ownership primitives
 
 Files: new lifecycle/controller modules; `tests/process-lifecycle.test.mjs`, `tests/worker-lifecycle.test.mjs`.
-- [ ] Write red tests for synchronous admission, permanent stop, child survival after parent timeout, completed-scope refusal and drain observing late children.
-- [ ] Implement only the primitives; run `node --test tests/process-lifecycle.test.mjs tests/worker-lifecycle.test.mjs` to green.
-- [ ] Review scope semantics before production wiring. This phase alone grants no drain certification.
+- [x] Write red tests for synchronous admission, permanent stop, child survival after parent timeout, completed-scope refusal and drain observing late children.
+- [x] Implement only the primitives; run `node --test tests/process-lifecycle.test.mjs tests/worker-lifecycle.test.mjs` to green.
+- [x] Review scope semantics before production wiring. This phase alone grants no drain certification.
 
 ### Phase 2 — Complete worker and ancillary coverage
 
 Files: worker/maintenance map rows; new `tests/api-financial-worker-lifecycle.test.mjs`, `tests/ancillary-writer-lifecycle.test.mjs`.
-- [ ] Test initial/interval/recursive/manual/heartbeat paths using deferred promises/fake clocks; include PG finalizers and stopped rescheduling.
-- [ ] Retain controllers privately and register raw work before first await; preserve schedules/modes/financial algorithms and the completed Daily diagnostic patch.
-- [ ] Test signer-bearing sentinel contexts cannot leak in role logs; API-only starts no financial schedulers and Mainnet gates remain unchanged.
+- [x] Test initial/interval/recursive/manual/heartbeat paths using deferred promises/fake clocks; include PG finalizers and stopped rescheduling.
+- [x] Retain controllers privately and register raw work before first await; preserve schedules/modes/financial algorithms and the completed Daily diagnostic patch.
+- [x] Test signer-bearing sentinel contexts cannot leak in role logs; API-only starts no financial schedulers and Mainnet gates remain unchanged.
 
 ### Phase 3 — Actors and real timeout-operation ownership
 
 Files: claim/routing/deadline/transport map rows; new `tests/claim-job-lifecycle.test.mjs`, `tests/claim-transport-lifecycle.test.mjs`.
-- [ ] Test 202 with continued execution, late admitted-handler registration, sealed actor refusal and existing wallet/signature/conflict/deadline semantics.
-- [ ] Gate actual `submitCreatorSettlement` raw send beyond response timeout: shutdown waits; late success/failure preserves one wire/signature and exactly one send.
-- [ ] Preserve no-send-after-late-blockhash/signing regressions; cover journaled automation initialization separately. Read-only proof cancellation must not race broadcasts.
+- [x] Test 202 with continued execution, late admitted-handler registration, sealed actor refusal and existing wallet/signature/conflict/deadline semantics.
+- [x] Gate actual `submitCreatorSettlement` raw send beyond response timeout: shutdown waits; late success/failure preserves one wire/signature and exactly one send.
+- [x] Preserve no-send-after-late-blockhash/signing regressions; cover journaled automation initialization separately. Read-only proof cancellation must not race broadcasts.
 
 ### Phase 4 — Stores, listener and complete shutdown wiring
 
 Files: FILE/PG/listener/proxy/feed map rows and `reward-shutdown.mjs`; new `tests/process-store-drain.test.mjs`, `tests/process-shutdown-order.test.mjs`.
-- [ ] Test reserved archive completion after root seal, unchanged 64-slot bound, unreserved-write refusal, failed durability and deferred PG COMMIT/finalizers.
-- [ ] Review durability failures settled before final drain: retain unconfirmed evidence without treating ordinary validation refusals as failed persistence or deleting visible originals.
-- [ ] Wire exact stage order; missing participant ownership must fail startup rather than select a silent no-op production drain.
-- [ ] Test proxy queued-forward admission, feed startup/reconcile joining, handled-500 success and genuine rejection/repeated-signal refusal.
+- [x] Test reserved archive completion after root seal, unchanged 64-slot bound, unreserved-write refusal, failed durability and deferred PG COMMIT/finalizers.
+- [x] Review durability failures settled before final drain: retain unconfirmed evidence without treating ordinary validation refusals as failed persistence or deleting visible originals.
+- [x] Wire exact stage order; missing participant ownership must fail startup rather than select a silent no-op production drain.
+- [x] Test proxy queued-forward admission, feed startup/reconcile joining, handled-500 success and genuine rejection/repeated-signal refusal.
 
 ### Phase 5 — Actual future-process Linux proof and coherent release gate
 
 Files: new `tests/readiness/financial-process-lifecycle.test.mjs`, existing entrypoint fixture/shutdown tests, exact required cases in `config/security-tests.json`.
-- [ ] Real offline Linux child: accept a 202 claim, worker/heartbeat/PG work and timed-out raw single send; SIGTERM seals admission without early drain/exit.
-- [ ] Release fixture work; assert original-only accounting, FILE durability, PG closure, socket cleanup and exit 0 in order, including a PG-only worker.
-- [ ] Genuine rejection, failed durability and unresolved transport never emit success; repeated signals cannot force completion. Fixture cleanup grants no operational retirement authority.
-- [ ] Run affected/full required suites, source/size checks and exact-source CI; obtain independent complete-coverage review. Windows termination is not Linux signal proof.
-- [ ] Integrate only the coherent follow-on. No production activation or old-process retirement follows automatically.
+- [x] Real offline Linux child: accept a 202 claim, worker/heartbeat/PG work and timed-out raw single send; SIGTERM seals admission without early drain/exit.
+- [x] Release fixture work; assert original-only accounting, FILE durability, PG closure, socket cleanup and exit 0 in order, including a PG-only worker.
+- [x] Genuine rejection, failed durability and unresolved transport never emit success; repeated signals cannot force completion. Fixture cleanup grants no operational retirement authority.
+- [ ] Run final full required suite and exact-source CI. Scoped review, source/size checks and native Linux process cases are complete; release evidence remains required. Windows termination is not Linux signal proof.
+- [ ] Integrate the coherent follow-on after final verification. Production activation and old-process retirement use the separately reviewed deployment controls.
 
 ## Explicit unknowns and old-process dependency
 

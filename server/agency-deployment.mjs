@@ -4,12 +4,16 @@ import {readProgramDataEvidence} from './automatic-reward-chain.mjs';
 import {verifyFeeRouterAccount} from '../fee-router.js';
 import {agencyReleaseVerified} from './agency-release.mjs';
 import {assertRpcNetwork,requireSolanaCluster} from '../solana-network.js';
+import {trackProcessOperation} from './process-lifecycle.mjs';
 
 export async function readAgencyDeployment({connection,programId,approvedHash,authority,cluster='devnet',
   readProgram=readProgramDataEvidence,verifyRouter=verifyFeeRouterAccount,verifyRelease=agencyReleaseVerified}){
   await assertRpcNetwork(connection,cluster);
-  const [evidence,router,account]=await Promise.all([readProgram(connection,programId,cluster==='devnet'?{}:{cluster,rpcUrl:''}),
-    verifyRouter({connection,programId,commitment:'finalized'}),connection.getAccountInfo(deriveAgencyConfigV3(programId).address,'finalized')]);
+  const [evidence,router,account]=await Promise.all([
+    trackProcessOperation('agency-program',()=>readProgram(connection,programId,cluster==='devnet'?{}:{cluster,rpcUrl:''})),
+    trackProcessOperation('agency-router',()=>verifyRouter({connection,programId,commitment:'finalized'})),
+    trackProcessOperation('agency-config-account',()=>connection.getAccountInfo(deriveAgencyConfigV3(programId).address,'finalized')),
+  ]);
   const releaseOk=verifyRelease(evidence,programId,approvedHash,{cluster});
   const authorityOk=Boolean(router.authority&&authority&&router.authority.equals(new PublicKey(authority)));
   if(!releaseOk||!router.verified||!authorityOk)

@@ -1,5 +1,6 @@
 import {Connection,PublicKey} from '@solana/web3.js';
 import {readWalletTradeHistory} from './wallet-trades.mjs';
+import {trackProcessOperation} from './process-lifecycle.mjs';
 
 export function communityTradeMetrics({history,mint,heldRaw,priceSol,priceAt,now=Date.now()}) {
   const result={purchasedSol:null,pnlSol:null,windowHours:24,coverage:history?.coverage||'unavailable',
@@ -46,7 +47,7 @@ export function createCommunityTradeReader({rpcUrl,cluster,readMarketCaps,readHi
     for (const [wallet,mints] of wallets) {
       const cached=cache.get(wallet);
       if (pending.has(wallet)||pending.size>=2||cached&&now()-cached.at<60_000) continue;
-      const task=(async()=>{
+      const task=trackProcessOperation('community-wallet-trade-metrics',()=> (async()=>{
         const connection=makeConnection(AbortSignal.timeout(20_000));
         const history=await readHistory({connection,wallet});
         const markets=await readMarketCaps([...mints],{maxAgeMs:15_000,waitMs:1200});
@@ -63,7 +64,7 @@ export function createCommunityTradeReader({rpcUrl,cluster,readMarketCaps,readHi
       })().catch(()=>({})).then(values=>{
         if(cache.size>=250)cache.delete(cache.keys().next().value);
         cache.set(wallet,{at:now(),values});
-      }).finally(()=>pending.delete(wallet));
+      }).finally(()=>pending.delete(wallet)));
       pending.set(wallet,task);
     }
     let timer;

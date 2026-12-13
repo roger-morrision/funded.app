@@ -1,5 +1,6 @@
 import {isDeepStrictEqual} from 'node:util';
 import {createClaimJobs} from './v3-claim-jobs.mjs';
+import {processLifecycle} from './process-lifecycle.mjs';
 
 const ACTOR=Symbol('bounded-wallet-claim');
 const deferred=()=>{let resolve;const promise=new Promise(r=>{resolve=r;});return{promise,resolve};};
@@ -22,6 +23,10 @@ export function createWalletClaimJobs({respond,waitMs=25000,maxJobs=32,maxComple
     actor.resume?.();
    }
   }else{
+   if(processLifecycle.isSealed('claim')){
+    // The shared job cache can still deliver an unconsumed terminal result.
+    return run({key,res,respond:json,progress,authorizeDelivery});
+   }
    if(actors.size>=maxJobs)return json(res,503,{error:'Claim verification capacity is busy. Retry shortly.',retryable:true});
    actor={input,deadlineAt,started:false,unsignedStart:!input?.walletSignedTransaction,progress:deferred()};actors.set(key,actor);
   }

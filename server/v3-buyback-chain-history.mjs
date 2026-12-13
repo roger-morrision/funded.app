@@ -8,6 +8,7 @@ import {isDeletedDevnetMint} from './deleted-devnet-mints.mjs';
 import {PUMP_PROGRAM_ID,CURVE_BUY} from './v3-buyback-curve.mjs';
 import {priceConfigAddress} from './buyback-price-signer.mjs';
 import {configuredDevnetProgram} from '../configured-devnet-program.js';
+import {trackProcessOperation} from './process-lifecycle.mjs';
 
 const receiptDiscriminator = createHash('sha256').update('account:MintBuybackV3').digest().subarray(0, 8);
 const policyDiscriminator = Buffer.from('25d0c7eca736c38f', 'hex');
@@ -51,8 +52,8 @@ export async function latestUnindexedV3Burn({ connection, programId,
     if (indexedReceipts.has(pubkey.toBase58())) continue;
     const policyAddress = deriveMintPolicyV3(program, mint).address;
     const [policyAccount, signatures] = await Promise.all([
-      connection.getAccountInfo(policyAddress, 'finalized'),
-      connection.getSignaturesForAddress(pubkey, { limit:3 }, 'finalized'),
+      trackProcessOperation('buyback-history-policy',()=>connection.getAccountInfo(policyAddress, 'finalized')),
+      trackProcessOperation('buyback-history-signatures',()=>connection.getSignaturesForAddress(pubkey, { limit:3 }, 'finalized')),
     ]);
     signal?.throwIfAborted();
     const policy = Buffer.from(policyAccount?.data || []);

@@ -6,11 +6,12 @@ import {buildInitializeMintAutomationV3,verifyMintAutomationV3} from '../mint-au
 import {allocationAuditHash} from './allocation-audit-hash.mjs';
 import {signTransaction} from './transaction-signing.mjs';
 import {submitCreatorSettlement,creatorSettlementRetryState} from './creator-settlement-transaction.mjs';
+import {trackProcessOperation} from './process-lifecycle.mjs';
 const bucket='v3MintAutomationInitializations';
 export async function boundedClaimWork(work,timeoutMs){
  let timer;const error=Object.assign(Error('Claim preparation timed out. Retry shortly.'),{code:'V3_CLAIM_DEADLINE'});
  if(!Number.isFinite(timeoutMs)||timeoutMs<=0)throw error;
- try{return await Promise.race([Promise.resolve().then(work),new Promise((_,reject)=>{timer=setTimeout(()=>reject(error),Math.max(1,timeoutMs));})]);}
+ try{return await Promise.race([trackProcessOperation('claim-preparation',()=>Promise.resolve().then(work)),new Promise((_,reject)=>{timer=setTimeout(()=>reject(error),Math.max(1,timeoutMs));})]);}
  finally{clearTimeout(timer);}
 }
 // Account initialization has its own durable signature. It can never be

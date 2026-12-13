@@ -1,4 +1,5 @@
 import { PublicKey } from '@solana/web3.js';
+import {trackProcessOperation} from '../process-lifecycle.mjs';
 
 // Public wallet holdings (any address): SOL balance and SPL / Token-2022 balances,
 // with symbol, logo and USD price from indexed market data. Read-only; cached 60 s.
@@ -6,7 +7,8 @@ const TOKEN_PROGRAM = 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA';
 const TOKEN_2022_PROGRAM = 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb';
 const WSOL = 'So11111111111111111111111111111111111111112';
 
-export function createWalletHoldingsRoute({ connection, free, tokenCache = null, respond }) {
+export function createWalletHoldingsRoute({ connection, free, tokenCache = null, respond,
+  runBackground = work => { void trackProcessOperation('wallet-holdings-names',work).catch(()=>{}); } }) {
   const cache = new Map(), names = new Map();
   let filling = null;
   function fillNames(mints) {
@@ -26,8 +28,9 @@ export function createWalletHoldingsRoute({ connection, free, tokenCache = null,
   async function load(owner) {
     const key = new PublicKey(owner), rpc = connection();
     const [lamports, ...programs] = await Promise.all([
-      rpc.getBalance(key, 'confirmed'),
-      ...[TOKEN_PROGRAM, TOKEN_2022_PROGRAM].map(programId => rpc.getParsedTokenAccountsByOwner(key, { programId: new PublicKey(programId) }, 'confirmed')),
+      trackProcessOperation('wallet-holdings-balance',()=>rpc.getBalance(key,'confirmed')),
+      ...[TOKEN_PROGRAM,TOKEN_2022_PROGRAM].map(programId=>trackProcessOperation('wallet-holdings-token-accounts',()=>
+        rpc.getParsedTokenAccountsByOwner(key,{programId:new PublicKey(programId)},'confirmed'))),
     ]);
     const byMint = new Map();
     for (const program of programs) for (const row of program.value || []) {
@@ -56,7 +59,7 @@ export function createWalletHoldingsRoute({ connection, free, tokenCache = null,
         if (info?.symbol) names.set(lookups[index], info);
       }
     }));
-    void fillNames(missing.filter(mint => !names.has(mint)));
+    runBackground(()=>fillNames(missing.filter(mint => !names.has(mint))));
     const named = names;
     const accounts = mints.map(mint => {
       const row = byMint.get(mint), market = dex.get(mint) || {}, info = named.get(mint) || {}, price = Number(market.priceUsd ?? jup.get(mint)?.priceUsd);

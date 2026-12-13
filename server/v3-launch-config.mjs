@@ -10,6 +10,7 @@ import {MARKETING_AGENCY_POLICY} from '../config/marketing-agency.js';
 import {readAgencyBuybackReadiness} from './agency-buyback-readiness.mjs';
 import {createMainnetLaunchReadiness} from './mainnet-launch-readiness.mjs';
 import {configuredDevnetProgram} from '../configured-devnet-program.js';
+import {trackProcessOperation} from './process-lifecycle.mjs';
 
 // This exact Devnet ProgramData was verified against the tested protected V3
 // binary and exercised with finalized disposable-wallet payouts. An operator
@@ -91,14 +92,15 @@ export function createV3LaunchConfig({ solanaCluster, solanaRpcUrl, automaticRew
           const controller=new AbortController();let timer;
           try{
             const connection=connectionFactory(solanaRpcUrl,{signal:controller.signal});
-            const programRead=programEvidence(connection,programId),routerRead=verifyRouter({connection,programId,commitment:'finalized'});
+            const programRead=trackProcessOperation('devnet-launch-program',()=>programEvidence(connection,programId));
+            const routerRead=trackProcessOperation('devnet-launch-router',()=>verifyRouter({connection,programId,commitment:'finalized'}));
             const checks=Promise.all([
-              connection.getGenesisHash(),programRead,routerRead,
-              connection.getAddressLookupTable(new PublicKey(lookupAddresses[0]),{commitment:'finalized'}),
-              connection.getAddressLookupTable(new PublicKey(lookupAddresses[1]),{commitment:'finalized'}),
-              agencyEnabled?readAgency({connection,programId,approvedHash,authority:authority.publicKey,
-                readProgram:()=>programRead,verifyRouter:()=>routerRead}):null,
-              agencyEnabled?readBuybackReadiness({connection,programId,env}):null,
+              trackProcessOperation('devnet-launch-genesis',()=>connection.getGenesisHash()),programRead,routerRead,
+              ...lookupAddresses.map(address=>trackProcessOperation('devnet-launch-lookup',
+                ()=>connection.getAddressLookupTable(new PublicKey(address),{commitment:'finalized'}))),
+              agencyEnabled?trackProcessOperation('devnet-launch-agency',()=>readAgency({connection,programId,approvedHash,authority:authority.publicKey,
+                readProgram:()=>programRead,verifyRouter:()=>routerRead})):null,
+              agencyEnabled?trackProcessOperation('devnet-launch-buyback-readiness',()=>readBuybackReadiness({connection,programId,env})):null,
             ]);
             // Slow RPC must close readiness rather than leaving capability
             // requests pending. Failed or incomplete proofs are never cached.

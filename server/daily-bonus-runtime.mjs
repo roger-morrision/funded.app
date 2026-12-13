@@ -1,3 +1,4 @@
+import {createWorkerLifecycle} from './worker-lifecycle.mjs';
 import { Connection } from '@solana/web3.js';
 import { readFileSync } from 'node:fs';
 import { DAILY_BONUS_POLICY } from '../config/daily-bonus.js';
@@ -11,7 +12,7 @@ import { createDailyBonusUsdEvidenceIndex } from './daily-bonus-usd-index.mjs';
 
 export function createDailyBonusRuntime({ store, rewardStore, solanaCluster, solanaRpcUrl,
   v3AuthorityKeypair, env = process.env, logger = console,
-  serviceFactory = createDailyBonusService, now = () => Math.floor(Date.now() / 1000) }) {
+  serviceFactory = createDailyBonusService, scheduleTimeout = setTimeout, cancelTimeout = clearTimeout, now = () => Math.floor(Date.now() / 1000) }) {
   let service, schedule, unavailable = 'Daily bonus requires a configured reviewed program and authority for the selected network.';
   try {
     schedule = bonusSchedule({ cluster:solanaCluster,env });
@@ -36,7 +37,8 @@ export function createDailyBonusRuntime({ store, rewardStore, solanaCluster, sol
         scoringBasis:pairedEnabled?'common-usd-v2':'lamports-v1',readUsdEvidence });
     }
   } catch { service = null; }
-  let running = false;
+  const worker = createWorkerLifecycle({name:'daily-bonuses',scheduleTimeout,cancelTimeout});
+  let running = false, started = false;
   const failureStatus=error=>historicalPriceFailure(error)||{reason:String(error.message||error).slice(0,180)};
   // Five-minute QA windows older than two hours keep their snapshot but drop
   // the settlement index used to build it; the ledger file stays small.
@@ -131,7 +133,9 @@ export function createDailyBonusRuntime({ store, rewardStore, solanaCluster, sol
       }
       return false;
     },
-    tick,
+    tick:() => worker.run(tick),
+    stop:worker.stop,
+    drain:worker.drain,
     async operate(action, input, actor) {
       if (!service) throw new Error(unavailable);
       if (action === 'snapshot') return service.capture(input.day);
@@ -140,14 +144,20 @@ export function createDailyBonusRuntime({ store, rewardStore, solanaCluster, sol
       throw new Error('Unknown daily bonus operation.');
     },
     start() {
-      if (!service || env.FUNDED_DAILY_BONUS_ENABLED !== 'true') return false;
+      if (!service || worker.stopped || env.FUNDED_DAILY_BONUS_ENABLED !== 'true') return false;
+      if (started) return true;
+      started = true;
       const run = async () => {
         let progressing = false;
         try { progressing = await tick(); }
-        catch (error) { logger.error(JSON.stringify({ event:'daily_bonus_storage_failed', reason:String(error.message || error).slice(0,180) })); }
-        setTimeout(run, progressing ? 10_000 : schedule.periodSeconds === 300 ? 30_000 : 5 * 60_000).unref();
+        catch (error) {
+          logger.error(JSON.stringify({ event:'daily_bonus_storage_failed', ...failureStatus(error) }));
+          throw error;
+        } finally {
+          worker.timeout(run, progressing ? 10_000 : schedule.periodSeconds === 300 ? 30_000 : 5 * 60_000)?.unref();
+        }
       };
-      setTimeout(run, 15_000).unref();
+      worker.timeout(run, 15_000).unref();
       return true;
     },
   };

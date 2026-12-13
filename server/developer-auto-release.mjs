@@ -1,3 +1,4 @@
+import {createWorkerLifecycle} from './worker-lifecycle.mjs';
 import {PublicKey,TransactionMessage,VersionedTransaction} from '@solana/web3.js';
 import {unpackAccount,TOKEN_2022_PROGRAM_ID} from '@solana/spl-token';
 import {SharedRpcConnection} from './rpc-connection.mjs';
@@ -8,11 +9,12 @@ import {executeDeveloperRelease} from './developer-release-journal.mjs';
 
 export function createDeveloperAutoRelease({store,solanaCluster,solanaRpcUrl,v3AuthorityKeypair,env=process.env,logger=console,
   connection=new SharedRpcConnection(solanaRpcUrl,'finalized'),configReader=developerLockConfig,execute=executeDeveloperRelease,
-  scheduleTimeout=setTimeout,now=Date.now}) {
+  scheduleTimeout=setTimeout,cancelTimeout=clearTimeout,now=Date.now}) {
   const enabled=solanaCluster==='devnet'&&env.FUNDED_DEVELOPER_AUTO_RELEASE_ENABLED==='true'&&env.FUNDED_API_ONLY!=='true';
-  let running=false,stopped=false,timer,cursor=0;
-  async function tick(){
-    if(!enabled||running||stopped)return;running=true;
+  const worker=createWorkerLifecycle({name:'developer-auto-release',scheduleTimeout,cancelTimeout});
+  let running=false,started=false,cursor=0;
+  async function tick(scope){
+    if(!enabled||running||worker.stopped)return;running=true;
     let examined=0,released=0,pending=0;const failures=[];
     try{
       if(await connection.getGenesisHash()!=='EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG')throw Error('Automatic developer release requires Devnet.');
@@ -22,14 +24,18 @@ export function createDeveloperAutoRelease({store,solanaCluster,solanaRpcUrl,v3A
         &&/^[1-9]\d*$/.test(l.developerTokenLock.amount||'')&&l.creatorWallet);
       const candidates=launches.filter(l=>state.developerTokenReleases?.[`${l.developerTokenLock.programId||DEVELOPER_TOKEN_LOCK_PROGRAM_ID}:${l.mint}`]?.status!=='finalized');
       const configs=new Map();
-      for(let i=0;i<Math.min(candidates.length,4)&&!stopped;i++){
+      for(let i=0;i<Math.min(candidates.length,4)&&!worker.stopped;i++){
         const launch=candidates[(cursor+i)%candidates.length];examined++;
         try{
           const mint=launch.mint,creator=launch.creatorWallet,programId=launch.developerTokenLock.programId||DEVELOPER_TOKEN_LOCK_PROGRAM_ID;
           let config=configs.get(programId);if(!config){config=await configReader({connection,env,programId,cluster:solanaCluster});configs.set(programId,config);}
           if(!config.ready||config.programId!==programId)throw Error('Escrow deployment verification unavailable.');
           const addresses=developerLockAddresses({mint,creator,programId});
-          const [account,vault,slot]=await Promise.all([connection.getAccountInfo(addresses.lock,'finalized'),connection.getAccountInfo(addresses.vault,'finalized'),connection.getSlot('finalized')]);
+          const [account,vault,slot]=await Promise.all([
+            scope.runChild('developer-lock-account',()=>connection.getAccountInfo(addresses.lock,'finalized')),
+            scope.runChild('developer-vault-account',()=>connection.getAccountInfo(addresses.vault,'finalized')),
+            scope.runChild('developer-release-slot',()=>connection.getSlot('finalized')),
+          ]);
           const lock=decodeDeveloperTokenLock(account,{mint,creator,programId});
           if(lock.amount!==launch.developerTokenLock.amount)throw Error('Saved developer allocation differs.');
           const saved=state.developerTokenReleases?.[`${programId}:${mint}`];
@@ -60,6 +66,13 @@ export function createDeveloperAutoRelease({store,solanaCluster,solanaRpcUrl,v3A
     return {examined,released,pending,failures};
   }
   const safeReason=error=>String(error?.message||error).replace(/https?:\/\/[^\s"']+/g,'[redacted-url]').slice(0,160);
-  function schedule(){timer=scheduleTimeout(async()=>{try{await tick();}catch(error){logger.error(safeReason(error));}if(!stopped)schedule();},30000);timer.unref?.();}
-  return {enabled,tick,start(){if(enabled&&!timer)schedule();},stop(){stopped=true;clearTimeout(timer);}};
+  function schedule(){
+    worker.timeout(async scope=>{
+      try{await tick(scope);}
+      catch(error){logger.error(safeReason(error));throw error;}
+      finally{schedule();}
+    },30_000)?.unref?.();
+  }
+  return {enabled,tick:()=>worker.run(tick),stop:worker.stop,drain:worker.drain,
+    start(){if(enabled&&!started&&!worker.stopped){started=true;schedule();}}};
 }

@@ -1,5 +1,7 @@
 import { createHash } from 'node:crypto';
 import pg from 'pg';
+import {ownProcessStore} from './process-store-ownership.mjs';
+import {createWorkerLifecycle} from './worker-lifecycle.mjs';
 import { pgPoolConfig } from './db-config.mjs';
 import { PRODUCT_EVENTS } from '../product-events.js';
 import { analyticsReceiptTotals } from './analytics-summary.mjs';
@@ -24,9 +26,10 @@ export function createProductMetricsStore(databaseUrl, injectedPool) {
     await pool.query("DELETE FROM product_journey_events WHERE day < (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date - 29");
     lastPrune = Date.now();
   }
-  const retentionTimer = pool ? setInterval(() => { void prune().catch(() => { console.error('Journey retention maintenance failed.'); }); }, 3600000) : null;
+  const maintenance=createWorkerLifecycle({name:'product-metrics-retention',group:'maintenance'});
+  const retentionTimer = pool ? maintenance.interval(async()=>{try{await prune();}catch{console.error('Journey retention maintenance failed.');}},3600000) : null;
   retentionTimer?.unref();
-  return {
+  const owned=ownProcessStore({
     enabled:Boolean(pool),
     async trades(cluster) { return productTradeReport(pool,cluster); },
     async record(row) {
@@ -43,8 +46,12 @@ export function createProductMetricsStore(databaseUrl, injectedPool) {
       return {scope:'opted-in-browser-session-days', evidence:'browser-reported-not-onchain-proof', retentionDays:30,
         uniquePeople:null, crossDayRetention:null, dailySessions:sessions.rows, dailyEvents:result.rows};
     },
-    async close() { clearInterval(retentionTimer); await pool?.end(); },
-  };
+    async close() { maintenance.stop();await maintenance.drain();await pool?.end(); },
+  });
+  const drain=owned.drain;
+  Object.defineProperty(owned,'stop',{value:maintenance.stop});
+  Object.defineProperty(owned,'drain',{value:async()=>{await Promise.all([drain(),maintenance.drain()]);}});
+  return owned;
 }
 
 export function confirmedProductTotals(state, evidence, cluster) {

@@ -7,6 +7,7 @@ import { buildMintRouterV3SettlementInstruction, verifyMintClaimV3Account,
   verifyMintPolicyV3Account } from '../mint-router-v3.js';
 import { loadV3SettlementPosition } from './v3-settlement-position.mjs';
 import { claimAllocationWithinCarry } from '../allocation-remainder.js';
+import {trackProcessOperation} from './process-lifecycle.mjs';
 import { buildQaSettlementRecoveryInstruction, QA_RECOVERY_DISCRIMINATOR,
   qaSettlementRecoveryForClaim } from './devnet-qa-settlement-recovery.mjs';
 
@@ -76,8 +77,8 @@ export async function loadFinalizedV3Settlement({ connection, signature, program
       || !Number.isSafeInteger(before[routerIndex]) || !Number.isSafeInteger(after[routerIndex])
       || !claimAllocationWithinCarry(BigInt(before[routerIndex]) - BigInt(after[routerIndex]), expectedLamports, 8)) return null;
     const [claim, policy] = await Promise.all([
-      verifyClaim({ connection, programId, mint, claimId, expectedLamports }),
-      verifyPolicy({ connection, programId, mint, creator, initialAuthority:authority, split }),
+      trackProcessOperation('finalized-settlement-claim',()=>verifyClaim({ connection, programId, mint, claimId, expectedLamports })),
+      trackProcessOperation('finalized-settlement-policy',()=>verifyPolicy({ connection, programId, mint, creator, initialAuthority:authority, split })),
     ]);
     // The router moves exactly what the claim records per category; carried remainders stay behind.
     if (!claim.verified || BigInt(before[routerIndex]) - BigInt(after[routerIndex])

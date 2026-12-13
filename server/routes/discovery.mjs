@@ -6,6 +6,7 @@ import { verifyPumpLaunch as verifyLaunch } from '../launch-verification.mjs';
 import { createExploreAccountSnapshot } from '../explore-account-snapshot.mjs';
 import { createVolumeChangeTracker } from '../volume-change.mjs';
 import {isTokenMint} from '../token-mint.mjs';
+import {createWorkerLifecycle} from '../worker-lifecycle.mjs';
 
 // Dispatch after shared authorization and rate checks; preserve caller route order.
 // Jupiter reports the 24h holder change as a percentage of its own holder count;
@@ -23,6 +24,8 @@ export function createDiscoveryRoutes({
   readAccountSnapshot = null,
 }) {
   let devnetVerificationActive = 0;
+  const maintenance=createWorkerLifecycle({name:'discovery-market',group:'maintenance'});
+  const background=work=>{void maintenance.run(work).catch(()=>{});};
   let snapshotConnection = null;
   const readSnapshot = readAccountSnapshot || createExploreAccountSnapshot({ getConnection: () => snapshotConnection ||= new Connection(solanaRpcUrl, 'confirmed') });
   const json = (...args) => { respond(...args); return true; };
@@ -52,7 +55,7 @@ export function createDiscoveryRoutes({
         if (price != null && d?.imageUri) tokenMarketCache.set(mint, { expiresAt: now + 60_000, row: { mint, priceUsd: price, logoUri: d.imageUri, name: d.name || null, symbol: d.symbol || null } });
         else if (price != null || d) tokenMarketCache.set(mint, { expiresAt: now + 60_000, partial: true, row: { mint, priceUsd: price, logoUri: d?.imageUri || null, name: d?.name || null, symbol: d?.symbol || null } });
       }
-      void tokenCache?.upsert([...dex.values()]);
+      if(tokenCache)background(()=>tokenCache.upsert([...dex.values()]));
       missing = missing.filter(mint => !tokenMarketCache.get(mint) || tokenMarketCache.get(mint).partial);
     }
     if (missing.length) {
@@ -101,7 +104,7 @@ export function createDiscoveryRoutes({
     const due = mints.filter(mint => Date.now() - (holdersCheckedAt.get(mint) || 0) > 30 * 60_000);
     if (!due.length || holdersRefresh) return holdersRefresh;
     const positive = value => Number.isSafeInteger(value) && value > 0 ? value : null;
-    holdersRefresh = (async () => {
+    holdersRefresh = maintenance.run(async () => {
       for (const mint of due) {
         holdersCheckedAt.set(mint, Date.now());
         const jup = await freeMarketData?.jupToken?.(mint).catch(() => null);
@@ -117,7 +120,7 @@ export function createDiscoveryRoutes({
         if (Array.isArray(orders?.orders)) registryDexPaid.set(mint, orders.orders.some(order => order?.type === 'tokenProfile' && order?.status === 'approved'));
       }
       registryCache = null;
-    })().finally(() => { holdersRefresh = null; });
+    }).finally(() => { holdersRefresh = null; });
     return holdersRefresh;
   }
   // All-time-high market cap: the highest daily candle of the coin's main pool
@@ -127,7 +130,7 @@ export function createDiscoveryRoutes({
   function refreshRegistryAth(rows) {
     const due = rows.filter(row => row.pairAddress && Date.now() - (athCheckedAt.get(row.mint) || 0) > 6 * 3_600_000);
     if (!due.length || athRefresh || typeof freeMarketData?.geckoOhlcv !== 'function') return athRefresh;
-    athRefresh = (async () => {
+    athRefresh = maintenance.run(async () => {
       for (const row of due) {
         athCheckedAt.set(row.mint, Date.now());
         const candles = await freeMarketData.geckoOhlcv(row.pairAddress, '1d', 1000).catch(() => null);
@@ -136,7 +139,7 @@ export function createDiscoveryRoutes({
         if (Number.isFinite(high) && high > 0 && Number.isFinite(supply) && supply > 0) registryAth.set(row.mint, high * supply);
       }
       registryCache = null;
-    })().finally(() => { athRefresh = null; });
+    }).finally(() => { athRefresh = null; });
     return athRefresh;
   }
   async function buildRegistry(pageOptions) {
@@ -184,9 +187,9 @@ export function createDiscoveryRoutes({
     });
     await Promise.all(items.map(async item => {
       item.volumeChange24hPercent = await volumeChange.change(item.mint, item.volume24hUsd).catch(() => null);
-      void volumeChange.record(item.mint, item.volume24hUsd).catch(() => {});
+      background(()=>volumeChange.record(item.mint,item.volume24hUsd).catch(()=>{}));
     }));
-    if (fresh.length) void tokenCache?.upsert(fresh);
+    if (fresh.length && tokenCache)background(()=>tokenCache.upsert(fresh));
     const result = { items, total: registry?.total ?? items.length, paged: Boolean(registry), mints: registry?.mints };
     registryCache = { at: Date.now(), key: pageKey, result };
     return result;
@@ -196,7 +199,7 @@ export function createDiscoveryRoutes({
     if (!registryFlights.has(key)) registryFlights.set(key, buildRegistry(options).finally(() => registryFlights.delete(key)));
     return registryFlights.get(key);
   }
-  return async function handleDiscoveryRoutes(req, res, url) {
+  async function handleDiscoveryRoutes(req, res, url) {
     if (req.method === 'GET' && url.pathname === '/api/tokens/market') {
       if (solanaCluster === 'devnet') return json(res, 200, { cluster: solanaCluster, items: [] });
       const mints = [...new Set(String(url.searchParams.get('mints') || '').split(',').map(value => value.trim()).filter(value => /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(value)))].slice(0, 50);
@@ -250,7 +253,9 @@ export function createDiscoveryRoutes({
           readSnapshot(page.map(item => item.mint)).catch(() => null),
           readRecentActivity(page.map(item => item.mint)),
         ]);
-        try { warmMarketActivity(page.map(item => item.mint).filter(mint => !activity[mint])); } catch {}
+        if(!maintenance.stopped){
+          try { warmMarketActivity(page.map(item => item.mint).filter(mint => !activity[mint])); } catch {}
+        }
         return json(res, 200, { provider: 'funded.app-devnet-registry', chain: 'solana', cluster: 'devnet', fetchedAt: new Date().toISOString(), items: page, total:uniqueItems.length, ...(accountSnapshot ? { accountSnapshot } : {}), ...(Object.keys(activity).length ? { marketActivity: activity } : {}) });
       }
       const registry = await mainnetRegistry({ limit, offset, sort });
@@ -259,11 +264,14 @@ export function createDiscoveryRoutes({
       const sorted = registry.paged ? registry.mints.map(mint => items.find(item => item.mint === mint)).filter(Boolean)
         : [...items].sort((x, y) => (Number(y[key]) || 0) - (Number(x[key]) || 0));
       const visible = registry.paged ? sorted : sorted.slice(offset, offset + limit);
-      void refreshRegistryHolders(visible.map(item => item.mint));
-      void refreshRegistryAth(visible);
+      void refreshRegistryHolders(visible.map(item => item.mint))?.catch(()=>{});
+      void refreshRegistryAth(visible)?.catch(()=>{});
       return json(res, 200, { provider: 'richpad-registry', chain: 'solana', cluster: solanaCluster, fetchedAt: new Date().toISOString(),
         items: visible, total: registry.total, directoryComplete: offset + limit >= registry.total });
     }
     return false;
-  };
+  }
+  return Object.defineProperties(handleDiscoveryRoutes,{
+    stop:{value:maintenance.stop},drain:{value:maintenance.drain},
+  });
 }

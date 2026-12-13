@@ -120,12 +120,12 @@ function assertVerifiedQuotePool(state, poolKey, mintKey, quoteMint) {
     throw new Error('A verified paired-token PumpSwap pool is unavailable.');
 }
 
-export async function fetchVerifiedPoolSnapshot({ connection, mint, poolAddress }) {
+export async function fetchVerifiedPoolSnapshot({ connection, mint, poolAddress, trackRead = (_name, read) => read() }) {
   const mintKey = requireMint(mint), poolKey = requireMint(poolAddress);
   const [state, slot, mintAccount] = await Promise.all([
-    new OnlinePumpAmmSdk(connection).swapSolanaState(poolKey, SystemProgram.programId),
-    connection.getSlot('confirmed'),
-    connection.getParsedAccountInfo(mintKey, 'confirmed'),
+    trackRead('pump-pool-state', () => new OnlinePumpAmmSdk(connection).swapSolanaState(poolKey, SystemProgram.programId)),
+    trackRead('pump-pool-slot', () => connection.getSlot('confirmed')),
+    trackRead('pump-pool-mint', () => connection.getParsedAccountInfo(mintKey, 'confirmed')),
   ]);
   assertVerifiedSolPool(state, poolKey, mintKey);
   const tokenDecimals = Number(mintAccount.value?.data?.parsed?.info?.decimals);

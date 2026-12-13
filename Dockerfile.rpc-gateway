@@ -1,5 +1,6 @@
 # syntax=docker/dockerfile:1
-FROM node:24-bookworm-slim
+ARG NODE_IMAGE=node:24-bookworm-slim
+FROM ${NODE_IMAGE}
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY vendor ./vendor
@@ -8,8 +9,8 @@ RUN --mount=type=secret,id=proxy_ca \
     npm ci --omit=dev --strict-ssl=true --no-audit --no-fund
 COPY solana-network.js ./
 COPY server/rpc-gateway.mjs server/rpc-gateway-server.mjs server/redis-rpc-cache.mjs server/rpc-gateway-pacing.mjs server/rpc-failover.mjs server/rpc-rotation.mjs server/network-write-policy.mjs ./server/
-COPY scripts/run-rpc-gateway.mjs ./scripts/
-COPY server/rpc-submission-policy.mjs server/rpc-json.mjs ./server/
+COPY scripts/run-rpc-gateway.mjs scripts/check-rpc-gateway-image.mjs ./scripts/
+COPY server/rpc-submission-policy.mjs server/rpc-json.mjs server/rpc-write-outcome.mjs ./server/
 COPY server/rpc-start-queue.mjs server/latency-metrics.mjs ./server/
 COPY config/mainnet-deployment-plan.json config/mainnet-program-release.json ./config/
 ARG FUNDED_SOURCE_REVISION

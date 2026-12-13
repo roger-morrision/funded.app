@@ -4,6 +4,7 @@ import { PublicKey } from '@solana/web3.js';
 import { verifyCommunityProof } from '../community-merkle.js';
 import { readProgramDataEvidence } from './automatic-reward-chain.mjs';
 import { communityAddresses } from './community-claim-chain.mjs';
+import { trackProcessOperation } from './process-lifecycle.mjs';
 
 const dropDiscriminator = createHash('sha256').update('account:CommunityDrop').digest().subarray(0, 8);
 const paymentDiscriminator = createHash('sha256').update('account:CommunityPayment').digest().subarray(0, 8);
@@ -42,9 +43,13 @@ export async function indexCommunityClaims({ connection, ledger, programId, auth
   if ( !/^[a-f0-9]{64}$/i.test(String(expectedProgramDataSha256 || '')))
     throw new Error('A pinned community program is required for claim indexing.');
   const program = new PublicKey(programId), issuer = new PublicKey(authority), eligible = new PublicKey(eligibilityMint);
-  await assertRpcNetwork(connection,cluster);
+  await assertRpcNetwork({
+    getGenesisHash:() => trackProcessOperation('community-index-network',() => connection.getGenesisHash()),
+  },cluster);
   const [genesis, evidence, ledgerState] = await Promise.all([
-    connection.getGenesisHash(), programEvidence(connection, program,{cluster}), ledger.read(),
+    trackProcessOperation('community-index-genesis',() => connection.getGenesisHash()),
+    trackProcessOperation('community-index-program',() => programEvidence(connection,program,{cluster})),
+    trackProcessOperation('community-index-ledger',() => ledger.read()),
   ]);
   if (genesis !== SOLANA_GENESIS[cluster] || !evidence.account?.executable
     || evidence.sha256 !== expectedProgramDataSha256.toLowerCase())

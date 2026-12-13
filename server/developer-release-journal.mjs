@@ -3,6 +3,7 @@ import bs58 from 'bs58';
 import {VersionedTransaction} from '@solana/web3.js';
 import {allocationAuditHash} from './allocation-audit-hash.mjs';
 import { signTransaction } from './transaction-signing.mjs';
+import { trackProcessOperation } from './process-lifecycle.mjs';
 
 const BUCKET='developerTokenReleases';
 const clone=value=>structuredClone(value);
@@ -51,7 +52,11 @@ export async function executeDeveloperRelease({store,connection,authority,intent
       ||!tx.message.staticAccountKeys[0].equals(authority.publicKey)||tx.serialize().length>1232
       ||!Number.isSafeInteger(built.lastValidBlockHeight)||!Number.isSafeInteger(built.rentLamports)
       ||built.rentLamports<0||built.rentLamports>MAX_RENT)throw Error('Unbounded developer release transaction.');
-    const [fee,balance,valid]=await Promise.all([connection.getFeeForMessage(tx.message,'confirmed'),connection.getBalance(authority.publicKey,'finalized'),connection.isBlockhashValid(tx.message.recentBlockhash,'finalized')]);
+    const [fee,balance,valid]=await Promise.all([
+      trackProcessOperation('developer-release-fee',()=>connection.getFeeForMessage(tx.message,'confirmed')),
+      trackProcessOperation('developer-release-balance',()=>connection.getBalance(authority.publicKey,'finalized')),
+      trackProcessOperation('developer-release-blockhash',()=>connection.isBlockhashValid(tx.message.recentBlockhash,'finalized')),
+    ]);
     if(!valid.value||!Number.isSafeInteger(fee.value)||fee.value<0||fee.value>MAX_FEE
       ||!Number.isSafeInteger(balance)||balance-fee.value-built.rentLamports<=RESERVE)throw Error('Developer release payer budget unavailable.');
     await signTransaction(tx,[authority]);

@@ -20,6 +20,7 @@ import {createLiveBonusReader,createLiveUsdBonusReader} from './daily-bonus-live
 import { plannedRewardPayoutAt } from '../protocol-guard.js';
 import {THREE_LEVEL_REFERRAL_SCORING,assertReferralScoring} from './daily-bonus-referrals.mjs';
 import {dailyBonusPolicy} from './daily-bonus-policy.mjs';
+import {trackProcessOperation} from './process-lifecycle.mjs';
 
 export function createDailyBonusService({ store, rewardStore, connection, programId, authority,
   expectedProgramDataSha256, cluster, payoutEnabled = false, readEvidence, readUsdEvidence,
@@ -46,11 +47,11 @@ export function createDailyBonusService({ store, rewardStore, connection, progra
     if (scoringBasis==='common-usd-v2') poolCache={at,day:currentBonusStart(at,schedule),
       value:{status:'awaiting-finalized-common-usd',categoryLamports:null,liveRankings:null}};
     else if (!sameDay || at - poolCache.at >= 30) {
-      poolRead ||= (async () => {
+      poolRead ||= trackProcessOperation('daily-bonus-pool-refresh', async () => {
         let value, timer; const controller = new AbortController();
         try {
           value = await Promise.race([
-            (async () => readPool({ state:await store.read(), connection, programId, cluster, now:at, schedule, signal:controller.signal,proofCache:poolProofCache,referralScoring }))(),
+            trackProcessOperation('daily-bonus-pool-read', async () => readPool({ state:await store.read(), connection, programId, cluster, now:at, schedule, signal:controller.signal,proofCache:poolProofCache,referralScoring })),
             new Promise(resolve => { timer = setTimeout(() => {
               controller.abort(); resolve({ status:'unavailable', categoryLamports:null });
             }, poolTimeoutMs); timer.unref(); }),
@@ -59,7 +60,7 @@ export function createDailyBonusService({ store, rewardStore, connection, progra
         catch { value = { status:'unavailable', categoryLamports:null }; }
         finally { clearTimeout(timer); }
         poolCache = { at, day:currentBonusStart(at,schedule), value };
-      })().finally(() => { poolRead = null; });
+      }).finally(() => { poolRead = null; });
       // Same bonus day: answer with the last read and refresh it in the background,
       // so a slow pool RPC (up to poolTimeoutMs) never holds the Home page.
       if (!sameDay) await poolRead;

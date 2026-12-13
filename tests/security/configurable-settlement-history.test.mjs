@@ -8,6 +8,7 @@ import bs58 from 'bs58';
 import {createFinalizedReadCache} from '../../server/finalized-read-cache.mjs';
 import {withFundingProofDeadline} from '../../server/v3-funding-proof-deadline.mjs';
 import {SOLANA_GENESIS} from '../../solana-network.js';
+import {processLifecycle} from '../../server/process-lifecycle.mjs';
 const key=()=>Keypair.generate().publicKey,code=name=>createHash('sha256').update('global:'+name).digest().subarray(0,8);
 function fixture(name){
  const programId=key(),mint=key(),authority=key(),creator=key(),split={operationsPercent:40,referralLevelPercents:[3,1.25,.75],communityPercent:20,buybackPercent:25,agencyPercent:10};
@@ -58,6 +59,23 @@ test('Devnet cumulative history uses bounded parallel finalized reads without sk
  assert.equal(proof.settledBeforeLamports,'0');assert.equal(proof.settledAfterLamports,'10000000');assert.equal(proof.policySettledLamports,'20000000');
  assert.equal(h.reads.length,211);assert.equal(new Set(h.reads).size,211);assert.equal(h.metrics.peak,4);
  await loadV3SettlementPosition({...h.f,connection});assert.equal(h.reads.length,211,'A pass still shares its exact finalized reads');
+});
+
+test('Devnet settlement history owns unfinished reads after a finalized window rejects',async()=>{
+ const h=longHistory(),pending=Promise.withResolvers(),reads=[];
+ h.connection.getTransaction=signature=>{
+  reads.push(signature);
+  if(reads.length===1)return Promise.reject(Error('RPC unavailable'));
+  return pending.promise;
+ };
+ await assert.rejects(processLifecycle.runRoot({group:'http',name:'settlement-history-test'},
+  ()=>loadV3SettlementPosition({...h.f,connection:h.connection})),/RPC unavailable/);
+ assert.equal(reads.length,4);
+ let drained=false;
+ const drain=processLifecycle.drain('http').then(()=>{drained=true;});
+ await new Promise(resolve=>setImmediate(resolve));
+ try{assert.equal(drained,false);}
+ finally{pending.resolve(null);await drain;}
 });
 
 test('Mainnet cumulative history keeps transaction reads serial',async()=>{

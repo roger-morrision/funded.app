@@ -1,3 +1,5 @@
+import {trackProcessOperation} from './process-lifecycle.mjs';
+
 // Guard existing read connections. Providers may keep an already-started call
 // alive, but cancellation rejects its result and prevents every follow-on call.
 // This scope cannot sign, simulate or send transactions.
@@ -12,7 +14,11 @@ export function abortableBonusReads(connection,signal){
       let rejectAbort;
       const aborted=new Promise((_,reject)=>{rejectAbort=()=>reject(signal.reason);signal.addEventListener('abort',rejectAbort,{once:true});});
       try{
-        const result=await Promise.race([Promise.resolve().then(()=>{signal.throwIfAborted();return value.apply(target,args);}),aborted]);
+        const raw=trackProcessOperation('daily-bonus-rpc-read',()=>Promise.resolve().then(()=>{
+          signal.throwIfAborted();
+          return value.apply(target,args);
+        }));
+        const result=await Promise.race([raw,aborted]);
         signal.throwIfAborted();return result;
       }finally{signal.removeEventListener('abort',rejectAbort);}
     };

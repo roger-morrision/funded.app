@@ -3,6 +3,7 @@ import { xLookupHttpError } from '../x-user-lookup.mjs';
 import {v3SourceAllocation} from '../v3-residual-source.mjs';
 import { createReadCache } from '../read-cache.mjs';
 import {expectedCreatorRewardAmount} from '../v3-reward-funding-records.mjs';
+import {trackProcessOperation} from '../process-lifecycle.mjs';
 
 // Called after the shared request policy, rate limit, and authorization checks.
 // Return true only after sending a response; false lets the router continue.
@@ -104,7 +105,8 @@ export function createXIdentityRoutes({
       if (!v3LaunchConfig) reasons.push('V3 launch readiness is unavailable.');
       else {
         try {
-          const launch = await publicReadinessCache('v3-launch', v3LaunchConfig);
+          const launch = await publicReadinessCache('v3-launch',
+            ()=>trackProcessOperation('x-public-launch-readiness',v3LaunchConfig));
           if (!launch.ready) reasons.push(...(launch.reasons || ['V3 launch readiness is unavailable.']));
         } catch { reasons.push('V3 launch readiness is unavailable.'); }
       }
