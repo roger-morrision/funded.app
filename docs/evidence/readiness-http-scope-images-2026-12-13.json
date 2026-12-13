@@ -1,0 +1,375 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-12-13T11:51:34.156567+00:00",
+  "phase": "both-http-scope-images-built-and-verified-not-activated",
+  "allIssuesFixed": false,
+  "collectorSha256": "3c9880bb88446ad4aa44cdb7e4a2e489dfaece01df42d56bc27e00537546c3d5",
+  "baselinePublicProofSha256": "79c4313c6ee209b02ffcde8e013b12941f9ee678e6ef23ec721083634aa922d6",
+  "buildHelperSha256": "35e46682fc7d90439005f39c1bd43fb7dc28a72d88e1658d18a38bbb62f39418",
+  "imageVerifierSha256": "332a499a71fdb7675072b6fd62b9ba9b42df3b062932646077a86a4ac1b593ab",
+  "sourceExporterSha256": "bcc18beeb2c808e7727984047f23159f6802a8ad596e0e19d1a58571c66e4608",
+  "candidates": [
+    {
+      "profile": "mainnet",
+      "sourceRevision": "17fb9d2cd11022baf86fbbc350621a8af74b68b9",
+      "parent": "6eb28e99665ef0bba076c36fcc3d3bc3d25b5ab4",
+      "image": "sha256:264307e2395c0c45b02f33dc8dfab5b9c30918ec19c60ef31773f9d341f6f248",
+      "checkedAt": "2026-12-13T11:43:49.368251+00:00",
+      "nodeBase": "node@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8",
+      "nodeVersion": "24.24.0",
+      "sourceCounts": {
+        "fullGitBlobCount": 3008,
+        "actualIncludedGitBlobCount": 2908,
+        "dockerignoreExcludedGitBlobCount": 100,
+        "includedPathsDigest": "91f63ce574eea43885c96161e4f16d8a446f7594e2eaa7172cf9e28f35a80105",
+        "excludedPathsDigest": "daf4bc8573742c60ca5787b01631da77265904e8c44f6ad61af44c8509da5a58",
+        "actualIncludedSourceBytesRehashed": true,
+        "reusedExactPublicSourceBlobs": 2905,
+        "deltaBlobCount": 3,
+        "crLfNormalizedPathCount": 0,
+        "normalizedPathsDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "offlineImageTests": {
+        "tests": 23,
+        "passed": 23,
+        "failed": 0,
+        "skipped": 0,
+        "todo": 0,
+        "cancelled": 0
+      },
+      "requiredHandlerAndActualApiSignalCasesPassed": true,
+      "publicBuildSettings": {
+        "schemaVersion": 1,
+        "cluster": "mainnet-beta",
+        "exploreCluster": "mainnet-beta",
+        "mainnetEnabled": true,
+        "mainnetReadOnly": false,
+        "readOnlyPreview": false,
+        "devWalletEnabled": false,
+        "publicIdentity": {
+          "routerProgram": "",
+          "fundedMint": "Bv1a7cEj5aRnJQhMw4kRQqAFesMSd5LwcDnUzq52BMmr",
+          "fundedPool": "",
+          "tradeFeeRecipient": "M1HfA8vPXwGGn8uv5p9BZSYjsh4jhxhoMfDx2sGsj4M",
+          "tradeFeeBps": "100",
+          "apiBase": "/"
+        },
+        "sourceDigest": "4fcd77246ce7425b542bb7bbefe531a11169390f350716ab3aacd0e6ab009191"
+      },
+      "buildSettingsSha256": "574d14b01d8c7276a229fd5eacd303f4897b5cd8c2fd7642bab482f10115f067",
+      "indexSha256": "e615ecc55dd54b3800c1dc6ea5d842741fb2cb88cc682a4aabbeea99f4a2b051",
+      "browserAssetsIdentical": true,
+      "browserComparedFileCount": 236,
+      "browserMetadataExclusions": [
+        "build-settings.json",
+        "release.json"
+      ],
+      "runtimeComparison": {
+        "roleCount": 16,
+        "rawBindingsIdentical": false,
+        "fullNormalizedBindingsIdentical": true,
+        "normalizationFields": [
+          "Mounts(array-order)",
+          "HostConfig.Mounts(array-order)"
+        ],
+        "normalizedBindingsDigest": "1a2a1757302890d2178535e74e1858876db88f950db1c5d3cd4045c0b4305512",
+        "privateBeforeFileSha256": "29e4a2461361eb6928a36c09b822868cc10dc3e447509df929223eeafd253b18",
+        "privateAfterFileSha256": "535546fad4f4456619770e025f0911fbf5171d0d77862867c061cc24ddd0736c"
+      },
+      "ci": {
+        "run": {
+          "id": 49103265500,
+          "url": "https://github.com/roger-morrision/funded.app/actions/runs/49103265500",
+          "event": "push",
+          "status": "completed",
+          "conclusion": "success",
+          "runNumber": 899
+        },
+        "security": {
+          "success": true,
+          "counts": {
+            "tests": 1550,
+            "passed": 1550,
+            "failed": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          "required": 1486,
+          "requiredPassed": 1486
+        },
+        "nativeLinux": {
+          "priceKeyCustody": {
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0
+          },
+          "rootOwnedRuntimeIdentity": {
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0
+          },
+          "readinessSuite": {
+            "passed": 83,
+            "failed": 0,
+            "skipped": 0
+          },
+          "actualApiSignalShutdownPassed": true
+        },
+        "exactArtifactHeadSha": "17fb9d2cd11022baf86fbbc350621a8af74b68b9"
+      },
+      "proofFiles": {
+        "manifest": {
+          "path": "mainnet-git-blobs.json",
+          "sha256": "11d20b869327666198a3bdeea68e6a6d7db6b55aaa9a38945e5f43675d0b3c4c"
+        },
+        "ci": {
+          "path": "mainnet-ci-proof.public.json",
+          "sha256": "aa0471fae6c4cdeeff388cc01fe410ca497f1055c54b3da4a34a4b12c2591ce2"
+        },
+        "publicSettings": {
+          "path": "mainnet-public-build-settings.json",
+          "sha256": "5e0aeaabbbc029cd1a1816ab5e8a2c6a27ff448c0a72ec1df77641651401ec9c"
+        },
+        "build": {
+          "path": "mainnet-17fb9d2cd11022baf86fbbc350621a8af74b68b9/build-proof.public.json",
+          "sha256": "30ba1b5db2af7c2b64676076111c7376551de9d851b8c3303ca5df86aa84c6e1"
+        },
+        "source": {
+          "path": "mainnet-17fb9d2cd11022baf86fbbc350621a8af74b68b9/source-proof.public.json",
+          "sha256": "af0b0182a14ff95e56701908acf2614ae4e6210d10bc087caa15c2c3b89398ab"
+        },
+        "image": {
+          "path": "mainnet-17fb9d2cd11022baf86fbbc350621a8af74b68b9/image-verification.public.json",
+          "sha256": "f02a2c2ba6b43098b104657e31f2402dd16896d33246102335cc9e07842c75fc"
+        },
+        "tap": {
+          "path": "mainnet-17fb9d2cd11022baf86fbbc350621a8af74b68b9/image-tests.log",
+          "sha256": "0be5f8230c3dc5dd15a376dbcb2c7814cc6b722dfebec6b993790adacecdd3b8"
+        },
+        "browser": {
+          "path": "mainnet-17fb9d2cd11022baf86fbbc350621a8af74b68b9/browser-assets-comparison.public.json",
+          "sha256": "9010d70f59e11ce724fa82a2e3161255b1402aec56d85b144a3f6bd2aa326ba5"
+        },
+        "runtimeAnalysis": {
+          "path": "mainnet-17fb9d2cd11022baf86fbbc350621a8af74b68b9/runtime-order-analysis.public.json",
+          "sha256": "2790acd75e14dffd83c8e26113cd07c2e437317dda216e4098bf22ce54b65c30"
+        },
+        "runtimeBefore": {
+          "path": "mainnet-17fb9d2cd11022baf86fbbc350621a8af74b68b9/runtime.before.private.json",
+          "sha256": "29e4a2461361eb6928a36c09b822868cc10dc3e447509df929223eeafd253b18"
+        },
+        "runtimeAfter": {
+          "path": "mainnet-17fb9d2cd11022baf86fbbc350621a8af74b68b9/runtime.after.private.json",
+          "sha256": "535546fad4f4456619770e025f0911fbf5171d0d77862867c061cc24ddd0736c"
+        },
+        "baselineSettings": {
+          "path": "mainnet-17fb9d2cd11022baf86fbbc350621a8af74b68b9/baseline-build-settings.public.json",
+          "sha256": "51d46c762bcf5b4df0fb51fb04f67432711ca71899ccc408425c718eda013bb6"
+        },
+        "sourceExport": {
+          "path": "mainnet-17fb9d2cd11022baf86fbbc350621a8af74b68b9/source-export.public.log",
+          "sha256": "0a98c3e1871d838f4b566253eb607cf8e5819291990f946a5ed7acdd7e65199c"
+        },
+        "imageId": {
+          "path": "mainnet-17fb9d2cd11022baf86fbbc350621a8af74b68b9/image.id",
+          "sha256": "c2976a42d31d4cd08dc9ad16ca21a4bf128381e7cd7f3690ace5c523aa3fc8e2"
+        }
+      },
+      "imageVerified": true,
+      "financialCredentialsMounted": false,
+      "financialTransactions": 0,
+      "signalsSent": 0,
+      "serviceActivationPerformed": false,
+      "oldDevnetPrimaryRetirementCertified": false
+    },
+    {
+      "profile": "devnet",
+      "sourceRevision": "78e4734d53e29eb901418868a8ddfdbdc089bf31",
+      "parent": "28fcd78e40478914e0a2c0df0666c4f79677939b",
+      "image": "sha256:023686cbf010ebd3694acbbd5ef833d573fa933b6321f1b54d90fe7993b9eb71",
+      "checkedAt": "2026-12-13T11:46:04.257423+00:00",
+      "nodeBase": "node@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8",
+      "nodeVersion": "24.24.0",
+      "sourceCounts": {
+        "fullGitBlobCount": 3029,
+        "actualIncludedGitBlobCount": 2929,
+        "dockerignoreExcludedGitBlobCount": 100,
+        "includedPathsDigest": "9d886a24ef348ac843084913e37bf72ae5f83dc950d3b02638ba684b24cbea94",
+        "excludedPathsDigest": "daf4bc8573742c60ca5787b01631da77265904e8c44f6ad61af44c8509da5a58",
+        "actualIncludedSourceBytesRehashed": true,
+        "reusedExactPublicSourceBlobs": 2922,
+        "deltaBlobCount": 7,
+        "crLfNormalizedPathCount": 0,
+        "normalizedPathsDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "offlineImageTests": {
+        "tests": 23,
+        "passed": 23,
+        "failed": 0,
+        "skipped": 0,
+        "todo": 0,
+        "cancelled": 0
+      },
+      "requiredHandlerAndActualApiSignalCasesPassed": true,
+      "publicBuildSettings": {
+        "schemaVersion": 1,
+        "cluster": "devnet",
+        "exploreCluster": "devnet",
+        "mainnetEnabled": false,
+        "mainnetReadOnly": false,
+        "readOnlyPreview": false,
+        "devWalletEnabled": false,
+        "publicIdentity": {
+          "routerProgram": "9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf",
+          "fundedMint": "C5JFX2W3YtLDmiZeUTcYjfLqXPWmW2GZZC5fbxv7ut64",
+          "fundedPool": "EKKUWqwbZKeq4hdth8kdYuHZBtvxDCu3kZahHATbba32",
+          "tradeFeeRecipient": "CmhmRtKYExJC76R5nsPV9ovPYacoEQFEL7VhaKRZmLy2",
+          "tradeFeeBps": "100",
+          "apiBase": "/"
+        },
+        "sourceDigest": "a716c4233dfd2320851f225e0d1b33d7c055c0d03638227e6a9909574ad34ec1"
+      },
+      "buildSettingsSha256": "90b6b6aed708aada6e7805106931e2ae8f13d4a6ff210d36edb8be57a048caee",
+      "indexSha256": "b0d1e9faeaa91ca87dd1e550c0ac2296062e4f10426af342c6e98a376b605782",
+      "browserAssetsIdentical": true,
+      "browserComparedFileCount": 234,
+      "browserMetadataExclusions": [
+        "build-settings.json",
+        "release.json"
+      ],
+      "runtimeComparison": {
+        "roleCount": 16,
+        "rawBindingsIdentical": false,
+        "fullNormalizedBindingsIdentical": true,
+        "normalizationFields": [
+          "Mounts(array-order)",
+          "HostConfig.Mounts(array-order)"
+        ],
+        "normalizedBindingsDigest": "1a2a1757302890d2178535e74e1858876db88f950db1c5d3cd4045c0b4305512",
+        "privateBeforeFileSha256": "701b60ea80f48b6e68a2e6fadda2f0ff6c5aec15b02f56ef42aa536a51b4cd77",
+        "privateAfterFileSha256": "ece87bc91488962d4ab1adbee4ee3d1a7e4766b14249c7e13e76d7066c5381d5"
+      },
+      "ci": {
+        "run": {
+          "id": 49103265113,
+          "url": "https://github.com/roger-morrision/funded.app/actions/runs/49103265113",
+          "event": "push",
+          "status": "completed",
+          "conclusion": "success",
+          "runNumber": 898
+        },
+        "security": {
+          "success": true,
+          "counts": {
+            "tests": 1652,
+            "passed": 1652,
+            "failed": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          "required": 1563,
+          "requiredPassed": 1563
+        },
+        "nativeLinux": {
+          "priceKeyCustody": {
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0
+          },
+          "rootOwnedRuntimeIdentity": {
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0
+          },
+          "readinessSuite": {
+            "passed": 83,
+            "failed": 0,
+            "skipped": 0
+          },
+          "actualApiSignalShutdownPassed": true
+        },
+        "exactArtifactHeadSha": "78e4734d53e29eb901418868a8ddfdbdc089bf31"
+      },
+      "proofFiles": {
+        "manifest": {
+          "path": "devnet-git-blobs.json",
+          "sha256": "31162b172fe517d91fa99f015380fb44af5b57e72f6eda3fc9ee9d5153fba1e7"
+        },
+        "ci": {
+          "path": "devnet-ci-proof.public.json",
+          "sha256": "06b85aacf8e3d1ea5beeeb3f20afbf31b6e9667104af508dbb8859a9c199e9b5"
+        },
+        "publicSettings": {
+          "path": "devnet-public-build-settings.json",
+          "sha256": "05e2dff4b4854416c4c2932e351481de21df9a3d0fca1e643a2b56265d4ed7b2"
+        },
+        "build": {
+          "path": "devnet-78e4734d53e29eb901418868a8ddfdbdc089bf31/build-proof.public.json",
+          "sha256": "0ff62a906d2efba9c61230994df4623b96c09d31f698a82123164bef417b5737"
+        },
+        "source": {
+          "path": "devnet-78e4734d53e29eb901418868a8ddfdbdc089bf31/source-proof.public.json",
+          "sha256": "d71f35958e71782e41686d8239f5276a4e1c0aa5adc57216532cc2441683e11c"
+        },
+        "image": {
+          "path": "devnet-78e4734d53e29eb901418868a8ddfdbdc089bf31/image-verification.public.json",
+          "sha256": "c467b6455725af73b35489b60e00f8a2c60db948a2ec2a32301c1aae37fbe1e5"
+        },
+        "tap": {
+          "path": "devnet-78e4734d53e29eb901418868a8ddfdbdc089bf31/image-tests.log",
+          "sha256": "f566f8d1de9ca39d28ccbb7628fc5972d27e8af24603e845cbe0eb70efb33e6e"
+        },
+        "browser": {
+          "path": "devnet-78e4734d53e29eb901418868a8ddfdbdc089bf31/browser-assets-comparison.public.json",
+          "sha256": "abb8c524bda108ae3a8c39652b80a00fef67bcd525dc44ec2dae177710b0831b"
+        },
+        "runtimeAnalysis": {
+          "path": "devnet-78e4734d53e29eb901418868a8ddfdbdc089bf31/runtime-order-analysis.public.json",
+          "sha256": "2db860199cc7532c7e0b3b142ea6f59016866a6bde29afc2783d20913d472161"
+        },
+        "runtimeBefore": {
+          "path": "devnet-78e4734d53e29eb901418868a8ddfdbdc089bf31/runtime.before.private.json",
+          "sha256": "701b60ea80f48b6e68a2e6fadda2f0ff6c5aec15b02f56ef42aa536a51b4cd77"
+        },
+        "runtimeAfter": {
+          "path": "devnet-78e4734d53e29eb901418868a8ddfdbdc089bf31/runtime.after.private.json",
+          "sha256": "ece87bc91488962d4ab1adbee4ee3d1a7e4766b14249c7e13e76d7066c5381d5"
+        },
+        "baselineSettings": {
+          "path": "devnet-78e4734d53e29eb901418868a8ddfdbdc089bf31/baseline-build-settings.public.json",
+          "sha256": "216d25b8dc991c07510699e342aa9a294418e3026d70fab1cfb681ead7bcb9ab"
+        },
+        "sourceExport": {
+          "path": "devnet-78e4734d53e29eb901418868a8ddfdbdc089bf31/source-export.public.log",
+          "sha256": "39539758c9084393f23be22f7a28956e94ead12339b9ef978152b1cacbb8cb2c"
+        },
+        "imageId": {
+          "path": "devnet-78e4734d53e29eb901418868a8ddfdbdc089bf31/image.id",
+          "sha256": "329dbfb1c2bdf676f6a5786e7c78a72806505efb813d4fd14a0343192103b4bd"
+        }
+      },
+      "imageVerified": true,
+      "financialCredentialsMounted": false,
+      "financialTransactions": 0,
+      "signalsSent": 0,
+      "serviceActivationPerformed": false,
+      "oldDevnetPrimaryRetirementCertified": false
+    }
+  ],
+  "bothImagesVerified": true,
+  "full16RuntimeBindingsPreservedAcrossBothBuildWindows": true,
+  "serviceActivationPerformed": false,
+  "candidatesDeployedInCapturedRuntime": false,
+  "oldDevnetPrimaryDrainConfirmed": false,
+  "oldDevnetPrimaryRetirementPerformed": false,
+  "financialTransactions": 0,
+  "signalsSent": 0,
+  "priorFailedPartialArtifactsPreserved": true,
+  "limitations": [
+    "File-only aggregation replays completed build evidence; it executes no Docker, HTTP, application, or financial operations.",
+    "Image/browser verification is bound to the pinned reviewed verifier proof. Assembled source bytes and full private runtime comparisons are independently replayed from files.",
+    "Not-deployed claims cover captured build windows. A separately reviewed fresh public/runtime collector supplies later availability observations.",
+    "The old primary remains unconfirmed and the API bridge remains temporary; no financial quiescence, old accepted-send drain, process retirement or production admission is certified.",
+    "Raw environment/configuration values, SQL/FILE business rows, keys and complete normalization path lists are not published."
+  ]
+}
