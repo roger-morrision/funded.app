@@ -1,0 +1,606 @@
+{
+  "schemaVersion": 1,
+  "observedAt": "2026-12-13T11:30:18Z",
+  "repository": "roger-morrision/funded.app",
+  "workflow": ".github/workflows/ci.yml",
+  "scope": "Exact HTTP URL-scope fix candidates; no live activation or financial admission",
+  "fixSourceCommit": "2b5286efa27c810223801a6a8d8abb638fb4e4e3",
+  "scopeVerification": {
+    "changedFiles": [
+      "config/security-tests.json",
+      "server/index.mjs",
+      "tests/http-handler-error-shutdown.test.mjs"
+    ],
+    "runtimeDelta": {
+      "file": "server/index.mjs",
+      "addedLines": 1,
+      "deletedLines": 1
+    },
+    "financialWorkerAndShutdownModulesUnchanged": true,
+    "baselineSecurityEntriesPreserved": true,
+    "newRequiredCaseCount": 3,
+    "indexAndRegressionBytesMatchReviewedFix": true
+  },
+  "localVerification": {
+    "perProfile": {
+      "baselineShutdown": {
+        "passed": 2,
+        "failed": 0
+      },
+      "regressionBeforeFix": {
+        "passed": 1,
+        "failed": 2
+      },
+      "focusedAfterFix": {
+        "passed": 5,
+        "failed": 0
+      }
+    },
+    "devnet": {
+      "syntaxFiles": 1979,
+      "sizeCheckedFiles": 2282
+    },
+    "mainnet": {
+      "syntaxFiles": 1967,
+      "sizeCheckedFiles": 2270
+    },
+    "manifest": "tmp/http-scope-release-prep-20261213/manifest.json"
+  },
+  "candidates": [
+    {
+      "profile": "devnet",
+      "sourceRevision": "78e4734d53e29eb901418868a8ddfdbdc089bf31",
+      "baseline": "28fcd78e40478914e0a2c0df0666c4f79677939b",
+      "branch": "codex/devnet-http-scope-fix-20261213",
+      "ciAlias": "enhance/readiness-devnet-http-scope-fix-20261213",
+      "run": {
+        "id": 49103265113,
+        "url": "https://github.com/roger-morrision/funded.app/actions/runs/49103265113",
+        "event": "push",
+        "status": "completed",
+        "conclusion": "success",
+        "runNumber": 898
+      },
+      "applicationAndDockerJobsSucceeded": true,
+      "jobs": [
+        {
+          "id": 151045992093,
+          "name": "application",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Run npm ci",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Verify architecture environment validation",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Run npm run check",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "Install test browser and system dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7
+            },
+            {
+              "name": "Run npm run test:security",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8
+            },
+            {
+              "name": "Verify native Linux price-key custody",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9
+            },
+            {
+              "name": "Verify root-owned public runtime identity",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 10
+            },
+            {
+              "name": "Run node --test tests/readiness/reward-shutdown.test.mjs tests/readiness/api-entrypoint.test.mjs tests/readiness/display-sol-usd-quote.test.mjs tests/readiness/token-conversion-file-custody.test.mjs tests/readiness/community-mainnet-archive.test.mjs tests/readiness/check-production-ready.test.mjs tests/readiness/feed-performance.test.mjs tests/readiness/v3-buyback-worker-cycle.test.mjs tests/readiness/pending-release-replacement.test.mjs",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 11
+            },
+            {
+              "name": "Run npm run build",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 12
+            },
+            {
+              "name": "Run npm run release:manifest",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 13
+            },
+            {
+              "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 14
+            },
+            {
+              "name": "Post Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 27
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 28
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 29
+            }
+          ]
+        },
+        {
+          "id": 151045992412,
+          "name": "docker-image",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Run npm ci",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Build the exact revision with restrictive source permissions",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Post Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 10
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 11
+            }
+          ]
+        }
+      ],
+      "nativeLinux": {
+        "priceKeyCustody": {
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0
+        },
+        "rootOwnedRuntimeIdentity": {
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0
+        },
+        "readinessSuite": {
+          "passed": 83,
+          "failed": 0,
+          "skipped": 0
+        },
+        "actualApiSignalShutdownPassed": true
+      },
+      "artifactHeadSha": "78e4734d53e29eb901418868a8ddfdbdc089bf31",
+      "artifact": {
+        "id": 16671453339,
+        "name": "verified-devnet-build-78e4734d53e29eb901418868a8ddfdbdc089bf31",
+        "size_in_bytes": 12078740,
+        "url": "https://api.github.com/repos/roger-morrision/funded.app/actions/artifacts/16671453339",
+        "archive_download_url": "https://api.github.com/repos/roger-morrision/funded.app/actions/artifacts/16671453339/zip",
+        "expired": false,
+        "created_at": "2026-12-13T11:28:56Z",
+        "expires_at": "2026-12-27T11:28:55Z",
+        "updated_at": "2026-12-13T11:28:56Z",
+        "digest": "sha256:7f460818cb10fd7e0341165e2d38813e894d2367a3e95d3e075eb051c06e3c61",
+        "workflow_run": {
+          "id": 49103265113,
+          "repository_id": 1376041499,
+          "head_repository_id": 1376041499,
+          "head_branch": "enhance/readiness-devnet-http-scope-fix-20261213",
+          "head_sha": "78e4734d53e29eb901418868a8ddfdbdc089bf31"
+        }
+      },
+      "security": {
+        "success": true,
+        "counts": {
+          "tests": 1652,
+          "passed": 1652,
+          "failed": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "required": 1563,
+        "requiredPassed": 1563,
+        "newRequiredCases": [
+          {
+            "file": "tests/http-handler-error-shutdown.test.mjs",
+            "name": "actual HTTP handler returns a sanitized internal error and logs its request path without rejecting",
+            "status": "passed"
+          },
+          {
+            "file": "tests/http-handler-error-shutdown.test.mjs",
+            "name": "a handled internal HTTP error does not poison later fail-closed reward shutdown",
+            "status": "passed"
+          },
+          {
+            "file": "tests/http-handler-error-shutdown.test.mjs",
+            "name": "an unhandled HTTP handler rejection still refuses reward drain and clean exit",
+            "status": "passed"
+          }
+        ],
+        "preservedOwnerClaimCases": [
+          {
+            "file": "tests/x-wallet-prefund-renewal.test.mjs",
+            "name": "final readiness and unsigned fee quoting share the native freshness window concurrently",
+            "status": "passed"
+          },
+          {
+            "file": "tests/x-wallet-prefund-renewal.test.mjs",
+            "name": "revocation after concurrent readiness completes still refuses the quoted renewal",
+            "status": "passed"
+          }
+        ]
+      },
+      "ciDockerImageId": "sha256:3a2be240e271fd8121206f68f496df9e4ec0102ad334baea939c6d263d3352dc",
+      "logs": {
+        "application": "tmp/http-scope-release-prep-20261213/devnet/github-application.log",
+        "docker": "tmp/http-scope-release-prep-20261213/devnet/github-docker-image.log",
+        "security": "tmp/http-scope-release-prep-20261213/devnet/github-security.json"
+      },
+      "scope": "Exact source CI only; no deployment or financial admission",
+      "limits": [
+        "Existing workflow builds the application artifact with Devnet browser configuration for both source profiles; this is not a Mainnet production image.",
+        "Runner Docker image is not published or deployed.",
+        "Old financial shutdown latch and unconfirmed work are not recovered by this future source fix."
+      ]
+    },
+    {
+      "profile": "mainnet",
+      "sourceRevision": "17fb9d2cd11022baf86fbbc350621a8af74b68b9",
+      "baseline": "6eb28e99665ef0bba076c36fcc3d3bc3d25b5ab4",
+      "branch": "codex/mainnet-http-scope-fix-20261213",
+      "ciAlias": "enhance/readiness-mainnet-http-scope-fix-20261213",
+      "run": {
+        "id": 49103265500,
+        "url": "https://github.com/roger-morrision/funded.app/actions/runs/49103265500",
+        "event": "push",
+        "status": "completed",
+        "conclusion": "success",
+        "runNumber": 899
+      },
+      "applicationAndDockerJobsSucceeded": true,
+      "jobs": [
+        {
+          "id": 151045993368,
+          "name": "application",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Run npm ci",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Verify architecture environment validation",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Run npm run check",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "Install test browser and system dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7
+            },
+            {
+              "name": "Run npm run test:security",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8
+            },
+            {
+              "name": "Verify native Linux price-key custody",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9
+            },
+            {
+              "name": "Verify root-owned public runtime identity",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 10
+            },
+            {
+              "name": "Run node --test tests/readiness/reward-shutdown.test.mjs tests/readiness/api-entrypoint.test.mjs tests/readiness/display-sol-usd-quote.test.mjs tests/readiness/token-conversion-file-custody.test.mjs tests/readiness/community-mainnet-archive.test.mjs tests/readiness/check-production-ready.test.mjs tests/readiness/feed-performance.test.mjs tests/readiness/v3-buyback-worker-cycle.test.mjs tests/readiness/pending-release-replacement.test.mjs",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 11
+            },
+            {
+              "name": "Run npm run build",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 12
+            },
+            {
+              "name": "Run npm run release:manifest",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 13
+            },
+            {
+              "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 14
+            },
+            {
+              "name": "Post Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 27
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 28
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 29
+            }
+          ]
+        },
+        {
+          "id": 151045993659,
+          "name": "docker-image",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Run npm ci",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Build the exact revision with restrictive source permissions",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Post Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 10
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 11
+            }
+          ]
+        }
+      ],
+      "nativeLinux": {
+        "priceKeyCustody": {
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0
+        },
+        "rootOwnedRuntimeIdentity": {
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0
+        },
+        "readinessSuite": {
+          "passed": 83,
+          "failed": 0,
+          "skipped": 0
+        },
+        "actualApiSignalShutdownPassed": true
+      },
+      "artifactHeadSha": "17fb9d2cd11022baf86fbbc350621a8af74b68b9",
+      "artifact": {
+        "id": 16671981871,
+        "name": "verified-devnet-build-17fb9d2cd11022baf86fbbc350621a8af74b68b9",
+        "size_in_bytes": 12077881,
+        "url": "https://api.github.com/repos/roger-morrision/funded.app/actions/artifacts/16671981871",
+        "archive_download_url": "https://api.github.com/repos/roger-morrision/funded.app/actions/artifacts/16671981871/zip",
+        "expired": false,
+        "created_at": "2026-12-13T11:26:37Z",
+        "expires_at": "2026-12-27T11:26:35Z",
+        "updated_at": "2026-12-13T11:26:37Z",
+        "digest": "sha256:56f23b56260db1f1261bb426bc55aba87a625d2d0e1cfe0b6e3ed507a7867dac",
+        "workflow_run": {
+          "id": 49103265500,
+          "repository_id": 1376041499,
+          "head_repository_id": 1376041499,
+          "head_branch": "enhance/readiness-mainnet-http-scope-fix-20261213",
+          "head_sha": "17fb9d2cd11022baf86fbbc350621a8af74b68b9"
+        }
+      },
+      "security": {
+        "success": true,
+        "counts": {
+          "tests": 1550,
+          "passed": 1550,
+          "failed": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "required": 1486,
+        "requiredPassed": 1486,
+        "newRequiredCases": [
+          {
+            "file": "tests/http-handler-error-shutdown.test.mjs",
+            "name": "actual HTTP handler returns a sanitized internal error and logs its request path without rejecting",
+            "status": "passed"
+          },
+          {
+            "file": "tests/http-handler-error-shutdown.test.mjs",
+            "name": "a handled internal HTTP error does not poison later fail-closed reward shutdown",
+            "status": "passed"
+          },
+          {
+            "file": "tests/http-handler-error-shutdown.test.mjs",
+            "name": "an unhandled HTTP handler rejection still refuses reward drain and clean exit",
+            "status": "passed"
+          }
+        ]
+      },
+      "ciDockerImageId": "sha256:4d249cd81824f62547a849b5fc88912cc8f8dbe779ae8717572b3c97890ce122",
+      "logs": {
+        "application": "tmp/http-scope-release-prep-20261213/mainnet/github-application.log",
+        "docker": "tmp/http-scope-release-prep-20261213/mainnet/github-docker-image.log",
+        "security": "tmp/http-scope-release-prep-20261213/mainnet/github-security.json"
+      },
+      "scope": "Exact source CI only; no deployment or financial admission",
+      "limits": [
+        "Existing workflow builds the application artifact with Devnet browser configuration for both source profiles; this is not a Mainnet production image.",
+        "Runner Docker image is not published or deployed.",
+        "Old financial shutdown latch and unconfirmed work are not recovered by this future source fix."
+      ]
+    }
+  ],
+  "priorEvidencePreserved": [
+    "docs/evidence/readiness-candidate-ci-2026-12-13.json",
+    "docs/evidence/readiness-devnet-claim-safe-ci-2026-12-13.json"
+  ],
+  "supersession": {
+    "devnetPrior": "28fcd78e40478914e0a2c0df0666c4f79677939b",
+    "mainnetPrior": "6eb28e99665ef0bba076c36fcc3d3bc3d25b5ab4",
+    "reason": "Both reviewed readiness parents inherited the URL catch-scope defect; their earlier green runs did not cover these three new regressions."
+  },
+  "limits": [
+    "CI is source verification only. No deployment, process retirement, signing, or financial action was performed by this task.",
+    "Existing workflow application artifacts use Devnet browser configuration for both candidates; Mainnet production images require their separate reviewed build.",
+    "CI Docker images are runner-only and are not published or deployed.",
+    "This source fix prevents handled HTTP errors from rejecting the handler in new processes. It does not reset the historical failed-handler latch or prove quiescence of old unconfirmed detached financial work.",
+    "Prior local timing failures and old CI/operational observations remain in their existing evidence; these fresh exact-source successes do not erase them."
+  ]
+}
+
