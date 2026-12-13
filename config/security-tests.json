@@ -3,6 +3,14 @@
   "scope": "Current-source security regressions including app trading-fee referral policy, atomic funding, receipt proofs, durable wallet-paid claims, backfill, rollback protection and versioned bonus scoring; local fixtures, not independent audit or live deployment acceptance.",
   "files": [
     {
+      "path": "tests/http-handler-error-shutdown.test.mjs",
+      "requiredTests": [
+        "actual HTTP handler returns a sanitized internal error and logs its request path without rejecting",
+        "a handled internal HTTP error does not poison later fail-closed reward shutdown",
+        "an unhandled HTTP handler rejection still refuses reward drain and clean exit"
+      ]
+    },
+    {
       "path": "tests/mainnet-contract-budget.test.mjs",
       "requiredTests": [
         "selected-candidate budget leaves unknown setup, fees and canary costs incomplete",
