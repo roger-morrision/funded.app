@@ -1,0 +1,69 @@
+# Devnet and Mainnet remaining-acceptance remediation — 13 December 2026
+
+Both sites are available again and Devnet launch readiness is restored. The overall acceptance request remains incomplete. The owner rebooted the shared VPS at **07:10 UTC**; subsequent recovery corrected Devnet network reservations, its independent price RPC and an agency-worker build mismatch, and verified key-only SSH access. Three reporting/tooling source corrections remain **local and undeployed**. No agent-submitted financial transaction, selected-program activation or financial-limit change forms part of this recovery.
+
+## Corrected source and tooling
+
+| Correction | Root cause and resulting behavior |
+|---|---|
+| Configuration readiness | `production-readiness.js` required a Mainnet RPC and Birdeye even for Devnet's configured gateway and Pump source. It now inventories the selected network, exact enabled Devnet gateway and default/explicit valid Pump endpoint. Existing environment-file hydration remains the source of credential values. `ready:false`, configuration-only scope and strict Mainnet RPC rules are retained. |
+| Mainnet capability inventory | `mainnetExecutionSupport()` called registration unimplemented despite the reviewed exact-original registration implementation. It now distinguishes implemented but unadmitted unsigned Standard/native preparation and exact-original registration from unimplemented application signature collection, transport and submission. It grants no financial capability. |
+| Exact candidate budget quote | `quote-mainnet-contract-budget.mjs` sized an older test fixture, supplied illustrative budgets and wrote to a fixed historical evidence file. It now validates the selected candidate ELF bytes/hash and public roles, checks Mainnet genesis, reads current payer/rent, uses an explicit funding ceiling of at most the accepted 15 SOL including reserve, keeps unknown costs incomplete and refuses to overwrite any output. Buffer reuse is distinguished from permanent rent. |
+
+The quote command is read-only:
+
+```text
+node scripts/quote-mainnet-contract-budget.mjs --elf EXACT_CANDIDATE.so --output NEW_QUOTE.json --ceiling-lamports 15000000000 [--budgets PUBLIC_BUDGETS.json]
+```
+
+Public budgets must explicitly provide `feeAllowanceLamports`, `retryAllowanceLamports`, `initializationBudgetLamports`, `lookupTableBudgetLamports`, `liquidityBudgetLamports` and `canaryBudgetLamports`. Amounts are canonical unsigned decimal strings; unknown amounts remain null. A complete estimated quote does not admit deployment or verify the eventual transaction fees.
+
+## Fresh live evidence and recovery
+
+- **06:36:29 UTC:** the selected 1,149,776-byte `f349aca6…27e6e` ELF was locally hash-validated. Public Mainnet genesis was checked. Selected payer `E9tQ…sRdmgL` had **0 lamports** at finalized slot **480909469**. Exact-size program/ProgramData rent was **2.961540975 SOL**; the protected operating reserve remains **3 SOL**. All six additional budget inputs are unknown, so the quote is **incomplete**, with activation and deployment eligibility false. This replaces neither historical quotes nor executable release admission. [Quote](evidence/mainnet-selected-budget-2026-12-13.json).
+- **06:42:38 UTC:** all four selected funded.vip GETs returned HTTP 530; all four richpad.fun requests timed out after 12 seconds. [Public observations](evidence/devnet-mainnet-public-remediation-2026-12-13.json).
+- **06:45:42 UTC:** DNS resolved both domains. funded.vip returned HTTP 530 with Cloudflare error **1033** and a tunnel error body; richpad.fun again timed out after 15 seconds. [DNS/HTTP evidence](evidence/devnet-mainnet-availability-2026-12-13.json).
+- SSH initially timed out before authentication. The owner's **07:10 UTC** reboot restored SSH and the existing Mainnet services. The cause of the earlier host outage was not established; the later Devnet boot failure had a separate demonstrated network-address conflict.
+
+- **08:29 UTC:** PostgreSQL and Redis could not start because dynamic endpoints had occupied reserved addresses; the gateway had taken Redis's `172.26.0.2`. Guarded changes retained the existing containers, volumes, images and nonnetwork bindings while establishing six distinct explicit private-network reservations. All nine Devnet identities and all seven Mainnet identities/bindings were preserved during this phase. [Network recovery and exact addresses](evidence/devnet-reboot-network-recovery-2026-12-13.json).
+- **08:42 UTC:** the independent price runtime's original provider returned HTTP 429. The official independent Devnet HTTPS endpoint was checked in the exact price-signer image for full genesis and program validation before key access, then installed while preserving the signer container, image, policy and RPC-file inode/ownership/mode. [Price RPC recovery](evidence/devnet-price-rpc-recovery-2026-12-13.json).
+- **08:55 UTC:** the existing dedicated deployment key's public half was installed. Fresh key-only login succeeded before and after SSH reload with the host key pinned and a rollback session retained. Effective global and actual root-connection policy disables password and keyboard-interactive authentication; root login is `without-password`. [SSH verification](evidence/ssh-key-only-hardening-2026-12-13.json).
+- **08:58 UTC:** all nine Devnet services were running and all eight configured health checks were healthy; both sites returned HTTP 200 and operational status. Devnet V3 launch readiness was still false because the agency worker advertised build `55d636a6…` while the app ran `66e26574…`. The generic readiness endpoint also retained its known configuration-reporting defect. [Service inventory](evidence/devnet-mainnet-remediation-verified-2026-12-13.json), [public observations](evidence/devnet-mainnet-public-post-recovery-2026-12-13.json).
+- **09:07:01 UTC:** the agency worker was aligned to the existing app image `2260dcff…98dc5` / build `66e265749befb47a323cc4bed38203cacf0eef8a` after three exact-image offline suites passed and its predecessor exited gracefully with code 0. The accepted worker is `7e7fd906…4f664`; the other eight Devnet and seven Mainnet identities/bindings were retained. Its accepted configuration and rollback are adjacent under `/opt/richpad/devnet-agency-readiness-recovery-20261213T090556Z/`. An initial guarded attempt rolled back because the comparison treated empty DNS metadata and mount ordering as changes; the successful comparison normalized those representations while retaining complete field checks. [Agency recovery](evidence/devnet-agency-build-recovery-2026-12-13.json).
+- **09:10:03 UTC:** fresh public GETs found both sites healthy/operational and Devnet `/api/v3-launch-config` **`ready:true`**. Mainnet readiness remains false as required. Generic Devnet readiness still reports configuration-only missing `productionRpc`/`marketProvider`; the local reporting fix has not been deployed. [Public GET and browser evidence](evidence/devnet-mainnet-public-browser-remediation-2026-12-13.json).
+
+The Devnet app remains build `66e26574…` from `/opt/richpad/onchain-feed-speed-20261212/devnet/compose.candidate.json`; Mainnet remains build `bc62a2bd…`. Agency build alignment is a recovery using the existing app image, not deployment of the three local corrections. Isolated runtime-reporting candidates `7b455e5c` (Devnet parent `66e26574…`) and `6eb28e99` (Mainnet parent `bc62a2bd…`) each contain five scoped files: two runtime modules, two tests and a baseline-preserving security entry. Twelve focused checks passed; their full local checks and CI remain in progress, and neither candidate is deployed. Current runtime recovery does not certify financial crash recovery, custody, guardian drills or historical entitlement evidence.
+
+## Verification
+
+- Full root run: **1,582 passed**, zero failures, skips, cancellations or todos. The completed run used browser/process access outside the sandbox; earlier restricted attempts failed/stalled and were stopped after verifying their process identities.
+- Full required security run: **1,651 passed**, including **1,567/1,567 required cases**, zero failures, skips or todos. The completed run similarly had the process access needed by the fixtures.
+- Integrated readiness/budget/Mainnet preparation/admission/registration/signing regressions: **39 passed**, zero skips or failures. The counts overlap the full suites and are not added to them.
+- Source syntax: **1,977 JavaScript files** checked. Source size: **2,280 maintained files**, hard maximum 1,000 lines. Production Vite build, CSS budgets and diff whitespace checks passed.
+- Independent read-only review found no actionable correctness finding. It checked actual environment hydration, Pump initialization, downstream capability consumers, exact candidate validation, buffer reuse, reserve-inclusive ceiling, unknown-cost handling and exclusive output creation.
+- The unchanged admin boost browser regression passed repeatedly in isolation and in the final full root run. No product fix was justified by the earlier restricted failure.
+- Deployed anonymous browser verification passed **24/24** checks: **16 live** Home/Explore/Portfolio/Rewards desktop/mobile checks across both sites and **8 simulated-failure** checks using deployed assets with mocked API failure or a blocked optional module. Zero failures, skips or flakes were recorded. The live watcher tolerates HTTP 429 and does not fail on transport `requestfailed` events; this is a short anonymous observation, not financial acceptance or a long-term availability claim. [Browser evidence](evidence/devnet-mainnet-public-browser-remediation-2026-12-13.json).
+- CodeGraph and CCE commands remain unavailable; targeted repository search was used. `cce index` and `cce savings` could not run.
+
+## Findings that remain qualified
+
+Devnet overview/trades/holders/candles 404s come from the explicit Mainnet-only external-market route gate; finalized on-chain delivery has separate routes. These are coverage limits, not evidence of dropped on-chain events. No routing bypass was introduced.
+
+Current shutdown tests preserve admitted-handler completion, durable ledger draining and subsequent ordinary/upgraded socket cleanup. The historical production `DRAIN_UNCONFIRMED` event lacks the underlying exception and cannot be retroactively certified. Windows native `child.kill('SIGTERM')` terminates the child rather than exercising graceful Node signal handling; that failed platform run is not Linux or production evidence.
+
+Eight API/shutdown cases subsequently passed in isolated Linux Node **24.22.3**, with no network, a read-only source mount and a scratch volume. This closes the platform-test gap for those cases; it does not prove an actual production financial drain. The pure private-network reservation helper passed **11** reviewed fixture tests, including refusal of unnamed nonexternal physical-network keys. It is **not wired into the historical activation helper**. Future candidate and rollback builders must carry validated live explicit reservations; the historical helper rejects the current Compose layout and is not a current deployment procedure. [Deployment safety addendum](funded-vip-devnet-deploy.md#current-safety-addendum--13-december-2026).
+
+The Cpo history limit is intentional. Its 212 rows still exceed the unchanged 128-row bound. Missing native adapters/joins and authentic archives cannot be replaced by a higher bound, synthetic inputs, a history rewrite or a fresh funded run. The no-fee-history defect mentioned in earlier feasibility work is already fixed in current source; this remediation does not claim that history is admitted.
+
+## Remaining work
+
+1. Preserve the recovered service baselines, key-only SSH policy and all six private-network reservations through every future candidate and rollback. Retain the accepted recovery configurations and evidence.
+2. Finish reviewing the exact isolated source candidates, then deploy and verify the three source corrections from the current live baseline. They are not deployed by the recovery or local tests.
+3. Complete the owner's exact Bk X payout, fee/net accounting and new connected-wallet claim journey using the restored site. Moving an already approved/pending claim to another wallet still needs the retirement/migration policy decision.
+4. Complete current-policy Daily/holder/full-day and standalone/community positive journeys, genuine recipient-scale evidence, admitted-source curve/AMM accepted-send recovery, admin negative/recovery cases, witnessed financial restore, authority rotation, host recovery and storage endurance.
+5. Obtain authentic missing history/manifest/native joins and coherent independent migration banks. Consumed/incomplete historical runs remain closed; there is no new funding or replay authority.
+6. Finish unsupported Mainnet application submission/signature collection/transport and remaining product limitations through separately reviewed implementations. Accurate capability reporting does not implement them.
+7. Complete Mainnet exact release/runtime/custody/treasury/guardian/cold-approval admission and exact setup/canary/fee inputs; provide selected payer coverage within the accepted ceiling. Deployment and activation still require the exact reviewable release packet.
+8. Complete all **14 selected-program Mainnet live cases** from [the acceptance plan](../config/mainnet-acceptance-plan.json). Existing nonprogram listing/boost/trade/Quick Buy/purchase-call owner receipts and negative/recovery cases remain separate.
+
+The [detailed remaining ledger](devnet-mainnet-remaining-acceptance-2026-12-10.md) retains the exact historical qualifications. Closed Quick Buy attribution, positive Devnet admin withdrawal, 17 Daily payouts and recipient-funding prerequisites are not reopened.

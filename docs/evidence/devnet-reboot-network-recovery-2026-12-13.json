@@ -1,0 +1,112 @@
+{
+  "checkedAt": "2026-12-13T08:29:04.093631+00:00",
+  "scope": "same-container Devnet private-network recovery after owner VPS restart",
+  "actions": [
+    {
+      "service": "rpc-gateway",
+      "network": "funded-vip-devnet_rpc-cache",
+      "ipv4Address": "172.26.0.3"
+    },
+    {
+      "service": "app",
+      "network": "funded_vip_devnet_database",
+      "ipv4Address": "172.24.0.3"
+    },
+    {
+      "service": "agency-buyback-worker",
+      "network": "funded_vip_devnet_database",
+      "ipv4Address": "172.24.0.5"
+    }
+  ],
+  "alreadyPinnedGatewayDatabaseAddress": "172.24.0.4",
+  "startedExistingServices": [
+    "db",
+    "rpc-cache",
+    "app",
+    "agency-buyback-worker"
+  ],
+  "allNineDevnetIdsAndDestinationKeyedNonNetworkBindingsPreserved": true,
+  "allSevenMainnetIdsImagesAndStartTimesPreserved": true,
+  "allSevenMainnetDestinationKeyedBindingsPreservedDuringResume": true,
+  "networkReservations": {
+    "funded_vip_devnet_database": {
+      "db": "172.24.0.2",
+      "app": "172.24.0.3",
+      "rpc-gateway": "172.24.0.4",
+      "agency-buyback-worker": "172.24.0.5"
+    },
+    "funded-vip-devnet_rpc-cache": {
+      "rpc-cache": "172.26.0.2",
+      "rpc-gateway": "172.26.0.3"
+    }
+  },
+  "currentAppCompose": "/opt/richpad/onchain-feed-speed-20261212/devnet/compose.candidate.json",
+  "futureComposeOverlay": "/opt/richpad/devnet-reboot-recovery-20261213T082358Z/resume-20261213T082847Z/compose.network-reservations.json",
+  "services": [
+    {
+      "name": "funded-vip-devnet-app-1",
+      "id": "4dd4efbd3b97d8a49d72b438dab563e889c02eb9e3c50ccb0d9f6777cbfc3ac4",
+      "image": "sha256:2260dcffdce43d873341443a3e88b0b69ebf107a7825442f776ae6acf0988dc5",
+      "status": "running",
+      "health": "healthy"
+    },
+    {
+      "name": "funded-vip-devnet-fee-collector-1",
+      "id": "94f2496e188d11bfdc4c4f3eeb6989566a0eed0fe1f6a66566dadb8eaa182db6",
+      "image": "sha256:75f63b1cd0a17cfb6367a8001119396f4e696553bc1e6d66d5e7b7c73585255d",
+      "status": "running",
+      "health": "unhealthy"
+    },
+    {
+      "name": "funded-vip-devnet-agency-buyback-worker-1",
+      "id": "fe50b43caa3323f37ebc543a98c07c64eb61d0b8facb6fef6be0226bec26c8a9",
+      "image": "sha256:75f63b1cd0a17cfb6367a8001119396f4e696553bc1e6d66d5e7b7c73585255d",
+      "status": "running",
+      "health": "starting"
+    },
+    {
+      "name": "funded-vip-devnet-buyback-worker-1",
+      "id": "95634fe6b37a2c4ea4e5bec2cc7b9e373e6fa2cf10f63d2654b48735295a8752",
+      "image": "sha256:75f63b1cd0a17cfb6367a8001119396f4e696553bc1e6d66d5e7b7c73585255d",
+      "status": "running",
+      "health": "unhealthy"
+    },
+    {
+      "name": "funded-vip-devnet-rpc-gateway-1",
+      "id": "f690d54b35cce6a7fb6f09a81a53dcd18e2bbb894f8db65eb6c6c2ed042384af",
+      "image": "sha256:0f2cab3f12f1d1c25ff499292c809334aae3c4d1ce27a9b0a2b959665fc36604",
+      "status": "running",
+      "health": "healthy"
+    },
+    {
+      "name": "funded-vip-devnet-tunnel-1",
+      "id": "261615d41b74273caec8c7809257823eb00ac039c46c05db6c3713f8e5725d2c",
+      "image": "sha256:55c7e3e8d89d5e8d20b75a82f3602cbf98e06db406e73e282073cfdc5a9a3af6",
+      "status": "running",
+      "health": null
+    },
+    {
+      "name": "funded-vip-devnet-rpc-cache-1",
+      "id": "efafe23cc8dc81b3a1bf0cf41aefe37018a8c3160e273ebc3f703be74b87e5d8",
+      "image": "sha256:5af80107c1eeecb484a2269b80a26d12bfa6521787da4663bd9f19f60a163483",
+      "status": "running",
+      "health": "healthy"
+    },
+    {
+      "name": "funded-vip-devnet-db-1",
+      "id": "9d0bf1b03f3b60449e952caa4e696aaff5ef3f054e845a310b3c43227b18d549",
+      "image": "sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73",
+      "status": "running",
+      "health": "healthy"
+    },
+    {
+      "name": "funded-vip-devnet-price-signer-1",
+      "id": "36afd0cf5cfd90744670e2a4f9525a72bce9e6d8c8fa0941029a9e8a5ff8bb17",
+      "image": "sha256:f24cab2a1364225b4c1d7368625589619763bf6caec19a9c86af8e6efb965b5c",
+      "status": "restarting",
+      "health": "unhealthy"
+    }
+  ],
+  "agentFinancialTransactionsSubmitted": 0,
+  "programActivationChanged": false
+}

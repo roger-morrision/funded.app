@@ -3,6 +3,30 @@
   "scope": "Current-source security regressions including app trading-fee referral policy, atomic funding, receipt proofs, durable wallet-paid claims, backfill, rollback protection and versioned bonus scoring; local fixtures, not independent audit or live deployment acceptance.",
   "files": [
     {
+      "path": "tests/mainnet-contract-budget.test.mjs",
+      "requiredTests": [
+        "selected-candidate budget leaves unknown setup, fees and canary costs incomplete",
+        "funding quote includes reserve and buffer reuse without doubling permanent rent",
+        "cap and payer checks include the protected operating reserve",
+        "bad candidate and invalid or excessive funding ceiling refuse before RPC",
+        "wrong-genesis and unavailable RPC never produce a funding approval",
+        "fresh quote writer refuses to overwrite retained historical evidence",
+        "quote CLI requires explicit inputs and rejects duplicate or unknown flags before reading files"
+      ]
+    },
+    {
+      "path": "tests/production-readiness.test.mjs",
+      "requiredTests": [
+        "Devnet gateway and default Pump configuration do not appear as missing dependencies",
+        "readiness recognizes provider credentials hydrated by the actual Devnet environment loader",
+        "default and explicit Pump endpoints configure the market provider without a Birdeye key",
+        "Devnet gateway exception requires the enabled gateway to match the configured RPC",
+        "direct Devnet HTTPS RPC does not depend on gateway configuration",
+        "Mainnet keeps strict RPC configuration constraints and never authorizes activation",
+        "invalid Pump configuration still requires a usable provider credential"
+      ]
+    },
+    {
       "path": "tests/purchase-call-ledger-recovery.test.mjs",
       "requiredTests": [
         "PostgreSQL whole-ledger reload preserves purchase call attribution during unrelated journal updates",

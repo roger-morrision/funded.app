@@ -1,0 +1,39 @@
+{
+  "checkedAt": "2026-12-13T06:45:42.452Z",
+  "scope": "public DNS and HTTP availability only",
+  "rows": [
+    {
+      "hostname": "funded.vip",
+      "dns": [
+        {
+          "address": "172.67.208.13",
+          "family": 4
+        },
+        {
+          "address": "104.21.53.27",
+          "family": 4
+        }
+      ],
+      "httpStatus": 530,
+      "server": "cloudflare",
+      "cloudflareErrorCode": "1033",
+      "mentionsTunnel": true,
+      "mentionsOrigin": false
+    },
+    {
+      "hostname": "richpad.fun",
+      "dns": [
+        {
+          "address": "104.21.7.201",
+          "family": 4
+        },
+        {
+          "address": "172.67.187.254",
+          "family": 4
+        }
+      ],
+      "errorType": "TimeoutError",
+      "errorCode": null
+    }
+  ]
+}

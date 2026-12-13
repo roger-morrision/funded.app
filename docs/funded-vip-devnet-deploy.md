@@ -7,6 +7,29 @@ beside it as the `richpad-*` containers and **must never be touched** by a funde
 Deploy only when the user asks. Other chat sessions work in this checkout and may deploy too, so always
 start from what is running now, never from a remembered compose file.
 
+## Current safety addendum — 13 December 2026
+
+This addendum supersedes the historical activation, rollback and password-login procedure below for the current deployment. The live app configuration is outside `activate-remote.py`'s supported `/opt/funded-vip-devnet/.../compose.json` layout. **Do not use that historical activation helper or run the old rollback commands against the current services.** Its reservation-preservation helper is not wired in, and copying the old app configuration alone would omit later service-specific recovery changes.
+
+The owner rebooted the shared VPS at 07:10 UTC. Devnet PostgreSQL/Redis then failed to start because dynamically allocated endpoints occupied their fixed addresses; the gateway had acquired Redis's `172.26.0.2`. Same-container recovery retained volumes, images and nonnetwork bindings. All future release candidates and rollback configurations must carry these validated explicit reservations:
+
+| Physical network | Service | Explicit IPv4 address |
+|---|---|---|
+| `funded_vip_devnet_database` | `db` | `172.24.0.2` |
+| `funded_vip_devnet_database` | `app` | `172.24.0.3` |
+| `funded_vip_devnet_database` | `rpc-gateway` | `172.24.0.4` |
+| `funded_vip_devnet_database` | `agency-buyback-worker` | `172.24.0.5` |
+| `funded-vip-devnet_rpc-cache` | `rpc-cache` | `172.26.0.2` |
+| `funded-vip-devnet_rpc-cache` | `rpc-gateway` | `172.26.0.3` |
+
+The pure [`private_networks.py`](../scripts/funded-vip-devnet/private_networks.py) helper validates supplied inspection objects and returns a detached candidate configuration; it performs no Docker or filesystem action. Its 11 reviewed fixture tests cover explicit reservation preservation and refusal of missing, dynamic, conflicting, ambiguous or unexpected private participants. An unnamed exact physical network key qualifies only with `external: true`; managed/internal declarations need an explicit matching `name`. Supply the complete current private-network endpoint inventory. Never derive a reservation from dynamic `IPAddress` or recreate networks/volumes to resolve an address conflict. [Recovery and retained network overlay](evidence/devnet-reboot-network-recovery-2026-12-13.json).
+
+Current baselines must be inspected per service before building either candidate or rollback. The app remains build `66e265749befb47a323cc4bed38203cacf0eef8a`, image `2260dcff…98dc5`, from `/opt/richpad/onchain-feed-speed-20261212/devnet/compose.candidate.json`. The agency worker was separately aligned to that existing app image at 09:07:01 UTC; its accepted configuration and adjacent rollback are `/opt/richpad/devnet-agency-readiness-recovery-20261213T090556Z/compose.candidate.json` and `compose.rollback.json`. Its current container is `7e7fd906…4f664`. Other eight Devnet and seven Mainnet identities/bindings were preserved. Check complete runtime fields and destination-keyed mounts; normalize representational empty-DNS/mount-order differences without dropping field checks. [Agency recovery](evidence/devnet-agency-build-recovery-2026-12-13.json).
+
+The independent price RPC is now the official Devnet HTTPS endpoint, validated in the exact signer image for full genesis/program identity before key access; its signer policy and file identity were preserved. Both sites were operational at 09:10 UTC and Devnet V3 readiness was true. The generic Devnet readiness reporting correction and the other two local reporting/budget fixes are **not deployed** by this recovery. [Price recovery](evidence/devnet-price-rpc-recovery-2026-12-13.json), [current handoff](remaining-acceptance-remediation-2026-12-13.md).
+
+SSH now uses the existing dedicated deployment key with a pinned host key. Fresh key-only login succeeded before and after reload; effective password and keyboard-interactive authentication are disabled and root policy is `without-password`. The password-login description in the historical tools section is obsolete. Keep a verified rollback session until a fresh key-only connection succeeds after any future SSH-policy change. [SSH evidence](evidence/ssh-key-only-hardening-2026-12-13.json).
+
 ## What runs
 
 | Service (container `funded-vip-devnet-<name>-1`) | Image | Notes |

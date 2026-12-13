@@ -1,0 +1,18 @@
+{
+  "checkedAt": "2026-12-13T08:42:50.385192+00:00",
+  "scope": "Devnet independent price RPC recovery, unchanged signer policy and identities",
+  "oldProviderResult": "HTTP429",
+  "replacementIndependentRpc": "https://api.devnet.solana.com",
+  "replacementVerifiedInExactSignerImageBeforeKeyAccess": true,
+  "priceSigner": {
+    "id": "36afd0cf5cfd90744670e2a4f9525a72bce9e6d8c8fa0941029a9e8a5ff8bb17",
+    "image": "sha256:f24cab2a1364225b4c1d7368625589619763bf6caec19a9c86af8e6efb965b5c",
+    "status": "running",
+    "health": "healthy"
+  },
+  "allNineDevnetIdsAndRuntimeBindingsPreserved": true,
+  "allSevenMainnetIdentitiesAndBindingsPreserved": true,
+  "rpcFileInodeOwnerAndModePreserved": true,
+  "agentFinancialTransactionsSubmitted": 0,
+  "programActivationChanged": false
+}

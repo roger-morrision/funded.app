@@ -1,0 +1,25 @@
+{
+  "checkedAt": "2026-12-13T08:55:41.483810+00:00",
+  "scope": "verified deployment-key admission and SSH password-login hardening",
+  "hostKeyPinned": true,
+  "existingDedicatedKeyPublicHalfInstalled": true,
+  "freshKeyOnlyLoginBeforeAndAfterReload": true,
+  "passwordProvidedForVerification": false,
+  "rollbackSessionKeptUntilVerification": true,
+  "policy": {
+    "effectiveGlobal": {
+      "passwordauthentication": "no",
+      "kbdinteractiveauthentication": "no",
+      "permitrootlogin": "without-password",
+      "pubkeyauthentication": "yes"
+    },
+    "effectiveActualRootConnection": {
+      "passwordauthentication": "no",
+      "kbdinteractiveauthentication": "no",
+      "permitrootlogin": "without-password",
+      "pubkeyauthentication": "yes"
+    },
+    "serviceReloaded": "ssh.service"
+  },
+  "privateBackupDirectory": "/opt/richpad/ssh-key-hardening-20261213T085535Z"
+}

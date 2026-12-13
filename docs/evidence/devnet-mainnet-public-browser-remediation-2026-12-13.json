@@ -1,0 +1,557 @@
+{
+  "checkedAt": "2026-12-13T09:12:05.344Z",
+  "scope": "Public deployed assets; anonymous read-only browser verification",
+  "safety": {
+    "localApiStarted": false,
+    "hostOrServiceMutations": false,
+    "walletConnected": false,
+    "transactionSigned": false
+  },
+  "viewports": {
+    "desktop": {
+      "width": 1280,
+      "height": 800
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "isMobile": true,
+      "hasTouch": true
+    }
+  },
+  "liveAssertions": [
+    "Home/Explore/Portfolio/Rewards title and visible main content",
+    "No uncaught page errors or unexpected same-origin API status >=400; existing smoke suite tolerates429",
+    "No ellipsized numeric figures and no horizontal overflow greater than1px after5-second settle"
+  ],
+  "mockDistinction": {
+    "live": "pages.spec.mjs uses real upstream responses without request mocks for selected four pages",
+    "resilience": "navigation and optional module recovery use deployed assets with mocked API unavailability; optional module is deliberately blocked"
+  },
+  "limitations": [
+    "Anonymous state only; no financial acceptance or authenticated flows",
+    "Existing live smoke watcher tolerates429 and does not fail on transport requestfailed events",
+    "Short observation only; not a long-term uptime or latency claim",
+    "Initial sandbox browser launch was unavailable; all reported browser results are completed runs using installed Chromium outside sandbox"
+  ],
+  "publicReadiness": {
+    "checkedAt": "2026-12-13T09:10:03.290Z",
+    "scope": "public GET observations only; not live financial acceptance",
+    "rows": [
+      {
+        "origin": "https://funded.vip",
+        "path": "/api/health",
+        "httpStatus": 200,
+        "ok": true
+      },
+      {
+        "origin": "https://funded.vip",
+        "path": "/api/status",
+        "httpStatus": 200,
+        "status": "operational",
+        "cluster": "devnet",
+        "build": "66e265749befb47a323cc4bed38203cacf0eef8a",
+        "scope": "storage-network-and-v3-settlement-evidence",
+        "settlementVerified": false
+      },
+      {
+        "origin": "https://funded.vip",
+        "path": "/api/readiness",
+        "httpStatus": 200,
+        "status": "blocked",
+        "cluster": "devnet",
+        "ready": false,
+        "scope": "configuration-only",
+        "configurationComplete": false,
+        "missing": [
+          "productionRpc",
+          "marketProvider"
+        ]
+      },
+      {
+        "origin": "https://funded.vip",
+        "path": "/api/v3-launch-config",
+        "httpStatus": 200,
+        "cluster": "devnet",
+        "ready": true
+      },
+      {
+        "origin": "https://richpad.fun",
+        "path": "/api/health",
+        "httpStatus": 200,
+        "ok": true
+      },
+      {
+        "origin": "https://richpad.fun",
+        "path": "/api/status",
+        "httpStatus": 200,
+        "status": "operational",
+        "cluster": "mainnet-beta",
+        "build": "bc62a2bd32c078e7132f8fafbbf9542019a216d3",
+        "scope": "storage-network-and-v3-settlement-evidence",
+        "settlementVerified": false
+      },
+      {
+        "origin": "https://richpad.fun",
+        "path": "/api/readiness",
+        "httpStatus": 200,
+        "status": "blocked",
+        "cluster": "mainnet-beta",
+        "ready": false,
+        "scope": "configuration-only",
+        "configurationComplete": false,
+        "missing": [
+          "feeRouterProgram",
+          "productionRpc",
+          "keeper",
+          "rewardProgram",
+          "communityVault",
+          "xAttestation"
+        ]
+      },
+      {
+        "origin": "https://richpad.fun",
+        "path": "/api/v3-launch-config",
+        "httpStatus": 200,
+        "cluster": "mainnet-beta",
+        "ready": false
+      }
+    ]
+  },
+  "runs": [
+    {
+      "network": "devnet",
+      "origin": "https://funded.vip",
+      "mode": "live",
+      "source": "tmp/public-browser-devnet-live-20261213.json",
+      "log": "tmp/public-browser-devnet-live-20261213.log",
+      "stats": {
+        "startTime": "2026-12-13T09:09:33.463Z",
+        "duration": 48203.817,
+        "expected": 8,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "tests": [
+        {
+          "title": "page /",
+          "source": "tests/smoke/pages.spec.mjs",
+          "project": "desktop",
+          "expectedStatus": "passed",
+          "outcome": "expected",
+          "attempts": [
+            {
+              "status": "passed",
+              "durationMs": 15284,
+              "retry": 0,
+              "errors": []
+            }
+          ]
+        },
+        {
+          "title": "page /",
+          "source": "tests/smoke/pages.spec.mjs",
+          "project": "mobile",
+          "expectedStatus": "passed",
+          "outcome": "expected",
+          "attempts": [
+            {
+              "status": "passed",
+              "durationMs": 15271,
+              "retry": 0,
+              "errors": []
+            }
+          ]
+        },
+        {
+          "title": "page /#explore",
+          "source": "tests/smoke/pages.spec.mjs",
+          "project": "desktop",
+          "expectedStatus": "passed",
+          "outcome": "expected",
+          "attempts": [
+            {
+              "status": "passed",
+              "durationMs": 8905,
+              "retry": 0,
+              "errors": []
+            }
+          ]
+        },
+        {
+          "title": "page /#explore",
+          "source": "tests/smoke/pages.spec.mjs",
+          "project": "mobile",
+          "expectedStatus": "passed",
+          "outcome": "expected",
+          "attempts": [
+            {
+              "status": "passed",
+              "durationMs": 8907,
+              "retry": 0,
+              "errors": []
+            }
+          ]
+        },
+        {
+          "title": "page /#portfolio",
+          "source": "tests/smoke/pages.spec.mjs",
+          "project": "desktop",
+          "expectedStatus": "passed",
+          "outcome": "expected",
+          "attempts": [
+            {
+              "status": "passed",
+              "durationMs": 13167,
+              "retry": 0,
+              "errors": []
+            }
+          ]
+        },
+        {
+          "title": "page /#portfolio",
+          "source": "tests/smoke/pages.spec.mjs",
+          "project": "mobile",
+          "expectedStatus": "passed",
+          "outcome": "expected",
+          "attempts": [
+            {
+              "status": "passed",
+              "durationMs": 13030,
+              "retry": 0,
+              "errors": []
+            }
+          ]
+        },
+        {
+          "title": "page /#rewards",
+          "source": "tests/smoke/pages.spec.mjs",
+          "project": "desktop",
+          "expectedStatus": "passed",
+          "outcome": "expected",
+          "attempts": [
+            {
+              "status": "passed",
+              "durationMs": 9642,
+              "retry": 0,
+              "errors": []
+            }
+          ]
+        },
+        {
+          "title": "page /#rewards",
+          "source": "tests/smoke/pages.spec.mjs",
+          "project": "mobile",
+          "expectedStatus": "passed",
+          "outcome": "expected",
+          "attempts": [
+            {
+              "status": "passed",
+              "durationMs": 10127,
+              "retry": 0,
+              "errors": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "network": "devnet",
+      "origin": "https://funded.vip",
+      "mode": "resilience",
+      "source": "tmp/public-browser-devnet-resilience-20261213.json",
+      "log": "tmp/public-browser-devnet-resilience-20261213.log",
+      "stats": {
+        "startTime": "2026-12-13T09:11:23.965Z",
+        "duration": 8833.961000000001,
+        "expected": 4,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "tests": [
+        {
+          "title": "Portfolio navigation focuses its visible heading",
+          "source": "tests/smoke/navigation.spec.mjs",
+          "project": "desktop",
+          "expectedStatus": "passed",
+          "outcome": "expected",
+          "attempts": [
+            {
+              "status": "passed",
+              "durationMs": 3880,
+              "retry": 0,
+              "errors": []
+            }
+          ]
+        },
+        {
+          "title": "Portfolio navigation focuses its visible heading",
+          "source": "tests/smoke/navigation.spec.mjs",
+          "project": "mobile",
+          "expectedStatus": "passed",
+          "outcome": "expected",
+          "attempts": [
+            {
+              "status": "passed",
+              "durationMs": 3489,
+              "retry": 0,
+              "errors": []
+            }
+          ]
+        },
+        {
+          "title": "optional module failure shows guidance while core navigation works",
+          "source": "tests/smoke/startup-recovery.spec.mjs",
+          "project": "desktop",
+          "expectedStatus": "passed",
+          "outcome": "expected",
+          "attempts": [
+            {
+              "status": "passed",
+              "durationMs": 3617,
+              "retry": 0,
+              "errors": []
+            }
+          ]
+        },
+        {
+          "title": "optional module failure shows guidance while core navigation works",
+          "source": "tests/smoke/startup-recovery.spec.mjs",
+          "project": "mobile",
+          "expectedStatus": "passed",
+          "outcome": "expected",
+          "attempts": [
+            {
+              "status": "passed",
+              "durationMs": 3307,
+              "retry": 0,
+              "errors": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "network": "mainnet",
+      "origin": "https://richpad.fun",
+      "mode": "live",
+      "source": "tmp/public-browser-mainnet-live-20261213.json",
+      "log": "tmp/public-browser-mainnet-live-20261213.log",
+      "stats": {
+        "startTime": "2026-12-13T09:10:46.023Z",
+        "duration": 37746.758,
+        "expected": 8,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "tests": [
+        {
+          "title": "page /",
+          "source": "tests/smoke/pages.spec.mjs",
+          "project": "desktop",
+          "expectedStatus": "passed",
+          "outcome": "expected",
+          "attempts": [
+            {
+              "status": "passed",
+              "durationMs": 14048,
+              "retry": 0,
+              "errors": []
+            }
+          ]
+        },
+        {
+          "title": "page /",
+          "source": "tests/smoke/pages.spec.mjs",
+          "project": "mobile",
+          "expectedStatus": "passed",
+          "outcome": "expected",
+          "attempts": [
+            {
+              "status": "passed",
+              "durationMs": 14026,
+              "retry": 0,
+              "errors": []
+            }
+          ]
+        },
+        {
+          "title": "page /#explore",
+          "source": "tests/smoke/pages.spec.mjs",
+          "project": "desktop",
+          "expectedStatus": "passed",
+          "outcome": "expected",
+          "attempts": [
+            {
+              "status": "passed",
+              "durationMs": 7732,
+              "retry": 0,
+              "errors": []
+            }
+          ]
+        },
+        {
+          "title": "page /#explore",
+          "source": "tests/smoke/pages.spec.mjs",
+          "project": "mobile",
+          "expectedStatus": "passed",
+          "outcome": "expected",
+          "attempts": [
+            {
+              "status": "passed",
+              "durationMs": 7405,
+              "retry": 0,
+              "errors": []
+            }
+          ]
+        },
+        {
+          "title": "page /#portfolio",
+          "source": "tests/smoke/pages.spec.mjs",
+          "project": "desktop",
+          "expectedStatus": "passed",
+          "outcome": "expected",
+          "attempts": [
+            {
+              "status": "passed",
+              "durationMs": 7280,
+              "retry": 0,
+              "errors": []
+            }
+          ]
+        },
+        {
+          "title": "page /#portfolio",
+          "source": "tests/smoke/pages.spec.mjs",
+          "project": "mobile",
+          "expectedStatus": "passed",
+          "outcome": "expected",
+          "attempts": [
+            {
+              "status": "passed",
+              "durationMs": 7361,
+              "retry": 0,
+              "errors": []
+            }
+          ]
+        },
+        {
+          "title": "page /#rewards",
+          "source": "tests/smoke/pages.spec.mjs",
+          "project": "desktop",
+          "expectedStatus": "passed",
+          "outcome": "expected",
+          "attempts": [
+            {
+              "status": "passed",
+              "durationMs": 7863,
+              "retry": 0,
+              "errors": []
+            }
+          ]
+        },
+        {
+          "title": "page /#rewards",
+          "source": "tests/smoke/pages.spec.mjs",
+          "project": "mobile",
+          "expectedStatus": "passed",
+          "outcome": "expected",
+          "attempts": [
+            {
+              "status": "passed",
+              "durationMs": 7483,
+              "retry": 0,
+              "errors": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "network": "mainnet",
+      "origin": "https://richpad.fun",
+      "mode": "resilience",
+      "source": "tmp/public-browser-mainnet-resilience-20261213.json",
+      "log": "tmp/public-browser-mainnet-resilience-20261213.log",
+      "stats": {
+        "startTime": "2026-12-13T09:11:33.479Z",
+        "duration": 8151.587,
+        "expected": 4,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "tests": [
+        {
+          "title": "Portfolio navigation focuses its visible heading",
+          "source": "tests/smoke/navigation.spec.mjs",
+          "project": "desktop",
+          "expectedStatus": "passed",
+          "outcome": "expected",
+          "attempts": [
+            {
+              "status": "passed",
+              "durationMs": 3547,
+              "retry": 0,
+              "errors": []
+            }
+          ]
+        },
+        {
+          "title": "Portfolio navigation focuses its visible heading",
+          "source": "tests/smoke/navigation.spec.mjs",
+          "project": "mobile",
+          "expectedStatus": "passed",
+          "outcome": "expected",
+          "attempts": [
+            {
+              "status": "passed",
+              "durationMs": 2940,
+              "retry": 0,
+              "errors": []
+            }
+          ]
+        },
+        {
+          "title": "optional module failure shows guidance while core navigation works",
+          "source": "tests/smoke/startup-recovery.spec.mjs",
+          "project": "desktop",
+          "expectedStatus": "passed",
+          "outcome": "expected",
+          "attempts": [
+            {
+              "status": "passed",
+              "durationMs": 2918,
+              "retry": 0,
+              "errors": []
+            }
+          ]
+        },
+        {
+          "title": "optional module failure shows guidance while core navigation works",
+          "source": "tests/smoke/startup-recovery.spec.mjs",
+          "project": "mobile",
+          "expectedStatus": "passed",
+          "outcome": "expected",
+          "attempts": [
+            {
+              "status": "passed",
+              "durationMs": 3018,
+              "retry": 0,
+              "errors": []
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "totals": {
+    "passed": 24,
+    "failed": 0,
+    "skipped": 0,
+    "flaky": 0
+  }
+}
