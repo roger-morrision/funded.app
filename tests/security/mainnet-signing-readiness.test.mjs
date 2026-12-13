@@ -22,6 +22,11 @@ test('public signing preparation verifies complete fabricated Mainnet program by
  assert.equal(result.publicContext.operator,String(f.operator));assert.equal(result.publicContext.priceSigner,String(f.priceSigner));assert.equal(result.publicContext.guardian,String(f.guardian));
  assert.equal(result.signingEnabled,false);assert.equal(result.financialAdmission,false);assert.equal(result.activationAuthorized,false);assert.equal(result.liveRuntimeAdmitted,false);
  assert.equal(result.executionSupport.launchSubmission,'not-implemented');assert.equal(result.executionSupport.priceSignerService,'devnet-only');assert.equal(result.executionSupport.mainnetBuybackPriceService,'implemented-separate-runtime-unadmitted');assert.equal(result.executionSupport.mainnetBuybackExecution,'not-admitted-or-live-certified');assert.equal(result.conversion.status,'not-supplied');assert.doesNotThrow(()=>JSON.stringify(result));
+ assert.equal(result.executionSupport.launchPreparation,'implemented-unsigned-standard-native-unadmitted');
+ assert.equal(result.executionSupport.launchRegistration,'implemented-exact-original-unadmitted');
+ assert.equal(result.executionSupport.launchSignatureCollection,'not-implemented');
+ assert.equal(result.executionSupport.launchTransport,'not-implemented');
+ assert.equal(result.executionSupport.signingEnabled,false);assert.equal(result.executionSupport.financialAdmission,false);assert.equal(result.executionSupport.activationAuthorized,false);
 });
 test('public signing preparation rejects incomplete release before RPC and unknown changed bytes or roles fail closed',async()=>{
  const {readMainnetSigningReadiness}=await load('server/mainnet-signing-readiness.mjs');
