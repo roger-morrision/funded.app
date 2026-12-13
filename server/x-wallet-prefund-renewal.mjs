@@ -151,7 +151,8 @@ export function createXWalletPrefundingRenewal(admission){
     fresh();
     if(readOuterUserFees){assertOuterState=await readOuterUserFees.captureRenewalGuard();assert(typeof assertOuterState==='function');fresh();}
     const proof=await proveExpired(connection,context,tx,a,fresh);fresh();
-    const draft=await freshDraft(connection,context,old,now,fresh);await assertCurrent();fresh();assert(authorize());return{proof,draft};
+    const [draft]=await Promise.all([freshDraft(connection,context,old,now,fresh),assertCurrent()]);
+    fresh();await readOuterUserFees?.assertFreshAuthorization?.();fresh();assert(authorize());return{proof,draft};
    })(),new Promise((_resolve,reject)=>{timer=setTimeout(()=>{expired=true;reject(Error('Renewal native facts expired.'));},30000);})]));
   }finally{clearTimeout(timer);}
   return store.update(state=>{
