@@ -1,0 +1,175 @@
+{
+  "checkedAt": "2026-12-13T13:27:21.794692+00:00",
+  "scope": "Stored Daily Bonus status only; no dashboard or provider request",
+  "profiles": [
+    {
+      "profile": "devnet",
+      "httpStatus": 200,
+      "snapshotEnabled": true,
+      "payoutEnabled": true,
+      "workerStatus": "degraded",
+      "workerCheckedAt": "2026-12-13T13:26:06.000Z",
+      "workerFailure": {
+        "day": null,
+        "status": "degraded",
+        "httpStatus": null,
+        "rateLimitMentioned": false,
+        "reasonSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "failures": [
+        {
+          "day": "2026-12-12",
+          "status": null,
+          "httpStatus": 429,
+          "rateLimitMentioned": true,
+          "reasonSha256": "58c4022f05a702394035447926494c474da511ae3a63cb7eba4e4b040a4c1e60"
+        }
+      ],
+      "snapshotCount": 30,
+      "snapshotStatuses": [
+        {
+          "day": "2026-12-11",
+          "status": "snapshotted"
+        },
+        {
+          "day": "2026-12-10",
+          "status": "snapshotted"
+        },
+        {
+          "day": "2026-12-09",
+          "status": "snapshotted"
+        },
+        {
+          "day": null,
+          "status": "snapshotted"
+        },
+        {
+          "day": "2026-12-08",
+          "status": "snapshotted"
+        },
+        {
+          "day": "2026-12-07",
+          "status": "snapshotted"
+        },
+        {
+          "day": "2026-12-06",
+          "status": "snapshotted"
+        },
+        {
+          "day": "2026-12-05",
+          "status": "snapshotted"
+        },
+        {
+          "day": "2026-12-04",
+          "status": "snapshotted"
+        },
+        {
+          "day": "2026-12-03",
+          "status": "snapshotted"
+        },
+        {
+          "day": "2026-12-02",
+          "status": "snapshotted"
+        },
+        {
+          "day": null,
+          "status": "snapshotted"
+        },
+        {
+          "day": null,
+          "status": "snapshotted"
+        },
+        {
+          "day": null,
+          "status": "snapshotted"
+        },
+        {
+          "day": null,
+          "status": "snapshotted"
+        },
+        {
+          "day": null,
+          "status": "snapshotted"
+        },
+        {
+          "day": null,
+          "status": "snapshotted"
+        },
+        {
+          "day": null,
+          "status": "snapshotted"
+        },
+        {
+          "day": null,
+          "status": "snapshotted"
+        },
+        {
+          "day": null,
+          "status": "snapshotted"
+        },
+        {
+          "day": null,
+          "status": "snapshotted"
+        },
+        {
+          "day": null,
+          "status": "snapshotted"
+        },
+        {
+          "day": null,
+          "status": "snapshotted"
+        },
+        {
+          "day": null,
+          "status": "snapshotted"
+        },
+        {
+          "day": null,
+          "status": "snapshotted"
+        },
+        {
+          "day": null,
+          "status": "snapshotted"
+        },
+        {
+          "day": null,
+          "status": "snapshotted"
+        },
+        {
+          "day": null,
+          "status": "snapshotted"
+        },
+        {
+          "day": null,
+          "status": "snapshotted"
+        },
+        {
+          "day": null,
+          "status": "snapshotted"
+        }
+      ]
+    },
+    {
+      "profile": "mainnet",
+      "httpStatus": 200,
+      "snapshotEnabled": false,
+      "payoutEnabled": false,
+      "workerStatus": "unavailable",
+      "workerCheckedAt": null,
+      "workerFailure": {
+        "day": null,
+        "status": "unavailable",
+        "httpStatus": null,
+        "rateLimitMentioned": false,
+        "reasonSha256": "aea569660f7bea77db43c31eb8279188037ac4082459540939a71add35eaa9ae"
+      },
+      "failures": [],
+      "snapshotCount": 0,
+      "snapshotStatuses": []
+    }
+  ],
+  "providerRequestsByCollector": 0,
+  "financialTransactionsByCollector": 0,
+  "sourceCandidateDeployedByCollector": false,
+  "liveProviderQuotaCauseKnown": false
+}

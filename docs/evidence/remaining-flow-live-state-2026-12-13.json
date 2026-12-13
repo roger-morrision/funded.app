@@ -1,0 +1,340 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-12-13T13:19:08.348461+00:00",
+  "phase": "post-build-read-only-partial-availability-observation",
+  "allIssuesFixed": false,
+  "baselinePublicSha256": "79c4313c6ee209b02ffcde8e013b12941f9ee678e6ef23ec721083634aa922d6",
+  "reservationHelperSha256": "e1be5a4012439a33577dbf9fe0560e78bdd5da2a007f4246154102b7af602fc5",
+  "collectorSha256": "8c4e5a1ef94f826eb8aa0a010d738200123d8101705824a1b51b8038acca9275",
+  "expectedActiveSources": {
+    "devnet": "11f194c1bf2e4534b4a89ab0f3a001962f56a04d",
+    "mainnet": "6eb28e99665ef0bba076c36fcc3d3bc3d25b5ab4"
+  },
+  "sourceCiCandidates": {
+    "devnet": "78e4734d53e29eb901418868a8ddfdbdc089bf31",
+    "mainnet": "17fb9d2cd11022baf86fbbc350621a8af74b68b9"
+  },
+  "sourceCiCandidatesDeployed": false,
+  "all16ContainerIdentitiesUnchangedSince1117Proof": true,
+  "whitelistedRuntimeBindingsUnchangedDuringCollection": true,
+  "runtimeObservationDigest": "c4ba9774573486896b94aebdcd28832eb2df3f1429e20d75be63739dcb6b9a43",
+  "rawRuntimeObservationDigests": {
+    "before": "8e3828ae576a32475572076a7d791769a97552ad251ce33f39d9c642511b5aed",
+    "after": "396b6fd16ae851652372c4e26c0bf3e90db097c98a49b249f31c2d34e0a8e510"
+  },
+  "comparisonNormalization": "Only Mounts array order is sorted by Destination; every mount field and other whitelisted field is retained.",
+  "runningRoles": 16,
+  "healthyConfiguredChecks": 15,
+  "currentRoles": [
+    {
+      "name": "/funded-vip-devnet-agency-buyback-worker-1",
+      "id": "b7844764a63d5f10a8e26dd058510009caf8e361fe2779809c7c36921043c9db",
+      "image": "sha256:5fb5b506ed95af5752791338721be275a2e5bb0eecdab25f09023b8683edc129",
+      "startedAt": "2026-12-13T09:33:57.213542289Z",
+      "restartCount": 0,
+      "running": true,
+      "health": "healthy"
+    },
+    {
+      "name": "/funded-vip-devnet-app-1",
+      "id": "57c344dfbed0d2066019b90f4193d877550c44f027bde7052225ed09d4258a1a",
+      "image": "sha256:5fb5b506ed95af5752791338721be275a2e5bb0eecdab25f09023b8683edc129",
+      "startedAt": "2026-12-13T09:33:57.212818592Z",
+      "restartCount": 0,
+      "running": true,
+      "health": "healthy"
+    },
+    {
+      "name": "/funded-vip-devnet-buyback-worker-1",
+      "id": "95634fe6b37a2c4ea4e5bec2cc7b9e373e6fa2cf10f63d2654b48735295a8752",
+      "image": "sha256:75f63b1cd0a17cfb6367a8001119396f4e696553bc1e6d66d5e7b7c73585255d",
+      "startedAt": "2026-12-13T07:10:09.876423426Z",
+      "restartCount": 0,
+      "running": true,
+      "health": "healthy"
+    },
+    {
+      "name": "/funded-vip-devnet-db-1",
+      "id": "9d0bf1b03f3b60449e952caa4e696aaff5ef3f054e845a310b3c43227b18d549",
+      "image": "sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73",
+      "startedAt": "2026-12-13T08:28:48.935333903Z",
+      "restartCount": 0,
+      "running": true,
+      "health": "healthy"
+    },
+    {
+      "name": "/funded-vip-devnet-fee-collector-1",
+      "id": "94f2496e188d11bfdc4c4f3eeb6989566a0eed0fe1f6a66566dadb8eaa182db6",
+      "image": "sha256:75f63b1cd0a17cfb6367a8001119396f4e696553bc1e6d66d5e7b7c73585255d",
+      "startedAt": "2026-12-13T07:10:09.893954702Z",
+      "restartCount": 0,
+      "running": true,
+      "health": "healthy"
+    },
+    {
+      "name": "/funded-vip-devnet-price-signer-1",
+      "id": "36afd0cf5cfd90744670e2a4f9525a72bce9e6d8c8fa0941029a9e8a5ff8bb17",
+      "image": "sha256:f24cab2a1364225b4c1d7368625589619763bf6caec19a9c86af8e6efb965b5c",
+      "startedAt": "2026-12-13T08:42:43.340889308Z",
+      "restartCount": 0,
+      "running": true,
+      "health": "healthy"
+    },
+    {
+      "name": "/funded-vip-devnet-rpc-cache-1",
+      "id": "efafe23cc8dc81b3a1bf0cf41aefe37018a8c3160e273ebc3f703be74b87e5d8",
+      "image": "sha256:5af80107c1eeecb484a2269b80a26d12bfa6521787da4663bd9f19f60a163483",
+      "startedAt": "2026-12-13T08:28:49.328222685Z",
+      "restartCount": 0,
+      "running": true,
+      "health": "healthy"
+    },
+    {
+      "name": "/funded-vip-devnet-rpc-gateway-1",
+      "id": "f690d54b35cce6a7fb6f09a81a53dcd18e2bbb894f8db65eb6c6c2ed042384af",
+      "image": "sha256:0f2cab3f12f1d1c25ff499292c809334aae3c4d1ce27a9b0a2b959665fc36604",
+      "startedAt": "2026-12-13T07:10:09.904707719Z",
+      "restartCount": 0,
+      "running": true,
+      "health": "healthy"
+    },
+    {
+      "name": "/funded-vip-devnet-tunnel-1",
+      "id": "fa1ffbc9a458c51d292a6ff68c6a338de878e165c66ba820807b240c9e72ca8e",
+      "image": "sha256:55c7e3e8d89d5e8d20b75a82f3602cbf98e06db406e73e282073cfdc5a9a3af6",
+      "startedAt": "2026-12-13T09:33:58.452867523Z",
+      "restartCount": 0,
+      "running": true,
+      "health": null
+    },
+    {
+      "name": "/richpad-mainnet-app-1",
+      "id": "9fc66cf3d24f1a006d9d19bf1804d784e3fdf3c4a95a0b6e5bd7104363491f02",
+      "image": "sha256:53d33b24e564fd9d25966cbd387db08899a350420c3cf3b0a4928b2aac03284f",
+      "startedAt": "2026-12-13T10:26:01.379409864Z",
+      "restartCount": 0,
+      "running": true,
+      "health": "healthy"
+    },
+    {
+      "name": "/richpad-mainnet-db-1",
+      "id": "35b26625d6d59ce0c1dc2ca6e9e535e5bd94f778be91dd76da69f631cbfe5ffe",
+      "image": "sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73",
+      "startedAt": "2026-12-13T07:10:09.897048362Z",
+      "restartCount": 0,
+      "running": true,
+      "health": "healthy"
+    },
+    {
+      "name": "/richpad-mainnet-https-1",
+      "id": "b68c933a42c8d5a1c80d8905e7cc6cf27b64ea6d8d769671dfb53ea633dcfadc",
+      "image": "sha256:78bd35025c7ba85961dd149ae670315129954e77abe2383ac47c89106b35ade9",
+      "startedAt": "2026-12-13T07:10:09.867810029Z",
+      "restartCount": 0,
+      "running": true,
+      "health": "healthy"
+    },
+    {
+      "name": "/richpad-mainnet-rpc-cache-1",
+      "id": "69168c691a006f2350b0656000a24acd1868f18cb53e33dffe4cf10fda087d7d",
+      "image": "sha256:21090af93f8324db2f0f0f4f38a7c60369d47d917e000c3423d89d2ae2883537",
+      "startedAt": "2026-12-13T07:10:09.838581884Z",
+      "restartCount": 0,
+      "running": true,
+      "health": "healthy"
+    },
+    {
+      "name": "/richpad-mainnet-rpc-gateway-1",
+      "id": "f8551e970c34fe26b3f2b9ce5d55e891a2925476b22a3882cd0ca4e61aefe04f",
+      "image": "sha256:0f2cab3f12f1d1c25ff499292c809334aae3c4d1ce27a9b0a2b959665fc36604",
+      "startedAt": "2026-12-13T07:10:09.900442706Z",
+      "restartCount": 0,
+      "running": true,
+      "health": "healthy"
+    },
+    {
+      "name": "/richpad-program-mainnet-prep-cache-1",
+      "id": "6baaddbe5626613a01df0b46f6f11de1a99ed80539101ecc7128766048fca0b8",
+      "image": "sha256:21090af93f8324db2f0f0f4f38a7c60369d47d917e000c3423d89d2ae2883537",
+      "startedAt": "2026-12-13T07:10:09.872002214Z",
+      "restartCount": 0,
+      "running": true,
+      "health": "healthy"
+    },
+    {
+      "name": "/richpad-program-mainnet-prep-db-1",
+      "id": "b28448a4f77b13d1650c13883ed0fa8ade2077beba23d8f1f3f06c8c2bd7b1c4",
+      "image": "sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73",
+      "startedAt": "2026-12-13T07:10:09.817064846Z",
+      "restartCount": 0,
+      "running": true,
+      "health": "healthy"
+    }
+  ],
+  "sixExplicitPrivateReservations": {
+    "funded_vip_devnet_database": {
+      "db": "172.24.0.2",
+      "app": "172.24.0.3",
+      "rpc-gateway": "172.24.0.4",
+      "agency-buyback-worker": "172.24.0.5"
+    },
+    "funded-vip-devnet_rpc-cache": {
+      "rpc-cache": "172.26.0.2",
+      "rpc-gateway": "172.26.0.3"
+    }
+  },
+  "allSixVerifiedBeforeAndAfter": true,
+  "freshPublic": [
+    {
+      "origin": "https://funded.vip",
+      "profile": "devnet",
+      "routes": [
+        {
+          "path": "/api/health",
+          "method": "GET",
+          "httpStatus": 200,
+          "ok": true
+        },
+        {
+          "path": "/api/status",
+          "method": "GET",
+          "httpStatus": 200,
+          "status": "operational",
+          "cluster": "devnet",
+          "build": "11f194c1bf2e4534b4a89ab0f3a001962f56a04d",
+          "scope": "storage-network-and-v3-settlement-evidence"
+        },
+        {
+          "path": "/api/readiness",
+          "method": "GET",
+          "httpStatus": 200,
+          "status": "blocked",
+          "cluster": "devnet",
+          "ready": false,
+          "scope": "configuration-only",
+          "configurationComplete": false,
+          "missing": [
+            "productionRpc",
+            "marketProvider"
+          ]
+        },
+        {
+          "path": "/api/v3-launch-config",
+          "method": "GET",
+          "httpStatus": 200,
+          "cluster": "devnet",
+          "ready": true
+        }
+      ],
+      "mainnetExecutionSupport": null
+    },
+    {
+      "origin": "https://richpad.fun",
+      "profile": "mainnet",
+      "routes": [
+        {
+          "path": "/api/health",
+          "method": "GET",
+          "httpStatus": 200,
+          "ok": true
+        },
+        {
+          "path": "/api/status",
+          "method": "GET",
+          "httpStatus": 200,
+          "status": "operational",
+          "cluster": "mainnet-beta",
+          "build": "6eb28e99665ef0bba076c36fcc3d3bc3d25b5ab4",
+          "scope": "storage-network-and-v3-settlement-evidence"
+        },
+        {
+          "path": "/api/readiness",
+          "method": "GET",
+          "httpStatus": 200,
+          "status": "blocked",
+          "cluster": "mainnet-beta",
+          "ready": false,
+          "scope": "configuration-only",
+          "configurationComplete": false,
+          "missing": [
+            "feeRouterProgram",
+            "productionRpc",
+            "keeper",
+            "rewardProgram",
+            "communityVault",
+            "xAttestation"
+          ]
+        },
+        {
+          "path": "/api/v3-launch-config",
+          "method": "GET",
+          "httpStatus": 200,
+          "cluster": "mainnet-beta",
+          "ready": false
+        }
+      ],
+      "mainnetExecutionSupport": {
+        "launchSubmission": "not-implemented",
+        "launchPreparation": "implemented-unsigned-standard-native-unadmitted",
+        "launchRegistration": "implemented-exact-original-unadmitted",
+        "launchSignatureCollection": "not-implemented",
+        "launchTransport": "not-implemented",
+        "applicationSignerService": "devnet-only",
+        "priceSignerService": "devnet-only",
+        "mainnetBuybackPriceService": "implemented-separate-runtime-unadmitted",
+        "mainnetBuybackExecution": "not-admitted-or-live-certified",
+        "tokenConversion": "separate-purpose-built-production-runtime",
+        "communitySnapshotApproval": "manual-offline-upgrade-owner",
+        "signingEnabled": false,
+        "financialAdmission": false,
+        "activationAuthorized": false
+      }
+    }
+  ],
+  "publicGetRequests": 8,
+  "userAgent": "Funded-ReadOnly-Acceptance/1",
+  "devnetProcessObservation": {
+    "originalPrimaryPid": 8,
+    "apiOnlyBridgePid": 4650,
+    "processStartTicksMatchPinnedProof": true,
+    "apiListeners": 1,
+    "temporaryReadOnlyProbeProcess": true,
+    "bridgePersistentAcrossContainerRestart": false
+  },
+  "shutdownEvents": [
+    {
+      "at": "2026-12-13T10:32:36.033135941Z",
+      "event": "reward_shutdown_started",
+      "signal": "SIGTERM",
+      "handlers": 0,
+      "writeResponses": 0
+    },
+    {
+      "at": "2026-12-13T10:32:36.038785974Z",
+      "event": "reward_shutdown_failed",
+      "stage": "http-handlers",
+      "code": "DRAIN_UNCONFIRMED",
+      "signal": "SIGTERM"
+    }
+  ],
+  "oldPrimaryDrainConfirmed": false,
+  "oldPrimaryFinancialQuiescenceCertified": false,
+  "bridgeSchedulerPolicy": {
+    "basis": "pinned bridge-start proof plus unchanged process identity; not a new runtime heap inspection",
+    "mode": "api-only",
+    "started": [],
+    "outflowAlertsEnabled": false
+  },
+  "mainnetProgramAdmission": false,
+  "coldRestartAdmitted": false,
+  "imageBuildActivationPerformed": false,
+  "collectorSignalsSent": 0,
+  "collectorFinancialTransactions": 0,
+  "collectorRetiredProcesses": 0,
+  "limitations": [
+    "The API bridge is temporary and will not survive a container restart.",
+    "No environment values, keys, raw database rows, or FILE business records are read or published. HTTP and log payloads are projected transiently; only whitelisted fields are retained.",
+    "Only whitelisted Docker runtime metadata and process identities are inspected; complete runtime binding preservation since 11:17 remains inherited evidence.",
+    "No Daily Bonus snapshot, payout, original accepted-send drain, financial quiescence, or production admission is certified."
+  ]
+}
