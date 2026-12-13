@@ -3,10 +3,14 @@ import {readMainnetLaunchContext} from './mainnet-launch-context.mjs';
 import {validateProductionConversionConfig} from './production-conversion-runtime.mjs';
 
 // Implementation inventory, never deployment admission or a signing capability.
-// These paths deliberately retain their current Mainnet refusal until their
-// separate production implementations and exact operational policies are reviewed.
+// Reviewed Standard/native preparation and exact-original registration are
+// implemented separately from application signature collection and transport.
+// Their exact release, policy and operational admission remain required.
 export function mainnetExecutionSupport(){return{
- launchSubmission:'not-implemented',launchRegistration:'not-implemented',
+ launchSubmission:'not-implemented',
+ launchPreparation:'implemented-unsigned-standard-native-unadmitted',
+ launchRegistration:'implemented-exact-original-unadmitted',
+ launchSignatureCollection:'not-implemented',launchTransport:'not-implemented',
  applicationSignerService:'devnet-only',priceSignerService:'devnet-only',
  mainnetBuybackPriceService:'implemented-separate-runtime-unadmitted',
  mainnetBuybackExecution:'not-admitted-or-live-certified',
