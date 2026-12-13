@@ -1,0 +1,128 @@
+{
+  "schema": "devnet-x-claim-renewal-timing-release-v1",
+  "releaseRevision": "11f194c1bf2e4534b4a89ab0f3a001962f56a04d",
+  "sourceBaseRevision": "66e265749befb47a323cc4bed38203cacf0eef8a",
+  "intermediateRevision": "a1645cfb4db5cc901867f9c317df95bd7aa16bdc",
+  "origin": "https://funded.vip",
+  "cluster": "devnet",
+  "image": "sha256:5fb5b506ed95af5752791338721be275a2e5bb0eecdab25f09023b8683edc129",
+  "scope": "Application deployment and read-only claim preparation verification; owner signatures and live payout remain unverified",
+  "sourceFilesChanged": [
+    "server/x-wallet-prefund-renewal.mjs",
+    "tests/x-wallet-prefund-renewal.test.mjs"
+  ],
+  "verification": {
+    "rootTests": 1582,
+    "rootFailed": 0,
+    "rootSkipped": 0,
+    "exactImageClaimTests": 69,
+    "exactImageFailed": 0,
+    "exactImageSkipped": 0,
+    "initialSyntaxFiles": 1977,
+    "maintainedSourceFiles": 2280,
+    "productionBuildPassed": true,
+    "sourceBudgetPassed": true,
+    "shippedGitFilesMatched": 2927,
+    "alreadyAbsentDockerIgnoredFiles": 100,
+    "independentReview": "No actionable findings; final revocation regression passed separately after full root run."
+  },
+  "candidateLiveReadCheck": {
+    "at": "2026-12-13T09:29:43.476Z",
+    "build": "a1645cfb4db5cc901867f9c317df95bd7aa16bdc",
+    "elapsedMs": 72761,
+    "scope": "deployed runtime with cloned live state; synthetic session; no live writes, signer or transport",
+    "status": 202,
+    "phase": "funding",
+    "code": null,
+    "renewalError": null,
+    "forbiddenRpc": 0,
+    "snapshotWrites": 2,
+    "freshApproval": true,
+    "unsignedApproval": true,
+    "plannedRewardLamports": "812818",
+    "quotedNetworkFeeLamports": "10000",
+    "archiveCount": 2,
+    "predecessorArchivePreserved": true,
+    "stoppedBeforeWalletApproval": true
+  },
+  "agentFinancialTransactionsSubmitted": 0,
+  "liveClaimMutationByVerification": false,
+  "shutdownQualification": "Both rollouts exceeded their previous app graceful-stop limit. Docker exit 137 was observed; graceful financial draining is not certified. All five selected funding records remain hash-identical to their pre-deployment state.",
+  "verificationPending": [],
+  "verifiedAt": "2026-12-13T09:36:33.237342+00:00",
+  "deployedFlow": {
+    "at": "2026-12-13T09:35:42.973Z",
+    "build": "11f194c1bf2e4534b4a89ab0f3a001962f56a04d",
+    "elapsedMs": 76682,
+    "scope": "deployed runtime with cloned live state; synthetic session; no live writes, signer or transport",
+    "status": 202,
+    "phase": "funding",
+    "code": null,
+    "renewalError": null,
+    "forbiddenRpc": 0,
+    "snapshotWrites": 2,
+    "freshApproval": true,
+    "unsignedApproval": true,
+    "plannedRewardLamports": "812818",
+    "quotedNetworkFeeLamports": "10000",
+    "archiveCount": 2,
+    "predecessorArchivePreserved": true,
+    "stoppedBeforeWalletApproval": true
+  },
+  "deployment": {
+    "mode": "verify",
+    "directory": "/opt/funded-vip-devnet/x-claim-renewal-11f194c1-20261213",
+    "retainedIdentitiesUnchanged": true,
+    "runtimeBindingsUnchanged": true,
+    "services": [
+      {
+        "name": "/funded-vip-devnet-agency-buyback-worker-1",
+        "id": "b7844764a63d5f10a8e26dd058510009caf8e361fe2779809c7c36921043c9db",
+        "image": "sha256:5fb5b506ed95af5752791338721be275a2e5bb0eecdab25f09023b8683edc129",
+        "build": "11f194c1bf2e4534b4a89ab0f3a001962f56a04d",
+        "status": "running",
+        "health": "healthy"
+      },
+      {
+        "name": "/funded-vip-devnet-app-1",
+        "id": "57c344dfbed0d2066019b90f4193d877550c44f027bde7052225ed09d4258a1a",
+        "image": "sha256:5fb5b506ed95af5752791338721be275a2e5bb0eecdab25f09023b8683edc129",
+        "build": "11f194c1bf2e4534b4a89ab0f3a001962f56a04d",
+        "status": "running",
+        "health": "healthy"
+      },
+      {
+        "name": "/funded-vip-devnet-tunnel-1",
+        "id": "fa1ffbc9a458c51d292a6ff68c6a338de878e165c66ba820807b240c9e72ca8e",
+        "image": "sha256:55c7e3e8d89d5e8d20b75a82f3602cbf98e06db406e73e282073cfdc5a9a3af6",
+        "build": null,
+        "status": "running",
+        "health": null
+      }
+    ]
+  },
+  "public": [
+    {
+      "path": "/api/health",
+      "httpStatus": 200,
+      "ok": true,
+      "ready": null
+    },
+    {
+      "path": "/api/v3-launch-config",
+      "httpStatus": 200,
+      "ok": null,
+      "ready": true
+    }
+  ],
+  "predecessorExits": [
+    {
+      "service": "app",
+      "time": 1797154437,
+      "exitCode": "137"
+    }
+  ],
+  "claimHashesUnchanged": true,
+  "liveXSchedules": 0,
+  "remainingOwnerAction": "Sign in with the same X account and receiving wallet and personally approve fresh claim phases. Finalized live payout and final fee/net accounting are not verified."
+}
