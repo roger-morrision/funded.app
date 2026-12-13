@@ -2816,6 +2816,22 @@
         "each facade owns its own transaction payloads even for the same connection and signature",
         "other RPC calls run against the original receiver and read fresh data"
       ]
+    },
+    {
+      "path": "tests/security/mainnet-launch-signatures.test.mjs",
+      "requiredTests": [
+        "independent two and three signer fragments assemble in every order to the exact SDK signed wire",
+        "partial assembly preserves base signatures through zero fragments and duplicate contributions without mutating inputs",
+        "every nonzero base and fragment contribution is verified even when another input already fills its slot",
+        "different valid signatures for one signer refuse instead of replacing base or earlier fragment bytes",
+        "changed blockhash fee payer instructions privileges lookup indexes and signer count cannot replace the pinned message",
+        "original pins require an unsigned canonical wire its exact message hash and distinct compiled two or three signer order",
+        "legacy noncanonical base64 noncanonical shortvec trailing truncated and oversized wires refuse at every input boundary",
+        "noncanonical Ed25519 scalars accepted by NaCl but rejected by native verification cannot enter assembly",
+        "noncanonical points and small order signer or signature encodings cannot claim cryptographic completeness",
+        "canonical signer keys from RFC8032 remain usable with SDK and native verified message signatures",
+        "real SDK prepared Standard fragments equal independently all-required SDK signed bytes without renewal or admission"
+      ]
     }
   ]
 }

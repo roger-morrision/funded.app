@@ -10,6 +10,7 @@ export function mainnetExecutionSupport(){return{
  launchSubmission:'not-implemented',
  launchPreparation:'implemented-unsigned-standard-native-unadmitted',
  launchRegistration:'implemented-exact-original-unadmitted',
+ launchSignatureAssembly:'implemented-offline-independent-fragments-library-only',
  launchSignatureCollection:'not-implemented',launchTransport:'not-implemented',
  applicationSignerService:'devnet-only',priceSignerService:'devnet-only',
  mainnetBuybackPriceService:'implemented-separate-runtime-unadmitted',
