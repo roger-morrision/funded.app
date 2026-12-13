@@ -1,0 +1,8 @@
+{
+  "status": "read-only-refresh-refused",
+  "errorType": "Refused",
+  "code": "bounded-read-failed",
+  "collectorSignalsSent": 0,
+  "collectorFinancialTransactions": 0,
+  "collectorRetiredProcesses": 0
+}

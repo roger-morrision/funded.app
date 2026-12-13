@@ -1,0 +1,19 @@
+{
+  "checkedAt": "2026-12-13T09:07:01.590497+00:00",
+  "scope": "Devnet agency build alignment with current app; no new financial implementation",
+  "appBuild": "66e265749befb47a323cc4bed38203cacf0eef8a",
+  "appImage": "sha256:2260dcffdce43d873341443a3e88b0b69ebf107a7825442f776ae6acf0988dc5",
+  "oldAgencyId": "97a4b751828b3c97123c0977b46ed7666830497aa8fec8a27ee4d21b12cae7d1",
+  "newAgencyId": "7e7fd9061885543c88508090417c2ad1f9f4fbb4ef456f0cc8e2c35a2f54f664",
+  "agencyHealth": "healthy",
+  "gracefulPredecessorExitCode": 0,
+  "sameFinancialCodeBetweenRevisions": true,
+  "exactImageOfflineTestsPassed": true,
+  "privateNetworkReservationsValidated": true,
+  "retainedEightDevnetAndSevenMainnetIdentitiesAndBindingsUnchanged": true,
+  "agencyNonBuildBindingsUnchanged": true,
+  "acceptedCompose": "/opt/richpad/devnet-agency-readiness-recovery-20261213T090556Z/compose.candidate.json",
+  "rollbackCompose": "/opt/richpad/devnet-agency-readiness-recovery-20261213T090556Z/compose.rollback.json",
+  "agentFinancialTransactionsSubmitted": 0,
+  "mainnetActivationChanged": false
+}

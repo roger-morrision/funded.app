@@ -11,16 +11,29 @@ export function buildProductionReadiness(env = {}) {
   let productionRpcConfigured = false;
   try {
     const url = new URL(env.SOLANA_RPC_URL);
-    productionRpcConfigured = matchingNetwork && cluster === 'mainnet-beta' && url.protocol === 'https:'
-      && !/localhost|127\.|\[::1\]|devnet|testnet/i.test(url.hostname);
+    // Keep the public check ID, but inventory the selected deployment network.
+    // Devnet's enabled central gateway uses HTTP inside the service network.
+    const gateway = cluster === 'devnet' && url.protocol === 'http:' && env.FUNDED_RPC_GATEWAY_ENABLED === 'true'
+      && Boolean(env.FUNDED_RPC_GATEWAY_URL)
+      && url.href === new URL(env.FUNDED_RPC_GATEWAY_URL).href;
+    productionRpcConfigured = matchingNetwork && !/localhost|127\.|\[::1\]/i.test(url.hostname)
+      && (cluster === 'mainnet-beta'
+        ? url.protocol === 'https:' && !/devnet|testnet/i.test(url.hostname)
+        : !/mainnet|testnet/i.test(url.hostname) && (url.protocol === 'https:' || gateway));
   } catch { /* Configuration diagnostics never probe an arbitrary URL. */ }
+  let pumpConfigured = false;
+  try {
+    // Match the public Pump source instantiated by server/index.mjs.
+    const endpoint = env.PUMP_API_URL || 'https://frontend-api-v3.pump.fun';
+    pumpConfigured = present(endpoint) && new URL(endpoint).protocol === 'https:';
+  } catch { /* An invalid optional provider is not configured. */ }
   const checks = [
     ['matchingNetwork', matchingNetwork],
     ['feeRouterProgram', v3 || address(env.FUNDED_FEE_ROUTER_PROGRAM_ID) || address(env.VITE_FUNDED_FEE_ROUTER_PROGRAM_ID)],
     ['productionRpc', productionRpcConfigured],
     ['keeper', isKeeperEnabled(env) && present(env.SOLANA_KEEPER_SECRET_KEY)],
     ['persistentStore', present(env.DATABASE_URL) && !present(env.FUNDED_STORE_PATH)],
-    ['marketProvider', present(env.BIRDEYE_API_KEY)],
+    ['marketProvider', present(env.BIRDEYE_API_KEY) || pumpConfigured],
     // The merged V3 router owns rewards and community custody; legacy aliases
     // are not missing dependencies when that shared program is configured.
     ['rewardProgram', v3 || address(env.FUNDED_REWARD_PROGRAM_ID)],

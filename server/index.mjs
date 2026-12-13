@@ -405,9 +405,9 @@ const { handleLaunchPreview, handleLaunchSupport } = createLaunchSupportRoutes({
 
 async function handle(req, res) {
   const requestId = applyHttpPolicy(req, res);
+  let url;
   try {
   // Routing does not depend on the untrusted Host header being a valid URL.
-  let url;
   try { url = new URL(req.url, 'http://localhost'); }
   catch { throw invalidRequest('Invalid request URL.'); }
   if(mainnetMutationBlocked(solanaCluster,req.method,url.pathname))return json(res,403,{error:'Mainnet is read-only until the financial release is verified.'});

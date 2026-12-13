@@ -1,0 +1,480 @@
+{
+  "schemaVersion": 1,
+  "scope": "Exact immutable reporting-release image preparation only; no live rollout or financial admission",
+  "images": [
+    {
+      "profile": "mainnet",
+      "sourceRevision": "6eb28e99665ef0bba076c36fcc3d3bc3d25b5ab4",
+      "immutableImage": "sha256:53d33b24e564fd9d25966cbd387db08899a350420c3cf3b0a4928b2aac03284f",
+      "tag": "funded-readiness-mainnet:6eb28e99665ef0bba076c36fcc3d3bc3d25b5ab4",
+      "nodeVersion": "24.24.0",
+      "pinnedNodeBase": "node@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8",
+      "buildProofSha256": "321837bba6d11eada5dc586ac571b6c1f0721295c0554abe50b69425fb34edc4",
+      "source": {
+        "sourceProofSha256": "0f7e12bee85cda45a9cc89f83486529bfdb968e02e5835152aac9772d18a080f",
+        "gitBlobManifestSha256": "25a4e37d8916c27ffd51d6d2686e4a6f375ed416776f2ab6273a62d3ddc310e0",
+        "verifiedSourceBlobCount": 3007,
+        "fullCandidateGitBlobCount": 3007,
+        "reusedExactPublicSourceBlobs": 0,
+        "imageCopiedGitBlobCount": 2907,
+        "imageOmittedGitBlobCount": 100,
+        "omissionPolicy": "Exactly the committed Git-verified Dockerignore; verified in immutable image",
+        "normalizedCrLfFileCount": 2897
+      },
+      "imageVerification": {
+        "sha256": "54ef1b94544dc384a03d6d2d905386e5c5aab9b9174ffeeb26dff777834c8995",
+        "runtimeImports": "passed",
+        "buildSettingsSha256": "51d46c762bcf5b4df0fb51fb04f67432711ca71899ccc408425c718eda013bb6",
+        "indexSha256": "e615ecc55dd54b3800c1dc6ea5d842741fb2cb88cc682a4aabbeea99f4a2b051",
+        "buildSettings": {
+          "schemaVersion": 1,
+          "cluster": "mainnet-beta",
+          "exploreCluster": "mainnet-beta",
+          "mainnetEnabled": true,
+          "mainnetReadOnly": false,
+          "readOnlyPreview": false,
+          "devWalletEnabled": false,
+          "publicIdentity": {
+            "routerProgram": "",
+            "fundedMint": "Bv1a7cEj5aRnJQhMw4kRQqAFesMSd5LwcDnUzq52BMmr",
+            "fundedPool": "",
+            "tradeFeeRecipient": "M1HfA8vPXwGGn8uv5p9BZSYjsh4jhxhoMfDx2sGsj4M",
+            "tradeFeeBps": "100",
+            "apiBase": "/"
+          },
+          "sourceDigest": "067a278e52a31ecd2396b921701f30bfd3fe648d7c9a2ba53f32a64a43199fa5"
+        }
+      },
+      "offlineImageTests": {
+        "counts": {
+          "tests": 20,
+          "pass": 20,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "logSha256": "b973d5fdc72e84c1816a1cee8c2d634fcd2e073c122c779d649651e59bbfada7",
+        "network": "none",
+        "productionCredentialsMounted": false,
+        "scope": "Includes exact-image actual API initialization and graceful shutdown fixtures; no live accepted-send or financial settlement proof"
+      },
+      "originalRawRuntimeServicesUnchanged": false,
+      "checkedRuntimePreservation": {
+        "status": "verified-build-runtime-unchanged",
+        "unchanged": true,
+        "retainedOriginalRawResult": false
+      },
+      "runtimeOrderingSupplement": {
+        "checkedAt": "2026-12-13T10:06:12.705933+00:00",
+        "profile": "mainnet",
+        "sourceRevision": "6eb28e99665ef0bba076c36fcc3d3bc3d25b5ab4",
+        "normalizations": [
+          "Complete .Mounts entries sorted by unique Destination",
+          "Complete .HostConfig.Mounts entries sorted by unique Target"
+        ],
+        "services": [
+          {
+            "name": "/funded-vip-devnet-agency-buyback-worker-1",
+            "sameIdImageAndStart": true,
+            "rawBindingsEqual": true,
+            "allBindingsEqualAfterMountOrdering": true,
+            "changedSections": []
+          },
+          {
+            "name": "/funded-vip-devnet-app-1",
+            "sameIdImageAndStart": true,
+            "rawBindingsEqual": false,
+            "allBindingsEqualAfterMountOrdering": true,
+            "changedSections": [
+              "Mounts"
+            ]
+          },
+          {
+            "name": "/funded-vip-devnet-buyback-worker-1",
+            "sameIdImageAndStart": true,
+            "rawBindingsEqual": true,
+            "allBindingsEqualAfterMountOrdering": true,
+            "changedSections": []
+          },
+          {
+            "name": "/funded-vip-devnet-db-1",
+            "sameIdImageAndStart": true,
+            "rawBindingsEqual": false,
+            "allBindingsEqualAfterMountOrdering": true,
+            "changedSections": [
+              "Mounts"
+            ]
+          },
+          {
+            "name": "/funded-vip-devnet-fee-collector-1",
+            "sameIdImageAndStart": true,
+            "rawBindingsEqual": true,
+            "allBindingsEqualAfterMountOrdering": true,
+            "changedSections": []
+          },
+          {
+            "name": "/funded-vip-devnet-price-signer-1",
+            "sameIdImageAndStart": true,
+            "rawBindingsEqual": false,
+            "allBindingsEqualAfterMountOrdering": true,
+            "changedSections": [
+              "Mounts"
+            ]
+          },
+          {
+            "name": "/funded-vip-devnet-rpc-cache-1",
+            "sameIdImageAndStart": true,
+            "rawBindingsEqual": true,
+            "allBindingsEqualAfterMountOrdering": true,
+            "changedSections": []
+          },
+          {
+            "name": "/funded-vip-devnet-rpc-gateway-1",
+            "sameIdImageAndStart": true,
+            "rawBindingsEqual": true,
+            "allBindingsEqualAfterMountOrdering": true,
+            "changedSections": []
+          },
+          {
+            "name": "/funded-vip-devnet-tunnel-1",
+            "sameIdImageAndStart": true,
+            "rawBindingsEqual": true,
+            "allBindingsEqualAfterMountOrdering": true,
+            "changedSections": []
+          },
+          {
+            "name": "/richpad-mainnet-app-1",
+            "sameIdImageAndStart": true,
+            "rawBindingsEqual": false,
+            "allBindingsEqualAfterMountOrdering": true,
+            "changedSections": [
+              "Mounts"
+            ]
+          },
+          {
+            "name": "/richpad-mainnet-db-1",
+            "sameIdImageAndStart": true,
+            "rawBindingsEqual": true,
+            "allBindingsEqualAfterMountOrdering": true,
+            "changedSections": []
+          },
+          {
+            "name": "/richpad-mainnet-https-1",
+            "sameIdImageAndStart": true,
+            "rawBindingsEqual": true,
+            "allBindingsEqualAfterMountOrdering": true,
+            "changedSections": []
+          },
+          {
+            "name": "/richpad-mainnet-rpc-cache-1",
+            "sameIdImageAndStart": true,
+            "rawBindingsEqual": true,
+            "allBindingsEqualAfterMountOrdering": true,
+            "changedSections": []
+          },
+          {
+            "name": "/richpad-mainnet-rpc-gateway-1",
+            "sameIdImageAndStart": true,
+            "rawBindingsEqual": false,
+            "allBindingsEqualAfterMountOrdering": true,
+            "changedSections": [
+              "Mounts"
+            ]
+          },
+          {
+            "name": "/richpad-program-mainnet-prep-cache-1",
+            "sameIdImageAndStart": true,
+            "rawBindingsEqual": true,
+            "allBindingsEqualAfterMountOrdering": true,
+            "changedSections": []
+          },
+          {
+            "name": "/richpad-program-mainnet-prep-db-1",
+            "sameIdImageAndStart": true,
+            "rawBindingsEqual": true,
+            "allBindingsEqualAfterMountOrdering": true,
+            "changedSections": []
+          }
+        ],
+        "all16IdsImagesAndStartUnchanged": true,
+        "all16CompleteBindingsUnchangedAfterOrdering": true,
+        "originalBuildProofSha256": "321837bba6d11eada5dc586ac571b6c1f0721295c0554abe50b69425fb34edc4",
+        "beforeInspectSha256": "966b1c87b150d480899167d048b0c67f866bf8b88edd4d09a714b1b09d6090b7",
+        "afterInspectSha256": "85c29f4a50bf4cccbc350e07320c19c37c1844276b299ad630a0c7ae0d73ba76",
+        "originalFailureRetained": true,
+        "serviceActivationPerformed": false
+      },
+      "runtimeOrderingSupplementSha256": "004b07108b592e3c801e42469a005a40ce8aa4596a13a0c6834c03bfdb3650aa",
+      "browserAssetComparison": {
+        "schemaVersion": 1,
+        "profile": "mainnet",
+        "baselineImage": "sha256:bfb997598ac9b68f3b2797e44b6a9653389b1ca7f446380eee20997998135e4a",
+        "candidateImage": "sha256:53d33b24e564fd9d25966cbd387db08899a350420c3cf3b0a4928b2aac03284f",
+        "sourceRevision": "6eb28e99665ef0bba076c36fcc3d3bc3d25b5ab4",
+        "status": "identical-browser-assets",
+        "comparedFileCount": 236,
+        "metadataExclusions": [
+          "build-settings.json",
+          "release.json"
+        ],
+        "missingPaths": [],
+        "extraPaths": [],
+        "changedPaths": [],
+        "network": "none",
+        "credentialsMounted": false,
+        "financialTransactions": 0,
+        "scope": "Exact remaining browser asset bytes including index, bundles, styles, artwork and embedded tier/jackpot constants. Source-revision metadata is separately verified."
+      },
+      "browserAssetComparisonSha256": "10d5b311cd4e9e12694081df84cc1cd48c3d2472b08a42100c807b0a9247d496",
+      "retainedRawOrderingFailure": {
+        "originalProofUnchanged": true,
+        "originalProofSha256": "321837bba6d11eada5dc586ac571b6c1f0721295c0554abe50b69425fb34edc4"
+      },
+      "serviceActivationPerformed": false,
+      "financialAdmission": false,
+      "programActivationAuthorized": false
+    },
+    {
+      "profile": "devnet",
+      "sourceRevision": "28fcd78e40478914e0a2c0df0666c4f79677939b",
+      "immutableImage": "sha256:7e9e8335bdfd686ba442d160a213eb015238da2bc931e84316e98637e3609c98",
+      "tag": "funded-readiness-devnet:28fcd78e40478914e0a2c0df0666c4f79677939b",
+      "nodeVersion": "24.24.0",
+      "pinnedNodeBase": "node@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8",
+      "buildProofSha256": "c77ec4f4ca2c8dd43a5b99b67636e84bb1932ae3dc5b33f53645f160c228771a",
+      "source": {
+        "sourceProofSha256": "847042d83df95befd6a90f4ef963a9675baed3968613ec9778895da0d2b090fb",
+        "gitBlobManifestSha256": "fa3109cebc5b4c74ddd34e3aa1e901eeb32533cc7b81d7e1c072d15ab06d3b7e",
+        "verifiedSourceBlobCount": 2928,
+        "fullCandidateGitBlobCount": 3028,
+        "reusedExactPublicSourceBlobs": 2923,
+        "imageCopiedGitBlobCount": 2928,
+        "imageOmittedGitBlobCount": 100,
+        "omissionPolicy": "Exactly the committed Git-verified Dockerignore; verified in immutable image",
+        "normalizedCrLfFileCount": 0
+      },
+      "imageVerification": {
+        "sha256": "fa3b8a1a116a017d61bc3ddef0a7843e21a7c91dcb2d42b7b4725db27475e8db",
+        "runtimeImports": "passed",
+        "buildSettingsSha256": "a45eeb5b70ecc007f1bac6c9b4fd5ecacf456ad514c23856833f442b4fa0a82b",
+        "indexSha256": "b0d1e9faeaa91ca87dd1e550c0ac2296062e4f10426af342c6e98a376b605782",
+        "buildSettings": {
+          "schemaVersion": 1,
+          "cluster": "devnet",
+          "exploreCluster": "devnet",
+          "mainnetEnabled": false,
+          "mainnetReadOnly": false,
+          "readOnlyPreview": false,
+          "devWalletEnabled": false,
+          "publicIdentity": {
+            "routerProgram": "9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf",
+            "fundedMint": "C5JFX2W3YtLDmiZeUTcYjfLqXPWmW2GZZC5fbxv7ut64",
+            "fundedPool": "EKKUWqwbZKeq4hdth8kdYuHZBtvxDCu3kZahHATbba32",
+            "tradeFeeRecipient": "CmhmRtKYExJC76R5nsPV9ovPYacoEQFEL7VhaKRZmLy2",
+            "tradeFeeBps": "100",
+            "apiBase": "/"
+          },
+          "sourceDigest": "413f4f7552c4889cec36e863927144147a18287c5c458f832a5c01c5c3793f50"
+        }
+      },
+      "offlineImageTests": {
+        "counts": {
+          "tests": 20,
+          "pass": 20,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "logSha256": "266d6e2fb731f3f4f5b521315c8f59c67d17d956e7d9b484f1aaf48dfc206b28",
+        "network": "none",
+        "productionCredentialsMounted": false,
+        "scope": "Includes exact-image actual API initialization and graceful shutdown fixtures; no live accepted-send or financial settlement proof"
+      },
+      "originalRawRuntimeServicesUnchanged": false,
+      "checkedRuntimePreservation": {
+        "status": "verified-build-runtime-unchanged",
+        "unchanged": true,
+        "retainedOriginalRawResult": false
+      },
+      "runtimeOrderingSupplement": {
+        "checkedAt": "2026-12-13T10:09:16.634934+00:00",
+        "profile": "devnet",
+        "sourceRevision": "28fcd78e40478914e0a2c0df0666c4f79677939b",
+        "normalizations": [
+          "Complete .Mounts entries sorted by unique Destination",
+          "Complete .HostConfig.Mounts entries sorted by unique Target"
+        ],
+        "services": [
+          {
+            "name": "/funded-vip-devnet-agency-buyback-worker-1",
+            "sameIdImageAndStart": true,
+            "rawBindingsEqual": true,
+            "allBindingsEqualAfterMountOrdering": true,
+            "changedSections": []
+          },
+          {
+            "name": "/funded-vip-devnet-app-1",
+            "sameIdImageAndStart": true,
+            "rawBindingsEqual": true,
+            "allBindingsEqualAfterMountOrdering": true,
+            "changedSections": []
+          },
+          {
+            "name": "/funded-vip-devnet-buyback-worker-1",
+            "sameIdImageAndStart": true,
+            "rawBindingsEqual": true,
+            "allBindingsEqualAfterMountOrdering": true,
+            "changedSections": []
+          },
+          {
+            "name": "/funded-vip-devnet-db-1",
+            "sameIdImageAndStart": true,
+            "rawBindingsEqual": false,
+            "allBindingsEqualAfterMountOrdering": true,
+            "changedSections": [
+              "Mounts"
+            ]
+          },
+          {
+            "name": "/funded-vip-devnet-fee-collector-1",
+            "sameIdImageAndStart": true,
+            "rawBindingsEqual": true,
+            "allBindingsEqualAfterMountOrdering": true,
+            "changedSections": []
+          },
+          {
+            "name": "/funded-vip-devnet-price-signer-1",
+            "sameIdImageAndStart": true,
+            "rawBindingsEqual": true,
+            "allBindingsEqualAfterMountOrdering": true,
+            "changedSections": []
+          },
+          {
+            "name": "/funded-vip-devnet-rpc-cache-1",
+            "sameIdImageAndStart": true,
+            "rawBindingsEqual": true,
+            "allBindingsEqualAfterMountOrdering": true,
+            "changedSections": []
+          },
+          {
+            "name": "/funded-vip-devnet-rpc-gateway-1",
+            "sameIdImageAndStart": true,
+            "rawBindingsEqual": true,
+            "allBindingsEqualAfterMountOrdering": true,
+            "changedSections": []
+          },
+          {
+            "name": "/funded-vip-devnet-tunnel-1",
+            "sameIdImageAndStart": true,
+            "rawBindingsEqual": true,
+            "allBindingsEqualAfterMountOrdering": true,
+            "changedSections": []
+          },
+          {
+            "name": "/richpad-mainnet-app-1",
+            "sameIdImageAndStart": true,
+            "rawBindingsEqual": false,
+            "allBindingsEqualAfterMountOrdering": true,
+            "changedSections": [
+              "Mounts"
+            ]
+          },
+          {
+            "name": "/richpad-mainnet-db-1",
+            "sameIdImageAndStart": true,
+            "rawBindingsEqual": false,
+            "allBindingsEqualAfterMountOrdering": true,
+            "changedSections": [
+              "Mounts"
+            ]
+          },
+          {
+            "name": "/richpad-mainnet-https-1",
+            "sameIdImageAndStart": true,
+            "rawBindingsEqual": false,
+            "allBindingsEqualAfterMountOrdering": true,
+            "changedSections": [
+              "Mounts"
+            ]
+          },
+          {
+            "name": "/richpad-mainnet-rpc-cache-1",
+            "sameIdImageAndStart": true,
+            "rawBindingsEqual": true,
+            "allBindingsEqualAfterMountOrdering": true,
+            "changedSections": []
+          },
+          {
+            "name": "/richpad-mainnet-rpc-gateway-1",
+            "sameIdImageAndStart": true,
+            "rawBindingsEqual": true,
+            "allBindingsEqualAfterMountOrdering": true,
+            "changedSections": []
+          },
+          {
+            "name": "/richpad-program-mainnet-prep-cache-1",
+            "sameIdImageAndStart": true,
+            "rawBindingsEqual": true,
+            "allBindingsEqualAfterMountOrdering": true,
+            "changedSections": []
+          },
+          {
+            "name": "/richpad-program-mainnet-prep-db-1",
+            "sameIdImageAndStart": true,
+            "rawBindingsEqual": true,
+            "allBindingsEqualAfterMountOrdering": true,
+            "changedSections": []
+          }
+        ],
+        "all16IdsImagesAndStartUnchanged": true,
+        "all16CompleteBindingsUnchangedAfterOrdering": true,
+        "originalBuildProofSha256": "c77ec4f4ca2c8dd43a5b99b67636e84bb1932ae3dc5b33f53645f160c228771a",
+        "beforeInspectSha256": "c7253b10519d65468614410b9cbe7eabd0f7a2a2253873245058255a1301a5d3",
+        "afterInspectSha256": "a9a18883f12903c0a0f2819ab84a6e0827adaa270d108bd2eab7dfc9390a3adc",
+        "originalFailureRetained": true,
+        "serviceActivationPerformed": false
+      },
+      "runtimeOrderingSupplementSha256": "b9d100b9c9d118b9c94686462d79210dfe087359b75857ad3dcb61ffc7388a3c",
+      "browserAssetComparison": {
+        "schemaVersion": 1,
+        "profile": "devnet",
+        "baselineImage": "sha256:5fb5b506ed95af5752791338721be275a2e5bb0eecdab25f09023b8683edc129",
+        "candidateImage": "sha256:7e9e8335bdfd686ba442d160a213eb015238da2bc931e84316e98637e3609c98",
+        "sourceRevision": "28fcd78e40478914e0a2c0df0666c4f79677939b",
+        "status": "identical-browser-assets",
+        "comparedFileCount": 234,
+        "metadataExclusions": [
+          "build-settings.json",
+          "release.json"
+        ],
+        "missingPaths": [],
+        "extraPaths": [],
+        "changedPaths": [],
+        "network": "none",
+        "credentialsMounted": false,
+        "financialTransactions": 0,
+        "scope": "Exact remaining browser asset bytes including index, bundles, styles, artwork and embedded tier/jackpot constants. Source-revision metadata is separately verified."
+      },
+      "browserAssetComparisonSha256": "e492a74c2fe14d2d8c10e9c6056f56533f069879809d2df17de698cea80f3ce4",
+      "retainedRawOrderingFailure": {
+        "originalProofUnchanged": true,
+        "originalProofSha256": "c77ec4f4ca2c8dd43a5b99b67636e84bb1932ae3dc5b33f53645f160c228771a"
+      },
+      "serviceActivationPerformed": false,
+      "financialAdmission": false,
+      "programActivationAuthorized": false
+    }
+  ],
+  "pinnedNodeBaseProofSha256": "0f5ebc410ea75a124af722e6ea51edc971673a9ffbae9bab3899b05f531d1479",
+  "retainedInitialMainnetAttempt": {
+    "error": "Bare mutable base tag inspection failed before any Docker build; mismatched cached24.22.2 was not used; versioned resume pinned and probed actual24.24.0",
+    "logSha256": "6c4ca060292bc7b403eeccc3c0c5777918fefdc6e3e7de2b7b4ada701fcd047d",
+    "verifiedSourceBlobsRetained": 3007,
+    "sourceProofSha256": "0f7e12bee85cda45a9cc89f83486529bfdb968e02e5835152aac9772d18a080f"
+  },
+  "allOriginalProofsAndFailedAttemptsRetained": true,
+  "collectorPerformedRuntimeMutation": false,
+  "financialTransactions": 0
+}

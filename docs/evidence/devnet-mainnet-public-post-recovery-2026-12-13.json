@@ -1,0 +1,84 @@
+{
+  "checkedAt": "2026-12-13T08:58:13.915Z",
+  "scope": "public GET observations only; not live financial acceptance",
+  "rows": [
+    {
+      "origin": "https://funded.vip",
+      "path": "/api/health",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "origin": "https://funded.vip",
+      "path": "/api/status",
+      "httpStatus": 200,
+      "status": "operational",
+      "cluster": "devnet",
+      "build": "66e265749befb47a323cc4bed38203cacf0eef8a",
+      "scope": "storage-network-and-v3-settlement-evidence",
+      "settlementVerified": false
+    },
+    {
+      "origin": "https://funded.vip",
+      "path": "/api/readiness",
+      "httpStatus": 200,
+      "status": "blocked",
+      "cluster": "devnet",
+      "ready": false,
+      "scope": "configuration-only",
+      "configurationComplete": false,
+      "missing": [
+        "productionRpc",
+        "marketProvider"
+      ]
+    },
+    {
+      "origin": "https://funded.vip",
+      "path": "/api/v3-launch-config",
+      "httpStatus": 200,
+      "cluster": "devnet",
+      "ready": false
+    },
+    {
+      "origin": "https://richpad.fun",
+      "path": "/api/health",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "origin": "https://richpad.fun",
+      "path": "/api/status",
+      "httpStatus": 200,
+      "status": "operational",
+      "cluster": "mainnet-beta",
+      "build": "bc62a2bd32c078e7132f8fafbbf9542019a216d3",
+      "scope": "storage-network-and-v3-settlement-evidence",
+      "settlementVerified": false
+    },
+    {
+      "origin": "https://richpad.fun",
+      "path": "/api/readiness",
+      "httpStatus": 200,
+      "status": "blocked",
+      "cluster": "mainnet-beta",
+      "ready": false,
+      "scope": "configuration-only",
+      "configurationComplete": false,
+      "missing": [
+        "feeRouterProgram",
+        "productionRpc",
+        "keeper",
+        "rewardProgram",
+        "communityVault",
+        "xAttestation"
+      ]
+    },
+    {
+      "origin": "https://richpad.fun",
+      "path": "/api/v3-launch-config",
+      "httpStatus": 200,
+      "cluster": "mainnet-beta",
+      "ready": false
+    }
+  ]
+}

@@ -1,0 +1,304 @@
+{
+  "checkedAt": "2026-12-13T08:58:19.730802+00:00",
+  "scope": "post-recovery public availability, worker health, network reservations and SSH policy; not live financial acceptance",
+  "agentFinancialTransactionsSubmitted": 0,
+  "services": [
+    {
+      "name": "funded-vip-devnet-agency-buyback-worker-1",
+      "id": "fe50b43caa3323f37ebc543a98c07c64eb61d0b8facb6fef6be0226bec26c8a9",
+      "image": "sha256:75f63b1cd0a17cfb6367a8001119396f4e696553bc1e6d66d5e7b7c73585255d",
+      "startedAt": "2026-12-13T08:29:02.80944585Z",
+      "status": "running",
+      "health": "healthy",
+      "restartCount": 0,
+      "build": "55d636a67aa381c75e6ed02001dab7b18d317514",
+      "privateNetworkReservations": {
+        "funded_vip_devnet_database": "172.24.0.5"
+      }
+    },
+    {
+      "name": "funded-vip-devnet-app-1",
+      "id": "4dd4efbd3b97d8a49d72b438dab563e889c02eb9e3c50ccb0d9f6777cbfc3ac4",
+      "image": "sha256:2260dcffdce43d873341443a3e88b0b69ebf107a7825442f776ae6acf0988dc5",
+      "startedAt": "2026-12-13T08:28:54.966988891Z",
+      "status": "running",
+      "health": "healthy",
+      "restartCount": 0,
+      "build": "66e265749befb47a323cc4bed38203cacf0eef8a",
+      "privateNetworkReservations": {
+        "funded_vip_devnet_database": "172.24.0.3"
+      }
+    },
+    {
+      "name": "funded-vip-devnet-buyback-worker-1",
+      "id": "95634fe6b37a2c4ea4e5bec2cc7b9e373e6fa2cf10f63d2654b48735295a8752",
+      "image": "sha256:75f63b1cd0a17cfb6367a8001119396f4e696553bc1e6d66d5e7b7c73585255d",
+      "startedAt": "2026-12-13T07:10:09.876423426Z",
+      "status": "running",
+      "health": "healthy",
+      "restartCount": 0,
+      "build": "55d636a67aa381c75e6ed02001dab7b18d317514",
+      "privateNetworkReservations": {}
+    },
+    {
+      "name": "funded-vip-devnet-db-1",
+      "id": "9d0bf1b03f3b60449e952caa4e696aaff5ef3f054e845a310b3c43227b18d549",
+      "image": "sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73",
+      "startedAt": "2026-12-13T08:28:48.935333903Z",
+      "status": "running",
+      "health": "healthy",
+      "restartCount": 0,
+      "build": null,
+      "privateNetworkReservations": {
+        "funded_vip_devnet_database": "172.24.0.2"
+      }
+    },
+    {
+      "name": "funded-vip-devnet-fee-collector-1",
+      "id": "94f2496e188d11bfdc4c4f3eeb6989566a0eed0fe1f6a66566dadb8eaa182db6",
+      "image": "sha256:75f63b1cd0a17cfb6367a8001119396f4e696553bc1e6d66d5e7b7c73585255d",
+      "startedAt": "2026-12-13T07:10:09.893954702Z",
+      "status": "running",
+      "health": "healthy",
+      "restartCount": 0,
+      "build": "55d636a67aa381c75e6ed02001dab7b18d317514",
+      "privateNetworkReservations": {}
+    },
+    {
+      "name": "funded-vip-devnet-price-signer-1",
+      "id": "36afd0cf5cfd90744670e2a4f9525a72bce9e6d8c8fa0941029a9e8a5ff8bb17",
+      "image": "sha256:f24cab2a1364225b4c1d7368625589619763bf6caec19a9c86af8e6efb965b5c",
+      "startedAt": "2026-12-13T08:42:43.340889308Z",
+      "status": "running",
+      "health": "healthy",
+      "restartCount": 0,
+      "build": "ec3fa6b09bc27d5ce882ba6185a931a81306e3b9",
+      "privateNetworkReservations": {}
+    },
+    {
+      "name": "funded-vip-devnet-rpc-cache-1",
+      "id": "efafe23cc8dc81b3a1bf0cf41aefe37018a8c3160e273ebc3f703be74b87e5d8",
+      "image": "sha256:5af80107c1eeecb484a2269b80a26d12bfa6521787da4663bd9f19f60a163483",
+      "startedAt": "2026-12-13T08:28:49.328222685Z",
+      "status": "running",
+      "health": "healthy",
+      "restartCount": 0,
+      "build": null,
+      "privateNetworkReservations": {
+        "funded-vip-devnet_rpc-cache": "172.26.0.2"
+      }
+    },
+    {
+      "name": "funded-vip-devnet-rpc-gateway-1",
+      "id": "f690d54b35cce6a7fb6f09a81a53dcd18e2bbb894f8db65eb6c6c2ed042384af",
+      "image": "sha256:0f2cab3f12f1d1c25ff499292c809334aae3c4d1ce27a9b0a2b959665fc36604",
+      "startedAt": "2026-12-13T07:10:09.904707719Z",
+      "status": "running",
+      "health": "healthy",
+      "restartCount": 0,
+      "build": "cf81c439e8e1fe17082bdbd98d3d2a192a0c3ab0",
+      "privateNetworkReservations": {
+        "funded-vip-devnet_rpc-cache": "172.26.0.3",
+        "funded_vip_devnet_database": "172.24.0.4"
+      }
+    },
+    {
+      "name": "funded-vip-devnet-tunnel-1",
+      "id": "261615d41b74273caec8c7809257823eb00ac039c46c05db6c3713f8e5725d2c",
+      "image": "sha256:55c7e3e8d89d5e8d20b75a82f3602cbf98e06db406e73e282073cfdc5a9a3af6",
+      "startedAt": "2026-12-13T07:10:09.8931581Z",
+      "status": "running",
+      "health": null,
+      "restartCount": 0,
+      "build": null,
+      "privateNetworkReservations": {}
+    },
+    {
+      "name": "richpad-mainnet-app-1",
+      "id": "e7cbca50cd0a2e105cd8ad7d9c11bba986dd74e7547144dbe80f5600d5698599",
+      "image": "sha256:bfb997598ac9b68f3b2797e44b6a9653389b1ca7f446380eee20997998135e4a",
+      "startedAt": "2026-12-13T07:10:09.869549685Z",
+      "status": "running",
+      "health": "healthy",
+      "restartCount": 0,
+      "build": "bc62a2bd32c078e7132f8fafbbf9542019a216d3",
+      "privateNetworkReservations": {}
+    },
+    {
+      "name": "richpad-mainnet-db-1",
+      "id": "35b26625d6d59ce0c1dc2ca6e9e535e5bd94f778be91dd76da69f631cbfe5ffe",
+      "image": "sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73",
+      "startedAt": "2026-12-13T07:10:09.897048362Z",
+      "status": "running",
+      "health": "healthy",
+      "restartCount": 0,
+      "build": null,
+      "privateNetworkReservations": {}
+    },
+    {
+      "name": "richpad-mainnet-https-1",
+      "id": "b68c933a42c8d5a1c80d8905e7cc6cf27b64ea6d8d769671dfb53ea633dcfadc",
+      "image": "sha256:78bd35025c7ba85961dd149ae670315129954e77abe2383ac47c89106b35ade9",
+      "startedAt": "2026-12-13T07:10:09.867810029Z",
+      "status": "running",
+      "health": "healthy",
+      "restartCount": 0,
+      "build": null,
+      "privateNetworkReservations": {}
+    },
+    {
+      "name": "richpad-mainnet-rpc-cache-1",
+      "id": "69168c691a006f2350b0656000a24acd1868f18cb53e33dffe4cf10fda087d7d",
+      "image": "sha256:21090af93f8324db2f0f0f4f38a7c60369d47d917e000c3423d89d2ae2883537",
+      "startedAt": "2026-12-13T07:10:09.838581884Z",
+      "status": "running",
+      "health": "healthy",
+      "restartCount": 0,
+      "build": null,
+      "privateNetworkReservations": {}
+    },
+    {
+      "name": "richpad-mainnet-rpc-gateway-1",
+      "id": "f8551e970c34fe26b3f2b9ce5d55e891a2925476b22a3882cd0ca4e61aefe04f",
+      "image": "sha256:0f2cab3f12f1d1c25ff499292c809334aae3c4d1ce27a9b0a2b959665fc36604",
+      "startedAt": "2026-12-13T07:10:09.900442706Z",
+      "status": "running",
+      "health": "healthy",
+      "restartCount": 0,
+      "build": "cf81c439e8e1fe17082bdbd98d3d2a192a0c3ab0",
+      "privateNetworkReservations": {}
+    },
+    {
+      "name": "richpad-program-mainnet-prep-cache-1",
+      "id": "6baaddbe5626613a01df0b46f6f11de1a99ed80539101ecc7128766048fca0b8",
+      "image": "sha256:21090af93f8324db2f0f0f4f38a7c60369d47d917e000c3423d89d2ae2883537",
+      "startedAt": "2026-12-13T07:10:09.872002214Z",
+      "status": "running",
+      "health": "healthy",
+      "restartCount": 0,
+      "build": null,
+      "privateNetworkReservations": {}
+    },
+    {
+      "name": "richpad-program-mainnet-prep-db-1",
+      "id": "b28448a4f77b13d1650c13883ed0fa8ade2077beba23d8f1f3f06c8c2bd7b1c4",
+      "image": "sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73",
+      "startedAt": "2026-12-13T07:10:09.817064846Z",
+      "status": "running",
+      "health": "healthy",
+      "restartCount": 0,
+      "build": null,
+      "privateNetworkReservations": {}
+    }
+  ],
+  "public": [
+    {
+      "origin": "https://funded.vip",
+      "path": "/api/health",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "origin": "https://funded.vip",
+      "path": "/api/status",
+      "httpStatus": 200,
+      "status": "operational",
+      "cluster": "devnet",
+      "build": "66e265749befb47a323cc4bed38203cacf0eef8a",
+      "settlementVerified": false
+    },
+    {
+      "origin": "https://funded.vip",
+      "path": "/api/v3-launch-config",
+      "httpStatus": 200,
+      "cluster": "devnet",
+      "ready": false,
+      "reasons": [
+        "Agency worker has no fresh matching verified deployment readiness"
+      ]
+    },
+    {
+      "origin": "https://richpad.fun",
+      "path": "/api/health",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "origin": "https://richpad.fun",
+      "path": "/api/status",
+      "httpStatus": 200,
+      "status": "operational",
+      "cluster": "mainnet-beta",
+      "build": "bc62a2bd32c078e7132f8fafbbf9542019a216d3",
+      "settlementVerified": false
+    },
+    {
+      "origin": "https://richpad.fun",
+      "path": "/api/v3-launch-config",
+      "httpStatus": 200,
+      "cluster": "mainnet-beta",
+      "ready": false,
+      "reasons": [
+        "Mainnet launch execution remains disabled pending production integration and activation approval."
+      ]
+    }
+  ],
+  "collectorRecentErrorSummary": [
+    {
+      "reason": "/api/tokens/Ac45dr9doFJjCYwUPxr8TQfXmRqWP1zdPYUGyxbyxfCK/fee-activity?view=balance: 503 request failed",
+      "count": 1
+    },
+    {
+      "reason": "/api/tokens/3HbixgUUXLDB5nKw962EGUeCyumq5ytoSoLR7DY6xmnp/fee-activity?view=balance: 503 request failed",
+      "count": 1
+    },
+    {
+      "reason": "/api/tokens/DxeoUEY3sNT21nn6b1DDuthc3Zo9ifzHbVZ5m8ct2huS/fee-activity?view=balance: 503 request failed",
+      "count": 1
+    },
+    {
+      "reason": "/api/tokens/3qWQGwtTCTAQyJYso5tTcrkoetEW8UgBJCu4bN8Uep3x/fee-activity?view=balance: 503 request failed",
+      "count": 1
+    },
+    {
+      "reason": "/api/tokens/5bmkEavru6zZ96i6AeEBsmrKEBxwUeKv5RRKp6weXBhD/fee-activity?view=balance: 503 request failed",
+      "count": 1
+    },
+    {
+      "reason": "/api/tokens/EAFdMMfopfvYxcLkir8CxERourDtDJczd91JZQTPadro/fee-activity?view=balance: 503 request failed",
+      "count": 1
+    },
+    {
+      "reason": "/api/tokens/QqvonqUsVNXXkvYi9qd8o3X3hYgTQMbQHRBsTnC969d/fee-activity?view=balance: 503 request failed",
+      "count": 1
+    },
+    {
+      "reason": "/api/tokens/7cANLdrcvu6RfHm7y2CzWsPWzhWqdx8kKL6JBVNdcz7a/fee-activity?view=balance: 503 request failed",
+      "count": 1
+    }
+  ],
+  "ssh": {
+    "permitrootlogin": "without-password",
+    "pubkeyauthentication": "yes",
+    "passwordauthentication": "no",
+    "kbdinteractiveauthentication": "no"
+  },
+  "priceRecovery": {
+    "checkedAt": "2026-12-13T08:42:50.385192+00:00",
+    "scope": "Devnet independent price RPC recovery, unchanged signer policy and identities",
+    "oldProviderResult": "HTTP429",
+    "replacementIndependentRpc": "https://api.devnet.solana.com",
+    "replacementVerifiedInExactSignerImageBeforeKeyAccess": true,
+    "priceSigner": {
+      "id": "36afd0cf5cfd90744670e2a4f9525a72bce9e6d8c8fa0941029a9e8a5ff8bb17",
+      "image": "sha256:f24cab2a1364225b4c1d7368625589619763bf6caec19a9c86af8e6efb965b5c",
+      "status": "running",
+      "health": "healthy"
+    },
+    "allNineDevnetIdsAndRuntimeBindingsPreserved": true,
+    "allSevenMainnetIdentitiesAndBindingsPreserved": true,
+    "rpcFileInodeOwnerAndModePreserved": true,
+    "agentFinancialTransactionsSubmitted": 0,
+    "programActivationChanged": false
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "checkedAt": "2026-12-13T06:42:38.071Z",
+  "scope": "public GET observations only; not live financial acceptance",
+  "rows": [
+    {
+      "origin": "https://funded.vip",
+      "path": "/api/health",
+      "httpStatus": 530,
+      "errorType": "SyntaxError",
+      "errorCode": null
+    },
+    {
+      "origin": "https://funded.vip",
+      "path": "/api/status",
+      "httpStatus": 530,
+      "errorType": "SyntaxError",
+      "errorCode": null
+    },
+    {
+      "origin": "https://funded.vip",
+      "path": "/api/readiness",
+      "httpStatus": 530,
+      "errorType": "SyntaxError",
+      "errorCode": null
+    },
+    {
+      "origin": "https://funded.vip",
+      "path": "/api/v3-launch-config",
+      "httpStatus": 530,
+      "errorType": "SyntaxError",
+      "errorCode": null
+    },
+    {
+      "origin": "https://richpad.fun",
+      "path": "/api/health",
+      "errorType": "TimeoutError",
+      "errorCode": null
+    },
+    {
+      "origin": "https://richpad.fun",
+      "path": "/api/status",
+      "errorType": "TimeoutError",
+      "errorCode": null
+    },
+    {
+      "origin": "https://richpad.fun",
+      "path": "/api/readiness",
+      "errorType": "TimeoutError",
+      "errorCode": null
+    },
+    {
+      "origin": "https://richpad.fun",
+      "path": "/api/v3-launch-config",
+      "errorType": "TimeoutError",
+      "errorCode": null
+    }
+  ]
+}

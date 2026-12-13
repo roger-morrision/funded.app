@@ -1,0 +1,340 @@
+{
+  "checkedAt": "2026-12-13T09:54:58.444Z",
+  "scope": "Exact refreshed Devnet source candidate GitHub CI; no deployment or financial activation",
+  "repository": "roger-morrision/funded.app",
+  "profile": "devnet",
+  "sourceRevision": "28fcd78e40478914e0a2c0df0666c4f79677939b",
+  "baseline": "11f194c1bf2e4534b4a89ab0f3a001962f56a04d",
+  "candidateBranch": "codex/devnet-readiness-claim-safe-20261213",
+  "ciAlias": "enhance/readiness-devnet-claim-safe-20261213",
+  "supersedes": {
+    "sourceRevision": "7b455e5cc1c53781e61db15fc903ac6a04de76c0",
+    "oldEvidencePreserved": "docs/evidence/readiness-candidate-ci-2026-12-13.json",
+    "oldDevnetCandidateMustNotActivate": true
+  },
+  "run": {
+    "id": 49094628171,
+    "url": "https://github.com/roger-morrision/funded.app/actions/runs/49094628171",
+    "number": 897,
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success"
+  },
+  "exactSourceProof": {
+    "artifactHeadSha": "28fcd78e40478914e0a2c0df0666c4f79677939b",
+    "artifactHeadBranch": "enhance/readiness-devnet-claim-safe-20261213",
+    "applicationCheckoutShaInLog": true,
+    "dockerCheckoutShaInLog": true,
+    "dockerBuildAssertsHeadEqualsRevision": true,
+    "manifestLog": "Recorded 235 asset hashes and 1132 source hashes for 28fcd78e40478914e0a2c0df0666c4f79677939b."
+  },
+  "jobs": [
+    {
+      "id": 151018687065,
+      "name": "application",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Run npm ci",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Verify architecture environment validation",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Run npm run check",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Install test browser and system dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Run npm run test:security",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Verify native Linux price-key custody",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Verify root-owned public runtime identity",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10
+        },
+        {
+          "name": "Run node --test tests/readiness/reward-shutdown.test.mjs tests/readiness/api-entrypoint.test.mjs tests/readiness/display-sol-usd-quote.test.mjs tests/readiness/token-conversion-file-custody.test.mjs tests/readiness/community-mainnet-archive.test.mjs tests/readiness/check-production-ready.test.mjs tests/readiness/feed-performance.test.mjs tests/readiness/v3-buyback-worker-cycle.test.mjs tests/readiness/pending-release-replacement.test.mjs",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        },
+        {
+          "name": "Run npm run build",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12
+        },
+        {
+          "name": "Run npm run release:manifest",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13
+        },
+        {
+          "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14
+        },
+        {
+          "name": "Post Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 27
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 28
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 29
+        }
+      ]
+    },
+    {
+      "id": 151018687255,
+      "name": "docker-image",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Run npm ci",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Build the exact revision with restrictive source permissions",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Post Run actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        }
+      ]
+    }
+  ],
+  "security": {
+    "scope": "local-only security regressions; not chain or deployment acceptance",
+    "node": "v24.22.3",
+    "counts": {
+      "tests": 1649,
+      "passed": 1649,
+      "failed": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "required": 1560,
+    "requiredPassed": 1560,
+    "success": true,
+    "errors": [],
+    "changedReadinessRegressions": [
+      {
+        "file": "tests/production-readiness.test.mjs",
+        "name": "Devnet gateway and default Pump configuration do not appear as missing dependencies",
+        "status": "passed"
+      },
+      {
+        "file": "tests/production-readiness.test.mjs",
+        "name": "readiness recognizes provider credentials hydrated by the actual Devnet environment loader",
+        "status": "passed"
+      },
+      {
+        "file": "tests/production-readiness.test.mjs",
+        "name": "default and explicit Pump endpoints configure the market provider without a Birdeye key",
+        "status": "passed"
+      },
+      {
+        "file": "tests/production-readiness.test.mjs",
+        "name": "Devnet gateway exception requires the enabled gateway to match the configured RPC",
+        "status": "passed"
+      },
+      {
+        "file": "tests/production-readiness.test.mjs",
+        "name": "direct Devnet HTTPS RPC does not depend on gateway configuration",
+        "status": "passed"
+      },
+      {
+        "file": "tests/production-readiness.test.mjs",
+        "name": "Mainnet keeps strict RPC configuration constraints and never authorizes activation",
+        "status": "passed"
+      },
+      {
+        "file": "tests/production-readiness.test.mjs",
+        "name": "invalid Pump configuration still requires a usable provider credential",
+        "status": "passed"
+      },
+      {
+        "file": "tests/security/mainnet-signing-readiness.test.mjs",
+        "name": "public signing preparation verifies complete fabricated Mainnet program bytes and roles without claiming execution support",
+        "status": "passed"
+      },
+      {
+        "file": "tests/security/mainnet-signing-readiness.test.mjs",
+        "name": "public signing preparation rejects incomplete release before RPC and unknown changed bytes or roles fail closed",
+        "status": "passed"
+      },
+      {
+        "file": "tests/security/mainnet-signing-readiness.test.mjs",
+        "name": "mirrored launch reader exposes signing prerequisites while activation flags still grant neither launch nor signer",
+        "status": "passed"
+      },
+      {
+        "file": "tests/security/mainnet-signing-readiness.test.mjs",
+        "name": "conversion readiness reuses the existing real public validator without reading files or admitting a runtime",
+        "status": "passed"
+      },
+      {
+        "file": "tests/security/mainnet-signing-readiness.test.mjs",
+        "name": "actual launch and signer boot guards still refuse Mainnet before wallet keys credentials or RPC",
+        "status": "passed"
+      }
+    ],
+    "preservedOwnerClaimRegressions": [
+      {
+        "file": "tests/x-wallet-prefund-renewal.test.mjs",
+        "name": "final readiness and unsigned fee quoting share the native freshness window concurrently",
+        "status": "passed"
+      },
+      {
+        "file": "tests/x-wallet-prefund-renewal.test.mjs",
+        "name": "revocation after concurrent readiness completes still refuses the quoted renewal",
+        "status": "passed"
+      }
+    ]
+  },
+  "nativeLinux": {
+    "priceKeyCustody": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "rootOwnedRuntimeIdentity": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "readinessSuite": {
+      "passed": 83,
+      "failed": 0,
+      "skipped": 0
+    },
+    "actualApiSignalShutdownPassed": true
+  },
+  "syntaxFiles": 1978,
+  "dockerImageId": "sha256:5aa606a3ff76fc375108ea4a528f9e4562d69ea7d1b901bea80b3278850b3c6e",
+  "artifacts": [
+    {
+      "id": 16668058075,
+      "name": "verified-devnet-build-28fcd78e40478914e0a2c0df0666c4f79677939b",
+      "size_in_bytes": 12078741,
+      "url": "https://api.github.com/repos/roger-morrision/funded.app/actions/artifacts/16668058075",
+      "archive_download_url": "https://api.github.com/repos/roger-morrision/funded.app/actions/artifacts/16668058075/zip",
+      "expired": false,
+      "created_at": "2026-12-13T09:53:58Z",
+      "expires_at": "2026-12-27T09:53:57Z",
+      "updated_at": "2026-12-13T09:53:58Z",
+      "digest": "sha256:34ada369ba1472a04f489c61944c9051be0d2b77f3162dd570d11de919e6423b",
+      "workflow_run": {
+        "id": 49094628171,
+        "repository_id": 1376041499,
+        "head_repository_id": 1376041499,
+        "head_branch": "enhance/readiness-devnet-claim-safe-20261213",
+        "head_sha": "28fcd78e40478914e0a2c0df0666c4f79677939b"
+      }
+    }
+  ],
+  "retainedLogs": {
+    "application": "tmp/readiness-release-prep-20261213/devnet-refresh-11f194/github-application.log",
+    "docker": "tmp/readiness-release-prep-20261213/devnet-refresh-11f194/github-docker-image.log",
+    "security": "tmp/readiness-release-prep-20261213/devnet-refresh-11f194/github-security.json"
+  },
+  "limitations": [
+    "CI validates the exact refreshed source; it does not authorize or establish live deployment.",
+    "The image was built inside the CI runner and was not published or activated by this task.",
+    "Existing source, quota, financial acceptance, and deployment prerequisites remain separate.",
+    "No workflow edits, PRs, comments, force pushes, main changes, or VPS mutations were performed."
+  ]
+}
