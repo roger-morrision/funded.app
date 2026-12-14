@@ -1,7 +1,19 @@
 import {assertBonusNetwork,assertBonusLedgerNetwork} from './daily-bonus-network.mjs';
 import { DEFAULT_BONUS_SCHEDULE, currentBonusStart, bonusWindowKey, bonusWindow } from './daily-bonus-schedule.mjs';
 import {BONUS_EVIDENCE_COVERAGE_VERSION} from './daily-bonus-evidence-version.mjs';
-export function dailyBonusWork({ app, ledger, now, cluster='devnet', programId, limit = 3, schedule = DEFAULT_BONUS_SCHEDULE }) {
+import {requireGenerationBoundaryAdmission} from './devnet-generation-financial-boundary.mjs';
+import {requireGenerationDailySources} from './devnet-generation-daily-boundary.mjs';
+export function dailyBonusWork(input) {
+ const generation=requireGenerationBoundaryAdmission(input.generation);
+ if(!generation)return work(input);
+ return (async()=>{
+  const sources=[...Object.values(input.app.launches||{}).filter(row=>row.cluster===(input.cluster||'devnet')&&row.onchainVerified===true&&row.feeDistribution?.fixedFunded?.communityRewards?.dailyBonus?.version===1),
+   ...Object.values(input.ledger.dailyBonusSnapshots||{}).filter(row=>row.status==='snapshotted').flatMap(row=>row.snapshot.sources)];
+  await requireGenerationDailySources({generation,store:input.store,rewardStore:input.rewardStore,sources,operation:'fund',intentId:'daily-bonus:queue',intent:{now:input.now}});
+  return work(input);
+ })();
+}
+function work({ app, ledger, now, cluster='devnet', programId, limit = 3, schedule = DEFAULT_BONUS_SCHEDULE }) {
   assertBonusNetwork(cluster,{schedule});assertBonusLedgerNetwork(ledger,cluster,programId);
   const timestamps = Object.values(app.launches || {}).filter(row => row.cluster === cluster
     && row.onchainVerified === true && row.feeDistribution?.fixedFunded?.communityRewards?.dailyBonus?.version === 1

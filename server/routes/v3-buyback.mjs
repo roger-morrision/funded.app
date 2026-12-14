@@ -1,4 +1,5 @@
 import{createQaSourcePhysicalGuard,guardQaSourceAncillaryConnection}from'../devnet-qa-source-physical-v4.mjs';
+import{admitGenerationHttpSources}from'../devnet-generation-http.mjs';
 import{qaSourceRequestV4}from'../devnet-qa-source-request-v4.mjs';
 import{getQaSourceAdmission,qaSourceStore}from'../devnet-qa-source-admission.mjs';
 import{enterQaSourceRequest,qaSourceReconcileOnly,qaSourceBeforeSign,qaSourceBeforeSend,qaSourceBindOriginal,finalizeQaSourceSignature,qaSourceFinalSubmitGuard,finalizeQaSourceCommitted}from'../devnet-qa-source-http-gate.mjs';
@@ -41,7 +42,7 @@ function storedPumpInstruction(row) {
 }
 
 export function createV3BuybackRoutes({ body, store:baseStore, solanaCluster,
-  solanaRpcUrl, v3AuthorityKeypair, respond, env=process.env, qaSourceAdmission=getQaSourceAdmission({env}),
+  solanaRpcUrl, v3AuthorityKeypair, generation, respond, env=process.env, qaSourceAdmission=getQaSourceAdmission({env}),
   connectionFactory=url=>new Connection(url,'finalized'),
   verifyReadiness=verifyV3LaunchRouterReadiness,
   loadSettlement=loadFinalizedV3Settlement,
@@ -69,6 +70,8 @@ export function createV3BuybackRoutes({ body, store:baseStore, solanaCluster,
     if(!unindexed && !aggregate && !SIGNATURE.test(requestedSource))
       return json(res,400,{error:'A finalized V3 collection signature is required.'});
     const collectionSignature=aggregate?aggregateBuybackSource(mint):unindexed?onchainBuybackSource(mint):requestedSource;
+    let inputPromise;const readInput=()=>inputPromise??=Promise.resolve().then(()=>body(req));
+    if(!await admitGenerationHttpSources({generation,store:baseStore,mints:[mint],req,url,readInput,respond,res}))return true;
     const programId=String(env.FUNDED_V3_FEE_ROUTER_PROGRAM_ID||'');
     const thresholdLamports=buybackTriggerLamports(solanaCluster,env);
     const thresholdSol=`${Number(thresholdLamports)/1_000_000_000} SOL`;
@@ -189,7 +192,7 @@ export function createV3BuybackRoutes({ body, store:baseStore, solanaCluster,
     remaining=BigInt(plan.protocol.buybackLamports)
       -v3BuybackSourceSpent(state,collectionSignature,programId);
     }
-    const input=await body(req);
+    const input=await readInput();
     if (input && Object.keys(input).length) return json(res,400,{error:'Automatic buyback accepts no wallet-signed input.'});
     let next=v3BuybackNextOrder(state,collectionSignature);
     let saved=next.row;

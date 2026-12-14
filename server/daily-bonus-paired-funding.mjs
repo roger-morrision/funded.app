@@ -7,12 +7,15 @@ import { sendAndConfirmSigned } from './transaction-signing.mjs';
 import { deriveMintWithdrawalV3 } from '../mint-router-v3.js';
 import { verifyStoredPairedBonusConversion } from './daily-bonus-paired-conversion.mjs';
 import { verifyStoredPairedBonusSettlement } from './daily-bonus-paired-settlement.mjs';
+import {requireGenerationDailySource,requireGenerationDailySources,generationDailyProducerContext} from './devnet-generation-daily-boundary.mjs';
 
 // Only fully converted source claims can fund a SOL reward vault. The exact
 // category-5 withdrawal PDA recovers a finalized send after an app crash.
 export async function fundPairedBonusSources({ connection, store, programId, keeper, launch,
   expectedProgramDataSha256, cluster='devnet', loadFunding=loadFinalizedV3RewardFunding,
-  chainFactory=createAutomaticRewardChain, send=sendAndConfirmSigned }) {
+  chainFactory=createAutomaticRewardChain, send=sendAndConfirmSigned,generation }) {
+  const scope={generation,store,mint:launch?.mint,operation:'fund',intentId:`daily-paired-fund:${launch?.mint}`,intent:{launch,programId,cluster}};
+  await requireGenerationDailySource(scope);
   if (cluster!=='devnet' || launch?.pumpFeeRoute?.protocolSplit?.agencyPercent===undefined)
     throw new Error('Paired Daily bonus funding requires a reviewed Devnet agency policy.');
   const mint=launch.mint, state=await store.read();
@@ -23,10 +26,11 @@ export async function fundPairedBonusSources({ connection, store, programId, kee
     await verifyStoredPairedBonusSettlement({connection,source,programId,cluster});
   const conversions=Object.values(state.v3TokenBonusConversions||{}).filter(row=>row.mint===mint
     && row.cluster===cluster && row.programId===programId && row.status==='finalized');
+  await requireGenerationDailySources({...scope,sources:[...sources,...conversions.flatMap(row=>row.claims||[])]});
   const sourceMap=new Map(sources.map(row=>[row.signature,row]));
   for (const conversion of conversions)
     await verifyStoredPairedBonusConversion({connection,programId,cluster,conversion,sources:sourceMap});
-  const chain=chainFactory({connection,programId,authority:keeper,expectedProgramDataSha256,cluster});
+  const chain=chainFactory({connection,programId,authority:keeper,expectedProgramDataSha256,cluster,generation,applicationStore:store});
   if (!(await chain.readiness()).constrainedPayouts)
     throw new Error('Paired Daily bonus reward program is not verified.');
   let funded=0,pending=0;
@@ -37,7 +41,8 @@ export async function fundPairedBonusSources({ connection, store, programId, kee
     if (spent>BigInt(source.bonusQuoteRaw)) throw new Error('Paired Daily bonus source was over-converted.');
     if (spent<BigInt(source.bonusQuoteRaw)) { pending++; continue; }
     if (!lamports) continue;
-    const vault=await chain.ensureVault(mint);
+    const generationPermit=await requireGenerationDailySource({...scope,intent:source});
+    const vault=await chain.ensureVault(mint,{generationPermit});
     const withdrawalId=v3DisbursementId('community',source.signature);
     const amount=String(lamports),recipient=vault.toBase58();
     const proofOf=signature=>loadFunding({connection,cluster,signature,programId,mint,
@@ -61,13 +66,15 @@ export async function fundPairedBonusSources({ connection, store, programId, kee
           creator:launch.creatorWallet,withdrawalId,category:5,beneficiary:7,
           amount:lamports,holderAmount:0n,recipient:vault,
           split:launch.pumpFeeRoute.protocolSplit,auto:true});
-        const signature=await send(connection,new Transaction().add(payout.instruction),[keeper],{commitment:'finalized'});
+        const guarded=generationDailyProducerContext({...scope,intent:source,connection,authority:keeper});
+        const signature=await send(guarded.connection,new Transaction().add(payout.instruction),[guarded.authority],{commitment:'finalized'});
         proof=await proofOf(signature);
       }
     }
     if (!proof?.balanceDeltaVerified || proof.amount!==amount || proof.recipient!==recipient
       || proof.category!==5 || proof.mint!==mint)
       throw new Error('Paired Daily bonus source lacks exact finalized SOL funding.');
+    await requireGenerationDailySource({...scope,intent:source});
     await store.update(current=>{
       current.v3CommunityFunding ||= {};
       const existing=current.v3CommunityFunding[source.signature];

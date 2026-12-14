@@ -3,6 +3,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { allocatePairedBonusSol, pairedBonusConversionId,
   loadFinalizedPairedBonusConversion } from './daily-bonus-paired-conversion.mjs';
 import { convertTokenBudgetToSol } from './v3-token-keeper.mjs';
+import {requireGenerationDailySource,requireGenerationDailySources,generationDailyProducerContext} from './devnet-generation-daily-boundary.mjs';
 
 const integer = value => /^(0|[1-9]\d*)$/.test(String(value)) ? BigInt(value) : null;
 
@@ -11,7 +12,9 @@ const integer = value => /^(0|[1-9]\d*)$/.test(String(value)) ? BigInt(value) : 
 // the deterministic receipt PDA and only then attempts an unconsumed ID.
 export async function processPairedBonusConversion({ connection, store, programId, keeper,
   mint, quoteMint, cluster='devnet', lookupTable=null, minQuoteRaw=1n,
-  convert=convertTokenBudgetToSol, loadConversion=loadFinalizedPairedBonusConversion }) {
+  convert=convertTokenBudgetToSol, loadConversion=loadFinalizedPairedBonusConversion,generation }) {
+  const scope={generation,store,mint,operation:'settle',intentId:`daily-paired-convert:${mint}:${quoteMint}`,intent:{mint,quoteMint,programId,cluster}};
+  await requireGenerationDailySource(scope);
   if (cluster!=='devnet') throw new Error('Paired Daily bonus conversion is Devnet-only until reviewed.');
   const state=await store.read();
   const scan=state.v3TokenBonusScans?.[`${cluster}:${mint}:${quoteMint}`];
@@ -29,6 +32,7 @@ export async function processPairedBonusConversion({ connection, store, programI
     .sort((a,b)=>a.slot-b.slot||a.signature.localeCompare(b.signature));
   const conversions=Object.values(state.v3TokenBonusConversions||{}).filter(row=>row.cluster===cluster
     && row.programId===programId && row.mint===mint && row.quoteMint===quoteMint);
+  await requireGenerationDailySources({...scope,sources:[...sources,...conversions.flatMap(row=>row.claims||[])]});
   const consumed=new Map();
   for (const conversion of conversions.filter(row=>row.status==='finalized'))
     for (const item of conversion.allocations||[]) consumed.set(item.settlementSignature,
@@ -61,7 +65,9 @@ export async function processPairedBonusConversion({ connection, store, programI
     maxSpentQuoteRaw:intent.amountQuoteRaw,cluster}); }
   catch(error) {
     if (!String(error.message).includes('account is unavailable')) throw error;
-    try{await convert({connection,programId,keeper,mint,quoteMint,category:5,
+    await requireGenerationDailySource({...scope,intent});
+    const guarded=generationDailyProducerContext({...scope,intent,connection,authority:keeper});
+    try{await convert({connection:guarded.connection,programId,keeper:guarded.authority,mint,quoteMint,category:5,
       amount:BigInt(intent.amountQuoteRaw),cluster,lookupTable,conversionId:id});}
     catch(sendError){
       if(!String(sendError.message).includes('too small to quote a SOL output'))throw sendError;
@@ -80,6 +86,7 @@ export async function processPairedBonusConversion({ connection, store, programI
     throw new Error('Paired bonus conversion lacks matching finalized SOL evidence.');
   const allocations=allocatePairedBonusSol({claims:intent.claims,
     spentQuoteRaw:proof.spentQuoteRaw,receivedLamports:proof.receivedLamports});
+  await requireGenerationDailySource({...scope,intent});
   await store.update(current=>{
     const row=current.v3TokenBonusConversions?.[intent.conversionId];
     if (!row || row.status!=='prepared' || !isDeepStrictEqual(row,intent))

@@ -14,6 +14,8 @@ import { deriveMintAutomationV3, verifyMintAutomationV3 } from '../mint-automati
 import {provisionalBonusWindow} from './daily-bonus-schedule.mjs';
 import {abortableBonusReads} from './daily-bonus-read-scope.mjs';
 import {bonusReferralFields,assertReferralScoring,readBonusReferralTrades} from './daily-bonus-referrals.mjs';
+import {requireGenerationBoundaryAdmission} from './devnet-generation-financial-boundary.mjs';
+import {createGenerationDailyObservation} from './devnet-generation-daily-boundary.mjs';
 
 const compare=(a,b)=>a===b?0:a<b?-1:1;
 
@@ -77,8 +79,8 @@ async function pairedTrades({connection,launch,quoteMint,window,cluster,score,li
 // Preserve the reviewed SOL index and its old snapshots. Add paired claims and
 // trades only after complete token-ledger backfill, exact conversion attribution
 // and historical USD price evidence for every finalized score.
-export function createDailyBonusUsdEvidenceIndex({rewardStore,store,readPrice}) {
-  const readSol=createDailyBonusEvidenceIndex({rewardStore});
+export function createDailyBonusUsdEvidenceIndex({rewardStore,store,readPrice,generation}) {
+  const readSol=createDailyBonusEvidenceIndex({rewardStore,store,generation});
   let liveKey,liveSession;
   const priceCache=new Map();
   const score=async ({quoteMint,cluster,amountRaw,at,signal})=>{
@@ -96,16 +98,20 @@ export function createDailyBonusUsdEvidenceIndex({rewardStore,store,readPrice}) 
       readPrice:async()=>evidence});
   };
   return async function read({connection,state,programId,cluster='devnet',day,now,qaMints,eligibilityBasis,provisional=false,window:liveWindow,signal,referralScoring}) {
+    const admission=requireGenerationBoundaryAdmission(generation);
+    if(admission){admission.assertStoreBindings({store,rewardStore});await admission.assertReleaseCurrent();}
     assertReferralScoring(referralScoring);
     signal?.throwIfAborted();connection=abortableBonusReads(connection,signal);
     if(eligibilityBasis!=='settlement-time-v1')throw new Error('Common USD bonus ranking requires finalized settlement-time evidence.');
     const {dailyBonusWindow}=await import('./daily-bonus.mjs');
     const window=provisional?provisionalBonusWindow(day,now,liveWindow):dailyBonusWindow(day,now);
     if(provisional){const key=`${cluster}:${programId}:${day}:${window.end}:${referralScoring||'direct-v1'}`;
-      if(key!==liveKey){liveKey=key;const liveState={},quotes=new Map();
+      if(key!==liveKey){liveKey=key;const quotes=new Map();
+        const {checkpointStore,observation}=await createGenerationDailyObservation({generation,store,rewardStore});
+        const {checkpointStore:pairedStore,observation:pairedObservation}=await createGenerationDailyObservation({generation,store,rewardStore,initialState:state});
         liveSession={quotes,paired:new Map(),readSol:createDailyBonusEvidenceIndex({pagesPerTick:8,transactionsPerTick:8,
           verifyQuotes:async({launches})=>{if(launches.some(row=>!quotes.get(row.mint)?.equals(NATIVE_MINT)))throw new Error('Finalized SOL quote evidence is incomplete.');},
-          rewardStore:{provisionalOnly:true,async read(){return structuredClone(liveState);},async transaction(fn){return fn(liveState);}}})};}}
+          rewardStore:checkpointStore,store,generation,observation}),pairedStore,pairedObservation};}}
     const session=provisional?liveSession:null,readSolEvidence=session?.readSol||readSol;
     const launches=Object.values(state.launches||{}).filter(row=>row.onchainVerified===true
       &&row.cluster===cluster&&row.pumpFeeRoute?.scope==='per-mint-v3'
@@ -135,11 +141,12 @@ export function createDailyBonusUsdEvidenceIndex({rewardStore,store,readPrice}) 
     const coverage=[...sol.coverage];
     for(const launch of pairedLaunches.sort((a,b)=>compare(a.mint,b.mint))) {
       const quoteMint=quotes.get(launch.mint);
-      const scanned=await scanPairedBonusSettlements({connection,store,cluster,programId,
+      const pairedStore=session?.pairedStore||store;
+      const scanned=await scanPairedBonusSettlements({connection,store:pairedStore,cluster,programId,generation,observation:session?.pairedObservation,
         mint:launch.mint,quoteMint:quoteMint.toBase58(),createdTimestamp:launch.createdTimestamp,
         ...(session?{progressive:true,pagesPerTick:1,transactionsPerTick:8}:{})});
       if(!scanned.complete)return {complete:false,day,reason:'Backfilling paired-token bonus settlements.'};
-      const fresh=await store.read();
+      const fresh=await pairedStore.read();
       const conversions=Object.values(fresh.v3TokenBonusConversions||{}).filter(row=>row.cluster===cluster
         &&row.programId===programId&&row.mint===launch.mint&&row.quoteMint===quoteMint.toBase58()
         &&row.status==='finalized');
@@ -176,7 +183,7 @@ export function createDailyBonusUsdEvidenceIndex({rewardStore,store,readPrice}) 
       trades.push(...paired.rows);
       coverage.push({mint:launch.mint,complete:true,routes:2,paired:true,settlementHistoryComplete:true});
     }
-    const app=await readBonusReferralTrades({connection,state,cluster,window,mints:new Set(launches.map(row=>row.mint)),referralScoring,score,signal});
+    const app=await readBonusReferralTrades({connection,state,cluster,window,mints:new Set(launches.map(row=>row.mint)),referralScoring,score,signal,generation});
     if(app.complete===false)return app;
     return {complete:true,eligibilityBasis,scoringBasis:'common-usd-v2',collections,trades,coverage,...app};
   };

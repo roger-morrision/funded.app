@@ -191,7 +191,46 @@ test('cancellation during combined verify clears any newly set cookie before rej
 
 test('preparation returns null only for unavailable service and rejects malformed returned URL',async()=>{
  assert.equal(await combined.prepareCombinedWalletSignIn(async()=>({available:false}), 'phantom-connect', origin, cluster),null);
- for(const appUrl of ['https://evil.test/?walletAuthNonce=aaaaaaaa',origin+'/?walletAuthNonce=',origin+'/?walletAuthNonce=aaaaaaaa#redirect'])await assert.rejects(combined.prepareCombinedWalletSignIn(async(path,options)=>{assert.equal(path,'/api/referrals/session/combined/prepare');assert.deepEqual(options,{method:'POST',body:{kind:'phantom-connect'}});return {available:true,data:{...challenge('phantom-connect'),appUrl}};},'phantom-connect',origin,cluster));
+ for(const appUrl of ['https://evil.test/?walletAuthNonce=aaaaaaaa',origin+'/?walletAuthNonce=',origin+'/?walletAuthNonce=aaaaaaaa#redirect'])await assert.rejects(combined.prepareCombinedWalletSignIn(async(path,options)=>{assert.equal(path,'/api/referrals/session/combined/prepare');assert.deepEqual(options,{method:'POST',body:{kind:'phantom-connect',referralCode:null,referralSource:null}});return {available:true,data:{...challenge('phantom-connect'),appUrl}};},'phantom-connect',origin,cluster));
+});
+
+test('combined preparation sends selected referral context and leaves server wallet input unchanged', async () => {
+ const c=challenge(),p=provider();let approvals=0,prepared=0;
+ const originalSignIn=p.signIn;p.signIn=async input=>{assert.equal(input,c.input);approvals++;return originalSignIn(input);};
+ const context={referralCode:'FND-AAAAAAAA',referralSource:'telegram'};
+ const result=await combined.connectWalletWithCombinedSignIn({provider:p,referralContext:context,
+  request:async(path,options)=>{if(path.endsWith('/prepare')){prepared++;assert.deepEqual(options,{method:'POST',body:{kind:'siws',...context}});return{available:true,data:c};}return{available:true,data:{authenticated:false}};},
+  complete:async()=>verified(),origin,cluster});
+ assert.equal(result.authenticated,true);assert.equal(approvals,1);assert.equal(prepared,1);
+});
+
+test('no invite sends explicit null context and preparation cleans invalid caller values', async () => {
+ for(const [context,expected] of [[undefined,{referralCode:null,referralSource:null}],
+  [{referralCode:' fnd-aaaaaaaa ',referralSource:' X '},{referralCode:'FND-AAAAAAAA',referralSource:'x'}],
+  [{referralCode:'bad',referralSource:'telegram'},{referralCode:null,referralSource:null}]]) {
+  let body;
+  const result=await combined.prepareCombinedWalletSignIn(async(_path,options)=>{body=options.body;return{available:true,data:challenge('phantom-connect')};},'phantom-connect',origin,cluster,context);
+  assert.ok(result);assert.deepEqual(body,{kind:'phantom-connect',...expected});
+ }
+});
+
+test('v3 Phantom referral binding keeps the exact server URL through signed session redemption', async () => {
+ const c=challenge('phantom-connect');c.appUrl=origin+'/?walletAuthNonce='+('a'.repeat(48))+'&walletReferralBinding='+('b'.repeat(64));
+ const prepared=await combined.prepareCombinedWalletSignIn(async()=>({available:true,data:c}),'phantom-connect',origin,cluster);
+ assert.equal(prepared,c);assert.equal(prepared.appUrl,c.appUrl);
+ const result=await combined.redeemPhantomConnectSignIn({session:phantomSession(c),challenge:c,complete:async()=>verified(),origin,cluster});
+ assert.equal(result.wallet,wallet);
+});
+
+test('v3 Phantom referral URL rejects malformed bindings, duplicates and extra parameters', async () => {
+ const nonce='a'.repeat(48),binding='b'.repeat(64),base=origin+'/?walletAuthNonce='+nonce;
+ for(const appUrl of [base+'&walletReferralBinding='+binding.toUpperCase(),base+'&walletReferralBinding='+binding.slice(1),
+  base+'&walletReferralBinding='+binding+'g',base+'&walletReferralBinding='+binding+'&walletReferralBinding='+binding,
+  base+'&walletAuthNonce='+nonce+'&walletReferralBinding='+binding,base+'&walletReferralBinding='+binding+'&extra=x',
+  base+'&walletReferralBinding=',base+'&walletReferralBinding='+binding+'#fragment',
+  origin+'/?walletAuthNonce=short123&walletReferralBinding='+binding,origin+'/?walletAuthNonce='+nonce.toUpperCase()+'&walletReferralBinding='+binding]) {
+  await assert.rejects(combined.prepareCombinedWalletSignIn(async()=>({available:true,data:{...challenge('phantom-connect'),appUrl}}),'phantom-connect',origin,cluster),/Invalid Phantom challenge URL/);
+ }
 });
 test('expired existing session cannot suppress fresh SIWS and single output array works',async()=>{
  const p=provider();let prompts=0;const output=await p.signIn();p.signIn=async()=>{prompts++;return [output];};

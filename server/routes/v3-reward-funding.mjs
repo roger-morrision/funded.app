@@ -25,9 +25,11 @@ import {recoverRecipientV3Claim,pendingV3Claim} from '../v3-recipient-claim-reco
 import {withFundingProofDeadline} from '../v3-funding-proof-deadline.mjs';
 import {ensureJournaledClaimAutomation,boundedClaimWork} from '../v3-claim-automation.mjs';
 import {createWalletClaimJobs,resumedClaimState} from '../v3-wallet-claim-jobs.mjs';
+import {admitGenerationHttpSources} from '../devnet-generation-http.mjs';
+import {v3RewardFundingDestination} from '../v3-reward-funding-destination.mjs';
 import {verifyRecipientFunding} from '../v3-recipient-funding-verification.mjs';
 export function createV3RewardFundingRoutes({ body, store, solanaCluster, solanaRpcUrl,
-  v3AuthorityKeypair, rewardStore, requireAuthorized = () => false, respond, env = process.env,
+  v3AuthorityKeypair, rewardStore, generation, requireAuthorized = () => false, respond, env = process.env,
   referralSession = async () => null,
   ensureAutomation = ensureMintAutomationV3,
   initializeClaimAutomation = ensureJournaledClaimAutomation,
@@ -66,13 +68,7 @@ export function createV3RewardFundingRoutes({ body, store, solanaCluster, solana
     const level = kind === 'referral' ? Number(match[4]) : null;
     if (kind === 'referral' && ![1,2,3].includes(level) || kind !== 'referral' && match[4])
       return json(res, 400, { error:'A V3 referral payout requires one level from 1 to 3.' });
-    const category = kind === 'community' ? 5 : kind === 'operations' ? 1
-      : kind === 'referral' ? level + 1 : 0;
-    const ledger = kind === 'community' ? 'v3CommunityFunding'
-      : kind === 'creator-reward' ? 'v3CreatorRewardFunding'
-      : kind === 'holder-reward' ? 'v3HolderRewardFunding'
-      : kind === 'referral' ? 'v3ReferralPayouts'
-        : kind === 'operations' ? 'v3OperationsPayout' : 'v3CreatorWalletPayout';
+    const {category,ledger}=v3RewardFundingDestination(kind,level);
     if (solanaCluster !== 'devnet' || !automatic && !originAllowed(req, env.CORS_ORIGIN)) {
       return json(res, 403, { error:'V3 category disbursement requires the Devnet app origin.' });
     }
@@ -109,6 +105,7 @@ export function createV3RewardFundingRoutes({ body, store, solanaCluster, solana
     const claimSession=recipientClaim?await referralSession(req):null;
     if(recipientClaim&&(!claimSession?.wallet||!Number.isFinite(claimSession.expiresAt)||claimSession.expiresAt<=Date.now()))
       return json(res,401,{error:'Sign in with the earning wallet to claim this payout.'});
+    if(!await admitGenerationHttpSources({generation,store,rewardStore,mints:[mint],req,url,input,context:{wallet:claimSession?.wallet||input?.claimFeePayer||null},respond,res}))return true;
     const claimDeadlineAt=Math.min(Date.now()+claimDeadlineMs,recipientClaim?claimSession.expiresAt:walletFundingClaim?input.claimFeePayerExpiresAt:Infinity);
     const walletClaimCurrent=()=>Date.now()<claimDeadlineAt;
     const programId = String(env.FUNDED_V3_FEE_ROUTER_PROGRAM_ID || '').trim();

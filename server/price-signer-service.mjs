@@ -3,6 +3,7 @@ import {createHash,timingSafeEqual} from 'node:crypto';
 import {createServer} from 'node:http';
 import nacl from 'tweetnacl';
 import {reviewBuyback} from './price-signer-review.mjs';
+import {refuseSelectedLegacyPriceSigner} from './custody-price-legacy-boundary.mjs';
 
 export function validatePriceSignerConfig(config,signer){
   assert(config?.cluster==='devnet'&&Array.isArray(config.programs)&&config.programs.length>0&&config.programs.length<=2,'Explicit Devnet signer allowlist required.');
@@ -20,7 +21,9 @@ export function validatePriceSignerConfig(config,signer){
   return config;
 }
 
-export function createPriceSignerServer({connection,config,keypair,token,journal,review=reviewBuyback,now=Date.now}){
+export function createPriceSignerServer(options){
+  refuseSelectedLegacyPriceSigner(options);
+  const {connection,config,keypair,token,journal,review=reviewBuyback,now=Date.now}=options;
   validatePriceSignerConfig(config,keypair.publicKey);
   assert(/^[a-f0-9]{64}$/.test(token),'A dedicated authentication token is required.');
   let busy=false;

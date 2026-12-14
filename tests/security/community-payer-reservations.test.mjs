@@ -130,27 +130,29 @@ test('legacy unknown community signatures retain conservative liabilities withou
  assert.equal(f.row(73).signature,'legacy-signature');assert.equal(f.row(73).signedTransaction,wire);
 });
 
-test('unbroadcast community signing failures release only their own pending reservation',async()=>{
+test('unknown community signing retains its exact custody hold and blocks another signer or sibling spend',async()=>{
  const f=fixture();f.balance=3_000_000_000+f.cost();
  f.sign=async()=>{assert(f.row(73).debitReservation,'Reservation must precede signing.');throw Error('Signer unavailable');};
- await assert.rejects(f.run(73),/Signer unavailable/);assert.equal(f.row(73).debitReservation,undefined);assert.equal(f.sends.length,0);
- f.sign=async bytes=>nacl.sign.detached(bytes,signer(70).secretKey);await f.run(74);assert.equal(f.sends.length,1);
+ await assert.rejects(f.run(73),/Signer unavailable/);assert.equal(f.row(73).debitReservation.totalLamports,String(f.cost()));assert.equal(f.row(73).status,'signing');assert.equal(f.sends.length,0);
+ f.sign=async bytes=>nacl.sign.detached(bytes,signer(70).secretKey);f.clock+=60001;
+ assert.equal((await f.run(73)).status,'reconciliation-pending');await assert.rejects(f.run(74),/reserve/);assert.equal(f.signs,1);assert.equal(f.sends.length,0);
 });
 
-test('an expired unsigned community lease cannot clear or overwrite a replacement owners reservation',async()=>{
+test('an expired community preparation lease cannot replace an in-flight signing owner or its reservation',async()=>{
  const f=fixture(),entered=gate(),held=gate();
  f.sign=async bytes=>{const sig=nacl.sign.detached(bytes,signer(70).secretKey);if(f.signs===1){entered.resolve();await held.promise;}return sig;};
  const old=f.run(73);await entered.promise;const oldToken=f.row(73).token;
- f.clock+=60001;await f.run(73);const replacement=structuredClone(f.row(73));
- assert.notEqual(replacement.token,oldToken);assert(replacement.debitReservation);held.resolve();await old;
- assert.deepEqual(f.row(73),replacement);assert.equal(f.sends.length,1);
+ f.clock+=60001;assert.equal((await f.run(73)).status,'reconciliation-pending');const reserved=structuredClone(f.row(73));
+ assert.equal(reserved.token,oldToken);assert(reserved.debitReservation);assert.equal(f.signs,1);assert.equal(f.sends.length,0);held.resolve();await old;
+ assert.equal(f.row(73).token,oldToken);assert.deepEqual(f.row(73).debitReservation,reserved.debitReservation);assert(f.row(73).signedTransaction);assert.equal(f.signs,1);assert.equal(f.sends.length,1);
 });
 
-test('community debit quotes reject unbounded fee or rent and expiry before signing releases unbroadcast reservations',async()=>{
+test('community debit quotes reject unbounded fees or rent and expiry during signing retains the full original without sending',async()=>{
  for(const field of ['fee','rent']){
   const f=fixture();f[field]=field==='fee'?100001:10000001;
   await assert.rejects(f.run(73),/bounded|reserve|quote/i);assert.equal(f.signs,0);assert.equal(f.sends.length,0);
  }
  const f=fixture();f.sign=async bytes=>{f.clock=300000;return nacl.sign.detached(bytes,signer(70).secretKey);};
- assert.equal((await f.run(73)).status,'expired');assert.equal(f.sends.length,0);assert.equal(f.row(73).debitReservation,undefined);assert.equal(f.row(73).signature,undefined);
+ assert.equal((await f.run(73)).status,'reconciliation-pending');assert.equal(f.sends.length,0);assert(f.row(73).debitReservation);assert(f.row(73).signature);assert(f.row(73).signedTransaction);
+ const wire=f.row(73).signedTransaction;assert.equal((await f.run(73)).status,'reconciliation-pending');assert.equal(f.row(73).signedTransaction,wire);assert.equal(f.signs,1);assert.equal(f.sends.length,0);
 });

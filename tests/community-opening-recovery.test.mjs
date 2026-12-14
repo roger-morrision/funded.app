@@ -52,19 +52,21 @@ test('recovers a finalized opening saved before the 300-second deadline after wo
   assert.equal((await restart().open(record)).status,'finalized');
   assert.equal(record.openingSignature,signature);
   assert.deepEqual(state.communityExecutions[executionKey].proof,{signature,finalized:true,balanceDeltaVerified:true,slot:1234});
-  assert.equal(state.communityExecutions[executionKey].signedTransaction,undefined);
+  assert.equal(state.communityExecutions[executionKey].signedTransaction,'saved-bytes');
   assert.equal((await restart().open(record)).status,'opened');
   assert.equal(service.recordOpening.mock.callCount(),1);
   assert.equal(connection.sendRawTransaction.mock.callCount(),0);
 });
 
-test('retires an expired unlanded opening without creating another attempt',async t=>{
+test('keeps an expired opening original for reconciliation without creating another attempt',async t=>{
   const {record,state,connection,restart}=fixture(t,{outcome:'unlanded'});
+  const before=structuredClone(state);
   assert.equal((await restart().open(record)).status,'expired');
   const saved=state.communityExecutions[executionKey];
-  assert.equal(saved.status,'expired-unlanded');
-  assert.equal(saved.signature,undefined);
-  assert.equal(saved.expiredAttempts[0].signature,signature);
+  assert.equal(saved.status,'verification-pending');
+  assert.equal(saved.signature,signature);
+  assert.equal(saved.signedTransaction,'saved-bytes');
+  assert.deepEqual(state,before);
   assert.equal((await restart().open(record)).status,'expired');
   assert.equal(connection.getTransaction.mock.callCount(),2);
   assert.equal(connection.sendRawTransaction.mock.callCount(),0);

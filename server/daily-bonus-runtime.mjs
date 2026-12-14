@@ -9,12 +9,14 @@ import {financialProgramAllowed} from './financial-network.mjs';
 import { createHeliusBonusPriceReader, historicalPriceFailure } from './daily-bonus-helius-price.mjs';
 import { createDevnetBonusPriceReader } from './daily-bonus-devnet-price.mjs';
 import { createDailyBonusUsdEvidenceIndex } from './daily-bonus-usd-index.mjs';
+import {requireGenerationBoundaryAdmission} from './devnet-generation-financial-boundary.mjs';
 
 export function createDailyBonusRuntime({ store, rewardStore, solanaCluster, solanaRpcUrl,
   v3AuthorityKeypair, env = process.env, logger = console,
-  serviceFactory = createDailyBonusService, scheduleTimeout = setTimeout, cancelTimeout = clearTimeout, now = () => Math.floor(Date.now() / 1000) }) {
+  serviceFactory = createDailyBonusService, scheduleTimeout = setTimeout, cancelTimeout = clearTimeout, now = () => Math.floor(Date.now() / 1000),generation }) {
   let service, schedule, unavailable = 'Daily bonus requires a configured reviewed program and authority for the selected network.';
   try {
+    requireGenerationBoundaryAdmission(generation);
     schedule = bonusSchedule({ cluster:solanaCluster,env });
     // Production activation remains a separate reviewed release step. Network-aware
     // readers and manifests can be exercised without loading a Mainnet authority.
@@ -26,10 +28,10 @@ export function createDailyBonusRuntime({ store, rewardStore, solanaCluster, sol
       // QA Devnet may read Pyth history from Devnet blocks instead of a Mainnet provider.
       const devnetPrice=env.FUNDED_DAILY_BONUS_DEVNET_PRICE==='true';
       if (pairedEnabled && !priceFile && !devnetPrice) throw new Error('A private Helius historical price file is required for paired Daily bonuses.');
-      const readUsdEvidence=pairedEnabled?createDailyBonusUsdEvidenceIndex({rewardStore,store,
+      const readUsdEvidence=pairedEnabled?createDailyBonusUsdEvidenceIndex({rewardStore,store,generation,
         readPrice:devnetPrice?createDevnetBonusPriceReader({connection:new Connection(solanaRpcUrl,'finalized')})
           :createHeliusBonusPriceReader({rpcUrl:readFileSync(priceFile,'utf8').trim()})}):null;
-      service = serviceFactory({ store, rewardStore,
+      service = serviceFactory({ store, rewardStore,generation,
         connection:new Connection(solanaRpcUrl, 'finalized'), cluster:solanaCluster,
         programId:env.FUNDED_V3_FEE_ROUTER_PROGRAM_ID, authority:v3AuthorityKeypair(),
         expectedProgramDataSha256:env.FUNDED_V3_PROGRAM_DATA_SHA256,
@@ -59,7 +61,7 @@ export function createDailyBonusRuntime({ store, rewardStore, solanaCluster, sol
     running = true;
     try {
       const app = await store.read();
-      let work = dailyBonusWork({ app, ledger:await rewardStore.read(), now:now(), schedule,
+      let work = await dailyBonusWork({ app, ledger:await rewardStore.read(), now:now(), schedule,generation,store,rewardStore,
         cluster:solanaCluster,programId:env.FUNDED_V3_FEE_ROUTER_PROGRAM_ID });
       if (!work.eligible) {
         await rewardStore.transaction(state => { state.dailyBonusServiceStatus = { status:'waiting-for-eligible-launch', checkedAt:new Date().toISOString() }; });
@@ -79,7 +81,7 @@ export function createDailyBonusRuntime({ store, rewardStore, solanaCluster, sol
         await rewardStore.transaction(state => { state.dailyBonusCaptureCursor = day; });
       }
       if (env.FUNDED_DAILY_BONUS_PAYOUT_ENABLED === 'true') {
-        work = dailyBonusWork({ app, ledger:await rewardStore.read(), now:now(), schedule,
+        work = await dailyBonusWork({ app, ledger:await rewardStore.read(), now:now(), schedule,generation,store,rewardStore,
           cluster:solanaCluster,programId:env.FUNDED_V3_FEE_ROUTER_PROGRAM_ID });
         for (const day of work.pending) {
           try { await service.execute(day); }

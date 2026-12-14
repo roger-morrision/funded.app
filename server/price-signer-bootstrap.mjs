@@ -3,11 +3,14 @@ import {readFileSync} from 'node:fs';
 import {Connection,Keypair} from '@solana/web3.js';
 import {PRICE_SIGNER_GENESIS,verifiedProgram} from './price-signer-review.mjs';
 import {validatePriceSignerConfig} from './price-signer-service.mjs';
+import {refuseSelectedLegacyPriceSigner} from './custody-price-legacy-boundary.mjs';
 
-export async function loadPriceSignerRuntime({env=process.env,read=readFileSync,
+export async function loadPriceSignerRuntime(options={}) {
+  refuseSelectedLegacyPriceSigner(options);
+  const {env=process.env,read=readFileSync,
   connectionFactory=url=>new Connection(url,{commitment:'finalized',disableRetryOnRateLimit:true,
     fetch:(address,options)=>fetch(address,{...options,signal:AbortSignal.timeout(15000)})}),
-  verifyProgram=verifiedProgram}={}) {
+  verifyProgram=verifiedProgram}=options;
   const file=name=>{
     if(!env[name])throw Error(`Missing ${name}.`);
     try{return read(env[name],'utf8').trim();}catch{throw Error(`Cannot read ${name}.`);}

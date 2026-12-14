@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import {admitGenerationHttpSources}from'../devnet-generation-http.mjs';
 import {assertQaAncillaryActor} from '../community-qa-ancillary-budget.mjs';
 import { isDeepStrictEqual } from 'node:util';
 import { Connection, PublicKey, Transaction } from '@solana/web3.js';
@@ -32,7 +33,7 @@ const RPC_SCOPE=Symbol('X-claim-execute-RPC-scope');
 // Both the X identity and the receiving wallet must already be signed in.
 // A claim binds that wallet once. Every fresh setup/funding/payment network
 // fee requires an explicit receiving-wallet signature; old originals only reconcile.
-export function createV3XClaimRoutes({ store, rewardStore, xSession,
+export function createV3XClaimRoutes({ store, rewardStore, generation, xSession,
   referralSession = async () => null, v3AuthorityKeypair, solanaCluster, solanaRpcUrl,
   respond, env = process.env, fundCreatorReward = null, fundXRewardsBatch = null,
   connectionFactory = (url, options = 'finalized') => new Connection(url, options),
@@ -57,7 +58,7 @@ export function createV3XClaimRoutes({ store, rewardStore, xSession,
       && Number.isFinite(currentWallet?.expiresAt) && currentWallet.expiresAt > Date.now();
   };
   const {json,awaitWalletInput,claimDeadline,handleBatchJob}=createXBatchClaimJobs({respond,waitMs:jobWaitMs,deadlineMs,
-    solanaCluster,originAllowed,env,xSession,referralSession,sessionsCurrent,claimBody,receivingWalletCurrent,executeBatch});
+    store,rewardStore,generation,solanaCluster,originAllowed,env,xSession,referralSession,sessionsCurrent,claimBody,receivingWalletCurrent,executeBatch});
   const fundingReply=(res,result,binding)=>{
     try{
       if(result.data?.status===WALLET_SIGNATURE_STATUS){if(result.status!==202)throw Error('Approval response status differs.');return json(res,202,{...projectXWalletApproval(result.data,{...binding,phases:['automation','vault','funding']}),step:'x-funding'});}
@@ -126,6 +127,7 @@ export function createV3XClaimRoutes({ store, rewardStore, xSession,
       return json(res, 401, { error:'Sign in with your receiving wallet to claim this reward.' });
     const wallet = walletSession.wallet, userId = String(session.user.id);
     if(!await receivingWalletCurrent(req,res,wallet))return true;
+    if(!await admitGenerationHttpSources({generation,store,rewardStore,mints:[mint],req,url:{pathname:m[0]},input:await claimBody(req),context:{wallet,userId},respond,res}))return true;
     const deadline = Math.min(walletSession.expiresAt, claimDeadline(res));
     const checkSessions = () => sessionsCurrent(req, {userId, wallet, deadline});
     let state = await store.read();
@@ -299,6 +301,7 @@ export function createV3XClaimRoutes({ store, rewardStore, xSession,
       return json(res, 401, { error:'Sign in with your receiving wallet to claim this reward.' });
     const wallet = walletSession.wallet;
     if(!await receivingWalletCurrent(req,res,wallet))return true;
+    if(!await admitGenerationHttpSources({generation,store,rewardStore,mints:[mint],req,url,input:await claimBody(req),context:{wallet,userId:String(session.user.id)},respond,res}))return true;
     let state = await store.read();
     let readOuterUserFees=req[OUTER_FEES]||null;
     // Fee settlements no longer fund the reward vault. The first claim does, once

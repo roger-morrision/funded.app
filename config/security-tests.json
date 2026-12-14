@@ -3,6 +3,312 @@
   "scope": "Current-source security regressions including app trading-fee referral policy, atomic funding, receipt proofs, durable wallet-paid claims, backfill, rollback protection and versioned bonus scoring; local fixtures, not independent audit or live deployment acceptance.",
   "files": [
     {
+      "path": "tests/wallet-referral-proof.test.mjs",
+      "requiredTests": [
+        "single SIWS approval binds referral relation and exact generation without granting financial authority",
+        "Phantom approval commits the same referral relation through its exact signed app URL",
+        "locked no-referral approval is explicit and refuses self referral, expired or different-origin proof",
+        "challenge rejects accessors and malformed identity without reading caller getters"
+      ]
+    },
+    {
+      "path": "tests/custody-legacy-signer-boundary.test.mjs",
+      "requiredTests": [
+        "selected generation cannot load legacy keys or construct generic signers before secret and callback getters",
+        "selected process cannot downgrade legacy signing through an empty caller environment",
+        "ordinary inactive remote signer still authenticates and returns the exact legacy message signature"
+      ]
+    },
+    {
+      "path": "tests/custody-resident-signer.test.mjs",
+      "requiredTests": [
+        "resident signer refuses copied bootstrap owners and injected key or policy constructors before getters"
+      ]
+    },
+    {
+      "path": "tests/custody-resident-client.test.mjs",
+      "requiredTests": [
+        "custody resident client rejects copied owners and caller signing or transport callbacks before dependencies",
+        "a public resident handle cannot become the fixed owned custody client"
+      ]
+    },
+    {
+      "path": "tests/custody-native-community-adapter.test.mjs",
+      "requiredTests": [
+        "community approval costs belong to the native app owner with its distinct floor and exact cap",
+        "native app-owner approval terminal accounts exact fee rent and keeps its five hundred million floor",
+        "native community open delivery and expired close conserve every token and exact payer cost",
+        "community approval refuses wrong native owner exact fee rent cap source and unsigned-message substitution",
+        "community terminal rejects unrelated balances token rows corrupted receipt and finalized-status substitution",
+        "economic identity excludes fresh lifetime while permanent phase and leaf aliases prevent replacement",
+        "community recorded remainder owner cannot differ from native approval owner",
+        "community message rejects added transfer priority prefix signed input and changed receiving wallet",
+        "community app-owner two million cap is inclusive and terminal refuses a lower remaining floor",
+        "community extension-bearing mints remain unsupported before any cost reservation",
+        "community terminal uses one native original snapshot across proof and payer expense checks",
+        "community Mainnet legacy cutoff and unknown adapter kinds refuse before native reads",
+        "recorded Devnet rent profile keeps approval total within unchanged cap and requires exact app-owner floor funding"
+      ]
+    },
+    {
+      "path": "tests/custody-native-agency-policy.test.mjs",
+      "requiredTests": [
+        "agency public price policy references both change the actual resident configuration pin",
+        "agency partial malformed accessor and unpinned price key-role fields refuse before values are read",
+        "agency exact public config pair adds no selected resident price key or remote handle"
+      ]
+    },
+    {
+      "path": "tests/devnet-generation-resident.test.mjs",
+      "requiredTests": [
+        "resident component configuration pin extends the same compatible runtime release without changing stable generation",
+        "resident selection is distinct and refuses absent policy mixed cluster local defaults preview and runtime injection",
+        "resident selector refuses inline financial keys by name without reading values and never opens key references",
+        "resident bootstrap rejects bad selection and copied policy before store secret loader or native getters",
+        "copied resident and bootstrap identities cannot become owners or source permits",
+        "app environment loader keeps selected resident flags from bypassing app preview and key restrictions",
+        "resident environment validation rejects every accessor and non-string before selection hashing or conversion",
+        "resident environment rejects inherited hidden and symbol ambiguity while preserving plain string and undefined pins",
+        "genuine process environment remains valid while selected wrong cluster refuses before secret reads"
+      ]
+    },
+    {
+      "path": "tests/custody-resident-role.test.mjs",
+      "requiredTests": [
+        "resident role binding rejects copied owners and caller key loaders before reading private references",
+        "public role labels and copied configuration cannot become actual resident key ownership"
+      ]
+    },
+    {
+      "path": "tests/custody-native-v3-funding-adapter.test.mjs",
+      "requiredTests": [
+        "fixed V3 custody funding adapter refuses copied ownership and raw funding labels before native preparation",
+        "V3 native terminal facts refuse substituted descriptors and cannot grant archived originals or terminal capabilities"
+      ]
+    },
+    {
+      "path": "tests/custody-v3-funding-intent.test.mjs",
+      "requiredTests": [
+        "V3 native funding intent rejects caller amounts recipients callbacks and connections before storage",
+        "V3 native funding provenance requires actual store and generation ownership before native reads",
+        "copied V3 funding descriptions never become native intents or funded event capabilities"
+      ]
+    },
+    {
+      "path": "tests/devnet-generation-prefunding.test.mjs",
+      "requiredTests": [
+        "X prefunding generation admission precedes source reads context approval renewal and setup acquisition",
+        "X phase transport validates private generation before approval acquisition saved-original recovery or metadata mutation",
+        "pure historical X receipt proof remains observational and grants no source admission"
+      ]
+    },
+    {
+      "path": "tests/devnet-generation-rewards.test.mjs",
+      "requiredTests": [
+        "generation reward primitives refuse copied admission before setup funding payout expiry cleanup or recovery work",
+        "direct payout bitmap and expiry journals cannot bypass generation admission through saved originals or recovery-only mode",
+        "scheduler validates source admission before saved payout recovery expiry snapshot acquisition or entitlement mutation",
+        "funding retry and direct-funded labels cannot lock requests or create generation entitlements",
+        "selected but uninitialized generation cannot fall through inactive reward primitives",
+        "generation guards preserve inactive cleanup and historical native proof readers",
+        "reward source enumeration preserves every explicit nested source and rejects malformed allocation rows",
+        "generation reward status remains a read-only historical projection without mutation admission",
+        "archive callbacks and caller funding labels grant no generation original or entitlement capability"
+      ]
+    },
+    {
+      "path": "tests/custody-native-reward-adapter.test.mjs",
+      "requiredTests": [
+        "fixed reward bitmap quote derives its immutable cycle identity and exact single fee before any signer",
+        "reward quote rejects changed message payer source recipient immutable root and stale lifetime",
+        "fixed setup builders reject arbitrary transfers and distinguish source mint from funded asset",
+        "fixed vault reserve cycle and authority funding quotes use native fee rent and principal without a wallet debit",
+        "native token funding quote rejects a foreign frozen or underfunded authority source account before reservation",
+        "new cycle identity cannot be relabeled with a caller cycle address network or asset",
+        "fixed setup cycle and funding terminal proofs require the original native account token and fee transitions",
+        "token receipt quotes require the actual canonical funded source ATA on SPL and extension-free Token2022",
+        "receipt payout quote shares the maintained canonicalizer and exact receipt terminal proof",
+        "expiry quote and terminal bind the original cycle exact native fee and unpaid liability release",
+        "exact bitmap original terminal reuses the maintained native verifier and rejects fee message and bank mutations",
+        "terminal cost facts cannot be substituted by a second inconsistent RPC metadata payload for the same original",
+        "cleanup native facts require every retained paid original alias and exact receipt rent refund",
+        "paired nonzero priority remains a diagnostic part of total native fee and is never added twice"
+      ]
+    },
+    {
+      "path": "tests/devnet-generation-launch-client.test.mjs",
+      "requiredTests": [
+        "mint intent binds stable epoch creator kind mint and metadata while compatible code release changes preserve statement",
+        "local mint possession proof uses only its separate callback and never requests another wallet approval"
+      ]
+    },
+    {
+      "path": "tests/devnet-generation-launch.test.mjs",
+      "requiredTests": [
+        "copied native source JSON and public readiness flags cannot manufacture a source identity or permit",
+        "physical generation validator refuses forged permit before any signer store or RPC capability",
+        "registration vault setup requires a distinct private capability and cannot grant funding authority",
+        "copied launch preparation JSON is not an owned readonly preparation identity",
+        "selected generation without an actual owner refuses launch co-signing before readiness and custody getters",
+        "copied quote source and transaction labels cannot satisfy deny-only native insertion predicates",
+        "readonly original quote factory refuses a copied context before any caller store or signing getter"
+      ]
+    },
+    {
+      "path": "tests/devnet-generation-admission.test.mjs",
+      "requiredTests": [
+        "inactive admission preserves normal defaults but refuses either sticky store marker",
+        "JSON proofs fake pools stores and public flags cannot manufacture a native admission",
+        "selected policy cannot be downgraded to null or an omitted dependency before store access",
+        "inactive wrappers have no authority and forged admission cannot bypass unsupported native adapters",
+        "actual FILE transactions cannot delete or alter a provisioned sticky generation marker"
+      ]
+    },
+    {
+      "path": "tests/devnet-generation-policy.test.mjs",
+      "requiredTests": [
+        "generation selection is inactive by default and rejects partial or wrong-network activation before file reads",
+        "strict policy rejects unknown fields malformed identities amounts and conflicting quarantines",
+        "stable generation digest survives compatible release while exact runtime digest changes",
+        "effective configuration digest is exact and excludes only policy hash self references",
+        "incomplete core refuses financial activation irrespective of fake readiness flags",
+        "caller parsed JSON filesystem injection and environment flags cannot become loaded policy authority",
+        "actual environment loader refuses selected incomplete mode wrong cluster and signer before every secret branch",
+        "actual environment loader revalidates local activation and keeps inactive secret precedence",
+        "direct application service composition refuses incomplete selection before getters workers or listener",
+        "direct launch readiness composition cannot activate incomplete generation through a caller flag"
+      ]
+    },
+    {
+      "path": "tests/security/paired-x-phases.test.mjs",
+      "requiredTests": [
+        "paired X context requires native funded capability and preserves deterministic Devnet cadence",
+        "dedicated reserve cycle and payout require actual finalized exact-original proofs",
+        "paired X rejects pending funding, forged original bytes and malformed native phase effects",
+        "paired X exact preparations bind funding before, receiving wallet, costs and phase ABI",
+        "dedicated X service and read-only plan adapter refuse fake ownership and changed authentication",
+        "paired X payment keeps native receipt clock time without assuming RPC blockTime equality"
+      ]
+    },
+    {
+      "path": "tests/security/paired-claim-native-proof.test.mjs",
+      "requiredTests": [
+        "upfront source evidence validates exact native receipts without granting a signing permit",
+        "native proof identity survives a later finalized observation and preserves native funding time",
+        "paired proof capabilities cannot be supplied as copied JSON",
+        "canonical paired creator referral and X funding originals prove only their exact native delivery",
+        "same-original setup proves new automation and vault without asserting a funding payment",
+        "native proof rejects changed code accounts receipts token metadata message costs and source evidence",
+        "pure canonical validators preserve original messages wallet contributions priority limits and unsupported states",
+        "wallet-only contributions retain their blockhash and signatures; complete proofs and costs refuse substitutions",
+        "one wallet can own independent canonical referral levels while wrapped assets and false X identities refuse",
+        "valid later ledger growth cannot attribute a different transaction-local token payment"
+      ]
+    },
+    {
+      "path": "tests/devnet-generation-http.test.mjs",
+      "requiredTests": [
+        "HTTP body token and internal funding branches reject copied generation before custody jobs or writes",
+        "HTTP generation gates preserve authorization before source admission and ordinary inactive response contracts",
+        "batch recipient internal X category and X job requests require generation before financial admission",
+        "buyback onchain aggregate airdrop preparation and trade wake cannot bypass active source admission",
+        "admin residual source preflight rejects copied admission without consuming confirmation or reaching residual work",
+        "keeper candidates refuse unowned selection while exact X job status remains observational",
+        "selected policy without initialized owner rejects explicit optout before lazy body or store access",
+        "inactive preflight preserves lazy body ownership and admin authentication before any source preflight",
+        "admin residual malformed body keeps ordinary verification error handling before admission"
+      ]
+    },
+    {
+      "path": "tests/devnet-generation-community.test.mjs",
+      "requiredTests": [
+        "direct fresh community journal refuses copied source admission before acquisition preparation signing or send",
+        "community runtime refuses old launch preparation before capture configuration or custody loading",
+        "uncertain community signing cannot expire its custody reservation and acquire another signer",
+        "late community full original archives before newly required generation admission refuses transport",
+        "historical community proof-only reconciliation retains full originals without source authority",
+        "community expiry permanently preserves the cryptographic original evidence and lifetime across reopen without replacement or send",
+        "direct snapshot-owner approval and expired-drop close cannot turn retained records into source authority",
+        "community preparation and unsigned mutation instructions require managed launch admission, not eligibility asset labels",
+        "direct community open and delivery cannot bypass source filtering with a forged generation"
+      ]
+    },
+    {
+      "path": "tests/devnet-generation-developer.test.mjs",
+      "requiredTests": [
+        "direct developer release refuses copied source admission before acquiring or preparing its old mint",
+        "developer worker source selection refuses old candidates before loading custody or preparing a release",
+        "late developer full original archives before newly required generation admission refuses transport"
+      ]
+    },
+    {
+      "path": "tests/devnet-generation-agency.test.mjs",
+      "requiredTests": [
+        "direct agency journal refuses a copied source admission before new ownership or signing",
+        "both full and buyback-only agency cycles refuse copied admission before deployment or publisher work",
+        "historical agency proof-only reconciliation retains full originals without source authority",
+        "agency expiry permanently preserves the cryptographic original evidence and lifetime across reopen without replacement or send",
+        "uncertain agency signing cannot acquire another signer after its old preparation lease expires",
+        "late agency full original archives before newly required generation admission refuses transport",
+        "direct agency buyback and promotion refuse before price signing or external post work"
+      ]
+    },
+    {
+      "path": "tests/security/paired-claim-journal.test.mjs",
+      "requiredTests": [
+        "paired journal refuses caller stores and copied PostgreSQL labels before any storage or RPC",
+        "only journal-owned transition functions may mutate private paired rows"
+      ]
+    },
+    {
+      "path": "tests/security/paired-claim-service.test.mjs",
+      "requiredTests": [
+        "paired service and transport reject caller-owned stores before signer or RPC dependencies",
+        "paired route composition refuses an unowned service callback instead of granting execution by injection",
+        "paired session scoping rejects expiry and receiving-wallet changes without altering exact levels"
+      ]
+    },
+    {
+      "path": "tests/security/paired-claim-preparation.test.mjs",
+      "requiredTests": [
+        "finalized paired preparation reconstructs SPL and extension-free Token2022 approvals with exact lifetime and native sources",
+        "a missing automation produces a durable setup preparation before any wallet approval or signing",
+        "native paired preparation refuses wrong wallet quote ownership source provenance and unsupported assets",
+        "a wallet recorded at two referral levels gets independent category and withdrawal originals",
+        "paired X authenticates an existing canonical vault without reserving another vault setup"
+      ]
+    },
+    {
+      "path": "tests/paired-wallet-original.test.mjs",
+      "requiredTests": [
+        "paired wallet approvals preserve the exact server blockhash and expiry without refreshing legacy transactions",
+        "paired approved bytes are retained before POST and reused after an uncertain relay without another wallet prompt",
+        "paired server lifetime, wallet, network, storage and wallet message mutations refuse without relay",
+        "paired signature retention precedes a wallet-session change observed after the approval returns",
+        "canonical typed X funding approval retains its original intent identity and full approved wire before relay"
+      ]
+    },
+    {
+      "path": "tests/devnet-generation-daily-paired.test.mjs",
+      "requiredTests": [
+        "Daily queue rejects copied admission before imported timestamps can create missing-window or pending work",
+        "direct immutable Daily evidence assembly rejects copied admission instead of accepting mixed old budget sources",
+        "Daily app-fee scoring refuses copied event membership on an external traded asset before producing scores",
+        "direct paired settlement scan refuses imported source before history reads or new entitlement persistence",
+        "direct paired conversion and funding refuse copied managed source before prepared intent acquisition",
+        "direct Daily payment refuses before reading or mutating an imported distributing plan",
+        "Daily service refuses copied generation before chain readiness or snapshot mutation",
+        "inactive Daily queue remains synchronous and ordinary source allocation stays exact",
+        "historical X funding proof inspection cannot publish an imported old batch as a new entitlement",
+        "selected generation keeps immutable historical Daily verification observational while new capture refuses",
+        "paired worker refuses copied generation before custody loading and Mainnet stays inactive",
+        "inactive historical X funding finalization retains captured legacy original bytes and evidence",
+        "USD evidence composition rejects copied generation before temporary checkpoint or quote work",
+        "isolated checkpoint factory clones seeds drafts results and read snapshots without forwarding callbacks",
+        "observation registration refuses caller stores and copied memory APIs even without an active generation"
+      ]
+    },
+    {
       "path": "tests/security/devnet-preview-client-transports.test.mjs",
       "requiredTests": [
         "read-only browser builds never start live sockets or send queued RPC reads mutations or public fallback",
@@ -287,7 +593,7 @@
       "path": "tests/community-opening-recovery.test.mjs",
       "requiredTests": [
         "recovers a finalized opening saved before the 300-second deadline after worker restart",
-        "retires an expired unlanded opening without creating another attempt",
+        "keeps an expired opening original for reconciliation without creating another attempt",
         "keeps an uncertain opening untouched after the deadline while the blockhash remains valid",
         "keeps a journal pending when a saved opening has status but lacks its receipt",
         "a recovered opening does not rescan 28 never-signed recipients after expiry",
@@ -743,9 +1049,9 @@
         "pending community replay keeps its exact durable reservation signature and bytes while rechecking the reserve",
         "finalized and definitively unlanded community attempts release reservations while ambiguous outcomes retain them",
         "legacy unknown community signatures retain conservative liabilities without forged exact quotes or changed intents",
-        "unbroadcast community signing failures release only their own pending reservation",
-        "an expired unsigned community lease cannot clear or overwrite a replacement owners reservation",
-        "community debit quotes reject unbounded fee or rent and expiry before signing releases unbroadcast reservations"
+        "unknown community signing retains its exact custody hold and blocks another signer or sibling spend",
+        "an expired community preparation lease cannot replace an in-flight signing owner or its reservation",
+        "community debit quotes reject unbounded fees or rent and expiry during signing retains the full original without sending"
       ]
     },
     {
@@ -763,7 +1069,7 @@
         "finalized signature status alone leaves a paid recipient attempt pending",
         "recipient receipt with an incorrect token delta cannot reconcile",
         "a legacy status-only finalized row receives transaction proof on restart",
-        "an expired unpaid leaf retires a proven unlanded attempt without sending",
+        "an expired unpaid leaf preserves its missing-receipt original without sending",
         "an expired unpaid leaf classifies a failed finalized attempt without sending",
         "an expired unpaid leaf preserves an uncertain attempt without rebroadcast",
         "a paid leaf without a journal remains already paid without transaction lookup",
@@ -805,7 +1111,7 @@
         "deferred community proof applies only to newly acquired durable leaf signatures with exact successful acknowledgement",
         "deferred community acknowledgements keep reservations until full proof and reconcile after expiry without another send",
         "deferred community sends retain both reserve checks deadline checks and wrong-genesis rejection",
-        "a community preparation that loses its lease cannot defer or overwrite a replacement owners signature"
+        "a community preparation lease expiring during signing cannot create a replacement owner or lose its late original"
       ]
     },
     {
@@ -856,7 +1162,11 @@
         "Phantom same-origin binding still rejects bad timestamps and foreign origins",
         "cancelled guard before verification never changes cookies",
         "combined completion cannot authenticate from a caller boolean without server proof",
-        "wallet changes during combined HTTP verification clear issued cookies before rejecting"
+        "wallet changes during combined HTTP verification clear issued cookies before rejecting",
+        "combined preparation sends selected referral context and leaves server wallet input unchanged",
+        "no invite sends explicit null context and preparation cleans invalid caller values",
+        "v3 Phantom referral binding keeps the exact server URL through signed session redemption",
+        "v3 Phantom referral URL rejects malformed bindings, duplicates and extra parameters"
       ]
     },
     {
@@ -866,7 +1176,10 @@
         "wallet controller combines an explicit connection and sign-in without separate connect or message calls",
         "unsupported combined wallet connects once and does not automatically request website sign-in",
         "cancelled combined wallet approval never falls through to another wallet prompt",
-        "account-change events do not race an explicitly pending combined connection"
+        "account-change events do not race an explicitly pending combined connection",
+        "desktop preparation selects context only for its known wallet and excludes stale disconnected identities",
+        "passive and unsupported desktop connections do not inspect invite context",
+        "desktop connection passes verified referral display state before activating the wallet"
       ]
     },
     {
@@ -875,7 +1188,10 @@
         "QR connection redeems its nonce-bound wallet proof and activates without a second automatic signature",
         "QR wallets that strip the nonce connect without fabricating auth and ask for the sign-in message at connect",
         "restoring a saved mobile connection never automatically renews website ownership authentication",
-        "QR cancellation or failure during provider setup and storage happens before cookie redemption"
+        "QR cancellation or failure during provider setup and storage happens before cookie redemption",
+        "QR preparation uses wallet-unknown referral context and preserves the server app URL",
+        "noninteractive QR connection does not inspect referral context or prepare combined sign-in",
+        "QR caches matching verified referral display state before wallet activation without another approval"
       ]
     },
     {
@@ -1481,7 +1797,7 @@
         "all normal worker reservations atomically share the selected-mint50m cap even with ample3SOL reserve",
         "actual finalized native debit reduces a hold while unknown and failed-without-native-proof keep maximum liability",
         "owner approval is separate, while malformed cap state and changed program or payer cannot evade the cap",
-        "proven unlanded original keeps its frozen quote evidence and a new action attempt may requote safely",
+        "expired original keeps its frozen quote and full wire without permitting another signing attempt",
         "releasing a mint debit maximum requires a crypto-bound finalized receipt with exact native balances"
       ]
     },
@@ -2986,7 +3302,8 @@
     {
       "path": "tests/application-shutdown-contract.test.mjs",
       "requiredTests": [
-        "production shutdown requires every named service and core store closure"
+        "production shutdown requires every named service and core store closure",
+        "optional identity client is strictly named and joined without weakening existing shutdown roles"
       ]
     },
     {
@@ -3330,6 +3647,223 @@
         "preview signature listener refuses HTTP and WebSocket upgrades without subscriptions or polls",
         "actual gateway entrypoint refuses invalid preview or custody configuration before reading credentials",
         "actual preview entrypoint serves known reads and refuses single mixed and unknown HTTP requests without forwarding"
+      ]
+    },
+    {
+      "path": "tests/referral-signin-context.test.mjs",
+      "requiredTests": [
+        "current URL referral is normalized when saved first touch is ineligible",
+        "eligible saved first touch takes priority over a later URL invite",
+        "saved bound invite is eligible only for the exact known wallet",
+        "unbound first touch survives navigation without a known wallet",
+        "invalid referral falls back only to eligible saved context without mutating it",
+        "all established referral sources remain available and arbitrary values become direct"
+      ]
+    },
+    {
+      "path": "tests/referral-connect-sync.test.mjs",
+      "requiredTests": [
+        "sign-in context never carries another or unknown wallet bound invite",
+        "legacy attribution verification rejects another wallet or malformed locked choice",
+        "legacy attribution verification reconciles a different server locked first touch",
+        "a changed local choice is never marked verified by a stale attribution response",
+        "invite cookie survives navigation and reload before connecting a wallet",
+        "cookies preserve pending referrals when local storage is unavailable",
+        "opening an invite after disconnect binds it to the new wallet and verifies it",
+        "simultaneous wallet binding and sign-in share one attribution verification",
+        "private session projection hydrates the invite and actual first touch without legacy graph writes",
+        "dashboard waits for referral verification before reading the saved relationship",
+        "share kit hides unregistered invite codes until activation completes",
+        "failed storage remains pending and can be retried without a reconnect",
+        "an invalid pending invite does not hide an authenticated rewards dashboard"
+      ]
+    },
+    {
+      "path": "tests/custody-resident-execution.test.mjs",
+      "requiredTests": [
+        "custody execution refuses caller stores, transport callbacks and copied reader owners before access"
+      ]
+    },
+    {
+      "path": "tests/custody-resident-service.test.mjs",
+      "requiredTests": [
+        "resident runtime composition refuses caller stores and copied writer labels before any dependency getter"
+      ]
+    },
+    {
+      "path": "tests/wallet-referral-resident.test.mjs",
+      "requiredTests": [
+        "wallet referral producer refuses labels, cloned owners and caller store callbacks before reading them"
+      ]
+    },
+    {
+      "path": "tests/wallet-referral-http-data.test.mjs",
+      "requiredTests": [
+        "identity transport prepare normalizes only plain bounded referral selection",
+        "identity transport accepts exact Root provider views without changing wallet input or URL",
+        "identity transport rejects legacy downgrade and substituted provider challenge context",
+        "identity proof is snapshotted before awaits and rejects accessors or irrelevant signature fields",
+        "identity result projection requires the exact wallet epoch and actual locked choice without raw proof",
+        "session display data uses only the fixed app projection and never invents private proof fields"
+      ]
+    },
+    {
+      "path": "tests/wallet-referral-client.test.mjs",
+      "requiredTests": [
+        "identity client and HTTP service refuse caller stores and cloned owners before callbacks or references",
+        "identity authentication never falls back to monetary signer token references"
+      ]
+    },
+    {
+      "path": "tests/wallet-referral-auth-integration.test.mjs",
+      "requiredTests": [
+        "selected identity auth without its actual client fails closed before legacy challenge or session storage",
+        "a supplied fake identity client cannot replace the existing private session issuer",
+        "selected identity routes refuse legacy sign-in and session-only graph writes without invoking storage",
+        "selected identity mode never reuses an unbound legacy session while its actual client is unavailable"
+      ]
+    },
+    {
+      "path": "tests/wallet-referral-lifecycle.test.mjs",
+      "requiredTests": [
+        "sealed process roots reject a direct identity repository call before owner or storage dependencies"
+      ]
+    },
+    {
+      "path": "tests/referral-signin-state.test.mjs",
+      "requiredTests": [
+        "only matching authenticated wallet and actual locked referral choice become UI cache data",
+        "explicit locked-none is accepted without marking a pending local invite as verified",
+        "cache projection rejects getters and never retains raw proof or epoch grant fields",
+        "verified response caches actual registration and reconciles first touch without another request"
+      ]
+    },
+    {
+      "path": "tests/custody-native-agency-adapter.test.mjs",
+      "requiredTests": [
+        "agency public price JSON labels and caller loaders cannot manufacture private allowlist provenance",
+        "fixed agency quote preparation refuses copied generation and supplied market publisher or policy callbacks",
+        "promotion JSON acknowledgements cannot authorize a native billing quote or publication",
+        "caller proxy labels cannot manufacture a private verified native terminal snapshot connection"
+      ]
+    },
+    {
+      "path": "tests/custody-native-agency-balances.test.mjs",
+      "requiredTests": [
+        "agency transaction-local balances conserve principal persistent rent refunded quote rent and exact fee",
+        "agency transaction-local native conservation rejects unrelated writable readonly offset and rent misattribution"
+      ]
+    },
+    {
+      "path": "tests/devnet-postgres-isolation.test.mjs",
+      "requiredTests": [
+        "isolated v3 policy pins exact separate SQL roles and resident credential without changing app database identity",
+        "SQL role isolation belongs to immutable epoch while a reviewed writer credential rotation belongs to compatible release",
+        "app environment refuses custody-writer references before any default selected or Mainnet secret loading",
+        "keyless resident accepts only both primitive pinned custody database references and never opens them",
+        "unselected generation leaves unrelated Mainnet getters untouched while selector accessors always refuse",
+        "strict operator isolation version pins a fourth login role and separate compatible component release",
+        "operator credential references never enter any app or keyless resident startup loader"
+      ]
+    },
+    {
+      "path": "tests/devnet-generation-operator.test.mjs",
+      "requiredTests": [
+        "explicit operator APIs refuse caller stores pools credentials native callbacks and data accessors before dependencies",
+        "operator bootstrap requires literal Devnet own configuration before any private reference or native constructor"
+      ]
+    },
+    {
+      "path": "tests/v3-referral-upline.test.mjs",
+      "requiredTests": [
+        "explicit sealed locked-none first touch terminates an otherwise valid referral upline",
+        "malformed locked-none declarations and non-null parent or cycle retain refusal"
+      ]
+    },
+    {
+      "path": "tests/custody-resident-bootstrap.test.mjs",
+      "requiredTests": [
+        "fixed resident bootstrap refuses alternate constructors and environment accessors before dependencies",
+        "fixed resident bootstrap refuses a Mainnet profile without loading private wallet or database references"
+      ]
+    },
+    {
+      "path": "tests/custody-preparation-producer.test.mjs",
+      "requiredTests": [
+        "typed custody preparation refuses caller grants, native readers and cloned writer owners before getters"
+      ]
+    },
+    {
+      "path": "tests/custody-prepared-execution.test.mjs",
+      "requiredTests": [
+        "prepared execution refuses caller transaction builders and unowned writer labels before any callbacks"
+      ]
+    },
+    {
+      "path": "tests/custody-preparation-public-data.test.mjs",
+      "requiredTests": [
+        "public preparation accepts only the exact unsigned canonical message and returns no admission",
+        "public preparation rejects signed wires extra transfers and changed payer or program even with a new message hash",
+        "public preparation recovery data cannot carry an unsigned wire grant or invoke input getters"
+      ]
+    },
+    {
+      "path": "tests/custody-price-peer-client.test.mjs",
+      "requiredTests": [
+        "price peer authentication rejects accessors and monetary identity token fallbacks before references are opened",
+        "price peer client requires the actual primary custody owner before caller callbacks or peer references"
+      ]
+    },
+    {
+      "path": "tests/devnet-generation-price.test.mjs",
+      "requiredTests": [
+        "independent PRICE component pin changes compatible release only and commits key reference",
+        "independent PRICE selection refuses mixed roles and all hidden accessor or conversion inputs before reads",
+        "app and ordinary resident refuse PRICE component before environment secret loading",
+        "PRICE opaque owner and bootstrap cannot be manufactured from labels or alternate dependencies",
+        "PRICE app entry refuses preview accessor by name before computing preview or loading any reference"
+      ]
+    },
+    {
+      "path": "tests/devnet-generation-launch-setup.test.mjs",
+      "requiredTests": [
+        "launch setup producer rejects caller stores native callbacks and copied owners before getters",
+        "launch setup JSON labels and caller transitions never become private setup or SQL receipts"
+      ]
+    },
+    {
+      "path": "tests/custody-price-legacy-boundary.test.mjs",
+      "requiredTests": [
+        "selected price and generation modes refuse legacy price loading and construction before dependency getters",
+        "selected process cannot downgrade legacy price signing with an empty caller environment",
+        "inactive legacy price HTTP retains authentication review reservation and exact cryptographic message signing"
+      ]
+    },
+    {
+      "path": "tests/custody-price-policy.test.mjs",
+      "requiredTests": [
+        "independent price policy requires actual opaque owner and never accepts JSON evidence or evaluator callbacks"
+      ]
+    },
+    {
+      "path": "tests/custody-price-service.test.mjs",
+      "requiredTests": [
+        "independent price service refuses caller owners keys callbacks and accessor dependencies before secret access"
+      ]
+    },
+    {
+      "path": "tests/custody-price-runtime.test.mjs",
+      "requiredTests": [
+        "fixed independent price runtime refuses alternate owners constructors and environment getters before dependencies"
+      ]
+    },
+    {
+      "path": "tests/legacy-transaction-generation-boundary.test.mjs",
+      "requiredTests": [
+        "selected generic transaction primitives refuse before signer option lifetime or RPC getters",
+        "selected direct launch cosign refuses before signer and message getters outside its guarded route",
+        "inactive generic transaction signing preserves real local and remote signatures for legacy and versioned messages",
+        "inactive generic send retains one exact signed wire and original confirmation lifetime"
       ]
     }
   ]

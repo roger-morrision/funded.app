@@ -1,4 +1,5 @@
 import {isDeepStrictEqual} from 'node:util';
+import {admitGenerationHttpSources}from'../devnet-generation-http.mjs';
 import bs58 from 'bs58';
 import {assertQaAncillaryActor} from '../community-qa-ancillary-budget.mjs';
 import {PublicKey,Transaction} from '@solana/web3.js';
@@ -33,7 +34,7 @@ const KINDS={
 const share=(kind,plan)=>kind==='holder-reward'?plan.creatorDirected?.holderLamports
   :kind==='community'?plan.protocol?.communityLamports:plan.protocol?.operationsLamports;
 
-export function createV3CategoryBatchRoutes({body,store,solanaCluster,solanaRpcUrl,v3AuthorityKeypair,rewardStore,
+export function createV3CategoryBatchRoutes({body,store,generation,solanaCluster,solanaRpcUrl,v3AuthorityKeypair,rewardStore,
   requireAuthorized=()=>false,respond,env=process.env,
   ensureAutomation=ensureMintAutomationV3,
   connectionFactory=(url,options='finalized')=>new Connection(url,options),
@@ -61,6 +62,7 @@ export function createV3CategoryBatchRoutes({body,store,solanaCluster,solanaRpcU
     const requested=[...new Set(Array.isArray(input.collectionSignatures)?input.collectionSignatures.map(String):[])].sort();
     if(requested.length>MAX_RECIPIENT_BATCH||requested.some(source=>!/^[1-9A-HJ-NP-Za-km-z]{64,88}$/.test(source)))
       return json(res,400,{error:'A bounded list of valid collection signatures is required.'});
+    if(!await admitGenerationHttpSources({generation,store,rewardStore,mints:[mint],req,url,input,respond,res}))return true;
     const programId=String(env.FUNDED_V3_FEE_ROUTER_PROGRAM_ID||'').trim(),approvedHash=String(env.FUNDED_V3_PROGRAM_DATA_SHA256||'').trim();
     if(!programId||!/^[a-f0-9]{64}$/i.test(approvedHash))return json(res,503,{error:'The approved V3 Devnet program is not configured.'});
     await assertQaAncillaryActor({store,mint,actor:'category-batch-funding'});

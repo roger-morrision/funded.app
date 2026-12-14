@@ -12,6 +12,8 @@ import {createMainnetLaunchReadiness} from './mainnet-launch-readiness.mjs';
 import {configuredDevnetProgram} from '../configured-devnet-program.js';
 import {trackProcessOperation} from './process-lifecycle.mjs';
 import {requireDevnetResetPreview,devnetResetPreviewReport} from './devnet-reset-preview.mjs';
+import {assertDevnetGenerationRuntimeMode} from './devnet-generation-policy.mjs';
+import {requireDevnetGenerationAdmission} from './devnet-generation-admission.mjs';
 
 // This exact Devnet ProgramData was verified against the tested protected V3
 // binary and exercised with finalized disposable-wallet payouts. An operator
@@ -27,7 +29,7 @@ export const V3_BENEFICIARY_RELEASE_BLOCKER =
   'Protected V3 beneficiary rules require the exact reviewed Devnet program bytes';
 
 export function createV3LaunchConfig({ solanaCluster, solanaRpcUrl, automaticRewardStore, store,
-  v3AuthorityKeypair, env = process.env,
+  v3AuthorityKeypair, env = process.env, generationAdmission=null,
   // Finalized ProgramData and lookup reads occasionally exceed eight seconds
   // on the reviewed Devnet RPC. Keep the bound while allowing the full proof.
   verificationTimeoutMs = 30000,
@@ -38,9 +40,12 @@ export function createV3LaunchConfig({ solanaCluster, solanaRpcUrl, automaticRew
   }),
   programEvidence = readProgramDataEvidence, verifyRouter = verifyFeeRouterAccount,readAgency=readAgencyDeployment,
   readBuybackReadiness=readAgencyBuybackReadiness }) {
-  if(requireDevnetResetPreview(env)){
+  assertDevnetGenerationRuntimeMode({env});
+  const resetPreview=requireDevnetResetPreview(env);
+  if(generationAdmission)requireDevnetGenerationAdmission(generationAdmission);
+  if(resetPreview){
     if(solanaCluster!=='devnet')throw Error('Devnet reset preview requires Devnet launch context.');
-    return async()=>({...devnetResetPreviewReport(env),programId:env.FUNDED_V3_FEE_ROUTER_PROGRAM_ID||null,
+    return async()=>({...devnetResetPreviewReport(env),...(generationAdmission?{generationAdmission:generationAdmission.publicDescriptor()}:{}),programId:env.FUNDED_V3_FEE_ROUTER_PROGRAM_ID||null,
       initialAuthority:null,beneficiaryRoutingOnChainEnforced:false,protocolSplit:PROTOCOL_FEE_SPLIT,atomicLaunchV1:{enabled:false}});
   }
   if(solanaCluster==='mainnet-beta')return createMainnetLaunchReadiness({env,store,solanaRpcUrl,

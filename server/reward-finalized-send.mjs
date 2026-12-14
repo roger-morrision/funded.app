@@ -4,9 +4,13 @@ import{financialProgramAllowed}from'./financial-network.mjs';
 import{assertRpcNetwork}from'../solana-network.js';
 import{readProgramDataEvidence}from'./program-data-evidence.mjs';
 import{signTransaction}from'./transaction-signing.mjs';
+import{generationFinancialBoundarySelected}from'./devnet-generation-financial-boundary.mjs';
 
 export async function finalizedSend(connection, transaction, signers, { pollMs = 1000, timeoutMs = 90_000,
   cluster = 'devnet', programId, expectedProgramDataSha256, beforeBroadcast } = {}) {
+  // Generation execution needs its separate owned reservation/archive producer.
+  // A callback on this legacy transport cannot grant that authority.
+  if(generationFinancialBoundarySelected())throw Object.assign(Error('Generation reward transport requires an owned original producer; legacy signing is unavailable.'),{status:503,statusCode:503,code:'DEVNET_GENERATION_REWARD_ORIGINAL_UNSUPPORTED'});
   if (!Array.isArray(signers) || !signers.length) throw new Error('A reward transaction signer is required.');
   if (!financialProgramAllowed(cluster,programId,expectedProgramDataSha256)) throw new Error('Reward program has no reviewed release for this network.');
   await assertRpcNetwork(connection,cluster);

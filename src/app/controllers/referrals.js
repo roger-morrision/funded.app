@@ -10,10 +10,16 @@ import {walletPayingRequest} from '../../features/shared/wallet-claim.js';
 import {loadTradeReferralClaims,tradeReferralSolClaims,tradeReferralPairedCoins} from '../../features/fees/trade-referrals-client.js';
 import {formatUnits} from '../../features/shared/paired-claims.js';
 import { readReferralAttribution, writeReferralAttribution, clearReferralAttribution } from '../../features/referrals/attribution-storage.js';
+import { walletSignInReferralContext } from '../../features/referrals/signin-context.js';
+import {cacheWalletReferralState} from '../../features/referrals/signin-state.js';
 // Dependencies and mutable application state are read live through appState.
 export function createReferralsController(appState) {
   let authenticatedIdentity = null;
   let referrerWallet = null;
+  function getWalletSignInReferralContext(wallet = null) {
+    return walletSignInReferralContext({ wallet, search:window.location.search, attribution:readReferralAttribution(appState.APP_REFERRAL_KEY) });
+  }
+  function acceptWalletReferralState(data,wallet){return cacheWalletReferralState(appState,data,wallet);}
   // app-source: 232
   function getAppReferralAttribution(){
     try {
@@ -70,6 +76,16 @@ export function createReferralsController(appState) {
   // Signed-in wallet → its invite code (uses the sign-in session, no signature).
   const registering = new Map();
   const attributing = new Map();
+  const projectionReads = new Map();
+  function syncReferralProjection(session){
+    const key=`${session.address}:${session.version}`;
+    if(!projectionReads.has(key))projectionReads.set(key,(async()=>{
+      const result=await appState.apiRequest('/api/referrals/session');appState.assertWalletSessionCurrent(session);
+      if(!result.available){projectionReads.delete(key);return false;}
+      return Boolean(result.available&&acceptWalletReferralState(result.data,session.address));
+    })().catch(error=>{projectionReads.delete(key);throw error;}));
+    return projectionReads.get(key);
+  }
   async function syncAttribution(session, attribution){
     const key = `${session.address}:${session.version}:${attribution.code}`;
     if (attributing.has(key)) return attributing.get(key);
@@ -80,7 +96,14 @@ export function createReferralsController(appState) {
       const verified = await appState.apiRequest('/api/referrals/attribution/verify', { method: 'POST', body: { challengeId: prepared.data.challengeId, wallet: session.address, useWalletSession: true } });
       appState.assertWalletSessionCurrent(session);
       if (!verified.available) throw new Error('Your referral could not be saved. Try again shortly.');
-      writeReferralAttribution(appState.APP_REFERRAL_KEY, { ...attribution, serverVerified: true });
+      const actualCode = appState.normalizeReferralCode(verified.data?.inviterCode);
+      if (verified.data?.wallet !== session.address || !actualCode
+        || (actualCode !== attribution.code && verified.data.lock !== 'first-touch')) throw new Error('Your saved referral could not be verified. Refresh and try again.');
+      const current = appState.getAppReferralAttribution();
+      if (current?.wallet !== session.address || current.code !== attribution.code) return;
+      const confirmed = actualCode === attribution.code ? current
+        : { ...verified.data, code:actualCode, directInviterCode:actualCode };
+      writeReferralAttribution(appState.APP_REFERRAL_KEY, { ...confirmed, serverVerified: true });
       appState.trackReferralEvent('server_attribution_verified');
     })();
     attributing.set(key, task);
@@ -109,6 +132,7 @@ export function createReferralsController(appState) {
         if (!interactive) return;
         throw new Error('Approve the free sign-in message in your wallet to get your invite link.');
       }
+      if(await syncReferralProjection(session))return;
       const registrationKey = `${appState.REFERRAL_SERVER_KEY_PREFIX}${walletAddress}`;
       let registered = null;
       try { registered = JSON.parse(localStorage.getItem(registrationKey) || 'null'); } catch {}
@@ -453,5 +477,5 @@ function updateReferralStatus(state){
   }
   // app-source-end
 
-  return { updateReferralStatus, getAppReferralAttribution, trackReferralEvent, captureAppReferral, bindAppReferralToWallet, syncServerReferralState, referralCodeForShare, ensureReferralSession, renderReferralClaimPrompt, renderReferralLedgerEmpty, renderReferralActivityEmpty, refreshReferralClaims, getReferralCode, updateReferralLink, buildReferralUrl, registeredShareCode, openCoinShare };
+  return { updateReferralStatus, getAppReferralAttribution, getWalletSignInReferralContext, acceptWalletReferralState, trackReferralEvent, captureAppReferral, bindAppReferralToWallet, syncServerReferralState, referralCodeForShare, ensureReferralSession, renderReferralClaimPrompt, renderReferralLedgerEmpty, renderReferralActivityEmpty, refreshReferralClaims, getReferralCode, updateReferralLink, buildReferralUrl, registeredShareCode, openCoinShare };
 }

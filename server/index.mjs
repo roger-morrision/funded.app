@@ -1,5 +1,7 @@
 import './process-startup.mjs';
 import {requireDevnetResetPreview} from './devnet-reset-preview.mjs';
+import {validateDevnetGenerationSelection,assertDevnetGenerationRuntimeMode,loadDevnetGenerationPolicy} from './devnet-generation-policy.mjs';
+import {initializeDevnetGeneration} from './devnet-generation-admission.mjs';
 import {primaryRichRuntime} from './primary-rich.mjs';
 import {publicState} from './public-state.mjs';
 import {createCommunityNameRoutes} from './routes/community-names.mjs';
@@ -82,34 +84,30 @@ import { createMobileWalletRelay } from './mobile-wallet-relay.mjs';
 import { createReceiptEvidenceReader } from './receipt-service.mjs';
 import { createReceiptRpcConnection } from './receipt-rpc-connection.mjs';
 import { createPaymentHistoryReader } from './payment-history.mjs';
-
 import { verifyPumpLaunch } from './launch-verification.mjs';
-
-
 import { normalizeDevnetMetadataOrigin, DEVNET_METADATA_ORIGIN } from '../devnet-metadata.js';
-
 import { createTokenChatSessions } from './token-chat-session.mjs';
 import { createXUserResolver } from './x-user-lookup.mjs';
-
-import { createReferralAuth } from './referral-auth.mjs';
-
+import {createAppWalletReferralAuth} from './app-wallet-referral-auth.mjs';
+assertDevnetGenerationRuntimeMode({env:process.env});
 const resetPreview=requireDevnetResetPreview(process.env);
+const generationSelected=validateDevnetGenerationSelection(process.env);
+const generationPolicy=await loadDevnetGenerationPolicy();
 loadServerEnvironment();
 if(requireDevnetResetPreview(process.env)!==resetPreview)throw Error('Devnet reset preview must be explicitly selected before local environment loading.');
-
+if(validateDevnetGenerationSelection(process.env)!==generationSelected)throw Error('Devnet generation must be selected before environment loading.');
 const solanaCluster = deploymentCluster(process.env);
 const port = Number(process.env.PORT || 8787);
 const host = String(process.env.HOST || '127.0.0.1');
 const staticRoot = resolve(process.cwd(), 'dist');
 const storePath = process.env.FUNDED_STORE_PATH || resolve(process.cwd(), 'data', 'funded-store.json');
 const automaticRewardStore = createAutomaticRewardStore(rewardLedgerPath());
-
 // Explicit test/worker store paths must take precedence over the local database
 // profile so isolated fixtures cannot accidentally write to the shared database.
 const databaseUrl = process.env.FUNDED_STORE_PATH ? '' : process.env.DATABASE_URL;
 if (process.env.NODE_ENV === 'production' && !databaseUrl) throw new Error('DATABASE_URL is required in production.');
 if (process.env.NODE_ENV === 'production' && !String(process.env.FUNDED_API_TOKEN || '').trim()) throw new Error('FUNDED_API_TOKEN is required in production.');
-const store = ownProcessStore(createStore(storePath, databaseUrl));
+const store = ownProcessStore(createStore(storePath, databaseUrl,generationPolicy?{policy:generationPolicy,env:process.env}:{}));
 const maxBodyBytes = 1_000_000;
 const devnetMetadataOrigin = normalizeDevnetMetadataOrigin(process.env.DEVNET_METADATA_ORIGIN || DEVNET_METADATA_ORIGIN);
 const birdeyeApiKey = String(process.env.BIRDEYE_API_KEY || '').trim();
@@ -118,6 +116,8 @@ const birdeyeChain = String(process.env.BIRDEYE_CHAIN || 'solana').trim();
 const birdeyeTimeoutMs = 10_000;
 const pumpApiUrl = String(process.env.PUMP_API_URL || 'https://frontend-api-v3.pump.fun').replace(/\/+$/, '');
 const {solanaRpcUrl,fundedTokenMint,fundedSwapPool,getPrimaryRich}=primaryRichRuntime(process.env,solanaCluster);
+const generationAdmission=await initializeDevnetGeneration({policy:generationPolicy,env:process.env,store,rewardStore:automaticRewardStore,
+  connection:generationPolicy?new Connection(solanaRpcUrl,'finalized'):null});
 const rpcMethods = new Set(['getAccountInfo', 'getMultipleAccounts', 'getBalance', 'getSlot', 'getGenesisHash', 'getTokenSupply', 'getTokenLargestAccounts', 'getTokenAccountsByOwner', 'getTokenAccountBalance', 'getSignaturesForAddress', 'getTransaction', 'getLatestBlockhash', 'getBlockHeight', 'isBlockhashValid', 'getSignatureStatuses', 'getFeeForMessage', 'getMinimumBalanceForRentExemption', 'getRecentPrioritizationFees', 'simulateTransaction', 'sendTransaction']);
 const publicPostPaths = new Set(['/api/rewards/preview', '/api/anti-sniper/analyze', '/api/referrals/registration/prepare', '/api/referrals/registration/verify', '/api/referrals/attribution/prepare', '/api/referrals/attribution/verify', '/api/referrals/session/prepare', '/api/referrals/session/verify', '/api/referrals/session/logout', '/api/referrals/session/combined/prepare', '/api/referrals/session/combined/verify', '/api/launches', '/api/listings', '/api/burn-receipts', '/api/devnet-metadata', '/api/token-metadata']);
 publicPostPaths.add('/api/airdrops/reserves/receipt');
@@ -153,7 +153,7 @@ function devWalletKeypair() {
 if (process.env.RPC_ALLOW_EXPENSIVE_METHODS === 'true') rpcMethods.add('getProgramAccounts');
 if (devnetTestMode && process.env.RPC_ALLOW_AIRDROP === 'true') rpcMethods.add('requestAirdrop');
 const xAuth = createXAuth(store);
-const referralAuth = createReferralAuth(store);
+const {referralAuth,walletReferralClient}=createAppWalletReferralAuth({store,generation:generationAdmission,policy:generationPolicy});
 const mobileWalletRelay = createMobileWalletRelay({
   appOrigin: new URL(process.env.PUBLIC_APP_URL || `http://127.0.0.1:${port}`).origin,
   getLatestBlockhash: () => new Connection(solanaRpcUrl, 'confirmed').getLatestBlockhash('confirmed'),
@@ -254,7 +254,7 @@ const {
   launchPolicyConfig,
   collectPumpCreatorFees,
 } = createFeeRouterService({ store, solanaCluster, solanaRpcUrl, fundedTokenMint, devnetTestMode, xConfig, resolveXUser });
-const appTradeReferrals=createAppTradeReferralRuntime({store,solanaCluster,solanaRpcUrl,referralPayoutKeypair,body,respond:json,referralSession,clientKey});
+const appTradeReferrals=createAppTradeReferralRuntime({store,solanaCluster,solanaRpcUrl,referralPayoutKeypair,body,respond:json,referralSession,clientKey,generation:generationAdmission});
 const readReceiptEvidence = createReceiptEvidenceReader({ store, cluster: solanaCluster,
   connectionFactory: () => createReceiptRpcConnection(solanaRpcUrl, 'confirmed'),
   officialGenesis: () => solanaCluster === 'devnet' ? Promise.resolve(DEVNET_GENESIS_HASH) : new Connection(clusterApiUrl(solanaCluster), 'confirmed').getGenesisHash() });
@@ -336,7 +336,7 @@ const handleTokenMarketRoutes = createTokenMarketRoutes({
   readMarketFallback,
 });
 
-const handlePairRoutes = createPairRoutes({ solanaCluster, solanaRpcUrl, store, body, respond: json });
+const handlePairRoutes = createPairRoutes({ solanaCluster, solanaRpcUrl, store, body, respond: json,generation:generationAdmission });
 const handleMainnetMarketRoutes = createMainnetMarketRoutes({ solanaCluster, solanaRpcUrl, free: freeMarketData, tokenCache, fetchBirdeye,
   readMarketFallback: readBirdeyeMarket, store, clientKey, body, respond: json });
 const { proxySolanaRpc } = createSolanaRpcProxy({ store, solanaRpcUrl, solanaCluster, body, authorized, clientKey, json, rpcMethods });
@@ -350,10 +350,10 @@ const handleListingPaymentsRoutes = createListingPaymentsRoutes({
   currentLaunchTierPricing, clientKey, id, respond: json, adminJwt,
 });
 const v3LaunchConfig = createV3LaunchConfig({ solanaCluster, solanaRpcUrl,
-  automaticRewardStore, v3AuthorityKeypair, store });
+  automaticRewardStore, v3AuthorityKeypair, store, generationAdmission });
 const handleLaunchRegistrationRoutes = createLaunchRegistrationRoutes({
   solanaCluster, body, store, automaticRewardStore, resolveXUser, fundedTokenMint, solanaRpcUrl, walletSignature, v3AuthorityKeypair, id, invalidateReserveCache, respond: json,
-  v3LaunchConfig,
+  v3LaunchConfig,generation:generationAdmission,
 });
 const handleXIdentityRoutes = createXIdentityRoutes({
   xConfig, store, clientKey, xOAuthConfigured, xCallbackUrl, xAuth, html, xSession, resolveXUser, solanaCluster, v3LaunchConfig, respond: json,
@@ -376,9 +376,9 @@ const handleDiscoveryRoutes = createDiscoveryRoutes({
   warmMarketActivity: mints => handleTokenMarketRoutes.warmMarketActivity(mints),
 });
 const handleLaunchQuoteRoutes = createLaunchQuoteRoutes({
-  getPrimaryRich, store, solanaCluster, body, clientKey, currentLaunchTierPricing, fundedTokenMint, id, respond: json,tradeReferralConfiguration:appTradeReferrals.configuration,
+  getPrimaryRich, store, solanaCluster, body, clientKey, currentLaunchTierPricing, fundedTokenMint, id, respond: json,tradeReferralConfiguration:appTradeReferrals.configuration,generation:generationAdmission,
 });
-const handleDevnetMetadataRoutes = createDevnetMetadataRoutes({store,solanaCluster,solanaRpcUrl,devnetMetadataOrigin,body,respond:json,allowMainnetPublishing:pairLaunchEnabled({solanaCluster}),atomicLaunchEnabled:async()=>{const config=await v3LaunchConfig();return config.ready===true&&config.atomicLaunchV1?.enabled===true;}});
+const handleDevnetMetadataRoutes = createDevnetMetadataRoutes({store,solanaCluster,solanaRpcUrl,devnetMetadataOrigin,body,respond:json,generation:generationAdmission,allowMainnetPublishing:pairLaunchEnabled({solanaCluster}),atomicLaunchEnabled:async()=>{const config=await v3LaunchConfig();return config.ready===true&&config.atomicLaunchV1?.enabled===true;}});
 const handleRewardStatusRoutes = createRewardStatusRoutes({
   store, automaticRewardStore, solanaCluster, solanaRpcUrl,
   readFinalizedEvidence, clientKey, respond: json, requireAuthorized,
@@ -496,5 +496,5 @@ async function handle(req, res) {
 }
 
 await startApplicationServices({port,host,handle,solanaCluster,solanaRpcUrl,fundedTokenMint,getPrimaryRich,automaticRewardStore,
-  v3AuthorityKeypair,keeperKeypair,referralPayoutKeypair,dailyBonusRuntime,store,appTradeReferrals,
-  market:handleMainnetMarketRoutes,status:serviceStatusLifecycle,discovery:handleDiscoveryRoutes,tokenCache,productMetrics});
+  v3AuthorityKeypair,keeperKeypair,referralPayoutKeypair,dailyBonusRuntime,store,appTradeReferrals,generationAdmission,
+  market:handleMainnetMarketRoutes,status:serviceStatusLifecycle,discovery:handleDiscoveryRoutes,tokenCache,productMetrics,walletReferralClient});

@@ -15,6 +15,8 @@ import { bonusQuoteAsset } from './daily-bonus-usd-score.mjs';
 import { scanPairedBonusSettlements } from './daily-bonus-paired-scan.mjs';
 import { processPairedBonusConversion } from './daily-bonus-paired-worker.mjs';
 import { fundPairedBonusSources } from './daily-bonus-paired-funding.mjs';
+import {requireGenerationBoundaryAdmission} from './devnet-generation-financial-boundary.mjs';
+import {requireGenerationDailySource,generationDailyProducerContext} from './devnet-generation-daily-boundary.mjs';
 
 // Devnet automation for coins paired with a token (USDC, xStocks, ...): collect
 // Pump's paired-token creator fees into the coin's router, settle them across
@@ -25,16 +27,17 @@ import { fundPairedBonusSources } from './daily-bonus-paired-funding.mjs';
 export function startV3PairedTokenWorker({ solanaCluster, solanaRpcUrl, store, automaticRewardStore, v3AuthorityKeypair,
   env = process.env, scheduleTimeout = setTimeout, scheduleInterval = setInterval,
   cancelTimeout = clearTimeout, cancelInterval = clearInterval,
-  createConnection = url => new Connection(url, 'confirmed'), logger = console }) {
+  createConnection = url => new Connection(url, 'confirmed'), logger = console,generation }) {
+  const admission=requireGenerationBoundaryAdmission(generation);
   if (solanaCluster !== 'devnet' || env.FUNDED_V3_PAIRED_TOKEN_WORKER_ENABLED !== 'true' || !store || !automaticRewardStore
     || !env.FUNDED_V3_FEE_ROUTER_PROGRAM_ID || !/^[a-f0-9]{64}$/i.test(String(env.FUNDED_V3_PROGRAM_DATA_SHA256 || ''))) return null;
   let keeper;
-  try { keeper = v3AuthorityKeypair(); } catch { return null; }
-  if (!keeper?.publicKey) return null;
+  if(!admission){try { keeper = v3AuthorityKeypair(); } catch { return null; }if (!keeper?.publicKey) return null;}
   const connection = createConnection(solanaRpcUrl);
   const finalizedConnection = new Connection(solanaRpcUrl, 'finalized');
   const programId = env.FUNDED_V3_FEE_ROUTER_PROGRAM_ID;
-  const scheduler = createRewardScheduler({ store: automaticRewardStore, chain: {}, indexer: { capture: async () => { throw new Error('unused'); } } });
+  const scheduler = createRewardScheduler({ store: automaticRewardStore,applicationStore:store,generation, chain: {}, indexer: { capture: async () => { throw new Error('unused'); } } });
+  const sourceScope=(launch,operation,intent={})=>({generation,store,rewardStore:automaticRewardStore,mint:launch.mint,operation,intentId:`paired-worker:${launch.mint}:${operation}`,intent:{launch,programId,...intent}});
   // On Mainnet, category 1 (operations) may only pay out a request an admin
   // approved via email OTP (see server/operations-payout-policy.mjs); the
   // top-level Devnet-only guard above means this never triggers today, but it
@@ -55,6 +58,7 @@ export function startV3PairedTokenWorker({ solanaCluster, solanaRpcUrl, store, a
   };
 
   async function ensureHolderProgram(launch, quoteMint) {
+    await requireGenerationDailySource(sourceScope(launch,'fund',{quoteMint}));
     const state = await automaticRewardStore.read();
     const existing = state.programs?.[launch.mint];
     const qaMinimums = qaHolderMinimums(launch.mint, solanaCluster, env);
@@ -77,22 +81,28 @@ export function startV3PairedTokenWorker({ solanaCluster, solanaRpcUrl, store, a
   // referral upline (frozen at its first settlement, else the current one).
   const automationReady = new Map();
   async function ensureAutomation(launch, state) {
+    const scope=sourceScope(launch,'reward-setup');await requireGenerationDailySource(scope);
     if (automationReady.has(launch.mint)) return automationReady.get(launch.mint);
     const recipients = pairedAutomationRecipients(launch, state, env);
-    await ensureMintAutomationV3({ connection: finalizedConnection, authority: keeper, programId, mint: launch.mint, creator: launch.creatorWallet,
+    const guarded=generationDailyProducerContext({...scope,connection:finalizedConnection,authority:keeper});
+    await ensureMintAutomationV3({ connection: guarded.connection, authority: guarded.authority, programId, mint: launch.mint, creator: launch.creatorWallet,
       policy: deriveAgencyPolicyV3(programId, launch.mint), recipients });
     automationReady.set(launch.mint, recipients);
     return recipients;
   }
 
   async function processLaunch(launch, state) {
+    await requireGenerationDailySource(sourceScope(launch,'collect'));
+    keeper ||=v3AuthorityKeypair();if(!keeper?.publicKey)throw Error('Paired worker authority unavailable.');
     const quoteMint = await quoteOf(launch.mint);
     if (!quoteMint) return null;
     const row = { mint: launch.mint, quoteMint };
     const pending = await pendingTokenFees({ connection, programId, mint: launch.mint, quoteMint });
     row.pending = String(pending.total); row.unallocated = String(pending.unallocated);
     if (pending.total >= minimumCollect || pending.unallocated > 0n) {
-      const result = await collectAndSettleTokenFees({ connection, programId, keeper, mint: launch.mint, quoteMint,
+      const scope=sourceScope(launch,'collect',{quoteMint});await requireGenerationDailySource(scope);
+      const guarded=generationDailyProducerContext({...scope,connection,authority:keeper});
+      const result = await collectAndSettleTokenFees({ connection:guarded.connection, programId, keeper:guarded.authority, mint: launch.mint, quoteMint,
         collect:pending.total >= minimumCollect });
       if (BigInt(result.collected) > 0n) { row.collected = result.collected; row.collectSignature = result.collectSignature; }
       if (BigInt(result.settled) > 0n) { row.settled = result.settled; row.settleSignature = result.settleSignature; }
@@ -107,7 +117,9 @@ export function startV3PairedTokenWorker({ solanaCluster, solanaRpcUrl, store, a
       row.holderProgramRegistered = await ensureHolderProgram(launch, quoteMint);
       const amount = budget.owed[1] < budget.available ? budget.owed[1] : budget.available;
       if (amount >= minimumRelease) {
-        const funded = await fundTokenHolderRewards({ connection, programId, keeper, creator, mint: launch.mint, quoteMint, amount, scheduler });
+        const scope=sourceScope(launch,'fund',{quoteMint,amount:String(amount)});await requireGenerationDailySource(scope);
+        const guarded=generationDailyProducerContext({...scope,connection,authority:keeper});
+        const funded = await fundTokenHolderRewards({ connection:guarded.connection, programId, keeper:guarded.authority, creator, mint: launch.mint, quoteMint, amount, scheduler });
         row.holderFunded = funded.amount; row.holderSignature = funded.signature;
         budget.available -= amount;
       }
@@ -138,7 +150,9 @@ export function startV3PairedTokenWorker({ solanaCluster, solanaRpcUrl, store, a
           (row.protocolApproved ||= []).push(onChainApproval);
           continue;
         }
-        const paid = await payTokenProtocolBudget({ connection: finalizedConnection, programId, keeper, creator,
+        const scope=sourceScope(launch,'payout',{quoteMint,category,recipient,amount:String(amount)});await requireGenerationDailySource(scope);
+        const guarded=generationDailyProducerContext({...scope,connection:finalizedConnection,authority:keeper});
+        const paid = await payTokenProtocolBudget({ connection: guarded.connection, programId, keeper:guarded.authority, creator,
           mint: launch.mint, quoteMint, category, recipient, amount });
         (row.protocolPaid ||= []).push(paid);
       }
@@ -149,7 +163,9 @@ export function startV3PairedTokenWorker({ solanaCluster, solanaRpcUrl, store, a
       for (const category of [6, 7]) {
         const amount = budget.ledger.paid[category] - budget.ledger.withdrawn[category];
         if (amount < minimumConvert) continue;
-        const converted = await convertTokenBudgetToSol({ connection, programId, keeper, mint: launch.mint, quoteMint, category, amount,
+        const scope=sourceScope(launch,'settle',{quoteMint,category,amount:String(amount)});await requireGenerationDailySource(scope);
+        const guarded=generationDailyProducerContext({...scope,connection,authority:keeper});
+        const converted = await convertTokenBudgetToSol({ connection:guarded.connection, programId, keeper:guarded.authority, mint: launch.mint, quoteMint, category, amount,
           cluster: solanaCluster, lookupTable: env.FUNDED_V3_TOKEN_CONVERSION_LOOKUP_TABLE || null });
         (row.converted ||= []).push({ category, spent: converted.spent, lamports: converted.receivedLamports,
           quotedLamports: converted.expectedLamports, balanceDeltaVerified: converted.balanceDeltaVerified, signature: converted.signature });
@@ -158,17 +174,17 @@ export function startV3PairedTokenWorker({ solanaCluster, solanaRpcUrl, store, a
     if (env.FUNDED_DAILY_BONUS_PAIRED_ENABLED === 'true') {
       bonusQuoteAsset(quoteMint,solanaCluster);
       const scan=await scanPairedBonusSettlements({connection:finalizedConnection,store,cluster:solanaCluster,
-        programId,mint:launch.mint,quoteMint,createdTimestamp:Number(launch.createdTimestamp||launch.blockTime)});
+        programId,mint:launch.mint,quoteMint,createdTimestamp:Number(launch.createdTimestamp||launch.blockTime),generation});
       row.bonusSourceScan=scan;
       if (scan.complete && env.FUNDED_V3_TOKEN_CONVERSION_ENABLED === 'true')
         row.bonusConversion=await processPairedBonusConversion({connection:finalizedConnection,store,programId,
           keeper,mint:launch.mint,quoteMint,cluster:solanaCluster,
           lookupTable:env.FUNDED_V3_TOKEN_CONVERSION_LOOKUP_TABLE||null,
-          minQuoteRaw:BigInt(env.FUNDED_V3_PAIRED_BONUS_MIN_CONVERT_UNITS||'1')});
+          minQuoteRaw:BigInt(env.FUNDED_V3_PAIRED_BONUS_MIN_CONVERT_UNITS||'1'),generation});
       if (scan.complete) {
         await ensureAutomation(launch,state);
         row.bonusFunding=await fundPairedBonusSources({connection:finalizedConnection,store,programId,
-          keeper,launch,expectedProgramDataSha256:env.FUNDED_V3_PROGRAM_DATA_SHA256,cluster:solanaCluster});
+          keeper,launch,expectedProgramDataSha256:env.FUNDED_V3_PROGRAM_DATA_SHA256,cluster:solanaCluster,generation});
       }
     }
     return row;
@@ -181,7 +197,9 @@ export function startV3PairedTokenWorker({ solanaCluster, solanaRpcUrl, store, a
     const disbursed = [];
     for (const pending of await operationsPayouts.pendingDisbursement()) {
       try {
-        const paid = await disburseTokenProtocolBudget({ connection: finalizedConnection, programId, keeper,
+        const scope=sourceScope({mint:pending.mint},'payout',{pending});await requireGenerationDailySource(scope);
+        const guarded=generationDailyProducerContext({...scope,connection:finalizedConnection,authority:keeper});
+        const paid = await disburseTokenProtocolBudget({ connection: guarded.connection, programId, keeper:guarded.authority,
           creator: pending.creator, mint: pending.mint, quoteMint: pending.quoteMint, category: pending.category,
           recipient: pending.recipient, amount: pending.amountLamports, withdrawalId: pending.withdrawalId });
         await operationsPayouts.recordOnChainDisbursement({ requestId: pending.id, signature: paid.signature });

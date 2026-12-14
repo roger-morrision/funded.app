@@ -1,0 +1,520 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-14",
+  "scope": "Sanitized repository merge-handoff checkpoint; reviewed source engineering, not release or financial acceptance",
+  "deployed": {
+    "mode": "read-only-preview",
+    "appSource": "d6a7ef461620d3e5c829e8bbd44b570aefd6a768",
+    "appImage": "sha256:1b019315f279cffacf5cbccbfb8b918882358157b925edf1816a085b5e8f31c1",
+    "gatewaySource": "f5dac76fc200c3eb61eeefd25fb047069378bbbf",
+    "health": 200,
+    "readiness": 503,
+    "actions": 503,
+    "financialAdmission": false,
+    "evidence": "docs/evidence/devnet-preview-client-deployment-2026-12-14.json"
+  },
+  "currentSource": {
+    "deployed": false,
+    "realSourcePermitsOpened": false,
+    "physicalKeySignSendAccepted": false,
+    "genuineDevnetPaymentAcceptance": false,
+    "mainnetReady": false,
+    "finalFullChecks": "pending"
+  },
+  "checkpoints": [
+    {
+      "id": "core-price-v2",
+      "manifest": {
+        "path": "tmp/devnet-generation-price-v2-freeze-20261214.json",
+        "sha256": "d1ba529785f1acac5dc7de7eb473eb504142092f78151e9f8c31ba69e5fe6403"
+      },
+      "reviewEvidence": {
+        "path": "tmp/devnet-generation-price-v2-independent-closure-20261214.json",
+        "sha256": "e8f13b77b3fb232b561b8c64f12ad05f9ab5e6765540e39c87193b78c81de3d6"
+      },
+      "tests": {
+        "portable": 5,
+        "native": 25,
+        "passed": 30
+      },
+      "ownedFileCount": 15,
+      "sourcePins": [
+        {
+          "path": "server/devnet-generation-price.mjs",
+          "sha256": "7e0c3837f158504c3783c1cfa95eff023355808c6c45b3e1d384013bf9c52569"
+        },
+        {
+          "path": "server/devnet-generation-policy.mjs",
+          "sha256": "86103d2a04c16f43204e4e3be909a6c3f4d61e5158dc3140f986d4579655fcb0"
+        },
+        {
+          "path": "server/devnet-generation-resident.mjs",
+          "sha256": "073324a698fd21439c72d517ef1d17502313d4e711af3120d126b4f0bef48cd6"
+        },
+        {
+          "path": "server/devnet-generation-operator.mjs",
+          "sha256": "cc19e1c886dbb2d2dded4fa543ec22662f3748946be677671aa25ca59a15855f"
+        },
+        {
+          "path": "server/devnet-generation-registry.mjs",
+          "sha256": "c3931ca37f7c720e5e21433e85efd475e89ed3f439700b7cfcb5e637afbed2b6"
+        },
+        {
+          "path": "server/devnet-generation-admission.mjs",
+          "sha256": "4b9e739c6f906f7559d525a3174018b100f2776d1d5f768684a2b8aa4ac4e1d1"
+        },
+        {
+          "path": "server/postgres-store.mjs",
+          "sha256": "025df8080a00c720202b2adac58a1bcb35a7a5c9cc0a81bea5605e32e80cfd92"
+        },
+        {
+          "path": "tests/helpers/devnet-isolation-fixture.mjs",
+          "sha256": "1f741a329629ccee4e0365bed8630ba441677605c7ea5c0436997d0a82e4fc68"
+        },
+        {
+          "path": "tests/helpers/devnet-generation-price-fixture.mjs",
+          "sha256": "178bf4fe0fc70814ec8fbad59115e7fff785047e9d1342ec63c1009115b25c10"
+        },
+        {
+          "path": "tests/devnet-generation-price.test.mjs",
+          "sha256": "f0c9d8b3e3ba7f01aa6d11579f678715b6f9e3c1db3e4dc8050659d3e407891e"
+        },
+        {
+          "path": "tests/native-linux/devnet-generation-price.test.mjs",
+          "sha256": "be15ab2f0bf31a2b479c28404e4f5e7a3111477d46606d8bfe5134fd35fb24d8"
+        },
+        {
+          "path": "server/environment.mjs",
+          "sha256": "fb167543c6ed28574901e99f96e86b497fb3d36dc1490663683465360789d952"
+        },
+        {
+          "path": "server/application-services.mjs",
+          "sha256": "93b79e23a4a8f6620ccb5a1360196e29916e9282e29354e9b304f3b555681017"
+        },
+        {
+          "path": "server/v3-launch-config.mjs",
+          "sha256": "9c79f512b2cac72568735d5e7b320ec145671604f924f09797e4d0541b833426"
+        },
+        {
+          "path": "server/index.mjs",
+          "sha256": "73eee37e875feb7aa99fabb8ec09ec6b9057770fc2fc3f01fa6ae1e009192606"
+        }
+      ],
+      "currentPinMismatches": [],
+      "qualification": "Bounded isolated source review; no financial admission."
+    },
+    {
+      "id": "launch-setup-v1",
+      "manifest": {
+        "path": "tmp/devnet-launch-setup-freeze-20261214-v1.json",
+        "sha256": "798ff1afec335dc1970f74290c9e60d736a4f821c35db364e192da586da711cd"
+      },
+      "reviewEvidence": {
+        "path": "tmp/devnet-launch-setup-v1-independent-closure-20261214.json",
+        "sha256": "e43a25d24d1dd42048a895826e74536440d8846cab94e74668fc26ca333f0302"
+      },
+      "tests": {
+        "portable": 2,
+        "native": 4,
+        "passed": 6
+      },
+      "ownedFileCount": 4,
+      "sourcePins": [
+        {
+          "path": "server/devnet-generation-launch-setup.mjs",
+          "sha256": "9e4008a165a7855a7d816b737fc41001430e12d63446ab2f5b29b705b25269b3"
+        },
+        {
+          "path": "server/postgres/launch-setup.mjs",
+          "sha256": "0b8a6d74cf3790981a66d535ed8132c8652cd7b01fc8cbe68a9b0f8c3ed15600"
+        },
+        {
+          "path": "tests/devnet-generation-launch-setup.test.mjs",
+          "sha256": "e51949183abe9f3ccbb51a93047560db0f125552d1486c456ac2b2cf00728065"
+        },
+        {
+          "path": "tests/native-linux/devnet-generation-launch-setup.test.mjs",
+          "sha256": "a105c7733c1982deae955da5df336887d664af6547b8c67102b7ee6621146c6a"
+        }
+      ],
+      "currentPinMismatches": [],
+      "qualification": "Bounded isolated source review; no financial admission."
+    },
+    {
+      "id": "independent-price-component",
+      "manifest": {
+        "path": "tmp/custody-price-component-v1-freeze-20261214.json",
+        "sha256": "710c57a07509d38424f8c2416c29cadcb60535f9ebddec3e3a4558253935382a"
+      },
+      "reviewEvidence": {
+        "path": "tmp/devnet-custody-price-component-independent-native-snapshot-20261214.json",
+        "sha256": "c902f655e47099f1ab0468757d01b56460657adc4c26990fee7fc59df7ef4a95"
+      },
+      "tests": {
+        "portable": 6,
+        "native": 4,
+        "passed": 10
+      },
+      "ownedFileCount": 18,
+      "sourcePins": [
+        {
+          "path": "server/custody-price-policy.mjs",
+          "sha256": "4568e7c63b1fa488c346300bc297c6a36180a746373abcef7c1ef7e730769e77"
+        },
+        {
+          "path": "server/custody-price-service.mjs",
+          "sha256": "3b0ba79aa70f18a174ddf8d8f96519de928bb16a936bdca6eb47ffe0758be34a"
+        },
+        {
+          "path": "server/custody-price-legacy-boundary.mjs",
+          "sha256": "fb2aba829b74f201731151f9d5428c3827661112c9bd6680aa6d46bb57f2dc8f"
+        },
+        {
+          "path": "server/custody-price-runtime.mjs",
+          "sha256": "9c39cecad64beac8d1b537e3c990f7387f31c1ef7ce180218020dedc90975ee7"
+        },
+        {
+          "path": "scripts/run-custody-price.mjs",
+          "sha256": "002f655f219486495b136fa4818e7f6b2f1597afb8e673e218bc351f99b017de"
+        },
+        {
+          "path": "server/price-signer-bootstrap.mjs",
+          "sha256": "64da08345f467246b3ea7b8642c676d5871c526357de31762eea388af96f8e2c"
+        },
+        {
+          "path": "server/price-signer-service.mjs",
+          "sha256": "d7ef0d297a511f078199fce31c8e608cbb13435e8efe378d0fc80316b5d644b2"
+        },
+        {
+          "path": "server/custody-reservation-journal.mjs",
+          "sha256": "4a0a1cc0ef15ac91fec4ddf164d9f168e9ae40f356cecbff352e66760b587f1c"
+        },
+        {
+          "path": "server/custody-native-agency-price.mjs",
+          "sha256": "57991ac137f68efff6323caadaa879d9e584cac0bd9a1ea86a44bb50e2281a7e"
+        },
+        {
+          "path": "tests/custody-price-legacy-boundary.test.mjs",
+          "sha256": "5067b03544386aa74521ae95491a637876fe99f31e6f25e9cc3481fdbdceddfa"
+        },
+        {
+          "path": "tests/custody-price-policy.test.mjs",
+          "sha256": "644d8fa7b3cea50d0e2d91904fb8fe2132d43ff21e3bdde050f0bdd28c717523"
+        },
+        {
+          "path": "tests/custody-price-service.test.mjs",
+          "sha256": "b7711ec6eef6feaafaced759af41ff095d3322990c48637d611f3466eccd829e"
+        },
+        {
+          "path": "tests/custody-price-runtime.test.mjs",
+          "sha256": "21523334fef17f63c96a63613f86d62018e32083a7e2e9c13da01f8e76d3841a"
+        },
+        {
+          "path": "tests/native-linux/custody-price-service.test.mjs",
+          "sha256": "2515e239c6087447191fd29772ce10d7059128e60555a6c0366014fddb5a51a5"
+        },
+        {
+          "path": "tests/helpers/custody-price-native-fixture.mjs",
+          "sha256": "5d15e5208853535c92ef3871804be0fa08f6078ac2dfc17cb9f7b095e55421b1"
+        },
+        {
+          "path": "tests/helpers/custody-price-native-preload.mjs",
+          "sha256": "2ea88835342ca126927b8efb5450ff4363a6a750fe49917ad31c8c9dbf140669"
+        },
+        {
+          "path": "tests/helpers/custody-native-agency-fixture.mjs",
+          "sha256": "9f57f9afada685ee4112c848cced74eb3e04457204a3497509f103947ec9f885"
+        },
+        {
+          "path": "docs/superpowers/plans/2026-12-14-independent-price-component.md",
+          "sha256": "f57b77e88cb3cd9e219cad0bc26ef71617b516aa52e0723bd14581dacaea7547"
+        }
+      ],
+      "currentPinMismatches": [],
+      "qualification": "Bounded isolated source review; no financial admission.",
+      "nativeRun": {
+        "id": "custody-price-component-independent-86bf27960ba745109ef0b2021f28d64e",
+        "sourceArchiveSha256": "d275ed48c82ba22d1f8adafb85b2b30bf301f84803c9e4f842d759e1a1e117b5",
+        "exitCode": 0
+      }
+    },
+    {
+      "id": "root-resident-v5",
+      "manifest": {
+        "path": "tmp/custody-resident-transport-freeze-20261214-v5.json",
+        "sha256": "f6007cc9cbb68c3e9a3ae6322d031cc169e8d560759b75b0ca2dda9444e00ff4"
+      },
+      "reviewEvidence": null,
+      "tests": {
+        "portable": 19,
+        "native": 12
+      },
+      "ownedFileCount": 35,
+      "sourcePins": [
+        {
+          "path": "server/custody-resident-role.mjs",
+          "sha256": "55b1d4b92e5f89ca795ca7191f912b682fd5094eee92fbd36b9f814d10ba5e23"
+        },
+        {
+          "path": "server/custody-resident-client.mjs",
+          "sha256": "43c5e86d12c2c304efddd1f25cefcf0b688deb360cef596ca54ff8645e36feb3"
+        },
+        {
+          "path": "server/custody-resident-signer.mjs",
+          "sha256": "c37eb8136f139f401daa275a4f37ebabaa00f4e708c39a1e7755bee6b7340a31"
+        },
+        {
+          "path": "server/custody-resident-execution.mjs",
+          "sha256": "ac203a5d134f312296870ef99bfbaf76fe2e74cde8b9869ce2061326973963fb"
+        },
+        {
+          "path": "server/custody-resident-service.mjs",
+          "sha256": "4bc4dd80133c2ed468f2edea18a787421d1ab75ef8468126161b6c392e2da686"
+        },
+        {
+          "path": "tests/custody-resident-role.test.mjs",
+          "sha256": "799f8a85b8968f7d6150baef8bc9182fb1a21da1aeefe324a3cafd06bffa6a2f"
+        },
+        {
+          "path": "tests/custody-resident-client.test.mjs",
+          "sha256": "4ca09f9dcd3f4b8f92b86e928405b9860fc3f3c72ff2f3046108ca1e3e4ef422"
+        },
+        {
+          "path": "tests/custody-resident-signer.test.mjs",
+          "sha256": "1fe6dcf9efe8acd5fb23b3892fb426837ad293ac43880e4510f284294beed0af"
+        },
+        {
+          "path": "tests/custody-resident-execution.test.mjs",
+          "sha256": "8c8f7e9125186ce2c5cedde2d4d8d2ce88ebb1afc866a943abb45c59f39bf2bf"
+        },
+        {
+          "path": "tests/custody-resident-service.test.mjs",
+          "sha256": "145e836e4ea9223c8abad41bf2755e150109f3684e246ca09f279eb648431984"
+        },
+        {
+          "path": "tests/native-linux/custody-resident-role.test.mjs",
+          "sha256": "7bcf032fb969a894c807d14a75feae5416fdc581fa26b40d065d6c843d8922ad"
+        },
+        {
+          "path": "tests/native-linux/custody-resident-execution.test.mjs",
+          "sha256": "ac2a7ad6fd10cba1a948945522b8ebbf79734e61946622f6cc871e018a5123f9"
+        },
+        {
+          "path": "docs/superpowers/plans/2026-12-14-resident-custody-transport.md",
+          "sha256": "c64c403a64520d51db76fb1abc93c987b2e2ad4c3da2227e16685951f7131e15"
+        },
+        {
+          "path": "server/custody-resident-bootstrap.mjs",
+          "sha256": "f6c06d169ed7d8aa10502370426a159d318c772278269bf5565fc9d9c26f93d4"
+        },
+        {
+          "path": "tests/native-linux/custody-resident-bootstrap.test.mjs",
+          "sha256": "8cb1d95ccbd6d2caefd0b4b1cbd5c3336a4d24eb4cd289c6b2e23abb249529e5"
+        },
+        {
+          "path": "tests/custody-resident-bootstrap.test.mjs",
+          "sha256": "f06c00bfa9297de3d63de528d1f65b51a203fc36ac42f23c90acbf6f24f5b0ad"
+        },
+        {
+          "path": "tests/custody-legacy-signer-boundary.test.mjs",
+          "sha256": "ca4481b614ac8ac4e9dd217ef7f9d761e208598d2862931c9dffee65ab9b2d82"
+        },
+        {
+          "path": "server/custody-preparation-public-data.mjs",
+          "sha256": "d246257d23ac8dd492e1eca4bd36a13bba20bbc9a1f79b8075c053cb38ca212a"
+        },
+        {
+          "path": "tests/custody-preparation-public-data.test.mjs",
+          "sha256": "1ec11100f41e44aa0375c748f6cfc55d0ec5195f9b82d17f79590053387b8b9a"
+        },
+        {
+          "path": "server/custody-price-peer-client.mjs",
+          "sha256": "796d0416c3a058ab3e34291994398c85386c602ce66d66a9ef4458ccd8f7edcb"
+        },
+        {
+          "path": "server/custody-price-peer-token.mjs",
+          "sha256": "0d7eaf96642fcae45f3dd1a9cb7f7912a30ea5f9032fbac3b5ae86880714c590"
+        },
+        {
+          "path": "tests/custody-price-peer-client.test.mjs",
+          "sha256": "3afd8e085c0505f4d3bbaef64ef47d6deac138c2a85bdd6928d9349070c8291b"
+        },
+        {
+          "path": "tests/native-linux/custody-price-peer-client.test.mjs",
+          "sha256": "9d63455bfdf4fc20072cfcd9e7d5caa29955a76dd71c103c0dc9be83ff507a2b"
+        },
+        {
+          "path": "tests/native-linux/custody-price-peer-token.test.mjs",
+          "sha256": "3b86af620885043ec033b17fb0939548832181e9be43760919dfac7e0673e804"
+        },
+        {
+          "path": "tests/helpers/custody-price-peer-preload.mjs",
+          "sha256": "095efc08845f7fafd6411147dc3a23ada7da677a42b8f5794ea8922c8b374646"
+        },
+        {
+          "path": "server/custody-legacy-signer-boundary.mjs",
+          "sha256": "357835e6ba37f4ffda2dd57f255a3467953b437402e9ab0345df6801e41bcc8e"
+        },
+        {
+          "path": "server/custody-preparation-producer.mjs",
+          "sha256": "60691efaf56f60af9ffcadc269c7f5fc12420d9cd77eb994d8eef38e7d0546bb"
+        },
+        {
+          "path": "server/postgres/custody-preparations.mjs",
+          "sha256": "8c7aff35850067b20e8d1cd9ae5ed7437597c766e07321b8c87732958bfcbf82"
+        },
+        {
+          "path": "server/custody-prepared-execution.mjs",
+          "sha256": "d8f92bb3ac08179ebc9f4555534f921307389afd088f88359ca48e3d9229f507"
+        },
+        {
+          "path": "server/custody-resident-token.mjs",
+          "sha256": "1d35d4286e97e80257b056ae41ac33e48fd1d267a707027638c241d0fa4bfaf7"
+        },
+        {
+          "path": "tests/custody-preparation-producer.test.mjs",
+          "sha256": "af59c37cfbe2fb2d9105ce3d2b4205ed100d55595d2d294a43245b421fb7a448"
+        },
+        {
+          "path": "tests/custody-prepared-execution.test.mjs",
+          "sha256": "85935c3a6e998d4b1c7378ee4471f533ab52739c5910772fd7cbc6f3ab474b99"
+        },
+        {
+          "path": "tests/native-linux/custody-preparations.test.mjs",
+          "sha256": "da1d3d29c31e0ae57e35c169685ade1d2809da4cf8203287d00ed05a000baefd"
+        },
+        {
+          "path": "tests/native-linux/custody-prepared-execution.test.mjs",
+          "sha256": "c80c87b29305f6cd6c7c7de395807733c05c018f369a7da321d8019c9c974f3a"
+        },
+        {
+          "path": "docs/superpowers/plans/2026-12-14-custody-preparations.md",
+          "sha256": "1ba9884e9cc2a42e141ebac4c82c7e3a1cc56fd6e070e659c21c3e73918b5e98"
+        }
+      ],
+      "currentPinMismatches": [],
+      "qualification": "Frozen engineering counts; component reviews and later peer test overlap and must not be added."
+    },
+    {
+      "id": "community-recorded-rent-v2",
+      "manifest": {
+        "path": "tmp/custody-community-recorded-rent-v2-freeze-20261214.json",
+        "sha256": "5ec074d18a27e13ae5c087021602a0cb57a123aa4acd2acd8327f2ca146bab4e"
+      },
+      "reviewEvidence": null,
+      "tests": {
+        "portable": 13,
+        "native": 5
+      },
+      "ownedFileCount": 4,
+      "sourcePins": [
+        {
+          "path": "tests/helpers/custody-native-community-fixture.mjs",
+          "sha256": "12115a0204a88aa917a65d7306103acf69a8ec024fe7f6da5db051483e2e687e"
+        },
+        {
+          "path": "tests/helpers/custody-isolated-community-fixture.mjs",
+          "sha256": "08ab35c3368ea11b821efad84b06dfb8a62a9768da06dfb4b594949024b3edc0"
+        },
+        {
+          "path": "tests/custody-native-community-adapter.test.mjs",
+          "sha256": "fb72b1d14251563b27b84954c7eb064ef0c0e0a7c6b17382278e60fcac4bfa1f"
+        },
+        {
+          "path": "tests/native-linux/custody-native-community-adapter.test.mjs",
+          "sha256": "fbe649f5d6e454abeec8f37cbcdfe6d7d8aeef7f25c653d6306515b0057b447d"
+        }
+      ],
+      "currentPinMismatches": [],
+      "qualification": "QA authority originals; approved BgW app-owner full-signature/native approval is missing."
+    },
+    {
+      "id": "late-price-peer-qa",
+      "manifest": {
+        "path": "tmp/custody-price-peer-late-recovery-root-checkpoint-20261214.json",
+        "sha256": "0660bb16b38acf3bf49674f6ecad387cde20563266e6973bf0c7568028ebb8a9"
+      },
+      "tests": {
+        "native": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "snapshotId": "custody-price-peer-recovery-root-9e4c392f91354cd4bd65034fc3119c58",
+      "sourceArchiveSha256": "0cdfbd6f79b14cb5bbd99ef4ce6ca5a55e6fe5fc0078b50f43c7a3a1816c7c9d",
+      "qualification": "Offline QA partial archived and reread from private SQL; no physical price key or authority signing."
+    }
+  ],
+  "countingRule": "Counts overlap. Never sum checkpoints or substitute refusal/synthetic data for real financial acceptance.",
+  "historicalFullSuite": {
+    "passed": 2189,
+    "requiredCases": 2106,
+    "files": 338,
+    "status": "older source snapshot only; excludes later changes; final current checks pending",
+    "log": "tmp/devnet-integration-security-v4-diagnostic-20261214.log"
+  },
+  "unfinishedPrerequisites": {
+    "status": "pending; five drafts preserved outside maintained runtime source",
+    "directory": "tmp/custody-launch-prereq-drafts-20261214",
+    "manifest": "tmp/custody-launch-prereq-drafts-20261214/manifest.json",
+    "archiveSha256": "6eb6208afd7e07de43df9861bd8cf3ef3e3bfb591f22dbe34c53e0b4e86bc259",
+    "redEvidencePreserved": true,
+    "mergedRuntime": false
+  },
+  "communityApprovalGate": "Approved BgW app-owner full-signature/native approval remains OPEN. Prior arbitrary-program/QA app-owner success is historical only. Synthetic approval PDA is not genuine approval.",
+  "workstreams": [
+    {
+      "id": "fixed-reward-vault-permits",
+      "title": "Issue fixed reward-vault custody permits",
+      "status": "open",
+      "owner": "Root / custody",
+      "nextGate": "Private approved fee quote, native atomic payment and existing eligibility; exact quote/message/reservation pins and current checks; no generic source relaxation."
+    },
+    {
+      "id": "selected-app-mode",
+      "title": "Selected app mode and typed private producer access",
+      "status": "open",
+      "owner": "Root / Core",
+      "nextGate": "Review a safe non-preview selected mode and exact authenticated endpoint/lifecycle composition."
+    },
+    {
+      "id": "launch-bootstrap",
+      "title": "Launch bootstrap and durable wallet capture",
+      "status": "open",
+      "owner": "Launch / Root",
+      "nextGate": "Integrate reviewed private setup facts with native quote and actual launch route; retain creator approval and original before transport."
+    },
+    {
+      "id": "trade-wallet-paid",
+      "title": "Trade-event and wallet-paid producers",
+      "status": "open",
+      "owner": "Flow owners / custody",
+      "nextGate": "Typed actual native source, exact paid transactions, beneficiary and recovery proof for every supported family."
+    },
+    {
+      "id": "price-provider",
+      "title": "Independent price contribution and provider delivery",
+      "status": "open",
+      "owner": "Price / agency / Root",
+      "nextGate": "Physical price-role qualification and exact private contribution; genuine provider delivery and independent billing proof."
+    },
+    {
+      "id": "physical-writers",
+      "title": "Every physical writer and recovery path",
+      "status": "open",
+      "owner": "Custody / operations",
+      "nextGate": "Complete writer census and shared reservation/archive/same-original recovery coverage."
+    },
+    {
+      "id": "production-acceptance",
+      "title": "Production qualification and genuine acceptance",
+      "status": "open",
+      "owner": "Root / owners / operations",
+      "nextGate": "Exact candidate checks, actual custody/authentication/funding, financial restore/rotation/endurance and genuine Devnet journeys before Mainnet."
+    }
+  ],
+  "limitations": [
+    "Native engineering uses actual isolated PostgreSQL/FILE/roles, synthetic native bank and deterministic QA signatures; TRUST QA does not qualify production HBA.",
+    "Packet paths under tmp identify local preserved originals; this checked-in summary retains sanitized hashes and source pins without private records, credentials, absolute host paths or signing secrets.",
+    "Historical PRICE-v1 generic-writer finding is closed only by separately reviewed PRICE-v2 scope; Root-v5 historical limits are not rewritten into later evidence."
+  ]
+}

@@ -3,6 +3,7 @@ import{PublicKey}from'@solana/web3.js';import{allocationAuditHash}from'./allocat
 import{createXWalletPhaseTransport}from'./x-wallet-reward-transport.mjs';
 import{xPrefundingContext,assertXPrefundingContext,xPrefundingStageTransaction,inspectXPrefundingStage,requireXPrefundingOriginal,verifyXPrefundingReceipt,verifyXPrefundingAccount,xPrefundingTarget,X_PREFUND_PHASES}from'./x-wallet-prefund-proof.mjs';
 import{renewExactDevnetXApproval}from'./x-wallet-prefund-renewal.mjs';
+import {createGenerationRewardBoundary,generationScopedRewardStore,capturedGenerationRewardStore,requireGenerationRewardOriginal} from './devnet-generation-reward-boundary.mjs';
 const BUCKET='v3CreatorRewardFunding';
 const pending=(signature=null)=>Object.assign(Error('Retain and reconcile the exact X original; no app-funded fallback or replacement is authorized.'),{code:'X_WALLET_ORIGINAL_PENDING',data:{status:'verification-pending',code:'X_WALLET_ORIGINAL_PENDING',signature,retryable:true,originalOnly:true}});
 
@@ -19,9 +20,13 @@ export function xPrefundingFeeProofs(record){
 // Only trusted internal X funding routes construct these inputs after sessions,
 // source proofs and allocation checks. No funding signature is invented here.
 export async function executeXWalletPrefunding({store,connection,authority,programId,approvedHash,mint,launch,sources,wallet,input={},expiresAt,
- operationsRecipient,verifyReadiness,loadFunding,readOuterUserFees=null,authorize=()=>true,now=Date.now,renewExpiredApproval=renewExactDevnetXApproval}){
+ operationsRecipient,verifyReadiness,loadFunding,readOuterUserFees=null,authorize=()=>true,now=Date.now,renewExpiredApproval=renewExactDevnetXApproval,generation,generationPermit,generationOriginal}){
  let context,record;
+ const archiveStore=capturedGenerationRewardStore(store),boundary=createGenerationRewardBoundary({generation,applicationStore:archiveStore});let sourceScope;
  try{
+  sourceScope=await boundary.acquire({mint,sources,wallet,launch,programId,approvedHash},'fund',{generationPermit});
+  if(boundary.selected())requireGenerationRewardOriginal(generationOriginal);
+  store=generationScopedRewardStore(store,boundary,sourceScope);
   assert(typeof store?.update==='function'&&typeof store?.read==='function'&&typeof verifyReadiness==='function'&&typeof loadFunding==='function');
   assert(typeof wallet==='string'&&Number.isFinite(expiresAt)&&expiresAt>now()&&authorize());
   const first=await store.read(),members=sources.map(item=>{const s=first.v3Settlements?.[item.source];assert(s?.status==='finalized'&&s.mint===mint&&String(s.allocationPlan?.creatorDirected?.xLamports)===String(item.amount));return{source:item.source,amount:String(item.amount),settlementSignature:s.settlementSignature,allocationHash:allocationAuditHash(s.allocationPlan)};});
@@ -41,7 +46,7 @@ export async function executeXWalletPrefunding({store,connection,authority,progr
     ...(batch?{batch:structuredClone(batch)}:{}),xWalletPreFunding:structuredClone(envelope)};
   });
   const storage={assertContext:async()=>{getRecord(await store.read());},readStage:async phase=>structuredClone(getRecord(await store.read()).attempts[phase]),
-   changeStage:(phase,mutate,{freshEligibility=false,archive=false}={})=>store.update(state=>{
+   changeStage:(phase,mutate,{freshEligibility=false,archive=false}={})=>(archive?archiveStore:store).update(state=>{
     // A matching signing reservation owns its archive even if live eligibility changes.
     if(freshEligibility&&readOuterUserFees?.assertFreshEligibility)readOuterUserFees.assertFreshEligibility(state);
     else if(!archive)readOuterUserFees?.assertState?.(state);
@@ -53,16 +58,16 @@ export async function executeXWalletPrefunding({store,connection,authority,progr
      const funding=saved.attempts.funding;if(funding?.transactionBase64){assert(!row.signature||row.signature===funding.signature);Object.assign(row,{status:'verification-pending',signature:funding.signature,signedTransaction:funding.transactionBase64,blockhash:funding.blockhash,lastValidBlockHeight:funding.lastValidBlockHeight,receiptAddress:i.withdrawal});}}
     return structuredClone(out);
    })};
-  const assertCurrent=async()=>{assert(expiresAt>now()&&authorize(),'The receiving-wallet session expired.');assertSources(await store.read());
+  const assertCurrent=async()=>{await boundary.current(sourceScope);assert(expiresAt>now()&&authorize(),'The receiving-wallet session expired.');assertSources(await store.read());
    const ready=await verifyReadiness({connection,programId,cluster:'devnet',expectedProgramDataSha256:approvedHash,mint,creatorWallet:i.creator,initialAuthority:i.initialAuthority,split:i.split});assert(ready?.ready&&ready.protectedPolicy,'Current X funding deployment or policy is not verified.');};
   const assertFreshAuthorization=readOuterUserFees?.assertFreshAuthorization;
-  await renewExpiredApproval({store,connection,context,getRecord,assertCurrent:async()=>{await assertCurrent();await assertFreshAuthorization?.();},
+  if(!boundary.selected())await renewExpiredApproval({store,connection,context,getRecord,assertCurrent:async()=>{await assertCurrent();await assertFreshAuthorization?.();},
    input,readOuterUserFees,now,authorize:()=>expiresAt>now()&&authorize()});
   let consumed=false;record=getRecord(await store.read());
   if(input.walletSignedTransaction){assert(/^[a-f0-9]{64}$/.test(input.walletApprovalId));const prior=Object.values(record.attempts).find(a=>a.walletApprovalId===input.walletApprovalId);
    if(prior?.walletSignedTransaction){assert(prior.walletSignedTransaction===input.walletSignedTransaction,'A retained wallet-signed original cannot be replaced.');consumed=true;}}
   const requestApproval=async request=>{if(consumed||!input.walletSignedTransaction)return undefined;assert(input.walletApprovalId===request.walletApprovalId,'The wallet approval belongs to another X setup/funding phase.');consumed=true;return{walletApprovalId:input.walletApprovalId,walletSignedTransaction:input.walletSignedTransaction};};
-  const transport=createXWalletPhaseTransport({connection,storage,context,authority,assertCurrent,requestApproval,now,policy:{phases:X_PREFUND_PHASES,readOuterUserFees,assertFreshAuthorization,
+  const transport=createXWalletPhaseTransport({connection,storage,context,authority,assertCurrent,requestApproval,now,generation,applicationStore:archiveStore,generationPermit:sourceScope,generationOriginal,policy:{phases:X_PREFUND_PHASES,readOuterUserFees,assertFreshAuthorization,
    validateContext:()=>assertXPrefundingContext(context),inspectStage:tx=>inspectXPrefundingStage(tx,{context}),requireOriginal:a=>requireXPrefundingOriginal(a,{context}),verifyReceipt:a=>verifyXPrefundingReceipt({connection,context,attempt:a,loadFunding}),
    approvalDetails:{mint,amountLamports:i.amountLamports,plannedRewardLamports:i.amountLamports,fundingVerified:false,fundingRecipient:i.recipient,principalPayer:'category-vault'}}});
   // Every existing full original reconciles BEFORE an account-presence shortcut.

@@ -9,6 +9,7 @@ import bs58 from 'bs58';
 import { SIGNER_ROLES } from './remote-signer.mjs';
 import { evaluate, decodeMessage, createUsage, adminWalletSet } from './signer-policy.mjs';
 import { loadServerEnvironment } from './environment.mjs';
+import {refuseSelectedLegacySigner} from './custody-legacy-signer-boundary.mjs';
 
 // Internal signer: the only process holding the app's Devnet private keys.
 // It has no public port, accepts requests only with FUNDED_SIGNER_TOKEN, and
@@ -34,6 +35,7 @@ function parseKey(raw) {
 }
 
 export function loadSignerKeys(env = process.env) {
+  refuseSelectedLegacySigner(env);
   const keys = new Map();
   for (const [role, variable] of Object.entries(SIGNER_ROLES)) {
     let key = null;
@@ -46,7 +48,11 @@ export function loadSignerKeys(env = process.env) {
   return keys;
 }
 
-export function createSigner({ env = process.env, keys = loadSignerKeys(env), connection = null, now = Date.now, journal = () => {} }) {
+export function createSigner(options = {}) {
+  refuseSelectedLegacySigner();
+  const env=options.env===undefined?process.env:options.env;
+  refuseSelectedLegacySigner(env);
+  const {keys=loadSignerKeys(env),connection=null,now=Date.now,journal=()=>{}}=options;
   let token = String(env.FUNDED_SIGNER_TOKEN || '').trim();
   if (!token && env.FUNDED_SIGNER_TOKEN_FILE) { try { token = readFileSync(env.FUNDED_SIGNER_TOKEN_FILE, 'utf8').trim(); } catch {} }
   if (token.length < 32) throw new Error('FUNDED_SIGNER_TOKEN must be at least 32 characters.');
@@ -151,6 +157,7 @@ export function appendSignerJournal(path, entry) {
 }
 
 async function main() {
+  refuseSelectedLegacySigner();
   loadServerEnvironment();
   if (process.env.SOLANA_CLUSTER !== 'devnet') throw new Error('The signer service runs on Devnet only.');
   const path = process.env.FUNDED_SIGNER_JOURNAL || '/app/data/signer/journal.jsonl';

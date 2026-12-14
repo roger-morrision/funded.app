@@ -3,6 +3,12 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { creatorDirectoryRecords } from '../creator-directory.mjs';
 import { searchGrams } from '../creator-search.mjs';
+import assert from 'node:assert/strict';
+import {isDeepStrictEqual} from 'node:util';
+import {requireGenerationLaunchPreparationRow,requireGenerationLaunchSourceInsertion} from '../devnet-generation-launch.mjs';
+import {requireGenerationTradeSourceInsertion,requireGenerationTradeReceiptInsertion} from '../devnet-generation-trade-fee.mjs';
+import {requireGenerationTradeQuoteInsertion} from '../devnet-generation-trade-quote.mjs';
+import {DEVNET_PROTECTED_BUCKETS,DEVNET_SEALED_BUCKETS} from './isolation.mjs';
 
 const schemaPath = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', 'db', 'schema.sql');
 const buckets = ['launches', 'listings', 'listingQuotes', 'boostQuotes', 'boostReceipts', 'launchTierQuotes', 'xPublicTradeShares', 'settlements', 'v3Settlements', 'v3TokenBonusSources', 'v3TokenBonusConversions', 'v3TokenBonusScans', 'v3MintAutomationInitializations', 'v3CommunityFunding', 'v3CreatorRewardFunding', 'v3HolderRewardFunding', 'v3CreatorWalletPayout', 'v3ReferralPayouts', 'v3OperationsPayout', 'v3XClaims', 'v3BuybackOrders', 'obligations', 'claims', 'referralClaims', 'payouts', 'collections', 'burnReceipts', 'buybackOrders', 'communityReserveReceipts', 'launchReviews', 'alerts', 'xIntake', 'coinChats', 'shareVisits', 'referralCodes', 'referralWallets', 'referralAttributions', 'referralChallenges'];
@@ -24,17 +30,20 @@ buckets.push('adminJwtRevocations', 'adminWithdrawalRequests', 'outflowWatch', '
 buckets.push('launchPostEmails', 'projectUpdates');
 // Mainnet app trades read from the fee wallet (keyed by signature) and the sync cursor.
 buckets.push('mainnetTrades', 'mainnetTradeCursor', 'pairLaunches', 'v3PairedXClaims');
+buckets.push('devnetGenerations','devnetGenerationLaunchPreparations','devnetGenerationSources');
+buckets.push('walletAttributionChallenges','walletAttributionRedemptions','custodyMonetaryCaptures','custodyPreparations','custodyPreparationAliases','custodyWalletPartials','launchSetupSources');
 
-function entriesFor(state, bucket) { return referralBuckets[bucket] ? state.referrals[referralBuckets[bucket]] : state[bucket]; }
+function entriesFor(state, bucket) { return referralBuckets[bucket] ? state.referrals[referralBuckets[bucket]] : bucket==='launchSetupSources'?(state[bucket]||{}):state[bucket]; }
 
 function baseState() {
   return { version: 4, launches: {}, listings: {}, listingQuotes: {}, boostQuotes: {}, boostReceipts: {}, launchTierQuotes: {}, xPublicTradeShares: {}, settlements: {}, v3Settlements: {}, v3TokenBonusSources: {}, v3TokenBonusConversions: {}, v3TokenBonusScans: {}, v3MintAutomationInitializations: {}, v3CommunityFunding: {}, v3CreatorRewardFunding: {}, v3HolderRewardFunding: {}, v3CreatorWalletPayout: {}, v3ReferralPayouts: {}, v3OperationsPayout: {}, v3XClaims: {}, v3BuybackOrders: {}, obligations: {}, claims: {}, referralClaims: {}, payouts: {}, collections: {}, burnReceipts: {}, buybackOrders: {}, communityReserveReceipts: {}, launchReviews: {}, alerts: {}, xIntake: {}, coinChats: {}, shareVisits: {}, creatorProfiles: {}, referrals: { codes: {}, wallets: {}, attributions: {}, challenges: {} } };
 }
 
-function initialState() { return { ...baseState(), purchaseCalls:{}, appTradeReferralQuotes:{}, appTradeReferralReceipts:{}, appTradeReferralPayments:{}, appTradeReferralScans:{}, v3PairedXClaims:{}, mainnetTrades:{}, mainnetTradeCursor:{}, pairLaunches:{}, projectUpdates:{}, launchPostEmails:{}, developerTokenReleases:{}, boostPayments:{}, top100Snapshots:{}, productIssues:{}, adminSettings:{}, adminAudit:{}, adminWithdrawalIntents:{}, adminJwtRevocations:{}, adminWithdrawalRequests:{}, outflowWatch:{}, outflowAlerts:{}, launchServiceQuotes:{}, launchSymbolReservations:{}, v3AllocationResidualPlans:{}, v3AgencyExecutions:{}, v3AgencyPromotions:{}, communityExecutions:{}, manualReferralPayoutClaims:{} }; }
+function initialState() { return { ...baseState(), walletAttributionChallenges:{}, walletAttributionRedemptions:{}, custodyMonetaryCaptures:{}, custodyPreparations:{}, custodyPreparationAliases:{}, custodyWalletPartials:{}, purchaseCalls:{}, appTradeReferralQuotes:{}, appTradeReferralReceipts:{}, appTradeReferralPayments:{}, appTradeReferralScans:{}, v3PairedXClaims:{}, mainnetTrades:{}, mainnetTradeCursor:{}, pairLaunches:{}, projectUpdates:{}, launchPostEmails:{}, developerTokenReleases:{}, boostPayments:{}, top100Snapshots:{}, productIssues:{}, adminSettings:{}, adminAudit:{}, adminWithdrawalIntents:{}, adminJwtRevocations:{}, adminWithdrawalRequests:{}, outflowWatch:{}, outflowAlerts:{}, launchServiceQuotes:{}, launchSymbolReservations:{}, v3AllocationResidualPlans:{}, v3AgencyExecutions:{}, v3AgencyPromotions:{}, communityExecutions:{}, manualReferralPayoutClaims:{} }; }
 
 function normalizeState(state) {
   const next = { ...initialState(), ...state };
+  next.devnetGenerations||={};next.devnetGenerationLaunchPreparations||={};next.devnetGenerationSources||={};
   next.launchPostEmails ||= {};
   next.projectUpdates ||= {};
   next.developerTokenReleases ||= {};
@@ -101,6 +110,10 @@ export async function migrate(pool) {
     await client.query('BEGIN');
     await client.query('SELECT pg_advisory_xact_lock(81730421)');
     await client.query(await readFile(schemaPath, 'utf8'));
+    await client.query('CREATE TABLE IF NOT EXISTS paired_claim_journal(generation_id TEXT NOT NULL,intent_id TEXT NOT NULL,resource_key TEXT NOT NULL,intent_hash TEXT NOT NULL,revision BIGINT NOT NULL CHECK(revision>0),payload JSONB NOT NULL,PRIMARY KEY(generation_id,intent_id))');
+    await client.query('CREATE INDEX IF NOT EXISTS paired_claim_journal_resource ON paired_claim_journal(generation_id,resource_key)');
+    await client.query('CREATE TABLE IF NOT EXISTS custody_reservations(reservation_id TEXT PRIMARY KEY,genesis_hash TEXT NOT NULL,authority TEXT NOT NULL,generation_id TEXT NOT NULL,family TEXT NOT NULL,message_hash TEXT NOT NULL,maximum_authority_debit NUMERIC(20,0) NOT NULL,reserved_at_ms BIGINT NOT NULL,terminal_slot BIGINT,terminal_at_ms BIGINT,revision BIGINT NOT NULL,payload JSONB NOT NULL,UNIQUE(genesis_hash,authority,message_hash))');
+    await client.query('CREATE TABLE IF NOT EXISTS custody_reservation_aliases(genesis_hash TEXT NOT NULL,authority TEXT NOT NULL,alias_key TEXT NOT NULL,reservation_id TEXT NOT NULL REFERENCES custody_reservations(reservation_id),payload JSONB NOT NULL,PRIMARY KEY(genesis_hash,authority,alias_key))');
     const initialized = await client.query('SELECT id FROM state_meta WHERE id = 1');
     if (!initialized.rowCount) {
       const legacy = await client.query('SELECT payload FROM app_state WHERE id = 1');
@@ -130,10 +143,13 @@ export async function migrate(pool) {
   finally { client.release(); }
 }
 
-async function readState(client) {
+async function readState(client,isolation=null) {
   const meta = await client.query('SELECT version, last_indexed_at FROM state_meta WHERE id = 1');
-  const rows = await client.query('SELECT bucket, entity_key, payload FROM state_entities');
+  const rows = await client.query('SELECT bucket, entity_key, payload FROM public.state_entities'+(isolation?" UNION ALL SELECT bucket,entity_key,payload FROM funded_private."+(isolation.component==='custody'?'sealed_entities':'app_sealed_state')+" UNION ALL SELECT 'devnetGenerations'::text AS bucket,entity_key,payload FROM funded_private."+(isolation.component==='custody'?'generation_registry':'generation_history'):''));
   const state = initialState();
+  if(isolation?.component==='custody')state.launchSetupSources={};
+  state.devnetGenerations={};state.devnetGenerationLaunchPreparations={};state.devnetGenerationSources={};
+  state.walletAttributionChallenges={};state.walletAttributionRedemptions={};state.custodyMonetaryCaptures={};state.custodyPreparations={};state.custodyPreparationAliases={};state.custodyWalletPartials={};
   state.version = meta.rows[0]?.version || 4;
   if (meta.rows[0]?.last_indexed_at) state.lastIndexedAt = new Date(meta.rows[0].last_indexed_at).toISOString();
   for (const row of rows.rows) {
@@ -176,7 +192,7 @@ export async function projectCreatorDirectory(client, state, changedIds = null) 
 }
 
 // Legacy ledger writes keep their exclusive lock and projection updates together.
-export function createLedgerRepository({ pool, ensureReady }) {
+export function createLedgerRepository({ pool, ensureReady,captureOwnedState,isolation=null }) {
   return {
     async readSettlementStatusInputs() {
       await ensureReady();
@@ -209,7 +225,7 @@ export function createLedgerRepository({ pool, ensureReady }) {
       const client = await pool.connect();
       try {
         await client.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
-        const state = await readState(client);
+        const state = await readState(client,isolation);
         await client.query('COMMIT');
         return state;
       } catch (error) { await client.query('ROLLBACK'); throw error; }
@@ -240,29 +256,44 @@ export function createLedgerRepository({ pool, ensureReady }) {
     },
     async update(mutator) {
       await ensureReady();
-      const client = await pool.connect();
+      const client = await pool.connect();let releaseOwnedState;
       try {
         await client.query('BEGIN');
         await client.query('SELECT pg_advisory_xact_lock(81730421)');
-        const state = await readState(client);
+        const state = await readState(client,isolation);
+        releaseOwnedState=captureOwnedState?.(state);
         const before = new Map(buckets.map(bucket => [bucket, new Map(Object.entries(entriesFor(state, bucket)).map(([key, value]) => [key, JSON.stringify(value)]))]));
         const priorIndexedAt = state.lastIndexedAt || null;
         const priorVersion = state.version;
         const output = await mutator(state);
+        if(isolation)for(const bucket of DEVNET_PROTECTED_BUCKETS){const previous=before.get(bucket),current=entriesFor(state,bucket);if(JSON.stringify([...previous])===JSON.stringify(Object.entries(current).map(([key,row])=>[key,JSON.stringify(row)])))continue;assert(isolation.component==='custody'&&bucket!=='devnetGenerations','App/runtime cannot mutate sealed SQL authority.');for(const[key,old]of previous)assert(Object.hasOwn(current,key)&&isDeepStrictEqual(current[key],JSON.parse(old)),'Sealed SQL evidence cannot change or disappear.');if(['referralCodes','referralWallets','referralAttributions','walletAttributionChallenges','walletAttributionRedemptions','custodyMonetaryCaptures','custodyPreparations','custodyPreparationAliases','custodyWalletPartials','launchSetupSources'].includes(bucket))assert(false,'Sealed wallet/capture rows require their fixed private producer repository.');}
+        assert(JSON.stringify([...before.get('devnetGenerations')])===JSON.stringify(Object.entries(state.devnetGenerations).map(([key,value])=>[key,JSON.stringify(value)])),'Generation markers require the owned registry CAS; ordinary updates cannot change them.');
+        assert(state.devnetGenerationSources&&typeof state.devnetGenerationSources==='object'&&!Array.isArray(state.devnetGenerationSources),'Immutable generation source registry required.');
+        for(const [key,value]of before.get('appTradeReferralQuotes')){const old=JSON.parse(value),row=state.appTradeReferralQuotes[key];if(old.generationBinding||row?.generationBinding)assert(row&&isDeepStrictEqual(row,old),'Immutable original trade quote cannot change disappear or adopt generation labels.');}
+        for(const [key,row]of Object.entries(state.appTradeReferralQuotes))if(!before.get('appTradeReferralQuotes').has(key)&&row.generationBinding)requireGenerationTradeQuoteInsertion({state,key,row});
+        for(const [key,value]of before.get('appTradeReferralReceipts'))if(before.get('devnetGenerationSources').has('app-trade-fee:'+key))assert(isDeepStrictEqual(state.appTradeReferralReceipts[key],JSON.parse(value)),'Immutable native original receipt cannot change or disappear.');
+        for(const [key,row]of Object.entries(state.appTradeReferralReceipts))if(!before.get('appTradeReferralReceipts').has(key)&&state.appTradeReferralQuotes[key]?.generationBinding)requireGenerationTradeReceiptInsertion({state,key,row,before});
+        for(const [key,value]of before.get('devnetGenerationSources'))assert(Object.hasOwn(state.devnetGenerationSources,key)&&isDeepStrictEqual(state.devnetGenerationSources[key],JSON.parse(value)),'Immutable native generation source cannot change or disappear.');
+        for(const [key,row]of Object.entries(state.devnetGenerationSources))if(!before.get('devnetGenerationSources').has(key))(row.key?.kind==='app-trade-fee'?requireGenerationTradeSourceInsertion:requireGenerationLaunchSourceInsertion)({state,key,row,before});
+        for(const [key,row]of Object.entries(state.devnetGenerationLaunchPreparations))if(!before.get('devnetGenerationLaunchPreparations').has(key))requireGenerationLaunchPreparationRow(row);
+        for(const [key,value]of before.get('devnetGenerationLaunchPreparations')){
+          const previous=JSON.parse(value),current=state.devnetGenerationLaunchPreparations[key];
+          assert(current&&Object.entries(previous).every(([field,entry])=>Object.hasOwn(current,field)&&isDeepStrictEqual(current[field],entry)),'Immutable native preparation evidence cannot change or disappear.');
+        }
         const directoryChanges = new Set();
         for (const bucket of buckets) {
           const previous = before.get(bucket);
           const current = entriesFor(state, bucket);
           for (const [key, value] of Object.entries(current)) {
             const encoded = JSON.stringify(value);
-            if (previous.get(key) === encoded) continue;
+            if (previous.get(key) === encoded||isolation&&DEVNET_SEALED_BUCKETS.includes(bucket)&&previous.has(key)&&isDeepStrictEqual(value,JSON.parse(previous.get(key)))) continue;
             if (bucket === 'creatorProfiles') directoryChanges.add(key);
             if (bucket === 'launches') {
               const prior = previous.has(key) ? JSON.parse(previous.get(key)) : null;
               if (prior?.xUserId) directoryChanges.add(String(prior.xUserId));
               if (value.xUserId) directoryChanges.add(String(value.xUserId));
             }
-            await client.query('INSERT INTO state_entities (bucket, entity_key, payload) VALUES ($1, $2, $3::jsonb) ON CONFLICT (bucket, entity_key) DO UPDATE SET payload = EXCLUDED.payload', [bucket, key, encoded]);
+            if(isolation&&DEVNET_SEALED_BUCKETS.includes(bucket))await client.query('INSERT INTO funded_private.sealed_entities(bucket,entity_key,payload) VALUES($1,$2,$3::jsonb)',[bucket,key,encoded]);else await client.query('INSERT INTO public.state_entities (bucket, entity_key, payload) VALUES ($1, $2, $3::jsonb) ON CONFLICT (bucket, entity_key) DO UPDATE SET payload = EXCLUDED.payload', [bucket, key, encoded]);
             await project(client, bucket, key, value);
           }
           for (const key of previous.keys()) if (!Object.hasOwn(current, key)) {
@@ -271,7 +302,7 @@ export function createLedgerRepository({ pool, ensureReady }) {
               const prior = JSON.parse(previous.get(key));
               if (prior.xUserId) directoryChanges.add(String(prior.xUserId));
             }
-            await client.query('DELETE FROM state_entities WHERE bucket = $1 AND entity_key = $2', [bucket, key]);
+            assert(!isolation||!DEVNET_PROTECTED_BUCKETS.includes(bucket),'Sealed SQL evidence cannot be deleted.');await client.query('DELETE FROM public.state_entities WHERE bucket = $1 AND entity_key = $2', [bucket, key]);
             await project(client, bucket, key, null);
           }
         }
@@ -280,7 +311,7 @@ export function createLedgerRepository({ pool, ensureReady }) {
         await client.query('COMMIT');
         return output;
       } catch (error) { await client.query('ROLLBACK'); throw error; }
-      finally { client.release(); }
+      finally { releaseOwnedState?.();client.release(); }
     },
   };
 }

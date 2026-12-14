@@ -9,6 +9,7 @@ import {rpcQuotaExhausted,retryableRpcError,rpcWorkerWaitMs} from '../rpc-retry.
 import {createCommunityReceiptCache} from './community-receipt-cache.mjs';
 import {retireExpiredUnsignedCommunityExecutions} from './community-execution-journal.mjs';
 import {communityMintBudget} from './community-mint-budget.mjs';
+import {requireGenerationFinancialBoundary,generationBoundaryHash} from './devnet-generation-financial-boundary.mjs';
 
 const unavailableRpc=error=>rpcQuotaExhausted(error)||retryableRpcError(error)
   ||/\b50[0234]\b|fetch failed|upstream is unavailable|operation was aborted|timeout/i.test(String(error?.message||error));
@@ -22,7 +23,7 @@ export function createCommunityDeliveryRuntime({store,automaticRewardStore,solan
   fundedTokenMint,getPrimaryRich,v3AuthorityKeypair,env=process.env,logger=console,
   connection=new SharedRpcConnection(solanaRpcUrl,'finalized'),serviceFactory=createCommunityClaimService,
   deliveryFactory=createCommunityAutoDelivery,findMigration=findRecentCommunityMigration, scanPools=createMigrationCandidateReader(),
-  scheduleTimeout=setTimeout,cancelTimeout=clearTimeout,now=Date.now}) {
+  scheduleTimeout=setTimeout,cancelTimeout=clearTimeout,now=Date.now,generation}) {
   const enabled=solanaCluster==='devnet'&&env.FUNDED_COMMUNITY_AUTO_DELIVERY_ENABLED==='true';
   const running={prepare:false,deliver:false},timers={},retryAfter={prepare:20_000,deliver:20_000};
   const worker=createWorkerLifecycle({name:'community-auto-delivery',scheduleTimeout,cancelTimeout});
@@ -111,6 +112,7 @@ export function createCommunityDeliveryRuntime({store,automaticRewardStore,solan
       for(const launch of launches){
         if(worker.stopped)break;
         try{
+          await requireGenerationFinancialBoundary({generation,store,rewardStore:automaticRewardStore,mint:launch.mint,operation:'community',intentId:`community:${launch.mint}:worker`,intentHash:generationBoundaryHash({mint:launch.mint,creator:launch.creatorWallet,reserve:launch.communityAirdrop}),phase:'acquire'});
           const saved=ledger.communityDrops?.[launch.mint];
           if(!preparationOnly&&expired(saved,now())&&['open',...saved.manifest.leaves.map(leaf=>leaf.recipient)].some(action=>{
             const row=app.communityExecutions?.[`community:${launch.mint}:${action}`];
@@ -140,7 +142,7 @@ export function createCommunityDeliveryRuntime({store,automaticRewardStore,solan
           let record=ledger.communityDrops?.[launch.mint];
           const eligibilityMint=record?.eligibilityMint||(getPrimaryRich?(await getPrimaryRich()).fundedMint:fundedTokenMint);
           const serviceConnection=preparationOnly?connection:createCommunityReceiptCache(connection);
-          const service=serviceFactory({connection:serviceConnection,store:automaticRewardStore,programId:config.programId,
+          const service=serviceFactory({connection:serviceConnection,store:automaticRewardStore,generation,programId:config.programId,
             authority:config.authority,eligibilityMint,cluster:solanaCluster,
             expectedCommunityProgramDataSha256:config.expectedHash,accountSetup:config.accountSetup});
           if(record&&record.snapshotBasis!=='pump-migration'){waiting++;continue;}
@@ -155,7 +157,7 @@ export function createCommunityDeliveryRuntime({store,automaticRewardStore,solan
             wakeDelivery(record);
             continue;
           }
-          const delivery=deliveryFactory({connection,store,service,authority:v3AuthorityKeypair(),
+          const delivery=deliveryFactory({connection,store,service,generation,authority:v3AuthorityKeypair(),
             programId:config.programId,approvedHash:config.expectedHash,appOwner:appOwner()});
           if(!record.openingSignature){
             const result=await delivery.open(record);

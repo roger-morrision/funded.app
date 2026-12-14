@@ -27,8 +27,8 @@ test('Postgres entity projection registers all four financial and recovery bucke
   const client = { release() {}, async query(sql, params) {
     if (sql.startsWith('SELECT pg_advisory_xact_lock')) locked = true;
     if (sql.startsWith('SELECT version, last_indexed_at')) return { rows: [{ version: 4 }] };
-    if (sql === 'SELECT bucket, entity_key, payload FROM state_entities') return { rows: [...rows.values()] };
-    if (sql.startsWith('INSERT INTO state_entities')) {
+    if (sql === 'SELECT bucket, entity_key, payload FROM public.state_entities') return { rows: [...rows.values()] };
+    if (sql.startsWith('INSERT INTO public.state_entities')) {
       assert.equal(locked, true, 'Financial journal writes use the existing transaction lock.');
       rows.set(`${params[0]}:${params[1]}`, { bucket: params[0], entity_key: params[1], payload: JSON.parse(params[2]) });
     }

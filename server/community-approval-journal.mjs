@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {PublicKey,TransactionMessage,VersionedTransaction} from '@solana/web3.js';
+import {PublicKey,MessageV0,TransactionMessage,VersionedTransaction} from '@solana/web3.js';
 import bs58 from 'bs58';
 import nacl from 'tweetnacl';
 import {communityAddresses,buildCommunitySnapshotApprovalInstruction} from './community-claim-chain.mjs';
 import {executeCommunityJournal} from './community-execution-journal.mjs';
 import {allocationAuditHash} from './allocation-audit-hash.mjs';
 import {DEVNET_GENESIS_HASH} from './automatic-reward-chain.mjs';
+import {requireGenerationFinancialBoundary,generationBoundaryHash,generationFinancialBoundarySelected} from './devnet-generation-financial-boundary.mjs';
 const amount=value=>{assert(Number.isSafeInteger(value)&&value>=0,'Exact approval balance required.');return BigInt(value);};
 const key=value=>new PublicKey(value);
 const signatureBytes=value=>Buffer.from(bs58.decode(value));
@@ -38,7 +39,8 @@ function savedWire(row,owner,instruction){
 }
 // Uses the same durable journal, RPC-bank liability reservation and original-wire
 // recovery as delivery. A signed approval never gets an automatic replacement.
-export async function journalSnapshotApproval({connection,store,service,appOwner,mint,approval,record,programId,approvedHash,expiresAt,now=Date.now}){
+export async function journalSnapshotApproval({connection,store,service,appOwner,mint,approval,record,programId,approvedHash,expiresAt,now=Date.now,generation}){
+ record=structuredClone(record);
  assert(store?.read&&store?.update,'Snapshot approval requires durable readable storage.');
  assert.equal(await connection.getGenesisHash(),DEVNET_GENESIS_HASH,'Snapshot approval requires Devnet.');
  assert.equal(record?.mint,mint);assert.equal(record?.programId,programId);assert.equal(record?.snapshotBasis,'pump-migration');
@@ -46,12 +48,6 @@ export async function journalSnapshotApproval({connection,store,service,appOwner
  assert(Number.isSafeInteger(expiresAt)&&expiresAt>0,'A frozen approval deadline is required.');
  const owner=key(appOwner.publicKey),expected=communityAddresses({programId,authority:record.authority,mint}).approval;
  assert(expected.equals(key(approval)),'Canonical snapshot approval required.');
- // The service independently rechecks current program bytes and upgrade owner.
- const instruction=await service.approvalInstruction({mint,appOwner:String(owner)});
- const canonical=buildCommunitySnapshotApprovalInstruction({programId,appOwner:owner,programData:instruction.keys[7]?.pubkey,
-  authority:record.authority,creator:record.creator,mint,eligibilityMint:record.eligibilityMint,manifest:record.manifest});
- assert(instruction.programId.equals(canonical.programId)&&instruction.data.equals(canonical.data));
- assert.deepEqual(instruction.keys,canonical.keys,'Approval instruction differs from the frozen snapshot.');
  const journalKey=`community:${mint}:approve`,intent={kind:'snapshot-approval-v1',cluster:'devnet',approvedHash,programId,authority:String(owner),mint,
   protocolAuthority:record.authority,creator:record.creator,eligibilityMint:record.eligibilityMint,action:'approve',approval:String(expected),
   root:record.manifest.root,snapshotHash:record.manifest.snapshotHash,manifestHash:allocationAuditHash(record.manifest)};
@@ -59,6 +55,18 @@ export async function journalSnapshotApproval({connection,store,service,appOwner
  assert(!Object.hasOwn(state,'communityExecutions')||state.communityExecutions&&typeof state.communityExecutions==='object'&&!Array.isArray(state.communityExecutions),'Approval journal container is corrupt.');
  const rows=state.communityExecutions||{},hasPrior=Object.hasOwn(rows,journalKey),prior=rows[journalKey];
  assert(!hasPrior||prior&&typeof prior==='object'&&!Array.isArray(prior),'Saved approval row is corrupt.');
+ const boundary=(phase,extra={})=>requireGenerationFinancialBoundary({generation,store,mint,operation:'community',intentId:journalKey,intentHash:allocationAuditHash(intent),phase,...extra});
+ if(!prior?.signature)await boundary('acquire');
+ // Historical proof reconstructs the public ABI directly, without asking a
+ // mutation service to approve a quarantined source or touching its signer.
+ let instruction;
+ if(prior?.signature){
+  const message=prior.signedTransaction?VersionedTransaction.deserialize(Buffer.from(prior.signedTransaction,'base64')).message:MessageV0.deserialize(Buffer.from(prior.evidence?.messageBase64||'','base64'));
+  const original=TransactionMessage.decompile(message).instructions.find(ix=>ix.programId.equals(key(programId)));
+  instruction=buildCommunitySnapshotApprovalInstruction({programId,appOwner:owner,programData:original?.keys[7]?.pubkey,authority:record.authority,creator:record.creator,mint,eligibilityMint:record.eligibilityMint,manifest:record.manifest});
+ }else instruction=await service.approvalInstruction({mint,appOwner:String(owner)});
+ const canonical=buildCommunitySnapshotApprovalInstruction({programId,appOwner:owner,programData:instruction.keys[7]?.pubkey,authority:record.authority,creator:record.creator,mint,eligibilityMint:record.eligibilityMint,manifest:record.manifest});
+ assert(instruction.programId.equals(canonical.programId)&&instruction.data.equals(canonical.data));assert.deepEqual(instruction.keys,canonical.keys,'Approval instruction differs from the frozen snapshot.');
  if(prior){assert.equal(prior.intentHash,allocationAuditHash(intent),'Frozen approval scope changed.');
   assert(!prior.expiredAttempts?.length,'An expired original approval requires operator reconciliation, never replacement.');
   if(prior.signedTransaction)savedWire(prior,owner,instruction);
@@ -87,8 +95,9 @@ export async function journalSnapshotApproval({connection,store,service,appOwner
  const guarded=new Proxy(connection,{get(target,name){if(name==='sendRawTransaction')return async(wire,options)=>{
    const row=(await store.read()).communityExecutions?.[journalKey];savedWire(row,owner,instruction);assert.equal(Buffer.from(wire).toString('base64'),row.signedTransaction);
    assert(BigInt(row.debitReservation?.totalLamports)<=2000000n,'Saved approval reservation exceeds the 2m cap.');
+   await boundary('send',{messageHash:generationBoundaryHash(VersionedTransaction.deserialize(Buffer.from(wire)).message.serialize()),wireHash:generationBoundaryHash(Buffer.from(wire))});
    return target.sendRawTransaction(wire,options);};const value=Reflect.get(target,name,target);return typeof value==='function'?value.bind(target):value;}});
- const result=await executeCommunityJournal({store,connection:guarded,key:journalKey,intent,authority:appOwner,expiresAt,now,reserveLamports:'500000000',prove,
+ const result=await executeCommunityJournal({store,connection:guarded,key:journalKey,intent,authority:appOwner,expiresAt,now,reserveLamports:'500000000',prove,generation,reconcileOnly:Boolean(prior?.signature)&&generationFinancialBoundarySelected(generation),
   prepare:async()=>{
    const latest=await connection.getLatestBlockhash('finalized'),rent=await connection.getMinimumBalanceForRentExemption(325,'finalized');
    const tx=new VersionedTransaction(new TransactionMessage({payerKey:owner,recentBlockhash:latest.blockhash,instructions:[instruction]}).compileToV0Message());

@@ -10,8 +10,8 @@ function database(legacy=null){
     if(sql==='SELECT payload FROM app_state WHERE id = 1')return{rows:[{payload:legacy}],rowCount:1};
     if(sql.startsWith('SELECT version FROM read_model_versions'))return{rows:[{version:3}],rowCount:1};
     if(sql.startsWith('SELECT version, last_indexed_at'))return{rows:[{version:4}],rowCount:1};
-    if(sql==='SELECT bucket, entity_key, payload FROM state_entities')return{rows:[...rows.values()],rowCount:rows.size};
-    if(sql.startsWith('INSERT INTO state_entities')){
+    if(sql==='SELECT bucket, entity_key, payload FROM public.state_entities')return{rows:[...rows.values()],rowCount:rows.size};
+    if(sql.startsWith('INSERT INTO state_entities')||sql.startsWith('INSERT INTO public.state_entities')){
       assert(locked,'Entity writes retain the existing advisory transaction lock.');
       rows.set(args[0]+':'+args[1],{bucket:args[0],entity_key:args[1],payload:JSON.parse(args[2])});
     }

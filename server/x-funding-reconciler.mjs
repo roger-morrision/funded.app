@@ -5,11 +5,13 @@ import { rewardAddresses } from './automatic-reward-chain.mjs';
 import { loadFinalizedV3RewardFunding } from './v3-reward-funding-proof.mjs';
 import { financialRecordNetwork } from './financial-network.mjs';
 import { hasXWalletPrefundingMarker } from './v3-reward-funding-records.mjs';
+import {requireGenerationBoundaryAdmission} from './devnet-generation-financial-boundary.mjs';
+import {requireGenerationDailySources} from './devnet-generation-daily-boundary.mjs';
 
 // Finish legacy transfers that finalize after their request stops waiting.
 // The native wallet path reconciles its own wires and fee evidence when the owner returns.
 export async function reconcileXFundingRows({ store, connection, programId, authority, cluster = 'devnet',
-  minAgeMs = 120_000, now = Date.now(), loadFunding = loadFinalizedV3RewardFunding, logger = console }) {
+  minAgeMs = 120_000, now = Date.now(), loadFunding = loadFinalizedV3RewardFunding, logger = console,generation }) {
   const state = await store.read();
   const rows = state.v3CreatorRewardFunding || {};
   const done = [];
@@ -32,6 +34,9 @@ export async function reconcileXFundingRows({ store, connection, programId, auth
         split:launch.pumpFeeRoute.protocolSplit, protectedPolicy:true, beneficiary:1, holderAmount:0n });
       if (!proof || !financialRecordNetwork(proof, cluster, { legacyDevnet:true }) || proof.signature !== row.signature
         || proof.amount !== batch.totalAmount || proof.balanceDeltaVerified !== true || proof.recipient !== row.recipient) continue;
+      // Native historical proof remains inspectable, but publishing a funded
+      // entitlement requires every immutable managed source in this batch.
+      await requireGenerationDailySources({generation,store,sources:members,operation:'fund',intentId:`x-funding:${row.signature}`,intent:{row,batch}});
       const saved = await store.update(current => {
         const live = batch.sources.map(item => current.v3CreatorRewardFunding?.[item.source]);
         if (live.some(member => !member || hasXWalletPrefundingMarker(member)
@@ -39,7 +44,7 @@ export async function reconcileXFundingRows({ store, connection, programId, auth
           || !isDeepStrictEqual(member.batch, batch))) return false;
         for (const item of batch.sources) {
           const member = current.v3CreatorRewardFunding[item.source];
-          current.v3CreatorRewardFunding[item.source] = { ...proof, amount:item.amount, batchTotalAmount:batch.totalAmount,
+          current.v3CreatorRewardFunding[item.source] = { ...member,...proof, amount:item.amount, batchTotalAmount:batch.totalAmount,
             collectionSignature:item.source, batch, status:'finalized', finalizedAt:member.finalizedAt || new Date().toISOString() };
         }
         return true;
@@ -53,7 +58,8 @@ export async function reconcileXFundingRows({ store, connection, programId, auth
 }
 
 export function startXFundingReconciler({ solanaCluster, solanaRpcUrl, store, v3AuthorityKeypair, env = process.env,
-  scheduleInterval = setInterval, cancelInterval = clearInterval, createConnection = url => new Connection(url, 'finalized'), logger = console }) {
+  scheduleInterval = setInterval, cancelInterval = clearInterval, createConnection = url => new Connection(url, 'finalized'), logger = console,generation }) {
+  requireGenerationBoundaryAdmission(generation);
   const programId = String(env.FUNDED_V3_FEE_ROUTER_PROGRAM_ID || '').trim();
   if (solanaCluster !== 'devnet' || !store || !programId || env.FUNDED_V3_CREATOR_REWARD_FUNDING_ENABLED !== 'true') return null;
   let authority;
@@ -65,7 +71,7 @@ export function startXFundingReconciler({ solanaCluster, solanaRpcUrl, store, v3
   const tick = async () => {
     if (running) return [];
     running = true;
-    try { return await reconcileXFundingRows({ store, connection, programId, authority, cluster:solanaCluster, logger }); }
+    try { return await reconcileXFundingRows({ store, connection, programId, authority, cluster:solanaCluster, logger,generation }); }
     finally { running = false; }
   };
   worker.interval(tick, 60_000).unref();

@@ -21,21 +21,24 @@ import { plannedRewardPayoutAt } from '../protocol-guard.js';
 import {THREE_LEVEL_REFERRAL_SCORING,assertReferralScoring} from './daily-bonus-referrals.mjs';
 import {dailyBonusPolicy} from './daily-bonus-policy.mjs';
 import {trackProcessOperation} from './process-lifecycle.mjs';
+import {requireGenerationBoundaryAdmission} from './devnet-generation-financial-boundary.mjs';
+import {requireGenerationDailySources,requireGenerationDailySource,admitGenerationDailyEvidence} from './devnet-generation-daily-boundary.mjs';
 
 export function createDailyBonusService({ store, rewardStore, connection, programId, authority,
   expectedProgramDataSha256, cluster, payoutEnabled = false, readEvidence, readUsdEvidence,
   chainFactory = createAutomaticRewardChain, loadFunding = loadFinalizedV3RewardFunding,
   verifyPolicy = verifyMintPolicyV3Account, now = () => Math.floor(Date.now() / 1000),
-  readPool = readBonusPool, poolTimeoutMs = 12_000, schedule = DEFAULT_BONUS_SCHEDULE, eligibilityBasis='settlement-time-v1', scoringBasis='lamports-v1',referralScoring=THREE_LEVEL_REFERRAL_SCORING }) {
+  readPool = readBonusPool, poolTimeoutMs = 12_000, schedule = DEFAULT_BONUS_SCHEDULE, eligibilityBasis='settlement-time-v1', scoringBasis='lamports-v1',referralScoring=THREE_LEVEL_REFERRAL_SCORING,generation }) {
   assertReferralScoring(referralScoring);
   if(!['collection-time-v1','settlement-time-v1'].includes(eligibilityBasis))throw new Error('Unknown bonus eligibility basis.');
   if(!['lamports-v1','common-usd-v2'].includes(scoringBasis))throw new Error('Unknown bonus scoring basis.');
   assertBonusNetwork(cluster,{schedule});
   if(!financialProgramAllowed(cluster,programId,expectedProgramDataSha256))throw Error('Daily bonus program requires an independently reviewed release.');
   const readLedger=async(method='read')=>{const state=await (rewardStore[method]?.()||rewardStore.read());assertBonusLedgerNetwork(state,cluster,programId);return state;};
-  const chain = chainFactory({ connection, programId, authority, expectedProgramDataSha256, cluster,
+  const chain = chainFactory({ connection, programId, authority, expectedProgramDataSha256, cluster,generation,applicationStore:store,rewardStore,
     recordIntent: typeof rewardStore?.transaction === 'function' ? cycleIntentRecorder(rewardStore) : null });
-  const readIndexedEvidence = readEvidence || createDailyBonusEvidenceIndex({ rewardStore });
+  const readIndexedEvidence = readEvidence || createDailyBonusEvidenceIndex({ rewardStore,store,generation });
+  const sourcesBoundary=(sources,day,operation='fund')=>requireGenerationDailySources({generation,store,rewardStore,sources,operation,intentId:`daily-bonus:${day}`,intent:{day,programId,cluster,sources}});
   let running = false;
   let poolCache, poolRead;
   const poolProofCache=new Map();
@@ -79,6 +82,7 @@ export function createDailyBonusService({ store, rewardStore, connection, progra
       ...bonusDashboardHistory(ledger, {...options,cluster}) };
   }
   const ready = async () => {
+    requireGenerationBoundaryAdmission(generation);
     if (!(await chain.readiness()).constrainedPayouts) throw new Error('Daily bonus requires the reviewed V3 program and authority.');
   };
   async function evidenceFor(day, prior, { repriceUnused = false } = {}) {
@@ -109,7 +113,7 @@ export function createDailyBonusService({ store, rewardStore, connection, progra
   async function capture(day = latestBonusDay(now(),schedule)) {
     await ready();
     const prior = (await readLedger()).dailyBonusSnapshots?.[day];
-    if(prior)assertBonusSnapshot(prior.snapshot);
+    if(prior){assertBonusSnapshot(prior.snapshot);await sourcesBoundary(prior.snapshot.sources,day);}
     const evidence = await evidenceFor(day,prior);
     if (evidence.complete === false) {
       const progress = { status:'indexing', day, reason:evidence.reason, progress:evidence.progress,
@@ -117,7 +121,8 @@ export function createDailyBonusService({ store, rewardStore, connection, progra
       await rewardStore.transaction(state => { state.dailyBonusProgress ||= {}; state.dailyBonusProgress[day] = progress; });
       return progress;
     }
-    const snapshot = buildDailyBonusSnapshot({ day, ...evidence, cluster, programId, now:now() });
+    const generationEvidence=await admitGenerationDailyEvidence({generation,store,rewardStore,evidence,intentId:`daily-bonus:${day}:capture`});
+    const snapshot = buildDailyBonusSnapshot({ day, ...evidence, cluster, programId, now:now(),generation:requireGenerationBoundaryAdmission(generation),generationEvidence });
     const result = await rewardStore.transaction(state => {
       state.dailyBonusSnapshots ||= {};
       const prior = state.dailyBonusSnapshots[day];
@@ -150,6 +155,7 @@ export function createDailyBonusService({ store, rewardStore, connection, progra
       if (snapshot.day !== day || snapshot.start !== window.start || snapshot.end !== window.end) throw new Error('Daily bonus requires a completed verified window.');
       const { hash, ...frozen } = snapshot;
       if (snapshot.version !== 1 || hash !== bonusHash(frozen)) throw new Error('Saved daily bonus snapshot evidence changed.');
+      await sourcesBoundary(snapshot.sources,day,'payout');
       // A legacy QA window can overlap a paid daily window. Preserve the
       // original assignment and stop retrying this immutable conflicting row.
       await rewardStore.transaction(state => {
@@ -212,11 +218,12 @@ export function createDailyBonusService({ store, rewardStore, connection, progra
           row.payouts[source.collectionSignature] ||= { manifest, status:'prepared', payments:{}, fundingSignature:funded.signature,
             ...(plan.payoutAt !== snapshot.end ? { payoutAt:plan.payoutAt } : {}) };
         });
-        const cycle = await chain.ensureCycle(plan,{bitmap:cluster==='devnet'});
+        const generationPermit=await requireGenerationDailySource({generation,store,rewardStore,mint:source.mint,operation:'reward-cycle',intentId:`daily-bonus:${day}:${source.collectionSignature}:cycle`,intent:plan});
+        const cycle = await chain.ensureCycle(plan,{bitmap:cluster==='devnet',generationPermit});
         plan.cycle=cycle.address;plan.receiptMode=cycle.receiptMode;
         await rewardStore.transaction(state => Object.assign(state.dailyBonusSnapshots[day].payouts[source.collectionSignature],
           { status:'distributing', cycle:cycle.address,receiptMode:cycle.receiptMode, ...(cycle.signature ? { cycleSignature:cycle.signature } : {}) }));
-        await payDailyBonusLeaves({ chain, plan, readLedger, rewardStore, day, source, snapshot, cluster, now });
+        await payDailyBonusLeaves({ chain, plan, readLedger, rewardStore,store,generation, day, source, snapshot, cluster, now });
         await rewardStore.transaction(state => {
           const row=state.dailyBonusSnapshots[day].payouts[source.collectionSignature];
           row.status=manifest.leaves.every(leaf=>row.payments[leaf.recipient]?.finalized===true
@@ -265,7 +272,9 @@ export function createDailyBonusService({ store, rewardStore, connection, progra
       && prior.snapshot.sources.length===0 && !reserved;
     const evidence = await evidenceFor(day,prior,{repriceUnused});
     if (evidence.complete === false) throw new Error(evidence.reason);
-    const rebuilt = buildDailyBonusSnapshot({ day, ...evidence, cluster, programId, now:now() });
+    await sourcesBoundary(prior.snapshot.sources,day);
+    const generationEvidence=await admitGenerationDailyEvidence({generation,store,rewardStore,evidence,intentId:`daily-bonus:${day}:reconcile`});
+    const rebuilt = buildDailyBonusSnapshot({ day, ...evidence, cluster, programId, now:now(),generation:requireGenerationBoundaryAdmission(generation),generationEvidence });
     for (const source of prior.snapshot.sources) {
       const manifest = dailyBonusManifest(prior.snapshot, source);
       if (!manifest) continue;
@@ -295,6 +304,7 @@ export function createDailyBonusService({ store, rewardStore, connection, progra
       throw new Error('Reconciliation requires the reviewed replacement hash and an audit reason.');
     const { prior, next, reserved } = await reviewReconciliation(day, expectedHash);
     if (next.hash !== expectedNewHash) throw new Error('Replacement evidence changed after review; review it again.');
+    await sourcesBoundary(next.sources,day);
     await rewardStore.transaction(state => {
       const row = state.dailyBonusSnapshots?.[day];
       if (!isDeepStrictEqual(row,prior)

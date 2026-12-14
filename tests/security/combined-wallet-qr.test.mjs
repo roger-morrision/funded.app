@@ -5,12 +5,15 @@ import bs58 from 'bs58';
 import {Keypair,PublicKey} from '@solana/web3.js';
 import {createMobileWalletController} from '../../src/features/wallet/mobile-controller.js';
 const origin='https://funded.vip',wallet=Keypair.fromSeed(new Uint8Array(32).fill(41));
-function fixture({stripNonce=false,restore=false,cancelDuringProvider=false,failProvider=false,failStorage=false}={}){
+function fixture({stripNonce=false,restore=false,cancelDuringProvider=false,failProvider=false,failStorage=false,referralContext,v3=false,walletReferral}={}){
  const fields=new Map();const field=id=>{if(!fields.has(id))fields.set(id,{textContent:'',hidden:false,closest:()=>dialog});return fields.get(id);};
  const dialog={open:false,querySelector:()=>field('heading'),querySelectorAll:()=>[],showModal(){this.open=true;}};
  const f={calls:[],activations:[],complete:[],toasts:[],challenge:{challengeId:'C'.repeat(43),kind:'phantom-connect',origin,cluster:'devnet',expiresAt:Date.now()+300000,appUrl:origin+'/?walletAuthNonce='+('a'.repeat(48))}};
+ if(v3)f.challenge.appUrl+='&walletReferralBinding='+('b'.repeat(64));
  const original={publicKey:String(wallet.publicKey),session:bs58.encode(nacl.sign(Buffer.from(JSON.stringify({app_url:origin,chain:'solana',cluster:'devnet',timestamp:Math.floor(Date.now()/1000)})),wallet.secretKey)),secretKey:bs58.encode(new Uint8Array(32).fill(1)),phantomPublicKey:bs58.encode(new Uint8Array(32).fill(2))};
  f.controller=createMobileWalletController({
+  getWalletSignInReferralContext:wallet=>{f.contextWallets=(f.contextWallets||[]).concat([wallet]);return referralContext;},
+  acceptWalletReferralState:(data,address)=>{assert.equal(f.activations.length,0);f.cached={data,address};},
   apiRequest:async(path,options)=>{
    f.calls.push({path,options});
    if(path.endsWith('/combined/prepare'))return{available:true,data:f.challenge};
@@ -24,7 +27,7 @@ function fixture({stripNonce=false,restore=false,cancelDuringProvider=false,fail
     return{available:true,data:{status:'complete',result:{phantom_encryption_public_key:bs58.encode(phantom.publicKey),nonce:bs58.encode(nonce),data:bs58.encode(nacl.box.after(Buffer.from(JSON.stringify(approved)),nonce,shared))}}};
    }
    throw Error('Unexpected API call '+path);
-  },completeCombinedSignIn:async(input,{assertCurrent})=>{assertCurrent();f.complete.push(input);return{authenticated:true,wallet:String(wallet.publicKey),expiresAt:Date.now()+3600000};},
+  },completeCombinedSignIn:async(input,{assertCurrent})=>{assertCurrent();f.complete.push(input);return{authenticated:true,wallet:String(wallet.publicKey),expiresAt:Date.now()+3600000,...(walletReferral?{walletReferral}:{})};},
   getSolana:async()=>{if(cancelDuringProvider)f.controller.cancel();if(failProvider)throw Error('Provider unavailable');return{PublicKey};},getWallet:()=>null,activateWallet:(...args)=>f.activations.push(args),allowWalletReconnect(){},wasWalletManuallyDisconnected:()=>false,
   closeDialog:()=>{dialog.open=false;},showToast:text=>f.toasts.push(text),window:{location:{origin,protocol:'https:'}},document:{querySelector:id=>id==='#mobile-wallet-dialog'?dialog:field(id)},
   navigator:{clipboard:{writeText:async link=>{f.copiedLink=link;}}},sessionStorage:{getItem:()=>restore?JSON.stringify(original):null,setItem(){if(failStorage)throw Error('Storage blocked');},removeItem(){}}
@@ -53,4 +56,26 @@ test('QR cancellation or failure during provider setup and storage happens befor
  for(const options of [{cancelDuringProvider:true},{failProvider:true},{failStorage:true}]){
   const f=fixture(options);await f.controller.open();assert.equal(f.complete.length,0,JSON.stringify(options));assert.equal(f.activations.length,0);
  }
+});
+
+test('QR preparation uses wallet-unknown referral context and preserves the server app URL',async()=>{
+ const context={referralCode:'FND-AAAAAAAA',referralSource:'telegram'},f=fixture({referralContext:context,v3:true});
+ await f.controller.open();
+ assert.deepEqual(f.contextWallets,[null]);
+ assert.deepEqual(f.calls.find(call=>call.path.endsWith('/combined/prepare')).options.body,{kind:'phantom-connect',...context});
+ assert.equal(f.requestedAppUrl,f.challenge.appUrl);
+ assert.equal(f.complete.length,1);assert.equal(f.activations[0][2].interactiveSignIn,false);
+ assert.equal(f.calls.some(call=>call.path.includes('/next/')||call.options?.body?.signRequest),false);
+});
+
+test('noninteractive QR connection does not inspect referral context or prepare combined sign-in',async()=>{
+ const f=fixture();await f.controller.open({interactiveSignIn:false});
+ assert.equal(f.contextWallets,undefined);assert.equal(f.calls.some(call=>call.path.endsWith('/combined/prepare')),false);
+ assert.equal(f.complete.length,0);assert.equal(f.activations[0][2].interactiveSignIn,false);
+});
+
+test('QR caches matching verified referral display state before wallet activation without another approval',async()=>{
+ const display={registration:{wallet:String(wallet.publicKey),code:'FND-AAAAAAAA'},attribution:null},f=fixture({walletReferral:display,v3:true});
+ await f.controller.open();assert.equal(f.cached.address,String(wallet.publicKey));assert.equal(f.cached.data.walletReferral,display);assert.equal(f.complete.length,1);assert.equal(f.activations.length,1);
+ assert.equal(f.calls.some(call=>call.path.includes('/next/')||call.options?.body?.signRequest),false);
 });

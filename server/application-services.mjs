@@ -9,6 +9,7 @@ import {processLifecycle} from './process-lifecycle.mjs';
 import {drainAutomaticRewardTransactions} from './automatic-reward-store.mjs';
 import {createStartupSignalFence,processStartupSignalFence,STARTUP_ADMISSION_GROUPS} from './process-startup.mjs';
 import {requireDevnetResetPreview,devnetResetPreviewIdle} from './devnet-reset-preview.mjs';
+import {assertDevnetGenerationRuntimeMode} from './devnet-generation-policy.mjs';
 
 async function rollbackStartup(services,store,listenerDrain){
   const controllers=Object.values(services).filter(Boolean);
@@ -34,12 +35,14 @@ async function rollbackStartup(services,store,listenerDrain){
 }
 
 export async function startApplicationServices(context){
+  assertDevnetGenerationRuntimeMode({env:context.env??process.env});
   const resetPreview=requireDevnetResetPreview(context.env??process.env);
   const {store,solanaRpcUrl,solanaCluster,signals=process,exit=code=>process.exit(code)}=context;
   const startupSignals=signals===process?processStartupSignalFence:createStartupSignalFence(signals);
   const shutdownServices={
     market:context.market,status:context.status,discovery:context.discovery,tokenCache:context.tokenCache,
     productMetrics:context.productMetrics,qaSourceFence:configuredQaSourceFenceShutdown,
+    ...(context.walletReferralClient?{walletReferralClient:context.walletReferralClient}:{}),
   };
   let rollback;
   const onStartupFailure=listenerDrain=>rollback??=rollbackStartup(shutdownServices,store,listenerDrain).then(confirmed=>{

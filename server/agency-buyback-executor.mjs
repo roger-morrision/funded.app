@@ -15,17 +15,21 @@ import {v3BuybackFeeSetup} from './v3-buyback-setup.mjs';
 import {buybackPriceService,cosignBuyback} from './buyback-price-signer.mjs';
 import {loadBuybackAssets} from './buyback-assets.mjs';
 import {configuredDevnetProgram} from '../configured-devnet-program.js';
+import {requireGenerationFinancialBoundary,generationBoundaryHash,generationFinancialBoundarySelected} from './devnet-generation-financial-boundary.mjs';
 
 // Fixed action key plus contract completion bitmap enforce one purchase per
 // milestone, including when future fees replenish this agent's sub-budget.
 export async function runAgencyMilestone({store,connection,mint,agent,programId,approvedHash,authority,lookupAddress,
   readContext=readAgencyMintContext,readObservation=readAgencyMarketObservation,quote=quoteAgencyBuyback,
-  journal=executeAgencyJournal,loadProof=loadFinalizedV3Buyback,now=()=>Date.now(),diagnostics,priceService=buybackPriceService()}){
+  journal=executeAgencyJournal,loadProof=loadFinalizedV3Buyback,now=()=>Date.now(),diagnostics,priceService,generation}){
   const step=(phase,action)=>diagnostics?diagnostics.step(phase,{mint,agent},action):action();
   if(![1,2].includes(agent))throw new Error('An own-coin milestone agent is required.');
   const state=await step('state-read',()=>store.read());
   enforceQaAncillaryActor({state,mint,actor:'agency-buyback'});
   const key=`agency:${mint}:${agent}:0`,saved=state.v3AgencyExecutions?.[key];
+  const boundary=()=>requireGenerationFinancialBoundary({generation,store,mint,operation:'agency',intentId:key,intentHash:generationBoundaryHash(saved?.intent||{mint,agent,programId:String(programId),approvedHash}),phase:'acquire'});
+  if(!saved?.signature)await boundary();
+  if(!saved?.signature&&priceService===undefined)priceService=buybackPriceService();
   const waiting=agencyPreparationWait(saved,now());if(waiting)return {...waiting,mint,agent};
   // A crashed unsigned preparation has no active owner. Expose recovery even
   // when market conditions now prevent another attempt.
@@ -38,7 +42,7 @@ export async function runAgencyMilestone({store,connection,mint,agent,programId,
   if(!saved&&(!(context.policy.selectedMask&(1<<agent))||context.policy.completedMask&(1<<agent)))return{status:'not-payable',mint,agent};
   const intent=saved?.intent||{cluster:'devnet',mint,programId:String(programId),approvedHash,agent,
     maxBudgetLamports:context.agentRemaining[agent],creator:context.launch.creatorWallet,initialAuthority:context.launch.pumpFeeRoute.initialAuthority};
-  const reconcileOnly=intent.approvedHash!==approvedHash;
+  const reconcileOnly=intent.approvedHash!==approvedHash||generationFinancialBoundarySelected(generation);
   if(intent.mint!==mint||intent.agent!==agent||intent.programId!==String(programId)||(reconcileOnly&&!saved?.signature)
     ||intent.creator!==context.launch.creatorWallet||intent.initialAuthority!==context.launch.pumpFeeRoute.initialAuthority)
     throw new Error('The milestone journal belongs to a different immutable mint policy.');
@@ -55,7 +59,8 @@ export async function runAgencyMilestone({store,connection,mint,agent,programId,
   const buybackId=createHash('sha256').update(`funded.agency.own-coin.v1:${mint}:${agent}`).digest();
   // A prior program hash permits proof reconciliation only. Never re-sign or
   // rebroadcast an old program's attempt against newly deployed bytecode.
-  return step('execution',()=>journal({store,connection,key,intent,authority,now,reconcileOnly,prepare:async()=>{
+  return step('execution',()=>journal({store,connection,key,intent,authority,now,reconcileOnly,generation,prepare:async()=>{
+    await boundary();
     const currentState=await step('state-read',()=>store.read());
     const fresh=await step('custody',()=>readContext({connection,state:currentState,mint,programId,approvedHash,authority:authority.publicKey}));
     if(!(fresh.policy.selectedMask&(1<<agent))||fresh.policy.completedMask&(1<<agent)

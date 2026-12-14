@@ -7,6 +7,8 @@ import {assertRpcNetwork} from '../solana-network.js';
 import {signTransaction} from './transaction-signing.mjs';
 import {prepareWalletPaidClaim,verifyWalletPaidClaim,walletClaimExpiry,walletFeeShortfall,walletFeeShortfallError} from './wallet-paid-claim.mjs';
 import {walletClaimAtaRent} from './wallet-claim-ata-rent.mjs';
+import {requireGenerationTradeBoundary} from './devnet-generation-trade-boundary.mjs';
+import {selectDevnetGenerationAdmission} from './devnet-generation-admission.mjs';
 const fail=(status,message)=>Object.assign(Error(message),{status});
 const address=value=>value?.pubkey?address(value.pubkey):value?.toBase58?.()||String(value);
 const visible=payment=>{const {signedTransaction,history,...publicPayment}=payment;return {...publicPayment,...(history?{history:history.map(visible)}:{}),source:'app-trade-fee',
@@ -92,7 +94,7 @@ async function payoutProof(connection,payment){
  return {status:'paid',finalized:true,balanceDeltaVerified:true,slot:tx.slot,blockTime:tx.blockTime};
 }
 
-export function createAppTradeReferralClaims({store,connection,cluster,referralSigner,now=Date.now}){
+export function createAppTradeReferralClaims({store,connection,cluster,referralSigner,now=Date.now,generation}){
  const rpc=()=>typeof connection==='function'?connection():connection;
  const requireDevnet=()=>{if(cluster!=='devnet')throw fail(503,'App trading-fee referral claims require Devnet.');};
  async function reconcile(client,payment){
@@ -103,6 +105,8 @@ export function createAppTradeReferralClaims({store,connection,cluster,referralS
    return visible(payment);
   }
   // Re-broadcasting identical bytes cannot create a second payout.
+  const state=await store.read(),entitled=entitlement(state,payment.quoteId,payment.level,payment.wallet);
+  await requireGenerationTradeBoundary({generation,store,quote:entitled.quote,signature:state.appTradeReferralReceipts[payment.quoteId].signature,level:payment.level,wallet:payment.wallet,phase:'send',wire:payment.signedTransaction});
   try{await client.sendRawTransaction(Buffer.from(payment.signedTransaction,'base64'),{skipPreflight:false,preflightCommitment:'confirmed',maxRetries:2});}catch{}
   return {...visible(payment),status:'verification-pending'};
  }
@@ -119,6 +123,7 @@ export function createAppTradeReferralClaims({store,connection,cluster,referralS
     previous=(await store.read()).appTradeReferralPayments[id];walletSignedTransaction=undefined;
    }
   }
+  await requireGenerationTradeBoundary({generation,store,quote,signature:state.appTradeReferralReceipts[quoteId].signature,level,wallet,phase:'acquire'});
   const signer=await referralSigner(),built=await instructionsFor(client,quote,item,signer,wallet);
   const shortfall=await walletFeeShortfall({connection:client,wallet,extraLamports:built.extraLamports});
   if(shortfall>0n){const info=walletFeeShortfallError(shortfall);throw Object.assign(Error(info.error),info);}
@@ -141,6 +146,7 @@ export function createAppTradeReferralClaims({store,connection,cluster,referralS
    if(Object.values(current.appTradeReferralPayments).some(row=>[row,...(row.history||[])].some(attempt=>attempt.signature===signature)))
     throw fail(409,'This approval signature was already used by another claim attempt. Approve a fresh claim in your wallet.');
    const saved=entitlement(current,quoteId,level,wallet);if(!isDeepStrictEqual(saved.quote,quote))throw fail(409,'Saved entitlement changed.');
+   await requireGenerationTradeBoundary({generation,store,quote,signature:current.appTradeReferralReceipts[quoteId].signature,level,wallet,phase:'sign',transaction});
    await signTransaction(transaction,[signer],{mode:'partial'});
    const row={id,quoteId,level,wallet,recipient:wallet,mint:quote.mint,asset:quote.quoteMint===String(NATIVE_MINT)?'SOL':quote.quoteMint,
     source:quote.referralVault,amountRaw:item.amountRaw,quoteMint:quote.quoteMint,quoteDecimals:quote.quoteDecimals,
@@ -176,7 +182,7 @@ export function createAppTradeReferralClaims({store,connection,cluster,referralS
      ...(payment?{payment:visible(payment),signature:payment.signature,payoutSignature:payment.signature}:{})});
    }
   }
-  return {wallet,claims:rows};
+  const selected=selectDevnetGenerationAdmission(generation);return {wallet,claims:rows,...(selected?{executionUnavailable:true,financialAdmission:false}: {})};
  }
  async function reservedLamports(){
   const state=await store.read();let total=0n;

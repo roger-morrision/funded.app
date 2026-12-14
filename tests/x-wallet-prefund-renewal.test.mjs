@@ -259,8 +259,8 @@ test('owned PostgreSQL transaction projection preserves one-use lineage across r
   ?Object.fromEntries(Object.keys(value).reverse().map(k=>[k,reorder(value[k])])):value;let locked=false,commits=0;
  const client={release(){},async query(sql,params){if(sql==='BEGIN')locked=false;if(sql.startsWith('SELECT pg_advisory_xact_lock'))locked=true;
   if(sql.startsWith('SELECT version, last_indexed_at'))return{rows:[{version:4}]};
-  if(sql==='SELECT bucket, entity_key, payload FROM state_entities')return{rows:[...rows.values()].map(reorder)};
-  if(sql.startsWith('INSERT INTO state_entities')){assert(locked);rows.set(params[0]+':'+params[1],{bucket:params[0],entity_key:params[1],payload:reorder(JSON.parse(params[2]))});}
+  if(sql==='SELECT bucket, entity_key, payload FROM public.state_entities')return{rows:[...rows.values()].map(reorder)};
+  if(sql.startsWith('INSERT INTO public.state_entities')){assert(locked);rows.set(params[0]+':'+params[1],{bucket:params[0],entity_key:params[1],payload:reorder(JSON.parse(params[2]))});}
   if(sql==='COMMIT')commits++;return{rows:[],rowCount:0};}},pool={connect:async()=>client},repo=()=>createLedgerRepository({pool,ensureReady:async()=>{}});
  const initial=await f.store.read();f.store=repo();await f.store.update(s=>Object.assign(s,initial));const renew=handler(f),first=await f.run(renew);assert.equal(first.status,202);
  const record=f.getRecord(await f.store.read());assert.equal(hash(record.approvalRenewalArchive[0].original),f.admission.priorAttemptHash);const approvalId=record.attempts.funding.walletApprovalId;

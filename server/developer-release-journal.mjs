@@ -4,6 +4,7 @@ import {VersionedTransaction} from '@solana/web3.js';
 import {allocationAuditHash} from './allocation-audit-hash.mjs';
 import { signTransaction } from './transaction-signing.mjs';
 import { trackProcessOperation } from './process-lifecycle.mjs';
+import {requireGenerationFinancialBoundary,generationBoundaryHash,generationBoundaryWirePins} from './devnet-generation-financial-boundary.mjs';
 
 const BUCKET='developerTokenReleases';
 const clone=value=>structuredClone(value);
@@ -46,11 +47,16 @@ function pendingPayerSpend(rows,payer,contextSlot){
   return spent;
 }
 // Journal before sending. Unknown outcomes only rebroadcast the same bytes.
-export async function executeDeveloperRelease({store,connection,authority,intent,prepare,prove,now=Date.now}) {
+export async function executeDeveloperRelease({store,connection,authority,intent,prepare,prove,now=Date.now,generation}) {
+  intent=structuredClone(intent);
   if(intent.cluster!=='devnet'||await connection.getGenesisHash()!=='EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG'
     ||!/^[a-f0-9]{64}$/.test(intent.approvedHash)||intent.payer!==authority.publicKey.toBase58())throw Error('Approved Devnet release required.');
   const key=`${intent.programId}:${intent.mint}`,hash=allocationAuditHash(intent),token=randomUUID(),at=now();
-  const row=await store.update(state=>{
+  const boundary=(phase,extra={})=>requireGenerationFinancialBoundary({generation,store,mint:intent.mint,operation:'developer-release',intentId:key,intentHash:hash,phase,...extra});
+  const prior=typeof store.read==='function'?(await store.read())[BUCKET]?.[key]:null;if(prior&&prior.intentHash!==hash)throw Error('Developer release intent changed.');
+  const originalOnly=prior&&(prior.signature||prior.status==='signing'||prior.attempts?.length||['expired','failed','finalized'].includes(prior.status));
+  if(!originalOnly)await boundary('acquire');
+  const row=originalOnly?clone(prior):await store.update(state=>{
     const rows=state[BUCKET]||={};const old=rows[key];
     if(old&&old.intentHash!==hash)throw Error('Developer release intent changed.');
     if(old?.signature||old?.status==='signing'||old?.attempts?.length||['expired','failed','finalized'].includes(old?.status)||old?.leaseUntil>at)return clone(old);
@@ -120,6 +126,7 @@ export async function executeDeveloperRelease({store,connection,authority,intent
       return clone(state[BUCKET][key]);
     });
     if(!admitted)return {status:'superseded'};
+    await boundary('sign',{messageHash:generationBoundaryHash(tx.message.serialize())});
     await signTransaction(tx,[authority]);
     active={...admitted,status:'pending',signature:bs58.encode(tx.signatures[0]),signedTransaction:Buffer.from(tx.serialize()).toString('base64')};
     const saved=await store.update(state=>{
@@ -131,6 +138,7 @@ export async function executeDeveloperRelease({store,connection,authority,intent
   }
   if(!(await connection.isBlockhashValid(active.blockhash,'finalized')).value
     ||await connection.getBlockHeight('finalized')>active.lastValidBlockHeight)return {status:'pending',signature:active.signature};
+  await boundary('acquire');
   const balance=await trackProcessOperation('developer-release-transport-balance',readPayerBalance);
   if(!Number.isSafeInteger(active.reservedLamports)||active.reservedLamports<0
     ||active.reservedLamports>MAX_FEE+MAX_RENT||balance.value-active.reservedLamports<=RESERVE)throw Error('Developer release payer budget unavailable.');
@@ -144,6 +152,7 @@ export async function executeDeveloperRelease({store,connection,authority,intent
     current.lastTransportAt=now();return true;
   });
   if(!transport)return {status:'pending',signature:active.signature};
+  await boundary('send',generationBoundaryWirePins(generation,active.signedTransaction));
   try{await connection.sendRawTransaction(Buffer.from(active.signedTransaction,'base64'),{skipPreflight:false,preflightCommitment:'confirmed',maxRetries:0});}catch{/* Reconcile receipt identity. */}
   return await reconcile(active)||{status:'pending',signature:active.signature};
 }

@@ -1,0 +1,38 @@
+{
+  "kind": "preserved-devnet-public-economic-role-evidence",
+  "sourceFile": "census-state_entities.jsonl",
+  "sourceSha256": "dc81815029018c24dbd61e72415586ebbcd6d6f8c512597a0658d194c97469ad",
+  "publicFieldsOnly": true,
+  "observedRoleTuples": [
+    {
+      "referralVault": "4RJVZeopRvJPBXYYzWxQbF7zBDkMUGbUPZ8Rsxi2pjRc",
+      "treasury": "CmhmRtKYExJC76R5nsPV9ovPYacoEQFEL7VhaKRZmLy2",
+      "tradeBps": "100",
+      "count": 139
+    }
+  ],
+  "samples": [
+    {
+      "bucket": "appTradeReferralQuotes",
+      "referralVault": "4RJVZeopRvJPBXYYzWxQbF7zBDkMUGbUPZ8Rsxi2pjRc",
+      "treasury": "CmhmRtKYExJC76R5nsPV9ovPYacoEQFEL7VhaKRZmLy2",
+      "tradeBps": 100,
+      "policyRevision": 1
+    },
+    {
+      "bucket": "appTradeReferralQuotes",
+      "referralVault": "4RJVZeopRvJPBXYYzWxQbF7zBDkMUGbUPZ8Rsxi2pjRc",
+      "treasury": "CmhmRtKYExJC76R5nsPV9ovPYacoEQFEL7VhaKRZmLy2",
+      "tradeBps": 100,
+      "policyRevision": 1
+    },
+    {
+      "bucket": "appTradeReferralQuotes",
+      "referralVault": "4RJVZeopRvJPBXYYzWxQbF7zBDkMUGbUPZ8Rsxi2pjRc",
+      "treasury": "CmhmRtKYExJC76R5nsPV9ovPYacoEQFEL7VhaKRZmLy2",
+      "tradeBps": 100,
+      "policyRevision": 1
+    }
+  ],
+  "status": "Historical role continuity evidence; not financial acceptance or current launch authorization."
+}

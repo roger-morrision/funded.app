@@ -29,6 +29,7 @@ function fixture(t) {
   const state = { APP_CLUSTER:'devnet', wallet:null, walletVersion:0, walletConnectRequest:0,
     observedWalletProviders:new WeakSet(), disconnectingWalletProviders:new WeakSet(),
     walletAddress, connectWalletProvider, selectRememberedWalletProvider,
+    getWalletSignInReferralContext:() => ({ referralCode:null, referralSource:null }),
     chooseWallet:async () => ({ provider }), getProvider:() => provider,
     setLaunchStatus:noOp, showToast:message => notices.push(message),
     restoreCoinChatSession:noOp, refreshReferralClaims:noOp,

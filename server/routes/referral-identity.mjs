@@ -16,6 +16,10 @@ export function createReferralIdentityRoutes({
 
   const json = (...args) => { respond(...args); return true; };
   return async function handleReferralIdentityRoutes(req, res, url, requestId) {
+    if (req.method === 'POST' && referralAuth.requiresWalletReferralIdentity?.()
+      && /^\/api\/referrals\/(session|registration|attribution)\/(prepare|verify)$/.test(url.pathname)) {
+      return json(res, 503, {error:'Use the relation-bound wallet sign-in to establish first touch.',financialAdmission:false});
+    }
     if (req.method === 'POST' && ['/api/referrals/session/combined/prepare', '/api/referrals/session/combined/verify'].includes(url.pathname)) {
       res.setHeader('cache-control', 'no-store');
       if (!allowedAuthOrigin(req, process.env.CORS_ORIGIN)) return json(res, 403, { error:'Start wallet sign-in from the app origin.' });
@@ -25,19 +29,23 @@ export function createReferralIdentityRoutes({
       const input = await body(req);
       if (url.pathname.endsWith('/prepare')) {
         if (!['siws', 'phantom-connect'].includes(input?.kind)) return json(res, 400, { error:'Unsupported combined sign-in kind.' });
-        try { return json(res, 200, await referralAuth.prepareCombined(input.kind, origin, solanaCluster)); }
+        try { return json(res, 200, await referralAuth.prepareCombined(input.kind, origin, solanaCluster,
+          {referralCode:input.referralCode ?? null,referralSource:input.referralSource ?? null})); }
         catch {
           console.error(JSON.stringify({ event:'combined_session_preparation_failure', requestId }));
           return json(res, 503, { error:'Wallet sign-in is temporarily unavailable.' });
         }
       }
-      const verified = await referralAuth.verifyCombined(input, origin, solanaCluster);
+      let verified;
+      try { verified = await referralAuth.verifyCombined(input, origin, solanaCluster); }
+      catch { return json(res, 503, {error:'Private wallet sign-in is temporarily unavailable.',financialAdmission:false}); }
       if (!verified) return json(res, 401, { error:'Wallet sign-in approval is invalid or expired.' });
       const secure = new URL(cookieUrl).protocol === 'https:';
       const admin = adminJwt?.issue(verified.wallet);
       res.setHeader('set-cookie', [authCookie('funded_referral_session', verified.token, REFERRAL_SESSION_SECONDS, cookieUrl),
         ...(adminJwt ? [admin ? adminJwt.cookie(admin.token, Math.min(REFERRAL_SESSION_SECONDS, Math.floor((admin.expiresAt - Date.now()) / 1000)), secure) : adminJwt.cookie('', 0, secure)] : [])]);
-      return json(res, 200, { authenticated:true, wallet:verified.wallet, expiresAt:verified.expiresAt, admin:Boolean(admin) });
+      return json(res, 200, { authenticated:true, wallet:verified.wallet, expiresAt:verified.expiresAt, admin:Boolean(admin),
+        ...(verified.walletReferral ? {walletReferral:verified.walletReferral} : {}) });
     }
     // Admin status comes only from the server-verified admin JWT cookie.
     if (req.method === 'GET' && url.pathname === '/api/auth/admin') {
@@ -62,8 +70,12 @@ export function createReferralIdentityRoutes({
       res.setHeader('cache-control', 'no-store');
       const expiresAt = Number.isFinite(session?.expiresAt) ? session.expiresAt
         : Number.isFinite(session?.createdAt) ? session.createdAt + REFERRAL_SESSION_SECONDS * 1000 : undefined;
+      let walletReferral;
+      try { walletReferral = await referralAuth.walletReferralSessionState?.(session); }
+      catch { return json(res, 503, {error:'Wallet referral display is temporarily unavailable.',financialAdmission:false}); }
       // Status probes are also used while signed out; that is a normal state.
-      return session?.wallet ? json(res, 200, { authenticated:true, wallet:session.wallet, ...(expiresAt ? { expiresAt } : {}) }) : json(res, 200, { authenticated:false });
+      return session?.wallet ? json(res, 200, { authenticated:true, wallet:session.wallet, ...(expiresAt ? { expiresAt } : {}),
+        ...(walletReferral ? {walletReferral} : {}) }) : json(res, 200, { authenticated:false });
     }
     if (req.method === 'POST' && url.pathname === '/api/referrals/session/prepare') {
       if (!allowedAuthOrigin(req, process.env.CORS_ORIGIN)) return json(res, 403, { error:'Start referral access from the app origin.' });

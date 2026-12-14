@@ -1,6 +1,8 @@
 import {PublicKey} from '@solana/web3.js';
 import {isDeepStrictEqual} from 'node:util';
 import {bonusQuoteAsset} from './daily-bonus-usd-score.mjs';
+import {requireGenerationBoundaryAdmission} from './devnet-generation-financial-boundary.mjs';
+import {inspectGenerationDailyFee} from './devnet-generation-daily-boundary.mjs';
 
 export const THREE_LEVEL_REFERRAL_SCORING='three-level-full-fees-v1';
 export function assertReferralScoring(rule){
@@ -28,7 +30,8 @@ export function bonusReferralFields(upline,origin,rule){
 // App fee receipts contribute ranking evidence only. Independently re-read the
 // exact frozen quote's transfers; an API paid/finalized flag is not a proof.
 export async function readBonusReferralTrades({state,connection,cluster,window,
-  referralScoring,score,signal,verifyReceipt,assertCoverage}){
+  referralScoring,score,signal,verifyReceipt,assertCoverage,generation}){
+  generation=requireGenerationBoundaryAdmission(generation);
   assertReferralScoring(referralScoring);
   if(!referralScoring)return {};
   const coverage=assertCoverage||(await import('./app-trade-referral-backfill.mjs')).assertAppTradeReferralCoverage;
@@ -59,6 +62,7 @@ export async function readBonusReferralTrades({state,connection,cluster,window,
     if(!proof||proof.finalized!==true||proof.signature!==receipt.signature||!Number.isSafeInteger(proof.blockTime))
       throw new Error('Daily bonus app trading-fee receipt proof is unavailable.');
     if(proof.blockTime<window.start||proof.blockTime>=window.end)continue;
+    const event=await inspectGenerationDailyFee({generation,quoteId:quote.id,signature:receipt.signature,quote,receipt:proof});
     let asset;
     try{asset=bonusQuoteAsset(proof.quoteMint,cluster);}
     catch(error){throw new Error(`Daily bonus referral ranking is blocked: ${error.message}`,{cause:error});}
@@ -66,7 +70,7 @@ export async function readBonusReferralTrades({state,connection,cluster,window,
     if(!/^[1-9]\d*$/.test(String(proof.feeRaw)))throw new Error('App fee receipt must prove exact full collected fees.');
     const value={signature:receipt.signature,quoteId:quote.id,quote:structuredClone(quote),mint:quote.mint,trader:quote.trader,
       blockTime:proof.blockTime,finalized:true,referralUpline:bonusReferralUpline(proof.upline,quote.trader),
-      feeRaw:String(proof.feeRaw)};
+      feeRaw:String(proof.feeRaw),...(event?{generationSource:event.descriptor}:{})};
     if(score)Object.assign(value,await score({quoteMint:proof.quoteMint,cluster,amountRaw:proof.feeRaw,at:proof.blockTime,signal}));
     else{
       if(asset.asset!=='SOL')throw new Error('App token fee referral scores require common USD price evidence; SOL lamports cannot mix assets.');

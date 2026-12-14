@@ -16,13 +16,13 @@ function database({entities=[],legacy={}}={}){
   if(sql==='SELECT id FROM state_meta WHERE id = 1')return{rows:initialized?[{id:1}]:[],rowCount:initialized?1:0};
   if(sql==='SELECT payload FROM app_state WHERE id = 1')return{rows:[{payload:clone(legacy)}],rowCount:1};
   if(sql==='SELECT version, last_indexed_at FROM state_meta WHERE id = 1')return{rows:[{version:4,last_indexed_at:null}],rowCount:1};
-  if(sql==='SELECT bucket, entity_key, payload FROM state_entities')return{rows:clone([...rows.values()]),rowCount:rows.size};
+  if(sql==='SELECT bucket, entity_key, payload FROM public.state_entities')return{rows:clone([...rows.values()]),rowCount:rows.size};
   if(sql.startsWith('SELECT version FROM read_model_versions'))return{rows:[{version:3}],rowCount:1};
-  if(sql.startsWith('INSERT INTO state_entities')){
+  if(sql.startsWith('INSERT INTO state_entities')||sql.startsWith('INSERT INTO public.state_entities')){
    assert(active&&!readOnly&&locked,'Entity writes retain the existing transaction and advisory lock.');
    rows.set(`${params[0]}:${params[1]}`,{bucket:params[0],entity_key:params[1],payload:JSON.parse(params[2])});
   }
-  if(sql.startsWith('DELETE FROM state_entities')){assert(active&&!readOnly&&locked);rows.delete(`${params[0]}:${params[1]}`);}
+  if(sql.startsWith('DELETE FROM public.state_entities')){assert(active&&!readOnly&&locked);rows.delete(`${params[0]}:${params[1]}`);}
   if(sql.startsWith('INSERT INTO state_meta')){assert(active&&!readOnly&&locked);initialized=true;}
   return{rows:[],rowCount:0};
  }};

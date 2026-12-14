@@ -96,7 +96,7 @@ test('deferred community proof applies only to newly acquired durable leaf signa
 test('deferred community acknowledgements keep reservations until full proof and reconcile after expiry without another send',async()=>{
  const f=fixture(),args=f.args(undefined,{deferFreshProof:true});await executeCommunityJournal(args);const wire=f.row().signedTransaction;
  f.clock=400000;f.goodProof=true;const final=await executeCommunityJournal(args);
- assert.equal(final.status,'finalized');assert.equal(f.sends.length,1);assert.equal(f.signs,1);assert.equal(f.row().signedTransaction,undefined);assert.equal(f.row().debitReservation,undefined);assert(wire);
+ assert.equal(final.status,'finalized');assert.equal(f.sends.length,1);assert.equal(f.signs,1);assert.equal(f.row().signedTransaction,wire);assert.equal(f.row().debitReservation,undefined);assert(wire);
  const bad=fixture(),badArgs=bad.args(undefined,{deferFreshProof:true});await executeCommunityJournal(badArgs);
  badArgs.prove=async row=>({signature:row.signature,finalized:true,balanceDeltaVerified:false,slot:200});
  await assert.rejects(executeCommunityJournal(badArgs),/finalized balance-change proof/);assert(bad.row().debitReservation);assert.equal(bad.row().proof,undefined);
@@ -113,10 +113,10 @@ test('deferred community sends retain both reserve checks deadline checks and wr
  assert.equal(wrong.signs,0);assert.deepEqual(wrong.state.communityExecutions,{});
 });
 
-test('a community preparation that loses its lease cannot defer or overwrite a replacement owners signature',async()=>{
+test('a community preparation lease expiring during signing cannot create a replacement owner or lose its late original',async()=>{
  const f=fixture(),entered=gate(),held=gate(),normal=f.sign;
  f.sign=async bytes=>{const signature=await normal(bytes);if(f.signs===1){entered.resolve();await held.promise;}return signature;};
  const args=f.args(undefined,{deferFreshProof:true}),old=executeCommunityJournal(args);await entered.promise;f.clock+=60001;
- await executeCommunityJournal(args);const replacement=structuredClone(f.row());held.resolve();await old;
- assert.deepEqual(f.row(),replacement);assert.equal(f.sends.length,1);assert.equal(f.proofCalls,0);assert(replacement.signedTransaction);assert(replacement.debitReservation);
+ const token=f.row().token;assert.equal((await executeCommunityJournal(args)).status,'reconciliation-pending');const reserved=structuredClone(f.row());assert.equal(f.signs,1);assert.equal(f.sends.length,0);held.resolve();await old;
+ assert.equal(f.row().token,token);assert.deepEqual(f.row().debitReservation,reserved.debitReservation);assert.equal(f.signs,1);assert.equal(f.sends.length,1);assert.equal(f.proofCalls,0);assert(f.row().signedTransaction);assert(f.row().debitReservation);
 });

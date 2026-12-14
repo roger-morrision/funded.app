@@ -11,6 +11,10 @@ export function v3ReferralUpline({ creatorWallet, attributions = {}, qualifiedAt
     const capturedAt = Date.parse(row?.capturedAt || '');
     if (row?.wallet !== child || row?.lock !== 'first-touch'
       || !Number.isFinite(capturedAt) || capturedAt > cutoff) break;
+    if(row.lockedNone===true){
+      if(row.inviterWallet!==null||Object.hasOwn(row,'inviterCode')&&row.inviterCode!==null)throw new Error('Locked-none referral relation is invalid.');
+      break;
+    }
     const parent = new PublicKey(row.inviterWallet).toBase58();
     if (seen.has(parent)) throw new Error('Referral graph contains a self-link or cycle.');
     seen.add(parent);

@@ -8,6 +8,7 @@ import { bonusQuoteAsset } from './daily-bonus-usd-score.mjs';
 import { bonusWindow as dailyBonusWindow } from './daily-bonus-schedule.mjs';
 import {assertReferralScoring,bonusReferralUpline} from './daily-bonus-referrals.mjs';
 import {dailyBonusPolicy} from './daily-bonus-policy.mjs';
+import {assertGenerationDailyEvidence} from './devnet-generation-daily-boundary.mjs';
 export { bonusWindow as dailyBonusWindow, latestBonusDay } from './daily-bonus-schedule.mjs';
 
 export const bonusHash = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
@@ -56,7 +57,8 @@ export function allocateDailyBonusSource(row, rankings) {
     retainedLamports:String(budget - paid), allocations:[...allocations].sort((a, b) => compareText(a[0], b[0]))
       .map(([recipient, value]) => ({ recipient, amount:String(value) })) };
 }
-export function buildDailyBonusSnapshot({ day, cluster='devnet', programId, collections, trades, coverage, now, excludedCollectionSignatures = [], eligibilityBasis='collection-time-v1', traderEligibility=DAILY_BONUS_POLICY.traderEligibility, scoringBasis='lamports-v1',referralScoring,referralTrades=[],referralTradeCoverage=[] }) {
+export function buildDailyBonusSnapshot({ day, cluster='devnet', programId, collections, trades, coverage, now, excludedCollectionSignatures = [], eligibilityBasis='collection-time-v1', traderEligibility=DAILY_BONUS_POLICY.traderEligibility, scoringBasis='lamports-v1',referralScoring,referralTrades=[],referralTradeCoverage=[],generation,generationEvidence }) {
+  assertGenerationDailyEvidence({generation,generationEvidence,collections,trades,coverage,referralTrades,referralTradeCoverage});
   assertReferralScoring(referralScoring);
   if(!referralScoring&&referralTrades.length)throw new Error('App fee referral evidence requires its versioned scoring rule.');
   if(!['collection-time-v1','settlement-time-v1'].includes(eligibilityBasis))throw new Error('Unknown bonus eligibility basis.');

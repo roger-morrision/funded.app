@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "checkedAtUtc": "2026-12-14T03:04:15Z",
+  "scope": "Synthetic LiteSVM accounts and signatures executing the exact captured configured Devnet ELF. This is bytecode behavior evidence, not live finality, historical reconciliation, durable application journaling, or an authenticated public owner journey.",
+  "sourceBaseRevision": "f5dac76fc200c3eb61eeefd25fb047069378bbbf",
+  "sourceChanges": "Test-only Devnet module and conditional registration; no program/application source or executable modification.",
+  "program": {
+    "cluster": "devnet",
+    "programId": "9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf",
+    "elfBytes": 1265936,
+    "elfSha256": "bf86cb2ba9e3a8c6f67c40f2446d50dec47b112114990e326754d984de5a14bc",
+    "programDataSha256": "1210b68e76dc6c4fdf27918ac34439613a72a66ab2c6d14ed11c6351fcd9eddf",
+    "upgradeSlot": 528615424,
+    "captureContextSlot": 532838637,
+    "captureEvidence": "docs/evidence/devnet-configured-executable-capture-2026-12-14.json",
+    "localArtifact": "tmp/devnet-approved-program-20261214/funded_fee_router.so",
+    "selection": "FUNDED_ROUTER_TEST_SO=/approved.so; each fixture requires the exact ELF size/SHA256 and explicit configured Devnet program ID before VM loading. No SBF binary was rebuilt or substituted. Existing fixture supplies a synthetic upgrade owner/ProgramData metadata to initialize synthetic custody; the captured live ProgramData context is referenced, not reproduced by the VM."
+  },
+  "tooling": {
+    "rustc": "1.97.1 (8bab26f4f 2026-07-14)",
+    "cargo": "1.97.1 (c980f4866 2026-06-30)",
+    "cc": "Debian 12.2.0-14+deb12u1",
+    "litesvm": "0.18.3",
+    "anchor": "1.2.0",
+    "testImage": "sha256:bbb79bc6aa80dfccadd95d6310eee13c535c037b1ba4ab4d452325f5b7b6df49",
+    "testImageProvenance": "Isolated derived tooling image from the already stopped funded-buyback-review-20261201 container's installed compiler layer; original container was not started or changed. Cached Rust/registry volume funded-buyback-review-tools-20261201 mounted read-only; writable target is a task-owned copy.",
+    "runtime": {"network":"none","hostPorts":false,"readOnlyRoot":true,"sourceAndApprovedElfReadOnly":true,"cpus":2,"memoryBytes":4294967296,"memorySwapBytes":4294967296,"pidsLimit":256},
+    "command": "cargo test --locked --offline -p funded-fee-router --features devnet-v3-program,configurable-rich-assets --test rich_assets paired_devnet_delivery:: -- --nocapture --test-threads=1",
+    "environment": {"FUNDED_DEVNET_PROGRAM_ID":"9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf","FUNDED_ROUTER_TEST_SO":"/approved.so","CARGO_HOME":"/work/cargo","CARGO_TARGET_DIR":"/work/target"},
+    "warnings": ["Existing ambiguous initialize glob re-export", "Existing unused ops_cap and ops_auto_withdrawn variables"],
+    "cargoLockSha256": "1983f3bc198ca59956fdc9d26e93bfd0921dbf7f2fc5c953cfb84e7943ed39d5"
+  },
+  "tests": {
+    "passed": 3,
+    "failed": 0,
+    "ignored": 0,
+    "unrelatedRichAssetsTestsFiltered": 10,
+    "names": [
+      "paired_devnet_delivery::creator_referral_and_x_funding_preserve_exact_tokens_receipts_and_payer_rent",
+      "paired_devnet_delivery::wrong_referral_wallet_or_missing_authority_signature_cannot_create_payout_outcomes",
+      "paired_devnet_delivery::transfer_fee_loss_refuses_creator_referral_and_x_funding_atomically"
+    ],
+    "assertions": [
+      "Actual authority-paid immutable automation (233 bytes) and reward vault (73 bytes) creation with exact VM rent/fee debit",
+      "Distinct synthetic authority, creator, recorded referral and X receiving wallet identities",
+      "Creator/referral owner ATA rent paid by the claiming wallet; authority pays 121-byte withdrawal receipt, 124-byte consumed referral approval and X-vault ATA",
+      "Three successful 1000-unit withdrawals for both standard SPL and extension-free Token-2022; Token-2022 ATA includes ImmutableOwner",
+      "Program-owned withdrawal/approval layouts and ID, mint, category, beneficiary, recipient and amount bindings",
+      "Exact per-transaction category ATA debit/recipient ATA credit; ledger withdrawn[0]=2000, withdrawn[2]=1000 and directed released=[1000,0,1000]",
+      "Replay preserves ledger/receipt/token outcomes; wrong referral or missing authority signature creates no token account, approval or withdrawal outcome",
+      "100bps transfer-fee loss is rejected for creator/referral/X funding with MintClaimAmountMismatchV3; token custody/ledger/receipt and authority rent changes roll back atomically. Failed transaction fees remain outside the asserted rollback inventory."
+    ]
+  },
+  "observedVmCostsLamports": {
+    "notice": "These are observed VM quotes, not new production caps or current live rent quotes.",
+    "walletNetworkFeePerWithdrawal": 10000,
+    "withdrawalReceipt121": 1264920,
+    "referralApproval124": 1280160,
+    "splAta165": 1488440,
+    "token2022ImmutableOwnerAta170": 1513840
+  },
+  "mutationSensitivity": {
+    "intentMutation": "In an isolated copy only, change canonical disbursement amount AMOUNT to AMOUNT+1 while leaving expected amount=1000. The success test fails at token conservation: actual source6999 vs expected7000 (0 passed,1 failed).",
+    "bytecodeMutation": "Alter the first byte of a task-owned copy of the ELF. The fixture rejects SHA256 e4881ea25d75c32e4e3513690d6685e3387eff903c813470810ffca714d2426a before VM loading (0 passed,1 failed). Approved ELF remains unchanged.",
+    "cacheCorrection": "Switching from the mutation copy back to a read-only source with older timestamps initially reused the mutated Cargo test binary (1 passed,2 failed). This non-final run is retained. cargo clean -p funded-fee-router removed only package artifacts in the task-owned target; the final original-source rebuild compiled funded-fee-router and passed all3 tests. Do not treat the stale-cache run as a program defect or a green result."
+  },
+  "artifacts": {
+    "testSource": {"path":"contracts/funded-fee-router/programs/funded-fee-router/tests/rich_assets/paired_devnet_delivery.rs","sha256":"83645709ec8c92c44434247c443c23749beec3af3ecee100808432050dd03fc5"},
+    "moduleRegistration": {"path":"contracts/funded-fee-router/programs/funded-fee-router/tests/rich_assets.rs","sha256":"64cc77d781e54050e852389ca41af9d500d83b8cb3f94dad83b5338c29211759"},
+    "finalGreenLog": {"path":"tmp/devnet-paired-vm-20261214/green.log","sha256":"58d37b84dc9af3bf80c1cfdc52767cff63119bc7b8e51be06dd2f0d87b43b92b"},
+    "intentMutationLog": {"path":"tmp/devnet-paired-vm-20261214/intent-mutation.log","sha256":"ad6a59f1f18d9767b27c91013ef4637b2a1a719483a82cbcef0e5165b6c6d179"},
+    "identityMutationLog": {"path":"tmp/devnet-paired-vm-20261214/identity-mutation.log","sha256":"665b29d359636615757d20c03ad5fb03610089edff389f5d35507f85ca7a1fe5"},
+    "staleCacheLog": {"path":"tmp/devnet-paired-vm-20261214/stale-mutation-cache.log","sha256":"58de5c8984891c4ff8f96c98197d66ebeedccf404d448e64c00d9079fcc2e149"}
+  },
+  "limits": {
+    "syntheticAllocationsSeeded": true,
+    "liveRpcCalls": 0,
+    "liveSignerInvocations": 0,
+    "liveTransactionsSubmitted": 0,
+    "programChanges": 0,
+    "applicationRouteActivation": false,
+    "nativeFinalityVerified": false,
+    "publicAuthenticatedOwnerJourneyAccepted": false,
+    "financialAdmission": false,
+    "notCovered": ["Actual fee collection creating the seeded allocation", "Application PG signing/transport journal", "Dedicated paired-X reserve/cycle/downstream payment integration", "Native public owner journey or historical legacy outcomes", "Full unrelated Rust suite", "Token extension support beyond the tested cases"]
+  }
+}

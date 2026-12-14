@@ -23,6 +23,9 @@ mod paired_delivery;
 #[cfg(feature = "mainnet-v3-program")]
 #[path = "rich_assets/paired_rounding.rs"]
 mod paired_rounding;
+#[cfg(feature = "devnet-v3-program")]
+#[path = "rich_assets/paired_devnet_delivery.rs"]
+mod paired_devnet_delivery;
 
 fn send(svm: &mut LiteSVM, payer: &Keypair, signers: &[&Keypair], ix: Instruction) -> Result<(),String> {
     let message=Message::new_with_blockhash(&[ix],Some(&payer.pubkey()),&svm.latest_blockhash());

@@ -1,4 +1,5 @@
 import { PublicKey } from '@solana/web3.js';
+import {admitGenerationHttpSources}from'../devnet-generation-http.mjs';
 import { createWalletClaimJobs } from '../v3-wallet-claim-jobs.mjs';
 
 const batchPath = /^\/api\/tokens\/([^/]+)\/v3-x-claim-batch\/(execute|status)$/;
@@ -8,7 +9,7 @@ const approvalId = input => typeof input.walletApprovalId === 'string' && approv
   ? input.walletApprovalId : null;
 export const matchXBatchClaimPath = path => path.match(batchPath);
 
-export function createXBatchClaimJobs({ respond, waitMs, deadlineMs, solanaCluster, originAllowed, env,
+export function createXBatchClaimJobs({ respond, store, rewardStore, generation, waitMs, deadlineMs, solanaCluster, originAllowed, env,
   xSession, referralSession, sessionsCurrent, claimBody, receivingWalletCurrent, executeBatch }) {
   const { json, runClaimJob, observeClaimJob, awaitWalletInput, claimDeadline } = createWalletClaimJobs({
     respond, waitMs, maxCompleted: 64,
@@ -36,6 +37,7 @@ export function createXBatchClaimJobs({ respond, waitMs, deadlineMs, solanaClust
       || Object.hasOwn(input, 'walletApprovalId') && !approvalId(input)))
       return json(res, 400, { error:'Provide the receiving wallet and optional exact approval ID.' });
     if (!await receivingWalletCurrent(req, res, wallet)) return true;
+    if(!observe&&!await admitGenerationHttpSources({generation,store,rewardStore,mints:[mint],req,url,input,context:{wallet,userId},respond,res}))return true;
     const key = JSON.stringify([mint, userId, wallet, String(env.FUNDED_V3_FEE_ROUTER_PROGRAM_ID || ''),
       String(env.FUNDED_V3_PROGRAM_DATA_SHA256 || ''), approvalId(input)]);
     const authorizeDelivery = async () => {

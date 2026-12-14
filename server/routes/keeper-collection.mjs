@@ -1,4 +1,5 @@
 import{getQaSourceAdmission,qaSourceStore}from'../devnet-qa-source-admission.mjs';
+import{admitGenerationHttpSources,filterGenerationHttpCandidates}from'../devnet-generation-http.mjs';
 import{qaSourceFencePublic,finishQaSourceOperation}from'../devnet-qa-source-fence.mjs';
 import{rememberQaSourceRequest,qaSourceBeforeSign,qaSourceBeforeSend,qaSourceBindOriginal,finalizeQaSourceSignature}from'../devnet-qa-source-http-gate.mjs';
 import { PublicKey, Connection } from '@solana/web3.js';
@@ -38,6 +39,7 @@ export function createKeeperCollectionRoutes({
   solanaRpcUrl,
   respond,
   env = process.env,
+  generation,
   qaSourceAdmission=getQaSourceAdmission({env}),
   connectionFactory = url => new Connection(url, 'finalized'),
   verifyV3LaunchRouterReadiness = verifyV3Readiness,
@@ -53,6 +55,7 @@ export function createKeeperCollectionRoutes({
       if (!requireAuthorized(req, res)) return true;
       const input = await body(req); const mint = String(input.mint || '').trim();
       if (!mint) return json(res, 400, { error: 'mint is required.' });
+      if(!await admitGenerationHttpSources({generation,store:baseStore,mints:[mint],req,url,input,respond,res}))return true;
       const launch = await store.readLaunch(mint);
       if (!launch?.onchainVerified || launch.cluster !== 'devnet'
         || launch.pumpFeeRoute?.scope !== 'per-mint-v3'
@@ -84,6 +87,8 @@ export function createKeeperCollectionRoutes({
     if (req.method === 'GET' && url.pathname === '/api/keeper/collection-candidates') {
       if (!requireAuthorized(req, res)) return true;
       const state = await store.read();
+      const selection=await filterGenerationHttpCandidates({generation,store:baseStore,rows:Object.values(state.launches||{}),respond,res});if(selection===null)return true;
+      const eligible=selection.active?new Set(selection.rows.map(row=>row.mint)):null;
       const audited=recordedV3Collections(state,solanaCluster);
       // Match POST admission exactly: malformed originals still hold the mint
       // even when they cannot qualify for the settlement/pending projections.
@@ -91,12 +96,13 @@ export function createKeeperCollectionRoutes({
         row?.scope==='per-mint-v3'&&!completedNoFeeAttempt(state,row.mint,signature,audited,solanaCluster)
         &&state.v3Settlements?.[row.signature]?.status!=='finalized').map(([,row])=>row.mint));
       const launches = Object.values(state.launches || {}).filter(row => !row.archivedAt && row.onchainVerified
+        &&(!eligible||eligible.has(row.mint))
         && row.cluster === 'devnet' && row.pumpFeeRoute?.router
         && row.pumpFeeRoute.router === row.creator
         && process.env.FUNDED_V3_COLLECTION_ENABLED === 'true'
         && row.pumpFeeRoute.scope === 'per-mint-v3');
       const pendingV3Settlements = Object.values(state.collections || {}).filter(row =>
-        row.scope === 'per-mint-v3' && row.status === 'collected'
+        row.scope === 'per-mint-v3' && row.status === 'collected'&&(!eligible||eligible.has(row.mint))
         && row.onchainVerified === true && row.attribution === 'mint-verified'
         && row.cluster === 'devnet' && Number.isSafeInteger(row.collectedLamports)
         && row.collectedLamports > 0 && /^[a-f0-9]{64}$/.test(String(row.claimId || ''))
@@ -114,7 +120,7 @@ export function createKeeperCollectionRoutes({
         pendingV3Collections:Object.values(state.collections||{}).filter(row=>row.scope==='per-mint-v3'
           &&row.cluster==='devnet'&&row.status==='verification-pending'&&row.signature&&row.mint
           &&launches.some(launch=>launch.mint===row.mint)).map(row=>({mint:row.mint,signature:row.signature})),
-        pendingV3Disbursements:env.FUNDED_V3_AUTO_DISBURSEMENT_ENABLED==='true'?batchedAutomaticV3Actions(state):[],
+        pendingV3Disbursements:env.FUNDED_V3_AUTO_DISBURSEMENT_ENABLED==='true'?batchedAutomaticV3Actions(state).filter(row=>!eligible||eligible.has(row.mint)):[],
         minimumCollectionLamports:'10000000', mints:launches.map(row => ({ mint:row.mint,
         scope:row.pumpFeeRoute.scope, collectionStatus:pausedMints.has(row.mint) ? 'collection-paused' : pendingV3Settlements.some(source=>source.mint===row.mint)
           ? env.FUNDED_V3_AUTO_SETTLEMENT_ENABLED === 'true' ? 'awaiting-automatic-settlement'
@@ -131,6 +137,7 @@ export function createKeeperCollectionRoutes({
       try { mintKey = new PublicKey(mint).toBase58(); } catch { return json(res, 400, { error:'A valid mint is required.' }); }
       if(pausedMints.has(mintKey))return json(res,409,{status:'collection-paused',mint:mintKey,
         error:'Fee collection is paused for this mint. Existing collection and settlement records remain available.'});
+      if(!await admitGenerationHttpSources({generation,store:baseStore,mints:[mintKey],req,url,input,respond,res}))return true;
       const store=qaSourceStore(baseStore,qaSourceAdmission,mintKey);
       const launch = await store.readLaunch(mintKey);
       if (launch?.pumpFeeRoute?.scope !== 'per-mint-v3')
@@ -199,6 +206,7 @@ export function createKeeperCollectionRoutes({
       if (!/^[1-9A-HJ-NP-Za-km-z]{64,88}$/.test(signature)) {
         return json(res, 400, { error:'A valid collection signature is required.' });
       }
+      if(!await admitGenerationHttpSources({generation,store:baseStore,mints:[mint],req,url,input,respond,res}))return true;
       const programId = String(env.FUNDED_V3_FEE_ROUTER_PROGRAM_ID || '').trim();
       const approvedHash = String(env.FUNDED_V3_PROGRAM_DATA_SHA256 || '').trim();
       if (!programId || !/^[a-f0-9]{64}$/i.test(approvedHash)) {
@@ -294,6 +302,7 @@ export function createKeeperCollectionRoutes({
       const state = await store.read();
       const collection = state.collections?.[collectionSignature];
       const launch = state.launches?.[collection?.mint];
+      if(collection?.mint&&!await admitGenerationHttpSources({generation,store:baseStore,mints:[collection.mint],req,url,input,respond,res}))return true;
       const prior = state.v3Settlements?.[collectionSignature];
       if (!collection || collection.signature !== collectionSignature
         || collection.scope !== 'per-mint-v3' || collection.cluster !== 'devnet'

@@ -25,6 +25,10 @@ function fixture(t) {
     renderShareInsights() {}, apiRequest:async (path, options) => {
       requests.push({ path, options });
       if (path.endsWith('/prepare')) return { available:true, data:{ challengeId:'challenge' } };
+      if (path.endsWith('/attribution/verify')) {
+        const prepared = requests.findLast(row => row.path.endsWith('/attribution/prepare')).options.body;
+        return { available:true, data:{ wallet:prepared.wallet, inviterCode:prepared.code, source:prepared.source, lock:'first-touch', status:'active' } };
+      }
       if (path.includes('dashboard?')) return { available:true, data:{ wallet:state.connectedWalletAddress, referrer:null, referrals:[] } };
       return { available:true, data:{ claims:[] } };
     } };
@@ -91,6 +95,67 @@ test('simultaneous wallet binding and sign-in share one attribution verification
   await state.syncServerReferralState({ register:false });
   await flush(); await flush();
   assert.equal(requests.filter(row => row.path.endsWith('/attribution/verify')).length,1);
+});
+
+test('sign-in context never carries another or unknown wallet bound invite', t => {
+  const { state, saved } = fixture(t);
+  window.location.search = '';
+  saved.set('attribution',JSON.stringify({ code:'FND-AAAAAAAA', wallet:'old-wallet', source:'x' }));
+  for (const wallet of [undefined, null, 'new-wallet']) assert.deepEqual(state.getWalletSignInReferralContext(wallet), { referralCode:null, referralSource:null });
+  assert.deepEqual(state.getWalletSignInReferralContext('old-wallet'), { referralCode:'FND-AAAAAAAA', referralSource:'x' });
+  window.location.search = '?ref=FND-BBBBBBBB&src=telegram';
+  assert.deepEqual(state.getWalletSignInReferralContext(null), { referralCode:'FND-BBBBBBBB', referralSource:'telegram' });
+  assert.deepEqual(state.getWalletSignInReferralContext('old-wallet'), { referralCode:'FND-AAAAAAAA', referralSource:'x' });
+});
+
+test('legacy attribution verification rejects another wallet or malformed locked choice', async t => {
+  const { state, saved } = fixture(t);
+  state.connectedWalletAddress = 'new-wallet';
+  const original = { code:'FND-AAAAAAAA', wallet:'new-wallet' };
+  const request = state.apiRequest;
+  for (const data of [{ wallet:'other-wallet', inviterCode:'FND-AAAAAAAA', lock:'first-touch' },
+    { wallet:'new-wallet', inviterCode:'bad', lock:'first-touch' }, { wallet:'new-wallet', inviterCode:'FND-BBBBBBBB' }]) {
+    saved.set('attribution',JSON.stringify(original));
+    state.apiRequest = async (path,options) => path.endsWith('/attribution/verify') ? { available:true, data } : request(path,options);
+    await assert.rejects(state.syncServerReferralState({ register:false }));
+    assert.deepEqual(JSON.parse(saved.get('attribution')),original);
+  }
+});
+
+test('legacy attribution verification reconciles a different server locked first touch', async t => {
+  const { state, saved } = fixture(t);
+  state.connectedWalletAddress = 'new-wallet';
+  saved.set('attribution',JSON.stringify({ code:'FND-AAAAAAAA', wallet:'new-wallet', source:'x' }));
+  const request = state.apiRequest;
+  const actual = { wallet:'new-wallet', inviterCode:'FND-BBBBBBBB', source:'telegram', lock:'first-touch', status:'active' };
+  state.apiRequest = async (path,options) => path.endsWith('/attribution/verify') ? { available:true, data:actual } : request(path,options);
+  await state.syncServerReferralState({ register:false });
+  const savedActual = JSON.parse(saved.get('attribution'));
+  assert.equal(savedActual.code,'FND-BBBBBBBB');
+  assert.equal(savedActual.directInviterCode,'FND-BBBBBBBB');
+  assert.equal(savedActual.source,'telegram');
+  assert.equal(savedActual.serverVerified,true);
+});
+
+test('a changed local choice is never marked verified by a stale attribution response', async t => {
+  const { state, saved } = fixture(t);
+  state.connectedWalletAddress = 'new-wallet';
+  saved.set('attribution',JSON.stringify({ code:'FND-AAAAAAAA', wallet:'new-wallet' }));
+  const request = state.apiRequest;
+  state.apiRequest = async (path,options) => {
+    if (path.endsWith('/attribution/verify')) saved.set('attribution',JSON.stringify({ code:'FND-BBBBBBBB', wallet:'new-wallet' }));
+    return request(path,options);
+  };
+  await state.syncServerReferralState({ register:false });
+  assert.deepEqual(JSON.parse(saved.get('attribution')), { code:'FND-BBBBBBBB', wallet:'new-wallet' });
+});
+
+test('private session projection hydrates the invite and actual first touch without legacy graph writes',async t=>{
+  const {state,saved,requests}=fixture(t),wallet='11111111111111111111111111111111';state.connectedWalletAddress=wallet;
+  const data={authenticated:true,wallet,walletReferral:{registration:{wallet,code:'FND-AAAAAAAA',createdAt:new Date().toISOString()},attribution:{wallet,inviterWallet:null,inviterCode:null,capturedAt:new Date().toISOString(),lock:'first-touch',status:'active',lockedNone:true}}};
+  state.apiRequest=async(path,options)=>{requests.push({path,options});if(path==='/api/referrals/session')return{available:true,data};assert.fail('Private session attempted legacy graph write: '+path);};
+  await Promise.all([state.syncServerReferralState(),state.syncServerReferralState()]);
+  assert.equal(requests.filter(row=>row.path==='/api/referrals/session').length,1);assert.equal(JSON.parse(saved.get('server.'+wallet)).code,'FND-AAAAAAAA');assert.equal(state.registeredShareCode(),'FND-AAAAAAAA');
 });
 
 test('dashboard waits for referral verification before reading the saved relationship', async t => {

@@ -9,6 +9,7 @@ import {allocationAuditHash} from './allocation-audit-hash.mjs';
 import {agencyDeliveryHash,loadFinalizedAgencyPromotion} from './agency-promotion-proof.mjs';
 import {executeAgencyJournal} from './agency-execution-journal.mjs';
 import {readAgencyMintContext} from './agency-mint-context.mjs';
+import {requireGenerationFinancialBoundary,generationBoundaryHash} from './devnet-generation-financial-boundary.mjs';
 
 const BUCKET='v3AgencyPromotions';
 const clone=value=>structuredClone(value);
@@ -25,8 +26,9 @@ function assertCurrent(context,row,{delivered=false}={}){
 // retained across restarts and budget changes; it never generates a fresh ID.
 export async function runAgencyPromotion({store,outbox,connection,mint,programId,approvedHash,authority,publisher,
   readContext=readAgencyMintContext,journal=executeAgencyJournal,loadProof=loadFinalizedAgencyPromotion,
-  publicOrigin='https://richpad.fun',now=()=>Date.now()}){
+  publicOrigin='https://richpad.fun',now=()=>Date.now(),generation}){
   const state=await store.read();enforceQaAncillaryActor({state,mint,actor:'agency-promotion'});
+  await requireGenerationFinancialBoundary({generation,store,mint,operation:'agency',intentId:`agency:${mint}:promotion`,intentHash:generationBoundaryHash({mint,programId:String(programId),approvedHash}),phase:'acquire'});
   const current=await readContext({connection,state,mint,programId,approvedHash,authority:authority.publicKey});
   const pending=Object.values(state[BUCKET]||{}).filter(row=>row.mint===mint&&row.status!=='finalized');
   if(pending.length>1)throw new Error('More than one unpaid agency promotion requires audit.');
@@ -54,7 +56,7 @@ export async function runAgencyPromotion({store,outbox,connection,mint,programId
   if(row.approvedHash!==approvedHash||row.programId!==String(programId)||row.eventHash!==allocationAuditHash(row.event))
     throw new Error('Saved agency promotion intent or approved program changed.');
   let published=await outbox.get(row.event.id);
-  if(!published){assertCurrent(current,row);published=await outbox.enqueue(row.event);}
+  if(!published){assertCurrent(current,row);await requireGenerationFinancialBoundary({generation,store,mint,operation:'agency',intentId:row.key,intentHash:row.eventHash,phase:'post',messageHash:generationBoundaryHash(row.event)});published=await outbox.enqueue(row.event);}
   if(allocationAuditHash(published?.event)!==row.eventHash)throw new Error('Agency outbox differs from its immutable funded intent.');
   if(published.status!=='posted')return{status:`x-${published.status}`,mint,eventId:row.event.id};
   const delivery=await publisher.verifyPost({id:published.result?.id,text:row.event.text});
@@ -64,7 +66,7 @@ export async function runAgencyPromotion({store,outbox,connection,mint,programId
   const proofInput={connection,programId,mint,creator:current.launch.creatorWallet,initialAuthority:current.launch.pumpFeeRoute.initialAuthority,
     authority:authority.publicKey,promotionRecipient:row.recipient,postId,sequence:row.sequence,amount:row.amount,text:row.event.text,
     split:current.launch.pumpFeeRoute.protocolSplit,verifyDelivery:input=>publisher.verifyPost(input)};
-  const outcome=await journal({store,connection,key:row.key,intent,authority,
+  const outcome=await journal({store,connection,key:row.key,intent,authority,generation,
     prepare:async()=>{
       const fresh=await readContext({connection,state:await store.read(),mint,programId,approvedHash,authority:authority.publicKey});
       assertCurrent(fresh,row,{delivered:true});
@@ -86,8 +88,9 @@ export async function runAgencyPromotion({store,outbox,connection,mint,programId
 
 // Dedicated X worker callback. Revalidate the funded immutable intent just
 // before dispatch rather than treating an old queue row as spending permission.
-export function createAgencyPublisher({store,connection,programId,approvedHash,authority,publisher,readContext=readAgencyMintContext}){
+export function createAgencyPublisher({store,connection,programId,approvedHash,authority,publisher,readContext=readAgencyMintContext,generation}){
   return async(event,options)=>{
+    event=structuredClone(event);
     const state=await store.read(),row=state[BUCKET]?.[event.id];
     if(event.kind!=='agency_promotion'||row?.status!=='queued'||row.eventHash!==allocationAuditHash(event)
       ||row.approvedHash!==approvedHash||row.programId!==String(programId))
@@ -96,6 +99,7 @@ export function createAgencyPublisher({store,connection,programId,approvedHash,a
       context=await readContext({connection,state,mint:row.mint,programId,approvedHash,authority:authority.publicKey});
       assertCurrent(context,row);
     }catch{throw Object.assign(new Error('Agency publication funding preflight is unavailable.'),{delivery:'not-sent',status:429,retryAfterMs:60000});}
+    await requireGenerationFinancialBoundary({generation,store,mint:row.mint,operation:'agency',intentId:row.key,intentHash:row.eventHash,phase:'post',messageHash:generationBoundaryHash(event)});
     return publisher.publish(event,options);
   };
 }

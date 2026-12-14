@@ -65,7 +65,7 @@ test('a paid recipient reconciles its saved attempt with exact receipt and balan
   assert.equal(row.proof.balanceDeltaVerified,true);
   assert.equal(row.proof.amount,'100');
   assert.equal(row.proof.slot,1234);
-  assert.equal(row.signedTransaction,undefined);
+  assert.equal(row.signedTransaction,'saved-bytes');
   assert.equal((await f.restart().pay(f.record,leaf)).status,'already-paid');
   assert.equal(f.connection.getTransaction.mock.callCount(),1);
   assert.equal(f.connection.sendRawTransaction.mock.callCount(),0);
@@ -100,13 +100,14 @@ test('a legacy status-only finalized row receives transaction proof on restart',
   assert.equal(f.connection.sendRawTransaction.mock.callCount(),0);
 });
 
-test('an expired unpaid leaf retires a proven unlanded attempt without sending',async t=>{
-  const f=fixture(t,{eligibility:'expired',receipt:'missing',visible:false});
-  assert.equal((await f.restart().pay(f.record,leaf)).status,'expired-unlanded');
+test('an expired unpaid leaf preserves its missing-receipt original without sending',async t=>{
+  const f=fixture(t,{eligibility:'expired',receipt:'missing',visible:false}),before=structuredClone(f.state);
+  assert.equal((await f.restart().pay(f.record,leaf)).status,'reconciliation-pending');
   const row=f.state.communityExecutions[executionKey];
-  assert.equal(row.expiredAttempts[0].signature,signature);
-  assert.equal(row.signature,undefined);
-  assert.equal((await f.restart().pay(f.record,leaf)).status,'expired');
+  assert.equal(row.signature,signature);
+  assert.equal(row.signedTransaction,'saved-bytes');
+  assert.deepEqual(f.state,before);
+  assert.equal((await f.restart().pay(f.record,leaf)).status,'reconciliation-pending');
   assert.equal(f.connection.sendRawTransaction.mock.callCount(),0);
 });
 

@@ -1,5 +1,6 @@
 import { Transaction, VersionedTransaction } from '@solana/web3.js';
 import { createHash } from 'node:crypto';
+import { refuseSelectedLegacySigner } from './custody-legacy-signer-boundary.mjs';
 
 // One signing path for local keypairs and remote signer handles.
 // - Versioned transactions: like tx.sign(signers).
@@ -7,7 +8,9 @@ import { createHash } from 'node:crypto';
 //   cleared), mode 'partial' is tx.partialSign(...signers).
 const isRemote = signer => typeof signer?.remoteSign === 'function';
 
-export async function signTransaction(transaction, signers, { mode = 'reset' } = {}) {
+export async function signTransaction(transaction, signers, options = {}) {
+  refuseSelectedLegacySigner();
+  const { mode = 'reset' } = options;
   const list = (Array.isArray(signers) ? signers : [signers]).filter(Boolean);
   if (!list.length) throw new Error('A transaction signer is required.');
   if (transaction instanceof VersionedTransaction) {
@@ -31,6 +34,7 @@ export async function signTransaction(transaction, signers, { mode = 'reset' } =
 // Drop-in replacement for web3.js sendAndConfirmTransaction that also accepts
 // remote signer handles.
 export async function sendAndConfirmSigned(connection, transaction, signers, options = {}) {
+  refuseSelectedLegacySigner();
   if (!transaction.recentBlockhash) {
     const latest = await connection.getLatestBlockhash(options.preflightCommitment || options.commitment || 'confirmed');
     transaction.recentBlockhash = latest.blockhash; transaction.lastValidBlockHeight = latest.lastValidBlockHeight;

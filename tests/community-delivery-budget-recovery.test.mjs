@@ -35,7 +35,7 @@ test('actual budgeted runtime proves successful originals before new work and co
  const f=await fixture(t),originals=f.record.manifest.leaves.slice(0,21).map(leaf=>({signature:f.row(leaf).signature,wire:f.row(leaf).signedTransaction}));
  for(let i=0;i<24&&f.record.manifest.leaves.some(leaf=>!f.row(leaf)?.mintDebitProof);i++){const before=f.recoveryCalls.length;await f.runtime.tick();assert(f.recoveryCalls.length-before<=4);assert(f.ledger.communityDeliveryStatus.examined<=8);assert(f.charge()<=50000000n);}
  assert.equal(f.record.manifest.leaves.length,28);assert.equal(f.signs,28);assert.equal(f.sends,28);assert(f.record.manifest.leaves.every(leaf=>f.row(leaf)?.status==='finalized'&&f.row(leaf).mintDebitProof));assert.equal(f.charge(),39491000n);assert(f.peak<=50000000n);assert(f.recoveryCalls.length>=21);assert.equal(f.networkCalls(),0);
- for(const[i,original]of originals.entries()){const row=f.row(f.record.manifest.leaves[i]);assert.equal(row.signature,original.signature);assert.equal(row.signedTransaction,undefined);assert(original.wire);}
+ for(const[i,original]of originals.entries()){const row=f.row(f.record.manifest.leaves[i]);assert.equal(row.signature,original.signature);assert(original.wire);assert.equal(row.signedTransaction,original.wire);}
 });
 
 test('budgeted successful-status hints never release unknown or corrupt native originals and recovery cannot quote sign or send after expiry',async t=>{

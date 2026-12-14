@@ -48,7 +48,7 @@ test('owner approval is separate, while malformed cap state and changed program 
   assert.throws(()=>enforceCommunityMintBudget({state:f.state,key:'next',intent:{...f.intent,...change},total:1n,now:1}));
  f.state.communityExecutions.__mint_budgets_v1=null;assert.throws(()=>enforceCommunityMintBudget({state:f.state,key:'next',intent:f.intent,total:1n,now:1}));
 });
-test('proven unlanded original keeps its frozen quote evidence and a new action attempt may requote safely',async()=>{
+test('expired original keeps its frozen quote and full wire without permitting another signing attempt',async()=>{
  const f=fixture(),payer=Keypair.generate(),recipient=Keypair.generate().publicKey;f.config.authority=String(payer.publicKey);f.intent.authority=f.config.authority;
  await initializeCommunityMintBudget({...f,...f.config});let valid=true,fee=5000,rent=1000000,blockhash=String(Keypair.generate().publicKey),signs=0;
  Object.assign(f.connection,{getFeeForMessage:async()=>({value:fee}),isBlockhashValid:async()=>({value:valid}),getBlockHeight:async()=>1151,
@@ -57,13 +57,15 @@ test('proven unlanded original keeps its frozen quote evidence and a new action 
   authority:{publicKey:payer.publicKey,get secretKey(){signs++;return payer.secretKey;}},expiresAt:10000,now:()=>100000,prove:async()=>null,
   prepare:async()=>({transaction:new VersionedTransaction(new TransactionMessage({payerKey:payer.publicKey,recentBlockhash:blockhash,
    instructions:[SystemProgram.transfer({fromPubkey:payer.publicKey,toPubkey:recipient,lamports:1})]}).compileToV0Message()),lastValidBlockHeight:1000,estimatedRentLamports:String(rent)})};
- await executeCommunityJournal(args);const first=structuredClone(f.state.communityExecutions[args.key]);valid=false;
+ let prepares=0,sends=0;const prepare=args.prepare,send=f.connection.sendRawTransaction;args.prepare=async()=>{prepares++;return prepare();};f.connection.sendRawTransaction=async(...input)=>{sends++;return send(...input);};
+ await executeCommunityJournal(args);const first=structuredClone(f.state.communityExecutions[args.key]),firstSends=sends;valid=false;
  assert.equal((await executeCommunityJournal(args)).status,'expired-unlanded');const retired=f.state.communityExecutions[args.key].expiredAttempts.at(-1);
  assert.equal(retired.mintDebitMaximumLamports,first.mintDebitMaximumLamports);assert.deepEqual(retired.mintDebitQuote,first.mintDebitQuote);assert.equal(retired.mintDebitMaximumHash,first.mintDebitMaximumHash);
- valid=true;fee=10000;rent=1500000;blockhash=String(Keypair.generate().publicKey);await executeCommunityJournal(args);
- const next=f.state.communityExecutions[args.key];assert.notEqual(next.signature,first.signature);assert.equal(next.mintDebitMaximumLamports,'1510000');assert.equal(signs,2);
- assert.equal(next.expiredAttempts.at(-1).mintDebitMaximumLamports,'1005000');
- assert.throws(()=>bindCommunityMintMaximum(next,boundedCommunityDebit(5000,1000000,'replacement')));
+ const terminal=structuredClone(f.state.communityExecutions[args.key]);assert.equal(terminal.retiredOriginal.signature,first.signature);assert.equal(terminal.retiredOriginal.signedTransaction,first.signedTransaction);assert.equal(terminal.retiredOriginal.blockhash,first.blockhash);assert.equal(terminal.retiredOriginal.lastValidBlockHeight,first.lastValidBlockHeight);
+ valid=true;fee=10000;rent=1500000;blockhash=String(Keypair.generate().publicKey);
+ for(let attempt=0;attempt<2;attempt++)assert.equal((await executeCommunityJournal(args)).status,'expired-unlanded');
+ const next=f.state.communityExecutions[args.key];assert.deepEqual(next,terminal);assert.equal(signs,1);assert.equal(prepares,1);assert.equal(sends,firstSends);assert.equal(next.mintDebitMaximumLamports,'1005000');
+ assert.throws(()=>bindCommunityMintMaximum(next.retiredOriginal,boundedCommunityDebit(5000,1000000,'replacement')));
 });
 test('releasing a mint debit maximum requires a crypto-bound finalized receipt with exact native balances',async()=>{
  const run=async mutate=>{

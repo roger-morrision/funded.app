@@ -5,6 +5,7 @@ import {executeCommunityJournal} from './community-execution-journal.mjs';
 import {verifyCommunityDelivery} from './community-delivery-proof.mjs';
 import {isDeepStrictEqual} from 'node:util';
 import {ensureSnapshotApproval} from './community-app-owner.mjs';
+import {requireGenerationFinancialBoundary,generationBoundaryHash} from './devnet-generation-financial-boundary.mjs';
 
 // One wave, pending requests only. Mutable financial reads are never shared.
 export function createCommunityWaveReadConnection(connection){
@@ -22,8 +23,9 @@ export function createCommunityWaveReadConnection(connection){
 }
 
 export function createCommunityAutoDelivery({connection,store,service,authority,programId,approvedHash,appOwner=null,
-  execute=executeCommunityJournal,verifyDelivery=verifyCommunityDelivery,now=Date.now}) {
+  execute=executeCommunityJournal,verifyDelivery=verifyCommunityDelivery,now=Date.now,generation}) {
   const payer=authority.publicKey;
+  const boundary=(record,action)=>requireGenerationFinancialBoundary({generation,store,mint:record.mint,operation:'community',intentId:`community:${record.mint}:${action}`,intentHash:generationBoundaryHash({mint:record.mint,programId,approvedHash,root:record.manifest.root,snapshotHash:record.manifest.snapshotHash,action}),phase:'acquire'});
   async function quote(rentSizes){
     const reads=[connection.getLatestBlockhash('finalized'),...rentSizes.map(size=>connection.getMinimumBalanceForRentExemption(size,'finalized'))];
     let latest,rents;
@@ -43,7 +45,7 @@ export function createCommunityAutoDelivery({connection,store,service,authority,
   function run(record,suffix,{prepare,prove,reconcileOnly=false,deferFreshProof=false,executionConnection=connection}){
     if(record.snapshotBasis!=='pump-migration')throw new Error('Automatic delivery requires a real migration snapshot.');
     if(record.authority!==payer.toBase58()||record.programId!==programId)throw new Error('Community delivery authority differs from the saved manifest.');
-    return execute({store,connection:executionConnection,authority,key:`community:${record.mint}:${suffix}`,
+    return execute({store,connection:executionConnection,authority,generation,key:`community:${record.mint}:${suffix}`,
       intent:{cluster:'devnet',approvedHash,programId,authority:payer.toBase58(),mint:record.mint,
         root:record.manifest.root,snapshotHash:record.manifest.snapshotHash,action:suffix},prepare,prove,reconcileOnly,deferFreshProof,
       expiresAt:Number(record.manifest.expiresAt),now});
@@ -66,10 +68,12 @@ export function createCommunityAutoDelivery({connection,store,service,authority,
     return run(record,'open',{reconcileOnly:true,prove:entry=>proveOpening(record,entry)});
   }
   async function open(record){
+    record=structuredClone(record);
     if(record.openingSignature){
       try{await reconcileOpening(record);}catch{/* The recorded opening was already verified. */}
       return {status:'opened'};
     }
+    await boundary(record,'open');
     // The deadline stops new attempts, but an earlier opening may still need proof.
     const expiresAt=Number(record.manifest?.expiresAt);
     if(Number.isSafeInteger(expiresAt)&&Math.floor(now()/1000)>=expiresAt){
@@ -86,7 +90,7 @@ export function createCommunityAutoDelivery({connection,store,service,authority,
       throw new Error('Existing community drop needs opening-receipt reconciliation.');
     }
     // A separate app-owner wallet approves the snapshot first; the authority then only opens the drop.
-    if(appOwner)await ensureSnapshotApproval({connection,store,service,appOwner,mint:record.mint,approval,record,programId,approvedHash,expiresAt,now});
+    if(appOwner)await ensureSnapshotApproval({connection,store,service,appOwner,mint:record.mint,approval,record,programId,approvedHash,expiresAt,now,generation});
     return run(record,'open',{prepare:async()=>{
       const instructions=[];
       if(!appOwner&&!await connection.getAccountInfo(approval,'finalized'))instructions.push(await service.approvalInstruction({mint:record.mint,appOwner:payer.toBase58()}));
@@ -96,6 +100,8 @@ export function createCommunityAutoDelivery({connection,store,service,authority,
     },prove:row=>proveOpening(record,row)});
   }
   async function pay(record,leaf){
+    record=structuredClone(record);leaf=structuredClone(leaf);
+    await boundary(record,leaf.recipient);
     const proof=await service.recipientProof({mint:record.mint,wallet:leaf.recipient,allowRecentProgramProof:false,forAutomaticDelivery:true});
     return payFromProof(record,leaf,proof);
   }
@@ -107,7 +113,9 @@ export function createCommunityAutoDelivery({connection,store,service,authority,
       prove:row=>verifyDelivery({connection,signature:row.signature,built,programId,recipient:leaf.recipient,index:leaf.index})});
   }
   async function payFromProof(record,leaf,proof,quoted,{deferFreshProof=false,executionConnection=connection}={}){
+    record=structuredClone(record);leaf=structuredClone(leaf);proof=structuredClone(proof);
     const reconcileOnly=proof.status==='claimed'||proof.status==='expired';
+    if(!reconcileOnly)await boundary(record,leaf.recipient);
     if(proof.status!=='claimable'){
       if(!reconcileOnly||!await recoverableAttempt(record,leaf.recipient)){
         if(proof.status==='claimed')return {status:'already-paid',payment:proof.payment};
@@ -126,6 +134,7 @@ export function createCommunityAutoDelivery({connection,store,service,authority,
     if(!Array.isArray(leaves)||leaves.length<1||leaves.length>4||new Set(leaves.map(leaf=>leaf.recipient)).size!==leaves.length)
       throw Error('A bounded community wave requires one to four unique leaves.');
     const bound=structuredClone(record),selected=structuredClone(leaves);
+    await boundary(bound,'wave');
     if(bound.snapshotBasis!=='pump-migration'||bound.authority!==String(payer)||bound.programId!==programId
       ||!Number.isSafeInteger(bound.manifest?.expiresAt))throw Error('Community wave record identity or deadline differs.');
     for(const leaf of selected)if(!isDeepStrictEqual(leaf,bound.manifest.leaves.find(row=>row.recipient===leaf.recipient)))

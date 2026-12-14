@@ -1,16 +1,20 @@
 import {createXWalletRewardTransport} from './x-wallet-reward-transport.mjs';
 import {xWalletContext} from './x-wallet-reward-proof.mjs';
 import {expiryObjectHash} from './reward-expiry-attempt.mjs';
+import {createGenerationRewardBoundary,guardedGenerationRewardSend} from './devnet-generation-reward-boundary.mjs';
 
 // Internal action boundary. Dependencies are the original chain callbacks;
 // mutable source/store observations stay inside the moved call-time bodies.
-export function createXWalletChainActions({xWalletClaim,program,authority,expectedProgramDataSha256,cluster,connection,requireReady,ensureCycle,prepareLeaf,finalizedSend,executeRewardExpiry}) {
+export function createXWalletChainActions({xWalletClaim,program,authority,expectedProgramDataSha256,cluster,connection,requireReady,ensureCycle,prepareLeaf,finalizedSend,executeRewardExpiry,generation,applicationStore,rewardStore}) {
+  const generationBoundary=createGenerationRewardBoundary({generation,applicationStore,rewardStore});
   const xContext=xWalletClaim?xWalletContext(xWalletClaim.plan,{programId:String(program),authority:String(authority.publicKey),programDataSha256:expectedProgramDataSha256}):null;
   if(xWalletClaim&&cluster!=='devnet')throw Error('X wallet-fee transport is not admitted on this network.');
   const xTransport=xWalletClaim?createXWalletRewardTransport({...xWalletClaim,context:xContext,connection,authority,
-    assertCurrent:async()=>{await requireReady(xWalletClaim.plan);await xWalletClaim.assertCurrent();}}):null;
+    generation,applicationStore,generationRewardStore:rewardStore,assertCurrent:async()=>{await requireReady(xWalletClaim.plan);await xWalletClaim.assertCurrent();}}):null;
 
   async function send(transaction,options={}) {
+    generationBoundary.begin();
+    if(generationBoundary.selected())return guardedGenerationRewardSend({boundary:generationBoundary,scope:options.generationPermit,original:options.generationOriginal});
     await requireReady();
     if(xTransport){if(options.beforeBroadcast)throw Error('X wallet originals use their separate durable schema.');return xTransport.send(transaction);}
     return finalizedSend(connection,transaction,[authority],{cluster,programId:program.toBase58(),expectedProgramDataSha256,...options});
@@ -18,12 +22,14 @@ export function createXWalletChainActions({xWalletClaim,program,authority,expect
 
   // Only the wallet-requested X route uses this path. The generic scheduler
   // retains old original recovery and cannot initiate these signatures.
-  async function executeWalletX(plan,{recoveryOnly=false}={}){
+  async function executeWalletX(plan,{recoveryOnly=false,generationPermit}={}){
+    const sourceScope=await generationBoundary.acquire(plan,'payout',{generationPermit});
     if(!xTransport||xWalletContext(plan,xContext).hash!==xContext.hash)throw Error('Exact X wallet-fee claim context is required.');
     const store=xWalletClaim.store,leaf=plan.manifest.leaves[0];
     let proofs=await xTransport.reconcileAll(),payout=proofs.find(p=>p.phase==='payout');
     if(!payout&&!recoveryOnly){
-      const cycle=await ensureCycle(plan);
+      const cycleScope=await generationBoundary.acquire(plan,'reward-cycle');
+      const cycle=await ensureCycle(plan,{generationPermit:cycleScope});
       await xTransport.commitVerifiedPhaseMetadata('cycle',state=>{const row=state.schedules?.[plan.id];if(!row||xWalletContext(row,xContext).hash!==xContext.hash)throw Error('X source changed before cycle publication.');row.cycle=cycle.address;row.receiptMode='legacy';row.cycleSignature||=cycle.signature||null;row.status='distributing';});
       const prepared=await prepareLeaf(plan,leaf);
       if(prepared.paid)throw Error('An existing X payment needs its own exact durable original; no historical substitution is allowed.');
@@ -51,10 +57,11 @@ export function createXWalletChainActions({xWalletClaim,program,authority,expect
 
   // Release the unpaid part of a reserved cycle that can never be fully paid.
   // Tokens stay in the vault; the program rejects every later payout of the cycle.
-  async function expireCycle(plan,{store,recoveryOnly=false}={}) {
+  async function expireCycle(plan,{store,recoveryOnly=false,generationPermit}={}) {
+    const sourceScope=await generationBoundary.acquire(plan,'reward-expiry',{generationPermit});
     if(plan.kind==='x')recoveryOnly=true;
     return executeRewardExpiry({store,plan,connection,programId:program,currentAuthority:authority.publicKey,
-      cluster,expectedProgramDataSha256,send,requireReady,recoveryOnly});
+      cluster,expectedProgramDataSha256,send,requireReady,recoveryOnly,generation,applicationStore,generationRewardStore:rewardStore,generationPermit:sourceScope});
   }
 
   return {xContext,xTransport,send,executeWalletX,expireCycle};
@@ -62,8 +69,10 @@ export function createXWalletChainActions({xWalletClaim,program,authority,expect
 
 // Preserve the already constructed cleanup callback, without rebinding or
 // replacing its store, verifier or transport dependencies.
-export function createXWalletCleanupGuard(rawCleanupReceipts) {
-  const cleanupReceipts=async plan=>{
+export function createXWalletCleanupGuard(rawCleanupReceipts,{generation,applicationStore,rewardStore}={}) {
+  const boundary=createGenerationRewardBoundary({generation,applicationStore,rewardStore});
+  const cleanupReceipts=async(plan,{generationPermit}={})=>{
+    await boundary.acquire(plan,'reward-cleanup',{generationPermit});
     if(plan.kind==='x')throw Object.assign(Error('X receipt cleanup is optional; no fresh app-paid cleanup is authorized. Retain any original cleanup receipt for reconciliation.'),{code:'X_WALLET_ORIGINAL_PENDING'});
     return rawCleanupReceipts(plan);
   };

@@ -1,4 +1,5 @@
 import { isDeepStrictEqual } from 'node:util';
+import {admitGenerationHttpSources} from '../devnet-generation-http.mjs';
 import bs58 from 'bs58';
 import {assertQaAncillaryActor} from '../community-qa-ancillary-budget.mjs';
 import { PublicKey, Transaction } from '@solana/web3.js';
@@ -33,7 +34,7 @@ const X_FUNDING_ROUTE = /^\/api\/tokens\/([^/]+)\/v3-x-funding-batch$/;
 // in a single disbursement (creator-wallet, or one referral level). Each member
 // keeps its own settlement checks and ledger row; the signed transaction is
 // journaled on every member row before broadcast so recovery never double pays.
-export function createV3RecipientBatchRoutes({ store, solanaCluster, solanaRpcUrl, v3AuthorityKeypair,
+export function createV3RecipientBatchRoutes({ store, generation, solanaCluster, solanaRpcUrl, v3AuthorityKeypair,
   respond, env = process.env, referralSession = async () => null,
   initializeClaimAutomation = ensureJournaledClaimAutomation,
   xWalletPrefunding = executeXWalletPrefunding,
@@ -70,6 +71,7 @@ export function createV3RecipientBatchRoutes({ store, solanaCluster, solanaRpcUr
     if (!claimSession?.wallet || !Number.isFinite(claimSession.expiresAt) || claimSession.expiresAt <= Date.now())
       return json(res, 401, { error:'Sign in with the earning wallet to claim this payout.' });
     const wallet = claimSession.wallet;
+    if(!await admitGenerationHttpSources({generation,store,mints:[mint],req,url,input:internalX?req.internalInput:await claimBody(req),context:{wallet},respond,res}))return true;
     const programId = String(env.FUNDED_V3_FEE_ROUTER_PROGRAM_ID || '').trim();
     const approvedHash = String(env.FUNDED_V3_PROGRAM_DATA_SHA256 || '').trim();
     if (!programId || !/^[a-f0-9]{64}$/i.test(approvedHash))
@@ -336,6 +338,8 @@ export function createV3RecipientBatchRoutes({ store, solanaCluster, solanaRpcUr
     // bounded, validated body before any job can answer202 and outlive it.
     const input=internalX?req.internalInput:await claimBody(req);
     if(internalX)return claimBatch(req,res,url);
+    let sourceMint;try{sourceMint=new PublicKey(decodeURIComponent(match[1])).toBase58();}catch{return claimBatch(req,res,url);}
+    if(!await admitGenerationHttpSources({generation,store,mints:[sourceMint],req,url,input,context:{wallet:session.wallet},respond,res}))return true;
     return runClaimJob({key:`${internalX?'x-funding':match[2]}:${match[1]}:${match[3]||''}:${session.wallet}:${env.FUNDED_V3_FEE_ROUTER_PROGRAM_ID}:${env.FUNDED_V3_PROGRAM_DATA_SHA256}:${internalX?JSON.stringify([input.xUserId,[...input.sources].sort()]):''}`,
       input,deadlineAt:Math.min(Date.now()+deadlineMs,session.expiresAt),res,
       start:target => claimBatch(req, target, url) });
