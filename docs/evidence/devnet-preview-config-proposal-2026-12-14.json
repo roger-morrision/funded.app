@@ -1,0 +1,27 @@
+{
+  "status": "private-proposals-validated",
+  "generationDirectory": "/opt/richpad/devnet-test-generation-20261214-ece1d09983de",
+  "revision": "f5dac76fc200c3eb61eeefd25fb047069378bbbf",
+  "appImage": "sha256:03907a2ae8530c7a969b08872f9ee0f61a3310a3bad16d1b3dff85608808e94c",
+  "gatewayImage": "sha256:14b2a11ddaecf6aefb80810c0f1f065597a86caddd1b5e71435233e788c667c1",
+  "files": {
+    "compose.preview.private.json": {
+      "sha256": "1f4a112b1621fd4334efc2fdd9421b8434b105117b9e0e75cf1fb193f2672ad4",
+      "composeValidatedSha256": "b8ea9fa3c3306f3559fe74523cc2346b36db932b40971f634da071d3930dc98d"
+    },
+    "compose.hold.rollback.private.json": {
+      "sha256": "065b99adc56712fdb0f98a4d52e4d5aadbec574f4a3f9939adca12e6726f9838",
+      "composeValidatedSha256": "22981bb701973a20361848c3667fa79df7f1127564d22597834ad11a1331267b"
+    }
+  },
+  "manifestSha256": "3c66f30c2682ff0428b84d2d62facccb2a7bdc48fbba6e3f8fb8103d7b2dabe8",
+  "allSevenMainnetBindingsUnchanged": true,
+  "dbCacheTunnelHoldBindingsUnchanged": true,
+  "serviceMutation": false,
+  "schemaMigrated": false,
+  "newGenerationActivated": false,
+  "financialAdmission": false,
+  "proposalOnly": true,
+  "reviewedScriptSha256": "de52d68f2d58660ee95a4ad54fe7efc9c0a25728e78d93c9b7ebfe0a66bb4b52",
+  "localPrivateCopyHashesVerified": true
+}

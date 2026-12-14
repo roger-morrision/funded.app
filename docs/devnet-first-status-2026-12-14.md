@@ -1,6 +1,6 @@
 # Devnet-first status — 14 December 2026
 
-**Devnet financial flows are not yet accepted, and Mainnet is not ready for deployment.** The user required Devnet completion first and subsequently authorized clearing the old testing generation. Its six legacy services have now been retired with private archives preserved. The restrictive fresh-preview source is tested; deploying its new storage/image and completing financial flows remain separate work. Unavailable flows are not counted as passed.
+**Devnet financial flows are not yet accepted, and Mainnet is not ready for deployment.** The user required Devnet completion first and subsequently authorized clearing the old testing generation. Its six legacy services were retired with private archives preserved. A fresh read-only preview is now deployed on funded.vip with financial admission false. Completing and accepting the financial flows remains separate work. Unavailable flows are not counted as passed.
 
 ## Verified source corrections
 
@@ -18,7 +18,13 @@ The initial read-only SSH/proc observations found six paused Devnet services and
 
 The user's later instruction, **“not available, you can clear it as it is all testing data”**, supplied the disposition for this old Devnet testing generation. At 02:21–02:26 UTC the exact six services were contained, restart disabled and network attachments removed while paused, then deliberately terminated using the host-qualified direct KILL path. All recorded primary/bridge/worker process identities are gone. The first attempt stopped at snapshot-output validation after the price signer; an independently reviewed exact-state continuation completed the other five. Stopped writable layers and before/after PG/FILE archives are preserved privately. All seven Mainnet runtime bindings and Devnet DB/cache/tunnel/hold bindings remained unchanged. [Owner-authorized reset evidence](evidence/devnet-owner-authorized-testing-retirement-2026-12-14.json).
 
-This is an owner-authorized testing reset with historical outcomes unconfirmed, not a clean financial drain or proof of non-payment. A separate recovery-hold listener still serves public HTTP. No fresh generation or financial admission has been activated by this retirement.
+This is an owner-authorized testing reset with historical outcomes unconfirmed, not a clean financial drain or proof of non-payment. The recovery-hold listener remains running as the verified routing rollback. Retirement itself supplied no financial admission.
+
+The fresh namespace has a separate database/role, API/admin credentials and named volume. Explicit migration produced 24 schema tables with zero entities, launches, collections or settlements; the newly published version-2 reward ledger is 146 bytes with no financial rows. An initial redundant root ownership check stopped on permissions because preparation had already assigned the empty volume to UID1000/0700. A reviewed exact-state continuation rechecked the database read-only and published the ledger as that owner without repeating DDL. [Resource bootstrap evidence](evidence/devnet-preview-resource-bootstrap-2026-12-14.json).
+
+The app and gateway now run immutable source `f5dac76fc200c3eb61eeefd25fb047069378bbbf`; the agency slot contains only an idle reservation process with no business mounts, workers or heartbeat. The other three legacy financial roles remain stopped. Actual credentials, storage, images and all six explicit private IP reservations were checked. The private app's configured host forwarding is inactive on its internal network, so private HTTP verification used its container namespace without changing that network. [Private deployment checks](evidence/devnet-private-preview-start-2026-12-14.json).
+
+The public tunnel was switched only after private verification. The deployment host's public HTTP client received403, which triggered a verified rollback; the browser could reach the hold normally. A separate exact-state switch then used actual browser acceptance: health200, readiness503, unsafe admin GET503 and auth POST503, all identifying the new preview and admission false. Post-browser inspection again confirmed all seven Mainnet bindings unchanged. The hold rollback was both configuration-validated and exercised. Home's read-only label, gold headings and page overflow were checked at390/1280px; this is no populated or connected financial-flow certificate. Browser verification also found repeated disabled WebSocket/RPC attempts; commit `d6a7ef46` corrects client startup and passes two compiled-mode regressions, but that correction is not yet deployed. [Public deployment evidence](evidence/devnet-public-preview-deployment-2026-12-14.json).
 
 ## Backup and restore evidence
 
@@ -44,7 +50,7 @@ The subsequent restrictive-preview source passed **1,943/1,943 security cases**,
 
 ## Gates still open before Mainnet readiness
 
-1. Exact fresh Devnet storage/credential generation, immutable candidate/configuration/hold rollback and all six private-IP reservation proofs, followed by healthy ordinary application deployment.
+1. Finish client preview retry correction and remaining nonfinancial checks. Fresh storage/credentials, immutable preview deployment, six reservation proofs and exercised hold routing are established; auth/admin and financial acceptance remain unavailable in the restrictive preview.
 2. Generation admission for genuinely new sources before financial workers/signers are enabled. Empty off-chain stores do not reset old on-chain vaults; the testing reset does not rearm consumed QA authorities or increase spending caps.
 3. Full paired journal/transaction-local receipt verifier and genuine paired payment/recovery acceptance. A503 safety gate is not a completed flow.
 4. Actual owner X/new-wallet/admin negative journeys; current-policy ordinary-day Daily/holder rewards; genuine community/scale/history evidence; curve/AMM accepted-send recovery; financial restore with uncertain originals, rotation, complete host recovery and endurance.

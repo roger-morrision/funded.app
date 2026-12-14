@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "completedAtUtc": "2026-12-14T02:40:18.872741+00:00",
+  "generationDirectory": "/opt/richpad/devnet-test-generation-20261214-ece1d09983de",
+  "database": "funded_devnet_test_20261214_ece1d09983de",
+  "role": "funded_devnet_test_20261214_ece1d09983de_app",
+  "volume": "funded-vip-devnet-testing-data-20261214-ece1d09983de",
+  "preparedManifestSha256": "ebac4fd2f4d23a497b87c2b4cc61033767777f9a1971c39c5867452d4e380081",
+  "databasePublicTables": 0,
+  "volumeEmpty": true,
+  "credentialsConnectionVerified": true,
+  "allSixLegacyServicesRetired": true,
+  "allSevenMainnetBindingsUnchanged": true,
+  "dbCacheTunnelHoldBindingsUnchanged": true,
+  "schemaMigrated": false,
+  "seededFinancialRows": 0,
+  "applicationStarted": false,
+  "newGenerationActivated": false,
+  "financialAdmission": false,
+  "completionSha256": "2d9e6804c3a3b7f4caaa58024bf27be07187516a344eefbc04fad1a7be87ea22",
+  "reviewedScriptSha256": "09db44fff04a6dfb77de546a21276356a927704daab1ab7b1fadb01cf688d13d",
+  "localPrivateManifestAndSecretHashesVerified": true
+}

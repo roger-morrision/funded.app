@@ -1,0 +1,55 @@
+{
+  "status": "private-devnet-preview-started",
+  "atUtc": "2026-12-14T03:39:46.568097+00:00",
+  "revision": "f5dac76fc200c3eb61eeefd25fb047069378bbbf",
+  "generationDirectory": "/opt/richpad/devnet-test-generation-20261214-ece1d09983de",
+  "services": {
+    "app": {
+      "id": "52d2e57b7e3a9a04da9ed9620164f80226ad9a68c33744bf365378666119819f",
+      "image": "sha256:03907a2ae8530c7a969b08872f9ee0f61a3310a3bad16d1b3dff85608808e94c",
+      "role": "read-only-preview"
+    },
+    "rpc-gateway": {
+      "id": "5f24b1fe3b54b8a74781e6bb25424ec8498638fd46b3a7d40610ccfaffda9dfd",
+      "image": "sha256:14b2a11ddaecf6aefb80810c0f1f065597a86caddd1b5e71435233e788c667c1",
+      "role": "read-only-preview"
+    },
+    "agency-buyback-worker": {
+      "id": "45e8fc54e2570989b757a14e9c9a49b7c7ae1f8648b730597e6a3ecb3d25694d",
+      "image": "sha256:03907a2ae8530c7a969b08872f9ee0f61a3310a3bad16d1b3dff85608808e94c",
+      "role": "reservation-only-idle"
+    }
+  },
+  "httpChecks": [
+    {
+      "path": "/api/health",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/readiness",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/admin/nonce",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/auth/challenge",
+      "method": "POST",
+      "status": 503
+    }
+  ],
+  "allSixPrivateIpReservationsVerified": true,
+  "allSevenMainnetBindingsUnchanged": true,
+  "dbCacheTunnelHoldBindingsUnchanged": true,
+  "otherThreeLegacyRolesRemainRetired": true,
+  "publicTunnelSwitched": false,
+  "financialAdmission": false,
+  "financialFunctionalityAccepted": false,
+  "initialVerificationStop": "configured host binding inactive on internal-only network; container-namespace verification used without network change",
+  "verificationScriptSha256": "14e38087cbbcd7e09ae8aa6be905fbd50a69a3742294c0503b7dbf6439fa0504",
+  "startScriptSha256": "89b6cdbbbeddd538c6ef8844b86da9b9e99efbfc28bb2764cc3d48ed36d5984c"
+}

@@ -1,0 +1,53 @@
+{
+  "status": "isolated-devnet-preview-resources-bootstrapped",
+  "atUtc": "2026-12-14T03:34:17.727822+00:00",
+  "revision": "f5dac76fc200c3eb61eeefd25fb047069378bbbf",
+  "appImage": "sha256:03907a2ae8530c7a969b08872f9ee0f61a3310a3bad16d1b3dff85608808e94c",
+  "generationDirectory": "/opt/richpad/devnet-test-generation-20261214-ece1d09983de",
+  "database": {
+    "database": "funded_devnet_test_20261214_ece1d09983de",
+    "schemaMigrated": true,
+    "counts": {
+      "entities": 0,
+      "launches": 0,
+      "collections": 0,
+      "settlements": 0,
+      "tables": 24
+    },
+    "financialRowsSeeded": 0
+  },
+  "databaseRecheck": {
+    "readonly": true,
+    "counts": {
+      "entities": 0,
+      "launches": 0,
+      "collections": 0,
+      "settlements": 0,
+      "tables": 24
+    }
+  },
+  "ledger": {
+    "ledgerVersion": 2,
+    "owner": 1000,
+    "mode": "0700",
+    "emptyBefore": true,
+    "financialRowsSeeded": 0,
+    "bytes": 146,
+    "sha256": "ac9723b50d95d74a1cc2e1a9e4c4f3c6cb97d344323d48c15f56e04b45badae1"
+  },
+  "allSevenMainnetBindingsUnchanged": true,
+  "dbCacheTunnelHoldBindingsUnchanged": true,
+  "legacyServicesRemainRetired": true,
+  "applicationStarted": false,
+  "newGenerationActivated": false,
+  "financialAdmission": false,
+  "financialRowsSeeded": 0,
+  "initialAttempt": {
+    "stoppedAt": "volume-owner-readdir",
+    "cause": "already UID1000/0700; root lacked DAC permission",
+    "schemaAppliedOnce": true
+  },
+  "continuation": "exact-schema-readonly-recheck; existing-volume-owner-only",
+  "reviewedContinuationSha256": "67edcbf43c3302294d1f14002fb84e50a8d60e5e09f53a2247537cb8c67d708b",
+  "secretHashRecheckedBeforeContinuation": true
+}
