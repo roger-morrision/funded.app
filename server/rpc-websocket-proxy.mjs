@@ -1,6 +1,7 @@
 import {WebSocket,WebSocketServer} from 'ws';
 import {readOnlyRpcSubscription} from './network-write-policy.mjs';
 import {processLifecycle} from './process-lifecycle.mjs';
+import {hasSelectedDevnetGeneration} from './custody-legacy-signer-boundary.mjs';
 
 function parseRpcFrame(bytes){
   try{return JSON.parse(bytes.toString());}catch{return undefined;}
@@ -15,7 +16,7 @@ function unconfirmedForward(){
   return Object.assign(new Error('RPC forward completion unconfirmed.'),{code:'PROCESS_DRAIN_UNCONFIRMED'});
 }
 
-export function installRpcWebsocketProxy(server,{upstreamUrl,allowedOrigin,readOnly=false,lifecycle=processLifecycle}={}){
+export function installRpcWebsocketProxy(server,{upstreamUrl,allowedOrigin,readOnly=false,lifecycle=processLifecycle,env=process.env}={}){
   if(!upstreamUrl)return;
   const target=new URL(upstreamUrl);if(!['ws:','wss:'].includes(target.protocol))throw Error('Invalid RPC WebSocket target');
   const sockets=new WebSocketServer({noServer:true,maxPayload:16384,perMessageDeflate:false});
@@ -30,6 +31,7 @@ export function installRpcWebsocketProxy(server,{upstreamUrl,allowedOrigin,readO
 
   function forward(remote,responses,bytes,request){
     if(sealed)return;
+    if((readOnly||hasSelectedDevnetGeneration(env))&&!readOnlyRpcSubscription(request))return;
     const messages=Array.isArray(request)?request:[request];
     const financial=!messages.length||messages.some(message=>!readOnlyRpcSubscription(message));
     const pending=lifecycle.runRoot({group:'operation',name:'rpc-websocket-forward'},()=>{
@@ -107,7 +109,7 @@ export function installRpcWebsocketProxy(server,{upstreamUrl,allowedOrigin,readO
       client.on('message',bytes=>{
         if(sealed)return;
         const message=parseRpcFrame(bytes);
-        if(readOnly&&!readOnlyRpcSubscription(message)){
+        if((readOnly||hasSelectedDevnetGeneration(env))&&!readOnlyRpcSubscription(message)){
           client.send(JSON.stringify({jsonrpc:'2.0',id:message?.id??null,error:{code:-32600,message:'Only read-only RPC subscriptions are enabled.'}}));
           return;
         }

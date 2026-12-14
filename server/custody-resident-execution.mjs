@@ -43,7 +43,7 @@ export async function createCustodyResidentExecution(options){
   }
   assert(result.length>0);return result;
  }
- async function fresh(values){await current();for(const {permit,request}of values)await assertDevnetGenerationSourcePermit({generation,permit,...request,store,rewardStore});check();}
+ async function fresh(values,transport){await current();for(const {permit,request}of values)await assertDevnetGenerationSourcePermit({generation,permit,...request,store,rewardStore,...(transport?{transport}:{})});check();}
  const recover=input=>run(async()=>{const locked=scope(input);await current();return reconcile(locked,await read(locked));});
  const execute=input=>run(async()=>{
   const locked=scope(input);await current();let row=await read(locked);
@@ -66,7 +66,7 @@ export async function createCustodyResidentExecution(options){
   const values=await permits(row),saved=await journal.recoverOriginal(locked),preflight=await verifyCustodyNativeTransport({store,generation,original:saved.original});
   assert(preflight,'Exact native original is not eligible for transport.');await fresh(values);
   const reservation=await journal.reserveTransport({original:saved.original,preflight});if(!reservation.permit)return reconcile(locked,reservation.row);
-  await fresh(values);const send=consumeCustodyTransportReservation(reservation.permit,{store,reservationId:row.reservationId,messageHash:row.messageHash}),wire=decodeCustodyWire(row.original.transactionBase64);
+  await fresh(values,reservation.permit);const send=consumeCustodyTransportReservation(reservation.permit,{store,reservationId:row.reservationId,messageHash:row.messageHash}),wire=decodeCustodyWire(row.original.transactionBase64);
   try{
    const signature=await connection.sendRawTransaction(wire.raw,{skipPreflight:false,maxRetries:0,preflightCommitment:'finalized'});
    assert.equal(signature,send.signature,'Transport acknowledgement differs.');await journal.recordTransportOutcome({permit:reservation.permit,outcome:'submitted',signature});

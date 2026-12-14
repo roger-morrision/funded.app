@@ -1,6 +1,7 @@
 // Synthetic engineering evidence. No live keys, RPC, native acceptance or owner
 // generation permit; every proof must still pass the actual verifier.
 import {createHash} from 'node:crypto';
+import assert from 'node:assert/strict';
 import {Keypair,PublicKey,SystemProgram} from '@solana/web3.js';
 import {TOKEN_PROGRAM_ID,TOKEN_2022_PROGRAM_ID,ExtensionType,getAccountLen} from '@solana/spl-token';
 import bs58 from 'bs58';
@@ -15,8 +16,9 @@ import {quotePairedClaimCosts} from '../../server/paired-claim-costs.mjs';
 const seed=n=>Keypair.fromSeed(new Uint8Array(32).fill(n)),disc=name=>createHash('sha256').update('account:'+name).digest().subarray(0,8);
 const info=(owner,data,lamports=1000)=>({owner:new PublicKey(owner),executable:false,data:Buffer.from(data),lamports});
 const snapshot=a=>a?{owner:String(a.owner),executable:a.executable,lamports:String(a.lamports),dataBase64:a.data.toString('base64')}:null;
-export async function pairedClaimFixture({kind='creator',token2022=false,phase='funding',level=1}={}){
+export async function pairedClaimFixture({kind='creator',token2022=false,phase='funding',level=1,identity=null}={}){
  const keys={authority:seed(1),wallet:seed(kind==='creator'?3:2),creator:seed(3),program:seed(4),mint:seed(5),quote:seed(6),ops:seed(7),block:seed(9)};
+ if(identity){const names=['authority','creator','mint','programId','programData','generationId','sourceSlot','contextSlot'],d=Object.getOwnPropertyDescriptors(identity);assert(Object.getPrototypeOf(identity)===Object.prototype&&Reflect.ownKeys(d).length===names.length&&names.every(n=>d[n]?.enumerable&&'value'in d[n]),'Exact paired fixture identity data required.');assert(kind==='creator'&&Buffer.isBuffer(identity.programData)&&identity.programData.length>=45&&Number.isSafeInteger(identity.sourceSlot)&&identity.sourceSlot>0&&Number.isSafeInteger(identity.contextSlot)&&identity.contextSlot>identity.sourceSlot);Object.assign(keys,{authority:identity.authority,creator:identity.creator,wallet:identity.creator,mint:identity.mint,program:{publicKey:new PublicKey(identity.programId)}});}
  const programId=String(keys.program.publicKey),mint=String(keys.mint.publicKey),creator=String(keys.creator.publicKey),authority=String(keys.authority.publicKey),wallet=String(keys.wallet.publicKey),quoteMint=String(keys.quote.publicKey);
  const tokenProgram=String(token2022?TOKEN_2022_PROGRAM_ID:TOKEN_PROGRAM_ID),category=kind==='referral'?level+1:0;
  const policy=deriveAgencyPolicyV3(programId,mint),policyData=Buffer.alloc(663);disc('MintAgencyPolicyV3').copy(policyData);keys.mint.publicKey.toBuffer().copy(policyData,8);keys.creator.publicKey.toBuffer().copy(policyData,40);keys.authority.publicKey.toBuffer().copy(policyData,72);
@@ -24,7 +26,7 @@ export async function pairedClaimFixture({kind='creator',token2022=false,phase='
  // Existing rules codec recognizes the stored all-zero rule defaults.
  const {encodeAgencyRules}=await import('../../agency-rules-v3.js');encodeAgencyRules().copy(policyData,623);
  const loader=new PublicKey('BPFLoaderUpgradeab1e11111111111111111111111'),programDataAddress=PublicKey.findProgramAddressSync([keys.program.publicKey.toBuffer()],loader)[0];
- const pd=Buffer.alloc(49);pd.writeUInt32LE(3);pd.writeBigUInt64LE(50n,4);pd[12]=1;seed(10).publicKey.toBuffer().copy(pd,13);pd.fill(7,45);
+ const pd=identity?Buffer.from(identity.programData):Buffer.alloc(49);if(!identity){pd.writeUInt32LE(3);pd.writeBigUInt64LE(50n,4);pd[12]=1;seed(10).publicKey.toBuffer().copy(pd,13);pd.fill(7,45);}
  const executable=Buffer.alloc(36);executable.writeUInt32LE(2);programDataAddress.toBuffer().copy(executable,4);
  const total=100000n,targets=agencyCategoryTargets(total,agencyProtocolUnits()),claimId='a'.repeat(64),claimAddress=deriveTokenClaimV3(programId,mint,quoteMint,Buffer.from(claimId,'hex'));
  const claimData=Buffer.alloc(144);disc('MintClaimRecordV3').copy(claimData);Buffer.from(claimId,'hex').copy(claimData,8);keys.mint.publicKey.toBuffer().copy(claimData,40);claimData.writeBigUInt64LE(total,72);targets.slice(0,7).forEach((v,n)=>claimData.writeBigUInt64LE(v,80+n*8));claimData.writeBigInt64LE(1n,136);
@@ -33,9 +35,9 @@ export async function pairedClaimFixture({kind='creator',token2022=false,phase='
  if(kind==='referral')recipients[level]=wallet;
  const ledger={withdrawn:Array(8).fill('0'),released:Array(3).fill('0')};
  const context={cluster:'devnet',genesisHash:SOLANA_GENESIS.devnet,programId,programDataSha256:pairedClaimDigest(pd),authority,quoteMint,tokenProgram,decimals:6,
-  policyHash:pairedClaimPolicyHash(info(programId,policyData),{programId,mint,creator,authority}),automationHash:null,recipients,slot:210,preparationSlot:200,ledger,
+  policyHash:pairedClaimPolicyHash(info(programId,policyData),{programId,mint,creator,authority}),automationHash:null,recipients,slot:identity?.contextSlot??210,preparationSlot:identity?.contextSlot??200,ledger,
   sourceMembership:[{id:claimId,signature:sourceSignature,amountUnits:String(targets[category]),allocationHash:pairedClaimDigest(claimData)}]};
- const generation={generationId:'synthetic-generation-v1'},launch={mint,creatorWallet:creator,cluster:'devnet',onchainVerified:true,xUserId:'12345',pumpFeeRoute:{scope:'per-mint-v3',programId}},share={kind,level:kind==='referral'?level:undefined,claimable:'100'};
+ const generation={generationId:identity?.generationId??'synthetic-generation-v1'},launch={mint,creatorWallet:creator,cluster:'devnet',onchainVerified:true,xUserId:'12345',pumpFeeRoute:{scope:'per-mint-v3',programId}},share={kind,level:kind==='referral'?level:undefined,claimable:'100'};
  const built=buildPairedClaimIntent({generation,context,launch,share,wallet,xUserId:kind==='x'?'12345':null}),intent=built.intent;
  const global=deriveFeeRouter(programId),header=Buffer.alloc(74);Buffer.from('FUNDFEE1').copy(header);header[8]=1;Buffer.from(FEE_ROUTER_POLICY_HASH_HEX,'hex').copy(header,9);keys.authority.publicKey.toBuffer().copy(header,41);header[73]=global.bump;
  const automationData=Buffer.alloc(233);disc('MintAutomationV3').copy(automationData);[mint,creator,intent.policyAddress,...recipients].forEach((k,n)=>new PublicKey(k).toBuffer().copy(automationData,8+n*32));automationData[232]=PublicKey.findProgramAddressSync([Buffer.from('mint-automation-v3'),keys.mint.publicKey.toBuffer()],keys.program.publicKey)[1];
@@ -49,7 +51,7 @@ export async function pairedClaimFixture({kind='creator',token2022=false,phase='
   [intent.addresses.ledger,info(programId,ledgerData)],[intent.addresses.sourceToken,info(tokenProgram,token(intent.addresses.sourceOwner,targets[category]))],
   [intent.addresses.recipientToken,null],[intent.addresses.withdrawal,null],[intent.addresses.approval,null]]);
  const ataSize=token2022?getAccountLen([ExtensionType.ImmutableOwner]):165,rentExempt=[73,121,124,165,170,233].map(space=>({space,lamports:String(1000+space)}));
- const before={version:1,slot:220,blockhash:String(keys.block.publicKey),lastValidBlockHeight:500,accounts:Object.fromEntries([...initial].map(([a,v])=>[a,snapshot(v)])),rentExempt,networkFeeLamports:phase==='funding'?'10000':'5000',priority:{units:0,microLamports:'0'}};
+ const before={version:1,slot:identity?identity.contextSlot+10:220,blockhash:String(keys.block.publicKey),lastValidBlockHeight:500,accounts:Object.fromEntries([...initial].map(([a,v])=>[a,snapshot(v)])),rentExempt,networkFeeLamports:phase==='funding'?'10000':'5000',priority:{units:0,microLamports:'0'}};
  const transaction=buildPairedClaimTransaction({intent,phase,before});transaction.partialSign(keys.authority);if(phase==='funding')transaction.partialSign(keys.wallet);
  const original={transactionBase64:transaction.serialize().toString('base64')},parsed=requirePairedClaimOriginal({intent,phase,before,original});Object.assign(original,{messageHash:parsed.messageHash,wireHash:parsed.wireHash,signature:parsed.signature});
  const accounts=new Map([...initial].map(([a,v])=>[a,v?{...v,data:Buffer.from(v.data)}:null]));
@@ -65,19 +67,19 @@ export async function pairedClaimFixture({kind='creator',token2022=false,phase='
  for(const r of quote.rentItems){const n=allKeys.indexOf(r.address);preBalances[n]=0;postBalances[n]=Number(r.lamports);postBalances[allKeys.indexOf(r.payer)]-=Number(r.lamports);accounts.get(r.address).lamports=Number(r.lamports);}
  postBalances[allKeys.indexOf(quote.feePayer)]-=Number(before.networkFeeLamports);
  const balance=(address,owner,amount)=>({accountIndex:allKeys.indexOf(address),mint:quoteMint,owner,programId:tokenProgram,uiTokenAmount:{amount:String(amount),decimals:6}});
- const native={slot:300,blockTime:2,transaction:{message,signatures:transaction.signatures.map(s=>bs58.encode(s.signature))},meta:{err:null,fee:Number(before.networkFeeLamports),preBalances,postBalances,
+ const native={slot:identity?identity.contextSlot+100:300,blockTime:2,transaction:{message,signatures:transaction.signatures.map(s=>bs58.encode(s.signature))},meta:{err:null,fee:Number(before.networkFeeLamports),preBalances,postBalances,
   preTokenBalances:phase==='funding'?[balance(intent.addresses.sourceToken,intent.addresses.sourceOwner,targets[category])]:[],
   postTokenBalances:phase==='funding'?[balance(intent.addresses.sourceToken,intent.addresses.sourceOwner,targets[category]-100n),balance(intent.addresses.recipientToken,intent.addresses.recipientOwner,100n)]:[],loadedAddresses:{writable:[],readonly:[]}}};
  const sourceTokenAccounts=(await import('../../mint-router-v3-token.js')).deriveTokenAccountsV3(programId,mint,quoteMint,tokenProgram);
  const sourceBalance=(address,owner,amount)=>({accountIndex:sourceKeys.indexOf(String(address)),mint:quoteMint,owner:String(owner),programId:tokenProgram,uiTokenAmount:{amount:String(amount),decimals:6}});
  const allocated=targets.reduce((n,v)=>n+v,0n);
- const sourceNative={slot:150,blockTime:1,transaction:{message:sourceMessage,signatures:sourceTx.signatures.map(s=>bs58.encode(s.signature))},meta:{err:null,fee:5000,preBalances:sourcePre,postBalances:sourcePost,
+ const sourceNative={slot:identity?.sourceSlot??150,blockTime:1,transaction:{message:sourceMessage,signatures:sourceTx.signatures.map(s=>bs58.encode(s.signature))},meta:{err:null,fee:5000,preBalances:sourcePre,postBalances:sourcePost,
   preTokenBalances:[sourceBalance(sourceTokenAccounts.routerToken,sourceTokenAccounts.router,allocated),...targets.map((v,n)=>sourceBalance(sourceTokenAccounts.vaultTokens[n],sourceTokenAccounts.vaults[n],0))],
   postTokenBalances:[sourceBalance(sourceTokenAccounts.routerToken,sourceTokenAccounts.router,0),...targets.map((v,n)=>sourceBalance(sourceTokenAccounts.vaultTokens[n],sourceTokenAccounts.vaults[n],v))]}};
- let wrongGenesis=false,readSlot=400;
+ let wrongGenesis=false,readSlot=identity?identity.contextSlot+200:400;
  const connection={getGenesisHash:async()=>wrongGenesis?'wrong':SOLANA_GENESIS.devnet,
   getTransaction:async signature=>signature===original.signature?native:signature===sourceSignature?sourceNative:null,
-  getSignatureStatuses:async signatures=>({context:{slot:400},value:signatures.map(s=>({slot:s===original.signature?300:150,confirmationStatus:'finalized',err:null}))}),
+  getSignatureStatuses:async signatures=>({context:{slot:identity?readSlot:400},value:signatures.map(s=>({slot:s===original.signature?native.slot:sourceNative.slot,confirmationStatus:'finalized',err:null}))}),
   getAccountInfoAndContext:async a=>({context:{slot:readSlot},value:String(a)===programId?{...info(loader,executable),executable:true}:String(a)===String(programDataAddress)?info(loader,pd):String(a)===String(claimAddress)?info(programId,claimData):accounts.get(String(a))??null}),
   getMultipleAccountsInfoAndContext:async addresses=>({context:{slot:readSlot},value:addresses.map(a=>accounts.get(String(a))??null)})};
  const pins={generationId:intent.generationId,intentHash:built.intentHash,phase,wireHash:original.wireHash,signature:original.signature};

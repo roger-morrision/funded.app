@@ -8,7 +8,7 @@ import bs58 from 'bs58';
 import nacl from 'tweetnacl';
 import {requireDevnetGenerationCustodyResident} from './devnet-generation-custody.mjs';
 import {requireDevnetGenerationAdmission,assertDevnetGenerationSourcePermit} from './devnet-generation-admission.mjs';
-import {bindCustodyResidentRole,assertCustodyResidentRoleCurrent} from './custody-resident-role.mjs';
+import {bindCustodyResidentRole,assertCustodyResidentRoleCurrent,requireCustodyResidentRole} from './custody-resident-role.mjs';
 import {verifyCustodyResidentPolicy} from './custody-resident-policy.mjs';
 import {createCustodyReservationJournal,consumeCustodySignerInvocation} from './custody-reservation-journal.mjs';
 import {custodyHash,decodeCustodyWire} from './custody-native-costs.mjs';
@@ -35,7 +35,7 @@ export async function createCustodyResidentSigner(options){
  const run=(name,work)=>{const operation=trackProcessOperation('custody-resident-service-'+name,work);active.add(operation);void operation.then(()=>active.delete(operation),()=>active.delete(operation));return operation;};
  function scope(input){exact(input,['schemaVersion','reservationId','signerPublicKey']);assert(input.schemaVersion===1&&/^[a-f0-9]{64}$/.test(input.reservationId)&&typeof input.signerPublicKey==='string'&&String(new PublicKey(input.signerPublicKey))===input.signerPublicKey);return{genesisHash:g.genesisHash,authority:g.deployment.authority,reservationId:input.reservationId};}
  async function read(input){check();const locked=scope(input),row=await journal.readOriginal(locked);check();assert(row?.quote.activeGeneration&&row.request.generationId===g.generationId&&row.request.generationIdentityDigest===generation.publicDescriptor().generationIdentityDigest&&row.requiredSigners.includes(input.signerPublicKey),'Actual active-generation resident reservation required.');return{locked,row};}
- async function current(permits){await resident.assertCurrent();for(const{permit,request}of permits)await assertDevnetGenerationSourcePermit({generation,permit,...request,store,rewardStore});check();}
+ async function current(permits,invocation){await resident.assertCurrent();for(const{permit,request}of permits)await assertDevnetGenerationSourcePermit({generation,permit,...request,store,rewardStore,...(invocation?{invocation}:{})});check();}
  async function admit(row,publicKey){
   await resident.assertCurrent();const permits=[];
   for(const source of row.request.sources){const request={source:{kind:source.kind,mint:source.mint},operation:'custody-sign',intentId:row.request.intentId,intentHash:row.request.intentHash,phase:row.request.phase,messageHash:row.messageHash,reservationId:row.reservationId,quoteHash:custodyHash(row.quote),signerPublicKey:publicKey,family:row.request.family},permit=await generation.requireSource(request);await assertDevnetGenerationSourcePermit({generation,permit,...request,store,rewardStore});permits.push({permit,request});}
@@ -48,10 +48,13 @@ export async function createCustodyResidentSigner(options){
   assert(!row.original&&!row.terminal&&!row.walletContributions.some(s=>s.publicKey===publicKey),'Retained originals and wallet contributions cannot acquire another signature.');
   const permits=await admit(row,publicKey),binding=await bindCustodyResidentRole({resident,signerPublicKey:publicKey}),policyEvidence=await verifyCustodyResidentPolicy({binding,...locked});assert(policyEvidence,'Fixed native resident signer policy unavailable.');await current(permits);
   const begun=await journal.beginSignerInvocation({...locked,publicKey,policy:policyEvidence});if(!begun.invocation)return recover(input);
-  await current(permits);const role=await assertCustodyResidentRoleCurrent(binding,{store,generation,publicKey}),invocation=consumeCustodySignerInvocation(begun.invocation,{store,publicKey,reservationId:row.reservationId,messageHash:row.messageHash});assert(invocation.invocation.policyChecked===true,'Committed resident policy decision required.');
+  await assertCustodyResidentRoleCurrent(binding,{store,generation,publicKey});await current(permits,begun.invocation);
   const wire=decodeCustodyWire(row.request.transactionBase64);
   for(const contribution of begun.row.contributions||[]){const prior=decodeCustodyWire(contribution.transactionBase64);assert(prior.message.equals(wire.message)&&same(prior.requiredSigners,wire.requiredSigners));for(const sig of prior.signatures){const n=wire.requiredSigners.indexOf(sig.publicKey);assert(n>=0);const existing=wire.transaction.signatures[n];assert(!existing.some(v=>v!==0)||bs58.encode(existing)===sig.signature,'Conflicting retained resident contribution.');wire.transaction.signatures[n]=bs58.decode(sig.signature);}}
-  const key=readRoleKey(role);await current(permits);await assertCustodyResidentRoleCurrent(binding,{store,generation,publicKey});check();
+  const role=requireCustodyResidentRole(binding,{store,generation,publicKey}),invocation=consumeCustodySignerInvocation(begun.invocation,{store,publicKey,reservationId:row.reservationId,messageHash:row.messageHash});assert(invocation.invocation.policyChecked===true,'Committed resident policy decision required.');check();
+  // The last awaited source/locked-budget check follows all awaited role
+  // checks. Key opening and signing are synchronous with no intervening await.
+  const key=readRoleKey(role);
   // No freshness await is allowed between signature production and its archive.
   const n=wire.requiredSigners.indexOf(publicKey);assert(n>=0);const secret=key.secretKey;try{wire.transaction.signatures[n]=nacl.sign.detached(wire.message,secret);}finally{secret.fill(0);}
   const transactionBase64=Buffer.from(wire.transaction.serialize()).toString('base64'),saved=await begun.archiveWriter.archiveContribution({publicKey,transactionBase64});

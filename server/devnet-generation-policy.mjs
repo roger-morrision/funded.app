@@ -31,9 +31,9 @@ export function devnetGenerationEnvironmentData(env){
 }
 export function validateDevnetGenerationSelection(env=process.env){
  assert(env&&typeof env==='object'&&(env===process.env||[Object.prototype,null].includes(Object.getPrototypeOf(env))),'Devnet generation requires explicit own environment entries.');
- const selectors=['FUNDED_DEVNET_GENERATION_POLICY_FILE','FUNDED_DEVNET_GENERATION_POLICY_SHA256','FUNDED_DEVNET_GENERATION_RESIDENT','FUNDED_DEVNET_GENERATION_PRICE_RESIDENT'];for(let parent=Object.getPrototypeOf(env);parent;parent=Object.getPrototypeOf(parent))assert(selectors.every(name=>!Object.getOwnPropertyDescriptor(parent,name)),'Devnet generation selectors require own data entries.');
+ const selectors=['FUNDED_DEVNET_GENERATION_POLICY_FILE','FUNDED_DEVNET_GENERATION_POLICY_SHA256','FUNDED_DEVNET_GENERATION_RESIDENT','FUNDED_DEVNET_GENERATION_PRICE_RESIDENT','FUNDED_DEVNET_GENERATION_CUSTODY_API'];for(let parent=Object.getPrototypeOf(env);parent;parent=Object.getPrototypeOf(parent))assert(selectors.every(name=>!Object.getOwnPropertyDescriptor(parent,name)),'Devnet generation selectors require own data entries.');
  const own=Object.fromEntries(selectors.map(name=>[name,Object.getOwnPropertyDescriptor(env,name)]));for(const d of Object.values(own))if(d)assert(d.enumerable&&Object.hasOwn(d,'value')&&(d.value===undefined||typeof d.value==='string'),'Devnet generation selector accessors/hidden/non-string data refuse before values.');
- if(own.FUNDED_DEVNET_GENERATION_POLICY_FILE?.value===undefined&&own.FUNDED_DEVNET_GENERATION_POLICY_SHA256?.value===undefined){assert(own.FUNDED_DEVNET_GENERATION_RESIDENT?.value===undefined&&own.FUNDED_DEVNET_GENERATION_PRICE_RESIDENT?.value===undefined,'Devnet generation resident selection requires its policy.');return false;}
+ if(own.FUNDED_DEVNET_GENERATION_POLICY_FILE?.value===undefined&&own.FUNDED_DEVNET_GENERATION_POLICY_SHA256?.value===undefined){assert(own.FUNDED_DEVNET_GENERATION_RESIDENT?.value===undefined&&own.FUNDED_DEVNET_GENERATION_PRICE_RESIDENT?.value===undefined&&own.FUNDED_DEVNET_GENERATION_CUSTODY_API?.value===undefined,'Devnet generation component selection requires its policy.');return false;}
  env=devnetGenerationEnvironmentData(env);
  const file=env.FUNDED_DEVNET_GENERATION_POLICY_FILE,hash=env.FUNDED_DEVNET_GENERATION_POLICY_SHA256;
  if(file===undefined&&hash===undefined)return false;
@@ -42,7 +42,22 @@ export function validateDevnetGenerationSelection(env=process.env){
  return true;
 }
 export function assertNoDevnetGenerationOperatorReferences(env){assert(!['FUNDED_DEVNET_GENERATION_OPERATOR_DATABASE_URL','FUNDED_DEVNET_GENERATION_OPERATOR_DATABASE_URL_FILE','FUNDED_DEVNET_GENERATION_OPERATOR_DATABASE_URL_SHA256'].some(name=>Object.hasOwn(env,name)),'Devnet generation app/resident refuses operator-only database references before secret loading.');}
+export function validateDevnetGenerationCustodyAPISelection(env=process.env){
+ assert(env&&typeof env==='object'&&(env===process.env||[Object.prototype,null].includes(Object.getPrototypeOf(env))),'Devnet generation custody API requires explicit own environment entries.');
+ for(let parent=Object.getPrototypeOf(env);parent;parent=Object.getPrototypeOf(parent))assert(!Object.getOwnPropertyDescriptor(parent,'FUNDED_DEVNET_GENERATION_CUSTODY_API'),'Devnet generation custody API selector requires own data entry.');
+ const selector=Object.getOwnPropertyDescriptor(env,'FUNDED_DEVNET_GENERATION_CUSTODY_API');if(!selector)return false;
+ assert(selector.enumerable&&Object.hasOwn(selector,'value')&&selector.value==='true','Devnet generation custody API selector requires literal true data.');
+ const allowedSigners=['FUNDED_SIGNER_URL','FUNDED_SIGNER_TOKEN_FILE'];
+ const forbidden=Object.getOwnPropertyNames(env).find(name=>['FUNDED_DEVNET_GENERATION_RESIDENT','FUNDED_DEVNET_GENERATION_PRICE_RESIDENT','FUNDED_DEVNET_GENERATION_OPERATOR'].includes(name)||/^FUNDED_(?:CUSTODY_|PRICE_|DEVNET_GENERATION_OPERATOR_)/.test(name)||/^PRICE_SIGNER_/.test(name)||/(?:SECRET_KEY|PRIVATE_KEY|KEYPAIR(?:_PATH)?)(?:_FILE)?$/.test(name)||/SIGNER/.test(name)&&!allowedSigners.includes(name));
+ assert(!forbidden,'Devnet generation custody API refuses mixed components or private financial role references before reads.');
+ env=devnetGenerationEnvironmentData(env);assert(validateDevnetGenerationSelection(env)&&env.FUNDED_API_ONLY==='true'&&env.FUNDED_SKIP_LOCAL_ENV==='true'&&[undefined,'false'].includes(env.FUNDED_DEVNET_RESET_PREVIEW),'Devnet generation custody API requires exact Devnet policy, API-only and isolated environment without preview.');
+ const endpoint=env.FUNDED_SIGNER_URL,path=env.FUNDED_SIGNER_TOKEN_FILE;
+ assert(typeof endpoint==='string'&&endpoint===endpoint.trim()&&endpoint.length>0&&typeof path==='string'&&path.startsWith('/')&&path.length<=4096&&!/[\0\r\n\\]/.test(path)&&!path.includes('//')&&!path.split('/').some(part=>part==='..'||part==='.'),'Devnet generation custody API requires exact monetary endpoint/token-file pair.');
+ let url;try{url=new URL(endpoint);}catch{assert.fail('Devnet generation custody API endpoint invalid.');}
+ assert(['http:','https:'].includes(url.protocol)&&url.hostname&&!url.username&&!url.password&&!url.search&&!url.hash&&url.pathname==='/','Devnet generation custody API endpoint invalid.');return true;
+}
 export function assertDevnetGenerationRuntimeMode({env=process.env,resetPreview}={}){
+ if(validateDevnetGenerationCustodyAPISelection(env)){assert(resetPreview!==true,'Devnet generation custody API cannot select reset preview.');return 'custody-api';}
  assert(!Object.hasOwn(env,'FUNDED_DEVNET_GENERATION_PRICE_RESIDENT'),'Devnet generation app refuses independent PRICE component selection before secret loading.');
  assertNoDevnetGenerationOperatorReferences(env);
  assert(!['FUNDED_CUSTODY_DATABASE_URL','FUNDED_CUSTODY_DATABASE_URL_FILE','FUNDED_CUSTODY_DATABASE_URL_SHA256'].some(name=>Object.hasOwn(env,name)),'Devnet generation app refuses resident-only custody writer database references before secret loading.');
@@ -116,7 +131,7 @@ function assertComponentEffectiveConfig(policy,env,configurationSha256){
  const forbidden=Object.keys(env).find(name=>/^FUNDED_.*(?:QA|SOURCE_FENCE|ROOT_CONTROL|BOOTSTRAP)/.test(name)&&String(env[name]??'').trim()&&!['false','0','off'].includes(String(env[name])));
  assert(!forbidden,'Devnet generation refuses legacy QA/source-fence/bootstrap opt-ins.');
 }
-export function assertDevnetGenerationEffectiveConfig(policy,env){requireDevnetGenerationPolicy(policy);return assertComponentEffectiveConfig(policy,env,policy.runtimeRelease.configurationSha256);}
+export function assertDevnetGenerationEffectiveConfig(policy,env){requireDevnetGenerationPolicy(policy);if(validateDevnetGenerationCustodyAPISelection(env))requireDevnetGenerationCurrentPolicy(policy);return assertComponentEffectiveConfig(policy,env,policy.runtimeRelease.configurationSha256);}
 export function assertDevnetGenerationResidentEffectiveConfig(policy,env){requireDevnetGenerationPolicy(policy);return assertComponentEffectiveConfig(policy,env,policy.runtimeRelease.residentConfigurationSha256);}
 
 export function assertDevnetGenerationPriceEffectiveConfig(policy,env){requireDevnetGenerationCurrentPolicy(policy);return assertComponentEffectiveConfig(policy,env,policy.runtimeRelease.priceConfigurationSha256);}

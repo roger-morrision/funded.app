@@ -3,6 +3,7 @@ import nacl from 'tweetnacl';
 import { PublicKey, Transaction } from '@solana/web3.js';
 import { signTransaction } from './transaction-signing.mjs';
 import { trackProcessOperation } from './process-lifecycle.mjs';
+import {refuseSelectedLegacySigner} from './custody-legacy-signer-boundary.mjs';
 
 export function prepareCreatorSettlement({ instruction, authority, blockhash }) {
   if (!blockhash) throw new Error('A recent Devnet blockhash is required.');
@@ -34,8 +35,9 @@ export function verifyCreatorSettlement({ signedTransaction, instruction, author
   return transaction;
 }
 
-export async function submitCreatorSettlement({ connection, transaction, authority, automatic = false,
-  timeoutMs = 90_000, pollMs = 1000, waitForFinalization = true }) {
+export async function submitCreatorSettlement(options) {
+  refuseSelectedLegacySigner();
+  const {connection,transaction,authority,automatic=false,timeoutMs=90_000,pollMs=1000,waitForFinalization=true}=options;
   if(!waitForFinalization){
     // Opt-in only for callers that already persisted the signed transaction.
     // Timing out an in-flight send never proves failure or permits a new send.
@@ -45,6 +47,7 @@ export async function submitCreatorSettlement({ connection, transaction, authori
       return await Promise.race([
         trackProcessOperation('creator-settlement-journaled-send',async()=>{
           const valid=await connection.isBlockhashValid(transaction.recentBlockhash,'confirmed');
+          refuseSelectedLegacySigner();
           if(expired)throw pending;
           if(!valid.value)throw new Error('Claim blockhash expired; reconcile its saved journal.');
           // This mode sends the already signed durable journal byte-for-byte.
@@ -65,6 +68,7 @@ export async function submitCreatorSettlement({ connection, transaction, authori
     ? 'Automatic settlement blockhash expired; prepare a fresh transaction.'
     : 'Creator approval expired. Prepare and sign a fresh transaction.'), {statusCode:409});
   await signTransaction(transaction, [authority], { mode: 'partial' });
+  refuseSelectedLegacySigner();
   const signature = bs58.encode(transaction.signature);
   try {
     const submitted = await connection.sendRawTransaction(transaction.serialize(), {

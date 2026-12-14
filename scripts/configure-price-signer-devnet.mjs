@@ -7,7 +7,9 @@ import bs58 from 'bs58';
 import {Connection,Keypair,PublicKey,SystemProgram,TransactionInstruction,TransactionMessage,VersionedTransaction} from '@solana/web3.js';
 import {priceConfigAddress,priceSignerActivated} from '../server/buyback-price-signer.mjs';
 import {verifiedProgram,PRICE_SIGNER_GENESIS} from '../server/price-signer-review.mjs';
+import {refuseSelectedLegacySigner} from '../server/custody-legacy-signer-boundary.mjs';
 
+refuseSelectedLegacySigner();
 const required=name=>{const value=process.env[name];assert(value,`${name} is required.`);return value;};
 const secret=name=>{
   try{const value=readFileSync(required(name),'utf8').trim();return Keypair.fromSecretKey(value.startsWith('[')?Uint8Array.from(JSON.parse(value)):bs58.decode(value));}

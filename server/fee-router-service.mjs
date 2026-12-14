@@ -18,10 +18,14 @@ import { createRemoteSigner } from './remote-signer.mjs';
 import {recordedV3Collections} from './v3-settlement-status.mjs';
 import {qaAncillaryBudget,assertQaAncillaryScope,quoteQaAncillaryMaximum,reserveQaAncillaryAttempt,assertQaAncillaryHeld,bindQaAncillarySigned,reconcileQaAncillaryAttempt} from './community-qa-ancillary-budget.mjs';
 import { sendFinalizedSolPayout as sendFinalizedReferral, reconcileFinalizedSolPayout as reconcileFinalizedReferral, solToLamports } from './referral-sol-transfer.mjs';
+import assert from 'node:assert/strict';
+import {validateDevnetGenerationCustodyAPISelection,assertDevnetGenerationEffectiveConfig} from './devnet-generation-policy.mjs';
+import {requireDevnetGenerationAdmission} from './devnet-generation-admission.mjs';
+import {requirePostgresStoreIdentity,requirePostgresStoreIsolation} from './postgres-store.mjs';
 
 // One service per API instance. Inject RPC/signing dependencies for isolated tests.
 export function createFeeRouterService({
-  store, solanaCluster, solanaRpcUrl, fundedTokenMint, devnetTestMode,
+  store, solanaCluster, solanaRpcUrl, fundedTokenMint, devnetTestMode, generation,
   env = process.env, Connection = RpcConnection, OnlinePumpSdk = PumpSdk,
   sendAndConfirmTransaction = sendTransaction, sendFinalizedSolPayout = sendFinalizedReferral,
   reconcileFinalizedSolPayout = reconcileFinalizedReferral,
@@ -29,6 +33,16 @@ export function createFeeRouterService({
   verifyV3LaunchRouterReadiness = verifyV3Readiness,
   loadFinalizedV3PumpCollection = loadV3Collection,
 }) {
+  if(validateDevnetGenerationCustodyAPISelection(env)){
+    const actual=requireDevnetGenerationAdmission(generation);
+    assert(!actual.context.custodyBootstrap&&!actual.context.residentBootstrap&&!actual.context.priceBootstrap,'Actual app generation required for public fee configuration.');
+    assert(requirePostgresStoreIdentity(store)===requirePostgresStoreIdentity(actual.store)&&requirePostgresStoreIsolation(store).component==='app','Actual isolated app reader required for public fee configuration.');
+    generation.assertStoreBindings({store});assertDevnetGenerationEffectiveConfig(actual.policy,env);assert.equal(solanaCluster,'devnet');
+    const unavailable=()=>{throw Object.assign(new Error('This operation requires its owned custody producer.'),{status:503,code:'DEVNET_GENERATION_ADAPTER_UNSUPPORTED'});};
+    return Object.freeze({keeperKeypair:()=>null,referralPayoutKeypair:()=>null,routerAuthorityKeypair:()=>null,v3AuthorityKeypair:()=>null,
+      v3RouterConfig,launchPolicyConfig:async()=>{await generation.assertReleaseCurrent();return launchPolicyConfig();},
+      executeSolPayout:unavailable,reconcileSolPayout:unavailable,collectPumpCreatorFees:unavailable});
+  }
   // With FUNDED_SIGNER_URL the keys live only in the internal signer service;
   // these getters then return public-key handles that sign through it.
   const remote = solanaCluster === 'devnet' ? createRemoteSigner({ env }) : null;

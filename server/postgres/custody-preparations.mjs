@@ -1,8 +1,10 @@
 // Actual private factory storage. Only fixed producer transition proofs write.
 import assert from 'node:assert/strict';
 import {isDeepStrictEqual as same} from 'node:util';
-import {trackProcessOperation} from '../process-lifecycle.mjs';
+import {trackProcessOperation,processLifecycle} from '../process-lifecycle.mjs';
 import {requireCustodyPreparationMutation} from '../custody-preparation-producer.mjs';
+import {requireCustodyPairedWalletMutation} from '../custody-paired-wallet-preparation.mjs';
+function mutationKind(work){try{return requireCustodyPreparationMutation(work);}catch{return requireCustodyPairedWalletMutation(work);}}
 const receipts=new WeakMap(),clone=value=>structuredClone(value);
 export function requireCustodyPreparationCommit(receipt,repository){const saved=receipts.get(receipt);assert(saved?.repository===repository,'Actual private preparation commit/readback required.');return clone(saved.snapshot);}
 function scopeOf(value){
@@ -12,16 +14,16 @@ function scopeOf(value){
  assert(typeof preparationId==='string'&&/^[a-f0-9]{64}$/.test(preparationId)&&Array.isArray(aliasKeys)&&aliasKeys.length<=16&&aliasKeys.every(k=>typeof k==='string'&&k.length>0&&k.length<=1024),'Bounded private preparation identity required.');
  return{preparationId,aliasKeys:[...new Set(aliasKeys)].sort()};
 }
-export function createCustodyPreparationRepository({pool,ensureReady,assertOwned,assertArchiveOwned,assertIsolation}){
- assert(pool&&[ensureReady,assertOwned,assertArchiveOwned,assertIsolation].every(value=>typeof value==='function'),'Actual private preparation repository factory required.');
- let poisoned=false,stopped=false,repository;const active=new Set();
+export function createCustodyPreparationRepository({pool,ensureReady,assertOwned,assertArchiveOwned,assertIsolation,onPoison}){
+ assert(pool&&[ensureReady,assertOwned,assertArchiveOwned,assertIsolation,onPoison].every(value=>typeof value==='function'),'Actual private preparation repository factory required.');
+ let poisoned=false,stopped=false,repository;const active=new Set(),poison=()=>{poisoned=true;onPoison();};
  const check=archive=>{if(archive)assertArchiveOwned();else{assert(!poisoned&&!stopped,'Private preparation ownership unavailable.');assertOwned();}};
  const run=(work,archive)=>{const operation=trackProcessOperation('custody-preparation-postgres',async()=>{check(archive);return work();});active.add(operation);void operation.then(()=>active.delete(operation),()=>active.delete(operation));return operation;};
  async function transaction(value,work){
-  const kind=work?requireCustodyPreparationMutation(work):null,archive=kind==='wallet-archive',scope=scopeOf(value);check(archive);await ensureReady();check(archive);
+  const kind=work?mutationKind(work):null,archive=kind==='wallet-archive',scope=scopeOf(value);check(archive);await ensureReady();check(archive);
   const client=await pool.connect();let began=false,committing=false;
-  const query=async(...args)=>{try{return await client.query(...args);}catch(error){poisoned=true;throw error;}};
-  const isolated=async()=>{try{await assertIsolation(client,{archiveOnly:archive});}catch(error){poisoned=true;throw error;}};
+  const query=async(...args)=>{try{return await client.query(...args);}catch(error){poison();throw error;}};
+  const isolated=async()=>{try{await assertIsolation(client,{archiveOnly:archive});}catch(error){poison();throw error;}};
   async function snapshot(){
    const aliases=scope.aliasKeys.length?(await query("SELECT entity_key,payload FROM funded_private.sealed_entities WHERE bucket='custodyPreparationAliases' AND entity_key=ANY($1::text[]) ORDER BY entity_key",[scope.aliasKeys])).rows:[];
    const ids=new Set(aliases.map(r=>r.payload.preparationId));assert(ids.size<=1,'Preparation economic aliases disagree.');
@@ -51,11 +53,14 @@ export function createCustodyPreparationRepository({pool,ensureReady,assertOwned
     }
     expected=await snapshot();
    }else expected=before;
-   check(archive);await isolated();check(archive);committing=true;await query('COMMIT');began=false;
+   check(archive);await isolated();check(archive);committing=true;const ack=await query('COMMIT');assert.equal(ack.command,'COMMIT','Preparation COMMIT acknowledgement unavailable.');began=false;
    check(archive);await isolated();check(archive);const readback=work?await snapshot():expected;
    assert(same(readback.row,expected.row)&&same(readback.aliases,expected.aliases)&&readback.preparationId===expected.preparationId&&expected.partials.every(partial=>readback.partials.some(retained=>same(retained,partial))),'Private preparation committed readback differs.');
    const receipt=Object.freeze({});receipts.set(receipt,{repository,snapshot:readback});return{...clone(readback),receipt};
-  }catch(error){if(committing)poisoned=true;if(began)await client.query('ROLLBACK').catch(()=>{poisoned=true;});throw error;}finally{client.release();}
+  }catch(error){
+   const uncertain=()=>{poison();processLifecycle.recordFailure({group:'operation',name:'custody-preparation-finalizer'});};
+   if(committing)uncertain();if(began){try{const ack=await client.query('ROLLBACK');if(ack.command!=='ROLLBACK')uncertain();}catch{uncertain();}}throw error;
+  }finally{client.release();}
  }
- repository=Object.freeze({read:value=>run(()=>transaction(value),false),transact(value,work){let kind;try{kind=requireCustodyPreparationMutation(work);}catch(error){return Promise.reject(error);}return run(()=>transaction(value,work),kind==='wallet-archive');},stop(){stopped=true;},async drain(){while(active.size)await Promise.allSettled([...active]);}});return repository;
+ repository=Object.freeze({read:value=>run(()=>transaction(value),false),transact(value,work){let kind;try{kind=mutationKind(work);}catch(error){return Promise.reject(error);}return run(()=>transaction(value,work),kind==='wallet-archive');},stop(){stopped=true;},async drain(){while(active.size)await Promise.allSettled([...active]);}});return repository;
 }

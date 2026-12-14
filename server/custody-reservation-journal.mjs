@@ -8,17 +8,37 @@ import {requireCustodyRepositoryCommit} from './postgres/custody-reservations.mj
 import {requireCustodyNativeTerminal} from './custody-native-proof.mjs';
 import {custodyAliasKey} from './custody-identities.mjs';
 import {requireCustodyNativeTransport} from './custody-native-transport.mjs';
-import {requireCustodyPayerBudgets,requireCustodyCommunityMintBudget,requireCustodyAgencyPriceBudget} from './custody-budget-policy.mjs';
+import {requireCustodyPayerBudgets,requireCustodyPayerCompatibility,requireCustodyCommunityMintBudget,requireCustodyAgencyPriceBudget} from './custody-budget-policy.mjs';
+import {requireDevnetGenerationAdmission} from './devnet-generation-admission.mjs';
+import {assertDevnetGenerationCustodyBootstrapCurrent} from './devnet-generation-custody.mjs';
+import {requireDevnetGenerationCurrentPolicy,devnetGenerationDigests} from './devnet-generation-policy.mjs';
+import {assertDevnetGenerationStateCurrent} from './devnet-generation-registry.mjs';
+import {inspectAutomaticRewardGenerationSync} from './automatic-reward-file-repository.mjs';
 import {evaluateCustodyResidentPolicy} from './custody-resident-policy.mjs';
 import {evaluateCustodyPricePolicy} from './custody-price-policy.mjs';
 import {custodyManagedFundingMutationKind} from './custody-managed-funding.mjs';
 
 const mutations=new WeakMap(),reservations=new WeakMap(),originals=new WeakMap(),invocations=new WeakMap(),contributions=new WeakMap(),transports=new WeakMap();
+const inspections=new WeakMap(),inspectionWork=new WeakSet();
 const transition=(kind,work)=>{mutations.set(work,kind);return work;};
 const payerLocks=(quote,authority)=>[...new Set([authority,...(quote?.payerLiabilities||[]).map(p=>p.payer),...(quote?.policy.agencyPriceBudget?[quote.policy.agencyPriceBudget.priceSigner]:[])])];
 const scope=(request,quote)=>{const aliasKey=custodyAliasKey(request);return{genesisHash:request.genesisHash,authority:request.authority,payerKeys:payerLocks(quote,request.authority),reservationId:custodyHash({domain:'custody-original-v1',genesisHash:request.genesisHash,authority:request.authority,messageHash:decodeCustodyWire(request.transactionBase64).messageHash}),aliasKey,aliasKeys:[aliasKey,...(quote?.economicAliases||[]).map(a=>custodyAliasKey(request,a))]};};
 const view=row=>({reservationId:row.reservationId,generationId:row.request.generationId,generationIdentityDigest:row.request.generationIdentityDigest,genesisHash:row.request.genesisHash,authority:row.request.authority,family:row.request.family,intentId:row.request.intentId,intentHash:row.request.intentHash,phase:row.request.phase,messageHash:row.messageHash,request:row.request,quote:row.quote,financialAdmission:false});
 export function requireCustodyJournalMutation(work){const kind=mutations.get(work)||custodyManagedFundingMutationKind(work);assert(kind,'Actual private custody journal transition required.');return kind;}
+export function requireCustodyJournalInspection(work){assert(inspectionWork.has(work),'Actual private custody source inspection required.');return 'source-inspection';}
+export function requireCustodySourceAdmissionInspection(value,pins={}){const saved=requireScoped(inspections,value,pins,'source admission inspection');saved.check();return structuredClone(saved.descriptor);}
+function exactData(value,required,optional=[]){
+ assert(value&&[Object.prototype,null].includes(Object.getPrototypeOf(value)),'Exact custody inspection data required.');const descriptors=Object.getOwnPropertyDescriptors(value),keys=Reflect.ownKeys(descriptors);
+ assert(required.every(k=>Object.hasOwn(descriptors,k))&&keys.every(k=>typeof k==='string'&&[...required,...optional].includes(k)),'Unknown or missing custody inspection field.');
+ const copy={};for(const k of keys){const d=descriptors[k];assert(d.enumerable&&Object.hasOwn(d,'value'),'Custody inspection accessors refused.');copy[k]=d.value;}return copy;
+}
+function sourceInspectionInput(value){
+ const p=exactData(value,['scope','quote','operation'],['signerPublicKey','wireHash']),pins=exactData(p.scope,['genesisHash','authority','reservationId','requestHash','messageHash','quoteHash']);
+ for(const v of Object.values(pins))assert(typeof v==='string'&&v.length>0,'Exact immutable custody inspection pins required.');
+ assert(['custody-sign','custody-send'].includes(p.operation),'Unsupported custody source inspection operation.');
+ if(p.operation==='custody-sign')assert(typeof p.signerPublicKey==='string'&&!Object.hasOwn(p,'wireHash'),'Exact custody authority signer required.');
+ else assert(typeof p.wireHash==='string'&&!Object.hasOwn(p,'signerPublicKey'),'Exact custody original wire hash required.');return{...p,scope:pins};
+}
 export function requireCustodyReservation(value,pins){const saved=reservations.get(value);assert(saved,'Actual owned custody reservation capability required.');for(const[k,v]of Object.entries(pins||{}))if(k==='store')assert.equal(factory.requirePostgresStoreIdentity(v),saved.identity,'Custody actual store owner differs.');else assert.equal(saved.descriptor[k],v,'Custody reservation pins differ.');return structuredClone(saved.descriptor);}
 export function consumeCustodySigningReservation(value,pins){const saved=reservations.get(value),descriptor=requireCustodyReservation(value,pins);saved.check();assert(!saved.used,'Custody signing reservation already consumed.');saved.used=true;return descriptor;}
 export function requireArchivedCustodyOriginal(value,pins){const saved=originals.get(value);assert(saved,'Actual acknowledged custody original archive required.');for(const[k,v]of Object.entries(pins||{}))if(k==='store')assert.equal(factory.requirePostgresStoreIdentity(v),saved.identity,'Custody actual archive owner differs.');else assert.equal(saved.descriptor[k],v,'Custody original pins differ.');return structuredClone(saved.descriptor);}
@@ -35,6 +55,51 @@ export function createCustodyReservationJournal({store,generation}){
  const repo=factory.requireOwnedCustodyReservationRepository(store),identity=factory.requirePostgresStoreIdentity(store);repo.check();let stopped=false;const active=new Set();
  const accepting=()=>{assert(!stopped,'Custody journal admission stopped.');repo.check();};
  const run=(name,work)=>{const p=processLifecycle.runOperation('custody-'+name,work);active.add(p);void p.then(()=>active.delete(p),()=>active.delete(p));return p;};
+ const primary=()=>{
+  accepting();const owned=requireDevnetGenerationAdmission(generation);assert(owned.context.custodyBootstrap&&!owned.context.priceBootstrap,'Actual primary custody generation required for source inspection.');
+  requireDevnetGenerationCurrentPolicy(owned.policy);assertDevnetGenerationCustodyBootstrapCurrent(owned.context.custodyBootstrap,{policy:owned.policy,env:owned.context.env});
+  assert.equal(factory.requirePostgresStoreIdentity(owned.store),identity,'Custody inspection generation owner differs.');factory.requireOwnedCustodyPreparationRepository(store);generation.assertStoreBindings({store});return owned;
+ };
+ const currentFile=()=>{
+  const owned=primary(),file=inspectAutomaticRewardGenerationSync(owned.rewardStore),{runtimeReleaseDigest,...marker}={version:1,generation:owned.policy.generation,...devnetGenerationDigests(owned.policy)};
+  assert(file.namespace===owned.context.fileNamespace&&same(file.devnetGeneration,marker),'Generation FILE namespace/marker changed after locked custody inspection.');
+ };
+ function inspectHeld(p,fresh,expected,ticket){
+  const inspect=({row,metadata,databaseNow,generationState})=>{
+   const owned=primary();assertDevnetGenerationStateCurrent(owned.context,{devnetGenerations:{active:generationState}});assert(row?.signing&&row.signing.consumed&&!row.terminal,'Actual unresolved held custody reservation required.');
+   const request=row.request,wire=decodeCustodyWire(request.transactionBase64),descriptor=generation.publicDescriptor();
+   for(const[k,v]of Object.entries(p.scope))assert.equal(k==='genesisHash'||k==='authority'?request[k]:k==='quoteHash'?custodyHash(row.quote):row[k],v,'Immutable custody source inspection pins differ.');
+   assert(row.requestHash===custodyHash(request)&&row.quote.requestHash===row.requestHash&&row.quote.messageHash===row.messageHash&&row.quote.economicHash===row.economicHash&&row.maximumAuthorityDebitLamports===row.quote.maximumAuthorityDebitLamports,'Saved custody request/quote identity differs.');
+   assert(row.messageHash===wire.messageHash&&row.messageBase64===wire.message.toString('base64')&&same(row.requiredSigners,wire.requiredSigners)&&same(row.walletContributions,wire.signatures)&&row.signing.messageHash===row.messageHash,'Saved custody message or signer inventory differs.');
+   assert(request.generationId===descriptor.generationId&&request.generationIdentityDigest===descriptor.generationIdentityDigest&&request.genesisHash===primary().policy.generation.genesisHash&&request.authority===primary().policy.generation.deployment.authority,'Current custody generation reservation differs.');
+   assert(request.family==='reward'&&request.adapter.kind==='reward-vault-v1'&&request.phase==='vault'&&same(row.requiredSigners,[request.authority])&&row.walletContributions.length===0&&row.quote.activeGeneration&&fresh.activeGeneration&&fresh.maximumWalletDebitLamports==='0'&&row.quote.maximumWalletDebitLamports==='0','Fixed authority-only reward vault inspection required.');
+   assert(fresh.requestHash===row.requestHash&&fresh.economicHash===row.economicHash&&fresh.messageHash===row.messageHash&&fresh.messageBase64===row.messageBase64&&same(fresh.requiredSigners,row.requiredSigners)&&same(fresh.walletContributions,row.walletContributions),'Fresh custody request/message quote differs.');
+   assert(same(fresh.policy,row.quote.policy)&&BigInt(fresh.maximumAuthorityDebitLamports)<=BigInt(row.maximumAuthorityDebitLamports),'Fresh custody maximum or fixed policy differs.');requireCustodyPayerCompatibility(row.quote.payerLiabilities,fresh.payerLiabilities);
+   assert(Number.isSafeInteger(databaseNow)&&databaseNow>0&&metadata.filter(r=>r.reservationId===row.reservationId).length===1,'Actual complete custody metadata and database clock required.');
+   const own=metadata.find(r=>r.reservationId===row.reservationId);assert(own.terminalSlot===null&&own.maximumAuthorityDebitLamports===row.maximumAuthorityDebitLamports&&same(own.payerLiabilities,row.quote.payerLiabilities),'Actual held custody metadata differs.');
+   assert(!metadata.some(r=>r.reservationId!==row.reservationId&&r.resourceKey===request.resourceKey&&r.terminalSlot===null&&(fresh.policy.resourceMode!=='shared'||r.resourceMode!=='shared')),'Unresolved custody resource already reserved.');
+   assert(fresh.balance.authority===request.authority&&fresh.balance.slot>=Math.max(0,...metadata.map(r=>r.terminalSlot||0)),'Fresh custody balance must include all native terminal slots.');
+   // The own hold is already present in complete metadata. Charge it once,
+   // retain every unresolved hold indefinitely, and use the saved maxima.
+   requireCustodyPayerBudgets({liabilities:row.quote.payerLiabilities,balances:fresh.payerBalances,metadata,includeNew:false});
+   if(p.operation==='custody-sign'){
+    assert(p.signerPublicKey===request.authority&&!row.original&&!row.transport&&!(row.contributions||[]).length,'Initial custody authority signature opportunity unavailable.');
+    if(ticket){const actual=row.signerInvocations||[];assert(actual.length===1&&same(actual[0],ticket.descriptor.invocation)&&actual[0].publicKey===request.authority&&actual[0].messageHash===row.messageHash&&actual[0].policyChecked===true&&actual[0].policy?.role==='authority'&&actual[0].policy.signer===request.authority&&actual[0].policy.decision==='signed'&&actual[0].policy.messageHash===row.messageHash&&actual[0].policy.quoteHash===p.scope.quoteHash,'Actual expected custody authority invocation differs.');}
+    else assert(!(row.signerInvocations||[]).length,'Prior custody signer invocation permits recovery only.');
+   }else{
+    const original=row.original;assert(original&&original.wireHash===p.wireHash,'Exact complete retained custody original required.');const signed=decodeCustodyWire(original.transactionBase64);assert(signed.messageHash===row.messageHash&&signed.wireHash===original.wireHash&&signed.message.toString('base64')===row.messageBase64&&same(signed.requiredSigners,row.requiredSigners)&&signed.signatures.length===row.requiredSigners.length&&same(signed.signatures,original.signatures)&&original.signature===signed.signatures[0].signature,'Retained custody original identity differs.');
+    if(ticket)assert(row.transport?.status==='reserved'&&same(row.transport,ticket.descriptor.transport),'Actual expected reserved custody send slot differs.');else assert(!row.transport,'Prior custody transport permits recovery only.');
+   }
+   if(expected){for(const k of ['request','quote','messageHash','reservationId'])assert(same(row[k],expected[k]),'Custody inspection immutable original changed.');assert.equal(row.revision,expected.revision+(ticket?1:0),'Custody inspection stage changed beyond its exact own CAS.');}
+   return{row,facts:{...view(row),requestHash:row.requestHash,quoteHash:custodyHash(row.quote),revision:row.revision,operation:p.operation,...(p.operation==='custody-sign'?{signerPublicKey:p.signerPublicKey}:{wireHash:p.wireHash,original:row.original}),databaseNow,freshNativeQuoteHash:custodyHash(fresh)}};
+  };inspectionWork.add(inspect);return repo.inspectSourceAdmission({...p.scope,payerKeys:payerLocks(fresh,p.scope.authority)},inspect);
+ }
+ async function inspectSource(p,expected,ticket){
+  primary();const fresh=requireCustodyNativeQuote(p.quote,{store,requestHash:p.scope.requestHash,messageHash:p.scope.messageHash});await generation.assertReleaseCurrent();primary();
+  // Finish owner/FILE awaits first. The final SQL snapshot is protected by all
+  // payer locks, and only synchronous ownership/pin checks follow it.
+  const facts=await inspectHeld(p,fresh,expected,ticket);currentFile();return facts;
+ }
  function archiveWriter(row){
   const locked={genesisHash:row.request.genesisHash,authority:row.request.authority,reservationId:row.reservationId},saved=structuredClone(row);
   const contributionCapability=(current,value)=>{const capability=Object.freeze({});contributions.set(capability,{repo,identity,descriptor:{...view(current),publicKey:value.publicKey,contribution:value}});return capability;};
@@ -58,6 +123,18 @@ export function createCustodyReservationJournal({store,generation}){
   })});
  }
  return Object.freeze({
+  inspectSourceAdmission:p=>run('source-inspection',async()=>{
+   const input=sourceInspectionInput(p),facts=await inspectSource(input);const value=Object.freeze({});inspections.set(value,{identity,repo,generation,check:currentFile,input,descriptor:facts});return value;
+  }),
+  revalidateSourceAdmission:p=>run('source-revalidation',async()=>{
+   const input=exactData(p,['inspection','quote'],['invocation','transport']),saved=requireScoped(inspections,input.inspection,{store},'source admission inspection');assert(saved.repo===repo&&saved.generation===generation,'Custody inspection actual journal owner differs.');saved.check();
+   assert(!(Object.hasOwn(input,'invocation')&&Object.hasOwn(input,'transport')),'One exact custody operation ticket required.');let ticket;
+   if(Object.hasOwn(input,'invocation')){assert(saved.input.operation==='custody-sign','Custody inspection ticket operation differs.');ticket=requireScoped(invocations,input.invocation,{store,reservationId:saved.descriptor.reservationId,messageHash:saved.descriptor.messageHash,publicKey:saved.descriptor.signerPublicKey},'signer invocation');}
+   if(Object.hasOwn(input,'transport')){assert(saved.input.operation==='custody-send','Custody inspection ticket operation differs.');ticket=requireScoped(transports,input.transport,{store,reservationId:saved.descriptor.reservationId,messageHash:saved.descriptor.messageHash,wireHash:saved.descriptor.wireHash},'transport reservation');}
+   // Used tickets may prove the same committed stage during freshness checks;
+   // only the existing consume functions control their one physical use.
+   if(ticket)ticket.check();await inspectSource({...saved.input,quote:input.quote},saved.descriptor,ticket);return input.inspection;
+  }),
   reserve:p=>run('reserve',async()=>{
    accepting();const request=structuredClone(p.request),quote=requireCustodyNativeQuote(p.quote,{store,requestHash:custodyHash(request)}),locked=scope(request,quote);let created=false;
    const committed=await repo.transact(locked,transition('reserve',({row,alias,metadata,databaseNow})=>{

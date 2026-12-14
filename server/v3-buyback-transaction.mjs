@@ -3,6 +3,7 @@ import { ComputeBudgetProgram, PublicKey, TransactionMessage,
   VersionedTransaction } from '@solana/web3.js';
 import { signTransaction } from './transaction-signing.mjs';
 import {hasValidBuybackAuthoritySignature,verifyBuybackLifetime} from './buyback-signing-lifetime.mjs';
+import {refuseSelectedLegacySigner} from './custody-legacy-signer-boundary.mjs';
 
 export function prepareV3BuybackTransaction({ instruction, authority,
   blockhash, lookupTable, setupInstructions=[],computeUnitLimit=350_000,computeUnitPriceMicroLamports=0 }) {
@@ -22,14 +23,17 @@ export function prepareV3BuybackTransaction({ instruction, authority,
   return Buffer.from(transaction.serialize()).toString('base64');
 }
 
-export async function submitV3BuybackTransaction({ connection, transaction,
-  authority, lifetime=null, timeoutMs=90_000, pollMs=1000 }) {
+export async function submitV3BuybackTransaction(options) {
+  refuseSelectedLegacySigner();
+  const {connection,transaction,authority,lifetime=null,timeoutMs=90_000,pollMs=1000}=options;
   if(lifetime&&lifetime.blockhash!==transaction.message.recentBlockhash)throw new Error('Signing lifetime differs from the original transaction.');
   if(lifetime)await verifyBuybackLifetime(connection,lifetime,{minimumRemainingBlocks:10});
   else if (!(await connection.isBlockhashValid(transaction.message.recentBlockhash,
     'confirmed')).value)
     throw new Error('The protected V3 quote expired; prepare a fresh buyback.');
+  refuseSelectedLegacySigner();
   if(!hasValidBuybackAuthoritySignature(transaction,authority))await signTransaction(transaction, [authority]);
+  refuseSelectedLegacySigner();
   const signature=bs58.encode(transaction.signatures[0]);
   try {
     const submitted=await connection.sendRawTransaction(transaction.serialize(),{

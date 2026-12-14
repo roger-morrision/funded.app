@@ -29,7 +29,8 @@
       "path": "tests/custody-resident-client.test.mjs",
       "requiredTests": [
         "custody resident client rejects copied owners and caller signing or transport callbacks before dependencies",
-        "a public resident handle cannot become the fixed owned custody client"
+        "a public resident handle cannot become the fixed owned custody client",
+        "typed client construction rejects accessor owners and endpoint or builder extensions before reads"
       ]
     },
     {
@@ -3394,7 +3395,7 @@
         "Discovery drains both registry writes and the visible holder and ATH refreshes",
         "Discovery market warming joins a deferred activity write after the response",
         "wallet failure response leaves its accepted balance read owned until settlement",
-        "market holder fallback returns while the failed pair’s supply read remains owned",
+        "market holder fallback returns while the failed pair\u2019s supply read remains owned",
         "Jupiter build rejection leaves its concurrent blockhash read owned",
         "settlement status owns the global router read after program evidence fails",
         "collection proof keeps policy RPC owned when its router read rejects",
@@ -3864,6 +3865,93 @@
         "selected direct launch cosign refuses before signer and message getters outside its guarded route",
         "inactive generic transaction signing preserves real local and remote signatures for legacy and versioned messages",
         "inactive generic send retains one exact signed wire and original confirmation lifetime"
+      ]
+    },
+    {
+      "path": "tests/custody-launch-service-quote.test.mjs",
+      "requiredTests": [
+        "private launch quote rejects dependency injection and copied owners before getters",
+        "launch quote JSON and caller SQL callbacks cannot acquire private provenance"
+      ]
+    },
+    {
+      "path": "tests/custody-launch-setup-eligibility.test.mjs",
+      "requiredTests": [
+        "setup eligibility accepts only actual primary context and never caller receipts or callbacks",
+        "fixed setup native adapter rejects generic context and extra dependencies before getters"
+      ]
+    },
+    {
+      "path": "tests/custody-source-admission.test.mjs",
+      "requiredTests": [
+        "serialized source inspection facts and caller work cannot obtain a journal capability"
+      ]
+    },
+    {
+      "path": "tests/devnet-generation-custody-api-mode.test.mjs",
+      "requiredTests": [
+        "explicit custody API selection accepts only the separate pinned client mode and leaves preview unchanged",
+        "custody API rejects mixed roles and all private monetary reference names without evaluating accessors",
+        "custody API endpoint refuses nonroot paths before eager token file access",
+        "selected app environment preserves separate identity/session auth and never eagerly loads token or local files",
+        "selected app services require an actual app generation before financial dependency getters",
+        "application shutdown joins the optional custody client and retains every required named role"
+      ]
+    },
+    {
+      "path": "tests/custody-legacy-cli-boundary.test.mjs",
+      "requiredTests": [
+        "selected legacy CLIs exit before open stdin or private file configuration"
+      ]
+    },
+    {
+      "path": "tests/custody-legacy-transport-boundary.test.mjs",
+      "requiredTests": [
+        "selected legacy physical writers refuse before option getters, callbacks, RPC or signed wire access",
+        "inactive creator journaled transport preserves an already signed original byte for byte",
+        "inactive buyback transport preserves its valid existing authority signature",
+        "inactive collection preserves durable callback ordering before a single submission",
+        "legacy transport rechecks selection after lifetime RPC and retained archive awaits"
+      ]
+    },
+    {
+      "path": "tests/custody-rpc-transport-boundary.test.mjs",
+      "requiredTests": [
+        "selected HTTP RPC refuses unsupported full-wire and airdrop paths before rate storage or upstream access",
+        "selected HTTP RPC retains ordinary account balance reads",
+        "inactive HTTP transport retains ordinary caller-signed submission",
+        "HTTP RPC rechecks selection changed during asynchronous rate admission",
+        "HTTP RPC rechecks selection changed during finalized submission-policy lookup",
+        "selected WebSocket proxy refuses arbitrary RPC while retaining read subscriptions",
+        "selected listener refuses CONNECT while retaining ordinary HTTP reads"
+      ]
+    },
+    {
+      "path": "tests/devnet-app-selection.test.mjs",
+      "requiredTests": [
+        "app startup retains explicit mode selection across environment loading"
+      ]
+    },
+    {
+      "path": "tests/custody-paired-wallet-preparation.test.mjs",
+      "requiredTests": [
+        "paired wallet preparation requires the actual primary owner before dependency access"
+      ]
+    },
+    {
+      "path": "tests/devnet-custody-native-runner.test.mjs",
+      "requiredTests": [
+        "native custody verifier requires an explicit absolute archive and exact immutable digest",
+        "native custody inventory refuses empty duplicate escaping or unregistered required cases",
+        "native custody cleanup requires exact UUID label image network and resource identity",
+        "native custody archive hash mismatch refuses before archive extraction or Docker setup",
+        "native custody archives accept only the explicit tar root marker while refusing empty and escaping members"
+      ]
+    },
+    {
+      "path": "tests/automatic-reward-generation-snapshot.test.mjs",
+      "requiredTests": [
+        "synchronous generation snapshot reads the uncached actual repository and rejects copied stores and linked files"
       ]
     }
   ]

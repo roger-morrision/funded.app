@@ -1,6 +1,8 @@
 import crypto from 'node:crypto';
 import { Connection, Keypair, PublicKey, Transaction, TransactionInstruction, sendAndConfirmTransaction } from '@solana/web3.js';
+import {refuseSelectedLegacySigner} from '../server/custody-legacy-signer-boundary.mjs';
 
+refuseSelectedLegacySigner();
 let input = '';
 for await (const chunk of process.stdin) input += chunk;
 const authority = Keypair.fromSecretKey(Uint8Array.from(JSON.parse(input.trim())));

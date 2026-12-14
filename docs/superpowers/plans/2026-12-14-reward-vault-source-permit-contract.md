@@ -1,6 +1,6 @@
 # Fixed Reward-vault SourcePermit Contract
 
-> **Status: Root locked; prerequisite implementation pending.** Scope is only protected-v3-launch-setup / reward-vault-v1 / vault / actual primary authority / custody-sign and custody-send. The unfinished fee-quote/eligibility/native-adapter prototype was removed from maintained source for the commit handoff; it is preserved with its TDD diagnostic in ignored `tmp/` storage. Only separately reviewed setup-v1 provenance is implemented. No issuer, runtime switch, key operation or SourcePermit is enabled. Resume prerequisites with superpowers:executing-plans and TDD under exclusive ownership.
+> **Status: Root locked; bounded source implemented and reviewed; genuine acceptance pending.** Scope is only protected-v3-launch-setup / reward-vault-v1 / vault / actual primary authority / custody-sign and custody-send. Reconstructed maintained prerequisites and the fixed private issuer now have actual isolated-owner QA evidence, including a deterministic key, immediate archive, single synthetic send and terminal recovery. The original unfinished prototype and its RED diagnostic remain preserved in ignored `tmp/` storage. The [source verification record](../../evidence/devnet-activation-source-verification-2026-12-14.json) defines the exact engineering scope; no operational activation or live financial acceptance is established.
 
 **Goal:** Make one genuinely eligible, newly created Devnet reward-vault setup executable through the existing private custody journal, while every other source/operation remains closed.
 
@@ -14,16 +14,16 @@
 | --- | --- | --- |
 | Owner | Actual primary `custodyResident`, its actual writer store/generation/rewardStore and current isolation2 policy | App reader, PRICE purpose, keyless resident, inactive owner, copied/forwarding owner or caller pool/callback |
 | Fixed financial work | `family:'reward'`, adapter `reward-vault-v1`, `phase:'vault'`, canonical authority-only initialize-reward-vault message | Other reward phases, registration/router initialization, trade events, community, agency, developer, X, paired, residual, admin and arbitrary labels |
-| First source kind | Proposed literal `protected-v3-launch-setup`; exact `{kind,mint}` selector resolves the saved reservation's `sourceHash` to a private setup record | Generic `protected-v3-launch`, plain pairs or a setup JSON object do not gain a new permission through this first dispatcher |
-| Setup identity | Fresh `inspectRewardVaultSetup({mint,setupId})` and `requireLaunchSetupIdentity(...,{store,generation,kind:'reward-vault',mint})` | Public launch row, native creation JSON, copied identity, missing/private-row mismatch or stale native/policy/code proof |
+| First source kind | Fixed literal `protected-v3-launch-setup`; exact `{kind,mint}` selector resolves the saved reservation's `sourceHash` to a private setup record | Generic `protected-v3-launch`, plain pairs or a setup JSON object do not gain a new permission through this first dispatcher |
+| Setup identity | Fresh `verifyRewardVaultSetupEligibility({context,mint,setupId})` and its opaque actual-context validator, replaying private setup, signed policy, approved fee receipt and native creation | Public launch row, native creation JSON, copied identity, missing/private-row mismatch or stale native/policy/code proof |
 | Signer | Exactly the generation's protected authority, role `authority`, required signers `[authority]`, no wallet/independent contributions | Keeper, referral, community app-owner, PRICE, arbitrary signer or any wallet-required message |
 | Operations | `custody-sign` for the exact authority contribution; `custody-send` for the same complete archived original | A generic `key-load`, setup enable switch, arbitrary phase/action or general source grant |
 
-This source kind is a proposed fixed native request variant, not an alias accepted by generic `generation.inspectSource`. Root owns its preparation/native-quote integration. Existing registered-source and preparation-ID original recovery paths keep their behavior; neither is forced through a new setup lookup merely to recover old bytes.
+This source kind is a fixed native request variant; generic `generation.inspectSource` still does not accept it as registered membership. Existing registered-source and preparation-ID original recovery paths keep their behavior; neither is forced through a new setup lookup merely to recover old bytes.
 
 ## Issuer and request interface
 
-**Proposed new implementation module:** `server/devnet-generation-custody-source.mjs`. Its internal `createGenerationCustodySourceAdmission({context})` is composed only by the actual custody branch of `server/devnet-generation-admission.mjs:createAdmission`. App/PRICE/other branches retain the current unsupported methods. No public constructor accepts an allowlist, verifier, row, quote, repository, policy callback or boolean grant.
+**Implementation module:** `server/devnet-generation-custody-source.mjs`. Its internal `createGenerationCustodySourceAdmission({context})` is composed only by the actual custody branch of `server/devnet-generation-admission.mjs:createAdmission`. App/PRICE/other branches retain the current unsupported methods. No public constructor accepts an allowlist, verifier, row, quote, repository, policy callback or boolean grant.
 
 Keep the existing physical caller shape. `generation.requireSource(request)` accepts exactly one of:
 

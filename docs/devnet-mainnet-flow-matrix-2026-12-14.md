@@ -68,15 +68,15 @@ Status vocabulary: **deployed preview** means browsing-only availability; **sour
 
 | Workstream | Status / next concrete gate | Owner |
 | --- | --- | --- |
-| Fixed reward-vault permits | **Open.** Approved private fee quote/native atomic payment and existing setup eligibility, exact reservation/message/quote pins and revalidation; other kinds remain closed. | Root / custody |
-| Selected app mode/private producer HTTP | **Open.** Review a safe selected mode and actual authenticated typed endpoint/lifecycle composition; restrictive preview stays unchanged. | Root / Core |
-| Launch bootstrap/wallet capture | **Open.** Integrate reviewed private setup facts with fixed native quote and actual route; durable creator approval/original before transport. | Launch / Root |
-| Trade-event/wallet-paid producers | **Open.** Actual typed paid sources, immutable beneficiaries and recovery evidence for each family. | Flow owners / custody |
-| Independent price/provider delivery | **Open.** Actual physical price role and private contribution, genuine provider delivery and independent billing proof. | Price / agency / Root |
-| Physical writers/recovery | **Open.** Complete writer census with global reservations, archive acknowledgements and same-original recovery. | Custody / operations |
+| Fixed reward-vault permits | **Source checked; genuine acceptance open.** Private approved fee/native birth, exact preparation, actual primary-only permit, independent signer/send tickets and synthetic terminal proof. Final SQL release lock and synchronous FILE check close the revocation race. Other kinds remain closed. | Root / custody |
+| Selected app mode/private producer HTTP | **Partially integrated.** Separate pinned app mode, startup/shutdown and canonical typed reward-vault client are implemented. Public route/UI integration and actual authenticated owner journeys remain; restrictive preview stays unchanged. | Root / Core |
+| Launch bootstrap/wallet capture | **Partially integrated.** Private setup facts reach fixed native quoting and preparation. Router/precreation/publication routing and genuine launch acceptance remain. | Launch / Root |
+| Trade-event/wallet-paid producers | **Open.** Creator paired-funding preparation now captures exact wallet signatures privately, including late replies and restart recovery. Its public route and financial family permit, plus other paid sources/beneficiaries, remain pending. | Flow owners / custody |
+| Independent price/provider delivery | **Open.** Independent price foundations are preserved. Genuine role/source signing, provider delivery and independent billing proof remain separate gates. | Price / agency / Root |
+| Physical writers/recovery | **Partially checked.** Three remaining legacy transports, generic selected RPC/WS/CONNECT and seven precise CLI entries refuse unsupported work. Complete family writer census, real recovery/restore and operations qualification remain. | Custody / operations |
 | Production/genuine acceptance | **Open.** Local candidate checks pass within their recorded scope; real custody/auth/funding, restore/rotation/endurance and genuine Devnet journeys remain before Mainnet. | Root / owners / operations |
 
-The [activation plan][activation] gives concrete source symbols and dependencies. Five unfinished prerequisite drafts, their exact bytes and RED diagnostic remain in ignored local storage; they are outside maintained runtime source. Setup-v1 and identity-v2 reviewed source remain intact.
+The [activation plan][activation] gives concrete source symbols and dependencies. Seven specialist lanes supplied bounded implementations, regression tests and independent review. The [later source verification][activation-source] distinguishes actual isolated-owner QA capabilities from genuine acceptance. Five historical prerequisite drafts, their exact bytes and RED diagnostic remain preserved in ignored local storage; reconstructed maintained implementations have separate evidence. Setup-v1 and identity-v2 reviewed source remain intact.
 
 ## Evidence limits and maintenance
 
@@ -98,3 +98,4 @@ The [checked-in sanitized source checkpoint][source] preserves historical packet
 [activation]: superpowers/plans/2026-12-14-remaining-activation-tasks.md
 
 [merge]: evidence/devnet-main-merge-verification-2026-12-14.json
+[activation-source]: evidence/devnet-activation-source-verification-2026-12-14.json

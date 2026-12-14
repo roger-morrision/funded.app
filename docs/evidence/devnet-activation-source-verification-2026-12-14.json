@@ -1,0 +1,622 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-14",
+  "scope": "Undeployed Devnet source engineering verification; synthetic native bank, deterministic QA keys and fresh isolated PostgreSQL. Not genuine Devnet or Mainnet financial acceptance.",
+  "baselineCommit": "aac8c1b6948dcb627a29b25e1e5a3d70b085eae9",
+  "testedTree": "f497c1fe70f8e19acb39772760f6e1204dcea0e4",
+  "qaCommit": "169b485620c888b274ab33c9b3f5473fb98617ce",
+  "rawGitBlobFiles": 3202,
+  "sourceArchiveSha256": "abee2120cb53d4a285c8cf577432b92dd9fa4f0316c85127d89182c73a2ce576",
+  "runtimeAndConfigurationBlobSetSha256": "7c4b05dfb2487ed4fe153662add14ad09dd84f75acc4377bcc5536934af64357",
+  "snapshotMethod": "Temporary Git index and detached QA worktree; all files overwritten and hash-verified from raw Git blobs. Public approved ProgramData separately verified and added to archive before node_modules junction.",
+  "postSnapshotChanges": [
+    {
+      "path": "tests/devnet-app-selection.test.mjs",
+      "change": "Removed one blank EOF line from a test; no JavaScript statement changed. Focused test passed1/1. Runtime/configuration blobs remain identical."
+    }
+  ],
+  "delegation": {
+    "specialistLanes": 7,
+    "maximumConcurrentSpecialists": 3,
+    "rootRole": "Integration, ownership, final verification and local merge",
+    "lanes": [
+      "Launch fee and eligibility",
+      "SQL isolation/app mode; fixed source permit and physical pipeline",
+      "Locked budget/release/FILE admission",
+      "Paired wallet capture and preparation finalizers",
+      "Legacy writer/CLI/RPC guards and typed app client",
+      "Independent code review and interleaving probes",
+      "Maintained strict native verification runner"
+    ]
+  },
+  "verification": {
+    "security": {
+      "success": true,
+      "counts": {
+        "tests": 2245,
+        "passed": 2245,
+        "failed": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "required": 2162,
+      "requiredPassed": 2162,
+      "errors": [],
+      "files": 358,
+      "durationMs": 530734.3828,
+      "resultSha256": "62fb4a3da031379a4c3a9aea1b1a649aacea3d5502c0e38c63800531bad60df0"
+    },
+    "native": {
+      "success": true,
+      "counts": {
+        "tests": 80,
+        "passed": 80,
+        "failed": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "required": 74,
+      "requiredPassed": 74,
+      "errors": [],
+      "runId": "funded-devnet-custody-75e24f53-9731-4ef8-bf32-bc1b86c22e81",
+      "sourceSha256": "abee2120cb53d4a285c8cf577432b92dd9fa4f0316c85127d89182c73a2ce576",
+      "inventorySha256": "8378a6aee6064250988041bfe927d402c92f379627a11d655bc9fe5bd252f109",
+      "nodeImage": "sha256:21ccf451ac269f14859897ec49ebadca097683852dbf6944ba4f9d34f9730457",
+      "postgresImage": "sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73",
+      "network": "none",
+      "syntheticNative": true,
+      "liveAcceptance": false,
+      "cleanupConfirmed": true,
+      "reportSha256": "ab126639799e51ef834e736ce11201c872b5cb07066c7a29d95604329e6e928c"
+    },
+    "productionIntegration": {
+      "success": true,
+      "counts": {
+        "tests": 181,
+        "passed": 180,
+        "failed": 0,
+        "skipped": 1,
+        "todo": 0
+      },
+      "required": 176,
+      "requiredPassed": 176,
+      "errors": [],
+      "scope": "Actual offline private HTTP, cryptographic messages, journals and recovery with public ELF/capture inputs and mocked chain. Not live Mainnet acceptance.",
+      "skippedCases": [
+        {
+          "file": "tests/readiness/token-conversion-bootstrap.test.mjs",
+          "name": "file custody stays lazy through bootstrap and invalid requests, then signs after durable review once"
+        }
+      ],
+      "resultSha256": "f646a4fe6fb86c3683f69f25081e000a65da312be4d30d726cb1b6c410662b97"
+    },
+    "syntax": {
+      "files": 2099,
+      "exitCode": 0,
+      "logSha256": "b9dd3f3bdca2b49938dba1df2ba6e653cb9cd47607b318e766c86c8dd172748e"
+    },
+    "sourceBudget": {
+      "maintainedFiles": 2398,
+      "passed": true
+    },
+    "cssBudget": {
+      "files": 138,
+      "important": 537,
+      "importantLimit": 538,
+      "hexColors": 2683,
+      "hexLimit": 2683,
+      "passed": true
+    },
+    "browserBuilds": [
+      {
+        "target": "devnet",
+        "passed": true,
+        "logSha256": "91219b1ad586a815a124b20f28bb55ac000a8dafbb6061d9dc14ff45b0ef4c23"
+      },
+      {
+        "target": "mainnet",
+        "passed": true,
+        "logSha256": "8306709ce96f60f415e5ab9d666c31a2236255a23e3e8a37154a8335a1072ce2"
+      }
+    ]
+  },
+  "independentReview": {
+    "finalScopedVerdict": "Clear after fixes; not an operational custody certificate.",
+    "closedFindings": [
+      "Quote finalizer lost/wrong acknowledgement and drain uncertainty",
+      "Late selected RPC transport across rate/submission awaits",
+      "Preparation finalizer acknowledgements and whole-owner poisoning",
+      "Consistent secure token FILE reads on every client transport",
+      "Final source revocation during payer-lock wait: active SQL state under shared operator/payer locks plus synchronous actual FILE marker check after last await"
+    ],
+    "finalLockProbeArchiveSha256": "878dd3d6b62958a81ff3472397ca4e12c3f38eb007df0f24a0c8ba9fa59abbf4"
+  },
+  "liveActions": {
+    "realKeysUsed": false,
+    "liveTransactionsSent": false,
+    "providerPostsOrPayments": false,
+    "deployed": false,
+    "remotePush": false,
+    "mainnetEnabled": false
+  },
+  "remainingGates": [
+    "Genuine Devnet new-source and connected-wallet acceptance with actual custody/credentials and funding",
+    "Public route/UI integration and full launch/router/publication ordering",
+    "Other trade/reward/X/paired/community/agency family producers and source permits",
+    "Approved community app-owner signature and genuine cohort/history/scale evidence",
+    "Provider delivery and independent billing acceptance",
+    "Complete writer/restore/rotation/endurance/operations qualification",
+    "Mainnet release/custody/budget/funding packet and all14 live cases after Devnet closeout"
+  ],
+  "limits": [
+    "Counts overlap; do not add scoped runs into a release total.",
+    "Root engineering capability and synthetic key use are not genuine source acceptance or an operational SourcePermit rollout.",
+    "Earlier shared QA-schema diagnostic is excluded; authoritative native runs use fresh UUID-owned resources.",
+    "The Windows-only diagnostic of a Unix SIGTERM assertion is not counted as success; its separate Linux API run passed.",
+    "Historical archives, logs, QA worktrees and original unfinished drafts remain preserved locally."
+  ],
+  "changedSourcePins": [
+    {
+      "path": "config/devnet-custody-native-tests.json",
+      "blob": "e8420e123f1103a904590beb5649b35105f0abb0",
+      "bytes": 8846,
+      "sha256": "7bdbe87a3ed94a2d62b67cedb22d5b9b47f1e250c9eb0c680adb15df5a9c6a4c"
+    },
+    {
+      "path": "config/security-tests.json",
+      "blob": "7cf22152566925112a60588611ad9f46e51c5d20",
+      "bytes": 255518,
+      "sha256": "60f6a721fa2070a75639e1e35732bc3585b3db6f9f764dd8ad77356c2c5fe2d3"
+    },
+    {
+      "path": "db/devnet-isolation-view-hashes.json",
+      "blob": "3cdf999ee393da964b7b55725d7fb701a180e371",
+      "bytes": 274,
+      "sha256": "6bf1ad6686ba74faee8d6e2687735939ea736844e4041e2a2e9ab13c459679f2"
+    },
+    {
+      "path": "db/devnet-isolation.sql",
+      "blob": "487b22bf7566e054cd5038068f540f063898caac",
+      "bytes": 13492,
+      "sha256": "354127c1817cacd1232fae699aae63f08e97a60a82cee26851a2379eb8088dd0"
+    },
+    {
+      "path": "package.json",
+      "blob": "8b1b429f0a72cf758a6f79266ea7275cb3cc8e5c",
+      "bytes": 3679,
+      "sha256": "91f2cffb4d875bb76f0c84075c2f9a07f421d57c37f9c32735cc2791d8c6c61e"
+    },
+    {
+      "path": "scripts/configure-price-signer-devnet.mjs",
+      "blob": "5b0d263568760866d1e52d0916e1d16a778a41bb",
+      "bytes": 4892,
+      "sha256": "606e74a802a8a2d6fc6a3e8e839f584cf5bc5bfe4fa946039c7a80b1aa737cb0"
+    },
+    {
+      "path": "scripts/initialize-router.mjs",
+      "blob": "02a089fc5b76e576cfea71ab024c23d2537f5bfc",
+      "bytes": 2953,
+      "sha256": "76ba0f3bef06d9d97da185190da47756c4b31d46b1095c3b7ce80f744d760bc0"
+    },
+    {
+      "path": "scripts/repair-router.mjs",
+      "blob": "5843f5179fc5069bfe4c8ac1232e490dacf5cf3c",
+      "bytes": 1699,
+      "sha256": "2c9e869fb8c4b78d27bf187de3d0ce411c9fb8841e1bf4e392ceec58e296b209"
+    },
+    {
+      "path": "scripts/run-agency-buyback-worker.mjs",
+      "blob": "43da005cc00270c9469ce36d06a9bf94fee0e052",
+      "bytes": 4784,
+      "sha256": "ca7156b141fdd671d9d02e62474db241d8581c9d991113ed8a6045fd9d50b8f0"
+    },
+    {
+      "path": "scripts/run-v3-buyback-worker.mjs",
+      "blob": "d4c0a40c9f6318a409313fdc867d032bb550fc1d",
+      "bytes": 3881,
+      "sha256": "3508ba2355204c7d0ead336b67ee050487b3994c52b4860c6c34642310bb3938"
+    },
+    {
+      "path": "scripts/settle-router.mjs",
+      "blob": "bffe23c7e8e291cba353225e7a5b54d4f67e1057",
+      "bytes": 2238,
+      "sha256": "287fd19a510f14e7ed6d9d1509f7ca1454b0617a594d246cdce52c1480eaad9b"
+    },
+    {
+      "path": "scripts/transfer-devnet.mjs",
+      "blob": "c813a3c104d77e3226ee7ceffd525da54f7c7b33",
+      "bytes": 1311,
+      "sha256": "c9b3adf23c3c39a0cfbf6265bad19b665e32bab68eed3a514ac57414685ab764"
+    },
+    {
+      "path": "scripts/verify-devnet-custody.mjs",
+      "blob": "991a7e4a3afc413211c5a7581c7e7be52c5b52f1",
+      "bytes": 10869,
+      "sha256": "dc688ee80f44ec09be34021fdcb7d6aca5370e8e0632c9ceacc35647278674d3"
+    },
+    {
+      "path": "server/application-services.mjs",
+      "blob": "dbaa00434bf68ef683714bc50642df046e9f4902",
+      "bytes": 5660,
+      "sha256": "52633f5ffed8404d755b780fc0e756a579fd6475d91da791383b673a0a48a2ce"
+    },
+    {
+      "path": "server/application-shutdown.mjs",
+      "blob": "84bd5479a884eb12c62e9cc06b65d9b75d9ea2dd",
+      "bytes": 954,
+      "sha256": "cb9fb3ccb233a02377687b9ed42e12bb25a63f61837fa66f331b54e2edca513e"
+    },
+    {
+      "path": "server/automatic-reward-file-repository.mjs",
+      "blob": "0b8ba3b567459cbe4eaa582d1d9ca905d4a9d970",
+      "bytes": 19564,
+      "sha256": "8efcdb66a54b43ad53dd3f35c2fdb7f4b1cef72aa4a202fd94dd5c601cf8bde8"
+    },
+    {
+      "path": "server/collection-transaction.mjs",
+      "blob": "d3bd0e3a4e9d11cc590b28f624d2e291a49c64e7",
+      "bytes": 2958,
+      "sha256": "1c38691ae73dda35a23e70a3d99717750561ae8d563047b535ce1dc481a22a8d"
+    },
+    {
+      "path": "server/creator-settlement-transaction.mjs",
+      "blob": "77a8e92d2681b00bb1b17d0c8d9699ff7ff4920b",
+      "bytes": 9506,
+      "sha256": "8ceb8554a39d4813b5573375f5f38b13b4e6308bf163f092064737156d3ca55c"
+    },
+    {
+      "path": "server/custody-launch-service-quote.mjs",
+      "blob": "1a730e86680ae596deff107df81597bd932a3a21",
+      "bytes": 8971,
+      "sha256": "70bf70610dcd3892b9c49f0b644f4ab5c020094cb066585523389b4b4c4710b7"
+    },
+    {
+      "path": "server/custody-launch-setup-eligibility.mjs",
+      "blob": "af903a76e91d5d68b2e4f5278bc7a291afd16a64",
+      "bytes": 10597,
+      "sha256": "8d717abc90e3b6389cdc0dc5eaa04090269c1e7bbe2dff0128331926b0c573c9"
+    },
+    {
+      "path": "server/custody-legacy-signer-boundary.mjs",
+      "blob": "13963924e56c11706f0cb1e9a7bbaaceaf2e5beb",
+      "bytes": 935,
+      "sha256": "7a2352313c257f71d32eb3f56fe2acc509ea941a00678f6b531114e3977f4472"
+    },
+    {
+      "path": "server/custody-native-costs.mjs",
+      "blob": "1815934446efce8e7fc2307eb7ee61b77d9a733f",
+      "bytes": 14917,
+      "sha256": "084e07aeef9f881630d718bcd89109e914490cb61fdc5f6a9d4db2011efc1cb3"
+    },
+    {
+      "path": "server/custody-native-launch-setup-adapter.mjs",
+      "blob": "0f555845870834db6a0e4f1b5626ada6cd4671bf",
+      "bytes": 8446,
+      "sha256": "6dc42803f7be25ff5664680a4738c4f68165aff0f0b2afa6f3fbf2c3554ccaf4"
+    },
+    {
+      "path": "server/custody-paired-wallet-preparation.mjs",
+      "blob": "ee8804458a492aa36972b5c96170e07e5fbee692",
+      "bytes": 13381,
+      "sha256": "9f72fc2888f5263a5ca2c72565f38e9eba185b5ea4e3be7d12e7eca19f0ae2c2"
+    },
+    {
+      "path": "server/custody-preparation-producer.mjs",
+      "blob": "82e03dcf0bffc17c17c0e4d199230b40889533e3",
+      "bytes": 10370,
+      "sha256": "8880aa842e442f9290af07124c9b908e9809c127cb0351c00a053e98b0f09069"
+    },
+    {
+      "path": "server/custody-reservation-journal.mjs",
+      "blob": "3822ef7b34c5fbba3390336a7f1e84c4b0ae84f6",
+      "bytes": 34034,
+      "sha256": "ef25a3f5179a2382d6cf3ee5a9c6ff34422dc9470ca5abda5be784edadedd7df"
+    },
+    {
+      "path": "server/custody-resident-client.mjs",
+      "blob": "100b2a131a60d0b7d30604793d4c103b70dbc9be",
+      "bytes": 9643,
+      "sha256": "c8bc7c41061ea71aaa50e8642d0d510da6492057e4e16192ff920b56b445ae78"
+    },
+    {
+      "path": "server/custody-resident-execution.mjs",
+      "blob": "b543097da8aa42a010d9ea1429928f5cfc299672",
+      "bytes": 9856,
+      "sha256": "fd4d366c88013611d775e3dcf7220f49443a6a898ace0b71e1eaf0fce3b99a6f"
+    },
+    {
+      "path": "server/custody-resident-signer.mjs",
+      "blob": "73a60ad0d74db6eb1956980353db13b1609ac719",
+      "bytes": 8992,
+      "sha256": "bf8a8abf65d4bc66244dab27c826d7caac5fb0ac524d8ac19826ac9433047d86"
+    },
+    {
+      "path": "server/custody-reward-preparation-source.mjs",
+      "blob": "61de285019939593fc5fe3c3319cf646039e859e",
+      "bytes": 1640,
+      "sha256": "d9e78e559495f4e0c23df00bbaa824f269b44bf6041ae9045a92b6a338437d6a"
+    },
+    {
+      "path": "server/devnet-app-selection.mjs",
+      "blob": "417e75961f17999e296c2e7e6cf2aefa26765edb",
+      "bytes": 1019,
+      "sha256": "9d69e50cc9bbb7bb35856aebc47d236fd84e62414b0fa61c19aa5f8a1f37eb72"
+    },
+    {
+      "path": "server/devnet-generation-admission.mjs",
+      "blob": "5d9cebfd61e62293946e3d110c1a04d69a0643b6",
+      "bytes": 16011,
+      "sha256": "52145e467fa75910f4e3b692545821977d3c81637f5d3dcc2b3550f3f8020faf"
+    },
+    {
+      "path": "server/devnet-generation-custody-source.mjs",
+      "blob": "885c23994f4aa886bfb0120c7625f418858571e6",
+      "bytes": 9807,
+      "sha256": "a50575f0504fde9c3cc55ec24a4809bb59b7c95404ef9367ebd5d6d4a3dbc7ea"
+    },
+    {
+      "path": "server/devnet-generation-policy.mjs",
+      "blob": "4200073b52405c7e186a4f83486c497d6535ef78",
+      "bytes": 19957,
+      "sha256": "ad5c7d700cb4ee3d7c2c2eb921f2c0f9d050684e96420d71d0ed0e1bc205feaa"
+    },
+    {
+      "path": "server/fee-router-service.mjs",
+      "blob": "cf2ddca563ee07a9131774c5665691efc994870e",
+      "bytes": 16820,
+      "sha256": "5935b2d72698450683522ec79f56aea7ac657e6be7a26dab301895f44bd8106e"
+    },
+    {
+      "path": "server/index.mjs",
+      "blob": "0e5705a58396b4221d8f67b83bc35e0b258a1be0",
+      "bytes": 38206,
+      "sha256": "fbebbbfce78a577bba41242258aaa71f8d23251cc1e008afdb88b622ede274f7"
+    },
+    {
+      "path": "server/listener.mjs",
+      "blob": "53b7b2ae882fec9b7a2d7d6386992c78029fac5f",
+      "bytes": 7377,
+      "sha256": "a951130a8313c48d3de7aceff8c4f24b4d0a7e1d18264731ad9c88d5b205c38a"
+    },
+    {
+      "path": "server/postgres-store.mjs",
+      "blob": "bdf99f41292e6f911af56e51893d34ab14cc44a8",
+      "bytes": 19789,
+      "sha256": "d1b628bba3b690934acefea1c757b8f976edb796e2498ff1e7e9b7640593808e"
+    },
+    {
+      "path": "server/postgres/custody-preparations.mjs",
+      "blob": "c2171f89b1545b2a5a4928b46e6ead44079e4b87",
+      "bytes": 7744,
+      "sha256": "3583e1d1df571727d3f44479737b66a531375c6c3be8ba497adfe51738e54c12"
+    },
+    {
+      "path": "server/postgres/custody-reservations.mjs",
+      "blob": "5670ecbe15c40dbdeb380295b0b0e1a2e1d3a18c",
+      "bytes": 12137,
+      "sha256": "4b326b9059850daefdacf23d0cf2954d5e325f4a40defe1390f767a30dc2a504"
+    },
+    {
+      "path": "server/postgres/isolation.mjs",
+      "blob": "0fe5dc84d26f2ac861f0d9e20d594b13cce63f4f",
+      "bytes": 15382,
+      "sha256": "69734dd491161ff546bc2a6a2282073892e326608cdff98a973587d10b3fc548"
+    },
+    {
+      "path": "server/postgres/launch-service-quotes.mjs",
+      "blob": "d22be6b3ddec1626a9761a49955f84d7db1d9cba",
+      "bytes": 6747,
+      "sha256": "17db3a708e1e0522dec93d9b45c5574fd48bec0f89b3ddac43350bf156fa5f60"
+    },
+    {
+      "path": "server/postgres/ledger.mjs",
+      "blob": "7bf3ae0a1900488adccd60c20ccdfbf8387ebd50",
+      "bytes": 25287,
+      "sha256": "c8f543c1d4bd5f563f9ea703c34e895c288719f179f165d6a6a9cd2068bc2123"
+    },
+    {
+      "path": "server/rpc-proxy.mjs",
+      "blob": "dd089b7f6ca4604e53e788a737c2822f6bd732b9",
+      "bytes": 11212,
+      "sha256": "5a1304eda68f9bccccce5b41d0f279cc999945887c1ed098ac3adbaecd831d1b"
+    },
+    {
+      "path": "server/rpc-websocket-proxy.mjs",
+      "blob": "6ed66f9e999fb2b04011eec3470b5844ecc648fa",
+      "bytes": 9019,
+      "sha256": "3dee78f75fa619e0929b1382e44de59950fdacfca1e5ddb34f2a7afe20f8b20d"
+    },
+    {
+      "path": "server/v3-buyback-transaction.mjs",
+      "blob": "14f133ed91db5df7a8f0f774e5a596c57e4de5ca",
+      "bytes": 3536,
+      "sha256": "78ae7373314bd5d7125c97e7a4cb4820cddcd277da9d6e392c923c2c5ad5a836"
+    },
+    {
+      "path": "tests/automatic-reward-generation-snapshot.test.mjs",
+      "blob": "a1618161a4bb40cfdf54b0aec6ec31e4055760e5",
+      "bytes": 2053,
+      "sha256": "4ad1716e7536d044a60d79ab1d0de9c7e37a3b7b714178b259e396f3b7b76256"
+    },
+    {
+      "path": "tests/custody-launch-service-quote.test.mjs",
+      "blob": "993e97e8ba412154f3b9e0980e993cad503693a5",
+      "bytes": 1441,
+      "sha256": "1b86322c55ec311ee5e97d60b57370e5a11e0e9f392adab6dc3c1b7d220b6db8"
+    },
+    {
+      "path": "tests/custody-launch-setup-eligibility.test.mjs",
+      "blob": "601d63f82954b8926fe63bfa1b0c63888adab5b7",
+      "bytes": 1838,
+      "sha256": "4e665de5c27a42ad86f15a1d70aeb9a4308e955302956cdc780623e52ee0f7e0"
+    },
+    {
+      "path": "tests/custody-legacy-cli-boundary.test.mjs",
+      "blob": "e8e9e43e1c831ba960ce72152e85d2a9c50714fa",
+      "bytes": 1796,
+      "sha256": "318878de707675ea19a97c6fb962211a165277bd6eac9ee6b867350ba9e2f970"
+    },
+    {
+      "path": "tests/custody-legacy-transport-boundary.test.mjs",
+      "blob": "eb9340e6555d1dd14d6e4f1b3ec3e48a3066b6dc",
+      "bytes": 5231,
+      "sha256": "ff37f3917cfadfb3a96d1a75080163b54b97ca2c0062e7f4d7e03041b4167d17"
+    },
+    {
+      "path": "tests/custody-paired-wallet-preparation.test.mjs",
+      "blob": "0f955f7308ccdcd01917614811ee7baccffa95d7",
+      "bytes": 1017,
+      "sha256": "cadac5801257227967044f48f75f107221f43f7a12ebcda5368244ffdc329620"
+    },
+    {
+      "path": "tests/custody-resident-client.test.mjs",
+      "blob": "e9702fee61ec311a7713d96a5fc930c5f7a82e86",
+      "bytes": 1549,
+      "sha256": "e0bbd149645cfd8e406ea993693d0677f730227a669cac5b925a037c2e368952"
+    },
+    {
+      "path": "tests/custody-rpc-transport-boundary.test.mjs",
+      "blob": "f29cd76d62f91efed5aa7362cc799867500e6c2b",
+      "bytes": 7968,
+      "sha256": "e85ebec7d918a624297b3299ae58b144e0a02d3371b77a4b1f54fd952c19e7b7"
+    },
+    {
+      "path": "tests/custody-source-admission.test.mjs",
+      "blob": "f7f6562679576a64c4a98d7d4bb29ed9087867f0",
+      "bytes": 801,
+      "sha256": "495372523bbc525c80455c6d1f9e2472c905b5f0ebd112229b8152714ea8692c"
+    },
+    {
+      "path": "tests/devnet-app-selection.test.mjs",
+      "blob": "7b1bbf29ceeb0c81b75cfa2331e8a014b3efc3e3",
+      "bytes": 1152,
+      "sha256": "74041dda223b8d1d72114cfdd9619269a7861c9834245c586cabca7c8386dc17"
+    },
+    {
+      "path": "tests/devnet-custody-native-runner.test.mjs",
+      "blob": "83f197eb8d2c442ead621c94c153e78aafb58a91",
+      "bytes": 3955,
+      "sha256": "c7fe034921fe4127b8ffd73499e6c0e809f55070478ca3fb76c8afe6f5446afb"
+    },
+    {
+      "path": "tests/devnet-generation-custody-api-mode.test.mjs",
+      "blob": "f797c994a8d8aef99d04748d0dd9fcef6e41e919",
+      "bytes": 5492,
+      "sha256": "7d39af1c13d8e582a2926600faeed26f27ebd4c967018b6c9f23f6d97428eb8f"
+    },
+    {
+      "path": "tests/helpers/custody-isolated-native-fixture.mjs",
+      "blob": "47e2769c5317520a8cdfd62ce4f13b466aae6223",
+      "bytes": 7359,
+      "sha256": "796ee1ce9a80e53244ce016b15e48ffd8a91a6bd350cf3202cd7decf1675d64a"
+    },
+    {
+      "path": "tests/helpers/custody-launch-setup-fixture.mjs",
+      "blob": "8d3df034b07026938f4b653853ea2c10db72aae9",
+      "bytes": 6550,
+      "sha256": "0ed6f4dbcaae8c23168e4ca2a51e1adc0d8f432a19c6e344efc7886b78fb218c"
+    },
+    {
+      "path": "tests/helpers/custody-paired-wallet-fixture.mjs",
+      "blob": "dec9376f57ee93b4fc8b0ee8c3eaf957b5355c08",
+      "bytes": 2708,
+      "sha256": "d844f26abe66cd2334baf53a27503b0d685e50067719e57548b6b727ad09ba1b"
+    },
+    {
+      "path": "tests/helpers/custody-source-physical-fixture.mjs",
+      "blob": "8de67714764133c68d193da921d86abc21aa34e4",
+      "bytes": 4192,
+      "sha256": "480ad2b34d252afc28b5e2656d29f2722d5e15cac7ee3f0a94f13bf8584054e2"
+    },
+    {
+      "path": "tests/helpers/devnet-isolation-fixture.mjs",
+      "blob": "cba6f225cca2d7756084f53a442573c807da1528",
+      "bytes": 25451,
+      "sha256": "26199c668ef9162135949de28e1524e6a0eb5c3918e0b0fd14f49756c2d4ef85"
+    },
+    {
+      "path": "tests/helpers/paired-claim-fixture.mjs",
+      "blob": "c498df74f4b7f61f7a2f7e3ba46f371c3e1e37b3",
+      "bytes": 18085,
+      "sha256": "d70e721a35df022538d9577227bbcb5e2a5376be694a3c51e7b2507a063a00f0"
+    },
+    {
+      "path": "tests/native-linux/custody-app-composition.test.mjs",
+      "blob": "c41ad43453522187f76bea38a522b030d394a018",
+      "bytes": 1416,
+      "sha256": "1667d14c8ffdf89e3e18e2a1e1d6066c553aa19cc7896f2833d464a16cdda048"
+    },
+    {
+      "path": "tests/native-linux/custody-launch-service-quote-finalizer.test.mjs",
+      "blob": "df30d4b4f3de16c6b49c70fa84e449002d93ac56",
+      "bytes": 3660,
+      "sha256": "be504874b917ebf8ebef8a8a430bc3c2273fc952158edc14c33e8c211db3c94a"
+    },
+    {
+      "path": "tests/native-linux/custody-launch-service-quote.test.mjs",
+      "blob": "38f6b7446d678b78cb860ff0d64a8c10ca2e70e1",
+      "bytes": 5283,
+      "sha256": "a509da13c3d73719f96ba2dc425d4c9eb2bed20b346ecc616313b5df809bbe80"
+    },
+    {
+      "path": "tests/native-linux/custody-launch-setup-dispatch.test.mjs",
+      "blob": "3e2579e013fe191b3940c1b845faea9863d5f5ae",
+      "bytes": 3346,
+      "sha256": "20948eabc3e9b6dfaee75ec5f7671ab0f70b9ae4e131c8496211381cd3a45512"
+    },
+    {
+      "path": "tests/native-linux/custody-launch-setup-eligibility.test.mjs",
+      "blob": "12cf1e10bf56cb1280834f85f5e5308584d11056",
+      "bytes": 6729,
+      "sha256": "768fefcaf7332865477ddf5a1c9b544723f1268c37a61c6df6ef1e956a5144bf"
+    },
+    {
+      "path": "tests/native-linux/custody-paired-wallet-preparation.test.mjs",
+      "blob": "6f2647a60d3dac1e9e6f7c8bcf008949365ea1be",
+      "bytes": 13378,
+      "sha256": "ef748155e892997f8afaf4564df1a45a281cb30a4b84ede0869867647a07d39b"
+    },
+    {
+      "path": "tests/native-linux/custody-preparation-finalizers.test.mjs",
+      "blob": "c3ff617511b5f0203757f11fbb6edcf2ac85568e",
+      "bytes": 4245,
+      "sha256": "7e2a8b2ea25f03e2dbfdabf635334566f619dd04ec4f8a54e63622e3602737ae"
+    },
+    {
+      "path": "tests/native-linux/custody-resident-client-preparation.test.mjs",
+      "blob": "9c8f782f1804a47df2099dd0b7a479d56ce642e9",
+      "bytes": 10703,
+      "sha256": "d1dd57c74145a10c89e4320fd2999eef9e2f78b3f42fb81c6a44485073b1e529"
+    },
+    {
+      "path": "tests/native-linux/custody-setup-physical-source.test.mjs",
+      "blob": "5a4d9ca2ee777a96e389eabaec3e107f195a7837",
+      "bytes": 10003,
+      "sha256": "bada88d6573266c5e4b42ee10179c734b973aec9e703462693d4e82af3c7ed37"
+    },
+    {
+      "path": "tests/native-linux/custody-source-admission-revocation.test.mjs",
+      "blob": "0344effe8006f0fad1e691a5f3f189c0776bb4be",
+      "bytes": 5914,
+      "sha256": "05451eec4a81a6f6243e9c4dbaaa8c9e745bd149c28f185b38d21dcb74b98ff2"
+    },
+    {
+      "path": "tests/native-linux/custody-source-admission.test.mjs",
+      "blob": "0abbffa0d17f75b2866cf9693e52c232b9493a15",
+      "bytes": 20732,
+      "sha256": "a53c3a87726ca551da5da1dfb2a06a179f93cac9b9a8b59d6cee36667a7516b9"
+    },
+    {
+      "path": "tests/native-linux/devnet-generation-custody-source.test.mjs",
+      "blob": "fc82f739460a18e1f7d32b91e08023852f3b604e",
+      "bytes": 6405,
+      "sha256": "8de964ae978b7e0aa38ae12aa606fe6f09a56035094b207cb5be5194ea6d0546"
+    },
+    {
+      "path": "tests/native-linux/devnet-launch-service-isolation.test.mjs",
+      "blob": "614c8a74b44fb8c1aa841550ea177c3f1d784d2c",
+      "bytes": 10466,
+      "sha256": "7bfec04f36fcba6d6a3469d2723db054400e6eca33cecf31eb2f2b6b03758a3c"
+    }
+  ]
+}

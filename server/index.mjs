@@ -1,6 +1,6 @@
 import './process-startup.mjs';
-import {requireDevnetResetPreview} from './devnet-reset-preview.mjs';
-import {validateDevnetGenerationSelection,assertDevnetGenerationRuntimeMode,loadDevnetGenerationPolicy} from './devnet-generation-policy.mjs';
+import {captureDevnetAppSelection,assertDevnetAppSelectionCurrent} from './devnet-app-selection.mjs';
+import {loadDevnetGenerationPolicy} from './devnet-generation-policy.mjs';
 import {initializeDevnetGeneration} from './devnet-generation-admission.mjs';
 import {primaryRichRuntime} from './primary-rich.mjs';
 import {publicState} from './public-state.mjs';
@@ -89,13 +89,11 @@ import { normalizeDevnetMetadataOrigin, DEVNET_METADATA_ORIGIN } from '../devnet
 import { createTokenChatSessions } from './token-chat-session.mjs';
 import { createXUserResolver } from './x-user-lookup.mjs';
 import {createAppWalletReferralAuth} from './app-wallet-referral-auth.mjs';
-assertDevnetGenerationRuntimeMode({env:process.env});
-const resetPreview=requireDevnetResetPreview(process.env);
-const generationSelected=validateDevnetGenerationSelection(process.env);
+import {createCustodyResidentClient} from './custody-resident-client.mjs';
+const appSelection=captureDevnetAppSelection(),{custodyAPI}=appSelection;
 const generationPolicy=await loadDevnetGenerationPolicy();
 loadServerEnvironment();
-if(requireDevnetResetPreview(process.env)!==resetPreview)throw Error('Devnet reset preview must be explicitly selected before local environment loading.');
-if(validateDevnetGenerationSelection(process.env)!==generationSelected)throw Error('Devnet generation must be selected before environment loading.');
+assertDevnetAppSelectionCurrent(appSelection);
 const solanaCluster = deploymentCluster(process.env);
 const port = Number(process.env.PORT || 8787);
 const host = String(process.env.HOST || '127.0.0.1');
@@ -118,6 +116,7 @@ const pumpApiUrl = String(process.env.PUMP_API_URL || 'https://frontend-api-v3.p
 const {solanaRpcUrl,fundedTokenMint,fundedSwapPool,getPrimaryRich}=primaryRichRuntime(process.env,solanaCluster);
 const generationAdmission=await initializeDevnetGeneration({policy:generationPolicy,env:process.env,store,rewardStore:automaticRewardStore,
   connection:generationPolicy?new Connection(solanaRpcUrl,'finalized'):null});
+const custodyClient=custodyAPI?createCustodyResidentClient({store,generation:generationAdmission}):null;
 const rpcMethods = new Set(['getAccountInfo', 'getMultipleAccounts', 'getBalance', 'getSlot', 'getGenesisHash', 'getTokenSupply', 'getTokenLargestAccounts', 'getTokenAccountsByOwner', 'getTokenAccountBalance', 'getSignaturesForAddress', 'getTransaction', 'getLatestBlockhash', 'getBlockHeight', 'isBlockhashValid', 'getSignatureStatuses', 'getFeeForMessage', 'getMinimumBalanceForRentExemption', 'getRecentPrioritizationFees', 'simulateTransaction', 'sendTransaction']);
 const publicPostPaths = new Set(['/api/rewards/preview', '/api/anti-sniper/analyze', '/api/referrals/registration/prepare', '/api/referrals/registration/verify', '/api/referrals/attribution/prepare', '/api/referrals/attribution/verify', '/api/referrals/session/prepare', '/api/referrals/session/verify', '/api/referrals/session/logout', '/api/referrals/session/combined/prepare', '/api/referrals/session/combined/verify', '/api/launches', '/api/listings', '/api/burn-receipts', '/api/devnet-metadata', '/api/token-metadata']);
 publicPostPaths.add('/api/airdrops/reserves/receipt');
@@ -253,7 +252,7 @@ const {
   v3RouterConfig,
   launchPolicyConfig,
   collectPumpCreatorFees,
-} = createFeeRouterService({ store, solanaCluster, solanaRpcUrl, fundedTokenMint, devnetTestMode, xConfig, resolveXUser });
+} = createFeeRouterService({ store, solanaCluster, solanaRpcUrl, fundedTokenMint, devnetTestMode, xConfig, resolveXUser,generation:generationAdmission });
 const appTradeReferrals=createAppTradeReferralRuntime({store,solanaCluster,solanaRpcUrl,referralPayoutKeypair,body,respond:json,referralSession,clientKey,generation:generationAdmission});
 const readReceiptEvidence = createReceiptEvidenceReader({ store, cluster: solanaCluster,
   connectionFactory: () => createReceiptRpcConnection(solanaRpcUrl, 'confirmed'),
@@ -497,4 +496,4 @@ async function handle(req, res) {
 
 await startApplicationServices({port,host,handle,solanaCluster,solanaRpcUrl,fundedTokenMint,getPrimaryRich,automaticRewardStore,
   v3AuthorityKeypair,keeperKeypair,referralPayoutKeypair,dailyBonusRuntime,store,appTradeReferrals,generationAdmission,
-  market:handleMainnetMarketRoutes,status:serviceStatusLifecycle,discovery:handleDiscoveryRoutes,tokenCache,productMetrics,walletReferralClient});
+  market:handleMainnetMarketRoutes,status:serviceStatusLifecycle,discovery:handleDiscoveryRoutes,tokenCache,productMetrics,walletReferralClient,custodyClient});

@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- This is a source implementation plan, not permission to deploy, open SourcePermits, load keys, sign, send or contact external providers. This planning lane changes documentation only; no commit/push.
+- The user's renewed fix-all instruction authorizes source implementation and isolated engineering tests, including fixed private permits and deterministic QA signatures against a synthetic native bank. The earlier documentation-only restriction described the planning lane. Genuine keys, live financial transport, external provider posting and deployment remain separate from these tests. The user also authorized committing code and merging locally to main after verification; this does not request a remote push.
 - Keep the deployed read-only preview separate from undeployed WIP. Its financial POST503 responses remain refusals, never successful acceptance.
 - No JSON, callback, session marker, copied owner, caller cost, URL label or global activation flag may create a grant. Unsupported writers keep their selected-generation refusals.
 - Preserve immutable economic aliases, unsigned messages, wallet contributions, consumed signer/send slots and uncertain originals across compatible releases/restarts. No reset or expiry-based rearming.
@@ -27,7 +27,9 @@
 4. A lost response/COMMIT acknowledgement or restart occurs between preparation, reservation, signing and send: recover the same original, keep unknown holds, consume no new slot; Tasks 1, 3 and 6.
 5. A worker, script, raw signer endpoint or compatibility path bypasses the selected private dispatcher: refuse before key/network dependencies; Tasks 2 and 6.
 
-## Current source baseline
+## Source baseline when planning began
+
+The later [source verification record](../../evidence/devnet-activation-source-verification-2026-12-14.json) supersedes the implementation gaps below for the fixed vault issuer, prerequisite quote/eligibility, selected app mode/client, paired creator wallet capture and scoped writer refusals. Broader route integration, other families, operations and genuine acceptance remain open; the baseline is retained to explain their dependencies.
 
 | Existing implementation | What remains in source |
 | --- | --- |
@@ -57,10 +59,10 @@
 
 **Interfaces:** Existing `generation.requireSource(request)` and `generation.assertCurrent({permit,...request})` retain their callers. New internal `createGenerationCustodySourceAdmission({context})` resolves only the actual custody bootstrap/store; its fixed dispatcher supplies those two methods. A sign request binds the retained reservation, `custody-sign`, source/hash, intent/hash, phase, message/quote hash and exact signer. A send request additionally binds the complete archived wire hash. These are proposed implementations, not existing public grant constructors.
 
-- [ ] Write a positive actual-writer test for reward-vault only, plus wrong/copy/app owner, changed quote/message/signer/source/epoch, unsupported family, superseded release, stopped/draining and duplicate consumed-slot cases. Assert all rejection paths precede key/network getters.
-- [ ] Implement the issuer inside the existing private `sourcePermits` ownership boundary. Read the actual immutable journal row and native source/current policy; reconstruct the fixed quote and verify current budgets/roles. For initial vault setup, consume Task 3's separate actual setup identity rather than pretending final registration already exists. A supplied row/hash never substitutes for that read. Revalidate the same pins after awaits through `assertCurrent`.
-- [ ] Run the new focused native file and existing prepared execution/signer/transport suites. Require actual factory ownership, exact signed archive acknowledgement before exposure, single transport consumption, native terminal and lost-ACK/restart recovery. Keep all other kinds/router/registration/trade permits compile-closed.
-- [ ] Freeze source/evidence and obtain independent review before any operational permit rollout. Local positive engineering tests do not themselves authorize a real send.
+- [x] Write a positive actual-writer test for reward-vault only, plus wrong/copy/app owner, changed quote/message/signer/source/epoch, unsupported family, superseded release, stopped/draining and duplicate consumed-slot cases. Assert all rejection paths precede key/network getters.
+- [x] Implement the issuer inside the existing private `sourcePermits` ownership boundary. Read the actual immutable journal row and native source/current policy; reconstruct the fixed quote and verify current budgets/roles. For initial vault setup, consume Task 3's separate actual setup identity rather than pretending final registration already exists. A supplied row/hash never substitutes for that read. Revalidate the same pins after awaits through `assertCurrent`.
+- [x] Run the new focused native file and existing prepared execution/signer/transport suites. Require actual factory ownership, exact signed archive acknowledgement before exposure, single transport consumption, native terminal and lost-ACK/restart recovery. Keep all other kinds/router/registration/trade permits compile-closed.
+- [x] Freeze source/evidence and obtain independent review before any operational permit rollout. Local positive engineering tests do not themselves authorize a real send.
 
 ## Task 2: Add a selected app mode and typed private producer access
 

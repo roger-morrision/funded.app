@@ -9,7 +9,11 @@ import {processLifecycle} from './process-lifecycle.mjs';
 import {drainAutomaticRewardTransactions} from './automatic-reward-store.mjs';
 import {createStartupSignalFence,processStartupSignalFence,STARTUP_ADMISSION_GROUPS} from './process-startup.mjs';
 import {requireDevnetResetPreview,devnetResetPreviewIdle} from './devnet-reset-preview.mjs';
-import {assertDevnetGenerationRuntimeMode} from './devnet-generation-policy.mjs';
+import assert from 'node:assert/strict';
+import {assertDevnetGenerationRuntimeMode,assertDevnetGenerationEffectiveConfig} from './devnet-generation-policy.mjs';
+import {requireDevnetGenerationAdmission} from './devnet-generation-admission.mjs';
+import {originalProcessStore} from './process-store-ownership.mjs';
+import {requirePostgresStoreIsolation} from './postgres-store.mjs';
 
 async function rollbackStartup(services,store,listenerDrain){
   const controllers=Object.values(services).filter(Boolean);
@@ -35,7 +39,8 @@ async function rollbackStartup(services,store,listenerDrain){
 }
 
 export async function startApplicationServices(context){
-  assertDevnetGenerationRuntimeMode({env:context.env??process.env});
+  const env=context.env??process.env,custodyAPI=assertDevnetGenerationRuntimeMode({env})==='custody-api';
+  if(custodyAPI){const actual=requireDevnetGenerationAdmission(context.generationAdmission);assertDevnetGenerationEffectiveConfig(actual.policy,env);assert(!actual.context.residentBootstrap&&!actual.context.custodyBootstrap&&!actual.context.priceBootstrap,'Actual app generation required for custody API services.');assert(originalProcessStore(context.store)===originalProcessStore(actual.store)&&requirePostgresStoreIsolation(context.store).component==='app','Custody API requires its actual isolated app reader.');await context.generationAdmission.assertReleaseCurrent();}
   const resetPreview=requireDevnetResetPreview(context.env??process.env);
   const {store,solanaRpcUrl,solanaCluster,signals=process,exit=code=>process.exit(code)}=context;
   const startupSignals=signals===process?processStartupSignalFence:createStartupSignalFence(signals);
@@ -43,6 +48,7 @@ export async function startApplicationServices(context){
     market:context.market,status:context.status,discovery:context.discovery,tokenCache:context.tokenCache,
     productMetrics:context.productMetrics,qaSourceFence:configuredQaSourceFenceShutdown,
     ...(context.walletReferralClient?{walletReferralClient:context.walletReferralClient}:{}),
+    ...(context.custodyClient?{custodyClient:context.custodyClient}:{}),
   };
   let rollback;
   const onStartupFailure=listenerDrain=>rollback??=rollbackStartup(shutdownServices,store,listenerDrain).then(confirmed=>{
@@ -56,7 +62,7 @@ export async function startApplicationServices(context){
       exit(0);
       return;
     }
-    if(resetPreview){
+    if(resetPreview||custodyAPI){
       shutdownServices.financialWorkers=devnetResetPreviewIdle();
       shutdownServices.launchEmails=devnetResetPreviewIdle();shutdownServices.migrationEmails=devnetResetPreviewIdle();
     }else{
@@ -65,7 +71,10 @@ export async function startApplicationServices(context){
     shutdownServices.migrationEmails=createMigrationPostEmailWatcher({store,connection:new Connection(solanaRpcUrl,'finalized'),cluster:solanaCluster});
     shutdownServices.launchEmails.start();shutdownServices.migrationEmails.start();
     }
-    return await startAppListener({...context,shutdownServices,onStartupFailure,startupSignals});
+    // A selected app carries no legacy financial constructors into the
+    // listener, including through eager object-spread getter evaluation.
+    const listenerContext=custodyAPI?Object.fromEntries(['port','host','handle','solanaRpcUrl','store','getPrimaryRich','onClose','env','standalone','lifecycle','signals','exit','logger'].map(name=>[name,context[name]])):context;
+    return await startAppListener({...listenerContext,shutdownServices,onStartupFailure,startupSignals});
   }catch(error){
     await onStartupFailure().catch(()=>{});
     throw error;

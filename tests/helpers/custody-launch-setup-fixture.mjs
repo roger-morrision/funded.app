@@ -1,0 +1,40 @@
+// Actual isolated PostgreSQL custody owner; synthetic signed SDK launch only.
+import assert from 'node:assert/strict';
+import {Keypair,TransactionMessage,VersionedTransaction} from '@solana/web3.js';
+import nacl from 'tweetnacl';
+import bs58 from 'bs58';
+import {devnetCustodyFixture} from './devnet-isolation-fixture.mjs';
+import {launchPreparationRequest,addManagedLaunchEvent} from './devnet-generation-launch-event.mjs';
+import {createLaunchSetupProducer} from '../../server/devnet-generation-launch-setup.mjs';
+import {createLaunchServiceQuoteProducer} from '../../server/custody-launch-service-quote.mjs';
+import {requireDevnetGenerationAdmission} from '../../server/devnet-generation-admission.mjs';
+import {launchServiceFeeInstructions} from '../../launch-service-fee.js';
+import {launchPolicyStatement} from '../../launch-policy-auth.js';
+import {buildCustodyRewardTransaction,deriveCustodyRewardIntent} from '../../server/custody-native-reward-builders.mjs';
+import {decodeCustodyWire,resolveCustodyNativeContext} from '../../server/custody-native-costs.mjs';
+export async function custodyLaunchSetupFixture(t,options={}){
+ assert(options&&Object.getPrototypeOf(options)===Object.prototype&&Reflect.ownKeys(options).every(name=>['claimChange','nativeChange','residentReferences'].includes(name)),'Exact synthetic setup fixture options required.');for(const d of Object.values(Object.getOwnPropertyDescriptors(options)))assert(d.enumerable&&Object.hasOwn(d,'value'),'Setup fixture references require data values.');
+ const {claimChange=null,nativeChange=null,residentReferences={}}=options;
+ const actual=await devnetCustodyFixture(t,{launchServicePolicy:true,residentReferences}),transactions=new Map(),f={...actual,store:actual.writerStore,transactions};
+ for(const account of f.accounts.values())if(account.lamports===undefined)account.lamports=2000000;
+ f.connection.getTransaction=async signature=>transactions.get(signature)||null;
+ f.connection.getSignatureStatuses=async signatures=>({context:{slot:f.clock.slot+1},value:signatures.map(s=>{const tx=transactions.get(s);return tx?{confirmationStatus:'finalized',err:tx.meta.err,slot:tx.slot}:null;})});
+ f.connection.getAccountInfoAndContext=async address=>({context:{slot:f.clock.slot+1},value:f.accounts.get(String(address))||null});
+ f.connection.getMinimumBalanceForRentExemption=async()=>1000;
+ f.connection.getFeeForMessage=async()=>({context:{slot:f.clock.slot+1},value:5000});
+ f.connection.isBlockhashValid=async()=>({context:{slot:f.clock.slot+1},value:true});f.connection.getBlockHeight=async()=>1000;
+ f.connection.getBalanceAndContext=async()=>({context:{slot:f.clock.slot+1},value:4000000000});
+ f.connection.sendRawTransaction=async()=>assert.fail('Synthetic setup fixture must never transport.');
+ const input=await launchPreparationRequest(f),prepared=await f.generation.prepareLaunch(input.request),quoteProducer=createLaunchServiceQuoteProducer({custodyResident:f.custodyOwner}),quote=await quoteProducer.issue({mint:input.record.mint,payer:input.record.creatorWallet}),event=await addManagedLaunchEvent(f,input);
+ const instructions=TransactionMessage.decompile(event.transaction.transaction.message).instructions,tx=new VersionedTransaction(new TransactionMessage({payerKey:input.creator.publicKey,recentBlockhash:event.transaction.transaction.message.recentBlockhash,instructions:[...instructions,...launchServiceFeeInstructions({payer:input.creator.publicKey,mint:input.mint.publicKey,quote,cluster:'devnet'})]}).compileToV0Message());tx.sign([input.creator,input.mint]);
+ const oldSignature=event.signature;event.signature=bs58.encode(tx.signatures[0]);event.transaction.transaction={message:tx.message,signatures:tx.signatures.map(s=>bs58.encode(s))};event.transaction.blockTime=Math.floor(Date.parse(quote.createdAt)/1000)+1;
+ const keys=tx.message.staticAccountKeys.map(String);event.transaction.meta.preBalances=keys.map(()=>4000000000);event.transaction.meta.postBalances=[...event.transaction.meta.preBalances];event.transaction.meta.postBalances[0]-=Number(quote.amountLamports)+5000;event.transaction.meta.postBalances[keys.indexOf(quote.recipient)]+=Number(quote.amountLamports);event.transaction.meta.fee=5000;
+ transactions.delete(oldSignature);transactions.set(event.signature,event.transaction);event.record.signature=event.signature;event.record.pumpFeeRoute.transaction=event.signature;event.record.launchServiceFee={quoteId:quote.id,policyHash:quote.policyHash,amountLamports:quote.amountLamports,recipient:quote.recipient};
+ if(claimChange)claimChange(event.record);event.record.policyStatement=launchPolicyStatement(event.record);event.record.policySignature=bs58.encode(nacl.sign.detached(new TextEncoder().encode(event.record.policyStatement),input.creator.secretKey));if(nativeChange)nativeChange(event.transaction);
+ const producer=createLaunchSetupProducer({custodyResident:f.custodyOwner}),registration={mint:input.record.mint,preparationId:prepared.preparationId,signature:event.signature,registration:event.record};
+ t.after(async()=>{producer.stop();quoteProducer.stop();await producer.drain();await quoteProducer.drain();});
+ const setup=await producer.recordNativeCreation(registration),context=resolveCustodyNativeContext({store:f.store,generation:f.generation}),registryContext=requireDevnetGenerationAdmission(f.generation).context;
+ const adapterInput={cluster:'devnet',programId:f.policy.generation.deployment.programId,programDataSha256:f.policy.generation.deployment.programDataSha256,mint:input.record.mint,blockhash:String(Keypair.fromSeed(new Uint8Array(32).fill(90)).publicKey),lastValidBlockHeight:2000},request={version:1,generationId:f.policy.generation.generationId,generationIdentityDigest:f.generation.publicDescriptor().generationIdentityDigest,genesisHash:f.policy.generation.genesisHash,authority:f.policy.generation.deployment.authority,family:'reward',sources:[{kind:'protected-v3-launch-setup',mint:input.record.mint,sourceHash:setup.setupId}],receivingWallets:[],adapter:{kind:'reward-vault-v1',input:adapterInput}};
+ Object.assign(request,deriveCustodyRewardIntent({request}));const vaultTransaction=buildCustodyRewardTransaction({kind:'reward-vault-v1',input:adapterInput,authority:request.authority});request.transactionBase64=vaultTransaction.serialize({requireAllSignatures:false,verifySignatures:false}).toString('base64');
+ return{...f,input,event,quote,quoteProducer,producer,registration,setup,request,context,registryContext,wire:decodeCustodyWire(request.transactionBase64),vaultTransaction};
+}

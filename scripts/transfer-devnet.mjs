@@ -1,6 +1,8 @@
 import { Connection, Keypair, PublicKey, SystemProgram, Transaction, sendAndConfirmTransaction } from '@solana/web3.js';
 import bs58 from 'bs58';
+import {refuseSelectedLegacySigner} from '../server/custody-legacy-signer-boundary.mjs';
 
+refuseSelectedLegacySigner();
 const secret = (await new Promise((resolve) => {
   let value = '';
   process.stdin.setEncoding('utf8');

@@ -3,7 +3,9 @@ import {attemptV3Buyback} from '../server/v3-buyback-attempts.mjs';
 import { createWorkerLifecycle, WorkerStoppingError } from './worker-lifecycle.mjs';
 import { createTradeWakePoll } from './trade-wake-poll.mjs';
 import { recordWorkerCycle } from './worker-health.mjs';
+import {refuseSelectedLegacySigner} from '../server/custody-legacy-signer-boundary.mjs';
 
+refuseSelectedLegacySigner();
 if (process.env.SOLANA_CLUSTER !== 'devnet') throw new Error('Automatic V3 buyback worker is Devnet-only.');
 const endpoint = new URL(process.env.FUNDED_INTERNAL_APP_URL || 'http://app:8787');
 const origin = process.env.CORS_ORIGIN || 'https://richpad.fun';

@@ -18,6 +18,7 @@ import {assertDevnetPostgresIsolation} from './postgres/isolation.mjs';
 import {createCustodyHistoryReader} from './postgres/custody-history.mjs';
 import {createWalletReferralIdentityRepository} from './postgres/wallet-referral-identities.mjs';
 import {createLaunchSetupRepository} from './postgres/launch-setup.mjs';
+import {createLaunchServiceQuoteRepository} from './postgres/launch-service-quotes.mjs';
 import {createCustodyPreparationRepository} from './postgres/custody-preparations.mjs';
 import {requireDevnetGenerationPolicy,requireDevnetGenerationIsolation,assertDevnetGenerationEffectiveConfig,assertDevnetGenerationResidentEffectiveConfig,devnetGenerationEnvironmentData,assertDevnetGenerationPriceEffectiveConfig} from './devnet-generation-policy.mjs';
 import {validateDevnetGenerationResidentSelection} from './devnet-generation-resident.mjs';
@@ -36,6 +37,7 @@ export function requireOwnedCustodyReservationRepository(store){const owned=writ
 export function requireOwnedWalletReferralIdentityRepository(store){const owned=writerOwner(store);assert(owned.walletReferrals,'Owned private wallet identity repository required.');return owned.walletReferrals;}
 export function requireOwnedCustodyPreparationRepository(store){const owned=writerOwner(store);assert(owned.custodyPreparations,'Owned private custody preparation repository required.');return owned.custodyPreparations;}
 export function requireOwnedLaunchSetupRepository(store){const owned=writerOwner(store);assert(owned.launchSetup,'Owned private launch setup repository required.');return owned.launchSetup;}
+export function requireOwnedLaunchServiceQuoteRepository(store){const owned=writerOwner(store);assert(owned.launchServiceQuotes,'Owned private launch service quote repository required.');return owned.launchServiceQuotes;}
 export function requireOwnedCustodyHistoryReader(store){const owned=owner(store);assert(owned.isolation?.component==='app'&&owned.isolationReady&&owned.custodyHistory,'Actual initialized isolated app history reader required.');return owned.custodyHistory;}
 export async function assertPostgresStoreIsolationCurrent(store){const owned=owner(store);if(owned.isolation){await owned.ensureReady();owner(store);}return owned.isolation?Object.freeze({component:owned.isolation.component,policy:owned.isolation.policy}):null;}
 export function requirePostgresStoreIsolation(store){const owned=owner(store);assert(owned.isolation&&owned.isolationReady,'Actual initialized SQL isolation required.');return Object.freeze({component:owned.isolation.component,policy:owned.isolation.policy});}
@@ -124,7 +126,7 @@ function createOwnedPostgresStore(databaseUrl,{isolation,historyPolicy=null,env}
       if (++rpcCharges % 1000 === 0) await pool.query('DELETE FROM rpc_rate_limits WHERE window_start < $1', [windowStart - 3_600_000]);
       return result.rowCount > 0;
     },
-    async close() { const owned=owners.get(store);if(owned.closed)return;owned.pairedClaims?.stop();owned.custodyReservations?.stop();owned.custodyHistory?.stop();owned.walletReferrals?.stop();owned.custodyPreparations?.stop();owned.launchSetup?.stop();await Promise.all([owned.pairedClaims?.drain(),owned.custodyReservations?.drain(),owned.custodyHistory?.drain(),owned.walletReferrals?.drain(),owned.custodyPreparations?.drain(),owned.launchSetup?.drain()]);owned.closed=true;await pool.end(); },
+    async close() { const owned=owners.get(store);if(owned.closed)return;owned.pairedClaims?.stop();owned.custodyReservations?.stop();owned.custodyHistory?.stop();owned.walletReferrals?.stop();owned.custodyPreparations?.stop();owned.launchSetup?.stop();owned.launchServiceQuotes?.stop();await Promise.all([owned.pairedClaims?.drain(),owned.custodyReservations?.drain(),owned.custodyHistory?.drain(),owned.walletReferrals?.drain(),owned.custodyPreparations?.drain(),owned.launchSetup?.drain(),owned.launchServiceQuotes?.drain()]);owned.closed=true;await pool.end(); },
     filePath: null,
     databaseUrl:isolation?.component==='custody'?null:databaseUrl,
   };
@@ -136,7 +138,8 @@ function createOwnedPostgresStore(databaseUrl,{isolation,historyPolicy=null,env}
   nativeOwner.custodyReservations=createCustodyReservationRepository({pool,ensureReady,assertOwned:()=>owner(store),assertArchiveOwned:()=>archiveOwner(store),assertIsolation,onPoison:()=>{nativeOwner.poisoned=true;}});
   nativeOwner.custodyHistory=createCustodyHistoryReader({pool,ensureReady,assertOwned:()=>{const actual=owner(store);assert(actual.isolation?.component==='app'&&actual.isolationReady,'Actual isolated app reader required.');},assertIsolation:async client=>{const actual=owner(store);assert(actual.isolation?.component==='app','App history cannot use a writer pool.');try{return await assertDevnetPostgresIsolation(client,actual.isolation);}catch(error){actual.poisoned=true;throw error;}}});
   nativeOwner.walletReferrals=createWalletReferralIdentityRepository({pool,ensureReady,assertOwned:()=>writerOwner(store),assertIsolation});
-  nativeOwner.custodyPreparations=createCustodyPreparationRepository({pool,ensureReady,assertOwned:()=>writerOwner(store),assertArchiveOwned:()=>archiveOwner(store),assertIsolation});
+  nativeOwner.custodyPreparations=createCustodyPreparationRepository({pool,ensureReady,assertOwned:()=>writerOwner(store),assertArchiveOwned:()=>archiveOwner(store),assertIsolation,onPoison:()=>{nativeOwner.poisoned=true;}});
   nativeOwner.launchSetup=createLaunchSetupRepository({pool,ensureReady,assertOwned:()=>writerOwner(store),assertIsolation,onPoison:()=>{nativeOwner.poisoned=true;}});
+  nativeOwner.launchServiceQuotes=createLaunchServiceQuoteRepository({pool,ensureReady,assertOwned:()=>writerOwner(store),assertIsolation,onPoison:()=>{nativeOwner.poisoned=true;}});
   pool.on('error',()=>{owners.get(store).poisoned=true;});return store;
 }

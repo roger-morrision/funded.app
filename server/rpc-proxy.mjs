@@ -1,5 +1,6 @@
 import {rpcWriteBlocked} from './network-write-policy.mjs';
 import {rpcSubmissionBlocked} from './rpc-submission-policy.mjs';
+import {hasSelectedDevnetGeneration} from './custody-legacy-signer-boundary.mjs';
 import {processLifecycle} from './process-lifecycle.mjs';
 import {RPC_WRITE_OUTCOME_HEADER,RPC_WRITE_UNSENT,RPC_WRITE_COMPLETED,matchedRpcWriteOutcome,rpcHttpRateRefused,writableRpcMethod} from './rpc-write-outcome.mjs';
 
@@ -36,6 +37,7 @@ export function createSolanaRpcProxy({
     }
     const request = await body(req);
     if (!request || request.jsonrpc !== '2.0' || !rpcMethods.has(request.method) || !Array.isArray(request.params)) return json(res, 400, { jsonrpc: '2.0', id: request?.id ?? null, error: { code: -32600, message: 'Unsupported Solana RPC request.' } });
+    if(hasSelectedDevnetGeneration(env)&&['sendTransaction','simulateTransaction','requestAirdrop'].includes(request.method))return json(res,403,{jsonrpc:'2.0',id:request.id??null,error:{code:-32000,message:'Selected Devnet generation requires its owned custody transaction path.'}});
     if (rpcWriteBlocked(solanaCluster,request.method,env)) return json(res,403,{jsonrpc:'2.0',id:request.id??null,error:{code:-32000,message:'Mainnet transaction submission is not enabled.'}});
     const writable = writableRpcMethod(request.method);
     if (request.method === 'getProgramAccounts' && !authorized(req)) return json(res, 401, { error: 'Privileged Solana RPC authorization is required.' });
@@ -106,6 +108,9 @@ export function createSolanaRpcProxy({
         return {upstream,result,bodyLost};
       };
       controller.signal.throwIfAborted();
+      // Rate admission and native submission lookups may outlive the original
+      // selection check. Recheck before registering or forwarding any wire.
+      if(hasSelectedDevnetGeneration(env)&&['sendTransaction','simulateTransaction','requestAirdrop'].includes(request.method))return json(res,403,{jsonrpc:'2.0',id:request.id??null,error:{code:-32000,message:'Selected Devnet generation requires its owned custody transaction path.'}});
       if(writable){
         forwarding=lifecycle.runOperation('rpc-http-write-forward',async()=>{
           let confirmed=false;

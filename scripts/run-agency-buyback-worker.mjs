@@ -7,6 +7,7 @@ import {runAgencyCycle,agencyWorkerBlocked} from './run-agency-worker.mjs';
 import {runAgencyBuybackLoop} from '../server/agency-buyback-loop.mjs';
 import {recordWorkerCycle} from './worker-health.mjs';
 import {createRemoteSigner,assertNoLocalKeys} from '../server/remote-signer.mjs';
+import {refuseSelectedLegacySigner} from '../server/custody-legacy-signer-boundary.mjs';
 
 // This entry point has no publisher, outbox or X credential configuration.
 export function agencyBuybackConfig(env,args=[]){
@@ -27,9 +28,11 @@ export function agencyBuybackConfig(env,args=[]){
     programId,lookupAddress,approvedHash:env.FUNDED_V3_PROGRAM_DATA_SHA256,build:env.FUNDED_BUILD_ID};
 }
 async function main(args){
+  refuseSelectedLegacySigner();
   const env={...process.env};
   for(const name of ['DATABASE_URL','SOLANA_RPC_URL','FUNDED_V3_ROUTER_AUTHORITY_SECRET_KEY'])
     if(!env[name]&&env[name+'_FILE'])env[name]=(await readFile(env[name+'_FILE'],'utf8')).trim();
+  refuseSelectedLegacySigner(env);
   assertNoLocalKeys(env);
   const config=agencyBuybackConfig(env,args),authority=createRemoteSigner({env})?.handle('authority')||Keypair.fromSecretKey(bs58.decode(env.FUNDED_V3_ROUTER_AUTHORITY_SECRET_KEY||''));
   recordWorkerCycle('agency-buyback-worker','starting');
@@ -57,6 +60,6 @@ async function main(args){
     });
   }finally{await store.close();process.removeListener('SIGTERM',stop);process.removeListener('SIGINT',stop);}
 }
-if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)main(process.argv.slice(2)).catch(()=>{
-  console.error('Agency buyback worker startup failed. No readiness is established.');process.exitCode=1;
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)main(process.argv.slice(2)).catch(error=>{
+  console.error(error?.code==='DEVNET_GENERATION_LEGACY_SIGNER_UNAVAILABLE'?error.code:'Agency buyback worker startup failed. No readiness is established.');process.exitCode=1;
 });

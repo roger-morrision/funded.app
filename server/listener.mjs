@@ -10,6 +10,7 @@ import {liveAccountProvider} from './live/provider-config.mjs';
 import {processLifecycle} from './process-lifecycle.mjs';
 import {createWorkerLifecycle} from './worker-lifecycle.mjs';
 import {requireApplicationShutdown} from './application-shutdown.mjs';
+import {hasSelectedDevnetGeneration} from './custody-legacy-signer-boundary.mjs';
 import {requireDevnetResetPreview,createDevnetResetPreviewBoundary,refuseDevnetResetPreviewTransport} from './devnet-reset-preview.mjs';
 
 export const PROXY_KEEP_ALIVE_MS=125_000;
@@ -82,8 +83,9 @@ export async function startAppListener({port,host,handle,solanaRpcUrl,store,getP
      server.on('upgrade',refuseDevnetResetPreviewTransport);server.on('connect',refuseDevnetResetPreviewTransport);
      liveHandle=createDevnetResetPreviewBoundary({env,handle});
    }else{
+   if(hasSelectedDevnetGeneration(env))server.on('connect',refuseDevnetResetPreviewTransport);
    closeRpc=installRpcWebsocketProxy(server,{upstreamUrl:env.FUNDED_RPC_GATEWAY_WS_URL||solanaRpcUrl.replace(/^http/,'ws'),
-     allowedOrigin:env.CORS_ORIGIN||env.PUBLIC_APP_URL,readOnly:cluster==='mainnet-beta',lifecycle});
+     allowedOrigin:env.CORS_ORIGIN||env.PUBLIC_APP_URL,readOnly:cluster==='mainnet-beta',lifecycle,env});
    accountState=displayAccountsForCluster(cluster);
    stopMarketDiscovery=accountState.onMarket(onDemand);
    liveHandle=installLiveData({server,handle,env,onDemand,getFeedStats:()=>({...accountFeed?.stats(),enabled:Boolean(accountFeed),cache:accountState.stats()})});

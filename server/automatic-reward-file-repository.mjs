@@ -1,5 +1,6 @@
 import { mkdir, open, readFile, rename, unlink, stat, lstat, realpath } from 'node:fs/promises';
-import { unlinkSync } from 'node:fs';
+import { unlinkSync,constants,openSync,closeSync,readSync,lstatSync,statSync,fstatSync,realpathSync } from 'node:fs';
+import {constants as bufferConstants} from 'node:buffer';
 import { hostname } from 'node:os';
 import { dirname, resolve } from 'node:path';
 import { randomUUID,createHash } from 'node:crypto';
@@ -26,6 +27,26 @@ export async function inspectAutomaticRewardStoreIdentity(store){
   const parent=await stat(dirname(path),{bigint:true});let published=false;
   try{const info=await lstat(path);assert(info.isFile()&&!info.isSymbolicLink()&&info.nlink===1&&await realpath(path)===path,'Actual FILE canonical single-link namespace required.');published=true;}catch(error){if(error.code!=='ENOENT')throw error;}
   requireAutomaticRewardStoreIdentity(store);return Object.freeze({...identity,namespace:`${parent.dev}:${parent.ino}`,published});
+}
+// Final custody checks cannot await another FILE read after their locked SQL
+// budget snapshot. Resolve only the actual repository's private path, and read
+// an uncached, descriptor-bound snapshot without admitting a caller pathname.
+export function inspectAutomaticRewardGenerationSync(store){
+ const identity=requireAutomaticRewardStoreIdentity(store),path=actualRewardStores.get(store).key,parents=[];
+ for(let parent=dirname(path);;parent=dirname(parent)){
+  const info=lstatSync(parent,{bigint:true});assert(info.isDirectory()&&!info.isSymbolicLink()&&realpathSync(parent)===parent,'Actual FILE canonical namespace required.');parents.push({path:parent,dev:info.dev,ino:info.ino});if(parent===dirname(parent))break;
+ }
+ const parent=statSync(dirname(path),{bigint:true}),before=lstatSync(path,{bigint:true});assert(before.isFile()&&!before.isSymbolicLink()&&before.nlink===1n&&realpathSync(path)===path,'Actual FILE canonical single-link namespace required.');
+ const fd=openSync(path,constants.O_RDONLY|constants.O_NOFOLLOW);let state;
+ try{
+  const initial=fstatSync(fd,{bigint:true});assert(initial.isFile()&&initial.nlink===1n&&initial.dev===before.dev&&initial.ino===before.ino,'Actual FILE descriptor identity changed.');
+  const length=Number(initial.size);assert(Number.isSafeInteger(length)&&length>0&&length<=bufferConstants.MAX_LENGTH,'Actual FILE snapshot size invalid.');const bytes=Buffer.alloc(length);let offset=0;
+  while(offset<length){const count=readSync(fd,bytes,offset,length-offset,offset);assert(count>0,'Actual FILE snapshot truncated.');offset+=count;}assert.equal(readSync(fd,Buffer.alloc(1),0,1,length),0,'Actual FILE snapshot grew.');
+  state=JSON.parse(new TextDecoder('utf8',{fatal:true}).decode(bytes));assert([1,2].includes(state.version),'Unsupported ledger version.');
+  const after=fstatSync(fd,{bigint:true}),named=lstatSync(path,{bigint:true});for(const field of ['dev','ino','size','mtimeNs','ctimeNs'])assert(initial[field]===after[field]&&initial[field]===named[field],'Actual FILE snapshot changed during read.');assert(named.isFile()&&!named.isSymbolicLink()&&named.nlink===1n&&realpathSync(path)===path,'Actual FILE canonical single-link namespace changed.');
+ }finally{closeSync(fd);}
+ for(const saved of parents){const info=lstatSync(saved.path,{bigint:true});assert(info.isDirectory()&&!info.isSymbolicLink()&&realpathSync(saved.path)===saved.path&&info.dev===saved.dev&&info.ino===saved.ino,'Actual FILE parent namespace changed during read.');}
+ requireAutomaticRewardStoreIdentity(store);return Object.freeze({...identity,namespace:`${parent.dev}:${parent.ino}`,devnetGeneration:structuredClone(state.devnetGeneration)});
 }
 export function installAutomaticRewardStoreBoundary(store,run){
   requireAutomaticRewardStoreIdentity(store);const actual=actualRewardStores.get(store);

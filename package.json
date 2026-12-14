@@ -33,6 +33,7 @@
     "x:posts": "node scripts/run-x-post-worker.mjs",
     "check:structure": "node scripts/check-source-size.mjs",
     "test:security": "node scripts/security-tests.mjs",
+    "verify:devnet-custody": "node scripts/verify-devnet-custody.mjs",
     "test:smoke": "playwright test",
     "test:security:unit": "node --test tests/security/*.test.mjs",
     "review:build": "node scripts/review/build-mainnet.mjs",

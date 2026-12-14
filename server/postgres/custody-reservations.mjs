@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {isDeepStrictEqual as same} from 'node:util';
 import {processLifecycle} from '../process-lifecycle.mjs';
-import {requireCustodyJournalMutation} from '../custody-reservation-journal.mjs';
+import {requireCustodyJournalMutation,requireCustodyJournalInspection} from '../custody-reservation-journal.mjs';
 
 const receipts=new WeakMap();
 export function requireCustodyRepositoryCommit(receipt,repository){const saved=receipts.get(receipt);assert(saved?.repository===repository,'Actual custody commit/readback receipt required.');return structuredClone(saved.row);}
@@ -24,8 +24,8 @@ export function createCustodyReservationRepository({pool,ensureReady,assertOwned
  const poison=()=>{poisoned=true;onPoison();};
  const check=archive=>{if(archive)assertArchiveOwned();else{assert(!poisoned,'Custody ownership uncertain; reopen actual store.');assertOwned();assert(!stopped,'Custody admission stopped.');}};
  const run=(work,archive=false)=>{try{check(archive);}catch(e){return Promise.reject(e);}const p=lifecycle.runOperation(archive?'custody-late-archive':'custody-postgres',work);active.add(p);void p.then(()=>active.delete(p),()=>active.delete(p));return p;};
- async function transaction(scope,work){
-  const kind=work?requireCustodyJournalMutation(work):null,archive=kind==='archive';check(archive);await ensureReady();check(archive);
+ async function transaction(scope,work,inspection=false){
+  const kind=work?(inspection?requireCustodyJournalInspection(work):requireCustodyJournalMutation(work)):null,archive=kind==='archive';check(archive);await ensureReady();check(archive);
   const client=await pool.connect();let began=false,finalizing=false;
   const query=async(...args)=>{try{return await client.query(...args);}catch(e){poison();throw e;}};
   const isolated=async()=>{try{await assertIsolation(client,{archiveOnly:archive});}catch(error){poison();throw error;}};
@@ -38,14 +38,21 @@ export function createCustodyReservationRepository({pool,ensureReady,assertOwned
    const record=(await query(columns+' WHERE reservation_id=$1 AND genesis_hash=$2 AND authority=$3',[id,scope.genesisHash,scope.authority])).rows[0];return{row:decode(record),alias,aliases};
   }
   try{
-   await isolated();await query(work?'BEGIN':'BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');began=true;await durable();
+   // READ COMMITTED takes the row/metadata snapshots after any lock wait. A
+   // repeatable-read snapshot acquired before that wait could miss new holds.
+   await isolated();await query(inspection?'BEGIN READ ONLY':work?'BEGIN':'BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');began=true;await durable();
+   // The actual operator takes this lock exclusively and never payer locks.
+   // Retain operator -> sorted payer order through inspection COMMIT.
+   if(inspection)await query('SELECT pg_advisory_xact_lock_shared(81730421)');
    const payerKeys=[...new Set([scope.authority,...(scope.payerKeys||[])])].sort();
    if(work)for(const payer of payerKeys)await query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))',['custody-payer:'+scope.genesisHash+':'+payer]);
-   const {row:prior,alias,aliases}=await readRow();let expected=prior;
+   const {row:prior,alias,aliases}=await readRow();let expected=prior,inspectionFacts;
    if(work){
     const metadata=(await query("SELECT reservation_id,authority,family,maximum_authority_debit::text,reserved_at_ms,terminal_slot,terminal_at_ms,payload#>>'{request,resourceKey}' AS resource_key,payload#>>'{quote,policy,resourceMode}' AS resource_mode,payload#>'{quote,payerLiabilities}' AS payer_liabilities,payload#>'{quote,policy,communityMintBudget}' AS community_mint_budget,payload#>>'{request,sources,0,mint}' AS mint,payload#>>'{request,phase}' AS phase,payload#>>'{terminal,actualAuthorityDebitLamports}' AS actual_authority_debit,payload->'signerInvocations' AS signer_invocations,payload#>'{quote,policy,agencyPriceBudget}' AS agency_price_budget FROM funded_private.custody_reservations WHERE genesis_hash=$1 AND (authority=$2 OR payload#>>'{quote,policy,agencyPriceBudget,priceSigner}'=ANY($3::text[]) OR EXISTS(SELECT 1 FROM jsonb_array_elements(COALESCE(payload#>'{quote,payerLiabilities}','[]'::jsonb)) AS p WHERE p->>'payer'=ANY($3::text[])) OR EXISTS(SELECT 1 FROM jsonb_array_elements(COALESCE(payload->'signerInvocations','[]'::jsonb)) AS i WHERE i->>'publicKey'=ANY($3::text[])))",[scope.genesisHash,scope.authority,payerKeys])).rows.map(r=>({reservationId:r.reservation_id,authority:r.authority,agencyPriceBudget:r.agency_price_budget,signerInvocations:r.signer_invocations||[],family:r.family,mint:r.mint,phase:r.phase,communityMintBudget:r.community_mint_budget,actualAuthorityDebitLamports:r.actual_authority_debit,maximumAuthorityDebitLamports:r.maximum_authority_debit,payerLiabilities:r.payer_liabilities||undefined,reservedAt:Number(r.reserved_at_ms),terminalSlot:r.terminal_slot===null?null:Number(r.terminal_slot),terminalAt:r.terminal_at_ms===null?null:Number(r.terminal_at_ms),resourceKey:r.resource_key,resourceMode:r.resource_mode||'exclusive'}));
     const at=Number((await query('SELECT floor(extract(epoch FROM clock_timestamp())*1000)::bigint AS at')).rows[0].at);
-    const result=work({row:structuredClone(prior),alias:structuredClone(alias?.payload||null),aliases:aliases.map(a=>structuredClone(a.payload)),metadata,databaseNow:at});assert(result&&!result.then&&result.row,'Synchronous owned custody transition required.');expected=result.row;
+    const generationState=inspection?(await query("SELECT payload FROM funded_private.generation_registry WHERE entity_key='active'")).rows[0]?.payload:undefined;
+    const result=work({row:structuredClone(prior),alias:structuredClone(alias?.payload||null),aliases:aliases.map(a=>structuredClone(a.payload)),metadata,databaseNow:at,...(inspection?{generationState}:{})});assert(result&&!result.then&&result.row,'Synchronous owned custody transition required.');expected=result.row;
+    if(inspection){assert(same(prior,expected)&&!result.alias&&!result.aliases,'Custody source inspection cannot mutate reservations or aliases.');inspectionFacts=structuredClone(result.facts);}
     assert(expected.request.genesisHash===scope.genesisHash&&expected.request.authority===scope.authority,'Custody locked identity changed.');preserve(prior,expected);
     if(archive){assert(prior&&same({...prior,revision:expected.revision,...(expected.original?{original:expected.original}:{}),...(expected.contributions?{contributions:expected.contributions}:{})},expected),'Late custody archive may only append exact original/signature contributions.');}
     if(!same(expected,prior)){
@@ -56,11 +63,15 @@ export function createCustodyReservationRepository({pool,ensureReady,assertOwned
     for(const p of result.aliases||(result.alias?[result.alias]:[])){assert(kind==='reserve'&&!archive,'Only reservation may append an alias.');assert((scope.aliasKeys||[scope.aliasKey]).includes(p.aliasKey)&&p.reservationId===expected.reservationId);const existing=aliases.find(a=>a.alias_key===p.aliasKey);if(existing)assert(same(existing.payload,p),'Custody alias changed.');else await query('INSERT INTO funded_private.custody_reservation_aliases(genesis_hash,authority,alias_key,reservation_id,payload) VALUES($1,$2,$3,$4,$5::jsonb)',[scope.genesisHash,scope.authority,p.aliasKey,p.reservationId,JSON.stringify(p)]);}
    }
    check(archive);await durable();await isolated();finalizing=true;const ack=await query('COMMIT');assert.equal(ack.command,'COMMIT','Custody commit acknowledgement unknown.');began=false;
+   if(inspection)return inspectionFacts;
    if(!work)return structuredClone(expected);
    // Uncached post-COMMIT readback admits only monotonic concurrent additions.
    await isolated();const readback=(await readRow()).row;assert(readback&&readback.revision>=expected.revision,'Custody committed archive readback missing.');preserve(expected,readback);
    const receipt=Object.freeze({});receipts.set(receipt,{repository,row:structuredClone(readback)});return{row:structuredClone(readback),receipt};
-  }catch(e){if(finalizing)poison();if(began){try{const r=await client.query('ROLLBACK');if(r.command!=='ROLLBACK')poison();}catch{poison();}}throw e;}finally{client.release();}
+  }catch(e){
+   const uncertain=()=>{poison();if(inspection)lifecycle.recordFailure({group:'operation',name:'custody-source-inspection-finalizer'});};
+   if(finalizing)uncertain();if(began){try{const r=await client.query('ROLLBACK');if(r.command!=='ROLLBACK')uncertain();}catch{uncertain();}}throw e;
+  }finally{client.release();}
  }
- repository=Object.freeze({read:scope=>run(()=>transaction(scope)),transact:(scope,work)=>run(()=>transaction(scope,work),requireCustodyJournalMutation(work)==='archive'),check:()=>check(false),invalidate:poison,stop(){stopped=true;},async drain(){while(active.size)await Promise.allSettled([...active]);}});return repository;
+ repository=Object.freeze({read:scope=>run(()=>transaction(scope)),inspectSourceAdmission:(scope,work)=>{requireCustodyJournalInspection(work);return run(()=>transaction(scope,work,true));},transact:(scope,work)=>run(()=>transaction(scope,work),requireCustodyJournalMutation(work)==='archive'),check:()=>check(false),invalidate:poison,stop(){stopped=true;},async drain(){while(active.size)await Promise.allSettled([...active]);}});return repository;
 }

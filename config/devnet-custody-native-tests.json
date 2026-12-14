@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 1,
+  "files": [
+    {
+      "path": "tests/native-linux/custody-launch-service-quote.test.mjs",
+      "requiredTests": [
+        "private quote COMMIT lost acknowledgement retains one immutable original for a fresh actual owner",
+        "app written quote and paid labels never replace missing private provenance",
+        "actual private quote epoch cannot follow changed registry labels",
+        "quote stop during actual SQL ownership wait stays tracked and inserts no second original"
+      ]
+    },
+    {
+      "path": "tests/native-linux/custody-launch-setup-eligibility.test.mjs",
+      "requiredTests": [
+        "actual private approved fee and signed atomic SDK creation admit standard vault setup only",
+        "creator-signed lower fees never substitute for private approved economics",
+        "private quote inspection preserves DB window and rejects stopped/caller quote inputs",
+        "native atomic treasury delta, signed message and finalized status mutations revoke eligibility",
+        "creator-signed foreign treasury refuses before vault quoting",
+        "creator-signed developer lock remains a distinct unsupported setup prerequisite",
+        "creator-signed promotion remains a distinct unsupported setup prerequisite",
+        "setup native quote refuses changed payer, selector, message and existing vault"
+      ]
+    },
+    {
+      "path": "tests/native-linux/custody-launch-setup-dispatch.test.mjs",
+      "requiredTests": [
+        "fixed native dispatcher quotes only the authority-only private setup vault",
+        "private preparation selects retained native setup and retains its exact original"
+      ]
+    },
+    {
+      "path": "tests/native-linux/devnet-launch-service-isolation.test.mjs",
+      "requiredTests": [
+        "launch service quote repository resolves only from the initialized actual primary writer",
+        "actual independent PRICE writer cannot resolve the private launch service quote repository",
+        "primary store closure stops new service quote reads and drains a previously accepted SQL operation",
+        "launch service quote originals are private immutable and reject app shadow or generic writer grants",
+        "launch service reference group rejects partial or caller-shaped dependencies before SQL and key access",
+        "fixed fixture launch service policy is pinned to actual generation before the primary component hash",
+        "unopened authority fixture reference pins the actual deployment program before the primary hash",
+        "selected app references are app-only and actual app startup never constructs legacy monetary workers"
+      ]
+    },
+    {
+      "path": "tests/native-linux/custody-source-admission.test.mjs",
+      "requiredTests": [
+        "fixed source inspection reads the actual held reservation without mutation or admission",
+        "fresh native cost decreases preserve original quote pins, while higher maxima refuse inspection",
+        "actual FILE, release marker and SQL catalog changes revoke source inspections without changing original custody bytes",
+        "source inspection rejects fake owners, callbacks, copied tokens and accessors before SQL dependencies",
+        "actual independent PRICE writer cannot inspect primary source admission even through the same custody journal",
+        "held reservation is charged once, all unknown holds remain charged, and logical denial preserves its owner",
+        "later native terminal slots reject stale balance contexts and accept a refreshed same request",
+        "inspection waits on actual payer locks and sees holds committed before it acquires the lock",
+        "accepted inspections join global and journal drain before their first SQL await",
+        "read-only inspection COMMIT acknowledgement loss poisons admission without changing the hold",
+        "own authority invocation revalidates before and after consumption without producing another signing opportunity",
+        "own transport CAS revalidates only the retained reserved slot and never restores a consumed send"
+      ]
+    },
+    {
+      "path": "tests/native-linux/custody-paired-wallet-preparation.test.mjs",
+      "requiredTests": [
+        "actual retained creator paired intent freezes a wallet prompt and archives exact signed approval privately",
+        "wallet capture rejects copied handles, changed messages and custody signatures before archive",
+        "captured late wallet approval archives before failed freshness and remains original-only after stop",
+        "foreign or missing retained paired intent and changed native backing never create a wallet prompt",
+        "concurrent prompts and duplicate wallet replies preserve one retained economic original",
+        "lost wallet archive COMMIT acknowledgement retains exact approval for a fresh actual owner",
+        "wallet preparation drain joins a captured archive COMMIT that began before stop",
+        "eligibility lost during unsigned preparation COMMIT returns retained recovery without a wallet prompt"
+      ]
+    },
+    {
+      "path": "tests/native-linux/custody-launch-service-quote-finalizer.test.mjs",
+      "requiredTests": [
+        "actual private quote finalizer ordinary-denial",
+        "actual private quote finalizer commit-lost-ack",
+        "actual private quote finalizer commit-wrong-ack",
+        "actual private quote finalizer rollback-lost-ack",
+        "actual private quote finalizer rollback-wrong-ack"
+      ]
+    },
+    {
+      "path": "tests/native-linux/custody-preparation-finalizers.test.mjs",
+      "requiredTests": [
+        "preparation SQL finalizer: read-commit-unknown",
+        "preparation SQL finalizer: read-commit-throw",
+        "preparation SQL finalizer: rollback-unknown",
+        "preparation SQL finalizer: rollback-throw",
+        "preparation SQL finalizer: logical-denial",
+        "preparation SQL finalizer: read-commit-unknown-captured-archive"
+      ]
+    },
+    {
+      "path": "tests/native-linux/custody-resident-client-preparation.test.mjs",
+      "requiredTests": [
+        "actual selected app prepares canonical public facts and uses only retained IDs plus SQL status",
+        "restart rehydrates the exact alias and recovery-only facts never regain unsigned availability",
+        "invalid extra signed oversized or changed remote preparation facts are never retained",
+        "actual app role, private token FILE and pinned release are checked before preparation HTTP",
+        "reservation execute and recover reject public-mode or symlink token FILEs and retain actual SQL status",
+        "selected app stop joins an accepted HTTP preparation and refuses its late response"
+      ]
+    },
+    {
+      "path": "tests/native-linux/devnet-generation-custody-source.test.mjs",
+      "requiredTests": [
+        "actual primary paid setup issues one opaque authority-only source permit without granting other sources",
+        "source permit rejects altered immutable scope and accessors before native dependencies",
+        "fresh lower costs retain original quote hash and fresh budget loss revokes the source permit",
+        "current FILE marker, active epoch and readonly launch policy mount remain independent source requirements"
+      ]
+    },
+    {
+      "path": "tests/native-linux/custody-setup-physical-source.test.mjs",
+      "requiredTests": [
+        "actual paid setup performs one authority key use, immediate archive and one transport of the retained original",
+        "post-invocation budget revocation prevents key opening and retains the consumed original opportunity for recovery",
+        "concurrent source permits require the actual single invocation ticket and never make its consumption reusable",
+        "signature bytes enter the captured archive before later source revocation can refuse transport",
+        "lost transport acknowledgement retains the same archived original and fresh actual owner recovers without another send",
+        "known native original is reconciliation only even while its setup target is absent",
+        "new setup transport permission cannot replace the independently required durable authority policy invocation"
+      ]
+    },
+    {
+      "path": "tests/native-linux/custody-app-composition.test.mjs",
+      "requiredTests": [
+        "selected actual app composes public fee configuration without legacy signer construction"
+      ]
+    },
+    {
+      "path": "tests/native-linux/custody-source-admission-revocation.test.mjs",
+      "requiredTests": [
+        "actual source permit refuses file revocation while final payer lock is pending",
+        "actual source permit refuses release revocation while final payer lock is pending",
+        "final source inspection retains the shared operator release lock through its actual SQL finalizer"
+      ]
+    }
+  ]
+}

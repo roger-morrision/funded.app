@@ -14,6 +14,8 @@ import {createGenerationLaunchAdmission,requireGenerationLaunchInspection,requir
 import {requireDevnetGenerationResidentBootstrap,assertDevnetGenerationResidentBootstrapCurrent} from './devnet-generation-resident.mjs';
 import {requireDevnetGenerationCustodyBootstrap,assertDevnetGenerationCustodyBootstrapCurrent} from './devnet-generation-custody.mjs';
 import {requireDevnetGenerationPriceBootstrap,assertDevnetGenerationPriceBootstrapCurrent} from './devnet-generation-price.mjs';
+import {createGenerationCustodySourceAdmission,custodySourceData,snapshotCustodySourceRequest} from './devnet-generation-custody-source.mjs';
+import {trackProcessOperation} from './process-lifecycle.mjs';
 const owners=new WeakMap(),sourceIdentities=new WeakMap(),preparationIdentities=new WeakMap(),sourcePermits=new WeakMap(),registrationSetupPermits=new WeakMap();let current=null;
 const unsupported=()=>{throw Object.assign(new Error('Devnet generation financial source/setup/router adapters remain unsupported; financial activation refused.'),{code:'DEVNET_GENERATION_ADAPTER_UNSUPPORTED',status:503});};
 export function requireDevnetGenerationAdmission(value){const owned=owners.get(value);assert(owned,'Actual private Devnet generation admission required.');return owned;}
@@ -21,9 +23,9 @@ export function requireDevnetGenerationSourceIdentity(value){const owned=sourceI
 export function requireDevnetGenerationLaunchPreparationIdentity(value){const scope=preparationIdentities.get(value);if(!scope)throw Object.assign(new Error('Actual native Devnet generation preparation identity required.'),{status:503,code:'DEVNET_GENERATION_PREPARATION_IDENTITY_REQUIRED'});return scope;}
 export function requireDevnetGenerationSourcePermit(value){const owned=sourcePermits.get(value);if(!owned)throw Object.assign(new Error('Native Devnet generation financial source permit is unavailable.'),{status:503,code:'DEVNET_GENERATION_SOURCE_PERMIT_REQUIRED'});return owned;}
 export async function assertDevnetGenerationSourcePermit(options){
- const owned=requireDevnetGenerationSourcePermit(options?.permit);
- assert(options.generation===owned.generation,'Generation permit owner differs.');
- return options.generation.assertCurrent(options);
+ const descriptor=options&&typeof options==='object'?Object.getOwnPropertyDescriptor(options,'permit'):undefined,owned=requireDevnetGenerationSourcePermit(descriptor&&Object.hasOwn(descriptor,'value')?descriptor.value:undefined);
+ const input=custodySourceData(options,['generation','permit'],['source','operation','family','intentId','intentHash','phase','messageHash','reservationId','quoteHash','signerPublicKey','wireHash','store','rewardStore','invocation','transport']);
+ assert(input.generation===owned.generation,'Generation permit owner differs.');return input.generation.assertCurrent(input);
 }
 export function requireDevnetGenerationRegistrationSetupPermit(value){const owned=registrationSetupPermits.get(value);if(!owned)throw Object.assign(new Error('Native Devnet registration vault setup permit is unavailable.'),{status:503,code:'DEVNET_GENERATION_REGISTRATION_SETUP_PERMIT_REQUIRED'});return owned;}
 export async function assertDevnetGenerationRegistrationSetupPermit(options){
@@ -76,13 +78,21 @@ export async function initializeDevnetGenerationCustodyOwner({custodyBootstrap,s
 export async function initializeDevnetGenerationPriceOwner({priceBootstrap,store,rewardStore,connection}){const saved=requireDevnetGenerationPriceBootstrap(priceBootstrap),{policy,env}=saved;assertDevnetGenerationPriceBootstrapCurrent(priceBootstrap,{policy,env});assert(saved.rewardStore===rewardStore&&saved.connection===connection,'PRICE actual FILE/native connection differs.');const context=await verifyDevnetGenerationRegistryContext({policy,env,store,rewardStore,connection,priceBootstrap});await assertDevnetGenerationReleaseCurrent(context);return createAdmission(context);}
 function createAdmission(context){
  const {policy,store,rewardStore}=context;
+ const source=context.custodyBootstrap&&!context.priceBootstrap&&!context.residentBootstrap?createGenerationCustodySourceAdmission({context}):null;
  const trade=createGenerationTradeFeeAdmission({context}),quotes=createGenerationTradeQuoteProducer({context}),launch=createGenerationLaunchAdmission({context}),digests=devnetGenerationDigests(policy),admission=Object.freeze({
   async inspectSource(request){
    const isTrade=request?.source?.kind==='app-trade-fee';
    const result=await (isTrade?trade:launch).inspectSource(request);(isTrade?requireGenerationTradeFeeInspection:requireGenerationLaunchInspection)(result,context);
    const scope=Object.freeze({generation:admission,source:result.key,sourceHash:result.sourceHash,generationIdentityDigest:result.binding.generationIdentityDigest,nativeSignature:result.native.signature,nativeSlot:result.native.slot});
    sourceIdentities.set(result,Object.freeze({context,scope}));return result;
-  },requireSource:unsupported,assertCurrent:unsupported,
+  },requireSource(request){
+   if(!source)return unsupported();const input=snapshotCustodySourceRequest(request);
+   return trackProcessOperation('generation-source-permit',async()=>{const proof=await source.issue({generation:admission,request:input}),permit=Object.freeze({});sourcePermits.set(permit,Object.freeze({generation:admission,proof,request:input}));return permit;});
+  },assertCurrent(options){
+   if(!source)return unsupported();const input=custodySourceData(options,['generation','permit','store','rewardStore'],['source','operation','family','intentId','intentHash','phase','messageHash','reservationId','quoteHash','signerPublicKey','wireHash','invocation','transport']),{generation,permit,store:actual,rewardStore:file,invocation,transport,...request}=input,saved=requireDevnetGenerationSourcePermit(permit);
+   assert(generation===admission&&saved.generation===admission&&originalProcessStore(actual)===originalProcessStore(store)&&file===rewardStore,'Custody source permit generation/store owner differs.');
+   return source.revalidate({generation:admission,proof:saved.proof,request,...(Object.hasOwn(input,'invocation')?{invocation}:{}),...(Object.hasOwn(input,'transport')?{transport}:{})});
+  },
   filterLaunchRows:launch.filterLaunchRows,prepareLaunch:launch.prepareLaunch,async inspectLaunchPreparation(request){const result=await launch.inspectLaunchPreparation(request);requireGenerationPreparationInspection(result,context);preparationIdentities.set(result,Object.freeze({generation:admission,preparation:result}));return result;},requireRouterInitialization:unsupported,
   verifyNativeCreation:launch.verifyNativeCreation,verifyRegistrationPolicy:launch.verifyRegistrationPolicy,requireRegistrationSetup:unsupported,assertRegistrationSetupCurrent:unsupported,bindRegisteredSource:launch.bindRegisteredSource,
   prepareTradeFeeQuote:quotes.prepareTradeFeeQuote,bindTradeFeeSource:trade.bindTradeFeeSource,verifyTradeFeeSource:trade.verifyTradeFeeSource,tradeQuoteBinding:trade.tradeQuoteBinding,captureQuoteBinding:trade.tradeQuoteBinding,assertQuoteBinding:trade.assertQuoteBinding,filterTradeQuotes:trade.filterTradeQuotes,requireTradeFeeSource:unsupported,
