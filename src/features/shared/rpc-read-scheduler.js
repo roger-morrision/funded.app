@@ -1,7 +1,9 @@
 import { createRpcReadRecovery } from './rpc-read-recovery.js';
+import { READ_ONLY_PREVIEW, PREVIEW_MESSAGE } from '../../../deployment-mode.js';
 // Bound browser RPC reads across discovery, token details and trade previews.
 // Transactions, simulations and faucet requests are never queued or retried here.
 export function createRpcReadScheduler({fetch:send=globalThis.fetch,maxActive=4,maxQueued=128,cluster,timeoutMs}={}) {
+  if(READ_ONLY_PREVIEW)return ()=>Promise.reject(new Error(PREVIEW_MESSAGE));
   if(!Number.isInteger(maxActive)||maxActive<1||!Number.isInteger(maxQueued)||maxQueued<1)throw new Error('Invalid RPC queue limits');
   const recover=createRpcReadRecovery({fetch:send,cluster,timeoutMs});
   let active=0;const queue=[];

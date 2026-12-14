@@ -3,6 +3,13 @@
   "scope": "Current-source security regressions including app trading-fee referral policy, atomic funding, receipt proofs, durable wallet-paid claims, backfill, rollback protection and versioned bonus scoring; local fixtures, not independent audit or live deployment acceptance.",
   "files": [
     {
+      "path": "tests/security/devnet-preview-client-transports.test.mjs",
+      "requiredTests": [
+        "read-only browser builds never start live sockets or send queued RPC reads mutations or public fallback",
+        "ordinary browser builds retain live sockets and exact scheduled reads on Devnet and Mainnet"
+      ]
+    },
+    {
       "path": "tests/paired-claim-availability.test.mjs",
       "requiredTests": [
         "known unavailable creator referral and X payouts keep exact balances without wallet prompts or POSTs",
