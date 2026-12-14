@@ -5,7 +5,7 @@
     "normalization": "CRLF to LF only; full original source lines and complete source/evidence/guard context files are hashed without trimming; all other bytes preserved",
     "contextFiles": "Every site file, evidence file and guard file requires its complete normalized SHA-256 in contextFiles. Any changed context requires renewed review, even if physical lines and cited text remain unchanged."
   },
-  "scope": "Maintained .js/.mjs lexical occurrences plus remoteSign, signAllTransactions, signMessage, sendAndConfirmSigned and /sign references; excludes tests,tmp,node_modules,dist,dist-*,models,archives and hidden directories. No source is executed.",
+  "scope": "Maintained .js/.mjs lexical occurrences plus remoteSign, signAllTransactions, signMessage, sendAndConfirmSigned and /sign references; Git checkout roots use tracked plus untracked nonignored files, while standalone roots use their own directory walk; excludes tests,tmp,node_modules,dist,dist-*,models,archives and hidden directories. No source is executed.",
   "coverage": "lexical-complete-semantic-partial",
   "limitations": [
     "Exact per-line and full context-file hashes detect changed/new/missing source sites and changed source/evidence/guard files; lexical names cannot prove arbitrary dynamic aliases, computed property names or externally supplied callbacks.",

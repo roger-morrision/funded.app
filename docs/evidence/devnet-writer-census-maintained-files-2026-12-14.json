@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-14",
+  "scope": "Offline maintained-file writer-census checker correction only. No application/custody financial source changes or live actions.",
+  "baselineCommit": "eb8e6caac8bf9d36158cdee30895212b5ac544ee",
+  "baselineFullIntegrationEvidence": "devnet-public-custody-integration-2026-12-14.json",
+  "baselineEvidenceSha256": "c565bb2930d5afa9b65a614df4e73e53ab6d2297a937a0dc234bee86726d0a81",
+  "baselineFullSuitesRerunForThisCheckerOnlyPatch": false,
+  "cause": "Recursive filesystem discovery included preserved ignored /data/qa-evidence source archives in the main checkout.",
+  "behavior": [
+    "Git roots enumerate tracked and untracked nonignored maintained files; tracked files remain included even inside ignored directories.",
+    "Standalone roots use their own directory walk rather than inheriting an enclosing Git inventory.",
+    "Every source path component is checked against symlink/junction traversal before reading.",
+    "New unignored writers and existing full context/source drift still fail the census."
+  ],
+  "regressions": [
+    "Ignored archival snapshot falsely included before correction.",
+    "Parent directory junction traversed by first Git-discovery patch; independently reproduced and fixed before followup merge.",
+    "Force-tracked source inside ignored directory stays counted; neighboring ignored untracked snapshot excluded.",
+    "New unignored physical writer remains uncatalogued; nested standalone fixture retains its own discovery."
+  ],
+  "verification": {
+    "focused": {
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0,
+      "todo": 0,
+      "includesCensusCases": 4,
+      "logSha256": "c0d09772c37d467b3ad3f8a121efe3e37873c5d75fca77921a505a42773bddf3"
+    },
+    "actualMainCheckoutCensus": {
+      "sites": 396,
+      "counts": {
+        "wallet-only": 59,
+        "fixed-private-custody": 3,
+        "read-only": 132,
+        "selected-refused": 43,
+        "unsupported-unverified": 159
+      },
+      "errors": [],
+      "logSha256": "9d5c0931a631a0f2e4272d8c3fc7defc723e999b21653ab065081d6f807e14df"
+    },
+    "syntax": {
+      "files": 2,
+      "passed": true
+    },
+    "sourceBudget": {
+      "files": 2413,
+      "passed": true,
+      "logSha256": "8b9fd90412d2b820d730f673cf9d73f4ca7ccfd1112032b7e113bf5ee143dd21"
+    },
+    "independentReview": "No remaining blockers within checker-only scope; independent4/4 and396-site census passed."
+  },
+  "unchanged": {
+    "applicationAndCustodyRuntime": true,
+    "censusSiteClassifications": true,
+    "all181ContextPins": true,
+    "existingFullIntegrationPacket": true,
+    "preservedIgnoredArchives": true
+  },
+  "limits": [
+    "Lexical-complete-semantic-partial remains unchanged;159 sites unsupported-unverified.",
+    "Baseline full2267 security/98 native/6 API results retain their earlier source identity; this followup ran the relevant22 focused cases.",
+    "Genuine Devnet financial acceptance, full launch/bootstrap, other product families, provider/operations qualification and Mainnet remain open."
+  ],
+  "liveActions": {
+    "realKeysUsed": false,
+    "liveTransactionsSent": false,
+    "providerActions": false,
+    "deployed": false,
+    "remotePush": false
+  },
+  "changedSourcePins": [
+    {
+      "path": "config/devnet-physical-writers.json",
+      "gitBlob": "622c273e6af46dfb838558ffb661413f9143df20",
+      "sha256": "6f9ce485a7133631c9646cef8a473e9ee55f682d22401c6ec35e9f54c42c4042"
+    },
+    {
+      "path": "scripts/check-devnet-physical-writers.cjs",
+      "gitBlob": "e1040784adb61889e9c1165b829d71ca43e0c142",
+      "sha256": "1b682edfec53a5aff04131b9cb1ed7cf821a027187b1c08badf6dea8564aa122"
+    },
+    {
+      "path": "tests/devnet-physical-writers.test.cjs",
+      "gitBlob": "5b875c84ad854ed7e38c12f82481cc1ca9e2d78f",
+      "sha256": "c2749d20d4e3cafd2b9f8b19a99152659562f785a5767dbd75480c6645f089c0"
+    }
+  ]
+}

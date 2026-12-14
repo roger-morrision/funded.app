@@ -6,18 +6,35 @@
 const fs=require('node:fs');
 const path=require('node:path');
 const {createHash}=require('node:crypto');
+const {execFileSync}=require('node:child_process');
 const EXCLUDED=new Set(['tests','tmp','node_modules','dist','models','archives','.git','.codegraph','.superpowers']);
 const OPERATIONS=/sendRawTransaction|sendAndConfirmTransaction|signAndSendTransaction|sendTransaction|signTransaction\s*\(|partialSign\s*\(|sign\.detached(?:\.verify)?|\.sign\s*\(|remoteSign\s*\(|signAllTransactions\s*\(|signMessage\s*\(|sendAndConfirmSigned\s*\(|\/sign(?=[`'"/])/g;
 const CLASSES=new Set(['wallet-only','fixed-private-custody','read-only','selected-refused','unsupported-unverified']);
 const hash=value=>createHash('sha256').update(value).digest('hex');
-function files(root,relative=''){
+const excluded=name=>EXCLUDED.has(name)||/^dist-/.test(name)||name.startsWith('.');
+function walkFiles(root,relative=''){
  const result=[];for(const entry of fs.readdirSync(path.join(root,relative),{withFileTypes:true}).sort((a,b)=>a.name.localeCompare(b.name))){
   const file=path.posix.join(relative,entry.name);
-  if(EXCLUDED.has(entry.name)||/^dist-/.test(entry.name)||entry.name.startsWith('.'))continue;
+  if(excluded(entry.name))continue;
   if(entry.isSymbolicLink())throw Error('Unreviewed symlink in census scope: '+file);
-  if(entry.isDirectory()){if(!EXCLUDED.has(entry.name)&&!entry.name.startsWith('.'))result.push(...files(root,file));}
+  if(entry.isDirectory()){if(!EXCLUDED.has(entry.name)&&!entry.name.startsWith('.'))result.push(...walkFiles(root,file));}
   else if(/\.(?:mjs|js)$/.test(entry.name))result.push(file);
  }return result;
+}
+function files(root){
+ // Git omits ignored checkout overlays while retaining tracked data source and
+ // new unignored writers. A nested standalone fixture must use its own walk.
+ try{
+  const prefix=execFileSync('git',['-C',root,'rev-parse','--show-prefix'],{stdio:['ignore','pipe','ignore']}).toString('utf8').trim();
+  if(!prefix){
+   const listed=execFileSync('git',['-C',root,'ls-files','--cached','--others','--exclude-standard','-z'],{stdio:['ignore','pipe','ignore']}).toString('utf8');
+   return [...new Set(listed.split('\0').filter(Boolean))].filter(file=>/\.(?:mjs|js)$/.test(file)&&!file.split('/').some(excluded)).filter(file=>{
+    try{return sourceStat(root,file).isFile();}
+    catch(error){if(error.code==='ENOENT')return false;throw error;}
+   }).sort((a,b)=>a.localeCompare(b));
+  }
+ }catch(error){if(error.code!=='ENOENT'&&error.status!==128)throw error;}
+ return walkFiles(root);
 }
 function scanSites(root){
  const sites=[];for(const file of files(root)){
@@ -33,6 +50,16 @@ function scanSites(root){
  }return sites;
 }
 function inside(root,file){if(typeof file!=='string'||path.isAbsolute(file)||file.split(/[\\/]/).some(s=>s==='..'||s===''))throw Error('Invalid evidence path');const resolved=path.resolve(root,file);if(!resolved.startsWith(path.resolve(root)+path.sep))throw Error('Evidence escapes root');return resolved;}
+function sourceStat(root,file){
+ const absolute=inside(root,file);let current=path.resolve(root),stat;
+ // A tracked leaf can remain ordinary after an ancestor is replaced by a link.
+ // Check every descendant component before any candidate source is opened.
+ for(const part of path.relative(current,absolute).split(path.sep)){
+  current=path.join(current,part);stat=fs.lstatSync(current);
+  if(stat.isSymbolicLink())throw Error('Unreviewed symlink in census scope: '+file);
+ }
+ return stat;
+}
 function checkCensus(root,manifest){
  if(manifest?.schemaVersion!==1||!Array.isArray(manifest.sites))throw Error('Exact census schemaVersion 1 and sites required');
  const live=scanSites(root),actual=new Map(live.map(site=>[site.id,site])),seen=new Set(),errors=[];
