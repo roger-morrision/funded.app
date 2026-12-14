@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "checkedAtUtc": "2026-12-14T03:55:08.972093+00:00",
+  "revision": "d6a7ef461620d3e5c829e8bbd44b570aefd6a768",
+  "appImage": "sha256:1b019315f279cffacf5cbccbfb8b918882358157b925edf1816a085b5e8f31c1",
+  "gatewayImageUnchanged": "sha256:14b2a11ddaecf6aefb80810c0f1f065597a86caddd1b5e71435233e788c667c1",
+  "sourceDirectory": "/opt/funded-vip-devnet/devnet-reset-candidate-d6a7ef461620d3e5c829e8bbd44b570aefd6a768",
+  "canonicalFilesVerified": 3135,
+  "manifestSha256": "346dabfbcf1039970847d32f4b00cae1ae0dfb12a23ed6d5a5fbe4e7b7f302cc",
+  "patchSha256": "ff30f07968670976466c6e0ff2f246fc9d34201a4d8816763935dca09f0ff168",
+  "nodeBase": "node@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8",
+  "frontendBuildSettings": {
+    "schemaVersion": 1,
+    "cluster": "devnet",
+    "exploreCluster": "devnet",
+    "mainnetEnabled": false,
+    "mainnetReadOnly": false,
+    "readOnlyPreview": true,
+    "devWalletEnabled": false,
+    "publicIdentity": {
+      "routerProgram": "9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf",
+      "fundedMint": "C5JFX2W3YtLDmiZeUTcYjfLqXPWmW2GZZC5fbxv7ut64",
+      "fundedPool": "EKKUWqwbZKeq4hdth8kdYuHZBtvxDCu3kZahHATbba32",
+      "tradeFeeRecipient": "CmhmRtKYExJC76R5nsPV9ovPYacoEQFEL7VhaKRZmLy2",
+      "tradeFeeBps": "100",
+      "apiBase": "/"
+    },
+    "sourceDigest": "9f6699a4eda654831c52b3e41db5d6a186c5ad7189018af4e23047530494bc3c"
+  },
+  "actualImageTests": {
+    "tests": 18,
+    "pass": 18,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "actualImageTestLogSha256": "ba046970843b040b44e0f0252c1c1a925650babfc24c183307390f3315c1bf4d",
+  "compiledModeRegressions": "separate local frozen-source two-case run; esbuild is omitted from production image",
+  "network": "none",
+  "custodyMounts": 0,
+  "deployed": false,
+  "financialAdmission": false,
+  "reviewedBuildScriptSha256": "70a8fac99399531b93602cf3f9f6dde9f26d2e525d73c80697cbdcc8b508833d"
+}
