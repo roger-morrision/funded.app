@@ -139,6 +139,49 @@
         "actual source permit refuses release revocation while final payer lock is pending",
         "final source inspection retains the shared operator release lock through its actual SQL finalizer"
       ]
+    },
+    {
+      "path": "tests/native-linux/app-custody-runtime.test.mjs",
+      "requiredTests": [
+        "actual selected app composition without identity exposes no public custody actions or legacy wallet access"
+      ]
+    },
+    {
+      "path": "tests/native-linux/custody-launch-creator-policy.test.mjs",
+      "requiredTests": [
+        "actual primary precreation policy proves exact signed protected creation reserve and private fee without writes or permission",
+        "schema-valid creator proposed splits remain unapproved and copied input cannot alter an in-flight consent review",
+        "bootstrap policy refuses changed signatures terms targets extra instructions and standalone initialization",
+        "bootstrap policy requires fresh native absence program lifetime and exact private quote",
+        "creator consent rejects native account drift after awaits and stopped roots remain permission-free"
+      ]
+    },
+    {
+      "path": "tests/native-linux/custody-preparation-inspection.test.mjs",
+      "requiredTests": [
+        "owned preparation inspection cannot create an original or a replacement lifetime",
+        "private authenticated inspection returns only existing canonical public preparation facts",
+        "selected client rehydrates only an existing alias and never creates work on recovery lookup"
+      ]
+    },
+    {
+      "path": "tests/native-linux/custody-public-execution.test.mjs",
+      "requiredTests": [
+        "creator public HTTP executes exact paid setup through private authority and terminal SQL once",
+        "public execution rejects wrong wallet missing ID and absent sealed preparation before signing",
+        "public current generation revocation blocks private work before authority key access",
+        "recovery-only public preparation cannot execute an unexecuted original after native source revocation"
+      ]
+    },
+    {
+      "path": "tests/native-linux/custody-reward-vault-routes.test.mjs",
+      "requiredTests": [
+        "actual creator route prepares unsigned data and recovers an existing preparation without recreating a miss",
+        "actual route rejects origin query wrong creator and unowned mint before custody dependencies",
+        "actual route pins referral auth identity client and joins stopped request before any financial work",
+        "actual route refuses changed selected app release before private preparation traffic",
+        "actual route drain retains a blocked identity SQL read and refuses its late result"
+      ]
     }
   ]
 }

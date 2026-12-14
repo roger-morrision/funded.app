@@ -40,6 +40,10 @@ export function createCustodyPreparationProducer(options){
   try{await current();const quote=await verifyCustodyNativeQuote({store,generation,request:structuredClone(row.request)});if(quote){requireCustodyNativeQuote(quote,{store,requestHash:row.requestHash,messageHash:row.messageHash});await current();return response(row);}}catch{}
   return{schemaVersion:1,preparationId:row.preparationId,kind:row.kind,intentId:row.request.intentId,intentHash:row.request.intentHash,phase:row.request.phase,messageHash:row.messageHash,walletSigners:[],status:'recovery-only',originalOnly:true,financialAdmission:false};
  }
+ const inspectPreparation=value=>run(async()=>{
+  const input=inputOf(value),prior=await repository.read({preparationId:'0'.repeat(64),aliasKeys:[inputAlias(input)]});check();
+  if(!prior.row)return null;checkedRow(prior.row);assert(same(prior.row.inputs,input.inputs),'Retained preparation alias differs from the requested input.');return retainedResponse(prior.row);
+ });
  const prepare=value=>run(async()=>{
   const input=inputOf(value),prior=await repository.read({preparationId:'0'.repeat(64),aliasKeys:[inputAlias(input)]});
   if(prior.row)return retainedResponse(prior.row);
@@ -72,5 +76,5 @@ export function createCustodyPreparationProducer(options){
   assert(wire.message.toString('base64')===stored.row.messageBase64&&wire.signatures.length===0,'This fixed preparation accepts no wallet or custody signature.');
   return{schemaVersion:1,preparationId:input.preparationId,status:'wallet-signature-not-required',financialAdmission:false};
  });
- return Object.freeze({prepare,reservationReference,resolveForReservation,submitWallet,stop(){stopped=true;repository.stop();},async drain(){while(active.size)await Promise.allSettled([...active]);await repository.drain();}});
+ return Object.freeze({prepare,inspectPreparation,reservationReference,resolveForReservation,submitWallet,stop(){stopped=true;repository.stop();},async drain(){while(active.size)await Promise.allSettled([...active]);await repository.drain();}});
 }

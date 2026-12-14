@@ -3,12 +3,27 @@ import bs58 from 'bs58';
 import nacl from 'tweetnacl';
 import { PublicKey } from '@solana/web3.js';
 import { createCombinedWalletAuth } from './combined-wallet-auth.mjs';
+import assert from 'node:assert/strict';
+import {originalProcessStore} from './process-store-ownership.mjs';
+import {requireWalletReferralClient} from './wallet-referral-client.mjs';
 
 const CHALLENGE_SECONDS = 10 * 60;
 export const REFERRAL_SESSION_SECONDS = 60 * 60;
 const digest = value => createHash('sha256').update(value).digest('hex');
 const opaque = () => randomBytes(32).toString('base64url');
 const validToken = value => typeof value === 'string' && /^[A-Za-z0-9_-]{43}$/.test(value);
+const owners=new WeakMap();
+
+export function requireOwnedReferralAuth(auth,pins){
+  const owned=owners.get(auth);assert(owned,'Actual owned referral authentication required.');
+  assert(pins&&Object.getPrototypeOf(pins)===Object.prototype,'Exact referral auth owner pins required.');
+  const fields=Object.getOwnPropertyDescriptors(pins),keys=['store','walletReferralClient'];
+  assert(Reflect.ownKeys(fields).length===keys.length&&keys.every(key=>fields[key]?.enumerable&&'value' in fields[key]),'Exact referral auth owner data required.');
+  assert.equal(originalProcessStore(fields.store.value),originalProcessStore(owned.store),'Referral auth store owner differs.');
+  assert.equal(fields.walletReferralClient.value,owned.walletReferralClient,'Referral auth private identity client owner differs.');
+  if(owned.walletReferralClient)requireWalletReferralClient(owned.walletReferralClient,{store:owned.store});
+  return auth;
+}
 
 function canonicalWallet(value) {
   return new PublicKey(String(value || '').trim()).toBase58();
@@ -36,7 +51,7 @@ export function createReferralAuth(store, { verifyMessage = verifyWalletMessage,
     return { token, wallet: canonical, expiresAt };
   };
   const combined = createCombinedWalletAuth(store, issueSession, {walletReferralClient,requireWalletReferralIdentity});
-  return {
+  const auth=Object.freeze({
     ...combined,
     async start(wallet) {
       const canonical = canonicalWallet(wallet);
@@ -64,5 +79,7 @@ export function createReferralAuth(store, { verifyMessage = verifyWalletMessage,
     revoke(token) {
       return validToken(token) ? store.authDelete('referral-session', digest(token)) : undefined;
     },
-  };
+  });
+  owners.set(auth,{store,walletReferralClient});
+  return auth;
 }

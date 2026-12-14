@@ -10,11 +10,13 @@ import { readFile } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
 import { Connection, Keypair } from '@solana/web3.js';
 import bs58 from 'bs58';
+import {refuseSelectedLegacySigner} from './custody-legacy-signer-boundary.mjs';
 import { rewardLedgerPath } from './reward-ledger-path.mjs';
 import { deliverAdminAlert } from './admin-email-delivery.mjs';
 import { createGuardianWatch, guardianSender } from './guardian-watch.mjs';
 import { SOLANA_GENESIS } from '../solana-network.js';
 
+refuseSelectedLegacySigner();
 const env = process.env;
 const fail = message => { console.error(`guardian-watch: ${message}`); process.exit(1); };
 for (const name of ['SOLANA_RPC_URL', 'FUNDED_V3_FEE_ROUTER_PROGRAM_ID', 'FUNDED_GUARDIAN_KEYPAIR_FILE']) if (!env[name]) fail(`${name} is required.`);

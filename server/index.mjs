@@ -89,7 +89,7 @@ import { normalizeDevnetMetadataOrigin, DEVNET_METADATA_ORIGIN } from '../devnet
 import { createTokenChatSessions } from './token-chat-session.mjs';
 import { createXUserResolver } from './x-user-lookup.mjs';
 import {createAppWalletReferralAuth} from './app-wallet-referral-auth.mjs';
-import {createCustodyResidentClient} from './custody-resident-client.mjs';
+import {createAppCustodyRuntime} from './app-custody-runtime.mjs';
 const appSelection=captureDevnetAppSelection(),{custodyAPI}=appSelection;
 const generationPolicy=await loadDevnetGenerationPolicy();
 loadServerEnvironment();
@@ -116,7 +116,6 @@ const pumpApiUrl = String(process.env.PUMP_API_URL || 'https://frontend-api-v3.p
 const {solanaRpcUrl,fundedTokenMint,fundedSwapPool,getPrimaryRich}=primaryRichRuntime(process.env,solanaCluster);
 const generationAdmission=await initializeDevnetGeneration({policy:generationPolicy,env:process.env,store,rewardStore:automaticRewardStore,
   connection:generationPolicy?new Connection(solanaRpcUrl,'finalized'):null});
-const custodyClient=custodyAPI?createCustodyResidentClient({store,generation:generationAdmission}):null;
 const rpcMethods = new Set(['getAccountInfo', 'getMultipleAccounts', 'getBalance', 'getSlot', 'getGenesisHash', 'getTokenSupply', 'getTokenLargestAccounts', 'getTokenAccountsByOwner', 'getTokenAccountBalance', 'getSignaturesForAddress', 'getTransaction', 'getLatestBlockhash', 'getBlockHeight', 'isBlockhashValid', 'getSignatureStatuses', 'getFeeForMessage', 'getMinimumBalanceForRentExemption', 'getRecentPrioritizationFees', 'simulateTransaction', 'sendTransaction']);
 const publicPostPaths = new Set(['/api/rewards/preview', '/api/anti-sniper/analyze', '/api/referrals/registration/prepare', '/api/referrals/registration/verify', '/api/referrals/attribution/prepare', '/api/referrals/attribution/verify', '/api/referrals/session/prepare', '/api/referrals/session/verify', '/api/referrals/session/logout', '/api/referrals/session/combined/prepare', '/api/referrals/session/combined/verify', '/api/launches', '/api/listings', '/api/burn-receipts', '/api/devnet-metadata', '/api/token-metadata']);
 publicPostPaths.add('/api/airdrops/reserves/receipt');
@@ -153,6 +152,7 @@ if (process.env.RPC_ALLOW_EXPENSIVE_METHODS === 'true') rpcMethods.add('getProgr
 if (devnetTestMode && process.env.RPC_ALLOW_AIRDROP === 'true') rpcMethods.add('requestAirdrop');
 const xAuth = createXAuth(store);
 const {referralAuth,walletReferralClient}=createAppWalletReferralAuth({store,generation:generationAdmission,policy:generationPolicy});
+const appCustody=custodyAPI?createAppCustodyRuntime({store,generation:generationAdmission,walletReferralClient,referralAuth,body,respond:json}):null;
 const mobileWalletRelay = createMobileWalletRelay({
   appOrigin: new URL(process.env.PUBLIC_APP_URL || `http://127.0.0.1:${port}`).origin,
   getLatestBlockhash: () => new Connection(solanaRpcUrl, 'confirmed').getLatestBlockhash('confirmed'),
@@ -195,7 +195,7 @@ function authorized(req) {
 function requireAuthorized(req, res) { if (authorized(req)) return true; json(res, 401, { error: 'Keeper/indexer API authorization is required.' }); return false; }
 // Retired public claim paths reach the V3 router's 410 guard without an auth
 // challenge; no legacy write handler is registered below it.
-const publicPost=path=>publicPostAllowed(path,{paths:publicPostPaths,walletSignedV3:publicWalletSignedV3Post});
+const publicPost=path=>appCustody?.publicPost(path)||publicPostAllowed(path,{paths:publicPostPaths,walletSignedV3:publicWalletSignedV3Post});
 function localDevWalletRequest(req, path) {
   if (!devMode || !/^\/api\/dev-wallet\/sign-(?:transaction|message)$/.test(path)) return false;
   try {
@@ -436,6 +436,7 @@ async function handle(req, res) {
       if (!publicPost(url.pathname) && !chatPost && !localDevWalletRequest(req, url.pathname) && !authorized(req)) return json(res, 401, { error: 'API authorization required.' });
     }
     if (req.method === 'POST' && url.pathname === '/api/solana/rpc') return await proxySolanaRpc(req, res);
+    if (await appCustody?.handle(req,res,url)) return;
     if (await handleBoostRoutes(req, res, url, requestId)) return;
     if (await handleDevnetMetadataRoutes(req, res, url)) return;
     if (await handleDevWalletRoutes(req, res, url)) return;
@@ -496,4 +497,4 @@ async function handle(req, res) {
 
 await startApplicationServices({port,host,handle,solanaCluster,solanaRpcUrl,fundedTokenMint,getPrimaryRich,automaticRewardStore,
   v3AuthorityKeypair,keeperKeypair,referralPayoutKeypair,dailyBonusRuntime,store,appTradeReferrals,generationAdmission,
-  market:handleMainnetMarketRoutes,status:serviceStatusLifecycle,discovery:handleDiscoveryRoutes,tokenCache,productMetrics,walletReferralClient,custodyClient});
+  market:handleMainnetMarketRoutes,status:serviceStatusLifecycle,discovery:handleDiscoveryRoutes,tokenCache,productMetrics,walletReferralClient,custodyClient:appCustody});

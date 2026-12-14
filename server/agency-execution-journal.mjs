@@ -1,3 +1,4 @@
+import {refuseSelectedLegacySigner} from './custody-legacy-signer-boundary.mjs';
 import{getQaSourceAdmission,qaSourceStore}from'./devnet-qa-source-admission.mjs';
 import {randomUUID} from 'node:crypto';
 import bs58 from 'bs58';
@@ -25,14 +26,17 @@ function retiredAgencyOriginal(row,intentHash,key){
 // The signed bytes and signature are committed before broadcast. An ambiguous
 // outcome can only reconcile those same bytes. Expiry retains the full original
 // archive and never grants a replacement signer for this immutable action key.
-export async function executeAgencyJournal({store:baseStore,connection,key,intent,authority,prepare,prove,
-  now=()=>Date.now(),leaseMs=180000,reserveLamports=String(RESERVE),reconcileOnly=false,generation}){
+export async function executeAgencyJournal(options) {
+  refuseSelectedLegacySigner();
+  let {store:baseStore,connection,key,intent,authority,prepare,prove,
+  now=()=>Date.now(),leaseMs=180000,reserveLamports=String(RESERVE),reconcileOnly=false,generation}=options;
   intent=structuredClone(intent);
   if(!/^agency:[1-9A-HJ-NP-Za-km-z]{32,44}:[012]:\d{1,10}$/.test(key)
     ||intent?.cluster!=='devnet'||!/^[a-f0-9]{64}$/.test(String(intent.approvedHash))
     ||typeof prepare!=='function'||typeof prove!=='function'||BigInt(reserveLamports)<RESERVE)
     throw new Error('A bounded, approved Devnet agency execution is required.');
-  if(await connection.getGenesisHash()!==DEVNET_GENESIS_HASH)throw new Error('Agency execution requires Devnet.');
+  const genesis=await connection.getGenesisHash();refuseSelectedLegacySigner();
+  if(genesis!==DEVNET_GENESIS_HASH)throw new Error('Agency execution requires Devnet.');
   const qaSourceAdmission=getQaSourceAdmission(),store=qaSourceStore(baseStore,qaSourceAdmission,intent.mint);
   const intentHash=allocationAuditHash(intent),token=randomUUID(),at=now();
   const boundary=(phase,extra={})=>requireGenerationFinancialBoundary({generation,store:baseStore,mint:intent.mint,operation:'agency',intentId:key,intentHash,phase,...extra});
@@ -124,6 +128,7 @@ export async function executeAgencyJournal({store:baseStore,connection,key,inten
       await boundary('sign',{messageHash:generationBoundaryHash(tx.message.serialize())});
       if(built.authorize)await built.authorize(tx);
       await boundary('sign',{messageHash:generationBoundaryHash(tx.message.serialize())});
+      refuseSelectedLegacySigner();
       await signTransaction(tx,[authority]);
       const signedTransaction=Buffer.from(tx.serialize()).toString('base64'),signature=bs58.encode(tx.signatures[0]);
       const saved=await store.update(state=>{
@@ -145,6 +150,7 @@ export async function executeAgencyJournal({store:baseStore,connection,key,inten
   // Saved signed bytes are immutable. Neither a timeout nor a process restart
   // alone authorizes a fresh signature, quote, X post, or debit for this action key.
   await boundary('send',generationBoundaryWirePins(generation,row.signedTransaction));
+  refuseSelectedLegacySigner();
   try{
     const sent=await connection.sendRawTransaction(Buffer.from(row.signedTransaction,'base64'),
       {skipPreflight:false,preflightCommitment:'confirmed',maxRetries:0});

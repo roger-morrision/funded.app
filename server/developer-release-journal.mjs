@@ -1,3 +1,4 @@
+import {refuseSelectedLegacySigner} from './custody-legacy-signer-boundary.mjs';
 import {randomUUID} from 'node:crypto';
 import bs58 from 'bs58';
 import {VersionedTransaction} from '@solana/web3.js';
@@ -47,9 +48,13 @@ function pendingPayerSpend(rows,payer,contextSlot){
   return spent;
 }
 // Journal before sending. Unknown outcomes only rebroadcast the same bytes.
-export async function executeDeveloperRelease({store,connection,authority,intent,prepare,prove,now=Date.now,generation}) {
+export async function executeDeveloperRelease(options) {
+  refuseSelectedLegacySigner();
+  let {store,connection,authority,intent,prepare,prove,now=Date.now,generation}=options;
   intent=structuredClone(intent);
-  if(intent.cluster!=='devnet'||await connection.getGenesisHash()!=='EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG'
+  if(intent.cluster!=='devnet')throw Error('Approved Devnet release required.');
+  const genesis=await connection.getGenesisHash();refuseSelectedLegacySigner();
+  if(genesis!=='EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG'
     ||!/^[a-f0-9]{64}$/.test(intent.approvedHash)||intent.payer!==authority.publicKey.toBase58())throw Error('Approved Devnet release required.');
   const key=`${intent.programId}:${intent.mint}`,hash=allocationAuditHash(intent),token=randomUUID(),at=now();
   const boundary=(phase,extra={})=>requireGenerationFinancialBoundary({generation,store,mint:intent.mint,operation:'developer-release',intentId:key,intentHash:hash,phase,...extra});
@@ -127,6 +132,7 @@ export async function executeDeveloperRelease({store,connection,authority,intent
     });
     if(!admitted)return {status:'superseded'};
     await boundary('sign',{messageHash:generationBoundaryHash(tx.message.serialize())});
+    refuseSelectedLegacySigner();
     await signTransaction(tx,[authority]);
     active={...admitted,status:'pending',signature:bs58.encode(tx.signatures[0]),signedTransaction:Buffer.from(tx.serialize()).toString('base64')};
     const saved=await store.update(state=>{
@@ -153,6 +159,7 @@ export async function executeDeveloperRelease({store,connection,authority,intent
   });
   if(!transport)return {status:'pending',signature:active.signature};
   await boundary('send',generationBoundaryWirePins(generation,active.signedTransaction));
+  refuseSelectedLegacySigner();
   try{await connection.sendRawTransaction(Buffer.from(active.signedTransaction,'base64'),{skipPreflight:false,preflightCommitment:'confirmed',maxRetries:0});}catch{/* Reconcile receipt identity. */}
   return await reconcile(active)||{status:'pending',signature:active.signature};
 }

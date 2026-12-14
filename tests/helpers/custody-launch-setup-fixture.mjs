@@ -13,9 +13,9 @@ import {launchPolicyStatement} from '../../launch-policy-auth.js';
 import {buildCustodyRewardTransaction,deriveCustodyRewardIntent} from '../../server/custody-native-reward-builders.mjs';
 import {decodeCustodyWire,resolveCustodyNativeContext} from '../../server/custody-native-costs.mjs';
 export async function custodyLaunchSetupFixture(t,options={}){
- assert(options&&Object.getPrototypeOf(options)===Object.prototype&&Reflect.ownKeys(options).every(name=>['claimChange','nativeChange','residentReferences'].includes(name)),'Exact synthetic setup fixture options required.');for(const d of Object.values(Object.getOwnPropertyDescriptors(options)))assert(d.enumerable&&Object.hasOwn(d,'value'),'Setup fixture references require data values.');
- const {claimChange=null,nativeChange=null,residentReferences={}}=options;
- const actual=await devnetCustodyFixture(t,{launchServicePolicy:true,residentReferences}),transactions=new Map(),f={...actual,store:actual.writerStore,transactions};
+ assert(options&&Object.getPrototypeOf(options)===Object.prototype&&Reflect.ownKeys(options).every(name=>['claimChange','nativeChange','residentReferences','residentFinancialReferences','selectedAppReferences','walletIdentityReferences'].includes(name)),'Exact synthetic setup fixture options required.');for(const d of Object.values(Object.getOwnPropertyDescriptors(options)))assert(d.enumerable&&Object.hasOwn(d,'value'),'Setup fixture references require data values.');
+ const {claimChange=null,nativeChange=null,residentReferences={},residentFinancialReferences={},selectedAppReferences={},walletIdentityReferences={}}=options;
+ const actual=await devnetCustodyFixture(t,{launchServicePolicy:true,residentReferences,residentFinancialReferences,selectedAppReferences,walletIdentityReferences}),transactions=new Map(),f={...actual,store:actual.writerStore,transactions};
  for(const account of f.accounts.values())if(account.lamports===undefined)account.lamports=2000000;
  f.connection.getTransaction=async signature=>transactions.get(signature)||null;
  f.connection.getSignatureStatuses=async signatures=>({context:{slot:f.clock.slot+1},value:signatures.map(s=>{const tx=transactions.get(s);return tx?{confirmationStatus:'finalized',err:tx.meta.err,slot:tx.slot}:null;})});

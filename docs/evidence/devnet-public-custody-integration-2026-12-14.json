@@ -1,0 +1,438 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-14",
+  "scope": "Undeployed Devnet source engineering verification; synthetic native bank, deterministic QA keys and fresh isolated PostgreSQL. Not genuine Devnet or Mainnet financial acceptance.",
+  "baselineCommit": "b9d42658f8dfa3c74b4b324563d8c79c4c82c1af",
+  "testedTree": "f997f39cbfe3c35469a5a77ebe09d494a21328a8",
+  "qaCommit": "47ae4f99c2f7dd10571471887abd3cb0416226a1",
+  "rawGitBlobFiles": 3219,
+  "sourceArchiveSha256": "3b07bba6099fd904658958a050a9eba6eee2bd1ba9c567f59e51064463244844",
+  "runtimeAndConfigurationBlobSetSha256": "ff463f99fde7df01bafc8b28ef4cc4e8b885ded1daccba5f808c984b0e8805c5",
+  "snapshotMethod": "Temporary Git index and detached QA worktree; all files overwritten and hash-verified from raw Git blobs. Public approved ProgramData separately verified and added to archive before node_modules junction.",
+  "postSnapshotChanges": [
+    {
+      "path": "tests/native-linux/custody-launch-creator-policy.test.mjs",
+      "change": "Removed one blank EOF line only; no JavaScript statement changed. Focused portable1 and fresh isolated native5 passed. Runtime/configuration blobs identical."
+    },
+    {
+      "path": "tests/custody-launch-creator-policy.test.mjs",
+      "change": "Removed one blank EOF line only; no JavaScript statement changed. Focused portable1 and fresh isolated native5 passed. Runtime/configuration blobs identical."
+    },
+    {
+      "path": "docs/devnet-first-status-2026-12-14.md",
+      "change": "Documentation-only checkpoint/status correction after frozen verification."
+    },
+    {
+      "path": "docs/devnet-mainnet-flow-matrix-2026-12-14.md",
+      "change": "Documentation-only checkpoint/status correction after frozen verification."
+    },
+    {
+      "path": "docs/superpowers/plans/2026-12-14-remaining-activation-tasks.md",
+      "change": "Documentation-only checkpoint/status correction after frozen verification."
+    }
+  ],
+  "postSnapshotFocusedVerification": {
+    "portablePassed": 1,
+    "nativePassed": 5,
+    "sourceArchiveSha256": "55d58e157faf77f08afb12ed2362a7ba245c73cdf626c5c0c43d8bd0c1a803a3",
+    "runId": "launch-creator-policy-6614b45118374532a18caecf62233deb",
+    "cleanupConfirmed": true,
+    "network": "none",
+    "liveAcceptance": false
+  },
+  "postSnapshotTestPins": [
+    {
+      "path": "tests/custody-launch-creator-policy.test.mjs",
+      "blob": "75ca5638a33666df2d0eaca3be15b8076908de80",
+      "sha256": "19c9707a551132011afa13383f5b2815057397ac409d282d08a9dacedbb26d07"
+    },
+    {
+      "path": "tests/native-linux/custody-launch-creator-policy.test.mjs",
+      "blob": "e57c5202eaee4c766c092a336174c8fcbeca9dda",
+      "sha256": "755a5d086a0a51d8dad71d5217a7dc2a452d13ace2dddbcfd1113c23bb823b51"
+    }
+  ],
+  "delegation": {
+    "specialistLanes": 5,
+    "maximumConcurrentSpecialists": 3,
+    "rootRole": "Integration, final verification and local merge",
+    "lanes": [
+      "Creator routes/auth ownership",
+      "Launch creator consent/quote clock",
+      "Physical writer census/early refusals",
+      "Composed public execution tests",
+      "Independent integration review"
+    ]
+  },
+  "verification": {
+    "security": {
+      "success": true,
+      "counts": {
+        "tests": 2267,
+        "passed": 2267,
+        "failed": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "required": 2184,
+      "requiredPassed": 2184,
+      "errors": [],
+      "files": 363,
+      "durationMs": 560102.2452,
+      "resultSha256": "f43f635c64facc36edfe390190654a74cac2e5fb49a6a8f4ef77286ee4d2711c"
+    },
+    "native": {
+      "success": true,
+      "counts": {
+        "tests": 98,
+        "passed": 98,
+        "failed": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "required": 92,
+      "requiredPassed": 92,
+      "errors": [],
+      "files": 18,
+      "runId": "funded-devnet-custody-ac0ade9d-5a8a-424a-bec4-c2a6c2ff8d6e",
+      "sourceSha256": "3b07bba6099fd904658958a050a9eba6eee2bd1ba9c567f59e51064463244844",
+      "inventorySha256": "95935e1d93248245675a967fdfdd110377319b3bbb1ccaffc2c9fc0af72abad5",
+      "nodeImage": "sha256:21ccf451ac269f14859897ec49ebadca097683852dbf6944ba4f9d34f9730457",
+      "postgresImage": "sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73",
+      "network": "none",
+      "syntheticNative": true,
+      "liveAcceptance": false,
+      "cleanupConfirmed": true,
+      "reportSha256": "f6efb8d2264fb1954dd77684b154a47c6bf91a66dff63e2c5ab1300ff08e14db"
+    },
+    "productionIntegration": {
+      "success": true,
+      "counts": {
+        "tests": 181,
+        "passed": 180,
+        "failed": 0,
+        "skipped": 1,
+        "todo": 0
+      },
+      "required": 176,
+      "requiredPassed": 176,
+      "errors": [],
+      "scope": "Actual offline private HTTP, cryptographic messages, journals and recovery with public ELF/capture inputs and mocked chain. Not live Mainnet acceptance.",
+      "skippedCases": [
+        {
+          "file": "tests/readiness/token-conversion-bootstrap.test.mjs",
+          "name": "file custody stays lazy through bootstrap and invalid requests, then signs after durable review once"
+        }
+      ],
+      "resultSha256": "f4ba7c8ac21562fa928eb9d17c539c92552bae6cefbe405b7b442f9f69fa8e6f"
+    },
+    "apiEntrypoint": {
+      "runId": "public-custody-api-14e8bec32a6a43b4b6794dc87a4db2a5",
+      "sourceArchiveSha256": "3b07bba6099fd904658958a050a9eba6eee2bd1ba9c567f59e51064463244844",
+      "nodeImage": "sha256:21ccf451ac269f14859897ec49ebadca097683852dbf6944ba4f9d34f9730457",
+      "network": "none",
+      "liveAcceptance": false,
+      "success": true,
+      "cleanupConfirmed": true,
+      "exitCode": 0,
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "logSha256": "eef38baa412d3c73274ffdf4948db8a073780ed0fadb74d6a3bbe260f3df1cdc"
+    },
+    "syntax": {
+      "files": 2112,
+      "exitCode": 0,
+      "logSha256": "1fa19e6026cf648b8b8813df11c0c4dac2a8262dd1f33536c6e7b1846d44a4c2"
+    },
+    "sourceBudget": {
+      "maintainedFiles": 2413,
+      "passed": true
+    },
+    "cssBudget": {
+      "files": 138,
+      "important": 537,
+      "importantLimit": 538,
+      "hexColors": 2683,
+      "hexLimit": 2683,
+      "passed": true
+    },
+    "browserBuilds": [
+      {
+        "target": "devnet",
+        "passed": true,
+        "logSha256": "5beaad704dd66ca6c2e3315c45202961fa319e0b5476666f8d739d9040f63af0"
+      },
+      {
+        "target": "mainnet",
+        "passed": true,
+        "logSha256": "ef642885efd94c430aa9a65a18bf13cc96d72dc98a7c08ec9c85e48c58502d80"
+      }
+    ]
+  },
+  "independentReview": {
+    "finalScopedVerdict": "No concrete blockers found in reviewed runtime, lifecycle, terminal SQL fast path, recovery-only behavior and context-pinned census. Not an operational custody certificate.",
+    "freshFocusedTests": 49,
+    "nativeResultsIndependentlyRerun": false,
+    "closedFindings": [
+      "Creator-policy census entry added",
+      "All five new native suites registered",
+      "Full source/evidence/guard fingerprints detect early guard removal"
+    ]
+  },
+  "implementedScope": [
+    "Creator-authenticated selected app reward-vault public routes and lifecycle",
+    "Readonly preparation inspection without creating or replacing an original",
+    "SQL terminal duplicate return without a second private execution",
+    "Exact protected launch creator consent proof with both financial approval flags false",
+    "Writer census with full context fingerprints and narrow selected legacy refusals"
+  ],
+  "physicalWriterCensus": {
+    "sites": 396,
+    "pinnedContextFiles": 181,
+    "walletOnly": 59,
+    "fixedPrivateCustody": 3,
+    "readOnly": 132,
+    "selectedRefused": 43,
+    "unsupportedUnverified": 159,
+    "coverage": "lexical-complete-semantic-partial",
+    "checkerPassed": true,
+    "logSha256": "9d5c0931a631a0f2e4272d8c3fc7defc723e999b21653ab065081d6f807e14df"
+  },
+  "creatorConsent": {
+    "platformEconomicsApproved": false,
+    "financialAdmission": false,
+    "privateFinancialConsumerPresent": false
+  },
+  "liveActions": {
+    "realKeysUsed": false,
+    "liveTransactionsSent": false,
+    "providerPostsOrPayments": false,
+    "deployed": false,
+    "remotePush": false,
+    "mainnetEnabled": false
+  },
+  "remainingGates": [
+    "Genuine Devnet new-source and connected-wallet acceptance with actual custody/credentials and funding",
+    "Full new-launch private bootstrap, approved platform economics, router/capture/publication and browser journey",
+    "Other trade/reward/X/paired/community/agency family producers and source permits",
+    "Approved community app-owner signature and genuine cohort/history/scale evidence",
+    "Provider delivery and independent billing acceptance",
+    "Complete writer/restore/rotation/endurance/operations qualification",
+    "Mainnet release/custody/budget/funding packet and all14 live cases after Devnet closeout"
+  ],
+  "limits": [
+    "Synthetic native bank and deterministic QA keys are not genuine Devnet source acceptance.",
+    "Session identity supplies neither monetary nor referral-graph authority.",
+    "Fail-closed legacy paths are not completed product functionality.",
+    "159 unsupported-unverified sites remain semantic review/migration obligations; sites are not task counts.",
+    "Historical archives, logs, QA worktrees and unfinished drafts remain preserved locally.",
+    "Earlier focused test-fixture failures were corrected before this frozen run; scoped counts overlap and must not be summed."
+  ],
+  "changedSourcePins": [
+    {
+      "path": "config/devnet-custody-native-tests.json",
+      "blob": "3c279183226238c4e422318f574e913bc8006e50",
+      "bytes": 11374,
+      "sha256": "da02a62e5f27cf9f6cbb7b803d9b1a5f580edbd4908c401c11d5ba4245e54b52"
+    },
+    {
+      "path": "config/devnet-physical-writers.json",
+      "blob": "0b0c175a574c86b5ab696c340e47563601135aaf",
+      "bytes": 585500,
+      "sha256": "10952135569e3f264ddbdeee88adc18c98906b76ed8b366437a165b2c9536e39"
+    },
+    {
+      "path": "config/security-tests.json",
+      "blob": "e35f03afe03b05dbf38552c3ee103f3bcb77a54c",
+      "bytes": 257990,
+      "sha256": "e32d57267095282bf09c296d3a1bba4019e682d5a002e3516c65429a2eb81589"
+    },
+    {
+      "path": "package.json",
+      "blob": "3fdac0a254eae9363750aef27c40328107a9d89a",
+      "bytes": 3793,
+      "sha256": "2860cf30a5304efc8d8d92aea62fbbfac29856920723c399b7da386870f2da72"
+    },
+    {
+      "path": "scripts/check-devnet-physical-writers.cjs",
+      "blob": "58aa8f7328cd629c50b6c7de2a6ec538a4008aa7",
+      "bytes": 6187,
+      "sha256": "bfd01c972504dd73b028f38f344bf5fb51a6e670a82f9f212668de855f818842"
+    },
+    {
+      "path": "server/agency-execution-journal.mjs",
+      "blob": "5ac829d2006770e1803f42284a4e7abe8d7f2904",
+      "bytes": 11864,
+      "sha256": "70d0c4e52598689a522ff960636bf1ea5227f198b8a5ca8c384ddebeb849de96"
+    },
+    {
+      "path": "server/app-custody-runtime.mjs",
+      "blob": "fde157b41ff0351e8f41063054c04e8636cbb0ed",
+      "bytes": 2191,
+      "sha256": "c014840cb065d26b9df53aafe8848e6d621e7af236649c6a110a0489a6dd6f41"
+    },
+    {
+      "path": "server/community-close-journal.mjs",
+      "blob": "d8097295a52c7ba14c0ee304873b1edb418fe77d",
+      "bytes": 11377,
+      "sha256": "361e4d76e91163b00c2f7ab4b4eec9b21baf40a085f179a9117190ca63af0940"
+    },
+    {
+      "path": "server/custody-launch-creator-policy.mjs",
+      "blob": "4f7e3e9879796f8648f5d95f3dcff1dabeee2e86",
+      "bytes": 17469,
+      "sha256": "6122ceb1e0d1cbc6483b0cd11287647ddecb9f23184a2ed9c67f9b90ef04b02f"
+    },
+    {
+      "path": "server/custody-preparation-producer.mjs",
+      "blob": "88a9344f030b0b9f14e9807978268bfd9aa71618",
+      "bytes": 10763,
+      "sha256": "8eafa69cad9c087ca300a8ecc9c2dee91d2fa6e4054f1740d902e38fc28cc05b"
+    },
+    {
+      "path": "server/custody-prepared-execution.mjs",
+      "blob": "e004d8790bafd6f4c8b93c0cb7b86de778813918",
+      "bytes": 6106,
+      "sha256": "dc908ebffe9c55a21688746843bee3b470ab3f150c61015d8d778e4411039ecc"
+    },
+    {
+      "path": "server/custody-resident-client.mjs",
+      "blob": "172d909e24d25b0640cc248d8da57913aa0619aa",
+      "bytes": 10657,
+      "sha256": "dda6c07149aa984785ead53705bc514d65a6b4bb476e307def09b5353d8fec98"
+    },
+    {
+      "path": "server/developer-release-journal.mjs",
+      "blob": "cc82e5a7396596822a17fe3cee7374370b29dfd7",
+      "bytes": 11558,
+      "sha256": "6140c0cac7188e6c0bbfc956c413d634cead00b339c442dec8f8571529d56f78"
+    },
+    {
+      "path": "server/guardian-watch-main.mjs",
+      "blob": "814bc88465db88ab901f16710344e4a977f292bc",
+      "bytes": 3394,
+      "sha256": "abdf8b3b1746fa58ac1ec880c23d4f640f2d14ba196f2e4f514d222184b02b75"
+    },
+    {
+      "path": "server/guardian-watch.mjs",
+      "blob": "fac6008222295a5927d2157b39ed4e0f90c64d31",
+      "bytes": 6928,
+      "sha256": "cf0e0835cacc1a918b56b6c90e0e8cf5a7c19afd40266ebf87987a2c8fc61ae5"
+    },
+    {
+      "path": "server/index.mjs",
+      "blob": "898224d5e750d86696adc2560569bcbe4fc2c434",
+      "bytes": 38339,
+      "sha256": "249d8b683702c8d669f56321b9b283119e63899ff7484ef18142425503cbe63b"
+    },
+    {
+      "path": "server/postgres/launch-service-quotes.mjs",
+      "blob": "0b2ba2989f593ba27df3e5566b7680a6a4351591",
+      "bytes": 7327,
+      "sha256": "765b89d1bdb3de93c4d94b78a09bc66e7d2e694ae9429588d6a299808d6666e1"
+    },
+    {
+      "path": "server/referral-auth.mjs",
+      "blob": "06ddd6bc09aa66b486bec411fc2df62d30e13e05",
+      "bytes": 4399,
+      "sha256": "bfba7a3335739b7a815525e71b90a6668a23f5ff8883d9354829f946354319bb"
+    },
+    {
+      "path": "server/routes/custody-reward-vault.mjs",
+      "blob": "9f5950ce6d269b9f2ea8ccec0b4d89ae3d1df46b",
+      "bytes": 6378,
+      "sha256": "cbd300911934f99859193141ff9764b0a1bdab62fda8083bba5f5b742c434ff0"
+    },
+    {
+      "path": "server/routes/dev-wallet.mjs",
+      "blob": "bc4ad16ab266d74893304346ca84ec5e1dd47d77",
+      "bytes": 3346,
+      "sha256": "37e4f9d3aeef4110423dd053ee405059fd8c272a6c1ec288779179a9d8165c66"
+    },
+    {
+      "path": "tests/app-custody-runtime.test.mjs",
+      "blob": "afcc0289dd951a5916ef429d98612c73c6dbb3da",
+      "bytes": 970,
+      "sha256": "5201e565b2175fc4c280694e05fc387dd5add03dafe4f18a4be0b775fefd9178"
+    },
+    {
+      "path": "tests/custody-launch-creator-policy.test.mjs",
+      "blob": "c0671049c1288a293bbf5c2fea01affab39610bd",
+      "bytes": 974,
+      "sha256": "2ac00e6c90d7bb97e29ed111ba67bfccf6abb085a82a0dbe1494e01b8beadf66"
+    },
+    {
+      "path": "tests/custody-reward-vault-routes.test.mjs",
+      "blob": "d349d7f7b0879387844f8fb385779a841945180f",
+      "bytes": 2202,
+      "sha256": "8b5fcaf91f71c9e147e29077c43dce8bd8b800dd3139120ed043582fa602d20e"
+    },
+    {
+      "path": "tests/devnet-physical-entrypoints.test.mjs",
+      "blob": "acc286cea90734c7b98c6aaab8a338e60ea9daaf",
+      "bytes": 8116,
+      "sha256": "29e80f8b71f139d9ab380f614d0208e392de41c0ad416dbd881debde08dc57e6"
+    },
+    {
+      "path": "tests/devnet-physical-writers.test.cjs",
+      "blob": "b052866eef3149671d60e87d568bcef1df4dee9c",
+      "bytes": 5795,
+      "sha256": "714482926487c40db0717105123e442a45c51cdd28a924af0fdae41aa7bcb5d0"
+    },
+    {
+      "path": "tests/helpers/custody-isolated-native-fixture.mjs",
+      "blob": "eaa19161047e62950c6c01dd0912b15d4c340d58",
+      "bytes": 7430,
+      "sha256": "75c613bfde0e5de284e74a96d96c81b92e777c1e6c621573a436a285f35003d4"
+    },
+    {
+      "path": "tests/helpers/custody-launch-bootstrap-fixture.mjs",
+      "blob": "c7d9ee0a9ed62baf0ed516f2049dfb8e0afa2653",
+      "bytes": 6739,
+      "sha256": "6ecf32d6f767cff4553b025e5410337b450c5ccae6ab36381d65d5382c12bfee"
+    },
+    {
+      "path": "tests/helpers/custody-launch-setup-fixture.mjs",
+      "blob": "e5763d21c7c49275d773c2a3353f3f1e96974598",
+      "bytes": 6790,
+      "sha256": "dc685b08063b791dfe03ad4a8a8a97afe94b87717f589a2dddde1734e9e2e468"
+    },
+    {
+      "path": "tests/helpers/custody-source-physical-fixture.mjs",
+      "blob": "205ec91d9697ce94e4eb349ac912969416492958",
+      "bytes": 4809,
+      "sha256": "7d3cdc113b9bbca9e89d0528d08952a2ac3b33f8f660fb609ed86573d306dc02"
+    },
+    {
+      "path": "tests/native-linux/app-custody-runtime.test.mjs",
+      "blob": "a6018705c27eb296ab1c62190b2ee74f7f74d591",
+      "bytes": 1815,
+      "sha256": "cfba7921df030d1d6c571179b120c069f81619e9a86aa9cd229107e495814585"
+    },
+    {
+      "path": "tests/native-linux/custody-launch-creator-policy.test.mjs",
+      "blob": "02fec00d41aabc2dd43fe39ec455e51e8ed2e426",
+      "bytes": 8958,
+      "sha256": "5a375d72f4747b295e999c240915a6ba5a4d877287c144cd27c5676d783c09eb"
+    },
+    {
+      "path": "tests/native-linux/custody-preparation-inspection.test.mjs",
+      "blob": "1f52bdc4bbe2566bc4d6124c0159718a6c486c35",
+      "bytes": 5532,
+      "sha256": "602edc059afa05173a9daf19521cdf2ea5067e06b6db5868bce1bc76896d540b"
+    },
+    {
+      "path": "tests/native-linux/custody-public-execution.test.mjs",
+      "blob": "251c8f557be599867471a6bfb06d348ffeefdbf0",
+      "bytes": 11969,
+      "sha256": "d8bdf2071b8dd123d45d976f19dd9a0266d01e635cb9ae84ca93164d94f586a5"
+    },
+    {
+      "path": "tests/native-linux/custody-reward-vault-routes.test.mjs",
+      "blob": "774c02cd1a028608df87dd8ac3084713df4f8356",
+      "bytes": 10527,
+      "sha256": "f46d174c4621acf4c13b4c863e175dd75f9624327fc16529aa54215b3306c5a8"
+    }
+  ]
+}

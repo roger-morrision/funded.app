@@ -73,7 +73,7 @@ The later [activation source verification record](evidence/devnet-activation-sou
 
 The final raw-Git-LF snapshot passed **2,245/2,245 security tests**, all **2,162 required cases across 358 files**, and **80/80 native tests** including all **74 required cases across 13 files**, with no failures, skips or todos. Both browser builds, syntax for 2,099 JavaScript files, source budgets and CSS budgets passed. Offline production integration passed all 176 required cases with 180 total passes and one explicit nonrequired Windows platform skip. One trailing blank test line was subsequently removed and its focused test rerun; runtime/configuration blobs remained identical. The verification record preserves these exact scopes and hashes.
 
-**Seven broader workstreams still have open gates.** The fixed vault software and selected app client now have bounded engineering positives, while public route/UI integration, other family producers and permits, launch bootstrap/publication, complete writer/operations coverage, provider delivery/billing and genuine acceptance remain. Their concrete gates and owners are in the [activation plan](superpowers/plans/2026-12-14-remaining-activation-tasks.md) and [flow matrix](devnet-mainnet-flow-matrix-2026-12-14.md). Mainnet is not ready, and the deployed restrictive preview was not changed by this source work.
+**Seven broader workstreams still have open gates.** The public reward-vault backend now has an actual selected-app integration; browser/full-launch integration, other family producers and permits, launch bootstrap/publication, complete writer/operations coverage, provider delivery/billing and genuine acceptance remain. Their concrete gates and owners are in the [activation plan](superpowers/plans/2026-12-14-remaining-activation-tasks.md) and [flow matrix](devnet-mainnet-flow-matrix-2026-12-14.md). Mainnet is not ready, and this source work does not change the deployed restrictive preview.
 
 ## Gates still open before Mainnet readiness
 
@@ -84,3 +84,30 @@ The final raw-Git-LF snapshot passed **2,245/2,245 security tests**, all **2,162
 5. Only after Devnet closeout: Mainnet application integration, exact executable/custody/guardian/economic admission, complete funding packet and all 14 selected-program live cases.
 
 The [Devnet-first plan](superpowers/plans/2026-12-14-devnet-first-recovery.md) and [source-bound recovery prerequisites](devnet-first-recovery-prerequisites-2026-12-14.md) govern the next work. Closed owner Quick Buy, positive admin withdrawal, 17 historical Daily payouts and consumed bootstrap cases remain closed.
+
+
+## Public custody integration and next source lane
+
+The selected app now owns creator-authenticated reward-vault prepare, execute and recover routes, backed by the actual private custody client. Readonly inspection rehydrates an existing preparation without creating a replacement original. Terminal duplicate handling reads the retained SQL original without another private execution request. The exact raw-LF source and full verification results are recorded in the [public custody integration evidence](evidence/devnet-public-custody-integration-2026-12-14.json). This remains source engineering with isolated synthetic native tests.
+
+New standard protected launch verification proves creator consent only. Both `platformEconomicsApproved` and `financialAdmission` stay false; there is no private financial consumer of this proof. The next bounded source lane is the full private standard launch/setup producer: independently approved platform economics/beneficiaries, exact wallet signer/message capture, setup-pending native provenance, and ordered final source publication. Browser metadata/quote/router/registration paths still require that private handoff.
+
+The maintained physical-writer census covers 396 lexical sites and pins 181 complete source/evidence/guard files. Of these, 159 remain unsupported-unverified: 63 server sites and 96 script sites. These are review sites, not a count of tasks or confirmed bypasses.
+
+| Remaining semantic family | Lexical sites |
+| --- | ---: |
+| Community approval/execution/compensation/cleanup | 42 |
+| Reward/V3 collection/funding/settlement/claims | 42 |
+| Wallet trade/referral, X and paired claims | 14 |
+| Agency buyback and independent price | 10 |
+| Token conversion | 9 |
+| Admin and infrastructure operations | 8 |
+| Launch helpers | 6 |
+| Shared QA/provisioning/product acceptance | 21 |
+| Mobile wallet relay | 1 |
+| Separate Mainnet paths | 6 |
+
+A selected-mode refusal does not complete a product flow. Genuine Devnet owner/source/custody/funding receipts, operations qualification, provider evidence and the Mainnet release/funding/acceptance packet remain separate open gates.
+
+
+Final frozen integration verification: **2,267/2,267 security cases** (2,184 required across363 files), **98/98 isolated native cases** (92 required across18 files), and **6/6 Linux API entrypoint cases** passed without failures/skips/todos. Offline production integration passed all176 required cases:180 passes and one existing nonrequired Windows platform skip. Syntax2,112, source budgets2,413, CSS budgets and Devnet/Mainnet read-only builds passed. Two blank test EOF lines were subsequently removed; focused portable1/native5 passed and runtime/configuration blobs remained identical. Independent final review found no concrete blocker in the reviewed source scope. Counts overlap and are not live acceptance evidence.

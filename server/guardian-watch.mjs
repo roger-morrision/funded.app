@@ -1,5 +1,6 @@
 import { PublicKey, Transaction } from '@solana/web3.js';
 import bs58 from 'bs58';
+import {refuseSelectedLegacySigner} from './custody-legacy-signer-boundary.mjs';
 import { buildCancelRewardCycle, buildSetProtocolPause, deriveRouterHeader, parseProtocolGuard } from '../protocol-guard.js';
 import { parseCycleFields } from './reward-account-codec.mjs';
 import { rewardDiscriminator } from './reward-rent.mjs';
@@ -94,12 +95,18 @@ export function createGuardianWatch({ connection, programId, guardian, readInten
 }
 
 // Signs with the guardian (fee payer) and waits for confirmed commitment.
-export function guardianSender({ connection, guardian }) {
+export function guardianSender(options) {
+  refuseSelectedLegacySigner();
+  const { connection, guardian } = options;
   return async instructions => {
+    refuseSelectedLegacySigner();
     const latest = await connection.getLatestBlockhash('confirmed');
+    refuseSelectedLegacySigner();
     const tx = new Transaction({ feePayer: guardian.publicKey, recentBlockhash: latest.blockhash }).add(...instructions);
     tx.sign(guardian);
+    refuseSelectedLegacySigner();
     const signature = await connection.sendRawTransaction(tx.serialize(), { skipPreflight: false, preflightCommitment: 'confirmed' });
+    refuseSelectedLegacySigner();
     const status = await connection.confirmTransaction({ signature, ...latest }, 'confirmed');
     if (status.value?.err) throw new Error(`Transaction ${signature} failed: ${JSON.stringify(status.value.err)}`);
     return signature;

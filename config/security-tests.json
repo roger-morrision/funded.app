@@ -3953,6 +3953,53 @@
       "requiredTests": [
         "synchronous generation snapshot reads the uncached actual repository and rejects copied stores and linked files"
       ]
+    },
+    {
+      "path": "tests/app-custody-runtime.test.mjs",
+      "requiredTests": [
+        "app custody composition requires exact actual owners before callback or option getters"
+      ]
+    },
+    {
+      "path": "tests/custody-launch-creator-policy.test.mjs",
+      "requiredTests": [
+        "launch bootstrap policy exposes a proof prerequisite and refuses caller-created owners and proofs"
+      ]
+    },
+    {
+      "path": "tests/custody-reward-vault-routes.test.mjs",
+      "requiredTests": [
+        "referral auth owner check rejects copied auth and wrong stores without invoking methods",
+        "fixed route factory rejects caller callbacks and accessor owners before dependency reads"
+      ]
+    },
+    {
+      "path": "tests/devnet-physical-entrypoints.test.mjs",
+      "requiredTests": [
+        "selected dev-wallet factory and requests refuse before all dependency getters",
+        "inactive dev-wallet keeps existing GET and unrelated route behavior",
+        "selected guardian sender refuses before factory dependency getters",
+        "guardian sender rechecks selection after blockhash await before key use",
+        "guardian process selected refusal precedes key-file reads and RPC initialization",
+        "inactive dev-wallet handler refuses later selected generation before wallet callback",
+        "dev-wallet refuses selection that arrives during body await before secret access",
+        "inactive guardian sender keeps exact signed wire and confirmation behavior offline",
+        "selected agency export refuses before option getters",
+        "agency rechecks after genesis await before store or authority reads",
+        "selected developer release export refuses before option getters",
+        "developer release rechecks after genesis await before store or authority reads",
+        "selected community close export refuses before option getters",
+        "community close rechecks after genesis await before store or authority reads"
+      ]
+    },
+    {
+      "path": "tests/devnet-physical-writers.test.cjs",
+      "requiredTests": [
+        "discovers separate same-line sends, remote calls and batch-wallet approvals",
+        "requires reviewed exact-site evidence and rejects source drift and new or missing calls",
+        "excludes fixtures, archives and dependencies while retaining ordinary scripts",
+        "pins the whole source and guard context when the physical line and evidence remain unchanged"
+      ]
     }
   ]
 }

@@ -12,11 +12,13 @@ import bs58 from 'bs58';
 import {custodyLaunchSetupFixture} from './custody-launch-setup-fixture.mjs';
 import {createCustodyReservationJournal} from '../../server/custody-reservation-journal.mjs';
 import {verifyCustodyNativeQuote,custodyHash,decodeCustodyWire} from '../../server/custody-native-costs.mjs';
-export async function custodySourcePhysicalFixture(t){
+export async function custodySourcePhysicalFixture(t,options={}){
+ assert(options&&Object.getPrototypeOf(options)===Object.prototype&&Reflect.ownKeys(options).every(name=>['residentFinancialReferences','selectedAppReferences','walletIdentityReferences'].includes(name)),'Exact physical fixture reference options required.');for(const d of Object.values(Object.getOwnPropertyDescriptors(options)))assert(d.enumerable&&Object.hasOwn(d,'value'),'Physical fixture references require data values.');
+ const {residentFinancialReferences={},selectedAppReferences={},walletIdentityReferences={}}=options;
  const directory=await mkdtemp(join(tmpdir(),'custody-source-key-')),mount='/run/funded-custody-source-qa',key=Keypair.fromSeed(new Uint8Array(32).fill(12)),keyFile=mount+'/authority.json';let mounted=false;
  t.after(async()=>{if(mounted)execFileSync('umount',[mount]);assert(directory.startsWith('/tmp/custody-source-key-'));await rm(directory,{recursive:true,force:true});});
  await chmod(directory,0o755);await writeFile(join(directory,'authority.json'),JSON.stringify(Array.from(key.secretKey)),{mode:0o400});await mkdir(mount,{recursive:true});execFileSync('mount',['--bind',directory,mount]);mounted=true;execFileSync('mount',['-o','remount,bind,ro',mount]);
- const f=await custodyLaunchSetupFixture(t,{residentReferences:{FUNDED_V3_ROUTER_AUTHORITY_SECRET_KEY_FILE:keyFile}}),journal=createCustodyReservationJournal({store:f.store,generation:f.generation});
+ const f=await custodyLaunchSetupFixture(t,{residentReferences:{FUNDED_V3_ROUTER_AUTHORITY_SECRET_KEY_FILE:keyFile},residentFinancialReferences,selectedAppReferences,walletIdentityReferences}),journal=createCustodyReservationJournal({store:f.store,generation:f.generation});
  t.after(async()=>{journal.stop();await journal.drain();});let opens=0;const open=fs.openSync;t.mock.method(fs,'openSync',function(...args){if(args[0]===keyFile)opens++;return open.apply(this,args);});syncBuiltinESMExports();t.after(()=>{t.mock.restoreAll();syncBuiltinESMExports();});
  const quote=await verifyCustodyNativeQuote({store:f.store,generation:f.generation,request:f.request});assert(quote);const saved=await journal.reserve({request:f.request,quote}),scope={genesisHash:f.request.genesisHash,authority:f.request.authority,reservationId:saved.row.reservationId},sourceRequest={source:{kind:'protected-v3-launch-setup',mint:f.request.sources[0].mint},operation:'custody-sign',family:'reward',intentId:f.request.intentId,intentHash:f.request.intentHash,phase:'vault',messageHash:saved.row.messageHash,reservationId:saved.row.reservationId,quoteHash:custodyHash(saved.row.quote),signerPublicKey:f.request.authority};
  const native={balance:4000000000};f.connection.getBalanceAndContext=async()=>({context:{slot:f.clock.slot+1},value:native.balance});

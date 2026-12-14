@@ -1,0 +1,45 @@
+// Actual private preparation and fee producer; synthetic native accounts/keys only.
+import {Keypair,PublicKey,TransactionMessage,VersionedTransaction,AddressLookupTableAccount,AddressLookupTableProgram} from '@solana/web3.js';
+import {GLOBAL_PDA,PUMP_SDK,PUMP_PROGRAM_ID,pumpIdl,getBuySolAmountFromTokenAmount} from '@pump-fun/pump-sdk';
+import BN from 'bn.js';
+import nacl from 'tweetnacl';
+import bs58 from 'bs58';
+import {devnetCustodyFixture} from './devnet-isolation-fixture.mjs';
+import {launchPreparationRequest} from './devnet-generation-launch-event.mjs';
+import {createLaunchServiceQuoteProducer} from '../../server/custody-launch-service-quote.mjs';
+import {buildProtectedMintRouterV3InitializeInstruction} from '../../mint-router-v3.js';
+import {buildFeeDistributionPolicy} from '../../distribution-policy.js';
+import {PROTOCOL_FEE_SPLIT} from '../../config/protocol-fee-split.js';
+import {launchReserveInstructions} from '../../launch-community-reserve.js';
+import {launchServiceFeeInstructions} from '../../launch-service-fee.js';
+import {launchPolicyStatement} from '../../launch-policy-auth.js';
+import {devnetLaunchMetadataUri,DEVNET_METADATA_ORIGIN} from '../../devnet-metadata.js';
+export async function custodyLaunchBootstrapFixture(t){
+ const f=await devnetCustodyFixture(t,{launchServicePolicy:true});f.store=f.writerStore;
+ const input=await launchPreparationRequest(f),prepared=await f.generation.prepareLaunch(input.request);
+ await f.store.writeMetadata({...input.record,metadataOrigin:DEVNET_METADATA_ORIGIN},null,null);
+ const quoteProducer=createLaunchServiceQuoteProducer({custodyResident:f.custodyOwner}),quote=await quoteProducer.issue({mint:input.record.mint,payer:input.record.creatorWallet});t.after(async()=>{quoteProducer.stop();await quoteProducer.drain();});
+ const fee=Keypair.fromSeed(new Uint8Array(32).fill(81)).publicKey,buyback=new PublicKey('5YxQFdt3Tr9zJLvkFccqXVUwhdTWJQc1fFg2YPbxvxeD'),global={};
+ const camel=s=>s.replace(/_([a-z])/g,(_,x)=>x.toUpperCase());
+ const zero=type=>typeof type==='object'?Array.from({length:type.array[1]},()=>zero(type.array[0])):type==='pubkey'?fee:type==='bool'?false:type==='u8'?0:new BN(0);
+ for(const field of pumpIdl.types.find(t=>t.name==='Global').type.fields)global[camel(field.name)]=zero(field.type);
+ Object.assign(global,{initialized:true,tokenTotalSupply:new BN('1000000000000000'),initialVirtualTokenReserves:new BN('1073000000000000'),initialVirtualSolReserves:new BN('30000000000'),initialVirtualQuoteReserves:new BN('30000000000'),initialRealTokenReserves:new BN('793100000000000'),feeBasisPoints:new BN(100),creatorFeeBasisPoints:new BN(50),feeRecipient:fee,feeRecipients:Array(7).fill(fee),reservedFeeRecipient:fee,reservedFeeRecipients:Array(7).fill(fee),buybackFeeRecipients:[buyback,...Array(7).fill(PublicKey.default)],createV2Enabled:true});
+ const globalLayout=PUMP_SDK.offlinePumpProgram.coder.accounts.accountLayouts.get('global'),globalBuffer=Buffer.alloc(4096),globalLength=globalLayout.layout.encode(global,globalBuffer);
+ f.accounts.set(String(GLOBAL_PDA),{owner:PUMP_PROGRAM_ID,executable:false,lamports:1000000,data:Buffer.concat([Buffer.from(globalLayout.discriminator),globalBuffer.subarray(0,globalLength)])});
+ const mint=input.mint.publicKey,payer=input.creator.publicKey,authority=new PublicKey(f.policy.generation.deployment.authority),program=f.policy.generation.deployment.programId,shares={creatorWalletPercent:40,holderAirdropPercent:40,solClaimPercent:0};
+ const router=buildProtectedMintRouterV3InitializeInstruction({programId:program,mint,creator:payer,authority,shares,split:PROTOCOL_FEE_SPLIT}),reserve=launchReserveInstructions({programId:program,mint,payer,authority,reserveTokens:30000000,decimals:6}),uri=devnetLaunchMetadataUri(String(mint));
+ const solAmount=getBuySolAmountFromTokenAmount({global,feeConfig:null,mintSupply:null,bondingCurve:null,amount:new BN(String(reserve.amount))});
+ const pump=await PUMP_SDK.createV2AndBuyInstructions({global,mint,name:input.record.name,symbol:input.record.symbol,uri,creator:router.router.address,user:payer,amount:new BN(String(reserve.amount)),solAmount,mayhemMode:false,cashback:false,holderReward:false});
+ pump[2].keys[pump[2].keys.length-1].pubkey=buyback;
+ const instructions=[router.instruction,...pump,...reserve.instructions,...launchServiceFeeInstructions({payer,mint,quote})],blockhash=String(Keypair.fromSeed(new Uint8Array(32).fill(82)).publicKey);
+ const addresses=[...new Map(instructions.flatMap(ix=>[ix.programId,...ix.keys.filter(k=>!k.isSigner).map(k=>k.pubkey)]).map(k=>[String(k),k])).values()],tableKey=Keypair.fromSeed(new Uint8Array(32).fill(83)).publicKey,table=new AddressLookupTableAccount({key:tableKey,state:{deactivationSlot:0xffffffffffffffffn,lastExtendedSlot:1,lastExtendedSlotStartIndex:0,addresses}}),header=Buffer.alloc(56);header.writeUInt32LE(1);header.writeBigUInt64LE(0xffffffffffffffffn,4);header.writeBigUInt64LE(1n,12);
+ f.accounts.set(String(tableKey),{owner:AddressLookupTableProgram.programId,executable:false,lamports:1000000,data:Buffer.concat([header,...addresses.map(k=>k.toBuffer())])});
+ const registration={chain:'solana',cluster:'devnet',mint:String(mint),creatorWallet:String(payer),communityAllocation:3,metadataUri:uri,feeDistribution:buildFeeDistributionPolicy(shares,{fundedSplit:PROTOCOL_FEE_SPLIT}),pumpFeeRoute:{scope:'per-mint-v3',router:String(router.router.address),programId:program,initialAuthority:String(authority),protocolSplit:PROTOCOL_FEE_SPLIT},launchServiceFee:{quoteId:quote.id,policyHash:quote.policyHash,amountLamports:quote.amountLamports,recipient:quote.recipient}};
+ function request(items=instructions,record=structuredClone(registration)){
+  const tx=new VersionedTransaction(new TransactionMessage({payerKey:payer,recentBlockhash:blockhash,instructions:items}).compileToV0Message([table]));tx.sign([input.creator,input.mint]);record.signature=bs58.encode(tx.signatures[0]);record.pumpFeeRoute.transaction=record.signature;record.policyStatement=launchPolicyStatement(record);record.policySignature=bs58.encode(nacl.sign.detached(new TextEncoder().encode(record.policyStatement),input.creator.secretKey));
+  return{mint:String(mint),preparationId:prepared.preparationId,serviceQuoteId:quote.id,transactionBase64:Buffer.from(tx.serialize()).toString('base64'),registration:record,lastValidBlockHeight:2000};
+ }
+ f.connection.isBlockhashValid=async()=>({context:{slot:f.clock.slot+1},value:true});f.connection.getBlockHeight=async()=>1000;
+ f.connection.sendRawTransaction=async()=>{throw Error('No transport in bootstrap proof fixture.');};
+ return{...f,input,prepared,quote,quoteProducer,global,instructions,registration,request:request(),makeRequest:request,table,reserve};
+}

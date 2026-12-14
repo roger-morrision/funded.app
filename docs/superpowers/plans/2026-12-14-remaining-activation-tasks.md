@@ -71,8 +71,8 @@ The later [source verification record](../../evidence/devnet-activation-source-v
 **Interfaces:** Root's typed client consumes `{schemaVersion:1,kind:'reward-vault',inputs:{mint}}`, `{schemaVersion:1,preparationId,walletTransactionBase64}` and ID-only execute/recover. Private HTTP already implements `/custody/prepare`, `/custody/submit-wallet`, `/custody/execute`, `/custody/recover`; responses contain unsigned preparation data or sanitized SQL status. Proposed selected app mode is a separately reviewed/pinned runtime policy, with explicit route/family allowlists, not a generic `enabled` environment bypass.
 
 - [ ] Pin startup tests for valid selected app reader + exact private references, absent/foreign tokens, Mainnet, inline writer/operator credentials, preview with financial references and unknown routes. Existing preview POST503 behavior must still pass.
-- [ ] Implement only reader/client routing. Keep wallet-identity authentication references separate from monetary transport references; no fallback. Public auth can reuse the sealed private identity flow, but a session or epoch cache hint cannot authorize a financial source or referral graph.
-- [ ] Exercise the actual composed app → private resident path over loopback with real SQL roles, including authenticated unsigned preparation and sanitized terminal recovery. Add full-operation stop/drain tests before the first awaited dependency. Production startup/CLI and public route acceptance are separate checks.
+- [x] Implement only reader/client routing (selected reward-vault backend; browser integration remains open). Keep wallet-identity authentication references separate from monetary transport references; no fallback. Public auth can reuse the sealed private identity flow, but a session or epoch cache hint cannot authorize a financial source or referral graph.
+- [x] Exercise the actual composed app → private resident path over loopback with real isolated QA SQL roles, including authenticated unsigned preparation and sanitized terminal recovery. Add full-operation stop/drain tests before the first awaited dependency. Production startup/CLI and public route acceptance are separate checks.
 
 ## Task 3: Close the launch bootstrap cycle with durable wallet capture
 
@@ -127,6 +127,17 @@ The later [source verification record](../../evidence/devnet-activation-source-v
 
 **First real flow completion:** An authenticated app request reaches the actual private producer, references a genuinely new managed source, creates exactly one unsigned preparation/reservation, archives the required signatures before response, consumes one native send attempt, proves the exact finalized terminal and recovers it by preparation ID after restart without a new quote/signature/send. Unsupported families and the deployed preview remain closed. Retain receipts and exact source/role/configuration hashes; a 503, synthetic native bank or forged capability cannot satisfy this definition.
 
-**Highest-value next coding lanes:** A — implement the Task 1 reward-vault typed permit/revalidation chain with actual-owner positive tests. B — implement Task 3 precreation/router/wallet capture and private source publication, coordinated with Root's Task 2 typed client/selected-mode work. Together they remove the source/setup bootstrap cycle and the final compile-closed custody barrier; further adapter-only work cannot substitute for them.
+**Highest-value next coding lane:** Task 3's private standard launch/setup intake, exact retained wallet/mint contribution capture and ordered source publication, coordinated with the completed fixed reward-vault backend. The existing creator-consent proof does not approve platform economics or implement the agency-dependent Standard contract. A separately pinned platform policy and actual supported transaction shape must precede financial admission. Tasks 4–7 remain independently open.
 
 **Evidence references:** [Identity v2 freeze](../../../tmp/wallet-referral-integration-freeze-20261214-v2.json), [Core operator v2](../../../tmp/devnet-postgres-isolation-v2-tests-20261214.json), [prepared HTTP review](../../../tmp/custody-prepared-http-review-checkpoint-20261214.json), [agency global closure](../../../tmp/custody-agency-global-integration-independent-closure-20261214.json), [portable inventory delta](../../../tmp/security-inventory-delta-20261214.json). Local frozen packets qualify their own snapshots; they do not certify deployment or genuine payment acceptance.
+
+
+## Public custody integration checkpoint — 2026-12-14
+
+Task 2 now includes the selected app runtime and creator-authenticated reward-vault prepare/execute/recover routes. Recovery lookup reads an existing preparation only; it cannot mint a replacement original. Actual composed public/private HTTP tests cover one key use, archive-before-send, terminal recovery, duplicate requests, wrong-owner refusal, and release/source revocation. Final full-suite qualification is recorded separately in the integration evidence packet.
+
+Task 3 adds exact creator-consent verification for standard protected launch proposals. Its proof explicitly retains `platformEconomicsApproved:false` and `financialAdmission:false`. Platform economics approval, wallet capture, full private launch production/publication, and browser integration remain open.
+
+Task 6 has a maintained lexical census and full source/evidence/guard fingerprints: 396 sites across 181 context files, including 159 unsupported-unverified sites. This is partial semantic coverage. Added early selected-mode refusals do not qualify the refused product families.
+
+Genuine Devnet acceptance and Mainnet readiness remain incomplete. This checkpoint authorizes no live signature, transport, provider action, deployment, or Mainnet activation.
