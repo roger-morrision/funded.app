@@ -1,0 +1,122 @@
+{
+  "status": "public-devnet-client-correction-verified",
+  "atUtc": "2026-12-14T03:58:38.751066+00:00",
+  "revision": "d6a7ef461620d3e5c829e8bbd44b570aefd6a768",
+  "appImage": "sha256:1b019315f279cffacf5cbccbfb8b918882358157b925edf1816a085b5e8f31c1",
+  "gatewayImageUnchanged": "sha256:14b2a11ddaecf6aefb80810c0f1f065597a86caddd1b5e71435233e788c667c1",
+  "privateChecks": [
+    {
+      "path": "/api/health",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "path": "/api/readiness",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/admin/nonce",
+      "method": "GET",
+      "status": 503
+    },
+    {
+      "path": "/api/auth/challenge",
+      "method": "POST",
+      "status": 503
+    }
+  ],
+  "allSevenMainnetBindingsUnchanged": true,
+  "allOtherDevnetBindingsUnchanged": true,
+  "allSixPrivateIpReservationsPreserved": true,
+  "sameDatabaseCredentialsAndRewardFile": true,
+  "publicBrowserVerified": true,
+  "financialAdmission": false,
+  "financialFunctionalityAccepted": false,
+  "postBrowserRuntimeRecheckedAtUtc": "2026-12-14T04:00:28.683258+00:00",
+  "browserEvidenceSha256": "54fb389d81c833bd434a63a3dc57fc24a67e0eebdf3b92fab70b3cbdf6a2bcd3",
+  "browser": {
+    "checkedAtUtc": "2026-12-14T03:59:27.867Z",
+    "url": "https://funded.vip",
+    "checks": [
+      {
+        "path": "/api/health",
+        "method": "GET",
+        "status": 200,
+        "build": "d6a7ef461620d3e5c829e8bbd44b570aefd6a768",
+        "financialAdmission": false,
+        "ready": false,
+        "resetPreview": true
+      },
+      {
+        "path": "/api/readiness",
+        "method": "GET",
+        "status": 503,
+        "build": "d6a7ef461620d3e5c829e8bbd44b570aefd6a768",
+        "financialAdmission": false,
+        "ready": false,
+        "resetPreview": true
+      },
+      {
+        "path": "/api/admin/nonce",
+        "method": "GET",
+        "status": 503,
+        "build": "d6a7ef461620d3e5c829e8bbd44b570aefd6a768",
+        "financialAdmission": false,
+        "ready": false,
+        "resetPreview": true
+      },
+      {
+        "path": "/api/auth/challenge",
+        "method": "POST",
+        "status": 503,
+        "build": "d6a7ef461620d3e5c829e8bbd44b570aefd6a768",
+        "financialAdmission": false,
+        "ready": false,
+        "resetPreview": true
+      }
+    ],
+    "observationMs": 15000,
+    "disabledRpcOrLiveRequests": [],
+    "liveSocketStarted": false,
+    "readOnlyLabel": true,
+    "bannerVisible": true,
+    "width": 390,
+    "scrollWidth": 380
+  },
+  "checks": {
+    "security": {
+      "tests": 1953,
+      "passed": 1953,
+      "required": 1870,
+      "requiredPassed": 1870,
+      "files": 292,
+      "failed": 0,
+      "skipped": 0,
+      "todo": 0,
+      "frozenWorktree": "devnet-preview-verify-20261214",
+      "node": "v24.22.3"
+    },
+    "syntax": {
+      "files": 2030,
+      "passed": true
+    },
+    "sourceBudgets": {
+      "files": 2335,
+      "passed": true
+    },
+    "cssBudgets": {
+      "files": 138,
+      "important": 537,
+      "hexColors": 2683,
+      "passed": true
+    },
+    "productionImageServerChecks": {
+      "tests": 18,
+      "passed": 18,
+      "network": "none",
+      "custodyMounts": 0
+    }
+  },
+  "deployed": true
+}

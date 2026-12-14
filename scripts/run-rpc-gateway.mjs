@@ -6,7 +6,11 @@ import {createRedisRpcCache} from '../server/redis-rpc-cache.mjs';
 import {rpcGatewayPacing,rpcGatewayCapacity} from '../server/rpc-gateway-pacing.mjs';
 import {createRpcFailoverTransport,isHeliusRpc,publicRpcForCluster} from '../server/rpc-failover.mjs';
 import {createRotatingRpcTransport} from '../server/rpc-rotation.mjs';
+import {requireDevnetResetPreview} from '../server/devnet-reset-preview.mjs';
 
+// Refuse invalid preview/custody configuration before reading any provider file
+// or constructing Redis/provider clients.
+requireDevnetResetPreview(process.env);
 const cluster=requireSolanaCluster(process.env.SOLANA_CLUSTER);
 const url=process.env.FUNDED_RPC_UPSTREAM_URL||(await readFile(process.env.FUNDED_RPC_UPSTREAM_URL_FILE,'utf8')).trim();
 const sharedCache=process.env.FUNDED_RPC_REDIS_URL?createRedisRpcCache({url:process.env.FUNDED_RPC_REDIS_URL,genesis:SOLANA_GENESIS[cluster]}):null;

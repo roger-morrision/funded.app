@@ -26,16 +26,18 @@ function verifyWalletMessage(statement, signature, wallet) {
   }
 }
 
-export function createReferralAuth(store, { verifyMessage = verifyWalletMessage } = {}) {
-  const issueSession = async canonical => {
+export function createReferralAuth(store, { verifyMessage = verifyWalletMessage, walletReferralClient = null, requireWalletReferralIdentity = false } = {}) {
+  const issueSession = async (canonical, walletIdentityEpoch = null) => {
     const token = opaque();
     const createdAt = Date.now();
     const expiresAt = createdAt + REFERRAL_SESSION_SECONDS * 1000;
-    await store.authPut('referral-session', digest(token), { wallet: canonical, createdAt, expiresAt }, expiresAt);
+    await store.authPut('referral-session', digest(token), { wallet: canonical, createdAt, expiresAt,
+      ...(walletIdentityEpoch ? {walletIdentityEpoch} : {}) }, expiresAt);
     return { token, wallet: canonical, expiresAt };
   };
+  const combined = createCombinedWalletAuth(store, issueSession, {walletReferralClient,requireWalletReferralIdentity});
   return {
-    ...createCombinedWalletAuth(store, issueSession),
+    ...combined,
     async start(wallet) {
       const canonical = canonicalWallet(wallet);
       const challengeId = opaque();
@@ -54,7 +56,10 @@ export function createReferralAuth(store, { verifyMessage = verifyWalletMessage 
       return issueSession(canonical);
     },
     session(token) {
-      return validToken(token) ? store.authRead('referral-session', digest(token)) : null;
+      if (!validToken(token)) return null;
+      const current = store.authRead('referral-session', digest(token));
+      if (!combined.requiresWalletReferralIdentity()) return current;
+      return Promise.resolve(current).then(async session => await combined.walletIdentitySessionCurrent(session) ? session : null);
     },
     revoke(token) {
       return validToken(token) ? store.authDelete('referral-session', digest(token)) : undefined;

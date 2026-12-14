@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {createGenerationRewardBoundary,generationScopedRewardStore,capturedGenerationRewardStore,requireGenerationRewardOriginal} from './devnet-generation-reward-boundary.mjs';
 import{assertQaRewardFileNativeSupported}from'./devnet-qa-reward-file-native-policy-v4.mjs';
 import {Transaction} from '@solana/web3.js';
 import {SOLANA_GENESIS} from '../solana-network.js';
@@ -9,7 +10,10 @@ import {expiryDigest,expiryObjectHash,expiryPlanHash,expirySnapshot,requireExpir
 // Persist signed bytes in the existing locked schedule journal BEFORE submission.
 // An unknown attempt is never replaced, even if its cycle is now inactive.
 export async function executeRewardExpiry({store,plan,connection,programId,currentAuthority,cluster,expectedProgramDataSha256,
-  send,requireReady,release=reviewedMainnetManifest(),recoveryOnly=false}){
+  send,requireReady,release=reviewedMainnetManifest(),recoveryOnly=false,generation,applicationStore,generationRewardStore,generationPermit,generationOriginal}){
+  const archiveStore=capturedGenerationRewardStore(store),boundary=createGenerationRewardBoundary({generation,applicationStore,rewardStore:generationRewardStore||archiveStore});
+  const sourceScope=await boundary.acquire(plan,'reward-expiry',{generationPermit,intentId:`expiry:${plan.id}`,intentHash:expiryPlanHash(plan)});
+  store=generationScopedRewardStore(store,boundary,sourceScope);
   plan=structuredClone(plan);
   assert(typeof recoveryOnly==='boolean','Explicit expiry recovery mode required.');
   expectedProgramDataSha256=String(expectedProgramDataSha256||'').toLowerCase();
@@ -43,6 +47,7 @@ export async function executeRewardExpiry({store,plan,connection,programId,curre
   };
   if(prior)return finish(prior);
   if(recoveryOnly)return {expired:false,status:'no-saved-expiry-attempt'};
+  if(boundary.selected())requireGenerationRewardOriginal(generationOriginal);
   assertQaRewardFileNativeSupported(plan.mint);
   await requireReady(plan);
   const before=await readRewardExpiryContext(options);
@@ -59,11 +64,12 @@ export async function executeRewardExpiry({store,plan,connection,programId,curre
         signature:payload.signature,transactionBase64:payload.transactionBase64,blockhash:payload.blockhash,lastValidBlockHeight:payload.lastValidBlockHeight,
         messageHash:expiryDigest(tx.serializeMessage())};
       requireExpiryAttempt(attempt,options);
-      await store.transaction(state=>{
+      await archiveStore.transaction(state=>{
         const saved=row(state);assert(!saved.expiryAttempt,'Another durable expiry attempt already owns this cycle.');
         saved.expiryAttempt=structuredClone(attempt);
       });
       prepared=attempt;
+      await boundary.current(sourceScope,{phase:'send',messageHash:attempt.messageHash,wireHash:expiryDigest(Buffer.from(attempt.transactionBase64,'base64'))});
     }});
   }catch(error){
     // Even signing/preflight/transport exceptions may follow a successful durable

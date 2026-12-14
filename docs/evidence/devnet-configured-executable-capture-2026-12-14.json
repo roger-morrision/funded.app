@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "checkedAtUtc": "2026-12-14T02:54:12.273Z",
+  "scope": "Read-only finalized retrieval of the currently configured Devnet executable; code identity only, not financial acceptance or deployment authority.",
+  "cluster": "devnet",
+  "genesisHash": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+  "programId": "9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf",
+  "programDataAddress": "4ej89f84gD5MD9uoyUWLDWXqAw68yByBwJcyYSiTecf8",
+  "programContextSlot": 532838636,
+  "programDataContextSlot": 532838637,
+  "programUpgradeSlot": "528615424",
+  "programDataBytes": 1265981,
+  "programDataSha256": "1210b68e76dc6c4fdf27918ac34439613a72a66ab2c6d14ed11c6351fcd9eddf",
+  "elfBytes": 1265936,
+  "elfSha256": "bf86cb2ba9e3a8c6f67c40f2446d50dec47b112114990e326754d984de5a14bc",
+  "trailingZeroPaddingBytes": 0,
+  "localArtifact": "tmp/devnet-approved-program-20261214/funded_fee_router.so",
+  "signerInvocations": 0,
+  "transactionsSubmitted": 0,
+  "programChanges": 0,
+  "financialAdmission": false
+}

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { PublicKey } from '@solana/web3.js';
 import bs58 from 'bs58';
+import {refuseSelectedLegacySigner} from './custody-legacy-signer-boundary.mjs';
 
 // Client for the internal signer service. When FUNDED_SIGNER_URL is set, the
 // app holds no private keys: each role is a handle with only a public key, and
@@ -33,7 +34,11 @@ export function parseSignerKeys(value) {
   return keys;
 }
 
-export function createRemoteSigner({ env = process.env, fetchImpl = fetch } = {}) {
+export function createRemoteSigner(options = {}) {
+  refuseSelectedLegacySigner();
+  const env=options.env===undefined?process.env:options.env;
+  refuseSelectedLegacySigner(env);
+  const fetchImpl=options.fetchImpl===undefined?fetch:options.fetchImpl;
   const url = String(env.FUNDED_SIGNER_URL || '').trim().replace(/\/$/, '');
   if (!url) return null;
   const keys = parseSignerKeys(env.FUNDED_SIGNER_KEYS);

@@ -1,4 +1,5 @@
 import { PublicKey } from '@solana/web3.js';
+import{admitGenerationHttpSources}from'../devnet-generation-http.mjs';
 import { SharedRpcConnection as Connection } from '../rpc-connection.mjs';
 import { readProgramDataEvidence, DEVNET_GENESIS_HASH } from '../automatic-reward-chain.mjs';
 import { mapBounded } from '../bounded-map.mjs';
@@ -10,7 +11,7 @@ import {createReserveReadScope} from '../reserve-read-scope.mjs';
 // Return true only after sending a response; false lets the router continue.
 export function createAirdropsRoutes({
   solanaCluster, solanaRpcUrl, store, automaticRewardStore, fundedTokenMint, clientKey, body, requireAuthorized,
-  communityClaimService, v3AuthorityKeypair,
+  communityClaimService, v3AuthorityKeypair, generation,
   respond,
   makeReserveConnection = (endpoint, options) => new Connection(endpoint, options),
   reserveReadTimeoutMs = 20_000,
@@ -177,6 +178,7 @@ export function createAirdropsRoutes({
       const mint = String(input.mint || '').trim(), migrationSignature = String(input.migrationSignature || '').trim();
       if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(mint) || !/^[1-9A-HJ-NP-Za-km-z]{80,90}$/.test(migrationSignature))
         return json(res, 400, { error:'A valid launch mint and finalized migration signature are required.' });
+      if(!await admitGenerationHttpSources({generation,store,rewardStore:automaticRewardStore,mints:[mint],req,url,input,respond,res}))return true;
       const launch = await store.readLaunch(mint);
       const receipt = (await store.read()).communityReserveReceipts?.[mint];
       if (!launch?.onchainVerified || launch.cluster !== 'devnet' || !receipt?.signature
@@ -217,6 +219,7 @@ export function createAirdropsRoutes({
     }
     if (req.method === 'POST' && url.pathname === '/api/airdrops/claims/opening-instruction') {
       const input = await body(req);
+      if(!await admitGenerationHttpSources({generation,store,rewardStore:automaticRewardStore,mints:[input?.mint],req,url,input,respond,res}))return true;
       try {
         const prepared = await (await communityClaimService(input.mint)).openingInstruction(input.mint);
         const serialize = instruction => ({ programId:instruction.programId.toBase58(),
@@ -229,6 +232,7 @@ export function createAirdropsRoutes({
     if (req.method === 'POST' && url.pathname === '/api/airdrops/claims/approval-instruction') {
       if (!requireAuthorized(req, res)) return true;
       const input = await body(req);
+      if(!await admitGenerationHttpSources({generation,store,rewardStore:automaticRewardStore,mints:[input?.mint],req,url,input,respond,res}))return true;
       try {
         const instruction = await (await communityClaimService(input.mint)).approvalInstruction({ mint:input.mint, appOwner:input.appOwner });
         return json(res, 200, { programId:instruction.programId.toBase58(),
@@ -238,6 +242,7 @@ export function createAirdropsRoutes({
     }
     if (req.method === 'POST' && url.pathname === '/api/airdrops/claims/opening-receipt') {
       const input = await body(req);
+      if(!await admitGenerationHttpSources({generation,store,rewardStore:automaticRewardStore,mints:[input?.mint],req,url,input,respond,res}))return true;
       try {
         const receipt = await (await communityClaimService(input.mint)).recordOpening({ mint:input.mint, signature:input.signature });
         invalidateReserveCache();

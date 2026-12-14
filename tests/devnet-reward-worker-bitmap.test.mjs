@@ -1,0 +1,23 @@
+import test from'node:test';import assert from'node:assert/strict';import{mkdtemp,writeFile,rm}from'node:fs/promises';import{tmpdir}from'node:os';import{join}from'node:path';
+import{createAutomaticRewardStore}from'../server/automatic-reward-store.mjs';import{createAutomaticRewardChain}from'../server/automatic-reward-chain.mjs';import{createRewardScheduler}from'../server/reward-scheduler.mjs';
+import{executeProbeScheduler}from'../scripts/devnet-e2e/reward-worker-runtime.mjs';import{attemptIdentity,bitmapProbeAttempt,DEVNET_USDC}from'../scripts/devnet-e2e/reward-worker-acceptance.mjs';
+for(const asset of['SOL',DEVNET_USDC])test('offline actual default bitmap '+(asset==='SOL'?'SOL':'USDC')+' probe survives JSON/disk restart and recovers both original members without a signer',{timeout:15000},async t=>{
+ const{bitmapPayoutFixture}=await import('./readiness/reward-bitmap-fixture.mjs');const f=bitmapPayoutFixture({asset});t.mock.method(Date,'now',()=>200010000);
+ f.plan.kind='holder';await f.store.transaction(state=>{state.schedules[f.plan.id].kind='holder';});f.autoLand=false;f.transportFailure=true;
+ const input={executionMode:'default-bitmap-batch'},run=(store,chain)=>executeProbeScheduler({execute:async(...args)=>{assert.equal(args.length,0);return createRewardScheduler({store,chain,indexer:{},cluster:'devnet',captureSnapshots:false}).execute(...args);}},input);
+ await run(f.store,f.chain());const initial=f.state().schedules[f.plan.id],original=bitmapProbeAttempt(initial),identity=attemptIdentity(original);assert.equal(f.sends,1);assert.equal(f.signingCalls,1);assert.equal(original.leaves.length,2);
+ const dir=await mkdtemp(join(tmpdir(),'reward-default-probe-'));t.after(()=>rm(dir,{recursive:true,force:true}));const path=join(dir,'ledger.json');
+ await writeFile(path,JSON.stringify({version:2,programs:{},schedules:{[f.plan.id]:initial}}));
+ let signs=0,sends=0,blockhashes=0,timeouts=0;const transaction=f.connection.getTransaction.bind(f.connection),statuses=f.connection.getSignatureStatuses.bind(f.connection);
+ f.connection.getLatestBlockhash=async()=>{blockhashes++;throw Error('Signer-free recovery cannot quote a fresh blockhash.');};f.connection.sendRawTransaction=async()=>{sends++;throw Error('Recovery cannot broadcast.');};
+ const signerFree=()=>createAutomaticRewardChain({connection:f.connection,programId:f.program,cluster:'devnet',expectedProgramDataSha256:f.release.programDataSha256,authority:{publicKey:f.operator,remoteSign:async()=>{signs++;throw Error('Recovery cannot sign.');}}});
+ f.connection.getTransaction=async signature=>{if(signature===identity.signature){timeouts++;throw Error('Injected saved-wire read timeout.');}return transaction(signature);};
+ f.connection.getSignatureStatuses=async signatures=>{if(signatures.includes(identity.signature)){timeouts++;throw Error('Injected saved-wire status timeout.');}return statuses(signatures);};
+ await run(createAutomaticRewardStore(path),signerFree());assert(timeouts>0);let row=(await createAutomaticRewardStore(path).read()).schedules[f.plan.id];
+ assert.deepEqual(attemptIdentity(bitmapProbeAttempt(row)),identity);assert(Object.values(row.payments).every(payment=>payment.status!=='paid'));
+ f.connection.getTransaction=transaction;f.connection.getSignatureStatuses=statuses;f.land();f.transportFailure=false;
+ await run(createAutomaticRewardStore(path),signerFree());row=(await createAutomaticRewardStore(path).read()).schedules[f.plan.id];assert.equal(row.status,'paid');
+ assert.deepEqual(attemptIdentity(bitmapProbeAttempt(row)),identity);assert(Object.values(row.payments).every(payment=>payment.status==='paid'&&payment.signature===identity.signature&&payment.payoutTransactionVerified));
+ const paid=JSON.stringify(row.payments);await run(createAutomaticRewardStore(path),signerFree());assert.equal(JSON.stringify((await createAutomaticRewardStore(path).read()).schedules[f.plan.id].payments),paid);
+ assert.equal(signs,0);assert.equal(sends,0);assert.equal(blockhashes,0);assert.equal(f.sends,1);
+});

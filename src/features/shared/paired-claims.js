@@ -59,18 +59,45 @@ export async function claimPairedCoin({session,mint,kind,ensureSession,assertCur
 }
 
 // Claims every pair-token coin of a kind (or one coin) in turn; returns per-token paid totals.
+const unavailableMessage='Pair-token payouts are temporarily unavailable. Check your unpaid rewards again later.';
+const exactUnits=value=>typeof value==='string'&&/^(0|[1-9]\d*)$/.test(value);
 export async function claimAllPaired({session,kind,load,mint=null,ensureSession,assertCurrent,request,together=null}) {
-  const paidBySymbol=new Map();
-  const outcome=await claimAllGroups({together,load:async()=>pairedCoins(await load(),kind).filter(coin=>coin.claimable>0n&&(!mint||coin.mint===mint))
-    .map(coin=>({key:coin.mint,mint:coin.mint,amountLamports:0n,coin})),
+  const paidBySymbol=new Map(),paidCoins=new Set();
+  let unavailable=false;
+  const outcome=await claimAllGroups({together,load:async()=>{
+    try{
+      const data=await load(),missing=!Array.isArray(data?.claims),blocked=missing||data.enabled===false||data.kinds?.[kind]===false||Boolean(data.executionUnavailable);
+      unavailable||=blocked;
+      for(const row of missing?[]:data.claims){
+        if(!row||typeof row!=='object')throw new Error('Missing pair-token balance.');
+        if(row.kind!==kind)continue;
+        if(typeof row.mint!=='string'||!/^[1-9A-HJ-NP-Za-km-z]{1,44}$/.test(row.mint)
+          ||!['earnedUnits','claimedUnits','claimableUnits'].every(field=>exactUnits(row[field]))
+          ||row.pendingUnits!==undefined&&!exactUnits(row.pendingUnits)
+          ||!Number.isInteger(row.decimals)||row.decimals<0||row.decimals>255)
+          throw new Error('Pair-token balance could not be verified.');
+      }
+      return pairedCoins(missing?null:data,kind).filter(coin=>coin.claimable>0n&&(!mint||coin.mint===mint))
+        .map(coin=>({key:coin.mint,mint:coin.mint,amountLamports:0n,coin,unavailable:blocked}));
+    }catch{
+      // A failed read must not reject another asset's already completed payout.
+      unavailable=true;return [];
+    }
+  },
   claimGroup:async(group,wrap)=>{
+    // Keep unavailable entitlements in the list and report each coin separately,
+    // so another asset paid by the same click retains its successful result.
+    if(group.unavailable){assertCurrent(session);throw new Error(unavailableMessage);}
     const proof=await claimPairedCoin({session,mint:group.mint,kind,ensureSession,assertCurrent,request:wrap?wrap(request):request});
     if(proof.status==='verification-pending')return 'pending';
+    if(!exactUnits(proof.amountUnits))throw new Error('The paid pair-token amount could not be verified. Check this claim again.');
+    const amount=BigInt(proof.amountUnits);
     const prior=paidBySymbol.get(group.coin.symbol)||{amount:0n,format:group.coin.format};
-    prior.amount+=BigInt(proof.amountUnits||0);paidBySymbol.set(group.coin.symbol,prior);
+    prior.amount+=amount;paidBySymbol.set(group.coin.symbol,prior);
+    if(amount>0n)paidCoins.add(group.mint);
     return proof.status==='partial'?'pending':'paid';
   }});
-  return {...outcome,paidText:[...paidBySymbol.values()].filter(item=>item.amount>0n).map(item=>item.format(item.amount))};
+  return {...outcome,paidCoins:paidCoins.size,unavailable,paidText:[...paidBySymbol.values()].filter(item=>item.amount>0n).map(item=>item.format(item.amount))};
 }
 
 // Merges the SOL and pair-token outcomes of one click into one message.
@@ -83,5 +110,6 @@ export function combinedClaimMessage(solResult,pairedResult,formatSol,noun) {
   if(paid.length)parts.push(`${paid.join(' + ')} paid from ${coins} coin${coins===1?'':'s'}.`);
   if(pending)parts.push(`${pending} payout${pending===1?' is':'s are'} still being verified; check again shortly.`);
   if(failures.length)parts.push(`${failures.length} could not be paid now: ${failures[0].error}`);
+  if(pairedResult?.unavailable&&!pairedResult.failures?.length)parts.push(unavailableMessage);
   return parts.join(' ')||`No unclaimed ${noun} right now.`;
 }

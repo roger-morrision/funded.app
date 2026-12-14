@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { assertNoLocalKeys } from './remote-signer.mjs';
 import { assertMainnetStagingPolicy } from './mainnet-staging-policy.mjs';
+import {assertDevnetGenerationRuntimeMode} from './devnet-generation-policy.mjs';
 
 // Mainnet non-program mode reads only service credentials. Signing keys and
 // .env.local are never loaded, so no Richpad program or payout can be signed.
@@ -20,7 +21,12 @@ function loadMainnetNonProgramSecrets(env, readFile) {
 }
 
 // Keep startup precedence: existing environment, secret files, then local values.
-export function loadServerEnvironment({ env = process.env, cwd = process.cwd(), readFile = readFileSync } = {}) {
+export function loadServerEnvironment(options={}) {
+  const env=options.env||process.env;
+  const check=()=>assertDevnetGenerationRuntimeMode({env});
+  check();const result=loadEnvironmentValues(options);check();return result;
+}
+function loadEnvironmentValues({ env = process.env, cwd = process.cwd(), readFile = readFileSync } = {}) {
   // Match the network parser's whitespace normalization before any file read.
   const mainnet = [env.SOLANA_CLUSTER, env.VITE_SOLANA_CLUSTER].some(value => String(value || '').trim() === 'mainnet-beta');
   if(mainnet && env.FUNDED_MAINNET_NON_PROGRAM_WRITES === 'true')
@@ -31,7 +37,7 @@ export function loadServerEnvironment({ env = process.env, cwd = process.cwd(), 
   }
   if (env.FUNDED_SKIP_LOCAL_ENV === 'true') return;
   for (const [name, filePath] of Object.entries(env)) {
-    if (!name.endsWith('_FILE') || !filePath || env[name.slice(0, -5)] != null) continue;
+    if (!name.endsWith('_FILE') || name==='FUNDED_DEVNET_GENERATION_POLICY_FILE' || !filePath || env[name.slice(0, -5)] != null) continue;
     try { env[name.slice(0, -5)] = readFile(filePath, 'utf8').trim(); }
     catch (error) { if (error.code !== 'ENOENT') throw error; }
   }

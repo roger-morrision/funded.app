@@ -32,6 +32,8 @@ import {PUMP_SDK,bondingCurvePda} from '@pump-fun/pump-sdk';
 import {NATIVE_MINT} from '@solana/spl-token';
 import {SystemProgram} from '@solana/web3.js';
 import {verifyAtomicLaunchAuthorization} from '../atomic-launch-receipt.mjs';
+import {selectDevnetGenerationAdmission,assertDevnetGenerationRegistrationSetupPermit} from '../devnet-generation-admission.mjs';
+import {devnetGenerationDigest} from '../devnet-generation-policy.mjs';
 
 async function readPairedCurve(connection,mint){
   const curve=PUMP_SDK.decodeBondingCurveNullable(await connection.getAccountInfo(bondingCurvePda(new PublicKey(mint)),'finalized'));
@@ -57,14 +59,14 @@ export function createLaunchRegistrationRoutes({
   connectionFactory = url => new Connection(url, 'finalized'),
   programEvidence = readProgramDataEvidence,
   verifyRouter = verifyFeeRouterAccount,
-  v3LaunchConfig,
+  v3LaunchConfig,generation,
 }) {
   const json = (...args) => { respond(...args); return true; };
   v3LaunchConfig ||= createV3LaunchConfig({ solanaCluster, solanaRpcUrl,
     automaticRewardStore, store,v3AuthorityKeypair, env, connectionFactory,
     programEvidence, verifyRouter });
   const handleMarketingAgency = createMarketingAgencyRoutes({ respond,store,readLaunchConfig:()=>v3LaunchConfig(),env });
-  const handleRouterCosign = createLaunchRouterCosignRoute({ solanaCluster, body, v3AuthorityKeypair, v3LaunchConfig, respond });
+  const handleRouterCosign = createLaunchRouterCosignRoute({ solanaCluster, body, v3AuthorityKeypair, v3LaunchConfig, respond,store,generation });
   return async function handleLaunchRegistrationRoutes(req, res, url) {
     if (await handleMarketingAgency(req, res, url)) return true;
     if (await handleRouterCosign(req, res, url)) return true;
@@ -89,7 +91,9 @@ export function createLaunchRegistrationRoutes({
       if(isDeletedDevnetMint(input.mint,solanaCluster))return json(res,410,{error:'This old Devnet launch was permanently removed from the app.'});
       if (input.marketingAgency != null&&env.FUNDED_V3_AGENCY_ENABLED!=='true') return json(res, 409, { error: 'Agency-enabled launches require verified dedicated V3 agency accounting. The agency fee policy is not activated.' });
       const policy = validateInput(() => canonicalLaunchPolicy(input));
+      const selected=selectDevnetGenerationAdmission(generation);if(selected){selected.assertStoreBindings({store,rewardStore:automaticRewardStore});await selected.assertReleaseCurrent();}
       const existingLaunch = await store.readLaunch(policy.mint);
+      if(selected&&existingLaunch)await selected.inspectSource({source:{kind:'protected-v3-launch',mint:policy.mint}});
       if (!existingLaunch && policy.xUserId && (await store.read()).creatorProfiles?.[policy.xUserId]?.optedOut) return json(res, 409, { error: 'This creator has opted out of new support launches. Existing entitlements are unchanged.' });
       const xLinked = policy.solClaimPercent > 0;
       if (input.pumpFeeRoute?.scope !== 'per-mint-v3') return json(res, 410, { error:'V2 launch registration is retired. Submit a verified V3 launch.' });
@@ -115,11 +119,13 @@ export function createLaunchRegistrationRoutes({
       const serviceQuote = input.launchServiceFee?.quoteId
         ? (await store.read()).launchServiceQuotes?.[input.launchServiceFee.quoteId] : null;
       if (!existingLaunch && !serviceQuote) return json(res,409,{error:'A saved launch service fee quote and atomic payment are required.'});
+      if(selected&&serviceQuote)await selected.assertQuoteBinding(serviceQuote);
       if (!existingLaunch && ['policyHash','amountLamports','recipient'].some(key => input.launchServiceFee[key] !== serviceQuote[key])) return json(res,409,{error:'The signed launch service fee does not match the saved quote.'});
       const promotionClaim = input.creatorLaunchBurn || null;
       const paidClaim = promotionClaim && promotionClaim.tier !== 'standard';
       const promotionQuote = paidClaim && promotionClaim.quoteId
         ? (await store.read()).launchTierQuotes?.[String(promotionClaim.quoteId)] : null;
+      if(selected&&promotionQuote)await selected.assertQuoteBinding(promotionQuote);
       if (paidClaim && !existingLaunch && (!promotionQuote
         || promotionQuote.tier !== promotionClaim.tier || promotionQuote.payer !== policy.creatorWallet
         || promotionQuote.amountTokens !== promotionClaim.amountTokens))
@@ -129,6 +135,7 @@ export function createLaunchRegistrationRoutes({
         proAmount:Number(process.env.VITE_FUNDED_PRO_BURN_AMOUNT || 100_000),
         premierAmount:Number(process.env.VITE_FUNDED_PREMIER_BURN_AMOUNT || 250_000),
       });
+      const generationCreation=selected?await selected.verifyNativeCreation({mint:input.mint,signature:input.signature||input.pumpFeeRoute?.transaction,expectedKind:'protected-v3-launch'}):null;
       const proof = await verifyPumpLaunch({ connection: new Connection(solanaRpcUrl, 'finalized'), mint: input.mint, signature: input.signature || input.pumpFeeRoute?.transaction,
         promotionClaim, promotionQuote, fundedMint: promotionQuote?.fundedMint || fundedTokenMint, promotionTiers,
         commitment:'finalized',cluster:solanaCluster });
@@ -174,7 +181,9 @@ export function createLaunchRegistrationRoutes({
         if (!nacl.sign.detached.verify(new TextEncoder().encode(launchPolicyStatement(input)), signature, new PublicKey(policy.creatorWallet).toBytes())) return json(res, 401, { error: 'Creator wallet signature for this launch policy is invalid.' });
       }
       let verifiedReserve = null;
+      if(selected)await selected.verifyRegistrationPolicy({creation:generationCreation.creation,record:input});
       if (!existingLaunch) {
+        if(selected){const request={creation:generationCreation.creation,registrationIntentHash:devnetGenerationDigest(policy),phase:'acquire'},permit=await selected.requireRegistrationSetup(request);await assertDevnetGenerationRegistrationSetupPermit({generation:selected,permit,...request,store,rewardStore:automaticRewardStore});}
         const authority = v3AuthorityKeypair();
         const requiredAuthority = v3Config.initialAuthority;
         const rewardProgramHash = env.FUNDED_V3_PROGRAM_DATA_SHA256;
@@ -252,6 +261,7 @@ export function createLaunchRegistrationRoutes({
         if (record.xUserId && state.creatorProfiles?.[record.xUserId]?.optedOut) throw invalidRequest('This creator opted out during verification. Registration is blocked.');
         registerLaunchProtection(state, record);
         state.launches[record.mint] = record;
+        if(selected)selected.bindRegisteredSource(state,{creation:generationCreation.creation,record,kind:'protected-v3-launch'});
         enqueueLaunchPostEmail(state,record,{env,cluster:solanaCluster});
         if (verifiedReserve) {
           state.communityReserveReceipts ||= {};

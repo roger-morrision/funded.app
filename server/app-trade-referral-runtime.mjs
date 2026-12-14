@@ -4,10 +4,11 @@ import { createReceiptRpcConnection } from './receipt-rpc-connection.mjs';
 import { createAppTradeReferralService } from './app-trade-referral-service.mjs';
 import { createAppTradeReferralRoutes } from './routes/app-trade-referrals.mjs';
 import { createAppTradeReferralBackfill } from './app-trade-referral-backfill.mjs';
+import {selectDevnetGenerationAdmission} from './devnet-generation-admission.mjs';
 
 export function createAppTradeReferralRuntime({ store, solanaCluster, solanaRpcUrl, referralPayoutKeypair,
   body, respond, referralSession, clientKey, env = process.env,
-  connectionFactory = createReceiptRpcConnection }) {
+  connectionFactory = createReceiptRpcConnection,generation }) {
   const requested = env.FUNDED_APP_TRADE_REFERRALS_ENABLED === 'true';
   if (requested && solanaCluster !== 'devnet') throw Error('App trading-fee referrals are Devnet-only until separately reviewed.');
   const enabled = requested && solanaCluster === 'devnet';
@@ -20,13 +21,14 @@ export function createAppTradeReferralRuntime({ store, solanaCluster, solanaRpcU
     return { ...published, tradeBps: serviceFeeSnapshot(state).policy.tradeBps };
   };
   const service = solanaCluster === 'devnet' ? createAppTradeReferralService({ store, connection: rpc, cluster: solanaCluster,
-    treasury: () => env.FUNDED_TRADE_FEE_OWNER, referralSigner: referralPayoutKeypair, readPolicy }) : null;
+    treasury: () => env.FUNDED_TRADE_FEE_OWNER, referralSigner: referralPayoutKeypair, readPolicy,generation }) : null;
   const route = service ? createAppTradeReferralRoutes({ service, referralSession, body, respond,
     env, cluster: solanaCluster, store, clientKey }) : null;
-  const worker = createAppTradeReferralBackfill({ store, connection: rpc, service, cluster: solanaCluster, enabled: Boolean(service) });
+  const worker = createAppTradeReferralBackfill({ store, connection: rpc, service, cluster: solanaCluster, enabled: Boolean(service),generation });
   return {
     enabled, service,
     async configuration() {
+      const selected=selectDevnetGenerationAdmission(generation);if(selected){selected.assertStoreBindings({store});await selected.assertReleaseCurrent();return {enabled:false,ready:false,claimsEnabled:false,financialAdmission:false,reason:'Generation financial source permits are unavailable.'};}
       if (!enabled) {
         const saved = solanaCluster === 'devnet' ? await store.read() : {};
         const claimsEnabled = Object.keys(saved.appTradeReferralReceipts || {}).length > 0
@@ -45,7 +47,7 @@ export function createAppTradeReferralRuntime({ store, solanaCluster, solanaRpcU
         if (quote.cluster === solanaCluster && quote.upline?.length && quote.referralVault) pools.add(quote.referralVault);
       for (const receipt of Object.values(state.appTradeReferralReceipts || {}))
         if (receipt.quote?.cluster === solanaCluster && receipt.quote.referralVault) pools.add(receipt.quote.referralVault);
-      if (enabled) { try { const key = referralPayoutKeypair()?.publicKey; if (key) pools.add(key.toBase58()); } catch {} }
+      if (enabled&&!selectDevnetGenerationAdmission(generation)) { try { const key = referralPayoutKeypair()?.publicKey; if (key) pools.add(key.toBase58()); } catch {} }
       return [...pools];
     },
     async handle(req, res, url) {

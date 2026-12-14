@@ -1,4 +1,6 @@
 import { WSOL_MINT } from '../shared/pair-label.js';
+import {createGenerationMintIntent} from '../shared/devnet-generation-intent.js';
+import {metadataStatementHash} from '../../../atomic-launch-authorization.js';
 
 // "Create a coin paired with anything": a pump.fun coin whose bonding curve is
 // quoted in a token Pump accepts (SOL, USDC, xStocks, stocks, crypto). The
@@ -21,7 +23,7 @@ export async function launchPairedCoin(app, input, say = () => {}) {
   if (!(image instanceof Blob) || !image.size) throw new Error('Choose an image for your coin.');
   if (!['image/png', 'image/jpeg', 'image/webp'].includes(image.type) || image.size > IMAGE_MAX) throw new Error('Choose a PNG, JPG or WEBP image under 600 KB.');
   const firstBuySol = quote.mint === WSOL_MINT ? Math.max(0, Number(input.firstBuySol || 0)) : 0;
-  if (!(await launchStatus(app)).enabled) throw new Error('Paired launches are not open on this network yet.');
+  const availability=await launchStatus(app);if (!availability.enabled) throw new Error('Paired launches are not open on this network yet.');
   if (!app.wallet) await app.connectWallet();
   const session = app.captureWalletSession?.();
   if (!session?.provider?.signMessage || !app.canSignTransactions?.(session.provider)) throw new Error('Connect a wallet that can sign messages and transactions.');
@@ -38,9 +40,10 @@ export async function launchPairedCoin(app, input, say = () => {}) {
     telegram: link(input.telegram, 'telegram'), discord: '', imageSha256 };
   const signed = await session.provider.signMessage(new TextEncoder().encode(app.metadataStatement(record)));
   app.assertWalletSessionCurrent?.(session);
+  const generationMintIntent=availability.generationAdmission?await createGenerationMintIntent({descriptor:availability.generationAdmission,mint:record.mint,creator:session.address,kind:'plain-pair-launch',metadataStatementHash:await metadataStatementHash(record),signGenerationIntent:async value=>{const {default:nacl}=await import('tweetnacl');return nacl.sign.detached(value,mint.secretKey);}}):null;
   say('Publishing coin details…');
   const published = await app.apiRequest('/api/token-metadata', { method: 'POST', body: { ...record, imageBase64: app.Buffer.from(bytes).toString('base64'), imageType: image.type,
-    bannerBase64: '', bannerType: '', signature: app.bs58.encode(signed.signature || signed) } });
+    bannerBase64: '', bannerType: '', signature: app.bs58.encode(signed.signature || signed),...(generationMintIntent?{generationMintIntent}: {}) } });
   if (!published?.available || !published.data?.uri) throw new Error(published?.data?.error || 'Coin details could not be published. Nothing was sent.');
   // 2. One transaction: create the coin on pump.fun, paired with the chosen token.
   say(`Approve creating $${symbol} paired with ${quote.symbol} in your wallet…`);

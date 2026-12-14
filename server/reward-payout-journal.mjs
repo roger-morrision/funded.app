@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {createGenerationRewardBoundary,generationScopedRewardStore,capturedGenerationRewardStore,requireGenerationRewardOriginal} from './devnet-generation-reward-boundary.mjs';
 import{assertQaRewardFileNativeSupported}from'./devnet-qa-reward-file-native-policy-v4.mjs';
 import {createHash} from 'node:crypto';
 import {PublicKey,SystemProgram,Transaction,TransactionInstruction} from '@solana/web3.js';
@@ -30,7 +31,7 @@ const restore=a=>{
 
 // Construct the one permitted receipt-mode payout from immutable intent. No
 // caller-supplied transfers, compute changes, metas or extra signatures survive.
-function canonicalTransaction({plan,leaf,programId,currentAuthority,cluster,attempt}){
+export function buildCanonicalRewardPayoutTransaction({plan,leaf,programId,currentAuthority,cluster,attempt}){
   const before=attempt.before,program=key(programId),operator=key(currentAuthority),mint=key(plan.mint),sol=plan.manifest.asset==='SOL';
   const vault=pda(program,Buffer.from('reward-vault-v1'),key(before.originalAuthority).toBuffer(),mint.toBuffer());
   const cycle=pda(program,Buffer.from('reward-cycle-v1'),vault.toBuffer(),Buffer.from(plan.manifest.cycleId,'hex'));
@@ -80,7 +81,7 @@ export function requirePayoutAttempt(attempt,options){
   assert(tx.verifySignatures()&&tx.signatures.length===1&&String(tx.signatures[0].publicKey)===String(currentAuthority)
     &&bs58.encode(tx.signature)===attempt.signature&&digest(message)===attempt.messageHash
     &&Number.isSafeInteger(attempt.lastValidBlockHeight)&&attempt.lastValidBlockHeight>0
-    &&canonicalTransaction({...options,attempt}).serializeMessage().equals(message),'Saved payout signature or immutable message differs.');
+    &&buildCanonicalRewardPayoutTransaction({...options,attempt}).serializeMessage().equals(message),'Saved payout signature or immutable message differs.');
   return {transaction:tx,message,record,liability};
 }
 
@@ -147,7 +148,10 @@ export async function finalizedPayoutAttempt(options){
 }
 
 export async function executeRewardPayout({store,plan,leaf,connection,programId,currentAuthority,cluster,expectedProgramDataSha256,
-  prepareLeaf,send,submitBitmap,release=reviewedMainnetManifest(),recoveryOnly=false}){
+  prepareLeaf,send,submitBitmap,release=reviewedMainnetManifest(),recoveryOnly=false,generation,applicationStore,generationRewardStore,generationPermit,generationOriginal}){
+  const archiveStore=capturedGenerationRewardStore(store),boundary=createGenerationRewardBoundary({generation,applicationStore,rewardStore:generationRewardStore||archiveStore});
+  const sourceScope=await boundary.acquire(plan,'payout',{generationPermit,intentId:`payout:${plan.id}:${leaf.recipient}`,intentHash:payoutIntentHash(plan,leaf)});
+  store=generationScopedRewardStore(store,boundary,sourceScope);
   // Freeze the scalar intent and selected leaf, not the entire cohort on every
   // payout. The root/count and locked saved-row hash bind the shared leaf list.
   const intent=payoutIntentHash(plan,leaf);plan={...plan,manifest:{...plan.manifest}};leaf=structuredClone(leaf);
@@ -194,6 +198,7 @@ export async function executeRewardPayout({store,plan,leaf,connection,programId,
   };
   if(prior)return finish(prior);
   if(recoveryOnly)return {status:'no-saved-payout-attempt'};
+  if(boundary.selected())requireGenerationRewardOriginal(generationOriginal);
   assertQaRewardFileNativeSupported(plan.mint);
   const prepared=await prepareLeaf(plan,leaf);
   // Preserve the pre-existing Devnet legacy-receipt reader. It must never be
@@ -226,8 +231,9 @@ export async function executeRewardPayout({store,plan,leaf,connection,programId,
       attempt={version:1,state:'prepared',cluster,genesisHash:SOLANA_GENESIS[cluster],programId:String(programId),programDataSha256:expectedProgramDataSha256,
         intentHash:intent,before,snapshotHash:expiryObjectHash(before),...payload,messageHash:digest(tx.serializeMessage())};
       requirePayoutAttempt(attempt,options);
-      await store.transaction(state=>{const r=row(state);r.payoutAttempts||={};assert(!Object.hasOwn(r.payoutAttempts,leaf.recipient),'Another durable payout attempt owns this leaf.');
+      await archiveStore.transaction(state=>{const r=row(state);r.payoutAttempts||={};assert(!Object.hasOwn(r.payoutAttempts,leaf.recipient),'Another durable payout attempt owns this leaf.');
         r.payoutAttempts[leaf.recipient]=structuredClone(attempt);});
+      await boundary.current(sourceScope,{phase:'send',messageHash:attempt.messageHash,wireHash:digest(Buffer.from(attempt.transactionBase64,'base64'))});
     }});
   }catch(error){attempt=await readPrior();if(!attempt)throw error;}
   assert(attempt,'Payout transport did not persist its signed message.');return finish(attempt);

@@ -1,0 +1,40 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';import {Transaction} from '@solana/web3.js';
+import {parseCleanupRuntimeUpgrade,assertCleanupRuntimeAuthorization,assertCleanupRuntimeDeployment,assertCleanupRuntimeUpgradeState,CLEANUP_UPGRADE_ORIGINAL} from '../scripts/devnet-e2e/community-cleanup-runtime-upgrade.mjs';
+import {verifyCleanupSellReceipt} from '../scripts/devnet-e2e/community-cleanup-journal.mjs';
+const runtimeRevision='a'.repeat(40),currentDeployment='783340937a2fe0708321b41b92966fb2cf8227da';
+const options=(flags=['--runtime-revision',runtimeRevision,'--current-deployment',currentDeployment],action='reconcile')=>parseCleanupRuntimeUpgrade(flags,{action,localRevision:CLEANUP_UPGRADE_ORIGINAL.localRevision,deployedRevision:CLEANUP_UPGRADE_ORIGINAL.deployedRevision});
+async function fixture(){const p=JSON.parse(await readFile(new URL('./fixtures/community-cleanup-sale-public.json',import.meta.url),'utf8')),row=structuredClone(p.row),tx={...p.tx,transaction:{...p.tx.transaction,message:Transaction.from(Buffer.from(row.transactionBase64,'base64')).compileMessage()}};
+ const state={version:1,mint:row.mint,wallet:row.wallet,funder:CLEANUP_UPGRADE_ORIGINAL.funder,localRevision:p.originalLocalRevision,deployedRevision:p.originalDeployedRevision,originalStateHash:'b'.repeat(64),forensicBundleHash:'c'.repeat(64),abortedCleanup:true,airdropVerified:false,genuineRaw:row.tokenAmountRaw,originalSpentLamports:'360000000',originalNetworkLamports:'10000',actions:{sell:row}};
+ const fees={cluster:'devnet',policy:{tradeBps:100},tradeRecipient:row.quote.treasury,tradeReferrals:{enabled:true,ready:true,treasury:row.quote.treasury,referralVault:row.quote.referralVault,policy:structuredClone(row.quote.policy)}};
+ const fullProof=()=>verifyCleanupSellReceipt({row,tx,status:p.status,verifyAppFee:async(q,signature)=>{assert.equal(q.id,row.quote.id);assert.equal(signature,row.signature);return{signature,finalized:true,balanceDeltaVerified:true};}});
+ return{p,row,tx,state,fees,fullProof};}
+test('upgrade flags are paired explicit and preserve original positional provenance and all unrelated credit flags',()=>{
+ const r=options(['--aborted-run','--runtime-revision',runtimeRevision,'--incoming-reward-credit','bundle.json','--current-deployment',currentDeployment]);assert(r.enabled);assert.equal(r.runtimeRevision,runtimeRevision);assert.equal(r.currentDeployment,currentDeployment);assert.equal(r.originalLocalRevision,CLEANUP_UPGRADE_ORIGINAL.localRevision);assert.deepEqual(r.remainingFlags,['--aborted-run','--incoming-reward-credit','bundle.json']);
+ assert.equal(options([]).enabled,false);
+ for(const flags of [['--runtime-revision',runtimeRevision],['--current-deployment',currentDeployment],['--runtime-revision','bad','--current-deployment',currentDeployment],['--runtime-revision',runtimeRevision,'--runtime-revision',runtimeRevision,'--current-deployment',currentDeployment],['--runtime-revision',runtimeRevision,'--current-deployment',currentDeployment,'--archive-empty-state']])assert.throws(()=>options(flags));
+ assert.throws(()=>options(undefined,'sell'));assert.throws(()=>parseCleanupRuntimeUpgrade(['--runtime-revision',runtimeRevision,'--current-deployment',currentDeployment],{action:'reconcile',localRevision:runtimeRevision,deployedRevision:CLEANUP_UPGRADE_ORIGINAL.deployedRevision}));
+});
+test('the new committed runtime and its explicit GO authorize execution while the original revision and GO cannot be substituted',()=>{
+ const r=options(),env={QA_COMMUNITY_ABORTED_CLEANUP_APPROVED:runtimeRevision};assert.doesNotThrow(()=>assertCleanupRuntimeAuthorization({runtime:r,abortedRun:true,currentHead:runtimeRevision,env}));
+ for(const change of [a=>a.currentHead='d'.repeat(40),a=>a.env.QA_COMMUNITY_ABORTED_CLEANUP_APPROVED=CLEANUP_UPGRADE_ORIGINAL.localRevision,a=>a.abortedRun=false]){const a={runtime:r,abortedRun:true,currentHead:runtimeRevision,env:{...env}};change(a);assert.throws(()=>assertCleanupRuntimeAuthorization(a));}
+});
+test('current deployment must be the requested operational Devnet build with unchanged fee and recipient policy',async()=>{
+ const f=await fixture(),runtime=options(),status={build:currentDeployment,cluster:'devnet',status:'operational'};assert.doesNotThrow(()=>assertCleanupRuntimeDeployment({runtime,status,fees:f.fees}));
+ for(const edit of [a=>a.status.build='e'.repeat(40),a=>a.status.cluster='mainnet-beta',a=>a.fees.policy.tradeBps=99,a=>a.fees.tradeReferrals.enabled=false]){const a={runtime,status:structuredClone(status),fees:structuredClone(f.fees)};edit(a);assert.throws(()=>assertCleanupRuntimeDeployment(a));}
+ const before=structuredClone(f.state);assert.doesNotThrow(()=>assertCleanupRuntimeUpgradeState({runtime,action:'reconcile',state:f.state,fees:f.fees}));assert.deepEqual(f.state,before);
+ for(const edit of [a=>a.fees.tradeRecipient=a.state.wallet,a=>a.fees.tradeReferrals.referralVault=a.state.wallet,a=>a.fees.tradeReferrals.policy={wrong:true}]){const a={runtime,action:'reconcile',state:structuredClone(f.state),fees:structuredClone(f.fees)};edit(a);assert.throws(()=>assertCleanupRuntimeUpgradeState(a));}
+});
+test('the actual public KAZ sale retains its exact wire and proves full token debit and301623219 credit before upgrade signing can be allowed',async()=>{
+ const f=await fixture(),runtime=options(),before=structuredClone(f.state);assert.throws(()=>assertCleanupRuntimeUpgradeState({runtime,action:'close-refund',state:f.state,fees:f.fees,complete:true}));assert.deepEqual(f.state,before);
+ f.state.actions.sell.proof=await f.fullProof();const proved=structuredClone(f.state);assert.equal(f.state.actions.sell.proof.netCreditLamports,'301623219');assert.doesNotThrow(()=>assertCleanupRuntimeUpgradeState({runtime,action:'close-refund',state:f.state,fees:f.fees,complete:true}));assert.deepEqual(f.state,proved);assert.equal(f.state.actions.sell.transactionBase64,before.actions.sell.transactionBase64);
+ for(const edit of [s=>s.actions.sell.proof.netCreditLamports='1',s=>s.actions.sell.proof.slot++,s=>s.actions.sell.proof.tokenDebitRaw='1',s=>s.actions.sell.proof.signature='wrong',s=>s.actions.sell.attempted=false,s=>s.actions.sell.transactionBase64+='\n']){const state=structuredClone(f.state);edit(state);assert.throws(()=>assertCleanupRuntimeUpgradeState({runtime,action:'close-refund',state,fees:f.fees,complete:true}));}
+});
+test('upgrade cannot create a missing journal change immutable original bindings or expand398m/50k expense limits',async()=>{
+ const f=await fixture(),runtime=options();for(const edit of [s=>s.localRevision=runtimeRevision,s=>s.deployedRevision=currentDeployment,s=>s.wallet=s.funder,s=>delete s.actions.sell,s=>s.actions=[],s=>s.originalSpentLamports='398000000',s=>s.originalNetworkLamports='50000']){const state=structuredClone(f.state);edit(state);assert.throws(()=>assertCleanupRuntimeUpgradeState({runtime,action:'reconcile',state,fees:f.fees}));}
+ assert.throws(()=>assertCleanupRuntimeUpgradeState({runtime,action:'reconcile',state:null,fees:f.fees}));
+});
+test('an existing refund original permits read-only reconciliation but can never authorize another refund or sell',async()=>{
+ const f=await fixture(),runtime=options(),p=JSON.parse(await readFile(new URL('./fixtures/community-aborted-public-receipts.json',import.meta.url),'utf8')),prior=Object.values(p.original.wires).find(r=>r.label==='buy:trade');
+ f.state.actions['close-refund']={...prior,label:'close-refund',wallet:f.state.wallet,mint:f.state.mint,attempted:true,networkFeeCapLamports:'5000',budgetChargeLamports:'5000'};
+ assert.doesNotThrow(()=>assertCleanupRuntimeUpgradeState({runtime,action:'reconcile',state:f.state,fees:f.fees}));assert.throws(()=>assertCleanupRuntimeUpgradeState({runtime,action:'close-refund',state:f.state,fees:f.fees}));assert.throws(()=>assertCleanupRuntimeUpgradeState({runtime,action:'sell',state:f.state,fees:f.fees}));assert.throws(()=>assertCleanupRuntimeUpgradeState({runtime,action:'reconcile',state:f.state,fees:f.fees,complete:true}));
+});

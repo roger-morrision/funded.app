@@ -3,6 +3,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { PublicKey } from '@solana/web3.js';
 import { deriveTokenLedgerV3 } from '../mint-router-v3-token.js';
 import { loadFinalizedPairedBonusSettlement } from './daily-bonus-paired-settlement.mjs';
+import {requireGenerationDailySource,assertGenerationDailyObservation} from './devnet-generation-daily-boundary.mjs';
 
 const signaturePattern = /^[1-9A-HJ-NP-Za-km-z]{64,88}$/;
 const address = value => typeof value === 'string' ? value : value?.pubkey?.toBase58?.()
@@ -26,7 +27,9 @@ function hasSettlement(transaction, programId, ledger) {
 // true, so a page limit or RPC gap cannot silently omit an older settlement.
 export async function scanPairedBonusSettlements({ connection, store, cluster='devnet', programId,
   mint, quoteMint, authority, createdTimestamp, pageSize=100, pagesPerTick=4,
-  loadSettlement=loadFinalizedPairedBonusSettlement,progressive=false,transactionsPerTick=8 }) {
+  loadSettlement=loadFinalizedPairedBonusSettlement,progressive=false,transactionsPerTick=8,generation,observation }) {
+  const boundary=()=>observation?assertGenerationDailyObservation({generation,observation,checkpointStore:store}):requireGenerationDailySource({generation,store,mint,operation:'settle',intentId:`daily-paired-scan:${mint}:${quoteMint}`,intent:{mint,quoteMint,programId,cluster,createdTimestamp}});
+  await boundary();
   if (!Number.isSafeInteger(createdTimestamp) || createdTimestamp <= 0
     || !Number.isSafeInteger(pageSize) || pageSize < 1 || pageSize > 100
     || !Number.isSafeInteger(pagesPerTick) || pagesPerTick < 1 || pagesPerTick > 20)
@@ -40,6 +43,7 @@ export async function scanPairedBonusSettlements({ connection, store, cluster='d
   const scan=structuredClone(saved), discoveries=[];
   let expected=structuredClone(saved);
   const persist=async()=>{
+    await boundary();
     await store.update(current=>{
       current.v3TokenBonusScans ||= {};current.v3TokenBonusSources ||= {};
       const prior=current.v3TokenBonusScans[key];

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {createGenerationRewardBoundary,generationScopedRewardStore,capturedGenerationRewardStore,requireGenerationRewardOriginal} from './devnet-generation-reward-boundary.mjs';
 import {Transaction} from '@solana/web3.js';
 import {randomUUID} from 'node:crypto';
 import {TOKEN_2022_PROGRAM_ID,unpackMint,getAccountLen,getExtensionTypes,getAccountTypeOfMintType,ExtensionType} from '@solana/spl-token';
@@ -16,14 +17,22 @@ export async function submitBitmapLeaf(submit,plan,leaf,options){
  const [outcome]=await submit(plan,[leaf],options);if(outcome.error)throw outcome.error;return outcome.result;
 }
 export function createBitmapBatchSubmitter({committedContext,rawSubmitLeaves,...input}){
- return async(plan,leaves,{store,recoveryOnly=false}={})=>{
+ return async(plan,leaves,{store,recoveryOnly=false,generationPermit,generationOriginal}={})=>{
+  const boundary=createGenerationRewardBoundary({generation:input.generation,applicationStore:input.applicationStore,rewardStore:input.generationRewardStore||capturedGenerationRewardStore(store)});
+  const sourceScope=await boundary.acquire(plan,'payout',{generationPermit,intentId:`bitmap:${plan.id}`,intentHash:bitmapIntentHash(plan,leaves)});
   const context=await committedContext(plan);
-  if(context.record.receiptMode!=='bitmap')return rawSubmitLeaves(plan,leaves);
-  return executeBitmapPayoutBatch({...input,store,plan,leaves,recoveryOnly,
+  if(context.record.receiptMode!=='bitmap'){
+   if(boundary.selected())requireGenerationRewardOriginal(generationOriginal);
+   return rawSubmitLeaves(plan,leaves,{generationPermit:sourceScope});
+  }
+  return executeBitmapPayoutBatch({...input,store,plan,leaves,recoveryOnly,generationPermit:sourceScope,generationOriginal,
    submit:(beforeBroadcast,beforePrepareTransaction)=>rawSubmitLeaves(plan,leaves,{beforeBroadcast,beforePrepareTransaction})});
  };
 }
 export async function executeBitmapPayoutBatch({store,plan,leaves,submit,recoveryOnly=false,...input}){
+ const archiveStore=capturedGenerationRewardStore(store),boundary=createGenerationRewardBoundary({generation:input.generation,applicationStore:input.applicationStore,rewardStore:input.generationRewardStore||archiveStore});
+ const sourceScope=await boundary.acquire(plan,'payout',{generationPermit:input.generationPermit,intentId:`bitmap:${plan.id}`,intentHash:bitmapIntentHash(plan,leaves)});
+ store=generationScopedRewardStore(store,boundary,sourceScope);
  assert(store?.read&&store?.transaction&&typeof plan.id==='string'&&plan.id,'Durable bitmap schedule store required.');
  assert(typeof recoveryOnly==='boolean'&&plan.receiptMode==='bitmap','Explicit bitmap schedule and recovery mode required.');
  assert(Array.isArray(leaves)&&leaves.length>0&&leaves.length<=4&&new Set(leaves.map(l=>l.recipient)).size===leaves.length);
@@ -62,6 +71,7 @@ export async function executeBitmapPayoutBatch({store,plan,leaves,submit,recover
    catch(error){for(const leaf of attempt.leaves)results.set(leaf.recipient,{error});}}
   return leaves.map(leaf=>({leaf,...(results.get(leaf.recipient)?.error?{error:results.get(leaf.recipient).error}:results.has(leaf.recipient)
    ?{result:results.get(leaf.recipient)}:{error:Error('Reconcile the original bitmap group before preparing another batch.')} )}));}
+ if(boundary.selected())requireGenerationRewardOriginal(input.generationOriginal);
  assertQaRewardFileNativeSupported(plan.mint);
  assert(typeof submit==='function','Fresh bitmap submission is unavailable.');
  const owner=randomUUID(),leaseMs=180000;
@@ -95,12 +105,13 @@ export async function executeBitmapPayoutBatch({store,plan,leaves,submit,recover
    programDataSha256:input.expectedProgramDataSha256,intentHash:bitmapIntentHash(plan,included),before,snapshotHash:expiryObjectHash(before),leaves:included,...payload,
    messageHash:expiryDigest(tx.serializeMessage()),computeUnits:tx.instructions[0].data.readUInt32LE(1)};
   requireBitmapPayoutAttempt(attempt,options);
-  await store.transaction(state=>{const r=row(state),current=map(r,'payoutAttempts'),batches=map(r,'bitmapPayoutAttempts');
+  await archiveStore.transaction(state=>{const r=row(state),current=map(r,'payoutAttempts'),batches=map(r,'bitmapPayoutAttempts');
    owns(r);
    assert(included.every(l=>!Object.hasOwn(current,l.recipient)),'Another bitmap attempt owns an included leaf.');
    assert(!Object.hasOwn(batches,attempt.messageHash));r.bitmapPayoutAttempts||={};r.payoutAttempts||={};r.bitmapPayoutAttempts[attempt.messageHash]=structuredClone(attempt);
    for(const leaf of included)r.payoutAttempts[leaf.recipient]={version:2,mode:'bitmap',batchId:attempt.messageHash,messageHash:attempt.messageHash,signature:attempt.signature,state:'prepared'};
   });created.add(attempt.messageHash);
+  await boundary.current(sourceScope,{phase:'send',messageHash:attempt.messageHash,wireHash:expiryDigest(Buffer.from(attempt.transactionBase64,'base64'))});
  };
  let outcomes;
  try{outcomes=await submit(beforeBroadcast,async()=>owns(await read()));}

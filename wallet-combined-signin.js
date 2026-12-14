@@ -2,6 +2,7 @@ import { Buffer } from 'buffer';
 import bs58 from 'bs58';
 import nacl from 'tweetnacl';
 import { canSignTransactions, connectWalletProvider, walletAddress } from './wallet-core.js';
+import { walletSignInReferralContext } from './src/features/referrals/signin-context.js';
 
 const fail = message => { throw new Error(message); };
 const chainId = cluster => `solana:${cluster === 'mainnet-beta' ? 'mainnet' : cluster}`;
@@ -35,8 +36,12 @@ function validateChallenge(challenge, kind, origin, cluster) {
       || Date.parse(input.expirationTime) !== challenge.expiresAt) fail('Invalid SIWS challenge binding.');
   } else {
     const url = new URL(challenge.appUrl);
+    const nonce = url.searchParams.get('walletAuthNonce') || '';
+    const legacy = url.searchParams.size === 1 && /^[a-zA-Z0-9]{8,128}$/.test(nonce);
+    const referralBound = url.searchParams.size === 2 && /^[0-9a-f]{48}$/.test(nonce)
+      && /^[0-9a-f]{64}$/.test(url.searchParams.get('walletReferralBinding') || '');
     if (url.origin !== origin || url.username || url.password || url.hash || url.pathname !== '/'
-      || url.searchParams.size !== 1 || !/^[a-zA-Z0-9]{8,128}$/.test(url.searchParams.get('walletAuthNonce') || '')) fail('Invalid Phantom challenge URL.');
+      || (!legacy && !referralBound)) fail('Invalid Phantom challenge URL.');
   }
   return challenge;
 }
@@ -45,25 +50,26 @@ function verified(data, wallet) {
   return data;
 }
 
-export async function prepareCombinedWalletSignIn(request, kind, origin, cluster) {
+export async function prepareCombinedWalletSignIn(request, kind, origin, cluster, referralContext) {
   let response;
-  try { response = await request('/api/referrals/session/combined/prepare', { method:'POST', body:{ kind } }); }
+  const context = walletSignInReferralContext({ attribution:{ code:referralContext?.referralCode, source:referralContext?.referralSource } });
+  try { response = await request('/api/referrals/session/combined/prepare', { method:'POST', body:{ kind, ...context } }); }
   catch { return null; }
   if (!response?.available) return null;
   return validateChallenge(response.data, kind, origin, cluster);
 }
 
-export async function connectWalletWithCombinedSignIn({ provider, request, complete, assertCurrent = () => {}, origin, cluster, interactive = true, connect = connectWalletProvider }) {
+export async function connectWalletWithCombinedSignIn({ provider, request, complete, assertCurrent = () => {}, origin, cluster, referralContext, interactive = true, connect = connectWalletProvider }) {
   assertCurrent();
   if (canSignTransactions(provider)) {
     let response;
     try { response = await request('/api/referrals/session'); } catch {}
     assertCurrent();
-    if (response?.available && response.data?.authenticated && response.data.wallet === walletAddress(provider) && Number(response.data.expiresAt) > Date.now() + 5000) return { provider, publicKey:provider.publicKey, authenticated:true };
+    if (response?.available && response.data?.authenticated && response.data.wallet === walletAddress(provider) && Number(response.data.expiresAt) > Date.now() + 5000) return { provider, publicKey:provider.publicKey, authenticated:true,...(response.data.walletReferral?{walletReferral:response.data.walletReferral}:{}) };
   }
   let challenge = null;
   if (interactive && typeof provider?.signIn === 'function') {
-    challenge = await prepareCombinedWalletSignIn(request, 'siws', origin, cluster);
+    challenge = await prepareCombinedWalletSignIn(request, 'siws', origin, cluster, referralContext);
     assertCurrent();
   }
   if (!challenge) {
@@ -101,7 +107,7 @@ export async function connectWalletWithCombinedSignIn({ provider, request, compl
   const result = await complete(body, { assertCurrent:guard });
   guard();
   verified(result, wallet);
-  return { provider, publicKey:provider.publicKey, authenticated:true };
+  return { provider, publicKey:provider.publicKey, authenticated:true,...(result.walletReferral?{walletReferral:result.walletReferral}:{}) };
 }
 
 export async function redeemPhantomConnectSignIn({ session, challenge, complete, assertCurrent = () => {}, origin, cluster }) {

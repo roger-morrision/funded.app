@@ -3,11 +3,16 @@ import {buildRewardManifest} from '../reward-merkle.js';
 import {plannedRewardPayoutAt} from '../protocol-guard.js';
 import {SOLANA_GENESIS} from '../solana-network.js';
 import {allocationAuditHash} from './allocation-audit-hash.mjs';
+import {createGenerationRewardBoundary,generationScopedRewardStore,capturedGenerationRewardStore,requireGenerationRewardFundingEvidence} from './devnet-generation-reward-boundary.mjs';
 
 // Keep direct entitlement creation in its original store transaction, with
 // live call-time inputs and the original validation function identity.
-export function createDirectRewardRecorder({store,cluster,requireUnits}) {
+export function createDirectRewardRecorder({store,cluster,requireUnits,generation,applicationStore,generationRewardStore}) {
+  const base=capturedGenerationRewardStore(store),boundary=createGenerationRewardBoundary({generation,applicationStore,rewardStore:generationRewardStore||base});
   async function recordDirectFunded(input) {
+    const scope=await boundary.acquire(input,'fund',{generationPermit:input.generationPermit});
+    if(boundary.selected())requireGenerationRewardFundingEvidence(input.generationFundingEvidence);
+    const executionStore=generationScopedRewardStore(store,boundary,scope);
     const amount = requireUnits(String(input.amount), 'Direct reward amount');
     if (!input.id || !input.mint || !input.recipient || !input.fundingSignature || input.balanceDeltaVerified !== true || !['creator', 'x', 'community', 'operations'].includes(input.kind)) throw new Error('A direct reward requires a kind, recipient, immutable ID, finalized funding signature, and verified balance delta.');
     const fundedAt = Number(input.fundedAt || Math.floor(Date.now() / 1000));
@@ -19,7 +24,7 @@ export function createDirectRewardRecorder({store,cluster,requireUnits}) {
         ||!/^\d{1,24}$/.test(String(input.xClaim.userId))||!/^[a-f0-9]{64}$/.test(String(input.xClaim.sourceHash)))throw Error('Explicit X receiving-wallet fee identity is invalid.');
       Object.assign(row,{cluster,genesisHash:SOLANA_GENESIS[cluster],feePayerMode:input.feePayerMode,xClaim:structuredClone(input.xClaim)});
     }
-    return store.transaction(state => {
+    return executionStore.transaction(state => {
       state.schedules ||= {};
       const prior = state.schedules[id];
       if (prior) {

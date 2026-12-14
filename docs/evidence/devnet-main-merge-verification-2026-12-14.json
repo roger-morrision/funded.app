@@ -1,0 +1,155 @@
+{
+  "schemaVersion": 1,
+  "scope": "Local main candidate verification. Counts overlap and are not a release total; no live financial acceptance or deployment approval.",
+  "verifiedCandidateTree": "53ea5dae1bca09d0d48f6a7a6b2b90bb573a7a82",
+  "nonDocumentationIndexSha256": "ef37f0545dcb00a519a288390f7fbaaccaba8ec72178d5a89aef97ca746c78a9",
+  "digestRule": "SHA256 of sorted git ls-files --stage -z entries excluding docs/; only documentation may change after this verification.",
+  "sourceCommits": [
+    "09f31ffab1825dd0ce1c65988c04b0e4b44548e3",
+    "78cd6443555b0d4128da552ec73755495c526bb7"
+  ],
+  "priorMain": "bf32421dcbace2eae167d5d5a423098e59b7bfe0",
+  "mergeResolution": {
+    "activeValidationPathsRestored": 364,
+    "retiredDeletionsRetained": 208,
+    "ciAndPackageFilesRestored": 3,
+    "newerPrefundLifecycleAndConcurrencyPreserved": true,
+    "unfinishedDraftsPreservedOutsideRuntime": 5
+  },
+  "security": {
+    "node": "v24.22.3",
+    "counts": {
+      "tests": 2212,
+      "passed": 2212,
+      "failed": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "required": 2129,
+    "requiredPassed": 2129,
+    "success": true
+  },
+  "syntax": {
+    "javascriptFiles": 2063,
+    "passed": true
+  },
+  "sourceBudget": {
+    "maintainedFiles": 2362,
+    "passed": true
+  },
+  "cssBudget": {
+    "files": 138,
+    "importantDeclarations": 537,
+    "importantLimit": 538,
+    "hexColors": 2683,
+    "hexColorLimit": 2683,
+    "passed": true
+  },
+  "ciRunnerAndPolicy": {
+    "passed": 45,
+    "failed": 0,
+    "skipped": 0,
+    "command": "node --test tests/security/ci-environment.test.mjs tests/security-runner.test.mjs tests/mint-router-v3-protected-policy.test.mjs tests/allocation-remainder.test.mjs"
+  },
+  "nativeCore": {
+    "counts": {
+      "passed": 24,
+      "price": 7,
+      "isolation": 11,
+      "operator": 6,
+      "skipped": 0,
+      "todo": 0
+    },
+    "rawGitBlobsVerified": 1368,
+    "archiveSha256": "03f293470365892efc07fca0148b6244d47eabd80234e9e512650f6c2cfa1ec3",
+    "qualification": "Fresh exact LF Git blobs, isolated network-none PostgreSQL, synthetic native bank; no physical key or real send."
+  },
+  "productionIntegration": {
+    "counts": {
+      "tests": 181,
+      "passed": 180,
+      "failed": 0,
+      "skipped": 1,
+      "todo": 0
+    },
+    "required": 176,
+    "requiredPassed": 176,
+    "success": true,
+    "platformSkip": "One existing nonrequired Linux-only file-custody case is skipped on Windows.",
+    "qualification": "Local production conversion HTTP, exact message/signature, durable journal and recovery acceptance with actual candidate ELF and mocked chain; not live Mainnet acceptance",
+    "firstMissingCaptureDiagnosticPreserved": true
+  },
+  "browser": {
+    "productionBuildsPassed": [
+      "devnet",
+      "mainnet-browser",
+      "maintained-mainnet-read-only-wrapper"
+    ],
+    "sourceDigest": "4895675dd51cd6d00f95b5406c78e01f4c89aaccc78d76a55aaf7eaf5bff7dc8",
+    "devnetFeedSmoke": {
+      "passed": 2,
+      "failed": 0
+    },
+    "mainnetFeedSmoke": {
+      "skipped": 2,
+      "reason": "Non-program Mainnet has no funded pool and uses the external-market path; not exercised."
+    },
+    "liveData": false,
+    "temporaryServersClosed": true
+  },
+  "retainedLocalEvidence": [
+    {
+      "path": "tmp/merged-security-20261214.log",
+      "sha256": "6f663e7b3f2255975d4671037c82fac4808590190e0ac07a781bb311d109b0b0"
+    },
+    {
+      "path": "tmp/merged-syntax-20261214.log",
+      "sha256": "497ff02ad214a0d50d8f404b52a16d9dff4835d2648bcd434d7be077f77f8250"
+    },
+    {
+      "path": "tmp/main-core-native-candidate-53ea-lf-result-20261214.json",
+      "sha256": "cc1049a9558f28ba14ec92ae6eb4da77ae4687759eeda1c34bd97286143a527d"
+    },
+    {
+      "path": "tmp/production-integration-merge-verified-inputs-20261214.log",
+      "sha256": "1dc165d8cdc494527992a46c241577f34d883921cb5a99caaf2ce75df3682460"
+    },
+    {
+      "path": "tmp/production-integration-merge-verified-inputs-20261214.result.json",
+      "sha256": "7fc3be628cdded1b3a414276519a72aead99cffef2e5bc9e41aedbbc81cba991"
+    },
+    {
+      "path": "tmp/merge-validation/devnet-build.json",
+      "sha256": "e88c394fe68bab474a45007fe84f2f9cc502d06de3a75461c775e3379724f3c6"
+    },
+    {
+      "path": "tmp/merge-validation/mainnet-build.json",
+      "sha256": "1db5a077691d39e5b7488bda72c621e3b75db2742834bbf0e894172a8f6155ce"
+    },
+    {
+      "path": "tmp/merge-validation/readonly-mainnet-build.json",
+      "sha256": "6056fe0ad6cce5d8f6935eaffc5b8659431a396a7bf1da12e3216f36d71ccd1b"
+    },
+    {
+      "path": "tmp/merge-validation/devnet-smoke.json",
+      "sha256": "24151fa5d9428d9785d2dea6fa616f280ccebe5bfc90d92d6bcba840b14cf5ac"
+    },
+    {
+      "path": "tmp/merge-validation/mainnet-smoke.json",
+      "sha256": "24a9f81d72b6b5408dd8b6d08b0cedd465d57ee61738755059ddc71ff6061b2b"
+    }
+  ],
+  "boundaries": {
+    "selectedDevnetFinancialAdmission": false,
+    "realSourcePermitsOpened": false,
+    "deploymentPerformed": false,
+    "mainnetActionsPerformed": false,
+    "remainingMajorWorkstreams": 7
+  },
+  "limits": [
+    "Local source/engineering checks do not establish genuine Devnet payments, provider delivery, custody or Mainnet readiness.",
+    "Approved community app-owner full approval signature/native acceptance remains open.",
+    "Historical worktree-byte packets may use CRLF; this native run verifies actual committed LF bytes.",
+    "Five unfinished launch-eligibility draft files are preserved with hashes in the source worktree ignored tmp archive, outside the merged runtime."
+  ]
+}

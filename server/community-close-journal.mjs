@@ -3,14 +3,18 @@ import {executeCommunityJournal} from './community-execution-journal.mjs';import
 import {readProgramDataEvidence,DEVNET_GENESIS_HASH} from './automatic-reward-chain.mjs';import {boundedCommunityDebit} from './community-payer-reservations.mjs';import {enforceCommunityMintBudget,bindCommunityMintMaximum} from './community-mint-budget.mjs';
 import {readCommunityCloseState,communityCloseIntent,closeInstructions,requireCommunityCloseMessage,requireCommunityCloseWire,requireCommunityCloseLifetime,verifyCommunityClose} from './community-close-proof.mjs';
 const plain=v=>v!==null&&typeof v==='object'&&!Array.isArray(v),BUCKET='communityExecutions';
+import {requireGenerationFinancialBoundary,generationBoundaryHash} from './devnet-generation-financial-boundary.mjs';
 function closeStore(store,key){
  assert(typeof store?.read==='function'&&typeof store?.update==='function','Close requires the production durable execution store.');
  const valid=state=>{assert(plain(state)&&(!Object.hasOwn(state,BUCKET)||plain(state[BUCKET])),'Close execution map is corrupt.');assert(!Object.hasOwn(state[BUCKET]||{},key)||plain(state[BUCKET][key]),'Saved close row is corrupt.');return state;};
  return{read:async()=>valid(await store.read()),update:fn=>store.update(async state=>{valid(state);const result=await fn(state);valid(state);return result;})};
 }
-export async function journalCommunityClose({connection,ledger,store,record,programId,authority,approvedHash,programEvidence=readProgramDataEvidence,now=()=>Math.floor(Date.now()/1000)}){
+export async function journalCommunityClose({connection,ledger,store,record,programId,authority,approvedHash,programEvidence=readProgramDataEvidence,now=()=>Math.floor(Date.now()/1000),generation}){
+ record=structuredClone(record);
  assert(/^[a-f0-9]{64}$/.test(approvedHash||''),'Reviewed community program bytes are required.');assert.equal(await connection.getGenesisHash(),DEVNET_GENESIS_HASH);
  const key=`community:${record.mint}:close`,durable=closeStore(store,key),initial=await durable.read();
+ const boundary=(phase,intent,extra={})=>requireGenerationFinancialBoundary({generation,store,mint:record.mint,operation:'community',intentId:key,intentHash:allocationAuditHash(intent),phase,...extra});
+ if(!initial[BUCKET]?.[key]?.signature&&!record.closingSignature)await boundary('acquire',{mint:record.mint,programId,approvedHash,root:record.manifest?.root});
  const program=await programEvidence(connection,new PublicKey(programId),{cluster:'devnet'});assert(program.account?.executable&&program.sha256===approvedHash,'Close program differs from reviewed bytes.');
  const current=await readCommunityCloseState({connection,record,programId,authority:authority.publicKey});assert(now()>=current.decoded.expiresAt,'Community close cannot alter the original expiry.');
  const intent=communityCloseIntent({record,programId,approvedHash,authority:authority.publicKey,...current}),saved=initial[BUCKET]?.[key];
@@ -52,12 +56,13 @@ export async function journalCommunityClose({connection,ledger,store,record,prog
  };
  const guardedAuthority={publicKey:authority.publicKey,remoteSign:async(bytes,version)=>{assert.equal(version,'v0');const tx=new VersionedTransaction(MessageV0.deserialize(bytes));
   const row=(await durable.read())[BUCKET][key];assert(!row.signature&&row.debitReservation,'Close requires a committed pre-sign reservation.');await unsigned(tx,row.debitReservation.totalLamports);
+  await boundary('sign',intent,{messageHash:generationBoundaryHash(bytes)});
   if(typeof authority.remoteSign==='function')return authority.remoteSign(bytes,version);return nacl.sign.detached(bytes,authority.secretKey);}};
  const guarded=new Proxy(connection,{get(target,name){if(name==='sendRawTransaction')return async(bytes,options)=>{
   const row=(await durable.read())[BUCKET][key],tx=requireCommunityCloseWire(row,intent);assert.equal(Buffer.from(bytes).toString('base64'),row.signedTransaction);await unsigned(tx,row.debitReservation?.totalLamports);
   await ledger.transaction(state=>{const r=state.communityDrops?.[record.mint];assert(r&&r.manifest.root===record.manifest.root&&r.manifest.expiresAt===intent.expiresAt);assert(!r.closingSignature||r.closingSignature===row.signature);Object.assign(r,{closingSignature:row.signature,closeSubmittedAt:new Date().toISOString(),unclaimedBaseUnits:intent.unclaimedBaseUnits});});
-  assert.equal((await ledger.read()).communityDrops?.[record.mint]?.closingSignature,row.signature,'Close signature did not survive persistence.');return target.sendRawTransaction(bytes,options);};const value=Reflect.get(target,name,target);return typeof value==='function'?value.bind(target):value;}});
- const result=await executeCommunityJournal({store:durable,connection:guarded,key,intent,authority:guardedAuthority,reconcileOnly:Boolean(existing?.signature),prove:verify,prepare:async()=>{
+  assert.equal((await ledger.read()).communityDrops?.[record.mint]?.closingSignature,row.signature,'Close signature did not survive persistence.');await boundary('send',intent,{messageHash:generationBoundaryHash(tx.message.serialize()),wireHash:generationBoundaryHash(Buffer.from(bytes))});return target.sendRawTransaction(bytes,options);};const value=Reflect.get(target,name,target);return typeof value==='function'?value.bind(target):value;}});
+ const result=await executeCommunityJournal({store,connection:guarded,key,intent,authority:guardedAuthority,reconcileOnly:Boolean(existing?.signature),prove:verify,generation,prepare:async()=>{
   const latest=await connection.getLatestBlockhash('finalized');assert(Number.isSafeInteger(latest.lastValidBlockHeight)&&latest.lastValidBlockHeight>0);
   const tx=new VersionedTransaction(new TransactionMessage({payerKey:authority.publicKey,recentBlockhash:latest.blockhash,instructions:closeInstructions(intent)}).compileToV0Message());
   const rent=await unsigned(tx);return{transaction:tx,lastValidBlockHeight:latest.lastValidBlockHeight,estimatedRentLamports:rent,

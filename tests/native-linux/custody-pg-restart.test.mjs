@@ -1,0 +1,18 @@
+// Actual isolated PostgreSQL restart coordinated by the UUID-owned runner.
+// The flag is a test handshake, never a financial or ownership grant.
+import test from 'node:test';import assert from 'node:assert/strict';
+import {writeFile,readFile} from 'node:fs/promises';
+import {nativeCustodyDatabase} from '../helpers/custody-native-fixture.mjs';
+import {createCustodyReservationJournal,requireArchivedCustodyOriginal} from '../../server/custody-reservation-journal.mjs';
+import {verifyCustodyNativeTransport} from '../../server/custody-native-transport.mjs';
+import {requirePostgresStoreIdentity} from '../../server/postgres-store.mjs';
+const {fixture}=nativeCustodyDatabase(test);
+test('actual PostgreSQL restart preserves full originals signing invocations budgets and one-send reservation',async t=>{
+ const nonce=process.env.CUSTODY_TEST_PG_RESTART_NONCE;assert(/^[a-f0-9]{32}$/.test(nonce),'UUID-owned restart runner required.');const f=await fixture(t,{kind:'referral'}),journal=createCustodyReservationJournal({store:f.store}),quote=await f.quote(),reserved=await journal.reserve({request:f.request,quote}),scope={reservationId:reserved.row.reservationId,genesisHash:f.request.genesisHash,authority:f.request.authority};assert(BigInt(reserved.row.maximumAuthorityDebitLamports)>0n);assert(reserved.row.walletContributions.length>0);
+ const invoked=await journal.beginSignerInvocation({...scope,publicKey:f.request.authority});await invoked.archiveWriter.archiveContribution({publicKey:f.request.authority,transactionBase64:f.original.transactionBase64});const archived=await journal.assembleOriginal(scope),preflight=await verifyCustodyNativeTransport({store:f.store,connection:f.connection,original:archived.original});assert(preflight);assert((await journal.reserveTransport({original:archived.original,preflight})).permit);
+ let idleFailures=0;f.control.on('error',()=>idleFailures++);await writeFile('/tmp/pgsocket/custody-'+nonce+'.request',nonce,{flag:'wx'});let response;
+ for(let attempt=0;attempt<300;attempt++){try{response=JSON.parse(await readFile('/tmp/pgsocket/custody-'+nonce+'.ack','utf8'));break;}catch(error){if(error.code!=='ENOENT')throw error;}await new Promise(resolve=>setTimeout(resolve,100));}
+ assert(response&&response.nonce===nonce&&response.beforeStartedAt!==response.afterStartedAt,'Owned PostgreSQL process must actually restart.');assert(idleFailures>0);assert.throws(()=>requirePostgresStoreIdentity(f.store),/uncertain|closed|unavailable/i);
+ await f.reopen();const reopened=createCustodyReservationJournal({store:f.store}),retained=await reopened.recoverOriginal(scope),row=retained.row;assert.equal(requireArchivedCustodyOriginal(retained.original,{store:f.store}).original.wireHash,f.original.wireHash);assert.equal(row.request.transactionBase64,f.request.transactionBase64);assert.deepEqual(row.walletContributions,reserved.row.walletContributions);assert.equal(row.signerInvocations.length,1);assert.equal(row.contributions[0].transactionBase64,f.original.transactionBase64);assert.equal(row.transport.status,'reserved');assert.equal(row.maximumAuthorityDebitLamports,reserved.row.maximumAuthorityDebitLamports);
+ assert.equal((await reopened.beginSignerInvocation({...scope,publicKey:f.request.authority})).invocation,undefined);assert.equal((await reopened.reserve({request:f.request,quote:await f.quote()})).reservation,undefined);const fresh=await verifyCustodyNativeTransport({store:f.store,connection:f.connection,original:retained.original});assert(fresh);assert.equal((await reopened.reserveTransport({original:retained.original,preflight:fresh})).permit,undefined);
+});

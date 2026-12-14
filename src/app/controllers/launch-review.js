@@ -6,10 +6,11 @@ import {promotionContentState} from '../../features/launch/promotion-requirement
 import {devnetLaunchMetadataUri} from '../../../devnet-metadata.js';
 import {assertMetadataPublication,isPinnedMetadataUri} from '../../../metadata-publication.js';
 import {metadataStatementHash} from '../../../atomic-launch-authorization.js';
+import {createGenerationMintIntent} from '../../features/shared/devnet-generation-intent.js';
 // Dependencies and mutable application state are read live through appState.
 export function createLaunchReviewController(appState) {
   // app-source: 619
-  async function prepareLaunchMetadata({ mint, name, symbol, signMetadata }, session = appState.captureWalletSession()){
+  async function prepareLaunchMetadata({ mint, name, symbol, signMetadata,signGenerationIntent,generationDescriptor }, session = appState.captureWalletSession()){
     const content=promotionContentState(appState.getLaunchBurnPolicy());if(!content.valid)throw new Error(content.message);
     appState.assertWalletSessionCurrent(session);
     if (!signMetadata&&typeof session.provider.signMessage !== 'function') throw new Error('This wallet must sign a metadata message before the Solana transaction.');
@@ -39,7 +40,8 @@ export function createLaunchReviewController(appState) {
     appState.assertWalletSessionCurrent(session);
     appState.setLaunchStatus?.('Publishing token metadata and checking the public image before transaction approval…');
     const authorization=signMetadata?{authorization:{kind:'mint-launch-v1',signature:appState.Buffer.from(signed.signature||signed).toString('base64')}}:{signature:appState.bs58.encode(signed.signature||signed)};
-    const response = await appState.apiRequest('/api/token-metadata', { method: 'POST', body: { ...record, imageBase64, imageType: image?.type || '', bannerBase64, bannerType: banner?.type || '', ...authorization } });
+    const generationMintIntent=generationDescriptor?await createGenerationMintIntent({descriptor:generationDescriptor,mint,creator:record.creatorWallet,kind:'protected-v3-launch',metadataStatementHash:await metadataStatementHash(record),signGenerationIntent}):null;
+    const response = await appState.apiRequest('/api/token-metadata', { method: 'POST', body: { ...record, imageBase64, imageType: image?.type || '', bannerBase64, bannerType: banner?.type || '', ...authorization,...(generationMintIntent?{generationMintIntent}: {}) } });
     appState.assertWalletSessionCurrent(session);
     if (!response.available || (response.data?.uri !== devnetLaunchMetadataUri(mint) && !isPinnedMetadataUri(response.data?.uri))) throw new Error(response.data?.error || 'Solana metadata could not be published. No token transaction was sent.');
     assertMetadataPublication(response.data, response.data.uri,Date.now(),record.cluster);

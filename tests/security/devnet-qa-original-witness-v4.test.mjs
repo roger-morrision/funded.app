@@ -1,0 +1,2 @@
+import test from'node:test';import assert from'node:assert/strict';import{createQaBuybackOriginalGate,requireQaArchivedBuyback}from'../../scripts/devnet-e2e/qa-buyback-original-v4.mjs';
+test('QA archived-original witness cannot be supplied by a boolean callback copied token or a standalone parentless process',()=>{assert.throws(()=>requireQaArchivedBuyback({archived:true},{spec:{},wire:Buffer.alloc(1)}));assert.throws(()=>createQaBuybackOriginalGate({store:{},spec:{},archive:()=>true}),/IPC|parent/);});

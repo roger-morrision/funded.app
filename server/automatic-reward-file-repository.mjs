@@ -1,4 +1,4 @@
-import { mkdir, open, readFile, rename, unlink, stat, lstat } from 'node:fs/promises';
+import { mkdir, open, readFile, rename, unlink, stat, lstat, realpath } from 'node:fs/promises';
 import { unlinkSync } from 'node:fs';
 import { hostname } from 'node:os';
 import { dirname, resolve } from 'node:path';
@@ -16,6 +16,16 @@ export function requireAutomaticRewardStoreIdentity(store){
   const actual=actualRewardStores.get(store);assert(actual,'Actual FILE reward repository required.');
   for(const[name,method]of actual.methods)assert.equal(store[name],method,'Actual FILE repository method changed.');
   return actual.identity;
+}
+export async function inspectAutomaticRewardStoreIdentity(store){
+  const identity=requireAutomaticRewardStoreIdentity(store),path=actualRewardStores.get(store).key;
+  for(let parent=dirname(path);;parent=dirname(parent)){
+    const info=await lstat(parent);assert(info.isDirectory()&&!info.isSymbolicLink()&&await realpath(parent)===parent,'Actual FILE canonical namespace required.');
+    if(parent===dirname(parent))break;
+  }
+  const parent=await stat(dirname(path),{bigint:true});let published=false;
+  try{const info=await lstat(path);assert(info.isFile()&&!info.isSymbolicLink()&&info.nlink===1&&await realpath(path)===path,'Actual FILE canonical single-link namespace required.');published=true;}catch(error){if(error.code!=='ENOENT')throw error;}
+  requireAutomaticRewardStoreIdentity(store);return Object.freeze({...identity,namespace:`${parent.dev}:${parent.ino}`,published});
 }
 export function installAutomaticRewardStoreBoundary(store,run){
   requireAutomaticRewardStoreIdentity(store);const actual=actualRewardStores.get(store);
@@ -153,7 +163,9 @@ export function createAutomaticRewardFileRepository(path) {
       if (![1, 2].includes(state.version)) throw new Error('Unsupported ledger version.');
       const needsMigration=state.version===1;
       if (state.version === 1) state.version = 2;
+      const generation=JSON.stringify(state.devnetGeneration);
       result = await mutator(state,{published:prior!==null});
+      assert(generation===undefined||JSON.stringify(state.devnetGeneration)===generation,'Immutable reward FILE generation marker cannot change or disappear.');
       mutatorCompleted=true;
       // Compare final bytes under the SAME lock. Only an existing, byte-identical
       // ledger can skip publication; bootstrap, migration and every changed proof

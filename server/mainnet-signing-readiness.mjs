@@ -11,6 +11,9 @@ export function mainnetExecutionSupport(){return{
  launchPreparation:'implemented-unsigned-standard-native-unadmitted',
  launchRegistration:'implemented-exact-original-unadmitted',
  launchSignatureAssembly:'implemented-offline-independent-fragments-library-only',
+ launchSignatureHandoff:'implemented-durable-cumulative-library-unadmitted',
+ launchOriginalTransport:'implemented-durable-single-send-library-unadmitted',
+ // Application route/wallet integration is separate from these gated libraries.
  launchSignatureCollection:'not-implemented',launchTransport:'not-implemented',
  applicationSignerService:'devnet-only',priceSignerService:'devnet-only',
  mainnetBuybackPriceService:'implemented-separate-runtime-unadmitted',

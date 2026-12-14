@@ -103,6 +103,7 @@ export function createLaunchSubmitController(appState) {
         || liveV3.data.initialAuthority !== v3FeeRouter.initialAuthority
         || JSON.stringify(liveV3.data.protocolSplit) !== JSON.stringify(v3FeeRouter.split)
         || JSON.stringify(liveV3.data.atomicLaunchV1?.enabled===true?liveV3.data.atomicLaunchV1:null)!==JSON.stringify(v3FeeRouter.atomicLaunchV1||null)
+        || JSON.stringify(liveV3.data.generationAdmission||null)!==JSON.stringify(v3FeeRouter.generationAdmission||null)
         ||JSON.stringify(liveV3.data.agency)!==JSON.stringify(configuredV3.agency)) {
         throw new Error('V3 launch readiness changed. Refresh the router check and estimate; no transaction was sent.');
       }
@@ -169,7 +170,7 @@ export function createLaunchSubmitController(appState) {
         }
         return row;
       };
-      const result = await submitPumpDevnetLaunch({ cluster: appState.APP_CLUSTER, connection: appState.connection, provider: session.provider, payer: session.provider.publicKey, input: { name, symbol, supply, decimals, initialBuySol: creatorBuySol, developerLockSeconds, reserveTokens:communityTokens, maxInitialBuyLamports:quoteMint ? null : reviewedCost.buyMaximum, feeShares:feeDistributionInput, quoteMint: quoteMint || null, quoteSymbol: pair?.quoteSymbol, quoteDecimals: pair?.quoteDecimals }, prepareMetadata: input => appState.prepareLaunchMetadata(input, session),
+      const result = await submitPumpDevnetLaunch({ cluster: appState.APP_CLUSTER, connection: appState.connection, provider: session.provider, payer: session.provider.publicKey, input: { name, symbol, supply, decimals, initialBuySol: creatorBuySol, developerLockSeconds, reserveTokens:communityTokens, maxInitialBuyLamports:quoteMint ? null : reviewedCost.buyMaximum, feeShares:feeDistributionInput, quoteMint: quoteMint || null, quoteSymbol: pair?.quoteSymbol, quoteDecimals: pair?.quoteDecimals }, prepareMetadata: input => appState.prepareLaunchMetadata({...input,generationDescriptor:liveV3.data.generationAdmission}, session),
         prepareLaunchPolicy:({mint})=>{appState.assertWalletSessionCurrent(session);const draft=JSON.parse(localStorage.getItem(`funded.launch.${mint}`)||'null');if(!draft||draft.mint!==mint||draft.creatorWallet!==session.address)throw Error('Launch authorization recovery draft is missing. No transaction was signed.');return draft;},
         routerCosign:async({message,mint})=>{appState.assertWalletSessionCurrent(session);
           const reply=await appState.apiRequest('/api/launch-router-cosign',{method:'POST',body:{message:btoa(String.fromCharCode(...message)),mint}});

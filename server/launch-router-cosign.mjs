@@ -2,6 +2,7 @@ import {createHash} from 'node:crypto';
 import {PublicKey,VersionedMessage} from '@solana/web3.js';
 import nacl from 'tweetnacl';
 import {protocolGrossUnits} from '../mint-router-v3.js';
+import {refuseSelectedLegacySigner} from './custody-legacy-signer-boundary.mjs';
 
 // Audit F-06: the router authority co-signs `initialize_protected_mint_v3`, so a
 // creator cannot register a policy with protocol units the platform did not
@@ -36,7 +37,9 @@ export function reviewLaunchRouterMessage({messageBytes,programId,authority,mint
   return {authorityIndex};
 }
 
-export async function cosignLaunchRouter({messageBase64,mint,programId,protocolSplit,signer}) {
+export async function cosignLaunchRouter(options) {
+  refuseSelectedLegacySigner();
+  const {messageBase64,mint,programId,protocolSplit,signer}=options;
   if(!signer?.publicKey)throw Object.assign(new Error('The router authority signer is unavailable.'),{status:503});
   const messageBytes=Buffer.from(String(messageBase64||''),'base64');
   if(!messageBytes.length||messageBytes.length>1232)throw reject('the message size is invalid');

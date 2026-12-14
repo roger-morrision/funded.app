@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "recordedAtUtc": "2026-12-14T01:01:06Z",
+  "purpose": "Independent remaining Devnet lifecycle and financial recovery review; engineering test evidence only.",
+  "source": {
+    "commit": "f1dc7a2aae711a660c7b72b145b3852e5fa6b878",
+    "branch": "codex/remaining-flows-20261214",
+    "productionChanges": [],
+    "note": "Reviewed modules matched the committed baseline. Concurrent untracked Mainnet work is outside this review; Linux archive contains HEAD only.",
+    "moduleSha256": {
+      "server/process-lifecycle.mjs": "ceebb1ee6a01fcb8b76b96c84127f5377a012941481f78928a119d4e32c97e53",
+      "server/worker-lifecycle.mjs": "77ebb7d9b81f6287bf26f81e9ac58a0eef639c6b7a71dfc5b2ed8a9cfdec3c06",
+      "server/financial-recovery.mjs": "cebbcc0ed6955e18265b93a930cd1cce093ef7fee74d5d992cab7779eb9bafd7",
+      "server/application-shutdown.mjs": "569c114fbed450d4d458601f15476d9bc4c5cb36fcaf64b5b9db95bdaa4fdb87",
+      "server/reward-shutdown.mjs": "6711df98ef65af104c6d1e93971b626c99e80d62a00fb3793d238bb188674061"
+    }
+  },
+  "outcome": {
+    "demonstratedSourceDefect": false,
+    "fixApplied": false,
+    "reason": "No concrete defect reproduced in the scoped lifecycle/recovery source; no speculative production correction or fabricated regression added."
+  },
+  "windows": {
+    "runtime": "Node v24.22.3",
+    "runs": [
+      {
+        "command": "node --test tests/process-lifecycle.test.mjs tests/worker-lifecycle.test.mjs tests/financial-recovery.test.mjs tests/application-shutdown-contract.test.mjs tests/process-shutdown-order.test.mjs tests/http-handler-error-shutdown.test.mjs tests/process-store-drain.test.mjs tests/claim-job-lifecycle.test.mjs tests/claim-transport-lifecycle.test.mjs tests/readiness/financial-process-lifecycle.test.mjs",
+        "exitCode": 0,
+        "pass": 36,
+        "fail": 0
+      },
+      {
+        "command": "node --test tests/api-financial-worker-lifecycle.test.mjs tests/ancillary-writer-lifecycle.test.mjs tests/read-services-shutdown.test.mjs tests/rpc-proxy-shutdown.test.mjs tests/cache-store-lifecycle.test.mjs tests/qa-source-postgres-shutdown.test.mjs tests/readiness/reward-shutdown.test.mjs tests/v3-claim-detachment.test.mjs tests/v3-claim-jobs.test.mjs tests/readiness/private-conversion-recovery-lifecycle.test.mjs",
+        "exitCode": 1,
+        "pass": 100,
+        "fail": 1
+      },
+      {
+        "command": "node --test tests/application-startup-signal.test.mjs tests/application-startup-rollback.test.mjs tests/listener-keep-alive.test.mjs",
+        "exitCode": 0,
+        "pass": 7,
+        "fail": 0
+      }
+    ],
+    "signalLimit": "Windows child-process lifecycle/recovery cases emulate signal events through IPC; they do not establish native signal behavior."
+  },
+  "nativeLinux": {
+    "runtime": "Node v24.22.3",
+    "image": "sha256:21ccf451ac269f14859897ec49ebadca097683852dbf6944ba4f9d34f9730457",
+    "network": "none",
+    "rootFilesystem": "read-only",
+    "scratch": "tmpfs /work (256 MiB) and /tmp (256 MiB)",
+    "sourceArchive": {
+      "command": "git archive --format=tar --output=$env:TEMP/funded-devnet-lifecycle-f1dc7a2a-20261214-a17c.tar HEAD",
+      "bytes": 136366080,
+      "sha256": "e386867f544a4ed1f0248b4615ea512229cc36da77d174b3b2ef039dbb5373cf"
+    },
+    "dependencyVolume": "funded-reward-scale-deps-20261209 mounted read-only at /app/node_modules",
+    "dependencyLimit": "Cached native volume uses @solana/web3.js 1.99.0, pg 8.23.1 and ws 8.22.1; Windows uses ws 8.23.1. Native bigint-buffer 1.1.6-funded resolves to the pinned image's /app/vendor/bigint-buffer. This run is not an exact production dependency/image certification.",
+    "firstAttempt": {
+      "command": "docker run --rm --name funded-devnet-lifecycle-linux-20261214-a17c --network none --read-only --tmpfs /tmp:rw,nosuid,nodev,size=256m --mount type=bind,source=C:/Users/TuanTran/.codex/worktrees/remaining-flows-20261214/funded.app,target=/app,readonly --mount type=bind,source=C:/Data/funded.app/node_modules,target=/app/node_modules,readonly --workdir /app --entrypoint node sha256:21ccf451ac269f14859897ec49ebadca097683852dbf6944ba4f9d34f9730457 --test tests/readiness/financial-process-lifecycle.test.mjs tests/financial-recovery.test.mjs tests/application-startup-signal.test.mjs tests/application-startup-rollback.test.mjs tests/listener-keep-alive.test.mjs tests/process-shutdown-order.test.mjs tests/http-handler-error-shutdown.test.mjs tests/process-lifecycle.test.mjs tests/worker-lifecycle.test.mjs",
+      "exitCode": 1,
+      "pass": 24,
+      "fail": 6,
+      "cause": "Windows node_modules/bigint-buffer junction could not resolve inside Linux (ERR_MODULE_NOT_FOUND). Startup rollback (2), startup signal (3), and listener test file (1) failed before their intended scenarios. Native financial-process (4) and recovery (5) cases passed. Corrected only the test harness dependency/source mounting."
+    },
+    "verifiedRun": {
+      "command": "docker run --rm --name funded-devnet-lifecycle-native-20261214-a17c --network none --read-only --tmpfs /tmp:rw,nosuid,nodev,size=256m --tmpfs /work:rw,nosuid,nodev,size=256m --mount type=bind,source=C:/Users/TuanTran/AppData/Local/Temp/funded-devnet-lifecycle-f1dc7a2a-20261214-a17c.tar,target=/source.tar,readonly --mount type=volume,source=funded-reward-scale-deps-20261209,target=/app/node_modules,readonly --workdir /work --entrypoint sh sha256:21ccf451ac269f14859897ec49ebadca097683852dbf6944ba4f9d34f9730457 -c 'tar -xf /source.tar -C /work && ln -s /app/node_modules /work/node_modules && node --test tests/readiness/financial-process-lifecycle.test.mjs tests/financial-recovery.test.mjs tests/application-startup-signal.test.mjs tests/application-startup-rollback.test.mjs tests/listener-keep-alive.test.mjs tests/process-shutdown-order.test.mjs tests/http-handler-error-shutdown.test.mjs tests/process-lifecycle.test.mjs tests/worker-lifecycle.test.mjs'",
+      "exitCode": 0,
+      "pass": 31,
+      "fail": 0,
+      "skipped": 0,
+      "signals": "Real Linux SIGTERM/SIGINT; financial-process fixture asserts native signal mode."
+    },
+    "cleanup": "All uniquely named probe/test containers used --rm. docker ps -a --filter name=funded-devnet- returned no containers after verification."
+  },
+  "blockedFixture": {
+    "test": "tests/readiness/private-conversion-recovery-lifecycle.test.mjs",
+    "importOwner": "tests/readiness/token-sell-capture-fixture.mjs:10",
+    "error": "ENOENT opening missing-required-public-sell-capture",
+    "requiredEnvironment": "FUNDED_OFFLINE_USDC_SELL_CAPTURE",
+    "requiredSha256": "e0a2d89f34bcf94421c225f2d5fe2ae2ab27c2c9fa4b162396a3eb38805e6aa3",
+    "status": "Blocked by absent authentic pinned public capture; no substitute generated and no capture-dependent case claimed to pass."
+  },
+  "verifiedBoundaries": [
+    "Synchronous root registration and permanent admission sealing; scoped children remain owned beyond response/deadline and closed scopes refuse late work.",
+    "Worker scheduling/manual restart stops permanently; descendants, sibling reads, final persistence and failure latches are retained.",
+    "Shutdown refuses clean success for genuine handler, worker and durability failures; repeated signals cannot force a clean exit.",
+    "HTTP accepted work and detached claims/raw sends finish before ledger/store closure; socket close and upgraded transport cleanup finish before success.",
+    "Recovery listener requires literal hold opt-in and both Devnet cluster variables; financialAdmission, ready, programReady and settlementVerified remain false; readiness returns 503.",
+    "Recovery permits only canonical public GET/HEAD status routes, denies write/proxy/callback/body/upgrade/tunnel requests, seals shutdown admission, preserves an accepted response and closes partial HTTP sockets."
+  ],
+  "certificationLimits": [
+    "No live signal, deployment, SSH, financial mutation, key loading or original deletion performed.",
+    "Synthetic original-send and PG-finalizer fixtures verify ownership/order only; this review did not exercise real production PostgreSQL or an on-chain transaction.",
+    "No public live endpoint observation was performed by this reviewer; source/build identity does not certify the historical process.",
+    "Historical old Devnet primary PID 8 remains unretired according to the existing acceptance ledger; new source and new-process tests cannot establish its past quiescence or authorize a cold restart."
+  ],
+  "ownerEvidenceStillRequired": [
+    "A separately authorized and reviewed recovery/retirement boundary for the historical primary, its accepted financial workers and detached actors.",
+    "Coherent authentic PG/FILE signed-original archives and accepted-job history, including unresolved/uncertain operations; preserve every original.",
+    "Native original-only reconciliation evidence and owner/provider/custody/cohort evidence required by each financial flow; timeout, empty counters and healthy HTTP do not establish non-payment or finality.",
+    "Exact immutable release/configuration and production dependency evidence before any promotion; no recovery hold removal or replacement-send authority follows from this report."
+  ],
+  "navigation": {
+    "codegraph": "No .codegraph directory; skipped.",
+    "cce": "CCE unavailable; cce savings returned command-not-found. No substantial source edit, so no index update."
+  },
+  "followUpPinnedFixtureResolution": {
+    "result": "Located retained authentic public inputs; every existing fixture SHA-256 pin verified before successful rerun.",
+    "captureSha256": "e0a2d89f34bcf94421c225f2d5fe2ae2ab27c2c9fa4b162396a3eb38805e6aa3",
+    "productionElfSha256": "8f6b661e4318be921bc41db86d410d888afc62c851c1e56d60e129ce7bb75bbd",
+    "reviewElfSha256": "f349aca61b089f89be44aa7f832a4b23a00813a3815b3785b4c69b3fd6127e6e",
+    "inputDirectory": "C:/Data/funded.app/tmp/review-reward-file-v5-root-20261210/snapshot/public-inputs",
+    "command": "node --test tests/readiness/private-conversion-recovery-lifecycle.test.mjs",
+    "requiredEnvironment": [
+      "FUNDED_OFFLINE_USDC_SELL_CAPTURE",
+      "FUNDED_OFFLINE_PRODUCTION_ELF",
+      "FUNDED_OFFLINE_REVIEW_ELF"
+    ],
+    "passed": 10,
+    "failed": 0,
+    "skipped": 0,
+    "scope": "Pinned public fixtures and synthetic recovery behavior; no genuine production financial acceptance or retirement certificate.",
+    "recordedAtUtc": "2026-12-14T01:14:32.5483478Z"
+  }
+}

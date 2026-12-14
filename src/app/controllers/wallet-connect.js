@@ -1,6 +1,7 @@
 import { linkWalletText } from '../../features/shared/wallet-links.js';
 import { READ_ONLY_PREVIEW, PREVIEW_MESSAGE } from '../../../deployment-mode.js';
 import {connectWalletWithCombinedSignIn} from '../../../wallet-combined-signin.js';
+import {canSignTransactions, walletAddress} from '../../../wallet-core.js';
 // Dependencies and mutable application state are read live through appState.
 export function createWalletConnectController(appState) {
   // app-source: 647
@@ -142,12 +143,15 @@ export function createWalletConnectController(appState) {
     appState.walletConnectPendingRequest = request;
     try {
       const connected = await connectWalletWithCombinedSignIn({provider,request:appState.apiRequest,
+        referralContext:interactiveSignIn && typeof provider?.signIn === 'function'
+          ? appState.getWalletSignInReferralContext(canSignTransactions(provider) ? walletAddress(provider) : null) : undefined,
         complete:(input,options)=>appState.walletSignIn.completeCombined(input,options),
         assertCurrent:()=>{if(request!==appState.walletConnectRequest)throw new Error('Wallet connection cancelled.');},
         origin:window.location.origin,cluster:appState.APP_CLUSTER,interactive:interactiveSignIn,connect:appState.connectWalletProvider});
       const connectedAddress = connected.publicKey.toBase58();
       const activatedByEvent = appState.wallet === connected.provider && appState.connectedWalletAddress === connectedAddress;
       if (request !== appState.walletConnectRequest && !activatedByEvent) return;
+      if(connected.walletReferral)appState.acceptWalletReferralState({authenticated:connected.authenticated,wallet:connectedAddress,walletReferral:connected.walletReferral},connectedAddress);
       appState.allowWalletReconnect();
       appState.activateWallet(connected.provider, 'Wallet connected', { interactiveSignIn:false,
         verifiedSignIn:connected.authenticated ? connectedAddress : null });

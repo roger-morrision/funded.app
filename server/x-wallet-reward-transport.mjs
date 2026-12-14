@@ -5,6 +5,7 @@ import {PublicKey,Transaction,VersionedTransaction} from '@solana/web3.js';
 import bs58 from 'bs58';
 import {verifyWalletPaidClaim,prepareWalletPaidClaim} from './wallet-paid-claim.mjs';
 import {signTransaction} from './transaction-signing.mjs';
+import {createGenerationRewardBoundary,requireGenerationRewardOriginal,capturedGenerationRewardStore,generationScopedRewardStore} from './devnet-generation-reward-boundary.mjs';
 import {expiryObjectHash} from './reward-expiry-attempt.mjs';
 import {xWalletContext,inspectXWalletStage,requireXWalletOriginal,verifyXWalletReceipt,X_WALLET_MAX_PRIORITY} from './x-wallet-reward-proof.mjs';
 import {SOLANA_GENESIS} from '../solana-network.js';
@@ -26,7 +27,11 @@ const requestFor=row=>({...structuredClone(row.request),status:'awaiting-wallet-
 
 // This transport is constructed by the X route/chain only. It never creates a
 // recipient signature, replaces an original, or changes a shared payout schema.
-export function createXWalletPhaseTransport({connection,storage,policy,context,authority,assertCurrent,requestApproval,now=Date.now,qaFacade,qaSourcePlan=null,qaSourceFileStore=null}){
+export function createXWalletPhaseTransport({connection,storage,policy,context,authority,assertCurrent,requestApproval,now=Date.now,qaFacade,qaSourcePlan=null,qaSourceFileStore=null,generation,applicationStore,generationRewardStore,generationPermit,generationOriginal}){
+ const generationBoundary=createGenerationRewardBoundary({generation,applicationStore,rewardStore:generationRewardStore||qaSourceFileStore});
+ const generationSubject=context.schema==='x-unfunded-wallet-fee-context-v1'?{...context.intent,mint:context.intent.mint}:qaSourcePlan;
+ const generationOperation=context.schema==='x-unfunded-wallet-fee-context-v1'?'fund':'payout';
+ const admitGeneration=()=>generationBoundary.acquire(generationSubject,generationOperation,{generationPermit,intentId:context.hash,intentHash:context.hash});
  assert(context.cluster==='devnet'&&context.genesisHash===SOLANA_GENESIS.devnet&&/^[a-f0-9]{64}$/.test(context.hash)&&String(authority?.publicKey)===context.authority);
  assert(new Set([context.wallet,context.authority,context.programId]).size===3&&[context.wallet,context.authority].every(k=>PublicKey.isOnCurve(new PublicKey(k).toBytes())));
  assert(typeof assertCurrent==='function'&&typeof requestApproval==='function'&&['readStage','changeStage','assertContext'].every(k=>typeof storage?.[k]==='function'));
@@ -51,8 +56,16 @@ export function createXWalletPhaseTransport({connection,storage,policy,context,a
  }
  let running=false;
  const read=async phase=>structuredClone(await storage.readStage(phase));
- const change=(phase,mutate,options)=>storage.changeStage(phase,mutate,
-  qa&&qaSourceFileStore&&!options?.fileMutationPermit?{...options,qaActor:actors.get(phase)||null}:options);
+ const change=async(phase,mutate,options)=>{
+  const boundOptions=qa&&qaSourceFileStore&&!options?.fileMutationPermit?{...options,qaActor:actors.get(phase)||null}:options;
+  if(!generationBoundary.selected())return storage.changeStage(phase,mutate,boundOptions);
+  // A late full original must be captured even after current admission expires.
+  if(!options?.archive)await admitGeneration();
+  return storage.changeStage(phase,async(...args)=>{
+   if(!options?.archive)await admitGeneration();const result=await mutate(...args);
+   if(!options?.archive)await admitGeneration();return result;
+  },boundOptions);
+ };
  async function feeSummary(){
   const fees=new Map();let unresolved=false;
   const add=p=>{assert(typeof p?.signature==='string'&&p.signature&&p.feePayer===context.wallet&&/^(0|[1-9]\d*)$/.test(String(p.feeLamports)));const old=fees.get(p.signature);assert(!old||old===String(p.feeLamports),'Conflicting X original fee.');fees.set(p.signature,String(p.feeLamports));};
@@ -83,7 +96,7 @@ export function createXWalletPhaseTransport({connection,storage,policy,context,a
   const items=await Promise.all(sizes.map(async size=>({size,lamports:await connection.getMinimumBalanceForRentExemption(size,'confirmed')})));
   assert(items.every(i=>safe(i.lamports)&&i.lamports>0));const total=items.reduce((n,i)=>n+i.lamports,0);assert(safe(total)&&total>0);return{total,items};
  }
- async function current(){policy.validateContext();await assertCurrent();await storage.assertContext();if(policy.readOuterUserFees){const outer=await policy.readOuterUserFees();const foreign=outer.blockingOriginals?.find(p=>p.contextHash!==context.hash);if(foreign)throw pending({signature:foreign.signature},foreign.status==='finalized-failed'?'A finalized-failed original in this outer X claim remains original-only; no fresh signature is authorized.':'An original in this outer X claim is unresolved; no fresh signature is authorized.');}}
+ async function current(){await admitGeneration();policy.validateContext();await assertCurrent();await storage.assertContext();if(policy.readOuterUserFees){const outer=await policy.readOuterUserFees();const foreign=outer.blockingOriginals?.find(p=>p.contextHash!==context.hash);if(foreign)throw pending({signature:foreign.signature},foreign.status==='finalized-failed'?'A finalized-failed original in this outer X claim remains original-only; no fresh signature is authorized.':'An original in this outer X claim is unresolved; no fresh signature is authorized.');}}
  async function inspectRetainedWalletApproval(phase,saved){
   // Status evidence only: this path cannot renew, sign, simulate, send or save.
   // It runs before expensive current-readiness checks so an unusable retained
@@ -117,6 +130,7 @@ export function createXWalletPhaseTransport({connection,storage,policy,context,a
    Object.assign(error.data,{blockingOriginalStatus:'wallet-approval-unusable',retryable:false,walletSignatureRetained:true,authoritySigningStarted:false});throw error;}
  }
  async function reconcile(phase){
+  await admitGeneration();
   const saved=await read(phase);if(!saved)return null;
   if(!saved.transactionBase64){if(saved.state==='signing'||saved.signingToken)throw pending(saved);await inspectRetainedWalletApproval(phase,saved);return null;}
   const original=policy.requireOriginal(saved);assert(original.transaction.verifySignatures()&&original.transaction.signatures.length===2
@@ -139,7 +153,7 @@ export function createXWalletPhaseTransport({connection,storage,policy,context,a
   }
   return retained?structuredClone(saved.proof):proof;
  }
- async function reconcileAll(){try{const proofs=[];for(const phase of policy.phases){const proof=await reconcile(phase);if(proof)proofs.push(proof);}return proofs;}catch(error){throw await retainFeeSummary(error);}}
+ async function reconcileAll(){await admitGeneration();try{const proofs=[];for(const phase of policy.phases){const proof=await reconcile(phase);if(proof)proofs.push(proof);}return proofs;}catch(error){throw await retainFeeSummary(error);}}
  async function createDraft(stage){
   requireFreshPreparation();
   const started=now();await current();assert(await connection.getGenesisHash()===context.genesisHash);
@@ -162,12 +176,14 @@ export function createXWalletPhaseTransport({connection,storage,policy,context,a
   return change(stage.phase,(all,existing)=>{if(existing){assert(existing.contextHash===context.hash);return structuredClone(existing);}all[stage.phase]=draft;return structuredClone(draft);},{freshEligibility:true});
  }
  async function send(transaction){
+  const generationScope=await admitGeneration();
   if(running)throw pending(null,'Another X original is already being processed.');running=true;
   try{
    const stage=policy.inspectStage(transaction);assert(policy.phases.includes(stage.phase));await reconcileAll();
    let saved=await read(stage.phase);
    if(saved?.transactionBase64){const proof=await reconcile(stage.phase);return proof.signature;}
    if(saved?.state==='signing')throw pending(saved);
+   if(generationBoundary.selected())requireGenerationRewardOriginal(generationOriginal);
    requireFreshPreparation();
    await actorFor(stage.phase,{create:true,saved});
    saved||=await createDraft(stage);
@@ -210,6 +226,7 @@ export function createXWalletPhaseTransport({connection,storage,policy,context,a
     throw error;
    }
    if(archivePermit)markQaRewardFileArchiveSigning({rewardStore:qaSourceFileStore,permit:archivePermit});
+   await generationBoundary.current(generationScope,{phase:'sign',messageHash:digest(walletTx.serializeMessage())});
    await signTransaction(walletTx,[authority],{mode:'partial'});
    // Archive before any awaited post-sign check, even if the work window ended.
    const bytes=walletTx.serialize({requireAllSignatures:false,verifySignatures:false}),attempt={...saved,state:'signed-unverified',signingToken,walletSignedTransaction:signed,transactionBase64:bytes.toString('base64'),signature:bs58.encode(walletTx.signature),
@@ -225,13 +242,15 @@ export function createXWalletPhaseTransport({connection,storage,policy,context,a
    if(qa){const actor=actors.get(stage.phase),observed=await qa.observeActor(actor);await current();const valid=await connection.isBlockhashValid(attempt.blockhash,{commitment:'confirmed',minContextSlot:slot});assert(valid?.value===true&&valid.context?.slot>=slot);fresh(started);
     transportCheck=await qa.beforeTransport(actor,{nativeIntent:nativeIntent(stage.phase,{request:attempt.request,walletSignedTransaction:attempt.walletSignedTransaction,original:attempt}),observed});}
    await policy.assertFreshAuthorization?.();fresh(started);if(transportCheck)transportCheck();
+   await generationBoundary.current(generationScope,{phase:'send',messageHash:attempt.messageHash,wireHash:digest(bytes)});
    try{const signature=await connection.sendRawTransaction(bytes,{skipPreflight:false,preflightCommitment:'confirmed',maxRetries:0});assert(signature===attempt.signature);}catch{/* Unknown outcome retains the same original. */}
    const proof=await reconcile(stage.phase);return proof.signature;
   }catch(error){throw await retainFeeSummary(error);}finally{running=false;}
  }
  async function commitVerifiedPhaseMetadata(phase,mutator){
+  const sourceScope=await admitGeneration();
   assert(qaSourceFileStore&&['cycle','payout'].includes(phase)&&typeof mutator==='function');
-  if(!qa)return qaSourceFileStore.transaction(mutator);
+  if(!qa)return generationScopedRewardStore(qaSourceFileStore,generationBoundary,sourceScope).transaction(mutator);
   const completion=completions.get(phase),actor=completion?.actor||await actorFor(phase),row=actor?await actorState(actor):null;
   if(!completion||row?.status==='finalized'){
    const before=await qaSourceFileStore.read(),draft=structuredClone(before),result=await mutator(draft);
@@ -244,18 +263,19 @@ export function createXWalletPhaseTransport({connection,storage,policy,context,a
 
 // Fixed funded-X wrapper. Verifier callbacks come from maintained modules and
 // internal factories, never request JSON, environment flags or approval booleans.
-export function createXWalletRewardTransport({connection,store,plan,context,authority,assertCurrent,requestApproval,readOuterUserFees=null,now=Date.now,qaFacade}){
+export function createXWalletRewardTransport({connection,store,plan,context,authority,assertCurrent,requestApproval,readOuterUserFees=null,now=Date.now,qaFacade,generation,applicationStore,generationRewardStore,generationPermit,generationOriginal}){
+ const archiveStore=capturedGenerationRewardStore(store);
  const validateContext=()=>assert.deepEqual(xWalletContext(plan,context),context);
  const row=state=>{const saved=state.schedules?.[plan.id];assert(saved&&xWalletContext(saved,context).hash===context.hash,'X source or receiving wallet changed.');return saved;};
  const storage={assertContext:async()=>{row(await store.read());},readStage:async phase=>row(await store.read()).xWalletAttempts?.[phase],
   changeStage:(phase,mutate,options)=>{const work=state=>{const saved=row(state);saved.xWalletAttempts||={};return mutate(saved.xWalletAttempts,saved.xWalletAttempts[phase]);};
    if(options?.fileMutationPermit)return commitQaRewardFileArchive({rewardStore:store,permit:options.fileMutationPermit,mutator:work});
-   if(options?.qaActor)return commitQaRewardFileActorMutation({rewardStore:store,actor:options.qaActor,mutator:work});return store.transaction(work);}};
+   if(options?.qaActor)return commitQaRewardFileActorMutation({rewardStore:store,actor:options.qaActor,mutator:work});return (options?.archive?archiveStore:store).transaction(work);}};
  const policy={validateContext,phases:['vault','reserve','cycle','payout'],
   readOuterUserFees,
   priorWalletFeeProofs:plan.xClaim.fundingFeeProofs??plan.xClaim.knownFundingFeeProofs??[],priorWalletFeeCoverage:plan.xClaim.fundingFeeProofs===undefined?'incomplete':'complete',
   inspectStage:transaction=>inspectXWalletStage(transaction,{plan,context}),requireOriginal:attempt=>requireXWalletOriginal(attempt,{plan,context}),
   verifyReceipt:attempt=>verifyXWalletReceipt({connection,plan,context,attempt}),
   approvalDetails:{mint:plan.mint,amountLamports:plan.manifest.totalAmount,grossRewardLamports:plan.manifest.totalAmount,principalPayer:'reward-vault'}};
- return createXWalletPhaseTransport({connection,storage,policy,context,authority,assertCurrent,requestApproval,now,qaFacade,qaSourcePlan:plan,qaSourceFileStore:store});
+ return createXWalletPhaseTransport({connection,storage,policy,context,authority,assertCurrent,requestApproval,now,qaFacade,qaSourcePlan:plan,qaSourceFileStore:store,generation,applicationStore,generationRewardStore:generationRewardStore||store,generationPermit,generationOriginal});
 }

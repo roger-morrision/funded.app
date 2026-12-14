@@ -10,11 +10,13 @@ import {liveAccountProvider} from './live/provider-config.mjs';
 import {processLifecycle} from './process-lifecycle.mjs';
 import {createWorkerLifecycle} from './worker-lifecycle.mjs';
 import {requireApplicationShutdown} from './application-shutdown.mjs';
+import {requireDevnetResetPreview,createDevnetResetPreviewBoundary,refuseDevnetResetPreviewTransport} from './devnet-reset-preview.mjs';
 
 export const PROXY_KEEP_ALIVE_MS=125_000;
 
 export async function startAppListener({port,host,handle,solanaRpcUrl,store,getPrimaryRich,onClose=()=>{},env=process.env,
  shutdownServices,standalone=false,lifecycle=processLifecycle,signals=process,exit,logger,onStartupFailure,startupSignals}){
+ const resetPreview=requireDevnetResetPreview(env);
  const shutdownControllers=standalone?[]:requireApplicationShutdown({services:shutdownServices,store});
  const server=createServer();
  const feedLifecycle=createWorkerLifecycle({name:'live-account-feed',group:'feed',lifecycle});
@@ -76,11 +78,16 @@ export async function startAppListener({port,host,handle,solanaRpcUrl,store,getP
  server.keepAliveTimeout=PROXY_KEEP_ALIVE_MS;
  try{
    cluster=deploymentCluster(env);
+   if(resetPreview){
+     server.on('upgrade',refuseDevnetResetPreviewTransport);server.on('connect',refuseDevnetResetPreviewTransport);
+     liveHandle=createDevnetResetPreviewBoundary({env,handle});
+   }else{
    closeRpc=installRpcWebsocketProxy(server,{upstreamUrl:env.FUNDED_RPC_GATEWAY_WS_URL||solanaRpcUrl.replace(/^http/,'ws'),
      allowedOrigin:env.CORS_ORIGIN||env.PUBLIC_APP_URL,readOnly:cluster==='mainnet-beta',lifecycle});
    accountState=displayAccountsForCluster(cluster);
    stopMarketDiscovery=accountState.onMarket(onDemand);
    liveHandle=installLiveData({server,handle,env,onDemand,getFeedStats:()=>({...accountFeed?.stats(),enabled:Boolean(accountFeed),cache:accountState.stats()})});
+   }
    let bindError,bound;
    try{
      await new Promise((resolve,reject)=>{
@@ -94,7 +101,7 @@ export async function startAppListener({port,host,handle,solanaRpcUrl,store,getP
    }
    server.on('close',stop);
    startup.resolve(true);
-   void feedLifecycle.run(startFeed).catch(()=>{});
+   if(!resetPreview)void feedLifecycle.run(startFeed).catch(()=>{});
  }catch(error){
    startup.resolve(false);
    stopReads();

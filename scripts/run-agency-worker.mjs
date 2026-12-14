@@ -16,6 +16,7 @@ import {runAgencyMilestone} from '../server/agency-buyback-executor.mjs';
 import {xPostingRetryWait} from '../config/x-posting.js';
 import {createAgencyDiagnostics,agencyErrorDiagnostics} from '../server/agency-worker-diagnostics.mjs';
 import {createRemoteSigner,assertNoLocalKeys} from '../server/remote-signer.mjs';
+import {requireGenerationBoundaryAdmission,requireGenerationFinancialBoundary,generationBoundaryHash} from '../server/devnet-generation-financial-boundary.mjs';
 
 export function agencyWorkerConfig(env,args=[]){
   if(args.includes('--status'))throw new Error('Use --once or --loop; omit --execute for a read-only execution preview.');
@@ -52,7 +53,8 @@ export async function runAgencyCycle(input){
 }
 async function executeAgencyCycle({config,store,outbox,connection,authority,publisher,diagnostics,shouldStop=()=>false,
   readDeployment=readAgencyDeployment,readContext=readAgencyMintContext,promotion=runAgencyPromotion,milestone=runAgencyMilestone,
-  dispatch=runXPostWorker,now=()=>Date.now()}){
+  dispatch=runXPostWorker,now=()=>Date.now(),generation}){
+  requireGenerationBoundaryAdmission(generation);
   const step=(phase,action,context={})=>diagnostics.step(phase,context,action);
   const deployment=await step('deployment',()=>readDeployment({connection,programId:config.programId,approvedHash:config.approvedHash,authority:authority.publicKey}));
   await step('lookup-table',async()=>{
@@ -68,8 +70,10 @@ async function executeAgencyCycle({config,store,outbox,connection,authority,publ
   const mintLimit=config.mintLimit??5;
   if(!Number.isInteger(mintLimit)||mintLimit<1||mintLimit>5)throw new Error('Agency cycle mint limit must be between one and five.');
   const previous=state.adminSettings?.[heartbeatKey]?.lastMint||'',ordered=[...mints.filter(mint=>mint>previous),...mints.filter(mint=>mint<=previous)].slice(0,mintLimit);
-  const base={store,outbox,connection,authority,publisher,programId:config.programId,approvedHash:config.approvedHash,
+  const base={store,outbox,connection,authority,publisher,generation,programId:config.programId,approvedHash:config.approvedHash,
     lookupAddress:config.lookupAddress,readContext,diagnostics,publicOrigin:config.origin},events=[];
+  const admitted=[];
+  for(const mint of ordered){try{if(config.execute)await requireGenerationFinancialBoundary({generation,store,mint,operation:'agency',intentId:`agency:${mint}:worker`,intentHash:generationBoundaryHash({mint,programId:config.programId,approvedHash:config.approvedHash}),phase:'acquire'});admitted.push(mint);}catch(error){events.push({mint,status:'execution-unavailable',phase:'source-admission',diagnostic:diagnostics.failure(error)});}}
   const health=buybacksOnly?agencyBuybackWorkerHealth:agencyWorkerHealth;
   const identity={programId:config.programId,approvedHash:config.approvedHash,
     authority:authority.publicKey.toBase58(),revision:deployment.revision,build:config.build};
@@ -91,7 +95,7 @@ async function executeAgencyCycle({config,store,outbox,connection,authority,publ
   };
   await refreshProgress();
   let readinessStatus=null;
-  for(const mint of ordered){
+  for(const mint of admitted){
     if(shouldStop())break;
     if(!config.execute){
       const context=await step('custody',()=>readContext({...base,mint,state,authority:authority.publicKey}),{mint});
@@ -107,16 +111,16 @@ async function executeAgencyCycle({config,store,outbox,connection,authority,publ
     }
   }
   if(config.execute&&!shouldStop()){
-    if(!buybacksOnly){
+    if(!buybacksOnly&&admitted.length){
     const publish=createAgencyPublisher({...base});
     const sent=await step('x-dispatch',()=>dispatch({store:outbox,publish,enabled:true,dryRun:false,maxPosts:config.maxPosts,kinds:['agency_promotion']}));
     events.push({status:'x-dispatch',...sent});
     // Publication and billing are separate. Each billing re-fetches exact X
     // author/text/time and independently verifies finalized chain receipts.
-    for(const mint of ordered){if(shouldStop())break;events.push(await step('promotion-billing',()=>promotion({...base,mint}),{mint}));}
+    for(const mint of admitted){if(shouldStop())break;events.push(await step('promotion-billing',()=>promotion({...base,mint}),{mint}));}
     }
     const budgets={};
-    for(const mint of ordered){
+    for(const mint of admitted){
       if(shouldStop())break;
       const currentState=await step('state-read',()=>store.read(),{mint});
       let context;
@@ -138,7 +142,7 @@ async function executeAgencyCycle({config,store,outbox,connection,authority,publ
     if(!shouldStop()){
     // Deployment-level checks passed; coins that failed verification are listed
     // and receive no budget or spending until they verify again.
-    const status='ready',degradedMints=[...new Set(events.filter(row=>row.status==='execution-unavailable').map(row=>row.mint))];
+    const status=events.some(row=>row.phase==='source-admission')?'degraded':'ready',degradedMints=[...new Set(events.filter(row=>row.status==='execution-unavailable').map(row=>row.mint))];
     await step('heartbeat',()=>store.update(current=>{
       current.adminSettings||={};current.adminSettings[heartbeatKey]={status,version:buybacksOnly?'agency-buyback-executor-v1':'agency-executor-v1',cluster:'devnet',
         programId:config.programId,approvedHash:config.approvedHash,authority:authority.publicKey.toBase58(),configRevision:deployment.revision,
@@ -153,6 +157,7 @@ async function executeAgencyCycle({config,store,outbox,connection,authority,publ
   return{mode:config.execute?'execute':'dry-run',cluster:'devnet',build:config.build,readinessStatus,events};
 }
 async function main(args){
+  requireGenerationBoundaryAdmission();
   const env={...process.env};
   for(const name of ['DATABASE_URL','SOLANA_RPC_URL','FUNDED_V3_ROUTER_AUTHORITY_SECRET_KEY','X_POST_API_KEY','X_POST_API_SECRET','X_POST_ACCESS_TOKEN','X_POST_ACCESS_TOKEN_SECRET'])
     if(!env[name]&&env[`${name}_FILE`])env[name]=(await readFile(env[`${name}_FILE`],'utf8')).trim();

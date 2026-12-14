@@ -10,6 +10,7 @@ import { createSettlementStatusReader } from '../settlement-status-reader.mjs';
 import { allocationAuditHash } from '../allocation-audit-hash.mjs';
 import {createWorkerLifecycle} from '../worker-lifecycle.mjs';
 import {trackProcessOperation} from '../process-lifecycle.mjs';
+import {requireDevnetResetPreview,devnetResetPreviewReport} from '../devnet-reset-preview.mjs';
 
 export function createServiceStatusRoutes({
   store, solanaCluster, solanaRpcUrl, automaticRewardStore, launchPolicyConfig,
@@ -17,6 +18,7 @@ export function createServiceStatusRoutes({
   readSolUsdQuote, readDisplaySolUsdQuote=readSolUsdQuote, requireAuthorized, respond, env = process.env,
   readSettlementEvidence, connectionFactory = (url, config) => new Connection(url, config),
 }) {
+  const resetPreview=requireDevnetResetPreview(env);
   // Preserve the existing dependency-probe cache, but never use its lifetime to
   // hide a change in the collection, launch policy, or settlement inputs.
   const statusCache = createReadCache({ ttlMs: 60_000, maxEntries: 1 });
@@ -52,6 +54,8 @@ export function createServiceStatusRoutes({
   });
   const json = (...args) => { respond(...args); return true; };
   async function handleServiceStatus(req, res, url) {
+    if(resetPreview&&req.method==='GET'&&['/api/status','/api/health'].includes(url.pathname))
+      return json(res,200,{...devnetResetPreviewReport(env),...(url.pathname==='/api/health'?{ok:true,service:'funded-api'}:{})});
     if (req.method === 'GET' && url.pathname === '/api/status') {
       const config = identity();
       const [base, proof] = await Promise.all([statusCache(allocationAuditHash(config), () => probes.run(()=>serviceStatus({
@@ -88,6 +92,7 @@ export function createServiceStatusRoutes({
     return false;
   }
   async function handleOperationsStatus(req, res, url) {
+    if(resetPreview&&req.method==='GET'&&url.pathname==='/api/readiness')return json(res,503,devnetResetPreviewReport(env));
     if (req.method === 'GET' && url.pathname === '/api/readiness') return json(res, 200, buildProductionReadiness(env));
     if (req.method === 'GET' && url.pathname === '/api/ops/receipt-worker') {
       res.setHeader('cache-control','no-store');
@@ -98,6 +103,7 @@ export function createServiceStatusRoutes({
     return false;
   }
   async function handleKeeperStatus(req, res, url) {
+    if(resetPreview&&req.method==='GET'&&url.pathname==='/api/keeper/status')return json(res,503,{...devnetResetPreviewReport(env),keeperConfigured:false,routerConfigured:false});
     if (req.method === 'GET' && url.pathname === '/api/keeper/status') {
       const router = v3RouterConfig();
       const keeperConfigured = isKeeperEnabled(process.env) && Boolean(keeperKeypair());

@@ -3,6 +3,7 @@ import {createWorkerLifecycle} from './worker-lifecycle.mjs';
 import { PublicKey } from '@solana/web3.js';
 import bs58 from 'bs58';
 import { assertRpcNetwork } from '../solana-network.js';
+import {selectDevnetGenerationAdmission} from './devnet-generation-admission.mjs';
 
 export const appTradeReferralQuoteHash = allocationAuditHash;
 const times = quote => {
@@ -44,7 +45,7 @@ function matchesMemo(transaction, quoteId) {
 // Read-only chain backfill, plus recording independently verified receipts. Never
 // signs. A browser hint is optional; incomplete RPC history cannot become zero fees.
 export function createAppTradeReferralBackfill({ store, connection, service, cluster, enabled = false,
-  maxQuotes = 4, pageSize = 50, maxReceipts = 8, logger = console, now = Date.now, scheduleInterval = setInterval }) {
+  maxQuotes = 4, pageSize = 50, maxReceipts = 8, logger = console, now = Date.now, scheduleInterval = setInterval,generation }) {
   let running = false, timer;
   const lifecycle=createWorkerLifecycle({name:'app-trade-referral-backfill',group:'maintenance',scheduleInterval});
   const rpc = () => typeof connection === 'function' ? connection() : connection;
@@ -53,7 +54,9 @@ export function createAppTradeReferralBackfill({ store, connection, service, clu
     running = true;
     try {
       const state = await store.read();
-      const pending = Object.values(state.appTradeReferralQuotes || {}).filter(quote => quote.cluster === cluster
+      const selected=selectDevnetGenerationAdmission(generation);if(selected){selected.assertStoreBindings({store});await selected.assertReleaseCurrent();}
+      const all=Object.values(state.appTradeReferralQuotes||{}),eligible=selected?await selected.filterTradeQuotes(all):all;
+      const pending = eligible.filter(quote => quote.cluster === cluster
         && state.appTradeReferralReceipts?.[quote.id]?.finalized !== true
         && (state.appTradeReferralScans?.[quote.id]?.status !== 'complete'
           || state.appTradeReferralScans[quote.id].quoteHash !== appTradeReferralQuoteHash(quote)))

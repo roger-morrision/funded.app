@@ -1,0 +1,42 @@
+// Actual v3 writer and native-source producer; chain effects/keys are synthetic.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {custodyIsolatedNativeFixture} from '../helpers/custody-isolated-native-fixture.mjs';
+import {createCustodyPreparationProducer} from '../../server/custody-preparation-producer.mjs';
+import {requireCustodyNativeQuote,decodeCustodyWire} from '../../server/custody-native-costs.mjs';
+import * as factory from '../../server/postgres-store.mjs';
+import {Keypair} from '@solana/web3.js';
+import pg from 'pg';
+import {initializeDevnetGenerationCustodyResident,requireDevnetGenerationCustodyResident} from '../../server/devnet-generation-custody.mjs';
+test('actual fixed native preparation freezes one unsigned message across concurrent aliases without a JSON grant',async t=>{
+ const f=await custodyIsolatedNativeFixture(t),p=await f.prepare(),producer=createCustodyPreparationProducer({custodyResident:f.custodyOwner});
+ t.after(async()=>{producer.stop();await producer.drain();});
+ let lifetimeReads=0;f.connection.getLatestBlockhashAndContext=async()=>({context:{slot:f.clock.slot+1},value:{blockhash:String(Keypair.fromSeed(new Uint8Array(32).fill(60+lifetimeReads++)).publicKey),lastValidBlockHeight:200}});
+ const input={kind:'reward-vault',inputs:{mint:p.request.sources[0].mint}},values=await Promise.all(Array.from({length:5},()=>producer.prepare(input)));
+ assert.equal(new Set(values.map(v=>v.preparationId)).size,1);assert.equal(new Set(values.map(v=>v.unsignedTransactionBase64)).size,1);
+ assert.equal(lifetimeReads,5,'Five valid but different native lifetimes must converge on the first frozen message.');
+ const saved=values[0],wire=decodeCustodyWire(saved.unsignedTransactionBase64);assert.equal(wire.signatures.length,0);assert.deepEqual(saved.walletSigners,[]);assert.equal(wire.messageHash,saved.messageHash);
+ const resolved=await producer.resolveForReservation({preparationId:saved.preparationId}),quote=requireCustodyNativeQuote(resolved.quote,{store:f.store});assert.equal(quote.messageHash,saved.messageHash);assert.equal(quote.activeGeneration,true);
+ await assert.rejects(producer.prepare({kind:'reward-vault',inputs:{mint:input.inputs.mint,transactionBase64:'caller'}}),/exact/i);
+ const repo=factory.requireOwnedCustodyPreparationRepository(f.store);assert.throws(()=>factory.requireOwnedCustodyPreparationRepository(f.appStore),/writer/);
+ await assert.rejects(repo.transact({preparationId:saved.preparationId,aliasKeys:[]},()=>({row:{financialAdmission:true}})),/actual private/i);
+ await assert.rejects(f.app.query("SELECT payload FROM funded_private.sealed_entities WHERE bucket='custodyPreparations'"),/permission/i);
+ const records=(await f.writer.query("SELECT bucket,payload FROM funded_private.sealed_entities WHERE bucket=ANY($1::text[])",[['custodyPreparations','custodyPreparationAliases','custodyWalletPartials']])).rows;
+ assert.equal(records.filter(r=>r.bucket==='custodyPreparations').length,1);assert.equal(records.filter(r=>r.bucket==='custodyWalletPartials').length,0);
+ f.connection.getLatestBlockhashAndContext=async()=>assert.fail('A retained alias cannot request a fresh lifetime.');
+ const reused=await producer.prepare(input);assert.equal(reused.preparationId,saved.preparationId);assert.equal(reused.unsignedTransactionBase64,saved.unsignedTransactionBase64);
+ f.connection.isBlockhashValid=async()=>{throw Error('Synthetic native lifetime is unavailable.');};
+ const recovery=await producer.prepare(input);assert.equal(recovery.preparationId,saved.preparationId);assert.equal(recovery.originalOnly,true);assert.equal(recovery.unsignedTransactionBase64,undefined);
+});
+test('actual committed unsigned preparation survives lost SQL acknowledgement and a healthy owner recovers its alias',async t=>{
+ const query=pg.Client.prototype.query,writes=new WeakSet();let loseAck=false;
+ t.mock.method(pg.Client.prototype,'query',function(...args){const sql=typeof args[0]==='string'?args[0]:args[0]?.text;if(/^BEGIN/.test(sql||''))writes.delete(this);if(sql?.startsWith('INSERT INTO funded_private.sealed_entities')&&args[1]?.[0]==='custodyPreparations')writes.add(this);const result=query.apply(this,args);if(sql==='COMMIT'&&writes.has(this)&&loseAck){loseAck=false;return Promise.resolve(result).then(()=>{throw Error('Synthetic preparation COMMIT acknowledgement lost.');});}return result;});
+ const f=await custodyIsolatedNativeFixture(t),p=await f.prepare(),producer=createCustodyPreparationProducer({custodyResident:f.custodyOwner});t.after(async()=>{producer.stop();await producer.drain();});
+ f.connection.getLatestBlockhashAndContext=async()=>({context:{slot:f.clock.slot+1},value:{blockhash:p.request.adapter.input.blockhash,lastValidBlockHeight:200}});const input={kind:'reward-vault',inputs:{mint:p.request.sources[0].mint}};
+ loseAck=true;let error;try{await producer.prepare(input);}catch(value){error=value;}assert(error);assert.equal(error.code,'CUSTODY_PREPARATION_UNAVAILABLE');assert.equal(error.originalOnly,true);assert.match(error.preparationId,/^[a-f0-9]{64}$/);
+ const row=(await f.control.query("SELECT payload FROM funded_private.sealed_entities WHERE bucket='custodyPreparations'")).rows[0].payload;assert.equal(row.preparationId,error.preparationId);await assert.rejects(producer.prepare(input),/unavailable|uncertain|owned/i);
+ const owner=await initializeDevnetGenerationCustodyResident({resident:f.resident}),actual=requireDevnetGenerationCustodyResident(owner);f.trackStore(actual.store);const reopened=createCustodyPreparationProducer({custodyResident:owner});t.after(async()=>{reopened.stop();await reopened.drain();});
+ f.connection.getLatestBlockhashAndContext=async()=>assert.fail('Healthy alias recovery cannot prepare a fresh lifetime.');f.connection.getFeeForMessage=async()=>{throw Error('Synthetic native quote unavailable after restart.');};
+ const recovered=await reopened.prepare(input);assert.equal(recovered.preparationId,row.preparationId);assert.equal(recovered.originalOnly,true);assert.equal(recovered.unsignedTransactionBase64,undefined);
+ assert.equal((await f.control.query("SELECT count(*)::int AS n FROM funded_private.sealed_entities WHERE bucket='custodyPreparations'")).rows[0].n,1);
+});

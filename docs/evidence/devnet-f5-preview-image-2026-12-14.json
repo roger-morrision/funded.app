@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "checkedAtUtc": "2026-12-14T03:22:14.703351+00:00",
+  "revision": "f5dac76fc200c3eb61eeefd25fb047069378bbbf",
+  "images": {
+    "app": "sha256:03907a2ae8530c7a969b08872f9ee0f61a3310a3bad16d1b3dff85608808e94c",
+    "gateway": "sha256:14b2a11ddaecf6aefb80810c0f1f065597a86caddd1b5e71435233e788c667c1"
+  },
+  "imageNode": "v24.24.0",
+  "frontendBuildSettings": {
+    "schemaVersion": 1,
+    "cluster": "devnet",
+    "exploreCluster": "devnet",
+    "mainnetEnabled": false,
+    "mainnetReadOnly": false,
+    "readOnlyPreview": true,
+    "devWalletEnabled": false,
+    "publicIdentity": {
+      "routerProgram": "9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf",
+      "fundedMint": "C5JFX2W3YtLDmiZeUTcYjfLqXPWmW2GZZC5fbxv7ut64",
+      "fundedPool": "EKKUWqwbZKeq4hdth8kdYuHZBtvxDCu3kZahHATbba32",
+      "tradeFeeRecipient": "CmhmRtKYExJC76R5nsPV9ovPYacoEQFEL7VhaKRZmLy2",
+      "tradeFeeBps": "100",
+      "apiBase": "/"
+    },
+    "sourceDigest": "115bfd1303beda3bc9aeadd245542d18b2a4784bc94d1b2ae0c65c718864a8f7"
+  },
+  "gatewayFilesMatchApp": true,
+  "gatewayModuleSha256": {
+    "server/rpc-gateway.mjs": "1300eb66f6da652a609aa1308e28e958653f93371e60aa50bea17ee6d14cb244",
+    "server/rpc-gateway-server.mjs": "0c5fe131dcdf6b797ddfdff6cdf93fd33a106c017a94318a30a1f70e1f3e00f5",
+    "server/devnet-reset-preview.mjs": "a077c5b998e8f6944b74c0a80a678e0056db4db8da6ad5227c08c0048a2242a2",
+    "scripts/run-rpc-gateway.mjs": "eaa9a09c04fae43c35b812d94f691f1ad0d4b5f0eec1badc2dcb2a760a2288d5"
+  },
+  "canonicalFilesVerified": 3134,
+  "canonicalManifestSha256": "c80592b45f9c65df0e9f080afddd2cf44397decd7da1bcb9fe19504146e175cb",
+  "nodeBaseRepoDigest": "node@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8",
+  "actualImageTestCounts": {
+    "tests": 18,
+    "pass": 18,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "actualImageTestExitCode": 0,
+  "actualImageTestLogSha256": "df69ee85c938951b93d1ab050bd40b67cecc47bce6ffa4977b0ba76bef1d3571",
+  "network": "none",
+  "custodyMounts": 0,
+  "deployed": false,
+  "financialAdmission": false
+}

@@ -1,0 +1,48 @@
+{
+  "checkedAtUtc": "2026-12-14T02:41:32.470626+00:00",
+  "revision": "496c8f3609f7349bc1e54a8f77b948e6613e3ee2",
+  "imageId": "sha256:7ad9d687cc76ee068bbb8bee05382be859cc6b000cf694467f28e79d97437133",
+  "imageNode": "v24.24.0",
+  "frontendBuildSettings": {
+    "schemaVersion": 1,
+    "cluster": "devnet",
+    "exploreCluster": "devnet",
+    "mainnetEnabled": false,
+    "mainnetReadOnly": false,
+    "readOnlyPreview": true,
+    "devWalletEnabled": false,
+    "publicIdentity": {
+      "routerProgram": "9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf",
+      "fundedMint": "C5JFX2W3YtLDmiZeUTcYjfLqXPWmW2GZZC5fbxv7ut64",
+      "fundedPool": "EKKUWqwbZKeq4hdth8kdYuHZBtvxDCu3kZahHATbba32",
+      "tradeFeeRecipient": "CmhmRtKYExJC76R5nsPV9ovPYacoEQFEL7VhaKRZmLy2",
+      "tradeFeeBps": "100",
+      "apiBase": "/"
+    },
+    "sourceDigest": "c224b7f7a826df46dcf0906755d71602d16c1508a5dced914a92e21d6ef22e8e"
+  },
+  "network": "none",
+  "actualImageTestExitCode": 0,
+  "actualImageTestLogSha256": "62d40cd320159c1bf778b3ce86beebe6f7280fe9d54f96073ae40e2674503656",
+  "custodyMounts": 0,
+  "serviceMutation": false,
+  "financialAdmission": false,
+  "actualImageTestCounts": {
+    "tests": 10,
+    "pass": 10,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "canonicalFilesVerified": 3133,
+  "canonicalManifestSha256": "d4e790060df3bed1751b33a8b0c2642808c1eb6e53c12a64d4df734ce6deb45e",
+  "archiveLineEndingFilesCanonicalized": 3023,
+  "nodeBaseRepoDigest": "node@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8",
+  "deployed": false,
+  "gateway": {
+    "built": true,
+    "imageId": "sha256:62a4f7348514b3c2d08ed350dfc770bd9a2d7279a5817a3cdea54dde79fb5568",
+    "revision": "496c8f3609f7349bc1e54a8f77b948e6613e3ee2"
+  }
+}

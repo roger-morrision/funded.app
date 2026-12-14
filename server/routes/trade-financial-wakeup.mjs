@@ -1,4 +1,5 @@
 import { Connection, PublicKey } from '@solana/web3.js';
+import{admitGenerationHttpSources}from'../devnet-generation-http.mjs';
 import { getPumpAmmProgram } from '@pump-fun/pump-swap-sdk';
 import { walletTradeRows } from '../wallet-trades.mjs';
 import { GENESIS_HASHES } from '../service-status.mjs';
@@ -26,7 +27,7 @@ export async function verifyTradeWake({connection,mint,wallet,signature,now=Date
     feePayer:typeof feePayer==='string'?feePayer:feePayer?.pubkey?.toBase58?.()||feePayer?.toBase58?.()||null};
 }
 
-export function createTradeFinancialWakeRoutes({store,rewardStore,solanaCluster,solanaRpcUrl,
+export function createTradeFinancialWakeRoutes({store,rewardStore,generation,solanaCluster,solanaRpcUrl,
   body,clientKey,requireAuthorized,respond,env=process.env,now=Date.now,
   connectionFactory=url=>new Connection(url,{commitment:'finalized',disableRetryOnRateLimit:true,
     fetch:(target,options)=>fetch(target,{...options,signal:AbortSignal.timeout(10_000)})}),
@@ -52,6 +53,7 @@ export function createTradeFinancialWakeRoutes({store,rewardStore,solanaCluster,
     catch{return json(res,400,{error:'A valid trade mint and wallet are required.'});}
     const signature=String(input?.signature||'');
     if(!/^[1-9A-HJ-NP-Za-km-z]{64,88}$/.test(signature))return json(res,400,{error:'A trade signature is required.'});
+    if(!await admitGenerationHttpSources({generation,store,rewardStore,mints:[mint],req,url,input,context:{wallet},respond,res}))return true;
     const launch=(await store.read()).launches?.[mint];
     if(!launch?.onchainVerified||launch.cluster!=='devnet'||launch.pumpFeeRoute?.scope!=='per-mint-v3')
       return json(res,409,{error:'This mint has no verified V3 fee route.'});

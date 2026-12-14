@@ -13,7 +13,8 @@ export const unusableXWalletApproval=(value,{mint,wallet})=>Boolean(value?.origi
   &&value.blockingOriginalStatus==='wallet-approval-unusable'&&value.retryable===false
   &&value.walletSignatureRetained===true&&value.authoritySigningStarted===false);
 export const needsWalletSignature=data=>data?.status===WALLET_SIGNATURE_STATUS
-  &&(typeof data.transaction==='string'||Array.isArray(data.transactions)&&data.transactions.every(item=>typeof item==='string'));
+  &&(typeof data.transaction==='string'||Array.isArray(data.transactions)&&data.transactions.every(item=>typeof item==='string')
+    ||data.pairedClaimOriginal===true&&Array.isArray(data.transactions)&&data.transactions.length>0&&data.transactions.every(item=>typeof item?.transactionBase64==='string'));
 
 // Wraps an API request: an answer asking for the wallet's approval is signed (by `signOne`)
 // and the same request is repeated once with the signature(s).
@@ -144,7 +145,7 @@ function claimTokenSymbol(appState,data){
 }
 
 // Signs prepared claims, all in one wallet approval when the wallet can sign several at once.
-// A fresh blockhash is set first so a claim prepared a while ago is still valid when sent.
+// Ordinary claims refresh their blockhash; paired originals retain the server lifetime.
 export function walletClaimSigner(appState,session,{onApprovalRequested=()=>{}}={}){
   return async preparedList=>{
     appState.assertWalletSessionCurrent(session);
@@ -158,43 +159,101 @@ export function walletClaimSigner(appState,session,{onApprovalRequested=()=>{}}=
       throw new Error('This wallet cannot approve claims. Connect a wallet that can sign transactions.');
     const {Transaction}=await appState.getSolana();
     appState.assertWalletSessionCurrent(session);
-    const transactions=preparedList.flatMap(data=>{
-      const encodedList=typeof data.transaction==='string'?[data.transaction]:data.transactions;
+    const entries=[];
+    const pairedError=message=>Object.assign(new Error(message),{code:'PAIRED_CLAIM_ORIGINAL_PENDING',originalOnly:true});
+    const bytesEqual=(a,b)=>a.length===b.length&&a.every((v,n)=>v===b[n]);
+    preparedList.forEach(data=>{
+      const paired=data.pairedClaimOriginal===true;
+      if(paired&&(appState.EXPLORE_CLUSTER!=='devnet'||data.cluster!=='devnet'||data.wallet!==session.address||data.mode==='x-recipient-wallet-v1'
+        ||!Array.isArray(data.transactions)||data.transactions.length<1||data.transactions.length>3||typeof data.generationId!=='string'||!/^[a-zA-Z0-9_-]{1,96}$/.test(data.generationId)
+        ||typeof data.mint!=='string'||!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(data.mint)))throw pairedError('This pair-token approval is unavailable for this wallet.');
+      const descriptors=paired?data.transactions:null,encodedList=paired?descriptors.map(item=>item.transactionBase64):typeof data.transaction==='string'?[data.transaction]:data.transactions;
       const tokenSymbol=claimTokenSymbol(appState,data);
-      return encodedList.map(encoded=>{
+      const ids=new Set();
+      encodedList.forEach((encoded,n)=>{
         const transaction=Transaction.from(appState.base64ToBytes(encoded));
+        const entry={transaction,data,paired,encoded};entries.push(entry);
+        if(paired){
+          const descriptor=descriptors[n];
+          if(descriptor.pairedClaimOriginal!==true||descriptor.phase!=='funding'||!/^[a-f0-9]{64}$/.test(descriptor.intentId)||ids.has(descriptor.intentId)
+            ||typeof descriptor.blockhash!=='string'||transaction.recentBlockhash!==descriptor.blockhash||!Number.isSafeInteger(descriptor.lastValidBlockHeight)||descriptor.lastValidBlockHeight<=0
+            ||String(transaction.feePayer)!==session.address||transaction.signatures.some(item=>item.signature))throw pairedError('The saved pair-token approval changed. Check this same claim again.');
+          ids.add(descriptor.intentId);entry.descriptor=descriptor;entry.message=Uint8Array.from(transaction.serializeMessage());
+          const storage=appState.pairedClaimApprovalStorage??globalThis.localStorage;
+          if(!storage||!['getItem','setItem','removeItem'].every(method=>typeof storage[method]==='function'))throw pairedError('This wallet approval cannot be saved safely. Check this claim again later.');
+          entry.storage=storage;entry.key=`funded.paired-claim.approval.v1:${session.address}:${data.generationId}:${descriptor.intentId}`;
+          entry.identity={version:1,wallet:session.address,generationId:data.generationId,mint:data.mint,intentId:descriptor.intentId,phase:descriptor.phase,
+            blockhash:descriptor.blockhash,lastValidBlockHeight:descriptor.lastValidBlockHeight,unsignedTransactionBase64:encoded};
+          const retained=storage.getItem(entry.key);
+          if(retained!==null){
+            const saved=JSON.parse(retained),{transactionBase64,...identity}=saved;
+            if(JSON.stringify(identity)!==JSON.stringify(entry.identity)||typeof transactionBase64!=='string')throw pairedError('This saved pair-token approval needs review. No new approval was requested.');
+            const original=Transaction.from(appState.base64ToBytes(transactionBase64));
+            if(!bytesEqual(Uint8Array.from(original.serializeMessage()),entry.message)||!original.signatures.find(item=>String(item.publicKey)===session.address)?.signature||!original.verifySignatures(false))throw pairedError('This saved pair-token approval needs review. No new approval was requested.');
+            entry.retained=transactionBase64;
+          }else{
+            const probe=`funded.paired-claim.approval.v1:storage-check:${session.address}`;
+            storage.setItem(probe,'available');if(storage.getItem(probe)!=='available')throw pairedError('This wallet approval cannot be saved safely.');storage.removeItem(probe);
+          }
+        }
         if(data.mode==='x-recipient-wallet-v1'&&String(transaction.feePayer)!==session.address)throw Object.assign(new Error('The exact X transaction has another network-fee payer.'),{code:'X_WALLET_CLAIM_PENDING'});
         transaction.fundedClaimSummary={kind:'claim',...(data.mint?{mint:data.mint}:{}),...(tokenSymbol?{tokenSymbol}:{}),
           ...(encodedList.length===1&&data.amountLamports!==undefined?{amountLamports:String(data.amountLamports)}:{}),
           ...(data.recipient?{recipient:data.recipient}:{}),...(data.mode==='x-recipient-wallet-v1'?{mode:data.mode,phase:data.phase,walletApprovalId:data.walletApprovalId,
             quotedNetworkFeeLamports:data.quotedNetworkFeeLamports,maximumNetworkFeeLamports:data.maximumNetworkFeeLamports,authorityAccountRentLamports:data.authorityAccountRentLamports,accountRentPayer:data.accountRentPayer}:{} )};
-        return transaction;
       });
     });
     try{
-      const {blockhash}=await (await appState.getTradePreviewConnection()).getLatestBlockhash('confirmed');
-      if(blockhash)for(const transaction of transactions)transaction.recentBlockhash=blockhash;
+      if(entries.some(entry=>!entry.paired)){
+        const {blockhash}=await (await appState.getTradePreviewConnection()).getLatestBlockhash('confirmed');
+        if(blockhash)for(const entry of entries)if(!entry.paired)entry.transaction.recentBlockhash=blockhash;
+      }
     }catch{/* The prepared blockhash is still used. */}
-    const approve=async prompt=>{
+    if(entries.some(entry=>entry.paired)){
+      const connection=await appState.getTradePreviewConnection();
+      for(const entry of entries.filter(item=>item.paired)){
+        const [height,valid]=await Promise.all([connection.getBlockHeight('confirmed'),connection.isBlockhashValid(entry.descriptor.blockhash,{commitment:'confirmed'})]);
+        if(!Number.isSafeInteger(height)||height<0||height>entry.descriptor.lastValidBlockHeight||valid?.value!==true)throw pairedError('This pair-token approval expired. Check the existing claim before continuing.');
+      }
+    }
+    const retain=(entry,transaction)=>{
+      if(!entry.paired)return;
+      const encoded=appState.bytesToBase64(transaction.serialize({requireAllSignatures:false,verifySignatures:false})),original=Transaction.from(appState.base64ToBytes(encoded));
+      if(!bytesEqual(Uint8Array.from(original.serializeMessage()),entry.message)||!original.signatures.find(item=>String(item.publicKey)===session.address)?.signature
+        ||original.signatures.some(item=>item.signature&&String(item.publicKey)!==session.address)||!original.verifySignatures(false))throw pairedError('The wallet changed this pair-token approval. The claim was not submitted.');
+      const value=JSON.stringify({...entry.identity,transactionBase64:encoded}),prior=entry.storage.getItem(entry.key);
+      if(prior!==null&&prior!==value)throw pairedError('A different approval is already saved for this claim. Check the existing original.');
+      if(prior===null)entry.storage.setItem(entry.key,value);
+      if(entry.storage.getItem(entry.key)!==value)throw pairedError('The wallet approval could not be saved. The claim was not submitted.');entry.retained=encoded;
+    };
+    const approve=async(prompt,retainResult=()=>{})=>{
       appState.assertWalletSessionCurrent(session);
       await onApprovalRequested();
       appState.assertWalletSessionCurrent(session);
       const result=await prompt();
+      // Keep returned paired bytes before observing a wallet switch or relay.
+      retainResult(result);
       appState.assertWalletSessionCurrent(session);
       return result;
     };
-    let signed;
-    if(transactions.length>1&&typeof provider.signAllTransactions==='function'){
-      signed=await approve(()=>provider.signAllTransactions(transactions));
+    const pending=entries.filter(entry=>!entry.retained);let signed;
+    if(pending.length>1&&typeof provider.signAllTransactions==='function'){
+      signed=await approve(()=>provider.signAllTransactions(pending.map(entry=>entry.transaction)),result=>{
+        if(!Array.isArray(result)||result.length!==pending.length)throw new Error('The wallet returned an incomplete approval.');result.forEach((transaction,n)=>retain(pending[n],transaction));
+      });
     }else{
       signed=[];
-      for(const transaction of transactions)signed.push(await approve(()=>provider.signTransaction(transaction)));
+      for(const entry of pending)signed.push(await approve(()=>provider.signTransaction(entry.transaction),result=>retain(entry,result)));
     }
     appState.assertWalletSessionCurrent(session);
-    if(!Array.isArray(signed)||signed.length!==transactions.length)throw new Error('The wallet returned an incomplete approval.');
-    const encoded=signed.map(transaction=>appState.bytesToBase64(transaction.serialize({requireAllSignatures:false,verifySignatures:false})));
+    if(!Array.isArray(signed)||signed.length!==pending.length)throw new Error('The wallet returned an incomplete approval.');
+    let signedIndex=0;const encoded=entries.map(entry=>{
+      const returned=pending.includes(entry)?signed[signedIndex++]:null;
+      return entry.retained||appState.bytesToBase64(returned.serialize({requireAllSignatures:false,verifySignatures:false}));
+    });
     let index=0;
-    return preparedList.map(data=>typeof data.transaction==='string'?{walletSignedTransaction:encoded[index++]}
+    return preparedList.map(data=>data.pairedClaimOriginal===true?{generationId:data.generationId,...(data.intentId?{intentId:data.intentId}:{}),pairedClaimIntentIds:data.claimIntentIds||data.transactions.map(item=>item.intentId),approvedTransactions:data.transactions.map(item=>({intentId:item.intentId,phase:item.phase,transactionBase64:encoded[index++]}))}
+      :typeof data.transaction==='string'?{walletSignedTransaction:encoded[index++]}
       :{walletSignedTransactions:data.transactions.map(()=>encoded[index++])});
   };
 }

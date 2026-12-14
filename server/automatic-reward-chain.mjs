@@ -1,4 +1,5 @@
 import{finalizedSend}from'./reward-finalized-send.mjs';
+import {createGenerationRewardBoundary} from './devnet-generation-reward-boundary.mjs';
 export{finalizedSend}from'./reward-finalized-send.mjs';
 import{assertQaRewardFileNativeSupported}from'./devnet-qa-reward-file-native-policy-v4.mjs';
 import{getQaSourceActorFacade,requireQaSourceActorFacade}from'./devnet-qa-source-actors-v4.mjs';
@@ -115,14 +116,15 @@ export async function recoverPaymentSignature(connection, payment) {
   } catch { return null; }
 }
 
-export function createAutomaticRewardChain({ connection, programId, authority, expectedProgramDataSha256, expectedVersion = REWARD_PROGRAM_VERSION, cluster = 'devnet', recordIntent = null, xWalletClaim = null }) {
+export function createAutomaticRewardChain({ connection, programId, authority, expectedProgramDataSha256, expectedVersion = REWARD_PROGRAM_VERSION, cluster = 'devnet', recordIntent = null, xWalletClaim = null,generation,applicationStore,rewardStore }) {
+  const generationBoundary=createGenerationRewardBoundary({generation,applicationStore,rewardStore});
   requireSolanaCluster(cluster);
   const program = new PublicKey(programId);
   const [legacyRouter] = PublicKey.findProgramAddressSync([ROUTER_SEED], program);
   if (!authority?.publicKey) throw new Error('A reward authority signer is required.');
   const {xContext,xTransport,send,executeWalletX,expireCycle}=createXWalletChainActions({
     xWalletClaim,program,authority,expectedProgramDataSha256,cluster,connection,
-    requireReady,ensureCycle,prepareLeaf,finalizedSend,executeRewardExpiry,
+    requireReady,ensureCycle,prepareLeaf,finalizedSend,executeRewardExpiry,generation,applicationStore,rewardStore,
   });
   function requireTypedQaPreparation(plan){
     if(!xTransport||plan.mint!==QA_SOURCE_MINT)return;
@@ -158,7 +160,8 @@ export function createAutomaticRewardChain({ connection, programId, authority, e
     const ready = await readiness();
     if (!ready.constrainedPayouts) throw new Error(`Reward chain unavailable: ${ready.reasons.join(', ')}`);
   }
-  async function ensureVault(mint) {
+  async function ensureVault(mint,{generationPermit,registrationSetupPermit}={}) {
+    const sourceScope=await generationBoundary.acquire({mint,programId:String(program),authority:String(authority.publicKey)},'reward-setup',{generationPermit,registrationSetupPermit,allowRegistrationSetup:true});
     await requireReady();
     const { vault } = rewardAddresses({ programId: program, authority: authority.publicKey, mint });
     const [, bump] = PublicKey.findProgramAddressSync([VAULT_SEED, authority.publicKey.toBuffer(), new PublicKey(mint).toBuffer()], program);
@@ -180,12 +183,13 @@ export function createAutomaticRewardChain({ connection, programId, authority, e
       keys: [{ pubkey: authority.publicKey, isSigner: true, isWritable: true }, { pubkey: new PublicKey(mint), isSigner: false, isWritable: false }, { pubkey: vault, isSigner: false, isWritable: true }, { pubkey: legacyRouter, isSigner: false, isWritable: false }, { pubkey: SystemProgram.programId, isSigner: false, isWritable: false }],
       data: discriminator('global', 'initialize_reward_vault'),
     });
-    await send(new Transaction().add(instruction));
+    await send(new Transaction().add(instruction),{generationPermit:sourceScope});
     if (!validVault(await connection.getAccountInfo(vault, 'finalized'))) throw new Error('Reward vault initialization lacks a verified finalized account.');
     return vault;
   }
 
-  async function ensureReserve(vault, asset) {
+  async function ensureReserve(vault, asset,{sourceMint,generationPermit}={}) {
+    const sourceScope=await generationBoundary.acquire({mint:sourceMint,vault:String(vault),asset:String(asset)},'reward-setup',{generationPermit});
     await requireReady();
     const assetKey = new PublicKey(asset === 'SOL' ? SOL_ASSET_MINT : asset);
     const reserve = rewardReserveAddress({ programId:program, vault, asset:assetKey });
@@ -203,7 +207,7 @@ export function createAutomaticRewardChain({ connection, programId, authority, e
       {pubkey:reserve,isSigner:false,isWritable:true}, {pubkey:legacyRouter,isSigner:false,isWritable:false},
       {pubkey:SystemProgram.programId,isSigner:false,isWritable:false}],
       data:Buffer.concat([discriminator('global','initialize_reward_reserve'),assetKey.toBuffer()])});
-    await send(new Transaction().add(instruction));
+    await send(new Transaction().add(instruction),{generationPermit:sourceScope});
     if (!valid(await connection.getAccountInfo(reserve,'finalized'))) throw new Error('Reward reserve initialization lacks a verified finalized account.');
     return reserve;
   }
@@ -211,7 +215,8 @@ export function createAutomaticRewardChain({ connection, programId, authority, e
   const committedContext=(plan,leaf)=>readCommittedRewardContext({connection,programId:program,currentAuthority:authority.publicKey,
     plan,cluster,recipient:leaf?.recipient,expectedProgramDataSha256});
 
-  async function ensureCycle(plan, {bitmap=false} = {}) {
+  async function ensureCycle(plan, {bitmap=false,generationPermit} = {}) {
+    const sourceScope=await generationBoundary.acquire(plan,'reward-cycle',{generationPermit});
     if(bitmap && cluster!=='devnet')throw new Error('Bitmap cycles are Devnet only.');
     await requireReady(plan);
     if (new PublicKey(plan.mint).equals(program)) throw new Error('Community program reserve payouts require a separate published program flow.');
@@ -229,8 +234,8 @@ export function createAutomaticRewardChain({ connection, programId, authority, e
     if(!xTransport)assertQaRewardFileNativeSupported(plan.mint);
     else requireTypedQaPreparation(plan);
     if(plan.kind==='x'&&(!xContext||xWalletContext(plan,xContext).hash!==xContext.hash))throw Object.assign(Error('New X reward cycles require explicit receiving-wallet fee approval.'),{code:'X_WALLET_APPROVAL_REQUIRED'});
-    const vault = await ensureVault(plan.mint);
-    const reserve = await ensureReserve(vault, plan.manifest.asset);
+    const vault = await ensureVault(plan.mint,{generationPermit:sourceScope});
+    const reserve = await ensureReserve(vault, plan.manifest.asset,{sourceMint:plan.mint,generationPermit:sourceScope});
     const { cycle } = rewardAddresses({ programId: program, authority: authority.publicKey, mint: plan.mint, cycleId: plan.manifest.cycleId });
     const cycleAccount = await connection.getAccountInfo(cycle, 'finalized');
     if(cycleAccount&&!cycleAccount.owner?.equals(program))throw new Error('Existing reward cycle is not owned by the configured program.');
@@ -269,7 +274,7 @@ export function createAutomaticRewardChain({ connection, programId, authority, e
     const instruction = new TransactionInstruction({ programId: program, keys, data });
     // Mainnet: the guardian watcher cancels any cycle without a recorded intent.
     if (rewardReviewDelaySeconds(cluster)) { if (!recordIntent) throw new Error('Mainnet reward cycles need a guardian intent record.'); await recordIntent(cycleIntent({ cycle: cycle.toBase58(), expected })); }
-    const signature = await send(new Transaction().add(instruction));
+    const signature = await send(new Transaction().add(instruction),{generationPermit:sourceScope});
     const committedAccount=await connection.getAccountInfo(cycle,'finalized'),committed=parseCycle(committedAccount);
     if (!committedAccount?.owner?.equals(program)||!committed || committed.root !== expected.root || committed.totalAmount !== expected.totalAmount) throw new Error('Reward cycle transaction finalized without the expected state delta.');
     const reserveAfter = parseReserve(await connection.getAccountInfo(reserve, 'finalized'));
@@ -369,19 +374,20 @@ export function createAutomaticRewardChain({ connection, programId, authority, e
     return { leaf, transaction, recipient, payment:plan.receiptMode==='bitmap'?cycle:payment,bitmap:plan.receiptMode==='bitmap', cycle, reserve, vault, before, vaultTokenAddress, vaultTokenBefore, recipientTokenAddress,context };
   }
 
-  async function submitLeaf(plan,leaf,{store,recoveryOnly=false}={}){
+  async function submitLeaf(plan,leaf,{store,recoveryOnly=false,generationPermit}={}){
+    const sourceScope=await generationBoundary.acquire(plan,'payout',{generationPermit});
     // Existing authority-paid X originals retain the legacy validator. This
     // entrypoint can reconcile them, but can never create a new X signature.
     if(plan.kind==='x')recoveryOnly=true;
-    if(plan.receiptMode==='bitmap')return submitBitmapLeaf(submitLeaves,plan,leaf,{store,recoveryOnly});
+    if(plan.receiptMode==='bitmap')return submitBitmapLeaf(submitLeaves,plan,leaf,{store,recoveryOnly,generationPermit:sourceScope});
     if(store)return executeRewardPayout({store,plan,leaf,connection,programId:program,currentAuthority:authority.publicKey,
-      cluster,expectedProgramDataSha256,prepareLeaf,send,recoveryOnly,
-      submitBitmap:()=>submitBitmapLeaf(submitLeaves,{...plan,receiptMode:'bitmap'},leaf,{store,recoveryOnly})});
+      cluster,expectedProgramDataSha256,prepareLeaf,send,recoveryOnly,generation,applicationStore,generationRewardStore:rewardStore,generationPermit:sourceScope,
+      submitBitmap:()=>submitBitmapLeaf(submitLeaves,{...plan,receiptMode:'bitmap'},leaf,{store,recoveryOnly,generationPermit:sourceScope})});
     if(recoveryOnly||cluster==='mainnet-beta')throw new Error('Durable payout store required; no fresh signing authorized.');
-    return submitUnjournaledLeaf(plan,leaf);
+    return submitUnjournaledLeaf(plan,leaf,sourceScope);
   }
 
-  async function submitUnjournaledLeaf(plan, leaf) {
+  async function submitUnjournaledLeaf(plan, leaf,sourceScope) {
     const prepared = await prepareLeaf(plan, leaf);
     if (prepared.paid) return prepared.paid;
     if(prepared.bitmap){const [outcome]=await submitLeaves(plan,[leaf]);if(outcome.error)throw outcome.error;return outcome.result;}
@@ -390,7 +396,7 @@ export function createAutomaticRewardChain({ connection, programId, authority, e
     const reserveBefore = parseReserve(await connection.getAccountInfo(reserve, 'finalized'));
     if (!cycleBefore || !reserveBefore) throw new Error('Reward cycle or reserve account is not verified before payout.');
     const vaultBefore = plan.manifest.asset === 'SOL' ? await connection.getBalance(vault, 'finalized') : null;
-    const signature = await send(transaction);
+    const signature = await send(transaction,{generationPermit:sourceScope});
     const record = parsePayment(await connection.getAccountInfo(payment, 'finalized'));
     if (!record || record.amount !== leaf.amount || record.recipient !== leaf.recipient || record.leafIndex !== leaf.index) throw new Error('Payout finalized without the expected payment record.');
     if (record.receivedAmount === null || BigInt(record.receivedAmount) <= 0n || BigInt(record.receivedAmount) > BigInt(leaf.amount)) throw new Error('Payout record lacks a valid net received amount.');
@@ -426,21 +432,23 @@ export function createAutomaticRewardChain({ connection, programId, authority, e
     return { signature, finalized: true, balanceDeltaVerified: true, amountReceived: record.receivedAmount, payment: payment.toBase58(), vaultBalanceDeltaVerified: true };
   }
 
-  async function fundSolVault({ mint, amount }) {
+  async function fundSolVault({ mint, amount,generationPermit }) {
+    const sourceScope=await generationBoundary.acquire({mint,amount,asset:'SOL'},'fund',{generationPermit});
     assertQaRewardFileNativeSupported(mint);
-    const vault = await ensureVault(mint), lamports = BigInt(amount);
+    const vault = await ensureVault(mint,{generationPermit:sourceScope}), lamports = BigInt(amount);
     if (lamports <= 0n || lamports > BigInt(Number.MAX_SAFE_INTEGER)) throw new Error('Invalid SOL vault funding amount.');
     const before = await connection.getBalance(vault, 'finalized');
     if (!verifiedNativeVaultBalance(before)) throw new Error('SOL vault funding requires a safe finalized starting balance.');
-    const signature = await send(new Transaction().add(SystemProgram.transfer({ fromPubkey: authority.publicKey, toPubkey: vault, lamports: Number(lamports) })));
+    const signature = await send(new Transaction().add(SystemProgram.transfer({ fromPubkey: authority.publicKey, toPubkey: vault, lamports: Number(lamports) })),{generationPermit:sourceScope});
     const after = await connection.getBalance(vault, 'finalized');
     if (!verifiedNativeVaultFundingDelta({before,after,amount:lamports})) throw new Error('SOL vault funding finalized without the exact expected balance delta.');
     return { signature, vault: vault.toBase58(), amount: String(lamports), balanceDeltaVerified: true };
   }
 
-  async function fundTokenVault({ mint, asset, amount, decimals }) {
+  async function fundTokenVault({ mint, asset, amount, decimals,generationPermit }) {
+    const sourceScope=await generationBoundary.acquire({mint,asset,amount,decimals},'fund',{generationPermit});
     assertQaRewardFileNativeSupported(mint);
-    const vault = await ensureVault(mint), assetKey = new PublicKey(asset), assetInfo = await connection.getAccountInfo(assetKey, 'finalized');
+    const vault = await ensureVault(mint,{generationPermit:sourceScope}), assetKey = new PublicKey(asset), assetInfo = await connection.getAccountInfo(assetKey, 'finalized');
     if (!assetInfo || (!assetInfo.owner.equals(TOKEN_PROGRAM_ID) && !assetInfo.owner.equals(TOKEN_2022_PROGRAM_ID))) throw new Error('Funding asset is not a supported SPL mint.');
     const gross = BigInt(amount);
     if (gross <= 0n || gross > 0xffffffffffffffffn) throw new Error('Invalid token vault funding amount.');
@@ -449,7 +457,7 @@ export function createAutomaticRewardChain({ connection, programId, authority, e
     const transaction = new Transaction().add(createAssociatedTokenAccountIdempotentInstruction(authority.publicKey, destination, vault, assetKey, tokenProgram), createTransferCheckedInstruction(source, assetKey, destination, authority.publicKey, gross, decimals, [], tokenProgram));
     const sourceBefore = BigInt((await connection.getTokenAccountBalance(source, 'finalized')).value.amount);
     const vaultBefore = await connection.getTokenAccountBalance(destination, 'finalized').then(row => BigInt(row.value.amount)).catch(() => 0n);
-    const signature = await send(transaction);
+    const signature = await send(transaction,{generationPermit:sourceScope});
     const [sourceAfter, vaultAfter] = await Promise.all([source, destination].map(address =>
       trackProcessOperation('reward-funding-token-balance',() =>
         connection.getTokenAccountBalance(address, 'finalized').then(row => BigInt(row.value.amount)))));
@@ -461,11 +469,11 @@ export function createAutomaticRewardChain({ connection, programId, authority, e
   const rawSubmitLeaves = createRewardBatchSubmitter({ cluster, connection, authority, requireReady,
     prepareLeaf:(plan, leaf) => prepareLeaf(plan, leaf, true), inspectLeaf:inspectReadyLeaf, submitLeaf, send });
   const submitLeaves=createBitmapBatchSubmitter({committedContext,rawSubmitLeaves,connection,programId:program,currentAuthority:authority.publicKey,
-    cluster,expectedProgramDataSha256});
+    cluster,expectedProgramDataSha256,generation,applicationStore,generationRewardStore:rewardStore});
   const rawCleanupReceipts=rewardReceiptCleanup({cluster,connection,program,authority,legacyRouter,parseCycle:parseCycleFields,requireReady,send,
     verifyArchive:(plan,leaf,signature)=>findRewardPayout(connection,{program,...rewardAddresses({programId:program,authority:authority.publicKey,mint:plan.mint,cycleId:plan.manifest.cycleId,recipient:leaf.recipient}),manifest:plan.manifest,leaf,bitmap:false},signature),
     addresses:(plan,leaf)=>rewardAddresses({programId:program,authority:authority.publicKey,mint:plan.mint,cycleId:plan.manifest.cycleId,recipient:leaf?.recipient})});
-  const cleanupReceipts=createXWalletCleanupGuard(rawCleanupReceipts);  return { cleanupReceipts,cluster, readiness, ensureVault, ensureCycle, inspectLeaf, submitLeaf, submitLeaves, expireCycle, fundSolVault, fundTokenVault, executeWalletX,
+  const cleanupReceipts=createXWalletCleanupGuard(rawCleanupReceipts,{generation,applicationStore,rewardStore});  return { cleanupReceipts,cluster, readiness, ensureVault, ensureCycle, inspectLeaf, submitLeaf, submitLeaves, expireCycle, fundSolVault, fundTokenVault, executeWalletX,
     paymentSignature: payment => recoverPaymentSignature(connection, payment),
     cycleExpiryGraceSeconds: rewardCycleExpiryGraceSeconds(cluster) };
 }

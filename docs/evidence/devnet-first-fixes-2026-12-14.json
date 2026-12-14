@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "recordedAtUtc": "2026-12-14T02:06:00.894493+00:00",
+  "scope": "Devnet-first source safety corrections, original preservation and truthful partial results; not live financial acceptance or deployment readiness.",
+  "baseCommit": "559b6e268b92e5389b81ebafdb602231fc84547e",
+  "moduleSha256": {
+    "developer-token-release.js": "ef28a7441ddb3f4a0aef68e74c48cfb35465e8c742ea24ab89d5bedc03d167f7",
+    "server/developer-release-journal.mjs": "615e2e6d865735fc146f835e0248e2056610e000b5523f3e7d40d2e665bf34e1",
+    "server/paired-token-wallet-claims.mjs": "e8446b64260e4c85fa7fa138d5927e1d7ee64452db54d14a46e44e7ad54a7871",
+    "server/paired-token-x-claim.mjs": "16c493a131979e6d43099a513e51b3b2baa14cad3deb55bbfedcf5f43b5924f5",
+    "server/routes/paired-token-claims.mjs": "c39e8e25776569adca982945956a8aaae6316ff69e6471aae71e7659d5a5689d",
+    "src/features/shared/paired-claims.js": "24c4d957ad9f547c3a752c00ef6f9ff780bd46a6afe3535d0ca78c25178a7da3",
+    "config/security-tests.json": "ac5717e2ceda300f4337599285196a0211bf1f52edd4f51e27ba541aa5ab95eb",
+    "tests/developer-release-originals.test.mjs": "ab81ca6679b97eacc603beb11704590dbff4d95664154b0670acb39e9229f3c3",
+    "tests/paired-claim-original-boundary.test.mjs": "65441d1a0ea82e1829e634be06797817052cd61f7c4a04de73c0792a07528c6b",
+    "tests/paired-claim-availability.test.mjs": "93a747bac42e62241a885b0e1f573063d47dd73855b6b39310105dbab6465979",
+    "tests/security/developer-auto-release.test.mjs": "8f80b7a2f24fd6d1553c2169646408f31cb017327a3de5acd847e31f003b7a67",
+    "tests/paired-token-claims.test.mjs": "9dad1d222a6fd2ae215f6dc75ae3823b3bdbe726bae17137c638e8c4ad463f36",
+    "tests/wallet-claim-compute-budget.test.mjs": "65996c094e4c92453cc5435a593e6a051a5bee5ce49c2200d9ac786301b32dca",
+    "tests/api-financial-worker-lifecycle.test.mjs": "4cb9824ceea149ff7fb98bcd6b3a1b61bbd8cf93e3d97c572a07f5e46b4f9fbb"
+  },
+  "security": {
+    "scope": "local-only security regressions; not chain or deployment acceptance",
+    "node": "v24.22.3",
+    "counts": {
+      "tests": 1933,
+      "passed": 1933,
+      "failed": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "required": 1850,
+    "requiredPassed": 1850,
+    "errors": [],
+    "success": true,
+    "previousRequiredCasesRetained": 1805,
+    "previousRequiredCasesRemoved": 0,
+    "newRequiredCases": 45
+  },
+  "securityInventoryFiles": 289,
+  "securityReportSha256": "10b388663c2fb04020e278bad7ee07ec1c14028d521c3d11d3b320ac447c812f",
+  "focusedBackendAndBrowser": {
+    "pass": 77,
+    "fail": 0,
+    "skip": 0
+  },
+  "pairedClient": {
+    "pass": 33,
+    "fail": 0,
+    "skip": 0,
+    "files": 5
+  },
+  "nativeLinux": {
+    "pass": 93,
+    "fail": 0,
+    "skip": 0,
+    "network": "none",
+    "sourceArchiveSha256": "4865400fa1596bea506c7a77b2a4bf796404b0d3d4570d12001add292e6b2b8d",
+    "currentBackendModuleHashesMatchArchive": [
+      "developer-token-release.js",
+      "server/developer-release-journal.mjs",
+      "server/paired-token-wallet-claims.mjs",
+      "server/paired-token-x-claim.mjs",
+      "server/routes/paired-token-claims.mjs",
+      "tests/developer-release-originals.test.mjs",
+      "tests/paired-claim-original-boundary.test.mjs",
+      "tests/security/developer-auto-release.test.mjs",
+      "tests/paired-token-claims.test.mjs",
+      "tests/wallet-claim-compute-budget.test.mjs",
+      "tests/api-financial-worker-lifecycle.test.mjs"
+    ],
+    "runtimeImage": "funded-node24-dev@sha256:21ccf451ac269f14859897ec49ebadca097683852dbf6944ba4f9d34f9730457",
+    "dependencyVolume": "funded-reward-scale-deps-20261209",
+    "qualifications": [
+      "Cached Linux dependencies differ from Windows ws version (8.22.1 vs 8.23.1); web3 and pg match.",
+      "Native run covers the specified backend/browser-original and process fixtures; later paired-client presentation checks have separate portable evidence.",
+      "Fixtures do not certify historic actor coverage, custody or native financial outcomes."
+    ]
+  },
+  "checks": {
+    "syntaxJavaScriptFiles": 2026,
+    "sourceSizeMaintainedFiles": 2331,
+    "cssBudgets": "passed",
+    "devnetProductionBuild": "passed",
+    "mainnetBrowserProductionBuild": "passed"
+  },
+  "independentReview": {
+    "critical": 0,
+    "important": 0,
+    "scope": "Bounded developer original/budget/context corrections, paired no-sign/no-send safety gate and paired client partial-result handling."
+  },
+  "status": {
+    "deployed": false,
+    "devnetOperationallyAccepted": false,
+    "mainnetReady": false,
+    "pairedPayoutComplete": false,
+    "historicalProcessRetirementCertified": false
+  },
+  "openGates": [
+    "Paused legacy accepted-work/original coverage and reviewed recovery/retirement boundary",
+    "Full paired durable journal/native proof and dedicated paired-X orchestration implementation",
+    "Actual owner, native receipt, ordinary-day, genuine cohort/history, accepted-send and host recovery/endurance acceptance",
+    "Only after Devnet acceptance: Mainnet application/custody/economics/funding admission and live cases"
+  ],
+  "sourceHashScope": "Exact local working-file bytes at evidence collection; not canonical Git blob hashes or an immutable deployed release identity.",
+  "sourceWasDirtyAtCollection": true
+}

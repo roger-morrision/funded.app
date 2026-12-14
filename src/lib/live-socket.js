@@ -1,5 +1,6 @@
 import { GLOBAL_TOPICS, tokenTopicPaths } from './live-topics.js';
 import { LIVE_API_ORIGIN, rememberLive, confirmLive } from './live-cache.js';
+import { READ_ONLY_PREVIEW } from '../../deployment-mode.js';
 
 // Push channel: one WebSocket per tab to /api/live. It subscribes to the shared
 // public reads and, on a token page, to that token's reads. Each pushed
@@ -10,7 +11,7 @@ const GLOBAL_PATHS = GLOBAL_TOPICS.map(topic => topic.path);
 const routeMint = () => globalThis.location?.pathname.match(/^\/token\/([1-9A-HJ-NP-Za-km-z]{32,44})$/)?.[1] || null;
 
 export function startLiveSocket({ WebSocketImpl = globalThis.WebSocket } = {}) {
-  if (typeof WebSocketImpl !== 'function' || globalThis.__richpadLiveSocket) return null;
+  if (READ_ONLY_PREVIEW || typeof WebSocketImpl !== 'function' || globalThis.__richpadLiveSocket) return null;
   let socket = null, retry = 0, retryTimer = null, hiddenTimer = null, routePaths = [];
   const url = `${LIVE_API_ORIGIN.replace(/^http/, 'ws')}/api/live`;
   const send = message => { if (socket?.readyState === 1) socket.send(JSON.stringify(message)); };

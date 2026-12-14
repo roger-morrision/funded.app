@@ -1,0 +1,1457 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-12-14T02:07:14.066Z",
+  "scope": "Offline preserved-snapshot actor/original retention census; no RPC reconciliation, source writes, process retirement, accepted-job completeness or native finality certification.",
+  "source": {
+    "databaseBackupSha256": "138dda3728d71c67e3790be5aedca5287e9b9af8f3f9cfc6cd4f9d7fa02669c9",
+    "rewardFileSha256": "2fe31f01731dfa22c68967c2f105eb1e3a368b6dd4289ed668063952e7c2cd6c",
+    "restoredTableCount": 28,
+    "restoredTotalRows": 19729,
+    "restoredTableDigestsMatchVerifiedRestore": true,
+    "network": "none",
+    "stateEntityRows": 1884,
+    "privateAclReadback": {
+      "directoryProtected": true,
+      "broadPrincipalAllowRules": 0
+    }
+  },
+  "families": {
+    "PG.claims": {
+      "rows": 0,
+      "statuses": {},
+      "retention": {
+        "full-signed-wire": 0,
+        "shared-wire-reference": 0,
+        "partial-or-unsigned-wire": 0,
+        "signature-only": 0,
+        "preparing-without-original": 0,
+        "no-original-recorded": 0,
+        "malformed-wire-or-identity": 0,
+        "malformed-record": 0
+      },
+      "preparingRows": 0,
+      "wireFieldCount": 0
+    },
+    "PG.referralClaims": {
+      "rows": 0,
+      "statuses": {},
+      "retention": {
+        "full-signed-wire": 0,
+        "shared-wire-reference": 0,
+        "partial-or-unsigned-wire": 0,
+        "signature-only": 0,
+        "preparing-without-original": 0,
+        "no-original-recorded": 0,
+        "malformed-wire-or-identity": 0,
+        "malformed-record": 0
+      },
+      "preparingRows": 0,
+      "wireFieldCount": 0
+    },
+    "PG.payouts": {
+      "rows": 0,
+      "statuses": {},
+      "retention": {
+        "full-signed-wire": 0,
+        "shared-wire-reference": 0,
+        "partial-or-unsigned-wire": 0,
+        "signature-only": 0,
+        "preparing-without-original": 0,
+        "no-original-recorded": 0,
+        "malformed-wire-or-identity": 0,
+        "malformed-record": 0
+      },
+      "preparingRows": 0,
+      "wireFieldCount": 0
+    },
+    "PG.obligations": {
+      "rows": 0,
+      "statuses": {},
+      "retention": {
+        "full-signed-wire": 0,
+        "shared-wire-reference": 0,
+        "partial-or-unsigned-wire": 0,
+        "signature-only": 0,
+        "preparing-without-original": 0,
+        "no-original-recorded": 0,
+        "malformed-wire-or-identity": 0,
+        "malformed-record": 0
+      },
+      "preparingRows": 0,
+      "wireFieldCount": 0
+    },
+    "PG.buybackOrders": {
+      "rows": 0,
+      "statuses": {},
+      "retention": {
+        "full-signed-wire": 0,
+        "shared-wire-reference": 0,
+        "partial-or-unsigned-wire": 0,
+        "signature-only": 0,
+        "preparing-without-original": 0,
+        "no-original-recorded": 0,
+        "malformed-wire-or-identity": 0,
+        "malformed-record": 0
+      },
+      "preparingRows": 0,
+      "wireFieldCount": 0
+    },
+    "PG.burnReceipts": {
+      "rows": 0,
+      "statuses": {},
+      "retention": {
+        "full-signed-wire": 0,
+        "shared-wire-reference": 0,
+        "partial-or-unsigned-wire": 0,
+        "signature-only": 0,
+        "preparing-without-original": 0,
+        "no-original-recorded": 0,
+        "malformed-wire-or-identity": 0,
+        "malformed-record": 0
+      },
+      "preparingRows": 0,
+      "wireFieldCount": 0
+    },
+    "PG.manualReferralPayoutClaims": {
+      "rows": 0,
+      "statuses": {},
+      "retention": {
+        "full-signed-wire": 0,
+        "shared-wire-reference": 0,
+        "partial-or-unsigned-wire": 0,
+        "signature-only": 0,
+        "preparing-without-original": 0,
+        "no-original-recorded": 0,
+        "malformed-wire-or-identity": 0,
+        "malformed-record": 0
+      },
+      "preparingRows": 0,
+      "wireFieldCount": 0
+    },
+    "PG.v3TokenBonusConversions": {
+      "rows": 0,
+      "statuses": {},
+      "retention": {
+        "full-signed-wire": 0,
+        "shared-wire-reference": 0,
+        "partial-or-unsigned-wire": 0,
+        "signature-only": 0,
+        "preparing-without-original": 0,
+        "no-original-recorded": 0,
+        "malformed-wire-or-identity": 0,
+        "malformed-record": 0
+      },
+      "preparingRows": 0,
+      "wireFieldCount": 0
+    },
+    "PG.v3PairedXClaims": {
+      "rows": 0,
+      "statuses": {},
+      "retention": {
+        "full-signed-wire": 0,
+        "shared-wire-reference": 0,
+        "partial-or-unsigned-wire": 0,
+        "signature-only": 0,
+        "preparing-without-original": 0,
+        "no-original-recorded": 0,
+        "malformed-wire-or-identity": 0,
+        "malformed-record": 0
+      },
+      "preparingRows": 0,
+      "wireFieldCount": 0
+    },
+    "PG.pairLaunches": {
+      "rows": 0,
+      "statuses": {},
+      "retention": {
+        "full-signed-wire": 0,
+        "shared-wire-reference": 0,
+        "partial-or-unsigned-wire": 0,
+        "signature-only": 0,
+        "preparing-without-original": 0,
+        "no-original-recorded": 0,
+        "malformed-wire-or-identity": 0,
+        "malformed-record": 0
+      },
+      "preparingRows": 0,
+      "wireFieldCount": 0
+    },
+    "FILE.batches": {
+      "rows": 0,
+      "statuses": {},
+      "retention": {
+        "full-signed-wire": 0,
+        "shared-wire-reference": 0,
+        "partial-or-unsigned-wire": 0,
+        "signature-only": 0,
+        "preparing-without-original": 0,
+        "no-original-recorded": 0,
+        "malformed-wire-or-identity": 0,
+        "malformed-record": 0
+      },
+      "preparingRows": 0,
+      "wireFieldCount": 0
+    },
+    "FILE.buyOrders": {
+      "rows": 0,
+      "statuses": {},
+      "retention": {
+        "full-signed-wire": 0,
+        "shared-wire-reference": 0,
+        "partial-or-unsigned-wire": 0,
+        "signature-only": 0,
+        "preparing-without-original": 0,
+        "no-original-recorded": 0,
+        "malformed-wire-or-identity": 0,
+        "malformed-record": 0
+      },
+      "preparingRows": 0,
+      "wireFieldCount": 0
+    },
+    "FILE.fundingRequests": {
+      "rows": 0,
+      "statuses": {},
+      "retention": {
+        "full-signed-wire": 0,
+        "shared-wire-reference": 0,
+        "partial-or-unsigned-wire": 0,
+        "signature-only": 0,
+        "preparing-without-original": 0,
+        "no-original-recorded": 0,
+        "malformed-wire-or-identity": 0,
+        "malformed-record": 0
+      },
+      "preparingRows": 0,
+      "wireFieldCount": 0
+    },
+    "FILE.obligations": {
+      "rows": 0,
+      "statuses": {},
+      "retention": {
+        "full-signed-wire": 0,
+        "shared-wire-reference": 0,
+        "partial-or-unsigned-wire": 0,
+        "signature-only": 0,
+        "preparing-without-original": 0,
+        "no-original-recorded": 0,
+        "malformed-wire-or-identity": 0,
+        "malformed-record": 0
+      },
+      "preparingRows": 0,
+      "wireFieldCount": 0
+    },
+    "PG.adminWithdrawalIntents": {
+      "rows": 2,
+      "statuses": {
+        "finalized": 2
+      },
+      "retention": {
+        "full-signed-wire": 2,
+        "shared-wire-reference": 0,
+        "partial-or-unsigned-wire": 0,
+        "signature-only": 0,
+        "preparing-without-original": 0,
+        "no-original-recorded": 0,
+        "malformed-wire-or-identity": 0,
+        "malformed-record": 0
+      },
+      "preparingRows": 0,
+      "wireFieldCount": 2
+    },
+    "PG.appTradeReferralPayments": {
+      "rows": 18,
+      "statuses": {
+        "paid": 18
+      },
+      "retention": {
+        "full-signed-wire": 18,
+        "shared-wire-reference": 0,
+        "partial-or-unsigned-wire": 0,
+        "signature-only": 0,
+        "preparing-without-original": 0,
+        "no-original-recorded": 0,
+        "malformed-wire-or-identity": 0,
+        "malformed-record": 0
+      },
+      "preparingRows": 0,
+      "wireFieldCount": 18
+    },
+    "PG.boostPayments": {
+      "rows": 9,
+      "statuses": {
+        "finalized": 4,
+        "absent": 5
+      },
+      "retention": {
+        "full-signed-wire": 0,
+        "shared-wire-reference": 0,
+        "partial-or-unsigned-wire": 0,
+        "signature-only": 4,
+        "preparing-without-original": 5,
+        "no-original-recorded": 0,
+        "malformed-wire-or-identity": 0,
+        "malformed-record": 0
+      },
+      "preparingRows": 0,
+      "wireFieldCount": 0
+    },
+    "PG.boostReceipts": {
+      "rows": 7,
+      "statuses": {
+        "finalized": 7
+      },
+      "retention": {
+        "full-signed-wire": 0,
+        "shared-wire-reference": 0,
+        "partial-or-unsigned-wire": 0,
+        "signature-only": 7,
+        "preparing-without-original": 0,
+        "no-original-recorded": 0,
+        "malformed-wire-or-identity": 0,
+        "malformed-record": 0
+      },
+      "preparingRows": 0,
+      "wireFieldCount": 0
+    },
+    "PG.collections": {
+      "rows": 56,
+      "statuses": {
+        "collected": 54,
+        "no-fees": 2
+      },
+      "retention": {
+        "full-signed-wire": 0,
+        "shared-wire-reference": 0,
+        "partial-or-unsigned-wire": 0,
+        "signature-only": 56,
+        "preparing-without-original": 0,
+        "no-original-recorded": 0,
+        "malformed-wire-or-identity": 0,
+        "malformed-record": 0
+      },
+      "preparingRows": 0,
+      "wireFieldCount": 0
+    },
+    "PG.communityReserveReceipts": {
+      "rows": 62,
+      "statuses": {
+        "absent": 62
+      },
+      "retention": {
+        "full-signed-wire": 0,
+        "shared-wire-reference": 0,
+        "partial-or-unsigned-wire": 0,
+        "signature-only": 62,
+        "preparing-without-original": 0,
+        "no-original-recorded": 0,
+        "malformed-wire-or-identity": 0,
+        "malformed-record": 0
+      },
+      "preparingRows": 0,
+      "wireFieldCount": 0
+    },
+    "PG.developerTokenReleases": {
+      "rows": 8,
+      "statuses": {
+        "finalized": 7,
+        "ready": 1
+      },
+      "retention": {
+        "full-signed-wire": 0,
+        "shared-wire-reference": 0,
+        "partial-or-unsigned-wire": 0,
+        "signature-only": 7,
+        "preparing-without-original": 0,
+        "no-original-recorded": 1,
+        "malformed-wire-or-identity": 0,
+        "malformed-record": 0
+      },
+      "preparingRows": 0,
+      "wireFieldCount": 0
+    },
+    "PG.launches": {
+      "rows": 62,
+      "statuses": {
+        "absent": 62
+      },
+      "retention": {
+        "full-signed-wire": 0,
+        "shared-wire-reference": 0,
+        "partial-or-unsigned-wire": 0,
+        "signature-only": 62,
+        "preparing-without-original": 0,
+        "no-original-recorded": 0,
+        "malformed-wire-or-identity": 0,
+        "malformed-record": 0
+      },
+      "preparingRows": 0,
+      "wireFieldCount": 0
+    },
+    "PG.listings": {
+      "rows": 4,
+      "statuses": {
+        "listed": 4
+      },
+      "retention": {
+        "full-signed-wire": 0,
+        "shared-wire-reference": 0,
+        "partial-or-unsigned-wire": 0,
+        "signature-only": 4,
+        "preparing-without-original": 0,
+        "no-original-recorded": 0,
+        "malformed-wire-or-identity": 0,
+        "malformed-record": 0
+      },
+      "preparingRows": 0,
+      "wireFieldCount": 0
+    },
+    "PG.v3AgencyExecutions": {
+      "rows": 10,
+      "statuses": {
+        "finalized": 10
+      },
+      "retention": {
+        "full-signed-wire": 0,
+        "shared-wire-reference": 0,
+        "partial-or-unsigned-wire": 0,
+        "signature-only": 10,
+        "preparing-without-original": 0,
+        "no-original-recorded": 0,
+        "malformed-wire-or-identity": 0,
+        "malformed-record": 0
+      },
+      "preparingRows": 0,
+      "wireFieldCount": 0
+    },
+    "PG.v3BuybackOrders": {
+      "rows": 45,
+      "statuses": {
+        "queued": 2,
+        "finalized": 43
+      },
+      "retention": {
+        "full-signed-wire": 43,
+        "shared-wire-reference": 0,
+        "partial-or-unsigned-wire": 0,
+        "signature-only": 0,
+        "preparing-without-original": 0,
+        "no-original-recorded": 2,
+        "malformed-wire-or-identity": 0,
+        "malformed-record": 0
+      },
+      "preparingRows": 0,
+      "wireFieldCount": 86
+    },
+    "PG.v3CommunityFunding": {
+      "rows": 54,
+      "statuses": {
+        "finalized": 54
+      },
+      "retention": {
+        "full-signed-wire": 0,
+        "shared-wire-reference": 0,
+        "partial-or-unsigned-wire": 0,
+        "signature-only": 54,
+        "preparing-without-original": 0,
+        "no-original-recorded": 0,
+        "malformed-wire-or-identity": 0,
+        "malformed-record": 0
+      },
+      "preparingRows": 0,
+      "wireFieldCount": 0
+    },
+    "PG.v3CreatorRewardFunding": {
+      "rows": 34,
+      "statuses": {
+        "finalized": 31,
+        "awaiting-wallet-signature": 3
+      },
+      "retention": {
+        "full-signed-wire": 0,
+        "shared-wire-reference": 0,
+        "partial-or-unsigned-wire": 0,
+        "signature-only": 31,
+        "preparing-without-original": 0,
+        "no-original-recorded": 3,
+        "malformed-wire-or-identity": 0,
+        "malformed-record": 0
+      },
+      "preparingRows": 0,
+      "wireFieldCount": 0
+    },
+    "PG.v3CreatorWalletPayout": {
+      "rows": 17,
+      "statuses": {
+        "finalized": 17
+      },
+      "retention": {
+        "full-signed-wire": 0,
+        "shared-wire-reference": 0,
+        "partial-or-unsigned-wire": 0,
+        "signature-only": 17,
+        "preparing-without-original": 0,
+        "no-original-recorded": 0,
+        "malformed-wire-or-identity": 0,
+        "malformed-record": 0
+      },
+      "preparingRows": 0,
+      "wireFieldCount": 0
+    },
+    "PG.v3HolderRewardFunding": {
+      "rows": 45,
+      "statuses": {
+        "finalized": 45
+      },
+      "retention": {
+        "full-signed-wire": 0,
+        "shared-wire-reference": 0,
+        "partial-or-unsigned-wire": 0,
+        "signature-only": 45,
+        "preparing-without-original": 0,
+        "no-original-recorded": 0,
+        "malformed-wire-or-identity": 0,
+        "malformed-record": 0
+      },
+      "preparingRows": 0,
+      "wireFieldCount": 0
+    },
+    "PG.v3MintAutomationInitializations": {
+      "rows": 4,
+      "statuses": {
+        "account-ready": 4
+      },
+      "retention": {
+        "full-signed-wire": 4,
+        "shared-wire-reference": 0,
+        "partial-or-unsigned-wire": 0,
+        "signature-only": 0,
+        "preparing-without-original": 0,
+        "no-original-recorded": 0,
+        "malformed-wire-or-identity": 0,
+        "malformed-record": 0
+      },
+      "preparingRows": 0,
+      "wireFieldCount": 4
+    },
+    "PG.v3OperationsPayout": {
+      "rows": 54,
+      "statuses": {
+        "finalized": 54
+      },
+      "retention": {
+        "full-signed-wire": 0,
+        "shared-wire-reference": 0,
+        "partial-or-unsigned-wire": 0,
+        "signature-only": 54,
+        "preparing-without-original": 0,
+        "no-original-recorded": 0,
+        "malformed-wire-or-identity": 0,
+        "malformed-record": 0
+      },
+      "preparingRows": 0,
+      "wireFieldCount": 0
+    },
+    "PG.v3ReferralPayouts": {
+      "rows": 33,
+      "statuses": {
+        "finalized": 33
+      },
+      "retention": {
+        "full-signed-wire": 0,
+        "shared-wire-reference": 0,
+        "partial-or-unsigned-wire": 0,
+        "signature-only": 33,
+        "preparing-without-original": 0,
+        "no-original-recorded": 0,
+        "malformed-wire-or-identity": 0,
+        "malformed-record": 0
+      },
+      "preparingRows": 0,
+      "wireFieldCount": 0
+    },
+    "PG.v3Settlements": {
+      "rows": 54,
+      "statuses": {
+        "finalized": 54
+      },
+      "retention": {
+        "full-signed-wire": 0,
+        "shared-wire-reference": 0,
+        "partial-or-unsigned-wire": 0,
+        "signature-only": 54,
+        "preparing-without-original": 0,
+        "no-original-recorded": 0,
+        "malformed-wire-or-identity": 0,
+        "malformed-record": 0
+      },
+      "preparingRows": 0,
+      "wireFieldCount": 0
+    },
+    "PG.v3XClaims": {
+      "rows": 23,
+      "statuses": {
+        "paid": 23
+      },
+      "retention": {
+        "full-signed-wire": 0,
+        "shared-wire-reference": 0,
+        "partial-or-unsigned-wire": 0,
+        "signature-only": 0,
+        "preparing-without-original": 0,
+        "no-original-recorded": 23,
+        "malformed-wire-or-identity": 0,
+        "malformed-record": 0
+      },
+      "preparingRows": 0,
+      "wireFieldCount": 0
+    },
+    "PG.v3XClaims.payment": {
+      "rows": 23,
+      "statuses": {
+        "paid": 23
+      },
+      "retention": {
+        "full-signed-wire": 0,
+        "shared-wire-reference": 0,
+        "partial-or-unsigned-wire": 0,
+        "signature-only": 23,
+        "preparing-without-original": 0,
+        "no-original-recorded": 0,
+        "malformed-wire-or-identity": 0,
+        "malformed-record": 0
+      },
+      "preparingRows": 0,
+      "wireFieldCount": 0
+    },
+    "PG.community.payout": {
+      "rows": 337,
+      "statuses": {
+        "finalized": 329,
+        "expired-unsigned": 7,
+        "expired-unlanded": 1
+      },
+      "retention": {
+        "full-signed-wire": 0,
+        "shared-wire-reference": 0,
+        "partial-or-unsigned-wire": 0,
+        "signature-only": 329,
+        "preparing-without-original": 0,
+        "no-original-recorded": 8,
+        "malformed-wire-or-identity": 0,
+        "malformed-record": 0
+      },
+      "preparingRows": 0,
+      "wireFieldCount": 0
+    },
+    "PG.community.close": {
+      "rows": 19,
+      "statuses": {
+        "finalized": 19
+      },
+      "retention": {
+        "full-signed-wire": 0,
+        "shared-wire-reference": 0,
+        "partial-or-unsigned-wire": 0,
+        "signature-only": 19,
+        "preparing-without-original": 0,
+        "no-original-recorded": 0,
+        "malformed-wire-or-identity": 0,
+        "malformed-record": 0
+      },
+      "preparingRows": 0,
+      "wireFieldCount": 0
+    },
+    "PG.community.open": {
+      "rows": 24,
+      "statuses": {
+        "finalized": 19,
+        "expired-unsigned": 2,
+        "expired-unlanded": 3
+      },
+      "retention": {
+        "full-signed-wire": 0,
+        "shared-wire-reference": 0,
+        "partial-or-unsigned-wire": 0,
+        "signature-only": 19,
+        "preparing-without-original": 0,
+        "no-original-recorded": 5,
+        "malformed-wire-or-identity": 0,
+        "malformed-record": 0
+      },
+      "preparingRows": 0,
+      "wireFieldCount": 0
+    },
+    "PG.community.open.expiredAttempts": {
+      "rows": 10,
+      "statuses": {
+        "absent": 10
+      },
+      "retention": {
+        "full-signed-wire": 0,
+        "shared-wire-reference": 0,
+        "partial-or-unsigned-wire": 0,
+        "signature-only": 10,
+        "preparing-without-original": 0,
+        "no-original-recorded": 0,
+        "malformed-wire-or-identity": 0,
+        "malformed-record": 0
+      },
+      "preparingRows": 0,
+      "wireFieldCount": 0
+    },
+    "PG.community.approve": {
+      "rows": 1,
+      "statuses": {
+        "finalized": 1
+      },
+      "retention": {
+        "full-signed-wire": 0,
+        "shared-wire-reference": 0,
+        "partial-or-unsigned-wire": 0,
+        "signature-only": 1,
+        "preparing-without-original": 0,
+        "no-original-recorded": 0,
+        "malformed-wire-or-identity": 0,
+        "malformed-record": 0
+      },
+      "preparingRows": 0,
+      "wireFieldCount": 0
+    },
+    "PG.community.payout.expiredAttempts": {
+      "rows": 1,
+      "statuses": {
+        "absent": 1
+      },
+      "retention": {
+        "full-signed-wire": 0,
+        "shared-wire-reference": 0,
+        "partial-or-unsigned-wire": 0,
+        "signature-only": 1,
+        "preparing-without-original": 0,
+        "no-original-recorded": 0,
+        "malformed-wire-or-identity": 0,
+        "malformed-record": 0
+      },
+      "preparingRows": 0,
+      "wireFieldCount": 0
+    },
+    "FILE.schedules.holder": {
+      "rows": 7755,
+      "statuses": {
+        "paid": 23,
+        "skipped": 41,
+        "deferred": 7657,
+        "indexing": 34
+      },
+      "retention": {
+        "full-signed-wire": 0,
+        "shared-wire-reference": 0,
+        "partial-or-unsigned-wire": 0,
+        "signature-only": 23,
+        "preparing-without-original": 0,
+        "no-original-recorded": 7732,
+        "malformed-wire-or-identity": 0,
+        "malformed-record": 0
+      },
+      "preparingRows": 0,
+      "wireFieldCount": 0
+    },
+    "FILE.schedule.payments": {
+      "rows": 78,
+      "statuses": {
+        "paid": 78
+      },
+      "retention": {
+        "full-signed-wire": 0,
+        "shared-wire-reference": 0,
+        "partial-or-unsigned-wire": 0,
+        "signature-only": 78,
+        "preparing-without-original": 0,
+        "no-original-recorded": 0,
+        "malformed-wire-or-identity": 0,
+        "malformed-record": 0
+      },
+      "preparingRows": 0,
+      "wireFieldCount": 0
+    },
+    "FILE.schedule.receiptCleanup": {
+      "rows": 29,
+      "statuses": {
+        "absent": 29
+      },
+      "retention": {
+        "full-signed-wire": 0,
+        "shared-wire-reference": 0,
+        "partial-or-unsigned-wire": 0,
+        "signature-only": 0,
+        "preparing-without-original": 0,
+        "no-original-recorded": 29,
+        "malformed-wire-or-identity": 0,
+        "malformed-record": 0
+      },
+      "preparingRows": 0,
+      "wireFieldCount": 0
+    },
+    "FILE.schedules.x": {
+      "rows": 6,
+      "statuses": {
+        "paid": 6
+      },
+      "retention": {
+        "full-signed-wire": 0,
+        "shared-wire-reference": 0,
+        "partial-or-unsigned-wire": 0,
+        "signature-only": 6,
+        "preparing-without-original": 0,
+        "no-original-recorded": 0,
+        "malformed-wire-or-identity": 0,
+        "malformed-record": 0
+      },
+      "preparingRows": 0,
+      "wireFieldCount": 0
+    },
+    "FILE.schedule.payoutAttempts": {
+      "rows": 36,
+      "statuses": {
+        "verified": 36
+      },
+      "retention": {
+        "full-signed-wire": 6,
+        "shared-wire-reference": 30,
+        "partial-or-unsigned-wire": 0,
+        "signature-only": 0,
+        "preparing-without-original": 0,
+        "no-original-recorded": 0,
+        "malformed-wire-or-identity": 0,
+        "malformed-record": 0
+      },
+      "preparingRows": 0,
+      "wireFieldCount": 6
+    },
+    "FILE.schedule.bitmapPayoutAttempts": {
+      "rows": 10,
+      "statuses": {
+        "verified": 10
+      },
+      "retention": {
+        "full-signed-wire": 10,
+        "shared-wire-reference": 0,
+        "partial-or-unsigned-wire": 0,
+        "signature-only": 0,
+        "preparing-without-original": 0,
+        "no-original-recorded": 0,
+        "malformed-wire-or-identity": 0,
+        "malformed-record": 0
+      },
+      "preparingRows": 0,
+      "wireFieldCount": 10
+    },
+    "FILE.freshQaBonusTransactions": {
+      "rows": 2,
+      "statuses": {
+        "finalized": 2
+      },
+      "retention": {
+        "full-signed-wire": 2,
+        "shared-wire-reference": 0,
+        "partial-or-unsigned-wire": 0,
+        "signature-only": 0,
+        "preparing-without-original": 0,
+        "no-original-recorded": 0,
+        "malformed-wire-or-identity": 0,
+        "malformed-record": 0
+      },
+      "preparingRows": 0,
+      "wireFieldCount": 2
+    },
+    "FILE.dailyBonus.payoutGroups": {
+      "rows": 53,
+      "statuses": {
+        "paid": 53
+      },
+      "retention": {
+        "full-signed-wire": 0,
+        "shared-wire-reference": 0,
+        "partial-or-unsigned-wire": 0,
+        "signature-only": 53,
+        "preparing-without-original": 0,
+        "no-original-recorded": 0,
+        "malformed-wire-or-identity": 0,
+        "malformed-record": 0
+      },
+      "preparingRows": 0,
+      "wireFieldCount": 0
+    },
+    "FILE.dailyBonus.payments": {
+      "rows": 303,
+      "statuses": {
+        "absent": 197,
+        "paid": 106
+      },
+      "retention": {
+        "full-signed-wire": 0,
+        "shared-wire-reference": 0,
+        "partial-or-unsigned-wire": 0,
+        "signature-only": 303,
+        "preparing-without-original": 0,
+        "no-original-recorded": 0,
+        "malformed-wire-or-identity": 0,
+        "malformed-record": 0
+      },
+      "preparingRows": 0,
+      "wireFieldCount": 0
+    },
+    "FILE.dailyBonus.payoutAttempts": {
+      "rows": 106,
+      "statuses": {
+        "verified": 106
+      },
+      "retention": {
+        "full-signed-wire": 0,
+        "shared-wire-reference": 106,
+        "partial-or-unsigned-wire": 0,
+        "signature-only": 0,
+        "preparing-without-original": 0,
+        "no-original-recorded": 0,
+        "malformed-wire-or-identity": 0,
+        "malformed-record": 0
+      },
+      "preparingRows": 0,
+      "wireFieldCount": 0
+    },
+    "FILE.dailyBonus.bitmapPayoutAttempts": {
+      "rows": 52,
+      "statuses": {
+        "verified": 52
+      },
+      "retention": {
+        "full-signed-wire": 52,
+        "shared-wire-reference": 0,
+        "partial-or-unsigned-wire": 0,
+        "signature-only": 0,
+        "preparing-without-original": 0,
+        "no-original-recorded": 0,
+        "malformed-wire-or-identity": 0,
+        "malformed-record": 0
+      },
+      "preparingRows": 0,
+      "wireFieldCount": 52
+    },
+    "PG.xWalletPrefunding.funding": {
+      "rows": 3,
+      "statuses": {
+        "wallet-approved": 3
+      },
+      "retention": {
+        "full-signed-wire": 0,
+        "shared-wire-reference": 0,
+        "partial-or-unsigned-wire": 3,
+        "signature-only": 0,
+        "preparing-without-original": 0,
+        "no-original-recorded": 0,
+        "malformed-wire-or-identity": 0,
+        "malformed-record": 0
+      },
+      "preparingRows": 0,
+      "wireFieldCount": 3
+    },
+    "FILE.schedule.cleanupTransactions": {
+      "rows": 6,
+      "statuses": {
+        "absent": 6
+      },
+      "retention": {
+        "full-signed-wire": 0,
+        "shared-wire-reference": 0,
+        "partial-or-unsigned-wire": 0,
+        "signature-only": 6,
+        "preparing-without-original": 0,
+        "no-original-recorded": 0,
+        "malformed-wire-or-identity": 0,
+        "malformed-record": 0
+      },
+      "preparingRows": 0,
+      "wireFieldCount": 0
+    },
+    "FILE.dailyBonus.receiptCleanup": {
+      "rows": 39,
+      "statuses": {
+        "absent": 39
+      },
+      "retention": {
+        "full-signed-wire": 0,
+        "shared-wire-reference": 0,
+        "partial-or-unsigned-wire": 0,
+        "signature-only": 0,
+        "preparing-without-original": 0,
+        "no-original-recorded": 39,
+        "malformed-wire-or-identity": 0,
+        "malformed-record": 0
+      },
+      "preparingRows": 0,
+      "wireFieldCount": 0
+    },
+    "FILE.communityDrops": {
+      "rows": 27,
+      "statuses": {
+        "absent": 27
+      },
+      "retention": {
+        "full-signed-wire": 0,
+        "shared-wire-reference": 0,
+        "partial-or-unsigned-wire": 0,
+        "signature-only": 19,
+        "preparing-without-original": 0,
+        "no-original-recorded": 8,
+        "malformed-wire-or-identity": 0,
+        "malformed-record": 0
+      },
+      "preparingRows": 0,
+      "wireFieldCount": 0
+    },
+    "FILE.rewardPools": {
+      "rows": 53,
+      "statuses": {
+        "assigned": 39,
+        "available": 14
+      },
+      "retention": {
+        "full-signed-wire": 0,
+        "shared-wire-reference": 0,
+        "partial-or-unsigned-wire": 0,
+        "signature-only": 53,
+        "preparing-without-original": 0,
+        "no-original-recorded": 0,
+        "malformed-wire-or-identity": 0,
+        "malformed-record": 0
+      },
+      "preparingRows": 0,
+      "wireFieldCount": 0
+    },
+    "PG.settlements": {
+      "rows": 0,
+      "statuses": {},
+      "retention": {
+        "full-signed-wire": 0,
+        "shared-wire-reference": 0,
+        "partial-or-unsigned-wire": 0,
+        "signature-only": 0,
+        "preparing-without-original": 0,
+        "no-original-recorded": 0,
+        "malformed-wire-or-identity": 0,
+        "malformed-record": 0
+      },
+      "preparingRows": 0,
+      "wireFieldCount": 0
+    },
+    "PG.v3TokenBonusSources": {
+      "rows": 0,
+      "statuses": {},
+      "retention": {
+        "full-signed-wire": 0,
+        "shared-wire-reference": 0,
+        "partial-or-unsigned-wire": 0,
+        "signature-only": 0,
+        "preparing-without-original": 0,
+        "no-original-recorded": 0,
+        "malformed-wire-or-identity": 0,
+        "malformed-record": 0
+      },
+      "preparingRows": 0,
+      "wireFieldCount": 0
+    },
+    "PG.v3AllocationResidualPlans": {
+      "rows": 0,
+      "statuses": {},
+      "retention": {
+        "full-signed-wire": 0,
+        "shared-wire-reference": 0,
+        "partial-or-unsigned-wire": 0,
+        "signature-only": 0,
+        "preparing-without-original": 0,
+        "no-original-recorded": 0,
+        "malformed-wire-or-identity": 0,
+        "malformed-record": 0
+      },
+      "preparingRows": 0,
+      "wireFieldCount": 0
+    },
+    "PG.v3AgencyPromotions": {
+      "rows": 0,
+      "statuses": {},
+      "retention": {
+        "full-signed-wire": 0,
+        "shared-wire-reference": 0,
+        "partial-or-unsigned-wire": 0,
+        "signature-only": 0,
+        "preparing-without-original": 0,
+        "no-original-recorded": 0,
+        "malformed-wire-or-identity": 0,
+        "malformed-record": 0
+      },
+      "preparingRows": 0,
+      "wireFieldCount": 0
+    },
+    "PG.adminWithdrawalRequests": {
+      "rows": 0,
+      "statuses": {},
+      "retention": {
+        "full-signed-wire": 0,
+        "shared-wire-reference": 0,
+        "partial-or-unsigned-wire": 0,
+        "signature-only": 0,
+        "preparing-without-original": 0,
+        "no-original-recorded": 0,
+        "malformed-wire-or-identity": 0,
+        "malformed-record": 0
+      },
+      "preparingRows": 0,
+      "wireFieldCount": 0
+    }
+  },
+  "scheduleCoverage": {
+    "schedules": 7761,
+    "manifestLeaves": 78,
+    "manifestLeavesWithoutPaymentEntry": 0,
+    "paymentEntries": 78,
+    "payoutAttemptEntries": 36,
+    "bitmapPayoutAttemptEntries": 10,
+    "xWalletAttemptEntries": 0,
+    "expiryAttemptEntries": 0,
+    "malformedPaymentContainers": 0
+  },
+  "communityControlRows": 4,
+  "structuralWireChecks": {
+    "uniqueEncodedWiresChecked": 181,
+    "fullSignedDistinctWires": 136,
+    "distinctPrimarySignatures": 1074,
+    "distinctFullWireSignatures": 136,
+    "globalWireBearingObjectCount": 143,
+    "globalWireFieldCounts": {
+      "full": 137,
+      "partial": 49,
+      "malformed": 0
+    },
+    "storedMessageHashMismatches": 0,
+    "storedSignedWireHashMismatches": 0
+  },
+  "sourceFinancialMutation": false,
+  "runtimeRetirementCertified": false,
+  "nativeFinalityCertified": false,
+  "completeAcceptedJobCoverageCertified": false,
+  "trackedArtifactsExcludeRawIdentifiersAndWires": true,
+  "crossReferenceSummary": {
+    "signatureReferenceObjects": 3994,
+    "signatureReferenceObjectsByRoot": {
+      "PG.adminAudit": 3,
+      "PG.other": 7,
+      "PG.adminWithdrawalIntents": 2,
+      "PG.alerts": 17,
+      "PG.appTradeReferralPayments": 18,
+      "PG.appTradeReferralReceipts": 37,
+      "PG.boostPayments": 4,
+      "PG.boostReceipts": 7,
+      "PG.collections": 56,
+      "PG.communityExecutions": 786,
+      "PG.communityReserveReceipts": 62,
+      "PG.developerTokenReleases": 14,
+      "PG.launchPostEmails": 20,
+      "PG.launches": 262,
+      "PG.listings": 4,
+      "PG.v3AgencyExecutions": 20,
+      "PG.v3BuybackOrders": 45,
+      "PG.v3CommunityFunding": 54,
+      "PG.v3CreatorRewardFunding": 46,
+      "PG.v3CreatorWalletPayout": 17,
+      "PG.v3HolderRewardFunding": 45,
+      "PG.v3MintAutomationInitializations": 4,
+      "PG.v3OperationsPayout": 54,
+      "PG.v3ReferralPayouts": 33,
+      "PG.v3Settlements": 108,
+      "PG.v3XClaims": 46,
+      "FILE.schedules": 247,
+      "FILE.rewardPools": 53,
+      "FILE.other": 378,
+      "FILE.dailyBonusSnapshots": 1429,
+      "FILE.communityDrops": 54,
+      "FILE.financialReconciliation": 60,
+      "FILE.freshQaBonusTransactions": 2
+    },
+    "distinctReferencedSignatures": 1599,
+    "distinctFullWireSignatures": 136,
+    "referencedSignaturesWithoutRetainedFullWire": 1463,
+    "uniqueFullSignedWires": 136,
+    "uniquePartialOrUnsignedWires": 45,
+    "malformedWireFields": 0,
+    "xPrefundingEnvelopeRows": 3,
+    "xPrefundingUniqueContexts": 1
+  },
+  "classificationNotes": [
+    "Retention is measured at each named row/attempt and is not a transaction count. Nested receipts and aliases overlap.",
+    "Signature-only means a well-formed identifier without that row retaining the full signed wire; it is not proof of native finality or proof of missing historical storage.",
+    "Shared-wire-reference requires a same-parent bitmap original with matching signature and full cryptographically verified bytes.",
+    "Partial/unsigned wire means canonical parse and valid present signatures, with at least one required signature absent.",
+    "Wire checks establish canonical transaction serialization, required-signature completeness and NaCl signature validity; they do not establish semantic correctness, validator acceptance, lifetime validity, program ownership or native outcomes.",
+    "PostgreSQL normalized launches/collections duplicate ledger entities; census uses state_entities once and excludes mirrored table rows from actor totals.",
+    "Absent or other statuses are reported without projecting unrecognized values. Control metadata and queue/approval/schedule rows without originals are not automatically missing accepted transactions."
+  ],
+  "limits": [
+    "Only the preserved PostgreSQL dump and one exact reward FILE were inspected. No other host/container journal, process memory, browser wallet, signer journal, queue history or remote provider history was observed.",
+    "Current paid/finalized/verified labels are saved claims and were not re-proved on chain. Signature-only records need exact historical transaction/provider retrieval and ownership/lifetime matching before reconciliation.",
+    "The census cannot establish complete accepted-job coverage, absence of pre-pause in-flight sends, old-process retirement, native finality, recovery acceptance or deployment permission.",
+    "Six paused service entries in the backup manifest are an observed actor surface, not an exhaustive producer inventory.",
+    "No network or source/runtime mutation occurred in this task. A preliminary terminal schema probe emitted dynamic mint-map keys; tracked artifacts contain only whitelisted aggregate vocabulary, counts and hashes."
+  ],
+  "retainedLogObservation": {
+    "roles": {
+      "app": {
+        "bytes": 672956,
+        "sha256": "a4d007e314d5da3ae624ac16a6a916e3e47b8c6f7f721ff56e5299584c9a227f",
+        "lines": 2873,
+        "keywordMatchingLines": {
+          "signatureVocabulary": 2475,
+          "signingVocabulary": 0,
+          "transportVocabulary": 126,
+          "reconciliationVocabulary": 1,
+          "acceptedVocabulary": 0
+        },
+        "wellFormedSignatureCandidates": 18,
+        "candidatesReferencedInPreservedSnapshot": 18,
+        "candidatesWithRetainedFullSignedWire": 0
+      },
+      "agency-buyback-worker": {
+        "bytes": 3797821,
+        "sha256": "95ea34ce4b7d0926c61814a24cc9114f6d422438d27fd7f9cf2fce27e322393d",
+        "lines": 13997,
+        "keywordMatchingLines": {
+          "signatureVocabulary": 34,
+          "signingVocabulary": 0,
+          "transportVocabulary": 0,
+          "reconciliationVocabulary": 0,
+          "acceptedVocabulary": 0
+        },
+        "wellFormedSignatureCandidates": 10,
+        "candidatesReferencedInPreservedSnapshot": 10,
+        "candidatesWithRetainedFullSignedWire": 0
+      },
+      "fee-collector": {
+        "bytes": 353189,
+        "sha256": "ee34eb1402d5e3d524a1606d9280ab8f7a973f625a63e84cc8fab10f806f067f",
+        "lines": 1926,
+        "keywordMatchingLines": {
+          "signatureVocabulary": 0,
+          "signingVocabulary": 0,
+          "transportVocabulary": 0,
+          "reconciliationVocabulary": 0,
+          "acceptedVocabulary": 0
+        },
+        "wellFormedSignatureCandidates": 0,
+        "candidatesReferencedInPreservedSnapshot": 0,
+        "candidatesWithRetainedFullSignedWire": 0
+      },
+      "buyback-worker": {
+        "bytes": 40720,
+        "sha256": "7ed4e5a6005a042dfccd2b200ee3730876e62b4024ce309d3611ae1bf9e3085f",
+        "lines": 261,
+        "keywordMatchingLines": {
+          "signatureVocabulary": 1,
+          "signingVocabulary": 0,
+          "transportVocabulary": 0,
+          "reconciliationVocabulary": 21,
+          "acceptedVocabulary": 0
+        },
+        "wellFormedSignatureCandidates": 2,
+        "candidatesReferencedInPreservedSnapshot": 2,
+        "candidatesWithRetainedFullSignedWire": 1
+      },
+      "rpc-gateway": {
+        "bytes": 194,
+        "sha256": "4e2b087f68d27ee4c578cfdcb2a32e84ddd62f11bee926857aeb09b571238770",
+        "lines": 2,
+        "keywordMatchingLines": {
+          "signatureVocabulary": 0,
+          "signingVocabulary": 0,
+          "transportVocabulary": 0,
+          "reconciliationVocabulary": 0,
+          "acceptedVocabulary": 0
+        },
+        "wellFormedSignatureCandidates": 0,
+        "candidatesReferencedInPreservedSnapshot": 0,
+        "candidatesWithRetainedFullSignedWire": 0
+      },
+      "price-signer": {
+        "bytes": 91892,
+        "sha256": "3cec98f1d49a2ebdfe618bc5a2071561417e788da9d02caec9053c03f38c142a",
+        "lines": 1034,
+        "keywordMatchingLines": {
+          "signatureVocabulary": 0,
+          "signingVocabulary": 0,
+          "transportVocabulary": 0,
+          "reconciliationVocabulary": 0,
+          "acceptedVocabulary": 0
+        },
+        "wellFormedSignatureCandidates": 0,
+        "candidatesReferencedInPreservedSnapshot": 0,
+        "candidatesWithRetainedFullSignedWire": 0
+      }
+    },
+    "candidateIdentifiersAreNotAcceptedJobs": true,
+    "keywordLinesAreNotFinancialEvents": true,
+    "rotationAndCompletenessUnknown": true,
+    "acceptedWorkCoverageCertified": false
+  },
+  "actorMatrix": [
+    {
+      "actor": "app",
+      "candidatePersistedFamilies": [
+        "PG.launches",
+        "PG.v3Settlements",
+        "PG.v3CreatorRewardFunding",
+        "PG.v3CreatorWalletPayout",
+        "PG.v3XClaims",
+        "PG.adminWithdrawalIntents",
+        "PG.appTradeReferralPayments",
+        "FILE.schedules.holder",
+        "FILE.schedules.x",
+        "FILE.dailyBonus.payoutGroups",
+        "PG.community.payout",
+        "PG.developerTokenReleases"
+      ],
+      "exclusiveProcessAttribution": false,
+      "retirementCertified": false
+    },
+    {
+      "actor": "agency-buyback-worker",
+      "candidatePersistedFamilies": [
+        "PG.v3AgencyExecutions"
+      ],
+      "exclusiveProcessAttribution": false,
+      "retirementCertified": false
+    },
+    {
+      "actor": "fee-collector",
+      "candidatePersistedFamilies": [
+        "PG.collections",
+        "PG.v3Settlements",
+        "PG.v3CommunityFunding",
+        "PG.v3HolderRewardFunding",
+        "PG.v3OperationsPayout",
+        "PG.v3ReferralPayouts"
+      ],
+      "exclusiveProcessAttribution": false,
+      "retirementCertified": false
+    },
+    {
+      "actor": "buyback-worker",
+      "candidatePersistedFamilies": [
+        "PG.v3BuybackOrders"
+      ],
+      "exclusiveProcessAttribution": false,
+      "retirementCertified": false
+    },
+    {
+      "actor": "rpc-gateway",
+      "candidatePersistedFamilies": [],
+      "dedicatedAcceptedRequestJournalCaptured": false,
+      "exclusiveProcessAttribution": false,
+      "retirementCertified": false
+    },
+    {
+      "actor": "price-signer",
+      "candidatePersistedFamilies": [
+        "PG.v3BuybackOrders"
+      ],
+      "dedicatedSignerJournalCaptured": false,
+      "exclusiveProcessAttribution": false,
+      "retirementCertified": false
+    }
+  ],
+  "method": {
+    "postgresCanonicalRows": "state_entities financial buckets plus community control metadata; normalized mirrored launch/collection table rows excluded from actor totals",
+    "rewardFile": "exact preserved automatic-rewards.json; explicit nested payout, bitmap, payment, cleanup and X-prefunding fields; recursive full-wire and signature-reference scans across all PG payloads and FILE roots",
+    "publicVocabulary": "hardcoded family/status/role vocabulary; unknown values grouped as other; no row keys, identities, signature values or wire bytes",
+    "wireValidation": "Canonical <=1232-byte base64; SDK deserialize/serialize roundtrip; compiled signer count; all present signatures verified; complete signatures required for full-wire category; stored message/wire hash consistency where present",
+    "rpc": "none",
+    "logParsing": "bounded local retained-log vocabulary counts and well-formed signature-candidate correlation only"
+  },
+  "paymentReferenceRetention": {
+    "FILE.schedule.payments": {
+      "rows": 78,
+      "withSignature": 78,
+      "signatureReferencesWithFullWireElsewhereInCapturedStores": 36,
+      "signatureReferencesWithoutFullWireInCapturedStores": 42
+    },
+    "FILE.dailyBonus.payments": {
+      "rows": 303,
+      "withSignature": 303,
+      "signatureReferencesWithFullWireElsewhereInCapturedStores": 106,
+      "signatureReferencesWithoutFullWireInCapturedStores": 197
+    },
+    "FILE.schedule.payoutAttempts": {
+      "rows": 36,
+      "withSignature": 36,
+      "signatureReferencesWithFullWireElsewhereInCapturedStores": 36,
+      "signatureReferencesWithoutFullWireInCapturedStores": 0
+    },
+    "FILE.dailyBonus.payoutAttempts": {
+      "rows": 106,
+      "withSignature": 106,
+      "signatureReferencesWithFullWireElsewhereInCapturedStores": 106,
+      "signatureReferencesWithoutFullWireInCapturedStores": 0
+    },
+    "PG.v3XClaims.payment": {
+      "rows": 23,
+      "withSignature": 23,
+      "signatureReferencesWithFullWireElsewhereInCapturedStores": 23,
+      "signatureReferencesWithoutFullWireInCapturedStores": 0
+    },
+    "PG.community.payout": {
+      "rows": 337,
+      "withSignature": 329,
+      "signatureReferencesWithFullWireElsewhereInCapturedStores": 0,
+      "signatureReferencesWithoutFullWireInCapturedStores": 329
+    },
+    "PG.community.open": {
+      "rows": 24,
+      "withSignature": 19,
+      "signatureReferencesWithFullWireElsewhereInCapturedStores": 0,
+      "signatureReferencesWithoutFullWireInCapturedStores": 19
+    },
+    "PG.community.close": {
+      "rows": 19,
+      "withSignature": 19,
+      "signatureReferencesWithFullWireElsewhereInCapturedStores": 0,
+      "signatureReferencesWithoutFullWireInCapturedStores": 19
+    },
+    "PG.community.approve": {
+      "rows": 1,
+      "withSignature": 1,
+      "signatureReferencesWithFullWireElsewhereInCapturedStores": 0,
+      "signatureReferencesWithoutFullWireInCapturedStores": 1
+    },
+    "PG.v3AgencyExecutions": {
+      "rows": 10,
+      "withSignature": 10,
+      "signatureReferencesWithFullWireElsewhereInCapturedStores": 0,
+      "signatureReferencesWithoutFullWireInCapturedStores": 10
+    },
+    "PG.developerTokenReleases": {
+      "rows": 8,
+      "withSignature": 7,
+      "signatureReferencesWithFullWireElsewhereInCapturedStores": 0,
+      "signatureReferencesWithoutFullWireInCapturedStores": 7
+    }
+  },
+  "retentionCategories": [
+    "full-signed-wire",
+    "shared-wire-reference",
+    "partial-or-unsigned-wire",
+    "signature-only",
+    "preparing-without-original",
+    "no-original-recorded",
+    "malformed-wire-or-identity",
+    "malformed-record"
+  ],
+  "wireIdentityLimit": "Primary signature equality was checked for retained complete row originals; signature-only references were checked for encoding only. NaCl validation is not native-validator certification.",
+  "privateMatrixSha256": "46a077ba8a1dbf9af3e2265ef5ab9524c5ebc63ce0ae14d8260647e6f4e10def"
+}

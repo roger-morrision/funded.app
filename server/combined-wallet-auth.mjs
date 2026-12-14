@@ -2,6 +2,10 @@ import { createHash, randomBytes } from 'node:crypto';
 import bs58 from 'bs58';
 import nacl from 'tweetnacl';
 import { PublicKey } from '@solana/web3.js';
+import assert from 'node:assert/strict';
+import {isDeepStrictEqual as same} from 'node:util';
+import {requireWalletReferralClient} from './wallet-referral-client.mjs';
+import {identityData,walletIdentityProof} from './wallet-referral-http-data.mjs';
 
 const digest = value => createHash('sha256').update(value).digest('hex');
 const validId = value => typeof value === 'string' && /^[A-Za-z0-9_-]{43}$/.test(value);
@@ -34,9 +38,33 @@ function validProof(challenge, input, now) {
   } catch { return false; }
 }
 
-export function createCombinedWalletAuth(store, issueSession) {
+export function createCombinedWalletAuth(store, issueSession, options = {}) {
+  const settings = identityData(options, ['walletReferralClient','requireWalletReferralIdentity'], []);
+  assert(settings.requireWalletReferralIdentity === undefined || typeof settings.requireWalletReferralIdentity === 'boolean');
+  const identityRequired = settings.requireWalletReferralIdentity === true || settings.walletReferralClient != null;
+  const identityClient = settings.walletReferralClient == null ? null : requireWalletReferralClient(settings.walletReferralClient, {store});
+  const privateIdentity = cluster => {
+    assert(cluster === 'devnet', 'Private wallet identity is Devnet-only.');
+    assert(identityClient, 'Actual private wallet identity client is unavailable.');
+    return requireWalletReferralClient(identityClient, {store});
+  };
   return {
-    async prepareCombined(kind, origin, cluster) {
+    requiresWalletReferralIdentity: () => identityRequired,
+    async walletReferralSessionState(session) {
+      if (!identityRequired || !session) return undefined;
+      return privateIdentity('devnet').referralState(session.wallet);
+    },
+    async walletIdentitySessionCurrent(session) {
+      if (!identityRequired) return true;
+      if (!identityClient || !session) return false;
+      try {
+        await identityClient.assertCurrent();
+        const marker = identityData(session.walletIdentityEpoch, ['version','generationId','generationIdentityDigest']);
+        return same(marker, identityClient.sessionContext());
+      } catch { return false; }
+    },
+    async prepareCombined(kind, origin, cluster, selection = {referralCode:null,referralSource:null}) {
+      if (identityRequired) return privateIdentity(cluster).prepare({kind,origin,...identityData(selection,['referralCode','referralSource'])});
       if (!kindValid(kind)) throw new Error('Unsupported combined sign-in kind.');
       const url = new URL(origin);
       if (url.origin !== origin || !['https:', 'http:'].includes(url.protocol) || !['devnet','testnet','mainnet-beta'].includes(cluster)) throw new Error('Invalid combined sign-in configuration.');
@@ -53,6 +81,20 @@ export function createCombinedWalletAuth(store, issueSession) {
       return { challengeId, ...response };
     },
     async verifyCombined(input, origin, cluster) {
+      if (identityRequired) {
+        const client = privateIdentity(cluster);
+        let proof;
+        try { proof = walletIdentityProof(input); } catch { return null; }
+        const result = await client.redeem({origin,input:proof});
+        if (!result) return null;
+        await client.assertCurrent();
+        // This epoch is only a session-reuse hint. It never replaces the
+        // resident's immutable proof/first-touch transaction or source checks.
+        const session = await issueSession(result.wallet, client.sessionContext());
+        try { await client.assertCurrent(); }
+        catch (error) { await store.authDelete('referral-session', digest(session.token)).catch(() => {}); throw error; }
+        return {...session,walletReferral:result.walletReferral};
+      }
       if (!input || !validId(input.challengeId) || !kindValid(input.kind)) return null;
       const key = digest(input.challengeId);
       const challenge = await store.authRead(keyKind, key);

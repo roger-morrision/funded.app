@@ -155,6 +155,11 @@ export async function initializeNavigation(appState) {
     banner.setAttribute('role', 'status');
     banner.textContent = READ_ONLY_PREVIEW ? PREVIEW_MESSAGE : 'Read-only workspace · wallet signing and financial actions disabled';
     document.body.prepend(banner);
+    // Clear the visible notice, including wrapped text and when it scrolls away.
+    const syncBannerOffset = () => document.documentElement.style.setProperty('--preview-banner-offset', `${Math.max(0, banner.getBoundingClientRect().bottom)}px`);
+    syncBannerOffset();
+    new ResizeObserver(syncBannerOffset).observe(banner);
+    window.addEventListener('scroll', syncBannerOffset, { passive: true });
   } else {
     const phantomAvailableAtStartup = Boolean(appState.phantomProvider());
     if (appState.existingProvider?.isConnected && appState.walletAddress(appState.existingProvider) && !appState.wasWalletManuallyDisconnected()) appState.activateWallet(appState.existingProvider);

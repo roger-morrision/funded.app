@@ -1,5 +1,7 @@
 # Inputs still needed for financial acceptance — 13 December 2026
 
+**14 December update:** see [the current implementation and remaining-flow record](remaining-financial-flows-2026-12-14.md). New gated signature-handoff and single-send transport libraries have source/database evidence; application execution and genuine acceptance gates remain open. The public build/availability snapshot below is historical and does not describe current recovery hold.
+
 The [remediation record](remaining-acceptance-remediation-2026-12-13.md) records the network/SSH repairs, temporary HTTP recovery and source candidates. The tables below identify the genuine inputs and implementation work needed to close the remaining cases. A verifier or harness listed here is a reference to inspect, not permission to run a funded workload. Retained originals, existing caps and closed-case boundaries remain authoritative.
 
 At **11:49 UTC**, the eight selected GET requests across both sites returned HTTP 200; all 16 containers were running and all 15 configured health checks passed. Mainnet still ran `6eb28e99…`. Devnet still ran `11f194c1…`, with HTTP served by API-only PID **4650** while original primary PID **8** remained alive. Its financial quiescence and drain were unconfirmed, and cold restart was not admitted. The tested `17fb9d2c…` / `78e4734d…` source candidates were **not deployed**. This availability observation supplies no financial acceptance or retirement authority. [Post-build live observation](evidence/readiness-post-build-live-refresh-2026-12-13.json).

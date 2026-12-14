@@ -1,0 +1,193 @@
+{
+  "status": "public-devnet-read-only-preview",
+  "atUtc": "2026-12-14T03:45:08.228842+00:00",
+  "revision": "f5dac76fc200c3eb61eeefd25fb047069378bbbf",
+  "generationDirectory": "/opt/richpad/devnet-test-generation-20261214-ece1d09983de",
+  "tunnelImageUnchanged": true,
+  "allSevenMainnetBindingsUnchanged": true,
+  "dbCacheHoldAndNewPreviewBindingsUnchanged": true,
+  "allSixPrivateIpReservationsPreserved": true,
+  "otherThreeLegacyFinancialRolesRemainRetired": true,
+  "holdServiceRetained": true,
+  "rollbackConfigurationValidated": true,
+  "rollbackRuntimePreviouslyVerified": true,
+  "publicTunnelSwitched": true,
+  "publicBrowserVerified": true,
+  "financialAdmission": false,
+  "financialFunctionalityAccepted": false,
+  "postBrowserRuntimeRecheckedAtUtc": "2026-12-14T03:50:47.946197+00:00",
+  "browserEvidenceSha256": "4e7667b069b259563ddf4658db8393671dc71c8ba04ad736781e40f44979e89d",
+  "browser": {
+    "checkedAtUtc": "2026-12-14T03:45:45.515Z",
+    "url": "https://funded.vip",
+    "checks": [
+      {
+        "path": "/api/health",
+        "method": "GET",
+        "status": 200,
+        "build": "f5dac76fc200c3eb61eeefd25fb047069378bbbf",
+        "resetPreview": true,
+        "ready": false,
+        "financialAdmission": false
+      },
+      {
+        "path": "/api/readiness",
+        "method": "GET",
+        "status": 503,
+        "build": "f5dac76fc200c3eb61eeefd25fb047069378bbbf",
+        "resetPreview": true,
+        "ready": false,
+        "financialAdmission": false
+      },
+      {
+        "path": "/api/admin/nonce",
+        "method": "GET",
+        "status": 503,
+        "build": "f5dac76fc200c3eb61eeefd25fb047069378bbbf",
+        "resetPreview": true,
+        "ready": false,
+        "financialAdmission": false
+      },
+      {
+        "path": "/api/auth/challenge",
+        "method": "POST",
+        "status": 503,
+        "build": "f5dac76fc200c3eb61eeefd25fb047069378bbbf",
+        "resetPreview": true,
+        "ready": false,
+        "financialAdmission": false
+      }
+    ],
+    "readOnlyLabel": true
+  },
+  "ui": {
+    "desktop": {
+      "width": 1280,
+      "scrollWidth": 1270,
+      "readOnlyLabel": {
+        "tag": "A",
+        "text": "DEVNET \u00b7 test SOL \u00b7 read only",
+        "color": "rgb(185, 245, 207)",
+        "background": "rgba(0, 0, 0, 0)",
+        "border": "1px solid rgb(185, 245, 207)",
+        "bounds": {
+          "x": 800.703125,
+          "y": 56.6875,
+          "width": 152.578125,
+          "height": 27
+        }
+      },
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Launch fair.Hold. Earn every day.",
+          "color": "rgb(245, 196, 81)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "0px none rgb(245, 196, 81)",
+          "bounds": {
+            "x": 244,
+            "y": 164.1875,
+            "width": 426.171875,
+            "height": 69.46875
+          }
+        },
+        {
+          "tag": "H2",
+          "text": "More visibility for projects. More discovery for you.",
+          "color": "rgb(245, 196, 81)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "0px none rgb(245, 196, 81)",
+          "bounds": {
+            "x": 244,
+            "y": 532.203125,
+            "width": 700.71875,
+            "height": 24.6875
+          }
+        },
+        {
+          "tag": "H2",
+          "text": "See how value reaches the community.",
+          "color": "rgb(245, 196, 81)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "0px none rgb(245, 196, 81)",
+          "bounds": {
+            "x": 244,
+            "y": 1373.609375,
+            "width": 333.484375,
+            "height": 24.6875
+          }
+        }
+      ],
+      "overflow": false
+    },
+    "mobile": {
+      "width": 390,
+      "scrollWidth": 380,
+      "readOnlyLabel": {
+        "tag": "A",
+        "text": "DEVNET \u00b7 test SOL \u00b7 read only",
+        "color": "rgb(185, 245, 207)",
+        "background": "rgba(0, 0, 0, 0)",
+        "border": "1px solid rgb(185, 245, 207)",
+        "bounds": {
+          "x": 236.890625,
+          "y": 74.5625,
+          "width": 131.109375,
+          "height": 44
+        }
+      },
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Launch fair.Hold. Earn every day.",
+          "color": "rgb(245, 196, 81)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "0px none rgb(245, 196, 81)",
+          "bounds": {
+            "x": 12,
+            "y": 228.5625,
+            "width": 347.421875,
+            "height": 56.625
+          }
+        },
+        {
+          "tag": "H2",
+          "text": "More visibility for projects. More discovery for you.",
+          "color": "rgb(245, 196, 81)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "0px none rgb(245, 196, 81)",
+          "bounds": {
+            "x": 12,
+            "y": 659.78125,
+            "width": 356,
+            "height": 49.375
+          }
+        },
+        {
+          "tag": "H2",
+          "text": "See how value reaches the community.",
+          "color": "rgb(245, 196, 81)",
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "0px none rgb(245, 196, 81)",
+          "bounds": {
+            "x": 12,
+            "y": 1827.8125,
+            "width": 255.515625,
+            "height": 49.375
+          }
+        }
+      ],
+      "overflow": false
+    },
+    "scope": "Home preview label, visible headings and overflow only; no connected financial acceptance"
+  },
+  "knownClientIssue": {
+    "observed": "Read-only client retries disabled WebSocket and RPC transports; server refuses them.",
+    "fixedInUndeployedCommit": "d6a7ef46"
+  },
+  "initialPublicAttempt": {
+    "deploymentHostClientStatus": 403,
+    "holdRollbackRuntimeVerified": true,
+    "actualBrowserUsedForAcceptance": true
+  }
+}

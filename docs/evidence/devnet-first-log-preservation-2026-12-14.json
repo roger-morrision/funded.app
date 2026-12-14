@@ -1,0 +1,83 @@
+{
+  "checkedAt": "2026-12-14T02:05:10.258948+00:00",
+  "scope": "Preserved currently retained Docker logs only; rotation/completeness and unlogged accepted work remain unknown. Not original-only reconciliation or retirement authority.",
+  "services": [
+    {
+      "role": "app",
+      "driver": "json-file",
+      "retainedDriverFiles": 1,
+      "retainedDriverBytes": 828599,
+      "rotationConfigured": true,
+      "captured": true,
+      "file": "legacy-app-docker.log",
+      "bytes": 672956,
+      "sha256": "a4d007e314d5da3ae624ac16a6a916e3e47b8c6f7f721ff56e5299584c9a227f",
+      "mode": "0o600"
+    },
+    {
+      "role": "agency-buyback-worker",
+      "driver": "json-file",
+      "retainedDriverFiles": 1,
+      "retainedDriverBytes": 4766780,
+      "rotationConfigured": true,
+      "captured": true,
+      "file": "legacy-agency-buyback-worker-docker.log",
+      "bytes": 3797821,
+      "sha256": "95ea34ce4b7d0926c61814a24cc9114f6d422438d27fd7f9cf2fce27e322393d",
+      "mode": "0o600"
+    },
+    {
+      "role": "fee-collector",
+      "driver": "json-file",
+      "retainedDriverFiles": 1,
+      "retainedDriverBytes": 463866,
+      "rotationConfigured": true,
+      "captured": true,
+      "file": "legacy-fee-collector-docker.log",
+      "bytes": 353189,
+      "sha256": "ee34eb1402d5e3d524a1606d9280ab8f7a973f625a63e84cc8fab10f806f067f",
+      "mode": "0o600"
+    },
+    {
+      "role": "buyback-worker",
+      "driver": "json-file",
+      "retainedDriverFiles": 1,
+      "retainedDriverBytes": 53218,
+      "rotationConfigured": true,
+      "captured": true,
+      "file": "legacy-buyback-worker-docker.log",
+      "bytes": 40720,
+      "sha256": "7ed4e5a6005a042dfccd2b200ee3730876e62b4024ce309d3611ae1bf9e3085f",
+      "mode": "0o600"
+    },
+    {
+      "role": "rpc-gateway",
+      "driver": "json-file",
+      "retainedDriverFiles": 1,
+      "retainedDriverBytes": 292,
+      "rotationConfigured": true,
+      "captured": true,
+      "file": "legacy-rpc-gateway-docker.log",
+      "bytes": 194,
+      "sha256": "4e2b087f68d27ee4c578cfdcb2a32e84ddd62f11bee926857aeb09b571238770",
+      "mode": "0o600"
+    },
+    {
+      "role": "price-signer",
+      "driver": "json-file",
+      "retainedDriverFiles": 1,
+      "retainedDriverBytes": 132581,
+      "rotationConfigured": true,
+      "captured": true,
+      "file": "legacy-price-signer-docker.log",
+      "bytes": 91892,
+      "sha256": "3cec98f1d49a2ebdfe618bc5a2071561417e788da9d02caec9053c03f38c142a",
+      "mode": "0o600"
+    }
+  ],
+  "pauseIdentityUnchanged": true,
+  "sourceFinancialMutation": false,
+  "completeAcceptedWorkCensus": false,
+  "rawLogsPublished": false,
+  "localCopyHashesVerified": true
+}

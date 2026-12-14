@@ -1,14 +1,15 @@
 import { createHash } from 'node:crypto';
-import bs58 from 'bs58';
 import { PublicKey } from '@solana/web3.js';
 import { createAssociatedTokenAccountIdempotentInstruction, getAssociatedTokenAddressSync } from '@solana/spl-token';
 import { buildTokenApprovalInstruction, buildTokenDisbursementInstruction, deriveTokenLedgerV3, decodeTokenLedgerV3,
   deriveAgencyPolicyV3 } from '../mint-router-v3-token.js';
-import { signTransaction } from './transaction-signing.mjs';
 import { verifyWalletPaidClaim, walletClaimExpiry } from './wallet-paid-claim.mjs';
 import {walletClaimAtaRent} from './wallet-claim-ata-rent.mjs';
 
 const fail = (status, message, code) => Object.assign(new Error(message), { status, ...(code ? { code } : {}) });
+export const pairedClaimExecutionError=()=>fail(503,
+  'Pair-token claim execution is unavailable until durable originals and exact native receipts can be verified.',
+  'PAIRED_CLAIM_ARCHIVE_UNAVAILABLE');
 export const pairedRewardVault = (programId, keeper, mint) => PublicKey.findProgramAddressSync(
   [Buffer.from('reward-vault-v1'), new PublicKey(keeper).toBuffer(), new PublicKey(mint).toBuffer()], new PublicKey(programId))[0];
 
@@ -41,39 +42,13 @@ export async function pairedClaimInstructions({ connection, programId, keeper, l
   return { instructions, destination, owner, quoteMint:quote, tokenProgram, category, beneficiary, amount, ledgerAddress, program, level:share.level || null };
 }
 
-const tokenBalance = async (connection, address) => {
-  try { return BigInt((await connection.getTokenAccountBalance(address, 'finalized')).value.amount); }
-  catch (error) { if (!await connection.getAccountInfo(address, 'finalized')) return 0n; throw error; }
-};
-
-async function finalized(connection, signature, { timeoutMs, pollMs, sleep }) {
-  for (const deadline = Date.now() + timeoutMs; Date.now() < deadline;) {
-    const status = (await connection.getSignatureStatuses([signature], { searchTransactionHistory:true }))?.value?.[0];
-    if (status?.err) throw fail(409, `The claim transaction failed: ${JSON.stringify(status.err)}`);
-    if (status?.confirmationStatus === 'finalized') return;
-    await sleep(pollMs);
-  }
-  throw fail(202, 'The claim was sent and is still being confirmed. Check again shortly.', 'PAIRED_CLAIM_PENDING');
-}
-
-// Checks the wallet signed exactly the prepared payout, adds the authority's signature, sends
-// it and confirms the coin's ledger and the recipient's token account moved by the payout.
-export async function submitPairedClaim({ connection, keeper, built, signedTransaction, wallet, sign = signTransaction,
-  timeoutMs = 90_000, pollMs = 1000, sleep = ms => new Promise(resolve => setTimeout(resolve, ms)) }) {
+// Until an owned durable journal and native receipt verifier are implemented,
+// a valid wallet approval cannot authorize authority signing or transport.
+export async function submitPairedClaim({ connection, keeper, built, signedTransaction, wallet }) {
   const transaction = verifyWalletPaidClaim({ signedTransaction, instructions:built.instructions, wallet, authority:keeper.publicKey });
   if (await walletClaimExpiry(connection, transaction, {extraLamports:built.extraLamports??0n,
     extraRent:async()=>built.owner.equals(new PublicKey(wallet))
       ?walletClaimAtaRent({connection,mint:built.quoteMint,owner:built.owner,destination:built.destination,tokenProgram:built.tokenProgram}):0}) === null)
     throw fail(409, 'The wallet approval expired. Claim again.', 'WALLET_APPROVAL_EXPIRED');
-  const [before, ledgerBefore] = await Promise.all([tokenBalance(connection, built.destination),
-    connection.getAccountInfo(built.ledgerAddress, 'finalized').then(info => decodeTokenLedgerV3(info.data))]);
-  await sign(transaction, [keeper], { mode:'partial' });
-  const signature = bs58.encode(transaction.signature);
-  await connection.sendRawTransaction(transaction.serialize(), { skipPreflight:false, preflightCommitment:'confirmed', maxRetries:2 });
-  await finalized(connection, signature, { timeoutMs, pollMs, sleep });
-  const [after, ledgerAfter] = await Promise.all([tokenBalance(connection, built.destination),
-    connection.getAccountInfo(built.ledgerAddress, 'finalized').then(info => decodeTokenLedgerV3(info.data))]);
-  if (after - before !== built.amount || ledgerAfter.withdrawn[built.category] - ledgerBefore.withdrawn[built.category] !== built.amount)
-    throw fail(409, `Finalized claim ${signature} lacks exact ledger and token account deltas.`);
-  return { signature, amount:String(built.amount), recipient:built.owner.toBase58(), balanceDeltaVerified:true };
+  throw pairedClaimExecutionError();
 }

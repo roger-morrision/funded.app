@@ -17,6 +17,7 @@ import { commitReviewedCycles } from './reward-cycle-commit.mjs';
 import { backfillPaymentSignatures } from './reward-signature-backfill.mjs';
 import {recoverSavedRewardPayouts} from './reward-payout-recovery.mjs';
 import {createDirectRewardRecorder} from './direct-reward-scheduler.mjs';
+import {createGenerationRewardBoundary,createGenerationRewardStoreCoordinator,capturedGenerationRewardStore,rewardStateSubject,requireGenerationRewardFundingEvidence} from './devnet-generation-reward-boundary.mjs';
 export { unpayableCycleSchedule } from './reward-cycle-expiry.mjs';
 
 const pricedHolderPolicy = config => ['usd-20-hourly-v1', QA_HOLDER_POLICY]
@@ -204,7 +205,8 @@ function publicSchedule(row) {
 
 // protocolWallets: app-owner/authority wallets that hold coins for operational
 // reasons (such as a closed community drop's remainder) and never earn holder rewards.
-export function createRewardScheduler({ store, indexer, chain, quoteReader = null, protocolWallets = [], cluster = chain?.cluster || 'devnet', captureSnapshots = true, captureRetryMs = 1500 }) {
+export function createRewardScheduler({ store, indexer, chain, quoteReader = null, protocolWallets = [], cluster = chain?.cluster || 'devnet', captureSnapshots = true, captureRetryMs = 1500,generation,applicationStore }) {
+  const base=capturedGenerationRewardStore(store),boundary=createGenerationRewardBoundary({generation,applicationStore,rewardStore:base}),coordinator=createGenerationRewardStoreCoordinator({store,boundary});store=coordinator.store;
   const protocolExcluded = [...new Set(protocolWallets.map(String).filter(Boolean))];
   async function register(input) {
     return store.transaction(state => {
@@ -240,6 +242,7 @@ export function createRewardScheduler({ store, indexer, chain, quoteReader = nul
   }
 
   async function recordFundedPool(input) {
+    if(boundary.selected())requireGenerationRewardFundingEvidence(input.generationFundingEvidence);
     const amount = requireUnits(String(input.amount), 'Pool amount');
     if (!input.id || !input.mint || !input.fundingSignature || input.balanceDeltaVerified !== true) throw new Error('A funded pool requires an immutable ID, mint, finalized funding signature, and verified balance delta.');
     const row = { id: String(input.id), mint: String(input.mint), kind: 'holder', asset: String(input.asset || 'SOL'), amount, fundedAt: Number(input.fundedAt || Math.floor(Date.now() / 1000)), fundingSignature: String(input.fundingSignature), balanceDeltaVerified: true, status: 'available' };
@@ -254,9 +257,10 @@ export function createRewardScheduler({ store, indexer, chain, quoteReader = nul
     return row;
   }
 
-  const recordDirectFunded=createDirectRewardRecorder({store,cluster,requireUnits});
+  const recordDirectFunded=createDirectRewardRecorder({store,cluster,requireUnits,generation,applicationStore,generationRewardStore:base});
 
   async function recordSnapshotAirdrop(input) {
+    if(boundary.selected())requireGenerationRewardFundingEvidence(input.generationFundingEvidence);
     const amount = requireUnits(String(input.amount), 'Airdrop reserve amount'), snapshot = input.snapshot;
     if (!input.id || !input.mint || input.asset !== input.mint || !input.eligibilityMint || !input.fundingSignature || input.balanceDeltaVerified !== true) throw new Error('A token airdrop requires the launched-token asset, eligibility mint, immutable ID, finalized funding, and a verified vault delta.');
     if (!snapshot?.finalized || snapshot.mint !== input.eligibilityMint || snapshot.coverage !== 'finalized-sampled-v1') throw new Error('A token airdrop requires a finalized snapshot of its eligibility mint.');
@@ -472,10 +476,13 @@ export function createRewardScheduler({ store, indexer, chain, quoteReader = nul
   }
 
   async function status(now = new Date()) {
-    const rows = await readLockedRewardProjection(store, state => Object.values(state.schedules || {}).sort((a, b) => b.periodStart - a.periodStart).slice(0, 20).map(publicSchedule));
+    const rows = await readLockedRewardProjection(base, state => Object.values(state.schedules || {}).sort((a, b) => b.periodStart - a.periodStart).slice(0, 20).map(publicSchedule));
     const ready = await chain.readiness().catch(error => ({ constrainedPayouts: false, reasons: [String(error.message || error)] }));
     return { policy: AUTOMATIC_REWARDS, serverTime: now.toISOString(), status: ready.constrainedPayouts ? 'active' : 'unavailable', reason: ready.constrainedPayouts ? null : `On-chain automatic payout is unavailable: ${(ready.reasons || []).join(', ')}`, schedules: rows, modes: { creator: 'automatic-after-finalized-funding', holders: 'automatic-SOL-or-token', x: 'automatic-after-verification', community: 'automatic-token-airdrop', referrals: 'manual-claim' } };
   }
 
-  return { register, recordFundedPool, recordDirectFunded, recordSnapshotAirdrop, captureDue, prepare, execute, tick, status };
+  const batch=(name,operation,work)=>(...args)=>coordinator.run(async()=>rewardStateSubject(await base.read(),`reward-${name}`),operation,()=>work(...args));
+  const one=(operation,work)=>input=>coordinator.run(input,operation,()=>work(input),{generationPermit:input.generationPermit});
+  return { register:one('reward-setup',register),recordFundedPool:one('fund',recordFundedPool),recordDirectFunded:one('fund',recordDirectFunded),recordSnapshotAirdrop:one('fund',recordSnapshotAirdrop),
+    captureDue:batch('capture','reward-cycle',captureDue),prepare:batch('prepare','reward-cycle',prepare),execute:batch('execute','payout',execute),tick:batch('tick','payout',tick),status };
 }

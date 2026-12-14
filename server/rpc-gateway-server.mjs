@@ -1,6 +1,7 @@
 import {createServer} from 'node:http';
 import {WebSocketServer,WebSocket} from 'ws';
 import {RPC_WRITE_OUTCOME,RPC_WRITE_OUTCOME_HEADER} from './rpc-write-outcome.mjs';
+import {refuseDevnetResetPreviewTransport} from './devnet-reset-preview.mjs';
 
 async function body(req){
   const chunks=[];let size=0;
@@ -11,6 +12,13 @@ async function body(req){
 // SDK signature subscriptions share one HTTP status poll across every client.
 // No second upstream connection or provider WebSocket subscription is opened.
 export function createRpcSignatureServer({gateway,pollIntervalMs=2000,maxSubscriptions=512}={}){
+  if(gateway.resetPreview){
+    const server=createServer((_req,res)=>{res.writeHead(503,{'cache-control':'no-store'});res.end();});
+    server.on('upgrade',refuseDevnetResetPreviewTransport);server.on('connect',refuseDevnetResetPreviewTransport);
+    return{server,poll:async()=>{},subscriptionCount:()=>0,close:async()=>{
+      if(server.listening)await new Promise(resolve=>{server.closeAllConnections();server.close(resolve);});
+    }};
+  }
   const server=createServer((_req,res)=>{res.writeHead(404);res.end();});
   const sockets=new WebSocketServer({server,maxPayload:16384,perMessageDeflate:false});
   const subscriptions=new Map();let sequence=0,polling=false,closed=false;
@@ -73,6 +81,8 @@ export function createRpcGatewayServer({gateway}={}){
     if(req.method!=='POST'||req.url!=='/')return json(404,{error:'Not found'});
     try{
       const input=await body(req);
+      const previewDenied=gateway.previewRefusal?.(input);
+      if(previewDenied)return json(previewDenied.httpStatus,previewDenied.body,previewDenied[RPC_WRITE_OUTCOME]);
       if(Array.isArray(input)){
         if(!input.length||input.length>100)return json(400,{error:'A batch must contain 1 to 100 requests'});
         const results=await Promise.all(input.map(request=>gateway.request(request)));return json(200,results.map(row=>row.body));

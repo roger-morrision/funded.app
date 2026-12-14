@@ -12,6 +12,7 @@ COPY server/rpc-gateway.mjs server/rpc-gateway-server.mjs server/redis-rpc-cache
 COPY scripts/run-rpc-gateway.mjs scripts/check-rpc-gateway-image.mjs ./scripts/
 COPY server/rpc-submission-policy.mjs server/rpc-json.mjs server/rpc-write-outcome.mjs ./server/
 COPY server/rpc-start-queue.mjs server/latency-metrics.mjs ./server/
+COPY server/devnet-reset-preview.mjs ./server/
 COPY config/mainnet-deployment-plan.json config/mainnet-program-release.json ./config/
 ARG FUNDED_SOURCE_REVISION
 LABEL org.opencontainers.image.source="https://github.com/roger-morrision/funded.app" \

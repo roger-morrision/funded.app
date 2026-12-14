@@ -6,10 +6,11 @@ import {developerLockConfig} from './developer-token-lock.mjs';
 import {developerLockAddresses,decodeDeveloperTokenLock,developerReleaseInstructions,DEVELOPER_TOKEN_LOCK_PROGRAM_ID} from '../developer-token-lock.js';
 import {verifyDeveloperRelease} from '../developer-token-release.js';
 import {executeDeveloperRelease} from './developer-release-journal.mjs';
+import {requireGenerationFinancialBoundary,generationBoundaryHash} from './devnet-generation-financial-boundary.mjs';
 
 export function createDeveloperAutoRelease({store,solanaCluster,solanaRpcUrl,v3AuthorityKeypair,env=process.env,logger=console,
   connection=new SharedRpcConnection(solanaRpcUrl,'finalized'),configReader=developerLockConfig,execute=executeDeveloperRelease,
-  scheduleTimeout=setTimeout,cancelTimeout=clearTimeout,now=Date.now}) {
+  scheduleTimeout=setTimeout,cancelTimeout=clearTimeout,now=Date.now,generation}) {
   const enabled=solanaCluster==='devnet'&&env.FUNDED_DEVELOPER_AUTO_RELEASE_ENABLED==='true'&&env.FUNDED_API_ONLY!=='true';
   const worker=createWorkerLifecycle({name:'developer-auto-release',scheduleTimeout,cancelTimeout});
   let running=false,started=false,cursor=0;
@@ -18,7 +19,7 @@ export function createDeveloperAutoRelease({store,solanaCluster,solanaRpcUrl,v3A
     let examined=0,released=0,pending=0;const failures=[];
     try{
       if(await connection.getGenesisHash()!=='EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG')throw Error('Automatic developer release requires Devnet.');
-      const authority=v3AuthorityKeypair();if(!authority)throw Error('Automatic release payer unavailable.');
+      let authority;
       const state=await store.read();
       const launches=Object.values(state.launches||{}).filter(l=>l.onchainVerified===true&&l.cluster==='devnet'&&l.developerTokenLock?.verified===true
         &&/^[1-9]\d*$/.test(l.developerTokenLock.amount||'')&&l.creatorWallet);
@@ -28,6 +29,8 @@ export function createDeveloperAutoRelease({store,solanaCluster,solanaRpcUrl,v3A
         const launch=candidates[(cursor+i)%candidates.length];examined++;
         try{
           const mint=launch.mint,creator=launch.creatorWallet,programId=launch.developerTokenLock.programId||DEVELOPER_TOKEN_LOCK_PROGRAM_ID;
+          await requireGenerationFinancialBoundary({generation,store,mint,operation:'developer-release',intentId:`${programId}:${mint}`,intentHash:generationBoundaryHash({mint,creator,programId,lock:launch.developerTokenLock}),phase:'acquire'});
+          authority ||=v3AuthorityKeypair();if(!authority)throw Error('Automatic release payer unavailable.');
           let config=configs.get(programId);if(!config){config=await configReader({connection,env,programId,cluster:solanaCluster});configs.set(programId,config);}
           if(!config.ready||config.programId!==programId)throw Error('Escrow deployment verification unavailable.');
           const addresses=developerLockAddresses({mint,creator,programId});
@@ -46,7 +49,7 @@ export function createDeveloperAutoRelease({store,solanaCluster,solanaRpcUrl,v3A
           if(!tokens.owner.equals(addresses.lock)||!tokens.mint.equals(new PublicKey(mint))||tokens.delegate||tokens.closeAuthority
             ||!lock.releasedAt&&tokens.amount<BigInt(lock.amount))throw Error('Developer escrow custody differs.');
           const payer=authority.publicKey.toBase58();
-          const result=await execute({store,connection,authority,intent:{cluster:'devnet',programId,mint,creator,payer,amount:lock.amount,unlockAt:lock.unlockAt,approvedHash:config.programDataSha256},
+          const result=await execute({store,connection,authority,generation,intent:{cluster:'devnet',programId,mint,creator,payer,amount:lock.amount,unlockAt:lock.unlockAt,approvedHash:config.programDataSha256},
             prepare:async()=>{
               const latest=await connection.getLatestBlockhash('finalized');
               const rentLamports=await connection.getAccountInfo(addresses.source,'finalized')?0:await connection.getMinimumBalanceForRentExemption(512,'finalized');

@@ -7,15 +7,17 @@ import {v3ReferralUpline} from './v3-referral-entitlement.mjs';
 import {verifyAppTradeReferralReceipt} from './app-trade-referral-receipt.mjs';
 import {createAppTradeReferralClaims} from './app-trade-referral-claims.mjs';
 import {verifyAppTradeReferralPool} from './app-trade-referral-pool.mjs';
+import {selectDevnetGenerationAdmission} from './devnet-generation-admission.mjs';
 const fail=(status,message)=>Object.assign(Error(message),{status});
 const key=value=>{try{return new PublicKey(value).toBase58();}catch{throw fail(400,'A valid wallet or mint is required.');}};
 const exact=value=>{if(typeof value!=='string'||! /^(0|[1-9]\d{0,39})$/.test(value))throw fail(400,'An exact raw quote amount is required.');return BigInt(value);};
 
-export function createAppTradeReferralService({store,connection,cluster,treasury,referralSigner,readPolicy,now=Date.now}) {
+export function createAppTradeReferralService({store,connection,cluster,treasury,referralSigner,readPolicy,now=Date.now,generation}) {
  const rpc=()=>typeof connection==='function'?connection():connection;
- const claims=createAppTradeReferralClaims({store,connection,cluster,referralSigner,now});
+ const claims=createAppTradeReferralClaims({store,connection,cluster,referralSigner,now,generation});
  async function readiness(){
   if(cluster!=='devnet')return {ready:false,cluster,reason:'App trading-fee referrals require Devnet.'};
+  const selected=selectDevnetGenerationAdmission(generation);if(selected){selected.assertStoreBindings({store});await selected.assertReleaseCurrent();return {ready:false,cluster,financialAdmission:false,reason:'Generation financial source permits are unavailable.'};}
   try{const signer=await referralSigner();const vault=key(signer?.publicKey),target=key(typeof treasury==='function'?treasury():treasury);
    if(typeof signer?.remoteSign!=='function'&&!(signer?.secretKey instanceof Uint8Array&&signer.secretKey.length===64))throw Error('The referral payout signing handle is unavailable.');
    if(signer?.remoteRole&&signer.remoteRole!=='referral')throw Error('The dedicated referral signer is required.');
@@ -27,6 +29,7 @@ export function createAppTradeReferralService({store,connection,cluster,treasury
  }
  return {readiness,claims:claims.claims,claim:claims.claim,reservedLamports:claims.reservedLamports,
   async quote(input={}){
+   const selected=selectDevnetGenerationAdmission(generation);if(selected){selected.assertStoreBindings({store});await selected.assertReleaseCurrent();return selected.prepareTradeFeeQuote(input);}
    const ready=await readiness();if(!ready.ready)throw fail(503,ready.reason);
    const trader=key(input.trader),mint=key(input.mint),quoteMint=key(input.quoteMint||NATIVE_MINT);
    if(!['buy','sell'].includes(input.side))throw fail(400,'Trade side must be buy or sell.');
@@ -53,7 +56,7 @@ export function createAppTradeReferralService({store,connection,cluster,treasury
    const quote={id:randomUUID(),cluster,trader,mint,side:input.side,quoteMint,quoteDecimals:decimals,quoteAmountRaw:String(amount),
     tradeBps:active.tradeBps,treasury:ready.treasury,referralVault:ready.referralVault,...allocation,upline,policy,policyRevision:active.revision,
     ...(poolAddress?{poolAddress}:{}),
-    createdAt:new Date(created).toISOString(),expiresAt:new Date(created+300000).toISOString()};
+    createdAt:new Date(created).toISOString(),expiresAt:new Date(created+300000).toISOString(),...(await selectDevnetGenerationAdmission(generation)?.tradeQuoteBinding())};
    await store.update(current=>{
     current.appTradeReferralQuotes||={};const rows=Object.values(current.appTradeReferralQuotes);
     const owned=rows.filter(row=>row.trader===trader),day=quote.createdAt.slice(0,10);
@@ -66,16 +69,17 @@ export function createAppTradeReferralService({store,connection,cluster,treasury
   },
   async record({quoteId,signature}={}){
    if(cluster!=='devnet')throw fail(503,'App trading-fee referrals require Devnet.');
+   const selected=selectDevnetGenerationAdmission(generation);if(selected){selected.assertStoreBindings({store});await selected.assertReleaseCurrent();}
    const state=await store.read(),quote=state.appTradeReferralQuotes?.[quoteId];if(!quote)throw fail(404,'Saved trade referral quote is unavailable.');
    if(Object.values(state.appTradeReferralReceipts||{}).some(row=>row.signature===signature&&row.quote.id!==quoteId))
     throw fail(409,'This trade signature already funded another quote.');
    const existing=state.appTradeReferralReceipts?.[quoteId];
-   if(existing){if(existing.signature!==signature)throw fail(409,'This quote already has another trade receipt.');if(existing.finalized)return existing;}
-   const receipt=await verifyAppTradeReferralReceipt({connection:rpc(),quote,signature});
+   if(existing){if(existing.signature!==signature)throw fail(409,'This quote already has another trade receipt.');if(existing.finalized&&!selected)return existing;}
+   const receipt=selected?await selected.verifyTradeFeeSource({quoteId,signature}):await verifyAppTradeReferralReceipt({connection:rpc(),quote,signature});
    return store.update(current=>{current.appTradeReferralReceipts||={};const rows=Object.values(current.appTradeReferralReceipts);
     if(rows.some(row=>row.signature===signature&&row.quote.id!==quoteId))throw fail(409,'This trade signature already funded another quote.');
     const prior=current.appTradeReferralReceipts[quoteId];if(prior&&prior.signature!==signature)throw fail(409,'This quote already has another trade receipt.');
-    current.appTradeReferralReceipts[quoteId]=receipt;return receipt;});
+    current.appTradeReferralReceipts[quoteId]=receipt;if(selected)selected.bindTradeFeeSource(current,{quoteId,verifiedReceipt:receipt});return receipt;});
   }
  };
 }

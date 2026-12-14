@@ -2,6 +2,7 @@ import { Connection, PublicKey } from '@solana/web3.js';
 import { PUMP_SDK, bondingCurvePda } from '@pump-fun/pump-sdk';
 import { assertRpcNetwork } from '../../solana-network.js';
 import { verifyPumpLaunch } from '../launch-verification.mjs';
+import {selectDevnetGenerationAdmission} from '../devnet-generation-admission.mjs';
 
 // Paired launches: a plain pump.fun create_v2 whose bonding curve is quoted in a
 // token the Pump program accepts (SOL, USDC, xStocks, ...). The creator's wallet
@@ -16,12 +17,13 @@ export function pairLaunchEnabled({ solanaCluster, env = process.env }) {
 }
 
 export function createPairLaunchRoutes({ solanaCluster, solanaRpcUrl, store, pairQuotes, body, respond, env = process.env,
-  connectionFactory = url => new Connection(url, 'finalized') }) {
+  connectionFactory = url => new Connection(url, 'finalized'),generation }) {
   async function verify({ mint, signature }) {
     const connection = connectionFactory(solanaRpcUrl);
     if (solanaCluster === 'devnet') await assertRpcNetwork(connection, solanaCluster);
-    let proof;
-    try { proof = await verifyPumpLaunch({ connection, mint, signature, commitment:'finalized', cluster:solanaCluster }); }
+    const selected=selectDevnetGenerationAdmission(generation,env);if(selected){selected.assertStoreBindings({store});await selected.assertReleaseCurrent();}
+    let proof,creation;
+    try { if(selected){const checked=await selected.verifyNativeCreation({mint,signature,expectedKind:'plain-pair-launch'});proof=checked.proof;creation=checked.creation;}else proof = await verifyPumpLaunch({ connection, mint, signature, commitment:'finalized', cluster:solanaCluster }); }
     catch (error) {
       if (String(error.message).includes('is not finalized'))
         throw Object.assign(new Error('The Pump creation transaction is not finalized yet.'), { statusCode:409 });
@@ -41,11 +43,11 @@ export function createPairLaunchRoutes({ solanaCluster, solanaRpcUrl, store, pai
       throw Object.assign(new Error('The coin creator did not sign its launch.'), { statusCode: 400 });
     const quotes = await pairQuotes.read().catch(() => ({ quotes: [] }));
     const quote = quoteMint === WSOL ? { symbol: 'SOL' } : quotes.quotes.find(row => row.mint === quoteMint) || null;
-    return { ...proof, quoteMint, quoteSymbol: quote?.symbol || null };
+    const record={ ...proof, quoteMint, quoteSymbol: quote?.symbol || null };if(selected)await selected.verifyRegistrationPolicy({creation,record});return {record,creation,selected};
   }
   return async function handlePairLaunch(req, res, url) {
     if (url.pathname === '/api/pair-launch/status' && req.method === 'GET') {
-      respond(res, 200, { cluster: solanaCluster, enabled: pairLaunchEnabled({ solanaCluster, env }) });
+      const selected=selectDevnetGenerationAdmission(generation,env);respond(res, 200, { cluster: solanaCluster, enabled: !selected&&pairLaunchEnabled({ solanaCluster, env }),...(selected?{generationAdmission:selected.publicDescriptor()}: {}) });
       return true;
     }
     if (url.pathname !== '/api/pair-launch/record' || req.method !== 'POST') return false;
@@ -54,10 +56,11 @@ export function createPairLaunchRoutes({ solanaCluster, solanaRpcUrl, store, pai
     const mint = String(input?.mint || ''), signature = String(input?.signature || '');
     if (!MINT.test(mint) || !SIGNATURE.test(signature)) { respond(res, 400, { error: 'A coin address and launch signature are required.' }); return true; }
     try {
-      const record = await verify({ mint, signature });
+      const {record,creation,selected} = await verify({ mint, signature });
       const saved = await store.update(state => {
         state.pairLaunches ||= {};
         state.pairLaunches[mint] = { ...record, recordedAt:state.pairLaunches[mint]?.recordedAt || new Date().toISOString() };
+        if(selected)selected.bindRegisteredSource(state,{creation,record:state.pairLaunches[mint],kind:'plain-pair-launch'});
         return state.pairLaunches[mint];
       });
       respond(res, 201, saved);

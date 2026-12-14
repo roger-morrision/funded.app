@@ -1,0 +1,117 @@
+{
+  "startedAtUtc": "2026-12-14T02:21:37.869333+00:00",
+  "authorization": "not available, you can clear it as it is all testing data",
+  "scope": "Owner-authorized retirement of the identified legacy Devnet testing generation only; historical financial outcomes remain unconfirmed.",
+  "engineVersion": "29.1.3",
+  "legacy": [
+    {
+      "role": "price-signer",
+      "id": "36afd0cf5cfd90744670e2a4f9525a72bce9e6d8c8fa0941029a9e8a5ff8bb17",
+      "image": "sha256:f24cab2a1364225b4c1d7368625589619763bf6caec19a9c86af8e6efb965b5c",
+      "exitCode": 137,
+      "running": false,
+      "paused": false,
+      "restartPolicy": "no",
+      "networkAttachments": 0,
+      "originalProcessesGone": true,
+      "retainedWritableLayerImage": "sha256:1c1c562a3a4965c5dcce31a231f9f83e2892cf34caea1316b8b99419bf3586f0"
+    },
+    {
+      "role": "rpc-gateway",
+      "id": "f690d54b35cce6a7fb6f09a81a53dcd18e2bbb894f8db65eb6c6c2ed042384af",
+      "image": "sha256:0f2cab3f12f1d1c25ff499292c809334aae3c4d1ce27a9b0a2b959665fc36604",
+      "exitCode": 137,
+      "running": false,
+      "paused": false,
+      "restartPolicy": "no",
+      "networkAttachments": 0,
+      "originalProcessesGone": true,
+      "retainedWritableLayerImage": "sha256:894973448f2c8c2016744b43b75b1c2d9f06880f38673086053ac77d12f33783"
+    },
+    {
+      "role": "buyback-worker",
+      "id": "95634fe6b37a2c4ea4e5bec2cc7b9e373e6fa2cf10f63d2654b48735295a8752",
+      "image": "sha256:75f63b1cd0a17cfb6367a8001119396f4e696553bc1e6d66d5e7b7c73585255d",
+      "exitCode": 137,
+      "running": false,
+      "paused": false,
+      "restartPolicy": "no",
+      "networkAttachments": 0,
+      "originalProcessesGone": true,
+      "retainedWritableLayerImage": "sha256:e05c6f9c207976c401ac1b3f47f51bba578b2c7994641fc2dad9840e94ee6fbc"
+    },
+    {
+      "role": "fee-collector",
+      "id": "94f2496e188d11bfdc4c4f3eeb6989566a0eed0fe1f6a66566dadb8eaa182db6",
+      "image": "sha256:75f63b1cd0a17cfb6367a8001119396f4e696553bc1e6d66d5e7b7c73585255d",
+      "exitCode": 137,
+      "running": false,
+      "paused": false,
+      "restartPolicy": "no",
+      "networkAttachments": 0,
+      "originalProcessesGone": true,
+      "retainedWritableLayerImage": "sha256:646b3b45cc3b50dc5ef0830fccd3874eedee18cd1e8a9d19d6a5f9246ba35f9f"
+    },
+    {
+      "role": "agency-buyback-worker",
+      "id": "b7844764a63d5f10a8e26dd058510009caf8e361fe2779809c7c36921043c9db",
+      "image": "sha256:5fb5b506ed95af5752791338721be275a2e5bb0eecdab25f09023b8683edc129",
+      "exitCode": 137,
+      "running": false,
+      "paused": false,
+      "restartPolicy": "no",
+      "networkAttachments": 0,
+      "originalProcessesGone": true,
+      "retainedWritableLayerImage": "sha256:a4bd046482273cda7f165e1a7ffd74218b006d9852aa06dbde588c9dc9185bc0"
+    },
+    {
+      "role": "app",
+      "id": "57c344dfbed0d2066019b90f4193d877550c44f027bde7052225ed09d4258a1a",
+      "image": "sha256:5fb5b506ed95af5752791338721be275a2e5bb0eecdab25f09023b8683edc129",
+      "exitCode": 137,
+      "running": false,
+      "paused": false,
+      "restartPolicy": "no",
+      "networkAttachments": 0,
+      "originalProcessesGone": true,
+      "retainedWritableLayerImage": "sha256:997a45597267e7436917b2af4218b1c30cb8e32e447924f4d99641efecc81b9f"
+    }
+  ],
+  "snapshots": [
+    {
+      "file": "pre-retirement-funded-devnet.pgdump",
+      "bytes": 3852842,
+      "sha256": "45b235947e0dbc6ed497155f64de2295421f44d51822069ac86a0d43fb8e7d22"
+    },
+    {
+      "file": "pre-retirement-automatic-rewards.json",
+      "bytes": 16570588,
+      "sha256": "2fe31f01731dfa22c68967c2f105eb1e3a368b6dd4289ed668063952e7c2cd6c"
+    },
+    {
+      "file": "post-retirement-funded-devnet.pgdump",
+      "bytes": 3852842,
+      "sha256": "1a1ef58c0e66656b40e810b139cc7dbfa06338c2327ae9b5ca66ebbe33950665"
+    },
+    {
+      "file": "post-retirement-automatic-rewards.json",
+      "bytes": 16570588,
+      "sha256": "2fe31f01731dfa22c68967c2f105eb1e3a368b6dd4289ed668063952e7c2cd6c"
+    }
+  ],
+  "separateUnpauseCommand": false,
+  "cleanDrainCertified": false,
+  "nativeFinancialOutcomesCertified": false,
+  "mainnetMutationAuthorized": false,
+  "initialAttemptRefusal": "Snapshot CLI output did not match the assumed digest format after price-signer kill; preserved tag was independently resolved and validated before this reviewed continuation.",
+  "completedAtUtc": "2026-12-14T02:26:19.005328+00:00",
+  "allMainnetBindingsUnchanged": true,
+  "dbCacheTunnelHoldBindingsUnchanged": true,
+  "legacyProcessRetirement": "owner-authorized-testing-reset",
+  "newGenerationActivated": false,
+  "financialAdmission": false,
+  "reviewedScriptSha256": "c7de221c7868418bd8a04cc084147f9c5d570c9a7f053f6bca43b78d82b1a188",
+  "privateSnapshotLocalHashesVerified": true,
+  "publicDevnetStatusAfter": "financial-recovery-hold",
+  "publicMainnetClusterAfter": "mainnet-beta"
+}

@@ -7,10 +7,11 @@ import {metadataStatement} from '../../devnet-metadata.js';
 import {createMetadataPublisher,verifyPublishedMetadata} from '../metadata-publication.mjs';
 import {assertRpcNetwork,SOLANA_GENESIS} from '../../solana-network.js';
 import {metadataStatementHash} from '../../atomic-launch-authorization.js';
+import {selectDevnetGenerationAdmission} from '../devnet-generation-admission.mjs';
 
 // Dispatch after the shared HTTP authorization/rate checks and before wallet routes.
 export function createTokenMetadataRoutes({store,solanaCluster,solanaRpcUrl,devnetMetadataOrigin,body,respond,
-  allowMainnetPublishing = false, atomicLaunchEnabled = false,
+  allowMainnetPublishing = false, atomicLaunchEnabled = false,generation,
   connectionFactory=url=>new Connection(url,'confirmed'),
   publish = null, publisherFactory = createMetadataPublisher, verifyPublication = verifyPublishedMetadata}) {
   return async (req,res,url) => {
@@ -22,6 +23,10 @@ export function createTokenMetadataRoutes({store,solanaCluster,solanaRpcUrl,devn
     const input=await body(req);
     const atomicEnabled=typeof atomicLaunchEnabled==='function'?await atomicLaunchEnabled():atomicLaunchEnabled;
     const {record,image,imageType,banner,bannerType}=validateInput(()=>parseSignedMetadata(input,{cluster:solanaCluster,atomicLaunchEnabled:atomicEnabled===true}));
+    const selected=selectDevnetGenerationAdmission(generation);if(selected){
+      selected.assertStoreBindings({store});await selected.assertReleaseCurrent();const intent=input.generationMintIntent;
+      await selected.prepareLaunch({mint:record.mint,creator:record.creatorWallet,kind:intent?.kind,metadataStatementHash:await metadataStatementHash(record),mintIntentSignature:intent?.signature,creatorAuthorization:input});
+    }
     const existing=await store.readMetadata(record.mint);
     if (existing && metadataStatement(existing)!==metadataStatement(record)) {
       respond(res,409,{error:'Immutable metadata already exists for this mint.'}); return true;

@@ -1,0 +1,20 @@
+{
+  "checkedAtUtc": "2026-12-14T02:17:28.358395+00:00",
+  "dockerEngineVersion": "29.1.3",
+  "fixtureNetwork": "none",
+  "fixtureRootFilesystem": "read-only",
+  "fixtureCustodyMounts": 0,
+  "fixtureSignedOrSent": false,
+  "pausedKillCommand": "docker kill --signal KILL <exact nonfinancial fixture ID>",
+  "separateUnpauseCommand": false,
+  "fixtureExitCode": 137,
+  "userspacePulseUnchangedAfterPause": true,
+  "originalFixtureProcessGone": true,
+  "allExistingDevnetAndMainnetBindingsUnchanged": true,
+  "engineSource": "https://raw.githubusercontent.com/moby/moby/docker-v29.1.3/daemon/kill.go",
+  "engineSourceSha256": "ccf76456a3544ec343095bb649428b7c7f24af41a6c5dcd92f1df6d84ec9dab5",
+  "legacyRetirementPerformed": false,
+  "comparison": "Complete mounts sorted by Destination; other captured fields exact.",
+  "earlierRefusals": 3,
+  "earlierRefusalScope": "Raw mount-array comparison differed; final evidence uses destination-keyed semantics."
+}

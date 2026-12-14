@@ -21,6 +21,7 @@ import {createAdminEmailVerification,adminWriteNeedsEmail,ADMIN_EMAIL_AUTHORIZED
 import {createV3RewardFundingRoutes} from './v3-reward-funding.mjs';
 import {handleAdminBoostPricing} from '../admin-boost-pricing.mjs';
 import {createAdminWallets} from '../admin-wallets.mjs';
+import{admitGenerationHttpSources,generationHttpBoundarySelected}from'../devnet-generation-http.mjs';
 import {createAdminWithdrawals} from '../admin-withdrawals.mjs';
 import {createOperationsPayoutPolicy} from '../operations-payout-policy.mjs';
 import {assertRpcNetwork} from '../../solana-network.js';
@@ -44,7 +45,7 @@ const ipLimit = (map, key, limit, windowMs) => {
 };
 
 export function createAdminRoutes({ store, body:readBody, respond, solanaCluster, solanaRpcUrl, automaticRewardStore,
-  keeperKeypair, referralPayoutKeypair, v3AuthorityKeypair, dailyBonusRuntime, env = process.env,protectedSources,
+  keeperKeypair, referralPayoutKeypair, v3AuthorityKeypair, dailyBonusRuntime, generation, env = process.env,protectedSources,
   connectionFactory = url => new Connection(url, 'finalized'),
   verifyResidualReadiness = verifyV3LaunchRouterReadiness,
   reviewResiduals = reviewV3AllocationResiduals,
@@ -53,7 +54,7 @@ export function createAdminRoutes({ store, body:readBody, respond, solanaCluster
   const bodies=new WeakMap();
   const body=req=>{if(!bodies.has(req))bodies.set(req,Promise.resolve().then(()=>readBody(req)));return bodies.get(req);};
   const transferResidual=residualTransferFactory({body,store,solanaCluster,solanaRpcUrl,v3AuthorityKeypair,
-    rewardStore:automaticRewardStore,respond,env});
+    rewardStore:automaticRewardStore,generation,respond,env});
   const challenges = new Map(), attempts = new Map();
   const json = (res, status, value) => { respond(res, status, value); return true; };
   const allowed = () => new Set(String(env.FUNDED_ADMIN_WALLETS || '').split(',').map(value => validWallet(value.trim())).filter(Boolean));
@@ -143,6 +144,14 @@ export function createAdminRoutes({ store, body:readBody, respond, solanaCluster
     const session = currentSession(req);
     if (!session) return json(res, 401, { error:'Sign in with the configured admin wallet.' });
     const sessionId=session.id;
+    // Reject unsupported sources before consuming a one-use email code. An
+    // admitted request still passes every existing confirmation before mutation.
+    if(generationHttpBoundarySelected(generation)&&req.method==='POST'&&/^\/api\/admin\/v3-allocations\/(review|approve|transfer)$/.test(path)){
+      try{
+        const input=await body(req),mint=validWallet(input?.mint);
+        if(mint&&!await admitGenerationHttpSources({generation,store,rewardStore:automaticRewardStore,mints:[mint],req,url,input,context:{wallet:session.wallet},respond,res}))return true;
+      }catch(error){return json(res,error.status||503,{error:error.status?error.message:'Admin verification audit is unavailable. No action was executed.'});}
+    }
     if(path==='/api/admin/email-confirmation'){
       if(req.method!=='POST')return json(res,405,{error:'Use POST.'});
       try{
@@ -205,6 +214,7 @@ export function createAdminRoutes({ store, body:readBody, respond, solanaCluster
       const input=await body(req),mint=validWallet(input.mint),signature=String(input.collectionSignature||'');
       if(!mint||!['creator-wallet','creator-reward'].includes(input.kind)||!/^[a-f0-9]{64}$/.test(input.residualPlanHash||'')
         ||!/^[1-9A-HJ-NP-Za-km-z]{64,88}$/.test(signature))return json(res,400,{error:'A valid reviewed residual transfer is required.'});
+      if(!await admitGenerationHttpSources({generation,store,rewardStore:automaticRewardStore,mints:[mint],req,url,input,context:{wallet:session.wallet},respond,res}))return true;
       refuseQaSelectedAdminResidual({facade:qaSourceActors,mint});
       const suffix=input.kind==='creator-wallet'?'payout':'funding';
       return transferResidual(req,res,new URL(`/api/tokens/${mint}/v3-${input.kind}-${suffix}/${signature}`,origin()));
@@ -244,6 +254,7 @@ export function createAdminRoutes({ store, body:readBody, respond, solanaCluster
         if(!mint||!launch||launch.cluster!=='devnet'||!launch.onchainVerified
           ||launch.pumpFeeRoute?.programId!==env.FUNDED_V3_FEE_ROUTER_PROGRAM_ID)
           throw new Error('A verified registered Devnet V3 mint is required.');
+        if(!await admitGenerationHttpSources({generation,store,rewardStore:automaticRewardStore,mints:[mint],req,url,input,context:{wallet:session.wallet},respond,res}))return true;
         const rpc=connection(),programId=env.FUNDED_V3_FEE_ROUTER_PROGRAM_ID;
         if(await rpc.getGenesisHash()!==DEVNET_GENESIS_HASH)throw new Error('Residual RPC is not Devnet.');
         const ready=await verifyResidualReadiness({connection:rpc,programId,mint,

@@ -9,7 +9,7 @@ const walletQrImage = link => { const code=qrcode(0,'M');code.addData(link);code
 
 // Owns only the mobile relay and QR lifecycle. The app owns the active wallet.
 export function createMobileWalletController({
-  apiRequest, getSolana, getWallet, activateWallet, allowWalletReconnect, completeCombinedSignIn,
+  apiRequest, getSolana, getWallet, activateWallet, allowWalletReconnect, completeCombinedSignIn, getWalletSignInReferralContext = () => null, acceptWalletReferralState = () => {},
   wasWalletManuallyDisconnected, closeDialog, showToast,
   window = globalThis.window, document = globalThis.document,
   sessionStorage, navigator = globalThis.navigator,
@@ -171,7 +171,7 @@ export function createMobileWalletController({
     try {
       const [{ default: nacl }, { decryptPhantomMobileResult, verifyPhantomMobileSession }] = await Promise.all([import('tweetnacl'), import('../../../phantom-mobile-crypto.js')]);
       const challenge = interactiveSignIn && typeof completeCombinedSignIn === 'function'
-        ? await prepareCombinedWalletSignIn(apiRequest, 'phantom-connect', window.location.origin, APP_NET) : null;
+        ? await prepareCombinedWalletSignIn(apiRequest, 'phantom-connect', window.location.origin, APP_NET, getWalletSignInReferralContext(null)) : null;
       assertCurrent(false);
       const flow = await registerMobileWalletFlow();
       assertCurrent(false);
@@ -207,6 +207,7 @@ export function createMobileWalletController({
         }
       }
       assertCurrent();
+      if(signedIn?.walletReferral)acceptWalletReferralState(signedIn,session.publicKey);
       allowWalletReconnect();
       // When the combined sign-in could not complete, ask for the sign-in message now, at connect time (it continues
 // on the phone from this connection), instead of surprising the user after their first protected action.

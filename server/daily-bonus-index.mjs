@@ -14,6 +14,8 @@ import {BONUS_EVIDENCE_COVERAGE_VERSION} from './daily-bonus-evidence-version.mj
 import {assertSolQuotedBonusLaunches} from './daily-bonus-quote-gate.mjs';
 import {provisionalBonusWindow} from './daily-bonus-schedule.mjs';
 import {bonusReferralFields,assertReferralScoring,readBonusReferralTrades} from './daily-bonus-referrals.mjs';
+import {requireGenerationBoundaryAdmission} from './devnet-generation-financial-boundary.mjs';
+import {requireGenerationDailySources,assertGenerationDailyObservation} from './devnet-generation-daily-boundary.mjs';
 
 const signature = /^[1-9A-HJ-NP-Za-km-z]{64,88}$/;
 const launchFingerprint = row => bonusHash({ mint:row.mint, creator:row.creatorWallet,
@@ -23,14 +25,16 @@ const launchFingerprint = row => bonusHash({ mint:row.mint, creator:row.creatorW
 export function createDailyBonusEvidenceIndex({ rewardStore, pageSize = 100,
   pagesPerTick = 64, transactionsPerTick = 128, verifyCollection = verifyV3PumpCollection,
   loadSettlement = loadFinalizedV3Settlement, decodeTrade = dailyBonusTradeRows, completeReceipt,
-  verifyQuotes=assertSolQuotedBonusLaunches }) {
+  verifyQuotes=assertSolQuotedBonusLaunches,store,generation,observation }) {
   const running = new Map();
   async function read({ connection, state, programId, day, now, qaMints, cluster='devnet', eligibilityBasis='collection-time-v1', provisional=false, window:liveWindow,referralScoring,skipAppReferralTrades=false }) {
+    requireGenerationBoundaryAdmission(generation);
     assertReferralScoring(referralScoring);
     if(!['collection-time-v1','settlement-time-v1'].includes(eligibilityBasis))throw new Error('Unknown bonus eligibility basis.');
     const settlementTime=eligibilityBasis==='settlement-time-v1',indexBucket=settlementTime?'dailyBonusSettlementIndexes':'dailyBonusIndexes';
     const window = provisional ? provisionalBonusWindow(day,now,liveWindow) : dailyBonusWindow(day, now);
     if(provisional && !rewardStore.provisionalOnly)throw new Error('Live bonus evidence requires an isolated provisional index.');
+    if(provisional)await assertGenerationDailyObservation({generation,observation,checkpointStore:rewardStore});
     await assertBonusRpc(connection,cluster,{window});
     const finalizedSlot = await connection.getSlot('finalized');
     const finalizedTime = await connection.getBlockTime(finalizedSlot);
@@ -55,11 +59,12 @@ export function createDailyBonusEvidenceIndex({ rewardStore, pageSize = 100,
       && (!window.qa || qaMints === '*' || qaMints?.includes(row.mint))
       && Number.isSafeInteger(row.createdTimestamp) && row.createdTimestamp < window.end)
       .sort((a,b) => a.mint.localeCompare(b.mint));
+    if(!provisional)await requireGenerationDailySources({generation,store,rewardStore,sources:[...launches,...Object.values(job.collections),...Object.values(job.verifiedCollections).map(row=>row.value)],operation:'fund',intentId:`daily-bonus:${day}:index`,intent:{day,programId,cluster}});
     await verifyQuotes({ connection, launches });
     const byMint = new Map(launches.map(row => [row.mint,row]));
     const finish=async evidence=>{
       if(skipAppReferralTrades)return evidence;
-      const app=await readBonusReferralTrades({connection,state,cluster,window,mints:new Set(byMint.keys()),referralScoring});
+      const app=await readBonusReferralTrades({connection,state,cluster,window,mints:new Set(byMint.keys()),referralScoring,generation});
       return app.complete===false?app:{...evidence,...app};
     };
     for (const mint of Object.keys(job.mints)) if (!byMint.has(mint))

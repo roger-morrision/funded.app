@@ -279,6 +279,7 @@ export async function submitPumpDevnetLaunch({ cluster = 'devnet', connection, p
   if (prepareMetadata) {
     onStatus('Storing signed Solana image and metadata before wallet transaction approval…');
     const preparedMetadata = await prepareMetadata({ mint:mint.publicKey.toBase58(), name:launchInput.name, symbol:launchInput.symbol,
+      signGenerationIntent:bytes=>nacl.sign.detached(bytes,mint.secretKey),
       ...(atomicLaunch?{signMetadata:bytes=>nacl.sign.detached(bytes,mint.secretKey)}:{}) });
     metadataHash=preparedMetadata?.metadataStatementHash;
     metadataUri = typeof preparedMetadata === 'string' ? preparedMetadata : preparedMetadata?.uri;

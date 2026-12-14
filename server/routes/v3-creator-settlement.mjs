@@ -1,4 +1,5 @@
 import{guardQaSourceAncillaryConnection,qaSourcePhysicalForSignPermit}from'../devnet-qa-source-physical-v4.mjs';
+import{admitGenerationHttpSources}from'../devnet-generation-http.mjs';
 import{submitQaSourceSettlement}from'../devnet-qa-settlement-original-v4.mjs';
 import{createHash}from'node:crypto';
 import{getQaSourceAdmission,qaSourceStore}from'../devnet-qa-source-admission.mjs';
@@ -23,7 +24,7 @@ import { signTransaction } from '../transaction-signing.mjs';
 import {qaAncillaryBudget,assertQaAncillaryScope,quoteQaAncillaryMaximum,qaAncillaryRentBound,reserveQaAncillaryAttempt,assertQaAncillaryHeld,bindQaAncillarySigned,reconcileQaAncillaryAttempt,guardQaAncillaryConnection} from '../community-qa-ancillary-budget.mjs';
 
 export function createV3CreatorSettlementRoutes({ body, store:baseStore, solanaCluster, solanaRpcUrl,
-  v3AuthorityKeypair, requireAuthorized = () => false, respond, env = process.env, qaSourceAdmission=getQaSourceAdmission({env}),
+  v3AuthorityKeypair, generation, requireAuthorized = () => false, respond, env = process.env, qaSourceAdmission=getQaSourceAdmission({env}),
   connectionFactory = url => new Connection(url, 'finalized'),
   verifyReadiness = verifyV3LaunchRouterReadiness,
   loadCollection = loadFinalizedV3PumpCollection,
@@ -58,6 +59,7 @@ export function createV3CreatorSettlementRoutes({ body, store:baseStore, solanaC
     if (!/^[1-9A-HJ-NP-Za-km-z]{64,88}$/.test(collectionSignature)) {
       return json(res, 400, { error:'A valid collection signature is required.' });
     }
+    if(!await admitGenerationHttpSources({generation,store:baseStore,mints:[mint],req,url,input,respond,res}))return true;
     const programId = String(env.FUNDED_V3_FEE_ROUTER_PROGRAM_ID || '').trim();
     const approvedHash = String(env.FUNDED_V3_PROGRAM_DATA_SHA256 || '').trim();
     if (!programId || !/^[a-f0-9]{64}$/i.test(approvedHash)||!programAllowed(solanaCluster,programId,approvedHash)) {

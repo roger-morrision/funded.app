@@ -13,6 +13,7 @@ import {createCommunitySnapshotArchive} from './community-snapshot-archive.mjs';
 import {isDeepStrictEqual} from 'node:util';
 import {createCommunityRecipientBank,COMMUNITY_RECIPIENT_BANK_DRAIN} from './community-recipient-bank.mjs';
 import {trackProcessOperation} from './process-lifecycle.mjs';
+import {requireGenerationFinancialBoundary,generationBoundaryHash} from './devnet-generation-financial-boundary.mjs';
 
 const key = value => new PublicKey(value).toBase58();
 const recentReadProgramProofs = new Map();
@@ -30,7 +31,7 @@ export function createCommunityClaimService({ connection, store, programId, auth
   cluster = 'devnet', expectedCommunityProgramDataSha256, accountSetup = 'program',
   captureSnapshot = captureExactCommunitySnapshot, captureQaSnapshot = captureQaCommunitySnapshot,
   qaCutoffMint = '', qaCutoffAuthority = '', reserveReader = readCommunityReserveStatus,
-  programEvidence = readProgramDataEvidence,
+  programEvidence = readProgramDataEvidence,generation,
   snapshotArchive=process.env.FUNDED_COMMUNITY_SNAPSHOT_ARCHIVE_DIR?createCommunitySnapshotArchive({directory:process.env.FUNDED_COMMUNITY_SNAPSHOT_ARCHIVE_DIR}):null }) {
   requireSolanaCluster(cluster);
   if(cluster==='mainnet-beta'&&!snapshotArchive) throw new Error('Mainnet community eligibility requires a durable original snapshot archive.');
@@ -39,6 +40,7 @@ export function createCommunityClaimService({ connection, store, programId, auth
   if(snapshotArchive&&(!/^[a-f0-9]{64}$/.test(snapshotArchive.identity)||typeof snapshotArchive.save!=='function'||typeof snapshotArchive.read!=='function'))
     throw new Error('An explicit durable snapshot archive adapter is required.');
   const program = new PublicKey(programId), issuer = new PublicKey(authority), eligible = new PublicKey(eligibilityMint);
+  const boundary=(mint,action,input={})=>requireGenerationFinancialBoundary({generation,store,mint:key(mint),operation:'community',intentId:`community:${key(mint)}:${action}`,intentHash:generationBoundaryHash({mint:key(mint),action,programId:String(program),authority:String(issuer),...input}),phase:'acquire'});
   // The native reserve verifier can itself fail before another RPC in its fan-out settles.
   const nativeRecipientReader = () => new Proxy(connection, {
     get(target, name) {
@@ -123,6 +125,7 @@ export function createCommunityClaimService({ connection, store, programId, auth
 
   async function prepareFresh({ mint, creator, reservedTokens, fundingSignature, migrationSignature,
     snapshotBasis = 'pump-migration' }) {
+    const scope={creator,reservedTokens,fundingSignature,migrationSignature,snapshotBasis};await boundary(mint,'prepare',scope);
     const genesisHash=await assertNetwork();
     const launchMint = new PublicKey(mint), creatorAddress = key(creator);
     if (!['pump-migration', 'devnet-qa-cutoff'].includes(snapshotBasis))
@@ -199,6 +202,7 @@ export function createCommunityClaimService({ connection, store, programId, auth
       record.snapshotEvidence=archivePointer;
     }
     const manifest=record.manifest;
+    await boundary(mint,'prepare',scope);
     const saved=await store.transaction(state => {
       state.communityDrops ||= {};
       const prior = state.communityDrops[record.mint];
@@ -241,6 +245,7 @@ export function createCommunityClaimService({ connection, store, programId, auth
         throw new Error('Community manifest for this mint is immutable and conflicts with new preparation inputs.');
       return structuredClone(prior);
     }
+    await boundary(args.mint,'prepare',args);
     // Factories are recreated per HTTP request. Share only the in-flight exact
     // intent for this persistent store and verified program configuration.
     let jobs=pendingPreparations.get(store);if(!jobs){jobs=new Map();pendingPreparations.set(store,jobs);}
@@ -255,6 +260,7 @@ export function createCommunityClaimService({ connection, store, programId, auth
   }
 
   async function openingInstruction(mint) {
+    await boundary(mint,'open');
     await assertReviewedProgram();
     const record = await prepared(mint);
     if(expiredLegacy(record))throw new Error('Expired legacy community manifests allow receipt reconciliation only.');
@@ -272,6 +278,7 @@ export function createCommunityClaimService({ connection, store, programId, auth
   }
 
   async function approvalInstruction({ mint, appOwner }) {
+    await boundary(mint,'approve',{appOwner:key(appOwner)});
     await assertReviewedProgram();
     const record = await prepared(mint);
     if(expiredLegacy(record))throw new Error('Expired legacy community manifests allow receipt reconciliation only.');
@@ -399,6 +406,7 @@ export function createCommunityClaimService({ connection, store, programId, auth
   }
 
   async function claimInstruction({ mint, wallet }) {
+    await boundary(mint,'claim',{wallet:key(wallet)});
     const proof = await recipientProof({ mint, wallet, allowRecentProgramProof:false });
     if (proof.status !== 'claimable') throw new Error(proof.reason || 'No verified unclaimed community allocation exists for this wallet.');
     const record = await prepared(mint);
