@@ -7,7 +7,17 @@ beside it as the `richpad-*` containers and **must never be touched** by a funde
 Deploy only when the user asks. Other chat sessions work in this checkout and may deploy too, so always
 start from what is running now, never from a remembered compose file.
 
-## Current safety addendum — 13 December 2026
+## Later recovery checkpoint — 13 December 2026
+
+The later `f1dc7a2a` recovery release placed the Devnet app in a financial-admission
+hold and preserved six original financial producer containers frozen, with their
+original memory and stores. Their clean retirement was not certified. Preserve
+that recovery boundary until the original payouts are reconciled; the historical
+activation and rollback commands below do not authorize restarting, recreating,
+unpausing or reconnecting those producers. Verify the latest per-service state
+before any future release.
+
+## Earlier safety addendum — 13 December 2026
 
 This addendum supersedes the historical activation, rollback and password-login procedure below for the current deployment. The live app configuration is outside `activate-remote.py`'s supported `/opt/funded-vip-devnet/.../compose.json` layout. **Do not use that historical activation helper or run the old rollback commands against the current services.** Its reservation-preservation helper is not wired in, and copying the old app configuration alone would omit later service-specific recovery changes.
 
@@ -77,7 +87,7 @@ them, never copy them into the repo or a compose file, and never put a secret in
 ## Release procedure
 
 1. **Commit first.** Build exactly what is committed: `git status` clean for your files,
-   `npm run check` and `node --test tests/*.test.mjs` pass.
+   `npm run check` and `npm run build` pass. The former Node unit suite has been removed.
 2. **Archive and upload** (rev = `git rev-parse HEAD`, short = first 8 characters):
    ```bash
    git archive --format=tar.gz -o funded-vip-src-<short>.tar.gz HEAD

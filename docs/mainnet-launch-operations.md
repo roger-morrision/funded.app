@@ -27,7 +27,7 @@ The selected database identity, restore freshness, production disk/storage guara
 
 ## Verification and promotion
 
-Six maintained source modules live under `server/`; their tests use canonical paths under `tests/security/` and `tests/native-linux/`. The pre-integration source freeze retains exact mapped hashes and the isolated Git15190058 verification basis. Staging-loader imports are not part of the maintained tests.
+Six maintained source modules live under `server/`. Their former portable and native PostgreSQL suites used canonical paths under `tests/security/` and `tests/native-linux/`. The suites have been removed; the pre-integration source freeze retains exact mapped hashes and the isolated Git15190058 historical verification basis. Staging-loader imports were excluded from those checks.
 
 Observed final result: 47 portable canonical/ancestor checks and 16 actual PostgreSQL native checks, all passing with zero skips. Tests use deterministic insecure TEST keys, real local cryptography and SDK instructions, and synthetic public chain/account banks. External network and financial transport are unavailable. The native suite also covers real COMMIT acknowledgement loss, rollback, unsafe DB settings, failed/unknown original retention, commit-time expiry, signed archive ACK ordering, projection isolation and common record fields.
 

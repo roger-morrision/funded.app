@@ -32,18 +32,8 @@ tmp/
 /playwright-report
 /deploy
 
-# Retired V2 HTTP handlers are retained for source-history tests only. They are
-# not part of the V3-only public runtime image.
-/server/routes/sol-claims.mjs
-/server/routes/referral-claims.mjs
-/server/routes/reward-funding.mjs
-/server/routes/settlement.mjs
+# Legacy modules used by deployment overlays remain outside the V3 runtime image.
 /server/coin-fee-overview.mjs
-/server/creator-fee-claim.mjs
-/server/launch-router-readiness.mjs
 /server/mint-router-payout.mjs
 /server/reward-experience.mjs
-/server/reward-funding-claim.mjs
 /server/reward-funding-processor.mjs
-/server/settlement-rewards.mjs
-/server/x-fee-guard.mjs

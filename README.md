@@ -167,6 +167,6 @@ npm.cmd run check
 npm.cmd run build
 ~~~
 
-The previous test suites have been removed. Add tests only for new features as they are introduced. Syntax, source-size and build checks remain available through the commands above.
+The existing Node/Python unit suites and inline Rust unit cases have been removed. Browser smoke checks and Rust integration tests remain separate checks. Syntax, source-size and build checks remain available through the commands above.
 
 The Devnet deployment overlays pin the source SHA, image revision, program and runtime gates. Build from the reviewed committed source, deploy that exact revision, then verify public status, build settings, running source and affected live UI. An on-chain flow additionally needs finalized account and balance proof; Mainnet requires separate approval and readiness.

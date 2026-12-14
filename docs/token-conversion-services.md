@@ -36,8 +36,8 @@ read-only reconciliation. Send-intent, HTTP success and stored signatures are
 not chain payment evidence. A client losing its response must recover the saved
 hash rather than create another message.
 
-`node scripts/check-token-conversion-service.mjs` requires 23 actual HTTP cases.
-Tests bind three loopback servers and use separate real filesystem journals and
+The removed conversion-service suite exercised 23 actual HTTP cases.
+Those historical tests bound three loopback servers and used separate real filesystem journals and
 separate synthetic RPC readers. The declared HTTPS service origins are mapped to
 those loopback listeners by test adapters; no external service is contacted.
 Deterministic test keys remain in RAM, synthetic sends never reach a chain, and

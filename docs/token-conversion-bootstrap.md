@@ -103,12 +103,12 @@ checks context again before using the handle. Unknown/mismatched resolver result
 cannot cause another automatic load or signature. Existing per-request policy,
 reserve, quote age, immutable message and finalized-proof rules remain enforced.
 
-Run `node scripts/check-token-conversion-bootstrap.mjs` for 30 required cases.
-Tests include actual three-service loopback execution, context changes around
+The removed conversion bootstrap suite exercised 30 required cases.
+Its historical coverage included actual three-service loopback execution, context changes around
 custody access, fail-before-secret ordering, and paused/rotated read-only proof
 recovery. Financial RPC/finality and approved custody resolvers are synthetic;
-fixture keys stay in RAM. The existing 23 HTTP cases cover unchanged active
-factory behavior. Separate references or test services do not prove independent
+fixture keys stay in RAM. The former 23 HTTP cases covered active
+factory behavior at that revision. Separate references or test services do not prove independent
 production administrative custody.
 
 Production custody approval/provisioning, independent administration, deployment

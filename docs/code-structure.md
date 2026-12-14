@@ -2,7 +2,11 @@
 
 Product workflows: [all-page guide](product-guide.md). Documentation scope and dated evidence: [index](README.md).
 
-## Current audit — October 9, 2026
+Dated verification results below describe the suites available at the recorded revisions.
+The existing Node/Python unit suites and inline Rust unit cases have since been removed;
+those results are historical evidence.
+
+## Historical audit — October 9, 2026
 
 - All 941 maintained code and configuration files are at or below 1,000 lines. The largest is
   `index.html` at 855 lines; `server/index.mjs` is 486 lines. `app.js` is now 9 lines, reduced from 6,907
@@ -103,10 +107,6 @@ wallet credentials, fetch data, or submit transactions.
 - `src/app/startup/` initializes state and registers listeners. `start.js` keeps
   the existing execution order and waits for wallet restoration before the
   later token-page initializers. Do not parallelize these calls.
-- `scripts/read-app-source.mjs` supports older source assertions and VM fixtures
-  by reading marked statements from the maintained modules. The browser never
-  reconstructs or evaluates this text. Prefer importing controller factories
-  directly for new behavioral tests.
 
 | Location | Responsibility |
 | --- | --- |
@@ -172,15 +172,11 @@ wallet credentials, fetch data, or submit transactions.
 | `server/routes/launch-registration.mjs` | Signed launch policy, router proof, community reserve verification, and reward registration |
 | `server/routes/listing-payments.mjs` | Burn receipt attribution and paid listing verification with replay protection |
 | `server/routes/keeper-collection.mjs` | Authorized indexing, fee collection locks, and wrapped SOL reconciliation |
-| `server/routes/settlement.mjs` | Evidence-derived fee allocation and automatic reward queue handoff |
 | `server/routes/x-identity.mjs` | X OAuth, sessions, account lookup, and reward readiness |
 | `server/routes/creator-fees.mjs` | Creator fee activity, claim preparation, and signed claim requests |
-| `server/routes/referral-claims.mjs` | Referral claim challenges, wallet verification, execution locks, and receipt replay |
-| `server/routes/sol-claims.mjs` | X reward obligations, wallet binding, attestation, and SOL claim execution |
 | `server/rpc-proxy.mjs` | Solana RPC validation, budgets, per-instance cache, and concurrency limits |
 | `server/market-providers.mjs` | Birdeye/Pump requests and token response normalization |
 | `server/launch-tier-pricing.mjs` | Verified pool pricing, quote freshness, and per-instance price cache |
-| `server/settlement-rewards.mjs` | Holder registration, immutable settlement funding requests, and verified X reward enrollment |
 | `server/postgres/` | Ledger migration/projections and domain repositories for claims, receipts, creators, accounts, and assets |
 
 The root `page-experience.css`, `ansem-pages.css`, `styles.css`, `coin-detail.css`,
@@ -237,24 +233,24 @@ pass a check. Split cohesive responsibilities rather than arbitrary line ranges.
 
 | File | Next boundary to extract |
 | --- | --- |
-| `src/app/controllers/` | Gradually narrow each controller's injected dependencies and migrate legacy source fixtures to direct module tests |
+| `src/app/controllers/` | Gradually narrow each controller's injected dependencies |
 | `index.html` | Page templates with stable IDs and accessible relationships |
 
 Do not move transaction state into display modules or introduce a shared global
 context to hide dependencies. Keep existing financial validation gates and
 wallet-change checks intact when extracting controllers.
 
-## Verification and release tracking
+## Source checks, release tracking and historical test coverage
 
 - `scripts/check-source.mjs` recursively checks `src/`, as well as server,
   scripts, tests, and browser root entry points.
 - `scripts/browser-source-digest.mjs` includes nested `src/` and `styles/` files,
   so changing or removing an extracted module changes the release fingerprint.
-- `scripts/read-stylesheet.mjs` expands local imports in source-based UI checks
-  while preserving order and rejecting circular imports.
-- `scripts/read-app-source.mjs` follows the extracted application modules for
-  legacy source checks. Direct controller tests exercise live wallet changes,
-  isolated instances, and state changes while an RPC request is pending.
+
+The following coverage descriptions refer to the removed unit suites.
+
+- Direct controller tests exercised live wallet changes, isolated instances,
+  and state changes while an RPC request was pending.
 - Chart and receipt tests import the actual view modules instead of extracting
   function text from `app.js`.
 - Route contract tests cover unmatched requests, authorization termination,

@@ -33,13 +33,10 @@ use the existing locked/fsynced store; cursor selection does not replace the
 per-leaf journal's final signing/broadcast ownership checks. Production cohort
 limits, throughput, storage and backup capacity still require measured acceptance.
 
-Node 24 inventory:
+The former Node 24 holder payout page suite was removed. The results below
+describe the recorded revision and its inventory.
 
-```text
-node scripts/security-tests.mjs --inventory config/holder-payout-page-tests.json
-```
-
-79/79 pass, zero failure/skip/TODO: nine page-selection/scheduler cases and the
+79/79 passed, zero failure/skip/TODO: nine page-selection/scheduler cases and the
 70 affected existing payout cases with the same reviewed public ELF inputs.
 SOL and paired fixtures each visit 1,001 original leaves exactly once across 32
 bounded calls, reopen the actual store between calls, retain the same full root

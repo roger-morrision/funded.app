@@ -37,12 +37,9 @@ Devnet delivery or Mainnet financial acceptance. The synthetic Devnet bank uses
 the public Mainnet ELF as a readiness input; it does not establish feature-profile
 compatibility or new runtime admission.
 
-Run with Node 24 and the existing public offline capture, historical proof ELF and
-current review ELF inputs documented in the production packet:
-
-```text
-node scripts/security-tests.mjs --inventory config/reward-historical-payout-tests.json
-```
+The former Node 24 historical payout suite was removed. Its recorded results
+used the public offline capture, historical proof ELF and review ELF inputs
+documented in the production packet; they describe that recorded revision.
 
 The complete `finalizedSend`, readiness and durable expiry functions are unchanged
 from independently accepted `1e516416`; their source hashes are recorded in the

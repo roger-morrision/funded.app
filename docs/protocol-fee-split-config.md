@@ -18,4 +18,4 @@ Daily bonus uses the base community allocation of launches that recorded the Dai
 
 Daily bonus winners receive automatic SOL transfers after snapshot and source-funding verification; they do not claim or sign. The worker checks every five minutes after the daily cutoff. Ordinary referral rewards and SOL creator fees require a manual recipient claim: the server refuses automatic disbursement for those two categories. The earning wallet claims in Referrals; the creator claims in Rewards → Coin creator.
 
-Run `npm run verify:fee-policy`, `npm run verify:proof-ui`, the fee-policy browser regressions and `npm run build` before deployment. These checks establish local math and UI behavior; finalized on-chain receipts establish actual payments.
+Run `npm run check` and `npm run build` before deployment. The former fee-policy, proof-UI and fee-policy browser checks are no longer available. Source checks and a successful build do not establish allocation math or payment behavior; finalized on-chain receipts establish actual payments.

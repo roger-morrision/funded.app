@@ -10,10 +10,10 @@ The receiving wallet must review the fresh fee/rent preview and personally sign 
 
 ## Verification
 
-The root renewal regressions cover the one-use flow, replay, malformed or missing native observations, signature/account appearance, actual refreshed-blockhash validity, fee/rent/balance/lifetime limits, deadline/session/state races, foreign original races, genuine outer-fee readers, JSONB ordering and restart. Every case is registered in `config/security-tests.json`.
+The removed root renewal regressions covered the one-use flow, replay, malformed or missing native observations, signature/account appearance, actual refreshed-blockhash validity, fee/rent/balance/lifetime limits, deadline/session/state races, foreign original races, genuine outer-fee readers, JSONB ordering and restart. Every case was registered in the former security inventory.
 
-`tests/native-linux/x-wallet-approval-renewal-postgres.test.mjs` additionally exercises real disposable PostgreSQL with durable settings and Unix-socket-only access. It verifies competing requests, connection restart, one persisted approval, preserved archived bytes and synthetic wallet-approved completion. Its explicit environment guard prevents accidental use as an ordinary or production database test.
+The removed native Linux renewal suite additionally exercised real disposable PostgreSQL with durable settings and Unix-socket-only access. It verified competing requests, connection restart, one persisted approval, preserved archived bytes and synthetic wallet-approved completion. Its explicit environment guard prevented accidental use as an ordinary or production database test.
 
-All transaction signatures and balances used by those tests are synthetic. No live prepare, signing, submission, funding or payout is established by this implementation or its tests. A separate Devnet deployment and the owner's personal approval are still required to exercise the renewed request.
+All transaction signatures and balances used by those historical tests were synthetic. No live prepare, signing, submission, funding or payout is established by this implementation or its tests. A separate Devnet deployment and the owner's personal approval are still required to exercise the renewed request.
 
 Deployment update: the [12 December Devnet release](devnet-exact-x-renewal-release-2026-12-12.md) is live. The owner must still review and approve the fresh request; the implementation tests above do not establish this claim's payout.

@@ -1,8 +1,12 @@
-# Local product-experience API candidate
+# Historical local product-experience API candidate
 
-This candidate runs the current API and built browser against an isolated copy of recorded Devnet financial data. It does not upgrade the public app, reuse live authentication sessions, load wallet signing credentials, or start financial workers. Reports submitted here remain in the disposable local copy.
+This record describes a former candidate and its 30 October acceptance evidence.
+Its startup helper has been removed; the invocation below is retained for
+reproduction at the recorded revision, not execution in the current checkout.
 
-## Start and verify
+The candidate ran the API and built browser against an isolated copy of recorded Devnet financial data. It did not upgrade the public app, reuse live authentication sessions, load wallet signing credentials, or start financial workers. Reports submitted there remained in the disposable local copy.
+
+## Historical startup procedure
 
 Build the current Devnet browser first. In PowerShell:
 
@@ -36,9 +40,12 @@ The candidate process receives an allowlist of operating-system variables and ex
 
 The reviewed proxy returned HTTP 429 during the initial RPC check. The successful independent check used `--official-rpc`, with six read requests. No faucet or retry loop was used.
 
-## Browser acceptance
+## Historical browser acceptance
 
-With the candidate running, set `PRODUCT_CANDIDATE_REPORT` to its printed `report.json` path and run `tests/browser/product-candidate-runtime.spec.js` through Playwright. Those tests require a loopback candidate report and never fall back to the public service. Without the environment variable they skip explicitly. The report stores no issue access token.
+The removed product-candidate browser suite required a loopback candidate report
+and never fell back to the public service. It skipped explicitly when the report
+path was absent. These are historical fixture boundaries; the report stored no
+issue access token.
 
 On-chain-policy burns without registry/collection context retain direct Explorer verification. Their recorded proofs do not become registered-launch receipts just because a signature exists. The engine-health coverage text now states this distinction.
 

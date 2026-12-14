@@ -40,14 +40,11 @@ persisted before the payment row can become paid. The normal fresh-work readines
 check remains mandatory. Mainnet direct single submission without a durable store
 is rejected before signing.
 
-The required Node 24 inventory is:
-
-```text
-node scripts/security-tests.mjs --inventory config/reward-payout-journal-tests.json
-```
+The former Node 24 reward payout journal suite was removed. The results below
+describe the recorded revision and its required inventory.
 
 The original inventory contained 23 affected namespace cases and 22
-transport/recovery cases: 45/45 passed. The current inventory adds the metadata,
+transport/recovery cases: 45/45 passed. The recorded expanded inventory added the metadata,
 native fee/rent and wrapped-native corrections, for 70/70 with zero failures,
 skips or TODOs. The same first nine original new bodies fail on
 the exact `47ab8d95` chain export with only import prefixes redirected. Missing

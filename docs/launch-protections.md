@@ -119,8 +119,7 @@ The panel displays receipt links, scan limits, incomplete coverage and unknown
 holdings. No indicators in scanned data does not mean bundle-free. This detector
 observes activity; it does not block trading or defeat undisclosed wallets.
 
-Lock validation: `tests/developer-lock-periods.test.mjs`,
-`tests/merged-escrow.test.mjs` and `tests/app-account-setup.test.mjs`. Compiled merged
+The former Node lock-validation suites have been removed. Compiled merged
 escrow checks live in
 `contracts/funded-fee-router/programs/funded-fee-router/tests/developer_escrow.rs`.
 They cover all four periods, early withdrawal, exact unlock, replay, fixed

@@ -40,12 +40,15 @@ Start with the [all-page product guide](product-guide.md) for current features, 
 - [Buyback worker health](worker-health.md)
 - [Docker and GitHub Codespaces](workspace-deployment.md)
 - [X event worker setup](x-event-worker.md)
-- [X-linked creator fee claims (Devnet)](x-fee-claims-devnet.md)
 - [Launch tier X marketing](x-launch-marketing.md)
 
 ## Dated evidence, candidates and designs
 
 These records preserve their original scope. Their build IDs, counts, activation statements and receipts are not current deployment guarantees. Future designs are not enabled features.
+
+Dated records may reference retired commands or files. Reconstruct the recorded revision to reproduce those checks; the current `package.json` and workflows define the checks available in this checkout.
+
+- [Historical V2 X-linked creator fee claims (Devnet)](x-fee-claims-devnet.md)
 
 - [Remaining Devnet and Mainnet acceptance — 10 December 2026](devnet-mainnet-remaining-acceptance-2026-12-10.md)
 

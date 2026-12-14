@@ -19,14 +19,11 @@ was rejected by a focused case. The final Buffer comparison preserves the previo
 one-time UTF-8 normalization behavior, then permits only truly identical bytes.
 Noncanonical whitespace is also normalized once, without skipping migration.
 
-The dedicated checked entry point invokes the existing inventory validator
-unconditionally and rejects absent required coverage:
+The former reward-store persistence suite was removed. Its dedicated checked
+entrypoint invoked the inventory validator unconditionally and rejected absent
+required coverage. The results below describe the recorded revision.
 
-```text
-node scripts/check-reward-store-persistence.mjs
-```
-
-The Node 24 gate passes 288/288 with zero failure/skip/TODO. It covers 15 direct
+The Node 24 gate passed 288/288 with zero failure/skip/TODO. It covered 15 direct
 persistence controls plus the affected holder/recovery,
 payout, expiry, archive and conversion-journal inventories. Direct controls inspect
 actual ledger inode/bytes, bootstrap, migration, changed-proof publication before

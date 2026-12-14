@@ -67,13 +67,10 @@ host power-loss durability, operational restore and realistic cohort performance
 remain release work.
 This local run proves process restart/file validation on Windows, not those gates.
 
-Node 24 required inventory:
+The former Node 24 community snapshot archive suite was removed. The results
+below describe the recorded revision and its required inventory.
 
-```text
-node scripts/security-tests.mjs --inventory config/community-snapshot-archive-tests.json
-```
-
-65/65 cases pass, zero failure/skip/TODO: 26 archive cases, 10 layout
+65/65 cases passed, zero failure/skip/TODO: 26 archive cases, 10 layout
 controls and 29 affected
 snapshot/opening/payment cases. The same three capture/qualification bodies fail
 on the exact fe518 source closure with only imports redirected. Tests include both

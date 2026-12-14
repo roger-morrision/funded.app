@@ -24,16 +24,16 @@ checks every original attempt is unchanged, payments remain empty and recovery
 requested no new blockhash/signature/send. Method counts describe mocked RPC
 interfaces, not provider traffic or production transaction throughput.
 
-Run with the same public capture and current reviewed 3f8a ELF inputs used by the
-accepted payout tests (plus their retained public predecessor ELF dependency):
+The historical workload used the same public capture and reviewed 3f8a ELF inputs
+as the accepted payout tests, plus their retained public predecessor ELF dependency.
+The focused unit suite has been removed; the measurement entrypoints remain:
 
 ```text
-node --test tests/readiness/reward-capacity.test.mjs
 node --max-old-space-size=256 scripts/measure-reward-signed-capacity.mjs --count=33 --assets=SOL,USDC
 node --max-old-space-size=256 scripts/measure-reward-signed-capacity.mjs --count=1001 --assets=SOL,USDC
 ```
 
-The five focused tests cover SOL, classic SPL and minimal Token-2022 account
+The five former focused tests covered SOL, classic SPL and minimal Token-2022 account
 geometry with actual per-leaf signatures, mismatched-leaf/snapshot rejection,
 filesystem restart/unknown preservation/no new action, distinct cycle namespaces,
 compatible shared bank records and declared input bounds. Token-2022 fixtures

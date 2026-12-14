@@ -33,9 +33,9 @@ existing authenticated finalized transaction/receipt/custody proof can settle
 the journal. Its existing verified-expiry/absence release rules are unchanged;
 this transport does not construct or automatically retry replacement messages.
 
-Run `node scripts/check-token-conversion-transport.mjs` for 28 required cases.
-The public capture, current review ELF and prior proof-fixture ELF inputs are
-the same as the existing 72-case conversion inventory. These are actual
+The removed conversion transport suite exercised 28 required cases.
+Its public capture, review ELF and prior proof-fixture ELF inputs matched
+the former 72-case conversion inventory. The historical checks used actual
 reviewer/journal/filesystem/cryptographic signatures with synthetic financial
 RPC, deterministic in-memory test signers and injected transport. No transaction
 is submitted to a chain. Production backend admission, worker selection and

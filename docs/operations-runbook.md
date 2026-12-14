@@ -68,4 +68,4 @@ cargo test --locked
 sha256sum target/deploy/funded_fee_router.so
 ```
 
-The contract's `rust-toolchain.toml` selects Rust 1.97.1 for host tests. A full test requires the bytecode build first because integration tests embed the `.so`. For policy-only checks without bytecode, run `cargo test --locked --lib`. Compare reviewed bytecode and deployed program-data evidence separately before any authorized upgrade; a successful local build does not update Devnet.
+The contract's `rust-toolchain.toml` selects Rust 1.97.1 for host tests. A full test requires the bytecode build first because integration tests embed the `.so`. The former inline Rust unit cases have been removed; `cargo test --locked --lib` no longer provides those policy checks. Compare reviewed bytecode and deployed program-data evidence separately before any authorized upgrade; a successful local build does not update Devnet.

@@ -125,30 +125,27 @@ remain stopped and the persistent `account-suspended` pause remains active.
 An empty review queue excludes legacy individual payout announcements; those
 records cannot be approved or dispatched.
 
-Run `npm run verify:admin-x-review` for a disposable PostgreSQL and real HTTP /
-browser component test. It generates an ephemeral admin signer by default.
-To exercise the existing separate QA admin wallet, append
-`-- --qa-keypair .secrets/devnet-admin-qa-keypair.json`; the verifier rejects
-other public wallets. Keys stay in Node and are used only for the exact local
-admin sign-in challenge. The verifier never reads the application database
-configuration, starts a publishing worker, calls X, or signs a transaction.
-It removes only its own labeled container and temporary files.
+The removed admin X-review verifier used disposable PostgreSQL and a real HTTP /
+browser component test with an ephemeral admin signer or the separate QA admin
+wallet. Keys stayed in Node and were used only for the exact local admin sign-in
+challenge. It did not read application database configuration, start a publishing
+worker, call X or sign a transaction. It removed only its own labeled container
+and temporary files.
 
-The test covers approval/rejection audit persistence, stale content rejection,
+The historical test covered approval/rejection audit persistence, stale content rejection,
 a refresh racing an approval, the suspension gate, and blocked legacy or
 mention-containing posts. It tests real admin routes and database writes in
 isolation, not a wallet extension or a live X post. Live authentication and
 queue checks must be reported separately. A refresh during a pending read is
 queued so the older response cannot leave a saved review looking unsaved.
 
-## Admin workspace regression checks
+## Historical admin workspace regression checks
 
-`npm run verify:admin-workspace` extends the same disposable database test with
-the real service-fee routes, PostgreSQL policy persistence, exact nine-decimal
-SOL amounts, stale revision rejection, out-of-order refresh responses and
-logout during a pending read. The same optional QA key argument is supported.
-The older `verify:admin-x-review` command remains a compatible entry point.
-These tests change only synthetic local policies; live prices are preserved.
+The removed admin-workspace verifier extended the same disposable database test
+with real service-fee routes, PostgreSQL policy persistence, exact nine-decimal
+SOL amounts, stale revision rejection, out-of-order refresh responses and logout
+during a pending read. These historical tests changed only synthetic local
+policies; live prices were preserved.
 
 The fee editor ignores stale responses and disables edits during a save.
 After a failed save it requires a fresh policy before another attempt. Fee

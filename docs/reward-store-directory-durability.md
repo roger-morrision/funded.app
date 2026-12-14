@@ -40,13 +40,10 @@ durability completion. No caller option or runtime flag can disable the fence.
 
 Windows retains its previous file-sync behavior because this API does not supply
 the directory-descriptor fence there. Windows tests are compatibility evidence,
-not Linux directory durability. The Linux-specific checked command rejects an
-unsupported platform and missing/zero/skipped required coverage:
-
-```text
-node scripts/check-reward-store-directory.mjs
-node scripts/check-reward-store-persistence.mjs
-```
+not Linux directory durability. The former Linux reward-store directory and
+persistence suites were removed. Their checked entrypoints rejected unsupported
+platforms and missing/zero/skipped required coverage. The results below describe
+the recorded revision.
 
 Ten required Linux cases cover nested bootstrap/ancestors, no-op inode retention,
 migration, post-rename visibility/cache/second-store state, open/close failures,

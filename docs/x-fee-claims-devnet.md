@@ -1,6 +1,11 @@
-# X-linked creator fee claims (Devnet)
+# Historical V2 X-linked creator fee claims (Devnet)
 
 Product workflows: [all-page guide](product-guide.md). Documentation scope and dated evidence: [index](README.md).
+
+This document preserves the earlier V2 workflow and its recorded receipts. The
+current V3 dispatcher returns HTTP 410 for the retired V2 claim and settlement
+endpoints. The enablement steps below are historical, not a current release
+procedure; use the product guide for the maintained claim flow.
 
 This route is **off by default**. Historical launches using the shared `funded-fee-router-v1` PDA cannot produce an X obligation: Pump creator-fee collections from that address are not attributable to one mint.
 
@@ -14,14 +19,14 @@ Before enabling:
 2. Upgrade the existing Devnet program ID only when the deployed bytecode lacks the required instruction or a reviewed code change requires it. Keep the existing upgrade authority and program ID, and verify the deployed code and legacy router header on-chain.
 3. Configure `FUNDED_ROUTER_AUTHORITY_KEYPAIR_PATH` with the keypair matching the authority in the legacy router header. This is a server-only settlement key; never use a `VITE_*` variable or paste it into chat.
 4. Configure `SOLANA_KEEPER_KEYPAIR_PATH`, `SOLANA_KEEPER_CONFIGURED=true`, and fund that dedicated Devnet keeper for transaction fees. Configure `X_CLIENT_ID`, `X_CLIENT_SECRET`, `X_BEARER_TOKEN`, and the exact `X_CALLBACK_URL` in the X developer app. For the existing Devnet Compose stack, include the ignored `.env.x` after `.env.deploy` in every app recreate command, for example `docker compose -f compose.preview.yml -f compose.funded-vip.yml --env-file .env.deploy --env-file .env.x -p fundedapp up -d --no-deps --no-build app`. The bearer token resolves the launch handle to X's stable user ID before any coin transaction is sent; payouts are bound to that ID, not a mutable handle.
-5. Run `npm run verify:mint-router-v2`, `npm run verify:x-fee-server`, `npm run verify:launch-wizard`, and `npm run build`. Perform a Devnet-only end-to-end launch, fee collection, X OAuth, wallet signature, and settlement with ephemeral test identities and verify on-chain balance and claim-account deltas.
+5. Run `npm run check` and `npm run build`. The former mint-router, X-fee-server and launch-wizard verification commands are no longer available; source and build checks do not replace their coverage. Perform a Devnet-only end-to-end launch, fee collection, X OAuth, wallet signature, and settlement with ephemeral test identities and verify on-chain balance and claim-account deltas.
 6. Set `FUNDED_MINT_FEE_ROUTER_ENABLED=true` only after the on-chain router and settlement checks. The frontend reads `/api/x-fee/status` and blocks X shares when a configured prerequisite is missing. Keep actual claims under review until the X identity, wallet binding, fee collection, and payout receipt are jointly verified.
 
 The authenticated keeper calls `POST /api/keeper/collect` with the mint. A successful mint-verified collection creates the obligation automatically. The signed-in X user sees it in `/api/x-fee/claims` and can complete the claim in the app. The route does not claim that the other 80/20 policy destinations are already distributed; those obligations need their own verified settlement flow.
 
 ## Devnet X claim QA target
 
-Keep `X_TEST_HANDLE`, `X_TEST_WALLET`, `X_TEST_MINT`, `X_TEST_PAID_LAMPORTS`, `X_TEST_PAYOUT_SIGNATURE`, `X_TEST_RPC_URL_FILE`, and `UI_BASE_URL` in ignored `.env.x-claim-qa.local`. `npm run verify:x-claim-target-devnet` checks public X lookup, claim readiness, anonymous claim privacy, fee allocation, and finalized payout balance deltas without signing or submitting a claim. `npm run verify:x-claim-ui-devnet` checks paid, pending, available, sign-out, and unavailable states in a browser with mocked claim APIs. The public wallet address is an expected recipient, not a signer or a wallet binding override. Actual account sign-in and a new wallet signature require the account holder in the app.
+The former QA harness used `X_TEST_HANDLE`, `X_TEST_WALLET`, `X_TEST_MINT`, `X_TEST_PAID_LAMPORTS`, `X_TEST_PAYOUT_SIGNATURE`, `X_TEST_RPC_URL_FILE`, and `UI_BASE_URL` in ignored `.env.x-claim-qa.local`. The removed X-claim-target verifier checked public X lookup, claim readiness, anonymous claim privacy, fee allocation, and finalized payout balance deltas without signing or submitting a claim. The removed X-claim UI verifier checked paid, pending, available, sign-out, and unavailable states in a browser with mocked claim APIs. The public wallet address was an expected recipient, not a signer or a wallet binding override. Actual account sign-in and a new wallet signature require the account holder in the app.
 
 On 2026-10-10, the existing `@JohnTrand83` obligation for mint `7cuCDDa6e5Jx1gvxwTug5zhDE82L4HoTRnR1KTB7R4CA` showed 187,844 lamports allocated and paid. The finalized transaction `4Fe45BeoYCzkZvvnywYnqUmbvLghVG9NXsVdwhT9THLpc2ZttF4sgwWSpu82FFJ6iW4d84gUje6Y6Hde8ZTNJ1dZ` increased `ER7zhtSwfSu7B5Wb7uFwnWSZPLMmezmSXieY5JyLFzXC` by exactly 187,844 lamports. This paid obligation cannot be claimed a second time; create a separate eligible Devnet collection to exercise a fresh user signing flow.
 

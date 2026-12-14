@@ -6,18 +6,12 @@ The workspace deployment runs the production Node 24 application with PostgreSQL
 
 ## Local browser checks without Docker
 
-Run `npm run test:browser -- <test-file>` for local UI tests. The default
-Playwright setup starts Vite through its JavaScript API on `127.0.0.1:4173`
-(`PLAYWRIGHT_PORT` overrides the port), pins the frontend to Devnet and turns
-off wallet autoconnection. It warms the app before tests and closes that same
-server during teardown. An occupied port fails startup; the suite does not
-reuse or stop an existing service. No Docker startup is involved.
-
-The setup restores its environment overrides after shutdown and closes the
-owned server if warmup fails. Explicit integration configurations with their
-own `webServer`, and non-loopback base URLs, retain their existing lifecycle.
-API fixtures and mocked wallets verify UI behavior only; they do not establish
-live on-chain outcomes.
+The former browser-test command and its Vite startup fixture have been removed.
+The current Playwright configuration runs `tests/smoke` against `SMOKE_BASE_URL`,
+or https://richpad.fun when that variable is unset. It does not start a server.
+For an already-running local or staging build, set `SMOKE_BASE_URL` to its origin
+and run `npm run test:smoke`. These browser checks do not establish live
+on-chain outcomes.
 
 ## Open in GitHub Codespaces
 
@@ -66,26 +60,28 @@ On Windows with Docker Desktop's Linux engine, the capacity and image verifiers 
 
 The Docker build normalizes application permissions after building and pruning development dependencies, before copying files into the runtime image. Keep this normalization: source archives can contain files readable only by their original owner. Application files remain owned by root and readable by the non-root Node user; only the data directory needs application ownership. Repeating recursive permission changes after the runtime copy adds another image layer containing copied-up files.
 
-The `docker-image` CI job builds the exact source revision on a disposable runner and starts the Devnet release profile with its own PostgreSQL database and generated test credentials. Image checks cover non-root access, executable dependencies, writable data, read-only source, safe browser settings and matching source identity. HTTP and browser checks exercise the actual built assets. These checks do not establish public hosting, real wallet acceptance or on-chain settlement, and do not deploy the image to the workspace preview.
+The `docker-image` CI job builds the exact source revision on a disposable runner with restrictive source permissions, then builds the RPC gateway image and runs `scripts/check-rpc-gateway-image.mjs` with networking disabled. It does not start a PostgreSQL-backed app or run browser checks. Its results do not establish public hosting, wallet acceptance or on-chain settlement, and do not deploy the image to the workspace preview.
 
-For an already running, explicitly selected local Devnet container, set `FUNDED_EXPECT_BUILD` to the full source revision before running `node scripts/verify-container-image.mjs <container>`. Optionally set `FUNDED_EXPECT_IMAGE` to its immutable image ID. The verifier checks image labels and runtime identity, performs one uniquely named data-directory write, and removes that probe immediately. It never submits a transaction or starts an X worker.
+The former container-image verifier has been removed. Its historical runtime identity and data-directory checks are not coverage provided by the current image-build job.
 
 Keep image-layer sizes separate from physical disk usage. Moving permissions earlier can reduce a runtime layer without reclaiming existing images or proving a lower peak build-space requirement. Do not reduce the capacity thresholds from image history alone. A local capacity failure can leave the running preview on an older revision even when source and CI are current; report both identities explicitly.
 
 ## Verify app and worker release readiness
 
-For the existing richpad.fun Devnet stack, deploy `app`, `fee-collector`, `buyback-worker` and `agency-buyback-worker` from the same immutable image with the same `FUNDED_BUILD_ID` and revision label. An app-only update can leave the agency worker publishing the previous build; the launch readiness gate correctly refuses new launches in that state. Include worker alignment in the release operation, even for frontend-only changes that replace the app image.
+The aligned-worker procedure below requires an admitted Devnet stack with all original financial work reconciled and retired. The funded.vip recovery hold described in its [deployment record](funded-vip-devnet-deploy.md) takes precedence; these commands do not authorize replacing or resuming its frozen producers. Mainnet uses its separate [non-program site release procedure](mainnet-nonprogram-site-release.md).
 
-After the workers complete startup verification, run `node scripts/verify-deployment-readiness.mjs fundedapp <full-tested-commit> https://richpad.fun`. This read-only check requires matching images and revisions, Devnet configuration, running services, healthy configured health checks, the expected public API build and a ready developer escrow launch gate. Workers without Docker health checks are reported as `not-configured`, never as healthy. A failed check means deployment acceptance is incomplete; do not weaken the on-chain readiness gate to make it pass. It does not prove trades or payouts.
+For an admitted Devnet stack, deploy `app`, `fee-collector`, `buyback-worker` and `agency-buyback-worker` from the same immutable image with the same `FUNDED_BUILD_ID` and revision label. An app-only update can leave the agency worker publishing the previous build; the launch readiness gate correctly refuses new launches in that state. Include worker alignment in the release operation, even for frontend-only changes that replace the app image.
 
-## Release the existing richpad.fun stack as one unit
+After the workers complete startup verification, run `node scripts/verify-deployment-readiness.mjs <devnet-compose-project> <full-tested-commit> <devnet-origin>`. This read-only check requires matching images and revisions, Devnet configuration, running services, healthy configured health checks, the expected public API build and a ready developer escrow launch gate. Workers without Docker health checks are reported as `not-configured`, never as healthy. A failed check means deployment acceptance is incomplete; do not weaken the on-chain readiness gate to make it pass. It does not prove trades or payouts.
+
+## Release an admitted Devnet stack as one unit
 
 Use `npm run release:devnet -- ...` for an existing, explicitly selected Devnet stack. This host-side helper replaces the app and all three financial workers together. It never starts Docker Desktop, starts infrastructure dependencies, builds/pulls images, prunes storage, or reverses database migrations. Keep Docker stopped when only preparing or checking a bundle.
 
 Prepare a release from **resolved Compose JSON** (`docker compose ... config --format json` using the current stack's exact configuration files), an already built immutable image ID, its full source revision, and the HTTPS origin:
 
 ```sh
-npm run release:devnet -- prepare /private/resolved-compose.json sha256:<64-hex-image-id> <40-hex-revision> https://richpad.fun
+npm run release:devnet -- prepare /private/resolved-compose.json sha256:<64-hex-image-id> <40-hex-revision> <devnet-origin>
 npm run release:devnet -- check <returned-release-id>
 ```
 

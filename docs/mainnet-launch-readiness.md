@@ -10,7 +10,7 @@ Local fixes now stop signer startup on a corrupt/unreadable journal, validate th
 
 The local review proxy now rejects transaction sends, airdrops, batches, unknown RPC methods and oversized bodies, binds to loopback, and limits upstream waits. Its runner uses its own dynamically allocated port and invokes Node/Playwright without shell argument interpolation. Interactive review failures now produce a failing exit code. The local creator endpoint uses bounded concurrent RPC reads with timeouts and no automatic rate-limit retries. Review exercises that local backend endpoint alongside its browser caller; the older public API does not yet expose it. Browser and backend changes must be delivered together.
 
-Current verification: Node **24.22.3**, **19 security regressions passed**, **36/36 desktop/mobile smoke checks passed**, **26/26 desktop/mobile interaction checks passed**, syntax/source-size checks passed, production and Mainnet review builds passed, and the full npm dependency audit reported zero vulnerabilities. The first browser reproduction returned 34/36 due to the older API's missing creator endpoint. An intermediate run overlapped a rebuild and is excluded; the final 36-case run used the completed bundle. These browser checks use local assets/backend creator code and public upstream reads; they are not financial acceptance tests. CI now requires `npm run test:security`.
+Historical verification from the 21 November recheck: Node **24.22.3**, **19 security regressions passed**, **36/36 desktop/mobile smoke checks passed**, **26/26 desktop/mobile interaction checks passed**, syntax/source-size checks passed, production and Mainnet review builds passed, and the full npm dependency audit reported zero vulnerabilities. The first browser reproduction returned 34/36 due to the older API's missing creator endpoint. An intermediate run overlapped a rebuild and is excluded; the final 36-case run used the completed bundle. These browser checks use local assets/backend creator code and public upstream reads; they are not financial acceptance tests. The former security regression suite and its CI command have since been removed.
 
 A fresh Mainnet-feature build using public test identities passed **7 compiled-bytecode VM tests**: account setup (3), protocol guard (3), and exclusion of Devnet reward entrypoints (1). Its 1,037,544-byte artifact hashes to `3732459954f9e42f83c77c618c1982d60e9a97524446cfc97cacc1345ec20612`. This is a **VM-only, non-deployable fixture**, not independently reviewed production bytecode.
 
@@ -47,7 +47,6 @@ Commands available now, from the repository root:
 ```sh
 npm ci
 npm run check
-npm run test:security
 npm run review:local
 npm run build
 npm run build:mainnet-preview

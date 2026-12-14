@@ -87,10 +87,10 @@ Required deployment inputs are `SOLANA_RPC_URL` or `SOLANA_DEVNET_RPC_URL`, `FUN
 
 ### Historical verification
 
-- `npm run verify:automatic-rewards` verifies allocation, Merkle proofs, sampled history, scheduling, restart behavior, manual referral exclusion, and buy policy with a mocked chain.
-- `npm run verify:reward-contract-source` checks contract controls plus JS manifest/PDA parity.
-- The Anchor crate compiles to SBF with Anchor 1.2.0/Solana 4.1.2, and its Merkle unit test passes.
-- `npm run verify:reward-devnet` checks the live Devnet genesis, executable program, upgradeable program-data hash, and uses only in-memory ephemeral wallets. With `DEVNET_REWARD_E2E=true`, it performs one SOL vault/cycle/payout flow and requires finalized account and balance deltas.
+- The removed automatic-rewards verifier covered allocation, Merkle proofs, sampled history, scheduling, restart behavior, manual referral exclusion, and buy policy with a mocked chain.
+- The removed reward-contract-source verifier checked contract controls plus JS manifest/PDA parity.
+- The historical Anchor crate compiled to SBF with Anchor 1.2.0/Solana 4.1.2, and its former Merkle unit test passed.
+- The former reward-devnet verifier checked Devnet genesis, executable program and upgradeable program-data hash using only in-memory ephemeral wallets. Its opt-in end-to-end mode exercised one SOL vault/cycle/payout flow and required finalized account and balance deltas. That command is no longer available.
 
 The Devnet program is `2tRrwGFzRCDmrVY7U6dny4Ea1RqVm7cSrCYFULmK7tik`; its finalized program-data account is `DrQmTSxHsRACofnAA6oLgfrSxQfLZFDvNmnu3Rz37EVA`, pinned by SHA-256 `6e7dcd6f610ef6fd1729a9819d0e173b52932de82985ee870a8d835e7d168740`. Deployment signature `9Qgv3pR7pketf4TLzWx5iQPys9dYshMVjdy3FXDpnSg3a7PvKpMyx57k8mbL259kGGkVmmjThKc8z8FHip5Fy1P` and router initialization signature `5yHoueq2yEzmFb4d4S7WKAiNFzwgWiis3nDKnvGbLq1BUenLUwof7cawvRncyG8iUdwUPjcq89juX5F7Fy7JprJV` are Devnet evidence, not Mainnet readiness.
 

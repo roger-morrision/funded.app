@@ -10,7 +10,7 @@ upgrade authority `5ThgFz4yFPX6fQ8mdaPjtKXeYYA6RwEMjkC2vaPMA6oi` offline (F-05).
 server holding it could upgrade the program and drain every vault, so:
 
 - `server/community-app-owner.mjs` refuses to load the app-owner key on any cluster
-  other than Devnet (test: `tests/community-app-owner.test.mjs`).
+  other than Devnet. The former community-app-owner unit suite covered this guard.
 - The automatic delivery runtime (`server/community-delivery-runtime.mjs`) runs only on
   Devnet.
 - On Mainnet, leave `FUNDED_COMMUNITY_APP_OWNER_KEYPAIR_FILE` unset. Never point it or

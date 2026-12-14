@@ -27,13 +27,10 @@ expiry recovery, fresh cycle commitments and per-schedule fresh pages have their
 own existing behavior. The live 1,000-holder admission limit remains unchanged.
 No production worker or signer has been enabled or deployed.
 
-Node 24 required inventory:
+The former Node 24 reward recovery page suite was removed. The results below
+describe the recorded revision and its required inventory.
 
-```text
-node scripts/security-tests.mjs --inventory config/reward-recovery-page-tests.json
-```
-
-95/95 pass, zero failure/skip/TODO: 16 recovery cases plus the affected 79 holder
+95/95 passed, zero failure/skip/TODO: 16 recovery cases plus the affected 79 holder
 selection and payout cases using the same public reviewed artifact inputs. The
 same controlled 65-attempt case fails against the previous recovery function
 (65 calls instead of 32). Restart, two-store fairness, selected IDs, cached no-write,

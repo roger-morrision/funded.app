@@ -78,15 +78,14 @@ and Linux observations as a speedup or general headroom result. Repeated complet
 ledger serialization still dominates candidate bytes. Timings include observer
 costs and are single observations, not an SLA or live financial throughput.
 
-Focused tests:
+Historical workload measurement entrypoints (the focused unit suite has been removed):
 
 ```text
-node --test tests/readiness/reward-capacity-mixed.test.mjs
 node scripts/measure-reward-mixed-capacity.mjs --count=1001 --require-cgroup --export=/outputs/bundle
 node scripts/measure-reward-mixed-capacity.mjs --resume=/restore --bundle-sha=<retained-index-sha256> --require-cgroup
 ```
 
-Six cases cover mixed proof derivation, actual parser rejection, metadata/unknown
+Six former focused cases covered mixed proof derivation, actual parser rejection, metadata/unknown
 preservation, component activity and checksum-bound public snapshot restore. The
 source/input manifest and raw Docker outcomes are retained outside the ledger.
 Candidate-byte observation adds serialization inside the lock. Transaction

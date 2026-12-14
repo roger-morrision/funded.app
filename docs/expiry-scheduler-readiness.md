@@ -32,14 +32,11 @@ post-readiness expiry pass skips already handled saved attempts, avoiding duplic
 proof work. Fresh authorized expiry remains functional. The recovery pass does
 not invoke capture/indexer, cycle creation, payouts or receipt cleanup.
 
-Node 24.22.3 explicit inventory:
+The former Node 24.22.3 reward expiry readiness suite was removed. The results
+below describe the recorded revision and its explicit inventory.
 
-```text
-node scripts/security-tests.mjs --inventory config/reward-expiry-readiness-tests.json
-```
-
-Use the preceding three public capture/ELF inputs; optional network evidence
-provider overrides stay unset. **43/43 required cases pass**, zero fail/skip/TODO:
+That run used the preceding three public capture/ELF inputs; optional network
+evidence provider overrides stayed unset. **43/43 required cases passed**, zero fail/skip/TODO:
 the existing 29 affected transport/context cases and 14 scheduler boundary cases.
 Coverage includes unavailable/throwing readiness, selected and empty ID filters,
 landed/unknown/no-attempt state, disappearance/removal/replacement races, corrupt

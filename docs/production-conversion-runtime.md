@@ -93,20 +93,21 @@ drained. The runtime preserves the private recovery identity accepted by
 
 ## Verification
 
-`npm run test:production-integration` uses the explicit inventory in
-`config/production-integration-tests.json`. Supply these public fixture files:
+The removed production integration suite used an explicit inventory and the
+following public fixture files. The hashes and coverage below are historical
+evidence, not executable instructions for the current checkout:
 
 | Environment variable | SHA-256 |
 | --- | --- |
 | `FUNDED_OFFLINE_USDC_SELL_CAPTURE` | `e0a2d89f34bcf94421c225f2d5fe2ae2ab27c2c9fa4b162396a3eb38805e6aa3` |
 | `FUNDED_OFFLINE_PRODUCTION_ELF` | `8f6b661e4318be921bc41db86d410d888afc62c851c1e56d60e129ce7bb75bbd` |
-| `FUNDED_OFFLINE_REVIEW_ELF` | Current `config/mainnet-review-candidate.json` binary: `322ed873995d3b4bc7609300a43d5cc465de8ff4c32b476bdae336d64bf0f647` |
+| `FUNDED_OFFLINE_REVIEW_ELF` | Recorded review ELF: `322ed873995d3b4bc7609300a43d5cc465de8ff4c32b476bdae336d64bf0f647` |
 
-Missing fixtures fail the suite. These integration tests require external public
-artifacts and are not part of default GitHub CI. They exercise real HTTP roles,
+Missing fixtures failed that suite. The integration tests required external public
+artifacts and were not part of default GitHub CI. They exercised real HTTP roles,
 Ed25519 signatures and persistent journals with mocked RPC/finality and RAM test
-keys. Passing them is local acceptance, not live-chain financial acceptance.
-The separate default security inventory includes the metadata regression cases.
+keys. Their results established local acceptance, not live-chain financial acceptance.
+The former default security inventory also included metadata regression cases.
 
 The immutable sell capture is retained at
 `data/qa-evidence/mainnet-production-packet-20261122/usdc-sell-capture.json` in

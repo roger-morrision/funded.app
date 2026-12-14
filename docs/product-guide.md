@@ -260,4 +260,4 @@ Wallet addresses and finalized Solana transactions are public. Sharing a coin, p
 
 Update shared page copy and this reference when a workflow changes. Keep dates and receipts in historical audit/release reports scoped to their original run. Use the [documentation index](README.md) for maintained references. Do not convert a historical test, fixture, roadmap or configuration into a statement of current deployment.
 
-Run source checks, the affected fee/guidance tests, Docs/Help browser regressions and a build. Browser fixtures verify navigation and copy, not on-chain outcomes.
+Run `npm run check` and `npm run build` after updating guidance. The former fee/guidance unit suites and Docs/Help browser regressions have been removed; their historical fixtures verified navigation and copy, not on-chain outcomes.

@@ -2,7 +2,8 @@
 
 Solana token discovery, trading and rewards app. **Live on Mainnet** at https://richpad.fun
 in "non-program" mode (no Richpad on-chain program: launches, fee router and payouts are off;
-trading, paid listings, boosts, calls, chat and referrals work). Devnet runs only locally.
+trading, paid listings, boosts, calls, chat and referrals work). The separate funded.vip
+Devnet stack has its own [deployment procedure](docs/funded-vip-devnet-deploy.md).
 
 ## Layout
 - Browser app: `index.html` → `bootstrap-entry.js` → `bootstrap.js` → `app.js` (controllers in
@@ -17,7 +18,8 @@ trading, paid listings, boosts, calls, chat and referrals work). Devnet runs onl
 ## Checks (run before committing)
 - `npm run check` — syntax + size budget (max 500 lines / 40 KB per source file; split module
   rather than growing one).
-- `npm run review:local` — Mainnet build served locally against live data + 36 smoke checks.
+- `npm run review:local` — Mainnet build served locally against live data; the current smoke
+  configuration discovers 84 desktop/mobile cases. Discovery does not establish execution.
 - `npm run test:smoke` — same smoke checks against https://richpad.fun.
 - `npm run review:flows | review:consistency | review:layout | review:pages` — interactive flows,
   cross-page number consistency, layout shift, full screenshots + metrics (to `tmp/review/out`).

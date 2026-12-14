@@ -68,8 +68,8 @@ sources report degraded execution readiness while the worker remains operational
 
 ## Acceptance and rollout
 
-Run `node --test tests/readiness/feed-performance.test.mjs` on Node 24, the API
-startup/shutdown regressions, `npm run check` and `npm run build`. Deploy matching
+Run `npm run check` and `npm run build` on Node 24. The former feed-performance
+and API startup/shutdown unit regressions have been removed. Deploy matching
 reviewed API and gateway images to Devnet, retain the existing provider budget,
 then compare p95, queue wait, provider time, cache-hit counts, 429s and snapshot
 age under the same load. Tune capacity after these measurements. Confirm

@@ -116,7 +116,7 @@ store is required before claiming a fleet-wide rate limit or seamless failover.
 
 ## Verification boundary
 
-`node --test tests/admin-email-*.test.mjs` covers real local HTTP wallet sign-in,
+Before removal, the admin-email unit regressions covered real local HTTP wallet sign-in,
 all admin write families, code replay and request binding, expiry/attempt limits,
 logout and session replacement, delivery and audit failures, and browser request
 freezing. Gmail tests check verified TLS, credential isolation, limited message
