@@ -11,6 +11,7 @@ import {readAgencyBuybackReadiness} from './agency-buyback-readiness.mjs';
 import {createMainnetLaunchReadiness} from './mainnet-launch-readiness.mjs';
 import {configuredDevnetProgram} from '../configured-devnet-program.js';
 import {trackProcessOperation} from './process-lifecycle.mjs';
+import {requireDevnetResetPreview,devnetResetPreviewReport} from './devnet-reset-preview.mjs';
 
 // This exact Devnet ProgramData was verified against the tested protected V3
 // binary and exercised with finalized disposable-wallet payouts. An operator
@@ -37,6 +38,11 @@ export function createV3LaunchConfig({ solanaCluster, solanaRpcUrl, automaticRew
   }),
   programEvidence = readProgramDataEvidence, verifyRouter = verifyFeeRouterAccount,readAgency=readAgencyDeployment,
   readBuybackReadiness=readAgencyBuybackReadiness }) {
+  if(requireDevnetResetPreview(env)){
+    if(solanaCluster!=='devnet')throw Error('Devnet reset preview requires Devnet launch context.');
+    return async()=>({...devnetResetPreviewReport(env),programId:env.FUNDED_V3_FEE_ROUTER_PROGRAM_ID||null,
+      initialAuthority:null,beneficiaryRoutingOnChainEnforced:false,protocolSplit:PROTOCOL_FEE_SPLIT,atomicLaunchV1:{enabled:false}});
+  }
   if(solanaCluster==='mainnet-beta')return createMainnetLaunchReadiness({env,store,solanaRpcUrl,
     connectionFactory,verificationTimeoutMs});
   let pending;

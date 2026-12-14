@@ -3296,6 +3296,21 @@
       "requiredTests": [
         "a blockhash is read from the same provider tier that simulates and sends"
       ]
+    },
+    {
+      "path": "tests/devnet-reset-preview.test.mjs",
+      "requiredTests": [
+        "reset preview requires explicit Devnet server browser and API-only identities and leaves default Mainnet unchanged",
+        "preview refuses local custody files secrets and remote signer handles before startup",
+        "actual HTTP listener refuses every mutating method before the ordinary app handler",
+        "preview GET scope blocks auth mobile-wallet and financial action surfaces including encoded paths",
+        "preview refuses Upgrade and CONNECT sockets without installing financial WebSocket forwarding",
+        "preview status readiness health and keeper projections stay financially unavailable without probes or signer getters",
+        "preview launch config returns no signing capability without consulting custody or RPC",
+        "preview application startup skips financial and email services while retaining owned listener shutdown",
+        "actual API startup rejects Mainnet preview or signer-file configuration before creating any store",
+        "actual isolated API serves ordinary reads and honest preview projections while all mutations remain closed"
+      ]
     }
   ]
 }

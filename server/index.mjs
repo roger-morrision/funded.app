@@ -1,4 +1,5 @@
 import './process-startup.mjs';
+import {requireDevnetResetPreview} from './devnet-reset-preview.mjs';
 import {primaryRichRuntime} from './primary-rich.mjs';
 import {publicState} from './public-state.mjs';
 import {createCommunityNameRoutes} from './routes/community-names.mjs';
@@ -92,7 +93,9 @@ import { createXUserResolver } from './x-user-lookup.mjs';
 
 import { createReferralAuth } from './referral-auth.mjs';
 
+const resetPreview=requireDevnetResetPreview(process.env);
 loadServerEnvironment();
+if(requireDevnetResetPreview(process.env)!==resetPreview)throw Error('Devnet reset preview must be explicitly selected before local environment loading.');
 
 const solanaCluster = deploymentCluster(process.env);
 const port = Number(process.env.PORT || 8787);

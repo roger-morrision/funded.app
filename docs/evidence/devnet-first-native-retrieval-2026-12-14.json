@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "checkedAtUtc": "2026-12-14T02:10:13.432Z",
+  "scope": "Bounded read-only same-signature finalized archival retrieval from public Devnet RPC; not transaction-local economic attribution, original pre-send archive acknowledgement, complete accepted-work coverage or process retirement.",
+  "genesisHash": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+  "observedFinalizedSlot": 532827405,
+  "requested": 32,
+  "attempted": 32,
+  "fullSignedOriginalRetrieved": 32,
+  "transactionAbsent": 0,
+  "sameSignatureFinalizedStatus": 32,
+  "errors": 0,
+  "stopped": null,
+  "privateCaptureFiles": 33,
+  "economicAttributionVerified": false,
+  "archiveBeforeSendCertified": false,
+  "sourceFinancialMutation": false,
+  "signerInvocations": 0,
+  "sends": 0,
+  "runtimeRetirementCertified": false,
+  "rawRecordsPublished": false
+}

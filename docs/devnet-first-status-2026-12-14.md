@@ -1,6 +1,6 @@
 # Devnet-first status — 14 December 2026
 
-**Devnet is not yet operationally accepted, and Mainnet is not ready for deployment.** The user explicitly required Devnet completion first. This work preserves the paused legacy stack, corrects demonstrated source defects and prepares a genuine backup/recovery packet. It does not force old-process retirement or disguise unavailable flows as passed.
+**Devnet financial flows are not yet accepted, and Mainnet is not ready for deployment.** The user required Devnet completion first and subsequently authorized clearing the old testing generation. Its six legacy services have now been retired with private archives preserved. The restrictive fresh-preview source is tested; deploying its new storage/image and completing financial flows remain separate work. Unavailable flows are not counted as passed.
 
 ## Verified source corrections
 
@@ -14,9 +14,11 @@ Independent review reproduced and corrected aged-reservation, aggregate payer-fl
 
 ## Current operational boundary
 
-Read-only SSH/proc observations found six paused Devnet services: app, agency worker, fee collector, buyback worker, RPC gateway and price signer. Original app PID8/start ticks864231 remains retained, alongside the prior bridge processes. The old image lacks the new lifecycle module. A separate recovery-hold container serves HTTP and advertises `f1dc7a2a`; public availability does not certify the old financial actors.
+The initial read-only SSH/proc observations found six paused Devnet services and original app PID8/start ticks864231 with its bridge processes. Those dated observations remain in [the live evidence](evidence/devnet-first-live-state-2026-12-14.json).
 
-The original containers, reservations and financial records were not unpaused, restarted, signaled, replaced or deleted. Mainnet services were not changed. [Whitelisted live evidence](evidence/devnet-first-live-state-2026-12-14.json).
+The user's later instruction, **“not available, you can clear it as it is all testing data”**, supplied the disposition for this old Devnet testing generation. At 02:21–02:26 UTC the exact six services were contained, restart disabled and network attachments removed while paused, then deliberately terminated using the host-qualified direct KILL path. All recorded primary/bridge/worker process identities are gone. The first attempt stopped at snapshot-output validation after the price signer; an independently reviewed exact-state continuation completed the other five. Stopped writable layers and before/after PG/FILE archives are preserved privately. All seven Mainnet runtime bindings and Devnet DB/cache/tunnel/hold bindings remained unchanged. [Owner-authorized reset evidence](evidence/devnet-owner-authorized-testing-retirement-2026-12-14.json).
+
+This is an owner-authorized testing reset with historical outcomes unconfirmed, not a clean financial drain or proof of non-payment. A separate recovery-hold listener still serves public HTTP. No fresh generation or financial admission has been activated by this retirement.
 
 ## Backup and restore evidence
 
@@ -25,6 +27,8 @@ At 01:29 UTC, a new private logical PostgreSQL backup and exact reward FILE were
 An actual disposable PostgreSQL restore with networking disabled matched sorted row-JSON SHA-256 and counts for **all 28 public tables / 19,729 rows**. The first restore attempt failed and remains separately recorded; its cause was not established. The later successful attempt is independent evidence. This proves the stated database/FILE backup integrity, not native finality, complete job coverage or safe old-process retirement. [Restore evidence](evidence/devnet-first-restore-2026-12-14.json).
 
 All six services' currently retained Docker logs were also copied privately and hash-verified (4,956,772 bytes total), with all paused identities unchanged. Private Windows ACLs were read back: only the current user, SYSTEM and Administrators are allowed. Rotation and unlogged work remain possible; these logs are not a complete accepted-work census. [Sanitized preservation metadata](evidence/devnet-first-log-preservation-2026-12-14.json).
+
+After retirement, a second isolated PostgreSQL restore again matched **all 28 tables / 19,729 rows**, with zero differences, and the reward FILE retained its original hash and size. [Post-retirement restore](evidence/devnet-post-retirement-restore-2026-12-14.json). A bounded read-only lookup also retrieved all 32 selected signature-only originals with valid signatures and matching finalized status; economic attribution and pre-send archival acknowledgement were not certified. [Retrieval scope](evidence/devnet-first-native-retrieval-2026-12-14.json).
 
 ## Validation
 
@@ -36,10 +40,12 @@ All six services' currently retained Docker logs were also copied privately and 
 
 [Exact local source hashes and check scope](evidence/devnet-first-fixes-2026-12-14.json) distinguish the native backend snapshot from later portable client checks. Local file-byte hashes are evidence for the tested worktree snapshot, not a deployed immutable release identity.
 
+The subsequent restrictive-preview source passed **1,943/1,943 security cases**, all **1,860 required cases in 290 files**, without failures/skips. Its separate network-none Linux run passed **53/53**. Both literal Devnet clusters and API-only mode are required; custody/signer configuration, mutating HTTP methods, unsafe GET actions and WebSocket/CONNECT transport are refused, financial/email services are not started, and readiness/admission remain false. This is source evidence for staged availability, not completed financial functionality. [Preview source evidence](evidence/devnet-reset-preview-source-2026-12-14.json).
+
 ## Gates still open before Mainnet readiness
 
-1. Authentic accepted-job/original coverage, native reconciliation and a reviewed recovery/retirement boundary for the paused legacy process, including historical missing wires and detached in-memory work.
-2. Exact immutable Devnet candidate/configuration/rollback acceptance and healthy ordinary application/workers after that boundary is established.
+1. Exact fresh Devnet storage/credential generation, immutable candidate/configuration/hold rollback and all six private-IP reservation proofs, followed by healthy ordinary application deployment.
+2. Generation admission for genuinely new sources before financial workers/signers are enabled. Empty off-chain stores do not reset old on-chain vaults; the testing reset does not rearm consumed QA authorities or increase spending caps.
 3. Full paired journal/transaction-local receipt verifier and genuine paired payment/recovery acceptance. A503 safety gate is not a completed flow.
 4. Actual owner X/new-wallet/admin negative journeys; current-policy ordinary-day Daily/holder rewards; genuine community/scale/history evidence; curve/AMM accepted-send recovery; financial restore with uncertain originals, rotation, complete host recovery and endurance.
 5. Only after Devnet closeout: Mainnet application integration, exact executable/custody/guardian/economic admission, complete funding packet and all 14 selected-program live cases.

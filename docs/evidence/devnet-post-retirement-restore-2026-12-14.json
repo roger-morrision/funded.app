@@ -1,0 +1,153 @@
+{
+  "schemaVersion": 1,
+  "checkedAtUtc": "2026-12-14T02:29:45.630820+00:00",
+  "scope": "Offline restore of the actual post-retirement PostgreSQL dump and exact reward FILE; compared to the previous verified pre-retirement restore. Preservation evidence only.",
+  "sourceEvidence": "docs/evidence/devnet-owner-authorized-testing-retirement-2026-12-14.json",
+  "comparisonEvidence": "tmp/devnet-first-restore-20261214.json",
+  "network": "none",
+  "image": "postgres@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73",
+  "sourceFinancialMutation": false,
+  "runtimeSourceChanged": false,
+  "nativeFinalityCertified": false,
+  "completeAcceptedJobCoverageCertified": false,
+  "cleanDrainCertified": false,
+  "financialAdmission": false,
+  "rawRowsPublished": false,
+  "containerRemoved": true,
+  "files": {
+    "post-retirement-funded-devnet.pgdump": {
+      "file": "post-retirement-funded-devnet.pgdump",
+      "bytes": 3852842,
+      "sha256": "1a1ef58c0e66656b40e810b139cc7dbfa06338c2327ae9b5ca66ebbe33950665"
+    },
+    "post-retirement-automatic-rewards.json": {
+      "file": "post-retirement-automatic-rewards.json",
+      "bytes": 16570588,
+      "sha256": "2fe31f01731dfa22c68967c2f105eb1e3a368b6dd4289ed668063952e7c2cd6c"
+    }
+  },
+  "localSourceHashesMatchRetirementEvidence": true,
+  "rewardFileMatchesOriginalHashAndBytes": true,
+  "tableCount": 28,
+  "totalRows": 19729,
+  "tables": {
+    "account_watchlists": {
+      "rows": 4,
+      "sha256": "d8039dbb988d4a6ab1c1015fa4e6fa37a4b1cf049f6b366a9a2a593ed1803ce2"
+    },
+    "app_state": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "auth_records": {
+      "rows": 2,
+      "sha256": "28863dc0a47c630269cbc445cbf792f7c7937903978a398dbd5ffab2af0a1eb6"
+    },
+    "collections": {
+      "rows": 56,
+      "sha256": "3e626365fcb968af29b2059059a1da86d0b93f2a57f22112645188b69d7fc1c0"
+    },
+    "creator_directory": {
+      "rows": 1,
+      "sha256": "84d79f25dce5ba9f119de663ea95d74366fd4aba557b178577ca34b838419cec"
+    },
+    "devnet_metadata": {
+      "rows": 65,
+      "sha256": "709dea8eb5bbab1fad011afa88099f9685572c2372ee43ebe1ce406943ecc2fc"
+    },
+    "discovered_tokens": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "discovery_entries": {
+      "rows": 66,
+      "sha256": "6d1aff0365a06b325201a7d12bafee78d27ec896a9f4a0bcd4566cab24321d12"
+    },
+    "launches": {
+      "rows": 62,
+      "sha256": "b0dd65252016842be8834dca78936bd73c0c293ed6ad259489e4fcf9996f9da0"
+    },
+    "market_activity": {
+      "rows": 99,
+      "sha256": "5ddec4d9f740e95e08fbb10f5fe270b291e064b00971b6a2897bef12cfca3215"
+    },
+    "product_journey_events": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "product_trade_cursors": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "product_trade_events": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "product_trade_gaps": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "product_trade_nontrades": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "read_model_versions": {
+      "rows": 3,
+      "sha256": "0dab308e6e3356ea07a094d476f6a53422925f6d3e0725b36be92d12d5e65077"
+    },
+    "receipt_backfill": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "receipt_counts": {
+      "rows": 1,
+      "sha256": "bb2b69b849c7dbd8204c1372d8bf8bc2f47c2bee0a692dc6e6565b2a0a2ca56a"
+    },
+    "receipt_proofs": {
+      "rows": 16339,
+      "sha256": "37955f7dbf277394ecc86dbd67f9274cf4635440e1681fbec0bd15bf0bdb6d59"
+    },
+    "referral_claims": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "rpc_rate_limits": {
+      "rows": 1145,
+      "sha256": "01b16dad4c02a0a19af3ea7cb122ef6e1ef26ff0ae0041330b55e7dcfdee158d"
+    },
+    "settlements": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "state_entities": {
+      "rows": 1884,
+      "sha256": "dc81815029018c24dbd61e72415586ebbcd6d6f8c512597a0658d194c97469ad"
+    },
+    "state_meta": {
+      "rows": 1,
+      "sha256": "5f097c331002bc07c0a836c33addcfd4809e52b26dd4274c8fcafd58d403b5db"
+    },
+    "x_post_accounts": {
+      "rows": 1,
+      "sha256": "5e29a3d449bdd8b3e0b217a4cef390be0201d793e0d6abc8a77fd12cbc9cbb7c"
+    },
+    "x_post_digest_sources": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "x_post_outbox": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "x_post_review_audit": {
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "allPublicTableCountsAndHashesMatch": true,
+  "differences": [],
+  "differenceCount": 0,
+  "status": "passed",
+  "completedAtUtc": "2026-12-14T02:29:53.429838+00:00",
+  "statusNote": "Passed offline post-retirement preservation restore: all 28 public tables and 19,729 rows match the prior verified counts and sorted-row hashes; zero differences. The 16,570,588-byte reward FILE is byte-identical to the original. No native financial outcomes or accepted-job completeness certified."
+}
