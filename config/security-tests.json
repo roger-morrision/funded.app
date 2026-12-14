@@ -3,6 +3,60 @@
   "scope": "Current-source security regressions including app trading-fee referral policy, atomic funding, receipt proofs, durable wallet-paid claims, backfill, rollback protection and versioned bonus scoring; local fixtures, not independent audit or live deployment acceptance.",
   "files": [
     {
+      "path": "tests/paired-claim-availability.test.mjs",
+      "requiredTests": [
+        "known unavailable creator referral and X payouts keep exact balances without wallet prompts or POSTs",
+        "global execution-unavailable and disabled listings stop positive claims even if a kind says available",
+        "known unavailable empty listings never turn missing execution into a zero-entitlement message",
+        "combined SOL success survives unavailable paired groups without another approval or a rejected Promise.all",
+        "fresh reloads stop newly unavailable paired coins while keeping prior verified token payments",
+        "per-kind availability keeps another kind claimable and selected-mint failures stay scoped",
+        "wallet changes and mismatched listing wallets never authorize a paired POST",
+        "missing failed or foreign-wallet listings remain unavailable instead of implying no entitlement",
+        "positive partial token receipts count each paid coin once and keep unresolved payouts pending",
+        "missing malformed or noncanonical paid amounts never become a payment or a zero-amount receipt",
+        "verification-pending and exact zero partial amounts never invent paid tokens or paid coins",
+        "malformed or rejected paired listings preserve concurrent SOL success without prompts or POSTs",
+        "malformed or rejected fresh reloads preserve earlier paired payments and report remaining availability honestly"
+      ]
+    },
+    {
+      "path": "tests/developer-release-originals.test.mjs",
+      "requiredTests": [
+        "absent expired developer receipt remains uncertain rather than proving non-payment",
+        "browser developer release retains exact signed original before broadcast and after unknown expiry",
+        "a finalized failed browser developer original remains saved without another wallet request",
+        "a wallet-signing uncertainty retains the prepared message and cannot create another approval",
+        "storage refusal before wallet approval cannot sign or send and retains any acknowledged preparation",
+        "changed browser original pointer preserves late signed bytes in its separate archive without sending",
+        "late expired wallet output is archived and never sent or refreshed",
+        "failed signed-original storage keeps prepared uncertainty and never broadcasts",
+        "native developer release proof exposes its finalized slot and refuses a missing slot"
+      ]
+    },
+    {
+      "path": "tests/paired-claim-original-boundary.test.mjs",
+      "requiredTests": [
+        "paired wallet approval cannot sign or send without a durable original archive",
+        "paired X new execution refuses without fabricating original or funding proof",
+        "paired X signed execution refuses without fabricating original or funding proof",
+        "paired X funded execution refuses without fabricating original or funding proof",
+        "actual paired creator route reports unavailable before loading signer or preparing automation",
+        "actual paired referral route reports unavailable before loading signer or preparing automation",
+        "actual paired x route reports unavailable before loading signer or preparing automation"
+      ]
+    },
+    {
+      "path": "tests/paired-token-claims.test.mjs",
+      "requiredTests": [
+        "pair-token shares: creator and X capped by the coin balance, referral per level from the automation record",
+        "pair-token automation recipients use the frozen settlement upline and pad missing levels",
+        "pair-token execution stays unavailable despite enabled flags and injected transports",
+        "paired execution preserves wallet and X-session authentication before its unavailable response",
+        "pair-token listing needs the wallet session and is off outside Devnet"
+      ]
+    },
+    {
       "path": "tests/security/mainnet-launch-transport.test.mjs",
       "requiredTests": [
         "default Mainnet transport refuses before touching caller store connection approval or signed wire",
@@ -623,6 +677,17 @@
       "requiredTests": [
         "automatic developer release preserves more than 3 SOL after fee and destination rent",
         "unknown automatic release outcomes reuse durable bytes and never prepare or sign a replacement",
+        "expired absent developer original stays retained and cannot authorize another preparation",
+        "a finalized failed developer original is preserved without automatic replacement",
+        "legacy developer attempts without their original cannot be silently replaced",
+        "uncertain developer signing remains reserved after lease expiry and archives a late original",
+        "developer daily budget is reserved durably before remote signing",
+        "unresolved developer signing never ages out of the rolling daily budget or resets its reservation time",
+        "late developer bytes are archived before a changed transport budget refuses their send",
+        "concurrent developer mints reserve the aggregate 3 SOL payer floor before another signer",
+        "a late developer original remains archived when other commitments consume the protected payer floor",
+        "developer signing refuses missing or stale contextual payer balance without a numeric fallback",
+        "developer finality advancing during a contextual balance read refuses signing until that slot is covered",
         "pending automatic release rechecks the 3 SOL reserve before rebroadcasting saved bytes",
         "saved automatic release intent cannot change the original creator or allocation",
         "automatic worker waits for finalized unlock and releases only to the original creator without creator approval",

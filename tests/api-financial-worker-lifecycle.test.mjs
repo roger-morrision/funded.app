@@ -190,7 +190,7 @@ test('developer journal drain joins a pending balance read after fee verificatio
       await executeDeveloperRelease({authority:keeper,
         store:{update:async update=>update(state)},prepare:async()=>({transaction,lastValidBlockHeight:100,rentLamports:0}),
         intent:{cluster:'devnet',programId:mint,mint,payer:authority.publicKey.toBase58(),approvedHash:'a'.repeat(64)},
-        connection:{getGenesisHash:async()=>'EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG',getBalance:()=>balance.promise,
+        connection:{getGenesisHash:async()=>'EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG',getBalanceAndContext:()=>balance.promise,
           isBlockhashValid:async()=>({value:true}),getFeeForMessage:async()=>{throw new Error('Fee unavailable');}},
       });
     }catch(error){return error.message;}
@@ -201,7 +201,7 @@ test('developer journal drain joins a pending balance read after fee verificatio
   const drain=worker.drain().then(()=>{drained=true;});
   await turn();
   try{assert.equal(drained,false);}
-  finally{balance.resolve(9_000_000_000);}
+  finally{balance.resolve({context:{slot:1000},value:9_000_000_000});}
   await drain;
 });
 

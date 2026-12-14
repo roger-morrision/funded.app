@@ -141,7 +141,7 @@ test('paired submit protects missing wallet ATA rent before authority signing, b
    getTokenAccountBalance:async()=>{throw Error('proof boundary');},sendRawTransaction:async()=>{sends++;}});
   await assert.rejects(submitPairedClaim({connection,keeper:authority,wallet:wallet.publicKey,
    built:{instructions:instructions(),owner,destination:ata,quoteMint:mint,tokenProgram:TOKEN_PROGRAM_ID,ledgerAddress:destination},signedTransaction:encode(tx),
-   sign:async()=>{signs++;}}),owner.equals(wallet.publicKey)?e=>e.code==='WALLET_FEE_FUNDS_REQUIRED':/proof boundary/);
+   sign:async()=>{signs++;}}),owner.equals(wallet.publicKey)?e=>e.code==='WALLET_FEE_FUNDS_REQUIRED':e=>e.code==='PAIRED_CLAIM_ARCHIVE_UNAVAILABLE');
   assert.equal(ataReads,owner.equals(wallet.publicKey)?1:0);assert.equal(signs,0);assert.equal(sends,0);
  }
 });

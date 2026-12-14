@@ -71,6 +71,21 @@
         "Fee-inclusive creator-debit cap boundary"
       ],
       "scope": "Gated library source, owned-PG integration, tests and verification runner; not activation or production acceptance."
+    },
+    "frozenSourceSecurity": {
+      "sourceRevision": "559b6e26",
+      "command": "node scripts/security-tests.mjs",
+      "success": true,
+      "counts": {
+        "tests": 1888,
+        "passed": 1888,
+        "failed": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "required": 1805,
+      "requiredPassed": 1805,
+      "scope": "Complete final run with runtime, runner and test source unchanged after559b6e26; later Devnet-first fixes require separate verification."
     }
   },
   "freshPublicObservation": {

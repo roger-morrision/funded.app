@@ -1,5 +1,7 @@
 # Remaining financial flows — 14 December 2026
 
+**Latest user priority: Devnet first.** See [the Devnet-first status and recovery gates](devnet-first-status-2026-12-14.md). The earlier Mainnet library work below remains isolated and undeployed; it does not establish Devnet completion or Mainnet readiness.
+
 The user's “Fix all” request is **not fully complete**. This change implements and verifies two missing Mainnet engineering libraries and independently checks the newer Devnet lifecycle. It does not establish the genuine owner, custody, cohort, history, recovery or live receipt evidence required by the acceptance ledger.
 
 ## Implemented in this change
