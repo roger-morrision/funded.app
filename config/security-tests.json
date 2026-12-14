@@ -3311,6 +3311,19 @@
         "actual API startup rejects Mainnet preview or signer-file configuration before creating any store",
         "actual isolated API serves ordinary reads and honest preview projections while all mutations remain closed"
       ]
+    },
+    {
+      "path": "tests/security/rpc-gateway-reset-preview.test.mjs",
+      "requiredTests": [
+        "preview gateway requires literal Devnet/API-only identities and refuses custody before startup",
+        "actual preview HTTP and direct gateway refuse mutations simulations and unknown get methods without effects",
+        "preview mixed batches refuse every member before reads queue Redis or provider effects",
+        "preview preserves health genesis known reads and batches of known reads",
+        "ordinary Devnet gateway submission behavior remains unchanged when reset preview is absent or false",
+        "preview signature listener refuses HTTP and WebSocket upgrades without subscriptions or polls",
+        "actual gateway entrypoint refuses invalid preview or custody configuration before reading credentials",
+        "actual preview entrypoint serves known reads and refuses single mixed and unknown HTTP requests without forwarding"
+      ]
     }
   ]
 }

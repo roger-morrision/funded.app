@@ -8,6 +8,7 @@ import {requireSolanaCluster,SOLANA_GENESIS} from '../solana-network.js';
 import {rpcWriteBlocked} from './network-write-policy.mjs';
 import {rpcSubmissionBlocked} from './rpc-submission-policy.mjs';
 import {RPC_WRITE_OUTCOME,RPC_WRITE_UNSENT,RPC_WRITE_UNCONFIRMED,providerRpcWriteOutcome,writableRpcMethod} from './rpc-write-outcome.mjs';
+import {requireDevnetResetPreview} from './devnet-reset-preview.mjs';
 
 export const RPC_GATEWAY_DEVNET_GENESIS='EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG';
 const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -16,6 +17,12 @@ const stable=value=>JSON.stringify(value,(_key,item)=>item&&typeof item==='objec
 const failure=(httpStatus,message,code=-32005)=>({httpStatus,body:{jsonrpc:'2.0',error:{code,message}}});
 const refused=(...args)=>({...failure(...args),[RPC_WRITE_OUTCOME]:RPC_WRITE_UNSENT});
 const readMethod=method=>/^get[A-Z][A-Za-z0-9]*$/.test(method)||method==='isBlockhashValid';
+// Match the maintained public preview's known reads. A get-prefixed name alone
+// cannot grant provider access in the reset preview.
+const previewReads=new Set(['getAccountInfo','getMultipleAccounts','getBalance','getTokenAccountsByOwner',
+  'getTokenAccountBalance','getTokenSupply','getSupply','getSlot','getBlockHeight','getGenesisHash',
+  'getHealth','getVersion','getLatestBlockhash','isBlockhashValid','getMinimumBalanceForRentExemption',
+  'getSignatureStatuses','getSignaturesForAddress','getTransaction','getBlockTime','getEpochInfo']);
 const validRequest=request=>request?.jsonrpc==='2.0'&&typeof request.method==='string'
   &&(readMethod(request.method)||['sendTransaction','simulateTransaction','requestAirdrop'].includes(request.method))
   &&(Array.isArray(request.params)||request.params&&typeof request.params==='object')
@@ -47,6 +54,8 @@ export function createRpcUpstreamTransport(upstreamUrl,{timeoutMs=12000,maxRespo
 export function createRpcGateway({transport,minIntervalMs=500,blockIntervalMs=2500,sendIntervalMs=1000,maxConcurrent=1,batchWindowMs=15,
   maxQueue=48,maxQueueWaitMs=12000,cacheMaxEntries=1000,cacheMaxBytes=32*1024*1024,
   cooldownMs=30000,now=Date.now,wait=pause,sharedCache,cluster='devnet',env=process.env}={}){
+  const resetPreview=requireDevnetResetPreview(env);
+  if(resetPreview&&cluster!=='devnet')throw Error('Devnet reset preview requires the Devnet gateway cluster.');
   if(typeof transport!=='function')throw Error('RPC transport is required');
   requireSolanaCluster(cluster);
   const genesis=SOLANA_GENESIS[cluster];
@@ -160,7 +169,17 @@ export function createRpcGateway({transport,minIntervalMs=500,blockIntervalMs=25
       if(verified)remember(stable([cluster,'getGenesisHash',[]]),{method:'getGenesisHash',params:[]},response);
       return verified;})().finally(()=>{initializing=null;});return initializing;
   }
+  // Pure whole-request admission also runs in the HTTP server before any batch
+  // member starts. Refusal cannot select a provider, queue a read or touch Redis.
+  function previewRefusal(input){
+    if(!resetPreview)return null;
+    const allowed=value=>validRequest(value)&&previewReads.has(value.method);
+    if(Array.isArray(input)?input.length>0&&input.length<=100&&input.every(allowed):allowed(input))return null;
+    return {...refused(403,'Devnet reset preview RPC is read-only.',-32601),
+      body:{jsonrpc:'2.0',id:Array.isArray(input)?null:input?.id??null,error:{code:-32601,message:'Devnet reset preview RPC is read-only.'}}};
+  }
   async function request(input){
+    const previewDenied=previewRefusal(input);if(previewDenied)return previewDenied;
     counters.requests++;
     const id=input?.id??null,finish=response=>{
       const result={httpStatus:response.httpStatus,body:{...response.body,id}};
@@ -190,5 +209,5 @@ export function createRpcGateway({transport,minIntervalMs=500,blockIntervalMs=25
     inflight.set(flightKey,operation);
     try{return finish(await operation);}finally{if(inflight.get(flightKey)===operation)inflight.delete(flightKey);}
   }
-  return{request,initialize,stats,close:()=>{sharedCache?.close();transport.close?.();}};
+  return{request,initialize,stats,resetPreview,previewRefusal,close:()=>{sharedCache?.close();transport.close?.();}};
 }
