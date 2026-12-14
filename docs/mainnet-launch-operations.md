@@ -1,5 +1,7 @@
 # Mainnet Standard launch preparation and original registration
 
+**14 December continuation:** durable cumulative signature handoffs and separately admitted exact-original single-send transport libraries now exist. See [current implementation and remaining gates](remaining-financial-flows-2026-12-14.md). Application wallet/routes/custody integration and all genuine live acceptance remain unadmitted. Earlier statements below describing no transport implementation refer to the prior source package, not an activated application path.
+
 This source package is integrated for offline preparation and review. Mainnet admission, route/signature handoff, transport and deployment remain disabled; it is not evidence of a live launch. Its public source test basis is commit `151900589f079a80df090bf01d23d0a054b4e47d`. The reviewed contract source remains the separate 55/tree9ab source and f349 ELF. An ELF digest must never be substituted for the full deployed ProgramData digest.
 
 ## Supported transaction

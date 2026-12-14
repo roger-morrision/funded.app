@@ -3,6 +3,21 @@
   "scope": "Current-source security regressions including app trading-fee referral policy, atomic funding, receipt proofs, durable wallet-paid claims, backfill, rollback protection and versioned bonus scoring; local fixtures, not independent audit or live deployment acceptance.",
   "files": [
     {
+      "path": "tests/security/mainnet-launch-transport.test.mjs",
+      "requiredTests": [
+        "default Mainnet transport refuses before touching caller store connection approval or signed wire",
+        "transport requires a separately reviewed committed policy and an exact per-original operational approval",
+        "transport policy rejects retries excess network fees and runtime-only policy substitution"
+      ]
+    },
+    {
+      "path": "tests/security/mainnet-launch-handoff.test.mjs",
+      "requiredTests": [
+        "committed unadmitted release refuses handoffs before any store or RPC reference",
+        "synthetic reviewed release cannot admit a caller labelled store for cumulative signatures"
+      ]
+    },
+    {
       "path": "tests/http-handler-error-shutdown.test.mjs",
       "requiredTests": [
         "actual HTTP handler returns a sanitized internal error and logs its request path without rejecting",

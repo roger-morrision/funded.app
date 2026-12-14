@@ -27,6 +27,8 @@ jobs:
       - name: Install test browser and system dependencies
         run: npx playwright install --with-deps chromium
       - run: npm run test:security
+      - name: Verify actual PostgreSQL launch handoff and single-send recovery
+        run: node scripts/verify-mainnet-launch-libraries.mjs tests/native-linux/mainnet-launch-postgres.test.mjs tests/native-linux/mainnet-launch-handoff.test.mjs tests/native-linux/mainnet-launch-transport.test.mjs
       - name: Verify complete process retirement with native Linux signals
         run: node --test tests/readiness/financial-process-lifecycle.test.mjs tests/application-startup-signal.test.mjs tests/financial-recovery.test.mjs
       - name: Verify native Linux price-key custody

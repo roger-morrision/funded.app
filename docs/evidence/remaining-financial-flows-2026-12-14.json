@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-12-14T01:13:22.9667263Z",
+  "baseSource": "f1dc7a2aae711a660c7b72b145b3852e5fa6b878",
+  "branch": "codex/remaining-flows-20261214",
+  "allIssuesFixed": false,
+  "sourceChanges": {
+    ".github/workflows/ci.yml": "e3b7b1a35434b0088660de351ff809d789ce7cda82858324d26ce8be0d1e53eb",
+    "config/security-tests.json": "069477c56d9d5ff50f45d7e2cb1f872c48b387e711373eb4823afe62e57503a8",
+    "server/mainnet-launch-postgres.mjs": "82aeb60719ccdbdff9dc05cb1a78c0c443a6dd223357d01fcdc7d753c6304a3e",
+    "server/mainnet-signing-readiness.mjs": "141a7fb52b540ad33f29e2c9c5ec7919dec0d99b41c005031caabfdd42247199",
+    "server/mainnet-launch-handoff.mjs": "841a28652fcda56099c98ffa7fb0ae05c19594fae45e6f115cafb2142448b631",
+    "server/mainnet-launch-original-preservation.mjs": "6ebe0c19c519377594fadb0899bd01b9bec0377d1a96207671aa3e8c6b944fe7",
+    "server/mainnet-launch-transport-preservation.mjs": "7f84ecb72644948bb53473bee4344952f410dab4c18952fbff005ece62274fc6",
+    "server/mainnet-launch-transport.mjs": "68e33563ee22aafc4cf3355071e8dd291cab773a64ab268e34d7a0dba6261f7b",
+    "scripts/verify-mainnet-launch-libraries.mjs": "a487fc9fd49d4c2cf9bef21c24f79f8fa41002561b636d8e559692b900f5710c",
+    "tests/helpers/mainnet-launch-native-fixture.mjs": "10669b196048444f547db74854808f0b1a26a96e25777d01ce622bec9ec8e769",
+    "tests/security/mainnet-launch-handoff.test.mjs": "b29cff124ac73286b94b6d6b19ae2ddaabe116219a18733e4e7cd62461db805f",
+    "tests/security/mainnet-launch-transport.test.mjs": "427ef9db78d9aca78621a3e1783518108f446cb23129d66db271a16336847c11",
+    "tests/security/mainnet-signing-readiness.test.mjs": "a34c55e4c16393f8f1289c02e6e12f4a2032c749d4f7a0c80028f5c770c8805d",
+    "tests/native-linux/mainnet-launch-handoff.test.mjs": "61b73a65f9de5c64bbb63b6a2dea73d3f2c68be27dd4ddee4ca6870b35c4901a",
+    "tests/native-linux/mainnet-launch-transport.test.mjs": "73db42925dbf08d3592c6fa0de362b40aa9912a6713882ecc64eaf3e3d13352d"
+  },
+  "verification": {
+    "security": {
+      "command": "node scripts/security-tests.mjs",
+      "success": true,
+      "counts": {
+        "tests": 1888,
+        "passed": 1888,
+        "failed": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "required": 1805,
+      "requiredPassed": 1805,
+      "scope": "Full required suite ran during implementation; final changed-library behavior separately reverified in focused and native suites."
+    },
+    "portableLaunch": {
+      "passed": 34,
+      "failed": 0,
+      "skipped": 0
+    },
+    "nativePostgres": {
+      "command": "node scripts/verify-mainnet-launch-libraries.mjs tests/native-linux/mainnet-launch-postgres.test.mjs tests/native-linux/mainnet-launch-handoff.test.mjs tests/native-linux/mainnet-launch-transport.test.mjs",
+      "passed": 37,
+      "failed": 0,
+      "skipped": 0,
+      "postgresImage": "postgres@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73",
+      "nodeImage": "funded-node24-dev@sha256:21ccf451ac269f14859897ec49ebadca097683852dbf6944ba4f9d34f9730457",
+      "network": "none",
+      "dependencyLimit": "Cached native dependencies; variation documented in devnet-lifecycle-review-2026-12-14.json; not exact production image certification."
+    },
+    "syntax": {
+      "files": 2023,
+      "passed": true,
+      "finalTouchedModuleSyntaxRechecked": true
+    },
+    "sourceSize": {
+      "files": 2328,
+      "passed": true
+    },
+    "cssBudgetPassed": true,
+    "devnetBuildPassed": true,
+    "mainnetBuildPassed": true,
+    "independentReview": {
+      "critical": 0,
+      "important": 0,
+      "findingsFixed": [
+        "Complete cumulative handoff lifecycle ownership",
+        "Fee-inclusive creator-debit cap boundary"
+      ],
+      "scope": "Gated library source, owned-PG integration, tests and verification runner; not activation or production acceptance."
+    }
+  },
+  "freshPublicObservation": {
+    "checkedAt": "2026-12-14T01:11:36Z",
+    "devnet": {
+      "build": "f1dc7a2aae711a660c7b72b145b3852e5fa6b878",
+      "status": "financial-recovery-hold",
+      "readinessHttp": 503,
+      "financialAdmission": false,
+      "settlementVerified": false
+    },
+    "mainnet": {
+      "build": "f1dc7a2aae711a660c7b72b145b3852e5fa6b878",
+      "status": "operational",
+      "launchReady": false,
+      "signingEnabled": false,
+      "financialAdmission": false,
+      "activationAuthorized": false
+    }
+  },
+  "fundingEvidence": "docs/evidence/mainnet-selected-budget-2026-12-14.json",
+  "deployed": false,
+  "transactionsSigned": 0,
+  "transactionsSubmitted": 0,
+  "oldPrimaryRetirementCertified": false,
+  "remainingReference": "docs/remaining-financial-flows-2026-12-14.md",
+  "originalCheckoutChangesPreserved": true,
+  "cceIndex": "Unavailable command",
+  "cceSavings": "Unavailable command"
+}
