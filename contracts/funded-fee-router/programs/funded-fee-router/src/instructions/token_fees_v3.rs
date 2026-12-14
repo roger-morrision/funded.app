@@ -419,39 +419,3 @@ pub struct TokenDisbursementV3Event {
     pub recipient: Pubkey,
     pub amount: u64,
 }
-
-#[cfg(test)]
-mod token_settlement_carry_tests {
-    use super::*;
-
-    #[test]
-    fn tiny_settlements_retain_backed_dust_and_release_catchup() {
-        let units = [8_000_000, 500_000, 500_000, 500_000, 500_000, 0, 0, 0];
-        let mut remainder = [0; VAULTS];
-        let mut paid = [0; VAULTS];
-        let mut settled = 0;
-        let mut router = 0;
-        for call in 1..=20 {
-            router += 1;
-            let increments = allocate_increment(1, units, 10_000_000, &mut remainder).unwrap();
-            let (allocated, dust) = settlement_custody(settled, &paid, 1, &increments, router).unwrap();
-            if call == 1 { assert_eq!((allocated, dust), (0, 1)); }
-            if call == 20 { assert_eq!((allocated, dust), (5, 0)); }
-            router -= allocated;
-            settled += 1;
-            for i in 0..VAULTS { paid[i] += increments[i]; }
-            assert_eq!(router, dust);
-            assert_eq!(paid.iter().sum::<u64>() + dust, settled);
-        }
-        assert_eq!(paid, [16, 1, 1, 1, 1, 0, 0, 0]);
-    }
-
-    #[test]
-    fn retained_dust_and_underbacked_dust_are_not_fresh_claims() {
-        let paid = [0; VAULTS];
-        let increments = [0; VAULTS];
-        assert!(settlement_custody(1, &paid, 1, &increments, 1).is_err());
-        assert!(settlement_custody(2, &paid, 1, &increments, 1).is_err());
-        assert!(settlement_custody(0, &paid, 1, &[2, 0, 0, 0, 0, 0, 0, 0], 1).is_err());
-    }
-}

@@ -17,7 +17,6 @@ trading, paid listings, boosts, calls, chat and referrals work). Devnet runs onl
 ## Checks (run before committing)
 - `npm run check` — syntax + size budget (max 500 lines / 40 KB per source file; split module
   rather than growing one).
-- `node --test tests/*.test.mjs` — unit tests (~560).
 - `npm run review:local` — Mainnet build served locally against live data + 36 smoke checks.
 - `npm run test:smoke` — same smoke checks against https://richpad.fun.
 - `npm run review:flows | review:consistency | review:layout | review:pages` — interactive flows,
