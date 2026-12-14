@@ -5,6 +5,9 @@ import {test,expect} from '@playwright/test';
 test('streamed token snapshots refresh populated prices without changing their visual roles',async({page,baseURL})=>{
   const settings=await (await page.request.get('/build-settings.json')).json();
   const mint=settings.publicIdentity.fundedMint,cluster=settings.cluster;
+  // Non-program Mainnet has no funded swap pool, so coin-loading.js routes the mint through the
+  // indexed external-market path and never reads this on-chain snapshot. Exercised on Devnet/program builds.
+  test.skip(cluster==='mainnet-beta'&&!settings.publicIdentity.fundedPool,'on-chain snapshot path is not used by non-program Mainnet');
   let quote=30;
   await page.addInitScript(()=>{
     window.__coinFeedFacts=[];
