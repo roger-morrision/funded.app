@@ -1,5 +1,6 @@
 // One settlement allocation, one exact SOL disbursement. Operations and
 // referrals atomically create and consume the immutable approval in this wire.
+import {finalizedMessageFee} from './finalized-message-fee.mjs';
 import assert from 'node:assert/strict';
 import {isDeepStrictEqual as same} from 'node:util';
 import {PublicKey,SystemProgram} from '@solana/web3.js';
@@ -69,7 +70,7 @@ async function quote({context,request,wire},preparation){
   if(!a.category)assert(p.directedCeilings[0]-p.directedReleased[0]>=amount);
   const code=await finalizedRewardProgramContext({connection,cluster:'devnet',programId:d.programId,expectedProgramDataSha256:d.programDataSha256,transactionSlot:read.slot});
   const message=transaction.compileMessage(),minimum=Math.max(read.slot,code.programDataContextSlot);
-  const fee=await connection.getFeeForMessage(message,{commitment:'finalized',minContextSlot:minimum});
+  const fee=await finalizedMessageFee(connection,message,minimum);
   assert(safe(fee.context?.slot)&&fee.context.slot>=minimum&&safe(fee.value)&&fee.value>0&&fee.value<=5000*wire.requiredSigners.length);
   const commitment={commitment:'finalized',minContextSlot:fee.context.slot};
   const [valid,height,floor,withdrawalRent,approvalRent]=await Promise.all([connection.isBlockhashValid(blockhash,commitment),connection.getBlockHeight(commitment),

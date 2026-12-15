@@ -1,5 +1,6 @@
 // Separate one-time setup. No principal transfer, payer substitution or funding
 // instruction is accepted in this original.
+import {finalizedMessageFee} from './finalized-message-fee.mjs';
 import assert from 'node:assert/strict';
 import {isDeepStrictEqual as same} from 'node:util';
 import {PublicKey,SystemProgram,Transaction} from '@solana/web3.js';
@@ -63,7 +64,7 @@ export async function verifyCustodyMintAutomationQuote({context,request,wire}){
     const before=await snapshot(connection,d,terms,built,d.settlement.slot,false);
     const code=await finalizedRewardProgramContext({connection,cluster:'devnet',programId:d.programId,expectedProgramDataSha256:d.programDataSha256,transactionSlot:before.slot});
     const minContextSlot=Math.max(before.slot,code.programDataContextSlot);
-    const fee=await connection.getFeeForMessage(message,{commitment:'finalized',minContextSlot});
+    const fee=await finalizedMessageFee(connection,message,minContextSlot);
     assert(safe(fee.context?.slot)&&fee.context.slot>=minContextSlot&&safe(fee.value)&&fee.value>0&&fee.value<=5000);
     const commitment={commitment:'finalized',minContextSlot:fee.context.slot};
     const [valid,height,rent]=await Promise.all([connection.isBlockhashValid(blockhash,commitment),connection.getBlockHeight(commitment),

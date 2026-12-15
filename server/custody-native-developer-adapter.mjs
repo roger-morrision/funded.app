@@ -1,4 +1,5 @@
 // Fixed developer release facts. No supplied callbacks or capability grants.
+import {finalizedMessageFee} from './finalized-message-fee.mjs';
 import assert from 'node:assert/strict';
 import {isDeepStrictEqual as same} from 'node:util';
 import {PublicKey,TransactionMessage,VersionedTransaction} from '@solana/web3.js';
@@ -40,7 +41,7 @@ export async function verifyCustodyDeveloperQuote({context,request,wire}){
  const vault=token(a.vault,vaultInfo,i.mint,a.lock);assert(vault.amount>=BigInt(i.amount),'Developer escrow allocation unavailable.');
  assert(mintInfo&&!mintInfo.executable);const mint=unpackMint(key(i.mint),mintInfo,TOKEN_2022_PROGRAM_ID);assert(mint.isInitialized&&mint.decimals===6&&getExtensionTypes(mint.tlvData).every(t=>[ExtensionType.MetadataPointer,ExtensionType.TokenMetadata].includes(t)),'Unknown developer mint transfer semantics.');if(sourceInfo)token(a.source,sourceInfo,i.mint,i.creator);
  const time=await c.getBlockTime(read.context.slot);assert(Number.isSafeInteger(time)&&time>=i.unlockAt,'Native escrow remains locked.');
- const code=await finalizedRewardProgramContext({connection:c,cluster:i.cluster,programId:i.programId,expectedProgramDataSha256:i.approvedHash,transactionSlot:read.context.slot}),fee=await c.getFeeForMessage(expected.message,{commitment:'finalized',minContextSlot:Math.max(read.context.slot,code.programDataContextSlot)});assert(Number.isSafeInteger(fee.context?.slot)&&fee.context.slot>=Math.max(read.context.slot,code.programDataContextSlot)&&safe(fee.value)&&fee.value<=100000,'Developer fee cap unavailable.');
+ const code=await finalizedRewardProgramContext({connection:c,cluster:i.cluster,programId:i.programId,expectedProgramDataSha256:i.approvedHash,transactionSlot:read.context.slot}),fee=await finalizedMessageFee(c,expected.message,Math.max(read.context.slot,code.programDataContextSlot));assert(Number.isSafeInteger(fee.context?.slot)&&fee.context.slot>=Math.max(read.context.slot,code.programDataContextSlot)&&safe(fee.value)&&fee.value<=100000,'Developer fee cap unavailable.');
  // The creator can close an empty ATA after our finalized read. Every release
  // includes an authority-paid idempotent create, so always reserve its full rent.
  const extensions=getExtensionTypes(mint.tlvData).map(getAccountTypeOfMintType).filter(t=>t!==ExtensionType.Uninitialized);

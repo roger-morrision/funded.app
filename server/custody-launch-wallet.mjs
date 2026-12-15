@@ -1,6 +1,7 @@
 // Primary-only collection of an exact creator + mint approval. This archive
 // cannot issue an authority signature. Standard creator transport consumes
 // a separate durable marker before the one allowed submission.
+import {finalizedMessageFee} from './finalized-message-fee.mjs';
 import assert from 'node:assert/strict';
 import {PublicKey} from '@solana/web3.js';
 import {isDeepStrictEqual as same} from 'node:util';
@@ -138,7 +139,7 @@ export function createCustodyLaunchWallet(options){
   const wire=decodeCustodyWire(signed||request.transactionBase64),claim=request.registration.launchServiceFee;
   const addresses=[request.registration.creatorWallet,claim.recipient,binding.authority];
   assert(new Set(addresses).size===3,'Standard fee payer, treasury and authority must be distinct.');
-  const fee=await connection.getFeeForMessage(wire.transaction.message,{commitment:'finalized',minContextSlot:g.baseline.slot});check();
+  const fee=await finalizedMessageFee(connection,wire.transaction.message,g.baseline.slot);check();
   assert(Number.isSafeInteger(fee?.context?.slot)&&fee.context.slot>=g.baseline.slot&&Number.isSafeInteger(fee.value)&&fee.value>0&&fee.value<=50000,'Standard creator network fee outside bounds.');
   const before=await connection.getMultipleAccountsInfoAndContext(addresses.map(a=>new PublicKey(a)),{commitment:'finalized',minContextSlot:fee.context.slot});check();
   assert(Number.isSafeInteger(before?.context?.slot)&&before.context.slot>=fee.context.slot&&before.value?.length===3);

@@ -1,5 +1,6 @@
 // Fixed native reward costs and exact-original terminal readers. These functions
 // return facts only; the owned custody journal owns all grants and reservations.
+import {finalizedMessageFee} from './finalized-message-fee.mjs';
 import assert from 'node:assert/strict';
 import {isDeepStrictEqual as same} from 'node:util';
 import {Transaction} from '@solana/web3.js';
@@ -137,7 +138,7 @@ export async function verifyCustodyRewardQuote({context,request,wire}){
  assert(wire.message.equals(expected.serializeMessage()),'Exact canonical reward message, accounts, flags and compute policy required.');assert.deepEqual(wire.requiredSigners,[authority]);assert(!wire.signatures.some(s=>s.publicKey===authority),'Reward authority signing must follow its durable reservation.');
  assert(Buffer.from(request.transactionBase64,'base64').equals(wire.raw)&&wire.raw.length<=1232);
  const code=await finalizedRewardProgramContext({connection,cluster:input.cluster,programId:input.programId,expectedProgramDataSha256:input.programDataSha256,transactionSlot:before.slot});
- const fee=await connection.getFeeForMessage(expected.compileMessage(),{commitment:'finalized',minContextSlot:Math.max(before.slot,code.programDataContextSlot)});assert(Number.isSafeInteger(fee?.context?.slot)&&fee.context.slot>=before.slot&&fee.context.slot>=code.programDataContextSlot&&safe(fee.value)&&fee.value>0);
+ const fee=await finalizedMessageFee(connection,expected.compileMessage(),Math.max(before.slot,code.programDataContextSlot));assert(Number.isSafeInteger(fee?.context?.slot)&&fee.context.slot>=before.slot&&fee.context.slot>=code.programDataContextSlot&&safe(fee.value)&&fee.value>0);
  const [valid,height]=await Promise.all([connection.isBlockhashValid(input.blockhash,{commitment:'finalized',minContextSlot:fee.context.slot}),connection.getBlockHeight({commitment:'finalized',minContextSlot:fee.context.slot})]);assert(valid?.value===true&&Number.isSafeInteger(valid.context?.slot)&&valid.context.slot>=fee.context.slot&&safe(height)&&height<=input.lastValidBlockHeight,'Exact reward original lifetime unavailable.');
  const rent=native.rents.reduce((n,r)=>n+BigInt(r.lamports),0n),principal=native.nativeTransfers.reduce((n,r)=>n+BigInt(r.lamports),0n);
  before.feeLamports=fee.value;before.receiptRentLamports=Number(native.rents.find(r=>r.kind==='payment')?.lamports||0);before.tokenRentLamports=Number(native.rents.find(r=>r.kind==='destination-ata')?.lamports||0);

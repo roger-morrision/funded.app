@@ -1,5 +1,6 @@
 // One protected native-SOL Pump curve collection per verified settlement position.
 // A previous unacknowledged attempt keeps the same immutable preparation alias.
+import {finalizedMessageFee} from './finalized-message-fee.mjs';
 import assert from 'node:assert/strict';
 import {isDeepStrictEqual as same} from 'node:util';
 import {PublicKey,Transaction,SystemProgram} from '@solana/web3.js';
@@ -139,7 +140,7 @@ export async function verifyCustodyPumpCollectionQuote({context,request,wire}){
     const code=await finalizedRewardProgramContext({connection,cluster:'devnet',programId:pins.programId,
       expectedProgramDataSha256:pins.programDataSha256,transactionSlot:slot});
     const minContextSlot=Math.max(slot,code.programDataContextSlot);
-    const fee=await connection.getFeeForMessage(message,{commitment:'finalized',minContextSlot});
+    const fee=await finalizedMessageFee(connection,message,minContextSlot);
     assert(safe(fee.context?.slot)&&fee.context.slot>=minContextSlot);
     const commitment={commitment:'finalized',minContextSlot:fee.context.slot};
     const [valid,height]=await Promise.all([connection.isBlockhashValid(blockhash,commitment),connection.getBlockHeight(commitment)]);
