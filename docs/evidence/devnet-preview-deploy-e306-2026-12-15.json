@@ -1,0 +1,146 @@
+{
+  "date": "2026-12-15",
+  "scope": "App-only Devnet read-only preview deployment to funded.vip. No Mainnet or on-chain deployment.",
+  "applicationRevision": "e30643ddd3407310d52babdeaf16fbfaeed04d18",
+  "codeMainRevision": "fe9df802cc7c38cca90b7c697e3e6b95af2bcefc",
+  "mainRevisionDifference": "Two CI/build-verification scripts and compiler-report evidence only; runtime application source is e30643dd.",
+  "image": "sha256:e40e859600f4ed49e6edde755e1e4cdf178064ed0d7eaada08f5832fd9dd06ef",
+  "nodeBase": "node@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8",
+  "sourceArchive": {
+    "sha256": "60913d0402b203caed6ea6e75a0361d9ff88a5cdede9b9ceb2677d3c90756c51",
+    "manifestSha256": "4d6c5f319e726a93aaab689899f0ece26d00c4935a9bfb8c59d3cd63145b8121",
+    "gitFiles": 3223
+  },
+  "privatePacketDirectory": "/opt/richpad/devnet-preview-e30643dd-20261215-3c507fa3afc6",
+  "originalRuntimeSnapshotSha256": "38ef54f5a09421eab52268989f748485f2093e3ebe4b02ab4497b926d2688003",
+  "backup": {
+    "databaseDumpSha256": "acf36ba94b5fa7cad2a751bb9587864f4ef2e1c6b721555411bf264303ef49ba",
+    "appDataTarSha256": "3dcc1432c3232c070b3c839ae8baf2715bb6ddc87237138fbb83176889bb440f",
+    "restoreRehearsed": true,
+    "oldNewOldApplicationOnClonePassed": true
+  },
+  "imageVerification": {
+    "tests": 39,
+    "pass": 39,
+    "fail": 0,
+    "skip": 0,
+    "network": "none",
+    "custodyMounts": 0,
+    "node": "v24.24.0",
+    "frontendSourceDigest": "7a3052e94e77299ed4c92e390363c156721bcde1cf04d25002cafa5d711d879f"
+  },
+  "firstAttempt": {
+    "accepted": false,
+    "automaticallyRolledBack": true,
+    "rollbackSubsequentlyCertified": true,
+    "reason": "Existing explicit Compose revision labels overrode new image metadata. Rollback validator separately rejected generated project.environment_file=/dev/null.",
+    "resolution": "Corrected all three qualified frontend/OCI labels; asserted exact generated metadata before normalization. Kept original baseline and first-attempt records immutable. Bound a reviewed continuation to exact restored app ID and stable snapshot SHA.",
+    "record": "activation-failed.private.json"
+  },
+  "continuation": {
+    "admittedPlanSha256": "fd0f408454ba64d4c1d99f18f317e5959d68f42154eeb00bcf6ae7287a55c287",
+    "independentReview": "approved",
+    "activation": {
+      "success": true,
+      "atUtc": "2026-12-15T04:02:40.944233+00:00",
+      "revision": "e30643ddd3407310d52babdeaf16fbfaeed04d18",
+      "image": "sha256:e40e859600f4ed49e6edde755e1e4cdf178064ed0d7eaada08f5832fd9dd06ef",
+      "oldAppId": "50242e8699e4b1582910f91c5a28b0f2564aab0c8af302cc88054d5043d5e431",
+      "newAppId": "10122050fabd8b64d02b6c9cb17a7d7a61654c195e91e103d56bc7bab9320295",
+      "checks": [
+        {
+          "path": "/api/health",
+          "method": "GET",
+          "status": 200,
+          "build": "e30643ddd3407310d52babdeaf16fbfaeed04d18"
+        },
+        {
+          "path": "/api/readiness",
+          "method": "GET",
+          "status": 503,
+          "build": "e30643ddd3407310d52babdeaf16fbfaeed04d18"
+        },
+        {
+          "path": "/api/admin/nonce",
+          "method": "GET",
+          "status": 503,
+          "build": "e30643ddd3407310d52babdeaf16fbfaeed04d18"
+        },
+        {
+          "path": "/api/auth/challenge",
+          "method": "POST",
+          "status": 503,
+          "build": "e30643ddd3407310d52babdeaf16fbfaeed04d18"
+        }
+      ],
+      "dockerHealth": "healthy",
+      "allSevenMainnetBindingsUnchanged": true,
+      "allOtherDevnetBindingsUnchanged": true,
+      "allSixPrivateIpReservationsPreserved": true,
+      "sameSecretsAndVolume": true,
+      "financialAdmission": false,
+      "readOnlyPreview": true,
+      "applicationReplacedOnly": true,
+      "planSha256": "fd0f408454ba64d4c1d99f18f317e5959d68f42154eeb00bcf6ae7287a55c287"
+    }
+  },
+  "postdeploy": {
+    "success": true,
+    "atUtc": "2026-12-15T04:04:06.634927+00:00",
+    "revision": "e30643ddd3407310d52babdeaf16fbfaeed04d18",
+    "image": "sha256:e40e859600f4ed49e6edde755e1e4cdf178064ed0d7eaada08f5832fd9dd06ef",
+    "dockerHealth": "healthy",
+    "databaseCounts": {
+      "launches": 0,
+      "collections": 0,
+      "settlements": 0,
+      "entities": 2,
+      "generations": 0,
+      "pairedClaimJournal": 0,
+      "custodyReservations": 0,
+      "custodyAliases": 0
+    },
+    "allSevenMainnetBindingsUnchanged": true,
+    "allOtherDevnetBindingsUnchanged": true,
+    "allSixPrivateIpReservationsPreserved": true,
+    "secretAndRewardSealsUnchanged": true,
+    "financialAdmission": false,
+    "checks": [
+      {
+        "path": "/api/health",
+        "method": "GET",
+        "status": 200,
+        "build": "e30643ddd3407310d52babdeaf16fbfaeed04d18"
+      },
+      {
+        "path": "/api/readiness",
+        "method": "GET",
+        "status": 503,
+        "build": "e30643ddd3407310d52babdeaf16fbfaeed04d18"
+      },
+      {
+        "path": "/api/admin/nonce",
+        "method": "GET",
+        "status": 503,
+        "build": "e30643ddd3407310d52babdeaf16fbfaeed04d18"
+      },
+      {
+        "path": "/api/auth/challenge",
+        "method": "POST",
+        "status": 503,
+        "build": "e30643ddd3407310d52babdeaf16fbfaeed04d18"
+      }
+    ]
+  },
+  "publicEvidence": "devnet-preview-public-e306-2026-12-15.json",
+  "financialAcceptance": {
+    "accepted": false,
+    "readOnlyPreview": true,
+    "ready": false,
+    "financialAdmission": false,
+    "signingEnabled": false,
+    "mainnetActivationAuthorized": false,
+    "mainnetDeployed": false,
+    "reason": "Preview is deliberately browsing-only. Genuine funded financial/cohort/settlement acceptance and approved Mainnet release/custody/budget inputs remain unavailable."
+  }
+}

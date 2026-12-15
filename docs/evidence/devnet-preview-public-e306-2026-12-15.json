@@ -1,0 +1,92 @@
+{
+  "observedAtUtc": "2026-12-15T04:04:47.636Z",
+  "origin": "https://funded.vip",
+  "checks": [
+    {
+      "path": "/api/health",
+      "method": "GET",
+      "status": 200,
+      "build": "e30643ddd3407310d52babdeaf16fbfaeed04d18",
+      "resetPreview": true,
+      "ready": false,
+      "financialAdmission": false
+    },
+    {
+      "path": "/api/readiness",
+      "method": "GET",
+      "status": 503,
+      "build": "e30643ddd3407310d52babdeaf16fbfaeed04d18",
+      "resetPreview": true,
+      "ready": false,
+      "financialAdmission": false
+    },
+    {
+      "path": "/api/admin/nonce",
+      "method": "GET",
+      "status": 503,
+      "build": "e30643ddd3407310d52babdeaf16fbfaeed04d18",
+      "resetPreview": true,
+      "ready": false,
+      "financialAdmission": false
+    },
+    {
+      "path": "/api/auth/challenge",
+      "method": "POST",
+      "status": 503,
+      "build": "e30643ddd3407310d52babdeaf16fbfaeed04d18",
+      "resetPreview": true,
+      "ready": false,
+      "financialAdmission": false
+    }
+  ],
+  "retired": [
+    {
+      "path": "/devnet-metadata/26ds5kv2n8JuWZ2uRu1goxEw7xy7YirpdsqdiLycy1Zg",
+      "status": 404
+    },
+    {
+      "path": "/m/26ds5kv2n8JuWZ2uRu1goxEw7xy7YirpdsqdiLycy1Zg",
+      "status": 404
+    },
+    {
+      "path": "/devnet-images/26ds5kv2n8JuWZ2uRu1goxEw7xy7YirpdsqdiLycy1Zg",
+      "status": 404
+    },
+    {
+      "path": "/devnet-banners/26ds5kv2n8JuWZ2uRu1goxEw7xy7YirpdsqdiLycy1Zg",
+      "status": 404
+    },
+    {
+      "path": "/api/tokens/26ds5kv2n8JuWZ2uRu1goxEw7xy7YirpdsqdiLycy1Zg/logo",
+      "status": 404
+    }
+  ],
+  "observedRpcResourceRequests": [],
+  "mobileExplore": {
+    "width": 390,
+    "title": "Explore · richpad.fun",
+    "readOnlyBanner": true,
+    "devnetLabel": true,
+    "horizontalOverflow": false
+  },
+  "otherObservedPages": {
+    "desktop": {
+      "width": 1440,
+      "height": 900,
+      "home": true,
+      "explore": true,
+      "portfolio": true,
+      "horizontalOverflow": false
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "home": true,
+      "explore": true,
+      "portfolio": true,
+      "horizontalOverflow": false
+    },
+    "walletSigned": false
+  },
+  "consoleAssessment": "Observed HTTP errors were expected 503 responses from unavailable preview services and deliberate 404 retired-metadata probes; no JavaScript exception observed. This is a browsing/preview check, not financial acceptance."
+}

@@ -16,7 +16,7 @@ Independent review is complete. The exact frozen source passed 2,384/2,384 regre
 
 Six focused files passed 52/52 cases. Actual PostgreSQL TEMP-table checks passed six page/count scenarios across both networks, including empty pages and historical/current duplicate precedence. Syntax (2,105 files), source-size budgets (2,401 files), CSS limits, writer census and V3 source checks passed. Both Devnet and Mainnet read-only production browser builds passed; Mainnet admission remains disabled. [Exact source, verification, maintenance and preservation evidence](evidence/retired-token-cleanup-2026-12-15.json).
 
-No application deployment or financial activation is part of this cleanup; the live Devnet app remains the read-only `d6a7ef46` preview. Fresh namespace HTTP checks after maintenance returned Devnet health200/readiness503 with admission false; Mainnet readiness reports `ready:false` even though its HTTP response is200.
+The subsequent [Devnet app deployment](devnet-preview-deploy-2026-12-15.md) completed at **11:02:40 Bangkok time (04:02:40 UTC)** with application revision `e30643dd`. Public browser and namespace checks returned health200/readiness503 with admission false; the retired-token exclusions are now deployed. Mainnet container bindings remained unchanged. This app-only read-only preview deployment does not establish financial readiness or activate Mainnet.
 
 ## Remaining financial readiness
 
