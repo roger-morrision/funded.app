@@ -92,3 +92,22 @@ test('actual agency outbox owner reads exact clock-bound originals after only an
  await f.writerStore.close();
  assert.throws(()=>requireAgencyDeliveryOutboxSnapshot(read.receipt,f.repository),/closed|owned|unavailable|stopped/i);
 });
+
+test('actual promotion quotes stay private immutable and require their fixed primary producer',async t=>{
+ const f=await devnetCustodyFixture(t),bucket='launchPromotionQuotes';
+ assert(factory.requireOwnedLaunchPromotionQuoteRepository(f.writerStore));
+ assert.throws(()=>factory.requireOwnedLaunchPromotionQuoteRepository(f.appStore),/primary|writer|custody/i);
+ assert.throws(()=>factory.requireOwnedLaunchPromotionQuoteRepository({...f.writerStore}),/actual|owned/i);
+ await f.writer.query('INSERT INTO funded_private.sealed_entities(bucket,entity_key,payload) VALUES($1,$2,$3::jsonb)',
+  [bucket,'retained-original',JSON.stringify({privatePrice:'synthetic-native-evidence',payer:'synthetic-private-payer'})]);
+ assert.equal((await f.writerStore.read())[bucket]['retained-original'].privatePrice,'synthetic-native-evidence');
+ assert.equal(Object.hasOwn(await f.appStore.read(),bucket),false);
+ assert.deepEqual((await f.app.query('SELECT * FROM funded_private.app_sealed_state WHERE bucket=$1',[bucket])).rows,[]);
+ await assert.rejects(f.app.query('SELECT payload FROM funded_private.sealed_entities WHERE bucket=$1',[bucket]),error=>error.code==='42501');
+ await assert.rejects(f.app.query('INSERT INTO public.state_entities(bucket,entity_key,payload) VALUES($1,$2,$3::jsonb)',[bucket,'shadow','{}']),/funded_private_no_shadow/);
+ await assert.rejects(f.writer.query('UPDATE funded_private.sealed_entities SET payload=$1::jsonb WHERE bucket=$2',['{}',bucket]),error=>error.code==='42501');
+ await assert.rejects(f.writerStore.update(state=>{state[bucket].forged={price:'caller-price'};}),/fixed private producer/);
+ await assert.rejects(f.appStore.update(state=>{state[bucket]={forged:{price:'caller-price'}};}),/sealed SQL authority/);
+ await f.writerStore.close();
+ assert.throws(()=>factory.requireOwnedLaunchPromotionQuoteRepository(f.writerStore),/owned|closed|uncertain/i);
+});
