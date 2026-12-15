@@ -40,10 +40,14 @@ export function decodePromotionRestartBank(bytes){
  return{...body,accounts,transactions};
 }
 export async function writePromotionRestartBank(path,value){const bytes=encodePromotionRestartBank(value),file=await open(path,'wx',0o600);try{await file.writeFile(bytes);await file.sync();}finally{await file.close();}return{sha256:digest(bytes),bytes:bytes.length};}
-function rpcTransaction(row){
+export function promotionRestartRPCTransaction(row){
  if(!row)return null;const m=row.transaction.message,version=m.version,keys=m.staticAccountKeys||m.accountKeys,instructions=m.compiledInstructions?.map(ix=>({programIdIndex:ix.programIdIndex,accounts:Array.from(ix.accountKeyIndexes),data:bs58.encode(ix.data)}))||m.instructions;
+ // The SDK requires this nullable display field in its JSON envelope. Exact
+ // raw token units/decimals and persisted native evidence remain unchanged.
+ const meta={...row.meta};for(const side of ['preTokenBalances','postTokenBalances'])if(Array.isArray(meta[side]))meta[side]=meta[side].map(balance=>({...balance,
+  uiTokenAmount:{...balance.uiTokenAmount,...(Object.hasOwn(balance.uiTokenAmount,'uiAmount')?{}:{uiAmount:null})}}));
  return{slot:row.slot,blockTime:row.blockTime,version:version===0?0:'legacy',transaction:{signatures:row.transaction.signatures,message:{header:m.header,accountKeys:keys.map(String),recentBlockhash:m.recentBlockhash,instructions,
-  ...(version===0?{addressTableLookups:m.addressTableLookups.map(lookup=>({accountKey:String(lookup.accountKey),writableIndexes:Array.from(lookup.writableIndexes),readonlyIndexes:Array.from(lookup.readonlyIndexes)}))}:{})}},meta:row.meta};
+  ...(version===0?{addressTableLookups:m.addressTableLookups.map(lookup=>({accountKey:String(lookup.accountKey),writableIndexes:Array.from(lookup.writableIndexes),readonlyIndexes:Array.from(lookup.readonlyIndexes)}))}:{})}},meta};
 }
 export async function openPromotionRestartRPC(t,{snapshotPath}){
  const calls=[],denied=[];let failure;
@@ -59,7 +63,7 @@ export async function openPromotionRestartRPC(t,{snapshotPath}){
    case'getBalance':result={context:{slot:bank.slot},value:bank.accounts.get(params[0])?.lamports||0};break;
    case'getBlockTime':result=bank.blockTime;break;
    case'getSignatureStatuses':result={context:{slot:bank.slot},value:params[0].map(signature=>{const tx=bank.transactions.get(signature);return tx?{slot:tx.slot,confirmations:null,err:tx.meta.err,confirmationStatus:'finalized'}:null;})};break;
-   case'getTransaction':result=rpcTransaction(bank.transactions.get(params[0]));break;
+   case'getTransaction':result=promotionRestartRPCTransaction(bank.transactions.get(params[0]));break;
    default:denied.push(method);throw Error('Forbidden restart RPC method '+method);
   }
   res.writeHead(200,{'content-type':'application/json'});res.end(JSON.stringify({jsonrpc:'2.0',id:input.id,result}));
