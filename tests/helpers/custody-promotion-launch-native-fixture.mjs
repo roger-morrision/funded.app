@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {syncBuiltinESMExports} from 'node:module';
 import {createHash} from 'node:crypto';
-import {PublicKey,SystemProgram,TransactionMessage,AddressLookupTableAccount,AddressLookupTableProgram} from '@solana/web3.js';
+import {Connection,PublicKey,SystemProgram,TransactionMessage,AddressLookupTableAccount,AddressLookupTableProgram} from '@solana/web3.js';
 import {MintLayout,AccountLayout,TOKEN_2022_PROGRAM_ID,TOKEN_PROGRAM_ID,createBurnCheckedInstruction} from '@solana/spl-token';
 import {GLOBAL_PDA,PUMP_SDK,PUMP_PROGRAM_ID,pumpIdl,bondingCurvePda,getBuySolAmountFromTokenAmount} from '@pump-fun/pump-sdk';
 import BN from 'bn.js';
@@ -72,7 +72,7 @@ export async function custodyPromotionLaunchNativeFixture(t){
   getLatestBlockhashAndContext:async()=>({context:snapshot(),value:{blockhash,lastValidBlockHeight:2000}}),getLatestBlockhash:async()=>({blockhash,lastValidBlockHeight:2000}),
   isBlockhashValid:async()=>({context:snapshot(),value:true}),getBlockHeight:async()=>1000,getMinimumBalanceForRentExemption:async()=>1000,
   getBalanceAndContext:async address=>({context:snapshot(),value:f.accounts.get(String(address))?.lamports||0}),getFeeForMessage:async message=>({context:snapshot(),value:message.header.numRequiredSignatures*5000}),
-  getTransaction:async signature=>transactions.get(signature)||null,getSignatureStatuses:async list=>({context:snapshot(),value:list.map(signature=>{const tx=transactions.get(signature);return tx?{confirmationStatus:'finalized',err:tx.meta.err,slot:tx.slot}:null;})}),
+  getSignatureStatus:Connection.prototype.getSignatureStatus,getTransaction:async signature=>transactions.get(signature)||null,getSignatureStatuses:async list=>({context:snapshot(),value:list.map(signature=>{const tx=transactions.get(signature);return tx?{confirmationStatus:'finalized',err:tx.meta.err,slot:tx.slot}:null;})}),
   simulateTransaction:async transaction=>{assert.equal(transaction.message.version,0);const accounting=creatorAccounting(transaction.message);return{context:snapshot(),value:{err:null,accounts:[payer,new PublicKey(base.recipient),authority].map(address=>({...f.accounts.get(String(address)),lamports:accounting.post[accounting.keys.indexOf(String(address))]}))}};},
  });
  function landCreator(wire){
