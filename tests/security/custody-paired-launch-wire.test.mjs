@@ -170,3 +170,27 @@ test('paired static-only lookup table fails the packet bound for both quote prog
   await assert.rejects(build(f.capture),token2022?/1238 bytes.*1232/:/1239 bytes.*1232/);
  }
 });
+
+test('paired unsigned wire accepts the native 1088-byte Devnet Global and only the zero-extended 1104-byte variant',async()=>{
+ // Encode the installed SDK layout directly, with no tail padding.
+ const f=await pairedLaunchFixture({globalBytes:null});
+ const raw=bytes(f.capture.native.global);
+ assert.equal(raw.length,1088);
+ const global=PUMP_SDK.decodeGlobal({data:raw});
+ assert(global.initialized&&global.createV2Enabled);
+ const native=await build(f.capture);
+ inspect(f,native);
+ const extended=structuredClone(f.capture);
+ extended.native.global.dataBase64=Buffer.concat([raw,Buffer.alloc(16)]).toString('base64');
+ assert.equal((await build(extended)).unsignedTransactionBase64,native.unsignedTransactionBase64);
+ for(const length of [1087,1089,1096,1103,1105]){
+  const malformed=structuredClone(f.capture);
+  malformed.native.global.dataBase64=Buffer.concat([raw,Buffer.alloc(17)]).subarray(0,length).toString('base64');
+  await assert.rejects(build(malformed),/Unsupported Pump Global/);
+ }
+ for(const offset of [1088,1095,1096,1103]){
+  const changed=structuredClone(extended);
+  change(changed.native.global,b=>b[offset]=1);
+  await assert.rejects(build(changed),/Unsupported Pump Global/);
+ }
+});

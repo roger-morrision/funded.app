@@ -133,7 +133,7 @@ function pricing(t,n,payer){
  const raw=account(n.global,GLOBAL_PDA,PUMP_PROGRAM_ID);
  // SDK 4.3.1 decodes the first 1088 bytes. Do not silently price a newer
  // block-zero tax or accept an unknown trailing layout.
- assert(raw.data.length===1104&&raw.data.subarray(1088).every(b=>b===0),'Unsupported Pump Global extension or block-zero tax.');
+ assert([1088,1104].includes(raw.data.length)&&raw.data.subarray(1088).every(b=>b===0),'Unsupported Pump Global extension or block-zero tax.');
  const global=PUMP_SDK.decodeGlobal(raw);
  assert(global.initialized&&global.createV2Enabled&&global.tokenTotalSupply.toString()==='1000000000000000','Unsupported Pump launch supply or mode.');
  const feeRecipient=key(t.feeRecipient),buybackFeeRecipient=key(t.buybackFeeRecipient);

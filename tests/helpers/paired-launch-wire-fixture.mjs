@@ -31,7 +31,7 @@ function encode(name,fields,length){
  if(length&&size>length)throw Error('Account exceeds fixture allocation: '+size);
  return data.subarray(0,length||size);
 }
-function pumpAccounts(quoteMint,listed){
+function pumpAccounts(quoteMint,listed,globalBytes){
  const fee=point('fee'),buyback=point('buyback'),global={};
  const zero=t=>typeof t==='object'?Array.from({length:t.array[1]},()=>zero(t.array[0]))
   :t==='pubkey'?fee:t==='bool'?false:t==='u8'?0:new BN(0);
@@ -51,7 +51,7 @@ function pumpAccounts(quoteMint,listed){
  const feeConfig={bump,admin:fee,flatFees,feeTiers:[{marketCapLamportsThreshold:new BN(0),fees:flatFees}],
   stableFeeTiers:[],exoticFlatFees:flatFees};
  return {global,fee,buyback,feeConfig,quoteControl,accounts:{
-  global:account(GLOBAL_PDA,PUMP_PROGRAM_ID,encode('global',global,1104)),
+  global:account(GLOBAL_PDA,PUMP_PROGRAM_ID,encode('global',global,globalBytes)),
   fees:account(PUMP_FEE_CONFIG_PDA,PUMP_FEE_PROGRAM_ID,encode('feeConfig',feeConfig,FEE_CONFIG_CURRENT_SIZE)),
   quoteControl:account(QUOTE_CONTROL_PDA,PUMP_PROGRAM_ID,encode('quoteControl',quoteControl))}};
 }
@@ -76,10 +76,10 @@ export function setTable(capture,addresses){
  d.lookupTableHash=sha(bytes);
  capture.native.lookupTable=account(d.lookupTable,AddressLookupTableProgram.programId,bytes);
 }
-export async function pairedLaunchFixture({token2022=false,listed='control',allocation=3}={}){
+export async function pairedLaunchFixture({token2022=false,listed='control',allocation=3,globalBytes=1104}={}){
  const payer=point('creator'),mint=point('mint'),programId=point('program'),authority=point('authority');
  const quoteMint=point('quote'),tokenProgram=token2022?TOKEN_2022_PROGRAM_ID:TOKEN_PROGRAM_ID;
- const {global,feeConfig,quoteControl,fee,buyback,accounts}=pumpAccounts(quoteMint,listed);
+ const {global,feeConfig,quoteControl,fee,buyback,accounts}=pumpAccounts(quoteMint,listed,globalBytes);
  const amount=new BN(String(allocation*10_000_000)).mul(new BN(1_000_000));
  const price=getBuySolAmountFromTokenAmount({global,feeConfig,mintSupply:null,bondingCurve:null,amount,quoteMint,quoteControl});
  const maximum=price.addn(7);
