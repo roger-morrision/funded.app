@@ -7,10 +7,32 @@ import {requireCustodyPairedWalletMutation} from '../custody-paired-wallet-prepa
 import {readLockedCustodyMetadata} from './custody-reservations.mjs';
 import {requireStandardVaultCapacity} from '../custody-reservation-journal.mjs';
 import {requireLaunchWalletMutation} from '../custody-launch-wallet.mjs';
+import {custodyHash} from '../custody-native-costs.mjs';
 function mutationKind(work){
  try{return requireCustodyPreparationMutation(work);}catch{}
  try{return requireCustodyPairedWalletMutation(work);}catch{}
  return requireLaunchWalletMutation(work);
+}
+// Only called for a new paid send after the producer and vault capacity checks.
+// The transition's databaseNow predates the payer lock. Use the immutable
+// consent itself and a fresh SQL clock at insertion, never a caller deadline.
+async function insertPromotionMarker(query,row){
+ const {preparationId,consentId,maximumAuthorityDebitLamports,...marker}=row;
+ const {walletPreparationId,binding,mint,messageHash,wireHash,signature}=marker;
+ const kind='promotion-v3-launch-consent';
+ assert(marker.version===1&&/^[a-f0-9]{64}$/.test(walletPreparationId)&&/^[1-9]\d*$/.test(maximumAuthorityDebitLamports)
+  &&same(marker,{version:1,kind:'promotion-v3-launch-send',walletPreparationId,binding,mint,messageHash,wireHash,signature})
+  &&preparationId===custodyHash(marker)&&consentId===custodyHash({kind,walletPreparationId}),'Promotion marker identity differs.');
+ const consent=(await query("SELECT payload FROM funded_private.sealed_entities WHERE bucket='custodyPreparations' AND entity_key=$1",[consentId])).rows[0]?.payload;
+ assert(consent?.version===1&&consent.kind===kind&&consent.preparationId===consentId&&consent.walletPreparationId===walletPreparationId
+  &&same(consent.binding,binding)&&consent.mint===mint&&consent.messageHash===messageHash&&consent.wireHash===wireHash&&consent.signature===signature
+  &&Number.isSafeInteger(consent.reviewExpiresAt)&&consent.reviewExpiresAt===consent.reviewFacts?.reviewExpiresAt,'Retained promotion consent differs.');
+ const inserted=await query(`INSERT INTO funded_private.sealed_entities(bucket,entity_key,payload)
+  SELECT 'custodyPreparations',$1,$2::jsonb FROM funded_private.sealed_entities
+  WHERE bucket='custodyPreparations' AND entity_key=$3 AND payload=$4::jsonb
+   AND extract(epoch FROM clock_timestamp())*1000 < (payload->>'reviewExpiresAt')::bigint`,
+  [preparationId,JSON.stringify(row),consentId,JSON.stringify(consent)]);
+ assert.equal(inserted.rowCount,1,'Promotion consent expired or changed before marker insertion.');
 }
 const receipts=new WeakMap(),clone=value=>structuredClone(value);
 const fixedPreview=row=>['community-approval-v1','community-open-v1','community-delivery-v1','community-close-v1','developer-release-v1','reward-vault','pump-curve-sol-collection','v3-settlement-sol','v3-mint-automation','v3-reward-funding-sol','v3-direct-disbursement-sol'].includes(row?.kind);
@@ -113,7 +135,8 @@ export function createCustodyPreparationRepository({pool,ensureReady,assertOwned
         &&same(row.request.adapter.input,{intent:claim.intent,phase:'funding',before:funding.before}),
         'First wallet seal requires its original open paired intent.');
       }
-      await insert('custodyPreparations',before.preparationId,row);
+      if(kind==='standard-send'&&row.kind==='promotion-v3-launch-send')await insertPromotionMarker(query,row);
+      else await insert('custodyPreparations',before.preparationId,row);
      }
      for(const key of scope.aliasKeys)if(!before.aliases.some(a=>a.key===key))await insert('custodyPreparationAliases',key,{preparationId:before.preparationId});
     }else{
