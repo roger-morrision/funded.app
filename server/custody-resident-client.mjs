@@ -3,6 +3,8 @@
 import assert from 'node:assert/strict';
 import {PublicKey} from '@solana/web3.js';
 import bs58 from 'bs58';
+import {communityCaptureInput} from './custody-community-runtime.mjs';
+import {readCustodyCommunityArchive} from './custody-native-community-adapter.mjs';
 import {recordedPumpCollectionPins} from './custody-native-pump-collection-adapter.mjs';
 import {recordedSettlementPins} from './custody-native-v3-settlement-adapter.mjs';
 import {requirePostgresStoreIdentity,requirePostgresStoreIsolation,requireOwnedCustodyHistoryReader} from './postgres-store.mjs';
@@ -26,6 +28,14 @@ function exact(value,keys){
  assert(value&&Object.getPrototypeOf(value)===Object.prototype,'Exact custody client input required.');
  const d=Object.getOwnPropertyDescriptors(value);assert(Reflect.ownKeys(d).length===keys.length&&keys.every(k=>d[k]?.enumerable&&'value' in d[k]),'Exact custody client fields required.');
  return Object.fromEntries(keys.map(k=>[k,d[k].value]));
+}
+export function verifyCommunityCaptureSummary(raw,record){
+ const expected={mint:record.mint,migrationSignature:record.migrationSignature,drop:record.manifest.drop,
+  root:record.manifest.root,snapshotHash:record.manifest.snapshotHash,migrationSlot:record.snapshot.slot,
+  recipients:record.manifest.leaves.length,totalAmount:record.reservedBaseUnits,snapshotBasis:'pump-migration',
+  status:'prepared',financialAdmission:false};
+ assert.deepEqual(exact(raw,Object.keys(expected)),expected,'Community summary differs from the archived capture.');
+ return expected;
 }
 const pending=record=>Object.assign(new Error('Exact resident custody status is pending recovery; no retry was requested.'),{status:503,code:'CUSTODY_RESIDENT_ORIGINAL_PENDING',originalOnly:true,...(record?{record}: {})});
 export function requireOwnedCustodyResidentClient(client,{store,generation}={}){
@@ -176,8 +186,25 @@ export function createCustodyResidentClient(options){
   return result;
  });
  const pairedRecovery=Object.freeze({listPairedReceipts:input=>receipt(input,false),recoverPairedReceipt:input=>receipt(input,true)});
+ const captureCommunity=value=>run(async()=>{
+  const input=communityCaptureInput(value);
+  typedApp();await current();
+  const source=await generation.inspectSource({source:{kind:'protected-v3-launch',mint:input.mint}});
+  const scope=requireDevnetGenerationSourceIdentity(source);
+  assert(scope.generation===generation&&scope.source.mint===input.mint);
+  const raw=await publicResponse(await postPrepared('community-capture',input));
+  const ledger=await owned.rewardStore.read(),record=ledger.communityDrops?.[input.mint];
+  assert(ledger.devnetGeneration?.generationIdentityDigest===scope.generationIdentityDigest&&record?.mint===input.mint
+    &&record.migrationSignature===input.migrationSignature&&record.creator===source.creator
+    &&record.fundingSignature===source.native.signature&&record.authority===g.deployment.authority
+    &&record.programId===g.deployment.programId&&record.snapshot.slot>=scope.nativeSlot);
+  await readCustodyCommunityArchive({directory:env.FUNDED_COMMUNITY_SNAPSHOT_ARCHIVE_DIR,record,programDataSha256:g.deployment.programDataSha256});
+  await current();typedApp();
+  return verifyCommunityCaptureSummary(raw,record);
+ });
  const client=Object.freeze({
   pairedRecovery,
+  captureCommunity,
   prepare,inspectPreparation,inspectSuccessor,submitDirectWallet,executePrepared:input=>preparedRequest(input,'execute'),recoverPrepared:input=>preparedRequest(input,'recover'),
   readHistory:input=>run(()=>read(scope(input))),
   execute:input=>run(()=>{const locked=scope(input);return request(locked,'execute');}),

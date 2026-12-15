@@ -8,10 +8,11 @@ import {requireDevnetGenerationAdmission,assertDevnetGenerationSourcePermit} fro
 import {requireOwnedCustodyHistoryReader} from './postgres-store.mjs';
 import {createCustodyResidentSigner} from './custody-resident-signer.mjs';
 import {createCustodyPricePeerClient} from './custody-price-peer-client.mjs';
-import {createCustodyReservationJournal,consumeCustodyTransportReservation,pairedSignerUninvoked} from './custody-reservation-journal.mjs';
+import {createCustodyReservationJournal,consumeCustodyTransportReservation,pairedSignerUninvoked,communitySignerUninvoked} from './custody-reservation-journal.mjs';
 import {custodyHash,decodeCustodyWire} from './custody-native-costs.mjs';
 import {verifyCustodyNativeTransport} from './custody-native-transport.mjs';
 import {verifyCustodyNativeTerminal,requireCustodyNativeTerminal} from './custody-native-proof.mjs';
+import {publishCustodyCommunityOpening} from './custody-community-preparation.mjs';
 import {publishStandardAgencyLaunch} from './custody-launch-publication.mjs';
 import {projectCustodyManagedReward} from './custody-managed-reward-projection.mjs';
 import {publishCustodyManagedFunding} from './custody-managed-funding.mjs';
@@ -34,6 +35,13 @@ export async function createCustodyResidentExecution(options){
  async function read(locked){check();const row=await journal.readOriginal(locked);check();assert(row?.quote.activeGeneration&&row.request.generationId===g.generationId&&row.request.generationIdentityDigest===generation.publicDescriptor().generationIdentityDigest,'Actual private current-generation original required.');return row;}
  async function status(locked){const value=await history.read(locked);check();assert(value?.record,'Actual redacted custody history required.');return{schemaVersion:1,...value.record,financialAdmission:false};}
  async function reconcile(locked,row){
+  const opening=row.request.adapter.kind==='community-open-v1';
+  // A later delivery changes the drop balance. Reuse the sealed PG terminal
+  // for projection after a restart instead of proving the opening a second time.
+  if(opening&&row.terminal?.outcome==='succeeded'){
+   await publishCustodyCommunityOpening({store,generation,reservationId:row.reservationId});
+   return status(locked);
+  }
   const standard=row.request.adapter.kind==='reward-vault-v1'&&row.quote.nativeSource?.setup?.standardAgency===true;
   const collection=row.request.adapter.kind==='pump-curve-sol-collection';
   const managedFunding=row.request.adapter.kind==='v3-reward-funding-sol'&&Boolean(row.quote.nativeSource?.v3Funding?.descriptor?.standard);
@@ -50,6 +58,7 @@ export async function createCustodyResidentExecution(options){
      const {evidence}=await publishCustodyManagedFunding({store,generation,original:saved.original,proof});
      if(managedFunding)await projectCustodyManagedReward({store,generation,evidence});
     }
+    if(terminal.outcome==='succeeded'&&opening)await publishCustodyCommunityOpening({store,generation,reservationId:row.reservationId});
     if(terminal.outcome==='succeeded'&&standard)await publishStandardAgencyLaunch({store,generation,original:saved.original,proof});
     if(terminal.outcome==='succeeded'&&collection)await publishCustodyPumpCollection({store,generation,original:saved.original,proof});
     if(terminal.outcome==='succeeded'&&direct)await publishCustodyDirect({store,generation,original:saved.original,proof});
@@ -72,6 +81,7 @@ export async function createCustodyResidentExecution(options){
   const locked=scope(input);await current();let row=await read(locked);
   if(row.terminal||row.transport)return reconcile(locked,row);
   if(row.request.family==='paired'&&!pairedSignerUninvoked(row))return reconcile(locked,row);
+  if(row.request.family==='community'&&!communitySignerUninvoked(row))return reconcile(locked,row);
   if(!row.original&&row.request.adapter.kind==='agency-buyback-v1'){
    const signerPublicKey=row.quote.policy.agencyPriceBudget?.priceSigner;assert(typeof signerPublicKey==='string','Actual retained independent price signer required.');
    if(!row.contributions?.some(c=>c.publicKey===signerPublicKey)){await pricePeer.ensureContribution({reservationId:locked.reservationId,signerPublicKey});await current();row=await read(locked);}

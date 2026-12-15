@@ -1,3 +1,7 @@
+import assert from 'node:assert/strict';
+import {readRichAssets} from '../rich-assets.js';
+import {requireDevnetGenerationAdmission,requireDevnetGenerationSourceIdentity} from './devnet-generation-admission.mjs';
+import {requireCommunityCustodyPolicy} from './custody-native-community-adapter.mjs';
 import {requireSolanaCluster,assertRpcNetwork,SOLANA_GENESIS} from '../solana-network.js';
 import {deriveAgencyPolicyV3,agencyDiscriminator} from '../agency-mint-router-v3.js';
 import {decodeAgencyRules} from '../agency-rules-v3.js';
@@ -27,12 +31,65 @@ const u64 = value => {
   return BigInt(value);
 };
 
-export function createCommunityClaimService({ connection, store, programId, authority, eligibilityMint,
+// Only a real isolated primary can enter this capture path. No connection,
+// store mutator, snapshot, eligibility mint or amount comes from an HTTP body.
+export async function captureManagedCommunityMigration({generation,store,mint,migrationSignature}){
+ const owned=requireDevnetGenerationAdmission(generation),{context,policy,rewardStore}=owned;
+ assert(context.custodyBootstrap&&owned.store===store&&context.store===store&&context.rewardStore===rewardStore);
+ const {connection,env}=context,{deployment}=policy.generation;
+ const {programId,authority,programDataSha256}=deployment;
+ const directory=env.FUNDED_COMMUNITY_SNAPSHOT_ARCHIVE_DIR;
+ assert(directory&&typeof mint==='string'&&key(mint)===mint,'Pinned migration archive and mint required.');
+ const source={kind:'protected-v3-launch',mint};
+ const current=async()=>{
+  generation.assertStoreBindings({store,rewardStore});
+  requireCommunityCustodyPolicy({env,deployment,kind:'community-open-v1'});
+  assert.equal(env.FUNDED_COMMUNITY_SNAPSHOT_ARCHIVE_DIR,directory);
+  await generation.assertReleaseCurrent();
+ };
+ await current();
+ const managed=await generation.inspectSource({source}),scope=requireDevnetGenerationSourceIdentity(managed);
+ assert(scope.generation===generation&&isDeepStrictEqual(scope.source,source));
+ const state=await store.read(),launch=state.launches?.[mint],funding=state.communityReserveReceipts?.[mint];
+ assert(launch?.signature===managed.native.signature&&launch.creatorWallet===managed.creator
+   &&launch.communityReserve?.verified===true&&launch.communityReserve.atomicWithPumpLaunch===true
+   &&launch.communityReserve.fundingSignature===managed.native.signature&&funding?.signature===managed.native.signature
+   &&funding.creatorWallet===managed.creator,'Exact managed community reserve required.');
+ const prior=(await rewardStore.read()).communityDrops?.[mint];
+ const assets=prior?null:await readRichAssets(connection,programId);
+ const eligibilityMint=prior?.eligibilityMint||String(assets.mint);
+ const args={mint,creator:managed.creator,reservedTokens:launch.communityAirdrop.reservedTokens,
+  fundingSignature:funding.signature,migrationSignature,snapshotBasis:'pump-migration'};
+ const guard={
+  async check(record){
+   await current();
+   if(!record)return;
+   assert(record.snapshot.slot>=scope.nativeSlot&&record.snapshot.blockTime>=managed.native.blockTime
+    &&record.tokenProgram===managed.native.tokenProgram&&record.eligibilityMint===eligibilityMint
+    &&record.snapshotEvidence?.expectedProgramDataSha256===programDataSha256,'Archived migration differs from the current launch.');
+   const latest=await store.read();
+   assert(isDeepStrictEqual(latest.launches?.[mint],launch)&&isDeepStrictEqual(latest.communityReserveReceipts?.[mint],funding));
+   assert.equal(requireDevnetGenerationSourceIdentity(await generation.inspectSource({source})).sourceHash,scope.sourceHash);
+   if(assets)assert(isDeepStrictEqual(await readRichAssets(connection,programId),assets),'Primary eligibility configuration changed.');
+   await current();
+  },
+  checkLedger:state=>assert.equal(state.devnetGeneration?.generationIdentityDigest,scope.generationIdentityDigest),
+ };
+ const service=claimService({connection,store:rewardStore,programId,authority,eligibilityMint,cluster:'devnet',
+  expectedCommunityProgramDataSha256:programDataSha256,accountSetup:'app',generation,snapshotArchive:createCommunitySnapshotArchive({directory})},guard);
+ const record=await service.prepare(args);
+ await guard.check(record);
+ return {mint,migrationSignature,drop:record.manifest.drop,root:record.manifest.root,snapshotHash:record.manifest.snapshotHash,
+  migrationSlot:record.snapshot.slot,recipients:record.manifest.leaves.length,totalAmount:record.manifest.totalAmount,
+  snapshotBasis:'pump-migration',status:'prepared',financialAdmission:false};
+}
+export function createCommunityClaimService(options){return claimService(options);}
+function claimService({ connection, store, programId, authority, eligibilityMint,
   cluster = 'devnet', expectedCommunityProgramDataSha256, accountSetup = 'program',
   captureSnapshot = captureExactCommunitySnapshot, captureQaSnapshot = captureQaCommunitySnapshot,
   qaCutoffMint = '', qaCutoffAuthority = '', reserveReader = readCommunityReserveStatus,
   programEvidence = readProgramDataEvidence,generation,
-  snapshotArchive=process.env.FUNDED_COMMUNITY_SNAPSHOT_ARCHIVE_DIR?createCommunitySnapshotArchive({directory:process.env.FUNDED_COMMUNITY_SNAPSHOT_ARCHIVE_DIR}):null }) {
+  snapshotArchive=process.env.FUNDED_COMMUNITY_SNAPSHOT_ARCHIVE_DIR?createCommunitySnapshotArchive({directory:process.env.FUNDED_COMMUNITY_SNAPSHOT_ARCHIVE_DIR}):null },captureGuard=null) {
   requireSolanaCluster(cluster);
   if(cluster==='mainnet-beta'&&!snapshotArchive) throw new Error('Mainnet community eligibility requires a durable original snapshot archive.');
   if(cluster!=='devnet'&&(qaCutoffMint||qaCutoffAuthority)) throw new Error('QA snapshot settings are forbidden outside Devnet.');
@@ -40,7 +97,7 @@ export function createCommunityClaimService({ connection, store, programId, auth
   if(snapshotArchive&&(!/^[a-f0-9]{64}$/.test(snapshotArchive.identity)||typeof snapshotArchive.save!=='function'||typeof snapshotArchive.read!=='function'))
     throw new Error('An explicit durable snapshot archive adapter is required.');
   const program = new PublicKey(programId), issuer = new PublicKey(authority), eligible = new PublicKey(eligibilityMint);
-  const boundary=(mint,action,input={})=>requireGenerationFinancialBoundary({generation,store,mint:key(mint),operation:'community',intentId:`community:${key(mint)}:${action}`,intentHash:generationBoundaryHash({mint:key(mint),action,programId:String(program),authority:String(issuer),...input}),phase:'acquire'});
+  const boundary=(mint,action,input={})=>captureGuard&&action==='prepare'?captureGuard.check():requireGenerationFinancialBoundary({generation,store,mint:key(mint),operation:'community',intentId:`community:${key(mint)}:${action}`,intentHash:generationBoundaryHash({mint:key(mint),action,programId:String(program),authority:String(issuer),...input}),phase:'acquire'});
   // The native reserve verifier can itself fail before another RPC in its fan-out settles.
   const nativeRecipientReader = () => new Proxy(connection, {
     get(target, name) {
@@ -202,8 +259,10 @@ export function createCommunityClaimService({ connection, store, programId, auth
       record.snapshotEvidence=archivePointer;
     }
     const manifest=record.manifest;
-    await boundary(mint,'prepare',scope);
+    if(captureGuard)await captureGuard.check(record);
+    else await boundary(mint,'prepare',scope);
     const saved=await store.transaction(state => {
+      captureGuard?.checkLedger(state);
       state.communityDrops ||= {};
       const prior = state.communityDrops[record.mint];
       if (prior) {
@@ -250,7 +309,7 @@ export function createCommunityClaimService({ connection, store, programId, auth
     // intent for this persistent store and verified program configuration.
     let jobs=pendingPreparations.get(store);if(!jobs){jobs=new Map();pendingPreparations.set(store,jobs);}
     const scope=JSON.stringify([program.toBase58(),issuer.toBase58(),eligible.toBase58(),expectedCommunityProgramDataSha256,
-      qaCutoffMint,qaCutoffAuthority,args.mint,snapshotArchive?.identity||'no-archive']),identity=JSON.stringify(args),existing=jobs.get(scope);
+      qaCutoffMint,qaCutoffAuthority,args.mint,snapshotArchive?.identity||'no-archive',Boolean(captureGuard)]),identity=JSON.stringify(args),existing=jobs.get(scope);
     if(existing){
       if(existing.identity!==identity)throw new Error('An immutable community preparation with different inputs is already in progress.');
       return structuredClone(await existing.promise);

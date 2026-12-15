@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {communityCustodyRole,requireCommunityInspection} from './custody-native-community-adapter.mjs';
 import bs58 from 'bs58';
 import * as factory from './postgres-store.mjs';
 import {isDeepStrictEqual as same} from 'node:util';
@@ -18,6 +19,18 @@ import {inspectAutomaticRewardGenerationSync} from './automatic-reward-file-repo
 import {evaluateCustodyResidentPolicy} from './custody-resident-policy.mjs';
 import {evaluateCustodyPricePolicy} from './custody-price-policy.mjs';
 import {custodyManagedFundingMutationKind} from './custody-managed-funding.mjs';
+
+// signing.consumed seals the economic reservation, not a signer call. A new
+// community row explicitly starts with an empty append-only invocation list.
+// Older rows without that marker stay recovery-only even if no wire is visible.
+export function communitySignerUninvoked(row){
+ return row?.request?.family==='community'&&row.revision===1&&row.signing?.consumed===true
+  &&row.signing.messageHash===row.messageHash&&Array.isArray(row.signerInvocations)&&row.signerInvocations.length===0
+  &&Array.isArray(row.requiredSigners)&&row.requiredSigners.length===1
+  &&Array.isArray(row.walletContributions)&&row.walletContributions.length===0
+  &&!Object.hasOwn(row,'contributions')&&!Object.hasOwn(row,'original')
+  &&!Object.hasOwn(row,'transport')&&!Object.hasOwn(row,'terminal');
+}
 
 const mutations=new WeakMap(),reservations=new WeakMap(),originals=new WeakMap(),invocations=new WeakMap(),contributions=new WeakMap(),transports=new WeakMap();
 const inspections=new WeakMap(),inspectionWork=new WeakSet(),launchBudgetWork=new WeakSet(),launchBudgets=new WeakMap();
@@ -140,7 +153,10 @@ export function createCustodyReservationJournal({store,generation}){
    }
    const collection=request.adapter.kind==='pump-curve-sol-collection'&&request.phase==='collection'&&request.sources.length===1&&request.sources[0].kind==='protected-v3-launch';
    const trade=request.phase==='trade-referral'&&request.adapter.kind==='trade-referral-claim-v1'&&request.sources.length===1&&request.sources[0].kind==='app-trade-fee';
-   const role=trade?'referral':collection?'keeper':'authority',signer=trade?primary().policy.generation.appTradeFees.referralVault:primary().policy.generation.deployment[role];
+   const community=request.family==='community',g=owned.policy.generation;
+   const {role,signer}=community?communityCustodyRole({generation:g,phase:request.phase})
+    :{role:trade?'referral':collection?'keeper':'authority',signer:trade?g.appTradeFees.referralVault:collection?g.deployment.keeper:g.deployment.authority};
+   if(community)requireCommunityInspection({request,quote:row.quote,fresh,signer});
    if(collection)assert(signer!==request.authority&&fresh.maximumAuthorityDebitLamports==='0'&&fresh.policy.keeper===signer&&fresh.payerLiabilities.length===1&&fresh.payerLiabilities[0].payer===signer);
    const settlement=request.adapter.kind==='v3-settlement-sol'&&request.phase==='settlement'&&request.sources.length===1&&request.sources[0].kind==='protected-v3-launch';
    const setup=request.adapter.kind==='reward-vault-v1'&&request.phase==='vault';
@@ -170,7 +186,7 @@ export function createCustodyReservationJournal({store,generation}){
       &&same(row.requiredSigners,[a.recipient,signer])&&row.walletContributions.length===1&&row.walletContributions[0].publicKey===a.recipient
       &&fresh.maximumWalletDebitLamports===row.quote.maximumWalletDebitLamports&&fresh.maximumWalletDebitLamports===fresh.quote.networkFeeLamports
       &&fresh.quote.feePayer===a.recipient&&fresh.maximumAuthorityDebitLamports===fresh.quote.authorityRentLamports);
-   }else assert((developer||request.family==='reward'&&(allocation||collection||settlement||setup))&&same(row.requiredSigners,[signer])&&row.walletContributions.length===0&&row.quote.activeGeneration&&fresh.activeGeneration&&fresh.maximumWalletDebitLamports==='0'&&row.quote.maximumWalletDebitLamports==='0','Fixed authority-only custody inspection required.');
+   }else assert((community||developer||request.family==='reward'&&(allocation||collection||settlement||setup))&&same(row.requiredSigners,[signer])&&row.walletContributions.length===0&&row.quote.activeGeneration&&fresh.activeGeneration&&fresh.maximumWalletDebitLamports==='0'&&row.quote.maximumWalletDebitLamports==='0','Fixed authority-only custody inspection required.');
    assert(fresh.requestHash===row.requestHash&&fresh.economicHash===row.economicHash&&fresh.messageHash===row.messageHash&&fresh.messageBase64===row.messageBase64&&same(fresh.requiredSigners,row.requiredSigners)&&same(fresh.walletContributions,row.walletContributions),'Fresh custody request/message quote differs.');
    assert(same(fresh.policy,row.quote.policy)&&BigInt(fresh.maximumAuthorityDebitLamports)<=BigInt(row.maximumAuthorityDebitLamports),'Fresh custody maximum or fixed policy differs.');requireCustodyPayerCompatibility(row.quote.payerLiabilities,fresh.payerLiabilities);
    assert(Number.isSafeInteger(databaseNow)&&databaseNow>0&&metadata.filter(r=>r.reservationId===row.reservationId).length===1,'Actual complete custody metadata and database clock required.');
@@ -244,7 +260,7 @@ export function createCustodyReservationJournal({store,generation}){
     requireCustodyAgencyPriceBudget({budget:quote.policy.agencyPriceBudget,metadata,databaseNow});
     if(request.family==='developer'){const spent=metadata.filter(r=>r.family==='developer'&&(r.terminalSlot===null||r.terminalAt>=databaseNow-86400000)).reduce((n,r)=>n+BigInt(r.maximumAuthorityDebitLamports),0n);assert(spent+amount<=20000000n,'Developer rolling custody budget exhausted.');}
     const references=locked.aliasKeys.map(aliasKey=>({aliasKey,reservationId:locked.reservationId,generationId:request.generationId,family:request.family,intentId:request.intentId,intentHash:request.intentHash,phase:request.phase}));created=true;
-    return{row:{version:1,reservationId:locked.reservationId,request,requestHash:quote.requestHash,economicHash:quote.economicHash,messageHash:quote.messageHash,messageBase64:quote.messageBase64,requiredSigners:quote.requiredSigners,walletContributions:quote.walletContributions,quote,maximumAuthorityDebitLamports:quote.maximumAuthorityDebitLamports,reservedAt:databaseNow,signing:{consumed:true,messageHash:quote.messageHash,reservedAt:databaseNow},...(request.family==='paired'&&request.phase==='funding'?{signerInvocations:[]}:{}),aliases:references,revision:1},aliases:references};
+    return{row:{version:1,reservationId:locked.reservationId,request,requestHash:quote.requestHash,economicHash:quote.economicHash,messageHash:quote.messageHash,messageBase64:quote.messageBase64,requiredSigners:quote.requiredSigners,walletContributions:quote.walletContributions,quote,maximumAuthorityDebitLamports:quote.maximumAuthorityDebitLamports,reservedAt:databaseNow,signing:{consumed:true,messageHash:quote.messageHash,reservedAt:databaseNow},...((request.family==='community'||request.family==='paired'&&request.phase==='funding')?{signerInvocations:[]}:{}),aliases:references,revision:1},aliases:references};
    }));
    const row=requireCustodyRepositoryCommit(committed.receipt,repo);accepting();let reservation;
    if(created){reservation=Object.freeze({});reservations.set(reservation,{identity,used:false,check:accepting,descriptor:view(row)});}
@@ -266,6 +282,7 @@ export function createCustodyReservationJournal({store,generation}){
     if(row.signerInvocations?.some(s=>s.publicKey===publicKey))return{row};assert(!row.original&&!row.terminal,'Retained original cannot acquire another signer invocation.');
     if(row.request.family==='paired'&&row.request.phase==='funding'&&row.quote.activeGeneration)
      assert(pairedSignerUninvoked(row),'Paired custody signer is not provably unused.');
+    if(row.request.family==='community')assert(communitySignerUninvoked(row),'Community signer invocation cannot be established as unused.');
     let decision;if(row.quote.activeGeneration){const evaluate=row.request.adapter.kind==='agency-buyback-v1'&&publicKey===row.quote.policy.agencyPriceBudget?.priceSigner?evaluateCustodyPricePolicy:evaluateCustodyResidentPolicy;decision=evaluate(policy,{store,publicKey,reservationId:row.reservationId,messageHash:row.messageHash,quoteHash:custodyHash(row.quote),metadata,databaseNow});}else assert(policy===undefined,'Inactive engineering reservation cannot adopt resident policy.');
     row.signerInvocations=[...(row.signerInvocations||[]),{publicKey,messageHash:row.messageHash,startedAt:databaseNow,policyChecked:Boolean(decision),...(decision?{policy:decision}:{})}];row.revision++;created=true;return{row};
    }));const row=requireCustodyRepositoryCommit(committed.receipt,repo);accepting();let invocation;

@@ -38,12 +38,39 @@ export function requireCommunityCustodyPolicy({env,deployment,kind}){
  const owner=reviewed.upgradeAuthority;
  assert(owner!==deployment.authority&&owner!==deployment.keeper,'Distinct community owner required.');
  if(phase==='approve'){
-  const reference=env.FUNDED_COMMUNITY_APP_OWNER_KEYPAIR_FILE||env.FUNDED_ADMIN_OPERATIONS_SIGNER_FILE;
+  assert(env.FUNDED_COMMUNITY_APP_OWNER_APPROVAL_ENABLED==='true','Community owner approval disabled.');
+  const reference=env.FUNDED_COMMUNITY_APP_OWNER_KEYPAIR_FILE;
   assert(typeof reference==='string'&&isAbsolute(reference)&&!reference.includes('\0'),'Distinct pinned community owner reference required.');
  }
  return owner;
 }
 const snapshot=info=>info?{owner:String(info.owner),executable:info.executable,lamports:info.lamports,dataBase64:Buffer.from(info.data).toString('base64')}:null;
+export function communityCustodyRole({generation,phase}){
+ const owner=configuredDevnetProgram('devnet',generation.deployment.programId)?.upgradeAuthority;
+ if(phase==='approve'){
+  assert(owner&&![generation.deployment.authority,generation.deployment.keeper,generation.appTradeFees.referralVault].includes(owner),
+    'Distinct reviewed community owner required.');
+  return {role:'community-app-owner',signer:owner};
+ }
+ assert(['open','deliver','close'].includes(phase),'Fixed community custody phase required.');
+ return {role:'authority',signer:generation.deployment.authority};
+}
+export function requireCommunityInspection({request,quote,fresh,signer}){
+ const {phase,input}=validateInput(request),source=request.sources[0],saved=quote.nativeSource,current=fresh.nativeSource;
+ assert(request.family==='community'&&request.phase===phase&&source.kind==='protected-v3-launch'&&request.sources.length===1
+   &&source.mint===input.mint&&saved.managed?.sourceHash===source.sourceHash&&same(saved.managed,current.managed)
+   &&saved.savedIdentity===communityCloseRecordIdentity(input.record)&&current.savedIdentity===saved.savedIdentity,
+   'Retained community source or archived allocation changed.');
+ assert(fresh.activeGeneration&&quote.activeGeneration&&same(fresh.requiredSigners,[signer])&&same(quote.requiredSigners,[signer])
+   &&fresh.quote.feePayer===signer&&quote.quote.feePayer===signer&&fresh.maximumWalletDebitLamports==='0'
+   &&quote.maximumWalletDebitLamports==='0'&&fresh.quote.networkFeeLamports===quote.quote.networkFeeLamports
+   &&same(fresh.quote.rentItems,quote.quote.rentItems)&&same(fresh.additionalCustodyPayers,quote.additionalCustodyPayers)
+   &&same(fresh.economicAliases,quote.economicAliases),'Community role, allocation or native expense changed.');
+ if(phase==='approve')assert(signer===input.appOwner&&fresh.maximumAuthorityDebitLamports==='0'
+   &&fresh.additionalCustodyPayers?.length===1&&fresh.additionalCustodyPayers[0].payer===signer
+   &&fresh.additionalCustodyPayers[0].role==='community-app-owner');
+ else assert(signer===request.authority&&!fresh.additionalCustodyPayers);
+}
 function validateInput(request){
  exact(request.adapter,['kind','input']);const input=request.adapter.input,phase=phaseOf(request.adapter.kind),record=input.record;
  exact(input,['cluster','programId','programDataSha256','mint','blockhash','lastValidBlockHeight','record',...(phase==='approve'?['appOwner']:[]),...(phase==='deliver'?['leaf']:[])]);

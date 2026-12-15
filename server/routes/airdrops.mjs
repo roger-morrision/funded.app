@@ -1,5 +1,6 @@
 import { PublicKey } from '@solana/web3.js';
-import{admitGenerationHttpSources}from'../devnet-generation-http.mjs';
+import {selectedCommunityRead} from '../community-claim-runtime.mjs';
+import{admitGenerationHttpSources,generationHttpBoundarySelected}from'../devnet-generation-http.mjs';
 import { SharedRpcConnection as Connection } from '../rpc-connection.mjs';
 import { readProgramDataEvidence, DEVNET_GENESIS_HASH } from '../automatic-reward-chain.mjs';
 import { mapBounded } from '../bounded-map.mjs';
@@ -62,7 +63,8 @@ export function createAirdropsRoutes({
           if (cached && cached.expiresAt > Date.now()) return cached.row;
           try {
             return await bounded(async () => {
-            const config = communityProgramForLaunch(launch, process.env, v3AuthorityKeypair);
+            const selected=await selectedCommunityRead({generation,store,automaticRewardStore,mint:launch.mint,expectedLaunch:launch});
+            const config = selected?.config ?? communityProgramForLaunch(launch, process.env, v3AuthorityKeypair);
             const programId = new PublicKey(config.programId);
             if (!programChecks.has(config.programId))
               programChecks.set(config.programId, readProgramDataEvidence(connection, programId,
@@ -70,10 +72,10 @@ export function createAirdropsRoutes({
             const evidence = await programChecks.get(config.programId);
             if (!evidence.account?.executable || evidence.sha256 !== config.expectedHash)
               throw new Error('Reward program identity or bytecode could not be verified.');
-            const claim = claimLedger.communityDrops?.[launch.mint];
+            const claim = selected ? selected.record : claimLedger.communityDrops?.[launch.mint];
             if (claim && claim.eligibilityMint !== claim.manifest?.eligibilityMint)
               throw new Error('Stored community eligibility mint differs from its manifest.');
-            const recorded = state.communityReserveReceipts?.[launch.mint]?.signature
+            const recorded = selected ? selected.fundingSignature : state.communityReserveReceipts?.[launch.mint]?.signature
               || configuredReceipts[launch.mint] || claim?.fundingSignature;
             const reserve = await readCommunityReserveStatus({ connection, programId, authority:config.authority,
               fundingAuthority:launch.creatorWallet, mint:launch.mint, reservedTokens:Number(launch.communityAirdrop.reservedTokens),
@@ -129,6 +131,7 @@ export function createAirdropsRoutes({
       catch { return json(res, 503, { error:'Community reserve verification is temporarily unavailable.' }); }
     }
     if (req.method === 'POST' && url.pathname === '/api/airdrops/reserves/receipt') {
+      if(generationHttpBoundarySelected(generation))return json(res,503,{error:'The managed reserve is bound to the launch receipt.',financialAdmission:false});
       if (solanaCluster !== 'devnet') return json(res, 503, { error:'Solana community reserve verification is unavailable.' });
       if (!await store.chargeRpcRate(`community-receipt:${clientKey(req)}`, 1, 5, Math.floor(Date.now()/60000)*60000)) return json(res, 429, { error:'Wait before checking another reserve receipt.' });
       const input = await body(req);

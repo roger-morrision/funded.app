@@ -7,7 +7,7 @@ import {createPrivatePairedRecovery} from './paired-claim-recovery.mjs';
 import {createCustodyPairedIntake,pairedOriginalSelector} from './custody-paired-intake.mjs';
 import {createCustodyPreparationProducer} from './custody-preparation-producer.mjs';
 import {createCustodyResidentExecution} from './custody-resident-execution.mjs';
-import {createCustodyReservationJournal} from './custody-reservation-journal.mjs';
+import {createCustodyReservationJournal,communitySignerUninvoked} from './custody-reservation-journal.mjs';
 import {readCustodyResidentToken} from './custody-resident-token.mjs';
 import {trackProcessOperation} from './process-lifecycle.mjs';
 function exact(v,keys){assert(v&&Object.getPrototypeOf(v)===Object.prototype,'Exact prepared execution input required.');const d=Object.getOwnPropertyDescriptors(v);assert(Reflect.ownKeys(d).length===keys.length&&keys.every(k=>d[k]?.enumerable&&'value' in d[k]),'Exact prepared execution fields required.');return Object.fromEntries(keys.map(k=>[k,d[k].value]));}
@@ -36,6 +36,7 @@ export async function createCustodyPreparedExecution(options){
   ['/custody/paired/execute',v=>pairedOriginal(v,true)],['/custody/paired/recover',v=>pairedOriginal(v,false)]]);
  const prepare=value=>run(async()=>{const input=exact(value,['schemaVersion','kind','inputs']);assert.equal(input.schemaVersion,1);return producer.prepare({kind:input.kind,inputs:input.inputs});});
  const inspectSuccessor=value=>run(async()=>{const input=exact(value,['schemaVersion','preparationId','successorId']);assert.equal(input.schemaVersion,1);return producer.inspectSuccessor({preparationId:input.preparationId,successorId:input.successorId});});
+ const inspectCommunityIdentity=value=>run(()=>producer.inspectCommunityIdentity(value));
  const inspectDeveloperIdentity=value=>run(()=>producer.inspectDeveloperIdentity(exact(value,['mint'])));
  const inspectPreparation=value=>run(async()=>{const input=exact(value,['schemaVersion','kind','inputs']);assert.equal(input.schemaVersion,1);return{schemaVersion:1,preparation:await producer.inspectPreparation({kind:input.kind,inputs:input.inputs})};});
  const submitWallet=value=>run(async()=>{const input=exact(value,['schemaVersion','preparationId','walletTransactionBase64']);assert.equal(input.schemaVersion,1);return producer.submitWallet({preparationId:input.preparationId,walletTransactionBase64:input.walletTransactionBase64});});
@@ -50,6 +51,17 @@ export async function createCustodyPreparedExecution(options){
   }
   return{schemaVersion:1,reservationId:ref.reservationId};
  }
+ // Private process capability only. Never accept an invocation marker from
+ // HTTP or infer it from the redacted history response.
+ const communityUninvoked=value=>run(async()=>{
+  const input=target(value);assert.equal(input.key,'preparationId');
+  const ref=await producer.reservationReference({preparationId:input.id});
+  const row=await journal.readOriginal({genesisHash:ref.genesisHash,authority:ref.authority,reservationId:ref.reservationId});
+  check();
+  return ref.preparationId===input.id&&row?.reservationId===ref.reservationId&&row.messageHash===ref.messageHash
+   &&row.request.generationId===ref.generationId&&row.request.generationIdentityDigest===ref.generationIdentityDigest
+   &&communitySignerUninvoked(row);
+ });
  const execute=value=>run(async()=>execution.execute(await scope(value,true)));
  const recover=value=>run(async()=>{const input=await scope(value,false);return input.preparationId?input:execution.recover(input);});
  function authorized(req){const expected=Buffer.from('Bearer '+readCustodyResidentToken(env)),supplied=Buffer.from(typeof req.headers.authorization==='string'?req.headers.authorization:'');return expected.length===supplied.length&&timingSafeEqual(expected,supplied);}
@@ -65,5 +77,5 @@ export async function createCustodyPreparedExecution(options){
    const action=pairedActions.get(req.url)??({'/custody/prepare':prepare,'/custody/inspect-preparation':inspectPreparation,'/custody/inspect-successor':inspectSuccessor,'/custody/submit-wallet':submitWallet,'/custody/execute':execute,'/custody/recover':recover})[req.url];return reply(200,await action(input));
   }catch(error){const preparationId=typeof error.preparationId==='string'&&/^[a-f0-9]{64}$/.test(error.preparationId)?error.preparationId:null;return reply(503,{error:'The exact preparation or original requires recovery.',code:'CUSTODY_RESIDENT_ORIGINAL_PENDING',originalOnly:true,...(preparationId?{preparationId}:{}),financialAdmission:false});}
  });
- return Object.freeze({prepare,inspectDeveloperIdentity,inspectPreparation,inspectSuccessor,submitWallet,execute,recover,handle,stop(){stopped=true;receipts?.stop();paired?.stop();producer.stop();execution.stop();journal.stop();},async drain(){while(active.size)await Promise.allSettled([...active]);await Promise.all([receipts?.drain(),paired?.drain(),producer.drain(),execution.drain(),journal.drain()]);}});
+ return Object.freeze({prepare,communityUninvoked,inspectCommunityIdentity,inspectDeveloperIdentity,inspectPreparation,inspectSuccessor,submitWallet,execute,recover,handle,stop(){stopped=true;receipts?.stop();paired?.stop();producer.stop();execution.stop();journal.stop();},async drain(){while(active.size)await Promise.allSettled([...active]);await Promise.all([receipts?.drain(),paired?.drain(),producer.drain(),execution.drain(),journal.drain()]);}});
 }

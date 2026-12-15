@@ -9,7 +9,7 @@ import {createCustodySettlementRoutes} from './routes/custody-v3-settlement.mjs'
 import {requireDevnetGenerationAdmission} from './devnet-generation-admission.mjs';
 import {validateDevnetGenerationCustodyAPISelection} from './devnet-generation-policy.mjs';
 import {MARKETING_AGENCY_POLICY} from '../config/marketing-agency.js';
-const paths=Object.freeze(['/api/trade-referrals/quote','/api/trade-referrals/record',...['prepare','execute','recover'].map(action=>'/api/custody/reward-vault/'+action),...standardLaunchActions.map(action=>'/api/custody/standard-launch/'+action)]);
+const paths=Object.freeze(['/api/airdrops/claims/prepare','/api/trade-referrals/quote','/api/trade-referrals/record',...['prepare','execute','recover'].map(action=>'/api/custody/reward-vault/'+action),...standardLaunchActions.map(action=>'/api/custody/standard-launch/'+action)]);
 export function createAppCustodyRuntime(options){
  assert(options&&Object.getPrototypeOf(options)===Object.prototype,'Exact app custody composition required.');
  const keys=['store','generation','walletReferralClient','referralAuth','body','respond'],descriptors=Object.getOwnPropertyDescriptors(options);

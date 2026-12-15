@@ -194,7 +194,7 @@ test('selected community policy requires explicit delivery and a separate pinned
   const {requireCommunityCustodyPolicy}=await import('../server/custody-native-community-adapter.mjs');
   const {programId,programDataSha256,upgradeAuthority}=program;
   const bank=custodyNativeCommunityFixture(),deployment={programId,programDataSha256,authority:bank.record.authority};
-  const env={FUNDED_COMMUNITY_AUTO_DELIVERY_ENABLED:'true'};
+  const env={FUNDED_COMMUNITY_AUTO_DELIVERY_ENABLED:'true',FUNDED_COMMUNITY_APP_OWNER_APPROVAL_ENABLED:'true'};
   const check=(kind,settings=env,target=deployment)=>requireCommunityCustodyPolicy({env:settings,deployment:target,kind});
   assert.throws(()=>check(kindOf.open,{}),/disabled/i);
   assert.throws(()=>check(kindOf.approve),/owner.*reference/i);

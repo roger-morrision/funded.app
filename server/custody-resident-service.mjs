@@ -7,6 +7,7 @@ import {initializeCustodyResidentRuntime} from './custody-resident-bootstrap.mjs
 import {timingSafeEqual} from 'node:crypto';
 import {readCustodyResidentToken} from './custody-resident-token.mjs';
 import {requireDevnetGenerationAdmission} from './devnet-generation-admission.mjs';
+import {createPrivateCommunityWorker} from './custody-community-runtime.mjs';
 import {createPrivateDeveloperWorker} from './custody-developer-worker.mjs';
 import {createPrivateTradeReferralBackfill} from './custody-trade-referral-scans.mjs';
 import {handlePrivateTradeReferral} from './custody-trade-referrals.mjs';
@@ -24,8 +25,19 @@ export async function createCustodyResidentService(options){
  const execution=await createCustodyPreparedExecution({custodyResident}),identity=createWalletReferralResidentHttp({custodyResident});
  const {env}=requireDevnetGenerationAdmission(requireDevnetGenerationCustodyResident(custodyResident).generation).context;
  const backfill=createPrivateTradeReferralBackfill(custodyResident);
+ const community=createPrivateCommunityWorker({custodyResident,execution});
  const developer=createPrivateDeveloperWorker({custodyResident,execution});
  let launch,stopped=false;const active=new Set();
+ async function handleCapture(req,res){
+  if(req.url!=='/custody/community-capture')return false;
+  const supplied=Buffer.from(req.headers.authorization||''),expected=Buffer.from('Bearer '+readCustodyResidentToken(env));
+  if(req.method!=='POST'||supplied.length!==expected.length||!timingSafeEqual(supplied,expected)){
+   res.writeHead(401,{'cache-control':'no-store'});res.end();return true;
+  }
+  const input=await readJsonBody(req,{maxBytes:1024,timeoutMs:10000});
+  const value=await community.capture(input);
+  res.writeHead(200,{'content-type':'application/json','cache-control':'no-store'});res.end(JSON.stringify(value));return true;
+ }
  async function handleLaunch(req,res){
   const prefix='/custody/standard-launch/';
   if(!req.url?.startsWith(prefix))return false;
@@ -41,12 +53,12 @@ export async function createCustodyResidentService(options){
  const handle=(req,res)=>{
   const operation=processLifecycle.runRoot({group:'http',name:'custody-resident-http'},async()=>{
    assert(!stopped,'Custody resident service stopped.');
-   if(!await identity.handle(req,res)&&!await handlePrivateTradeReferral(req,res,custodyResident)&&!await handleLaunch(req,res))await execution.handle(req,res);
+   if(!await identity.handle(req,res)&&!await handlePrivateTradeReferral(req,res,custodyResident)&&!await handleCapture(req,res)&&!await handleLaunch(req,res))await execution.handle(req,res);
   });
   active.add(operation);void operation.then(()=>active.delete(operation),()=>active.delete(operation));
   return operation.catch(()=>{if(!res.headersSent){res.writeHead(503,{'content-type':'application/json','cache-control':'no-store'});res.end(JSON.stringify({error:'Private resident service is unavailable.',financialAdmission:false}));}});
  };
- return Object.freeze({handle,start(){backfill.start();developer.start();},stop(){stopped=true;developer.stop();backfill.stop();launch?.stop();identity.stop();execution.stop();},async drain(){while(active.size)await Promise.allSettled([...active]);await Promise.all([developer.drain(),backfill.drain(),launch?.drain(),identity.drain(),execution.drain()]);}});
+ return Object.freeze({handle,start(){backfill.start();developer.start();community.start();},stop(){stopped=true;community.stop();developer.stop();backfill.stop();launch?.stop();identity.stop();execution.stop();},async drain(){while(active.size)await Promise.allSettled([...active]);await Promise.all([community.drain(),developer.drain(),backfill.drain(),launch?.drain(),identity.drain(),execution.drain()]);}});
 }
 
 async function main(){

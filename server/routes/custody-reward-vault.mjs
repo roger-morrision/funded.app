@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import {isDeepStrictEqual as same} from 'node:util';
 import {PublicKey} from '@solana/web3.js';
+import {communityCaptureInput} from '../custody-community-runtime.mjs';
 import {standardLaunchActions,postStandardLaunch} from '../custody-launch-client.mjs';
 import {requireOwnedCustodyResidentClient} from '../custody-resident-client.mjs';
 import {requireWalletReferralClient} from '../wallet-referral-client.mjs';
@@ -37,13 +38,13 @@ export function createCustodyRewardVaultRoutes(options){
  const current=async()=>{check();await generation.assertReleaseCurrent();check();};
  const reply=(res,status,value)=>{res.setHeader('cache-control','no-store');respond(res,status,value);return true;};
  const pending=res=>reply(res,503,{error:'The exact private preparation or original requires recovery.',originalOnly:true,financialAdmission:false});
- async function dispatch(req,res,url,action,launch){
+ async function dispatch(req,res,url,action,launch,community){
   try{
    check();
    if(req.method!=='POST'||url.search||!(launch?standardLaunchActions:['prepare','execute','recover']).includes(action))return reply(res,404,{error:'Not found.'});
    if(req.headers.origin!==WALLET_IDENTITY_ORIGIN)return reply(res,403,{error:'Use wallet sign-in from the app origin.'});
    const launchFields={inspect:['mint'],'cancel-unprepared':['mint'],quote:['mint'],prepare:['mint','preparationId','serviceQuoteId','transactionBase64','registration','lastValidBlockHeight'],archive:['mint','preparationId','walletTransactionBase64'],submit:['mint','preparationId'],recover:['mint','preparationId'],setup:['mint','preparationId','policySignature']};
-   const input=exact(await body(req),launch?launchFields[action]:action==='prepare'?['mint']:['mint','preparationId']);check();
+   const input=community?communityCaptureInput(await body(req)):exact(await body(req),launch?launchFields[action]:action==='prepare'?['mint']:['mint','preparationId']);check();
    assert(typeof input.mint==='string'&&String(new PublicKey(input.mint))===input.mint,'Canonical fixed preparation mint required.');
    if(!['prepare','quote','inspect','cancel-unprepared'].includes(action))assert(hex(input.preparationId),'Exact retained preparation ID required.');
    // A valid response may outlive the browser session. Only the retained
@@ -61,6 +62,15 @@ export function createCustodyRewardVaultRoutes(options){
    if(!prepared||prepared.mint!==input.mint||prepared.creator!==session.wallet||prepared.kind!=='protected-v3-launch'||!same(prepared.binding,binding))return reply(res,403,{error:'This wallet does not own the current launch preparation.'});
    // The SQL view is immutable owner provenance for access control. The fixed
    // private producer still verifies the native-created source independently.
+   if(community){
+    const published=state.launches?.[input.mint];
+    if(published?.creatorWallet!==session.wallet||published?.signature!==state.devnetGenerationSources?.['protected-v3-launch:'+input.mint]?.native?.signature)
+     return reply(res,403,{error:'A verified creator launch is required.'});
+    const result=await custodyClient.captureCommunity(input);
+    await current();
+    assert.equal((await referralAuth.session(cookieValue(req,'funded_referral_session')))?.wallet,session.wallet);
+    return reply(res,200,result);
+   }
    if(launch){
     if(action==='prepare')assert(input.preparationId===prepared.id&&input.registration.creatorWallet===session.wallet);
     const value=await postStandardLaunch({generation,store,action,input});check();
@@ -100,8 +110,9 @@ export function createCustodyRewardVaultRoutes(options){
  }
  return Object.freeze({
   handle(req,res,url){
-   const launch=url.pathname.startsWith(launchPrefix);if(!launch&&!url.pathname.startsWith(prefix))return Promise.resolve(false);
-   const operation=trackProcessOperation('custody-reward-vault-route',()=>dispatch(req,res,url,url.pathname.slice((launch?launchPrefix:prefix).length),launch));active.add(operation);void operation.then(()=>active.delete(operation),()=>active.delete(operation));return operation;
+   const community=url.pathname==='/api/airdrops/claims/prepare';
+   const launch=url.pathname.startsWith(launchPrefix);if(!community&&!launch&&!url.pathname.startsWith(prefix))return Promise.resolve(false);
+   const operation=trackProcessOperation('custody-reward-vault-route',()=>dispatch(req,res,url,community?'prepare':url.pathname.slice((launch?launchPrefix:prefix).length),launch,community));active.add(operation);void operation.then(()=>active.delete(operation),()=>active.delete(operation));return operation;
   },
   stop(){stopped=true;},async drain(){while(active.size)await Promise.allSettled([...active]);},
  });
