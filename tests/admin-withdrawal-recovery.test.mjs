@@ -221,7 +221,7 @@ test('an older preparation without proven pre-sign state cannot reuse a consumed
   assert.equal((await f.request()).status, 503);
   delete f.state.adminWithdrawalIntents[f.address].sourceSigningStarted;
   f.advance(60001); f.enable(); f.restart();
-  assert.equal((await f.request()).status, 403);
+  assert.equal((await f.request()).status, 409);
   assert.equal(f.loads(), 1);
 });
 
@@ -232,6 +232,29 @@ test('an unresolved source signing keeps its amount reserved against the daily c
     remoteSign: async () => { throw Error('Source signing result unavailable.'); } });
   f.restart();
   assert.equal((await f.request()).status, 503);
+  f.advance(60001);
+  const policy = createWithdrawalPolicy(f.options);
+  assert.throws(() => policy.check(f.state, 200000000), error => error.status === 409 && /24-hour/.test(error.message));
+});
+
+test('an unmarked legacy withdrawal below the review threshold refuses replacement after lease expiry', async () => {
+  const f = fixture();
+  f.options.env.FUNDED_ADMIN_WITHDRAW_REVIEW_LAMPORTS = '1000000000';
+  assert.equal((await f.request()).status, 503);
+  delete f.state.adminWithdrawalIntents[f.address].sourceSigningStarted;
+  const original = structuredClone(f.state.adminWithdrawalIntents[f.address]);
+  f.advance(60001); f.enable(); f.restart();
+  assert.equal((await f.request()).status, 409);
+  assert.equal(f.loads(), 1);
+  assert.deepEqual(f.state.adminWithdrawalIntents[f.address], original);
+});
+
+test('an unmarked legacy preparation retains its daily-cap liability after lease expiry', async () => {
+  const f = fixture();
+  f.options.env.FUNDED_ADMIN_WITHDRAW_REVIEW_LAMPORTS = '1000000000';
+  f.options.env.FUNDED_ADMIN_WITHDRAW_DAILY_LAMPORTS = '300000000';
+  assert.equal((await f.request()).status, 503);
+  delete f.state.adminWithdrawalIntents[f.address].sourceSigningStarted;
   f.advance(60001);
   const policy = createWithdrawalPolicy(f.options);
   assert.throws(() => policy.check(f.state, 200000000), error => error.status === 409 && /24-hour/.test(error.message));

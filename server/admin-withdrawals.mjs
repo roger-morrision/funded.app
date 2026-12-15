@@ -80,8 +80,8 @@ export function createAdminWithdrawals({store,env,connection,roles,signerFor,sol
     const prior=(await store.read()).adminWithdrawalIntents?.[source];
     if(!prior||['finalized','failed-finalized','expired'].includes(prior.status))return null;
     if(!prior.signature){
-      if(prior.status==='preparing'&&prior.sourceSigningStarted===true)
-        throw error(409,'Source signing has started for this original. Reconcile it before another preparation.');
+      if(prior.status==='preparing'&&prior.sourceSigningStarted!==false)
+        throw error(409,'Source signing may have started for this original. Reconcile it before another preparation.');
       if(prior.status==='awaiting-admin-signature'){
         if(await rpc.getBlockHeight('finalized')<=prior.lastValidBlockHeight+32)return prior;
         await store.update(state=>{const active=state.adminWithdrawalIntents?.[source];if(active?.id===prior.id&&!active.signature)active.status='expired';});return null;
@@ -148,7 +148,7 @@ export function createAdminWithdrawals({store,env,connection,roles,signerFor,sol
         if(role.signingMode==='server'){
           const token=randomUUID();
           const acquired=await store.update(state=>{state.adminWithdrawalIntents||={};const current=state.adminWithdrawalIntents[source];
-            if(current&&!['finalized','failed-finalized','expired'].includes(current.status)&&(current.signedTransaction||current.signature||current.sourceSigningStarted===true||current.leaseUntil>now()))return false;
+            if(current&&!['finalized','failed-finalized','expired'].includes(current.status)&&(current.signedTransaction||current.signature||current.status==='preparing'&&current.sourceSigningStarted!==false||current.leaseUntil>now()))return false;
             if(current?.status==='preparing'&&current.id&&current.requestId===input.requestId
               &&current.destination===admin&&Number(current.amountLamports)===amount)plan.id=current.id;
             if(policy.check(state,amount))policy.claim(state,{requestId:input.requestId,source,amount,admin,intentId:plan.id});

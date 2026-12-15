@@ -33,7 +33,7 @@ export function withdrawnInWindow(state,at){
   for(const row of Object.values(state.adminAudit||{}))
     if(row?.action==='wallet-withdrawal'&&Date.parse(row.at)>at-DAY_MS)total+=Number(row.amountLamports)||0;
   for(const row of Object.values(state.adminWithdrawalIntents||{}))
-    if(row&&!TERMINAL_INTENT.has(row.status)&&row.amountLamports!==undefined&&(row.status!=='preparing'||row.sourceSigningStarted===true||row.leaseUntil>at))
+    if(row&&!TERMINAL_INTENT.has(row.status)&&row.amountLamports!==undefined&&(row.status!=='preparing'||row.sourceSigningStarted!==false||row.leaseUntil>at))
       total+=Number(row.amountLamports)||0;
   return total;
 }
