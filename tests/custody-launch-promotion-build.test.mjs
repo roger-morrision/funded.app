@@ -3,11 +3,20 @@ import assert from 'node:assert/strict';
 import {PublicKey,SystemProgram,TransactionMessage} from '@solana/web3.js';
 import {TOKEN_PROGRAM_ID,decodeBurnCheckedInstruction} from '@solana/spl-token';
 import {OnlinePumpSdk,pumpIdl} from '@pump-fun/pump-sdk';
+import {serviceFeeSnapshot} from '../server/service-fees.mjs';
+import {launchServiceMemo} from '../launch-service-fee.js';
 import {agencyDiscriminator} from '../agency-mint-router-v3.js';
 import {custodyPromotionBuildFixture} from './helpers/custody-promotion-build-fixture.mjs';
 import {W4_PUMP_BUYBACK_RECIPIENTS} from './helpers/w4-pump-buyback-recipients.mjs';
 const api=await import('../server/custody-launch-promotion-build.mjs').catch(error=>{if(error.code==='ERR_MODULE_NOT_FOUND')return{};throw error;});
 const build=options=>{assert.equal(typeof api.buildCustodyPromotionLaunchTransaction,'function');return api.buildCustodyPromotionLaunchTransaction(options);};
+function assertZeroFinancialServiceTransfer(instructions,{mint,quote}){
+ assert.equal(instructions.length,8,'Zero SOL retains burn, agency, SDK Pump, reserve and one memo.');
+ const memos=instructions.filter(ix=>String(ix.programId)==='MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr');
+ assert.equal(memos.length,1);assert.equal(memos[0],instructions[7]);assert.deepEqual(memos[0].keys,[]);
+ assert.equal(Buffer.from(memos[0].data).toString('utf8'),launchServiceMemo(String(mint.publicKey),quote.id));
+ assert.equal(instructions.filter(ix=>ix.programId.equals(SystemProgram.programId)&&ix.data.length===12&&ix.data.readUInt32LE(0)===2).length,0);
+}
 
 test('optional promotion construction contains one exact RICH burn one existing SOL fee and unchanged reserve with two unsigned owners',async t=>{
  const f=custodyPromotionBuildFixture(t),built=await build(f.options),tx=built.transaction;
@@ -71,4 +80,38 @@ test('promotion SDK packets retain strict Global membership and complete lookup 
   assert.equal(built.transaction.message.header.numRequiredSignatures,2);seen.add(selected);
  }
  assert.equal(seen.size,8);assert.equal(f.state.sends,0);
+});
+
+test('zero SOL promotion construction captures zero policy and retains a positive burn and exact memo without a service transfer for all eight SDK recipients',async t=>{
+ let index=0;t.mock.method(Math,'random',()=>(index+0.5)/8);
+ const f=custodyPromotionBuildFixture(t,{launchLamports:'0'}),fee=serviceFeeSnapshot({adminSettings:{serviceFees:f.pins.serviceFees}}),seen=new Set(),
+  buybackIndex=pumpIdl.instructions.find(ix=>ix.name==='buy').accounts.length+1;
+ assert.equal(f.pins.serviceFees.policy.launchLamports,'0');assert.equal(f.options.quote.amountLamports,'0');assert.equal(f.options.reviewedCost.serviceLamports,'0');
+ assert.equal(f.options.quote.policyHash,fee.hash);assert.equal(f.options.promotionQuote.serviceFeeHash,fee.hash);
+ for(index=0;index<8;index++){
+  const built=await build(f.options),tx=built.transaction,instructions=TransactionMessage.decompile(tx.message,{addressLookupTableAccounts:[f.state.table]}).instructions,
+   burn=decodeBurnCheckedInstruction(instructions[0]);
+  assert(burn.data.amount>0n);assert.equal(String(burn.data.amount),f.options.nativeQuote.burnBaseUnits);assert.equal(built.registration.launchServiceFee.amountLamports,'0');
+  assertZeroFinancialServiceTransfer(instructions,f.options);assert.equal(instructions[1].data[20],7);assert.equal(built.reserveTokens,'30000000');
+  const recipient=String(instructions[4].keys[buybackIndex].pubkey);assert.equal(recipient,W4_PUMP_BUYBACK_RECIPIENTS[index]);seen.add(recipient);
+  for(const key of W4_PUMP_BUYBACK_RECIPIENTS)assert(f.state.table.state.addresses.some(address=>String(address)===key));
+  assert.equal(tx.message.version,0);assert.equal(tx.message.header.numRequiredSignatures,2);assert(tx.serialize().length<=1232);assert(tx.signatures.every(signature=>signature.every(byte=>byte===0)));
+ }
+ assert.equal(seen.size,8);assert.equal(f.state.sends,0);
+});
+
+test('zero SOL promotion construction keeps only the exact service memo when its data recipient aliases authority or a native Pump fee account',async t=>{
+ for(const serviceRecipient of ['authority','pump-fee-recipient']){
+  const f=custodyPromotionBuildFixture(t,{launchLamports:'0',serviceRecipient});
+  assert.equal(f.options.quote.amountLamports,'0');assert.equal(f.options.quote.recipient,serviceRecipient==='authority'?f.pins.authority:String((await new OnlinePumpSdk(f.options.connection).fetchGlobal()).feeRecipient));
+  const built=await build(f.options),instructions=TransactionMessage.decompile(built.transaction.message,{addressLookupTableAccounts:[f.state.table]}).instructions;
+  assertZeroFinancialServiceTransfer(instructions,f.options);assert(decodeBurnCheckedInstruction(instructions[0]).data.amount>0n);assert(built.transaction.serialize().length<=1232);
+  assert.equal(f.state.sends,0);
+ }
+});
+
+test('zero SOL promotion construction still refuses a service treasury equal to its payer before native reads',async t=>{
+ const f=custodyPromotionBuildFixture(t,{launchLamports:'0',serviceRecipient:'payer'});
+ assert.equal(f.options.quote.amountLamports,'0');assert.equal(f.options.quote.recipient,String(f.payer.publicKey));
+ await assert.rejects(build(f.options),/treasury|paying wallet/i);assert.equal(f.state.richReads,0);assert.equal(f.state.sends,0);
 });

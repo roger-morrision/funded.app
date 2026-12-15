@@ -29,6 +29,7 @@ const fields={config:[],quote:['mint','tier'],construct:['mint','serviceQuoteId'
 const hex=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value),uuid=value=>typeof value==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(value);
 const key=value=>{assert(typeof value==='string'&&String(new PublicKey(value))===value&&value!==String(PublicKey.default),'Canonical promotion public key required.');return value;};
 const units=value=>{assert(typeof value==='string'&&/^[1-9]\d{0,19}$/.test(value)&&BigInt(value)<=0xffffffffffffffffn,'Exact positive promotion units required.');return value;};
+const solUnits=value=>{assert(typeof value==='string'&&/^(0|[1-9]\d{0,19})$/.test(value)&&BigInt(value)<=0xffffffffffffffffn,'Exact nonnegative SOL service units required.');return value;};
 const serviceId=value=>assert(typeof value==='string'&&/^launch_service_\d+_[a-f0-9]{16}$/.test(value),'Exact service quote ID required.');
 const promotionId=value=>assert(typeof value==='string'&&/^launch_tier_\d+_[a-f0-9]{16}$/.test(value),'Exact promotion quote ID required.');
 function data(value){
@@ -52,7 +53,7 @@ function registration(value,mint){
  exact(r.pumpFeeRoute,['scope','router','programId','initialAuthority','protocolSplit']);key(r.pumpFeeRoute.router);key(r.pumpFeeRoute.programId);key(r.pumpFeeRoute.initialAuthority);
  assert(r.pumpFeeRoute.scope==='per-mint-v3'&&same(r.pumpFeeRoute.protocolSplit,agencyProtocolSplit())&&same(r.marketingAgency,{version:MARKETING_AGENCY_POLICY.version,configRevision:r.marketingAgency.configRevision,selectedAgents:newLaunchAgencySelection({promotion:true})})
   &&typeof r.marketingAgency.configRevision==='string'&&/^[1-9]\d{0,19}$/.test(r.marketingAgency.configRevision)&&BigInt(r.marketingAgency.configRevision)<=0xffffffffffffffffn);
- const fee=exact(r.launchServiceFee,['quoteId','policyHash','amountLamports','recipient']);serviceId(fee.quoteId);assert(hex(fee.policyHash));units(fee.amountLamports);key(fee.recipient);
+ const fee=exact(r.launchServiceFee,['quoteId','policyHash','amountLamports','recipient']);serviceId(fee.quoteId);assert(hex(fee.policyHash));solUnits(fee.amountLamports);key(fee.recipient);
  assert(same(r.feeDistribution,buildFeeDistributionPolicy({creatorWalletPercent:terms.creatorWalletPercent,holderAirdropPercent:terms.holderAirdropPercent,solClaimPercent:0,feeRouterAddress:terms.feeRouter},{fundedSplit:agencyProtocolSplit()})),'Exact public promotion distribution required.');return r;
 }
 export function promotionLaunchInput(action,value){
@@ -73,14 +74,14 @@ export function promotionLaunchInput(action,value){
    assert(typeof launch.name==='string'&&launch.name.length<=64&&typeof launch.symbol==='string'&&launch.symbol.length<=16&&launch.supply===1000000000&&launch.decimals===6
     &&Number.isInteger(launch.communityAllocation)&&launch.communityAllocation>=3&&launch.communityAllocation<=50&&['pro','premier'].includes(launch.promotionTier)&&launch.initialBuySol===0,'Exact optional promotion construction required.');
    const shares=exact(launch.feeShares,['creatorWalletPercent','holderAirdropPercent','solClaimPercent']);assert(shares.solClaimPercent===0);buildFeeDistributionPolicy(shares,{fundedSplit:agencyProtocolSplit()});
-   const cost=exact(input.reviewedCost,['buyMaximum','promotionBurnBaseUnits','serviceLamports']);Object.values(cost).forEach(units);
+   const cost=exact(input.reviewedCost,['buyMaximum','promotionBurnBaseUnits','serviceLamports']);units(cost.buyMaximum);units(cost.promotionBurnBaseUnits);solUnits(cost.serviceLamports);
   }
  }
  return input;
 }
 function publicService(value,input,g){
  const q=exact(value,['id','mint','payer','cluster','genesisHash','amountLamports','recipient','policyHash','createdAt','expiresAt']);
- serviceId(q.id);key(q.payer);key(q.recipient);units(q.amountLamports);
+ serviceId(q.id);key(q.payer);key(q.recipient);solUnits(q.amountLamports);
  assert(q.mint===input.mint&&q.cluster==='devnet'&&q.genesisHash===g.genesisHash&&hex(q.policyHash));windowOf(q);return q;
 }
 function windowOf(q){const created=Date.parse(q.createdAt),expires=Date.parse(q.expiresAt);assert(Number.isSafeInteger(created)&&Number.isSafeInteger(expires)&&new Date(created).toISOString()===q.createdAt&&new Date(expires).toISOString()===q.expiresAt&&expires-created===600000,'Exact public quote window required.');}
@@ -91,7 +92,7 @@ function walletStatus(action,value,input){
  if(action==='archive'){
   const wire=decodeCustodyWire(input.walletTransactionBase64);assert(v.preparationId===input.preparationId&&v.messageHash===wire.messageHash&&same(v.walletSigners,wire.requiredSigners),'Promotion archive acknowledgement differs from appended wire.');
  }
- if(prepared){const e=exact(v.economics,['creatorDebitLamports','networkFeeLamports','treasuryCreditLamports']);Object.values(e).forEach(units);assert(BigInt(e.creatorDebitLamports)>=BigInt(e.networkFeeLamports)+BigInt(e.treasuryCreditLamports));
+ if(prepared){const e=exact(v.economics,['creatorDebitLamports','networkFeeLamports','treasuryCreditLamports']);units(e.creatorDebitLamports);units(e.networkFeeLamports);solUnits(e.treasuryCreditLamports);assert(BigInt(e.creatorDebitLamports)>=BigInt(e.networkFeeLamports)+BigInt(e.treasuryCreditLamports));
   const wire=decodeCustodyWire(v.unsignedTransactionBase64);assert(!wire.signatures.length&&wire.messageHash===v.messageHash&&same(wire.requiredSigners,v.walletSigners));
   if(action==='prepare')assert(v.unsignedTransactionBase64===input.transactionBase64&&v.walletSigners[0]===input.registration.creatorWallet&&e.treasuryCreditLamports===input.registration.launchServiceFee.amountLamports);
  }return v;

@@ -19,27 +19,14 @@ import {requireOwnedCustodyPreparationRepository} from './postgres-store.mjs';
 import {requireCustodyPreparationCommit} from './postgres/custody-preparations.mjs';
 import {trackProcessOperation} from './process-lifecycle.mjs';
 import {promotionLaunchConsentScope,promotionLaunchSendMarker,promotionLaunchConsentMaterial,verifyPromotionLaunchConsentRecord,verifyPromotionNativeEconomics} from './custody-launch-promotion-consent.mjs';
+import {reviewPromotionLaunchEconomics} from './custody-launch-promotion-economics.mjs';
+import {checkContributions} from './custody-launch-wallet-contributions.mjs';
+export {verifyLaunchWalletContributions,verifyPromotionLaunchWalletContributions} from './custody-launch-wallet-contributions.mjs';
 
 const kind='protected-v3-launch-wallet',mutations=new WeakMap();
 const transition=(name,work)=>{mutations.set(work,name);return work;};
 export function requireLaunchWalletMutation(work){
  const name=mutations.get(work);assert(name,'Actual private launch wallet transition required.');return name;
-}
-export function verifyLaunchWalletContributions(pins,walletTransactionBase64){
- return checkContributions(pins,walletTransactionBase64,false);
-}
-export function verifyPromotionLaunchWalletContributions(pins,walletTransactionBase64){
- return checkContributions(pins,walletTransactionBase64,true);
-}
-function checkContributions(pins,walletTransactionBase64,agency){
- const {creator,mint,authority,transactionBase64}=exact(pins,['creator','mint','authority','transactionBase64']);
- const original=decodeCustodyWire(transactionBase64),signed=decodeCustodyWire(walletTransactionBase64);
- assert(!original.signatures.length&&new Set([creator,mint,authority]).size===3&&original.requiredSigners[0]===creator
-  &&same([...original.requiredSigners].sort(),[creator,mint,...(agency?[]:[authority])].sort()),'Exact unsigned launch signer inventory required.');
- assert(original.message.equals(signed.message)&&same(original.requiredSigners,signed.requiredSigners),'Launch wallet message differs from the retained original.');
- const signatures=new Map(signed.signatures.map(s=>[s.publicKey,s.signature]));
- assert(signatures.size===2&&signatures.has(creator)&&signatures.has(mint),'Only creator and mint signatures are accepted.');
- return {creatorSignature:signatures.get(creator),mintSignature:signatures.get(mint),messageHash:signed.messageHash,wireHash:signed.wireHash,financialAdmission:false};
 }
 
 // The sealed alias is created only by the successful unsigned review. RPC proof
@@ -177,6 +164,7 @@ function createLaunchWallet(options,promotion){
  }
  async function economics(request,signed){
   if(!request.registration.marketingAgency)return undefined;
+  if(promotion){const result=await reviewPromotionLaunchEconomics({custodyResident,request,walletTransactionBase64:signed||null});check();return result;}
   const {connection}=requireDevnetGenerationAdmission(generation).context;
   const wire=decodeCustodyWire(signed||request.transactionBase64),claim=request.registration.launchServiceFee;
   const addresses=[request.registration.creatorWallet,claim.recipient,binding.authority];

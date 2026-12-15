@@ -10,8 +10,8 @@ import {canonicalLaunchPolicy,launchPolicyStatement} from '../launch-policy-auth
 import {launchReserveInstructions} from '../launch-community-reserve.js';
 import {TOKEN_PROGRAM_ID} from '@solana/spl-token';
 
-async function fixture(t){
- const f=custodyPromotionBuildFixture(t),built=await buildCustodyPromotionLaunchTransaction(f.options),unsigned=Buffer.from(built.transaction.serialize()).toString('base64');
+async function fixture(t,options={}){
+ const f=custodyPromotionBuildFixture(t,options),built=await buildCustodyPromotionLaunchTransaction(f.options),unsigned=Buffer.from(built.transaction.serialize()).toString('base64');
  built.transaction.sign([f.payer,f.mint]);const signed=Buffer.from(built.transaction.serialize()).toString('base64'),wire=decodeCustodyWire(signed),now=Date.now();
  const binding={generationId:f.pins.generationId,generationIdentityDigest:f.pins.generationIdentityDigest,genesisHash:f.pins.genesisHash,authority:f.pins.authority,programId:f.pins.programId,programDataSha256:f.pins.programDataSha256};
  const request={mint:String(f.mint.publicKey),preparationId:'12345678-1234-4123-8123-123456789abc',serviceQuoteId:f.options.quote.id,promotionQuoteId:f.options.promotionQuote.id,
@@ -30,25 +30,26 @@ async function fixture(t){
   reserveTokens:built.reserveTokens,reserveBaseUnits:String(reserve.amount),reserveVault:String(reserve.vault),reserveDestination:String(reserve.destination),nativeSlot:1000,
   promotionBurnBaseUnits:f.options.nativeQuote.burnBaseUnits,tokenProgram:String(TOKEN_PROGRAM_ID),tokenDecimals:f.options.nativeQuote.tokenDecimals,fundedMint:f.policy.fundedMint,payerTokenAccount:String(f.richAta),reviewExpiresAt:now+15000,
   platformEconomicsApproved:false,financialAdmission:false,signingAllowed:false,transportAllowed:false};
- const moduleURL=new URL('../server/custody-launch-wallet.mjs?consent-recording='+crypto.randomUUID(),import.meta.url).href;
+ const moduleURL=new URL('../server/custody-launch-wallet.mjs?consent-recording='+crypto.randomUUID(),import.meta.url).href,
+  economicsURL=new URL('../server/custody-launch-promotion-economics.mjs?consent-recording='+crypto.randomUUID(),import.meta.url).href;
  const shim='data:text/javascript,'+encodeURIComponent(`// ${moduleURL}\nconst seed=${JSON.stringify({row,partial,facts,lease,now,binding,signature:registration.policySignature})};
  const receipts=new WeakMap();export const state={...seed,rows:new Map([[seed.row.preparationId,seed.row]]),proof:{},verifyCalls:0,capacityCalls:0,sends:0,inserts:0,commitCalls:0,queue:Promise.resolve()};
  function snapshot(scope){const row=state.rows.get(scope.preparationId)||null;return{row,partials:row?.kind==='protected-v3-launch-wallet'?[state.partial]:[],aliases:[],preparationId:scope.preparationId};}
  function receipt(scope){const value=structuredClone(snapshot(scope));if(state.readbackChanged&&value.row?.kind==='promotion-v3-launch-consent')value.row.messageHash='f'.repeat(64);const receipt={};receipts.set(receipt,value);return{...value,receipt};}
  export const repository={async read(scope){return receipt(scope);},transact(scope,work){const op=state.queue.then(async()=>{state.commitCalls++;const output=await work({...structuredClone(snapshot(scope)),databaseNow:state.now});await state.afterWork?.(scope,output);if(!state.rows.has(scope.preparationId)){state.inserts++;state.rows.set(scope.preparationId,structuredClone(output.row));}if(state.commitError)throw Error('SYNTHETIC COMMIT ACK LOST');return receipt(scope);});state.queue=op.catch(()=>{});return op;}};
  export const store={async read(){return{launches:{},launchSymbolReservations:{PROMO:state.lease}};},async readMetadata(){return{symbol:'PROMO',mint:state.row.request.mint,creatorWallet:state.row.walletSigners[0],cluster:'devnet'};}};
- export const connection={async getFeeForMessage(){return{context:{slot:1000},value:10000};},async getMultipleAccountsInfoAndContext(){return{context:{slot:1000},value:[{lamports:10000000000},{lamports:2000000},{lamports:2000000}]};},async simulateTransaction(){state.simulations=(state.simulations||0)+1;await state.onSimulate?.(state.simulations);return{context:{slot:1000},value:{err:null,accounts:[{lamports:10000000000-Number(state.row.economics.creatorDebitLamports)},{lamports:2000000+Number(state.row.economics.treasuryCreditLamports)},{lamports:2000000}]}};},async getSignatureStatuses(){return{value:[state.nativeTx?{confirmationStatus:'finalized',slot:state.nativeTx.slot,err:null}:null]};},async getTransaction(){return state.nativeTx;},async sendRawTransaction(){state.sends++;return state.partial.creatorSignature;}};
+ export const connection={async getFeeForMessage(){return{context:{slot:1000},value:10000};},async getMultipleAccountsInfoAndContext(addresses){return{context:{slot:1000},value:addresses.map(address=>({lamports:String(address)===state.row.walletSigners[0]?10000000000:2000000}))};},async simulateTransaction(_tx,options){state.simulations=(state.simulations||0)+1;state.simulationAddresses=options.accounts.addresses;await state.onSimulate?.(state.simulations);return{context:{slot:1000},value:{err:null,accounts:options.accounts.addresses.map(address=>({lamports:address===state.row.walletSigners[0]?10000000000-Number(state.row.economics.creatorDebitLamports):address===state.row.binding.authority?2000000:2000000+Number(state.row.economics.treasuryCreditLamports)}))}};},async getSignatureStatuses(){return{value:[state.nativeTx?{confirmationStatus:'finalized',slot:state.nativeTx.slot,err:null}:null]};},async getTransaction(){return state.nativeTx;},async sendRawTransaction(){state.sends++;return state.partial.creatorSignature;}};
  export const generation={publicDescriptor:()=>({generationIdentityDigest:seed.binding.generationIdentityDigest}),assertStoreBindings(){},async assertReleaseCurrent(){}},owner={};
  export const actual={store,generation,rewardStore:{},policy:{generation:{generationId:seed.binding.generationId,baseline:{slot:1},genesisHash:seed.binding.genesisHash,deployment:{programId:seed.binding.programId,programDataSha256:seed.binding.programDataSha256,authority:seed.binding.authority}}}};
  export function requireDevnetGenerationCustodyResident(value){if(value!==owner)throw Error('Owned recording resident required');return actual;}
- export function requireDevnetGenerationAdmission(value){if(value!==generation)throw Error('Owned recording generation required');return{context:{connection}};}
+ export const context={connection,store};export function requireDevnetGenerationAdmission(value){if(value!==generation)throw Error('Owned recording generation required');return{context};}
  export function requireOwnedCustodyPreparationRepository(value){if(value!==store)throw Error('Owned recording repository required');return repository;}
  export function requireCustodyPreparationCommit(value,repo){if(repo!==repository||!receipts.has(value))throw Error('Actual recording commit receipt required');return structuredClone(receipts.get(value));}
  export function createCustodyPromotionLaunchCreatorPolicy(){return{async verify(){state.verifyCalls++;if(state.verifyError)throw Error('FRESH QUOTE MUST NOT BE READ');return state.proof;},async reviewUnsigned(value){state.reviews=(state.reviews||0)+1;return{request:value,metadataStatementHash:state.row.metadataStatementHash,resolved:state.row.resolved};},stop(){},async drain(){}};}
  export function requireCustodyPromotionLaunchCreatorPolicy(value){if(value!==state.proof)throw Error('Actual recording proof required');return structuredClone(state.facts);}
  export function requirePromotionLaunchTransport(){state.capacityCalls++;return{maximumAuthorityDebitLamports:'2000000'};}`);
  const redirects=['./devnet-generation-custody.mjs','./devnet-generation-admission.mjs','./postgres-store.mjs','./postgres/custody-preparations.mjs','./custody-launch-promotion-creator.mjs','./custody-launch-promotion-intake.mjs'];
- const hook=registerHooks({resolve(specifier,context,next){if(context.parentURL===moduleURL&&redirects.includes(specifier))return{url:shim,shortCircuit:true};return next(specifier,context);}});
+ const hook=registerHooks({resolve(specifier,context,next){if(context.parentURL===moduleURL&&specifier==='./custody-launch-promotion-economics.mjs')return{url:economicsURL,shortCircuit:true};if((context.parentURL===moduleURL||context.parentURL===economicsURL)&&redirects.includes(specifier))return{url:shim,shortCircuit:true};return next(specifier,context);}});
  t.after(()=>hook.deregister());const control=await import(shim),module=await import(moduleURL),wallet=module.createCustodyPromotionLaunchWallet({custodyResident:control.owner});
  t.after(async()=>{wallet.stop();await wallet.drain();});return{...f,...control,module,wallet,row,partial,facts,registration,input:{mint:row.request.mint,preparationId:row.preparationId,policySignature:registration.policySignature}};
 }
@@ -154,4 +155,15 @@ test('paid promotion setup after a new wallet instance uses saved consent withou
  await assert.rejects(reopened.finalizedRegistration({...input,policySignature:f.input.policySignature}),/exact|field/i);
  await assert.rejects(reopened.finalizedRegistration({...input,policySignature:bs58.encode(new Uint8Array(64).fill(4))}),/exact|field/i);
  assert.equal(f.state.reviews,reviews);assert.equal(f.state.verifyCalls,verified);assert.equal(f.state.sends,1);
+});
+
+test('paid zero SOL wallet retains its memo and original consent while sampling only payer and authority',async t=>{
+ for(const serviceRecipient of ['distinct','authority','pump-fee-recipient']){
+  const f=await fixture(t,{launchLamports:'0',serviceRecipient}),proof=await f.wallet.verifyConsent(f.input);
+  assert.equal((await f.wallet.submitPromotion({mint:f.row.request.mint,preparationId:f.row.preparationId})).status,'submitted');
+  assert.deepEqual(f.state.simulationAddresses,[f.row.walletSigners[0],f.row.binding.authority]);assert.equal(f.row.economics.treasuryCreditLamports,'0');
+  assert.equal(f.state.rows.get(marker(f).preparationId).consentId,proof.consentId);assert.equal(f.state.sends,1);
+  f.state.verifyError=true;f.state.now=f.state.facts.reviewExpiresAt+1;assert.equal((await f.wallet.verifyConsent(f.input)).consentId,proof.consentId);
+  assert.equal((await f.wallet.recoverPromotion({mint:f.row.request.mint,preparationId:f.row.preparationId})).status,'uncertain');assert.equal(f.state.sends,1);
+ }
 });

@@ -9,9 +9,10 @@ import nacl from 'tweetnacl';
 import bs58 from 'bs58';
 import {launchServiceExact as exact} from './custody-launch-service-quote.mjs';
 import {custodyHash} from './custody-native-costs.mjs';
-import {verifyPromotionLaunchWalletContributions} from './custody-launch-wallet.mjs';
+import {verifyPromotionLaunchWalletContributions} from './custody-launch-wallet-contributions.mjs';
 import {canonicalLaunchPolicy,launchPolicyStatement} from '../launch-policy-auth.js';
 import {launchReserveInstructions} from '../launch-community-reserve.js';
+import {verifyPromotionZeroServiceMessage} from './custody-launch-promotion-economics.mjs';
 const kind='promotion-v3-launch-consent',hex=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value);
 const factsFields=['version','kind','mint','creator','preparationId','messageHash','wireHash','signature','metadataStatementHash','launchPolicyHash','policyStatement','canonicalPolicy','serviceQuoteId','promotionQuoteId',
  'reserveTokens','reserveBaseUnits','reserveVault','reserveDestination','nativeSlot','promotionBurnBaseUnits','tokenProgram','tokenDecimals','fundedMint','payerTokenAccount','reviewExpiresAt','platformEconomicsApproved','financialAdmission','signingAllowed','transportAllowed'];
@@ -61,13 +62,14 @@ export function verifyPromotionLaunchConsentRecord(options){
  return{...structuredClone(expected.reviewFacts),consentId:expected.preparationId};
 }
 export function verifyPromotionNativeEconomics(row,transaction,keys,binding){
- const {meta}=transaction,treasury=keys.indexOf(row.request.registration.launchServiceFee.recipient),authority=keys.indexOf(binding.authority);
- assert(meta.err===null&&keys.length===new Set(keys).size&&treasury>0&&authority>0&&treasury!==authority
+ const {meta}=transaction,claim=row.request.registration.launchServiceFee,treasury=keys.indexOf(claim.recipient),authority=keys.indexOf(binding.authority),positive=claim.amountLamports!=='0';
+ if(!positive){verifyPromotionZeroServiceMessage(row.request);assert(row.economics.treasuryCreditLamports==='0','Zero service fee has no treasury credit.');}
+ assert(meta.err===null&&row.economics.treasuryCreditLamports===claim.amountLamports&&keys.length===new Set(keys).size&&authority>0&&(!positive||treasury>0&&treasury!==authority)
   &&meta.preBalances?.length===keys.length&&meta.postBalances?.length===keys.length
   &&meta.preBalances.every((value,n)=>Number.isSafeInteger(value)&&value>=0&&Number.isSafeInteger(meta.postBalances[n])&&meta.postBalances[n]>=0)
   &&Number.isSafeInteger(meta.fee)&&meta.fee>0&&String(meta.fee)===row.economics.networkFeeLamports
   &&meta.preBalances[authority]===meta.postBalances[authority]
-  &&BigInt(meta.postBalances[treasury])-BigInt(meta.preBalances[treasury])===BigInt(row.economics.treasuryCreditLamports)
+  &&(!positive||BigInt(meta.postBalances[treasury])-BigInt(meta.preBalances[treasury])===BigInt(row.economics.treasuryCreditLamports))
   &&BigInt(meta.preBalances[0])-BigInt(meta.postBalances[0])>=BigInt(meta.fee)+BigInt(row.economics.treasuryCreditLamports)
   &&BigInt(meta.preBalances[0])-BigInt(meta.postBalances[0])<=BigInt(row.economics.creatorDebitLamports)
   &&meta.preBalances.reduce((sum,value,n)=>sum+BigInt(value)-BigInt(meta.postBalances[n]),0n)===BigInt(meta.fee),

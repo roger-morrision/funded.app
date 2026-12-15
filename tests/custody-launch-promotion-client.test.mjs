@@ -32,3 +32,11 @@ test('paid setup input requires only the original mint and wallet ID and rejects
  assert.deepEqual(api.promotionLaunchInput('setup',input),input);
  assert.throws(()=>api.promotionLaunchInput('setup',{...input,policySignature:'2'.repeat(88)}),/exact|field/i);
 });
+
+test('paid construction accepts only canonical nonnegative SOL service review while buy and RICH remain positive',()=>{
+ const input={mint:'So11111111111111111111111111111111111111112',serviceQuoteId:'launch_service_1797340000000_0123456789abcdef',promotionQuoteId:'launch_tier_1797340000000_0123456789abcdef',
+  input:{name:'Promotion',symbol:'PROMO',supply:1000000000,decimals:6,communityAllocation:3,promotionTier:'pro',initialBuySol:0,feeShares:{creatorWalletPercent:40,holderAirdropPercent:40,solClaimPercent:0}},reviewedCost:{buyMaximum:'1',promotionBurnBaseUnits:'1',serviceLamports:'0'}};
+ assert.deepEqual(api.promotionLaunchInput('construct',input),input);
+ for(const value of ['-1','00','01','+0','0.0','18446744073709551616',0])assert.throws(()=>api.promotionLaunchInput('construct',{...input,reviewedCost:{...input.reviewedCost,serviceLamports:value}}));
+ for(const field of ['buyMaximum','promotionBurnBaseUnits'])assert.throws(()=>api.promotionLaunchInput('construct',{...input,reviewedCost:{...input.reviewedCost,[field]:'0'}}));
+});

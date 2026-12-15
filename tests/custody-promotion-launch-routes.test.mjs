@@ -7,6 +7,7 @@ import {buildCustodyPromotionLaunchTransaction} from '../server/custody-launch-p
 import {decodeCustodyWire} from '../server/custody-native-costs.mjs';
 import {promotionLaunchConsentScope} from '../server/custody-launch-promotion-consent.mjs';
 import {WALLET_IDENTITY_ORIGIN} from '../server/wallet-referral-http-data.mjs';
+import {serviceFeeSnapshot} from '../server/service-fees.mjs';
 const api=await import('../server/routes/custody-promotion-launch.mjs').catch(error=>{if(error.code==='ERR_MODULE_NOT_FOUND')return{};throw error;});
 const processFetch=globalThis.fetch;
 
@@ -178,4 +179,36 @@ test('logical paid setup accepts only original IDs from a new client without a b
  f.response={mint:f.mint,setupId:'e'.repeat(64),stage:'native-created-setup-pending'};
  assert.equal((await f.request('setup',input)).status,200);assert.equal(f.calls.length,1);assert.deepEqual(JSON.parse(f.calls[0].options.body),input);
  assert.equal((await f.request('setup',{...input,policySignature:'2'.repeat(88)})).status,503);assert.equal(f.calls.length,1);
+});
+
+async function zeroServiceProjection(t){
+ const f=await logicalBridge(t);f.pins.serviceFees.policy.launchLamports='0';
+ const fees=serviceFeeSnapshot({adminSettings:{serviceFees:f.pins.serviceFees}});f.options.quote.amountLamports='0';f.options.quote.policyHash=fees.hash;f.options.promotionQuote.serviceFeeHash=fees.hash;f.options.reviewedCost.serviceLamports='0';
+ const built=await buildCustodyPromotionLaunchTransaction(f.options),encoded=Buffer.from(built.transaction.serialize()).toString('base64'),wire=decodeCustodyWire(encoded);
+ const prepared={schemaVersion:1,kind:'protected-v3-launch-wallet',preparationId:'c'.repeat(64),messageHash:wire.messageHash,walletSigners:wire.requiredSigners,status:'prepared',originalOnly:true,platformEconomicsApproved:false,financialAdmission:false,
+  unsignedTransactionBase64:encoded,economics:{creatorDebitLamports:'10000',networkFeeLamports:'10000',treasuryCreditLamports:'0'}};
+ const construct={mint:f.mint,serviceQuoteId:f.options.quote.id,promotionQuoteId:f.options.promotionQuote.id,input:f.options.input,reviewedCost:f.options.reviewedCost};
+ const prepare={mint:f.mint,preparationId:'12345678-1234-4123-8123-123456789abc',serviceQuoteId:f.options.quote.id,promotionQuoteId:f.options.promotionQuote.id,transactionBase64:encoded,registration:built.registration,lastValidBlockHeight:built.lastValidBlockHeight};
+ const constructed={...prepared,registration:built.registration,lastValidBlockHeight:built.lastValidBlockHeight,serviceQuoteId:f.options.quote.id,promotionQuoteId:f.options.promotionQuote.id};
+ return{...f,built,prepared,construct,prepare,constructed,original:f};
+}
+
+test('logical promotion quote projection accepts a canonical zero SOL service fee without changing positive RICH burn',async t=>{
+ const f=await zeroServiceProjection(t),bridge=f.original;
+ bridge.response={serviceQuote:f.options.quote,promotionQuote:f.options.promotionQuote,nativeQuote:f.options.nativeQuote,financialAdmission:false};
+ const result=await f.request('quote',{mint:f.mint,tier:'pro'});assert.equal(result.status,200);assert.equal(result.value.serviceQuote.amountLamports,'0');assert(BigInt(result.value.nativeQuote.burnBaseUnits)>0n);
+ for(const amount of ['-1','00','01','18446744073709551616']){bridge.response={serviceQuote:{...f.options.quote,amountLamports:amount},promotionQuote:f.options.promotionQuote,nativeQuote:f.options.nativeQuote,financialAdmission:false};assert.equal((await f.request('quote',{mint:f.mint,tier:'pro'})).status,503);}
+});
+
+test('logical promotion prepare projects canonical zero treasury credit while creator and network debits remain positive',async t=>{
+ const f=await zeroServiceProjection(t),bridge=f.original;bridge.response=f.prepared;
+ const result=await f.request('prepare',f.prepare);assert.equal(result.status,200);assert.equal(result.value.economics.treasuryCreditLamports,'0');assert(BigInt(result.value.economics.networkFeeLamports)>0n);
+ for(const field of ['creatorDebitLamports','networkFeeLamports']){bridge.response={...f.prepared,economics:{...f.prepared.economics,[field]:'0'}};assert.equal((await f.request('prepare',f.prepare)).status,503);}
+ for(const amount of ['-1','00','01']){bridge.response={...f.prepared,economics:{...f.prepared.economics,treasuryCreditLamports:amount}};assert.equal((await f.request('prepare',f.prepare)).status,503);}
+});
+
+test('logical promotion construct projects a zero SOL service review and registration with positive buy and RICH limits',async t=>{
+ const f=await zeroServiceProjection(t),bridge=f.original;bridge.response=f.constructed;
+ const result=await f.request('construct',f.construct);assert.equal(result.status,200);assert.equal(result.value.registration.launchServiceFee.amountLamports,'0');assert.equal(JSON.parse(f.calls[0].options.body).reviewedCost.serviceLamports,'0');
+ for(const amount of ['-1','00','01']){bridge.response={...f.constructed,registration:{...f.built.registration,launchServiceFee:{...f.built.registration.launchServiceFee,amountLamports:amount}}};assert.equal((await f.request('construct',f.construct)).status,503);}
 });

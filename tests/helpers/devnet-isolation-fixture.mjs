@@ -14,7 +14,7 @@ import {createAutomaticRewardStore,requireAutomaticRewardStoreIdentity} from '..
 import {CONFIGURED_DEVNET_PROGRAM} from '../../configured-devnet-program.js';
 import {deriveFeeRouter,buildExpectedFeeRouterAccountPrefix} from '../../fee-router.js';
 import {APPROVED_PROTOCOL_FEE_SPLIT} from '../../distribution-policy.js';
-import {DEFAULT_SERVICE_FEES} from '../../service-fees.js';
+import {DEFAULT_SERVICE_FEES,validateServiceFees} from '../../service-fees.js';
 import {newLaunchAgencySelection} from '../../config/marketing-agency.js';
 import {createTradeReferralPolicy} from '../../app-trade-referrals.js';
 import {createPostgresStore} from '../../server/postgres-store.mjs';
@@ -22,7 +22,9 @@ import {initializeDevnetGeneration} from '../../server/devnet-generation-admissi
 import {initializeDevnetGenerationResident} from '../../server/devnet-generation-resident.mjs';
 import {initializeDevnetGenerationCustodyResident,requireDevnetGenerationCustodyResident} from '../../server/devnet-generation-custody.mjs';
 const database='funded_generation_isolation_test',base='postgresql://postgres@localhost/',suffix='?host=%2Ftmp%2Fpgsocket',key=n=>String(Keypair.fromSeed(new Uint8Array(32).fill(n)).publicKey),sha=b=>createHash('sha256').update(b).digest('hex');
-export async function devnetIsolationFixture(t,{custody=false,credentialText=null,residentReferences={},walletIdentityReferences={},agencyPriceReferences={},residentRuntimeReferences={},residentFinancialReferences={},priceReferences={},primaryPeerReferences={},launchServiceReferences={},launchServicePolicy=false,standardAgency=null,promotionLaunchPolicy=null,developerEscrow=false,autoSettlement=false,selectedAppReferences={},sourceFixture=false,operator=false,operatorRuntimeReferences={}}={}){
+export async function devnetIsolationFixture(t,{custody=false,credentialText=null,residentReferences={},walletIdentityReferences={},agencyPriceReferences={},residentRuntimeReferences={},residentFinancialReferences={},priceReferences={},primaryPeerReferences={},launchServiceReferences={},launchServicePolicy=false,launchServiceLamports=null,standardAgency=null,promotionLaunchPolicy=null,developerEscrow=false,autoSettlement=false,selectedAppReferences={},sourceFixture=false,operator=false,operatorRuntimeReferences={}}={}){
+ assert(launchServiceLamports===null||launchServiceLamports==='0','Exact optional zero service fee fixture required.');
+ if(launchServiceLamports!==null)assert(custody&&!operator&&launchServicePolicy===true&&promotionLaunchPolicy!==null,'Zero service fixture requires actual private promotion policy.');
  // All launch prerequisites enter the pinned primary configuration together.
  // The fixture retains references only; the actual private producer validates
  // the mounted policy and never opens an authority key to obtain fee facts.
@@ -80,7 +82,7 @@ if(developerEscrow)Object.assign(launchReferences,{FUNDED_DEVELOPER_AUTO_RELEASE
 if(autoSettlement)Object.assign(launchReferences,{FUNDED_V3_SETTLEMENT_ENABLED:'true',FUNDED_V3_AUTO_SETTLEMENT_ENABLED:'true'});
 if(launchServicePolicy){
  if(standardAgency)Object.assign(launchReferences,{FUNDED_V3_AGENCY_ENABLED:'true',FUNDED_LAUNCH_RESERVE_LOOKUP_TABLE:key(83)});
- const g=raw.generation,policy={version:1,kind:'standard-v3-launch-setup',generationId:g.generationId,generationIdentityDigest:sha(canonicalGenerationJSON(g)),programId:g.deployment.programId,programDataSha256:g.deployment.programDataSha256,authority:g.deployment.authority,recipient:g.appTradeFees.treasury,...(standardAgency?{standardAgency}:{}),serviceFees:{policy:DEFAULT_SERVICE_FEES,revision:0}},bytes=canonicalGenerationJSON(policy)+'\n';
+ const g=raw.generation,policy={version:1,kind:'standard-v3-launch-setup',generationId:g.generationId,generationIdentityDigest:sha(canonicalGenerationJSON(g)),programId:g.deployment.programId,programDataSha256:g.deployment.programDataSha256,authority:g.deployment.authority,recipient:g.appTradeFees.treasury,...(standardAgency?{standardAgency}:{}),serviceFees:{policy:launchServiceLamports===null?DEFAULT_SERVICE_FEES:validateServiceFees({...DEFAULT_SERVICE_FEES,launchLamports:launchServiceLamports}),revision:0}},bytes=canonicalGenerationJSON(policy)+'\n';
  await writeFile(join(directory,'launch-service-policy.json'),bytes,{mode:0o444});
  if(promotionLaunchPolicy){
   const promotion={version:1,kind:'paid-v3-launch-promotion',cluster:'devnet',genesisHash:g.genesisHash,generationId:g.generationId,

@@ -30,8 +30,8 @@ const info=(owner,data,lamports=1000)=>({owner:new PublicKey(owner),data:Buffer.
 const accountBytes=(mint,owner,amount)=>{const data=Buffer.alloc(AccountLayout.span);AccountLayout.encode({mint,owner,amount,delegateOption:0,delegate:PublicKey.default,state:1,
  isNativeOption:0,isNative:0n,delegatedAmount:0n,closeAuthorityOption:0,closeAuthority:PublicKey.default},data);return data;};
 
-export async function custodyPromotionLaunchNativeFixture(t,{residentRuntimeReferences={},residentFinancialReferences={},selectedAppReferences={},walletIdentityReferences={}}={}){
- const {keyFile}=await mountLaunchFixtureAuthority(t),f=await custodyPromotionQuoteNativeFixture(t,{residentReferences:{FUNDED_V3_ROUTER_AUTHORITY_SECRET_KEY_FILE:keyFile},residentRuntimeReferences,residentFinancialReferences,selectedAppReferences,walletIdentityReferences});
+export async function custodyPromotionLaunchNativeFixture(t,{residentRuntimeReferences={},residentFinancialReferences={},selectedAppReferences={},walletIdentityReferences={},launchServiceLamports=null}={}){
+ const {keyFile}=await mountLaunchFixtureAuthority(t),f=await custodyPromotionQuoteNativeFixture(t,{residentReferences:{FUNDED_V3_ROUTER_AUTHORITY_SECRET_KEY_FILE:keyFile},residentRuntimeReferences,residentFinancialReferences,selectedAppReferences,walletIdentityReferences,launchServiceLamports});
  const store=f.writerStore,{context}=requireDevnetGenerationAdmission(f.generation),base=readCustodyLaunchServicePolicy(context),pin=readCustodyPolicyFile(context.env.FUNDED_LAUNCH_PROMOTION_POLICY_FILE,context.env.FUNDED_LAUNCH_PROMOTION_POLICY_SHA256);
  assert.equal(context.env.DEVNET_METADATA_ORIGIN,'https://funded.vip','Fixture must pin the private metadata origin before bootstrap.');
  const generated=await launchPreparationRequest({...f,store},{creatorSeed:71,mintSeed:79,symbol:'PROMO'}),mint=generated.mint.publicKey,payer=generated.creator.publicKey,program=new PublicKey(f.policy.generation.deployment.programId),authority=new PublicKey(f.policy.generation.deployment.authority);
@@ -63,7 +63,7 @@ export async function custodyPromotionLaunchNativeFixture(t,{residentRuntimeRefe
  const creatorAccounting=message=>{
   const keys=keysOf(message),pre=keys.map(address=>f.accounts.get(address)?.lamports||0),post=[...pre],credit=(address,amount)=>{const index=keys.indexOf(String(address));assert(index>=0);post[index]+=amount;};
   const rent=created.filter(address=>keys.includes(address)&&pre[keys.indexOf(address)]===0);for(const address of rent)credit(address,1000);
-  credit(bondingCurvePda(mint),Number(sol));credit(base.recipient,Number(base.serviceFees.policy.launchLamports));
+  credit(bondingCurvePda(mint),Number(sol));if(base.serviceFees.policy.launchLamports!=='0')credit(base.recipient,Number(base.serviceFees.policy.launchLamports));
   const debit=10000+rent.length*1000+Number(sol)+Number(base.serviceFees.policy.launchLamports);post[0]-=debit;
   assert.equal(pre.reduce((sum,value,n)=>sum+BigInt(value)-BigInt(post[n]),0n),10000n);return{keys,pre,post,debit};
  };
@@ -73,7 +73,9 @@ export async function custodyPromotionLaunchNativeFixture(t,{residentRuntimeRefe
   isBlockhashValid:async()=>({context:snapshot(),value:true}),getBlockHeight:async()=>1000,getMinimumBalanceForRentExemption:async()=>1000,
   getBalanceAndContext:async address=>({context:snapshot(),value:f.accounts.get(String(address))?.lamports||0}),getFeeForMessage:async message=>({context:snapshot(),value:message.header.numRequiredSignatures*5000}),
   getSignatureStatus:Connection.prototype.getSignatureStatus,getTransaction:async signature=>transactions.get(signature)||null,getSignatureStatuses:async list=>({context:snapshot(),value:list.map(signature=>{const tx=transactions.get(signature);return tx?{confirmationStatus:'finalized',err:tx.meta.err,slot:tx.slot}:null;})}),
-  simulateTransaction:async transaction=>{assert.equal(transaction.message.version,0);const accounting=creatorAccounting(transaction.message);return{context:snapshot(),value:{err:null,accounts:[payer,new PublicKey(base.recipient),authority].map(address=>({...f.accounts.get(String(address)),lamports:accounting.post[accounting.keys.indexOf(String(address))]}))}};},
+  simulateTransaction:async(transaction,options)=>{assert.equal(transaction.message.version,0);const accounting=creatorAccounting(transaction.message),addresses=options.accounts.addresses;
+   assert.deepEqual(addresses,(base.serviceFees.policy.launchLamports==='0'?[payer,authority]:[payer,new PublicKey(base.recipient),authority]).map(String));
+   return{context:snapshot(),value:{err:null,accounts:addresses.map(address=>({...f.accounts.get(address),lamports:accounting.post[accounting.keys.indexOf(address)]}))}};},
  });
  function landCreator(wire){
   const tx=wire.transaction,signatures=tx.signatures.map(signature=>bs58.encode(signature)),accounting=creatorAccounting(tx.message),keys=accounting.keys,token=(address,tokenMint,owner,amount,tokenProgram)=>({accountIndex:keys.indexOf(String(address)),mint:String(tokenMint),owner:String(owner),programId:String(tokenProgram),uiTokenAmount:{amount:String(amount),decimals:6}});
