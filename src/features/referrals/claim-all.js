@@ -91,8 +91,8 @@ export async function refreshReferralClaimPanel(appState,{document=globalThis.do
   const session=appState.captureWalletSession?.();
   if(!session?.address){panel.hidden=true;panel.replaceChildren();return;}
   const load=async()=>(await appState.apiRequest(`/api/referral-claims?wallet=${encodeURIComponent(session.address)}`)).data;
-  let data,paired,trading;
-  try{[data,paired,{data:trading}]=await Promise.all([load(),loadPairedClaims(appState,session),refreshPendingTradeClaims(appState,session)]);}
+  let data,listing,trading;
+  try{[data,listing,{data:trading}]=await Promise.all([load(),loadPairedClaims(appState,session),refreshPendingTradeClaims(appState,session)]);}
   catch(error){
     if(!appState.isWalletSessionCurrent?.(session))return;
     // Signed out: the creator fee panel shows the one sign-in button; this panel fills in after it.
@@ -105,17 +105,22 @@ export async function refreshReferralClaimPanel(appState,{document=globalThis.do
   const sol=value=>`${lamportsToSol(value)} SOL`;
   for(const coin of summary.coins)coin.detail=[1,2,3].filter(level=>coin.levels[level].earned>0n)
     .map(level=>`L${level} ${sol(coin.levels[level].earned)}`).join(' · ');
-  renderEarningsPanel(panel,{title:'Referral bonus',summary,paired:[...pairedCoins(paired,'referral'),...tradeReferralPairedCoins(trading)],claimLabel:'Claim all referral bonus',buttonId:'referral-panel-claim-all',
-    protectAmounts:true,
-    note:'Creator-fee and trading-fee commissions accrue in their collected asset. Unclaimed commissions remain owed; only verified payments count as claimed.',
-    onCheckReceipt:async mint=>{
-      await checkPairedReceipts({appState,session,data:paired,kind:'referral',mint});
-      await refreshReferralClaimPanel(appState,{document});
-    },
-    onClaimCoin:mint=>claim(mint),onClaim:()=>claim(null)});
-  mountReceiptContinuation(panel,{appState,session,data:paired,refresh:()=>refreshReferralClaimPanel(appState,{document})});
-  renderTradeClaimResumes(panel,{appState,session,claims:trading.claims,document,onRefresh:()=>refreshReferralClaimPanel(appState,{document})});
-  if(trading.claims.length)applyTradeReferralMetricRoles(panel);
+  const tradingCoins=tradeReferralPairedCoins(trading);
+  renderClaimPanel(listing);
+
+  function renderClaimPanel(paired) {
+    renderEarningsPanel(panel,{title:'Referral bonus',summary,paired:[...pairedCoins(paired,'referral'),...tradingCoins],claimLabel:'Claim all referral bonus',buttonId:'referral-panel-claim-all',
+      protectAmounts:true,
+      note:'Creator-fee and trading-fee commissions accrue in their collected asset. Unclaimed commissions remain owed; only verified payments count as claimed.',
+      onCheckReceipt:async mint=>{
+        await checkPairedReceipts({appState,session,data:paired,kind:'referral',mint});
+        await refreshReferralClaimPanel(appState,{document});
+      },
+      onClaimCoin:mint=>claim(mint),onClaim:()=>claim(null)});
+    mountReceiptContinuation(panel,{appState,session,data:paired,refresh:renderClaimPanel});
+    renderTradeClaimResumes(panel,{appState,session,claims:trading.claims,document,onRefresh:()=>refreshReferralClaimPanel(appState,{document})});
+    if(trading.claims.length)applyTradeReferralMetricRoles(panel);
+  }
   async function claim(mint){
     await claimReferralsEverywhere({appState,session,mint,format:lamportsToSol,loadSol:async()=>(await load())?.claims||[]});
     await refreshReferralClaimPanel(appState,{document});

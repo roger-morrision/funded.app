@@ -326,14 +326,20 @@ function updateReferralStatus(state){
       await refreshReferralClaims();
     };
     const listing=await loadPairedClaims(appState,session);
-    const paired = [...pairedCoins(listing, 'referral'),...tradeReferralPairedCoins(tradingResult)];
     if (!appState.isWalletSessionCurrent?.(session)) return;
-    renderReferralEarnings(panel, summarizeReferralEarnings(claims, result.data?.coins), { format:formatReferralLamports, paired, onClaimAll:() => claimReferrals(null), onClaimCoin:claimReferrals,
-      onCheckReceipt:async mint=>{
-        await checkPairedReceipts({appState,session,data:listing,kind:'referral',mint});
-        await refreshReferralClaims();
-      } });
-    mountReceiptContinuation(panel,{appState,session,data:listing,refresh:()=>refreshReferralClaims()});
+    const summary = summarizeReferralEarnings(claims, result.data?.coins);
+    const tradingCoins = tradeReferralPairedCoins(tradingResult);
+    renderClaimCenter(listing);
+
+    function renderClaimCenter(pairedListing) {
+      const paired = [...pairedCoins(pairedListing, 'referral'), ...tradingCoins];
+      renderReferralEarnings(panel, summary, { format:formatReferralLamports, paired, onClaimAll:() => claimReferrals(null), onClaimCoin:claimReferrals,
+        onCheckReceipt:async mint=>{
+          await checkPairedReceipts({appState,session,data:pairedListing,kind:'referral',mint});
+          await refreshReferralClaims();
+        } });
+      mountReceiptContinuation(panel,{appState,session,data:pairedListing,refresh:renderClaimCenter});
+    }
     const tokenTradeClaims=(tradingResult?.claims||[]).filter(row=>row.quoteMint!=='So11111111111111111111111111111111111111112');
     for (const claim of [...claims,...tokenTradeClaims].reverse()) {
       const row = document.createElement('div'); row.className = 'referral-ledger-row';

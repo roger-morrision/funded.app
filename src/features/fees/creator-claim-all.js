@@ -54,8 +54,8 @@ export async function refreshCreatorClaimPanel(appState,{document=globalThis.doc
   const session=appState.captureWalletSession?.();
   if(!session?.address){panel.hidden=true;panel.replaceChildren();return;}
   const load=async()=>(await appState.apiRequest(`/api/creator-claims?wallet=${encodeURIComponent(session.address)}`)).data;
-  let data,paired;
-  try{[data,paired]=await Promise.all([load(),loadPairedClaims(appState,session)]);}
+  let data,listing;
+  try{[data,listing]=await Promise.all([load(),loadPairedClaims(appState,session)]);}
   catch(error){
     if(!appState.isWalletSessionCurrent?.(session))return;
     const unauthorized=error?.status===401;
@@ -65,15 +65,20 @@ export async function refreshCreatorClaimPanel(appState,{document=globalThis.doc
     return;
   }
   if(!appState.isWalletSessionCurrent?.(session)||data?.wallet!==session.address)return;
-  renderEarningsPanel(panel,{title:'Creator fees',summary:summarizeCreatorFees(data.claims,data.coins),paired:pairedCoins(paired,'creator'),protectAmounts:true,
-    claimLabel:'Claim all creator fees',buttonId:'creator-claim-all',
-    note:'Your creator share stays in each coin’s on-chain vault and keeps adding up with every fee collection. Claim any time.',
-    onCheckReceipt:async mint=>{
-      await checkPairedReceipts({appState,session,data:paired,kind:'creator',mint});
-      await refreshCreatorClaimPanel(appState,{document});
-    },
-    onClaimCoin:mint=>claim(mint),onClaim:()=>claim(null)});
-  mountReceiptContinuation(panel,{appState,session,data:paired,refresh:()=>refreshCreatorClaimPanel(appState,{document})});
+  const summary=summarizeCreatorFees(data.claims,data.coins);
+  renderClaimPanel(listing);
+
+  function renderClaimPanel(paired) {
+    renderEarningsPanel(panel,{title:'Creator fees',summary,paired:pairedCoins(paired,'creator'),protectAmounts:true,
+      claimLabel:'Claim all creator fees',buttonId:'creator-claim-all',
+      note:'Your creator share stays in each coin’s on-chain vault and keeps adding up with every fee collection. Claim any time.',
+      onCheckReceipt:async mint=>{
+        await checkPairedReceipts({appState,session,data:paired,kind:'creator',mint});
+        await refreshCreatorClaimPanel(appState,{document});
+      },
+      onClaimCoin:mint=>claim(mint),onClaim:()=>claim(null)});
+    mountReceiptContinuation(panel,{appState,session,data:paired,refresh:renderClaimPanel});
+  }
   // Claims SOL coins and pair-token coins (one coin when mint is given, else every coin).
   async function claim(mint){
       try{
