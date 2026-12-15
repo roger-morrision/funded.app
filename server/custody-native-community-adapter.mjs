@@ -1,6 +1,8 @@
 // Fixed community native facts. Only the privately owned custody journal can
 // turn these facts into reservations; this module cannot grant signing or send.
 import assert from 'node:assert/strict';
+import {isAbsolute} from 'node:path';
+import {configuredDevnetProgram} from '../configured-devnet-program.js';
 import {isDeepStrictEqual as same} from 'node:util';
 import {PublicKey,Transaction} from '@solana/web3.js';
 import {TOKEN_PROGRAM_ID,TOKEN_2022_PROGRAM_ID,NATIVE_MINT,NATIVE_MINT_2022,getAssociatedTokenAddressSync,createAssociatedTokenAccountIdempotentInstruction,unpackMint,getExtensionTypes} from '@solana/spl-token';
@@ -23,7 +25,24 @@ import {expiryObjectHash as hash,expiryDigest,finalizedRewardProgramContext} fro
 const key=v=>new PublicKey(v),safe=v=>Number.isSafeInteger(v)&&v>=0;
 const detached=v=>JSON.parse(JSON.stringify(v));
 const exact=(v,fields)=>assert(v&&Object.getPrototypeOf(v)===Object.prototype&&same(Object.keys(v).sort(),[...fields].sort()),'Exact community adapter fields required.');
-const phaseOf=kind=>{const phase=({'community-approval-v1':'approve','community-open-v1':'open','community-delivery-v1':'deliver','community-close-v1':'close'})[kind];assert(phase,'Unsupported community custody kind.');return phase;};
+const phases=Object.freeze({'community-approval-v1':'approve','community-open-v1':'open','community-delivery-v1':'deliver','community-close-v1':'close'});
+export const isCustodyCommunityKind=kind=>typeof kind==='string'&&Object.hasOwn(phases,kind);
+const phaseOf=kind=>{assert(isCustodyCommunityKind(kind),'Unsupported community custody kind.');return phases[kind];};
+// The resident still verifies the actual key, signer policy and authority.
+// A public reference alone cannot grant an approval or reserve a debit.
+export function requireCommunityCustodyPolicy({env,deployment,kind}){
+ const phase=phaseOf(kind),reviewed=configuredDevnetProgram('devnet',deployment.programId);
+ assert(reviewed&&reviewed.programDataSha256===deployment.programDataSha256
+   &&reviewed.communityAccountSetup==='app','Reviewed community deployment required.');
+ assert(env.FUNDED_COMMUNITY_AUTO_DELIVERY_ENABLED==='true','Community automatic delivery is disabled.');
+ const owner=reviewed.upgradeAuthority;
+ assert(owner!==deployment.authority&&owner!==deployment.keeper,'Distinct community owner required.');
+ if(phase==='approve'){
+  const reference=env.FUNDED_COMMUNITY_APP_OWNER_KEYPAIR_FILE||env.FUNDED_ADMIN_OPERATIONS_SIGNER_FILE;
+  assert(typeof reference==='string'&&isAbsolute(reference)&&!reference.includes('\0'),'Distinct pinned community owner reference required.');
+ }
+ return owner;
+}
 const snapshot=info=>info?{owner:String(info.owner),executable:info.executable,lamports:info.lamports,dataBase64:Buffer.from(info.data).toString('base64')}:null;
 function validateInput(request){
  exact(request.adapter,['kind','input']);const input=request.adapter.input,phase=phaseOf(request.adapter.kind),record=input.record;
@@ -67,11 +86,19 @@ function validDrop(info,record,{closed=false}={}){
  assert(b.readBigUInt64LE(296)===BigInt(record.snapshot.slot)&&b.readBigUInt64LE(304)===BigInt(record.snapshot.slot)&&d.totalAmount===BigInt(record.reservedBaseUnits)&&d.claimedAmount<=d.totalAmount&&Number(b.readBigInt64LE(328))===record.snapshot.blockTime&&d.expiresAt===record.manifest.expiresAt&&b.readUInt32LE(344)===record.manifest.leaves.length&&b[348]===(closed?1:0),'Native community drop allocation or lifetime differs.');return d;
 }
 const archiveContext=(r,input)=>({cluster:'devnet',genesisHash:r.genesisHash||SOLANA_GENESIS.devnet,commitment:'finalized',programId:r.programId,authority:r.authority,launchMint:r.mint,eligibilityMint:r.eligibilityMint,migrationSignature:r.migrationSignature,creator:r.creator,fundingSignature:r.fundingSignature,snapshotBasis:r.snapshotBasis,automaticDeliveryVersion:r.automaticDeliveryVersion,expectedProgramDataSha256:r.snapshotEvidence?.expectedProgramDataSha256||input.programDataSha256,reservedBaseUnits:r.reservedBaseUnits,manifestRoot:r.manifest.root,snapshotHash:r.manifest.snapshotHash,claimWindowSeconds:r.manifest.claimWindowSeconds,expiresAt:r.manifest.expiresAt});
+export async function readCustodyCommunityArchive({directory,record,programDataSha256}){
+ assert(directory&&record?.snapshotEvidence,'Actual original community snapshot archive is required.');
+ assert(record.cluster==='devnet'&&record.snapshotBasis==='pump-migration'&&record.automaticDeliveryVersion===2
+   &&(!Object.hasOwn(record,'genesisHash')||record.genesisHash===SOLANA_GENESIS.devnet),'Original Devnet community migration required.');
+ assert.equal(record.snapshotEvidence.expectedProgramDataSha256,programDataSha256,'Archived community program differs from the reviewed deployment.');
+ return createCommunitySnapshotArchive({directory}).read(record.snapshotEvidence,{context:archiveContext(record,{programDataSha256}),snapshot:record.snapshot});
+}
 async function ownedRecord(context,request){
  if(!context.generation)return null;const owned=requireDevnetGenerationAdmission(context.generation),store=owned.rewardStore,{input,record}=validateInput(request);requireAutomaticRewardStoreIdentity(store);context.generation.assertStoreBindings({store:context.store,rewardStore:store});
+ if(owned.context.custodyBootstrap)requireCommunityCustodyPolicy({env:owned.context.env,deployment:owned.policy.generation.deployment,kind:request.adapter.kind});
  const saved=(await store.read()).communityDrops?.[input.mint];assert(saved&&communityCloseRecordIdentity(saved)===communityCloseRecordIdentity(record),'Actual owned immutable community record differs.');
- const directory=owned.context.env.FUNDED_COMMUNITY_SNAPSHOT_ARCHIVE_DIR;assert(directory&&saved.snapshotEvidence,'Actual original community snapshot archive is required.');
- await createCommunitySnapshotArchive({directory}).read(saved.snapshotEvidence,{context:archiveContext(saved,input),snapshot:saved.snapshot});context.generation.assertStoreBindings({store:context.store,rewardStore:store});return communityCloseRecordIdentity(saved);
+ const directory=owned.context.env.FUNDED_COMMUNITY_SNAPSHOT_ARCHIVE_DIR;
+ await readCustodyCommunityArchive({directory,record:saved,programDataSha256:input.programDataSha256});context.generation.assertStoreBindings({store:context.store,rewardStore:store});return communityCloseRecordIdentity(saved);
 }
 async function budget(context,request){
  if(!context.store)return null;const {input,phase}=validateInput(request),state=await context.store.read();
@@ -98,6 +125,8 @@ async function nativeBefore(context,request){
   else {verifySnapshotApprovalAccount({info:accounts[String(approval)],record,appOwner,approval});assert(accounts[String(approval)],'Native app-owner approval required before opening.');add(drop,'community-drop',350);if(accounts[String(dropToken)])assert.equal(tokenAmount(accounts[String(dropToken)],input.mint,String(drop),record.tokenProgram),0n);else add(dropToken,'drop-ata',space);}
  }else{
   assert(record.openingSignature,'Saved verified opening identity required.');const decoded=validDrop(accounts[String(drop)],record),available=tokenAmount(accounts[String(dropToken)],input.mint,String(drop),record.tokenProgram);assert.equal(available+decoded.claimedAmount,decoded.totalAmount);
+  assert.equal(String(decoded.appOwner),appOwner,'Native drop owner differs from reviewed ProgramData owner.');
+  if(closeIntent)assert(closeIntent.remainderOwner===appOwner&&BigInt(closeIntent.unclaimedBaseUnits)===available,'Native close owner or remaining amount changed during preparation.');
   const reserve=await readCommunityReserveStatus({connection,programId:input.programId,authority:request.authority,fundingAuthority:record.creator,mint:input.mint,reservedTokens:record.reservedTokens,fundingSignature:record.fundingSignature,expectedEligibilityMint:record.eligibilityMint,dropOpeningSignature:record.openingSignature});assert(reserve.status==='drop-active'&&reserve.verified,'Exact native opening receipt required.');
   if(phase==='deliver'){assert(Math.floor(Date.now()/1000)<decoded.expiresAt&&!accounts[String(payment)]&&available>=BigInt(input.leaf.amount),'Paid, closed, expired or unfunded delivery cannot receive another original.');add(payment,'community-payment',92);if(accounts[String(destination)])tokenAmount(accounts[String(destination)],input.mint,input.leaf.recipient,record.tokenProgram);else add(destination,'recipient-ata',space);}
   else {assert(Math.floor(Date.now()/1000)>=decoded.expiresAt&&!decoded.closed,'Only native expired open drops may close.');if(accounts[closeIntent.remainderToken])tokenAmount(accounts[closeIntent.remainderToken],input.mint,closeIntent.remainderOwner,record.tokenProgram);else add(closeIntent.remainderToken,'remainder-ata',space);}
@@ -105,12 +134,23 @@ async function nativeBefore(context,request){
  for(const row of rents){const lamports=await connection.getMinimumBalanceForRentExemption(row.space,'finalized');assert(safe(lamports)&&lamports>0);row.lamports=String(lamports);}
  return{slot:read.slot,programDataContextSlot:pd.context.slot,programData:String(programData),appOwner,accounts:Object.fromEntries(Object.entries(accounts).map(([k,v])=>[k,snapshot(v)])),rents,closeIntent,tokenProgram:record.tokenProgram};
 }
+// This is an unsigned preview, never reservation or signer authority. The
+// quote independently re-reads this state before each custody transition.
+export async function previewCommunityWire({connection,request,appOwner}){
+ const before=await nativeBefore({connection},request);
+ assert.equal(before.appOwner,appOwner,'Reviewed native community owner required.');
+ const transaction=buildCustodyCommunityTransaction({request,before});
+ return transaction.serialize({requireAllSignatures:false,verifySignatures:false}).toString('base64');
+}
 export async function verifyCustodyCommunityQuote({context,request,wire}){
  const derived=deriveCustodyCommunityIntent({request}),{input,record,phase,drop}=validateInput(request),connection=context.connection;for(const[name,value]of Object.entries(derived))assert.equal(request[name],value,'Community custody identity is derived, never a caller grant.');
  assert.equal(request.genesisHash,SOLANA_GENESIS.devnet);assert.equal(await connection.getGenesisHash(),request.genesisHash);assert(request.sources?.length===1&&request.sources[0].kind==='protected-v3-launch'&&request.sources[0].mint===input.mint,'Community economic source differs from its payout or eligibility asset.');
- assert.deepEqual(request.receivingWallets,phase==='deliver'?[input.leaf.recipient]:phase==='close'?[record.appOwner||record.remainderOwner]:[],'Community receiving wallets differ.');
+ if(phase!=='close')assert.deepEqual(request.receivingWallets,phase==='deliver'?[input.leaf.recipient]:[],'Community receiving wallets differ.');
  let managed=null;if(context.generation){assert.equal(request.generationId,context.binding.generationId);assert.equal(request.generationIdentityDigest,context.binding.generationIdentityDigest);for(const[name,value]of Object.entries({programId:input.programId,programDataSha256:input.programDataSha256,authority:request.authority}))assert.equal(context.policy.generation.deployment[name],value);await context.generation.assertReleaseCurrent();managed=await context.generation.inspectSource({source:{kind:'protected-v3-launch',mint:input.mint}});const scope=requireDevnetGenerationSourceIdentity(managed);assert(scope.generation===context.generation&&scope.sourceHash===request.sources[0].sourceHash&&same(scope.source,{kind:'protected-v3-launch',mint:input.mint}));assert.equal(managed.creator,record.creator,'Actual managed creator differs from community funding owner.');assert(safe(scope.nativeSlot)&&safe(managed.native?.blockTime)&&safe(record.snapshot?.slot)&&safe(record.snapshot?.blockTime)&&record.snapshot.slot>=scope.nativeSlot&&record.snapshot.blockTime>=managed.native.blockTime,'Community snapshot predates actual managed launch.');}
  const savedIdentity=await ownedRecord(context,request),mintBudget=await budget(context,request),before=await nativeBefore(context,request),expected=buildCustodyCommunityTransaction({request,before}),payer=phase==='approve'?before.appOwner:request.authority;
+ // Capture need not duplicate the native owner. Never use a missing ledger
+ // field (or a caller address) as the close beneficiary.
+ if(phase==='close')assert.deepEqual(request.receivingWallets,[before.closeIntent.remainderOwner],'Community receiving wallets differ.');
  assert(wire.message.equals(expected.serializeMessage()),'Exact canonical community message, all accounts and flags required.');assert.deepEqual(wire.requiredSigners,[payer]);assert(wire.signatures.length===0,'Community signing must follow durable pre-sign reservation.');assert(Buffer.from(request.transactionBase64,'base64').equals(wire.raw)&&wire.raw.length<=1232);
  const fee=await connection.getFeeForMessage(expected.compileMessage(),{commitment:'finalized',minContextSlot:before.slot});assert(Number.isSafeInteger(fee?.context?.slot)&&fee.context.slot>=before.slot&&safe(fee.value)&&fee.value>0);const totalRent=before.rents.reduce((n,r)=>n+BigInt(r.lamports),0n),bounded=boundedCommunityDebit(fee.value,String(totalRent)),total=BigInt(bounded.totalLamports);if(phase==='approve')assert(total<=2000000n,'Community app-owner approval exceeds its existing exact two million lamport cap.');
  const [valid,height]=await Promise.all([connection.isBlockhashValid(input.blockhash,{commitment:'finalized',minContextSlot:fee.context.slot}),connection.getBlockHeight({commitment:'finalized',minContextSlot:fee.context.slot})]);assert(valid?.value===true&&valid.context.slot>=fee.context.slot&&safe(height)&&height<=input.lastValidBlockHeight,'Exact community original lifetime unavailable.');
@@ -136,6 +176,7 @@ export async function verifyCustodyCommunityTerminal({context,descriptor}){
   if(phase==='approve'){verifySnapshotApprovalAccount({info:after.accounts[String(approval)],record,appOwner:before.appOwner,approval});assert(!(native.meta.preTokenBalances?.length||native.meta.postTokenBalances?.length));proof={approval:String(approval)};}
   else{
    const decoded=validDrop(after.accounts[String(drop)],record,{closed:phase==='close'}),source=getAssociatedTokenAddressSync(key(input.mint),phase==='open'?vault:drop,true,key(record.tokenProgram)),destination=phase==='open'?getAssociatedTokenAddressSync(key(input.mint),drop,true,key(record.tokenProgram)):phase==='deliver'?getAssociatedTokenAddressSync(key(input.mint),key(input.leaf.recipient),true,key(record.tokenProgram)):key(before.closeIntent.remainderToken),owner=phase==='open'?String(drop):phase==='deliver'?input.leaf.recipient:before.closeIntent.remainderOwner,amount=BigInt(phase==='open'?record.reservedBaseUnits:phase==='deliver'?input.leaf.amount:before.closeIntent.unclaimedBaseUnits);
+   assert.equal(String(decoded.appOwner),before.appOwner,'Native terminal drop owner differs from the reviewed owner.');
    assert.equal(tokenDelta(native,names,source,phase==='open'?String(vault):String(drop),record),-amount);assert.equal(tokenDelta(native,names,destination,owner,record),amount);for(const row of [...native.meta.preTokenBalances,...native.meta.postTokenBalances])assert([String(source),String(destination)].includes(names[row.accountIndex]),'Unrelated token account in community original.');tokenAmount(after.accounts[String(source)],input.mint,phase==='open'?String(vault):String(drop),record.tokenProgram);tokenAmount(after.accounts[String(destination)],input.mint,owner,record.tokenProgram);
    if(phase==='open'){assert(decoded.claimedAmount===0n&&decoded.totalAmount===amount&&tokenAmount(after.accounts[String(destination)],input.mint,String(drop),record.tokenProgram)===amount);proof={drop:String(drop),totalBaseUnits:String(amount)};}
    else if(phase==='deliver'){const built=buildCommunityClaimInstruction({programId:input.programId,authority:request.authority,mint:input.mint,tokenProgram:record.tokenProgram,manifest:record.manifest,recipient:input.leaf.recipient,payer:key(request.authority),allowProgramRecipient:true});proof=await verifyCommunityDelivery({connection,signature:original.signature,built,programId:input.programId,recipient:input.leaf.recipient,index:input.leaf.index});assert(proof);}
