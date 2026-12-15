@@ -21,6 +21,19 @@ import {createPairedClaimJournal} from '../../server/paired-claim-journal.mjs';
 async function exercise(t,kind,mode='paid'){
  const dir=await mkdtemp(join(tmpdir(),'paired-private-')),tokenFile=join(dir,'token'),token='c'.repeat(48);
  await writeFile(tokenFile,token,{mode:0o400});t.after(()=>rm(dir,{recursive:true,force:true}));
+ // The durability wrapper binds each client query on its first checkout.
+ // Install before fixture construction and only arm for the target call.
+ const enteredSeal=Promise.withResolvers(),resumeSeal=Promise.withResolvers();
+ let pauseSeal=false;
+ if(mode==='late-seal'){
+  const query=pg.Client.prototype.query;
+  t.mock.method(pg.Client.prototype,'query',function(...args){
+   if(pauseSeal&&args[0]==='SELECT pg_catalog.pg_advisory_xact_lock(8249814351::bigint)'){
+    pauseSeal=false;enteredSeal.resolve();return resumeSeal.promise.then(()=>query.apply(this,args));
+   }
+   return query.apply(this,args);
+  });
+ }
  const {keyFile}=await mountLaunchFixtureAuthority(t);
  const f=await custodyPairedWalletFixture(t,{freshKind:kind,keyFile,tokenFile}),i=f.paired.intent;
  const generationId=i.generationId;
@@ -57,20 +70,12 @@ async function exercise(t,kind,mode='paid'){
    (SELECT count(*)::int FROM funded_private.sealed_entities WHERE bucket='custodyWalletPartials') AS partials,
    (SELECT count(*)::int FROM funded_private.custody_reservation_aliases) AS reservations`)).rows[0];
   const empty=await inventory();assert.equal(empty.partials,0);assert.equal(empty.reservations,0);
-  const entered=Promise.withResolvers(),resume=Promise.withResolvers();
   let delayed;
   if(mode==='late-seal'){
    // Pause only the first archive transaction, after the live native check
    // and before obtaining the real PG lock. The competing owner can expire.
-   const query=pg.Client.prototype.query;let pause=true;
-   t.mock.method(pg.Client.prototype,'query',function(...args){
-    if(pause&&args[0]==='SELECT pg_catalog.pg_advisory_xact_lock(8249814351::bigint)'){
-     pause=false;entered.resolve();return resume.promise.then(()=>query.apply(this,args));
-    }
-    return query.apply(this,args);
-   });
-   delayed=call('prepare',selector,503);
-   await Promise.race([entered.promise,delayed.then(()=>assert.fail('Expected paired seal to reach its archive lock.'))]);
+   pauseSeal=true;delayed=call('prepare',selector,503);
+   await Promise.race([enteredSeal.promise,delayed.then(()=>assert.fail('Expected paired seal to reach its archive lock.'))]);
   }else{
    // Interrupt the live check between the two separate durable commits.
    f.connection.isBlockhashValid=async()=>({context:{slot:f.clock.slot+1},value:false});
@@ -90,7 +95,7 @@ async function exercise(t,kind,mode='paid'){
    fresh=(await next.service.call('prepare',selector)).results[0];
    assert.equal(fresh.status,'awaiting-wallet-signature');
    assert.notEqual(fresh.intentId,original.intentId);assert.notEqual(fresh.messageHash,original.phases.funding.messageHash);
-  }finally{resume.resolve();if(delayed)await delayed;}
+  }finally{resumeSeal.resolve();if(delayed)await delayed;}
   const expired=await f.journal.readIntent({generationId,intentId:original.intentId});
   assert.equal(expired.status,'expired');assert.equal(expired.revision,2);
   const {unsignedExpiry,...prior}=expired.phases.funding;assert.deepEqual(prior,original.phases.funding);
