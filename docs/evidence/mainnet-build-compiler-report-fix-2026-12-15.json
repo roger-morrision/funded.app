@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-15",
+  "scope": "Build-tool report parsing correction only; no app, contract, identity, funding or approval change.",
+  "failedRun": "https://github.com/roger-morrision/funded.app/actions/runs/49455851199",
+  "rootCause": "The pinned driver omits its optional rustc version line before the platform cache is populated. Bash command substitution strips trailing newlines, so the previous guard incorrectly rejected the exact two-line cold-cache report.",
+  "acceptedDriver": "cargo-build-sbf 4.1.0",
+  "acceptedPlatform": "platform-tools v1.54",
+  "agaveArchiveVersion": "4.1.2",
+  "agaveArchiveSha256": "5991d027a686eb419a709a479178b33eb83501e8a2bfbf599a81a286bfcbf770",
+  "actualDriverSha256": "e74835c5f7b9147151f8d1970e4433a3e5c6f95fc9b1c1bcaffdb423b54678bd",
+  "actualColdWarmProbeSha256": "6fc4fc26c72bfc3739d823080500a9a14af6cace63cf3f02e96ff0b663dd46db",
+  "verification": {
+    "oldGuardRejectsActualColdReport": true,
+    "newGuardAcceptsActualColdAndCachedReports": true,
+    "wrongDriverRejected": true,
+    "wrongPlatformRejected": true,
+    "platformSuffixRejected": true,
+    "sourceCleanlinessAndFrozenBuildGuardsPreserved": true,
+    "fakeCompilerProvenanceSuitePassed": true,
+    "independentNetworkNoneReadonlyDockerReviewPassed": true
+  },
+  "primaryDriverSource": "https://github.com/anza-xyz/cargo-build-sbf/blob/cargo-build-sbf@v4.1.0/cargo-build-sbf/src/bin/build_sbf.rs#L289",
+  "financialAdmissionChanged": false,
+  "bytecodeDeploymentPerformed": false
+}

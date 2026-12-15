@@ -17,7 +17,9 @@ for override in RUSTFLAGS CARGO_ENCODED_RUSTFLAGS; do
 done
 tool_version="$("$CARGO_BUILD_SBF" --version)"
 # The checksum-verified Agave 4.1.2 archive ships cargo-build-sbf 4.1.0.
-if [[ "$tool_version" != $'cargo-build-sbf 4.1.0\nplatform-tools v1.54\n'* ]]; then
+# Its optional rustc line is absent until platform-tools is cached.
+if [[ "$tool_version" != $'cargo-build-sbf 4.1.0\nplatform-tools v1.54' \
+  && "$tool_version" != $'cargo-build-sbf 4.1.0\nplatform-tools v1.54\n'* ]]; then
   echo 'Unexpected SBF compiler. Use the reviewed Agave archive and platform-tools v1.54.' >&2
   exit 1
 fi

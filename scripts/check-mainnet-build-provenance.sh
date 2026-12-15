@@ -16,7 +16,7 @@ cat > "$fixture/compiler" <<'COMPILER'
 #!/usr/bin/env bash
 set -euo pipefail
 if [[ "$1" == --version ]]; then
-  printf 'cargo-build-sbf 4.1.0\nplatform-tools v1.54\nrustc fixture\n'
+  printf '%b\n' "${FIXTURE_COMPILER_VERSION:-cargo-build-sbf 4.1.0\nplatform-tools v1.54\nrustc fixture}"
   exit
 fi
 while [[ $# -gt 0 ]]; do
@@ -58,8 +58,18 @@ export MUTATE_SOURCE="$repo/contracts/funded-fee-router/Cargo.lock"
 reject concurrent-edit 'Source changed during the build'
 unset MUTATE_SOURCE
 git -C "$repo" restore contracts/funded-fee-router/Cargo.lock
+export FIXTURE_COMPILER_VERSION=$'cargo-build-sbf 4.1.1\nplatform-tools v1.54\nrustc fixture'
+reject wrong-driver 'Unexpected SBF compiler'
+export FIXTURE_COMPILER_VERSION=$'cargo-build-sbf 4.1.0\nplatform-tools v1.53\nrustc fixture'
+reject wrong-platform 'Unexpected SBF compiler'
+export FIXTURE_COMPILER_VERSION=$'cargo-build-sbf 4.1.0\nplatform-tools v1.540'
+reject platform-suffix 'Unexpected SBF compiler'
+# A fresh runner has no cached platform rustc, so the real driver emits two lines.
+export FIXTURE_COMPILER_VERSION=$'cargo-build-sbf 4.1.0\nplatform-tools v1.54'
 build "$fixture/explicit-empty" > "$fixture/result"
 [[ "$(cat "$fixture/explicit-empty/conversion-pools.txt")" == '' ]]
+[[ "$(cat "$fixture/explicit-empty/toolchain.txt")" == "$FIXTURE_COMPILER_VERSION" ]]
+unset FIXTURE_COMPILER_VERSION
 export FUNDED_MAINNET_CONVERSION_POOLS='explicit-reviewed-pair:explicit-reviewed-pool'
 build "$fixture/explicit-pools" > "$fixture/result"
 [[ "$(cat "$fixture/explicit-pools/conversion-pools.txt")" == "$FUNDED_MAINNET_CONVERSION_POOLS" ]]
@@ -69,4 +79,4 @@ build "$fixture/explicit-pools" > "$fixture/result"
 sha256sum --check "$fixture/explicit-pools/bytecode.sha256"
 sha256sum --check "$fixture/explicit-pools/compiler.sha256"
 sha256sum --check "$fixture/explicit-pools/lockfile.sha256"
-echo 'Passed: eight build-provenance cases (fake compiler; no deployment).'
+echo 'Passed build-provenance cases, including cold and cached compiler versions (fake compiler; no deployment).'
