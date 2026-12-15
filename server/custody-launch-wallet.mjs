@@ -443,10 +443,10 @@ function createLaunchWallet(options,promotion){
   }catch{return respond('uncertain');}
  }
  const finalizedRegistration=value=>run('registration',async()=>{
-  const {mint,preparationId,policySignature}=exact(value,['mint','preparationId','policySignature']);
+  const input=exact(value,promotion?['mint','preparationId']:['mint','preparationId','policySignature']),{mint,preparationId}=input;let policySignature=input.policySignature;
   assert((await standard({mint,preparationId})).status==='finalized','Finalized retained Standard wallet original required.');
   const {row,partial}=await read(preparationId),registration=structuredClone(row.request.registration);
-  if(promotion){const saved=await retainedPromotionConsent(store,row,partial);consentBeforeSend(saved);assert(saved.consent.policySignature===policySignature,'Setup cannot replace retained promotion policy consent.');}
+  if(promotion){const saved=await retainedPromotionConsent(store,row,partial);consentBeforeSend(saved);policySignature=saved.consent.policySignature;}
   registration.signature=registration.pumpFeeRoute.transaction=partial.creatorSignature;
   registration.policyStatement=launchPolicyStatement(registration);registration.policySignature=policySignature;
   return {mint,preparationId:row.request.preparationId,signature:partial.creatorSignature,registration};

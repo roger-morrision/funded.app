@@ -42,7 +42,7 @@ test('actual private paid promotion lifecycle preserves creator and vault origin
  const markers=Object.values((await f.store.read()).custodyPreparations).filter(row=>row.kind==='promotion-v3-launch-send');assert.equal(markers.length,1);assert.equal(markers[0].signature,signature);
  await assert.rejects(intake.request('setup',{mint,preparationId:built.preparationId,policySignature:invalidPolicySignature}));
  assert.deepEqual(f.counts,{creatorSend:1,vaultSend:0,keyOpen:0});
- const setup=await intake.request('setup',{mint,preparationId:built.preparationId,policySignature});assert.equal(setup.stage,'native-created-setup-pending');assert.equal(f.counts.keyOpen,0);
+ const setup=await intake.request('setup',{mint,preparationId:built.preparationId});assert.equal(setup.stage,'native-created-setup-pending');assert.equal(f.counts.keyOpen,0);
  const prepared=await f.preparations.prepare({kind:'reward-vault',inputs:{mint}}),resolved=await f.preparations.resolveForReservation({preparationId:prepared.preparationId}),reserved=await f.journal.reserve(resolved),id={schemaVersion:1,reservationId:reserved.row.reservationId};
  assert.equal(reserved.row.quote.nativeSource.setup.promotionAgency,true);assert.equal(reserved.row.quote.nativeSource.setup.standardAgency,undefined);
  let execution=await f.newExecution();await execution.execute(id);assert.deepEqual(f.counts,{creatorSend:1,vaultSend:1,keyOpen:1});

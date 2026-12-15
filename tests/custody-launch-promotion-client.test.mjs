@@ -26,3 +26,9 @@ test('promotion launch consent input requires its original wallet ID and only th
  for(const bad of [{...value,preparationId:'12345678-1234-4123-8123-123456789abc'},{...value,consentId:'d'.repeat(64)},{...value,policySignature:'caller JSON'},
   {mint:value.mint,preparationId:value.preparationId}])assert.throws(()=>api.promotionLaunchInput('consent',bad));
 });
+
+test('paid setup input requires only the original mint and wallet ID and rejects every caller signature',()=>{
+ const input={mint:'So11111111111111111111111111111111111111112',preparationId:'c'.repeat(64)};
+ assert.deepEqual(api.promotionLaunchInput('setup',input),input);
+ assert.throws(()=>api.promotionLaunchInput('setup',{...input,policySignature:'2'.repeat(88)}),/exact|field/i);
+});

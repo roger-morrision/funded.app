@@ -25,7 +25,7 @@ import {trackProcessOperation} from './process-lifecycle.mjs';
 export const promotionLaunchActions=Object.freeze(['config','quote','construct','prepare','archive','consent','submit','recover','inspect','cancel-unprepared','setup']);
 const fields={config:[],quote:['mint','tier'],construct:['mint','serviceQuoteId','promotionQuoteId','input','reviewedCost'],
  prepare:['mint','preparationId','serviceQuoteId','promotionQuoteId','transactionBase64','registration','lastValidBlockHeight'],
- archive:['mint','preparationId','walletTransactionBase64'],consent:['mint','preparationId','policySignature'],submit:['mint','preparationId'],recover:['mint','preparationId'],inspect:['mint'],'cancel-unprepared':['mint'],setup:['mint','preparationId','policySignature']};
+ archive:['mint','preparationId','walletTransactionBase64'],consent:['mint','preparationId','policySignature'],submit:['mint','preparationId'],recover:['mint','preparationId'],inspect:['mint'],'cancel-unprepared':['mint'],setup:['mint','preparationId']};
 const hex=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value),uuid=value=>typeof value==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(value);
 const key=value=>{assert(typeof value==='string'&&String(new PublicKey(value))===value&&value!==String(PublicKey.default),'Canonical promotion public key required.');return value;};
 const units=value=>{assert(typeof value==='string'&&/^[1-9]\d{0,19}$/.test(value)&&BigInt(value)<=0xffffffffffffffffn,'Exact positive promotion units required.');return value;};
@@ -61,7 +61,7 @@ export function promotionLaunchInput(action,value){
  if(action==='quote')assert(['pro','premier'].includes(input.tier),'Explicit paid promotion tier required.');
  if(['submit','recover','archive','consent','setup'].includes(action))assert(hex(input.preparationId),'Exact wallet preparation ID required.');
  if(action==='archive')assert(decodeCustodyWire(input.walletTransactionBase64).signatures.length===2,'Exact two-wallet archival wire required.');
- if(action==='setup'||action==='consent')assert(typeof input.policySignature==='string'&&/^[1-9A-HJ-NP-Za-km-z]{64,88}$/.test(input.policySignature),'Bounded creator policy signature required.');
+ if(action==='consent')assert(typeof input.policySignature==='string'&&/^[1-9A-HJ-NP-Za-km-z]{64,88}$/.test(input.policySignature),'Bounded creator policy signature required.');
  if(action==='construct'||action==='prepare'){
   serviceId(input.serviceQuoteId);promotionId(input.promotionQuoteId);
   if(action==='prepare'){

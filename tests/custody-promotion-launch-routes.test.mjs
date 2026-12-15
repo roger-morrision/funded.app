@@ -172,3 +172,10 @@ test('logical promotion consent dispatch retains the owner handoff and exposes o
   f.response=bad;assert.equal((await f.request('consent',input)).status,503);
  }
 });
+
+test('logical paid setup accepts only original IDs from a new client without a browser policy signature',async t=>{
+ const f=await logicalBridge(t),input={mint:f.mint,preparationId:'c'.repeat(64)};
+ f.response={mint:f.mint,setupId:'e'.repeat(64),stage:'native-created-setup-pending'};
+ assert.equal((await f.request('setup',input)).status,200);assert.equal(f.calls.length,1);assert.deepEqual(JSON.parse(f.calls[0].options.body),input);
+ assert.equal((await f.request('setup',{...input,policySignature:'2'.repeat(88)})).status,503);assert.equal(f.calls.length,1);
+});
