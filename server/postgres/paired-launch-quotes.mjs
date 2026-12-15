@@ -8,7 +8,7 @@ import {custodyHash,decodeCustodyWire} from '../custody-native-costs.mjs';
 import {processLifecycle,trackProcessOperation} from '../process-lifecycle.mjs';
 import {pairedFields,pairedKey,pairedLaunchBinding,pairedDigest,pairedLaunchInput,pairedQuoteDenied} from '../custody-paired-launch-policy.mjs';
 import {verifyRetainedPairedLaunchWire} from '../custody-paired-launch-wire.mjs';
-import {consumePairedLaunchQuoteTransition} from '../custody-paired-launch-quote.mjs';
+import {consumePairedLaunchQuoteTransition,requirePairedLaunchQuoteSelector} from '../custody-paired-launch-quote.mjs';
 
 const receipts=new WeakMap(),clone=value=>structuredClone(value);
 export function requirePairedLaunchQuoteSnapshot(receipt,repository){
@@ -20,8 +20,10 @@ export function pairedLaunchQuoteEntityKey(binding,mint){
  pairedDigest(binding.generationIdentityDigest);pairedKey(mint);
  return binding.generationIdentityDigest+':'+hash({domain:'private-paired-launch-quote-v1',mint});
 }
-function scopeOf(value){
+function scopeOf(value,repository){
+ const guard=requirePairedLaunchQuoteSelector(value,repository);
  const s=pairedFields(value,'binding mint payer quoteMint preparationId quoteId');
+ s.guard=guard;
  s.binding=pairedLaunchBinding(s.binding);
  for(const k of [s.mint,s.payer,s.quoteMint])pairedKey(k);
  assert(typeof s.preparationId==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(s.preparationId));
@@ -32,12 +34,30 @@ function walletAlias(s){
  const {runtimeReleaseDigest,...binding}=s.binding;
  return custodyHash({kind:'protected-v3-launch-wallet',binding,mint:s.mint});
 }
+function requirePinnedCapture(s,row){
+ // The selector owner binds the complete policy + file hash and the complete
+ // deployment, including base-service and agency pins. Cross-bind the SDK
+ // inputs as well: Global membership alone does not select a fee destination.
+ s.guard(row);
+ const {policy:p,capture:c}=row;
+ for(const name of ['quoteMint','tokenProgram','decimals','feeRecipient','buybackFeeRecipient'])
+  assert(c.terms[name]===p[name],'Paired policy pin differs from the captured asset or recipient.');
+ for(const name of ['cluster','metadataOrigin','lookupTable','lookupAuthority','lookupTableHash'])
+  assert(c.deployment[name]===p[name],'Paired policy pin differs from the captured deployment.');
+ // Generation, price mode and spending ceiling are checked below. The actual
+ // insert clock enforces maxObservationAgeMs. At replay the original window
+ // must still have admitted a possible insert, independent of today's clock.
+ const observed=row.blockTime*1000;
+ assert(Number.isSafeInteger(observed)&&Date.parse(row.createdAt)-observed<=p.maxObservationAgeMs
+  &&observed+60000<Date.parse(row.expiresAt),'Paired policy pin excludes this historical observation.');
+}
 function rowFor(value,s){
  if(value===null)return null;
  const row=pairedFields(value,'version kind id binding input policySha256 policy metadataStatementHash blockTime createdAt expiresAt capture wire commitmentHash');
  const {commitmentHash,...content}=row;
  assert(hash(content)===commitmentHash&&row.version===1&&row.kind==='paired-v3-launch-quote'&&same(row.binding,s.binding),
   'Retained paired quote content or release differs.');
+ requirePinnedCapture(s,row);
  const i=pairedLaunchInput(row.input),c=row.capture,w=row.wire,p=row.policy;
  assert(i.mint===s.mint&&i.payer===s.payer&&i.preparationId===s.preparationId&&i.quoteMint===s.quoteMint
   &&(s.quoteId===null||row.id===s.quoteId),'Permanent paired mint quote identity differs.');
@@ -89,7 +109,7 @@ export function createPairedLaunchQuoteRepository(options){
   active.add(op);void op.then(()=>active.delete(op),()=>active.delete(op));return op;
  };
  async function transaction(s,transition=null){
-  const check=()=>{assert(!stopped&&!poisoned,'Private paired quote repository unavailable.');assertOwned();transition?.check();};
+  const check=()=>{assert(!stopped&&!poisoned,'Private paired quote repository unavailable.');assertOwned();s.guard();};
   check();
   if(transition){
    const {capture,wire}=rowFor(transition.row,s);
@@ -165,8 +185,11 @@ export function createPairedLaunchQuoteRepository(options){
   }finally{client.release();}
  }
  repository=Object.freeze({
-  read:value=>run(()=>transaction(scopeOf(value))),
-  issue:(value,ticket)=>run(()=>transaction(scopeOf(value),consumePairedLaunchQuoteTransition(ticket,repository))),
+  read:value=>run(()=>transaction(scopeOf(value,repository))),
+  issue:(value,ticket)=>run(()=>{
+   const transition=consumePairedLaunchQuoteTransition(ticket,repository);
+   return transaction(scopeOf(value,repository),transition);
+  }),
   stop(){stopped=true;},async drain(){while(active.size)await Promise.allSettled([...active]);}
  });
  return repository;

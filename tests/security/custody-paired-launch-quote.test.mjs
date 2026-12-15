@@ -3,6 +3,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {registerHooks} from 'node:module';
 import {PublicKey} from '@solana/web3.js';
+import {getAssociatedTokenAddressSync} from '@solana/spl-token';
+import {PUMP_SDK} from '@pump-fun/pump-sdk';
+import {canonicalGenerationJSON} from '../../server/devnet-generation-policy.mjs';
 import {pairedLaunchFixture,sha,point,setTable} from '../helpers/paired-launch-wire-fixture.mjs';
 import {metadataStatementHash} from '../../atomic-launch-authorization.js';
 import {custodyHash} from '../../server/custody-native-costs.mjs';
@@ -35,9 +38,21 @@ async function simulatedModules(){
  }});
  try{return {...await import(issuerUrl),...await import(sqlUrl)};}finally{hooks.deregister();}
 }
-async function fixture(t,{smallTable=false}={}){
+async function fixture(t,{smallTable=false,alternateKeys=false}={}){
  const api=await simulatedModules(),wire=await pairedLaunchFixture(),{capture}=wire;
  if(smallTable)setTable(capture,wire.staticAddresses);
+ if(alternateKeys){
+  // Both alternate destinations are genuinely in the synthetic Pump Global.
+  // Prewarm their ATAs so either can form a valid packet independently.
+  const {global,quoteMint,quoteTokenProgram}=wire.args;
+  global.feeRecipients[0]=point('alternate fee');
+  const g=Buffer.from(capture.native.global.dataBase64,'base64');
+  PUMP_SDK.offlinePumpProgram.coder.accounts.accountLayouts.get('global').layout.encode(global,g,8);
+  capture.native.global.dataBase64=g.toString('base64');
+  const extras=[global.feeRecipients[0],global.buybackFeeRecipients[1]].flatMap(key=>
+   [key,getAssociatedTokenAddressSync(quoteMint,key,true,quoteTokenProgram)]);
+  setTable(capture,[...wire.addresses,...extras,point('alternate treasury')]);
+ }
  const {deployment:d,native:n,terms}=capture;
  const {mint,payer,quoteMint,communityAllocation,creatorWalletPercent,holderAirdropPercent}=terms;
  const input={mint,payer,quoteMint,communityAllocation,creatorWalletPercent,holderAirdropPercent,preparationId:'5ab47b27-7e8a-4805-a828-1b6e230e8040'};
@@ -88,6 +103,7 @@ async function fixture(t,{smallTable=false}={}){
   if(text.includes('custodyPreparationAliases'))return f.busy?rows({payload:{}}):rows();
   if(text.includes('8249814351'))f.onLock?.(f);
   if(text==='COMMIT'&&f.inserted&&f.lostCommit)throw Error('uncertain SQL ACK');
+  if(text==='COMMIT')f.onCommit?.();
   return {command:text,rows:[]};
  }};
  f.repository=api.createPairedLaunchQuoteRepository({pool:{async connect(){return client;}},ensureReady:async()=>{},
@@ -250,4 +266,63 @@ test('paired historical verification snapshots both inputs, requires the origina
   const changed=structuredClone(capture);mutate(changed);
   await assert.rejects(verifyRetainedPairedLaunchWire({capture:changed,wire:{...wire,captureHash:custodyHash(changed)}}));
  }
+});
+
+async function policyConflict(t,change){
+ const f=await fixture(t,{alternateKeys:true}),issuer=f.open(),result=await issuer.issue(f.input);
+ const {mint,payer,quoteMint,preparationId}=f.input,identity={mint,payer,quoteMint,preparationId,quoteId:result.quoteId};
+ const {commitmentHash,...alternate}=structuredClone(f.row);
+ change(alternate.capture,f);
+ alternate.capture=JSON.parse(canonicalGenerationJSON(alternate.capture));
+ alternate.wire=await buildUnsignedPairedLaunch(alternate.capture);
+ assert.notEqual(alternate.wire.captureHash,f.row.wire.captureHash);
+ await verifyRetainedPairedLaunchWire({capture:alternate.capture,wire:alternate.wire});
+ f.row={...alternate,commitmentHash:custodyHash(alternate)};
+ const before=f.reads,sqlBefore=f.sql.length;
+ await assert.rejects(issuer.inspect(identity),/paired policy pin|paired operator policy/i);
+ assert(!f.sql.slice(sqlBefore).includes('COMMIT'),'A conflicting capture must fail inside the read, before COMMIT.');
+ assert.equal(f.reads,before);assert.equal(f.inserted,1);
+}
+test('paired quote rejects a coherent seven-decimal capture and wire under a six-decimal operator pin',async t=>{
+ await policyConflict(t,c=>{
+  const data=Buffer.from(c.native.mint.dataBase64,'base64');
+  data[44]=7;c.native.mint.dataBase64=data.toString('base64');c.terms.decimals=7;
+ });
+});
+test('paired quote rejects a coherent alternate Global-listed fee recipient and its canonical ATA',async t=>{
+ await policyConflict(t,(c,f)=>{c.terms.feeRecipient=String(f.wire.args.global.feeRecipients[0]);});
+});
+test('paired quote rejects a coherent alternate Global-listed buyback recipient and its canonical ATA',async t=>{
+ await policyConflict(t,(c,f)=>{c.terms.buybackFeeRecipient=String(f.wire.args.global.buybackFeeRecipients[1]);});
+});
+test('paired quote enforces the pinned metadata origin, table identity, bytes and authority before a repository receipt',async t=>{
+ for(const change of [
+  c=>{c.deployment.metadataOrigin='https://other.dev';},
+  c=>{c.deployment.lookupTable=c.native.lookupTable.address=String(point('alternate table'));},
+  c=>{const data=Buffer.from(c.native.lookupTable.dataBase64,'base64');
+   data.writeBigUInt64LE(99n,12);c.native.lookupTable.dataBase64=data.toString('base64');c.deployment.lookupTableHash=sha(data);},
+  c=>{const data=Buffer.from(c.native.lookupTable.dataBase64,'base64'),other=point('alternate table authority');
+   other.toBuffer().copy(data,22);c.native.lookupTable.dataBase64=data.toString('base64');c.deployment.lookupTableHash=sha(data);
+   c.deployment.lookupAuthority=String(other);}
+ ])await policyConflict(t,change);
+});
+test('paired quote rejects coherent fee amount, treasury or service hash changes before issuing a repository receipt',async t=>{
+ for(const change of [
+  c=>{c.deployment.serviceAmountLamports=c.service.amountLamports='0';},
+  c=>{c.deployment.serviceRecipient=c.service.recipient=String(point('alternate treasury'));},
+  c=>{c.deployment.servicePolicyHash=c.service.policyHash=sha('changed service');}
+ ])await policyConflict(t,change);
+});
+
+test('paired quote repository refuses a copied plain selector before SQL and checks the current pinned service before receipt',async t=>{
+ const f=await fixture(t),issuer=f.open();
+ const {mint,payer,quoteMint,preparationId}=f.input;
+ const fake={mint,payer,quoteMint,preparationId,binding:structuredClone(f.binding),quoteId:null};
+ await assert.rejects(f.repository.read(Object.freeze(fake)),/scope|selector/);assert.equal(f.sql.length,0);
+ const issued=await issuer.issue(f.input);
+ const count=f.sql.length;
+ await assert.rejects(f.repository.read({...fake,quoteId:issued.quoteId}),/scope|selector/);assert.equal(f.sql.length,count);
+ f.onCommit=()=>{f.base.serviceFees.policy.launchLamports='0';};
+ await assert.rejects(issuer.inspect({mint,payer,quoteMint,preparationId,quoteId:issued.quoteId}),/policy changed/);
+ assert.equal(f.poisoned,true);assert.equal(f.inserted,1);
 });

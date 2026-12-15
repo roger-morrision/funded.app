@@ -21,7 +21,14 @@ import {requirePairedLaunchQuoteSnapshot} from './postgres/paired-launch-quotes.
 import * as factory from './postgres-store.mjs';
 import {trackProcessOperation} from './process-lifecycle.mjs';
 
-const transitions=new WeakMap();
+const transitions=new WeakMap(),selectors=new WeakMap();
+// A repository read also needs the private policy owner. Plain selector JSON
+// cannot supply the service policy, its byte pin or an alternate validator.
+export function requirePairedLaunchQuoteSelector(value,repository){
+ const owned=selectors.get(value);
+ assert(owned&&owned.repository===repository,'Actual primary paired launch quote selector required.');
+ return owned.guard;
+}
 export function consumePairedLaunchQuoteTransition(ticket,repository){
  const saved=transitions.get(ticket);
  assert(saved&&saved.repository===repository,'Actual private paired quote producer transition required.');
@@ -114,7 +121,15 @@ export function createCustodyPairedLaunchQuoteProducer(options){
  }
  function scope({mint,payer,preparationId,quoteMint},quoteId=null){
   assert(quoteMint===p.quoteMint,'Quote asset outside paired launch policy.');
-  return {binding,mint,payer,preparationId,quoteMint,quoteId};
+  const selector=Object.freeze({binding,mint,payer,preparationId,quoteMint,quoteId});
+  selectors.set(selector,{repository,guard(row){
+   check();
+   // The complete deployment includes the real base-policy SOL fee, treasury,
+   // policy hash and agency snapshot, not just the internally consistent memo.
+   if(row)assert(row.policySha256===selected.policySha256&&same(row.policy,p)&&same(row.capture.deployment,deployment),
+    'Stored paired operator policy or captured deployment differs.');
+  }});
+  return selector;
  }
  async function read(identity){
   await current();
@@ -190,7 +205,7 @@ export function createCustodyPairedLaunchQuoteProducer(options){
     const first=await read(identity);
     if(first.row)return retained(first,input);
     const row=await observe(input,first),ticket=Object.freeze({});
-    transitions.set(ticket,{repository,receipt:first.receipt,row,check});
+    transitions.set(ticket,{repository,receipt:first.receipt,row});
     try{
      const {receipt}=await after(repository.issue(identity,ticket));
      const committed=requirePairedLaunchQuoteSnapshot(receipt,repository);
