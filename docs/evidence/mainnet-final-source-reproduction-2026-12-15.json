@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-12-15T04:46:09.078Z",
+  "scope": "Clean checkpoint-B selected production reproduction and strict verifiers. No release approval or live financial acceptance.",
+  "deployEligible": false,
+  "activationAuthorized": false,
+  "sourceRevision": "b6bf33fb49e29e49180c84a8f454710308537586",
+  "sourceTree": "50d8e7fff87c87f7e662b3005d6bfc98869adc0c",
+  "contractTree": "ea60b22409622da8d1eca5bfb7a2594890960ed1",
+  "sourceStatus": "",
+  "binary": {
+    "bytes": 1146720,
+    "sha256": "148a139948174fc05f9278d6432308502448423073f2859e8ddb4c12dccbde78"
+  },
+  "programId": "ExUNAWehW776wp6Aw8noYkuGDMvgdHYKdk7jGm6PXghZ",
+  "conversionPools": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v:Gf7sXMoP8iRw4iiXmJ1nq4vxcRycbGXy5RL8a8LnTd3v",
+  "compilerSha256": "e74835c5f7b9147151f8d1970e4433a3e5c6f95fc9b1c1bcaffdb423b54678bd",
+  "lockfileSha256": "388cc9337ee662c95c3cec9c4744edd3a74b4f00a33eaf1d471e6c1b160a0c24",
+  "buildSettings": [
+    "features=mainnet-v3-program",
+    "arch=v0",
+    "platform-tools=v1.54",
+    "opt-level=z",
+    "strip=true",
+    "locked=true"
+  ],
+  "toolchain": [
+    "cargo-build-sbf 4.1.0",
+    "platform-tools v1.54",
+    "rustc 1.89.0"
+  ],
+  "network": "none",
+  "commandExitCode": 0,
+  "selectedVerifier": "passed",
+  "variantVerifiers": {
+    "devnet": "passed against independently built checkpoint-A ELF",
+    "devnetConfigurable": "passed against independently built checkpoint-A ELF",
+    "productionBuildCheck": "passed against independently built checkpoint-A ELF"
+  },
+  "checkpointAByteIdentical": true,
+  "coreAndFinancialVmEvidence": "docs/evidence/mainnet-candidate-refresh-2026-12-15.json",
+  "releaseIndependentReview": null,
+  "programDataSha256": null,
+  "logSha256": {
+    "build": "a4bcbb9d905c77c4d2cd9fc41cb38079ea72fde3b86601b8dae0f8a4f69c5cd6",
+    "selectedVerifier": "c657aec3fd06bb11ea241a4961af26177a84777b87a16586d1f7b137f3df44e9",
+    "variantVerifiers": "c7c8209aaa5f3f3c7a6e7da0060b522cb66d4dfd038f7c5cd8dcd3daaa5db09d"
+  }
+}

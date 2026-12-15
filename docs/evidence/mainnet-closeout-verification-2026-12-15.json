@@ -145,5 +145,24 @@
       }
     ],
     "scope": "Local production conversion HTTP, exact message/signature, durable journal and recovery acceptance with actual candidate ELF and mocked chain; not live Mainnet acceptance"
+  },
+  "finalCommittedSourceBuild": "mainnet-final-source-reproduction-2026-12-15.json",
+  "finalSourceRevision": "b6bf33fb49e29e49180c84a8f454710308537586",
+  "hostedCi": {
+    "sourceRevision": "b6bf33fb49e29e49180c84a8f454710308537586",
+    "applicationRun": 49465688369,
+    "applicationConclusion": "success",
+    "contractRun": 49465688311,
+    "contractOutcomeSource": "https://github.com/roger-morrision/funded.app/actions/runs/49465688311",
+    "status": "Read the linked workflow for its final outcome; this static evidence does not infer approval from a pending workflow.",
+    "acceptanceGranted": false
+  },
+  "exactUnsignedCostProposal": "mainnet-exact-loader-setup-cost-2026-12-15.json",
+  "costReview": {
+    "evidenceSha256": "e2f6670c1828d857beeebd7fd162f6209e3fe609f9e9382593c59b898beb8dc8",
+    "humanDocSha256": "6a8a2c89596f0c3221ea850fde02126468ef5297d1236a24a4baf8c55c4b1f54",
+    "independentReview": "passed; all1277unsignedLoader messages and4setupmessages decoded and hashed; no duplicate RPC or financial action",
+    "loaderRefundPrimarySource": "https://github.com/anza-xyz/agave/blob/v4.1.2/programs/bpf_loader/src/lib.rs#L259-L280",
+    "completeFundingApproved": false
   }
 }
