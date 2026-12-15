@@ -30,7 +30,7 @@ async function finalized(connection,signature,minimum){
  const [tx,statuses]=await Promise.all([connection.getTransaction(signature,{commitment:'finalized',maxSupportedTransactionVersion:1}),connection.getSignatureStatuses([signature],{searchTransactionHistory:true})]);
  const status=statuses?.value?.[0];assert(statuses?.value?.length===1&&tx?.meta?.err===null&&status?.err===null&&status.confirmationStatus==='finalized'&&goodSlot(tx.slot,minimum)&&status.slot===tx.slot&&goodSlot(statuses.context?.slot,tx.slot),'Exact finalized paired original unavailable.');return tx;
 }
-function tokenMovements(tx,i,amount){
+function tokenMovements(tx,i,amount,version){
  const keys=tx.transaction.message.accountKeys||tx.transaction.message.staticAccountKeys;
  assert(!(tx.meta.loadedAddresses?.writable?.length||tx.meta.loadedAddresses?.readonly?.length),'Unexpected paired loaded keys.');
  const index=a=>{const n=keys.findIndex(k=>String(k)===a);assert(n>=0);return n;},source=index(i.addresses.sourceToken),dest=index(i.addresses.recipientToken);
@@ -38,7 +38,10 @@ function tokenMovements(tx,i,amount){
  const pre=map(tx.meta.preTokenBalances),post=map(tx.meta.postTokenBalances);
  const requireRow=(r,owner)=>assert(r&&r.mint===i.quoteMint&&r.owner===owner&&r.programId===i.tokenProgram&&r.uiTokenAmount.decimals===i.decimals,'Paired transaction-local token identity differs.');
  requireRow(pre.get(source),i.addresses.sourceOwner);requireRow(post.get(source),i.addresses.sourceOwner);requireRow(post.get(dest),i.addresses.recipientOwner);
- if(pre.has(dest))requireRow(pre.get(dest),i.addresses.recipientOwner);else assert(tx.meta.preBalances[dest]===0,'Missing existing destination token metadata.');
+ // V2 checks positive System prefunds against the exact creation CPIs in
+ // verifyPairedClaimNativeCosts before it can publish any proof.
+ if(pre.has(dest))requireRow(pre.get(dest),i.addresses.recipientOwner);
+ else assert(version===2||tx.meta.preBalances[dest]===0,'Missing existing destination token metadata.');
  assert(BigInt(pre.get(source).uiTokenAmount.amount)-BigInt(post.get(source).uiTokenAmount.amount)===amount&&BigInt(post.get(dest).uiTokenAmount.amount)-BigInt(pre.get(dest)?.uiTokenAmount.amount||'0')===amount,'Exact paired token spendable delivery differs.');
  for(const n of new Set([...pre.keys(),...post.keys()]))if(n!==source&&n!==dest)assert(pairedClaimDigest(pre.get(n)??null)===pairedClaimDigest(post.get(n)??null),'Unrelated token movement.');
 }
@@ -107,7 +110,7 @@ async function verify(options){
  if(pairedXPhase(phase)){
   downstream=await verifyPairedXNativeState({connection,intent,phase,before,original,expectedContext,tx,get});
   const c=before.pairedX.context;
-  if(phase==='payout')tokenMovements(tx,{...intent,addresses:{sourceToken:c.addresses.vaultToken,sourceOwner:c.addresses.vault,recipientToken:c.addresses.destination,recipientOwner:intent.wallet}},BigInt(intent.amountUnits));
+  if(phase==='payout')tokenMovements(tx,{...intent,addresses:{sourceToken:c.addresses.vaultToken,sourceOwner:c.addresses.vault,recipientToken:c.addresses.destination,recipientOwner:intent.wallet}},BigInt(intent.amountUnits),before.version);
   else{
    assert.deepEqual(tx.meta.preTokenBalances,tx.meta.postTokenBalances,'Paired X setup unexpectedly moved tokens.');
    const keys=saved.transaction.compileMessage().accountKeys.map(String);
@@ -121,7 +124,7 @@ async function verify(options){
   const {ledger:l}=requirePairedLedgerAccount(get(intent.addresses.ledger),intent,get(intent.policyAddress));
   assert(l.mint===intent.mint&&l.quoteMint===intent.quoteMint&&l.withdrawn[intent.category]>=BigInt(intent.withdrawnAnchorUnits)+BigInt(intent.amountUnits));
   if(intent.kind!=='referral')assert(l.released[intent.kind==='x'?2:0]>=BigInt(intent.releasedAnchorUnits)+BigInt(intent.amountUnits));
-  tokenMovements(tx,intent,BigInt(intent.amountUnits));await sources(connection,intent,tx.slot,get);
+  tokenMovements(tx,intent,BigInt(intent.amountUnits),before.version);await sources(connection,intent,tx.slot,get);
  }else assert(!(tx.meta.preTokenBalances?.length||tx.meta.postTokenBalances?.length),'Setup unexpectedly moved tokens.');
  const costs=verifyPairedClaimNativeCosts({intent,phase,before,transaction:saved.transaction,meta:tx.meta});
  const value={version:1,generationId:intent.generationId,intentHash,phase,messageHash:saved.messageHash,wireHash:saved.wireHash,signature:saved.signature,

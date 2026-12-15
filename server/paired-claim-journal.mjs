@@ -5,7 +5,7 @@ import {isDeepStrictEqual} from 'node:util';
 import {PublicKey} from '@solana/web3.js';
 import * as postgresFactory from './postgres-store.mjs';
 import {processLifecycle} from './process-lifecycle.mjs';
-import {pairedClaimDigest,pairedClaimExact,requirePairedClaimIntent,buildPairedClaimTransaction,requirePairedClaimOriginal} from './paired-claim-intent.mjs';
+import {pairedClaimDigest,pairedClaimExact,pairedClaimUnits,requirePairedClaimIntent,buildPairedClaimTransaction,requirePairedClaimOriginal} from './paired-claim-intent.mjs';
 import {requirePairedLiveCosts} from './paired-claim-costs.mjs';
 import {requireVerifiedPairedPhase} from './paired-claim-native-proof.mjs';
 import {requireDevnetGenerationAdmission} from './devnet-generation-admission.mjs';
@@ -56,8 +56,13 @@ function requireProofCosts(phase,proof,intent){
  const fixed=value=>Object.fromEntries(Object.entries(value).filter(([key])=>!['rentItems','walletRentLamports','authorityRentLamports'].includes(key)));
  assert.deepEqual(fixed(costs),fixed(quote),'Native proof cost reservation differs.');assert.equal(costs.rentItems.length,quote.rentItems.length);
  for(let n=0;n<quote.rentItems.length;n++){
-  const {lamports,...actual}=costs.rentItems[n],{lamports:maximum,...expected}=quote.rentItems[n];assert.deepEqual(actual,expected,'Native proof rent identity differs.');
-  assert(lamports===maximum||expected.kind==='destination-ata'&&lamports==='0','Native proof rent reservation differs.');
+  const {lamports,...actual}=costs.rentItems[n],{lamports:maximum,...expected}=quote.rentItems[n];
+  if(quote.version===2&&expected.kind==='destination-ata'&&Object.hasOwn(actual,'prefundedLamports')){
+   const old=pairedClaimUnits(actual.prefundedLamports,true),limit=pairedClaimUnits(maximum,true);
+   assert.equal(lamports,String(limit>old?limit-old:0n),'Native paired ATA top-up differs.');
+   delete actual.prefundedLamports;
+  }else assert(lamports===maximum||expected.kind==='destination-ata'&&lamports==='0','Native proof rent reservation differs.');
+  assert.deepEqual(actual,expected,'Native proof rent identity differs.');
  }
  const sum=payer=>String(costs.rentItems.filter(item=>item.payer===payer).reduce((n,item)=>n+BigInt(item.lamports),0n));
  assert.equal(costs.walletRentLamports,sum(intent.wallet));assert.equal(costs.authorityRentLamports,sum(intent.authority));

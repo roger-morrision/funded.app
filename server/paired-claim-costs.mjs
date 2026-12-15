@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {TOKEN_2022_PROGRAM_ID,ExtensionType,getAccountLen} from '@solana/spl-token';
 import {pairedClaimDigest,pairedClaimUnits,requirePairedClaimIntent,requirePairedClaimBefore} from './paired-claim-intent.mjs';
 import {pairedXPhase} from './paired-x-phases.mjs';
+import {requirePairedAtaPrefund} from './paired-claim-ata-prefund.mjs';
 
 const destinationSpace=intent=>intent.tokenProgram===String(TOKEN_2022_PROGRAM_ID)?getAccountLen([ExtensionType.ImmutableOwner]):165;
 const includesDestinationRent=(before,get,address)=>before.version===2||!get(address);
@@ -70,10 +71,17 @@ export function verifyPairedClaimNativeCosts({intent,phase,before,transaction,me
  const expected=new Map(),add=(address,delta)=>expected.set(address,(expected.get(address)||0n)+delta);
  add(quote.feePayer,-BigInt(quote.networkFeeLamports));const actualItems=[];
  for(const item of quote.rentItems){const n=keys.indexOf(item.address);assert(n>=0);const pre=safe(meta.preBalances[n]),post=safe(meta.postBalances[n]);
-  const amount=pre===0n?BigInt(item.lamports):0n;
-  assert(item.kind==='destination-ata'||pre===0n,'A pre-existing setup cannot be attributed as newly created.');
-  assert(amount===0n?post===pre:post===amount,'Paired created-account rent differs.');
-  add(item.address,amount);add(item.payer,-amount);actualItems.push({...item,lamports:String(amount)});
+  const destination=item.kind==='destination-ata';
+  assert(destination||pre===0n,'A pre-existing setup cannot be attributed as newly created.');
+  const current=destination&&quote.version===2;
+  const existed=current&&meta.preTokenBalances.some(row=>row.accountIndex===n);
+  assert(!existed||pre>0n,'Existing paired destination has no balance.');
+  const prefunded=current&&!existed&&pre>0n;
+  const amount=prefunded?requirePairedAtaPrefund({transaction,meta,intent,phase,item,pre,post})
+   :pre===0n?BigInt(item.lamports):0n;
+  assert(post===pre+amount,'Paired created-account rent differs.');
+  add(item.address,amount);add(item.payer,-amount);
+  actualItems.push({...item,lamports:String(amount),...(prefunded?{prefundedLamports:String(pre)}:{})});
  }
  for(let n=0;n<keys.length;n++)assert(safe(meta.postBalances[n])-safe(meta.preBalances[n])===(expected.get(keys[n])||0n),'Unrelated native movement or wrong paired rent payer.');
  assert(safe(meta.postBalances[keys.indexOf(intent.authority)])>=3000000000n,'Paired authority floor was consumed.');
