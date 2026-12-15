@@ -20,6 +20,19 @@ export function parseBackupReceipt(text){
  assert(typeof text==='string'&&text.length===77&&/^verified-v1 [a-f0-9]{64}\n$/.test(text),'Missing exact PG verification receipt.');
  return text.slice(12,76);
 }
+export function refuseBackupFailure(text){
+ const match=typeof text==='string'&&text.length<=32&&/^failed-v1 (PREPARE|WAITING|COPYING|VERIFYING|STARTING) ([1-9][0-9]{0,2})\n$/.exec(text);
+ if(!match||Number(match[2])>255)throw Object.assign(Error('Invalid backup failure signal.'),{code:'W8_INVALID_FAILURE'});
+ throw Object.assign(Error('Physical backup sidecar failed.'),{code:'W8_'+match[1]+'_'+match[2]});
+}
+async function checkSidecar(){
+ const path=socket+'/w8-failed';
+ try{
+  const stat=await lstat(path);
+  assert(stat.isFile()&&stat.size<=32&&stat.nlink===1&&stat.uid===70);
+  refuseBackupFailure(await readFile(path,'utf8'));
+ }catch(error){if(error.code!=='ENOENT')throw error;}
+}
 export function checkCatalogParity(before,after){
  const groups=['database','roles','memberships','schemas','relations','columns','constraints','triggers','routines','defaults','sequences'];
  assert.deepEqual(Object.keys(before).sort(),groups.sort());
@@ -72,6 +85,7 @@ async function captureCatalog(db){
 async function waitForBackup(){
  const receipt=socket+'/w8-verified';
  for(let attempt=0;attempt<1200;attempt++){
+  await checkSidecar();
   try{
    const stat=await lstat(receipt);
    assert(stat.isFile()&&stat.size===77&&stat.nlink===1&&stat.uid===70);
@@ -88,6 +102,7 @@ async function connectTarget(){
  try{
   let ready=false;
   for(let n=0;n<150;n++){
+   await checkSidecar();
    try{
     const facts=(await target.query(`SELECT current_setting('data_directory') AS directory,
      current_setting('unix_socket_directories') AS sockets,current_setting('listen_addresses') AS listen,

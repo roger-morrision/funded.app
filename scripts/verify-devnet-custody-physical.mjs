@@ -42,19 +42,25 @@ const restoreScript=[
  'root=/var/lib/postgresql/data; dest=/var/lib/postgresql/data/w8-restored',
  'group=/tmp/pgsocket; request=$group/w8-request; target=$group/w8-restored',
  'test "$(realpath "$root")" = "$root"; test "$(realpath "$group")" = "$group"',
+ 'phase=PREPARE',
+ 'finish() { rc=$?; trap - EXIT; if test "$rc" -ne 0; then',
+ ' (set -C; printf "failed-v1 %s %s\\n" "$phase" "$rc" > "$group/w8-failing") && mv "$group/w8-failing" "$group/w8-failed" || :',
+ ' fi; exit "$rc"; }',
+ 'trap finish EXIT',
  'grep -q " /var/lib/postgresql/data tmpfs " /proc/mounts; test -z "$(ls -A "$root")"',
  'mkdir -m 700 "$dest"; mkdir -m 700 "$target"; test "$(realpath "$dest")" = "$dest"',
- 'echo W8_WAITING',
+ 'phase=WAITING; echo W8_WAITING',
  'n=0; while ! test -f "$request"; do n=$((n+1)); test "$n" -lt 300; sleep 1; done',
  'test ! -L "$request"; test ! -s "$request"; test "$(stat -c %u "$request")" = 0',
  'test -z "$(ls -A "$dest")"; test ! -L "$dest"; test "$(realpath "$dest")" = "$dest"',
- 'echo W8_COPYING; pg_basebackup -w -h "$group" -U postgres -D "$dest" -Fp -X stream -c fast --manifest-checksums=SHA256',
+ 'phase=COPYING; echo W8_COPYING; pg_basebackup -w -h "$group" -U postgres -D "$dest" -Fp -X stream -c fast --manifest-checksums=SHA256',
  'test -s "$dest/backup_manifest"; test -s "$dest/backup_label"; test "$(cat "$dest/PG_VERSION")" = 17',
  'test ! -e "$dest/recovery.signal"; test ! -e "$dest/standby.signal"',
- 'echo W8_VERIFYING; pg_verifybackup --exit-on-error "$dest"',
+ 'phase=VERIFYING; echo W8_VERIFYING; pg_verifybackup --exit-on-error "$dest"',
  'hash=$(sha256sum "$dest/backup_manifest"); hash=${hash%% *}; test "${#hash}" = 64',
  'printf "verified-v1 %s\\n" "$hash" > "$group/w8-verifying"; mv "$group/w8-verifying" "$group/w8-verified"',
- 'echo W8_STARTING; exec postgres -D "$dest" -c listen_addresses= -c unix_socket_directories="$target"'
+ // Keep the shell to report a failed postmaster startup as well.
+ 'phase=STARTING; echo W8_STARTING; postgres -D "$dest" -c listen_addresses= -c unix_socket_directories="$target"'
 ].join('\n');
 
 const bootstrap=`import assert from 'node:assert/strict';
@@ -119,7 +125,7 @@ async function rehearse(options){
   const sourceId=inspectOwned(sourceName,postgres).Id;
   const tools=lines(docker(['exec','--user','postgres',sourceId,'sh','-ec','postgres --version; pg_basebackup --version; pg_verifybackup --version; pg_waldump --version']));
   checkToolVersions(tools);report.tools=tools;
-  docker(['exec','--user','postgres',sourceId,'sh','-ec','n=0; until pg_isready -q -h /tmp/pgsocket -U postgres; do n=$((n+1)); test "$n" -lt 25; sleep 1; done']);
+  docker(['exec','--user','postgres',sourceId,'sh','-ec','n=0; until test "$(cat /proc/1/comm)" = postgres && pg_isready -q -h /tmp/pgsocket -U postgres; do n=$((n+1)); test "$n" -lt 25; sleep 1; done']);
   phase='fresh restore container';
   launch(target,postgres,['-d','--read-only','--user','postgres','--tmpfs','/var/lib/postgresql/data:rw,uid=70,gid=70,mode=0700,size=512m',...socketMount,
    '--entrypoint','sh',postgres,'-ec',restoreScript]);
