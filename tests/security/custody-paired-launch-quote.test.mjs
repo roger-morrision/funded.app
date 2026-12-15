@@ -6,6 +6,7 @@ import {PublicKey} from '@solana/web3.js';
 import {pairedLaunchFixture,sha,point,setTable} from '../helpers/paired-launch-wire-fixture.mjs';
 import {metadataStatementHash} from '../../atomic-launch-authorization.js';
 import {custodyHash} from '../../server/custody-native-costs.mjs';
+import {buildUnsignedPairedLaunch,verifyRetainedPairedLaunchWire} from '../../server/custody-paired-launch-wire.mjs';
 const issuerUrl=new URL('../../server/custody-paired-launch-quote.mjs?fixture',import.meta.url).href;
 const sqlUrl=new URL('../../server/postgres/paired-launch-quotes.mjs?fixture',import.meta.url).href;
 const mock=Symbol.for('paired.quote.portable.fixture');
@@ -185,4 +186,68 @@ test('paired SQL conflicts are permanent and an uncertain commit poisons subsequ
  assert.equal(f.poisoned,true);assert.equal(f.inserted,1);
  await assert.rejects(issuer.issue(f.input));
  assert.equal(f.inserted,1);
+});
+
+async function conflict(t,alter){
+ const f=await fixture(t),issuer=f.open(),result=await issuer.issue(f.input);
+ const {mint,payer,quoteMint,preparationId}=f.input,identity={mint,payer,quoteMint,preparationId,quoteId:result.quoteId};
+ const {commitmentHash,...content}=structuredClone(f.row);
+ assert.equal(content.wire.serviceFeeLamports,'1000000');
+ assert.equal(content.wire.decimals,6);
+ await alter(content);
+ f.row={...content,commitmentHash:custodyHash(content)};
+ const before=f.reads;
+ await assert.rejects(issuer.inspect(identity),/retained paired wire|paired reconstruction/i);
+ assert.equal(f.poisoned,true);
+ await assert.rejects(issuer.inspect(identity),/unavailable|poisoned/i);
+ assert.equal(f.reads,before);assert.equal(f.inserted,1);
+}
+test('paired historical inspection refuses a coherent SDK memo-only wire substituted for a paid capture',async t=>{
+ await conflict(t,async row=>{
+  const alternate=structuredClone(row.capture);
+  alternate.deployment.serviceAmountLamports=alternate.service.amountLamports='0';
+  const other=await buildUnsignedPairedLaunch(alternate);
+  assert.notEqual(other.messageHash,row.wire.messageHash);
+  assert(other.packetBytes<row.wire.packetBytes);
+  for(const k of ['unsignedTransactionBase64','messageHash','packetBytes'])row.wire[k]=other[k];
+ });
+});
+test('paired historical inspection refuses a rehashed zero service projection for a paid wire',async t=>{
+ await conflict(t,row=>{row.wire.serviceFeeLamports='0';});
+});
+test('paired historical inspection refuses a rehashed decimal change with the original wire intact',async t=>{
+ await conflict(t,row=>{row.wire.decimals=7;});
+});
+test('paired historical replay verifies an expired genuine zero-service capture without reopening live construction',async t=>{
+ const f=await fixture(t);f.base.serviceFees.policy.launchLamports='0';
+ const issuer=f.open(),result=await issuer.issue(f.input);
+ const {mint,payer,quoteMint,preparationId}=f.input,identity={mint,payer,quoteMint,preparationId,quoteId:result.quoteId};
+ assert.equal(result.serviceFeeLamports,'0');
+ const before=f.reads;
+ f.accounts.clear();f.now+=601000;t.mock.method(Date,'now',()=>f.now);
+ await assert.rejects(buildUnsignedPairedLaunch(f.row.capture),/Current service quote/);
+ const retained=await issuer.inspect(identity);
+ assert.deepEqual(retained,{...result,status:'expired'});
+ assert.equal(f.reads,before);assert.equal(f.inserted,1);
+});
+
+test('paired historical verification snapshots both inputs, requires the original window and returns no wire or admission',async t=>{
+ const f=await fixture(t),issuer=f.open();await issuer.issue(f.input);
+ const {capture,wire}=f.row,saved=structuredClone({capture,wire});
+ f.now+=601000;t.mock.method(Date,'now',()=>f.now);
+ const pending=verifyRetainedPairedLaunchWire(saved);
+ saved.capture.service.amountLamports='0';saved.wire.packetBytes=1;
+ assert.deepEqual(await pending,{financialAdmission:false,signingAllowed:false,transportAllowed:false,sourceAdmission:false});
+ await assert.rejects(buildUnsignedPairedLaunch(capture,true),/Current service quote/);
+ await assert.rejects(verifyRetainedPairedLaunchWire({capture,wire,now:Date.parse(capture.service.createdAt)}));
+ let getter=false;
+ await assert.rejects(verifyRetainedPairedLaunchWire({capture,get wire(){getter=true;return wire;}}),/descriptor/);
+ assert.equal(getter,false);
+ for(const mutate of [c=>c.service.createdAt=new Date(Date.parse(c.service.createdAt)+1).toISOString(),
+  c=>c.service.expiresAt=new Date(Date.parse(c.service.expiresAt)+1).toISOString(),
+  c=>c.service.id='launch_service_1_0123456789abcdef',
+  c=>{c.service.recipient=c.deployment.serviceRecipient=c.terms.payer;}]){
+  const changed=structuredClone(capture);mutate(changed);
+  await assert.rejects(verifyRetainedPairedLaunchWire({capture:changed,wire:{...wire,captureHash:custodyHash(changed)}}));
+ }
 });

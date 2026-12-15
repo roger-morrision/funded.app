@@ -2,8 +2,8 @@
 // freshness. No resident handle, admission, registration, signing or transport here.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {types} from 'node:util';
-import {AddressLookupTableAccount,AddressLookupTableProgram,PublicKey,TransactionMessage,VersionedTransaction} from '@solana/web3.js';
+import {isDeepStrictEqual as same,types} from 'node:util';
+import {AddressLookupTableAccount,AddressLookupTableProgram,PublicKey,SystemProgram,TransactionInstruction,TransactionMessage,VersionedTransaction} from '@solana/web3.js';
 import {getAssociatedTokenAddressSync,NATIVE_MINT,NATIVE_MINT_2022,TOKEN_PROGRAM_ID,TOKEN_2022_PROGRAM_ID} from '@solana/spl-token';
 import {GLOBAL_PDA,PUMP_PROGRAM_ID,PUMP_FEE_PROGRAM_ID,PUMP_FEE_CONFIG_PDA,QUOTE_CONTROL_PDA,
  FEE_CONFIG_CURRENT_SIZE,PUMP_SDK,getBuySolAmountFromTokenAmount,initialVirtualQuoteReservesFor} from '@pump-fun/pump-sdk';
@@ -15,7 +15,8 @@ import {validateCommunityAllocation} from '../airdrop-policy.js';
 import {validateFeeDistribution} from '../distribution-policy.js';
 import {buildAgencyMintV3InitializeInstruction,deriveAgencyConfigV3} from '../agency-mint-router-v3.js';
 import {launchBuyCapacity,launchReserveInstructions} from '../launch-community-reserve.js';
-import {launchServiceFeeInstructions} from '../launch-service-fee.js';
+import {launchServiceFeeInstructions,launchServiceMemo} from '../launch-service-fee.js';
+import {canonicalGenerationJSON} from './devnet-generation-policy.mjs';
 import {verifyStandardAgencyConfig} from './custody-launch-agency.mjs';
 import {requirePairedQuoteAccount,requirePairedTokenAccount} from './paired-claim-intent.mjs';
 
@@ -107,15 +108,29 @@ function operatorTable(d,n){
  assert(new Set(state.addresses.map(String)).size===state.addresses.length,'Duplicate table entry.');
  return table;
 }
-function serviceFee(d,t,q){
+function serviceFee(d,t,q,historical){
  exact(q,'cluster genesisHash id payer mint policyHash recipient amountLamports createdAt expiresAt');
  assert(q.cluster===d.cluster&&q.genesisHash===d.genesisHash&&q.mint===t.mint&&q.payer===t.payer&&q.policyHash===d.servicePolicyHash
   &&q.recipient===d.serviceRecipient&&q.amountLamports===d.serviceAmountLamports,'Captured service quote differs.');
  assert(typeof q.id==='string'&&/^launch_service_\d{1,20}_[a-f0-9]{16}$/.test(q.id));
- const now=Date.now(),created=Date.parse(q.createdAt),expires=Date.parse(q.expiresAt);
- assert(new Date(created).toISOString()===q.createdAt&&new Date(expires).toISOString()===q.expiresAt
-  &&created<=now&&expires-created===600000&&expires>now+60000&&q.id.split('_')[2]===String(created),'Current service quote with preparation margin required.');
- return launchServiceFeeInstructions({payer:t.payer,mint:t.mint,quote:q,cluster:d.cluster});
+ const created=Date.parse(q.createdAt),expires=Date.parse(q.expiresAt);
+ assert(created>0&&new Date(created).toISOString()===q.createdAt&&new Date(expires).toISOString()===q.expiresAt
+  &&expires-created===600000&&q.id.split('_')[2]===String(created),'Original service quote window required.');
+ if(!historical){
+  const now=Date.now();
+  assert(created<=now&&expires>now+60000,'Current service quote with preparation margin required.');
+  return launchServiceFeeInstructions({payer:t.payer,mint:t.mint,quote:q,cluster:d.cluster});
+ }
+ // Recreate the original service instructions without manufacturing a new
+ // expiration date or calling the live-only service authorization helper.
+ assert(q.payer!==q.recipient&&typeof q.amountLamports==='string'&&/^(0|[1-9]\d{0,9})$/.test(q.amountLamports)
+  &&BigInt(q.amountLamports)<=5_000_000_000n,'Original service fee differs.');
+ const lamports=BigInt(q.amountLamports);
+ return [
+  ...(lamports?[SystemProgram.transfer({fromPubkey:key(q.payer),toPubkey:key(q.recipient),lamports})]:[]),
+  new TransactionInstruction({programId:new PublicKey('MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr'),
+   keys:[],data:Buffer.from(launchServiceMemo(t.mint,q.id))}),
+ ];
 }
 function pricing(t,n,payer){
  const quoteMint=key(t.quoteMint),quoteTokenProgram=key(t.tokenProgram);
@@ -177,8 +192,7 @@ async function pumpInstructions(d,t,{payer,mint},creator,price){
   &&buy.data.readBigUInt64LE(16)===BigInt(t.maximumQuoteUnits)&&buy.data[24]===0,'Unexpected reserve amount, cost cap or partial fill.');
  return [pump[0],pump[1],buy];
 }
-export async function buildUnsignedPairedLaunch(capture){
- const input=snapshot(capture);
+async function construct(input,historical){
  exact(input,'deployment terms service native');
  const {deployment:d,terms:t,service,native:n}=input;
  const keys=deployment(d,t,n),{payer,mint,programId,authority}=keys;
@@ -187,7 +201,7 @@ export async function buildUnsignedPairedLaunch(capture){
   shares:t,selectedAgents:d.agency.selectedAgents,configRevision:d.agency.revision});
  const reserve=launchReserveInstructions({mint,payer,programId,authority,reserveTokens:price.reserveTokens,decimals:6});
  const pump=await pumpInstructions(d,t,keys,router.router.address,price);
- const serviceInstructions=serviceFee(d,t,service);
+ const serviceInstructions=serviceFee(d,t,service,historical);
  const instructions=[router.instruction,...pump,...reserve.instructions,...serviceInstructions];
  const message=new TransactionMessage({payerKey:payer,recentBlockhash:n.blockhash,instructions}).compileToV0Message([table]);
  assert(message.header.numRequiredSignatures===2&&message.staticAccountKeys[0].equals(payer)&&message.staticAccountKeys[1].equals(mint),
@@ -204,4 +218,19 @@ export async function buildUnsignedPairedLaunch(capture){
   serviceFeeLamports:service.amountLamports,lookupTable:d.lookupTable,blockhash:n.blockhash,lastValidBlockHeight:n.lastValidBlockHeight,
   unsignedTransactionBase64:wire.toString('base64'),messageHash:sha(serialized),packetBytes:wire.length,
   financialAdmission:false,signingAllowed:false,transportAllowed:false,sourceAdmission:false});
+}
+
+export async function buildUnsignedPairedLaunch(capture){
+ return construct(snapshot(capture),false);
+}
+
+// Only the issuer's canonical capture order survives jsonb. Reconstruction
+// checks historical consistency, never the current bank or eligibility to sign.
+export async function verifyRetainedPairedLaunchWire(value){
+ const saved=snapshot(value);
+ exact(saved,'capture wire');
+ const canonical=JSON.parse(canonicalGenerationJSON(saved.capture));
+ const reconstructed=await construct(canonical,true);
+ assert(same(reconstructed,saved.wire),'Retained paired wire differs from the original paired reconstruction.');
+ return Object.freeze({financialAdmission:false,signingAllowed:false,transportAllowed:false,sourceAdmission:false});
 }

@@ -7,6 +7,7 @@ import {allocationAuditHash as hash} from '../allocation-audit-hash.mjs';
 import {custodyHash,decodeCustodyWire} from '../custody-native-costs.mjs';
 import {processLifecycle,trackProcessOperation} from '../process-lifecycle.mjs';
 import {pairedFields,pairedKey,pairedLaunchBinding,pairedDigest,pairedLaunchInput,pairedQuoteDenied} from '../custody-paired-launch-policy.mjs';
+import {verifyRetainedPairedLaunchWire} from '../custody-paired-launch-wire.mjs';
 import {consumePairedLaunchQuoteTransition} from '../custody-paired-launch-quote.mjs';
 
 const receipts=new WeakMap(),clone=value=>structuredClone(value);
@@ -89,7 +90,12 @@ export function createPairedLaunchQuoteRepository(options){
  };
  async function transaction(s,transition=null){
   const check=()=>{assert(!stopped&&!poisoned,'Private paired quote repository unavailable.');assertOwned();transition?.check();};
-  check();await ensureReady();check();
+  check();
+  if(transition){
+   const {capture,wire}=rowFor(transition.row,s);
+   await verifyRetainedPairedLaunchWire({capture,wire});check();
+  }
+  await ensureReady();check();
   const client=await pool.connect();let began=false,committing=false;
   const query=async(...args)=>{try{return await client.query(...args);}catch(error){poison();throw error;}};
   const isolated=async()=>{try{await assertIsolation(client);}catch(error){poison();throw error;}check();};
@@ -103,20 +109,23 @@ export function createPairedLaunchQuoteRepository(options){
   };
   const entityKey=pairedLaunchQuoteEntityKey(s.binding,s.mint),alias=walletAlias(s);
   const read=async()=>rowFor((await query("SELECT payload FROM funded_private.sealed_entities WHERE bucket='launchPairedQuotes' AND entity_key=$1",[entityKey])).rows[0]?.payload??null,s);
-  try{
-   await isolated();await query(transition?'BEGIN':'BEGIN READ ONLY');began=true;await durable();
-   if(transition)await query('SELECT pg_catalog.pg_advisory_xact_lock(8249814351::bigint)');
-   await query('SELECT pg_advisory_xact_lock_shared(81730421)');
+  const currentRegistry=async()=>{
    const registry=(await query("SELECT payload FROM funded_private.generation_registry WHERE entity_key='active'")).rows[0]?.payload,g=registry?.binding?.generation;
    assert(g&&same(s.binding,{generationId:g.generationId,generationIdentityDigest:registry.binding.generationIdentityDigest,genesisHash:g.genesisHash,
     programId:g.deployment.programId,programDataSha256:g.deployment.programDataSha256,authority:g.deployment.authority,
     runtimeReleaseDigest:registry.activeRuntimeReleaseDigest}),'Paired launch generation or release differs.');
+  };
+  try{
+   await isolated();await query(transition?'BEGIN':'BEGIN READ ONLY');began=true;await durable();
+   if(transition)await query('SELECT pg_catalog.pg_advisory_xact_lock(8249814351::bigint)');
+   await query('SELECT pg_advisory_xact_lock_shared(81730421)');
+   await currentRegistry();
    let row=await read();
    if(!row&&s.quoteId===null){
     const conflict=await query("SELECT payload FROM funded_private.sealed_entities WHERE bucket='custodyPreparationAliases' AND entity_key=$1",[alias]);
     assert(!conflict.rows.length,'Existing wallet preparation or retirement blocks a paired quote.');
    }
-   const databaseNow=await clock();check();
+   let databaseNow=await clock();check();
    if(transition&&!row){
     const original=receipts.get(transition.receipt);
     assert(original?.repository===repository&&same(original.scope,s)&&original.snapshot.row===null&&s.quoteId===null,'Original missing-read receipt required.');
@@ -130,7 +139,22 @@ export function createPairedLaunchQuoteRepository(options){
    }
    check();await durable();await isolated();committing=true;
    const ack=await query('COMMIT');assert.equal(ack.command,'COMMIT','Paired quote commit acknowledgement unavailable.');began=false;
-   await isolated();if(transition)assert(same(await read(),row),'Full paired quote committed readback differs.');check();
+   await isolated();
+   if(transition){
+    const committed=await read();
+    assert(same(committed,row),'Full paired quote committed readback differs.');
+    row=committed;
+   }
+   check();
+   if(row){
+    // Replay outside both transaction locks. A mismatch after COMMIT must
+    // poison the owner and fail closed before a receipt can escape.
+    await verifyRetainedPairedLaunchWire({capture:row.capture,wire:row.wire});check();
+    await isolated();await currentRegistry();check();
+    const latest=await clock();check();
+    assert(latest>=databaseNow,'Paired quote SQL clock regressed during replay.');
+    databaseNow=latest;
+   }
    const snapshot={row:clone(row),databaseNow,candidateId:!row&&!transition&&s.quoteId===null?'launch_paired_'+databaseNow+'_'+randomBytes(8).toString('hex'):null};
    const receipt=Object.freeze({});receipts.set(receipt,{repository,scope:s,snapshot});return {receipt};
   }catch(error){
