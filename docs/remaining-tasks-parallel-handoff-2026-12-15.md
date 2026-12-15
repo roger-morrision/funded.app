@@ -9,6 +9,7 @@ Coordinator chat: **Fix Devnet and Mainnet flows**.
 - Project: `C:\Data\funded.app`
 - Baseline commit: `36eecb2d0e5ee009d41b1ace2769325591f0f95d`
 - Coordinator working branch: `codex/devnet-functional-recovery-20261215`
+- Verified code checkpoint: `4569b6ec35e84def967f2b99b4bb55e48c189852`. Later documentation-only updates may follow it; obtain the current checked SHA from C5 before starting.
 - Required order: finish and genuinely verify Devnet first; Mainnet follows.
 
 ## Paste this into each new chat
@@ -28,12 +29,12 @@ Return changed files, exact tests/results, source base/patch or commit, remainin
 
 | ID | Current owner | Remaining closeout |
 | --- | --- | --- |
-| C1 | `devnet_launch` | Native ATA/rent, Token-2022 and metadata retirement rechecks passed. The later expired browser approval/changed-ATA recovery gap is fixed with 58 focused checks passing. Final combined qualification remains. |
-| C2 | `funding_history` | Finish integration verification of expired **unsigned, never-reserved** preparation successors across vault, collection, settlement, automation, funding and direct payouts. Old originals stay retained; signed/reserved/uncertain work cannot be replaced. Core fixes and targeted tests passed; final combined run remains. |
-| C3 | UI agents / Coordinator | Per-collection Standard claims, bounded original recovery, authoritative `claimMode` and typed vault successor handling are implemented. Recovery-only preview successor fix passed 12 checks. Explicit saved-trade resume UI passed unit and browser checks at 320/390/900/1280px. Final combined qualification remains. |
-| C4 | `trade_reconciliation_parallel` | Private receipt backfill, protected scan coverage and GET reconciliation passed 9 native and 30 portable checks. Explicit interrupted-reservation resume passed 2 native checks; GET never sends and Claim All never auto-resumes. Request-body/session-expiry race fix passed its native regression and independent review. Final combined qualification remains. |
-| C5 | Coordinator | Claim-mode marker, remaining integration regressions, test inventories, writer census, final source/image provenance, candidate image, isolated runtime/mount qualification, Devnet release/canary and evidence. |
-| C6 / W9 | External chat `01a278f1-81dc-7e71-a92d-3c79b44c3613` | Delivered and integrated reviewed patch `1dffaca3ed7546e968ed07e4a743b94aadd3827e79c0087030cb92914b16e184`. Ten native, seven browser and one CPU-throttled deadline case passed on W9's pinned source. Coordinator is running the newer combined source. Do not duplicate these test/diagnostic edits. |
+| C1 | `devnet_launch` | ATA/rent, Token-2022, ticker retirement and expired browser approval fixes passed focused and combined native verification. Live acceptance remains separate; do not duplicate these changes. |
+| C2 | `funding_history` | Implemented keeper/settlement/funding/direct withdrawals and expired **unsigned, never-reserved** preview successors passed combined native verification. Old originals remain retained; signed/reserved/uncertain work cannot be replaced. Live acceptance remains separate. |
+| C3 | UI agents / Coordinator | Standard per-collection claims, authoritative `claimMode`, vault successors and explicit saved-trade resume passed focused checks and the full 31-case browser layer. Affected layouts were checked at 320/390/900/1280px. Live wallet journeys remain open. |
+| C4 | `trade_reconciliation_parallel` | Private receipt backfill, protected scan coverage, no-send GET reconciliation, explicit interrupted-reservation resume and pre-dispatch session recheck passed independent review and combined native verification. Live acceptance remains separate. |
+| C5 | Coordinator | Preserve integrated source; build/verify the production image, actual stopped-image bytes and browser provenance; qualify isolated host mounts and actual family policy/roles; finish Devnet release/canary, remaining integration and acceptance evidence. Inventories, writer fingerprints and raw Git source manifest now pass. |
+| C6 / W9 | External chat `01a278f1-81dc-7e71-a92d-3c79b44c3613` | Reviewed five-file recovery/diagnostic patch and subsequent two-file bounded Vite configuration repair are integrated. Final coordinator checks passed 2,530 local security and 143 native cases. W9 also proved the separate CPU-throttled deadline case. Do not duplicate these edits; actual image/live acceptance remains open. |
 
 Frequently edited shared files are reserved to this session: `server/custody-*.mjs`, `server/devnet-generation-*.mjs`, `server/postgres/*.mjs`, `db/devnet-isolation.sql`, `server/app-custody-runtime.mjs`, `server/custody-resident-service.mjs`, selected custody routes, `src/features/shared/wallet-claim.js`, Claim All controllers, launch recovery helpers, and maintained test/census inventories. Propose changes to these as isolated patches after ownership agreement.
 

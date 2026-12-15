@@ -267,5 +267,13 @@
       "path": "scripts/devnet-qualification/host-image-inventory.py",
       "change": "Removed only the extra blank line at EOF flagged by git diff --cached --check."
     }
-  ]
+  ],
+  "sourceProvenance": {
+    "revision": "4569b6ec35e84def967f2b99b4bb55e48c189852",
+    "sourceSha256": "97b2a7fde06507c11c20c7ed681dd59f88924e00846b34c1dd4c399960c994f2",
+    "browserSourceSha256": "ba578f06e37a6ba9bdaf64c967346c1b6317a3a138f611063cb54dfa839fcd1f",
+    "runtimeFiles": 1900,
+    "rawGitManifestVerified": true,
+    "productionImageVerified": false
+  }
 }
