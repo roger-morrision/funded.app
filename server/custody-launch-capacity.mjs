@@ -8,7 +8,9 @@ const launchBudgetWork=new WeakSet(),launchBudgets=new WeakMap();
 export const isStandardLaunchBudgetInspection=work=>launchBudgetWork.has(work);
 // A pre-creation readiness check under the same operator + payer locks as
 // reservation. This read-only observation cannot reserve or sign anything.
-export async function inspectStandardVaultBudget({store,generation,balance,maximumDebitLamports,heldId=null}){
+export function inspectStandardVaultBudget(options){return inspectLaunchVaultBudget(options,'standard-v3-launch-send');}
+export function inspectPromotionVaultBudget(options){return inspectLaunchVaultBudget(options,'promotion-v3-launch-send');}
+async function inspectLaunchVaultBudget({store,generation,balance,maximumDebitLamports,heldId=null},sendKind){
  const {context,policy}=requireDevnetGenerationAdmission(generation),{authority}=policy.generation.deployment;
  assert(context.custodyBootstrap&&context.store===store&&Number.isSafeInteger(maximumDebitLamports)&&maximumDebitLamports>0);
  const bank=requireCustodyNativeBalance(balance,{store,authority}),repo=factory.requireOwnedCustodyReservationRepository(store);
@@ -16,7 +18,7 @@ export async function inspectStandardVaultBudget({store,generation,balance,maxim
   assertDevnetGenerationStateCurrent(context,{devnetGenerations:{active:generationState}});
   if(heldId){
    const own=metadata.find(r=>r.launchHold?.preparationId===heldId);
-   assert(own?.authority===authority&&BigInt(own.maximumAuthorityDebitLamports)>=BigInt(maximumDebitLamports),'Retained Standard vault capacity unavailable.');
+   assert(own?.authority===authority&&own.launchHold.kind===sendKind&&BigInt(own.maximumAuthorityDebitLamports)>=BigInt(maximumDebitLamports),'Retained Standard vault capacity unavailable.');
   }
   requireCustodyPayerBudgets({liabilities:[{payer:authority,maximumDebitLamports:String(maximumDebitLamports),floorLamports:'3000000000',floorComparison:'gte'}],
    balances:[bank],metadata,includeNew:!heldId});
@@ -29,7 +31,7 @@ export async function inspectStandardVaultBudget({store,generation,balance,maxim
  if(!heldId)launchBudgets.set(capacity,({row,metadata,generationState})=>{
   assert.equal(factory.requireOwnedCustodyReservationRepository(store),repo);
   const g=policy.generation;
-  assert(row.kind==='standard-v3-launch-send'&&row.maximumAuthorityDebitLamports===capacity.maximumAuthorityDebitLamports
+  assert(row.kind===sendKind&&row.maximumAuthorityDebitLamports===capacity.maximumAuthorityDebitLamports
    &&row.binding.authority===authority&&row.binding.genesisHash===g.genesisHash&&row.binding.generationId===g.generationId
    &&row.binding.generationIdentityDigest===generation.publicDescriptor().generationIdentityDigest,'Standard launch hold binding differs.');
   inspect({row,metadata,generationState});

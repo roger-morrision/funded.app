@@ -4,6 +4,8 @@ import {createCustodyPairedApp} from './custody-paired-app.mjs';
 import {createCustodyResidentClient} from './custody-resident-client.mjs';
 import {createSelectedTradeReferralRoutes} from './routes/custody-trade-referrals.mjs';
 import {standardLaunchActions} from './custody-launch-client.mjs';
+import {promotionLaunchActions} from './custody-launch-promotion-client.mjs';
+import {createCustodyPromotionLaunchRoutes} from './routes/custody-promotion-launch.mjs';
 import {createCustodyRewardVaultRoutes} from './routes/custody-reward-vault.mjs';
 import {createCustodyStandardClaims,directClaimPath} from './routes/custody-standard-claims.mjs';
 import {createCustodySettlementRoutes} from './routes/custody-v3-settlement.mjs';
@@ -17,14 +19,15 @@ export function createAppCustodyRuntime(options){
  assert(Reflect.ownKeys(descriptors).length===keys.length&&keys.every(name=>descriptors[name]?.enumerable&&Object.hasOwn(descriptors[name],'value')),'Exact app custody data fields required.');
  const {store,generation,walletReferralClient,referralAuth,body,respond}=Object.fromEntries(keys.map(name=>[name,descriptors[name].value])),actual=requireDevnetGenerationAdmission(generation);
  assert(!actual.context.custodyBootstrap&&!actual.context.priceBootstrap&&!actual.context.residentBootstrap&&validateDevnetGenerationCustodyAPISelection(actual.context.env),'Actual selected app custody composition required.');
- const client=createCustodyResidentClient({store,generation});let routes,settlement,trade,claims,pairedApp;
+ const client=createCustodyResidentClient({store,generation});let routes,settlement,trade,claims,pairedApp,promotion;
  try{
   settlement=createCustodySettlementRoutes({store,generation,custodyClient:client,body,respond});
   if(walletReferralClient)pairedApp=createCustodyPairedApp({store,generation,custodyClient:client,walletReferralClient,referralAuth});
   if(walletReferralClient)claims=createCustodyStandardClaims({store,generation,custodyClient:client,walletReferralClient,referralAuth,body,respond});
   if(walletReferralClient)trade=createSelectedTradeReferralRoutes({store,generation,walletReferralClient,referralAuth,body,respond});
   if(walletReferralClient)routes=createCustodyRewardVaultRoutes({store,generation,custodyClient:client,walletReferralClient,referralAuth,body,respond});
- }catch(error){pairedApp?.stop();claims?.stop();trade?.stop();settlement?.stop();client.stop();throw error;}
+  if(walletReferralClient&&actual.context.env.FUNDED_DEVNET_PROMOTION_LAUNCH_ENABLED==='true')promotion=createCustodyPromotionLaunchRoutes({store,generation,custodyClient:client,walletReferralClient,referralAuth,body,respond});
+ }catch(error){pairedApp?.stop();promotion?.stop();claims?.stop();trade?.stop();settlement?.stop();client.stop();throw error;}
  // Without the separately configured identity service there are no public
  // custody routes. Session cache fields cannot select a substitute identity.
  return Object.freeze({
@@ -41,9 +44,9 @@ export function createAppCustodyRuntime(options){
     &&launch.pumpFeeRoute?.scope==='per-mint-v3'&&launch.pumpFeeRoute.programId===g.deployment.programId
     &&launch.pumpFeeRoute.initialAuthority===g.deployment.authority?'standard-v3-claim':null;
   },
-  publicPost:pathname=>Boolean(routes&&(paths.includes(pathname)||directClaimPath(pathname))),
-  handle:async(req,res,url)=>await settlement.handle(req,res,url)||await claims?.handle(req,res,url)||await trade?.handle(req,res,url)||(routes?routes.handle(req,res,url):false),
-  stop(){pairedApp?.stop();claims?.stop();trade?.stop();settlement.stop();routes?.stop();client.stop();},
-  async drain(){await pairedApp?.drain();await claims?.drain();await trade?.drain();await settlement.drain();await routes?.drain();await client.drain();},
+  publicPost:pathname=>Boolean(routes&&(paths.includes(pathname)||directClaimPath(pathname))||promotion&&promotionLaunchActions.some(action=>pathname==='/api/custody/promotion-launch/'+action)),
+  handle:async(req,res,url)=>await settlement.handle(req,res,url)||await claims?.handle(req,res,url)||await trade?.handle(req,res,url)||await promotion?.handle(req,res,url)||(routes?routes.handle(req,res,url):false),
+  stop(){pairedApp?.stop();promotion?.stop();claims?.stop();trade?.stop();settlement.stop();routes?.stop();client.stop();},
+  async drain(){await pairedApp?.drain();await promotion?.drain();await claims?.drain();await trade?.drain();await settlement.drain();await routes?.drain();await client.drain();},
  });
 }

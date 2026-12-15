@@ -18,9 +18,11 @@ import {buildSolClaimPolicy} from '../sol-claim-policy.js';
 import {fundedCommunityAirdropPolicy} from '../airdrop-policy.js';
 import {canonicalLaunchPolicy} from '../launch-policy-auth.js';
 import {metadataStatementHash} from '../atomic-launch-authorization.js';
+import {hasPromotionPublication,requirePromotionPublication} from './custody-launch-promotion-publication.mjs';
 
 const publications=new WeakMap();
 export function requireStandardAgencyPublication(record,context,creation){
+ if(hasPromotionPublication(record))return requirePromotionPublication(record,context,creation);
  const saved=publications.get(record);
  assert(saved&&saved.context===context&&saved.creation===creation&&same(saved.snapshot,record),'Actual completed Standard agency vault publication required.');
 }

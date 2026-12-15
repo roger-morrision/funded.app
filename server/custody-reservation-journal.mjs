@@ -1,5 +1,5 @@
 import {isStandardLaunchBudgetInspection} from './custody-launch-capacity.mjs';
-export {inspectStandardVaultBudget,requireStandardVaultCapacity} from './custody-launch-capacity.mjs';
+export {inspectStandardVaultBudget,inspectPromotionVaultBudget,requireStandardVaultCapacity} from './custody-launch-capacity.mjs';
 import {communitySignerUninvoked,pairedSignerUninvoked} from './custody-original-signing.mjs';
 export {communitySignerUninvoked,pairedSignerUninvoked} from './custody-original-signing.mjs';
 import assert from 'node:assert/strict';
@@ -33,9 +33,11 @@ const view=row=>({reservationId:row.reservationId,generationId:row.request.gener
 export function requireCustodyJournalMutation(work){const kind=mutations.get(work)||custodyManagedFundingMutationKind(work);assert(kind,'Actual private custody journal transition required.');return kind;}
 function replaceStandardLaunchHold(metadata,request,quote){
  const setup=quote.nativeSource?.setup;
- if(!setup?.standardAgency)return metadata;
+ if(!setup?.standardAgency&&!setup?.promotionAgency)return metadata;
+ assert(Boolean(setup.standardAgency)!==Boolean(setup.promotionAgency),'Exact distinct launch setup type required.');
+ const sendKind=setup.promotionAgency?'promotion-v3-launch-send':'standard-v3-launch-send';
  assert(request.adapter.kind==='reward-vault-v1'&&same(request.sources,[{kind:'protected-v3-launch-setup',mint:setup.mint,sourceHash:setup.setupId}]));
- const own=metadata.filter(r=>r.launchHold&&same(r.launchHold.binding,setup.binding)&&r.authority===request.authority
+ const own=metadata.filter(r=>r.launchHold?.kind===sendKind&&same(r.launchHold.binding,setup.binding)&&r.authority===request.authority
   &&r.launchHold.mint===setup.mint&&r.launchHold.signature===setup.native.signature);
  assert(own.length===1,'Exact retained Standard vault capacity required.');
  return metadata.filter(r=>r!==own[0]);

@@ -3434,7 +3434,7 @@
       "line": 74,
       "column": 528,
       "operation": "signMessage",
-      "source": "button.addEventListener('click',async()=>{button.disabled=true;try{const provider=window.phantom?.solana||window.solana;if(!provider?.signMessage)throw new Error('Open this page inside Phantom on your phone.');const connected=await provider.connect();const address=String(connected?.publicKey||provider.publicKey||'');if(address!==request.publicKey)throw new Error('Wrong wallet selected. Switch Phantom to '+request.publicKey+' and try again.');status.textContent='Approve the message in Phantom\u2026';const signed=await provider.signMessage(new TextEncoder().encode(request.message),'utf8');const bytes=signed.signature||signed;if(!bytes||bytes.length!==64)throw new Error('Phantom did not return a valid signature.');const signature= btoa(Array.from(bytes,byte=>String.fromCharCode(byte)).join(''));const response=await fetch('/api/mobile-wallet/sign/'+id,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({signature})});if(!response.ok)throw new Error((await response.json()).error||'Could not send the signature to the desktop.');status.textContent='Signature received. Return to the richpad.fun desktop tab.'}catch(error){status.textContent=error.message||'Signing failed.';button.disabled=false}});",
+      "source": "button.addEventListener('click',async()=>{button.disabled=true;try{const provider=window.phantom?.solana||window.solana;if(!provider?.signMessage)throw new Error('Open this page inside Phantom on your phone.');const connected=await provider.connect();const address=String(connected?.publicKey||provider.publicKey||'');if(address!==request.publicKey)throw new Error('Wrong wallet selected. Switch Phantom to '+request.publicKey+' and try again.');status.textContent='Approve the message in Phantom…';const signed=await provider.signMessage(new TextEncoder().encode(request.message),'utf8');const bytes=signed.signature||signed;if(!bytes||bytes.length!==64)throw new Error('Phantom did not return a valid signature.');const signature= btoa(Array.from(bytes,byte=>String.fromCharCode(byte)).join(''));const response=await fetch('/api/mobile-wallet/sign/'+id,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({signature})});if(!response.ok)throw new Error((await response.json()).error||'Could not send the signature to the desktop.');status.textContent='Signature received. Return to the richpad.fun desktop tab.'}catch(error){status.textContent=error.message||'Signing failed.';button.disabled=false}});",
       "sourceSha256": "b1711991607944d143c99b396ea1e0bbf32c00da26eb3b165d60cd1efea5f9f7",
       "classification": "wallet-only",
       "callPath": [
@@ -3444,7 +3444,7 @@
       "evidence": [
         {
           "file": "server/claim-signer-page.mjs",
-          "text": "button.addEventListener('click',async()=>{button.disabled=true;try{const provider=window.phantom?.solana||window.solana;if(!provider?.signMessage)throw new Error('Open this page inside Phantom on your phone.');const connected=await provider.connect();const address=String(connected?.publicKey||provider.publicKey||'');if(address!==request.publicKey)throw new Error('Wrong wallet selected. Switch Phantom to '+request.publicKey+' and try again.');status.textContent='Approve the message in Phantom\u2026';const signed=await provider.signMessage(new TextEncoder().encode(request.message),'utf8');const bytes=signed.signature||signed;if(!bytes||bytes.length!==64)throw new Error('Phantom did not return a valid signature.');const signature= btoa(Array.from(bytes,byte=>String.fromCharCode(byte)).join(''));const response=await fetch('/api/mobile-wallet/sign/'+id,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({signature})});if(!response.ok)throw new Error((await response.json()).error||'Could not send the signature to the desktop.');status.textContent='Signature received. Return to the richpad.fun desktop tab.'}catch(error){status.textContent=error.message||'Signing failed.';button.disabled=false}});"
+          "text": "button.addEventListener('click',async()=>{button.disabled=true;try{const provider=window.phantom?.solana||window.solana;if(!provider?.signMessage)throw new Error('Open this page inside Phantom on your phone.');const connected=await provider.connect();const address=String(connected?.publicKey||provider.publicKey||'');if(address!==request.publicKey)throw new Error('Wrong wallet selected. Switch Phantom to '+request.publicKey+' and try again.');status.textContent='Approve the message in Phantom…';const signed=await provider.signMessage(new TextEncoder().encode(request.message),'utf8');const bytes=signed.signature||signed;if(!bytes||bytes.length!==64)throw new Error('Phantom did not return a valid signature.');const signature= btoa(Array.from(bytes,byte=>String.fromCharCode(byte)).join(''));const response=await fetch('/api/mobile-wallet/sign/'+id,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({signature})});if(!response.ok)throw new Error((await response.json()).error||'Could not send the signature to the desktop.');status.textContent='Signature received. Return to the richpad.fun desktop tab.'}catch(error){status.textContent=error.message||'Signing failed.';button.disabled=false}});"
         }
       ]
     },
@@ -3454,7 +3454,7 @@
       "line": 74,
       "column": 845,
       "operation": "/sign",
-      "source": "button.addEventListener('click',async()=>{button.disabled=true;try{const provider=window.phantom?.solana||window.solana;if(!provider?.signMessage)throw new Error('Open this page inside Phantom on your phone.');const connected=await provider.connect();const address=String(connected?.publicKey||provider.publicKey||'');if(address!==request.publicKey)throw new Error('Wrong wallet selected. Switch Phantom to '+request.publicKey+' and try again.');status.textContent='Approve the message in Phantom\u2026';const signed=await provider.signMessage(new TextEncoder().encode(request.message),'utf8');const bytes=signed.signature||signed;if(!bytes||bytes.length!==64)throw new Error('Phantom did not return a valid signature.');const signature= btoa(Array.from(bytes,byte=>String.fromCharCode(byte)).join(''));const response=await fetch('/api/mobile-wallet/sign/'+id,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({signature})});if(!response.ok)throw new Error((await response.json()).error||'Could not send the signature to the desktop.');status.textContent='Signature received. Return to the richpad.fun desktop tab.'}catch(error){status.textContent=error.message||'Signing failed.';button.disabled=false}});",
+      "source": "button.addEventListener('click',async()=>{button.disabled=true;try{const provider=window.phantom?.solana||window.solana;if(!provider?.signMessage)throw new Error('Open this page inside Phantom on your phone.');const connected=await provider.connect();const address=String(connected?.publicKey||provider.publicKey||'');if(address!==request.publicKey)throw new Error('Wrong wallet selected. Switch Phantom to '+request.publicKey+' and try again.');status.textContent='Approve the message in Phantom…';const signed=await provider.signMessage(new TextEncoder().encode(request.message),'utf8');const bytes=signed.signature||signed;if(!bytes||bytes.length!==64)throw new Error('Phantom did not return a valid signature.');const signature= btoa(Array.from(bytes,byte=>String.fromCharCode(byte)).join(''));const response=await fetch('/api/mobile-wallet/sign/'+id,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({signature})});if(!response.ok)throw new Error((await response.json()).error||'Could not send the signature to the desktop.');status.textContent='Signature received. Return to the richpad.fun desktop tab.'}catch(error){status.textContent=error.message||'Signing failed.';button.disabled=false}});",
       "sourceSha256": "b1711991607944d143c99b396ea1e0bbf32c00da26eb3b165d60cd1efea5f9f7",
       "classification": "wallet-only",
       "callPath": [
@@ -3464,7 +3464,7 @@
       "evidence": [
         {
           "file": "server/claim-signer-page.mjs",
-          "text": "button.addEventListener('click',async()=>{button.disabled=true;try{const provider=window.phantom?.solana||window.solana;if(!provider?.signMessage)throw new Error('Open this page inside Phantom on your phone.');const connected=await provider.connect();const address=String(connected?.publicKey||provider.publicKey||'');if(address!==request.publicKey)throw new Error('Wrong wallet selected. Switch Phantom to '+request.publicKey+' and try again.');status.textContent='Approve the message in Phantom\u2026';const signed=await provider.signMessage(new TextEncoder().encode(request.message),'utf8');const bytes=signed.signature||signed;if(!bytes||bytes.length!==64)throw new Error('Phantom did not return a valid signature.');const signature= btoa(Array.from(bytes,byte=>String.fromCharCode(byte)).join(''));const response=await fetch('/api/mobile-wallet/sign/'+id,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({signature})});if(!response.ok)throw new Error((await response.json()).error||'Could not send the signature to the desktop.');status.textContent='Signature received. Return to the richpad.fun desktop tab.'}catch(error){status.textContent=error.message||'Signing failed.';button.disabled=false}});"
+          "text": "button.addEventListener('click',async()=>{button.disabled=true;try{const provider=window.phantom?.solana||window.solana;if(!provider?.signMessage)throw new Error('Open this page inside Phantom on your phone.');const connected=await provider.connect();const address=String(connected?.publicKey||provider.publicKey||'');if(address!==request.publicKey)throw new Error('Wrong wallet selected. Switch Phantom to '+request.publicKey+' and try again.');status.textContent='Approve the message in Phantom…';const signed=await provider.signMessage(new TextEncoder().encode(request.message),'utf8');const bytes=signed.signature||signed;if(!bytes||bytes.length!==64)throw new Error('Phantom did not return a valid signature.');const signature= btoa(Array.from(bytes,byte=>String.fromCharCode(byte)).join(''));const response=await fetch('/api/mobile-wallet/sign/'+id,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({signature})});if(!response.ok)throw new Error((await response.json()).error||'Could not send the signature to the desktop.');status.textContent='Signature received. Return to the richpad.fun desktop tab.'}catch(error){status.textContent=error.message||'Signing failed.';button.disabled=false}});"
         }
       ]
     },
@@ -4150,9 +4150,9 @@
       ]
     },
     {
-      "id": "server/custody-launch-setup-eligibility.mjs:67:138:sign.detached.verify",
+      "id": "server/custody-launch-setup-eligibility.mjs:75:138:sign.detached.verify",
       "file": "server/custody-launch-setup-eligibility.mjs",
-      "line": 67,
+      "line": 75,
       "column": 138,
       "operation": "sign.detached.verify",
       "source": "const bytes=message.serialize();for(let n=0;n<count;n++){const signature=bs58.decode(signatures[n]);assert(signature.length===64&&nacl.sign.detached.verify(bytes,signature,keys[n].toBytes()),'Native launch transaction signature differs.');}",
@@ -4170,38 +4170,50 @@
       ]
     },
     {
-      "id": "server/custody-launch-wallet.mjs:379:37:sendRawTransaction",
+      "id": "server/custody-launch-wallet.mjs:436:37:sendRawTransaction",
       "file": "server/custody-launch-wallet.mjs",
-      "line": 379,
+      "line": 436,
       "column": 37,
       "operation": "sendRawTransaction",
       "source": "const signature=await connection.sendRawTransaction(wire.raw,{skipPreflight:false,maxRetries:0,preflightCommitment:'finalized'});",
       "sourceSha256": "1046e4d9e22c3af43325863741c8a238cd6bc85f6329a0c2fe60010cc05e32c8",
       "classification": "fixed-private-custody",
-      "rationale": "Actual primary retains both creator and mint contributions before transport. A durable one-shot marker and authority vault-capacity earmark commit together under payer locks; fresh native economics, immutable terms and ticker lease are rechecked before sending that exact wallet-paid wire once. This classification does not claim live acceptance.",
+      "rationale": "Actual primary retains exact creator and mint contributions. Standard and paid promotion use distinct owned quote/transport checks and typed authority-capacity holds. Paid transport additionally requires its committed detached consent, post-lock SQL expiry check and final synchronous dispatch cutoff. The one-shot marker retains original-only recovery.",
       "callPath": [
-        "authenticated Standard route -> postStandardLaunch -> actual private launch intake -> wallet.submitStandard -> exact archived two-signature wire -> requireStandardLaunchTransport -> durable standard-send marker plus capacity hold -> fresh review -> one raw send; recover never renews a consumed marker"
+        "authenticated Standard or optional paid launch route -> actual primary createLaunchWallet -> owned creator/quote review -> exact two-signature archive -> selected fixed transport/capacity -> durable typed one-shot marker and paid consent fence -> one raw send; recovery observes the saved original"
       ],
       "guard": {
-        "file": "server/custody-launch-intake.mjs",
-        "symbol": "requireStandardLaunchTransport"
+        "file": "server/custody-launch-wallet.mjs",
+        "symbol": "createLaunchWallet"
       },
       "evidence": [
+        {
+          "file": "server/custody-launch-wallet.mjs",
+          "text": "function createLaunchWallet(options,promotion){"
+        },
         {
           "file": "server/custody-launch-wallet.mjs",
           "text": "const signature=await connection.sendRawTransaction(wire.raw,{skipPreflight:false,maxRetries:0,preflightCommitment:'finalized'});"
         },
         {
           "file": "server/custody-launch-wallet.mjs",
-          "text": "const committed=await repository.transact(scope,transition('standard-send',({row:prior})=>{"
+          "text": "const committed=await repository.transact(scope,transition('standard-send',({row:prior,databaseNow})=>{"
         },
         {
           "file": "server/custody-launch-intake.mjs",
           "text": "export async function requireStandardLaunchTransport"
         },
         {
-          "file": "tests/native-linux/custody-launch-agency.test.mjs",
-          "text": "Competing Standard launches share one durable authority capacity hold through restart and uncertain send"
+          "file": "server/custody-launch-promotion-intake.mjs",
+          "text": "export async function requirePromotionLaunchTransport"
+        },
+        {
+          "file": "server/custody-launch-capacity.mjs",
+          "text": "export function requireStandardVaultCapacity(capacity,locked){"
+        },
+        {
+          "file": "tests/native-linux/custody-launch-promotion-lifecycle.test.mjs",
+          "text": "actual private paid promotion lifecycle preserves creator and vault originals across response loss and class restart over synthetic RPC"
         }
       ]
     },
@@ -4283,9 +4295,9 @@
       ]
     },
     {
-      "id": "server/custody-resident-execution.mjs:105:37:sendRawTransaction",
+      "id": "server/custody-resident-execution.mjs:110:37:sendRawTransaction",
       "file": "server/custody-resident-execution.mjs",
-      "line": 105,
+      "line": 110,
       "column": 37,
       "operation": "sendRawTransaction",
       "source": "const signature=await connection.sendRawTransaction(wire.raw,{skipPreflight:false,maxRetries:0,preflightCommitment:'finalized'});",
@@ -4483,9 +4495,9 @@
       ]
     },
     {
-      "id": "server/devnet-generation-launch.mjs:55:156:sign.detached.verify",
+      "id": "server/devnet-generation-launch.mjs:56:156:sign.detached.verify",
       "file": "server/devnet-generation-launch.mjs",
-      "line": 55,
+      "line": 56,
       "column": 156,
       "operation": "sign.detached.verify",
       "source": "if(row.statement!==expected||row.intentHash!==devnetGenerationDigest(expected)||sig.length!==64||sig.toString('base64')!==row.mintIntentSignature||!nacl.sign.detached.verify(new TextEncoder().encode(expected),sig,key(mint).toBytes()))fail('persisted mint possession differs');",
@@ -4503,9 +4515,9 @@
       ]
     },
     {
-      "id": "server/devnet-generation-launch.mjs:57:102:sign.detached.verify",
+      "id": "server/devnet-generation-launch.mjs:58:102:sign.detached.verify",
       "file": "server/devnet-generation-launch.mjs",
-      "line": 57,
+      "line": 58,
       "column": 102,
       "operation": "sign.detached.verify",
       "source": "if(!['mint-launch-v1','wallet-metadata-v1'].includes(auth?.kind)||authSignature.length!==64||!nacl.sign.detached.verify(new TextEncoder().encode(metadataStatement(auth.record)),authSignature,key(auth.kind==='mint-launch-v1'?mint:row.creator).toBytes()))fail('persisted creator authorization differs');",
@@ -4523,9 +4535,9 @@
       ]
     },
     {
-      "id": "server/devnet-generation-launch.mjs:72:194:sign.detached.verify",
+      "id": "server/devnet-generation-launch.mjs:73:194:sign.detached.verify",
       "file": "server/devnet-generation-launch.mjs",
-      "line": 72,
+      "line": 73,
       "column": 194,
       "operation": "sign.detached.verify",
       "source": "const bytes=message.serialize();for(let i=0;i<count;i++){let signed;try{signed=bs58.decode(signatures[i]);}catch{fail('native transaction signature is invalid');}if(signed.length!==64||!nacl.sign.detached.verify(bytes,signed,keys[i].toBytes()))fail('native transaction signature is invalid');}",
@@ -4543,9 +4555,9 @@
       ]
     },
     {
-      "id": "server/devnet-generation-launch.mjs:95:270:sign.detached.verify",
+      "id": "server/devnet-generation-launch.mjs:96:270:sign.detached.verify",
       "file": "server/devnet-generation-launch.mjs",
-      "line": 95,
+      "line": 96,
       "column": 270,
       "operation": "sign.detached.verify",
       "source": "else{if(row.creatorAuthorization?.kind==='mint-launch-v1')fail('mint metadata requires its atomic creator commitment');let signature;try{signature=bs58.decode(record.policySignature);}catch{fail('creator policy signature is invalid');}if(signature.length!==64||!nacl.sign.detached.verify(new TextEncoder().encode(statement),signature,key(row.creator).toBytes()))fail('creator policy signature is invalid');}",
@@ -4563,9 +4575,9 @@
       ]
     },
     {
-      "id": "server/devnet-generation-launch.mjs:152:95:sign.detached.verify",
+      "id": "server/devnet-generation-launch.mjs:167:95:sign.detached.verify",
       "file": "server/devnet-generation-launch.mjs",
-      "line": 152,
+      "line": 167,
       "column": 95,
       "operation": "sign.detached.verify",
       "source": "if(signature.length!==64||signature.toString('base64')!==request.mintIntentSignature||!nacl.sign.detached.verify(new TextEncoder().encode(statement),signature,mint.toBytes()))fail('mint possession signature is invalid');",
@@ -6666,7 +6678,7 @@
       "line": 219,
       "column": 1113,
       "operation": "signTransaction",
-      "source": "button.addEventListener('click',async()=>{button.disabled=true;try{const provider=window.phantom?.solana||window.solana;if(!provider?.signTransaction)throw new Error('Open this page inside Phantom on your phone.');const connected=await provider.connect();const address=String(connected?.publicKey||provider.publicKey||'');if(address!==request.publicKey)throw new Error('Wrong wallet selected. Switch Phantom to '+request.publicKey+' and try again.');status.textContent='Refreshing the Solana transaction before approval\u2026';const refreshed=await fetch('/api/mobile-wallet/trade-refresh/'+id,{method:'POST'});if(!refreshed.ok)throw new Error((await refreshed.json()).error||'Could not refresh the transaction. Start again on the desktop.');const current=await refreshed.json();const bytes=Uint8Array.from(atob(current.transaction),character=>character.charCodeAt(0));const parsed=window.solanaWeb3.VersionedTransaction.deserialize(bytes);const transaction=parsed.version==='legacy'?window.solanaWeb3.Transaction.from(bytes):parsed;status.textContent='Review the transaction in Phantom\u2026';const signed=await provider.signTransaction(transaction);const signedBytes=signed.serialize({requireAllSignatures:false,verifySignatures:false});const encoded=btoa(Array.from(signedBytes,byte=>String.fromCharCode(byte)).join(''));const response=await fetch('/api/mobile-wallet/trade/'+id,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({transaction:encoded})});if(!response.ok)throw new Error((await response.json()).error||'Could not return the signed transaction to the desktop.');button.hidden=true;status.textContent='Signature received. Waiting for Solana submission and finalization\u2026';await pollStatus();if(request.summary?.kind!=='claim'&&!['finalized','failed'].includes(document.querySelector('#outcome').dataset.state))pollTimer=setInterval(pollStatus,2000);}catch(error){status.textContent=error.message||'Signing failed.';button.disabled=false}});",
+      "source": "button.addEventListener('click',async()=>{button.disabled=true;try{const provider=window.phantom?.solana||window.solana;if(!provider?.signTransaction)throw new Error('Open this page inside Phantom on your phone.');const connected=await provider.connect();const address=String(connected?.publicKey||provider.publicKey||'');if(address!==request.publicKey)throw new Error('Wrong wallet selected. Switch Phantom to '+request.publicKey+' and try again.');status.textContent='Refreshing the Solana transaction before approval…';const refreshed=await fetch('/api/mobile-wallet/trade-refresh/'+id,{method:'POST'});if(!refreshed.ok)throw new Error((await refreshed.json()).error||'Could not refresh the transaction. Start again on the desktop.');const current=await refreshed.json();const bytes=Uint8Array.from(atob(current.transaction),character=>character.charCodeAt(0));const parsed=window.solanaWeb3.VersionedTransaction.deserialize(bytes);const transaction=parsed.version==='legacy'?window.solanaWeb3.Transaction.from(bytes):parsed;status.textContent='Review the transaction in Phantom…';const signed=await provider.signTransaction(transaction);const signedBytes=signed.serialize({requireAllSignatures:false,verifySignatures:false});const encoded=btoa(Array.from(signedBytes,byte=>String.fromCharCode(byte)).join(''));const response=await fetch('/api/mobile-wallet/trade/'+id,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({transaction:encoded})});if(!response.ok)throw new Error((await response.json()).error||'Could not return the signed transaction to the desktop.');button.hidden=true;status.textContent='Signature received. Waiting for Solana submission and finalization…';await pollStatus();if(request.summary?.kind!=='claim'&&!['finalized','failed'].includes(document.querySelector('#outcome').dataset.state))pollTimer=setInterval(pollStatus,2000);}catch(error){status.textContent=error.message||'Signing failed.';button.disabled=false}});",
       "sourceSha256": "433d54fc722ba5ed6bee985a79bbc7e557b23f15adee4bbce0fc8a86fadcc097",
       "classification": "wallet-only",
       "callPath": [
@@ -6676,7 +6688,7 @@
       "evidence": [
         {
           "file": "server/trade-signer-page.mjs",
-          "text": "button.addEventListener('click',async()=>{button.disabled=true;try{const provider=window.phantom?.solana||window.solana;if(!provider?.signTransaction)throw new Error('Open this page inside Phantom on your phone.');const connected=await provider.connect();const address=String(connected?.publicKey||provider.publicKey||'');if(address!==request.publicKey)throw new Error('Wrong wallet selected. Switch Phantom to '+request.publicKey+' and try again.');status.textContent='Refreshing the Solana transaction before approval\u2026';const refreshed=await fetch('/api/mobile-wallet/trade-refresh/'+id,{method:'POST'});if(!refreshed.ok)throw new Error((await refreshed.json()).error||'Could not refresh the transaction. Start again on the desktop.');const current=await refreshed.json();const bytes=Uint8Array.from(atob(current.transaction),character=>character.charCodeAt(0));const parsed=window.solanaWeb3.VersionedTransaction.deserialize(bytes);const transaction=parsed.version==='legacy'?window.solanaWeb3.Transaction.from(bytes):parsed;status.textContent='Review the transaction in Phantom\u2026';const signed=await provider.signTransaction(transaction);const signedBytes=signed.serialize({requireAllSignatures:false,verifySignatures:false});const encoded=btoa(Array.from(signedBytes,byte=>String.fromCharCode(byte)).join(''));const response=await fetch('/api/mobile-wallet/trade/'+id,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({transaction:encoded})});if(!response.ok)throw new Error((await response.json()).error||'Could not return the signed transaction to the desktop.');button.hidden=true;status.textContent='Signature received. Waiting for Solana submission and finalization\u2026';await pollStatus();if(request.summary?.kind!=='claim'&&!['finalized','failed'].includes(document.querySelector('#outcome').dataset.state))pollTimer=setInterval(pollStatus,2000);}catch(error){status.textContent=error.message||'Signing failed.';button.disabled=false}});"
+          "text": "button.addEventListener('click',async()=>{button.disabled=true;try{const provider=window.phantom?.solana||window.solana;if(!provider?.signTransaction)throw new Error('Open this page inside Phantom on your phone.');const connected=await provider.connect();const address=String(connected?.publicKey||provider.publicKey||'');if(address!==request.publicKey)throw new Error('Wrong wallet selected. Switch Phantom to '+request.publicKey+' and try again.');status.textContent='Refreshing the Solana transaction before approval…';const refreshed=await fetch('/api/mobile-wallet/trade-refresh/'+id,{method:'POST'});if(!refreshed.ok)throw new Error((await refreshed.json()).error||'Could not refresh the transaction. Start again on the desktop.');const current=await refreshed.json();const bytes=Uint8Array.from(atob(current.transaction),character=>character.charCodeAt(0));const parsed=window.solanaWeb3.VersionedTransaction.deserialize(bytes);const transaction=parsed.version==='legacy'?window.solanaWeb3.Transaction.from(bytes):parsed;status.textContent='Review the transaction in Phantom…';const signed=await provider.signTransaction(transaction);const signedBytes=signed.serialize({requireAllSignatures:false,verifySignatures:false});const encoded=btoa(Array.from(signedBytes,byte=>String.fromCharCode(byte)).join(''));const response=await fetch('/api/mobile-wallet/trade/'+id,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({transaction:encoded})});if(!response.ok)throw new Error((await response.json()).error||'Could not return the signed transaction to the desktop.');button.hidden=true;status.textContent='Signature received. Waiting for Solana submission and finalization…';await pollStatus();if(request.summary?.kind!=='claim'&&!['finalized','failed'].includes(document.querySelector('#outcome').dataset.state))pollTimer=setInterval(pollStatus,2000);}catch(error){status.textContent=error.message||'Signing failed.';button.disabled=false}});"
         }
       ]
     },
@@ -8303,6 +8315,106 @@
           "text": "const signed = await session.provider.signMessage(new TextEncoder().encode(prepared.data.statement));"
         }
       ]
+    },
+    {
+      "id": "server/custody-launch-promotion-consent.mjs:42:37:sign.detached.verify",
+      "file": "server/custody-launch-promotion-consent.mjs",
+      "line": 42,
+      "column": 37,
+      "operation": "sign.detached.verify",
+      "source": "assert(signature.length===64&&nacl.sign.detached.verify(new TextEncoder().encode(statement),signature,new PublicKey(creator).toBytes()),'Exact original creator consent signature required.');",
+      "sourceSha256": "97c893fd197a91551eb05b355521f2f870963c261ba3a39690c6357c6aa22c3f",
+      "classification": "read-only",
+      "rationale": "This exact Ed25519 occurrence verifies a retained creator or mint signature over the original canonical message. It creates no signature, submits no transaction and alone mints no custody or source permission.",
+      "callPath": [
+        "promotionLaunchConsentMaterial -> retained original message and public signer -> Ed25519 verification only; owned private insertion/publication remains separately guarded"
+      ],
+      "evidence": [
+        {
+          "file": "server/custody-launch-promotion-consent.mjs",
+          "text": "assert(signature.length===64&&nacl.sign.detached.verify(new TextEncoder().encode(statement),signature,new PublicKey(creator).toBytes()),'Exact original creator consent signature required.');"
+        }
+      ]
+    },
+    {
+      "id": "server/custody-launch-promotion-creator.mjs:128:41:sign.detached.verify",
+      "file": "server/custody-launch-promotion-creator.mjs",
+      "line": 128,
+      "column": 41,
+      "operation": "sign.detached.verify",
+      "source": "&&policySignature.length===64&&nacl.sign.detached.verify(new TextEncoder().encode(statement),policySignature,creator.toBytes()),'Exact transaction-bound detached promotion creator consent required.');",
+      "sourceSha256": "586d05e49321bc3ea64287d1c999192ece5352d7a777bcdea74350c168418e49",
+      "classification": "read-only",
+      "rationale": "This exact Ed25519 occurrence verifies a retained creator or mint signature over the original canonical message. It creates no signature, submits no transaction and alone mints no custody or source permission.",
+      "callPath": [
+        "createCustodyPromotionLaunchCreatorPolicy -> retained original message and public signer -> Ed25519 verification only; owned private insertion/publication remains separately guarded"
+      ],
+      "evidence": [
+        {
+          "file": "server/custody-launch-promotion-creator.mjs",
+          "text": "&&policySignature.length===64&&nacl.sign.detached.verify(new TextEncoder().encode(statement),policySignature,creator.toBytes()),'Exact transaction-bound detached promotion creator consent required.');"
+        }
+      ]
+    },
+    {
+      "id": "server/custody-launch-promotion-setup.mjs:54:134:sign.detached.verify",
+      "file": "server/custody-launch-promotion-setup.mjs",
+      "line": 54,
+      "column": 134,
+      "operation": "sign.detached.verify",
+      "source": "const bytes=Buffer.from(message.serialize());for(let n=0;n<2;n++){const sig=bs58.decode(signatures[n]);assert(sig.length===64&&nacl.sign.detached.verify(bytes,sig,new PublicKey(keys[n]).toBytes()),'Promotion original signature differs.');}",
+      "sourceSha256": "cf83e1e7c9ae6e538b3eeff80607b8b2a239fb3577ca5589e6ca806a0e5005f8",
+      "classification": "read-only",
+      "rationale": "This exact Ed25519 occurrence verifies a retained creator or mint signature over the original canonical message. It creates no signature, submits no transaction and alone mints no custody or source permission.",
+      "callPath": [
+        "verifyPromotionBurnReceipt -> retained original message and public signer -> Ed25519 verification only; owned private insertion/publication remains separately guarded"
+      ],
+      "evidence": [
+        {
+          "file": "server/custody-launch-promotion-setup.mjs",
+          "text": "const bytes=Buffer.from(message.serialize());for(let n=0;n<2;n++){const sig=bs58.decode(signatures[n]);assert(sig.length===64&&nacl.sign.detached.verify(bytes,sig,new PublicKey(keys[n]).toBytes()),'Promotion original signature differs.');}"
+        }
+      ]
+    },
+    {
+      "id": "server/custody-launch-promotion-consent-public.mjs:88:38:sign.detached.verify",
+      "file": "server/custody-launch-promotion-consent-public.mjs",
+      "line": 88,
+      "column": 38,
+      "operation": "sign.detached.verify",
+      "source": "signed.forEach((sig,n)=>assert(nacl.sign.detached.verify(bytes,sig,keys[n].toBytes()),'Native promotion signature differs from original message.'));",
+      "sourceSha256": "b283fd776b7839a33f2c53f0d0faa64e1a09af5a053ffed320d2269d34630ffb",
+      "classification": "read-only",
+      "rationale": "This exact Ed25519 occurrence verifies a retained creator or mint signature over the original canonical message. It creates no signature, submits no transaction and alone mints no custody or source permission.",
+      "callPath": [
+        "verifyPromotionPolicyConsent / nativeOriginal -> retained original message and public signer -> Ed25519 verification only; owned private insertion/publication remains separately guarded"
+      ],
+      "evidence": [
+        {
+          "file": "server/custody-launch-promotion-consent-public.mjs",
+          "text": "signed.forEach((sig,n)=>assert(nacl.sign.detached.verify(bytes,sig,keys[n].toBytes()),'Native promotion signature differs from original message.'));"
+        }
+      ]
+    },
+    {
+      "id": "server/custody-launch-promotion-consent-public.mjs:102:58:sign.detached.verify",
+      "file": "server/custody-launch-promotion-consent-public.mjs",
+      "line": 102,
+      "column": 58,
+      "operation": "sign.detached.verify",
+      "source": "const detached=signature(p.policySignature);assert(nacl.sign.detached.verify(new TextEncoder().encode(statement),detached,new PublicKey(terms.creatorWallet).toBytes()),'Original creator detached policy signature differs.');",
+      "sourceSha256": "8127eee9c8ecaa958932cc3666e1a3e81dbd10a5ca2aa07c62227a343ce5f517",
+      "classification": "read-only",
+      "rationale": "This exact Ed25519 occurrence verifies a retained creator or mint signature over the original canonical message. It creates no signature, submits no transaction and alone mints no custody or source permission.",
+      "callPath": [
+        "verifyPromotionPolicyConsent / nativeOriginal -> retained original message and public signer -> Ed25519 verification only; owned private insertion/publication remains separately guarded"
+      ],
+      "evidence": [
+        {
+          "file": "server/custody-launch-promotion-consent-public.mjs",
+          "text": "const detached=signature(p.policySignature);assert(nacl.sign.detached.verify(new TextEncoder().encode(statement),detached,new PublicKey(terms.creatorWallet).toBytes()),'Original creator detached policy signature differs.');"
+        }
+      ]
     }
   ],
   "contextFiles": {
@@ -8393,18 +8505,18 @@
     "server/community-snapshot-archive.mjs": "132a5dec4565a67e4f317d00126cf52dba5d6db95ce1c49e9f13620897b12c48",
     "server/creator-settlement-transaction.mjs": "8ceb8554a39d4813b5573375f5f38b13b4e6308bf163f092064737156d3ca55c",
     "server/custody-launch-creator-policy.mjs": "351cfd9e17e9222f5143f1fa95aec11a4f211306e13ac1dc4bdf0e39b9115626",
-    "server/custody-launch-setup-eligibility.mjs": "218e592c99e8d801ec54e95020c126ead1dfa139b344d0fb7ead543c4ee0af2e",
+    "server/custody-launch-setup-eligibility.mjs": "14dc0417dfe497b4601872ba59c90ec18ddc1c6884401d952eeb5847928cfbcb",
     "server/custody-legacy-signer-boundary.mjs": "7a2352313c257f71d32eb3f56fe2acc509ea941a00678f6b531114e3977f4472",
     "server/custody-native-agency-adapter.mjs": "6d21235e1d769c03bd4cbd2fbfc26abdbe2ea6a1b4a71c0336ff846cc6d1e782",
     "server/custody-price-legacy-boundary.mjs": "fb2aba829b74f201731151f9d5428c3827661112c9bd6680aa6d46bb57f2dc8f",
     "server/custody-price-service.mjs": "3b0ba79aa70f18a174ddf8d8f96519de928bb16a936bdca6eb47ffe0758be34a",
-    "server/custody-reservation-journal.mjs": "353dc90157d77c35c3444fa53c2747a9566451c27149fd75ba4fced7c3e61958",
-    "server/custody-resident-execution.mjs": "e08759eb09059ea25ae148491db1fbc68b9b1a8bcbc51476642271120a65b41f",
+    "server/custody-reservation-journal.mjs": "dd0e170f288e286b342c738fd4b362bcb575e9e6c5fa5e0349d47b08af28b3a8",
+    "server/custody-resident-execution.mjs": "93aea70079a2ab72aabfeb6dc7e7cf0c50dafe1419991fe282e30b7c5104bdc1",
     "server/custody-resident-signer.mjs": "a7412c89f84e24b1bcd1714fb434573d1b5779e7048503c87d65e68b02df4296",
     "server/developer-release-journal.mjs": "6140c0cac7188e6c0bbfc956c413d634cead00b339c442dec8f8571529d56f78",
     "server/devnet-generation-admission.mjs": "52145e467fa75910f4e3b692545821977d3c81637f5d3dcc2b3550f3f8020faf",
     "server/devnet-generation-daily-boundary.mjs": "cd51289e11799f425a5100f6759ac0eea04e680679060277b4ddf92d192e6f99",
-    "server/devnet-generation-launch.mjs": "24f01e048ec6b028c538e8584414ddf81c928bb11615cbfa320189bb74630b90",
+    "server/devnet-generation-launch.mjs": "24fd675be538887dbb7ce57668f72a0b92716a5a06d0e5708818630b2a502514",
     "server/devnet-metadata.mjs": "5c00ab6378b49cd38dd1b698de79921a04011fe2346349f4eca95170f80d8e1a",
     "server/devnet-qa-source-admission.mjs": "dbf284e3e8b7e41219e27dc340d6d3a4b582bf91a34f9a135cfff34a9011916c",
     "server/devnet-qa-source-physical-v4.mjs": "b56d4f0346ad6830e81a749e2065066e007491618c25d743dc46a9dcd5eff539",
@@ -8483,11 +8595,18 @@
     "trade-account-setup.js": "f22d35a938e084bcde4a6fe59bfbfcbb03b87d797cafe07f683758c6c6ff6893",
     "wallet-signin.js": "0a197bcab7ff5681cc127a427e6f20812b5c130ea2d198384fd1ffbd244fb40e",
     "tests/mobile-jupiter-handoff.test.mjs": "947ac07768657ca3cd6d54535612268de32c26c66a5959109aa771ff48156c41",
-    "server/custody-launch-wallet.mjs": "e74bd085b950f54d96232c0de5c4fc454b038cf38bf47be145daa7a8e9b21a77",
+    "server/custody-launch-wallet.mjs": "c28a084f45e93de508992d562e24ff5377aae1c1de75668700fd2e7370eb4c3d",
     "server/custody-launch-intake.mjs": "dc82dc07d7066faf9d7bf5784a415d9fbc698abfed8036236c32e2a94bad158b",
     "tests/native-linux/custody-launch-agency.test.mjs": "6ca7708ab52b474c10b73d73f0af58d3a7084d5692db4d47f58a87cb6fa86cc2",
     "src/features/launch/custody-standard.js": "4e3e6d2e0341b35a69d99fc76ce815d7fc141ead7d536b4d84afed21abb196ab",
-    "tests/custody-standard-launch-client.test.mjs": "ebec71c68789fa1e54a32509f3f761a6a4da05851ed3981fe04ceb374f3c73e2"
+    "tests/custody-standard-launch-client.test.mjs": "ebec71c68789fa1e54a32509f3f761a6a4da05851ed3981fe04ceb374f3c73e2",
+    "server/custody-launch-promotion-intake.mjs": "eeb2f1bfe724b44d0e17eb6b40318c832beaef57957e727098e191ef413f3084",
+    "server/custody-launch-capacity.mjs": "6ef37953f8d1b72998f56ebb39945d098da347ab073bb15a16f18f21494d7a5f",
+    "tests/native-linux/custody-launch-promotion-lifecycle.test.mjs": "d634d39089475b6d6942cc040b3d80c772ac95a7d45df274dc1f05c389d3fd6e",
+    "server/custody-launch-promotion-consent.mjs": "21342b0f862a9224d38baf6595631b57740cb99b6e6cb0b6bf6a3d5064299bab",
+    "server/custody-launch-promotion-creator.mjs": "f49e08f968d5862966ee9d2d1a31e7744756e6f038507ef0c38bf1dd720c37bf",
+    "server/custody-launch-promotion-setup.mjs": "b746f0cea71710745d43ea2d88d02030190bdcac510fce3e95855338c038294f",
+    "server/custody-launch-promotion-consent-public.mjs": "1862861282b2e96bf5795e5e7ae69ee2d8292fa996d518d4deeacae829235f92"
   },
   "reviewedReadOnlyContexts": [
     {

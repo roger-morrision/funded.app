@@ -13,6 +13,8 @@ import {createPrivateTradeReferralBackfill} from './custody-trade-referral-scans
 import {handlePrivateTradeReferral} from './custody-trade-referrals.mjs';
 import {createStandardLaunchIntake} from './custody-launch-intake.mjs';
 import {standardLaunchActions} from './custody-launch-client.mjs';
+import {promotionLaunchActions} from './custody-launch-promotion-client.mjs';
+import {createCustodyPromotionLaunchIntake} from './custody-launch-promotion-intake.mjs';
 import {readJsonBody} from './request-body.mjs';
 import {createCustodyPreparedExecution} from './custody-prepared-execution.mjs';
 import {createWalletReferralResidentHttp} from './wallet-referral-http.mjs';
@@ -27,7 +29,7 @@ export async function createCustodyResidentService(options){
  const backfill=createPrivateTradeReferralBackfill(custodyResident);
  const community=createPrivateCommunityWorker({custodyResident,execution});
  const developer=createPrivateDeveloperWorker({custodyResident,execution});
- let launch,stopped=false;const active=new Set();
+ let launch,promotion,stopped=false;const active=new Set();
  async function handleCapture(req,res){
   if(req.url!=='/custody/community-capture')return false;
   const supplied=Buffer.from(req.headers.authorization||''),expected=Buffer.from('Bearer '+readCustodyResidentToken(env));
@@ -50,15 +52,26 @@ export async function createCustodyResidentService(options){
   launch??=createStandardLaunchIntake({custodyResident});
   return send(200,await launch.request(action,input));
  }
+ async function handlePromotion(req,res){
+  const prefix='/custody/promotion-launch/';if(!req.url?.startsWith(prefix))return false;
+  const send=(status,value)=>{res.writeHead(status,{'content-type':'application/json','cache-control':'no-store'});res.end(JSON.stringify(value));return true;};
+  // Absent/false stays dormant before optional policy, credentials or repos.
+  if(env.FUNDED_DEVNET_PROMOTION_LAUNCH_ENABLED!=='true')return send(404,{error:'Not found.'});
+  const action=req.url.slice(prefix.length);if(req.method!=='POST'||!promotionLaunchActions.includes(action))return send(404,{error:'Not found.'});
+  const supplied=Buffer.from(req.headers.authorization||''),expected=Buffer.from('Bearer '+readCustodyResidentToken(env));
+  if(supplied.length!==expected.length||!timingSafeEqual(supplied,expected))return send(401,{error:'Unauthorized.'});
+  const input=await readJsonBody(req,{maxBytes:32768,timeoutMs:10000});promotion??=createCustodyPromotionLaunchIntake({custodyResident});
+  return send(200,await promotion.request(action,input));
+ }
  const handle=(req,res)=>{
   const operation=processLifecycle.runRoot({group:'http',name:'custody-resident-http'},async()=>{
    assert(!stopped,'Custody resident service stopped.');
-   if(!await identity.handle(req,res)&&!await handlePrivateTradeReferral(req,res,custodyResident)&&!await handleCapture(req,res)&&!await handleLaunch(req,res))await execution.handle(req,res);
+   if(!await identity.handle(req,res)&&!await handlePrivateTradeReferral(req,res,custodyResident)&&!await handleCapture(req,res)&&!await handleLaunch(req,res)&&!await handlePromotion(req,res))await execution.handle(req,res);
   });
   active.add(operation);void operation.then(()=>active.delete(operation),()=>active.delete(operation));
   return operation.catch(()=>{if(!res.headersSent){res.writeHead(503,{'content-type':'application/json','cache-control':'no-store'});res.end(JSON.stringify({error:'Private resident service is unavailable.',financialAdmission:false}));}});
  };
- return Object.freeze({handle,start(){backfill.start();developer.start();community.start();},stop(){stopped=true;community.stop();developer.stop();backfill.stop();launch?.stop();identity.stop();execution.stop();},async drain(){while(active.size)await Promise.allSettled([...active]);await Promise.all([community.drain(),developer.drain(),backfill.drain(),launch?.drain(),identity.drain(),execution.drain()]);}});
+ return Object.freeze({handle,start(){backfill.start();developer.start();community.start();},stop(){stopped=true;community.stop();developer.stop();backfill.stop();launch?.stop();promotion?.stop();identity.stop();execution.stop();},async drain(){while(active.size)await Promise.allSettled([...active]);await Promise.all([community.drain(),developer.drain(),backfill.drain(),launch?.drain(),promotion?.drain(),identity.drain(),execution.drain()]);}});
 }
 
 async function main(){

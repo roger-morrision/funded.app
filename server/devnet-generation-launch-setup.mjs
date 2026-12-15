@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {isDeepStrictEqual as same} from 'node:util';
 import {PublicKey} from '@solana/web3.js';
 import bs58 from 'bs58';
-import {requireStandardLaunchArchive} from './custody-launch-wallet.mjs';
+import {requireStandardLaunchArchive,requirePromotionLaunchArchive} from './custody-launch-wallet.mjs';
 import {canonicalLaunchPolicy} from '../launch-policy-auth.js';
 import {requireDevnetGenerationCustodyResident} from './devnet-generation-custody.mjs';
 import {requireDevnetGenerationLaunchPreparationIdentity} from './devnet-generation-admission.mjs';
@@ -53,7 +53,7 @@ export function createLaunchSetupProducer(options){
   assert(proof.mint===input.mint&&proof.signature===input.signature&&proof.feePayer===prepared.creator&&Number.isSafeInteger(proof.slot)&&proof.slot>g.baseline.slot&&proof.slot>prepared.absence.slot&&Number.isSafeInteger(proof.blockTime)&&proof.blockTime>0,'Actual new native launch birth required.');
   await current();const row={version:1,mint:input.mint,preparationId:input.preparationId,kind:'reward-vault',stage:'native-created-setup-pending',binding,creator:prepared.creator,metadataStatementHash:prepared.metadataStatementHash,launchPolicyHash,canonicalPolicy,registration:input.registration,native:{signature:input.signature,slot:proof.slot,blockTime:proof.blockTime,tokenProgram:proof.tokenProgram},absenceSlot:prepared.absence.slot,createdUnderRuntimeReleaseDigest:prepared.createdUnderRuntimeReleaseDigest,financialAdmission:false};
   if(canonicalPolicy.marketingAgency){
-   await requireStandardLaunchArchive({store,binding,setup:row});check();
+   await (canonicalPolicy.promotion?requirePromotionLaunchArchive:requireStandardLaunchArchive)({store,binding,setup:row});check();
   }
   return{setupId:devnetGenerationDigest({domain:'funded.launch.reward-vault.setup.v1',...row}),...row};
  }

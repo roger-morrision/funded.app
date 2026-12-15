@@ -2,6 +2,7 @@
 // cannot issue an authority signature. Standard creator transport consumes
 // a separate durable marker before the one allowed submission.
 import {finalizedMessageFee} from './finalized-message-fee.mjs';
+import {performance} from 'node:perf_hooks';
 import assert from 'node:assert/strict';
 import {PublicKey} from '@solana/web3.js';
 import {isDeepStrictEqual as same} from 'node:util';
@@ -11,44 +12,57 @@ import {requireStandardLaunchTransport} from './custody-launch-intake.mjs';
 import {requireDevnetGenerationAdmission} from './devnet-generation-admission.mjs';
 import {requireDevnetGenerationCustodyResident} from './devnet-generation-custody.mjs';
 import {createCustodyLaunchCreatorPolicy,requireCustodyLaunchCreatorPolicy} from './custody-launch-creator-policy.mjs';
+import {createCustodyPromotionLaunchCreatorPolicy,requireCustodyPromotionLaunchCreatorPolicy} from './custody-launch-promotion-creator.mjs';
 import {launchServiceExact as exact} from './custody-launch-service-quote.mjs';
 import {decodeCustodyWire,custodyHash} from './custody-native-costs.mjs';
 import {requireOwnedCustodyPreparationRepository} from './postgres-store.mjs';
 import {requireCustodyPreparationCommit} from './postgres/custody-preparations.mjs';
 import {trackProcessOperation} from './process-lifecycle.mjs';
+import {promotionLaunchConsentScope,promotionLaunchSendMarker,promotionLaunchConsentMaterial,verifyPromotionLaunchConsentRecord,verifyPromotionNativeEconomics} from './custody-launch-promotion-consent.mjs';
+import {reviewPromotionLaunchEconomics} from './custody-launch-promotion-economics.mjs';
+import {checkContributions} from './custody-launch-wallet-contributions.mjs';
+import {formatPromotionPolicyConsent} from './custody-launch-promotion-consent-public.mjs';
+export {verifyLaunchWalletContributions,verifyPromotionLaunchWalletContributions} from './custody-launch-wallet-contributions.mjs';
 
 const kind='protected-v3-launch-wallet',mutations=new WeakMap();
 const transition=(name,work)=>{mutations.set(work,name);return work;};
 export function requireLaunchWalletMutation(work){
  const name=mutations.get(work);assert(name,'Actual private launch wallet transition required.');return name;
 }
-export function verifyLaunchWalletContributions(pins,walletTransactionBase64){
- return checkContributions(pins,walletTransactionBase64,false);
-}
-function checkContributions(pins,walletTransactionBase64,agency){
- const {creator,mint,authority,transactionBase64}=exact(pins,['creator','mint','authority','transactionBase64']);
- const original=decodeCustodyWire(transactionBase64),signed=decodeCustodyWire(walletTransactionBase64);
- assert(!original.signatures.length&&new Set([creator,mint,authority]).size===3&&original.requiredSigners[0]===creator
-  &&same([...original.requiredSigners].sort(),[creator,mint,...(agency?[]:[authority])].sort()),'Exact unsigned launch signer inventory required.');
- assert(original.message.equals(signed.message)&&same(original.requiredSigners,signed.requiredSigners),'Launch wallet message differs from the retained original.');
- const signatures=new Map(signed.signatures.map(s=>[s.publicKey,s.signature]));
- assert(signatures.size===2&&signatures.has(creator)&&signatures.has(mint),'Only creator and mint signatures are accepted.');
- return {creatorSignature:signatures.get(creator),mintSignature:signatures.get(mint),messageHash:signed.messageHash,wireHash:signed.wireHash,financialAdmission:false};
-}
 
 // The sealed alias is created only by the successful unsigned review. RPC proof
 // alone cannot stand in for either archived signature or the reviewed message.
 export async function requireStandardLaunchArchive({store,binding,setup,transaction}){
+ return requireLaunchArchive({store,binding,setup,transaction},false);
+}
+export async function requirePromotionLaunchArchive({store,binding,setup,transaction}){
+ const saved=await requireLaunchArchive({store,binding,setup,transaction},true);
+ consentBeforeSend(await retainedPromotionConsent(store,saved.row,saved.partial),setup);return saved;
+}
+export async function requirePromotionLaunchConsent({store,binding,setup,transaction}){
+ const saved=await requireLaunchArchive({store,binding,setup,transaction},true);
+ return consentBeforeSend(await retainedPromotionConsent(store,saved.row,saved.partial),setup);
+}
+export async function readPromotionLaunchPolicyConsent(options){
+ const {store,binding,setup,transaction}=exact(options,['store','binding','setup','transaction']);
+ const archive=await requireLaunchArchive({store,binding,setup,transaction},true),saved=await retainedPromotionConsent(store,archive.row,archive.partial);
+ consentBeforeSend(saved,setup);
+ return formatPromotionPolicyConsent({consent:saved.consent,record:setup.registration,transaction,binding});
+}
+async function requireLaunchArchive({store,binding,setup,transaction},promotion){
  const repository=requireOwnedCustodyPreparationRepository(store),mint=setup.mint;
  const alias=custodyHash({kind,binding,mint});
  const result=await repository.read({preparationId:alias,aliasKeys:[alias]});
  assert.equal(requireOwnedCustodyPreparationRepository(store),repository);
  const {row,aliases,partials}=requireCustodyPreparationCommit(result.receipt,repository);
- assert(row?.kind===kind&&same(row.binding,binding)&&same(aliases,[{key:alias,preparationId:row.preparationId}])&&partials.length===1,'Retained Standard launch wallet archive required.');
+ assert(row?.kind===kind&&(promotion?row.launchMode==='paid-promotion':!Object.hasOwn(row,'launchMode'))&&same(row.binding,binding)&&same(aliases,[{key:alias,preparationId:row.preparationId}])&&partials.length===1,'Retained matching launch mode wallet archive required.');
  const {createdAt,preparationId,...material}=row,request=row.request,registration=structuredClone(request.registration);
  assert(custodyHash(material)===preparationId&&request.mint===mint&&request.preparationId===setup.preparationId
   &&row.metadataStatementHash===setup.metadataStatementHash&&same(row.walletSigners,[setup.creator,mint])
   &&registration.marketingAgency&&request.serviceQuoteId===setup.canonicalPolicy.launchServiceFee?.quoteId,'Retained launch wallet preparation differs.');
+ if(promotion)assert(request.promotionQuoteId===setup.canonicalPolicy.promotion?.quoteId&&typeof request.promotionQuoteId==='string'
+  &&registration.creatorLaunchBurn?.quoteId===request.promotionQuoteId,'Retained promotion launch quote differs.');
+ else assert(!Object.hasOwn(request,'promotionQuoteId')&&!registration.creatorLaunchBurn,'Promotion archive requires its dedicated verifier.');
  const [partial]=partials,creator=setup.creator;
  const facts=checkContributions({creator,mint,authority:binding.authority,transactionBase64:request.transactionBase64},partial.walletTransactionBase64,true);
  assert(same(partial,{version:1,preparationId,publicKey:creator,mint,walletTransactionBase64:partial.walletTransactionBase64,...facts})
@@ -68,7 +82,21 @@ export async function requireStandardLaunchArchive({store,binding,setup,transact
    &&meta.preBalances[authority]===meta.postBalances[authority]&&String(meta.fee)===row.economics.networkFeeLamports
    &&meta.preBalances[0]-meta.postBalances[0]>=meta.fee+Number(row.economics.treasuryCreditLamports)
    &&BigInt(meta.preBalances[0])-BigInt(meta.postBalances[0])<=BigInt(row.economics.creatorDebitLamports),'Finalized Standard creator debit differs from the private approval.');
+  if(promotion)verifyPromotionNativeEconomics(row,transaction,keys,binding);
  }
+ if(promotion)return structuredClone({row,partial});
+}
+
+async function retainedPromotionConsent(store,row,partial){
+ const repository=requireOwnedCustodyPreparationRepository(store),marker=promotionLaunchSendMarker(row,partial);
+ const read=async scope=>{const result=await repository.read(scope);assert.equal(requireOwnedCustodyPreparationRepository(store),repository);const saved=requireCustodyPreparationCommit(result.receipt,repository);assert(!saved.aliases.length&&!saved.partials.length);return saved.row;};
+ const consent=await read(promotionLaunchConsentScope(row.preparationId)),send=await read({preparationId:marker.preparationId});
+ if(send){const {maximumAuthorityDebitLamports,consentId,...base}=send;assert(same(base,marker)&&/^[1-9]\d*$/.test(maximumAuthorityDebitLamports)&&(consentId===undefined||/^[a-f0-9]{64}$/.test(consentId)),'Retained promotion send marker differs.');}
+ return{consent,marker:send,facts:consent?verifyPromotionLaunchConsentRecord({row,partial,consent}):null};
+}
+function consentBeforeSend(saved,setup){
+ assert(saved.consent&&saved.marker?.consentId===saved.facts.consentId,'Durable promotion consent must precede the exact send marker; legacy transport cannot be upgraded.');
+ if(setup)assert(setup.registration.policySignature===saved.consent.policySignature&&same(setup.canonicalPolicy,saved.facts.canonicalPolicy),'Setup must consume the exact retained promotion consent.');return saved.facts;
 }
 
 // The selected writer rechecks the sealed retirement alias while it holds
@@ -117,9 +145,17 @@ export async function standardMetadataLease({generation,mint,preparationId,reser
 }
 
 export function createCustodyLaunchWallet(options){
+ return createLaunchWallet(options,false);
+}
+export function createCustodyPromotionLaunchWallet(options){
+ return createLaunchWallet(options,true);
+}
+// Both named factories close over this selection. Caller JSON, callbacks and
+// retained rows cannot choose a verifier, transport or another launch mode.
+function createLaunchWallet(options,promotion){
  const {custodyResident}=exact(options,['custodyResident']),owner=requireDevnetGenerationCustodyResident(custodyResident);
  const {store,generation,policy,rewardStore}=owner,repository=requireOwnedCustodyPreparationRepository(store);
- const verifier=createCustodyLaunchCreatorPolicy({custodyResident}),g=policy.generation;
+ const verifier=promotion?createCustodyPromotionLaunchCreatorPolicy({custodyResident}):createCustodyLaunchCreatorPolicy({custodyResident}),g=policy.generation;
  const binding={generationId:g.generationId,generationIdentityDigest:generation.publicDescriptor().generationIdentityDigest,
   genesisHash:g.genesisHash,authority:g.deployment.authority,programId:g.deployment.programId,programDataSha256:g.deployment.programDataSha256};
  const captures=new WeakMap(),active=new Set();let stopped=false;
@@ -135,6 +171,7 @@ export function createCustodyLaunchWallet(options){
  }
  async function economics(request,signed){
   if(!request.registration.marketingAgency)return undefined;
+  if(promotion){const result=await reviewPromotionLaunchEconomics({custodyResident,request,walletTransactionBase64:signed||null});check();return result;}
   const {connection}=requireDevnetGenerationAdmission(generation).context;
   const wire=decodeCustodyWire(signed||request.transactionBase64),claim=request.registration.launchServiceFee;
   const addresses=[request.registration.creatorWallet,claim.recipient,binding.authority];
@@ -152,7 +189,7 @@ export function createCustodyLaunchWallet(options){
  }
  function original(request,metadataStatementHash,costs,resolved,tickerLease){
   const wire=decodeCustodyWire(request.transactionBase64),walletSigners=[request.registration.creatorWallet,request.mint];
-  const material={version:1,kind,binding,request,metadataStatementHash,messageHash:wire.messageHash,walletSigners,...(costs?{economics:costs,resolved}:{}),...(tickerLease?{tickerLease}:{})};
+  const material={version:1,kind,...(promotion?{launchMode:'paid-promotion'}:{}),binding,request,metadataStatementHash,messageHash:wire.messageHash,walletSigners,...(costs?{economics:costs,resolved}:{}),...(tickerLease?{tickerLease}:{})};
   return {...material,preparationId:custodyHash(material)};
  }
  function contribution(row,walletTransactionBase64){
@@ -162,7 +199,7 @@ export function createCustodyLaunchWallet(options){
   return {version:1,preparationId:row.preparationId,publicKey:creator,mint,walletTransactionBase64,...signatures};
  }
  function retained({row,partials}){
-  assert(row?.kind===kind&&same(row.binding,binding),'Actual retained launch wallet original required.');
+  assert(row?.kind===kind&&(promotion?row.launchMode==='paid-promotion':!Object.hasOwn(row,'launchMode'))&&same(row.binding,binding),'Actual retained matching launch mode wallet original required.');
   const {createdAt,...material}=row;
   assert(same(material,original(row.request,row.metadataStatementHash,row.economics,row.resolved,row.tickerLease))&&partials.length<=1,'Retained launch wallet original differs.');
   if(partials.length)assert(same(partials[0],contribution(row,partials[0].walletTransactionBase64)),'Retained launch wallet contributions differ.');
@@ -319,10 +356,11 @@ export function createCustodyLaunchWallet(options){
   assert(row.request.registration.marketingAgency&&row.request.mint===mint,'Exact Standard wallet scope required.');
   const respond=status=>({mint,preparationId,messageHash:row.messageHash,signature:partial?.creatorSignature||null,status,originalOnly:true,financialAdmission:false});
   if(!partial){assert(!send,'Retained creator and mint signatures required.');return respond(await expireUnsigned(row)?'expired-unsigned':'prepared');}
-  const marker={version:1,kind:'standard-v3-launch-send',walletPreparationId:preparationId,binding,mint,messageHash:row.messageHash,wireHash:partial.wireHash,signature:partial.creatorSignature};
+  const marker={version:1,kind:promotion?'promotion-v3-launch-send':'standard-v3-launch-send',walletPreparationId:preparationId,binding,mint,messageHash:row.messageHash,wireHash:partial.wireHash,signature:partial.creatorSignature};
   marker.preparationId=custodyHash(marker);
   const matchesMarker=saved=>{
    const {maximumAuthorityDebitLamports,...original}=saved;
+   if(promotion){const {consentId,...base}=original;return same(base,marker)&&(consentId===undefined||consentId===promotionLaunchConsentScope(preparationId).preparationId)&&/^[1-9]\d*$/.test(maximumAuthorityDebitLamports);}
    return same(original,marker)&&/^[1-9]\d*$/.test(maximumAuthorityDebitLamports);
   };
   const scope={preparationId:marker.preparationId};
@@ -336,6 +374,11 @@ export function createCustodyLaunchWallet(options){
    assert(tx&&Number.isSafeInteger(tx.slot)&&tx.slot>g.baseline.slot&&status.slot===tx.slot&&tx.meta&&same(status.err,tx.meta.err)
     &&wire.message.equals(Buffer.from(tx.transaction.message.serialize()))&&same(tx.transaction.signatures,[partial.creatorSignature,partial.mintSignature]),'Finalized creator wire differs from the retained original.');
    check();
+   if(promotion&&status.err===null){
+    assert(same(row.resolved,{writable:tx.meta.loadedAddresses?.writable?.map(String),readonly:tx.meta.loadedAddresses?.readonly?.map(String)}),'Promotion native lookup resolution differs.');
+    const keys=[...wire.transaction.message.staticAccountKeys.map(String),...row.resolved.writable,...row.resolved.readonly];
+    verifyPromotionNativeEconomics(row,tx,keys,binding);
+   }
    if(status.err!==null){
     // The creator paid the network fee. Never release a claim on expiry,
     // missing history, or a failure without the matching finalized wire.
@@ -345,19 +388,23 @@ export function createCustodyLaunchWallet(options){
      &&Array.isArray(preBalances)&&preBalances.length===keyCount&&preBalances.length===postBalances?.length
      &&preBalances.every((v,i)=>Number.isSafeInteger(v)&&Number.isSafeInteger(postBalances[i])&&v-postBalances[i]===(i===0?fee:0))
      &&Array.isArray(preTokenBalances)&&same(preTokenBalances,postTokenBalances),'Finalized Standard failure must be fee-only.');
-    const failure={kind:'standard-v3-launch-failed',sendId:marker.preparationId,signature:marker.signature,wireHash:marker.wireHash,binding,slot:tx.slot};
+    const failure={kind:promotion?'promotion-v3-launch-failed':'standard-v3-launch-failed',sendId:marker.preparationId,signature:marker.signature,wireHash:marker.wireHash,binding,slot:tx.slot};
     failure.preparationId=custodyHash({kind:failure.kind,sendId:failure.sendId});
     const committed=await repository.transact({preparationId:failure.preparationId},transition('prepare',()=>({row:failure})));
     assert(same(requireCustodyPreparationCommit(committed.receipt,repository).row,failure));check();
    }
    return respond(status.err===null?'finalized':'failed');
   };
-  if(saved.row){assert(matchesMarker(saved.row),'Retained creator transport differs.');return observed();}
+  if(saved.row){assert(matchesMarker(saved.row),'Retained creator transport differs.');if(promotion&&send)consentBeforeSend(await retainedPromotionConsent(store,row,partial));return observed();}
   if(!send)return respond('wallet-archived');
+  const approved=promotion?await retainedPromotionConsent(store,row,partial):null;
+  if(promotion)assert(approved.consent&&!approved.marker,'Retained durable promotion consent required before first transport.');
+  const deadline=promotion?approved.facts.reviewExpiresAt:0;
   const expired=requireCustodyPreparationCommit((await repository.read(expiryScope(preparationId))).receipt,repository);check();
   assert(!expired.row,'Expired unsigned Standard launch cannot be submitted.');
   const revalidate=async(heldId=null)=>{
-   const capacity=await requireStandardLaunchTransport(value,custodyResident,heldId);check();
+   const capacity=promotion?await (await import('./custody-launch-promotion-intake.mjs')).requirePromotionLaunchTransport(value,custodyResident,heldId)
+    :await requireStandardLaunchTransport(value,custodyResident,heldId);check();
    const reviewed=await verifier.reviewUnsigned(row.request);check();
    assert(same(reviewed.resolved,row.resolved),'Retained Standard lookup resolution changed.');
    const costs=await economics(row.request,partial.walletTransactionBase64);
@@ -367,39 +414,62 @@ export function createCustodyLaunchWallet(options){
   };
   const capacity=await revalidate();
   let consumed=false;
-  const committed=await repository.transact(scope,transition('standard-send',({row:prior})=>{
-   if(prior){assert(matchesMarker(prior));return {row:prior};}
-   consumed=true;return {row:{...marker,maximumAuthorityDebitLamports:capacity.maximumAuthorityDebitLamports},capacity};
+  const committed=await repository.transact(scope,transition('standard-send',({row:prior,databaseNow})=>{
+   if(prior){assert(matchesMarker(prior)&&(!promotion||prior.consentId===approved.facts.consentId));return {row:prior};}
+   assert(!promotion||databaseNow<deadline,'Expired promotion consent.');
+   consumed=true;return {row:{...marker,maximumAuthorityDebitLamports:capacity.maximumAuthorityDebitLamports,...(promotion?{consentId:approved.facts.consentId}:{})},capacity};
   }));
   assert(matchesMarker(requireCustodyPreparationCommit(committed.receipt,repository).row));check();
   if(!consumed)return observed();
   await revalidate(marker.preparationId);
+  let clock,start;
+  if(promotion){
+   start=performance.now();
+   const c=await repository.transact({preparationId:approved.consent.preparationId},transition('prepare',s=>{
+    assert(same(s.row,approved.consent)&&Number.isSafeInteger(s.databaseNow)&&s.databaseNow<deadline,'Expired promotion consent.');clock=s.databaseNow;return{row:s.row};
+   }));
+   assert(same(requireCustodyPreparationCommit(c.receipt,repository).row,approved.consent));check();
+  }
   const wire=decodeCustodyWire(partial.walletTransactionBase64);
+  if(promotion)assert(clock+Math.ceil(performance.now()-start)<deadline,'Expired promotion consent.');
   try{
    const signature=await connection.sendRawTransaction(wire.raw,{skipPreflight:false,maxRetries:0,preflightCommitment:'finalized'});
    return respond(signature===partial.creatorSignature?'submitted':'uncertain');
   }catch{return respond('uncertain');}
  }
  const finalizedRegistration=value=>run('registration',async()=>{
-  const {mint,preparationId,policySignature}=exact(value,['mint','preparationId','policySignature']);
+  const input=exact(value,promotion?['mint','preparationId']:['mint','preparationId','policySignature']),{mint,preparationId}=input;let policySignature=input.policySignature;
   assert((await standard({mint,preparationId})).status==='finalized','Finalized retained Standard wallet original required.');
   const {row,partial}=await read(preparationId),registration=structuredClone(row.request.registration);
+  if(promotion){const saved=await retainedPromotionConsent(store,row,partial);consentBeforeSend(saved);policySignature=saved.consent.policySignature;}
   registration.signature=registration.pumpFeeRoute.transaction=partial.creatorSignature;
   registration.policyStatement=launchPolicyStatement(registration);registration.policySignature=policySignature;
   return {mint,preparationId:row.request.preparationId,signature:partial.creatorSignature,registration};
  });
  const verifyConsent=value=>run('consent',async()=>{
-  const {preparationId,policySignature}=exact(value,['preparationId','policySignature']);
+  const {mint,preparationId,policySignature}=exact(value,promotion?['mint','preparationId','policySignature']:['preparationId','policySignature']);
   assert(typeof policySignature==='string'&&policySignature.length<=88,'Bounded creator policy signature required.');
-  const {row,partial}=await read(preparationId);assert(partial,'Retained creator and mint signatures required.');
+  const {row,partial}=await read(preparationId);
+  if(promotion)assert(row.request.mint===mint,'Paid consent mint scope differs from the retained original.');
+  assert(partial,'Retained creator and mint signatures required.');
+  if(promotion){const saved=await retainedPromotionConsent(store,row,partial);check();if(saved.marker)consentBeforeSend(saved);if(saved.consent){assert(saved.consent.policySignature===policySignature,'Retained promotion consent signature differs.');return saved.facts;}}
   const request=structuredClone(row.request),registration=request.registration;
   request.transactionBase64=partial.walletTransactionBase64;
   registration.signature=registration.pumpFeeRoute.transaction=partial.creatorSignature;
   registration.policyStatement=launchPolicyStatement(registration);registration.policySignature=policySignature;
   const proof=await verifier.verify(request);check();
-  return requireCustodyLaunchCreatorPolicy(proof,{custodyResident,mint:request.mint,preparationId:request.preparationId,messageHash:row.messageHash});
+  const pins={custodyResident,mint:request.mint,preparationId:request.preparationId,messageHash:row.messageHash};
+  const facts=promotion?requireCustodyPromotionLaunchCreatorPolicy(proof,pins):requireCustodyLaunchCreatorPolicy(proof,pins);if(!promotion)return facts;
+  const proposed=promotionLaunchConsentMaterial({row,partial,facts,policySignature});
+  const committed=await repository.transact({preparationId:proposed.preparationId},transition('prepare',({row:prior,databaseNow})=>{
+   if(prior){verifyPromotionLaunchConsentRecord({row,partial,consent:prior});assert(prior.policySignature===policySignature);return{row:prior};}
+   assert(Number.isSafeInteger(databaseNow)&&databaseNow<proposed.reviewExpiresAt,'Private promotion consent review expired before durable insert.');return{row:{...proposed,createdAt:new Date(databaseNow).toISOString()}};
+  }));check();
+  const receipt=verifyPromotionLaunchConsentRecord({row,partial,consent:requireCustodyPreparationCommit(committed.receipt,repository).row}),saved=await retainedPromotionConsent(store,row,partial);check();
+  assert(saved.facts?.consentId===receipt.consentId,'Durable promotion consent readback differs.');if(saved.marker)consentBeforeSend(saved);return saved.facts;
  });
  return Object.freeze({prepare,submitWallet,recover,verifyConsent,finalizedRegistration,
+  ...(promotion?{inspectPromotion:value=>run('inspect-promotion',()=>inspectStandard(value)),submitPromotion:value=>run('submit-promotion',()=>standard(value,true)),recoverPromotion:value=>run('recover-promotion',()=>standard(value))}:{}),
   inspectStandard:value=>run('inspect-standard',()=>inspectStandard(value)),cancelUnprepared:value=>run('cancel-unprepared',()=>inspectStandard(value,true)),
   submitStandard:value=>run('submit-standard',()=>standard(value,true)),recoverStandard:value=>run('recover-standard',()=>standard(value)),stop(){stopped=true;verifier.stop();},
   async drain(){while(active.size)await Promise.allSettled([...active]);await verifier.drain();}});
