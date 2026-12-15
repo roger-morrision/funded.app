@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import {isDeepStrictEqual} from 'node:util';
+import {performance} from 'node:perf_hooks';
+import {PublicKey} from '@solana/web3.js';
 import {qaSourceFinancialProjectionV4} from './devnet-qa-source-contract-v4.mjs';
 import {QA_SOURCE_GENESIS, QA_SOURCE_META, qaSourceDigest} from './devnet-qa-source-fence.mjs';
 import {verifyQaSourceHistory} from './devnet-qa-source-history-v4.mjs';
@@ -8,6 +10,19 @@ const BOUND=128, WINDOW=30_000;
 const families=new Set(['collections','v3Settlements','v3BuybackOrders','v3CreatorWalletPayout','tickets','actors']);
 const signatureOf=({bucket,key,row})=>bucket==='collections'?key:bucket==='v3Settlements'?row.settlementSignature:
  ['v3BuybackOrders','v3CreatorWalletPayout'].includes(bucket)?row.signature:null;
+const blockOptions=Object.freeze({commitment:'finalized',transactionDetails:'none',rewards:false});
+
+// The caller is bounded even when an SDK read never settles. The underlying
+// readonly request may continue; every resumed continuation must pass active()
+// before another read, cursor publication or aggregate advancement.
+async function deadline(work) {
+ let timer,abandoned=false;const until=performance.now()+WINDOW;
+ const expired=()=>Object.assign(Error('Historical page observation deadline elapsed; attempt abandoned.'),{code:'HISTORY_PAGE_DEADLINE'});
+ const active=()=>{if(abandoned||performance.now()>=until)throw expired();};
+ try{return await Promise.race([Promise.resolve().then(()=>work(active)),new Promise((_,reject)=>{
+  timer=setTimeout(()=>{abandoned=true;reject(expired());},WINDOW);
+ })]);}finally{abandoned=true;clearTimeout(timer);}
+}
 
 // Keep source joins intact. A component that itself exceeds the native proof
 // bound is unavailable; pagination never discards a dependency to make it fit.
@@ -81,34 +96,68 @@ function pageState(projection,mint,nodes) {
 // Offline, read-only inventory, NOT an admission/quiescence proof. It cannot be
 // passed to composite promotion: existing fresh same-snapshot 128/30s admission
 // remains unchanged. Finalized originals may span several bounded observations;
-// mutable state and genesis are re-read before and after every native page.
+// mutable state, endpoint and genesis are re-read before/after every native page.
+// The original finalized block anchors transaction observations, not historical
+// account-bank state: native account verifiers still read current finalized data.
 // Checkpoints are one-use same-factory capabilities, never caller JSON cursors.
 export async function beginQaSourceHistoryInventory({readState,connection,deployment,mint,now=Date.now}) {
+ return deadline(async active=>{
  assert(typeof readState==='function'&&typeof now==='function','Historical inventory readers required.');
  const time=()=>{const value=now();assert(Number.isSafeInteger(value)&&value>=0,'Historical checkpoint clock invalid.');return value;};
+ const endpoint=connection.rpcEndpoint;
+ assert(typeof endpoint==='string'&&endpoint.length>0&&endpoint.length<=8192,'Actual configured historical RPC endpoint required.');
+ const endpointCurrent=()=>{active();assert(connection.rpcEndpoint===endpoint,'Historical inventory RPC endpoint changed.');};
  const started=time(),snapshot=structuredClone(qaSourceFinancialProjectionV4(await readState(),mint));
+ endpointCurrent();
  const stateHash=qaSourceDigest(snapshot),deploymentCopy=structuredClone(deployment),deploymentHash=qaSourceDigest(deploymentCopy);
  assert(deploymentCopy.cluster==='devnet'&&deploymentCopy.genesisHash===QA_SOURCE_GENESIS&&
   await connection.getGenesisHash()===deploymentCopy.genesisHash,'Historical inventory genesis differs.');
+ endpointCurrent();
+ const headSlot=await connection.getSlot('finalized');endpointCurrent();
+ assert(Number.isSafeInteger(headSlot)&&headSlot>0,'Historical finalized head unavailable.');
+ const block=await connection.getBlock(headSlot,blockOptions);endpointCurrent();
+ assert(typeof block?.blockhash==='string'&&String(new PublicKey(block.blockhash))===block.blockhash,'Historical finalized head blockhash unavailable.');
+ const head=Object.freeze({slot:headSlot,blockhash:block.blockhash});
  const {pages,totalRecords}=partition(snapshot),tokens=new WeakMap(),signatures=new Set();
  let coveredRecords=0;
  const issue=(cursor,checkedAt)=>{const token=Object.freeze({});tokens.set(token,{cursor,checkedAt,used:false});return token;};
  const initialTime=time();assert(initialTime>=started&&initialTime-started<WINDOW,'Historical checkpoint is stale/ahead.');
  const checkpoint=issue(0,initialTime);
- async function recheck() {
+ async function recheck(check) {
+  const current=()=>{check();assert(connection.rpcEndpoint===endpoint,'Historical inventory RPC endpoint changed.');};
+  current();
   assert(qaSourceDigest(deployment)===deploymentHash,'Historical inventory deployment changed.');
   assert(qaSourceDigest(qaSourceFinancialProjectionV4(await readState(),mint))===stateHash,'Historical inventory snapshot changed.');
+  current();
   assert(await connection.getGenesisHash()===deploymentCopy.genesisHash,'Historical inventory genesis changed.');
+  current();
+  const tip=await connection.getSlot('finalized');current();
+  assert(Number.isSafeInteger(tip)&&tip>=head.slot,'Historical finalized head regressed.');
+  const block=await connection.getBlock(head.slot,blockOptions);current();
+  assert(block?.blockhash===head.blockhash,'Historical original finalized head blockhash changed.');
+  assert(qaSourceDigest(deployment)===deploymentHash,'Historical inventory deployment changed.');
  }
  return Object.freeze({checkpoint,async readPage(token) {
   const record=tokens.get(token);
   assert(record&&!record.used,'Original unused historical page checkpoint required.');
   record.used=true;
+  return deadline(async check=>{
   const pageStarted=time();assert(pageStarted>=record.checkedAt&&pageStarted-record.checkedAt<WINDOW,'Historical checkpoint is stale/ahead.');
-  await recheck();
+  await recheck(check);check();
+  const observed=new Proxy(connection,{get(target,key){
+   const value=Reflect.get(target,key,target);if(typeof value!=='function')return value;
+   return async(...args)=>{
+    check();assert(connection.rpcEndpoint===endpoint,'Historical inventory RPC endpoint changed.');
+    const result=await value.apply(target,args);
+    check();assert(connection.rpcEndpoint===endpoint,'Historical inventory RPC endpoint changed.');
+    if(key==='getTransaction'&&result!==null)assert(args[1]?.commitment==='finalized'&&Number.isSafeInteger(result?.slot)&&
+     result.slot>0&&result.slot<=head.slot,'Historical original transaction exceeds reviewed finalized head.');
+    return result;
+   };
+  }});
   const nodes=pages[record.cursor],proof=await verifyQaSourceHistory({state:pageState(snapshot,mint,nodes),
-   connection,deployment:deploymentCopy,mint,now});
-  await recheck();
+   connection:observed,deployment:deploymentCopy,mint,now});
+  check();await recheck(check);check();
   const checkedAt=time();assert(checkedAt>=pageStarted&&checkedAt-pageStarted<WINDOW,'Historical page proof window is stale/ahead.');
   for(const signature of proof.signatures) {assert(!signatures.has(signature),'Duplicate historical page original.');signatures.add(signature);}
   coveredRecords+=nodes.length;
@@ -116,7 +165,11 @@ export async function beginQaSourceHistoryInventory({readState,connection,deploy
   assert(!complete||coveredRecords===totalRecords,'Historical inventory coverage gap.');
   return {schemaVersion:1,scope:'read-only-historical-original-inventory',status:complete?'complete':'partial',
    mint,genesisHash:deploymentCopy.genesisHash,projectionSha256:stateHash,deploymentSha256:deploymentHash,
+   rpcEndpointSha256:qaSourceDigest(endpoint),transactionHead:{...head},
+   transactionCoverage:'observed-finalized-originals-at-or-before-original-head',accountBankCoverage:'not-frozen-at-original-head',
    totalRecords,coveredRecords,pagesVerified:next,signatures:[...signatures].sort(),
    observationStartedAt:started,lastPageCheckedAt:checkedAt,checkpoint:complete?null:issue(next,checkedAt)};
+  });
  }});
+ });
 }

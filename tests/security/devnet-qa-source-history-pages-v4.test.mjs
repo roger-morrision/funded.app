@@ -29,11 +29,15 @@ async function historyFixture(count=129) {
    logMessages:['Program log: Instruction: CollectCreatorFeeV2','Program log: No creator fee to collect']}});
  }
  let time=1000;
- const connection={getGenesisHash:async()=>deployment.genesisHash,getTransaction:async(signature,options)=>{
+ const head={slot:2000,blockhash:new PublicKey(Buffer.alloc(32,44)).toBase58()},tip={slot:2000};
+ const connection={rpcEndpoint:'https://offline.invalid/?api-key=SYNTHETIC_NOT_RETAINED',
+ getSlot:async commitment=>{assert.equal(commitment,'finalized');return tip.slot;},
+ getBlock:async(slot,options)=>{assert.equal(slot,2000);assert.deepEqual(options,{commitment:'finalized',transactionDetails:'none',rewards:false});return{blockhash:head.blockhash};},
+ getGenesisHash:async()=>deployment.genesisHash,getTransaction:async(signature,options)=>{
   assert.deepEqual(options,{commitment:'finalized',maxSupportedTransactionVersion:1});requested.push(signature);return receipts.get(signature);
  }};
  const args={readState:async()=>state,connection,deployment,mint,now:()=>time};
- return {state,deployment,mint,connection,receipts,requested,args,setTime:value=>{time=value;}};
+ return {state,deployment,mint,connection,head,tip,receipts,requested,args,setTime:value=>{time=value;}};
 }
 
 test('read-only history inventory verifies 129 originals in bounded pages without widening fresh admission',async()=>{
@@ -51,6 +55,11 @@ test('read-only history inventory verifies 129 originals in bounded pages withou
  assert.deepEqual(last.signatures,[...f.receipts.keys()].sort());assert.equal(new Set(f.requested).size,129);
  assert.equal(f.requested.length,129);
  assert.deepEqual(f.state,before);
+ assert.deepEqual(last.transactionHead,{slot:2000,blockhash:f.head.blockhash});
+ assert.equal(last.transactionCoverage,'observed-finalized-originals-at-or-before-original-head');
+ assert.equal(last.accountBankCoverage,'not-frozen-at-original-head');
+ assert.match(last.rpcEndpointSha256,/^[a-f0-9]{64}$/);
+ assert(!JSON.stringify(last).includes('SYNTHETIC_NOT_RETAINED'));
 });
 
 test('history inventory refuses forged, replayed and cross-snapshot page checkpoints',async()=>{
@@ -126,4 +135,63 @@ test('read-only pages retain complete coverage across separate observation windo
  assert.equal(last.observationStartedAt,1000);assert.equal(last.lastPageCheckedAt,60000);
  assert.equal(last.startedAt,undefined);assert.equal(last.stateHash,undefined);
  await assert.rejects(verifyQaSourceHistory({state:f.state,connection:f.connection,deployment:f.deployment,mint:f.mint,now:f.args.now}),/bound exhausted/);
+});
+
+test('history inventory refuses endpoint changes and finalized head replacement or regression',async()=>{
+ for(const fault of ['endpoint','blockhash','tip']) {
+  const f=await historyFixture(1),scan=await inventory.beginQaSourceHistoryInventory(f.args);
+  if(fault==='endpoint')f.connection.rpcEndpoint='https://another-provider.invalid';
+  if(fault==='blockhash')f.head.blockhash=new PublicKey(Buffer.alloc(32,45)).toBase58();
+  if(fault==='tip')f.tip.slot=1999;
+  await assert.rejects(scan.readPage(scan.checkpoint),/endpoint|head|blockhash/i);
+  assert.equal(f.requested.length,0);
+ }
+});
+
+test('history inventory rejects receipts beyond its original finalized head and mid-page anchor changes',async()=>{
+ for(const fault of ['future-receipt','head','endpoint']) {
+  const f=await historyFixture(1),signature=[...f.receipts.keys()][0],read=f.connection.getTransaction;
+  if(fault==='future-receipt'){f.receipts.get(signature).slot=2001;f.state.collections[signature].slot=2001;}
+  const scan=await inventory.beginQaSourceHistoryInventory(f.args);
+  if(fault!=='future-receipt')f.connection.getTransaction=async(...args)=>{const tx=await read(...args);
+   if(fault==='head')f.head.blockhash=new PublicKey(Buffer.alloc(32,45)).toBase58();
+   else f.connection.rpcEndpoint='https://another-provider.invalid';return tx;};
+  await assert.rejects(scan.readPage(scan.checkpoint),/snapshot|head|endpoint/i);
+ }
+});
+
+test('history inventory abandons a stalled page at 30 seconds and never advances after its late receipt',async t=>{
+ const f=await historyFixture(1),originalRead=f.args.readState,read=f.connection.getTransaction;
+ let reads=0,release,entered,outcome;
+ f.args.readState=async()=>{reads++;return originalRead();};
+ const gate=new Promise(resolve=>{release=resolve;}),started=new Promise(resolve=>{entered=resolve;});
+ f.connection.getTransaction=async(...args)=>{entered();await gate;return read(...args);};
+ const scan=await inventory.beginQaSourceHistoryInventory(f.args);
+ t.mock.timers.enable({apis:['setTimeout']});t.after(()=>release());
+ const pending=scan.readPage(scan.checkpoint).then(value=>{outcome={value};},error=>{outcome={error};});
+ await started;t.mock.timers.tick(29999);await new Promise(resolve=>setImmediate(resolve));assert.equal(outcome,undefined);
+ t.mock.timers.tick(1);await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(outcome?.error?.code,'HISTORY_PAGE_DEADLINE');
+ const before=reads;release();await new Promise(resolve=>setImmediate(resolve));await pending;
+ assert.equal(reads,before);assert.equal(outcome.value,undefined);
+ await assert.rejects(scan.readPage(scan.checkpoint),/checkpoint/i);
+});
+
+test('history inventory also bounds stalled snapshot genesis and finalized anchor reads',async t=>{
+ const scenarios=[];
+ for(const stage of ['snapshot','getGenesisHash','getSlot','getBlock']) {
+  const f=await historyFixture(1),item={f,stage};let enabled=false,entered;
+  const gate=new Promise(resolve=>{item.release=resolve;});item.started=new Promise(resolve=>{entered=resolve;});
+  const read=stage==='snapshot'?f.args.readState:f.connection[stage];
+  const stalled=async(...args)=>{if(enabled){entered();await gate;}return read(...args);};
+  if(stage==='snapshot')f.args.readState=stalled;else f.connection[stage]=stalled;
+  item.scan=await inventory.beginQaSourceHistoryInventory(f.args);enabled=true;scenarios.push(item);
+  t.after(()=>item.release());
+ }
+ t.mock.timers.enable({apis:['setTimeout']});
+ const pending=scenarios.map(item=>item.scan.readPage(item.scan.checkpoint).then(value=>{item.value=value;},error=>{item.error=error;}));
+ await Promise.all(scenarios.map(item=>item.started));t.mock.timers.tick(30000);await new Promise(resolve=>setImmediate(resolve));
+ for(const item of scenarios){assert.equal(item.error?.code,'HISTORY_PAGE_DEADLINE',item.stage);item.release();}
+ await Promise.all(pending);await new Promise(resolve=>setImmediate(resolve));
+ for(const item of scenarios){assert.equal(item.value,undefined);assert.equal(item.f.requested.length,0);}
 });
