@@ -32,7 +32,10 @@ export function requireLaunchSetupContext(value){
  assertDevnetGenerationCustodyBootstrapCurrent(context.custodyBootstrap,context);factory.requireOwnedLaunchSetupRepository(context.store);factory.requireOwnedLaunchServiceQuoteRepository(context.store);return context;
 }
 export function requireRewardVaultSetupEligibility(value,pins){
- if(hasPromotionSetupEligibility(value))return requirePromotionSetupEligibility(value,pins);
+ if(hasPromotionSetupEligibility(value)){
+  const p=exact(pins,['context','mint','setupId']),context=requireLaunchSetupContext(p.context);
+  return requirePromotionSetupEligibility(value,{...p,context});
+ }
  const saved=eligibilities.get(value);assert(saved,'Actual private reward vault setup eligibility required.');const p=exact(pins,['context','mint','setupId']),context=requireLaunchSetupContext(p.context);saved.check();assert(saved.context===context&&saved.facts.mint===p.mint&&saved.facts.setupId===p.setupId,'Reward vault setup eligibility owner differs.');return structuredClone(saved.facts);
 }
 export function verifyRewardVaultSetupEligibility(options){
