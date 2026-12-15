@@ -5,6 +5,10 @@ import {isDeepStrictEqual} from 'node:util';
 import {processLifecycle} from '../process-lifecycle.mjs';
 import {requirePairedJournalMutation} from '../paired-claim-journal.mjs';
 
+export function pairedUnsealedInventoryClear(inventory){
+ return inventory?.aliased===false&&inventory.sealed===false&&inventory.archived===false
+  &&inventory.reserved===false&&inventory.reservationAlias===false;
+}
 function decode(record){
  if(!record)return null;
  const row=record.payload;
@@ -52,7 +56,8 @@ export function createPairedClaimRepository({pool,ensureReady,assertOwned,assert
     // Order: preparation archive -> custody payer -> paired authority ->
     // paired resource -> row. submit-wallet holds only the archive lock,
     // releases it before any eligibility reads, and never waits for paired
-    // state while holding it. Other paired mutations take only the suffix.
+    // state while holding it. A first seal locks archive then paired row.
+    // Other paired mutations take only the suffix.
     if(scope.expiry){
      await query('SELECT pg_catalog.pg_advisory_xact_lock(8249814351::bigint)');
      await query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))',['custody-payer:'+scope.expiry.genesisHash+':'+scope.authority]);
@@ -78,7 +83,23 @@ export function createPairedClaimRepository({pool,ensureReady,assertOwned,assert
    if(!mutator)output=scope.list||scope.receiptPage?rows:prior;
    else{
     let unsignedUnbound=false;
-    if(scope.expiry){
+    if(scope.expiry?.archiveState==='unsealed'&&scope.expiry.preparationId===null){
+     // This is a second inventory read AFTER taking all writer locks. A
+     // signer invocation (including an uncertain one) always belongs to
+     // a retained reservation. Reject the entire row, even if unsigned.
+     const {walletAlias,genesisHash,messageHash}=scope.expiry;
+     const found=await query(`SELECT
+      EXISTS(SELECT 1 FROM funded_private.sealed_entities WHERE bucket='custodyPreparationAliases' AND entity_key=$1) AS aliased,
+      EXISTS(SELECT 1 FROM funded_private.sealed_entities WHERE bucket='custodyPreparations' AND
+       (payload->>'pairedIntentId'=$2 OR payload#>>'{request,intentHash}'=$2 OR payload->>'messageHash'=$3)) AS sealed,
+      EXISTS(SELECT 1 FROM funded_private.sealed_entities WHERE bucket='custodyWalletPartials' AND payload->>'messageHash'=$3) AS archived,
+      EXISTS(SELECT 1 FROM funded_private.custody_reservations WHERE genesis_hash=$4 AND authority=$5 AND
+       (message_hash=$3 OR payload#>>'{request,intentHash}'=$2)) AS reserved,
+      EXISTS(SELECT 1 FROM funded_private.custody_reservation_aliases WHERE genesis_hash=$4 AND authority=$5 AND
+       (payload->>'intentHash'=$2 OR payload->>'intentId'=$2)) AS "reservationAlias"`,
+      [walletAlias,scope.intentId,messageHash,genesisHash,scope.authority]);
+     unsignedUnbound=pairedUnsealedInventoryClear(found.rows[0]);
+    }else if(scope.expiry?.archiveState==='sealed'){
      const {preparationId,genesisHash,messageHash}=scope.expiry;
      const found=await query(`SELECT p.payload,
       EXISTS(SELECT 1 FROM funded_private.sealed_entities WHERE bucket='custodyWalletPartials' AND entity_key LIKE $1||':%') AS archived,

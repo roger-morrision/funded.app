@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import pg from 'pg';
 import {syncBuiltinESMExports} from 'node:module';
 import {createServer} from 'node:http';
 import {once} from 'node:events';
@@ -49,6 +50,59 @@ async function exercise(t,kind,mode='paid'){
  const selector={schemaVersion:1,kind,mint:i.mint,wallet:i.wallet};
  await call('prepare',selector,401,'wrong');await call('prepare',{...selector,kind:'x'},503);
  await call('prepare',{...selector,amountUnits:'1'},503);
+ if(mode==='unsealed'||mode==='late-seal'){
+  const inventory=async()=> (await f.control.query(`SELECT
+   (SELECT count(*)::int FROM funded_private.sealed_entities WHERE bucket='custodyPreparationAliases') AS aliases,
+   (SELECT count(*)::int FROM funded_private.sealed_entities WHERE bucket='custodyPreparations') AS seals,
+   (SELECT count(*)::int FROM funded_private.sealed_entities WHERE bucket='custodyWalletPartials') AS partials,
+   (SELECT count(*)::int FROM funded_private.custody_reservation_aliases) AS reservations`)).rows[0];
+  const empty=await inventory();assert.equal(empty.partials,0);assert.equal(empty.reservations,0);
+  const entered=Promise.withResolvers(),resume=Promise.withResolvers();
+  let delayed;
+  if(mode==='late-seal'){
+   // Pause only the first archive transaction, after the live native check
+   // and before obtaining the real PG lock. The competing owner can expire.
+   const query=pg.Client.prototype.query;let pause=true;
+   t.mock.method(pg.Client.prototype,'query',function(...args){
+    if(pause&&args[0]==='SELECT pg_catalog.pg_advisory_xact_lock(8249814351::bigint)'){
+     pause=false;entered.resolve();return resume.promise.then(()=>query.apply(this,args));
+    }
+    return query.apply(this,args);
+   });
+   delayed=call('prepare',selector,503);
+   await Promise.race([entered.promise,delayed.then(()=>assert.fail('Expected paired seal to reach its archive lock.'))]);
+  }else{
+   // Interrupt the live check between the two separate durable commits.
+   f.connection.isBlockhashValid=async()=>({context:{slot:f.clock.slot+1},value:false});
+   await call('prepare',selector,503);await first.stop();
+  }
+  let original,fresh;
+  try{
+   const result=await f.control.query('SELECT payload FROM funded_private.paired_claim_journal');
+   assert.equal(result.rowCount,1);original=result.rows[0].payload;
+   assert.equal(original.status,'prepared');assert.equal(original.revision,1);
+   assert.deepEqual(await inventory(),empty);
+   const next=await restart();f.clock.slot+=100;
+   const nextHash=String(Keypair.fromSeed(new Uint8Array(32).fill(61)).publicKey);
+   f.connection.getBlockHeight=async()=>501;
+   f.connection.isBlockhashValid=async hash=>({context:{slot:f.clock.slot+1},value:hash===nextHash});
+   f.connection.getLatestBlockhashAndContext=async()=>({context:{slot:f.clock.slot+1},value:{blockhash:nextHash,lastValidBlockHeight:800}});
+   fresh=(await next.service.call('prepare',selector)).results[0];
+   assert.equal(fresh.status,'awaiting-wallet-signature');
+   assert.notEqual(fresh.intentId,original.intentId);assert.notEqual(fresh.messageHash,original.phases.funding.messageHash);
+  }finally{resume.resolve();if(delayed)await delayed;}
+  const expired=await f.journal.readIntent({generationId,intentId:original.intentId});
+  assert.equal(expired.status,'expired');assert.equal(expired.revision,2);
+  const {unsignedExpiry,...prior}=expired.phases.funding;assert.deepEqual(prior,original.phases.funding);
+  assert.equal(unsignedExpiry.archiveState,'unsealed');assert.equal(unsignedExpiry.preparationId,null);
+  assert.equal(unsignedExpiry.messageHash,prior.messageHash);assert.match(unsignedExpiry.walletAlias,/^[0-9a-f]{64}$/);
+  assert.equal(unsignedExpiry.blockhash,prior.before.blockhash);assert.equal(unsignedExpiry.finalizedBlockHeight,501);
+  assert.ok(unsignedExpiry.invalidAtSlot>=prior.before.slot);
+  assert.deepEqual(await inventory(),{...empty,seals:empty.seals+1,aliases:empty.aliases+1});
+  const archived=await f.control.query("SELECT payload FROM funded_private.sealed_entities WHERE bucket='custodyPreparations' AND entity_key=$1",[fresh.preparationId]);
+  assert.equal(archived.rows[0].payload.pairedIntentId,fresh.intentId);
+  assert.equal((await rows()).length,0);assert.equal(opens,0);assert.equal(sends,0);return;
+ }
  const {results:[p]}=await call('prepare',selector);
  assert.equal(p.status,'awaiting-wallet-signature');assert.equal(p.intendedAmountUnits,i.amountUnits);
  assert.equal(p.quoteMint,i.quoteMint);assert.equal(p.tokenProgram,i.tokenProgram);assert.equal(p.decimals,i.decimals);
@@ -187,3 +241,5 @@ test('paired unsigned expiry preserves old evidence and a late wallet cannot bin
 test('paired approval archived during expiry blocks retirement and a fresh wallet prompt',t=>exercise(t,'creator','race'));
 test('paired restart explicitly resumes only a committed never-invoked wallet-first reservation',t=>exercise(t,'referral','resume'));
 test('paired ambiguous send stays pending until an exact failed terminal records the fee without reauthorization',t=>exercise(t,'creator','failed'));
+test('paired restart retires a finalized expired intent interrupted before its first wallet seal',t=>exercise(t,'creator','unsealed'));
+test('paired unsigned expiry fences a delayed first wallet seal after a new prompt wins',t=>exercise(t,'referral','late-seal'));

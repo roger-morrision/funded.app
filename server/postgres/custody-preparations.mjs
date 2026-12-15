@@ -102,6 +102,17 @@ export function createCustodyPreparationRepository({pool,ensureReady,assertOwned
        const generationState=(await query("SELECT payload FROM funded_private.generation_registry WHERE entity_key='active'")).rows[0]?.payload;
        requireStandardVaultCapacity(output.capacity,{row,metadata,generationState});
       }
+      if(kind==='prepare'&&row.request?.family==='paired'){
+       // A live native check can precede a competing unsigned expiry.
+       // Recheck under the same archive lock, before either INSERT.
+       const claim=(await query('SELECT payload FROM funded_private.paired_claim_journal WHERE generation_id=$1 AND intent_id=$2 FOR SHARE',
+        [row.binding.generationId,row.pairedIntentId])).rows[0]?.payload;
+       const funding=claim?.phases?.funding;
+       assert(claim?.status==='prepared'&&claim.revision===1&&claim.intentId===row.request.intentHash
+        &&funding?.messageHash===row.messageHash&&same(Object.keys(funding).sort(),['before','beforeHash','messageHash'])
+        &&same(row.request.adapter.input,{intent:claim.intent,phase:'funding',before:funding.before}),
+        'First wallet seal requires its original open paired intent.');
+      }
       await insert('custodyPreparations',before.preparationId,row);
      }
      for(const key of scope.aliasKeys)if(!before.aliases.some(a=>a.key===key))await insert('custodyPreparationAliases',key,{preparationId:before.preparationId});

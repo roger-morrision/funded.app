@@ -135,3 +135,13 @@ test('paired native failure binds the exact wallet fee and cannot be inferred fr
   assert.throws(()=>pairedFailureEvidence({...terminal,...delta},'10000'));
  assert.throws(()=>pairedFailureEvidence(terminal,'5000'));
 });
+
+test('unsealed paired expiry needs explicit absence of every alias, preparation, wallet partial and global reservation',async()=>{
+ const {pairedUnsealedInventoryClear}=await import('../server/postgres/paired-claims.mjs');
+ const clear={aliased:false,sealed:false,archived:false,reserved:false,reservationAlias:false};
+ assert.equal(pairedUnsealedInventoryClear(clear),true);
+ for(const key of Object.keys(clear)){
+  for(const value of [true,null,undefined,'false',0])assert.equal(pairedUnsealedInventoryClear({...clear,[key]:value}),false);
+ }
+ assert.equal(pairedUnsealedInventoryClear(null),false);
+});

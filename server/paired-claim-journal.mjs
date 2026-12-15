@@ -157,9 +157,19 @@ export function createPairedClaimJournal({store,connection,now=Date.now}){
     genesisHash:g.genesisHash,authority:g.deployment.authority};
    const alias=pairedClaimDigest({domain:'custody-paired-wallet-v1',...binding,intentId:row.intentId,phase:'funding'});
    const {row:sealed,partials}=await postgresFactory.requireOwnedCustodyPreparationRepository(store).read({preparationId:'0'.repeat(64),aliasKeys:[alias]});
-   if(!sealed||partials.length)return row;
-   assert.deepEqual(sealed.binding,binding);assert.equal(sealed.messageHash,messageHash);
-   if(p.preparationId!==undefined)assert.equal(p.preparationId,sealed.preparationId);
+   if(partials.length)return row;
+   if(sealed){
+    assert.deepEqual(sealed.binding,binding);assert.equal(sealed.messageHash,messageHash);
+    if(p.preparationId!==undefined)assert.equal(p.preparationId,sealed.preparationId);
+   }else{
+    // A stop between reserveIntent and the first wallet seal leaves only
+    // the initial revision. Never reinterpret a lookup by ID as unsealed.
+    if(p.preparationId!==undefined||row.revision!==1)return row;
+    assert.equal(requirePairedClaimIntent(row.intent).intentHash,row.intentId);
+    assert.equal(row.intent.programId,g.deployment.programId);assert.equal(row.intent.programDataSha256,g.deployment.programDataSha256);
+    assert.equal(funding.beforeHash,pairedClaimDigest(before));
+    assert.equal(messageHash,pairedClaimDigest(buildPairedClaimTransaction({intent:row.intent,phase:'funding',before}).serializeMessage()));
+   }
    await generation.assertReleaseCurrent();
    const config={commitment:'finalized',minContextSlot:before.slot};
    const height=await connection.getBlockHeight(config);
@@ -167,7 +177,7 @@ export function createPairedClaimJournal({store,connection,now=Date.now}){
    const valid=await connection.isBlockhashValid(before.blockhash,config);
    if(!pairedExpiryObserved(before,height,valid))return row;
    await generation.assertReleaseCurrent();accepting();
-   const expiry={preparationId:sealed.preparationId,genesisHash:g.genesisHash,messageHash};
+   const expiry={preparationId:sealed?.preparationId??null,archiveState:sealed?'sealed':'unsealed',walletAlias:alias,genesisHash:g.genesisHash,messageHash};
    return durable({...scopeOf(row),expiry},({row:current,unsignedUnbound})=>{
     if(!unsignedUnbound||!pairedUnsignedOnly(current))return{row:current};
     cas(current,row.revision);assert.deepEqual(current.phases.funding,funding);
