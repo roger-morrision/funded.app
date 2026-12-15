@@ -72,7 +72,10 @@ export async function persistDevnetMetadataPacket({packet,directory}){
   const dir=resolve(directory),parent=await packetDirectory(dirname(dir));let existing=false;
   check(dir!==parse(dir).root,'Archive directory cannot be a filesystem root');
   try{await lstat(dir);existing=true;}catch(error){if(error.code!=='ENOENT')throw error;}
-  if(existing){await loadDevnetMetadataPacket({directory:dir,expectedManifestSha256:packet.manifestSha256});return packet;}
+  if(existing){
+    await loadDevnetMetadataPacket({directory:dir,expectedManifestSha256:packet.manifestSha256});
+    await syncDirectory(parent);return packet;
+  }
   // Publish a complete nonempty directory atomically. A crash during a write
   // leaves only an isolated sibling staging directory, never a partial final
   // pathname. Concurrent publishers cannot replace a committed nonempty dir.
