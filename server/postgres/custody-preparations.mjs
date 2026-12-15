@@ -8,6 +8,7 @@ import {readLockedCustodyMetadata} from './custody-reservations.mjs';
 import {requireStandardVaultCapacity} from '../custody-reservation-journal.mjs';
 import {requireLaunchWalletMutation} from '../custody-launch-wallet.mjs';
 import {custodyHash} from '../custody-native-costs.mjs';
+import {pairedLaunchQuoteEntityKey} from './paired-launch-quotes.mjs';
 function mutationKind(work){
  try{return requireCustodyPreparationMutation(work);}catch{}
  try{return requireCustodyPairedWalletMutation(work);}catch{}
@@ -111,6 +112,15 @@ export function createCustodyPreparationRepository({pool,ensureReady,assertOwned
     }else if(kind==='prepare'||kind==='standard-send'||kind==='standard-expiry'){
      const row=output.row;assert(row&&row.preparationId===before.preparationId,'Fixed preparation transition identity differs.');
      if(before.row)assert(same(row,before.row),'Retained preparation cannot change.');else{
+      if(kind==='prepare'&&(row.kind==='protected-v3-launch-wallet'||row.kind==='standard-v3-cancelled-unprepared')){
+       // The paired issuer checks this wallet's alias under the same 8249814351
+       // lock. A retained quote, even expired, also blocks a cancellation that
+       // would release the ticker without a paired retirement proof.
+       const mint=row.kind==='protected-v3-launch-wallet'?row.request.mint:row.mint;
+       const key=pairedLaunchQuoteEntityKey(row.binding,mint);
+       const retained=await query("SELECT 1 FROM funded_private.sealed_entities WHERE bucket='launchPairedQuotes' AND entity_key=$1",[key]);
+       assert(!retained.rows.length,'An original paired launch quote already owns this mint.');
+      }
       if(kind==='standard-expiry'){
        assert(row.kind==='standard-v3-expired-unsigned'&&/^[a-f0-9]{64}$/.test(row.walletPreparationId));
        const archived=await query("SELECT 1 FROM funded_private.sealed_entities WHERE bucket='custodyWalletPartials' AND entity_key LIKE $1 LIMIT 1",[row.walletPreparationId+':%']);

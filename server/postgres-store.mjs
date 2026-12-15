@@ -20,6 +20,7 @@ import {createLaunchSetupRepository} from './postgres/launch-setup.mjs';
 import {createLaunchServiceQuoteRepository} from './postgres/launch-service-quotes.mjs';
 import {createCustodyPreparationRepository} from './postgres/custody-preparations.mjs';
 import {createLaunchPromotionQuoteRepository} from './postgres/launch-promotion-quotes.mjs';
+import {createPairedLaunchQuoteRepository} from './postgres/paired-launch-quotes.mjs';
 import {createAgencyDeliveryOutboxRepository} from './postgres/agency-delivery-outbox.mjs';
 import {requireDevnetGenerationPolicy,requireDevnetGenerationIsolation,assertDevnetGenerationEffectiveConfig,assertDevnetGenerationResidentEffectiveConfig,devnetGenerationEnvironmentData,assertDevnetGenerationPriceEffectiveConfig} from './devnet-generation-policy.mjs';
 import {validateDevnetGenerationResidentSelection} from './devnet-generation-resident.mjs';
@@ -39,6 +40,7 @@ export function requireOwnedWalletReferralIdentityRepository(store){const owned=
 export function requireOwnedCustodyPreparationRepository(store){const owned=writerOwner(store);assert(owned.custodyPreparations,'Owned private custody preparation repository required.');return owned.custodyPreparations;}
 export function requireOwnedLaunchSetupRepository(store){const owned=writerOwner(store);assert(owned.launchSetup,'Owned private launch setup repository required.');return owned.launchSetup;}
 export function requireOwnedLaunchServiceQuoteRepository(store){const owned=writerOwner(store);assert(owned.launchServiceQuotes,'Owned private launch service quote repository required.');return owned.launchServiceQuotes;}
+export function requireOwnedPairedLaunchQuoteRepository(store){const owned=writerOwner(store);assert(owned.launchPairedQuotes,'Owned private paired launch quote repository required.');return owned.launchPairedQuotes;}
 export function requireOwnedLaunchPromotionQuoteRepository(store){const owned=writerOwner(store);assert(owned.launchPromotionQuotes,'Owned private launch promotion quote repository required.');return owned.launchPromotionQuotes;}
 export function requireOwnedAgencyDeliveryOutboxRepository(store){const owned=writerOwner(store);assert(owned.agencyDeliveryOutbox,'Owned private agency delivery outbox repository required.');return owned.agencyDeliveryOutbox;}
 export function requireOwnedCustodyHistoryReader(store){const owned=owner(store);assert(owned.isolation?.component==='app'&&owned.isolationReady&&owned.custodyHistory,'Actual initialized isolated app history reader required.');return owned.custodyHistory;}
@@ -128,7 +130,7 @@ function createOwnedPostgresStore(databaseUrl,{isolation,historyPolicy=null,env}
       if (++rpcCharges % 1000 === 0) await pool.query('DELETE FROM rpc_rate_limits WHERE window_start < $1', [windowStart - 3_600_000]);
       return result.rowCount > 0;
     },
-    async close() { const owned=owners.get(store);if(owned.closed)return;owned.pairedClaims?.stop();owned.custodyReservations?.stop();owned.custodyHistory?.stop();owned.walletReferrals?.stop();owned.custodyPreparations?.stop();owned.launchSetup?.stop();owned.launchServiceQuotes?.stop();owned.launchPromotionQuotes?.stop();owned.agencyDeliveryOutbox?.stop();await Promise.all([owned.pairedClaims?.drain(),owned.custodyReservations?.drain(),owned.custodyHistory?.drain(),owned.walletReferrals?.drain(),owned.custodyPreparations?.drain(),owned.launchSetup?.drain(),owned.launchServiceQuotes?.drain(),owned.launchPromotionQuotes?.drain(),owned.agencyDeliveryOutbox?.drain()]);owned.closed=true;await pool.end(); },
+    async close() { const owned=owners.get(store);if(owned.closed)return;owned.pairedClaims?.stop();owned.custodyReservations?.stop();owned.custodyHistory?.stop();owned.walletReferrals?.stop();owned.custodyPreparations?.stop();owned.launchSetup?.stop();owned.launchServiceQuotes?.stop();owned.launchPromotionQuotes?.stop();owned.launchPairedQuotes?.stop();owned.agencyDeliveryOutbox?.stop();await Promise.all([owned.pairedClaims?.drain(),owned.custodyReservations?.drain(),owned.custodyHistory?.drain(),owned.walletReferrals?.drain(),owned.custodyPreparations?.drain(),owned.launchSetup?.drain(),owned.launchServiceQuotes?.drain(),owned.launchPromotionQuotes?.drain(),owned.launchPairedQuotes?.drain(),owned.agencyDeliveryOutbox?.drain()]);owned.closed=true;await pool.end(); },
     filePath: null,
     databaseUrl:isolation?.component==='custody'?null:databaseUrl,
   };
@@ -143,6 +145,8 @@ function createOwnedPostgresStore(databaseUrl,{isolation,historyPolicy=null,env}
   nativeOwner.custodyPreparations=createCustodyPreparationRepository({pool,ensureReady,assertOwned:()=>writerOwner(store),assertArchiveOwned:()=>archiveOwner(store),assertIsolation,onPoison:()=>{nativeOwner.poisoned=true;}});
   nativeOwner.launchSetup=createLaunchSetupRepository({pool,ensureReady,assertOwned:()=>writerOwner(store),assertIsolation,onPoison:()=>{nativeOwner.poisoned=true;}});
   nativeOwner.launchServiceQuotes=createLaunchServiceQuoteRepository({pool,ensureReady,assertOwned:()=>writerOwner(store),assertIsolation,onPoison:()=>{nativeOwner.poisoned=true;}});
+  if(isolation?.component==='custody'&&isolation.purpose!=='price')
+    nativeOwner.launchPairedQuotes=createPairedLaunchQuoteRepository({pool,ensureReady,assertOwned:()=>writerOwner(store),assertIsolation,onPoison:()=>{nativeOwner.poisoned=true;}});
   nativeOwner.launchPromotionQuotes=createLaunchPromotionQuoteRepository({pool,ensureReady,assertOwned:()=>writerOwner(store),assertIsolation,onPoison:()=>{nativeOwner.poisoned=true;}});
   nativeOwner.agencyDeliveryOutbox=createAgencyDeliveryOutboxRepository({pool,ensureReady,assertOwned:()=>writerOwner(store),assertIsolation,onPoison:()=>{nativeOwner.poisoned=true;}});
   pool.on('error',()=>{owners.get(store).poisoned=true;});return store;

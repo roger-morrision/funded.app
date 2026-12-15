@@ -18,7 +18,7 @@ buckets.push('productIssues');
 buckets.push('purchaseCalls');
 buckets.push('appTradeReferralQuotes','appTradeReferralReceipts','appTradeReferralPayments','appTradeReferralScans');
 buckets.push('adminSettings', 'adminAudit', 'adminWithdrawalIntents');
-buckets.push('launchServiceQuotes','launchPromotionQuotes');
+buckets.push('launchServiceQuotes','launchPromotionQuotes','launchPairedQuotes');
 buckets.push('launchSymbolReservations');
 buckets.push('v3AllocationResidualPlans');
 buckets.push('v3AgencyExecutions');
@@ -33,7 +33,7 @@ buckets.push('mainnetTrades', 'mainnetTradeCursor', 'pairLaunches', 'v3PairedXCl
 buckets.push('devnetGenerations','devnetGenerationLaunchPreparations','devnetGenerationSources');
 buckets.push('walletAttributionChallenges','walletAttributionRedemptions','custodyMonetaryCaptures','custodyPreparations','custodyPreparationAliases','custodyWalletPartials','launchSetupSources','launchSetupServiceQuotes');
 
-function entriesFor(state, bucket) { return referralBuckets[bucket] ? state.referrals[referralBuckets[bucket]] : ['launchSetupSources','launchSetupServiceQuotes','launchPromotionQuotes'].includes(bucket)?(state[bucket]||{}):state[bucket]; }
+function entriesFor(state, bucket) { return referralBuckets[bucket] ? state.referrals[referralBuckets[bucket]] : ['launchSetupSources','launchSetupServiceQuotes','launchPromotionQuotes','launchPairedQuotes'].includes(bucket)?(state[bucket]||{}):state[bucket]; }
 
 function baseState() {
   return { version: 4, launches: {}, listings: {}, listingQuotes: {}, boostQuotes: {}, boostReceipts: {}, launchTierQuotes: {}, xPublicTradeShares: {}, settlements: {}, v3Settlements: {}, v3TokenBonusSources: {}, v3TokenBonusConversions: {}, v3TokenBonusScans: {}, v3MintAutomationInitializations: {}, v3CommunityFunding: {}, v3CreatorRewardFunding: {}, v3HolderRewardFunding: {}, v3CreatorWalletPayout: {}, v3ReferralPayouts: {}, v3OperationsPayout: {}, v3XClaims: {}, v3BuybackOrders: {}, obligations: {}, claims: {}, referralClaims: {}, payouts: {}, collections: {}, burnReceipts: {}, buybackOrders: {}, communityReserveReceipts: {}, launchReviews: {}, alerts: {}, xIntake: {}, coinChats: {}, shareVisits: {}, creatorProfiles: {}, referrals: { codes: {}, wallets: {}, attributions: {}, challenges: {} } };
@@ -149,7 +149,7 @@ async function readState(client,isolation=null) {
   const meta = await client.query('SELECT version, last_indexed_at FROM state_meta WHERE id = 1');
   const rows = await client.query('SELECT bucket, entity_key, payload FROM public.state_entities'+privateScans+(isolation?" UNION ALL SELECT bucket,entity_key,payload FROM funded_private."+(isolation.component==='custody'?'sealed_entities':'app_sealed_state')+" UNION ALL SELECT 'devnetGenerations'::text AS bucket,entity_key,payload FROM funded_private."+(isolation.component==='custody'?'generation_registry':'generation_history'):''));
   const state = initialState();
-  if(isolation?.component==='custody'){state.launchSetupSources={};state.launchSetupServiceQuotes={};state.launchPromotionQuotes={};}
+  if(isolation?.component==='custody'){state.launchSetupSources={};state.launchSetupServiceQuotes={};state.launchPromotionQuotes={};state.launchPairedQuotes={};}
   state.devnetGenerations={};state.devnetGenerationLaunchPreparations={};state.devnetGenerationSources={};
   state.walletAttributionChallenges={};state.walletAttributionRedemptions={};state.custodyMonetaryCaptures={};state.custodyPreparations={};state.custodyPreparationAliases={};state.custodyWalletPartials={};
   state.version = meta.rows[0]?.version || 4;
@@ -268,7 +268,7 @@ export function createLedgerRepository({ pool, ensureReady,captureOwnedState,iso
         const priorIndexedAt = state.lastIndexedAt || null;
         const priorVersion = state.version;
         const output = await mutator(state);
-        if(isolation)for(const bucket of DEVNET_PROTECTED_BUCKETS){const previous=before.get(bucket),current=entriesFor(state,bucket);if(JSON.stringify([...previous])===JSON.stringify(Object.entries(current).map(([key,row])=>[key,JSON.stringify(row)])))continue;assert(isolation.component==='custody'&&bucket!=='devnetGenerations','App/runtime cannot mutate sealed SQL authority.');for(const[key,old]of previous)assert(Object.hasOwn(current,key)&&isDeepStrictEqual(current[key],JSON.parse(old)),'Sealed SQL evidence cannot change or disappear.');if(['referralCodes','referralWallets','referralAttributions','walletAttributionChallenges','walletAttributionRedemptions','custodyMonetaryCaptures','custodyPreparations','custodyPreparationAliases','custodyWalletPartials','launchSetupSources','launchSetupServiceQuotes','launchPromotionQuotes'].includes(bucket))assert(false,'Sealed wallet/capture rows require their fixed private producer repository.');}
+        if(isolation)for(const bucket of DEVNET_PROTECTED_BUCKETS){const previous=before.get(bucket),current=entriesFor(state,bucket);if(JSON.stringify([...previous])===JSON.stringify(Object.entries(current).map(([key,row])=>[key,JSON.stringify(row)])))continue;assert(isolation.component==='custody'&&bucket!=='devnetGenerations','App/runtime cannot mutate sealed SQL authority.');for(const[key,old]of previous)assert(Object.hasOwn(current,key)&&isDeepStrictEqual(current[key],JSON.parse(old)),'Sealed SQL evidence cannot change or disappear.');if(['referralCodes','referralWallets','referralAttributions','walletAttributionChallenges','walletAttributionRedemptions','custodyMonetaryCaptures','custodyPreparations','custodyPreparationAliases','custodyWalletPartials','launchSetupSources','launchSetupServiceQuotes','launchPromotionQuotes','launchPairedQuotes'].includes(bucket))assert(false,'Sealed wallet/capture rows require their fixed private producer repository.');}
         assert(JSON.stringify([...before.get('devnetGenerations')])===JSON.stringify(Object.entries(state.devnetGenerations).map(([key,value])=>[key,JSON.stringify(value)])),'Generation markers require the owned registry CAS; ordinary updates cannot change them.');
         assert(state.devnetGenerationSources&&typeof state.devnetGenerationSources==='object'&&!Array.isArray(state.devnetGenerationSources),'Immutable generation source registry required.');
         for(const [key,value]of before.get('appTradeReferralQuotes')){const old=JSON.parse(value),row=state.appTradeReferralQuotes[key];if(old.generationBinding||row?.generationBinding)assert(row&&isDeepStrictEqual(row,old),'Immutable original trade quote cannot change disappear or adopt generation labels.');}
@@ -284,9 +284,9 @@ export function createLedgerRepository({ pool, ensureReady,captureOwnedState,iso
         }
         const directoryChanges = new Set();
         for (const bucket of buckets) {
-          // This immutable bucket is written only by its fixed repository.
-          // Never persist it from the live mutator state across awaited writes.
-          if(isolation&&bucket==='launchPromotionQuotes')continue;
+          // Private quote writes belong to their fixed repositories. Never
+          // persist mutable ledger references after another awaited write.
+          if(bucket==='launchPairedQuotes'||isolation&&bucket==='launchPromotionQuotes')continue;
           const previous = before.get(bucket);
           const current = entriesFor(state, bucket);
           for (const [key, value] of Object.entries(current)) {
