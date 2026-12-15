@@ -1,4 +1,5 @@
 // Fixed native facts only. No grant, verifier callback, signer or sender API.
+import {finalizedMessageFee} from './finalized-message-fee.mjs';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {isDeepStrictEqual as same} from 'node:util';
@@ -83,7 +84,7 @@ export async function verifyCustodyV3FundingQuote({context,request,wire}){
   for(const name of ['programId','programDataSha256','mint'])assert.equal(input[name],d[name]);pins(request,d);const {built,transaction:expected}=transaction(d,terms,input),message=expected.compileMessage();
   assert(wire.message.equals(expected.serializeMessage())&&same(wire.requiredSigners,[d.authority])&&wire.signatures.length===0,'Exact unsigned authority-funded V3 message required.');
   const names=[...new Set([...message.accountKeys.filter((_key,index)=>message.isAccountWritable(index)).map(String),String(deriveMintAutomationV3(d.programId,d.mint)),...(d.standard?standardKeys(d,built):[])])],before=await accounts(context.connection,names,d.settlement.slot);dependencies(d,terms,built,before);
-  const code=await finalizedRewardProgramContext({connection:context.connection,cluster:'devnet',programId:d.programId,expectedProgramDataSha256:d.programDataSha256,transactionSlot:before.slot}),fee=await context.connection.getFeeForMessage(message,{commitment:'finalized',minContextSlot:Math.max(before.slot,code.programDataContextSlot)});
+  const code=await finalizedRewardProgramContext({connection:context.connection,cluster:'devnet',programId:d.programId,expectedProgramDataSha256:d.programDataSha256,transactionSlot:before.slot}),fee=await finalizedMessageFee(context.connection,message,Math.max(before.slot,code.programDataContextSlot));
   assert(safe(fee?.value)&&fee.value>0&&(!d.standard||fee.value<=5000)&&safe(fee.context?.slot)&&fee.context.slot>=before.slot&&fee.context.slot>=code.programDataContextSlot,'Exact native V3 network fee required.');
   const [valid,height,rent]=await Promise.all([context.connection.isBlockhashValid(input.blockhash,{commitment:'finalized',minContextSlot:fee.context.slot}),context.connection.getBlockHeight({commitment:'finalized',minContextSlot:fee.context.slot}),context.connection.getMinimumBalanceForRentExemption(121,'finalized')]);
   assert(valid?.value===true&&safe(valid.context?.slot)&&valid.context.slot>=fee.context.slot&&safe(height)&&height<=input.lastValidBlockHeight&&safe(rent)&&rent>0,'Exact V3 funding lifetime and receipt rent required.');

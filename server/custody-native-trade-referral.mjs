@@ -1,5 +1,6 @@
 // A level is payable only from one finalized, generation-owned trade event.
 // The wallet pays the network fee and approves the dedicated vault transfer.
+import {finalizedMessageFee} from './finalized-message-fee.mjs';
 import assert from 'node:assert/strict';
 import {isDeepStrictEqual as same} from 'node:util';
 import {PublicKey,Transaction} from '@solana/web3.js';
@@ -107,7 +108,7 @@ export async function verifyTradeClaimQuote({context,request,wire}){
  const approved=verifyWalletPaidClaim({signedTransaction:request.transactionBase64,instructions,wallet,authority:facts.vault});
  assert(Buffer.from(approved.serializeMessage()).equals(wire.message));
  const [valid,fee,rent,balance]=await Promise.all([connection.isBlockhashValid(approved.recentBlockhash,at),
-  connection.getFeeForMessage(approved.compileMessage(),at),connection.getMinimumBalanceForRentExemption(0,'finalized'),connection.getBalanceAndContext(new PublicKey(wallet),at)]);
+  finalizedMessageFee(connection,approved.compileMessage(),at.minContextSlot),connection.getMinimumBalanceForRentExemption(0,'finalized'),connection.getBalanceAndContext(new PublicKey(wallet),at)]);
  for(const read of [valid,fee,balance])assert(Number.isSafeInteger(read?.context?.slot)&&read.context.slot>=facts.slot);
  assert(valid.value===true&&Number.isSafeInteger(fee.value)&&fee.value>0&&Number.isSafeInteger(rent)&&rent>0&&Number.isSafeInteger(balance.value)&&balance.value>=fee.value+rent+token.rent);
  return {family:'reward',phase:'trade-referral',minimumSlot:Math.max(token.slot,valid.context.slot,fee.context.slot,balance.context.slot),source:{tradeReferral:facts},

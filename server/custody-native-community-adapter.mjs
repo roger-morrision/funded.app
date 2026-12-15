@@ -1,5 +1,6 @@
 // Fixed community native facts. Only the privately owned custody journal can
 // turn these facts into reservations; this module cannot grant signing or send.
+import {finalizedMessageFee} from './finalized-message-fee.mjs';
 import assert from 'node:assert/strict';
 import {isAbsolute} from 'node:path';
 import {configuredDevnetProgram} from '../configured-devnet-program.js';
@@ -179,7 +180,7 @@ export async function verifyCustodyCommunityQuote({context,request,wire}){
  // field (or a caller address) as the close beneficiary.
  if(phase==='close')assert.deepEqual(request.receivingWallets,[before.closeIntent.remainderOwner],'Community receiving wallets differ.');
  assert(wire.message.equals(expected.serializeMessage()),'Exact canonical community message, all accounts and flags required.');assert.deepEqual(wire.requiredSigners,[payer]);assert(wire.signatures.length===0,'Community signing must follow durable pre-sign reservation.');assert(Buffer.from(request.transactionBase64,'base64').equals(wire.raw)&&wire.raw.length<=1232);
- const fee=await connection.getFeeForMessage(expected.compileMessage(),{commitment:'finalized',minContextSlot:before.slot});assert(Number.isSafeInteger(fee?.context?.slot)&&fee.context.slot>=before.slot&&safe(fee.value)&&fee.value>0);const totalRent=before.rents.reduce((n,r)=>n+BigInt(r.lamports),0n),bounded=boundedCommunityDebit(fee.value,String(totalRent)),total=BigInt(bounded.totalLamports);if(phase==='approve')assert(total<=2000000n,'Community app-owner approval exceeds its existing exact two million lamport cap.');
+ const fee=await finalizedMessageFee(connection,expected.compileMessage(),before.slot);assert(Number.isSafeInteger(fee?.context?.slot)&&fee.context.slot>=before.slot&&safe(fee.value)&&fee.value>0);const totalRent=before.rents.reduce((n,r)=>n+BigInt(r.lamports),0n),bounded=boundedCommunityDebit(fee.value,String(totalRent)),total=BigInt(bounded.totalLamports);if(phase==='approve')assert(total<=2000000n,'Community app-owner approval exceeds its existing exact two million lamport cap.');
  const [valid,height]=await Promise.all([connection.isBlockhashValid(input.blockhash,{commitment:'finalized',minContextSlot:fee.context.slot}),connection.getBlockHeight({commitment:'finalized',minContextSlot:fee.context.slot})]);assert(valid?.value===true&&valid.context.slot>=fee.context.slot&&safe(height)&&height<=input.lastValidBlockHeight,'Exact community original lifetime unavailable.');
  const quote={version:1,phase,intentHash:derived.intentHash,beforeHash:hash(before),feePayer:payer,networkFeeLamports:String(fee.value),priorityFeeLamports:'0',walletRentLamports:'0',authorityRentLamports:phase==='approve'?'0':String(totalRent),authorityFloorLamports:'3000000000',rentItems:before.rents,maximumWalletDebitLamports:'0',maximumAuthorityDebitLamports:phase==='approve'?'0':String(total)};
  if(context.generation){assert.equal(await ownedRecord(context,request),savedIdentity);assert(same(await budget(context,request),mintBudget),'Actual community budget changed during quoting.');await context.generation.assertReleaseCurrent();}

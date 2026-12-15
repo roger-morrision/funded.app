@@ -1,5 +1,6 @@
 // The private primary accepts only the fixed creator-paid Standard launch.
 // Browser data never selects a custody signer, destination or program.
+import {finalizedMessageFee} from './finalized-message-fee.mjs';
 import assert from 'node:assert/strict';
 import {lstatSync,realpathSync} from 'node:fs';
 import {inspectStandardVaultBudget} from './custody-reservation-journal.mjs';
@@ -58,7 +59,7 @@ export function createStandardLaunchIntake(options){
   // Only a fee query. The actual new mint receives a separate exact vault
   // quote and reservation after its creator transaction is finalized.
   const sample=buildCustodyRewardTransaction({kind:'reward-vault-v1',authority,input:{cluster:'devnet',programId,programDataSha256,mint:String(table),blockhash,lastValidBlockHeight}});
-  const fee=await connection.getFeeForMessage(sample.compileMessage(),{commitment:'finalized',minContextSlot:lifetime.context.slot});
+  const fee=await finalizedMessageFee(connection,sample.compileMessage(),lifetime.context.slot);
   const rent=await connection.getMinimumBalanceForRentExemption(73,'finalized');
   assert(Number.isSafeInteger(fee?.context?.slot)&&fee.context.slot>=lifetime.context.slot&&Number.isSafeInteger(fee.value)&&fee.value>0&&Number.isSafeInteger(rent)&&rent>0);
   const balance=await observeCustodyAuthorityBalance({store,generation,authority,minContextSlot:fee.context.slot});
