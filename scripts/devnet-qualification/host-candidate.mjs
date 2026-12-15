@@ -7,14 +7,15 @@ import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {compileHostCandidate,hostTarget as target,quarantineManifest,plannedHostGeneration} from './host-profile.mjs';
 import {devnetGenerationDigest} from '../../server/devnet-generation-policy.mjs';
-import {digest} from './profile.mjs';
+import {canaryDisabledSwitches,digest} from './profile.mjs';
 import {requireStandardAgencyPolicy} from '../../server/custody-launch-agency.mjs';
 import {CONFIGURED_DEVNET_PROGRAM} from '../../configured-devnet-program.js';
 import {gitSourceManifest,inspectHostImage,workingSourceManifest} from './host-source.mjs';
 
 const root=fileURLToPath(new URL('../../.secrets/devnet-candidate-20261215/',import.meta.url));
 const read=name=>readFileSync(resolve(root,name),'utf8');
-export function hostFacts(){
+export function hostFacts(canary=false){
+  assert(typeof canary==='boolean','Canary selector must be boolean.');
   const bytes=read('host-public-capture.json');
   assert.equal(digest(bytes),'6805325b26f9165dd76fcb98b15a738a5ebb3cf19722ead3a4df171d56073bbe');
   const facts=JSON.parse(bytes),manifest=JSON.parse(read('legacy-quarantine.json')),refs=JSON.parse(read('role-references.json'));
@@ -33,7 +34,7 @@ export function hostFacts(){
   }
   requireStandardAgencyPolicy(facts.standardAgency);
   quarantineManifest(manifest);
-  const result={...facts,manifest,publicRoles,priceReview,sourceSha256:workingSourceManifest().sourceSha256};
+  const result={...facts,canary,manifest,publicRoles,priceReview,sourceSha256:workingSourceManifest().sourceSha256};
   const identity=devnetGenerationDigest(plannedHostGeneration(result));
   assert.equal(identity,'a3f1abe6271582241696f1f6777d97d66caad18d295e951d8e90da874059a4bc');
   assert.equal(identity,devnetGenerationDigest(JSON.parse(read('generation.json'))));
@@ -66,15 +67,22 @@ export function hostDatabaseScript(passwords){
   return statements.join('\n')+'\n';
 }
 
-function render(facts,release){
+export function parseHostRender(args){
+  const [mode,build,image,sourceSha256]=args;
+  assert(args.length===4&&['--render','--render-canary'].includes(mode));
+  assert(/^[a-f0-9]{40}$/.test(build)&&/^sha256:[a-f0-9]{64}$/.test(image)&&/^[a-f0-9]{64}$/.test(sourceSha256));
+  return {canary:mode==='--render-canary',release:{build,image,sourceSha256}};
+}
+function render(facts,{release,canary}){
   const {image,manifest}=inspectHostImage(release,facts.publicRoles.treasury);
-  const {files,passwords,compose,policy}=compileHostCandidate({...facts,release});
+  const {files,passwords,compose,policy}=compileHostCandidate({...facts,release,canary});
   const inherited=Object.fromEntries(image.Config.Env.map(item=>[item.split('=')[0],item.slice(item.indexOf('=')+1)]));
   for(const name of ['app','operator','primary','price']){
     const config=Object.fromEntries(files[name]['component.env'].trim().split('\n').map(line=>[line.split('=')[0],line.slice(line.indexOf('=')+1)]));
+    for(const key of canaryDisabledSwitches)assert.equal(config[key],['app','primary'].includes(name)?String(!canary):undefined);
     for(const [key,value] of Object.entries(inherited))if(/^(FUNDED_|SOLANA_|VITE_|DEVNET_|DATABASE_|PRICE_SIGNER_|NODE_OPTIONS|NODE_PATH|HOST$|PORT$|NODE_ENV$)/.test(key))assert.equal(config[key],value);
   }
-  const directory=resolve(root,'bundle-'+release.build);
+  const directory=resolve(root,(canary?'bundle-canary-':'bundle-')+release.build);
   mkdirSync(directory,{mode:0o700});
   const write=(name,value,mode=0o400)=>writeFileSync(resolve(directory,name),value,{flag:'wx',mode});
   for(const [name,entries] of Object.entries(files)){
@@ -83,21 +91,22 @@ function render(facts,release){
     for(const [key,bytes] of Object.entries(entries))write(group+'/'+key,bytes,name==='public'?0o444:0o400);
   }
   write('initialize-new-database.sql',hostDatabaseScript(passwords));
-  write('verified-source-manifest.json',JSON.stringify({...manifest,release},null,2)+'\n');
+  const scope=canary?{profile:'standard-canary',disabledSwitches:canaryDisabledSwitches}:{};
+  write('verified-source-manifest.json',JSON.stringify({...manifest,release,...scope},null,2)+'\n');
   write('compose.json',JSON.stringify(compose,null,2)+'\n');
-  return {...release,browserSourceSha256:manifest.browserSourceSha256,policySha256:digest(files.public['policy.json']),serial:policy.runtimeRelease.serial};
+  return {...release,...scope,browserSourceSha256:manifest.browserSourceSha256,policySha256:digest(files.public['policy.json']),serial:policy.runtimeRelease.serial};
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   try{
-    const [mode,build,image,sourceSha256,...rest]=process.argv.slice(2);
+    const [mode,build]=process.argv.slice(2);
     if(mode==='--review-source'){
       assert(process.argv.length===4);
       const manifest=gitSourceManifest(build);
       console.log(JSON.stringify({build,...manifest},null,2));
     }else{
-    assert(!rest.length&&((mode==='--preflight'&&!build&&!image&&!sourceSha256)||(mode==='--render'&&build&&image&&sourceSha256)));
-    const facts=hostFacts(),generation=plannedHostGeneration(facts),q=generation.quarantine;
-    const rendered=mode==='--render'?render(facts,{build,image,sourceSha256}):null;
+    const request=mode==='--preflight'&&process.argv.length===3?null:parseHostRender(process.argv.slice(2));
+    const facts=hostFacts(request?.canary??false),generation=plannedHostGeneration(facts),q=generation.quarantine;
+    const rendered=request?render(facts,request):null;
     console.log(JSON.stringify({kind:'offline-devnet-host-candidate',rendered,baselineSlot:facts.baseline.slot,
       generationId:generation.generationId,proposedGenerationIdentityDigest:devnetGenerationDigest(generation),
       database:target.database,roles:target.roles,databaseServerIdentitySha256:target.systemHash,

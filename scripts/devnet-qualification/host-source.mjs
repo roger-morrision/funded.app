@@ -80,7 +80,7 @@ export function gitSourceManifest(build){
 
 export function expectedBrowserSettings(sourceDigest,treasury){
   return {schemaVersion:1,cluster:'devnet',exploreCluster:'devnet',mainnetEnabled:false,mainnetReadOnly:false,
-    readOnlyPreview:false,devWalletEnabled:false,publicIdentity:{routerProgram:CONFIGURED_DEVNET_PROGRAM.programId,
+    readOnlyPreview:false,devWalletEnabled:false,devnetMetadataOrigin:'https://funded.vip',publicIdentity:{routerProgram:CONFIGURED_DEVNET_PROGRAM.programId,
       fundedMint:String(V3_DEVNET_FUNDED_MINT),fundedPool:String(V3_DEVNET_FUNDED_POOL),tradeFeeRecipient:treasury,tradeFeeBps:'100',apiBase:'/'},sourceDigest};
 }
 
@@ -91,7 +91,9 @@ export function verifyCandidateImage({expected,release,image,treasury,inventory}
   assert.equal(actual.sourceSha256,expected.sourceSha256,'Image runtime path or bytes differ from the requested Git tree.');
   assert.equal(actual.browserSourceSha256,expected.browserSourceSha256);
   assert.equal(inventory.distIndex,true);
-  assert.deepEqual(inventory.settings,expectedBrowserSettings(expected.browserSourceSha256,treasury));
+  const settings=expectedBrowserSettings(expected.browserSourceSha256,treasury);
+  assert.deepEqual(inventory.settings,settings);
+  assert.deepEqual(inventory.compiledMetadataOrigins,[settings.devnetMetadataOrigin],'Compiled metadata origin differs or is missing or duplicated.');
   return actual;
 }
 

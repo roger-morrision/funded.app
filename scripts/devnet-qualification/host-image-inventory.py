@@ -7,8 +7,15 @@ import sys
 import tarfile
 
 
+# The one immutable client configuration object in devnet-metadata.js.
+# Older metadata hosts also occur as historical URL allowlist entries.
+METADATA_LITERAL = re.compile(
+    rb"""Object\.freeze\(\s*\{\s*fundedDevnetMetadataOrigin\s*:\s*(["'\x60])([^"'\x60\\\s]+)\1\s*\}\s*\)""")
+
+
 def inventory(stream):
     files, seen, settings, index = [], set(), None, False
+    origins = []
     with tarfile.open(fileobj=stream, mode='r|') as archive:
         for member in archive:
             name = member.name.removeprefix('./')
@@ -39,6 +46,11 @@ def inventory(stream):
                     if member.size > 8192:
                         raise ValueError('Invalid settings length')
                     settings = json.loads(archive.extractfile(member).read())
+                elif path.startswith('dist/assets/') and path.endswith('.js'):
+                    if member.size > 16 * 1024 * 1024:
+                        raise ValueError('Invalid JavaScript chunk length')
+                    code = archive.extractfile(member).read()
+                    origins.extend(match[2].decode('ascii') for match in METADATA_LITERAL.finditer(code))
                 continue
             relevant = top in ('scripts', 'server', 'db', 'vendor', 'config', 'src', 'styles', 'public')
             if '/' not in path:
@@ -56,7 +68,7 @@ def inventory(stream):
     # Consume tar padding before waiting for the producer.
     while stream.read(1024 * 1024):
         pass
-    return dict(files=files, settings=settings, distIndex=index)
+    return dict(files=files, settings=settings, distIndex=index, compiledMetadataOrigins=origins)
 
 
 def inspect(image):

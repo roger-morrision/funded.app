@@ -71,8 +71,9 @@ function template({manifest,sourceSha256,...facts}){
 }
 export function plannedHostGeneration(facts){return template(facts).generation;}
 
-export function compileHostCandidate({release,...facts}){
-  const compose=createHostLayout(release),base=template({...facts,sourceSha256:release.sourceSha256});
+export function compileHostCandidate({release,canary=false,...facts}){
+  assert(typeof canary==='boolean','Canary selector must be boolean.');
+  const compose=createHostLayout(release),base=template({...facts,canary,sourceSha256:release.sourceSha256});
   const {env,files,generation}=base;
   const passwords=Object.fromEntries(['appRole','custodyWriterRole','provisionerRole'].map(key=>[roles[key],base.passwords[disposableRoles[key]]]));
   const url=role=>'postgresql://'+role+':'+passwords[role]+'@'+dbHost+':5432/'+database;

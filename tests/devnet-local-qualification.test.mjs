@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Keypair } from '@solana/web3.js';
+import { build } from 'vite';
+import { browserBuildSettings, browserMetadataDefines } from '../vite.config.js';
 import { verifyRoleIdentity } from '../scripts/devnet-qualification/identity.mjs';
 import { createAdminWallets } from '../server/admin-wallets.mjs';
 import { replayRead } from '../scripts/devnet-qualification/chain.mjs';
@@ -16,15 +18,20 @@ const address = () => String(Keypair.generate().publicKey);
 const context = () => ({ sourceSha256: digest('local test sources'), systemIdentifier: '1234567890123456789',
   baseline: { slot: 534000001, blockhash: address() }, authority: address(), priceSigner: address() });
 
-test('Devnet host render rejects relabeled stale code, missing and extra runtime files and mismatched browser provenance',()=>{
+function imageFixture(){
   const file=(path,s='reviewed')=>({path,bytes:Buffer.byteLength(s),sha256:digest(s)});
   const rows=['server/index.mjs','server/custody-resident-service.mjs','server/devnet-generation-operator-cli.mjs',
     'scripts/run-custody-price.mjs','scripts/devnet-qualification/host-mount-check.mjs','scripts/browser-source-digest.mjs',
     'package.json','package-lock.json','src/app.js','config/public.json','db/schema.sql','index.html'].map(path=>file(path));
   const expected=runtimeManifest(rows),treasury=address(),release={image:'sha256:'+'c'.repeat(64),build:'a'.repeat(40),sourceSha256:expected.sourceSha256};
-  const image={Id:release.image,Config:{Labels:{'org.opencontainers.image.revision':release.build},WorkingDir:'/app',Env:[]}};
+  const image={Id:release.image,Config:{Labels:{'org.opencontainers.image.revision':release.build},WorkingDir:'/app',Env:['DEVNET_METADATA_ORIGIN=https://funded.vip']}};
   const settings=expectedBrowserSettings(expected.browserSourceSha256,treasury);
-  const verify=(files,options={})=>verifyCandidateImage({expected,release,image,treasury,inventory:{files,settings,distIndex:true,...options}});
+  const verify=(files,options={})=>verifyCandidateImage({expected,release,image,treasury,inventory:{files,settings,distIndex:true,compiledMetadataOrigins:['https://funded.vip'],...options}});
+  return {file,rows,expected,release,settings,verify};
+}
+
+test('Devnet host render rejects relabeled stale code, missing and extra runtime files and mismatched browser provenance',()=>{
+  const {file,rows,expected,release,settings,verify}=imageFixture();
   assert.equal(verify([...rows].reverse()).sourceSha256,expected.sourceSha256);
   assert.throws(()=>verify([file('server/index.mjs','stale'),...rows.slice(1)]));
   assert.throws(()=>verify(rows.slice(1)));
@@ -36,6 +43,37 @@ test('Devnet host render rejects relabeled stale code, missing and extra runtime
   assert.throws(()=>verify(rows,{distIndex:false}));
   assert.throws(()=>verify(rows,{settings:{...settings,publicIdentity:{...settings.publicIdentity,tradeFeeRecipient:address()}}}));
   release.sourceSha256='d'.repeat(64);assert.throws(()=>verify(rows));
+});
+
+test('Devnet host rejects a mismatched compiled metadata origin even with reviewed settings and runtime identity',()=>{
+  const {rows,settings,verify}=imageFixture();
+  verify(rows);
+  for(const compiledMetadataOrigins of [['https://richpad.fun'],[],undefined,['https://funded.vip','https://funded.vip']]){
+    assert.throws(()=>verify(rows,{compiledMetadataOrigins}),/compiled metadata origin/i);
+  }
+  assert.throws(()=>verify(rows,{settings:{...settings,devnetMetadataOrigin:'https://richpad.fun'}}));
+  const {devnetMetadataOrigin,...missing}=settings;
+  assert.equal(devnetMetadataOrigin,'https://funded.vip');
+  assert.throws(()=>verify(rows,{settings:missing}));
+});
+
+test('Devnet browser metadata settings drive the minified client and preserve preview isolation',async()=>{
+  assert.equal(browserBuildSettings({},{}).devnetMetadataOrigin,'https://richpad.fun');
+  const preview=browserBuildSettings({VITE_SOLANA_CLUSTER:'mainnet-beta',VITE_MAINNET_READ_ONLY:'true',VITE_DEVNET_METADATA_ORIGIN:'unused'}, {});
+  assert.equal(preview.mainnetReadOnly,true);
+  assert(!Object.hasOwn(preview,'devnetMetadataOrigin'));
+  assert.throws(()=>browserBuildSettings({VITE_DEVNET_METADATA_ORIGIN:'https://funded.vip/wrong'},{}),/metadata origin/);
+  for(const origin of ['https://funded.vip','https://richpad.fun','http://localhost:8787']){
+    const settings=browserBuildSettings({VITE_DEVNET_METADATA_ORIGIN:'https://ignored.example'},{VITE_DEVNET_METADATA_ORIGIN:origin+'/'});
+    assert.equal(settings.devnetMetadataOrigin,origin);
+    const [{output}]=await build({configFile:false,envDir:false,logLevel:'silent',define:browserMetadataDefines(settings),
+      build:{write:false,minify:true,lib:{entry:'devnet-metadata.js',formats:['es']}}});
+    const code=output.find(entry=>entry.type==='chunk'&&entry.isEntry).code;
+    assert.deepEqual([...code.matchAll(/Object\.freeze\(\s*\{\s*fundedDevnetMetadataOrigin\s*:\s*["'\x60]([^"'\x60]+)["'\x60]\s*\}\s*\)/g)].map(match=>match[1]),[origin]);
+    const client=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));
+    assert.equal(client.devnetLaunchMetadataUri('mint'),origin+'/m/mint');
+    assert.equal(client.devnetImageUri('mint'),origin+'/devnet-images/mint');
+  }
 });
 
 test('Devnet host candidate isolates SQL roles, pins private service identity and refuses an unreviewed image or omitted quarantine', () => {

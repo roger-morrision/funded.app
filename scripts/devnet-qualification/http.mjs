@@ -44,18 +44,21 @@ export async function checkApplication(env) {
     });
     assert.equal(recovery.status,401);
     assert.match((await recovery.json()).error,/Sign in with the launch creator wallet/);
-    for(const action of ['collect','settle-v3','community-funding','holder-reward-funding']) {
-      const funding=action.endsWith('-funding');
+    const canary=env.FUNDED_V3_AUTO_SETTLEMENT_ENABLED==='false';
+    for(const action of ['collect','settle-v3','community-funding','holder-reward-funding',...(canary?['operations-payout']:[])]) {
+      const funding=action.endsWith('-funding')||action==='operations-payout';
       const url = 'http://127.0.0.1:18890/api/keeper/' + (funding?'disburse-v3':action);
       const payload = {mint:config.programId,...(action!=='collect'?{collectionSignature:'1'.repeat(64)}:{}),...(funding?{action}:{})};
       const request = async headers => {
         const response = await fetch(url,{method:'POST',redirect:'error',signal:AbortSignal.timeout(5000),
           headers:{'content-type':'application/json',...headers},body:JSON.stringify(payload)});
-        await response.body?.cancel();
+        if(response.status===503&&canary&&action!=='collect'){
+          assert.equal((await response.json()).error,funding?'Automatic funding for this category is not activated.':'Automatic V3 settlement is not activated.');
+        }else await response.body?.cancel();
         return response.status;
       };
       assert.equal(await request({}),401);
-      assert.equal(await request({authorization:'Bearer '+env.FUNDED_API_TOKEN}),409);
+      assert.equal(await request({authorization:'Bearer '+env.FUNDED_API_TOKEN}),canary&&action!=='collect'?503:409);
     }
     served = true;
     return config.generationAdmission;

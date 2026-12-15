@@ -2,6 +2,7 @@ import { defineConfig, loadEnv } from 'vite';
 import { prunePosterSources } from './scripts/prune-build-sources.mjs';
 import { browserSourceDigest } from './scripts/browser-source-digest.mjs';
 import { browserReleaseIdentity } from './browser-release-identity.js';
+import { normalizeDevnetMetadataOrigin } from './devnet-metadata.js';
 
 // Split the shell by area; route enhancements keep dynamic entrypoints.
 const slashPath = id => String(id).replaceAll('\\', '/');
@@ -40,7 +41,13 @@ export function browserBuildSettings(fileEnv = {}, runtimeEnv = process.env) {
     mainnetReadOnly: cluster === 'mainnet-beta' && enabled('VITE_MAINNET_READ_ONLY'),
     readOnlyPreview: enabled('VITE_READ_ONLY_PREVIEW'),
     devWalletEnabled: cluster === 'devnet' && enabled('VITE_DEV_MODE'),
+    ...(cluster === 'devnet' ? { devnetMetadataOrigin: normalizeDevnetMetadataOrigin(env.VITE_DEVNET_METADATA_ORIGIN || undefined) } : {}),
     publicIdentity: browserReleaseIdentity(env) };
+}
+
+export function browserMetadataDefines(settings) {
+  return settings.cluster === 'devnet'
+    ? { __FUNDED_DEVNET_METADATA_ORIGIN__: JSON.stringify(settings.devnetMetadataOrigin) } : {};
 }
 
 export default defineConfig(({ mode }) => {
@@ -61,6 +68,7 @@ export default defineConfig(({ mode }) => {
   } : undefined;
   return {
     ...(isolatedPreview ? { envDir: false } : {}),
+    define: browserMetadataDefines(settings),
     cacheDir: process.env.VITE_CACHE_DIR || undefined,
     plugins: [{ name: 'funded-build-settings',
       transformIndexHtml(html) {

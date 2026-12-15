@@ -15,7 +15,12 @@ export function normalizeDevnetMetadataOrigin(value = 'https://richpad.fun') {
   return url.origin;
 }
 
-export const DEVNET_METADATA_ORIGIN = normalizeDevnetMetadataOrigin(import.meta.env?.VITE_DEVNET_METADATA_ORIGIN || 'https://richpad.fun');
+// Keep the configured value in a named, immutable literal. The stopped-image
+// reader checks this exact client input independently of build-settings.json.
+const browserMetadata = typeof __FUNDED_DEVNET_METADATA_ORIGIN__ === 'undefined' ? null
+  : Object.freeze({ fundedDevnetMetadataOrigin: __FUNDED_DEVNET_METADATA_ORIGIN__ });
+export const DEVNET_METADATA_ORIGIN = normalizeDevnetMetadataOrigin(
+  browserMetadata?.fundedDevnetMetadataOrigin || import.meta.env?.VITE_DEVNET_METADATA_ORIGIN || undefined);
 
 export function devnetMetadataUri(mint, origin = DEVNET_METADATA_ORIGIN) {
   return `${normalizeDevnetMetadataOrigin(origin)}/devnet-metadata/${mint}`;

@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { randomUUID, createHash } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 import { captureDevnet, observePublicCosts } from './chain.mjs';
-import { createLocalCandidate, database, roles, digest } from './profile.mjs';
+import { canaryDisabledSwitches, createLocalCandidate, database, roles, digest } from './profile.mjs';
 import { devnetGenerationDigests } from '../../server/devnet-generation-policy.mjs';
 
 const root = fileURLToPath(new URL('../../',import.meta.url));
@@ -84,9 +84,10 @@ function installFiles(files) {
 }
 
 async function run() {
+  const canary = process.argv[2] === '--canary';
   const checkRoles = process.argv[2] === '--check-local-roles';
   const checkPrice = checkRoles || process.argv[2] === '--check-local-price-policy';
-  assert.equal(process.argv.length,checkPrice ? 3 : 2);
+  assert.equal(process.argv.length,checkPrice || canary ? 3 : 2);
   const local = docker(['context','inspect','--format','{{(index .Endpoints "docker").Host}}']);
   assert(!process.env.DOCKER_HOST || process.env.DOCKER_HOST === local);
   assert(local.startsWith('unix:///') || local.startsWith('npipe:////./pipe/'));
@@ -152,7 +153,10 @@ async function run() {
     await startPostgres();
     stage = 'private candidate preparation';
     const systemIdentifier = psql('SELECT system_identifier::text FROM pg_catalog.pg_control_system();');
-    const {policy,env,files,passwords} = createLocalCandidate({...facts,sourceSha256,systemIdentifier});
+    const {policy,env,files,passwords} = createLocalCandidate({...facts,canary,sourceSha256,systemIdentifier});
+    for(const key of canaryDisabledSwitches){
+      assert(env.app[key]===String(!canary)&&env.primary[key]===String(!canary)&&!(key in env.operator)&&!(key in env.price));
+    }
     prepareDatabase(passwords);
     installFiles(files);
     const digests = devnetGenerationDigests(policy), checks = [];
@@ -175,17 +179,20 @@ async function run() {
     assert.equal(psql('SELECT version FROM public.state_meta WHERE id=1;',database),'4');
     const selectedSwitches=['FUNDED_V3_AUTO_DISBURSEMENT_ENABLED','FUNDED_V3_OPERATIONS_PAYOUT_ENABLED',
       'FUNDED_V3_CREATOR_WALLET_PAYOUT_ENABLED','FUNDED_V3_REFERRAL_PAYOUT_ENABLED','FUNDED_APP_TRADE_REFERRALS_ENABLED'];
-    for(const key of selectedSwitches)assert(env.app[key]==='true'&&env.primary[key]==='true'&&!(key in env.operator)&&!(key in env.price));
     return {kind:'disposable-devnet-bootstrap',observedAtUtc:new Date().toISOString(),sourceSha256,images,
+      ...(canary?{profile:'standard-canary',activationAuthorized:false,mountsSigningKeys:false}:{}),
       capturedSlot:snapshot.slot,accountSlot:snapshot.context.slot,snapshotSha256:digest(bytes),programDataSha256:policy.generation.deployment.programDataSha256,
       agencyRevision:facts.standardAgency.revision, reserveLookup:facts.lookup,
       pricePolicySha256:digest(files.public['price.json']), checkedLocalPriceReview:checkPrice, checkedLocalPublicRoles:checkRoles, roleChecks, costObservations,
       metadataOrigin:env.app.DEVNET_METADATA_ORIGIN, keeperPolicySha256:digest(files.public['keeper.json']),
       automation:{operationsRecipientSha256:digest(env.app.FUNDED_V3_OPERATIONS_RECIPIENT),currentDeploymentApproval:false,
-        origin:checkRoles?'prior-devnet-profile':'disposable',categories:['community-funding','holder-reward-funding'],
-        appAndPrimaryOnly:selectedSwitches},
-      http:{health:200,launchConfig:200,anonymousRecovery:401,anonymousKeeper:401,unknownCollectionSource:409,unknownSettlementSource:409,
-        unknownCommunityFundingSource:409,unknownHolderRewardFundingSource:409,newLaunchReady:false,cleanShutdown:true},
+        origin:checkRoles?'prior-devnet-profile':'disposable',
+        ...(canary?{categories:[],disabledOnAppAndPrimary:canaryDisabledSwitches}
+          :{categories:['community-funding','holder-reward-funding'],appAndPrimaryOnly:selectedSwitches})},
+      http:{health:200,launchConfig:200,anonymousRecovery:401,anonymousKeeper:401,unknownCollectionSource:409,
+        ...(canary?{disabledSettlement:503,disabledCommunityFunding:503,disabledHolderRewardFunding:503,disabledOperationsPayout:503}
+          :{unknownSettlementSource:409,unknownCommunityFundingSource:409,unknownHolderRewardFundingSource:409}),
+        newLaunchReady:false,cleanShutdown:true},
       storage:{roles:4,activeReleases:1,stateVersion:4,sealedEntries:0},policySha256:digest(files.public['policy.json']),...digests,
       checks, financialAdmission:false, signingAllowed:false, transportAllowed:false };
   } finally {

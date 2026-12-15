@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "kind": "devnet-c5-preimage-engineering",
+  "observedAtUtc": "2026-12-15T10:19:31.591Z",
+  "baselineRevision": "d2cd43cd9ddd72e587e8be7b4357c9d5cd224a52",
+  "checks": [
+    {
+      "path": "tmp/c5-origin-inventory.log",
+      "sha256": "a423e9363a36bd9c344298fb9c66238a6dfc2e7435e5039a33e8a2c78a6e0f06"
+    },
+    {
+      "path": "tmp/c5-canary-inventory.log",
+      "sha256": "b914047fb6b63c5b2c35544dcac41b38239a055e495032fb2319ba3d095e3fe8"
+    },
+    {
+      "path": "tmp/devnet-c5-origin-browser.json",
+      "sha256": "b3353a922241d0d345d106e4aac3e50d04ecaef94497488745388df0a7d078a5"
+    },
+    {
+      "path": "tmp/devnet-standard-canary-4b6a4aab-9953-47b2-82c2-2c9b34b069d7.json",
+      "sha256": "e09a949ef1d9a584bd69648d5117b70fd80592c9f65b4a7dfbf15c8003874558"
+    }
+  ],
+  "metadataOrigin": {
+    "required": "https://funded.vip",
+    "independentCompiledLiteralChecked": true,
+    "focusedCases": 8,
+    "buildComparison": "Two controlled full builds, same source digest, different actual compiled origins; wrong origin rejected despite matching reported settings. Fixture identity is not a release identity."
+  },
+  "canary": {
+    "focusedCases": 3,
+    "components": [
+      "operator",
+      "http",
+      "primary",
+      "price",
+      "app"
+    ],
+    "configurationPins": "d4683fa919565b6842156db8656cf28c8fea93bd429f8bb28ea01b4b18f7e8fd",
+    "disabled": [
+      "FUNDED_V3_AUTO_SETTLEMENT_ENABLED",
+      "FUNDED_V3_AUTO_DISBURSEMENT_ENABLED",
+      "FUNDED_V3_COMMUNITY_FUNDING_ENABLED",
+      "FUNDED_V3_CREATOR_REWARD_FUNDING_ENABLED",
+      "FUNDED_V3_OPERATIONS_PAYOUT_ENABLED",
+      "FUNDED_V3_CREATOR_WALLET_PAYOUT_ENABLED",
+      "FUNDED_V3_REFERRAL_PAYOUT_ENABLED",
+      "FUNDED_APP_TRADE_REFERRALS_ENABLED"
+    ],
+    "http": {
+      "health": 200,
+      "launchConfig": 200,
+      "anonymousRecovery": 401,
+      "anonymousKeeper": 401,
+      "unknownCollectionSource": 409,
+      "disabledSettlement": 503,
+      "disabledCommunityFunding": 503,
+      "disabledHolderRewardFunding": 503,
+      "disabledOperationsPayout": 503,
+      "newLaunchReady": false,
+      "cleanShutdown": true
+    },
+    "mountsProjectRoleKeys": false,
+    "activationAuthorized": false,
+    "operatorConstraints": [
+      "one approved creator",
+      "one mint",
+      "time window",
+      "absolute creator and authority spend ceilings"
+    ],
+    "runtimeCreatorMintWindowAggregateAllowlistImplemented": false,
+    "capabilityStatusLabelsAreNotKillSwitches": true
+  },
+  "browser": {
+    "counts": {
+      "tests": 31,
+      "passed": 31,
+      "failed": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "requiredPassed": 31
+  },
+  "candidateImageVerified": false,
+  "hostModified": false,
+  "liveSigningPerformed": false,
+  "liveTransactionsSent": false,
+  "mainnetActivated": false,
+  "earlierCheckpoint": "docs/evidence/devnet-functional-checkpoint-2026-12-15.json"
+}

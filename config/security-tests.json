@@ -4316,6 +4316,8 @@
       "path": "tests/devnet-local-qualification.test.mjs",
       "requiredTests": [
         "Devnet host render rejects relabeled stale code, missing and extra runtime files and mismatched browser provenance",
+        "Devnet host rejects a mismatched compiled metadata origin even with reviewed settings and runtime identity",
+        "Devnet browser metadata settings drive the minified client and preserve preview isolation",
         "Devnet host candidate isolates SQL roles, pins private service identity and refuses an unreviewed image or omitted quarantine",
         "local Devnet qualification separates four component pins and restricts credentials to their owners",
         "local Devnet qualification refuses ambiguous chain roles and produces independent disposable namespaces",
@@ -4402,6 +4404,14 @@
       "path": "tests/custody-trade-resume-input.test.mjs",
       "requiredTests": [
         "Trade claim resume accepts only a saved signature and the existing quote and level"
+      ]
+    },
+    {
+      "path": "tests/devnet-canary-profile.test.mjs",
+      "requiredTests": [
+        "Standard canary disables exactly eight switches before release pins and preserves launch prerequisites",
+        "Full qualification remains the default and untyped canary selectors fail closed",
+        "Only explicit canary rendering selects the restricted profile and all role mounts remain isolated"
       ]
     }
   ]

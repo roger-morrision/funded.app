@@ -21,13 +21,20 @@ export const database = 'devnet_local_qualification';
 export const roles = Object.freeze({ ownerRole: 'qa_owner', appRole: 'qa_app',
   custodyWriterRole: 'qa_writer', provisionerRole: 'qa_provisioner' });
 export const genesisHash = 'EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG';
+export const canaryDisabledSwitches = Object.freeze([
+  'FUNDED_V3_AUTO_SETTLEMENT_ENABLED','FUNDED_V3_AUTO_DISBURSEMENT_ENABLED',
+  'FUNDED_V3_COMMUNITY_FUNDING_ENABLED','FUNDED_V3_CREATOR_REWARD_FUNDING_ENABLED',
+  'FUNDED_V3_OPERATIONS_PAYOUT_ENABLED','FUNDED_V3_CREATOR_WALLET_PAYOUT_ENABLED',
+  'FUNDED_V3_REFERRAL_PAYOUT_ENABLED','FUNDED_APP_TRADE_REFERRALS_ENABLED'
+]);
 
 export function createLocalCandidate({systemIdentifier,...facts}) {
   assert(/^[1-9][0-9]{12,19}$/.test(systemIdentifier));
   return createCandidateTemplate({...facts,databaseServerIdentitySha256:digest(systemIdentifier)});
 }
 
-export function createCandidateTemplate({ sourceSha256, databaseServerIdentitySha256, baseline, authority, priceSigner, standardAgency, reserveTable, priceReview, publicRoles }) {
+export function createCandidateTemplate({ sourceSha256, databaseServerIdentitySha256, baseline, authority, priceSigner, standardAgency, reserveTable, priceReview, publicRoles, canary=false }) {
+  assert(typeof canary==='boolean','Canary selector must be boolean.');
   assert(/^[0-9a-f]{64}$/.test(sourceSha256) && /^[0-9a-f]{64}$/.test(databaseServerIdentitySha256));
   for (const identity of [authority, priceSigner]) assert(PublicKey.isOnCurve(new PublicKey(identity).toBytes()));
   assert(![authority, program.upgradeAuthority].includes(priceSigner));
@@ -85,11 +92,11 @@ export function createCandidateTemplate({ sourceSha256, databaseServerIdentitySh
     FUNDED_CUSTODY_DATABASE_URL_SHA256: digest(writerUrl + '\n'), PRICE_SIGNER_CONFIG_FILE: policyRoot + 'price.json',
     PRICE_SIGNER_CONFIG_SHA256: digest(price), FUNDED_DEVNET_BUYBACK_PRICE_SIGNER: priceSigner,
     FUNDED_PRICE_PEER_TOKEN_FILE: privateRoot + 'peer-token' };
-  const monetary = { FUNDED_V3_COLLECTION_ENABLED:'true', FUNDED_V3_SETTLEMENT_ENABLED:'true', FUNDED_V3_AUTO_SETTLEMENT_ENABLED:'true',
-    FUNDED_V3_AUTO_DISBURSEMENT_ENABLED:'true', FUNDED_V3_COMMUNITY_FUNDING_ENABLED:'true',
-    FUNDED_V3_CREATOR_REWARD_FUNDING_ENABLED:'true', FUNDED_V3_OPERATIONS_RECIPIENT:operationsRecipient,
-    FUNDED_V3_OPERATIONS_PAYOUT_ENABLED:'true', FUNDED_V3_CREATOR_WALLET_PAYOUT_ENABLED:'true',
-    FUNDED_V3_REFERRAL_PAYOUT_ENABLED:'true', FUNDED_APP_TRADE_REFERRALS_ENABLED:'true',
+  // The restricted profile still supports Standard collection readiness.
+  // Creator, mint, time window and total spend remain operator constraints.
+  const monetary = { FUNDED_V3_COLLECTION_ENABLED:'true', FUNDED_V3_SETTLEMENT_ENABLED:'true',
+    ...Object.fromEntries(canaryDisabledSwitches.map(key=>[key,canary?'false':'true'])),
+    FUNDED_V3_OPERATIONS_RECIPIENT:operationsRecipient,
     DEVNET_METADATA_ORIGIN: 'https://funded.vip', FUNDED_TRADE_FEE_OWNER: treasury,
     ...(reserveTable ? { FUNDED_LAUNCH_RESERVE_LOOKUP_TABLE: reserveTable } : {}),
     FUNDED_SIGNER_TOKEN_FILE: privateRoot + 'api-token', FUNDED_API_ONLY: 'true',
