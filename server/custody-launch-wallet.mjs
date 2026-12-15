@@ -2,6 +2,7 @@
 // cannot issue an authority signature. Standard creator transport consumes
 // a separate durable marker before the one allowed submission.
 import {finalizedMessageFee} from './finalized-message-fee.mjs';
+import {performance} from 'node:perf_hooks';
 import assert from 'node:assert/strict';
 import {PublicKey} from '@solana/web3.js';
 import {isDeepStrictEqual as same} from 'node:util';
@@ -403,6 +404,7 @@ function createLaunchWallet(options,promotion){
   if(!send)return respond('wallet-archived');
   const approved=promotion?await retainedPromotionConsent(store,row,partial):null;
   if(promotion)assert(approved.consent&&!approved.marker,'Retained durable promotion consent required before first transport.');
+  const deadline=promotion?approved.facts.reviewExpiresAt:0;
   const expired=requireCustodyPreparationCommit((await repository.read(expiryScope(preparationId))).receipt,repository);check();
   assert(!expired.row,'Expired unsigned Standard launch cannot be submitted.');
   const revalidate=async(heldId=null)=>{
@@ -417,14 +419,24 @@ function createLaunchWallet(options,promotion){
   };
   const capacity=await revalidate();
   let consumed=false;
-  const committed=await repository.transact(scope,transition('standard-send',({row:prior})=>{
+  const committed=await repository.transact(scope,transition('standard-send',({row:prior,databaseNow})=>{
    if(prior){assert(matchesMarker(prior)&&(!promotion||prior.consentId===approved.facts.consentId));return {row:prior};}
+   assert(!promotion||databaseNow<deadline,'Expired promotion consent.');
    consumed=true;return {row:{...marker,maximumAuthorityDebitLamports:capacity.maximumAuthorityDebitLamports,...(promotion?{consentId:approved.facts.consentId}:{})},capacity};
   }));
   assert(matchesMarker(requireCustodyPreparationCommit(committed.receipt,repository).row));check();
   if(!consumed)return observed();
   await revalidate(marker.preparationId);
+  let clock,start;
+  if(promotion){
+   start=performance.now();
+   const c=await repository.transact({preparationId:approved.consent.preparationId},transition('prepare',s=>{
+    assert(same(s.row,approved.consent)&&Number.isSafeInteger(s.databaseNow)&&s.databaseNow<deadline,'Expired promotion consent.');clock=s.databaseNow;return{row:s.row};
+   }));
+   assert(same(requireCustodyPreparationCommit(c.receipt,repository).row,approved.consent));check();
+  }
   const wire=decodeCustodyWire(partial.walletTransactionBase64);
+  if(promotion)assert(clock+Math.ceil(performance.now()-start)<deadline,'Expired promotion consent.');
   try{
    const signature=await connection.sendRawTransaction(wire.raw,{skipPreflight:false,maxRetries:0,preflightCommitment:'finalized'});
    return respond(signature===partial.creatorSignature?'submitted':'uncertain');

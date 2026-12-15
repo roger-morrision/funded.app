@@ -35,9 +35,9 @@ async function fixture(t){
  const receipts=new WeakMap();export const state={...seed,rows:new Map([[seed.row.preparationId,seed.row]]),proof:{},verifyCalls:0,capacityCalls:0,sends:0,inserts:0,commitCalls:0,queue:Promise.resolve()};
  function snapshot(scope){const row=state.rows.get(scope.preparationId)||null;return{row,partials:row?.kind==='protected-v3-launch-wallet'?[state.partial]:[],aliases:[],preparationId:scope.preparationId};}
  function receipt(scope){const value=structuredClone(snapshot(scope));if(state.readbackChanged&&value.row?.kind==='promotion-v3-launch-consent')value.row.messageHash='f'.repeat(64);const receipt={};receipts.set(receipt,value);return{...value,receipt};}
- export const repository={async read(scope){return receipt(scope);},transact(scope,work){const op=state.queue.then(async()=>{state.commitCalls++;const output=await work({...structuredClone(snapshot(scope)),databaseNow:state.now});if(!state.rows.has(scope.preparationId)){state.inserts++;state.rows.set(scope.preparationId,structuredClone(output.row));}if(state.commitError)throw Error('SYNTHETIC COMMIT ACK LOST');return receipt(scope);});state.queue=op.catch(()=>{});return op;}};
+ export const repository={async read(scope){return receipt(scope);},transact(scope,work){const op=state.queue.then(async()=>{state.commitCalls++;const output=await work({...structuredClone(snapshot(scope)),databaseNow:state.now});await state.afterWork?.(scope,output);if(!state.rows.has(scope.preparationId)){state.inserts++;state.rows.set(scope.preparationId,structuredClone(output.row));}if(state.commitError)throw Error('SYNTHETIC COMMIT ACK LOST');return receipt(scope);});state.queue=op.catch(()=>{});return op;}};
  export const store={async read(){return{launches:{},launchSymbolReservations:{PROMO:state.lease}};},async readMetadata(){return{symbol:'PROMO',mint:state.row.request.mint,creatorWallet:state.row.walletSigners[0],cluster:'devnet'};}};
- export const connection={async getFeeForMessage(){return{context:{slot:1000},value:10000};},async getMultipleAccountsInfoAndContext(){return{context:{slot:1000},value:[{lamports:10000000000},{lamports:2000000},{lamports:2000000}]};},async simulateTransaction(){return{context:{slot:1000},value:{err:null,accounts:[{lamports:10000000000-Number(state.row.economics.creatorDebitLamports)},{lamports:2000000+Number(state.row.economics.treasuryCreditLamports)},{lamports:2000000}]}};},async getSignatureStatuses(){return{value:[null]};},async sendRawTransaction(){state.sends++;return state.partial.creatorSignature;}};
+ export const connection={async getFeeForMessage(){return{context:{slot:1000},value:10000};},async getMultipleAccountsInfoAndContext(){return{context:{slot:1000},value:[{lamports:10000000000},{lamports:2000000},{lamports:2000000}]};},async simulateTransaction(){state.simulations=(state.simulations||0)+1;await state.onSimulate?.(state.simulations);return{context:{slot:1000},value:{err:null,accounts:[{lamports:10000000000-Number(state.row.economics.creatorDebitLamports)},{lamports:2000000+Number(state.row.economics.treasuryCreditLamports)},{lamports:2000000}]}};},async getSignatureStatuses(){return{value:[null]};},async sendRawTransaction(){state.sends++;return state.partial.creatorSignature;}};
  export const generation={publicDescriptor:()=>({generationIdentityDigest:seed.binding.generationIdentityDigest}),assertStoreBindings(){},async assertReleaseCurrent(){}},owner={};
  export const actual={store,generation,rewardStore:{},policy:{generation:{generationId:seed.binding.generationId,baseline:{slot:1},genesisHash:seed.binding.genesisHash,deployment:{programId:seed.binding.programId,programDataSha256:seed.binding.programDataSha256,authority:seed.binding.authority}}}};
  export function requireDevnetGenerationCustodyResident(value){if(value!==owner)throw Error('Owned recording resident required');return actual;}
@@ -114,4 +114,30 @@ test('paid promotion send records consume the saved consent as a non-key field a
  const held=f.state.rows.get(originalKey);assert.equal(held?.preparationId,originalKey);assert.equal(held?.consentId,proof.consentId);assert.equal(f.state.sends,1);
  f.state.verifyError=true;f.state.now=f.state.facts.reviewExpiresAt+1;
  assert.equal((await f.wallet.recoverPromotion({mint:f.row.request.mint,preparationId:f.row.preparationId})).status,'uncertain');assert.equal(f.state.sends,1);
+});
+
+test('paid promotion transport refuses expiry during pre-marker RPC review without consuming a marker or sending',async t=>{
+ const f=await fixture(t);await f.wallet.verifyConsent(f.input);f.state.onSimulate=()=>{f.state.now=f.state.facts.reviewExpiresAt;};
+ await assert.rejects(f.wallet.submitPromotion({mint:f.row.request.mint,preparationId:f.row.preparationId}),/deadline|expired|consent/i);
+ assert.equal(f.state.rows.has(marker(f).preparationId),false);assert.equal(f.state.sends,0);assert.equal(f.state.rows.size,2);
+});
+
+test('paid promotion transport retains its marker but refuses expiry during post-marker RPC review and only recovers',async t=>{
+ const f=await fixture(t);await f.wallet.verifyConsent(f.input);f.state.onSimulate=n=>{if(n===2)f.state.now=f.state.facts.reviewExpiresAt;};
+ await assert.rejects(f.wallet.submitPromotion({mint:f.row.request.mint,preparationId:f.row.preparationId}),/deadline|expired|consent/i);
+ assert(f.state.rows.has(marker(f).preparationId));assert.equal(f.state.sends,0);
+ f.state.verifyError=true;assert.equal((await f.wallet.recoverPromotion({mint:f.row.request.mint,preparationId:f.row.preparationId})).status,'uncertain');assert.equal(f.state.sends,0);
+});
+
+test('paid promotion transport refuses a delayed or uncertain final owned SQL clock receipt before dispatch',async t=>{
+ for(const fault of ['delay','commit','readback']){
+  const f=await fixture(t);if(fault==='delay')f.state.facts.reviewExpiresAt=f.state.now+20;
+  const proof=await f.wallet.verifyConsent(f.input),sendId=marker(f).preparationId;let finalClockSeen=false;
+  f.state.afterWork=async scope=>{if(scope.preparationId!==proof.consentId||!f.state.rows.has(sendId))return;finalClockSeen=true;
+   if(fault==='delay')await new Promise(resolve=>setTimeout(resolve,80));
+   if(fault==='commit')throw Error('SYNTHETIC FINAL CLOCK COMMIT ACK LOST');if(fault==='readback')f.state.readbackChanged=true;
+  };
+  await assert.rejects(f.wallet.submitPromotion({mint:f.row.request.mint,preparationId:f.row.preparationId}));
+  assert.equal(finalClockSeen,true);assert(f.state.rows.has(sendId));assert.equal(f.state.sends,0);
+ }
 });
