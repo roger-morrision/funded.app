@@ -329,13 +329,30 @@
         "paired restart explicitly resumes only a committed never-invoked wallet-first reservation",
         "paired ambiguous send stays pending until an exact failed terminal records the fee without reauthorization",
         "paired restart retires a finalized expired intent interrupted before its first wallet seal",
-        "paired unsigned expiry fences a delayed first wallet seal after a new prompt wins"
+        "paired unsigned expiry fences a delayed first wallet seal after a new prompt wins",
+        "paired private inspection recovers the exact owner before any fresh quote or signer invocation"
       ]
     },
     {
       "path": "tests/native-linux/custody-community-runtime.test.mjs",
       "requiredTests": [
         "selected private community capture opens an approved drop and recovers its one accepted delivery after restart"
+      ]
+    },
+    {
+      "path": "tests/native-linux/custody-paired-public.test.mjs",
+      "requiredTests": [
+        "selected paired creator SIWS claim reaches private wallet-first custody and recovers the same original after app restart",
+        "selected paired referral SIWS claim reaches private wallet-first custody and recovers the same original after app restart"
+      ]
+    },
+    {
+      "path": "tests/native-linux/custody-launch-promotion-quote.test.mjs",
+      "requiredTests": [
+        "actual private promotion SQL keeps one original per mint payer across concurrent capture changed tier and caller response loss over synthetic curve RPC",
+        "actual private promotion SQL captures SDK-coded canonical completed-curve AMM effective reserves without native execution",
+        "actual private promotion SQL refuses synthetic RICH decimals balance revision and stale fixed-provider capture before inserting an original",
+        "actual private promotion SQL retains an explicitly operator-seeded expired negative fixture without refreshing or deleting it"
       ]
     }
   ]

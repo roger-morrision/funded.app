@@ -415,6 +415,8 @@
     "tests/custody-launch-promotion-build.test.mjs": "integration",
     "tests/custody-promotion-repository-owner.test.mjs": "integration",
     "tests/custody-paired-intake.test.mjs": "integration",
-    "tests/custody-community-runtime.test.mjs": "integration"
+    "tests/custody-community-runtime.test.mjs": "integration",
+    "tests/custody-paired-public.test.mjs": "integration",
+    "tests/security/paired-claim-rent-bound.test.mjs": "integration"
   }
 }

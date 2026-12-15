@@ -3422,7 +3422,7 @@
         "Discovery drains both registry writes and the visible holder and ATH refreshes",
         "Discovery market warming joins a deferred activity write after the response",
         "wallet failure response leaves its accepted balance read owned until settlement",
-        "market holder fallback returns while the failed pair\u00e2\u20ac\u2122s supply read remains owned",
+        "market holder fallback returns while the failed pair\u2019s supply read remains owned",
         "Jupiter build rejection leaves its concurrent blockhash read owned",
         "settlement status owns the global router read after program evidence fails",
         "collection proof keeps policy RPC owned when its router read rejects",
@@ -4720,6 +4720,34 @@
         "batched migration discovery reaches a fresh mint while another delivery remains unresolved across advancing heads",
         "restart probes all 32 existing pools before heavy work so the sorted-last recent migration survives advancing heads",
         "a failed freshness probe stays queued past first sight and reports a missed migration window explicitly once"
+      ]
+    },
+    {
+      "path": "tests/custody-paired-public.test.mjs",
+      "requiredTests": [
+        "paired public requests admit only typed selectors or a single exact original and wallet-only bytes",
+        "paired private inspection pins the typed wallet session and generation without accepting X or caller scope changes",
+        "paired private prompts pin generation, token terms, signer order, lifetime and exact wallet-only signatures",
+        "paired inspection binds every original to this session and redacts all archive and signer state",
+        "paired app binds terminal receipts to the exact original amount, wallet and network fee",
+        "paired public preparation checks retained work before quoting and can never trigger execution",
+        "paired handoff rejects cross-original requests and limits uncertain executions to original-only recovery",
+        "paired public app rejects caller-built custody, wallet and session authorities",
+        "selected paired routes cannot install a cloned app facade or expose its fresh methods through receipt-only ownership",
+        "paired wallet archive replies retain immutable IDs and cannot report any terminal or substitute original",
+        "a delayed paired handoff rejects expired or changed sessions and an injected session capability"
+      ]
+    },
+    {
+      "path": "tests/security/paired-claim-rent-bound.test.mjs",
+      "requiredTests": [
+        "paired v2 reserves wallet ATA rent for creator and referral even if closed after the final account read",
+        "paired v2 X payout caps authority rent at the exact wallet ATA size and keeps the authority floor",
+        "paired legacy originals retain their sealed exact proof hashes and an over-cap recreation never publishes",
+        "paired admission refuses a legacy missing ATA allowance while preserving reserved and proof-only originals",
+        "paired rent policy is fixed by the sealed preparation and cannot be selected by a supplied quote",
+        "paired pristine reservations require a sealed destination allowance before signer re-entry",
+        "paired v2 X funding assigns the idempotent vault ATA allowance to the authority and only the fee to the wallet"
       ]
     }
   ]
