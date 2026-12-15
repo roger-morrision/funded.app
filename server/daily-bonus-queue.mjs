@@ -19,11 +19,12 @@ function work({ app, ledger, now, cluster='devnet', programId, limit = 3, schedu
     && row.onchainVerified === true && row.feeDistribution?.fixedFunded?.communityRewards?.dailyBonus?.version === 1
     && (!schedule.mints || schedule.mints.includes(row.mint))
     && Number.isSafeInteger(row.createdTimestamp) && row.createdTimestamp > 0).map(row => row.createdTimestamp);
-  if (!timestamps.length) return { missing:[], pending:[], eligible:false };
   const snapshots = ledger.dailyBonusSnapshots || {}, period = schedule.periodSeconds;
   // Devnet five-minute QA windows cover only the last two hours; older coins
   // would otherwise backfill thousands of windows.
-  const launched = currentBonusStart(Math.min(...timestamps),schedule);
+  // Launch discovery controls only new windows. Retained unpaid snapshots must
+  // still enter normal proof/recovery work after launch archival or restart.
+  const launched = currentBonusStart(timestamps.length ? Math.min(...timestamps) : now,schedule);
   const first = period === 300 ? Math.max(launched, currentBonusStart(now,schedule) - 24 * period) : launched;
   const missing = [];
   for (let time = first; time < currentBonusStart(now,schedule); time += period) {
@@ -40,5 +41,5 @@ function work({ app, ledger, now, cluster='devnet', programId, limit = 3, schedu
   const ordered = cursor ? [...pending.filter(day => day > cursor), ...pending.filter(day => day <= cursor)] : pending;
   const captureCursor = ledger.dailyBonusCaptureCursor;
   const missingOrder = captureCursor ? [...missing.filter(day => day > captureCursor), ...missing.filter(day => day <= captureCursor)] : missing;
-  return { missing:missingOrder.slice(0,limit), pending:ordered.slice(0,limit), eligible:true };
+  return { missing:missingOrder.slice(0,limit), pending:ordered.slice(0,limit), eligible:timestamps.length>0||pending.length>0 };
 }
