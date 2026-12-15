@@ -2,8 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {PublicKey,SystemProgram,TransactionMessage} from '@solana/web3.js';
 import {TOKEN_PROGRAM_ID,decodeBurnCheckedInstruction} from '@solana/spl-token';
+import {OnlinePumpSdk,pumpIdl} from '@pump-fun/pump-sdk';
 import {agencyDiscriminator} from '../agency-mint-router-v3.js';
 import {custodyPromotionBuildFixture} from './helpers/custody-promotion-build-fixture.mjs';
+import {W4_PUMP_BUYBACK_RECIPIENTS} from './helpers/w4-pump-buyback-recipients.mjs';
 const api=await import('../server/custody-launch-promotion-build.mjs').catch(error=>{if(error.code==='ERR_MODULE_NOT_FOUND')return{};throw error;});
 const build=options=>{assert.equal(typeof api.buildCustodyPromotionLaunchTransaction,'function');return api.buildCustodyPromotionLaunchTransaction(options);};
 
@@ -53,4 +55,20 @@ test('promotion construction retains reviewed policy fee and metadata when calle
  assert.equal(built.registration.pumpFeeRoute.programId,reviewed.program);assert.equal(built.registration.metadataUri,reviewed.uri);
  assert.equal(built.registration.launchServiceFee.amountLamports,reviewed.amount);assert.deepEqual(built.registration.marketingAgency.selectedAgents,reviewed.agents);
  assert.equal(f.state.sends,0);
+});
+
+test('promotion SDK packets retain strict Global membership and complete lookup coverage for all eight controlled buyback recipients',async t=>{
+ let index=0;t.mock.method(Math,'random',()=>(index+0.5)/8);
+ const f=custodyPromotionBuildFixture(t),global=await new OnlinePumpSdk(f.options.connection).fetchGlobal(),seen=new Set(),buybackIndex=pumpIdl.instructions.find(ix=>ix.name==='buy').accounts.length+1;
+ assert.equal(W4_PUMP_BUYBACK_RECIPIENTS.length,8);assert.equal(new Set(W4_PUMP_BUYBACK_RECIPIENTS).size,8);
+ for(index=0;index<8;index++){
+  const built=await build(f.options),instructions=TransactionMessage.decompile(built.transaction.message,{addressLookupTableAccounts:[f.state.table]}).instructions,
+   selected=String(instructions[4].keys[buybackIndex].pubkey);
+  assert.equal(selected,W4_PUMP_BUYBACK_RECIPIENTS[index],'Installed SDK static recipient order changed.');
+  assert(global.buybackFeeRecipients.some(key=>String(key)===selected),'Fixture Global omitted the SDK-selected static buyback recipient.');
+  for(const recipient of W4_PUMP_BUYBACK_RECIPIENTS)assert(f.state.table.state.addresses.some(key=>String(key)===recipient),'Fixture lookup must retain every SDK-selectable buyback recipient.');
+  assert(built.transaction.serialize().length<=1232&&built.transaction.signatures.every(signature=>signature.every(byte=>byte===0)));
+  assert.equal(built.transaction.message.header.numRequiredSignatures,2);seen.add(selected);
+ }
+ assert.equal(seen.size,8);assert.equal(f.state.sends,0);
 });

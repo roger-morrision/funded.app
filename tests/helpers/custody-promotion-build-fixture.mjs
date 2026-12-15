@@ -12,6 +12,7 @@ import {SOLANA_GENESIS} from '../../solana-network.js';
 import {buildLaunchMintRouter} from '../../launch-flow.js';
 import {launchReserveInstructions} from '../../launch-community-reserve.js';
 import {devnetLaunchMetadataUri} from '../../devnet-metadata.js';
+import {W4_PUMP_BUYBACK_RECIPIENTS} from './w4-pump-buyback-recipients.mjs';
 
 // Actual SDK and SPL codecs, synthetic finalized accounts/lookup only. Nothing
 // here establishes a private quote, native launch acceptance or a funded tier.
@@ -39,7 +40,7 @@ export function custodyPromotionBuildFixture(t){
  const global={},feeRecipient=pair(80).publicKey,camel=s=>s.replace(/_([a-z])/g,(_,x)=>x.toUpperCase());
  const zero=type=>typeof type==='object'?Array.from({length:type.array[1]},()=>zero(type.array[0])):type==='pubkey'?feeRecipient:type==='bool'?false:type==='u8'?0:new BN(0);
  for(const field of pumpIdl.types.find(row=>row.name==='Global').type.fields)global[camel(field.name)]=zero(field.type);
- Object.assign(global,{initialized:true,tokenTotalSupply:new BN('1000000000000000'),initialVirtualTokenReserves:new BN('1073000000000000'),initialVirtualSolReserves:new BN('30000000000'),initialVirtualQuoteReserves:new BN('30000000000'),initialRealTokenReserves:new BN('793100000000000'),feeBasisPoints:new BN(100),creatorFeeBasisPoints:new BN(50),feeRecipient,feeRecipients:Array(7).fill(feeRecipient),reservedFeeRecipient:feeRecipient,reservedFeeRecipients:Array(7).fill(feeRecipient),buybackFeeRecipients:Array(8).fill(pair(81).publicKey),createV2Enabled:true});
+ Object.assign(global,{initialized:true,tokenTotalSupply:new BN('1000000000000000'),initialVirtualTokenReserves:new BN('1073000000000000'),initialVirtualSolReserves:new BN('30000000000'),initialVirtualQuoteReserves:new BN('30000000000'),initialRealTokenReserves:new BN('793100000000000'),feeBasisPoints:new BN(100),creatorFeeBasisPoints:new BN(50),feeRecipient,feeRecipients:Array(7).fill(feeRecipient),reservedFeeRecipient:feeRecipient,reservedFeeRecipients:Array(7).fill(feeRecipient),buybackFeeRecipients:W4_PUMP_BUYBACK_RECIPIENTS.map(value=>new PublicKey(value)),createV2Enabled:true});
  const state={pump:[],table:null,emptyLookup:false,richReads:0,pumpBuilds:0,sends:0};
  t.mock.method(OnlinePumpSdk.prototype,'fetchGlobal',async()=>global);
  const create=PUMP_SDK.createV2AndBuyInstructions.bind(PUMP_SDK);
@@ -50,7 +51,7 @@ export function custodyPromotionBuildFixture(t){
    const agency={version:MARKETING_AGENCY_POLICY.version,configRevision:pins.agency.revision,selectedAgents:newLaunchAgencySelection({promotion:true})};
    const router=buildLaunchMintRouter({mint:mint.publicKey,payer:payer.publicKey,v3FeeRouter:{programId:config.programId,initialAuthority:config.initialAuthority,split:config.protocolSplit,agency},feeShares:input.feeShares});
    const reserve=launchReserveInstructions({mint:mint.publicKey,payer:payer.publicKey,programId:config.programId,authority:config.initialAuthority,reserveTokens:30000000,decimals:6});
-   const addresses=[...new Set([...state.pump,router.instruction,...reserve.instructions].flatMap(ix=>[String(ix.programId),...ix.keys.map(k=>String(k.pubkey))]).concat([String(fundedMint),String(richAta),quote.recipient,String(TOKEN_PROGRAM_ID)]))].filter(k=>k!==String(payer.publicKey)&&k!==String(mint.publicKey)).map(k=>new PublicKey(k));
+   const addresses=[...new Set([...state.pump,router.instruction,...reserve.instructions].flatMap(ix=>[String(ix.programId),...ix.keys.map(k=>String(k.pubkey))]).concat([String(fundedMint),String(richAta),quote.recipient,String(TOKEN_PROGRAM_ID),...W4_PUMP_BUYBACK_RECIPIENTS]))].filter(k=>k!==String(payer.publicKey)&&k!==String(mint.publicKey)).map(k=>new PublicKey(k));
    state.table=new AddressLookupTableAccount({key:new PublicKey(config.reserve.lookupTable),state:{deactivationSlot:0xffffffffffffffffn,lastExtendedSlot:1,lastExtendedSlotStartIndex:0,addresses:state.emptyLookup?[]:addresses}});
    return{context:{slot:1000},value:String(address)===config.reserve.lookupTable?state.table:null};},
   getLatestBlockhashAndContext:async()=>({context:{slot:1000},value:{blockhash:key(20),lastValidBlockHeight:2000}}),

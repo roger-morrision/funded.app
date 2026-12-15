@@ -12,6 +12,7 @@ import bs58 from 'bs58';
 import {custodyPromotionQuoteNativeFixture,promotionQuoteFixtureKey as key} from './custody-promotion-quote-native-fixture.mjs';
 import {mountLaunchFixtureAuthority} from './custody-source-physical-fixture.mjs';
 import {launchPreparationRequest} from './devnet-generation-launch-event.mjs';
+import {W4_PUMP_BUYBACK_RECIPIENTS} from './w4-pump-buyback-recipients.mjs';
 import {readCustodyLaunchServicePolicy,readCustodyPolicyFile} from '../../server/custody-launch-service-quote.mjs';
 import {requireDevnetGenerationAdmission} from '../../server/devnet-generation-admission.mjs';
 import {createCustodyPromotionLaunchIntake} from '../../server/custody-launch-promotion-intake.mjs';
@@ -43,7 +44,7 @@ export async function custodyPromotionLaunchNativeFixture(t){
  for(const field of pumpIdl.types.find(type=>type.name==='Global').type.fields)global[camel(field.name)]=zero(field.type);
  Object.assign(global,{initialized:true,tokenTotalSupply:new BN('1000000000000000'),initialVirtualTokenReserves:new BN('1073000000000000'),initialVirtualSolReserves:new BN('30000000000'),
   initialVirtualQuoteReserves:new BN('30000000000'),initialRealTokenReserves:new BN('793100000000000'),feeBasisPoints:new BN(100),creatorFeeBasisPoints:new BN(50),feeRecipient:fee,
-  feeRecipients:Array(7).fill(fee),reservedFeeRecipient:fee,reservedFeeRecipients:Array(7).fill(fee),buybackFeeRecipients:Array(8).fill(key(82)),createV2Enabled:true});
+  feeRecipients:Array(7).fill(fee),reservedFeeRecipient:fee,reservedFeeRecipients:Array(7).fill(fee),buybackFeeRecipients:W4_PUMP_BUYBACK_RECIPIENTS.map(value=>new PublicKey(value)),createV2Enabled:true});
  const layout=PUMP_SDK.offlinePumpProgram.coder.accounts.accountLayouts.get('global'),buffer=Buffer.alloc(4096),length=layout.layout.encode(global,buffer);
  f.accounts.set(String(GLOBAL_PDA),info(PUMP_PROGRAM_ID,Buffer.concat([Buffer.from(layout.discriminator),buffer.subarray(0,length)]),1000000));
  const shares={creatorWalletPercent:40,holderAirdropPercent:40,solClaimPercent:0},router=buildAgencyMintV3InitializeInstruction({programId:program,mint,creator:payer,authority,shares,selectedAgents:pin.promotionAgency.selectedAgents,configRevision:pin.promotionAgency.revision}),
@@ -54,7 +55,7 @@ export async function custodyPromotionLaunchNativeFixture(t){
  // Lookup planning is construction data only. The real intake independently
  // prices, builds and asks the independent creator verifier to approve later.
  const planning=[createBurnCheckedInstruction(f.payerAta,f.richMint,payer,1n,6,[],TOKEN_PROGRAM_ID),router.instruction,...pump,...reserve.instructions],
-  addresses=[...new Set(planning.flatMap(ix=>[String(ix.programId),...ix.keys.filter(meta=>!meta.isSigner).map(meta=>String(meta.pubkey))]).concat([base.recipient,'MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr']))].filter(address=>address!==String(mint)&&address!==String(payer)).map(address=>new PublicKey(address));
+  addresses=[...new Set(planning.flatMap(ix=>[String(ix.programId),...ix.keys.filter(meta=>!meta.isSigner).map(meta=>String(meta.pubkey))]).concat([base.recipient,'MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr',...W4_PUMP_BUYBACK_RECIPIENTS]))].filter(address=>address!==String(mint)&&address!==String(payer)).map(address=>new PublicKey(address));
  const table=new AddressLookupTableAccount({key:f.lookup,state:{deactivationSlot:0xffffffffffffffffn,lastExtendedSlot:1,lastExtendedSlotStartIndex:0,addresses}}),header=Buffer.alloc(56);header.writeUInt32LE(1);header.writeBigUInt64LE(0xffffffffffffffffn,4);header.writeBigUInt64LE(1n,12);
  f.accounts.set(String(f.lookup),info(AddressLookupTableProgram.programId,Buffer.concat([header,...addresses.map(address=>address.toBuffer())]),1000000));
  const created=[mint,bondingCurvePda(mint),router.router.address,deriveAgencyPolicyV3(program,mint).address,reserve.source,reserve.destination].map(String),blockhash=String(key(90)),snapshot=()=>({slot:f.clock.slot+1});
