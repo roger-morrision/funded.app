@@ -7,7 +7,16 @@ import {pairedClaimFixture} from './paired-claim-fixture.mjs';
 import {restorePairedAccount,requirePairedClaimIntent} from '../../server/paired-claim-intent.mjs';
 import {createPairedClaimJournal} from '../../server/paired-claim-journal.mjs';
 
-export async function custodyPairedWalletFixture(t,{freshKind=null,keyFile,tokenFile,...options}={}){
+function requirePlainOptions(value){
+ assert(value&&[Object.prototype,null].includes(Object.getPrototypeOf(value)),'Paired fixture requires plain data options.');
+ const fields=Object.getOwnPropertyDescriptors(value);
+ for(const key of Reflect.ownKeys(fields))assert(typeof key==='string'&&fields[key].enumerable&&Object.hasOwn(fields[key],'value'),
+  'Paired fixture requires plain data options.');
+}
+export async function custodyPairedWalletFixture(t,input={}){
+ requirePlainOptions(input);
+ const {freshKind=null,keyFile,tokenFile,...options}=input;
+ for(const group of ['residentReferences','residentFinancialReferences'])if(Object.hasOwn(options,group))requirePlainOptions(options[group]);
  const whole=freshKind!==null;assert(!whole||['creator','referral'].includes(freshKind));
  const f=await custodyIsolatedNativeFixture(t,whole?{...options,pairedFunding:true,residentReferences:{...options.residentReferences,FUNDED_V3_ROUTER_AUTHORITY_SECRET_KEY_FILE:keyFile},
   residentFinancialReferences:{...options.residentFinancialReferences,FUNDED_SIGNER_TOKEN_FILE:tokenFile}}:options),created=await f.prepare(),slot=f.clock.slot+50;
