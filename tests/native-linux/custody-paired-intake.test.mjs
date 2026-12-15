@@ -9,14 +9,15 @@ import {once} from 'node:events';
 import {mkdtemp,writeFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {Transaction} from '@solana/web3.js';
+import {Keypair,Transaction} from '@solana/web3.js';
 import {mountLaunchFixtureAuthority} from '../helpers/custody-source-physical-fixture.mjs';
 import {custodyPairedWalletFixture} from '../helpers/custody-paired-wallet-fixture.mjs';
+import {createCustodyPairedIntake} from '../../server/custody-paired-intake.mjs';
 import {createCustodyPreparedExecution} from '../../server/custody-prepared-execution.mjs';
 import {initializeDevnetGenerationCustodyResident,requireDevnetGenerationCustodyResident} from '../../server/devnet-generation-custody.mjs';
 import {createPairedClaimJournal} from '../../server/paired-claim-journal.mjs';
 
-async function exercise(t,kind){
+async function exercise(t,kind,mode='paid'){
  const dir=await mkdtemp(join(tmpdir(),'paired-private-')),tokenFile=join(dir,'token'),token='c'.repeat(48);
  await writeFile(tokenFile,token,{mode:0o400});t.after(()=>rm(dir,{recursive:true,force:true}));
  const {keyFile}=await mountLaunchFixtureAuthority(t);
@@ -39,7 +40,12 @@ async function exercise(t,kind){
   };
   return{call,stop};
  }
- const first=await start(f.custodyOwner),{call}=first;
+ const first=await start(f.custodyOwner);let {call}=first;
+ async function restart(){
+  const owner=await initializeDevnetGenerationCustodyResident({resident:f.resident});
+  const actual=requireDevnetGenerationCustodyResident(owner);f.trackStore(actual.store);
+  return{owner,actual,service:await start(owner)};
+ }
  const selector={schemaVersion:1,kind,mint:i.mint,wallet:i.wallet};
  await call('prepare',selector,401,'wrong');await call('prepare',{...selector,kind:'x'},503);
  await call('prepare',{...selector,amountUnits:'1'},503);
@@ -54,9 +60,57 @@ async function exercise(t,kind){
  tx.partialSign(f.paired.keys.wallet);
  const approval={...scope,walletTransactionBase64:tx.serialize({requireAllSignatures:false}).toString('base64')};
  await call('submit-wallet',{...approval,messageHash:'1'.repeat(64)},503);
+ if(mode==='expire'||mode==='race'){
+  f.clock.slot+=100;
+  const lifetime=tx.recentBlockhash,nextHash=String(Keypair.fromSeed(new Uint8Array(32).fill(61)).publicKey);
+  let height=500,valid=false;
+  f.connection.getBlockHeight=async()=>height;
+  f.connection.isBlockhashValid=async hash=>({context:{slot:f.clock.slot+1},value:hash!==lifetime||valid});
+  f.connection.getLatestBlockhashAndContext=async()=>({context:{slot:f.clock.slot+1},value:{blockhash:nextHash,lastValidBlockHeight:800}});
+  assert.equal((await call('recover',scope)).status,'prepared','Last valid height is inclusive.');
+  height=501;valid=true;assert.equal((await call('recover',scope)).status,'prepared');valid=false;
+  if(mode==='race'){
+   const entered=Promise.withResolvers(),resume=Promise.withResolvers(),original=f.connection.isBlockhashValid;
+   let pause=true;f.connection.isBlockhashValid=async(...args)=>{
+    if(pause){pause=false;entered.resolve();await resume.promise;}return original(...args);
+   };
+   const recovering=call('recover',scope);
+   await entered.promise;
+   try{assert.equal((await call('submit-wallet',approval)).status,'recovery-only');}finally{resume.resolve();}
+   assert.equal((await recovering).status,'wallet-archived');
+   const open=await f.journal.readIntent({generationId,intentId:p.intentId});
+   assert.equal(open.status,'prepared');assert.equal(open.phases.funding.unsignedExpiry,undefined);
+   const retry=await call('prepare',selector);assert.equal(retry.results[0].preparationId,p.preparationId);
+   assert.equal(retry.results[0].unsignedTransactionBase64,undefined);
+  }else{
+   assert.equal((await call('recover',scope)).status,'expired');
+   const expired=await f.journal.readIntent({generationId,intentId:p.intentId});
+   assert.equal(expired.status,'expired');assert.equal(expired.phases.funding.unsignedExpiry.finalizedBlockHeight,501);
+   assert.equal(expired.phases.funding.unsignedExpiry.blockhash,lifetime);
+   const {results:[fresh]}=await call('prepare',selector);assert.equal(fresh.status,'awaiting-wallet-signature');
+   assert.notEqual(fresh.intentId,p.intentId);assert.notEqual(fresh.preparationId,p.preparationId);assert.notEqual(fresh.messageHash,p.messageHash);
+   assert.equal((await call('submit-wallet',approval)).status,'recovery-only');
+   await call('submit-wallet',{...approval,preparationId:fresh.preparationId,intentId:fresh.intentId,messageHash:fresh.messageHash},503);
+   await call('execute',scope,503);assert.equal((await call('recover',scope)).status,'expired');
+   assert.equal((await call('recover',{schemaVersion:1,preparationId:fresh.preparationId,intentId:fresh.intentId,messageHash:fresh.messageHash})).status,'prepared');
+   const retained=await f.journal.readIntent({generationId,intentId:p.intentId});assert.deepEqual(retained,expired);
+  }
+  assert.equal((await rows()).length,0);assert.equal(opens,0);assert.equal(sends,0);return;
+ }
  assert.equal((await call('submit-wallet',approval)).status,'wallet-archived');
  assert.equal((await call('recover',scope)).status,'wallet-archived');
  assert.equal((await rows()).length,0);assert.equal(opens,0);
+ let running=first,failedLanding;
+ if(mode==='resume'){
+  const intake=createCustodyPairedIntake({custodyResident:f.custodyOwner});
+  const reserved=await intake.resolve(scope,true);assert.equal(reserved.execute,true);
+  intake.stop();await intake.drain();await first.stop();
+  const [prior]=await rows();assert.equal(prior.reservationId,reserved.reservationId);
+  assert.deepEqual(prior.signerInvocations,[]);assert.equal(prior.revision,1);assert.equal(opens,0);assert.equal(sends,0);
+  running=(await restart()).service;call=running.call;
+  assert.equal((await call('recover',scope)).status,'verification-pending');
+  assert.equal(opens,0);assert.equal(sends,0);assert.deepEqual((await rows())[0],prior);
+ }
  f.connection.sendRawTransaction=async(raw,options)=>{
   sends++;assert.equal(sends,1);assert.equal(options.maxRetries,0);assert.equal(opens,1);
   const [saved]=await rows();assert.equal(saved.original.transactionBase64,Buffer.from(raw).toString('base64'));
@@ -68,12 +122,22 @@ async function exercise(t,kind){
   assert.equal(work.phases.funding.signing,undefined);
   assert.equal(Buffer.from(raw).toString('base64'),f.paired.original.transactionBase64);
   const native=f.paired.native;native.slot=f.clock.slot+10;
+  if(mode==='failed'){
+   const meta={...native.meta,err:{InstructionError:[0,'InvalidArgument']},postBalances:[...native.meta.preBalances],postTokenBalances:structuredClone(native.meta.preTokenBalances)};
+   meta.postBalances[0]-=meta.fee;failedLanding={...native,meta};
+   throw Error('Synthetic ambiguous response before failure is observable.');
+  }
   f.transactions.set(f.paired.original.signature,native);f.clock.slot=native.slot+50;
   for(const [address,value]of f.paired.accounts)if(value)f.accounts.set(address,value);
   throw Error('Synthetic response lost after bank acceptance.');
  };
  assert.equal((await call('execute',scope)).status,'verification-pending');
- assert.equal(sends,1);assert.equal(opens,1);assert(f.transactions.has(f.paired.original.signature),'Expected exact original to reach the synthetic bank.');
+ assert.equal(sends,1);assert.equal(opens,1);if(mode==='failed'){
+  assert(failedLanding);assert.equal((await call('recover',scope)).status,'verification-pending');
+  assert.equal((await call('execute',scope)).status,'verification-pending');assert.equal(sends,1);assert.equal(opens,1);
+  assert.equal((await rows())[0].terminal,undefined);
+  f.clock.slot=failedLanding.slot+50;f.transactions.set(f.paired.original.signature,failedLanding);
+ }else assert(f.transactions.has(f.paired.original.signature),'Expected exact original to reach the synthetic bank.');
  const [saved]=await rows();assert.equal(saved.signerInvocations.length,1);assert.equal(saved.transport.status,'uncertain');
  const bound=await f.journal.readIntent({generationId,intentId:p.intentId});
  await assert.rejects(f.journal.reserveSigning({generationId,intentId:p.intentId,phase:'funding',expectedRevision:bound.revision,
@@ -87,12 +151,25 @@ async function exercise(t,kind){
    WHERE generation_id=$1 AND intent_id=$2`,[generationId,p.intentId,field,'0'.repeat(64)]),/Paired original evidence changed/);
  }
  assert.deepEqual((await f.journal.readIntent({generationId,intentId:p.intentId})).phases.funding.custody,bound.phases.funding.custody);
- await first.stop();
- const next=await initializeDevnetGenerationCustodyResident({resident:f.resident}),actual=requireDevnetGenerationCustodyResident(next);
- f.trackStore(actual.store);const second=await start(next);
+ await running.stop();
+ const {actual,service:second}=await restart();
+ const latest=f.connection.getLatestBlockhashAndContext,fee=f.connection.getFeeForMessage;
  f.connection.getLatestBlockhashAndContext=async()=>assert.fail('Recovery must never ask for a replacement lifetime.');
  f.connection.getFeeForMessage=async()=>assert.fail('Recovery must never requote.');
  const paid=await second.call('recover',scope);
+ if(mode==='failed'){
+  assert.equal(paid.status,'failed');assert.equal(paid.networkFeeLamports,'10000');assert.equal(paid.amountUnits,undefined);
+  assert.equal(paid.signature,f.paired.original.signature);assert.deepEqual(await second.call('execute',scope),paid);
+  const retained=await f.journal.readIntent({generationId,intentId:p.intentId});
+  assert.equal(retained.status,'failed');assert.equal(retained.phases.funding.failure.feeLamports,'10000');
+  assert.equal(retained.phases.funding.original.transactionBase64,saved.original.transactionBase64);
+  assert.equal(retained.phases.funding.proof,undefined);
+  f.connection.getLatestBlockhashAndContext=latest;f.connection.getFeeForMessage=fee;
+  await second.call('prepare',selector,503);
+  const final=await rows();assert.equal(final.length,1);assert.equal(final[0].terminal.outcome,'failed');
+  assert.deepEqual(final[0].aliases,saved.aliases);assert.equal(sends,1);assert.equal(opens,1);
+  return;
+ }
  assert.equal(paid.status,'paid');assert.equal(paid.amountUnits,i.amountUnits);assert.equal(paid.signature,f.paired.original.signature);
  assert.equal(paid.wallet,i.wallet);assert.equal(paid.level,i.level);
  assert.deepEqual(await second.call('execute',scope),paid);
@@ -106,3 +183,7 @@ async function exercise(t,kind){
 }
 test('private paired creator funding retains one wallet-first original through accepted send and restart',t=>exercise(t,'creator'));
 test('private paired referral funding retains one wallet-first original through accepted send and restart',t=>exercise(t,'referral'));
+test('paired unsigned expiry preserves old evidence and a late wallet cannot bind its fresh successor',t=>exercise(t,'creator','expire'));
+test('paired approval archived during expiry blocks retirement and a fresh wallet prompt',t=>exercise(t,'creator','race'));
+test('paired restart explicitly resumes only a committed never-invoked wallet-first reservation',t=>exercise(t,'referral','resume'));
+test('paired ambiguous send stays pending until an exact failed terminal records the fee without reauthorization',t=>exercise(t,'creator','failed'));

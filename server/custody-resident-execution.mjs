@@ -8,7 +8,7 @@ import {requireDevnetGenerationAdmission,assertDevnetGenerationSourcePermit} fro
 import {requireOwnedCustodyHistoryReader} from './postgres-store.mjs';
 import {createCustodyResidentSigner} from './custody-resident-signer.mjs';
 import {createCustodyPricePeerClient} from './custody-price-peer-client.mjs';
-import {createCustodyReservationJournal,consumeCustodyTransportReservation} from './custody-reservation-journal.mjs';
+import {createCustodyReservationJournal,consumeCustodyTransportReservation,pairedSignerUninvoked} from './custody-reservation-journal.mjs';
 import {custodyHash,decodeCustodyWire} from './custody-native-costs.mjs';
 import {verifyCustodyNativeTransport} from './custody-native-transport.mjs';
 import {verifyCustodyNativeTerminal,requireCustodyNativeTerminal} from './custody-native-proof.mjs';
@@ -71,6 +71,7 @@ export async function createCustodyResidentExecution(options){
  const execute=input=>run(async()=>{
   const locked=scope(input);await current();let row=await read(locked);
   if(row.terminal||row.transport)return reconcile(locked,row);
+  if(row.request.family==='paired'&&!pairedSignerUninvoked(row))return reconcile(locked,row);
   if(!row.original&&row.request.adapter.kind==='agency-buyback-v1'){
    const signerPublicKey=row.quote.policy.agencyPriceBudget?.priceSigner;assert(typeof signerPublicKey==='string','Actual retained independent price signer required.');
    if(!row.contributions?.some(c=>c.publicKey===signerPublicKey)){await pricePeer.ensureContribution({reservationId:locked.reservationId,signerPublicKey});await current();row=await read(locked);}

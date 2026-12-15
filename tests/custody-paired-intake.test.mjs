@@ -101,3 +101,37 @@ test('paired source rechecks the retained contribution, native proof, exact cost
   const altered=structuredClone(facts);change(altered);assert.throws(()=>requirePairedFundingQuote(row,altered));
  }
 });
+
+test('paired continuation requires affirmative empty invocation history and the exact two wallet-first signers',async()=>{
+ const {pairedSignerUninvoked}=await import('../server/custody-reservation-journal.mjs');
+ const input=await nativePreparation('creator'),{wallet,authority}=input.intent,messageHash='1'.repeat(64);
+ const row={request:{family:'paired',phase:'funding',authority,adapter:{kind:'paired-phase-v1',input}},
+  revision:1,signing:{consumed:true,messageHash},messageHash,signerInvocations:[],requiredSigners:[wallet,authority],walletContributions:[{publicKey:wallet,signature:'original'}]};
+ assert.equal(pairedSignerUninvoked(row),true);
+ for(const change of [r=>delete r.signerInvocations,r=>r.signerInvocations=[{publicKey:authority}],r=>r.revision++,r=>r.signing.messageHash='other',
+  r=>r.request.family='reward',r=>r.requiredSigners.reverse(),r=>r.walletContributions=[],r=>r.walletContributions[0].publicKey=authority,r=>r.signing.consumed=false,
+  ...['original','transport','contributions','terminal'].map(k=>r=>r[k]=null)]){
+  const next=structuredClone(row);change(next);assert.equal(pairedSignerUninvoked(next),false);
+ }
+});
+test('paired expiry needs finalized height beyond lifetime, explicit invalid blockhash and a current observation slot',async()=>{
+ const {pairedExpiryObserved,pairedUnsignedOnly}=await import('../server/custody-paired-source.mjs');
+ const {before}=await nativePreparation('referral'),valid={value:false,context:{slot:before.slot}};
+ assert.equal(pairedExpiryObserved(before,before.lastValidBlockHeight+1,valid),true);
+ for(const [height,v] of [[before.lastValidBlockHeight,valid],[NaN,valid],[501,{...valid,value:null}],[501,{...valid,value:true}],[501,{value:false,context:{slot:before.slot-1}}],[501,null]])assert.equal(pairedExpiryObserved(before,height,v),false);
+ const row={status:'prepared',phases:{funding:{before,beforeHash:'saved',messageHash:'saved'}}};
+ assert.equal(pairedUnsignedOnly(row),true);
+ for(const k of ['walletApproval','custody','signing','signerInvocations','transport','original','proof','failure','unsignedExpiry','terminal','costQuote']){
+  const altered=structuredClone(row);altered.phases.funding[k]=null;assert.equal(pairedUnsignedOnly(altered),false);
+ }
+ assert.equal(pairedUnsignedOnly({...row,status:'pending'}),false);
+});
+test('paired native failure binds the exact wallet fee and cannot be inferred from a pending or successful transaction',async()=>{
+ const {pairedFailureEvidence}=await import('../server/custody-paired-source.mjs');
+ const terminal={outcome:'failed',transactionSlot:512,wireHash:'wire',signature:'saved',proofHash:'proof',actualWalletDebitLamports:'10000',actualAuthorityDebitLamports:'0',
+  nativeEvidence:{kind:'exact-finalized-failure-v1',error:{InstructionError:[0,'InvalidArgument']},feeLamports:'10000'}};
+ assert.equal(pairedFailureEvidence(terminal,'10000').feeLamports,'10000');
+ for(const delta of [{outcome:'pending'},{outcome:'succeeded'},{nativeEvidence:null},{actualWalletDebitLamports:'10001'},{actualAuthorityDebitLamports:'1'},{nativeEvidence:{...terminal.nativeEvidence,error:null}}])
+  assert.throws(()=>pairedFailureEvidence({...terminal,...delta},'10000'));
+ assert.throws(()=>pairedFailureEvidence(terminal,'5000'));
+});

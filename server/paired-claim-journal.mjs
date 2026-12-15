@@ -8,7 +8,8 @@ import {processLifecycle} from './process-lifecycle.mjs';
 import {pairedClaimDigest,pairedClaimExact,requirePairedClaimIntent,buildPairedClaimTransaction,requirePairedClaimOriginal} from './paired-claim-intent.mjs';
 import {requirePairedClaimCostQuote} from './paired-claim-costs.mjs';
 import {requireVerifiedPairedPhase} from './paired-claim-native-proof.mjs';
-import {readPairedFundingArchive} from './custody-paired-source.mjs';
+import {requireDevnetGenerationAdmission} from './devnet-generation-admission.mjs';
+import {pairedExpiryObserved,pairedUnsignedOnly,pairedFailureEvidence,readPairedFundingArchive} from './custody-paired-source.mjs';
 import {requireCustodyNativeTerminal} from './custody-native-proof.mjs';
 import {buildPairedXContext,requirePairedXContext} from './paired-x-context.mjs';
 
@@ -129,6 +130,7 @@ export function createPairedClaimJournal({store,connection,now=Date.now}){
      requireXPreparation(row,phase,before);row.phases[phase]={before,beforeHash:pairedClaimDigest(before),messageHash};return{row:advance(row)};
     }
     assert(!downstream(phase),'Downstream paired X requires a saved native funding phase.');
+    assert(!rows.some(r=>r.intent?.withdrawalId===intent.withdrawalId&&r.phases?.funding?.failure),'A failed paired original cannot be reauthorized.');
     assert(!rows.some(r=>r.resourceKey===scope.resourceKey&&!closed(r)),'An unresolved paired category original already owns this resource.');
     return{row:{version:1,...scope,intentHash:valid.intentHash,intent,revision:1,createdAt:now(),status:'prepared',financialAdmission:false,
      phases:{[phase]:{before,beforeHash:pairedClaimDigest(before),messageHash}}}};
@@ -142,6 +144,36 @@ export function createPairedClaimJournal({store,connection,now=Date.now}){
    return durable(scopeOf(row),({row:current})=>{cas(current,p.expectedRevision);const saved=phaseOf(current,p.phase);
     if(saved.walletApproval){assert.deepEqual(saved.walletApproval,approval);return{row:current};}
     assert(!saved.signing&&!saved.original&&!closed(current),'Wallet approval cannot replace a signed/closed original.');saved.walletApproval=approval;return{row:advance(current)};
+   });
+  }),
+  expireUnsignedFunding:p=>run('unsigned-expiry',async()=>{
+   accepting();const row=await owned(p);
+   if(!pairedUnsignedOnly(row)||!['creator','referral'].includes(row.intent.kind))return row;
+   const generation=p.generation,actual=requireDevnetGenerationAdmission(generation),g=actual.policy.generation;
+   assert(actual.store===store&&actual.context.custodyBootstrap&&actual.context.connection===connection
+    &&g.generationId===row.generationId&&g.genesisHash===row.intent.genesisHash&&g.deployment.authority===row.intent.authority);
+   const funding=row.phases.funding,{before,messageHash}=funding;
+   const binding={generationId:g.generationId,generationIdentityDigest:generation.publicDescriptor().generationIdentityDigest,
+    genesisHash:g.genesisHash,authority:g.deployment.authority};
+   const alias=pairedClaimDigest({domain:'custody-paired-wallet-v1',...binding,intentId:row.intentId,phase:'funding'});
+   const {row:sealed,partials}=await postgresFactory.requireOwnedCustodyPreparationRepository(store).read({preparationId:'0'.repeat(64),aliasKeys:[alias]});
+   if(!sealed||partials.length)return row;
+   assert.deepEqual(sealed.binding,binding);assert.equal(sealed.messageHash,messageHash);
+   if(p.preparationId!==undefined)assert.equal(p.preparationId,sealed.preparationId);
+   await generation.assertReleaseCurrent();
+   const config={commitment:'finalized',minContextSlot:before.slot};
+   const height=await connection.getBlockHeight(config);
+   if(!Number.isSafeInteger(height)||height<=before.lastValidBlockHeight)return row;
+   const valid=await connection.isBlockhashValid(before.blockhash,config);
+   if(!pairedExpiryObserved(before,height,valid))return row;
+   await generation.assertReleaseCurrent();accepting();
+   const expiry={preparationId:sealed.preparationId,genesisHash:g.genesisHash,messageHash};
+   return durable({...scopeOf(row),expiry},({row:current,unsignedUnbound})=>{
+    if(!unsignedUnbound||!pairedUnsignedOnly(current))return{row:current};
+    cas(current,row.revision);assert.deepEqual(current.phases.funding,funding);
+    current.phases.funding.unsignedExpiry={...expiry,blockhash:before.blockhash,lastValidBlockHeight:before.lastValidBlockHeight,
+     finalizedBlockHeight:height,invalidAtSlot:valid.context.slot};
+    current.status='expired';return{row:advance(current)};
    });
   }),
   // The selected path has one signing/transport owner: the global custody
@@ -164,15 +196,28 @@ export function createPairedClaimJournal({store,connection,now=Date.now}){
    const row=await owned(p),phase=phaseOf(row,'funding'),reservationId=phase.custody?.reservationId;
    assert(reservationId&&!phase.signing&&phase.walletApproval,'Fixed paired custody reservation required.');
    const terminal=requireCustodyNativeTerminal(p.proof,{store,reservationId,generationId:row.generationId,intentHash:row.intentHash,
-    phase:'funding',messageHash:phase.messageHash,outcome:'succeeded'});
+    phase:'funding',messageHash:phase.messageHash});
+   assert(['succeeded','failed'].includes(terminal.outcome));
    const global=await postgresFactory.requireOwnedCustodyReservationRepository(store).read({authority:row.intent.authority,genesisHash:row.intent.genesisHash,reservationId});
    const saved=await readPairedFundingArchive(store,row,phase.custody.preparationId);
    assert.deepEqual(global.request,saved.request);assert.deepEqual(phase.custody,saved.custody);assert.deepEqual(phase.walletApproval,saved.walletApproval);
-   assert(global.quote.activeGeneration&&global.terminal?.proofHash===terminal.proofHash&&global.terminal.outcome==='succeeded'
+   assert(global.quote.activeGeneration&&global.terminal?.proofHash===terminal.proofHash&&global.terminal.outcome===terminal.outcome
     &&global.original.signature===terminal.signature&&global.original.wireHash===terminal.wireHash,'Committed native paired custody terminal required.');
    const input=global.request.adapter.input,original={transactionBase64:global.original.transactionBase64};
    const checked=requirePairedClaimOriginal({...input,original});assert(checked.cryptographicallyComplete&&checked.wireHash===terminal.wireHash);
    assertPriorSignatures(requirePairedClaimOriginal({...input,original:phase.walletApproval}),checked);
+   if(terminal.outcome==='failed'){
+    const failure=pairedFailureEvidence(terminal,phase.costQuote.networkFeeLamports),record=originalRecord(original,checked);
+    return durable(scopeOf(row),({row:current})=>{
+     const retained=phaseOf(current,'funding');
+     assert.deepEqual(retained.custody,saved.custody);assert.deepEqual(retained.walletApproval,saved.walletApproval);
+     assert.deepEqual(retained.costQuote,saved.costQuote);assert(!retained.signing&&!retained.proof);
+     if(retained.failure){
+      assert.equal(current.status,'failed');assert.deepEqual(retained.original,record);assert.deepEqual(retained.failure,failure);return{row:current};
+     }
+     assert(!closed(current)&&!retained.original);retained.original=record;retained.failure=failure;current.status='failed';return{row:advance(current)};
+    });
+   }
    const proof=terminal.nativeEvidence;
    assert(proof.amountUnits===row.intent.amountUnits&&proof.recipientOwner===row.intent.wallet&&proof.recipientTokenAccount===row.intent.addresses.recipientToken
     &&proof.quoteMint===row.intent.quoteMint&&proof.tokenProgram===row.intent.tokenProgram&&proof.messageHash===phase.messageHash&&proof.wireHash===checked.wireHash);

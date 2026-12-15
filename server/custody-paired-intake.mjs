@@ -6,7 +6,7 @@ import {requireDevnetGenerationCustodyResident} from './devnet-generation-custod
 import {requireDevnetGenerationAdmission,requireDevnetGenerationSourceIdentity} from './devnet-generation-admission.mjs';
 import {createCustodyPairedWalletPreparation} from './custody-paired-wallet-preparation.mjs';
 import {createPairedClaimJournal} from './paired-claim-journal.mjs';
-import {createCustodyReservationJournal} from './custody-reservation-journal.mjs';
+import {createCustodyReservationJournal,pairedSignerUninvoked} from './custody-reservation-journal.mjs';
 import {readPairedClaimPreparations} from './paired-claim-preparation.mjs';
 import {readPumpCreateEvent} from './launch-verification.mjs';
 import {verifyCustodyNativeTerminal} from './custody-native-proof.mjs';
@@ -41,7 +41,11 @@ export function createCustodyPairedIntake(options){
   const scope=requireDevnetGenerationSourceIdentity(inspected);check();
   assert(scope.generation===generation&&same(scope.source,source)&&scope.nativeSlot>=g.baseline.slot);
   const summaries=await claims.readWalletSummary({generationId:g.generationId,wallet,xUserId:null});
-  let originals=summaries.filter(s=>s.kind===kind&&s.mint===mint&&!closed(s));
+  const originals=[];
+  for(const s of summaries.filter(s=>s.kind===kind&&s.mint===mint&&!closed(s))){
+   const row=await claims.expireUnsignedFunding({...id(s.intentId),generation});
+   if(!closed(row))originals.push(row);
+  }
   if(!originals.length){
    const state=await store.read(),launch=state.launches?.[mint];
    assert(launch?.mint===mint&&launch.creatorWallet===inspected.creator&&launch.signature===scope.nativeSignature,'Protected paired native launch required.');
@@ -96,7 +100,16 @@ export function createCustodyPairedIntake(options){
   const prior=await global.readOriginal(locked);check();
   if(prior){
    assert(prior.request.intentId===input.intentId&&prior.messageHash===input.messageHash&&prior.request.family==='paired');
-   return{reservationId:locked.reservationId,execute:false};
+   if(!create||!pairedSignerUninvoked(prior))return{reservationId:locked.reservationId,execute:false};
+   await current();requirePairedFundingEnabled(env,saved.row.request.adapter.input.intent.kind);
+   assert(saved.archived&&prior.request.generationIdentityDigest===generation.publicDescriptor().generationIdentityDigest);
+   const claim=await claims.readIntent(id(input.intentId));
+   assert(same(claim.phases.funding.custody,{preparationId:input.preparationId,reservationId:locked.reservationId}));
+   const refreshed=await wallets.resolveForReservation({capture:saved.capture});
+   assert(same(refreshed.request,prior.request),'Reserved paired wallet contribution or original changed.');
+   // Only an explicit execute may resume. The resident rechecks current
+   // source, budget and role policy before the journal's locked invocation CAS.
+   return{reservationId:locked.reservationId,execute:true};
   }
   if(!create)return null;
   await current();const {intent}=saved.row.request.adapter.input;requirePairedFundingEnabled(env,intent.kind);
@@ -112,14 +125,25 @@ export function createCustodyPairedIntake(options){
   const input=pairedOriginalSelector(value),saved=await restore(input),locked=pairedReservationScope(saved.row);
   const result={...input,originalOnly:true,financialAdmission:false};
   const row=await global.readOriginal(locked);check();
-  if(!row)return{...result,status:saved.archived?'wallet-archived':'prepared'};
+  if(!row){
+   const claim=await claims.expireUnsignedFunding({...id(input.intentId),generation,preparationId:input.preparationId});
+   if(claim.status==='expired'&&claim.phases.funding.unsignedExpiry?.preparationId===input.preparationId)return{...result,status:'expired'};
+   const current=await restore(input);
+   return{...result,status:current.archived?'wallet-archived':'prepared'};
+  }
   assert(row.request.family==='paired'&&row.request.intentId===input.intentId&&row.messageHash===input.messageHash);
-  if(row.terminal?.outcome!=='succeeded')return{...result,status:'verification-pending'};
+  if(!['succeeded','failed'].includes(row.terminal?.outcome))return{...result,status:'verification-pending'};
   const archived=await global.recoverOriginal(locked);
   const proof=await verifyCustodyNativeTerminal({store,generation,original:archived.original});
   assert(proof,'Current paired native terminal proof required.');
   const claim=await claims.projectCustodyFunding({...id(input.intentId),proof});
-  const i=claim.intent;assert(claim.status==='paid');
+  const i=claim.intent;
+  if(claim.status==='failed'){
+   const failure=claim.phases.funding.failure;
+   return{...result,status:'failed',signature:failure.signature,networkFeeLamports:failure.feeLamports,
+    transactionSlot:failure.transactionSlot,quoteMint:i.quoteMint,tokenProgram:i.tokenProgram,decimals:i.decimals};
+  }
+  assert(claim.status==='paid');
   return{...result,status:'paid',wallet:i.wallet,mint:i.mint,kind:i.kind,level:i.level,amountUnits:i.amountUnits,
    quoteMint:i.quoteMint,tokenProgram:i.tokenProgram,decimals:i.decimals,signature:claim.phases.funding.original.signature};
  }

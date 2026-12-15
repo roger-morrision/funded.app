@@ -94,6 +94,18 @@ export function consumeCustodySignerInvocation(value,pins){const saved=requireSc
 export function requireArchivedCustodyContribution(value,pins){return structuredClone(requireScoped(contributions,value,pins,'signature contribution').descriptor);}
 export function requireCustodyTransportReservation(value,pins){return structuredClone(requireScoped(transports,value,pins,'transport reservation').descriptor);}
 export function consumeCustodyTransportReservation(value,pins){const saved=requireScoped(transports,value,pins,'transport reservation');saved.check();assert(!saved.used,'Custody transport reservation already consumed.');saved.used=true;return structuredClone(saved.descriptor);}
+// Only new wallet-first reservations carry this affirmative, append-only
+// empty inventory. Revision one and the immutable message guard are required
+// again under the payer lock before any physical signer invocation.
+export function pairedSignerUninvoked(row){
+ const r=row?.request,i=r?.adapter?.input?.intent;
+ return r?.family==='paired'&&r.phase==='funding'&&r.adapter?.kind==='paired-phase-v1'&&Boolean(i)
+  &&['creator','referral'].includes(i.kind)&&r.authority===i.authority&&row.revision===1&&row.signing?.consumed===true
+  &&row.signing.messageHash===row.messageHash&&Array.isArray(row.signerInvocations)&&row.signerInvocations.length===0
+  &&same(row.requiredSigners,[i.wallet,i.authority])&&Array.isArray(row.walletContributions)&&row.walletContributions.length===1
+  &&row.walletContributions[0]?.publicKey===i.wallet
+  &&!['contributions','original','transport','terminal'].some(k=>Object.hasOwn(row,k));
+}
 export function createCustodyReservationJournal({store,generation}){
  assert(typeof factory.requireOwnedCustodyReservationRepository==='function','Actual owned custody factory repository required.');
  const repo=factory.requireOwnedCustodyReservationRepository(store),identity=factory.requirePostgresStoreIdentity(store);repo.check();let stopped=false;const active=new Set();
@@ -232,7 +244,7 @@ export function createCustodyReservationJournal({store,generation}){
     requireCustodyAgencyPriceBudget({budget:quote.policy.agencyPriceBudget,metadata,databaseNow});
     if(request.family==='developer'){const spent=metadata.filter(r=>r.family==='developer'&&(r.terminalSlot===null||r.terminalAt>=databaseNow-86400000)).reduce((n,r)=>n+BigInt(r.maximumAuthorityDebitLamports),0n);assert(spent+amount<=20000000n,'Developer rolling custody budget exhausted.');}
     const references=locked.aliasKeys.map(aliasKey=>({aliasKey,reservationId:locked.reservationId,generationId:request.generationId,family:request.family,intentId:request.intentId,intentHash:request.intentHash,phase:request.phase}));created=true;
-    return{row:{version:1,reservationId:locked.reservationId,request,requestHash:quote.requestHash,economicHash:quote.economicHash,messageHash:quote.messageHash,messageBase64:quote.messageBase64,requiredSigners:quote.requiredSigners,walletContributions:quote.walletContributions,quote,maximumAuthorityDebitLamports:quote.maximumAuthorityDebitLamports,reservedAt:databaseNow,signing:{consumed:true,messageHash:quote.messageHash,reservedAt:databaseNow},aliases:references,revision:1},aliases:references};
+    return{row:{version:1,reservationId:locked.reservationId,request,requestHash:quote.requestHash,economicHash:quote.economicHash,messageHash:quote.messageHash,messageBase64:quote.messageBase64,requiredSigners:quote.requiredSigners,walletContributions:quote.walletContributions,quote,maximumAuthorityDebitLamports:quote.maximumAuthorityDebitLamports,reservedAt:databaseNow,signing:{consumed:true,messageHash:quote.messageHash,reservedAt:databaseNow},...(request.family==='paired'&&request.phase==='funding'?{signerInvocations:[]}:{}),aliases:references,revision:1},aliases:references};
    }));
    const row=requireCustodyRepositoryCommit(committed.receipt,repo);accepting();let reservation;
    if(created){reservation=Object.freeze({});reservations.set(reservation,{identity,used:false,check:accepting,descriptor:view(row)});}
@@ -252,6 +264,8 @@ export function createCustodyReservationJournal({store,generation}){
    const committed=await repo.transact(locked,transition('invocation',({row,metadata,databaseNow})=>{
     assert(row?.signing&&row.requiredSigners.includes(publicKey)&&!row.walletContributions.some(s=>s.publicKey===publicKey),'Actual missing required custody signer, not an existing wallet contribution, required.');
     if(row.signerInvocations?.some(s=>s.publicKey===publicKey))return{row};assert(!row.original&&!row.terminal,'Retained original cannot acquire another signer invocation.');
+    if(row.request.family==='paired'&&row.request.phase==='funding'&&row.quote.activeGeneration)
+     assert(pairedSignerUninvoked(row),'Paired custody signer is not provably unused.');
     let decision;if(row.quote.activeGeneration){const evaluate=row.request.adapter.kind==='agency-buyback-v1'&&publicKey===row.quote.policy.agencyPriceBudget?.priceSigner?evaluateCustodyPricePolicy:evaluateCustodyResidentPolicy;decision=evaluate(policy,{store,publicKey,reservationId:row.reservationId,messageHash:row.messageHash,quoteHash:custodyHash(row.quote),metadata,databaseNow});}else assert(policy===undefined,'Inactive engineering reservation cannot adopt resident policy.');
     row.signerInvocations=[...(row.signerInvocations||[]),{publicKey,messageHash:row.messageHash,startedAt:databaseNow,policyChecked:Boolean(decision),...(decision?{policy:decision}:{})}];row.revision++;created=true;return{row};
    }));const row=requireCustodyRepositoryCommit(committed.receipt,repo);accepting();let invocation;

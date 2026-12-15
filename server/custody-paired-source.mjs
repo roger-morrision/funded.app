@@ -100,3 +100,20 @@ export function requirePairedFundingQuote(row,fresh){
    &&value.policy.authorityFloorLamports==='3000000000'&&value.policy.authorityFloorComparison==='gte','Fixed paired monetary quote differs.');
  }
 }
+
+export function pairedUnsignedOnly(row){
+ const funding=row?.phases?.funding;
+ return row?.status==='prepared'&&Boolean(funding)&&Object.keys(row.phases).length===1
+  &&same(Object.keys(funding).sort(),['before','beforeHash','messageHash']);
+}
+export function pairedExpiryObserved(before,height,valid){
+ return Number.isSafeInteger(height)&&Number.isSafeInteger(before.lastValidBlockHeight)&&height>before.lastValidBlockHeight
+  &&valid?.value===false&&Number.isSafeInteger(valid.context?.slot)&&valid.context.slot>=before.slot;
+}
+export function pairedFailureEvidence(terminal,expectedFee){
+ const e=terminal.nativeEvidence;
+ assert(terminal.outcome==='failed'&&e?.kind==='exact-finalized-failure-v1'&&e.error!=null&&e.feeLamports===expectedFee
+  &&terminal.actualWalletDebitLamports===expectedFee&&terminal.actualAuthorityDebitLamports==='0','Exact failed paired payment and fee required.');
+ return{signature:terminal.signature,wireHash:terminal.wireHash,proofHash:terminal.proofHash,transactionSlot:terminal.transactionSlot,
+  feeLamports:e.feeLamports,error:structuredClone(e.error)};
+}

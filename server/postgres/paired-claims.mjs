@@ -17,7 +17,7 @@ function preserve(prior,next){
  for(const key of ['version','generationId','intentId','intentHash','resourceKey','intent','createdAt'])assert(isDeepStrictEqual(prior[key],next[key]),'Paired original identity cannot change.');
  for(const [name,before]of Object.entries(prior.phases||{})){
   const after=next.phases?.[name];assert(after,'Paired phase cannot be deleted.');
-  for(const key of ['before','beforeHash','messageHash','costQuote','walletApproval','custody','signing','original','proof'])
+  for(const key of ['before','beforeHash','messageHash','costQuote','walletApproval','custody','signing','original','proof','unsignedExpiry','failure'])
    if(before[key]!==undefined)assert(isDeepStrictEqual(before[key],after[key]),'Paired original/signature/proof history cannot be replaced.');
   if(before.transport){
    assert(after.transport,'Paired transport reservation cannot be deleted.');
@@ -49,6 +49,14 @@ export function createPairedClaimRepository({pool,ensureReady,assertOwned,assert
    await isolated();await query(mutator?'BEGIN':'BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');began=true;
    await durability();
    if(mutator){
+    // Order: preparation archive -> custody payer -> paired authority ->
+    // paired resource -> row. submit-wallet holds only the archive lock,
+    // releases it before any eligibility reads, and never waits for paired
+    // state while holding it. Other paired mutations take only the suffix.
+    if(scope.expiry){
+     await query('SELECT pg_catalog.pg_advisory_xact_lock(8249814351::bigint)');
+     await query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))',['custody-payer:'+scope.expiry.genesisHash+':'+scope.authority]);
+    }
     await query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))',['paired-authority:'+scope.authority]);
     await query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))',['paired-resource:'+scope.resourceKey]);
     if(scope.setupResourceKey)await query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))',[scope.setupResourceKey]);
@@ -69,7 +77,21 @@ export function createPairedClaimRepository({pool,ensureReady,assertOwned,assert
    let output;
    if(!mutator)output=scope.list||scope.receiptPage?rows:prior;
    else{
-    const result=mutator({row:structuredClone(prior),rows:structuredClone(rows)});
+    let unsignedUnbound=false;
+    if(scope.expiry){
+     const {preparationId,genesisHash,messageHash}=scope.expiry;
+     const found=await query(`SELECT p.payload,
+      EXISTS(SELECT 1 FROM funded_private.sealed_entities WHERE bucket='custodyWalletPartials' AND entity_key LIKE $1||':%') AS archived,
+      EXISTS(SELECT 1 FROM funded_private.custody_reservations WHERE genesis_hash=$2 AND authority=$3 AND
+       (message_hash=$4 OR payload#>>'{request,intentHash}'=$5)) AS reserved
+      FROM funded_private.sealed_entities p WHERE p.bucket='custodyPreparations' AND p.entity_key=$1`,
+      [preparationId,genesisHash,scope.authority,messageHash,scope.intentId]);
+     const sealed=found.rows[0];
+     unsignedUnbound=sealed?.archived===false&&sealed.reserved===false&&sealed.payload.preparationId===preparationId
+      &&sealed.payload.messageHash===messageHash&&sealed.payload.pairedIntentId===scope.intentId
+      &&isDeepStrictEqual(sealed.payload.request.adapter.input,{intent:prior.intent,phase:'funding',before:prior.phases.funding.before});
+    }
+    const result=mutator({row:structuredClone(prior),rows:structuredClone(rows),unsignedUnbound});
     assert(result&&!result.then&&result.row,'A synchronous owned paired transition is required.');
     const next=result.row;
     assert(next.generationId===scope.generationId&&next.intentId===scope.intentId&&next.resourceKey===scope.resourceKey&&next.intentHash===next.intentId,'Paired transition changed its locked scope.');
