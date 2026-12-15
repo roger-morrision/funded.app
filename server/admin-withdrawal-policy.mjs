@@ -33,7 +33,7 @@ export function withdrawnInWindow(state,at){
   for(const row of Object.values(state.adminAudit||{}))
     if(row?.action==='wallet-withdrawal'&&Date.parse(row.at)>at-DAY_MS)total+=Number(row.amountLamports)||0;
   for(const row of Object.values(state.adminWithdrawalIntents||{}))
-    if(row&&!TERMINAL_INTENT.has(row.status)&&row.amountLamports!==undefined&&(row.status!=='preparing'||row.leaseUntil>at))
+    if(row&&!TERMINAL_INTENT.has(row.status)&&row.amountLamports!==undefined&&(row.status!=='preparing'||row.sourceSigningStarted===true||row.leaseUntil>at))
       total+=Number(row.amountLamports)||0;
   return total;
 }
@@ -58,10 +58,18 @@ export function createWithdrawalPolicy({store,env=process.env,now=Date.now}){
     if(!row)throw error(403,'Withdrawals above the review limit need a request approved by a second admin.');
     if(row.source!==source||Number(row.amountLamports)!==amount||row.requestedBy!==admin)
       throw error(409,'The approved request is for a different source, amount or admin.');
-    if(row.status!=='approved'||!row.approvedBy||row.approvedBy===admin)throw error(403,'This request has not been approved by a second admin.');
+    const prior=state.adminWithdrawalIntents?.[source];
+    // A failed source-signing attempt may consume the review before producing
+    // any deliverable transaction. Only that exact expired unsigned reservation
+    // can resume its used approval; a saved original always takes recovery.
+    const resume=row.status==='used'&&row.intentId===intentId&&prior?.id===intentId
+      &&prior.requestId===row.id&&prior.status==='preparing'&&prior.destination===admin
+      &&Number(prior.amountLamports)===amount&&Number.isFinite(prior.leaseUntil)&&prior.leaseUntil<=now()
+      &&prior.sourceSigningStarted===false&&!prior.signedTransaction&&!prior.signature;
+    if((row.status!=='approved'&&!resume)||!row.approvedBy||row.approvedBy===admin)throw error(403,'This request has not been approved by a second admin.');
     if(now()<Date.parse(row.availableAt))throw error(409,`This withdrawal opens at ${row.availableAt}.`);
     if(now()>=Date.parse(row.expiresAt))throw error(409,'This approved request has expired. Create a new request.');
-    Object.assign(row,{status:'used',usedAt:new Date(now()).toISOString(),intentId});
+    if(!resume)Object.assign(row,{status:'used',usedAt:new Date(now()).toISOString(),intentId});
   }
 
   async function handle(req,res,path,{admin,input,json,sourceRole}){

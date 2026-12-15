@@ -80,6 +80,8 @@ export function createAdminWithdrawals({store,env,connection,roles,signerFor,sol
     const prior=(await store.read()).adminWithdrawalIntents?.[source];
     if(!prior||['finalized','failed-finalized','expired'].includes(prior.status))return null;
     if(!prior.signature){
+      if(prior.status==='preparing'&&prior.sourceSigningStarted===true)
+        throw error(409,'Source signing has started for this original. Reconcile it before another preparation.');
       if(prior.status==='awaiting-admin-signature'){
         if(await rpc.getBlockHeight('finalized')<=prior.lastValidBlockHeight+32)return prior;
         await store.update(state=>{const active=state.adminWithdrawalIntents?.[source];if(active?.id===prior.id&&!active.signature)active.status='expired';});return null;
@@ -146,16 +148,23 @@ export function createAdminWithdrawals({store,env,connection,roles,signerFor,sol
         if(role.signingMode==='server'){
           const token=randomUUID();
           const acquired=await store.update(state=>{state.adminWithdrawalIntents||={};const current=state.adminWithdrawalIntents[source];
-            if(current&&!['finalized','failed-finalized','expired'].includes(current.status)&&(current.signedTransaction||current.signature||current.leaseUntil>now()))return false;
+            if(current&&!['finalized','failed-finalized','expired'].includes(current.status)&&(current.signedTransaction||current.signature||current.sourceSigningStarted===true||current.leaseUntil>now()))return false;
+            if(current?.status==='preparing'&&current.id&&current.requestId===input.requestId
+              &&current.destination===admin&&Number(current.amountLamports)===amount)plan.id=current.id;
             if(policy.check(state,amount))policy.claim(state,{requestId:input.requestId,source,amount,admin,intentId:plan.id});
-            state.adminWithdrawalIntents[source]={token,source,destination:admin,status:'preparing',amountLamports:amount,leaseUntil:now()+60000};return true;});
+            state.adminWithdrawalIntents[source]={id:plan.id,requestId:input.requestId,token,source,destination:admin,status:'preparing',amountLamports:amount,sourceSigningStarted:false,leaseUntil:now()+60000};return true;});
           if(!acquired)throw error(409,'Another withdrawal is pending for this source.');
           const signer=signerFor(source);if(!signer||signer.publicKey.toBase58()!==source)throw error(503,'Source signer is unavailable.');
+          const marked=await store.update(state=>{const active=state.adminWithdrawalIntents?.[source];
+            if(active?.token!==token||active.sourceSigningStarted!==false||active.leaseUntil<=now())return false;
+            active.sourceSigningStarted=true;return true;});
+          if(!marked)throw error(409,'Withdrawal preparation expired before source signing.');
+          plan.sourceSigningStarted=true;
           const tx=adminWithdrawalTransaction(plan);await signTransaction(tx,[signer],{mode:'partial'});
           const signedTransaction=tx.serialize({requireAllSignatures:false}).toString('base64');
           const sourceSignature=bs58.encode(tx.signatures.find(row=>row.publicKey.equals(signer.publicKey)).signature);
           const saved=await store.update(state=>{const active=state.adminWithdrawalIntents?.[source];
-            if(active?.token!==token||active.signature||active.leaseUntil<=now())return null;
+            if(active?.token!==token||active.signature||active.sourceSigningStarted!==true)return null;
             return state.adminWithdrawalIntents[source]={...plan,status:'awaiting-admin-signature',sourceSignature,signedTransaction};});
           if(!saved)throw error(409,'Withdrawal preparation expired. No transaction was submitted.');
           return json(res,200,saved);
