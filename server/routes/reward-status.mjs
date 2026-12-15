@@ -7,7 +7,7 @@ import { v3RewardExperience } from '../v3-reward-experience.mjs';
 import { readV3BuybackDashboard } from '../v3-buyback-dashboard.mjs';
 import { createBuybackHistoryReader } from '../buyback-history-cache.mjs';
 import { buybackTriggerLamports } from '../devnet-qa-minimums.mjs';
-import { v3BuybackNextOrder, v3BuybackSourceSpent } from '../v3-buyback-orders.mjs';
+import { v3BuybackNextOrder, v3BuybackSourceSpent, verifiedV3BuybackOrder } from '../v3-buyback-orders.mjs';
 import { onchainBuybackSource } from '../v3-buyback-cycle.mjs';
 import { v3BuybackPendingStatus, shouldAttemptV3Buyback,buybackOrderSizeSummary,
   MIN_V3_BUYBACK_ORDER_LAMPORTS } from '../v3-buyback-worker-policy.mjs';
@@ -65,7 +65,7 @@ function pendingUnindexedV3Buybacks(state, dashboard, programId) {
   const known = new Set(verified.map(row => row.mint));
   const reconciling = Object.values(state.v3BuybackOrders || {}).filter(row =>
     row.sourceKind === 'onchain-policy' && row.programId === programId
-    && row.signature && row.status !== 'finalized' && !known.has(row.mint)
+    && row.signature && !verifiedV3BuybackOrder(row) && !known.has(row.mint)
     && !Object.values(state.v3Settlements || {}).some(settlement => settlement.mint === row.mint))
     .map(row => ({ mint:row.mint, sourceCollectionSignature:'onchain',
       amountLamports:null, status:'verification-pending' }));

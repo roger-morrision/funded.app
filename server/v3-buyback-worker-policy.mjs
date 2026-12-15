@@ -1,3 +1,5 @@
+import {verifiedV3BuybackOrder} from './v3-buyback-orders.mjs';
+
 const MINT = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 const SIGNATURE = /^[1-9A-HJ-NP-Za-km-z]{64,88}$/;
 export const MIN_V3_BUYBACK_ORDER_LAMPORTS = 10_000n;
@@ -14,7 +16,8 @@ export function buybackOrderSizeSummary(rows) {
 
 export function v3BuybackPendingStatus(order, remaining, fallback) {
   const status=order?.status || fallback;
-  if (order?.signature && ['queued','verification-pending'].includes(status)) return 'verification-pending';
+  if (order?.signature && (['queued','verification-pending'].includes(status)
+    ||status==='finalized'&&!verifiedV3BuybackOrder(order))) return 'verification-pending';
   if (order?.signature || status==='verification-pending') return status;
   return BigInt(remaining)<MIN_V3_BUYBACK_ORDER_LAMPORTS ? 'below-minimum-order' : status;
 }

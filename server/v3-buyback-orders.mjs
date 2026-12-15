@@ -28,7 +28,9 @@ export function v3BuybackSourceSpent(state, source, programId) {
 
 export function v3BuybackNextOrder(state, source) {
   const orders = v3BuybackSourceOrders(state, source);
-  const active = orders.find(({ row }) => row.status !== 'finalized');
+  // A terminal label alone cannot release the retained original or source.
+  // Use the same native-proof predicate as the spent-allocation accounting.
+  const active = orders.find(({ row }) => !verifiedV3BuybackOrder(row));
   if (active) return { ...active, previous:orders.at(-1)?.row || null };
   const round = orders.length ? Math.max(...orders.map(item => item.round)) + 1 : 1;
   return { key:round === 1 ? source : `${source}:${round}`, round,

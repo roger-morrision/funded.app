@@ -1,11 +1,11 @@
 import {isDeepStrictEqual} from 'node:util';
 import {v3AllocationPlan} from './v3-allocation-plan.mjs';
-import {v3BuybackSourceSpent} from './v3-buyback-orders.mjs';
+import {v3BuybackSourceSpent,verifiedV3BuybackOrder} from './v3-buyback-orders.mjs';
 
 export const aggregateBuybackSource=mint=>`aggregate:${mint}`;
 export function activeAggregateOrder(state,mint) {
   return Object.values(state.v3BuybackOrders||{}).find(row=>row.mint===mint
-    &&row.sourceKind==='aggregate-collections'&&row.status!=='finalized'&&row.signature);
+    &&row.sourceKind==='aggregate-collections'&&!verifiedV3BuybackOrder(row)&&row.signature);
 }
 export function aggregatePendingBuybacks(state,rows,programId,enabled) {
   if(!enabled)return rows;
@@ -15,7 +15,7 @@ export function aggregatePendingBuybacks(state,rows,programId,enabled) {
     if(active){result.push({mint,sourceCollectionSignature:'aggregate',amountLamports:null,status:'verification-pending'});continue;}
     const budget=aggregateSourceBudget(state,mint,programId);
     if(budget.sources.length<2||budget.sources.length>32||budget.total<10000n)continue;
-    if(Object.values(state.v3BuybackOrders||{}).some(row=>row.mint===mint&&row.signature&&row.status!=='finalized'))continue;
+    if(Object.values(state.v3BuybackOrders||{}).some(row=>row.mint===mint&&row.signature&&!verifiedV3BuybackOrder(row)))continue;
     for(let i=result.length-1;i>=0;i--)if(result[i].mint===mint)result.splice(i,1);
     result.push({mint,sourceCollectionSignature:'aggregate',amountLamports:String(budget.total),
       sourceCount:budget.sources.length,status:'awaiting-v3-buyback-executor'});

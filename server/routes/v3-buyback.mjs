@@ -19,7 +19,7 @@ import { prepareV3BuybackTransaction, submitV3BuybackTransaction } from '../v3-b
 import {v3BuybackFeeSetup,verifyV3BuybackAuthorityReserve} from '../v3-buyback-setup.mjs';
 import { readV3BuybackDashboard } from '../v3-buyback-dashboard.mjs';
 import { buybackTriggerLamports } from '../devnet-qa-minimums.mjs';
-import { v3BuybackNextOrder, v3BuybackSourceSpent } from '../v3-buyback-orders.mjs';
+import { v3BuybackNextOrder, v3BuybackSourceSpent, verifiedV3BuybackOrder } from '../v3-buyback-orders.mjs';
 import { onchainBuybackSource, queueV3BuybackCycle } from '../v3-buyback-cycle.mjs';
 import { finalizedUnindexedV3Budget } from '../v3-unindexed-buyback.mjs';
 import { allowedAuthOrigin } from '../x-auth.mjs';
@@ -112,7 +112,7 @@ export function createV3BuybackRoutes({ body, store:baseStore, solanaCluster,
         return json(res,409,{error:'Aggregate source budgets changed; reconciliation is required.'});
       remaining=sourceBudgets.reduce((sum,row)=>sum+BigInt(row.amountLamports),0n);
       if(Object.values(state.v3BuybackOrders||{}).some(row=>row.mint===mint&&row.sourceKind!=='aggregate-collections'
-        &&row.signature&&row.status!=='finalized'))return json(res,409,{error:'An individual source buyback requires reconciliation first.'});
+        &&row.signature&&!verifiedV3BuybackOrder(row)))return json(res,409,{error:'An individual source buyback requires reconciliation first.'});
     }else if(unindexed){
       if(Object.values(state.v3Settlements||{}).some(row=>row.mint===mint))
         return json(res,409,{error:'This mint has indexed settlements; use their verified collection routes.'});
@@ -377,11 +377,12 @@ export function createV3BuybackRoutes({ body, store:baseStore, solanaCluster,
       submittedAt:new Date().toISOString(),createdAt:new Date().toISOString()};
     const prepared=await store.update(current=>{
       current.v3BuybackOrders||={};
-      if(remainingBuybackDailyBudget(current,programId,executionPolicy)<BigInt(row.maxTotalDebit))return null;
       if(!aggregate&&activeAggregateOrder(current,mint))return null;
+      if(aggregate&&Object.values(current.v3BuybackOrders).some(order=>order.mint===mint
+        &&(order.signature&&!verifiedV3BuybackOrder(order)
+          ||order.status==='prepared'&&Date.parse(order.expiresAt)>Date.now())))return null;
+      if(remainingBuybackDailyBudget(current,programId,executionPolicy)<BigInt(row.maxTotalDebit))return null;
       if(aggregate){
-        if(Object.values(current.v3BuybackOrders).some(order=>order.mint===mint&&order.status!=='finalized'
-          &&(order.signature||order.status==='prepared'&&Date.parse(order.expiresAt)>Date.now())))return null;
         const budget=aggregateSourceBudget(current,mint,programId);
         if(sourceBudgets.some(source=>!budget.sources.some(row=>row.source===source.source&&row.amountLamports===source.amountLamports)))return null;
         for(const [key,order] of Object.entries(current.v3BuybackOrders))
