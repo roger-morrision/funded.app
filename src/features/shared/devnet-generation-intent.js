@@ -9,7 +9,8 @@ export function generationMintIntentStatement({descriptor,mint,creator,kind,meta
 }
 export async function createGenerationMintIntent(options){
  if(typeof options.signGenerationIntent!=='function')throw Error('The retained mint key is required to prepare this generation.');
- const bytes=new TextEncoder().encode(generationMintIntentStatement(options)),signature=await options.signGenerationIntent(bytes);
+ const intent={descriptor:{...options.descriptor},mint:options.mint,creator:options.creator,kind:options.kind,metadataStatementHash:options.metadataStatementHash};
+ const bytes=new TextEncoder().encode(generationMintIntentStatement(intent)),signature=await options.signGenerationIntent(bytes);
  if(!(signature instanceof Uint8Array)||signature.length!==64)throw Error('The mint possession signature is invalid.');
- return Object.freeze({version:1,generationId:options.descriptor.generationId,generationIdentityDigest:options.descriptor.generationIdentityDigest,kind:options.kind,metadataStatementHash:options.metadataStatementHash,signature:btoa(String.fromCharCode(...signature))});
+ return Object.freeze({version:1,generationId:intent.descriptor.generationId,generationIdentityDigest:intent.descriptor.generationIdentityDigest,kind:intent.kind,metadataStatementHash:intent.metadataStatementHash,signature:btoa(String.fromCharCode(...signature))});
 }

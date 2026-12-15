@@ -1,5 +1,7 @@
 # Mainnet launch readiness
 
+Current status: [15 December closeout and exact remaining gates](mainnet-closeout-status-2026-12-15.md). Mainnet remains no-go; the historical checkpoints below do not qualify the changed current contract artifact or missing application/financial acceptance.
+
 Product workflows: [all-page guide](product-guide.md). Documentation scope and dated evidence: [index](README.md).
 
 ## Preparation recheck — 21 November 2026

@@ -85,3 +85,28 @@ test('quote CLI requires explicit inputs and rejects duplicate or unknown flags 
   for(const args of [[],['--output','retained.json'],['--unknown','value'],['--elf','a','--elf','b']])
     await assert.rejects(quoteMainnetContractBudget(args),/required|Use/);
 });
+
+test('funding quote retains the selected reserve budgets and payer through asynchronous reads',async()=>{
+  const selected=input({candidate:structuredClone(candidate),plan:structuredClone(plan),binary:Buffer.from(binary),budgets:{...budgets}});
+  const pending=quoteSelectedMainnetBudget(selected);
+  selected.plan.minimumOperatingReserveLamports='0';
+  selected.plan.selectedPublicIdentities.deploymentPayer='11111111111111111111111111111111';
+  selected.candidate.binary.bytes=1000;
+  for(const field of Object.keys(selected.budgets))selected.budgets[field]='0';
+  const report=await pending;
+  assert.equal(report.funding.protectedOperatingReserveLamports,'3000000000');
+  assert.equal(report.funding.completeFundingLamports,'9186000000');
+  assert.deepEqual(report.funding.budgets,budgets);
+  assert.equal(report.observation.payer,'E9tQpKSi29HczaYdJKbiPLf2uhYEbNhq19muExsRdmgL');
+  assert.equal(report.ready,false);assert.equal(report.mainnetActivationAuthorized,false);
+});
+
+test('funding quote refuses reserves below the protected three SOL before RPC reads',async()=>{
+  let reads=0;const connection={getGenesisHash:async()=>{reads++;throw Error('must not read');}};
+  for(const reserve of ['0','2999999999'])await assert.rejects(quoteSelectedMainnetBudget(input({
+    plan:{...plan,minimumOperatingReserveLamports:reserve},connection,
+  })),/reserve.*at least 3 SOL/);
+  assert.equal(reads,0);
+  const report=await quoteSelectedMainnetBudget(input({budgets,plan:{...plan,minimumOperatingReserveLamports:'4000000000'}}));
+  assert.equal(report.funding.completeFundingLamports,'10186000000');
+});

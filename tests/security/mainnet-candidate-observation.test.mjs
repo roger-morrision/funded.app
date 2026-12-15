@@ -62,3 +62,53 @@ test('deployment funding reports exact zero balance and refuses malformed or wro
   f.connection.getGenesisHash=async()=> 'devnet';
   assert.equal((await observeDeploymentFunding(f)).status,'unavailable');
 });
+
+test('candidate observation retains the selected bytes and identity through caller mutation',async()=>{
+  const a=fixture(),b=fixture();a.plan=structuredClone(a.plan);
+  const selected={sourceRevision:a.candidate.sourceRevision,contractTree:a.candidate.contractTree,
+    programId:a.candidate.programId,binary:{...a.candidate.binary}},pending=observe(a,b);
+  a.candidate.sourceRevision='f'.repeat(40);a.candidate.contractTree='e'.repeat(40);
+  a.candidate.binary.sha256='0'.repeat(64);a.binary[4]^=1;
+  a.plan.upgradeAuthority='11111111111111111111111111111111';
+  const report=await pending;
+  assert.equal(report.status,'verified-candidate');assert.deepEqual(report.candidate,selected);
+  a.candidate.binary.bytes=999;
+  assert.deepEqual(report.candidate,selected);
+});
+
+test('funding observation retains payer and allocation selected before the RPC await',async()=>{
+  const f=fixture();f.plan=structuredClone(f.plan);
+  const payer=f.plan.selectedPublicIdentities.deploymentPayer,pending=observeDeploymentFunding(f);
+  f.plan.selectedPublicIdentities.deploymentPayer='11111111111111111111111111111111';
+  f.candidate.binary.bytes=1000;
+  const report=await pending;
+  assert.equal(report.payer,payer);assert.equal(report.lockedRentLamports,'8900');
+});
+
+test('candidate observation retains both independent readers when the caller replaces an array entry',async()=>{
+  const a=fixture(),b=fixture();b.data.data.writeBigUInt64LE(91n,4);
+  const connections=[a.connection,b.connection];
+  a.connection.getGenesisHash=async()=>{connections[1]=a.connection;return a.plan.genesisHash;};
+  const report=await observeMainnetCandidate({...a,connections});
+  assert.equal(report.status,'blocked');
+  assert.notEqual(report.observations[0].programDataSha256,report.observations[1].programDataSha256);
+});
+
+test('funding observation retains the validated balance and bank through rent reads',async()=>{
+  const f=fixture(),balance={context:{slot:100},value:0};
+  f.connection.getBalanceAndContext=async()=>balance;
+  f.connection.getMinimumBalanceForRentExemption=async bytes=>{
+    balance.context.slot=999;balance.value=15000000000;return bytes*100;
+  };
+  const report=await observeDeploymentFunding(f);
+  assert.equal(report.contextSlot,100);assert.equal(report.balanceLamports,'0');
+  assert.equal(report.rentOnlyShortfallLamports,'8900');
+});
+
+test('candidate observation validates independence on the retained reader pair',async()=>{
+  const a=fixture(),b=fixture(),connections=[a.connection,b.connection];let reads=0;
+  b.data.data.writeBigUInt64LE(91n,4);
+  Object.defineProperty(connections,1,{get:()=>++reads===1?b.connection:a.connection});
+  const report=await observeMainnetCandidate({...a,connections});
+  assert.equal(report.status,'blocked');
+});

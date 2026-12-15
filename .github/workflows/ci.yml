@@ -28,7 +28,7 @@ jobs:
         run: npx playwright install --with-deps chromium
       - run: npm run test:security
       - name: Verify actual PostgreSQL launch handoff and single-send recovery
-        run: node scripts/verify-mainnet-launch-libraries.mjs tests/native-linux/mainnet-launch-postgres.test.mjs tests/native-linux/mainnet-launch-handoff.test.mjs tests/native-linux/mainnet-launch-transport.test.mjs
+        run: node scripts/verify-mainnet-launch-libraries.mjs tests/native-linux/mainnet-launch-postgres.test.mjs tests/native-linux/mainnet-launch-handoff.test.mjs tests/native-linux/mainnet-launch-transport.test.mjs tests/native-linux/mainnet-launch-ownership.test.mjs
       - name: Verify native Linux price-key custody
         run: node --test tests/native-linux/mainnet-buyback-price-custody.test.mjs
       - name: Verify root-owned public runtime identity

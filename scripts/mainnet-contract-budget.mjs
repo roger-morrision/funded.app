@@ -12,9 +12,11 @@ const ceiling=15000000000n; // Owner's 6 December total funding ceiling, includi
 export async function quoteSelectedMainnetBudget({candidate,plan,binary,connection,maximumFundingLamports,
   budgets={},now=()=>new Date()}) {
   validateCandidateSelection({candidate,plan,binary});
+  candidate=structuredClone(candidate);plan=structuredClone(plan);binary=Buffer.from(binary);budgets=structuredClone(budgets);
   assert(amount(maximumFundingLamports)&&BigInt(maximumFundingLamports)>0n
     &&BigInt(maximumFundingLamports)<=ceiling,'Explicit funding ceiling must be positive and at most the accepted 15 SOL.');
-  assert(amount(plan.minimumOperatingReserveLamports),'A valid protected operating reserve is required.');
+  assert(amount(plan.minimumOperatingReserveLamports)&&BigInt(plan.minimumOperatingReserveLamports)>=3000000000n,
+    'The protected operating reserve must be at least 3 SOL.');
   for(const key of Object.keys(budgets))assert(fields.includes(key),`Unknown budget field: ${key}`);
   for(const key of fields)assert(budgets[key]==null||amount(budgets[key]),`Invalid ${key}.`);
   assert(connection,'A read-only Mainnet RPC connection is required.');

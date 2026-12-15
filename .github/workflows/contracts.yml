@@ -2,10 +2,10 @@ name: Contract bytecode build
 on:
   workflow_dispatch:
   pull_request:
-    paths: ['contracts/**', 'server/agency-release.mjs', 'scripts/verify-agency-binary.mjs', 'scripts/verify-contract-candidate.mjs', 'scripts/verify-mainnet-review-candidate.mjs', 'scripts/check-mainnet-build-identity.sh', 'scripts/check-mainnet-build-provenance.sh', 'scripts/build-mainnet-contract.sh', 'config/contract-build-candidates.json', 'config/mainnet-review-candidate.json', '.github/workflows/contracts.yml']
+    paths: ['contracts/**', 'server/agency-release.mjs', 'scripts/verify-agency-binary.mjs', 'scripts/verify-contract-candidate.mjs', 'scripts/verify-mainnet-review-candidate.mjs', 'scripts/check-mainnet-build-identity.sh', 'scripts/check-mainnet-build-provenance.sh', 'scripts/check-contract-regression-cases.sh', 'scripts/build-mainnet-contract.sh', 'config/contract-build-candidates.json', 'config/mainnet-review-candidate.json', '.github/workflows/contracts.yml']
   push:
     branches: [main]
-    paths: ['contracts/**', 'server/agency-release.mjs', 'scripts/verify-agency-binary.mjs', 'scripts/verify-contract-candidate.mjs', 'scripts/verify-mainnet-review-candidate.mjs', 'scripts/check-mainnet-build-identity.sh', 'scripts/check-mainnet-build-provenance.sh', 'scripts/build-mainnet-contract.sh', 'config/contract-build-candidates.json', 'config/mainnet-review-candidate.json', '.github/workflows/contracts.yml']
+    paths: ['contracts/**', 'server/agency-release.mjs', 'scripts/verify-agency-binary.mjs', 'scripts/verify-contract-candidate.mjs', 'scripts/verify-mainnet-review-candidate.mjs', 'scripts/check-mainnet-build-identity.sh', 'scripts/check-mainnet-build-provenance.sh', 'scripts/check-contract-regression-cases.sh', 'scripts/build-mainnet-contract.sh', 'config/contract-build-candidates.json', 'config/mainnet-review-candidate.json', '.github/workflows/contracts.yml']
 permissions:
   contents: read
 concurrency:
@@ -23,15 +23,12 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: contracts/funded-fee-router
-      - name: Verify pool and token carry regressions for both program profiles
+      - name: Compile maintained financial fixtures before bytecode builds
         working-directory: contracts/funded-fee-router
         run: |
-          cargo test --locked -p funded-fee-router --features devnet-v3-program --lib pool_schema_tests
-          cargo test --locked -p funded-fee-router --features devnet-v3-program --lib token_settlement_carry_tests
-          FUNDED_MAINNET_PROGRAM_ID=3qbR1eZRqXUWroWKKYhbDmR3FfqTHfqSU8zZSxtANzYh cargo test --locked -p funded-fee-router --features mainnet-v3-program --lib pool_schema_tests
-          FUNDED_MAINNET_PROGRAM_ID=3qbR1eZRqXUWroWKKYhbDmR3FfqTHfqSU8zZSxtANzYh cargo test --locked -p funded-fee-router --features mainnet-v3-program --lib token_settlement_carry_tests
           # Catch fixture syntax/type errors before the longer SBF build; VM execution remains below.
-          FUNDED_MAINNET_PROGRAM_ID=3qbR1eZRqXUWroWKKYhbDmR3FfqTHfqSU8zZSxtANzYh cargo test --locked -p funded-fee-router --features mainnet-v3-program --test protocol_guard --test cpi_conversion --no-run
+          FUNDED_DEVNET_PROGRAM_ID=9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf cargo test --locked -p funded-fee-router --features devnet-v3-program,configurable-rich-assets --test rich_assets --no-run
+          FUNDED_MAINNET_PROGRAM_ID=3qbR1eZRqXUWroWKKYhbDmR3FfqTHfqSU8zZSxtANzYh cargo test --locked -p funded-fee-router --features mainnet-v3-program --test rich_assets --test protocol_guard --test cpi_conversion --no-run
       - name: Install checksum-verified Agave 4.1.2 build tools
         shell: bash
         run: |
@@ -122,6 +119,13 @@ jobs:
             sha256sum "$binary"
             wc -c "$binary"
           done
+      - name: Verify maintained schema and carry regressions against compiled bytecode
+        env:
+          FUNDED_DEVNET_PROGRAM_ID: 9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf
+          FUNDED_MAINNET_PROGRAM_ID: 3qbR1eZRqXUWroWKKYhbDmR3FfqTHfqSU8zZSxtANzYh
+        run: |
+          FUNDED_PAIRED_CANDIDATE_MANIFEST="$RUNNER_TEMP/v3-qa-devnet-manifest.json" FUNDED_ROUTER_TEST_SO="$PWD/contracts/funded-fee-router/target/deploy/devnet-configurable/funded_fee_router.so" bash scripts/check-contract-regression-cases.sh devnet
+          FUNDED_ROUTER_TEST_SO="$PWD/contracts/funded-fee-router/target/deploy/mainnet-build-check/funded_fee_router.so" bash scripts/check-contract-regression-cases.sh mainnet
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '24'

@@ -28,10 +28,15 @@ test('contract CI builds and tests the router only with an explicit supported V3
 test('fresh configurable V3 VM checks retain explicit unreviewed candidate provenance',async()=>{
  const workflow=yaml.parse(await readFile(join(root,'.github/workflows/contracts.yml'),'utf8'));
  const steps=workflow.jobs.bytecode.steps;
- const execution=steps.findIndex(step=>String(step.run||'').includes('--features devnet-v3-program,configurable-rich-assets --test rich_assets'));
- assert(execution>=0,'Current paired native tests remain required');
- assert(String(steps[execution].run).includes('FUNDED_PAIRED_CANDIDATE_MANIFEST='),'Fresh bytecode must not be checked against a historical approved ELF pin');
+ const executions=steps.flatMap((step,index)=>String(step.run||'').split('\n')
+  .filter(line=>!line.includes('--no-run')&&(line.includes('--features devnet-v3-program,configurable-rich-assets --test rich_assets')
+   ||line.includes('bash scripts/check-contract-regression-cases.sh devnet'))).map(line=>({index,line})));
+ assert(executions.length>=2,'Both strict named regressions and the current paired native suite remain required');
  const provenance=steps.findIndex(step=>String(step.run||'').includes('write-v3-qa-candidate.mjs'));
- assert(provenance>=0&&provenance<execution,'Unreviewed candidate provenance precedes VM execution');
+ for(const {index,line} of executions){
+  assert(line.includes('FUNDED_PAIRED_CANDIDATE_MANIFEST="$RUNNER_TEMP/v3-qa-devnet-manifest.json"'),
+   'Each actual Devnet VM execution carries the fresh unreviewed candidate provenance: '+line);
+  assert(provenance>=0&&provenance<index,'Unreviewed candidate provenance precedes VM execution');
+ }
  assert(String(steps[provenance].run).includes('git archive --format=tar HEAD contracts/funded-fee-router'),'Provenance retains the source used by CI');
 });

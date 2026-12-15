@@ -137,7 +137,9 @@
       "path": "tests/devnet-generation-launch-client.test.mjs",
       "requiredTests": [
         "mint intent binds stable epoch creator kind mint and metadata while compatible code release changes preserve statement",
-        "local mint possession proof uses only its separate callback and never requests another wallet approval"
+        "local mint possession proof uses only its separate callback and never requests another wallet approval",
+        "local signing preserves the exact signed epoch kind and metadata through caller mutation",
+        "local signing callback cannot relabel the launch kind or signed metadata"
       ]
     },
     {
@@ -399,7 +401,9 @@
         "bad candidate and invalid or excessive funding ceiling refuse before RPC",
         "wrong-genesis and unavailable RPC never produce a funding approval",
         "fresh quote writer refuses to overwrite retained historical evidence",
-        "quote CLI requires explicit inputs and rejects duplicate or unknown flags before reading files"
+        "quote CLI requires explicit inputs and rejects duplicate or unknown flags before reading files",
+        "funding quote retains the selected reserve budgets and payer through asynchronous reads",
+        "funding quote refuses reserves below the protected three SOL before RPC reads"
       ]
     },
     {
@@ -658,7 +662,12 @@
         "candidate observation discovers exact finalized ProgramData without granting release admission",
         "candidate observation rejects stale banks, altered ELF, authority, padding and RPC disagreement",
         "candidate observation distinguishes absent deployment and refuses wrong chain or unselected bytes",
-        "deployment funding reports exact zero balance and refuses malformed or wrong-chain observations"
+        "deployment funding reports exact zero balance and refuses malformed or wrong-chain observations",
+        "candidate observation retains the selected bytes and identity through caller mutation",
+        "funding observation retains payer and allocation selected before the RPC await",
+        "candidate observation retains both independent readers when the caller replaces an array entry",
+        "funding observation retains the validated balance and bank through rent reads",
+        "candidate observation validates independence on the retained reader pair"
       ]
     },
     {
@@ -4156,6 +4165,14 @@
         "directory projects current tokens and burn displays without mutating originals or removing same-address Mainnet assets",
         "discovery repository binds network exclusions and applies the same eligible registry to pages and empty-page totals",
         "browser favorites hide permanently removed Devnet rows and counts while preserving shared storage across network switches"
+      ]
+    },
+    {
+      "path": "tests/security/mainnet-launch-lifecycle.test.mjs",
+      "requiredTests": [
+        "direct Mainnet preparation stays owned while RPC is pending and operation drain waits",
+        "sealed Mainnet preparation persistence archive and registration refuse before dependency access",
+        "unadmitted Mainnet preparation persistence archive and registration refuse before request option getters"
       ]
     }
   ]

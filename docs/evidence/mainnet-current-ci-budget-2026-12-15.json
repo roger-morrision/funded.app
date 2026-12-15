@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-12-15T04:16:47.591Z",
+  "cluster": "mainnet-beta",
+  "scope": "selected-candidate-public-rent-and-funding-not-release-admission",
+  "candidate": {
+    "sourceRevision": "fe9df802cc7c38cca90b7c697e3e6b95af2bcefc",
+    "contractTree": "c692af97fcac25d535deca96cbb86c56e1fc5ee9",
+    "programId": "ExUNAWehW776wp6Aw8noYkuGDMvgdHYKdk7jGm6PXghZ",
+    "binary": {
+      "bytes": 1146720,
+      "sha256": "148a139948174fc05f9278d6432308502448423073f2859e8ddb4c12dccbde78"
+    }
+  },
+  "ready": false,
+  "deployEligible": false,
+  "mainnetActivationAuthorized": false,
+  "finalTransactionFeesVerified": false,
+  "transactionsSigned": 0,
+  "transactionsSubmitted": 0,
+  "status": "incomplete",
+  "observation": {
+    "status": "observed",
+    "payer": "E9tQpKSi29HczaYdJKbiPLf2uhYEbNhq19muExsRdmgL",
+    "contextSlot": 481671600,
+    "balanceLamports": "0",
+    "programRentLamports": "422300",
+    "programDataRentLamports": "2953249475",
+    "bufferRentLamports": "2953228875",
+    "lockedRentLamports": "2953671775",
+    "rentOnlyShortfallLamports": "2953671775",
+    "scope": "Rent and public balance only; excludes transaction fees, initialization, operating reserve and financial acceptance. No funding authorization."
+  },
+  "rent": {
+    "programRentLamports": "422300",
+    "programDataRentLamports": "2953249475",
+    "bufferRentLamports": "2953228875",
+    "lockedRentLamports": "2953671775",
+    "samePayerDeploymentPeakBeforeFeesLamports": "2953671775",
+    "model": "Fresh Loader-v3, exact allocation, same payer reuses refunded buffer funding; no abandoned buffers or upgrades included."
+  },
+  "funding": {
+    "maximumFundingLamports": "15000000000",
+    "protectedOperatingReserveLamports": "3000000000",
+    "budgets": {
+      "feeAllowanceLamports": null,
+      "retryAllowanceLamports": null,
+      "initializationBudgetLamports": null,
+      "lookupTableBudgetLamports": null,
+      "liquidityBudgetLamports": null,
+      "canaryBudgetLamports": null
+    },
+    "missingEstimates": [
+      "feeAllowanceLamports",
+      "retryAllowanceLamports",
+      "initializationBudgetLamports",
+      "lookupTableBudgetLamports",
+      "liquidityBudgetLamports",
+      "canaryBudgetLamports"
+    ],
+    "knownFundingIncludingReserveLamports": "5953671775",
+    "completeFundingLamports": null,
+    "completeFundingWithinCeiling": null,
+    "payerCoversCompleteFunding": null,
+    "remainingUnderCeilingLamports": null,
+    "minimumEstimatedUploadFeeLamports": "12780000",
+    "feeAllowanceAdequate": null
+  },
+  "remaining": [
+    "Exact deployment/setup/LUT/canary messages, fee quotes and bounded retries must be reviewed before signing.",
+    "Public balance and rent observations are separate reads, not an atomic bank or a funding guarantee.",
+    "Release, custody, deployed ProgramData, canary and activation admission remain separate."
+  ],
+  "candidateReviewStatus": "Current CI artifact is unreviewed and differs from the frozen reviewed candidate; this quote changes no review pin."
+}

@@ -18,3 +18,32 @@ test('local mint possession proof uses only its separate callback and never requ
  assert.equal(local,1);assert(Object.isFrozen(proof));assert(nacl.sign.detached.verify(new TextEncoder().encode(api.generationMintIntentStatement(input())),Buffer.from(proof.signature,'base64'),mint.publicKey.toBytes()));assert.equal(proof.metadataStatementHash,input().metadataStatementHash);
  await assert.rejects(api.createGenerationMintIntent({...input(),signGenerationIntent:async()=>new Uint8Array(32)}));
 });
+
+test('local signing preserves the exact signed epoch kind and metadata through caller mutation',async()=>{
+ const request={...input(),descriptor:{...descriptor}};
+ let resume,started;
+ const signing=new Promise(resolve=>{started=resolve;});
+ const pending=api.createGenerationMintIntent({...request,signGenerationIntent:async bytes=>{
+  started();await new Promise(resolve=>{resume=resolve;});
+  return nacl.sign.detached(bytes,mint.secretKey);
+ }});
+ await signing;
+ request.descriptor.generationId='changed-generation';
+ request.descriptor.generationIdentityDigest='e'.repeat(64);
+ resume();
+ const proof=await pending;
+ assert.equal(proof.generationId,'native-generation-20261214');
+ assert.equal(proof.generationIdentityDigest,'a'.repeat(64));
+ assert(nacl.sign.detached.verify(new TextEncoder().encode(api.generationMintIntentStatement(input())),Buffer.from(proof.signature,'base64'),mint.publicKey.toBytes()));
+});
+
+test('local signing callback cannot relabel the launch kind or signed metadata',async()=>{
+ const request={...input(),signGenerationIntent:async bytes=>{
+  request.kind='plain-pair-launch';request.metadataStatementHash='e'.repeat(64);
+  return nacl.sign.detached(bytes,mint.secretKey);
+ }};
+ const proof=await api.createGenerationMintIntent(request);
+ assert.equal(proof.kind,'protected-v3-launch');
+ assert.equal(proof.metadataStatementHash,'c'.repeat(64));
+ assert(nacl.sign.detached.verify(new TextEncoder().encode(api.generationMintIntentStatement(input())),Buffer.from(proof.signature,'base64'),mint.publicKey.toBytes()));
+});

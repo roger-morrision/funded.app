@@ -218,6 +218,7 @@
     "tests/security/mainnet-launch-admission.test.mjs": "integration",
     "tests/security/mainnet-launch-instructions.test.mjs": "integration",
     "tests/security/mainnet-launch-preparation.test.mjs": "integration",
+    "tests/security/mainnet-launch-lifecycle.test.mjs": "integration",
     "tests/security/mainnet-launch-registration.test.mjs": "integration",
     "tests/buyback-collection-preentry.test.mjs": "integration",
     "tests/x-wallet-background-guards.test.mjs": "integration",

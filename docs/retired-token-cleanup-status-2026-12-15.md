@@ -20,6 +20,8 @@ The subsequent [Devnet app deployment](devnet-preview-deploy-2026-12-15.md) comp
 
 ## Remaining financial readiness
 
+The subsequent [Mainnet closeout](mainnet-closeout-status-2026-12-15.md) records additional handoff, lifecycle, archive, and funding-observation repairs, the current contract CI review mismatch, and fresh payer/cost evidence. The financial integration and genuine acceptance gates below remain open.
+
 These are distinct from the cleanup defects and remain open:
 
 - Private standard launch/setup and browser handoff: current admission still refuses router initialization and registration publication without the complete private producer and independently approved platform economics.

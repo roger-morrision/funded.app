@@ -1,0 +1,25 @@
+{
+  "checkedAtUtc": "2026-12-15T04:17:00.114Z",
+  "origin": "https://richpad.fun",
+  "checks": [
+    {
+      "path": "/api/health",
+      "status": 200
+    },
+    {
+      "path": "/api/readiness",
+      "status": 200,
+      "cluster": "mainnet-beta",
+      "ready": false,
+      "scope": "configuration-only"
+    },
+    {
+      "path": "/api/status",
+      "status": 200,
+      "cluster": "mainnet-beta",
+      "build": "f1dc7a2aae711a660c7b72b145b3852e5fa6b878",
+      "mainnetActivationAuthorized": false,
+      "scope": "storage-network-and-v3-settlement-evidence"
+    }
+  ]
+}

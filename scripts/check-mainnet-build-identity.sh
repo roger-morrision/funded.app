@@ -2,7 +2,8 @@
 set -euo pipefail
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 guard_dir="$(mktemp -d)"
-trap 'rm -f "$guard_dir/guard" "$guard_dir/result" "$guard_dir/mainnet_id.rs" "$guard_dir/mainnet_assets.rs" "$guard_dir/mainnet_conversion.rs"; rmdir "$guard_dir"' EXIT
+# MSVC rustc also emits a PDB beside the executable on Windows hosts.
+trap 'rm -f "$guard_dir/guard" "$guard_dir/guard.pdb" "$guard_dir/result" "$guard_dir/mainnet_id.rs" "$guard_dir/mainnet_assets.rs" "$guard_dir/mainnet_conversion.rs"; rmdir "$guard_dir"' EXIT
 rustc --edition=2021 "$repo_root/contracts/funded-fee-router/programs/funded-fee-router/build.rs" -o "$guard_dir/guard"
 expect_failure() {
   local label="$1"; shift

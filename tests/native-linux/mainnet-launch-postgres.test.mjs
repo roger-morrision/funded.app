@@ -20,3 +20,24 @@ test('a stale finalized program context behind the proven original slot cannot p
 test('explicit signed-original archive ACK follows actual durable commit before any RPC and grants no transport permission',async t=>{const f=await finalizedFixture(t,{persistStore}),m=await loadLaunch('server/mainnet-launch-registration.mjs',f.release);const connection=new Proxy({},{get:()=>assert.fail('Archiving exact signed original must need no RPC or transport.')}),ack=await m.archiveSignedMainnetLaunch({...f.options,connection,request:f.registration});assert.equal(ack.signature,f.signature);assert.equal(ack.archiveAcknowledged,true);assert.equal(ack.transportAllowed,false);assert.equal((await f.store.read()).mainnetLaunchIntents[f.request.mint].transactionBase64,f.registration.transactionBase64);f.now+=600000;assert.deepEqual(await m.archiveSignedMainnetLaunch({...f.options,connection,request:f.registration}),ack);});
 test('later holder burn cannot replace original supply proof or deny registration of an unchanged genuine reserve',async t=>{const f=await finalizedFixture(t,{persistStore}),mint=f.afterAccounts.get(f.request.mint);mint.data.writeBigUInt64LE(999999999999999n,36);const m=await loadLaunch('server/mainnet-launch-registration.mjs',f.release),record=await m.registerMainnetLaunch({...f.options,request:f.registration});assert.equal(record.initialSupplyRaw,'1000000000000000');assert.equal(record.currentSupplyRaw,'999999999999999');assert.equal(record.communityReserve.fundedRaw,'30000000000000');assert.equal(record.signature,f.signature);});
 test('registered Standard record exposes verified common fee allocation metadata and reserve semantics without activating execution',async t=>{const f=await finalizedFixture(t,{persistStore}),m=await loadLaunch('server/mainnet-launch-registration.mjs',f.release),record=await m.registerMainnetLaunch({...f.options,request:f.registration});assert.equal(record.communityAirdrop.reservedTokens,30000000);assert.equal(record.feeDistribution.creatorDirected.shares.creatorWalletPercent,80);assert.equal(record.pumpFeeRoute.percent,100);assert.equal(record.metadataUri,f.finalizedTransaction.meta.logMessages.length?'ipfs://'+f.metadata.pinnedMetadata.uri.split('/').at(-1):null);assert.equal(record.financialAcceptance,false);assert.deepEqual(await m.registerMainnetLaunch({...f.options,request:f.registration}),record);});
+
+test('prepared-original acknowledgement retains the verified descriptor identity across actual COMMIT caller mutation',async t=>{
+ const f=await preparationFixture(t),store=await persistStore(f);t.after(()=>store.close());
+ const m=await loadLaunch('server/mainnet-launch-preparation.mjs',f.release),prepared=await m.prepareMainnetLaunch({...f.options,store});
+ const intentHash=prepared.intentHash,messageHash=prepared.messageHash;
+ afterWriteCommit=()=>{prepared.intentHash='f'.repeat(64);prepared.messageHash='e'.repeat(64);};
+ const ack=await m.savePreparedMainnetLaunch({...f.options,store,prepared});
+ assert.equal(ack.intentHash,intentHash);assert.equal(ack.messageHash,messageHash);
+ const saved=(await store.read()).mainnetLaunchIntents[f.request.mint].proposal;
+ assert.equal(saved.intentHash,intentHash);assert.equal(saved.messageHash,messageHash);
+});
+
+test('a stateful proposal hash cannot replace the process-owned verified preparation during capture',async t=>{
+ const f=await preparationFixture(t),store=await persistStore(f);t.after(()=>store.close());
+ const m=await loadLaunch('server/mainnet-launch-preparation.mjs',f.release),prepared=await m.prepareMainnetLaunch({...f.options,store}),ownedHash=prepared.proposalHash;
+ prepared.economics.networkFeeLamports='1';
+ const {proposalHash,...body}=prepared,forgedHash=digest(body);let reads=0;
+ Object.defineProperty(prepared,'proposalHash',{enumerable:true,get(){return ++reads===1?ownedHash:forgedHash;}});
+ await assert.rejects(m.savePreparedMainnetLaunch({...f.options,store,prepared}),/verified|proposal|descriptor|seal/i);
+ assert.equal((await store.read()).mainnetLaunchIntents[f.request.mint],undefined);
+});

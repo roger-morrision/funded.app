@@ -25,6 +25,7 @@ export function validateCandidateSelection({candidate,plan,binary}){
 
 export async function observeCandidateOnConnection({connection,candidate,plan,binary}){
   validateCandidateSelection({candidate,plan,binary});
+  candidate=structuredClone(candidate);plan=structuredClone(plan);binary=Buffer.from(binary);
   const program=new PublicKey(candidate.programId),address=PublicKey.findProgramAddressSync([program.toBuffer()],loader)[0];
   const base={programId:String(program),programDataAddress:String(address)};
   try{
@@ -56,8 +57,11 @@ export async function observeCandidateOnConnection({connection,candidate,plan,bi
 
 export async function observeMainnetCandidate({connections,candidate,plan,binary,now=()=>new Date()}){
   validateCandidateSelection({candidate,plan,binary});
-  assert(Array.isArray(connections)&&connections.length===2&&connections[0]!==connections[1],'Two independently configured RPC readers required.');
-  const observations=await Promise.all(connections.map(connection=>observeCandidateOnConnection({connection,candidate,plan,binary})));
+  candidate=structuredClone(candidate);plan=structuredClone(plan);binary=Buffer.from(binary);
+  assert(Array.isArray(connections)&&connections.length===2,'Two independently configured RPC readers required.');
+  const readers=connections.slice();
+  assert(readers[0]!==readers[1],'Two independently configured RPC readers required.');
+  const observations=await Promise.all(readers.map(connection=>observeCandidateOnConnection({connection,candidate,plan,binary})));
   const [a,b]=observations;
   const verified=observations.every(row=>row.status==='verified-candidate')&&a.programDataSha256===b.programDataSha256;
   const absent=observations.every(row=>row.status==='not-deployed');
@@ -69,17 +73,19 @@ export async function observeMainnetCandidate({connections,candidate,plan,binary
 
 export async function observeDeploymentFunding({connection,candidate,plan}){
   try{
-    assert(await connection.getGenesisHash()===SOLANA_GENESIS['mainnet-beta']);
     const payer=new PublicKey(plan.selectedPublicIdentities.deploymentPayer);
+    const allocations=[36,45+candidate.binary.bytes,37+candidate.binary.bytes];
+    assert(await connection.getGenesisHash()===SOLANA_GENESIS['mainnet-beta']);
     const read=await connection.getBalanceAndContext(payer,{commitment:'finalized'});
     assert(slot(read.context?.slot)&&amount(read.value));
-    const [program,data,buffer]=await Promise.all([36,45+candidate.binary.bytes,37+candidate.binary.bytes]
+    const contextSlot=read.context.slot,balance=read.value;
+    const [program,data,buffer]=await Promise.all(allocations
       .map(bytes=>connection.getMinimumBalanceForRentExemption(bytes,'finalized')));
     assert([program,data,buffer].every(amount));
     const locked=BigInt(program)+BigInt(data);
-    return {status:'observed',payer:String(payer),contextSlot:read.context.slot,balanceLamports:String(read.value),
+    return {status:'observed',payer:String(payer),contextSlot,balanceLamports:String(balance),
       programRentLamports:String(program),programDataRentLamports:String(data),bufferRentLamports:String(buffer),
-      lockedRentLamports:String(locked),rentOnlyShortfallLamports:String(locked>BigInt(read.value)?locked-BigInt(read.value):0n),
+      lockedRentLamports:String(locked),rentOnlyShortfallLamports:String(locked>BigInt(balance)?locked-BigInt(balance):0n),
       scope:'Rent and public balance only; excludes transaction fees, initialization, operating reserve and financial acceptance. No funding authorization.'};
   }catch{return {status:'unavailable',reason:'public-funding-read-failed-or-malformed'};}
 }

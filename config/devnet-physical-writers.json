@@ -5237,16 +5237,16 @@
       ]
     },
     {
-      "id": "server/mainnet-launch-registration.mjs:5:1008:sign.detached.verify",
+      "id": "server/mainnet-launch-registration.mjs:6:1008:sign.detached.verify",
       "file": "server/mainnet-launch-registration.mjs",
-      "line": 5,
+      "line": 6,
       "column": 1008,
       "operation": "sign.detached.verify",
       "source": "function exactOriginal(proposal,request){assert.equal(request.intentHash,proposal.intentHash);assert.equal(request.proposalHash,proposal.proposalHash);const{proposalHash,...body}=proposal;assert.equal(mainnetLaunchDigest(body),proposalHash);assert.equal(mainnetLaunchDigest(proposal.intent),proposal.intentHash);reconstructPreparedMainnetLaunch(proposal);assert(typeof request.transactionBase64==='string'&&request.transactionBase64.length<=1644,'Bounded original transaction encoding required.');const raw=Buffer.from(request.transactionBase64,'base64');assert(raw.length<=1232&&raw.toString('base64')===request.transactionBase64);const signed=VersionedTransaction.deserialize(raw),unsigned=VersionedTransaction.deserialize(Buffer.from(proposal.unsignedTransactionBase64,'base64')),message=signed.message.serialize();assert(Buffer.from(message).equals(Buffer.from(unsigned.message.serialize()))&&signed.signatures.length===unsigned.signatures.length);for(let n=0;n<signed.signatures.length;n++)assert(nacl.sign.detached.verify(message,signed.signatures[n],signed.message.staticAccountKeys[n].toBytes()),'Original creator/mint/operator signature is invalid.');return{signed,signature:bs58.encode(signed.signatures[0])};}",
       "sourceSha256": "23796fe1c48ed6c5c23d4a3627702cd7d2f8c7cccd677b79e08a0bbea866bfb8",
       "classification": "read-only",
       "callPath": [
-        "server/mainnet-launch-registration.mjs:exactOriginal (nearest lexical function; nested dispatch not independently proved) -> sign.detached.verify at 5:1008"
+        "server/mainnet-launch-registration.mjs:exactOriginal (nearest lexical function; nested dispatch not independently proved) -> sign.detached.verify at 6:1008"
       ],
       "rationale": "This exact occurrence verifies an existing Ed25519 signature; it does not create a signature or submit a transaction.",
       "evidence": [
@@ -8209,7 +8209,7 @@
     "server/mainnet-buyback-price-custody.mjs": "5d65cb8d70b7db1e834baffa8b2e1ad3f3decb0822c58203a7513be646fceee2",
     "server/mainnet-buyback-price-journal.mjs": "a246a2de958f654205f7866c39d8b02492a92e4d53cb8b8b35a228bb39371bff",
     "server/mainnet-buyback-price-runtime.mjs": "7cb9e3c568675ada844b03c59fd518ebf252f9aae4e05aa628538516f1138eed",
-    "server/mainnet-launch-registration.mjs": "aad3f316dfe5be3c3f67a0c3d3a6f7021272da3752f5d1e35dec70f043ae5d58",
+    "server/mainnet-launch-registration.mjs": "1f0a97ca17e1df7a9aaef7da94866fabacbab5079d54588bca9c7b248bcd529e",
     "server/mainnet-launch-signatures.mjs": "1463eaeace87841efb35094fa244c7cce18d302a7e77b0e1b06efb8ed804650a",
     "server/mainnet-launch-transport.mjs": "68e33563ee22aafc4cf3355071e8dd291cab773a64ab268e34d7a0dba6261f7b",
     "server/mobile-wallet-relay.mjs": "2e214e8f9c4171ce66780204b8953a637d71b6793f59ccbe58f8817c52db833c",

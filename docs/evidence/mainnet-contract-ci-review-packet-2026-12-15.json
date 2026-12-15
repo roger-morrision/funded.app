@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-12-15T04:26:55Z",
+  "scope": "Current unreviewed Mainnet contract build and frozen-candidate drift diagnosis. No deployment, signing, release admission, custody or live financial acceptance.",
+  "status": "ci-failed-stale-candidate-identities-current-build-awaiting-independent-review",
+  "deployEligible": false,
+  "activationAuthorized": false,
+  "ci": {
+    "repository": "roger-morrision/funded.app",
+    "runId": 49459200949,
+    "jobId": 152251769282,
+    "url": "https://github.com/roger-morrision/funded.app/actions/runs/49459200949/job/152251769282",
+    "sourceRevision": "fe9df802cc7c38cca90b7c697e3e6b95af2bcefc",
+    "status": "completed",
+    "conclusion": "failure",
+    "startedAt": "2026-12-15T03:57:59Z",
+    "completedAt": "2026-12-15T04:17:55Z",
+    "activeStep": null,
+    "logAvailability": "Full job logs were downloaded and inspected after completion; the earlier active-job download returned 404 BlobNotFound.",
+    "failures": [
+      {"step": "Verify selected production review candidate", "outcome": "failure", "cause": "Current contract tree c692af97fcac25d535deca96cbb86c56e1fc5ee9 differs from selected tree 9ab900862d62fd7cbb35fac0e577307ec5d306dc."},
+      {"step": "Verify candidates without changing deployed program trust", "outcome": "failure", "cause": "Devnet size 1226296 differs from selected 1229376. The shell stopped before the other variant verifiers."},
+      {"step": "Rehearse native Loader-v3 finalization with exact production ELF", "outcome": "failure", "cause": "Frozen source-tree verifier refused the artifact before VM execution."},
+      {"step": "Replay exact production ELF against selected Mainnet captures", "outcome": "failure", "cause": "Frozen source-tree verifier refused the artifact before captures or VM execution."},
+      {"step": "Require all financial CPI checks", "outcome": "failure", "cause": "The three test-identity CPI outcomes were success; both exact-production outcomes were failure."},
+      {"step": "Require frozen candidate identities", "outcome": "failure", "cause": "Both candidate-verification outcomes were failure."}
+    ],
+    "successfulChecks": {
+      "security": {"passed": 2384, "failed": 0, "skipped": 0, "required": 2301, "requiredPassed": 2301, "files": 371},
+      "compiledCustodyCases": {"passed": 73, "failed": 0, "ignored": 0},
+      "publicTestIdentityFinancialCpi": {"buybackPassed": 4, "conversionPassed": 4, "milestonePassed": 1, "failed": 0},
+      "configurableDevnetCases": {"passed": 13, "failed": 0, "ignored": 0}
+    },
+    "zeroTestCoverageGap": "The four early pool_schema_tests/token_settlement_carry_tests lib filters each reported zero tests. This was a real harness coverage gap even though Cargo exited successfully."
+  },
+  "retainedArtifact": {
+    "id": 16841412424,
+    "name": "unreviewed-production-candidate-fe9df802cc7c38cca90b7c697e3e6b95af2bcefc",
+    "url": "https://github.com/roger-morrision/funded.app/actions/runs/49459200949/artifacts/16841412424",
+    "zipBytes": 264372,
+    "zipSha256": "1ccbc53eebde34fae4a03740fc1ef9fe357e5954eef9fd78b14275eb6ddb7a5a",
+    "downloadedZipDigestMatchesGitHub": true,
+    "expiresAt": "2026-12-22T04:01:36Z"
+  },
+  "retainedAllBytecodeArtifact": {
+    "id": 16842489865,
+    "url": "https://github.com/roger-morrision/funded.app/actions/runs/49459200949/artifacts/16842489865",
+    "zipBytes": 3097607,
+    "zipSha256": "ad2a5fc9e6604fc9f0e3ba69a9e9f4ab82f1011af5e1e3761f06b7c4b92b2ffa",
+    "downloadedZipDigestMatchesGitHub": true,
+    "expiresAt": "2027-01-14T04:17:49Z",
+    "variants": {
+      "devnet": {"bytes": 1226296, "sha256": "47b0c1999dd8ce66160db0e6fd159c5e6dcc8790008737820eb743cf6358e872"},
+      "devnetConfigurable": {"bytes": 1262856, "sha256": "8e319b1b1aac77b12ff480ce1a586a88768dc95ace6af1a1c1c57dc25b331719"},
+      "productionBuildCheck": {"bytes": 1108264, "sha256": "77b1cd21e0d7fe3bbeb5074aa0e0895410d0d48241f330ab16ad67aa1309fb77"}
+    }
+  },
+  "currentUnreviewedCandidate": {
+    "sourceRevision": "fe9df802cc7c38cca90b7c697e3e6b95af2bcefc",
+    "sourceTree": "ce81e60263ec2194db77f59ccf1181198f1f56a0",
+    "contractTree": "c692af97fcac25d535deca96cbb86c56e1fc5ee9",
+    "sourceStatus": "",
+    "programId": "ExUNAWehW776wp6Aw8noYkuGDMvgdHYKdk7jGm6PXghZ",
+    "conversionPools": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v:Gf7sXMoP8iRw4iiXmJ1nq4vxcRycbGXy5RL8a8LnTd3v",
+    "binary": {
+      "bytes": 1146720,
+      "sha256": "148a139948174fc05f9278d6432308502448423073f2859e8ddb4c12dccbde78",
+      "downloadedElfMatchesArtifactSidecar": true
+    },
+    "compilerSha256": "e74835c5f7b9147151f8d1970e4433a3e5c6f95fc9b1c1bcaffdb423b54678bd",
+    "lockfileSha256": "388cc9337ee662c95c3cec9c4744edd3a74b4f00a33eaf1d471e6c1b160a0c24",
+    "toolchainReport": ["cargo-build-sbf 4.1.0", "platform-tools v1.54"],
+    "buildSettings": [
+      "features=mainnet-v3-program",
+      "arch=v0",
+      "platform-tools=v1.54",
+      "opt-level=z",
+      "strip=true",
+      "locked=true"
+    ]
+  },
+  "frozenCandidateComparison": {
+    "manifest": "config/mainnet-review-candidate.json",
+    "sourceRevision": "55e45efd24852679ec87ed85fc3aae48edd3bc9b",
+    "contractTree": "9ab900862d62fd7cbb35fac0e577307ec5d306dc",
+    "binary": {
+      "bytes": 1149776,
+      "sha256": "f349aca61b089f89be44aa7f832a4b23a00813a3815b3785b4c69b3fd6127e6e"
+    },
+    "currentCandidateMatches": false,
+    "sameCompiler": true,
+    "sameLockfile": true,
+    "sameBuildSettings": true,
+    "sameProgramIdentity": true,
+    "sameConversionPools": true,
+    "currentBinarySizeDelta": -3056,
+    "reproducedVerifierFailure": "Contract source differs from the candidate",
+    "frozenManifestChangedDuringCiDiagnosis": false,
+    "priorReviewAppliesToCurrentBytes": false
+  },
+  "boundedSourceReview": {
+    "baselineRevision": "55e45efd24852679ec87ed85fc3aae48edd3bc9b",
+    "currentRevision": "fe9df802cc7c38cca90b7c697e3e6b95af2bcefc",
+    "scope": "Targeted source comparison, not a completed independent audit or new-byte financial qualification.",
+    "findings": [
+      "Removed legacy entrypoints and settle/repair/recovery modules were already excluded when mainnet-v3-program was selected.",
+      "The V3 router-length constant was renamed to MINT_ROUTER_V3_DATA_LEN while preserving its 106-byte value; the inspected V3 uses and rent calculations retain that value.",
+      "Mainnet-visible authority rotation now rejects all remaining accounts instead of rewriting archived V2 router headers. Existing authority signers, upgrade-owner checks and guardian restriction remain in the inspected handler.",
+      "Source includes host and VM regressions for archived-router refusal and unchanged headers, plus paused authority handoff with committed reward liabilities. These source observations do not prove the current CI VM steps passed.",
+      "Explicit network selection now fails compilation without a V3 network feature; removed fallback community-window code was outside both V3 profiles."
+    ],
+    "reviewRisks": [
+      "The new exact ELF is outside the frozen source and bytecode identity; prior review and prior financial replay results cannot be transferred to it.",
+      "Callers of rotate_authority must provide no archived remaining accounts; migration and custody tooling must preserve that boundary.",
+      "Exact-production loader and financial CI steps begin with the frozen candidate verifier, so the changed ELF cannot receive a passing replay result through those steps until separately reviewed candidate selection is resolved."
+    ]
+  },
+  "workflowGateSemantics": {
+    "continueOnErrorSteps": ["production_candidate", "variant_candidates", "primary_buyback", "paired_conversion", "agency_milestone", "production_loader", "production_financial"],
+    "apiConclusionIsAcceptance": false,
+    "explanation": "GitHub reports conclusion after continue-on-error; a failed outcome may therefore have a success conclusion. Final gates require the original step outcome to equal success.",
+    "reference": "https://docs.github.com/en/actions/reference/workflows-and-actions/contexts#steps-context",
+    "requiredOutcomeGates": ["Require all financial CPI checks", "Require frozen candidate identities"],
+    "gatesChanged": false
+  },
+  "localVerification": {
+    "candidateIdentityAndQaTests": {"command": "node --test tests/security/mainnet-review-candidate.test.mjs tests/security/v3-qa-candidate.test.mjs tests/readiness/mainnet-acceptance-identity-sync.test.mjs", "passed": 7, "failed": 0},
+    "buildProvenanceGuard": {"command": "bash scripts/check-mainnet-build-provenance.sh", "exitCode": 0, "scope": "Fixture compiler; cold/warm reports, dirty checkout, concurrent edits, compiler overrides and drift refusals. No compiled production-bytecode acceptance."},
+    "buildIdentityGuard": {"command": "bash scripts/check-mainnet-build-identity.sh", "exitCode": 0, "invalidConfigurationsRejected": 11, "validFixtureAccepted": true, "host": "Windows Git Bash with Rust 1.100.1 on PATH"},
+    "identityGuardCleanupFix": "Remove the MSVC-generated guard.pdb on exit. Before the fix all identity cases completed but rmdir failed; after the fix the full self-check exits 0. Trust and build-input checks are unchanged.",
+    "strictMaintainedVmRunner": {
+      "script": "scripts/check-contract-regression-cases.sh",
+      "red": "The removed pool_schema_tests filter was reproduced with actual Cargo: zero tests and Cargo exit 0; a required-positive-case probe exited 1.",
+      "zeroTestRefusal": {"actualCargoPassed": 0, "actualCargoIgnored": 0, "runnerExitCode": 1, "logSha256": "6e502ed57ce5b6fb13182be023a6c60eec72d7d704ef3a2f1a704b9d761db7e8"},
+      "ignoredTestRefusal": {"actualCargoPassed": 0, "actualCargoIgnored": 1, "runnerExitCode": 1, "logSha256": "a514d63a95c3d855a91fae0a002fa647c4d45671d7a68d53fe8a613f6152fcc7"},
+      "devnet": {"passed": 2, "failed": 0, "ignored": 0, "logSha256": "3f502c31027d9ea4953ee619a6ca51fd571b5683993f45e4f780f7d3571e00fe"},
+      "mainnetPublicTestIdentity": {"passed": 3, "failed": 0, "ignored": 0, "logSha256": "62b0e03826aedabc0d283166b1aa7d257cf07d6a8beb4c9c98df591ab111a3f0"},
+      "sourceNote": "The existing paired_rounding test module was enabled for configured Devnet as well as Mainnet. This test-only change is after the fe9df802 CI artifact and changes the contract Git tree; no production Rust source changed. The artifact sidecars retain their original source identity. Final committed-source build provenance is separate.",
+      "independentHarnessReview": "Separate Codex agents found no Critical/Important harness findings; one independently checked named-pass, zero-test, ignored-test and cargo-failure exit propagation with a bounded synthetic shell harness."
+    },
+    "unreviewedExactElfVm": {
+      "binarySha256": "148a139948174fc05f9278d6432308502448423073f2859e8ddb4c12dccbde78",
+      "network": "none",
+      "corePassed": 51,
+      "coreFailed": 0,
+      "coreIgnored": 0,
+      "coreTargets": ["lib", "app_account_setup", "developer_escrow", "fresh_loader_deploy", "protocol_guard", "reward_mainnet_gates", "rich_assets"],
+      "richAssetsStatus": "All 11 cases passed after using a clean raw-LF checkout of the original fe9df802 artifact source and clean Linux dependencies. Earlier Daily Bonus JS-fixture attempts failed package resolution through the Windows node_modules junction; no production or test logic was changed for that environment correction.",
+      "financialReplays": {"primary": 4, "sell5": 4, "sell6": 4, "sell7": 4, "milestone": 1, "failed": 0, "ignored": 0},
+      "captureScope": "Previously retained finalized public Mainnet captures from 2026-12-10, replayed with the new exact ELF in LiteSVM. No fresh RPC captures, chain transactions or live financial acceptance.",
+      "releaseApproval": false,
+      "postHarnessIntegratedSuite": "Root's full integrated security run registered 2396 cases: 2395 passed and the provenance workflow guard failed because it mistook the new --no-run preflight for execution. The focused guard was strengthened to inspect every actual Devnet execution, skip compile-only lines and require the inline fresh QA manifest; it failed on the missing helper manifest before the workflow fix and then passed both cases. No inventory names or coverage requirements were removed."
+    },
+    "fullCiOutcome": "failure; exact candidate and financial outcome gates remained closed"
+  },
+  "releaseBoundaries": [
+    "This packet retains an unreviewed build for exact review and does not replace any frozen candidate or deployed runtime commitment.",
+    "No Mainnet transactions, key loading, signing, deployment, funding, authority changes or activation were performed.",
+    "Independent review, exact-byte financial replay and owner release admission remain required."
+  ]
+}

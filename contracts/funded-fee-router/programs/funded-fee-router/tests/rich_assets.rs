@@ -20,7 +20,6 @@ mod token_reward;
 #[cfg(feature = "mainnet-v3-program")]
 #[path = "rich_assets/paired_delivery.rs"]
 mod paired_delivery;
-#[cfg(feature = "mainnet-v3-program")]
 #[path = "rich_assets/paired_rounding.rs"]
 mod paired_rounding;
 #[cfg(feature = "devnet-v3-program")]
