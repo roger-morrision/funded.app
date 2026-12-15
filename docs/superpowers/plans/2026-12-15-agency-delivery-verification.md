@@ -57,3 +57,23 @@ Files: new `server/custody-agency-delivery-{config,http,provider}.mjs`, `tests/c
 - [ ] Independently review the completed producer and central optional configuration pins.
 
 Selected native billing/source composition is a later engineering gate. The producer returns no financial, signing or transport authority. No production profile is enabled, and no authentic publication is claimed.
+
+Provider native attempts retained: first source `7b87549cb8babaa249cf6e1deec71c4925e549db7d4b71a32b22200193b4bd0c` failed one case. Its unchanged-source observer diagnostic `a945fc4f025246640ee813d060b1d7910d254063c963767ad6418a8d4c12693d` identified the strict selected-X predicate. Actual completed Standard publication selects only the two buyback agents. That refusal remains correct; no provider/TLS or funds failure was inferred, and all five owned resources were cleaned up after each run.
+
+## Task 4: Optional paid promotion construction
+
+The coordinator approved a separate, default-off typed path using existing Pro/Premier economics. Standard's exact two-agent policy remains unchanged. Actual `launch-flow.js` constructs its SOL service instructions once and independently adds the quoted RICH burn; the new constructor preserves both components once each.
+
+Files: `server/custody-launch-promotion-policy.mjs` and its tests (independently reviewed dependency); new `server/custody-launch-promotion-build.mjs`, `tests/custody-launch-promotion-build.test.mjs`, `tests/helpers/custody-promotion-build-fixture.mjs`.
+
+- [x] Validate exact projected policy, current captured economic pins, mint-bound quote and three-agent creator terms without minting authority.
+- [x] Build one exact BurnChecked instruction, agency initializer, actual SDK Pump instructions, unchanged reserve and one existing SOL service fee, with exactly two unsigned owners.
+- [x] Check native RICH mint/program/ATA/owner/decimals/frozen/delegate/close/balance/raw-unit bounds and contextual lookup/lifetime reads.
+- [x] Refuse packets over 1,232 bytes before approval or transport. The positive lookup is synthetic, not operator provisioning evidence.
+- [x] Reproduce and repair an async canonical-data race: descriptor-safe snapshots precede the first await; mutable caller objects cannot replace reviewed packet or registration fields.
+- [x] Independently review the constructor and repair, then verify 17 focused cases without skips.
+- [ ] Implement and qualify actual primary-owned native pricing and immutable SQL quote issuance; public quote JSON remains insufficient.
+- [ ] Wire creator consent, intake, setup eligibility and private publication through a separately branded promotion branch.
+- [ ] Qualify provider readback and exact native billing through that eligible published source.
+
+Construction outputs remain unowned data with financial, signing and transport flags false. Neither fixture codecs nor current projected policy data establish native pricing, private quote ownership, an actual lookup fit, funded eligibility or live acceptance.
