@@ -330,7 +330,10 @@
         "missing malformed or noncanonical paid amounts never become a payment or a zero-amount receipt",
         "verification-pending and exact zero partial amounts never invent paid tokens or paid coins",
         "malformed or rejected paired listings preserve concurrent SOL success without prompts or POSTs",
-        "malformed or rejected fresh reloads preserve earlier paired payments and report remaining availability honestly"
+        "malformed or rejected fresh reloads preserve earlier paired payments and report remaining availability honestly",
+        "restart checks only the listed paired original without allowing a new claim or double counting a stale listing",
+        "paired receipt refuses a changed original, account, asset, units or execution mode",
+        "a missing or malformed X original cannot fall through to an empty claim or an approval"
       ]
     },
     {
@@ -3419,7 +3422,7 @@
         "Discovery drains both registry writes and the visible holder and ATH refreshes",
         "Discovery market warming joins a deferred activity write after the response",
         "wallet failure response leaves its accepted balance read owned until settlement",
-        "market holder fallback returns while the failed pair’s supply read remains owned",
+        "market holder fallback returns while the failed pair\u00e2\u20ac\u2122s supply read remains owned",
         "Jupiter build rejection leaves its concurrent blockhash read owned",
         "settlement status owns the global router read after program evidence fails",
         "collection proof keeps policy RPC owned when its router read rejects",
@@ -4280,7 +4283,8 @@
       "requiredTests": [
         "private Standard estimation reads fixed fee facts without issuing an executable launch quote",
         "private Standard estimate refuses a changed generation fee policy reserve or wallet before simulated spending",
-        "private Standard estimate cannot become a payment through an ID malformed expiry or another payer"
+        "private Standard estimate cannot become a payment through an ID malformed expiry or another payer",
+        "Standard developer estimate and signed purchase each use the escrow marker and the same full service transfer"
       ]
     },
     {
@@ -4300,7 +4304,8 @@
         "private Standard storage read failure releases its in-memory attempt for the same wallet and ticker",
         "private Standard lost preparation acknowledgement inspects and approves only the exact existing mint and review",
         "private Standard absent preparation cancels explicitly while unavailable metadata preserves the original draft",
-        "private Standard reload before metadata dispatch cancels only its definitely local draft without signing in"
+        "private Standard reload before metadata dispatch cancels only its definitely local draft without signing in",
+        "private Standard developer buy requires an exact reviewed lock and retains rejected and uncertain originals"
       ]
     },
     {
@@ -4438,6 +4443,283 @@
         "partial community delivery only prepares the remaining published recipient and refuses expired unpaid work",
         "opening projection after interruption keeps the archived identity and refuses an unrelated terminal, wire or prior opening",
         "selected community policy requires explicit delivery and a separate pinned approval role reference"
+      ]
+    },
+    {
+      "path": "tests/daily-bonus-retained-work.test.mjs",
+      "requiredTests": [
+        "retained unpaid Daily obligations stay eligible without current launch discovery after restart",
+        "retained Daily work preserves the three-window bound and durable fair cursor without discovering new windows",
+        "retained Daily work excludes paid, reconciliation, future and foreign QA windows",
+        "retained Daily work still rejects cross-network snapshots before scheduling",
+        "Daily runtime reconciles retained work after restart without a new launch or replacement snapshot"
+      ]
+    },
+    {
+      "path": "tests/agency-promotion-proof.test.mjs",
+      "requiredTests": [
+        "promotion billing verifies exact locally signed native conservation for separate and payer recipients",
+        "promotion billing rejects a forged or surplus native signature",
+        "promotion billing rejects unexplained payer and unrelated native movements",
+        "promotion billing rejects negative balances and unrelated token changes"
+      ]
+    },
+    {
+      "path": "tests/agency-promotion-delivery.test.mjs",
+      "requiredTests": [
+        "promotion delivery must match the saved provider post and immutable text before billing",
+        "promotion delivery recovery keeps its saved post across an uncertain billing original",
+        "promotion delivery accepts provider second precision within the saved queue second only"
+      ]
+    },
+    {
+      "path": "tests/security/devnet-qa-source-history-pages-v4.test.mjs",
+      "requiredTests": [
+        "read-only history inventory verifies 129 originals in bounded pages without widening fresh admission",
+        "history inventory refuses forged, replayed and cross-snapshot page checkpoints",
+        "history inventory rejects state changes during native observation without publishing partial clearance",
+        "history inventory rejects stale checkpoints, changed deployment and changed RPC genesis",
+        "history inventory refuses duplicate native originals, orphan joins and unsupported families",
+        "history inventory never splits a joined source component to evade the 128 record bound",
+        "history inventory refuses a page that exhausts its original 30 second proof window",
+        "history inventory rejects a deployment and RPC that agree on a non-Devnet genesis",
+        "read-only pages retain complete coverage across separate observation windows without a fresh admission proof",
+        "history inventory refuses endpoint changes and finalized head replacement or regression",
+        "history inventory rejects receipts beyond its original finalized head and mid-page anchor changes",
+        "history inventory abandons a stalled page at 30 seconds and never advances after its late receipt",
+        "history inventory also bounds stalled snapshot genesis and finalized anchor reads"
+      ]
+    },
+    {
+      "path": "tests/admin-email-verification.test.mjs",
+      "requiredTests": [
+        "an admin OTP expires at its original five-minute boundary and cannot authorize a withdrawal",
+        "a consumed admin OTP authorizes one exact action and rejects replay",
+        "an admin OTP refuses changed recipient authorization",
+        "an admin OTP refuses changed amount authorization",
+        "an admin OTP refuses changed source authorization",
+        "an admin OTP refuses changed path authorization",
+        "an admin OTP refuses changed method authorization",
+        "an admin OTP refuses changed wallet authorization",
+        "an admin OTP refuses changed session authorization",
+        "admin OTP mailbox rotation invalidates an earlier delivery",
+        "five incorrect OTP attempts permanently revoke the confirmation",
+        "revoking an admin session invalidates its pending OTP"
+      ]
+    },
+    {
+      "path": "tests/admin-withdrawal-recovery.test.mjs",
+      "requiredTests": [
+        "an interrupted unsigned withdrawal resumes its same reviewed original after the preparation lease expires",
+        "an interrupted withdrawal cannot resume with active lease",
+        "an interrupted withdrawal cannot resume with wrong owner",
+        "an interrupted withdrawal cannot resume with changed amount",
+        "an interrupted withdrawal cannot resume with expired review",
+        "an interrupted withdrawal cannot resume with self approval",
+        "an interrupted withdrawal cannot resume with daily cap",
+        "an interrupted withdrawal cannot resume with per-withdrawal cap",
+        "concurrent retries of an interrupted review acquire only one same-original preparation",
+        "a registered accepted withdrawal recovers its exact finalized original after restart without reopening a signer",
+        "a withdrawal refuses a recipient different from the signed-in admin before opening a signer",
+        "a changed signed withdrawal cannot replace its saved message or signature",
+        "a reviewed withdrawal requires a different admin approval and its original delay before any source signing",
+        "a remote source signing failure remains refused after lease expiry and restart without a second signing attempt",
+        "a late same-original source signature is preserved after lease expiry while restart refuses another signer invocation",
+        "an older preparation without proven pre-sign state cannot reuse a consumed review",
+        "an unresolved source signing keeps its amount reserved against the daily cap after lease expiry",
+        "an unmarked legacy withdrawal below the review threshold refuses replacement after lease expiry",
+        "an unmarked legacy preparation retains its daily-cap liability after lease expiry"
+      ]
+    },
+    {
+      "path": "tests/custody-developer-release.test.mjs",
+      "requiredTests": [
+        "private developer source admits only exact release phase with one protected mint and no caller beneficiary",
+        "Standard creator reconstructs one nonce-bound escrow and conserves developer and reserve units separately",
+        "developer sweep reconciles an accepted but uncertain original across restart without a second execute",
+        "developer sweep stops before dispatch and never treats copied owner or disabled flags as custody admission",
+        "finalized Standard developer receipt binds both Token-2022 vaults, creator, marker, clock and exact allocation",
+        "developer terminal refuses a rewritten native start and duration even if unlock time and amount still match",
+        "developer worker waits for finalized time before a new preview and still reconciles an existing original"
+      ]
+    },
+    {
+      "path": "tests/custody-native-developer-adapter.test.mjs",
+      "requiredTests": [
+        "developer release reserves immutable-owner ATA rent even when present and proves historical actual payer and credit"
+      ]
+    },
+    {
+      "path": "tests/custody-restore-witness.test.mjs",
+      "requiredTests": [
+        "externally pinned custody restore witness verifies every copied relation and FILE without granting financial authority",
+        "custody restore fixed inventory covers complete committed PG tables and sanitized financial projections",
+        "custody restore refuses missing or extra relations and partial FILE copies even with intact siblings",
+        "custody restore refuses coherent old bundles, absent external digest and wrong current context",
+        "custody pending-original rehearsal rejects freshly witnessed empty stores and malformed counts without liability clearance"
+      ]
+    },
+    {
+      "path": "tests/security/v3-buyback-original-recovery.test.mjs",
+      "requiredTests": [
+        "platform buyback retains a label-only finalized original across restart until all native proof flags exist",
+        "platform cycle cannot queue a successor round over an unverified finalized original",
+        "a fully verified platform burn permits only its next round and the exact remaining source allocation",
+        "platform recovery re-proves the retained labeled original without a quote or replacement",
+        "an unverified finalized aggregate original blocks direct replacement and stays visible for aggregate recovery",
+        "an unverified finalized individual original blocks aggregation before a new quote",
+        "aggregate durable commit refuses an unverified finalized original appearing after quote review",
+        "worker recovers a labeled original without price approval and never schedules a verified terminal as pending",
+        "a labeled original with unavailable native proof retains its exact saved wire and cannot replace or spend",
+        "unproved platform originals cannot release daily spend holds or create new free budget",
+        "an unverified onchain-policy original remains in worker status when its current vault is empty or unavailable"
+      ]
+    },
+    {
+      "path": "tests/reward-bitmap-recovery-work.test.mjs",
+      "requiredTests": [
+        "32 accepted bitmap recipients recover each retained original once without new signing or transport",
+        "bitmap recovery groups only already-selected members and preserves the 32-leaf fair cursor across 64 retained recipients",
+        "an unavailable bitmap original leaves its whole group pending while independent selected originals recover",
+        "an inconsistent bitmap sibling is never skipped or treated as a completed group",
+        "a malformed retained bitmap member preserves the existing whole-inventory refusal without aborting the recovery loop"
+      ]
+    },
+    {
+      "path": "tests/security/paired-claim-recovery.test.mjs",
+      "requiredTests": [
+        "paired recovery only selects a retained phase and never substitutes funding for a missing payout",
+        "paired public routes reject injected recovery facades and never call them",
+        "paired recovery body rejects approval bytes, copied fields and malformed identities",
+        "paired receipt protocol binds the generation, identity, phase status and whole amount on both sides",
+        "a receipt page has bounded size, sorted unique intent IDs, and a non-repeating cursor",
+        "the app pins its redacted managed launch to the selected generation and deployment without requesting private fields",
+        "selected X vault funding remains pending through the phase gap and only a verified wallet payout is claimed",
+        "receipt pages surface later pendings beyond 60 with no hidden loop or lost continuation"
+      ]
+    },
+    {
+      "path": "tests/paired-receipt.browser.test.mjs",
+      "requiredTests": [
+        "paired Check receipt stays separate from Claim and is keyboard accessible across Rewards widths",
+        "empty SOL refresh reaches paired X through the real controller and clears stale receipt actions",
+        "Referrals controller checks only the retained receipt even with additional claimable fees",
+        "a manual continuation reveals later receipts while preserving the first page and refusing a changed identity"
+      ]
+    },
+    {
+      "path": "tests/custody-agency-delivery.test.mjs",
+      "requiredTests": [
+        "agency delivery config fixes network provider account target and private readonly credential reference",
+        "agency provider receipts cannot be manufactured from JSON acknowledgements or copied labels",
+        "agency provider refuses caller fetch verifier credential URL and context copies before effects",
+        "optional delivery references remain absent by default and bind exact resident configuration without credential reads",
+        "provider transport uses fixed GET TLS roots and returns observations without issuing delivery authority",
+        "provider transport refuses redirects oversized compressed incomplete and malformed responses",
+        "provider transport enforces its full body deadline and destroys the owned connection"
+      ]
+    },
+    {
+      "path": "tests/custody-agency-delivery-outbox.test.mjs",
+      "requiredTests": [
+        "agency outbox snapshots use only the owned readonly schema-qualified pool and return an immutable clock-bound receipt",
+        "agency outbox receipts refuse copied and cross-repository labels and preserve authenticated absence",
+        "agency outbox read rejects nonfixed accounts alternate fields and accessors before SQL effects",
+        "agency outbox refuses wrong identities duplicate rows oversized data and invalid SQL clocks without issuing receipts",
+        "agency outbox rechecks the exact row after COMMIT and refuses changed or removed originals",
+        "agency outbox poisons uncertain finalizers and permission absence instead of returning a snapshot",
+        "agency outbox owner and isolation changes invalidate reads and previously issued receipts"
+      ]
+    },
+    {
+      "path": "tests/custody-agency-delivery-outbox-operator.test.mjs",
+      "requiredTests": [
+        "agency outbox operator refuses parsed copied and absent policies before getters or SQL rendering",
+        "agency outbox operator role and database injections cannot enter an actual parsed isolation policy",
+        "agency outbox isolated logical renderer emits only the five-column grant and immutable target binding",
+        "agency outbox optional operator renderer leaves unselected runtime configuration unchanged"
+      ]
+    },
+    {
+      "path": "tests/custody-launch-promotion-policy.test.mjs",
+      "requiredTests": [
+        "optional promotion references remain default off and require exact explicit Devnet selection without opening files",
+        "promotion validation rejects nested accessors symbols sparse arrays and injected authority before getters",
+        "promotion policy pins generation deployment base policy current RICH revision and current agency without inventing prices",
+        "exact Pro and Premier private projections use captured fee rounding and distinct configured versus observed markets",
+        "promotion quote rejects legacy public shape wrong new mint payer policy asset market and fee projections",
+        "promotion policy requires an explicit captured service-fee revision instead of adopting snapshot defaults",
+        "promotion terms require the exact approved three-agent split tier and burn quote without changing Standard agency",
+        "promotion quote preserves the existing exact 600000ms lifetime and refuses expiration future creation and noncanonical values",
+        "pure promotion facts remain detached data and cannot forge private creator consent or SQL quote provenance"
+      ]
+    },
+    {
+      "path": "tests/custody-launch-promotion-quote.test.mjs",
+      "requiredTests": [
+        "private promotion producer rejects caller loaders price overrides and copied owners before getters or network access",
+        "public promotion quote JSON and caller mutation callbacks cannot mint private SQL or producer provenance",
+        "private promotion SQL scopes refuse accessors and incomplete release identity before any connection",
+        "logical private promotion read uses the permanent mint payer identity with current SQL clock and returns an unforgeable repository receipt",
+        "private promotion SQL retained tier cannot be changed and expired originals are not deleted or refreshed",
+        "private promotion SQL current registry release drift denies read without manufacturing a fresh quote",
+        "logical private promotion SQL receipts preserve expired immutable data but refuse internally conflicting native price and raw-unit metadata",
+        "logical private promotion finalizer uncertainty poisons ownership and remains a process drain failure"
+      ]
+    },
+    {
+      "path": "tests/custody-launch-promotion-build.test.mjs",
+      "requiredTests": [
+        "optional promotion construction contains one exact RICH burn one existing SOL fee and unchanged reserve with two unsigned owners",
+        "promotion construction keeps default Standard unavailable and rejects mismatched user review before native reads",
+        "promotion construction refuses changed RICH custody decimals balance and approved burn units",
+        "promotion construction fails before approval or burn when the original packet cannot fit its reviewed lookup",
+        "promotion construction retains reviewed policy fee and metadata when caller data changes during native reads"
+      ]
+    },
+    {
+      "path": "tests/custody-promotion-repository-owner.test.mjs",
+      "requiredTests": [
+        "private promotion quote repositories refuse copied writer labels before caller getters",
+        "agency outbox repositories refuse copied writer labels before caller getters",
+        "generic custody ledger updates cannot manufacture private promotion quotes",
+        "app ledger snapshots omit private promotion quote collections",
+        "an awaited ordinary ledger write cannot add a private promotion quote after validation"
+      ]
+    },
+    {
+      "path": "tests/custody-paired-intake.test.mjs",
+      "requiredTests": [
+        "private paired intake accepts only closed creator and referral wallet selectors",
+        "private paired funding requires its own worker and category flags and never authorizes X",
+        "private paired funding freezes whole native creator and referral shares and exact SPL or Token2022 costs",
+        "private paired custody source accepts only fixed protected funding and never legacy paired transport",
+        "paired wallet and custody fees use the installed finalized commitment API and reject stale replies",
+        "private paired intake rejects fabricated resident, injected connection and untrusted custody executor",
+        "paired execution and recovery require all saved original IDs and reject caller financial terms",
+        "paired source rechecks the retained contribution, native proof, exact costs and authority floor under lock",
+        "paired continuation requires affirmative empty invocation history and the exact two wallet-first signers",
+        "paired expiry needs finalized height beyond lifetime, explicit invalid blockhash and a current observation slot",
+        "paired native failure binds the exact wallet fee and cannot be inferred from a pending or successful transaction",
+        "unsealed paired expiry needs explicit absence of every alias, preparation, wallet partial and global reservation"
+      ]
+    },
+    {
+      "path": "tests/custody-community-runtime.test.mjs",
+      "requiredTests": [
+        "private community source accepts only the four pinned phases and exact original source shape",
+        "an owner reference by itself never enables private community approval",
+        "community driver reconciles a retained accepted delivery before new work and never redispatches a pending transport",
+        "migration capture accepts only canonical mint and signed migration identity and refuses unowned capture",
+        "public capture summary is pinned to the saved migration identity with no hidden wire or extra fields",
+        "selected community reads refuse unowned generations before any legacy authority lookup or current eligibility fallback",
+        "selected community reserves refuse replacement receipts before accepting input or charging an RPC",
+        "community restart distinguishes an unsent opening from ambiguous transport without creating a replacement",
+        "community signer re-entry requires an explicit unused journal marker and rejects legacy, active or late originals",
+        "expired community pass allows exclusive close after a finalized failed delivery but holds ambiguous transport",
+        "batched migration discovery reaches a fresh mint while another delivery remains unresolved across advancing heads",
+        "restart probes all 32 existing pools before heavy work so the sorted-last recent migration survives advancing heads",
+        "a failed freshness probe stays queued past first sight and reports a missed migration window explicitly once"
       ]
     }
   ]

@@ -282,6 +282,61 @@
       "requiredTests": [
         "Selected referral activity marks only current published Standard launch rows through the owned app runtime"
       ]
+    },
+    {
+      "path": "tests/native-linux/devnet-metadata-static.test.mjs",
+      "requiredTests": [
+        "POSIX metadata retry repeats a failed publication directory sync before claiming durability",
+        "POSIX metadata archive serves as an unprivileged process without signing or database files"
+      ]
+    },
+    {
+      "path": "tests/native-linux/custody-developer-release.test.mjs",
+      "requiredTests": [
+        "Standard SOL developer escrow releases only its finalized creator allocation and recovers one uncertain original after restart",
+        "Standard developer purchase survives an external release before delayed setup",
+        "Standard developer purchase survives an external release between vault acceptance and publication"
+      ]
+    },
+    {
+      "path": "tests/native-linux/custody-pending-restore.test.mjs",
+      "requiredTests": [
+        "actual isolated PG pending-original and unsigned holds survive a distinct database copy with exact history and no renewed transport",
+        "actual current custody role refuses an unpinned signer and replaced credential bytes while copied pending originals remain unchanged"
+      ]
+    },
+    {
+      "path": "tests/native-linux/paired-claim-recovery.test.mjs",
+      "requiredTests": [
+        "selected paired creator receipt survives private restart and verifies the archived original without authority or send"
+      ]
+    },
+    {
+      "path": "tests/native-linux/custody-agency-delivery-outbox.test.mjs",
+      "requiredTests": [
+        "actual agency outbox owner refuses missing SELECT and poisons private ownership without substitute access",
+        "actual agency outbox owner reads exact clock-bound originals after only an operator-validated five-column grant",
+        "actual promotion quotes stay private immutable and require their fixed primary producer"
+      ]
+    },
+    {
+      "path": "tests/native-linux/custody-paired-intake.test.mjs",
+      "requiredTests": [
+        "private paired creator funding retains one wallet-first original through accepted send and restart",
+        "private paired referral funding retains one wallet-first original through accepted send and restart",
+        "paired unsigned expiry preserves old evidence and a late wallet cannot bind its fresh successor",
+        "paired approval archived during expiry blocks retirement and a fresh wallet prompt",
+        "paired restart explicitly resumes only a committed never-invoked wallet-first reservation",
+        "paired ambiguous send stays pending until an exact failed terminal records the fee without reauthorization",
+        "paired restart retires a finalized expired intent interrupted before its first wallet seal",
+        "paired unsigned expiry fences a delayed first wallet seal after a new prompt wins"
+      ]
+    },
+    {
+      "path": "tests/native-linux/custody-community-runtime.test.mjs",
+      "requiredTests": [
+        "selected private community capture opens an approved drop and recovers its one accepted delivery after restart"
+      ]
     }
   ]
 }

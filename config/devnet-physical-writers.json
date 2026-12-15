@@ -3263,16 +3263,16 @@
       ]
     },
     {
-      "id": "server/admin-withdrawals.mjs:154:59:signTransaction",
+      "id": "server/admin-withdrawals.mjs:163:59:signTransaction",
       "file": "server/admin-withdrawals.mjs",
-      "line": 154,
+      "line": 163,
       "column": 59,
       "operation": "signTransaction",
       "source": "const tx=adminWithdrawalTransaction(plan);await signTransaction(tx,[signer],{mode:'partial'});",
       "sourceSha256": "79fbc129fa5cd6f56f8484b42cc6490614035769ce729841adf4af3477338729",
       "classification": "unsupported-unverified",
       "callPath": [
-        "server/admin-withdrawals.mjs:handle (nearest lexical function; nested dispatch not independently proved) -> signTransaction at 154:59"
+        "server/admin-withdrawals.mjs:handle (nearest lexical function; nested dispatch not independently proved) -> signTransaction at 163:59"
       ],
       "rationale": "This exact signTransaction writer candidate is retained as an unresolved boundary. Existing journal/source checks or generic signing guards have not been joined here to every entrypoint, pre-key dependency and recovery send. Do not infer global custody coverage or positive acceptance from this listing.",
       "evidence": [
@@ -4126,9 +4126,9 @@
       }
     },
     {
-      "id": "server/custody-launch-creator-policy.mjs:68:172:sign.detached.verify",
+      "id": "server/custody-launch-creator-policy.mjs:73:172:sign.detached.verify",
       "file": "server/custody-launch-creator-policy.mjs",
-      "line": 68,
+      "line": 73,
       "column": 172,
       "operation": "sign.detached.verify",
       "source": "assert(terms.transaction===signature&&r.signature===signature&&r.pumpFeeRoute.transaction===signature&&r.policyStatement===statement&&policySignature.length===64&&nacl.sign.detached.verify(new TextEncoder().encode(statement),policySignature,creator.toBytes()),'Exact transaction-bound detached creator policy signature required.');",
@@ -4150,16 +4150,16 @@
       ]
     },
     {
-      "id": "server/custody-launch-setup-eligibility.mjs:66:138:sign.detached.verify",
+      "id": "server/custody-launch-setup-eligibility.mjs:67:138:sign.detached.verify",
       "file": "server/custody-launch-setup-eligibility.mjs",
-      "line": 66,
+      "line": 67,
       "column": 138,
       "operation": "sign.detached.verify",
       "source": "const bytes=message.serialize();for(let n=0;n<count;n++){const signature=bs58.decode(signatures[n]);assert(signature.length===64&&nacl.sign.detached.verify(bytes,signature,keys[n].toBytes()),'Native launch transaction signature differs.');}",
       "sourceSha256": "2da918ddc2fbc0302049dedaccc1f348ed706bb0d2bdff754a888056f51f565e",
       "classification": "read-only",
       "callPath": [
-        "server/custody-launch-setup-eligibility.mjs:after (nearest lexical function; nested dispatch not independently proved) -> sign.detached.verify at 66:138"
+        "server/custody-launch-setup-eligibility.mjs:after (nearest lexical function; nested dispatch not independently proved) -> sign.detached.verify at 67:138"
       ],
       "rationale": "This exact occurrence verifies an existing Ed25519 signature; it does not create a signature or submit a transaction.",
       "evidence": [
@@ -4283,9 +4283,9 @@
       ]
     },
     {
-      "id": "server/custody-resident-execution.mjs:94:37:sendRawTransaction",
+      "id": "server/custody-resident-execution.mjs:105:37:sendRawTransaction",
       "file": "server/custody-resident-execution.mjs",
-      "line": 94,
+      "line": 105,
       "column": 37,
       "operation": "sendRawTransaction",
       "source": "const signature=await connection.sendRawTransaction(wire.raw,{skipPreflight:false,maxRetries:0,preflightCommitment:'finalized'});",
@@ -4293,7 +4293,7 @@
       "classification": "fixed-private-custody",
       "callPath": [
         "createCustodyResidentExecution -> execute -> readOriginal -> permits/assertDevnetGenerationSourcePermit -> recoverOriginal -> verifyCustodyNativeTransport -> reserveTransport -> consumeCustodyTransportReservation -> raw send -> recordTransportOutcome; recover -> reconcile native terminal only",
-        "server/custody-resident-execution.mjs:execute (exact enclosing callback) -> sendRawTransaction at 94:37"
+        "server/custody-resident-execution.mjs:execute (exact enclosing callback) -> sendRawTransaction at 105:37"
       ],
       "rationale": "Actual resident owns the immutable archived original. A committed single transport reservation is consumed after current source/native checks; recover does not send a replacement. This is source structure, not operational/real-payment acceptance.",
       "evidence": [
@@ -7881,9 +7881,9 @@
       ]
     },
     {
-      "id": "src/features/launch/custody-standard.js:177:37:sign.detached",
+      "id": "src/features/launch/custody-standard.js:178:37:sign.detached",
       "file": "src/features/launch/custody-standard.js",
-      "line": 177,
+      "line": 178,
       "column": 37,
       "operation": "sign.detached",
       "source": "signGenerationIntent:bytes=>nacl.sign.detached(bytes,attempt.mint.secretKey)},session);c.current();state.assert();",
@@ -8374,7 +8374,7 @@
     "scripts/verify-reward-batching-devnet.mjs": "f3a399f8b5bdcdbbe502fed49cf30f37ee341b455f3f61608eece7de30a3f850",
     "scripts/verify-reward-rent-devnet.mjs": "d3089bd317d5f8ae031557d5a923571ac603141f0228826c918d62d08a9360f9",
     "server/admin-agency-policy.mjs": "3814c69f689c5171bccba41945c9b5fcb3b7f554491a2d7979978f002e35ecc0",
-    "server/admin-withdrawals.mjs": "fc9642bb356527ef46650b0ba546041f349ed174994f37be35baa98a3c7756a0",
+    "server/admin-withdrawals.mjs": "ef58db9a9062c0c9fd1f1ee5f1fdbbce8534247589a2850f6454143b22d70361",
     "server/agency-execution-journal.mjs": "70d0c4e52598689a522ff960636bf1ea5227f198b8a5ca8c384ddebeb849de96",
     "server/app-trade-referral-claims.mjs": "4b72da7a94afbca4167a31e61c0d839d59d6e276d0caa9459700545924ab6b31",
     "server/buyback-price-signer.mjs": "19d9a6c711ba71ce7f40123ad19d1ed82d342317348c066d0161ac3f585b92f8",
@@ -8392,14 +8392,14 @@
     "server/community-qa-ancillary-budget.mjs": "1d3f33b8506c738f1ec124afdcc64392ef98bcbe024f3069640c46fd1a71913a",
     "server/community-snapshot-archive.mjs": "132a5dec4565a67e4f317d00126cf52dba5d6db95ce1c49e9f13620897b12c48",
     "server/creator-settlement-transaction.mjs": "8ceb8554a39d4813b5573375f5f38b13b4e6308bf163f092064737156d3ca55c",
-    "server/custody-launch-creator-policy.mjs": "82830ca4ddab4ff04e31a3ec5b7c566875a63183dab76adb6c23228f6846d331",
-    "server/custody-launch-setup-eligibility.mjs": "7b7b3e67e04ecf9935556a323fc1ae769490ef001d436dcf0762f7723cc7c0c8",
+    "server/custody-launch-creator-policy.mjs": "351cfd9e17e9222f5143f1fa95aec11a4f211306e13ac1dc4bdf0e39b9115626",
+    "server/custody-launch-setup-eligibility.mjs": "218e592c99e8d801ec54e95020c126ead1dfa139b344d0fb7ead543c4ee0af2e",
     "server/custody-legacy-signer-boundary.mjs": "7a2352313c257f71d32eb3f56fe2acc509ea941a00678f6b531114e3977f4472",
     "server/custody-native-agency-adapter.mjs": "449d4c52410e379823b1e6fc07e7003ef93ebf53eaee37ad3afd80e4be12b37d",
     "server/custody-price-legacy-boundary.mjs": "fb2aba829b74f201731151f9d5428c3827661112c9bd6680aa6d46bb57f2dc8f",
     "server/custody-price-service.mjs": "3b0ba79aa70f18a174ddf8d8f96519de928bb16a936bdca6eb47ffe0758be34a",
-    "server/custody-reservation-journal.mjs": "25a0ee7bc23b7dc9430774b146cb9fc3a33452811586af8df79cb1c4273c2f1f",
-    "server/custody-resident-execution.mjs": "e63838f9d3c508e532015f93f5566cb334bab7a2c001550f8ecd155d989dbd02",
+    "server/custody-reservation-journal.mjs": "353dc90157d77c35c3444fa53c2747a9566451c27149fd75ba4fced7c3e61958",
+    "server/custody-resident-execution.mjs": "e08759eb09059ea25ae148491db1fbc68b9b1a8bcbc51476642271120a65b41f",
     "server/custody-resident-signer.mjs": "a7412c89f84e24b1bcd1714fb434573d1b5779e7048503c87d65e68b02df4296",
     "server/developer-release-journal.mjs": "6140c0cac7188e6c0bbfc956c413d634cead00b339c442dec8f8571529d56f78",
     "server/devnet-generation-admission.mjs": "52145e467fa75910f4e3b692545821977d3c81637f5d3dcc2b3550f3f8020faf",
@@ -8411,7 +8411,7 @@
     "server/fee-router-service.mjs": "d75fdfc4cf47983760ad10ed288acba9b7135083912c8f078f0dc736864069d7",
     "server/guardian-watch-main.mjs": "abdf8b3b1746fa58ac1ec880c23d4f640f2d14ba196f2e4f514d222184b02b75",
     "server/guardian-watch.mjs": "cf0e0835cacc1a918b56b6c90e0e8cf5a7c19afd40266ebf87987a2c8fc61ae5",
-    "server/index.mjs": "36626b9e7d86a0f41f16383f6bb77e4402cde86086e1e1c934eb21ace0169cf8",
+    "server/index.mjs": "85e9dc291eb2113508b5b53c8500ae608216a39481e79c0498a0919e1839acd0",
     "server/jackpot-test-refund.mjs": "ff56acf6ec0f2f4ae5dd6b8417866ee0a575712bc5e59d220239c787c8e6fec9",
     "server/launch-router-cosign.mjs": "2c5e54268b0491087eacd8bb44693dcec88672bc5f7481d171ebd960100a5585",
     "server/mainnet-buyback-price-custody.mjs": "5d65cb8d70b7db1e834baffa8b2e1ad3f3decb0822c58203a7513be646fceee2",
@@ -8433,7 +8433,7 @@
     "server/routes/launch-registration.mjs": "84f8cd7b1f3922ef226cc940e04200432dab755d39bbc0233a927ba24e586e23",
     "server/routes/referral-identity.mjs": "695789731ceaf329109c6577e1486552e0d3c8c7783a6ad06fa541a25673c085",
     "server/routes/token-chat.mjs": "beb83dc95ecbee11678edfc9cd67b5f8bea4e60920288609428c36aa7a699cae",
-    "server/routes/v3-buyback.mjs": "ae69463fca64d9502e05164aecd6bedde0fe78f97f3055a524504aff8c3a91a1",
+    "server/routes/v3-buyback.mjs": "a2e4a1d733bad8ee838c27c07cb594d060d68b816084c56f66c940669fa9420d",
     "server/routes/v3-category-batch-disbursement.mjs": "6bd4f2a831b11a52b205113fb54b97d1b0fc4539e2e56900c26d4f070f1fe9fd",
     "server/routes/v3-creator-settlement.mjs": "17e1b8bda71c5d454794903ed400ce5b7487c7da3cbf029635c6989c4fb7c8f3",
     "server/routes/v3-recipient-batch-claims.mjs": "14dd0f9d4e93246844df12c2614148363e8da540e7ac08efdfb750fd0e45a819",
@@ -8484,10 +8484,10 @@
     "wallet-signin.js": "0a197bcab7ff5681cc127a427e6f20812b5c130ea2d198384fd1ffbd244fb40e",
     "tests/mobile-jupiter-handoff.test.mjs": "947ac07768657ca3cd6d54535612268de32c26c66a5959109aa771ff48156c41",
     "server/custody-launch-wallet.mjs": "f6c5b01643be60d7529ee0bf0a8df028524748b760b3b6fc30f788db4ef28567",
-    "server/custody-launch-intake.mjs": "785b59eb322e097a57064da0be55dc26b0795181dd309d96f4f4db7224be0e5e",
+    "server/custody-launch-intake.mjs": "08196a0708ed54975791f7925500672fa60475659bc2c9dab4a807799e26a779",
     "tests/native-linux/custody-launch-agency.test.mjs": "6ca7708ab52b474c10b73d73f0af58d3a7084d5692db4d47f58a87cb6fa86cc2",
-    "src/features/launch/custody-standard.js": "a2209a4c929d98f2d2e93d6ce556a055da9722bea5f98be1435368bb736f485b",
-    "tests/custody-standard-launch-client.test.mjs": "56ccf127ba0b860ed53104864a3d0ff9a8a400aa814a32bfc568b030e04e3418"
+    "src/features/launch/custody-standard.js": "4e3e6d2e0341b35a69d99fc76ce815d7fc141ead7d536b4d84afed21abb196ab",
+    "tests/custody-standard-launch-client.test.mjs": "ebec71c68789fa1e54a32509f3f761a6a4da05851ed3981fe04ceb374f3c73e2"
   },
   "reviewedReadOnlyContexts": [
     {
