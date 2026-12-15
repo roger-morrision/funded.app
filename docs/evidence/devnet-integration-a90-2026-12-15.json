@@ -1,0 +1,17 @@
+{
+  "revision": "a90b8d8b6e1aacd3b3d2bed7cc4e1653fa1d0f67",
+  "success": true,
+  "counts": {
+    "tests": 2311,
+    "passed": 2311,
+    "failed": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "required": 2237,
+  "requiredPassed": 2237,
+  "durationMs": 485564.7614,
+  "artifact": "tmp/devnet-a90-integration.json",
+  "sha256": "3620d2b08f666f36d189053d10ce9b1980eca3f260ae0f7b24da526812a1bc02",
+  "limits": "Maintained integration regressions at a90b8d8b; later SQL cutoff and unsigned constructor have separate focused and SQL tests. Synthetic fixtures are not genuine live acceptance."
+}

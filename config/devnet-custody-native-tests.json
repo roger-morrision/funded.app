@@ -361,6 +361,12 @@
         "private paired creator reserves recreation rent despite an existing ATA and recovers only its accepted original",
         "private paired referral reserves recreation rent despite an existing ATA and recovers only its accepted original"
       ]
+    },
+    {
+      "path": "tests/native-linux/custody-promotion-marker-cutoff.test.mjs",
+      "requiredTests": [
+        "promotion marker cannot commit after a real PostgreSQL payer lock outlasts the sealed consent"
+      ]
     }
   ]
 }

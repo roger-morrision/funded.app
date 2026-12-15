@@ -3422,7 +3422,7 @@
         "Discovery drains both registry writes and the visible holder and ATH refreshes",
         "Discovery market warming joins a deferred activity write after the response",
         "wallet failure response leaves its accepted balance read owned until settlement",
-        "market holder fallback returns while the failed pair\u2019s supply read remains owned",
+        "market holder fallback returns while the failed pair’s supply read remains owned",
         "Jupiter build rejection leaves its concurrent blockhash read owned",
         "settlement status owns the global router read after program evidence fails",
         "collection proof keeps policy RPC owned when its router read rejects",
@@ -4814,6 +4814,28 @@
       "path": "tests/paired-private-claim.browser.test.mjs",
       "requiredTests": [
         "paired private controllers page empty rewards, separate X receipts and recover a lost creator result after reload at all widths"
+      ]
+    },
+    {
+      "path": "tests/custody-promotion-marker-cutoff.test.mjs",
+      "requiredTests": [
+        "promotion marker requires exactly one post-lock insert before committing the first hold",
+        "promotion marker cannot borrow a missing, malformed or differently bound sealed consent",
+        "promotion marker recovery does not consume another hold or apply a new approval window",
+        "Standard launch keeps its original insert and requires no promotion consent"
+      ]
+    },
+    {
+      "path": "tests/security/custody-paired-launch-wire.test.mjs",
+      "requiredTests": [
+        "paired unsigned SPL reserve preserves one supplied cap despite SDK default padding and binds protected routing",
+        "paired unsigned Token-2022 quote uses initialized immutable wallet account and listed Global reserve price",
+        "paired unsigned construction snapshots all plain inputs before SDK work and never reads caller accessors",
+        "paired unsigned wire refuses absent or unfinalized pricing, unlisted quotes, fee redirection and wallet shortfall",
+        "paired unsigned wire binds service payment, deployment, agency terms and rejects other launch categories",
+        "paired unsigned wire requires pinned active warm operator table and refuses oversize without splitting",
+        "paired static-only lookup table fails the packet bound for both quote programs",
+        "paired unsigned wire accepts the native 1088-byte Devnet Global and only the zero-extended 1104-byte variant"
       ]
     }
   ]

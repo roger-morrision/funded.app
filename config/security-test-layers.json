@@ -422,6 +422,8 @@
     "tests/security/paired-claim-prefund.test.mjs": "integration",
     "tests/custody-paired-discovery.test.mjs": "integration",
     "tests/paired-private-claim.test.mjs": "integration",
-    "tests/paired-private-claim.browser.test.mjs": "browser"
+    "tests/paired-private-claim.browser.test.mjs": "browser",
+    "tests/custody-promotion-marker-cutoff.test.mjs": "integration",
+    "tests/security/custody-paired-launch-wire.test.mjs": "integration"
   }
 }

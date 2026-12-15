@@ -9,7 +9,7 @@ Coordinator chat: **Fix Devnet and Mainnet flows**.
 - Project: `C:\Data\funded.app`
 - Baseline commit: `36eecb2d0e5ee009d41b1ace2769325591f0f95d`
 - Coordinator working branch: `codex/devnet-functional-recovery-20261215`
-- Current integrated checkpoint: `b2ee0de08229bbe36e26ec62ee4a0c016a2a9f83`. Obtain the latest checked SHA before editing. The previously verified image is still tied to `18fb2411c00fb2206c3011b5b8fe09b221a95ddc`; newer runtime work requires a new build and qualification. Local main remains18fb. The earlier full regression checkpoint4569b6ec is historical evidence.
+- Current integrated checkpoint: `4c607b40`. Obtain the latest checked SHA before editing. The previously verified image is still tied to `18fb2411c00fb2206c3011b5b8fe09b221a95ddc`; newer runtime work requires a new build and qualification. Local main remains18fb. The earlier full regression checkpoint4569b6ec is historical evidence.
 - Required order: finish and genuinely verify Devnet first; Mainnet follows.
 
 ## Paste this into each new chat
@@ -54,7 +54,7 @@ Runtimef20f615c passed the combined12-case required native run (paired8, communi
 | W7 | Durable admin signing fence, legacy uncertain quarantine, cap holds and OTP negatives. | Actual SIWS/X/admin sessions, fixed-recipient credit, real caps and complete fee coverage. |
 | W8 | Logical33relation+FILE restore witness, immutable original preservation and copied-policy refusal; isolated2native cases. | Physical/PITR/ACL/sequence and atomic PG+FILE cutover, real role rotation, host restore/endurance and liability clearance. |
 
-Maintained inventories list 422 security files / 2,704 required titles and 39 native files / 166 required titles. Those totals are an inventory, not a full-current-suite pass claim. Current work remains Devnet-first; Mainnet activation is parked.
+Maintained inventories list 424 security files / 2,716 required titles and 40 native files / 167 required titles. Those totals are an inventory, not a full-current-suite pass claim. Current work remains Devnet-first; Mainnet activation is parked.
 
 ## Latest verification and remaining blockers
 
@@ -62,9 +62,9 @@ At `b2ee0de0`, the maintained unit layer passed 429 cases (424 required), and al
 
 The merged discovery/browser packet passed 51 focused integration cases, eight Chromium cases at 320/390/900/1280px and a Devnet production build on a byte-verified source overlay. The later root atomic integration passed 60 focused cases. A separate actual installed-SDK fee regression fixes all 13 selected callers; a keyless Devnet probe confirmed the finalized fee API. Read-only Devnet Global data matched the SDK's eight buyback recipients. Public evidence is in `docs/evidence/`; these probes did not sign, simulate or submit transactions.
 
-The earlier broad integration run passed all 2,272 actual cases but reported failure because one required title had been corrupted by a Windows text-encoding edit. That title was corrected and its maintained 11-case file passed. The failed aggregate report remains preserved. A full current-source required-layer pass must be recorded after the remaining composer changes are integrated; historical counts are not a substitute.
+The maintained integration layer at `a90b8d8b` passed all 2,311 actual cases and all 2,237 required titles with no failures or skips. The earlier 2,272-case run with a corrupted required title remains preserved as a failed report. Later additions have separate focused verification: the post-lock SQL consent guard passed four portable cases and one real PostgreSQL lock case; the unsigned paired constructor passed eight cases. Final combined composer and candidate qualification remain separate.
 
-The first isolated paid-launch lifecycle case failed before consent or transport because its synthetic Global fixture did not contain the installed SDK's fixed buyback recipients. The guard remains strict. Test fixture correction and consent/restart fixes are reviewed separately. A post-lock SQL expiry guard is also required before a new paid marker can reserve capacity. No paid-launch lifecycle success is claimed yet.
+The first isolated paid-launch lifecycle case failed before consent or transport because its synthetic Global fixture did not contain the installed SDK's fixed buyback recipients. The guard remains strict. Test fixture correction and consent/restart fixes are reviewed separately. The post-lock SQL expiry guard is now integrated and its real PostgreSQL lock test passed. A later positive-fee lifecycle attempt reached saved setup, then failed native vault quoting; its hidden inner cause is being diagnosed. Valid zero-SOL fee support and fresh-process recovery are also pending. No paid-launch lifecycle success is claimed yet.
 
 W9 remains stopped. No newer candidate image, host role/key approval, public metadata routing, genuine cohort, provider delivery or live financial acceptance has been qualified. Mainnet remains parked until genuine Devnet acceptance.
 
@@ -222,3 +222,7 @@ Optional obsolete-worktree/archive housekeeping is separate from financial accep
 - Read-only host refresh at 2026-12-15 10:47 UTC confirmed the same 62 launch keys and unchanged reward-file SHA `2fe31f01731dfa22c68967c2f105eb1e3a368b6dd4289ed668063952e7c2cd6c`. Selected custody journal tables were absent, not proven empty. Queued buybacks and awaiting-signature creator funding remain in the legacy inventory. No liability clearance was issued.
 - No live signing or fund movement has occurred in this implementation pass. The live Devnet preview is still build `e30643dd`; Mainnet was not activated.
 - Reference files: `docs/superpowers/plans/2026-12-15-devnet-functional-completion.md`, `config/devnet-live-acceptance-2026-12-15.json`, `docs/devnet-live-acceptance-2026-12-15.md`, `docs/evidence/devnet-recovery-inventory-2026-12-15.json`, `docs/evidence/devnet-standard-native-simulation-2026-12-15.json`, `config/mainnet-acceptance-plan.json`.
+
+## Paired launch construction boundary
+
+The integrated unsigned diagnostic constructor preserves one exact buy cap instead of adding the SDK slippage a second time. It checks native-format captured asset/fee/agency data, protected routing, two unsigned owners and the 1,232-byte limit. Eight focused tests passed after a review fixed acceptance of the actual 1,088-byte Global layout. A static lookup-table fixture measured 1,332/1,331 bytes for SPL/Token-2022; three extra wallet addresses still measured 1,239/1,238. Four synthetic launch-specific entries produced 1,208/1,207. This is construction evidence only: actual owned private pricing/quote policy, operator lookup-table provisioning, creator consent, source admission, signing and transport remain unimplemented. The module creates no permission for those steps.

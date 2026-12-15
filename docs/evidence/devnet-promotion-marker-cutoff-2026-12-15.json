@@ -1,0 +1,30 @@
+{
+  "integratedCommit": "bf42701e",
+  "authorCommit": "c2e4bd0e5a054d388de72861816aeeb99cc49e70",
+  "rawGitStorageSha256": "7dc9bd56002de32f91bc8679356e0941af33c7b8f319eb5e846b1dd000d35a3f",
+  "testedWorkingStorageSha256": "a42e59ce26926855d876ea0f4da93edc456034c71119ac54145b0ef3b5e3045c",
+  "scope": "Actual isolated PostgreSQL writer, SQL statement and payer lock; producer and capacity guards intentionally substituted on one unique module URL. No launch, native transaction, real approval, source grant or financial acceptance.",
+  "portable": {
+    "passed": 4,
+    "reviewed": true
+  },
+  "native": {
+    "counts": {
+      "tests": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "required": 1,
+    "requiredPassed": 1,
+    "cleanupConfirmed": 5,
+    "sourceArchiveSha256": "f1e6db073a7a5bcf02e12f7bcca9f7f40101d82c8b1b28c1430e5342486e21e7",
+    "reportSha256": "251d83f503d58c2a82f75e528fe432dae95496cabc85a7170691dab6633cf20e",
+    "reportArtifact": "paid-marker-cutoff:tmp/funded-devnet-custody-48144049-727f-4c72-ae66-08d97e89d8e1.json",
+    "runCount": 1
+  },
+  "semantics": "Only first paid marker insertion rechecks the exact retained consent and actual SQL clock after lock waits. Existing marker recovery and Standard insertion retain their contracts. The check is at INSERT; commit acknowledgement before expiry is not promised. Wallet final dispatch cutoff is separately required.",
+  "liveAcceptance": false,
+  "financialAdmission": false
+}
