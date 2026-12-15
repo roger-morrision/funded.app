@@ -86,7 +86,6 @@
     {
       "path": "tests/native-linux/custody-preparation-finalizers.test.mjs",
       "requiredTests": [
-        "preparation SQL finalizer: read-commit-unknown",
         "preparation SQL finalizer: read-commit-throw",
         "preparation SQL finalizer: rollback-unknown",
         "preparation SQL finalizer: rollback-throw",

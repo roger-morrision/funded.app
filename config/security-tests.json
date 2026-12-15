@@ -28,9 +28,8 @@
     {
       "path": "tests/custody-resident-client.test.mjs",
       "requiredTests": [
-        "custody resident client rejects copied owners and caller signing or transport callbacks before dependencies",
         "a public resident handle cannot become the fixed owned custody client",
-        "typed client construction rejects accessor owners and endpoint or builder extensions before reads"
+        "custody resident client rejects copied owners accessors and signing transport or builder extensions before dependencies"
       ]
     },
     {
@@ -76,8 +75,7 @@
     {
       "path": "tests/custody-resident-role.test.mjs",
       "requiredTests": [
-        "resident role binding rejects copied owners and caller key loaders before reading private references",
-        "public role labels and copied configuration cannot become actual resident key ownership"
+        "resident role ownership rejects copied owners public labels and key loaders before private reference reads"
       ]
     },
     {
@@ -90,9 +88,8 @@
     {
       "path": "tests/custody-v3-funding-intent.test.mjs",
       "requiredTests": [
-        "V3 native funding intent rejects caller amounts recipients callbacks and connections before storage",
-        "V3 native funding provenance requires actual store and generation ownership before native reads",
-        "copied V3 funding descriptions never become native intents or funded event capabilities"
+        "copied V3 funding descriptions never become native intents or funded event capabilities",
+        "V3 native funding preparation rejects caller terms dependencies and copied ownership before storage or native reads"
       ]
     },
     {
@@ -630,7 +627,9 @@
         "security gate fails a required TODO case",
         "security gate fails an actual failing case",
         "security gate fails a missing required name despite another passing test",
-        "security gate fails a missing inventory file"
+        "security gate fails a missing inventory file",
+        "security layers execute a disjoint partition and all retains the complete gate",
+        "security layers reject incomplete invalid and empty selections before execution"
       ]
     },
     {
@@ -848,15 +847,11 @@
       "requiredTests": [
         "legacy launch wallet-first accepts declared missing mint signature and preserves hash/expiry",
         "legacy generic or undeclared missing signatures remain rejected",
-        "legacy launch refuses absent/invalid wallet or nonzero mint signatures",
-        "legacy launch cannot refresh hash or drop an existing mint signature",
         "legacy relay rejects malformed launch context and missing expiry",
         "legacy relay rejects missing payer, bad local signatures, and changed business bytes",
         "legacy existing valid mint signatures are retained and original expiry survives without refresh",
         "v0 launch wallet-first accepts declared missing mint signature and preserves hash/expiry",
         "v0 generic or undeclared missing signatures remain rejected",
-        "v0 launch refuses absent/invalid wallet or nonzero mint signatures",
-        "v0 launch cannot refresh hash or drop an existing mint signature",
         "v0 relay rejects malformed launch context and missing expiry",
         "v0 relay rejects missing payer, bad local signatures, and changed business bytes",
         "v0 existing valid mint signatures are retained and original expiry survives without refresh",
@@ -866,7 +861,9 @@
         "generic unsigned legacy trades retain their existing refresh behavior",
         "legacy mobile controller forwards launch context and rejects changed expiry",
         "v0 mobile controller forwards launch context and rejects changed expiry",
-        "relay validates optional launch stage labels and amount metadata"
+        "relay validates optional launch stage labels and amount metadata",
+        "mobile relay accepts the current launch policy and verifies its exact full message",
+        "mobile relay keeps a bounded message limit"
       ]
     },
     {
@@ -918,13 +915,6 @@
         "successful draft reconciliation commits outside the deadline with original concurrency validation",
         "funding route answers a stalled selected proof with retryable503 before any mutation connection",
         "funding route retains settlement proof rejection when reads finish within the deadline"
-      ]
-    },
-    {
-      "path": "tests/security/mobile-policy-message.test.mjs",
-      "requiredTests": [
-        "mobile relay accepts the current launch policy and verifies its exact full message",
-        "mobile relay keeps a bounded message limit"
       ]
     },
     {
@@ -2520,7 +2510,6 @@
     {
       "path": "tests/security/ci-environment.test.mjs",
       "requiredTests": [
-        "default security inventory registers the CI environment regressions",
         "security workflow jobs install the locked test browser before browser-dependent cases",
         "production candidate CI uses a unique uncached path without clearing existing artifacts or weakening the build guard",
         "a browser launch failure closes actual Vite fixtures and reports all failures without hanging the security runner"
@@ -3014,7 +3003,6 @@
     {
       "path": "tests/launch-reminder-dismissal.test.mjs",
       "requiredTests": [
-        "ignoring a launch reminder preserves the exact original journal and pending developer-buy receipt",
         "ignored launch reminders are scoped to their wallet cluster draft and receipt revision",
         "corrupt unavailable and unretained reminder preferences leave the launch reminder visible"
       ]
@@ -3043,7 +3031,6 @@
     {
       "path": "tests/launch-registration-page.browser.test.mjs",
       "requiredTests": [
-        "launch registration recovery stays on Launch and survives refresh in Portfolio at 1280px",
         "launch registration recovery stays on Launch and survives refresh in Portfolio at 390px",
         "ignoring a launch draft hides its reminder across reload while preserving uncertain original receipts at 1280px",
         "ignoring a launch draft hides its reminder across reload while preserving uncertain original receipts at 390px",
@@ -3395,7 +3382,7 @@
         "Discovery drains both registry writes and the visible holder and ATH refreshes",
         "Discovery market warming joins a deferred activity write after the response",
         "wallet failure response leaves its accepted balance read owned until settlement",
-        "market holder fallback returns while the failed pair\u2019s supply read remains owned",
+        "market holder fallback returns while the failed pair’s supply read remains owned",
         "Jupiter build rejection leaves its concurrent blockhash read owned",
         "settlement status owns the global router read after program evidence fails",
         "collection proof keeps policy RPC owned when its router read rejects",
@@ -3947,8 +3934,9 @@
       ]
     },
     {
-      "path": "tests/custody-source-admission.test.mjs",
+      "path": "tests/custody-reservation-journal.test.mjs",
       "requiredTests": [
+        "custody capability constructors reject labels copied stores forwarding facades and callbacks",
         "serialized source inspection facts and caller work cannot obtain a journal capability"
       ]
     },

@@ -1,0 +1,340 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-15",
+  "scope": "Test inventory and regression consolidation only; no application, contract, dependency, financial-data or deployment changes.",
+  "snapshot": {
+    "id": "activation-verify-78b41cc10ea84ba7899ba2edc1511c43",
+    "base": "8e74d1ee321d62dd392198cd4528c051ac7dc7de",
+    "tree": "7ac44bc2a9bafeba94721bb76c5add436d4c175a",
+    "qaCommit": "a7cd1d3ebcdcdd4e8ae2c81e95bfb79219ebec76",
+    "source": "C:\\Users\\TuanTran\\.codex\\worktrees\\remaining-flows-20261214\\activation-verify-78b41cc10ea84ba7899ba2edc1511c43-raw",
+    "archive": "C:\\Users\\TuanTran\\.codex\\worktrees\\remaining-flows-20261214\\funded.app\\tmp\\activation-verify-78b41cc10ea84ba7899ba2edc1511c43\\source-lf.tar",
+    "archiveSha256": "6057b1c3841c754d69274a04b3534f8f42df4e4b2f9f5b6f7199e7678e3d8ab6",
+    "rawGitBlobFiles": 3217,
+    "sourceBytes": "raw Git LF blobs; public ProgramData separately hash verified",
+    "scope": "synthetic QA, not live acceptance"
+  },
+  "nonDocumentationBlobSha256": "bf4ddf2ec0c28bcb705d79d452cc40199db4b97b27a9c7179fb2bdd57888746f",
+  "before": {
+    "files": 371,
+    "counts": {
+      "tests": 2380,
+      "passed": 2380,
+      "failed": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "required": 2297,
+    "durationMs": 557665.3597,
+    "resultPath": "../activation-verify-2c8125c9a8304d0e8be262bc7a4c7cce-raw/tmp/v3-final-security.json",
+    "resultSha256": "5c0d60898f88b3726f94b6d01200fff528488e9af9bce6295a856447153f3fb1"
+  },
+  "after": {
+    "success": true,
+    "files": 370,
+    "counts": {
+      "tests": 2373,
+      "passed": 2373,
+      "failed": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "required": 2290,
+    "requiredPassed": 2290,
+    "durationMs": 555337.1499,
+    "resultPath": "C:\\Users\\TuanTran\\.codex\\worktrees\\remaining-flows-20261214\\activation-verify-78b41cc10ea84ba7899ba2edc1511c43-raw\\tmp\\test-cleanup-security.json",
+    "resultSha256": "28cfbdf4c536827f1117d02feedfc6c99c5b33cbc6c700d8c3dba61bd6d3e130",
+    "errors": []
+  },
+  "layers": {
+    "unit": {
+      "files": 99,
+      "required": 388,
+      "actual": 393
+    },
+    "integration": {
+      "files": 263,
+      "required": 1882,
+      "actual": 1955
+    },
+    "browser": {
+      "files": 6,
+      "required": 16,
+      "actual": 21
+    },
+    "source": {
+      "files": 2,
+      "required": 4,
+      "actual": 4
+    }
+  },
+  "unit": {
+    "success": true,
+    "files": 99,
+    "counts": {
+      "tests": 393,
+      "passed": 393,
+      "failed": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "required": 388,
+    "requiredPassed": 388,
+    "durationMs": 59809.0806,
+    "resultPath": "C:\\Users\\TuanTran\\.codex\\worktrees\\remaining-flows-20261214\\activation-verify-78b41cc10ea84ba7899ba2edc1511c43-raw\\tmp\\test-cleanup-unit.json",
+    "resultSha256": "e0ff548e565c5ce2b4dfad2cd84d288b9ebfff4200da11f519acd715c885bf8d",
+    "errors": []
+  },
+  "source": {
+    "success": true,
+    "files": 2,
+    "counts": {
+      "tests": 4,
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "required": 4,
+    "requiredPassed": 4,
+    "durationMs": 327.206,
+    "resultPath": "C:\\Users\\TuanTran\\.codex\\worktrees\\remaining-flows-20261214\\activation-verify-78b41cc10ea84ba7899ba2edc1511c43-raw\\tmp\\test-cleanup-source-layer.json",
+    "resultSha256": "96cf4fca93fc0c3c43fde7bf7690e308eca09f6425018f3b56e9eb5c60aa8593",
+    "errors": []
+  },
+  "native": {
+    "success": true,
+    "counts": {
+      "tests": 97,
+      "passed": 97,
+      "failed": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "required": 91,
+    "requiredPassed": 91,
+    "runId": "funded-devnet-custody-0038f3e0-c3ab-4a4c-a073-67035072fb97",
+    "sourceSha256": "6057b1c3841c754d69274a04b3534f8f42df4e4b2f9f5b6f7199e7678e3d8ab6",
+    "nodeImage": "sha256:21ccf451ac269f14859897ec49ebadca097683852dbf6944ba4f9d34f9730457",
+    "postgresImage": "sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73",
+    "network": "none",
+    "syntheticNative": true,
+    "liveAcceptance": false,
+    "cleanupConfirmed": true,
+    "reportPath": "C:\\Users\\TuanTran\\.codex\\worktrees\\remaining-flows-20261214\\funded.app\\tmp\\funded-devnet-custody-0038f3e0-c3ab-4a4c-a073-67035072fb97.json",
+    "reportSha256": "784d5da3709efc3a49429186fb5a5da5d040b04a505262911f0971d185ea0fc1",
+    "removed": "preparation SQL finalizer: read-commit-unknown",
+    "retained": "preparation SQL finalizer: read-commit-unknown-captured-archive",
+    "reason": "Identical unknown read-COMMIT injection, poisoned ownership and drain assertions; retained case additionally archives the late wallet original."
+  },
+  "caseAccounting": {
+    "defaultRedundantCasesRemoved": 10,
+    "nativeRedundantCasesRemoved": 1,
+    "newRunnerContracts": 2,
+    "previouslyUnregisteredJournalContractAdded": 1,
+    "netDefaultReduction": 7,
+    "defaultBefore": 2380,
+    "defaultAfter": 2373,
+    "removedKeys": [
+      "tests/custody-resident-client.test.mjs :: custody resident client rejects copied owners and caller signing or transport callbacks before dependencies",
+      "tests/custody-resident-client.test.mjs :: typed client construction rejects accessor owners and endpoint or builder extensions before reads",
+      "tests/custody-resident-role.test.mjs :: public role labels and copied configuration cannot become actual resident key ownership",
+      "tests/custody-resident-role.test.mjs :: resident role binding rejects copied owners and caller key loaders before reading private references",
+      "tests/custody-source-admission.test.mjs :: serialized source inspection facts and caller work cannot obtain a journal capability",
+      "tests/custody-v3-funding-intent.test.mjs :: V3 native funding intent rejects caller amounts recipients callbacks and connections before storage",
+      "tests/custody-v3-funding-intent.test.mjs :: V3 native funding provenance requires actual store and generation ownership before native reads",
+      "tests/launch-registration-page.browser.test.mjs :: launch registration recovery stays on Launch and survives refresh in Portfolio at 1280px",
+      "tests/launch-reminder-dismissal.test.mjs :: ignoring a launch reminder preserves the exact original journal and pending developer-buy receipt",
+      "tests/security/ci-environment.test.mjs :: default security inventory registers the CI environment regressions",
+      "tests/security/launch-mobile-signing.test.mjs :: legacy launch cannot refresh hash or drop an existing mint signature",
+      "tests/security/launch-mobile-signing.test.mjs :: legacy launch refuses absent/invalid wallet or nonzero mint signatures",
+      "tests/security/launch-mobile-signing.test.mjs :: v0 launch cannot refresh hash or drop an existing mint signature",
+      "tests/security/launch-mobile-signing.test.mjs :: v0 launch refuses absent/invalid wallet or nonzero mint signatures",
+      "tests/security/mobile-policy-message.test.mjs :: mobile relay accepts the current launch policy and verifies its exact full message",
+      "tests/security/mobile-policy-message.test.mjs :: mobile relay keeps a bounded message limit"
+    ],
+    "addedKeys": [
+      "tests/custody-reservation-journal.test.mjs :: custody capability constructors reject labels copied stores forwarding facades and callbacks",
+      "tests/custody-reservation-journal.test.mjs :: serialized source inspection facts and caller work cannot obtain a journal capability",
+      "tests/custody-resident-client.test.mjs :: custody resident client rejects copied owners accessors and signing transport or builder extensions before dependencies",
+      "tests/custody-resident-role.test.mjs :: resident role ownership rejects copied owners public labels and key loaders before private reference reads",
+      "tests/custody-v3-funding-intent.test.mjs :: V3 native funding preparation rejects caller terms dependencies and copied ownership before storage or native reads",
+      "tests/security-runner.test.mjs :: security layers execute a disjoint partition and all retains the complete gate",
+      "tests/security-runner.test.mjs :: security layers reject incomplete invalid and empty selections before execution",
+      "tests/security/launch-mobile-signing.test.mjs :: mobile relay accepts the current launch policy and verifies its exact full message",
+      "tests/security/launch-mobile-signing.test.mjs :: mobile relay keeps a bounded message limit"
+    ]
+  },
+  "consolidations": [
+    {
+      "file": "tests/custody-resident-client.test.mjs",
+      "old": [
+        "custody resident client rejects copied owners and caller signing or transport callbacks before dependencies",
+        "typed client construction rejects accessor owners and endpoint or builder extensions before reads"
+      ],
+      "retained": [
+        "custody resident client rejects copied owners accessors and signing transport or builder extensions before dependencies"
+      ],
+      "reason": "One constructor boundary with named invalid arguments; every poisoned getter and zero-dependency-access assertion retained."
+    },
+    {
+      "file": "tests/custody-v3-funding-intent.test.mjs",
+      "old": [
+        "V3 native funding intent rejects caller amounts recipients callbacks and connections before storage",
+        "V3 native funding provenance requires actual store and generation ownership before native reads"
+      ],
+      "retained": [
+        "V3 native funding preparation rejects caller terms dependencies and copied ownership before storage or native reads"
+      ],
+      "reason": "Same prepare boundary; retain caller-input and actual store/generation ownership refusal before storage or native access."
+    },
+    {
+      "file": "tests/custody-resident-role.test.mjs",
+      "old": [
+        "resident role binding rejects copied owners and caller key loaders before reading private references",
+        "public role labels and copied configuration cannot become actual resident key ownership"
+      ],
+      "retained": [
+        "resident role ownership rejects copied owners public labels and key loaders before private reference reads"
+      ],
+      "reason": "Same role construction contract; public capability validator and private reference zero-access checks retained."
+    },
+    {
+      "file": "tests/security/launch-mobile-signing.test.mjs",
+      "old": [
+        "legacy launch refuses absent/invalid wallet or nonzero mint signatures",
+        "v0 launch refuses absent/invalid wallet or nonzero mint signatures",
+        "legacy launch cannot refresh hash or drop an existing mint signature",
+        "v0 launch cannot refresh hash or drop an existing mint signature"
+      ],
+      "retained": [
+        "legacy relay rejects missing payer, bad local signatures, and changed business bytes",
+        "v0 relay rejects missing payer, bad local signatures, and changed business bytes"
+      ],
+      "reason": "Reuse identical malformed wire fixtures across direct wrapper rejection and actual relay refusal. Preserve legacy/v0, fresh hash argument, pending state, original bytes, blockhash, expiry and zero-refresh assertions. Independent signature-verification mutation is caught by both retained cases."
+    },
+    {
+      "file": "tests/security/ci-environment.test.mjs",
+      "old": [
+        "default security inventory registers the CI environment regressions"
+      ],
+      "retained": [
+        "security workflow jobs install the locked test browser before browser-dependent cases",
+        "production candidate CI uses a unique uncached path without clearing existing artifacts or weakening the build guard",
+        "a browser launch failure closes actual Vite fixtures and reports all failures without hanging the security runner"
+      ],
+      "reason": "Remove self-registration bookkeeping; actual CI behavior remains required in canonical inventory. Runner contract tests exercise required-name enforcement."
+    },
+    {
+      "file": "tests/launch-registration-page.browser.test.mjs",
+      "old": [
+        "launch registration recovery stays on Launch and survives refresh in Portfolio at 1280px"
+      ],
+      "retained": [
+        "launch registration recovery stays on Launch and survives refresh in Portfolio at 390px",
+        "ignoring a launch draft hides its reminder across reload while preserving uncertain original receipts at 1280px",
+        "ignoring a launch draft hides its reminder across reload while preserving uncertain original receipts at 390px"
+      ],
+      "reason": "Duplicate viewport loop used identical stylesheet-free DOM lifecycle assertions. Retain recovery at 390px and both actual styled touch-target viewport checks."
+    },
+    {
+      "file": "tests/launch-reminder-dismissal.test.mjs",
+      "old": [
+        "ignoring a launch reminder preserves the exact original journal and pending developer-buy receipt"
+      ],
+      "retainedFile": "tests/launch-registration-page.browser.test.mjs",
+      "retained": [
+        "ignoring a launch draft hides its reminder across reload while preserving uncertain original receipts at 1280px",
+        "ignoring a launch draft hides its reminder across reload while preserving uncertain original receipts at 390px"
+      ],
+      "reason": "Retained real browser actions assert unchanged journal bytes, pending signature and recovery text, persistence through reload and receipt-change reappearance. Scoped/corrupt preference unit cases remain."
+    }
+  ],
+  "moves": [
+    {
+      "from": "tests/security/mobile-policy-message.test.mjs",
+      "to": "tests/security/launch-mobile-signing.test.mjs",
+      "names": [
+        "mobile relay accepts the current launch policy and verifies its exact full message",
+        "mobile relay keeps a bounded message limit"
+      ]
+    },
+    {
+      "from": "tests/custody-source-admission.test.mjs",
+      "to": "tests/custody-reservation-journal.test.mjs",
+      "names": [
+        "serialized source inspection facts and caller work cannot obtain a journal capability"
+      ]
+    }
+  ],
+  "newContracts": [
+    {
+      "file": "tests/security-runner.test.mjs",
+      "names": [
+        "security layers execute a disjoint partition and all retains the complete gate",
+        "security layers reject incomplete invalid and empty selections before execution"
+      ]
+    },
+    {
+      "file": "tests/custody-reservation-journal.test.mjs",
+      "names": [
+        "custody capability constructors reject labels copied stores forwarding facades and callbacks"
+      ]
+    }
+  ],
+  "ciRepeatedExecutionRemoved": {
+    "cases": 30,
+    "files": [
+      "tests/readiness/financial-process-lifecycle.test.mjs",
+      "tests/application-startup-signal.test.mjs",
+      "tests/financial-recovery.test.mjs",
+      "tests/readiness/reward-shutdown.test.mjs",
+      "tests/readiness/feed-performance.test.mjs"
+    ],
+    "fullGateRetained": true,
+    "additionalNativeAndReadinessChecksRetained": true,
+    "crossWorkflowContractGateRetained": true
+  },
+  "checks": {
+    "syntax": {
+      "files": 2104,
+      "passed": true
+    },
+    "sourceBudget": {
+      "files": 2400,
+      "passed": true
+    },
+    "v3SourceGate": {
+      "files": 1647,
+      "errors": []
+    },
+    "physicalWriters": {
+      "sites": 373,
+      "counts": {
+        "wallet-only": 59,
+        "fixed-private-custody": 3,
+        "read-only": 128,
+        "selected-refused": 41,
+        "unsupported-unverified": 142
+      },
+      "errors": []
+    },
+    "runnerContracts": {
+      "passed": 11,
+      "failed": 0,
+      "red": "Unsupported --layer/--layers flags rejected before implementation",
+      "green": "Partition execution and fail-closed registry validation pass; skipped/TODO/failing/missing required names exercised with and without selection"
+    }
+  },
+  "reviews": {
+    "coverage": "Approved after restoring direct signature-wrapper assertions in shared negative fixtures; in-memory signature-verification mutation fails both retained legacy/v0 cases.",
+    "runnerAndCI": "Approved: exact path partition, custom inventory API compatibility and all removed CI repeats still required.",
+    "wholeChange": "Approved independently with 39/39 affected portable/runner cases passing; full and strict native results required before integration."
+  },
+  "limits": [
+    "Full regression totals intentionally remain above 2000 because distinct recovery, signing, custody and integration scenarios are retained.",
+    "Unit timing was measured concurrently with full and native verification and is not an isolated benchmark.",
+    "No fresh contract build or live chain acceptance was needed or performed for this test-only change.",
+    "Historical evidence and all prior source archives/worktrees are retained."
+  ]
+}

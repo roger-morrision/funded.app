@@ -6,6 +6,9 @@ import {Keypair,SystemProgram,Transaction,TransactionMessage,VersionedTransactio
 import {verifyPhantomMobileTransaction} from '../../phantom-mobile-crypto.js';
 import {createMobileWalletRelay} from '../../server/mobile-wallet-relay.mjs';
 import {createMobileWalletController} from '../../src/features/wallet/mobile-controller.js';
+import {launchPolicyStatement} from '../../launch-policy-auth.js';
+import {APPROVED_PROTOCOL_FEE_SPLIT} from '../../distribution-policy.js';
+import {MARKETING_AGENCY_POLICY,newLaunchAgencySelection} from '../../config/marketing-agency.js';
 const origin='https://funded.vip',id='a'.repeat(48),pollToken='b'.repeat(64);
 const payer=Keypair.fromSeed(new Uint8Array(32).fill(71)),mint=Keypair.fromSeed(new Uint8Array(32).fill(72));
 const hash=Keypair.fromSeed(new Uint8Array(32).fill(73)).publicKey.toBase58(),fresh=Keypair.fromSeed(new Uint8Array(32).fill(74)).publicKey.toBase58();
@@ -42,20 +45,6 @@ for(const v0 of [false,true]){
   assert.throws(()=>verifyPhantomMobileTransaction(original,bs58.encode(wire(signed)),String(payer.publicKey),hash));
   assert.throws(()=>verifyPhantomMobileTransaction(original,bs58.encode(wire(signed)),String(payer.publicKey),hash,{localSignerPublicKeys:[]}));
  });
- test(`${v0?'v0':'legacy'} launch refuses absent/invalid wallet or nonzero mint signatures`,()=>{
-  const original=fixture(v0);
-  assert.throws(()=>verifyPhantomMobileTransaction(original,bs58.encode(wire(original)),String(payer.publicKey),hash,context));
-  const signed=clone(original);sign(signed,[payer]);
-  if(v0)signed.signatures[1]=new Uint8Array(64).fill(1);else signed.addSignature(mint.publicKey,Buffer.alloc(64,1));
-  assert.throws(()=>verifyPhantomMobileTransaction(original,bs58.encode(wire(signed)),String(payer.publicKey),hash,context));
- });
- test(`${v0?'v0':'legacy'} launch cannot refresh hash or drop an existing mint signature`,()=>{
-  const original=fixture(v0),signed=clone(original);
-  if(v0)signed.message.recentBlockhash=fresh;else signed.recentBlockhash=fresh;sign(signed,[payer]);
-  assert.throws(()=>verifyPhantomMobileTransaction(original,bs58.encode(wire(signed)),String(payer.publicKey),fresh,context));
-  sign(original,[mint]);const dropped=clone(original);if(v0)dropped.signatures[1]=new Uint8Array(64);else dropped.signatures.find(s=>s.publicKey.equals(mint.publicKey)).signature=null;sign(dropped,[payer]);
-  assert.throws(()=>verifyPhantomMobileTransaction(original,bs58.encode(wire(dropped)),String(payer.publicKey),hash,context));
- });
  test(`${v0?'v0':'legacy'} relay rejects malformed launch context and missing expiry`,async()=>{
   for(const extra of [{launchSigning:{localSignerPublicKeys:[String(payer.publicKey)]}},
    {launchSigning:{localSignerPublicKeys:[String(mint.publicKey),String(mint.publicKey)]}},
@@ -71,9 +60,16 @@ for(const v0 of [false,true]){
    if(change==='dropped-local'){if(v0)signed.signatures[1]=new Uint8Array(64);else signed.signatures.find(s=>s.publicKey.equals(mint.publicKey)).signature=null;}
    if(change!=='missing-payer')sign(signed,[payer]);
    if(change==='invalid-local'){if(v0)signed.signatures[1]=new Uint8Array(64).fill(1);else signed.addSignature(mint.publicKey,Buffer.alloc(64,1));}
+   assert.throws(()=>verifyPhantomMobileTransaction(original,bs58.encode(wire(signed)),String(payer.publicKey),change==='changed-message'?fresh:hash,context),change);
    const r=relayFixture();assert.equal((await register(r,original)).status,201);
    assert.equal((await r.call(`/api/mobile-wallet/trade/${id}`,{transaction:Buffer.from(wire(signed)).toString('base64')})).status,400,change);
-   assert.equal((await r.call(`/api/mobile-wallet/relay/${id}`,null,'GET')).data.status,'pending');
+   assert.deepEqual((await r.call(`/api/mobile-wallet/relay/${id}`,null,'GET')).data,{status:'pending'},change);
+   const retained=await r.call(`/api/mobile-wallet/trade-request/${id}`,null,'GET');
+   assert.equal(retained.status,200,change);
+   assert.equal(retained.data.transaction,Buffer.from(wire(original)).toString('base64'),change);
+   assert.equal(VersionedTransaction.deserialize(Buffer.from(retained.data.transaction,'base64')).message.recentBlockhash,hash,change);
+   assert.equal(retained.data.lastValidBlockHeight,100,change);
+   assert.equal(r.refreshes(),0,change);
   }
  });
  test(`${v0?'v0':'legacy'} existing valid mint signatures are retained and original expiry survives without refresh`,async()=>{
@@ -178,4 +174,23 @@ test('relay validates optional launch stage labels and amount metadata',async()=
  for(const tokenDecimals of [0,7,9]){
   const r=relayFixture();assert.equal((await register(r,fixture(false),{summary:{...summary,tokenDecimals}})).status,201);
  }
+});
+
+test('mobile relay accepts the current launch policy and verifies its exact full message',async()=>{
+ const key=String(payer.publicKey),message=launchPolicyStatement({mint:key,creatorWallet:key,cluster:'devnet',signature:'1'.repeat(88),
+  communityAllocation:3,developerLockSeconds:300,xUserId:'2076871542202638336',
+  feeDistribution:{creatorDirected:{shares:{creatorWalletPercent:50,holderAirdropPercent:20,solClaimPercent:10},recipients:{xAccount:'@JohnTrand83'}}},
+  pumpFeeRoute:{scope:'per-mint-v3',router:key,programId:key,initialAuthority:key,protocolSplit:APPROVED_PROTOCOL_FEE_SPLIT},
+  marketingAgency:{version:MARKETING_AGENCY_POLICY.version,configRevision:'1',selectedAgents:newLaunchAgencySelection()},
+  launchServiceFee:{quoteId:'q'.repeat(64),policyHash:'f'.repeat(64),amountLamports:'20000000',recipient:key}});
+ assert(message.length>1024);const r=relayFixture();
+ assert.equal((await r.call('/api/mobile-wallet/relay',{id,pollToken,signRequest:{message,publicKey:key}})).status,201);
+ assert.equal((await r.call('/api/mobile-wallet/sign-request/'+id,null,'GET')).data.message,message);
+ const signature=Buffer.from(nacl.sign.detached(new TextEncoder().encode(message),payer.secretKey)).toString('base64');
+ assert.equal((await r.call('/api/mobile-wallet/sign/'+id,{signature})).status,200);
+});
+
+test('mobile relay keeps a bounded message limit',async()=>{
+ const r=relayFixture();
+ assert.equal((await r.call('/api/mobile-wallet/relay',{id,pollToken,signRequest:{message:'x'.repeat(8193),publicKey:String(payer.publicKey)}})).status,400);
 });

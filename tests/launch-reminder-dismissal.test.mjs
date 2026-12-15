@@ -10,17 +10,6 @@ function fixture(){
   return {storage,values,row};
 }
 
-test('ignoring a launch reminder preserves the exact original journal and pending developer-buy receipt',()=>{
-  const f=fixture(),original=f.storage.getItem(journal.JOURNAL_KEY);
-  assert.equal(journal.isLaunchReminderDismissed(f.row,f.storage),false);
-  journal.dismissLaunchReminder(f.row,f.storage);
-  assert.equal(journal.isLaunchReminderDismissed(f.row,f.storage),true);
-  assert.equal(f.storage.getItem(journal.JOURNAL_KEY),original);
-  const saved=journal.readLaunchJournal(f.storage)[0];
-  assert.deepEqual(journal.pendingLaunchReceipts(saved).map(event=>event.signature),['original-buy']);
-  assert.match(journal.journalRecovery(saved),/original-buy.*registration does not settle a pending developer buy/);
-});
-
 test('ignored launch reminders are scoped to their wallet cluster draft and receipt revision',()=>{
   const f=fixture();journal.dismissLaunchReminder(f.row,f.storage);
   for(const changed of [{payer:'another-wallet'},{cluster:'mainnet-beta'},{id:'another-draft'},

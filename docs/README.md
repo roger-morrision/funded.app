@@ -13,6 +13,7 @@ Start with the [all-page product guide](product-guide.md) for current features, 
 - [V3 rewards: automatic delivery, claims and approvals](automatic-rewards.md)
 - [V3 fee-funded $RICH buyback and burn](buyback-devnet-executor.md)
 - [Code structure and file-size limits](code-structure.md)
+- [Test selections and the complete regression gate](test-suite.md)
 - [V3 community token airdrops](community-airdrop-devnet.md)
 - [Financial enforcement and configurable launch rules](configurable-financial-rules.md)
 - [V3 Devnet creator fee collection and distribution](creator-fee-collector.md)

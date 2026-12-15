@@ -11,7 +11,7 @@ import {Transaction} from '@solana/web3.js';
 import {custodyPairedWalletFixture} from '../helpers/custody-paired-wallet-fixture.mjs';
 import {createCustodyPairedWalletPreparation} from '../../server/custody-paired-wallet-preparation.mjs';
 
-const cases=['read-commit-unknown','read-commit-throw','rollback-unknown','rollback-throw','logical-denial','read-commit-unknown-captured-archive'],mode=process.env.FUNDED_PREPARATION_FINALIZER_CASE;
+const cases=['read-commit-throw','rollback-unknown','rollback-throw','logical-denial','read-commit-unknown-captured-archive'],mode=process.env.FUNDED_PREPARATION_FINALIZER_CASE;
 if(!mode){
  for(const name of cases)test(`preparation SQL finalizer: ${name}`,t=>{
   const env={...process.env,FUNDED_PREPARATION_FINALIZER_CASE:name};delete env.NODE_TEST_CONTEXT;

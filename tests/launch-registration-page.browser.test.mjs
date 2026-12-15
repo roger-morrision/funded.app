@@ -12,8 +12,8 @@ async function fixture(width=1280){
   });
   await page.goto('https://launch.test/');return{browser,page};
 }
-for(const width of [1280,390])test(`launch registration recovery stays on Launch and survives refresh in Portfolio at ${width}px`,async()=>{
-  const {browser,page}=await fixture(width);
+test('launch registration recovery stays on Launch and survives refresh in Portfolio at 390px',async()=>{
+  const {browser,page}=await fixture(390);
   try{
     await page.evaluate(({mint,signature})=>{
       localStorage.setItem('funded.launch.journal.v1',JSON.stringify([{id:'test-launch',mint,name:'TESTING 3',symbol:'TEST3',payer:mint,cluster:'devnet',state:'registration-pending',signature,events:[{step:'launch',state:'confirmed',signature}]}]));
