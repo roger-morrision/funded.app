@@ -372,6 +372,24 @@
     "tests/v3-only-service-boundary.test.mjs": "integration",
     "tests/v3-product-metrics.test.mjs": "integration",
     "tests/security/devnet-v3-operator-target.test.mjs": "integration",
-    "tests/retired-token-discovery.test.mjs": "integration"
+    "tests/retired-token-discovery.test.mjs": "integration",
+    "tests/mobile-trade-handoff.test.mjs": "integration",
+    "tests/custody-launch-wallet.test.mjs": "integration",
+    "tests/launch-reward-vault-handoff.test.mjs": "integration",
+    "tests/mobile-jupiter-handoff.test.mjs": "integration",
+    "tests/wallet-submitted-trade-recovery.test.mjs": "integration",
+    "tests/custody-standard-estimate.test.mjs": "integration",
+    "tests/custody-standard-launch-client.test.mjs": "integration",
+    "tests/wallet-referral-upline.test.mjs": "integration",
+    "tests/devnet-local-qualification.test.mjs": "integration",
+    "tests/custody-native-pump-collection-adapter.test.mjs": "integration",
+    "tests/custody-native-v3-settlement-adapter.test.mjs": "integration",
+    "tests/custody-standard-funding.test.mjs": "integration",
+    "tests/custody-standard-disbursement.test.mjs": "integration",
+    "tests/standard-rewards-claim-all.test.mjs": "integration",
+    "tests/trade-claim-approval.test.mjs": "integration",
+    "tests/trade-claim-resume.test.mjs": "integration",
+    "tests/trade-claim-resume.browser.test.mjs": "browser",
+    "tests/custody-trade-resume-input.test.mjs": "integration"
   }
 }

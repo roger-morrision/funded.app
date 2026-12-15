@@ -51,12 +51,12 @@ export function createTradeReferralQuoteProvider(appState){
     return freeze(structuredClone(validateTradeReferralQuote(response.data,input,appState)));
   };
 }
-export async function loadTradeReferralClaims(appState,session){
+export async function loadTradeReferralClaims(appState,session,{signal}={}){
   if(appState.APP_CLUSTER!=='devnet')return {wallet:session.address,claims:[]};
   if(!appState.serviceFeeConfig)await refreshServiceFees(appState);
   const config=appState.serviceFeeConfig?.tradeReferrals;
   if(!config?.enabled&&!config?.claimsEnabled)return {wallet:session.address,claims:[]};
-  const response=await appState.apiRequest(`/api/trade-referrals/claims?wallet=${encodeURIComponent(session.address)}`);
+  const response=await appState.apiRequest(`/api/trade-referrals/claims?wallet=${encodeURIComponent(session.address)}`,signal?{signal}:undefined);
   if(!response.available||response.data?.wallet!==session.address||!Array.isArray(response.data.claims))throw new Error('Trading-fee referral claims are unavailable.');
   if(response.data.claims.some(row=>row.source!=='app-trade-fee'||row.recipient!==session.address||!raw(row.amountRaw)
     ||![1,2,3].includes(row.level)||!ADDRESS.test(row.quoteMint)||!Number.isInteger(row.quoteDecimals)||row.quoteDecimals<0||row.quoteDecimals>18
@@ -69,7 +69,7 @@ export function tradeReferralPairedCoins(data){
   const coins=new Map();
   for(const row of data?.claims||[]){
     if(row.source!=='app-trade-fee'||row.quoteMint===SOL)continue;
-    const field={paid:'paid',claimable:'claimable','verification-pending':'pending'}[row.status];if(!field)continue;
+    const field={paid:'paid',claimable:'claimable','verification-pending':'pending','resume-ready':'pending'}[row.status];if(!field)continue;
     const key=`${row.mint}:${row.quoteMint}`,asset=typeof row.asset==='string'?row.asset:row.asset?.symbol;
     const symbol=asset&&!ADDRESS.test(asset)?asset:`${row.quoteMint.slice(0,4)}…${row.quoteMint.slice(-4)}`;
     if(!coins.has(key))coins.set(key,{mint:row.mint,quoteMint:row.quoteMint,paired:true,kind:'trade-referral',symbol,decimals:row.quoteDecimals,

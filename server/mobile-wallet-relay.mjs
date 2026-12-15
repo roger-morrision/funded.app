@@ -4,7 +4,8 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import bs58 from 'bs58';
 import nacl from 'tweetnacl';
-import { Transaction, VersionedTransaction } from '@solana/web3.js';
+import { ComputeBudgetProgram, SystemProgram, Transaction, VersionedTransaction } from '@solana/web3.js';
+import { ASSOCIATED_TOKEN_PROGRAM_ID, NATIVE_MINT, TOKEN_2022_PROGRAM_ID, TOKEN_PROGRAM_ID } from '@solana/spl-token';
 import { inspectPhantomTradeTransaction,validatePhantomLaunchSigning,verifyPhantomLaunchSignatures,verifyPhantomClaimSignatures } from '../phantom-mobile-crypto.js';
 import { renderTradeSignerPage } from './trade-signer-page.mjs';
 import {ACCEPTED_DEVELOPER_LOCK_PERIODS as DEVELOPER_TOKEN_LOCK_PERIODS} from '../developer-lock-period.js';
@@ -16,6 +17,9 @@ const SIGNATURE_B64 = /^[A-Za-z0-9+/]{86}==$/;
 const MAX_FLOWS = 256;
 const FLOW_TTL_MS = 5 * 60_000;
 const TRADE_RESULT_TTL_MS = 15 * 60_000;
+const JUPITER_PROGRAM_ID = 'JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4';
+const JUPITER_PROGRAMS = new Set([JUPITER_PROGRAM_ID, ComputeBudgetProgram.programId, SystemProgram.programId,
+  ASSOCIATED_TOKEN_PROGRAM_ID, TOKEN_PROGRAM_ID, TOKEN_2022_PROGRAM_ID].map(String));
 const WEB3_BROWSER_SCRIPT = readFileSync(createRequire(import.meta.url).resolve('@solana/web3.js/lib/index.iife.min.js'));
 const parseTransaction = bytes => { const parsed = VersionedTransaction.deserialize(bytes); return parsed.version === 'legacy' ? Transaction.from(bytes) : parsed; };
 const payerOf = transaction => transaction instanceof VersionedTransaction ? transaction.message.staticAccountKeys[0]?.toBase58() : transaction.feePayer?.toBase58();
@@ -72,6 +76,16 @@ function validTradeSummary(summary) {
   return lamports(summary.maximumSpendSol) >= lamports(summary.spendSol)
     && lamports(summary.targetTotalSol) === lamports(summary.spendSol) + lamports(summary.appFeeSol)
     && lamports(summary.maximumTotalSol) === lamports(summary.maximumSpendSol) + lamports(summary.appFeeSol);
+}
+
+function canRefreshJupiterSwap(tx, request) {
+  const { summary, lastValidBlockHeight } = request;
+  if (tx.version !== 0 || tx.message.header.numRequiredSignatures !== 1 || tx.signatures.length !== 1
+    || tx.signatures[0].some(byte => byte !== 0) || payerOf(tx) !== request.publicKey
+    || summary?.kind !== undefined || summary?.quoteMint !== String(NATIVE_MINT) || !validTradeSummary(summary)
+    || !Number.isSafeInteger(lastValidBlockHeight) || lastValidBlockHeight <= 0) return false;
+  const programs = tx.message.compiledInstructions.map(ix => String(tx.message.staticAccountKeys[ix.programIdIndex]));
+  return programs.includes(JUPITER_PROGRAM_ID) && programs.every(program => JUPITER_PROGRAMS.has(program));
 }
 
 function finalizedTradeOutcome(transaction, wallet, mint) {
@@ -330,12 +344,21 @@ export function createMobileWalletRelay({ appOrigin, now = Date.now, getLatestBl
         }
         if (typeof getLatestBlockhash !== 'function') { reply(res, 503, { error:'Solana blockhash refresh is unavailable.' }); return true; }
         try {
+          const original = flow.transactionRequest;
+          const unsigned = parseTransaction(Buffer.from(original.transaction, 'base64'));
+          const versioned = unsigned instanceof VersionedTransaction;
+          // A v0 swap may update only its blockhash. Never invalidate a payer
+          // signature, refresh a missing co-signer or reinterpret a claim/launch.
+          if (versioned && !canRefreshJupiterSwap(unsigned, original))
+            throw new Error('Not an unsigned single-wallet Jupiter swap.');
           const latest = await getLatestBlockhash();
           if (!B58.test(latest?.blockhash || '') || bs58.decode(latest.blockhash).length !== 32 || !Number.isSafeInteger(latest.lastValidBlockHeight) || latest.lastValidBlockHeight <= 0) throw new Error('Invalid Solana blockhash.');
-          const unsigned = parseTransaction(Buffer.from(flow.transactionRequest.transaction, 'base64'));
-          if (unsigned instanceof VersionedTransaction) throw new Error('A pre-signed launch blockhash cannot be refreshed.');
-          unsigned.recentBlockhash = latest.blockhash;
-          flow.transactionRequest = { ...flow.transactionRequest, transaction:Buffer.from(unsigned.serialize({ requireAllSignatures:false, verifySignatures:false })).toString('base64') };
+          if (flows.get(trade[2]) !== flow || flow.result || flow.expiresAt <= now() || flow.transactionRequest !== original)
+            throw new Error('Wallet request already completed or superseded.');
+          if (versioned) unsigned.message.recentBlockhash = latest.blockhash;
+          else unsigned.recentBlockhash = latest.blockhash;
+          const bytes = versioned ? unsigned.serialize() : unsigned.serialize({ requireAllSignatures:false, verifySignatures:false });
+          flow.transactionRequest = { ...original, transaction:Buffer.from(bytes).toString('base64'), lastValidBlockHeight:latest.lastValidBlockHeight };
           flow.lastValidBlockHeight = latest.lastValidBlockHeight;
           reply(res, 200, flow.transactionRequest);
         } catch { reply(res, 503, { error:'Could not refresh the Solana transaction. Try again.' }); }
@@ -353,7 +376,11 @@ export function createMobileWalletRelay({ appOrigin, now = Date.now, getLatestBl
         const flow = flows.get(trade[2]);
         if (req.headers.origin !== appOrigin) { reply(res, 403, { error:'Open the signer on richpad.fun.' }); return true; }
         if (!flow?.transactionRequest || flow.result) { reply(res, 404, { error:'Trade request unavailable.' }); return true; }
+        const original = flow.transactionRequest;
         const input = await readBody(req);
+        if (flows.get(trade[2]) !== flow || flow.result || flow.expiresAt <= now() || flow.transactionRequest !== original) {
+          reply(res, 409, { error:'Trade request changed. Open the current review.' }); return true;
+        }
         const encoded = String(input.transaction || '');
         let instructionDifference = null;
         let priorityFeeDetails = null;

@@ -15,6 +15,7 @@ export async function createCustodyPreparedExecution(options){
  const check=()=>{assert(!stopped,'Prepared custody execution stopped.');assert.equal(requireDevnetGenerationCustodyResident(custodyResident),actual);};
  const run=work=>{const operation=trackProcessOperation('custody-prepared-execution',async()=>{check();return work();});active.add(operation);void operation.then(()=>active.delete(operation),()=>active.delete(operation));return operation;};
  const prepare=value=>run(async()=>{const input=exact(value,['schemaVersion','kind','inputs']);assert.equal(input.schemaVersion,1);return producer.prepare({kind:input.kind,inputs:input.inputs});});
+ const inspectSuccessor=value=>run(async()=>{const input=exact(value,['schemaVersion','preparationId','successorId']);assert.equal(input.schemaVersion,1);return producer.inspectSuccessor({preparationId:input.preparationId,successorId:input.successorId});});
  const inspectPreparation=value=>run(async()=>{const input=exact(value,['schemaVersion','kind','inputs']);assert.equal(input.schemaVersion,1);return{schemaVersion:1,preparation:await producer.inspectPreparation({kind:input.kind,inputs:input.inputs})};});
  const submitWallet=value=>run(async()=>{const input=exact(value,['schemaVersion','preparationId','walletTransactionBase64']);assert.equal(input.schemaVersion,1);return producer.submitWallet({preparationId:input.preparationId,walletTransactionBase64:input.walletTransactionBase64});});
  function target(value){const key=value&&Object.hasOwn(value,'preparationId')?'preparationId':'reservationId',input=exact(value,['schemaVersion',key]);assert(input.schemaVersion===1&&typeof input[key]==='string'&&/^[a-f0-9]{64}$/.test(input[key]),'Exact retained preparation or reservation required.');return{key,id:input[key]};}
@@ -32,14 +33,14 @@ export async function createCustodyPreparedExecution(options){
  const recover=value=>run(async()=>{const input=await scope(value,false);return input.preparationId?input:execution.recover(input);});
  function authorized(req){const expected=Buffer.from('Bearer '+readCustodyResidentToken(env)),supplied=Buffer.from(typeof req.headers.authorization==='string'?req.headers.authorization:'');return expected.length===supplied.length&&timingSafeEqual(expected,supplied);}
  const handle=(req,res)=>run(async()=>{
-  if(req.url==='/health'||!['/custody/prepare','/custody/inspect-preparation','/custody/submit-wallet','/custody/execute','/custody/recover'].includes(req.url))return execution.handle(req,res);
+  if(req.url==='/health'||!['/custody/prepare','/custody/inspect-preparation','/custody/inspect-successor','/custody/submit-wallet','/custody/execute','/custody/recover'].includes(req.url))return execution.handle(req,res);
   const reply=(status,value)=>{res.writeHead(status,{'content-type':'application/json','cache-control':'no-store'});res.end(JSON.stringify(value));};
   try{
    if(req.method!=='POST')return reply(404,{error:'Not found.'});if(!authorized(req))return reply(401,{error:'Unauthorized.'});
    let raw='',size=0;for await(const chunk of req){size+=Buffer.byteLength(chunk);if(size>4096)return reply(413,{error:'Request too large.'});raw+=chunk;}
    let input;try{input=JSON.parse(raw);}catch{return reply(400,{error:'Invalid custody request.'});}
-   const action=({'/custody/prepare':prepare,'/custody/inspect-preparation':inspectPreparation,'/custody/submit-wallet':submitWallet,'/custody/execute':execute,'/custody/recover':recover})[req.url];return reply(200,await action(input));
+   const action=({'/custody/prepare':prepare,'/custody/inspect-preparation':inspectPreparation,'/custody/inspect-successor':inspectSuccessor,'/custody/submit-wallet':submitWallet,'/custody/execute':execute,'/custody/recover':recover})[req.url];return reply(200,await action(input));
   }catch(error){const preparationId=typeof error.preparationId==='string'&&/^[a-f0-9]{64}$/.test(error.preparationId)?error.preparationId:null;return reply(503,{error:'The exact preparation or original requires recovery.',code:'CUSTODY_RESIDENT_ORIGINAL_PENDING',originalOnly:true,...(preparationId?{preparationId}:{}),financialAdmission:false});}
  });
- return Object.freeze({prepare,inspectPreparation,submitWallet,execute,recover,handle,stop(){stopped=true;producer.stop();execution.stop();journal.stop();},async drain(){while(active.size)await Promise.allSettled([...active]);await Promise.all([producer.drain(),execution.drain(),journal.drain()]);}});
+ return Object.freeze({prepare,inspectPreparation,inspectSuccessor,submitWallet,execute,recover,handle,stop(){stopped=true;producer.stop();execution.stop();journal.stop();},async drain(){while(active.size)await Promise.allSettled([...active]);await Promise.all([producer.drain(),execution.drain(),journal.drain()]);}});
 }

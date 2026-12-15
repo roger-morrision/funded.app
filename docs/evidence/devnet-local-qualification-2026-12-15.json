@@ -1,0 +1,145 @@
+{
+  "kind": "disposable-devnet-bootstrap",
+  "observedAtUtc": "2026-12-15T08:44:14.745Z",
+  "sourceSha256": "28a2a328c22ac147fa9e64d2fe088e5d80e22895ce3a99c241b64bcd52644916",
+  "images": [
+    "sha256:21ccf451ac269f14859897ec49ebadca097683852dbf6944ba4f9d34f9730457",
+    "sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73"
+  ],
+  "capturedSlot": 533285815,
+  "accountSlot": 533285815,
+  "snapshotSha256": "ba03a1263e6a70a60dd21de6d3ab5cee0967f16079137e07f4bec75c88e08f91",
+  "programDataSha256": "1210b68e76dc6c4fdf27918ac34439613a72a66ab2c6d14ed11c6351fcd9eddf",
+  "agencyRevision": "4",
+  "reserveLookup": {
+    "lastExtendedSlot": 528269551,
+    "addresses": 60,
+    "verifiedReceiptIndices": [
+      59,
+      59
+    ]
+  },
+  "pricePolicySha256": "11b126d39716794f8c9fe503cc16d2f6415776497f59273a336ff0d0e2e56c60",
+  "checkedLocalPriceReview": true,
+  "checkedLocalPublicRoles": true,
+  "roleChecks": {
+    "authority": {
+      "matched": true,
+      "publicIdentitySha256": "3877e9e4e7d5c2cf1b32a52b93d5e64088963d4f11cc3c71f0c00962e9672a4a"
+    },
+    "keeper": {
+      "matched": true,
+      "publicIdentitySha256": "7a7dbdf437eb818cdc88e7f5ad1a0f91c3bbed2b8eb12e18d56c73e0521539a0"
+    },
+    "referral": {
+      "matched": true,
+      "publicIdentitySha256": "3c7469ef88b61bbf3de2dcd5cff949a85039a4c15421929f90d6509056e879f9"
+    },
+    "price": {
+      "matched": true,
+      "publicIdentitySha256": "4e708e474691d8def9b60320ce1d9035a6a57ee283ec33622e820b2320df7fb6"
+    }
+  },
+  "costObservations": {
+    "observedSlot": 533285819,
+    "unit": "lamports",
+    "authorityBalance": 7709059903,
+    "keeperBalance": 2456745098,
+    "vaultRent": 517575,
+    "vaultFeeSample": 5000,
+    "authorityFloor": 3000000000,
+    "keeperRentFloor": 329600,
+    "keeperFeeCap": 5000,
+    "outstandingLiabilitiesVerified": false,
+    "availableToSpendVerified": false
+  },
+  "metadataOrigin": "https://funded.vip",
+  "keeperPolicySha256": "9265b22db564ec21ba672edf8ac5b2ffb12172d87326e0fd4a2b1aebe6bcd85a",
+  "automation": {
+    "operationsRecipientSha256": "146abf182b3fe323ca84fbaa94e328ffa05b52f1c7aab0f4ad48d556cf7c8c76",
+    "currentDeploymentApproval": false,
+    "origin": "prior-devnet-profile",
+    "categories": [
+      "community-funding",
+      "holder-reward-funding"
+    ],
+    "appAndPrimaryOnly": [
+      "FUNDED_V3_AUTO_DISBURSEMENT_ENABLED",
+      "FUNDED_V3_OPERATIONS_PAYOUT_ENABLED",
+      "FUNDED_V3_CREATOR_WALLET_PAYOUT_ENABLED",
+      "FUNDED_V3_REFERRAL_PAYOUT_ENABLED",
+      "FUNDED_APP_TRADE_REFERRALS_ENABLED"
+    ]
+  },
+  "http": {
+    "health": 200,
+    "launchConfig": 200,
+    "anonymousRecovery": 401,
+    "anonymousKeeper": 401,
+    "unknownCollectionSource": 409,
+    "unknownSettlementSource": 409,
+    "unknownCommunityFundingSource": 409,
+    "unknownHolderRewardFundingSource": 409,
+    "newLaunchReady": false,
+    "cleanShutdown": true
+  },
+  "storage": {
+    "roles": 4,
+    "activeReleases": 1,
+    "stateVersion": 4,
+    "sealedEntries": 0
+  },
+  "policySha256": "481017e56f3b794750b46ced7200b35750650719a8b969c5058e6406bcefcbee",
+  "generationIdentityDigest": "062db3178a53d11bff03a6b2a48bbc6f65f106f3ae54a621d4c7e22e8770d0a7",
+  "runtimeReleaseDigest": "592efbf91b608fd35de67115345bc65ad04f30be204f1c950f6081e260f250b7",
+  "checks": [
+    {
+      "component": "operator",
+      "reads": {
+        "getGenesisHash": 6,
+        "getSlot": 6,
+        "getBlock": 6,
+        "getMultipleAccounts": 6
+      }
+    },
+    {
+      "component": "http",
+      "reads": {
+        "getGenesisHash": 1,
+        "getSlot": 1,
+        "getBlock": 1,
+        "getMultipleAccounts": 1
+      }
+    },
+    {
+      "component": "primary",
+      "reads": {
+        "getGenesisHash": 3,
+        "getSlot": 3,
+        "getBlock": 3,
+        "getMultipleAccounts": 3
+      }
+    },
+    {
+      "component": "price",
+      "reads": {
+        "getGenesisHash": 8,
+        "getSlot": 6,
+        "getBlock": 4,
+        "getMultipleAccounts": 8
+      }
+    },
+    {
+      "component": "app",
+      "reads": {
+        "getGenesisHash": 1,
+        "getSlot": 1,
+        "getBlock": 1,
+        "getMultipleAccounts": 1
+      }
+    }
+  ],
+  "financialAdmission": false,
+  "signingAllowed": false,
+  "transportAllowed": false
+}

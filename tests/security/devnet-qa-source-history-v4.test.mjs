@@ -5,6 +5,8 @@ import {NATIVE_MINT, TOKEN_PROGRAM_ID} from '@solana/spl-token';
 import {createHash} from 'node:crypto';
 import bs58 from 'bs58';
 import {deriveMintRouterV3} from '../../mint-router-v3.js';
+import {paymentHistoryV3Fixture} from '../helpers/payment-history-v3-fixture.mjs';
+import * as sourceHistory from '../../server/devnet-qa-source-history-v4.mjs';
 test('history proof rejects unsupported selected actors and unknown original states before a native observation can be treated as clearance',async()=>{for(const bucket of['v3AgencyExecutions','v3CommunityFunding','v3HolderRewardFunding','v3OperationsPayout','v3ReferralPayouts']){const f=fixture();f.state[bucket]={one:{mint:f.descriptor.mint,status:'finalized',signature:'s'.repeat(88)}};let rpc=0;await assert.rejects(verifyQaSourceHistory({state:f.state,deployment:f.descriptor.deployment,mint:f.descriptor.mint,connection:{getGenesisHash:async()=>{rpc++;return f.descriptor.deployment.genesisHash;}},now:()=>1000}),/unsupported|original/i);assert.equal(rpc,0);}});
 test('history keeps an empty original set distinct from verified historical financial rows',async()=>{const f=fixture(),proof=await verifyQaSourceHistory({state:f.state,deployment:f.descriptor.deployment,mint:f.descriptor.mint,connection:{getGenesisHash:async()=>f.descriptor.deployment.genesisHash},now:()=>1000});assert.deepEqual(proof.signatures,[]);f.state.collections.one={mint:f.descriptor.mint,signature:'s'.repeat(88),status:'collected',onchainVerified:true};await assert.rejects(verifyQaSourceHistory({state:f.state,deployment:f.descriptor.deployment,mint:f.descriptor.mint,connection:{getGenesisHash:async()=>f.descriptor.deployment.genesisHash},now:()=>1000}));});
 
@@ -64,6 +66,7 @@ test('zero-fee history verifies retained message and wire bytes against the fina
 
 test('zero-fee history refuses mismatched retained identities, native instructions and debits',async()=>{
   for(const mutate of [
+    f=>{f.collection.genesisHash='unknown-network';},
     f=>{f.collection.collectedLamports='0';},
     f=>{f.collection.claimId='a'.repeat(64);},
     f=>{f.collection.requestedMint=f.collection.router;},
@@ -93,4 +96,45 @@ test('zero-fee originals count toward the same history row bound and proof lifet
   assert.deepEqual(f.requested,[]);
   const bounded=await noFeeFixture(),times=[1000,31000];
   await assert.rejects(bounded.verify(()=>times.shift()),/Source history proof is stale\/ahead/);
+});
+
+function creatorHistoryFixture(walletPaid){
+  const pair=n=>Keypair.fromSeed(Buffer.alloc(32,n)),keyFor=n=>String(pair(n).publicKey);
+  const f=paymentHistoryV3Fixture('creator',{keyFor}),{row,source,state,transaction:receipt,built}=f;
+  const payer=walletPaid?pair(3):pair(4),authority=pair(4),fee=walletPaid?10000:5000;
+  const tx=new Transaction({feePayer:payer.publicKey,recentBlockhash:keyFor(9)}).add(built.instruction);
+  tx.sign(...(walletPaid?[payer,authority]:[authority]));
+  const message=tx.compileMessage(),keys=message.accountKeys.map(String),rent=1733040;
+  receipt.transaction={message,signatures:tx.signatures.map(s=>bs58.encode(s.signature))};
+  const pre=keys.map(k=>k===String(built.withdrawal)?0:10000000),post=[...pre];
+  post[0]-=fee;post[keys.indexOf(keyFor(4))]-=rent;post[keys.indexOf(String(built.withdrawal))]+=rent;
+  post[keys.indexOf(String(built.vault))]-=12;post[keys.indexOf(row.recipient)]+=12;
+  receipt.meta={err:null,preBalances:pre,postBalances:post,fee,preTokenBalances:[],postTokenBalances:[]};
+  Object.assign(row,{signature:receipt.transaction.signatures[0],slot:receipt.slot,beneficiary:0,holderAmount:'0',
+    vault:String(built.vault),withdrawal:String(built.withdrawal),feePayer:keys[0],feeLamports:fee,
+    authorization:'immutable-mint-automation',signedTransaction:tx.serialize().toString('base64')});
+  const launch=state.launches[row.mint],deployment={programId:row.programId,authority:keyFor(4),cluster:'devnet'};
+  const settlementSlots=new Map([[source,99]]),projection={...state,launch};
+  const verify=()=>sourceHistory.verifyQaCreatorWalletHistory({projection,connection:f.connection,deployment,mint:row.mint,settlementSlots});
+  return {...f,verify,settlementSlots,projection,receipt};
+}
+
+for(const walletPaid of [false,true])test(`selected history verifies the original protected creator payout with ${walletPaid?'creator':'authority'} fees`,async()=>{
+  const f=creatorHistoryFixture(walletPaid),before=structuredClone(f.state);
+  assert.deepEqual(await f.verify(),[f.row.signature]);assert.deepEqual(f.state,before);
+  for(const mutate of [
+    f=>f.row.recipient=f.row.feePayer===f.row.recipient?f.row.vault:f.row.feePayer,
+    f=>f.row.signedTransaction='other-original',
+    f=>f.receipt.transaction.message.recentBlockhash=f.row.recipient,
+    f=>f.receipt.meta.postBalances[0]++,
+    f=>f.row.feeLamports++,
+    f=>f.settlementSlots.set(f.source,101),
+    f=>f.settlementSlots.clear(),
+    f=>f.state.v3Settlements[f.source].allocationPlan.creatorDirected.walletLamports='13',
+    f=>f.accounts.delete(f.row.withdrawal),
+    f=>f.state.v3CreatorWalletPayout.duplicate={...f.row},
+  ]){
+    const changed=creatorHistoryFixture(walletPaid);mutate(changed);
+    await assert.rejects(changed.verify(),undefined,mutate.toString());
+  }
 });

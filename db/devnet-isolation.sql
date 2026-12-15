@@ -6,6 +6,7 @@ GRANT USAGE ON SCHEMA funded_private TO __APP__, __WRITER__;
 CREATE TABLE funded_private.generation_registry(entity_key TEXT PRIMARY KEY CHECK(entity_key='active'),payload JSONB NOT NULL);
 CREATE TABLE funded_private.sealed_entities(bucket TEXT NOT NULL,entity_key TEXT NOT NULL,payload JSONB NOT NULL,PRIMARY KEY(bucket,entity_key),CONSTRAINT sealed_entity_kind CHECK(bucket=ANY(ARRAY['devnetGenerationLaunchPreparations','devnetGenerationSources','appTradeReferralQuotes','appTradeReferralReceipts','referralCodes','referralWallets','referralAttributions','walletAttributionChallenges','walletAttributionRedemptions','custodyMonetaryCaptures','custodyPreparations','custodyPreparationAliases','custodyWalletPartials','launchSetupSources','launchSetupServiceQuotes'])));
 ALTER TABLE public.state_entities ADD CONSTRAINT funded_private_no_shadow CHECK(bucket<>ALL(ARRAY['devnetGenerations','devnetGenerationLaunchPreparations','devnetGenerationSources','appTradeReferralQuotes','appTradeReferralReceipts','referralCodes','referralWallets','referralAttributions','walletAttributionChallenges','walletAttributionRedemptions','custodyMonetaryCaptures','custodyPreparations','custodyPreparationAliases','custodyWalletPartials','launchSetupSources','launchSetupServiceQuotes']));
+CREATE TABLE funded_private.trade_referral_scans(quote_id TEXT PRIMARY KEY,payload JSONB NOT NULL);
 CREATE TABLE funded_private.paired_claim_journal(generation_id TEXT NOT NULL,intent_id TEXT NOT NULL,resource_key TEXT NOT NULL,intent_hash TEXT NOT NULL,revision BIGINT NOT NULL CHECK(revision>0),payload JSONB NOT NULL,PRIMARY KEY(generation_id,intent_id));
 CREATE INDEX paired_claim_journal_resource ON funded_private.paired_claim_journal(generation_id,resource_key);
 CREATE TABLE funded_private.custody_reservations(reservation_id TEXT PRIMARY KEY,genesis_hash TEXT NOT NULL,authority TEXT NOT NULL,generation_id TEXT NOT NULL,family TEXT NOT NULL,message_hash TEXT NOT NULL,maximum_authority_debit NUMERIC(20,0) NOT NULL,reserved_at_ms BIGINT NOT NULL,terminal_slot BIGINT,terminal_at_ms BIGINT,revision BIGINT NOT NULL CHECK(revision>0),payload JSONB NOT NULL,UNIQUE(genesis_hash,authority,message_hash));
@@ -18,6 +19,20 @@ CREATE TRIGGER sealed_history_immutable BEFORE UPDATE OR DELETE ON funded_privat
 CREATE TRIGGER sealed_history_no_truncate BEFORE TRUNCATE ON funded_private.sealed_entities FOR EACH STATEMENT EXECUTE FUNCTION funded_private.refuse_sealed_change();
 CREATE TRIGGER custody_alias_immutable BEFORE UPDATE OR DELETE ON funded_private.custody_reservation_aliases FOR EACH ROW EXECUTE FUNCTION funded_private.refuse_sealed_change();
 CREATE TRIGGER custody_alias_no_truncate BEFORE TRUNCATE ON funded_private.custody_reservation_aliases FOR EACH STATEMENT EXECUTE FUNCTION funded_private.refuse_sealed_change();
+
+CREATE FUNCTION funded_private.guard_trade_scan() RETURNS TRIGGER LANGUAGE plpgsql SET search_path=pg_catalog AS $$
+BEGIN
+ IF TG_OP<>'UPDATE' OR OLD.payload->>'status'='complete' OR NEW.quote_id<>OLD.quote_id
+  OR NEW.payload->'quoteHash' IS DISTINCT FROM OLD.payload->'quoteHash'
+  OR NEW.payload->'generationIdentityDigest' IS DISTINCT FROM OLD.payload->'generationIdentityDigest'
+  OR NEW.payload->'cutoffSlot' IS DISTINCT FROM OLD.payload->'cutoffSlot'
+  OR NEW.payload->'throughBlockTime' IS DISTINCT FROM OLD.payload->'throughBlockTime'
+ THEN RAISE EXCEPTION 'Private trade scan identity or completed evidence changed';END IF;
+ RETURN NEW;
+END;
+$$;
+CREATE TRIGGER trade_scan_guard BEFORE UPDATE OR DELETE ON funded_private.trade_referral_scans FOR EACH ROW EXECUTE FUNCTION funded_private.guard_trade_scan();
+CREATE TRIGGER trade_scan_no_truncate BEFORE TRUNCATE ON funded_private.trade_referral_scans FOR EACH STATEMENT EXECUTE FUNCTION funded_private.refuse_sealed_change();
 
 CREATE FUNCTION funded_private.guard_custody_row() RETURNS TRIGGER LANGUAGE plpgsql SET search_path=pg_catalog AS $$
 DECLARE field TEXT; item JSONB; ordinal BIGINT; prior_transport JSONB; next_transport JSONB;
@@ -87,6 +102,7 @@ CREATE VIEW funded_private.custody_history WITH(security_barrier=true) AS
 REVOKE ALL ON ALL TABLES IN SCHEMA funded_private FROM PUBLIC,__APP__,__WRITER__;
 REVOKE ALL ON ALL FUNCTIONS IN SCHEMA funded_private FROM PUBLIC,__APP__,__WRITER__;
 GRANT SELECT ON funded_private.generation_history,funded_private.app_sealed_state,funded_private.custody_history TO __APP__;
+GRANT SELECT,INSERT,UPDATE ON funded_private.trade_referral_scans TO __WRITER__;
 GRANT SELECT ON funded_private.generation_registry,funded_private.sealed_entities,funded_private.paired_claim_journal,funded_private.custody_reservations,funded_private.custody_reservation_aliases TO __WRITER__;
 GRANT INSERT ON funded_private.sealed_entities,funded_private.custody_reservation_aliases TO __WRITER__;
 GRANT INSERT,UPDATE ON funded_private.paired_claim_journal,funded_private.custody_reservations TO __WRITER__;

@@ -14,7 +14,7 @@ export function nativeLaunchDatabase(tests) {
   const control = new pg.Pool({connectionString: databaseUrl, max: 2, connectionTimeoutMillis: 3000});
   const ledger = createLedgerRepository({pool: control, ensureReady: async () => {}});
   const assets = createAssetsRepository({pool: control, ensureReady: async () => {}});
-  const faults = {afterCommit: null};
+  const faults = {afterCommit: null,afterLock: null};
   const wrapped = new WeakSet();
   function wrap(client) {
       if (!wrapped.has(client)) {
@@ -23,6 +23,10 @@ export function nativeLaunchDatabase(tests) {
         client.query = async (...args) => {
           if (/^BEGIN\b/.test(args[0])) write = args[0] === 'BEGIN';
           const value = await query(...args);
+          if (write && /^SELECT pg_advisory_xact_lock/.test(args[0]) && faults.afterLock) {
+            const next = faults.afterLock; faults.afterLock = null;
+            await next();
+          }
           if (args[0] === 'COMMIT' && write && faults.afterCommit) {
             const next = faults.afterCommit; faults.afterCommit = null;
             if (await next() === false) faults.afterCommit = next;
@@ -44,7 +48,19 @@ export function nativeLaunchDatabase(tests) {
     await migrate(control);
   });
   tests.after(async () => {delete globalThis.__launchPgTestPool; await control.end();});
-  async function fixture(t, {creatorCap} = {}) {
+  async function persistStore(f) {
+    faults.afterLock = null;
+    await control.query('TRUNCATE state_entities,launches,devnet_metadata,creator_directory');
+    await ledger.update(state => Object.assign(state, f.state));
+    await assets.writeMetadata(f.metadata, Buffer.from('synthetic public image'), 'image/png');
+    const owned = await loadLaunch('server/mainnet-launch-postgres.mjs', f.release);
+    f.databaseUrl = databaseUrl;
+    f.ledger = ledger;
+    f.control = control;
+    f.reopen = () => owned.createMainnetLaunchPostgresStore({databaseUrl, deployment: f.deployment, env: f.env});
+    return f.reopen();
+  }
+  async function fixture(t, {creatorCap, beforePrepare = false} = {}) {
     faults.afterCommit = null;
     const f = await preparationFixture(t);
     if (creatorCap) f.request.maximumCreatorDebitLamports = creatorCap;
@@ -53,12 +69,8 @@ export function nativeLaunchDatabase(tests) {
     f.deployment.contractReleaseHash = digest(f.release);
     const deployment = structuredClone(f.deployment); delete deployment.activation.digest;
     f.deployment.activation.digest = digest(deployment);
-    await control.query('TRUNCATE state_entities,launches,devnet_metadata,creator_directory');
-    await ledger.update(state => Object.assign(state, f.state));
-    await assets.writeMetadata(f.metadata, Buffer.from('synthetic public image'), 'image/png');
-    const owned = await loadLaunch('server/mainnet-launch-postgres.mjs', f.release);
-    f.reopen = () => owned.createMainnetLaunchPostgresStore({databaseUrl, deployment: f.deployment, env: f.env});
-    f.store = f.reopen(); f.options.store = f.store; t.after(() => f.store.close());
+    f.store = await persistStore(f); f.options.store = f.store; t.after(() => f.store.close());
+    if (beforePrepare) return f;
     const preparation = await loadLaunch('server/mainnet-launch-preparation.mjs', f.release);
     f.prepared = await preparation.prepareMainnetLaunch(f.options);
     await preparation.savePreparedMainnetLaunch({...f.options, prepared: f.prepared});
@@ -95,5 +107,5 @@ export function nativeLaunchDatabase(tests) {
     f.transport = await loadLaunch('server/mainnet-launch-transport.mjs', f.release);
     return f;
   }
-  return {fixture, faults};
+  return {fixture, faults, persistStore};
 }

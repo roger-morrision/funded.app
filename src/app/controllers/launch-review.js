@@ -10,7 +10,7 @@ import {createGenerationMintIntent} from '../../features/shared/devnet-generatio
 // Dependencies and mutable application state are read live through appState.
 export function createLaunchReviewController(appState) {
   // app-source: 619
-  async function prepareLaunchMetadata({ mint, name, symbol, signMetadata,signGenerationIntent,generationDescriptor }, session = appState.captureWalletSession()){
+  async function prepareLaunchMetadata({ mint, name, symbol, signMetadata,signGenerationIntent,generationDescriptor,onBeforeMetadataPost }, session = appState.captureWalletSession()){
     const content=promotionContentState(appState.getLaunchBurnPolicy());if(!content.valid)throw new Error(content.message);
     appState.assertWalletSessionCurrent(session);
     if (!signMetadata&&typeof session.provider.signMessage !== 'function') throw new Error('This wallet must sign a metadata message before the Solana transaction.');
@@ -41,14 +41,19 @@ export function createLaunchReviewController(appState) {
     appState.setLaunchStatus?.('Publishing token metadata and checking the public image before transaction approval…');
     const authorization=signMetadata?{authorization:{kind:'mint-launch-v1',signature:appState.Buffer.from(signed.signature||signed).toString('base64')}}:{signature:appState.bs58.encode(signed.signature||signed)};
     const generationMintIntent=generationDescriptor?await createGenerationMintIntent({descriptor:generationDescriptor,mint,creator:record.creatorWallet,kind:'protected-v3-launch',metadataStatementHash:await metadataStatementHash(record),signGenerationIntent}):null;
+    onBeforeMetadataPost?.();
+    try{
     const response = await appState.apiRequest('/api/token-metadata', { method: 'POST', body: { ...record, imageBase64, imageType: image?.type || '', bannerBase64, bannerType: banner?.type || '', ...authorization,...(generationMintIntent?{generationMintIntent}: {}) } });
     appState.assertWalletSessionCurrent(session);
-    if (!response.available || (response.data?.uri !== devnetLaunchMetadataUri(mint) && !isPinnedMetadataUri(response.data?.uri))) throw new Error(response.data?.error || 'Solana metadata could not be published. No token transaction was sent.');
+    const expectedUri=appState.feeRouterState?.v3FeeRouter?.standardLaunch===true?devnetLaunchMetadataUri(mint,'https://funded.vip'):devnetLaunchMetadataUri(mint);
+    if (!response.available || (response.data?.uri !== expectedUri && !isPinnedMetadataUri(response.data?.uri))) throw new Error(response.data?.error || 'Solana metadata could not be published. No token transaction was sent.');
     assertMetadataPublication(response.data, response.data.uri,Date.now(),record.cluster);
     if (!Number.isFinite(Date.parse(response.data.symbolReservationExpiresAt))) throw new Error('Ticker reservation could not be verified. No token transaction was sent.');
     if(signMetadata&&!(/^[a-f0-9]{64}$/).test(response.data.metadataStatementHash))throw Error('Metadata authorization commitment is missing. No transaction was sent.');
     if(signMetadata&&await metadataStatementHash(record)!==response.data.metadataStatementHash)throw Error('Published metadata does not match the approved preparation. No transaction was sent.');
-    return { uri:response.data.uri, symbolReservationExpiresAt:response.data.symbolReservationExpiresAt,...(signMetadata?{metadataStatementHash:response.data.metadataStatementHash}:{}) };
+    if(generationDescriptor&&!(typeof response.data.preparationId==='string'&&/^[a-f0-9-]{36}$/i.test(response.data.preparationId)))throw Error('Private metadata preparation is unavailable. No token transaction was sent.');
+    return { uri:response.data.uri, symbolReservationExpiresAt:response.data.symbolReservationExpiresAt,...(generationDescriptor?{preparationId:response.data.preparationId}:{}),...(signMetadata?{metadataStatementHash:response.data.metadataStatementHash}:{}) };
+    }catch(error){if(generationDescriptor)error.generationMetadataRequested=true;throw error;}
   }
   // app-source-end
 

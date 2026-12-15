@@ -1377,6 +1377,9 @@
         "cancellation during provider cooldown cannot schedule a later retry",
         "a late 429 from an aborted fetch cannot release another attempt",
         "expired queued and in-flight RPC deadlines cannot dispatch after a late response",
+        "cancellation keeps the price queue occupied until physical fetch completion",
+        "cancellation keeps the price queue occupied until physical json completion",
+        "cancellation keeps the price queue occupied until physical rate-limit body completion",
         "synchronously late transport and JSON parsing cannot outlive the original RPC deadline",
         "provider failures retain only typed allowlisted diagnostics and never retry JSON-RPC errors"
       ]
@@ -1578,6 +1581,7 @@
     {
       "path": "tests/trade-referrals-client.test.mjs",
       "requiredTests": [
+        "remote trade preparation refuses failed durable storage without leaving a submitted or uncertain original",
         "quote provider freezes exact fee basis and rejects unavailable or altered quotes",
         "SOL fees split into exact treasury and referral transfers with quote memo",
         "paired-token fee transfers retain quote mint and decimals",
@@ -1593,6 +1597,8 @@
       "requiredTests": [
         "the connected funded quote obtains a frozen referral quote through the actual quote owner",
         "funded completion retains the signed quote identity when finalized receipt recording fails",
+        "the funded mobile buyer stops before transport when its recovery record cannot be saved",
+        "the funded buyer retains the returned original receipt when the active wallet changes after send",
         "the funded dialog refuses a fee-only preview after referrals are enabled"
       ]
     },
@@ -1620,6 +1626,9 @@
     {
       "path": "tests/keeper-no-fee-retry.test.mjs",
       "requiredTests": [
+        "ordinary collection preserves the signed journal through pending, success and reconciliation without returning wire bytes",
+        "ordinary collection cannot replace the journal or release another attempt after signing",
+        "an uncertain ordinary collection leaves the original held until reconciliation",
         "a finalized zero-fee attempt does not permanently block the next collection",
         "legacy review-required alerts for terminal zero-fee attempts are retryable to both worker discovery and collection",
         "ambiguous zero-fee rows and unrelated review or executing locks still block collection",
@@ -2787,10 +2796,12 @@
         "history proof rejects unsupported selected actors and unknown original states before a native observation can be treated as clearance",
         "history keeps an empty original set distinct from verified historical financial rows",
         "history proves an exact finalized zero-fee collection with no settlement or allocation",
+        "zero-fee history rejects a canonical message with a changed blockhash under the retained keeper signature",
         "zero-fee history verifies retained message and wire bytes against the finalized receipt",
         "zero-fee history refuses mismatched retained identities, native instructions and debits",
         "zero-fee originals count toward the same history row bound and proof lifetime",
-        "zero-fee history rejects a canonical message with a changed blockhash under the retained keeper signature"
+        "selected history verifies the original protected creator payout with authority fees",
+        "selected history verifies the original protected creator payout with creator fees"
       ]
     },
     {
@@ -2971,8 +2982,15 @@
     {
       "path": "tests/quick-buy-menu.browser.test.mjs",
       "requiredTests": [
+        "Explorer Quick Buy menu prepares one trade and requests one wallet approval for each selected amount",
+        "Quick Buy uses the activated RICH pool route before one wallet approval",
+        "Quick Buy prepares a native trade and requests one remote Phantom approval",
+        "Quick Buy preserves an uncertain signed original and refuses another approval for the same wallet and mint",
+        "remote Quick Buy requires durable recovery before send and allows retry after a storage refusal",
+        "ported Quick Buy keeps Preparing feedback on its originating button and restores it after cancel or preparation failure",
         "Quick Buy button follows preparation wallet approval and confirmation before restoring its label",
-        "Quick Buy directs a remote Phantom wallet to the current app host before trade preparation"
+        "modified and middle preset clicks leave native review-link defaults uncancelled without preparing a trade",
+        "configured RICH Quick Buy preserves interactive wallet authentication and the pool-bound referral quote"
       ]
     },
     {
@@ -3043,10 +3061,17 @@
       "path": "tests/launch-registration-page.browser.test.mjs",
       "requiredTests": [
         "launch registration recovery stays on Launch and survives refresh in Portfolio at 390px",
+        "private Standard prepared journal survives a hard reload with its original recovery control",
+        "private Standard awaiting-approval journal survives a hard reload with its original recovery control",
+        "private Standard broadcasting journal survives a hard reload with its original recovery control",
         "ignoring a launch draft hides its reminder across reload while preserving uncertain original receipts at 1280px",
         "ignoring a launch draft hides its reminder across reload while preserving uncertain original receipts at 390px",
         "an unsaved ignore preference leaves the draft reminder visible with its original receipts",
-        "an unregistered launch cannot open a launch success dialog"
+        "an unregistered launch cannot open a launch success dialog",
+        "private Standard uncertain receipts retain original recovery controls without a registration draft at 1280px",
+        "private Standard uncertain receipts retain original recovery controls without a registration draft at 900px",
+        "private Standard uncertain receipts retain original recovery controls without a registration draft at 390px",
+        "private Standard uncertain receipts retain original recovery controls without a registration draft at 320px"
       ]
     },
     {
@@ -3560,6 +3585,18 @@
       "requiredTests": [
         "referral persisted proof hints survive restart while native recovery rechecks candidates",
         "direct persisted proof hints survive restart while native recovery rechecks candidates",
+        "native creator history preserves eleven-share recipient claims",
+        "native creator batch joins every ledger share to its own finalized settlement before counting one transfer",
+        "native referral history preserves eleven-share recipient claims",
+        "native referral batch joins every ledger share to its own finalized settlement before counting one transfer",
+        "native operations batch joins every ledger share to its own finalized settlement before counting one transfer",
+        "daily history joins a shared native funding withdrawal even when only one share has paid out",
+        "holder history joins a shared native funding withdrawal even when only one share has paid out",
+        "x history joins a shared native funding withdrawal even when only one share has paid out",
+        "a native X-only withdrawal cannot also fund a holder schedule",
+        "holder history excludes a native payout that precedes its funding withdrawal",
+        "x history excludes a native payout that precedes its funding withdrawal",
+        "Daily history requires native community funding and its own allocation even when the payout is genuine",
         "malformed, missing and unsafe full-transfer batch amounts remain unavailable",
         "startup and a stale payment response both join late proof publications",
         "payment rebuild joins a deferred state sibling after a fail-fast ledger refusal",
@@ -3979,6 +4016,7 @@
         "inactive creator journaled transport preserves an already signed original byte for byte",
         "inactive buyback transport preserves its valid existing authority signature",
         "inactive collection preserves durable callback ordering before a single submission",
+        "ordinary collection journals the exact signed wire before a lost acknowledgement and polls only that original",
         "legacy transport rechecks selection after lifetime RPC and retained archive awaits"
       ]
     },
@@ -4170,9 +4208,200 @@
     {
       "path": "tests/security/mainnet-launch-lifecycle.test.mjs",
       "requiredTests": [
+        "Mainnet launch application has a named shutdown owner and no nonprogram HTTP exception",
+        "unadmitted launch application starts no database, RPC or wallet work",
         "direct Mainnet preparation stays owned while RPC is pending and operation drain waits",
-        "sealed Mainnet preparation persistence archive and registration refuse before dependency access",
-        "unadmitted Mainnet preparation persistence archive and registration refuse before request option getters"
+        "unadmitted Mainnet preparation persistence archive and registration refuse before request option getters",
+        "sealed Mainnet preparation persistence archive and registration refuse before dependency access"
+      ]
+    },
+    {
+      "path": "tests/mobile-trade-handoff.test.mjs",
+      "requiredTests": [
+        "Mainnet nonprogram mobile trade status accepts the existing signed-original relay notification",
+        "native mobile trade verifies a refreshed Phantom original and records it before one send",
+        "mobile trade refuses changed transfer instructions before transport",
+        "mobile accepted-send uncertainty retains the exact signature and refreshed expiry"
+      ]
+    },
+    {
+      "path": "tests/custody-launch-wallet.test.mjs",
+      "requiredTests": [
+        "launch archive requires exactly the original creator and mint signatures on the saved unsigned message",
+        "launch capture rejects forged private mutation capabilities and unowned producers"
+      ]
+    },
+    {
+      "path": "tests/launch-reward-vault-handoff.test.mjs",
+      "requiredTests": [
+        "selected launch retains the vault ID before execute and requires a matching finalized receipt before registration",
+        "unknown execution acknowledgement resumes the exact vault ID without preparing or executing again",
+        "recovery durably adopts the exact unsigned preview successor before executing it",
+        "post-commit recovery-only preparation adopts an authorized successor after finalized expiry",
+        "unsigned successor refuses changed binding, changed draft, and non-durable writes",
+        "a terminal receipt for the replaced preview cannot complete the successor",
+        "saved vault resumes an exactly prepared original once and leaves any reserved or uncertain original in recovery",
+        "recovery-only and invalid receipts never authorize registration or request wallet transaction signatures",
+        "malformed preparation, changed creator or unavailable durable storage stops before vault execution",
+        "registration recovery rejects missing originals, changed generations and other clusters before any wallet or custody action",
+        "registration requires the original owner, launch signature, fee-route transaction and unchanged recovery draft",
+        "recovery ignores a matching listing if the wallet or local draft changed while reading it"
+      ]
+    },
+    {
+      "path": "tests/mobile-jupiter-handoff.test.mjs",
+      "requiredTests": [
+        "Jupiter mobile buy reviews exact SOL terms and sends the refreshed original once",
+        "Jupiter mobile sell reviews exact SOL terms and sends the refreshed original once",
+        "Jupiter mobile relay rejects a changed program",
+        "Jupiter mobile relay rejects a changed instruction",
+        "Jupiter mobile relay rejects a changed fee",
+        "Jupiter mobile relay rejects a changed lookup",
+        "Jupiter mobile refuses stale or changed review terms before opening the phone",
+        "Jupiter mobile rechecks expiry, blockhash, signature and exact message after approval",
+        "Jupiter mobile requires recovery storage and the same wallet before sending",
+        "Jupiter mobile retains the exact refreshed original if the send acknowledgement is lost",
+        "Jupiter refresh refuses a payer-signed request, unreviewed v0, wrong payer or other program",
+        "Jupiter refresh excludes a missing second signer, non-SOL review and unrelated or unresolved program alongside Jupiter",
+        "a late Jupiter refresh cannot replace a newer phone review"
+      ]
+    },
+    {
+      "path": "tests/wallet-submitted-trade-recovery.test.mjs",
+      "requiredTests": [
+        "pump records a returned wallet-send signature under the original owner before rejecting a session switch",
+        "pump preserves a known provider receipt on journal failure and refuses a stale wallet before submission",
+        "jupiter records a returned wallet-send signature under the original owner before rejecting a session switch",
+        "jupiter preserves a known provider receipt on journal failure and refuses a stale wallet before submission"
+      ]
+    },
+    {
+      "path": "tests/custody-standard-estimate.test.mjs",
+      "requiredTests": [
+        "private Standard estimation reads fixed fee facts without issuing an executable launch quote",
+        "private Standard estimate refuses a changed generation fee policy reserve or wallet before simulated spending",
+        "private Standard estimate cannot become a payment through an ID malformed expiry or another payer"
+      ]
+    },
+    {
+      "path": "tests/custody-standard-launch-client.test.mjs",
+      "requiredTests": [
+        "private Standard browser launch archives both exact wallet signatures before one private send and setup",
+        "private Standard browser archives a valid late wallet reply before refusing a changed session",
+        "private Standard browser resumes an uncertain original without preparing signing or submitting it again",
+        "private Standard browser refuses excess native debit and unavailable durable storage before approval or transport",
+        "private Standard browser archives after late local write failure and learns the exact authenticated receipt on reload",
+        "private Standard browser replays only its verified signed outbox after an archive failed before commit",
+        "private Standard browser retains a recovery-only archive without initiating transport",
+        "private Standard browser checks review estimate and quote expiry after delayed preparation before prompting",
+        "private Standard browser retries a rejected unsigned original only with its live in-memory mint and reviewed mobile summary",
+        "private Standard browser clears an unsigned attempt only on exact authenticated expiry and never auto-creates a mint",
+        "private Standard finalized receipt clears its exact broadcasting journal receipt before registration",
+        "private Standard storage read failure releases its in-memory attempt for the same wallet and ticker",
+        "private Standard lost preparation acknowledgement inspects and approves only the exact existing mint and review",
+        "private Standard absent preparation cancels explicitly while unavailable metadata preserves the original draft",
+        "private Standard reload before metadata dispatch cancels only its definitely local draft without signing in"
+      ]
+    },
+    {
+      "path": "tests/wallet-referral-upline.test.mjs",
+      "requiredTests": [
+        "private referral snapshot reproves three first-touch parents and the original signed redemption",
+        "referral cutoff distinguishes an unregistered wallet from a proven no-referral identity",
+        "referral snapshots refuse forged proof generation directory and first-touch facts",
+        "upline traversal rejects malformed timestamps and impossible parent ordering"
+      ]
+    },
+    {
+      "path": "tests/devnet-local-qualification.test.mjs",
+      "requiredTests": [
+        "Devnet host render rejects relabeled stale code, missing and extra runtime files and mismatched browser provenance",
+        "Devnet host candidate isolates SQL roles, pins private service identity and refuses an unreviewed image or omitted quarantine",
+        "local Devnet qualification separates four component pins and restricts credentials to their owners",
+        "local Devnet qualification refuses ambiguous chain roles and produces independent disposable namespaces",
+        "local Devnet replay refuses sends, stale contexts, unfinalized reads and uncaptured accounts",
+        "selected Devnet admin startup retains public balances without constructing legacy signers or reading role files"
+      ]
+    },
+    {
+      "path": "tests/custody-native-pump-collection-adapter.test.mjs",
+      "requiredTests": [
+        "keeper collection pins one dedicated payer and rejects role aliases and a fee one lamport over budget",
+        "keeper floor covers every unresolved original, including unknown holds, independently of authority",
+        "public keeper review pins the protected position and rejects even rehashed extra transfers, priority, payer and account changes"
+      ]
+    },
+    {
+      "path": "tests/custody-native-v3-settlement-adapter.test.mjs",
+      "requiredTests": [
+        "SOL settlement public review derives the exact fixed authority message and collection claim",
+        "SOL settlement reserves claim rent and each nonzero category system rent deficit without charging principal",
+        "Standard agency SOL claim binds eight fixed vaults, the revision and its larger receipt rent",
+        "SOL settlement refuses copied owners and supplied allocation or signer data without reading caller state"
+      ]
+    },
+    {
+      "path": "tests/custody-standard-funding.test.mjs",
+      "requiredTests": [
+        "automatic reward funding requires both activation flags and keeps missing referral levels unassigned",
+        "mint automation review rejects substituted recipients and a second instruction even with a matching message hash",
+        "a funding label or copied event cannot publish a receipt or holder pool",
+        "holder recovery compares every funding identity field and leaves assigned pools assigned"
+      ]
+    },
+    {
+      "path": "tests/custody-standard-disbursement.test.mjs",
+      "requiredTests": [
+        "fixed direct SOL allocations cannot substitute a beneficiary or convert missing referral levels",
+        "direct operations and owner claims keep separate activation gates and payer signatures",
+        "the browser keeps the exact custody claim and refuses changed, expired or late mutated wallet messages",
+        "a delayed Standard owner signature survives a wallet switch and is never prompted twice",
+        "app review rejects substituted direct terms, hidden instructions and missing owner signer"
+      ]
+    },
+    {
+      "path": "tests/standard-rewards-claim-all.test.mjs",
+      "requiredTests": [
+        "creator Claim All claims distinct Standard sources when the second is rejected",
+        "creator Claim All claims distinct Standard sources when the second is owner changed",
+        "creator Claim All claims distinct Standard sources when the second is paid",
+        "creator Claim All keeps the batch route for an unmarked mint",
+        "creator Claim All keeps a scoped durable Standard original pending before its signature is known",
+        "referral Claim All claims distinct Standard sources when the second is rejected",
+        "referral Claim All claims distinct Standard sources when the second is owner changed",
+        "referral Claim All claims distinct Standard sources when the second is paid",
+        "referral Claim All keeps the batch route for an unmarked mint",
+        "referral Claim All keeps a scoped durable Standard original pending before its signature is known",
+        "the grouped paired wallet relay finishes before the first individual Standard approval",
+        "referral Claim All checks pending SOL and SPL originals through a bounded GET refresh"
+      ]
+    },
+    {
+      "path": "tests/trade-claim-approval.test.mjs",
+      "requiredTests": [
+        "Expired trade wallet partial retires after finalized invalidity when the recipient ATA appears or disappears",
+        "Trade approval reuse requires an unchanged live message and uncertain expiry never prompts again",
+        "A changed claim scope, invalid signature, sent original or concurrent outbox replacement cannot be retired"
+      ]
+    },
+    {
+      "path": "tests/trade-claim-resume.test.mjs",
+      "requiredTests": [
+        "explicit trade claim resume relays only the saved signature and verifies the same original",
+        "resuming a saved claim rejects wrong owners, malformed signatures and unrequested resume before relay",
+        "resumable SOL and token reservations remain owed and are excluded from Claim All"
+      ]
+    },
+    {
+      "path": "tests/trade-claim-resume.browser.test.mjs",
+      "requiredTests": [
+        "Rewards resumes the retained trade claim only on explicit action without a wallet transaction prompt"
+      ]
+    },
+    {
+      "path": "tests/custody-trade-resume-input.test.mjs",
+      "requiredTests": [
+        "Trade claim resume accepts only a saved signature and the existing quote and level"
       ]
     }
   ]

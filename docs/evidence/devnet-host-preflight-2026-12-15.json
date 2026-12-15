@@ -1,0 +1,29 @@
+{
+  "kind": "offline-devnet-host-candidate",
+  "rendered": null,
+  "baselineSlot": 533279284,
+  "generationId": "fd-devnet-candidate-20261215",
+  "proposedGenerationIdentityDigest": "a3f1abe6271582241696f1f6777d97d66caad18d295e951d8e90da874059a4bc",
+  "database": "funded_devnet_candidate_20261215",
+  "roles": {
+    "ownerRole": "fd_20261215_owner",
+    "appRole": "fd_20261215_app",
+    "custodyWriterRole": "fd_20261215_writer",
+    "provisionerRole": "fd_20261215_provisioner"
+  },
+  "databaseServerIdentitySha256": "69e6f1a47ce3713bb894daf5fdd410ea89be3025ff361a9b689f73f7ebbf49da",
+  "retainedLaunchMints": 62,
+  "quarantinedQaMints": 4,
+  "distinctBlockedMints": 63,
+  "pendingArchiveBarriers": 1,
+  "closedCaseInventorySha256": "6fcd263a3d2e7570b55e6fb4b9f564011b8979117b8eeab751ce1f3ada82b9a7",
+  "quarantineManifestSha256": "1e15850fabfe5e00aada690ff33d1516aef61751be1760075054a9e1b76c5b4b",
+  "missing": [
+    "reviewed source revision, manifest SHA-256 and full local image identity",
+    "root-owned isolated signer mounts"
+  ],
+  "remoteChanges": false,
+  "financialAdmission": false,
+  "activationAuthorized": false,
+  "keysCopied": false
+}

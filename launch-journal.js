@@ -3,6 +3,10 @@ export const JOURNAL_KEY = 'funded.launch.journal.v1';
 const states = new Set(['prepared','awaiting-approval','broadcasting','submitted','confirmed','verification-pending','registration-pending','completed','failed','cancelled','unknown']);
 const fields = ['state','step','mint','signature','payer','cluster','name','symbol','message','lastValidBlockHeight'];
 const uncertain=new Set(['prepared','awaiting-approval','broadcasting','submitted','unknown','confirmed','verification-pending','registration-pending']);
+export function custodyLaunchNeedsRecovery(row){
+  return row?.cluster==='devnet'&&uncertain.has(row.state)
+    &&(row.step==='custody-standard'||row.events?.some(event=>event.step==='custody-standard'));
+}
 export function pendingLaunchReceipts(row){
   const receipts=new Map();
   for(const event of Array.isArray(row.events)?row.events:[])
@@ -81,7 +85,7 @@ export function recordLaunchEvent(id, event, storage = globalThis.localStorage) 
 }
 export function journalRecovery(row) {
   const pending=pendingLaunchReceipts(row);
-  if(pending.length)return `A transaction outcome is still uncertain. Check ${pending.map(event=>event.signature).join(', ')} before retrying; registration does not settle a pending developer buy.`;
+  if(pending.length)return `A transaction outcome is still uncertain. Check ${pending.map(event=>event.signature).join(', ')} before retrying.${pending.some(event=>event.step==='developer-buy')?' Registration does not settle a pending developer buy.':''}`;
   if(row.state==='completed')return 'Registered. Inspect the on-chain receipt.';
   if(row.events?.some(e=>e.step==='promotion-burn'&&e.state==='confirmed')&&!row.events?.some(e=>e.step==='launch'&&e.state==='confirmed'))return 'Promotion burn confirmed; coin creation is not confirmed. The burn cannot be reversed. Check all receipts before any retry; do not burn again.';
   if(['broadcasting','submitted','unknown'].includes(row.state))return 'Outcome uncertain. Check the recorded signature before starting another launch. Never assume a timeout means failure.';

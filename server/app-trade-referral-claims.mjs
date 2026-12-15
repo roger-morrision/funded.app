@@ -32,7 +32,7 @@ function entitlement(state,quoteId,level,wallet){
  return {quote,item};
 }
 
-async function instructionsFor(connection,quote,item,signer,wallet){
+export async function tradeReferralClaimInstructions(connection,quote,item,signer,wallet,{selected=false,createDestination}={}){
  const amount=BigInt(item.amountRaw),from=new PublicKey(quote.referralVault),to=new PublicKey(wallet);
  if(!signer?.publicKey?.equals(from)||signer.remoteRole&&signer.remoteRole!=='referral')
   throw fail(503,'The dedicated referral payout signer is unavailable.');
@@ -45,9 +45,12 @@ async function instructionsFor(connection,quote,item,signer,wallet){
  const tokenProgram=account.owner,token=await getMint(connection,mint,'finalized',tokenProgram);
  if(token.decimals!==quote.quoteDecimals||token.tlvData.length)throw fail(409,'Quote mint changed or has unsupported transfer extensions.');
  const source=getAssociatedTokenAddressSync(mint,from,true,tokenProgram),destination=getAssociatedTokenAddressSync(mint,to,true,tokenProgram);
- const destinationInfo=await connection.getAccountInfo(destination,'confirmed');
+ const destinationInfo=await connection.getAccountInfo(destination,selected?'finalized':'confirmed');
+ // Selected wallet approvals with an existing ATA must never carry an
+ // instruction capable of debiting rent if that account is closed later.
+ const create=!selected||(createDestination??!destinationInfo);
  const extraLamports=destinationInfo?0n:BigInt(await connection.getMinimumBalanceForRentExemption(165,'confirmed'));
- return {instructions:[createAssociatedTokenAccountIdempotentInstruction(to,destination,to,mint,tokenProgram),
+ return {instructions:[...(create?[createAssociatedTokenAccountIdempotentInstruction(to,destination,to,mint,tokenProgram)]:[]),
   createTransferCheckedInstruction(source,mint,destination,from,amount,quote.quoteDecimals,[],tokenProgram),memo],extraLamports,
   extraRent:async()=>{const actual=BigInt(await walletClaimAtaRent({connection,mint,owner:to,destination,tokenProgram}));
    return Number(actual>extraLamports?actual-extraLamports:0n);}};
@@ -124,7 +127,7 @@ export function createAppTradeReferralClaims({store,connection,cluster,referralS
    }
   }
   await requireGenerationTradeBoundary({generation,store,quote,signature:state.appTradeReferralReceipts[quoteId].signature,level,wallet,phase:'acquire'});
-  const signer=await referralSigner(),built=await instructionsFor(client,quote,item,signer,wallet);
+  const signer=await referralSigner(),built=await tradeReferralClaimInstructions(client,quote,item,signer,wallet);
   const shortfall=await walletFeeShortfall({connection:client,wallet,extraLamports:built.extraLamports});
   if(shortfall>0n){const info=walletFeeShortfallError(shortfall);throw Object.assign(Error(info.error),info);}
   if(!walletSignedTransaction){

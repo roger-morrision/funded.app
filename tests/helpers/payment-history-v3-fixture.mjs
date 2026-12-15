@@ -18,13 +18,13 @@ import {buildDailyBonusSnapshot,dailyBonusManifest} from '../../server/daily-bon
 
 const key=n=>new PublicKey(new Uint8Array(32).fill(n)).toBase58();
 const disc=name=>createHash('sha256').update(`account:${name}`).digest().subarray(0,8);
-export function paymentHistoryV3Fixture(kind='creator',{agency=false,keyFor=key,sourceSignature='s'.repeat(64),settlementSignature='u'.repeat(64),fundingSignature=null}={}) {
+export function paymentHistoryV3Fixture(kind='creator',{agency=false,keyFor=key,sourceSignature='s'.repeat(64),settlementSignature='u'.repeat(64),fundingSignature=null,batchId}={}) {
  const cluster='devnet',mint=keyFor(1),creator=keyFor(3),authority=keyFor(4),programId=keyFor(5);
  const automatic=['holder','x','community'].includes(kind);
  const source=sourceSignature,signature=fundingSignature||(automatic?'v':'t').repeat(64),settled=settlementSignature,amount='12';
  const category={creator:0,operations:1,referral:2,holder:0,x:0,community:5}[kind],beneficiary=category?category+2:automatic?1:0;
  const split=agency?agencyProtocolSplit():{operationsPercent:40,referralLevelPercents:[10,3,2],communityPercent:20,buybackPercent:25};
- const withdrawalId=v3DisbursementId({creator:'creator-wallet',operations:'operations',referral:'referral-1',holder:'holder-reward',x:'creator-reward',community:'community'}[kind],settled);
+ const withdrawalId=batchId??v3DisbursementId({creator:'creator-wallet',operations:'operations',referral:'referral-1',holder:'holder-reward',x:'creator-reward',community:'community'}[kind],settled);
  const recipient=automatic?String(rewardAddresses({programId,mint,authority}).vault):creator;
  const input={programId,mint,creator,authority,withdrawalId,category,beneficiary,amount,recipient,split,auto:true,holderAmount:kind==='holder'?12n:0n};
  const built=buildV3PolicyDisbursement(input),approval=category>=1&&category<=4?buildV3PolicyApproval(input):null;
@@ -72,9 +72,9 @@ export function paymentHistoryV3Fixture(kind='creator',{agency=false,keyFor=key,
   options:{cluster,connectionFactory:()=>connection,officialGenesis:async()=>SOLANA_GENESIS.devnet,rewardsStore:{read:async()=>({})}}};
 }
 
-export function automaticPaymentHistoryV3Fixture(kind,{bitmap=false,reclaimed=false,walletPaid=false,payoutAmount='12',recipientOverride,manifestOverride,payoutAt=1000}={}){
+export function automaticPaymentHistoryV3Fixture(kind,{bitmap=false,reclaimed=false,walletPaid=false,payoutAmount='12',recipientOverride,manifestOverride,payoutAt=1000,batchId}={}){
  const pair=n=>Keypair.fromSeed(new Uint8Array(32).fill(n)),keyFor=walletPaid?n=>String(pair(n).publicKey):key;
- const f=paymentHistoryV3Fixture(kind,{keyFor}),cluster='devnet',mint=keyFor(1),recipient=recipientOverride||keyFor(2),authority=keyFor(4),programId=keyFor(5);
+ const f=paymentHistoryV3Fixture(kind,{keyFor,batchId}),cluster='devnet',mint=keyFor(1),recipient=recipientOverride||keyFor(2),authority=keyFor(4),programId=keyFor(5);
  let signature='t'.repeat(64);
  const manifest=manifestOverride||buildRewardManifest({cycleId:'ab'.repeat(32),asset:'SOL',allocations:[{recipient,amount:payoutAmount}]}),leaf=manifest.leaves[0];
  const a=rewardAddresses({programId,authority,mint,cycleId:manifest.cycleId,recipient}),reserve=rewardReserveAddress({programId,vault:a.vault,asset:'SOL'});
@@ -128,13 +128,13 @@ export function automaticPaymentHistoryV3Fixture(kind,{bitmap=false,reclaimed=fa
  return {...f,tx,payment,schedule,ledger,addresses:a,recipient,options:{...f.options,rewardsStore:{read:async()=>structuredClone(ledger)}}};
 }
 
-export function dailyPaymentHistoryV3Fixture(){
+export function dailyPaymentHistoryV3Fixture({batchId,communityLamports='12'}={}){
  const day='2026-12-01',start=Date.parse(day+'T00:00:00Z')/1000,mint=key(1),creator=key(3);
  const snapshot=buildDailyBonusSnapshot({day,programId:key(5),now:start+86400,collections:[{
-  signature:'s'.repeat(64),settlementSignature:'u'.repeat(64),mint,creator,blockTime:start+1,amountLamports:'120',communityLamports:'12',dailyBonusVersion:1,finalized:true}],
+  signature:'s'.repeat(64),settlementSignature:'u'.repeat(64),mint,creator,blockTime:start+1,amountLamports:'120',communityLamports,dailyBonusVersion:1,finalized:true}],
   trades:[],coverage:[{mint,complete:true}]});
  const source=snapshot.sources[0],manifest=dailyBonusManifest(snapshot,source);
- const f=automaticPaymentHistoryV3Fixture('community',{recipientOverride:creator,payoutAmount:manifest.totalAmount,manifestOverride:manifest,payoutAt:snapshot.end});
+ const f=automaticPaymentHistoryV3Fixture('community',{recipientOverride:creator,payoutAmount:manifest.totalAmount,manifestOverride:manifest,payoutAt:snapshot.end,batchId});
  f.state.launches[mint].feeDistribution.fixedFunded={communityRewards:{dailyBonus:{version:1}}};
  f.transaction.blockTime=snapshot.end-1;
  f.ledger.schedules={};f.ledger.rewardPools={};

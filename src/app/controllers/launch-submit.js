@@ -5,7 +5,7 @@ import { refreshServiceFees } from '../../features/fees/service-fees-client.js';
 import { readLaunchAgencySelection } from '../../features/marketing/agency-selection.js';
 import { showLaunchSuccess } from '../../features/launch/success-dialog.js';
 import {createLaunchRecoveryRecorder} from '../../../launch-recovery-outcome.js';
-import {pendingLaunchReceipts} from '../../../launch-journal.js';
+import {pendingLaunchReceipts,custodyLaunchNeedsRecovery} from '../../../launch-journal.js';
 import {finishLaunchRegistration} from '../../features/launch/registration.js';
 
 // Dependencies and mutable application state are read live through appState.
@@ -89,7 +89,7 @@ export function createLaunchSubmitController(appState) {
         if (!resolved.available || !/^\d{1,24}$/.test(String(resolved.data?.id || '')) || String(resolved.data?.handle || '').toLowerCase() !== xRecipient.toLowerCase()) throw new Error('X account could not be checked. Retry before launching.');
         xUserId = resolved.data.id;
       }
-      const unresolved=appState.readLaunchJournal().find(row=>row.payer===session.address&&row.name===name&&row.symbol===symbol&&(pendingLaunchReceipts(row).length>0||row.state!=='completed'&&(['broadcasting','submitted','unknown','confirmed','verification-pending','registration-pending'].includes(row.state)||row.events?.some(event=>event.step==='promotion-burn'&&['broadcasting','submitted','unknown','confirmed'].includes(event.state)))));
+      const unresolved=appState.readLaunchJournal().find(row=>row.payer===session.address&&row.name===name&&row.symbol===symbol&&(custodyLaunchNeedsRecovery(row)||pendingLaunchReceipts(row).length>0||row.state!=='completed'&&(['broadcasting','submitted','unknown','confirmed','verification-pending','registration-pending'].includes(row.state)||row.events?.some(event=>event.step==='promotion-burn'&&['broadcasting','submitted','unknown','confirmed'].includes(event.state)))));
       if(unresolved)throw new Error('An earlier launch with this name and ticker is unfinished. Use its recovery controls on this launch page or in Portfolio; do not create the coin again.');
       if(!appState.freshLaunchReview(reviewedCost))throw new Error('Estimate expired during identity lookup. Refresh and review again before signing.');
       if (launchBurn.requiresBurn && (!appState.currentLaunchTierQuote() || launchBurn.quoteId !== appState.currentLaunchTierQuote().id || launchBurn.amountTokens !== appState.currentLaunchTierQuote().amountTokens))
@@ -107,6 +107,25 @@ export function createLaunchSubmitController(appState) {
         ||JSON.stringify(liveV3.data.agency)!==JSON.stringify(configuredV3.agency)) {
         throw new Error('V3 launch readiness changed. Refresh the router check and estimate; no transaction was sent.');
       }
+      if(configuredV3.standardLaunch===true){
+        if(liveV3.data.standardLaunch!==true||quoteMint||creatorBuySol>0||launchBurn.requiresBurn||xLinked)
+          throw Error('Private Standard launch supports SOL without a developer buy, promotion or X allocation.');
+        const {submitCustodyStandardLaunch}=await import('../../features/launch/custody-standard.js');
+        journalId=crypto.randomUUID();
+        const completed=await submitCustodyStandardLaunch(appState,{session,config:liveV3.data,journalId,reviewedCost,estimate:appState.launchServiceQuote,
+          input:{name,symbol,supply,decimals,communityAllocation,feeShares:feeDistributionInput,quoteMint:quoteMint||null,initialBuySol:creatorBuySol,requiresBurn:launchBurn.requiresBurn},
+          onStatus:message=>{if(appState.isWalletSessionCurrent(session))appState.setLaunchStatus(message);}});
+        pilotLaunchVerified=true;appState.emitPilotSignal('launch-confirmed');
+        const {mint,signature}=completed.policy;
+        appState.setLaunchLinks(`Launch verified ✓\n${name} (${symbol}) is confirmed and registered.`,[
+          {label:'Open token page →',href:`/token/${encodeURIComponent(mint)}`},
+          {label:'View Solana receipt ↗',href:devnetExplorer(`tx/${signature}`)},
+        ]);
+        appState.showToast(`${symbol} launched and listed in Explore`);
+        appState.refreshWalletBalance();
+        void Promise.allSettled([appState.loadOnchainExploreData(),appState.loadVerifiedLaunchPolicies()]);
+        showLaunchSuccess({mint,name,symbol,signature,registered:true});return;
+      }
       const fees = await refreshServiceFees(appState);
       if(!appState.launchServiceQuote || appState.launchServiceQuote.policyHash!==fees.hash || Date.parse(appState.launchServiceQuote.expiresAt)<=Date.now()+30000)throw new Error('Launch service fees changed or quote expired. Refresh the estimate before signing.');
       const reserveConfig = await appState.getLaunchReserveConfig();
@@ -115,6 +134,10 @@ export function createLaunchSubmitController(appState) {
         throw new Error('The $RICH tier quote expired before signing. Review the launch again.');
       journalId=crypto.randomUUID();appState.recordLaunchEvent(journalId,{state:'prepared',name,symbol,payer:session.address,cluster:'devnet'});
       appState.emitPilotSignal('launch-submission-started');
+      // Retain the same generation on the recovery draft and the confirmed coin.
+      // Paired launches have their own setup and must not enter this handoff.
+      const vaultSetup=liveV3.data.generationAdmission&&!quoteMint
+        ? {rewardVaultSetup:{...liveV3.data.generationAdmission}} : {};
       let recoveryMint = null;
       const recordAndSaveRecovery = async event => {
         await recovery.record(event);
@@ -123,7 +146,7 @@ export function createLaunchSubmitController(appState) {
           recoveryMint = event.mint;
           const routeAddress = deriveMintRouterV3(v3FeeRouter.programId, recoveryMint).address.toBase58();
           const draft = {
-            chain:'solana', cluster:'devnet', mint:recoveryMint,
+            chain:'solana', cluster:'devnet', mint:recoveryMint,...vaultSetup,
             creatorWallet:session.address, name, symbol, communityAllocation,
             ...(xLinked?{xUserId}:{}),
             ...(creatorBuySol>0?{developerLockSeconds}:{}),
@@ -244,6 +267,7 @@ export function createLaunchSubmitController(appState) {
         },
         createdAt: new Date().toISOString(),
       };
+      Object.assign(launchPolicy,vaultSetup);
       localStorage.setItem(`funded.launch.${launchPolicy.mint}`, JSON.stringify(launchPolicy));
       if (appState.isWalletSessionCurrent(session)) appState.renderCreatorLaunches();
       let persistedLaunch = { available: false };

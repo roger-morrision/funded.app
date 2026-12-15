@@ -1,0 +1,265 @@
+{
+  "schemaVersion": 1,
+  "verifiedAt": "2026-12-15T06:52:22.110Z",
+  "baseRevision": "36eecb2d0e5ee009d41b1ace2769325591f0f95d",
+  "workspace": "Uncommitted remediation candidate; source pins use CRLF-to-LF normalization",
+  "scope": "Software verification with synthetic chain inputs and isolated PostgreSQL. No live financial acceptance, deployment, approval issuance or payments.",
+  "security": {
+    "success": true,
+    "total": {
+      "files": 377,
+      "required": 2377,
+      "passed": 2455
+    },
+    "layers": {
+      "unit": {
+        "success": true,
+        "errors": [],
+        "files": 99,
+        "required": 391,
+        "requiredPassed": 391,
+        "counts": {
+          "tests": 396,
+          "passed": 396,
+          "failed": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "report": "tmp/remaining-flow-security-final-unit-20261215.json",
+        "reportSha256": "d00b0a698db13bd3dcc75a9d594d9b4eae501b66d8abd95084c4f63589b9b445"
+      },
+      "integration": {
+        "success": false,
+        "errors": [
+          "Failed test: expired queued and in-flight RPC deadlines cannot dispatch after a late response",
+          "Node security test execution did not complete successfully.",
+          "Required security case did not pass: tests\\security\\daily-bonus-helius-price.test.mjs :: expired queued and in-flight RPC deadlines cannot dispatch after a late response"
+        ],
+        "files": 269,
+        "required": 1951,
+        "requiredPassed": 1950,
+        "counts": {
+          "tests": 2024,
+          "passed": 2023,
+          "failed": 1,
+          "skipped": 0,
+          "todo": 0
+        },
+        "report": "tmp/remaining-flow-security-final-integration-20261215.json",
+        "reportSha256": "7f51b5cd34efe26170b4cff2ad6b27dd922058ab3ad4d7358dcc1d364472ee40"
+      },
+      "browser": {
+        "success": true,
+        "errors": [],
+        "files": 6,
+        "required": 23,
+        "requiredPassed": 23,
+        "counts": {
+          "tests": 23,
+          "passed": 23,
+          "failed": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "report": "tmp/remaining-flow-security-final-browser-20261215.json",
+        "reportSha256": "57b0c0c79116df51e4f6d6443603180a2e73e9a88b8b578965a27a51584f7f75"
+      },
+      "source": {
+        "success": true,
+        "errors": [],
+        "files": 2,
+        "required": 4,
+        "requiredPassed": 4,
+        "counts": {
+          "tests": 4,
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "report": "tmp/remaining-flow-security-final-source-20261215.json",
+        "reportSha256": "31a6e5ac709ac01c8f8409511ad8e381e04f4b79ac64c970798fc826aa3f32b3"
+      }
+    },
+    "method": "Complete per-layer run plus final affected-file rerun; overlapping cases replaced rather than added",
+    "finalIncremental": {
+      "report": "tmp/remaining-flow-final-incremental-20261215.json",
+      "reportSha256": "e9b51cbdff5f21945056a0a03252fa3afff857f206057db473ed898a17691658",
+      "files": 14,
+      "required": 144,
+      "requiredPassed": 144,
+      "counts": {
+        "tests": 148,
+        "passed": 148,
+        "failed": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    }
+  },
+  "productionIntegration": {
+    "success": true,
+    "required": 177,
+    "requiredPassed": 177,
+    "counts": {
+      "tests": 182,
+      "passed": 181,
+      "failed": 0,
+      "skipped": 1,
+      "todo": 0
+    },
+    "report": "tmp/remaining-flow-production-integration-20261215.json",
+    "reportSha256": "febf7c426a45980c7fb6993c8922933ccbc272abf1f59ee08913664f06fa5737",
+    "skip": "Existing nonrequired Linux platform case skipped on Windows"
+  },
+  "devnetNative": {
+    "success": true,
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "network": "none",
+    "syntheticNative": true,
+    "liveAcceptance": false,
+    "sourceSha256": "0adbc0814f97dcdee80caa96e8da4f67c8937451c2d0da91da8be73170766912",
+    "report": "tmp/funded-devnet-custody-8ad94399-623c-4c20-b4d8-e11f3f96cd78.json",
+    "reportSha256": "443cd7a19dfd5993f7daf4b4039c66f16cbe6791754a618368ff5553dd089c1c"
+  },
+  "mainnet": {
+    "portable": {
+      "passed": 56,
+      "failed": 0,
+      "skipped": 0,
+      "log": "tmp/remaining-flow-mainnet-portable-20261215.log",
+      "logSha256": "02ecaa333d230b23a0794bcc78a8eaeab4f9458a3f4ccbd751a2c24b1e08e404"
+    },
+    "native": {
+      "passed": 55,
+      "failed": 0,
+      "skipped": 0,
+      "log": "tmp/remaining-flow-mainnet-native-20261215.log",
+      "logSha256": "9f2abe29dea30c0f6474b39a04d40866834fc294355d0003fbda2b26be7ad8ab"
+    }
+  },
+  "builds": {
+    "devnet": {
+      "cluster": "devnet",
+      "sourceDigest": "c41be43a7a7d168bfa8e20597c1f326555a816894c2babab0d469fff7f2839d8",
+      "settings": "tmp/remaining-flow-devnet-build-20261215/build-settings.json",
+      "settingsSha256": "6a6697956be6129d7c6e985bedc7e9661ddc7426e6b4089a69de3375859cec7f",
+      "scope": "Local browser build; not deployment or release admission"
+    },
+    "mainnet": {
+      "cluster": "mainnet-beta",
+      "sourceDigest": "c41be43a7a7d168bfa8e20597c1f326555a816894c2babab0d469fff7f2839d8",
+      "settings": "tmp/remaining-flow-mainnet-build-20261215/build-settings.json",
+      "settingsSha256": "1d215dc510408f8248df7374af71b53825dcb1601f18af10953eec01789c1b7d",
+      "scope": "Local browser build; not deployment or release admission"
+    }
+  },
+  "sourceChecks": {
+    "initialWholeTreeSyntaxFiles": 2114,
+    "finalChangedJavaScriptFiles": 62,
+    "syntaxPassed": true,
+    "sourceSizePassed": true,
+    "maintainedCodeFiles": 2415,
+    "cssBudgetPassed": true,
+    "v3ProductSourcePassed": true,
+    "diffWhitespacePassed": true,
+    "writerCensus": {
+      "sites": 373,
+      "coverage": "lexical-complete-semantic-partial",
+      "classificationsUnchanged": true,
+      "unsupportedUnverified": 142
+    }
+  },
+  "profile": {
+    "path": "config/devnet-live-acceptance-2026-12-15.json",
+    "status": "inactive-awaiting-reviewed-generation-and-owner-evidence",
+    "ready": false,
+    "financialAdmission": false,
+    "signingEnabled": false,
+    "transportAllowed": false
+  },
+  "tooling": {
+    "codegraph": "Directory exists; CLI/tool unavailable; targeted repository search used",
+    "cce": "CLI/tool unavailable; index and savings attempted but could not run"
+  },
+  "live": {
+    "deploymentsChanged": false,
+    "fundsMoved": false,
+    "mainnetSelectedCasesAccepted": 0,
+    "mainnetSelectedCasesRequired": 14,
+    "budgetCeilingSol": 15,
+    "protectedReserveSol": 3,
+    "observation": "docs/evidence/remaining-flow-live-observation-2026-12-15.json"
+  },
+  "sourcePins": {
+    "config/devnet-custody-native-tests.json": "3fb90c02ab487d78865a18d8551d91bcfefdc3a9803f04742f14336d275877f4",
+    "config/devnet-physical-writers.json": "386d3a3e33c9e3b2914f1fb9eb17c2143e48c3d1d47004da7023965e426dca3e",
+    "config/security-test-layers.json": "d2beddd39968640d0e4a409648d67024290c108353df33364ba2670519781d09",
+    "config/security-tests.json": "3f504878e66a7cf115ec6943b2bcbafc96ff30d1a20ac4e18e02349886d0cd91",
+    "jupiter-trading.js": "5bb68807dd8437322505c709534cff8df0609a036940181f96dfdc9bfa0684cb",
+    "server/application-services.mjs": "f36a22ea720a164b629ec6ab6c7bc165f6800c99d0b289a22b6046b8357fd61f",
+    "server/application-shutdown.mjs": "646c21a2f8be56aedde672632fec23cfd3e44217d0d01f4b70c31acc4a0676a5",
+    "server/collection-transaction.mjs": "c855b73a8d720554844a2c06d2c6243b90919766f9e491f9b3c52cd80348d4c7",
+    "server/custody-launch-creator-policy.mjs": "e74c751c5a03976fff5b4a18cede4f41d17678217ee9bad0b96eed1482de6b6f",
+    "server/daily-bonus-helius-price.mjs": "82e08d9426e5bc994dcb02275c1b44d23b818766e21ce017ba7bacbcc06b902f",
+    "server/daily-bonus-payment-history.mjs": "2539d8a1cd1d912ffd87c9d7f20a9c5395981e8256c98db1d716f3283fff351a",
+    "server/devnet-qa-source-history-v4.mjs": "b80309ea8cd50c17dc4f2cf8257ad6c15587d019354c429a22af00853eca54e1",
+    "server/index.mjs": "79212e9c570aa3b47a4617cdac45218335bc599d4cd3cd1c08ac2b55cbab5805",
+    "server/mainnet-launch-handoff.mjs": "8158b0408c2652389acc092c023a95243c0b81e760138a6bb11ae9492edba870",
+    "server/mainnet-launch-postgres.mjs": "bae607bf657dfa6b19a20f2e3c0f95c7221e1a6f70210c2fc16fb9c19dccbef0",
+    "server/mainnet-launch-preparation.mjs": "11e36b70f2fb163a7b4d5cff762f2239923cb5dc4332cb7da5874b82aeb99010",
+    "server/mainnet-launch-registration.mjs": "ec5bac6440b353de286760fb85f5d1877d9d6a064d958e8135fa07097adedb0e",
+    "server/mainnet-signing-readiness.mjs": "2b72bb9a4e3c95d98a20dadf5b8d478b5e4f69e69eb41da5e19cb15b8de98fbe",
+    "server/mobile-wallet-relay.mjs": "b5c36d350eef7e4b77b6fd0b34a081db9ccc53b8e5ba3028aa78d1f651b97a21",
+    "server/network-write-policy.mjs": "f85af768799481d1b41846625e258a6c3886bf7a975a2e29b68a60e11f5da06a",
+    "server/payment-history.mjs": "2e82f2cdd76bf13e8d03225fca6fd4386b3741bf8e3943431745c798f40d4842",
+    "server/postgres/custody-preparations.mjs": "3964fabb5d505352d83de3fa0c188707f174f7ce4601efc74f21fc2d1bbf0734",
+    "server/routes/keeper-collection.mjs": "98bfb44f8ae5a7ac7ea20edb59e0061187948a46311fb51e1ea5b576c58bb8e2",
+    "server/v3-automatic-payment-proof.mjs": "3ec75b65705893a24cc91b4666d24a059645381a167011b68123a1b20e300c95",
+    "server/v3-batch-funding.mjs": "fe8eedf2792dc84f60fdbb791af9ad387b14d3f18e0dcfe1409e2f797e9365d3",
+    "server/v3-launch-config.mjs": "82a60700f33a733524cb979590d1821dfa40097f7d92fde9726b27fa18afdc5e",
+    "server/v3-referral-payment-summary.mjs": "8609708022ea8184484973339e928b95e4cf847a6aa6c7f9afa73554f9c82c8b",
+    "src/app/controllers/funded-trading.js": "8bac4517a76fa81d6af549375cb46d9bf6e5f7d6f4f27561ef078a7a091501d7",
+    "src/app/controllers/launch-submit.js": "bfbfff0c83560ca7d4b8716c8c5dbceb64a5ccec71a15f576a090c6c10cdb085",
+    "src/app/controllers/trade-execution.js": "90afccab178faabf7299ba800d1c34e514bcf377dbbaf8062936135efd4d360a",
+    "src/app/startup/launch-registration-recovery.js": "48369f2ebe12f3ae5e7afc2e06b71e06753024b564441caca027f2670f442de7",
+    "src/features/experience/trade-recovery-store.js": "de206b2ef87e6868eb0fd1f75760bdfcf6b4c56e9d3c92dc170fddda2ae815e9",
+    "src/features/funded/buy-feedback.js": "2f5db02520c397771fb02d9e44b1219253297ef6c53f546bc7674b1e6d0b2b4a",
+    "src/features/launch/registration.js": "1d38e61783d0fc09682961f97ebcbeb875292074ca6601c589e2f7a30d0a3a78",
+    "src/features/trade/lazy-trading.js": "0bbb557b7c899e74455e17d7eb3ad93b2fba4c824e2af5da556bc102baf9fc5b",
+    "src/features/trade/quick-buy.js": "30f1b309e6b1358601931c0bd4a5b9a6d71fa6dd9ba89e1a3b5e54c0c2390b3e",
+    "tests/buyback-source-controls.test.mjs": "e1c948b5b925e22c9b735fd586cd0b3868454690e040171ba28ec939c929b459",
+    "tests/custody-legacy-transport-boundary.test.mjs": "cfb736dd5910c7f1621c543643ca2fe513822736487437612b2594e82eea8491",
+    "tests/funded-trade-referrals.test.mjs": "bf7a2c275e550ec578b968debeb73660821a8017d794d24d5445e65a82eb1470",
+    "tests/helpers/mainnet-launch-native-fixture.mjs": "b27eb3502b8c9f7933a9a9cbf457461440fe76723afebf90398f9136e3b0d821",
+    "tests/helpers/payment-history-v3-fixture.mjs": "a363c1d55c583704d0ff3035279ff5d7acc76200e05684e66e60eb1fd4c1c5ab",
+    "tests/keeper-no-fee-retry.test.mjs": "ae96d5582cf5abed51ea7ebbe3d94b08e3decaaa71ee924342457a271d834290",
+    "tests/native-linux/app-custody-runtime.test.mjs": "482c7abf0e51e0a932bf66c420ac1bb736ba130020e61dcae79ac4f0c11e03cb",
+    "tests/native-linux/custody-public-execution.test.mjs": "1d8e5acb47a5378197e20bac473897ba867f1e3b5fd27cd3357d35d37a5345db",
+    "tests/native-linux/mainnet-launch-ownership.test.mjs": "732a9d80a1f8c0cb5cddd1a21b161f102bba65de37cff63be45ebba45bf4d615",
+    "tests/payment-proof-recovery.test.mjs": "cbb1354e690741be7cc6f52c3a6f6bceb147a4e69b423a77cc930b29f36a4ea9",
+    "tests/quick-buy-menu.browser.test.mjs": "211c90a4eae26951d9c46af3bc6f4121720d0c9d97448b8ffda30b5dec4fe796",
+    "tests/security/atomic-launch-client.test.mjs": "4a3fddba2857617e8b7f3ac6ca144658e71d6070978a4122742106d721bcacb0",
+    "tests/security/daily-bonus-helius-price.test.mjs": "815bacb3765aa33064a1455a2ac84192b1af4001e6a536dc8433c9a752e296a3",
+    "tests/security/devnet-qa-source-history-v4.test.mjs": "9fcdee823414caf4d7fa8013808640761179005d9ab4ec63979e6beb8d3b75b6",
+    "tests/security/launch-registration-phase.test.mjs": "45ad9443a27c7a8eacc5ae670ffc8152a6bb0e29a6ef7ae19e43896089d943ed",
+    "tests/security/mainnet-launch-lifecycle.test.mjs": "3756dd926b749968d5c8264d2238fae0d4b8ef7a24558725e30fdfb89e1e1d58",
+    "tests/security/mainnet-launch-preparation.test.mjs": "ff0c259a8ed15511c68735c41c0dfcef2ee63250a6d129e4e017fca38944b716",
+    "tests/security/mainnet-signing-readiness.test.mjs": "1ec76f4cbc14c96a8b1662c49c4eda51dd3537b8194864c4fe8b2906f1cfbd1c",
+    "tests/trade-referrals-client.test.mjs": "b5993f809d5b5059076e96b9ff7cb47a55cc5a62035bbcd8179b50c9cd28fb88",
+    "config/devnet-live-acceptance-2026-12-15.json": "e9a020dbcf7e1c8cd35b63478cf5942d4b389630e80dfa3a5322ea08cdf15bbc",
+    "server/custody-launch-wallet.mjs": "22421bd7dd62b589fc383825c5b74e09e7015c08b4133e0ec7e2ceae0b348505",
+    "server/mainnet-launch-runtime.mjs": "7059742a5514973ad7ac0e023a49698f127a59251e766044640fe8383b5c2203",
+    "server/routes/mainnet-launch.mjs": "6e03bc4b561456daff6a1302d07757587b8192c258b7ab9d5e916c2dc321f663",
+    "server/v3-history-funding.mjs": "cf5eefb033d3acbd1f172c2d85c4082e992d640d08a4c6351a0a7703baa2f2ae",
+    "src/features/launch/reward-vault-handoff.js": "b7b476250e44136e2f58e242152e3eaf8a6cce0625eaa6500afe56d072f579cc",
+    "tests/custody-launch-wallet.test.mjs": "467f0fec9bcc5a6cdd9af0932a115b3ab1cb58b17bfa5c31204093d597701c91",
+    "tests/launch-reward-vault-handoff.test.mjs": "e0a179f321b4dff1bea3cc3bbaa5eb1f8ff03d174e541335d0eb072909121a03",
+    "tests/mobile-jupiter-handoff.test.mjs": "947ac07768657ca3cd6d54535612268de32c26c66a5959109aa771ff48156c41",
+    "tests/mobile-trade-handoff.test.mjs": "3431ec65980ba76c307b8254b479aadc7b04f8e2b329499f4a1fad4c47ca2e68",
+    "tests/native-linux/custody-launch-wallet.test.mjs": "f1db5f8f7c5231e47064fe5ba71b181df952bf2eced749bb77d24c4878a14e7c",
+    "tests/wallet-submitted-trade-recovery.test.mjs": "65d1342605a636a2b822137529c25b4b145c69ba2badb86a7cbe42451557e066"
+  }
+}

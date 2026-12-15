@@ -1,6 +1,6 @@
 # Mainnet browser launch integration gaps — 15 December 2026
 
-The browser launch flow remains unavailable. The source repairs described below harden existing gated libraries; they do not provide custody issuance, HTTP launch execution, release admission or live acceptance.
+The browser launch flow remains unavailable. The [subsequent remediation](remaining-flow-remediation-2026-12-15.md) adds admission-bound application preparation, handoff, recovery and registration routes plus isolated database lifecycle ownership. It does not provide custody issuance, operational HTTP admission, transport approval, release admission or live acceptance. The gap table below records the earlier checkpoint; its claims that these libraries have no application caller are superseded by that remediation.
 
 ## Repaired library boundaries
 

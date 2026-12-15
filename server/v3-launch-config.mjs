@@ -1,3 +1,4 @@
+import {postStandardLaunch} from './custody-launch-client.mjs';
 import {validateAgencyRules} from '../config/agency-rules.js';
 import { Connection, PublicKey } from '@solana/web3.js';
 import { PROTOCOL_FEE_SPLIT } from '../config/protocol-fee-split.js';
@@ -40,9 +41,26 @@ export function createV3LaunchConfig({ solanaCluster, solanaRpcUrl, automaticRew
   }),
   programEvidence = readProgramDataEvidence, verifyRouter = verifyFeeRouterAccount,readAgency=readAgencyDeployment,
   readBuybackReadiness=readAgencyBuybackReadiness }) {
-  assertDevnetGenerationRuntimeMode({env});
+  const runtime=assertDevnetGenerationRuntimeMode({env});
   const resetPreview=requireDevnetResetPreview(env);
   if(generationAdmission)requireDevnetGenerationAdmission(generationAdmission);
+  if(runtime==='custody-api'){
+    // Only the primary Standard producer can supply readiness. The selected
+    // reader has no legacy authority and cannot declare a new launch ready.
+    const actual=requireDevnetGenerationAdmission(generationAdmission);
+    if(solanaCluster!=='devnet'||actual.context.custodyBootstrap||actual.context.residentBootstrap
+      ||actual.context.priceBootstrap||assertDevnetGenerationRuntimeMode({env:actual.context.env})!=='custody-api')
+      throw Error('Selected launch configuration requires the Devnet app reader.');
+    return async()=>{
+      generationAdmission.assertStoreBindings({store});
+      await generationAdmission.assertReleaseCurrent();
+      try{return await postStandardLaunch({generation:generationAdmission,store,action:'config',input:{}});}catch{}
+      return {ready:false,cluster:solanaCluster,generationAdmission:generationAdmission.publicDescriptor(),
+        programId:actual.policy.generation.deployment.programId,initialAuthority:actual.policy.generation.deployment.authority,
+        beneficiaryRoutingOnChainEnforced:false,atomicLaunchV1:{enabled:false},
+        reasons:['New launches require approved platform economics and private router initialization.']};
+    };
+  }
   if(resetPreview){
     if(solanaCluster!=='devnet')throw Error('Devnet reset preview requires Devnet launch context.');
     return async()=>({...devnetResetPreviewReport(env),...(generationAdmission?{generationAdmission:generationAdmission.publicDescriptor()}:{}),programId:env.FUNDED_V3_FEE_ROUTER_PROGRAM_ID||null,

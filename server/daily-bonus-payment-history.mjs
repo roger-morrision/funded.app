@@ -13,6 +13,9 @@ import {findRewardPayout} from './reward-payout-evidence.mjs';
 import {loadFinalizedPairedBonusSettlement} from './daily-bonus-paired-settlement.mjs';
 import {verifyStoredPairedBonusConversion} from './daily-bonus-paired-conversion.mjs';
 import {loadFinalizedV3RewardFunding} from './v3-reward-funding-proof.mjs';
+import {loadRowFunding} from './v3-batch-funding.mjs';
+import {checkHistoryFundingBatch,checkHistoryFundingProof} from './v3-history-funding.mjs';
+import {v3PaymentAuthority} from './v3-payment-authority.mjs';
 import {v3DisbursementId} from './v3-disbursement-id.mjs';
 import {trackProcessOperation} from './process-lifecycle.mjs';
 
@@ -125,6 +128,7 @@ export async function loadDailyPayment({connection,state,candidate,cluster='devn
     || funding?.status !== 'finalized' || funding.balanceDeltaVerified !== true || funding.mint !== source.mint
     || funding.amount !== source.amountLamports || funding.signature !== payout.fundingSignature)
     throw new Error('Daily payment lacks its matching finalized source.');
+  let fundingSlot;
   if (funding.pairedSource===true) {
     const paired=state.v3TokenBonusSources?.[source.collectionSignature];
     const evidence=snapshot.evidence.collections.find(row=>row.signature===source.collectionSignature);
@@ -158,13 +162,34 @@ export async function loadDailyPayment({connection,state,candidate,cluster='devn
       amount:source.amountLamports,recipient:funding.recipient,split:route.protocolSplit,
       protectedPolicy:true,beneficiary:7,holderAmount:0n});
     if(!fundedProof?.balanceDeltaVerified)throw new Error('Paired Daily bonus SOL funding proof is unavailable.');
+    fundingSlot=fundedProof.slot;
   } else if (collection?.mint !== source.mint || collection.signature !== source.collectionSignature
     || collection.cluster !== cluster || collection.programId !== route.programId
     || collection.scope !== 'per-mint-v3' || collection.onchainVerified !== true || collection.status !== 'collected'
     || !financialRecordNetwork(settled,cluster,{legacyDevnet:true})
     || settled?.status !== 'finalized' || settled.mint !== source.mint
-    || settled.collectionSignature !== source.collectionSignature || settled.settlementSignature !== source.settlementSignature)
+    || settled.collectionSignature !== source.collectionSignature || settled.settlementSignature !== source.settlementSignature
+    || !financialRecordNetwork(settled.allocationPlan,cluster,{legacyDevnet:true})
+    || settled.allocationPlan.status!=='allocated-not-funded'||settled.allocationPlan.protocol?.communityLamports!==source.amountLamports
+    || funding.collectionSignature!==source.collectionSignature||funding.category!==5||funding.programId!==route.programId
+    || !SIGNATURE.test(funding.signature||''))
     throw new Error('Daily payment lacks its matching finalized SOL source.');
+  else {
+    const batch=checkHistoryFundingBatch({state,kind:'community',row:funding,cluster});
+    const transaction=await connection.getTransaction(funding.signature,{commitment:'finalized',maxSupportedTransactionVersion:1});
+    const authority=v3PaymentAuthority(transaction,route.programId);
+    if(!authority||String(rewardAddresses({programId:route.programId,authority,mint:source.mint}).vault)!==funding.recipient)
+      throw new Error('Daily bonus funding authority does not match its reward vault.');
+    const proof=await loadRowFunding(loadFinalizedV3RewardFunding,funding,{connection,cluster,transaction,signature:funding.signature,
+      programId:route.programId,mint:source.mint,authority,creator:launch.creatorWallet,initialAuthority:route.initialAuthority,
+      withdrawalId:v3DisbursementId('community',source.settlementSignature),category:5,amount:source.amountLamports,
+      recipient:funding.recipient,split:route.protocolSplit,protectedPolicy:funding.protectedPolicy===true,
+      beneficiary:7,holderAmount:0n},source.collectionSignature);
+    if(!proof?.balanceDeltaVerified||proof.amount!==source.amountLamports||proof.signature!==funding.signature)
+      throw new Error('Daily bonus native community funding proof is unavailable.');
+    checkHistoryFundingProof(batch.members,proof);
+    fundingSlot=proof.slot;
+  }
   const program=route.programId, vaultKey=new PublicKey(funding.recipient);
   const vault=accountData(await connection.getAccountInfo(vaultKey,'finalized'),program,'RewardVault',73);
   const authority=new PublicKey(vault.subarray(8,40)), mint=new PublicKey(vault.subarray(40,72));
@@ -185,6 +210,7 @@ export async function loadDailyPayment({connection,state,candidate,cluster='devn
       throw new Error('Daily payment bitmap or retained cycle conflicts with its manifest.');
     const proof=await findRewardPayout(connection,{program,cycle:addresses.cycle,vault:addresses.vault,payment:addresses.payment,
       manifest,leaf,bitmap:Boolean(saved.bitmap)},payment.signature);
+    if(!(proof.slot>=fundingSlot))throw new Error('Daily receipt predates its funding.');
     return {...proof,source:'daily-bonus',to:leaf.recipient,mint:source.mint,day:snapshot.day,
       amountLamports:Number(leaf.amount),actualReceivedLamports:Number(proof.amountReceived),recipientRentLamports:0,
       paymentAccount:payment.payment,cycleId:manifest.cycleId,paidAt:proof.blockTime};
@@ -215,7 +241,7 @@ export async function loadDailyPayment({connection,state,candidate,cluster='devn
     // can differ even for this exact finalized transaction. The payment PDA,
     // zero pre-balance, unique instruction, Merkle leaf and balance deltas above
     // bind account creation to the transaction. Enforce the cutoff using Clock.
-    if (proof) return {...proof,paidAt:Number(receipt.readBigInt64LE(84))};
+    if (proof&&proof.slot>=fundingSlot) return {...proof,paidAt:Number(receipt.readBigInt64LE(84))};
   }
   throw new Error('Daily payment finalized transaction and balance evidence are unavailable.');
 }
@@ -226,7 +252,8 @@ export async function dailyPaymentHistory({connection,state,selection,proofCache
     await Promise.all(selection.candidates.slice(index,index+4).map(async candidate=>{
       try {
         const mint=candidate.source.mint, source=candidate.source.collectionSignature;
-        const key=bonusHash({cluster,candidate,launch:state.launches?.[mint],collection:state.collections?.[source],
+        const batch=checkHistoryFundingBatch({state,kind:'community',row:state.v3CommunityFunding?.[source],cluster});
+        const key=bonusHash({cluster,candidate,fundingMembers:batch.members,launch:state.launches?.[mint],collection:state.collections?.[source],
           settlement:state.v3Settlements?.[source],funding:state.v3CommunityFunding?.[source]});
         let proof=await proofCache.get(key);
         if(proof&&(proof.to!==candidate.leaf.recipient||String(proof.amountLamports)!==candidate.leaf.amount

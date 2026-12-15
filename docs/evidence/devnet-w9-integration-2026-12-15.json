@@ -1,0 +1,139 @@
+{
+  "schemaVersion": 1,
+  "workstream": "W9",
+  "date": "2026-12-15",
+  "worktree": "C:\\Users\\TuanTran\\.codex\\worktrees\\w9-integration-diagnostics\\funded.app",
+  "branch": "codex/w9-integration-diagnostics",
+  "base": "36eecb2d0e5ee009d41b1ace2769325591f0f95d",
+  "overlayPacketSha256": "8084442d0521355ba6d961124401a91efda254b0084e5204722dff9f1d6f5026",
+  "patchSha256": "1dffaca3ed7546e968ed07e4a743b94aadd3827e79c0087030cb92914b16e184",
+  "files": [
+    {
+      "path": "tests/claim-progress.browser.test.mjs",
+      "baseSha256": "c59ef53bf765c219dde8bd2539f00c85aeb4acc10b97a1c1b8e943b2f74430c0",
+      "sha256": "f1628fb7e7693d18c5ed77ad4ab9e2b6edb2d05d5f6344e75430d609eaa62872",
+      "bytes": 21613
+    },
+    {
+      "path": "tests/x-wallet-fee-ui.browser.test.mjs",
+      "baseSha256": "d5c1fa9ba84fce5c06c2050ee35f5755794b3cb438800bafc3065bdfc65cbf2d",
+      "sha256": "28ab638838b40fc5149eb4cd900eedbdd53d5b8298a1b10c8a8c880fe5d5406f",
+      "bytes": 5587
+    },
+    {
+      "path": "tests/native-linux/custody-public-execution.test.mjs",
+      "baseSha256": "2ddd3fa74e65781616ec091b0d029611fdaf52b2660d7cfb539948d7c1e9daca",
+      "sha256": "d382a8549d69a8f80d2c92171642c214ef14e252a37fdfc519d945a1f93edf12",
+      "bytes": 37324
+    },
+    {
+      "path": "tests/helpers/w9-handoff-diagnostics.mjs",
+      "baseSha256": null,
+      "sha256": "bef0dcbd32ef7b7e69dcc7eae869cc69379dd8cbb15aef9d590755729dbe7d4a",
+      "bytes": 1034
+    },
+    {
+      "path": "tests/helpers/w9-security-reporter.mjs",
+      "baseSha256": null,
+      "sha256": "a096f39133775b1b2bf84831f6ef201d41f9ff5687e1a148d51dc17fea1a39e2",
+      "bytes": 1666
+    }
+  ],
+  "syntheticNative": true,
+  "liveAcceptance": false,
+  "native": {
+    "reportPath": "C:\\Users\\TuanTran\\.codex\\worktrees\\w9-integration-diagnostics\\funded.app\\tmp\\funded-devnet-custody-508ea0b3-c82e-4474-86c6-d9a90422ae4b.json",
+    "logPath": "C:\\Users\\TuanTran\\.codex\\worktrees\\w9-integration-diagnostics\\funded.app\\tmp\\funded-devnet-custody-508ea0b3-c82e-4474-86c6-d9a90422ae4b.log",
+    "observerLog": "C:\\Users\\TuanTran\\.codex\\worktrees\\w9-integration-diagnostics\\funded.app\\tmp\\w9-native-receipt-qualified.log",
+    "sourceArchive": "C:\\Users\\TuanTran\\.codex\\worktrees\\w9-integration-diagnostics\\funded.app\\tmp\\funded-devnet-custody-508ea0b3-c82e-4474-86c6-d9a90422ae4b-source.tar",
+    "sourceArchiveSha256": "695ec246922b3a42420db4bc343a061372fa43208f72e7f501807dc405b3233c",
+    "inventorySha256": "0ff0a4fe2b9817b65e46f6182c00860453a206e766456f273c7710cddbe80864",
+    "counts": {
+      "tests": 10,
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "required": 10,
+    "requiredPassed": 10,
+    "cleanupConfirmed": true,
+    "allFivePatchFilesMatchArchive": true
+  },
+  "deadlineRecovery": {
+    "reportPath": "C:\\Users\\TuanTran\\.codex\\worktrees\\w9-integration-diagnostics\\funded.app\\tmp\\funded-devnet-custody-5133e41e-0a7e-46e2-9336-58223756edc1.json",
+    "logPath": "C:\\Users\\TuanTran\\.codex\\worktrees\\w9-integration-diagnostics\\funded.app\\tmp\\funded-devnet-custody-5133e41e-0a7e-46e2-9336-58223756edc1.log",
+    "observerLog": "C:\\Users\\TuanTran\\.codex\\worktrees\\w9-integration-diagnostics\\funded.app\\tmp\\w9-deadline-receipt-qualified.log",
+    "sourceArchive": "C:\\Users\\TuanTran\\.codex\\worktrees\\w9-integration-diagnostics\\funded.app\\tmp\\funded-devnet-custody-5133e41e-0a7e-46e2-9336-58223756edc1-source.tar",
+    "sourceArchiveSha256": "10cb127d06eac833edb18fdf4888a9a5ba86f7b82e93736d3830d220180a6546",
+    "inventorySha256": "e82955539e9504ac06a6d63fe8e7f46b9882418716335008935611667c7b61f8",
+    "counts": {
+      "tests": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "required": 1,
+    "requiredPassed": 1,
+    "cleanupConfirmed": true,
+    "allFivePatchFilesMatchArchive": true,
+    "cpuLimit": 0.2,
+    "containerFacts": {
+      "name": "/funded-devnet-custody-5133e41e-0a7e-46e2-9336-58223756edc1-node",
+      "image": "sha256:21ccf451ac269f14859897ec49ebadca097683852dbf6944ba4f9d34f9730457",
+      "network": "none",
+      "nanoCpus": "200000000",
+      "runId": "funded-devnet-custody-5133e41e-0a7e-46e2-9336-58223756edc1",
+      "sourceArchive": "C:\\Users\\TuanTran\\.codex\\worktrees\\w9-integration-diagnostics\\funded.app\\tmp\\funded-devnet-custody-5133e41e-0a7e-46e2-9336-58223756edc1-source.tar"
+    }
+  },
+  "browser": {
+    "tests": 7,
+    "passed": 7,
+    "failed": 0,
+    "log": "C:\\Users\\TuanTran\\.codex\\worktrees\\w9-integration-diagnostics\\funded.app\\tmp\\w9-browser-final.log"
+  },
+  "provenanceTests": {
+    "tests": 6,
+    "passed": 6,
+    "failed": 0,
+    "log": "C:\\Users\\TuanTran\\.codex\\worktrees\\w9-integration-diagnostics\\funded.app\\tmp\\w9-provenance-tests.log"
+  },
+  "keylessStartup": {
+    "report": "C:\\Users\\TuanTran\\.codex\\worktrees\\w9-integration-diagnostics\\funded.app\\tmp\\w9-composed-startup.json",
+    "reportSha256": "001d57ea103ae1179bba355e50060869d3785d5247feac9e58cdc2ffbcc86218",
+    "stagingSourceSha256": "25198faadb0a9f72681f6af9c2d06d1252d57a7441112db4dff9f9c709ca24d3",
+    "capturedSlot": 533292871,
+    "http": {
+      "health": 200,
+      "launchConfig": 200,
+      "anonymousRecovery": 401,
+      "anonymousKeeper": 401,
+      "unknownCollectionSource": 409,
+      "unknownSettlementSource": 409,
+      "unknownCommunityFundingSource": 409,
+      "unknownHolderRewardFundingSource": 409,
+      "newLaunchReady": false,
+      "cleanShutdown": true
+    },
+    "storage": {
+      "roles": 4,
+      "activeReleases": 1,
+      "stateVersion": 4,
+      "sealedEntries": 0
+    }
+  },
+  "limitations": [
+    "Historical failures lacked stacks and are not proven identical to the controlled deadline reproduction.",
+    "A reviewed production source revision and candidate image are still required for stopped-image byte parity.",
+    "Coordinator source changed after the pinned overlay; integrate and retest against its final frozen tree.",
+    "Synthetic native and keyless tests are not live wallet, chain, provider, admin or funded-cohort acceptance."
+  ],
+  "sourceReview": {
+    "status": "ready",
+    "patchSha256": "1dffaca3ed7546e968ed07e4a743b94aadd3827e79c0087030cb92914b16e184",
+    "remainingActionableFindings": 0,
+    "qualifiedFaultBoundary": "private recovery receipt after bank acceptance; not execute response loss"
+  }
+}

@@ -7,7 +7,9 @@ import {metadataStatement} from '../../devnet-metadata.js';
 import {createMetadataPublisher,verifyPublishedMetadata} from '../metadata-publication.mjs';
 import {assertRpcNetwork,SOLANA_GENESIS} from '../../solana-network.js';
 import {metadataStatementHash} from '../../atomic-launch-authorization.js';
-import {selectDevnetGenerationAdmission} from '../devnet-generation-admission.mjs';
+import {standardMetadataLease} from '../custody-launch-wallet.mjs';
+import {postStandardLaunch} from '../custody-launch-client.mjs';
+import {requireDevnetGenerationAdmission,selectDevnetGenerationAdmission} from '../devnet-generation-admission.mjs';
 
 // Dispatch after the shared HTTP authorization/rate checks and before wallet routes.
 export function createTokenMetadataRoutes({store,solanaCluster,solanaRpcUrl,devnetMetadataOrigin,body,respond,
@@ -23,9 +25,19 @@ export function createTokenMetadataRoutes({store,solanaCluster,solanaRpcUrl,devn
     const input=await body(req);
     const atomicEnabled=typeof atomicLaunchEnabled==='function'?await atomicLaunchEnabled():atomicLaunchEnabled;
     const {record,image,imageType,banner,bannerType}=validateInput(()=>parseSignedMetadata(input,{cluster:solanaCluster,atomicLaunchEnabled:atomicEnabled===true}));
-    const selected=selectDevnetGenerationAdmission(generation);if(selected){
+    const retired=()=>{respond(res,409,{error:'This mint was retired. Start a new launch.'});return true;};
+    let preparation,reserveSelected;const selected=selectDevnetGenerationAdmission(generation);if(selected){
       selected.assertStoreBindings({store});await selected.assertReleaseCurrent();const intent=input.generationMintIntent;
-      await selected.prepareLaunch({mint:record.mint,creator:record.creatorWallet,kind:intent?.kind,metadataStatementHash:await metadataStatementHash(record),mintIntentSignature:intent?.signature,creatorAuthorization:input});
+      const request={mint:record.mint,creator:record.creatorWallet,kind:intent?.kind,metadataStatementHash:await metadataStatementHash(record),mintIntentSignature:intent?.signature,creatorAuthorization:input};
+      const {context}=requireDevnetGenerationAdmission(selected);
+      preparation=context.custodyBootstrap?await selected.prepareLaunch(request):await postStandardLaunch({generation:selected,store,action:'metadata',input:request});
+      if(request.kind==='protected-v3-launch'&&!input.authorization){
+        const scope={mint:record.mint,preparationId:preparation.preparationId};
+        const status=context.custodyBootstrap?await standardMetadataLease({generation:selected,...scope}):preparation;
+        if(status.retired)return retired();
+        reserveSelected=()=>context.custodyBootstrap?standardMetadataLease({generation:selected,...scope,reserve:true}):
+          postStandardLaunch({generation:selected,store,action:'metadata-lease',input:scope});
+      }
     }
     const existing=await store.readMetadata(record.mint);
     if (existing && metadataStatement(existing)!==metadataStatement(record)) {
@@ -59,10 +71,11 @@ export function createTokenMetadataRoutes({store,solanaCluster,solanaRpcUrl,devn
     }
     // Failed publication must not leave a lease for a transaction that the
     // client cannot yet prepare. Recheck availability atomically after publish.
-    const reservation=await reserveLaunchSymbol({store,record,
+    const reservation=reserveSelected?await reserveSelected():await reserveLaunchSymbol({store,record,
       mintExists:async mint=>Boolean(await connection.getAccountInfo(new PublicKey(mint),'confirmed'))});
+    if(reservation.retired)return retired();
     respond(res,201,{cluster:solanaCluster,genesisHash:SOLANA_GENESIS[solanaCluster],uri:publication.uri,image:publicMetadata(saved).image,mint:saved.mint,publication,
-      metadataStatementHash:await metadataStatementHash(saved),symbolReservationExpiresAt:new Date(reservation.expiresAt).toISOString()});
+      ...(preparation?{preparationId:preparation.preparationId}:{}),metadataStatementHash:await metadataStatementHash(saved),symbolReservationExpiresAt:new Date(reservation.expiresAt).toISOString()});
     return true;
   };
 }

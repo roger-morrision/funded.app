@@ -37,6 +37,11 @@ export function createWalletReferralResident(options){
   input.input=proofSnapshot(input.input);
   await current();const result=await repository.redeem({...input,binding});await current();return result;
  });
- const producer=Object.freeze({prepare,redeem,stop(){stopped=true;repository.stop();},async drain(){while(active.size)await Promise.allSettled([...active]);await repository.drain();}});
+ const readUpline=value=>run(async()=>{
+  const input=exact(value,['wallet','qualifiedAtMs']);
+  await current();const proof=await repository.readUpline({...input,binding});await current();return proof;
+ });
+ const inspectUpline=proof=>{check();return repository.inspectUpline(proof);};
+ const producer=Object.freeze({prepare,redeem,readUpline,inspectUpline,stop(){stopped=true;repository.stop();},async drain(){while(active.size)await Promise.allSettled([...active]);await repository.drain();}});
  producers.set(producer,Object.freeze({custodyResident,store,generation}));return producer;
 }

@@ -75,6 +75,8 @@ export function createLaunchRegistrationRoutes({
     }
     if (req.method === 'GET' && url.pathname === '/api/launch-reserve-config') {
       const config = await v3LaunchConfig();
+      if(config.ready===true&&config.standardLaunch===true&&config.beneficiaryRoutingOnChainEnforced===true&&config.generationAdmission)
+        return json(res,200,{cluster:'devnet',...config.reserve});
       if (!config.ready || config.beneficiaryRoutingOnChainEnforced !== true
         || !env.FUNDED_LAUNCH_RESERVE_LOOKUP_TABLE) {
         return json(res, 503, { error:'The V3 atomic community reserve is not ready.',
@@ -89,10 +91,20 @@ export function createLaunchRegistrationRoutes({
       if (solanaCluster !== 'devnet') return json(res, 403, { error: 'Coin launching is unavailable for this configuration. No launch policy was registered.' });
       const input = await body(req); if (!input.mint || input.chain !== 'solana' || input.cluster !== solanaCluster) return json(res, 400, { error: 'A Solana launch on the configured cluster is required.' });
       if(isDeletedDevnetMint(input.mint,solanaCluster))return json(res,410,{error:'This old Devnet launch was permanently removed from the app.'});
-      if (input.marketingAgency != null&&env.FUNDED_V3_AGENCY_ENABLED!=='true') return json(res, 409, { error: 'Agency-enabled launches require verified dedicated V3 agency accounting. The agency fee policy is not activated.' });
+
       const policy = validateInput(() => canonicalLaunchPolicy(input));
       const selected=selectDevnetGenerationAdmission(generation);if(selected){selected.assertStoreBindings({store,rewardStore:automaticRewardStore});await selected.assertReleaseCurrent();}
       const existingLaunch = await store.readLaunch(policy.mint);
+      if(selected&&policy.marketingAgency){
+        if(!existingLaunch)return json(res,409,{error:'The private Standard launch and reward vault are still pending verification.'});
+        const published=await selected.inspectSource({source:{kind:'protected-v3-launch',mint:policy.mint}});
+        if(published.launchPolicyHash!==devnetGenerationDigest(policy)||existingLaunch.signature!==input.signature
+          ||input.pumpFeeRoute?.transaction!==existingLaunch.signature||input.policySignature!==existingLaunch.policySignature
+          ||existingLaunch.policyStatement!==launchPolicyStatement(input)||existingLaunch.creatorWallet!==policy.creatorWallet)
+          return json(res,409,{error:'The saved launch differs from the original creator policy.'});
+        return json(res,200,existingLaunch);
+      }
+      if (input.marketingAgency != null&&env.FUNDED_V3_AGENCY_ENABLED!=='true') return json(res, 409, { error: 'Agency-enabled launches require verified dedicated V3 agency accounting. The agency fee policy is not activated.' });
       if(selected&&existingLaunch)await selected.inspectSource({source:{kind:'protected-v3-launch',mint:policy.mint}});
       if (!existingLaunch && policy.xUserId && (await store.read()).creatorProfiles?.[policy.xUserId]?.optedOut) return json(res, 409, { error: 'This creator has opted out of new support launches. Existing entitlements are unchanged.' });
       const xLinked = policy.solClaimPercent > 0;

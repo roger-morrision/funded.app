@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {requireStandardAgencyPublication} from './custody-launch-publication.mjs';
 import {randomUUID} from 'node:crypto';
 import {isDeepStrictEqual} from 'node:util';
 import {PublicKey} from '@solana/web3.js';
@@ -61,8 +62,11 @@ export function createGenerationLaunchAdmission({context}){
   let sig;try{sig=bs58.decode(signature);}catch{fail('native creation signature is invalid');}if(sig.length!==64||bs58.encode(sig)!==signature)fail('native creation signature is invalid');
   await assertDevnetGenerationReleaseCurrent(context);const state=await store.read(),row=structuredClone(preparation(state,mint,expectedKind));
   if(await metadataStatementHash(row.creatorAuthorization.record)!==row.metadataStatementHash)fail('persisted metadata authorization hash differs');
+  return proveCreation({row,mint,signature,expectedKind,minimumSlot:row.absence.slot});
+ }
+ async function proveCreation({row,mint,signature,expectedKind,minimumSlot}){
   const [statusResult,transaction]=await Promise.all([connection.getSignatureStatuses([signature],{searchTransactionHistory:true}),connection.getTransaction(signature,{commitment:'finalized',maxSupportedTransactionVersion:1})]),status=statusResult?.value?.[0];
-  if(!status||status.confirmationStatus!=='finalized'||status.err!==null||!transaction||transaction.meta?.err!==null||transaction.transaction?.signatures?.[0]!==signature||!Number.isSafeInteger(transaction.slot)||transaction.slot<=row.absence.slot||transaction.slot<=g.baseline.slot||status.slot!==transaction.slot)fail('creation is not a new finalized native original');
+  if(!status||status.confirmationStatus!=='finalized'||status.err!==null||!transaction||transaction.meta?.err!==null||transaction.transaction?.signatures?.[0]!==signature||!Number.isSafeInteger(transaction.slot)||transaction.slot<=minimumSlot||transaction.slot<=g.baseline.slot||status.slot!==transaction.slot)fail('creation is not a new finalized native original');
   const message=transaction.transaction.message,keys=(message.staticAccountKeys||message.accountKeys||[]).map(value=>new PublicKey(value.pubkey||value)),count=message.header?.numRequiredSignatures,signatures=transaction.transaction.signatures;
   if(!Number.isSafeInteger(count)||count<2||String(keys[0])!==row.creator||!keys.slice(0,count).some(value=>String(value)===mint)||typeof message.serialize!=='function'||signatures.length!==count)fail('native creator and mint signer binding differs');
   const bytes=message.serialize();for(let i=0;i<count;i++){let signed;try{signed=bs58.decode(signatures[i]);}catch{fail('native transaction signature is invalid');}if(signed.length!==64||!nacl.sign.detached.verify(bytes,signed,keys[i].toBytes()))fail('native transaction signature is invalid');}
@@ -88,7 +92,7 @@ export function createGenerationLaunchAdmission({context}){
   const terms=canonicalLaunchPolicy(record),statement=launchPolicyStatement(record);
   if(record.policyStatement!==undefined&&record.policyStatement!==statement||terms.cluster!=='devnet'||terms.mint!==row.mint||terms.creatorWallet!==row.creator||terms.transaction!==proof.signature||terms.feeRouterProgramId!==g.deployment.programId||terms.feeRouterInitialAuthority!==g.deployment.authority||terms.feeRouter!==proof.creator||record.metadataUri!==proof.uri)fail('signed registration policy differs from native creation');
   if(record.policyAuthorization){await verifyAtomicLaunchAuthorization({transaction:saved.transaction,signature:proof.signature,policy:record,metadata:saved.metadata,authorization:record.policyAuthorization,programId:g.deployment.programId,cluster:'devnet',enabled:configuredDevnetProgram('devnet',g.deployment.programId)?.atomicLaunchV1===true});}
-  else{if(row.creatorAuthorization.kind==='mint-launch-v1')fail('mint metadata requires its atomic creator commitment');let signature;try{signature=bs58.decode(record.policySignature);}catch{fail('creator policy signature is invalid');}if(signature.length!==64||!nacl.sign.detached.verify(new TextEncoder().encode(statement),signature,key(row.creator).toBytes()))fail('creator policy signature is invalid');}
+  else{if(row.creatorAuthorization?.kind==='mint-launch-v1')fail('mint metadata requires its atomic creator commitment');let signature;try{signature=bs58.decode(record.policySignature);}catch{fail('creator policy signature is invalid');}if(signature.length!==64||!nacl.sign.detached.verify(new TextEncoder().encode(statement),signature,key(row.creator).toBytes()))fail('creator policy signature is invalid');}
   await verifyDevnetGenerationNativeContext({policy,connection,minContextSlot:proof.slot});
   const readiness=await verifyV3LaunchRouterReadiness({connection:nativeConnection(proof.slot),readEvidence:(reader,program)=>readProgramDataEvidence(reader,program,{cluster:'devnet',rpcUrl:''}),programId:g.deployment.programId,expectedProgramDataSha256:g.deployment.programDataSha256,cluster:'devnet',mint:row.mint,creatorWallet:row.creator,initialAuthority:g.deployment.authority,split:terms.protocolSplit,directedShares:terms,requireProtectedPolicy:true,agencySelection:terms.marketingAgency||null});
   if(!readiness.ready)fail('native immutable protected router policy differs');await assertDevnetGenerationReleaseCurrent(context);
@@ -102,13 +106,39 @@ export function createGenerationLaunchAdmission({context}){
  }
  function bind(state,{creation:value,record,kind}={}){
   requireMutableDevnetGenerationContext(context);
-  const saved=creation(value),{row}=saved;requireOwnedPostgresGenerationState(state,store);assertDevnetGenerationStateCurrent(context,state);if(!isDeepStrictEqual(preparation(state,row.mint,kind),row)||!isDeepStrictEqual((kind==='plain-pair-launch'?state.pairLaunches:state.launches)?.[row.mint],record))fail('registration differs from saved original');const source=registeredSource(saved,record,kind);
+  const saved=creation(value),{row}=saved;
+  if(kind==='protected-v3-launch'&&record?.marketingAgency)requireStandardAgencyPublication(record,context,value);
+  requireOwnedPostgresGenerationState(state,store);assertDevnetGenerationStateCurrent(context,state);if(!isDeepStrictEqual(preparation(state,row.mint,kind),row)||!isDeepStrictEqual((kind==='plain-pair-launch'?state.pairLaunches:state.launches)?.[row.mint],record))fail('registration differs from saved original');const source=registeredSource(saved,record,kind);
   const id=kind+':'+row.mint,prior=state.devnetGenerationSources?.[id];if(prior&&!isDeepStrictEqual(prior,source))fail('immutable launch membership differs');state.devnetGenerationSources||={};const inserted=structuredClone(source);sourceInsertions.set(inserted,{context,state,key:id,record,recordSnapshot:structuredClone(record),source:structuredClone(source)});state.devnetGenerationSources[id]=inserted;return source;
+ }
+ // The app SQL view deliberately omits authorization bytes, absence addresses
+ // and release history from preparation rows. Reconstruct the published source
+ // from the sealed digest and verified public event. This never prepares a mint
+ // or supplies a private creation capability to the caller.
+ async function inspectPublished(state,stored,record){
+  const registry=assertDevnetGenerationStateCurrent(context,state),mint=record.mint,row=state.devnetGenerationLaunchPreparations?.[mint];
+  if(!row||row.mint!==mint||row.kind!=='protected-v3-launch'||!record.marketingAgency||record.policyAuthorization||row.creator!==record.creatorWallet
+    ||!isDeepStrictEqual(row.binding,binding)||!isDeepStrictEqual(stored.binding,binding)||stored.native.signature!==record.signature
+    ||g.quarantine.managedSourceMints.includes(mint)||g.quarantine.closedQaSourceMints.includes(mint))fail('public launch projection differs');
+  const checked=await proveCreation({row,mint,signature:stored.native.signature,expectedKind:row.kind,minimumSlot:g.baseline.slot});
+  if(checked.proof.slot!==stored.native.slot||Object.keys(checked.proof).some(k=>!isDeepStrictEqual(checked.proof[k],record[k])))fail('published launch native receipt differs');
+  await verifyPolicy({creation:checked.creation,record});
+  const saved=creation(checked.creation);
+  for(const release of registry.releases){
+   const expected=registeredSource({...saved,row:{...row,createdUnderRuntimeReleaseDigest:release.digest}},record,row.kind);
+   if(expected.sourceHash===stored.sourceHash)return expected;
+  }
+  fail('published launch source digest differs from sealed generation evidence');
  }
  async function inspect({source}={}){
   if(!source||Object.keys(source).sort().join('|')!=='kind|mint'||!['protected-v3-launch','plain-pair-launch'].includes(source.kind))fail('unsupported typed launch source');const mint=String(key(source.mint)),id=source.kind+':'+mint,state=await store.read(),bucket=source.kind==='plain-pair-launch'?'pairLaunches':'launches',stored=state.devnetGenerationSources?.[id],record=state[bucket]?.[mint];if(!stored||!record||!isDeepStrictEqual(stored.key,source))fail('persisted native launch membership is unavailable');
-  const checked=await verifyCreation({mint,signature:stored.native.signature,expectedKind:source.kind});await verifyPolicy({creation:checked.creation,record});const expected=registeredSource(creation(checked.creation),record,source.kind);if(!isDeepStrictEqual(stored,expected))fail('persisted launch evidence differs from native original');
-  const latest=await store.read();assertDevnetGenerationStateCurrent(context,latest);if(!isDeepStrictEqual(latest.devnetGenerationSources?.[id],stored)||!isDeepStrictEqual(latest[bucket]?.[mint],record))fail('launch membership changed during inspection');const result=freeze(structuredClone(stored));inspections.set(result,{context});return result;
+  let verified=stored;
+  if(!context.custodyBootstrap&&!context.residentBootstrap&&!context.priceBootstrap&&source.kind==='protected-v3-launch'&&record.marketingAgency){
+   await assertDevnetGenerationReleaseCurrent(context);verified=await inspectPublished(state,stored,record);
+  }else{
+   const checked=await verifyCreation({mint,signature:stored.native.signature,expectedKind:source.kind});await verifyPolicy({creation:checked.creation,record});const expected=registeredSource(creation(checked.creation),record,source.kind);if(!isDeepStrictEqual(stored,expected))fail('persisted launch evidence differs from native original');
+  }
+  const latest=await store.read();assertDevnetGenerationStateCurrent(context,latest);if(!isDeepStrictEqual(latest.devnetGenerationSources?.[id],stored)||!isDeepStrictEqual(latest[bucket]?.[mint],record))fail('launch membership changed during inspection');const result=freeze(structuredClone(verified));inspections.set(result,{context});return result;
  }
  async function prepare(request={}){
   requireMutableDevnetGenerationContext(context);

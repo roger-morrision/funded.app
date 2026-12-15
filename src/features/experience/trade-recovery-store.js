@@ -34,6 +34,17 @@ export function recordTradeRecovery(row, storage = globalThis.localStorage) {
   let saved = false; try { storage.setItem(KEY, JSON.stringify(memory)); saved = true;unsaved.clear(); } catch { /* Do not store secrets or block receipt verification. */ }
   globalThis.dispatchEvent?.(new Event('funded:trade-recovery')); return saved;
 }
+export function recordPreparedTradeRecovery(row,provider,storage){
+ if(storage===undefined){try{storage=globalThis.localStorage;}catch{storage=null;}}
+ const saved=recordTradeRecovery(row,storage);
+ if(!saved&&provider?.remoteMobile){
+  // Remote signing has no transport side effect. Preserve the signed identity,
+  // but do not mislabel a refused pre-send journal as an uncertain submission.
+  recordTradeRecovery({...row,broadcastUncertain:false},storage);
+  throw Object.assign(Error('The signed trade recovery record could not be saved. Nothing was submitted. Allow browser storage and retry.'),{code:'TRADE_RECOVERY_STORAGE_REQUIRED'});
+ }
+ return saved;
+}
 export function uncertainTrade(wallet,mint,pending=new Map()){
  return [...pending.values(),...readTradeRecovery()].find(row=>row.walletAddress===wallet&&row.mint===mint
   &&(row.state==null||row.state==='pending')&&row.broadcastUncertain!==false)||null;

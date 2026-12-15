@@ -159,6 +159,7 @@
       "path": "tests/native-linux/custody-preparation-inspection.test.mjs",
       "requiredTests": [
         "owned preparation inspection cannot create an original or a replacement lifetime",
+        "expired unsigned vault previews advance once and permanently fence the old resolved quote",
         "private authenticated inspection returns only existing canonical public preparation facts",
         "selected client rehydrates only an existing alias and never creates work on recovery lookup"
       ]
@@ -166,9 +167,15 @@
     {
       "path": "tests/native-linux/custody-public-execution.test.mjs",
       "requiredTests": [
+        "Standard launch inspection recovers a lost prepare response and cancels only an absent private original",
+        "Cancelled Standard metadata publication cannot reclaim its ticker after delayed publication or replay",
+        "Authenticated Standard launch HTTP binds creator, private quote, wallet archive, one send and original setup",
+        "launch browser handoff uses authenticated private setup and recovers the same terminal after app restart",
+        "launch browser handoff retains its accepted original when the private recovery receipt is lost and restart only recovers",
         "creator public HTTP executes exact paid setup through private authority and terminal SQL once",
         "public execution rejects wrong wallet missing ID and absent sealed preparation before signing",
         "public current generation revocation blocks private work before authority key access",
+        "creator recovery advances only an expired never-reserved vault and replays its exact successor after reload",
         "recovery-only public preparation cannot execute an unexecuted original after native source revocation"
       ]
     },
@@ -180,6 +187,100 @@
         "actual route pins referral auth identity client and joins stopped request before any financial work",
         "actual route refuses changed selected app release before private preparation traffic",
         "actual route drain retains a blocked identity SQL read and refuses its late result"
+      ]
+    },
+    {
+      "path": "tests/native-linux/custody-launch-wallet.test.mjs",
+      "requiredTests": [
+        "launch wallet captures both contributions before eligibility and proves only creator consent after restart",
+        "changed eligibility never discards the late original or allows a replacement message"
+      ]
+    },
+    {
+      "path": "tests/native-linux/custody-launch-agency.test.mjs",
+      "requiredTests": [
+        "Standard agency launch reviews the two-signer initializer and archives exact creator and mint consent",
+        "Standard agency review rejects altered agent selection, revision, allocation and native config before capture",
+        "Finalized Standard agency original alone permits the separate authority-only reward vault preparation",
+        "Finalized Standard agency setup cannot replace the retained two-signature wallet archive with RPC alone",
+        "Standard intake consumes one private wallet send across races and restart then recovers only its original",
+        "Expired unsigned Standard preparation releases only its unchanged unregistered ticker after finalized absence",
+        "Competing Standard launches share one durable authority capacity hold through restart and uncertain send",
+        "Standard launch publishes one source only after its exact vault terminal and finalized atomic reserve"
+      ]
+    },
+    {
+      "path": "tests/native-linux/wallet-referral-identities.test.mjs",
+      "requiredTests": [
+        "actual private SQL consumes wallet referral proof once and atomically seals code and first touch",
+        "actual private wallet identity transaction rolls back when stopped during final isolation check",
+        "actual committed wallet challenge survives lost acknowledgement and its repository cannot retry",
+        "private referral upline reproves actual SQL first touches across restart without exposing signing authority"
+      ]
+    },
+    {
+      "path": "tests/native-linux/devnet-generation-trade-quote.test.mjs",
+      "requiredTests": [
+        "private trade quote retains the sealed signed referral snapshot at its exact qualification cutoff",
+        "private trade quote preserves missing referral allocation without creating an identity or signing grant"
+      ]
+    },
+    {
+      "path": "tests/native-linux/custody-trade-referrals.test.mjs",
+      "requiredTests": [
+        "Wallet-paid Devnet referral claim spends one sealed level once and verifies exact net credit before replay",
+        "Paired Devnet referral claim proves canonical token accounts, exact wallet rent and one funded transfer",
+        "Existing referral ATA cannot be recreated at wallet expense after closure",
+        "Token-2022 referral ATA created before landing credits the same recipient without charging quoted rent",
+        "Token-2022 referral claim funds only the approved ImmutableOwner account allocation",
+        "Selected Devnet trade HTTP binds SIWS to private buy and sell quotes and seals the matching finalized fee event"
+      ]
+    },
+    {
+      "path": "tests/native-linux/custody-native-v3-settlement-adapter.test.mjs",
+      "requiredTests": [
+        "managed Devnet settlement retains one prepared authority message and revokes changed collection facts",
+        "private settlement signs and archives once before uncertain transport and recovers the original after restart",
+        "managed Devnet terminal verifies all seven SOL category deltas and canonical allocation before funding",
+        "published Standard launch verifies eight native settlement vaults and retains its pinned two-agent obligation"
+      ]
+    },
+    {
+      "path": "tests/native-linux/custody-postgres-isolation.test.mjs",
+      "requiredTests": [
+        "actual app history cannot reconstruct an archived unsent authority wire and exposes signature only after a transport attempt",
+        "actual app SQL cannot read contributions mutate holds or adopt writer ownership through public aliases",
+        "actual writer cannot erase original bytes invocations aliases or native history through direct SQL",
+        "actual isolated history and writer repository deny fresh or precommit privilege drift",
+        "actual paired private repository uses the isolated writer namespace and seals on precommit role drift",
+        "actual factory app history permits readonly official aliases while copies forwarding stores and writer promotion remain denied"
+      ]
+    },
+    {
+      "path": "tests/native-linux/custody-trade-reconciliation.test.mjs",
+      "requiredTests": [
+        "Primary resident recovers a lost trade hint and closes an abandoned quote only with retained finalized history",
+        "Authenticated claim listing alone reconciles the original once exact native credit is finalized",
+        "Only private complete quote-window coverage releases the selected trader pending-quote cap"
+      ]
+    },
+    {
+      "path": "tests/native-linux/custody-trade-resume.test.mjs",
+      "requiredTests": [
+        "Interrupted trade reservation resumes only by explicit recipient POST for its live original wallet signature",
+        "An interrupted signer invocation without its archived contribution stays pending on list and resume"
+      ]
+    },
+    {
+      "path": "tests/native-linux/custody-trade-session-revocation.test.mjs",
+      "requiredTests": [
+        "Revoking SIWS during a signed trade claim upload prevents private dispatch"
+      ]
+    },
+    {
+      "path": "tests/native-linux/custody-claim-mode.test.mjs",
+      "requiredTests": [
+        "Selected referral activity marks only current published Standard launch rows through the owned app runtime"
       ]
     }
   ]

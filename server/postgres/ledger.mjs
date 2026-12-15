@@ -144,8 +144,10 @@ export async function migrate(pool) {
 }
 
 async function readState(client,isolation=null) {
+  const privateScans=isolation?.component==='custody'
+    ? " WHERE bucket<>'appTradeReferralScans' UNION ALL SELECT 'appTradeReferralScans',quote_id,payload FROM funded_private.trade_referral_scans" : '';
   const meta = await client.query('SELECT version, last_indexed_at FROM state_meta WHERE id = 1');
-  const rows = await client.query('SELECT bucket, entity_key, payload FROM public.state_entities'+(isolation?" UNION ALL SELECT bucket,entity_key,payload FROM funded_private."+(isolation.component==='custody'?'sealed_entities':'app_sealed_state')+" UNION ALL SELECT 'devnetGenerations'::text AS bucket,entity_key,payload FROM funded_private."+(isolation.component==='custody'?'generation_registry':'generation_history'):''));
+  const rows = await client.query('SELECT bucket, entity_key, payload FROM public.state_entities'+privateScans+(isolation?" UNION ALL SELECT bucket,entity_key,payload FROM funded_private."+(isolation.component==='custody'?'sealed_entities':'app_sealed_state')+" UNION ALL SELECT 'devnetGenerations'::text AS bucket,entity_key,payload FROM funded_private."+(isolation.component==='custody'?'generation_registry':'generation_history'):''));
   const state = initialState();
   if(isolation?.component==='custody'){state.launchSetupSources={};state.launchSetupServiceQuotes={};}
   state.devnetGenerations={};state.devnetGenerationLaunchPreparations={};state.devnetGenerationSources={};
@@ -293,7 +295,11 @@ export function createLedgerRepository({ pool, ensureReady,captureOwnedState,iso
               if (prior?.xUserId) directoryChanges.add(String(prior.xUserId));
               if (value.xUserId) directoryChanges.add(String(value.xUserId));
             }
-            if(isolation&&DEVNET_SEALED_BUCKETS.includes(bucket))await client.query('INSERT INTO funded_private.sealed_entities(bucket,entity_key,payload) VALUES($1,$2,$3::jsonb)',[bucket,key,encoded]);else await client.query('INSERT INTO public.state_entities (bucket, entity_key, payload) VALUES ($1, $2, $3::jsonb) ON CONFLICT (bucket, entity_key) DO UPDATE SET payload = EXCLUDED.payload', [bucket, key, encoded]);
+            if(isolation?.component==='custody'&&bucket==='appTradeReferralScans'){
+              const {requirePrivateTradeScanCheckpoint}=await import('../custody-trade-referral-scans.mjs');
+              requirePrivateTradeScanCheckpoint({state,key,row:value});
+              await client.query('INSERT INTO funded_private.trade_referral_scans(quote_id,payload) VALUES($1,$2::jsonb) ON CONFLICT (quote_id) DO UPDATE SET payload=EXCLUDED.payload',[key,encoded]);
+            }else if(isolation&&DEVNET_SEALED_BUCKETS.includes(bucket))await client.query('INSERT INTO funded_private.sealed_entities(bucket,entity_key,payload) VALUES($1,$2,$3::jsonb)',[bucket,key,encoded]);else await client.query('INSERT INTO public.state_entities (bucket, entity_key, payload) VALUES ($1, $2, $3::jsonb) ON CONFLICT (bucket, entity_key) DO UPDATE SET payload = EXCLUDED.payload', [bucket, key, encoded]);
             await project(client, bucket, key, value);
           }
           for (const key of previous.keys()) if (!Object.hasOwn(current, key)) {
@@ -302,6 +308,7 @@ export function createLedgerRepository({ pool, ensureReady,captureOwnedState,iso
               const prior = JSON.parse(previous.get(key));
               if (prior.xUserId) directoryChanges.add(String(prior.xUserId));
             }
+            assert(isolation?.component!=='custody'||bucket!=='appTradeReferralScans','Private trade scans cannot disappear.');
             assert(!isolation||!DEVNET_PROTECTED_BUCKETS.includes(bucket),'Sealed SQL evidence cannot be deleted.');await client.query('DELETE FROM public.state_entities WHERE bucket = $1 AND entity_key = $2', [bucket, key]);
             await project(client, bucket, key, null);
           }

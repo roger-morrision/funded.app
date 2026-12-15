@@ -27,6 +27,8 @@ test('public signing preparation verifies complete fabricated Mainnet program by
  assert.equal(result.executionSupport.launchSignatureCollection,'not-implemented');
  assert.equal(result.executionSupport.launchSignatureAssembly,'implemented-offline-independent-fragments-library-only');
  assert.equal(result.executionSupport.launchSignatureHandoff,'implemented-durable-cumulative-library-unadmitted');
+ assert.equal(result.executionSupport.launchApplicationRoutes,'prepare-handoff-recover-register-http-blocked');
+ assert.equal(result.executionSupport.launchApplicationStore,'startup-owned-isolated-postgres-unadmitted');
  assert.equal(result.executionSupport.launchOriginalTransport,'implemented-durable-single-send-library-unadmitted');
  assert.equal(result.executionSupport.launchTransport,'not-implemented');
  assert.equal(result.executionSupport.signingEnabled,false);assert.equal(result.executionSupport.financialAdmission,false);assert.equal(result.executionSupport.activationAuthorized,false);

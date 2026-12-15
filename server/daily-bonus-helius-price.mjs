@@ -74,12 +74,12 @@ export function decodeFinalizedPythUpdate(transaction, { signature, account, id,
   return null;
 }
 
-async function priceReadWithin(signal,read,operation){
+async function priceReadWithin(signal,read){
   signal.throwIfAborted();let rejectAbort;
   const aborted=new Promise((_,reject)=>{rejectAbort=()=>reject(signal.reason);signal.addEventListener('abort',rejectAbort,{once:true});});
   try{
-    const raw=()=>Promise.resolve().then(()=>{signal.throwIfAborted();return read();});
-    const value=await Promise.race([operation?trackProcessOperation(operation,raw):raw(),aborted]);
+    const raw=Promise.resolve().then(()=>{signal.throwIfAborted();return read();});
+    const value=await Promise.race([raw,aborted]);
     signal.throwIfAborted();return value;
   }finally{signal.removeEventListener('abort',rejectAbort);}
 }
@@ -199,13 +199,15 @@ export function createHeliusBonusPriceReader({ rpcUrl, fetchImpl = globalThis.fe
       if(signal?.aborted)return signal.reason;
       return error instanceof HistoricalPriceRpcError?error:failure(requestSignal.aborted?'deadline':'transport');
     };
+    // Race the caller against cancellation below. Keep the queue and lifecycle
+    // attached to actual fetch/body completion even if the provider ignores abort.
     const task=trackProcessOperation('daily-bonus-price-request',()=>queue.then(async()=>{
       for(let attempt=0;attempt<=max429Retries;attempt++){
         await wait(minIntervalMs);active();attempts++;
-        const response=await priceReadWithin(requestSignal,()=>{
+        const response=await trackProcessOperation('daily-bonus-price-fetch',()=>{
           active();return fetchImpl(url,{method:'POST',headers:{'content-type':'application/json'},
             body:JSON.stringify({jsonrpc:'2.0',id:1,method,params}),signal:requestSignal});
-        },'daily-bonus-price-fetch');
+        });
         httpStatus=response.status;
         if(response.status===429){
           const delay=retryAfterMilliseconds(response.headers?.get('retry-after'),Date.now());
@@ -213,11 +215,11 @@ export function createHeliusBonusPriceReader({ rpcUrl, fetchImpl = globalThis.fe
         }
         active();
         if(response.status===429&&attempt<max429Retries){
-          if(typeof response.arrayBuffer==='function')await priceReadWithin(requestSignal,()=>response.arrayBuffer(),'daily-bonus-price-body');
+          if(typeof response.arrayBuffer==='function')await trackProcessOperation('daily-bonus-price-body',()=>response.arrayBuffer());
           await wait(retryBaseMs*2**attempt);continue;
         }
         if(!response.ok)throw failure('http');
-        const body=await priceReadWithin(requestSignal,()=>response.json(),'daily-bonus-price-body');
+        const body=await trackProcessOperation('daily-bonus-price-body',()=>response.json());
         active();
         if(body.error){rpcCode=body.error.code;throw failure('rpc');}
         return body.result;

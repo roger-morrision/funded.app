@@ -74,19 +74,61 @@ test('Quick Buy uses the activated RICH pool route before one wallet approval',a
     assert.deepEqual(errors,[]);
   }finally{await browser.close();await server.close();}
 });
-test('Quick Buy directs a remote Phantom wallet to the current app host before trade preparation',async()=>{
+test('Quick Buy prepares a native trade and requests one remote Phantom approval',async()=>{
   const {browser,page,server}=await fixture();
   try{
     await page.evaluate(()=>{window.app.wallet.remoteMobile=true;});
-    const host=new URL(page.url()).host;
     const toggle=page.getByRole('button',{name:'Quick Buy TEST'});
     await toggle.click();
     await page.getByRole('link',{name:'Buy 0.5 SOL',exact:true}).click();
-    await expect.poll(()=>page.evaluate(()=>window.toasts.at(-1))).toBe(
-      `Open ${host} inside the Phantom app to buy with your phone wallet.`
-    );
+    await expect.poll(()=>page.evaluate(()=>window.approvals.length)).toBe(1);
     await expect(toggle).toHaveText('Quick Buy');
-    assert.deepEqual(await page.evaluate(()=>({prepared:window.prepared,approvals:window.approvals})),{prepared:[],approvals:[]});
+    assert.deepEqual(await page.evaluate(()=>({prepared:window.prepared,approvals:window.approvals})),{
+      prepared:[{mint,amount:'0.5'}],approvals:[{mint,amount:'0.5'}]});
+    assert.match(await page.evaluate(()=>window.toasts.at(-1)),/cancelled in the wallet/);
+  }finally{await browser.close();await server.close();}
+});
+test('Quick Buy preserves an uncertain signed original and refuses another approval for the same wallet and mint',async()=>{
+  const {browser,page,server}=await fixture();
+  try{
+    await page.route('**/pump-trading.js*',route=>route.fulfill({contentType:'text/javascript',body:`
+      export async function buildTradeTransaction(input){window.prepared.push(input.amount);return{quoteSymbol:'SOL',feePolicy:{}};}
+      export async function submitTrade(input){await input.provider.signTransaction({});await input.onPrepared({signature:'2'.repeat(88),lastValidBlockHeight:123});throw Error('RPC connection interrupted after send');}
+    `}));
+    const toggle=page.getByRole('button',{name:'Quick Buy TEST'});
+    await toggle.click();await page.getByRole('link',{name:'Buy 0.5 SOL',exact:true}).click();
+    await expect.poll(()=>page.evaluate(()=>window.toasts.at(-1))).toBe('RPC connection interrupted after send');
+    await toggle.click();await page.getByRole('link',{name:'Buy 1 SOL',exact:true}).click();
+    await expect.poll(()=>page.evaluate(()=>window.toasts.at(-1))).toMatch(/previous trade.*verification/i);
+    assert.equal(await page.evaluate(()=>window.prepared.length),1);
+    assert.equal(await page.evaluate(()=>window.approvals.length),1);
+    assert.deepEqual(await page.evaluate(async()=>{
+      const rows=(await import('/src/features/experience/trade-recovery-store.js')).readTradeRecovery();
+      return rows.map(({signature,lastValidBlockHeight,broadcastUncertain,state})=>({signature,lastValidBlockHeight,broadcastUncertain,state}));
+    }),[{signature:'2'.repeat(88),lastValidBlockHeight:123,broadcastUncertain:true,state:'pending'}]);
+  }finally{await browser.close();await server.close();}
+});
+test('remote Quick Buy requires durable recovery before send and allows retry after a storage refusal',async()=>{
+  const {browser,page,server}=await fixture();
+  try{
+    await page.route('**/pump-trading.js*',route=>route.fulfill({contentType:'text/javascript',body:`
+      export async function buildTradeTransaction(input){window.prepared.push(input.amount);return{quoteSymbol:'SOL',feePolicy:{}};}
+      export async function submitTrade(input){await input.provider.signTransaction({});await input.onPrepared({signature:'3'.repeat(88),lastValidBlockHeight:123});window.sends++;return{signature:'3'.repeat(88)};}
+    `}));
+    await page.evaluate(()=>{
+      window.sends=0;window.app.wallet.remoteMobile=true;
+      const write=Storage.prototype.setItem;
+      Storage.prototype.setItem=function(key,value){if(key.startsWith('funded.trade-recovery.'))throw Error('Storage unavailable');return write.call(this,key,value);};
+      window.restoreTradeStorage=()=>{Storage.prototype.setItem=write;};
+    });
+    const toggle=page.getByRole('button',{name:'Quick Buy TEST'});
+    await toggle.click();await page.getByRole('link',{name:'Buy 0.5 SOL',exact:true}).click();
+    await expect.poll(()=>page.evaluate(()=>window.toasts.at(-1))).toMatch(/recovery.*saved.*nothing was submitted/i);
+    assert.equal(await page.evaluate(()=>window.sends),0);
+    await page.evaluate(()=>window.restoreTradeStorage());
+    await toggle.click();await page.getByRole('link',{name:'Buy 0.5 SOL',exact:true}).click();
+    await expect.poll(()=>page.evaluate(()=>window.sends)).toBe(1);
+    assert.equal(await page.evaluate(()=>window.approvals.length),2);
   }finally{await browser.close();await server.close();}
 });
 test('ported Quick Buy keeps Preparing feedback on its originating button and restores it after cancel or preparation failure',async()=>{

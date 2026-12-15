@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
+import {randomUUID} from 'node:crypto';
 import {chromium,expect} from '@playwright/test';
 import {createServer} from 'vite';
 
@@ -54,16 +55,14 @@ test('a bound unusable X approval shows a retained-original block through actual
  }finally{await browser.close();}
 });
 
-test('a timed-out X claim keeps unverified payout confirmation pending',async()=>{
+test('a timed-out X claim keeps unverified payout confirmation pending',async t=>{
+ const server=await createServer({cacheDir:'tmp/w9-vite-'+randomUUID(),server:{host:'127.0.0.1',port:0},logLevel:'silent'});t.after(()=>server.close());await server.listen();
  const browser=await chromium.launch();
  try{
   const page=await browser.newPage();
-  await page.route('http://claim-progress.test/**',async route=>{
-   const path=new URL(route.request().url()).pathname;
-   if(path==='/')return route.fulfill({contentType:'text/html',body:'<div id="progress"></div>'});
-   return route.fulfill({contentType:'text/javascript',body:await readFile(new URL('..'+path,import.meta.url),'utf8')});
-  });
-  await page.goto('http://claim-progress.test/');
+  // Use the actual dependency transform: wallet-claim imports bare bs58.
+  await page.route('**/claim-progress-fixture',route=>route.fulfill({contentType:'text/html',body:'<div id="progress"></div>'}));
+  await page.goto(`http://127.0.0.1:${server.httpServer.address().port}/claim-progress-fixture`);
   await page.clock.install();
   await page.evaluate(async()=>{
    const {createClaimProgress}=await import('/src/features/rewards/claim-progress.js');

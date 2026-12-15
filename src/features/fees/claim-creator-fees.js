@@ -8,7 +8,8 @@ export async function claimCreatorFees({session,mint,collectionSignature,amountL
   if(!proof||proof.mint!==mint||proof.collectionSignature!==collectionSignature
     ||proof.recipient!==session.address||proof.amount!==String(amountLamports))
     throw new Error(proof?.error||'Creator fee claim verification is unavailable.');
-  if(proof.status==='verification-pending'&&proof.signature)return proof;
+  if(proof.status==='verification-pending'&&(proof.signature
+    ||proof.source==='standard-v3-claim'&&proof.originalOnly===true&&proof.wallet===session.address&&proof.signature===null))return proof;
   if(proof.status!=='finalized'||!proof.signature||proof.balanceDeltaVerified!==true)
     throw new Error(proof.error||'Payment needs verification. Check the existing claim before retrying.');
   return proof;

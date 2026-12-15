@@ -1,0 +1,114 @@
+{
+  "kind": "disposable-devnet-bootstrap",
+  "observedAtUtc": "2026-12-15T08:43:31.627Z",
+  "sourceSha256": "a35d697127dab4ac38f01cbafe4bb17fe0ee3b9675dfd67b7df14f164ca97de2",
+  "images": [
+    "sha256:21ccf451ac269f14859897ec49ebadca097683852dbf6944ba4f9d34f9730457",
+    "sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73"
+  ],
+  "capturedSlot": 533285599,
+  "accountSlot": 533285599,
+  "snapshotSha256": "856b875bcb07662fae672c8ef75895dac1a1df88a84dcbbc0d7790c44f2a55dd",
+  "programDataSha256": "1210b68e76dc6c4fdf27918ac34439613a72a66ab2c6d14ed11c6351fcd9eddf",
+  "agencyRevision": "4",
+  "reserveLookup": {
+    "lastExtendedSlot": 528269551,
+    "addresses": 60,
+    "verifiedReceiptIndices": [
+      59,
+      59
+    ]
+  },
+  "pricePolicySha256": "ac98c5d51a05f8c06b00e8848c9f39db88f7d39e310e1178fa259f31c735aa35",
+  "checkedLocalPriceReview": false,
+  "checkedLocalPublicRoles": false,
+  "metadataOrigin": "https://funded.vip",
+  "keeperPolicySha256": "be0bb82e6038772b814c86de40bef2827970330a44cf86b47b3a337add641f82",
+  "automation": {
+    "operationsRecipientSha256": "44b846c88ad56b8486eedcf0124b37dad95fd6fa6e511207bf21d1f1a08982f0",
+    "currentDeploymentApproval": false,
+    "origin": "disposable",
+    "categories": [
+      "community-funding",
+      "holder-reward-funding"
+    ],
+    "appAndPrimaryOnly": [
+      "FUNDED_V3_AUTO_DISBURSEMENT_ENABLED",
+      "FUNDED_V3_OPERATIONS_PAYOUT_ENABLED",
+      "FUNDED_V3_CREATOR_WALLET_PAYOUT_ENABLED",
+      "FUNDED_V3_REFERRAL_PAYOUT_ENABLED",
+      "FUNDED_APP_TRADE_REFERRALS_ENABLED"
+    ]
+  },
+  "http": {
+    "health": 200,
+    "launchConfig": 200,
+    "anonymousRecovery": 401,
+    "anonymousKeeper": 401,
+    "unknownCollectionSource": 409,
+    "unknownSettlementSource": 409,
+    "unknownCommunityFundingSource": 409,
+    "unknownHolderRewardFundingSource": 409,
+    "newLaunchReady": false,
+    "cleanShutdown": true
+  },
+  "storage": {
+    "roles": 4,
+    "activeReleases": 1,
+    "stateVersion": 4,
+    "sealedEntries": 0
+  },
+  "policySha256": "df0456a7ac3316e837c5012c2dbebc02a44b066ad31e6a4d63ee4d445af28010",
+  "generationIdentityDigest": "0a9e26f8fd3575f18a7dd54fa131a639aacf7e890d6c56465b095fec9a8c8127",
+  "runtimeReleaseDigest": "cd6f67858cee7d7382a18725902ebf9a96e843c18f2cc50cd8b75fbdba23ad64",
+  "checks": [
+    {
+      "component": "operator",
+      "reads": {
+        "getGenesisHash": 6,
+        "getSlot": 6,
+        "getBlock": 6,
+        "getMultipleAccounts": 6
+      }
+    },
+    {
+      "component": "http",
+      "reads": {
+        "getGenesisHash": 1,
+        "getSlot": 1,
+        "getBlock": 1,
+        "getMultipleAccounts": 1
+      }
+    },
+    {
+      "component": "primary",
+      "reads": {
+        "getGenesisHash": 3,
+        "getSlot": 3,
+        "getBlock": 3,
+        "getMultipleAccounts": 3
+      }
+    },
+    {
+      "component": "price",
+      "reads": {
+        "getGenesisHash": 8,
+        "getSlot": 6,
+        "getBlock": 4,
+        "getMultipleAccounts": 8
+      }
+    },
+    {
+      "component": "app",
+      "reads": {
+        "getGenesisHash": 1,
+        "getSlot": 1,
+        "getBlock": 1,
+        "getMultipleAccounts": 1
+      }
+    }
+  ],
+  "financialAdmission": false,
+  "signingAllowed": false,
+  "transportAllowed": false
+}

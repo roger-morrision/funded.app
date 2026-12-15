@@ -12,6 +12,7 @@ import {bitmapPaid,rewardDiscriminator} from './reward-rent.mjs';
 import {findRewardPayout,rewardPayoutProof} from './reward-payout-evidence.mjs';
 import {loadFinalizedV3RewardFunding} from './v3-reward-funding-proof.mjs';
 import {loadRowFunding} from './v3-batch-funding.mjs';
+import {checkHistoryFundingBatch,checkHistoryFundingProof} from './v3-history-funding.mjs';
 import {holderFunding,creatorRewardHolderLamports,expectedCreatorRewardAmount} from './v3-reward-funding-records.mjs';
 import {v3SourceAllocation,residualDisbursementId} from './v3-residual-source.mjs';
 import {v3DisbursementId} from './v3-disbursement-id.mjs';
@@ -28,16 +29,18 @@ const address=/^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 const signature=/^[1-9A-HJ-NP-Za-km-z]{64,88}$/;
 const safe=n=>Number.isSafeInteger(n)&&n>=0;
 
-function sources(state,schedule){
+function sources(state,schedule,cluster){
  const keys=schedule.kind==='holder'?schedule.poolIds?.map(id=>{
   assert(typeof id==='string'&&id.startsWith('v3:'));return id.slice(3);
  }):schedule.batch?.sources?.map(row=>row.source)||[schedule.sourceId];
  assert(Array.isArray(keys)&&keys.length>0&&new Set(keys).size===keys.length);
  return keys.map(sourceKey=>{
   const identity=v3SourceAllocation(state,sourceKey),source=identity.collectionSignature;
+  const dedicatedHolder=schedule.kind==='holder'&&Boolean(state.v3HolderRewardFunding?.[sourceKey]);
+  const funding=schedule.kind==='holder'?holderFunding(state,sourceKey):state.v3CreatorRewardFunding?.[sourceKey];
+  const batch=checkHistoryFundingBatch({state,cluster,kind:dedicatedHolder?'holder-reward':'creator-reward',row:funding});
   return {...identity,collection:state.collections?.[source],settlement:state.v3Settlements?.[source],
-   funding:schedule.kind==='holder'?holderFunding(state,sourceKey):state.v3CreatorRewardFunding?.[sourceKey],
-   dedicatedHolder:Boolean(state.v3HolderRewardFunding?.[sourceKey]),claim:state.v3XClaims?.[sourceKey]};
+   funding,dedicatedHolder,fundingMembers:batch.members,claim:state.v3XClaims?.[sourceKey]};
  });
 }
 
@@ -45,7 +48,7 @@ function sources(state,schedule){
 // after this verifier, a funding source, a native namespace or a manifest changes.
 export function automaticPaymentProofIdentity({state,ledger,schedule,recipient,payment,cluster}){
  return createHash('sha256').update(JSON.stringify({verifier:'v3-native-automatic-v1',cluster,schedule,recipient,payment,
-  launch:state.launches?.[schedule.mint],sources:sources(state,schedule),
+  launch:state.launches?.[schedule.mint],sources:sources(state,schedule,cluster),
   pools:schedule.poolIds?.map(id=>ledger.rewardPools?.[id])})).digest('hex');
 }
 
@@ -93,7 +96,7 @@ export async function loadV3AutomaticPayment({connection,state,ledger,schedule,r
  const router=String(deriveMintRouterV3(program,schedule.mint).address);
  assert(route.scope==='per-mint-v3'&&route.router===router&&launch.creator===router&&address.test(launch.creatorWallet));
  assert((await verifyMintRouterV3Account({connection,programId:program,mint:schedule.mint,initialAuthority:route.initialAuthority})).verified);
- const members=sources(state,schedule),manifest=schedule.manifest,leaf=manifest?.leaves?.find(row=>row.recipient===recipient);
+ const members=sources(state,schedule,cluster),manifest=schedule.manifest,leaf=manifest?.leaves?.find(row=>row.recipient===recipient);
  assert(leaf&&manifest.asset==='SOL'&&payment.amount===leaf.amount&&/^[1-9]\d*$/.test(leaf.amount)
   &&BigInt(leaf.amount)<=BigInt(Number.MAX_SAFE_INTEGER)&&verifyRewardProof({cycleId:manifest.cycleId,asset:'SOL',...leaf,root:manifest.root}));
  assert(isDeepStrictEqual(manifest,buildRewardManifest({cycleId:manifest.cycleId,asset:'SOL',allocations:manifest.leaves})), 'Frozen reward manifest differs.');
@@ -130,6 +133,8 @@ export async function loadV3AutomaticPayment({connection,state,ledger,schedule,r
   const amount=schedule.kind==='holder'&&member.dedicatedHolder?directed.holderLamports:String(expectedCreatorRewardAmount(funding,directed));
   assert(funding.amount===amount);
   if(schedule.kind==='holder'){
+   if(!member.dedicatedHolder)assert(!funding.batch&&holder>0n&&holder===BigInt(directed.holderLamports)
+    &&BigInt(funding.amount)===BigInt(directed.xLamports)+holder,'Combined transfer lacks the allocated holder share.');
    const pool=ledger.rewardPools?.[`v3:${member.ledgerKey}`];
    assert(pool?.amount===directed.holderLamports&&pool.scheduleId===schedule.id&&pool.status==='assigned'&&pool.asset==='SOL'&&pool.kind==='holder');
    totalHolder+=BigInt(directed.holderLamports);
@@ -144,7 +149,9 @@ export async function loadV3AutomaticPayment({connection,state,ledger,schedule,r
    programId:program,mint:schedule.mint,authority:fundAuthority,creator:launch.creatorWallet,initialAuthority:route.initialAuthority,
    withdrawalId,category:0,amount,recipient:String(addresses.vault),split:route.protocolSplit,protectedPolicy:funding.protectedPolicy===true,beneficiary:1,
    holderAmount:schedule.kind==='holder'&&member.dedicatedHolder?BigInt(amount):holder},source);
-  assert(proof?.balanceDeltaVerified&&proof.signature===funding.signature&&proof.recipient===String(addresses.vault)&&proof.amount===funding.amount);
+  assert(proof?.balanceDeltaVerified&&proof.signature===funding.signature&&proof.recipient===String(addresses.vault)
+   &&proof.amount===funding.amount&&proof.slot<=tx.slot);
+  checkHistoryFundingProof(member.fundingMembers,proof);
  }
  if(schedule.kind==='x'){
   const expected=xClaimPayoutExpectation(members[0].ledgerKey,members[0].claim,schedule);

@@ -6,12 +6,14 @@ const gate=()=>{let resolve;const promise=new Promise(done=>{resolve=done;});ret
 function fixture(){
   const saved=new Map(),events=[],statuses=[];
   const f={saved,events,statuses,signs:0,posts:0,current:true,policy:{mint,signature:'1'.repeat(88)}};
-  f.storage={setItem:(k,v)=>saved.set(k,v),removeItem:k=>saved.delete(k)};
-  f.session={provider:{signMessage:async()=>{f.signs++;return new Uint8Array(64);}}};
+  Object.assign(f.policy,{creatorWallet:'creator',cluster:'devnet',pumpFeeRoute:{transaction:f.policy.signature}});
+  saved.set('funded.launch.'+mint,JSON.stringify(f.policy));
+  f.storage={getItem:k=>saved.get(k),setItem:(k,v)=>saved.set(k,v),removeItem:k=>saved.delete(k)};
+  f.session={address:'creator',provider:{signMessage:async()=>{f.signs++;return new Uint8Array(64);}}};
   f.app={assertWalletSessionCurrent:()=>{if(!f.current)throw Error('Wallet changed');},
     launchPolicyStatement:async()=> 'exact saved policy',bs58:{encode:()=> 'saved-signature'},
     setLaunchStatus:message=>statuses.push(message),recordLaunchEvent:(id,event)=>events.push({id,...event}),
-    apiRequest:async(path,request)=>{f.posts++;assert.equal(path,'/api/launches');assert.equal(request.method,'POST');return{available:true,data:{mint,cluster:'devnet',onchainVerified:true}};}};
+    apiRequest:async(path,request)=>{f.posts++;assert.equal(path,'/api/launches');assert.equal(request.method,'POST');return{available:true,data:{...f.policy,onchainVerified:true}};}};
   f.run=()=>finishLaunchRegistration(f.app,{policy:f.policy,session:f.session,journalId:'original-launch',storage:f.storage});
   return f;
 }
@@ -23,7 +25,7 @@ test('registration waits for message approval and verified API confirmation befo
   assert.equal(f.signs,1);assert.equal(f.posts,0);assert.equal(f.events.length,0);
   approval.resolve(new Uint8Array(64));await new Promise(setImmediate);
   assert.equal(f.posts,1);assert.equal(f.events.length,0);assert(f.saved.has('funded.launch.'+mint));
-  api.resolve({available:true,data:{mint,cluster:'devnet',onchainVerified:true}});await pending;
+  api.resolve({available:true,data:{...f.policy,onchainVerified:true}});await pending;
   assert.deepEqual(f.events,[{id:'original-launch',state:'completed',mint,signature:f.policy.signature}]);
   assert.equal(f.saved.size,0);
 });

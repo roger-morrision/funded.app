@@ -13,6 +13,8 @@ function unavailableMessage(error, subject) {
 
 export function fundedBuyFailureMessage(error, phase = 'preview') {
   const detail = String(error?.message || '');
+  if(error?.code==='TRADE_RECOVERY_STORAGE_REQUIRED')
+    return 'The signed trade recovery record could not be saved. Nothing was submitted. Allow browser storage and retry.';
   if (/invalid trade (transaction|signature)|changed the reviewed trade|returned a different transaction/i.test(detail))
     return 'The wallet response did not match the reviewed transaction. Nothing was submitted. Reconnect your wallet and preview again.';
   if (/insufficient (funds|lamports|SOL)|debit an account but found no record/i.test(detail))

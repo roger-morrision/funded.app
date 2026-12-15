@@ -13,7 +13,9 @@ export function mainnetExecutionSupport(){return{
  launchSignatureAssembly:'implemented-offline-independent-fragments-library-only',
  launchSignatureHandoff:'implemented-durable-cumulative-library-unadmitted',
  launchOriginalTransport:'implemented-durable-single-send-library-unadmitted',
- // Application route/wallet integration is separate from these gated libraries.
+ launchApplicationRoutes:'prepare-handoff-recover-register-http-blocked',
+ launchApplicationStore:'startup-owned-isolated-postgres-unadmitted',
+ // The route has no browser or custody signing issuer and cannot send.
  launchSignatureCollection:'not-implemented',launchTransport:'not-implemented',
  applicationSignerService:'devnet-only',priceSignerService:'devnet-only',
  mainnetBuybackPriceService:'implemented-separate-runtime-unadmitted',

@@ -2,6 +2,7 @@ import { readDeveloperLockSeconds } from '../../../developer-lock-period.js';
 import { devnetLaunchMetadataUri } from '../../../devnet-metadata.js';
 import { launchEstimateRetry } from '../../features/launch/estimate-refresh.js';
 import { refreshServiceFees, quoteLaunchServiceFee } from '../../features/fees/service-fees-client.js';
+import {readCustodyStandardEstimate,custodyStandardEstimateInstructions} from '../../features/launch/custody-standard-estimate.js';
 // Dependencies and mutable application state are read live through appState.
 export function createWalletMetricsController(appState) {
   // app-source: 645
@@ -28,9 +29,12 @@ export function createWalletMetricsController(appState) {
       // Launch transaction builders (and their Solana libraries) load with the wallet, not with every page.
       const [{ promotionBurnStep }, { developerLockLaunchInstructions }, { launchServiceFeeInstructions }] = await Promise.all([
         import('../../../launch-promotion-receipt.js'), import('../../../developer-token-lock.js'), import('../../../launch-service-fee.js')]);
-      const fees = await refreshServiceFees(appState);
+      const privateStandard=appState.feeRouterState?.v3FeeRouter?.standardLaunch===true;
+      if(privateStandard&&(appState.getCreatorBuySol()>0||appState.getLaunchBurnPolicy().requiresBurn||appState.getFeeDistributionInputs().solClaimPercent>0||document.querySelector('#launch-pair-select')?.value))
+        throw Error('Private Standard launch supports SOL without a developer buy, promotion or X allocation.');
+      const serviceQuote=privateStandard?await readCustodyStandardEstimate(appState,session)
+        :await quoteLaunchServiceFee(appState,await refreshServiceFees(appState),session.address);
       appState.assertWalletSessionCurrent(session);
-      const serviceQuote=await quoteLaunchServiceFee(appState,fees,session.address);
       balanceReadStarted = true;
       const balance = await appState.connection.getBalance(payer, 'confirmed');
       fetchedBalance = balance;
@@ -70,13 +74,14 @@ export function createWalletMetricsController(appState) {
       const BN = (await import('bn.js')).default;
       const quoteTokenProgram = pair ? (await appState.connection.getAccountInfo(new PublicKey(pair.quoteMint)))?.owner : null;
       if (pair && !quoteTokenProgram) throw new Error('The paired token was not found on Solana.');
+      const estimateUri=privateStandard?devnetLaunchMetadataUri(mint.publicKey.toBase58(),'https://funded.vip'):devnetLaunchMetadataUri(mint.publicKey.toBase58());
       const launchInstructions = pair
         ? await PUMP_SDK.createV2AndBuyV2Instructions({ global:initialBuy.global, mint: mint.publicKey, name: input.name, symbol: input.symbol,
-          uri: devnetLaunchMetadataUri(mint.publicKey.toBase58()), creator: router, user: payer, amount: new BN(initialBuy.amountBaseUnits.toString()),
+          uri: estimateUri, creator: router, user: payer, amount: new BN(initialBuy.amountBaseUnits.toString()),
           quoteAmount: new BN(initialBuy.maxSolAmountLamports.toString()), mayhemMode: false, quoteMint: new PublicKey(pair.quoteMint), quoteTokenProgram, holderReward: false })
         : initialBuy.amountBaseUnits > 0n
-        ? await PUMP_SDK.createV2AndBuyInstructions({ global:initialBuy.global, mint: mint.publicKey, name: input.name, symbol: input.symbol, uri: devnetLaunchMetadataUri(mint.publicKey.toBase58()), creator: router, user: payer, amount: new (await import('bn.js')).default(initialBuy.amountBaseUnits.toString()), solAmount: new (await import('bn.js')).default(initialBuy.solAmountLamports.toString()), mayhemMode: false, cashback: false, holderReward: false })
-        : [await PUMP_SDK.createV2Instruction({ mint: mint.publicKey, name: input.name, symbol: input.symbol, uri: devnetLaunchMetadataUri(mint.publicKey.toBase58()), creator: router, user: payer, mayhemMode: false, holderReward: false })];
+        ? await PUMP_SDK.createV2AndBuyInstructions({ global:initialBuy.global, mint: mint.publicKey, name: input.name, symbol: input.symbol, uri: estimateUri, creator: router, user: payer, amount: new (await import('bn.js')).default(initialBuy.amountBaseUnits.toString()), solAmount: new (await import('bn.js')).default(initialBuy.solAmountLamports.toString()), mayhemMode: false, cashback: false, holderReward: false })
+        : [await PUMP_SDK.createV2Instruction({ mint: mint.publicKey, name: input.name, symbol: input.symbol, uri: estimateUri, creator: router, user: payer, mayhemMode: false, holderReward: false })];
       const launchBurn = appState.getLaunchBurnPolicy();
       const burnPlan = launchBurn.requiresBurn
         ? await prepareFundedLaunchBurn({ connection: appState.connection, payer, fundedMint: launchBurn.fundedMint, amountTokens: launchBurn.amountTokens })
@@ -94,7 +99,7 @@ export function createWalletMetricsController(appState) {
         const latest = await appState.connection.getLatestBlockhash('finalized');
         plan = await appState.buildPumpLaunchPlan({ payer, mint, blockhash: latest.blockhash, launchInstructions,
           mintRouterInstruction: mintRouter?.instruction, reserveInstructions:[...reserve.instructions,...developerLockLaunchInstructions({mint:mint.publicKey,creator:payer,
-            amount:pair?0n:developerBuy.amountBaseUnits,config:reserveConfig.developerTokenLock,quoteId:serviceQuote.id,lockSeconds:readDeveloperLockSeconds()}),...launchServiceFeeInstructions({payer,mint:mint.publicKey,quote:serviceQuote,escrowReceiptMarker:!pair&&developerBuy.amountBaseUnits>0n})], lookupTable });
+            amount:pair?0n:developerBuy.amountBaseUnits,config:reserveConfig.developerTokenLock,quoteId:serviceQuote.id,lockSeconds:readDeveloperLockSeconds()}),...(privateStandard?custodyStandardEstimateInstructions({payer,mint:mint.publicKey,estimate:serviceQuote}):launchServiceFeeInstructions({payer,mint:mint.publicKey,quote:serviceQuote,escrowReceiptMarker:!pair&&developerBuy.amountBaseUnits>0n}))], lookupTable });
         if (burnPlan) plan.steps.unshift(promotionBurnStep({payer,mint,burnInstruction:burnPlan.instruction,
           quoteId:launchBurn.quoteId || 'launch_tier_0_0000000000000000',blockhash:latest.blockhash}));
         const estimateTransactions = plan.steps.map(step => step.transaction);

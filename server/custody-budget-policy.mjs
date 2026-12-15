@@ -3,6 +3,22 @@
 import assert from 'node:assert/strict';
 const amount=v=>{assert(typeof v==='string'&&/^(0|[1-9]\d*)$/.test(v),'Exact custody lamports required.');return BigInt(v);};
 export function custodyQuotePayers({authority,native}){
+ if(native.family==='reward'&&native.phase==='trade-referral'){
+  const claim=native.source.tradeReferral,p=native.policy,q=native.quote;
+  assert(p.kind==='trade-referral-claim-v1'&&claim.vault===p.vault&&claim.vault!==authority&&claim.wallet!==p.vault&&claim.wallet===q.feePayer
+   &&q.maximumAuthorityDebitLamports==='0'&&amount(q.maximumWalletDebitLamports)===amount(q.networkFeeLamports)+amount(q.walletRentLamports)&&amount(q.networkFeeLamports)>0n
+   &&amount(p.minimumVaultLamports)>0n&&amount(claim.amountRaw)>0n);
+  return [{payer:p.vault,maximumDebitLamports:claim.tokenProgram?'0':claim.amountRaw,floorLamports:p.minimumVaultLamports,floorComparison:'gte'}];
+ }
+ if(native.family==='reward'&&native.phase==='collection'){
+  const q=native.quote,p=native.policy;
+  assert(p.kind==='pump-curve-sol-collection'&&p.keeper!==authority&&typeof p.keeper==='string'&&p.keeper===q.feePayer
+    &&/^[a-f0-9]{64}$/.test(p.policySha256)&&amount(p.keeperFloorLamports)>0n&&!native.additionalCustodyPayers
+    &&amount(q.networkFeeLamports)>0n&&amount(q.networkFeeLamports)<=5000n&&q.priorityFeeLamports==='0'
+    &&q.maximumAuthorityDebitLamports==='0'&&q.maximumWalletDebitLamports==='0'&&q.authorityRentLamports==='0'
+    &&q.walletRentLamports==='0'&&Array.isArray(q.rentItems)&&!q.rentItems.length,'Dedicated fee-only keeper policy required.');
+  return[{payer:p.keeper,maximumDebitLamports:q.networkFeeLamports,floorLamports:p.keeperFloorLamports,floorComparison:'gte'}];
+ }
  assert(native.policy.authorityFloorLamports==='3000000000'&&['gte','gt'].includes(native.policy.authorityFloorComparison),'Fixed protected authority policy required.');
  const primary={payer:authority,maximumDebitLamports:String(amount(native.quote.maximumAuthorityDebitLamports)),floorLamports:'3000000000',floorComparison:native.policy.authorityFloorComparison},payers=[primary];
  for(const additional of native.additionalCustodyPayers||[]){
@@ -17,6 +33,13 @@ export function requireCustodyPayerCompatibility(saved,fresh){
  for(const p of fresh){const prior=saved.find(s=>s.payer===p.payer);assert(prior&&prior.floorLamports===p.floorLamports&&prior.floorComparison===p.floorComparison&&amount(p.maximumDebitLamports)<=amount(prior.maximumDebitLamports),'Current custody payer maximum or policy differs.');}
 }
 export function requireCustodyPayerBudgets({liabilities,balances,metadata,includeNew}){
+ for(const row of metadata){
+  if(row.family!=='reward'||row.phase!=='collection')continue;
+  const payers=row.payerLiabilities;
+  assert(Array.isArray(payers)&&payers.length===1&&typeof payers[0].payer==='string'&&payers[0].payer!==row.authority
+    &&amount(payers[0].maximumDebitLamports)>0n&&amount(payers[0].maximumDebitLamports)<=5000n
+    &&(row.terminalSlot===null||Number.isSafeInteger(row.terminalSlot)&&row.terminalSlot>0),'Complete keeper liability and terminal metadata required.');
+ }
  for(const liability of liabilities){
   const bank=balances.find(b=>b.authority===liability.payer);assert(bank&&Number.isSafeInteger(bank.slot)&&bank.slot>0,'Actual contextual custody payer balance required.');
   const related=metadata.filter(r=>custodyRowPayers(r).some(p=>p.payer===liability.payer)),floor=Math.max(0,...related.map(r=>r.terminalSlot||0));assert(bank.slot>=floor,'Fresh custody payer balance must include all native terminal slots.');

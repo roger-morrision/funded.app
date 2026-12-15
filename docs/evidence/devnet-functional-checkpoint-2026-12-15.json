@@ -1,0 +1,271 @@
+{
+  "schemaVersion": 1,
+  "observedAtUtc": "2026-12-15T09:58:02.997Z",
+  "status": "engineering-checkpoint-live-acceptance-open",
+  "branch": "codex/devnet-functional-recovery-20261215",
+  "sourceBaselineRevision": "36eecb2d0e5ee009d41b1ace2769325591f0f95d",
+  "localSecurity": {
+    "registeredPassed": 2530,
+    "layers": {
+      "unit": {
+        "path": "tmp/devnet-functional-security-unit-final.json",
+        "sha256": "8d96e1e9636218ab617a07d9b5098ba8f9672090ba1bbe460f963248bca3ead7",
+        "files": 99,
+        "counts": {
+          "tests": 396,
+          "passed": 396,
+          "failed": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "required": 391,
+        "requiredPassed": 391
+      },
+      "integration": {
+        "path": "tmp/devnet-functional-security-integration-final.json",
+        "sha256": "cf0883ec3b69b954ff4382d745bf2886d5e4100f872af4bad1772e65332e9371",
+        "files": 282,
+        "counts": {
+          "tests": 2099,
+          "passed": 2099,
+          "failed": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "required": 2026,
+        "requiredPassed": 2026
+      },
+      "browser": {
+        "path": "tmp/devnet-functional-security-browser-serial-final.json",
+        "sha256": "49c56471869dcfac844eea753bba4d44d115f3bdff1fa72f813fd23f4359e323",
+        "files": 7,
+        "counts": {
+          "tests": 31,
+          "passed": 31,
+          "failed": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "required": 31,
+        "requiredPassed": 31
+      },
+      "source": {
+        "path": "tmp/devnet-functional-security-source-final.json",
+        "sha256": "842abdbad799a3226ebe741f079080e262e0e335291a0c510890a992a64599bc",
+        "files": 2,
+        "counts": {
+          "tests": 4,
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "required": 4,
+        "requiredPassed": 4
+      }
+    }
+  },
+  "native": {
+    "registeredPassed": 143,
+    "uniqueCases": 143,
+    "requiredPassed": 137,
+    "reports": [
+      {
+        "path": "tmp/funded-devnet-custody-cf85d097-efc7-470d-a27f-8a44a7d5ec0d.json",
+        "sha256": "f22dbd002b3d91fc5a677178a86b020a7c07ca6e646409158dab6d2299877a32",
+        "sourceArchiveSha256": "f4a2338551136db7b4aa01502b6cf24f450cc816ac170cf5462bfdb7ee07add8",
+        "inventorySha256": "1848d24c2f4facd40ed5afba31592f56c91b6d5dc67c24da63399dca83474f87",
+        "counts": {
+          "tests": 4,
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "required": 4,
+        "requiredPassed": 4,
+        "cleanupConfirmed": true
+      },
+      {
+        "path": "tmp/funded-devnet-custody-a6d259b6-adf6-493d-bb88-7c7d7b4f86bb.json",
+        "sha256": "b9472237e7a57286cad7a51149432c856a07dbbe9d70d81ce368d5c6a28a442b",
+        "sourceArchiveSha256": "f4a2338551136db7b4aa01502b6cf24f450cc816ac170cf5462bfdb7ee07add8",
+        "inventorySha256": "39a16e5a0467983f92992044a506e0d69a22dcdce4dd8a4385f2c92ec92f3255",
+        "counts": {
+          "tests": 139,
+          "passed": 139,
+          "failed": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "required": 133,
+        "requiredPassed": 133,
+        "cleanupConfirmed": true
+      }
+    ],
+    "syntheticNative": true,
+    "liveAcceptance": false
+  },
+  "productionIntegration": {
+    "path": "tmp/devnet-functional-production-integration-final.json",
+    "sha256": "5fe6e279fe3e8911c12db6ccf688914f52f25aacf1df37004b8137be975ae54d",
+    "counts": {
+      "tests": 182,
+      "passed": 181,
+      "failed": 0,
+      "skipped": 1,
+      "todo": 0
+    },
+    "required": 177,
+    "requiredPassed": 177,
+    "skipped": [
+      {
+        "file": "tests/readiness/token-conversion-bootstrap.test.mjs",
+        "name": "file custody stays lazy through bootstrap and invalid requests, then signs after durable review once",
+        "status": "skipped"
+      }
+    ]
+  },
+  "browserConfigurationRepair": {
+    "proposalSha256": "266d3457ca3cf9149963907c68326c287ad8fb0e4e97fc089fb893b0941c6d23",
+    "changes": [
+      {
+        "path": "tests/claim-progress.browser.test.mjs",
+        "before": "f1628fb7e7693d18c5ed77ad4ab9e2b6edb2d05d5f6344e75430d609eaa62872",
+        "after": "1f6439bd5a9e4550a781bd9db938baf01c00198071e3957e5461d9afcf6507db"
+      },
+      {
+        "path": "tests/x-wallet-fee-ui.browser.test.mjs",
+        "before": "28ab638838b40fc5149eb4cd900eedbdd53d5b8298a1b10c8a8c880fe5d5406f",
+        "after": "806883d884f2a9eab8f240057ed25ebc9a02379d5a7e86d72bafcd5c87a2c27d"
+      }
+    ],
+    "nativeArchiveDifferences": [
+      "tests/claim-progress.browser.test.mjs",
+      "tests/x-wallet-fee-ui.browser.test.mjs"
+    ],
+    "allRuntimeAndNativeFilesUnchanged": true,
+    "baselineInterruption": {
+      "path": "tmp/devnet-browser-run-interruption.json",
+      "sha256": "5e34099b951c987e1ba8bfc9f12fa4310fd7219b0e7daacc1db08d4eda4bb044"
+    },
+    "qualification": "Full maintained browser layer passed after loading the existing project Vite configuration; individual timing comparisons remain confounded by host pressure."
+  },
+  "nativeArchiveComparison": {
+    "sourceFiles": 2249,
+    "changedSinceNativeArchive": [
+      "tests/claim-progress.browser.test.mjs",
+      "tests/x-wallet-fee-ui.browser.test.mjs"
+    ],
+    "allRuntimeAndNativeFilesUnchanged": true
+  },
+  "keylessStartup": [
+    {
+      "path": "tmp/devnet-composed-startup-final.json",
+      "sha256": "b2ff36c1a05c6d4367d3a1249c00342a33d4b153147a1e9a569b67125dbe3d86",
+      "stagingSourceSha256": "deac9192cd467b3be03bf2fac9e79c57fb0dccff697f2653deddb142ff799520",
+      "checks": [
+        "operator",
+        "http",
+        "primary",
+        "price",
+        "app"
+      ],
+      "http": {
+        "health": 200,
+        "launchConfig": 200,
+        "anonymousRecovery": 401,
+        "anonymousKeeper": 401,
+        "unknownCollectionSource": 409,
+        "unknownSettlementSource": 409,
+        "unknownCommunityFundingSource": 409,
+        "unknownHolderRewardFundingSource": 409,
+        "newLaunchReady": false,
+        "cleanShutdown": true
+      },
+      "roleChecks": null,
+      "financialAdmission": false,
+      "signingAllowed": false,
+      "transportAllowed": false
+    },
+    {
+      "path": "tmp/devnet-composed-role-startup-final.json",
+      "sha256": "466e968a3bee34ccac5db029c460787bf4c62c833e2f0beb32239303357a57a9",
+      "stagingSourceSha256": "deac9192cd467b3be03bf2fac9e79c57fb0dccff697f2653deddb142ff799520",
+      "checks": [
+        "operator",
+        "http",
+        "primary",
+        "price",
+        "app"
+      ],
+      "http": {
+        "health": 200,
+        "launchConfig": 200,
+        "anonymousRecovery": 401,
+        "anonymousKeeper": 401,
+        "unknownCollectionSource": 409,
+        "unknownSettlementSource": 409,
+        "unknownCommunityFundingSource": 409,
+        "unknownHolderRewardFundingSource": 409,
+        "newLaunchReady": false,
+        "cleanShutdown": true
+      },
+      "roleChecks": {
+        "authority": {
+          "matched": true,
+          "publicIdentitySha256": "3877e9e4e7d5c2cf1b32a52b93d5e64088963d4f11cc3c71f0c00962e9672a4a"
+        },
+        "keeper": {
+          "matched": true,
+          "publicIdentitySha256": "7a7dbdf437eb818cdc88e7f5ad1a0f91c3bbed2b8eb12e18d56c73e0521539a0"
+        },
+        "referral": {
+          "matched": true,
+          "publicIdentitySha256": "3c7469ef88b61bbf3de2dcd5cff949a85039a4c15421929f90d6509056e879f9"
+        },
+        "price": {
+          "matched": true,
+          "publicIdentitySha256": "4e708e474691d8def9b60320ce1d9035a6a57ee283ec33622e820b2320df7fb6"
+        }
+      },
+      "financialAdmission": false,
+      "signingAllowed": false,
+      "transportAllowed": false
+    }
+  ],
+  "keylessStartupLimit": "These earlier staged-source hashes are explicit keyless checkpoints; a reviewed release/image and final source-bound host packet remain required.",
+  "sourceChecks": {
+    "syntax": "tmp/devnet-functional-syntax-final.log",
+    "size": {
+      "path": "tmp/devnet-functional-size-final.log",
+      "sha256": "e7a22c3caeb6a6f4e25ab3a3187562478ef691343eb93a06bcd0a6f96718a737"
+    },
+    "writerSites": 381,
+    "unsupportedOrUnverifiedSites": 142,
+    "cssBudget": {
+      "files": 138,
+      "important": 537,
+      "importantMaximum": 538,
+      "hexColors": 2683
+    }
+  },
+  "financialAdmission": false,
+  "liveSigningPerformed": false,
+  "liveTransactionsSent": false,
+  "mainnetActivated": false,
+  "remainingTasks": "docs/remaining-tasks-parallel-handoff-2026-12-15.md",
+  "releaseGates": [
+    "reviewed source revision and production image byte provenance",
+    "isolated host mounts and policy/role/family requalification",
+    "genuine Devnet wallet/owner/funding/restart acceptance",
+    "W1-W8 remaining integrations and authentic acceptance inputs",
+    "all Mainnet acceptance after Devnet is cleared"
+  ],
+  "postVerificationFormatting": [
+    {
+      "path": "scripts/devnet-qualification/host-image-inventory.py",
+      "change": "Removed only the extra blank line at EOF flagged by git diff --cached --check."
+    }
+  ]
+}

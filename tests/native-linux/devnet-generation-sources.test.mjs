@@ -34,7 +34,7 @@ test('native new trade fee on existing quarantined asset binds one persisted eve
  const source={kind:'app-trade-fee',quoteId:event.quote.id,signature:event.signature},identity=await f.generation.inspectSource({source});
  const scope=requireDevnetGenerationSourceIdentity(identity);assert(Object.isFrozen(scope));assert.deepEqual(Object.keys(scope).sort(),['generation','generationIdentityDigest','nativeSignature','nativeSlot','source','sourceHash'].sort());assert.equal(scope.generation,f.generation);assert.equal(scope.nativeSlot,event.transaction.slot);assert.equal(scope.nativeSignature,event.signature);assert.equal(identity.native.slot,event.transaction.slot);assert.equal(identity.key.kind,'app-trade-fee');assert.equal(Object.keys((await f.store.read()).launches).length,0);
  assert.throws(()=>requireDevnetGenerationSourcePermit(identity),error=>error.status===503);
- assert.throws(()=>f.generation.requireSource({source,operation:'referral-claim',level:1,recipient:event.quote.upline[0]}),/unsupported/);
+ assert.throws(()=>f.generation.requireSource({source,operation:'referral-claim',level:1,recipient:event.quote.upline[0]}),/unsupported|Exact custody source fields/);
 });
 test('persisted native source membership cannot be removed or rewritten by ordinary repository updates',async t=>{
  const f=await generationSourceFixture(t),event=await tradeEventFixture(f);const receipt=await f.generation.verifyTradeFeeSource({quoteId:event.quote.id,signature:event.signature});

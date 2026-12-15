@@ -9,6 +9,7 @@ import {createAgencyProgressReader} from './agency-progress.mjs';
 import { createPublicTradeSharingRoutes } from './routes/public-trade-sharing.mjs';
 import {deploymentCluster,mainnetMutationBlocked} from './network-write-policy.mjs';
 import {startApplicationServices} from './application-services.mjs';
+import {createMainnetLaunchApplication} from './routes/mainnet-launch.mjs';
 import {createAppTradeReferralRuntime} from './app-trade-referral-runtime.mjs';
 import {publicPostAllowed} from './public-post-policy.mjs';
 import { createLaunchSupportRoutes } from './routes/launch-support.mjs';
@@ -387,7 +388,7 @@ const { handlePublicMetadata, handlePages } = createPageDelivery({
 });
 
 const { handleShareVisit, handleReferralActivity } = createReferralActivityRoutes({
-  store, body, clientKey, walletKey, referralSession, respond: json,
+  store, body, clientKey, walletKey, referralSession, respond: json,custodyRuntime:appCustody,
 });
 const serviceStatusLifecycle = createServiceStatusRoutes({
   store, solanaCluster, solanaRpcUrl, automaticRewardStore, launchPolicyConfig,
@@ -399,6 +400,7 @@ const {handleServiceStatus,handleOperationsStatus,handleKeeperStatus}=serviceSta
 const handleDevWalletRoutes = createDevWalletRoutes({ devMode, devWalletKeypair, body, respond: json });
 const handlePublicTradeSharing = createPublicTradeSharingRoutes({ store, solanaCluster, solanaRpcUrl, clientKey, respond: json });
 const { handleLaunchPreview, handleLaunchSupport } = createLaunchSupportRoutes({ store, body, id, respond: json });
+const mainnetLaunch=createMainnetLaunchApplication({cluster:solanaCluster,env:process.env,solanaRpcUrl,referralSession,body,respond:json});
 
 async function handle(req, res) {
   const requestId = applyHttpPolicy(req, res);
@@ -433,6 +435,7 @@ async function handle(req, res) {
     }
     if (req.method === 'POST' && url.pathname === '/api/solana/rpc') return await proxySolanaRpc(req, res);
     if (await appCustody?.handle(req,res,url)) return;
+    if (await mainnetLaunch?.handle(req,res,url)) return;
     if (await handleBoostRoutes(req, res, url, requestId)) return;
     if (await handleDevnetMetadataRoutes(req, res, url)) return;
     if (await handleDevWalletRoutes(req, res, url)) return;
@@ -493,4 +496,4 @@ async function handle(req, res) {
 
 await startApplicationServices({port,host,handle,solanaCluster,solanaRpcUrl,fundedTokenMint,getPrimaryRich,automaticRewardStore,
   v3AuthorityKeypair,keeperKeypair,referralPayoutKeypair,dailyBonusRuntime,store,appTradeReferrals,generationAdmission,
-  market:handleMainnetMarketRoutes,status:serviceStatusLifecycle,discovery:handleDiscoveryRoutes,tokenCache,productMetrics,walletReferralClient,custodyClient:appCustody});
+  market:handleMainnetMarketRoutes,status:serviceStatusLifecycle,discovery:handleDiscoveryRoutes,tokenCache,productMetrics,walletReferralClient,custodyClient:appCustody,mainnetLaunch});

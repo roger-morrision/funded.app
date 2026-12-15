@@ -1,6 +1,6 @@
 import { apiRequest } from './client.js';
 import { PRODUCT_EVENTS, productCounterExport } from './product-events.js';
-import { readLaunchJournal, recordLaunchEvent, policyMatchesJournal, journalRecovery, isLaunchReminderDismissed, dismissLaunchReminder } from './launch-journal.js';
+import { readLaunchJournal, recordLaunchEvent, policyMatchesJournal, journalRecovery, isLaunchReminderDismissed, dismissLaunchReminder,custodyLaunchNeedsRecovery } from './launch-journal.js';
 const $ = selector => document.querySelector(selector);
 
 const imageTools=document.createElement('div');imageTools.className='adoption-tools image-picker-actions';
@@ -35,12 +35,12 @@ for(const [selector,panelId] of [['#launch-status','launch-page-recovery-panel']
   feedback.setAttribute('role', 'status');
   feedback.hidden = true;
   recoveryHost.after(panel, feedback);
-  const launchSignature = row => row.events?.filter(event => event.step === 'launch' && event.signature).at(-1)?.signature
+  const launchSignature = row => row.events?.filter(event => ['launch','custody-standard'].includes(event.step) && event.signature).at(-1)?.signature
     || (['verification-pending', 'registration-pending'].includes(row.state) ? row.signature : null);
   const render = () => {
     const rows = readLaunchJournal().filter(row => row.cluster === 'devnet'
-      && ['submitted', 'confirmed', 'unknown', 'verification-pending', 'registration-pending'].includes(row.state)
-      && launchSignature(row)
+      && (custodyLaunchNeedsRecovery(row)||['submitted', 'confirmed', 'unknown', 'verification-pending', 'registration-pending'].includes(row.state))
+      && (launchSignature(row)||row.step==='custody-standard')
       && (panelId!=='launch-page-recovery-panel'||!isLaunchReminderDismissed(row)));
     panel.hidden = rows.length === 0;
     panel.replaceChildren();
@@ -57,12 +57,15 @@ for(const [selector,panelId] of [['#launch-status','launch-page-recovery-panel']
       const detail = document.createElement('p');
       detail.textContent = journalRecovery(row);
       const receipt = document.createElement('a');
-      receipt.href = `https://explorer.solana.com/tx/${encodeURIComponent(signature)}${import.meta.env?.VITE_SOLANA_CLUSTER==='mainnet-beta'?'':'?cluster=devnet'}`;
+      if(signature)receipt.href = `https://explorer.solana.com/tx/${encodeURIComponent(signature)}${import.meta.env?.VITE_SOLANA_CLUSTER==='mainnet-beta'?'':'?cluster=devnet'}`;
       receipt.target = '_blank'; receipt.rel = 'noopener noreferrer';
       receipt.textContent = 'Check original transaction ↗';
-      item.append(title, detail, receipt);
+      item.append(title, detail);if(signature)item.append(receipt);
       let saved = null;
       try { saved = JSON.parse(localStorage.getItem(`funded.launch.${row.mint}`) || 'null'); } catch { /* Keep the original receipt visible. */ }
+      if(!saved&&row.step==='custody-standard'){
+        try{saved=JSON.parse(localStorage.getItem(`funded.custody-standard.${row.mint}`)||'null');}catch{/* Keep the original receipt visible. */}
+      }
       if (saved?.mint === row.mint && saved.creatorWallet === row.payer) {
         const button = document.createElement('button');
         button.type = 'button'; button.className = 'secondary-button';
@@ -72,7 +75,7 @@ for(const [selector,panelId] of [['#launch-status','launch-page-recovery-panel']
           if(recoveringId)return;
           recoveringId=row.id;
           button.disabled = true;
-          feedback.textContent = 'Checking the original launch. No coin transaction will be sent.';
+          feedback.textContent = 'Checking the original launch and its saved receipt.';
           feedback.hidden=false;
           window.dispatchEvent(new CustomEvent('funded:recovery-result',{detail:{id:row.id,pending:true,message:feedback.textContent}}));
           window.dispatchEvent(new CustomEvent('funded:recover-registration',
