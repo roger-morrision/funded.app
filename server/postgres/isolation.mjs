@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {requireDevnetGenerationIsolation,requireDevnetGenerationCurrentPolicy} from '../devnet-generation-policy.mjs';
-export const DEVNET_SEALED_BUCKETS=Object.freeze(['devnetGenerationLaunchPreparations','devnetGenerationSources','appTradeReferralQuotes','appTradeReferralReceipts','referralCodes','referralWallets','referralAttributions','walletAttributionChallenges','walletAttributionRedemptions','custodyMonetaryCaptures','custodyPreparations','custodyPreparationAliases','custodyWalletPartials','launchSetupSources','launchSetupServiceQuotes']);
+export const DEVNET_SEALED_BUCKETS=Object.freeze(['devnetGenerationLaunchPreparations','devnetGenerationSources','appTradeReferralQuotes','appTradeReferralReceipts','referralCodes','referralWallets','referralAttributions','walletAttributionChallenges','walletAttributionRedemptions','custodyMonetaryCaptures','custodyPreparations','custodyPreparationAliases','custodyWalletPartials','launchSetupSources','launchSetupServiceQuotes','launchPromotionQuotes']);
 export const DEVNET_PROTECTED_BUCKETS=Object.freeze(['devnetGenerations',...DEVNET_SEALED_BUCKETS]);
 const hash=s=>createHash('sha256').update(s).digest('hex'),identifier=s=>{assert(typeof s==='string'&&/^[a-z][a-z0-9_]{2,62}$/.test(s));return '"'+s+'"';};
 let contract;
