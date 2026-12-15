@@ -10,6 +10,7 @@ import { readServiceFees } from '../service-fees.mjs';
 import { createPortfolioMetadataReader } from '../portfolio-token-metadata.mjs';
 import {featuredTokens,FEATURED_WINDOW_MS} from '../../src/features/home/featured-data.js';
 import {isTokenMint} from '../token-mint.mjs';
+import {isDeletedDevnetMint} from '../deleted-devnet-mints.mjs';
 
 // Called after the shared request policy, rate limit, and authorization checks.
 // Return true only after sending a response; false lets the router continue.
@@ -19,6 +20,22 @@ export function createDirectoryRoutes({
 }) {
 
   const json = (...args) => { respond(...args); return true; };
+  // These are display copies; saved receipts and private history remain intact.
+  const displayState = state => {
+    const currentMints = new Set(Object.values(state.launches || {}).filter(item => item.cluster === solanaCluster && isTokenMint(item.mint)
+      && item.onchainVerified === true && item.pumpFeeRoute?.scope === 'per-mint-v3').map(item => item.mint));
+    const noncurrent = new Set(Object.values(state.launches || {}).filter(item => item.cluster === solanaCluster
+      && item.pumpFeeRoute?.scope !== 'per-mint-v3' && !currentMints.has(item.mint)).map(item => item.mint));
+    const visibleMint = mint => !isDeletedDevnetMint(mint,solanaCluster) && !noncurrent.has(mint);
+    const filtered = (bucket, predicate) => Object.fromEntries(Object.entries(state[bucket] || {}).filter(([,item]) => predicate(item)));
+    return {...state,
+      launches:filtered('launches',item => item.cluster === solanaCluster && item.pumpFeeRoute?.scope === 'per-mint-v3' && visibleMint(item.mint)),
+      listings:filtered('listings',item => visibleMint(item.mint)),
+      launchReviews:filtered('launchReviews',item => visibleMint(item.mint) && visibleMint(item.projectMint)),
+      alerts:filtered('alerts',item => visibleMint(item.mint) && visibleMint(item.projectMint)),
+      burnReceipts:filtered('burnReceipts',item => item.cluster === solanaCluster && visibleMint(item.projectMint) && visibleMint(item.mint)),
+    };
+  };
   let metadataReader, communityCache, tokenConfigCache;
   // The public token config is a display read: every page asks for it at start, and each read
   // is two finalized RPC calls. Share one read for 15 s; payment paths still read it fresh.
@@ -47,7 +64,7 @@ export function createDirectoryRoutes({
       return json(res,200,await communityCache.value);
     }
     if (req.method === 'GET' && url.pathname === '/api/home/featured') {
-      const state=await store.read(), now=Date.now();
+      const state=displayState(await store.read()), now=Date.now();
       return json(res,200,{cluster:solanaCluster,checkedAt:new Date(now).toISOString(),windowHours:FEATURED_WINDOW_MS/3600000,
         items:featuredTokens({launches:Object.values(state.launches||{}),listings:Object.values(state.listings||{}),
           boosts:Object.values(state.boostReceipts||{}),cluster:solanaCluster,now})});
@@ -60,11 +77,11 @@ export function createDirectoryRoutes({
       let mints;
       try{mints=[...new Set(String(url.searchParams.get('mints')||'').split(',').map(mint=>new PublicKey(mint).toBase58()))];if(!mints.length||mints.length>8)throw Error();}
       catch{return json(res,400,{error:'Provide between 1 and 8 valid token mints.'});}
-      const items=(await Promise.all(mints.map(readTokenMetadata))).filter(Boolean);
+      const items=(await Promise.all(mints.filter(mint=>!isDeletedDevnetMint(mint,solanaCluster)).map(readTokenMetadata))).filter(Boolean);
       return json(res,200,{cluster:solanaCluster,items});
     }
     if (req.method === 'GET' && url.pathname === '/api/terminal/signals') {
-      const launches = (await store.readLaunches()).filter(item => item.onchainVerified
+      const launches = (await store.readLaunches()).filter(item => item.onchainVerified && !isDeletedDevnetMint(item.mint,solanaCluster)
         && item.cluster === solanaCluster && item.pumpFeeRoute?.scope === 'per-mint-v3')
         .map(item => ({ ...item, ...buildTerminalSignal(item) }));
       return json(res, 200, { source: 'verified-Solana-launch-registry', cluster: solanaCluster, generatedAt: new Date().toISOString(), items: launches, status: launches.length ? 'ready' : 'waiting-for-indexer' });
@@ -74,17 +91,17 @@ export function createDirectoryRoutes({
       return json(res, 410, { error:'Legacy wallet creator profiles are retired. Use V3 X creator profiles.' });
     }
     if (req.method === 'GET' && url.pathname === '/api/launch-reviews') {
-      const state = await store.read();
+      const state = displayState(await store.read());
       return json(res, 200, Object.values(state.launchReviews || {}).map(item => ({ ...item, policy: undefined })));
     }
     if (req.method === 'GET' && url.pathname === '/api/alerts') {
       const wallet = String(url.searchParams.get('wallet') || '').trim();
-      const state = await store.read();
+      const state = displayState(await store.read());
       return json(res, 200, Object.values(state.alerts || {}).filter(item => !wallet || item.wallet === wallet));
     }
     if (req.method === 'GET' && url.pathname === '/api/indexer/status') {
       const state = await store.read();
-      const indexed = Object.values(state.launches || {}).filter(item => item.pumpFeeRoute?.scope === 'per-mint-v3');
+      const indexed = Object.values(displayState(state).launches);
       // The legacy keeper route was the only writer of lastIndexedAt; verified V3
       // launches carry their own timestamps, so use the newest of either.
       const times = [state.lastIndexedAt, ...indexed.map(item => item.onchainVerifiedAt || item.updatedAt)].map(value => Date.parse(value)).filter(Number.isFinite);
@@ -98,7 +115,9 @@ export function createDirectoryRoutes({
       if ((requestedLimit != null && !/^\d+$/.test(requestedLimit)) || (requestedOffset != null && !/^\d+$/.test(requestedOffset))) return json(res, 400, { error: 'limit and offset must be non-negative integers.' });
       const limit = requestedLimit == null ? null : Math.min(100, Number(requestedLimit));
       const offset = requestedOffset == null ? 0 : Math.min(100_000, Number(requestedOffset));
-      const launches = (await store.readLaunches()).filter(item => isTokenMint(item?.mint) && item.pumpFeeRoute?.scope === 'per-mint-v3');
+      const visibleMints = new Set(Object.values(displayState(await store.read()).launches).map(item => item.mint));
+      const launches = (await store.readLaunches()).filter(item => isTokenMint(item?.mint) && item.cluster === solanaCluster
+        && visibleMints.has(item.mint) && item.pumpFeeRoute?.scope === 'per-mint-v3');
       return json(res, 200, limit == null ? launches : launches.slice(offset, offset + limit));
     }
     if (req.method === 'GET' && url.pathname === '/api/listings/config') {
@@ -118,6 +137,7 @@ export function createDirectoryRoutes({
       let listingMint;
       try { listingMint = new PublicKey(listingMintMatch[1]).toBase58(); }
       catch { return json(res, 400, { error:'A valid token mint is required.' }); }
+      if(isDeletedDevnetMint(listingMint,solanaCluster))return json(res,410,{error:'This old Devnet launch was permanently removed from the app.'});
       try {
         const trustedLaunch = await store.readLaunch(listingMint);
         // Inclusion is a saved launch entitlement. It does not depend on today's
@@ -135,23 +155,23 @@ export function createDirectoryRoutes({
       } catch (error) { return json(res, 409, { error:error.message || 'Verified token metadata is unavailable.' }); }
     }
     if (req.method === 'GET' && url.pathname === '/api/listings') {
-      const state = await store.read();
+      const state = displayState(await store.read());
       return json(res, 200, { cluster: solanaCluster, listings: Object.values(state.listings || {})
         .filter(item => item.cluster === solanaCluster && item.onchainVerified === true)
         .sort((a, b) => String(b.listedAt).localeCompare(String(a.listedAt))) });
     }
     if (req.method === 'GET' && url.pathname === '/api/leaderboard/burn-board') {
-      const state = await store.read();
+      const state = displayState(await store.read());
       return json(res, 200, { cluster: solanaCluster, source: 'verified-burn-receipts', projects: projectBurnBoard(state, solanaCluster) });
     }
     if (req.method === 'GET' && url.pathname === '/api/leaderboard/burners') {
-      const state = await store.read();
+      const state = displayState(await store.read());
       return json(res, 200, { cluster: solanaCluster, source: 'verified-burn-receipts', wallets: walletBurnBoard(state, solanaCluster) });
     }
     if (req.method === 'GET' && url.pathname === '/api/burn-receipts' && !url.searchParams.has('wallet')) {
       // Public history: every on-chain-verified $RICH burn recorded on this
       // cluster (token burns and listing burns), newest first.
-      const state = await store.read();
+      const state = displayState(await store.read());
       const receipts = [
         ...Object.values(state.burnReceipts || {}).filter(item => item.cluster === solanaCluster && item.onchainVerified),
         ...Object.values(state.listings || {}).filter(item => item.cluster === solanaCluster && item.onchainVerified && item.signature)
@@ -163,7 +183,7 @@ export function createDirectoryRoutes({
     if (req.method === 'GET' && url.pathname === '/api/burn-receipts') {
       let wallet;
       try { wallet = walletKey(url.searchParams.get('wallet')); } catch { return json(res, 400, { error: 'A valid wallet query parameter is required.' }); }
-      const state = await store.read();
+      const state = displayState(await store.read());
       const receipts = Object.values(state.burnReceipts || {}).filter(item => item.wallet === wallet)
         .sort((a, b) => String(b.verifiedAt).localeCompare(String(a.verifiedAt)));
       return json(res, 200, { wallet, cluster: solanaCluster, receipts });

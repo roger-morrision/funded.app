@@ -5,13 +5,15 @@ import BN from 'bn.js';
 import {Keypair,PublicKey,SystemProgram} from '@solana/web3.js';
 import {NATIVE_MINT,TOKEN_PROGRAM_ID,getAssociatedTokenAddressSync,MintLayout} from '@solana/spl-token';
 import {getPumpAmmProgram,PUMP_AMM_PROGRAM_ID,canonicalPumpPoolPda,poolPda} from '@pump-fun/pump-swap-sdk';
-import {walletTradeRows} from '../server/wallet-trades.mjs';
+import {walletTradeRows,readWalletTradeHistory} from '../server/wallet-trades.mjs';
+import deletedMints from '../config/deleted-devnet-mints.json' with {type:'json'};
+import {SOLANA_GENESIS} from '../solana-network.js';
 import {APPROVED_PROTOCOL_FEE_SPLIT} from '../distribution-policy.js';
 import {createTradeReferralPolicy,allocateTradeReferralFee} from '../app-trade-referrals.js';
 import {createAppTradeReferralService} from '../server/app-trade-referral-service.mjs';
 const key=n=>Keypair.fromSeed(new Uint8Array(32).fill(n)).publicKey.toBase58();
-function fixture(paired=false){
- const trader=key(1),treasury=key(3),referralVault=key(4),mint=key(8),quoteMint=paired?key(9):String(NATIVE_MINT);
+function fixture(paired=false,assets={}){
+ const trader=key(1),treasury=key(3),referralVault=key(4),mint=assets.mint||key(8),quoteMint=paired?(assets.quoteMint||key(9)):String(NATIVE_MINT);
  const policy=createTradeReferralPolicy(APPROVED_PROTOCOL_FEE_SPLIT),upline=[key(2)],signature='1'.repeat(88),program=getPumpAmmProgram({});
  const quote={id:'fixture-quote',cluster:'devnet',trader,treasury,referralVault,mint,side:'buy',quoteMint,quoteDecimals:paired?6:9,
   quoteAmountRaw:'1000000000',tradeBps:100,policy,upline,...allocateTradeReferralFee({feeRaw:'10000000',trader,upline,policy}),
@@ -41,6 +43,40 @@ function fixture(paired=false){
   freezeAuthorityOption:0,freezeAuthority:PublicKey.default},data);connection.getAccountInfo=async()=>({data,owner:TOKEN_PROGRAM_ID});}
  return {connection,quote,signature,transaction};
 }
+test('wallet history excludes deleted Devnet trades before its bounded display limit',async()=>{
+ const retired=fixture(false,{mint:deletedMints[0]}),paired=fixture(true,{quoteMint:deletedMints[0]}),current=fixture();
+ const transactions=Array.from({length:35},(_,index)=>{
+  const transaction=structuredClone((index===34?current:index<17?retired:paired).transaction);
+  transaction.transaction.message.accountKeys=(index===34?current:index<17?retired:paired).transaction.transaction.message.accountKeys;
+  transaction.transaction.signatures=['1'.repeat(64-index)+'2'.repeat(index)];
+  transaction.slot=50+index;transaction.blockTime=index===34?200:300+index;
+  if(index<34){
+   const logs=transaction.meta.logMessages;
+   transaction.meta.logMessages=[logs[0],logs[1],logs[1],logs[1],logs[2]];
+   transaction.meta.postTokenBalances[0].uiTokenAmount.amount='3000';
+  }
+  return transaction;
+ });
+ const originals=structuredClone(transactions),references=transactions.map(transaction=>({signature:transaction.transaction.signatures[0],slot:transaction.slot,blockTime:transaction.blockTime,confirmationStatus:'finalized',err:null}));
+ const decoder=getPumpAmmProgram({}).coder.events;
+ assert.equal(transactions.flatMap((transaction,index)=>walletTradeRows({transaction,reference:references[index],wallet:current.quote.trader,decodePoolEvent:decoder.decode.bind(decoder),anyQuote:true})).length,103);
+ for(const cluster of ['devnet','mainnet-beta']){
+  let receiptReads=0;
+  const result=await readWalletTradeHistory({wallet:current.quote.trader,cluster,nowSeconds:400,connection:{
+   getGenesisHash:async()=>SOLANA_GENESIS[cluster],
+   getSignaturesForAddress:async(_wallet,options,commitment)=>{assert.deepEqual(options,{limit:50});assert.equal(commitment,'finalized');return references;},
+   getTransaction:async(signature,options)=>{receiptReads++;assert.deepEqual(options,{commitment:'finalized',maxSupportedTransactionVersion:1});return transactions.find(row=>row.transaction.signatures[0]===signature);},
+  }});
+  assert.equal(receiptReads,35);assert.equal(result.scannedSignatures,35);assert.equal(result.signatureLimit,50);assert.equal(result.rowLimit,100);
+  assert.equal(result.trades.length,cluster==='devnet'?1:100);
+  assert.equal(result.coverage,cluster==='devnet'?'complete':'partial');
+  if(cluster==='devnet'){
+   assert.equal(result.trades[0].signature,references[34].signature);assert.equal(result.trades[0].mint,current.quote.mint);
+   assert.ok(!result.adjustedMints.includes(deletedMints[0]));
+  }else assert.ok(result.trades.some(row=>row.mint===deletedMints[0])&&result.trades.some(row=>row.quoteMint===deletedMints[0]));
+  assert.deepEqual(structuredClone(transactions),originals);
+ }
+});
 test('receipt rejects Mainnet before querying transaction',async()=>{
  await assert.rejects(verifyAppTradeReferralReceipt({connection:{},quote:{cluster:'mainnet-beta'},signature:'1'.repeat(88)}),/Devnet/);
 });

@@ -14,6 +14,8 @@ import bs58 from 'bs58';
 import {metadataStatement} from '../../devnet-metadata.js';
 import {SOLANA_GENESIS} from '../../solana-network.js';
 import {createTokenMetadataRoutes} from '../../server/routes/devnet-metadata.mjs';
+import {createPageDelivery} from '../../server/page-delivery.mjs';
+import deletedMints from '../../config/deleted-devnet-mints.json' with {type:'json'};
 
 async function fixture(t){
   const base=await realpath(tmpdir()),dir=await mkdtemp(join(base,'funded-metadata-probe-'));
@@ -34,6 +36,67 @@ async function fixture(t){
   };
   return {dir,credentialFile,output:join(dir,'run'),files,calls,request,setUnavailable:value=>{unavailable=value;}};
 }
+
+test('public metadata and artwork exclude deleted Devnet mints before stored reads while token pages keep the app shell',async t=>{
+  const f=await fixture(t),deleted=deletedMints[0],ordinary='So11111111111111111111111111111111111111111';
+  await writeFile(join(f.dir,'index.html'),'<html><head><title>App</title></head><body>App shell<!-- public-discovery-items:start --><!-- public-discovery-items:end --></body></html>');
+  for(const solanaCluster of ['devnet','mainnet-beta']){
+    const reads=[];let response;
+    const launch=mint=>({mint,cluster:solanaCluster,name:`Stored ${mint.slice(0,8)}`,symbol:'TEST',creatorWallet:ordinary,creator:ordinary,
+      onchainVerified:true,policySignature:'registered',pumpFeeRoute:{scope:'per-mint-v3',verified:true,router:ordinary,programId:ordinary}});
+    const other='11111111111111111111111111111111';
+    const store={
+      readMetadata:async mint=>{reads.push(['metadata',mint]);return {mint,cluster:solanaCluster,name:`Stored ${mint.slice(0,8)}`,symbol:'TEST',creatorWallet:ordinary};},
+      readMetadataImage:async mint=>{reads.push(['image',mint]);return {mime:'image/png',bytes:Buffer.from('image')};},
+      readMetadataBanner:async mint=>{reads.push(['banner',mint]);return {mime:'image/png',bytes:Buffer.from('banner')};},
+      readLaunch:async mint=>{reads.push(['launch',mint]);return launch(mint);},
+      readLaunches:async options=>{assert.deepEqual(options,{limit:80});return [{...launch(ordinary),createdTimestamp:100},
+        ...deletedMints.slice(0,6).map((mint,index)=>({...launch(mint),createdTimestamp:90-index})),{...launch(other),createdTimestamp:1}];},
+    };
+    const delivery=createPageDelivery({staticRoot:f.dir,store,solanaCluster,respond:(_res,status,data)=>{response={status,data};},
+      readTokenName:async mint=>{reads.push(['indexed',mint]);return {name:'Indexed',symbol:'INDEX'};}});
+    const res={writeHead(status,headers){response={status,headers};},end(body){response.body=String(body||'');}};
+    const url=path=>new URL(path,'https://app.invalid');
+    for(const mint of [deleted,ordinary])for(const method of ['GET','HEAD']){
+      const excluded=solanaCluster==='devnet'&&mint===deleted;
+      const statuses=[];reads.length=0;
+      for(const prefix of ['devnet-metadata','m','devnet-images','devnet-banners']){
+        assert.equal(await delivery.handlePublicMetadata({method},res,url(`/${prefix}/${mint}`),true),true);
+        statuses.push(response.status);
+      }
+      if(solanaCluster==='devnet'){
+        assert.equal(await delivery.handlePublicMetadata({method},res,url(`/api/tokens/${mint}/logo`),false),true);
+        statuses.push(response.status);
+        for(const prefix of ['devnet-metadata','m']){
+          assert.equal(await delivery.handlePages({method},res,url(`/${prefix}/${mint}`)),true);statuses.push(response.status);
+        }
+      }else assert.equal(await delivery.handlePublicMetadata({method},res,url(`/api/tokens/${mint}/logo`),false),false);
+      assert.deepEqual(statuses,Array(statuses.length).fill(excluded?404:200));
+      if(excluded)assert.deepEqual(reads,[]);
+      for(const prefix of ['token','launch/coin']){
+        reads.length=0;
+        assert.equal(await delivery.handlePages({method},res,url(`/${prefix}/${mint}`)),true);
+        assert.equal(response.status,200);assert.match(response.body,/App shell/);
+        if(excluded){assert.deepEqual(reads,[]);assert.ok(!response.body.includes('Stored ')&&!response.body.includes('Indexed'));}
+        else assert.ok(response.body.includes(`Stored ${mint.slice(0,8)}`));
+      }
+    }
+    reads.length=0;
+    assert.equal(await delivery.handlePublicMetadata({method:'GET'},res,url('/m/not-a-mint'),true),false);
+    assert.equal(await delivery.handlePublicMetadata({method:'POST'},res,url(`/m/${deleted}`),true),false);
+    assert.deepEqual(reads,[]);
+    for(const method of ['GET','HEAD']){
+      assert.equal(await delivery.handlePages({method},res,url('/')),true);
+      assert.equal(response.status,200);assert.match(response.body,/App shell/);
+      assert.ok(response.body.includes(`href="/token/${ordinary}"`));
+      assert.equal(response.body.includes(`href="/token/${deleted}"`),solanaCluster==='mainnet-beta');
+      if(solanaCluster==='devnet'){
+        assert.ok(response.body.includes(`href="/token/${other}"`));
+        assert.equal((response.body.match(/<li>/g)||[]).length,2);
+      }else assert.equal((response.body.match(/<li>/g)||[]).length,6);
+    }
+  }
+});
 
 test('publication failures leave the ticker available and verified retries reserve it',async()=>{
   for(const failure of ['publish','write','verify']){

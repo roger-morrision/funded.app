@@ -6,6 +6,7 @@ import { decodePumpTrades, decodePumpSwapTrades } from './coin-market.mjs';
 import { successfulEventLogs } from './product-trade-index.mjs';
 import {assertRpcNetwork} from '../solana-network.js';
 import {completeFinalizedEventReceipt} from './finalized-event-receipt.mjs';
+import {isDeletedDevnetMint} from './deleted-devnet-mints.mjs';
 
 const DAY=86_400;
 const address=value=>value?.toBase58?.() || value?.pubkey?.toBase58?.() || String(value);
@@ -154,9 +155,11 @@ export async function readWalletTradeHistory({connection,wallet,nowSeconds=Math.
     trades.push(...batch.flat());
   }
   trades.sort((a,b)=>b.blockTime-a.blockTime||b.slot-a.slot||a.logIndex-b.logIndex);
+  const visibleTrades=trades.filter(row=>!isDeletedDevnetMint(row.mint,cluster)&&!isDeletedDevnetMint(row.quoteMint,cluster));
   const windowCovered=references.length<maxSignatures||references.some(row=>row.blockTime!=null&&row.blockTime<cutoff);
-  const complete=windowCovered&&!gaps.length&&references.every(row=>Number.isSafeInteger(row.blockTime))&&trades.length<=100;
+  const complete=windowCovered&&!gaps.length&&references.every(row=>Number.isSafeInteger(row.blockTime))&&visibleTrades.length<=100;
   return {wallet:owner,cluster,source:'finalized-wallet-pump-trades',observedAt:new Date(nowSeconds*1000).toISOString(),
     coverage:complete?'complete':'partial',scannedSignatures:selected.length,fetchedSignatures:references.length,
-    signatureLimit:maxSignatures,rowLimit:100,windowHours:24,gaps: [...new Set(gaps)],adjustedMints:[...adjustedMints],trades:trades.slice(0,100)};
+    signatureLimit:maxSignatures,rowLimit:100,windowHours:24,gaps: [...new Set(gaps)],
+    adjustedMints:[...adjustedMints].filter(mint=>!isDeletedDevnetMint(mint,cluster)),trades:visibleTrades.slice(0,100)};
 }

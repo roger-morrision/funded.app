@@ -3,6 +3,7 @@ import {verifiedPaidListings} from './paid-listings.js';
 import {boostPackage,activeBoostPackages} from '../../../boost-offer.js';
 import {currentFeaturedTokens} from './featured-placement.js';
 import {projectBoostReceipts} from '../../../boost-timeline.js';
+import {isDeletedDevnetMint} from '../../../server/deleted-devnet-mints.mjs';
 
 export const FEATURED_WINDOW_MS = 48 * 60 * 60 * 1000;
 const address = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
@@ -13,8 +14,13 @@ const signature = /^[1-9A-HJ-NP-Za-km-z]{64,88}$/;
 export function featuredTokens({launches=[],listings=[],boosts=[],cluster,now=Date.now()}) {
   const known = new Map(), featured = new Map(), launchTimes = new Map();
   const recent = time => Number.isFinite(time) && time <= now && time > now-FEATURED_WINDOW_MS;
-  for (const launch of launches) if (launch.onchainVerified === true && launch.cluster === cluster && address.test(launch.mint)) {known.set(launch.mint,launch);const at=Number(launch.blockTime)*1000;if(Number.isFinite(at)&&at>0&&at<=now)launchTimes.set(launch.mint,at);}
-  const paid = verifiedPaidListings(listings,cluster);
+  const currentMints = new Set(launches.filter(launch => launch.cluster === cluster && address.test(launch.mint)
+    && launch.onchainVerified === true && launch.pumpFeeRoute?.scope === 'per-mint-v3').map(launch => launch.mint));
+  const noncurrent = new Set(launches.filter(launch => launch.cluster === cluster && launch.pumpFeeRoute?.scope !== 'per-mint-v3'
+    && !currentMints.has(launch.mint)).map(launch => launch.mint));
+  const visibleMint = mint => !isDeletedDevnetMint(mint,cluster) && !noncurrent.has(mint);
+  for (const launch of launches) if (launch.onchainVerified === true && launch.cluster === cluster && launch.pumpFeeRoute?.scope === 'per-mint-v3' && address.test(launch.mint) && visibleMint(launch.mint)) {known.set(launch.mint,launch);const at=Number(launch.blockTime)*1000;if(Number.isFinite(at)&&at>0&&at<=now)launchTimes.set(launch.mint,at);}
+  const paid = verifiedPaidListings(listings,cluster).filter(listing => visibleMint(listing.mint));
   for (const listing of paid) if (!known.has(listing.mint)) known.set(listing.mint,listing);
   const add = (mint,time,label,proof,end=time+FEATURED_WINDOW_MS) => {
     const token=known.get(mint);

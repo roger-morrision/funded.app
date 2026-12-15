@@ -7,6 +7,7 @@ import { createExploreAccountSnapshot } from '../explore-account-snapshot.mjs';
 import { createVolumeChangeTracker } from '../volume-change.mjs';
 import {isTokenMint} from '../token-mint.mjs';
 import {createWorkerLifecycle} from '../worker-lifecycle.mjs';
+import {isDeletedDevnetMint} from '../deleted-devnet-mints.mjs';
 
 // Dispatch after shared authorization and rate checks; preserve caller route order.
 // Jupiter reports the 24h holder change as a percentage of its own holder count;
@@ -147,12 +148,17 @@ export function createDiscoveryRoutes({
     if (registryCache?.key === pageKey && Date.now() - registryCache.at < 15_000) return registryCache.result;
     const registry = typeof store.readDiscoveryRegistry === 'function' ? await store.readDiscoveryRegistry(solanaCluster, pageOptions) : null;
     const state = registry?.state || await store.read();
-    const launches = Object.values(state.launches || {}).filter(item => item?.mint && item.cluster === solanaCluster && item.onchainVerified === true);
-    const listings = Object.values(state.listings || {}).filter(item => item?.mint && item.cluster === solanaCluster && item.onchainVerified === true);
+    const allLaunches = Object.values(state.launches || {}).filter(item => item?.mint && item.cluster === solanaCluster);
+    const currentMints = new Set(allLaunches.filter(item => isTokenMint(item.mint) && item.onchainVerified === true
+      && item.pumpFeeRoute?.scope === 'per-mint-v3').map(item => item.mint));
+    const noncurrent = new Set(allLaunches.filter(item => item.pumpFeeRoute?.scope !== 'per-mint-v3' && !currentMints.has(item.mint)).map(item => item.mint));
+    const visibleMint = mint => !isDeletedDevnetMint(mint, solanaCluster) && !noncurrent.has(mint);
+    const launches = allLaunches.filter(item => visibleMint(item.mint) && item.pumpFeeRoute?.scope === 'per-mint-v3' && item.onchainVerified === true);
+    const listings = Object.values(state.listings || {}).filter(item => item?.mint && visibleMint(item.mint) && item.cluster === solanaCluster && item.onchainVerified === true);
     const byMint = new Map();
     for (const item of launches) byMint.set(item.mint, { ...item, registry: 'launch', createdTimestamp: item.createdTimestamp || Math.floor(Date.parse(item.createdAt || item.launchedAt || 0) / 1000) || null });
     // Paired launches made on richpad.fun (verified on-chain when recorded).
-    for (const item of Object.values(state.pairLaunches || {}).filter(row => row?.mint && row.cluster === solanaCluster))
+    for (const item of Object.values(state.pairLaunches || {}).filter(row => row?.mint && visibleMint(row.mint) && row.cluster === solanaCluster))
       if (!byMint.has(item.mint)) byMint.set(item.mint, { mint: item.mint, name: item.name || null, symbol: item.symbol || null, creator: item.creator, registry: 'pair-launch',
         quoteMint: item.quoteMint, quoteSymbol: item.quoteSymbol, createdTimestamp: item.blockTime || Math.floor(Date.parse(item.recordedAt) / 1000) || null });
     for (const item of listings) {
@@ -219,7 +225,8 @@ export function createDiscoveryRoutes({
       const sort = ['market_cap', 'created_timestamp', 'last_trade_timestamp'].includes(url.searchParams.get('sort')) ? url.searchParams.get('sort') : 'market_cap';
       if (solanaCluster === 'devnet') {
         const connection = new Connection(solanaRpcUrl, 'confirmed');
-        const candidates = (await store.readLaunches()).filter(item => isTokenMint(item?.mint)
+        const allLaunches = await store.readLaunches();
+        const candidates = allLaunches.filter(item => isTokenMint(item?.mint) && !isDeletedDevnetMint(item.mint, solanaCluster)
           && item?.chain === 'solana' && (item.cluster || 'devnet') === 'devnet'
           && item.pumpFeeRoute?.scope === 'per-mint-v3');
         const alreadyVerified = candidates.filter(item => item.onchainVerified);
@@ -237,8 +244,14 @@ export function createDiscoveryRoutes({
           finally { devnetVerificationActive -= 1; }
         }));
         const v3Mints = new Set(candidates.map(item => item.mint));
-        const paidListings = Object.values((await store.read()).listings || {})
-          .filter(item => isTokenMint(item?.mint) && (v3Mints.has(item.mint) || item.serviceFeeVersion === 1) && item.cluster === 'devnet' && item.onchainVerified === true)
+        const state = await store.read();
+        const currentMints = new Set(Object.values(state.launches || {}).filter(item => (item.cluster || 'devnet') === 'devnet'
+          && isTokenMint(item.mint) && item.onchainVerified === true && item.pumpFeeRoute?.scope === 'per-mint-v3').map(item => item.mint));
+        const noncurrent = new Set(Object.values(state.launches || {}).filter(item => (item.cluster || 'devnet') === 'devnet'
+          && item.pumpFeeRoute?.scope !== 'per-mint-v3' && !currentMints.has(item.mint)).map(item => item.mint));
+        const paidListings = Object.values(state.listings || {})
+          .filter(item => isTokenMint(item?.mint) && !isDeletedDevnetMint(item.mint, solanaCluster) && !noncurrent.has(item.mint)
+            && (v3Mints.has(item.mint) || item.serviceFeeVersion === 1) && item.cluster === 'devnet' && item.onchainVerified === true)
           .map(item => ({ mint: item.mint, name: item.name || 'Paid listing', symbol: item.symbol || 'TOKEN',
             createdTimestamp: Math.floor(Date.parse(item.listedAt) / 1000), listingPayment: { signature: item.signature, amountTokens: item.amountTokens, verified: true } }));
         const launchItems = [...alreadyVerified, ...newlyVerified.filter(Boolean)].map(normalizePumpToken).filter(Boolean);

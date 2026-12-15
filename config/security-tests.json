@@ -533,7 +533,8 @@
       "requiredTests": [
         "metadata probe rechecks identical public bytes without credentials or repeat uploads",
         "metadata probe saves public CIDs before gateway failure and resumes verification without upload",
-        "metadata verification rejects changed JSON, images, banners and missing pinned checksums"
+        "metadata verification rejects changed JSON, images, banners and missing pinned checksums",
+        "public metadata and artwork exclude deleted Devnet mints before stored reads while token pages keep the app shell"
       ]
     },
     {
@@ -1485,7 +1486,8 @@
         "receipt ledger credits a quote and signature once; unproven public hints never persist",
         "permanent semantic receipt errors have a stable code while RPC gaps remain retryable",
         "paired referral funding must reach the exact canonical ATA used for claims",
-        "a frozen independently verified noncanonical PumpSwap pool earns fees without relaxing other wallet callers"
+        "a frozen independently verified noncanonical PumpSwap pool earns fees without relaxing other wallet callers",
+        "wallet history excludes deleted Devnet trades before its bounded display limit"
       ]
     },
     {
@@ -3298,7 +3300,8 @@
       "path": "tests/cache-store-lifecycle.test.mjs",
       "requiredTests": [
         "token cache retains cold initialization and subsequent INSERT before pool closure",
-        "product metrics stop cancels maintenance and drains its accepted report before close"
+        "product metrics stop cancels maintenance and drains its accepted report before close",
+        "token cache excludes deleted Devnet mints before writes, reads and pagination"
       ]
     },
     {
@@ -3386,7 +3389,10 @@
         "Jupiter build rejection leaves its concurrent blockhash read owned",
         "settlement status owns the global router read after program evidence fails",
         "collection proof keeps policy RPC owned when its router read rejects",
-        "settlement proof keeps policy RPC owned when its claim read rejects"
+        "settlement proof keeps policy RPC owned when its claim read rejects",
+        "token market rejects deleted Devnet requests before provider work and preserves Mainnet addresses",
+        "wallet trade display hides deleted Devnet mints without changing provider originals or Mainnet history",
+        "wallet holdings excludes deleted Devnet mints before enrichment and the account limit"
       ]
     },
     {
@@ -4140,6 +4146,16 @@
         "Devnet operator target selection rejects retired and foreign program identities",
         "Devnet V3 target selection needs no signer or secret dependency",
         "actual Devnet operator entrypoints refuse a missing V3 target before stdin or RPC"
+      ]
+    },
+    {
+      "path": "tests/retired-token-discovery.test.mjs",
+      "requiredTests": [
+        "registry excludes noncurrent first-party launches even through paid listings while retaining Mainnet and paired assets",
+        "Devnet discovery excludes permanently removed mints before verification enrichment and pagination",
+        "directory projects current tokens and burn displays without mutating originals or removing same-address Mainnet assets",
+        "discovery repository binds network exclusions and applies the same eligible registry to pages and empty-page totals",
+        "browser favorites hide permanently removed Devnet rows and counts while preserving shared storage across network switches"
       ]
     }
   ]

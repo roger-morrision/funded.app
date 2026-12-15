@@ -235,7 +235,8 @@
       "requiredTests": [
         "metadata probe rechecks identical public bytes without credentials or repeat uploads",
         "metadata probe saves public CIDs before gateway failure and resumes verification without upload",
-        "metadata verification rejects changed JSON, images, banners and missing pinned checksums"
+        "metadata verification rejects changed JSON, images, banners and missing pinned checksums",
+        "public metadata and artwork exclude deleted Devnet mints before stored reads while token pages keep the app shell"
       ]
     }
   ]

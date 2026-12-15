@@ -1,6 +1,7 @@
 import { followingTokenSources } from '../../../following-token-model.js';
 import {accountPreferences,saveAccountPreference} from '../../features/account/preferences.js';
 import { isWatchlistRetryPending } from '../../features/portfolio/watchlist-retry-state.js';
+import {isDeletedDevnetMint} from '../../../server/deleted-devnet-mints.mjs';
 
 // Dependencies and mutable application state are read live through appState.
 export function createFollowingController(appState) {
@@ -96,7 +97,7 @@ export function createFollowingController(appState) {
 
   // app-source: 394
   function getWatchlist(){
-    appState.lastKnownWatchlist = appState.watchlistSync.get();
+    appState.lastKnownWatchlist = appState.watchlistSync.get().filter(mint => !isDeletedDevnetMint(mint,appState.EXPLORE_CLUSTER));
     return [...appState.lastKnownWatchlist];
   }
   async function restoreWalletFavorites({ force = false } = {}){

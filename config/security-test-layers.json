@@ -370,6 +370,7 @@
     "tests/v3-only-accounting.test.mjs": "integration",
     "tests/v3-only-service-boundary.test.mjs": "integration",
     "tests/v3-product-metrics.test.mjs": "integration",
-    "tests/security/devnet-v3-operator-target.test.mjs": "integration"
+    "tests/security/devnet-v3-operator-target.test.mjs": "integration",
+    "tests/retired-token-discovery.test.mjs": "integration"
   }
 }

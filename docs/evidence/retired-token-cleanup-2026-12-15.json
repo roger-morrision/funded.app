@@ -1,0 +1,456 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-15",
+  "scope": "Permanent retired-Devnet token display/cache exclusion and three derived cache-row deletions. Local source/build/offline regression verification; no financial activation or on-chain transaction.",
+  "snapshot": {
+    "id": "activation-verify-5f29c75a1093445482b7197faaa58516",
+    "base": "acc3799c412c91031cef30f960af0fbea44d7dc4",
+    "tree": "d90c85ab15e519cd403187d9bc6c7a1d8b050e37",
+    "qaCommit": "fe2a292bef09b0043999e4442cb8a1830cb6d4a4",
+    "source": "C:\\Users\\TuanTran\\.codex\\worktrees\\remaining-flows-20261214\\activation-verify-5f29c75a1093445482b7197faaa58516-raw",
+    "archive": "C:\\Users\\TuanTran\\.codex\\worktrees\\remaining-flows-20261214\\funded.app\\tmp\\activation-verify-5f29c75a1093445482b7197faaa58516\\source-lf.tar",
+    "archiveSha256": "a1c368b8717e4456d7a72ead75c170f2f1a7e7b4fb7c5fce9a4aefb6f5d79f7f",
+    "rawGitBlobFiles": 3222,
+    "sourceBytes": "raw Git LF blobs; public ProgramData separately hash verified",
+    "scope": "synthetic QA, not live acceptance"
+  },
+  "nonDocumentationBlobSha256": "7a7cf659dbda931637e2c3ead816038c8933e307bf42eda40ec3d457da259bba",
+  "implementation": [
+    "Network-scoped exclusions before cache writes/read/list pagination and provider/metadata/artwork access",
+    "Wallet base/quote history filtering before the existing100-row display limit; raw receipts/50-signature bounds preserved",
+    "Holdings exclusions before enrichment/60-account cap with trusted constructor cluster",
+    "Current-scope registry, canonical archived/duplicate precedence and SQL eligibility before pages/counts",
+    "Listings, burns, review/alert/creator support projections and featured/Home SSR filtering; currentV3/paired/standalone/Mainnet assets preserved",
+    "Browser favorite publication/row/count filtering across network switches; shared guest storage preserved",
+    "Frontend reuses lightweight address checks and does not statically load the wallet SDK for featured filtering"
+  ],
+  "verification": {
+    "security": {
+      "success": true,
+      "files": 371,
+      "counts": {
+        "tests": 2384,
+        "passed": 2384,
+        "failed": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "required": 2301,
+      "requiredPassed": 2301,
+      "durationMs": 542590.0478,
+      "resultPath": "C:\\Users\\TuanTran\\.codex\\worktrees\\remaining-flows-20261214\\activation-verify-5f29c75a1093445482b7197faaa58516-raw\\tmp\\retired-token-full.json",
+      "resultSha256": "3b1921697d89dc86bb53c656bdaa8f81ff776d39d1ddf00840b0d4f55a47e64b",
+      "errors": []
+    },
+    "unit": {
+      "success": true,
+      "files": 99,
+      "counts": {
+        "tests": 393,
+        "passed": 393,
+        "failed": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "required": 388,
+      "requiredPassed": 388,
+      "durationMs": 64599.955,
+      "resultPath": "C:\\Users\\TuanTran\\.codex\\worktrees\\remaining-flows-20261214\\activation-verify-5f29c75a1093445482b7197faaa58516-raw\\tmp\\retired-token-unit.json",
+      "resultSha256": "2e22248603c53c195534023fa7c50bdfe2e0a89fd81a152d588df6bb5f62beba",
+      "errors": []
+    },
+    "offlineProduction": {
+      "success": true,
+      "files": 12,
+      "counts": {
+        "tests": 182,
+        "passed": 181,
+        "failed": 0,
+        "skipped": 1,
+        "todo": 0
+      },
+      "required": 177,
+      "requiredPassed": 177,
+      "durationMs": 70144.2865,
+      "resultPath": "C:\\Users\\TuanTran\\.codex\\worktrees\\remaining-flows-20261214\\activation-verify-5f29c75a1093445482b7197faaa58516-raw\\tmp\\retired-token-production.json",
+      "resultSha256": "aebdbfdb3840dd109d8de01d481903e0f7a1c9a55d7b1a6741f8b55299b5f376",
+      "errors": []
+    },
+    "productionSkippedCases": [
+      {
+        "file": "tests/readiness/token-conversion-bootstrap.test.mjs",
+        "name": "file custody stays lazy through bootstrap and invalid requests, then signs after durable review once",
+        "status": "skipped"
+      }
+    ],
+    "layers": {
+      "unit": {
+        "files": 99,
+        "required": 388,
+        "actual": 393
+      },
+      "integration": {
+        "files": 264,
+        "required": 1893,
+        "actual": 1966
+      },
+      "browser": {
+        "files": 6,
+        "required": 16,
+        "actual": 21
+      },
+      "source": {
+        "files": 2,
+        "required": 4,
+        "actual": 4
+      }
+    },
+    "allPriorCasesRetained": true,
+    "newBehaviorCases": [
+      "tests/security/metadata-storage-verification.test.mjs :: public metadata and artwork exclude deleted Devnet mints before stored reads while token pages keep the app shell",
+      "tests/app-trade-referral-receipt.test.mjs :: wallet history excludes deleted Devnet trades before its bounded display limit",
+      "tests/cache-store-lifecycle.test.mjs :: token cache excludes deleted Devnet mints before writes, reads and pagination",
+      "tests/read-services-fanout-drain.test.mjs :: token market rejects deleted Devnet requests before provider work and preserves Mainnet addresses",
+      "tests/read-services-fanout-drain.test.mjs :: wallet trade display hides deleted Devnet mints without changing provider originals or Mainnet history",
+      "tests/read-services-fanout-drain.test.mjs :: wallet holdings excludes deleted Devnet mints before enrichment and the account limit",
+      "tests/retired-token-discovery.test.mjs :: browser favorites hide permanently removed Devnet rows and counts while preserving shared storage across network switches",
+      "tests/retired-token-discovery.test.mjs :: registry excludes noncurrent first-party launches even through paid listings while retaining Mainnet and paired assets",
+      "tests/retired-token-discovery.test.mjs :: Devnet discovery excludes permanently removed mints before verification enrichment and pagination",
+      "tests/retired-token-discovery.test.mjs :: directory projects current tokens and burn displays without mutating originals or removing same-address Mainnet assets",
+      "tests/retired-token-discovery.test.mjs :: discovery repository binds network exclusions and applies the same eligible registry to pages and empty-page totals"
+    ],
+    "focused": {
+      "files": 6,
+      "passed": 52,
+      "failed": 0
+    },
+    "postgresTempOracle": {
+      "scope": "Disposable local PostgreSQL TEMP tables only; no persistent tables changed",
+      "cases": [
+        {
+          "cluster": "devnet",
+          "offset": 0,
+          "mints": [
+            "current",
+            "paired"
+          ],
+          "total": 3,
+          "buckets": [
+            "launches",
+            "listings",
+            "pairLaunches"
+          ]
+        },
+        {
+          "cluster": "devnet",
+          "offset": 2,
+          "mints": [
+            "standalone"
+          ],
+          "total": 3,
+          "buckets": [
+            "listings"
+          ]
+        },
+        {
+          "cluster": "devnet",
+          "offset": 20,
+          "mints": [],
+          "total": 3,
+          "buckets": []
+        },
+        {
+          "cluster": "mainnet-beta",
+          "offset": 0,
+          "mints": [
+            "26ds5kv2n8JuWZ2uRu1goxEw7xy7YirpdsqdiLycy1Zg",
+            "current"
+          ],
+          "total": 4,
+          "buckets": [
+            "launches",
+            "listings",
+            "pairLaunches",
+            "launches",
+            "listings"
+          ]
+        },
+        {
+          "cluster": "mainnet-beta",
+          "offset": 2,
+          "mints": [
+            "paired",
+            "standalone"
+          ],
+          "total": 4,
+          "buckets": [
+            "pairLaunches",
+            "listings"
+          ]
+        },
+        {
+          "cluster": "mainnet-beta",
+          "offset": 20,
+          "mints": [],
+          "total": 4,
+          "buckets": []
+        }
+      ],
+      "resultSha256": "9a5838cf7c64a3fb95a79f7a488ebf24a004fcd147efbacbf6a85170428636c6",
+      "helperSha256": "323ff3f8f3de951caf63d558139496abbc830c696f2709bd02998ef3783d427e"
+    },
+    "syntax": {
+      "files": 2105,
+      "passed": true
+    },
+    "sourceBudget": {
+      "files": 2401,
+      "passed": true
+    },
+    "cssBudget": {
+      "files": 138,
+      "important": 537,
+      "importantLimit": 538,
+      "hexColors": 2683,
+      "hexLimit": 2683,
+      "passed": true
+    },
+    "physicalWriters": {
+      "sites": 373,
+      "counts": {
+        "wallet-only": 59,
+        "fixed-private-custody": 3,
+        "read-only": 128,
+        "selected-refused": 41,
+        "unsupported-unverified": 142
+      },
+      "errors": []
+    },
+    "v3SourceGate": {
+      "files": 1647,
+      "errors": []
+    },
+    "builds": [
+      {
+        "profile": "devnet",
+        "passed": true,
+        "cluster": "devnet",
+        "mainnetReadOnly": false,
+        "mainnetEnabled": false,
+        "devWalletEnabled": false,
+        "logSha256": "cc35a4919a0bfd12714b98edd20582a9b50242cfcc57dc1855113df380d3ddcf"
+      },
+      {
+        "profile": "mainnet-readonly",
+        "passed": true,
+        "cluster": "mainnet-beta",
+        "mainnetReadOnly": true,
+        "mainnetEnabled": false,
+        "devWalletEnabled": false,
+        "logSha256": "cd941cc922fbf6449f816c665b0a08807831d1f12848852764b29baa06e702c1"
+      }
+    ]
+  },
+  "liveMaintenance": {
+    "mode": "applied",
+    "atUtc": "2026-12-15T02:06:49.628878+00:00",
+    "database": "funded_devnet",
+    "deletedCacheRows": 3,
+    "remainingSelected": 0,
+    "cacheTotalBefore": 99,
+    "cacheTotalAfter": 96,
+    "changedTables": {
+      "market_activity": {
+        "before": {
+          "count": 99,
+          "sha256": "c7190d130348bd47866c45d430bca19c58bd522cee9efecc7ab6f800445c8838"
+        },
+        "after": {
+          "count": 96,
+          "sha256": "046767e1f5119c4ef93a2cf14d73aff56a560b2693bce8120b5d0042e23583dd"
+        }
+      }
+    },
+    "allOtherTableHashesUnchanged": true,
+    "allRuntimeBindingsUnchanged": true,
+    "mainnetUnchanged": true,
+    "currentV3LaunchesPreserved": 62,
+    "collectionsPreserved": 56,
+    "financialLedgerMutation": false,
+    "backupSha256": "4bee5a6e419494455e2b8430737728653f1e8cb8e0bfedae11a130b6e4022e59",
+    "planSha256": "22fdd13c9e22ab35a616526357329e8f254d8ff100dde9f60291f244ff7be13e",
+    "reviewedScriptSha256": "c6cb440bcb6e808defe123616d7d7f4c12b17506ba3bb2315c98770bfe619ed5",
+    "reportSha256": "cd878b64e79df3bf4aa9e1788bc1990645127231247241089f4fc32252f47e11",
+    "before": {
+      "atUtc": "2026-12-15T01:21:24.317521+00:00",
+      "readOnly": true,
+      "databases": [
+        {
+          "database": "funded_devnet",
+          "v2MarkerCounts": {},
+          "totalRows": {
+            "launches": 62,
+            "collections": 56,
+            "settlements": 0,
+            "state_entities": 1884,
+            "discovered_tokens": 0,
+            "discovery_entries": 66,
+            "market_activity": 99
+          }
+        },
+        {
+          "database": "funded_devnet_test_20261214_ece1d09983de",
+          "v2MarkerCounts": {},
+          "totalRows": {
+            "launches": 0,
+            "collections": 0,
+            "settlements": 0,
+            "state_entities": 2,
+            "discovered_tokens": 0,
+            "discovery_entries": 0,
+            "market_activity": 12
+          }
+        },
+        {
+          "database": "funded_app",
+          "v2MarkerCounts": {},
+          "totalRows": {
+            "launches": 0,
+            "collections": 0,
+            "settlements": 0,
+            "state_entities": 107,
+            "discovered_tokens": 688,
+            "discovery_entries": 7,
+            "market_activity": 7
+          }
+        }
+      ],
+      "resultSha256": "89c5c5363d08525b4b2411662b6daa98e745fd4db0a4c218e313fb18eb940f50"
+    },
+    "after": {
+      "atUtc": "2026-12-15T02:08:38.405051+00:00",
+      "readOnly": true,
+      "databases": [
+        {
+          "database": "funded_devnet",
+          "v2MarkerCounts": {},
+          "totalRows": {
+            "launches": 62,
+            "collections": 56,
+            "settlements": 0,
+            "state_entities": 1884,
+            "discovered_tokens": 0,
+            "discovery_entries": 66,
+            "market_activity": 96
+          }
+        },
+        {
+          "database": "funded_devnet_test_20261214_ece1d09983de",
+          "v2MarkerCounts": {},
+          "totalRows": {
+            "launches": 0,
+            "collections": 0,
+            "settlements": 0,
+            "state_entities": 2,
+            "discovered_tokens": 0,
+            "discovery_entries": 0,
+            "market_activity": 12
+          }
+        },
+        {
+          "database": "funded_app",
+          "v2MarkerCounts": {},
+          "totalRows": {
+            "launches": 0,
+            "collections": 0,
+            "settlements": 0,
+            "state_entities": 107,
+            "discovered_tokens": 688,
+            "discovery_entries": 7,
+            "market_activity": 7
+          }
+        }
+      ],
+      "resultSha256": "24844a9f6c6f5b4e29b50dd18c6255088b517ae88c973f88cdaefa5022d9b3a4"
+    },
+    "health": {
+      "atUtc": "2026-12-15T02:23:14.418609+00:00",
+      "readOnly": true,
+      "checks": [
+        {
+          "container": "funded-vip-devnet-app-1",
+          "results": [
+            {
+              "path": "/api/health",
+              "status": 200,
+              "cluster": "devnet",
+              "build": "d6a7ef461620d3e5c829e8bbd44b570aefd6a768",
+              "ready": false,
+              "financialAdmission": false,
+              "resetPreview": true
+            },
+            {
+              "path": "/api/readiness",
+              "status": 503,
+              "cluster": "devnet",
+              "build": "d6a7ef461620d3e5c829e8bbd44b570aefd6a768",
+              "ready": false,
+              "financialAdmission": false,
+              "resetPreview": true
+            }
+          ]
+        },
+        {
+          "container": "richpad-mainnet-app-1",
+          "results": [
+            {
+              "path": "/api/health",
+              "status": 200
+            },
+            {
+              "path": "/api/readiness",
+              "status": 200,
+              "cluster": "mainnet-beta",
+              "ready": false
+            }
+          ]
+        }
+      ],
+      "resultSha256": "f81e5125e65eb1f080d5968dae88b19d4ccf9c80a177527c567c23c63a23f07e"
+    },
+    "classification": "These three IDs were already in the permanent84-mint Devnet deletion inventory; this is not a claim to recover the exact historical13-mint V2 manifest."
+  },
+  "review": {
+    "cacheHistory": "Approved after reproducing/fixing exclusion-after100-row-cap; receipt originals and Mainnet preserved.",
+    "discoveryAndDisplay": "Approved after fixing archived/duplicate/current precedence, reviews/alerts, metadata/artwork, SSR homepage, favorites and creator projections; independent12-case run passed.",
+    "maintenance": "Reviewed before apply; all28 table locks, fingerprints and exact surviving rows checked before commit."
+  },
+  "deployment": {
+    "applicationDeployed": false,
+    "contractChanged": false,
+    "financialAdmissionEnabled": false,
+    "mainnetReady": false,
+    "observedDevnetAppBuild": "d6a7ef461620d3e5c829e8bbd44b570aefd6a768",
+    "scope": "Source fixes are not deployed; only the specifically documented derived-cache maintenance ran live."
+  },
+  "remaining": [
+    "Complete private standard launch/setup/browser handoff and independent platform approval integration",
+    "Additional financial family producers, trade/referral/paired route composition and agency delivery/billing",
+    "Mainnet wallet collection/application transport/submission integration",
+    "Genuine Devnet owner, entitlement, ordinary-day/cohort/history/recovery and operational acceptance",
+    "After Devnet closeout: exact Mainnet release/custody/guardian/economics/funding packet and all14 live selected-program cases",
+    "Unknown orphan external/browser cache identity requires exact mint IDs; no data classification by age/name/provider version"
+  ],
+  "preserved": [
+    "Current V3 launches and financial originals",
+    "All prior archives, snapshots and worktrees",
+    "Mainnet runtime and admission boundaries",
+    "Shared cross-network browser guest storage",
+    "Existing15SOL ceiling including3SOL reserve"
+  ],
+  "limitations": [
+    "Local mocks, historical public ELF/capture inputs and TEMP PostgreSQL data do not constitute genuine financial acceptance.",
+    "No native custody/contract VM suites were rerun because no custody, signer, transaction execution or contract sources changed.",
+    "On-chain history cannot be erased."
+  ]
+}

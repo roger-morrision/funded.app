@@ -1,4 +1,5 @@
 import {hasRegisteredLaunchAuthorization} from '../atomic-launch-authorization.js';
+import {isDeletedDevnetMint} from './deleted-devnet-mints.mjs';
 const START = '<!-- public-discovery-items:start -->';
 const END = '<!-- public-discovery-items:end -->';
 const escapeHtml = value => String(value).replace(/[&<>"']/g,
@@ -10,6 +11,7 @@ export function publicDiscoveryHtml(template, launches, cluster) {
   if (start < 0 || end < 0) return template;
   const items = (Array.isArray(launches) ? launches : [])
     .filter(item => item?.onchainVerified === true && item.cluster === cluster
+      && !isDeletedDevnetMint(item.mint,cluster)
       && item.pumpFeeRoute?.scope === 'per-mint-v3' && item.pumpFeeRoute.verified === true
       && item.pumpFeeRoute.router === item.creator && item.pumpFeeRoute.programId
       && hasRegisteredLaunchAuthorization(item) && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(String(item.mint || ''))

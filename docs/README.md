@@ -14,6 +14,7 @@ Start with the [all-page product guide](product-guide.md) for current features, 
 - [V3 fee-funded $RICH buyback and burn](buyback-devnet-executor.md)
 - [Code structure and file-size limits](code-structure.md)
 - [Test selections and the complete regression gate](test-suite.md)
+- [Retired-token cleanup and remaining readiness, 15 December](retired-token-cleanup-status-2026-12-15.md)
 - [V3 community token airdrops](community-airdrop-devnet.md)
 - [Financial enforcement and configurable launch rules](configurable-financial-rules.md)
 - [V3 Devnet creator fee collection and distribution](creator-fee-collector.md)

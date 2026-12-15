@@ -46,7 +46,7 @@ export function createMainnetMarketRoutes({ solanaCluster, solanaRpcUrl, free, t
   // Wallet balances are served on every cluster. DexScreener and Jupiter do not know Devnet
   // coins, so Devnet skips those lookups; its pages name coins from their own launch records.
   const noMarket = { dexTokens: async () => new Map(), jupPrices: async () => new Map(), jupToken: async () => null };
-  const handleWalletHoldings = createWalletHoldingsRoute({ connection, free: solanaCluster === 'mainnet-beta' ? free : noMarket,
+  const handleWalletHoldings = createWalletHoldingsRoute({ connection, solanaCluster, free: solanaCluster === 'mainnet-beta' ? free : noMarket,
     tokenCache: solanaCluster === 'mainnet-beta' ? tokenCache : null, respond, runBackground:background });
   const supplyCache = new Map();
   async function burnFacts(mint) {

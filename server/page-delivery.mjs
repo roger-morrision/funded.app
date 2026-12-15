@@ -9,6 +9,7 @@ import { publicMetadata } from './devnet-metadata.mjs';
 import { tokenPlaceholderSvg } from './token-placeholder.mjs';
 import { publicDiscoveryHtml } from './public-discovery.mjs';
 import { normalizeDevnetMetadataOrigin } from '../devnet-metadata.js';
+import {isDeletedDevnetMint} from './deleted-devnet-mints.mjs';
 
 // Keep the public metadata lookup before API dispatch and page fallbacks after it.
 export function createPageDelivery({ staticRoot, store, solanaCluster, respond, readTokenName = async () => null }) {
@@ -75,6 +76,7 @@ export function createPageDelivery({ staticRoot, store, solanaCluster, respond, 
     // Devnet coins. Serve the uploaded artwork, else the generated avatar every page uses.
     const logoMint = readRequest && solanaCluster === 'devnet' ? url.pathname.match(/^\/api\/tokens\/([1-9A-HJ-NP-Za-km-z]{32,44})\/logo$/)?.[1] : null;
     if (logoMint) {
+      if (isDeletedDevnetMint(logoMint,solanaCluster)) return json(res,404,{error:'Token is unavailable.'});
       const image = await store.readMetadataImage(logoMint).catch(() => null);
       if (image) {
         res.writeHead(200, { 'content-type': image.mime, 'content-length': image.bytes.length, 'cache-control': 'public, max-age=86400', 'x-content-type-options': 'nosniff', 'access-control-allow-origin': '*' });
@@ -86,6 +88,7 @@ export function createPageDelivery({ staticRoot, store, solanaCluster, respond, 
       return end(res, avatar);
     }
     const publicMint = readRequest ? url.pathname.match(/^\/(?:devnet-(?:metadata|images|banners)|m)\/([1-9A-HJ-NP-Za-km-z]{32,44})$/)?.[1] : null;
+    if (publicMint && isDeletedDevnetMint(publicMint,solanaCluster)) return json(res,404,{error:'Token is unavailable.'});
     if (publicMint && url.pathname.startsWith('/devnet-banners/')) {
       const banner = await store.readMetadataBanner(publicMint);
       if (!banner) return json(res, 404, { error: 'Banner not found.' });
@@ -117,6 +120,7 @@ export function createPageDelivery({ staticRoot, store, solanaCluster, respond, 
     const readRequest = req.method === 'GET' || req.method === 'HEAD';
     const metadataMint = readRequest ? url.pathname.match(/^\/(?:devnet-metadata|m)\/([1-9A-HJ-NP-Za-km-z]{32,44})$/)?.[1] : null;
     if (metadataMint) {
+      if (isDeletedDevnetMint(metadataMint,solanaCluster)) return json(res,404,{error:'Token is unavailable.'});
       const launch = await store.readLaunch(metadataMint);
       if (!launch || launch.cluster !== 'devnet' || !launch.onchainVerified
         || launch.pumpFeeRoute?.scope !== 'per-mint-v3' || launch.pumpFeeRoute.verified !== true
@@ -132,7 +136,8 @@ export function createPageDelivery({ staticRoot, store, solanaCluster, respond, 
     }
     const tokenPageMint=readRequest?url.pathname.match(/^\/(?:token|launch\/coin)\/([1-9A-HJ-NP-Za-km-z]{32,44})\/?$/)?.[1]:null;
     if(tokenPageMint){
-      const [template,launch,metadata,indexed]=await Promise.all([readTemplate(),store.readLaunch(tokenPageMint),store.readMetadata(tokenPageMint),readTokenName(tokenPageMint)]);
+      const excluded=isDeletedDevnetMint(tokenPageMint,solanaCluster);
+      const [template,launch,metadata,indexed]=await Promise.all([readTemplate(),excluded?null:store.readLaunch(tokenPageMint),excluded?null:store.readMetadata(tokenPageMint),excluded?null:readTokenName(tokenPageMint)]);
       const page=tokenPageHtml(template,launch,metadata,tokenPageMint,solanaCluster,undefined,url.search,indexed);
       res.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'});return end(res, page);
     }

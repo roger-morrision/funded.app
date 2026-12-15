@@ -1,5 +1,6 @@
 import { PublicKey } from '@solana/web3.js';
 import {trackProcessOperation} from '../process-lifecycle.mjs';
+import {isDeletedDevnetMint} from '../deleted-devnet-mints.mjs';
 
 // Public wallet holdings (any address): SOL balance and SPL / Token-2022 balances,
 // with symbol, logo and USD price from indexed market data. Read-only; cached 60 s.
@@ -7,7 +8,7 @@ const TOKEN_PROGRAM = 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA';
 const TOKEN_2022_PROGRAM = 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb';
 const WSOL = 'So11111111111111111111111111111111111111112';
 
-export function createWalletHoldingsRoute({ connection, free, tokenCache = null, respond,
+export function createWalletHoldingsRoute({ connection, free, tokenCache = null, respond, solanaCluster = 'mainnet-beta',
   runBackground = work => { void trackProcessOperation('wallet-holdings-names',work).catch(()=>{}); } }) {
   const cache = new Map(), names = new Map();
   let filling = null;
@@ -35,7 +36,7 @@ export function createWalletHoldingsRoute({ connection, free, tokenCache = null,
     const byMint = new Map();
     for (const program of programs) for (const row of program.value || []) {
       const info = row.account?.data?.parsed?.info, amount = info?.tokenAmount;
-      if (!info?.mint || info.mint === WSOL || !amount || amount.amount === '0') continue;
+      if (!info?.mint || info.mint === WSOL || isDeletedDevnetMint(info.mint, solanaCluster) || !amount || amount.amount === '0') continue;
       const prior = byMint.get(info.mint);
       const quantity = Number(amount.uiAmountString || amount.uiAmount || 0) + (prior?.quantity || 0);
       byMint.set(info.mint, { mint: info.mint, quantity, decimals: amount.decimals });

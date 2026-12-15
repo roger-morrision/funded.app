@@ -109,6 +109,8 @@ The maintained physical-writer census covers 396 lexical sites and pins 181 comp
 
 A selected-mode refusal does not complete a product flow. Genuine Devnet owner/source/custody/funding receipts, operations qualification, provider evidence and the Mainnet release/funding/acceptance packet remain separate open gates.
 
+**15 December cleanup followup:** permanent retired-Devnet token exclusions now cover caches, registry/history/metadata/artwork/creator projections, homepage SSR and browser favorites in verified source. Three stale derived-cache rows were removed from the retired testing database with private backup and unchanged business-table/runtime proofs. These source corrections remain undeployed. See the [current cleanup and readiness report](retired-token-cleanup-status-2026-12-15.md) for exact checks and still-open financial integration/acceptance requirements.
+
 
 Final frozen integration verification: **2,267/2,267 security cases** (2,184 required across363 files), **98/98 isolated native cases** (92 required across18 files), and **6/6 Linux API entrypoint cases** passed without failures/skips/todos. Offline production integration passed all176 required cases:180 passes and one existing nonrequired Windows platform skip. Syntax2,112, source budgets2,413, CSS budgets and Devnet/Mainnet read-only builds passed. Two blank test EOF lines were subsequently removed; focused portable1/native5 passed and runtime/configuration blobs remained identical. Independent final review found no concrete blocker in the reviewed source scope. Counts overlap and are not live acceptance evidence.
 

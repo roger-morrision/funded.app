@@ -15,6 +15,7 @@ import { readVerifiedListingMint } from '../token-metadata.mjs';
 import { createTokenCreatorRoute } from './token-creator.mjs';
 import {AsyncLocalStorage} from 'node:async_hooks';
 import {trackProcessOperation} from '../process-lifecycle.mjs';
+import {isDeletedDevnetMint} from '../deleted-devnet-mints.mjs';
 
 // Called after the shared request policy, rate limit, and authorization checks.
 // Return true only after sending a response; false lets the router continue.
@@ -59,6 +60,7 @@ export function createTokenMarketRoutes({
       let mint;
       try { mint = new PublicKey(raw); } catch { continue; }
       const address = mint.toBase58(), cached = coinMarketCache.get(address);
+      if (isDeletedDevnetMint(address, solanaCluster)) continue;
       if (cached && Date.now() - cached.at < WARM_FRESH_MS) continue;
       if(warmAttempts.size>=500)warmAttempts.delete(warmAttempts.keys().next().value);
       warmAttempts.set(address,Date.now());
@@ -72,6 +74,13 @@ export function createTokenMarketRoutes({
   const handleOnchainDisplay=createOnchainDisplayRoute({cluster:solanaCluster,rpcUrl:solanaRpcUrl,getPrimaryRich,respond});
   return handleTokenMarketRoutes;
   async function handleTokenMarketRoutes(req, res, url, requestId) {
+    const directMint = req.method === 'GET' && /^\/api\/tokens\/([^/]+)\/(?:market-activity|external-market|metadata|token-accounts|creator|onchain)$/.exec(url.pathname);
+    if (directMint) {
+      let address;
+      try { address = new PublicKey(decodeURIComponent(directMint[1])).toBase58(); }
+      catch { return json(res, 400, { error: 'A valid Solana mint is required.' }); }
+      if (isDeletedDevnetMint(address, solanaCluster)) return json(res, 404, { error: 'Token is unavailable.' });
+    }
     if(await handleOnchainDisplay(req,res,url))return true;
     if (await handleTokenCreator(req, res, url)) return true;
     const walletMatch=req.method==='GET'?/^\/api\/wallets\/([^/]+)\/trades$/.exec(url.pathname):null;
@@ -90,7 +99,11 @@ export function createTokenMarketRoutes({
           const signal=AbortSignal.timeout(20_000);
           const connection=createWalletTradeConnection(solanaRpcUrl,{signal,onFailure:failure=>logger.warn?.(
             {event:'wallet-history-rpc-failure',cluster:solanaCluster,wallet,...failure})});
-          const data=await readWalletTrades({connection,wallet,cluster:solanaCluster});
+          const history=await readWalletTrades({connection,wallet,cluster:solanaCluster});
+          const data={...history,
+            trades:history.trades.filter(row=>!isDeletedDevnetMint(row.mint,solanaCluster)&&!isDeletedDevnetMint(row.quoteMint,solanaCluster)),
+            ...(Array.isArray(history.adjustedMints)?{adjustedMints:history.adjustedMints.filter(mint=>!isDeletedDevnetMint(mint,solanaCluster))}:{}),
+          };
           if (walletTradeCache.size>=250) walletTradeCache.delete(walletTradeCache.keys().next().value);
           walletTradeCache.set(wallet,{at:Date.now(),data});
           return {status:200,data};
