@@ -30,8 +30,8 @@ const info=(owner,data,lamports=1000)=>({owner:new PublicKey(owner),data:Buffer.
 const accountBytes=(mint,owner,amount)=>{const data=Buffer.alloc(AccountLayout.span);AccountLayout.encode({mint,owner,amount,delegateOption:0,delegate:PublicKey.default,state:1,
  isNativeOption:0,isNative:0n,delegatedAmount:0n,closeAuthorityOption:0,closeAuthority:PublicKey.default},data);return data;};
 
-export async function custodyPromotionLaunchNativeFixture(t){
- const {keyFile}=await mountLaunchFixtureAuthority(t),f=await custodyPromotionQuoteNativeFixture(t,{residentReferences:{FUNDED_V3_ROUTER_AUTHORITY_SECRET_KEY_FILE:keyFile}});
+export async function custodyPromotionLaunchNativeFixture(t,{residentRuntimeReferences={},residentFinancialReferences={},selectedAppReferences={},walletIdentityReferences={}}={}){
+ const {keyFile}=await mountLaunchFixtureAuthority(t),f=await custodyPromotionQuoteNativeFixture(t,{residentReferences:{FUNDED_V3_ROUTER_AUTHORITY_SECRET_KEY_FILE:keyFile},residentRuntimeReferences,residentFinancialReferences,selectedAppReferences,walletIdentityReferences});
  const store=f.writerStore,{context}=requireDevnetGenerationAdmission(f.generation),base=readCustodyLaunchServicePolicy(context),pin=readCustodyPolicyFile(context.env.FUNDED_LAUNCH_PROMOTION_POLICY_FILE,context.env.FUNDED_LAUNCH_PROMOTION_POLICY_SHA256);
  assert.equal(context.env.DEVNET_METADATA_ORIGIN,'https://funded.vip','Fixture must pin the private metadata origin before bootstrap.');
  const generated=await launchPreparationRequest({...f,store},{creatorSeed:71,mintSeed:79,symbol:'PROMO'}),mint=generated.mint.publicKey,payer=generated.creator.publicKey,program=new PublicKey(f.policy.generation.deployment.programId),authority=new PublicKey(f.policy.generation.deployment.authority);
