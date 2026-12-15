@@ -74,11 +74,23 @@ function walEntries(bytes,withSize){
 
 // No concurrent app/worker exists in this network-none harness. Hold both
 // writer fences across every witnessed cut. FILE and PG remain separate.
-async function checkpoint(f,journal,label,onCut){
- await journal.drain();await drainAutomaticRewardTransactions();
+export async function withPitrCheckpointLock(f,journal,readCut){
+ // All fixture FILE transactions are awaited before entering. The global
+ // reward drain starts permanent shutdown, so it cannot fence a checkpoint.
+ await journal.drain();
  const lockPath=join(f.directory,'rewards.json.lock'),lock=await open(lockPath,'wx',0o600);
  try{
   await lock.writeFile('pid='+process.pid+' host=isolated-pitr startedAt='+new Date().toISOString()+'\n');
+  return await readCut();
+ }finally{
+  try{
+   const a=await lock.stat(),b=await lstat(lockPath);assert(b.isFile()&&b.nlink===1&&a.dev===b.dev&&a.ino===b.ino);
+   await unlink(lockPath);
+  }finally{await lock.close();}
+ }
+}
+async function checkpoint(f,journal,label,onCut){
+ return withPitrCheckpointLock(f,journal,async()=>{
   const db=await f.control.connect();
   try{
    await db.query('BEGIN');await db.query("SET LOCAL lock_timeout='5s'");
@@ -91,12 +103,7 @@ async function checkpoint(f,journal,label,onCut){
    assert(again.manifestBytes.equals(copy.manifestBytes),'Checkpoint changed while fenced.');
    return {copy,path,mark};
   }finally{try{await db.query('ROLLBACK');}finally{db.release();}}
- }finally{
-  try{
-   const a=await lock.stat(),b=await lstat(lockPath);assert(b.isFile()&&b.nlink===1&&a.dev===b.dev&&a.ino===b.ino);
-   await unlink(lockPath);
-  }finally{await lock.close();}
- }
+ });
 }
 async function startBase(){
  await signal('w8-request');
@@ -180,6 +187,8 @@ export async function recoverAtB(t,f,journal){
  const third=await addHold(f,journal,24,'B');
  const chosen=await checkpoint(f,journal,'B',()=>mark(db,'W8_B'));await switchAndArchive(db,chosen.mark);
  const fourth=await addHold(f,journal,25,'B2');
+ // B2 is the last awaited FILE write. Only now verify shutdown durability.
+ await drainAutomaticRewardTransactions();
  const later=await checkpoint(f,journal,'B2',()=>mark(db,'W8_B2'));await switchAndArchive(db,later.mark);
  const b=chosen.mark.point,b2=later.mark.point;
  assert(lsn(base.mark.end)<lsn(b)&&lsn(b)<lsn(b2)&&chosen.mark.file!==later.mark.file);

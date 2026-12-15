@@ -1,6 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {checkWalCoverage,checkReplayPoint} from './helpers/w8-custody-pitr-fixture.mjs';
+import {mkdtemp,stat,unlink,rmdir} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {createAutomaticRewardStore} from '../server/automatic-reward-store.mjs';
+import {checkWalCoverage,checkReplayPoint,withPitrCheckpointLock} from './helpers/w8-custody-pitr-fixture.mjs';
 
 const size=16777216;
 const segment=n=>'0000000100000000'+n.toString(16).padStart(8,'0').toUpperCase();
@@ -40,4 +44,24 @@ test('named PITR does not accept matching LSN alone, delayed pause, wrong target
   {target:'W8_B2'},{action:'promote'},{timeline:'latest'},{directory:'/var/lib/postgresql/data'},{sockets:'/tmp/pgsocket'},{listen:'localhost'}]){
   assert.throws(()=>checkReplayPoint({...facts,...change},b));
  }
+});
+
+test('intermediate PITR cuts release the FILE fence and permit subsequent writes to the same reward store',async t=>{
+ const directory=await mkdtemp(join(tmpdir(),'w8-checkpoint-')),path=join(directory,'rewards.json');
+ const store=createAutomaticRewardStore(path);
+ t.after(async()=>{await unlink(path);await rmdir(directory);});
+ let drains=0;
+ const journal={async drain(){drains++;}};
+ const publish=label=>store.transaction(state=>{state.w8PitrCheckpoint={label};});
+ await publish('B0');
+ for(const [previous,next] of [['B0','B'],['B','B2']]){
+  await withPitrCheckpointLock({directory},journal,async()=>{
+   assert((await stat(path+'.lock')).isFile());
+   assert.equal((await store.read()).w8PitrCheckpoint.label,previous);
+  });
+  await assert.rejects(stat(path+'.lock'),{code:'ENOENT'});
+  await publish(next);
+ }
+ assert.equal(drains,2);
+ assert.equal((await store.read()).w8PitrCheckpoint.label,'B2');
 });
