@@ -321,8 +321,8 @@ function updateReferralStatus(state){
     if (note) note.textContent = 'Creator-fee and trading-fee commissions accrue in their collected asset. Unclaimed commissions remain owed; only verified payments count toward received totals. Daily referrer bonuses are automatic.'+(tradingResult===null?' Trading-fee commissions are unavailable; shown totals cover creator fees only.':'');
     document.querySelector('#referral-expiry-banner')?.remove();
     // Claim one coin (mint) or every coin (null), SOL and pair-token coins alike.
-    const claimReferrals = async mint => {
-      await claimReferralsEverywhere({ appState, session, mint, format:formatReferralLamports, loadSol:async () => readReferralHistory((await appState.apiRequest(`/api/referral-claims?wallet=${encodeURIComponent(walletAddress)}`)).data?.claims)?.claims || [] });
+    const claimReferrals = async (mint,paired) => {
+      await claimReferralsEverywhere({ appState, session, mint, paired, format:formatReferralLamports, loadSol:async () => readReferralHistory((await appState.apiRequest(`/api/referral-claims?wallet=${encodeURIComponent(walletAddress)}`)).data?.claims)?.claims || [] });
       await refreshReferralClaims();
     };
     const listing=await loadPairedClaims(appState,session);
@@ -333,12 +333,12 @@ function updateReferralStatus(state){
 
     function renderClaimCenter(pairedListing) {
       const paired = [...pairedCoins(pairedListing, 'referral'), ...tradingCoins];
-      renderReferralEarnings(panel, summary, { format:formatReferralLamports, paired, onClaimAll:() => claimReferrals(null), onClaimCoin:claimReferrals,
+      renderReferralEarnings(panel, summary, { format:formatReferralLamports, paired, onClaimAll:() => claimReferrals(null,pairedListing), onClaimCoin:mint=>claimReferrals(mint,pairedListing),
         onCheckReceipt:async mint=>{
           await checkPairedReceipts({appState,session,data:pairedListing,kind:'referral',mint});
           await refreshReferralClaims();
         } });
-      mountReceiptContinuation(panel,{appState,session,data:pairedListing,refresh:renderClaimCenter});
+      mountReceiptContinuation(panel,{appState,session,kind:'referral',data:pairedListing,refresh:renderClaimCenter});
     }
     const tokenTradeClaims=(tradingResult?.claims||[]).filter(row=>row.quoteMint!=='So11111111111111111111111111111111111111112');
     for (const claim of [...claims,...tokenTradeClaims].reverse()) {

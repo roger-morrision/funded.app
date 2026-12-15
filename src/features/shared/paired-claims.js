@@ -1,4 +1,14 @@
 import {claimAllGroups} from './claim-all-loop.js';
+import {projectPairedReceipts} from './paired-receipt-projection.js';
+
+const hex=s=>typeof s==='string'&&/^[a-f0-9]{64}$/.test(s);
+const address=s=>typeof s==='string'&&/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(s);
+export const samePairedScope=(a,b)=>a?.pairedFundingMode==='paired-private-v1'&&b?.pairedFundingMode===a.pairedFundingMode
+  &&a.enabled===true&&b.enabled===true&&address(a.wallet)&&a.wallet===b.wallet
+  &&hex(a.receiptScope)&&a.receiptScope===b.receiptScope&&typeof a.receiptGeneration==='string'
+  &&/^[a-zA-Z0-9_-]{1,96}$/.test(a.receiptGeneration)&&a.receiptGeneration===b.receiptGeneration
+  &&['authority','programId'].every(k=>address(a.pairedDeployment?.[k])&&b.pairedDeployment?.[k]===a.pairedDeployment[k])
+  &&a.kinds?.x===false&&['creator','referral','x'].every(k=>typeof a.kinds[k]==='boolean'&&a.kinds[k]===b.kinds?.[k]);
 
 // Pair-token coins (paired with USDC or another token) keep creator fees, X rewards and
 // referral bonus in the coin's vaults until claimed, in that token. These helpers load them,
@@ -9,13 +19,18 @@ export const formatUnits=(raw,decimals)=>{
   return `${whole}${fraction?`.${fraction}`:''}`;
 };
 
-const cache=new Map();
+const cache=new Map(),currentListing=new WeakMap();
+export function assertPairedListingCurrent(appState,data){
+  const latest=currentListing.get(appState);
+  if(latest&&!samePairedScope(data,latest))throw Error('The claiming account changed. Refresh your rewards.');
+}
 // One listing per wallet is shared by the panels refreshed together (5 seconds).
 export async function loadPairedClaims(appState,session,{fresh=false}={}) {
   const key=session.address,hit=cache.get(key);
   if(!fresh&&hit&&Date.now()-hit.at<5000)return hit.promise;
   const promise=appState.apiRequest(`/api/paired-claims?wallet=${encodeURIComponent(session.address)}`)
     .then(result=>result.data?.wallet===session.address?result.data:null).catch(()=>null);
+  promise.then(page=>{if(cache.get(key)?.promise===promise)currentListing.set(appState,page||{});});
   cache.set(key,{at:Date.now(),promise});
   return promise;
 }
@@ -47,30 +62,132 @@ function mergeReceiptPage(previous,next){
   return {...next,claims};
 }
 
-export function mountReceiptContinuation(panel,{appState,session,data,refresh}){
-  if(!data?.receiptsIncomplete||!session?.address||session.address!==data.wallet||panel.hidden)return;
-  const document=panel.ownerDocument,note=document.createElement('p');note.className='field-help';
-  note.textContent='Receipt history is incomplete. Only verified payments are counted.';
-  panel.append(note);
-  const cursor=data.nextReceiptCursor;
-  if(!/^[a-f0-9]{64}$/.test(cursor))return;
-  const button=document.createElement('button');button.className='secondary-button';button.type='button';
-  button.textContent='Load more receipts';
-  button.addEventListener('click',async()=>{
-    if(panel.dataset.claiming||button.disabled)return;
-    button.disabled=true;
-    try{
-      appState.assertWalletSessionCurrent(session);
-      const response=await appState.apiRequest(`/api/paired-claims?wallet=${encodeURIComponent(session.address)}&receiptAfter=${cursor}`);
-      if(!button.isConnected||panel.dataset.claiming)return;
-      appState.assertWalletSessionCurrent(session);
-      const page=mergeReceiptPage(data,response.data);
-      cache.set(session.address,{at:Date.now(),promise:Promise.resolve(page)});
-      await refresh(page);
-    }catch{appState.showToast('Receipt history changed or is unavailable. Refresh your rewards.');}
-    finally{if(button.isConnected)button.disabled=false;}
+// The selected endpoint pages assets and receipts independently. Neither
+// continuation can replace the other stream or advance both cursors.
+export function mergePairedPage(previous,next,type){
+  const require=ok=>{if(!ok)throw Error('Paired rewards changed.');};
+  require(samePairedScope(previous,next));
+  const page={...previous};
+  if(type==='receiptAfter'){
+    require(previous.receiptsIncomplete&&hex(previous.nextReceiptCursor)
+      &&!['claims','coins','discovery'].some(k=>k in next)&&Array.isArray(next.receiptItems)
+      &&typeof next.receiptsIncomplete==='boolean'&&(next.receiptsIncomplete
+        ?hex(next.nextReceiptCursor)&&next.nextReceiptCursor>previous.nextReceiptCursor:next.nextReceiptCursor===null));
+    page.receiptItems=[...previous.receiptItems,...next.receiptItems];
+    page.receiptsIncomplete=next.receiptsIncomplete;page.nextReceiptCursor=next.nextReceiptCursor;
+  }else{
+    const {discovery:d}=next,prior=previous.discovery;
+    require(type==='discoveryAfter'&&prior?.incomplete&&hex(prior.nextCursor)&&prior.schemaVersion===1
+      &&!['receiptItems','receiptsIncomplete','nextReceiptCursor'].some(k=>k in next)
+      &&Array.isArray(next.claims)&&next.coins&&d?.schemaVersion===1&&hex(d.scope)&&d.scope===prior.scope
+      &&typeof d.incomplete==='boolean'&&(d.incomplete?hex(d.nextCursor)&&d.nextCursor!==prior.nextCursor:d.nextCursor===null));
+    page.discovery=d;page.claims=[...previous.claims,...next.claims];page.coins={...previous.coins,...next.coins};
+  }
+  const ids=new Set(),rows=new Set();
+  for(const r of page.receiptItems){
+    require(r.generationId===page.receiptGeneration&&hex(r.intentId)&&!ids.has(r.intentId)
+      &&['recoverable','funded','paid'].includes(r.state)&&exactUnits(r.intendedAmountUnits)&&BigInt(r.intendedAmountUnits)>0n);
+    ids.add(r.intentId);
+  }
+  page.claims=page.claims.map(({recovery,receiptPending,...row})=>{
+    const key=[row.mint,row.kind,row.level??0].join(':');
+    require(!rows.has(key));rows.add(key);
+    return projectPairedReceipts(row,page.receiptItems);
   });
-  panel.append(button);
+  return page;
+}
+
+export const selectionKey=(wallet,kind,mint)=>['funded.paired-claim.selection.v1',wallet,kind,mint].join(':');
+export function savedPairedSelections({appState,session,data,kind}){
+  const pending=[];
+  if(!['creator','referral'].includes(kind)||data?.wallet!==session?.address||!samePairedScope(data,data)||!data.kinds[kind])return pending;
+  try{
+    const store=appState.pairedClaimApprovalStorage??globalThis.localStorage;
+    const prefix=selectionKey(session.address,kind,'');
+    for(let n=0;n<store.length;n++){
+      const key=store.key(n);
+      if(!key?.startsWith(prefix))continue;
+      const saved=JSON.parse(store.getItem(key)),i=saved?.item;
+      if(saved?.version!==1||saved.scope!==data.receiptScope||saved.generationId!==data.receiptGeneration
+        ||saved.programId!==data.pairedDeployment.programId||saved.authority!==data.pairedDeployment.authority
+        ||i?.wallet!==session.address||i.kind!==kind||!address(i.mint)||!hex(i.intentId)||key!==prefix+i.mint)continue;
+      if(data.claims.some(r=>r.kind===kind&&r.mint===i.mint&&(savedReceipt(r)||BigInt(r.claimableUnits)>0n)))continue;
+      pending.push(saved);
+    }
+  }catch{/* A read failure is not permission to substitute another approval. */}
+  return pending;
+}
+
+export async function checkSavedPairedSelection({appState,session,data,kind},saved){
+  const {claimPrivatePaired}=await import('./paired-private-claim.js');
+  const result=await claimPrivatePaired({appState,session,data,kind,mint:saved.item.mint,inspect:saved,
+    request:(...args)=>appState.apiRequest(...args),assertCurrent:s=>appState.assertWalletSessionCurrent(s)});
+  cache.delete(session.address);
+  appState.showToast(result.status==='paid'?'The saved pair-token payment is verified.':
+    result.status==='expired'?'The unsigned approval expired. Claim again to request a new approval.':
+    result.status==='failed'?'The original pair-token transaction failed.':'The saved payment is still being verified.');
+  return result;
+}
+
+function mountSavedSelections(panel,options){
+  const {appState,refresh,data}=options;
+  for(const saved of savedPairedSelections(options)){
+    const document=panel.ownerDocument,button=document.createElement('button'),row=document.createElement('div');
+    row.className='referral-ledger-row';button.className='secondary-button';button.type='button';button.style.minHeight='44px';
+    button.textContent='Check receipt';
+    button.addEventListener('click',async()=>{
+      if(panel.dataset.claiming||button.disabled)return;
+      panel.dataset.claiming='true';button.disabled=true;
+      try{
+        const result=await checkSavedPairedSelection(options,saved);
+        if(button.isConnected&&['paid','failed','expired'].includes(result.status))await refresh(data);
+      }catch{appState.showToast('The saved receipt is unavailable. Refresh your rewards.');}
+      finally{delete panel.dataset.claiming;button.disabled=false;}
+    });
+    const mint=saved.item.mint;
+    row.append(document.createTextNode('Saved payment · '+mint.slice(0,4)+'…'+mint.slice(-4)),button);
+    panel.hidden=false;panel.append(row);
+  }
+}
+
+export function mountReceiptContinuation(panel,{appState,session,data,refresh,kind}){
+  if(panel&&kind)mountSavedSelections(panel,{appState,session,data,refresh,kind});
+  if(!data||!session?.address||session.address!==data.wallet)return;
+  const selected=data.pairedFundingMode==='paired-private-v1';
+  if(!selected&&panel.hidden)return;
+  const document=panel.ownerDocument;
+  function control(type,cursor,label){
+    if(!hex(cursor))return;
+    panel.hidden=false;
+    const button=document.createElement('button');button.className='secondary-button';button.type='button';
+    button.textContent=label;button.style.minHeight='44px';
+    button.addEventListener('click',async()=>{
+      if(panel.dataset.claiming||button.disabled)return;
+      const enabled=[...panel.querySelectorAll('button:not(:disabled)')];
+      panel.dataset.claiming='true';
+      for(const node of enabled)node.disabled=true;
+      try{
+        appState.assertWalletSessionCurrent(session);
+        const response=await appState.apiRequest('/api/paired-claims?wallet='+encodeURIComponent(session.address)+'&'+type+'='+cursor);
+        if(!button.isConnected)return;
+        appState.assertWalletSessionCurrent(session);
+        const page=selected?mergePairedPage(data,response.data,type):mergeReceiptPage(data,response.data);
+        currentListing.set(appState,page);
+        cache.set(session.address,{at:Date.now(),promise:Promise.resolve(page)});
+        delete panel.dataset.claiming;
+        await refresh(page);
+      }catch{appState.showToast('Receipt history changed or is unavailable. Refresh your rewards.');}
+      finally{delete panel.dataset.claiming;for(const node of enabled)if(node.isConnected)node.disabled=false;}
+    });
+    panel.append(button);
+  }
+  if(selected&&data.discovery?.incomplete)control('discoveryAfter',data.discovery.nextCursor,'Load more coins');
+  if(data.receiptsIncomplete){
+    const note=document.createElement('p');note.className='field-help';
+    note.textContent='Receipt history is incomplete. Only verified payments are counted.';
+    panel.append(note);
+    control('receiptAfter',data.nextReceiptCursor,'Load more receipts');
+  }
 }
 
 function savedReceipt(row) {
@@ -126,7 +243,7 @@ export async function claimPairedCoin({session,mint,kind,ensureSession,assertCur
 // Claims every pair-token coin of a kind (or one coin) in turn; returns per-token paid totals.
 const unavailableMessage='Pair-token payouts are temporarily unavailable. Check your unpaid rewards again later.';
 const exactUnits=value=>typeof value==='string'&&/^(0|[1-9]\d*)$/.test(value);
-export async function claimAllPaired({session,kind,load,mint=null,ensureSession,assertCurrent,request,together=null}) {
+export async function claimAllPaired({appState,session,kind,load,mint=null,ensureSession,assertCurrent,request,together=null}) {
   const paidBySymbol=new Map(),paidCoins=new Set(),checked=new Set();
   let unavailable=false;
   const outcome=await claimAllGroups({together,load:async()=>{
@@ -155,11 +272,13 @@ export async function claimAllPaired({session,kind,load,mint=null,ensureSession,
         const saved=receipts.get(coin.mint);
         if(saved){
           for(const receipt of saved)if(!checked.has(receipt.intentId))
-            groups.push({key:receipt.intentId,mint:coin.mint,amountLamports:0n,coin,receipt});
+            groups.push({key:receipt.intentId,mint:coin.mint,amountLamports:0n,coin,receipt,receiptData:data});
         }else if(coin.claimable>0n){
           const refused=blocked||kind==='x';
           unavailable||=refused;
-          groups.push({key:coin.mint,mint:coin.mint,amountLamports:0n,coin,unavailable:refused});
+          const selected=data.pairedFundingMode==='paired-private-v1';
+          groups.push({key:coin.mint,mint:coin.mint,amountLamports:0n,coin,unavailable:refused,
+            ...(selected?{individualApproval:true,listing:data}:{})});
         }
       }
       if(!receipts.size&&blocked)unavailable=true;
@@ -186,6 +305,11 @@ export async function claimAllPaired({session,kind,load,mint=null,ensureSession,
         ||proof.kind!==kind||proof.mint!==group.mint||proof.quoteMint!==quoteMint||proof.decimals!==decimals
         ||proof.originalOnly!==true||proof.financialAdmission!==false||!['verification-pending','paid'].includes(proof.status)
         ||proof.status==='paid'&&proof.amountUnits!==amountUnits)throw new Error('The saved pair-token receipt could not be verified.');
+      if(proof.status==='paid')retireMatchingSelection(appState,group.receiptData,proof);
+    }else if(group.listing){
+      cache.delete(session.address);
+      const {claimPrivatePaired}=await import('./paired-private-claim.js');
+      proof=await claimPrivatePaired({appState,session,data:group.listing,kind,mint:group.mint,assertCurrent,ensureSession,request});
     }else proof=await claimPairedCoin({session,mint:group.mint,kind,ensureSession,assertCurrent,request:wrap?wrap(request):request});
     if(proof.status==='verification-pending')return 'pending';
     if(!exactUnits(proof.amountUnits))throw new Error('The paid pair-token amount could not be verified. Check this claim again.');
@@ -198,12 +322,23 @@ export async function claimAllPaired({session,kind,load,mint=null,ensureSession,
   return {...outcome,paidCoins:paidCoins.size,unavailable,paidText:[...paidBySymbol.values()].filter(item=>item.amount>0n).map(item=>item.format(item.amount))};
 }
 
+function retireMatchingSelection(appState,data,proof){
+  if(!appState||!samePairedScope(data,data)||proof.kind==='x')return;
+  try{
+    const store=appState.pairedClaimApprovalStorage??globalThis.localStorage;
+    const key=selectionKey(proof.wallet,proof.kind,proof.mint),saved=JSON.parse(store.getItem(key));
+    if(saved?.scope===data.receiptScope&&saved.generationId===proof.generationId
+      &&saved.item?.intentId===proof.intentId&&saved.item.quoteMint===proof.quoteMint
+      &&saved.item.decimals===proof.decimals&&saved.item.intendedAmountUnits===proof.amountUnits)store.removeItem(key);
+  }catch{/* A verified W1 receipt remains valid when browser storage is unavailable. */}
+}
+
 // A receipt button uses exactly the displayed journal IDs. Never reload and
 // substitute a newer claim, use the approval coordinator, or enter SOL claims.
 export async function checkPairedReceipts({appState,session,data,kind,mint}){
   const rows=data?.claims?.filter(row=>row.mint===mint&&row.kind===kind&&savedReceipt(row));
   if(!rows?.length||data.wallet!==session.address||data.enabled!==true)return;
-  const result=await claimAllPaired({session,kind,mint,load:()=>({...data,claims:rows}),
+  const result=await claimAllPaired({appState,session,kind,mint,load:()=>({...data,claims:rows}),
     assertCurrent:current=>appState.assertWalletSessionCurrent(current),request:(...args)=>appState.apiRequest(...args)});
   cache.delete(session.address);
   appState.showToast(combinedClaimMessage(null,result,null,'pair-token rewards'));

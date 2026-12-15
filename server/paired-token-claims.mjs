@@ -1,5 +1,6 @@
 import { PublicKey, SystemProgram } from '@solana/web3.js';
-import { NATIVE_MINT } from '@solana/spl-token';
+import { NATIVE_MINT,TOKEN_PROGRAM_ID,TOKEN_2022_PROGRAM_ID } from '@solana/spl-token';
+import { requirePairedQuoteAccount } from './paired-claim-intent.mjs';
 import { PUMP_SDK, bondingCurvePda } from '@pump-fun/pump-sdk';
 import { readDirectedTokenBudget } from './v3-token-keeper.mjs';
 import { deriveMintAutomationV3 } from '../mint-automation-v3.js';
@@ -50,14 +51,30 @@ export const pairedLaunches = (state, programId) => Object.values(state.launches
 
 const min = (a, b) => a < b ? a : b;
 
+export function pairedQuoteIdentity(quoteMint,info){
+  if(!info?.owner?.equals?.(TOKEN_PROGRAM_ID)&&!info?.owner?.equals?.(TOKEN_2022_PROGRAM_ID))
+    throw Error('Unsupported pair-token mint owner.');
+  const tokenProgram=String(info.owner),decimals=info.data?.[44];
+  requirePairedQuoteAccount(info,{quoteMint,tokenProgram,decimals});
+  return{tokenProgram,decimals};
+}
+
 // One coin's claimable shares for a wallet (and optionally an X account), in raw token units.
-export async function readPairedCoin({ connection, programId, launch, quoteMint }) {
+export async function readPairedCoin({ connection, programId, launch, quoteMint, readAutomation=true,automationSlot }) {
   const budget = await readDirectedTokenBudget({ connection, programId, mint: launch.mint, quoteMint });
   if (!budget) return null;
-  const [automation, quoteInfo] = await connection.getMultipleAccountsInfo(
-    [deriveMintAutomationV3(programId, launch.mint), new PublicKey(quoteMint)], 'confirmed');
-  const decimals = quoteInfo?.data?.length >= 45 ? quoteInfo.data[44] : null;
-  return { budget, recipients: automationRecipients(automation, programId), decimals,
+  let automation,quoteInfo;
+  if(readAutomation){
+    [automation,quoteInfo]=await connection.getMultipleAccountsInfo(
+      [deriveMintAutomationV3(programId,launch.mint),new PublicKey(quoteMint)],'confirmed');
+  }else{
+    if(!Number.isSafeInteger(automationSlot)||automationSlot<=0)throw Error('Missing automation observation.');
+    const observed=await connection.getAccountInfoAndContext(new PublicKey(quoteMint),{commitment:'finalized',minContextSlot:automationSlot});
+    if(!Number.isSafeInteger(observed?.context?.slot)||observed.context.slot<automationSlot)throw Error('Stale pair-token mint identity.');
+    quoteInfo=observed.value;
+  }
+  const identity=readAutomation?{decimals:quoteInfo?.data?.length>=45?quoteInfo.data[44]:null}:pairedQuoteIdentity(quoteMint,quoteInfo);
+  return { budget, recipients: automationRecipients(automation, programId), ...identity,
     symbol: KNOWN_QUOTES[quoteMint] || `${quoteMint.slice(0, 4)}…` };
 }
 
@@ -77,43 +94,35 @@ export function pairedShares({ coin, launch, wallet, xUserId }) {
 }
 
 // Every pair-token share this wallet (and X account) can claim, one row per coin and kind.
-export async function pairedClaimRows({ connection, programId, state, wallet, xUserId = null, env = process.env }) {
+export async function pairedClaimRows({ connection, programId, state, wallet, xUserId = null, env = process.env, discoveryEntries=null }) {
   const out = [];
-  for (const launch of pairedLaunches(state, programId)) {
-    let referral = false;
-    try { referral = pairedAutomationRecipients(launch, state, env).includes(wallet); } catch {}
-    if (launch.creatorWallet !== wallet && !referral && !(xUserId && String(launch.xUserId || '') === String(xUserId))) continue;
+  const entries=discoveryEntries??pairedLaunches(state,programId).map(launch=>({launch}));
+  for (const {launch,recipients,automationSlot} of entries) {
+    if(!discoveryEntries){
+      let referral = false;
+      try { referral = pairedAutomationRecipients(launch, state, env).includes(wallet); } catch {}
+      if (launch.creatorWallet !== wallet && !referral && !(xUserId && String(launch.xUserId || '') === String(xUserId))) continue;
+    }
     const quoteMint = await pairedQuoteMint(connection, launch.mint);
     if (!quoteMint) continue;
-    const coin = await readPairedCoin({ connection, programId, launch, quoteMint });
+    const coin = await readPairedCoin({ connection, programId, launch, quoteMint,readAutomation:!discoveryEntries,automationSlot });
     if (!coin) continue;
+    if(discoveryEntries)coin.recipients=recipients;
     const open = Object.values(state[PAIRED_X_CLAIMS] || {}).filter(row => row?.mint === launch.mint && ['signed', 'funded'].includes(row.status));
     for (const share of pairedShares({ coin, launch, wallet, xUserId })) {
       const pending = share.kind === 'x' ? open.reduce((sum, row) => sum + BigInt(row.amount), 0n) : 0n;
+      // Keep paid history and W1 receipt discovery visible. Without exact
+      // finalized automation this creator's unpaid units cannot be offered.
+      const unavailable=Boolean(discoveryEntries&&share.kind==='creator'&&!recipients);
       out.push({ mint: launch.mint, quoteMint, symbol: coin.symbol, decimals: coin.decimals, kind: share.kind,
+        ...(unavailable?{fundingUnavailable:true}:{}),
+        ...(discoveryEntries?{tokenProgram:coin.tokenProgram}:{}),
         ...(share.level ? { level: share.level } : {}), ...(share.kind==='x'?{releasedUnits:String(share.claimed)}:{}), earnedUnits: String(share.earned),
-        claimedUnits: String(share.claimed > pending ? share.claimed - pending : 0n), pendingUnits: String(pending), claimableUnits: String(share.claimable) });
+        claimedUnits: String(share.claimed > pending ? share.claimed - pending : 0n), pendingUnits:String(unavailable?share.earned-share.claimed:pending),
+        claimableUnits:String(unavailable?0n:share.claimable) });
     }
   }
   return out;
 }
 
-// Selected X ledger releases transfer to a vault, not necessarily the wallet.
-// When the archive is unavailable, leave every released unit unverified.
-export function projectPairedReceipts(row,receipts){
- const matches=receipts.filter(r=>r.mint===row.mint&&r.kind===row.kind&&r.level===(row.level??null)
-  &&r.quoteMint===row.quoteMint&&r.decimals===row.decimals);
- let result=row;
- if(row.kind==='x'){
-  const released=BigInt(row.releasedUnits??(BigInt(row.claimedUnits)+BigInt(row.pendingUnits||0)));
-  const verified=new Map(matches.filter(r=>r.state==='paid').map(r=>[r.intentId,BigInt(r.intendedAmountUnits)]));
-  const total=[...verified.values()].reduce((amount,value)=>amount+value,0n);
-  const paid=total<=released?total:0n;
-  result={...row,claimedUnits:String(paid),pendingUnits:String(released-paid)};
-  if(matches.some(r=>r.state==='funded'))result.receiptPending=true;
- }
- const active=matches.filter(r=>r.state==='recoverable');
- if(active.length!==1)return result;
- const {generationId,intentId,quoteMint,decimals,intendedAmountUnits}=active[0];
- return{...result,recovery:{generationId,intentId,quoteMint,decimals,amountUnits:intendedAmountUnits}};
-}
+export {projectPairedReceipts} from '../src/features/shared/paired-receipt-projection.js';

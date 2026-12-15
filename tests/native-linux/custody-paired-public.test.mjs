@@ -68,12 +68,42 @@ async function exercise(t,kind){
  publicServer=createServer((req,res)=>{void route(req,res,new URL(req.url,origin)).then(handled=>{
   if(!handled){res.writeHead(404);res.end();}
  }).catch(()=>{res.writeHead(500);res.end('{}');});});
- const publicUrl=await listen(publicServer)+'api/tokens/'+i.mint+'/paired-claim/'+kind;
+ const endpointApp=await listen(publicServer),publicUrl=endpointApp+'api/tokens/'+i.mint+'/paired-claim/'+kind;
+ // Preserve the synthetic bank's data. This RPC shape is also used by the
+ // read-only on-chain token budget helper outside the native custody path.
+ const contextual=f.connection.getMultipleAccountsInfoAndContext;
+ f.connection.getMultipleAccountsInfo=async addresses=>(await contextual(addresses)).value;
+ let batches=0;
+ f.connection.getMultipleAccountsInfoAndContext=async(addresses,config)=>{
+  if(addresses.some(a=>String(a)===i.automationAddress)){
+   assert.equal(config.commitment,'finalized');assert.equal(addresses.length,1);batches++;
+  }
+  return contextual(addresses,config);
+ };
+ const listing=async extra=>{
+  const response=await fetch(endpointApp+'api/paired-claims?wallet='+i.wallet+extra,{headers:{origin,cookie:'funded_referral_session='+cookie}});
+  assert.equal(response.status,200);return response.json();
+ };
+ const first=await listing('');
+ assert.equal(first.pairedFundingMode,'paired-private-v1');assert.equal(first.kinds[kind],true);
+ assert.equal(first.discovery.incomplete,false);assert.equal(first.discovery.nextCursor,null);assert.equal(batches,1);
+ assert.deepEqual(first.pairedDeployment,{authority:i.authority,programId:i.programId});
+ const visible=first.claims.find(row=>row.kind===kind&&row.mint===i.mint);
+ assert.equal(visible?.claimableUnits,i.amountUnits);assert.equal(visible.quoteMint,i.quoteMint);
+ assert.equal(visible.tokenProgram,i.tokenProgram);
+ assert.equal(visible.level??null,i.level);assert.equal(visible.decimals,i.decimals);
+ const receipts=await listing('&receiptAfter='+'a'.repeat(64));
+ assert.deepEqual(receipts.pairedDeployment,first.pairedDeployment);
+ assert.equal(receipts.receiptScope,first.receiptScope);assert.deepEqual(receipts.receiptItems,[]);
+ assert.equal(receipts.discovery,undefined);assert.equal(receipts.claims,undefined);assert.equal(batches,1);
+ assert.deepEqual(calls,['/custody/list-paired-receipts','/custody/list-paired-receipts']);calls.length=0;
+ f.connection.getMultipleAccountsInfoAndContext=contextual;
  async function call(input,status=200,session=cookie){
   const response=await fetch(publicUrl,{method:'POST',headers:{origin,'content-type':'application/json',cookie:'funded_referral_session='+session},body:JSON.stringify(input)});
   const data=await response.json();assert.equal(response.status,status);
   if(status!==200)return data;
   assert.equal(response.headers.get('cache-control'),'no-store');
+  assert.deepEqual(data.pairedDeployment,first.pairedDeployment);assert.equal(data.receiptScope,first.receiptScope);
   assert.equal(data.mode,'paired-private-v1');assert.equal(data.wallet,i.wallet);assert.equal(data.kind,kind);
   assert.equal(data.mint,i.mint);assert.equal(data.generationId,i.generationId);assert.equal(data.financialAdmission,false);
   assert.equal(data.results.length,1);return data.results[0];

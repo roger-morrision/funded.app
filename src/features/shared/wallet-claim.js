@@ -310,7 +310,7 @@ export function walletClaimSigner(appState,session,{onApprovalRequested=()=>{}}=
       return result;
     };
     const pending=entries.filter(entry=>!entry.retained);let signed;
-    if(pending.length>1&&typeof provider.signAllTransactions==='function'){
+    if((pending.length>1||pending.length===1&&pending[0].paired&&typeof provider.signTransaction!=='function')&&typeof provider.signAllTransactions==='function'){
       signed=await approve(()=>provider.signAllTransactions(pending.map(entry=>entry.transaction)),result=>{
         if(!Array.isArray(result)||result.length!==pending.length)throw new Error('The wallet returned an incomplete approval.');result.forEach((transaction,n)=>retain(pending[n],transaction));
       });

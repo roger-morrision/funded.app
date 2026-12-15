@@ -76,18 +76,18 @@ export async function refreshCreatorClaimPanel(appState,{document=globalThis.doc
         await checkPairedReceipts({appState,session,data:paired,kind:'creator',mint});
         await refreshCreatorClaimPanel(appState,{document});
       },
-      onClaimCoin:mint=>claim(mint),onClaim:()=>claim(null)});
-    mountReceiptContinuation(panel,{appState,session,data:paired,refresh:renderClaimPanel});
+      onClaimCoin:mint=>claim(mint,paired),onClaim:()=>claim(null,paired)});
+    mountReceiptContinuation(panel,{appState,session,kind:'creator',data:paired,refresh:renderClaimPanel});
   }
   // Claims SOL coins and pair-token coins (one coin when mint is given, else every coin).
-  async function claim(mint){
+  async function claim(mint,paired){
       try{
         const together=sequenceClaimApprovals(createClaimTogether(walletClaimSigner(appState,session),2),2);
         const payStandard=walletPayingRequest(appState,session);
         const shared={session,mint,together,ensureSession:s=>appState.walletSignIn.ensure(s),assertCurrent:s=>appState.assertWalletSessionCurrent(s),
           request:(...args)=>appState.apiRequest(...args),requestStandard:(path,options)=>payStandard(path,{...options,assertWalletCurrent:()=>appState.assertWalletSessionCurrent(session)})};
         const [outcome,tokens]=await Promise.all([claimAllCreatorFees({...shared,load:async()=>(await load())?.claims||[]}),
-          claimAllPaired({...shared,kind:'creator',load:()=>loadPairedClaims(appState,session,{fresh:true})})]);
+          claimAllPaired({...shared,appState,kind:'creator',load:()=>paired?.pairedFundingMode==='paired-private-v1'?paired:loadPairedClaims(appState,session,{fresh:true})})]);
         appState.showToast(combinedClaimMessage(outcome,tokens,lamportsToSol,'creator fees'));
       }catch(error){appState.showToast(error.message||'Creator fee claim unavailable.');}
       await refreshCreatorClaimPanel(appState,{document});

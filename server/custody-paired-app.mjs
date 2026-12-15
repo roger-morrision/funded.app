@@ -10,6 +10,8 @@ import {requireDevnetGenerationAdmission} from './devnet-generation-admission.mj
 import {pairedData,requirePairedFundingEnabled} from './custody-paired-source.mjs';
 import {pairedPublicRequest,pairedInspectionScope} from './custody-paired-public-protocol.mjs';
 import {trackProcessOperation} from './process-lifecycle.mjs';
+import {pairedClaimRows} from './paired-token-claims.mjs';
+import {pairedDiscoveryPage,pairedDiscoveryInventory} from './custody-paired-discovery.mjs';
 
 const owners=new WeakMap(),handoffs=new WeakMap();
 export function requireLivePairedSession(scope,latest){
@@ -40,6 +42,32 @@ export function createCustodyPairedApp(options){
  }
  function enabled(kind){
   check();try{requirePairedFundingEnabled(context.env,kind);return true;}catch{return false;}
+ }
+ async function listingPins(req,session){
+  check();await generation.assertReleaseCurrent();
+  requireLivePairedSession(session,await referralAuth.session(cookieValue(req,'funded_referral_session')));check();
+  const {generationId,generationIdentityDigest}=generation.publicDescriptor();
+  const {authority,programId}=g.deployment;
+  return{generationId,generationIdentityDigest,pairedDeployment:{authority,programId}};
+ }
+ async function discover(req,{session,xUserId,cursor,programId}){
+  check();assert(req.method==='GET'&&programId===g.deployment.programId);
+  const token=cookieValue(req,'funded_referral_session'),wallet=session.wallet;
+  const current=async()=>{
+   check();await generation.assertReleaseCurrent();
+   requireLivePairedSession(session,await referralAuth.session(token));check();
+   assert(enabled('creator')||enabled('referral'));
+  };
+  await current();
+  const descriptor=generation.publicDescriptor(),state=await store.read(),connection=context.connection;
+  const pins={descriptor,deployment:g.deployment,wallet,xUserId};
+  const {entries,discovery}=await pairedDiscoveryPage({...pins,state,cursor,connection});
+  const claims=await pairedClaimRows({connection,programId,state,wallet,xUserId,discoveryEntries:entries});
+  const coins=Object.fromEntries(claims.map(({mint})=>[mint,{name:String(state.launches[mint].name||'').slice(0,64),
+   symbol:String(state.launches[mint].symbol||'').slice(0,16)}]));
+  assert.equal(pairedDiscoveryInventory({...pins,state:await store.read()}).scope,discovery.scope);
+  await current();
+  return{claims,coins,discovery,generationId:descriptor.generationId};
  }
  async function dispatch(req,url,{mint,kind,input,wallet:expectedWallet}){
   const refused=(status,error)=>({status,body:{error,originalOnly:true,financialAdmission:false}});
@@ -74,9 +102,11 @@ export function createCustodyPairedApp(options){
   }catch{return refused(503,'Check the original pair-token claim before continuing.');}
  }
  check();
- const app=Object.freeze({enabled,dispatch(...args){
-  const op=trackProcessOperation('app-paired-funding',()=>dispatch(...args));active.add(op);
+ const tracked=method=>(...args)=>{
+  const op=trackProcessOperation('app-paired-funding',()=>method(...args));active.add(op);
   void op.then(()=>active.delete(op),()=>active.delete(op));return op;
- },stop(){stopped=true;},async drain(){while(active.size)await Promise.allSettled([...active]);}});
+ };
+ const app=Object.freeze({enabled,dispatch:tracked(dispatch),discover:tracked(discover),listingPins:tracked(listingPins),
+  stop(){stopped=true;},async drain(){while(active.size)await Promise.allSettled([...active]);}});
  owners.set(app,{store,check});return app;
 }

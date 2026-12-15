@@ -116,19 +116,19 @@ export async function refreshReferralClaimPanel(appState,{document=globalThis.do
         await checkPairedReceipts({appState,session,data:paired,kind:'referral',mint});
         await refreshReferralClaimPanel(appState,{document});
       },
-      onClaimCoin:mint=>claim(mint),onClaim:()=>claim(null)});
-    mountReceiptContinuation(panel,{appState,session,data:paired,refresh:renderClaimPanel});
+      onClaimCoin:mint=>claim(mint,paired),onClaim:()=>claim(null,paired)});
+    mountReceiptContinuation(panel,{appState,session,kind:'referral',data:paired,refresh:renderClaimPanel});
     renderTradeClaimResumes(panel,{appState,session,claims:trading.claims,document,onRefresh:()=>refreshReferralClaimPanel(appState,{document})});
     if(trading.claims.length)applyTradeReferralMetricRoles(panel);
   }
-  async function claim(mint){
-    await claimReferralsEverywhere({appState,session,mint,format:lamportsToSol,loadSol:async()=>(await load())?.claims||[]});
+  async function claim(mint,paired){
+    await claimReferralsEverywhere({appState,session,mint,paired,format:lamportsToSol,loadSol:async()=>(await load())?.claims||[]});
     await refreshReferralClaimPanel(appState,{document});
   }
 }
 
 // Claims one coin (mint) or every coin (null) and reports all asset outcomes together.
-export async function claimReferralsEverywhere({appState,session,mint,format,loadSol}) {
+export async function claimReferralsEverywhere({appState,session,mint,paired,format,loadSol}) {
   try{
     const together=sequenceClaimApprovals(createClaimTogether(walletClaimSigner(appState,session),3),3);
     const payStandard=walletPayingRequest(appState,session);
@@ -141,7 +141,7 @@ export async function claimReferralsEverywhere({appState,session,mint,format,loa
     };
     const [outcome,tokens,tradeTokens]=await Promise.all([
       claimAllReferralRewards({...shared,load:async()=>[...await loadSol(),...tradeReferralSolClaims(await trading())]}),
-      claimAllPaired({...shared,kind:'referral',load:()=>loadPairedClaims(appState,session,{fresh:true})}),
+      claimAllPaired({...shared,appState,kind:'referral',load:()=>paired?.pairedFundingMode==='paired-private-v1'?paired:loadPairedClaims(appState,session,{fresh:true})}),
       claimAllTradeReferralTokens({...shared,load:trading})]);
     const {data}=await reviewedTrading;
     const verifying=data.claims.filter(row=>row.status==='verification-pending'&&(!mint||row.mint===mint)).length;

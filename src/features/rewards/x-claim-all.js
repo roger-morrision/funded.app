@@ -60,7 +60,7 @@ export function renderXClaimAll(appState,claims,{document=globalThis.document,pa
   const groups=xClaimGroups(claims),tokens=pairedCoins(paired,'x');
   const total=groups.reduce((sum,group)=>sum+group.amountLamports,0n);
   const amountText=[...(total>0n?[`${lamportsToSol(total)} SOL`]:[]),...pairedTotals(tokens,'claimable')].join(' + ');
-  bar.hidden=!amountText&&!tokens.length;
+  bar.hidden=!amountText&&!tokens.length&&!paired?.discovery?.incomplete;
   if(bar.hidden)return;
   const session=appState.captureWalletSession?.();
   const xConnected=document.querySelector('#x-sign-in')?.dataset.connected==='true';
