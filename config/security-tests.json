@@ -4678,7 +4678,11 @@
         "promotion construction keeps default Standard unavailable and rejects mismatched user review before native reads",
         "promotion construction refuses changed RICH custody decimals balance and approved burn units",
         "promotion construction fails before approval or burn when the original packet cannot fit its reviewed lookup",
-        "promotion construction retains reviewed policy fee and metadata when caller data changes during native reads"
+        "promotion construction retains reviewed policy fee and metadata when caller data changes during native reads",
+        "promotion SDK packets retain strict Global membership and complete lookup coverage for all eight controlled buyback recipients",
+        "zero SOL promotion construction captures zero policy and retains a positive burn and exact memo without a service transfer for all eight SDK recipients",
+        "zero SOL promotion construction keeps only the exact service memo when its data recipient aliases authority or a native Pump fee account",
+        "zero SOL promotion construction still refuses a service treasury equal to its payer before native reads"
       ]
     },
     {
@@ -4895,6 +4899,155 @@
         "late mutation during an awaited ledger insert cannot persist a paired launch quote",
         "permanent paired quotes stop the first Standard and paid wallet preparations and cancellation under the archive lock",
         "wallet originals remain readable and unrelated paired funding still locks its claim while unquoted launches may prepare"
+      ]
+    },
+    {
+      "path": "tests/custody-launch-promotion-client.test.mjs",
+      "requiredTests": [
+        "promotion launch client rejects URL token fetch callback and accessor injection before owned dependencies",
+        "promotion launch public input is exact bounded copied data and cannot select a private mode",
+        "promotion launch consent input requires its original wallet ID and only the detached creator signature",
+        "paid setup input requires only the original mint and wallet ID and rejects every caller signature",
+        "paid construction accepts only canonical nonnegative SOL service review while buy and RICH remain positive"
+      ]
+    },
+    {
+      "path": "tests/custody-launch-promotion-consent-public.test.mjs",
+      "requiredTests": [
+        "public promotion consent projects exact original SDK message wire policy and historical consent references as data only",
+        "public promotion consent reinspection uses historical commit bounds without current clock or repricing",
+        "public promotion consent refuses altered native wire signatures policy and original hashes",
+        "public promotion consent checks captured binding separately from the existing creator statement",
+        "public promotion consent refuses substituted wallet slot and mutated formatter identity fields",
+        "public promotion consent rejects getters symbols hidden fields unknown dependencies and oversized data before callbacks",
+        "public promotion consent preserves the signed terms when completed atomic receipt data is added",
+        "public promotion consent refuses decoded message accessors before invoking native serialization",
+        "public promotion consent refuses nested decoded SDK array and key shadows without invoking getters or methods"
+      ]
+    },
+    {
+      "path": "tests/custody-launch-promotion-consent.test.mjs",
+      "requiredTests": [
+        "paid promotion consent refuses missing or expired private review bounds before a durable approval exists",
+        "paid promotion consent refuses absent or foreign mint scope before reviewing or committing another original",
+        "paid promotion first transport refuses missing durable consent before capacity review or send",
+        "paid promotion consent commits an immutable original-bound record and replays it after review expiry without a fresh quote",
+        "paid promotion competing consent commits converge on one exact approval while changed proofs and uncertain readback fail closed",
+        "paid promotion legacy send keys remain unchanged and cannot receive consent retroactively",
+        "paid promotion send records consume the saved consent as a non-key field and replay only observes the original",
+        "paid promotion transport refuses expiry during pre-marker RPC review without consuming a marker or sending",
+        "paid promotion transport retains its marker but refuses expiry during post-marker RPC review and only recovers",
+        "paid promotion transport refuses a delayed or uncertain final owned SQL clock receipt before dispatch",
+        "paid promotion setup after a new wallet instance uses saved consent without a caller policy signature or fresh quote",
+        "paid zero SOL wallet retains its memo and original consent while sampling only payer and authority"
+      ]
+    },
+    {
+      "path": "tests/custody-launch-promotion-creator.test.mjs",
+      "requiredTests": [
+        "private promotion creator refuses copied owners and caller loaders before inspecting injected dependencies",
+        "private promotion creator refuses constructor accessors inherited fields and alternate authority references",
+        "private promotion creator cannot convert quote JSON unsigned review or copied labels into creator consent",
+        "logical promotion creator default-off selection refuses before root policy SQL and native reads",
+        "logical promotion creator malformed and Mainnet selection cannot reach private prerequisites",
+        "logical promotion creator accepts the actual preparation UUID shape and captures nested request data before owner awaits",
+        "logical promotion creator rejects mismatched quote IDs developer fields and accessor graphs before owner awaits"
+      ]
+    },
+    {
+      "path": "tests/custody-launch-promotion-economics.test.mjs",
+      "requiredTests": [
+        "paid zero SOL native economics ignores absent or aliased treasury deltas and preserves exact authority and conservation",
+        "paid positive SOL native economics retains exact claimed credit and rejects authority treasury aliasing",
+        "paid zero SOL message retains the exact final memo and positive RICH burn without a financial transfer",
+        "paid economics refuses copied owners and caller RPC or verifier callbacks before dependency access",
+        "paid zero SOL economics samples only creator and authority while positive SOL retains the distinct treasury check"
+      ]
+    },
+    {
+      "path": "tests/custody-launch-promotion-intake.test.mjs",
+      "requiredTests": [
+        "private promotion intake refuses copied owners and injected pricing signers or loaders before caller getters",
+        "promotion transport cannot be obtained from public ready flags quotes or forged original identities",
+        "promotion intake projects only saved same-mint consent and leaves store-shared repositories available on stop"
+      ]
+    },
+    {
+      "path": "tests/custody-launch-promotion-policy-consent-receipt.test.mjs",
+      "requiredTests": [
+        "completed paid burn receipt requires the retained public policy consent and actual registration",
+        "completed paid receipt rechecks exact signed registration and historical consent after expiry",
+        "paid public consent reader consumes actual archive consent and pre-send marker receipts without new authority"
+      ]
+    },
+    {
+      "path": "tests/custody-launch-promotion-publication.test.mjs",
+      "requiredTests": [
+        "promotion publication refuses public paid terminal and reserve labels as private completion authority",
+        "promotion publication refuses caller dependencies before invoking accessors"
+      ]
+    },
+    {
+      "path": "tests/custody-launch-promotion-setup.test.mjs",
+      "requiredTests": [
+        "promotion burn reinspection proves exact signed v0 legacy units without claiming observed historical mint supply",
+        "promotion receipt retains the captured quote after expiry and rechecks the original native window without current repricing",
+        "promotion burn refuses altered units ATA owner signatures missing balance proof and duplicate native burn",
+        "promotion receipt refuses quote IDs raw decimals and quote policy mismatches while plain data grants no private eligibility",
+        "promotion burn reinspection accepts the complete SDK packet and refuses a second signed burn or inner ATA mutation",
+        "promotion native receipt refuses data accessors and hidden receipt fields without invoking them",
+        "promotion native receipt refuses mismatched loaded-address counts and out-of-range signed instruction indices"
+      ]
+    },
+    {
+      "path": "tests/custody-launch-promotion-wallet.test.mjs",
+      "requiredTests": [
+        "promotion wallet contributions require exactly creator and mint on the unchanged two-signer original",
+        "promotion wallet named factory rejects caller modes callbacks and copied owners before dependency getters",
+        "promotion wallet archive refuses unowned stores and copied archive labels",
+        "promotion archive binds the sealed common alias both signatures original quotes and registration without fresh repricing",
+        "promotion archive refuses cross-original aliases digest partial quote and setup substitutions",
+        "promotion archive requires exact native wire lookups signatures treasury authority and full account conservation",
+        "promotion archive requires saved consent before the immutable send marker and rejects setup signature replacement"
+      ]
+    },
+    {
+      "path": "tests/custody-promotion-capacity.test.mjs",
+      "requiredTests": [
+        "promotion vault capacity refuses public generation balance and ready labels before admitting a hold",
+        "locked launch metadata preserves distinct promotion and Standard holds for the common payer budget",
+        "locked launch metadata refuses an unknown hold family instead of treating it as Standard"
+      ]
+    },
+    {
+      "path": "tests/custody-promotion-launch-routes.test.mjs",
+      "requiredTests": [
+        "promotion launch route factory rejects copied owners and injected authority before callbacks",
+        "promotion launch route access cannot be copied from JSON or bypassed by a session callback",
+        "logical promotion submit uses the fixed private URL token-before-session ordering and complete 30 second deadline",
+        "logical promotion submit rechecks revocation and cookie replacement after client release awaits before dispatch",
+        "logical promotion submit synchronously refuses expiry between the last identity await and private fetch",
+        "logical promotion route rechecks identity after the private response without issuing another submit",
+        "logical promotion default-off wrong-origin wrong-owner and extra public fields cannot reach credentials or fetch",
+        "logical promotion archive alone appends bounded signed wire after session loss with no signing or submit dispatch",
+        "logical promotion projection accepts canonical config quote and construction but rejects nested private data",
+        "logical promotion archive acknowledgement must bind its message hash and signer inventory to the appended wire",
+        "logical promotion public projection rejects oversized or private-bearing responses and snapshots request data before awaits",
+        "logical promotion consent dispatch retains the owner handoff and exposes only the original-bound durable receipt",
+        "logical paid setup accepts only original IDs from a new client without a browser policy signature",
+        "logical promotion quote projection accepts a canonical zero SOL service fee without changing positive RICH burn",
+        "logical promotion prepare projects canonical zero treasury credit while creator and network debits remain positive",
+        "logical promotion construct projects a zero SOL service review and registration with positive buy and RICH limits"
+      ]
+    },
+    {
+      "path": "tests/custody-promotion-setup-dispatch.test.mjs",
+      "requiredTests": [
+        "logical generic promotion setup dispatch normalizes the exact native owner wrapper before requiring its cap",
+        "logical generic promotion dispatch accepts actual context and keeps returned facts copied",
+        "logical generic promotion setup rejects foreign wrapper store connection identity binding policy or copied generation before delegation",
+        "logical generic promotion setup rejects wrapper and pins getters before delegation without reading them",
+        "logical generic setup never delegates copied promotion labels or a copied capability"
       ]
     }
   ]

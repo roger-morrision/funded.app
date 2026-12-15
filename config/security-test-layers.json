@@ -429,6 +429,19 @@
     "tests/custody-pitr-restore-guards.test.mjs": "integration",
     "tests/security/custody-paired-launch-policy.test.mjs": "unit",
     "tests/security/custody-paired-launch-quote.test.mjs": "integration",
-    "tests/custody-paired-quote-storage.test.mjs": "integration"
+    "tests/custody-paired-quote-storage.test.mjs": "integration",
+    "tests/custody-launch-promotion-client.test.mjs": "unit",
+    "tests/custody-launch-promotion-consent-public.test.mjs": "integration",
+    "tests/custody-launch-promotion-consent.test.mjs": "integration",
+    "tests/custody-launch-promotion-creator.test.mjs": "integration",
+    "tests/custody-launch-promotion-economics.test.mjs": "integration",
+    "tests/custody-launch-promotion-intake.test.mjs": "integration",
+    "tests/custody-launch-promotion-policy-consent-receipt.test.mjs": "integration",
+    "tests/custody-launch-promotion-publication.test.mjs": "integration",
+    "tests/custody-launch-promotion-setup.test.mjs": "integration",
+    "tests/custody-launch-promotion-wallet.test.mjs": "integration",
+    "tests/custody-promotion-capacity.test.mjs": "unit",
+    "tests/custody-promotion-launch-routes.test.mjs": "integration",
+    "tests/custody-promotion-setup-dispatch.test.mjs": "integration"
   }
 }
