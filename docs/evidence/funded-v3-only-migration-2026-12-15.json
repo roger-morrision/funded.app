@@ -1,0 +1,1252 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-15",
+  "scope": "Undeployed first-party Funded V2 product source removal and current V3 migration. Local isolated source/native/VM qualification; no genuine Devnet or Mainnet financial acceptance.",
+  "baselineCommit": "77867c6f76e6fdd6f239a5f7c300e13045a2d695",
+  "testedTree": "23231ea7c820506b750bc05d0178afff7214d67e",
+  "qaCommit": "58c6c83e908139137ba66c7861cccc2c67d1da7d",
+  "rawGitBlobFiles": 3214,
+  "sourceArchiveSha256": "3584c2c837dbe43b1c70818fbf277ed2379a9d7762b0e39f57d12ce1ccc33465",
+  "nonDocumentationBlobSetSha256": "8ed71051fe698b79f318deff9d4935970d5e98cfebc8f055263489ce57792230",
+  "snapshotMethod": "raw Git LF blobs; public ProgramData separately hash verified",
+  "postSnapshotChanges": [
+    {
+      "path": "docs/devnet-first-status-2026-12-14.md",
+      "scope": "documentation-only"
+    },
+    {
+      "path": "docs/devnet-mainnet-flow-matrix-2026-12-14.md",
+      "scope": "documentation-only"
+    },
+    {
+      "path": "docs/funded-v3-only-migration-2026-12-15.md",
+      "scope": "documentation-only"
+    },
+    {
+      "path": "docs/remaining-financial-flows-2026-12-14.md",
+      "scope": "documentation-only"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-12-15-funded-v3-only.md",
+      "scope": "documentation-only"
+    }
+  ],
+  "implemented": [
+    "Removed old Funded V2 router/ledger/builders, six contract entrypoints, three contract modules and V2 account types/seeds",
+    "Removed dormant legacy payout/claim mutation/worker/fee-activity APIs and obsolete maintenance commands; immutable history and schema retained",
+    "Explicit canonical V3 client scope/PDA and current V3 accounting/timing projections",
+    "Current native payment history including custody/manifest/payment/bitmap/reclaimed/wallet-paid originals, with process-private cache admission after restart",
+    "Branded native program/collection/settlement analytics and private native-history facts with owned stop/drain",
+    "Explicit V3 build profiles, unreviewed QA artifact provenance and maintained V3 source regression gate"
+  ],
+  "verification": {
+    "security": {
+      "success": true,
+      "counts": {
+        "tests": 2380,
+        "passed": 2380,
+        "failed": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "required": 2297,
+      "requiredPassed": 2297,
+      "errors": [],
+      "files": 371,
+      "resultSha256": "5c0d60898f88b3726f94b6d01200fff528488e9af9bce6295a856447153f3fb1"
+    },
+    "isolatedCustodyNative": {
+      "success": true,
+      "counts": {
+        "tests": 98,
+        "passed": 98,
+        "failed": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "required": 92,
+      "requiredPassed": 92,
+      "errors": [],
+      "runId": "funded-devnet-custody-a759f5cd-c36b-4df9-b38f-3fceee82afb0",
+      "nodeImage": "sha256:21ccf451ac269f14859897ec49ebadca097683852dbf6944ba4f9d34f9730457",
+      "postgresImage": "sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73",
+      "network": "none",
+      "syntheticNative": true,
+      "liveAcceptance": false,
+      "cleanupConfirmed": true,
+      "reportSha256": "82495be19c5210bf41389852ac1f7178544cd669bbc3d86698870e8ce2d2a77b",
+      "publicProgramDataScope": "Historical approved public Devnet ProgramData used in synthetic RPC banks; fresh contract bytecode is independently VM-tested below."
+    },
+    "offlineProductionIntegration": {
+      "success": true,
+      "counts": {
+        "tests": 181,
+        "passed": 180,
+        "failed": 0,
+        "skipped": 1,
+        "todo": 0
+      },
+      "required": 176,
+      "requiredPassed": 176,
+      "errors": [],
+      "scope": "HTTP, journal and conversion regressions using retained public historical ELF/capture inputs and mocked chain; not new release qualification",
+      "resultSha256": "6161b4144f29f2579ad83b3d1b0476048ccb130f815f58d305f4d9ca4c3b6276",
+      "skippedCases": [
+        {
+          "file": "tests/readiness/token-conversion-bootstrap.test.mjs",
+          "name": "file custody stays lazy through bootstrap and invalid requests, then signs after durable review once"
+        }
+      ]
+    },
+    "apiEntrypoint": {
+      "runId": "v3-source-api-6a91450985b54572a237456ffd479ab6",
+      "sourceArchiveSha256": "3584c2c837dbe43b1c70818fbf277ed2379a9d7762b0e39f57d12ce1ccc33465",
+      "nodeImage": "sha256:21ccf451ac269f14859897ec49ebadca097683852dbf6944ba4f9d34f9730457",
+      "network": "none",
+      "liveAcceptance": false,
+      "success": true,
+      "cleanupConfirmed": true,
+      "exitCode": 0,
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "logSha256": "980d658f5b03b14a001184d4ff57b9ffab80f7b89b9645162eaa84d40e456a7d"
+    },
+    "syntax": {
+      "files": 2106,
+      "passed": true
+    },
+    "sourceBudget": {
+      "files": 2402,
+      "passed": true
+    },
+    "cssBudget": {
+      "files": 138,
+      "important": 537,
+      "importantLimit": 538,
+      "hexColors": 2683,
+      "hexLimit": 2683,
+      "passed": true
+    },
+    "browserBuilds": [
+      {
+        "target": "devnet",
+        "passed": true,
+        "logSha256": "36cab7c3fdb8f19ebad84f62aadb786d6696b3c9d4bdebfc865161d151819e8d"
+      },
+      {
+        "target": "mainnet",
+        "passed": true,
+        "logSha256": "13cd8e203c9c0f06f0561ac629d713f17982af4e9fc06dad1aa4467e52256269"
+      }
+    ],
+    "writerCensus": {
+      "sites": 373,
+      "counts": {
+        "wallet-only": 59,
+        "fixed-private-custody": 3,
+        "read-only": 128,
+        "selected-refused": 41,
+        "unsupported-unverified": 142
+      },
+      "errors": [],
+      "fullContextFiles": 176,
+      "coverage": "lexical-complete-semantic-partial",
+      "newPhysicalWriters": 0,
+      "classificationUpgrades": 0
+    },
+    "v3ProductSourceGate": {
+      "files": 1647,
+      "errors": [],
+      "policySha256": "54bd00afca75b651dafd546a20f6622e496c5c1896f18aaafc5b5e4d1044cbbe"
+    }
+  },
+  "freshContractQualification": {
+    "rawGitArchive": {
+      "archive": "C:\\Users\\TuanTran\\.codex\\worktrees\\remaining-flows-20261214\\funded.app\\tmp\\v3-contract-raw-git-blob-lf.tar",
+      "sha256": "540add85add4f5f58bf0b14a974cfb4cc31f8b968a9222a8ae4dfc926ed6e826",
+      "testedTree": "2f3a030f4652678f31ff0b92f31a3d4a85217715",
+      "files": 73,
+      "method": "Direct git cat-file blob bytes, SHA1 verified against Git object ID and byte equality against raw QA source; no git archive conversion.",
+      "rawCRLFPairs": 0,
+      "discardedDiagnosticArchiveSha256": "100f7c882a465fec5024a2abde339cc6e91216cfd4166a7a07cead0ef62017bd"
+    },
+    "finalContractBlobEquivalence": {
+      "finalTree": "23231ea7c820506b750bc05d0178afff7214d67e",
+      "qualifiedTree": "2f3a030f4652678f31ff0b92f31a3d4a85217715",
+      "contractBlobSetIdentical": true,
+      "files": 73,
+      "gitTreeListingSha256": "842c0b1a7c7bb20f5418254af73a13e22fffdbab7ea60a15e5961b71ff2a9d27",
+      "qualifiedArchiveSha256": "540add85add4f5f58bf0b14a974cfb4cc31f8b968a9222a8ae4dfc926ed6e826"
+    },
+    "qualification": {
+      "kind": "funded-v3-only-raw-git-blob-lf-contract-qualification",
+      "productionReleaseApproval": false,
+      "source": {
+        "kind": "raw-git-blob-lf-contract-source",
+        "gitTree": "2f3a030f4652678f31ff0b92f31a3d4a85217715",
+        "archiveSha256": "540add85add4f5f58bf0b14a974cfb4cc31f8b968a9222a8ae4dfc926ed6e826",
+        "archiveRoot": "contracts/funded-fee-router",
+        "files": 73,
+        "rawCRLFPairs": 0,
+        "treeManifestSha256": "987368af4a3f0b3dc1d96baf6159de2842e1482893ae707b93951e2f90e96c2f",
+        "lineEndingOnlyDeltaFromCrlfSnapshot": true,
+        "changedLineEndingFiles": 72,
+        "sourceMtimesRefreshedToForceCargoRecompile": true
+      },
+      "gitBlobManifest": "../git-blob-manifest.json",
+      "all73GitBlobObjectIdsVerified": true,
+      "all73SourceSha256Verified": true,
+      "publicTestInputs": {
+        "kind": "public-test-inputs-snapshot",
+        "files": 271,
+        "treeSha256": "437daf2b020d25ff9f5c39d17f5ecc74edf5a9bcab8a820a3652f450a03d3ce5",
+        "archiveSha256": "fbe10edd88123c32608d822878c72bbbf1b10e58e7fb69d9e959d1448430af7b",
+        "archiveBytes": 517282
+      },
+      "toolchain": {
+        "agaveRelease": "4.1.2",
+        "agaveArchiveSha256": "5991d027a686eb419a709a479178b33eb83501e8a2bfbf599a81a286bfcbf770",
+        "cargoBuildSbfVersion": "4.1.0",
+        "cargoBuildSbfSha256": "e74835c5f7b9147151f8d1970e4433a3e5c6f95fc9b1c1bcaffdb423b54678bd",
+        "platformTools": "1.54",
+        "platformRustc": "1.89.0-dev",
+        "nativeRustc": "1.97.1 (8bab26f4f 2026-07-14)",
+        "nativeCargo": "1.97.1 (c980f4866 2026-06-30)",
+        "node": "24.22.3",
+        "toolsImageSha256": "bbb79bc6aa80dfccadd95d6310eee13c535c037b1ba4ab4d452325f5b7b6df49"
+      },
+      "buildSettings": {
+        "arch": "v0",
+        "optLevel": "z",
+        "strip": true,
+        "locked": true,
+        "offline": true,
+        "jobs": 2,
+        "noRustupOverride": true,
+        "skipToolsInstall": true
+      },
+      "profiles": [
+        {
+          "kind": "unreviewed-v3-qa-candidate",
+          "profile": "devnet-configurable",
+          "programId": "9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf",
+          "bytecodePath": "devnet-configurable/funded_fee_router.so",
+          "bytecodeBytes": 1262856,
+          "bytecodeSha256": "8e319b1b1aac77b12ff480ce1a586a88768dc95ace6af1a1c1c57dc25b331719",
+          "sourceArchive": "../source-raw-git-blob-lf.tar",
+          "sourceArchiveSha256": "540add85add4f5f58bf0b14a974cfb4cc31f8b968a9222a8ae4dfc926ed6e826",
+          "sourceTreeManifestSha256": "987368af4a3f0b3dc1d96baf6159de2842e1482893ae707b93951e2f90e96c2f",
+          "gitTree": "2f3a030f4652678f31ff0b92f31a3d4a85217715",
+          "features": [
+            "devnet-v3-program",
+            "configurable-rich-assets"
+          ],
+          "actualRecompile": true,
+          "byteIdenticalToPriorCrlfBuild": true,
+          "tests": {
+            "harnessSource": "raw-git-blob-lf",
+            "toolchain": "1.97.1",
+            "log": "devnet-full-vm.log",
+            "exitCode": 0,
+            "passed": 35,
+            "failed": 0,
+            "ignored": 1,
+            "ignoredTests": [
+              [
+                "actual_current_policy_purchase_burn_and_replay",
+                "requires FUNDED_CURRENT_POLICY_FIXTURE and FUNDED_ROUTER_TEST_SO with public Devnet replay inputs"
+              ]
+            ]
+          }
+        },
+        {
+          "kind": "unreviewed-v3-qa-candidate",
+          "profile": "mainnet-fixture",
+          "programId": "3qbR1eZRqXUWroWKKYhbDmR3FfqTHfqSU8zZSxtANzYh",
+          "bytecodePath": "mainnet-fixture/funded_fee_router.so",
+          "bytecodeBytes": 1108264,
+          "bytecodeSha256": "77b1cd21e0d7fe3bbeb5074aa0e0895410d0d48241f330ab16ad67aa1309fb77",
+          "sourceArchive": "../source-raw-git-blob-lf.tar",
+          "sourceArchiveSha256": "540add85add4f5f58bf0b14a974cfb4cc31f8b968a9222a8ae4dfc926ed6e826",
+          "sourceTreeManifestSha256": "987368af4a3f0b3dc1d96baf6159de2842e1482893ae707b93951e2f90e96c2f",
+          "gitTree": "2f3a030f4652678f31ff0b92f31a3d4a85217715",
+          "features": [
+            "mainnet-v3-program"
+          ],
+          "actualRecompile": true,
+          "byteIdenticalToPriorCrlfBuild": true,
+          "tests": {
+            "harnessSource": "raw-git-blob-lf",
+            "toolchain": "1.97.1",
+            "log": "mainnet-full-vm.log",
+            "exitCode": 0,
+            "passed": 52,
+            "failed": 0,
+            "ignored": 8,
+            "ignoredTests": [
+              [
+                "agency_real_dex_purchase_burn_replay_and_custody",
+                "requires explicit public DEX snapshots; run with FUNDED_CPI_FIXTURE and --ignored"
+              ],
+              [
+                "donated_accounts_cannot_block_agency_buybacks",
+                "requires explicit public DEX snapshots"
+              ],
+              [
+                "donated_accounts_cannot_block_protected_buybacks",
+                "requires explicit public DEX snapshots"
+              ],
+              [
+                "real_dex_purchase_burn_replay_and_custody",
+                "requires explicit public DEX snapshots; run with FUNDED_CPI_FIXTURE and --ignored"
+              ],
+              [
+                "conversion_credit_is_not_charged_again_by_a_later_native_settlement",
+                "requires finalized public USDC/WSOL pool snapshot and matching conversion binary"
+              ],
+              [
+                "native_router_donation_does_not_turn_conversion_credit_into_another_allocation",
+                "requires finalized public USDC/WSOL pool snapshot and matching conversion binary"
+              ],
+              [
+                "paired_token_to_sol_reconciles_dex_custody_and_rejects_replay",
+                "requires finalized public USDC/WSOL pool snapshot and matching conversion binary"
+              ],
+              [
+                "prefunded_wsol_is_returned_without_inflating_conversion_credit",
+                "requires finalized public USDC/WSOL pool snapshot and matching conversion binary"
+              ]
+            ]
+          },
+          "conversionPools": ""
+        }
+      ],
+      "byteComparison": [
+        {
+          "profile": "devnet-configurable",
+          "bytes": 1262856,
+          "sha256": "8e319b1b1aac77b12ff480ce1a586a88768dc95ace6af1a1c1c57dc25b331719",
+          "byteIdenticalToPriorCrlfBuild": true
+        },
+        {
+          "profile": "mainnet-fixture",
+          "bytes": 1108264,
+          "sha256": "77b1cd21e0d7fe3bbeb5074aa0e0895410d0d48241f330ab16ad67aa1309fb77",
+          "byteIdenticalToPriorCrlfBuild": true
+        }
+      ],
+      "priorCrlfPacket": {
+        "path": "../../v3-contract-qualification-20261215/packet.sha256",
+        "sha256": "f1ab9754ae7723ebcf2504baefb8ecaacb9130318fd1f60b365b7f58b51248f2",
+        "retainedUnchanged": true
+      },
+      "diagnosticRejectedArchive": {
+        "sha256": "100f7c882a465fec5024a2abde339cc6e91216cfd4166a7a07cead0ef62017bd",
+        "usedForBuild": false,
+        "reason": "Git archive checkout conversion produced CRLF files; supplied archive did not match raw Git blobs.",
+        "audit": "../supplied-archive-byte-audit.json"
+      },
+      "auxiliaryFixturesFromPriorPacket": [
+        {
+          "role": "independent-developer-lock-custody-fixture",
+          "path": "developer-lock-fixture/developer_token_lock.so",
+          "bytes": 188672,
+          "sha256": "6c1422f091ca0cc68a543fe0ee70d15501e301adc6074c3abbc8dc9956d1cf85",
+          "platformTools": "1.54",
+          "buildLog": "developer-lock-fixture-build.log",
+          "productionReleaseApproval": false
+        },
+        {
+          "role": "strict-pump-noop-cpi-fixture",
+          "path": "atomic-pump-noop/atomic_pump_noop.so",
+          "bytes": 17328,
+          "sha256": "ae1c7a7d90d005bd5ba9524f2f41f85df9f515542f1b8930a253d7bbbb9b0c8d",
+          "platformTools": "1.54",
+          "buildLog": "atomic-noop-build.log",
+          "productionReleaseApproval": false,
+          "generatedLockfile": "test-fixtures/atomic-pump-noop/Cargo.lock",
+          "generatedLockfileSha256": "89a408e70c34e8f0c1e87e1f6cf261c70f744a3ac65c322fcade55eda404025c"
+        }
+      ],
+      "resources": {
+        "container": "funded-v3-contract-git-lf-qa-20261215",
+        "state": "exited",
+        "label": "funded.qa=v3-only-contract-git-lf-20261215",
+        "publicCargoCacheVolume": "funded-v3-contract-cargo-20261215"
+      },
+      "limits": [
+        "QA snapshot artifacts; clean-commit production release packaging and independent approval remain separate.",
+        "Mainnet fixture uses public test-only program identity and explicitly empty conversion pool allowlist.",
+        "External finalized DEX snapshots were not replayed; ignored test names and reasons are recorded per profile.",
+        "Atomic-launch tests use a strict no-op SBF Pump fixture; they prove Funded serialization/rollback, not live Pump compatibility."
+      ]
+    },
+    "qualificationSha256": "650a2f11c80e593e27ed2f6582e7206dbfcd65b820353ecf1b1ad2226ae4c1e2",
+    "packetManifestSha256": "b99073e9b513688129c16336fee2548579b7516bd7df5f62d605e02fae1a12d8",
+    "packetFilesIndependentlyHashVerified": 30,
+    "scope": "Fresh source-compiled local Devnet and test-identity Mainnet artifacts only; not deployment or release approval."
+  },
+  "independentReview": {
+    "verdict": "No remaining confirmed blocker after proof-admission and final operator-consumer closure reviews",
+    "closedFindings": [
+      "Native automatic history requires exact source funding, custody, manifest and payout proofs rather than V3-shaped flags and unrelated balance deltas",
+      "All branded history components must reprove native originals after restart; durable JSON entries remain hints"
+    ],
+    "independentColdNativeTestsPassed": 4
+  },
+  "delegation": {
+    "specialistLanes": 7,
+    "maximumConcurrentSpecialists": 3,
+    "lanes": [
+      "Client V3 policy/router migration",
+      "Server accounting and native product evidence",
+      "Contract source and pinned native VM qualification",
+      "History native proof and cache admission",
+      "Dormant legacy service/store and reference closure",
+      "Independent branch review",
+      "Physical writer census review"
+    ]
+  },
+  "initialDiagnostics": {
+    "tree": "2f3a030f4652678f31ff0b92f31a3d4a85217715",
+    "security": {
+      "tests": 2375,
+      "passed": 2374,
+      "failed": 1,
+      "required": 2292,
+      "requiredPassed": 2291,
+      "reason": "Boundary test still invoked a deleted legacy repair CLI. Mandatory remaining CLI test updated, obsolete unlabelled operations removed and final exact source rerun."
+    },
+    "convertedContractArchiveSha256": "100f7c882a465fec5024a2abde339cc6e91216cfd4166a7a07cead0ef62017bd",
+    "convertedArchiveQualified": false
+  },
+  "remainingVersionNames": "Only current external APIs, independently versioned schemas, current shared ABI, reserved error slots, immutable histories and exact negative tests; see the reviewed V3 product source policy.",
+  "liveActions": {
+    "realKeysUsed": false,
+    "liveTransactionsSent": false,
+    "providerActions": false,
+    "deployed": false,
+    "remotePush": false,
+    "mainnetEnabled": false
+  },
+  "remainingGates": [
+    "Full private new-launch/browser intake, capture and publication handoff",
+    "Other family producers/permits and unresolved writer semantics",
+    "Genuine Devnet owner/source/custody/funding and operations acceptance",
+    "Provider delivery/billing and genuine cohort/history/scale evidence",
+    "Mainnet approved release/custody/budget/funding packet and all14 live cases after Devnet closeout"
+  ],
+  "limits": [
+    "Scoped counts overlap and must not be summed into release totals.",
+    "No old record, address, signature or obligation was relabeled or rearmed as V3 work.",
+    "Historical receipt support/backfill remains read-only evidence, not latest payment authority.",
+    "External snapshot replay tests explicitly ignored in contract suites remain unverified.",
+    "Earlier Windows-converted contract archive was rejected before qualification; direct Git blob LF archive is separately proven.",
+    "All archives and worktrees are preserved; new QA artifacts grant no financial admission."
+  ],
+  "sourceChanges": [
+    {
+      "status": "M",
+      "path": ".github/workflows/contracts.yml"
+    },
+    {
+      "status": "M",
+      "path": "compose.creator-devnet.yml"
+    },
+    {
+      "status": "M",
+      "path": "compose.devnet-release.yml"
+    },
+    {
+      "status": "M",
+      "path": "compose.funded-vip.yml"
+    },
+    {
+      "status": "M",
+      "path": "config/devnet-physical-writers.json"
+    },
+    {
+      "status": "M",
+      "path": "config/security-tests.json"
+    },
+    {
+      "status": "A",
+      "path": "config/v3-product-source-policy.json"
+    },
+    {
+      "status": "M",
+      "path": "contracts/funded-fee-router/Anchor.toml"
+    },
+    {
+      "status": "M",
+      "path": "contracts/funded-fee-router/programs/funded-fee-router/src/constants.rs"
+    },
+    {
+      "status": "M",
+      "path": "contracts/funded-fee-router/programs/funded-fee-router/src/instructions.rs"
+    },
+    {
+      "status": "M",
+      "path": "contracts/funded-fee-router/programs/funded-fee-router/src/instructions/agency_policy_v3.rs"
+    },
+    {
+      "status": "M",
+      "path": "contracts/funded-fee-router/programs/funded-fee-router/src/instructions/community.rs"
+    },
+    {
+      "status": "M",
+      "path": "contracts/funded-fee-router/programs/funded-fee-router/src/instructions/initialize.rs"
+    },
+    {
+      "status": "M",
+      "path": "contracts/funded-fee-router/programs/funded-fee-router/src/instructions/policy_v3.rs"
+    },
+    {
+      "status": "M",
+      "path": "contracts/funded-fee-router/programs/funded-fee-router/src/instructions/protected_v3.rs"
+    },
+    {
+      "status": "D",
+      "path": "contracts/funded-fee-router/programs/funded-fee-router/src/instructions/recover_wrapped_sol.rs"
+    },
+    {
+      "status": "D",
+      "path": "contracts/funded-fee-router/programs/funded-fee-router/src/instructions/repair.rs"
+    },
+    {
+      "status": "M",
+      "path": "contracts/funded-fee-router/programs/funded-fee-router/src/instructions/rotate.rs"
+    },
+    {
+      "status": "D",
+      "path": "contracts/funded-fee-router/programs/funded-fee-router/src/instructions/settle.rs"
+    },
+    {
+      "status": "M",
+      "path": "contracts/funded-fee-router/programs/funded-fee-router/src/lib.rs"
+    },
+    {
+      "status": "M",
+      "path": "contracts/funded-fee-router/programs/funded-fee-router/src/state.rs"
+    },
+    {
+      "status": "M",
+      "path": "contracts/funded-fee-router/programs/funded-fee-router/tests/atomic_launch_v1.rs"
+    },
+    {
+      "status": "M",
+      "path": "contracts/funded-fee-router/programs/funded-fee-router/tests/cpi_conversion.rs"
+    },
+    {
+      "status": "M",
+      "path": "contracts/funded-fee-router/programs/funded-fee-router/tests/protocol_guard/operator_handoff.rs"
+    },
+    {
+      "status": "M",
+      "path": "contracts/funded-fee-router/programs/funded-fee-router/tests/rich_assets/paired_devnet_delivery.rs"
+    },
+    {
+      "status": "A",
+      "path": "docs/funded-v3-only-migration-2026-12-15.md"
+    },
+    {
+      "status": "A",
+      "path": "docs/superpowers/plans/2026-12-15-funded-v3-only.md"
+    },
+    {
+      "status": "A",
+      "path": "docs/superpowers/specs/2026-12-15-funded-v3-only.md"
+    },
+    {
+      "status": "M",
+      "path": "fee-router.js"
+    },
+    {
+      "status": "M",
+      "path": "mint-router-launch.js"
+    },
+    {
+      "status": "M",
+      "path": "package.json"
+    },
+    {
+      "status": "D",
+      "path": "reward-discovery.js"
+    },
+    {
+      "status": "M",
+      "path": "scripts/check-devnet-upgrade-authority.mjs"
+    },
+    {
+      "status": "A",
+      "path": "scripts/check-v3-product-source.mjs"
+    },
+    {
+      "status": "D",
+      "path": "scripts/create-devnet-x-claim-obligation.mjs"
+    },
+    {
+      "status": "M",
+      "path": "scripts/devnet-e2e/flows/referral-lifecycle.mjs"
+    },
+    {
+      "status": "M",
+      "path": "scripts/devnet-e2e/flows/x-payout.mjs"
+    },
+    {
+      "status": "M",
+      "path": "scripts/devnet-e2e/launch-support.mjs"
+    },
+    {
+      "status": "D",
+      "path": "scripts/devnet-router-upgrade-cli.py"
+    },
+    {
+      "status": "A",
+      "path": "scripts/devnet-v3-program.mjs"
+    },
+    {
+      "status": "D",
+      "path": "scripts/fund-reward-pool.mjs"
+    },
+    {
+      "status": "D",
+      "path": "scripts/initialize-buyback-executor-devnet.mjs"
+    },
+    {
+      "status": "M",
+      "path": "scripts/initialize-router.mjs"
+    },
+    {
+      "status": "M",
+      "path": "scripts/mainnet-nonprogram-site-plan.mjs"
+    },
+    {
+      "status": "D",
+      "path": "scripts/provision-launch-reserve-lookup-devnet.mjs"
+    },
+    {
+      "status": "M",
+      "path": "scripts/render-devnet.mjs"
+    },
+    {
+      "status": "D",
+      "path": "scripts/repair-router.mjs"
+    },
+    {
+      "status": "D",
+      "path": "scripts/retire-v2-devnet-data.sql"
+    },
+    {
+      "status": "D",
+      "path": "scripts/retire-v2-devnet-ledger.mjs"
+    },
+    {
+      "status": "D",
+      "path": "scripts/rotate-devnet-router-headers.mjs"
+    },
+    {
+      "status": "D",
+      "path": "scripts/run-buy-and-distribute.mjs"
+    },
+    {
+      "status": "D",
+      "path": "scripts/run-reward-scheduler.mjs"
+    },
+    {
+      "status": "D",
+      "path": "scripts/settle-router.mjs"
+    },
+    {
+      "status": "A",
+      "path": "scripts/write-v3-qa-candidate.mjs"
+    },
+    {
+      "status": "M",
+      "path": "server/analytics-summary.mjs"
+    },
+    {
+      "status": "A",
+      "path": "server/app-product-metrics.mjs"
+    },
+    {
+      "status": "M",
+      "path": "server/automatic-rewards.mjs"
+    },
+    {
+      "status": "D",
+      "path": "server/claim-state.mjs"
+    },
+    {
+      "status": "D",
+      "path": "server/coin-fee-overview.mjs"
+    },
+    {
+      "status": "A",
+      "path": "server/community-holder-claims.mjs"
+    },
+    {
+      "status": "D",
+      "path": "server/fee-activity.mjs"
+    },
+    {
+      "status": "D",
+      "path": "server/fee-payout-stats.mjs"
+    },
+    {
+      "status": "M",
+      "path": "server/fee-router-service.mjs"
+    },
+    {
+      "status": "M",
+      "path": "server/financial-processing-metrics.mjs"
+    },
+    {
+      "status": "M",
+      "path": "server/index.mjs"
+    },
+    {
+      "status": "D",
+      "path": "server/manual-referral-payout.mjs"
+    },
+    {
+      "status": "D",
+      "path": "server/mint-router-payout.mjs"
+    },
+    {
+      "status": "M",
+      "path": "server/payment-history.mjs"
+    },
+    {
+      "status": "M",
+      "path": "server/payment-proof-cache.mjs"
+    },
+    {
+      "status": "M",
+      "path": "server/postgres-store.mjs"
+    },
+    {
+      "status": "D",
+      "path": "server/postgres/claims.mjs"
+    },
+    {
+      "status": "M",
+      "path": "server/postgres/receipts.mjs"
+    },
+    {
+      "status": "M",
+      "path": "server/product-insights.mjs"
+    },
+    {
+      "status": "M",
+      "path": "server/product-metrics.mjs"
+    },
+    {
+      "status": "D",
+      "path": "server/referral-claim-state.mjs"
+    },
+    {
+      "status": "D",
+      "path": "server/referral-sol-transfer.mjs"
+    },
+    {
+      "status": "D",
+      "path": "server/reward-experience.mjs"
+    },
+    {
+      "status": "D",
+      "path": "server/reward-paid-totals.mjs"
+    },
+    {
+      "status": "M",
+      "path": "server/routes/keeper-collection.mjs"
+    },
+    {
+      "status": "M",
+      "path": "server/routes/launch-registration.mjs"
+    },
+    {
+      "status": "M",
+      "path": "server/routes/v3-routes.mjs"
+    },
+    {
+      "status": "M",
+      "path": "server/store.mjs"
+    },
+    {
+      "status": "A",
+      "path": "server/v3-automatic-payment-proof.mjs"
+    },
+    {
+      "status": "M",
+      "path": "server/v3-finalized-collection.mjs"
+    },
+    {
+      "status": "A",
+      "path": "server/v3-product-evidence.mjs"
+    },
+    {
+      "status": "M",
+      "path": "server/v3-public-metrics.mjs"
+    },
+    {
+      "status": "M",
+      "path": "tests/app-trade-referral-persistence.test.mjs"
+    },
+    {
+      "status": "M",
+      "path": "tests/custody-legacy-cli-boundary.test.mjs"
+    },
+    {
+      "status": "A",
+      "path": "tests/helpers/payment-history-v3-fixture.mjs"
+    },
+    {
+      "status": "M",
+      "path": "tests/payment-proof-recovery.test.mjs"
+    },
+    {
+      "status": "A",
+      "path": "tests/security/devnet-v3-operator-target.test.mjs"
+    },
+    {
+      "status": "A",
+      "path": "tests/security/fee-router-v3-policy.test.mjs"
+    },
+    {
+      "status": "A",
+      "path": "tests/security/v3-build-profiles.test.mjs"
+    },
+    {
+      "status": "A",
+      "path": "tests/security/v3-product-source.test.mjs"
+    },
+    {
+      "status": "A",
+      "path": "tests/security/v3-qa-candidate.test.mjs"
+    },
+    {
+      "status": "A",
+      "path": "tests/v3-only-accounting.test.mjs"
+    },
+    {
+      "status": "A",
+      "path": "tests/v3-only-service-boundary.test.mjs"
+    },
+    {
+      "status": "A",
+      "path": "tests/v3-product-metrics.test.mjs"
+    }
+  ],
+  "changedSourcePins": [
+    {
+      "path": ".github/workflows/contracts.yml",
+      "blob": "da75f639da1faa380f5dec47bc88bce061b04c7b",
+      "bytes": 23647,
+      "sha256": "438856134b476d159e56a1ff31d415afc45c9e4c160a225549f8569e7214ce1c"
+    },
+    {
+      "path": "compose.creator-devnet.yml",
+      "blob": "46265b2a296b6c72fc4fa86c69ff6f4a89617e9c",
+      "bytes": 1622,
+      "sha256": "3026e6b01ba1a44d1b72a6fae84e0103bb1a2e40d0ab8de1172d9a68f5443f09"
+    },
+    {
+      "path": "compose.devnet-release.yml",
+      "blob": "1eceae8cc19314cbcd4f59dbe4678bfc45b04714",
+      "bytes": 2929,
+      "sha256": "00b77e8560e26f080f57044f16cd8a3da03cccceba90d9a9ba76fe029f0fef98"
+    },
+    {
+      "path": "compose.funded-vip.yml",
+      "blob": "487ae550ec07de69c26ec58d2476f30ef8c6fa2a",
+      "bytes": 1554,
+      "sha256": "b0f02969bd5b948d94e31dd687984aaace3570072364d4857ab5f06db1527349"
+    },
+    {
+      "path": "config/devnet-physical-writers.json",
+      "blob": "ef2882b7186663bf40a29183a034afdf9b00411b",
+      "bytes": 559171,
+      "sha256": "532bf31e314c2782fb8e574638da9cbed2897d5105a0d61c109563a100b50d54"
+    },
+    {
+      "path": "config/security-tests.json",
+      "blob": "136051082bca9b4ad4601a87de0bc1c5613bd1fc",
+      "bytes": 268574,
+      "sha256": "398ed2556e6310caf2b28a54bb16228db868e1767b5a10d8da326d91277932a1"
+    },
+    {
+      "path": "config/v3-product-source-policy.json",
+      "blob": "9cabc1d54114aa4fb1fb4c0c1a9d4f0351c7228d",
+      "bytes": 4364,
+      "sha256": "54bd00afca75b651dafd546a20f6622e496c5c1896f18aaafc5b5e4d1044cbbe"
+    },
+    {
+      "path": "contracts/funded-fee-router/Anchor.toml",
+      "blob": "853bbf9d18295cabfad066be4199af9e826aa07e",
+      "bytes": 599,
+      "sha256": "a27da8c5738023b416b3269091cf698c7ba502c03a49d729219ab521bad33e1b"
+    },
+    {
+      "path": "contracts/funded-fee-router/programs/funded-fee-router/src/constants.rs",
+      "blob": "d5605f58ccd908aa41cc1e8f5e0c41d2f3f96db9",
+      "bytes": 3842,
+      "sha256": "5ac0d27e42038981069e8e52dc7279c0c24640de28b3691fdcdb8d3dc3140f47"
+    },
+    {
+      "path": "contracts/funded-fee-router/programs/funded-fee-router/src/instructions.rs",
+      "blob": "bd10b71c98cf0de4fb6620bfb39a9d2e8c8ccab5",
+      "bytes": 2985,
+      "sha256": "b9d2462fce553110ca9e33528d282c620af848906ea4f6aba1995579b64668a7"
+    },
+    {
+      "path": "contracts/funded-fee-router/programs/funded-fee-router/src/instructions/agency_policy_v3.rs",
+      "blob": "d523970b1397788966cc24277ed8c9bbd7cb29ed",
+      "bytes": 15944,
+      "sha256": "8e51862732d54348dd331eefa332b59541637afdc959cbef5e2bffee66230c59"
+    },
+    {
+      "path": "contracts/funded-fee-router/programs/funded-fee-router/src/instructions/community.rs",
+      "blob": "9f74f4264221277b381e5c1247c5fe0f0101fd26",
+      "bytes": 24443,
+      "sha256": "8a50efbf212c783011f8df0556dc5404eae4eab1311768ba9e0508a6f74fcab7"
+    },
+    {
+      "path": "contracts/funded-fee-router/programs/funded-fee-router/src/instructions/initialize.rs",
+      "blob": "4f18c264281f6695a535f6d75cc52627a7f670d9",
+      "bytes": 3010,
+      "sha256": "e5a2fb9fed597d57286b7b9635033d741fd23b5ba3e85d0840e9c3d41bdbac22"
+    },
+    {
+      "path": "contracts/funded-fee-router/programs/funded-fee-router/src/instructions/policy_v3.rs",
+      "blob": "a18475e1ce5c476c22564ca136e2a20756711100",
+      "bytes": 18175,
+      "sha256": "849d480f114654c4ae277c0f670f5ff6f84dd87993b004f0c8682a3bfcc3c4d3"
+    },
+    {
+      "path": "contracts/funded-fee-router/programs/funded-fee-router/src/instructions/protected_v3.rs",
+      "blob": "5c30e3b990da3570715cb8810c7dfbd85f48e98e",
+      "bytes": 19411,
+      "sha256": "6c6043fdc560acd1a6f22a9e399269b630c01c9edaf6056f3d909dad8b59c0d7"
+    },
+    {
+      "path": "contracts/funded-fee-router/programs/funded-fee-router/src/instructions/rotate.rs",
+      "blob": "161f14baf81fa8f4d301087455a9622b1601bcc9",
+      "bytes": 7920,
+      "sha256": "525d57b75bca1746706c14b5599db0289bde246c6c36599df9c14bc1314b7db2"
+    },
+    {
+      "path": "contracts/funded-fee-router/programs/funded-fee-router/src/lib.rs",
+      "blob": "879ceb6a35c673d3781d504bf144fce285ab983f",
+      "bytes": 19828,
+      "sha256": "f4fc5321e5c6e07cacd44e548cc028b7d231ea657a523724272b9af4da75556a"
+    },
+    {
+      "path": "contracts/funded-fee-router/programs/funded-fee-router/src/state.rs",
+      "blob": "2016725be3d3a161ff72c17656bcda5c81058c3c",
+      "bytes": 10240,
+      "sha256": "f2bf6939485fa703e2514a1cfba79e45371f1c88380eeffe306527d4ab1cf08f"
+    },
+    {
+      "path": "contracts/funded-fee-router/programs/funded-fee-router/tests/atomic_launch_v1.rs",
+      "blob": "22574a085b72d18e5f69691456913bc93f64ea37",
+      "bytes": 10308,
+      "sha256": "4762ad12eefc3301e3403d9c8c1a5dd7423a95a6dc0072e0ea8a62d42e2387cf"
+    },
+    {
+      "path": "contracts/funded-fee-router/programs/funded-fee-router/tests/cpi_conversion.rs",
+      "blob": "7a32d4bcde8454c28946e561a0d144cb2a83f313",
+      "bytes": 23491,
+      "sha256": "876224c53c9e7138cef6995dc8b030758075dfffd8f2a6c4c822f59d7e240db4"
+    },
+    {
+      "path": "contracts/funded-fee-router/programs/funded-fee-router/tests/protocol_guard/operator_handoff.rs",
+      "blob": "839e28efbef46d7c602272ad9f4c5cc5f7c63e97",
+      "bytes": 10459,
+      "sha256": "72c7a29c2fbe507a93c3b3aa4e15cfa85e5e1f9ccdb156d27501c6099df1bd54"
+    },
+    {
+      "path": "contracts/funded-fee-router/programs/funded-fee-router/tests/rich_assets/paired_devnet_delivery.rs",
+      "blob": "11045113ec72c9c28458e07c56889982ab6537c9",
+      "bytes": 16722,
+      "sha256": "389927496134ab4906a67d79c19abd500f7345fdce99938995dc69f9cc8b512e"
+    },
+    {
+      "path": "fee-router.js",
+      "blob": "76f83e85b59768bd09f046c9ecf2700f294419c2",
+      "bytes": 4303,
+      "sha256": "feb9e97c68e8991842d3fcea6c748b6f69dbf1c5ca663e8ed29bb835c52d26ab"
+    },
+    {
+      "path": "mint-router-launch.js",
+      "blob": "239e383207ff9178fafdaca6934388b6549d5df5",
+      "bytes": 5881,
+      "sha256": "33ecf23db3e2ee0d1af8a93e9b2654fa09bb4c2952c0f54de69c5bb1785f370c"
+    },
+    {
+      "path": "package.json",
+      "blob": "157975c70c402569fd32fc655fb2905ee66f0a4a",
+      "bytes": 3889,
+      "sha256": "443b7edc037e786c7534bd208f1fbaeb0351c74b258bcc3d11a2ad924017063a"
+    },
+    {
+      "path": "scripts/check-devnet-upgrade-authority.mjs",
+      "blob": "dc883799d8bb3d8241c80a41d95460dc23b425b1",
+      "bytes": 2887,
+      "sha256": "197c791a5441aaf04c758937838231eb3187618f1c33a4750bdc42f0ad256734"
+    },
+    {
+      "path": "scripts/check-v3-product-source.mjs",
+      "blob": "13dfeefd6536273217778820c94cdb53132c8a95",
+      "bytes": 2895,
+      "sha256": "d1a72a0a7d35a69210964eeceedcc64ffc0ae05a0af5cf16d5d603198e384c16"
+    },
+    {
+      "path": "scripts/devnet-e2e/flows/referral-lifecycle.mjs",
+      "blob": "c4c641dac31229628d5faf775c72d16e60e9bc39",
+      "bytes": 18544,
+      "sha256": "e639354e68b8a6ba827159379ad336cbce9cb4673ed3a2517625713d9fb29031"
+    },
+    {
+      "path": "scripts/devnet-e2e/flows/x-payout.mjs",
+      "blob": "1f45049ae7a620bccb3601d41f13b34fffd5f666",
+      "bytes": 942,
+      "sha256": "56b969c1c227bcc2485f13bc07be513f2b74f6b95cc79941c6affc3ba557934b"
+    },
+    {
+      "path": "scripts/devnet-e2e/launch-support.mjs",
+      "blob": "91b29a9556988be94e2bc4b0b6758b431243e3b0",
+      "bytes": 7445,
+      "sha256": "134f34c3b7f5e361559657082a223ff3c9458c5fd5ea5662b8d949378519d45a"
+    },
+    {
+      "path": "scripts/devnet-v3-program.mjs",
+      "blob": "a7759642341fb1220e4e0ace5b40505ab2860a5d",
+      "bytes": 643,
+      "sha256": "a4a1e17f5c94acba472d824fc8adc405aba1eb8024c756c53a51c4b326b9c565"
+    },
+    {
+      "path": "scripts/initialize-router.mjs",
+      "blob": "5fe02a84186629c7862019a78328defe53a07de1",
+      "bytes": 2905,
+      "sha256": "602ae1402297340a16e039617928c17c7c194061ef9c9162bcafd14faa847ba2"
+    },
+    {
+      "path": "scripts/mainnet-nonprogram-site-plan.mjs",
+      "blob": "c360d349f9236b3fe8452c857510545c870db0fe",
+      "bytes": 6358,
+      "sha256": "c8de966640ed2a01e98aa08623aa58e6deb6c9f4f8d79b1f8a8f9804678f87b5"
+    },
+    {
+      "path": "scripts/render-devnet.mjs",
+      "blob": "94a19db89e5807201bd94f296fd1e0393eb3e271",
+      "bytes": 4978,
+      "sha256": "f331bda8504c85e334a7902bb18dccf25ca6db9f7526c652bd145b007c0eb0be"
+    },
+    {
+      "path": "scripts/write-v3-qa-candidate.mjs",
+      "blob": "d23abd035123c020f524f36e4ac35704bd2361e8",
+      "bytes": 1533,
+      "sha256": "9999fb924eb83df6f12e523e9e2239cef4db848787f308e0a15f93c81f3a1185"
+    },
+    {
+      "path": "server/analytics-summary.mjs",
+      "blob": "b93a66833d705b634db6dbfd17bd0b36c6d6aa87",
+      "bytes": 3609,
+      "sha256": "cc380e3aa2887c83672941060eef2fbaf6c849b135ce6d6e73a857df33b4837b"
+    },
+    {
+      "path": "server/app-product-metrics.mjs",
+      "blob": "39d705e31781b20dea30f5295703751981f008b5",
+      "bytes": 1463,
+      "sha256": "57e0a11acd63633828bcfb0cd50da8705693b4222956e80d5607380a602caa6b"
+    },
+    {
+      "path": "server/automatic-rewards.mjs",
+      "blob": "46ac5f20930ebb02d6bfb62668b47c99b3471abc",
+      "bytes": 2737,
+      "sha256": "a3e30bfa4827be057dd8cb63d9e24978651ccdf1955fa6f05f250ac9ce26f8d0"
+    },
+    {
+      "path": "server/community-holder-claims.mjs",
+      "blob": "57dbebc12a98365dc3f27890ad850e6f4f67ab78",
+      "bytes": 1979,
+      "sha256": "8ccfd8155b059a5b25d258c5476250207b7193283d4dbfbfde6b544b7b231a4a"
+    },
+    {
+      "path": "server/fee-router-service.mjs",
+      "blob": "4b7b1f7e3da456f7349671c3102461b253310ad4",
+      "bytes": 14452,
+      "sha256": "d75fdfc4cf47983760ad10ed288acba9b7135083912c8f078f0dc736864069d7"
+    },
+    {
+      "path": "server/financial-processing-metrics.mjs",
+      "blob": "706a174421e887c8c5f1b3bb1934bad2863714a7",
+      "bytes": 4594,
+      "sha256": "94c759c17a85b1ff080a41092672eca78a5f53f2e8dfb25a51acae0a0e4ab141"
+    },
+    {
+      "path": "server/index.mjs",
+      "blob": "a7bd680fc8d14c982e2709e9dfeed84da9bb6c4f",
+      "bytes": 38014,
+      "sha256": "cfc47ae31f03c502f6286560a6228343df9007acf7f422c5b66c632fd6b4ffee"
+    },
+    {
+      "path": "server/payment-history.mjs",
+      "blob": "4ea4753f4bf0090192e1ed76f22a2b0cd4621e5b",
+      "bytes": 23716,
+      "sha256": "02316ae53c6388a2a0fc0e72e7ed39ee9a498309b947013da8409819b54d63b9"
+    },
+    {
+      "path": "server/payment-proof-cache.mjs",
+      "blob": "823e9f68a8b34bc10695367dd4aa840a5bac86eb",
+      "bytes": 3122,
+      "sha256": "4a2f20f5bb1d07fe93a1139a9e3fc57b0d429a90fd3fdd70671f1868c5ac48b8"
+    },
+    {
+      "path": "server/postgres-store.mjs",
+      "blob": "e890cadc680bb9a085ad6388ed484f4b3b30536e",
+      "bytes": 19671,
+      "sha256": "1232430bd88cc376bdac849d6ef1c08e32fb5630f4e6db6eb0cfc9bc9fead485"
+    },
+    {
+      "path": "server/postgres/receipts.mjs",
+      "blob": "52d14026a3203da46acb9d8c3072800fd896a8f7",
+      "bytes": 9165,
+      "sha256": "10e16bf562d2695e30d26063e88e7d882a5539919e0e7db2c41bed4f8cf2582a"
+    },
+    {
+      "path": "server/product-insights.mjs",
+      "blob": "20ee43c9cf76db0444491a241e624c47eef7c720",
+      "bytes": 9443,
+      "sha256": "00a1fcefd8bb10b317aca02071b059ccd9b88f86ae4c633d220d6bc2d78ff3e3"
+    },
+    {
+      "path": "server/product-metrics.mjs",
+      "blob": "f83d03ce5d4d28220aeee5d48650a6a9ec9e7070",
+      "bytes": 7651,
+      "sha256": "4fcd4e636a3b28bd2882b9d612c36400ea67eaeb66c822b2d46ddb478f26e36d"
+    },
+    {
+      "path": "server/routes/keeper-collection.mjs",
+      "blob": "9c382f155f3c64a4996457a4ef425df2d3dd2248",
+      "bytes": 26712,
+      "sha256": "ddf60a1b94374cb9ff7041d7481109bd7e635334b8e7bcde5f20843c4cea83a7"
+    },
+    {
+      "path": "server/routes/launch-registration.mjs",
+      "blob": "5b871c4a9896864ad929c777eb9fe257914b74d0",
+      "bytes": 23426,
+      "sha256": "6d10cd67ee6f1e9ef72ac915009a525ea1b70df52c0a6627c799597c84431b13"
+    },
+    {
+      "path": "server/routes/v3-routes.mjs",
+      "blob": "61c426b08c59ec655cab6cf3fb323fa1591cb32f",
+      "bytes": 4668,
+      "sha256": "a4cac63eced7cccd4e6ff90913b520e2c4854653a12fabf6418b9f0998bc669e"
+    },
+    {
+      "path": "server/store.mjs",
+      "blob": "700561f0ee042ff39c45f4cb415f1c245b4fc626",
+      "bytes": 14507,
+      "sha256": "8269e77f41d78ca15053ca9cd4859706271137341af349355a90761026bd772a"
+    },
+    {
+      "path": "server/v3-automatic-payment-proof.mjs",
+      "blob": "6c7b25329ef8bdb0a7b4feb8c60c54669fcd2e11",
+      "bytes": 15482,
+      "sha256": "4a760b06b1cdec1ba35a3efdf48c076a3450212a72894556af8fd27719598529"
+    },
+    {
+      "path": "server/v3-finalized-collection.mjs",
+      "blob": "7f6c057dccf00703fce2abf7c6eb4ef2da514472",
+      "bytes": 2600,
+      "sha256": "6f88d1e19ca23e4353507fb6b7eccdc766a4c0936b5f06099dd9452778256e43"
+    },
+    {
+      "path": "server/v3-product-evidence.mjs",
+      "blob": "39dd43b97eebefd98133123ab0fdbe2089083e95",
+      "bytes": 8286,
+      "sha256": "3069ddde6fd952fb78d0d46b1a1f2d7fc8dc4b43b716316a917d28697946ba13"
+    },
+    {
+      "path": "server/v3-public-metrics.mjs",
+      "blob": "558eb84a1a820230362135690f900b2b11c90f29",
+      "bytes": 7823,
+      "sha256": "bd4480ce56da6ea053a13f7299a18ff4d1080eb06aff81a858ee29a5f40a8924"
+    },
+    {
+      "path": "tests/app-trade-referral-persistence.test.mjs",
+      "blob": "d1ae9462e170376d4e1ae7f1046a93d858ca5c32",
+      "bytes": 3416,
+      "sha256": "278958a474697f62f35d94a3a7bef140e6e5bbb7b314150aa0ecc454b82691ac"
+    },
+    {
+      "path": "tests/custody-legacy-cli-boundary.test.mjs",
+      "blob": "8bb1a5030beb929dcac0e715fc173b35cae8b9b0",
+      "bytes": 1768,
+      "sha256": "7e0129aee95efcd1a8578e9732dc328acbcf3886e1bcf3fc54da19753b4d39c8"
+    },
+    {
+      "path": "tests/helpers/payment-history-v3-fixture.mjs",
+      "blob": "a6129c9c07278e3186e54caccfe61d96010016f3",
+      "bytes": 16936,
+      "sha256": "d40498c709f3eec1f4c3bcce7ca51a765dcbf33936e87a05430dc6340a0edd1d"
+    },
+    {
+      "path": "tests/payment-proof-recovery.test.mjs",
+      "blob": "99ace1c6a59f0fae16c7e41a33145e29b7972488",
+      "bytes": 24762,
+      "sha256": "499cd93cd1f367ab7a4a4941f9ad546e5223c60b0a2d0484d74262a8a2526c4e"
+    },
+    {
+      "path": "tests/security/devnet-v3-operator-target.test.mjs",
+      "blob": "c379e78bb1091ad17c3ad62dd3fcf18e259aed9a",
+      "bytes": 1940,
+      "sha256": "c301fbd5b7e2244e159bfffa67e420af5601f474ea8cdbafe245ad4de8ded16e"
+    },
+    {
+      "path": "tests/security/fee-router-v3-policy.test.mjs",
+      "blob": "f06853d2491ed5ec521461dc8c2bffb6439d534b",
+      "bytes": 3239,
+      "sha256": "5dfd53ed14d56f2aab53d11523ec18d680316b4037c39429937b068865765f07"
+    },
+    {
+      "path": "tests/security/v3-build-profiles.test.mjs",
+      "blob": "cb6f535a236daceab46a5367f1e568ad03b272a7",
+      "bytes": 2358,
+      "sha256": "3748fbcad983230c32271cb046c025a8a963aa4ff4d6eb01156c09bc09dc370f"
+    },
+    {
+      "path": "tests/security/v3-product-source.test.mjs",
+      "blob": "807a5b6babd35d662657e2e3289b5418d491ed6a",
+      "bytes": 3538,
+      "sha256": "7c1090f53d4db58d83aadf9d477fc3343994002c17d24665ac4c0e65d5448e1f"
+    },
+    {
+      "path": "tests/security/v3-qa-candidate.test.mjs",
+      "blob": "a31b272690f2ae9f1556c5e735982870ad6b7d42",
+      "bytes": 1561,
+      "sha256": "f2e95f4f819972f3fe12afca7bcb427037a88a68ae2f2380c1d91e5a3eb2f5e2"
+    },
+    {
+      "path": "tests/v3-only-accounting.test.mjs",
+      "blob": "94977fb3db32df5d724765224275d4345387aca5",
+      "bytes": 8033,
+      "sha256": "4e723b625675e7a2c237bf550594e2b2feff311b4e0926b96bdc64372cda0048"
+    },
+    {
+      "path": "tests/v3-only-service-boundary.test.mjs",
+      "blob": "3d80e23365a3c1a222293080ac7279c91e33d60b",
+      "bytes": 2935,
+      "sha256": "1ba98973aca79ccfdd5e2c8749ffbdd7653973181094d8d4cb417b97b61122a9"
+    },
+    {
+      "path": "tests/v3-product-metrics.test.mjs",
+      "blob": "84a8548ff90f10af6b46b2074762b5bc46a811f9",
+      "bytes": 19580,
+      "sha256": "05c8fb877e62b23e1fbd25b34e8dc88024de44ffe8971dbae0d2ebd4b1447e78"
+    }
+  ]
+}

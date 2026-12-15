@@ -6,10 +6,6 @@ export const WALLET_NETWORK_FEE_HEADROOM = 56;
 export function attachLaunchStepReviews(plan,summary) {
   for(const step of plan.steps)step.transaction.fundedLaunchSummary={...summary,stepKind:step.kind};
 }
-export function buildMintRouterInitializeInstruction() {
-  throw new Error('V2 mint-router initialization is retired. Use the verified V3 launch path.');
-}
-
 function isOversized(error) { return /Transaction too large|offset.*out of range|encoding overruns Uint8Array/i.test(String(error?.message)); }
 function serializedLength(transaction) {
   try { return transaction.serialize({ requireAllSignatures: false, verifySignatures: false }).length; }

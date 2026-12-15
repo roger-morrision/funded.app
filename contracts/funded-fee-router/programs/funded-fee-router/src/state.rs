@@ -1,43 +1,5 @@
 use anchor_lang::prelude::*;
 
-#[account]
-pub struct ClaimRecord {
-    pub claim_id: [u8; 32],
-    pub total_lamports: u64,
-    pub created_at: i64,
-}
-
-impl ClaimRecord {
-    pub const INIT_SPACE: usize = 32 + 8 + 8;
-}
-
-#[account]
-pub struct MintClaimRecord {
-    pub claim_id: [u8; 32],
-    pub mint: Pubkey,
-    pub recipient: Pubkey,
-    pub total_lamports: u64,
-    pub created_at: i64,
-    pub share: u8,
-}
-
-impl MintClaimRecord {
-    pub const INIT_SPACE: usize = 32 + 32 + 32 + 8 + 8 + 1;
-}
-
-#[account]
-pub struct MintFeeLedger {
-    pub mint: Pubkey,
-    pub creator: Pubkey,
-    pub creator_spent: u64,
-    pub protocol_spent: u64,
-    pub bump: u8,
-}
-
-impl MintFeeLedger {
-    pub const INIT_SPACE: usize = 32 + 32 + 8 + 8 + 1;
-}
-
 /// Immutable rates for a v3 mint. The creator receives exactly 8,000,000 of
 /// 10,000,000 rate units over the lifetime of the router. The six protocol
 /// entries are operations, three referral levels, community, and buyback.

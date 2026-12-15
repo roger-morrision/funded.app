@@ -12,7 +12,6 @@ services:
       NODE_ENV: production
       DEV_MODE: "false"
       DEVNET_TEST_MODE: "false"
-      FUNDED_MINT_FEE_ROUTER_ENABLED: "false"
       FUNDED_BOOST_ENABLED: "true"
       PUBLIC_APP_URL: https://richpad.fun
       CORS_ORIGIN: https://richpad.fun

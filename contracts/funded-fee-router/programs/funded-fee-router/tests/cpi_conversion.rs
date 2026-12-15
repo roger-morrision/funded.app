@@ -245,7 +245,7 @@ fn native_settlement_control(svm:&mut LiteSVM,operator:&Keypair,program:Pubkey,m
     legacy_router:Pubkey,policy:Pubkey,credit:Pubkey,conversion_receipt:Pubkey,ledger:Pubkey,
     received:u64,donation:bool){
     let (router,bump)=Pubkey::find_program_address(&[funded_fee_router::MINT_ROUTER_V3_SEED,mint.as_ref()],&program);
-    let mut data=vec![0;funded_fee_router::MINT_ROUTER_DATA_LEN];
+    let mut data=vec![0;funded_fee_router::MINT_ROUTER_V3_DATA_LEN];
     data[..8].copy_from_slice(funded_fee_router::MINT_ROUTER_V3_MAGIC);data[8]=funded_fee_router::MINT_ROUTER_V3_VERSION;
     data[9..41].copy_from_slice(&funded_fee_router::POLICY_HASH);data[41..73].copy_from_slice(operator.pubkey().as_ref());
     data[73..105].copy_from_slice(mint.as_ref());data[105]=bump;

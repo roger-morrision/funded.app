@@ -74,8 +74,7 @@ import { createReferralCode } from '../referral-program.js';
 import { createStore } from './store.mjs';
 import {ownProcessStore} from './process-store-ownership.mjs';
 import { rewardLedgerPath } from './reward-ledger-path.mjs';
-import { createProductMetricsStore, createProductMetricsHandler, confirmedProductTotals } from './product-metrics.mjs';
-import { financialOperations } from './product-insights.mjs';
+import {createAppProductMetrics} from './app-product-metrics.mjs';
 import { createCreatorSupportHandler } from './creator-support.mjs';
 import { createWatchlistHandler } from './watchlists.mjs';
 import { CREATOR_SUPPORT_VERSION } from '../creator-support-model.js';
@@ -125,7 +124,7 @@ publicPostPaths.add('/api/shares/visit');
 publicPostPaths.add('/api/boosts/quote');
 publicPostPaths.add('/api/boosts/confirm');
 publicPostPaths.add('/api/boosts/prepare');
-publicPostPaths.add('/api/referral-claims/prepare'); // Retired V2 route: answers 410 from the V3 router without auth.
+publicPostPaths.add('/api/referral-claims/prepare'); // Removed claims action: answers 410 from the V3 router without auth.
 publicPostPaths.add('/api/launch-tier-quote');
 publicPostPaths.add('/api/launch-router-cosign'); // Message-bound: the server signs only the reviewed router initialization.
 publicPostPaths.add('/api/launch-service-quote');
@@ -262,9 +261,9 @@ const readFinalizedEvidence = createReceiptEvidenceReader({ store, cluster: sola
   officialGenesis: () => solanaCluster === 'devnet' ? Promise.resolve(DEVNET_GENESIS_HASH) : new Connection(clusterApiUrl(solanaCluster), 'finalized').getGenesisHash() });
 const communityClaimService=createCommunityClaimRuntime({store,automaticRewardStore,solanaCluster,solanaRpcUrl,
   getPrimaryRich,v3AuthorityKeypair});
-const readPaymentHistory = createPaymentHistoryReader({ readEvidence:readFinalizedEvidence, rewardsStore:automaticRewardStore, store,
+const readPaymentHistory = createPaymentHistoryReader({ rewardsStore:automaticRewardStore, store,
   connectionFactory:() => createReceiptRpcConnection(solanaRpcUrl, 'finalized'), cluster:solanaCluster,
-  officialGenesis:() => solanaCluster === 'devnet' ? Promise.resolve(DEVNET_GENESIS_HASH) : new Connection(clusterApiUrl(solanaCluster), 'finalized').getGenesisHash(), v3Only:true });
+  officialGenesis:() => solanaCluster === 'devnet' ? Promise.resolve(DEVNET_GENESIS_HASH) : new Connection(clusterApiUrl(solanaCluster), 'finalized').getGenesisHash() });
 // Build the payout history once at start so the first visitor is not kept waiting.
 void readPaymentHistory().catch(() => {});
 
@@ -281,15 +280,12 @@ const handleCreatorSupport = createCreatorSupportHandler({ store, cluster: solan
       lookupError:resolveXUser.health() }),
     gifts: { enabled: false, reason: 'No approved gifting provider or delivery-receipt integration is configured.' } }) });
 
-const productMetrics = createProductMetricsStore(databaseUrl);
-const handleProductMetrics = createProductMetricsHandler({metrics:productMetrics, cluster:solanaCluster,
-  origin:process.env.PUBLIC_APP_URL || process.env.CORS_ORIGIN || '', authorized,
-  charge:req => store.chargeRpcRate(`journey:${clientKey(req)}`,1,30,Math.floor(Date.now()/60000)*60000),
-  confirmedTotals:async () => {
-    const [state,evidence,rewards] = await Promise.all([store.read(),readFinalizedEvidence(),automaticRewardStore.read().catch(()=>null)]);
-    return {...confirmedProductTotals(state,evidence,solanaCluster),financialProcessing:financialOperations(state,rewards,solanaCluster).timing,tradingActivity:await productMetrics.trades(solanaCluster)};
-  },
-});
+const {handle:handleProductMetrics,lifecycle:productMetrics}=createAppProductMetrics({databaseUrl,store,
+  connection:new Connection(solanaRpcUrl,'finalized'),cluster:solanaCluster,programId:process.env.FUNDED_V3_FEE_ROUTER_PROGRAM_ID,
+  expectedProgramDataSha256:process.env.FUNDED_V3_PROGRAM_DATA_SHA256,
+  origin:process.env.PUBLIC_APP_URL || process.env.CORS_ORIGIN || '',authorized,
+  charge:req=>store.chargeRpcRate(`journey:${clientKey(req)}`,1,30,Math.floor(Date.now()/60000)*60000),
+  readPaymentHistory,readRewards:()=>automaticRewardStore.read().catch(()=>null)});
 const handleBoostRoutes = createBoostRoutes({
   store, solanaCluster, boostPurchasesEnabled, clientKey, body, readSolUsdQuote, id, solanaRpcUrl, respond: json, adminJwt,
 });

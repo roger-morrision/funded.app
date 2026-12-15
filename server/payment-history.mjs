@@ -1,7 +1,5 @@
-import {holderFunding} from './v3-reward-funding-records.mjs';
+import {holderFunding,expectedCreatorRewardAmount} from './v3-reward-funding-records.mjs';
 import { createReadCache } from './read-cache.mjs';
-import { verifyPayoutReceipt } from './receipt-evidence.mjs';
-import { cachedReceiptProof, receiptFingerprint } from './receipt-history.mjs';
 import { loadFinalizedV3RewardFunding } from './v3-reward-funding-proof.mjs';
 import { v3DisbursementId } from './v3-disbursement-id.mjs';
 import { v3ReferralPaymentSummary } from './v3-referral-payment-summary.mjs';
@@ -15,29 +13,79 @@ import { loadRowFunding,paymentReceiptLamports } from './v3-batch-funding.mjs';
 import {createPaymentProofCache} from './payment-proof-cache.mjs';
 import {v3PaymentAuthority} from './v3-payment-authority.mjs';
 import {trackProcessOperation} from './process-lifecycle.mjs';
+import {automaticPaymentProofIdentity,loadV3AutomaticPayment} from './v3-automatic-payment-proof.mjs';
 
 const ADDRESS = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 const SIGNATURE = /^[1-9A-HJ-NP-Za-km-z]{64,88}$/;
-const X_HANDLE = /^@?[A-Za-z0-9_]{1,15}$/;
 const KINDS = new Set(['creator', 'holder', 'operations', 'x', 'community']);
+const retainedHistoryFacts=new WeakMap();
 
-function verifiedXHandle(state, cluster, mint, obligationId, wallet) {
-  const launch = state.launches?.[mint];
-  const obligation = state.obligations?.[obligationId];
-  const handle = launch?.feeDistribution?.creatorDirected?.recipients?.xAccount;
-  if (launch?.onchainVerified !== true || launch.cluster !== cluster || obligation?.mint !== mint
-    || !obligation.xUserId || String(launch.xUserId) !== String(obligation.xUserId)
-    || !X_HANDLE.test(String(handle || ''))) return null;
-  const claim = Object.values(state.claims || {}).find(item => item.obligationId === obligationId
-    && item.publicKey === wallet && String(item.xUserId) === String(obligation.xUserId)
-    && String(item.xAttestation?.subject) === String(obligation.xUserId));
-  return claim ? `@${String(handle).replace(/^@/, '')}` : null;
+// This brands read facts within this process. It grants no financial authority.
+// Consumers receive a copy of the retained facts, never mutable public JSON.
+export function requireV3PaymentHistory(result,{cluster}) {
+  const facts=retainedHistoryFacts.get(result);
+  return facts?.cluster===cluster?structuredClone(facts):null;
 }
 
 function addressOf(key) {
   if (typeof key === 'string') return key;
   if (key?.pubkey) return addressOf(key.pubkey);
   return key?.toBase58?.() || '';
+}
+
+// A V3-shaped pool ID or claim is insufficient: its mint, source allocation and
+// funding record must still belong to the same finalized V3 collection.
+function automaticSourceAllocation(state, sourceKey, mint, funding, cluster) {
+  try {
+    const identity=v3SourceAllocation(state,sourceKey),source=identity.collectionSignature;
+    const launch=state.launches?.[mint],route=launch?.pumpFeeRoute;
+    const collection=state.collections?.[source],settlement=state.v3Settlements?.[source];
+    if (!financialRecordNetwork(launch,cluster) || launch?.onchainVerified !== true
+      || route?.scope !== 'per-mint-v3' || !ADDRESS.test(String(route.programId || ''))
+      || !ADDRESS.test(String(route.initialAuthority || ''))
+      || !financialRecordNetwork(collection,cluster) || collection?.signature !== source
+      || collection.mint !== mint || collection.scope !== 'per-mint-v3'
+      || collection.programId !== route.programId || collection.status !== 'collected'
+      || collection.onchainVerified !== true || !financialRecordNetwork(settlement,cluster,{legacyDevnet:true})
+      || settlement?.status !== 'finalized' || settlement.mint !== mint || settlement.collectionSignature !== source
+      || !SIGNATURE.test(String(settlement.settlementSignature || ''))
+      || !financialRecordNetwork(identity.allocation,cluster,{legacyDevnet:true})
+      || identity.allocation?.status !== 'allocated-not-funded'
+      || !financialRecordNetwork(funding,cluster,{legacyDevnet:true})
+      || funding?.status !== 'finalized' || funding.balanceDeltaVerified !== true
+      || funding.mint !== mint || funding.programId !== route.programId || funding.collectionSignature !== source
+      || !SIGNATURE.test(String(funding.signature || ''))
+      || identity.residualPlanHash && (funding.residualPlanHash !== identity.residualPlanHash || funding.protectedPolicy !== true)) return null;
+    return identity.allocation;
+  } catch { return null; }
+}
+
+function automaticScheduleSource(state,ledger,schedule,recipient,payment,cluster) {
+  if (schedule.kind === 'holder') return schedule.poolIds?.length > 0 && schedule.poolIds.every(id=>{
+    if (typeof id !== 'string' || !id.startsWith('v3:')) return false;
+    const funding=holderFunding(state,id.slice(3)),pool=ledger.rewardPools?.[id];
+    const allocation=automaticSourceAllocation(state,id.slice(3),schedule.mint,funding,cluster);
+    const amount=allocation?.creatorDirected?.holderLamports;
+    return /^[1-9]\d*$/.test(String(amount || '')) && financialRecordNetwork(pool,cluster,{legacyDevnet:true})
+      && pool?.mint === schedule.mint && pool.fundingSignature === funding.signature
+      && pool.balanceDeltaVerified === true && pool.amount === amount;
+  });
+  if (schedule.kind !== 'x') return false;
+  const claims=xScheduleClaims(state,schedule);
+  return claims.length > 0 && claims.every(claim=>{
+    const funding=state.v3CreatorRewardFunding?.[claim.collectionSignature];
+    const allocation=automaticSourceAllocation(state,claim.collectionSignature,schedule.mint,funding,cluster);
+    const directed=allocation?.creatorDirected;
+    if (!/^[1-9]\d*$/.test(String(directed?.xLamports || ''))
+      || !/^(0|[1-9]\d*)$/.test(String(directed.holderLamports))) return false;
+    return financialRecordNetwork(claim,cluster,{legacyDevnet:true}) && claim.mint === schedule.mint
+      && claim.status === 'paid' && claim.wallet === recipient && claim.fundingSignature === funding.signature
+      && claim.amountLamports === directed.xLamports && String(claim.xUserId) === String(directed.xUserId)
+      && String(claim.xUserId) === String(state.launches?.[schedule.mint]?.xUserId)
+      && funding.amount === String(expectedCreatorRewardAmount(funding,directed))
+      && claim.payment?.signature === payment.signature
+      && claim.payment?.finalized === true && claim.payment?.balanceDeltaVerified === true;
+  });
 }
 
 export function verifyAutomaticPayment(schedule, recipient, payment, transaction) {
@@ -74,130 +122,86 @@ export function verifyAutomaticPayment(schedule, recipient, payment, transaction
     slot:transaction.slot, blockTime:transaction.blockTime ?? null };
 }
 
-export function createPaymentHistoryReader({ readEvidence, rewardsStore, store, connectionFactory, officialGenesis,
-  cluster, v3Only = false, loadCreatorPayment = loadFinalizedV3RewardFunding,
+export function createPaymentHistoryReader({ rewardsStore, store, connectionFactory, officialGenesis,
+  cluster, loadCreatorPayment = loadFinalizedV3RewardFunding,
   loadReferralPayment = loadFinalizedV3RewardFunding, loadOperationsPayment = loadFinalizedV3RewardFunding }) {
   requireSolanaCluster(cluster);
   const cache = createReadCache({ ttlMs:30_000, maxEntries:1 });
-  const proofCache=kind=>createPaymentProofCache({store,cluster,kind});
-  const verifiedAutomatic = proofCache('automatic');
+  const proofCache=kind=>createPaymentProofCache({store,cluster,kind,nativeOnly:true});
+  // Native automatic facts are admitted only by this process's actual verifier.
+  // A durable JSON flag cannot replace the funding and reward account reads.
+  const verifiedAutomatic = new Map();
   const verifiedReferrals = proofCache('referral');
   const verifiedDaily = proofCache('daily');
   const verifiedDirect = proofCache('direct');
   const rebuild = () => cache('recent', async () => {
-    // V3 history verifies its own receipts; a legacy scan must not block it.
-    const [evidence, ledger, state] = await Promise.all([
-      v3Only ? {} : trackProcessOperation('payment-history-evidence',readEvidence),
+    const [ledger, state] = await Promise.all([
       trackProcessOperation('payment-history-reward-ledger',()=>rewardsStore.read()),
       trackProcessOperation('payment-history-core-state',()=>store?.read?.() ?? {}),
     ]);
     const dailySelection = dailyPaymentCandidates(ledger,cluster);
     let daily = {rows:[],checked:dailySelection.checked,
       unavailable:dailySelection.unavailable + dailySelection.candidates.length};
-    const verified = !v3Only && evidence.cluster === cluster && evidence.commitment === 'finalized'
-      ? evidence.verifiedPayouts || [] : [];
-    const recorded = (v3Only ? [] : Object.values(state.payouts || {})).filter(row => row?.cluster === cluster && row.status === 'paid'
-      && ['solana-keeper-referral-claim', 'mint-router-settle-mint'].includes(row.source));
-    const recentKeys = new Set(verified.map(row => `${row.signature}:${row.to}`));
-    const older = recorded.filter(row => !recentKeys.has(`${row.signature}:${row.to}`));
-    const candidates = Object.values(ledger.schedules || {}).flatMap(schedule => {
-      if (!KINDS.has(schedule.kind) || schedule.asset !== 'SOL'
-        || !financialRecordNetwork(schedule,cluster,{legacyDevnet:true})) return [];
+    const automaticRecords = Object.values(ledger.schedules || {}).flatMap(schedule => {
+      const launch=state.launches?.[schedule.mint];
+      if (!['holder','x'].includes(schedule.kind) || schedule.asset !== 'SOL'
+        || !financialRecordNetwork(schedule,cluster,{legacyDevnet:true})
+        || !financialRecordNetwork(launch,cluster) || launch?.onchainVerified !== true
+        || launch.pumpFeeRoute?.scope !== 'per-mint-v3') return [];
       return Object.entries(schedule.payments || {}).map(([recipient, payment]) => ({ schedule, recipient, payment }));
-    }).filter(({ schedule, recipient, payment }) => (!v3Only || schedule.kind === 'holder'
-      && (schedule.poolIds || []).some(id => id.startsWith('v3:')
-        && financialRecordNetwork(holderFunding(state,id.slice(3)),cluster,{legacyDevnet:true})
-        && financialRecordNetwork(ledger.rewardPools?.[id],cluster,{legacyDevnet:true})
-        && holderFunding(state,id.slice(3))?.status === 'finalized'
-        && holderFunding(state,id.slice(3)).balanceDeltaVerified === true
-        && ledger.rewardPools?.[id]?.fundingSignature === holderFunding(state,id.slice(3)).signature)
-      || v3Only && schedule.kind === 'x'
-        && xScheduleClaims(state,schedule).length > 0
-        && xScheduleClaims(state,schedule).every(claim => financialRecordNetwork(claim,cluster,{legacyDevnet:true})
-          && claim.status === 'paid' && claim.wallet === recipient
-          && claim.payment?.signature === payment.signature
-          && claim.payment?.finalized === true
-          && claim.payment?.balanceDeltaVerified === true))
-      && (cluster==='devnet'&&!state.launches?.[schedule.mint] || financialRecordNetwork(state.launches?.[schedule.mint],cluster))
-      && KINDS.has(schedule.kind) && ADDRESS.test(recipient)
+    }).filter(({ recipient, payment }) => ADDRESS.test(recipient)
       && financialRecordNetwork(payment,cluster,{legacyDevnet:true})
       && payment?.status === 'paid' && payment.finalized === true && payment.balanceDeltaVerified === true
-      && SIGNATURE.test(String(payment.signature || '')))
+      && (SIGNATURE.test(String(payment.signature || '')) || payment.signature == null && ADDRESS.test(String(payment.payment || ''))))
       .sort((a, b) => String(b.payment.paidAt || '').localeCompare(String(a.payment.paidAt || '')));
-    const creatorCandidates = v3Only ? Object.entries(state.v3CreatorWalletPayout || {})
-      .filter(([, row]) => row?.status === 'finalized') : [];
-    const operationsCandidates = v3Only ? Object.entries(state.v3OperationsPayout || {})
-      .filter(([,row])=>row?.status==='finalized') : [];
+    const candidates=automaticRecords.filter(({schedule,recipient,payment})=>
+      automaticScheduleSource(state,ledger,schedule,recipient,payment,cluster));
+    const creatorCandidates = Object.entries(state.v3CreatorWalletPayout || {})
+      .filter(([, row]) => row?.status === 'finalized');
+    const operationsCandidates = Object.entries(state.v3OperationsPayout || {})
+      .filter(([,row])=>row?.status==='finalized');
     const directCandidates=[...creatorCandidates.map(([source,row])=>[source,row,false]),
       ...operationsCandidates.map(([source,row])=>[source,row,true])];
     const automatic = [];
     const creators = [];
-    const olderProofs = [];
     const referralReceipts = [];
-    const referralCount = v3Only ? Object.values(state.v3ReferralPayouts || {}).filter(row => row?.status === 'finalized').length : 0;
+    const referralCount = Object.values(state.v3ReferralPayouts || {}).filter(row => row?.status === 'finalized').length;
     let referralSummary = { status:referralCount ? 'unavailable' : 'verified', paidLamports:'0',
       payoutCount:0, checkedCount:referralCount, unavailableCount:referralCount };
-    let unavailable = dailySelection.unavailable;
-    if (candidates.length || older.length || directCandidates.length || referralCount || dailySelection.candidates.length) {
+    let unavailable = dailySelection.unavailable + automaticRecords.length - candidates.length;
+    if (candidates.length || directCandidates.length || referralCount || dailySelection.candidates.length) {
       try {
         const connection = connectionFactory();
         if (cluster === 'mainnet-beta') await assertRpcNetwork(connection,cluster);
         if (await connection.getGenesisHash() !== await officialGenesis()) throw new Error('Wrong Solana network');
         daily = await dailyPaymentHistory({connection,state,cluster,selection:dailySelection,proofCache:verifiedDaily});
         unavailable += daily.unavailable - dailySelection.unavailable;
-        if (v3Only) {
-          referralSummary = await v3ReferralPaymentSummary({ state, connection, cluster,
-            loadFunding:loadReferralPayment, proofCache:verifiedReferrals,
-            onVerified:row=>referralReceipts.push(row) });
-          unavailable += referralSummary.unavailableCount;
-        }
-        let indexed = new Map();
-        try {
-          indexed = new Map((await store?.readReceiptProofs?.(older.map(row => receiptFingerprint('payouts', row))) || [])
-            .map(entry => [entry.key, entry]));
-        } catch { /* RPC verification below remains available. */ }
-        const additions = [];
-        for (let i = 0; i < older.length; i += 4) {
-          await Promise.all(older.slice(i, i + 4).map(row => trackProcessOperation('payment-history-legacy-payout',async () => {
-            const key = receiptFingerprint('payouts', row);
-            let proof = cachedReceiptProof(indexed.get(key), 'payouts', row);
-            if (!proof) {
-              try {
-                const tx = await connection.getTransaction(row.signature, { commitment:'finalized', maxSupportedTransactionVersion:1 });
-                proof = verifyPayoutReceipt(row, tx);
-                if (proof) additions.push({ key, cluster, commitment:'finalized', proof, verifiedAt:new Date().toISOString() });
-              } catch { /* Count unavailable below. */ }
-            }
-            if (proof) olderProofs.push(proof);
-            else unavailable += 1;
-          })));
-        }
-        if (additions.length) {
-          try { await store?.writeReceiptProofs?.(additions); }
-          catch { /* Verified rows can still be shown for this request. */ }
-        }
+        referralSummary = await v3ReferralPaymentSummary({ state, connection, cluster,
+          loadFunding:loadReferralPayment, proofCache:verifiedReferrals,
+          onVerified:row=>referralReceipts.push(row) });
+        unavailable += referralSummary.unavailableCount;
         for (let i = 0; i < candidates.length; i += 4) {
           await Promise.all(candidates.slice(i, i + 4).map(async ({ schedule, recipient, payment }) => {
             try {
-              const key = JSON.stringify({cluster,kind:schedule.kind,asset:schedule.asset,payment,recipient});
-              let proof = await verifiedAutomatic.get(key);
-              if(proof&&(proof.signature!==payment.signature||proof.to!==recipient||proof.amountLamports!==Number(payment.amount)
-                ||proof.source!==`automatic-${schedule.kind}`))proof=null;
+              const input={connection,state,ledger,schedule,recipient,payment,cluster};
+              const key = automaticPaymentProofIdentity(input);
+              let proof = structuredClone(verifiedAutomatic.get(key));
+              if(proof&&(payment.signature&&proof.signature!==payment.signature||proof.to!==recipient||proof.amountLamports!==Number(payment.amount)
+                ||proof.source!==`automatic-${schedule.kind}`||proof.mint!==schedule.mint||proof.nativePaymentVerified!==true
+                ||proof.paymentAccount!==payment.payment))proof=null;
               if (!proof) {
-                const tx = await connection.getTransaction(payment.signature, { commitment:'finalized', maxSupportedTransactionVersion:1 });
-                proof = verifyAutomaticPayment(schedule, recipient, payment, tx);
-                if (proof) await verifiedAutomatic.set(key, proof);
+                proof = await loadV3AutomaticPayment(input);
+                if (proof) {
+                  if (verifiedAutomatic.size>=5000) verifiedAutomatic.delete(verifiedAutomatic.keys().next().value);
+                  verifiedAutomatic.set(key,structuredClone(proof));
+                }
               }
               if (proof) {
-                const request = schedule.kind === 'x' ? ledger.fundingRequests?.[schedule.sourceId] : null;
-                const v3Claim = v3Only ? xScheduleClaims(state,schedule)[0] : null;
+                const v3Claim = xScheduleClaims(state,schedule)[0];
                 const v3Launch = v3Claim && state.launches?.[schedule.mint];
-                const xHandle = v3Only ? v3Launch?.pumpFeeRoute?.scope === 'per-mint-v3'
+                const xHandle = v3Launch?.pumpFeeRoute?.scope === 'per-mint-v3'
                   && String(v3Launch.xUserId) === String(v3Claim.xUserId)
-                  ? v3Launch.feeDistribution?.creatorDirected?.recipients?.xAccount : null
-                  : request?.kind === 'x' && request.mint === schedule.mint
-                    && request.recipient === recipient
-                    ? verifiedXHandle(state, cluster, schedule.mint, request.obligationId, recipient) : null;
+                  ? v3Launch.feeDistribution?.creatorDirected?.recipients?.xAccount : null;
                 automatic.push(xHandle ? { ...proof, xHandle } : proof);
               } else unavailable += 1;
             } catch { unavailable += 1; }
@@ -270,19 +274,9 @@ export function createPaymentHistoryReader({ readEvidence, rewardsStore, store, 
             } catch { unavailable += 1; }
           }));
         }
-      } catch { unavailable += candidates.length + older.length + directCandidates.length + referralCount + dailySelection.candidates.length; }
+      } catch { unavailable += candidates.length + directCandidates.length + referralCount + dailySelection.candidates.length; }
     }
-    const recordedX = new Map((v3Only ? [] : Object.values(state.payouts || {}))
-      .filter(row => row?.source === 'mint-router-settle-mint' && row.status === 'paid' && row.cluster === cluster)
-      .map(row => [`${row.signature}:${row.to}`, row]));
-    const attributed = [...verified, ...olderProofs].map(proof => {
-      if (proof.source !== 'mint-router-settle-mint') return proof;
-      const record = recordedX.get(`${proof.signature}:${proof.to}`);
-      const xHandle = record && Number(record.amountLamports) === proof.amountLamports
-        ? verifiedXHandle(state, cluster, record.mint, record.obligationId, proof.to) : null;
-      return xHandle ? { ...proof, xHandle } : proof;
-    });
-    const rows = [...new Map([...attributed, ...automatic, ...creators, ...daily.rows, ...referralReceipts].filter(row =>
+    const rows = [...new Map([...automatic, ...creators, ...daily.rows, ...referralReceipts].filter(row =>
       ADDRESS.test(String(row.to || '')) && SIGNATURE.test(String(row.signature || ''))
       && Number.isSafeInteger(row.actualReceivedLamports)
       && Number.isSafeInteger(row.amountLamports)&&row.amountLamports>0
@@ -294,7 +288,7 @@ export function createPaymentHistoryReader({ readEvidence, rewardsStore, store, 
       .map(row => [`${row.signature}:${row.to}`, row])).values()]
       .sort((a, b) => Number(b.blockTime || 0) - Number(a.blockTime || 0) || b.slot - a.slot);
     const recordedReceipts = [
-      ...candidates.map(({recipient,payment})=>({to:recipient,signature:payment.signature,paymentAccount:payment.payment})),
+      ...automaticRecords.map(({recipient,payment})=>({to:recipient,signature:payment.signature,paymentAccount:payment.payment})),
       ...directCandidates.map(([,row])=>({to:row.recipient,signature:row.signature})),
       ...Object.values(ledger.dailyBonusSnapshots || {}).flatMap(row=>Object.values(row.payouts || {})
         .flatMap(payout=>Object.entries(payout.payments || {}).filter(([,payment])=>payment?.finalized === true)
@@ -302,16 +296,18 @@ export function createPaymentHistoryReader({ readEvidence, rewardsStore, store, 
       ...Object.values(state.v3ReferralPayouts || {}).filter(row=>row?.status === 'finalized')
         .map(row=>({to:row.recipient,signature:row.signature})),
     ];
-    return { cluster, commitment:'finalized', status:unavailable || !v3Only && evidence.status === 'unavailable' ? 'partial' : 'onchain-indexed',
-      ...(v3Only ? {payoutCoverage:payoutCoverage(recordedReceipts,rows)} : {}),
-      verifiedPayouts:rows, checkedAutomatic:candidates.length, checkedCreator:creatorCandidates.length,
+    const result={ cluster, commitment:'finalized', status:unavailable ? 'partial' : 'onchain-indexed',
+      payoutCoverage:payoutCoverage(recordedReceipts,rows),
+      verifiedPayouts:rows, checkedAutomatic:automaticRecords.length, checkedCreator:creatorCandidates.length,
       checkedOperations:operationsCandidates.length, checkedReferral:referralCount,
       checkedDaily:daily.checked, dailyBonusSummary:{status:daily.unavailable ? 'partial' : 'verified',
         payoutCount:daily.rows.length, paidLamports:String(daily.rows.reduce((sum,row)=>sum+BigInt(row.amountLamports),0n)),
         receivedLamports:String(daily.rows.reduce((sum,row)=>sum+BigInt(row.actualReceivedLamports),0n))},
-      ...(v3Only ? { referralSummary } : {}),
+      referralSummary,
       unavailablePayouts:unavailable, generatedAt:new Date().toISOString(),
       note:'Amounts show verified recipient balance changes. A receiver paying transaction fees and payment-account rent can have a net debit despite receiving a gross reward.' };
+    retainedHistoryFacts.set(result,structuredClone(result));
+    return result;
   });
   return serveLatest(rebuild, { refreshAfterMs: 30_000 });
 }

@@ -11,6 +11,7 @@ export function financialProcessingMetrics(state, cluster, now = Date.now(), {re
     const launch = state.launches?.[source.mint];
     if (source.status !== 'collected' || source.onchainVerified !== true || source.cluster !== cluster
       || source.scope !== 'per-mint-v3' || !launch?.onchainVerified || launch.cluster !== cluster
+      || launch.pumpFeeRoute?.scope !== 'per-mint-v3'
       || launch.pumpFeeRoute?.programId !== source.programId || launch.pumpFeeRoute?.router !== source.router) continue;
     const settlement = state.v3Settlements?.[source.signature];
     if (settlement?.status === 'finalized' && settlement.mint === source.mint) {

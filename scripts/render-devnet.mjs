@@ -20,7 +20,7 @@ export function renderDevnetEnvironment(input) {
     SOLANA_CLUSTER: 'devnet', VITE_SOLANA_CLUSTER: 'devnet', VITE_EXPLORE_CLUSTER: 'devnet',
     VITE_API_BASE_URL: '/', VITE_ALLOW_MAINNET: 'false', VITE_DEV_MODE: 'false', VITE_DEV_AUTOCONNECT: 'false',
     DEV_MODE: 'false', DEVNET_TEST_MODE: 'false', SOLANA_KEEPER_CONFIGURED: 'false',
-    SOLANA_REFERRAL_PAYOUT_CONFIGURED: 'false', FUNDED_MINT_FEE_ROUTER_ENABLED: 'false',
+    SOLANA_REFERRAL_PAYOUT_CONFIGURED: 'false',
     FUNDED_BUYBACK_EXECUTOR_ENABLED: 'false', FUNDED_BOOST_ENABLED: 'false', VITE_JACKPOT_ENABLED: 'false',
     RPC_ALLOW_AIRDROP: 'false', RPC_ALLOW_EXPENSIVE_METHODS: 'false', TRUST_PROXY: 'false',
     DATABASE_SSL: 'true', SOLANA_RPC_URL: input.SOLANA_RPC_URL || 'https://api.devnet.solana.com',

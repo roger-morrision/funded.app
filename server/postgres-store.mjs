@@ -5,7 +5,6 @@ import {createHash} from 'node:crypto';
 import {requireGenerationRegistryTransaction} from './devnet-generation-registry.mjs';
 import { pgPoolConfig } from './db-config.mjs';
 import { migrate, createLedgerRepository } from './postgres/ledger.mjs';
-import { createClaimsRepository } from './postgres/claims.mjs';
 import { createReceiptsRepository } from './postgres/receipts.mjs';
 import { createCreatorsRepository } from './postgres/creators.mjs';
 import { createAccountsRepository } from './postgres/accounts.mjs';
@@ -101,7 +100,6 @@ function createOwnedPostgresStore(databaseUrl,{isolation,historyPolicy=null,env}
   const ensureReady = async () => {if(historyPolicy){archiveOwner(store);const result=await pool.query('SHOW transaction_read_only');assert(result.rows[0]?.transaction_read_only==='on','Legacy generation history connection must remain readonly.');return;}if(isolation){archiveOwner(store);try{await assertDevnetPostgresIsolation(pool,isolation);nativeOwner.isolationReady=true;}catch(error){nativeOwner.poisoned=true;if(error.code==='ERR_ASSERTION')throw error;throw Error('Isolated PostgreSQL connection/catalog is unavailable.');}return;}ready ||= migrate(pool).catch(error => { ready = undefined;if(owners.has(store))owners.get(store).poisoned=true;throw error; }); await ready; };
   const store = {
     ...createLedgerRepository({ pool, ensureReady,isolation,captureOwnedState:state=>{const owned=archiveOwner(store);generationStates.set(state,{store,identity:owned.identity});return()=>generationStates.delete(state);} }),
-    ...createClaimsRepository({ pool, ensureReady }),
     ...createReceiptsRepository({ pool, ensureReady }),
     ...createCreatorsRepository({ pool, ensureReady }),
     ...createAccountsRepository({ pool, ensureReady }),

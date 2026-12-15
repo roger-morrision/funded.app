@@ -1,68 +1,45 @@
-const lamports = value => {
-  if (typeof value !== 'number' && (typeof value !== 'string' || !/^[1-9]\d{0,15}$/.test(value))) return 0;
-  const units = Number(value);
-  return Number.isSafeInteger(units) && units > 0 ? units : 0;
-};
-const sol = value => Number.isFinite(Number(value)) && Number(value) >= 0 ? Number(value) : 0;
-const solLamports = value => {
-  const amount = Number(value);
-  const units = Math.round(amount * 1_000_000_000);
-  return Number.isFinite(amount) && amount >= 0 && Number.isSafeInteger(units) ? units : null;
-};
-const exactTotal = (rows, field) => rows.reduce((sum, row) => sum + BigInt(lamports(row[field])), 0n);
-const safeTotal = value => value <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(value) : null;
+import {currentV3ProductCollections, v3ProductEvidenceFacts, V3_PRODUCT_EVIDENCE_SCOPE} from './v3-product-evidence.mjs';
+import {requireV3PaymentHistory} from './payment-history.mjs';
+import {PAYOUT_COVERAGE_SCOPE} from './payout-coverage.mjs';
 
-export function analyticsReceiptTotals(state, evidence, cluster) {
-  const recorded = Object.values(state.collections || {}).filter(row => row.cluster === cluster
-    && row.status === 'collected' && row.attribution === 'mint-verified' && row.onchainVerified === true && lamports(row.collectedLamports));
-  const evidenceReady = evidence?.cluster === cluster && evidence.commitment === 'finalized'
-    && ['onchain-indexed', 'partial', 'no-records'].includes(evidence.status);
-  const proofs = new Map((evidenceReady ? evidence.verifiedCollections || [] : []).map(row => [row.signature, row]));
-  const collections = recorded.filter(row => {
-    const proof = proofs.get(row.signature);
-    const launch = state.launches?.[row.mint];
-    return proof?.mint === row.mint && proof.collectedLamports === row.collectedLamports
-      && launch?.onchainVerified === true && launch.cluster === cluster;
-  });
-  const settlements = collections.flatMap(collection => {
-    const row = state.settlements?.[collection.signature];
-    return row?.claimSignature === collection.signature && row.asset === 'SOL'
-      && solLamports(row.grossCreatorFees) === collection.collectedLamports ? [row] : [];
-  });
-  const verifiedPayouts = evidenceReady ? evidence.verifiedPayouts || [] : [];
-  const referralPayouts = verifiedPayouts.filter(row => row.source === 'solana-keeper-referral-claim');
-  // Individual safe integers can still overflow when added. Preserve exact
-  // base units and withhold only the incompatible numeric representation.
-  const exact = {
-    recordedCollectedLamports:exactTotal(recorded, 'collectedLamports'),
-    collectedLamports:exactTotal(collections, 'collectedLamports'),
-    finalizedPaidLamports:exactTotal(verifiedPayouts, 'amountLamports'),
-    referralPaidLamports:exactTotal(referralPayouts, 'amountLamports'),
+const exact = value => /^(0|[1-9]\d*)$/.test(String(value)) ? BigInt(value) : null;
+const numeric = value => value === null || value > BigInt(Number.MAX_SAFE_INTEGER) ? null : Number(value);
+const total = (rows, field) => rows.reduce((sum,row)=>sum+BigInt(row[field]),0n);
+
+export function analyticsReceiptTotals(state, evidence, cluster, history = null) {
+  const facts = v3ProductEvidenceFacts(evidence,state,cluster);
+  const recorded = facts?.records || currentV3ProductCollections(state,cluster);
+  const collections = facts?.collections || [], allocations = facts?.allocations || [];
+  const available = facts?.programVerified && (collections.length > 0 || recorded.length === 0);
+  const allocationAvailable = available && allocations.length === recorded.length;
+  const payments = requireV3PaymentHistory(history,{cluster});
+  const coverage = payments?.commitment === 'finalized' && payments.payoutCoverage?.scope === PAYOUT_COVERAGE_SCOPE
+    && ['verified','partial'].includes(payments.payoutCoverage.status) ? payments.payoutCoverage : null;
+  const referral = payments?.commitment === 'finalized'
+    && ['verified','partial'].includes(payments.referralSummary?.status) ? payments.referralSummary : null;
+  const amounts = {
+    recordedCollectedLamports:total(recorded,'collectedLamports'),
+    collectedLamports:available ? total(collections,'collectedLamports') : null,
+    grossCreatorFeeLamports:allocationAvailable ? total(allocations,'grossLamports') : null,
+    buybackAccruedLamports:allocationAvailable
+      ? allocations.reduce((sum,row)=>sum+BigInt(row.protocol.buybackLamports),0n) : null,
+    finalizedPaidLamports:coverage ? exact(coverage.verifiedTotalLamports) : null,
+    referralPaidLamports:referral ? exact(referral.paidLamports) : null,
   };
-  const numeric = Object.fromEntries(Object.entries(exact).map(([key, value]) => [key, safeTotal(value)]));
-  const precisionUnavailableFields = Object.keys(numeric).filter(key => numeric[key] === null);
-  const status = !evidenceReady ? recorded.length && evidence?.status === 'unverified-records' ? 'recorded-claims-only' : 'unavailable'
-    : evidence.status === 'partial' ? 'partial'
-      : evidence.status === 'no-records' ? recorded.length ? 'recorded-claims-only' : 'no-records'
-      : collections.length === recorded.length ? 'indexed' : 'partial';
-  return {
-    status,
-    precisionStatus: precisionUnavailableFields.length ? 'overflow' : 'safe',
-    precisionUnavailableFields,
-    exactLamports: Object.fromEntries(Object.entries(exact).map(([key, value]) => [key, value.toString()])),
-    receiptCommitment: 'finalized',
-    receiptScope: evidence?.scope || 'global-recent',
-    recordedCollections: recorded.length,
-    recordedCollectedLamports: numeric.recordedCollectedLamports,
-    collections: collections.length,
-    settlements: settlements.length,
-    grossCreatorFees: settlements.reduce((sum, row) => sum + sol(row.grossCreatorFees), 0),
-    collectedLamports: numeric.collectedLamports,
-    buybackAccrued: settlements.reduce((sum, row) => sum + sol(row.fundedApp?.buyback), 0),
-    finalizedPaidLamports: numeric.finalizedPaidLamports,
-    referralPaidLamports: numeric.referralPaidLamports,
-    referralPayoutCount: referralPayouts.length,
-    recordedPayouts: Number(evidence?.coverage?.recordedPayouts || 0),
-    verifiedPayoutCount: verifiedPayouts.length,
-  };
+  const numbers = Object.fromEntries(Object.entries(amounts).map(([key,value])=>[key,numeric(value)]));
+  const precisionUnavailableFields = Object.keys(amounts).filter(key=>amounts[key] !== null && numbers[key] === null);
+  const status = !available ? 'unavailable' : recorded.length === 0 ? 'no-records'
+    : collections.length === recorded.length ? 'indexed' : 'partial';
+  return {status, precisionStatus:precisionUnavailableFields.length ? 'overflow' : 'safe', precisionUnavailableFields,
+    exactLamports:Object.fromEntries(Object.entries(amounts).map(([key,value])=>[key,value === null ? null : String(value)])),
+    receiptCommitment:'finalized', receiptScope:V3_PRODUCT_EVIDENCE_SCOPE,
+    recordedCollections:recorded.length, recordedCollectedLamports:numbers.recordedCollectedLamports,
+    collections:available ? collections.length : null, settlements:allocationAvailable ? allocations.length : null,
+    allocationStatus:allocationAvailable ? 'native-verified' : 'unavailable',
+    grossCreatorFees:numbers.grossCreatorFeeLamports === null ? null : numbers.grossCreatorFeeLamports/1_000_000_000,
+    collectedLamports:numbers.collectedLamports,
+    buybackAccrued:numbers.buybackAccruedLamports === null ? null : numbers.buybackAccruedLamports/1_000_000_000,
+    finalizedPaidLamports:numbers.finalizedPaidLamports, referralPaidLamports:numbers.referralPaidLamports,
+    referralPayoutCount:referral?.payoutCount ?? null, recordedPayouts:coverage?.recorded ?? null,
+    verifiedPayoutCount:coverage?.verified ?? null, payoutEvidenceAt:payments?.generatedAt || null};
 }

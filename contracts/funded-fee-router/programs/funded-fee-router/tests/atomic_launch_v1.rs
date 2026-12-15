@@ -124,7 +124,7 @@ fn actual_atomic_handler_serializes_policy_initializes_router_and_transfers_fee(
     assert!(result.logs.iter().any(|line| line.contains("ATOMIC_TEST_PUMP_CREATE_V2_ACCEPTED")));
     let router = f.svm.get_account(&f.keys[5].key).unwrap();
     assert_eq!(router.owner, funded_fee_router::id());
-    assert_eq!(router.data.len(), funded_fee_router::MINT_ROUTER_DATA_LEN);
+    assert_eq!(router.data.len(), funded_fee_router::MINT_ROUTER_V3_DATA_LEN);
     assert_eq!(&router.data[..8], funded_fee_router::MINT_ROUTER_V3_MAGIC);
     assert_eq!(router.data[8], funded_fee_router::MINT_ROUTER_V3_VERSION);
     assert_eq!(&router.data[9..41], &funded_fee_router::POLICY_HASH);

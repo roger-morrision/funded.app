@@ -3,15 +3,12 @@ import { dirname, resolve } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { metadataStatement } from '../devnet-metadata.js';
 import { createPostgresStore } from './postgres-store.mjs';
-import { coinFeeActivity, routerFeeActivity } from './fee-activity.mjs';
 import { createFileAuthStore } from './file-auth-store.mjs';
 import { creatorDirectoryRecords, directoryPage } from './creator-directory.mjs';
 import { scopedCreatorState, creatorWriteState, mutateCreatorState } from './creator-state.mjs';
 import { selectReceiptCandidates } from './receipt-candidates.mjs';
 import { creatorReceiptPage } from './receipt-history.mjs';
 import { receiptBackfillPage } from './receipt-backfill.mjs';
-import { scopedClaimState,mutateClaimState } from './claim-state.mjs';
-import {scopedReferralClaimState,mutateReferralClaimState} from './referral-claim-state.mjs';
 import { followingUpdatesPage } from './following-updates.mjs';
 import { receiptWorkerOutcome } from './receipt-worker-status.mjs';
 import { receiptRetentionOptions,expiredReceiptProofs,receiptRetentionResult } from './receipt-retention.mjs';
@@ -130,21 +127,6 @@ export function createStore(filePath = resolve(process.cwd(), 'data', 'funded-st
       });
     },
     async readFollowingUpdates(cluster,ids,after='') {const state=await load();return followingUpdatesPage(creatorDirectoryRecords(state,cluster),state.creatorProfiles||{},ids,after);},
-    async readClaimState(id) {return scopedClaimState(await load(),id);},
-    async readReferralClaimState(id) {return scopedReferralClaimState(await load(),id);},
-    async updateReferralClaimState(id,mutator) {
-      return this.update(async current=>{
-        const scoped=scopedReferralClaimState(current,id),output=await mutateReferralClaimState(scoped,id,mutator);
-        current.referralClaims[id]=scoped.referralClaims[id];
-        if(scoped.payouts[`referral:${id}`])current.payouts[`referral:${id}`]=scoped.payouts[`referral:${id}`];
-        return output;
-      });
-    },
-    async updateClaimState(id,mutator) {
-      return this.update(async current=>{const scoped=scopedClaimState(current,id),output=await mutateClaimState(scoped,id,mutator);
-        if(scoped.claims[id])current.claims[id]=scoped.claims[id];
-        if(scoped.payouts[`x:${id}`])current.payouts[`x:${id}`]=scoped.payouts[`x:${id}`];return output;});
-    },
     async readReceiptBackfillPage(cluster,position) { return receiptBackfillPage(await load(),cluster,position); },
     async acquireReceiptBackfill(cluster,owner,leaseMs) {
       return this.update(current=>{current.receiptBackfill ||= {};const prior=current.receiptBackfill[cluster];
@@ -215,9 +197,6 @@ export function createStore(filePath = resolve(process.cwd(), 'data', 'funded-st
       return { launches, collections };
     },
     async readPublicBuckets() { return structuredClone(await load()); },
-    async readReferralClaimsForWallet(wallet) { return Object.values((await load()).referralClaims || {}).filter(item => item.recipientWallet === wallet); },
-    async readCoinFeeActivity(mint, cluster) { const current = await load(); return coinFeeActivity(current.collections, current.settlements, mint, cluster); },
-    async readRouterFeeActivity(router, cluster) { const current = await load(); return routerFeeActivity(current.collections, router, cluster); },
     async readCallouts(limit = 200) { return (await load()).callouts?.slice(-limit) || []; },
     async updateCallouts(mutator, limit = 500) {
       return this.update(state => {

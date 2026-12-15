@@ -1,4 +1,5 @@
-//! Synthetic custody, actual approved Devnet ELF. These are VM outcomes, not live receipts.
+//! Synthetic custody against the approved Devnet ELF or an explicitly fingerprinted
+//! local QA candidate. These are VM outcomes, not live receipts or release approval.
 use super::{fixture, store, support};
 use anchor_lang::{prelude::Pubkey, AccountDeserialize, AccountSerialize, InstructionData, ToAccountMetas,
     solana_program::{instruction::{Instruction, AccountMeta}, system_program}};
@@ -33,8 +34,22 @@ struct Case { svm:LiteSVM, authority:Keypair, creator:Keypair, referral:Keypair,
 fn setup(token:Pubkey, transfer_fee:bool) -> Case {
     let bytes=support::program_bytes();
     let hash=solana_sha256_hasher::hash(&bytes).to_bytes().iter().map(|v|format!("{v:02x}")).collect::<String>();
-    assert_eq!(bytes.len(),1_265_936,"This suite requires the captured approved executable.");
-    assert_eq!(hash,"bf86cb2ba9e3a8c6f67c40f2446d50dec47b112114990e326754d984de5a14bc");
+    if let Some(path)=std::env::var_os("FUNDED_PAIRED_CANDIDATE_MANIFEST") {
+        let path=std::path::PathBuf::from(path);
+        let candidate:serde_json::Value=serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+        assert_eq!(candidate["kind"],"unreviewed-v3-qa-candidate");
+        assert_eq!(candidate["profile"],"devnet-configurable");
+        assert_eq!(candidate["programId"],funded_fee_router::id().to_string());
+        assert_eq!(candidate["bytecodeBytes"].as_u64(),Some(bytes.len() as u64));
+        assert_eq!(candidate["bytecodeSha256"].as_str(),Some(hash.as_str()));
+        let archive=path.parent().unwrap().join(candidate["sourceArchive"].as_str().expect("frozen source archive"));
+        let archive_hash=solana_sha256_hasher::hash(&std::fs::read(archive).unwrap()).to_bytes()
+            .iter().map(|v|format!("{v:02x}")).collect::<String>();
+        assert_eq!(candidate["sourceArchiveSha256"].as_str(),Some(archive_hash.as_str()));
+    } else {
+        assert_eq!(bytes.len(),1_265_936,"This suite requires the captured approved executable or an explicit local QA candidate manifest.");
+        assert_eq!(hash,"bf86cb2ba9e3a8c6f67c40f2446d50dec47b112114990e326754d984de5a14bc");
+    }
     assert_eq!(funded_fee_router::id(),anchor_lang::prelude::pubkey!("9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf"));
     let (mut svm,authority,program_data)=fixture();
     let creator=Keypair::new();let referral=Keypair::new();let x_wallet=Keypair::new();

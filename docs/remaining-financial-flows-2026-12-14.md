@@ -56,3 +56,8 @@ Quick Buy attribution, the positive Devnet admin withdrawal, all 17 historical D
 6. Separately obtain existing nonprogram-app owner receipts for listing burns, boosts, buy/sell, Quick Buy and purchase calls, including negative/recovery cases and exact debit/credit/fee accounting.
 
 The new source libraries reduce pending implementation; tests do not close these live acceptance gates. The [prior genuine-input checklist](remaining-acceptance-inputs-2026-12-13.md) retains the exact existing cases and original-only boundaries.
+
+
+## 15 December source update
+
+Legacy Funded V2 product execution has been removed from maintained source and current consumers use V3 proof/identity paths. See [the V3-only migration](funded-v3-only-migration-2026-12-15.md) and its [exact evidence](evidence/funded-v3-only-migration-2026-12-15.json). Historical receipts remain preserved. This source work leaves the genuine acceptance and deployment gates above open.

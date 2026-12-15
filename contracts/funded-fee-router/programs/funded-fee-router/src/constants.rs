@@ -1,10 +1,5 @@
 pub const SEED: &[u8] = b"funded-fee-router-v1";
-pub const CLAIM_SEED: &[u8] = b"claim";
-pub const MINT_ROUTER_SEED: &[u8] = b"funded-mint-router-v2";
-pub const MINT_LEDGER_SEED: &[u8] = b"mint-fee-ledger-v1";
-pub const MINT_ROUTER_MAGIC: &[u8; 8] = b"FUNDMNT2";
-pub const MINT_ROUTER_VERSION: u8 = 2;
-pub const MINT_ROUTER_DATA_LEN: usize = 106;
+pub const MINT_ROUTER_V3_DATA_LEN: usize = 106;
 pub const MINT_ROUTER_V3_SEED: &[u8] = b"funded-mint-router-v3";
 pub const MINT_POLICY_V3_SEED: &[u8] = b"mint-fee-policy-v3";
 pub const MINT_VAULT_V3_SEED: &[u8] = b"mint-fee-vault-v3";
@@ -31,7 +26,7 @@ pub const POLICY_HASH: [u8; 32] = [
 ];
 pub const ROUTER_HEADER_LEN: usize = 41;
 // Mainnet appends the protocol guard (see instructions/guard.rs) to the global
-// router header. Devnet and legacy builds keep the original 74-byte layout.
+// router header. Devnet builds keep the original 74-byte layout.
 pub const ROUTER_BASE_LEN: usize = 74;
 #[cfg(not(feature = "mainnet-v3-program"))]
 pub const ROUTER_DATA_LEN: usize = ROUTER_BASE_LEN;

@@ -103,7 +103,7 @@ pub fn initialize_mint(ctx: Context<InitializeAgencyMintV3>, directed_units: [u3
     let mint = ctx.accounts.mint.key(); let bump = ctx.bumps.router;
     // The same router PDA prevents a second initialization using old policy routes.
     create_router_account(ctx.accounts.creator.to_account_info(), ctx.accounts.router.to_account_info(),
-        ctx.accounts.system_program.to_account_info(), ctx.program_id, MINT_ROUTER_DATA_LEN,
+        ctx.accounts.system_program.to_account_info(), ctx.program_id, MINT_ROUTER_V3_DATA_LEN,
         &[MINT_ROUTER_V3_SEED, mint.as_ref(), &[bump]])?;
     let mut data = ctx.accounts.router.try_borrow_mut_data()?;
     data[..8].copy_from_slice(MINT_ROUTER_V3_MAGIC); data[8] = MINT_ROUTER_V3_VERSION;
@@ -180,7 +180,7 @@ fn settle_collection<'info>(program_id: &Pubkey, authority: &Signer<'info>, mint
     vaults: &[AccountInfo<'info>], router_bump: u8, claim_id: [u8; 32], expected_lamports: u64) -> Result<()> {
     assert_current_router_authority(&legacy_router.to_account_info(), &authority.key(), program_id)?;
     let mint = mint_account.key();
-    require!(router.owner == program_id && router.data_len() == MINT_ROUTER_DATA_LEN, ErrorCode::InvalidMintRouter);
+    require!(router.owner == program_id && router.data_len() == MINT_ROUTER_V3_DATA_LEN, ErrorCode::InvalidMintRouter);
     let data = router.try_borrow_data()?;
     require!(&data[..8] == MINT_ROUTER_V3_MAGIC && data[8] == MINT_ROUTER_V3_VERSION
         && data[9..41] == POLICY_HASH && data[41..73] == policy.authority.to_bytes()
@@ -194,7 +194,7 @@ fn settle_collection<'info>(program_id: &Pubkey, authority: &Signer<'info>, mint
         .ok_or(ErrorCode::InvalidAgencyPolicyV3)?;
     // Carried dust was already included in settled_lamports. It stays in the
     // router until allocation catches up, and cannot back a second collection.
-    let minimum = Rent::get()?.minimum_balance(MINT_ROUTER_DATA_LEN);
+    let minimum = Rent::get()?.minimum_balance(MINT_ROUTER_V3_DATA_LEN);
     let available = router.lamports().checked_sub(minimum).ok_or(ErrorCode::MintClaimAmountMismatchV3)?;
     require!(expected_lamports > 0 && available.checked_sub(prior_dust)
         .map_or(false, |unsettled| unsettled >= expected_lamports),

@@ -10,7 +10,6 @@ const allowedServices = ['app', 'rpc-gateway', 'db', 'rpc-cache', 'https'];
 const mutableServices = ['app', 'rpc-gateway'];
 const policyKeys = [
   'FUNDED_MAINNET_NON_PROGRAM_WRITES',
-  'FUNDED_MINT_FEE_ROUTER_ENABLED',
   'FUNDED_BUYBACK_EXECUTOR_ENABLED',
   'FUNDED_DAILY_BONUS_ENABLED',
   'FUNDED_DAILY_BONUS_PAYOUT_ENABLED',
@@ -56,7 +55,6 @@ export function makeSitePlan({ current, candidate }) {
     assert(typeof current.policy[key] === 'string' && candidate.policy[key] === current.policy[key], `${key} changed or missing`);
   }
   assert(current.policy.FUNDED_MAINNET_NON_PROGRAM_WRITES === 'true', 'existing nonprogram policy mismatch');
-  assert(current.policy.FUNDED_MINT_FEE_ROUTER_ENABLED === 'false', 'fee router must remain disabled');
   assert(current.policy.FUNDED_BUYBACK_EXECUTOR_ENABLED === 'false', 'buyback must remain disabled');
   assert(candidate.fundedMint === current.fundedMint && candidate.fundedMint === current.policy.FUNDED_TOKEN_MINT, 'funded mint changed');
   assert(candidate.tradeFeeRecipient === current.tradeFeeRecipient && typeof current.tradeFeeRecipient === 'string', 'trade fee recipient changed');

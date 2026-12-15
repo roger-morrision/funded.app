@@ -40,14 +40,17 @@ test('Postgres entity projection registers all four financial and recovery bucke
   for (const [bucket, expected] of Object.entries(data)) assert.deepEqual(restored[bucket], expected);
 });
 
-test('legacy referral transfer helper cannot spend the active app-commission wallet', async () => {
+test('active app commissions expose no legacy direct transfer operation', () => {
   const service = createFeeRouterService({ store: {}, solanaCluster: 'devnet', solanaRpcUrl: 'http://not-used.invalid',
     env: { FUNDED_APP_TRADE_REFERRALS_ENABLED: 'true' } });
-  await assert.rejects(service.executeSolPayout({ recipientWallet: 'not-read', amountSol: 1 }), /reserved.*commissions/);
+  assert.equal(service.executeSolPayout, undefined);
+  assert.equal(service.reconcileSolPayout, undefined);
+  assert.equal(typeof service.referralPayoutKeypair, 'function');
 });
 
-test('legacy transfers remain blocked after the quote feature is rolled back', async () => {
+test('rolling back quotes cannot restore a legacy direct transfer operation', () => {
   const service = createFeeRouterService({ store: { read: async () => structuredClone(data) }, solanaCluster: 'devnet',
     solanaRpcUrl: 'http://not-used.invalid', env: { FUNDED_APP_TRADE_REFERRALS_ENABLED: 'false' } });
-  await assert.rejects(service.executeSolPayout({ recipientWallet: 'not-read', amountSol: 1 }), /reserved.*commissions/);
+  assert.equal(service.executeSolPayout, undefined);
+  assert.equal(service.reconcileSolPayout, undefined);
 });

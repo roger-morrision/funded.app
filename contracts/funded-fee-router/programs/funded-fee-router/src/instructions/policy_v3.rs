@@ -53,7 +53,7 @@ pub fn initialize_mint_v3_handler(ctx: Context<InitializeMintV3>, protocol_units
     let mint = ctx.accounts.mint.key();
     let bump = ctx.bumps.router;
     create_router_account(ctx.accounts.creator.to_account_info(), router.to_account_info(),
-        ctx.accounts.system_program.to_account_info(), ctx.program_id, MINT_ROUTER_DATA_LEN,
+        ctx.accounts.system_program.to_account_info(), ctx.program_id, MINT_ROUTER_V3_DATA_LEN,
         &[MINT_ROUTER_V3_SEED, mint.as_ref(), &[bump]])?;
     let mut data = router.try_borrow_mut_data()?;
     data[0..8].copy_from_slice(MINT_ROUTER_V3_MAGIC);
@@ -147,7 +147,7 @@ pub(crate) fn settle_collection<'info>(program_id: &Pubkey, authority: &Signer<'
     assert_current_router_authority(&legacy_router.to_account_info(), &authority.key(), program_id)?;
     require!(router.owner == program_id, ErrorCode::InvalidMintRouter);
     let data = router.try_borrow_data()?;
-    require!(data.len() == MINT_ROUTER_DATA_LEN && &data[0..8] == MINT_ROUTER_V3_MAGIC
+    require!(data.len() == MINT_ROUTER_V3_DATA_LEN && &data[0..8] == MINT_ROUTER_V3_MAGIC
         && data[8] == MINT_ROUTER_V3_VERSION && data[9..41] == POLICY_HASH
         && data[41..73] == policy.authority.to_bytes()
         && data[73..105] == mint.key().to_bytes()
@@ -163,7 +163,7 @@ pub(crate) fn settle_collection<'info>(program_id: &Pubkey, authority: &Signer<'
             && vault.data_is_empty(), ErrorCode::InvalidMintFeeVaultV3);
     }
 
-    let minimum = Rent::get()?.minimum_balance(MINT_ROUTER_DATA_LEN);
+    let minimum = Rent::get()?.minimum_balance(MINT_ROUTER_V3_DATA_LEN);
     let available = router.lamports().checked_sub(minimum).ok_or(ErrorCode::InsufficientRouterBalance)?;
     let allocated = policy.paid_lamports.iter().try_fold(0u64, |sum, value|
         sum.checked_add(*value).ok_or(ErrorCode::AmountOverflow))?;

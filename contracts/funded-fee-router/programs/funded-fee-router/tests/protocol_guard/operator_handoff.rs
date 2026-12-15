@@ -2,6 +2,43 @@ use super::*;
 use anchor_lang::solana_program::instruction::AccountMeta;
 
 #[test]
+fn operator_handoff_refuses_archived_router_and_preserves_both_accounts() {
+    let mut f = fixture();
+    let old = f.operator.insecure_clone();
+    let owner = f.owner.insecure_clone();
+    let successor = Keypair::new();
+    f.svm.airdrop(&successor.pubkey(), 10_000_000).unwrap();
+    let mint = Pubkey::new_unique();
+    let (archived, bump) = Pubkey::find_program_address(&[b"funded-mint-router-v2", mint.as_ref()], &f.program_id);
+    let mut data = vec![0; 106];
+    data[..8].copy_from_slice(b"FUNDMNT2");
+    data[8] = 2;
+    data[9..41].copy_from_slice(&funded_fee_router::POLICY_HASH);
+    data[41..73].copy_from_slice(old.pubkey().as_ref());
+    data[73..105].copy_from_slice(mint.as_ref());
+    data[105] = bump;
+    f.svm.set_account(archived, solana_account::Account {
+        lamports: 10_000_000, data: data.clone(), owner: f.program_id, executable: false, rent_epoch: 0,
+    }).unwrap();
+    let before = f.svm.get_account(&f.legacy_router).unwrap();
+    let mut rotate = Instruction::new_with_bytes(f.program_id, &funded_fee_router::instruction::RotateAuthority {}.data(),
+        funded_fee_router::accounts::RotateAuthority {
+            old_authority: old.pubkey(), new_authority: successor.pubkey(), app_owner: owner.pubkey(),
+            legacy_router: f.legacy_router, program: f.program_id, program_data: f.program_data,
+        }.to_account_metas(None));
+    rotate.accounts.push(AccountMeta::new(archived, false));
+    assert!(!send(&mut f.svm, &old, &[&old, &owner, &successor], &[rotate.clone()]));
+    assert_eq!(f.svm.get_account(&f.legacy_router).unwrap(), before);
+    assert_eq!(f.svm.get_account(&archived).unwrap().data, data);
+    rotate.accounts.pop();
+    assert!(send(&mut f.svm, &old, &[&old, &owner, &successor], &[rotate]));
+    let mut expected = before;
+    expected.data[41..73].copy_from_slice(successor.pubkey().as_ref());
+    assert_eq!(f.svm.get_account(&f.legacy_router).unwrap(), expected);
+    assert_eq!(f.svm.get_account(&archived).unwrap().data, data);
+}
+
+#[test]
 fn paused_operator_handoff_preserves_guard_and_committed_rewards() {
     let mut f = fixture();
     let old = f.operator.insecure_clone();

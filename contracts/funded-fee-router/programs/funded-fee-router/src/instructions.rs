@@ -1,17 +1,11 @@
 #![allow(ambiguous_glob_reexports)]
 
 pub mod initialize;
-#[cfg(not(any(feature = "devnet-v3-program", feature = "mainnet-v3-program")))]
-pub mod settle;
-#[cfg(not(any(feature = "devnet-v3-program", feature = "mainnet-v3-program")))]
-pub mod repair;
 pub mod reward;
 pub mod community;
 pub mod snapshot_revoke;
 pub use snapshot_revoke::*;
 pub mod rotate;
-#[cfg(not(any(feature = "devnet-v3-program", feature = "mainnet-v3-program")))]
-pub mod recover_wrapped_sol;
 #[cfg(feature = "mainnet-v3-program")]
 pub mod guard;
 #[cfg(feature = "mainnet-v3-program")]
@@ -39,15 +33,9 @@ pub mod recover_qa_v3;
 pub mod buyback_price;
 
 pub use initialize::*;
-#[cfg(not(any(feature = "devnet-v3-program", feature = "mainnet-v3-program")))]
-pub use settle::*;
-#[cfg(not(any(feature = "devnet-v3-program", feature = "mainnet-v3-program")))]
-pub use repair::*;
 pub use reward::*;
 pub use community::*;
 pub use rotate::*;
-#[cfg(not(any(feature = "devnet-v3-program", feature = "mainnet-v3-program")))]
-pub use recover_wrapped_sol::*;
 pub use policy_v3::*;
 pub use protected_v3::*;
 #[cfg(any(feature = "devnet-v3-program", feature = "mainnet-v3-program"))]

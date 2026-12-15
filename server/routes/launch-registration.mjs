@@ -96,7 +96,7 @@ export function createLaunchRegistrationRoutes({
       if(selected&&existingLaunch)await selected.inspectSource({source:{kind:'protected-v3-launch',mint:policy.mint}});
       if (!existingLaunch && policy.xUserId && (await store.read()).creatorProfiles?.[policy.xUserId]?.optedOut) return json(res, 409, { error: 'This creator has opted out of new support launches. Existing entitlements are unchanged.' });
       const xLinked = policy.solClaimPercent > 0;
-      if (input.pumpFeeRoute?.scope !== 'per-mint-v3') return json(res, 410, { error:'V2 launch registration is retired. Submit a verified V3 launch.' });
+      if (input.pumpFeeRoute?.scope !== 'per-mint-v3') return json(res, 410, { error:'Legacy launch registration is retired. Submit a verified V3 launch.' });
       const v3Config = await v3LaunchConfig();
       if (!v3Config.ready || v3Config.beneficiaryRoutingOnChainEnforced !== true)
         return json(res, 503, { error:'V3 normal flows are not ready to accept a new launch.',

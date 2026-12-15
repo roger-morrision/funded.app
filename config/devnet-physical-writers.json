@@ -536,16 +536,16 @@
       ]
     },
     {
-      "id": "mint-router-launch.js:29:23:partialSign",
+      "id": "mint-router-launch.js:25:23:partialSign",
       "file": "mint-router-launch.js",
-      "line": 29,
+      "line": 25,
       "column": 23,
       "operation": "partialSign",
       "source": "try { transaction.partialSign(mint); }",
       "sourceSha256": "f033c2ed0b61d6a5fe96bac025a535b31693caf172a2ed470159e06ca8ab865e",
       "classification": "wallet-only",
       "callPath": [
-        "mint-router-launch.js:prepare (nearest lexical function; nested dispatch not independently proved) -> partialSign at 29:23"
+        "buildPumpLaunchPlan -> prepare -> caller-owned mint contribution partialSign at 25:23"
       ],
       "rationale": "Browser/caller wallet flow signs or submits caller-approved bytes at this exact site (including caller-created mint contributions). It does not supply a private server custody role or prove selected-generation financial acceptance.",
       "evidence": [
@@ -556,16 +556,16 @@
       ]
     },
     {
-      "id": "mint-router-launch.js:56:24:sign",
+      "id": "mint-router-launch.js:52:24:sign",
       "file": "mint-router-launch.js",
-      "line": 56,
+      "line": 52,
       "column": 24,
       "operation": "sign",
       "source": "try { transaction.sign([mint]); bytes = transaction.serialize().length; }",
       "sourceSha256": "8bc74f66d4f0b9dadd281f5be2158277b76aace60b7e4fabba97c22c4e98e99c",
       "classification": "wallet-only",
       "callPath": [
-        "mint-router-launch.js:compile (nearest lexical function; nested dispatch not independently proved) -> sign at 56:24"
+        "buildPumpLaunchPlan -> reserve compile -> caller-owned mint contribution sign at 52:24"
       ],
       "rationale": "Browser/caller wallet flow signs or submits caller-approved bytes at this exact site (including caller-created mint contributions). It does not supply a private server custody role or prove selected-generation financial acceptance.",
       "evidence": [
@@ -880,126 +880,6 @@
         "file": "server/custody-legacy-signer-boundary.mjs",
         "symbol": "refuseSelectedLegacySigner"
       }
-    },
-    {
-      "id": "scripts/create-devnet-x-claim-obligation.mjs:72:14:sign",
-      "file": "scripts/create-devnet-x-claim-obligation.mjs",
-      "line": 72,
-      "column": 14,
-      "operation": "sign",
-      "source": "transaction.sign(...signers);",
-      "sourceSha256": "aaea05463c6c5c50f552e3543e7d837fc69c92a2e5296d6a5f2db0b79bf86857",
-      "classification": "unsupported-unverified",
-      "callPath": [
-        "scripts/create-devnet-x-claim-obligation.mjs:finalizedTransaction (nearest lexical function; nested dispatch not independently proved) -> sign at 72:14"
-      ],
-      "rationale": "This exact sign writer candidate is retained as an unresolved boundary. This maintained CLI/acceptance helper can execute financial work; it has no independently proved early selected entrypoint refusal in this census.Do not infer global custody coverage or positive acceptance from this listing.",
-      "evidence": [
-        {
-          "file": "scripts/create-devnet-x-claim-obligation.mjs",
-          "text": "transaction.sign(...signers);"
-        }
-      ]
-    },
-    {
-      "id": "scripts/create-devnet-x-claim-obligation.mjs:74:38:sendRawTransaction",
-      "file": "scripts/create-devnet-x-claim-obligation.mjs",
-      "line": 74,
-      "column": 38,
-      "operation": "sendRawTransaction",
-      "source": "const signature = await connection.sendRawTransaction(transaction.serialize(), { skipPreflight: false });",
-      "sourceSha256": "c656e22ae633dbec3e522272bdf061c36627b07aad0ec8caea1d3accbaad27b9",
-      "classification": "unsupported-unverified",
-      "callPath": [
-        "scripts/create-devnet-x-claim-obligation.mjs:finalizedTransaction (nearest lexical function; nested dispatch not independently proved) -> sendRawTransaction at 74:38"
-      ],
-      "rationale": "This exact sendRawTransaction writer candidate is retained as an unresolved boundary. This maintained CLI/acceptance helper can execute financial work; it has no independently proved early selected entrypoint refusal in this census.Do not infer global custody coverage or positive acceptance from this listing.",
-      "evidence": [
-        {
-          "file": "scripts/create-devnet-x-claim-obligation.mjs",
-          "text": "const signature = await connection.sendRawTransaction(transaction.serialize(), { skipPreflight: false });"
-        }
-      ]
-    },
-    {
-      "id": "scripts/create-devnet-x-claim-obligation.mjs:182:67:sign",
-      "file": "scripts/create-devnet-x-claim-obligation.mjs",
-      "line": 182,
-      "column": 67,
-      "operation": "sign",
-      "source": "if (transaction instanceof VersionedTransaction) transaction.sign([payer]);",
-      "sourceSha256": "74f918633d5b9eed7a95980b72c7772cff7e4f39b51a705af8832e523427cb0f",
-      "classification": "unsupported-unverified",
-      "callPath": [
-        "scripts/create-devnet-x-claim-obligation.mjs:finalizedTransaction (nearest lexical function; nested dispatch not independently proved) -> sign at 182:67"
-      ],
-      "rationale": "This exact sign writer candidate is retained as an unresolved boundary. This maintained CLI/acceptance helper can execute financial work; it has no independently proved early selected entrypoint refusal in this census.Do not infer global custody coverage or positive acceptance from this listing.",
-      "evidence": [
-        {
-          "file": "scripts/create-devnet-x-claim-obligation.mjs",
-          "text": "if (transaction instanceof VersionedTransaction) transaction.sign([payer]);"
-        }
-      ]
-    },
-    {
-      "id": "scripts/create-devnet-x-claim-obligation.mjs:183:24:partialSign",
-      "file": "scripts/create-devnet-x-claim-obligation.mjs",
-      "line": 183,
-      "column": 24,
-      "operation": "partialSign",
-      "source": "else transaction.partialSign(payer);",
-      "sourceSha256": "d413b2b3d331839877ea9044be1b783db9d548e9e6c8524ba00362278356f26b",
-      "classification": "unsupported-unverified",
-      "callPath": [
-        "scripts/create-devnet-x-claim-obligation.mjs:finalizedTransaction (nearest lexical function; nested dispatch not independently proved) -> partialSign at 183:24"
-      ],
-      "rationale": "This exact partialSign writer candidate is retained as an unresolved boundary. This maintained CLI/acceptance helper can execute financial work; it has no independently proved early selected entrypoint refusal in this census.Do not infer global custody coverage or positive acceptance from this listing.",
-      "evidence": [
-        {
-          "file": "scripts/create-devnet-x-claim-obligation.mjs",
-          "text": "else transaction.partialSign(payer);"
-        }
-      ]
-    },
-    {
-      "id": "scripts/create-devnet-x-claim-obligation.mjs:196:42:sign.detached",
-      "file": "scripts/create-devnet-x-claim-obligation.mjs",
-      "line": 196,
-      "column": 42,
-      "operation": "sign.detached",
-      "source": "const signature = bs58.encode(nacl.sign.detached(new TextEncoder().encode(metadataStatement(record)), payer.secretKey));",
-      "sourceSha256": "0b75dab5a31e77ddcc1c00922296290df0c1203940e0f0fbb0bc350522ed46ac",
-      "classification": "unsupported-unverified",
-      "callPath": [
-        "scripts/create-devnet-x-claim-obligation.mjs:finalizedTransaction (nearest lexical function; nested dispatch not independently proved) -> sign.detached at 196:42"
-      ],
-      "rationale": "This exact sign.detached writer candidate is retained as an unresolved boundary. This maintained CLI/acceptance helper can execute financial work; it has no independently proved early selected entrypoint refusal in this census.Do not infer global custody coverage or positive acceptance from this listing.",
-      "evidence": [
-        {
-          "file": "scripts/create-devnet-x-claim-obligation.mjs",
-          "text": "const signature = bs58.encode(nacl.sign.detached(new TextEncoder().encode(metadataStatement(record)), payer.secretKey));"
-        }
-      ]
-    },
-    {
-      "id": "scripts/create-devnet-x-claim-obligation.mjs:238:45:sign.detached",
-      "file": "scripts/create-devnet-x-claim-obligation.mjs",
-      "line": 238,
-      "column": 45,
-      "operation": "sign.detached",
-      "source": "policy.policySignature = bs58.encode(nacl.sign.detached(new TextEncoder().encode(launchPolicyStatement(policy)), payer.secretKey));",
-      "sourceSha256": "120612118fa5a1dac036896711d034b56b35eaa382e7e9708c2af50cf1c04a8a",
-      "classification": "unsupported-unverified",
-      "callPath": [
-        "scripts/create-devnet-x-claim-obligation.mjs:finalizedTransaction (nearest lexical function; nested dispatch not independently proved) -> sign.detached at 238:45"
-      ],
-      "rationale": "This exact sign.detached writer candidate is retained as an unresolved boundary. This maintained CLI/acceptance helper can execute financial work; it has no independently proved early selected entrypoint refusal in this census.Do not infer global custody coverage or positive acceptance from this listing.",
-      "evidence": [
-        {
-          "file": "scripts/create-devnet-x-claim-obligation.mjs",
-          "text": "policy.policySignature = bs58.encode(nacl.sign.detached(new TextEncoder().encode(launchPolicyStatement(policy)), payer.secretKey));"
-        }
-      ]
     },
     {
       "id": "scripts/create-funded-devnet-pool.mjs:6:55:sendAndConfirmTransaction",
@@ -2582,126 +2462,6 @@
       ]
     },
     {
-      "id": "scripts/initialize-buyback-executor-devnet.mjs:3:97:sendAndConfirmTransaction",
-      "file": "scripts/initialize-buyback-executor-devnet.mjs",
-      "line": 3,
-      "column": 97,
-      "operation": "sendAndConfirmTransaction",
-      "source": "import { AddressLookupTableProgram, Connection, Keypair, PublicKey, SystemProgram, Transaction, sendAndConfirmTransaction } from '@solana/web3.js';",
-      "sourceSha256": "693891e4f924fa12e169f01815e8a52bc20e11f4456ab8faa34fceee537614b5",
-      "classification": "read-only",
-      "callPath": [
-        "scripts/initialize-buyback-executor-devnet.mjs:module evaluation / embedded browser callback -> sendAndConfirmTransaction at 3:97"
-      ],
-      "rationale": "This exact occurrence is an import, method-name comparison, capability check or declaration reference; the actual physical/indirect calls are separate census entries.",
-      "evidence": [
-        {
-          "file": "scripts/initialize-buyback-executor-devnet.mjs",
-          "text": "import { AddressLookupTableProgram, Connection, Keypair, PublicKey, SystemProgram, Transaction, sendAndConfirmTransaction } from '@solana/web3.js';"
-        }
-      ]
-    },
-    {
-      "id": "scripts/initialize-buyback-executor-devnet.mjs:29:27:sendAndConfirmTransaction",
-      "file": "scripts/initialize-buyback-executor-devnet.mjs",
-      "line": 29,
-      "column": 27,
-      "operation": "sendAndConfirmTransaction",
-      "source": "const signature = await sendAndConfirmTransaction(connection, new Transaction().add(SystemProgram.transfer({ fromPubkey:authority.publicKey, toPubkey:operator.publicKey, lamports:amount })), [authority], { commitment:'finalized' });",
-      "sourceSha256": "0fe48eaabc0b7e858753a6f72d686d8affeef948dc0e32be760656c10a2fa2e3",
-      "classification": "unsupported-unverified",
-      "callPath": [
-        "scripts/initialize-buyback-executor-devnet.mjs:module evaluation / embedded browser callback -> sendAndConfirmTransaction at 29:27"
-      ],
-      "rationale": "This exact sendAndConfirmTransaction writer candidate is retained as an unresolved boundary. This maintained CLI/acceptance helper can execute financial work; it has no independently proved early selected entrypoint refusal in this census.Do not infer global custody coverage or positive acceptance from this listing.",
-      "evidence": [
-        {
-          "file": "scripts/initialize-buyback-executor-devnet.mjs",
-          "text": "const signature = await sendAndConfirmTransaction(connection, new Transaction().add(SystemProgram.transfer({ fromPubkey:authority.publicKey, toPubkey:operator.publicKey, lamports:amount })), [authority], { commitment:'finalized' });"
-        }
-      ]
-    },
-    {
-      "id": "scripts/initialize-buyback-executor-devnet.mjs:34:27:sendAndConfirmTransaction",
-      "file": "scripts/initialize-buyback-executor-devnet.mjs",
-      "line": 34,
-      "column": 27,
-      "operation": "sendAndConfirmTransaction",
-      "source": "const signature = await sendAndConfirmTransaction(connection, new Transaction().add(createAssociatedTokenAccountIdempotentInstruction(authority.publicKey, ata, operator.publicKey, tokenMint)), [authority], { commitment:'finalized' });",
-      "sourceSha256": "700545544e2a523a6e7034126d0791dc6abb704ac7603ad652d77dca41005775",
-      "classification": "unsupported-unverified",
-      "callPath": [
-        "scripts/initialize-buyback-executor-devnet.mjs:module evaluation / embedded browser callback -> sendAndConfirmTransaction at 34:27"
-      ],
-      "rationale": "This exact sendAndConfirmTransaction writer candidate is retained as an unresolved boundary. This maintained CLI/acceptance helper can execute financial work; it has no independently proved early selected entrypoint refusal in this census.Do not infer global custody coverage or positive acceptance from this listing.",
-      "evidence": [
-        {
-          "file": "scripts/initialize-buyback-executor-devnet.mjs",
-          "text": "const signature = await sendAndConfirmTransaction(connection, new Transaction().add(createAssociatedTokenAccountIdempotentInstruction(authority.publicKey, ata, operator.publicKey, tokenMint)), [authority], { commitment:'finalized' });"
-        }
-      ]
-    },
-    {
-      "id": "scripts/initialize-buyback-executor-devnet.mjs:56:29:sendAndConfirmTransaction",
-      "file": "scripts/initialize-buyback-executor-devnet.mjs",
-      "line": 56,
-      "column": 29,
-      "operation": "sendAndConfirmTransaction",
-      "source": "const signature = await sendAndConfirmTransaction(connection, new Transaction().add(extend), [authority], { commitment:'finalized' });",
-      "sourceSha256": "c605b273d6920ad8a4af544990d43531107727c2e4055fb1c745a895a1068ef2",
-      "classification": "unsupported-unverified",
-      "callPath": [
-        "scripts/initialize-buyback-executor-devnet.mjs:module evaluation / embedded browser callback -> sendAndConfirmTransaction at 56:29"
-      ],
-      "rationale": "This exact sendAndConfirmTransaction writer candidate is retained as an unresolved boundary. This maintained CLI/acceptance helper can execute financial work; it has no independently proved early selected entrypoint refusal in this census.Do not infer global custody coverage or positive acceptance from this listing.",
-      "evidence": [
-        {
-          "file": "scripts/initialize-buyback-executor-devnet.mjs",
-          "text": "const signature = await sendAndConfirmTransaction(connection, new Transaction().add(extend), [authority], { commitment:'finalized' });"
-        }
-      ]
-    },
-    {
-      "id": "scripts/initialize-buyback-executor-devnet.mjs:62:25:sendAndConfirmTransaction",
-      "file": "scripts/initialize-buyback-executor-devnet.mjs",
-      "line": 62,
-      "column": 25,
-      "operation": "sendAndConfirmTransaction",
-      "source": "const created = await sendAndConfirmTransaction(connection, new Transaction().add(create), [authority], { commitment:'finalized' });",
-      "sourceSha256": "e17b1989eaaa347d5a302166ee50fc22dad911e8a88fe0ac223aa94f28ff7778",
-      "classification": "unsupported-unverified",
-      "callPath": [
-        "scripts/initialize-buyback-executor-devnet.mjs:module evaluation / embedded browser callback -> sendAndConfirmTransaction at 62:25"
-      ],
-      "rationale": "This exact sendAndConfirmTransaction writer candidate is retained as an unresolved boundary. This maintained CLI/acceptance helper can execute financial work; it has no independently proved early selected entrypoint refusal in this census.Do not infer global custody coverage or positive acceptance from this listing.",
-      "evidence": [
-        {
-          "file": "scripts/initialize-buyback-executor-devnet.mjs",
-          "text": "const created = await sendAndConfirmTransaction(connection, new Transaction().add(create), [authority], { commitment:'finalized' });"
-        }
-      ]
-    },
-    {
-      "id": "scripts/initialize-buyback-executor-devnet.mjs:68:29:sendAndConfirmTransaction",
-      "file": "scripts/initialize-buyback-executor-devnet.mjs",
-      "line": 68,
-      "column": 29,
-      "operation": "sendAndConfirmTransaction",
-      "source": "const signature = await sendAndConfirmTransaction(connection, new Transaction().add(extend), [authority], { commitment:'finalized' });",
-      "sourceSha256": "c605b273d6920ad8a4af544990d43531107727c2e4055fb1c745a895a1068ef2",
-      "classification": "unsupported-unverified",
-      "callPath": [
-        "scripts/initialize-buyback-executor-devnet.mjs:module evaluation / embedded browser callback -> sendAndConfirmTransaction at 68:29"
-      ],
-      "rationale": "This exact sendAndConfirmTransaction writer candidate is retained as an unresolved boundary. This maintained CLI/acceptance helper can execute financial work; it has no independently proved early selected entrypoint refusal in this census.Do not infer global custody coverage or positive acceptance from this listing.",
-      "evidence": [
-        {
-          "file": "scripts/initialize-buyback-executor-devnet.mjs",
-          "text": "const signature = await sendAndConfirmTransaction(connection, new Transaction().add(extend), [authority], { commitment:'finalized' });"
-        }
-      ]
-    },
-    {
       "id": "scripts/initialize-router.mjs:3:94:sendAndConfirmTransaction",
       "file": "scripts/initialize-router.mjs",
       "line": 3,
@@ -2722,19 +2482,18 @@
       ]
     },
     {
-      "id": "scripts/initialize-router.mjs:38:25:sendAndConfirmTransaction",
+      "id": "scripts/initialize-router.mjs:39:25:sendAndConfirmTransaction",
       "file": "scripts/initialize-router.mjs",
-      "line": 38,
+      "line": 39,
       "column": 25,
       "operation": "sendAndConfirmTransaction",
       "source": "const signature = await sendAndConfirmTransaction(connection, new Transaction().add(instruction), [payer, appOwner], { commitment: 'confirmed' });",
       "sourceSha256": "6c001848d021895a28918132a866e78c5f0c0af9f5512746413adf17f1d50ce2",
       "classification": "selected-refused",
       "callPath": [
-        "scripts/initialize-router.mjs: entrypoint -> refuseSelectedLegacySigner -> legacy physical branch",
-        "scripts/initialize-router.mjs:module evaluation / embedded browser callback -> sendAndConfirmTransaction at 38:25"
+        "initialize-router module entry -> refuseSelectedLegacySigner -> requireDevnetV3Program -> inactive shared global initialize -> sendAndConfirmTransaction at 39:25"
       ],
-      "rationale": "The reviewed local entrypoint calls refuseSelectedLegacySigner before its selected-mode financial dependencies; the raw/remote operation below remains legacy inactive behavior. A refusal is not a positive financial acceptance.",
+      "rationale": "Selected generation refuses before V3 target selection, key material, stdin or RPC. Inactive operator initialization now requires an explicit supported V3 Devnet program; that public selector does not issue a custody grant or financial admission.",
       "evidence": [
         {
           "file": "scripts/initialize-router.mjs",
@@ -2747,6 +2506,18 @@
         {
           "file": "server/custody-legacy-signer-boundary.mjs",
           "text": "export function refuseSelectedLegacySigner(env){"
+        },
+        {
+          "file": "scripts/initialize-router.mjs",
+          "text": "const programId=requireDevnetV3Program(process.env);"
+        },
+        {
+          "file": "scripts/devnet-v3-program.mjs",
+          "text": "export function requireDevnetV3Program(env){"
+        },
+        {
+          "file": "scripts/devnet-v3-program.mjs",
+          "text": "if(!supported.has(value))throw Error('An explicit supported V3 Devnet program is required.');"
         }
       ],
       "guard": {
@@ -2851,46 +2622,6 @@
         {
           "file": "scripts/provision-funded-qa-budget.mjs",
           "text": "const signature = await sendAndConfirmTransaction(connection, transaction, [source], { commitment:'finalized', preflightCommitment:'confirmed' });"
-        }
-      ]
-    },
-    {
-      "id": "scripts/provision-launch-reserve-lookup-devnet.mjs:52:12:sign",
-      "file": "scripts/provision-launch-reserve-lookup-devnet.mjs",
-      "line": 52,
-      "column": 12,
-      "operation": "sign",
-      "source": "transaction.sign(signer);",
-      "sourceSha256": "caab55f5abdb65936d856bb603e32f87b821f23c0b9bcebedf22cfa7749e7b18",
-      "classification": "unsupported-unverified",
-      "callPath": [
-        "scripts/provision-launch-reserve-lookup-devnet.mjs:launchKeys (nearest lexical function; nested dispatch not independently proved) -> sign at 52:12"
-      ],
-      "rationale": "This exact sign writer candidate is retained as an unresolved boundary. This maintained CLI/acceptance helper can execute financial work; it has no independently proved early selected entrypoint refusal in this census.Do not infer global custody coverage or positive acceptance from this listing.",
-      "evidence": [
-        {
-          "file": "scripts/provision-launch-reserve-lookup-devnet.mjs",
-          "text": "transaction.sign(signer);"
-        }
-      ]
-    },
-    {
-      "id": "scripts/provision-launch-reserve-lookup-devnet.mjs:53:36:sendRawTransaction",
-      "file": "scripts/provision-launch-reserve-lookup-devnet.mjs",
-      "line": 53,
-      "column": 36,
-      "operation": "sendRawTransaction",
-      "source": "const signature = await connection.sendRawTransaction(transaction.serialize(), { skipPreflight:false });",
-      "sourceSha256": "9f4ebc718ef36dd01aeef8ddf9ed5cf6a406fae6143cd4c4c0807576ebd95053",
-      "classification": "unsupported-unverified",
-      "callPath": [
-        "scripts/provision-launch-reserve-lookup-devnet.mjs:launchKeys (nearest lexical function; nested dispatch not independently proved) -> sendRawTransaction at 53:36"
-      ],
-      "rationale": "This exact sendRawTransaction writer candidate is retained as an unresolved boundary. This maintained CLI/acceptance helper can execute financial work; it has no independently proved early selected entrypoint refusal in this census.Do not infer global custody coverage or positive acceptance from this listing.",
-      "evidence": [
-        {
-          "file": "scripts/provision-launch-reserve-lookup-devnet.mjs",
-          "text": "const signature = await connection.sendRawTransaction(transaction.serialize(), { skipPreflight:false });"
         }
       ]
     },
@@ -3075,59 +2806,6 @@
       ]
     },
     {
-      "id": "scripts/repair-router.mjs:2:79:sendAndConfirmTransaction",
-      "file": "scripts/repair-router.mjs",
-      "line": 2,
-      "column": 79,
-      "operation": "sendAndConfirmTransaction",
-      "source": "import { Connection, Keypair, PublicKey, Transaction, TransactionInstruction, sendAndConfirmTransaction } from '@solana/web3.js';",
-      "sourceSha256": "0602b6c0313e0cea819624880e31679fa83160e0793c9ebd5d17d1a98a858a8c",
-      "classification": "read-only",
-      "callPath": [
-        "scripts/repair-router.mjs:module evaluation / embedded browser callback -> sendAndConfirmTransaction at 2:79"
-      ],
-      "rationale": "This exact occurrence is an import, method-name comparison, capability check or declaration reference; the actual physical/indirect calls are separate census entries.",
-      "evidence": [
-        {
-          "file": "scripts/repair-router.mjs",
-          "text": "import { Connection, Keypair, PublicKey, Transaction, TransactionInstruction, sendAndConfirmTransaction } from '@solana/web3.js';"
-        }
-      ]
-    },
-    {
-      "id": "scripts/repair-router.mjs:21:25:sendAndConfirmTransaction",
-      "file": "scripts/repair-router.mjs",
-      "line": 21,
-      "column": 25,
-      "operation": "sendAndConfirmTransaction",
-      "source": "const signature = await sendAndConfirmTransaction(connection, new Transaction().add(instruction), [authority], { commitment: 'confirmed' });",
-      "sourceSha256": "8a9854faee493387f56460ab2d05878d9708d5b54a4a6ecae83a1c22d2a8429c",
-      "classification": "selected-refused",
-      "callPath": [
-        "scripts/repair-router.mjs: entrypoint -> refuseSelectedLegacySigner -> legacy physical branch",
-        "scripts/repair-router.mjs:module evaluation / embedded browser callback -> sendAndConfirmTransaction at 21:25"
-      ],
-      "rationale": "The reviewed local entrypoint calls refuseSelectedLegacySigner before its selected-mode financial dependencies; the raw/remote operation below remains legacy inactive behavior. A refusal is not a positive financial acceptance.",
-      "evidence": [
-        {
-          "file": "scripts/repair-router.mjs",
-          "text": "const signature = await sendAndConfirmTransaction(connection, new Transaction().add(instruction), [authority], { commitment: 'confirmed' });"
-        },
-        {
-          "file": "scripts/repair-router.mjs",
-          "text": "refuseSelectedLegacySigner();"
-        },
-        {
-          "file": "server/custody-legacy-signer-boundary.mjs",
-          "text": "export function refuseSelectedLegacySigner(env){"
-        }
-      ],
-      "guard": {
-        "file": "server/custody-legacy-signer-boundary.mjs",
-        "symbol": "refuseSelectedLegacySigner"
-      }
-    },
-    {
       "id": "scripts/reserve-community-airdrop-devnet.mjs:100:16:sign",
       "file": "scripts/reserve-community-airdrop-devnet.mjs",
       "line": 100,
@@ -3188,46 +2866,6 @@
       ]
     },
     {
-      "id": "scripts/rotate-devnet-router-headers.mjs:80:14:sign",
-      "file": "scripts/rotate-devnet-router-headers.mjs",
-      "line": 80,
-      "column": 14,
-      "operation": "sign",
-      "source": "transaction.sign(old, next, owner);",
-      "sourceSha256": "5892558287776c092c400c21127825abc292a4a6f002137b4c37d1c50a22688e",
-      "classification": "unsupported-unverified",
-      "callPath": [
-        "scripts/rotate-devnet-router-headers.mjs:current (nearest lexical function; nested dispatch not independently proved) -> sign at 80:14"
-      ],
-      "rationale": "This exact sign writer candidate is retained as an unresolved boundary. This maintained CLI/acceptance helper can execute financial work; it has no independently proved early selected entrypoint refusal in this census.Do not infer global custody coverage or positive acceptance from this listing.",
-      "evidence": [
-        {
-          "file": "scripts/rotate-devnet-router-headers.mjs",
-          "text": "transaction.sign(old, next, owner);"
-        }
-      ]
-    },
-    {
-      "id": "scripts/rotate-devnet-router-headers.mjs:83:38:sendRawTransaction",
-      "file": "scripts/rotate-devnet-router-headers.mjs",
-      "line": 83,
-      "column": 38,
-      "operation": "sendRawTransaction",
-      "source": "const signature = await connection.sendRawTransaction(serialized, { skipPreflight: false, preflightCommitment: 'confirmed' });",
-      "sourceSha256": "0303d61d90c7c0034c1c0c156b319af1927fe5f3005381fab8a65d32d4871ef7",
-      "classification": "unsupported-unverified",
-      "callPath": [
-        "scripts/rotate-devnet-router-headers.mjs:current (nearest lexical function; nested dispatch not independently proved) -> sendRawTransaction at 83:38"
-      ],
-      "rationale": "This exact sendRawTransaction writer candidate is retained as an unresolved boundary. This maintained CLI/acceptance helper can execute financial work; it has no independently proved early selected entrypoint refusal in this census.Do not infer global custody coverage or positive acceptance from this listing.",
-      "evidence": [
-        {
-          "file": "scripts/rotate-devnet-router-headers.mjs",
-          "text": "const signature = await connection.sendRawTransaction(serialized, { skipPreflight: false, preflightCommitment: 'confirmed' });"
-        }
-      ]
-    },
-    {
       "id": "scripts/run-community-claim-worker.mjs:3:55:sendAndConfirmTransaction",
       "file": "scripts/run-community-claim-worker.mjs",
       "line": 3,
@@ -3266,59 +2904,6 @@
           "text": "const signature = await sendAndConfirmTransaction(connection, new Transaction().add(...instructions), [authority], { commitment:'finalized' });"
         }
       ]
-    },
-    {
-      "id": "scripts/settle-router.mjs:2:94:sendAndConfirmTransaction",
-      "file": "scripts/settle-router.mjs",
-      "line": 2,
-      "column": 94,
-      "operation": "sendAndConfirmTransaction",
-      "source": "import { Connection, Keypair, PublicKey, SystemProgram, Transaction, TransactionInstruction, sendAndConfirmTransaction } from '@solana/web3.js';",
-      "sourceSha256": "896395d2d5333c122b59d04bbe046cf95e63fc8f4385afbb9e474bd02554722d",
-      "classification": "read-only",
-      "callPath": [
-        "scripts/settle-router.mjs:module evaluation / embedded browser callback -> sendAndConfirmTransaction at 2:94"
-      ],
-      "rationale": "This exact occurrence is an import, method-name comparison, capability check or declaration reference; the actual physical/indirect calls are separate census entries.",
-      "evidence": [
-        {
-          "file": "scripts/settle-router.mjs",
-          "text": "import { Connection, Keypair, PublicKey, SystemProgram, Transaction, TransactionInstruction, sendAndConfirmTransaction } from '@solana/web3.js';"
-        }
-      ]
-    },
-    {
-      "id": "scripts/settle-router.mjs:33:25:sendAndConfirmTransaction",
-      "file": "scripts/settle-router.mjs",
-      "line": 33,
-      "column": 25,
-      "operation": "sendAndConfirmTransaction",
-      "source": "const signature = await sendAndConfirmTransaction(connection, new Transaction().add(instruction), [authority], { commitment: 'confirmed' });",
-      "sourceSha256": "8a9854faee493387f56460ab2d05878d9708d5b54a4a6ecae83a1c22d2a8429c",
-      "classification": "selected-refused",
-      "callPath": [
-        "scripts/settle-router.mjs: entrypoint -> refuseSelectedLegacySigner -> legacy physical branch",
-        "scripts/settle-router.mjs:module evaluation / embedded browser callback -> sendAndConfirmTransaction at 33:25"
-      ],
-      "rationale": "The reviewed local entrypoint calls refuseSelectedLegacySigner before its selected-mode financial dependencies; the raw/remote operation below remains legacy inactive behavior. A refusal is not a positive financial acceptance.",
-      "evidence": [
-        {
-          "file": "scripts/settle-router.mjs",
-          "text": "const signature = await sendAndConfirmTransaction(connection, new Transaction().add(instruction), [authority], { commitment: 'confirmed' });"
-        },
-        {
-          "file": "scripts/settle-router.mjs",
-          "text": "refuseSelectedLegacySigner();"
-        },
-        {
-          "file": "server/custody-legacy-signer-boundary.mjs",
-          "text": "export function refuseSelectedLegacySigner(env){"
-        }
-      ],
-      "guard": {
-        "file": "server/custody-legacy-signer-boundary.mjs",
-        "symbol": "refuseSelectedLegacySigner"
-      }
     },
     {
       "id": "scripts/top-up-funded-jackpot-qa-devnet.mjs:53:12:sign",
@@ -5178,62 +4763,74 @@
       ]
     },
     {
-      "id": "server/fee-router-service.mjs:30:3:sendAndConfirmTransaction",
+      "id": "server/fee-router-service.mjs:28:3:sendAndConfirmTransaction",
       "file": "server/fee-router-service.mjs",
-      "line": 30,
+      "line": 28,
       "column": 3,
       "operation": "sendAndConfirmTransaction",
-      "source": "sendAndConfirmTransaction = sendTransaction, sendFinalizedSolPayout = sendFinalizedReferral,",
-      "sourceSha256": "9fac57f187af0c8baa460dfbbb7af970f8ac24b8886310705bed85fe2c732466",
+      "source": "sendAndConfirmTransaction = sendTransaction,",
+      "sourceSha256": "2cd1ed2bc717104eebce6144b9ed3e82f413c75ae7f811aa1c5fd18fb9d478d5",
       "classification": "read-only",
       "callPath": [
-        "server/fee-router-service.mjs:createFeeRouterService (nearest lexical function; nested dispatch not independently proved) -> sendAndConfirmTransaction at 30:3"
+        "createFeeRouterService argument default -> sendAndConfirmTransaction references imported sendJournaledCollection as sendTransaction; no invocation at 28:3"
       ],
-      "rationale": "This exact occurrence is an import, method-name comparison, capability check or declaration reference; the actual physical/indirect calls are separate census entries.",
+      "rationale": "This exact occurrence is the dependency default reference remaining after removal of the legacy payout defaults. It does not invoke a signer or sender. The separate collection call remains unsupported-unverified.",
       "evidence": [
         {
           "file": "server/fee-router-service.mjs",
-          "text": "sendAndConfirmTransaction = sendTransaction, sendFinalizedSolPayout = sendFinalizedReferral,"
+          "text": "sendAndConfirmTransaction = sendTransaction,"
+        },
+        {
+          "file": "server/fee-router-service.mjs",
+          "text": "import {sendJournaledCollection as sendTransaction} from './collection-transaction.mjs';"
         }
       ]
     },
     {
-      "id": "server/fee-router-service.mjs:30:31:sendTransaction",
+      "id": "server/fee-router-service.mjs:28:31:sendTransaction",
       "file": "server/fee-router-service.mjs",
-      "line": 30,
+      "line": 28,
       "column": 31,
       "operation": "sendTransaction",
-      "source": "sendAndConfirmTransaction = sendTransaction, sendFinalizedSolPayout = sendFinalizedReferral,",
-      "sourceSha256": "9fac57f187af0c8baa460dfbbb7af970f8ac24b8886310705bed85fe2c732466",
+      "source": "sendAndConfirmTransaction = sendTransaction,",
+      "sourceSha256": "2cd1ed2bc717104eebce6144b9ed3e82f413c75ae7f811aa1c5fd18fb9d478d5",
       "classification": "read-only",
       "callPath": [
-        "server/fee-router-service.mjs:createFeeRouterService (nearest lexical function; nested dispatch not independently proved) -> sendTransaction at 30:31"
+        "createFeeRouterService argument default -> sendAndConfirmTransaction references imported sendJournaledCollection as sendTransaction; no invocation at 28:31"
       ],
-      "rationale": "This exact occurrence is an import, method-name comparison, capability check or declaration reference; the actual physical/indirect calls are separate census entries.",
+      "rationale": "This exact occurrence is the dependency default reference remaining after removal of the legacy payout defaults. It does not invoke a signer or sender. The separate collection call remains unsupported-unverified.",
       "evidence": [
         {
           "file": "server/fee-router-service.mjs",
-          "text": "sendAndConfirmTransaction = sendTransaction, sendFinalizedSolPayout = sendFinalizedReferral,"
+          "text": "sendAndConfirmTransaction = sendTransaction,"
+        },
+        {
+          "file": "server/fee-router-service.mjs",
+          "text": "import {sendJournaledCollection as sendTransaction} from './collection-transaction.mjs';"
         }
       ]
     },
     {
-      "id": "server/fee-router-service.mjs:192:29:sendAndConfirmTransaction",
+      "id": "server/fee-router-service.mjs:164:29:sendAndConfirmTransaction",
       "file": "server/fee-router-service.mjs",
-      "line": 192,
+      "line": 164,
       "column": 29,
       "operation": "sendAndConfirmTransaction",
       "source": "const signature = await sendAndConfirmTransaction(connection, transaction, [keeper], {beforeSign,beforeSend,onSigned:async signed=>{if(qa)await bindQaAncillarySigned({store,mint:String(mintKey),attemptId:reservation.attemptId,transaction});await onSigned({",
       "sourceSha256": "fca563d65a8d360aa05ad16abc604adf3f4d213d1a0d6365dc423621c6f5e018",
       "classification": "unsupported-unverified",
       "callPath": [
-        "server/fee-router-service.mjs:collectPumpCreatorFees (nearest lexical function; nested dispatch not independently proved) -> sendAndConfirmTransaction at 192:29"
+        "createFeeRouterService -> collectPumpCreatorFees -> injected/default sendAndConfirmTransaction at 164:29; default is imported sendJournaledCollection, complete entrypoint/early-dependency coverage remains unjoined"
       ],
       "rationale": "This exact sendAndConfirmTransaction writer candidate is retained as an unresolved boundary. Existing journal/source checks or generic signing guards have not been joined here to every entrypoint, pre-key dependency and recovery send. Do not infer global custody coverage or positive acceptance from this listing.",
       "evidence": [
         {
           "file": "server/fee-router-service.mjs",
           "text": "const signature = await sendAndConfirmTransaction(connection, transaction, [keeper], {beforeSign,beforeSend,onSigned:async signed=>{if(qa)await bindQaAncillarySigned({store,mint:String(mintKey),attemptId:reservation.attemptId,transaction});await onSigned({"
+        },
+        {
+          "file": "server/fee-router-service.mjs",
+          "text": "import {sendJournaledCollection as sendTransaction} from './collection-transaction.mjs';"
         }
       ]
     },
@@ -5314,16 +4911,16 @@
       }
     },
     {
-      "id": "server/index.mjs:119:452:sendTransaction",
+      "id": "server/index.mjs:118:452:sendTransaction",
       "file": "server/index.mjs",
-      "line": 119,
+      "line": 118,
       "column": 452,
       "operation": "sendTransaction",
       "source": "const rpcMethods = new Set(['getAccountInfo', 'getMultipleAccounts', 'getBalance', 'getSlot', 'getGenesisHash', 'getTokenSupply', 'getTokenLargestAccounts', 'getTokenAccountsByOwner', 'getTokenAccountBalance', 'getSignaturesForAddress', 'getTransaction', 'getLatestBlockhash', 'getBlockHeight', 'isBlockhashValid', 'getSignatureStatuses', 'getFeeForMessage', 'getMinimumBalanceForRentExemption', 'getRecentPrioritizationFees', 'simulateTransaction', 'sendTransaction']);",
       "sourceSha256": "ad446410c447deb4afde03396a450f68bc49423e0b8afa4aeae33f482a122251",
       "classification": "read-only",
       "callPath": [
-        "server/index.mjs:module evaluation / embedded browser callback -> sendTransaction at 120:452"
+        "server/index.mjs module RPC method-name allowlist -> sendTransaction string at 118:452; actual proxy/transport sites are separately inventoried"
       ],
       "rationale": "This exact occurrence is an import, method-name comparison, capability check or declaration reference; the actual physical/indirect calls are separate census entries.",
       "evidence": [
@@ -5700,26 +5297,6 @@
       ]
     },
     {
-      "id": "server/manual-referral-payout.mjs:24:35:sign.detached.verify",
-      "file": "server/manual-referral-payout.mjs",
-      "line": 24,
-      "column": 35,
-      "operation": "sign.detached.verify",
-      "source": "if(signature.length!==64||!nacl.sign.detached.verify(new TextEncoder().encode(referralPayoutStatement(row)),signature,new PublicKey(row.recipient).toBytes()))",
-      "sourceSha256": "b85b7d5e463211b5e862d7ecf8528c0aaf670b2ea40a69092405af0b4a3572d6",
-      "classification": "read-only",
-      "callPath": [
-        "server/manual-referral-payout.mjs:verifyManualReferralPayout (nearest lexical function; nested dispatch not independently proved) -> sign.detached.verify at 24:35"
-      ],
-      "rationale": "This exact occurrence verifies an existing Ed25519 signature; it does not create a signature or submit a transaction.",
-      "evidence": [
-        {
-          "file": "server/manual-referral-payout.mjs",
-          "text": "if(signature.length!==64||!nacl.sign.detached.verify(new TextEncoder().encode(referralPayoutStatement(row)),signature,new PublicKey(row.recipient).toBytes()))"
-        }
-      ]
-    },
-    {
       "id": "server/mobile-wallet-relay.mjs:198:53:sign.detached.verify",
       "file": "server/mobile-wallet-relay.mjs",
       "line": 198,
@@ -5982,46 +5559,6 @@
         {
           "file": "server/referral-auth.mjs",
           "text": "return nacl.sign.detached.verify("
-        }
-      ]
-    },
-    {
-      "id": "server/referral-sol-transfer.mjs:55:11:signTransaction",
-      "file": "server/referral-sol-transfer.mjs",
-      "line": 55,
-      "column": 11,
-      "operation": "signTransaction",
-      "source": "await signTransaction(transaction, [payer]);",
-      "sourceSha256": "633186c0b2f4dfff74c4ed8551a28a0e2444736e4e8b480fd478d71702ab5c21",
-      "classification": "unsupported-unverified",
-      "callPath": [
-        "server/referral-sol-transfer.mjs:sendFinalizedSolPayout (nearest lexical function; nested dispatch not independently proved) -> signTransaction at 55:11"
-      ],
-      "rationale": "This exact signTransaction writer candidate is retained as an unresolved boundary. Existing journal/source checks or generic signing guards have not been joined here to every entrypoint, pre-key dependency and recovery send. Do not infer global custody coverage or positive acceptance from this listing.",
-      "evidence": [
-        {
-          "file": "server/referral-sol-transfer.mjs",
-          "text": "await signTransaction(transaction, [payer]);"
-        }
-      ]
-    },
-    {
-      "id": "server/referral-sol-transfer.mjs:64:22:sendRawTransaction",
-      "file": "server/referral-sol-transfer.mjs",
-      "line": 64,
-      "column": 22,
-      "operation": "sendRawTransaction",
-      "source": "await connection.sendRawTransaction(transaction.serialize(), { skipPreflight: false, maxRetries: 2 });",
-      "sourceSha256": "3349e8cc60e391ca263ee0cb9f4c1b5ede08b3ceccbeb27660cb0042037bbdca",
-      "classification": "unsupported-unverified",
-      "callPath": [
-        "server/referral-sol-transfer.mjs:sendFinalizedSolPayout (nearest lexical function; nested dispatch not independently proved) -> sendRawTransaction at 64:22"
-      ],
-      "rationale": "This exact sendRawTransaction writer candidate is retained as an unresolved boundary. Existing journal/source checks or generic signing guards have not been joined here to every entrypoint, pre-key dependency and recovery send. Do not infer global custody coverage or positive acceptance from this listing.",
-      "evidence": [
-        {
-          "file": "server/referral-sol-transfer.mjs",
-          "text": "await connection.sendRawTransaction(transaction.serialize(), { skipPreflight: false, maxRetries: 2 });"
         }
       ]
     },
@@ -8571,14 +8108,13 @@
     "launch-executor.js": "5c9224128b6e25707138479e00bd314f77ebff85fdee248b936588ce62072c3a",
     "launch-flow.js": "44377c9b2fe0df10b288dc08e87d8c59201119cb86daf1fdb33801ae28338a9d",
     "list-page.js": "8e9645d16be8aeb13e18cae26dd361278d237d9f44330a6334e64ebf609285ad",
-    "mint-router-launch.js": "70ef920b4c9aac5386527ba8a9ea8e32f1689b65fb9bc6dfedd37d24c2e4e7fa",
+    "mint-router-launch.js": "33ecf23db3e2ee0d1af8a93e9b2654fa09bb4c2952c0f54de69c5bb1785f370c",
     "phantom-mobile-crypto.js": "ef7678a59afb5da55b077ccc51ca9a67747e21f22e990e5687921a1473352e83",
     "public-trade-share-ui.js": "622cf90b92e7cb525564a9dcbecca96dec4c7a15586399327fc8b6cefe233bb8",
     "pump-trading.js": "748f7ac2d87354dd8046291dfee45fbf7e3a8aa64d25c666125b3ba57e9ec749",
     "scripts/buy-devnet-community-reserve.mjs": "f0ca04f4ef8a9cc17ad58b49147f471affac14fe12041340b4f9b72c0a59309c",
     "scripts/check-rpc-gateway-image.mjs": "ad4e5d6d02b7ae525dcfcc5c26f7d5c484f08eb1f10fd0b28d42f492355c0791",
     "scripts/configure-price-signer-devnet.mjs": "606e74a802a8a2d6fc6a3e8e839f584cf5bc5bfe4fa946039c7a80b1aa737cb0",
-    "scripts/create-devnet-x-claim-obligation.mjs": "6219f21232b565a97f16953e7d0f946285b5aea2d647d7f7f2ff9d9348bb9af8",
     "scripts/create-funded-devnet-pool.mjs": "c51b9fcf16c3ca0598a287b629b13e222c10e46f29c01f3f6bb6c3b8866a81c6",
     "scripts/devnet-e2e/buyback-readonly-timing.mjs": "cea1288b74551563cf07b2d291456469cb63668de8ae058b5cc26a4852a8c49b",
     "scripts/devnet-e2e/buyback-worker-acceptance.mjs": "85d6b4499d43652e764d447b11185956c5ce4e127f76cce939a1c0399b272e37",
@@ -8599,7 +8135,7 @@
     "scripts/devnet-e2e/flows/developer-unlock.mjs": "dc40bc7e17ac05cd98d86ba50fd7c76dab6a0c9d84fba91949fb556625ef1c75",
     "scripts/devnet-e2e/flows/feature-support.mjs": "24f0f99d81f66bcb3fad219bde1ebd43709744540a214aab38d28be5e64eb7a2",
     "scripts/devnet-e2e/fresh-qa-bonus-guards.mjs": "9f5cd2cada8d7473b277ff0c9046243aae4fb377d18ffcc333b43a8deb1fbfec",
-    "scripts/devnet-e2e/launch-support.mjs": "bc7b0b97fd0e4afa097e2a7b9b2fc22ca7788abfe7e9368dfc04225b16f1c9e3",
+    "scripts/devnet-e2e/launch-support.mjs": "134f34c3b7f5e361559657082a223ff3c9458c5fd5ea5662b8d949378519d45a",
     "scripts/devnet-e2e/recipient-claim.mjs": "9860d3e8fd7c174e9af25bc056bc7768a5c413c472ed458dd050c3d36f0d4b41",
     "scripts/devnet-e2e/recovery-probe.mjs": "804e0e8852f1ed1b067d6f3b36c0a2d77ef2030b8ab5686cb148e9f89b83b156",
     "scripts/devnet-e2e/reward-bitmap-scale.mjs": "7e1ca957b522198188b6bfbb5c95eede246c3560ae59b35487cf2927ccd3b7c4",
@@ -8608,26 +8144,22 @@
     "scripts/devnet-e2e/reward-worker-probe.mjs": "23b1d35393b0acf9816f9a550e40a6d272d5329024b3b358390caca0ee606a67",
     "scripts/devnet-e2e/reward-worker-runtime.mjs": "22e7b7a9862dba822c06f11b47e02e609c31c22dc1a19178a10a2ed6b49f468e",
     "scripts/devnet-qa/transport/qa-source-controller-v5.mjs": "aa563d40577fd39eea20bb86eac54c97b01affadff2d99a877bc267bfcc7c83a",
+    "scripts/devnet-v3-program.mjs": "a4a1e17f5c94acba472d824fc8adc405aba1eb8024c756c53a51c4b326b9c565",
     "scripts/execute-devnet-community-compensation.mjs": "f54958d71e5a02bbec150f846f8be2de3543b8ea26710b7e066dbcd9e64e767b",
     "scripts/execute-devnet-community-cycle-compensation.mjs": "be1bba7538db0e527a23ad1602ddfada4b60713a610dde17ebff6496063d7b7e",
     "scripts/fresh-native-qa-bonus-devnet.mjs": "ea442c3df9f4b147463bc5a1fbc4b38631c51e14bc2fe83265a2acdca2885c8c",
-    "scripts/initialize-buyback-executor-devnet.mjs": "32132e31f31019629496a9c99887b841c8bd6965ce3ee791ba2af3c82fa60618",
-    "scripts/initialize-router.mjs": "76ba0f3bef06d9d97da185190da47756c4b31d46b1095c3b7ce80f744d760bc0",
+    "scripts/initialize-router.mjs": "602ae1402297340a16e039617928c17c7c194061ef9c9162bcafd14faa847ba2",
     "scripts/mainnet-snapshot-approval-offline.mjs": "ea8464ea97b1d76371ab79e04c8359982d1c320dc35c452162231526ba5abdb4",
     "scripts/mint-funded-devnet.mjs": "963d3e798c4f6c1c907110d814b17f260358bcc5067c4a8e578f26e6df732680",
     "scripts/provision-funded-qa-budget.mjs": "3e03979515bf8978fd82cdb8f5c952c9561b0acc6a61a9f3ab0a7ebec3d9156f",
-    "scripts/provision-launch-reserve-lookup-devnet.mjs": "f6deb46ddc024f4315430422fceb86601fa648dfa85ad8a7c66116bf9ff7be22",
     "scripts/provision-remaining-funded-flows-devnet.mjs": "20376d691310fec68d9bbad8e6f73e43bcc51610f78a5718e6b75a8dc78dedc2",
     "scripts/provision-retired-funded-qa-supply.mjs": "2649a18fb993fb9e179f93d06c9432d3b491612eb8ef537482657d1496866fc1",
     "scripts/publish-daily-bonus-policy-devnet.mjs": "132116e9ab473c6d48cd6656ae2c559f32c7c4605e3ca3545d7cc8f7ca09d4a4",
     "scripts/reconcile-automation-payout-devnet.mjs": "f54501e30303b244fde6d2161d0710532c5e6794a7b7aef7b5cf54de56af45f6",
     "scripts/recover-service-fee-quote.mjs": "b4d01c5f36b088ea3e35c9a004ca21f4ccc7bb5f09c176f6f9311b7246da87c2",
-    "scripts/repair-router.mjs": "2c9e869fb8c4b78d27bf187de3d0ce411c9fb8841e1bf4e392ceec58e296b209",
     "scripts/reserve-community-airdrop-devnet.mjs": "8952e15d83f219cfbd8c84628ea56bde21f13a61ee7d8ac35abf0cb6b92907e4",
     "scripts/review/audit-fixes.mjs": "205a0fa0035530d691a406c5255708551a85f8dac08a8fc07705248a5dbc131f",
-    "scripts/rotate-devnet-router-headers.mjs": "da570983d20f81acab63839fc524ae1103d06e15f301bcc01276c0dad6253ec9",
     "scripts/run-community-claim-worker.mjs": "f5282710d7b8cb48cd4d935b73f48c74d625af5dfe7e0eb4f8148d8d614f2436",
-    "scripts/settle-router.mjs": "287fd19a510f14e7ed6d9d1509f7ca1454b0617a594d246cdce52c1480eaad9b",
     "scripts/top-up-funded-jackpot-qa-devnet.mjs": "140d842282bb8a8b55504266985c8d7bdf49d60c618821a6c532d8eece01e38e",
     "scripts/transfer-devnet.mjs": "c9b3adf23c3c39a0cfbf6265bad19b665e32bab68eed3a514ac57414685ab764",
     "scripts/upload-devnet-buffer.mjs": "42d3668e2a1bf1e8654384de2d26a539c75a0959b0ef7174bab7ba1363d69b37",
@@ -8668,10 +8200,10 @@
     "server/devnet-metadata.mjs": "5c00ab6378b49cd38dd1b698de79921a04011fe2346349f4eca95170f80d8e1a",
     "server/devnet-qa-source-admission.mjs": "dbf284e3e8b7e41219e27dc340d6d3a4b582bf91a34f9a135cfff34a9011916c",
     "server/devnet-qa-source-physical-v4.mjs": "b56d4f0346ad6830e81a749e2065066e007491618c25d743dc46a9dcd5eff539",
-    "server/fee-router-service.mjs": "5935b2d72698450683522ec79f56aea7ac657e6be7a26dab301895f44bd8106e",
+    "server/fee-router-service.mjs": "d75fdfc4cf47983760ad10ed288acba9b7135083912c8f078f0dc736864069d7",
     "server/guardian-watch-main.mjs": "abdf8b3b1746fa58ac1ec880c23d4f640f2d14ba196f2e4f514d222184b02b75",
     "server/guardian-watch.mjs": "cf0e0835cacc1a918b56b6c90e0e8cf5a7c19afd40266ebf87987a2c8fc61ae5",
-    "server/index.mjs": "249d8b683702c8d669f56321b9b283119e63899ff7484ef18142425503cbe63b",
+    "server/index.mjs": "cfc47ae31f03c502f6286560a6228343df9007acf7f422c5b66c632fd6b4ffee",
     "server/jackpot-test-refund.mjs": "ff56acf6ec0f2f4ae5dd6b8417866ee0a575712bc5e59d220239c787c8e6fec9",
     "server/launch-router-cosign.mjs": "2c5e54268b0491087eacd8bb44693dcec88672bc5f7481d171ebd960100a5585",
     "server/mainnet-buyback-price-custody.mjs": "5d65cb8d70b7db1e834baffa8b2e1ad3f3decb0822c58203a7513be646fceee2",
@@ -8680,19 +8212,17 @@
     "server/mainnet-launch-registration.mjs": "aad3f316dfe5be3c3f67a0c3d3a6f7021272da3752f5d1e35dec70f043ae5d58",
     "server/mainnet-launch-signatures.mjs": "1463eaeace87841efb35094fa244c7cce18d302a7e77b0e1b06efb8ed804650a",
     "server/mainnet-launch-transport.mjs": "68e33563ee22aafc4cf3355071e8dd291cab773a64ab268e34d7a0dba6261f7b",
-    "server/manual-referral-payout.mjs": "4bfed32c9556a3a87b6441e11eebc89a5b98ef16d30a91bd0af287a3fd095dad",
     "server/mobile-wallet-relay.mjs": "2e214e8f9c4171ce66780204b8953a637d71b6793f59ccbe58f8817c52db833c",
     "server/network-write-policy.mjs": "86eb44a39eee2d1b17487a54e4486031e5c5c0bf5f9cc0e52e584fe739946610",
     "server/paired-claim-intent.mjs": "18fb67ad003bdb724f46fa5ce6fc1f3efe8805296d55d38f921cf625e9313c6a",
     "server/paired-claim-transport.mjs": "196a0cf4ad5f2050b6eb933749025d9b78baafa7f867a617ec9cece4937313d8",
     "server/price-signer-service.mjs": "533139fe723111865bd14da446f70e873907f5e86718014740b91061217645a7",
     "server/referral-auth.mjs": "bfba7a3335739b7a815525e71b90a6668a23f5ff8883d9354829f946354319bb",
-    "server/referral-sol-transfer.mjs": "491621c7b592f4e5cf01ad1cdaf9c07749ba02303d405fd3f8b6044f3d751b97",
     "server/remote-signer.mjs": "30e59172913c54e5cf13997aead4f7d1a21d6c1bee32c17f0b9fe1b68b0ec321",
     "server/reward-finalized-send.mjs": "2676b9b293e13896120e0c717855bfeb12f1c7f80c60fb55ee6e263dadcd3193",
     "server/routes/admin.mjs": "55a99de9c3cf0b08de54ef19243b575bc40daced8f83655536e327fb26137c52",
     "server/routes/dev-wallet.mjs": "37e4f9d3aeef4110423dd053ee405059fd8c272a6c1ec288779179a9d8165c66",
-    "server/routes/launch-registration.mjs": "038ed354a0f6a3e796d9138770e7d9709790e3efe9e6d6991ee7c299afa84cf9",
+    "server/routes/launch-registration.mjs": "6d10cd67ee6f1e9ef72ac915009a525ea1b70df52c0a6627c799597c84431b13",
     "server/routes/referral-identity.mjs": "695789731ceaf329109c6577e1486552e0d3c8c7783a6ad06fa541a25673c085",
     "server/routes/token-chat.mjs": "beb83dc95ecbee11678edfc9cd67b5f8bea4e60920288609428c36aa7a699cae",
     "server/routes/v3-buyback.mjs": "ae69463fca64d9502e05164aecd6bedde0fe78f97f3055a524504aff8c3a91a1",
@@ -8719,8 +8249,10 @@
     "server/token-conversion-transport.mjs": "a90946344dc92c02e329d427f192011fbd5ee950098af05b1a74137966567eb2",
     "server/trade-signer-page.mjs": "accce9f8c5397aed6c7771a68e30743e9648f7616149c77ec05f617bdc5bbc9d",
     "server/transaction-signing.mjs": "f00be369439bd2b61dec7527de7326518f1bd204099a9e3a177949051adca31e",
+    "server/v3-automatic-payment-proof.mjs": "4a760b06b1cdec1ba35a3efdf48c076a3450212a72894556af8fd27719598529",
     "server/v3-buyback-transaction.mjs": "78ae7373314bd5d7125c97e7a4cb4820cddcd277da9d6e392c923c2c5ad5a836",
     "server/v3-claim-automation.mjs": "fa54dd4663134b26173ba8ac59d95a1670c1323b8a76854fd55c852e1d567a8e",
+    "server/v3-product-evidence.mjs": "3069ddde6fd952fb78d0d46b1a1f2d7fc8dc4b43b716316a917d28697946ba13",
     "server/v3-token-keeper.mjs": "55e19c82cb04543706c45fdf52aee344e67e7f34a0ca7fa7a4b17f3e58ab03d4",
     "server/wallet-paid-claim.mjs": "7a20ff11e48ac00dfbef12ca98b6705d10d5ab0c9514af7c470948ed66a9ef29",
     "server/wallet-referral-proof.mjs": "3fa7e0e4c25ab1eb2bfc320d2944dfc4707109db1a0add49f1686bf0f4987993",
@@ -8742,5 +8274,43 @@
     "src/features/workspace/primary-token-settings.js": "3aacf26c8d374ba2b3e081f63817f8945839dedce16739223c67b1daaf09bba3",
     "trade-account-setup.js": "f22d35a938e084bcde4a6fe59bfbfcbb03b87d797cafe07f683758c6c6ff6893",
     "wallet-signin.js": "0a197bcab7ff5681cc127a427e6f20812b5c130ea2d198384fd1ffbd244fb40e"
-  }
+  },
+  "reviewedReadOnlyContexts": [
+    {
+      "file": "server/v3-product-evidence.mjs",
+      "rationale": "Projection-only native V3 collection/settlement reader. store.read and finalized native loaders produce snapshot-bound facts through snapshots WeakMap; this module constructs no signer, sender, writer factory or SourcePermit.",
+      "callPath": [
+        "createV3ProductEvidenceReader -> currentV3ProductCollections -> program/native collection/policy/settlement loaders -> snapshots.set -> v3ProductEvidenceFacts"
+      ],
+      "evidence": [
+        "const state = await store.read(), started = Date.now();",
+        "snapshots.set(evidence,{state,facts:structuredClone(facts)})",
+        "return {state,evidence};"
+      ]
+    },
+    {
+      "file": "server/v3-automatic-payment-proof.mjs",
+      "rationale": "Projection-only V3 payment verifier. It checks existing funding, commitment, exact Merkle/native transfer deltas and X-wallet receipts through finalized reads. readCommittedRewardContext is explicitly readOnlyRecovery:true; no replacement signature, transport or SourcePermit is issued.",
+      "callPath": [
+        "loadV3AutomaticPayment -> V3 router/source/funding checks -> readCommittedRewardContext(readOnlyRecovery:true) -> existing exact native/X-wallet receipt verification -> nativePaymentVerified result"
+      ],
+      "evidence": [
+        "export async function loadV3AutomaticPayment({connection,state,ledger,schedule,recipient,payment,cluster}){",
+        "readOnlyRecovery:true",
+        "nativePaymentVerified:true"
+      ]
+    },
+    {
+      "file": "scripts/devnet-v3-program.mjs",
+      "rationale": "Pure public target selector: reads only the explicit FUNDED_V3_FEE_ROUTER_PROGRAM_ID, requires membership in the two supported V3 Devnet public IDs, and returns a PublicKey. It opens no private material, performs no RPC/sign/send and issues no SourcePermit or financial grant. Initializer selected-mode refusal remains earlier.",
+      "callPath": [
+        "initialize-router module entry -> refuseSelectedLegacySigner -> requireDevnetV3Program -> public supported-ID membership -> PublicKey; upgrade-authority diagnostic also selects before its own key/RPC dependencies"
+      ],
+      "evidence": [
+        "export function requireDevnetV3Program(env){",
+        "const value=String(env.FUNDED_V3_FEE_ROUTER_PROGRAM_ID||'').trim();",
+        "return new PublicKey(value);"
+      ]
+    }
+  ]
 }

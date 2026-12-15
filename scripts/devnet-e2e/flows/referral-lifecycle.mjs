@@ -145,7 +145,7 @@ export default defineFlow({
     'Trader signs attribution to that code; self-referral, unknown code and a second attribution (first-touch) are checked',
     `Trader buys ${BUY_SOL} SOL of the target mint through the V3 fee router`,
     'Referrer dashboard (session cookie) lists the trader at level 1; trader dashboard names the referrer; dashboard without a session is 401',
-    'Referrer claim list has no paid claim without a signature; the retired V2 /api/referral-claims/prepare is refused (410)',
+    'Referrer claim list has no paid claim without a signature; the retired legacy /api/referral-claims/prepare is refused (410)',
     'Launch a separate creator attributed to a three-level registered upline before any fee settlement',
     'Collect once, explicitly request authorized settlement of that exact collection, and reconcile finalized fees; each referrer signs and manually claims its exact allocation',
     'Verify anonymous/wrong-wallet rejection, stable pending recovery/replay, finalized fee-adjusted credit and vault debit, paid claims and dashboard accounting'],
@@ -200,8 +200,8 @@ export default defineFlow({
     if (r.anonymousStatus !== 401) throw new Error(`Dashboard without a session expected 401, got ${r.anonymousStatus}.`);
     const claimCount = assertNoInventedPayout(r.claims.claims);
     if (claimCount !== 0) throw new Error(`Referrer has ${claimCount} claim rows without a referred creator.`);
-    // The V3 router answers 410 for the retired V2 route, with or without a session.
-    if (r.retiredStatus !== 410) throw new Error(`Retired V2 claim prepare expected 410, got ${r.retiredStatus}.`);
+    // The V3 router answers 410 for the retired legacy route, with or without a session.
+    if (r.retiredStatus !== 410) throw new Error(`Retired legacy claim prepare expected 410, got ${r.retiredStatus}.`);
     return { referrer: r.referrerWallet, code: r.code, trader: r.traderWallet, buySignature: r.buySignature, buyFee: String(r.buyFee),
       dashboard: { directCreators: r.dashboard.directCreators, level: row.level, source: row.source }, claims: { count: claimCount, status: r.claims.status },
       retiredPrepareStatus: r.retiredStatus,

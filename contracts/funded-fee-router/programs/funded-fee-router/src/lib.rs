@@ -13,7 +13,7 @@ pub use instructions::*;
 pub use state::*;
 
 #[cfg(not(any(feature = "devnet-v3-program", feature = "mainnet-v3-program")))]
-declare_id!("61EQ3onuS2jKzjUDhXdkwKNGiG8Djss3an5vPN3vwYYa");
+compile_error!("Select an explicit V3 network feature: devnet-v3-program or mainnet-v3-program");
 #[cfg(all(feature = "devnet-v3-program", not(feature = "configurable-rich-assets")))]
 declare_id!("9H1r2nTZs6gQaheYTMaBWpH12JX6dCFj2Rvxg7Lno2Sm");
 #[cfg(all(feature = "devnet-v3-program", feature = "configurable-rich-assets"))]
@@ -127,11 +127,6 @@ pub mod funded_fee_router {
             market_cap_usd_micros, observation_hash, spendable_quote_in, min_base_amount_out, max_total_debit, assets_revision)
     }
 
-    #[cfg(not(any(feature = "devnet-v3-program", feature = "mainnet-v3-program")))]
-    pub fn initialize_mint(ctx: Context<InitializeMint>) -> Result<()> {
-        initialize::mint_handler(ctx)
-    }
-
     // The unprotected route lets the authority alone pay categories 1-4; Mainnet uses protected policies only.
     #[cfg(not(feature = "mainnet-v3-program"))]
     pub fn initialize_mint_v3(ctx: Context<InitializeMintV3>, protocol_units: [u32; 6]) -> Result<()> {
@@ -227,33 +222,6 @@ pub mod funded_fee_router {
         min_base_amount_out: u64, max_total_debit: u64, assets_revision: u64) -> Result<()> {
         buyback_v3::handler(ctx, buyback_id, spendable_quote_in,
             min_base_amount_out, max_total_debit, assets_revision)
-    }
-
-    #[cfg(not(any(feature = "devnet-v3-program", feature = "mainnet-v3-program")))]
-    pub fn migrate_mint_fee_ledger(ctx: Context<MigrateMintFeeLedger>, historical_creator_spent: u64,
-        historical_protocol_spent: u64, expected_available_lamports: u64) -> Result<()> {
-        initialize::migrate_mint_fee_ledger_handler(ctx, historical_creator_spent,
-            historical_protocol_spent, expected_available_lamports)
-    }
-
-    #[cfg(not(any(feature = "devnet-v3-program", feature = "mainnet-v3-program")))]
-    pub fn settle(ctx: Context<Settle>, claim_id: [u8; 32], amounts: Vec<u64>) -> Result<()> {
-        settle::handler(ctx, claim_id, amounts)
-    }
-
-    #[cfg(not(any(feature = "devnet-v3-program", feature = "mainnet-v3-program")))]
-    pub fn settle_mint(ctx: Context<SettleMint>, claim_id: [u8; 32], amounts: Vec<u64>, share: u8) -> Result<()> {
-        settle::mint_handler(ctx, claim_id, amounts, share)
-    }
-
-    #[cfg(not(any(feature = "devnet-v3-program", feature = "mainnet-v3-program")))]
-    pub fn recover_mint_wrapped_sol(ctx: Context<RecoverMintWrappedSol>) -> Result<()> {
-        recover_wrapped_sol::handler(ctx)
-    }
-
-    #[cfg(not(any(feature = "devnet-v3-program", feature = "mainnet-v3-program")))]
-    pub fn repair_header(ctx: Context<RepairHeader>) -> Result<()> {
-        repair::handler(ctx)
     }
 
     #[cfg(feature = "mainnet-v3-program")]

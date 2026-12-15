@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import bs58 from 'bs58';
 import { clusterApiUrl, Connection, Keypair, PublicKey } from '@solana/web3.js';
+import {requireDevnetV3Program} from './devnet-v3-program.mjs';
 
 function keypairFromText(text) {
   const trimmed = String(text || '').trim();
@@ -13,7 +14,7 @@ function keypairFromText(text) {
   try { return Keypair.fromSecretKey(bs58.decode(trimmed)); } catch { return null; }
 }
 
-const programId = new PublicKey(process.env.FUNDED_FEE_ROUTER_PROGRAM_ID || process.env.VITE_FUNDED_FEE_ROUTER_PROGRAM_ID || '61EQ3onuS2jKzjUDhXdkwKNGiG8Djss3an5vPN3vwYYa');
+const programId=requireDevnetV3Program(process.env);
 const connection = new Connection(process.env.SOLANA_DEVNET_RPC_URL || process.env.SOLANA_RPC_URL || clusterApiUrl('devnet'), 'finalized');
 const program = await connection.getAccountInfo(programId, 'finalized');
 if (!program?.executable || program.data.length < 36 || program.data.readUInt32LE(0) !== 2) throw new Error('Expected an executable upgradeable Devnet program.');

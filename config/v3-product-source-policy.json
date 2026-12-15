@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "scope": "Maintained executable first-party product sources; historical docs/tests excluded. Current external SDK/API and independently versioned schemas retain their real names.",
+  "retiredPaths": [
+    "reward-discovery.js",
+    "server/mint-router-payout.mjs",
+    "server/coin-fee-overview.mjs",
+    "server/reward-experience.mjs",
+    "server/reward-paid-totals.mjs",
+    "server/fee-payout-stats.mjs",
+    "server/manual-referral-payout.mjs",
+    "server/referral-sol-transfer.mjs",
+    "server/claim-state.mjs",
+    "server/referral-claim-state.mjs",
+    "server/postgres/claims.mjs",
+    "server/fee-activity.mjs",
+    "scripts/provision-launch-reserve-lookup-devnet.mjs",
+    "scripts/fund-reward-pool.mjs",
+    "scripts/initialize-buyback-executor-devnet.mjs",
+    "scripts/run-buy-and-distribute.mjs",
+    "scripts/run-reward-scheduler.mjs",
+    "scripts/retire-v2-devnet-ledger.mjs",
+    "scripts/retire-v2-devnet-data.sql",
+    "scripts/rotate-devnet-router-headers.mjs",
+    "scripts/repair-router.mjs",
+    "contracts/funded-fee-router/programs/funded-fee-router/src/instructions/settle.rs",
+    "contracts/funded-fee-router/programs/funded-fee-router/src/instructions/repair.rs",
+    "contracts/funded-fee-router/programs/funded-fee-router/src/instructions/recover_wrapped_sol.rs",
+    "scripts/settle-router.mjs",
+    "scripts/devnet-router-upgrade-cli.py",
+    "scripts/create-devnet-x-claim-obligation.mjs"
+  ],
+  "forbidden": [
+    "per-mint-v2",
+    "funded-mint-router-v2",
+    "FUNDMNT2",
+    "funded.x.claim.v2",
+    "FUNDED_MINT_FEE_ROUTER_ENABLED",
+    "deriveMintFeeRouter",
+    "verifyMintFeeRouterAccount",
+    "deriveMintFeeLedger",
+    "verifyMintFeeLedgerAccount",
+    "buildMintRouterInitializeInstruction",
+    "buildMintRouterSettlementInstruction",
+    "buildMintFeeLedgerMigrationInstruction",
+    "createAutomaticRewardWorker",
+    "global:settle'",
+    "global:settle\"",
+    "methods.settle("
+  ],
+  "negativeFixtures": {
+    "contracts/funded-fee-router/programs/funded-fee-router/src/instructions/rotate.rs": {
+      "sha256": "525d57b75bca1746706c14b5599db0289bde246c6c36599df9c14bc1314b7db2",
+      "testMarker": "#[cfg(test)]",
+      "reason": "Native negative test requires archived header bytes to prove current V3 authority handoff refuses historical accounts without mutation."
+    }
+  },
+  "retainedCurrentInterfaces": [
+    {
+      "interface": "Pump createV2/buyV2/sellV2, collectCreatorFeeV2, transferCreatorFeesToPumpV2 and migrateV2",
+      "reason": "Current external Pump ABI used by V3; not the retired Funded router."
+    },
+    {
+      "interface": "Coinbase /v2, Gecko /api/v2, Jupiter /tokens/v2, OCI manifest.list.v2",
+      "reason": "External service/protocol versions retain their actual names."
+    },
+    {
+      "interface": "isolation/identity schema2, reward ledger2, automatic community delivery2, common-usd-v2, current storage/cache/consent .v2",
+      "reason": "Independent current schema/policy versions, not Funded V2 product operations."
+    },
+    {
+      "interface": "FUNDFEE1 / funded-fee-router-v1 and reserved contract error slots",
+      "reason": "Current shared V3 global authority ABI and immutable numeric error numbering."
+    }
+  ],
+  "historicalReadOnly": {
+    "files": [
+      "server/receipt-service.mjs",
+      "server/receipt-evidence.mjs",
+      "server/receipt-history.mjs",
+      "server/receipt-candidates.mjs",
+      "server/receipt-backfill.mjs",
+      "scripts/backfill-receipts.mjs"
+    ],
+    "reason": "Verify and preserve historical original receipts without executing old payments. Current monetary projections use separate native V3 producers and private fact snapshots."
+  },
+  "limitations": [
+    "This lexical regression gate supplements reviewed call paths and actual tests; it does not prove arbitrary dynamic code safe.",
+    "Archived docs, fixtures, compiled QA snapshots and immutable histories are preserved rather than renamed or converted."
+  ],
+  "retiredRequestPaths": [
+    "/api/settlements/claims"
+  ],
+  "unavailableTombstones": {
+    "server/routes/v3-routes.mjs": {
+      "sha256": "a4cac63eced7cccd4e6ff90913b520e2c4854653a12fabf6418b9f0998bc669e",
+      "responseMarker": "dependencies.respond(res, 410,",
+      "reason": "Exact unavailable HTTP response only; no old settlement execution."
+    }
+  }
+}

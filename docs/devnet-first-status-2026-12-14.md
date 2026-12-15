@@ -114,3 +114,12 @@ Final frozen integration verification: **2,267/2,267 security cases** (2,184 req
 
 
 A subsequent checkout-specific checker correction excludes ignored QA source archives through Git's maintained-file inventory. Tracked source inside ignored directories and new nonignored writers remain visible; parent symlink/junction paths are rejected. The repaired checker passes against the preserved main checkout at396 sites/zero errors. Focused22 tests, including all4 census cases, syntax and source budgets pass; financial runtime is unchanged. This narrow follow-up is recorded separately in [maintained-file census evidence](evidence/devnet-writer-census-maintained-files-2026-12-14.json); the earlier full-suite packet retains its original tested source.
+
+
+## 15 December: maintained Funded V3-only source
+
+The [V3-only migration](funded-v3-only-migration-2026-12-15.md) removes legacy Funded V2 product execution and stale operator commands, constrains current readers/builders to V3 identities, and preserves historical originals. Third-party APIs and current independently versioned schemas retain their actual names. Native payment/analytics facts require current production proof verifiers and private process admission; stored JSON cannot supply branded native facts after restart.
+
+Fresh configurable Devnet and test-identity Mainnet artifacts are rebuilt from verified raw Git blobs with pinned tools. Their exact contract source is byte-identical across the final application snapshot. The source migration does not deploy either program or the app, approve a release, or close genuine financial acceptance. Exact final results and artifact limits are recorded in [the migration evidence](evidence/funded-v3-only-migration-2026-12-15.json).
+
+The maintained writer census now records373 sites with176 full context pins and142 unresolved semantic sites. The decrease comes from deleted obsolete paths, with no new writer or classification upgrade. These are lexical sites, not task counts. Full private launch/browser handoff, other family producers, genuine Devnet acceptance, operations/provider evidence and Mainnet closeout remain open.

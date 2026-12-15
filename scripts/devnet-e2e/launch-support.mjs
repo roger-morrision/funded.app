@@ -9,7 +9,7 @@ const unwrap = (r, what) => {
 };
 
 // Standard (no promotion burn) V3 launch plus signed registration, mirroring
-// scripts/create-devnet-x-claim-obligation.mjs. The creator is a throwaway wallet.
+// the current protected V3 launch flow. The creator is a throwaway wallet.
 export async function freshLaunch(ctx, flowId, { fundLamports = 250_000_000n, lockSeconds = 43_200, tag = flowId, developerBuySol = 0, promotion = null, beforeLaunch = null } = {}) {
   const [{ submitPumpDevnetLaunch }, { deriveFeeRouter }, { buildFeeDistributionPolicy }, { launchPolicyStatement },
     { metadataStatement }, { quoteAtomicReserveBuy }, { newLaunchAgencySelection }, { getInitialBuyQuote }] = await Promise.all([

@@ -37,6 +37,6 @@ export async function loadFinalizedV3PumpCollection({ connection, signature, pro
   const transaction = await connection.getTransaction(signature, {
     commitment:'finalized', maxSupportedTransactionVersion:1,
   });
-  const proof=verifyV3PumpCollection({ transaction, signature, programId:programKey, mint:mintKey });
+  const proof=await verifyV3PumpCollection({ transaction, signature, programId:programKey, mint:mintKey });
   return proof && cluster==='mainnet-beta' ? {...proof,cluster} : proof;
 }

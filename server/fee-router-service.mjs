@@ -3,7 +3,7 @@ import{QA_SOURCE_MINT}from'./devnet-qa-source-fence.mjs';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import bs58 from 'bs58';
-import { Keypair, PublicKey, SystemProgram, Transaction } from '@solana/web3.js';
+import { Keypair, PublicKey, Transaction } from '@solana/web3.js';
 import {sendJournaledCollection as sendTransaction} from './collection-transaction.mjs';
 import {SharedRpcConnection as RpcConnection} from './rpc-connection.mjs';
 import { OnlinePumpSdk as PumpSdk } from '@pump-fun/pump-sdk';
@@ -11,13 +11,11 @@ import { deriveMintRouterV3 } from '../mint-router-v3.js';
 import { verifyV3LaunchRouterReadiness as verifyV3Readiness } from './v3-launch-readiness.mjs';
 import { loadFinalizedV3PumpCollection as loadV3Collection } from './v3-finalized-collection.mjs';
 import { buildMintCreatorFeeCollectionInstructions as buildMintInstructions } from './pump-fee-collection.mjs';
-import { LAUNCH_TIER_USD } from '../launch-tier-quote.js';
 import { readServiceFees } from './service-fees.mjs';
 import {assertRpcNetwork} from '../solana-network.js';
 import { createRemoteSigner } from './remote-signer.mjs';
 import {recordedV3Collections} from './v3-settlement-status.mjs';
 import {qaAncillaryBudget,assertQaAncillaryScope,quoteQaAncillaryMaximum,reserveQaAncillaryAttempt,assertQaAncillaryHeld,bindQaAncillarySigned,reconcileQaAncillaryAttempt} from './community-qa-ancillary-budget.mjs';
-import { sendFinalizedSolPayout as sendFinalizedReferral, reconcileFinalizedSolPayout as reconcileFinalizedReferral, solToLamports } from './referral-sol-transfer.mjs';
 import assert from 'node:assert/strict';
 import {validateDevnetGenerationCustodyAPISelection,assertDevnetGenerationEffectiveConfig} from './devnet-generation-policy.mjs';
 import {requireDevnetGenerationAdmission} from './devnet-generation-admission.mjs';
@@ -27,8 +25,7 @@ import {requirePostgresStoreIdentity,requirePostgresStoreIsolation} from './post
 export function createFeeRouterService({
   store, solanaCluster, solanaRpcUrl, fundedTokenMint, devnetTestMode, generation,
   env = process.env, Connection = RpcConnection, OnlinePumpSdk = PumpSdk,
-  sendAndConfirmTransaction = sendTransaction, sendFinalizedSolPayout = sendFinalizedReferral,
-  reconcileFinalizedSolPayout = reconcileFinalizedReferral,
+  sendAndConfirmTransaction = sendTransaction,
   buildMintCreatorFeeCollectionInstructions = buildMintInstructions,
   verifyV3LaunchRouterReadiness = verifyV3Readiness,
   loadFinalizedV3PumpCollection = loadV3Collection,
@@ -41,7 +38,7 @@ export function createFeeRouterService({
     const unavailable=()=>{throw Object.assign(new Error('This operation requires its owned custody producer.'),{status:503,code:'DEVNET_GENERATION_ADAPTER_UNSUPPORTED'});};
     return Object.freeze({keeperKeypair:()=>null,referralPayoutKeypair:()=>null,routerAuthorityKeypair:()=>null,v3AuthorityKeypair:()=>null,
       v3RouterConfig,launchPolicyConfig:async()=>{await generation.assertReleaseCurrent();return launchPolicyConfig();},
-      executeSolPayout:unavailable,reconcileSolPayout:unavailable,collectPumpCreatorFees:unavailable});
+      collectPumpCreatorFees:unavailable});
   }
   // With FUNDED_SIGNER_URL the keys live only in the internal signer service;
   // these getters then return public-key handles that sign through it.
@@ -106,31 +103,6 @@ export function createFeeRouterService({
     };
   }
 
-  async function executeSolPayout({ recipientWallet, amountSol, onSigned }) {
-    const ledger = env.FUNDED_APP_TRADE_REFERRALS_ENABLED === 'true' || typeof store?.read !== 'function' ? null : await store.read();
-    if (env.FUNDED_APP_TRADE_REFERRALS_ENABLED === 'true' || Object.keys(ledger?.appTradeReferralReceipts || {}).length
-      || Object.keys(ledger?.appTradeReferralPayments || {}).length
-      || Object.values(ledger?.appTradeReferralQuotes || {}).some(quote => quote.upline?.length))
-      throw new Error('The referral payout wallet is reserved for app trading-fee commissions; use V3 creator-fee claims.');
-    const payer = referralPayoutKeypair();
-    if (!payer || (env.SOLANA_REFERRAL_PAYOUT_CONFIGURED !== 'true' && !devnetTestMode)) throw new Error('Dedicated referral payout wallet is not configured.');
-    const recipient = new PublicKey(recipientWallet);
-    const lamports = solToLamports(amountSol);
-    const connection = new Connection(solanaRpcUrl, 'confirmed');
-    await assertRpcNetwork(connection,solanaCluster);
-    const proof = await sendFinalizedSolPayout({ connection, payer, recipient, lamports, onSigned });
-    return { ...proof, amountSol: Number(amountSol), cluster: solanaCluster };
-  }
-  async function reconcileSolPayout({ recipientWallet, amountSol, signature, from }) {
-    const payer = from ? new PublicKey(from) : referralPayoutKeypair()?.publicKey;
-    if (!payer) throw new Error('Original referral payout wallet is unavailable for reconciliation.');
-    const recipient = new PublicKey(recipientWallet);
-    const lamports = solToLamports(amountSol);
-    const connection = new Connection(solanaRpcUrl, 'confirmed');
-    await assertRpcNetwork(connection,solanaCluster);
-    const proof = await reconcileFinalizedSolPayout({ connection, payer, recipient, lamports, signature });
-    return { ...proof, amountSol: Number(amountSol), cluster: solanaCluster };
-  }
   async function collectPumpCreatorFees({ requestedMint, onSigned, beforeSign, beforeSend }) {
     const mintKey = new PublicKey(String(requestedMint || ''));
     const qa=qaAncillaryBudget(await store.read(),String(mintKey));
@@ -217,5 +189,5 @@ export function createFeeRouterService({
 
   return { keeperKeypair, referralPayoutKeypair, routerAuthorityKeypair,
     v3AuthorityKeypair, v3RouterConfig,
-    launchPolicyConfig, executeSolPayout, reconcileSolPayout, collectPumpCreatorFees };
+    launchPolicyConfig, collectPumpCreatorFees };
 }

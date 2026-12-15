@@ -53,14 +53,20 @@ export function financialReceipt(state, rewards, cluster, selectedSignature) {
     coverage:'Recorded finalized V3 events and balance-delta proofs. Amounts of different assets are not combined; missing network costs are unavailable.'};
 }
 export function financialOperations(state, rewards, cluster, now = Date.now()) {
+  const currentLaunch = launch => launch?.cluster === cluster && launch.onchainVerified === true
+    && address(launch.mint) && address(launch.creatorWallet)
+    && launch.pumpFeeRoute?.scope === 'per-mint-v3'
+    && address(launch.pumpFeeRoute.programId) && address(launch.pumpFeeRoute.router)
+    && launch.pumpFeeRoute.router === launch.creator;
   const events = recordedFinancialEvents(state,rewards,cluster), orders = Object.values(state.v3BuybackOrders || {}).filter(row =>
-    state.launches?.[row.mint]?.cluster === cluster && state.launches[row.mint].onchainVerified === true);
+    currentLaunch(state.launches?.[row.mint]) && state.launches[row.mint].mint === row.mint
+      && row.programId === state.launches[row.mint].pumpFeeRoute.programId);
   const pending = orders.filter(row => row.status !== 'finalized');
   const ages = pending.map(row => (now - Date.parse(row.createdAt || row.submittedAt)) / 1000).filter(value => Number.isFinite(value) && value >= 0);
   const last = events.filter(row => row.kind.endsWith('-paid') || row.kind === 'buyback-burned').map(row => row.at).filter(value => Number.isFinite(Date.parse(value))).sort().at(-1) || null;
   const timing = financialProcessingMetrics(state,cluster,now,{rewards,bonusEvents:events.filter(row=>row.kind==='bonus-paid')});
   const creators = new Map();
-  for (const launch of Object.values(state.launches || {})) if (launch.cluster === cluster && launch.onchainVerified && address(launch.creatorWallet)) {
+  for (const launch of Object.values(state.launches || {})) if (currentLaunch(launch)) {
     const row = creators.get(launch.creatorWallet) || {wallet:launch.creatorWallet,launches:0,verifiedPaymentReceipts:0,recipientWallets:new Set(),returningRecipients:new Map(),lastPaymentAt:null};
     row.launches++;
     const own = events.filter(event => event.mint === launch.mint && event.kind.endsWith('-paid'));

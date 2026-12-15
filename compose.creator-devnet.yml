@@ -18,7 +18,6 @@ services:
       SOLANA_RPC_URL_FILE: /run/secrets/solana_rpc_url
       SOLANA_DEVNET_RPC_URL_FILE: /run/secrets/solana_devnet_rpc_url
       SOLANA_KEEPER_CONFIGURED: "true"
-      FUNDED_MINT_FEE_ROUTER_ENABLED: "false"
       FUNDED_ROUTER_AUTHORITY_SECRET_KEY_FILE: /run/secrets/funded_router_authority_secret_key
       SOLANA_DEVNET_CREATOR_SECRET_KEY_FILE: /run/secrets/solana_devnet_creator_secret_key
       SOLANA_ALLOW_KEEPER_TRANSFER: "false"

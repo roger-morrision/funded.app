@@ -102,7 +102,7 @@ pub fn initialize_protected_mint_v3_handler(ctx: Context<InitializeProtectedMint
     let mint = ctx.accounts.mint.key();
     let bump = ctx.bumps.router;
     create_router_account(ctx.accounts.creator.to_account_info(), ctx.accounts.router.to_account_info(),
-        ctx.accounts.system_program.to_account_info(), ctx.program_id, MINT_ROUTER_DATA_LEN,
+        ctx.accounts.system_program.to_account_info(), ctx.program_id, MINT_ROUTER_V3_DATA_LEN,
         &[MINT_ROUTER_V3_SEED, mint.as_ref(), &[bump]])?;
     let mut data = ctx.accounts.router.try_borrow_mut_data()?;
     data[0..8].copy_from_slice(MINT_ROUTER_V3_MAGIC);

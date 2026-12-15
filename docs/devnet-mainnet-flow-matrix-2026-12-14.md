@@ -102,3 +102,10 @@ The [checked-in sanitized source checkpoint][source] preserves historical packet
 [activation-source]: evidence/devnet-activation-source-verification-2026-12-14.json
 
 [public-custody]: evidence/devnet-public-custody-integration-2026-12-14.json
+
+
+## 15 December source migration checkpoint
+
+The [current V3-only source migration](funded-v3-only-migration-2026-12-15.md) supersedes older V2 compatibility implementation references in this historical matrix. Obsolete executable builders, workers, mutation helpers and operator commands are removed; immutable receipt history and negative fixtures remain. Current monetary history and operator analytics use independently verified native V3 source/custody/payment facts. Missing native evidence stays partial or unknown. The physical census is373 sites/176 context pins, including142 unresolved sites; no refusal or deletion is counted as a completed genuine payment flow.
+
+New source-compiled Devnet and test-identity Mainnet VM qualification is engineering evidence only. [Exact source and test evidence](evidence/funded-v3-only-migration-2026-12-15.json) preserves tool pins, artifact hashes, explicit external replay exclusions and initial diagnostics. Deployed preview and Mainnet bindings were not changed by this migration.

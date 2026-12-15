@@ -8,7 +8,7 @@ import { createV3BuybackRoutes } from './v3-buyback.mjs';
 import {createTradeFinancialWakeRoutes} from './trade-financial-wakeup.mjs';
 import {createPairedTokenClaimRoutes} from './paired-token-claims.mjs';
 
-const retiredV2Path = path => path === '/api/settlements/claims'
+const retiredFinancialPath = path => path === '/api/settlements/claims'
   || path === '/api/payout-obligations/sol'
   || path === '/api/x-fee/obligations'
   || path === '/api/referral-claims/prepare'
@@ -55,8 +55,8 @@ export function createV3Routes(dependencies) {
   const tradeWake=createTradeFinancialWakeRoutes(dependencies);
   const pairedClaims=createPairedTokenClaimRoutes(dependencies);
   return qaSourceBoundary.wrap(async (req, res, url) => {
-    if (['GET', 'POST'].includes(req.method) && retiredV2Path(url.pathname)) {
-      dependencies.respond(res, 410, { error:'The V2 fee route is retired. This action requires a verified V3 launch and payout path.' });
+    if (['GET', 'POST'].includes(req.method) && retiredFinancialPath(url.pathname)) {
+      dependencies.respond(res, 410, { error:'This legacy fee route is retired. This action requires a verified V3 launch and payout path.' });
       return true;
     }
     return await tradeWake(req,res,url) || await settlement(req, res, url) || await recipientBatch(req, res, url) || await categoryBatch(req, res, url) || await rewardFunding(req, res, url)

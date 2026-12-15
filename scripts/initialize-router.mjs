@@ -2,8 +2,10 @@ import crypto from 'node:crypto';
 import bs58 from 'bs58';
 import { Connection, Keypair, PublicKey, SystemProgram, Transaction, TransactionInstruction, sendAndConfirmTransaction } from '@solana/web3.js';
 import {refuseSelectedLegacySigner} from '../server/custody-legacy-signer-boundary.mjs';
+import {requireDevnetV3Program} from './devnet-v3-program.mjs';
 
 refuseSelectedLegacySigner();
+const programId=requireDevnetV3Program(process.env);
 const encoded = String(process.env.FUNDED_ROUTER_AUTHORITY_SECRET_KEY || '').trim();
 let payer;
 if (encoded) payer = Keypair.fromSecretKey(bs58.decode(encoded));
@@ -12,7 +14,6 @@ else {
   for await (const chunk of process.stdin) input += chunk;
   payer = Keypair.fromSecretKey(Uint8Array.from(JSON.parse(input.trim())));
 }
-const programId = new PublicKey(process.env.FUNDED_ROUTER_PROGRAM_ID || process.env.FUNDED_FEE_ROUTER_PROGRAM_ID || '61EQ3onuS2jKzjUDhXdkwKNGiG8Djss3an5vPN3vwYYa');
 const appOwnerSecret = String(process.env.FUNDED_APP_OWNER_SECRET_KEY || '').trim();
 if (!appOwnerSecret) throw new Error('The program upgrade owner signer is required to initialize the router.');
 const appOwner = Keypair.fromSecretKey(bs58.decode(appOwnerSecret));

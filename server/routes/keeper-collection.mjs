@@ -141,7 +141,7 @@ export function createKeeperCollectionRoutes({
       const store=qaSourceStore(baseStore,qaSourceAdmission,mintKey);
       const launch = await store.readLaunch(mintKey);
       if (launch?.pumpFeeRoute?.scope !== 'per-mint-v3')
-        return json(res, 410, { error:'V2 fee collection is retired. A verified V3 launch is required.' });
+        return json(res, 410, { error:'Legacy fee collection is retired. A verified V3 launch is required.' });
       let qaTicket=null;
       const started = await store.update(state => {
         const key = `fee-collect:${mintKey}`;

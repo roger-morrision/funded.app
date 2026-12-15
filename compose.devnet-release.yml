@@ -39,7 +39,6 @@ services:
       DEVNET_TEST_MODE: 'false'
       SOLANA_KEEPER_CONFIGURED: 'false'
       SOLANA_REFERRAL_PAYOUT_CONFIGURED: 'false'
-      FUNDED_MINT_FEE_ROUTER_ENABLED: 'false'
       FUNDED_BUYBACK_EXECUTOR_ENABLED: 'false'
       FUNDED_BOOST_ENABLED: 'false'
       RPC_ALLOW_AIRDROP: 'false'

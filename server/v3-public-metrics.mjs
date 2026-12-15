@@ -1,4 +1,4 @@
-import { communityHolderClaims } from './fee-payout-stats.mjs';
+import { communityHolderClaims } from './community-holder-claims.mjs';
 import { PAYOUT_COVERAGE_SCOPE } from './payout-coverage.mjs';
 
 const safe = value => /^(0|[1-9]\d*)$/.test(String(value))

@@ -8,6 +8,7 @@ import { analyticsReceiptTotals } from './analytics-summary.mjs';
 import { readJsonBody } from './request-body.mjs';
 import { productTradeReport } from './product-trade-index.mjs';
 import { financialProcessingMetrics } from './financial-processing-metrics.mjs';
+import {isCurrentV3ProductLaunch, v3ProductEvidenceFacts} from './v3-product-evidence.mjs';
 
 export function journeyEvent(input, cluster, now = new Date()) {
   if (!input || Object.keys(input).sort().join(',') !== 'consent,event,session' || input.consent !== true
@@ -54,8 +55,9 @@ export function createProductMetricsStore(databaseUrl, injectedPool) {
   return owned;
 }
 
-export function confirmedProductTotals(state, evidence, cluster) {
-  const fees = analyticsReceiptTotals(state, evidence, cluster);
+export function confirmedProductTotals(state, evidence, cluster, history = null) {
+  const fees = analyticsReceiptTotals(state, evidence, cluster, history);
+  const programId = v3ProductEvidenceFacts(evidence,state,cluster)?.programId;
   const signatures = new Set(), quotes = new Set();
   let boostLamports = 0n;
   for (const row of Object.values(state.boostReceipts || {})) {
@@ -71,11 +73,11 @@ export function confirmedProductTotals(state, evidence, cluster) {
   const feesAvailable = ['indexed','partial','no-records'].includes(fees.status);
   return {scope:'stored-verified-registry-and-receipts', cluster,
     financialProcessing:financialProcessingMetrics(state, cluster),
-    registeredLaunches:new Set(Object.values(state.launches || {}).filter(row => row.cluster === cluster && row.onchainVerified === true && row.mint).map(row => row.mint)).size,
+    registeredLaunches:new Set(Object.values(state.launches || {}).filter(row => isCurrentV3ProductLaunch(row,cluster,programId)).map(row => row.mint)).size,
     boostScope:'all-stored-finalized-receipts', boostPurchases:signatures.size, boostPaidLamports:boostLamports.toString(),
     feeReceiptStatus:fees.status, feeReceiptScope:fees.receiptScope, feeEvidenceAt:evidence?.generatedAt || null,
     collectedFeeLamports:feesAvailable ? fees.exactLamports.collectedLamports : null,
-    finalizedPayoutLamports:feesAvailable ? fees.exactLamports.finalizedPaidLamports : null,
+    finalizedPayoutLamports:fees.exactLamports.finalizedPaidLamports,
     tradingVolumeLamports:null, tradingVolumeStatus:'unavailable-without-a-complete-trade-index',
     monetaryValue:cluster === 'devnet' ? 'Devnet test SOL has no monetary value.' : 'Amounts are SOL base units; not USD.'};
 }

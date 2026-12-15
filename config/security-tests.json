@@ -1545,8 +1545,8 @@
       "requiredTests": [
         "file-store restart preserves frozen quotes, funded receipts, uncertain attempts and backfill checkpoints",
         "Postgres entity projection registers all four financial and recovery buckets",
-        "legacy referral transfer helper cannot spend the active app-commission wallet",
-        "legacy transfers remain blocked after the quote feature is rolled back"
+        "active app commissions expose no legacy direct transfer operation",
+        "rolling back quotes cannot restore a legacy direct transfer operation"
       ]
     },
     {
@@ -3556,11 +3556,76 @@
     {
       "path": "tests/payment-proof-recovery.test.mjs",
       "requiredTests": [
-        "referral persisted proofs survive restart and mismatched candidates recover through RPC",
-        "direct persisted proofs survive restart and mismatched candidates recover through RPC",
+        "referral persisted proof hints survive restart while native recovery rechecks candidates",
+        "direct persisted proof hints survive restart while native recovery rechecks candidates",
         "malformed, missing and unsafe full-transfer batch amounts remain unavailable",
         "startup and a stale payment response both join late proof publications",
-        "payment rebuild joins a deferred evidence sibling after a fail-fast ledger refusal"
+        "payment rebuild joins a deferred state sibling after a fail-fast ledger refusal",
+        "history verifies current protected V3 creator instructions and accounts without a mode flag",
+        "history verifies current protected V3 operations instructions and accounts without a mode flag",
+        "history verifies current protected V3 referral instructions and accounts without a mode flag",
+        "history verifies current agency V3 creator instructions and accounts without a mode flag",
+        "history verifies current agency V3 operations instructions and accounts without a mode flag",
+        "history verifies current agency V3 referral instructions and accounts without a mode flag",
+        "old payout evidence and unbacked automatic schedules cannot enter current payment history",
+        "V3 history refuses mismatched route evidence",
+        "V3 history refuses mismatched collection evidence",
+        "V3 history refuses mismatched withdrawal-owner evidence",
+        "V3 history refuses mismatched withdrawal-amount evidence",
+        "V3 history refuses mismatched allocation evidence",
+        "current V3 holder source remains in automatic payment history",
+        "holder automatic history excludes old-launch despite V3-shaped labels",
+        "holder automatic history excludes old-collection despite V3-shaped labels",
+        "holder automatic history excludes missing-settlement despite V3-shaped labels",
+        "holder automatic history excludes wrong-funding-mint despite V3-shaped labels",
+        "holder automatic history excludes unknown-allocation despite V3-shaped labels",
+        "holder automatic history excludes wrong-router despite V3-shaped labels",
+        "holder automatic history excludes wrong-launch-creator despite V3-shaped labels",
+        "holder automatic history excludes wrong-collection-router despite V3-shaped labels",
+        "holder automatic history excludes wrong-funding-destination despite V3-shaped labels",
+        "holder automatic history excludes missing-native-instruction despite V3-shaped labels",
+        "holder automatic history excludes missing-native-account despite V3-shaped labels",
+        "holder automatic history excludes missing-payment-account despite V3-shaped labels",
+        "holder automatic history excludes wrong-cycle-owner despite V3-shaped labels",
+        "holder automatic history excludes wrong-payment-owner despite V3-shaped labels",
+        "holder automatic history excludes wrong-source-withdrawal-owner despite V3-shaped labels",
+        "current V3 x source remains in automatic payment history",
+        "x automatic history excludes old-launch despite V3-shaped labels",
+        "x automatic history excludes old-collection despite V3-shaped labels",
+        "x automatic history excludes missing-settlement despite V3-shaped labels",
+        "x automatic history excludes wrong-funding-mint despite V3-shaped labels",
+        "x automatic history excludes unknown-allocation despite V3-shaped labels",
+        "x automatic history excludes wrong-router despite V3-shaped labels",
+        "x automatic history excludes wrong-launch-creator despite V3-shaped labels",
+        "x automatic history excludes wrong-collection-router despite V3-shaped labels",
+        "x automatic history excludes wrong-funding-destination despite V3-shaped labels",
+        "x automatic history excludes missing-native-instruction despite V3-shaped labels",
+        "x automatic history excludes missing-native-account despite V3-shaped labels",
+        "x automatic history excludes missing-payment-account despite V3-shaped labels",
+        "x automatic history excludes wrong-cycle-owner despite V3-shaped labels",
+        "x automatic history excludes wrong-payment-owner despite V3-shaped labels",
+        "x automatic history excludes wrong-source-withdrawal-owner despite V3-shaped labels",
+        "product facts come only from retained history results and cannot be changed through public JSON",
+        "native holder history retains bitmap receipts",
+        "native holder history retains reclaimed receipts",
+        "native holder history retains recovered-signature receipts",
+        "native x history retains bitmap receipts",
+        "native x history retains reclaimed receipts",
+        "native x history retains recovered-signature receipts",
+        "wallet-paid native X history proves its signed original, user network fee and separate authority rent",
+        "a durable JSON cache cannot manufacture a native automatic proof when RPC evidence is missing",
+        "a genuine native holder receipt cannot attribute more than its proved source funding",
+        "wallet-paid X recovery reconstructs the exact retained context from current finalized program bytes",
+        "a native X batch retains each collection funding proof and counts one recipient receipt",
+        "an operator handoff preserves previously finalized native reward receipts in their original vault",
+        "branded creator history refuses forged durable JSON without native RPC evidence",
+        "branded operations history refuses forged durable JSON without native RPC evidence",
+        "branded referral history refuses forged durable JSON without native RPC evidence",
+        "branded daily history refuses forged durable JSON without native RPC evidence",
+        "cold creator history reproves native originals after restart and preserves operator-handoff history",
+        "cold operations history reproves native originals after restart and preserves operator-handoff history",
+        "cold referral history reproves native originals after restart and preserves operator-handoff history",
+        "cold daily history reproves native originals after restart and preserves operator-handoff history"
       ]
     },
     {
@@ -3901,7 +3966,7 @@
     {
       "path": "tests/custody-legacy-cli-boundary.test.mjs",
       "requiredTests": [
-        "selected legacy CLIs exit before open stdin or private file configuration"
+        "remaining selected operator CLIs exit before open stdin or private file configuration"
       ]
     },
     {
@@ -3999,6 +4064,94 @@
         "requires reviewed exact-site evidence and rejects source drift and new or missing calls",
         "excludes fixtures, archives and dependencies while retaining ordinary scripts",
         "pins the whole source and guard context when the physical line and evidence remain unchanged"
+      ]
+    },
+    {
+      "path": "tests/security/fee-router-v3-policy.test.mjs",
+      "requiredTests": [
+        "canonical protected V3 policy preserves the fee contract",
+        "canonical agency V3 policy preserves the fee contract",
+        "policy refuses unsupported scope undefined",
+        "policy refuses unsupported scope null",
+        "policy refuses unsupported scope ",
+        "policy refuses unsupported scope shared-legacy",
+        "policy refuses unsupported scope per-mint-v2",
+        "policy refuses unsupported scope per-mint-v4",
+        "policy cannot turn historical or shared router identities into V3 by changing scope",
+        "policy binds the V3 PDA and bump to its exact program and mint",
+        "canonical V3 policy accepts serialized public keys used in launch metadata"
+      ]
+    },
+    {
+      "path": "tests/security/v3-build-profiles.test.mjs",
+      "requiredTests": [
+        "contract CI builds and tests the router only with an explicit supported V3 network profile",
+        "fresh configurable V3 VM checks retain explicit unreviewed candidate provenance"
+      ]
+    },
+    {
+      "path": "tests/security/v3-product-source.test.mjs",
+      "requiredTests": [
+        "V3 product gate rejects reintroduced legacy routes and router identities",
+        "V3 product gate preserves external SDK APIs and independent current schema versions",
+        "V3 product gate confines negative archived-router fixtures to reviewed test bytes",
+        "V3 product gate rejects retired contract entrypoints without a version label",
+        "V3 product gate permits pinned unavailable tombstones but rejects retired endpoint consumers"
+      ]
+    },
+    {
+      "path": "tests/security/v3-qa-candidate.test.mjs",
+      "requiredTests": [
+        "V3 QA candidate records exact source and bytecode hashes without release approval",
+        "V3 QA candidate refuses ordinary text in place of compiled ELF"
+      ]
+    },
+    {
+      "path": "tests/v3-only-accounting.test.mjs",
+      "requiredTests": [
+        "V3 reward projection uses finalized category allocations and matching native creator payout proof",
+        "old launch and collection scopes cannot supply current reward totals",
+        "missing V3 allocation and reward ledger do not inherit old settlement amounts or payment success",
+        "financial operations exclude old or unverified launches and orders from another V3 program",
+        "processing timing requires the current V3 launch scope and matching source identity",
+        "current V3 public metrics retain finalized community holder claim coverage"
+      ]
+    },
+    {
+      "path": "tests/v3-only-service-boundary.test.mjs",
+      "requiredTests": [
+        "store restart preserves historical originals without exposing retired payment transitions",
+        "Postgres public store retains history readers without retired payment transitions",
+        "reward status cannot instantiate the retired obligation payment worker"
+      ]
+    },
+    {
+      "path": "tests/v3-product-metrics.test.mjs",
+      "requiredTests": [
+        "old receipt labels and legacy settlements cannot promote product monetary totals",
+        "Mainnet native collection loader awaits the production proof before adding cluster",
+        "product reader proves native V3 collection and settlement instead of stored allocation JSON",
+        "missing native collection and settlement evidence stays unknown without fallback",
+        "exact native totals survive aggregate overflow without rounded numeric totals",
+        "reader stop joins an accepted native read and prevents late facts publication",
+        "registry aliases cannot duplicate one native collection amount",
+        "native program hash, network, router owner and exact collection amount are required",
+        "native allocation refuses altered launch directed shares",
+        "a native settlement before its collection cannot become fee allocation evidence",
+        "same-slot allocation needs finalized collection-before-settlement block order",
+        "reader caps collection verification at 128 and refreshes facts after thirty seconds",
+        "reader drain joins a native policy sibling after a fail-fast router refusal",
+        "product metrics use retained native creator payment facts",
+        "product metrics use retained native referral payment facts"
+      ]
+    },
+    {
+      "path": "tests/security/devnet-v3-operator-target.test.mjs",
+      "requiredTests": [
+        "Devnet operator tools require an explicit V3 target without generic legacy fallback",
+        "Devnet operator target selection rejects retired and foreign program identities",
+        "Devnet V3 target selection needs no signer or secret dependency",
+        "actual Devnet operator entrypoints refuse a missing V3 target before stdin or RPC"
       ]
     }
   ]

@@ -113,27 +113,5 @@ export function createReceiptsRepository({ pool, ensureReady }) {
       } catch (error) { await client.query('ROLLBACK'); throw error; }
       finally { client.release(); }
     },
-    async readCoinFeeActivity(mint, cluster) {
-      await ensureReady();
-      const result = await pool.query(`SELECT c.payload AS collection, s.payload AS settlement
-        FROM collections c LEFT JOIN settlements s ON s.claim_signature = c.signature
-        WHERE c.mint = $1 AND c.status = 'collected' AND c.payload->>'attribution' = 'mint-verified'
-          AND (c.collected_lamports IS NULL OR c.collected_lamports > 0)
-          AND (c.payload->>'cluster' IS NULL OR c.payload->>'cluster' = $2)
-        ORDER BY c.recorded_at DESC`, [mint, cluster]);
-      return {
-        collections: result.rows.map(({ collection: item }) => ({ signature: item.signature, recordedAt: item.recordedAt || null, collectedLamports: item.collectedLamports ?? null })),
-        claims: result.rows.flatMap(({ collection: item, settlement }) => settlement ? [{ claimSignature: item.signature, status: settlement.status || 'recorded', grossCreatorFees: settlement.grossCreatorFees ?? null, asset: settlement.asset || 'SOL', claimedAt: settlement.claimedAt || null }] : []),
-      };
-    },
-    async readRouterFeeActivity(router, cluster) {
-      await ensureReady();
-      const result = await pool.query(`SELECT payload FROM collections
-        WHERE payload->>'router' = $1 AND status = 'collected' AND collected_lamports > 0
-          AND (payload->>'attribution' IS NULL OR payload->>'attribution' <> 'mint-verified')
-          AND (payload->>'cluster' IS NULL OR payload->>'cluster' = $2)
-        ORDER BY recorded_at DESC LIMIT 100`, [router, cluster]);
-      return result.rows.map(({ payload: item }) => ({ signature: item.signature, recordedAt: item.recordedAt || null, collectedLamports: item.collectedLamports }));
-    },
   };
 }

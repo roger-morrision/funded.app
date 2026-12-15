@@ -5,7 +5,7 @@ const address=/^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 const signature=/^[1-9A-HJ-NP-Za-km-z]{64,88}$/;
 // This is a derived index of proofs produced by the existing verifiers, never
 // a payout ledger. Exact verifier inputs remain the key; edits force reproof.
-export function createPaymentProofCache({store,cluster,kind,maxEntries=5000}) {
+export function createPaymentProofCache({store,cluster,kind,maxEntries=5000,nativeOnly=false}) {
  requireSolanaCluster(cluster);
  if(!['daily','referral','automatic','direct'].includes(kind))throw Error('Unsupported payment proof kind.');
  const memory=new Map();
@@ -27,6 +27,9 @@ export function createPaymentProofCache({store,cluster,kind,maxEntries=5000}) {
   async get(input,accept=()=>true){
    const key=fingerprint(input);
    if(memory.has(key))return accept(memory.get(key))?structuredClone(memory.get(key)):undefined;
+   // Branded product facts require this process's native verification first.
+   // Persisted JSON remains a historical hint, never proof admission on restart.
+   if(nativeOnly)return undefined;
    try{
     const entry=(await store?.readReceiptProofs?.([key])||[]).find(row=>row.key===key);
     if(entry?.scope!=='payment-proof-v1'||entry.kind!==kind||entry.cluster!==cluster||entry.commitment!=='finalized'
