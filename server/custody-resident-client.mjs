@@ -14,7 +14,14 @@ import {directAdapter,isDirectCategory,validateDirectWallet} from './custody-sta
 import {custodyHash,decodeCustodyWire} from './custody-native-costs.mjs';
 import {readCustodyResidentToken} from './custody-resident-token.mjs';
 import {trackProcessOperation} from './process-lifecycle.mjs';
-const clients=new WeakMap();
+import {pairedReceiptSource,pairedReceiptScope,pairedReceiptResponse} from './paired-claim-recovery.mjs';
+const clients=new WeakMap(),pairedOwners=new WeakMap();
+export function requireOwnedPairedRecovery(facade,{store}){
+ const client=pairedOwners.get(facade);
+ assert(client,'Actual owned paired recovery facade required.');
+ requireOwnedCustodyResidentClient(client,{store});
+ return facade;
+}
 function exact(value,keys){
  assert(value&&Object.getPrototypeOf(value)===Object.prototype,'Exact custody client input required.');
  const d=Object.getOwnPropertyDescriptors(value);assert(Reflect.ownKeys(d).length===keys.length&&keys.every(k=>d[k]?.enumerable&&'value' in d[k]),'Exact custody client fields required.');
@@ -155,11 +162,26 @@ export function createCustodyResidentClient(options){
    &&result.status==='wallet-signature-retained'&&result.financialAdmission===false);
   return true;
  });
+ const receipt=(value,recover)=>run(async()=>{
+  const keys=['wallet','xUserId','expiresAt',...(recover?['generationId','intentId','mint','kind']:['cursor'])];
+  typedApp();
+  const descriptor=generation.publicDescriptor(),input=exact(value,keys);
+  const source=recover?{sourceHash:pairedReceiptSource(await store.read(),descriptor,g.deployment,input)}:{};
+  const scope=pairedReceiptScope({schemaVersion:1,generationId:descriptor.generationId,generationIdentityDigest:descriptor.generationIdentityDigest,
+   ...input,...source},descriptor,recover);
+  const response=await postPrepared(recover?'recover-paired-receipt':'list-paired-receipts',scope);
+  const result=pairedReceiptResponse(await publicResponse(response),scope,recover);
+  if(recover)assert.equal(pairedReceiptSource(await store.read(),descriptor,g.deployment,input),scope.sourceHash);
+  await current();typedApp();assert(scope.expiresAt>Date.now());
+  return result;
+ });
+ const pairedRecovery=Object.freeze({listPairedReceipts:input=>receipt(input,false),recoverPairedReceipt:input=>receipt(input,true)});
  const client=Object.freeze({
+  pairedRecovery,
   prepare,inspectPreparation,inspectSuccessor,submitDirectWallet,executePrepared:input=>preparedRequest(input,'execute'),recoverPrepared:input=>preparedRequest(input,'recover'),
   readHistory:input=>run(()=>read(scope(input))),
   execute:input=>run(()=>{const locked=scope(input);return request(locked,'execute');}),
   recover:input=>run(()=>{const locked=scope(input);return request(locked,'recover');}),
   stop(){stopped=true;},async drain(){while(active.size)await Promise.allSettled([...active]);},
- });clients.set(client,Object.freeze({store,generation,history}));return client;
+ });pairedOwners.set(pairedRecovery,client);clients.set(client,Object.freeze({store,generation,history}));return client;
 }

@@ -1,6 +1,6 @@
 import {claimCreatorFees,claimCreatorFeesBatch} from './claim-creator-fees.js';
 import {claimAllGroups,lamportsToSol,sequenceClaimApprovals} from '../shared/claim-all-loop.js';
-import {loadPairedClaims,pairedCoins,claimAllPaired,combinedClaimMessage} from '../shared/paired-claims.js';
+import {checkPairedReceipts,loadPairedClaims,pairedCoins,claimAllPaired,combinedClaimMessage} from '../shared/paired-claims.js';
 import {earningsPanel,renderEarningsPanel,renderEarningsPanelNotice} from '../shared/earnings-panel.js';
 import {createClaimTogether,walletClaimSigner,walletPayingRequest} from '../shared/wallet-claim.js';
 
@@ -68,6 +68,10 @@ export async function refreshCreatorClaimPanel(appState,{document=globalThis.doc
   renderEarningsPanel(panel,{title:'Creator fees',summary:summarizeCreatorFees(data.claims,data.coins),paired:pairedCoins(paired,'creator'),protectAmounts:true,
     claimLabel:'Claim all creator fees',buttonId:'creator-claim-all',
     note:'Your creator share stays in each coin’s on-chain vault and keeps adding up with every fee collection. Claim any time.',
+    onCheckReceipt:async mint=>{
+      await checkPairedReceipts({appState,session,data:paired,kind:'creator',mint});
+      await refreshCreatorClaimPanel(appState,{document});
+    },
     onClaimCoin:mint=>claim(mint),onClaim:()=>claim(null)});
   // Claims SOL coins and pair-token coins (one coin when mint is given, else every coin).
   async function claim(mint){

@@ -6,8 +6,8 @@ import {pairedClaimFixture} from './paired-claim-fixture.mjs';
 import {restorePairedAccount,requirePairedClaimIntent} from '../../server/paired-claim-intent.mjs';
 import {createPairedClaimJournal} from '../../server/paired-claim-journal.mjs';
 
-export async function custodyPairedWalletFixture(t){
- const f=await custodyIsolatedNativeFixture(t),created=await f.prepare(),slot=f.clock.slot+50;
+export async function custodyPairedWalletFixture(t,options={}){
+ const f=await custodyIsolatedNativeFixture(t,options),created=await f.prepare(),slot=f.clock.slot+50;
  const paired=await pairedClaimFixture({identity:{authority:f.authority,creator:created.input.creator,mint:created.input.mint,programId:f.policy.generation.deployment.programId,programData:await readFile('tmp/devnet-approved-program-20261214/program-data.bin'),generationId:f.policy.generation.generationId,sourceSlot:slot,contextSlot:slot+100}});
  for(const [address,value]of Object.entries(paired.before.accounts)){const native=restorePairedAccount(value);if(native)f.accounts.set(address,native);else f.accounts.delete(address);}
  f.clock.slot=slot+300;

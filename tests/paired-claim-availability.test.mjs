@@ -142,3 +142,45 @@ test('malformed or rejected fresh reloads preserve earlier paired payments and r
   assert.equal(combinedClaimMessage(null,result,lamportsToSol,'creator fees'),'1.000001 USDC paid from 1 coin. '+unavailableMessage);
  }
 });
+
+const original={generationId:'devnet_test',intentId:'a'.repeat(64),quoteMint:'B'.repeat(44),decimals:6,amountUnits:'1000001'};
+const retained=(kind='x',extra={})=>listing([row('AAA',kind,{quoteMint:original.quoteMint,claimableUnits:'0',recovery:{...original},...extra})],
+  {kinds:{[kind]:false},executionUnavailable:{code:'PAIRED_CLAIM_ARCHIVE_UNAVAILABLE'}});
+const noPrompt=()=>assert.fail('Receipt checks must not ask for approval or interactive sign-in.');
+
+test('restart checks only the listed paired original without allowing a new claim or double counting a stale listing',async()=>{
+ for(const kind of ['x','creator','referral']){
+  const data=retained(kind),requests=[];
+  const run=async status=>claimAllPaired({...base,kind,load:async()=>structuredClone(data),ensureSession:noPrompt,
+   request:async(path,options)=>{
+    requests.push({path,...options});
+    return{data:{mint:'AAA',kind,wallet:session.address,...original,status,originalOnly:true,financialAdmission:false}};
+   }});
+  const pending=await run('verification-pending');
+  assert.equal(pending.pending,1);assert.equal(pending.paidCoins,0);assert.deepEqual(pending.failures,[]);
+  const paid=await run('paid');
+  assert.equal(paid.paidCoins,1);assert.deepEqual(paid.paidText,['1.000001 USDC']);assert.deepEqual(paid.failures,[]);
+  assert.deepEqual(requests,Array(2).fill({path:'/api/tokens/AAA/paired-claim/'+kind,method:'POST',
+   body:{generationId:original.generationId,intentId:original.intentId,recoveryOnly:true}}));
+ }
+});
+
+test('paired receipt refuses a changed original, account, asset, units or execution mode',async()=>{
+ for(const change of [{intentId:'b'.repeat(64)},{generationId:'other'},{wallet:'OTHER'},{mint:'BBB'},{kind:'creator'},
+   {quoteMint:'C'.repeat(44)},{decimals:8},{amountUnits:'1'},{originalOnly:false},{financialAdmission:true},{status:'awaiting-wallet-signature'}]){
+  let posts=0;
+  const result=await claimAllPaired({...base,kind:'x',load:async()=>retained(),ensureSession:noPrompt,request:async()=>{
+   posts++;return{data:{mint:'AAA',kind:'x',wallet:session.address,...original,status:'paid',originalOnly:true,financialAdmission:false,...change}};
+  }});
+  assert.equal(posts,1);assert.equal(result.paidCoins,0);assert.equal(result.failures.length,1);
+ }
+});
+
+test('a missing or malformed X original cannot fall through to an empty claim or an approval',async()=>{
+ for(const recovery of [undefined,{...original,intentId:'short'},{...original,decimals:8},{...original,quoteMint:'changed'}]){
+  const data=retained('x',{claimableUnits:'1',recovery});delete data.executionUnavailable;data.kinds.x=true;
+  let posts=0,prompts=0;
+  const result=await claimAllPaired({...base,kind:'x',load:async()=>data,ensureSession:async()=>{prompts++;return true;},request:async()=>{posts++;throw Error('No POST');}});
+  assert.equal(posts,0);assert.equal(prompts,0);assert.equal(result.paidCoins,0);assert.equal(result.unavailable,true);
+ }
+});

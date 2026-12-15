@@ -16,7 +16,7 @@ export function earningsPanel(document,id,anchor) {
 
 // One row per coin: earned, claimed and unclaimed, with its own claim button when something
 // is unclaimed. The coin's claim pays all of its unclaimed collections (and levels) at once.
-export function claimCoinRows(document,{summary,onClaimCoin,protectAmounts=false}) {
+export function claimCoinRows(document,{summary,onClaimCoin,onCheckReceipt,protectAmounts=false}) {
   return summary.coins.map(coin=>{
     // SOL coins show SOL; pair-token coins carry their own token format.
     const sol=coin.format||(value=>`${lamportsToSol(value)} SOL`);
@@ -36,7 +36,14 @@ export function claimCoinRows(document,{summary,onClaimCoin,protectAmounts=false
       row.append(identity,labelledAssetAmounts(document,'span','Earned',[sol(coin.earned)]),status);
     }else row.append(identity,text('span',`Earned ${sol(coin.earned)}`),text('small',`Claimed ${sol(coin.paid)} · Unclaimed ${sol(coin.claimable)}`
       +(coin.pending>0n?` · Verifying ${sol(coin.pending)}`:'')));
-    if(onClaimCoin&&coin.claimable>0n){
+    if(coin.checkReceipt&&onCheckReceipt){
+      const button=text('button','Check receipt','secondary-button');button.type='button';
+      button.addEventListener('click',async()=>{
+        button.disabled=true;button.textContent='Checking…';
+        try{await onCheckReceipt(coin.mint);}finally{if(button.isConnected){button.disabled=false;button.textContent='Check receipt';}}
+      });
+      row.append(button);
+    }else if(onClaimCoin&&coin.claimable>0n){
       const button=text('button',`Claim ${sol(coin.claimable)}`,'secondary-button');button.type='button';button.dataset.claimMint=coin.mint;
       const render=()=>{button.textContent=`Claim ${sol(coin.claimable)}`;if(protectAmounts){button.classList.add('payout-amount-button');button.replaceChildren(document.createTextNode('Claim '),assetAmountGroups(document,[sol(coin.claimable)]));}};
       render();button.addEventListener('click',()=>{button.textContent='Claiming…';
@@ -48,7 +55,7 @@ export function claimCoinRows(document,{summary,onClaimCoin,protectAmounts=false
 }
 
 // `paired` lists pair-token coins (amounts in their own token) shown and claimed with the SOL ones.
-export function renderEarningsPanel(panel,{title,summary,claimLabel,buttonId,note,onClaim,onClaimCoin,paired=[],protectAmounts=false}) {
+export function renderEarningsPanel(panel,{title,summary,claimLabel,buttonId,note,onClaim,onClaimCoin,onCheckReceipt,paired=[],protectAmounts=false}) {
   panel.replaceChildren();
   panel.hidden=summary.total.earned<=0n&&!paired.length;
   if(panel.hidden)return;
@@ -76,7 +83,8 @@ export function renderEarningsPanel(panel,{title,summary,claimLabel,buttonId,not
   const unclaimed=amounts(summary.total.claimable,'claimable');
   if(unclaimed!=='0')head.append(claimAllButton({label:claimLabel,amountText:unclaimed,amountParts:protectAmounts?parts('claimable'):null,id:buttonId,onClaim:exclusive(onClaim)}));
   const list=document.createElement('div');list.className='earnings-claim-coins';
-  list.append(...claimCoinRows(panel.ownerDocument,{summary:{coins:[...summary.coins,...paired]},protectAmounts,onClaimCoin:onClaimCoin&&(mint=>exclusive(()=>onClaimCoin(mint))())}));
+  list.append(...claimCoinRows(panel.ownerDocument,{summary:{coins:[...summary.coins,...paired]},protectAmounts,
+    onCheckReceipt:onCheckReceipt&&(mint=>exclusive(()=>onCheckReceipt(mint))()),onClaimCoin:onClaimCoin&&(mint=>exclusive(()=>onClaimCoin(mint))())}));
   panel.append(text('h3',title),head,...(note?[text('p',note,'field-help')]:[]),list);
 }
 

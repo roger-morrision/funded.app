@@ -26,6 +26,7 @@ export function createAppCustodyRuntime(options){
  // Without the separately configured identity service there are no public
  // custody routes. Session cache fields cannot select a substitute identity.
  return Object.freeze({
+  pairedRecovery:walletReferralClient?client.pairedRecovery:null,
   claimMode(state,mint){
    if(!claims)return null;
    generation.assertStoreBindings({store});

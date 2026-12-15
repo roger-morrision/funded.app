@@ -1,7 +1,7 @@
 import {claimReferralReward,claimReferralRewardsBatch} from './claim-reward.js';
 import {claimAllGroups,claimAllMessage as sharedClaimAllMessage,lamportsToSol,assetAmountGroups,labelledAssetAmounts,sequenceClaimApprovals} from '../shared/claim-all-loop.js';
 import {earningsPanel,renderEarningsPanel,renderEarningsPanelNotice,claimCoinRows} from '../shared/earnings-panel.js';
-import {loadPairedClaims,pairedCoins,pairedTotals,claimAllPaired,combinedClaimMessage} from '../shared/paired-claims.js';
+import {checkPairedReceipts,loadPairedClaims,pairedCoins,pairedTotals,claimAllPaired,combinedClaimMessage} from '../shared/paired-claims.js';
 import {createClaimTogether,walletClaimSigner,walletPayingRequest} from '../shared/wallet-claim.js';
 import {loadTradeReferralClaims,tradeReferralSolClaims,tradeReferralPairedCoins,applyTradeReferralMetricRoles} from '../fees/trade-referrals-client.js';
 import {renderTradeClaimResumes} from './trade-claim-resume.js';
@@ -108,6 +108,10 @@ export async function refreshReferralClaimPanel(appState,{document=globalThis.do
   renderEarningsPanel(panel,{title:'Referral bonus',summary,paired:[...pairedCoins(paired,'referral'),...tradeReferralPairedCoins(trading)],claimLabel:'Claim all referral bonus',buttonId:'referral-panel-claim-all',
     protectAmounts:true,
     note:'Creator-fee and trading-fee commissions accrue in their collected asset. Unclaimed commissions remain owed; only verified payments count as claimed.',
+    onCheckReceipt:async mint=>{
+      await checkPairedReceipts({appState,session,data:paired,kind:'referral',mint});
+      await refreshReferralClaimPanel(appState,{document});
+    },
     onClaimCoin:mint=>claim(mint),onClaim:()=>claim(null)});
   renderTradeClaimResumes(panel,{appState,session,claims:trading.claims,document,onRefresh:()=>refreshReferralClaimPanel(appState,{document})});
   if(trading.claims.length)applyTradeReferralMetricRoles(panel);

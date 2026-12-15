@@ -361,6 +361,7 @@ const handleCreatorFeesRoutes = createCreatorFeesRoutes({
   store, solanaCluster, route, solanaRpcUrl, databaseUrl, respond: json,
 });
 const handleV3Routes = createV3Routes({
+  pairedRecovery:appCustody?.pairedRecovery,
   body, store, rewardStore:automaticRewardStore, xSession, referralSession, walletSignature,clientKey,requireAuthorized,
   solanaCluster, solanaRpcUrl, v3AuthorityKeypair, respond:json,
 });

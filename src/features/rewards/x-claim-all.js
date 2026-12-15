@@ -1,7 +1,7 @@
 import {claimXRewardsBatch} from './claim-x-reward.js';
 import {claimAllGroups,claimAllButton,lamportsToSol} from '../shared/claim-all-loop.js';
 import {claimCoinRows} from '../shared/earnings-panel.js';
-import {loadPairedClaims,pairedCoins,pairedTotals,claimAllPaired,combinedClaimMessage} from '../shared/paired-claims.js';
+import {checkPairedReceipts,loadPairedClaims,pairedCoins,pairedTotals,claimAllPaired,combinedClaimMessage} from '../shared/paired-claims.js';
 import {createClaimTogether,walletClaimSigner,unusableXWalletApproval,UNUSABLE_X_WALLET_APPROVAL_MESSAGE} from '../shared/wallet-claim.js';
 
 // X rewards stay in each coin's vault until the X account owner claims, and keep adding up
@@ -99,7 +99,9 @@ export function renderXClaimAll(appState,claims,{document=globalThis.document,pa
   }
   if(tokens.length){
     const rows=document.createElement('div');rows.className='earnings-claim-coins x-paired-claim-coins';
-    rows.append(...claimCoinRows(document,{summary:{coins:tokens},onClaimCoin:ready?(mint=>exclusive(()=>claim(mint))()):null}));
+    rows.append(...claimCoinRows(document,{summary:{coins:tokens},
+      onCheckReceipt:ready?(mint=>exclusive(()=>checkPairedReceipts({appState,session,data:paired,kind:'x',mint}))()):null,
+      onClaimCoin:ready?(mint=>exclusive(()=>claim(mint))()):null}));
     children.push(rows);
   }
   bar.append(...children);
