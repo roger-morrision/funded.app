@@ -15,13 +15,14 @@ import {CONFIGURED_DEVNET_PROGRAM} from '../../configured-devnet-program.js';
 import {deriveFeeRouter,buildExpectedFeeRouterAccountPrefix} from '../../fee-router.js';
 import {APPROVED_PROTOCOL_FEE_SPLIT} from '../../distribution-policy.js';
 import {DEFAULT_SERVICE_FEES} from '../../service-fees.js';
+import {newLaunchAgencySelection} from '../../config/marketing-agency.js';
 import {createTradeReferralPolicy} from '../../app-trade-referrals.js';
 import {createPostgresStore} from '../../server/postgres-store.mjs';
 import {initializeDevnetGeneration} from '../../server/devnet-generation-admission.mjs';
 import {initializeDevnetGenerationResident} from '../../server/devnet-generation-resident.mjs';
 import {initializeDevnetGenerationCustodyResident,requireDevnetGenerationCustodyResident} from '../../server/devnet-generation-custody.mjs';
 const database='funded_generation_isolation_test',base='postgresql://postgres@localhost/',suffix='?host=%2Ftmp%2Fpgsocket',key=n=>String(Keypair.fromSeed(new Uint8Array(32).fill(n)).publicKey),sha=b=>createHash('sha256').update(b).digest('hex');
-export async function devnetIsolationFixture(t,{custody=false,credentialText=null,residentReferences={},walletIdentityReferences={},agencyPriceReferences={},residentRuntimeReferences={},residentFinancialReferences={},priceReferences={},primaryPeerReferences={},launchServiceReferences={},launchServicePolicy=false,standardAgency=null,developerEscrow=false,autoSettlement=false,selectedAppReferences={},sourceFixture=false,operator=false,operatorRuntimeReferences={}}={}){
+export async function devnetIsolationFixture(t,{custody=false,credentialText=null,residentReferences={},walletIdentityReferences={},agencyPriceReferences={},residentRuntimeReferences={},residentFinancialReferences={},priceReferences={},primaryPeerReferences={},launchServiceReferences={},launchServicePolicy=false,standardAgency=null,promotionLaunchPolicy=null,developerEscrow=false,autoSettlement=false,selectedAppReferences={},sourceFixture=false,operator=false,operatorRuntimeReferences={}}={}){
  // All launch prerequisites enter the pinned primary configuration together.
  // The fixture retains references only; the actual private producer validates
  // the mounted policy and never opens an authority key to obtain fee facts.
@@ -33,6 +34,14 @@ export async function devnetIsolationFixture(t,{custody=false,credentialText=nul
  for(const name of launchKeys){const d=launchDescriptors[name];assert(launchNames.includes(name)&&d.enumerable&&Object.hasOwn(d,'value')&&typeof d.value==='string'&&d.value.length>0,launchError);}
  const launchReferences=Object.fromEntries(launchKeys.map(name=>[name,launchDescriptors[name].value]));
  assert(typeof launchServicePolicy==='boolean'&&(!launchServicePolicy||custody&&!operator&&launchKeys.length===0&&Reflect.ownKeys(priceReferences).length===0),launchError);
+ if(promotionLaunchPolicy!==null){
+  assert(custody&&!operator&&launchServicePolicy&&standardAgency&&Object.getPrototypeOf(promotionLaunchPolicy)===Object.prototype,'Promotion fixture requires its actual primary Standard base policy.');
+  const descriptors=Object.getOwnPropertyDescriptors(promotionLaunchPolicy),names=['fundedMint','configuredPool','richAssetsRevision'];
+  assert(Reflect.ownKeys(descriptors).length===names.length&&names.every(name=>descriptors[name]?.enumerable&&Object.hasOwn(descriptors[name],'value')),'Exact promotion fixture asset descriptor required.');
+  for(const name of ['fundedMint','configuredPool'])assert(typeof descriptors[name].value==='string'&&String(new PublicKey(descriptors[name].value))===descriptors[name].value&&descriptors[name].value!==String(PublicKey.default),'Canonical promotion fixture asset reference required.');
+  assert(typeof descriptors.richAssetsRevision.value==='string'&&/^[1-9]\d{0,19}$/.test(descriptors.richAssetsRevision.value)&&BigInt(descriptors.richAssetsRevision.value)<=0xffffffffffffffffn,'Canonical promotion fixture asset revision required.');
+  promotionLaunchPolicy=Object.fromEntries(names.map(name=>[name,descriptors[name].value]));
+ }
  if(launchKeys.length){
   assert(custody&&!operator&&Reflect.ownKeys(priceReferences).length===0,launchError);
   const path=launchReferences.FUNDED_LAUNCH_SERVICE_POLICY_FILE;assert(path.startsWith('/')&&!path.includes('\0')&&!path.includes('\\')&&!path.split('/').some(part=>part==='..'||part==='.')&&!/[\r\n]/.test(path),launchError);
@@ -73,6 +82,13 @@ if(launchServicePolicy){
  if(standardAgency)Object.assign(launchReferences,{FUNDED_V3_AGENCY_ENABLED:'true',FUNDED_LAUNCH_RESERVE_LOOKUP_TABLE:key(83)});
  const g=raw.generation,policy={version:1,kind:'standard-v3-launch-setup',generationId:g.generationId,generationIdentityDigest:sha(canonicalGenerationJSON(g)),programId:g.deployment.programId,programDataSha256:g.deployment.programDataSha256,authority:g.deployment.authority,recipient:g.appTradeFees.treasury,...(standardAgency?{standardAgency}:{}),serviceFees:{policy:DEFAULT_SERVICE_FEES,revision:0}},bytes=canonicalGenerationJSON(policy)+'\n';
  await writeFile(join(directory,'launch-service-policy.json'),bytes,{mode:0o444});
+ if(promotionLaunchPolicy){
+  const promotion={version:1,kind:'paid-v3-launch-promotion',cluster:'devnet',genesisHash:g.genesisHash,generationId:g.generationId,
+   generationIdentityDigest:policy.generationIdentityDigest,programId:g.deployment.programId,programDataSha256:g.deployment.programDataSha256,authority:g.deployment.authority,
+   baseLaunchServicePolicySha256:sha(bytes),...promotionLaunchPolicy,allowedTiers:['pro','premier'],promotionAgency:{...standardAgency,selectedAgents:newLaunchAgencySelection({promotion:true})}},promotionBytes=canonicalGenerationJSON(promotion)+'\n';
+  await writeFile(join(directory,'launch-promotion-policy.json'),promotionBytes,{mode:0o444});
+  Object.assign(launchReferences,{FUNDED_DEVNET_PROMOTION_LAUNCH_ENABLED:'true',FUNDED_LAUNCH_PROMOTION_POLICY_FILE:'/run/funded-devnet-generation/launch-promotion-policy.json',FUNDED_LAUNCH_PROMOTION_POLICY_SHA256:sha(promotionBytes)});
+ }
  if(autoSettlement&&standardAgency){
   Object.assign(launchReferences,{FUNDED_V3_AUTO_DISBURSEMENT_ENABLED:'true',FUNDED_V3_COMMUNITY_FUNDING_ENABLED:'true',
    FUNDED_V3_CREATOR_REWARD_FUNDING_ENABLED:'true',FUNDED_V3_OPERATIONS_RECIPIENT:key(88),
