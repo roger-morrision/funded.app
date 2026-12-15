@@ -6,7 +6,8 @@ import {buildAgencyPromotionV3Instruction} from '../agency-mint-router-v3.js';
 import {buildXPost} from './x-post-content.mjs';
 import {normalizeXPostEvent} from './x-post-store.mjs';
 import {allocationAuditHash} from './allocation-audit-hash.mjs';
-import {agencyDeliveryHash,loadFinalizedAgencyPromotion} from './agency-promotion-proof.mjs';
+import {loadFinalizedAgencyPromotion} from './agency-promotion-proof.mjs';
+import {requireExactAgencyPromotionDelivery} from './agency-promotion-delivery.mjs';
 import {executeAgencyJournal} from './agency-execution-journal.mjs';
 import {readAgencyMintContext} from './agency-mint-context.mjs';
 import {requireGenerationFinancialBoundary,generationBoundaryHash} from './devnet-generation-financial-boundary.mjs';
@@ -60,7 +61,7 @@ export async function runAgencyPromotion({store,outbox,connection,mint,programId
   if(allocationAuditHash(published?.event)!==row.eventHash)throw new Error('Agency outbox differs from its immutable funded intent.');
   if(published.status!=='posted')return{status:`x-${published.status}`,mint,eventId:row.event.id};
   const delivery=await publisher.verifyPost({id:published.result?.id,text:row.event.text});
-  const hash=agencyDeliveryHash(delivery),postId=delivery.id,postedAt=Math.floor(Date.parse(delivery.createdAt)/1000);
+  const hash=requireExactAgencyPromotionDelivery(delivery,{postId:published.result?.id,text:row.event.text,createdAt:row.createdAt,now:now()}),postId=delivery.id,postedAt=Math.floor(Date.parse(delivery.createdAt)/1000);
   const intent={cluster:'devnet',mint,programId:String(programId),approvedHash,agent:0,sequence:row.sequence,
     amount:row.amount,recipient:row.recipient,postId,deliveryHash:hash.toString('hex'),postedAt,eventHash:row.eventHash};
   const proofInput={connection,programId,mint,creator:current.launch.creatorWallet,initialAuthority:current.launch.pumpFeeRoute.initialAuthority,
