@@ -77,3 +77,18 @@ Files: `server/custody-launch-promotion-policy.mjs` and its tests (independently
 - [ ] Qualify provider readback and exact native billing through that eligible published source.
 
 Construction outputs remain unowned data with financial, signing and transport flags false. Neither fixture codecs nor current projected policy data establish native pricing, private quote ownership, an actual lookup fit, funded eligibility or live acceptance.
+
+## Task 5: Owned quote and outbox repositories
+
+The three-file private promotion quote producer/repository stage is independently reviewed. It uses finalized native reserves and a fixed fetched SOL/USD reference, preserves a permanent mint-and-payer original, rejects tier or release changes, and rereads the owned SQL clock after native checks. Twenty portable cases passed; actual factory/SQL/native positive qualification remains open.
+
+Independent outbox review identified a separate connection provenance gap: the provider opened the general X store with ambient TLS settings and an unqualified relation. The replacement repository reads only five fixed columns from `public.x_post_outbox` using the initialized owner pool. Exact row readback, SQL clocks, owner/isolation changes and uncertain finalizers are covered by seven new portable cases. The provider accepts only the actual store's narrow getter, retains its receipt, and never closes the shared pool.
+
+- [x] Replace the separate provider pool with a fixed owned-repository consumer; independent review accepted the isolated module and consumer.
+- [x] Verify the local promotion/provider composition once: 39 cases, no failures or skips.
+- [ ] Centrally integrate actual primary-owned repository getters, sealed quote bucket and lifecycle hooks.
+- [ ] Prepare a separate optional, column-limited operator outbox read contract. Current profiles and roles stay unchanged.
+- [ ] Qualify actual owned PostgreSQL reads with missing-permission refusal and an explicit disposable optional grant.
+- [ ] Complete the dedicated promotion creator, setup, native RICH burn and publication branch before retrying eligible-X provider/native billing qualification.
+
+Current custody fixtures lack outbox SELECT permission. This remains a refused capability, distinct from the preserved selected-X source refusal. No production or fixture privilege has been added by this stage; portable recording pools do not prove actual SQL identity, TLS or provider acceptance.
