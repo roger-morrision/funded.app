@@ -1,0 +1,391 @@
+{
+  "schemaVersion": 1,
+  "kind": "devnet-c5-local-image-and-canary-qualification",
+  "cluster": "devnet",
+  "dateUtc": "2026-12-15",
+  "scope": "Local image inspection, offline Standard canary render, isolated checker execution and separate read-only observations. No hosted financial acceptance.",
+  "release": {
+    "build": "18fb2411c00fb2206c3011b5b8fe09b221a95ddc",
+    "image": "sha256:a10185efd6b8aaa0a060a558fe69a5b1eff0bbd7f5c223422ae3781a04d73a8c",
+    "sourceSha256": "e534ad1091f9d9d828c50ceea01985120616cc1cccb84a34d22d7433a654211a"
+  },
+  "browserSourceSha256": "14643aadb1238da9e42360e20d2e74f158eefc7b261c4ecff7b9e79472e81a8d",
+  "trustedBase": {
+    "reference": "node:24-bookworm-slim@sha256:0e0ff40c39bc087845bfb27465a0df4ea419520094bc35842ff83dd8cbe6f9b6",
+    "imageId": "sha256:0e0ff40c39bc087845bfb27465a0df4ea419520094bc35842ff83dd8cbe6f9b6",
+    "platform": "linux/amd64"
+  },
+  "initialRejection": {
+    "image": "sha256:06c534806b20914bb60ffac5d7ae009f382df3853fdeccb397528fffeca89ef6",
+    "status": "image-verification-failed",
+    "actualRuntimeSha256": "edb255d6faf98fe12b8412b191747ae3ac35d8f2cb7945ef903c1410c52b119d",
+    "expectedRuntimeSha256": "e534ad1091f9d9d828c50ceea01985120616cc1cccb84a34d22d7433a654211a",
+    "extraPaths": [
+      "server/reward-funding-processor.mjs"
+    ],
+    "missingPaths": [],
+    "differentFileBytes": 1802,
+    "crlfToLfMatches": 1802,
+    "imageStarted": false,
+    "finding": "The first archive reproduced all 1,802 differing hashes. Converting CRLF to LF matched each reviewed blob. A file excluded by .dockerignore was also present."
+  },
+  "correctedBuild": {
+    "status": "built-and-stopped-image-verified",
+    "correction": "Git archive used core.autocrlf=false and core.eol=lf. The extracted directory was checked against raw Git blobs and supplied to Docker so .dockerignore applied.",
+    "buildHelperSha256": "e6d4edeec0863606065418c479f6ac5b59b43667af1fb8d6333168b7c6fd23bd",
+    "contextValidation": {
+      "archiveRuntimeFiles": 1900,
+      "filesystemRuntimeFiles": 1900,
+      "archiveEntries": 3449,
+      "rawBytesVerified": true
+    },
+    "runtimeFiles": 1900,
+    "compiledMetadataOrigin": "https://funded.vip",
+    "browserSettings": {
+      "cluster": "devnet",
+      "exploreCluster": "devnet",
+      "mainnetEnabled": false,
+      "mainnetReadOnly": false,
+      "readOnlyPreview": false,
+      "devWalletEnabled": false,
+      "devnetMetadataOrigin": "https://funded.vip",
+      "sourceDigest": "14643aadb1238da9e42360e20d2e74f158eefc7b261c4ecff7b9e79472e81a8d"
+    },
+    "imageStartedDuringInspection": false
+  },
+  "offlineCanary": {
+    "profile": "standard-canary",
+    "serial": 1,
+    "policySha256": "58bcdcb211e0957617a29ea2f19a9a5084299ee23c0fc011a513d460ff6e6ca8",
+    "disabledSwitches": [
+      "FUNDED_V3_AUTO_SETTLEMENT_ENABLED",
+      "FUNDED_V3_AUTO_DISBURSEMENT_ENABLED",
+      "FUNDED_V3_COMMUNITY_FUNDING_ENABLED",
+      "FUNDED_V3_CREATOR_REWARD_FUNDING_ENABLED",
+      "FUNDED_V3_OPERATIONS_PAYOUT_ENABLED",
+      "FUNDED_V3_CREATOR_WALLET_PAYOUT_ENABLED",
+      "FUNDED_V3_REFERRAL_PAYOUT_ENABLED",
+      "FUNDED_APP_TRADE_REFERRALS_ENABLED"
+    ],
+    "baselineSlot": 533279284,
+    "proposedGenerationIdentityDigest": "a3f1abe6271582241696f1f6777d97d66caad18d295e951d8e90da874059a4bc",
+    "retainedLaunchMints": 62,
+    "quarantinedQaMints": 4,
+    "distinctBlockedMints": 63,
+    "pendingArchiveBarriers": 1,
+    "closedCaseInventorySha256": "6fcd263a3d2e7570b55e6fb4b9f564011b8979117b8eeab751ce1f3ada82b9a7",
+    "quarantineManifestSha256": "1e15850fabfe5e00aada690ff33d1516aef61751be1760075054a9e1b76c5b4b",
+    "missing": [
+      "root-owned isolated signer mounts"
+    ],
+    "remoteChanges": false,
+    "keysCopied": false
+  },
+  "localChecker": {
+    "scope": "Only mount and configuration checks ran in local, network-isolated containers with dummy role files. No app, operator provisioning, custody service or price service was started.",
+    "startedAtUtc": "2026-12-15T10:34:09.470Z",
+    "finishedAtUtc": "2026-12-15T10:34:20.015Z",
+    "ok": true,
+    "dummyRoleFiles": 4,
+    "roleCheck": "metadata only",
+    "network": "none",
+    "readOnlyRoot": true,
+    "capDrop": "ALL",
+    "noNewPrivileges": true,
+    "projectRoleFilesCopied": false,
+    "uid1000PlaceholderReadDenied": true,
+    "verifiedBundleFileCount": 17,
+    "bundleBytesUnchanged": true,
+    "cleanup": {
+      "containersRemoved": 6,
+      "volumesRemoved": 6,
+      "ok": true
+    },
+    "realHostMountsVerified": false,
+    "realSignerIdentityVerified": false,
+    "provisioned": false,
+    "checks": [
+      {
+        "component": "operator",
+        "references": 1,
+        "effectivePinMatched": true,
+        "roleKeyBytesRead": false,
+        "transportAllowed": false
+      },
+      {
+        "component": "app",
+        "references": 2,
+        "effectivePinMatched": true,
+        "roleKeyBytesRead": false,
+        "transportAllowed": false
+      },
+      {
+        "component": "primary",
+        "references": 7,
+        "effectivePinMatched": true,
+        "roleKeyBytesRead": false,
+        "transportAllowed": false
+      },
+      {
+        "component": "price",
+        "references": 3,
+        "effectivePinMatched": true,
+        "roleKeyBytesRead": false,
+        "transportAllowed": false
+      }
+    ]
+  },
+  "legacyReadOnly": {
+    "startedAt": "2026-12-15T10:46:49.393960+00:00",
+    "finishedAt": "2026-12-15T10:47:01.343136+00:00",
+    "holdRunning": true,
+    "holdStartedAt": "2026-12-13T16:30:09.746007183Z",
+    "reviewedQuarantineReference": {
+      "managed": 62,
+      "qaRecords": 5,
+      "blockedQaMints": 4,
+      "distinctBlocked": 63,
+      "manifestSha256": "1e15850fabfe5e00aada690ff33d1516aef61751be1760075054a9e1b76c5b4b",
+      "sortedManagedSha256": "87dd2ce26d18b3af578086932c0e11f72adeb045b13876713c009525899933b9",
+      "sortedQaSha256": "12a214008bb64830766b4d86303fd5b185f8018c47564ec42d58f24a8571cc26",
+      "sortedUnionSha256": "c51882d01844f8c49b99f21d3b5280527a6badb539b7e1ab218fe29f0346007d"
+    },
+    "stateEntityRows": 1884,
+    "launches": {
+      "launchRows": 62,
+      "distinctMintKeys": 62,
+      "sortedManagedSha256": "87dd2ce26d18b3af578086932c0e11f72adeb045b13876713c009525899933b9",
+      "matchesReviewedMintKeys": true
+    },
+    "selectedRecordedStates": [
+      {
+        "bucket": "adminWithdrawalIntents",
+        "status": "finalized",
+        "rows": 2,
+        "topLevelSignedRows": 2
+      },
+      {
+        "bucket": "appTradeReferralPayments",
+        "status": "paid",
+        "rows": 18,
+        "topLevelSignedRows": 18
+      },
+      {
+        "bucket": "collections",
+        "status": "collected",
+        "rows": 54,
+        "topLevelSignedRows": 54
+      },
+      {
+        "bucket": "collections",
+        "status": "no-fees",
+        "rows": 2,
+        "topLevelSignedRows": 2
+      },
+      {
+        "bucket": "v3BuybackOrders",
+        "status": "finalized",
+        "rows": 43,
+        "topLevelSignedRows": 43
+      },
+      {
+        "bucket": "v3BuybackOrders",
+        "status": "queued",
+        "rows": 2,
+        "topLevelSignedRows": 0
+      },
+      {
+        "bucket": "v3CreatorRewardFunding",
+        "status": "awaiting-wallet-signature",
+        "rows": 3,
+        "topLevelSignedRows": 0
+      },
+      {
+        "bucket": "v3CreatorRewardFunding",
+        "status": "finalized",
+        "rows": 31,
+        "topLevelSignedRows": 31
+      },
+      {
+        "bucket": "v3Settlements",
+        "status": "finalized",
+        "rows": 54,
+        "topLevelSignedRows": 54
+      }
+    ],
+    "absentLegacyTables": [
+      "funded_private.custody_reservation_aliases",
+      "funded_private.custody_reservations",
+      "funded_private.generation_registry",
+      "funded_private.paired_claim_journal",
+      "funded_private.sealed_entities",
+      "funded_private.trade_referral_scans",
+      "public.custody_reservation_aliases",
+      "public.custody_reservations"
+    ],
+    "historicalRewardFile": {
+      "bytes": 16570588,
+      "sha256": "2fe31f01731dfa22c68967c2f105eb1e3a368b6dd4289ed668063952e7c2cd6c",
+      "matchesRetirementSha256": true,
+      "obligations": {
+        "present": true,
+        "rows": 0,
+        "states": {}
+      },
+      "batches": {
+        "present": true,
+        "rows": 0,
+        "states": {}
+      },
+      "schedules": {
+        "present": true,
+        "rows": 7761,
+        "states": {
+          "paid": 29,
+          "skipped": 41,
+          "deferred": 7657,
+          "indexing": 34
+        }
+      },
+      "rewardPools": {
+        "present": true,
+        "rows": 53,
+        "states": {
+          "assigned": 39,
+          "available": 14
+        },
+        "recordedSolLamportsByState": {
+          "assigned": 5560849,
+          "available": 2679148
+        },
+        "otherOrUnknownUnits": 0
+      },
+      "dailyBonusSnapshots": {
+        "present": true,
+        "rows": 65,
+        "states": {
+          "snapshotted": 64,
+          "reconciliation-required": 1
+        }
+      },
+      "communityDrops": {
+        "present": true,
+        "rows": 27,
+        "states": {
+          "unset": 27
+        }
+      }
+    },
+    "limits": [
+      "The file and database observations were separate. A running recovery hold does not establish that every writer stopped.",
+      "Absent journal tables do not establish zero liabilities. Missing top-level signatures leave nested, archived and external originals unresolved.",
+      "The three creator funding entries require review as a shared workflow. Row counts do not establish the number or value of independent debts.",
+      "The reviewed quarantine still blocks all 63 distinct mints. No prior mint has been admitted or cleared."
+    ]
+  },
+  "publicCostObservation": {
+    "kind": "read-only-devnet-canary-cost-refresh",
+    "observedAtUtc": "2026-12-15T10:37:14.187Z",
+    "observedSlot": 533314267,
+    "unit": "lamports",
+    "authorityBalance": 7709059903,
+    "keeperBalance": 2456745098,
+    "vaultRent": 517575,
+    "vaultFeeSample": 5000,
+    "authorityFloor": 3000000000,
+    "keeperRentFloor": 329600,
+    "keeperFeeCap": 5000,
+    "outstandingLiabilitiesVerified": false,
+    "availableToSpendVerified": false,
+    "snapshotSlot": 533314264,
+    "programDataSha256": "1210b68e76dc6c4fdf27918ac34439613a72a66ab2c6d14ed11c6351fcd9eddf",
+    "liabilityClearance": false,
+    "liveTransactionsSent": false
+  },
+  "unverified": [
+    "Persistent public hosting for approved canary metadata and images at https://funded.vip, including durable reads through restart and rollback.",
+    "Actual root-owned isolated role mounts and signer identities on the intended host, separately pinned role access, and operational capability.",
+    "A verified host backup, isolated restore and rollback rehearsal for this exact candidate, database provisioning and verified operator handoff.",
+    "Reconciliation of all retained originals, outstanding holds, historical liabilities and the pending archive barrier. Confirm fresh fee and rent quotes, payer floors and available balances immediately before any authorized attempt.",
+    "Explicit operator approval of the exact image, policy, generation, scope and budget before activation. The offline render grants no authority.",
+    "Live Standard canary execution and finalized receipts, exact accounting, original-only recovery and the remaining Devnet flow matrix. Disabled flows and Mainnet remain outside this evidence."
+  ],
+  "financialClearance": false,
+  "liabilitiesResolved": false,
+  "authorityResetAuthorized": false,
+  "availableToSpendVerified": false,
+  "financialAdmission": false,
+  "activationAuthorized": false,
+  "transportAllowed": false,
+  "liveSigningPerformed": false,
+  "liveTransactionsSent": false,
+  "liveAcceptance": false,
+  "localEvidence": {
+    "rejectedBuild": {
+      "path": "tmp/devnet-image-18fb2411c00f-f6491237-4053-45ca-a202-c9db49b5d46c-report.json",
+      "sha256": "e23fc6139de72674eb57e0b327b89b54755940a4eac3d9014a125eb46e5a708a"
+    },
+    "verifiedBuild": {
+      "path": "tmp/devnet-image-18fb2411c00f-0d2da0f6-f407-449d-ae09-474a5dec5f8e-report.json",
+      "sha256": "1ac70edf63a3b1db010bdfd13d6cc6542b92a1f2bf68f359503eb1bd050321d1"
+    },
+    "rejectedInventory": {
+      "path": "tmp/devnet-image-18fb-actual-inventory.json",
+      "sha256": "c84f54786b5923a26033e722f3fd2f605e1926c71922fd39648f3c91964b067e"
+    },
+    "reviewedSource": {
+      "path": "tmp/devnet-image-18fb2411c00f-0d2da0f6-f407-449d-ae09-474a5dec5f8e-expected-source.json",
+      "sha256": "297d84f8003447441b0f80563cca9d9ec7089ca275d26ef9bc352900c10126d9"
+    },
+    "offlineRender": {
+      "path": "tmp/devnet-canary-render-18fb.json",
+      "sha256": "263611f7bb1f1490301d800d29faae3ed6a0ce66a3b375c3caf5ab7df6e0e598"
+    },
+    "dummyMounts": {
+      "path": "tmp/fd-mount-e2744b96-c0ae-43b9-ac89-df70a5c203d9.json",
+      "sha256": "293d9424cb5923a169e9c9300da1bc75ccb3df1689733cecad083e44b20580ee"
+    },
+    "legacyRefresh": {
+      "path": "tmp/devnet-c5-legacy-liability-refresh.json",
+      "sha256": "b49004b2a90333b26a614dd19e831bacb5a04beabc0f818839e18d3aeffd13fe"
+    },
+    "costRefresh": {
+      "path": "tmp/devnet-c5-public-cost-refresh.json",
+      "sha256": "9ea7f15875bbbb98bf15de8f9c72420273f8a32ae78b76629e54a6d51ec0f8ac"
+    },
+    "rejectedContext": {
+      "path": "tmp/devnet-image-18fb2411c00f-f6491237-4053-45ca-a202-c9db49b5d46c-context.tar",
+      "sha256": "713cde9d1b45486ec125a93005d231c85c8b5970b803ce61b57c32e91e99f13f"
+    },
+    "rejectedBuildLog": {
+      "path": "tmp/devnet-image-18fb2411c00f-f6491237-4053-45ca-a202-c9db49b5d46c-build.log",
+      "sha256": "234b341eadf78b7b393b6cd7a1ce5b3d0cd805a2471d5931790dc60442a341b0"
+    },
+    "verifiedContext": {
+      "path": "tmp/devnet-image-18fb2411c00f-0d2da0f6-f407-449d-ae09-474a5dec5f8e-context.tar",
+      "sha256": "07d373fba1a137fbcc83ace45a9a2d76768f37b8aa557c5649fb14a25dc51fad"
+    },
+    "verifiedBuildLog": {
+      "path": "tmp/devnet-image-18fb2411c00f-0d2da0f6-f407-449d-ae09-474a5dec5f8e-build.log",
+      "sha256": "3ca8b087f47aad131b2f99b98b8aa38ef3cf3a6bb49475ef4bebd62b87bc000e"
+    }
+  },
+  "independentImageReview": {
+    "path": "tmp/w9-provenance-18fb2411/corrected-stopped-image-review.json",
+    "sha256": "c026289bf1d1f3a520822695a134f7a3d18d43bff33dd289e8f871fbecddabee",
+    "scope": "Independent unstarted-image raw-Git, browser-origin and pinned-base audit; no host or private bundle inspection"
+  },
+  "keylessCanaryBootstrap": {
+    "path": "tmp/devnet-standard-canary-4b6a4aab-9953-47b2-82c2-2c9b34b069d7.json",
+    "sha256": "e09a949ef1d9a584bd69648d5117b70fd80592c9f65b4a7dfbf15c8003874558",
+    "scope": "Five actual keyless component bootstraps, not actual host signer admission"
+  },
+  "ingressObservation": {
+    "path": "tmp/devnet-c5-edge-readonly.json",
+    "sha256": "3039fa876d30ef2ddeb4e09b96c062ba2c1cb1aebe61483695dd53862ccdf3cf",
+    "observedAtUtc": "2026-12-15T10:57:40.013121+00:00",
+    "activeIngressVerified": false,
+    "summary": "Funded Devnet tunnel and RPC gateway running; no candidate networks. Separate Mainnet Caddy has no literal funded.vip site. Tunnel forwarding and persistent public per-mint delivery remain unverified."
+  },
+  "statusLabelLimit": "financialAdmission, signing and transport status fields record this evidence scope; these fields are not runtime kill switches or creator/mint/window/budget allowlists."
+}

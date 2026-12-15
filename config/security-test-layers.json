@@ -417,6 +417,11 @@
     "tests/custody-paired-intake.test.mjs": "integration",
     "tests/custody-community-runtime.test.mjs": "integration",
     "tests/custody-paired-public.test.mjs": "integration",
-    "tests/security/paired-claim-rent-bound.test.mjs": "integration"
+    "tests/security/paired-claim-rent-bound.test.mjs": "integration",
+    "tests/finalized-message-fee.test.mjs": "unit",
+    "tests/security/paired-claim-prefund.test.mjs": "integration",
+    "tests/custody-paired-discovery.test.mjs": "integration",
+    "tests/paired-private-claim.test.mjs": "integration",
+    "tests/paired-private-claim.browser.test.mjs": "browser"
   }
 }

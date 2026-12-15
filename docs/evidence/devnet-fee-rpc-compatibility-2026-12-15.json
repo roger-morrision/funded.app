@@ -1,0 +1,43 @@
+{
+  "endpoint": "https://api.devnet.solana.com",
+  "owner": "CmhmRtKYExJC76R5nsPV9ovPYacoEQFEL7VhaKRZmLy2",
+  "startedAt": "2026-12-15T13:29:24.699Z",
+  "scope": "Keyless Devnet readonly RPC only. Unsigned legacy message with no instructions. No simulation, signing, submission or account lookup. Not a launch quote or live acceptance.",
+  "commit": "81222461e5742001f99cad19e14fb1ac57d8b515",
+  "helperSha256": "a82f44eb03090c4604244d68c95bfdad5d9350bef39d8759b4253429b0b5d170",
+  "probeSha256": "38c43e8f222606524db8fd2f52ed6778e5ae8e73c79932dc44740074028d45fb",
+  "sdk": "1.99.0",
+  "outerLimitMs": 30000,
+  "disableRetryOnRateLimit": true,
+  "calls": [
+    {
+      "method": "getGenesisHash",
+      "atMs": 4,
+      "httpStatus": 200
+    },
+    {
+      "method": "getLatestBlockhash",
+      "atMs": 223,
+      "httpStatus": 200
+    },
+    {
+      "method": "getFeeForMessage",
+      "atMs": 281,
+      "options": {
+        "commitment": "finalized"
+      },
+      "httpStatus": 200
+    }
+  ],
+  "verified": true,
+  "genesis": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+  "blockhashSlot": 533357335,
+  "blockhash": "F85jLiiYykt9XJmKpotQkQAdCEcTBYimF4JQUmjZdHXV",
+  "lastValidBlockHeight": 520361617,
+  "messageSha256": "9e06fe9a09d68f60c1207477d8de8ebc925177e10c0458004903df6f0030319c",
+  "instructionCount": 0,
+  "feeSlot": 533357335,
+  "feeLamports": 5000,
+  "elapsedMs": 336,
+  "completedAt": "2026-12-15T13:29:25.035Z"
+}

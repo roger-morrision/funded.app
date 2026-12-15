@@ -9,7 +9,7 @@ Coordinator chat: **Fix Devnet and Mainnet flows**.
 - Project: `C:\Data\funded.app`
 - Baseline commit: `36eecb2d0e5ee009d41b1ace2769325591f0f95d`
 - Coordinator working branch: `codex/devnet-functional-recovery-20261215`
-- Verified code checkpoint: `4569b6ec35e84def967f2b99b4bb55e48c189852`. Later documentation-only updates may follow it; obtain the current checked SHA from C5 before starting.
+- Current integrated checkpoint: `b2ee0de08229bbe36e26ec62ee4a0c016a2a9f83`. Obtain the latest checked SHA before editing. The previously verified image is still tied to `18fb2411c00fb2206c3011b5b8fe09b221a95ddc`; newer runtime work requires a new build and qualification. Local main remains18fb. The earlier full regression checkpoint4569b6ec is historical evidence.
 - Required order: finish and genuinely verify Devnet first; Mainnet follows.
 
 ## Paste this into each new chat
@@ -33,12 +33,58 @@ Return changed files, exact tests/results, source base/patch or commit, remainin
 | C2 | `funding_history` | Implemented keeper/settlement/funding/direct withdrawals and expired **unsigned, never-reserved** preview successors passed combined native verification. Old originals remain retained; signed/reserved/uncertain work cannot be replaced. Live acceptance remains separate. |
 | C3 | UI agents / Coordinator | Standard per-collection claims, authoritative `claimMode`, vault successors and explicit saved-trade resume passed focused checks and the full 31-case browser layer. Affected layouts were checked at 320/390/900/1280px. Live wallet journeys remain open. |
 | C4 | `trade_reconciliation_parallel` | Private receipt backfill, protected scan coverage, no-send GET reconciliation, explicit interrupted-reservation resume and pre-dispatch session recheck passed independent review and combined native verification. Live acceptance remains separate. |
-| C5 | Coordinator | Preserve integrated source; build/verify the production image, actual stopped-image bytes and browser provenance; qualify isolated host mounts and actual family policy/roles; finish Devnet release/canary, remaining integration and acceptance evidence. Inventories, writer fingerprints and raw Git source manifest now pass. |
-| C6 / W9 | External chat `01a278f1-81dc-7e71-a92d-3c79b44c3613` | Reviewed five-file recovery/diagnostic patch and subsequent two-file bounded Vite configuration repair are integrated. Final coordinator checks passed 2,530 local security and 143 native cases. W9 also proved the separate CPU-throttled deadline case. Do not duplicate these edits; actual image/live acceptance remains open. |
+| C5 | Coordinator | Candidate image and independent stopped-image audit passed for revision `18fb2411`; the inactive canary bundle is rendered. Remaining: persistent public per-mint metadata hosting, actual host signer mounts/identity and four-role provisioning, restore rehearsal, concrete owner/operator approval and live canary receipts. Local dummy-key mount checks do not qualify actual host keys. |
+| C6 / W9 | External chat `01a278f1-81dc-7e71-a92d-3c79b44c3613` | Recovery/diagnostic and bounded Vite fixture repairs are integrated; earlier 2,530 local security and 143 native cases passed. W9 independently verified the corrected candidate's 1,900 raw Git runtime files, browser identity, compiled funded.vip origin and base layers. W9 is complete and stopped by the user; do not assign more W9 work. C5 owns remaining new-release qualification and live acceptance. |
 
 Frequently edited shared files are reserved to this session: `server/custody-*.mjs`, `server/devnet-generation-*.mjs`, `server/postgres/*.mjs`, `db/devnet-isolation.sql`, `server/app-custody-runtime.mjs`, `server/custody-resident-service.mjs`, selected custody routes, `src/features/shared/wallet-claim.js`, Claim All controllers, launch recovery helpers, and maintained test/census inventories. Propose changes to these as isolated patches after ownership agreement.
 
-## Workstreams other chats can take
+## Integrated engineering checkpoint, 15 December
+
+Runtimef20f615c passed the combined12-case required native run (paired8, community1, private quote/outbox3), with all5cleanup confirmations. It also passed424unit tests (419required),4source tests, source-size2541 and physical-writer census381 with unchanged classifications. These are scoped local results using actual isolated PostgreSQL/mounts/HTTP and synthetic RPC/account codecs, not validator execution or genuine live acceptance. The earlier separate central SQL22/22 also passed; overlapping counts must not be summed as unique acceptance cases.
+
+| Lane | Integrated work | Still open |
+| --- | --- | --- |
+| C5 | Immutable signed public metadata archive/GETHEAD server, reviewed recovery fixes, local15/15 and Linux10/10. | Concrete Cloudflare metadata-path/operator change (current logged origin is app:8787), persistent public publication, new candidate image, actual approved roles/mounts, liability/restore and bounded genuine canary. |
+| W1 | Receipt paging on all three surfaces; session-scoped creator/referral private intake and browser approvals; original-only recovery; versioned worst-case ATA recreation rent and exact prefund CPI proof. | Fresh paired launch and X funding/payment, full server startup and genuine wallet/validator acceptance. Signed uncertain originals remain held for recovery. |
+| W2 | Standard optional developer buy/lock, exact rent hold, native release/restart and manual-release publication; reviewed frozen3native cases. | Final combined-current-source qualification and actual owner escrow/release; paired-denominated second approval remains separate. |
+| W3 | Selected migration capture, native-owned approval/open/deliver/close and app read composition, exact unused-signer markers and bounded freshness discovery. | Genuine migration/cohort/owner and full server/live journeys; synthetic authorization is not an owner approval. |
+| W4 | Promotion signature/conservation checks, fixed read-only provider, owned outbox/private quote repositories, optional narrow grant, policy/unsigned constructor and platform original recovery. Isolated paid-launch composer is in review. | Post-lock consent cutoff, fresh-process recovery from stored consent, creator/burn/vault/publication qualification, distinct downstream source/billing composition, genuine provider delivery and platform accepted-send recovery. |
+| W5 | Retained Daily obligations and bounded grouped bitmap-original recovery. |1000recipient completion, authentic cohort/conservation and endurance. Earlier1000attempt timed out; it is not qualified. |
+| W6 | Bounded readonly pages pinned to endpoint/head and historical purchase MC left unknown without contemporary supply. | Full historical/native joins and genuine trading/QuickBuy/purchase journeys; readonly pages confer no admission. |
+| W7 | Durable admin signing fence, legacy uncertain quarantine, cap holds and OTP negatives. | Actual SIWS/X/admin sessions, fixed-recipient credit, real caps and complete fee coverage. |
+| W8 | Logical33relation+FILE restore witness, immutable original preservation and copied-policy refusal; isolated2native cases. | Physical/PITR/ACL/sequence and atomic PG+FILE cutover, real role rotation, host restore/endurance and liability clearance. |
+
+Maintained inventories list 422 security files / 2,704 required titles and 39 native files / 166 required titles. Those totals are an inventory, not a full-current-suite pass claim. Current work remains Devnet-first; Mainnet activation is parked.
+
+## Latest verification and remaining blockers
+
+At `b2ee0de0`, the maintained unit layer passed 429 cases (424 required), and all four required source cases passed. The ATA-recreation qualification passed six cases, including both required creator/referral cases, with all five resources cleaned up. It covers SPL and Token-2022, lost replies and fresh-owner recovery using actual isolated PostgreSQL/HTTP with a synthetic bank. The prefunded-ATA CPI checks passed separately in portable tests; no live validator execution is claimed.
+
+The merged discovery/browser packet passed 51 focused integration cases, eight Chromium cases at 320/390/900/1280px and a Devnet production build on a byte-verified source overlay. The later root atomic integration passed 60 focused cases. A separate actual installed-SDK fee regression fixes all 13 selected callers; a keyless Devnet probe confirmed the finalized fee API. Read-only Devnet Global data matched the SDK's eight buyback recipients. Public evidence is in `docs/evidence/`; these probes did not sign, simulate or submit transactions.
+
+The earlier broad integration run passed all 2,272 actual cases but reported failure because one required title had been corrupted by a Windows text-encoding edit. That title was corrected and its maintained 11-case file passed. The failed aggregate report remains preserved. A full current-source required-layer pass must be recorded after the remaining composer changes are integrated; historical counts are not a substitute.
+
+The first isolated paid-launch lifecycle case failed before consent or transport because its synthetic Global fixture did not contain the installed SDK's fixed buyback recipients. The guard remains strict. Test fixture correction and consent/restart fixes are reviewed separately. A post-lock SQL expiry guard is also required before a new paid marker can reserve capacity. No paid-launch lifecycle success is claimed yet.
+
+W9 remains stopped. No newer candidate image, host role/key approval, public metadata routing, genuine cohort, provider delivery or live financial acceptance has been qualified. Mainnet remains parked until genuine Devnet acceptance.
+
+## Assigned remaining workstreams
+
+The user has requested continued implementation. These lanes are now assigned; coordinate before taking any of their files. The initial implementation wave used isolated18fb worktrees; current follow-ups must use the coordinator's latest checked baseline and return patches for reviewed sequential integration. W9 remains stopped.
+
+| Lane | Active owner |
+| --- | --- |
+| C5 | Coordinator: persistent public metadata tools and host readiness |
+| W1 | Coordinator agents `paired_fresh_intake`, `paired_intake_review`, and `w3_community_implementation`: reviewed paired claims; next launch foundations are scoped separately |
+| W2 | Coordinator subagent `w2_developer_implementation`: Standard developer buy/escrow/release |
+| W3 | Coordinator: integrated community runtime; genuine migration and owner acceptance remain open |
+| W4 | Chat `01a278f1-81dc-7e71-a92d-3c79b44c3613`, newly assigned non-W9 work: agency promotion/native proofs and trusted provider composition |
+| W5 | That chat's `w5_rewards` subagent: retained Daily work and holder scale |
+| W6 | That chat's `w6_history` subagent: historical receipt pages and contemporaneous purchase-call valuation |
+| W7 | That chat's `w7_identity` subagent: admin original/cap/OTP gaps, with wallet/X ownership coordinated |
+| W8 | Reserved to that chat's next available slot: isolated restore/rotation/endurance |
+
+These are implementation assignments, not completed fixes or live acceptance. The chat previously delivering W9 has been explicitly reassigned W4–W8; it is not continuing W9.
 
 ### W1 — Paired launch and paired claim completion
 
@@ -48,7 +94,7 @@ Frequently edited shared files are reserved to this session: `server/custody-*.m
 - Test partial success, owner changes, rejected approval, duplicate obligations, accepted-send timeout and restart without replacement.
 - Paired **trading-fee referral claims** have a separate implementation already owned by C1/C4; do not redo those.
 
-Concrete starting points: `src/app/controllers/launch-submit.js` rejects selected `quoteMint`; `server/routes/pair-launch.mjs` disables that selected entry. `server/routes/v3-routes.mjs` does not install creator/X paired claim services, and `server/paired-claim-service.mjs` reports unavailable capabilities. `snapshotCustodySourceRequest` admits only the reviewed reward phases; a flag change cannot add paired signing/transport. Existing `custody-paired-wallet-preparation.mjs` covers creator funding only, and the X browser `{}` request lacks the stored intent ID required by its route. Proposed isolated ownership: paired service/transport modules, paired wallet preparation, pair-launch/paired-token-claims routes and a new paired browser/private bridge. Coordinate startup, source/journal and launch-submit changes with C5. Start tests with native `custody-paired-wallet-preparation`, `paired-claim-postgres`, `devnet-generation-sources` and security `paired-claim-service`, `paired-claim-native-proof`, `paired-x-phases`.
+Historical discovery context (creator/referral backend is now integrated; verify current source before editing): `src/app/controllers/launch-submit.js` rejects selected `quoteMint`; `server/routes/pair-launch.mjs` disables that selected entry. `server/routes/v3-routes.mjs` does not install creator/X paired claim services, and `server/paired-claim-service.mjs` reports unavailable capabilities. The selected source now has narrowly reviewed creator/referral funding and community families; flags alone do not add unsupported X or paired-launch signing/transport. X receipt checks retain original IDs, while fresh X funding/payment remains open. Proposed isolated ownership: paired service/transport modules, paired wallet preparation, pair-launch/paired-token-claims routes and a new paired browser/private bridge. Coordinate startup, source/journal and launch-submit changes with C5. Start tests with native `custody-paired-wallet-preparation`, `paired-claim-postgres`, `devnet-generation-sources` and security `paired-claim-service`, `paired-claim-native-proof`, `paired-x-phases`.
 
 ### W2 — Developer buy, escrow and unlock/release
 
@@ -57,7 +103,7 @@ Concrete starting points: `src/app/controllers/launch-submit.js` rejects selecte
 - Preserve accepted originals across expiry/restart. New Standard currently supports its narrow no-developer-buy form: do not silently broaden it.
 - Historical pending records require native and owner proof; a worker summary marked `ready` is not itself a payable release.
 
-Concrete starting points: `submitCustodyStandardLaunch` and `buildCustodyStandardTransaction` reject nonzero developer buy. `server/custody-launch-creator-policy.mjs` excludes `developerLockSeconds` and reconstructs reserve-only inventory; setup eligibility rejects developer prerequisites and Standard publication lacks the finalized lock. Reuse `verifyLaunchDeveloperLock` in `server/developer-token-lock.mjs`. The native release quote/terminal adapter already exists in `server/custody-native-developer-adapter.mjs`; selected preparation/source/journal composition remains missing. The legacy auto-release worker is excluded in API-only mode; the wallet release UI does not prove private keeper coverage. Proposed ownership spans the Standard builder, creator policy, eligibility/publication and narrow release producer/source/projection, so coordinate these C5-owned files before editing. Cover original beneficiary, distinct purchased/community amounts, signed lock duration, finalized unlock clock, retries and ambiguous sends. Start with native creator-policy/setup-eligibility/launch-wallet tests and portable `custody-native-developer-adapter`, `developer-release-originals`, `devnet-generation-developer`. Paired-denominated developer buy is a separate second-approval flow.
+Historical problem (fixed in integrated52757904; do not duplicate): `submitCustodyStandardLaunch` and `buildCustodyStandardTransaction` previously rejected nonzero developer buy. `server/custody-launch-creator-policy.mjs` excludes `developerLockSeconds` and reconstructs reserve-only inventory; setup eligibility rejects developer prerequisites and Standard publication lacks the finalized lock. Reuse `verifyLaunchDeveloperLock` in `server/developer-token-lock.mjs`. The native release quote/terminal adapter already exists in `server/custody-native-developer-adapter.mjs`; selected preparation/source/journal composition remains missing. The legacy auto-release worker is excluded in API-only mode; the wallet release UI does not prove private keeper coverage. Proposed ownership spans the Standard builder, creator policy, eligibility/publication and narrow release producer/source/projection, so coordinate these C5-owned files before editing. Cover original beneficiary, distinct purchased/community amounts, signed lock duration, finalized unlock clock, retries and ambiguous sends. Start with native creator-policy/setup-eligibility/launch-wallet tests and portable `custody-native-developer-adapter`, `developer-release-originals`, `devnet-generation-developer`. Paired-denominated developer buy is a separate second-approval flow.
 
 ### W3 — Community migration, delivery and claims
 
@@ -109,25 +155,22 @@ Concrete starting points: `submitCustodyStandardLaunch` and `buildCustodyStandar
 
 ### W9 — Deterministic final integration and performance verification
 
-**Assigned to the external W9 chat above. Choose W1–W8 for additional chats unless the coordinator reassigns work.**
+**Complete and stopped by the user. No further W9 work, packaging, audits or repeated tests.**
 
-- Capture and explain the intermittently failing native browser-to-vault HTTP handoff under concurrent QA. Focused runs pass, but repeated combined runs have failed; one focused run took about 31 seconds.
-- Identify the exact failing stage/deadline and actual request/recovery behavior. Do not merely increase timeouts, retry until green or remove required cases.
-- Repair the existing raw-module browser fixture that cannot resolve `wallet-claim.js`'s `bs58` import, then rerun the affected X-claim recovery case.
-- Independently check source/image provenance and actual composed startup without reading private role keys or sending transactions.
-- This is a useful immediate read-only lane while C1–C4 finish. Coordinate any production fixes with their owners.
+- Completed: raw-module dependency resolution and bounded Vite setup, actual deadline recovery and accepted recovery-receipt loss tests. The earlier dropped-execute-response scenario remains explicitly unqualified.
+- Completed: independent raw-Git, corrected stopped-image, compiled-origin and pinned-base audit for the candidate below; keyless composed startup evidence is separate from live acceptance.
+- Further work requires a new focused assignment from C5. Do not repeat completed suites, read private role keys or send transactions independently.
 
 ## Coordinator's remaining release sequence
 
-1. Integrate C1–C4 and accepted review fixes, including truthful pending/partial states.
-2. Verify the implemented authoritative Standard claim markers and relevant public/browser composition against the frozen candidate.
-3. Refresh the maintained security/native inventories and exact writer/context fingerprints. Do not relabel unsupported writers as accepted.
-4. Run the final focused/broad checks against one frozen source; resolve the known intermittent native handoff and browser-fixture failure.
-5. Build a production Devnet image from the checked source revision, with developer wallets disabled and metadata origin `https://funded.vip`.
-6. Verify raw Git runtime files against actual stopped-image bytes, browser production identity/source digest, and exact image digest.
-7. Render the isolated host packet; validate actual root-owned read-only role mounts, four SQL roles, private services, current flags, source/generation/release identity and conservative liabilities. Existing host files are not all root-owned; do not silently repurpose them.
-8. Rehearse rollback/restore, then execute only the reviewed Devnet activation/canary sequence. Record real wallet/chain receipts and accepted-send/restart evidence.
-9. Keep each unverified owner/data/provider/scale case open until its actual evidence exists. Do not declare all Devnet flows accepted from a successful Standard launch alone.
+Completed for the current candidate: C1–C4 integration, authoritative Standard claim markers, maintained inventories, the recorded financial regression checkpoint and affected C5 checks, production image build and independent stopped-image provenance. The isolated canary packet is rendered locally and remains inactive.
+
+1. Establish persistent exact per-mint public metadata/image hosting at `funded.vip` before intake grants its ticker lease. The current public preview uses a separate store. Candidate-private GET responses cannot satisfy this gate. Preserve metadata after any successful or uncertain launch; identify the actual Devnet tunnel ingress before proposing a change.
+2. Validate actual root-owned read-only signer mounts and their identities, isolated database/four SQL roles, private services, configuration pins and source/generation/release identity. Provisioning and real signer copies have not occurred. Existing host files are not all root-owned; do not silently repurpose them.
+3. Complete conservative native liability reconciliation and the concrete canary budget/owner approval. The refreshed legacy census is not liability clearance; public balances are not verified spendable funds.
+4. Rehearse rollback and financial restore with retained originals, then execute only the reviewed Devnet canary sequence. Record real wallet/chain receipts and accepted-send/restart evidence. The restricted profile disables eight financial switches; it does not supply an automatic creator/mint/window or aggregate-spend allowlist.
+5. Integrate assigned W1–W8 engineering work in isolated branches, with affected-source review and tests. Rebuild/requalify the candidate whenever included runtime changes require it.
+6. Keep every unverified owner/data/provider/scale case open until its actual evidence exists. A successful Standard launch alone cannot close all Devnet flows.
 
 ## Genuine Devnet journeys still awaiting acceptance
 
@@ -139,7 +182,7 @@ These are live acceptance requirements, separate from the engineering regression
 - Platform $RICH buyback: both curve and AMM routes with independent PRICE, fee/slippage caps, native vault/token/supply changes and retained-original recovery. Agency own-coin buyback is a different journey.
 - Complete W1–W8's owner, holder, Daily Bonus, X, admin, delivery, migration, unlock, history, scale, restore and endurance cases using their authentic inputs.
 
-The Devnet live-acceptance packet still needs actual build/image, runtime generation/release/policy, credential pins, approval references and acceptance receipts. Earlier role policy and deployment approval are stale; requalify the actual funded roles and exact family permissions before a canary. Keyless startup and synthetic fixtures cannot supply those approvals. Use each case's proof, stop and rollback requirements in `config/devnet-live-acceptance-2026-12-15.json` and `docs/devnet-mainnet-flow-matrix-2026-12-14.md`.
+The candidate build/image and locally rendered policy/generation are now recorded. Actual host credential/configuration pins, owner approval references and live acceptance receipts remain open. Earlier role policy and deployment approval are stale; requalify the actual funded roles and exact family permissions before a canary. Keyless startup and synthetic fixtures cannot supply those approvals. Use each case's proof, stop and rollback requirements in `config/devnet-live-acceptance-2026-12-15.json` and `docs/devnet-mainnet-flow-matrix-2026-12-14.md`.
 
 ## Mainnet — parked until Devnet is cleared
 
@@ -168,11 +211,14 @@ Optional obsolete-worktree/archive housekeeping is separate from financial accep
 
 ## Evidence and current limits
 
-- Full earlier local security checkpoint: 2,492 passes across the four layers; later source changes still need final affected-file checks.
+- Historical local security checkpoint: 2,492 passes across four layers; superseded by the 2,530-pass checkpoint and affected C5 checks below.
 - Latest checkpoint: 396 unit, 2,099 integration, 31 browser and four source passes: 2,530 local security passes. Production integration: 181 passes, all 177 required satisfied, one existing Windows-only skip. Combined native: 143 registered passes, all 137 required cases, no skips/failures and cleanup confirmed, from frozen archive `f4a2338551136db7b4aa01502b6cf24f450cc816ac170cf5462bfdb7ee07add8`. The subsequent two-file browser configuration repair passed the full browser layer; all other 2,247 captured files, including every runtime/native case, were unchanged. These numbers are engineering evidence, not live acceptance. Exact report hashes and limits are in `docs/evidence/devnet-functional-checkpoint-2026-12-15.json`.
 - W9's delivered hashes, exact native/browser results and qualified recovery-receipt fault boundary are retained in `docs/evidence/devnet-w9-integration-2026-12-15.json`. The earlier dropped-execute-response scenario is explicitly unqualified.
 - Real PostgreSQL source/restart check: 39 unique cases passed and retained quote/receipt/source digest matched after restart.
 - Real Devnet read-only Standard simulation passed: 1,199 bytes, two zero signatures, 274,935 compute units and 36,147,368 lamports simulated creator debit. **Nothing was signed or sent.**
-- Devnet host candidate, source/image verifier and isolated keyless bootstraps exist. The final reviewed image and live mounts/activation are not complete.
+- Candidate image `sha256:a10185efd6b8aaa0a060a558fe69a5b1eff0bbd7f5c223422ae3781a04d73a8c` passed actual stopped-image and independent W9 audits: 1,900 raw Git runtime files; source SHA `e534ad1091f9d9d828c50ceea01985120616cc1cccb84a34d22d7433a654211a`; browser SHA `14643aadb1238da9e42360e20d2e74f158eefc7b261c4ecff7b9e79472e81a8d`; exactly one compiled `https://funded.vip` marker. The initial image was rejected for archive CRLF conversion and unfiltered tar context; the corrected producer verifies raw bytes and uses Docker's directory context. Strict verifier checks were preserved.
+- Public C5 image, canary-render, checker, read-only liability and ingress evidence, with exact local report hashes and remaining gates: `docs/evidence/devnet-c5-qualified-image-2026-12-15.json`. Its status labels describe the captured evidence and do not implement runtime kill switches or operator budget allowlists.
+- Current C5 affected checks: 31 browser cases, four source cases, eight origin checks, three canary-profile checks and five actual keyless component bootstraps passed. Local mount rehearsal passed four components with non-key placeholders and no network; actual host signer mounts remain unqualified. These results do not rerun or supersede every earlier financial regression.
+- Read-only host refresh at 2026-12-15 10:47 UTC confirmed the same 62 launch keys and unchanged reward-file SHA `2fe31f01731dfa22c68967c2f105eb1e3a368b6dd4289ed668063952e7c2cd6c`. Selected custody journal tables were absent, not proven empty. Queued buybacks and awaiting-signature creator funding remain in the legacy inventory. No liability clearance was issued.
 - No live signing or fund movement has occurred in this implementation pass. The live Devnet preview is still build `e30643dd`; Mainnet was not activated.
 - Reference files: `docs/superpowers/plans/2026-12-15-devnet-functional-completion.md`, `config/devnet-live-acceptance-2026-12-15.json`, `docs/devnet-live-acceptance-2026-12-15.md`, `docs/evidence/devnet-recovery-inventory-2026-12-15.json`, `docs/evidence/devnet-standard-native-simulation-2026-12-15.json`, `config/mainnet-acceptance-plan.json`.

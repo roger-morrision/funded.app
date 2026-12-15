@@ -1,0 +1,182 @@
+{
+  "startedAt": "2026-12-15T13:58:41.490Z",
+  "scope": "Read-only Devnet recipient membership and presence at one finalized slot. No instruction, simulation, signing, sending, account creation, live acceptance or ALT qualification.",
+  "endpoint": "https://api.devnet.solana.com",
+  "expectedGenesis": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+  "outerLimitMs": 30000,
+  "disableRetryOnRateLimit": true,
+  "requests": [
+    {
+      "method": "getGenesisHash",
+      "atMs": 10,
+      "httpStatus": 200
+    },
+    {
+      "method": "getMultipleAccounts",
+      "atMs": 249,
+      "httpStatus": 200
+    }
+  ],
+  "complete": true,
+  "scriptSha256": "203b6dc0c0556e4418313701cdc394676e3a6ce4649602087888c51be565f409",
+  "head": "81222461e5742001f99cad19e14fb1ac57d8b515",
+  "sdk": {
+    "@pump-fun/pump-sdk": {
+      "version": "4.3.1",
+      "entrypointSha256": "5fcdf79808e77b1624b901b8a0baa032f0d782c70ee3f44b4e0ec9e7f2b96ee9"
+    },
+    "@solana/web3.js": {
+      "version": "1.99.0",
+      "entrypointSha256": "918f2a6f39dc5b0fe7a7a55e7359b7c0bac4c273c718c24e947af7ed1419ffdf"
+    }
+  },
+  "sources": {
+    "bondingCurveSha256": "413dcdc915691519f6d56c61490e15757adcc14e2abe5af3b8b410f8f6a27bee",
+    "sdkDecoderSha256": "eb7288ec796fedf4e9226a694dd68371b2d0465cef803436bf9d15214cc9f291",
+    "idlSha256": "c53b8f5d39887afd27cc40a256527a421c2d91b64a9014dc4952a261f4f36a01",
+    "connectionSha256": "9b02aa528fce1ef5429eafc5838ccf8f130decddf12023408bc61305c053a824"
+  },
+  "fixedBuyback": [
+    "5YxQFdt3Tr9zJLvkFccqXVUwhdTWJQc1fFg2YPbxvxeD",
+    "9M4giFFMxmFGXtc3feFzRai56WbBqehoSeRE5GK7gf7",
+    "GXPFM2caqTtQYC2cJ5yJRi9VDkpsYZXzYdwYpGnLmtDL",
+    "3BpXnfJaUTiwXnJNe7Ej1rcbzqTTQUvLShZaWazebsVR",
+    "5cjcW9wExnJJiqgLjq7DEG75Pm6JBgE1hNv4B2vHXUW6",
+    "EHAAiTxcdDwQ3U4bU6YcMsQGaekdzLS3B5SmYo46kJtL",
+    "5eHhjP8JaYkz83CWwvGU2uMUXefd3AazWGx4gpcuEEYD",
+    "A7hAgCzFw14fejgCp387JUJRMNyz4j89JKnhtKU8piqW"
+  ],
+  "fixedProtocol": [
+    "62qc2CNXwrYqQScmEdiZFFAnJR262PxWEuNQtxfafNgV",
+    "7VtfL8fvgNfhz17qKRMjzQEXgbdpnHHHQRh54R9jP2RJ",
+    "7hTckgnGnLQR6sdH7YkqFTAA7VwTfYFaZ6EhEsU3saCX",
+    "9rPYyANsfQZw3DnDmKE3YCQF5E8oD89UXoHn9JFEhJUz",
+    "AVmoTthdrX6tKt4nDjco2D775W2YK3sDhxPcMmzUAmTY",
+    "CebN5WGQ4jvEPvsVU4EoHEpgzq1VV7AbicfhtW4xC9iM",
+    "FWsW1xNtWscwNmKv6wVsU1iTzRN6wmmk3MjxRP5tT7hz",
+    "G5UZAVbAf46s7cKWoyKu8kYTip9DGTpbLZ2qa9Aq69dP"
+  ],
+  "layout": {
+    "sdkBytes": 1088,
+    "discriminator": "a7e8e8b1c86c727f",
+    "protocolHead": 41,
+    "protocolTail": 162,
+    "buybackOffset": 741,
+    "buybackEnd": 997
+  },
+  "genesis": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+  "finalizedSlot": 533364637,
+  "fixedBuybackAccounts": [
+    {
+      "key": "5YxQFdt3Tr9zJLvkFccqXVUwhdTWJQc1fFg2YPbxvxeD",
+      "present": true,
+      "owner": "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ",
+      "lamports": 527655560
+    },
+    {
+      "key": "9M4giFFMxmFGXtc3feFzRai56WbBqehoSeRE5GK7gf7",
+      "present": true,
+      "owner": "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ",
+      "lamports": 57960323
+    },
+    {
+      "key": "GXPFM2caqTtQYC2cJ5yJRi9VDkpsYZXzYdwYpGnLmtDL",
+      "present": true,
+      "owner": "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ",
+      "lamports": 53524885
+    },
+    {
+      "key": "3BpXnfJaUTiwXnJNe7Ej1rcbzqTTQUvLShZaWazebsVR",
+      "present": true,
+      "owner": "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ",
+      "lamports": 94135368
+    },
+    {
+      "key": "5cjcW9wExnJJiqgLjq7DEG75Pm6JBgE1hNv4B2vHXUW6",
+      "present": true,
+      "owner": "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ",
+      "lamports": 59964813
+    },
+    {
+      "key": "EHAAiTxcdDwQ3U4bU6YcMsQGaekdzLS3B5SmYo46kJtL",
+      "present": true,
+      "owner": "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ",
+      "lamports": 59785207
+    },
+    {
+      "key": "5eHhjP8JaYkz83CWwvGU2uMUXefd3AazWGx4gpcuEEYD",
+      "present": true,
+      "owner": "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ",
+      "lamports": 58369335
+    },
+    {
+      "key": "A7hAgCzFw14fejgCp387JUJRMNyz4j89JKnhtKU8piqW",
+      "present": true,
+      "owner": "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ",
+      "lamports": 52260100
+    }
+  ],
+  "global": {
+    "address": "4wTV1YmiEkRvAtNtsSGPtUrqRYQMe5SKy2uB4Jjaxnjf",
+    "owner": "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P",
+    "executable": false,
+    "length": 1088,
+    "sha256": "014a7821f22a4cbe6a9c6e8b25f17542dec749d9260bb08d9309d1caaad59a51",
+    "discriminator": "a7e8e8b1c86c727f",
+    "sdkPaddingBytes": 0,
+    "nativeBuyback": [
+      "5YxQFdt3Tr9zJLvkFccqXVUwhdTWJQc1fFg2YPbxvxeD",
+      "9M4giFFMxmFGXtc3feFzRai56WbBqehoSeRE5GK7gf7",
+      "GXPFM2caqTtQYC2cJ5yJRi9VDkpsYZXzYdwYpGnLmtDL",
+      "3BpXnfJaUTiwXnJNe7Ej1rcbzqTTQUvLShZaWazebsVR",
+      "5cjcW9wExnJJiqgLjq7DEG75Pm6JBgE1hNv4B2vHXUW6",
+      "EHAAiTxcdDwQ3U4bU6YcMsQGaekdzLS3B5SmYo46kJtL",
+      "5eHhjP8JaYkz83CWwvGU2uMUXefd3AazWGx4gpcuEEYD",
+      "A7hAgCzFw14fejgCp387JUJRMNyz4j89JKnhtKU8piqW"
+    ],
+    "nativeProtocol": [
+      "68yFSZxzLWJXkxxRGydZ63C6mHx1NLEDWmwN9Lb5yySg",
+      "6QgPshH1egekJ2TURfakiiApDdv98qfRuRe7RectX8xs",
+      "78i5hpHxbtmosSJdfJ74WzwdUr3eKWg9RbCPpBeAF78t",
+      "8RMFYhsVsfdGCuWPFLxMCbSpSesiofabDdNorGqFrBNe",
+      "9GDepfBcjJMvNgmijXWVWa97Am7VZYCqXx7kJV44E9ij",
+      "9ppkS5madL2uXozoEnMnZi5bKDq9jgdKkSavjWTS5NfW",
+      "DDMCfwbcaNYTeMk1ca8tr8BQKFaUfFCWFwBJq8JcnyCw",
+      "DRDBsRMst21CJUhwD16pncgiXnBrFaRAPvA2G6SUQceE"
+    ],
+    "rawKeyBytesMatchDecoded": true
+  },
+  "buyback": {
+    "matched": 8,
+    "sameOrder": true,
+    "sdkOnly": [],
+    "nativeOnly": []
+  },
+  "protocol": {
+    "matched": 0,
+    "sameOrder": false,
+    "sdkOnly": [
+      "62qc2CNXwrYqQScmEdiZFFAnJR262PxWEuNQtxfafNgV",
+      "7VtfL8fvgNfhz17qKRMjzQEXgbdpnHHHQRh54R9jP2RJ",
+      "7hTckgnGnLQR6sdH7YkqFTAA7VwTfYFaZ6EhEsU3saCX",
+      "9rPYyANsfQZw3DnDmKE3YCQF5E8oD89UXoHn9JFEhJUz",
+      "AVmoTthdrX6tKt4nDjco2D775W2YK3sDhxPcMmzUAmTY",
+      "CebN5WGQ4jvEPvsVU4EoHEpgzq1VV7AbicfhtW4xC9iM",
+      "FWsW1xNtWscwNmKv6wVsU1iTzRN6wmmk3MjxRP5tT7hz",
+      "G5UZAVbAf46s7cKWoyKu8kYTip9DGTpbLZ2qa9Aq69dP"
+    ],
+    "nativeOnly": [
+      "68yFSZxzLWJXkxxRGydZ63C6mHx1NLEDWmwN9Lb5yySg",
+      "6QgPshH1egekJ2TURfakiiApDdv98qfRuRe7RectX8xs",
+      "78i5hpHxbtmosSJdfJ74WzwdUr3eKWg9RbCPpBeAF78t",
+      "8RMFYhsVsfdGCuWPFLxMCbSpSesiofabDdNorGqFrBNe",
+      "9GDepfBcjJMvNgmijXWVWa97Am7VZYCqXx7kJV44E9ij",
+      "9ppkS5madL2uXozoEnMnZi5bKDq9jgdKkSavjWTS5NfW",
+      "DDMCfwbcaNYTeMk1ca8tr8BQKFaUfFCWFwBJq8JcnyCw",
+      "DRDBsRMst21CJUhwD16pncgiXnBrFaRAPvA2G6SUQceE"
+    ]
+  },
+  "buybackInNativeProtocol": [],
+  "elapsedMs": 308,
+  "endedAt": "2026-12-15T13:58:41.798Z"
+}

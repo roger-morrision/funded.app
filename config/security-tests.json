@@ -4044,7 +4044,8 @@
     {
       "path": "tests/custody-paired-wallet-preparation.test.mjs",
       "requiredTests": [
-        "paired wallet preparation requires the actual primary owner before dependency access"
+        "paired wallet preparation requires the actual primary owner before dependency access",
+        "paired wallet fixture rejects inherited and accessor options before copying any reference or opening storage"
       ]
     },
     {
@@ -4604,7 +4605,10 @@
         "paired Check receipt stays separate from Claim and is keyboard accessible across Rewards widths",
         "empty SOL refresh reaches paired X through the real controller and clears stale receipt actions",
         "Referrals controller checks only the retained receipt even with additional claimable fees",
-        "a manual continuation reveals later receipts while preserving the first page and refusing a changed identity"
+        "a manual continuation reveals later receipts while preserving the first page and refusing a changed identity",
+        "Referrals renders the merged receipt page without restarting the wallet refresh",
+        "Rewards referral panel renders the merged receipt page without restarting the wallet refresh",
+        "Rewards creator panel renders the merged receipt page without restarting the wallet refresh"
       ]
     },
     {
@@ -4748,6 +4752,68 @@
         "paired rent policy is fixed by the sealed preparation and cannot be selected by a supplied quote",
         "paired pristine reservations require a sealed destination allowance before signer re-entry",
         "paired v2 X funding assigns the idempotent vault ATA allowance to the authority and only the fee to the wallet"
+      ]
+    },
+    {
+      "path": "tests/finalized-message-fee.test.mjs",
+      "requiredTests": [
+        "finalized fees serialize exact legacy and v0 messages with a flat SDK commitment",
+        "finalized fees reject stale slots and unavailable fees returned through the installed SDK",
+        "finalized fees enforce safe integer slots and positive integer lamports without rewriting evidence",
+        "finalized fee errors propagate without a fallback quote or retry"
+      ]
+    },
+    {
+      "path": "tests/security/paired-claim-prefund.test.mjs",
+      "requiredTests": [
+        "paired v2 accepts only the exact native ATA prefund difference for both token programs and all wallet deliveries",
+        "paired v2 fully prefunded system destinations require allocation and assignment with no transfer",
+        "paired prefund rejects misattributed, incomplete, duplicate and unrecognized inner instructions",
+        "paired prefund still requires exact post-token ownership, native conservation and transaction-local delivery"
+      ]
+    },
+    {
+      "path": "tests/custody-paired-discovery.test.mjs",
+      "requiredTests": [
+        "selected discovery uses only the exact finalized automation recipients when local settlement and referral labels disagree",
+        "paired discovery omits missing, wrong owner, wrong bump and wrong creator automation even when local data names this wallet",
+        "paired discovery bounds one explicit native batch and rejects stale inventory, identity, generation and receipt cursors",
+        "selected paired discovery refuses an old native context and omits unmanaged sources before any native read",
+        "paired receipt and native discovery continuations are independent single-purpose requests",
+        "selected discovery pins the initialized quote mint owner and decimals for both supported token programs",
+        "paired listing rejects receipt generation or program changes and binds public authority, wallet and X identity to the page scope",
+        "paired discovery preserves creator history but offers no fresh payout for missing or contradictory native automation",
+        "selected quote identity requires a finalized native mint read at or after the automation observation",
+        "fresh paired responses echo the exact current deployment and receipt scope without exposing a stale or oversized handoff"
+      ]
+    },
+    {
+      "path": "tests/paired-private-claim.test.mjs",
+      "requiredTests": [
+        "paired private creator and Token-2022 referral bind whole units, quote and exact approval before submit",
+        "paired private lost execute reply rechecks only saved IDs on restart and validates terminal payment",
+        "paired private lost wallet archive reply is inspected before resuming the exact approval",
+        "paired private rejection and wallet changes do not relay or repeat an approval",
+        "paired private refuses conflicting envelope, signer, payout, program, fees and generation before the wallet",
+        "concurrent paired private clicks share one approval and one execution",
+        "independent discovery and receipt pages retain both orders across twelve unrelated initial launches",
+        "paired private reserves ATA rent even if a present account closes before inclusion",
+        "paired private empty listing can only inspect the original shown and clears it after verified payment",
+        "paired W1 receipt confirmation retires only the matching local uncertainty without entering wallet approval",
+        "paired private refuses insufficient SOL for the full maximum before approval",
+        "paired private prior selectors execute only a known archived or explicitly uninvoked original",
+        "paired private never retries an uncertain execution just because a later receipt still says archived",
+        "paired private single claim uses the existing approval coordinator with a sign-all-only provider",
+        "paired private referral levels preserve earlier paid totals when the second original is pending",
+        "paired private interrupted unsigned dialog retires only after exact expired proof and waits for an explicit later claim",
+        "paired private expiry never drops a signed partial, late approval, or uncertain execution",
+        "mixed paired referral selectors defer unsigned levels in either order and allow distinct unsealed null IDs"
+      ]
+    },
+    {
+      "path": "tests/paired-private-claim.browser.test.mjs",
+      "requiredTests": [
+        "paired private controllers page empty rewards, separate X receipts and recover a lost creator result after reload at all widths"
       ]
     }
   ]

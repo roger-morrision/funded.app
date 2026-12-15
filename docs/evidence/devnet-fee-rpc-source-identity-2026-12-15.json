@@ -1,0 +1,9 @@
+{
+  "rawGitSha256": "58f763fe35957c0ef39baeeae9ed542a2d9236a38b644674f397ffc30090d58c",
+  "rootWorkingSha256": "19bbff1ebc10721a00072c3e38afb3632f762084a1a2b116f9cd470d60c32b01",
+  "probeWorkingSha256": "a82f44eb03090c4604244d68c95bfdad5d9350bef39d8759b4253429b0b5d170",
+  "rawGitBytes": 642,
+  "probeWorkingBytes": 643,
+  "onlyCRLFConversion": true,
+  "verificationScope": "Probe executed working bytes; candidate raw Git/image checks retain strict byte equality and do not normalize."
+}

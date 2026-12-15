@@ -354,6 +354,13 @@
         "actual private promotion SQL refuses synthetic RICH decimals balance revision and stale fixed-provider capture before inserting an original",
         "actual private promotion SQL retains an explicitly operator-seeded expired negative fixture without refreshing or deleting it"
       ]
+    },
+    {
+      "path": "tests/native-linux/custody-paired-rent-bound.test.mjs",
+      "requiredTests": [
+        "private paired creator reserves recreation rent despite an existing ATA and recovers only its accepted original",
+        "private paired referral reserves recreation rent despite an existing ATA and recovers only its accepted original"
+      ]
     }
   ]
 }

@@ -1,0 +1,88 @@
+{
+  "revision": "b2ee0de08229bbe36e26ec62ee4a0c016a2a9f83",
+  "scope": "Scoped local engineering evidence. PostgreSQL, mounts and HTTP are real isolated components; wallet, provider and native transaction receipts are synthetic. No validator execution, deployment, production funds or live acceptance.",
+  "unit": {
+    "counts": {
+      "tests": 429,
+      "passed": 429,
+      "failed": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "required": 424,
+    "requiredPassed": 424,
+    "artifact": "tmp/devnet-b2ee-unit.json",
+    "sha256": "20ef329d7e3796f059150f33c8aca4292fe5a4e62af566339df2f260a9805066"
+  },
+  "source": {
+    "counts": {
+      "tests": 4,
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "required": 4,
+    "requiredPassed": 4,
+    "artifact": "tmp/devnet-b2ee-source.json",
+    "sha256": "8db12d769c27e118e9583235de57dfede41f0e6ab43a9020a040b5831f8ba26e"
+  },
+  "pairedRentNative": {
+    "counts": {
+      "tests": 6,
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "required": 2,
+    "requiredPassed": 2,
+    "sourceArchiveSha256": "2aa57de11e72fd29a69ca32006fdeeb2694bc79576dffc5cae0da58f3b185daf",
+    "reportSha256": "6ef72ff5c6398cfd2cbdca55c11a9af5dda8822d4c4b986531b99f8bdb0d3ea9",
+    "cleanupConfirmed": 5,
+    "runCount": 1,
+    "qualificationArtifact": "paired-rent-bound:tmp/paired-rent-native/qualification.json",
+    "qualificationSha256": "65d8f27609dad9a798b8bdabca1909c5a488b7f47007cbd3810f43ea6f7f60f6",
+    "limits": "Local synthetic RPC receipts and wallet. No live provider, real validator, deployment or production funds. Prefund CPI proof is covered separately in portable tests."
+  },
+  "discoveryBrowser": {
+    "authorCommit": "babe42334105bf076d4c64adb608cb2ff4a458fd",
+    "listingCommit": "cdfa7c280b0ec8e171eb66446384e34cb89f1694",
+    "rootAtomicIntegration": "e4e89951dae7cbcf0b4a83680275068f4cc735ac",
+    "sourceOverlayDigest": "770cc92873506c289a05dfdf5b73f21787d920e704d814d18a780dc4451d5b48",
+    "focusedIntegrationPassed": 51,
+    "chromiumPassed": 8,
+    "viewportWidths": [
+      320,
+      390,
+      900,
+      1280
+    ],
+    "devnetProductionBuildPassed": true,
+    "artifact": "paired-browser-claims:tmp/paired-final-manifest.json",
+    "sha256": "0eb7068ad09281c28fe006aa0ab7e2822779f625c0daa6a611f78a9f9b459072",
+    "limits": "Direct controllers and synthetic wallet/API/RPC. This overlay predates later prefund server changes. Not full index startup, candidate-image parity or live wallet acceptance."
+  },
+  "inventory": {
+    "securityFiles": 422,
+    "requiredTitles": 2704,
+    "nativeFiles": 39,
+    "nativeRequiredTitles": 166,
+    "countsArePassClaims": false
+  },
+  "writerCensus": {
+    "sites": 381,
+    "classificationsChanged": false,
+    "errors": []
+  },
+  "remaining": [
+    "Paid launch post-lock consent cutoff and fresh-process stored-consent recovery",
+    "Fresh paired launch and X funding/payment",
+    "Current integrated full-layer verification after pending runtime integration",
+    "New candidate build and stopped-image raw-byte parity",
+    "Actual approved host roles, signer mounts, metadata ingress, liability and restore qualification",
+    "Genuine Devnet owner/provider/cohort and on-chain acceptance before Mainnet"
+  ],
+  "mainnetActivated": false,
+  "w9Status": "complete and stopped"
+}
