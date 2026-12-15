@@ -1,9 +1,11 @@
+import {isStandardLaunchBudgetInspection} from './custody-launch-capacity.mjs';
+export {inspectStandardVaultBudget,inspectPromotionVaultBudget,requireStandardVaultCapacity} from './custody-launch-capacity.mjs';
 import assert from 'node:assert/strict';
 import bs58 from 'bs58';
 import * as factory from './postgres-store.mjs';
 import {isDeepStrictEqual as same} from 'node:util';
 import {processLifecycle} from './process-lifecycle.mjs';
-import {custodyHash,decodeCustodyWire,requireCustodyNativeQuote,requireCustodyNativeBalance} from './custody-native-costs.mjs';
+import {custodyHash,decodeCustodyWire,requireCustodyNativeQuote} from './custody-native-costs.mjs';
 import {requireCustodyRepositoryCommit} from './postgres/custody-reservations.mjs';
 import {requireCustodyNativeTerminal} from './custody-native-proof.mjs';
 import {custodyAliasKey} from './custody-identities.mjs';
@@ -19,56 +21,24 @@ import {evaluateCustodyPricePolicy} from './custody-price-policy.mjs';
 import {custodyManagedFundingMutationKind} from './custody-managed-funding.mjs';
 
 const mutations=new WeakMap(),reservations=new WeakMap(),originals=new WeakMap(),invocations=new WeakMap(),contributions=new WeakMap(),transports=new WeakMap();
-const inspections=new WeakMap(),inspectionWork=new WeakSet(),launchBudgetWork=new WeakSet(),launchBudgets=new WeakMap();
+const inspections=new WeakMap(),inspectionWork=new WeakSet();
 const transition=(kind,work)=>{mutations.set(work,kind);return work;};
 const payerLocks=(quote,authority)=>[...new Set([authority,...(quote?.payerLiabilities||[]).map(p=>p.payer),...(quote?.policy.agencyPriceBudget?[quote.policy.agencyPriceBudget.priceSigner]:[])])];
 const scope=(request,quote)=>{const aliasKey=custodyAliasKey(request);return{genesisHash:request.genesisHash,authority:request.authority,payerKeys:payerLocks(quote,request.authority),reservationId:custodyHash({domain:'custody-original-v1',genesisHash:request.genesisHash,authority:request.authority,messageHash:decodeCustodyWire(request.transactionBase64).messageHash}),aliasKey,aliasKeys:[aliasKey,...(quote?.economicAliases||[]).map(a=>custodyAliasKey(request,a))]};};
 const view=row=>({reservationId:row.reservationId,generationId:row.request.generationId,generationIdentityDigest:row.request.generationIdentityDigest,genesisHash:row.request.genesisHash,authority:row.request.authority,family:row.request.family,intentId:row.request.intentId,intentHash:row.request.intentHash,phase:row.request.phase,messageHash:row.messageHash,request:row.request,quote:row.quote,financialAdmission:false});
 export function requireCustodyJournalMutation(work){const kind=mutations.get(work)||custodyManagedFundingMutationKind(work);assert(kind,'Actual private custody journal transition required.');return kind;}
-// A pre-creation readiness check under the same operator + payer locks as
-// reservation. This read-only observation cannot reserve or sign anything.
-export async function inspectStandardVaultBudget({store,generation,balance,maximumDebitLamports,heldId=null}){
- const {context,policy}=requireDevnetGenerationAdmission(generation),{authority}=policy.generation.deployment;
- assert(context.custodyBootstrap&&context.store===store&&Number.isSafeInteger(maximumDebitLamports)&&maximumDebitLamports>0);
- const bank=requireCustodyNativeBalance(balance,{store,authority}),repo=factory.requireOwnedCustodyReservationRepository(store);
- const inspect=({row,metadata,generationState})=>{
-  assertDevnetGenerationStateCurrent(context,{devnetGenerations:{active:generationState}});
-  if(heldId){
-   const own=metadata.find(r=>r.launchHold?.preparationId===heldId);
-   assert(own?.authority===authority&&BigInt(own.maximumAuthorityDebitLamports)>=BigInt(maximumDebitLamports),'Retained Standard vault capacity unavailable.');
-  }
-  requireCustodyPayerBudgets({liabilities:[{payer:authority,maximumDebitLamports:String(maximumDebitLamports),floorLamports:'3000000000',floorComparison:'gte'}],
-   balances:[bank],metadata,includeNew:!heldId});
-  return {row,facts:true};
- };
- launchBudgetWork.add(inspect);
- const scope={authority,genesisHash:policy.generation.genesisHash,reservationId:custodyHash({domain:'standard-vault-budget',authority})};
- assert(await repo.inspectSourceAdmission(scope,inspect));assert.equal(factory.requireOwnedCustodyReservationRepository(store),repo);
- const capacity=Object.freeze({maximumAuthorityDebitLamports:String(maximumDebitLamports)});
- if(!heldId)launchBudgets.set(capacity,({row,metadata,generationState})=>{
-  assert.equal(factory.requireOwnedCustodyReservationRepository(store),repo);
-  const g=policy.generation;
-  assert(row.kind==='standard-v3-launch-send'&&row.maximumAuthorityDebitLamports===capacity.maximumAuthorityDebitLamports
-   &&row.binding.authority===authority&&row.binding.genesisHash===g.genesisHash&&row.binding.generationId===g.generationId
-   &&row.binding.generationIdentityDigest===generation.publicDescriptor().generationIdentityDigest,'Standard launch hold binding differs.');
-  inspect({row,metadata,generationState});
- });
- return capacity;
-}
-export function requireStandardVaultCapacity(capacity,locked){
- const validate=launchBudgets.get(capacity);assert(validate,'Actual Standard vault balance required.');
- launchBudgets.delete(capacity);validate(locked);
-}
 function replaceStandardLaunchHold(metadata,request,quote){
  const setup=quote.nativeSource?.setup;
- if(!setup?.standardAgency)return metadata;
+ if(!setup?.standardAgency&&!setup?.promotionAgency)return metadata;
+ assert(Boolean(setup.standardAgency)!==Boolean(setup.promotionAgency),'Exact distinct launch setup type required.');
+ const sendKind=setup.promotionAgency?'promotion-v3-launch-send':'standard-v3-launch-send';
  assert(request.adapter.kind==='reward-vault-v1'&&same(request.sources,[{kind:'protected-v3-launch-setup',mint:setup.mint,sourceHash:setup.setupId}]));
- const own=metadata.filter(r=>r.launchHold&&same(r.launchHold.binding,setup.binding)&&r.authority===request.authority
+ const own=metadata.filter(r=>r.launchHold?.kind===sendKind&&same(r.launchHold.binding,setup.binding)&&r.authority===request.authority
   &&r.launchHold.mint===setup.mint&&r.launchHold.signature===setup.native.signature);
  assert(own.length===1,'Exact retained Standard vault capacity required.');
  return metadata.filter(r=>r!==own[0]);
 }
-export function requireCustodyJournalInspection(work){if(launchBudgetWork.has(work))return 'launch-budget';assert(inspectionWork.has(work),'Actual private custody source inspection required.');return 'source-inspection';}
+export function requireCustodyJournalInspection(work){if(isStandardLaunchBudgetInspection(work))return 'launch-budget';assert(inspectionWork.has(work),'Actual private custody source inspection required.');return 'source-inspection';}
 export function requireCustodySourceAdmissionInspection(value,pins={}){const saved=requireScoped(inspections,value,pins,'source admission inspection');saved.check();return structuredClone(saved.descriptor);}
 function exactData(value,required,optional=[]){
  assert(value&&[Object.prototype,null].includes(Object.getPrototypeOf(value)),'Exact custody inspection data required.');const descriptors=Object.getOwnPropertyDescriptors(value),keys=Reflect.ownKeys(descriptors);

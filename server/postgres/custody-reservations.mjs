@@ -12,24 +12,28 @@ export function requireCustodyRepositoryCommit(receipt,repository){const saved=r
 export async function readLockedCustodyMetadata(query,scope,payerKeys){
     const metadata=(await query("SELECT reservation_id,authority,family,maximum_authority_debit::text,reserved_at_ms,terminal_slot,terminal_at_ms,payload#>>'{request,resourceKey}' AS resource_key,payload#>>'{quote,policy,resourceMode}' AS resource_mode,payload#>'{quote,payerLiabilities}' AS payer_liabilities,payload#>'{quote,policy,communityMintBudget}' AS community_mint_budget,payload#>>'{request,sources,0,mint}' AS mint,payload#>>'{request,phase}' AS phase,payload#>>'{terminal,actualAuthorityDebitLamports}' AS actual_authority_debit,payload->'signerInvocations' AS signer_invocations,payload#>'{quote,policy,agencyPriceBudget}' AS agency_price_budget FROM funded_private.custody_reservations WHERE genesis_hash=$1 AND (authority=$2 OR payload#>>'{quote,policy,agencyPriceBudget,priceSigner}'=ANY($3::text[]) OR EXISTS(SELECT 1 FROM jsonb_array_elements(COALESCE(payload#>'{quote,payerLiabilities}','[]'::jsonb)) AS p WHERE p->>'payer'=ANY($3::text[])) OR EXISTS(SELECT 1 FROM jsonb_array_elements(COALESCE(payload->'signerInvocations','[]'::jsonb)) AS i WHERE i->>'publicKey'=ANY($3::text[])))",[scope.genesisHash,scope.authority,payerKeys])).rows.map(r=>({reservationId:r.reservation_id,authority:r.authority,agencyPriceBudget:r.agency_price_budget,signerInvocations:r.signer_invocations||[],family:r.family,mint:r.mint,phase:r.phase,communityMintBudget:r.community_mint_budget,actualAuthorityDebitLamports:r.actual_authority_debit,maximumAuthorityDebitLamports:r.maximum_authority_debit,payerLiabilities:r.payer_liabilities||undefined,reservedAt:Number(r.reserved_at_ms),terminalSlot:r.terminal_slot===null?null:Number(r.terminal_slot),terminalAt:r.terminal_at_ms===null?null:Number(r.terminal_at_ms),resourceKey:r.resource_key,resourceMode:r.resource_mode||'exclusive'}));
  const holds=(await query(`SELECT h.payload FROM funded_private.sealed_entities h
-  WHERE h.bucket='custodyPreparations' AND h.payload->>'kind'='standard-v3-launch-send'
+  WHERE h.bucket='custodyPreparations' AND h.payload->>'kind' IN ('standard-v3-launch-send','promotion-v3-launch-send')
    AND h.payload#>>'{binding,genesisHash}'=$1 AND h.payload#>>'{binding,authority}'=ANY($2::text[])
    AND NOT EXISTS (SELECT 1 FROM funded_private.custody_reservations r
     WHERE r.genesis_hash=$1 AND r.authority=h.payload#>>'{binding,authority}'
      AND r.payload#>>'{request,adapter,kind}'='reward-vault-v1'
      AND r.payload#>>'{request,sources,0,kind}'='protected-v3-launch-setup'
-     AND r.payload#>>'{quote,nativeSource,setup,standardAgency}'='true'
+     AND ((h.payload->>'kind'='standard-v3-launch-send' AND r.payload#>>'{quote,nativeSource,setup,standardAgency}'='true')
+      OR (h.payload->>'kind'='promotion-v3-launch-send' AND r.payload#>>'{quote,nativeSource,setup,promotionAgency}'='true'))
      AND r.payload#>>'{quote,nativeSource,setup,mint}'=h.payload->>'mint'
      AND r.payload#>>'{quote,nativeSource,setup,native,signature}'=h.payload->>'signature'
      AND r.payload#>'{quote,nativeSource,setup,binding}'=h.payload->'binding')
    AND NOT EXISTS (SELECT 1 FROM funded_private.sealed_entities f
-    WHERE f.bucket='custodyPreparations' AND f.payload->>'kind'='standard-v3-launch-failed'
+    WHERE f.bucket='custodyPreparations' AND f.payload->>'kind'=CASE h.payload->>'kind'
+      WHEN 'promotion-v3-launch-send' THEN 'promotion-v3-launch-failed' ELSE 'standard-v3-launch-failed' END
      AND f.payload->>'sendId'=h.payload->>'preparationId' AND f.payload->>'signature'=h.payload->>'signature'
      AND f.payload->>'wireHash'=h.payload->>'wireHash' AND f.payload->'binding'=h.payload->'binding')`,[scope.genesisHash,payerKeys])).rows;
  for(const {payload:h} of holds){
+  assert(['standard-v3-launch-send','promotion-v3-launch-send'].includes(h.kind),'Unknown retained launch hold family.');
   assert(/^[1-9]\d*$/.test(h.maximumAuthorityDebitLamports),'Retained Standard vault capacity missing.');
-  metadata.push({reservationId:'standard-hold:'+h.preparationId,authority:h.binding.authority,maximumAuthorityDebitLamports:h.maximumAuthorityDebitLamports,
-   terminalSlot:null,family:'standard-launch',phase:'launch-hold',launchHold:h,signerInvocations:[]});
+  const promotion=h.kind==='promotion-v3-launch-send';
+  metadata.push({reservationId:(promotion?'promotion-hold:':'standard-hold:')+h.preparationId,authority:h.binding.authority,maximumAuthorityDebitLamports:h.maximumAuthorityDebitLamports,
+   terminalSlot:null,family:promotion?'promotion-launch':'standard-launch',phase:'launch-hold',launchHold:h,signerInvocations:[]});
  }
  return metadata;
 }

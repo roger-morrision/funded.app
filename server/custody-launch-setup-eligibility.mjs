@@ -20,6 +20,7 @@ import {standardDeveloperConfig,finalizedStandardDeveloperLock} from './custody-
 import {verifyLaunchServiceFee} from './launch-service-fee-proof.mjs';
 import {canonicalLaunchPolicy} from '../launch-policy-auth.js';
 import {trackProcessOperation} from './process-lifecycle.mjs';
+import {hasPromotionSetupEligibility,requirePromotionSetupEligibility,verifyPromotionSetupEligibility} from './custody-launch-promotion-setup.mjs';
 const eligibilities=new WeakMap();
 export function requireLaunchSetupContext(value){
  let context;try{context=requireMutableDevnetGenerationContext(value);}catch(error){
@@ -31,6 +32,7 @@ export function requireLaunchSetupContext(value){
  assertDevnetGenerationCustodyBootstrapCurrent(context.custodyBootstrap,context);factory.requireOwnedLaunchSetupRepository(context.store);factory.requireOwnedLaunchServiceQuoteRepository(context.store);return context;
 }
 export function requireRewardVaultSetupEligibility(value,pins){
+ if(hasPromotionSetupEligibility(value))return requirePromotionSetupEligibility(value,pins);
  const saved=eligibilities.get(value);assert(saved,'Actual private reward vault setup eligibility required.');const p=exact(pins,['context','mint','setupId']),context=requireLaunchSetupContext(p.context);saved.check();assert(saved.context===context&&saved.facts.mint===p.mint&&saved.facts.setupId===p.setupId,'Reward vault setup eligibility owner differs.');return structuredClone(saved.facts);
 }
 export function verifyRewardVaultSetupEligibility(options){
@@ -49,6 +51,9 @@ export function verifyRewardVaultSetupEligibility(options){
   const {setupId,createdAt,...material}=row;assert.equal(devnetGenerationDigest({domain:'funded.launch.reward-vault.setup.v1',...material}),setupId,'Private setup original digest differs.');
   const binding={generationId:g.generationId,generationIdentityDigest:digest,genesisHash:g.genesisHash,programId:g.deployment.programId,programDataSha256:g.deployment.programDataSha256,authority:g.deployment.authority};assert(same(row.binding,binding),'Private setup generation differs.');
   const terms=canonicalLaunchPolicy(row.registration);assert(same(terms,row.canonicalPolicy)&&devnetGenerationDigest(terms)===row.launchPolicyHash,'Retained creator policy differs.');
+  // Only the actual owned setup row chooses this branch. Its dedicated verifier
+  // independently rereads that original and never accepts a caller mode flag.
+  if(terms.promotion)return verifyPromotionSetupEligibility(input);
   if(captured.standardAgency)verifyStandardAgencyTerms(terms,captured.standardAgency);
   else assert(!terms.marketingAgency,'Pinned Standard agency policy required.');
   assert(!terms.promotion&&!terms.xUserId&&terms.solClaimPercent===0&&(terms.developerLockSeconds===undefined||captured.standardAgency),'Promotion, X and non-Standard developer prerequisites require their dedicated verifier.');

@@ -24,11 +24,11 @@ const tokenBytes=(mint,owner,amount,native=false)=>{const data=Buffer.alloc(Acco
  delegateOption:0,delegate:PublicKey.default,state:1,isNativeOption:native?1:0,isNative:native?2000000n:0n,
  delegatedAmount:0n,closeAuthorityOption:0,closeAuthority:PublicKey.default},data);return data;};
 
-export async function custodyPromotionQuoteNativeFixture(t,{market='pump-curve'}={}){
+export async function custodyPromotionQuoteNativeFixture(t,{market='pump-curve',residentReferences={}}={}){
  assert(['pump-curve','pump-swap'].includes(market));
  const richMint=key(70),pool=canonicalPumpPoolPda(richMint,NATIVE_MINT),payer=key(71),payerAta=getAssociatedTokenAddressSync(richMint,payer),
   standardAgency={revision:'42',promotionRecipient:String(key(84)),protocolUnits:agencyProtocolUnits(),selectedAgents:newLaunchAgencySelection(),rules:DEFAULT_AGENCY_RULES};
- const f=await devnetCustodyFixture(t,{launchServicePolicy:true,standardAgency,
+ const f=await devnetCustodyFixture(t,{launchServicePolicy:true,standardAgency,residentReferences,
   promotionLaunchPolicy:{fundedMint:String(richMint),configuredPool:String(pool),richAssetsRevision:'9'}});
  assert.equal(f.residentEnv.FUNDED_DEVNET_PROMOTION_LAUNCH_ENABLED,'true');
  const program=new PublicKey(f.policy.generation.deployment.programId),http={priceUsd:100,requests:[]},clock=(await f.control.query('SELECT floor(extract(epoch FROM clock_timestamp())*1000)::text AS now_ms')).rows[0].now_ms;

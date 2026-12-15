@@ -13,6 +13,7 @@ import {custodyHash,decodeCustodyWire} from './custody-native-costs.mjs';
 import {verifyCustodyNativeTransport} from './custody-native-transport.mjs';
 import {verifyCustodyNativeTerminal,requireCustodyNativeTerminal} from './custody-native-proof.mjs';
 import {publishStandardAgencyLaunch} from './custody-launch-publication.mjs';
+import {publishPromotionLaunch} from './custody-launch-promotion-publication.mjs';
 import {projectCustodyManagedReward} from './custody-managed-reward-projection.mjs';
 import {publishCustodyManagedFunding} from './custody-managed-funding.mjs';
 import {publishCustodyPumpCollection} from './custody-native-pump-collection-adapter.mjs';
@@ -35,13 +36,16 @@ export async function createCustodyResidentExecution(options){
  async function status(locked){const value=await history.read(locked);check();assert(value?.record,'Actual redacted custody history required.');return{schemaVersion:1,...value.record,financialAdmission:false};}
  async function reconcile(locked,row){
   const standard=row.request.adapter.kind==='reward-vault-v1'&&row.quote.nativeSource?.setup?.standardAgency===true;
+  const promotion=row.request.adapter.kind==='reward-vault-v1'&&row.quote.nativeSource?.setup?.promotionAgency===true;
+  assert(!(standard&&promotion),'A retained vault original must have one private launch type.');
   const collection=row.request.adapter.kind==='pump-curve-sol-collection';
   const managedFunding=row.request.adapter.kind==='v3-reward-funding-sol'&&Boolean(row.quote.nativeSource?.v3Funding?.descriptor?.standard);
   const direct=row.request.adapter.kind==='v3-direct-disbursement-sol';
   const settlement=row.request.adapter.kind==='v3-settlement-sol';
-  if(row.original&&(!row.terminal||(standard||direct||settlement||collection||managedFunding)&&row.terminal.outcome==='succeeded'||row.request.adapter.kind==='v3-reward-funding-sol'&&!row.fundingEvent)){
+  if(row.original&&(!row.terminal||(standard||promotion||direct||settlement||collection||managedFunding)&&row.terminal.outcome==='succeeded'||row.request.adapter.kind==='v3-reward-funding-sol'&&!row.fundingEvent)){
    const saved=await journal.recoverOriginal(locked),proof=await verifyCustodyNativeTerminal({store,generation,original:saved.original});
    if(standard&&row.terminal)assert(proof,'Finalized Standard vault original requires recovery.');
+   if(promotion&&row.terminal)assert(proof,'Finalized promotion vault original requires original-only publication recovery.');
    if((direct||settlement||collection||managedFunding)&&row.terminal)assert(proof,'Finalized settlement original requires recovery.');
    if(proof){
     if(!row.terminal)await journal.publishTerminal({original:saved.original,proof});
@@ -51,6 +55,7 @@ export async function createCustodyResidentExecution(options){
      if(managedFunding)await projectCustodyManagedReward({store,generation,evidence});
     }
     if(terminal.outcome==='succeeded'&&standard)await publishStandardAgencyLaunch({store,generation,original:saved.original,proof});
+    if(terminal.outcome==='succeeded'&&promotion)await publishPromotionLaunch({store,generation,original:saved.original,proof});
     if(terminal.outcome==='succeeded'&&collection)await publishCustodyPumpCollection({store,generation,original:saved.original,proof});
     if(terminal.outcome==='succeeded'&&direct)await publishCustodyDirect({store,generation,original:saved.original,proof});
     if(terminal.outcome==='succeeded'&&settlement)await publishCustodyV3Settlement({store,generation,original:saved.original,proof});

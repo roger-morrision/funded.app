@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {requireStandardAgencyPublication} from './custody-launch-publication.mjs';
+import {verifyPromotionBurnReceipt} from './custody-launch-promotion-setup.mjs';
 import {randomUUID} from 'node:crypto';
 import {isDeepStrictEqual} from 'node:util';
 import {PublicKey} from '@solana/web3.js';
@@ -82,7 +83,7 @@ export function createGenerationLaunchAdmission({context}){
   }
   const metadata=await store.readMetadata(mint);if(!metadata||await metadataStatementHash(metadata)!==row.metadataStatementHash)fail('native metadata is not the prepared signed original');
   await registeredLaunchMetadata({proof,record:metadata,inputUri:proof.uri,cluster:'devnet'});await assertDevnetGenerationReleaseCurrent(context);
-  const handle=Object.freeze({}),saved={context,row,proof:freeze(proof),transaction,metadata,validatedPolicies:new Map()};creations.set(handle,saved);return Object.freeze({creation:handle,proof:saved.proof});
+  const handle=Object.freeze({}),saved={context,row,proof:freeze(proof),transaction,metadata,validatedPolicies:new Map(),promotionReceipts:new Map()};creations.set(handle,saved);return Object.freeze({creation:handle,proof:saved.proof});
  }
  function creation(value){const saved=creations.get(value);if(!saved||saved.context!==context)fail('requires a private native creation proof');return saved;}
  function pairTerms(record){return Object.fromEntries(['chain','cluster','genesisHash','mint','signature','slot','feePayer','creator','name','symbol','uri','createdTimestamp','blockTime','tokenProgram','quoteMint'].map(name=>[name,record?.[name]]));}
@@ -93,15 +94,28 @@ export function createGenerationLaunchAdmission({context}){
   if(record.policyStatement!==undefined&&record.policyStatement!==statement||terms.cluster!=='devnet'||terms.mint!==row.mint||terms.creatorWallet!==row.creator||terms.transaction!==proof.signature||terms.feeRouterProgramId!==g.deployment.programId||terms.feeRouterInitialAuthority!==g.deployment.authority||terms.feeRouter!==proof.creator||record.metadataUri!==proof.uri)fail('signed registration policy differs from native creation');
   if(record.policyAuthorization){await verifyAtomicLaunchAuthorization({transaction:saved.transaction,signature:proof.signature,policy:record,metadata:saved.metadata,authorization:record.policyAuthorization,programId:g.deployment.programId,cluster:'devnet',enabled:configuredDevnetProgram('devnet',g.deployment.programId)?.atomicLaunchV1===true});}
   else{if(row.creatorAuthorization?.kind==='mint-launch-v1')fail('mint metadata requires its atomic creator commitment');let signature;try{signature=bs58.decode(record.policySignature);}catch{fail('creator policy signature is invalid');}if(signature.length!==64||!nacl.sign.detached.verify(new TextEncoder().encode(statement),signature,key(row.creator).toBytes()))fail('creator policy signature is invalid');}
+  let promotionReceiptHash;
+  if(terms.promotion){
+   if(!terms.marketingAgency||terms.solClaimPercent!==0||terms.xUserId||terms.developerLockSeconds!==undefined)fail('promotion requires dedicated agency terms');
+   const receipt=record.creatorLaunchBurn?.receipt;
+   verifyPromotionBurnReceipt({transaction:saved.transaction,terms,...(receipt===undefined?{}:{receipt})});
+   if(receipt!==undefined){
+    const expected={generationId:g.generationId,generationIdentityDigest:digests.generationIdentityDigest,genesisHash:g.genesisHash,programId:g.deployment.programId,programDataSha256:g.deployment.programDataSha256,authority:g.deployment.authority,runtimeReleaseDigest:digests.runtimeReleaseDigest};
+    if(!isDeepStrictEqual(receipt.binding,expected)||row.createdUnderRuntimeReleaseDigest!==undefined&&row.createdUnderRuntimeReleaseDigest!==digests.runtimeReleaseDigest)fail('promotion original release differs; explicit migration required');
+    promotionReceiptHash=devnetGenerationDigest(receipt);
+   }
+  }
   await verifyDevnetGenerationNativeContext({policy,connection,minContextSlot:proof.slot});
   const readiness=await verifyV3LaunchRouterReadiness({connection:nativeConnection(proof.slot),readEvidence:(reader,program)=>readProgramDataEvidence(reader,program,{cluster:'devnet',rpcUrl:''}),programId:g.deployment.programId,expectedProgramDataSha256:g.deployment.programDataSha256,cluster:'devnet',mint:row.mint,creatorWallet:row.creator,initialAuthority:g.deployment.authority,split:terms.protocolSplit,directedShares:terms,requireProtectedPolicy:true,agencySelection:terms.marketingAgency||null});
   if(!readiness.ready)fail('native immutable protected router policy differs');await assertDevnetGenerationReleaseCurrent(context);
-  const hash=devnetGenerationDigest(terms);saved.validatedPolicies.set(hash,statement);return Object.freeze({launchPolicyHash:hash});
+  const hash=devnetGenerationDigest(terms);saved.validatedPolicies.set(hash,statement);if(terms.promotion)saved.promotionReceipts.set(hash,promotionReceiptHash);return Object.freeze({launchPolicyHash:hash});
  }
  function registeredSource(saved,record,kind){
   const {row,proof}=saved;if(kind!==row.kind||record?.mint!==row.mint||record.signature!==proof.signature)fail('registration differs from original preparation');
   const plain=kind==='plain-pair-launch',policyHash=devnetGenerationDigest(plain?pairTerms(record):canonicalLaunchPolicy(record));if(saved.validatedPolicies.get(policyHash)!==(plain?'plain-pair-launch':launchPolicyStatement(record)))fail('native validated persisted launch policy required');
-  const source={version:1,key:{kind,mint:row.mint},binding,native:{signature:proof.signature,slot:proof.slot,blockTime:proof.blockTime,tokenProgram:proof.tokenProgram,...(plain?{quoteMint:proof.quoteMint}:{})},creator:row.creator,preparationId:row.id,metadataStatementHash:row.metadataStatementHash,[plain?'pairLaunchHash':'launchPolicyHash']:policyHash,createdUnderRuntimeReleaseDigest:row.createdUnderRuntimeReleaseDigest};source.sourceHash=devnetGenerationDigest(source);
+  const promotion=!plain&&canonicalLaunchPolicy(record).promotion,promotionReceiptHash=promotion?saved.promotionReceipts.get(policyHash):undefined;
+  if(promotion&&(!promotionReceiptHash||promotionReceiptHash!==devnetGenerationDigest(record.creatorLaunchBurn?.receipt)))fail('promotion requires its exact native verified public receipt');
+  const source={version:1,key:{kind,mint:row.mint},binding,native:{signature:proof.signature,slot:proof.slot,blockTime:proof.blockTime,tokenProgram:proof.tokenProgram,...(plain?{quoteMint:proof.quoteMint}:{})},creator:row.creator,preparationId:row.id,metadataStatementHash:row.metadataStatementHash,[plain?'pairLaunchHash':'launchPolicyHash']:policyHash,createdUnderRuntimeReleaseDigest:row.createdUnderRuntimeReleaseDigest,...(promotion?{promotionReceiptHash}:{})};source.sourceHash=devnetGenerationDigest(source);
   return source;
  }
  function bind(state,{creation:value,record,kind}={}){
@@ -125,6 +139,7 @@ export function createGenerationLaunchAdmission({context}){
   await verifyPolicy({creation:checked.creation,record});
   const saved=creation(checked.creation);
   for(const release of registry.releases){
+   if(canonicalLaunchPolicy(record).promotion&&release.digest!==digests.runtimeReleaseDigest)continue;
    const expected=registeredSource({...saved,row:{...row,createdUnderRuntimeReleaseDigest:release.digest}},record,row.kind);
    if(expected.sourceHash===stored.sourceHash)return expected;
   }
