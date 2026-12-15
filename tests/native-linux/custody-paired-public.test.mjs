@@ -3,6 +3,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
+import fs from 'node:fs';
+import {syncBuiltinESMExports} from 'node:module';
 import {mkdtemp,rm,writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
@@ -61,7 +63,8 @@ async function exercise(t,kind){
    env:{...env,CORS_ORIGIN:origin,FUNDED_V3_FEE_ROUTER_PROGRAM_ID:i.programId}});
   return referralAuth;
  }
- const auth=start(),cookie=await login(auth,paired.keys.wallet),foreign=await login(auth,Keypair.fromSeed(new Uint8Array(32).fill(72)));
+ const auth=start(),foreign=await login(auth,Keypair.fromSeed(new Uint8Array(32).fill(72)));
+ let cookie=await login(auth,paired.keys.wallet);
  publicServer=createServer((req,res)=>{void route(req,res,new URL(req.url,origin)).then(handled=>{
   if(!handled){res.writeHead(404);res.end();}
  }).catch(()=>{res.writeHead(500);res.end('{}');});});
@@ -91,9 +94,24 @@ async function exercise(t,kind){
  const approve={...ref,action:'submit-wallet',walletTransactionBase64};
  await call(approve,503,foreign);assert(!calls.includes('/custody/paired/submit-wallet'));
  assert.equal((await call(approve)).status,'wallet-archived');assert.equal((await rows()).length,0);
- await stopApp();start();const prior=calls.length;
+ await stopApp();const restarted=start();const prior=calls.length;
  const restored=await call(prepare);assert.equal(restored.status,'wallet-archived');assert.equal(restored.preparationId,p.preparationId);
  assert.equal(restored.unsignedTransactionBase64,undefined);assert.deepEqual(calls.slice(prior),['/custody/paired/inspect']);
+ if(kind==='creator'){
+  // The first two opens authenticate inspection at the app and resident.
+  // Advance the synthetic clock during the subsequent app-side token read.
+  // No paired execute may leave the app with the now-expired wallet login.
+  let opens=0,expired=false;const open=fs.openSync,now=Date.now;
+  const clock=t.mock.method(Date,'now',()=>now()+(expired?3600001:0));
+  const files=t.mock.method(fs,'openSync',function(...args){
+   if(args[0]===tokenFile&&++opens===3)expired=true;
+   return open.apply(this,args);
+  });
+  syncBuiltinESMExports();
+  try{await call(execute,503);}finally{files.mock.restore();syncBuiltinESMExports();clock.mock.restore();}
+  assert(expired);assert(!calls.includes('/custody/paired/execute'));assert.equal((await rows()).length,0);
+  cookie=await login(restarted,paired.keys.wallet);
+ }
  let sends=0;
  f.connection.sendRawTransaction=async(raw,options)=>{
   assert.equal(++sends,1);assert.equal(options.maxRetries,0);

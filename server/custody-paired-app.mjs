@@ -11,7 +11,18 @@ import {pairedData,requirePairedFundingEnabled} from './custody-paired-source.mj
 import {pairedPublicRequest,pairedInspectionScope} from './custody-paired-public-protocol.mjs';
 import {trackProcessOperation} from './process-lifecycle.mjs';
 
-const owners=new WeakMap();
+const owners=new WeakMap(),handoffs=new WeakMap();
+export function requireLivePairedSession(scope,latest){
+ assert(latest?.wallet===scope.wallet&&latest.expiresAt===scope.expiresAt&&scope.expiresAt>Date.now(),
+  'Paired wallet session changed or expired.');
+}
+export async function authorizePairedHandoff(cap,{store,generation,scope}){
+ const saved=handoffs.get(cap);
+ assert(saved&&saved.store===store&&saved.generation===generation,'Actual paired app session required.');
+ assert.deepEqual(scope,saved.scope);
+ await saved.current();
+ assert(handoffs.get(cap)===saved);
+}
 export function requireCustodyPairedApp(app,{store}){
  const saved=owners.get(app);assert(saved&&saved.store===store,'Owned paired app required.');saved.check();return app;
 }
@@ -45,18 +56,21 @@ export function createCustodyPairedApp(options){
    const current=async()=>{
     check();await generation.assertReleaseCurrent();
     const latest=await referralAuth.session(token);
-    assert(latest?.wallet===wallet&&latest.expiresAt>Date.now()&&expiresAt>Date.now()&&enabled(kind));
+    requireLivePairedSession(session,latest);assert(enabled(kind));
    };
    const {preparationId,intentId,messageHash}=request;
    if(request.action!=='prepare'&&request.generationId!==generationId)return refused(409,'The saved claim belongs to a different generation.');
    const scope=pairedInspectionScope({schemaVersion:1,wallet,mint,kind,expiresAt,generationId,generationIdentityDigest,
     original:request.action==='prepare'?null:{preparationId,intentId,messageHash}},generation.publicDescriptor());
    await current();
-   const inspection=await custodyClient.inspectPairedFunding(scope);
-   await current();
-   const results=await custodyClient.performPairedFunding({inspection,request});
-   await current();
-   return{status:200,body:{schemaVersion:1,mode:'paired-private-v1',generationId,wallet,mint,kind,results,financialAdmission:false}};
+   const handoff=Object.freeze({});handoffs.set(handoff,{store,generation,scope,current});
+   try{
+    const inspection=await custodyClient.inspectPairedFunding({scope,handoff});
+    await current();
+    const results=await custodyClient.performPairedFunding({inspection,request});
+    await current();
+    return{status:200,body:{schemaVersion:1,mode:'paired-private-v1',generationId,wallet,mint,kind,results,financialAdmission:false}};
+   }finally{handoffs.delete(handoff);}
   }catch{return refused(503,'Check the original pair-token claim before continuing.');}
  }
  check();

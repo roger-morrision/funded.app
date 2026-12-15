@@ -131,3 +131,19 @@ test('paired wallet archive replies retain immutable IDs and cannot report any t
  for(const patch of [{status:'recovery-only'},{status:'paid'},{preparationId:'b'.repeat(64)},{intentId:'a'.repeat(64)},{wire:'bytes'}])
   assert.throws(()=>pairedArchiveResponse({...response,...patch},target));
 });
+test('a delayed paired handoff rejects expired or changed sessions and an injected session capability',async()=>{
+ const {requireLivePairedSession,authorizePairedHandoff}=await import('../server/custody-paired-app.mjs');
+ const {scope}=await example(),latest={wallet:scope.wallet,expiresAt:scope.expiresAt};
+ const delayed=Promise.withResolvers();let posted=false;
+ const operation=(async()=>{
+  await delayed.promise;
+  requireLivePairedSession(scope,latest);posted=true;
+ })();
+ const {mock}=await import('node:test');
+ const now=mock.method(Date,'now',()=>scope.expiresAt);
+ try{delayed.resolve();await assert.rejects(operation);assert.equal(posted,false);}finally{now.mock.restore();}
+ requireLivePairedSession(scope,latest);
+ for(const changed of [null,{...latest,wallet:scope.mint},{...latest,expiresAt:scope.expiresAt+1}])
+  assert.throws(()=>requireLivePairedSession(scope,changed));
+ await assert.rejects(authorizePairedHandoff(Object.freeze({}),{scope,store:{},generation:{}}));
+});

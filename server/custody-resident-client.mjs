@@ -18,6 +18,7 @@ import {readCustodyResidentToken} from './custody-resident-token.mjs';
 import {trackProcessOperation} from './process-lifecycle.mjs';
 import {pairedReceiptSource,pairedReceiptScope,pairedReceiptResponse} from './paired-claim-recovery.mjs';
 import {requirePairedFundingEnabled} from './custody-paired-source.mjs';
+import {authorizePairedHandoff} from './custody-paired-app.mjs';
 import {pairedInspectionScope,pairedInspectionResponse,pairedPublicRequest,pairedNextAction,pairedPromptResponse,
  pairedWalletWire,pairedArchiveResponse,pairedActionResponse} from './custody-paired-public-protocol.mjs';
 const clients=new WeakMap(),pairedOwners=new WeakMap();
@@ -54,9 +55,16 @@ export function createCustodyResidentClient(options){
  async function read(locked){check();const result=await history.read(locked);check();assert(result?.record,'Actual redacted custody history required.');return{schemaVersion:1,...result.record,financialAdmission:false};}
  async function current(){check();await generation.assertReleaseCurrent();check();}
  function typedApp(){check();assert(!owned.context.residentBootstrap&&!owned.context.custodyBootstrap&&!owned.context.priceBootstrap&&requirePostgresStoreIsolation(store).component==='app'&&validateDevnetGenerationCustodyAPISelection(env),'Actual selected app custody reader required.');}
- async function postPrepared(operation,payload){
+ async function postPrepared(operation,payload,paired){
   typedApp();await current();typedApp();const url=new URL(env.FUNDED_SIGNER_URL||'');assert(['http:','https:'].includes(url.protocol)&&url.pathname==='/'&&!url.username&&!url.password&&!url.search&&!url.hash,'Pinned resident endpoint invalid.');
   const token=readCustodyResidentToken(env);await current();typedApp();
+  if(operation.startsWith('paired/')){
+   const {handoff,scope}=paired;
+   await authorizePairedHandoff(handoff,{store,generation,scope});
+   typedApp();requirePairedFundingEnabled(env,scope.kind);
+   // No awaited release, source or identity checks after this final fence.
+   assert(scope.expiresAt>Date.now());
+  }
   return fetch(new URL('/custody/'+operation,url),{method:'POST',redirect:'error',signal:AbortSignal.timeout(30000),headers:{authorization:'Bearer '+token,'content-type':'application/json'},body:JSON.stringify(payload)});
  }
  async function publicResponse(response){
@@ -193,11 +201,11 @@ export function createCustodyResidentClient(options){
  // original wallet session between these two operations.
  const inspections=new WeakMap();
  const inspectPairedFunding=value=>run(async()=>{
-  typedApp();const scope=pairedInspectionScope(value,generation.publicDescriptor());
+  typedApp();const {scope:source,handoff}=exact(value,['scope','handoff']),scope=pairedInspectionScope(source,generation.publicDescriptor());
   requirePairedFundingEnabled(env,scope.kind);
-  const result=pairedInspectionResponse(await publicResponse(await postPrepared('paired/inspect',scope)),scope);
+  const result=pairedInspectionResponse(await publicResponse(await postPrepared('paired/inspect',scope,{handoff,scope})),scope);
   await current();typedApp();assert(scope.expiresAt>Date.now());
-  const inspection=Object.freeze({});inspections.set(inspection,{scope,results:result.results});return inspection;
+  const inspection=Object.freeze({});inspections.set(inspection,{scope,handoff,results:result.results});return inspection;
  });
  const performPairedFunding=value=>run(async()=>{
   const {inspection,request}=exact(value,['inspection','request']),saved=inspections.get(inspection);
@@ -212,7 +220,7 @@ export function createCustodyResidentClient(options){
   const pin=['execute','prepare'].includes(action)?await source():null;
   const send=async(operation,body)=>{
    assert(scope.expiresAt>Date.now());
-   return publicResponse(await postPrepared(operation,body));
+   return publicResponse(await postPrepared(operation,body,saved));
   };
   const ref={schemaVersion:1,...original};let response;
   if(action==='prepare'){
