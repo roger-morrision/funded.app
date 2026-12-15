@@ -17,6 +17,9 @@ import {custodyHash,decodeCustodyWire} from './custody-native-costs.mjs';
 import {readCustodyResidentToken} from './custody-resident-token.mjs';
 import {trackProcessOperation} from './process-lifecycle.mjs';
 import {pairedReceiptSource,pairedReceiptScope,pairedReceiptResponse} from './paired-claim-recovery.mjs';
+import {requirePairedFundingEnabled} from './custody-paired-source.mjs';
+import {pairedInspectionScope,pairedInspectionResponse,pairedPublicRequest,pairedNextAction,pairedPromptResponse,
+ pairedWalletWire,pairedArchiveResponse,pairedActionResponse} from './custody-paired-public-protocol.mjs';
 const clients=new WeakMap(),pairedOwners=new WeakMap();
 export function requireOwnedPairedRecovery(facade,{store}){
  const client=pairedOwners.get(facade);
@@ -186,6 +189,47 @@ export function createCustodyResidentClient(options){
   return result;
  });
  const pairedRecovery=Object.freeze({listPairedReceipts:input=>receipt(input,false),recoverPairedReceipt:input=>receipt(input,true)});
+ // Only this reader can consume the inspection. The app rechecks the
+ // original wallet session between these two operations.
+ const inspections=new WeakMap();
+ const inspectPairedFunding=value=>run(async()=>{
+  typedApp();const scope=pairedInspectionScope(value,generation.publicDescriptor());
+  requirePairedFundingEnabled(env,scope.kind);
+  const result=pairedInspectionResponse(await publicResponse(await postPrepared('paired/inspect',scope)),scope);
+  await current();typedApp();assert(scope.expiresAt>Date.now());
+  const inspection=Object.freeze({});inspections.set(inspection,{scope,results:result.results});return inspection;
+ });
+ const performPairedFunding=value=>run(async()=>{
+  const {inspection,request}=exact(value,['inspection','request']),saved=inspections.get(inspection);
+  assert(saved,'Actual paired reader inspection required.');inspections.delete(inspection);
+  const {scope,results}=saved,{kind,wallet,mint,original}=scope,input=pairedPublicRequest(request);
+  const action=pairedNextAction(input,scope,results),descriptor=generation.publicDescriptor();
+  typedApp();pairedInspectionScope(scope,descriptor);requirePairedFundingEnabled(env,kind);
+  if(action==='inspect')return results;
+  // A late wallet reply is archived before checking any new eligibility.
+  // Recovery never depends on the availability of a new preparation.
+  const source=async()=>pairedReceiptSource(await store.read(),descriptor,g.deployment,scope);
+  const pin=['execute','prepare'].includes(action)?await source():null;
+  const send=async(operation,body)=>{
+   assert(scope.expiresAt>Date.now());
+   return publicResponse(await postPrepared(operation,body));
+  };
+  const ref={schemaVersion:1,...original};let response;
+  if(action==='prepare'){
+   const raw=await send('paired/prepare',{schemaVersion:1,kind,mint,wallet});
+   response=pairedPromptResponse(raw,scope,g.deployment.authority).results;
+  }else if(action==='submit-wallet'){
+   const walletTransactionBase64=pairedWalletWire(input.walletTransactionBase64,results[0],g.deployment.authority);
+   response=[pairedArchiveResponse(await send('paired/submit-wallet',{...ref,walletTransactionBase64}),scope)];
+  }else{
+   assert(action==='execute'||action==='recover');
+   const raw=await send(action==='execute'?'paired/execute':'paired/recover',ref);
+   response=[pairedActionResponse(raw,scope,results[0])];
+  }
+  if(pin)assert.equal(await source(),pin);
+  await current();typedApp();requirePairedFundingEnabled(env,kind);assert(scope.expiresAt>Date.now());
+  return response;
+ });
  const captureCommunity=value=>run(async()=>{
   const input=communityCaptureInput(value);
   typedApp();await current();
@@ -203,7 +247,7 @@ export function createCustodyResidentClient(options){
   return verifyCommunityCaptureSummary(raw,record);
  });
  const client=Object.freeze({
-  pairedRecovery,
+  pairedRecovery,inspectPairedFunding,performPairedFunding,
   captureCommunity,
   prepare,inspectPreparation,inspectSuccessor,submitDirectWallet,executePrepared:input=>preparedRequest(input,'execute'),recoverPrepared:input=>preparedRequest(input,'recover'),
   readHistory:input=>run(()=>read(scope(input))),

@@ -32,7 +32,7 @@ export async function createCustodyPreparedExecution(options){
   }
   return owner.receipt(input);
  });
- const pairedActions=new Map([['/custody/paired/prepare',pairedPrepare],['/custody/paired/submit-wallet',pairedSubmitWallet],
+ const pairedActions=new Map([['/custody/paired/inspect',v=>run(()=>intake().inspect(v))],['/custody/paired/prepare',pairedPrepare],['/custody/paired/submit-wallet',pairedSubmitWallet],
   ['/custody/paired/execute',v=>pairedOriginal(v,true)],['/custody/paired/recover',v=>pairedOriginal(v,false)]]);
  const prepare=value=>run(async()=>{const input=exact(value,['schemaVersion','kind','inputs']);assert.equal(input.schemaVersion,1);return producer.prepare({kind:input.kind,inputs:input.inputs});});
  const inspectSuccessor=value=>run(async()=>{const input=exact(value,['schemaVersion','preparationId','successorId']);assert.equal(input.schemaVersion,1);return producer.inspectSuccessor({preparationId:input.preparationId,successorId:input.successorId});});

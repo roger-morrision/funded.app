@@ -7,6 +7,7 @@ import {requireOwnedPairedClaimService} from '../paired-claim-service.mjs';
 import {readJsonBody} from '../request-body.mjs';
 import {pairedReceiptRequest} from '../paired-claim-recovery.mjs';
 import {requireOwnedPairedRecovery} from '../custody-resident-client.mjs';
+import {requireCustodyPairedApp} from '../custody-paired-app.mjs';
 import {requireOwnedPairedXClaimService} from '../paired-x-claim-service.mjs';
 
 const ROUTE = /^\/api\/tokens\/([1-9A-HJ-NP-Za-km-z]{32,44})\/paired-claim\/(creator|referral|x)$/;
@@ -22,8 +23,10 @@ export async function discoverPairedReceipts({claims,enabled,cursor,read}){
 // A retained native receipt can be checked without admitting a fresh claim.
 export function createPairedTokenClaimRoutes({ store, referralSession, xSession = async () => null, solanaCluster, solanaRpcUrl,
   respond, env = process.env, connectionFactory = (url, commitment) => new Connection(url, commitment),
-  originAllowed = allowedAuthOrigin, listRows = pairedClaimRows,pairedClaimService=null,pairedXClaimService=null,pairedRecovery=null,body=req=>readJsonBody(req,{maxBytes:20000}) }) {
+  originAllowed = allowedAuthOrigin, listRows = pairedClaimRows,pairedClaimService=null,pairedXClaimService=null,pairedRecovery=null,pairedApp=null,body=req=>readJsonBody(req,{maxBytes:20000}) }) {
   const recovery=pairedRecovery?requireOwnedPairedRecovery(pairedRecovery,{store}):null;
+  const selected=pairedApp?requireCustodyPairedApp(pairedApp,{store}):null;
+  if(selected&&!recovery)throw Error('Selected paired claims require private receipt recovery.');
   const service=pairedClaimService?requireOwnedPairedClaimService(pairedClaimService,{store}):null;
   const xService=pairedXClaimService?requireOwnedPairedXClaimService(pairedXClaimService,{store}):null;
   const json = (res, ...args) => { respond(res, ...args); return true; };
@@ -64,9 +67,12 @@ export function createPairedTokenClaimRoutes({ store, referralSession, xSession 
       const {claims}=page;
       const coins = Object.fromEntries(claims.map(row => [row.mint, { name:String(state.launches?.[row.mint]?.name || '').slice(0, 64),
         symbol:String(state.launches?.[row.mint]?.symbol || '').slice(0, 16) }]));
-      return json(res, 200, { wallet:session.wallet, ...page, coins, enabled:true,
-        kinds:service?service.executionCapabilities():Object.fromEntries(Object.keys(FLAGS).map(kind => [kind, false])),
-        executionUnavailable:{code:'PAIRED_CLAIM_ARCHIVE_UNAVAILABLE',error:pairedClaimExecutionError().message} });
+      const kinds=selected?Object.fromEntries(Object.keys(FLAGS).map(kind=>[kind,kind!=='x'&&enabled(kind)&&selected.enabled(kind)]))
+        :service?service.executionCapabilities():Object.fromEntries(Object.keys(FLAGS).map(kind => [kind, false]));
+      const fresh=selected&&(kinds.creator||kinds.referral);
+      return json(res, 200, { wallet:session.wallet, ...page, coins, enabled:true,kinds,
+        ...(fresh?{pairedFundingMode:'paired-private-v1'}:
+          {executionUnavailable:{code:'PAIRED_CLAIM_ARCHIVE_UNAVAILABLE',error:pairedClaimExecutionError().message}}) });
     }
     const match = req.method === 'POST' ? url.pathname.match(ROUTE) : null;
     if (!match) return false;
@@ -80,7 +86,15 @@ export function createPairedTokenClaimRoutes({ store, referralSession, xSession 
     if (kind === 'x' && !xUserId) return json(res, 401, { error:'Sign in with X to claim this X reward.' });
     if(recovery){
       let request;
-      try{request=pairedReceiptRequest(await body(req));}
+      try{
+        const input=await body(req);
+        if(selected&&kind!=='x'&&input&&Object.hasOwn(input,'action')&&!Object.hasOwn(input,'recoveryOnly')){
+          const result=await selected.dispatch(req,url,{mint,kind,input,wallet});
+          res.setHeader('cache-control','no-store');
+          return json(res,result.status,result.body);
+        }
+        request=pairedReceiptRequest(input);
+      }
       catch{return json(res,400,{error:'An exact saved pair-token receipt is required.',financialAdmission:false});}
       try{
         const result=await recovery.recoverPairedReceipt({generationId:request.generationId,intentId:request.intentId,

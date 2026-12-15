@@ -108,6 +108,37 @@ async function exercise(t,kind,mode='paid'){
   assert.equal(archived.rows[0].payload.pairedIntentId,fresh.intentId);
   assert.equal((await rows()).length,0);assert.equal(opens,0);assert.equal(sends,0);return;
  }
+ if(mode==='inspect'){
+  const {generation}=requireDevnetGenerationCustodyResident(f.custodyOwner);
+  const {generationIdentityDigest}=generation.publicDescriptor();
+  const inspect={...selector,generationId,generationIdentityDigest,expiresAt:Date.now()+60000,original:null};
+  assert.deepEqual((await call('inspect',inspect)).results,[]);
+  const {results:[p]}=await call('prepare',selector);
+  assert.equal(p.blockhash,f.paired.before.blockhash);assert.equal(p.lastValidBlockHeight,500);
+  const original={preparationId:p.preparationId,intentId:p.intentId,messageHash:p.messageHash};
+  const bound={...inspect,original};
+  const check=async(send,status)=>{
+   const response=await send('inspect',bound);assert.equal(response.results.length,1);
+   const [item]=response.results;assert.equal(item.wallet,i.wallet);assert.equal(item.status,status);
+   assert.equal(item.messageHash,p.messageHash);assert.equal(item.unsignedTransactionBase64,undefined);
+   assert.equal(item.walletTransactionBase64,undefined);assert.equal(item.signerInvocations,undefined);
+  };
+  const tx=Transaction.from(Buffer.from(p.unsignedTransactionBase64,'base64'));
+  tx.partialSign(f.paired.keys.wallet);
+  // Inspect and archive do not depend on minting a new quote or lifetime.
+  f.connection.getLatestBlockhashAndContext=async()=>assert.fail('Unexpected new blockhash.');
+  await check(call,'prepared');
+  for(const patch of [{wallet:i.authority},{kind:'referral'},{mint:i.quoteMint},{expiresAt:0},
+   {original:{...original,intentId:'b'.repeat(64)}},{original:{...original,messageHash:'c'.repeat(64)}}])
+   await call('inspect',{...bound,...patch},503);
+  const scope={schemaVersion:1,...original};
+  await call('submit-wallet',{...scope,walletTransactionBase64:tx.serialize({requireAllSignatures:false}).toString('base64')});
+  await check(call,'wallet-archived');assert.equal((await rows()).length,0);
+  const intake=createCustodyPairedIntake({custodyResident:f.custodyOwner});
+  const reserved=await intake.resolve(scope,true);assert.equal(reserved.execute,true);intake.stop();await intake.drain();
+  await first.stop();const next=await restart();await check(next.service.call,'uninvoked');
+  const [record]=await rows();assert.deepEqual(record.signerInvocations,[]);assert.equal(opens,0);assert.equal(sends,0);return;
+ }
  const {results:[p]}=await call('prepare',selector);
  assert.equal(p.status,'awaiting-wallet-signature');assert.equal(p.intendedAmountUnits,i.amountUnits);
  assert.equal(p.quoteMint,i.quoteMint);assert.equal(p.tokenProgram,i.tokenProgram);assert.equal(p.decimals,i.decimals);
@@ -248,3 +279,4 @@ test('paired restart explicitly resumes only a committed never-invoked wallet-fi
 test('paired ambiguous send stays pending until an exact failed terminal records the fee without reauthorization',t=>exercise(t,'creator','failed'));
 test('paired restart retires a finalized expired intent interrupted before its first wallet seal',t=>exercise(t,'creator','unsealed'));
 test('paired unsigned expiry fences a delayed first wallet seal after a new prompt wins',t=>exercise(t,'referral','late-seal'));
+test('paired private inspection recovers the exact owner before any fresh quote or signer invocation',t=>exercise(t,'creator','inspect'));

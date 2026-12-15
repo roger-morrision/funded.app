@@ -10,7 +10,10 @@ import {createCustodyReservationJournal,pairedSignerUninvoked} from './custody-r
 import {readPairedClaimPreparations} from './paired-claim-preparation.mjs';
 import {readPumpCreateEvent} from './launch-verification.mjs';
 import {verifyCustodyNativeTerminal} from './custody-native-proof.mjs';
-import {pairedData,pairedFundingSelector,pairedReservationScope,requirePairedFundingEnabled,requirePairedFundingTerms} from './custody-paired-source.mjs';
+import {pairedData,pairedFundingSelector,pairedReservationScope,requirePairedFundingEnabled,requirePairedFundingTerms,pairedUnsignedOnly} from './custody-paired-source.mjs';
+import {requireOwnedCustodyPreparationRepository} from './postgres-store.mjs';
+import {pairedClaimDigest,requirePairedClaimIntent} from './paired-claim-intent.mjs';
+import {pairedInspectionScope,pairedInspectionResponse} from './custody-paired-public-protocol.mjs';
 
 const closed=row=>['paid','failed','expired'].includes(row.status);
 const hex=value=>typeof value==='string'&&/^[0-9a-f]{64}$/.test(value);
@@ -34,6 +37,56 @@ export function createCustodyPairedIntake(options){
  }
  const current=async()=>{check();await custodyResident.assertCurrent();check();};
  const id=intentId=>({generationId:g.generationId,intentId});
+ // Inspection never quotes, expires, archives, signs or transports. In
+ // particular an archived approval remains discoverable after an app restart
+ // without a new native read, even when the global commit never happened.
+ async function inspect(value){
+  check();
+  const descriptor=generation.publicDescriptor(),scope=pairedInspectionScope(value,descriptor);
+  const {wallet,mint,kind,original}=scope;
+  const targets=original?[original]:(await claims.readWalletSummary({generationId:g.generationId,wallet,xUserId:null}))
+   .filter(item=>item.kind===kind&&item.mint===mint&&!closed(item));
+  assert(targets.length<=(kind==='creator'?1:3));
+  const binding={generationId:g.generationId,generationIdentityDigest:descriptor.generationIdentityDigest,
+   genesisHash:g.genesisHash,authority:g.deployment.authority};
+  const results=[];
+  for(const {intentId}of targets){
+   const claim=await claims.readIntent(id(intentId)),i=claim.intent,f=claim.phases.funding;
+   assert(i.wallet===wallet&&i.mint===mint&&i.kind===kind&&i.authority===binding.authority
+    &&i.generationId===binding.generationId&&i.genesisHash===binding.genesisHash
+    &&i.programId===g.deployment.programId&&i.programDataSha256===g.deployment.programDataSha256);
+   assert(requirePairedClaimIntent(i).intentHash===intentId&&claim.intentHash===intentId&&f&&!f.signing);
+   const alias=pairedClaimDigest({domain:'custody-paired-wallet-v1',...binding,intentId,phase:'funding'});
+   const {row}=await requireOwnedCustodyPreparationRepository(store).read({preparationId:'0'.repeat(64),aliasKeys:[alias]});
+   let status;
+   if(!row){
+    assert(!original&&claim.revision===1&&pairedUnsignedOnly(claim));status='unsealed';
+   }else{
+    const ref={schemaVersion:1,preparationId:row.preparationId,intentId,messageHash:f.messageHash};
+    if(original)assert.deepEqual(ref,{schemaVersion:1,...original});
+    const saved=await restore(ref);
+    assert(same(saved.row.request.adapter.input,{intent:i,phase:'funding',before:f.before}));
+    const locked=pairedReservationScope(saved.row),prior=await global.readOriginal(locked);
+    if(prior){
+     assert(same(f.custody,{preparationId:row.preparationId,reservationId:locked.reservationId})&&saved.archived
+      &&prior.request.family==='paired'&&prior.request.intentId===intentId&&prior.messageHash===f.messageHash);
+     status=pairedSignerUninvoked(prior)?'uninvoked':'recovery-only';
+    }else if(claim.status==='expired'){
+     assert(f.unsignedExpiry?.preparationId===row.preparationId);status='expired';
+    }else{
+     assert(claim.status==='prepared'&&!f.original&&!f.proof&&!f.transport&&!f.failure
+      &&(!f.walletApproval||f.custody)&&(!f.custody||saved.archived&&same(f.custody,{preparationId:row.preparationId,reservationId:locked.reservationId})));
+     status=saved.archived?'wallet-archived':'prepared';
+    }
+   }
+   results.push({schemaVersion:1,wallet,mint,kind,intentId,preparationId:row?.preparationId??null,messageHash:f.messageHash,
+    level:i.level,quoteMint:i.quoteMint,tokenProgram:i.tokenProgram,decimals:i.decimals,intendedAmountUnits:i.amountUnits,
+    networkFeeLamports:f.before.networkFeeLamports,status,financialAdmission:false});
+  }
+  check();assert(scope.expiresAt>Date.now());
+  return pairedInspectionResponse({schemaVersion:1,generationId:scope.generationId,generationIdentityDigest:scope.generationIdentityDigest,
+   results,originalOnly:true,financialAdmission:false},scope);
+ }
  async function prepare(value){
   const selector=pairedFundingSelector(value),{kind,mint,wallet}=selector;
   await current();requirePairedFundingEnabled(env,kind);
@@ -80,7 +133,8 @@ export function createCustodyPairedIntake(options){
    results.push({schemaVersion:1,kind,mint,wallet,intentId:row.intentId,level:i.level,preparationId:preparation.preparationId,
     messageHash:f.messageHash,quoteMint:i.quoteMint,tokenProgram:i.tokenProgram,decimals:i.decimals,intendedAmountUnits:i.amountUnits,
     networkFeeLamports:quote.networkFeeLamports,maximumWalletDebitLamports:quote.maximumWalletDebitLamports,
-    ...(pending?{status:'recovery-only',originalOnly:true}:{status:'awaiting-wallet-signature',unsignedTransactionBase64:preparation.unsignedTransactionBase64}),financialAdmission:false});
+    ...(pending?{status:'recovery-only',originalOnly:true}:{status:'awaiting-wallet-signature',blockhash:f.before.blockhash,
+     lastValidBlockHeight:f.before.lastValidBlockHeight,unsignedTransactionBase64:preparation.unsignedTransactionBase64}),financialAdmission:false});
   }
   await current();return{schemaVersion:1,generationId:g.generationId,results,financialAdmission:false};
  }
@@ -147,6 +201,6 @@ export function createCustodyPairedIntake(options){
   return{...result,status:'paid',wallet:i.wallet,mint:i.mint,kind:i.kind,level:i.level,amountUnits:i.amountUnits,
    quoteMint:i.quoteMint,tokenProgram:i.tokenProgram,decimals:i.decimals,signature:claim.phases.funding.original.signature};
  }
- return Object.freeze({prepare,submitWallet,resolve,receipt,stop(){stopped=true;wallets.stop();claims.stop();global.stop();},
+ return Object.freeze({inspect,prepare,submitWallet,resolve,receipt,stop(){stopped=true;wallets.stop();claims.stop();global.stop();},
   async drain(){await Promise.all([wallets.drain(),claims.drain(),global.drain()]);}});
 }

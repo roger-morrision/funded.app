@@ -1,5 +1,6 @@
 // Selected app composition only; all monetary admission stays in private custody.
 import assert from 'node:assert/strict';
+import {createCustodyPairedApp} from './custody-paired-app.mjs';
 import {createCustodyResidentClient} from './custody-resident-client.mjs';
 import {createSelectedTradeReferralRoutes} from './routes/custody-trade-referrals.mjs';
 import {standardLaunchActions} from './custody-launch-client.mjs';
@@ -16,17 +17,18 @@ export function createAppCustodyRuntime(options){
  assert(Reflect.ownKeys(descriptors).length===keys.length&&keys.every(name=>descriptors[name]?.enumerable&&Object.hasOwn(descriptors[name],'value')),'Exact app custody data fields required.');
  const {store,generation,walletReferralClient,referralAuth,body,respond}=Object.fromEntries(keys.map(name=>[name,descriptors[name].value])),actual=requireDevnetGenerationAdmission(generation);
  assert(!actual.context.custodyBootstrap&&!actual.context.priceBootstrap&&!actual.context.residentBootstrap&&validateDevnetGenerationCustodyAPISelection(actual.context.env),'Actual selected app custody composition required.');
- const client=createCustodyResidentClient({store,generation});let routes,settlement,trade,claims;
+ const client=createCustodyResidentClient({store,generation});let routes,settlement,trade,claims,pairedApp;
  try{
   settlement=createCustodySettlementRoutes({store,generation,custodyClient:client,body,respond});
+  if(walletReferralClient)pairedApp=createCustodyPairedApp({store,generation,custodyClient:client,walletReferralClient,referralAuth});
   if(walletReferralClient)claims=createCustodyStandardClaims({store,generation,custodyClient:client,walletReferralClient,referralAuth,body,respond});
   if(walletReferralClient)trade=createSelectedTradeReferralRoutes({store,generation,walletReferralClient,referralAuth,body,respond});
   if(walletReferralClient)routes=createCustodyRewardVaultRoutes({store,generation,custodyClient:client,walletReferralClient,referralAuth,body,respond});
- }catch(error){claims?.stop();trade?.stop();settlement?.stop();client.stop();throw error;}
+ }catch(error){pairedApp?.stop();claims?.stop();trade?.stop();settlement?.stop();client.stop();throw error;}
  // Without the separately configured identity service there are no public
  // custody routes. Session cache fields cannot select a substitute identity.
  return Object.freeze({
-  pairedRecovery:walletReferralClient?client.pairedRecovery:null,
+  pairedRecovery:walletReferralClient?client.pairedRecovery:null,pairedApp:pairedApp??null,
   claimMode(state,mint){
    if(!claims)return null;
    generation.assertStoreBindings({store});
@@ -41,7 +43,7 @@ export function createAppCustodyRuntime(options){
   },
   publicPost:pathname=>Boolean(routes&&(paths.includes(pathname)||directClaimPath(pathname))),
   handle:async(req,res,url)=>await settlement.handle(req,res,url)||await claims?.handle(req,res,url)||await trade?.handle(req,res,url)||(routes?routes.handle(req,res,url):false),
-  stop(){claims?.stop();trade?.stop();settlement.stop();routes?.stop();client.stop();},
-  async drain(){await claims?.drain();await trade?.drain();await settlement.drain();await routes?.drain();await client.drain();},
+  stop(){pairedApp?.stop();claims?.stop();trade?.stop();settlement.stop();routes?.stop();client.stop();},
+  async drain(){await pairedApp?.drain();await claims?.drain();await trade?.drain();await settlement.drain();await routes?.drain();await client.drain();},
  });
 }
