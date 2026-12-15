@@ -4413,6 +4413,32 @@
         "Full qualification remains the default and untyped canary selectors fail closed",
         "Only explicit canary rendering selects the restricted profile and all role mounts remain isolated"
       ]
+    },
+    {
+      "path": "tests/devnet-metadata-static.test.mjs",
+      "requiredTests": [
+        "signed Devnet metadata archives only immutable public bytes and survives independent reload",
+        "static export rejects tampered metadata, wrong network, copied handles and missing artwork",
+        "archive recovery tolerates orphan staging but rejects replacement, tampering and unrelated files",
+        "public static handler refuses other mints, APIs, query variants and all writes",
+        "archive loading rejects hard-linked data and linked parent directories",
+        "operator CLI exports public bytes and rejects invalid or duplicated selectors",
+        "archive resumes after interrupted data or manifest writes without replacing committed files",
+        "a response adapter cannot mutate the verified bytes served to subsequent readers"
+      ]
+    },
+    {
+      "path": "tests/custody-community-preparation.test.mjs",
+      "requiredTests": [
+        "community close binds the native remainder owner when capture omitted optional owner fields",
+        "community payment rejects a changed native drop owner even without duplicate owner fields",
+        "community preparation replays the saved signed migration archive after restart and refuses substituted roots or code",
+        "typed community selectors refuse invented recipients, extra approval fields and unowned generation handles",
+        "private community preview requires native approval and rechecks a retained leaf, exact debit, duplicate and expiry",
+        "partial community delivery only prepares the remaining published recipient and refuses expired unpaid work",
+        "opening projection after interruption keeps the archived identity and refuses an unrelated terminal, wire or prior opening",
+        "selected community policy requires explicit delivery and a separate pinned approval role reference"
+      ]
     }
   ]
 }

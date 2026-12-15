@@ -391,6 +391,8 @@
     "tests/trade-claim-resume.test.mjs": "integration",
     "tests/trade-claim-resume.browser.test.mjs": "browser",
     "tests/custody-trade-resume-input.test.mjs": "integration",
-    "tests/devnet-canary-profile.test.mjs": "integration"
+    "tests/devnet-canary-profile.test.mjs": "integration",
+    "tests/devnet-metadata-static.test.mjs": "integration",
+    "tests/custody-community-preparation.test.mjs": "integration"
   }
 }
