@@ -3,6 +3,7 @@ import bs58 from 'bs58';
 import {ComputeBudgetProgram,PublicKey} from '@solana/web3.js';
 import {buildAgencyPromotionV3Instruction,agencyDiscriminator} from '../agency-mint-router-v3.js';
 import {verifyMintPolicyV3Account} from '../mint-router-v3.js';
+import {verifyPairedClaimSignature} from './paired-claim-intent.mjs';
 
 export function agencyDeliveryHash(post){
   if(post?.verified!==true||!/^\d{1,20}$/.test(String(post.id))||!/^\d{1,30}$/.test(String(post.authorId))
@@ -25,10 +26,11 @@ export async function loadFinalizedAgencyPromotion({connection,signature,program
     const expected=buildAgencyPromotionV3Instruction({programId,mint,authority,promotionRecipient,postId,sequence,amount,postedAt,deliveryHash:hash});
     const tx=await connection.getTransaction(signature,{commitment:'finalized',maxSupportedTransactionVersion:1});
     if(!tx||tx.meta?.err!==null||!Number.isSafeInteger(tx.slot)||tx.slot<1||!Number.isSafeInteger(tx.blockTime)
-      ||tx.blockTime<postedAt||!tx.transaction.signatures.includes(signature))return null;
+      ||tx.blockTime<postedAt||tx.transaction.signatures?.length!==1||tx.transaction.signatures[0]!==signature)return null;
     const message=tx.transaction.message,staticKeys=(message.accountKeys||message.staticAccountKeys||[]).map(address);
     const keys=[...staticKeys,...(tx.meta.loadedAddresses?.writable||[]).map(address),...(tx.meta.loadedAddresses?.readonly||[]).map(address)];
-    if(staticKeys[0]!==new PublicKey(authority).toBase58()||message.header?.numRequiredSignatures!==1)return null;
+    if(staticKeys[0]!==new PublicKey(authority).toBase58()||message.header?.numRequiredSignatures!==1||new Set(keys).size!==keys.length)return null;
+    verifyPairedClaimSignature(Buffer.from(message.serialize()),Buffer.from(bs58.decode(signature)),new PublicKey(authority));
     let matched=0;
     for(const ix of message.instructions||message.compiledInstructions||[]){
       if(keys[ix.programIdIndex]===ComputeBudgetProgram.programId.toBase58())continue;
@@ -51,8 +53,14 @@ export async function loadFinalizedAgencyPromotion({connection,signature,program
     const vi=keys.indexOf(expected.vault.toBase58()),ri=keys.indexOf(new PublicKey(promotionRecipient).toBase58()),pi=keys.indexOf(expected.receipt.toBase58());
     const before=tx.meta.preBalances,after=tx.meta.postBalances,fee=tx.meta.fee;
     if(!Array.isArray(before)||!Array.isArray(after)||before.length!==keys.length||after.length!==keys.length||vi<0||ri<0||pi<0
-      ||![before[vi],after[vi],before[ri],after[ri],before[pi],after[pi],fee,receipt.lamports].every(Number.isSafeInteger)
+      ||![...before,...after,fee,receipt.lamports].every(value=>Number.isSafeInteger(value)&&value>=0)
       ||fee<0||before[pi]!==0||after[pi]!==receipt.lamports||BigInt(before[vi])-BigInt(after[vi])!==BigInt(amount))return null;
+    if(vi===0||vi===ri||vi===pi||pi===0||pi===ri||receipt.lamports===0
+      ||(tx.meta.preTokenBalances||[]).length||(tx.meta.postTokenBalances||[]).length)return null;
+    const deltas=keys.map(()=>0n);
+    deltas[0]-=BigInt(fee)+BigInt(receipt.lamports);
+    deltas[vi]-=BigInt(amount);deltas[ri]+=BigInt(amount);deltas[pi]+=BigInt(receipt.lamports);
+    if(before.some((value,n)=>BigInt(after[n])-BigInt(value)!==deltas[n]))return null;
     const received=BigInt(after[ri])-BigInt(before[ri]),rent=ri===0?BigInt(receipt.lamports):0n;
     if(received!==BigInt(amount)-(ri===0?BigInt(fee)+rent:0n))return null;
     return{signature,mint:new PublicKey(mint).toBase58(),programId:new PublicKey(programId).toBase58(),category:7,agent:0,
