@@ -4,6 +4,7 @@ import {timingSafeEqual} from 'node:crypto';
 import {requireDevnetGenerationCustodyResident} from './devnet-generation-custody.mjs';
 import {requireDevnetGenerationAdmission} from './devnet-generation-admission.mjs';
 import {createPrivatePairedRecovery} from './paired-claim-recovery.mjs';
+import {createCustodyPairedIntake,pairedOriginalSelector} from './custody-paired-intake.mjs';
 import {createCustodyPreparationProducer} from './custody-preparation-producer.mjs';
 import {createCustodyResidentExecution} from './custody-resident-execution.mjs';
 import {createCustodyReservationJournal} from './custody-reservation-journal.mjs';
@@ -14,9 +15,25 @@ export async function createCustodyPreparedExecution(options){
  const {custodyResident}=exact(options,['custodyResident']),actual=requireDevnetGenerationCustodyResident(custodyResident),{store,generation}=actual,env=requireDevnetGenerationAdmission(generation).context.env;
  const producer=createCustodyPreparationProducer({custodyResident}),execution=await createCustodyResidentExecution({resident:custodyResident}),journal=createCustodyReservationJournal({store,generation});let stopped=false;const active=new Set();
  let receipts;
- const paired=()=>receipts??=createPrivatePairedRecovery(custodyResident);
+ const receiptRecovery=()=>receipts??=createPrivatePairedRecovery(custodyResident);
  const check=()=>{assert(!stopped,'Prepared custody execution stopped.');assert.equal(requireDevnetGenerationCustodyResident(custodyResident),actual);};
  const run=work=>{const operation=trackProcessOperation('custody-prepared-execution',async()=>{check();return work();});active.add(operation);void operation.then(()=>active.delete(operation),()=>active.delete(operation));return operation;};
+ // Keep existing reward/Standard bootstrap independent of paired storage.
+ let paired;
+ const intake=()=>paired??=createCustodyPairedIntake({custodyResident});
+ const pairedPrepare=value=>run(()=>intake().prepare(value));
+ const pairedSubmitWallet=value=>run(()=>intake().submitWallet(value));
+ const pairedOriginal=(value,create)=>run(async()=>{
+  const input=pairedOriginalSelector(value),owner=intake(),resolved=await owner.resolve(input,create);
+  if(resolved){
+   const target={schemaVersion:1,reservationId:resolved.reservationId};
+   if(resolved.execute)await execution.execute(target);
+   else await execution.recover(target);
+  }
+  return owner.receipt(input);
+ });
+ const pairedActions=new Map([['/custody/paired/prepare',pairedPrepare],['/custody/paired/submit-wallet',pairedSubmitWallet],
+  ['/custody/paired/execute',v=>pairedOriginal(v,true)],['/custody/paired/recover',v=>pairedOriginal(v,false)]]);
  const prepare=value=>run(async()=>{const input=exact(value,['schemaVersion','kind','inputs']);assert.equal(input.schemaVersion,1);return producer.prepare({kind:input.kind,inputs:input.inputs});});
  const inspectSuccessor=value=>run(async()=>{const input=exact(value,['schemaVersion','preparationId','successorId']);assert.equal(input.schemaVersion,1);return producer.inspectSuccessor({preparationId:input.preparationId,successorId:input.successorId});});
  const inspectDeveloperIdentity=value=>run(()=>producer.inspectDeveloperIdentity(exact(value,['mint'])));
@@ -37,16 +54,16 @@ export async function createCustodyPreparedExecution(options){
  const recover=value=>run(async()=>{const input=await scope(value,false);return input.preparationId?input:execution.recover(input);});
  function authorized(req){const expected=Buffer.from('Bearer '+readCustodyResidentToken(env)),supplied=Buffer.from(typeof req.headers.authorization==='string'?req.headers.authorization:'');return expected.length===supplied.length&&timingSafeEqual(expected,supplied);}
  const handle=(req,res)=>run(async()=>{
-  if(req.url==='/health'||!['/custody/prepare','/custody/inspect-preparation','/custody/inspect-successor','/custody/submit-wallet','/custody/execute','/custody/recover','/custody/list-paired-receipts','/custody/recover-paired-receipt'].includes(req.url))return execution.handle(req,res);
+  if(req.url==='/health'||!pairedActions.has(req.url)&&!['/custody/prepare','/custody/inspect-preparation','/custody/inspect-successor','/custody/submit-wallet','/custody/execute','/custody/recover','/custody/list-paired-receipts','/custody/recover-paired-receipt'].includes(req.url))return execution.handle(req,res);
   const reply=(status,value)=>{res.writeHead(status,{'content-type':'application/json','cache-control':'no-store'});res.end(JSON.stringify(value));};
   try{
    if(req.method!=='POST')return reply(404,{error:'Not found.'});if(!authorized(req))return reply(401,{error:'Unauthorized.'});
    let raw='',size=0;for await(const chunk of req){size+=Buffer.byteLength(chunk);if(size>4096)return reply(413,{error:'Request too large.'});raw+=chunk;}
    let input;try{input=JSON.parse(raw);}catch{return reply(400,{error:'Invalid custody request.'});}
-   if(req.url==='/custody/list-paired-receipts')return reply(200,await paired().list(input));
-   if(req.url==='/custody/recover-paired-receipt')return reply(200,await paired().recover(input));
-   const action=({'/custody/prepare':prepare,'/custody/inspect-preparation':inspectPreparation,'/custody/inspect-successor':inspectSuccessor,'/custody/submit-wallet':submitWallet,'/custody/execute':execute,'/custody/recover':recover})[req.url];return reply(200,await action(input));
+   if(req.url==='/custody/list-paired-receipts')return reply(200,await receiptRecovery().list(input));
+   if(req.url==='/custody/recover-paired-receipt')return reply(200,await receiptRecovery().recover(input));
+   const action=pairedActions.get(req.url)??({'/custody/prepare':prepare,'/custody/inspect-preparation':inspectPreparation,'/custody/inspect-successor':inspectSuccessor,'/custody/submit-wallet':submitWallet,'/custody/execute':execute,'/custody/recover':recover})[req.url];return reply(200,await action(input));
   }catch(error){const preparationId=typeof error.preparationId==='string'&&/^[a-f0-9]{64}$/.test(error.preparationId)?error.preparationId:null;return reply(503,{error:'The exact preparation or original requires recovery.',code:'CUSTODY_RESIDENT_ORIGINAL_PENDING',originalOnly:true,...(preparationId?{preparationId}:{}),financialAdmission:false});}
  });
- return Object.freeze({prepare,inspectDeveloperIdentity,inspectPreparation,inspectSuccessor,submitWallet,execute,recover,handle,stop(){stopped=true;receipts?.stop();producer.stop();execution.stop();journal.stop();},async drain(){while(active.size)await Promise.allSettled([...active]);await Promise.all([receipts?.drain(),producer.drain(),execution.drain(),journal.drain()]);}});
+ return Object.freeze({prepare,inspectDeveloperIdentity,inspectPreparation,inspectSuccessor,submitWallet,execute,recover,handle,stop(){stopped=true;receipts?.stop();paired?.stop();producer.stop();execution.stop();journal.stop();},async drain(){while(active.size)await Promise.allSettled([...active]);await Promise.all([receipts?.drain(),paired?.drain(),producer.drain(),execution.drain(),journal.drain()]);}});
 }

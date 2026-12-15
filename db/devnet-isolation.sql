@@ -70,7 +70,7 @@ BEGIN
  IF OLD.payload->>'status' IN('paid','failed','expired') AND OLD.payload->>'status' IS DISTINCT FROM NEW.payload->>'status' THEN RAISE EXCEPTION 'Paired closed intent reopened';END IF;
  FOR phase,prior_phase IN SELECT key,value FROM jsonb_each(COALESCE(OLD.payload->'phases','{}'::JSONB)) LOOP
   next_phase=NEW.payload->'phases'->phase;IF next_phase IS NULL THEN RAISE EXCEPTION 'Paired phase disappeared';END IF;
-  FOREACH field IN ARRAY ARRAY['before','beforeHash','messageHash','costQuote','walletApproval','signing','original','proof'] LOOP IF prior_phase ? field AND prior_phase->field IS DISTINCT FROM next_phase->field THEN RAISE EXCEPTION 'Paired original evidence changed';END IF;END LOOP;
+  FOREACH field IN ARRAY ARRAY['before','beforeHash','messageHash','costQuote','walletApproval','custody','signing','original','proof'] LOOP IF prior_phase ? field AND prior_phase->field IS DISTINCT FROM next_phase->field THEN RAISE EXCEPTION 'Paired original evidence changed';END IF;END LOOP;
   IF prior_phase ? 'transport' AND (next_phase#>>'{transport,status}' IS NULL OR ((prior_phase->'transport')-'status') IS DISTINCT FROM ((next_phase->'transport')-'status') OR NOT(prior_phase#>>'{transport,status}'=next_phase#>>'{transport,status}' OR prior_phase#>>'{transport,status}'='reserved' AND next_phase#>>'{transport,status}' IN('submitted','uncertain'))) THEN RAISE EXCEPTION 'Paired transport reopened';END IF;
  END LOOP;
  RETURN NEW;

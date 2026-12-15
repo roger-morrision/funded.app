@@ -7,6 +7,7 @@ import {getDevnetGenerationAdmission,requireDevnetGenerationAdmission,requireDev
 import {validateDevnetGenerationSelection} from './devnet-generation-policy.mjs';
 import {readDevnetGenerationMarker} from './devnet-generation-registry.mjs';
 import {buildPairedClaimTransaction,requirePairedClaimBefore,requirePairedClaimIntent,verifyPairedClaimSignature,pairedClaimDigest,pairedClaimExact} from './paired-claim-intent.mjs';
+import {readPairedFundingFee} from './custody-paired-source.mjs';
 import {quotePairedClaimCosts} from './paired-claim-costs.mjs';
 import {verifyPairedClaimSourceEvidence} from './paired-claim-native-proof.mjs';
 import {verifyTradeClaimQuote} from './custody-native-trade-referral.mjs';
@@ -81,7 +82,7 @@ async function paired(context,request,wire){
  assert(Number.isSafeInteger(read.context?.slot)&&read.context.slot>=before.slot&&read.value?.length===addresses.length);
  const snapshot=a=>a?{owner:String(a.owner),executable:a.executable,lamports:String(a.lamports),dataBase64:Buffer.from(a.data).toString('base64')}:null;
  const fresh={...structuredClone(before),slot:read.context.slot,accounts:Object.fromEntries(addresses.map((a,n)=>[a,snapshot(read.value[n])]))};requirePairedClaimBefore({intent,phase,before:fresh});
- const fee=await connection.getFeeForMessage(expected.compileMessage(),{commitment:'finalized',minContextSlot:read.context.slot});assert(Number.isSafeInteger(fee?.context?.slot)&&fee.context.slot>=read.context.slot&&Number.isSafeInteger(fee.value)&&fee.value>0&&String(fee.value)===before.networkFeeLamports,'Actual paired network fee differs.');
+ const fee=await readPairedFundingFee(connection,expected.compileMessage(),read.context.slot,before.networkFeeLamports);
  const [valid,height]=await Promise.all([connection.isBlockhashValid(before.blockhash,{commitment:'finalized',minContextSlot:fee.context.slot}),connection.getBlockHeight({commitment:'finalized',minContextSlot:fee.context.slot})]);assert(valid?.value===true&&Number.isSafeInteger(valid.context?.slot)&&valid.context.slot>=fee.context.slot&&Number.isSafeInteger(height)&&height<=before.lastValidBlockHeight,'Exact custody lifetime unavailable.');
  if(wire.signatures[0]?.publicKey===wire.requiredSigners[0]){const status=await connection.getSignatureStatuses([wire.signatures[0].signature],{searchTransactionHistory:true});assert(status?.value?.length===1&&status.value[0]===null&&Number.isSafeInteger(status.context?.slot)&&status.context.slot>=fee.context.slot,'Known original must reconcile without another signer.');}
  for(const rent of before.rentExempt){const actual=await connection.getMinimumBalanceForRentExemption(rent.space,'finalized');assert(Number.isSafeInteger(actual)&&String(actual)===rent.lamports,'Actual native rent quote differs.');}

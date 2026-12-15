@@ -17,7 +17,7 @@ function preserve(prior,next){
  for(const key of ['version','generationId','intentId','intentHash','resourceKey','intent','createdAt'])assert(isDeepStrictEqual(prior[key],next[key]),'Paired original identity cannot change.');
  for(const [name,before]of Object.entries(prior.phases||{})){
   const after=next.phases?.[name];assert(after,'Paired phase cannot be deleted.');
-  for(const key of ['before','beforeHash','messageHash','costQuote','walletApproval','signing','original','proof'])
+  for(const key of ['before','beforeHash','messageHash','costQuote','walletApproval','custody','signing','original','proof'])
    if(before[key]!==undefined)assert(isDeepStrictEqual(before[key],after[key]),'Paired original/signature/proof history cannot be replaced.');
   if(before.transport){
    assert(after.transport,'Paired transport reservation cannot be deleted.');

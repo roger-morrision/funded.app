@@ -13,6 +13,7 @@ import {requireDevnetGenerationAdmission} from './devnet-generation-admission.mj
 import {assertDevnetGenerationCustodyBootstrapCurrent} from './devnet-generation-custody.mjs';
 import {requireDevnetGenerationCurrentPolicy,devnetGenerationDigests} from './devnet-generation-policy.mjs';
 import {assertDevnetGenerationStateCurrent} from './devnet-generation-registry.mjs';
+import {requirePairedFundingEnabled,requirePairedFundingQuote} from './custody-paired-source.mjs';
 import {inspectAutomaticRewardGenerationSync} from './automatic-reward-file-repository.mjs';
 import {evaluateCustodyResidentPolicy} from './custody-resident-policy.mjs';
 import {evaluateCustodyPricePolicy} from './custody-price-policy.mjs';
@@ -141,7 +142,11 @@ export function createCustodyReservationJournal({store,generation}){
      &&same(fresh.quote.rentItems,row.quote.quote.rentItems)&&fresh.quote.networkFeeLamports===row.quote.quote.networkFeeLamports,
      'Developer authority or original escrow differs.');
    }
-   if(trade){
+   if(request.family==='paired'){
+    requirePairedFundingEnabled(owned.context.env,request.adapter.input.intent.kind);
+    requirePairedFundingQuote(row,fresh);
+    assert(request.adapter.input.intent.authority===signer);
+   }else if(trade){
     const claim=fresh.nativeSource.tradeReferral;
     assert(request.family==='reward'&&claim.vault===signer&&same(claim,row.quote.nativeSource.tradeReferral)&&fresh.activeGeneration&&row.quote.activeGeneration
      &&same(row.requiredSigners,[claim.wallet,signer])&&row.walletContributions.length===1&&row.walletContributions[0].publicKey===claim.wallet
