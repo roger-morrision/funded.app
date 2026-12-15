@@ -58,7 +58,7 @@ test('paired receipt protocol binds the generation, identity, phase status and w
 test('a receipt page has bounded size, sorted unique intent IDs, and a non-repeating cursor',async()=>{
  const {PublicKey}=await import('@solana/web3.js'),key=n=>String(new PublicKey(new Uint8Array(32).fill(n)));
  const scope={schemaVersion:1,generationId:'generation_A',generationIdentityDigest:'e'.repeat(64),wallet:key(1),xUserId:null};
- const receipt={intentId:'a'.repeat(64),mint:key(2),quoteMint:key(3),kind:'creator',level:null,decimals:6,intendedAmountUnits:'1'};
+ const receipt={state:'recoverable',intentId:'a'.repeat(64),mint:key(2),quoteMint:key(3),kind:'creator',level:null,decimals:6,intendedAmountUnits:'1'};
  const page={...scope,originalOnly:true,financialAdmission:false,receipts:[receipt],nextCursor:null};
  assert.deepEqual(api.pairedReceiptResponse(page,scope,false),page);
  for(const receipts of [[receipt,receipt],[{...receipt,kind:'x'}],[{...receipt,intendedAmountUnits:'0'}],
@@ -83,4 +83,49 @@ test('the app pins its redacted managed launch to the selected generation and de
  for(const extra of [{creatorWallet:'other'},{signature:'other'},{mint:'other'},{pumpFeeRoute:{...launch.pumpFeeRoute,initialAuthority:'other'}}])
   assert.throws(()=>check({...launch,...extra}));
  assert.throws(()=>check({...launch,xUserId:'other'},source,{...claim,kind:'x',xUserId:'123'}));
+});
+
+test('selected X vault funding remains pending through the phase gap and only a verified wallet payout is claimed',async()=>{
+ const {pairedXFixture}=await import('../helpers/paired-x-fixture.mjs');
+ const {verifyPairedClaimPhase,requireVerifiedPairedPhase}=await import('../../server/paired-claim-native-proof.mjs');
+ const {projectPairedReceipts}=await import('../../server/paired-token-claims.mjs');
+ const f=await pairedXFixture(),{mint,quoteMint,decimals}=f.intent;
+ const funding=f.funding;
+ const fundingProof=requireVerifiedPairedPhase(await verifyPairedClaimPhase(funding),funding.pins);
+ const saved={generationId:f.intent.generationId,intentId:f.pins.intentHash,intentHash:f.pins.intentHash,status:'funded',intent:f.intent,
+  plan:f.plan,phases:{funding:{original:funding.original,proof:fundingProof}}};
+ const balance={kind:'x',mint,quoteMint,decimals,earnedUnits:'100',claimedUnits:'100',pendingUnits:'0',claimableUnits:'0'};
+ const receipt={kind:'x',level:null,mint,quoteMint,decimals,intendedAmountUnits:'100',intentId:saved.intentId,generationId:saved.generationId};
+ assert.equal(typeof projectPairedReceipts,'function');
+ const project=rows=>projectPairedReceipts(balance,rows);
+ assert.equal(project([]).claimedUnits,'0');assert.equal(project([]).pendingUnits,'100');
+ assert.equal(api.pairedReceiptState(saved),'funded');
+ const funded=project([{...receipt,state:api.pairedReceiptState(saved)}]);
+ assert.equal(funded.pendingUnits,'100');assert.equal(funded.claimedUnits,'0');assert.equal(funded.recovery,undefined);
+ saved.phases.payout={original:f.original,before:f.before};
+ const pending=project([{...receipt,state:api.pairedReceiptState(saved)}]);
+ assert.equal(pending.recovery.intentId,saved.intentId);assert.equal(pending.claimedUnits,'0');assert.equal(pending.pendingUnits,'100');
+ saved.status='paid';assert.throws(()=>api.pairedReceiptState(saved));
+ saved.phases.payout.proof=requireVerifiedPairedPhase(await verifyPairedClaimPhase(f),f.pins);
+ const paid=project([{...receipt,state:api.pairedReceiptState(saved)}]);
+ assert.equal(paid.claimedUnits,'100');assert.equal(paid.pendingUnits,'0');assert.equal(paid.recovery,undefined);
+ saved.phases.payout.proof={...saved.phases.payout.proof,recipientOwner:f.intent.authority};
+ assert.throws(()=>api.pairedReceiptState(saved));
+});
+
+test('receipt pages surface later pendings beyond 60 with no hidden loop or lost continuation',async()=>{
+ const {discoverPairedReceipts}=await import('../../server/routes/paired-token-claims.mjs');
+ assert.equal(typeof discoverPairedReceipts,'function');
+ const rows=Array.from({length:71},(_,i)=>({kind:'creator',mint:'mint'+i,quoteMint:'asset',decimals:6}));
+ const receipts=rows.map((r,i)=>({...r,intentId:(i+1).toString(16).padStart(64,'0'),level:null,intendedAmountUnits:'100',state:'recoverable'}));
+ let cursor=null,requests=0;const seen=new Set();
+ do{
+  const page=await discoverPairedReceipts({claims:rows,enabled:()=>true,cursor,read:async after=>{
+   requests++;const current=receipts.filter(r=>r.intentId>(after||'')).slice(0,11);
+   return{generationId:'generation_A',receipts:current.slice(0,10),nextCursor:current.length===11?current[9].intentId:null};
+  }});
+  for(const r of page.claims)if(r.recovery)seen.add(r.mint);
+  cursor=page.nextReceiptCursor;assert.equal(page.receiptsIncomplete,Boolean(cursor));
+ }while(cursor&&requests<10);
+ assert.equal(seen.size,71);assert.equal(requests,8);
 });

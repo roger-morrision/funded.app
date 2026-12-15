@@ -55,11 +55,19 @@ export function createPairedClaimRepository({pool,ensureReady,assertOwned,assert
    }
    const columns='SELECT generation_id,intent_id,resource_key,intent_hash,revision,payload FROM funded_private.paired_claim_journal';
    const records=mutator||scope.authority?await query(columns+" WHERE payload#>>'{intent,authority}'=$1"+(mutator?' FOR UPDATE':''),[scope.authority])
+    :scope.receiptPage?await query(columns+` WHERE generation_id=$1 AND payload#>>'{intent,wallet}'=$2
+      AND (payload#>>'{intent,kind}'<>'x' OR payload#>>'{intent,xUserId}'=$3)
+      AND intent_id COLLATE "C">$4 AND payload->>'status' NOT IN ('failed','expired')
+      AND ((payload#>>'{intent,kind}'='x' AND payload#>'{phases,funding,proof}' IS NOT NULL)
+        OR (payload->>'status'<>'paid' AND payload#>'{phases,funding,proof}' IS NULL
+          AND (payload#>'{phases,funding,original}' IS NOT NULL
+            OR (payload#>'{phases,funding,signing}' IS NOT NULL AND payload#>'{phases,funding,walletApproval}' IS NOT NULL))))
+      ORDER BY intent_id COLLATE "C" LIMIT 11`,[scope.generationId,scope.wallet,scope.xUserId,scope.cursor||''])
     :scope.list?await query(columns+" WHERE generation_id=$1 AND payload#>>'{intent,wallet}'=$2",[scope.generationId,scope.wallet])
     :await query(columns+' WHERE generation_id=$1 AND intent_id=$2',[scope.generationId,scope.intentId]);
    const rows=records.rows.map(decode),prior=rows.find(row=>row.generationId===scope.generationId&&row.intentId===scope.intentId)||null;
    let output;
-   if(!mutator)output=scope.list?rows:prior;
+   if(!mutator)output=scope.list||scope.receiptPage?rows:prior;
    else{
     const result=mutator({row:structuredClone(prior),rows:structuredClone(rows)});
     assert(result&&!result.then&&result.row,'A synchronous owned paired transition is required.');
@@ -83,5 +91,6 @@ export function createPairedClaimRepository({pool,ensureReady,assertOwned,assert
   }finally{client.release();}
  }
  return Object.freeze({read:scope=>run(()=>transaction(scope)),list:scope=>run(()=>transaction({...scope,list:true})),
+  receiptPage:({generationId,wallet,xUserId,cursor})=>run(()=>transaction({generationId,wallet,xUserId,cursor,receiptPage:true})),
   transact:(scope,mutator)=>run(()=>transaction(scope,mutator)),stop(){stopped=true;},async drain(){while(active.size)await Promise.allSettled([...active]);},invalidate:poison,check(){check();assert(!stopped,'Paired PostgreSQL admission is stopped.');}});
 }

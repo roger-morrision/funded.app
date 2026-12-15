@@ -1,7 +1,7 @@
 import {claimXRewardsBatch} from './claim-x-reward.js';
 import {claimAllGroups,claimAllButton,lamportsToSol} from '../shared/claim-all-loop.js';
 import {claimCoinRows} from '../shared/earnings-panel.js';
-import {checkPairedReceipts,loadPairedClaims,pairedCoins,pairedTotals,claimAllPaired,combinedClaimMessage} from '../shared/paired-claims.js';
+import {mountReceiptContinuation, checkPairedReceipts,loadPairedClaims,pairedCoins,pairedTotals,claimAllPaired,combinedClaimMessage} from '../shared/paired-claims.js';
 import {createClaimTogether,walletClaimSigner,unusableXWalletApproval,UNUSABLE_X_WALLET_APPROVAL_MESSAGE} from '../shared/wallet-claim.js';
 
 // X rewards stay in each coin's vault until the X account owner claims, and keep adding up
@@ -49,8 +49,11 @@ export function xWalletFeeMessage(summary){
 // their own claim buttons, and "Claim all" pays them after the SOL coins.
 export function renderXClaimAll(appState,claims,{document=globalThis.document,paired=null}={}) {
   const list=document.querySelector('#sol-claim-list');
-  if(!list||!Array.isArray(claims))return;
   let bar=document.querySelector('#x-claim-all-bar');
+  if(!list||!Array.isArray(claims)){
+    if(bar){bar.replaceChildren();bar.hidden=true;}
+    return;
+  }
   if(!bar){bar=document.createElement('div');bar.id='x-claim-all-bar';bar.className='x-claim-all-bar';list.before(bar);}
   if(bar.dataset.claiming)return;
   bar.replaceChildren();
@@ -105,14 +108,18 @@ export function renderXClaimAll(appState,claims,{document=globalThis.document,pa
     children.push(rows);
   }
   bar.append(...children);
+  if(ready)mountReceiptContinuation(bar,{appState,session,data:paired,refresh:next=>renderXClaimAll(appState,claims,{document,paired:next})});
 }
 
 // Shows the SOL bar at once, then adds pair-token X rewards when their listing arrives.
+const refreshes=new WeakMap();
 export async function refreshXClaimAll(appState,claims,{document=globalThis.document}={}) {
+  const refresh={};refreshes.set(document,refresh);
   renderXClaimAll(appState,claims,{document});
   const session=appState.captureWalletSession?.();
   if(!session?.address||!Array.isArray(claims))return;
-  const paired=await loadPairedClaims(appState,session);
-  if(!paired||!appState.isWalletSessionCurrent?.(session))return;
+  const paired=await loadPairedClaims(appState,session,{fresh:true});
+  if(refreshes.get(document)!==refresh||document.querySelector('#x-sign-in')?.dataset.connected!=='true'
+    ||!paired||!appState.isWalletSessionCurrent?.(session))return;
   renderXClaimAll(appState,claims,{document,paired});
 }

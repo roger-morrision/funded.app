@@ -1,6 +1,6 @@
 import {claimCreatorFees,claimCreatorFeesBatch} from './claim-creator-fees.js';
 import {claimAllGroups,lamportsToSol,sequenceClaimApprovals} from '../shared/claim-all-loop.js';
-import {checkPairedReceipts,loadPairedClaims,pairedCoins,claimAllPaired,combinedClaimMessage} from '../shared/paired-claims.js';
+import {mountReceiptContinuation, checkPairedReceipts,loadPairedClaims,pairedCoins,claimAllPaired,combinedClaimMessage} from '../shared/paired-claims.js';
 import {earningsPanel,renderEarningsPanel,renderEarningsPanelNotice} from '../shared/earnings-panel.js';
 import {createClaimTogether,walletClaimSigner,walletPayingRequest} from '../shared/wallet-claim.js';
 
@@ -73,6 +73,7 @@ export async function refreshCreatorClaimPanel(appState,{document=globalThis.doc
       await refreshCreatorClaimPanel(appState,{document});
     },
     onClaimCoin:mint=>claim(mint),onClaim:()=>claim(null)});
+  mountReceiptContinuation(panel,{appState,session,data:paired,refresh:()=>refreshCreatorClaimPanel(appState,{document})});
   // Claims SOL coins and pair-token coins (one coin when mint is given, else every coin).
   async function claim(mint){
       try{

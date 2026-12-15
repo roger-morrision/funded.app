@@ -43,7 +43,7 @@ export function claimCoinRows(document,{summary,onClaimCoin,onCheckReceipt,prote
         try{await onCheckReceipt(coin.mint);}finally{if(button.isConnected){button.disabled=false;button.textContent='Check receipt';}}
       });
       row.append(button);
-    }else if(onClaimCoin&&coin.claimable>0n){
+    }else if(!coin.checkReceipt&&!coin.receiptPending&&onClaimCoin&&coin.claimable>0n){
       const button=text('button',`Claim ${sol(coin.claimable)}`,'secondary-button');button.type='button';button.dataset.claimMint=coin.mint;
       const render=()=>{button.textContent=`Claim ${sol(coin.claimable)}`;if(protectAmounts){button.classList.add('payout-amount-button');button.replaceChildren(document.createTextNode('Claim '),assetAmountGroups(document,[sol(coin.claimable)]));}};
       render();button.addEventListener('click',()=>{button.textContent='Claiming…';

@@ -5,7 +5,8 @@ import {PublicKey} from '@solana/web3.js';
 import {requireDevnetGenerationCustodyResident} from './devnet-generation-custody.mjs';
 import {requireDevnetGenerationAdmission,requireDevnetGenerationSourceIdentity} from './devnet-generation-admission.mjs';
 import {requireOwnedPairedClaimRepository} from './postgres-store.mjs';
-import {requirePairedClaimIntent,pairedClaimUnits} from './paired-claim-intent.mjs';
+import {requirePairedXSavedPlan} from './paired-x-plan-store.mjs';
+import {requirePairedClaimIntent,pairedClaimUnits,pairedClaimDigest,requirePairedClaimOriginal} from './paired-claim-intent.mjs';
 import {requirePairedClaimSession} from './paired-claim-service.mjs';
 import {createPairedClaimTransport} from './paired-claim-transport.mjs';
 
@@ -33,6 +34,27 @@ export function pairedReceiptPhase(row){
   if(saved.original||phase==='funding'&&saved.signing&&saved.walletApproval)return phase;
  }
  return null;
+}
+
+export function pairedReceiptState(row){
+ if(pairedReceiptPhase(row))return 'recoverable';
+ if(row.intent.kind!=='x')return null;
+ if(!row.phases.funding?.proof)return null;
+ const plan=requirePairedXSavedPlan(row);
+ if(row.status!=='paid')return 'funded';
+ // Crediting a vault or opening a cycle is not a wallet payment. Check the
+ // journal's immutable terminal proof against the exact saved payout wire.
+ const {original,proof,before}=row.phases.payout;
+ const {intent}=row;
+ const checked=requirePairedClaimOriginal({intent,phase:'payout',before,original});
+ assert(checked.cryptographicallyComplete&&proof&&proof.phase==='payout'&&proof.intentHash===row.intentId);
+ assert(proof.generationId===row.generationId&&proof.pairedXContextHash===plan.contextHash&&proof.fundingProofHash===plan.fundingProofHash);
+ assert(proof.recipientOwner===intent.wallet&&proof.recipientTokenAccount===plan.context.addresses.destination
+  &&proof.quoteMint===intent.quoteMint&&proof.tokenProgram===intent.tokenProgram&&proof.amountUnits===intent.amountUnits);
+ for(const key of ['signature','wireHash','messageHash'])assert.equal(proof[key],checked[key]);
+ const {proofHash,accountContextSlot,programDataContextSlot,...immutable}=proof;
+ assert.equal(pairedClaimDigest(immutable),proofHash);
+ return 'paid';
 }
 
 // The app view deliberately omits the private creator authorization and plan.
@@ -86,7 +108,9 @@ export function pairedReceiptResponse(value,scope,recover){
   assert(Array.isArray(result.receipts)&&result.receipts.length<=pageSize);
   let previous=scope.cursor||'';
   for(const row of result.receipts){
-   validateReceipt(exact(row,fields),scope);assert(row.intentId>previous);previous=row.intentId;
+   validateReceipt(exact(row,[...fields,'state']),scope);
+   assert(row.state==='recoverable'||row.kind==='x'&&['paid','funded'].includes(row.state));
+   assert(row.intentId>previous);previous=row.intentId;
   }
   assert(result.nextCursor===null||result.receipts.length===pageSize&&result.nextCursor===previous);
  }
@@ -122,10 +146,8 @@ export function createPrivatePairedRecovery(custodyResident){
   const {wallet,xUserId,generationId,generationIdentityDigest}=scope;
   const header={schemaVersion:1,generationId,generationIdentityDigest,wallet,xUserId,originalOnly:true,financialAdmission:false};
   if(!recover){
-   const rows=await repository.list({generationId,wallet});
-   const matches=rows.filter(row=>row.intentId>(scope.cursor||'')&&(row.intent.kind!=='x'||row.intent.xUserId===xUserId)&&pairedReceiptPhase(row))
-    .sort((a,b)=>a.intentId<b.intentId?-1:1);
-   const receipts=matches.slice(0,pageSize).map(row=>describe(row,scope));
+   const matches=await repository.receiptPage({generationId,wallet,xUserId,cursor:scope.cursor});
+   const receipts=matches.slice(0,pageSize).map(row=>({...describe(row,scope),state:pairedReceiptState(row)}));
    await current(scope);
    return pairedReceiptResponse({...header,receipts,nextCursor:matches.length>pageSize?receipts.at(-1).intentId:null},scope,false);
   }

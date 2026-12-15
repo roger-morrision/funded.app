@@ -1,7 +1,8 @@
 import { Connection, PublicKey } from '@solana/web3.js';
 import { allowedAuthOrigin } from '../x-auth.mjs';
 import { pairedClaimExecutionError } from '../paired-token-wallet-claims.mjs';
-import { pairedClaimRows } from '../paired-token-claims.mjs';
+import {createHash} from 'node:crypto';
+import { pairedClaimRows,projectPairedReceipts } from '../paired-token-claims.mjs';
 import {requireOwnedPairedClaimService} from '../paired-claim-service.mjs';
 import {readJsonBody} from '../request-body.mjs';
 import {pairedReceiptRequest} from '../paired-claim-recovery.mjs';
@@ -10,6 +11,13 @@ import {requireOwnedPairedXClaimService} from '../paired-x-claim-service.mjs';
 
 const ROUTE = /^\/api\/tokens\/([1-9A-HJ-NP-Za-km-z]{32,44})\/paired-claim\/(creator|referral|x)$/;
 const FLAGS = { creator:'FUNDED_V3_CREATOR_WALLET_PAYOUT_ENABLED', referral:'FUNDED_V3_PAIRED_PROTOCOL_PAYOUT_ENABLED', x:'FUNDED_V3_CREATOR_REWARD_FUNDING_ENABLED' };
+
+export async function discoverPairedReceipts({claims,enabled,cursor,read}){
+  const page=await read(cursor);
+  const receipts=page.receipts.map(r=>({...r,generationId:page.generationId}));
+  return{claims:claims.map(row=>projectPairedReceipts(row,enabled(row.kind)?receipts:[])),
+    nextReceiptCursor:page.nextCursor,receiptsIncomplete:Boolean(page.nextCursor),receiptGeneration:page.generationId};
+}
 
 // A retained native receipt can be checked without admitting a fresh claim.
 export function createPairedTokenClaimRoutes({ store, referralSession, xSession = async () => null, solanaCluster, solanaRpcUrl,
@@ -28,25 +36,6 @@ export function createPairedTokenClaimRoutes({ store, referralSession, xSession 
     return latest?.wallet===session.wallet&&Number.isFinite(latest.expiresAt)&&latest.expiresAt>Date.now()
       &&session.expiresAt>Date.now()&&(!xUserId||await xUserOf(req)===xUserId);
   }
-  async function discover(req,session,xUserId,claims){
-    if(!recovery||!Number.isFinite(session.expiresAt)||session.expiresAt<=Date.now()||!claims.some(row=>enabled(row.kind)))return claims;
-    const saved=[];let cursor=null;
-    // Follow the private cursor only. Bound the same way as the browser claim loop.
-    for(let page=0;page<6;page++){
-      const reply=await recovery.listPairedReceipts({wallet:session.wallet,expiresAt:session.expiresAt,xUserId,cursor});
-      for(const receipt of reply.receipts)saved.push({...receipt,generationId:reply.generationId});
-      cursor=reply.nextCursor;if(!cursor)break;
-    }
-    if(!await unchanged(req,session,xUserId))return claims;
-    return claims.map(row=>{
-      if(!enabled(row.kind))return row;
-      const matches=saved.filter(r=>r.mint===row.mint&&r.kind===row.kind&&r.level===(row.level??null)
-        &&r.quoteMint===row.quoteMint&&r.decimals===row.decimals);
-      if(matches.length!==1)return row;
-      const {generationId,intentId,quoteMint,decimals,intendedAmountUnits}=matches[0];
-      return{...row,recovery:{generationId,intentId,quoteMint,decimals,amountUnits:intendedAmountUnits}};
-    });
-  }
   return async function handlePairedTokenClaims(req, res, url) {
     if (req.method === 'GET' && url.pathname === '/api/paired-claims') {
       const session = await referralSession(req);
@@ -57,11 +46,25 @@ export function createPairedTokenClaimRoutes({ store, referralSession, xSession 
       const xUserId=await xUserOf(req);
       const rows = await listRows({ connection:connectionFactory(solanaRpcUrl, 'confirmed'), programId:programId(), state,
         wallet:session.wallet, xUserId, env });
-      let claims=rows;
-      try{claims=await discover(req,session,xUserId,rows);}catch{/* Keep balances visible without permitting a fresh action. */}
+      const cursor=url.searchParams.get('receiptAfter');
+      if(cursor!==null&&!/^[a-f0-9]{64}$/.test(cursor))return json(res,400,{error:'Invalid receipt cursor.'});
+      let page={claims:rows};
+      if(recovery){
+        page={claims:rows.map(row=>projectPairedReceipts(row,[])),receiptsIncomplete:true,nextReceiptCursor:null};
+        if(Number.isFinite(session.expiresAt)&&session.expiresAt>Date.now()&&rows.some(row=>enabled(row.kind))){
+          try{
+            const result=await discoverPairedReceipts({claims:rows,enabled,cursor,
+              read:after=>recovery.listPairedReceipts({wallet:session.wallet,expiresAt:session.expiresAt,xUserId,cursor:after})});
+            if(!await unchanged(req,session,xUserId))return json(res,401,{error:'The claiming account changed.'});
+            const receiptScope=createHash('sha256').update(JSON.stringify([result.receiptGeneration,session.wallet,xUserId])).digest('hex');
+            page={...result,receiptScope};
+          }catch{/* A missing private history never converts vault funding into a payout. */}
+        }
+      }
+      const {claims}=page;
       const coins = Object.fromEntries(claims.map(row => [row.mint, { name:String(state.launches?.[row.mint]?.name || '').slice(0, 64),
         symbol:String(state.launches?.[row.mint]?.symbol || '').slice(0, 16) }]));
-      return json(res, 200, { wallet:session.wallet, claims, coins, enabled:true,
+      return json(res, 200, { wallet:session.wallet, ...page, coins, enabled:true,
         kinds:service?service.executionCapabilities():Object.fromEntries(Object.keys(FLAGS).map(kind => [kind, false])),
         executionUnavailable:{code:'PAIRED_CLAIM_ARCHIVE_UNAVAILABLE',error:pairedClaimExecutionError().message} });
     }

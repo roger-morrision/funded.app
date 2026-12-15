@@ -1,7 +1,7 @@
 import {claimReferralReward,claimReferralRewardsBatch} from './claim-reward.js';
 import {claimAllGroups,claimAllMessage as sharedClaimAllMessage,lamportsToSol,assetAmountGroups,labelledAssetAmounts,sequenceClaimApprovals} from '../shared/claim-all-loop.js';
 import {earningsPanel,renderEarningsPanel,renderEarningsPanelNotice,claimCoinRows} from '../shared/earnings-panel.js';
-import {checkPairedReceipts,loadPairedClaims,pairedCoins,pairedTotals,claimAllPaired,combinedClaimMessage} from '../shared/paired-claims.js';
+import {mountReceiptContinuation, checkPairedReceipts,loadPairedClaims,pairedCoins,pairedTotals,claimAllPaired,combinedClaimMessage} from '../shared/paired-claims.js';
 import {createClaimTogether,walletClaimSigner,walletPayingRequest} from '../shared/wallet-claim.js';
 import {loadTradeReferralClaims,tradeReferralSolClaims,tradeReferralPairedCoins,applyTradeReferralMetricRoles} from '../fees/trade-referrals-client.js';
 import {renderTradeClaimResumes} from './trade-claim-resume.js';
@@ -113,6 +113,7 @@ export async function refreshReferralClaimPanel(appState,{document=globalThis.do
       await refreshReferralClaimPanel(appState,{document});
     },
     onClaimCoin:mint=>claim(mint),onClaim:()=>claim(null)});
+  mountReceiptContinuation(panel,{appState,session,data:paired,refresh:()=>refreshReferralClaimPanel(appState,{document})});
   renderTradeClaimResumes(panel,{appState,session,claims:trading.claims,document,onRefresh:()=>refreshReferralClaimPanel(appState,{document})});
   if(trading.claims.length)applyTradeReferralMetricRoles(panel);
   async function claim(mint){
@@ -166,7 +167,7 @@ const cell=(tag,text,className)=>{const node=document.createElement(tag);node.te
 
 // Totals, a per-level split, a per-coin breakdown and one "Claim all" button.
 // `paired` lists pair-token coins (amounts in their own token), shown and claimed with the SOL ones.
-export function renderReferralEarnings(panel,summary,{format,onClaimAll,onClaimCoin,paired=[]}) {
+export function renderReferralEarnings(panel,summary,{format,onClaimAll,onClaimCoin,onCheckReceipt,paired=[]}) {
   if(!panel)return;
   panel.replaceChildren();
   const sol=value=>`${format(value.toString())} SOL`;
@@ -210,13 +211,13 @@ export function renderReferralEarnings(panel,summary,{format,onClaimAll,onClaimC
   for(const coin of summary.coins)coin.detail=[1,2,3].filter(level=>coin.levels[level].earned>0n)
     .map(level=>`L${level} ${sol(coin.levels[level].earned)}`).join(' · ');
   // Each coin can be claimed on its own (all its levels), or all coins at once above.
-  const claimCoin=onClaimCoin&&(async mint=>{
+  const exclusive=action=>action&&(async mint=>{
     if(panel.dataset.claiming)return;
     panel.dataset.claiming='true';
     for(const button of panel.querySelectorAll('button'))button.disabled=true;
-    try{await onClaimCoin(mint);}finally{delete panel.dataset.claiming;for(const button of panel.querySelectorAll('button'))button.disabled=false;}
+    try{await action(mint);}finally{delete panel.dataset.claiming;for(const button of panel.querySelectorAll('button'))button.disabled=false;}
   });
-  coins.append(...claimCoinRows(document,{summary:{coins:[...summary.coins,...paired]},protectAmounts:true,onClaimCoin:claimCoin}));
+  coins.append(...claimCoinRows(document,{summary:{coins:[...summary.coins,...paired]},protectAmounts:true,onClaimCoin:exclusive(onClaimCoin),onCheckReceipt:exclusive(onCheckReceipt)}));
   panel.append(head,hint,cell('h4','By level'),levels,cell('h4','By coin'),coins);
   applyTradeReferralMetricRoles(panel);
 }

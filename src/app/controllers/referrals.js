@@ -5,7 +5,7 @@ import { referralStatusLabel, referralClaimStatusLabel, isReferralSignInCancelle
 import { formatReferralLamports, readReferralHistory } from '../../../referral-amount.js';
 import {claimReferralReward} from '../../features/referrals/claim-reward.js';
 import {claimReferralsEverywhere, renderReferralEarnings, summarizeReferralEarnings} from '../../features/referrals/claim-all.js';
-import {loadPairedClaims, pairedCoins} from '../../features/shared/paired-claims.js';
+import {mountReceiptContinuation, checkPairedReceipts, loadPairedClaims, pairedCoins} from '../../features/shared/paired-claims.js';
 import {walletPayingRequest} from '../../features/shared/wallet-claim.js';
 import {loadTradeReferralClaims,tradeReferralSolClaims,tradeReferralPairedCoins} from '../../features/fees/trade-referrals-client.js';
 import {formatUnits} from '../../features/shared/paired-claims.js';
@@ -325,9 +325,15 @@ function updateReferralStatus(state){
       await claimReferralsEverywhere({ appState, session, mint, format:formatReferralLamports, loadSol:async () => readReferralHistory((await appState.apiRequest(`/api/referral-claims?wallet=${encodeURIComponent(walletAddress)}`)).data?.claims)?.claims || [] });
       await refreshReferralClaims();
     };
-    const paired = [...pairedCoins(await loadPairedClaims(appState, session), 'referral'),...tradeReferralPairedCoins(tradingResult)];
+    const listing=await loadPairedClaims(appState,session);
+    const paired = [...pairedCoins(listing, 'referral'),...tradeReferralPairedCoins(tradingResult)];
     if (!appState.isWalletSessionCurrent?.(session)) return;
-    renderReferralEarnings(panel, summarizeReferralEarnings(claims, result.data?.coins), { format:formatReferralLamports, paired, onClaimAll:() => claimReferrals(null), onClaimCoin:claimReferrals });
+    renderReferralEarnings(panel, summarizeReferralEarnings(claims, result.data?.coins), { format:formatReferralLamports, paired, onClaimAll:() => claimReferrals(null), onClaimCoin:claimReferrals,
+      onCheckReceipt:async mint=>{
+        await checkPairedReceipts({appState,session,data:listing,kind:'referral',mint});
+        await refreshReferralClaims();
+      } });
+    mountReceiptContinuation(panel,{appState,session,data:listing,refresh:()=>refreshReferralClaims()});
     const tokenTradeClaims=(tradingResult?.claims||[]).filter(row=>row.quoteMint!=='So11111111111111111111111111111111111111112');
     for (const claim of [...claims,...tokenTradeClaims].reverse()) {
       const row = document.createElement('div'); row.className = 'referral-ledger-row';

@@ -50,7 +50,13 @@ export async function loadXIdentity({
       resetSolClaimStatus();
     }
   } catch (error) { button.dataset.connected='false';button.disabled=true;button.textContent='Sign in with X';void restoreWalletFavorites({ force: true }).then(restored => { if (!restored) void watchlistSync.setIdentity(undefined); }); status.textContent = error.message || 'X identity status is unavailable.'; renderXClaimSummary(null);syncXClaimFlow(); }
-  finally { syncXAccountPresentation(document); }
+  finally {
+    if(button.dataset.connected!=='true'){
+      const bar=document.querySelector('#x-claim-all-bar');
+      if(bar){bar.replaceChildren();bar.hidden=true;}
+    }
+    syncXAccountPresentation(document);
+  }
 }
 
 export async function refreshXClaims({
@@ -75,7 +81,7 @@ export async function refreshXClaims({
     const claims = (result.data.claims || []).filter(claim => claim.scope === 'per-mint-v3');
     region.set(claims.length?'ready':'empty');
     renderXClaimSummary(claims);
-    if (!claims.length) { clearSelection();list.textContent = 'No funded X rewards are available for this account.'; syncXClaimFlow(); return; }
+    if (!claims.length) { clearSelection();list.textContent = 'No funded SOL rewards are available for this account.'; syncXClaimFlow(); return claims; }
     clearSelection();
     const claimsByAction = groupXClaimsByCoin(claims);
     for (const claim of claimsByAction) {

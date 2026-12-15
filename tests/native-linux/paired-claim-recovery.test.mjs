@@ -10,6 +10,7 @@ import {createCustodyPreparedExecution} from '../../server/custody-prepared-exec
 import {createCustodyResidentClient} from '../../server/custody-resident-client.mjs';
 import {createPairedTokenClaimRoutes} from '../../server/routes/paired-token-claims.mjs';
 import {quotePairedClaimCosts} from '../../server/paired-claim-costs.mjs';
+import {requireOwnedPairedClaimRepository} from '../../server/postgres-store.mjs';
 import {verifyPairedClaimPhase} from '../../server/paired-claim-native-proof.mjs';
 
 test('selected paired creator receipt survives private restart and verifies the archived original without authority or send',async t=>{
@@ -79,4 +80,24 @@ test('selected paired creator receipt survives private restart and verifies the 
  assert.deepEqual(final.phases.funding.original,archived.phases.funding.original);
  assert.deepEqual(final.phases.funding.transport,reserved.row.phases.funding.transport);
  assert(paths.every(path=>['/custody/list-paired-receipts','/custody/recover-paired-receipt'].includes(path)));
+
+ // Database-only pagination sentinels have no wire or authority capability.
+ // An authenticated public listing must refuse to treat them as real receipts.
+ const repository=requireOwnedPairedClaimRepository(f.store);
+ await f.control.query(`INSERT INTO funded_private.paired_claim_journal(generation_id,intent_id,resource_key,intent_hash,revision,payload)
+  SELECT $1::text,id,id,id,1,jsonb_build_object('generationId',$1::text,'intentId',id,'intentHash',id,'resourceKey',id,'revision',1,
+   'status',CASE WHEN n=74 THEN 'failed' ELSE 'pending' END,
+   'intent',jsonb_build_object('wallet',CASE WHEN n=72 THEN 'other' ELSE $2::text END,'kind',CASE WHEN n=73 THEN 'x' ELSE 'creator' END,'xUserId','other'),
+   'phases',jsonb_build_object('funding',jsonb_build_object('original','inert-pagination-sentinel')))
+  FROM (SELECT n,lpad(to_hex(n),64,'0') id FROM generate_series(1,74) AS n) items`,[generationId,wallet]);
+ let cursor=null;const ids=[];
+ for(let page=0;page<8;page++){
+  const matches=await repository.receiptPage({generationId,wallet,xUserId:null,cursor});
+  assert.equal(matches.length,page===7?1:11);
+  for(const row of matches.slice(0,10))ids.push(row.intentId);
+  cursor=ids.at(-1);
+ }
+ assert.deepEqual(ids,Array.from({length:71},(_,i)=>(i+1).toString(16).padStart(64,'0')));
+ const refused=await route('GET');assert.equal(refused.data.receiptsIncomplete,true);
+ assert.equal(refused.data.claims[0].recovery,undefined);
 });

@@ -20,6 +20,59 @@ export async function loadPairedClaims(appState,session,{fresh=false}={}) {
   return promise;
 }
 
+// Each explicit click requests one bounded keyset page. Keep prior receipt
+// identities only when wallet, X identity, generation and balances still match.
+function mergeReceiptPage(previous,next){
+  const cursor=previous.nextReceiptCursor;
+  if(!next?.enabled||next.wallet!==previous.wallet||!previous.receiptScope||next.receiptScope!==previous.receiptScope
+    ||!Array.isArray(next.claims)||next.receiptsIncomplete&&(!next.nextReceiptCursor||next.nextReceiptCursor<=cursor))throw Error();
+  const id=row=>[row.mint,row.kind,row.level||0,row.quoteMint,row.decimals].join(':');
+  const prior=new Map(previous.claims.map(row=>[id(row),row]));
+  if(next.claims.length!==prior.size)throw Error();
+  const claims=next.claims.map(row=>{
+    const before=prior.get(id(row));
+    if(!before||before.earnedUnits!==row.earnedUnits||before.claimableUnits!==row.claimableUnits
+      ||before.releasedUnits!==row.releasedUnits||before.recovery&&row.recovery)throw Error();
+    const merged={...row};
+    if(before.recovery)merged.recovery=before.recovery;
+    if(before.receiptPending)merged.receiptPending=true;
+    if(row.kind==='x'){
+      const released=BigInt(row.claimedUnits)+BigInt(row.pendingUnits);
+      const paid=BigInt(row.claimedUnits)+BigInt(before.claimedUnits);
+      if(paid>released)throw Error();
+      merged.claimedUnits=String(paid);merged.pendingUnits=String(released-paid);
+    }
+    return merged;
+  });
+  return {...next,claims};
+}
+
+export function mountReceiptContinuation(panel,{appState,session,data,refresh}){
+  if(!data?.receiptsIncomplete||!session?.address||session.address!==data.wallet||panel.hidden)return;
+  const document=panel.ownerDocument,note=document.createElement('p');note.className='field-help';
+  note.textContent='Receipt history is incomplete. Only verified payments are counted.';
+  panel.append(note);
+  const cursor=data.nextReceiptCursor;
+  if(!/^[a-f0-9]{64}$/.test(cursor))return;
+  const button=document.createElement('button');button.className='secondary-button';button.type='button';
+  button.textContent='Load more receipts';
+  button.addEventListener('click',async()=>{
+    if(panel.dataset.claiming||button.disabled)return;
+    button.disabled=true;
+    try{
+      appState.assertWalletSessionCurrent(session);
+      const response=await appState.apiRequest(`/api/paired-claims?wallet=${encodeURIComponent(session.address)}&receiptAfter=${cursor}`);
+      if(!button.isConnected||panel.dataset.claiming)return;
+      appState.assertWalletSessionCurrent(session);
+      const page=mergeReceiptPage(data,response.data);
+      cache.set(session.address,{at:Date.now(),promise:Promise.resolve(page)});
+      await refresh(page);
+    }catch{appState.showToast('Receipt history changed or is unavailable. Refresh your rewards.');}
+    finally{if(button.isConnected)button.disabled=false;}
+  });
+  panel.append(button);
+}
+
 function savedReceipt(row) {
   const r=row.recovery;
   if(!r||typeof r.generationId!=='string'||!/^[a-zA-Z0-9_-]{1,96}$/.test(r.generationId)
@@ -41,6 +94,7 @@ export function pairedCoins(data,kind) {
       format:value=>`${formatUnits(value,row.decimals)} ${row.symbol}`});
     const coin=coins.get(row.mint);
     if(savedReceipt(row))coin.checkReceipt=true;
+    if(row.receiptPending)coin.receiptPending=true;
     coin.earned+=BigInt(row.earnedUnits);coin.paid+=BigInt(row.claimedUnits);
     coin.claimable+=BigInt(row.claimableUnits);coin.pending+=BigInt(row.pendingUnits||0);
     if(row.level)coin.levels.push(`L${row.level} ${coin.format(row.earnedUnits)}`);
