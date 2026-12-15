@@ -1,0 +1,18 @@
+{
+  "revision": "ae082359635fb05b535a6e5a85154956fafa19de",
+  "counts": {
+    "tests": 39,
+    "passed": 39,
+    "failed": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "required": 39,
+  "requiredPassed": 39,
+  "success": true,
+  "durationMs": 115943.1748,
+  "artifact": "tmp/devnet-ae082-browser.json",
+  "sha256": "9a35e6de0795224517c510f4b6b6dc2bc2694e86163e93e4709b33f5e166f06a",
+  "scope": "Maintained complete browser layer, serial on current source. Synthetic wallet, API, RPC and DOM fixtures; this is not an actual owner wallet, full selected server deployment, validator or live financial acceptance.",
+  "w9Status": "Completed repairs validated as part of the common layer; no W9 task reopened."
+}
