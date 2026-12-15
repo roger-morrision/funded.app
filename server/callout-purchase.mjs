@@ -1,8 +1,6 @@
 import bs58 from 'bs58';
-import {PublicKey} from '@solana/web3.js';
 import {getPumpAmmProgram} from '@pump-fun/pump-swap-sdk';
 import {walletTradeRows} from './wallet-trades.mjs';
-import {readMint} from './callout-market.mjs';
 import {completeFinalizedEventReceipt} from './finalized-event-receipt.mjs';
 
 // Read one finalized receipt, never the wallet's aggregate purchase history.
@@ -29,16 +27,11 @@ export function createCalloutPurchaseReader({getConnection,cluster='devnet',deco
    if(!buys.length||rows.some(row=>row.mint===mint&&row.side==='sell')
     ||buys.some(row=>!/^\d+$/.test(row.solLamports)||BigInt(row.solLamports)<=0n))return null;
    const solLamports=buys.reduce((sum,row)=>sum+BigInt(row.solLamports),0n).toString();
-   let marketCapSol=null;
-   // Receipt reserve ratios use lamports per raw token; mint raw supply cancels decimals.
-   // An unsupported route keeps entry MC unavailable rather than borrowing today's MC.
-   const price=buys.at(-1).priceRatio;
-   if(Number.isFinite(price)&&price>0){
-    const accounts=await connection.getMultipleAccountsInfo([new PublicKey(mint)],{commitment:'finalized',minContextSlot:transaction.slot});
-    const supply=readMint(accounts[0]?.data)?.supply;
-    const cap=supply?price*Number(supply)/1e9:null;
-    if(Number.isFinite(cap)&&cap>0)marketCapSol=cap;
-   }
+   // The receipt's reserve ratio proves a historical price, not the mint's
+   // historical supply. minContextSlot only sets a lower bank bound; a later
+   // burn/mint could change that supply. Keep entry MC unknown until both
+   // historical inputs are proved together.
+   const marketCapSol=null;
    return {signature,solLamports,marketCapSol,slot:transaction.slot,blockTime:transaction.blockTime};
   }catch{return null;}
  };
