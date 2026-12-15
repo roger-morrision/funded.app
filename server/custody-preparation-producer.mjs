@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {isDeepStrictEqual as same} from 'node:util';
 import {PublicKey} from '@solana/web3.js';
 import bs58 from 'bs58';
+import {developerReleaseKind,prepareCustodyDeveloperRequest} from './custody-native-developer-adapter.mjs';
 import {prepareCustodyMintAutomationRequest} from './custody-native-mint-automation.mjs';
 import {prepareCustodyV3FundingRequest} from './custody-native-v3-funding-adapter.mjs';
 import {directAdapter,isDirectCategory,validateDirectWallet} from './custody-standard-disbursement.mjs';
@@ -37,7 +38,7 @@ export function createCustodyPreparationProducer(options){
  function inputOf(value){
   const input=exact(value,['kind','inputs']),collection=input.kind==='pump-curve-sol-collection',settlement=input.kind==='v3-settlement-sol';
   const funding=input.kind===directAdapter||isManagedFunding(input.kind);
-  assert(funding||collection||settlement||input.kind==='reward-vault','Unsupported fixed custody preparation kind.');
+  assert(funding||collection||settlement||input.kind===developerReleaseKind||input.kind==='reward-vault','Unsupported fixed custody preparation kind.');
   input.inputs=exact(input.inputs,funding?['mint','collectionSignature','category']:collection?['mint','settledLamports']:settlement?['mint','collectionSignature']:['mint']);
   if(collection)assert(typeof input.inputs.settledLamports==='string'&&/^(0|[1-9]\d{0,19})$/.test(input.inputs.settledLamports));
   assert(typeof input.inputs.mint==='string'&&String(new PublicKey(input.inputs.mint))===input.inputs.mint,'Canonical managed mint required.');
@@ -48,12 +49,14 @@ export function createCustodyPreparationProducer(options){
  function checkedRow(row){
   assert(row?.version===1&&hex(row.preparationId)&&same(row.binding,binding),'Actual current-epoch private preparation required.');
   const input=inputOf({kind:row.kind,inputs:row.inputs}),r=row.request;
-  if(row.kind===directAdapter||isManagedFunding(row.kind))assert(r?.adapter.kind===row.kind&&r.phase===(row.kind===directAdapter?'disbursement':row.kind==='v3-mint-automation'?'automation':'funding')
+  const developer=row.kind===developerReleaseKind;
+  if(developer)assert(r?.adapter.kind===developerReleaseKind&&r.phase==='release'&&same(r.receivingWallets,[r.adapter.input.intent.creator])&&r.adapter.input.intent.payer===binding.authority);
+  else if(row.kind===directAdapter||isManagedFunding(row.kind))assert(r?.adapter.kind===row.kind&&r.phase===(row.kind===directAdapter?'disbursement':row.kind==='v3-mint-automation'?'automation':'funding')
     &&r.adapter.input.collectionSignature===input.inputs.collectionSignature&&r.adapter.input.kind===input.inputs.category);
   else if(row.kind==='pump-curve-sol-collection')assert(r?.adapter.kind===row.kind&&r.phase==='collection'&&r.adapter.input.settledLamports===input.inputs.settledLamports);
   else if(row.kind==='v3-settlement-sol')assert(r?.adapter.kind===row.kind&&r.phase==='settlement'&&r.adapter.input.collectionSignature===input.inputs.collectionSignature);
   else assert(r?.adapter.kind==='reward-vault-v1'&&r.phase==='vault');
-  assert(r.family==='reward'&&r.adapter.input.mint===input.inputs.mint&&r.authority===binding.authority&&r.generationId===binding.generationId&&r.generationIdentityDigest===binding.generationIdentityDigest&&r.genesisHash===binding.genesisHash,'Stored fixed preparation scope differs.');
+  assert(r.family===(developer?'developer':'reward')&&(developer?r.adapter.input.intent.mint:r.adapter.input.mint)===input.inputs.mint&&r.authority===binding.authority&&r.generationId===binding.generationId&&r.generationIdentityDigest===binding.generationIdentityDigest&&r.genesisHash===binding.genesisHash,'Stored fixed preparation scope differs.');
   assert(row.requestHash===custodyHash(r),'Stored preparation request differs.');const wire=decodeCustodyWire(r.transactionBase64);
   const wallets=row.kind===directAdapter&&input.inputs.category!=='operations'?[r.receivingWallets[0]]:[];
   assert(wire.signatures.length===0&&wire.messageHash===row.messageHash&&wire.message.toString('base64')===row.messageBase64&&same(wire.requiredSigners,[...wallets,row.kind==='pump-curve-sol-collection'?g.deployment.keeper:binding.authority])&&same(row.walletSigners,wallets),'Stored preparation must remain custody-signature-free.');return row;
@@ -91,6 +94,17 @@ export function createCustodyPreparationProducer(options){
    return valid.value===false&&Number.isSafeInteger(valid.context?.slot)&&valid.context.slot>=g.baseline.slot;
   }catch{return false;}
  }
+ // Private worker lookup only. Do not re-quote an already accepted message:
+ // the escrow, lifetime and destination may all have changed on restart.
+ const inspectDeveloperIdentity=value=>run(async()=>{
+  const input=inputOf({kind:developerReleaseKind,inputs:value});
+  const prior=await repository.read({preparationId:'0'.repeat(64),aliasKeys:[inputAlias(input)]});check();
+  if(!prior.row)return null;
+  const row=checkedRow(prior.row);
+  assert(row.kind===developerReleaseKind&&same(row.inputs,input.inputs)&&prior.superseded===false&&!prior.partials.length);
+  return {kind:row.kind,preparationId:row.preparationId,intentId:row.request.intentId,intentHash:row.request.intentHash,
+   phase:row.request.phase,messageHash:row.messageHash,walletSigners:[],financialAdmission:false};
+ });
  const inspectPreparation=value=>run(async()=>{
   const input=inputOf(value),prior=await repository.read({preparationId:'0'.repeat(64),aliasKeys:[inputAlias(input)]});check();
   if(!prior.row)return null;checkedRow(prior.row);assert(same(prior.row.inputs,input.inputs),'Retained preparation alias differs from the requested input.');return retainedResponse(prior.row);
@@ -103,7 +117,9 @@ export function createCustodyPreparationProducer(options){
   }
   await current();
   let request;
-  if(input.kind===directAdapter||isManagedFunding(input.kind)){
+  if(input.kind===developerReleaseKind){
+   request=await prepareCustodyDeveloperRequest({store,generation,mint:input.inputs.mint});
+  }else if(input.kind===directAdapter||isManagedFunding(input.kind)){
    const {mint,collectionSignature,category}=input.inputs;
    const latest=await connection.getLatestBlockhashAndContext({commitment:'finalized',minContextSlot:g.baseline.slot});
    assert(Number.isSafeInteger(latest?.context?.slot)&&latest.context.slot>=g.baseline.slot);
@@ -194,5 +210,5 @@ export function createCustodyPreparationProducer(options){
   assert(wire.message.toString('base64')===stored.row.messageBase64&&wire.signatures.length===0,'This fixed preparation accepts no wallet or custody signature.');
   return{schemaVersion:1,preparationId:input.preparationId,status:'wallet-signature-not-required',financialAdmission:false};
  });
- return Object.freeze({prepare,inspectPreparation,inspectSuccessor,reservationReference,resolveForReservation,submitWallet,stop(){stopped=true;repository.stop();},async drain(){while(active.size)await Promise.allSettled([...active]);await repository.drain();}});
+ return Object.freeze({prepare,inspectDeveloperIdentity,inspectPreparation,inspectSuccessor,reservationReference,resolveForReservation,submitWallet,stop(){stopped=true;repository.stop();},async drain(){while(active.size)await Promise.allSettled([...active]);await repository.drain();}});
 }

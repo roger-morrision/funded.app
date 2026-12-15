@@ -30,8 +30,9 @@ export function createWalletMetricsController(appState) {
       const [{ promotionBurnStep }, { developerLockLaunchInstructions }, { launchServiceFeeInstructions }] = await Promise.all([
         import('../../../launch-promotion-receipt.js'), import('../../../developer-token-lock.js'), import('../../../launch-service-fee.js')]);
       const privateStandard=appState.feeRouterState?.v3FeeRouter?.standardLaunch===true;
-      if(privateStandard&&(appState.getCreatorBuySol()>0||appState.getLaunchBurnPolicy().requiresBurn||appState.getFeeDistributionInputs().solClaimPercent>0||document.querySelector('#launch-pair-select')?.value))
-        throw Error('Private Standard launch supports SOL without a developer buy, promotion or X allocation.');
+      const developerBuySol=appState.getCreatorBuySol(),developerLockSeconds=readDeveloperLockSeconds();
+      if(privateStandard&&((developerBuySol>0&&!appState.feeRouterState.v3FeeRouter.reserve?.developerTokenLock?.ready)||appState.getLaunchBurnPolicy().requiresBurn||appState.getFeeDistributionInputs().solClaimPercent>0||document.querySelector('#launch-pair-select')?.value))
+        throw Error('Private Standard launch requires verified SOL escrow and excludes promotion and X allocation.');
       const serviceQuote=privateStandard?await readCustodyStandardEstimate(appState,session)
         :await quoteLaunchServiceFee(appState,await refreshServiceFees(appState),session.address);
       appState.assertWalletSessionCurrent(session);
@@ -60,7 +61,7 @@ export function createWalletMetricsController(appState) {
       // token; the SOL estimate then covers only network fees and accounts.
       const { readLaunchPair } = await import('../../features/launch/launch-pair-field.js');
       const pair = readLaunchPair();
-      const developerBuy = await getInitialBuyQuote({ connection: appState.connection, input: { ...input, reserveTokens: appState.getCommunityAirdropTokens(), initialBuySol: appState.getCreatorBuySol(), ...(pair || {}) } });
+      const developerBuy = await getInitialBuyQuote({ connection: appState.connection, input: { ...input, reserveTokens: appState.getCommunityAirdropTokens(), initialBuySol: developerBuySol, ...(pair || {}) } });
       const initialBuy = await appState.quoteAtomicReserveBuy({ connection: appState.connection, supply:input.supply, decimals:input.decimals,
         reserveTokens:appState.getCommunityAirdropTokens(), developerBaseUnits:pair ? 0n : developerBuy.amountBaseUnits, ...(pair ? { quoteMint: pair.quoteMint } : {}) });
       initialBuy.curvePremiumBps = appState.initialCurvePremiumBps(initialBuy.amountBaseUnits, initialBuy.global.initialVirtualTokenReserves.toString());
@@ -99,7 +100,7 @@ export function createWalletMetricsController(appState) {
         const latest = await appState.connection.getLatestBlockhash('finalized');
         plan = await appState.buildPumpLaunchPlan({ payer, mint, blockhash: latest.blockhash, launchInstructions,
           mintRouterInstruction: mintRouter?.instruction, reserveInstructions:[...reserve.instructions,...developerLockLaunchInstructions({mint:mint.publicKey,creator:payer,
-            amount:pair?0n:developerBuy.amountBaseUnits,config:reserveConfig.developerTokenLock,quoteId:serviceQuote.id,lockSeconds:readDeveloperLockSeconds()}),...(privateStandard?custodyStandardEstimateInstructions({payer,mint:mint.publicKey,estimate:serviceQuote}):launchServiceFeeInstructions({payer,mint:mint.publicKey,quote:serviceQuote,escrowReceiptMarker:!pair&&developerBuy.amountBaseUnits>0n}))], lookupTable });
+            amount:pair?0n:developerBuy.amountBaseUnits,config:reserveConfig.developerTokenLock,quoteId:privateStandard&&developerBuy.amountBaseUnits>0n?'launch_service_0_0000000000000000':serviceQuote.id,lockSeconds:developerLockSeconds}),...(privateStandard?custodyStandardEstimateInstructions({payer,mint:mint.publicKey,estimate:serviceQuote,escrowReceiptMarker:developerBuy.amountBaseUnits>0n}):launchServiceFeeInstructions({payer,mint:mint.publicKey,quote:serviceQuote,escrowReceiptMarker:!pair&&developerBuy.amountBaseUnits>0n}))], lookupTable });
         if (burnPlan) plan.steps.unshift(promotionBurnStep({payer,mint,burnInstruction:burnPlan.instruction,
           quoteId:launchBurn.quoteId || 'launch_tier_0_0000000000000000',blockhash:latest.blockhash}));
         const estimateTransactions = plan.steps.map(step => step.transaction);
@@ -142,7 +143,8 @@ export function createWalletMetricsController(appState) {
       appState.renderLaunchBurnSelection();
       const review=appState.launchReview({balance,serviceFeeLamports:serviceQuote.amountLamports,simulatedSpend:estimatedSpend,networkFee:fee,buyQuote:pair?0n:initialBuy.solAmountLamports,buyMaximum:pair?0n:initialBuy.maxSolAmountLamports,transactionCount:plan.steps.length,curvePremiumBps:initialBuy.curvePremiumBps,now:quoteStartedAt});
       if(!appState.freshLaunchReview(review))throw new Error('Estimate took too long and expired. Refresh before signing.');
-      appState.launchCostReview=review;
+      appState.launchCostReview=privateStandard&&developerBuy.amountBaseUnits>0n?
+        {...review,developerBuySol,developerLockSeconds,developerBaseUnits:String(developerBuy.amountBaseUnits)}:review;
       appState.launchServiceQuote=serviceQuote;
       appState.launchEstimateRetry = null;
       appState.estimatedInitialBuyLamports=pair?0:Number(initialBuy.solAmountLamports);

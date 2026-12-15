@@ -7,6 +7,7 @@ import {initializeCustodyResidentRuntime} from './custody-resident-bootstrap.mjs
 import {timingSafeEqual} from 'node:crypto';
 import {readCustodyResidentToken} from './custody-resident-token.mjs';
 import {requireDevnetGenerationAdmission} from './devnet-generation-admission.mjs';
+import {createPrivateDeveloperWorker} from './custody-developer-worker.mjs';
 import {createPrivateTradeReferralBackfill} from './custody-trade-referral-scans.mjs';
 import {handlePrivateTradeReferral} from './custody-trade-referrals.mjs';
 import {createStandardLaunchIntake} from './custody-launch-intake.mjs';
@@ -23,6 +24,7 @@ export async function createCustodyResidentService(options){
  const execution=await createCustodyPreparedExecution({custodyResident}),identity=createWalletReferralResidentHttp({custodyResident});
  const {env}=requireDevnetGenerationAdmission(requireDevnetGenerationCustodyResident(custodyResident).generation).context;
  const backfill=createPrivateTradeReferralBackfill(custodyResident);
+ const developer=createPrivateDeveloperWorker({custodyResident,execution});
  let launch,stopped=false;const active=new Set();
  async function handleLaunch(req,res){
   const prefix='/custody/standard-launch/';
@@ -44,7 +46,7 @@ export async function createCustodyResidentService(options){
   active.add(operation);void operation.then(()=>active.delete(operation),()=>active.delete(operation));
   return operation.catch(()=>{if(!res.headersSent){res.writeHead(503,{'content-type':'application/json','cache-control':'no-store'});res.end(JSON.stringify({error:'Private resident service is unavailable.',financialAdmission:false}));}});
  };
- return Object.freeze({handle,start:backfill.start,stop(){stopped=true;backfill.stop();launch?.stop();identity.stop();execution.stop();},async drain(){while(active.size)await Promise.allSettled([...active]);await Promise.all([backfill.drain(),launch?.drain(),identity.drain(),execution.drain()]);}});
+ return Object.freeze({handle,start(){backfill.start();developer.start();},stop(){stopped=true;developer.stop();backfill.stop();launch?.stop();identity.stop();execution.stop();},async drain(){while(active.size)await Promise.allSettled([...active]);await Promise.all([developer.drain(),backfill.drain(),launch?.drain(),identity.drain(),execution.drain()]);}});
 }
 
 async function main(){

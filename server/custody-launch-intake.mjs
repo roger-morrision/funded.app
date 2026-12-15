@@ -12,6 +12,7 @@ import {MARKETING_AGENCY_POLICY} from '../config/marketing-agency.js';
 import {verifyStandardAgencyConfig} from './custody-launch-agency.mjs';
 import {requireDevnetGenerationCustodyResident} from './devnet-generation-custody.mjs';
 import {requireDevnetGenerationAdmission,verifyDevnetGenerationNativeContext} from './devnet-generation-admission.mjs';
+import {standardDeveloperConfig} from './custody-standard-developer.mjs';
 import {createCustodyLaunchWallet,standardMetadataLease} from './custody-launch-wallet.mjs';
 import {createLaunchSetupProducer} from './devnet-generation-launch-setup.mjs';
 import {createLaunchServiceQuoteProducer,launchServiceExact as exact,readCustodyLaunchServicePolicy} from './custody-launch-service-quote.mjs';
@@ -63,10 +64,11 @@ export function createStandardLaunchIntake(options){
   const balance=await observeCustodyAuthorityBalance({store,generation,authority,minContextSlot:fee.context.slot});
   const budget=await inspectStandardVaultBudget({store,generation,balance,maximumDebitLamports:fee.value+rent,heldId});
   await custodyResident.assertCurrent();check();assert.deepEqual(readCustodyLaunchServicePolicy(context),pinned);
+  const developerTokenLock=standardDeveloperConfig(policy.generation.deployment,env);
   const result={ready:true,cluster:'devnet',standardLaunch:true,programId,initialAuthority:authority,programDataSha256,generationAdmission:generation.publicDescriptor(),
    beneficiaryRoutingOnChainEnforced:true,atomicLaunchV1:{enabled:false},protocolSplit:agencyProtocolSplit(),
    agency:{version:MARKETING_AGENCY_POLICY.version,configRevision:pinned.standardAgency.revision,selectedAgents:[...pinned.standardAgency.selectedAgents]},
-   reserve:{authority,programId,lookupTable:String(table)},serviceFees:{...structuredClone(pinned.serviceFees),hash:pinned.policyHash,recipient:pinned.recipient},reasons:[]};
+   reserve:{authority,programId,lookupTable:String(table),...(developerTokenLock?{developerTokenLock}:{})},serviceFees:{...structuredClone(pinned.serviceFees),hash:pinned.policyHash,recipient:pinned.recipient},reasons:[]};
   budgets.set(result,budget);return result;
  }
  async function dispatch(action,raw){

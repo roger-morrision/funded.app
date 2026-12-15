@@ -32,3 +32,17 @@ test('private Standard estimate cannot become a payment through an ID malformed 
  for(const patch of [{id:'launch_service_1_1234567890123456'},{expiresAt:'invalid'},{expiresAt:new Date(0).toISOString()},{payer:String(f.mint)},{estimateOnly:false},{amountLamports:'5000000001'}])
   assert.throws(()=>custodyStandardEstimateInstructions({payer:f.payer,mint:f.mint,estimate:{...estimate,...patch}}),/estimate|limit/i);
 });
+
+test('Standard developer estimate and signed purchase each use the escrow marker and the same full service transfer',async()=>{
+ const f=fixture(),estimate=await readCustodyStandardEstimate(f.app,f.session);
+ const {SOLANA_GENESIS}=await import('../solana-network.js');
+ const args={payer:f.payer,mint:f.mint,escrowReceiptMarker:true};
+ const simulated=custodyStandardEstimateInstructions({...args,estimate});
+ const quote={...estimate,id:'launch_service_1_1234567890123456',genesisHash:SOLANA_GENESIS.devnet};
+ delete quote.estimateOnly;
+ const signed=launchServiceFeeInstructions({...args,quote});
+ assert.deepEqual(simulated,signed);assert.equal(signed.length,1);
+ assert.equal(signed[0].data.readBigUInt64LE(4),BigInt(estimate.amountLamports));
+ const zero={...estimate,amountLamports:'0'};
+ assert.deepEqual(custodyStandardEstimateInstructions({...args,estimate:zero}),[]);
+});

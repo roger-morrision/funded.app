@@ -9,6 +9,7 @@ import {launchServiceExact as exact} from './custody-launch-service-quote.mjs';
 import {agencyProtocolSplit} from '../agency-mint-router-v3.js';
 import {MARKETING_AGENCY_POLICY,newLaunchAgencySelection} from '../config/marketing-agency.js';
 import {validateServiceFees} from '../service-fees.js';
+import {standardDeveloperConfig} from './custody-standard-developer.mjs';
 import {createHash} from 'node:crypto';
 import {decodeCustodyWire} from './custody-native-costs.mjs';
 import {trackProcessOperation} from './process-lifecycle.mjs';
@@ -22,7 +23,8 @@ function project(action,data,input,generation,deployment){
    &&data.programDataSha256===programDataSha256&&data.beneficiaryRoutingOnChainEnforced===true&&data.atomicLaunchV1?.enabled===false);
   assert.deepEqual(data.generationAdmission,generation.publicDescriptor());assert.deepEqual(data.protocolSplit,agencyProtocolSplit());
   const {lookupTable}=data.reserve;
-  assert.deepEqual(data.reserve,{authority,programId,lookupTable:String(new PublicKey(lookupTable))});
+  const developerTokenLock=Object.hasOwn(data.reserve,'developerTokenLock')?standardDeveloperConfig(deployment):null;
+  assert.deepEqual(data.reserve,{authority,programId,lookupTable:String(new PublicKey(lookupTable)),...(developerTokenLock?{developerTokenLock}:{})});
   const {configRevision}=data.agency;assert(typeof configRevision==='string'&&/^[1-9]\d{0,19}$/.test(configRevision));
   assert.deepEqual(data.agency,{version:MARKETING_AGENCY_POLICY.version,configRevision,selectedAgents:newLaunchAgencySelection()});
   const {policy,revision,hash,recipient}=data.serviceFees;

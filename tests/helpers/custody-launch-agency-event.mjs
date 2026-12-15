@@ -46,6 +46,11 @@ export async function addStandardAgencyEvent(f){
  token.writeBigUInt64LE(BigInt(f.reserve.amount),64);token[108]=1;
  f.accounts.set(String(f.reserve.destination),{owner:TOKEN_2022_PROGRAM_ID,data:token,executable:false,lamports:2000000});
  meta.preTokenBalances=[];meta.postTokenBalances=[{accountIndex:keys.indexOf(String(f.reserve.destination)),mint:String(mint),owner:String(f.reserve.vault),uiTokenAmount:{amount:String(f.reserve.amount),decimals:6}}];
+ if(f.developerBaseUnits){
+  const {addStandardDeveloperEscrow}=await import('./custody-developer-event.mjs');
+  addStandardDeveloperEscrow({accounts:f.accounts,transaction:event.transaction,keys,program,mint,creator:input.creator.publicKey,
+   amount:BigInt(f.developerBaseUnits),reserveAmount:f.reserve.amount});
+ }
  connection.getAccountInfoAndContext=async address=>({context:context(),value:f.accounts.get(String(address))||null});
  connection.getFeeForMessage=async()=>({context:context(),value:5000});
  connection.getMinimumBalanceForRentExemption=async()=>1000;
@@ -72,7 +77,12 @@ export async function custodyStandardAgencySetup(t,references){
  };
  const sent=await intake.request('submit',{mint:f.request.mint,preparationId:walletPreparation.preparationId});
  assert.equal(sent.status,'submitted');f.connection.sendRawTransaction=send;
- const {registration,policyData}=await addStandardAgencyEvent(f),setup=await producer.recordNativeCreation(registration);
+ const {registration,policyData}=await addStandardAgencyEvent(f);
+ if(references?.releasedBeforeSetup===true){
+  const {observeExternalDeveloperRelease}=await import('./custody-developer-event.mjs');
+  observeExternalDeveloperRelease(f);
+ }
+ const setup=await producer.recordNativeCreation(registration);
  f.connection.getBalanceAndContext=tightBalance;
  const preparation=await vault.prepare({kind:'reward-vault',inputs:{mint:registration.mint}});
  const {request}=await vault.resolveForReservation({preparationId:preparation.preparationId});

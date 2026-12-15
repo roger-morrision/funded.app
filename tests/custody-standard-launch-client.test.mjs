@@ -191,3 +191,29 @@ test('private Standard reload before metadata dispatch cancels only its definite
  f.storage.setItem(f.key(),JSON.stringify({...row,metadataRequested:true}));f.metadataUnavailable=true;
  await assert.rejects(f.resume(),/metadata is not available/);assert(f.row());assert.equal(f.signIns,1);assert.deepEqual(f.calls,['inspect']);
 });
+
+test('private Standard developer buy requires an exact reviewed lock and retains rejected and uncertain originals',async()=>{
+ const {CONFIGURED_DEVNET_PROGRAM:program}=await import('../configured-devnet-program.js');
+ const selected=()=>{
+  const f=fixture(),{input,config,reviewedCost}=f.opts;
+  Object.assign(input,{initialBuySol:0.1,developerLockSeconds:300});
+  Object.assign(config,{programId:program.programId,programDataSha256:program.programDataSha256,reserve:{developerTokenLock:{
+   ready:true,cluster:'devnet',programId:program.programId,programDataSha256:program.programDataSha256,lockPeriodsSeconds:[...program.developerLockPeriodsSeconds]}}});
+  Object.assign(reviewedCost,{developerBaseUnits:'1000000',developerLockSeconds:300,developerBuySol:0.1});
+  const build=f.opts.build;
+  f.opts.build=async args=>{const built=await build(args);built.registration.developerLockSeconds=300;built.developerBaseUnits='1000000';return built;};
+  return f;
+ };
+ for(const change of [f=>delete f.config.reserve.developerTokenLock,f=>f.opts.input.developerLockSeconds=86400,
+  f=>f.opts.reviewedCost.developerBaseUnits='0',f=>f.config.reserve.developerTokenLock.programDataSha256='0'.repeat(64)]){
+  const f=selected();change(f);await assert.rejects(f.run(),/developer|escrow/i);assert.equal(f.prompts,0);assert.deepEqual(f.calls,[]);
+ }
+ const f=selected();f.reject=true;await assert.rejects(f.run(),/Rejected wallet request/);
+ assert.equal(f.row().registration.developerLockSeconds,300);assert.deepEqual(f.calls,['quote','prepare']);
+ f.reject=false;f.submitError=true;await assert.rejects(f.resume(),/acknowledgement/);
+ const original=f.row();f.submitError=false;f.status='uncertain';await assert.rejects(f.resume(),/pending|uncertain/i);
+ assert.equal(f.row().messageHash,original.messageHash);assert.equal(f.row().signature,original.signature);
+ f.status='finalized';await f.resume();assert.equal(f.finish,1);assert.equal(f.prompts,2);
+ assert.equal(f.calls.filter(v=>v==='prepare').length,2); // Same bytes rechecked only after explicit unsigned retry.
+ for(const action of ['archive','submit'])assert.equal(f.calls.filter(v=>v===action).length,1);
+});

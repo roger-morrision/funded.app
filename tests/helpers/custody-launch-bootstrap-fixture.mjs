@@ -19,9 +19,9 @@ import {agencyDiscriminator,agencyProtocolSplit,agencyProtocolUnits,deriveAgency
 import {newLaunchAgencySelection,MARKETING_AGENCY_POLICY} from '../../config/marketing-agency.js';
 import {DEFAULT_AGENCY_RULES} from '../../config/agency-rules.js';
 import {encodeAgencyRules} from '../../agency-rules-v3.js';
-export async function custodyLaunchBootstrapFixture(t,{agency=false,autoSettlement=false,residentReferences={},residentFinancialReferences={},selectedAppReferences={},walletIdentityReferences={}}={}){
+export async function custodyLaunchBootstrapFixture(t,{agency=false,developerEscrow=false,autoSettlement=false,residentReferences={},residentFinancialReferences={},selectedAppReferences={},walletIdentityReferences={}}={}){
  const standardAgency=agency?{revision:'42',promotionRecipient:String(Keypair.fromSeed(new Uint8Array(32).fill(84)).publicKey),protocolUnits:agencyProtocolUnits(),selectedAgents:newLaunchAgencySelection(),rules:DEFAULT_AGENCY_RULES}:null;
- const f=await devnetCustodyFixture(t,{launchServicePolicy:true,standardAgency,autoSettlement,residentReferences,residentFinancialReferences,selectedAppReferences,walletIdentityReferences});f.store=f.writerStore;
+ const f=await devnetCustodyFixture(t,{launchServicePolicy:true,standardAgency,developerEscrow,autoSettlement,residentReferences,residentFinancialReferences,selectedAppReferences,walletIdentityReferences});f.store=f.writerStore;
  const input=await launchPreparationRequest(f),prepared=await f.generation.prepareLaunch(input.request);
  await f.store.writeMetadata({...input.record,metadataOrigin:DEVNET_METADATA_ORIGIN},null,null);
  if(agency)await reserveLaunchSymbol({store:f.store,record:input.record,mintExists:async mint=>f.accounts.has(mint)});
@@ -75,5 +75,21 @@ export async function custodyLaunchBootstrapFixture(t,{agency=false,autoSettleme
  f.connection.getFeeForMessage=async message=>({context:{slot:f.clock.slot+1},value:message.header.numRequiredSignatures*5000});
  f.connection.isBlockhashValid=async()=>({context:{slot:f.clock.slot+1},value:true});f.connection.getBlockHeight=async()=>1000;
  f.connection.sendRawTransaction=async()=>{throw Error('No transport in bootstrap proof fixture.');};
- return{...f,standardAgency,input,prepared,quote,quoteProducer,global,instructions,registration,request:request(),makeRequest:request,table,reserve};
+ let developerBaseUnits;
+ if(developerEscrow){
+  const {buildCustodyStandardTransaction}=await import('../../src/features/launch/custody-standard-build.js');
+  const {getInitialBuyQuote}=await import('../../launch-flow.js');
+  const {standardDeveloperConfig}=await import('../../server/custody-standard-developer.mjs');
+  const deployment=f.policy.generation.deployment,developerTokenLock=standardDeveloperConfig(deployment);
+  const terms={name:input.record.name,symbol:input.record.symbol,communityAllocation:3,supply:1000000000,decimals:6,feeShares:shares,initialBuySol:0.1,developerLockSeconds:300};
+  const developer=await getInitialBuyQuote({connection:f.connection,input:{...terms,reserveTokens:30000000}});
+  developerBaseUnits=String(developer.amountBaseUnits);
+  const built=await buildCustodyStandardTransaction({connection:f.connection,session:{address:String(payer)},mint:input.mint,input:terms,
+   config:{ready:true,standardLaunch:true,cluster:'devnet',programId:program,initialAuthority:String(authority),programDataSha256:deployment.programDataSha256,
+    protocolSplit:split,agency:registration.marketingAgency,reserve:{lookupTable:String(table.key),developerTokenLock}},
+   metadata:{uri},quote,reviewedCost:{developerBuySol:terms.initialBuySol,developerBaseUnits,developerLockSeconds:terms.developerLockSeconds,buyMaximum:'10000000000'}});
+  Object.assign(registration,built.registration);
+  instructions.splice(0,instructions.length,...TransactionMessage.decompile(built.transaction.message,{addressLookupTableAccounts:[table]}).instructions);
+ }
+ return{...f,standardAgency,input,prepared,quote,quoteProducer,global,instructions,registration,request:request(),makeRequest:request,table,reserve,developerBaseUnits};
 }

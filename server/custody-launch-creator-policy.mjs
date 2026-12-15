@@ -19,6 +19,8 @@ import {metadataStatementHash} from '../atomic-launch-authorization.js';
 import {buildAgencyMintV3InitializeInstruction,deriveAgencyConfigV3} from '../agency-mint-router-v3.js';
 import {verifyStandardAgencyTerms,verifyStandardAgencyConfig} from './custody-launch-agency.mjs';
 import {buildProtectedMintRouterV3InitializeInstruction} from '../mint-router-v3.js';
+import {standardDeveloperConfig,standardDeveloperPurchase} from './custody-standard-developer.mjs';
+import {developerLockAddresses} from '../developer-token-lock.js';
 import {launchReserveInstructions} from '../launch-community-reserve.js';
 import {launchServiceFeeInstructions} from '../launch-service-fee.js';
 import {devnetLaunchMetadataUri,normalizeDevnetMetadataOrigin} from '../devnet-metadata.js';
@@ -49,14 +51,17 @@ export function createCustodyLaunchCreatorPolicy(options){
  };
  async function verify(value,unsigned=false){
   const input=exact(value,['mint','preparationId','serviceQuoteId','transactionBase64','registration','lastValidBlockHeight']);input.registration=snapshot(input.registration);
-  const agency=captured.standardAgency,fields=agency?[...registrationFields,'marketingAgency']:registrationFields;
+  const agency=captured.standardAgency,developer=Object.hasOwn(input.registration,'developerLockSeconds');
+  const fields=[...registrationFields,...(agency?['marketingAgency']:[]),...(developer?['developerLockSeconds']:[])];
   exact(input.registration,unsigned?fields.filter(name=>!['signature','policyStatement','policySignature'].includes(name)):fields);
   key(input.mint);assert(Number.isSafeInteger(input.lastValidBlockHeight)&&input.lastValidBlockHeight>0,'Exact creator message lifetime required.');
   const wire=decodeCustodyWire(input.transactionBase64),r=input.registration,terms=canonicalLaunchPolicy(r),creator=key(terms.creatorWallet),mint=key(input.mint),authority=key(g.deployment.authority);
   assert(r.chain==='solana'&&terms.cluster==='devnet'&&terms.mint===input.mint&&r.pumpFeeRoute.scope==='per-mint-v3'&&terms.feeRouterProgramId===g.deployment.programId&&terms.feeRouterInitialAuthority===String(authority),'Creator policy native identities differ.');
   if(agency)verifyStandardAgencyTerms(terms,agency);
   else assert(terms.protocolSplit?.agencyPercent===undefined&&!terms.marketingAgency,'Standard agency policy pin required.');
-  assert(!terms.promotion&&!terms.xUserId&&terms.solClaimPercent===0&&terms.developerLockSeconds===undefined,'Only standard no-X no-promotion no-developer creator proposals are supported.');
+  assert(!terms.promotion&&!terms.xUserId&&terms.solClaimPercent===0,'Only Standard no-X no-promotion creator proposals are supported.');
+  const escrowConfig=developer&&agency?standardDeveloperConfig(g.deployment,context.env):null;
+  assert(!developer||escrowConfig&&Number.isInteger(r.developerLockSeconds)&&escrowConfig.lockPeriodsSeconds.includes(terms.developerLockSeconds),'Pinned Standard developer escrow required.');
   assert(new Set([String(creator),String(mint),String(authority)]).size===3&&String(wire.transaction.message.staticAccountKeys[0])===String(creator)&&same([...wire.requiredSigners].sort(),[String(creator),String(mint),...(agency?[]:[String(authority)])].sort()),'Exact creator mint authority signer inventory required.');
   let signature,statement;
   if(unsigned){
@@ -77,21 +82,26 @@ export function createCustodyLaunchCreatorPolicy(options){
   if(agency)assert(message.version===0&&lookups.length===1&&String(lookups[0].accountKey)===context.env.FUNDED_LAUNCH_RESERVE_LOOKUP_TABLE,'Exact pinned Standard agency lookup table required.');
   const reserveTokens=terms.communityAllocation*10000000;assert(Number.isSafeInteger(reserveTokens)&&Number.isInteger(terms.communityAllocation),'Exact whole-percent creator reserve required.');
   const reserve=launchReserveInstructions({mint,programId:g.deployment.programId,payer:creator,authority,reserveTokens,decimals:6});
-  const names=[...new Set([...prepared.absence.addresses,String(reserve.source),String(reserve.destination)])],lookupKeys=lookups.map(l=>l.accountKey),nativeKeys=[...names.map(key),GLOBAL_PDA,...lookupKeys,...(agency?[deriveAgencyConfigV3(g.deployment.programId).address]:[])],read=await after(context.connection.getMultipleAccountsInfoAndContext(nativeKeys,{commitment:'finalized',minContextSlot:native.slot}));
+  const lock=developer?developerLockAddresses({mint,creator,programId:g.deployment.programId}):null;
+  const names=[...new Set([...prepared.absence.addresses,String(reserve.source),String(reserve.destination),...(lock?[String(lock.lock),String(lock.vault)]:[])])],lookupKeys=lookups.map(l=>l.accountKey),nativeKeys=[...names.map(key),GLOBAL_PDA,...lookupKeys,...(agency?[deriveAgencyConfigV3(g.deployment.programId).address]:[])],read=await after(context.connection.getMultipleAccountsInfoAndContext(nativeKeys,{commitment:'finalized',minContextSlot:native.slot}));
   assert(Number.isSafeInteger(read?.context?.slot)&&read.context.slot>=native.slot&&read.value?.length===nativeKeys.length,'Fresh native creator account context required.');assert(read.value.slice(0,names.length).every(a=>a===null),'Creator mint/router/reserve must remain absent.');
   const nativeSnapshot=read.value.slice(names.length).map(a=>a?{owner:String(a.owner),executable:a.executable,data:Buffer.from(a.data)}:null);
   const account=read.value[names.length];assert(account?.owner?.equals(PUMP_PROGRAM_ID)&&account.executable===false,'Actual native Pump Global required.');const global=PUMP_SDK.decodeGlobal(account);assert(String(global.tokenTotalSupply)==='1000000000000000'&&global.createV2Enabled===true,'Fixed standard native supply/create policy required.');
   const tables=lookupKeys.map((k,i)=>{const a=read.value[names.length+1+i];assert(a?.owner?.equals(AddressLookupTableProgram.programId)&&a.executable===false,'Actual native lookup table owner required.');const table=new AddressLookupTableAccount({key:k,state:AddressLookupTableAccount.deserialize(a.data)});assert(table.isActive()&&table.state.lastExtendedSlot<read.context.slot,'Active mature native lookup table required.');return table;});
   if(agency)verifyStandardAgencyConfig(read.value.at(-1),g.deployment.programId,agency);
   const router=agency?buildAgencyMintV3InitializeInstruction({programId:g.deployment.programId,mint,creator,authority,shares:terms,selectedAgents:agency.selectedAgents,configRevision:agency.revision}):buildProtectedMintRouterV3InitializeInstruction({programId:g.deployment.programId,mint,creator,authority,split:terms.protocolSplit,shares:terms});assert.equal(terms.feeRouter,String(router.router.address),'Creator router beneficiary differs.');
-  const solAmount=getBuySolAmountFromTokenAmount({global,feeConfig:null,mintSupply:null,bondingCurve:null,amount:new BN(String(reserve.amount))});assert(solAmount.gtn(0),'Actual native reserve quote required.');
-  const pump=await after(PUMP_SDK.createV2AndBuyInstructions({global,mint,name:metadata.name,symbol:metadata.symbol,uri,creator:router.router.address,user:creator,amount:new BN(String(reserve.amount)),solAmount,mayhemMode:false,cashback:false,holderReward:false}));assert.equal(pump.length,3,'Fixed standard SDK instruction inventory required.');
-  const actualInstructions=TransactionMessage.decompile(message,{addressLookupTableAccounts:tables}).instructions;assert(actualInstructions.length===1+pump.length+reserve.instructions.length+(BigInt(serviceQuote.amountLamports)>0n?2:1),'Exact canonical creator instruction inventory required.');
+  const actualInstructions=TransactionMessage.decompile(message,{addressLookupTableAccounts:tables}).instructions;
+  const purchase=standardDeveloperPurchase({mint,creator,config:escrowConfig,quoteId:serviceQuote.id,lockSeconds:terms.developerLockSeconds,
+   reserveBaseUnits:reserve.amount,global,instructions:actualInstructions});
+  const fees=launchServiceFeeInstructions({payer:creator,mint,quote:serviceQuote,escrowReceiptMarker:developer});
+  const solAmount=getBuySolAmountFromTokenAmount({global,feeConfig:null,mintSupply:null,bondingCurve:null,amount:new BN(String(purchase.totalBaseUnits))});assert(solAmount.gtn(0),'Actual native reserve quote required.');
+  const pump=await after(PUMP_SDK.createV2AndBuyInstructions({global,mint,name:metadata.name,symbol:metadata.symbol,uri,creator:router.router.address,user:creator,amount:new BN(String(purchase.totalBaseUnits)),solAmount,mayhemMode:false,cashback:false,holderReward:false}));assert.equal(pump.length,3,'Fixed standard SDK instruction inventory required.');
+  assert(actualInstructions.length===1+pump.length+reserve.instructions.length+purchase.escrow.length+fees.length,'Exact canonical creator instruction inventory required.');
   const buy=actualInstructions[3],buyAccounts=pumpIdl.instructions.find(i=>i.name==='buy').accounts;assert(buy?.programId.equals(PUMP_PROGRAM_ID),'Canonical native Pump buy required.');
   // The SDK appends the curve-v2 PDA and native buyback recipient after the IDL accounts.
   assert(buy.keys.length===buyAccounts.length+2,'Canonical Pump remaining account inventory required.');
   for(const [index,allowed]of [[buyAccounts.findIndex(a=>a.name==='fee_recipient'),[global.feeRecipient,...global.feeRecipients]],[buyAccounts.length+1,global.buybackFeeRecipients]]){const selected=buy.keys[index]?.pubkey;assert(index>=0&&selected&&!selected.equals(PublicKey.default)&&allowed.some(k=>k.equals(selected)),'Native Pump fee recipient membership differs.');pump[2].keys[index].pubkey=selected;}
-  const expected=new TransactionMessage({payerKey:creator,recentBlockhash:message.recentBlockhash,instructions:[router.instruction,...pump,...reserve.instructions,...launchServiceFeeInstructions({payer:creator,mint,quote:serviceQuote})]}),compiled=message.version==='legacy'?expected.compileToLegacyMessage():expected.compileToV0Message(tables);
+  const expected=new TransactionMessage({payerKey:creator,recentBlockhash:message.recentBlockhash,instructions:[router.instruction,...pump,...reserve.instructions,...purchase.escrow,...fees]}),compiled=message.version==='legacy'?expected.compileToLegacyMessage():expected.compileToV0Message(tables);
   assert(Buffer.from(compiled.serialize()).equals(wire.message),'Exact reconstructed creator message differs.');
   const valid=await after(context.connection.isBlockhashValid(message.recentBlockhash,{commitment:'finalized',minContextSlot:read.context.slot})),height=await after(context.connection.getBlockHeight({commitment:'finalized',minContextSlot:read.context.slot}));assert(valid?.value===true&&Number.isSafeInteger(valid.context?.slot)&&valid.context.slot>=read.context.slot&&Number.isSafeInteger(height)&&height<input.lastValidBlockHeight,'Creator message native blockhash lifetime differs.');
   await current();const latest=await after(generation.inspectLaunchPreparation({mint:input.mint,preparationId:input.preparationId}));assert(same(latest,prepared),'Creator preparation changed during review.');
@@ -104,7 +114,7 @@ export function createCustodyLaunchCreatorPolicy(options){
    const resolved=loaded?{writable:loaded.writable.map(String),readonly:loaded.readonly.map(String)}:null;
    return {request:input,metadataStatementHash:prepared.metadataStatementHash,...(resolved?{resolved}:{}),platformEconomicsApproved:false,financialAdmission:false};
   }
-  const proof=Object.freeze({}),facts={version:1,kind:'standard-protected-launch-creator-consent',mint:input.mint,creator:String(creator),preparationId:input.preparationId,messageHash:wire.messageHash,wireHash:wire.wireHash,signature,metadataStatementHash:prepared.metadataStatementHash,launchPolicyHash:custodyHash(terms),policyStatement:statement,canonicalPolicy:terms,serviceQuoteId:serviceQuote.id,reserveTokens:String(reserveTokens),reserveBaseUnits:String(reserve.amount),reserveVault:String(reserve.vault),reserveDestination:String(reserve.destination),nativeSlot:absence.context.slot,platformEconomicsApproved:false,financialAdmission:false};proofs.set(proof,{owner:custodyResident,actual,check,facts:structuredClone(facts)});return proof;
+  const proof=Object.freeze({}),facts={version:1,kind:'standard-protected-launch-creator-consent',mint:input.mint,creator:String(creator),preparationId:input.preparationId,messageHash:wire.messageHash,wireHash:wire.wireHash,signature,metadataStatementHash:prepared.metadataStatementHash,launchPolicyHash:custodyHash(terms),policyStatement:statement,canonicalPolicy:terms,serviceQuoteId:serviceQuote.id,reserveTokens:String(reserveTokens),reserveBaseUnits:String(reserve.amount),...(developer?{developerBaseUnits:String(purchase.developerBaseUnits),developerLockSeconds:terms.developerLockSeconds,developerVault:String(lock.vault)}:{}),reserveVault:String(reserve.vault),reserveDestination:String(reserve.destination),nativeSlot:absence.context.slot,platformEconomicsApproved:false,financialAdmission:false};proofs.set(proof,{owner:custodyResident,actual,check,facts:structuredClone(facts)});return proof;
  }
  const run=(value,unsigned)=>{const operation=trackProcessOperation('launch-creator-policy',async()=>{check();return verify(value,unsigned);});active.add(operation);void operation.then(()=>active.delete(operation),()=>active.delete(operation));return operation;};
  return Object.freeze({verify:value=>run(value,false),reviewUnsigned:value=>run(value,true),stop(){stopped=true;},async drain(){while(active.size)await Promise.allSettled([...active]);}});

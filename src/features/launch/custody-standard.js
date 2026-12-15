@@ -6,7 +6,7 @@ import {beginLaunchMintAttempt} from '../../../launch-mint-attempts.js';
 import {freshLaunchReview} from '../../../launch-review.js';
 import {launchPolicyStatement} from '../../../launch-policy-auth.js';
 import {SOLANA_GENESIS} from '../../../solana-network.js';
-import {buildCustodyStandardTransaction} from './custody-standard-build.js';
+import {buildCustodyStandardTransaction,reviewedStandardDeveloperBuy} from './custody-standard-build.js';
 import {finishLaunchRegistration} from './registration.js';
 import {inspectCustodyStandardOriginal} from './custody-standard-inspection.js';
 
@@ -160,7 +160,8 @@ export async function submitCustodyStandardLaunch(app,options){
  const {session,input,config,reviewedCost,estimate,journalId,storage=globalThis.localStorage,build=buildCustodyStandardTransaction}=options;
  const c=client(app,{...options,storage});c.current();
  requireValue(config?.ready===true&&config.standardLaunch===true&&config.cluster==='devnet'&&config.generationAdmission,'The private Standard launch is unavailable.');
- requireValue(!input.quoteMint&&!input.initialBuySol&&!input.requiresBurn&&!input.feeShares.solClaimPercent,'Private Standard launch supports SOL without a developer buy, promotion or X allocation.');
+ requireValue(!input.quoteMint&&!input.requiresBurn&&!input.feeShares.solClaimPercent,'Private Standard launch supports SOL without promotion or X allocation.');
+ const developer=reviewedStandardDeveloperBuy({input,config,reviewedCost});
  requireValue(typeof session.provider.signMessage==='function'&&typeof session.provider.signTransaction==='function','Wallet transaction and message signing are required.');
  requireValue(estimate?.estimateOnly===true&&estimate.id===null&&estimate.policyHash===config.serviceFees?.hash
   &&estimate.recipient===config.serviceFees.recipient&&estimate.amountLamports===reviewedCost.serviceFeeLamports,'Private launch fees changed. Refresh the reviewed estimate.');
@@ -183,10 +184,11 @@ export async function submitCustodyStandardLaunch(app,options){
    &&quote.policyHash===estimate.policyHash&&quote.recipient===estimate.recipient&&quote.amountLamports===estimate.amountLamports
    &&/^launch_service_\d+_[a-f0-9]{16}$/.test(quote.id)&&Date.parse(quote.expiresAt)>Date.now()+10000,'Private launch fees changed or expired. Refresh the review.');
   const built=await build({connection:app.connection,session,mint:attempt.mint,input,config,metadata,quote,reviewedCost});c.current();state.assert();
+  if(developer)requireValue(built.registration.developerLockSeconds===input.developerLockSeconds&&built.developerBaseUnits===String(developer),'Developer escrow differs from the approved purchase.');
   const transactionBase64=encode(built.transaction),message=built.transaction.message.serialize(),messageHash=await hash(message);
   const request={mint,preparationId:metadata.preparationId,serviceQuoteId:quote.id,transactionBase64,registration:built.registration,lastValidBlockHeight:built.lastValidBlockHeight};
   const summary={kind:'launch',stepKind:'launch',mint,tokenName:input.name,tokenSymbol:input.symbol,tokenDecimals:input.decimals,
-   reserveTokens:built.reserveTokens,vault:built.reserveVault,expectedSol:sol(built.buyLamports),maximumSol:sol(built.maximumBuyLamports)};
+   ...(developer?{developerBaseUnits:String(developer),developerLockSeconds:input.developerLockSeconds}:{}),reserveTokens:built.reserveTokens,vault:built.reserveVault,expectedSol:sol(built.buyLamports),maximumSol:sol(built.maximumBuyLamports)};
   row={...row,messageHash,registration:built.registration,lastValidBlockHeight:built.lastValidBlockHeight,
    retry:{request,reviewedCost:{budget:reviewedCost.budget,networkFee:reviewedCost.networkFee,quotedAt:reviewedCost.quotedAt,expiresAt:reviewedCost.expiresAt},
     estimate:{amountLamports:estimate.amountLamports,expiresAt:estimate.expiresAt},quoteExpiresAt:quote.expiresAt,summary}};

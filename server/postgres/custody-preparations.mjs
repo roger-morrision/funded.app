@@ -13,7 +13,7 @@ function mutationKind(work){
  return requireLaunchWalletMutation(work);
 }
 const receipts=new WeakMap(),clone=value=>structuredClone(value);
-const fixedPreview=row=>['reward-vault','pump-curve-sol-collection','v3-settlement-sol','v3-mint-automation','v3-reward-funding-sol','v3-direct-disbursement-sol'].includes(row?.kind);
+const fixedPreview=row=>['developer-release-v1','reward-vault','pump-curve-sol-collection','v3-settlement-sol','v3-mint-automation','v3-reward-funding-sol','v3-direct-disbursement-sol'].includes(row?.kind);
 export function requireCustodyPreparationCommit(receipt,repository){const saved=receipts.get(receipt);assert(saved?.repository===repository,'Actual private preparation commit/readback required.');return clone(saved.snapshot);}
 function scopeOf(value){
  assert(value&&Object.getPrototypeOf(value)===Object.prototype,'Exact private preparation scope required.');const d=Object.getOwnPropertyDescriptors(value);

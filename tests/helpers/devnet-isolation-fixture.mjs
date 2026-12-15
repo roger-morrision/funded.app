@@ -21,7 +21,7 @@ import {initializeDevnetGeneration} from '../../server/devnet-generation-admissi
 import {initializeDevnetGenerationResident} from '../../server/devnet-generation-resident.mjs';
 import {initializeDevnetGenerationCustodyResident,requireDevnetGenerationCustodyResident} from '../../server/devnet-generation-custody.mjs';
 const database='funded_generation_isolation_test',base='postgresql://postgres@localhost/',suffix='?host=%2Ftmp%2Fpgsocket',key=n=>String(Keypair.fromSeed(new Uint8Array(32).fill(n)).publicKey),sha=b=>createHash('sha256').update(b).digest('hex');
-export async function devnetIsolationFixture(t,{custody=false,credentialText=null,residentReferences={},walletIdentityReferences={},agencyPriceReferences={},residentRuntimeReferences={},residentFinancialReferences={},priceReferences={},primaryPeerReferences={},launchServiceReferences={},launchServicePolicy=false,standardAgency=null,autoSettlement=false,selectedAppReferences={},sourceFixture=false,operator=false,operatorRuntimeReferences={}}={}){
+export async function devnetIsolationFixture(t,{custody=false,credentialText=null,residentReferences={},walletIdentityReferences={},agencyPriceReferences={},residentRuntimeReferences={},residentFinancialReferences={},priceReferences={},primaryPeerReferences={},launchServiceReferences={},launchServicePolicy=false,standardAgency=null,developerEscrow=false,autoSettlement=false,selectedAppReferences={},sourceFixture=false,operator=false,operatorRuntimeReferences={}}={}){
  // All launch prerequisites enter the pinned primary configuration together.
  // The fixture retains references only; the actual private producer validates
  // the mounted policy and never opens an authority key to obtain fee facts.
@@ -66,6 +66,8 @@ export async function devnetIsolationFixture(t,{custody=false,credentialText=nul
  if(sourceFixture){raw.generation.appTradeFees={treasury:key(3),referralVault:key(4),tradeBps:100,policyRevision:1,policyHash:sha(canonicalGenerationJSON({policy:createTradeReferralPolicy(APPROVED_PROTOCOL_FEE_SPLIT),policyRevision:1,tradeBps:100}))};raw.generation.quarantine.managedSourceMints=[key(8)];raw.generation.quarantine.closedQaSourceMints=[key(15)];}
  let rewardStore,appEnv,residentEnv,operatorEnv,priceEnv;if(custody){rewardStore=createAutomaticRewardStore(join(directory,'rewards.json'));raw.generation.baseline={slot:532838637,blockhash:key(11)};raw.generation.deployment={programId:CONFIGURED_DEVNET_PROGRAM.programId,programDataSha256:CONFIGURED_DEVNET_PROGRAM.programDataSha256,authority:key(12),keeper:key(13)};raw.generation.storage.rewardFilePathSha256=requireAutomaticRewardStoreIdentity(rewardStore).pathSha256;
 assert(typeof autoSettlement==='boolean'&&(!autoSettlement||operator&&sourceFixture||standardAgency&&launchServicePolicy)&&(!standardAgency||launchServicePolicy));
+assert(typeof developerEscrow==='boolean'&&(!developerEscrow||standardAgency&&launchServicePolicy));
+if(developerEscrow)Object.assign(launchReferences,{FUNDED_DEVELOPER_AUTO_RELEASE_ENABLED:'true',FUNDED_DEVELOPER_LOCK_PROGRAM_ID:CONFIGURED_DEVNET_PROGRAM.programId,FUNDED_DEVELOPER_LOCK_PROGRAM_DATA_SHA256:CONFIGURED_DEVNET_PROGRAM.programDataSha256});
 if(autoSettlement)Object.assign(launchReferences,{FUNDED_V3_SETTLEMENT_ENABLED:'true',FUNDED_V3_AUTO_SETTLEMENT_ENABLED:'true'});
 if(launchServicePolicy){
  if(standardAgency)Object.assign(launchReferences,{FUNDED_V3_AGENCY_ENABLED:'true',FUNDED_LAUNCH_RESERVE_LOOKUP_TABLE:key(83)});

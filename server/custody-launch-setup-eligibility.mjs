@@ -16,6 +16,7 @@ import {launchServiceExact as exact,readCustodyLaunchServicePolicy} from './cust
 import {deriveAgencyPolicyV3} from '../agency-mint-router-v3.js';
 import {requireStandardLaunchArchive} from './custody-launch-wallet.mjs';
 import {verifyStandardAgencyTerms,verifyStandardAgencyMint} from './custody-launch-agency.mjs';
+import {standardDeveloperConfig,finalizedStandardDeveloperLock} from './custody-standard-developer.mjs';
 import {verifyLaunchServiceFee} from './launch-service-fee-proof.mjs';
 import {canonicalLaunchPolicy} from '../launch-policy-auth.js';
 import {trackProcessOperation} from './process-lifecycle.mjs';
@@ -50,7 +51,7 @@ export function verifyRewardVaultSetupEligibility(options){
   const terms=canonicalLaunchPolicy(row.registration);assert(same(terms,row.canonicalPolicy)&&devnetGenerationDigest(terms)===row.launchPolicyHash,'Retained creator policy differs.');
   if(captured.standardAgency)verifyStandardAgencyTerms(terms,captured.standardAgency);
   else assert(!terms.marketingAgency,'Pinned Standard agency policy required.');
-  assert(!terms.promotion&&!terms.xUserId&&terms.solClaimPercent===0&&terms.developerLockSeconds===undefined,'Promotion, X and developer prerequisites require their dedicated verifier.');
+  assert(!terms.promotion&&!terms.xUserId&&terms.solClaimPercent===0&&(terms.developerLockSeconds===undefined||captured.standardAgency),'Promotion, X and non-Standard developer prerequisites require their dedicated verifier.');
   const prepared=await after(launch.inspectLaunchPreparation({mint:row.mint,preparationId:row.preparationId}));assert(prepared.creator===row.creator&&prepared.metadataStatementHash===row.metadataStatementHash&&prepared.kind==='protected-v3-launch'&&prepared.absence.slot===row.absenceSlot,'Actual signed setup preparation differs.');
   const created=await after(launch.verifyNativeCreation({mint:row.mint,signature:row.native.signature,expectedKind:'protected-v3-launch'})),proof=created.proof;
   assert(proof.feePayer===row.creator&&proof.signature===row.native.signature&&proof.slot===row.native.slot&&proof.blockTime===row.native.blockTime&&proof.tokenProgram===row.native.tokenProgram&&proof.slot>g.baseline.slot&&proof.slot>prepared.absence.slot&&proof.blockTime>0,'Actual setup native birth differs.');
@@ -71,9 +72,11 @@ export function verifyRewardVaultSetupEligibility(options){
    assert(Number.isSafeInteger(account?.context?.slot)&&account.context.slot>=proof.slot,'Finalized Standard agency policy required.');
    verifyStandardAgencyMint(account.value,terms,captured.standardAgency);
   }
+  const developerTokenLock=terms.developerLockSeconds===undefined?null:await after(finalizedStandardDeveloperLock({
+   connection,proof,transaction:tx,terms,config:standardDeveloperConfig(g.deployment)}));
   const statuses=await after(connection.getSignatureStatuses([row.native.signature],{searchTransactionHistory:true})),status=statuses?.value?.[0];assert(status?.confirmationStatus==='finalized'&&status.err===null&&status.slot===proof.slot,'Actual finalized launch signature required.');
   const feeReceipt=verifyLaunchServiceFee({transaction:tx,signature:proof.signature,mint:row.mint,payer:row.creator,quote,cluster:'devnet'});
-  await after(assertDevnetGenerationReleaseCurrent(context));check();const facts={version:1,setupId:row.setupId,mint:row.mint,sourceHash:row.setupId,preparationId:row.preparationId,creator:row.creator,launchPolicyHash:row.launchPolicyHash,metadataStatementHash:row.metadataStatementHash,native:row.native,binding,serviceQuoteId:quote.id,servicePolicySha256:captured.servicePolicySha256,...(captured.standardAgency?{standardAgency:true}:{}),feeReceipt,registrationComplete:false,financialAdmission:false};
+  await after(assertDevnetGenerationReleaseCurrent(context));check();const facts={version:1,setupId:row.setupId,mint:row.mint,sourceHash:row.setupId,preparationId:row.preparationId,creator:row.creator,launchPolicyHash:row.launchPolicyHash,metadataStatementHash:row.metadataStatementHash,native:row.native,binding,serviceQuoteId:quote.id,servicePolicySha256:captured.servicePolicySha256,...(captured.standardAgency?{standardAgency:true}:{}),...(developerTokenLock?{developerTokenLock}:{}),feeReceipt,registrationComplete:false,financialAdmission:false};
   const cap=Object.freeze({});eligibilities.set(cap,{context,facts:structuredClone(facts),check});return cap;
  });
 }

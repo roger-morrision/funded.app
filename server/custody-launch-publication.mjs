@@ -28,6 +28,7 @@ function recordFor(row,proof,metadata,facts,reserve){
  const terms=row.canonicalPolicy,router=proof.creator,signature=proof.signature,allocationPercent=terms.communityAllocation;
  const feeDistribution=buildFeeDistributionPolicy({...terms,feeRouterAddress:router},{fundedSplit:terms.protocolSplit});
  const record={...proof,creatorWallet:row.creator,launchProtection:newLaunchProtection(proof),
+  ...(facts.developerTokenLock?{developerLockSeconds:terms.developerLockSeconds,developerTokenLock:facts.developerTokenLock}:{}),
   launchServiceFee:facts.feeReceipt,metadataUri:proof.uri,description:metadata.description,imageUri:publicMetadata(metadata).image,
   website:metadata.website,twitter:metadata.x,telegram:metadata.telegram,discord:metadata.discord,
   communityAllocation:allocationPercent,communityAirdrop:fundedCommunityAirdropPolicy({allocationPercent,supply:1000000000,
@@ -58,6 +59,7 @@ export async function publishStandardAgencyLaunch({store,generation,original,pro
   &&same(sealed.request,archived.request)&&same(sealed.quote,archived.quote),'Acknowledged original vault terminal required.');
  const checkSource=async()=>{
   const current=await generation.inspectSource({source});
+  if(facts.developerTokenLock)assert(same((await store.read()).launches?.[mint]?.developerTokenLock,facts.developerTokenLock),'Published developer lock differs from the original.');
   assert(current.launchPolicyHash===facts.launchPolicyHash&&current.preparationId===facts.preparationId&&same(current.native,facts.native),'Existing Standard launch differs from the retained original.');
  };
  if((await store.read()).launches?.[mint])return checkSource();

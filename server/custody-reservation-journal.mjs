@@ -131,6 +131,16 @@ export function createCustodyReservationJournal({store,generation}){
    if(collection)assert(signer!==request.authority&&fresh.maximumAuthorityDebitLamports==='0'&&fresh.policy.keeper===signer&&fresh.payerLiabilities.length===1&&fresh.payerLiabilities[0].payer===signer);
    const settlement=request.adapter.kind==='v3-settlement-sol'&&request.phase==='settlement'&&request.sources.length===1&&request.sources[0].kind==='protected-v3-launch';
    const setup=request.adapter.kind==='reward-vault-v1'&&request.phase==='vault';
+   const developer=request.family==='developer'&&request.adapter.kind==='developer-release-v1'&&request.phase==='release'
+    &&request.sources.length===1&&request.sources[0].kind==='protected-v3-launch';
+   if(developer){
+    const original=row.quote.nativeSource.standardDeveloper;
+    assert(original&&same(fresh.nativeSource.standardDeveloper,original)&&same(original.intent,request.adapter.input.intent)
+     &&original.sourceHash===request.sources[0].sourceHash&&same(request.receivingWallets,[original.intent.creator])
+     &&original.intent.payer===signer&&fresh.policy.developerRollingCapLamports==='20000000'&&fresh.policy.authorityFloorComparison==='gt'
+     &&same(fresh.quote.rentItems,row.quote.quote.rentItems)&&fresh.quote.networkFeeLamports===row.quote.quote.networkFeeLamports,
+     'Developer authority or original escrow differs.');
+   }
    if(trade){
     const claim=fresh.nativeSource.tradeReferral;
     assert(request.family==='reward'&&claim.vault===signer&&same(claim,row.quote.nativeSource.tradeReferral)&&fresh.activeGeneration&&row.quote.activeGeneration
@@ -143,7 +153,7 @@ export function createCustodyReservationJournal({store,generation}){
       &&same(row.requiredSigners,[a.recipient,signer])&&row.walletContributions.length===1&&row.walletContributions[0].publicKey===a.recipient
       &&fresh.maximumWalletDebitLamports===row.quote.maximumWalletDebitLamports&&fresh.maximumWalletDebitLamports===fresh.quote.networkFeeLamports
       &&fresh.quote.feePayer===a.recipient&&fresh.maximumAuthorityDebitLamports===fresh.quote.authorityRentLamports);
-   }else assert(request.family==='reward'&&(allocation||collection||settlement||setup)&&same(row.requiredSigners,[signer])&&row.walletContributions.length===0&&row.quote.activeGeneration&&fresh.activeGeneration&&fresh.maximumWalletDebitLamports==='0'&&row.quote.maximumWalletDebitLamports==='0','Fixed authority-only custody inspection required.');
+   }else assert((developer||request.family==='reward'&&(allocation||collection||settlement||setup))&&same(row.requiredSigners,[signer])&&row.walletContributions.length===0&&row.quote.activeGeneration&&fresh.activeGeneration&&fresh.maximumWalletDebitLamports==='0'&&row.quote.maximumWalletDebitLamports==='0','Fixed authority-only custody inspection required.');
    assert(fresh.requestHash===row.requestHash&&fresh.economicHash===row.economicHash&&fresh.messageHash===row.messageHash&&fresh.messageBase64===row.messageBase64&&same(fresh.requiredSigners,row.requiredSigners)&&same(fresh.walletContributions,row.walletContributions),'Fresh custody request/message quote differs.');
    assert(same(fresh.policy,row.quote.policy)&&BigInt(fresh.maximumAuthorityDebitLamports)<=BigInt(row.maximumAuthorityDebitLamports),'Fresh custody maximum or fixed policy differs.');requireCustodyPayerCompatibility(row.quote.payerLiabilities,fresh.payerLiabilities);
    assert(Number.isSafeInteger(databaseNow)&&databaseNow>0&&metadata.filter(r=>r.reservationId===row.reservationId).length===1,'Actual complete custody metadata and database clock required.');

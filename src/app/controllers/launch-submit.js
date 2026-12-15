@@ -108,12 +108,12 @@ export function createLaunchSubmitController(appState) {
         throw new Error('V3 launch readiness changed. Refresh the router check and estimate; no transaction was sent.');
       }
       if(configuredV3.standardLaunch===true){
-        if(liveV3.data.standardLaunch!==true||quoteMint||creatorBuySol>0||launchBurn.requiresBurn||xLinked)
-          throw Error('Private Standard launch supports SOL without a developer buy, promotion or X allocation.');
+        if(liveV3.data.standardLaunch!==true||quoteMint||(creatorBuySol>0&&(!liveV3.data.reserve?.developerTokenLock?.ready||JSON.stringify(liveV3.data.reserve)!==JSON.stringify(configuredV3.reserve)))||launchBurn.requiresBurn||xLinked)
+          throw Error('Private Standard launch requires verified SOL escrow and excludes promotion and X allocation.');
         const {submitCustodyStandardLaunch}=await import('../../features/launch/custody-standard.js');
         journalId=crypto.randomUUID();
         const completed=await submitCustodyStandardLaunch(appState,{session,config:liveV3.data,journalId,reviewedCost,estimate:appState.launchServiceQuote,
-          input:{name,symbol,supply,decimals,communityAllocation,feeShares:feeDistributionInput,quoteMint:quoteMint||null,initialBuySol:creatorBuySol,requiresBurn:launchBurn.requiresBurn},
+          input:{name,symbol,supply,decimals,communityAllocation,feeShares:feeDistributionInput,quoteMint:quoteMint||null,initialBuySol:creatorBuySol,developerLockSeconds,requiresBurn:launchBurn.requiresBurn},
           onStatus:message=>{if(appState.isWalletSessionCurrent(session))appState.setLaunchStatus(message);}});
         pilotLaunchVerified=true;appState.emitPilotSignal('launch-confirmed');
         const {mint,signature}=completed.policy;
