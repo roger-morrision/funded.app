@@ -21,6 +21,7 @@ import {trackProcessOperation} from './process-lifecycle.mjs';
 import {promotionLaunchConsentScope,promotionLaunchSendMarker,promotionLaunchConsentMaterial,verifyPromotionLaunchConsentRecord,verifyPromotionNativeEconomics} from './custody-launch-promotion-consent.mjs';
 import {reviewPromotionLaunchEconomics} from './custody-launch-promotion-economics.mjs';
 import {checkContributions} from './custody-launch-wallet-contributions.mjs';
+import {formatPromotionPolicyConsent} from './custody-launch-promotion-consent-public.mjs';
 export {verifyLaunchWalletContributions,verifyPromotionLaunchWalletContributions} from './custody-launch-wallet-contributions.mjs';
 
 const kind='protected-v3-launch-wallet',mutations=new WeakMap();
@@ -41,6 +42,12 @@ export async function requirePromotionLaunchArchive({store,binding,setup,transac
 export async function requirePromotionLaunchConsent({store,binding,setup,transaction}){
  const saved=await requireLaunchArchive({store,binding,setup,transaction},true);
  return consentBeforeSend(await retainedPromotionConsent(store,saved.row,saved.partial),setup);
+}
+export async function readPromotionLaunchPolicyConsent(options){
+ const {store,binding,setup,transaction}=exact(options,['store','binding','setup','transaction']);
+ const archive=await requireLaunchArchive({store,binding,setup,transaction},true),saved=await retainedPromotionConsent(store,archive.row,archive.partial);
+ consentBeforeSend(saved,setup);
+ return formatPromotionPolicyConsent({consent:saved.consent,record:setup.registration,transaction,binding});
 }
 async function requireLaunchArchive({store,binding,setup,transaction},promotion){
  const repository=requireOwnedCustodyPreparationRepository(store),mint=setup.mint;

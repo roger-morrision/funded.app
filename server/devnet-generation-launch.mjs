@@ -98,7 +98,7 @@ export function createGenerationLaunchAdmission({context}){
   if(terms.promotion){
    if(!terms.marketingAgency||terms.solClaimPercent!==0||terms.xUserId||terms.developerLockSeconds!==undefined)fail('promotion requires dedicated agency terms');
    const receipt=record.creatorLaunchBurn?.receipt;
-   verifyPromotionBurnReceipt({transaction:saved.transaction,terms,...(receipt===undefined?{}:{receipt})});
+   verifyPromotionBurnReceipt({transaction:saved.transaction,terms,...(receipt===undefined?{}:{receipt,record})});
    if(receipt!==undefined){
     const expected={generationId:g.generationId,generationIdentityDigest:digests.generationIdentityDigest,genesisHash:g.genesisHash,programId:g.deployment.programId,programDataSha256:g.deployment.programDataSha256,authority:g.deployment.authority,runtimeReleaseDigest:digests.runtimeReleaseDigest};
     if(!isDeepStrictEqual(receipt.binding,expected)||row.createdUnderRuntimeReleaseDigest!==undefined&&row.createdUnderRuntimeReleaseDigest!==digests.runtimeReleaseDigest)fail('promotion original release differs; explicit migration required');

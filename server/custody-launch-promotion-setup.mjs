@@ -9,6 +9,8 @@ import bs58 from 'bs58';
 import {devnetGenerationDigest,devnetGenerationDigests} from './devnet-generation-policy.mjs';
 import {validateCustodyLaunchPromotionTerms,promotionLaunchPolicyReferences} from './custody-launch-promotion-policy.mjs';
 import {launchServiceExact as exact} from './custody-launch-service-quote.mjs';
+import {verifyPromotionPolicyConsent} from './custody-launch-promotion-consent-public.mjs';
+import {canonicalLaunchPolicy} from '../launch-policy-auth.js';
 
 const eligibilities=new WeakMap(),u64=value=>{assert(typeof value==='string'&&/^(0|[1-9]\d*)$/.test(value)&&BigInt(value)<=0xffffffffffffffffn,'Exact promotion native u64 units required.');return BigInt(value);};
 function data(value,depth=0,budget={nodes:0}){
@@ -31,7 +33,7 @@ function capturedPins(receipt){const p=receipt.promotionPolicy,a=p.promotionAgen
 // contains token-account deltas, not a historical mint-account supply snapshot.
 // Successful immutable legacy SPL BurnChecked has defined supply semantics.
 export function verifyPromotionBurnReceipt(options={}){
- const {transaction:tx,terms:input,receipt}=exact(options,['transaction','terms',...(Object.hasOwn(options,'receipt')?['receipt']:[])]);
+ const hasReceipt=Object.hasOwn(options,'receipt'),{transaction:tx,terms:input,receipt,record}=exact(options,['transaction','terms',...(hasReceipt?['receipt','record']:[])]);
  const terms=promotionTerms(data(input)),p=terms.promotion;
  assert(terms.cluster==='devnet'&&p&&['pro','premier'].includes(p.tier)&&!p.burnSignature&&Number.isSafeInteger(p.amountTokens)&&p.amountTokens>0,'Atomic paid promotion terms required.');
  const message=tx?.transaction?.message,meta=tx?.meta,signatures=tx?.transaction?.signatures;
@@ -67,8 +69,8 @@ export function verifyPromotionBurnReceipt(options={}){
  const native={version:1,kind:'atomic-private-promotion-burn',signature:signatures[0],slot:tx.slot,blockTime:tx.blockTime,messageHash:devnetGenerationDigest(bytes),mint:terms.mint,payer:terms.creatorWallet,
   fundedMint:p.fundedMint,tokenProgram:String(TOKEN_PROGRAM_ID),tokenAccount,amountBaseUnits:String(amount),decimals,beforeBaseUnits:String(before),afterBaseUnits:String(after),
   supplyReduction:'legacy-spl-burn-checked-program-semantics',instruction:'BurnChecked',verified:true,atomicWithPumpLaunch:true,finalized:true,financialAdmission:false};
- if(receipt===undefined)return native;
- const captured=data(receipt);exact(captured,[...Object.keys(native),...extra]);
+ if(!hasReceipt)return native;
+ const captured=data(receipt);exact(captured,[...Object.keys(native),...extra,'policyConsent']);
  assert(same(Object.fromEntries(Object.keys(native).map(k=>[k,captured[k]])),native),'Published promotion receipt differs from the native original.');
  const binding=exact(captured.binding,['generationId','generationIdentityDigest','genesisHash','programId','programDataSha256','authority','runtimeReleaseDigest']);
  for(const name of ['generationIdentityDigest','programDataSha256','runtimeReleaseDigest'])assert(/^[a-f0-9]{64}$/.test(binding[name]),'Exact promotion receipt release digest required.');
@@ -77,6 +79,8 @@ export function verifyPromotionBurnReceipt(options={}){
   &&message.addressTableLookups.length===1&&String(message.addressTableLookups[0].accountKey)===n.lookupAddress,'Captured native promotion quote/lookup differs.');
  validateCustodyLaunchPromotionTerms({terms,policy:captured.promotionPolicy,pins:capturedPins(captured),quote:q,now:Date.parse(q.createdAt)});
  const time=tx.blockTime*1000;assert(time>=Date.parse(q.createdAt)-30000&&time<=Date.parse(q.expiresAt)+30000,'Original native promotion transaction falls outside its captured quote window.');
+ const original=data(record);assert(same(promotionTerms(canonicalLaunchPolicy(original)),terms),'Public promotion registration differs from original burn terms.');
+ verifyPromotionPolicyConsent({policyConsent:captured.policyConsent,record:original,transaction:tx,binding:Object.fromEntries(Object.entries(binding).filter(([name])=>name!=='runtimeReleaseDigest'))});
  return captured;
 }
 
@@ -90,7 +94,7 @@ export async function verifyPromotionSetupEligibility(options){
  // Fixed imports only: public receipt verification never imports private owner
  // producers and a caller cannot choose a loader or substitute a repository.
  const [{requireLaunchSetupContext},{createGenerationLaunchAdmission},factory,{requireLaunchSetupCommit},{requireLaunchServiceQuoteCommit},{requireLaunchPromotionQuoteCommit},
-  {readCustodyLaunchServicePolicy,readCustodyPolicyFile},{assertDevnetGenerationReleaseCurrent},{canonicalLaunchPolicy},{requirePromotionLaunchArchive},
+  {readCustodyLaunchServicePolicy,readCustodyPolicyFile},{assertDevnetGenerationReleaseCurrent},{canonicalLaunchPolicy},{readPromotionLaunchPolicyConsent},
   {richAssetsAddress,decodeRichAssets},{deriveAgencyConfigV3,deriveAgencyPolicyV3,decodeAgencyConfigV3,decodeAgencyPolicyV3},{verifyLaunchServiceFee}]=await Promise.all([
   import('./custody-launch-setup-eligibility.mjs'),import('./devnet-generation-launch.mjs'),import('./postgres-store.mjs'),import('./postgres/launch-setup.mjs'),import('./postgres/launch-service-quotes.mjs'),import('./postgres/launch-promotion-quotes.mjs'),
   import('./custody-launch-service-quote.mjs'),import('./devnet-generation-registry.mjs'),import('../launch-policy-auth.js'),import('./custody-launch-wallet.mjs'),import('../rich-assets.js'),import('../agency-mint-router-v3.js'),import('./launch-service-fee-proof.mjs')]);
@@ -118,8 +122,8 @@ export async function verifyPromotionSetupEligibility(options){
  assert(proof.feePayer===row.creator&&proof.signature===row.native.signature&&proof.slot===row.native.slot&&proof.blockTime===row.native.blockTime&&proof.tokenProgram===row.native.tokenProgram&&proof.slot>g.baseline.slot&&proof.slot>row.absenceSlot,'Original promotion native creation differs.');
  const verified=await after(launch.verifyRegistrationPolicy({creation:created.creation,record:row.registration}));assert.equal(verified.launchPolicyHash,row.launchPolicyHash);
  const tx=await after(connection.getTransaction(proof.signature,{commitment:'finalized',maxSupportedTransactionVersion:1}));assert(tx?.slot===proof.slot&&tx.blockTime===proof.blockTime,'Finalized promotion original differs.');
- await after(requirePromotionLaunchArchive({store,binding,setup:row,transaction:tx}));
- const burn=verifyPromotionBurnReceipt({transaction:tx,terms}),burnReceipt=verifyPromotionBurnReceipt({transaction:tx,terms,receipt:{...burn,...Object.fromEntries(extra.map(k=>[k,retained[k]]))}});
+ const policyConsent=await after(readPromotionLaunchPolicyConsent({store,binding,setup:row,transaction:tx}));
+ const burn=verifyPromotionBurnReceipt({transaction:tx,terms}),burnReceipt=verifyPromotionBurnReceipt({transaction:tx,terms,record:row.registration,receipt:{...burn,...Object.fromEntries(extra.map(k=>[k,retained[k]])),policyConsent}});
  const current=await after(connection.getMultipleAccountsInfoAndContext([richAssetsAddress(binding.programId),richAssetsAddress(binding.programId,captured.richAssetsRevision),deriveAgencyConfigV3(binding.programId).address,deriveAgencyPolicyV3(binding.programId,row.mint).address],{commitment:'finalized',minContextSlot:proof.slot}));
  assert(Number.isSafeInteger(current?.context?.slot)&&current.context.slot>=proof.slot&&current.value?.length===4,'Coherent current finalized promotion assets/agency required.');
  const assets=decodeRichAssets(current.value[0],{programId:binding.programId}),revision=decodeRichAssets(current.value[1],{programId:binding.programId,revision:captured.richAssetsRevision});
