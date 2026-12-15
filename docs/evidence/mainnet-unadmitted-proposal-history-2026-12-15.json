@@ -1,0 +1,361 @@
+{
+  "schemaVersion": 1,
+  "status": "historical-unadmitted-proposal-and-conditional-review-not-applicable-to-replacement",
+  "appliesToNewCandidate": false,
+  "replacement": {
+    "sourceRevision": "6366423a92ca1287b5777cab555d8401f65254a5",
+    "contractTree": "ea60b22409622da8d1eca5bfb7a2594890960ed1",
+    "binary": {
+      "bytes": 1146720,
+      "sha256": "148a139948174fc05f9278d6432308502448423073f2859e8ddb4c12dccbde78"
+    },
+    "evidence": "docs/evidence/mainnet-candidate-refresh-2026-12-15.json"
+  },
+  "previousCandidate": {
+    "schemaVersion": 1,
+    "status": "awaiting-independent-review",
+    "deployEligible": false,
+    "sourceRevision": "55e45efd24852679ec87ed85fc3aae48edd3bc9b",
+    "contractTree": "9ab900862d62fd7cbb35fac0e577307ec5d306dc",
+    "programId": "ExUNAWehW776wp6Aw8noYkuGDMvgdHYKdk7jGm6PXghZ",
+    "conversionPools": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v:Gf7sXMoP8iRw4iiXmJ1nq4vxcRycbGXy5RL8a8LnTd3v",
+    "binary": {
+      "bytes": 1149776,
+      "sha256": "f349aca61b089f89be44aa7f832a4b23a00813a3815b3785b4c69b3fd6127e6e"
+    },
+    "compilerSha256": "e74835c5f7b9147151f8d1970e4433a3e5c6f95fc9b1c1bcaffdb423b54678bd",
+    "buildSettings": [
+      "features=mainnet-v3-program",
+      "arch=v0",
+      "platform-tools=v1.54",
+      "opt-level=z",
+      "strip=true",
+      "locked=true"
+    ],
+    "evidence": "docs/evidence/mainnet-candidate-verification-2026-12-10.json",
+    "reviewScope": "Current contract tree rebuilt with the pinned compiler to the unchanged exact ELF. 71 core and 17 finalized-public-snapshot CPI VM cases passed. Conditional AI review is recorded; owner release admission, full deployed ProgramData hash, custody and live acceptance remain open. deployEligible stays false.",
+    "conditionalReview": {
+      "status": "conditional-ai-review-recorded-not-release-admission",
+      "reference": "docs/reviews/mainnet-independent-review-2026-12-10.json",
+      "priorExactBinaryReview": "docs/reviews/mainnet-independent-review-2026-12-07.md",
+      "sourceRevision": "55e45efd24852679ec87ed85fc3aae48edd3bc9b",
+      "binarySha256": "f349aca61b089f89be44aa7f832a4b23a00813a3815b3785b4c69b3fd6127e6e",
+      "professionalAudit": false,
+      "activationAuthorized": false
+    }
+  },
+  "previousReleaseProposal": {
+    "schemaVersion": 1,
+    "cluster": "mainnet-beta",
+    "status": "candidate-synchronized-awaiting-independent-review",
+    "programId": "ExUNAWehW776wp6Aw8noYkuGDMvgdHYKdk7jGm6PXghZ",
+    "fundedMint": "7R4MP6VX7n3RMNhL9zsk5Zu5ibZvwq8npUYnRq7epump",
+    "fundedPool": "58XqWPXDGp3GfU9DAFxs8C1GJwTLdHdQhJRofAF5yWTV",
+    "upgradeAuthority": "5ThgFz4yFPX6fQ8mdaPjtKXeYYA6RwEMjkC2vaPMA6oi",
+    "programDataSha256": null,
+    "sourceRevision": "55e45efd24852679ec87ed85fc3aae48edd3bc9b",
+    "binary": {
+      "bytes": 1149776,
+      "sha256": "f349aca61b089f89be44aa7f832a4b23a00813a3815b3785b4c69b3fd6127e6e"
+    },
+    "independentReview": null,
+    "supersededReview": {
+      "status": "superseded-by-source-change",
+      "reviewer": "Hermes Agent (AI second review; not an external professional security audit)",
+      "reference": "docs/reviews/mainnet-independent-review-hermes-2026-11-26.md",
+      "sourceRevision": "5d80bb596b825877311d2a7679d7abcf002b0e24",
+      "binarySha256": "52ee604bf2f1462baefe150385358d1f7e66b39175fe8808ed8ddd58de7578f6",
+      "note": "Reviewed the earlier candidate. Contract source changed afterwards (5ce41dc6 guardian review delay, 22379538 delay shortened to 1 hour), so this review does not cover the recorded binary."
+    },
+    "developerLockPeriodsSeconds": [
+      21600,
+      43200,
+      86400,
+      172800
+    ],
+    "assetConfiguration": "onchain-v1",
+    "candidate": {
+      "recordedStatus": "built-and-reproduced-awaiting-independent-review",
+      "sourceTree": "9ab900862d62fd7cbb35fac0e577307ec5d306dc",
+      "toolchain": "cargo-build-sbf 4.1.0; platform-tools v1.54; rustc 1.89.0",
+      "compilerSha256": "e74835c5f7b9147151f8d1970e4433a3e5c6f95fc9b1c1bcaffdb423b54678bd",
+      "lockfileSha256": "388cc9337ee662c95c3cec9c4744edd3a74b4f00a33eaf1d471e6c1b160a0c24",
+      "buildSettings": "features=mainnet-v3-program; arch=v0; opt-level=z; strip=true; locked=true",
+      "conversionPools": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v:Gf7sXMoP8iRw4iiXmJ1nq4vxcRycbGXy5RL8a8LnTd3v",
+      "historicalIndependentRebuilds": 2,
+      "historicalRebuildEvidence": "docs/evidence/mainnet-candidate-rebuild-2026-12-06.json",
+      "rebuildsByteIdentical": true,
+      "builtBy": "scripts/build-mainnet-contract.sh from one clean Linux clone of 55e45efd; byte-identical to the prior reviewed ELF. Current-source CI admission is separate.",
+      "artifactEvidence": "docs/evidence/mainnet-candidate-verification-2026-12-10.json",
+      "note": "Current source reproduced the exact prior reviewed ELF. Historical two-build/CI evidence is retained in the Dec6 record; Dec10 separately records one clean current-source build and 88 local VM cases. ProgramData hash and executable independentReview admission remain null before actual deployment/admission.",
+      "evidence": "docs/evidence/mainnet-candidate-verification-2026-12-10.json",
+      "currentSourceBuild": {
+        "sourceRevision": "55e45efd24852679ec87ed85fc3aae48edd3bc9b",
+        "contractTree": "9ab900862d62fd7cbb35fac0e577307ec5d306dc",
+        "sourceTree": "4f172a2cff65dfe708fb41e52efcbae444e724d2",
+        "compilerSha256": "e74835c5f7b9147151f8d1970e4433a3e5c6f95fc9b1c1bcaffdb423b54678bd",
+        "lockfileSha256": "388cc9337ee662c95c3cec9c4744edd3a74b4f00a33eaf1d471e6c1b160a0c24",
+        "bytes": 1149776,
+        "sha256": "f349aca61b089f89be44aa7f832a4b23a00813a3815b3785b4c69b3fd6127e6e",
+        "cleanSource": true,
+        "localBuilds": 1,
+        "byteIdenticalToPriorReviewedCandidate": true
+      }
+    },
+    "conditionalReview": {
+      "status": "conditional-ai-review-recorded-not-release-admission",
+      "reference": "docs/reviews/mainnet-independent-review-2026-12-10.json",
+      "priorExactBinaryReview": "docs/reviews/mainnet-independent-review-2026-12-07.md",
+      "sourceRevision": "55e45efd24852679ec87ed85fc3aae48edd3bc9b",
+      "binarySha256": "f349aca61b089f89be44aa7f832a4b23a00813a3815b3785b4c69b3fd6127e6e",
+      "professionalAudit": false,
+      "activationAuthorized": false
+    }
+  },
+  "previousVariantSelectors": {
+    "schemaVersion": 1,
+    "deployEligible": false,
+    "toolchain": {
+      "agave": "4.1.2",
+      "platformTools": "v1.54",
+      "arch": "v0"
+    },
+    "devnet": {
+      "feature": "devnet-v3-program",
+      "optimization": "z",
+      "strip": true,
+      "bytes": 1229376,
+      "sha256": "5733156469c029fdfa948491655bc80225a1b88e36125763dceedf638f99500f",
+      "developerLockPeriodsSeconds": [
+        300,
+        21600,
+        43200,
+        86400,
+        172800
+      ]
+    },
+    "productionBuildCheck": {
+      "feature": "mainnet-v3-program",
+      "programId": "3qbR1eZRqXUWroWKKYhbDmR3FfqTHfqSU8zZSxtANzYh",
+      "identityScope": "public-test-fixture-only",
+      "bytes": 1111320,
+      "sha256": "2bd1cef2309ade588a86e8ec6385036d21cbe4912835f7955a49afbb14f622b9",
+      "optimization": "z",
+      "strip": true,
+      "developerLockPeriodsSeconds": [
+        21600,
+        43200,
+        86400,
+        172800
+      ],
+      "assetConfiguration": "onchain-v1"
+    },
+    "retainedDevnetRuntimeCommitment": {
+      "bytes": 1170056,
+      "sha256": "8846d6e61644db50a941b11a8dafc9b6eb6da5c91578f6a116605ff4048d55aa"
+    },
+    "devnetConfigurable": {
+      "feature": "devnet-v3-program,configurable-rich-assets",
+      "programId": "9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf",
+      "optimization": "z",
+      "strip": true,
+      "bytes": 1265936,
+      "sha256": "bf86cb2ba9e3a8c6f67c40f2446d50dec47b112114990e326754d984de5a14bc",
+      "developerLockPeriodsSeconds": [
+        300,
+        21600,
+        43200,
+        86400,
+        172800
+      ],
+      "assetConfiguration": "onchain-v1",
+      "activation": "Unreviewed build candidate only; deployed trust and financial acceptance require separate release evidence."
+    },
+    "buildCandidateSourceRevision": "7a5993042be21325b3b1bf80253b32245cb50fd0",
+    "buildCandidateContractTree": "91947437a909c06994ce4c07ece9c3e2d98374c9",
+    "buildCandidateEvidence": "docs/evidence/mainnet-candidate-rebuild-2026-12-06.json"
+  },
+  "previousDeploymentPlan": {
+    "schemaVersion": 1,
+    "status": "preparation-only",
+    "deploymentMode": "fresh-isolated-mainnet",
+    "existingDevnetAction": "preserve",
+    "freshInfrastructure": {
+      "databaseReference": "config/mainnet-infrastructure-preparation.json#database",
+      "cacheReference": "config/mainnet-infrastructure-preparation.json#cache",
+      "metadataNamespace": null,
+      "appDeploymentReference": null,
+      "backupReference": "config/mainnet-infrastructure-preparation.json#backup"
+    },
+    "freshSignerReferences": {
+      "automationAuthority": "mainnet-selected-operator-file-v2",
+      "priceAttestation": "mainnet-selected-price-file-v2",
+      "operationsTreasury": "mainnet-local-treasury-file-operationsTreasury-20261207",
+      "tradeFeeTreasury": "mainnet-local-treasury-file-tradeFeeTreasury-20261207",
+      "boostTreasury": "mainnet-local-treasury-file-boostTreasury-20261207",
+      "revenueTreasury": "mainnet-local-treasury-file-revenueTreasury-20261207"
+    },
+    "selectedPublicIdentities": {
+      "deploymentPayer": "E9tQpKSi29HczaYdJKbiPLf2uhYEbNhq19muExsRdmgL",
+      "adminUpgrade": "5ThgFz4yFPX6fQ8mdaPjtKXeYYA6RwEMjkC2vaPMA6oi",
+      "program": "ExUNAWehW776wp6Aw8noYkuGDMvgdHYKdk7jGm6PXghZ",
+      "automationOperator": "AhqtNTDn7F1JVJGnSbWHtGCDFmxMunJPEgUbfPxQyz95",
+      "priceAttestor": "CDCGMm998cb5zDwmeC31KAZWukD2KKYKPsNHVjdicmEF",
+      "offlineGuardian": "7RH4Wdmj5Z6ixiKJgcTdxnPPyqmE6m2vt6uio6naFxNZ",
+      "primaryMint": "7R4MP6VX7n3RMNhL9zsk5Zu5ibZvwq8npUYnRq7epump",
+      "primaryPool": "58XqWPXDGp3GfU9DAFxs8C1GJwTLdHdQhJRofAF5yWTV",
+      "source": "Direct human production selections retained in docs/qa-dev-loop/automation-release-reference.json and roadmap.productionOwnerChoices.",
+      "scope": "Selected local role files revalidated by public-key derivation on 2026-11-30. Remote role files still require re-binding and offline Linux permission/resolver verification. Local file possession is not signing, release admission or activation approval.",
+      "operationsTreasury": "21W82ivaV1za8Q1LtUVE7DbtEPrdk3NReQauxTPRj93w",
+      "tradeFeeTreasury": "GZXvgSz1tVjAJsKGH43NtL14wmmAw6XC9HpFdpKamXy7",
+      "boostTreasury": "8LjewmLC3Uqn9i4tj3XBtzAcMa4XbkwK7EkXoBwfGzYs",
+      "revenueTreasury": "EFfF8MLbbXxMR59fZE622yiMYEpBNWuiETYvV7qZhkjb",
+      "treasuryNote": "Four treasury keypairs generated locally on 2026-12-07 in .secrets/mainnet-operational-identities/<role>.json (git-ignored, reload-verified). Hot local files: not yet backed up, bound on the server, mapped to recipients or admitted.",
+      "guardianNote": "Owner decision 2026-12-07: guardian cover runs automatically. The guardian (field name kept for tooling) is the server watcher key 7RH4Wdmj5Z6ixiKJgcTdxnPPyqmE6m2vt6uio6naFxNZ (.secrets/mainnet-operational-identities/guardianWatcher.json), used only by the guardian-watch container; it can cancel reward cycles and pause, never move funds. Previous offline guardian Dmf2SqmWybu1KF4PjmqfJcfszJQq8UnS7zH8ZAYNqHQQ is retired. See docs/mainnet-guardian-watch.md."
+    },
+    "copyDevnetFinancialState": false,
+    "reuseDevnetSigners": false,
+    "cluster": "mainnet-beta",
+    "genesisHash": "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d",
+    "mainnetActivationAuthorized": false,
+    "productionReleaseRevision": null,
+    "referenceArtifactStatus": "Current ExUNA candidate: 1149776 bytes, SHA-256 f349aca61b089f89be44aa7f832a4b23a00813a3815b3785b4c69b3fd6127e6e, current 55 contract tree 9ab900862d62fd7cbb35fac0e577307ec5d306dc and lockfile SHA-256 388cc9337ee662c95c3cec9c4744edd3a74b4f00a33eaf1d471e6c1b160a0c24. One clean current-source build reproduced the unchanged prior reviewed ELF; historical two-build/CI evidence remains separately recorded. Current-source local VM verification passed 88 cases (71 core and 17 finalized-public-snapshot CPI). Conditional AI review is recorded, not executable release admission or professional audit. Full deployed ProgramData hash, custody admission, funding and all 14 live cases remain open; Mainnet activation remains disabled.",
+    "reviewCandidateReference": "config/mainnet-review-candidate.json",
+    "currentPlaceholderBuild": {
+      "variant": "productionBuildCheck",
+      "identityScope": "public-test-fixture-only",
+      "bytes": 1111320,
+      "sha256": "2bd1cef2309ade588a86e8ec6385036d21cbe4912835f7955a49afbb14f622b9",
+      "deployEligible": false,
+      "evidence": "docs/evidence/mainnet-candidate-rebuild-2026-12-06.json"
+    },
+    "upgradeable": true,
+    "sourceRevision": null,
+    "ciRun": null,
+    "ciArtifact": null,
+    "targetLayout": "merged-v3",
+    "intendedFeatureSet": "Agency features equivalent to the current Devnet app, subject to production implementation and review",
+    "roles": [
+      "v3-router",
+      "developer-escrow"
+    ],
+    "separateLegacyRouterRequired": false,
+    "separateEscrowRequired": false,
+    "upgradeAuthority": "5ThgFz4yFPX6fQ8mdaPjtKXeYYA6RwEMjkC2vaPMA6oi",
+    "mainnetProgramId": "ExUNAWehW776wp6Aw8noYkuGDMvgdHYKdk7jGm6PXghZ",
+    "mainnetAppOrigin": "https://richpad.fun",
+    "productionRpcSecretPath": ".secrets/mainnet-helius-rpc-pool.url",
+    "deploymentPayerSignerReference": ".secrets/mainnet-release-wallets/superseded-20261122/deployment-payer-keypair.json",
+    "automationOperatorSignerReference": ".secrets/mainnet-operational-identities/automationOperator.json",
+    "priceAttestorSignerReference": ".secrets/mainnet-operational-identities/independentPriceAttestor.json",
+    "productionDatabaseSecretPath": "/opt/richpad/program-mainnet-preparation/infrastructure-20261124/secrets/database_url",
+    "metadataSecretPath": ".secrets/pinata-jwt",
+    "feeRecipient": "M1HfA8vPXwGGn8uv5p9BZSYjsh4jhxhoMfDx2sGsj4M",
+    "productionSettingsEvidence": "docs/evidence/mainnet-settings-integration-2026-11-24.json",
+    "fundedMint": "7R4MP6VX7n3RMNhL9zsk5Zu5ibZvwq8npUYnRq7epump",
+    "fundedPool": "58XqWPXDGp3GfU9DAFxs8C1GJwTLdHdQhJRofAF5yWTV",
+    "richTokenLaunch": {
+      "symbol": "Singularity",
+      "venue": "PumpSwap",
+      "status": "existing-selected-mint-and-pool; no new token or pool launch proposed",
+      "requiredQuoteAsset": "SOL",
+      "poolDependency": "Selected mint has a complete Pump curve and canonical SOL/Singularity PumpSwap pool 58XqWPXDGp3GfU9DAFxs8C1GJwTLdHdQhJRofAF5yWTV. Refresh finalized ownership, flags and vault reserves before signing or canary; never infer current liquidity from this older capture.",
+      "mintAndPoolVerification": "Read-only finalized capture at slot 472579799-472579952; current pool reserves need refresh before release.",
+      "launchTransactionSignature": null,
+      "migrationTransactionSignature": null
+    },
+    "maximumTotalSpendLamports": null,
+    "maximumPriorityFeeLamports": "0",
+    "minimumOperatingReserveLamports": "3000000000",
+    "initializationBudgetLamports": null,
+    "tokenLaunchAndLiquidityBudgetLamports": null,
+    "canaryBudgetLamports": null,
+    "independentReviewer": "Claude Desktop (AI second review; owner-selected and accepted)",
+    "independentReviewReference": "docs/reviews/production-candidate-claude-2026-11-24.md",
+    "independentReviewScope": "Conditional source/binary and application review, not Mainnet activation or live financial acceptance. The executable release manifest remains unadmitted.",
+    "referenceArtifacts": [
+      {
+        "variant": "merged-v3-size-optimized",
+        "file": "mainnet-candidate/funded_fee_router.so",
+        "bytes": 898328,
+        "sha256": "d1c94867f03027920363f8cb74497aa6c97dcda661b0494c2af98d243a874475",
+        "deployEligible": false,
+        "limitation": "Locally reproduced CI candidate with V3 features and eight passing compiled-bytecode tests. Production identity, network paths, custody review and full compute-budget validation remain required."
+      },
+      {
+        "variant": "merged-agency-devnet",
+        "file": "devnet-v3/funded_fee_router.so",
+        "bytes": 1093784,
+        "sha256": "4736fa6ceeef6ac6a2dd7d550b4b7d5e68a728f290ba53f4528a69087775f0f2",
+        "deployEligible": false,
+        "limitation": "Devnet build only; production program identity, custody and network-specific routes require implementation and review."
+      }
+    ],
+    "allocationPolicy": "Exact final reviewed binary length; do not reserve twice its size by default",
+    "feeAllowanceLamports": 25000000,
+    "deploymentMarginLamports": 250000000,
+    "excludedCosts": [
+      "Liquidity",
+      "Per-launch state and token accounts",
+      "Initial configuration PDAs and lookup tables",
+      "Canary transactions and operating balances",
+      "RPC, database and metadata hosting",
+      "Independent review"
+    ],
+    "sequence": [
+      "Use the selected ExUNA identity and existing Singularity mint/canonical PumpSwap pool; provision isolated infrastructure and reviewed signer references. Preserve Devnet and do not copy its financial state or QA signers.",
+      "Implement and review production network paths and agency custody; retain Mainnet write guards during preparation.",
+      "Build the exact production artifact with pinned tools, verify program identity and reproduce executable hash in CI.",
+      "Rerun custody, financial-path and transaction-size tests against that artifact, then refresh rent and fee quotes.",
+      "Present the exact binary, program ID, authority, payer and refreshed funding estimate for explicit Mainnet deployment approval.",
+      "After approval, deploy once through Loader-v3 with explicit Mainnet URL and exact max-len; journal signatures before submission.",
+      "Verify finalized deployed bytes, loader ownership, authority, ProgramData hash and rent deltas before initializing application state.",
+      "Point both V3-router and developer-escrow roles to the same verified production program and full ProgramData hash.",
+      "Run the separately approved capped canary before enabling Mainnet application writes. Preserve the Devnet deployment."
+    ],
+    "adminWallet": "5ThgFz4yFPX6fQ8mdaPjtKXeYYA6RwEMjkC2vaPMA6oi",
+    "rpcProvider": "helius-pool",
+    "publicRpcUrl": "https://api.mainnet-beta.solana.com",
+    "marketDataProvider": "birdeye",
+    "rpcFallbackProvider": "solana-public",
+    "solanaPublicRpc": "https://api.mainnet-beta.solana.com",
+    "birdeyeApiUrl": "https://public-api.birdeye.so",
+    "signerReferenceValidation": {
+      "status": "pending-revalidation",
+      "verified": false,
+      "scope": "Local selected role identities were matched by public-key derivation. The selected operator and price-attestor passed offline Linux resolver/permission checks on the existing host. Operational service admission and no-loss financial recovery remain unverified; no private values were printed and no signatures were created.",
+      "referenceFields": [
+        "deploymentPayerSignerReference",
+        "automationOperatorSignerReference",
+        "priceAttestorSignerReference",
+        "freshSignerReferences.automationAuthority",
+        "freshSignerReferences.priceAttestation"
+      ],
+      "expectedPublicIdentities": {
+        "deploymentPayer": "E9tQpKSi29HczaYdJKbiPLf2uhYEbNhq19muExsRdmgL",
+        "adminUpgrade": "5ThgFz4yFPX6fQ8mdaPjtKXeYYA6RwEMjkC2vaPMA6oi",
+        "automationOperator": "AhqtNTDn7F1JVJGnSbWHtGCDFmxMunJPEgUbfPxQyz95",
+        "priceAttestor": "CDCGMm998cb5zDwmeC31KAZWukD2KKYKPsNHVjdicmEF",
+        "offlineGuardian": "7RH4Wdmj5Z6ixiKJgcTdxnPPyqmE6m2vt6uio6naFxNZ"
+      },
+      "selectedOperatorPriceOfflineVerified": true,
+      "operationalAdmissionVerified": false
+    },
+    "localCustodyEvidence": "docs/evidence/selected-custody-local-2026-11-30.json",
+    "remoteSelectedCustodyEvidence": "docs/evidence/selected-custody-remote-2026-11-30.json"
+  },
+  "previousDeploymentDescriptions": {
+    "referenceArtifactStatus": "Current ExUNA candidate: 1149776 bytes, SHA-256 f349aca61b089f89be44aa7f832a4b23a00813a3815b3785b4c69b3fd6127e6e, current 55 contract tree 9ab900862d62fd7cbb35fac0e577307ec5d306dc and lockfile SHA-256 388cc9337ee662c95c3cec9c4744edd3a74b4f00a33eaf1d471e6c1b160a0c24. One clean current-source build reproduced the unchanged prior reviewed ELF; historical two-build/CI evidence remains separately recorded. Current-source local VM verification passed 88 cases (71 core and 17 finalized-public-snapshot CPI). Conditional AI review is recorded, not executable release admission or professional audit. Full deployed ProgramData hash, custody admission, funding and all 14 live cases remain open; Mainnet activation remains disabled.",
+    "currentPlaceholderBuild": {
+      "variant": "productionBuildCheck",
+      "identityScope": "public-test-fixture-only",
+      "bytes": 1111320,
+      "sha256": "2bd1cef2309ade588a86e8ec6385036d21cbe4912835f7955a49afbb14f622b9",
+      "deployEligible": false,
+      "evidence": "docs/evidence/mainnet-candidate-rebuild-2026-12-06.json"
+    }
+  },
+  "mainnetActivationAuthorized": false,
+  "transactionsSigned": 0,
+  "transactionsSubmitted": 0
+}

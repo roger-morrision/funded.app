@@ -14,8 +14,10 @@
 
 - [x] Reproduce caller mutation across RPC awaits in candidate observation, funding observation, and selected budget quoting. All three regressions fail against the original code.
 - [x] Retain public inputs and bytes before RPC awaits; keep invalid candidate validation before reads.
-- [ ] Verify focused observation/budget tests and the integrated required suite; independently review the changes.
+- [x] Verify focused observation/budget tests (18/18) and the integrated required suite (2,396/2,396; all 2,313 required); independent review closed the retained-bank and retained-reader findings.
 
 ## Review focus
 
 Candidate report metadata and ELF comparisons must describe the same selected bytes; reports must not retain caller-owned candidate binary metadata. Payer, allocation size, reserve, and explicit budgets must remain coherent through each await. Wrong-chain/malformed reads and unknown budgets still refuse. Read-only reports never authorize signing, funding, deployment, or Mainnet activation.
+
+Seven demonstrated regressions cover selected candidate/ELF mutation, payer/allocation mutation, budget/reserve mutation, reader-array replacement, validated-bank mutation, retained-reader identity, and the protected 3 SOL floor. All were observed failing before their corrections. The 15 SOL funding ceiling remains enforced.

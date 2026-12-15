@@ -1,0 +1,149 @@
+{
+  "date": "2026-12-15",
+  "scope": "Software and unadmitted proposal closeout; not Mainnet financial acceptance",
+  "mainnetReady": false,
+  "mainnetActivationAuthorized": false,
+  "sourceFreeze": {
+    "revision": "6366423a92ca1287b5777cab555d8401f65254a5",
+    "fullTree": "e817bafd56ac737978da263ffebbc8247162a1ef",
+    "contractTree": "ea60b22409622da8d1eca5bfb7a2594890960ed1"
+  },
+  "security": {
+    "success": true,
+    "counts": {
+      "tests": 2396,
+      "passed": 2396,
+      "failed": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "required": 2313,
+    "requiredPassed": 2313,
+    "files": 372,
+    "resultSha256": "e5d8dd6113ec714365e6dd0a962cd0ae20a5cef49573195f0d86625ae61e3cf5",
+    "unitCases": 395,
+    "countsOverlap": true
+  },
+  "initialFullRun": {
+    "passed": 2395,
+    "failed": 1,
+    "failure": "V3 workflow provenance guard misclassified new compile-only preflight as execution. Guard fixed to inspect every actual configurable Devnet execution; each now explicitly carries current QA manifest. Final full frozen run passed.",
+    "resultSha256": "a065fe1a95a3e258e877b5d62b2463f160d690757d3b6c800fed3b0bc88c6136"
+  },
+  "focused": {
+    "finalChangedPortableCases": 27,
+    "postRefreshCandidateIdentityAndReadinessCases": 20,
+    "observationBudgetCases": 18,
+    "portableMainnetCases": 42,
+    "actualDisposablePostgresCases": 42,
+    "nativeScope": "Actual isolated network-none PostgreSQL synthetic identities, not deployed custody or live financial acceptance.",
+    "allReportedFocusedRunsPassed": true
+  },
+  "sourceChecks": {
+    "syntaxFiles": 2107,
+    "sourceSizeFiles": 2404,
+    "css": {
+      "files": 138,
+      "important": 537,
+      "importantLimit": 538,
+      "hexColors": 2683,
+      "hexColorsLimit": 2683
+    },
+    "physicalWriterSites": 373,
+    "unsupportedUnverifiedSites": 142,
+    "writerErrors": [],
+    "v3SourceFiles": 1647,
+    "v3Errors": [],
+    "writerClassificationScope": "Lexical reviewed-site census; unsupported sites are not an issue/task count."
+  },
+  "metadataRefresh": {
+    "reviewedDraftSha256": "ba81c8ba247237ea49f539e236d6a6171d042611d34a51d125f88a61b6e83a14",
+    "reviewedUpdaterSha256": "e94d2867d25c2805c005f7011bf7c92a101a77a6ff8295f4481d4b53d78f756f",
+    "independentReview": "Approved exact actual draft and post-apply equality",
+    "archive": "mainnet-unadmitted-proposal-history-2026-12-15.json",
+    "compiledEvidence": "mainnet-candidate-refresh-2026-12-15.json",
+    "currentIndependentReview": null,
+    "currentProgramDataSha256": null,
+    "currentConditionalReview": null,
+    "reviewedMainnetManifest": null,
+    "runtimeAgencyCommitmentChanged": false,
+    "publicRolesOrLimitsChanged": false
+  },
+  "postRefreshReadOnlyBrowserBuilds": {
+    "results": [
+      {
+        "cluster": "devnet",
+        "settings": {
+          "schemaVersion": 1,
+          "cluster": "devnet",
+          "exploreCluster": "devnet",
+          "mainnetEnabled": false,
+          "mainnetReadOnly": false,
+          "readOnlyPreview": true,
+          "devWalletEnabled": false,
+          "publicIdentity": {
+            "routerProgram": "",
+            "fundedMint": "",
+            "fundedPool": "",
+            "tradeFeeRecipient": "",
+            "tradeFeeBps": "100",
+            "apiBase": "/"
+          },
+          "sourceDigest": "cd82e12c174ef3675a3080f0d1c0aa1ce16d2e70c40d76a52db2278c47ea9f61"
+        }
+      },
+      {
+        "cluster": "mainnet-beta",
+        "settings": {
+          "schemaVersion": 1,
+          "cluster": "mainnet-beta",
+          "exploreCluster": "mainnet-beta",
+          "mainnetEnabled": false,
+          "mainnetReadOnly": true,
+          "readOnlyPreview": true,
+          "devWalletEnabled": false,
+          "publicIdentity": {
+            "routerProgram": "",
+            "fundedMint": "",
+            "fundedPool": "",
+            "tradeFeeRecipient": "",
+            "tradeFeeBps": "100",
+            "apiBase": "/"
+          },
+          "sourceDigest": "cd82e12c174ef3675a3080f0d1c0aa1ce16d2e70c40d76a52db2278c47ea9f61"
+        }
+      }
+    ],
+    "deployed": false,
+    "livePublicIdentitiesConfigured": false,
+    "scope": "Isolated compile verification with financial admission disabled; not deployment qualification"
+  },
+  "originalContractCi": "mainnet-contract-ci-review-packet-2026-12-15.json",
+  "freshUnreviewedArtifactQuote": "mainnet-current-ci-budget-2026-12-15.json",
+  "liveMainnetStatus": "mainnet-public-closeout-status-2026-12-15.json",
+  "remainingGates": "../mainnet-closeout-status-2026-12-15.md",
+  "transactionsSigned": 0,
+  "transactionsSubmitted": 0,
+  "deploymentPerformed": false,
+  "productionIntegration": {
+    "counts": {
+      "tests": 182,
+      "passed": 181,
+      "failed": 0,
+      "skipped": 1,
+      "todo": 0
+    },
+    "required": 177,
+    "requiredPassed": 177,
+    "files": 12,
+    "resultSha256": "e9c5162dc935d1af6608896ecf769da43b7db18c09c5b4bf5f8e7fbda176b9a8",
+    "skippedCases": [
+      {
+        "file": "tests/readiness/token-conversion-bootstrap.test.mjs",
+        "name": "file custody stays lazy through bootstrap and invalid requests, then signs after durable review once",
+        "status": "skipped"
+      }
+    ],
+    "scope": "Local production conversion HTTP, exact message/signature, durable journal and recovery acceptance with actual candidate ELF and mocked chain; not live Mainnet acceptance"
+  }
+}

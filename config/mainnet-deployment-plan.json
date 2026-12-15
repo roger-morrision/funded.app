@@ -42,15 +42,15 @@
   "genesisHash": "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d",
   "mainnetActivationAuthorized": false,
   "productionReleaseRevision": null,
-  "referenceArtifactStatus": "Current ExUNA candidate: 1149776 bytes, SHA-256 f349aca61b089f89be44aa7f832a4b23a00813a3815b3785b4c69b3fd6127e6e, current 55 contract tree 9ab900862d62fd7cbb35fac0e577307ec5d306dc and lockfile SHA-256 388cc9337ee662c95c3cec9c4744edd3a74b4f00a33eaf1d471e6c1b160a0c24. One clean current-source build reproduced the unchanged prior reviewed ELF; historical two-build/CI evidence remains separately recorded. Current-source local VM verification passed 88 cases (71 core and 17 finalized-public-snapshot CPI). Conditional AI review is recorded, not executable release admission or professional audit. Full deployed ProgramData hash, custody admission, funding and all 14 live cases remain open; Mainnet activation remains disabled.",
+  "referenceArtifactStatus": "Unadmitted ExUNA candidate: 1146720 bytes, SHA-256 148a139948174fc05f9278d6432308502448423073f2859e8ddb4c12dccbde78, contract tree ea60b22409622da8d1eca5bfb7a2594890960ed1; exact build and offline qualification in docs/evidence/mainnet-candidate-refresh-2026-12-15.json. Prior conditional review applies only to archived earlier bytes. Independent executable review, full deployed ProgramData, custody, complete funding and all 14 live cases remain open; Mainnet activation remains disabled.",
   "reviewCandidateReference": "config/mainnet-review-candidate.json",
   "currentPlaceholderBuild": {
     "variant": "productionBuildCheck",
     "identityScope": "public-test-fixture-only",
-    "bytes": 1111320,
-    "sha256": "2bd1cef2309ade588a86e8ec6385036d21cbe4912835f7955a49afbb14f622b9",
+    "bytes": 1108264,
+    "sha256": "77b1cd21e0d7fe3bbeb5074aa0e0895410d0d48241f330ab16ad67aa1309fb77",
     "deployEligible": false,
-    "evidence": "docs/evidence/mainnet-candidate-rebuild-2026-12-06.json"
+    "evidence": "docs/evidence/mainnet-candidate-refresh-2026-12-15.json"
   },
   "upgradeable": true,
   "sourceRevision": null,

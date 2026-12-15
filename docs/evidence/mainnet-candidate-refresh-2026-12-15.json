@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-15",
+  "status": "rebuilt-unreviewed-proposal-awaiting-independent-release-admission",
+  "scope": "Clean committed-source reproducibility and local VM qualification of an unreviewed Mainnet proposal. No live financial acceptance or deployment approval.",
+  "deployEligible": false,
+  "activationAuthorized": false,
+  "independentReview": null,
+  "professionalAudit": false,
+  "priorConditionalReviewApplies": false,
+  "sourceRevision": "6366423a92ca1287b5777cab555d8401f65254a5",
+  "sourceTree": "e817bafd56ac737978da263ffebbc8247162a1ef",
+  "contractTree": "ea60b22409622da8d1eca5bfb7a2594890960ed1",
+  "sourceStatus": "",
+  "sourceMethod": "Full independent local Git clone without hardlinks; core.autocrlf=false; detached exact checkpoint; Docker source mount read-only; build outputs outside the checkout.",
+  "build": {
+    "network": "none",
+    "programId": "ExUNAWehW776wp6Aw8noYkuGDMvgdHYKdk7jGm6PXghZ",
+    "conversionPools": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v:Gf7sXMoP8iRw4iiXmJ1nq4vxcRycbGXy5RL8a8LnTd3v",
+    "compilerSha256": "e74835c5f7b9147151f8d1970e4433a3e5c6f95fc9b1c1bcaffdb423b54678bd",
+    "lockfileSha256": "388cc9337ee662c95c3cec9c4744edd3a74b4f00a33eaf1d471e6c1b160a0c24",
+    "toolchain": ["cargo-build-sbf 4.1.0", "platform-tools v1.54", "rustc 1.89.0"],
+    "buildSettings": ["features=mainnet-v3-program", "arch=v0", "platform-tools=v1.54", "opt-level=z", "strip=true", "locked=true"],
+    "jobs": 2,
+    "productionBuildExitCode": 0,
+    "variantBuildExitCodes": {"devnet": 0, "devnetConfigurable": 0, "productionBuildCheck": 0},
+    "productionBuildLogSha256": "ba359c443d40ba4abf9ae7ee77fc2c06ef6c1a61dbab14e412b280d49e4090ff"
+  },
+  "binary": {"bytes": 1146720, "sha256": "148a139948174fc05f9278d6432308502448423073f2859e8ddb4c12dccbde78"},
+  "variants": {
+    "devnet": {"bytes": 1226296, "sha256": "47b0c1999dd8ce66160db0e6fd159c5e6dcc8790008737820eb743cf6358e872", "buildLogSha256": "493186a5c6d567d1ddeb81d4f0c6df65ee5cb45ce80fa84500faa107ce10e690"},
+    "devnetConfigurable": {"bytes": 1262856, "sha256": "8e319b1b1aac77b12ff480ce1a586a88768dc95ace6af1a1c1c57dc25b331719", "buildLogSha256": "3c714fdc9982edecf5f69f225f413f62b21b1275a3f7b0064b62e4723252cfb9"},
+    "productionBuildCheck": {"bytes": 1108264, "sha256": "77b1cd21e0d7fe3bbeb5074aa0e0895410d0d48241f330ab16ad67aa1309fb77", "buildLogSha256": "0ca688eee222b5599de74ac4cec787d09d03afe0ebb502807d7384197c1833d4"}
+  },
+  "reproductionComparison": {
+    "priorBuildSourceRevision": "fe9df802cc7c38cca90b7c697e3e6b95af2bcefc",
+    "priorBuildContractTree": "c692af97fcac25d535deca96cbb86c56e1fc5ee9",
+    "priorCiRunId": 49459200949,
+    "priorProductionArtifactId": 16841412424,
+    "priorProductionArtifactZipSha256": "1ccbc53eebde34fae4a03740fc1ef9fe357e5954eef9fd78b14275eb6ddb7a5a",
+    "priorAllBytecodeArtifactId": 16842489865,
+    "priorAllBytecodeArtifactZipSha256": "ad2a5fc9e6604fc9f0e3ba69a9e9f4ab82f1011af5e1e3761f06b7c4b92b2ffa",
+    "allFourRebuiltElfsByteIdentical": true,
+    "provenanceTransferred": false,
+    "explanation": "All four checkpoint-A ELF hashes were calculated from actual new builds and separately matched the downloaded CI artifacts. New production sidecars record checkpoint A and its own full source tree. The contract Git tree changed because the existing paired-rounding VM test was enabled for configured Devnet; no production Rust changed in this closeout."
+  },
+  "previousSelectedCandidate": {
+    "sourceRevision": "55e45efd24852679ec87ed85fc3aae48edd3bc9b",
+    "contractTree": "9ab900862d62fd7cbb35fac0e577307ec5d306dc",
+    "binary": {"bytes": 1149776, "sha256": "f349aca61b089f89be44aa7f832a4b23a00813a3815b3785b4c69b3fd6127e6e"},
+    "reviewTransfersToNewBytes": false,
+    "archiveRequirement": "Retain the prior selected candidate, unadmitted release descriptor and conditional reviews as historical records with their original source and binary identity."
+  },
+  "localVmQualification": {
+    "network": "none",
+    "containerImage": "sha256:bbb79bc6aa80dfccadd95d6310eee13c535c037b1ba4ab4d452325f5b7b6df49",
+    "binarySha256": "148a139948174fc05f9278d6432308502448423073f2859e8ddb4c12dccbde78",
+    "core": {
+      "passed": 51,
+      "failed": 0,
+      "ignored": 0,
+      "targets": {"lib": 1, "app_account_setup": 4, "developer_escrow": 7, "fresh_loader_deploy": 1, "protocol_guard": 26, "reward_mainnet_gates": 1, "rich_assets": 11},
+      "executionScope": "Executed against the retained exact new ELF before checkpoint A. Checkpoint A separately rebuilt identical bytes; these results are reused by byte identity, not relabeled as a second full execution.",
+      "initialCoreLogSha256": "6034dbff5f119fdfa5a3353ebf389d3d583d80869cb248b0e1313dbf122ed5f7",
+      "resolvedRichAssetsLogSha256": "ac94460a30ef58f0653e97bdab82dba45661531acba70a7021b2ba77928f7da0",
+      "environmentCorrection": "Initial rich_assets attempts passed ten cases and failed the Daily Bonus Node fixture because a Windows node_modules junction resolved outside the container dependency mount. A clean raw-LF checkout of the exact fe9df802 source and clean Linux dependencies resolved the fixture; all eleven rich_assets cases then passed. Earlier failed logs are retained and were not described as successful full runs."
+    },
+    "financialReplay": {
+      "passed": 17,
+      "failed": 0,
+      "ignored": 0,
+      "sourceScope": "Original finalized public Mainnet snapshots captured on 2026-12-10, replayed locally with the new exact ELF. No fresh RPC capture, signing, submission or chain mutation.",
+      "primary": {"passed": 4, "slot": 479693571, "fixtureSha256": "b42f1f09118cfb560382585ac9bb62b5373007e5ca2e2ab222e262fa6823c8b2", "logSha256": "894cba8c607d55f4588dc15b38c04667ee6a44537d0d2f285996b59c1621c6ab"},
+      "sell5": {"passed": 4, "slot": 479693851, "fixtureSha256": "bf9c4214a07e626ee579f08bdab95fc114bba42cc5b1a16c37e3ba480a74096c", "logSha256": "84e23cfdec07613df8ef5f2c762ca20a5fc7cf6012203f7aaaf2bb6b1821b4fe"},
+      "sell6": {"passed": 4, "slot": 479693962, "fixtureSha256": "b9df67d54021090de72cc4bbc4f9744d578f1c2db588efb9ad777ba38ca7a233", "logSha256": "c2e8e39cba05e88940827408d8c87bd4b694d78f0425bd6706cd3042644cd294"},
+      "sell7": {"passed": 4, "slot": 479693971, "fixtureSha256": "7e609f69bc3773ca20f1e18da94a8cb36a616c6fd53339638700ac10f2b2bcca", "logSha256": "5a2721d1d6188278ef1286b0292f4c367f76e6fbecbb3b13d298a84b9598abb0"},
+      "milestone": {"passed": 1, "slot": 479693610, "fixtureSha256": "fbb18647348ae2450a30880312477dc8144bd6af7d288aa769bda3ad95f0899b", "logSha256": "3d88f0cda9f537de2fd058d5c6357b903236d8bb284c9a354b99c81d6ca75c42"}
+    },
+    "actualCheckpointADevnetSuite": {"passed": 14, "failed": 0, "ignored": 0, "freshSourceArchiveAndQaManifest": true, "logSha256": "1ff01e1270d7f924f6b940a62982e309ca22d03f681a68376f0e5e4fea5e5478"},
+    "actualCheckpointAStrictCases": {
+      "devnet": {"passed": 2, "failed": 0, "ignored": 0, "logSha256": "2a785f945449e557e419be262b45dd0dfe12da3b0d2970507d71eb5b465b67fc"},
+      "mainnetPublicTestIdentity": {"passed": 3, "failed": 0, "ignored": 0, "logSha256": "afe31d46f66f5df19f0bb79bcd41d9a3a1462577815cb31ac1cf909ccd6ca6c8"},
+      "zeroAndIgnoredRefusal": "Actual Cargo zero-case and ignored-case invocations exit successfully, but the strict wrapper refuses both. Separate bounded shell review also verified cargo failure propagation."
+    }
+  },
+  "reviewAndCiScope": {
+    "scopedHarnessReview": "Separate Codex agents reviewed the strict runner, test-only cfg widening, workflow ordering and fresh manifest guard; no Critical/Important harness findings remained. This is not a professional contract audit or executable release approval.",
+    "historicalFailedCi": "docs/evidence/mainnet-contract-ci-review-packet-2026-12-15.json",
+    "newRemoteCiStatus": "Not claimed by this local checkpoint-A evidence. Final metadata checkpoint must be cleanly rebuilt and verified, and any later CI result must be recorded separately."
+  },
+  "releaseBoundaries": {
+    "deployedRuntimeCommitmentsChanged": false,
+    "publicReleaseRolesChanged": false,
+    "programDataSha256": null,
+    "releaseIndependentReview": null,
+    "mainnetActivationAuthorized": false,
+    "signingOrFinancialAuthorityUsed": false,
+    "note": "Only unadmitted descriptive proposal selectors may be synchronized to these verified build facts. Prior conditional review does not cover the new bytes; null release admission, live custody, funding and financial acceptance remain open."
+  }
+}

@@ -2,13 +2,13 @@
   "schemaVersion": 1,
   "status": "awaiting-independent-review",
   "deployEligible": false,
-  "sourceRevision": "55e45efd24852679ec87ed85fc3aae48edd3bc9b",
-  "contractTree": "9ab900862d62fd7cbb35fac0e577307ec5d306dc",
+  "sourceRevision": "6366423a92ca1287b5777cab555d8401f65254a5",
+  "contractTree": "ea60b22409622da8d1eca5bfb7a2594890960ed1",
   "programId": "ExUNAWehW776wp6Aw8noYkuGDMvgdHYKdk7jGm6PXghZ",
   "conversionPools": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v:Gf7sXMoP8iRw4iiXmJ1nq4vxcRycbGXy5RL8a8LnTd3v",
   "binary": {
-    "bytes": 1149776,
-    "sha256": "f349aca61b089f89be44aa7f832a4b23a00813a3815b3785b4c69b3fd6127e6e"
+    "bytes": 1146720,
+    "sha256": "148a139948174fc05f9278d6432308502448423073f2859e8ddb4c12dccbde78"
   },
   "compilerSha256": "e74835c5f7b9147151f8d1970e4433a3e5c6f95fc9b1c1bcaffdb423b54678bd",
   "buildSettings": [
@@ -19,15 +19,8 @@
     "strip=true",
     "locked=true"
   ],
-  "evidence": "docs/evidence/mainnet-candidate-verification-2026-12-10.json",
-  "reviewScope": "Current contract tree rebuilt with the pinned compiler to the unchanged exact ELF. 71 core and 17 finalized-public-snapshot CPI VM cases passed. Conditional AI review is recorded; owner release admission, full deployed ProgramData hash, custody and live acceptance remain open. deployEligible stays false.",
-  "conditionalReview": {
-    "status": "conditional-ai-review-recorded-not-release-admission",
-    "reference": "docs/reviews/mainnet-independent-review-2026-12-10.json",
-    "priorExactBinaryReview": "docs/reviews/mainnet-independent-review-2026-12-07.md",
-    "sourceRevision": "55e45efd24852679ec87ed85fc3aae48edd3bc9b",
-    "binarySha256": "f349aca61b089f89be44aa7f832a4b23a00813a3815b3785b4c69b3fd6127e6e",
-    "professionalAudit": false,
-    "activationAuthorized": false
-  }
+  "evidence": "docs/evidence/mainnet-candidate-refresh-2026-12-15.json",
+  "reviewScope": "Exact compiled candidate and offline qualification are recorded in the linked evidence. No prior conditional review applies to these changed bytes. Independent review, full deployed ProgramData, custody and live financial acceptance remain open.",
+  "conditionalReview": null,
+  "historicalReviewArchive": "docs/evidence/mainnet-unadmitted-proposal-history-2026-12-15.json"
 }

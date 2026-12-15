@@ -1,5 +1,7 @@
 # Mainnet Standard launch preparation and original registration
 
+**15 December update:** the maintained portable and native PostgreSQL suites are present and have been extended for lifecycle ownership and original acknowledgements. See [current closeout](mainnet-closeout-status-2026-12-15.md) and the [exact application integration gaps](mainnet-browser-integration-gaps-2026-12-15.md). Historical source and bytecode identities below describe their dated checkpoints.
+
 **14 December continuation:** durable cumulative signature handoffs and separately admitted exact-original single-send transport libraries now exist. See [current implementation and remaining gates](remaining-financial-flows-2026-12-14.md). Application wallet/routes/custody integration and all genuine live acceptance remain unadmitted. Earlier statements below describing no transport implementation refer to the prior source package, not an activated application path.
 
 This source package is integrated for offline preparation and review. Mainnet admission, route/signature handoff, transport and deployment remain disabled; it is not evidence of a live launch. Its public source test basis is commit `151900589f079a80df090bf01d23d0a054b4e47d`. The reviewed contract source remains the separate 55/tree9ab source and f349 ELF. An ELF digest must never be substituted for the full deployed ProgramData digest.
@@ -29,7 +31,7 @@ The selected database identity, restore freshness, production disk/storage guara
 
 ## Verification and promotion
 
-Six maintained source modules live under `server/`. Their former portable and native PostgreSQL suites used canonical paths under `tests/security/` and `tests/native-linux/`. The suites have been removed; the pre-integration source freeze retains exact mapped hashes and the isolated Git15190058 historical verification basis. Staging-loader imports were excluded from those checks.
+The launch source modules live under `server/`. Current maintained portable suites use `tests/security/mainnet-launch-*.test.mjs`; actual PostgreSQL original/handoff/transport/ownership suites use `tests/native-linux/mainnet-launch-*.test.mjs` and run in application CI. The initial pre-integration source freeze retains its separate exact mapped hashes and isolated Git15190058 historical verification basis; staging-loader imports were excluded from that historical check.
 
 Observed final result: 47 portable canonical/ancestor checks and 16 actual PostgreSQL native checks, all passing with zero skips. Tests use deterministic insecure TEST keys, real local cryptography and SDK instructions, and synthetic public chain/account banks. External network and financial transport are unavailable. The native suite also covers real COMMIT acknowledgement loss, rollback, unsafe DB settings, failed/unknown original retention, commit-time expiry, signed archive ACK ordering, projection isolation and common record fields.
 
