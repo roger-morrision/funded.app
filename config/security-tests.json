@@ -4837,6 +4837,65 @@
         "paired static-only lookup table fails the packet bound for both quote programs",
         "paired unsigned wire accepts the native 1088-byte Devnet Global and only the zero-extended 1104-byte variant"
       ]
+    },
+    {
+      "path": "tests/custody-physical-restore-guards.test.mjs",
+      "requiredTests": [
+        "physical restore accepts only the scoped archive and the four pinned PostgreSQL utilities",
+        "physical restore cannot mistake the source, a standby or an unverified directory for the restored server",
+        "physical restore stops on a bounded sidecar failure and reports only its fixed phase and nonzero exit code",
+        "physical restore detects changed database identity, role grants, schema and sequence state even when rows match"
+      ]
+    },
+    {
+      "path": "tests/custody-pitr-restore-guards.test.mjs",
+      "requiredTests": [
+        "named PITR requires contiguous closed WAL with exact timeline, size, digests and an archived target outside the base",
+        "named PITR does not accept matching LSN alone, delayed pause, wrong target, writable server or streaming replay",
+        "intermediate PITR cuts release the FILE fence and permit subsequent writes to the same reward store"
+      ]
+    },
+    {
+      "path": "tests/security/custody-paired-launch-policy.test.mjs",
+      "requiredTests": [
+        "paired launch policy is disabled by default and refuses partial pins, getters and nonliteral selectors",
+        "paired operator policy binds the exact deployment, one external asset, fee keys, table and explicit integer economics",
+        "paired quote request admits only mint-bound creator selections and no caller price, policy, referral or recovery override"
+      ]
+    },
+    {
+      "path": "tests/security/custody-paired-launch-quote.test.mjs",
+      "requiredTests": [
+        "paired launch issuer refuses forged owners, extra readers, copied mutation tickets and unbranded receipts",
+        "paired issuer logic seals one exact SDK cap and embedded service fee then recovers the original before bank reads",
+        "paired issuer logic refuses unsupported price, payment, metadata and changed native evidence without SQL insertion",
+        "paired issuer refuses an unfit static table before reserving permanent quote identity",
+        "paired issuer rechecks ownership across awaits and refuses ledger conflict or SQL clock expiry after archive lock",
+        "paired quote read rejects a rehashed wire substitution and historical evidence mismatch",
+        "paired SQL conflicts are permanent and an uncertain commit poisons subsequent operations",
+        "paired historical inspection refuses a coherent SDK memo-only wire substituted for a paid capture",
+        "paired historical inspection refuses a rehashed zero service projection for a paid wire",
+        "paired historical inspection refuses a rehashed decimal change with the original wire intact",
+        "paired historical replay verifies an expired genuine zero-service capture without reopening live construction",
+        "paired historical verification snapshots both inputs, requires the original window and returns no wire or admission",
+        "paired quote rejects a coherent seven-decimal capture and wire under a six-decimal operator pin",
+        "paired quote rejects a coherent alternate Global-listed fee recipient and its canonical ATA",
+        "paired quote rejects a coherent alternate Global-listed buyback recipient and its canonical ATA",
+        "paired quote enforces the pinned metadata origin, table identity, bytes and authority before a repository receipt",
+        "paired quote rejects coherent fee amount, treasury or service hash changes before issuing a repository receipt",
+        "paired quote repository refuses a copied plain selector before SQL and checks the current pinned service before receipt"
+      ]
+    },
+    {
+      "path": "tests/custody-paired-quote-storage.test.mjs",
+      "requiredTests": [
+        "paired launch quote repository refuses copied owners without reading caller pool or credential getters",
+        "paired launch quote SQL contract seals the private bucket, forbids public shadows and omits it from the app view",
+        "paired quote state belongs to the custody reader alone and ordinary app and custody mutations cannot write it",
+        "late mutation during an awaited ledger insert cannot persist a paired launch quote",
+        "permanent paired quotes stop the first Standard and paid wallet preparations and cancellation under the archive lock",
+        "wallet originals remain readable and unrelated paired funding still locks its claim while unquoted launches may prepare"
+      ]
     }
   ]
 }

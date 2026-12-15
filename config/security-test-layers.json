@@ -424,6 +424,11 @@
     "tests/paired-private-claim.test.mjs": "integration",
     "tests/paired-private-claim.browser.test.mjs": "browser",
     "tests/custody-promotion-marker-cutoff.test.mjs": "integration",
-    "tests/security/custody-paired-launch-wire.test.mjs": "integration"
+    "tests/security/custody-paired-launch-wire.test.mjs": "integration",
+    "tests/custody-physical-restore-guards.test.mjs": "unit",
+    "tests/custody-pitr-restore-guards.test.mjs": "integration",
+    "tests/security/custody-paired-launch-policy.test.mjs": "unit",
+    "tests/security/custody-paired-launch-quote.test.mjs": "integration",
+    "tests/custody-paired-quote-storage.test.mjs": "integration"
   }
 }
