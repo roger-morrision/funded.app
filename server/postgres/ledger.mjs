@@ -143,7 +143,33 @@ export async function migrate(pool) {
   finally { client.release(); }
 }
 
+// PRICE shares the writer login for its fixed reservation journal. Its ledger
+// API only consumes public agency funding inputs and sealed launch projections.
+// Keep mutable buckets out of the sealed namespaces at the SQL boundary.
+async function readPriceState(client) {
+  const mutable = ['launches','v3AgencyExecutions','v3Settlements','collections'];
+  const projected = ['devnetGenerationLaunchPreparations','devnetGenerationSources'];
+  const state = Object.fromEntries([...mutable,...projected,'devnetGenerations'].map(name=>[name,{}]));
+  const meta = await client.query('SELECT version, last_indexed_at FROM state_meta WHERE id = 1');
+  const {rows} = await client.query(`
+    SELECT bucket,entity_key,payload FROM public.state_entities WHERE bucket=ANY($1::text[])
+    UNION ALL SELECT bucket,entity_key,payload FROM funded_private.app_sealed_state WHERE bucket=ANY($2::text[])
+    UNION ALL SELECT 'devnetGenerations',entity_key,payload FROM funded_private.generation_registry WHERE entity_key='active'`,
+    [mutable,projected]);
+  for (const {bucket,entity_key,payload} of rows) {
+    assert(Object.hasOwn(state,bucket),'Unexpected PRICE projection bucket.');
+    Object.defineProperty(state[bucket],entity_key,{value:payload,enumerable:true,writable:true});
+  }
+  state.version = meta.rows[0]?.version || 4;
+  if (meta.rows[0]?.last_indexed_at) state.lastIndexedAt = new Date(meta.rows[0].last_indexed_at).toISOString();
+  return state;
+}
+
 async function readState(client,isolation=null) {
+  if (isolation?.purpose==='price') {
+    assert.equal(isolation.component,'custody','Independent PRICE requires the isolated custody writer.');
+    return readPriceState(client);
+  }
   const privateScans=isolation?.component==='custody'
     ? " WHERE bucket<>'appTradeReferralScans' UNION ALL SELECT 'appTradeReferralScans',quote_id,payload FROM funded_private.trade_referral_scans" : '';
   const meta = await client.query('SELECT version, last_indexed_at FROM state_meta WHERE id = 1');

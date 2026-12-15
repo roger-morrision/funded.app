@@ -102,6 +102,7 @@ CREATE VIEW funded_private.custody_history WITH(security_barrier=true) AS
 REVOKE ALL ON ALL TABLES IN SCHEMA funded_private FROM PUBLIC,__APP__,__WRITER__;
 REVOKE ALL ON ALL FUNCTIONS IN SCHEMA funded_private FROM PUBLIC,__APP__,__WRITER__;
 GRANT SELECT ON funded_private.generation_history,funded_private.app_sealed_state,funded_private.custody_history TO __APP__;
+GRANT SELECT ON funded_private.app_sealed_state TO __WRITER__;
 GRANT SELECT,INSERT,UPDATE ON funded_private.trade_referral_scans TO __WRITER__;
 GRANT SELECT ON funded_private.generation_registry,funded_private.sealed_entities,funded_private.paired_claim_journal,funded_private.custody_reservations,funded_private.custody_reservation_aliases TO __WRITER__;
 GRANT INSERT ON funded_private.sealed_entities,funded_private.custody_reservation_aliases TO __WRITER__;

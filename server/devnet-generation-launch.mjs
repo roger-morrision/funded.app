@@ -26,7 +26,8 @@ import {configuredDevnetProgram} from '../configured-devnet-program.js';
 import {devnetGenerationDigest,devnetGenerationDigests} from './devnet-generation-policy.mjs';
 import {verifyDevnetGenerationNativeContext} from './devnet-generation-admission.mjs';
 import {requireDevnetGenerationRegistryContext,requireMutableDevnetGenerationContext,assertDevnetGenerationReleaseCurrent,assertDevnetGenerationStateCurrent} from './devnet-generation-registry.mjs';
-import {requireOwnedPostgresGenerationState} from './postgres-store.mjs';
+import {requireOwnedPostgresGenerationState,requirePostgresStoreIsolation} from './postgres-store.mjs';
+import {requireDevnetGenerationPriceBootstrap} from './devnet-generation-price.mjs';
 const preparedRows=new WeakSet(),creations=new WeakMap(),inspections=new WeakMap(),preparationInspections=new WeakMap(),sourceInsertions=new WeakMap();
 const fail=message=>{throw Object.assign(new Error(`Devnet launch source ${message}.`),{status:503,code:'DEVNET_GENERATION_LAUNCH_SOURCE_REQUIRED'});};
 function key(value){try{const result=new PublicKey(value);if(typeof value!=='string'||String(result)!==value||result.equals(PublicKey.default))fail('key is invalid');return result;}catch{fail('key is invalid');}}
@@ -148,8 +149,16 @@ export function createGenerationLaunchAdmission({context}){
  async function inspect({source}={}){
   if(!source||Object.keys(source).sort().join('|')!=='kind|mint'||!['protected-v3-launch','plain-pair-launch'].includes(source.kind))fail('unsupported typed launch source');const mint=String(key(source.mint)),id=source.kind+':'+mint,state=await store.read(),bucket=source.kind==='plain-pair-launch'?'pairLaunches':'launches',stored=state.devnetGenerationSources?.[id],record=state[bucket]?.[mint];if(!stored||!record||!isDeepStrictEqual(stored.key,source))fail('persisted native launch membership is unavailable');
   let verified=stored;
-  if(!context.custodyBootstrap&&!context.residentBootstrap&&!context.priceBootstrap&&source.kind==='protected-v3-launch'&&record.marketingAgency){
-   await assertDevnetGenerationReleaseCurrent(context);verified=await inspectPublished(state,stored,record);
+  if(!context.custodyBootstrap&&!context.residentBootstrap&&source.kind==='protected-v3-launch'&&record.marketingAgency){
+   // Both projections omit private authorization bytes. A PRICE reader must
+   // still be the registered, current writer, never a primary or app substitute.
+   await assertDevnetGenerationReleaseCurrent(context);
+   if(context.priceBootstrap){
+    const price=requireDevnetGenerationPriceBootstrap(context.priceBootstrap),isolated=requirePostgresStoreIsolation(store);
+    assert(price.component==='custody'&&price.connection===connection&&price.rewardStore===context.rewardStore&&
+     isolated.component==='custody'&&isolated.policy===policy&&price.policy===policy&&price.env===context.env,'Actual independent PRICE projection required.');
+   }
+   verified=await inspectPublished(state,stored,record);
   }else{
    const checked=await verifyCreation({mint,signature:stored.native.signature,expectedKind:source.kind});await verifyPolicy({creation:checked.creation,record});const expected=registeredSource(creation(checked.creation),record,source.kind);if(!isDeepStrictEqual(stored,expected))fail('persisted launch evidence differs from native original');
   }
