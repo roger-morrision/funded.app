@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-15",
+  "scope": "Two isolated PostgreSQL 17.12 engineering rehearsals; no operational backup or deployment acceptance.",
+  "qualifications": [
+    {
+      "mode": "physical",
+      "reviewedRevision": "c04f3e3b6e27314477da99f2896cd5a46da98f88",
+      "reportArtifact": "funded-w8-physical-5e52c552-6af2-4c0f-baa4-7d6adc3fb802.json",
+      "reportSha256": "f6827bcd00dc543657d383d39e9d1c872f941f39f027c7320dd558a97774b93d",
+      "sourceArchiveSha256": "562f5c8e2cca6f22a8a72341ca53697900bec9db5ca839a72326ca82d928ae15",
+      "archiveBytesAre": "Retained working-source bytes; independent from Git EOL filtering and production image provenance.",
+      "counts": {
+        "tests": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "required": 1,
+      "requiredPassed": 1,
+      "cleanupConfirmed": 6,
+      "liveAcceptance": false
+    },
+    {
+      "mode": "pitr",
+      "reviewedRevision": "c0471758dc90248cda39cc0d4aff36f0896b5c71",
+      "reportArtifact": "funded-w8-pitr-d1021cb9-838f-4e51-851b-d705ceb6ce11.json",
+      "reportSha256": "07dbd69cbb0135ae0dbd337ddd4fe62a3b8e6b6da262e514d579cf3e1711e644",
+      "sourceArchiveSha256": "c77fd2da1d151c9e985bcf7d492a0a44f8e87269ebd9cf0d035d3f603cfdc8fa",
+      "archiveBytesAre": "Retained working-source bytes; independent from Git EOL filtering and production image provenance.",
+      "counts": {
+        "tests": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "required": 1,
+      "requiredPassed": 1,
+      "cleanupConfirmed": 7,
+      "liveAcceptance": false
+    }
+  ],
+  "physicalClaims": [
+    "pg_basebackup and pg_verifybackup with WAL verification",
+    "Fresh target PGDATA preserves schema, ACLs, sequence state, pending original and holds",
+    "Separately witnessed reward FILE copied under the test-owned fence"
+  ],
+  "pitrClaims": [
+    "Archived contiguous WAL replays to named restore point W8_B",
+    "Recovery pauses read-only exactly at B; the later B2 hold is absent",
+    "Mixed SQL and nonfinancial QA FILE checkpoints are rejected"
+  ],
+  "limitations": [
+    "FILE checkpoint in PITR is nonfinancial QA data.",
+    "Rehearsals do not establish crash-atomic SQL/FILE cutover, operational backup retention, host PITR, credential rotation, live liability clearance or financial admission.",
+    "Special sidecar tests use dedicated runners and are excluded from the common native inventory.",
+    "These historical source archives do not establish current-source or production-image byte parity."
+  ]
+}

@@ -4495,9 +4495,9 @@
       ]
     },
     {
-      "id": "server/devnet-generation-launch.mjs:56:156:sign.detached.verify",
+      "id": "server/devnet-generation-launch.mjs:57:156:sign.detached.verify",
       "file": "server/devnet-generation-launch.mjs",
-      "line": 56,
+      "line": 57,
       "column": 156,
       "operation": "sign.detached.verify",
       "source": "if(row.statement!==expected||row.intentHash!==devnetGenerationDigest(expected)||sig.length!==64||sig.toString('base64')!==row.mintIntentSignature||!nacl.sign.detached.verify(new TextEncoder().encode(expected),sig,key(mint).toBytes()))fail('persisted mint possession differs');",
@@ -4515,9 +4515,9 @@
       ]
     },
     {
-      "id": "server/devnet-generation-launch.mjs:58:102:sign.detached.verify",
+      "id": "server/devnet-generation-launch.mjs:59:102:sign.detached.verify",
       "file": "server/devnet-generation-launch.mjs",
-      "line": 58,
+      "line": 59,
       "column": 102,
       "operation": "sign.detached.verify",
       "source": "if(!['mint-launch-v1','wallet-metadata-v1'].includes(auth?.kind)||authSignature.length!==64||!nacl.sign.detached.verify(new TextEncoder().encode(metadataStatement(auth.record)),authSignature,key(auth.kind==='mint-launch-v1'?mint:row.creator).toBytes()))fail('persisted creator authorization differs');",
@@ -4535,9 +4535,9 @@
       ]
     },
     {
-      "id": "server/devnet-generation-launch.mjs:73:194:sign.detached.verify",
+      "id": "server/devnet-generation-launch.mjs:74:194:sign.detached.verify",
       "file": "server/devnet-generation-launch.mjs",
-      "line": 73,
+      "line": 74,
       "column": 194,
       "operation": "sign.detached.verify",
       "source": "const bytes=message.serialize();for(let i=0;i<count;i++){let signed;try{signed=bs58.decode(signatures[i]);}catch{fail('native transaction signature is invalid');}if(signed.length!==64||!nacl.sign.detached.verify(bytes,signed,keys[i].toBytes()))fail('native transaction signature is invalid');}",
@@ -4555,9 +4555,9 @@
       ]
     },
     {
-      "id": "server/devnet-generation-launch.mjs:96:270:sign.detached.verify",
+      "id": "server/devnet-generation-launch.mjs:97:270:sign.detached.verify",
       "file": "server/devnet-generation-launch.mjs",
-      "line": 96,
+      "line": 97,
       "column": 270,
       "operation": "sign.detached.verify",
       "source": "else{if(row.creatorAuthorization?.kind==='mint-launch-v1')fail('mint metadata requires its atomic creator commitment');let signature;try{signature=bs58.decode(record.policySignature);}catch{fail('creator policy signature is invalid');}if(signature.length!==64||!nacl.sign.detached.verify(new TextEncoder().encode(statement),signature,key(row.creator).toBytes()))fail('creator policy signature is invalid');}",
@@ -4575,9 +4575,9 @@
       ]
     },
     {
-      "id": "server/devnet-generation-launch.mjs:167:95:sign.detached.verify",
+      "id": "server/devnet-generation-launch.mjs:176:95:sign.detached.verify",
       "file": "server/devnet-generation-launch.mjs",
-      "line": 167,
+      "line": 176,
       "column": 95,
       "operation": "sign.detached.verify",
       "source": "if(signature.length!==64||signature.toString('base64')!==request.mintIntentSignature||!nacl.sign.detached.verify(new TextEncoder().encode(statement),signature,mint.toBytes()))fail('mint possession signature is invalid');",
@@ -8516,7 +8516,7 @@
     "server/developer-release-journal.mjs": "6140c0cac7188e6c0bbfc956c413d634cead00b339c442dec8f8571529d56f78",
     "server/devnet-generation-admission.mjs": "52145e467fa75910f4e3b692545821977d3c81637f5d3dcc2b3550f3f8020faf",
     "server/devnet-generation-daily-boundary.mjs": "cd51289e11799f425a5100f6759ac0eea04e680679060277b4ddf92d192e6f99",
-    "server/devnet-generation-launch.mjs": "24fd675be538887dbb7ce57668f72a0b92716a5a06d0e5708818630b2a502514",
+    "server/devnet-generation-launch.mjs": "f6edf57fdf60e82ea9e708c9f83be69d91caa077f87c25cd092f455fae20ec86",
     "server/devnet-metadata.mjs": "5c00ab6378b49cd38dd1b698de79921a04011fe2346349f4eca95170f80d8e1a",
     "server/devnet-qa-source-admission.mjs": "dbf284e3e8b7e41219e27dc340d6d3a4b582bf91a34f9a135cfff34a9011916c",
     "server/devnet-qa-source-physical-v4.mjs": "b56d4f0346ad6830e81a749e2065066e007491618c25d743dc46a9dcd5eff539",
