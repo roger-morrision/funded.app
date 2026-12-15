@@ -15,12 +15,13 @@ function requirePlainOptions(value){
 }
 export async function custodyPairedWalletFixture(t,input={}){
  requirePlainOptions(input);
- const {freshKind=null,keyFile,tokenFile,...options}=input;
+ const {freshKind=null,keyFile,tokenFile,token2022=false,...options}=input;
+ assert.equal(typeof token2022,'boolean','Paired fixture token2022 must be boolean.');
  for(const group of ['residentReferences','residentFinancialReferences'])if(Object.hasOwn(options,group))requirePlainOptions(options[group]);
  const whole=freshKind!==null;assert(!whole||['creator','referral'].includes(freshKind));
  const f=await custodyIsolatedNativeFixture(t,whole?{...options,pairedFunding:true,residentReferences:{...options.residentReferences,FUNDED_V3_ROUTER_AUTHORITY_SECRET_KEY_FILE:keyFile},
   residentFinancialReferences:{...options.residentFinancialReferences,FUNDED_SIGNER_TOKEN_FILE:tokenFile}}:options),created=await f.prepare(),slot=f.clock.slot+50;
- const paired=await pairedClaimFixture({whole,kind:freshKind??'creator',identity:{authority:f.authority,creator:created.input.creator,mint:created.input.mint,programId:f.policy.generation.deployment.programId,programData:await readFile('tmp/devnet-approved-program-20261214/program-data.bin'),generationId:f.policy.generation.generationId,sourceSlot:slot,contextSlot:slot+100}});
+ const paired=await pairedClaimFixture({whole,token2022,kind:freshKind??'creator',identity:{authority:f.authority,creator:created.input.creator,mint:created.input.mint,programId:f.policy.generation.deployment.programId,programData:await readFile('tmp/devnet-approved-program-20261214/program-data.bin'),generationId:f.policy.generation.generationId,sourceSlot:slot,contextSlot:slot+100}});
  for(const [address,value]of Object.entries(paired.before.accounts)){const native=restorePairedAccount(value);if(native)f.accounts.set(address,native);else f.accounts.delete(address);}
  f.clock.slot=slot+300;
  const getTransaction=f.connection.getTransaction,getStatuses=f.connection.getSignatureStatuses,getAccount=f.connection.getAccountInfoAndContext;
