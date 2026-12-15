@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {PublicKey} from '@solana/web3.js';
 import {requirePostgresStoreIdentity} from './postgres-store.mjs';
+import {requirePairedLiveCosts} from './paired-claim-costs.mjs';
 import {createPairedClaimJournal} from './paired-claim-journal.mjs';
 import {createPairedClaimTransport} from './paired-claim-transport.mjs';
 import {buildPairedClaimTransaction,requirePairedClaimOriginal,pairedClaimDigest} from './paired-claim-intent.mjs';
@@ -37,7 +38,9 @@ export function createPairedClaimService({store,connection,generation=null,polic
   requireDevnetGenerationAdmission(generation);generation.assertStoreBindings({store,...(rewardStore?{rewardStore}:{})});await generation.assertReleaseCurrent();
   const phase='funding',request={source:{kind:'protected-v3-launch',mint:row.intent.mint},operation:'paired-claim-sign',intentId:row.intentId,intentHash:row.intentHash,phase,messageHash:row.phases.funding.messageHash};
   const permit=await generation.requireSource(request);await assertDevnetGenerationSourcePermit({generation,permit,...request,store,...(rewardStore?{rewardStore}:{})});check();
-  const before=row.phases.funding.before,transaction=buildPairedClaimTransaction({intent:row.intent,phase,before});assert.equal(pairedClaimDigest(transaction.serializeMessage()),row.phases.funding.messageHash);
+  const before=row.phases.funding.before;
+  requirePairedLiveCosts({intent:row.intent,phase,before});
+  const transaction=buildPairedClaimTransaction({intent:row.intent,phase,before});assert.equal(pairedClaimDigest(transaction.serializeMessage()),row.phases.funding.messageHash);
   return{status:'awaiting-wallet-signature',pairedClaimOriginal:true,cluster:'devnet',generationId:row.generationId,mint:row.intent.mint,kind:row.intent.kind,wallet:row.intent.wallet,
    claimIntentIds:[row.intentId],intentId:row.intentId,financialAdmission:false,transactions:[{intentId:row.intentId,phase,pairedClaimOriginal:true,blockhash:before.blockhash,
    lastValidBlockHeight:before.lastValidBlockHeight,transactionBase64:transaction.serialize({requireAllSignatures:false,verifySignatures:false}).toString('base64')}]};

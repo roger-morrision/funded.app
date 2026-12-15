@@ -1,4 +1,5 @@
 import {isDeepStrictEqual as same} from 'node:util';
+import {pairedFundingRentCovered} from './paired-claim-costs.mjs';
 // signing.consumed seals the economic reservation, not a signer call. A new
 // community row explicitly starts with an empty append-only invocation list.
 // Older rows without that marker stay recovery-only even if no wire is visible.
@@ -19,5 +20,6 @@ export function pairedSignerUninvoked(row){
   &&row.signing.messageHash===row.messageHash&&Array.isArray(row.signerInvocations)&&row.signerInvocations.length===0
   &&same(row.requiredSigners,[i.wallet,i.authority])&&Array.isArray(row.walletContributions)&&row.walletContributions.length===1
   &&row.walletContributions[0]?.publicKey===i.wallet
-  &&!['contributions','original','transport','terminal'].some(k=>Object.hasOwn(row,k));
+  &&!['contributions','original','transport','terminal'].some(k=>Object.hasOwn(row,k))
+  &&pairedFundingRentCovered(r.adapter.input);
 }

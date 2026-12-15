@@ -6,7 +6,7 @@ import {PublicKey} from '@solana/web3.js';
 import * as postgresFactory from './postgres-store.mjs';
 import {processLifecycle} from './process-lifecycle.mjs';
 import {pairedClaimDigest,pairedClaimExact,requirePairedClaimIntent,buildPairedClaimTransaction,requirePairedClaimOriginal} from './paired-claim-intent.mjs';
-import {requirePairedClaimCostQuote} from './paired-claim-costs.mjs';
+import {requirePairedLiveCosts} from './paired-claim-costs.mjs';
 import {requireVerifiedPairedPhase} from './paired-claim-native-proof.mjs';
 import {requireDevnetGenerationAdmission} from './devnet-generation-admission.mjs';
 import {pairedExpiryObserved,pairedUnsignedOnly,pairedFailureEvidence,readPairedFundingArchive} from './custody-paired-source.mjs';
@@ -245,7 +245,8 @@ export function createPairedClaimJournal({store,connection,now=Date.now}){
   }),
   reserveSigning:p=>run('signing-reservation',async()=>{
    accepting();const row=await owned(p),phase=phaseOf(row,p.phase);cas(row,p.expectedRevision);assert(!closed(row));assert(!phase.signing&&!phase.custody,'Paired authority signing reservation already exists.');
-   assert.equal(p.messageHash,phase.messageHash);const costQuote=requirePairedClaimCostQuote(p.costQuote,{intent:row.intent,phase:p.phase,before:phase.before});
+   assert.equal(p.messageHash,phase.messageHash);const costQuote=requirePairedLiveCosts({intent:row.intent,phase:p.phase,before:phase.before});
+   assert.deepEqual(p.costQuote,costQuote,'Exact paired cost reservation differs.');
    if(p.phase==='funding')assert(phase.walletApproval,'Original wallet approval required before authority signing.');
    await alive(phase);const observation=await balance(row,phase),reservationId=randomUUID();
    const sharedSetup=['automation','vault','reserve'].includes(p.phase);
@@ -278,6 +279,7 @@ export function createPairedClaimJournal({store,connection,now=Date.now}){
   reserveTransport:p=>run('transport-reservation',async()=>{
    accepting();const row=await owned(p),phase=phaseOf(row,p.phase);cas(row,p.expectedRevision);assert(phase.original&&phase.signing,'Saved complete paired original required.');
    assert(!phase.transport&&!phase.proof,'Paired transport/send reservation already exists or is verified.');assert.equal(p.wireHash,phase.original.wireHash);
+   assert.deepEqual(phase.costQuote,requirePairedLiveCosts({intent:row.intent,phase:p.phase,before:phase.before}),'Exact paired cost reservation differs.');
    requirePairedClaimOriginal({intent:row.intent,phase:p.phase,before:phase.before,original:phase.original});await alive(phase);
    const observation=await balance(row,phase),reservationId=randomUUID();
    const committed=await durable(scopeOf(row),({row:current,rows})=>{cas(current,p.expectedRevision);const saved=phaseOf(current,p.phase);

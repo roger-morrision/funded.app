@@ -109,7 +109,7 @@ export function requirePairedClaimBefore({intent:i,phase,before:b}){
  requirePairedClaimIntent(i);assert(['automation','vault','funding'].includes(phase)||pairedXPhase(phase),'Unsupported paired phase.');
  if(pairedXPhase(phase))assert(i.kind==='x'&&b?.pairedX,'Paired X phase requires its dedicated typed funding context.');
  pairedClaimExact(b,['version','slot','blockhash','lastValidBlockHeight','accounts','rentExempt','networkFeeLamports','priority',...(pairedXPhase(phase)?['pairedX']:[])]);
- assert(b.version===1&&Number.isSafeInteger(b.slot)&&b.slot>=i.contextSlot&&Number.isSafeInteger(b.lastValidBlockHeight)&&b.lastValidBlockHeight>0);key(b.blockhash);
+ assert((b.version===1||b.version===2)&&Number.isSafeInteger(b.slot)&&b.slot>=i.contextSlot&&Number.isSafeInteger(b.lastValidBlockHeight)&&b.lastValidBlockHeight>0);key(b.blockhash);
  pairedClaimExact(b.priority,['units','microLamports']);pairedClaimUnits(b.priority.microLamports);assert(Number.isInteger(b.priority.units)&&b.priority.units>=0&&b.priority.units<=1400000);
  assert(b.priority.units>0||b.priority.microLamports==='0');assert((BigInt(b.priority.units)*BigInt(b.priority.microLamports)+999999n)/1000000n<=5000000n,'Paired priority exceeds approved policy.');
  pairedClaimUnits(b.networkFeeLamports,true);assert(Array.isArray(b.rentExempt));const sizes=new Set();for(const r of b.rentExempt){pairedClaimExact(r,['space','lamports']);assert(Number.isSafeInteger(r.space)&&r.space>=0&&!sizes.has(r.space));sizes.add(r.space);pairedClaimUnits(r.lamports,true);}

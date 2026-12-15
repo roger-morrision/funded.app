@@ -10,6 +10,7 @@ import {requireCustodyPreparationCommit} from './postgres/custody-preparations.m
 import {buildPairedClaimTransaction,requirePairedClaimIntent,requirePairedClaimBefore} from './paired-claim-intent.mjs';
 import {verifyPairedClaimSourceEvidence} from './paired-claim-native-proof.mjs';
 import {custodyHash,decodeCustodyWire,verifyCustodyNativeQuote} from './custody-native-costs.mjs';
+import {requirePairedLiveCosts} from './paired-claim-costs.mjs';
 import {readPairedFundingFee} from './custody-paired-source.mjs';
 import {trackProcessOperation} from './process-lifecycle.mjs';
 
@@ -45,6 +46,7 @@ export function createCustodyPairedWalletPreparation(options){
  }
  async function native(row){
   retained(row);await current();const r=row.request,{intent,before}=r.adapter.input;
+  requirePairedLiveCosts(r.adapter.input);
   const saved=await paired.read(identity(row.pairedIntentId));check();assert(saved&&same(saved.intent,intent)&&same(saved.phases?.funding?.before,before)&&saved.phases.funding.messageHash===row.messageHash,'Actual retained paired funding original differs.');
   assert(!saved.phases.funding.signing&&!saved.phases.funding.original&&!['paid','failed','expired'].includes(saved.status),'Signed or closed paired work is original-only.');
   const inspected=await generation.inspectSource({source:{kind:'protected-v3-launch',mint:intent.mint}}),source=requireDevnetGenerationSourceIdentity(inspected);check();

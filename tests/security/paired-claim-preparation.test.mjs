@@ -21,7 +21,7 @@ async function fixture({kind='creator',token2022=false}={}){
 
 test('finalized paired preparation reconstructs SPL and extension-free Token2022 approvals with exact lifetime and native sources',async()=>{
  for(const token2022 of [false,true]){const f=await fixture({token2022}),result=await readPairedClaimPreparations(f.params);assert.equal(result.intents.length,1);
-  const p=result.intents[0];assert.equal(p.preparation.phase,'funding');assert.equal(p.preparation.before.blockhash,f.before.blockhash);assert.equal(p.preparation.before.lastValidBlockHeight,500);assert.equal(p.intent.quoteMint,f.intent.quoteMint);assert.equal(p.intent.tokenProgram,f.intent.tokenProgram);assert(BigInt(p.intent.amountUnits)>0n);assert.equal(result.financialAdmission,false);assert.equal(p.intent.sourceMembership[0].id,f.intent.sourceMembership[0].id);
+  const p=result.intents[0];assert.equal(p.preparation.phase,'funding');assert.equal(p.preparation.before.version,2);assert.equal(p.preparation.before.blockhash,f.before.blockhash);assert.equal(p.preparation.before.lastValidBlockHeight,500);assert.equal(p.intent.quoteMint,f.intent.quoteMint);assert.equal(p.intent.tokenProgram,f.intent.tokenProgram);assert(BigInt(p.intent.amountUnits)>0n);assert.equal(result.financialAdmission,false);assert.equal(p.intent.sourceMembership[0].id,f.intent.sourceMembership[0].id);
  }
 });
 

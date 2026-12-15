@@ -3,8 +3,26 @@ import {TOKEN_2022_PROGRAM_ID,ExtensionType,getAccountLen} from '@solana/spl-tok
 import {pairedClaimDigest,pairedClaimUnits,requirePairedClaimIntent,requirePairedClaimBefore} from './paired-claim-intent.mjs';
 import {pairedXPhase} from './paired-x-phases.mjs';
 
+const destinationSpace=intent=>intent.tokenProgram===String(TOKEN_2022_PROGRAM_ID)?getAccountLen([ExtensionType.ImmutableOwner]):165;
+const includesDestinationRent=(before,get,address)=>before.version===2||!get(address);
+
+// Inspection and the locked signer predicate have only the immutable original.
+// They must not infer an allowance from a current balance or a supplied quote.
+export function pairedFundingRentCovered(input){
+ try{
+  if(input?.phase!=='funding')return false;
+  const {get}=requirePairedClaimBefore(input);
+  return includesDestinationRent(input.before,get,input.intent.addresses.recipientToken)
+   &&input.before.rentExempt.some(r=>r.space===destinationSpace(input.intent));
+ }catch{return false;}
+}
+
 export function quotePairedClaimCosts({intent,phase,before}){
  const {intentHash}=requirePairedClaimIntent(intent),{get}=requirePairedClaimBefore({intent,phase,before});
+ // The sealed preparation fixes the policy. V1 proofs must reproduce their
+ // original caps, including any omitted rent. V2 covers idempotent recreation
+ // even when the destination was present at the last finalized read.
+ const allowance=address=>includesDestinationRent(before,get,address);
  const rentItems=[],rent=space=>{const matches=before.rentExempt.filter(r=>r.space===space);assert(matches.length===1,'Actual paired rent quote required.');return matches[0].lamports;};
  const item=(address,payer,kind,space)=>rentItems.push({address,payer,kind,space,lamports:rent(space)});
  if(phase==='automation')item(intent.automationAddress,intent.authority,'automation',233);
@@ -13,13 +31,12 @@ export function quotePairedClaimCosts({intent,phase,before}){
   const c=before.pairedX.context;
   if(phase==='reserve')item(c.addresses.reserve,intent.authority,'reserve',81);
   else if(phase==='cycle')item(c.addresses.cycle,intent.authority,'cycle',174);
-  else{item(c.addresses.payment,intent.authority,'payment',100);if(!get(c.addresses.destination))item(c.addresses.destination,intent.authority,'destination-ata',intent.tokenProgram===String(TOKEN_2022_PROGRAM_ID)?getAccountLen([ExtensionType.ImmutableOwner]):165);}
+  else{item(c.addresses.payment,intent.authority,'payment',100);if(allowance(c.addresses.destination))item(c.addresses.destination,intent.authority,'destination-ata',destinationSpace(intent));}
  }
  else{
   item(intent.addresses.withdrawal,intent.authority,'withdrawal',121);
   if(intent.kind==='referral')item(intent.addresses.approval,intent.authority,'referral-approval',124);
-  if(!get(intent.addresses.recipientToken))item(intent.addresses.recipientToken,intent.kind==='x'?intent.authority:intent.wallet,'destination-ata',
-   intent.tokenProgram===String(TOKEN_2022_PROGRAM_ID)?getAccountLen([ExtensionType.ImmutableOwner]):165);
+  if(allowance(intent.addresses.recipientToken))item(intent.addresses.recipientToken,intent.kind==='x'?intent.authority:intent.wallet,'destination-ata',destinationSpace(intent));
  }
  const priority=(BigInt(before.priority.units)*BigInt(before.priority.microLamports)+999999n)/1000000n;
  assert(pairedClaimUnits(before.networkFeeLamports,true)>priority,'Network quote must include its base and permitted priority fee.');
@@ -29,11 +46,20 @@ export function quotePairedClaimCosts({intent,phase,before}){
  const walletDebit=walletRent+(feePayer===intent.wallet?fee:0n),authorityDebit=authorityRent+(feePayer===intent.authority?fee:0n);
  assert(BigInt(get(intent.authority).lamports)-authorityDebit>=3000000000n,'Protected paired authority reserve unavailable.');
  assert(BigInt(get(intent.wallet).lamports)>=walletDebit,'Paired wallet cannot cover its own fee/rent.');
- return{version:1,phase,intentHash,beforeHash:pairedClaimDigest(before),feePayer,networkFeeLamports:before.networkFeeLamports,priorityFeeLamports:String(priority),
+ return{version:before.version,phase,intentHash,beforeHash:pairedClaimDigest(before),feePayer,networkFeeLamports:before.networkFeeLamports,priorityFeeLamports:String(priority),
   walletRentLamports:String(walletRent),authorityRentLamports:String(authorityRent),authorityFloorLamports:'3000000000',rentItems,
   maximumWalletDebitLamports:String(walletDebit),maximumAuthorityDebitLamports:String(authorityDebit)};
 }
 export function requirePairedClaimCostQuote(quote,options){const wanted=quotePairedClaimCosts(options);assert.deepEqual(quote,wanted,'Exact paired cost reservation differs.');return structuredClone(wanted);}
+
+// Live prompts, signers and transport must never use an omitted allowance.
+// Original ingestion and native proof deliberately keep the sealed policy.
+export function requirePairedLiveCosts(input){
+ const quote=quotePairedClaimCosts(input);
+ if(quote.phase==='funding'||quote.phase==='payout')
+  assert(quote.rentItems.some(r=>r.kind==='destination-ata'),'Underreserved paired ATA is original-only.');
+ return quote;
+}
 
 // Native pre/post balances belong to the exact transaction. No current/global
 // wallet balance difference is used to attribute a fee, rent or payment.

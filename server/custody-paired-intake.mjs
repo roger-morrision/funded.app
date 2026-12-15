@@ -7,6 +7,7 @@ import {requireDevnetGenerationAdmission,requireDevnetGenerationSourceIdentity} 
 import {createCustodyPairedWalletPreparation} from './custody-paired-wallet-preparation.mjs';
 import {createPairedClaimJournal} from './paired-claim-journal.mjs';
 import {createCustodyReservationJournal,pairedSignerUninvoked} from './custody-reservation-journal.mjs';
+import {pairedFundingRentCovered} from './paired-claim-costs.mjs';
 import {readPairedClaimPreparations} from './paired-claim-preparation.mjs';
 import {readPumpCreateEvent} from './launch-verification.mjs';
 import {verifyCustodyNativeTerminal} from './custody-native-proof.mjs';
@@ -78,6 +79,7 @@ export function createCustodyPairedIntake(options){
       &&(!f.walletApproval||f.custody)&&(!f.custody||saved.archived&&same(f.custody,{preparationId:row.preparationId,reservationId:locked.reservationId})));
      status=saved.archived?'wallet-archived':'prepared';
     }
+    if(status!=='expired'&&!pairedFundingRentCovered(saved.row.request.adapter.input))status='recovery-only';
    }
    results.push({schemaVersion:1,wallet,mint,kind,intentId,preparationId:row?.preparationId??null,messageHash:f.messageHash,
     level:i.level,quoteMint:i.quoteMint,tokenProgram:i.tokenProgram,decimals:i.decimals,intendedAmountUnits:i.amountUnits,

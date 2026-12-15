@@ -5,6 +5,7 @@ import {requirePostgresStoreIdentity} from './postgres-store.mjs';
 import {createPairedClaimJournal} from './paired-claim-journal.mjs';
 import {createPairedClaimTransport} from './paired-claim-transport.mjs';
 import {requirePairedClaimSession} from './paired-claim-service.mjs';
+import {requirePairedLiveCosts} from './paired-claim-costs.mjs';
 import {buildPairedClaimTransaction,pairedClaimDigest} from './paired-claim-intent.mjs';
 import {requireDevnetGenerationAdmission,assertDevnetGenerationSourcePermit} from './devnet-generation-admission.mjs';
 import {pairedXPhase} from './paired-x-phases.mjs';
@@ -35,6 +36,7 @@ export function createPairedXClaimService({store,connection,generation=null,rewa
   requireDevnetGenerationAdmission(generation);generation.assertStoreBindings({store,...(rewardStore?{rewardStore}:{})});await generation.assertReleaseCurrent();check();
   const request={source:{kind:'protected-v3-launch',mint:row.intent.mint},operation:'paired-claim-sign',intentId:row.intentId,intentHash:row.intentHash,phase:'funding',messageHash:funding.messageHash};
   const permit=await generation.requireSource(request);await assertDevnetGenerationSourcePermit({generation,permit,...request,store,...(rewardStore?{rewardStore}:{})});check();
+  requirePairedLiveCosts({intent:row.intent,phase:'funding',before:funding.before});
   const transaction=buildPairedClaimTransaction({intent:row.intent,phase:'funding',before:funding.before});assert.equal(pairedClaimDigest(transaction.serializeMessage()),funding.messageHash);
   return{...pending(row),...description(row),status:'awaiting-wallet-signature',pairedClaimOriginal:true,claimIntentIds:[row.intentId],transactions:[{intentId:row.intentId,phase:'funding',pairedClaimOriginal:true,blockhash:funding.before.blockhash,lastValidBlockHeight:funding.before.lastValidBlockHeight,transactionBase64:transaction.serialize({requireAllSignatures:false,verifySignatures:false}).toString('base64')}]};
  }
@@ -43,6 +45,7 @@ export function createPairedXClaimService({store,connection,generation=null,rewa
   const row=await scoped(p);assert(pairedXPhase(p.phase));requirePairedXSavedPlan(row);
   // Internal native preparer supplies these bytes; the journal independently
   // pins them to its archived funding/proof/plan before accepting a phase.
+  requirePairedLiveCosts({intent:row.intent,phase:p.phase,before:p.before});
   return journal.reserveIntent({intent:row.intent,intentHash:row.intentHash,expectedRevision:row.revision,preparation:{phase:p.phase,before:structuredClone(p.before)}});
  }
  async function executePhase(p){const row=await scoped(p);assert(pairedXPhase(p.phase));requirePairedXSavedPlan(row);return transport.execute({generationId:row.generationId,intentId:row.intentId,phase:p.phase});}

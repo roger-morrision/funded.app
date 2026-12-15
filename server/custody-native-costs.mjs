@@ -8,7 +8,7 @@ import {validateDevnetGenerationSelection} from './devnet-generation-policy.mjs'
 import {readDevnetGenerationMarker} from './devnet-generation-registry.mjs';
 import {buildPairedClaimTransaction,requirePairedClaimBefore,requirePairedClaimIntent,verifyPairedClaimSignature,pairedClaimDigest,pairedClaimExact} from './paired-claim-intent.mjs';
 import {readPairedFundingFee} from './custody-paired-source.mjs';
-import {quotePairedClaimCosts} from './paired-claim-costs.mjs';
+import {quotePairedClaimCosts,requirePairedLiveCosts} from './paired-claim-costs.mjs';
 import {verifyPairedClaimSourceEvidence} from './paired-claim-native-proof.mjs';
 import {verifyTradeClaimQuote} from './custody-native-trade-referral.mjs';
 import {verifyCustodyRewardQuote} from './custody-native-reward-adapter.mjs';
@@ -87,7 +87,7 @@ async function paired(context,request,wire){
  if(wire.signatures[0]?.publicKey===wire.requiredSigners[0]){const status=await connection.getSignatureStatuses([wire.signatures[0].signature],{searchTransactionHistory:true});assert(status?.value?.length===1&&status.value[0]===null&&Number.isSafeInteger(status.context?.slot)&&status.context.slot>=fee.context.slot,'Known original must reconcile without another signer.');}
  for(const rent of before.rentExempt){const actual=await connection.getMinimumBalanceForRentExemption(rent.space,'finalized');assert(Number.isSafeInteger(actual)&&String(actual)===rent.lamports,'Actual native rent quote differs.');}
  const source=await verifyPairedClaimSourceEvidence({connection,intent,before});assert(source&&source.intentHash===intentHash&&source.sourceMembershipHash===custodyHash(intent.sourceMembership),'Actual native paired source allocation required.');
- const quote=quotePairedClaimCosts(input),actual=quotePairedClaimCosts({...input,before:fresh});assert(BigInt(actual.maximumAuthorityDebitLamports)<=BigInt(quote.maximumAuthorityDebitLamports)&&BigInt(actual.maximumWalletDebitLamports)<=BigInt(quote.maximumWalletDebitLamports));
+ const quote=requirePairedLiveCosts(input),actual=quotePairedClaimCosts({...input,before:fresh});assert(BigInt(actual.maximumAuthorityDebitLamports)<=BigInt(quote.maximumAuthorityDebitLamports)&&BigInt(actual.maximumWalletDebitLamports)<=BigInt(quote.maximumWalletDebitLamports));
  const x=before.pairedX?.context,economicAliases=phase==='automation'?[`paired-initialize:v1:${intent.programId}:${intent.automationAddress}`]:phase==='vault'?[`reward-initialize:v1:${intent.programId}:${intent.addresses.rewardVault}`]:phase==='funding'?[`paired-withdrawal:v1:${intent.programId}:${intent.addresses.withdrawal}`]:['reserve','cycle'].includes(phase)?[`reward-initialize:v1:${intent.programId}:${x.addresses[phase]}`]:phase==='payout'?[`reward-payment:v1:${intent.programId}:${x.addresses.cycle}:0:${intent.wallet}:${intent.amountUnits}`]:[];
  return{quote,source,economicAliases,minimumSlot:Math.max(fee.context.slot,source.accountContextSlot,valid.context.slot),policy:{authorityFloorLamports:'3000000000',authorityFloorComparison:'gte',developerRollingCapLamports:null}};
 }
