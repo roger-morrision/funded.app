@@ -121,6 +121,19 @@ export const walletPaying=(request,signOne)=>async(path,{assertWalletCurrent,onC
       clearTimeout(timer);clearTimeout(pollTimer);options.signal?.removeEventListener('abort',cancel);controller.signal.removeEventListener('abort',stop);
     }
   };
+  // A signed X original often lands seconds after the request's own wait ends. The app keeps that
+  // exact original, so the same claim is checked again (never re-signed) until it moves on.
+  const originalStillFinalizing=error=>(error?.status===503||error?.code==='X_WALLET_ORIGINAL_PENDING')
+    &&error.retryable!==false&&!unusableXWalletApproval(error,{mint:decodeURIComponent(match[1]),wallet:scope?.wallet||error.wallet});
+  const resumeSignedOriginal=async(phase,first)=>{
+    let last=first;
+    for(let attempt=0;attempt<24;attempt++){
+      await new Promise((resolve,reject)=>{const t=setTimeout(resolve,5000);options.signal?.addEventListener('abort',()=>{clearTimeout(t);reject(options.signal.reason);},{once:true});});
+      assertCurrent();
+      try{return await waitForJob(pollOptions,phase);}catch(error){if(!originalStillFinalizing(error))throw error;last=error;}
+    }
+    throw last;
+  };
   try{
     await report('preparing');
     let result=await waitForJob(options);
@@ -136,7 +149,8 @@ export const walletPaying=(request,signOne)=>async(path,{assertWalletCurrent,onC
       try{signed=await signOne(data);}catch(error){if(xClaim)throw pending('Wallet approval stopped. Earlier X transactions may have finalized; check this same claim and its original receipts before continuing.',error,'X_WALLET_APPROVAL_STOPPED');throw error;}
       approvals++;
       await report('wallet-signed',phase);
-      result=await waitForJob({...pollOptions,body:{...(pollOptions.body||{}),...signed,...(approvalId?{walletApprovalId:approvalId}:{})}},phase);
+      try{result=await waitForJob({...pollOptions,body:{...(pollOptions.body||{}),...signed,...(approvalId?{walletApprovalId:approvalId}:{})}},phase);}
+      catch(error){if(!xClaim||!originalStillFinalizing(error))throw error;result=await resumeSignedOriginal(phase,error);}
       completeStandardApproval(data,result?.data);
       if(!xClaim)return result;
     }

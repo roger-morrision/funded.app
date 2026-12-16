@@ -8045,16 +8045,16 @@
       ]
     },
     {
-      "id": "src/features/shared/wallet-claim.js:314:41:signAllTransactions",
+      "id": "src/features/shared/wallet-claim.js:328:41:signAllTransactions",
       "file": "src/features/shared/wallet-claim.js",
-      "line": 314,
+      "line": 328,
       "column": 41,
       "operation": "signAllTransactions",
       "source": "signed=await approve(()=>provider.signAllTransactions(pending.map(entry=>entry.transaction)),result=>{",
       "sourceSha256": "a79b8f624bd35da5bb34ad18e8f0dde4d3da7db8c104a4aba7c00b34978e00b1",
       "classification": "wallet-only",
       "callPath": [
-        "src/features/shared/wallet-claim.js:approve (nearest lexical function; nested dispatch not independently proved) -> signAllTransactions at 314:41"
+        "src/features/shared/wallet-claim.js:approve (nearest lexical function; nested dispatch not independently proved) -> signAllTransactions at 328:41"
       ],
       "rationale": "Browser/caller wallet flow signs or submits caller-approved bytes at this exact site (including caller-created mint contributions). It does not supply a private server custody role or prove selected-generation financial acceptance.",
       "evidence": [
@@ -8065,16 +8065,16 @@
       ]
     },
     {
-      "id": "src/features/shared/wallet-claim.js:319:73:signTransaction",
+      "id": "src/features/shared/wallet-claim.js:333:73:signTransaction",
       "file": "src/features/shared/wallet-claim.js",
-      "line": 319,
+      "line": 333,
       "column": 73,
       "operation": "signTransaction",
       "source": "for(const entry of pending)signed.push(await approve(()=>provider.signTransaction(entry.transaction),result=>retain(entry,result)));",
       "sourceSha256": "b097e2bee367c6d27c908d4775519ad0081a4c7d1c4e74b179921ee631a53902",
       "classification": "wallet-only",
       "callPath": [
-        "src/features/shared/wallet-claim.js:approve (nearest lexical function; nested dispatch not independently proved) -> signTransaction at 319:73"
+        "src/features/shared/wallet-claim.js:approve (nearest lexical function; nested dispatch not independently proved) -> signTransaction at 333:73"
       ],
       "rationale": "Browser/caller wallet flow signs or submits caller-approved bytes at this exact site (including caller-created mint contributions). It does not supply a private server custody role or prove selected-generation financial acceptance.",
       "evidence": [
@@ -8636,7 +8636,7 @@
     "src/features/fees/creator-payout-actions.js": "49d29dce1c24966cb5165ed04711df9997cb399b5fc252575005cb7f44b2c782",
     "src/features/launch/pair-launch.js": "7725a2fdb828894bc72b842edefb6d9a646098d9be5941097e53677d7f4ae1f7",
     "src/features/launch/registration.js": "1d38e61783d0fc09682961f97ebcbeb875292074ca6601c589e2f7a30d0a3a78",
-    "src/features/shared/wallet-claim.js": "f6496dc1c9d1215513ad92c86d029cb64800684f62506aeef65c71ac4500a54d",
+    "src/features/shared/wallet-claim.js": "807d5005a3b1184375c7e15c6f641a59b71e9b26b5ef316c740bbd79bc7671d1",
     "src/features/trade/lazy-trading.js": "0bbb557b7c899e74455e17d7eb3ad93b2fba4c824e2af5da556bc102baf9fc5b",
     "src/features/wallet/mobile-controller.js": "8847968e93afacf77ffa6a5cd2a947010c3d86b0bf5e120657a7cdc5881724b8",
     "src/features/workspace/primary-token-settings.js": "3aacf26c8d374ba2b3e081f63817f8945839dedce16739223c67b1daaf09bba3",
