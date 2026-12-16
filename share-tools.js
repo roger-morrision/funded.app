@@ -287,7 +287,7 @@ export function drawCalloutCard(canvas, result, { format = 'wide' } = {}) {
   wrapLines(ctx, `“${String(result.text || '').trim()}”`, qw - 56, 3).forEach((line, index) => ctx.fillText(line, qx + 28, qy + (square ? 62 : 56) + index * (square ? 50 : 44)));
   // Figures
   const cells = f.purchase ? purchaseCallMetrics(f).map(({label,value,trend})=>[label,value,trend==='up'?'#5ff0a8':trend==='down'?'#ff6b7d':'#ffffff']) : [['Hold P&L', Number.isFinite(f.holdChangeUsd) ? `${f.holdChangeUsd >= 0 ? '+' : '-'}${callUsd(Math.abs(f.holdChangeUsd))}` : '—', Number.isFinite(f.holdChangeUsd) ? (f.holdChangeUsd >= 0 ? '#5ff0a8' : '#ff6b7d') : '#ffffff'],
-    ['Call MC', callUsd(f.calledCapUsd), '#ffffff'], ['Hold', callUsd(f.holdUsd), '#ffffff'], ['MC now', callUsd(f.currentCapUsd), tone]];
+    ['Entry MC', callUsd(f.calledCapUsd), '#ffffff'], ['Hold', callUsd(f.holdUsd), '#ffffff'], ['MC now', callUsd(f.currentCapUsd), tone]];
   const gx = square ? pad : 660, gy = square ? 700 : 360, gw = (square ? W - pad * 2 : W - 660 - pad) / 2;
   cells.forEach(([label, value, color], index) => {
     const x = gx + (index % 2) * gw, y = gy + Math.floor(index / 2) * (square ? 96 : 80);
