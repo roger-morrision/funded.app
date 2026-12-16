@@ -1,7 +1,29 @@
 import bs58 from 'bs58';
+import {PublicKey} from '@solana/web3.js';
 import {getPumpAmmProgram} from '@pump-fun/pump-swap-sdk';
 import {walletTradeRows} from './wallet-trades.mjs';
 import {completeFinalizedEventReceipt} from './finalized-event-receipt.mjs';
+
+// Standard launch supply: 1,000,000,000 tokens at 6 decimals.
+export const LAUNCH_SUPPLY_RAW=1_000_000_000_000_000n;
+
+// The receipt's reserve ratio proves the historical price (lamports per raw
+// token), not the historical supply. With no mint authority, supply can only
+// fall (burns); if it still equals the launch supply it never changed, so the
+// current supply is the supply at the buy. Otherwise entry MC stays unknown.
+export function entryCapFromMint(data,price) {
+ const bytes=Buffer.from(data||[]);
+ if(!(Number.isFinite(price)&&price>0)||bytes.length<82||bytes.readUInt32LE(0)!==0||bytes[45]!==1)return null;
+ if(bytes.readBigUInt64LE(36)!==LAUNCH_SUPPLY_RAW)return null;
+ const cap=price*Number(LAUNCH_SUPPLY_RAW)/1e9;
+ return Number.isFinite(cap)&&cap>0?cap:null;
+}
+
+async function provenEntryCapSol({connection,price,mint}) {
+ if(!(Number.isFinite(price)&&price>0))return null;
+ const account=await connection.getAccountInfo(new PublicKey(mint),'finalized').catch(()=>null);
+ return entryCapFromMint(account?.data,price);
+}
 
 // Read one finalized receipt, never the wallet's aggregate purchase history.
 export function createCalloutPurchaseReader({getConnection,cluster='devnet',decodeTrades=walletTradeRows}) {
@@ -27,11 +49,7 @@ export function createCalloutPurchaseReader({getConnection,cluster='devnet',deco
    if(!buys.length||rows.some(row=>row.mint===mint&&row.side==='sell')
     ||buys.some(row=>!/^\d+$/.test(row.solLamports)||BigInt(row.solLamports)<=0n))return null;
    const solLamports=buys.reduce((sum,row)=>sum+BigInt(row.solLamports),0n).toString();
-   // The receipt's reserve ratio proves a historical price, not the mint's
-   // historical supply. minContextSlot only sets a lower bank bound; a later
-   // burn/mint could change that supply. Keep entry MC unknown until both
-   // historical inputs are proved together.
-   const marketCapSol=null;
+   const marketCapSol=await provenEntryCapSol({connection,price:buys.at(-1).priceRatio,mint});
    return {signature,solLamports,marketCapSol,slot:transaction.slot,blockTime:transaction.blockTime};
   }catch{return null;}
  };
