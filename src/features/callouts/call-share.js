@@ -1,5 +1,5 @@
 import { apiRequest } from '../../../client.js';
-import {usdShort,signedUsd,purchasedSolText,purchaseCallMetrics} from './call-metric-values.js';
+import {usdShort,signedUsd,purchaseCallMetrics} from './call-metric-values.js';
 export {usdShort,signedUsd,purchasedSolText} from './call-metric-values.js';
 
 // Figures for a call card or share banner, from the call's recorded market cap
@@ -34,7 +34,7 @@ export function callMetricsMarkup(figures) {
   if(purchase)return purchaseCallMetrics(figures).map(metric=>`<span${metric.className?` class="${metric.className}"`:''}${metric.trend?` data-trend="${metric.trend}"`:''}${metric.title?` title="${esc(metric.title)}"`:''}><i>${esc(metric.label)}</i> ${esc(metric.value)}</span>`).join('');
   const cap=value=>Number.isFinite(value)&&value>0 ? figures.solUsd ? usdShort(value*figures.solUsd) : `${value} SOL` : '—';
   const change=Number.isFinite(figures.holdChangeUsd) ? `<span class="callout-pnl" data-trend="${figures.holdChangeUsd>=0?'up':'down'}">${esc(signedUsd(figures.holdChangeUsd))}</span>` : '';
-  return `<span class="callout-purchase-amount"><i>Bought</i> ${esc(purchasedSolText(null))}</span><span><i>Call MC</i> ${esc(cap(figures.calledCapSol))}</span><span><i>Now MC</i> ${esc(cap(figures.currentCapSol))}</span>${Number.isFinite(figures.holdUsd)?`<span><i>Hold</i> ${esc(usdShort(figures.holdUsd))}</span>`:''}${change}`;
+  return `<span title="Market cap when the call was posted"><i>Entry MC</i> ${esc(cap(figures.calledCapSol))}</span><span><i>Now MC</i> ${esc(cap(figures.currentCapSol))}</span>${Number.isFinite(figures.holdUsd)?`<span><i>Hold</i> ${esc(usdShort(figures.holdUsd))}</span>`:''}${change}`;
 }
 // One-line token row shown under a call: logo · $SYMBOL · MC · Hold · ±$ since the call.
 export function callPillMarkup({ mint, symbol = '', figures = {} }) {
