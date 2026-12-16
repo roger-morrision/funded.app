@@ -13,6 +13,8 @@ import {requireCustodyNativeTerminalConnection,requireCustodyNativeTerminal} fro
 import {requireArchivedCustodyOriginal} from './custody-reservation-journal.mjs';
 import {readCustodyPolicyFile,readCustodyLaunchServicePolicy} from './custody-launch-service-quote.mjs';
 import {verifyStandardAgencyMint,verifyStandardAgencyTerms} from './custody-launch-agency.mjs';
+import {verifyPromotionAgencyTerms,verifyPromotionAgencyMint} from './custody-promotion-agency.mjs';
+import {verifyPromotionSourceEligibility,requirePromotionSourceEligibility} from './custody-launch-promotion-source.mjs';
 import {canonicalLaunchPolicy} from '../launch-policy-auth.js';
 import {buildNativeCreatorFeeCollectionInstruction} from './pump-fee-collection.mjs';
 import {verifyV3PumpCollection} from './v3-collection-proof.mjs';
@@ -80,12 +82,18 @@ async function sourceOf(store,generation,mint,settledLamports){
   assert(same(readCustodyPolicyFile(env.FUNDED_CUSTODY_KEEPER_POLICY_FILE,policySha256),pumpKeeperPolicy(g,generation.publicDescriptor())));
   const state=await store.read(),pins=recordedPumpCollectionPins(state,g,mint),launch=state.launches[mint];
   assert.equal(pins.settledLamports,settledLamports);
-  const standardAgency=readCustodyLaunchServicePolicy(owned.context).standardAgency;
-  verifyStandardAgencyTerms(canonicalLaunchPolicy(launch),standardAgency);
+  const terms=canonicalLaunchPolicy(launch);let standardAgency,paid;
+  if(!terms.promotion){standardAgency=readCustodyLaunchServicePolicy(owned.context).standardAgency;verifyStandardAgencyTerms(terms,standardAgency);}
   const scope=requireDevnetGenerationSourceIdentity(await generation.inspectSource({source:{kind:'protected-v3-launch',mint}}));
   assert(scope.generation===generation&&scope.generationIdentityDigest===generation.publicDescriptor().generationIdentityDigest);
+  if(terms.promotion){
+    const p={context:owned.context,generation,mint,sourceHash:scope.sourceHash},cap=await verifyPromotionSourceEligibility(p);paid=requirePromotionSourceEligibility(cap,p);
+    for(const [name,value]of Object.entries({generationId:g.generationId,generationIdentityDigest:scope.generationIdentityDigest,genesisHash:g.genesisHash,programId:g.deployment.programId,programDataSha256:g.deployment.programDataSha256,authority:g.deployment.authority,mint,sourceHash:scope.sourceHash}))assert.equal(paid.descriptor[name],value,'Paid collection source binding differs.');
+    assert(paid.descriptor.promotion&&paid.terms.promotionAgency&&!Object.hasOwn(paid.descriptor,'standard')&&!Object.hasOwn(paid.terms,'standardAgency')&&same(paid.terms.policy,terms),'Distinct captured paid collection source required.');
+    verifyPromotionAgencyTerms(terms,paid.terms.promotionAgency);
+  }
   const source={pins,policySha256,launchHash:hash(canonicalLaunchPolicy(launch)),sourceHash:scope.sourceHash,generationIdentityDigest:scope.generationIdentityDigest,
-    genesisHash:g.genesisHash,launchSlot:scope.nativeSlot};
+    genesisHash:g.genesisHash,launchSlot:scope.nativeSlot,...(paid?{promotion:paid.descriptor.promotion,promotionAgency:paid.terms.promotionAgency,promotionTerms:terms}:{})};
   return{source,launch,standardAgency};
 }
 
@@ -121,8 +129,9 @@ async function accountsBefore(connection,{source,launch,standardAgency},built,re
   const router=await verifyMintRouterV3Account(params),split=launch.pumpFeeRoute.protocolSplit;
   const policy=await verifyMintPolicyV3Account({...params,creator:launch.creatorWallet,split});
   assert(router.verified&&policy.verified&&policy.protectedPolicy&&policy.allocationModel==='carry'&&String(policy.settledLamports)===settledLamports);
-  verifyStandardAgencyMint(policyAccount,{mint,feeRouterProgramId:programId,feeRouterInitialAuthority:authority,creatorWallet:launch.creatorWallet,
-    ...launch.feeDistribution.creatorDirected.shares,protocolSplit:split,marketingAgency:launch.marketingAgency},standardAgency);
+  if(source.promotion){assert(source.promotionAgency&&source.promotionTerms&&!standardAgency);verifyPromotionAgencyMint(policyAccount,source.promotionTerms,source.promotionAgency);}
+  else{assert(!source.promotionAgency&&!source.promotionTerms);verifyStandardAgencyMint(policyAccount,{mint,feeRouterProgramId:programId,feeRouterInitialAuthority:authority,creatorWallet:launch.creatorWallet,
+    ...launch.feeDistribution.creatorDirected.shares,protocolSplit:split,marketingAgency:launch.marketingAgency},standardAgency);}
   return read.context.slot;
 }
 
