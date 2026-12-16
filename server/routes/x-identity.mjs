@@ -130,7 +130,10 @@ export function createXIdentityRoutes({
           const amount = source.allocation?.creatorDirected?.xLamports;
           const holder = source.allocation?.creatorDirected?.holderLamports;
           const claim = ledger.v3XClaims?.[signature];
-          if (funding.status !== 'finalized' || settled?.status !== 'finalized'
+          // An interrupted X wallet pre-funding stays listed: the execute route resumes it
+          // (v3-x-claims), and hiding it would leave the reward with no way to finish.
+          const resumable = funding.xWalletPreFunding && ['awaiting-wallet-signature','verification-pending'].includes(funding.status);
+          if ((funding.status !== 'finalized' && !resumable) || settled?.status !== 'finalized'
             || !launch?.onchainVerified || launch.cluster !== 'devnet'
             || launch.pumpFeeRoute?.scope !== 'per-mint-v3'
             || String(launch.xUserId) !== String(session.user.id)
