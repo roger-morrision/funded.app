@@ -81,7 +81,7 @@ export const walletPaying=(request,signOne)=>async(path,{assertWalletCurrent,onC
     if(!xClaim||data.mode!=='x-recipient-wallet-v1'||!/^[a-f0-9]{64}$/.test(data.walletApprovalId)||data.mint!==decodeURIComponent(match[1])
       ||typeof data.wallet!=='string'||!data.wallet||data.recipient!==data.wallet||data.feePayer!==data.wallet||typeof data.accountRentPayer!=='string'||data.accountRentPayer===data.wallet
       ||quoted===null||maximum===null||priority===null||rent===null||quoted<10000n||quoted>maximum||maximum>5010000n||priority>5000000n||number(data.maximumWalletDebitLamports)!==maximum
-      ||order<0||order<lastPhase||seen.has(data.walletApprovalId)||approvals>=8||(counts.get(data.phase)||0)>=(data.phase==='funding'?3:1)
+      ||order<0||order<lastPhase||seen.has(data.walletApprovalId)||approvals>=8||(counts.get(data.phase)||0)>=(['funding','payout'].includes(data.phase)?3:1)
       ||batch&&options.body?.expectedReceivingWallet!==undefined&&options.body.expectedReceivingWallet!==data.wallet
       ||scope&&(scope.wallet!==data.wallet||scope.mint!==data.mint))
       throw pending('This X approval changed or already has an original. Check the existing claim before approving again.');

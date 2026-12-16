@@ -8636,7 +8636,7 @@
     "src/features/fees/creator-payout-actions.js": "49d29dce1c24966cb5165ed04711df9997cb399b5fc252575005cb7f44b2c782",
     "src/features/launch/pair-launch.js": "7725a2fdb828894bc72b842edefb6d9a646098d9be5941097e53677d7f4ae1f7",
     "src/features/launch/registration.js": "1d38e61783d0fc09682961f97ebcbeb875292074ca6601c589e2f7a30d0a3a78",
-    "src/features/shared/wallet-claim.js": "807d5005a3b1184375c7e15c6f641a59b71e9b26b5ef316c740bbd79bc7671d1",
+    "src/features/shared/wallet-claim.js": "af3dd4f9c057ffe4fc8bbb38b3c9d4ae554f52ef910220623111b97e2e75148a",
     "src/features/trade/lazy-trading.js": "0bbb557b7c899e74455e17d7eb3ad93b2fba4c824e2af5da556bc102baf9fc5b",
     "src/features/wallet/mobile-controller.js": "8847968e93afacf77ffa6a5cd2a947010c3d86b0bf5e120657a7cdc5881724b8",
     "src/features/workspace/primary-token-settings.js": "3aacf26c8d374ba2b3e081f63817f8945839dedce16739223c67b1daaf09bba3",
