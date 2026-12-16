@@ -6,6 +6,14 @@
 .env.example
 .env.*
 .secrets/
+# Provider keys and rotation material, wherever they land (keys go in .secrets/ only).
+*.key
+*.url
+*.urls
+key-rotation-*/
+key-rotation-*.map.json
+helius-new/
+birdeye-new.key
 *.env
 secrets/
 secret/

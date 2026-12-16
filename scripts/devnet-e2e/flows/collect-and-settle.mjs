@@ -19,15 +19,18 @@ export default defineFlow({
       ? { signature: r.data.signature, collectedLamports: r.data.collectedLamports } : null;
     if (!collection) {
       // The automatic fee collector may already have collected this mint's fees.
-      // Verify its newest recorded collection instead of requiring a second one.
+      // Verify that collection instead of requiring a second one: a 409 names the
+      // collection still awaiting settlement; otherwise take the newest recorded one.
       const recorded = (await feeActivity(ctx, mint)).collections || [];
-      const latest = recorded.filter(c => Number(c.collectedLamports) > 0).at(-1);
+      const pending = r.status === 409 && /^awaiting-(?:automatic|creator)-settlement$/.test(r.data?.status || '') && r.data.collectionSignature;
+      const latest = pending ? recorded.find(c => c.signature === pending) || { signature: pending, collectedLamports: null }
+        : recorded.filter(c => Number(c.collectedLamports) > 0).at(-1);
       if (!latest) throw new Error(`Collection did not produce verified fees (HTTP ${r.status}, ${r.data?.status}).`);
       collection = { signature: latest.signature, collectedLamports: latest.collectedLamports };
     }
     const status = await ctx.chain.connection.getSignatureStatus(collection.signature, { searchTransactionHistory: true });
     if (status.value?.confirmationStatus !== 'finalized' || status.value.err) throw new Error('Collection is not finalized.');
-    return { mint, signature: collection.signature, collected: BigInt(collection.collectedLamports) };
+    return { mint, signature: collection.signature, collected: collection.collectedLamports == null ? null : BigInt(collection.collectedLamports) };
   },
   async verify(ctx, r) {
     let activity,reconciliation;
