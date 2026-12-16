@@ -16,7 +16,8 @@ export function createXWalletChainActions({xWalletClaim,program,authority,expect
     generationBoundary.begin();
     if(generationBoundary.selected())return guardedGenerationRewardSend({boundary:generationBoundary,scope:options.generationPermit,original:options.generationOriginal});
     await requireReady();
-    if(xTransport){if(options.beforeBroadcast)throw Error('X wallet originals use their separate durable schema.');return xTransport.send(transaction);}
+    // X claims: the app signs and pays setup (vault, reserve, cycle); the receiving wallet
+    // approves only the payout, which executeWalletX sends through xTransport.
     return finalizedSend(connection,transaction,[authority],{cluster,programId:program.toBase58(),expectedProgramDataSha256,...options});
   }
 
