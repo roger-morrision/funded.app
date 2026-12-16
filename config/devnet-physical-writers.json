@@ -8423,6 +8423,46 @@
           "text": "const signature=bs58.decode(p.policySignature);assert(signature.length===64&&bs58.encode(signature)===p.policySignature&&nacl.sign.detached.verify(new TextEncoder().encode(p.policyStatement),signature,new PublicKey(terms.creatorWallet).toBytes()),'Original captured creator consent signature differs.');"
         }
       ]
+    },
+    {
+      "id": "scripts/devnet-e2e/sweep.mjs:7:59:sendAndConfirmTransaction",
+      "file": "scripts/devnet-e2e/sweep.mjs",
+      "line": 7,
+      "column": 59,
+      "operation": "sendAndConfirmTransaction",
+      "source": "import { Connection, Keypair, SystemProgram, Transaction, sendAndConfirmTransaction } from '@solana/web3.js';",
+      "sourceSha256": "ce33fd5a4eb5675b172725b19c1461c1719183fdc0acc85177d579dbbe7a0157",
+      "classification": "unsupported-unverified",
+      "callPath": [
+        "scripts/devnet-e2e/sweep.mjs:module imports (nearest lexical function; nested dispatch not independently proved) -> sendAndConfirmTransaction at 7:59"
+      ],
+      "rationale": "This exact sendAndConfirmTransaction import is retained as an unresolved boundary. This maintained CLI/acceptance helper returns Devnet SOL from saved throwaway e2e wallets to the funder behind the Devnet genesis guard; it has no independently proved early selected entrypoint refusal in this census. Do not infer global custody coverage or positive acceptance from this listing.",
+      "evidence": [
+        {
+          "file": "scripts/devnet-e2e/sweep.mjs",
+          "text": "import { Connection, Keypair, SystemProgram, Transaction, sendAndConfirmTransaction } from '@solana/web3.js';"
+        }
+      ]
+    },
+    {
+      "id": "scripts/devnet-e2e/sweep.mjs:34:27:sendAndConfirmTransaction",
+      "file": "scripts/devnet-e2e/sweep.mjs",
+      "line": 34,
+      "column": 27,
+      "operation": "sendAndConfirmTransaction",
+      "source": "row.signature = await sendAndConfirmTransaction(connection, tx, [key], { commitment: 'confirmed' });",
+      "sourceSha256": "9e6c5dad38105eee3f0b13afc27b0957fa7d8a8be2b732c4b51f6febbc7243f3",
+      "classification": "unsupported-unverified",
+      "callPath": [
+        "scripts/devnet-e2e/sweep.mjs:module body (sweep loop) (nearest lexical function; nested dispatch not independently proved) -> sendAndConfirmTransaction at 34:27"
+      ],
+      "rationale": "This exact sendAndConfirmTransaction transfer is retained as an unresolved boundary. This maintained CLI/acceptance helper returns Devnet SOL from saved throwaway e2e wallets to the funder behind the Devnet genesis guard; it has no independently proved early selected entrypoint refusal in this census. Do not infer global custody coverage or positive acceptance from this listing.",
+      "evidence": [
+        {
+          "file": "scripts/devnet-e2e/sweep.mjs",
+          "text": "row.signature = await sendAndConfirmTransaction(connection, tx, [key], { commitment: 'confirmed' });"
+        }
+      ]
     }
   ],
   "contextFiles": {
@@ -8614,7 +8654,8 @@
     "server/custody-launch-promotion-setup.mjs": "b746f0cea71710745d43ea2d88d02030190bdcac510fce3e95855338c038294f",
     "server/custody-launch-promotion-consent-public.mjs": "1862861282b2e96bf5795e5e7ae69ee2d8292fa996d518d4deeacae829235f92",
     "server/custody-launch-promotion-source.mjs": "47244bd2a1f870863492bcf1229afb974e41a253ddc3bad29498c26dd9fc3b62",
-    "server/custody-promotion-funding.mjs": "4da9c7e37f321e24ec35e879b00a00b8befcbca346ecc78123d729561a06731a"
+    "server/custody-promotion-funding.mjs": "4da9c7e37f321e24ec35e879b00a00b8befcbca346ecc78123d729561a06731a",
+    "scripts/devnet-e2e/sweep.mjs": "d017d2a3637e97090981c902fc2c0556149e243cc33c4a9c76f489d387b70a6d"
   },
   "reviewedReadOnlyContexts": [
     {

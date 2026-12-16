@@ -26,7 +26,8 @@ export async function createContext({ env = process.env, live = false, fetchImpl
     config, dryRun: !live, genesis: DEVNET_GENESIS_HASH, env, chain: theChain, budget, funder, state: {},
     api: createApi({ origin: config.appOrigin, fetchImpl, dryRun: !live, token }),
     results: createResults({ outDir: config.outDir, dryRun: !live }),
-    wallets: createWalletManager({ chain: theChain, funder, budget }),
+    wallets: createWalletManager({ chain: theChain, funder, budget,
+      keyDir: live ? (env.FUNDED_E2E_WALLET_KEY_DIR || `.secrets/e2e-run/wallets/${new Date().toISOString().replace(/[:.]/g, '-')}`) : null }),
   };
 }
 
