@@ -41,9 +41,8 @@ export function mountQuickBuyMenus(document = globalThis.document, app = null) {
     if (option && app) {
       if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
       event.preventDefault();
-      const button=open?.menu.contains(option)?open.toggle:option.closest('.quick-buy-menu-host')?.querySelector('[data-quick-buy-toggle]');
       close();
-      void import('./quick-buy.js').then(({ quickBuy }) => quickBuy(app, { mint: option.dataset.reviewBuy, amountSol: option.dataset.reviewAmount, symbol: option.dataset.symbol, dexId: option.dataset.dex, quoteMint: option.dataset.quote, button }))
+      void import('./quick-buy.js').then(({ quickBuy }) => quickBuy(app, { mint: option.dataset.reviewBuy, amountSol: option.dataset.reviewAmount, symbol: option.dataset.symbol, dexId: option.dataset.dex, quoteMint: option.dataset.quote }))
         // A page left open across a release cannot fetch the replaced chunk; say so instead of doing nothing.
         .catch(() => app.showToast?.('Quick Buy could not load. Reload the page and try again.'));
       return;
@@ -60,9 +59,26 @@ export function mountQuickBuyMenus(document = globalThis.document, app = null) {
   globalThis.addEventListener('resize', () => close(), { passive:true });
 }
 
+// Cards and tables re-render from live data every few seconds, so a buy's
+// progress is kept per mint and re-applied to whichever toggle is on screen.
+let progress = null;
+const progressFor = mint => (progress && mint && progress.mint === mint ? progress.text : '');
+export function setQuickBuyProgress(mint, text, document = globalThis.document) {
+  progress = text && mint ? { mint, text } : null;
+  for (const toggle of document?.querySelectorAll?.('[data-quick-buy-toggle]') || []) {
+    if (toggle.dataset.mint !== mint) continue;
+    const symbol = toggle.dataset.symbolLabel || 'token';
+    toggle.textContent = text || 'Quick Buy';
+    toggle.setAttribute('aria-label', `${text || 'Quick Buy'} ${symbol}`);
+    if (text) toggle.setAttribute('aria-busy', 'true'); else toggle.removeAttribute('aria-busy');
+  }
+}
+
 export function quickBuyMenuMarkup(item, escapeHtml, linksMarkup) {
   const label = escapeHtml(item.symbol || 'token');
-  return `<span class="quick-buy-menu-host has-buy-presets"><button type="button" class="card-review-buy quick-buy-toggle" data-quick-buy-toggle aria-haspopup="menu" aria-expanded="false" aria-label="Quick Buy ${label}">Quick Buy</button><span class="quick-buy-menu" data-quick-buy-menu role="menu" aria-label="Choose buy amount for ${label}" hidden>${linksMarkup}</span></span>`;
+  const active = progressFor(item.address);
+  const text = escapeHtml(active || 'Quick Buy');
+  return `<span class="quick-buy-menu-host has-buy-presets"><button type="button" class="card-review-buy quick-buy-toggle" data-quick-buy-toggle data-mint="${escapeHtml(item.address || '')}" data-symbol-label="${label}"${active ? ' aria-busy="true"' : ''} aria-haspopup="menu" aria-expanded="false" aria-label="${text} ${label}">${text}</button><span class="quick-buy-menu" data-quick-buy-menu role="menu" aria-label="Choose buy amount for ${label}" hidden>${linksMarkup}</span></span>`;
 }
 
 // Wallet profile: edit the three quick-buy amounts used across the app.

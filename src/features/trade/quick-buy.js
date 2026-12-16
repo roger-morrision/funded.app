@@ -5,20 +5,23 @@ import { buyRequiredQuoteUnits, hasBuyQuoteBalance } from '../../../trade-spend-
 import { ownerMintParsedAccounts } from '../shared/owner-mint-accounts.js';
 import {createTradeReferralQuoteProvider,recordTradeReferral} from '../fees/trade-referrals-client.js';
 import {estimateTradeAccountCosts} from '../experience/trade-costs.js';
+import { setQuickBuyProgress } from './quick-buy-menu.js';
 const WSOL = 'So11111111111111111111111111111111111111112';
 
 // Quick buy from a token card: builds the same route as the trade panel (direct
 // Pump curve or Jupiter, with the app fee and transaction checks) and opens the
 // wallet to approve, without leaving the current page.
 let busy = false;
-export async function quickBuy(app, { mint, amountSol, symbol = '', dexId = '', quoteMint = '', button = null }) {
-  if (busy) return;
+export async function quickBuy(app, { mint, amountSol, symbol = '', dexId = '', quoteMint = '' }) {
+  if (busy) {
+    app.showToast?.('A Quick Buy is already in progress. Finish or cancel it in your wallet first.');
+    return;
+  }
   if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(mint || '') || !(Number(amountSol) > 0)) return;
   busy = true;
-  const label = button?.textContent;
-  const accessibleLabel = button?.getAttribute('aria-label');
   const ticker = symbol ? `$${String(symbol).replace(/^\$/, '')}` : 'this token';
-  const setLabel = text => { if (button) { button.textContent = text; button.setAttribute('aria-label', `${text} ${ticker}`); } };
+  // Cards re-render while a buy runs, so label every on-screen toggle for this mint.
+  const setLabel = text => setQuickBuyProgress(mint, text);
   let trade=null;
   try {
     setLabel('Preparing buy…');
@@ -100,10 +103,6 @@ export async function quickBuy(app, { mint, amountSol, symbol = '', dexId = '', 
     void app.apiRequest?.('/api/client-errors', { method: 'POST', body: { area: 'quick-buy', side: 'buy', mint, message: message.slice(0, 300) } }).catch(() => {});
   } finally {
     busy = false;
-    if (button && label != null) {
-      button.textContent = label;
-      if (accessibleLabel == null) button.removeAttribute('aria-label');
-      else button.setAttribute('aria-label', accessibleLabel);
-    }
+    setQuickBuyProgress(mint, '');
   }
 }
