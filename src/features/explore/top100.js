@@ -30,6 +30,18 @@ export function initializeTop100(appState) {
     const search = top100Search(location.search, filters);
     if (search !== location.search) history.replaceState(history.state, '', `${location.pathname}${search}${location.hash}`);
   };
+  // Devnet has no indexed holder counts: sample wallet owners for the visible page,
+  // 12 per request (the loader's batch). Each mint is asked at most once per 5 minutes,
+  // so the holders-updated event that re-renders cannot loop on failed reads.
+  const holderRequestedAt = new Map();
+  function requestHolderSamples(assets) {
+    if (appState.EXPLORE_CLUSTER !== 'devnet' || appState.homeHolderCountLoading || !appState.loadHomeHolderCounts) return;
+    const now = Date.now();
+    const due = assets.filter(asset => asset.holderWalletCount == null && now - (holderRequestedAt.get(asset.address) || 0) > 300_000).slice(0, 12);
+    if (!due.length) return;
+    for (const asset of due) holderRequestedAt.set(asset.address, now);
+    void appState.loadHomeHolderCounts(due);
+  }
   function render() {
     clearTimeout(expiryTimer);
     if (!active()) return;
@@ -47,6 +59,7 @@ export function initializeTop100(appState) {
     // Same row layout as Explore's table view, in Top 100 rank order.
     const byMint = new Map((appState.assets || []).map(asset => [asset.address, asset]));
     const benefits = appState.withVerifiedExploreBenefits || (item => item);
+    requestHolderSamples(rows.map(row => byMint.get(row.mint)).filter(Boolean));
     const items = rows.map(row => {
       const asset = byMint.get(row.mint) || {address:row.mint, symbol:row.symbol, name:row.name, imageUri:row.imageUri};
       const base = {...asset, holders:asset.holders ?? row.holders ?? null, holderChange24hPercent:asset.holderChange24hPercent ?? null};

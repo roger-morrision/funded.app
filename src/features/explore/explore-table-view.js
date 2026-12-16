@@ -36,7 +36,11 @@ export function exploreTableMarkup(records, {
     const mint = escapeHtml(item.address || '');
     const href = `/token/${encodeURIComponent(item.address || '')}`;
     const cap = item.marketCapUsd != null ? formatCompactUsd(item.marketCapUsd) : String(item.value || '—').replace(/^MC · /, '');
-    const holders = Number.isFinite(Number(item.holders)) && item.holders !== null && item.holders !== '' ? Number(item.holders).toLocaleString() : '—';
+    // Indexed provider count first; Devnet has none, so fall back to the sampled wallet-owner count.
+    const count = value => value == null || value === '' || !Number.isFinite(Number(value)) || Number(value) < 0 ? null : Number(value);
+    const provider = count(item.holders), sampled = count(item.holderWalletCount);
+    const holders = provider != null ? provider.toLocaleString()
+      : sampled != null ? `${item.holderWalletCoverage === 'lower-bound' ? '≥' : ''}${sampled.toLocaleString()}` : '—';
     const tags = [
       paidListing(item) ? '<span class="explore-table-tag is-listed">Paid listing</span>' : '',
       item.dexPaid === true ? '<span class="explore-table-tag">DEX paid</span>' : '',
