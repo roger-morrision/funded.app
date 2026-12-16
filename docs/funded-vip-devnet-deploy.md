@@ -211,3 +211,18 @@ The owner-requested live test on build `479d3d82ec2ac5a11a1aed3a0c3bbedf056409ef
 Two backend blockers prevented a finalized payout. The single claim returned `503 V3_PROOF_TIMEOUT` on four attempts: independently verified proof work took 25,687ms across twelve settlements, exceeding its 15,000ms endpoint deadline. The combined claim returned `202 verifying` while working in the background, then returned to `awaiting-wallet-signature` after approval. Its signed request body is read after the early HTTP response; a local HTTP characterization using the production claim-job and JSON-body helpers reproduced loss of that body, while reading it before detaching retained it.
 
 The same approval was followed without signing a replacement. Independent Devnet RPC found no receipt for its signature after the approval blockhash expired. The QA balance stayed at 564,565,642 lamports, and the same 223,773 lamports remained unclaimed. Payout finality, payout balance deltas and paid-receipt replay therefore remain unverified. No runtime source, configuration or deployment changed during this test. See [the failed acceptance record](evidence/creator-fee-claim-e2e-2026-12-09.json).
+
+## Entry MC label release — December 16, 2026
+
+Release `11e3570ab453b4d5e24462f95dbb8c3f42dfd69e` (image `sha256:bb04ef64a23cdbcea8fbb803c965ed6eea5668ff32db1f00b00e43ae26a0a3b3`) replaced `a60eb57a6c3ce189cd5684dac40103a3546a946c`, which had been deployed about 30 minutes earlier. The only code change is the "Entry MC" label for a plain call's recorded market cap in `src/features/callouts/call-share.js`. The gateway did not change.
+
+It started from the running tip `/opt/richpad/devnet-financial-9fde49dc-20261216/compose.candidate.json`. As the safety addendum requires, `activate-remote.py` was not used. The build used the committed `build-remote.sh` (hash checked) and a hash-checked `git archive` of the commit. The revision was then replaced in place in the tip compose file: 13 occurrences across 5 images, 4 revision labels and 4 `FUNDED_BUILD_ID` values. Only `app`, `agency-buyback-worker`, `fee-collector-e2e`, `buyback-worker-e2e` and `price-signer-e2e` were recreated, with `--no-deps --no-build --pull never`. The gateway, db, rpc-cache and tunnel were untouched.
+
+Verified: `/api/status` and `/api/capabilities` report build `11e3570a…`. `/api/health` returns `ok:true`, and `/api/v3-launch-config` returns `ready:true` on Devnet. `/api/readiness` keeps its standing `ready:false` activation notice. All five recreated containers are healthy on the new image. The app and agency worker kept their fixed addresses `172.24.0.3` and `172.24.0.5`. All seven `richpad-*` containers kept their IDs, images and start times. The public chunk carries the new label, and Coin calls renders "Entry MC". Top 100 loads with no console errors.
+
+To roll back, use the copy of the previous compose file in the same directory:
+
+```bash
+docker compose -p funded-vip-devnet -f /opt/richpad/devnet-financial-9fde49dc-20261216/compose.candidate.v11-a60eb57a6c3ce189cd5684dac40103a3546a946c.json \
+  up -d --no-deps --no-build --pull never app agency-buyback-worker fee-collector-e2e buyback-worker-e2e price-signer-e2e
+```
