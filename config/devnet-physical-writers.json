@@ -8383,6 +8383,46 @@
           "text": "const detached=signature(p.policySignature);assert(nacl.sign.detached.verify(new TextEncoder().encode(statement),detached,new PublicKey(terms.creatorWallet).toBytes()),'Original creator detached policy signature differs.');"
         }
       ]
+    },
+    {
+      "id": "server/custody-launch-promotion-source.mjs:2:64:/sign",
+      "file": "server/custody-launch-promotion-source.mjs",
+      "line": 2,
+      "column": 64,
+      "operation": "/sign",
+      "source": "// prerequisites for fixed downstream producers, never a source/sign/send permit.",
+      "sourceSha256": "66fa3011da834cd94dd3ecc69d83f26f496fe33ec17819802c1bd41a8e393a58",
+      "classification": "read-only",
+      "callPath": [
+        "server/custody-launch-promotion-source.mjs:module header (nearest lexical function; nested dispatch not independently proved) -> /sign at 2:64"
+      ],
+      "rationale": "This exact occurrence is commentary retained by the conservative census and has no executable physical writer.",
+      "evidence": [
+        {
+          "file": "server/custody-launch-promotion-source.mjs",
+          "text": "// prerequisites for fixed downstream producers, never a source/sign/send permit."
+        }
+      ]
+    },
+    {
+      "id": "server/custody-promotion-funding.mjs:53:128:sign.detached.verify",
+      "file": "server/custody-promotion-funding.mjs",
+      "line": 53,
+      "column": 128,
+      "operation": "sign.detached.verify",
+      "source": "const signature=bs58.decode(p.policySignature);assert(signature.length===64&&bs58.encode(signature)===p.policySignature&&nacl.sign.detached.verify(new TextEncoder().encode(p.policyStatement),signature,new PublicKey(terms.creatorWallet).toBytes()),'Original captured creator consent signature differs.');",
+      "sourceSha256": "014c608696a5fa34d1ec49784b588b30a5273be7144d2b738fbea6b3e11d72ae",
+      "classification": "read-only",
+      "callPath": [
+        "server/custody-promotion-funding.mjs:captured (nearest lexical function; nested dispatch not independently proved) -> sign.detached.verify at 53:128"
+      ],
+      "rationale": "This exact occurrence verifies an existing Ed25519 signature; it does not create a signature or submit a transaction.",
+      "evidence": [
+        {
+          "file": "server/custody-promotion-funding.mjs",
+          "text": "const signature=bs58.decode(p.policySignature);assert(signature.length===64&&bs58.encode(signature)===p.policySignature&&nacl.sign.detached.verify(new TextEncoder().encode(p.policyStatement),signature,new PublicKey(terms.creatorWallet).toBytes()),'Original captured creator consent signature differs.');"
+        }
+      ]
     }
   ],
   "contextFiles": {
@@ -8572,7 +8612,9 @@
     "server/custody-launch-promotion-consent.mjs": "21342b0f862a9224d38baf6595631b57740cb99b6e6cb0b6bf6a3d5064299bab",
     "server/custody-launch-promotion-creator.mjs": "f49e08f968d5862966ee9d2d1a31e7744756e6f038507ef0c38bf1dd720c37bf",
     "server/custody-launch-promotion-setup.mjs": "b746f0cea71710745d43ea2d88d02030190bdcac510fce3e95855338c038294f",
-    "server/custody-launch-promotion-consent-public.mjs": "1862861282b2e96bf5795e5e7ae69ee2d8292fa996d518d4deeacae829235f92"
+    "server/custody-launch-promotion-consent-public.mjs": "1862861282b2e96bf5795e5e7ae69ee2d8292fa996d518d4deeacae829235f92",
+    "server/custody-launch-promotion-source.mjs": "47244bd2a1f870863492bcf1229afb974e41a253ddc3bad29498c26dd9fc3b62",
+    "server/custody-promotion-funding.mjs": "4da9c7e37f321e24ec35e879b00a00b8befcbca346ecc78123d729561a06731a"
   },
   "reviewedReadOnlyContexts": [
     {
