@@ -15,7 +15,8 @@ export async function claimReferralReward({session,claim,ensureSession,assertCur
       ?proof.quoteId!==claim.quoteId||proof.amountRaw!==String(claim.amountRaw)||JSON.stringify(proof.asset)!==JSON.stringify(claim.asset)||proof.quoteMint!==claim.quoteMint||proof.quoteDecimals!==claim.quoteDecimals
       :proof.collectionSignature!==claim.collectionSignature||proof.amount!==String(claim.amountLamports)))
     throw new Error(proof?.error||'Referral claim verification is unavailable.');
-  if(proof.status==='verification-pending'&&proof.signature)return proof;
+  if(proof.status==='verification-pending'&&(proof.signature
+    ||!trading&&proof.source==='standard-v3-claim'&&proof.originalOnly===true&&proof.wallet===session.address&&proof.signature===null))return proof;
   if(proof.status!=='finalized'||!proof.signature||proof.balanceDeltaVerified!==true)
     throw new Error(proof.error||'Payment needs verification. Check the existing claim before retrying.');
   return proof;

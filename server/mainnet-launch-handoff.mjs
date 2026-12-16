@@ -67,6 +67,19 @@ async function requireFreshOriginal({connection,store,env,deployment,admission,p
  return state;
 }
 
+// A lost prepare acknowledgement can only return the same still-current
+// unsigned original. Reuse the complete handoff checks without minting a permit.
+export function verifyFreshUnsignedMainnetLaunch(options){
+ return trackProcessOperation('mainnet-launch-unsigned-readback',async()=>{
+  const {deployment,env}=options,admission=requireMainnetLaunchAdmission({deployment,env,operation:'prepare'});
+  const {store,connection,proposal:p,now}=options;requireMainnetLaunchPostgres(store,admission);
+  const state=await requireFreshOriginal({connection,store,env,deployment,admission,p,started:now(),now});
+  const mint=p.terms.mint,row=state.mainnetLaunchIntents?.[mint];
+  const current=originalRow(row,{mint,intentHash:p.intentHash,proposalHash:p.proposalHash},admission);
+  assert(!state.launches?.[mint]&&current.revision===0&&mainnetLaunchDigest(current.p)===mainnetLaunchDigest(p));
+ });
+}
+
 async function handoffOriginal({connection,store,env=process.env,deployment,request,now=Date.now}){
  const admission=requireMainnetLaunchAdmission({deployment,env,operation:'prepare'});requireMainnetLaunchPostgres(store,admission);
  exactLaunchObject(request,['mint','intentHash','proposalHash','expectedTransactionHash','transactionBase64']);

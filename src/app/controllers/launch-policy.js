@@ -128,6 +128,13 @@ export function createLaunchPolicyController(appState) {
 
   // app-source: 229
   async function getLaunchReserveConfig(){
+    const selected=appState.feeRouterState?.v3FeeRouter;
+    if(selected?.standardLaunch===true){
+      const reserve=selected.reserve;
+      if(reserve?.programId!==selected.programId||reserve.authority!==selected.initialAuthority
+        ||!appState.validateSolanaMint(reserve.lookupTable).valid)throw Error('The private Standard reserve is unavailable. Refresh the launch checks.');
+      return reserve;
+    }
     const result = await appState.apiRequest('/api/launch-reserve-config');
     const config = result.data;
     const v3 = appState.feeRouterState.v3FeeRouter;

@@ -1,8 +1,8 @@
 import {claimReferralReward,claimReferralRewardsBatch} from './claim-reward.js';
-import {claimAllGroups,claimAllMessage as sharedClaimAllMessage,lamportsToSol,assetAmountGroups,labelledAssetAmounts} from '../shared/claim-all-loop.js';
+import {claimAllGroups,claimAllMessage as sharedClaimAllMessage,lamportsToSol,assetAmountGroups,labelledAssetAmounts,sequenceClaimApprovals} from '../shared/claim-all-loop.js';
 import {earningsPanel,renderEarningsPanel,renderEarningsPanelNotice,claimCoinRows} from '../shared/earnings-panel.js';
 import {loadPairedClaims,pairedCoins,pairedTotals,claimAllPaired,combinedClaimMessage} from '../shared/paired-claims.js';
-import {createClaimTogether,walletClaimSigner} from '../shared/wallet-claim.js';
+import {createClaimTogether,walletClaimSigner,walletPayingRequest} from '../shared/wallet-claim.js';
 import {loadTradeReferralClaims,tradeReferralSolClaims,tradeReferralPairedCoins,applyTradeReferralMetricRoles} from '../fees/trade-referrals-client.js';
 
 // Referral rewards stay in each coin's on-chain referral vault until claimed. They never
@@ -11,6 +11,28 @@ import {loadTradeReferralClaims,tradeReferralSolClaims,tradeReferralPairedCoins,
 const STATUS_KEY={paid:'paid',claimable:'claimable','verification-pending':'pending'};
 const empty=()=>({earned:0n,paid:0n,claimable:0n,pending:0n});
 const add=(bucket,key,amount)=>{bucket[key]+=amount;bucket.earned+=amount;};
+const tradeClaimKey=row=>`trade:${row.quoteId}:${row.level}`;
+
+// The list endpoint reconciles originals with read-only chain checks. Keep
+// any such identity out of this click's claim requests, even if it changes status.
+async function refreshPendingTradeClaims(appState,session,mint=null) {
+  const load=async()=>{
+    appState.assertWalletSessionCurrent(session);
+    const data=await loadTradeReferralClaims(appState,session,{signal:AbortSignal.timeout(5000)});
+    appState.assertWalletSessionCurrent(session);
+    return data;
+  };
+  let data=await load();
+  const isPending=row=>row.status==='verification-pending'&&(!mint||row.mint===mint);
+  const pending=new Set(data.claims.filter(isPending).map(tradeClaimKey));
+  if(pending.size){
+    await new Promise(resolve=>setTimeout(resolve,500));
+    // A failed follow-up leaves the last list visible until a later refresh.
+    try{data=await load();}catch{appState.assertWalletSessionCurrent(session);}
+    for(const row of data.claims.filter(isPending))pending.add(tradeClaimKey(row));
+  }
+  return {data,pending};
+}
 
 export function summarizeReferralEarnings(claims=[],coins={}) {
   const total=empty(),levels={1:empty(),2:empty(),3:empty()},byCoin=new Map();
@@ -39,16 +61,19 @@ export function referralClaimGroups(claims=[]) {
   for(const claim of claims){
     if(claim?.status!=='claimable')continue;
     if(claim.source==='app-trade-fee'&&claim.quoteMint!=='So11111111111111111111111111111111111111112')continue;
-    const key=claim.source==='app-trade-fee'?`trade:${claim.quoteId}:${claim.level}`:`${claim.mint}:${claim.level}`;
-    if(!groups.has(key))groups.set(key,{key,mint:claim.mint,level:claim.level,items:[],amountLamports:0n});
+    const individualApproval=claim.claimMode==='standard-v3-claim';
+    const key=claim.source==='app-trade-fee'?tradeClaimKey(claim):individualApproval
+      ?`standard:${claim.mint}:${claim.collectionSignature}:${claim.level}`:`${claim.mint}:${claim.level}`;
+    if(individualApproval&&groups.has(key))continue;
+    if(!groups.has(key))groups.set(key,{key,mint:claim.mint,level:claim.level,items:[],amountLamports:0n,individualApproval});
     const group=groups.get(key);group.items.push(claim);group.amountLamports+=BigInt(claim.amountLamports||'0');
   }
   return [...groups.values()];
 }
 
-export async function claimAllReferralRewards({session,load,ensureSession,assertCurrent,request,mint=null,maxSteps=60,together=null}) {
+export async function claimAllReferralRewards({session,load,ensureSession,assertCurrent,request,requestStandard=request,mint=null,maxSteps=60,together=null}) {
   return claimAllGroups({maxSteps,together,load:async()=>referralClaimGroups(await load()).filter(group=>!mint||group.mint===mint),claimGroup:async(group,wrap)=>{
-    const shared={session,ensureSession,assertCurrent,request:wrap?wrap(request):request};
+    const shared={session,ensureSession,assertCurrent,request:group.individualApproval?requestStandard:wrap?wrap(request):request};
     const proof=group.items.length>1
       ?await claimReferralRewardsBatch({...shared,mint:group.mint,level:group.level})
       :await claimReferralReward({...shared,claim:group.items[0]});
@@ -66,7 +91,7 @@ export async function refreshReferralClaimPanel(appState,{document=globalThis.do
   if(!session?.address){panel.hidden=true;panel.replaceChildren();return;}
   const load=async()=>(await appState.apiRequest(`/api/referral-claims?wallet=${encodeURIComponent(session.address)}`)).data;
   let data,paired,trading;
-  try{[data,paired,trading]=await Promise.all([load(),loadPairedClaims(appState,session),loadTradeReferralClaims(appState,session)]);}
+  try{[data,paired,{data:trading}]=await Promise.all([load(),loadPairedClaims(appState,session),refreshPendingTradeClaims(appState,session)]);}
   catch(error){
     if(!appState.isWalletSessionCurrent?.(session))return;
     // Signed out: the creator fee panel shows the one sign-in button; this panel fills in after it.
@@ -90,18 +115,25 @@ export async function refreshReferralClaimPanel(appState,{document=globalThis.do
   }
 }
 
-// Claims one coin (mint) or every coin (null), SOL and pair-token coins at once; one toast.
-// The wallet approves (and pays the network fee for) every claim transaction in one step.
+// Claims one coin (mint) or every coin (null) and reports all asset outcomes together.
 export async function claimReferralsEverywhere({appState,session,mint,format,loadSol}) {
   try{
-    const together=createClaimTogether(walletClaimSigner(appState,session),3);
-    const shared={session,mint,together,ensureSession:s=>appState.walletSignIn.ensure(s),assertCurrent:s=>appState.assertWalletSessionCurrent(s),request:(...args)=>appState.apiRequest(...args)};
-    const trading=()=>loadTradeReferralClaims(appState,session);
+    const together=sequenceClaimApprovals(createClaimTogether(walletClaimSigner(appState,session),3),3);
+    const payStandard=walletPayingRequest(appState,session);
+    const shared={session,mint,together,ensureSession:s=>appState.walletSignIn.ensure(s),assertCurrent:s=>appState.assertWalletSessionCurrent(s),
+      request:(...args)=>appState.apiRequest(...args),requestStandard:(path,options)=>payStandard(path,{...options,assertWalletCurrent:()=>appState.assertWalletSessionCurrent(session)})};
+    const reviewedTrading=refreshPendingTradeClaims(appState,session,mint);
+    const trading=async()=>{
+      const {data,pending}=await reviewedTrading;
+      return {...data,claims:data.claims.filter(row=>!pending.has(tradeClaimKey(row)))};
+    };
     const [outcome,tokens,tradeTokens]=await Promise.all([
       claimAllReferralRewards({...shared,load:async()=>[...await loadSol(),...tradeReferralSolClaims(await trading())]}),
       claimAllPaired({...shared,kind:'referral',load:()=>loadPairedClaims(appState,session,{fresh:true})}),
       claimAllTradeReferralTokens({...shared,load:trading})]);
-    const tokenOutcome={paidCoins:tokens.paidCoins+tradeTokens.paidCoins,pending:tokens.pending+tradeTokens.pending,
+    const {data}=await reviewedTrading;
+    const verifying=data.claims.filter(row=>row.status==='verification-pending'&&(!mint||row.mint===mint)).length;
+    const tokenOutcome={paidCoins:tokens.paidCoins+tradeTokens.paidCoins,pending:tokens.pending+tradeTokens.pending+verifying,
       failures:[...tokens.failures,...tradeTokens.failures],paidText:[...tokens.paidText,...tradeTokens.paidText]};
     appState.showToast(combinedClaimMessage(outcome,tokenOutcome,format,'referral rewards'));
   }catch(error){appState.showToast(error.message||'Referral claim unavailable.');}

@@ -1,8 +1,8 @@
 import {claimCreatorFees,claimCreatorFeesBatch} from './claim-creator-fees.js';
-import {claimAllGroups,lamportsToSol} from '../shared/claim-all-loop.js';
+import {claimAllGroups,lamportsToSol,sequenceClaimApprovals} from '../shared/claim-all-loop.js';
 import {loadPairedClaims,pairedCoins,claimAllPaired,combinedClaimMessage} from '../shared/paired-claims.js';
 import {earningsPanel,renderEarningsPanel,renderEarningsPanelNotice} from '../shared/earnings-panel.js';
-import {createClaimTogether,walletClaimSigner} from '../shared/wallet-claim.js';
+import {createClaimTogether,walletClaimSigner,walletPayingRequest} from '../shared/wallet-claim.js';
 
 // Creator fees stay in each coin's on-chain vault and keep adding up with every fee
 // collection. The Rewards page lists them per coin with one "Claim all creator fees" button.
@@ -10,8 +10,11 @@ export function creatorClaimGroups(claims=[]) {
   const groups=new Map();
   for(const claim of claims){
     if(claim?.status!=='claimable')continue;
-    if(!groups.has(claim.mint))groups.set(claim.mint,{key:claim.mint,mint:claim.mint,items:[],amountLamports:0n});
-    const group=groups.get(claim.mint);group.items.push(claim);group.amountLamports+=BigInt(claim.amountLamports||'0');
+    const individualApproval=claim.claimMode==='standard-v3-claim';
+    const key=individualApproval?`standard:${claim.mint}:${claim.collectionSignature}`:claim.mint;
+    if(individualApproval&&groups.has(key))continue;
+    if(!groups.has(key))groups.set(key,{key,mint:claim.mint,items:[],amountLamports:0n,individualApproval});
+    const group=groups.get(key);group.items.push(claim);group.amountLamports+=BigInt(claim.amountLamports||'0');
   }
   return [...groups.values()];
 }
@@ -32,9 +35,9 @@ export function summarizeCreatorFees(claims=[],coins={}) {
   return {total,coins:[...byCoin.values()].sort((a,b)=>a.claimable===b.claimable?0:a.claimable>b.claimable?-1:1)};
 }
 
-export async function claimAllCreatorFees({session,load,ensureSession,assertCurrent,request,mint=null,maxSteps=60,together=null}) {
+export async function claimAllCreatorFees({session,load,ensureSession,assertCurrent,request,requestStandard=request,mint=null,maxSteps=60,together=null}) {
   return claimAllGroups({maxSteps,together,load:async()=>creatorClaimGroups(await load()).filter(group=>!mint||group.mint===mint),claimGroup:async(group,wrap)=>{
-    const shared={session,ensureSession,assertCurrent,request:wrap?wrap(request):request};
+    const shared={session,ensureSession,assertCurrent,request:group.individualApproval?requestStandard:wrap?wrap(request):request};
     const proof=group.items.length>1
       ?await claimCreatorFeesBatch({...shared,mint:group.mint})
       :await claimCreatorFees({...shared,mint:group.mint,collectionSignature:group.items[0].collectionSignature,amountLamports:group.items[0].amountLamports});
@@ -69,10 +72,10 @@ export async function refreshCreatorClaimPanel(appState,{document=globalThis.doc
   // Claims SOL coins and pair-token coins (one coin when mint is given, else every coin).
   async function claim(mint){
       try{
-        // SOL and pair-token coins are claimed at once; the wallet approves (and pays the
-        // network fee for) every claim transaction in one step.
-        const together=createClaimTogether(walletClaimSigner(appState,session),2);
-        const shared={session,mint,together,ensureSession:s=>appState.walletSignIn.ensure(s),assertCurrent:s=>appState.assertWalletSessionCurrent(s),request:(...args)=>appState.apiRequest(...args)};
+        const together=sequenceClaimApprovals(createClaimTogether(walletClaimSigner(appState,session),2),2);
+        const payStandard=walletPayingRequest(appState,session);
+        const shared={session,mint,together,ensureSession:s=>appState.walletSignIn.ensure(s),assertCurrent:s=>appState.assertWalletSessionCurrent(s),
+          request:(...args)=>appState.apiRequest(...args),requestStandard:(path,options)=>payStandard(path,{...options,assertWalletCurrent:()=>appState.assertWalletSessionCurrent(session)})};
         const [outcome,tokens]=await Promise.all([claimAllCreatorFees({...shared,load:async()=>(await load())?.claims||[]}),
           claimAllPaired({...shared,kind:'creator',load:()=>loadPairedClaims(appState,session,{fresh:true})})]);
         appState.showToast(combinedClaimMessage(outcome,tokens,lamportsToSol,'creator fees'));

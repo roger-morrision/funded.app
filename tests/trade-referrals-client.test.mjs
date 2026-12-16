@@ -7,11 +7,31 @@ import {appendTradeAppFee,submitTrade} from '../pump-trading.js';
 import BN from 'bn.js';
 import {claimReferralReward} from '../src/features/referrals/claim-reward.js';
 import {summarizeReferralEarnings,referralClaimGroups} from '../src/features/referrals/claim-all.js';
-import {recordTradeRecovery,readTradeRecovery} from '../src/features/experience/trade-recovery-store.js';
+import {recordTradeRecovery,readTradeRecovery,recordPreparedTradeRecovery} from '../src/features/experience/trade-recovery-store.js';
 const keys=Array.from({length:7},()=>Keypair.generate().publicKey.toBase58());
 const policy={version:'app-trade-referrals-v1',denominator:'10000000',levelUnits:['60000','25000','15000']};
 const input={trader:keys[0],mint:keys[1],side:'buy',quoteMint:NATIVE_MINT.toBase58(),quoteDecimals:9,feeRaw:'1000000000',quoteAmountRaw:'100000000000'};
 const config={APP_CLUSTER:'devnet',serviceFeeConfig:{cluster:'devnet',tradeRecipient:keys[2],policy:{tradeBps:100},tradeReferrals:{enabled:true,referralVault:keys[3],policy,policyRevision:2}}};
+test('remote trade preparation refuses failed durable storage without leaving a submitted or uncertain original',()=>{
+ const values=new Map(),storage={getItem:key=>values.get(key)||null,setItem(){throw Error('Storage unavailable');}};
+ const row={signature:'4'.repeat(88),walletAddress:keys[0],mint:keys[1],side:'buy',broadcastUncertain:true,progress:'signed'};
+ assert.throws(()=>recordPreparedTradeRecovery(row,{remoteMobile:true},storage),/recovery.*saved.*Nothing was submitted/);
+ assert.equal(readTradeRecovery(storage).find(item=>item.signature===row.signature).broadcastUncertain,false);
+ storage.setItem=(key,value)=>values.set(key,value);
+ assert.equal(recordPreparedTradeRecovery(row,{remoteMobile:true},storage),true);
+ const saved=readTradeRecovery(storage).find(item=>item.signature===row.signature);
+ assert.equal(saved.persisted,true);assert.equal(saved.broadcastUncertain,true);assert.equal(saved.state,'pending');
+ const browserWallet={...row,signature:'5'.repeat(88)};
+ storage.setItem=()=>{throw Error('Storage unavailable');};
+ assert.equal(recordPreparedTradeRecovery(browserWallet,{},storage),false);
+ assert.equal(readTradeRecovery(storage).find(item=>item.signature===browserWallet.signature).broadcastUncertain,true);
+ const descriptor=Object.getOwnPropertyDescriptor(globalThis,'localStorage');
+ try{
+  Object.defineProperty(globalThis,'localStorage',{configurable:true,get(){throw Error('Storage is blocked');}});
+  assert.equal(recordPreparedTradeRecovery({...row,signature:'8'.repeat(88)},{}),false);
+  assert.equal(readTradeRecovery(null).find(item=>item.signature==='8'.repeat(88)).broadcastUncertain,true);
+ }finally{if(descriptor)Object.defineProperty(globalThis,'localStorage',descriptor);else delete globalThis.localStorage;}
+});
 const quote=(changes={})=>({id:'q1',cluster:'devnet',...input,tradeBps:100,treasury:keys[2],referralVault:keys[3],treasuryRaw:'990000000',referralRaw:'10000000',levels:[1,2,3].map((level,i)=>({level,recipient:keys[i+4],amountRaw:['6000000','2500000','1500000'][i]})),upline:keys.slice(4),policy,policyRevision:2,createdAt:new Date().toISOString(),expiresAt:new Date(Date.now()+120000).toISOString(),...changes});
 test('quote provider freezes exact fee basis and rejects unavailable or altered quotes',async()=>{
  let body;const app={...config,captureWalletSession:()=>({address:input.trader}),walletSignIn:{ensure:async()=>true},assertWalletSessionCurrent:()=>{},apiRequest:async(path,options)=>{assert.equal(path,'/api/trade-referrals/quote');body=options.body;return {available:true,data:quote()};}};

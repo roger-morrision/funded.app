@@ -10,6 +10,7 @@ import {financialRecordNetwork} from './financial-network.mjs';
 import {assertRpcNetwork,requireSolanaCluster} from '../solana-network.js';
 import { xScheduleClaims } from './v3-x-claim-batch.mjs';
 import { loadRowFunding,paymentReceiptLamports } from './v3-batch-funding.mjs';
+import {checkHistoryFundingBatch,checkHistoryFundingProof} from './v3-history-funding.mjs';
 import {createPaymentProofCache} from './payment-proof-cache.mjs';
 import {v3PaymentAuthority} from './v3-payment-authority.mjs';
 import {trackProcessOperation} from './process-lifecycle.mjs';
@@ -239,6 +240,8 @@ export function createPaymentHistoryReader({ rewardsStore, store, connectionFact
                 || settlement.allocationPlan?.status !== 'allocated-not-funded'
                 || String(operations?identity.allocation.protocol?.operationsLamports:identity.allocation.creatorDirected?.walletLamports) !== String(row.amount))
                 throw new Error('Payment lacks a matching V3 allocation');
+              const batch=checkHistoryFundingBatch({state,kind:operations?'operations':'creator-wallet',row,cluster});
+              if(!batch.first)return;
               const proofKey=JSON.stringify({cluster,sourceKey,row,route,creator:launch.creatorWallet,settlement:settlement.settlementSignature,allocation:identity.allocation});
               let proof=await verifiedDirect.get(proofKey,proof=>financialRecordNetwork(proof,cluster,{legacyDevnet:true})
                 &&proof.signature===row.signature&&proof.recipient===row.recipient&&proof.mint===row.mint
@@ -264,6 +267,7 @@ export function createPaymentHistoryReader({ rewardsStore, store, connectionFact
                 || proof.slot <= 0 || proof.feePayer !== feePayer
                 || !Number.isSafeInteger(proof.feeLamports) || proof.feeLamports < 0)
                 throw new Error('Creator payment proof does not match');
+              checkHistoryFundingProof(batch.members,proof);
               const receiptAmount=paymentReceiptLamports(row,proof);
               if(receiptAmount===null)throw new Error('Payment receipt amount is unavailable.');
               await verifiedDirect.set(proofKey,proof);

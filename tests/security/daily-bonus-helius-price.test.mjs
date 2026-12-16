@@ -240,6 +240,34 @@ test('expired queued and in-flight RPC deadlines cannot dispatch after a late re
   finish(withRetryAfter('0'));await pause(15);assert.equal(calls,1);
 });
 
+for(const stage of ['fetch','json','rate-limit body']){
+  test('cancellation keeps the price queue occupied until physical '+stage+' completion',async()=>{
+    const controller=new AbortController();
+    let entered,release,calls=0;
+    const started=new Promise(resolve=>{entered=resolve;});
+    const blocked=new Promise(resolve=>{release=resolve;});
+    const hold=()=>{entered();return blocked;};
+    const read=createHeliusBonusPriceReader({rpcUrl,minIntervalMs:0,retryBaseMs:1,fetchImpl:async(_url,options)=>{
+      const method=JSON.parse(options.body).method;
+      if(++calls>1)return response(method);
+      if(stage==='fetch')return hold();
+      if(stage==='json')return {ok:true,status:200,json:hold};
+      return {ok:false,status:429,arrayBuffer:hold};
+    }});
+    const first=read({asset:'SOL',beforeTime,signal:controller.signal});
+    await started;
+    const queued=read({asset:'SOL',beforeTime});
+    controller.abort(new Error('Cancelled while provider still running'));
+    await assert.rejects(first,/Cancelled while provider still running/);
+    await new Promise(resolve=>setImmediate(resolve));
+    const beforeRelease=calls;
+    release(response('getGenesisHash'));
+    assert.equal((await queued).signature,signature);
+    assert.equal(beforeRelease,1);
+    assert.equal(calls,5);
+  });
+}
+
 test('synchronously late transport and JSON parsing cannot outlive the original RPC deadline',async()=>{
   for(const stage of ['transport','json']){
     let calls=0;

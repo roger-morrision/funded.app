@@ -11,7 +11,7 @@ import {verifyCustodyNativeQuote,requireCustodyNativeQuote,custodyHash,decodeCus
 import {trackProcessOperation} from './process-lifecycle.mjs';
 import {verifyCustodyNativeTransport,requireCustodyNativeTransport} from './custody-native-transport.mjs';
 const proofs=new WeakMap(),hex=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
-const unsupported=()=>{throw Object.assign(new Error('Devnet generation source adapter unsupported; only the fixed authority reward vault setup is available.'),{code:'DEVNET_GENERATION_ADAPTER_UNSUPPORTED',status:503});};
+const unsupported=()=>{throw Object.assign(new Error('Devnet generation source adapter unsupported for this fixed custody operation.'),{code:'DEVNET_GENERATION_ADAPTER_UNSUPPORTED',status:503});};
 export function custodySourceData(value,required,optional=[]){
  assert(value&&Object.getPrototypeOf(value)===Object.prototype,'Exact custody source data required.');const d=Object.getOwnPropertyDescriptors(value),keys=Reflect.ownKeys(d);
  assert(required.every(k=>Object.hasOwn(d,k))&&keys.every(k=>typeof k==='string'&&[...required,...optional].includes(k)),'Exact custody source fields required.');
@@ -19,9 +19,14 @@ export function custodySourceData(value,required,optional=[]){
 }
 export function snapshotCustodySourceRequest(value){
  const common=['source','operation','family','intentId','intentHash','phase','messageHash','reservationId','quoteHash'],input=custodySourceData(value,[],[...common,'signerPublicKey','wireHash']);
- if(!['custody-sign','custody-send'].includes(input.operation)||input.family!=='reward'||input.phase!=='vault')unsupported();
- const field=input.operation==='custody-sign'?'signerPublicKey':'wireHash',request=custodySourceData(input,[...common,field]),source=custodySourceData(request.source,['kind','mint']);if(source.kind!=='protected-v3-launch-setup')unsupported();
+ if(!['custody-sign','custody-send'].includes(input.operation)||input.family!=='reward'||!['vault','settlement','collection','automation','funding','disbursement','trade-referral'].includes(input.phase))unsupported();
+ const field=input.operation==='custody-sign'?'signerPublicKey':'wireHash',request=custodySourceData(input,[...common,field]),trade=input.phase==='trade-referral',source=custodySourceData(request.source,trade?['kind','quoteId','signature']:['kind','mint']);
+ if(trade){
+  assert(source.kind==='app-trade-fee'&&/^[a-f0-9-]{36}$/.test(source.quoteId)&&/^[1-9A-HJ-NP-Za-km-z]{64,88}$/.test(source.signature),'Exact original trade event required.');
+ }else{
+ if(source.kind!==(input.phase!=='vault'?'protected-v3-launch':'protected-v3-launch-setup'))unsupported();
  assert(typeof source.mint==='string'&&String(new PublicKey(source.mint))===source.mint,'Exact custody setup mint required.');
+ }
  for(const k of ['intentHash','messageHash','reservationId','quoteHash',...(field==='wireHash'?[field]:[])])assert(hex(request[k]),'Exact custody source immutable hash required.');
  assert(typeof request.intentId==='string'&&request.intentId.length>0&&request.intentId.length<=256&&typeof request[field]==='string','Exact custody source intent and operation required.');
  return Object.freeze({...request,source:Object.freeze(source)});
@@ -31,20 +36,52 @@ export function createGenerationCustodySourceAdmission(options){
  const {store,policy,rewardStore}=context,g=policy.generation,identity=requirePostgresStoreIdentity(store),repository=requireOwnedCustodyReservationRepository(store);let journal,generationOwner;
  const check=generation=>{assert.equal(requireLaunchSetupContext(context),context);const owned=requireDevnetGenerationAdmission(generation);assert(owned.context===context&&owned.store===store&&owned.rewardStore===rewardStore&&!context.residentBootstrap&&!context.priceBootstrap,'Actual primary source admission owner differs.');assert.equal(requirePostgresStoreIdentity(store),identity);assert.equal(requireOwnedCustodyReservationRepository(store),repository);if(!journal){generationOwner=generation;journal=createCustodyReservationJournal({store,generation});}assert.equal(generation,generationOwner,'Actual primary source generation differs.');};
  async function inspect(generation,request,saved,ticket={}){
-  check(generation);assert(!Object.hasOwn(request,'signerPublicKey')||request.signerPublicKey===g.deployment.authority,'Only actual authority source signer is supported.');
+  const trade=request.phase==='trade-referral',collection=request.phase==='collection',role=trade?'referral':collection?'keeper':'authority',signer=trade?g.appTradeFees.referralVault:g.deployment[role];
+  check(generation);assert(!Object.hasOwn(request,'signerPublicKey')||request.signerPublicKey===signer,'Only the fixed generation role signer is supported.');
   const locked={genesisHash:g.genesisHash,authority:g.deployment.authority,reservationId:request.reservationId},row=await journal.readOriginal(locked);check(generation);
   assert(row?.request&&row.requestHash===custodyHash(row.request)&&row.quote.requestHash===row.requestHash&&custodyHash(row.quote)===request.quoteHash,'Actual retained custody source reservation or immutable quote differs.');
   const r=row.request,source=r.sources?.[0],descriptor=generation.publicDescriptor();
-  assert(r.family==='reward'&&r.phase==='vault'&&r.adapter?.kind==='reward-vault-v1'&&r.sources.length===1&&source.kind==='protected-v3-launch-setup'&&source.mint===request.source.mint&&hex(source.sourceHash),'Fixed retained reward vault setup source differs.');
+  const direct=request.phase==='disbursement',allocation=direct?'v3-direct-disbursement-sol':request.phase==='automation'?'v3-mint-automation':request.phase==='funding'?'v3-reward-funding-sol':null;
+  const settlement=request.phase==='settlement';
+  if(trade)assert(r.family==='reward'&&r.adapter.kind==='trade-referral-claim-v1'&&hex(source.sourceHash)&&same(r.sources,[{...request.source,sourceHash:source.sourceHash}]),'Exact funded trade source required.');
+  else assert(r.family==='reward'&&r.adapter?.kind===(allocation??(collection?'pump-curve-sol-collection':settlement?'v3-settlement-sol':'reward-vault-v1'))&&r.sources.length===1&&source.kind===request.source.kind&&source.mint===request.source.mint&&hex(source.sourceHash),'Fixed retained custody source differs.');
   for(const k of ['intentId','intentHash','phase','family'])assert.equal(r[k],request[k],'Retained custody source request differs.');assert.equal(row.messageHash,request.messageHash,'Retained custody source message differs.');
   assert(r.generationId===g.generationId&&r.generationIdentityDigest===descriptor.generationIdentityDigest&&r.genesisHash===g.genesisHash&&r.authority===g.deployment.authority,'Retained custody source generation differs.');
-  const wire=decodeCustodyWire(r.transactionBase64);assert(wire.messageHash===row.messageHash&&same(wire.requiredSigners,[g.deployment.authority])&&wire.signatures.length===0&&same(row.requiredSigners,wire.requiredSigners)&&row.walletContributions.length===0,'Canonical unsigned authority-only source message required.');
-  const pins={context,mint:source.mint,setupId:source.sourceHash},eligibility=await verifyRewardVaultSetupEligibility(pins);check(generation);const facts=requireRewardVaultSetupEligibility(eligibility,pins);
+  const wire=decodeCustodyWire(r.transactionBase64);
+  if(trade){
+   const facts=row.quote.nativeSource.tradeReferral;
+   assert(facts?.vault===signer&&facts.sourceHash===source.sourceHash&&wire.messageHash===row.messageHash&&same(wire.requiredSigners,[facts.wallet,signer])
+    &&wire.signatures.length===1&&wire.signatures[0].publicKey===facts.wallet&&same(row.walletContributions,wire.signatures),'Retained claimant signature differs.');
+  }else if(direct&&r.adapter.input.kind!=='operations'){
+   const a=row.quote.nativeSource.v3Direct.descriptor.allocation;
+   assert(wire.messageHash===row.messageHash&&same(wire.requiredSigners,[a.recipient,signer])&&same(row.requiredSigners,wire.requiredSigners)
+    &&wire.signatures.length===1&&wire.signatures[0].publicKey===a.recipient&&same(row.walletContributions,wire.signatures));
+  }else assert(wire.messageHash===row.messageHash&&same(wire.requiredSigners,[signer])&&wire.signatures.length===0&&same(row.requiredSigners,wire.requiredSigners)&&row.walletContributions.length===0,'Canonical unsigned authority-only source message required.');
+  const pins={context,mint:source.mint,setupId:source.sourceHash},eligibility=trade||allocation||collection||settlement?null:await verifyRewardVaultSetupEligibility(pins);check(generation);
+  const allocationKey=direct?'v3Direct':request.phase==='automation'?'mintAutomation':'v3Funding';
+  if(allocation&&!row.quote.nativeSource[allocationKey]?.descriptor?.standard)unsupported();
+  const facts=trade?row.quote.nativeSource.tradeReferral:allocation?row.quote.nativeSource[allocationKey]:collection?row.quote.nativeSource.pumpCollection:settlement?row.quote.nativeSource.v3Settlement:requireRewardVaultSetupEligibility(eligibility,pins);
   const quote=await verifyCustodyNativeQuote({store,generation,request:r});check(generation);assert(quote,'Fresh actual custody setup quote unavailable.');
-  const native=requireCustodyNativeQuote(quote,{store,requestHash:row.requestHash,messageHash:row.messageHash});assert(native.activeGeneration&&native.maximumWalletDebitLamports==='0'&&same(native.requiredSigners,[g.deployment.authority])&&same(native.nativeSource.setup,facts),'Fresh canonical custody setup eligibility differs.');
+  const native=requireCustodyNativeQuote(quote,{store,requestHash:row.requestHash,messageHash:row.messageHash});
+  if(trade)assert(native.activeGeneration&&native.maximumAuthorityDebitLamports==='0'&&same(native.requiredSigners,[facts.wallet,signer])&&same(native.nativeSource.tradeReferral,facts),'Current native trade referral differs.');
+  else if(direct&&r.adapter.input.kind!=='operations')assert(native.activeGeneration&&same(native.requiredSigners,[facts.descriptor.allocation.recipient,signer])
+    &&same(native.walletContributions,row.walletContributions)&&native.maximumWalletDebitLamports===row.quote.maximumWalletDebitLamports);
+  else assert(native.activeGeneration&&native.maximumWalletDebitLamports==='0'&&same(native.requiredSigners,[signer]),'Fresh canonical authority-only custody source required.');
+  if(allocation){
+   const refreshed=native.nativeSource[allocationKey];
+   assert(refreshed?.descriptor?.standard&&refreshed.descriptor.sourceHash===source.sourceHash
+    &&same(facts.descriptor,refreshed.descriptor)&&same(facts.terms,refreshed.terms),'Standard allocation terms changed.');
+  }else if(collection){
+   assert(native.maximumAuthorityDebitLamports==='0'&&same(native.nativeSource.pumpCollection,facts)
+     &&facts.pins.keeper===signer&&facts.sourceHash===source.sourceHash,'Keeper collection source or position changed.');
+  }else if(settlement){
+   const fresh=native.nativeSource.v3Settlement;
+   assert(fresh&&same(fresh.source,facts.source)&&same(fresh.before.position,facts.before.position)
+     &&same(fresh.before.categoryLamports,facts.before.categoryLamports)&&same(fresh.before.allocation,facts.before.allocation),'Fixed settlement position or beneficiary changed.');
+  }else if(!trade)assert(same(native.nativeSource.setup,facts),'Fresh canonical custody setup eligibility differs.');
   if(request.operation==='custody-send'){
    const invocations=row.signerInvocations||[],invocation=invocations[0],decision=invocation?.policy;
-   assert(invocations.length===1&&invocation.publicKey===g.deployment.authority&&invocation.messageHash===row.messageHash&&invocation.policyChecked===true&&decision?.role==='authority'&&decision.signer===g.deployment.authority&&decision.decision==='signed'&&decision.messageHash===row.messageHash&&decision.quoteHash===request.quoteHash,'Actual durable authority policy invocation required for setup transport.');
+   assert(invocations.length===1&&invocation.publicKey===signer&&invocation.messageHash===row.messageHash&&invocation.policyChecked===true&&decision?.role===role&&decision.signer===signer&&decision.decision==='signed'&&decision.messageHash===row.messageHash&&decision.quoteHash===request.quoteHash,'Actual durable authority policy invocation required for setup transport.');
    assert(row.original?.wireHash===request.wireHash,'Exact archived custody source wire differs.');
    const original=await journal.recoverOriginal(locked);check(generation);const preflight=await verifyCustodyNativeTransport({store,generation,original:original.original});check(generation);assert(preflight,'Known or uncertain native original requires reconciliation; source transport preflight unavailable.');
    requireCustodyNativeTransport(preflight,{store,reservationId:row.reservationId,messageHash:row.messageHash,wireHash:row.original.wireHash,signature:row.original.signature,quoteHash:request.quoteHash});
@@ -54,7 +91,7 @@ export function createGenerationCustodySourceAdmission(options){
   // Finish release/FILE awaits before the journal's final complete metadata
   // check under payer locks. Only synchronous ownership checks follow it.
   const inspection=saved?await journal.revalidateSourceAdmission({inspection:saved.inspection,quote,...ticket}):await journal.inspectSourceAdmission({scope,quote,operation:request.operation,...(request.operation==='custody-sign'?{signerPublicKey:request.signerPublicKey}:{wireHash:request.wireHash})});
-  check(generation);requireRewardVaultSetupEligibility(eligibility,pins);requireCustodySourceAdmissionInspection(inspection,{store,...scope,operation:request.operation});return{inspection,immutable};
+  check(generation);if(!trade&&!allocation&&!settlement&&!collection)requireRewardVaultSetupEligibility(eligibility,pins);requireCustodySourceAdmissionInspection(inspection,{store,...scope,operation:request.operation});return{inspection,immutable};
  }
  return Object.freeze({
   issue({generation,request}){const input=snapshotCustodySourceRequest(request);return trackProcessOperation('generation-custody-source-issue',async()=>{const saved=await inspect(generation,input),proof=Object.freeze({});proofs.set(proof,{context,generation,request:input,...saved});return proof;});},

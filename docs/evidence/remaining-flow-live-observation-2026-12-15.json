@@ -1,0 +1,57 @@
+{
+  "observedAt": "2026-12-15T06:51:54.645Z",
+  "scope": "Read-only public health/readiness; no signing, sending, deployment or financial acceptance",
+  "observations": [
+    {
+      "url": "https://funded.vip/api/health",
+      "httpStatus": 200,
+      "build": "e30643ddd3407310d52babdeaf16fbfaeed04d18",
+      "ready": false,
+      "ok": true,
+      "status": "degraded",
+      "cluster": "devnet",
+      "financialAdmission": false,
+      "mainnetActivationAuthorized": false,
+      "signingEnabled": false,
+      "transportAllowed": false,
+      "reasons": [
+        "Devnet testing reset preview. Financial actions are unavailable."
+      ]
+    },
+    {
+      "url": "https://funded.vip/api/readiness",
+      "httpStatus": 503,
+      "build": "e30643ddd3407310d52babdeaf16fbfaeed04d18",
+      "ready": false,
+      "status": "degraded",
+      "cluster": "devnet",
+      "financialAdmission": false,
+      "mainnetActivationAuthorized": false,
+      "signingEnabled": false,
+      "transportAllowed": false,
+      "reasons": [
+        "Devnet testing reset preview. Financial actions are unavailable."
+      ]
+    },
+    {
+      "url": "https://richpad.fun/api/health",
+      "httpStatus": 200,
+      "ok": true
+    },
+    {
+      "url": "https://richpad.fun/api/readiness",
+      "httpStatus": 200,
+      "ready": false,
+      "status": "blocked",
+      "cluster": "mainnet-beta",
+      "missing": [
+        "feeRouterProgram",
+        "productionRpc",
+        "keeper",
+        "rewardProgram",
+        "communityVault",
+        "xAttestation"
+      ]
+    }
+  ]
+}

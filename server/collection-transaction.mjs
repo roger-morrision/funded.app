@@ -18,7 +18,7 @@ export async function sendJournaledCollection(connection,transaction,signers,jou
  const wire=transaction.serialize(),signature=bs58.encode(transaction.signature);
  await onSigned({signature,blockhash:transaction.recentBlockhash,lastValidBlockHeight:transaction.lastValidBlockHeight,
   wireHash:createHash('sha256').update(wire).digest('hex'),
-  ...(beforeSign?{messageHash:createHash('sha256').update(transaction.serializeMessage()).digest('hex'),signedTransaction:wire.toString('base64')}:{})});
+  messageHash:createHash('sha256').update(transaction.serializeMessage()).digest('hex'),signedTransaction:wire.toString('base64')});
  refuseSelectedLegacySigner();
  const sendCheck=beforeSend?await beforeSend(transaction):null;
  if(sendCheck)sendCheck();

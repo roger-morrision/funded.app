@@ -4,6 +4,7 @@ import { createReceiptRpcConnection } from './receipt-rpc-connection.mjs';
 import { createAppTradeReferralService } from './app-trade-referral-service.mjs';
 import { createAppTradeReferralRoutes } from './routes/app-trade-referrals.mjs';
 import { createAppTradeReferralBackfill } from './app-trade-referral-backfill.mjs';
+import {privateTradeReferral} from './custody-trade-referrals.mjs';
 import {selectDevnetGenerationAdmission} from './devnet-generation-admission.mjs';
 
 export function createAppTradeReferralRuntime({ store, solanaCluster, solanaRpcUrl, referralPayoutKeypair,
@@ -24,11 +25,15 @@ export function createAppTradeReferralRuntime({ store, solanaCluster, solanaRpcU
     treasury: () => env.FUNDED_TRADE_FEE_OWNER, referralSigner: referralPayoutKeypair, readPolicy,generation }) : null;
   const route = service ? createAppTradeReferralRoutes({ service, referralSession, body, respond,
     env, cluster: solanaCluster, store, clientKey }) : null;
-  const worker = createAppTradeReferralBackfill({ store, connection: rpc, service, cluster: solanaCluster, enabled: Boolean(service),generation });
+  const worker = createAppTradeReferralBackfill({ store, connection: rpc, service, cluster: solanaCluster, enabled: Boolean(service)&&!selectDevnetGenerationAdmission(generation),generation });
   return {
     enabled, service,
     async configuration() {
-      const selected=selectDevnetGenerationAdmission(generation);if(selected){selected.assertStoreBindings({store});await selected.assertReleaseCurrent();return {enabled:false,ready:false,claimsEnabled:false,financialAdmission:false,reason:'Generation financial source permits are unavailable.'};}
+      const selected=selectDevnetGenerationAdmission(generation);if(selected){
+        selected.assertStoreBindings({store});await selected.assertReleaseCurrent();
+        if(enabled)return privateTradeReferral({generation:selected,store,action:'config'});
+        return {enabled:false,ready:false,claimsEnabled:false,financialAdmission:false,reason:'Generation financial source permits are unavailable.'};
+      }
       if (!enabled) {
         const saved = solanaCluster === 'devnet' ? await store.read() : {};
         const claimsEnabled = Object.keys(saved.appTradeReferralReceipts || {}).length > 0
@@ -52,6 +57,9 @@ export function createAppTradeReferralRuntime({ store, solanaCluster, solanaRpcU
     },
     async handle(req, res, url) {
       if (!url.pathname.startsWith('/api/trade-referrals/')) return false;
+      if(selectDevnetGenerationAdmission(generation)){
+        respond(res,503,{error:'Private wallet identity and trade fee verification are required.'});return true;
+      }
       if (!enabled && url.pathname === '/api/trade-referrals/quote') {
         respond(res, 503, { error: 'New app trading-fee referral quotes are disabled.' }); return true;
       }

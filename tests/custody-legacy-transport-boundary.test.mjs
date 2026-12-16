@@ -38,6 +38,17 @@ test('inactive collection preserves durable callback ordering before a single su
  const result=await sendJournaledCollection({async sendRawTransaction(){order.push('send');return signature;},async getSignatureStatuses(){return{value:[{confirmationStatus:'finalized',err:null}]};}},legacy,[authority],{beforeSign:async()=>{order.push('beforeSign');},onSigned:async()=>{order.push('archive');},beforeSend:async()=>{order.push('beforeSend');}});
  assert.equal(result,signature);assert.deepEqual(order,['beforeSign','archive','beforeSend','send']);
 });
+test('ordinary collection journals the exact signed wire before a lost acknowledgement and polls only that original',async()=>{
+ const {authority,legacy}=fixture(),signature=bs58.encode(legacy.signature);
+ let archived,sends=0;
+ const result=await sendJournaledCollection({
+  async sendRawTransaction(raw){sends++;assert.equal(archived.signature,signature);assert.equal(archived.signedTransaction,raw.toString('base64'));throw Error('acknowledgement lost');},
+  async getSignatureStatuses(ids){assert.deepEqual(ids,[signature]);return{value:[{confirmationStatus:'finalized',err:null}]};},
+ },legacy,[authority],{onSigned:async row=>{archived=structuredClone(row);},maxPolls:1});
+ assert.equal(result,signature);assert.equal(sends,1);
+ assert.equal(archived.signedTransaction,legacy.serialize().toString('base64'));
+ assert.match(archived.messageHash,/^[a-f0-9]{64}$/);assert.match(archived.wireHash,/^[a-f0-9]{64}$/);
+});
 test('legacy transport rechecks selection after lifetime RPC and retained archive awaits',async()=>{
  const name='FUNDED_DEVNET_GENERATION_POLICY_FILE',prior=process.env[name];try{
   const {legacy,versioned,authority}=fixture();let sends=0,archived=0,beforeSend=0;

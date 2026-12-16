@@ -2,9 +2,11 @@
 import assert from 'node:assert/strict';
 import {randomBytes} from 'node:crypto';
 import {isDeepStrictEqual as same} from 'node:util';
+import {PublicKey} from '@solana/web3.js';
 import {REFERRAL_CODE_PATTERN} from '../../referral-program.js';
 import {createWalletReferralChallenge,walletReferralSignIn,verifyWalletReferralProof} from '../wallet-referral-proof.mjs';
 import {trackProcessOperation} from '../process-lifecycle.mjs';
+import {resolveWalletReferralUpline} from '../wallet-referral-upline.mjs';
 
 function exact(value,keys){
  assert(value&&Object.getPrototypeOf(value)===Object.prototype,'Exact wallet identity request required.');
@@ -24,7 +26,7 @@ function proofData(value){
 
 export function createWalletReferralIdentityRepository({pool,ensureReady,assertOwned,assertIsolation}){
  assert(pool&&typeof ensureReady==='function'&&typeof assertOwned==='function'&&typeof assertIsolation==='function','Factory-owned identity repository required.');
- let stopped=false,poisoned=false;const active=new Set();
+ let stopped=false,poisoned=false;const active=new Set(),snapshots=new WeakMap();
  const check=()=>{assert(!stopped&&!poisoned,'Wallet identity ownership unavailable.');assertOwned();};
  function run(work){
   const operation=trackProcessOperation('wallet-referral-identity-sql',()=>transaction(work));active.add(operation);void operation.then(()=>active.delete(operation),()=>active.delete(operation));return operation;
@@ -33,6 +35,19 @@ export function createWalletReferralIdentityRepository({pool,ensureReady,assertO
   check();await ensureReady();check();const client=await pool.connect();let began=false,committing=false;
   const read=async(bucket,key)=>(await client.query('SELECT payload FROM funded_private.sealed_entities WHERE bucket=$1 AND entity_key=$2',[bucket,key])).rows[0]?.payload||null;
   const insert=async(bucket,key,payload)=>client.query('INSERT INTO funded_private.sealed_entities(bucket,entity_key,payload) VALUES($1,$2,$3::jsonb)',[bucket,key,JSON.stringify(payload)]);
+  const lookupWallet=async wallet=>{
+   const registration=await read('referralWallets',wallet),attribution=await read('referralAttributions',wallet);
+   if(!registration&&!attribution)return null;
+   assert(registration&&attribution&&typeof registration.code==='string'&&typeof registration.walletCommitmentHash==='string','Complete private first touch required.');
+   const codeRecord=await read('referralCodes',registration.code);
+   // The initial commitment identifies exactly one original redemption, not a
+   // later sign-in or an application-side directory projection. Results stay
+   // bounded, and the existing pool enforces its 30-second statement limit.
+   const rows=(await client.query("SELECT payload FROM funded_private.sealed_entities WHERE bucket=$1 AND payload->>'wallet'=$2 AND payload->>'walletCommitmentHash'=$3 LIMIT 2",['walletAttributionRedemptions',wallet,registration.walletCommitmentHash])).rows;
+   assert(rows.length===1,'Exactly one original referral redemption required.');
+   const redemption=rows[0].payload,challenge=await read('walletAttributionChallenges',redemption.challengeId);
+   return {registration,attribution,codeRecord,redemption,challenge};
+  };
   try{
    check();await assertIsolation(client);check();await client.query('BEGIN');began=true;
    // The shared transaction lock serializes nonce redemption, code issuance
@@ -41,7 +56,7 @@ export function createWalletReferralIdentityRepository({pool,ensureReady,assertO
    const settings=(await client.query("SELECT current_setting('synchronous_commit') AS sync,current_setting('fsync') AS fsync,current_setting('full_page_writes') AS full")).rows[0];
    assert(settings?.sync==='on'&&settings.fsync==='on'&&settings.full==='on','Durable identity commits required.');
    const now=Number((await client.query('SELECT floor(extract(epoch FROM clock_timestamp())*1000)::text AS now_ms')).rows[0].now_ms);
-   const result=await work({read,insert,now});check();await assertIsolation(client);check();committing=true;await client.query('COMMIT');began=false;return result;
+   const result=await work({read,insert,now,lookupWallet});check();await assertIsolation(client);check();committing=true;await client.query('COMMIT');began=false;return result;
   }catch(error){if(committing)poisoned=true;if(began)await client.query('ROLLBACK').catch(()=>{poisoned=true;});throw error;}finally{client.release();}
  }
  const prepare=async value=>{
@@ -84,5 +99,16 @@ export function createWalletReferralIdentityRepository({pool,ensureReady,assertO
   return {wallet:facts.wallet,walletReferral:{registration,attribution},financialAdmission:false};
   });
  };
- return Object.freeze({prepare,redeem,stop(){stopped=true;},async drain(){while(active.size)await Promise.allSettled([...active]);}});
+ const readUpline=async value=>{
+  const input=exact(value,['binding','wallet','qualifiedAtMs']),binding=epoch(input.binding),wallet=input.wallet,qualifiedAtMs=input.qualifiedAtMs;
+  assert(typeof wallet==='string'&&new PublicKey(wallet).toBase58()===wallet,'Canonical referral wallet required.');
+  assert(Number.isSafeInteger(qualifiedAtMs)&&qualifiedAtMs>0,'Exact referral qualification cutoff required.');
+  const facts=await run(async({lookupWallet,now})=>{
+   assert(qualifiedAtMs<=now,'Referral cutoff cannot be in the future.');
+   return resolveWalletReferralUpline({binding,wallet,qualifiedAtMs,lookup:lookupWallet});
+  });
+  check();const proof=Object.freeze({});snapshots.set(proof,structuredClone(facts));return proof;
+ };
+ const inspectUpline=proof=>{check();const facts=snapshots.get(proof);assert(facts,'Actual repository-owned referral snapshot required.');return structuredClone(facts);};
+ return Object.freeze({prepare,redeem,readUpline,inspectUpline,stop(){stopped=true;},async drain(){while(active.size)await Promise.allSettled([...active]);}});
 }

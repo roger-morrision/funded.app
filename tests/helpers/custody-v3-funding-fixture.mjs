@@ -11,8 +11,8 @@ import {buildV3PolicySettlement} from '../../server/v3-policy-builders.mjs';
 import {verifyV3PumpCollection} from '../../server/v3-collection-proof.mjs';
 import {loadFinalizedV3Settlement} from '../../server/v3-settlement-proof.mjs';
 import {v3AllocationPlan} from '../../server/v3-allocation-plan.mjs';
-export async function custodyV3FundingFixture(t){
- const f=await generationSourceFixture(t),input=await launchPreparationRequest(f);await f.generation.prepareLaunch(input.request);
+export async function custodyV3FundingFixture(t,{pendingSettlement=false,settlementAuthorityFile}={}){
+ const f=await generationSourceFixture(t,{autoSettlement:pendingSettlement,settlementAuthorityFile}),input=await launchPreparationRequest(f);await f.generation.prepareLaunch(input.request);
  const event=await addManagedLaunchEvent(f,input),creation=await f.generation.verifyNativeCreation({mint:input.record.mint,signature:event.signature,expectedKind:'protected-v3-launch'});
  const record={...event.record,onchainVerified:true};await f.generation.verifyRegistrationPolicy({creation:creation.creation,record});
  await f.store.update(async state=>{state.launches[record.mint]=record;await f.generation.bindRegisteredSource(state,{creation:creation.creation,record,kind:'protected-v3-launch'});});
@@ -27,6 +27,10 @@ export async function custodyV3FundingFixture(t){
  }
  const collectIx=await getPumpProgram(null).methods.collectCreatorFeeV2().accountsPartial({creator:router.address,quoteMint:NATIVE_MINT,quoteTokenProgram:TOKEN_PROGRAM_ID,creatorVault:creatorVaultPda(router.address)}).instruction();
  const collected=native([collectIx],[keeper],collectedSlot,gross),proof=await verifyV3PumpCollection({transaction:collected.transaction,signature:collected.signature,programId:program,mint,expectedLamports:gross});if(!proof)throw Error('Fixture native collection invalid');
+ if(pendingSettlement){
+  await f.store.update(state=>{state.collections[collected.signature]={mint:String(mint),signature:collected.signature,cluster:'devnet',scope:'per-mint-v3',programId:String(program),router:String(router.address),claimId:proof.claimId.toString('hex'),collectedLamports:Number(gross),status:'collected',onchainVerified:true,attribution:'mint-verified',slot:collectedSlot};});
+  return{...f,mint:String(mint),record,collected,proof,authority,router,policyAddress:policy.address};
+ }
  const categories=[800000000n,...protocolGrossUnits(record.pumpFeeRoute.protocolSplit).map(units=>gross*BigInt(units)/10000000n)],policyBytes=Buffer.from(f.accounts.get(String(policy.address)).data);policyBytes.writeBigUInt64LE(gross,128);categories.forEach((amount,n)=>policyBytes.writeBigUInt64LE(amount,136+n*8));f.accounts.set(String(policy.address),{...f.accounts.get(String(policy.address)),data:policyBytes});
  const claim=deriveMintClaimV3(program,mint,proof.claimId),claimBytes=Buffer.alloc(144);createHash('sha256').update('account:MintClaimRecordV3').digest().subarray(0,8).copy(claimBytes);proof.claimId.copy(claimBytes,8);mint.toBuffer().copy(claimBytes,40);claimBytes.writeBigUInt64LE(gross,72);categories.forEach((amount,n)=>claimBytes.writeBigUInt64LE(amount,80+n*8));claimBytes.writeBigInt64LE(1800000000n,136);f.accounts.set(String(claim),{owner:program,executable:false,data:claimBytes,lamports:2000000});
  const settleIx=buildV3PolicySettlement({programId:program,mint,authority:authority.publicKey,creator:input.creator.publicKey,claimId:proof.claimId,expectedLamports:gross,split:record.pumpFeeRoute.protocolSplit,auto:true}).instruction;

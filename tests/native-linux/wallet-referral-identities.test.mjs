@@ -44,3 +44,25 @@ test('actual committed wallet challenge survives lost acknowledgement and its re
  await assert.rejects(repo.prepare(input),/ownership unavailable/);
  assert.equal((await f.writer.query("SELECT count(*)::int AS count FROM funded_private.sealed_entities WHERE bucket='walletAttributionChallenges'")).rows[0].count,1);
 });
+test('private referral upline reproves actual SQL first touches across restart without exposing signing authority',async t=>{
+ const f=await devnetIsolationFixture(t),make=()=>createWalletReferralIdentityRepository({pool:f.writer,ensureReady:async()=>{},assertOwned(){},assertIsolation:client=>assertDevnetPostgresIsolation(client,{policy:f.policy,component:'custody'})});
+ let repo=make();t.after(async()=>{repo.stop();await repo.drain();});
+ assert.equal(typeof repo.readUpline,'function');assert.equal(typeof repo.inspectUpline,'function');
+ const wallets=[pair(91),pair(92),pair(93),pair(94)],accepted=[];let code=null;
+ for(const wallet of wallets){const challenge=await repo.prepare({binding,kind:'siws',origin,referralCode:code,referralSource:code?'direct':null});const result=await repo.redeem({binding,origin,input:proof(challenge,wallet)});assert(result);accepted.push(result);code=result.walletReferral.registration.code;}
+ const creator=bs58.encode(wallets[3].publicKey),qualifiedAtMs=Number((await f.writer.query('SELECT floor(extract(epoch FROM clock_timestamp())*1000)::text AS now_ms')).rows[0].now_ms);
+ const request={binding,wallet:creator,qualifiedAtMs},snapshot=await repo.readUpline(request),facts=repo.inspectUpline(snapshot);
+ assert.deepEqual(Object.keys(snapshot),[]);assert.deepEqual(facts.upline,accepted.slice(0,3).reverse().map(r=>r.wallet));assert.equal(facts.financialAdmission,false);
+ assert.throws(()=>repo.inspectUpline({...snapshot}),/snapshot/i);
+ facts.upline[0]=creator;assert.notEqual(repo.inspectUpline(snapshot).upline[0],creator);
+ const again=await repo.prepare({binding,kind:'siws',origin,referralCode:null,referralSource:null});await repo.redeem({binding,origin,input:proof(again,wallets[3])});
+ assert.equal(repo.inspectUpline(await repo.readUpline(request)).snapshotHash,facts.snapshotHash);
+ repo.stop();await repo.drain();assert.throws(()=>repo.inspectUpline(snapshot),/ownership/i);repo=make();
+ assert.throws(()=>repo.inspectUpline(snapshot),/snapshot/i);assert.equal(repo.inspectUpline(await repo.readUpline(request)).snapshotHash,facts.snapshotHash);
+ await assert.rejects(repo.readUpline({...request,binding:{...binding,generationIdentityDigest:'b'.repeat(64)}}),/generation/i);
+ const before=Date.parse(accepted[3].walletReferral.attribution.capturedAt)-1;
+ assert.equal(repo.inspectUpline(await repo.readUpline({...request,qualifiedAtMs:before})).status,'unregistered');
+ const count=(await f.writer.query("SELECT count(*)::int AS count FROM funded_private.sealed_entities WHERE bucket='walletAttributionRedemptions'")).rows[0].count;
+ await assert.rejects(repo.readUpline({...request,qualifiedAtMs:qualifiedAtMs+3600000}),/cutoff/i);
+ assert.equal((await f.writer.query("SELECT count(*)::int AS count FROM funded_private.sealed_entities WHERE bucket='walletAttributionRedemptions'")).rows[0].count,count);
+});

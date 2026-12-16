@@ -196,36 +196,36 @@
       ]
     },
     {
-      "id": "jupiter-trading.js:120:23:signAndSendTransaction",
+      "id": "jupiter-trading.js:173:34:signAndSendTransaction",
       "file": "jupiter-trading.js",
-      "line": 120,
-      "column": 23,
+      "line": 173,
+      "column": 34,
       "operation": "signAndSendTransaction",
-      "source": "if (typeof provider.signAndSendTransaction === 'function') {",
-      "sourceSha256": "134efd043e99b85e2773f9c122681e86f04fca5cbbc4df977f1552fc89b070eb",
+      "source": "if (!mobile && typeof provider.signAndSendTransaction === 'function') {",
+      "sourceSha256": "9ae338629c35c0af5a65fffcabba1f99fbf4087531191cda3efd6132e80978a0",
       "classification": "read-only",
       "callPath": [
-        "jupiter-trading.js:submitJupiterTrade (nearest lexical function; nested dispatch not independently proved) -> signAndSendTransaction at 120:23"
+        "jupiter-trading.js:submitJupiterTrade (nearest lexical function; nested dispatch not independently proved) -> signAndSendTransaction at 173:34"
       ],
       "rationale": "This exact occurrence is an import, method-name comparison, capability check or declaration reference; the actual physical/indirect calls are separate census entries.",
       "evidence": [
         {
           "file": "jupiter-trading.js",
-          "text": "if (typeof provider.signAndSendTransaction === 'function') {"
+          "text": "if (!mobile && typeof provider.signAndSendTransaction === 'function') {"
         }
       ]
     },
     {
-      "id": "jupiter-trading.js:121:33:signAndSendTransaction",
+      "id": "jupiter-trading.js:174:33:signAndSendTransaction",
       "file": "jupiter-trading.js",
-      "line": 121,
+      "line": 174,
       "column": 33,
       "operation": "signAndSendTransaction",
       "source": "const sent = await provider.signAndSendTransaction(transaction, { skipPreflight: false, preflightCommitment: 'confirmed', maxRetries: 2 });",
       "sourceSha256": "98589778dfcf61b5d6f13d2c6b9b2f17cdb786e6c7b227258dfe90d7f29cb5ff",
       "classification": "wallet-only",
       "callPath": [
-        "jupiter-trading.js:submitJupiterTrade (nearest lexical function; nested dispatch not independently proved) -> signAndSendTransaction at 121:33"
+        "jupiter-trading.js:submitJupiterTrade (nearest lexical function; nested dispatch not independently proved) -> signAndSendTransaction at 174:33"
       ],
       "rationale": "Browser/caller wallet flow signs or submits caller-approved bytes at this exact site (including caller-created mint contributions). It does not supply a private server custody role or prove selected-generation financial acceptance.",
       "evidence": [
@@ -236,16 +236,16 @@
       ]
     },
     {
-      "id": "jupiter-trading.js:133:33:signTransaction",
+      "id": "jupiter-trading.js:192:33:signTransaction",
       "file": "jupiter-trading.js",
-      "line": 133,
+      "line": 192,
       "column": 33,
       "operation": "signTransaction",
       "source": "const signed = await provider.signTransaction(transaction);",
       "sourceSha256": "13fcdfaaf2bb4016c142f5d115d7141697fe971ca4d9636d9a5e5ad6db6c9d92",
       "classification": "wallet-only",
       "callPath": [
-        "jupiter-trading.js:submitJupiterTrade (nearest lexical function; nested dispatch not independently proved) -> signTransaction at 133:33"
+        "jupiter-trading.js:submitJupiterTrade (nearest lexical function; nested dispatch not independently proved) -> signTransaction at 192:33"
       ],
       "rationale": "Browser/caller wallet flow signs or submits caller-approved bytes at this exact site (including caller-created mint contributions). It does not supply a private server custody role or prove selected-generation financial acceptance.",
       "evidence": [
@@ -256,22 +256,26 @@
       ]
     },
     {
-      "id": "jupiter-trading.js:143:39:sendRawTransaction",
+      "id": "jupiter-trading.js:214:39:sendRawTransaction",
       "file": "jupiter-trading.js",
-      "line": 143,
+      "line": 214,
       "column": 39,
       "operation": "sendRawTransaction",
-      "source": "const returned = await connection.sendRawTransaction(signedTx.serialize(), { skipPreflight: false, preflightCommitment: 'confirmed', maxRetries: 2 });",
-      "sourceSha256": "e1a2643c0dbedc50ecb31dc1927720bfc56ef204c4edee68198a7ec36d7f616a",
+      "source": "const returned = await connection.sendRawTransaction(wire, { skipPreflight: false, preflightCommitment: 'confirmed', maxRetries: 2 });",
+      "sourceSha256": "b8b35589ac8b56c2d749889c02aadca2ecc3f4926a0e7fa46a993405616d51fd",
       "classification": "wallet-only",
       "callPath": [
-        "jupiter-trading.js:submitJupiterTrade (nearest lexical function; nested dispatch not independently proved) -> sendRawTransaction at 143:39"
+        "jupiter-trading.js:submitJupiterTrade (nearest lexical function; nested dispatch not independently proved) -> sendRawTransaction at 214:39"
       ],
       "rationale": "Browser/caller wallet flow signs or submits caller-approved bytes at this exact site (including caller-created mint contributions). It does not supply a private server custody role or prove selected-generation financial acceptance.",
       "evidence": [
         {
           "file": "jupiter-trading.js",
-          "text": "const returned = await connection.sendRawTransaction(signedTx.serialize(), { skipPreflight: false, preflightCommitment: 'confirmed', maxRetries: 2 });"
+          "text": "const returned = await connection.sendRawTransaction(wire, { skipPreflight: false, preflightCommitment: 'confirmed', maxRetries: 2 });"
+        },
+        {
+          "file": "tests/mobile-jupiter-handoff.test.mjs",
+          "text": "Jupiter mobile requires recovery storage and the same wallet before sending"
         }
       ]
     },
@@ -4122,13 +4126,13 @@
       }
     },
     {
-      "id": "server/custody-launch-creator-policy.mjs:56:171:sign.detached.verify",
+      "id": "server/custody-launch-creator-policy.mjs:68:172:sign.detached.verify",
       "file": "server/custody-launch-creator-policy.mjs",
-      "line": 56,
-      "column": 171,
+      "line": 68,
+      "column": 172,
       "operation": "sign.detached.verify",
       "source": "assert(terms.transaction===signature&&r.signature===signature&&r.pumpFeeRoute.transaction===signature&&r.policyStatement===statement&&policySignature.length===64&&nacl.sign.detached.verify(new TextEncoder().encode(statement),policySignature,creator.toBytes()),'Exact transaction-bound detached creator policy signature required.');",
-      "sourceSha256": "feba9dd4823f279f6d1cb6334b779c40548a7bc8c994568733395fbc0ef12b4b",
+      "sourceSha256": "9c0bf96b120a8b1e5bb021edb2579c19d1a63da3255431d1461279e523c7982d",
       "classification": "read-only",
       "callPath": [
         "createCustodyLaunchCreatorPolicy -> verify -> canonical launchPolicyStatement -> nacl.sign.detached.verify creator consent -> private proof facts"
@@ -4146,22 +4150,58 @@
       ]
     },
     {
-      "id": "server/custody-launch-setup-eligibility.mjs:61:138:sign.detached.verify",
+      "id": "server/custody-launch-setup-eligibility.mjs:66:138:sign.detached.verify",
       "file": "server/custody-launch-setup-eligibility.mjs",
-      "line": 61,
+      "line": 66,
       "column": 138,
       "operation": "sign.detached.verify",
       "source": "const bytes=message.serialize();for(let n=0;n<count;n++){const signature=bs58.decode(signatures[n]);assert(signature.length===64&&nacl.sign.detached.verify(bytes,signature,keys[n].toBytes()),'Native launch transaction signature differs.');}",
       "sourceSha256": "2da918ddc2fbc0302049dedaccc1f348ed706bb0d2bdff754a888056f51f565e",
       "classification": "read-only",
       "callPath": [
-        "server/custody-launch-setup-eligibility.mjs:after (nearest lexical function; nested dispatch not independently proved) -> sign.detached.verify at 61:138"
+        "server/custody-launch-setup-eligibility.mjs:after (nearest lexical function; nested dispatch not independently proved) -> sign.detached.verify at 66:138"
       ],
       "rationale": "This exact occurrence verifies an existing Ed25519 signature; it does not create a signature or submit a transaction.",
       "evidence": [
         {
           "file": "server/custody-launch-setup-eligibility.mjs",
           "text": "const bytes=message.serialize();for(let n=0;n<count;n++){const signature=bs58.decode(signatures[n]);assert(signature.length===64&&nacl.sign.detached.verify(bytes,signature,keys[n].toBytes()),'Native launch transaction signature differs.');}"
+        }
+      ]
+    },
+    {
+      "id": "server/custody-launch-wallet.mjs:279:37:sendRawTransaction",
+      "file": "server/custody-launch-wallet.mjs",
+      "line": 279,
+      "column": 37,
+      "operation": "sendRawTransaction",
+      "source": "const signature=await connection.sendRawTransaction(wire.raw,{skipPreflight:false,maxRetries:0,preflightCommitment:'finalized'});",
+      "sourceSha256": "1046e4d9e22c3af43325863741c8a238cd6bc85f6329a0c2fe60010cc05e32c8",
+      "classification": "fixed-private-custody",
+      "rationale": "Actual primary retains both creator and mint contributions before transport. A durable one-shot marker and authority vault-capacity earmark commit together under payer locks; fresh native economics, immutable terms and ticker lease are rechecked before sending that exact wallet-paid wire once. This classification does not claim live acceptance.",
+      "callPath": [
+        "authenticated Standard route -> postStandardLaunch -> actual private launch intake -> wallet.submitStandard -> exact archived two-signature wire -> requireStandardLaunchTransport -> durable standard-send marker plus capacity hold -> fresh review -> one raw send; recover never renews a consumed marker"
+      ],
+      "guard": {
+        "file": "server/custody-launch-intake.mjs",
+        "symbol": "requireStandardLaunchTransport"
+      },
+      "evidence": [
+        {
+          "file": "server/custody-launch-wallet.mjs",
+          "text": "const signature=await connection.sendRawTransaction(wire.raw,{skipPreflight:false,maxRetries:0,preflightCommitment:'finalized'});"
+        },
+        {
+          "file": "server/custody-launch-wallet.mjs",
+          "text": "const committed=await repository.transact(scope,transition('standard-send',({row:prior})=>{"
+        },
+        {
+          "file": "server/custody-launch-intake.mjs",
+          "text": "export async function requireStandardLaunchTransport"
+        },
+        {
+          "file": "tests/native-linux/custody-launch-agency.test.mjs",
+          "text": "Competing Standard launches share one durable authority capacity hold through restart and uncertain send"
         }
       ]
     },
@@ -4243,9 +4283,9 @@
       ]
     },
     {
-      "id": "server/custody-resident-execution.mjs:71:37:sendRawTransaction",
+      "id": "server/custody-resident-execution.mjs:91:37:sendRawTransaction",
       "file": "server/custody-resident-execution.mjs",
-      "line": 71,
+      "line": 91,
       "column": 37,
       "operation": "sendRawTransaction",
       "source": "const signature=await connection.sendRawTransaction(wire.raw,{skipPreflight:false,maxRetries:0,preflightCommitment:'finalized'});",
@@ -4253,7 +4293,7 @@
       "classification": "fixed-private-custody",
       "callPath": [
         "createCustodyResidentExecution -> execute -> readOriginal -> permits/assertDevnetGenerationSourcePermit -> recoverOriginal -> verifyCustodyNativeTransport -> reserveTransport -> consumeCustodyTransportReservation -> raw send -> recordTransportOutcome; recover -> reconcile native terminal only",
-        "server/custody-resident-execution.mjs:contributed (nearest lexical function; nested dispatch not independently proved) -> sendRawTransaction at 71:37"
+        "server/custody-resident-execution.mjs:contributed (nearest lexical function; nested dispatch not independently proved) -> sendRawTransaction at 91:37"
       ],
       "rationale": "Actual resident owns the immutable archived original. A committed single transport reservation is consumed after current source/native checks; recover does not send a replacement. This is source structure, not operational/real-payment acceptance.",
       "evidence": [
@@ -4443,16 +4483,16 @@
       ]
     },
     {
-      "id": "server/devnet-generation-launch.mjs:54:156:sign.detached.verify",
+      "id": "server/devnet-generation-launch.mjs:55:156:sign.detached.verify",
       "file": "server/devnet-generation-launch.mjs",
-      "line": 54,
+      "line": 55,
       "column": 156,
       "operation": "sign.detached.verify",
       "source": "if(row.statement!==expected||row.intentHash!==devnetGenerationDigest(expected)||sig.length!==64||sig.toString('base64')!==row.mintIntentSignature||!nacl.sign.detached.verify(new TextEncoder().encode(expected),sig,key(mint).toBytes()))fail('persisted mint possession differs');",
       "sourceSha256": "1e719fdb59488761ff191dd0e8e7e549c64803d467e0e2e3d95c7251826296c9",
       "classification": "read-only",
       "callPath": [
-        "server/devnet-generation-launch.mjs:preparation (nearest lexical function; nested dispatch not independently proved) -> sign.detached.verify at 54:156"
+        "server/devnet-generation-launch.mjs:preparation (nearest lexical function; nested dispatch not independently proved) -> sign.detached.verify at 55:156"
       ],
       "rationale": "This exact occurrence verifies an existing Ed25519 signature; it does not create a signature or submit a transaction.",
       "evidence": [
@@ -4463,16 +4503,16 @@
       ]
     },
     {
-      "id": "server/devnet-generation-launch.mjs:56:102:sign.detached.verify",
+      "id": "server/devnet-generation-launch.mjs:57:102:sign.detached.verify",
       "file": "server/devnet-generation-launch.mjs",
-      "line": 56,
+      "line": 57,
       "column": 102,
       "operation": "sign.detached.verify",
       "source": "if(!['mint-launch-v1','wallet-metadata-v1'].includes(auth?.kind)||authSignature.length!==64||!nacl.sign.detached.verify(new TextEncoder().encode(metadataStatement(auth.record)),authSignature,key(auth.kind==='mint-launch-v1'?mint:row.creator).toBytes()))fail('persisted creator authorization differs');",
       "sourceSha256": "1104f483e7235204a9f5cc2ef057533fd8fe0d5c9c5c7985489e4077c6a360f6",
       "classification": "read-only",
       "callPath": [
-        "server/devnet-generation-launch.mjs:preparation (nearest lexical function; nested dispatch not independently proved) -> sign.detached.verify at 56:102"
+        "server/devnet-generation-launch.mjs:preparation (nearest lexical function; nested dispatch not independently proved) -> sign.detached.verify at 57:102"
       ],
       "rationale": "This exact occurrence verifies an existing Ed25519 signature; it does not create a signature or submit a transaction.",
       "evidence": [
@@ -4483,16 +4523,16 @@
       ]
     },
     {
-      "id": "server/devnet-generation-launch.mjs:68:194:sign.detached.verify",
+      "id": "server/devnet-generation-launch.mjs:72:194:sign.detached.verify",
       "file": "server/devnet-generation-launch.mjs",
-      "line": 68,
+      "line": 72,
       "column": 194,
       "operation": "sign.detached.verify",
       "source": "const bytes=message.serialize();for(let i=0;i<count;i++){let signed;try{signed=bs58.decode(signatures[i]);}catch{fail('native transaction signature is invalid');}if(signed.length!==64||!nacl.sign.detached.verify(bytes,signed,keys[i].toBytes()))fail('native transaction signature is invalid');}",
       "sourceSha256": "a001628d161df24d690ffc0451c39451cc62bec524d241965171749109b0a184",
       "classification": "read-only",
       "callPath": [
-        "server/devnet-generation-launch.mjs:verifyCreation (nearest lexical function; nested dispatch not independently proved) -> sign.detached.verify at 68:194"
+        "server/devnet-generation-launch.mjs:verifyCreation (nearest lexical function; nested dispatch not independently proved) -> sign.detached.verify at 72:194"
       ],
       "rationale": "This exact occurrence verifies an existing Ed25519 signature; it does not create a signature or submit a transaction.",
       "evidence": [
@@ -4503,36 +4543,36 @@
       ]
     },
     {
-      "id": "server/devnet-generation-launch.mjs:91:269:sign.detached.verify",
+      "id": "server/devnet-generation-launch.mjs:95:270:sign.detached.verify",
       "file": "server/devnet-generation-launch.mjs",
-      "line": 91,
-      "column": 269,
+      "line": 95,
+      "column": 270,
       "operation": "sign.detached.verify",
-      "source": "else{if(row.creatorAuthorization.kind==='mint-launch-v1')fail('mint metadata requires its atomic creator commitment');let signature;try{signature=bs58.decode(record.policySignature);}catch{fail('creator policy signature is invalid');}if(signature.length!==64||!nacl.sign.detached.verify(new TextEncoder().encode(statement),signature,key(row.creator).toBytes()))fail('creator policy signature is invalid');}",
-      "sourceSha256": "8a911a696fd8ed6b8bdb9b303b8bba7e83f09fbaaaae90c1a546e67e47b78cdb",
+      "source": "else{if(row.creatorAuthorization?.kind==='mint-launch-v1')fail('mint metadata requires its atomic creator commitment');let signature;try{signature=bs58.decode(record.policySignature);}catch{fail('creator policy signature is invalid');}if(signature.length!==64||!nacl.sign.detached.verify(new TextEncoder().encode(statement),signature,key(row.creator).toBytes()))fail('creator policy signature is invalid');}",
+      "sourceSha256": "af3b713d015cb53211bc96c4f05f6f68c6167e1f055fc1dfe724f6e8b2e97eb4",
       "classification": "read-only",
       "callPath": [
-        "server/devnet-generation-launch.mjs:verifyPolicy (nearest lexical function; nested dispatch not independently proved) -> sign.detached.verify at 91:269"
+        "server/devnet-generation-launch.mjs:verifyPolicy (nearest lexical function; nested dispatch not independently proved) -> sign.detached.verify at 95:270"
       ],
       "rationale": "This exact occurrence verifies an existing Ed25519 signature; it does not create a signature or submit a transaction.",
       "evidence": [
         {
           "file": "server/devnet-generation-launch.mjs",
-          "text": "else{if(row.creatorAuthorization.kind==='mint-launch-v1')fail('mint metadata requires its atomic creator commitment');let signature;try{signature=bs58.decode(record.policySignature);}catch{fail('creator policy signature is invalid');}if(signature.length!==64||!nacl.sign.detached.verify(new TextEncoder().encode(statement),signature,key(row.creator).toBytes()))fail('creator policy signature is invalid');}"
+          "text": "else{if(row.creatorAuthorization?.kind==='mint-launch-v1')fail('mint metadata requires its atomic creator commitment');let signature;try{signature=bs58.decode(record.policySignature);}catch{fail('creator policy signature is invalid');}if(signature.length!==64||!nacl.sign.detached.verify(new TextEncoder().encode(statement),signature,key(row.creator).toBytes()))fail('creator policy signature is invalid');}"
         }
       ]
     },
     {
-      "id": "server/devnet-generation-launch.mjs:122:95:sign.detached.verify",
+      "id": "server/devnet-generation-launch.mjs:152:95:sign.detached.verify",
       "file": "server/devnet-generation-launch.mjs",
-      "line": 122,
+      "line": 152,
       "column": 95,
       "operation": "sign.detached.verify",
       "source": "if(signature.length!==64||signature.toString('base64')!==request.mintIntentSignature||!nacl.sign.detached.verify(new TextEncoder().encode(statement),signature,mint.toBytes()))fail('mint possession signature is invalid');",
       "sourceSha256": "ca72919eeea5df0e1a7a1eeab77c7d4951dd0b94b564ac5dfd2e2721a337dc8a",
       "classification": "read-only",
       "callPath": [
-        "server/devnet-generation-launch.mjs:prepare (nearest lexical function; nested dispatch not independently proved) -> sign.detached.verify at 122:95"
+        "server/devnet-generation-launch.mjs:prepare (nearest lexical function; nested dispatch not independently proved) -> sign.detached.verify at 152:95"
       ],
       "rationale": "This exact occurrence verifies an existing Ed25519 signature; it does not create a signature or submit a transaction.",
       "evidence": [
@@ -4911,9 +4951,9 @@
       }
     },
     {
-      "id": "server/index.mjs:118:452:sendTransaction",
+      "id": "server/index.mjs:119:452:sendTransaction",
       "file": "server/index.mjs",
-      "line": 118,
+      "line": 119,
       "column": 452,
       "operation": "sendTransaction",
       "source": "const rpcMethods = new Set(['getAccountInfo', 'getMultipleAccounts', 'getBalance', 'getSlot', 'getGenesisHash', 'getTokenSupply', 'getTokenLargestAccounts', 'getTokenAccountsByOwner', 'getTokenAccountBalance', 'getSignaturesForAddress', 'getTransaction', 'getLatestBlockhash', 'getBlockHeight', 'isBlockhashValid', 'getSignatureStatuses', 'getFeeForMessage', 'getMinimumBalanceForRentExemption', 'getRecentPrioritizationFees', 'simulateTransaction', 'sendTransaction']);",
@@ -5297,16 +5337,16 @@
       ]
     },
     {
-      "id": "server/mobile-wallet-relay.mjs:198:53:sign.detached.verify",
+      "id": "server/mobile-wallet-relay.mjs:212:53:sign.detached.verify",
       "file": "server/mobile-wallet-relay.mjs",
-      "line": 198,
+      "line": 212,
       "column": 53,
       "operation": "sign.detached.verify",
       "source": "if (otherSignatures.some(entry => !nacl.sign.detached.verify(message, entry.signature, entry.publicKey.toBytes()))) throw new Error('Invalid transaction co-signature.');",
       "sourceSha256": "a727649a258a88a2a3bcf217c18af565318b429f38a99054abb0e92e2fecf449",
       "classification": "read-only",
       "callPath": [
-        "server/mobile-wallet-relay.mjs:sweep (nearest lexical function; nested dispatch not independently proved) -> sign.detached.verify at 198:53"
+        "server/mobile-wallet-relay.mjs:sweep (nearest lexical function; nested dispatch not independently proved) -> sign.detached.verify at 212:53"
       ],
       "rationale": "This exact occurrence verifies an existing Ed25519 signature; it does not create a signature or submit a transaction.",
       "evidence": [
@@ -5317,16 +5357,16 @@
       ]
     },
     {
-      "id": "server/mobile-wallet-relay.mjs:234:58:/sign",
+      "id": "server/mobile-wallet-relay.mjs:248:58:/sign",
       "file": "server/mobile-wallet-relay.mjs",
-      "line": 234,
+      "line": 248,
       "column": 58,
       "operation": "/sign",
       "source": "const signerUrl = `${appOrigin}/api/mobile-wallet/sign/${flow.next}`;",
       "sourceSha256": "7be35d63ed8edf15718d910d1cd8087ea8214ca79d2b9432c425719b24bdced8",
       "classification": "unsupported-unverified",
       "callPath": [
-        "server/mobile-wallet-relay.mjs:sweep (nearest lexical function; nested dispatch not independently proved) -> /sign at 234:58"
+        "server/mobile-wallet-relay.mjs:sweep (nearest lexical function; nested dispatch not independently proved) -> /sign at 248:58"
       ],
       "rationale": "This exact /sign indirect transport/signing reference is retained as an unresolved boundary. Existing journal/source checks or generic signing guards have not been joined here to every entrypoint, pre-key dependency and recovery send. Do not infer global custody coverage or positive acceptance from this listing.",
       "evidence": [
@@ -5337,16 +5377,16 @@
       ]
     },
     {
-      "id": "server/mobile-wallet-relay.mjs:280:83:sign.detached.verify",
+      "id": "server/mobile-wallet-relay.mjs:294:83:sign.detached.verify",
       "file": "server/mobile-wallet-relay.mjs",
-      "line": 280,
+      "line": 294,
       "column": 83,
       "operation": "sign.detached.verify",
       "source": "if (!signature || signature.length !== nacl.sign.signatureLength || !nacl.sign.detached.verify(message, signature, publicKey)) { reply(res, 400, { error:'Signature does not match the selected wallet and message.' }); return true; }",
       "sourceSha256": "f7881def349c800c4f205f98ab29cd09d35468aa061d42649ca8c7a55e26bd0b",
       "classification": "read-only",
       "callPath": [
-        "server/mobile-wallet-relay.mjs:sweep (nearest lexical function; nested dispatch not independently proved) -> sign.detached.verify at 280:83"
+        "server/mobile-wallet-relay.mjs:sweep (nearest lexical function; nested dispatch not independently proved) -> sign.detached.verify at 294:83"
       ],
       "rationale": "This exact occurrence verifies an existing Ed25519 signature; it does not create a signature or submit a transaction.",
       "evidence": [
@@ -5357,16 +5397,16 @@
       ]
     },
     {
-      "id": "server/mobile-wallet-relay.mjs:388:21:sign.detached.verify",
+      "id": "server/mobile-wallet-relay.mjs:415:21:sign.detached.verify",
       "file": "server/mobile-wallet-relay.mjs",
-      "line": 388,
+      "line": 415,
       "column": 21,
       "operation": "sign.detached.verify",
       "source": "if (!nacl.sign.detached.verify(message, signature, bs58.decode(flow.transactionRequest.publicKey))) throw tradeSignatureFailure('wallet-signature-invalid');",
       "sourceSha256": "6178532b55f67c205dab580440169acaef5c808da6a2e7649984052cc3004866",
       "classification": "read-only",
       "callPath": [
-        "server/mobile-wallet-relay.mjs:sweep (nearest lexical function; nested dispatch not independently proved) -> sign.detached.verify at 388:21"
+        "server/mobile-wallet-relay.mjs:sweep (nearest lexical function; nested dispatch not independently proved) -> sign.detached.verify at 415:21"
       ],
       "rationale": "This exact occurrence verifies an existing Ed25519 signature; it does not create a signature or submit a transaction.",
       "evidence": [
@@ -5377,16 +5417,16 @@
       ]
     },
     {
-      "id": "server/mobile-wallet-relay.mjs:389:91:sign.detached.verify",
+      "id": "server/mobile-wallet-relay.mjs:416:91:sign.detached.verify",
       "file": "server/mobile-wallet-relay.mjs",
-      "line": 389,
+      "line": 416,
       "column": 91,
       "operation": "sign.detached.verify",
       "source": "if (coSignatures(signed, flow.transactionRequest.publicKey).some(entry => !nacl.sign.detached.verify(message, entry.signature, entry.publicKey.toBytes()))) throw tradeSignatureFailure('other-signature-invalid');",
       "sourceSha256": "31b980ab3aeba03cf9cb9b25db5d30c96cc888edf8b33a7fe93f2a4b891e58df",
       "classification": "read-only",
       "callPath": [
-        "server/mobile-wallet-relay.mjs:sweep (nearest lexical function; nested dispatch not independently proved) -> sign.detached.verify at 389:91"
+        "server/mobile-wallet-relay.mjs:sweep (nearest lexical function; nested dispatch not independently proved) -> sign.detached.verify at 416:91"
       ],
       "rationale": "This exact occurrence verifies an existing Ed25519 signature; it does not create a signature or submit a transaction.",
       "evidence": [
@@ -5755,16 +5795,16 @@
       }
     },
     {
-      "id": "server/routes/launch-registration.mjs:181:19:sign.detached.verify",
+      "id": "server/routes/launch-registration.mjs:193:19:sign.detached.verify",
       "file": "server/routes/launch-registration.mjs",
-      "line": 181,
+      "line": 193,
       "column": 19,
       "operation": "sign.detached.verify",
       "source": "if (!nacl.sign.detached.verify(new TextEncoder().encode(launchPolicyStatement(input)), signature, new PublicKey(policy.creatorWallet).toBytes())) return json(res, 401, { error: 'Creator wallet signature for this launch policy is invalid.' });",
       "sourceSha256": "6e4c16dd4f7b8f3d36a663b104314d0f04e98fdb35fe2797913ac93a72fbdda0",
       "classification": "read-only",
       "callPath": [
-        "server/routes/launch-registration.mjs:handleLaunchRegistrationRoutes (nearest lexical function; nested dispatch not independently proved) -> sign.detached.verify at 181:19"
+        "server/routes/launch-registration.mjs:handleLaunchRegistrationRoutes (nearest lexical function; nested dispatch not independently proved) -> sign.detached.verify at 193:19"
       ],
       "rationale": "This exact occurrence verifies an existing Ed25519 signature; it does not create a signature or submit a transaction.",
       "evidence": [
@@ -7577,16 +7617,16 @@
       ]
     },
     {
-      "id": "src/app/controllers/funded-trading.js:220:45:signTransaction",
+      "id": "src/app/controllers/funded-trading.js:221:45:signTransaction",
       "file": "src/app/controllers/funded-trading.js",
-      "line": 220,
+      "line": 221,
       "column": 45,
       "operation": "signTransaction",
       "source": "const signed = await session.provider.signTransaction(transaction);",
       "sourceSha256": "e38d76b6d06b13fbcc83595b172f5a058a4a0f3185b1850b1b4ec35d8b469dfe",
       "classification": "wallet-only",
       "callPath": [
-        "src/app/controllers/funded-trading.js:submitFundedBurn (nearest lexical function; nested dispatch not independently proved) -> signTransaction at 220:45"
+        "src/app/controllers/funded-trading.js:submitFundedBurn (nearest lexical function; nested dispatch not independently proved) -> signTransaction at 221:45"
       ],
       "rationale": "Browser/caller wallet flow signs or submits caller-approved bytes at this exact site (including caller-created mint contributions). It does not supply a private server custody role or prove selected-generation financial acceptance.",
       "evidence": [
@@ -7597,16 +7637,16 @@
       ]
     },
     {
-      "id": "src/app/controllers/funded-trading.js:228:33:sendRawTransaction",
+      "id": "src/app/controllers/funded-trading.js:229:33:sendRawTransaction",
       "file": "src/app/controllers/funded-trading.js",
-      "line": 228,
+      "line": 229,
       "column": 33,
       "operation": "sendRawTransaction",
       "source": "await appState.connection.sendRawTransaction(signed.serialize(), { skipPreflight:false, maxRetries:3 });",
       "sourceSha256": "92bf4bccff6493267a36823be59ce42bec9a35bf39f028f5748a7b35c6ae6aac",
       "classification": "wallet-only",
       "callPath": [
-        "src/app/controllers/funded-trading.js:submitFundedBurn (nearest lexical function; nested dispatch not independently proved) -> sendRawTransaction at 228:33"
+        "src/app/controllers/funded-trading.js:submitFundedBurn (nearest lexical function; nested dispatch not independently proved) -> sendRawTransaction at 229:33"
       ],
       "rationale": "Browser/caller wallet flow signs or submits caller-approved bytes at this exact site (including caller-created mint contributions). It does not supply a private server custody role or prove selected-generation financial acceptance.",
       "evidence": [
@@ -7693,6 +7733,174 @@
         {
           "file": "src/features/fees/creator-payout-actions.js",
           "text": "const signed=await session.provider.signAllTransactions(prepared.map(row=>row.transaction));"
+        }
+      ]
+    },
+    {
+      "id": "src/features/launch/custody-standard.js:69:45:sign.detached.verify",
+      "file": "src/features/launch/custody-standard.js",
+      "line": 69,
+      "column": 45,
+      "operation": "sign.detached.verify",
+      "source": "&&tx.signatures.every((signature,i)=>nacl.sign.detached.verify(message,signature,tx.message.staticAccountKeys[i].toBytes())),",
+      "sourceSha256": "8bb0258773bedc12594d622daa0435d092ca1e6c5010be44175371fabc3d5e6e",
+      "classification": "read-only",
+      "rationale": "Verifies the exact original creator and ephemeral mint signatures against retained message bytes. This occurrence only checks public signatures and grants no signing or send authority.",
+      "callPath": [
+        "createLaunchSubmitController -> submitCustodyStandardLaunch -> retained private preparation -> approve/finishOriginal -> exact creator wallet or retained ephemeral mint signature; private send remains separate"
+      ],
+      "evidence": [
+        {
+          "file": "src/features/launch/custody-standard.js",
+          "text": "&&tx.signatures.every((signature,i)=>nacl.sign.detached.verify(message,signature,tx.message.staticAccountKeys[i].toBytes())),"
+        },
+        {
+          "file": "tests/custody-standard-launch-client.test.mjs",
+          "text": "private Standard browser replays only its verified signed outbox after an archive failed before commit"
+        }
+      ]
+    },
+    {
+      "id": "src/features/launch/custody-standard.js:91:37:signTransaction",
+      "file": "src/features/launch/custody-standard.js",
+      "line": 91,
+      "column": 37,
+      "operation": "signTransaction",
+      "source": "const reply=await session.provider.signTransaction(tx);",
+      "sourceSha256": "dfc86c78d0247a507e1afb436ff8a5f75b1f2622cbd9cdbbb3946acc5c54c1d3",
+      "classification": "wallet-only",
+      "rationale": "The original creator approves this exact browser message or transaction; only the existing ephemeral mint key contributes its own signature. No custody role or private server signing material enters this browser path.",
+      "callPath": [
+        "createLaunchSubmitController -> submitCustodyStandardLaunch -> retained private preparation -> approve/finishOriginal -> exact creator wallet or retained ephemeral mint signature; private send remains separate"
+      ],
+      "evidence": [
+        {
+          "file": "src/features/launch/custody-standard.js",
+          "text": "const reply=await session.provider.signTransaction(tx);"
+        },
+        {
+          "file": "tests/custody-standard-launch-client.test.mjs",
+          "text": "private Standard browser replays only its verified signed outbox after an archive failed before commit"
+        }
+      ]
+    },
+    {
+      "id": "src/features/launch/custody-standard.js:95:10:sign.detached.verify",
+      "file": "src/features/launch/custody-standard.js",
+      "line": 95,
+      "column": 10,
+      "operation": "sign.detached.verify",
+      "source": "&&nacl.sign.detached.verify(message,signed.signatures[0],new PublicKey(session.address).toBytes()),'The wallet changed the reviewed launch transaction.');",
+      "sourceSha256": "d86ef963643b7ae1ff37985dacc10d0cd96058f65f666204a2f4720e940e6142",
+      "classification": "read-only",
+      "rationale": "Verifies the exact original creator and ephemeral mint signatures against retained message bytes. This occurrence only checks public signatures and grants no signing or send authority.",
+      "callPath": [
+        "createLaunchSubmitController -> submitCustodyStandardLaunch -> retained private preparation -> approve/finishOriginal -> exact creator wallet or retained ephemeral mint signature; private send remains separate"
+      ],
+      "evidence": [
+        {
+          "file": "src/features/launch/custody-standard.js",
+          "text": "&&nacl.sign.detached.verify(message,signed.signatures[0],new PublicKey(session.address).toBytes()),'The wallet changed the reviewed launch transaction.');"
+        },
+        {
+          "file": "tests/custody-standard-launch-client.test.mjs",
+          "text": "private Standard browser replays only its verified signed outbox after an archive failed before commit"
+        }
+      ]
+    },
+    {
+      "id": "src/features/launch/custody-standard.js:96:8:sign",
+      "file": "src/features/launch/custody-standard.js",
+      "line": 96,
+      "column": 8,
+      "operation": "sign",
+      "source": "signed.sign([entry.attempt.mint]);",
+      "sourceSha256": "846a9b10ba2843905bd827457c4b147ecebcd47c92b2001a99e12d9b8349cb86",
+      "classification": "wallet-only",
+      "rationale": "The original creator approves this exact browser message or transaction; only the existing ephemeral mint key contributes its own signature. No custody role or private server signing material enters this browser path.",
+      "callPath": [
+        "createLaunchSubmitController -> submitCustodyStandardLaunch -> retained private preparation -> approve/finishOriginal -> exact creator wallet or retained ephemeral mint signature; private send remains separate"
+      ],
+      "evidence": [
+        {
+          "file": "src/features/launch/custody-standard.js",
+          "text": "signed.sign([entry.attempt.mint]);"
+        },
+        {
+          "file": "tests/custody-standard-launch-client.test.mjs",
+          "text": "private Standard browser replays only its verified signed outbox after an archive failed before commit"
+        }
+      ]
+    },
+    {
+      "id": "src/features/launch/custody-standard.js:137:39:signMessage",
+      "file": "src/features/launch/custody-standard.js",
+      "line": 137,
+      "column": 39,
+      "operation": "signMessage",
+      "source": "const signed=await session.provider.signMessage(bytes);c.current();state.assert();",
+      "sourceSha256": "9a52bcd8c3de178c9f2e9ace877b43c6f377aee70cdd20f1e64a16ee05b290f0",
+      "classification": "wallet-only",
+      "rationale": "The original creator approves this exact browser message or transaction; only the existing ephemeral mint key contributes its own signature. No custody role or private server signing material enters this browser path.",
+      "callPath": [
+        "createLaunchSubmitController -> submitCustodyStandardLaunch -> retained private preparation -> approve/finishOriginal -> exact creator wallet or retained ephemeral mint signature; private send remains separate"
+      ],
+      "evidence": [
+        {
+          "file": "src/features/launch/custody-standard.js",
+          "text": "const signed=await session.provider.signMessage(bytes);c.current();state.assert();"
+        },
+        {
+          "file": "tests/custody-standard-launch-client.test.mjs",
+          "text": "private Standard browser replays only its verified signed outbox after an archive failed before commit"
+        }
+      ]
+    },
+    {
+      "id": "src/features/launch/custody-standard.js:139:21:sign.detached.verify",
+      "file": "src/features/launch/custody-standard.js",
+      "line": 139,
+      "column": 21,
+      "operation": "sign.detached.verify",
+      "source": "requireValue(nacl.sign.detached.verify(bytes,signature,new PublicKey(session.address).toBytes()),'The creator policy signature is invalid.');",
+      "sourceSha256": "3ff332bf997b7a7d9f65025fb9cc42609d5f9be4898ba9fe6beb9f363dc91956",
+      "classification": "read-only",
+      "rationale": "Verifies the exact original creator and ephemeral mint signatures against retained message bytes. This occurrence only checks public signatures and grants no signing or send authority.",
+      "callPath": [
+        "createLaunchSubmitController -> submitCustodyStandardLaunch -> retained private preparation -> approve/finishOriginal -> exact creator wallet or retained ephemeral mint signature; private send remains separate"
+      ],
+      "evidence": [
+        {
+          "file": "src/features/launch/custody-standard.js",
+          "text": "requireValue(nacl.sign.detached.verify(bytes,signature,new PublicKey(session.address).toBytes()),'The creator policy signature is invalid.');"
+        },
+        {
+          "file": "tests/custody-standard-launch-client.test.mjs",
+          "text": "private Standard browser replays only its verified signed outbox after an archive failed before commit"
+        }
+      ]
+    },
+    {
+      "id": "src/features/launch/custody-standard.js:173:37:sign.detached",
+      "file": "src/features/launch/custody-standard.js",
+      "line": 173,
+      "column": 37,
+      "operation": "sign.detached",
+      "source": "signGenerationIntent:bytes=>nacl.sign.detached(bytes,attempt.mint.secretKey)},session);c.current();state.assert();",
+      "sourceSha256": "bcf20b93e94aa2d92f7487826b001e54d5a14ec17a6d5c5bc9531b033aa1de56",
+      "classification": "wallet-only",
+      "rationale": "The original creator approves this exact browser message or transaction; only the existing ephemeral mint key contributes its own signature. No custody role or private server signing material enters this browser path.",
+      "callPath": [
+        "createLaunchSubmitController -> submitCustodyStandardLaunch -> retained private preparation -> approve/finishOriginal -> exact creator wallet or retained ephemeral mint signature; private send remains separate"
+      ],
+      "evidence": [
+        {
+          "file": "src/features/launch/custody-standard.js",
+          "text": "signGenerationIntent:bytes=>nacl.sign.detached(bytes,attempt.mint.secretKey)},session);c.current();state.assert();"
+        },
+        {
+          "file": "tests/custody-standard-launch-client.test.mjs",
+          "text": "private Standard browser replays only its verified signed outbox after an archive failed before commit"
         }
       ]
     },
@@ -7837,16 +8045,16 @@
       ]
     },
     {
-      "id": "src/features/launch/registration.js:20:41:signMessage",
+      "id": "src/features/launch/registration.js:34:41:signMessage",
       "file": "src/features/launch/registration.js",
-      "line": 20,
+      "line": 34,
       "column": 41,
       "operation": "signMessage",
       "source": "const signed=await session.provider.signMessage(new TextEncoder().encode(statement));",
       "sourceSha256": "e6ef2af4d31e3b7a57cf6a873170fce8dc99fb5e2c9ce1dc13a6db0f47cd1f8e",
       "classification": "wallet-only",
       "callPath": [
-        "src/features/launch/registration.js:busy (nearest lexical function; nested dispatch not independently proved) -> signMessage at 20:41"
+        "src/features/launch/registration.js:busy (nearest lexical function; nested dispatch not independently proved) -> signMessage at 34:41"
       ],
       "rationale": "Browser/caller wallet flow signs or submits caller-approved bytes at this exact site (including caller-created mint contributions). It does not supply a private server custody role or prove selected-generation financial acceptance.",
       "evidence": [
@@ -7897,16 +8105,16 @@
       ]
     },
     {
-      "id": "src/features/trade/lazy-trading.js:55:31:signAndSendTransaction",
+      "id": "src/features/trade/lazy-trading.js:56:31:signAndSendTransaction",
       "file": "src/features/trade/lazy-trading.js",
-      "line": 55,
+      "line": 56,
       "column": 31,
       "operation": "signAndSendTransaction",
       "source": "const sent = await provider.signAndSendTransaction(transaction, { skipPreflight: false, preflightCommitment: 'confirmed', maxRetries: 2 });",
       "sourceSha256": "508cd627af612c61ed3f004df133b425434e28e433bf9febdf6829a454e2bf25",
       "classification": "wallet-only",
       "callPath": [
-        "src/features/trade/lazy-trading.js:submitPumpViaWallet (nearest lexical function; nested dispatch not independently proved) -> signAndSendTransaction at 55:31"
+        "src/features/trade/lazy-trading.js:submitPumpViaWallet (nearest lexical function; nested dispatch not independently proved) -> signAndSendTransaction at 56:31"
       ],
       "rationale": "Browser/caller wallet flow signs or submits caller-approved bytes at this exact site (including caller-created mint contributions). It does not supply a private server custody role or prove selected-generation financial acceptance.",
       "evidence": [
@@ -7917,16 +8125,16 @@
       ]
     },
     {
-      "id": "src/features/trade/lazy-trading.js:68:50:signAndSendTransaction",
+      "id": "src/features/trade/lazy-trading.js:75:50:signAndSendTransaction",
       "file": "src/features/trade/lazy-trading.js",
-      "line": 68,
+      "line": 75,
       "column": 50,
       "operation": "signAndSendTransaction",
       "source": "const walletSends = provider => typeof provider?.signAndSendTransaction === 'function' && !provider.remoteMobile;",
       "sourceSha256": "fe3fc448ecc5adc437d58c8ffd753ae99122b62bf979d21e7b4dca906421ee5f",
       "classification": "read-only",
       "callPath": [
-        "src/features/trade/lazy-trading.js:walletSends (nearest lexical function; nested dispatch not independently proved) -> signAndSendTransaction at 68:50"
+        "src/features/trade/lazy-trading.js:walletSends (nearest lexical function; nested dispatch not independently proved) -> signAndSendTransaction at 75:50"
       ],
       "rationale": "This exact occurrence is an import, method-name comparison, capability check or declaration reference; the actual physical/indirect calls are separate census entries.",
       "evidence": [
@@ -8104,7 +8312,7 @@
     "admin-withdrawals.js": "8634977bb732a1e249892a663d39e407fb7de399f3bb568d21a0466c57e76b66",
     "developer-token-release.js": "eb335680830b20a9e2ed38469fb9a2d80f4b5b54908769aa93bbda9285fb2f52",
     "fee-withdrawals-bootstrap.js": "bcec840f1cc1d26c3b0a8dd79fa4b30890700d144fc0834eb8c8ebee6998202c",
-    "jupiter-trading.js": "c8ad9af7b6770eda77ab7d43989bf627f30c0afdeb0fce4da54e4c82c3c2be75",
+    "jupiter-trading.js": "5bb68807dd8437322505c709534cff8df0609a036940181f96dfdc9bfa0684cb",
     "launch-executor.js": "5c9224128b6e25707138479e00bd314f77ebff85fdee248b936588ce62072c3a",
     "launch-flow.js": "44377c9b2fe0df10b288dc08e87d8c59201119cb86daf1fdb33801ae28338a9d",
     "list-page.js": "8e9645d16be8aeb13e18cae26dd361278d237d9f44330a6334e64ebf609285ad",
@@ -8172,7 +8380,7 @@
     "server/buyback-price-signer.mjs": "19d9a6c711ba71ce7f40123ad19d1ed82d342317348c066d0161ac3f585b92f8",
     "server/buyback-signing-lifetime.mjs": "6bdf6c42daae2648775031e81d9186482de6342dac7123b7b40f4f47ac3f3bed",
     "server/claim-signer-page.mjs": "0fa7f719857dd8af70659cc0b4a460296c9c25b66b6cbf9a98894b7d7d235bc5",
-    "server/collection-transaction.mjs": "1c38691ae73dda35a23e70a3d99717750561ae8d563047b535ce1dc481a22a8d",
+    "server/collection-transaction.mjs": "c855b73a8d720554844a2c06d2c6243b90919766f9e491f9b3c52cd80348d4c7",
     "server/combined-wallet-auth.mjs": "dd695ab605fe0144486b4201cbfd57726266daf636fde3e86f2d4e269b01c2ae",
     "server/community-approval-journal.mjs": "869eb3b411803a528620812b62582b6fb6dd45ca2054872752a821afb1ee13ff",
     "server/community-close-journal.mjs": "361e4d76e91163b00c2f7ab4b4eec9b21baf40a085f179a9117190ca63af0940",
@@ -8184,36 +8392,36 @@
     "server/community-qa-ancillary-budget.mjs": "1d3f33b8506c738f1ec124afdcc64392ef98bcbe024f3069640c46fd1a71913a",
     "server/community-snapshot-archive.mjs": "132a5dec4565a67e4f317d00126cf52dba5d6db95ce1c49e9f13620897b12c48",
     "server/creator-settlement-transaction.mjs": "8ceb8554a39d4813b5573375f5f38b13b4e6308bf163f092064737156d3ca55c",
-    "server/custody-launch-creator-policy.mjs": "6122ceb1e0d1cbc6483b0cd11287647ddecb9f23184a2ed9c67f9b90ef04b02f",
-    "server/custody-launch-setup-eligibility.mjs": "8d717abc90e3b6389cdc0dc5eaa04090269c1e7bbe2dff0128331926b0c573c9",
+    "server/custody-launch-creator-policy.mjs": "82830ca4ddab4ff04e31a3ec5b7c566875a63183dab76adb6c23228f6846d331",
+    "server/custody-launch-setup-eligibility.mjs": "7b7b3e67e04ecf9935556a323fc1ae769490ef001d436dcf0762f7723cc7c0c8",
     "server/custody-legacy-signer-boundary.mjs": "7a2352313c257f71d32eb3f56fe2acc509ea941a00678f6b531114e3977f4472",
     "server/custody-native-agency-adapter.mjs": "449d4c52410e379823b1e6fc07e7003ef93ebf53eaee37ad3afd80e4be12b37d",
     "server/custody-price-legacy-boundary.mjs": "fb2aba829b74f201731151f9d5428c3827661112c9bd6680aa6d46bb57f2dc8f",
     "server/custody-price-service.mjs": "3b0ba79aa70f18a174ddf8d8f96519de928bb16a936bdca6eb47ffe0758be34a",
-    "server/custody-reservation-journal.mjs": "ef25a3f5179a2382d6cf3ee5a9c6ff34422dc9470ca5abda5be784edadedd7df",
-    "server/custody-resident-execution.mjs": "fd4d366c88013611d775e3dcf7220f49443a6a898ace0b71e1eaf0fce3b99a6f",
+    "server/custody-reservation-journal.mjs": "776ade91543bb977a9f950bd3d3cb918ee2b527698ece4af91a09db696f97ee5",
+    "server/custody-resident-execution.mjs": "2ee9e30ba9528417c56c0a4233f722ceea91f7ef2f7b35aa261173398b4bd5a6",
     "server/custody-resident-signer.mjs": "bf8a8abf65d4bc66244dab27c826d7caac5fb0ac524d8ac19826ac9433047d86",
     "server/developer-release-journal.mjs": "6140c0cac7188e6c0bbfc956c413d634cead00b339c442dec8f8571529d56f78",
     "server/devnet-generation-admission.mjs": "52145e467fa75910f4e3b692545821977d3c81637f5d3dcc2b3550f3f8020faf",
     "server/devnet-generation-daily-boundary.mjs": "cd51289e11799f425a5100f6759ac0eea04e680679060277b4ddf92d192e6f99",
-    "server/devnet-generation-launch.mjs": "3f9bef35a60354a9016e4782e02ff122c1bed7ef6a60ba823ac066b70078143a",
+    "server/devnet-generation-launch.mjs": "24f01e048ec6b028c538e8584414ddf81c928bb11615cbfa320189bb74630b90",
     "server/devnet-metadata.mjs": "5c00ab6378b49cd38dd1b698de79921a04011fe2346349f4eca95170f80d8e1a",
     "server/devnet-qa-source-admission.mjs": "dbf284e3e8b7e41219e27dc340d6d3a4b582bf91a34f9a135cfff34a9011916c",
     "server/devnet-qa-source-physical-v4.mjs": "b56d4f0346ad6830e81a749e2065066e007491618c25d743dc46a9dcd5eff539",
     "server/fee-router-service.mjs": "d75fdfc4cf47983760ad10ed288acba9b7135083912c8f078f0dc736864069d7",
     "server/guardian-watch-main.mjs": "abdf8b3b1746fa58ac1ec880c23d4f640f2d14ba196f2e4f514d222184b02b75",
     "server/guardian-watch.mjs": "cf0e0835cacc1a918b56b6c90e0e8cf5a7c19afd40266ebf87987a2c8fc61ae5",
-    "server/index.mjs": "cfc47ae31f03c502f6286560a6228343df9007acf7f422c5b66c632fd6b4ffee",
+    "server/index.mjs": "79212e9c570aa3b47a4617cdac45218335bc599d4cd3cd1c08ac2b55cbab5805",
     "server/jackpot-test-refund.mjs": "ff56acf6ec0f2f4ae5dd6b8417866ee0a575712bc5e59d220239c787c8e6fec9",
     "server/launch-router-cosign.mjs": "2c5e54268b0491087eacd8bb44693dcec88672bc5f7481d171ebd960100a5585",
     "server/mainnet-buyback-price-custody.mjs": "5d65cb8d70b7db1e834baffa8b2e1ad3f3decb0822c58203a7513be646fceee2",
     "server/mainnet-buyback-price-journal.mjs": "a246a2de958f654205f7866c39d8b02492a92e4d53cb8b8b35a228bb39371bff",
     "server/mainnet-buyback-price-runtime.mjs": "7cb9e3c568675ada844b03c59fd518ebf252f9aae4e05aa628538516f1138eed",
-    "server/mainnet-launch-registration.mjs": "1f0a97ca17e1df7a9aaef7da94866fabacbab5079d54588bca9c7b248bcd529e",
+    "server/mainnet-launch-registration.mjs": "ec5bac6440b353de286760fb85f5d1877d9d6a064d958e8135fa07097adedb0e",
     "server/mainnet-launch-signatures.mjs": "1463eaeace87841efb35094fa244c7cce18d302a7e77b0e1b06efb8ed804650a",
     "server/mainnet-launch-transport.mjs": "68e33563ee22aafc4cf3355071e8dd291cab773a64ab268e34d7a0dba6261f7b",
-    "server/mobile-wallet-relay.mjs": "2e214e8f9c4171ce66780204b8953a637d71b6793f59ccbe58f8817c52db833c",
-    "server/network-write-policy.mjs": "86eb44a39eee2d1b17487a54e4486031e5c5c0bf5f9cc0e52e584fe739946610",
+    "server/mobile-wallet-relay.mjs": "b5c36d350eef7e4b77b6fd0b34a081db9ccc53b8e5ba3028aa78d1f651b97a21",
+    "server/network-write-policy.mjs": "f85af768799481d1b41846625e258a6c3886bf7a975a2e29b68a60e11f5da06a",
     "server/paired-claim-intent.mjs": "18fb67ad003bdb724f46fa5ce6fc1f3efe8805296d55d38f921cf625e9313c6a",
     "server/paired-claim-transport.mjs": "196a0cf4ad5f2050b6eb933749025d9b78baafa7f867a617ec9cece4937313d8",
     "server/price-signer-service.mjs": "533139fe723111865bd14da446f70e873907f5e86718014740b91061217645a7",
@@ -8222,7 +8430,7 @@
     "server/reward-finalized-send.mjs": "2676b9b293e13896120e0c717855bfeb12f1c7f80c60fb55ee6e263dadcd3193",
     "server/routes/admin.mjs": "55a99de9c3cf0b08de54ef19243b575bc40daced8f83655536e327fb26137c52",
     "server/routes/dev-wallet.mjs": "37e4f9d3aeef4110423dd053ee405059fd8c272a6c1ec288779179a9d8165c66",
-    "server/routes/launch-registration.mjs": "6d10cd67ee6f1e9ef72ac915009a525ea1b70df52c0a6627c799597c84431b13",
+    "server/routes/launch-registration.mjs": "84f8cd7b1f3922ef226cc940e04200432dab755d39bbc0233a927ba24e586e23",
     "server/routes/referral-identity.mjs": "695789731ceaf329109c6577e1486552e0d3c8c7783a6ad06fa541a25673c085",
     "server/routes/token-chat.mjs": "beb83dc95ecbee11678edfc9cd67b5f8bea4e60920288609428c36aa7a699cae",
     "server/routes/v3-buyback.mjs": "ae69463fca64d9502e05164aecd6bedde0fe78f97f3055a524504aff8c3a91a1",
@@ -8249,7 +8457,7 @@
     "server/token-conversion-transport.mjs": "a90946344dc92c02e329d427f192011fbd5ee950098af05b1a74137966567eb2",
     "server/trade-signer-page.mjs": "accce9f8c5397aed6c7771a68e30743e9648f7616149c77ec05f617bdc5bbc9d",
     "server/transaction-signing.mjs": "f00be369439bd2b61dec7527de7326518f1bd204099a9e3a177949051adca31e",
-    "server/v3-automatic-payment-proof.mjs": "4a760b06b1cdec1ba35a3efdf48c076a3450212a72894556af8fd27719598529",
+    "server/v3-automatic-payment-proof.mjs": "3ec75b65705893a24cc91b4666d24a059645381a167011b68123a1b20e300c95",
     "server/v3-buyback-transaction.mjs": "78ae7373314bd5d7125c97e7a4cb4820cddcd277da9d6e392c923c2c5ad5a836",
     "server/v3-claim-automation.mjs": "fa54dd4663134b26173ba8ac59d95a1670c1323b8a76854fd55c852e1d567a8e",
     "server/v3-product-evidence.mjs": "3069ddde6fd952fb78d0d46b1a1f2d7fc8dc4b43b716316a917d28697946ba13",
@@ -8261,19 +8469,25 @@
     "src/app/controllers/boost-checkout.js": "0eed7089eeaa8befc01bef8d89d19b8d5b48c27cd17ccc018f8c3568584a0a30",
     "src/app/controllers/community-claims.js": "5912f6f83bd32dbcd1599a4584c9a2de3c3f59c6c59bc446426be534bcedf614",
     "src/app/controllers/creator-fees.js": "79c18083c764ce24934f73883f799d1ccc46b087c83c9594cee80135eaa7c222",
-    "src/app/controllers/funded-trading.js": "2ddc6f2f2be22e55ae87b2105fee5e7c31f3023edc2ca8df4541185f251de94c",
+    "src/app/controllers/funded-trading.js": "8bac4517a76fa81d6af549375cb46d9bf6e5f7d6f4f27561ef078a7a091501d7",
     "src/app/controllers/launch-actions.js": "8b19aba1d313c67f2fd0789018e79be0ca0f6d804b2a9356dd60f6daf956c529",
-    "src/app/controllers/launch-review.js": "d8bf36161981e7d89b430a8e7e36ff27ec63809e52f8a5977dcf3c0c4eb72b25",
+    "src/app/controllers/launch-review.js": "086661429d021c3e3713a2c547e81f5aecb50b76f5bc33b4f283c7c533dd8040",
     "src/app/startup/trade-execution.js": "964c89f29f85cc74a479554433a05ab84c039ba7a63acb4304f400f1b81dfa19",
     "src/features/fees/creator-payout-actions.js": "49d29dce1c24966cb5165ed04711df9997cb399b5fc252575005cb7f44b2c782",
     "src/features/launch/pair-launch.js": "7725a2fdb828894bc72b842edefb6d9a646098d9be5941097e53677d7f4ae1f7",
-    "src/features/launch/registration.js": "86b440f03eb5da0a9e6778f039d4613335e9290cfe7debf33e633d13958f4188",
+    "src/features/launch/registration.js": "1d38e61783d0fc09682961f97ebcbeb875292074ca6601c589e2f7a30d0a3a78",
     "src/features/shared/wallet-claim.js": "928e55abfc5a3a89617dc2846a2e0b737edf75d8f93389a609bdf07a7db8a1d0",
-    "src/features/trade/lazy-trading.js": "9e29fbb28d6f7247997e6b0a22b060ee024073df9cacef0f96ab0e7a54f6385b",
+    "src/features/trade/lazy-trading.js": "0bbb557b7c899e74455e17d7eb3ad93b2fba4c824e2af5da556bc102baf9fc5b",
     "src/features/wallet/mobile-controller.js": "8847968e93afacf77ffa6a5cd2a947010c3d86b0bf5e120657a7cdc5881724b8",
     "src/features/workspace/primary-token-settings.js": "3aacf26c8d374ba2b3e081f63817f8945839dedce16739223c67b1daaf09bba3",
     "trade-account-setup.js": "f22d35a938e084bcde4a6fe59bfbfcbb03b87d797cafe07f683758c6c6ff6893",
-    "wallet-signin.js": "0a197bcab7ff5681cc127a427e6f20812b5c130ea2d198384fd1ffbd244fb40e"
+    "wallet-signin.js": "0a197bcab7ff5681cc127a427e6f20812b5c130ea2d198384fd1ffbd244fb40e",
+    "tests/mobile-jupiter-handoff.test.mjs": "947ac07768657ca3cd6d54535612268de32c26c66a5959109aa771ff48156c41",
+    "server/custody-launch-wallet.mjs": "14f46bf0ee0a79f25d20ef8f0bd10130b9fe30a87b4ed1274e692ee74485a1b1",
+    "server/custody-launch-intake.mjs": "6e62f42635e28a8c868fc392bb727d9ad9b6584fad05fd2896d4ca037bfe7cdc",
+    "tests/native-linux/custody-launch-agency.test.mjs": "6ca7708ab52b474c10b73d73f0af58d3a7084d5692db4d47f58a87cb6fa86cc2",
+    "src/features/launch/custody-standard.js": "1af6f7662d412287f0e63ba8f43cafef73b025669d871f7627b1b0af3260fa28",
+    "tests/custody-standard-launch-client.test.mjs": "76e30e80d5ba4daacc50b7abe9beafb5532ab8a16b9f7b1f4fc171409876744a"
   },
   "reviewedReadOnlyContexts": [
     {

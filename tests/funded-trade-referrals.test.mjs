@@ -46,6 +46,36 @@ test('funded completion retains the signed quote identity when finalized receipt
  assert.equal(app.pendingTradeVerifications.get(signature).tradeReferralQuoteId,'saved-funded-quote');
  assert.ok(messages.some(text=>String(text).includes(signature)));
 });
+test('the funded mobile buyer stops before transport when its recovery record cannot be saved',async()=>{
+ const {app,session}=setup(),signature='6'.repeat(88),messages=[];let sent=0;
+ session.provider.remoteMobile=true;
+ const trade={instructions:[{}],feePolicy:{feeOwner:keys[2].toBase58(),feeBps:100,tradeReferralQuote:{id:'mobile-funded-quote'}},feeLamports:10000000};
+ app.fundedBuyPreview={trade,amount:1,wallet:session.address,provider:session.provider,preparedAt:Date.now()};
+ globalThis.localStorage.setItem=()=>{throw Error('Storage unavailable');};
+ Object.assign(app,{getTradePreviewConnection:async()=>({getAccountInfo:async key=>key.equals(keys[1])?{owner:TOKEN_PROGRAM_ID}:null}),
+   getSolana:async()=>({PublicKey,TOKEN_PROGRAM_ID,TOKEN_2022_PROGRAM_ID,getAssociatedTokenAddressSync}),
+   renderFundedBuyControl:text=>messages.push(text),submitTrade:async options=>{await options.onPrepared({signature,lastValidBlockHeight:55});sent++;}});
+ await createFundedTradingController(app).handleFundedBuy();
+ assert.equal(sent,0);assert.equal(app.pendingTradeVerifications.has(signature),false);
+ assert.equal(readTradeRecovery().find(row=>row.signature===signature).broadcastUncertain,false);
+ assert(messages.some(message=>String(message).includes('Nothing was submitted')));
+ assert(!messages.some(message=>String(message).includes('Confirmation is uncertain')));
+});
+test('the funded buyer retains the returned original receipt when the active wallet changes after send',async()=>{
+ const {app,session}=setup(),signature='7'.repeat(88),messages=[];let current=true;
+ const trade={instructions:[{}],feePolicy:{feeOwner:keys[2].toBase58(),feeBps:100,tradeReferralQuote:{id:'original-owner-quote'}},feeLamports:10000000};
+ app.fundedBuyPreview={trade,amount:1,wallet:session.address,provider:session.provider,preparedAt:Date.now()};
+ Object.assign(app,{getTradePreviewConnection:async()=>({getAccountInfo:async key=>key.equals(keys[1])?{owner:TOKEN_PROGRAM_ID}:null}),
+   getSolana:async()=>({PublicKey,TOKEN_PROGRAM_ID,TOKEN_2022_PROGRAM_ID,getAssociatedTokenAddressSync}),
+   assertWalletSessionCurrent:()=>{if(!current)throw Error('Wallet changed');},renderFundedBuyControl:text=>messages.push(text),
+   submitTrade:async options=>{current=false;await options.onPrepared({signature,lastValidBlockHeight:55});throw Error('Wallet changed');}});
+ await createFundedTradingController(app).handleFundedBuy();
+ const saved=readTradeRecovery().find(row=>row.signature===signature);
+ assert(saved,'the already submitted original must be retained before refusing the switched wallet');
+ assert.equal(saved.walletAddress,session.address);assert.equal(saved.persisted,true);assert.equal(saved.tradeReferralQuoteId,'original-owner-quote');
+ assert.equal(app.pendingTradeVerifications.get(signature).walletAddress,session.address);
+ assert(messages.some(message=>String(message).includes(signature)));
+});
 test('the funded dialog refuses a fee-only preview after referrals are enabled',async()=>{
  const {app,session,config}=setup();let signed=false;
  app.serviceFeeConfig=config;

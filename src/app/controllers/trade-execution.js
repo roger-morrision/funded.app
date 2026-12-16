@@ -3,7 +3,7 @@ import { buyRequiredLamports, buyRequiredQuoteUnits, hasBuyQuoteBalance } from '
 import {ownerMintParsedAccounts} from '../../features/shared/owner-mint-accounts.js';
 import { recordFlowTiming } from '../../features/experience/flow-timing.js';
 import { estimateTradeNetworkFee,estimateTradeAccountCosts } from '../../features/experience/trade-costs.js';
-import { recordTradeRecovery,uncertainTrade } from '../../features/experience/trade-recovery-store.js';
+import { recordTradeRecovery,recordPreparedTradeRecovery,uncertainTrade } from '../../features/experience/trade-recovery-store.js';
 import {expiredUnlandedTrade} from '../../features/experience/trade-expiry.js';
 import {createTradeQuoteRetry} from '../../features/experience/trade-quote-retry.js';
 import {tradeRecoveryCopy,tradeVerificationUnavailable} from '../../features/experience/trade-progress.js';
@@ -216,6 +216,7 @@ export function createTradeExecutionController(appState) {
     appState.tradeActionBusy = true;
     appState.updateTradeActionState();
     let submittedSignature = null;
+    let originalRecoveryTerms = null;
     try {
       const activeConnection = appState.connection || (await appState.getSolana(), appState.connection);
       appState.assertWalletSessionCurrent(session);
@@ -250,12 +251,15 @@ export function createTradeExecutionController(appState) {
       if(!appState.currentTradePreview())throw new Error('The trade quote expired during fee verification. Review a fresh quote.');
       assertTradeLimits({slippagePercent,networkFeeLamports:networkFee},readTradePreferences(),{checkNetwork:true});
       const shownCoin = appState.getCoinMintAddress() === mint;
-      const result = await appState.submitTrade({ connection: activeConnection, provider: session.provider, side, mint, user: session.provider.publicKey, amount, slippagePercent, feeOwner: appTradeRecipient(appState), feeBps: appTradeBps(appState), preparedTrade: appState.tradePreview.trade, tradeReferralQuoteProvider:createTradeReferralQuoteProvider(appState), tokenName:shownCoin ? document.querySelector('#coin-page-title')?.textContent?.trim() : '', tokenSymbol:shownCoin ? document.querySelector('#coin-symbol')?.textContent?.trim() : '', assertWalletCurrent: () => appState.assertWalletSessionCurrent(session), onPrepared: ({signature,lastValidBlockHeight})=>{
+      const preparedTrade = appState.tradePreview.trade;
+      const signedFeeLamports = preparedTrade.feeLamports, signedReferralQuoteId = preparedTrade.feePolicy?.tradeReferralQuote?.id || null;
+      originalRecoveryTerms = {feeLamports:signedFeeLamports,tradeReferralQuoteId:signedReferralQuoteId};
+      const result = await appState.submitTrade({ connection: activeConnection, provider: session.provider, side, mint, user: session.provider.publicKey, amount, slippagePercent, feeOwner: appTradeRecipient(appState), feeBps: appTradeBps(appState), preparedTrade, tradeReferralQuoteProvider:createTradeReferralQuoteProvider(appState), tokenName:shownCoin ? document.querySelector('#coin-page-title')?.textContent?.trim() : '', tokenSymbol:shownCoin ? document.querySelector('#coin-symbol')?.textContent?.trim() : '', assertWalletCurrent: () => appState.assertWalletSessionCurrent(session), onPrepared: ({signature,lastValidBlockHeight})=>{
+        const pending={signature,lastValidBlockHeight,mint,side,walletAddress:session.address,feeLamports:signedFeeLamports,
+          tradeReferralQuoteId:signedReferralQuoteId,broadcastUncertain:true,progress:'signed'};
+        recordPreparedTradeRecovery(pending,session.provider);
+        submittedSignature=signature;appState.pendingTradeVerifications.set(signature,pending);
         appState.assertWalletSessionCurrent(session);
-        submittedSignature=signature;
-        const pending={signature,lastValidBlockHeight,mint,side,walletAddress:session.address,feeLamports:appState.tradePreview.trade.feeLamports,
-          tradeReferralQuoteId:appState.tradePreview.trade.feePolicy?.tradeReferralQuote?.id||null,broadcastUncertain:true,progress:'signed'};
-        recordTradeRecovery(pending);appState.pendingTradeVerifications.set(signature,pending);
       },onStatus: message => { if (appState.isWalletSessionCurrent(session)) appState.setTradeStatus(message); } });
       submittedSignature = result.signature;
       const recovery = {signature:submittedSignature,lastValidBlockHeight:result.lastValidBlockHeight,broadcastUncertain:false,progress:'confirmed',mint,side,walletAddress:session.address,symbol:shownCoin ? document.querySelector('#coin-symbol')?.textContent : 'token',feeLamports:result.feeLamports,tradeReferralQuoteId:result.feePolicy?.tradeReferralQuote?.id||null};
@@ -274,7 +278,7 @@ export function createTradeExecutionController(appState) {
       const signature = submittedSignature || error.signature;
       if (signature) {
         const previous=appState.pendingTradeVerifications.get(signature);
-        const recovery = {signature,mint,side,walletAddress:session.address,tradeReferralQuoteId:previous?.tradeReferralQuoteId||appState.tradePreview?.trade?.feePolicy?.tradeReferralQuote?.id||null,broadcastUncertain:previous?.broadcastUncertain??true,progress:previous?.progress||'signed',lastValidBlockHeight:error.lastValidBlockHeight??previous?.lastValidBlockHeight,feeLamports:appState.tradePreview?.trade?.feeLamports ?? null,state:error.finalizedFailure ? 'failed' : 'pending'};
+        const recovery = {signature,mint,side,walletAddress:session.address,tradeReferralQuoteId:previous?previous.tradeReferralQuoteId:originalRecoveryTerms?.tradeReferralQuoteId??null,broadcastUncertain:previous?.broadcastUncertain??true,progress:previous?.progress||'signed',lastValidBlockHeight:error.lastValidBlockHeight??previous?.lastValidBlockHeight,feeLamports:previous?previous.feeLamports:originalRecoveryTerms?.feeLamports??null,state:error.finalizedFailure ? 'failed' : 'pending'};
         recordTradeRecovery(recovery); if (!error.finalizedFailure) appState.pendingTradeVerifications.set(signature,recovery); else appState.pendingTradeVerifications.delete(signature);
       }
       if (appState.isWalletSessionCurrent(session)) {

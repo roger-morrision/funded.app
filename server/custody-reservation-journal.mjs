@@ -3,7 +3,7 @@ import bs58 from 'bs58';
 import * as factory from './postgres-store.mjs';
 import {isDeepStrictEqual as same} from 'node:util';
 import {processLifecycle} from './process-lifecycle.mjs';
-import {custodyHash,decodeCustodyWire,requireCustodyNativeQuote} from './custody-native-costs.mjs';
+import {custodyHash,decodeCustodyWire,requireCustodyNativeQuote,requireCustodyNativeBalance} from './custody-native-costs.mjs';
 import {requireCustodyRepositoryCommit} from './postgres/custody-reservations.mjs';
 import {requireCustodyNativeTerminal} from './custody-native-proof.mjs';
 import {custodyAliasKey} from './custody-identities.mjs';
@@ -19,13 +19,56 @@ import {evaluateCustodyPricePolicy} from './custody-price-policy.mjs';
 import {custodyManagedFundingMutationKind} from './custody-managed-funding.mjs';
 
 const mutations=new WeakMap(),reservations=new WeakMap(),originals=new WeakMap(),invocations=new WeakMap(),contributions=new WeakMap(),transports=new WeakMap();
-const inspections=new WeakMap(),inspectionWork=new WeakSet();
+const inspections=new WeakMap(),inspectionWork=new WeakSet(),launchBudgetWork=new WeakSet(),launchBudgets=new WeakMap();
 const transition=(kind,work)=>{mutations.set(work,kind);return work;};
 const payerLocks=(quote,authority)=>[...new Set([authority,...(quote?.payerLiabilities||[]).map(p=>p.payer),...(quote?.policy.agencyPriceBudget?[quote.policy.agencyPriceBudget.priceSigner]:[])])];
 const scope=(request,quote)=>{const aliasKey=custodyAliasKey(request);return{genesisHash:request.genesisHash,authority:request.authority,payerKeys:payerLocks(quote,request.authority),reservationId:custodyHash({domain:'custody-original-v1',genesisHash:request.genesisHash,authority:request.authority,messageHash:decodeCustodyWire(request.transactionBase64).messageHash}),aliasKey,aliasKeys:[aliasKey,...(quote?.economicAliases||[]).map(a=>custodyAliasKey(request,a))]};};
 const view=row=>({reservationId:row.reservationId,generationId:row.request.generationId,generationIdentityDigest:row.request.generationIdentityDigest,genesisHash:row.request.genesisHash,authority:row.request.authority,family:row.request.family,intentId:row.request.intentId,intentHash:row.request.intentHash,phase:row.request.phase,messageHash:row.messageHash,request:row.request,quote:row.quote,financialAdmission:false});
 export function requireCustodyJournalMutation(work){const kind=mutations.get(work)||custodyManagedFundingMutationKind(work);assert(kind,'Actual private custody journal transition required.');return kind;}
-export function requireCustodyJournalInspection(work){assert(inspectionWork.has(work),'Actual private custody source inspection required.');return 'source-inspection';}
+// A pre-creation readiness check under the same operator + payer locks as
+// reservation. This read-only observation cannot reserve or sign anything.
+export async function inspectStandardVaultBudget({store,generation,balance,maximumDebitLamports,heldId=null}){
+ const {context,policy}=requireDevnetGenerationAdmission(generation),{authority}=policy.generation.deployment;
+ assert(context.custodyBootstrap&&context.store===store&&Number.isSafeInteger(maximumDebitLamports)&&maximumDebitLamports>0);
+ const bank=requireCustodyNativeBalance(balance,{store,authority}),repo=factory.requireOwnedCustodyReservationRepository(store);
+ const inspect=({row,metadata,generationState})=>{
+  assertDevnetGenerationStateCurrent(context,{devnetGenerations:{active:generationState}});
+  if(heldId){
+   const own=metadata.find(r=>r.launchHold?.preparationId===heldId);
+   assert(own?.authority===authority&&BigInt(own.maximumAuthorityDebitLamports)>=BigInt(maximumDebitLamports),'Retained Standard vault capacity unavailable.');
+  }
+  requireCustodyPayerBudgets({liabilities:[{payer:authority,maximumDebitLamports:String(maximumDebitLamports),floorLamports:'3000000000',floorComparison:'gte'}],
+   balances:[bank],metadata,includeNew:!heldId});
+  return {row,facts:true};
+ };
+ launchBudgetWork.add(inspect);
+ const scope={authority,genesisHash:policy.generation.genesisHash,reservationId:custodyHash({domain:'standard-vault-budget',authority})};
+ assert(await repo.inspectSourceAdmission(scope,inspect));assert.equal(factory.requireOwnedCustodyReservationRepository(store),repo);
+ const capacity=Object.freeze({maximumAuthorityDebitLamports:String(maximumDebitLamports)});
+ if(!heldId)launchBudgets.set(capacity,({row,metadata,generationState})=>{
+  assert.equal(factory.requireOwnedCustodyReservationRepository(store),repo);
+  const g=policy.generation;
+  assert(row.kind==='standard-v3-launch-send'&&row.maximumAuthorityDebitLamports===capacity.maximumAuthorityDebitLamports
+   &&row.binding.authority===authority&&row.binding.genesisHash===g.genesisHash&&row.binding.generationId===g.generationId
+   &&row.binding.generationIdentityDigest===generation.publicDescriptor().generationIdentityDigest,'Standard launch hold binding differs.');
+  inspect({row,metadata,generationState});
+ });
+ return capacity;
+}
+export function requireStandardVaultCapacity(capacity,locked){
+ const validate=launchBudgets.get(capacity);assert(validate,'Actual Standard vault balance required.');
+ launchBudgets.delete(capacity);validate(locked);
+}
+function replaceStandardLaunchHold(metadata,request,quote){
+ const setup=quote.nativeSource?.setup;
+ if(!setup?.standardAgency)return metadata;
+ assert(request.adapter.kind==='reward-vault-v1'&&same(request.sources,[{kind:'protected-v3-launch-setup',mint:setup.mint,sourceHash:setup.setupId}]));
+ const own=metadata.filter(r=>r.launchHold&&same(r.launchHold.binding,setup.binding)&&r.authority===request.authority
+  &&r.launchHold.mint===setup.mint&&r.launchHold.signature===setup.native.signature);
+ assert(own.length===1,'Exact retained Standard vault capacity required.');
+ return metadata.filter(r=>r!==own[0]);
+}
+export function requireCustodyJournalInspection(work){if(launchBudgetWork.has(work))return 'launch-budget';assert(inspectionWork.has(work),'Actual private custody source inspection required.');return 'source-inspection';}
 export function requireCustodySourceAdmissionInspection(value,pins={}){const saved=requireScoped(inspections,value,pins,'source admission inspection');saved.check();return structuredClone(saved.descriptor);}
 function exactData(value,required,optional=[]){
  assert(value&&[Object.prototype,null].includes(Object.getPrototypeOf(value)),'Exact custody inspection data required.');const descriptors=Object.getOwnPropertyDescriptors(value),keys=Reflect.ownKeys(descriptors);
@@ -72,7 +115,35 @@ export function createCustodyReservationJournal({store,generation}){
    assert(row.requestHash===custodyHash(request)&&row.quote.requestHash===row.requestHash&&row.quote.messageHash===row.messageHash&&row.quote.economicHash===row.economicHash&&row.maximumAuthorityDebitLamports===row.quote.maximumAuthorityDebitLamports,'Saved custody request/quote identity differs.');
    assert(row.messageHash===wire.messageHash&&row.messageBase64===wire.message.toString('base64')&&same(row.requiredSigners,wire.requiredSigners)&&same(row.walletContributions,wire.signatures)&&row.signing.messageHash===row.messageHash,'Saved custody message or signer inventory differs.');
    assert(request.generationId===descriptor.generationId&&request.generationIdentityDigest===descriptor.generationIdentityDigest&&request.genesisHash===primary().policy.generation.genesisHash&&request.authority===primary().policy.generation.deployment.authority,'Current custody generation reservation differs.');
-   assert(request.family==='reward'&&request.adapter.kind==='reward-vault-v1'&&request.phase==='vault'&&same(row.requiredSigners,[request.authority])&&row.walletContributions.length===0&&row.quote.activeGeneration&&fresh.activeGeneration&&fresh.maximumWalletDebitLamports==='0'&&row.quote.maximumWalletDebitLamports==='0','Fixed authority-only reward vault inspection required.');
+   const direct=request.adapter.kind==='v3-direct-disbursement-sol'&&request.phase==='disbursement';
+   const allocation=(direct||request.adapter.kind==='v3-mint-automation'&&request.phase==='automation'||request.adapter.kind==='v3-reward-funding-sol'&&request.phase==='funding')
+    &&request.sources.length===1&&request.sources[0].kind==='protected-v3-launch';
+   if(allocation){
+    const name=direct?'v3Direct':request.phase==='automation'?'mintAutomation':'v3Funding';
+    assert(fresh.nativeSource[name]?.descriptor?.standard&&same(fresh.nativeSource[name].descriptor,row.quote.nativeSource[name]?.descriptor)
+      &&same(fresh.nativeSource[name].terms,row.quote.nativeSource[name]?.terms));
+    if(direct)assert(fresh.nativeSource[name].before.floor===row.quote.nativeSource[name].before.floor
+      &&same(fresh.quote.rentItems,row.quote.quote.rentItems)&&fresh.quote.networkFeeLamports===row.quote.quote.networkFeeLamports);
+   }
+   const collection=request.adapter.kind==='pump-curve-sol-collection'&&request.phase==='collection'&&request.sources.length===1&&request.sources[0].kind==='protected-v3-launch';
+   const trade=request.phase==='trade-referral'&&request.adapter.kind==='trade-referral-claim-v1'&&request.sources.length===1&&request.sources[0].kind==='app-trade-fee';
+   const role=trade?'referral':collection?'keeper':'authority',signer=trade?primary().policy.generation.appTradeFees.referralVault:primary().policy.generation.deployment[role];
+   if(collection)assert(signer!==request.authority&&fresh.maximumAuthorityDebitLamports==='0'&&fresh.policy.keeper===signer&&fresh.payerLiabilities.length===1&&fresh.payerLiabilities[0].payer===signer);
+   const settlement=request.adapter.kind==='v3-settlement-sol'&&request.phase==='settlement'&&request.sources.length===1&&request.sources[0].kind==='protected-v3-launch';
+   const setup=request.adapter.kind==='reward-vault-v1'&&request.phase==='vault';
+   if(trade){
+    const claim=fresh.nativeSource.tradeReferral;
+    assert(request.family==='reward'&&claim.vault===signer&&same(claim,row.quote.nativeSource.tradeReferral)&&fresh.activeGeneration&&row.quote.activeGeneration
+     &&same(row.requiredSigners,[claim.wallet,signer])&&row.walletContributions.length===1&&row.walletContributions[0].publicKey===claim.wallet
+     &&fresh.maximumAuthorityDebitLamports==='0'&&fresh.maximumWalletDebitLamports===row.quote.maximumWalletDebitLamports
+     &&fresh.payerLiabilities.length===1&&fresh.payerLiabilities[0].payer===signer&&fresh.payerLiabilities[0].maximumDebitLamports===(claim.tokenProgram?'0':claim.amountRaw),'Exact funded trade claimant and referral liability required.');
+   }else if(direct&&request.adapter.input.kind!=='operations'){
+    const a=fresh.nativeSource.v3Direct.descriptor.allocation;
+    assert(allocation&&request.family==='reward'&&fresh.activeGeneration&&row.quote.activeGeneration
+      &&same(row.requiredSigners,[a.recipient,signer])&&row.walletContributions.length===1&&row.walletContributions[0].publicKey===a.recipient
+      &&fresh.maximumWalletDebitLamports===row.quote.maximumWalletDebitLamports&&fresh.maximumWalletDebitLamports===fresh.quote.networkFeeLamports
+      &&fresh.quote.feePayer===a.recipient&&fresh.maximumAuthorityDebitLamports===fresh.quote.authorityRentLamports);
+   }else assert(request.family==='reward'&&(allocation||collection||settlement||setup)&&same(row.requiredSigners,[signer])&&row.walletContributions.length===0&&row.quote.activeGeneration&&fresh.activeGeneration&&fresh.maximumWalletDebitLamports==='0'&&row.quote.maximumWalletDebitLamports==='0','Fixed authority-only custody inspection required.');
    assert(fresh.requestHash===row.requestHash&&fresh.economicHash===row.economicHash&&fresh.messageHash===row.messageHash&&fresh.messageBase64===row.messageBase64&&same(fresh.requiredSigners,row.requiredSigners)&&same(fresh.walletContributions,row.walletContributions),'Fresh custody request/message quote differs.');
    assert(same(fresh.policy,row.quote.policy)&&BigInt(fresh.maximumAuthorityDebitLamports)<=BigInt(row.maximumAuthorityDebitLamports),'Fresh custody maximum or fixed policy differs.');requireCustodyPayerCompatibility(row.quote.payerLiabilities,fresh.payerLiabilities);
    assert(Number.isSafeInteger(databaseNow)&&databaseNow>0&&metadata.filter(r=>r.reservationId===row.reservationId).length===1,'Actual complete custody metadata and database clock required.');
@@ -83,8 +154,8 @@ export function createCustodyReservationJournal({store,generation}){
    // retain every unresolved hold indefinitely, and use the saved maxima.
    requireCustodyPayerBudgets({liabilities:row.quote.payerLiabilities,balances:fresh.payerBalances,metadata,includeNew:false});
    if(p.operation==='custody-sign'){
-    assert(p.signerPublicKey===request.authority&&!row.original&&!row.transport&&!(row.contributions||[]).length,'Initial custody authority signature opportunity unavailable.');
-    if(ticket){const actual=row.signerInvocations||[];assert(actual.length===1&&same(actual[0],ticket.descriptor.invocation)&&actual[0].publicKey===request.authority&&actual[0].messageHash===row.messageHash&&actual[0].policyChecked===true&&actual[0].policy?.role==='authority'&&actual[0].policy.signer===request.authority&&actual[0].policy.decision==='signed'&&actual[0].policy.messageHash===row.messageHash&&actual[0].policy.quoteHash===p.scope.quoteHash,'Actual expected custody authority invocation differs.');}
+    assert(p.signerPublicKey===signer&&!row.original&&!row.transport&&!(row.contributions||[]).length,'Initial custody authority signature opportunity unavailable.');
+    if(ticket){const actual=row.signerInvocations||[];assert(actual.length===1&&same(actual[0],ticket.descriptor.invocation)&&actual[0].publicKey===signer&&actual[0].messageHash===row.messageHash&&actual[0].policyChecked===true&&actual[0].policy?.role===role&&actual[0].policy.signer===signer&&actual[0].policy.decision==='signed'&&actual[0].policy.messageHash===row.messageHash&&actual[0].policy.quoteHash===p.scope.quoteHash,'Actual expected custody authority invocation differs.');}
     else assert(!(row.signerInvocations||[]).length,'Prior custody signer invocation permits recovery only.');
    }else{
     const original=row.original;assert(original&&original.wireHash===p.wireHash,'Exact complete retained custody original required.');const signed=decodeCustodyWire(original.transactionBase64);assert(signed.messageHash===row.messageHash&&signed.wireHash===original.wireHash&&signed.message.toString('base64')===row.messageBase64&&same(signed.requiredSigners,row.requiredSigners)&&signed.signatures.length===row.requiredSigners.length&&same(signed.signatures,original.signatures)&&original.signature===signed.signatures[0].signature,'Retained custody original identity differs.');
@@ -141,7 +212,7 @@ export function createCustodyReservationJournal({store,generation}){
     if(row){assert(row.economicHash===quote.economicHash&&row.messageHash===quote.messageHash,'Custody alias/original economic intent cannot change.');return{row};}
     assert(!alias,'Custody action already has a permanent original.');const floor=Math.max(0,...metadata.map(r=>r.terminalSlot||0));assert(quote.balance.slot>=floor,'Fresh balance must include all native terminal slots.');
     assert(!metadata.some(r=>r.resourceKey===request.resourceKey&&r.terminalSlot===null&&(quote.policy.resourceMode!=='shared'||r.resourceMode!=='shared')),'Unresolved custody resource already reserved.');
-    requireCustodyPayerBudgets({liabilities:quote.payerLiabilities,balances:quote.payerBalances,metadata,includeNew:true});const amount=BigInt(quote.maximumAuthorityDebitLamports);
+    requireCustodyPayerBudgets({liabilities:quote.payerLiabilities,balances:quote.payerBalances,metadata:replaceStandardLaunchHold(metadata,request,quote),includeNew:true});const amount=BigInt(quote.maximumAuthorityDebitLamports);
     requireCustodyCommunityMintBudget({request,policy:quote.policy,metadata,maximumDebitLamports:quote.maximumAuthorityDebitLamports});
     requireCustodyAgencyPriceBudget({budget:quote.policy.agencyPriceBudget,metadata,databaseNow});
     if(request.family==='developer'){const spent=metadata.filter(r=>r.family==='developer'&&(r.terminalSlot===null||r.terminalAt>=databaseNow-86400000)).reduce((n,r)=>n+BigInt(r.maximumAuthorityDebitLamports),0n);assert(spent+amount<=20000000n,'Developer rolling custody budget exhausted.');}

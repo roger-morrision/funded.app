@@ -1,35 +1,57 @@
 // Shared "Claim all" loop for creator fees, X rewards and referral rewards. Rewards stay in
-// each coin's on-chain vaults; one click pays every coin in turn (one payout per group, which
-// already combines all of that group's unpaid collections). The list is reloaded after each
-// payout. A group still being verified, or failing, is skipped so the others are still paid.
-// With `together` (see wallet-claim.js) every group is claimed at once and the wallet approves
-// all of their transactions in one step; claimGroup gets `wrap` for its request function.
+// each coin's on-chain vaults. A group can contain one or more unpaid collections.
+// A group still being verified, or failing, is skipped so the others are still paid.
+// A coordinated click finishes shared wallet approval before starting the
+// individual Standard claims. Serial requests have their own relay and result.
+export function sequenceClaimApprovals(together,lists) {
+  let release;
+  let next=new Promise(resolve=>{release=resolve;});
+  return {...together,
+    finishGrouped(){if(--lists===0)release();},
+    enqueueIndividual(claim){
+      const task=next.then(claim);
+      next=task.catch(()=>{});
+      return task;
+    },
+  };
+}
+
 export async function claimAllGroups({load,claimGroup,maxSteps=60,together=null}) {
   const skipped=new Set(),failures=[],paidCoins=new Set();
   let paidLamports=0n,pending=0;
-  if(together){
-    let groups=[];
-    try{groups=(await load()||[]).slice(0,maxSteps);}finally{together.join(groups.length);}
-    await Promise.all(groups.map(async group=>{
-      const task=together.task();
-      try{
-        const outcome=await claimGroup(group,task.wrap);
-        if(outcome==='paid'){paidLamports+=BigInt(group.amountLamports||0);paidCoins.add(group.mint);}else pending++;
-      }catch(error){failures.push({mint:group.mint,key:group.key,error:error?.message||'Claim unavailable.'});}
-      finally{task.done();}
-    }));
-    return {paidLamports,paidCoins:paidCoins.size,pending,failures};
-  }
-  for(let step=0;step<maxSteps;step++){
-    const group=(await load()||[]).find(item=>!skipped.has(item.key));
-    if(!group)break;
+  async function claim(group,wrap) {
     try{
-      const outcome=await claimGroup(group);
+      const outcome=await claimGroup(group,wrap);
       if(outcome==='paid'){paidLamports+=BigInt(group.amountLamports||0);paidCoins.add(group.mint);}
       else{pending++;skipped.add(group.key);}
     }catch(error){
       failures.push({mint:group.mint,key:group.key,error:error?.message||'Claim unavailable.'});
       skipped.add(group.key);
+    }
+  }
+  if(together){
+    const grouped=[],individual=[];
+    try{
+      try{
+        for(const group of (await load()||[]).slice(0,maxSteps)){
+          (group.individualApproval?individual:grouped).push(group);
+        }
+      }finally{together.join(grouped.length);}
+      await Promise.all(grouped.map(async group=>{
+        const task=together.task();
+        try{await claim(group,task.wrap);}finally{task.done();}
+      }));
+    }finally{together.finishGrouped?.();}
+    for(const group of individual){
+      if(together.enqueueIndividual)await together.enqueueIndividual(()=>claim(group));
+      else await claim(group);
+    }
+  }else{
+    for(let step=0;step<maxSteps;step++){
+      const group=(await load()||[]).find(item=>!skipped.has(item.key));
+      if(!group)break;
+      if(group.individualApproval)skipped.add(group.key);
+      await claim(group);
     }
   }
   return {paidLamports,paidCoins:paidCoins.size,pending,failures};

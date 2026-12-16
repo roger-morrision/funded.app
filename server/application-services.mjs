@@ -49,6 +49,7 @@ export async function startApplicationServices(context){
     productMetrics:context.productMetrics,qaSourceFence:configuredQaSourceFenceShutdown,
     ...(context.walletReferralClient?{walletReferralClient:context.walletReferralClient}:{}),
     ...(context.custodyClient?{custodyClient:context.custodyClient}:{}),
+    ...(context.mainnetLaunch?{mainnetLaunch:context.mainnetLaunch}:{}),
   };
   let rollback;
   const onStartupFailure=listenerDrain=>rollback??=rollbackStartup(shutdownServices,store,listenerDrain).then(confirmed=>{
@@ -56,6 +57,7 @@ export async function startApplicationServices(context){
     return confirmed;
   });
   try{
+    if(!startupSignals.signal)await shutdownServices.mainnetLaunch?.start();
     if(!startupSignals.signal)shutdownServices.shareCleanup=await startShareVisitCleanup({store});
     if(startupSignals.signal){
       if(!await onStartupFailure())throw Error('Startup shutdown completion unconfirmed.');

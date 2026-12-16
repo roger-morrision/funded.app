@@ -6,8 +6,9 @@ import {createLaunchReviewController} from '../../src/app/controllers/launch-rev
 test('atomic registration sends the saved transaction authorization without a wallet message',async()=>{
  let messages=0,posts=0;
  const policy={mint:'mint',signature:'signature',policyAuthorization:{kind:'atomic-launch-v1',version:1,intentHash:'a'.repeat(64),metadataStatementHash:'b'.repeat(64)}};
- const app={assertWalletSessionCurrent(){},setLaunchStatus(){},recordLaunchEvent(){},apiRequest:async(_,request)=>{posts++;assert.equal(request.body,policy);return{available:true,data:{mint:'mint',cluster:'devnet',onchainVerified:true}};}};
- await finishLaunchRegistration(app,{policy,session:{provider:{signMessage(){messages++;throw Error('unexpected approval');}}},storage:{removeItem(){}}});
+ Object.assign(policy,{creatorWallet:'creator',cluster:'devnet',pumpFeeRoute:{transaction:policy.signature}});
+ const app={assertWalletSessionCurrent(){},setLaunchStatus(){},recordLaunchEvent(){},apiRequest:async(_,request)=>{posts++;assert.equal(request.body,policy);return{available:true,data:{...policy,onchainVerified:true}};}};
+ await finishLaunchRegistration(app,{policy,session:{address:'creator',provider:{signMessage(){messages++;throw Error('unexpected approval');}}},storage:{getItem:()=>JSON.stringify(policy),removeItem(){}}});
  assert.equal(messages,0);assert.equal(posts,1);
 });
 
@@ -44,8 +45,8 @@ test('normal launch completion registers its exact atomic receipt without Portfo
  const app={assertWalletSessionCurrent(){},setLaunchStatus(){},recordLaunchEvent(){},apiRequest:async(_,request)=>{
    posts++;assert.equal(request.body.signature,'confirmed-original-receipt');
    assert.equal(request.body.pumpFeeRoute.transaction,'confirmed-original-receipt');
-   return{available:true,data:{mint:'mint',cluster:'devnet',onchainVerified:true}};
+   return{available:true,data:{...policy,onchainVerified:true}};
  }};
- await finishLaunchRegistration(app,{policy,session:{provider:{signMessage(){messages++;throw Error('unexpected approval');}}},storage:{removeItem(){}}});
+ await finishLaunchRegistration(app,{policy,session:{address:'creator',provider:{signMessage(){messages++;throw Error('unexpected approval');}}},storage:{getItem:()=>JSON.stringify(policy),removeItem(){}}});
  assert.equal(posts,1);assert.equal(messages,0);
 });

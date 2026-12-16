@@ -45,6 +45,7 @@ export async function fetchVerifiedPoolSnapshot(...args) { const sdk = await imp
 // sign and send the exact instructions we built, then confirm on-chain.
 async function submitPumpViaWallet(input, prepared) {
   const { Transaction } = await import('@solana/web3.js');
+  const { default: bs58 } = await import('bs58');
   const { waitForSignatureConfirmation } = await import('../../../funded-burn.js');
   const { connection, provider, onStatus = () => {}, onPrepared = () => {}, assertWalletCurrent = () => {} } = input;
   if (prepared.side !== input.side || prepared.inputAmount !== Number(input.amount)) throw Error('The trade quote no longer matches the selected trade.');
@@ -53,16 +54,22 @@ async function submitPumpViaWallet(input, prepared) {
   const transaction = new Transaction({ recentBlockhash: latest.blockhash, feePayer: prepared.user }).add(...prepared.instructions);
   assertWalletCurrent();
   const sent = await provider.signAndSendTransaction(transaction, { skipPreflight: false, preflightCommitment: 'confirmed', maxRetries: 2 });
-  assertWalletCurrent();
-  const signature = typeof sent === 'string' ? sent : typeof sent?.signature === 'string' ? sent.signature : null;
+  const receipt = sent?.signature ?? sent;
+  const signature = typeof receipt === 'string' ? receipt : receipt instanceof Uint8Array && receipt.length === 64 ? bs58.encode(receipt) : null;
   if (!signature) throw Error('Wallet did not return a trade signature. Check your wallet activity before retrying.');
   const lastValidBlockHeight = latest.lastValidBlockHeight;
-  await onPrepared({ signature, lastValidBlockHeight, blockhash: latest.blockhash });
-  onStatus('Confirming trade on Solana…');
   try {
+    // The provider has already submitted. Retain its receipt even after logout.
+    await onPrepared({ signature, lastValidBlockHeight, blockhash: latest.blockhash });
+    assertWalletCurrent();
+    onStatus('Confirming trade on Solana…');
     const confirmation = await waitForSignatureConfirmation(connection, { signature, lastValidBlockHeight, commitment: 'confirmed', pollIntervalMs: 1500 });
     if (!confirmation?.value || confirmation.value.err) throw Error(`Trade did not confirm successfully${confirmation?.value?.err ? `: ${JSON.stringify(confirmation.value.err)}` : '.'}`);
-  } catch (error) { error.signature = signature; error.lastValidBlockHeight = lastValidBlockHeight; throw error; }
+  } catch (error) {
+    try { error.signature = signature; error.lastValidBlockHeight = lastValidBlockHeight; }
+    catch { throw Object.assign(new Error(error?.message || 'Trade receipt verification is pending.', { cause: error }), { signature, lastValidBlockHeight }); }
+    throw error;
+  }
   return { ...prepared, signature, lastValidBlockHeight, confirmedAt: new Date().toISOString() };
 }
 const walletSends = provider => typeof provider?.signAndSendTransaction === 'function' && !provider.remoteMobile;

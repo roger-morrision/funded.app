@@ -51,12 +51,12 @@ export function createTradeReferralQuoteProvider(appState){
     return freeze(structuredClone(validateTradeReferralQuote(response.data,input,appState)));
   };
 }
-export async function loadTradeReferralClaims(appState,session){
+export async function loadTradeReferralClaims(appState,session,{signal}={}){
   if(appState.APP_CLUSTER!=='devnet')return {wallet:session.address,claims:[]};
   if(!appState.serviceFeeConfig)await refreshServiceFees(appState);
   const config=appState.serviceFeeConfig?.tradeReferrals;
   if(!config?.enabled&&!config?.claimsEnabled)return {wallet:session.address,claims:[]};
-  const response=await appState.apiRequest(`/api/trade-referrals/claims?wallet=${encodeURIComponent(session.address)}`);
+  const response=await appState.apiRequest(`/api/trade-referrals/claims?wallet=${encodeURIComponent(session.address)}`,signal?{signal}:undefined);
   if(!response.available||response.data?.wallet!==session.address||!Array.isArray(response.data.claims))throw new Error('Trading-fee referral claims are unavailable.');
   if(response.data.claims.some(row=>row.source!=='app-trade-fee'||row.recipient!==session.address||!raw(row.amountRaw)
     ||![1,2,3].includes(row.level)||!ADDRESS.test(row.quoteMint)||!Number.isInteger(row.quoteDecimals)||row.quoteDecimals<0||row.quoteDecimals>18

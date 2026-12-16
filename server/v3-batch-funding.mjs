@@ -15,8 +15,10 @@ export function validBatchRow(row,source){
   const batch=row?.batch;
   if(!batch||!/^[a-f0-9]{64}$/.test(String(batch.withdrawalId||''))||!Array.isArray(batch.sources)||batch.sources.length<2)return false;
   let total=0n;
+  const seen=new Set();
   for(const item of batch.sources){
-    if(!item||typeof item.source!=='string'||!/^[1-9]\d*$/.test(String(item.amount)))return false;
+    if(!item||typeof item.source!=='string'||!item.source||seen.has(item.source)||!/^[1-9]\d*$/.test(String(item.amount)))return false;
+    seen.add(item.source);
     total+=BigInt(item.amount);
   }
   const mine=batch.sources.find(item=>item.source===source);

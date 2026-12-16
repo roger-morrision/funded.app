@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {isDeepStrictEqual as same} from 'node:util';
 import {PublicKey} from '@solana/web3.js';
 import bs58 from 'bs58';
+import {requireStandardLaunchArchive} from './custody-launch-wallet.mjs';
 import {canonicalLaunchPolicy} from '../launch-policy-auth.js';
 import {requireDevnetGenerationCustodyResident} from './devnet-generation-custody.mjs';
 import {requireDevnetGenerationLaunchPreparationIdentity} from './devnet-generation-admission.mjs';
@@ -51,6 +52,9 @@ export function createLaunchSetupProducer(options){
   assert.equal(verified.launchPolicyHash,launchPolicyHash,'Verified creator policy differs.');const proof=created.proof;
   assert(proof.mint===input.mint&&proof.signature===input.signature&&proof.feePayer===prepared.creator&&Number.isSafeInteger(proof.slot)&&proof.slot>g.baseline.slot&&proof.slot>prepared.absence.slot&&Number.isSafeInteger(proof.blockTime)&&proof.blockTime>0,'Actual new native launch birth required.');
   await current();const row={version:1,mint:input.mint,preparationId:input.preparationId,kind:'reward-vault',stage:'native-created-setup-pending',binding,creator:prepared.creator,metadataStatementHash:prepared.metadataStatementHash,launchPolicyHash,canonicalPolicy,registration:input.registration,native:{signature:input.signature,slot:proof.slot,blockTime:proof.blockTime,tokenProgram:proof.tokenProgram},absenceSlot:prepared.absence.slot,createdUnderRuntimeReleaseDigest:prepared.createdUnderRuntimeReleaseDigest,financialAdmission:false};
+  if(canonicalPolicy.marketingAgency){
+   await requireStandardLaunchArchive({store,binding,setup:row});check();
+  }
   return{setupId:devnetGenerationDigest({domain:'funded.launch.reward-vault.setup.v1',...row}),...row};
  }
  function response(row){assert(row?.version===1&&hex(row.setupId)&&same(row.binding,binding)&&row.kind==='reward-vault'&&row.stage==='native-created-setup-pending','Actual retained launch setup differs.');const cap=Object.freeze({});identities.set(cap,{row:structuredClone(row),generation,storeIdentity,check});return{schemaVersion:1,setupId:row.setupId,mint:row.mint,stage:row.stage,setupIdentity:cap,financialAdmission:false};}

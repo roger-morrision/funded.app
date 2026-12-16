@@ -60,6 +60,7 @@ export function createFeeReadinessController(appState) {
         address:verified.address.toBase58(), programId:config.programId,
         scope:'per-mint-v3', v3FeeRouter:{ programId:config.programId,
           initialAuthority:config.initialAuthority, split:config.protocolSplit,...(config.generationAdmission?{generationAdmission:config.generationAdmission}:{}),...(config.agency?{agency:config.agency}:{}),
+          ...(config.standardLaunch===true?{standardLaunch:true,reserve:config.reserve,serviceFees:config.serviceFees}:{}),
           ...(config.atomicLaunchV1?.enabled===true&&config.atomicLaunchV1.version===1?{atomicLaunchV1:config.atomicLaunchV1}:{}) } };
       window.dispatchEvent(new CustomEvent('funded:agency-readiness',{detail:{active:Boolean(config.agency)}}));
       if (addressNode) addressNode.textContent = 'Derived for each new mint';

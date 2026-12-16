@@ -1,12 +1,17 @@
-// App-purpose resident client. The app owns a sanitized SQL reader and sends
-// fixed preparation/reservation IDs only; it cannot retrieve custody contributions.
+// The app reads redacted history and submits fixed preparation identities.
+// Only an earning wallet's verified partial can accompany a direct claim.
 import assert from 'node:assert/strict';
 import {PublicKey} from '@solana/web3.js';
+import bs58 from 'bs58';
+import {recordedPumpCollectionPins} from './custody-native-pump-collection-adapter.mjs';
+import {recordedSettlementPins} from './custody-native-v3-settlement-adapter.mjs';
 import {requirePostgresStoreIdentity,requirePostgresStoreIsolation,requireOwnedCustodyHistoryReader} from './postgres-store.mjs';
-import {requireDevnetGenerationAdmission} from './devnet-generation-admission.mjs';
+import {requireDevnetGenerationAdmission,requireDevnetGenerationSourceIdentity} from './devnet-generation-admission.mjs';
 import {validateDevnetGenerationCustodyAPISelection} from './devnet-generation-policy.mjs';
-import {custodyPreparationPublicData} from './custody-preparation-public-data.mjs';
-import {custodyHash} from './custody-native-costs.mjs';
+import {projectedStandardFunding,isManagedFunding} from './custody-standard-funding.mjs';
+import {custodyPreparationPublicData,custodyFundingPublicData} from './custody-preparation-public-data.mjs';
+import {directAdapter,isDirectCategory,validateDirectWallet} from './custody-standard-disbursement.mjs';
+import {custodyHash,decodeCustodyWire} from './custody-native-costs.mjs';
 import {readCustodyResidentToken} from './custody-resident-token.mjs';
 import {trackProcessOperation} from './process-lifecycle.mjs';
 const clients=new WeakMap();
@@ -40,26 +45,74 @@ export function createCustodyResidentClient(options){
   return JSON.parse(Buffer.concat(chunks).toString('utf8'));
  }
  function recoveryData(data){const {unsignedTransactionBase64,...facts}=data;return{...facts,status:'recovery-only',originalOnly:true};}
- function preparationInput(value){const input=exact(value,['kind','inputs']);assert.equal(input.kind,'reward-vault','Unsupported fixed app preparation kind.');const fields=exact(input.inputs,['mint']);assert(typeof fields.mint==='string'&&String(new PublicKey(fields.mint))===fields.mint,'Canonical fixed preparation mint required.');return{kind:input.kind,fields};}
- async function retainPreparation(raw,fields){
-  const pins={generationId:g.generationId,authority:g.deployment.authority,programId:g.deployment.programId,programDataSha256:g.deployment.programDataSha256,mint:fields.mint};
-  let data=custodyPreparationPublicData(raw,pins);await current();typedApp();const alias=aliases.get(fields.mint),prior=preparations.get(data.preparationId);assert(!alias||alias===data.preparationId,'Retained preparation alias changed.');
+ const aliasKey=(fields,kind)=>fields.category?[kind,fields.mint,fields.collectionSignature,fields.category].join(':'):fields.settledLamports?'collection:'+fields.mint+':'+fields.settledLamports:fields.collectionSignature?'settlement:'+fields.mint+':'+fields.collectionSignature:fields.mint;
+ function preparationInput(value){
+  const input=exact(value,['kind','inputs']),collection=input.kind==='pump-curve-sol-collection',settlement=input.kind==='v3-settlement-sol';
+  const funding=input.kind===directAdapter||isManagedFunding(input.kind);
+  assert(funding||collection||settlement||input.kind==='reward-vault','Unsupported fixed app preparation kind.');
+  const fields=exact(input.inputs,funding?['mint','collectionSignature','category']:collection?['mint','settledLamports']:settlement?['mint','collectionSignature']:['mint']);
+  if(collection)assert(typeof fields.settledLamports==='string'&&/^(0|[1-9]\d{0,19})$/.test(fields.settledLamports));
+  assert(typeof fields.mint==='string'&&String(new PublicKey(fields.mint))===fields.mint,'Canonical fixed preparation mint required.');
+  if(funding)assert(isDirectCategory(fields.category)?(input.kind===directAdapter||input.kind==='v3-mint-automation'&&fields.category==='operations'):input.kind!==directAdapter&&['community','holder-reward'].includes(fields.category));
+  if(funding||settlement){const s=fields.collectionSignature;assert(typeof s==='string'&&s.length<=88&&bs58.decode(s).length===64,'Canonical collection signature required.');}
+  return{kind:input.kind,fields};
+ }
+ const inspectSuccessor=value=>run(async()=>{
+  const {preparationId,successorId}=exact(value,['preparationId','successorId']);
+  const hash=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
+  assert(hash(preparationId)&&hash(successorId)&&preparationId!==successorId);
+  const response=await postPrepared('inspect-successor',{schemaVersion:1,preparationId,successorId});
+  const proof=exact(await publicResponse(response),['schemaVersion','status','mint','generationId','generationIdentityDigest','previousPreparationId',
+    'previousMessageHash','preparationId','messageHash','intentHash','financialAdmission']);
+  assert(proof.schemaVersion===1&&proof.status==='unsigned-successor'&&proof.previousPreparationId===preparationId&&proof.preparationId===successorId
+   &&proof.generationId===g.generationId&&proof.generationIdentityDigest===generation.publicDescriptor().generationIdentityDigest
+   &&String(new PublicKey(proof.mint))===proof.mint&&hash(proof.previousMessageHash)&&hash(proof.messageHash)&&proof.previousMessageHash!==proof.messageHash
+   &&hash(proof.intentHash)&&proof.financialAdmission===false);
+  await current();typedApp();return proof;
+ });
+ async function retainPreparation(raw,fields,kind){
+  const pins=fields.settledLamports?recordedPumpCollectionPins(await store.read(),g,fields.mint)
+    :fields.collectionSignature?recordedSettlementPins(await store.read(),g,fields.mint,fields.collectionSignature)
+    :{generationId:g.generationId,authority:g.deployment.authority,programId:g.deployment.programId,programDataSha256:g.deployment.programDataSha256,mint:fields.mint};
+  if(fields.settledLamports)assert.equal(fields.settledLamports,pins.settledLamports);
+  let data;
+  if(fields.category){
+   const {mint,collectionSignature,category}=fields;
+   const source=requireDevnetGenerationSourceIdentity(await generation.inspectSource({source:{kind:'protected-v3-launch',mint}}));
+   assert(source.generation===generation);
+   const state=await store.read();
+   data=custodyFundingPublicData(raw,kind,projectedStandardFunding({g,binding:source,sourceHash:source.sourceHash,env,
+    launch:state.launches[mint],collection:state.collections[collectionSignature],settlement:state.v3Settlements[collectionSignature],kind:category}));
+  }else data=await custodyPreparationPublicData(raw,pins);
+  await current();typedApp();const key=aliasKey(fields,kind),alias=aliases.get(key),prior=preparations.get(data.preparationId);
+  if(alias&&alias!==data.preparationId){
+   const old=preparations.get(alias),previous=old.data;
+   const proof=await inspectSuccessor({preparationId:alias,successorId:data.preparationId});
+   assert(kind===previous.kind&&previous.walletSigners.length===data.walletSigners.length&&previous.walletSigners[0]===data.walletSigners[0]
+    &&previous.intentId===data.intentId&&previous.intentHash===data.intentHash&&previous.messageHash!==data.messageHash
+    &&proof.mint===fields.mint&&proof.previousMessageHash===previous.messageHash&&proof.messageHash===data.messageHash
+    &&proof.intentHash===data.intentHash&&(!data.walletSigners.length||data.lastValidBlockHeight>previous.lastValidBlockHeight),'Retained preparation alias changed.');
+   assert(!await preparedHistory(old));
+   await current();typedApp();
+   assert([alias,data.preparationId].includes(aliases.get(key)),'A newer owner preparation is retained.');
+   old.recoveryOnly=true;old.data=recoveryData(previous);
+  }
   if(prior){assert(prior.mint===fields.mint&&['kind','intentId','intentHash','phase','messageHash'].every(name=>prior.data[name]===data[name]),'Retained preparation identity changed.');if(prior.recoveryOnly)data=recoveryData(data);}
   const reservationId=custodyHash({domain:'custody-original-v1',genesisHash:g.genesisHash,authority:g.deployment.authority,messageHash:data.messageHash}),saved={mint:fields.mint,data:structuredClone(data),reservationId,recoveryOnly:data.status==='recovery-only'};
-  preparations.set(data.preparationId,saved);aliases.set(fields.mint,data.preparationId);return structuredClone(saved.data);
+  preparations.set(data.preparationId,saved);aliases.set(aliasKey(fields,kind),data.preparationId);return structuredClone(saved.data);
  }
  const prepare=value=>run(async()=>{
   const {kind,fields}=preparationInput(value);
   try{
-   const response=await postPrepared('prepare',{schemaVersion:1,kind,inputs:fields});return await retainPreparation(await publicResponse(response),fields);
+   const response=await postPrepared('prepare',{schemaVersion:1,kind,inputs:fields});return await retainPreparation(await publicResponse(response),fields,kind);
   }catch{throw pending();}
  });
  const inspectPreparation=value=>run(async()=>{
   const {kind,fields}=preparationInput(value);
   try{
    const response=await postPrepared('inspect-preparation',{schemaVersion:1,kind,inputs:fields}),result=exact(await publicResponse(response),['schemaVersion','preparation']);assert.equal(result.schemaVersion,1);
-   if(result.preparation===null){await current();typedApp();assert(!aliases.has(fields.mint),'A retained preparation alias cannot disappear.');return null;}
-   return await retainPreparation(result.preparation,fields);
+   if(result.preparation===null){await current();typedApp();assert(!aliases.has(aliasKey(fields,kind)),'A retained preparation alias cannot disappear.');return null;}
+   return await retainPreparation(result.preparation,fields,kind);
   }catch{throw pending();}
  });
  function retained(value){typedApp();const input=exact(value,['preparationId']);assert(typeof input.preparationId==='string'&&/^[a-f0-9]{64}$/.test(input.preparationId),'Exact retained preparation ID required.');const saved=preparations.get(input.preparationId);assert(saved,'Actual retained app preparation required.');return saved;}
@@ -72,8 +125,11 @@ export function createCustodyResidentClient(options){
   const saved=retained(value);let record=preparedStatus(saved);
   try{
    await current();typedApp();record=await preparedHistory(saved)||record;
-   // A persisted native terminal is immutable history, not another execution.
-   if(record.originalArchived===true&&['succeeded','failed','expired'].includes(record.terminalOutcome))return record;
+   // A successful journal entry can precede its public launch, collection or settlement.
+   // Reconcile the immutable original even when the caller requested execution.
+   const projectSuccess=[directAdapter,'reward-vault','v3-settlement-sol','pump-curve-sol-collection','v3-reward-funding-sol'].includes(saved.data.kind)&&record.terminalOutcome==='succeeded';
+   if(record.originalArchived===true&&['succeeded','failed','expired'].includes(record.terminalOutcome)&&!projectSuccess)return record;
+   if(projectSuccess)operation='recover';
    if(operation==='execute'&&saved.recoveryOnly)throw pending(record);
    const response=await postPrepared(operation,{schemaVersion:1,preparationId:saved.data.preparationId});await response.body?.cancel();const actual=await preparedHistory(saved);record=actual||record;if(!response.ok||operation==='execute'&&!actual)throw pending(record);return record;
   }catch{throw pending(record);}
@@ -88,8 +144,19 @@ export function createCustodyResidentClient(options){
    await response.body?.cancel();record=await read(locked);if(!response.ok)throw pending(record);return record;
   }catch{throw pending(record);}
  }
+ const submitDirectWallet=value=>run(async()=>{
+  const {preparationId,walletTransactionBase64}=exact(value,['preparationId','walletTransactionBase64']);
+  const saved=retained({preparationId}),d=saved.data;
+  assert(d.kind===directAdapter&&!saved.recoveryOnly&&d.walletSigners.length===1);
+  validateDirectWallet(decodeCustodyWire(d.unsignedTransactionBase64),decodeCustodyWire(walletTransactionBase64),d.walletSigners[0]);
+  const response=await postPrepared('submit-wallet',{schemaVersion:1,preparationId,walletTransactionBase64});
+  const result=exact(await publicResponse(response),['schemaVersion','preparationId','status','messageHash','financialAdmission']);
+  assert(result.schemaVersion===1&&result.preparationId===preparationId&&result.messageHash===d.messageHash
+   &&result.status==='wallet-signature-retained'&&result.financialAdmission===false);
+  return true;
+ });
  const client=Object.freeze({
-  prepare,inspectPreparation,executePrepared:input=>preparedRequest(input,'execute'),recoverPrepared:input=>preparedRequest(input,'recover'),
+  prepare,inspectPreparation,inspectSuccessor,submitDirectWallet,executePrepared:input=>preparedRequest(input,'execute'),recoverPrepared:input=>preparedRequest(input,'recover'),
   readHistory:input=>run(()=>read(scope(input))),
   execute:input=>run(()=>{const locked=scope(input);return request(locked,'execute');}),
   recover:input=>run(()=>{const locked=scope(input);return request(locked,'recover');}),

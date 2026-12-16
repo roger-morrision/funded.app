@@ -2,8 +2,61 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {PublicKey} from '@solana/web3.js';
 import {createKeeperCollectionRoutes} from '../server/routes/keeper-collection.mjs';
+import {deriveMintRouterV3} from '../mint-router-v3.js';
 const address=byte=>new PublicKey(Buffer.alloc(32,byte)).toBase58();
 const mint=address(1),programId=address(2),router=address(3),signature='2'.repeat(88);
+function journalFixture({status='verification-pending',afterSign=()=>{},noFees=false}={}){
+ const router=String(deriveMintRouterV3(programId,mint).address),alertKey='fee-collect:'+mint;
+ const state={launches:{[mint]:{mint,creator:router,creatorWallet:address(8),cluster:'devnet',onchainVerified:true,
+  pumpFeeRoute:{scope:'per-mint-v3',verified:true,router,programId,initialAuthority:address(6),protocolSplit:{}}}},collections:{},alerts:{}};
+ const identity={mint,router,programId,cluster:'devnet',signature,scope:'per-mint-v3'};
+ const original={signedTransaction:'private-signed-original',wireHash:'b'.repeat(64),messageHash:'c'.repeat(64),blockhash:address(9),lastValidBlockHeight:75};
+ const response={},handler=createKeeperCollectionRoutes({solanaCluster:'devnet',env:{FUNDED_V3_FEE_ROUTER_PROGRAM_ID:programId,FUNDED_V3_PROGRAM_DATA_SHA256:'d'.repeat(64)},
+  requireAuthorized:()=>true,body:async()=>({mint,signature}),
+  store:{read:async()=>structuredClone(state),readLaunch:async()=>state.launches[mint],update:async change=>change(state)},
+  collectPumpCreatorFees:async({onSigned})=>{
+   await onSigned({...identity,...original,status:'verification-pending',attribution:'unverified',onchainVerified:false});
+   const result={...identity,status,onchainVerified:status==='collected',...(status==='collected'?{collectedLamports:12,claimId:'a'.repeat(64)}:{})};
+   afterSign({state,result,alertKey});return result;
+  },connectionFactory:()=>({}),verifyV3LaunchRouterReadiness:async()=>({ready:true,configuredRouter:router}),
+  loadFinalizedV3PumpCollection:async()=>noFees?null:{...identity,slot:30,expectedLamports:12n,claimId:Buffer.alloc(32,7)},
+  isNoFeeCollection:async()=>noFees?{slot:30}:null,
+  respond:(_res,status,data)=>Object.assign(response,{status,data})});
+ const request=async(path='collect')=>{await handler({method:'POST'},{},new URL('http://local/api/keeper/'+path));return structuredClone(response);};
+ return {request,state,original,alertKey};
+}
+test('ordinary collection preserves the signed journal through pending, success and reconciliation without returning wire bytes',async()=>{
+ for(const options of [{status:'collected'},{},{noFees:true}]){
+  const {request,state,original}=journalFixture(options);
+  const result=await request();assert.equal(result.status,200);assert.equal(result.data.signedTransaction,undefined);
+  const check=()=>{for(const [key,value] of Object.entries(original))assert.equal(state.collections[signature][key],value,key);};
+  check();
+  if(options.status!=='collected'){
+   const recovered=await request('reconcile-v3-collection');assert.equal(recovered.status,200);
+   assert.equal(recovered.data.status,options.noFees?'no-fees':'collected');assert.equal(recovered.data.signedTransaction,undefined);check();
+  }
+ }
+});
+test('ordinary collection cannot replace the journal or release another attempt after signing',async()=>{
+ for(const afterSign of [
+  ({result})=>result.signature='3'.repeat(88),
+  ({result})=>result.signedTransaction='replacement',
+  ({state,alertKey})=>state.alerts[alertKey]={mint,status:'executing',signature:'3'.repeat(88)},
+ ]){
+  const {request,state,original,alertKey}=journalFixture({status:'collected',afterSign});
+  const result=await request();assert.equal(result.status,409);
+  assert.equal(state.collections[signature].signedTransaction,original.signedTransaction);
+  assert.equal(state.collections[signature].status,'verification-pending');assert.equal(state.collections['3'.repeat(88)],undefined);
+  assert.notEqual(state.alerts[alertKey].status,'complete');
+ }
+});
+test('an uncertain ordinary collection leaves the original held until reconciliation',async()=>{
+ const {request,state,original,alertKey}=journalFixture({afterSign:()=>{throw Object.assign(Error('lost after signing'),{code:'V3_COLLECTION_PREFLIGHT_UNAVAILABLE',transactionSubmitted:false});}});
+ await assert.rejects(request(),/lost after signing/);
+ assert.equal(state.alerts[alertKey].status,'review-required');assert.equal(state.alerts[alertKey].signature,signature);
+ assert.equal((await request()).status,409);assert.equal(state.collections[signature].signedTransaction,original.signedTransaction);
+ const recovery=await request('reconcile-v3-collection');assert.equal(recovery.status,200);assert.equal(recovery.data.signedTransaction,undefined);
+});
 function fixture({alertStatus='no-fees',mutate=()=>{},paused=false}={}){
   const row={signature,mint,router,programId,scope:'per-mint-v3',cluster:'devnet',status:'no-fees',
     collectedLamports:0,onchainVerified:false,attribution:'unverified',slot:10};

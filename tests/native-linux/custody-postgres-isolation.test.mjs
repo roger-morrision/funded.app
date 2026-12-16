@@ -26,9 +26,15 @@ function reader(f,assertIsolation=client=>assertDevnetPostgresIsolation(client,{
 }
 test('actual app history cannot reconstruct an archived unsent authority wire and exposes signature only after a transport attempt',async t=>{
  const f=await devnetIsolationFixture(t),s=await retained(f),history=reader(f);
+ const {authority,generationId,genesisHash}=s.scope;
+ const lookup={authority,generationId,genesisHash,intentHashes:[s.payload.request.intentHash]};
+ assert.deepEqual(await history.collectionOriginals(lookup),new Map());
+ await assert.rejects(history.collectionOriginals({...lookup,intentHashes:Array.from({length:129},(_,i)=>hash(String(i)))}));
+ await assert.rejects(history.collectionOriginals({...lookup,intentHashes:[...lookup.intentHashes,...lookup.intentHashes]}));
  const first=await history.read(s.scope);assert.equal(first.record.signature,null);assert.equal(first.record.originalArchived,true);assert.deepEqual(first.record.contributionSignerPublicKeys,[s.scope.authority]);assert(!JSON.stringify(first.record).includes(s.original.transactionBase64));assert(!JSON.stringify(first.record).includes(s.original.signature));assert.throws(()=>requireCustodyHistoryRecord(first.reference,{store:{read:()=>f.app.query('SELECT * FROM funded_private.custody_history')}}),/actual owned/i);
  await f.writer.query("UPDATE funded_private.custody_reservations SET revision=2,payload=jsonb_set(jsonb_set(payload,'{revision}','2'),'{transport}',$2::jsonb) WHERE reservation_id=$1",[s.scope.reservationId,JSON.stringify({status:'reserved',messageHash:s.payload.messageHash,wireHash:s.original.wireHash,signature:s.original.signature,reservedAt:2})]);assert.equal((await history.read(s.scope)).record.signature,null);
  await f.writer.query("UPDATE funded_private.custody_reservations SET revision=3,payload=jsonb_set(jsonb_set(payload,'{revision}','3'),'{transport,status}','\"uncertain\"') WHERE reservation_id=$1",[s.scope.reservationId]);assert.equal((await history.read(s.scope)).record.signature,s.original.signature);assert.equal((await f.writer.query('SELECT payload FROM funded_private.custody_reservations')).rows[0].payload.original.transactionBase64,s.original.transactionBase64);
+ assert.deepEqual(await history.collectionOriginals(lookup),new Map(),'An uncertain paired send must never appear as a keeper collection.');
 });
 test('actual app SQL cannot read contributions mutate holds or adopt writer ownership through public aliases',async t=>{
  const f=await devnetIsolationFixture(t);await retained(f);

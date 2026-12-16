@@ -1,6 +1,6 @@
 import { refreshServiceFees, appTradeBps, appTradeRecipient } from '../fees/service-fees-client.js';
 import { assertTradeLimits } from '../experience/trade-preferences.js';
-import { recordTradeRecovery } from '../experience/trade-recovery-store.js';
+import { recordTradeRecovery, recordPreparedTradeRecovery, uncertainTrade } from '../experience/trade-recovery-store.js';
 import { buyRequiredQuoteUnits, hasBuyQuoteBalance } from '../../../trade-spend-guard.js';
 import { ownerMintParsedAccounts } from '../shared/owner-mint-accounts.js';
 import {createTradeReferralQuoteProvider,recordTradeReferral} from '../fees/trade-referrals-client.js';
@@ -25,10 +25,8 @@ export async function quickBuy(app, { mint, amountSol, symbol = '', dexId = '', 
     if (!app.wallet) await app.connectWallet();
     const session = app.captureWalletSession?.();
     if (!session?.provider || !app.canSignTransactions?.(session.provider)) throw new Error('Connect a wallet that can sign transactions to buy.');
-    if (session.provider.remoteMobile) {
-      const host = globalThis.location?.host || 'this app';
-      throw new Error(`Open ${host} inside the Phantom app to buy with your phone wallet.`);
-    }
+    if (uncertainTrade(session.address, mint, app.pendingTradeVerifications))
+      throw new Error('Your previous trade is awaiting verification. Check its saved signature before buying again.');
     await refreshServiceFees(app);
     const lazy = await import('./lazy-trading.js');
     if (dexId) lazy.setTradeVenueHint?.(mint, dexId);
@@ -67,7 +65,7 @@ export async function quickBuy(app, { mint, amountSol, symbol = '', dexId = '', 
       onPrepared: ({ signature, lastValidBlockHeight }) => {
         pending = { signature, lastValidBlockHeight, mint, side: 'buy', walletAddress: session.address, feeLamports: trade.feeLamports,
           tradeReferralQuoteId:trade.feePolicy?.tradeReferralQuote?.id||null,broadcastUncertain: true, progress: 'signed' };
-        recordTradeRecovery(pending);
+        recordPreparedTradeRecovery(pending,session.provider);
       },
       onStatus: message => {
         if (message === 'Waiting for wallet approval…') setLabel('Approve in wallet…');

@@ -9,11 +9,16 @@ import {readDevnetGenerationMarker} from './devnet-generation-registry.mjs';
 import {buildPairedClaimTransaction,requirePairedClaimBefore,requirePairedClaimIntent,verifyPairedClaimSignature,pairedClaimDigest,pairedClaimExact} from './paired-claim-intent.mjs';
 import {quotePairedClaimCosts} from './paired-claim-costs.mjs';
 import {verifyPairedClaimSourceEvidence} from './paired-claim-native-proof.mjs';
+import {verifyTradeClaimQuote} from './custody-native-trade-referral.mjs';
 import {verifyCustodyRewardQuote} from './custody-native-reward-adapter.mjs';
 import {requireCustodyRetainedArchives} from './custody-retained-archives.mjs';
 import {verifyCustodyDeveloperQuote} from './custody-native-developer-adapter.mjs';
 import {custodyQuotePayers} from './custody-budget-policy.mjs';
+import {verifyCustodyDirectQuote} from './custody-native-v3-direct-adapter.mjs';
 import {verifyCustodyV3FundingQuote} from './custody-native-v3-funding-adapter.mjs';
+import {verifyCustodyMintAutomationQuote} from './custody-native-mint-automation.mjs';
+import {verifyCustodyPumpCollectionQuote} from './custody-native-pump-collection-adapter.mjs';
+import {verifyCustodyV3SettlementQuote} from './custody-native-v3-settlement-adapter.mjs';
 import {verifyCustodyCommunityQuote} from './custody-native-community-adapter.mjs';
 import {verifyCustodyAgencyQuote} from './custody-native-agency-adapter.mjs';
 import {verifyCustodyLaunchSetupQuote} from './custody-native-launch-setup-adapter.mjs';
@@ -49,7 +54,12 @@ function requestSchema(r){
  pairedClaimExact(r,['version','generationId','generationIdentityDigest','genesisHash','authority','family','intentId','intentHash','phase','resourceKey','sources','receivingWallets','adapter','transactionBase64']);
  assert(r.version===1&&/^[a-zA-Z0-9_-]{1,96}$/.test(r.generationId)&&/^[a-f0-9]{64}$/.test(r.generationIdentityDigest)&&/^[a-f0-9]{64}$/.test(r.intentHash));
  assert(typeof r.intentId==='string'&&r.intentId.length>0&&r.intentId.length<=300&&typeof r.resourceKey==='string'&&r.resourceKey.length<=600);assert.equal(String(key(r.authority)),r.authority);
- assert(Array.isArray(r.sources)&&r.sources.length===1);pairedClaimExact(r.sources[0],['kind','mint','sourceHash']);assert(['protected-v3-launch','protected-v3-launch-setup'].includes(r.sources[0].kind)&&/^[a-f0-9]{64}$/.test(r.sources[0].sourceHash));
+ assert(Array.isArray(r.sources)&&r.sources.length===1);
+ if(r.adapter?.kind==='trade-referral-claim-v1'){
+  pairedClaimExact(r.sources[0],['kind','quoteId','signature','sourceHash']);
+  assert(r.family==='reward'&&r.phase==='trade-referral'&&r.sources[0].kind==='app-trade-fee'&&/^[a-f0-9]{64}$/.test(r.sources[0].sourceHash));return;
+ }
+ pairedClaimExact(r.sources[0],['kind','mint','sourceHash']);assert(['protected-v3-launch','protected-v3-launch-setup'].includes(r.sources[0].kind)&&/^[a-f0-9]{64}$/.test(r.sources[0].sourceHash));
  if(r.sources[0].kind==='protected-v3-launch-setup')assert(r.family==='reward'&&r.phase==='vault'&&r.adapter?.kind==='reward-vault-v1','Only the fixed reward vault may quote a private setup source.');
 }
 async function paired(context,request,wire){
@@ -83,9 +93,11 @@ async function paired(context,request,wire){
 export async function verifyCustodyNativeQuote(options){
  try{
   const context=resolveCustodyNativeContext(options);if(!context.generation)assert(Object.keys(await readDevnetGenerationMarker(options.store)).length===0,'Marked custody store requires its actual generation admission.');const request=structuredClone(options.request);requestSchema(request);const wire=decodeCustodyWire(request.transactionBase64);
-  const native=request.sources[0].kind==='protected-v3-launch-setup'?await verifyCustodyLaunchSetupQuote({context,request,wire}):request.adapter.kind==='paired-phase-v1'?await paired(context,request,wire):request.adapter.kind==='developer-release-v1'?await verifyCustodyDeveloperQuote({context,request,wire}):request.adapter.kind==='v3-reward-funding-sol'?await verifyCustodyV3FundingQuote({context,request,wire}):request.adapter.kind==='agency-buyback-v1'?await verifyCustodyAgencyQuote({context,request,wire}):['community-approval-v1','community-open-v1','community-delivery-v1','community-close-v1'].includes(request.adapter.kind)?await verifyCustodyCommunityQuote({context,request,wire}):await verifyCustodyRewardQuote({context,request,wire});
+  const native=request.adapter.kind==='v3-direct-disbursement-sol'?await verifyCustodyDirectQuote({context,request,wire}):request.adapter.kind==='trade-referral-claim-v1'?await verifyTradeClaimQuote({context,request,wire}):request.adapter.kind==='v3-mint-automation'?await verifyCustodyMintAutomationQuote({context,request,wire}):request.adapter.kind==='pump-curve-sol-collection'?await verifyCustodyPumpCollectionQuote({context,request,wire}):request.adapter.kind==='v3-settlement-sol'?await verifyCustodyV3SettlementQuote({context,request,wire}):request.sources[0].kind==='protected-v3-launch-setup'?await verifyCustodyLaunchSetupQuote({context,request,wire}):request.adapter.kind==='paired-phase-v1'?await paired(context,request,wire):request.adapter.kind==='developer-release-v1'?await verifyCustodyDeveloperQuote({context,request,wire}):request.adapter.kind==='v3-reward-funding-sol'?await verifyCustodyV3FundingQuote({context,request,wire}):request.adapter.kind==='agency-buyback-v1'?await verifyCustodyAgencyQuote({context,request,wire}):['community-approval-v1','community-open-v1','community-delivery-v1','community-close-v1'].includes(request.adapter.kind)?await verifyCustodyCommunityQuote({context,request,wire}):await verifyCustodyRewardQuote({context,request,wire});
+  if(!native)return null;
   const retainedArchives=native.requiredArchiveAliases?await requireCustodyRetainedArchives({store:options.store,request,economicAliases:native.requiredArchiveAliases}):[];
-  const payerLiabilities=custodyQuotePayers({authority:request.authority,native}),payerBalances=await Promise.all(payerLiabilities.map(async p=>{const balance=await observeCustodyAuthorityBalance({...context,authority:p.payer,minContextSlot:Math.max(native.minimumSlot,...retainedArchives.map(a=>a.transactionSlot))});return requireCustodyNativeBalance(balance,{store:options.store,authority:p.payer});})),observed=payerBalances.find(p=>p.authority===request.authority);
+  const payerLiabilities=custodyQuotePayers({authority:request.authority,native}),payerBalances=await Promise.all(payerLiabilities.map(async p=>{const balance=await observeCustodyAuthorityBalance({...context,authority:p.payer,minContextSlot:Math.max(native.minimumSlot,...retainedArchives.map(a=>a.transactionSlot))});return requireCustodyNativeBalance(balance,{store:options.store,authority:p.payer});})),observed=payerBalances.find(p=>p.authority===request.authority)
+    ??requireCustodyNativeBalance(await observeCustodyAuthorityBalance({...context,authority:request.authority,minContextSlot:native.minimumSlot}),{store:options.store,authority:request.authority});
   const requestHash=custodyHash(request),{intentId,...economic}=request;
   const data={version:1,requestHash,economicHash:custodyHash(economic),messageHash:wire.messageHash,messageBase64:wire.message.toString('base64'),requiredSigners:wire.requiredSigners,walletContributions:wire.signatures,
    maximumAuthorityDebitLamports:native.quote.maximumAuthorityDebitLamports,maximumWalletDebitLamports:native.quote.maximumWalletDebitLamports,quote:native.quote,nativeSource:native.source,balance:observed,payerLiabilities,payerBalances,policy:native.policy,

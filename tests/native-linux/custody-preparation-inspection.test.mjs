@@ -10,6 +10,8 @@ import {custodyIsolatedNativeFixture} from '../helpers/custody-isolated-native-f
 import {createCustodyPreparationProducer} from '../../server/custody-preparation-producer.mjs';
 import {createCustodyPreparedExecution} from '../../server/custody-prepared-execution.mjs';
 import {createCustodyResidentClient} from '../../server/custody-resident-client.mjs';
+import {createCustodyReservationJournal} from '../../server/custody-reservation-journal.mjs';
+import {Keypair} from '@solana/web3.js';
 
 async function fixture(t){
  const directory=await mkdtemp(join(tmpdir(),'custody-inspection-')),token='7'.repeat(48),path=join(directory,'token');await writeFile(path,token,{mode:0o400});t.after(()=>rm(directory,{recursive:true,force:true}));
@@ -32,6 +34,35 @@ test('owned preparation inspection cannot create an original or a replacement li
  f.connection.isBlockhashValid=async()=>({context:{slot:f.clock.slot+1},value:false});const saved=await f.producer.inspectPreparation(f.input);
  assert.equal(saved.preparationId,original.preparationId);assert.equal(saved.status,'recovery-only');assert.equal(saved.originalOnly,true);assert.equal(saved.unsignedTransactionBase64,undefined);
  assert.equal(await f.count(),1);assert.equal(f.calls.latest,1);
+});
+
+test('expired unsigned vault previews advance once and permanently fence the old resolved quote',async t=>{
+ const f=await fixture(t),client=f.makeClient(),original=await client.prepare(f.input);
+ const target={preparationId:original.preparationId},resolved=await f.producer.resolveForReservation(target);
+ const journal=createCustodyReservationJournal({store:f.store,generation:f.generation});
+ t.after(async()=>{journal.stop();await journal.drain();});
+ const at=value=>({context:{slot:f.clock.slot+1},value}),next=String(Keypair.generate().publicKey);
+ f.connection.getLatestBlockhashAndContext=async()=>at({blockhash:next,lastValidBlockHeight:350});
+ f.connection.isBlockhashValid=async hash=>at(hash===next);
+ f.connection.getBlockHeight=async()=>200;
+ assert.equal((await client.prepare(f.input)).preparationId,target.preparationId);
+ f.connection.getBlockHeight=async()=>201;
+ const [advanced,again]=await Promise.all([client.prepare(f.input),f.producer.prepare(f.input)]);
+ assert.notEqual(advanced.preparationId,target.preparationId);assert.deepEqual(advanced,again);
+ assert.equal(advanced.intentHash,original.intentHash);assert.notEqual(advanced.messageHash,original.messageHash);
+ const proof=await f.makeClient().inspectSuccessor({preparationId:original.preparationId,successorId:advanced.preparationId});
+ assert.equal(proof.previousMessageHash,original.messageHash);assert.equal(proof.messageHash,advanced.messageHash);
+ await assert.rejects(client.inspectSuccessor({preparationId:'0'.repeat(64),successorId:advanced.preparationId}));
+ assert.equal((await f.producer.reservationReference(target)).messageHash,original.messageHash);
+ await assert.rejects(journal.reserve(resolved),/superseded/i);
+ assert.equal(await f.count(),2);
+ const current=await f.producer.resolveForReservation({preparationId:advanced.preparationId});
+ await journal.reserve(current);
+ f.connection.getBlockHeight=async()=>351;
+ f.connection.isBlockhashValid=async()=>at(false);
+ const frozen=await f.producer.prepare(f.input);
+ assert.equal(frozen.preparationId,advanced.preparationId);assert.equal(frozen.originalOnly,true);
+ assert.equal(await f.count(),2);
 });
 
 test('private authenticated inspection returns only existing canonical public preparation facts',async t=>{

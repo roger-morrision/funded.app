@@ -1,0 +1,206 @@
+{
+  "schemaVersion": 1,
+  "status": "inactive-awaiting-reviewed-generation-and-owner-evidence",
+  "cluster": "devnet",
+  "origin": "https://funded.vip",
+  "ready": false,
+  "financialAdmission": false,
+  "signingEnabled": false,
+  "transportAllowed": false,
+  "activationAuthorized": false,
+  "sourceBaselineRevision": "36eecb2d0e5ee009d41b1ace2769325591f0f95d",
+  "observedPreview": {
+    "observedAtUtc": "2026-12-15T06:34:08.839Z",
+    "build": "e30643ddd3407310d52babdeaf16fbfaeed04d18",
+    "imageDigest": "sha256:e40e859600f4ed49e6edde755e1e4cdf178064ed0d7eaada08f5832fd9dd06ef",
+    "healthHttpStatus": 200,
+    "readinessHttpStatus": 503,
+    "launchConfigHttpStatus": 200,
+    "generationAdmissionPresent": false,
+    "ready": false,
+    "financialAdmission": false,
+    "signingEnabled": false,
+    "transportAllowed": false,
+    "evidence": "docs/evidence/devnet-preview-deploy-e306-2026-12-15.json"
+  },
+  "storagePreparation": {
+    "evidence": "docs/evidence/devnet-fresh-generation-preparation-2026-12-14.json",
+    "preparedManifestSha256": "ebac4fd2f4d23a497b87c2b4cc61033767777f9a1971c39c5867452d4e380081",
+    "localManifestDigestMatched": true,
+    "newGenerationActivatedAtPreparation": false,
+    "financialAdmissionAtPreparation": false
+  },
+  "runtimePolicy": {
+    "loader": "server/devnet-generation-policy.mjs",
+    "mountedPath": "/run/funded-devnet-generation/policy.json",
+    "policyFileSha256": null,
+    "generationIdentityDigest": null,
+    "runtimeReleaseDigest": null
+  },
+  "policyDraft": {
+    "version": 3,
+    "status": "inactive-fixed-generation-awaiting-release",
+    "id": "fd-devnet-candidate-20261215",
+    "generationInventory": ".secrets/devnet-candidate-20261215/generation.json",
+    "proposedGenerationIdentityDigest": "a3f1abe6271582241696f1f6777d97d66caad18d295e951d8e90da874059a4bc",
+    "baselineSlot": 533279284,
+    "programId": "9E7wuzUbNLpauYH5BR6qPmg6mjb5qsZJW96zjLJELfCf",
+    "programDataSha256": "1210b68e76dc6c4fdf27918ac34439613a72a66ab2c6d14ed11c6351fcd9eddf",
+    "storage": {
+      "databaseName": "funded_devnet_candidate_20261215",
+      "databaseRole": "fd_20261215_app",
+      "databaseServerIdentitySha256": "69e6f1a47ce3713bb894daf5fdd410ea89be3025ff361a9b689f73f7ebbf49da",
+      "rewardFilePathSha256": "01a52718891df4f938fedf121b1fe703b5c0545081c5da21784fd72d9c8eec21",
+      "isolation": {
+        "version": 2,
+        "schema": "funded_private",
+        "ownerRole": "fd_20261215_owner",
+        "appRole": "fd_20261215_app",
+        "custodyWriterRole": "fd_20261215_writer",
+        "provisionerRole": "fd_20261215_provisioner"
+      }
+    },
+    "quarantine": {
+      "managedSourceCount": 62,
+      "blockedQaSourceCount": 4,
+      "distinctBlockedMints": 63,
+      "pendingArchiveBarriers": 1,
+      "closedCaseInventorySha256": "6fcd263a3d2e7570b55e6fb4b9f564011b8979117b8eeab751ce1f3ada82b9a7"
+    },
+    "preflight": "node scripts/devnet-qualification/host-candidate.mjs --preflight",
+    "preflightEvidence": "docs/evidence/devnet-host-preflight-2026-12-15.json",
+    "reviewCommand": "node scripts/devnet-qualification/host-candidate.mjs --review-source <source-revision>",
+    "packageCommand": "node scripts/devnet-qualification/host-candidate.mjs --render <source-revision> sha256:<local-image-id> <reviewed-runtime-source-sha256>",
+    "mountPreflight": "scripts/devnet-qualification/host-mount-check.mjs",
+    "runtimeRelease": {
+      "serial": 1,
+      "build": null,
+      "image": null,
+      "previousReleaseDigest": null,
+      "credentialPinsCreated": false
+    }
+  },
+  "independentReviewReference": null,
+  "exactReleaseApprovalReference": null,
+  "requiredPrivateReferences": {
+    "app": [
+      "FUNDED_DEVNET_GENERATION_POLICY_FILE",
+      "FUNDED_DEVNET_GENERATION_POLICY_SHA256",
+      "FUNDED_DEVNET_GENERATION_CUSTODY_API",
+      "FUNDED_SIGNER_URL",
+      "FUNDED_SIGNER_TOKEN_FILE",
+      "FUNDED_WALLET_IDENTITY_URL",
+      "FUNDED_WALLET_IDENTITY_TOKEN_FILE",
+      "FUNDED_API_TOKEN"
+    ],
+    "custody": [
+      "FUNDED_CUSTODY_DATABASE_URL_FILE",
+      "FUNDED_CUSTODY_DATABASE_URL_SHA256"
+    ],
+    "operator": [
+      "FUNDED_DEVNET_GENERATION_OPERATOR_DATABASE_URL_FILE",
+      "FUNDED_DEVNET_GENERATION_OPERATOR_DATABASE_URL_SHA256"
+    ],
+    "primary": [
+      "FUNDED_V3_ROUTER_AUTHORITY_SECRET_KEY_FILE",
+      "SOLANA_KEEPER_SECRET_KEY_FILE",
+      "SOLANA_REFERRAL_PAYOUT_SECRET_KEY_FILE",
+      "FUNDED_CUSTODY_KEEPER_POLICY_FILE",
+      "FUNDED_CUSTODY_KEEPER_POLICY_SHA256",
+      "FUNDED_LAUNCH_SERVICE_POLICY_FILE",
+      "FUNDED_LAUNCH_SERVICE_POLICY_SHA256",
+      "FUNDED_SIGNER_TOKEN_FILE",
+      "FUNDED_PRICE_PEER_TOKEN_FILE"
+    ],
+    "price": [
+      "PRICE_SIGNER_CONFIG_FILE",
+      "PRICE_SIGNER_CONFIG_SHA256",
+      "PRICE_SIGNER_KEY_FILE",
+      "FUNDED_DEVNET_BUYBACK_PRICE_SIGNER",
+      "FUNDED_PRICE_PEER_TOKEN_FILE"
+    ]
+  },
+  "requiredCases": [
+    {
+      "id": "release-and-custody",
+      "proof": "Reviewed build and runtime image identities, finalized program and baseline, isolated roles, funded signers, family permissions, restore and rotation evidence.",
+      "evidence": null
+    },
+    {
+      "id": "wallet-and-owner",
+      "proof": "Fresh creator wallet and SIWS session on this release, reconnect, expiry, rejection of another owner and X identity binding.",
+      "evidence": null
+    },
+    {
+      "id": "launch-and-recovery",
+      "proof": "Approved Standard agency and service terms, exact launch and vault originals, finalized registration and recovery after a lost acknowledgement.",
+      "evidence": null
+    },
+    {
+      "id": "admin",
+      "proof": "Authorized admin wallet, fresh email confirmation, fixed beneficiary, debit and credit proof, expiry and replay rejection.",
+      "evidence": null
+    },
+    {
+      "id": "remaining-financial-flows",
+      "proof": "Release-bound originals, balances and restart evidence for all remaining Devnet cases in the flow inventory.",
+      "inventory": "docs/devnet-mainnet-flow-matrix-2026-12-14.md",
+      "evidence": null
+    }
+  ],
+  "stopConditions": [
+    "The release or generation is unapproved, incomplete or different from the selected deployment.",
+    "A role, source permit, original, funding proof or live owner session is missing.",
+    "An outcome remains uncertain or an original would be replaced."
+  ],
+  "engineeringQualification": {
+    "scope": "disposable-network-none-devnet",
+    "command": "node scripts/devnet-qualification/run.mjs",
+    "workstationCommand": "node scripts/devnet-qualification/run.mjs --check-local-roles",
+    "portableTests": "node --test tests/devnet-local-qualification.test.mjs tests/devnet-generation-http.test.mjs",
+    "evidence": "docs/evidence/devnet-local-qualification-2026-12-15.json",
+    "disposableRoleEvidence": "docs/evidence/devnet-disposable-qualification-2026-12-15.json",
+    "priorRecoveryInventory": "docs/evidence/devnet-recovery-inventory-2026-12-15.json",
+    "automation": {
+      "operationsRecipientSha256": "146abf182b3fe323ca84fbaa94e328ffa05b52f1c7aab0f4ad48d556cf7c8c76",
+      "operationsReference": "prior-devnet-profile",
+      "programIdMatches": true,
+      "programDataPinMatches": false,
+      "currentDeploymentApproval": false,
+      "appAndPrimaryOnly": [
+        "FUNDED_V3_AUTO_DISBURSEMENT_ENABLED",
+        "FUNDED_V3_OPERATIONS_PAYOUT_ENABLED",
+        "FUNDED_V3_CREATOR_WALLET_PAYOUT_ENABLED",
+        "FUNDED_V3_REFERRAL_PAYOUT_ENABLED",
+        "FUNDED_APP_TRADE_REFERRALS_ENABLED"
+      ],
+      "localCategories": [
+        "community-funding",
+        "holder-reward-funding"
+      ]
+    },
+    "policyGenerator": "scripts/devnet-qualification/profile.mjs",
+    "chainCapture": "scripts/devnet-qualification/chain.mjs",
+    "metadataOrigin": "https://funded.vip",
+    "reserveLookupReference": "tests/fixtures/atomic-launch-public-receipts.json",
+    "runtimeMounts": {
+      "policy": "/run/funded-devnet-generation/policy.json",
+      "service": "/run/funded-devnet-generation/service.json",
+      "price": "/run/funded-devnet-generation/price.json",
+      "keeper": "/run/funded-devnet-generation/keeper.json",
+      "componentOnly": "/run/devnet-private",
+      "ledger": "/ledger/automatic-rewards.json"
+    },
+    "sqlRoles": {
+      "owner": "qa_owner",
+      "reader": "qa_app",
+      "writer": "qa_writer",
+      "provisioner": "qa_provisioner"
+    },
+    "mountsSigningKeys": false,
+    "localRoleCheckReadsNamedCredentialFiles": true,
+    "updatesExistingStorage": false,
+    "authorizesDeployment": false,
+    "unsignedStandardSimulation": "docs/evidence/devnet-standard-native-simulation-2026-12-15.json"
+  }
+}

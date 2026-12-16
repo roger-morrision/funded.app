@@ -12,7 +12,12 @@ import {createCustodyReservationJournal,consumeCustodyTransportReservation} from
 import {custodyHash,decodeCustodyWire} from './custody-native-costs.mjs';
 import {verifyCustodyNativeTransport} from './custody-native-transport.mjs';
 import {verifyCustodyNativeTerminal,requireCustodyNativeTerminal} from './custody-native-proof.mjs';
+import {publishStandardAgencyLaunch} from './custody-launch-publication.mjs';
+import {projectCustodyManagedReward} from './custody-managed-reward-projection.mjs';
 import {publishCustodyManagedFunding} from './custody-managed-funding.mjs';
+import {publishCustodyPumpCollection} from './custody-native-pump-collection-adapter.mjs';
+import {publishCustodyDirect} from './custody-direct-publication.mjs';
+import {publishCustodyV3Settlement} from './custody-v3-settlement-publication.mjs';
 import {configuredDevnetProgram} from '../configured-devnet-program.js';
 import {trackProcessOperation} from './process-lifecycle.mjs';
 const exact=(v,keys)=>{assert(v&&Object.getPrototypeOf(v)===Object.prototype,'Exact custody execution input required.');const d=Object.getOwnPropertyDescriptors(v);assert(Reflect.ownKeys(d).length===keys.length&&keys.every(k=>d[k]?.enumerable&&'value' in d[k]),'Exact custody execution fields required.');return Object.fromEntries(keys.map(k=>[k,d[k].value]));};
@@ -29,16 +34,34 @@ export async function createCustodyResidentExecution(options){
  async function read(locked){check();const row=await journal.readOriginal(locked);check();assert(row?.quote.activeGeneration&&row.request.generationId===g.generationId&&row.request.generationIdentityDigest===generation.publicDescriptor().generationIdentityDigest,'Actual private current-generation original required.');return row;}
  async function status(locked){const value=await history.read(locked);check();assert(value?.record,'Actual redacted custody history required.');return{schemaVersion:1,...value.record,financialAdmission:false};}
  async function reconcile(locked,row){
-  if(row.original&&(!row.terminal||row.request.adapter.kind==='v3-reward-funding-sol'&&!row.fundingEvent)){
+  const standard=row.request.adapter.kind==='reward-vault-v1'&&row.quote.nativeSource?.setup?.standardAgency===true;
+  const collection=row.request.adapter.kind==='pump-curve-sol-collection';
+  const managedFunding=row.request.adapter.kind==='v3-reward-funding-sol'&&Boolean(row.quote.nativeSource?.v3Funding?.descriptor?.standard);
+  const direct=row.request.adapter.kind==='v3-direct-disbursement-sol';
+  const settlement=row.request.adapter.kind==='v3-settlement-sol';
+  if(row.original&&(!row.terminal||(standard||direct||settlement||collection||managedFunding)&&row.terminal.outcome==='succeeded'||row.request.adapter.kind==='v3-reward-funding-sol'&&!row.fundingEvent)){
    const saved=await journal.recoverOriginal(locked),proof=await verifyCustodyNativeTerminal({store,generation,original:saved.original});
-   if(proof){if(!row.terminal)await journal.publishTerminal({original:saved.original,proof});const terminal=requireCustodyNativeTerminal(proof,{store});if(terminal.outcome==='succeeded'&&row.request.adapter.kind==='v3-reward-funding-sol')await publishCustodyManagedFunding({store,generation,original:saved.original,proof});}
+   if(standard&&row.terminal)assert(proof,'Finalized Standard vault original requires recovery.');
+   if((direct||settlement||collection||managedFunding)&&row.terminal)assert(proof,'Finalized settlement original requires recovery.');
+   if(proof){
+    if(!row.terminal)await journal.publishTerminal({original:saved.original,proof});
+    const terminal=requireCustodyNativeTerminal(proof,{store});
+    if(terminal.outcome==='succeeded'&&row.request.adapter.kind==='v3-reward-funding-sol'){
+     const {evidence}=await publishCustodyManagedFunding({store,generation,original:saved.original,proof});
+     if(managedFunding)await projectCustodyManagedReward({store,generation,evidence});
+    }
+    if(terminal.outcome==='succeeded'&&standard)await publishStandardAgencyLaunch({store,generation,original:saved.original,proof});
+    if(terminal.outcome==='succeeded'&&collection)await publishCustodyPumpCollection({store,generation,original:saved.original,proof});
+    if(terminal.outcome==='succeeded'&&direct)await publishCustodyDirect({store,generation,original:saved.original,proof});
+    if(terminal.outcome==='succeeded'&&settlement)await publishCustodyV3Settlement({store,generation,original:saved.original,proof});
+   }
   }
   return status(locked);
  }
  async function permits(row){
   await current();const result=[];
   for(const source of row.request.sources){
-   const request={source:{kind:source.kind,mint:source.mint},operation:'custody-send',intentId:row.request.intentId,intentHash:row.request.intentHash,phase:row.request.phase,messageHash:row.messageHash,wireHash:row.original.wireHash,reservationId:row.reservationId,quoteHash:custodyHash(row.quote),family:row.request.family};
+   const request={source:source.kind==='app-trade-fee'?{kind:source.kind,quoteId:source.quoteId,signature:source.signature}:{kind:source.kind,mint:source.mint},operation:'custody-send',intentId:row.request.intentId,intentHash:row.request.intentHash,phase:row.request.phase,messageHash:row.messageHash,wireHash:row.original.wireHash,reservationId:row.reservationId,quoteHash:custodyHash(row.quote),family:row.request.family};
    const permit=await generation.requireSource(request);await assertDevnetGenerationSourcePermit({generation,permit,...request,store,rewardStore});result.push({permit,request});
   }
   assert(result.length>0);return result;

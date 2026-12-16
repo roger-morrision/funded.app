@@ -30,5 +30,31 @@ export function createCustodyHistoryReader({pool,ensureReady,assertOwned,assertI
   try{await assertIsolation(client,{archiveOnly:false});await client.query('BEGIN ISOLATION LEVEL READ COMMITTED READ ONLY');began=true;const result=await client.query('SELECT '+columns+' FROM funded_private.custody_history WHERE reservation_id=$1 AND genesis_hash=$2 AND authority=$3 AND generation_id=$4',[scope.reservationId,scope.genesisHash,scope.authority,scope.generationId]);assert(result.rows.length<=1);const record=decode(result.rows[0],scope);check();await assertIsolation(client,{archiveOnly:false});const ack=await client.query('COMMIT');assert.equal(ack.command,'COMMIT','Readonly history acknowledgement uncertain.');began=false;if(!record)return{record:null,reference:null};const reference=Object.freeze({});references.set(reference,{reader,record:structuredClone(record)});return{record,reference};}
   catch(error){poisoned=true;if(began)try{await client.query('ROLLBACK');}catch{}throw error;}finally{client.release();}
  });active.add(operation);void operation.then(()=>active.delete(operation),()=>active.delete(operation));return operation;};
- reader=Object.freeze({read,stop(){stopped=true;},async drain(){while(active.size)await Promise.allSettled([...active]);}});return reader;
+ // Look up only the current economic position for each selected mint. A sent
+ // collection can drain the vault before a restart, so a balance scan alone
+ // cannot find the original. No signed wire or unsent signature is selected.
+ const collectionOriginals=input=>{
+  const operation=processLifecycle.runOperation('custody-collection-history',async()=>{
+   check();
+   const {intentHashes,...scope}=structuredClone(input);
+   assert(Object.keys(scope).sort().join('|')==='authority|generationId|genesisHash'&&pub(scope.authority)
+     &&typeof scope.genesisHash==='string'&&scope.genesisHash.length<=64&&/^[a-zA-Z0-9_-]{1,96}$/.test(scope.generationId));
+   assert(Array.isArray(intentHashes)&&intentHashes.length>0&&intentHashes.length<=128
+     &&intentHashes.every(hex)&&new Set(intentHashes).size===intentHashes.length);
+   await ensureReady();check();const client=await pool.connect();let began=false;
+   try{
+    await assertIsolation(client,{archiveOnly:false});await client.query('BEGIN ISOLATION LEVEL READ COMMITTED READ ONLY');began=true;
+    const result=await client.query("SELECT reservation_id,intent_hash FROM funded_private.custody_history WHERE genesis_hash=$1 AND authority=$2 AND generation_id=$3 AND family='reward' AND phase='collection' AND intent_hash=ANY($4::text[]) AND original_archived=true AND transport_state IS NOT NULL AND terminal_outcome IS DISTINCT FROM 'failed' LIMIT 129",
+      [scope.genesisHash,scope.authority,scope.generationId,intentHashes]);
+    const found=new Map();
+    for(const row of result.rows){
+     assert(hex(row.reservation_id)&&intentHashes.includes(row.intent_hash)&&!found.has(row.intent_hash),'Ambiguous keeper original.');
+     found.set(row.intent_hash,row.reservation_id);
+    }
+    check();await assertIsolation(client,{archiveOnly:false});const ack=await client.query('COMMIT');assert.equal(ack.command,'COMMIT');began=false;return found;
+   }catch(error){poisoned=true;if(began)try{await client.query('ROLLBACK');}catch{}throw error;}finally{client.release();}
+  });
+  active.add(operation);void operation.then(()=>active.delete(operation),()=>active.delete(operation));return operation;
+ };
+ reader=Object.freeze({read,collectionOriginals,stop(){stopped=true;},async drain(){while(active.size)await Promise.allSettled([...active]);}});return reader;
 }

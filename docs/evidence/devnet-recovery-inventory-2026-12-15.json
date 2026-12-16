@@ -1,0 +1,344 @@
+{
+  "schemaVersion": 1,
+  "kind": "read-only-devnet-recovery-inventory",
+  "cluster": "devnet",
+  "observedAtUtc": "2026-12-15T08:04:07.486350Z",
+  "method": "PostgreSQL read-only aggregate queries, Docker mount and status inspection, existing legacy reward ledger read without mutation. Counts were observed in separate reads and are not a transactionally consistent cutover snapshot.",
+  "financialRecoveryHoldRunning": true,
+  "priorLedger": {
+    "launches": 62,
+    "collectionRows": {
+      "collected": 54,
+      "noFees": 2
+    },
+    "v3SettlementsFinalized": 54,
+    "outstandingReview": {
+      "queuedBuybackOrders": 2,
+      "creatorRewardFundingAwaitingWalletSignature": 3,
+      "rowsWithTopLevelTransactionSignature": 0,
+      "distinctPendingWorkflows": 3,
+      "walletApprovalBatchCount": 1
+    },
+    "finalizedAdminWithdrawalIntents": 2,
+    "paidAppTradeReferralPayments": 18,
+    "developerReleaseWorker": {
+      "status": "ready",
+      "examined": 2,
+      "released": 0,
+      "pending": 0,
+      "failures": 0
+    }
+  },
+  "priorRewards": {
+    "obligations": 0,
+    "batches": 0,
+    "rewardPools": {
+      "assigned": 39,
+      "available": 14
+    },
+    "schedules": {
+      "paid": 29,
+      "skipped": 41,
+      "deferred": 7657,
+      "indexing": 34
+    },
+    "dailyBonusSnapshots": {
+      "snapshotted": 64,
+      "reconciliationRequired": 1,
+      "payoutsInAffectedSnapshot": 0
+    },
+    "dailyBonusService": "degraded",
+    "priorFlowCheck": {
+      "checkedAtUtc": "2026-12-13T16:31:23.832Z",
+      "flows": 368,
+      "alerts": 0
+    },
+    "priorReconciliation": {
+      "lastAccountCheckUtc": "2026-12-07T08:59:30.219Z",
+      "accountRows": 597,
+      "markedVerified": 597,
+      "openingPlusInflowLessOutflowDiffersFromClosing": 0
+    },
+    "assignedPoolsWithPaidSchedule": 39,
+    "assignedLamports": 5560849,
+    "availableLamports": 2679148,
+    "deferredOrIndexingWithFundingOrPayoutReference": 0,
+    "communityDelivery": {
+      "waiting": 62,
+      "prepared": 0,
+      "submitted": 0,
+      "failures": 0
+    },
+    "distinctFundingSignatures": 52,
+    "nativeFundingSignatureObservations": {
+      "finalized": 53
+    },
+    "sharedSignaturePaidPoolAmounts": [
+      44445,
+      44444
+    ]
+  },
+  "preparedDevnetStore": {
+    "nonSnapshotEntities": 0,
+    "publicCustodyReservations": 0,
+    "privateGenerationRegistryTables": 0
+  },
+  "previewDevnetStore": {
+    "nonSnapshotEntities": 0,
+    "publicCustodyReservations": 0,
+    "privateGenerationRegistryTables": 0
+  },
+  "financialClearance": false,
+  "liabilitiesResolved": false,
+  "authorityResetAuthorized": false,
+  "transportAllowed": false,
+  "limitations": [
+    "Each pending status requires reconciliation against its original and current native state. Counts do not establish a live debt, admissible source or available balance.",
+    "Absence of a top-level signature does not rule out nested or external originals. Historical verification does not include subsequent activity.",
+    "The empty prepared and preview stores do not discharge prior obligations or authorize a generation change.",
+    "Three X rows share one withdrawal and approval history. The developer release ready record is a worker summary with zero pending releases. Missing public history and an invalid blockhash do not authorize a new approval or a journal reset."
+  ],
+  "nativeRecovery": {
+    "chain": "devnet",
+    "observedAtUtc": "2026-12-15T08:08:18.464Z",
+    "initialFinalizedSlot": 533276907,
+    "signatureContextSlot": 533276910,
+    "blockHeight": 520282314,
+    "publicReadScope": "Finalized bank accounts and blockhash validity, signature history search and finalized transaction lookup. Public identifiers in this report are hashes or protocol IDs. No signing, renewal, simulation, transport or journal transition.",
+    "xCreatorFunding": {
+      "id": "76fcb3515d37bbced52af9cedd0e73ac26d756427432f4804833dce0052a30e5",
+      "contextSha256": "6758f817c3d72cc45875834e27f149b93d4ea67554e622cce2a2a0c75be1fca4",
+      "authorityMatches": true,
+      "currentProgramDataMatches": true,
+      "payerIsWallet": true,
+      "sourceVaultIsCurrentProgram": false,
+      "sourceVaultBalance": 2207994,
+      "withdrawalAbsent": true,
+      "total": 812818,
+      "approvals": [
+        {
+          "walletApprovalId": "bd34fef66f2faf95ad26512d7b6438583b924860060d57899b100aca024ecc06",
+          "publicOriginalWireSha256": "bdc2d203d22ae58ce22a88d363322e8d9ddbff86b63c38b0b554835944205d12",
+          "signatureSha256": "c1497d8f23fbae3aec951b534bb07b74137a101f270b28d7dec9a34db74d9deb",
+          "signatureHistory": "missing",
+          "transactionAbsent": true,
+          "actualBlockhashValid": false,
+          "blockhashSlot": 533276976,
+          "lastValidBlockHeight": 519133516,
+          "pastLastValidHeight": true,
+          "authorityRent": 641175
+        },
+        {
+          "walletApprovalId": "dc146f783814267339d240129425ab973d7bc75ac19168ba43f387a4def750b4",
+          "publicOriginalWireSha256": "3281ade5ebb473c7bded370fc755677f957ba492868f8e47907cb0ed16f16773",
+          "signatureSha256": "2645397182128fa845f9892f85ba96241c415c5f3621770eabae15de4220833f",
+          "signatureHistory": "missing",
+          "transactionAbsent": true,
+          "actualBlockhashValid": false,
+          "blockhashSlot": 533276977,
+          "lastValidBlockHeight": 518885613,
+          "pastLastValidHeight": true,
+          "authorityRent": 641175
+        }
+      ],
+      "originals": [
+        {
+          "entityKeySha256": "06d06c6a075c146f19c787babf03fa24e8ffce67cdb802483904672fc6fd8ba2",
+          "amount": 312838,
+          "programMatches": true,
+          "collection": "finalized",
+          "settlement": "finalized"
+        },
+        {
+          "entityKeySha256": "59ecd5f5ac258dcb7c79930c4135cbc9e505c3a0f92288c23e91a3cb7727dd84",
+          "amount": 277758,
+          "programMatches": true,
+          "collection": "finalized",
+          "settlement": "finalized"
+        },
+        {
+          "entityKeySha256": "29076a33fc3d8231392666367de38c72841e6e97221de970a124ed095c339dd3",
+          "amount": 222222,
+          "programMatches": true,
+          "collection": "finalized",
+          "settlement": "finalized"
+        }
+      ],
+      "sourceVaultSystemOwned": true,
+      "sourceVaultDataLength": 0,
+      "sourceVaultAfterRent": 1878394,
+      "authoritySignaturePresent": false,
+      "principalPayer": "category-vault",
+      "feePayer": "recipient-wallet",
+      "reviewNeeded": "The archived and current partial approvals are expired. Preserve both originals. No replacement, release or financial closure is inferred."
+    },
+    "queuedBuybacks": [
+      {
+        "entityKeySha256": "e5706c8cfc368ac1f927fa959b48b6e54c3078779d5fcbe80cf1f870cd6e9959",
+        "buybackId": "d33436ceaded37db4863c2068dfe6c6c3bdca3fb39bd342d8b030a2aad784a15",
+        "programMatches": true,
+        "collection": "finalized",
+        "settlement": "finalized",
+        "maxDebit": 2775,
+        "receiptAbsent": true,
+        "vaultBalance": 332375,
+        "vaultIsProgramOwned": false,
+        "vaultSystemOwned": true,
+        "vaultDataLength": 0,
+        "vaultAfterRent": 2775,
+        "signedOrPreparedTransactionPresent": false,
+        "recordedExpiredSignatures": false
+      },
+      {
+        "entityKeySha256": "0a4058e8bc0ceec8b4701bea18699a4bc87416593731a3f6a7d70a586cc3d315",
+        "buybackId": "71cac809f1bf47e925ad72c8675d613c96749aa4c6985416f2e344709fb58d90",
+        "programMatches": true,
+        "collection": "finalized",
+        "settlement": "finalized",
+        "maxDebit": 2775,
+        "receiptAbsent": true,
+        "vaultBalance": 332375,
+        "vaultIsProgramOwned": false,
+        "vaultSystemOwned": true,
+        "vaultDataLength": 0,
+        "vaultAfterRent": 2775,
+        "signedOrPreparedTransactionPresent": false,
+        "recordedExpiredSignatures": false
+      }
+    ],
+    "holderRewards": {
+      "fundedMints": 16,
+      "mintsWithAvailablePools": 13,
+      "vaultsOwnedByConfiguredProgram": 16,
+      "reserveAccountsVerified": 16,
+      "totalOutstandingReserveLamports": 0,
+      "vaultsShortOfAvailablePrincipal": 0,
+      "perMint": [
+        {
+          "mintSha256": "f80e54e5fdd696dff0499eaf81558ed26f9e8ab8fb7425a0eb07c25ef8d53290",
+          "availablePoolLamports": 981590,
+          "vaultAfterRentLamports": 1075603,
+          "outstandingReserveLamports": 0
+        },
+        {
+          "mintSha256": "b6718b24253c5531f9a71d1aed73c445e50d0fc99d8b723ca5df7e90c350756e",
+          "availablePoolLamports": 76079,
+          "vaultAfterRentLamports": 81826,
+          "outstandingReserveLamports": 0
+        },
+        {
+          "mintSha256": "3ed3327609e3b74d213fc2d793a073e7ec0c0bc2c71d84ad4af8a71ebf6e5d2a",
+          "availablePoolLamports": 76079,
+          "vaultAfterRentLamports": 80136,
+          "outstandingReserveLamports": 0
+        },
+        {
+          "mintSha256": "d7a98546968684ac30bf7d4dbcff4e09dfbaeb7d6ed43b023c9bd16cc65b1810",
+          "availablePoolLamports": 76079,
+          "vaultAfterRentLamports": 80136,
+          "outstandingReserveLamports": 0
+        },
+        {
+          "mintSha256": "8e691bf11616b97dbaf76146c177d08014ebdbd20de77ecd20454eec7337cd88",
+          "availablePoolLamports": 76079,
+          "vaultAfterRentLamports": 77769,
+          "outstandingReserveLamports": 0
+        },
+        {
+          "mintSha256": "a640de7a45d07e3166f53f1380e3dd30b9fe2e69ebacf31880f4f3735da1e70a",
+          "availablePoolLamports": 979539,
+          "vaultAfterRentLamports": 1012190,
+          "outstandingReserveLamports": 0
+        },
+        {
+          "mintSha256": "6671269308fcec9d9d42eb2c4af50d4edc4b033cb95cd3490888ac0f428786b7",
+          "availablePoolLamports": 0,
+          "vaultAfterRentLamports": 66627,
+          "outstandingReserveLamports": 0
+        },
+        {
+          "mintSha256": "9a5a0446a13f6c5f384c43b1ceff7755754cdd8e81999acb551d0166974fe48f",
+          "availablePoolLamports": 0,
+          "vaultAfterRentLamports": 290379,
+          "outstandingReserveLamports": 0
+        },
+        {
+          "mintSha256": "6300b039f80731dcbbe6bfdca7a621d8bec7674212c148d502348d7e498f868e",
+          "availablePoolLamports": 0,
+          "vaultAfterRentLamports": 61008,
+          "outstandingReserveLamports": 0
+        },
+        {
+          "mintSha256": "2fdcf8a753da1a8211d401ac376429bb5906b6c5af690dae0ae881f389ce0cd6",
+          "availablePoolLamports": 76079,
+          "vaultAfterRentLamports": 77769,
+          "outstandingReserveLamports": 0
+        },
+        {
+          "mintSha256": "985c190ad8075ade8f628d837eefb6a46a7d262059a9855c10b198f0bfedd81a",
+          "availablePoolLamports": 76079,
+          "vaultAfterRentLamports": 77769,
+          "outstandingReserveLamports": 0
+        },
+        {
+          "mintSha256": "afc0b689ff9c8e0ad6f6912a5b52160b473adea778516403f03d81f33e174ee7",
+          "availablePoolLamports": 76079,
+          "vaultAfterRentLamports": 77769,
+          "outstandingReserveLamports": 0
+        },
+        {
+          "mintSha256": "de5e26d67360b8656580f897e52a3c0754918856b0b8fb8f936040f8a13574ec",
+          "availablePoolLamports": 76079,
+          "vaultAfterRentLamports": 76079,
+          "outstandingReserveLamports": 0
+        },
+        {
+          "mintSha256": "6c09fc04641225972146607906ce290001fec4e7a90332f7a8f4c790537d72af",
+          "availablePoolLamports": 76079,
+          "vaultAfterRentLamports": 76079,
+          "outstandingReserveLamports": 0
+        },
+        {
+          "mintSha256": "adbfae1c55deee281c636995f04714aa709e2d68275c917adceebd7b0534d5c0",
+          "availablePoolLamports": 16654,
+          "vaultAfterRentLamports": 16654,
+          "outstandingReserveLamports": 0
+        },
+        {
+          "mintSha256": "7f3be0f3e4dbdd7b930514e199086f30e58fad6b4e305f6e39afafa26d89edeb",
+          "availablePoolLamports": 16654,
+          "vaultAfterRentLamports": 16654,
+          "outstandingReserveLamports": 0
+        }
+      ]
+    }
+  },
+  "balanceReview": {
+    "observedAtUtc": "2026-12-15T08:09:45.370Z",
+    "finalizedSlot": 533277337,
+    "unit": "lamports",
+    "authorityBalance": 7709059903,
+    "keeperBalance": 2456745098,
+    "systemOwnedEmptyDataPayers": true,
+    "minimumRentByDataLength": {
+      "0": 329600,
+      "73": 517575,
+      "81": 538175,
+      "121": 641175,
+      "165": 754475,
+      "209": 867775,
+      "256": 988800,
+      "10240": 26697600
+    },
+    "authorityFloor": 3000000000,
+    "keeperFloor": 329600,
+    "xBatchPotentialAuthorityRent": 641175,
+    "legacyBuybackMaximumRentPerOrder": 58269675,
+    "rentBoundSource": "server/v3-buyback-setup.mjs verifyV3BuybackAuthorityReserve at the largest supported setupCount of four. Two 10240-byte accounts, one 209-byte account, one 256-byte account and four 165-byte accounts per order.",
+    "authorityAfterFloorAndThreePotentialRentsBeforeFees": 4591879378,
+    "keeperAfterRentBeforeFees": 2456415498,
+    "legacyQueuedAuthorityFeesQuoted": false,
+    "availableToSpendVerified": false,
+    "scope": "The two buyback principals, one X principal and available holder pools sit in dedicated vaults. Future buyback fees, keeper work and payout costs require fresh transaction-specific quotes. Missing liability sources or external originals cannot be valued from this snapshot."
+  }
+}

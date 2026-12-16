@@ -334,6 +334,6 @@ body.page-route-launch .launch-page-flat .launch-preview-panel { display: none; 
 
 /* Long launch errors and recovery receipts must wrap instead of being clipped. */
 #launch-status,.launch-status{min-width:0;max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
-#launch-page-recovery-panel,#launch-recovery{min-width:0;max-width:100%}
-#launch-page-recovery-panel *,#launch-recovery *{min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-word}
-#launch-page-recovery-panel button,#launch-recovery button{white-space:normal;height:auto}
+#launch-page-recovery-panel,#launch-recovery-panel,#launch-recovery{min-width:0;max-width:100%}
+#launch-page-recovery-panel *,#launch-recovery-panel *,#launch-recovery *{min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-word}
+#launch-page-recovery-panel button,#launch-recovery-panel button,#launch-recovery button{white-space:normal;height:auto}

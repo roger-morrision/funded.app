@@ -4,8 +4,16 @@ import {isDeepStrictEqual as same} from 'node:util';
 import {trackProcessOperation,processLifecycle} from '../process-lifecycle.mjs';
 import {requireCustodyPreparationMutation} from '../custody-preparation-producer.mjs';
 import {requireCustodyPairedWalletMutation} from '../custody-paired-wallet-preparation.mjs';
-function mutationKind(work){try{return requireCustodyPreparationMutation(work);}catch{return requireCustodyPairedWalletMutation(work);}}
+import {readLockedCustodyMetadata} from './custody-reservations.mjs';
+import {requireStandardVaultCapacity} from '../custody-reservation-journal.mjs';
+import {requireLaunchWalletMutation} from '../custody-launch-wallet.mjs';
+function mutationKind(work){
+ try{return requireCustodyPreparationMutation(work);}catch{}
+ try{return requireCustodyPairedWalletMutation(work);}catch{}
+ return requireLaunchWalletMutation(work);
+}
 const receipts=new WeakMap(),clone=value=>structuredClone(value);
+const fixedPreview=row=>['reward-vault','pump-curve-sol-collection','v3-settlement-sol','v3-mint-automation','v3-reward-funding-sol','v3-direct-disbursement-sol'].includes(row?.kind);
 export function requireCustodyPreparationCommit(receipt,repository){const saved=receipts.get(receipt);assert(saved?.repository===repository,'Actual private preparation commit/readback required.');return clone(saved.snapshot);}
 function scopeOf(value){
  assert(value&&Object.getPrototypeOf(value)===Object.prototype,'Exact private preparation scope required.');const d=Object.getOwnPropertyDescriptors(value);
@@ -27,11 +35,30 @@ export function createCustodyPreparationRepository({pool,ensureReady,assertOwned
   async function snapshot(){
    const aliases=scope.aliasKeys.length?(await query("SELECT entity_key,payload FROM funded_private.sealed_entities WHERE bucket='custodyPreparationAliases' AND entity_key=ANY($1::text[]) ORDER BY entity_key",[scope.aliasKeys])).rows:[];
    const ids=new Set(aliases.map(r=>r.payload.preparationId));assert(ids.size<=1,'Preparation economic aliases disagree.');
-   const preparationId=ids.size?[...ids][0]:scope.preparationId;assert(typeof preparationId==='string'&&/^[a-f0-9]{64}$/.test(preparationId));
-   const row=(await query("SELECT payload FROM funded_private.sealed_entities WHERE bucket='custodyPreparations' AND entity_key=$1",[preparationId])).rows[0]?.payload||null;
+   let preparationId=ids.size?[...ids][0]:scope.preparationId;assert(typeof preparationId==='string'&&/^[a-f0-9]{64}$/.test(preparationId));
+   const stored=async id=>(await query("SELECT payload FROM funded_private.sealed_entities WHERE bucket='custodyPreparations' AND entity_key=$1",[id])).rows[0]?.payload||null;
+   let row=await stored(preparationId);
    if(row)assert.equal(row.preparationId,preparationId,'Stored preparation identity differs.');else assert(!aliases.length,'Preparation alias has no retained original.');
+   // Sealed aliases are INSERT-only. A lookup by original ID always returns
+   // that wire. Only an allocation lookup follows its latest unsigned preview.
+   if(aliases.length&&fixedPreview(row)){
+    const prefix='current-preview:'+preparationId+':';
+    const next=(await query("SELECT entity_key,payload FROM funded_private.sealed_entities WHERE bucket='custodyPreparationAliases' AND entity_key BETWEEN $1 AND $2 ORDER BY entity_key DESC LIMIT 1",[prefix+'0'.repeat(16),prefix+'9'.repeat(16)])).rows[0];
+    if(next){
+     const current=await stored(next.payload.preparationId);
+     assert(current?.preparationId===next.payload.preparationId&&current.previewRoot===preparationId&&current.kind===row.kind&&same(current.binding,row.binding)
+      &&same(current.inputs,row.inputs)&&same(current.walletSigners,row.walletSigners)&&current.request.intentHash===row.request.intentHash
+      &&next.entity_key===prefix+String(current.request.adapter.input.lastValidBlockHeight).padStart(16,'0'));
+     row=current;preparationId=row.preparationId;
+    }
+   }
    const partials=(await query("SELECT entity_key,payload FROM funded_private.sealed_entities WHERE bucket='custodyWalletPartials' AND entity_key LIKE $1 ORDER BY entity_key",[preparationId+':%'])).rows.map(r=>r.payload);
-   return{row,aliases:aliases.map(r=>({key:r.entity_key,...r.payload})),partials,preparationId};
+   const status=fixedPreview(row)?(await query(`SELECT
+     EXISTS(SELECT 1 FROM funded_private.sealed_entities WHERE bucket='custodyPreparationAliases' AND entity_key=$1) AS superseded,
+     EXISTS(SELECT 1 FROM funded_private.custody_reservations WHERE genesis_hash=$2 AND authority=$3
+      AND (message_hash=$4 OR payload#>>'{request,intentHash}'=$5)) AS reserved`,
+     ['superseded-preview:'+row.messageHash,row.binding.genesisHash,row.binding.authority,row.messageHash,row.request.intentHash])).rows[0]:{};
+   return{row,aliases:aliases.map(r=>({key:r.entity_key,...r.payload})),partials,preparationId,...status};
   }
   const insert=(bucket,key,payload)=>query('INSERT INTO funded_private.sealed_entities(bucket,entity_key,payload) VALUES($1,$2,$3::jsonb)',[bucket,key,JSON.stringify(payload)]);
   try{
@@ -41,10 +68,42 @@ export function createCustodyPreparationRepository({pool,ensureReady,assertOwned
    const before=await snapshot();let expected;
    if(work){
     const databaseNow=Number((await query('SELECT floor(extract(epoch FROM clock_timestamp())*1000)::text AS now_ms')).rows[0].now_ms),output=await work({...clone(before),databaseNow});
-    assert(output&&Object.getPrototypeOf(output)===Object.prototype&&Object.keys(output).every(k=>['row','partial'].includes(k)),'Exact private preparation transition result required.');
-    if(kind==='prepare'){
+    assert(output&&Object.getPrototypeOf(output)===Object.prototype&&Object.keys(output).every(k=>['row','partial'].includes(k)||(kind==='standard-send'&&k==='capacity')),'Exact private preparation transition result required.');
+    if(kind==='preview-refresh'){
+     const prior=before.row,row=output.row;
+     assert(fixedPreview(prior)&&before.superseded===false&&before.aliases.length===scope.aliasKeys.length&&before.aliases.length>0);
+     if(row.preparationId===before.preparationId)assert(same(row,prior));
+     else{
+      assert(!before.partials.length&&before.reserved===false&&row.previewRoot===before.aliases[0].preparationId&&row.preparationId===scope.preparationId&&row.kind===prior.kind&&same(row.binding,prior.binding)
+       &&same(row.inputs,prior.inputs)&&same(row.walletSigners,prior.walletSigners)&&row.request.intentHash===prior.request.intentHash
+       &&row.messageHash!==prior.messageHash&&row.request.adapter.input.lastValidBlockHeight>prior.request.adapter.input.lastValidBlockHeight);
+      const {genesisHash,authority}=prior.binding;
+      await query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))',['custody-payer:'+genesisHash+':'+authority]);
+      const reserved=await query("SELECT 1 FROM funded_private.custody_reservations WHERE genesis_hash=$1 AND authority=$2 AND (message_hash=$3 OR payload#>>'{request,intentHash}'=$4) LIMIT 1",[genesisHash,authority,prior.messageHash,prior.request.intentHash]);
+      assert(!reserved.rows.length,'A retained custody reservation cannot refresh.');
+      await insert('custodyPreparations',row.preparationId,row);
+      const key='current-preview:'+row.previewRoot+':'+String(row.request.adapter.input.lastValidBlockHeight).padStart(16,'0');
+      await insert('custodyPreparationAliases','superseded-preview:'+prior.messageHash,{preparationId:row.preparationId,previousPreparationId:prior.preparationId});
+      await insert('custodyPreparationAliases',key,{preparationId:row.preparationId,previousPreparationId:prior.preparationId});
+     }
+    }else if(kind==='prepare'||kind==='standard-send'||kind==='standard-expiry'){
      const row=output.row;assert(row&&row.preparationId===before.preparationId,'Fixed preparation transition identity differs.');
-     if(before.row)assert(same(row,before.row),'Retained preparation cannot change.');else await insert('custodyPreparations',before.preparationId,row);
+     if(before.row)assert(same(row,before.row),'Retained preparation cannot change.');else{
+      if(kind==='standard-expiry'){
+       assert(row.kind==='standard-v3-expired-unsigned'&&/^[a-f0-9]{64}$/.test(row.walletPreparationId));
+       const archived=await query("SELECT 1 FROM funded_private.sealed_entities WHERE bucket='custodyWalletPartials' AND entity_key LIKE $1 LIMIT 1",[row.walletPreparationId+':%']);
+       assert(!archived.rows.length,'A signed Standard launch cannot expire as unsigned.');
+      }
+      if(kind==='standard-send'){
+       const {genesisHash,authority}=row.binding;
+       await query('SELECT pg_advisory_xact_lock_shared(81730421)');
+       await query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))',['custody-payer:'+genesisHash+':'+authority]);
+       const metadata=await readLockedCustodyMetadata(query,row.binding,[authority]);
+       const generationState=(await query("SELECT payload FROM funded_private.generation_registry WHERE entity_key='active'")).rows[0]?.payload;
+       requireStandardVaultCapacity(output.capacity,{row,metadata,generationState});
+      }
+      await insert('custodyPreparations',before.preparationId,row);
+     }
      for(const key of scope.aliasKeys)if(!before.aliases.some(a=>a.key===key))await insert('custodyPreparationAliases',key,{preparationId:before.preparationId});
     }else{
      assert(kind==='wallet-archive'&&before.row&&same(output.row,before.row)&&output.partial,'Exact retained preparation wallet archive required.');

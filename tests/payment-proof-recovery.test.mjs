@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createPaymentHistoryReader} from '../server/payment-history.mjs';
 import {PublicKey} from '@solana/web3.js';
-import {paymentReceiptLamports} from '../server/v3-batch-funding.mjs';
+import {batchWithdrawalId,paymentReceiptLamports} from '../server/v3-batch-funding.mjs';
 import {processLifecycle} from '../server/process-lifecycle.mjs';
 import {ownProcessStore} from '../server/process-store-ownership.mjs';
 import * as paymentHistoryModule from '../server/payment-history.mjs';
@@ -31,7 +31,7 @@ for(const kind of ['referral','direct'])test(`${kind} persisted proof hints surv
  }
  assert.equal(transactions,6);assert.equal(proofs,6);
  const source2='w'.repeat(64),settled2='x'.repeat(64);
- const batch={withdrawalId:'a'.repeat(64),totalAmount:'32',sources:[{source,amount:'12'},{source:source2,amount:'20'}]};
+ const batch={withdrawalId:batchWithdrawalId(kind==='referral'?'referral-1':'creator-wallet',[settled,settled2]).toString('hex'),totalAmount:'32',sources:[{source,amount:'12'},{source:source2,amount:'20'}]};
  row.batch=batch;state.collections[source2]={...state.collections[source],signature:source2};
  state.v3Settlements[source2]={...state.v3Settlements[source],collectionSignature:source2,settlementSignature:settled2,
   allocationPlan:{...plan,creatorDirected:{walletLamports:'20'},protocol:{referralLamports:['20','0','0']}}};
@@ -50,12 +50,134 @@ for(const kind of ['referral','direct'])test(`${kind} persisted proof hints surv
  assert.equal(walletPaid.verifiedPayouts[0].amountLamports,32);
  assert.equal(walletPaid.verifiedPayouts[0].actualReceivedLamports,32-5000,'transaction fee is charged once per actual receipt');
 });
+for(const [kind,domain,ledger] of [['creator','creator-wallet','v3CreatorWalletPayout'],['referral','referral-1','v3ReferralPayouts'],['operations','operations','v3OperationsPayout']]){
+ if(kind!=='operations')test(`native ${kind} history preserves eleven-share recipient claims`,async()=>{
+  const ids=[...'abcdefghijk'].map(c=>c.repeat(64)),settlements=[...'ABCDEFGHJKM'].map(c=>c.repeat(64));
+  const batchId=batchWithdrawalId(domain,settlements),f=paymentHistoryV3Fixture(kind,{batchId});
+  const {state}=f,collection=state.collections[source],settlement=state.v3Settlements[source];
+  const batch={withdrawalId:batchId.toString('hex'),totalAmount:'12',sources:ids.map((id,i)=>({source:id,amount:i?'1':'2'}))};
+  state.collections={};state.v3Settlements={};state[ledger]={};
+  for(const [index,{source:id,amount}] of batch.sources.entries()){
+   state.collections[id]={...collection,signature:id};
+   const item=state.v3Settlements[id]={...structuredClone(settlement),collectionSignature:id,settlementSignature:settlements[index]};
+   item.allocationPlan.creatorDirected.walletLamports=item.allocationPlan.protocol.referralLamports[0]=amount;
+   state[ledger][kind==='referral'?id+':1':id]={...f.row,amount,collectionSignature:id,batch,batchTotalAmount:'12'};
+  }
+  const result=await createPaymentHistoryReader({...f.options,store:f.store})();
+  assert.equal(result.status,'onchain-indexed');assert.equal(result.verifiedPayouts.length,1);
+  assert.equal(result.payoutCoverage.verifiedTotalLamports,'12');
+ });
+ test(`native ${kind} batch joins every ledger share to its own finalized settlement before counting one transfer`,async()=>{
+  const other='w'.repeat(64),otherSettlement='x'.repeat(64);
+  const batchId=batchWithdrawalId(domain,[settled,otherSettlement]);
+  const f=paymentHistoryV3Fixture(kind,{batchId}),state=f.state;
+  const keyOf=s=>kind==='referral'?s+':1':s;
+  const batch={withdrawalId:batchId.toString('hex'),totalAmount:'12',sources:[{source,amount:'5'},{source:other,amount:'7'}]};
+  for(const {source:id,amount} of batch.sources){
+   state.collections[id]={...state.collections[source],signature:id};
+   const settlement=state.v3Settlements[id]={...structuredClone(state.v3Settlements[source]),collectionSignature:id,settlementSignature:id===source?settled:otherSettlement};
+   const plan=settlement.allocationPlan;
+   plan.creatorDirected.walletLamports=plan.protocol.operationsLamports=plan.protocol.referralLamports[0]=amount;
+   state[ledger][keyOf(id)]={...f.row,collectionSignature:id,amount,batch,batchTotalAmount:'12'};
+  }
+  const read=async value=>createPaymentHistoryReader({...f.options,store:{read:async()=>structuredClone(value)}})();
+  const ok=await read(state);
+  assert.equal(ok.verifiedPayouts.length,1);assert.equal(ok.payoutCoverage.verifiedTotalLamports,'12');
+  const extra=structuredClone(state);
+  extra[ledger].orphan={...extra[ledger][keyOf(source)],recipient:key(8)};
+  const partial=await read(extra);
+  assert.equal(partial.status,'partial');assert.deepEqual(partial.verifiedPayouts,ok.verifiedPayouts);
+  for(const mutate of [
+   s=>delete s[ledger][keyOf(other)],
+   s=>s[ledger][keyOf(other)].recipient=key(8),
+   s=>s[ledger][keyOf(other)].batchTotalAmount='13',
+   s=>s[ledger][keyOf(other)].batch.sources[1].source=source,
+   s=>s[ledger][keyOf(other)].signature='z'.repeat(64),
+   s=>s[ledger][keyOf(other)].beneficiary=7,
+   s=>s[ledger][keyOf(other)].withdrawal=f.row.recipient,
+   s=>s[ledger][keyOf(other)].slot=99,
+   s=>s[ledger][keyOf(other)].blockTime=1800000001,
+   s=>s.v3Settlements[other].programId=f.row.recipient,
+   s=>s.v3Settlements[other].slot=101,
+   s=>s.collections[other].router=f.row.recipient,
+   s=>s.collections[other].slot=101,
+   s=>s.v3Settlements[other].settlementSignature=settled,
+   s=>s.v3Settlements[other].settlementSignature='y'.repeat(64),
+   s=>s.v3Settlements[other].allocationPlan=structuredClone(s.v3Settlements[source].allocationPlan),
+   s=>s.collections[other].cluster='mainnet-beta',
+   ...(kind==='referral'?[s=>s.v3Settlements[other].referralUpline=[key(8)]]:[]),
+  ]){
+   const bad=structuredClone(state);mutate(bad);const result=await read(bad);
+   assert.deepEqual(result.verifiedPayouts,[],String(mutate));assert.equal(result.status,'partial');
+   if(kind==='referral')assert.equal(result.referralSummary.paidLamports,'0');
+  }
+ });
+}
+for(const [kind,domain,ledger,field] of [['daily','community','v3CommunityFunding','communityLamports'],['holder','holder-reward','v3HolderRewardFunding','holderLamports'],['x','creator-reward','v3CreatorRewardFunding','xLamports']]){
+ test(`${kind} history joins a shared native funding withdrawal even when only one share has paid out`,async()=>{
+  const other='w'.repeat(64),otherSettlement='x'.repeat(64),batchId=batchWithdrawalId(domain,[settled,otherSettlement]);
+  const f=kind==='daily'?dailyPaymentHistoryV3Fixture({batchId,communityLamports:'7'}):automaticFixture(kind,{batchId,payoutAmount:'7'});
+  const {state}=f;
+  const batch={withdrawalId:batchId.toString('hex'),totalAmount:'12',sources:[{source,amount:'7'},{source:other,amount:'5'}]};
+  for(const {source:id,amount} of batch.sources){
+   state.collections[id]={...state.collections[source],signature:id};
+   const settlement=state.v3Settlements[id]={...structuredClone(state.v3Settlements[source]),collectionSignature:id,settlementSignature:id===source?settled:otherSettlement};
+   settlement.allocationPlan[kind==='daily'?'protocol':'creatorDirected'][field]=amount;
+   state[ledger][id]={...f.row,collectionSignature:id,amount,batch,batchTotalAmount:'12'};
+  }
+  if(kind==='holder')f.ledger.rewardPools['v3:'+source].amount='7';
+  if(kind==='x')state.v3XClaims[source].amountLamports='7';
+  const read=()=>createPaymentHistoryReader({...f.options,store:f.store})();
+  const ok=await read();assert.equal(ok.verifiedPayouts.length,1);
+  assert.equal(ok.verifiedPayouts[0].amountLamports,Number(f.payment.amount));
+  state[ledger][other].withdrawal=key(8);
+  assert.equal((await read()).status,'partial');
+  delete state[ledger][other].withdrawal;
+  state.v3Settlements[other].slot=101;
+  assert.equal((await read()).status,'partial');
+  delete state.v3Settlements[other].slot;
+  delete state[ledger][other];
+  const missing=await read();assert.equal(missing.status,'partial');assert.deepEqual(missing.verifiedPayouts,[]);
+ });
+}
+test('a native X-only withdrawal cannot also fund a holder schedule',async()=>{
+ const h=automaticFixture('holder'),x=automaticFixture('x');
+ delete h.state.v3HolderRewardFunding;
+ h.state.v3CreatorRewardFunding=x.state.v3CreatorRewardFunding;
+ h.state.v3Settlements[h.source].allocationPlan.creatorDirected.xLamports='12';
+ h.connection.getTransaction=async signature=>signature===h.payment.signature?h.tx:signature===x.row.signature?x.transaction:null;
+ for(const [name,account] of x.accounts)if(!h.accounts.has(name))h.accounts.set(name,account);
+ const result=await createPaymentHistoryReader({...h.options,store:h.store})();
+ assert.deepEqual(result.verifiedPayouts,[]);assert.equal(result.status,'partial');
+});
+for(const kind of ['holder','x'])test(`${kind} history excludes a native payout that precedes its funding withdrawal`,async()=>{
+ const f=automaticFixture(kind);f.transaction.slot=f.tx.slot+1;
+ const result=await createPaymentHistoryReader({...f.options,store:f.store})();
+ assert.deepEqual(result.verifiedPayouts,[]);assert.equal(result.status,'partial');
+});
+test('Daily history requires native community funding and its own allocation even when the payout is genuine',async()=>{
+ for(const mutate of [
+  f=>f.connection.getTransaction=async id=>id===f.payment.signature?f.tx:null,
+  f=>f.accounts.delete(String(f.built.withdrawal)),
+  f=>f.transaction.meta.postBalances[f.transaction.transaction.message.accountKeys.map(String).indexOf(f.row.recipient)]++,
+  f=>f.state.v3Settlements[f.source].allocationPlan.protocol.communityLamports='13',
+  f=>f.row.collectionSignature='z'.repeat(64),
+  f=>f.transaction.slot=f.tx.slot+1,
+ ]){
+  const f=dailyPaymentHistoryV3Fixture();mutate(f);
+  const result=await createPaymentHistoryReader({...f.options,store:f.store})();
+  assert.deepEqual(result.verifiedPayouts,[],String(mutate));
+  assert.equal(result.dailyBonusSummary.paidLamports,'0');assert.equal(result.status,'partial');
+ }
+});
 test('malformed, missing and unsafe full-transfer batch amounts remain unavailable',()=>{
  const row={amount:'12',collectionSignature:source,batch:{withdrawalId:'a'.repeat(64),totalAmount:'32',sources:[{source,amount:'12'},{source:'w'.repeat(64),amount:'20'}]}};
  assert.equal(paymentReceiptLamports(row,{amount:'12',batchTotalAmount:'32'}),32);
  assert.equal(paymentReceiptLamports(row,{amount:'12'}),null);
  assert.equal(paymentReceiptLamports(row,{amount:'12',batchTotalAmount:'99'}),null);
  const bad=structuredClone(row);bad.batch.totalAmount='33';assert.equal(paymentReceiptLamports(bad,{amount:'12',batchTotalAmount:'33'}),null);
+ const duplicate=structuredClone(row);duplicate.batch.sources[1].source=source;
+ assert.equal(paymentReceiptLamports(duplicate,{amount:'12',batchTotalAmount:'32'}),null);
  const huge=String(BigInt(Number.MAX_SAFE_INTEGER)+1n);bad.batch.totalAmount=huge;bad.batch.sources[1].amount=String(BigInt(huge)-12n);
  assert.equal(paymentReceiptLamports(bad,{amount:'12',batchTotalAmount:huge}),null);
 });

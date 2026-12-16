@@ -5,6 +5,7 @@ import {financialRecordNetwork} from './financial-network.mjs';
 import {assertRpcNetwork,requireSolanaCluster} from '../solana-network.js';
 import { loadRowFunding,paymentReceiptLamports } from './v3-batch-funding.mjs';
 import {v3PaymentAuthority} from './v3-payment-authority.mjs';
+import {checkHistoryFundingBatch,checkHistoryFundingProof} from './v3-history-funding.mjs';
 
 const address = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 const signature = /^[1-9A-HJ-NP-Za-km-z]{64,88}$/;
@@ -39,6 +40,8 @@ export async function v3ReferralPaymentSummary({ state, connection, cluster,
           || !entitlement || row.recipient !== entitlement.recipient || String(row.amount) !== entitlement.amount
           || row.category !== row.level + 1 || row.programId !== route.programId || row.balanceDeltaVerified !== true)
           throw new Error('Referral receipt does not match its frozen entitlement.');
+        const batch=checkHistoryFundingBatch({state,kind:'referral',row,cluster});
+        if(!batch.first)return;
         const cacheKey = JSON.stringify({ cluster, row, route, creator:launch.creatorWallet,
           settlement:settlement.settlementSignature, entitlement });
         let proof = await proofCache.get(cacheKey,proof=>financialRecordNetwork(proof,cluster,{legacyDevnet:true})
@@ -61,6 +64,7 @@ export async function v3ReferralPaymentSummary({ state, connection, cluster,
             || proof.amount !== String(row.amount) || proof.balanceDeltaVerified !== true
             || !Number.isSafeInteger(proof.slot) || proof.slot <= 0 || !address.test(proof.withdrawal || ''))
             throw new Error('Finalized referral payment proof unavailable.');
+        checkHistoryFundingProof(batch.members,proof);
         const receiptAmount=paymentReceiptLamports(row,proof);
         if(receiptAmount===null)throw new Error('Referral receipt amount is unavailable.');
         if (proofCache.size >= 5_000) proofCache.clear();

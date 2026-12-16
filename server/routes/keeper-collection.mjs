@@ -3,6 +3,8 @@ import{admitGenerationHttpSources,filterGenerationHttpCandidates}from'../devnet-
 import{qaSourceFencePublic,finishQaSourceOperation}from'../devnet-qa-source-fence.mjs';
 import{rememberQaSourceRequest,qaSourceBeforeSign,qaSourceBeforeSend,qaSourceBindOriginal,finalizeQaSourceSignature}from'../devnet-qa-source-http-gate.mjs';
 import { PublicKey, Connection } from '@solana/web3.js';
+import {randomUUID} from 'node:crypto';
+import {isDeepStrictEqual} from 'node:util';
 import { deriveMintRouterV3 } from '../../mint-router-v3.js';
 import { verifyV3LaunchRouterReadiness as verifyV3Readiness, retryUnavailableReadiness, readinessRejection } from '../v3-launch-readiness.mjs';
 import { loadFinalizedV3PumpCollection as loadV3Collection } from '../v3-finalized-collection.mjs';
@@ -13,6 +15,8 @@ import { pausedFeeCollectionMints } from '../fee-collection-pause.mjs';
 import {batchedAutomaticV3Actions} from '../automatic-v3-batch-actions.mjs';
 import {recordedV3Collections} from '../v3-settlement-status.mjs';
 
+const collectionResponse=({signedTransaction,...receipt})=>receipt;
+const originalFields=['signature','mint','scope','router','programId','cluster','blockhash','lastValidBlockHeight','wireHash','messageHash','signedTransaction'];
 const completedNoFeeAttempt=(state,mint,signature,audited,cluster)=>{
   const row=state.collections?.[signature];
   return Object.hasOwn(state.collections||{},signature)&&row?.mint===mint
@@ -142,7 +146,8 @@ export function createKeeperCollectionRoutes({
       const launch = await store.readLaunch(mintKey);
       if (launch?.pumpFeeRoute?.scope !== 'per-mint-v3')
         return json(res, 410, { error:'Legacy fee collection is retired. A verified V3 launch is required.' });
-      let qaTicket=null;
+      const attemptId=randomUUID(),alertKey='fee-collect:'+mintKey;
+      let qaTicket=null,journal=null;
       const started = await store.update(state => {
         const key = `fee-collect:${mintKey}`;
         const audited=recordedV3Collections(state,solanaCluster);
@@ -154,7 +159,7 @@ export function createKeeperCollectionRoutes({
         if(pending) return { awaitingSettlement:pending.signature };
         if(qaSourceAdmission&&mintKey===qaSourceAdmission.mint)qaTicket=qaSourceAdmission.admit(state,{req,mint:mintKey,kind:'collection'});
         state.alerts ||= {};
-        state.alerts[key] = { mint:mintKey, status:'executing', startedAt:new Date().toISOString(),...(qaTicket?{qaOperationId:qaTicket.operationId,qaCaseId:qaTicket.caseId}:{}) };
+        state.alerts[key] = { mint:mintKey, attemptId, status:'executing', startedAt:new Date().toISOString(),...(qaTicket?{qaOperationId:qaTicket.operationId,qaCaseId:qaTicket.caseId}:{}) };
         return true;
       });
       if(started?.awaitingSettlement) return json(res,409,{status:env.FUNDED_V3_AUTO_SETTLEMENT_ENABLED === 'true'
@@ -169,31 +174,42 @@ export function createKeeperCollectionRoutes({
           throw Error('A bound signed collection identity is required before broadcast.');
         await store.update(state=>{
           const alert=state.alerts?.[`fee-collect:${mintKey}`];
-          if(alert?.status!=='executing'||alert.signature)throw Error('The collection lock changed before broadcast.');
+          if(alert?.status!=='executing'||alert.attemptId!==attemptId||alert.signature||state.collections?.[signed.signature])
+            throw Error('The collection lock or original changed before broadcast.');
           if(qaTicket){if(alert.qaOperationId!==qaTicket.operationId)throw Error('Collection admission changed.');qaSourceBindOriginal(req,state,{signature:signed.signature,messageHash:signed.messageHash});}
-          state.collections||={};state.collections[signed.signature]={id:signed.signature,...signed,recordedAt:new Date().toISOString()};
+          journal=structuredClone({id:signed.signature,...signed,recordedAt:new Date().toISOString()});
+          state.collections||={};state.collections[signed.signature]=structuredClone(journal);
           alert.signature=signed.signature;
         });
       }}); }
       catch (error) {
-        const beforeSubmission=error.code==='V3_COLLECTION_PREFLIGHT_UNAVAILABLE'&&error.transactionSubmitted===false;
         // The signed identity is journaled before broadcast, so a lock without one means nothing was sent.
-        await store.update(state => { const ticket=qaTicket&&state.communityExecutions?.__devnet_qa_source_fences_v1?.tickets?.[qaTicket.operationId],unsigned=qaTicket?ticket?.status==='admitted'&&!ticket.original:!state.alerts?.[`fee-collect:${mintKey}`]?.signature,retryable=qaTicket?unsigned:beforeSubmission||unsigned;
+        await store.update(state => {
+          const alert=state.alerts?.[alertKey];
+          if(alert?.attemptId!==attemptId||alert.status!=='executing'||alert.signature!==journal?.signature)return;
+          const ticket=qaTicket&&state.communityExecutions?.__devnet_qa_source_fences_v1?.tickets?.[qaTicket.operationId];
+          const unsigned=!alert.signature&&(!qaTicket||ticket?.status==='admitted'&&!ticket.original),retryable=unsigned;
           if(qaTicket&&unsigned)finishQaSourceOperation(state,{configuration:qaSourceAdmission.configuration,ticket:qaTicket,outcome:'unsigned-refused'});
           state.alerts[`fee-collect:${mintKey}`] = { ...state.alerts[`fee-collect:${mintKey}`],
           status:retryable?'retryable-before-submission':'review-required',
           ...(retryable?{code:error.code,transactionSubmitted:false}:{}),reason:String(error.message || error).slice(0, 240) }; });
         throw error;
       }
-      await store.update(state => {
+      const saved=await store.update(state => {
+        const alert=state.alerts?.[alertKey];
+        if(alert?.attemptId!==attemptId||alert.status!=='executing'||alert.signature!==journal?.signature
+          ||(result.signature??undefined)!==journal?.signature
+          ||journal&&(!isDeepStrictEqual(state.collections?.[journal.signature],journal)
+            ||originalFields.some(field=>Object.hasOwn(result,field)&&result[field]!==journal[field])))return false;
         const recordedAt = new Date().toISOString();
-        if (result.signature) state.collections[result.signature] = { ...(qaTicket?state.collections[result.signature]:{}),id: result.signature, ...result, recordedAt };
+        if (journal) state.collections[journal.signature] = {...journal,...result,id:journal.signature,recordedAt:journal.recordedAt};
         if(qaTicket&&result.onchainVerified&&result.status==='collected')finalizeQaSourceSignature(state,{admission:qaSourceAdmission,mint:mintKey,signature:result.signature});
         else if(qaTicket&&!result.signature&&['nothing-to-collect','no-fees'].includes(result.status))finishQaSourceOperation(state,{configuration:qaSourceAdmission.configuration,ticket:qaTicket,outcome:'unsigned-refused'});
         state.alerts[`fee-collect:${mintKey}`] = { ...state.alerts[`fee-collect:${mintKey}`], status:result.onchainVerified && result.status === 'collected' ? 'complete' : result.status === 'nothing-to-collect' || result.status === 'no-fees' ? result.status : 'review-required', signature:result.signature || null, recordedAt };
         return result;
       });
-      return json(res, 200, result);
+      if(!saved)return json(res,409,{error:'The collection lock or original changed. Reconcile the retained signature.'});
+      return json(res, 200, collectionResponse(result));
     }
     if (req.method === 'POST' && url.pathname === '/api/keeper/reconcile-v3-collection') {
       if (!requireAuthorized(req, res)) return true;
@@ -216,7 +232,7 @@ export function createKeeperCollectionRoutes({
       try { router = deriveMintRouterV3(programId, mint).address.toBase58(); }
       catch { return json(res, 503, { error:'The configured V3 program ID is invalid.' }); }
       const state = await store.read();
-      const collection = state.collections?.[signature];
+      const collection = structuredClone(state.collections?.[signature]);
       const launch = state.launches?.[mint];
       if (!collection || collection.signature !== signature || collection.mint !== mint
         || collection.scope !== 'per-mint-v3' || collection.cluster !== 'devnet'
@@ -240,13 +256,13 @@ export function createKeeperCollectionRoutes({
         if (empty) {
           const closed = await store.update(current => {
             const prior = current.collections?.[signature];
-            if (!prior || prior.status !== 'verification-pending' || prior.mint !== mint) return null;
+            if (!isDeepStrictEqual(prior,collection)) return null;
             current.collections[signature] = { ...prior, status:'no-fees', collectedLamports:0,
               slot:empty.slot, reconciledAt:new Date().toISOString(),
               reason:'Finalized collect found no creator fee to collect.' };
             return current.collections[signature];
           });
-          if (closed) return json(res, 200, closed);
+          if (closed) return json(res, 200, collectionResponse(closed));
         }
       }
       if (!proof || proof.signature !== signature || proof.mint !== mint || proof.router !== router
@@ -262,7 +278,7 @@ export function createKeeperCollectionRoutes({
       }
       const recorded = await store.update(current => {
         const prior = current.collections?.[signature];
-        if (!prior || prior.signature !== signature || prior.mint !== mint
+        if (!isDeepStrictEqual(prior,collection) || prior.signature !== signature || prior.mint !== mint
           || prior.scope !== 'per-mint-v3' || prior.programId !== programId
           || prior.router !== router || !['verification-pending', 'collected'].includes(prior.status)) {
           return null;
@@ -278,12 +294,13 @@ export function createKeeperCollectionRoutes({
         finalizeQaSourceSignature(current,{admission:qaSourceAdmission,mint,signature});
         current.collections[signature] = next;
         current.alerts ||= {};
-        current.alerts[`fee-collect:${mint}`] = { ...current.alerts[`fee-collect:${mint}`],
+        const alert=current.alerts[`fee-collect:${mint}`];
+        if(!alert||alert.signature===signature)current.alerts[`fee-collect:${mint}`] = { ...alert,
           mint, status:'complete', signature };
         return next;
       });
       if (!recorded) return json(res, 409, { error:'The collection changed during reconciliation.' });
-      return json(res, 200, recorded);
+      return json(res, 200, collectionResponse(recorded));
     }
     if (req.method === 'POST' && url.pathname === '/api/keeper/reconcile-v3-settlement') {
       if (!requireAuthorized(req, res)) return true;

@@ -58,7 +58,9 @@ function routeProducer(f,{status='review-required',result,prior}={}){
   collections:prior?{[prior.signature]:structuredClone(prior)}:{},v3Settlements:{},alerts:status?{[`fee-collect:${mint}`]:{mint,status,signature:prior?.signature}}:{}};
  let submissions=0;const handler=createKeeperCollectionRoutes({solanaCluster:'devnet',env:{},requireAuthorized:()=>true,body:async req=>req.input,
   store:{read:async()=>state,readLaunch:async()=>state.launches[mint],update:async change=>change(state)},
-  collectPumpCreatorFees:async()=>{submissions++;return result||{scope:'per-mint-v3',mint,status:'nothing-to-collect'};},respond:(res,status,data)=>Object.assign(res,{status,data})});
+  collectPumpCreatorFees:async({onSigned})=>{submissions++;
+   if(result?.signature)await onSigned({mint,scope:'per-mint-v3',signature:result.signature,status:'verification-pending',lastValidBlockHeight:100});
+   return result||{scope:'per-mint-v3',mint,status:'nothing-to-collect'};},respond:(res,status,data)=>Object.assign(res,{status,data})});
  return{state,get submissions(){return submissions;},get:async path=>{const response={};await handler({method:'GET'},response,new URL('http://offline'+path));return response;},post:async(path,input)=>{const response={};await handler({method:'POST',input},response,new URL('http://offline'+path));return response;}};
 }
 function protectedProducer(f,post,journal){

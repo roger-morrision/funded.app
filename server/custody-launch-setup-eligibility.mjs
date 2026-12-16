@@ -13,6 +13,9 @@ import {requireLaunchSetupCommit} from './postgres/launch-setup.mjs';
 import {requireLaunchServiceQuoteCommit} from './postgres/launch-service-quotes.mjs';
 import * as factory from './postgres-store.mjs';
 import {launchServiceExact as exact,readCustodyLaunchServicePolicy} from './custody-launch-service-quote.mjs';
+import {deriveAgencyPolicyV3} from '../agency-mint-router-v3.js';
+import {requireStandardLaunchArchive} from './custody-launch-wallet.mjs';
+import {verifyStandardAgencyTerms,verifyStandardAgencyMint} from './custody-launch-agency.mjs';
 import {verifyLaunchServiceFee} from './launch-service-fee-proof.mjs';
 import {canonicalLaunchPolicy} from '../launch-policy-auth.js';
 import {trackProcessOperation} from './process-lifecycle.mjs';
@@ -39,13 +42,15 @@ export function verifyRewardVaultSetupEligibility(options){
   for(const name of ['FUNDED_V3_LAUNCH_ENABLED','FUNDED_V3_COLLECTION_ENABLED','FUNDED_V3_SETTLEMENT_ENABLED'])assert.equal(env[name],'true','Current protected V3 launch readiness required.');
   assert(env.FUNDED_V3_FEE_ROUTER_PROGRAM_ID===g.deployment.programId&&env.FUNDED_V3_PROGRAM_DATA_SHA256===g.deployment.programDataSha256,'Current protected V3 configuration differs.');
   // Enabled optional programs entail additional prerequisites and cannot be silently omitted.
-  assert(env.FUNDED_V3_AGENCY_ENABLED!=='true'&&env.FUNDED_V3_X_CLAIMS_ENABLED!=='true','Agency and X launch prerequisites are unsupported by standard setup.');
+  assert(env.FUNDED_V3_X_CLAIMS_ENABLED!=='true','X launch prerequisites are unsupported by standard setup.');
   const result=await after(setupRepository.read({mint:input.mint,generationId:g.generationId,generationIdentityDigest:digest})),row=requireLaunchSetupCommit(result.receipt,setupRepository);
   assert(row?.version===1&&row.setupId===input.setupId&&row.mint===input.mint&&row.kind==='reward-vault'&&row.stage==='native-created-setup-pending'&&row.financialAdmission===false,'Actual private reward vault setup required.');
   const {setupId,createdAt,...material}=row;assert.equal(devnetGenerationDigest({domain:'funded.launch.reward-vault.setup.v1',...material}),setupId,'Private setup original digest differs.');
   const binding={generationId:g.generationId,generationIdentityDigest:digest,genesisHash:g.genesisHash,programId:g.deployment.programId,programDataSha256:g.deployment.programDataSha256,authority:g.deployment.authority};assert(same(row.binding,binding),'Private setup generation differs.');
   const terms=canonicalLaunchPolicy(row.registration);assert(same(terms,row.canonicalPolicy)&&devnetGenerationDigest(terms)===row.launchPolicyHash,'Retained creator policy differs.');
-  assert(!terms.marketingAgency&&!terms.promotion&&!terms.xUserId&&terms.solClaimPercent===0&&terms.developerLockSeconds===undefined,'Agency, promotion, X and developer prerequisites require their dedicated verifier.');
+  if(captured.standardAgency)verifyStandardAgencyTerms(terms,captured.standardAgency);
+  else assert(!terms.marketingAgency,'Pinned Standard agency policy required.');
+  assert(!terms.promotion&&!terms.xUserId&&terms.solClaimPercent===0&&terms.developerLockSeconds===undefined,'Promotion, X and developer prerequisites require their dedicated verifier.');
   const prepared=await after(launch.inspectLaunchPreparation({mint:row.mint,preparationId:row.preparationId}));assert(prepared.creator===row.creator&&prepared.metadataStatementHash===row.metadataStatementHash&&prepared.kind==='protected-v3-launch'&&prepared.absence.slot===row.absenceSlot,'Actual signed setup preparation differs.');
   const created=await after(launch.verifyNativeCreation({mint:row.mint,signature:row.native.signature,expectedKind:'protected-v3-launch'})),proof=created.proof;
   assert(proof.feePayer===row.creator&&proof.signature===row.native.signature&&proof.slot===row.native.slot&&proof.blockTime===row.native.blockTime&&proof.tokenProgram===row.native.tokenProgram&&proof.slot>g.baseline.slot&&proof.slot>prepared.absence.slot&&proof.blockTime>0,'Actual setup native birth differs.');
@@ -59,9 +64,16 @@ export function verifyRewardVaultSetupEligibility(options){
   const message=tx.transaction.message,keys=(message.staticAccountKeys||message.accountKeys||[]).map(k=>new PublicKey(k.pubkey||k)),count=message.header?.numRequiredSignatures,signatures=tx.transaction.signatures;
   assert(Number.isSafeInteger(count)&&count>=2&&signatures?.length===count&&signatures[0]===proof.signature&&String(keys[0])===row.creator&&keys.slice(0,count).some(k=>String(k)===row.mint)&&typeof message.serialize==='function','Native launch payer and mint signatures required.');
   const bytes=message.serialize();for(let n=0;n<count;n++){const signature=bs58.decode(signatures[n]);assert(signature.length===64&&nacl.sign.detached.verify(bytes,signature,keys[n].toBytes()),'Native launch transaction signature differs.');}
+  if(captured.standardAgency){
+   await after(requireStandardLaunchArchive({store,binding,setup:row,transaction:tx}));
+   const address=deriveAgencyPolicyV3(binding.programId,row.mint).address;
+   const account=await after(connection.getAccountInfoAndContext(address,{commitment:'finalized',minContextSlot:proof.slot}));
+   assert(Number.isSafeInteger(account?.context?.slot)&&account.context.slot>=proof.slot,'Finalized Standard agency policy required.');
+   verifyStandardAgencyMint(account.value,terms,captured.standardAgency);
+  }
   const statuses=await after(connection.getSignatureStatuses([row.native.signature],{searchTransactionHistory:true})),status=statuses?.value?.[0];assert(status?.confirmationStatus==='finalized'&&status.err===null&&status.slot===proof.slot,'Actual finalized launch signature required.');
   const feeReceipt=verifyLaunchServiceFee({transaction:tx,signature:proof.signature,mint:row.mint,payer:row.creator,quote,cluster:'devnet'});
-  await after(assertDevnetGenerationReleaseCurrent(context));check();const facts={version:1,setupId:row.setupId,mint:row.mint,sourceHash:row.setupId,preparationId:row.preparationId,creator:row.creator,launchPolicyHash:row.launchPolicyHash,metadataStatementHash:row.metadataStatementHash,native:row.native,binding,serviceQuoteId:quote.id,servicePolicySha256:captured.servicePolicySha256,feeReceipt,registrationComplete:false,financialAdmission:false};
+  await after(assertDevnetGenerationReleaseCurrent(context));check();const facts={version:1,setupId:row.setupId,mint:row.mint,sourceHash:row.setupId,preparationId:row.preparationId,creator:row.creator,launchPolicyHash:row.launchPolicyHash,metadataStatementHash:row.metadataStatementHash,native:row.native,binding,serviceQuoteId:quote.id,servicePolicySha256:captured.servicePolicySha256,...(captured.standardAgency?{standardAgency:true}:{}),feeReceipt,registrationComplete:false,financialAdmission:false};
   const cap=Object.freeze({});eligibilities.set(cap,{context,facts:structuredClone(facts),check});return cap;
  });
 }
