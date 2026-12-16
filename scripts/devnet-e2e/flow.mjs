@@ -14,6 +14,8 @@ export function commonPreconditions(ctx) {
   return Promise.all([
     check('app-health', async () => {
       const r = await api.get('/api/health');
+      // A reset preview rejects every write and reports no launch policy.
+      if (r.data?.resetPreview === true) return { ok: false, detail: `read-only Devnet reset preview (build ${r.data.build || 'unknown'}); financial writes are disabled` };
       const policy = r.data?.launchPolicy;
       return { ok: r.ok && policy?.cluster === 'devnet' && policy.feeRouterProgramId === PROGRAM_ID, detail: `http ${r.status} cluster ${policy?.cluster}` };
     }),
