@@ -7485,16 +7485,16 @@
       ]
     },
     {
-      "id": "server/x-wallet-reward-transport.mjs:230:10:signTransaction",
+      "id": "server/x-wallet-reward-transport.mjs:244:10:signTransaction",
       "file": "server/x-wallet-reward-transport.mjs",
-      "line": 230,
+      "line": 244,
       "column": 10,
       "operation": "signTransaction",
       "source": "await signTransaction(walletTx,[authority],{mode:'partial'});",
       "sourceSha256": "4d7e2a5124abc3068285714b624413a0dd05522ec250f989629137bd418b1915",
       "classification": "unsupported-unverified",
       "callPath": [
-        "server/x-wallet-reward-transport.mjs:send (nearest lexical function; nested dispatch not independently proved) -> signTransaction at 230:10"
+        "server/x-wallet-reward-transport.mjs:send (nearest lexical function; nested dispatch not independently proved) -> signTransaction at 244:10"
       ],
       "rationale": "This exact signTransaction writer candidate is retained as an unresolved boundary. Existing journal/source checks or generic signing guards have not been joined here to every entrypoint, pre-key dependency and recovery send. Do not infer global custody coverage or positive acceptance from this listing.",
       "evidence": [
@@ -7505,16 +7505,16 @@
       ]
     },
     {
-      "id": "server/x-wallet-reward-transport.mjs:246:41:sendRawTransaction",
+      "id": "server/x-wallet-reward-transport.mjs:260:41:sendRawTransaction",
       "file": "server/x-wallet-reward-transport.mjs",
-      "line": 246,
+      "line": 260,
       "column": 41,
       "operation": "sendRawTransaction",
       "source": "try{const signature=await connection.sendRawTransaction(bytes,{skipPreflight:false,preflightCommitment:'confirmed',maxRetries:0});assert(signature===attempt.signature);}catch{/* Unknown outcome retains the same original. */}",
       "sourceSha256": "fcbbd7f5d0dab030da89242a92687b94a16c9ba54ea0a7a2624773df3552183b",
       "classification": "unsupported-unverified",
       "callPath": [
-        "server/x-wallet-reward-transport.mjs:send (nearest lexical function; nested dispatch not independently proved) -> sendRawTransaction at 246:41"
+        "server/x-wallet-reward-transport.mjs:send (nearest lexical function; nested dispatch not independently proved) -> sendRawTransaction at 260:41"
       ],
       "rationale": "This exact sendRawTransaction writer candidate is retained as an unresolved boundary. Existing journal/source checks or generic signing guards have not been joined here to every entrypoint, pre-key dependency and recovery send. Do not infer global custody coverage or positive acceptance from this listing.",
       "evidence": [
@@ -8625,7 +8625,7 @@
     "server/wallet-paid-claim.mjs": "7a20ff11e48ac00dfbef12ca98b6705d10d5ab0c9514af7c470948ed66a9ef29",
     "server/wallet-referral-proof.mjs": "3fa7e0e4c25ab1eb2bfc320d2944dfc4707109db1a0add49f1686bf0f4987993",
     "server/x-profit-proof.mjs": "b499b4f804d43bc1030a9dec58632a7b3bbd93ddfee9dd3eed64e79add1443c3",
-    "server/x-wallet-reward-transport.mjs": "aa6e547360ead33a576521bd6b515dc48a8d6af17126a394f96dc4c2d741c5dd",
+    "server/x-wallet-reward-transport.mjs": "90371116fca6b4c7dfdbcf6478534ac07761961578d5e58eeceb54a0259de252",
     "src/app/controllers/boost-checkout.js": "0eed7089eeaa8befc01bef8d89d19b8d5b48c27cd17ccc018f8c3568584a0a30",
     "src/app/controllers/community-claims.js": "5912f6f83bd32dbcd1599a4584c9a2de3c3f59c6c59bc446426be534bcedf614",
     "src/app/controllers/creator-fees.js": "79c18083c764ce24934f73883f799d1ccc46b087c83c9594cee80135eaa7c222",

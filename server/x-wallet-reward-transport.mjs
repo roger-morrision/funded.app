@@ -98,9 +98,10 @@ export function createXWalletPhaseTransport({connection,storage,policy,context,a
  }
  async function current(){await admitGeneration();policy.validateContext();await assertCurrent();await storage.assertContext();if(policy.readOuterUserFees){const outer=await policy.readOuterUserFees();const foreign=outer.blockingOriginals?.find(p=>p.contextHash!==context.hash);if(foreign)throw pending({signature:foreign.signature},foreign.status==='finalized-failed'?'A finalized-failed original in this outer X claim remains original-only; no fresh signature is authorized.':'An original in this outer X claim is unresolved; no fresh signature is authorized.');}}
  async function inspectRetainedWalletApproval(phase,saved){
-  // Status evidence only: this path cannot renew, sign, simulate, send or save.
-  // It runs before expensive current-readiness checks so an unusable retained
-  // partial cannot be mistaken for an approval that is still being requested.
+  // Status evidence only: this path cannot renew, sign, simulate or send. Its one
+  // write discards a provably expired, never-signed approval (see below). It runs
+  // before expensive current-readiness checks so an unusable retained partial
+  // cannot be mistaken for an approval that is still being requested.
   if(context.cluster!=='devnet'||saved.state!=='wallet-approved'||!saved.walletSignedTransaction)return;
   let unusable=false;
   try{
@@ -126,8 +127,21 @@ export function createXWalletPhaseTransport({connection,storage,policy,context,a
    await storage.assertContext();assert(isDeepStrictEqual(await read(phase),saved),'The retained wallet approval changed during status verification.');fresh(started);
    unusable=valid.value===false&&confirmed.value===false;
   }catch{throw pending(saved);}
+  // Expired on both finalized and confirmed views, never authority-signed or sent:
+  // it can never land, so discarding it cannot pay twice. The next attempt asks the
+  // wallet for a fresh approval. QA fence actors keep their stricter proof-only rule.
+  if(unusable&&!qa){await discardExpiredWalletApproval(phase,saved);return;}
   if(unusable){const error=pending(saved,'The saved wallet approval is not currently valid for submission. It remains retained for review; no replacement is authorized.');
    Object.assign(error.data,{blockingOriginalStatus:'wallet-approval-unusable',retryable:false,walletSignatureRetained:true,authoritySigningStarted:false});throw error;}
+ }
+ async function discardExpiredWalletApproval(phase,saved){
+  await change(phase,(all,active)=>{
+   assert(isDeepStrictEqual(active,saved)&&active.state==='wallet-approved'&&!active.signingToken&&!active.transactionBase64&&!active.signature&&!active.transportIntent,
+    'The retained wallet approval changed before it could be discarded.');
+   delete all[phase];return null;
+  });
+  console.log(JSON.stringify({event:'x_wallet_expired_approval_discarded',phase,walletApprovalId:saved.walletApprovalId,
+   blockhash:saved.blockhash||null,contextHash:saved.contextHash}));
  }
  async function reconcile(phase){
   await admitGeneration();
