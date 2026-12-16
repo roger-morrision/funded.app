@@ -716,16 +716,16 @@
       ]
     },
     {
-      "id": "pump-trading.js:405:39:signTransaction",
+      "id": "pump-trading.js:409:39:signTransaction",
       "file": "pump-trading.js",
-      "line": 405,
+      "line": 409,
       "column": 39,
       "operation": "signTransaction",
       "source": "const walletSigned = await provider.signTransaction(transaction);",
       "sourceSha256": "3008de18925fa0ea989889e1dcd139f3c869969cd1d45783529d955f4efe1f62",
       "classification": "wallet-only",
       "callPath": [
-        "pump-trading.js:lamportsText (nearest lexical function; nested dispatch not independently proved) -> signTransaction at 405:39"
+        "pump-trading.js:lamportsText (nearest lexical function; nested dispatch not independently proved) -> signTransaction at 409:39"
       ],
       "rationale": "Browser/caller wallet flow signs or submits caller-approved bytes at this exact site (including caller-created mint contributions). It does not supply a private server custody role or prove selected-generation financial acceptance.",
       "evidence": [
@@ -736,16 +736,16 @@
       ]
     },
     {
-      "id": "pump-trading.js:430:37:sendRawTransaction",
+      "id": "pump-trading.js:434:37:sendRawTransaction",
       "file": "pump-trading.js",
-      "line": 430,
+      "line": 434,
       "column": 37,
       "operation": "sendRawTransaction",
       "source": "const returned=await connection.sendRawTransaction(wire, { skipPreflight: false, preflightCommitment: 'confirmed',maxRetries:2 });",
       "sourceSha256": "33133588aca7c2c1e079a3033c1589853922a3f0312aaac55dbac2850adb8f12",
       "classification": "wallet-only",
       "callPath": [
-        "pump-trading.js:lamportsText (nearest lexical function; nested dispatch not independently proved) -> sendRawTransaction at 430:37"
+        "pump-trading.js:lamportsText (nearest lexical function; nested dispatch not independently proved) -> sendRawTransaction at 434:37"
       ],
       "rationale": "Browser/caller wallet flow signs or submits caller-approved bytes at this exact site (including caller-created mint contributions). It does not supply a private server custody role or prove selected-generation financial acceptance.",
       "evidence": [
@@ -8439,7 +8439,7 @@
     "mint-router-launch.js": "33ecf23db3e2ee0d1af8a93e9b2654fa09bb4c2952c0f54de69c5bb1785f370c",
     "phantom-mobile-crypto.js": "ef7678a59afb5da55b077ccc51ca9a67747e21f22e990e5687921a1473352e83",
     "public-trade-share-ui.js": "622cf90b92e7cb525564a9dcbecca96dec4c7a15586399327fc8b6cefe233bb8",
-    "pump-trading.js": "748f7ac2d87354dd8046291dfee45fbf7e3a8aa64d25c666125b3ba57e9ec749",
+    "pump-trading.js": "2d69dd93cd34fef4422011a7f3097468d346497f284475d23036de841319c442",
     "scripts/buy-devnet-community-reserve.mjs": "f0ca04f4ef8a9cc17ad58b49147f471affac14fe12041340b4f9b72c0a59309c",
     "scripts/check-rpc-gateway-image.mjs": "ad4e5d6d02b7ae525dcfcc5c26f7d5c484f08eb1f10fd0b28d42f492355c0791",
     "scripts/configure-price-signer-devnet.mjs": "606e74a802a8a2d6fc6a3e8e839f584cf5bc5bfe4fa946039c7a80b1aa737cb0",

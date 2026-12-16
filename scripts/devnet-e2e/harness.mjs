@@ -14,7 +14,8 @@ const readKey = async file => Keypair.fromSecretKey(bs58.decode((await readFile(
 
 export async function createContext({ env = process.env, live = false, fetchImpl, connection, chain, readKeyImpl = readKey } = {}) {
   const config = loadConfig(env);
-  const conn = connection || new Connection(config.rpcUrl, { commitment: 'finalized', disableRetryOnRateLimit: true });
+  // A 429 is refused before processing, so opting into client retries cannot duplicate a send.
+  const conn = connection || new Connection(config.rpcUrl, { commitment: 'finalized', disableRetryOnRateLimit: env.FUNDED_E2E_RPC_RETRY_429 !== 'true' });
   const theChain = chain || createChain(conn);
   if (live) await assertLiveAllowed({ env, connection: conn });
   if (live && !config.funderKeyFile) throw new Error('Live mode needs FUNDED_E2E_FUNDER_KEY_FILE.');

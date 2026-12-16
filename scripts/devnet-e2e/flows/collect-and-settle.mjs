@@ -15,11 +15,19 @@ export default defineFlow({
   async run(ctx) {
     const mint = targetMint(ctx);
     const r = await ctx.api.post('/api/keeper/collect', { mint }, { auth: true, timeout: 240_000 });
-    if (!r.ok || r.data.status !== 'collected' || r.data.onchainVerified !== true || !(Number(r.data.collectedLamports) > 0))
-      throw new Error(`Collection did not produce verified fees (HTTP ${r.status}, ${r.data?.status}).`);
-    const status = await ctx.chain.connection.getSignatureStatus(r.data.signature, { searchTransactionHistory: true });
+    let collection = r.ok && r.data.status === 'collected' && r.data.onchainVerified === true && Number(r.data.collectedLamports) > 0
+      ? { signature: r.data.signature, collectedLamports: r.data.collectedLamports } : null;
+    if (!collection) {
+      // The automatic fee collector may already have collected this mint's fees.
+      // Verify its newest recorded collection instead of requiring a second one.
+      const recorded = (await feeActivity(ctx, mint)).collections || [];
+      const latest = recorded.filter(c => Number(c.collectedLamports) > 0).at(-1);
+      if (!latest) throw new Error(`Collection did not produce verified fees (HTTP ${r.status}, ${r.data?.status}).`);
+      collection = { signature: latest.signature, collectedLamports: latest.collectedLamports };
+    }
+    const status = await ctx.chain.connection.getSignatureStatus(collection.signature, { searchTransactionHistory: true });
     if (status.value?.confirmationStatus !== 'finalized' || status.value.err) throw new Error('Collection is not finalized.');
-    return { mint, signature: r.data.signature, collected: BigInt(r.data.collectedLamports) };
+    return { mint, signature: collection.signature, collected: BigInt(collection.collectedLamports) };
   },
   async verify(ctx, r) {
     let activity,reconciliation;

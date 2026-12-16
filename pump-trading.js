@@ -317,7 +317,11 @@ export async function buildTradeTransaction({ connection, side, mint, user, amou
 
   if (side === 'buy') {
     const solAmount = tradeUnits(amount, quoteDecimals);
-    const tokenAmount = getBuyTokenAmountFromSolAmount({ ...curveQuote, amount: solAmount });
+    // A buy larger than the curve's remaining real tokens (the graduating buy)
+    // must request only what remains; Pump refuses more with NotEnoughTokensToBuy.
+    const quotedTokens = getBuyTokenAmountFromSolAmount({ ...curveQuote, amount: solAmount });
+    const remainingTokens = new BN(String(state.bondingCurve.realTokenReserves));
+    const tokenAmount = quotedTokens.gt(remainingTokens) ? remainingTokens : quotedTokens;
     assertPositiveQuoteAmount(tokenAmount, 'token');
     const instructions = await PUMP_SDK.buyV2Instructions({
       global,
