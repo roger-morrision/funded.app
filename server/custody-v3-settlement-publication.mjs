@@ -9,6 +9,8 @@ import {requireArchivedCustodyOriginal} from './custody-reservation-journal.mjs'
 import {requireCustodyNativeTerminal} from './custody-native-proof.mjs';
 import {recordedSettlementPins} from './custody-native-v3-settlement-adapter.mjs';
 import {v3AllocationPlan} from './v3-allocation-plan.mjs';
+import {verifyPromotionSourceEligibility,requirePromotionSourceEligibility} from './custody-launch-promotion-source.mjs';
+import {canonicalLaunchPolicy} from '../launch-policy-auth.js';
 import {trackProcessOperation} from './process-lifecycle.mjs';
 
 function firstClaim(state,mint){
@@ -37,6 +39,11 @@ export function publishCustodyV3Settlement(options){
     await generation.assertReleaseCurrent();
     const scope=requireDevnetGenerationSourceIdentity(await generation.inspectSource({source:{kind:'protected-v3-launch',mint}}));
     assert(scope.generation===generation&&scope.sourceHash===source.sourceHash&&scope.generationIdentityDigest===source.generationIdentityDigest);
+    let paidCap,paid,pinsPaid;
+    if(source.promotion){
+      assert(source.promotionAgency&&source.promotionTerms&&!source.standardAgency);pinsPaid={context:owned.context,generation,mint,sourceHash:scope.sourceHash};paidCap=await verifyPromotionSourceEligibility(pinsPaid);paid=requirePromotionSourceEligibility(paidCap,pinsPaid);
+      assert(paid.descriptor.promotion&&same(paid.descriptor.promotion,source.promotion)&&same(paid.terms.promotionAgency,source.promotionAgency)&&same(paid.terms.policy,source.promotionTerms),'Published paid settlement source differs.');
+    }else assert(!source.promotionAgency&&!source.promotionTerms,'Mixed paid settlement publication refused.');
     const binding={generationId:g.generationId,generationIdentityDigest:scope.generationIdentityDigest};
     let first,qualifiedAtMs=proof.blockTime*1000;
     assert(Number.isSafeInteger(qualifiedAtMs)&&qualifiedAtMs>0,'Finalized settlement qualification time required.');
@@ -49,6 +56,7 @@ export function publishCustodyV3Settlement(options){
         &&prior.source.sourceHash===source.sourceHash&&prior.source.generationIdentityDigest===source.generationIdentityDigest
         &&prior.source.pins.mint===mint&&prior.source.pins.creator===creator&&prior.proof.position.settledBeforeLamports==='0'
         &&prior.proof.signature===first.settlementSignature&&prior.proof.slot<=proof.slot,'Prior native first settlement required.');
+      if(source.promotion)assert(same(prior.source.promotion,source.promotion)&&same(prior.source.promotionAgency,source.promotionAgency)&&same(prior.source.promotionTerms,source.promotionTerms)&&!prior.source.standardAgency,'First paid settlement mode/source differs.');
       qualifiedAtMs=prior.proof.blockTime*1000;
     }
     const snapshot=await referrals.readUpline({binding,wallet:creator,qualifiedAtMs});
@@ -65,6 +73,7 @@ export function publishCustodyV3Settlement(options){
       assert(same(referrals.inspectUpline(snapshot),facts));
       assert(same(recordedSettlementPins(state,g,mint,collectionSignature),pins)&&hash(state.collections[collectionSignature])===source.collectionHash);
       const launch=state.launches[mint];
+      if(source.promotion)assert(same(requirePromotionSourceEligibility(paidCap,pinsPaid),paid)&&same(canonicalLaunchPolicy(launch),source.promotionTerms)&&same(launch.marketingAgency,source.marketingAgency),'Paid settlement captured policy changed.');
       if(source.standardAgency)assert(same(launch.marketingAgency,source.marketingAgency),'Standard agency beneficiary selection changed.');
       assert(same(launch.pumpFeeRoute.protocolSplit,source.terms.pumpFeeRoute.protocolSplit)&&same(launch.feeDistribution,source.terms.feeDistribution)
         &&same(v3AllocationPlan({launch,settlement:publication}),allocationPlan),'The immutable settlement allocation changed.');

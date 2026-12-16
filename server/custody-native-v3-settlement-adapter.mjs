@@ -6,7 +6,7 @@ import {createHash} from 'node:crypto';
 import {isDeepStrictEqual as same} from 'node:util';
 import bs58 from 'bs58';
 import {PublicKey,SystemProgram,Transaction} from '@solana/web3.js';
-import {requirePostgresStoreIdentity} from './postgres-store.mjs';
+import {requirePostgresStoreIdentity,requireOwnedCustodyReservationRepository} from './postgres-store.mjs';
 import {requireDevnetGenerationAdmission,requireDevnetGenerationSourceIdentity} from './devnet-generation-admission.mjs';
 import {requireCustodyNativeTerminalConnection} from './custody-native-proof.mjs';
 import {devnetGenerationDigest as hash} from './devnet-generation-policy.mjs';
@@ -16,6 +16,8 @@ import {buildAgencyMintV3SettlementInstruction} from '../agency-mint-router-v3.j
 import {deriveSolCreditV3} from '../mint-router-v3-token.js';
 import {readCustodyLaunchServicePolicy} from './custody-launch-service-quote.mjs';
 import {verifyStandardAgencyMint,verifyStandardAgencyTerms} from './custody-launch-agency.mjs';
+import {verifyPromotionAgencyTerms,verifyPromotionAgencyMint} from './custody-promotion-agency.mjs';
+import {verifyPromotionSourceEligibility,requirePromotionSourceEligibility} from './custody-launch-promotion-source.mjs';
 import {canonicalLaunchPolicy} from '../launch-policy-auth.js';
 import {verifyV3PumpCollection} from './v3-collection-proof.mjs';
 import {verifyV3LaunchRouterReadiness} from './v3-launch-readiness.mjs';
@@ -87,11 +89,10 @@ async function managedSource(store,generation,collectionSignature){
   const pins=recordedSettlementPins(state,g,mint,collectionSignature);
   const {creator,programId,authority,programDataSha256,collectedLamports}=pins;
   const launch=state.launches[mint],split=launch.pumpFeeRoute.protocolSplit;
-  let standardAgency;
+  const canonical=pins.agencyRevision?canonicalLaunchPolicy(launch):null;let standardAgency,paid,paidPins,paidCap;
   if(pins.agencyRevision){
     assert.equal(env.FUNDED_V3_AGENCY_ENABLED,'true');
-    standardAgency=readCustodyLaunchServicePolicy(owned.context).standardAgency;
-    verifyStandardAgencyTerms(canonicalLaunchPolicy(launch),standardAgency);
+    if(!canonical.promotion){standardAgency=readCustodyLaunchServicePolicy(owned.context).standardAgency;verifyStandardAgencyTerms(canonical,standardAgency);}
   }
   const available=current=>{
     assert(same(current.collections?.[collectionSignature],row)&&same(current.launches?.[mint],launch),'Managed collection changed.');
@@ -103,6 +104,15 @@ async function managedSource(store,generation,collectionSignature){
   available(state);
   const scope=requireDevnetGenerationSourceIdentity(await generation.inspectSource({source:{kind:'protected-v3-launch',mint}}));
   assert(scope.generation===generation&&scope.generationIdentityDigest===generation.publicDescriptor().generationIdentityDigest);
+  if(canonical?.promotion){
+    assert(pins.agencyRevision&&!standardAgency);const p={context:owned.context,generation,mint,sourceHash:scope.sourceHash},cap=await verifyPromotionSourceEligibility(p);paid=requirePromotionSourceEligibility(cap,p);paidPins=p;paidCap=cap;
+    for(const [name,value]of Object.entries({generationId:g.generationId,generationIdentityDigest:scope.generationIdentityDigest,genesisHash:g.genesisHash,programId,programDataSha256,authority,mint,sourceHash:scope.sourceHash}))assert.equal(paid.descriptor[name],value,'Paid settlement source binding differs.');
+    assert(paid.descriptor.promotion&&paid.terms.promotionAgency&&!Object.hasOwn(paid.descriptor,'standard')&&!Object.hasOwn(paid.terms,'standardAgency')&&same(paid.terms.policy,canonical),'Distinct captured paid settlement source required.');verifyPromotionAgencyTerms(canonical,paid.terms.promotionAgency);
+    assert(typeof row.custodyReservationId==='string'&&/^[a-f0-9]{64}$/.test(row.custodyReservationId));const repository=requireOwnedCustodyReservationRepository(store),original=await repository.read({genesisHash:g.genesisHash,authority,reservationId:row.custodyReservationId}),native=original?.terminal?.nativeEvidence;
+    assert(requireOwnedCustodyReservationRepository(store)===repository&&same(requirePromotionSourceEligibility(cap,p),paid));
+    assert(original?.reservationId===row.custodyReservationId&&original.original?.signature===collectionSignature&&original.terminal?.outcome==='succeeded'&&native?.kind==='exact-pump-curve-sol-collection-v1'&&same(native.collection,row)&&native.source?.sourceHash===scope.sourceHash&&native.source.generationIdentityDigest===scope.generationIdentityDigest&&same(native.source.promotion,paid.descriptor.promotion)&&same(native.source.promotionAgency,paid.terms.promotionAgency)&&same(native.source.promotionTerms,canonical)&&!Object.hasOwn(native.source,'standardAgency')&&!Object.hasOwn(native.source,'standard'),'Actual retained private paid collection required.');
+    assert(original.request?.generationId===g.generationId&&original.request.generationIdentityDigest===scope.generationIdentityDigest&&original.request.genesisHash===g.genesisHash&&original.request.authority===authority&&same(original.request.sources,[{kind:'protected-v3-launch',mint,sourceHash:scope.sourceHash}]));
+  }
   const tx=await finalized(connection,collectionSignature,Math.max(g.baseline.slot,scope.nativeSlot),g.deployment.keeper);
   const proof=await verifyV3PumpCollection({transaction:tx,signature:collectionSignature,programId,mint,expectedLamports:collectedLamports});
   assert(proof&&proof.router===row.router&&proof.claimId.toString('hex')===row.claimId&&String(proof.expectedLamports)===collectedLamports);
@@ -112,9 +122,10 @@ async function managedSource(store,generation,collectionSignature){
     agencySelection:launch.marketingAgency});
   assert(readiness.ready&&readiness.protectedPolicy===true&&readiness.configuredRouter===proof.router);
   await generation.assertReleaseCurrent();available(await store.read());
+  if(paid)assert(same(requirePromotionSourceEligibility(paidCap,paidPins),paid),'Paid source changed during native settlement review.');
   const terms={mint,onchainVerified:true,cluster:'devnet',creatorWallet:creator,feeDistribution:launch.feeDistribution,
     pumpFeeRoute:{scope:'per-mint-v3',programId,protocolSplit:split},...(launch.xUserId?{xUserId:launch.xUserId}:{})};
-  return{pins,terms,...(standardAgency?{standardAgency,marketingAgency:launch.marketingAgency}:{}),
+  return{pins,terms,...(standardAgency?{standardAgency,marketingAgency:launch.marketingAgency}:{}),...(paid?{promotion:paid.descriptor.promotion,promotionAgency:paid.terms.promotionAgency,promotionTerms:canonical,marketingAgency:launch.marketingAgency}:{}),
     sourceHash:scope.sourceHash,generationIdentityDigest:scope.generationIdentityDigest,genesisHash:g.genesisHash,
     collectionSlot:tx.slot,collectionHash:hash(row)};
 }
@@ -164,9 +175,10 @@ async function settlementBefore(connection,source,built,routerRent){
   assert.equal(read.accounts.get(String(built.claim)),null,'An existing settlement receipt is recovery only.');
   if(credit){
     assert.equal(read.accounts.get(String(credit)),null,'Paired conversion credits require their own reviewed settlement.');
-    verifyStandardAgencyMint(read.accounts.get(String(built.policy.address)),{mint,feeRouterProgramId:programId,feeRouterInitialAuthority:authority,
+    if(source.promotion){assert(source.promotionAgency&&source.promotionTerms&&!source.standardAgency);verifyPromotionAgencyMint(read.accounts.get(String(built.policy.address)),source.promotionTerms,source.promotionAgency);}
+    else{assert(!source.promotionAgency&&!source.promotionTerms);verifyStandardAgencyMint(read.accounts.get(String(built.policy.address)),{mint,feeRouterProgramId:programId,feeRouterInitialAuthority:authority,
       creatorWallet:creator,...terms.feeDistribution.creatorDirected.shares,protocolSplit:terms.pumpFeeRoute.protocolSplit,
-      marketingAgency:source.marketingAgency},source.standardAgency);
+      marketingAgency:source.marketingAgency},source.standardAgency);}
   }
   const params={connection:read,programId,mint,initialAuthority:authority};
   const router=await verifyMintRouterV3Account(params);
@@ -244,6 +256,7 @@ export async function verifyCustodyV3SettlementTerminal({context,descriptor}){
     assert(!loadedAddresses?.writable?.length&&!loadedAddresses?.readonly?.length&&!preTokenBalances?.length&&!postTokenBalances?.length);
     const code=await finalizedRewardProgramContext({connection,cluster:'devnet',programId,expectedProgramDataSha256:programDataSha256,transactionSlot:tx.slot});
     const read=await snapshot(connection,[built.claim,built.policy.address,...(pins.agencyRevision?[deriveSolCreditV3(programId,mint)]:[])],Math.max(tx.slot,code.programDataContextSlot));
+    if(source.promotion){assert(source.promotionAgency&&source.promotionTerms&&!source.standardAgency&&read.accounts.get(String(deriveSolCreditV3(programId,mint)))===null);verifyPromotionAgencyMint(read.accounts.get(String(built.policy.address)),source.promotionTerms,source.promotionAgency);}
     const claim=read.accounts.get(String(built.claim));
     assert(claim?.owner.equals(key(programId))&&claim.executable===false&&claim.data.length===(pins.agencyRevision?152:144)&&safe(claim.lamports)&&claim.lamports>=claimRent);
     const snapshotConnection=new Proxy(connection,{get(target,name){
