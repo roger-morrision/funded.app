@@ -15,6 +15,8 @@ export function hasXWalletPrefundingMarker(row) {
 // holderAmount, or the plan holder share for older unprotected combined records.
 export function creatorRewardHolderLamports(funding,creatorDirected){
   if(funding?.holderAmount!==undefined&&/^\d+$/.test(String(funding.holderAmount)))return BigInt(funding.holderAmount);
+  // Wallet-paid X funding always moves the X share alone (holderAmount 0 on chain).
+  if(hasXWalletPrefundingMarker(funding)&&!funding.residualPlanHash)return 0n;
   return BigInt(creatorDirected?.holderLamports||0);
 }
 
