@@ -19,9 +19,9 @@ import {agencyDiscriminator,agencyProtocolSplit,agencyProtocolUnits,deriveAgency
 import {newLaunchAgencySelection,MARKETING_AGENCY_POLICY} from '../../config/marketing-agency.js';
 import {DEFAULT_AGENCY_RULES} from '../../config/agency-rules.js';
 import {encodeAgencyRules} from '../../agency-rules-v3.js';
-export async function custodyLaunchBootstrapFixture(t,{agency=false,autoSettlement=false,residentReferences={},residentFinancialReferences={},selectedAppReferences={},walletIdentityReferences={}}={}){
+export async function custodyLaunchBootstrapFixture(t,{agency=false,autoSettlement=false,residentReferences={},residentFinancialReferences={},selectedAppReferences={},walletIdentityReferences={},agencyDeliveryReferences={}}={}){
  const standardAgency=agency?{revision:'42',promotionRecipient:String(Keypair.fromSeed(new Uint8Array(32).fill(84)).publicKey),protocolUnits:agencyProtocolUnits(),selectedAgents:newLaunchAgencySelection(),rules:DEFAULT_AGENCY_RULES}:null;
- const f=await devnetCustodyFixture(t,{launchServicePolicy:true,standardAgency,autoSettlement,residentReferences,residentFinancialReferences,selectedAppReferences,walletIdentityReferences});f.store=f.writerStore;
+ const f=await devnetCustodyFixture(t,{launchServicePolicy:true,standardAgency,autoSettlement,residentReferences,residentFinancialReferences,selectedAppReferences,walletIdentityReferences,agencyDeliveryReferences});f.store=f.writerStore;
  const input=await launchPreparationRequest(f),prepared=await f.generation.prepareLaunch(input.request);
  await f.store.writeMetadata({...input.record,metadataOrigin:DEVNET_METADATA_ORIGIN},null,null);
  if(agency)await reserveLaunchSymbol({store:f.store,record:input.record,mintExists:async mint=>f.accounts.has(mint)});
