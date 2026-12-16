@@ -123,8 +123,13 @@ export const walletPaying=(request,signOne)=>async(path,{assertWalletCurrent,onC
   };
   // A signed X original often lands seconds after the request's own wait ends. The app keeps that
   // exact original, so the same claim is checked again (never re-signed) until it moves on.
-  const originalStillFinalizing=error=>(error?.status===503||error?.code==='X_WALLET_ORIGINAL_PENDING')
-    &&error.retryable!==false&&!unusableXWalletApproval(error,{mint:decodeURIComponent(match[1]),wallet:scope?.wallet||error.wallet});
+  // Any temporary answer counts: an RPC rate limit, a slow proof, a gateway error, this page's own
+  // wait limit or a dropped connection. Only a definite refusal stops the re-check.
+  const transientStatuses=[409,425,429,500,502,503,504];
+  const originalStillFinalizing=error=>!options.signal?.aborted&&error?.retryable!==false
+    &&!unusableXWalletApproval(error,{mint:decodeURIComponent(match[1]),wallet:scope?.wallet||error?.wallet})
+    &&(transientStatuses.includes(error?.status)||['X_WALLET_ORIGINAL_PENDING','X_WALLET_CLAIM_PENDING',WALLET_CLAIM_PENDING].includes(error?.code)
+      ||error?.name==='TypeError'||error?.name==='TimeoutError');
   const resumeSignedOriginal=async(phase,first)=>{
     let last=first;
     for(let attempt=0;attempt<24;attempt++){
