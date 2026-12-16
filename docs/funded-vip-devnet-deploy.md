@@ -226,3 +226,18 @@ To roll back, use the copy of the previous compose file in the same directory:
 docker compose -p funded-vip-devnet -f /opt/richpad/devnet-financial-9fde49dc-20261216/compose.candidate.v11-a60eb57a6c3ce189cd5684dac40103a3546a946c.json \
   up -d --no-deps --no-build --pull never app agency-buyback-worker fee-collector-e2e buyback-worker-e2e price-signer-e2e
 ```
+
+## Quick Buy progress label release — December 16, 2026
+
+Release `31f328ed4d74671845b6001c8665ee88168d76df` (image `sha256:493f5697b6b6d2b0681728367f7e0a0ba14b6e8ebcfffc196e7dca359b956be4`) replaced `ab6f312ed1025ae497ea6fd18bb04d47c4d42afd`, its direct parent. The only code change is in `src/features/trade/quick-buy.js` and `quick-buy-menu.js`. Quick Buy progress is now kept per mint and re-applied after live data re-renders cards and table rows, which had dropped the "Preparing buy…" and "Approve in wallet…" labels. A second Quick Buy picked while one is running now shows a message. The gateway did not change.
+
+It used the same procedure as the Entry MC release. The running tip was `/opt/richpad/devnet-financial-9fde49dc-20261216/compose.candidate.json`, and `activate-remote.py` was not used. The `git archive` (sha256 `51a67996…a43c31b03`) and the committed `build-remote.sh` were hash-checked on the server. The revision was replaced in place: 13 occurrences, none of the old revision left. Only `app`, `agency-buyback-worker`, `fee-collector-e2e`, `buyback-worker-e2e` and `price-signer-e2e` were recreated, with `--no-deps --no-build --pull never`.
+
+Verified: `/api/status` and `/api/capabilities` report build `31f328ed…`. `/api/health` returns `ok:true`, and `/api/v3-launch-config` returns `ready:true`. All five recreated containers are healthy, and the app and agency worker kept `172.24.0.3` and `172.24.0.5`. All seven `richpad-*` containers kept their IDs, images and creation times. On public Explore, choosing a Quick Buy amount showed "Preparing buy…". That label stayed on the toggle for 12 seconds while re-renders replaced the button node. Cancelling the wallet dialog restored "Quick Buy" and showed the connect-wallet message. No wallet signed and no transaction was sent. The quick-buy error report then received an existing `404` from `POST /api/client-errors`, which the client catches.
+
+Rollback:
+
+```bash
+docker compose -p funded-vip-devnet -f /opt/richpad/devnet-financial-9fde49dc-20261216/compose.candidate.v11-ab6f312ed1025ae497ea6fd18bb04d47c4d42afd.json \
+  up -d --no-deps --no-build --pull never app agency-buyback-worker fee-collector-e2e buyback-worker-e2e price-signer-e2e
+```
