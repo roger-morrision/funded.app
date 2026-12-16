@@ -7,6 +7,7 @@ import { createExploreAccountSnapshot } from '../explore-account-snapshot.mjs';
 import { createVolumeChangeTracker } from '../volume-change.mjs';
 import {isTokenMint} from '../token-mint.mjs';
 import {createWorkerLifecycle} from '../worker-lifecycle.mjs';
+import {createRefreshSchedule} from '../refresh-schedule.mjs';
 
 // Dispatch after shared authorization and rate checks; preserve caller route order.
 // Jupiter reports the 24h holder change as a percentage of its own holder count;
@@ -97,19 +98,24 @@ export function createDiscoveryRoutes({
   // DexScreener batch (falling back to the discovered-token cache).
   let registryCache = null;
   const registryFlights = new Map();
-  const registryHolders = new Map(), registryHolderChange = new Map(), registryChangePercent = new Map(), registryDexPaid = new Map(), registryAth = new Map(), athCheckedAt = new Map(), holdersCheckedAt = new Map();
+  const registryHolders = new Map(), registryHolderChange = new Map(), registryChangePercent = new Map(), registryDexPaid = new Map(), registryAth = new Map(), athCheckedAt = new Map();
+  // Counts refresh every 30 minutes; a mint whose count could not be read retries after 2.
+  const holdersSchedule = createRefreshSchedule();
   const volumeChange = createVolumeChangeTracker({ store, cluster: solanaCluster });
   let holdersRefresh = null;
   function refreshRegistryHolders(mints) {
-    const due = mints.filter(mint => Date.now() - (holdersCheckedAt.get(mint) || 0) > 30 * 60_000);
+    const due = holdersSchedule.due(mints);
     if (!due.length || holdersRefresh) return holdersRefresh;
     const positive = value => Number.isSafeInteger(value) && value > 0 ? value : null;
     holdersRefresh = maintenance.run(async () => {
       for (const mint of due) {
-        holdersCheckedAt.set(mint, Date.now());
+        holdersSchedule.start(mint);
         const jup = await freeMarketData?.jupToken?.(mint).catch(() => null);
         const count = positive(jup?.holderCount) ?? positive((await freeMarketData?.geckoTokenInfo?.(mint).catch(() => null))?.holders?.count);
         if (count != null) registryHolders.set(mint, count);
+        holdersSchedule.done(mint, count != null);
+        // Publish each count as soon as it is read rather than after the whole batch.
+        if (count != null) registryCache = null;
         const change = holderChange24h(jup);
         if (change != null) registryHolderChange.set(mint, change); else registryHolderChange.delete(mint);
         // Jupiter's 24h holder change as a percentage, for the card's holder figure.
@@ -166,8 +172,8 @@ export function createDiscoveryRoutes({
     const [dex, cached] = await Promise.all([freeMarketData && mints.length ? freeMarketData.dexTokens(mints).catch(() => new Map()) : new Map(),
       tokenCache && mints.length ? tokenCache.read(mints).catch(() => new Map()) : new Map()]);
     const fresh = [];
-    // Holder counts (GeckoTerminal, else Jupiter) refresh in the background every
-    // 30 minutes; the list answers immediately with the last known counts.
+    // Holder counts (Jupiter, else GeckoTerminal) refresh in the background every
+    // 30 minutes (2 after a failed read); the list answers with the last known counts.
     const holders = registryHolders;
     const items = mints.map(mint => {
       const base = byMint.get(mint), market = dex.get(mint) || cached.get(mint) || {};
