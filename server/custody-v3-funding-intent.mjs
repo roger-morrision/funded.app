@@ -16,6 +16,7 @@ import {v3DisbursementId} from './v3-disbursement-id.mjs';
 import {verifyStandardFundingSource,fundingRecipients} from './custody-standard-funding.mjs';
 import {directAllocation,directLedger,isDirectCategory} from './custody-standard-disbursement.mjs';
 import {SOL_ASSET_MINT} from '../reward-merkle.js';
+import {isCustodyFundingKind,custodyFundingShares} from './custody-funding-kinds.mjs';
 
 const intents=new WeakMap(),canonical=value=>new PublicKey(value).toBase58();
 function exact(value,names){assert(value&&typeof value==='object'&&!Array.isArray(value));assert(same(Object.keys(value).sort(),names.slice().sort()),'Exact native V3 funding input required.');}
@@ -53,7 +54,7 @@ export function requireCustodyV3FundingTerms(value,pins){
  requireCustodyV3FundingIntent(value,pins);return structuredClone(intents.get(value).terms);
 }
 export async function prepareCustodyV3FundingIntent(options){
- assert(['community','holder-reward'].includes(options.kind),'A fixed native V3 funding category is required.');
+ assert(isCustodyFundingKind(options.kind),'A fixed native V3 funding category is required.');
  return prepareNativeAllocation(options);
 }
 export async function prepareCustodyDirectIntent(options){
@@ -73,7 +74,10 @@ async function prepareNativeAllocation(options){
  assert(source.generation===generation&&source.generationIdentityDigest===generation.publicDescriptor().generationIdentityDigest);
  const tuple=sourceTuple(state,mint,collectionSignature,kind),{launch,collection,settlement}=tuple;
  if(direct)assert(launch?.marketingAgency&&launch?.pumpFeeRoute?.protocolSplit?.agencyPercent!==undefined);
- const retained=kind==='community'?Object.keys(tuple.funding.community):[...Object.keys(tuple.funding.holder),...Object.keys(tuple.funding.combined)];
+ // An X-only creator-reward record never holds the holder share, so it does not block holder funding.
+ const directed=tuple.settlement?.allocationPlan?.creatorDirected;
+ const retained=kind==='community'?Object.keys(tuple.funding.community):kind==='creator-reward'?Object.keys(tuple.funding.combined)
+  :[...Object.keys(tuple.funding.holder),...(holderShareFundedByCombinedRecord(state,collectionSignature,directed)?Object.keys(tuple.funding.combined):[])];
  if(!direct)assert(retained.length===0,'Existing combined funding or retained V3 funding work requires exact original recovery; fresh preparation is unavailable.');
  assert(launch?.mint===mint&&launch.cluster==='devnet'&&launch.onchainVerified===true&&launch.pumpFeeRoute?.scope==='per-mint-v3'&&launch.pumpFeeRoute.programId===g.deployment.programId&&launch.pumpFeeRoute.initialAuthority===g.deployment.authority,'Actual managed V3 launch and authority required.');
  assert(collection?.signature===collectionSignature&&collection.scope==='per-mint-v3'&&collection.cluster==='devnet'&&collection.programId===g.deployment.programId&&collection.status==='collected'&&collection.onchainVerified===true&&collection.attribution==='mint-verified','Recorded native V3 collection required.');
@@ -92,10 +96,10 @@ async function prepareNativeAllocation(options){
  const plan=v3AllocationPlan({launch,cluster:'devnet',settlement:{...proof,position:settlement.allocationPlan.allocationVersion===2?proof.position:undefined,programId:g.deployment.programId,collectionSignature,settlementSignature:settlement.settlementSignature}});
  assert(same(plan,settlement.allocationPlan),'Recorded V3 allocation differs from native evidence.');
  if(kind==='holder-reward')assert(!holderShareFundedByCombinedRecord(state,collectionSignature,plan.creatorDirected),'Holder allocation already belongs to combined funding.');
- const amount=kind==='community'?plan.protocol.communityLamports:plan.creatorDirected.holderLamports;assert(direct||/^[1-9]\d*$/.test(amount),'Positive native V3 funding allocation required.');
+ const shares=direct?null:custodyFundingShares(kind,plan);assert(direct||/^[1-9]\d*$/.test(shares.amount),'Positive native V3 funding allocation required.');
  const recipient=String(rewardAddresses({programId:g.deployment.programId,authority:g.deployment.authority,mint}).vault),withdrawalId=v3DisbursementId(kind,settlement.settlementSignature).toString('hex');
  const allocation=direct?directAllocation({launch,settlement,plan,kind,authority:g.deployment.authority,recipients:fundingRecipients(settlement,context.env)}):
-  {kind,asset:SOL_ASSET_MINT,decimals:9,category:kind==='community'?5:0,beneficiary:kind==='community'?7:1,amount,holderAmount:kind==='community'?'0':amount,recipient,withdrawalId};
+  {kind,asset:SOL_ASSET_MINT,decimals:9,...shares,recipient,withdrawalId};
  const native=await verifyDevnetGenerationNativeContext({policy,connection,minContextSlot:settled.slot});
  const programData=await connection.getAccountInfo(new PublicKey(native.programDataAddress),'finalized');assert(programData&&Buffer.from(programData.data).readBigUInt64LE(4)<BigInt(settled.slot),'Settlement predates the reviewed native executable.');
  await generation.assertReleaseCurrent();const current=await generation.inspectSource({source:{kind:'protected-v3-launch',mint}}),currentScope=requireDevnetGenerationSourceIdentity(current);

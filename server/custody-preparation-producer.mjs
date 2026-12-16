@@ -10,6 +10,7 @@ import {developerReleaseKind,prepareCustodyDeveloperRequest} from './custody-nat
 import {prepareCustodyMintAutomationRequest} from './custody-native-mint-automation.mjs';
 import {prepareCustodyV3FundingRequest} from './custody-native-v3-funding-adapter.mjs';
 import {directAdapter,isDirectCategory,validateDirectWallet} from './custody-standard-disbursement.mjs';
+import {isCustodyFundingKind} from './custody-funding-kinds.mjs';
 import {prepareCustodyDirectRequest,reviewDirectWalletPreparation} from './custody-native-v3-direct-adapter.mjs';
 import {isManagedFunding} from './custody-standard-funding.mjs';
 import {prepareCustodyPumpCollectionRequest} from './custody-native-pump-collection-adapter.mjs';
@@ -45,7 +46,7 @@ export function createCustodyPreparationProducer(options){
   input.inputs=exact(input.inputs,funding?['mint','collectionSignature','category']:collection?['mint','settledLamports']:settlement?['mint','collectionSignature']:['mint']);
   if(collection)assert(typeof input.inputs.settledLamports==='string'&&/^(0|[1-9]\d{0,19})$/.test(input.inputs.settledLamports));
   assert(typeof input.inputs.mint==='string'&&String(new PublicKey(input.inputs.mint))===input.inputs.mint,'Canonical managed mint required.');
-  if(funding)assert(isDirectCategory(input.inputs.category)?(input.kind===directAdapter||input.kind==='v3-mint-automation'&&input.inputs.category==='operations'):input.kind!==directAdapter&&['community','holder-reward'].includes(input.inputs.category));
+  if(funding)assert(isDirectCategory(input.inputs.category)?(input.kind===directAdapter||input.kind==='v3-mint-automation'&&input.inputs.category==='operations'):input.kind!==directAdapter&&isCustodyFundingKind(input.inputs.category));
   if(funding||settlement){const s=input.inputs.collectionSignature;assert(typeof s==='string'&&s.length<=88&&bs58.decode(s).length===64,'Canonical collection required.');}
   return input;
  }

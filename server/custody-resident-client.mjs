@@ -13,6 +13,7 @@ import {validateDevnetGenerationCustodyAPISelection} from './devnet-generation-p
 import {projectedStandardFunding,isManagedFunding} from './custody-standard-funding.mjs';
 import {custodyPreparationPublicData,custodyFundingPublicData} from './custody-preparation-public-data.mjs';
 import {directAdapter,isDirectCategory,validateDirectWallet} from './custody-standard-disbursement.mjs';
+import {isCustodyFundingKind} from './custody-funding-kinds.mjs';
 import {custodyHash,decodeCustodyWire} from './custody-native-costs.mjs';
 import {readCustodyResidentToken} from './custody-resident-token.mjs';
 import {trackProcessOperation} from './process-lifecycle.mjs';
@@ -81,7 +82,7 @@ export function createCustodyResidentClient(options){
   const fields=exact(input.inputs,funding?['mint','collectionSignature','category']:collection?['mint','settledLamports']:settlement?['mint','collectionSignature']:['mint']);
   if(collection)assert(typeof fields.settledLamports==='string'&&/^(0|[1-9]\d{0,19})$/.test(fields.settledLamports));
   assert(typeof fields.mint==='string'&&String(new PublicKey(fields.mint))===fields.mint,'Canonical fixed preparation mint required.');
-  if(funding)assert(isDirectCategory(fields.category)?(input.kind===directAdapter||input.kind==='v3-mint-automation'&&fields.category==='operations'):input.kind!==directAdapter&&['community','holder-reward'].includes(fields.category));
+  if(funding)assert(isDirectCategory(fields.category)?(input.kind===directAdapter||input.kind==='v3-mint-automation'&&fields.category==='operations'):input.kind!==directAdapter&&isCustodyFundingKind(fields.category));
   if(funding||settlement){const s=fields.collectionSignature;assert(typeof s==='string'&&s.length<=88&&bs58.decode(s).length===64,'Canonical collection signature required.');}
   return{kind:input.kind,fields};
  }

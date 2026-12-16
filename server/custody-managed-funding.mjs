@@ -8,6 +8,7 @@ import {requireArchivedCustodyOriginal} from './custody-reservation-journal.mjs'
 import {requireCustodyNativeTerminal} from './custody-native-proof.mjs';
 import {custodyHash} from './custody-native-costs.mjs';
 import {trackProcessOperation} from './process-lifecycle.mjs';
+import {isCustodyFundingKind} from './custody-funding-kinds.mjs';
 const evidence=new WeakMap(),mutations=new WeakMap();
 export function custodyManagedFundingMutationKind(work){return mutations.get(work)||null;}
 export function requireCustodyManagedFundingEvidence(value,{store,generation,...pins}={}){
@@ -18,7 +19,7 @@ export function publishCustodyManagedFunding(options){return trackProcessOperati
  assert(options&&Object.keys(options).sort().join('|')==='generation|original|proof|store','Exact managed funding publication required.');const {store,generation}=options,identity=requirePostgresStoreIdentity(store),owned=requireDevnetGenerationAdmission(generation);generation.assertStoreBindings({store});assert.equal(requirePostgresStoreIdentity(owned.store),identity);
  const original=requireArchivedCustodyOriginal(options.original,{store}),proof=requireCustodyNativeTerminal(options.proof,{store,reservationId:original.reservationId,messageHash:original.messageHash,wireHash:original.original.wireHash,signature:original.original.signature});
  assert(original.quote.activeGeneration&&original.request.adapter.kind==='v3-reward-funding-sol'&&proof.outcome==='succeeded','Exact managed V3 funding original and native success required.');const d=original.quote.nativeSource.v3Funding.descriptor,a=d.allocation;
- assert(same(proof.nativeEvidence.allocation,d)&&d.intentHash===original.intentHash&&d.intentId===original.intentId&&d.generationIdentityDigest===generation.publicDescriptor().generationIdentityDigest&&['community','holder-reward'].includes(a.kind)&&a.asset==='11111111111111111111111111111111'&&a.decimals===9&&/^[1-9]\d*$/.test(a.amount),'Native allocation differs from retained original.');
+ assert(same(proof.nativeEvidence.allocation,d)&&d.intentHash===original.intentHash&&d.intentId===original.intentId&&d.generationIdentityDigest===generation.publicDescriptor().generationIdentityDigest&&isCustodyFundingKind(a.kind)&&a.asset==='11111111111111111111111111111111'&&a.decimals===9&&/^[1-9]\d*$/.test(a.amount),'Native allocation differs from retained original.');
  await generation.assertReleaseCurrent();const source={kind:'protected-v3-launch',mint:d.mint},inspected=await generation.inspectSource({source}),native=requireDevnetGenerationSourceIdentity(inspected);assert(native.generation===generation&&native.sourceHash===d.sourceHash,'Actual managed funding source changed.');
  return retain({store,generation,identity,original,proof,d,a,source});
 });}

@@ -4,6 +4,7 @@ import {v3SourceAllocation} from '../v3-residual-source.mjs';
 import { createReadCache } from '../read-cache.mjs';
 import {expectedCreatorRewardAmount} from '../v3-reward-funding-records.mjs';
 import {trackProcessOperation} from '../process-lifecycle.mjs';
+import {awaitingAutomaticXFunding} from '../custody-funding-kinds.mjs';
 
 // Called after the shared request policy, rate limit, and authorization checks.
 // Return true only after sending a response; false lets the router continue.
@@ -171,11 +172,11 @@ export function createXIdentityRoutes({
             || collection?.mint !== settled.mint || !collection.onchainVerified
             || collection.status !== 'collected'
             || !/^[1-9]\d*$/.test(String(amount || ''))) continue;
-          const lamports = BigInt(amount);
-          v3.push({ id:signature, scope:'per-mint-v3', mint:settled.mint, status:'ready',
+          const lamports = BigInt(amount), funding = awaitingAutomaticXFunding(process.env, settled);
+          v3.push({ id:signature, scope:'per-mint-v3', mint:settled.mint, status:funding ? 'funding' : 'ready',
             amountLamports:String(lamports),
             amountSol:lamports <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(lamports) / 1_000_000_000 : null,
-            receiptVerified:false, canPrepare:true, payoutWallet:null, payoutSignature:null, paidAt:null });
+            receiptVerified:false, canPrepare:!funding, payoutWallet:null, payoutSignature:null, paidAt:null });
         }
       }
       return json(res, 200, { handle, claims:v3 });

@@ -15,11 +15,12 @@ import {requireOwnedCustodyReservationRepository,requireOwnedWalletReferralIdent
 import {readCustodyLaunchServicePolicy} from './custody-launch-service-quote.mjs';
 import {verifyStandardAgencyMint,verifyStandardAgencyTerms} from './custody-launch-agency.mjs';
 import {isDirectCategory,requireDirectFlags,directAllocation} from './custody-standard-disbursement.mjs';
+import {isCustodyFundingKind,custodyFundingShares,custodyFundingFlag} from './custody-funding-kinds.mjs';
 
 export const isManagedFunding=kind=>['v3-mint-automation','v3-reward-funding-sol'].includes(kind);
 export function requireFundingFlags(env,category){
-  assert(['community','holder-reward'].includes(category)&&env.FUNDED_V3_AUTO_DISBURSEMENT_ENABLED==='true'
-    &&env[category==='community'?'FUNDED_V3_COMMUNITY_FUNDING_ENABLED':'FUNDED_V3_CREATOR_REWARD_FUNDING_ENABLED']==='true',
+  assert(isCustodyFundingKind(category)&&env.FUNDED_V3_AUTO_DISBURSEMENT_ENABLED==='true'
+    &&env[custodyFundingFlag(category)]==='true',
   'Automatic funding and this reward category must be explicitly enabled.');
 }
 export function fundingRecipients(settlement,env){
@@ -35,17 +36,16 @@ export function projectedStandardFunding({g,binding,env,sourceHash,launch,collec
   const mint=launch.mint,{authority,programId,programDataSha256}=g.deployment,signature=collection.signature;
   const plan=v3AllocationPlan({launch,settlement});
   const direct=isDirectCategory(kind);
-  assert((direct||['community','holder-reward'].includes(kind))&&same(plan,settlement.allocationPlan)&&plan.agency?.status==='allocated-not-executed'
+  assert((direct||isCustodyFundingKind(kind))&&same(plan,settlement.allocationPlan)&&plan.agency?.status==='allocated-not-executed'
     &&settlement.categoryLamports.length===8&&settlement.status==='finalized'&&settlement.collectionSignature===signature
     &&settlement.authorization==='authority-fixed-policy'&&settlement.allocationModel==='carry'&&settlement.programId===programId
     &&collection.status==='collected'&&collection.mint===mint&&collection.programId===programId&&collection.claimId===settlement.claimId);
-  const amount=kind==='community'?plan.protocol.communityLamports:plan.creatorDirected.holderLamports;
-  assert((direct||/^[1-9]\d*$/.test(amount))&&String(collection.collectedLamports)===plan.grossLamports);
+  const shares=direct?null:custodyFundingShares(kind,plan);
+  assert((direct||/^[1-9]\d*$/.test(shares.amount))&&String(collection.collectedLamports)===plan.grossLamports);
   const recipient=String(rewardAddresses({programId,authority,mint}).vault),withdrawalId=v3DisbursementId(kind,settlement.settlementSignature).toString('hex');
   const recipients=fundingRecipients(settlement,env);
   const allocation=direct?directAllocation({launch,settlement,plan,recipients,kind,authority}):
-    {kind,asset:SOL_ASSET_MINT,decimals:9,category:kind==='community'?5:0,beneficiary:kind==='community'?7:1,
-      amount,holderAmount:kind==='community'?'0':amount,recipient,withdrawalId};
+    {kind,asset:SOL_ASSET_MINT,decimals:9,...shares,recipient,withdrawalId};
   const descriptor={version:1,generationId:g.generationId,generationIdentityDigest:binding.generationIdentityDigest,
     genesisHash:g.genesisHash,programId,programDataSha256,authority,mint,sourceHash,
     collection:{signature,slot:collection.slot,claimId:collection.claimId,amount:plan.grossLamports},

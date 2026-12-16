@@ -211,7 +211,7 @@ export function createV3RewardFundingRoutes({ body, store, solanaCluster, solana
         + BigInt(plan.creatorDirected.xLamports) : priorRewardAmount ?? BigInt(plan.creatorDirected.xLamports))
         : BigInt(plan.creatorDirected.walletLamports);
     if (amount <= 0n) return json(res, 409, { error:'This settlement has no payable allocation for this category.' });
-    if(kind==='creator-reward'&&!xWalletFunding&&BigInt(plan.creatorDirected.xLamports)>0n&&!state[ledger]?.[residual?.ledgerKey||collectionSignature]?.signature)return json(res,409,{code:'X_WALLET_APPROVAL_REQUIRED',error:'X setup and funding require the receiving wallet to approve its network fees.'});
+    if(kind==='creator-reward'&&!automatic&&!xWalletFunding&&BigInt(plan.creatorDirected.xLamports)>0n&&!state[ledger]?.[residual?.ledgerKey||collectionSignature]?.signature)return json(res,409,{code:'X_WALLET_APPROVAL_REQUIRED',error:'X setup and funding require the receiving wallet to approve its network fees.'});
     let operationsRecipient;
     if (kind === 'operations') {
       try { operationsRecipient = new PublicKey(env.FUNDED_V3_OPERATIONS_RECIPIENT); }

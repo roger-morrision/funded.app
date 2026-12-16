@@ -4,6 +4,7 @@ import {PublicKey} from '@solana/web3.js';
 import bs58 from 'bs58';
 import * as factory from '../postgres-store.mjs';
 import {processLifecycle} from '../process-lifecycle.mjs';
+import {isCustodyFundingKind} from '../custody-funding-kinds.mjs';
 const references=new WeakMap(),hex=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v),pub=v=>typeof v==='string'&&String(new PublicKey(v))===v;
 const columns='reservation_id,genesis_hash,generation_id,authority,family,intent_id,intent_hash,phase,resource_key,message_hash,wire_hash,revision,required_signer_public_keys,contribution_signer_public_keys,original_archived,transport_state,signature,terminal_outcome,terminal_slot,funding_event';
 const eventFields=['amount','kind','mint','signature','transactionSlot'];
@@ -17,7 +18,7 @@ function decode(row,scope){
  assert([null,'reserved','submitted','uncertain'].includes(record.transportState)&&[null,'succeeded','failed'].includes(record.terminalOutcome));assert(record.terminalOutcome?Number.isSafeInteger(record.terminalSlot)&&record.terminalSlot>0:record.terminalSlot===null);
  assert(record.originalArchived===hex(record.wireHash),'Readonly archive projection is incomplete.');assert(!(record.transportState||record.terminalOutcome)||record.originalArchived,'Readonly original must precede transport or native terminal.');
  if(record.signature!==null){assert(['submitted','uncertain'].includes(record.transportState)||record.terminalOutcome,'Unsent custody signature must remain private.');assert(typeof record.signature==='string'&&bs58.decode(record.signature).length===64);}
- if(record.fundingEvent!==null){const event=record.fundingEvent;assert(record.terminalOutcome==='succeeded'&&record.signature!==null&&event&&Object.getPrototypeOf(event)===Object.prototype&&Object.keys(event).sort().join('|')===eventFields.join('|'),'Explicit finalized funding event projection required.');assert(['community','holder-reward'].includes(event.kind)&&pub(event.mint)&&typeof event.amount==='string'&&/^[1-9]\d*$/.test(event.amount)&&event.signature===record.signature&&event.transactionSlot===record.terminalSlot,'Readonly funding summary differs from native terminal.');}
+ if(record.fundingEvent!==null){const event=record.fundingEvent;assert(record.terminalOutcome==='succeeded'&&record.signature!==null&&event&&Object.getPrototypeOf(event)===Object.prototype&&Object.keys(event).sort().join('|')===eventFields.join('|'),'Explicit finalized funding event projection required.');assert(isCustodyFundingKind(event.kind)&&pub(event.mint)&&typeof event.amount==='string'&&/^[1-9]\d*$/.test(event.amount)&&event.signature===record.signature&&event.transactionSlot===record.terminalSlot,'Readonly funding summary differs from native terminal.');}
  return structuredClone(record);
 }
 export function requireCustodyHistoryRecord(reference,{store,...pins}={}){

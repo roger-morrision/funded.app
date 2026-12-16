@@ -53,7 +53,7 @@ export async function custodyKeeperCandidates({store,generation}){
   if(env.FUNDED_V3_AUTO_DISBURSEMENT_ENABLED==='true'){
     const allowed=action=>action==='operations-payout'?env.FUNDED_V3_OPERATIONS_PAYOUT_ENABLED==='true'
       :action==='community-funding'?env.FUNDED_V3_COMMUNITY_FUNDING_ENABLED==='true'
-      :action==='holder-reward-funding'&&env.FUNDED_V3_CREATOR_REWARD_FUNDING_ENABLED==='true';
+      :['holder-reward-funding','creator-reward-funding'].includes(action)&&env.FUNDED_V3_CREATOR_REWARD_FUNDING_ENABLED==='true';
     // Each original is keyed by one native withdrawal. Preserve this producer's
     // membership rather than synthesizing a new combined payout.
     for(const entry of automaticV3Actions(state,'devnet'))if(current.has(entry.mint)&&allowed(entry.action))pendingV3Disbursements.push(entry);

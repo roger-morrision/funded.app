@@ -73,8 +73,8 @@ export function createCustodySettlementRoutes({store,generation,custodyClient,bo
           ||!Object.values(Object.getOwnPropertyDescriptors(input)).every(d=>typeof d.value==='string'&&d.enumerable))
           return reply(400,{error:'An exact mint, collection signature and reward action are required.'});
         const {mint,collectionSignature,action}=input;
-        if(!['community-funding','holder-reward-funding','operations-payout'].includes(action))return reply(409,{error:'A supported automatic action is required.'});
-        const operations=action==='operations-payout',category=operations?'operations':action==='community-funding'?'community':'holder-reward';
+        if(!['community-funding','holder-reward-funding','creator-reward-funding','operations-payout'].includes(action))return reply(409,{error:'A supported automatic action is required.'});
+        const operations=action==='operations-payout',category=operations?'operations':action.replace(/-funding$/,'');
         try{if(operations)requireDirectFlags(env,category);else requireFundingFlags(env,category);}catch{return reply(503,{error:'Automatic funding for this category is not activated.'});}
         await current();
         const state=await store.read(),settled=state.v3Settlements?.[collectionSignature];

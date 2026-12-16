@@ -8405,16 +8405,16 @@
       ]
     },
     {
-      "id": "server/custody-promotion-funding.mjs:53:128:sign.detached.verify",
+      "id": "server/custody-promotion-funding.mjs:54:128:sign.detached.verify",
       "file": "server/custody-promotion-funding.mjs",
-      "line": 53,
+      "line": 54,
       "column": 128,
       "operation": "sign.detached.verify",
       "source": "const signature=bs58.decode(p.policySignature);assert(signature.length===64&&bs58.encode(signature)===p.policySignature&&nacl.sign.detached.verify(new TextEncoder().encode(p.policyStatement),signature,new PublicKey(terms.creatorWallet).toBytes()),'Original captured creator consent signature differs.');",
       "sourceSha256": "014c608696a5fa34d1ec49784b588b30a5273be7144d2b738fbea6b3e11d72ae",
       "classification": "read-only",
       "callPath": [
-        "server/custody-promotion-funding.mjs:captured (nearest lexical function; nested dispatch not independently proved) -> sign.detached.verify at 53:128"
+        "server/custody-promotion-funding.mjs:captured (nearest lexical function; nested dispatch not independently proved) -> sign.detached.verify at 54:128"
       ],
       "rationale": "This exact occurrence verifies an existing Ed25519 signature; it does not create a signature or submit a transaction.",
       "evidence": [
@@ -8597,7 +8597,7 @@
     "server/routes/v3-category-batch-disbursement.mjs": "6bd4f2a831b11a52b205113fb54b97d1b0fc4539e2e56900c26d4f070f1fe9fd",
     "server/routes/v3-creator-settlement.mjs": "17e1b8bda71c5d454794903ed400ce5b7487c7da3cbf029635c6989c4fb7c8f3",
     "server/routes/v3-recipient-batch-claims.mjs": "14dd0f9d4e93246844df12c2614148363e8da540e7ac08efdfb750fd0e45a819",
-    "server/routes/v3-reward-funding.mjs": "c05d238d233c4153727a8f212a9eaf48dad37bd81b12f8b93e831722116f2ff1",
+    "server/routes/v3-reward-funding.mjs": "a3cdd74aa19169b02deba545f64baeb6decf506c19bc370807bf2c1c3ca16171",
     "server/rpc-gateway-pacing.mjs": "9c2306393444576016a3c8ecd278e8692ad72b57ce351c6a95589ac7b39a40f7",
     "server/rpc-gateway.mjs": "1300eb66f6da652a609aa1308e28e958653f93371e60aa50bea17ee6d14cb244",
     "server/rpc-proxy.mjs": "5a1304eda68f9bccccce5b41d0f279cc999945887c1ed098ac3adbaecd831d1b",
@@ -8654,7 +8654,7 @@
     "server/custody-launch-promotion-setup.mjs": "b746f0cea71710745d43ea2d88d02030190bdcac510fce3e95855338c038294f",
     "server/custody-launch-promotion-consent-public.mjs": "1862861282b2e96bf5795e5e7ae69ee2d8292fa996d518d4deeacae829235f92",
     "server/custody-launch-promotion-source.mjs": "47244bd2a1f870863492bcf1229afb974e41a253ddc3bad29498c26dd9fc3b62",
-    "server/custody-promotion-funding.mjs": "4da9c7e37f321e24ec35e879b00a00b8befcbca346ecc78123d729561a06731a",
+    "server/custody-promotion-funding.mjs": "3d505560832ed7868bd9599d6584bc295b5b07bfaff6083bded644cf32635d0e",
     "scripts/devnet-e2e/sweep.mjs": "d017d2a3637e97090981c902fc2c0556149e243cc33c4a9c76f489d387b70a6d"
   },
   "reviewedReadOnlyContexts": [

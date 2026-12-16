@@ -12,7 +12,8 @@ export function batchedAutomaticV3Actions(state,cluster='devnet'){
   const groups=new Map(),out=[];
   for(const item of automaticV3Actions(state,cluster)){
     // An already signed single transfer is re-requested alone so its recovery can finish it.
-    if(state[AUTOMATIC_BATCH_LEDGERS[item.action]]?.[item.collectionSignature]){out.push(item);continue;}
+    // X-share funding stays one settlement per transfer, matching its claim-side withdrawal id.
+    if(!AUTOMATIC_BATCH_LEDGERS[item.action]||state[AUTOMATIC_BATCH_LEDGERS[item.action]]?.[item.collectionSignature]){out.push(item);continue;}
     const key=`${item.mint}|${item.action}`;
     if(!groups.has(key))groups.set(key,[]);
     groups.get(key).push(item);

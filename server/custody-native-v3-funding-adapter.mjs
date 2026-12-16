@@ -55,7 +55,8 @@ function agencyDependencies(d,terms,built,rows,terminal=false,before=null){
  assert.equal(rows[credit],null,'Paired conversion credit requires a separate funding path.');
  verifyStandardAutomation(restore(rows[auto]),d,terms);
  const p=verifyStandardFundingPolicy(restore(rows[policy]),d,terms),a=d.allocation,n=BigInt(a.amount);
- assert(a.kind==='community'?a.category===5&&a.beneficiary===7&&a.holderAmount==='0':a.kind==='holder-reward'&&a.category===0&&a.beneficiary===1&&a.holderAmount===a.amount);
+ assert(a.kind==='community'?a.category===5&&a.beneficiary===7&&a.holderAmount==='0':a.kind==='holder-reward'?a.category===0&&a.beneficiary===1&&a.holderAmount===a.amount
+  :a.kind==='creator-reward'&&a.category===0&&a.beneficiary===1&&a.holderAmount==='0');
  if(terminal){
   const prior=verifyStandardFundingPolicy(restore(before.accounts[policy]),d,terms);
   assert(p.withdrawnLamports[a.category]>=prior.withdrawnLamports[a.category]+n);

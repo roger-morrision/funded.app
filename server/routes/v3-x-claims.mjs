@@ -26,6 +26,7 @@ import {xWalletContext,requireXWalletOriginal} from '../x-wallet-reward-proof.mj
 import {expiryObjectHash} from '../reward-expiry-attempt.mjs';
 import {projectXWalletPending,projectXWalletApproval,refusedXWalletPublicResponse} from '../x-wallet-public-response.mjs';
 import {trackProcessOperation} from '../process-lifecycle.mjs';
+import {awaitingAutomaticXFunding} from '../custody-funding-kinds.mjs';
 
 const SIGNATURE = /^[1-9A-HJ-NP-Za-km-z]{64,88}$/;
 const OUTER_FEES=Symbol('captured-X-outer-fee-scope');
@@ -307,6 +308,8 @@ export function createV3XClaimRoutes({ store, rewardStore, generation, xSession,
     // Fee settlements no longer fund the reward vault. The first claim does, once
     // the X owner and receiving wallet are both signed in.
     const priorFunding=state.v3CreatorRewardFunding?.[claimKey];
+    if(!priorFunding&&awaitingAutomaticXFunding(env,state.v3Settlements?.[collectionSignature]))
+      return json(res,409,{status:'funding',code:'X_AUTOMATIC_FUNDING_PENDING',error:'This X reward is being funded into its reward vault. It can be claimed in a few minutes.'});
     if ((!priorFunding || priorFunding.xWalletPreFunding&&priorFunding.status!=='finalized') && !residualPlanHash && fundCreatorReward
       && String(state.launches?.[mint]?.xUserId) === String(session.user.id)
       && state.v3Settlements?.[collectionSignature]?.allocationPlan?.status === 'allocated-not-funded') {

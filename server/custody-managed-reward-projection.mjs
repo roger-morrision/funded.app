@@ -12,6 +12,7 @@ import {v3RewardFundingDestination} from './v3-reward-funding-destination.mjs';
 import {excludedHolderWallets} from './reward-scheduler.mjs';
 import {AUTOMATIC_REWARDS} from '../automatic-rewards.js';
 import {trackProcessOperation} from './process-lifecycle.mjs';
+import {creatorRewardHolderLamports} from './v3-reward-funding-records.mjs';
 
 function verifyReceipt(row,event){
   const d=row?.quote?.nativeSource?.v3Funding?.descriptor,e=row?.terminal?.nativeEvidence,proof=e?.proof;
@@ -43,7 +44,9 @@ function projectReceipt(state,ledger,id,receipt){
       if(bucket===ledger&&key===id)continue;
       assert(row?.signature!==receipt.signature&&row?.withdrawal!==receipt.withdrawal&&row?.custodyEventId!==receipt.custodyEventId
         &&row?.custodyReservationId!==receipt.custodyReservationId,'Funding original already belongs to another receipt.');
-      if(bucket===ledger||ledger==='v3HolderRewardFunding'&&bucket==='v3CreatorRewardFunding')
+      // An X-only creator-reward row carries no holder share, so it does not own the holder obligation.
+      if(bucket===ledger||ledger==='v3HolderRewardFunding'&&bucket==='v3CreatorRewardFunding'
+        &&creatorRewardHolderLamports(row,state.v3Settlements?.[id]?.allocationPlan?.creatorDirected)>0n)
         assert(key!==id&&!key.startsWith(id+':')&&row?.collectionSignature!==id
           &&!row?.batch?.sources?.some(entry=>entry.source===id),'A prior funding obligation cannot be reallocated.');
     }
