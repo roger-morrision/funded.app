@@ -5963,16 +5963,16 @@
       ]
     },
     {
-      "id": "server/routes/v3-recipient-batch-claims.mjs:294:33:signTransaction",
+      "id": "server/routes/v3-recipient-batch-claims.mjs:298:33:signTransaction",
       "file": "server/routes/v3-recipient-batch-claims.mjs",
-      "line": 294,
+      "line": 298,
       "column": 33,
       "operation": "signTransaction",
       "source": "try { await claimWork(() => signTransaction(transaction, [authority], { mode:'partial' })); }",
       "sourceSha256": "d9d09e11215edd3cde5b408d3edeb0c769c291d72f2698068713833ae1b2f40b",
       "classification": "unsupported-unverified",
       "callPath": [
-        "server/routes/v3-recipient-batch-claims.mjs:reject (nearest lexical function; nested dispatch not independently proved) -> signTransaction at 294:33"
+        "server/routes/v3-recipient-batch-claims.mjs:reject (nearest lexical function; nested dispatch not independently proved) -> signTransaction at 298:33"
       ],
       "rationale": "This exact signTransaction writer candidate is retained as an unresolved boundary. Existing journal/source checks or generic signing guards have not been joined here to every entrypoint, pre-key dependency and recovery send. Do not infer global custody coverage or positive acceptance from this listing.",
       "evidence": [
@@ -5983,16 +5983,16 @@
       ]
     },
     {
-      "id": "server/routes/v3-reward-funding.mjs:427:49:signTransaction",
+      "id": "server/routes/v3-reward-funding.mjs:429:49:signTransaction",
       "file": "server/routes/v3-reward-funding.mjs",
-      "line": 427,
+      "line": 429,
       "column": 49,
       "operation": "signTransaction",
       "source": "if(walletFundingClaim)await claimWork(()=>signTransaction(transaction,[authority],{mode:'partial'}));",
       "sourceSha256": "89963b88bada75ada8dc9b0983db93eea05a8b57f50bfc012bda3736f07a5cbc",
       "classification": "unsupported-unverified",
       "callPath": [
-        "server/routes/v3-reward-funding.mjs:readBalances (nearest lexical function; nested dispatch not independently proved) -> signTransaction at 427:49"
+        "server/routes/v3-reward-funding.mjs:readBalances (nearest lexical function; nested dispatch not independently proved) -> signTransaction at 429:49"
       ],
       "rationale": "This exact signTransaction writer candidate is retained as an unresolved boundary. Existing journal/source checks or generic signing guards have not been joined here to every entrypoint, pre-key dependency and recovery send. Do not infer global custody coverage or positive acceptance from this listing.",
       "evidence": [
@@ -6003,16 +6003,16 @@
       ]
     },
     {
-      "id": "server/routes/v3-reward-funding.mjs:428:18:signTransaction",
+      "id": "server/routes/v3-reward-funding.mjs:430:18:signTransaction",
       "file": "server/routes/v3-reward-funding.mjs",
-      "line": 428,
+      "line": 430,
       "column": 18,
       "operation": "signTransaction",
       "source": "else await signTransaction(transaction,[authority],{mode:'partial'});",
       "sourceSha256": "35efa9e291df512762bfda2a08ccf71c27c677a04519491f962e78ba83a02444",
       "classification": "unsupported-unverified",
       "callPath": [
-        "server/routes/v3-reward-funding.mjs:readBalances (nearest lexical function; nested dispatch not independently proved) -> signTransaction at 428:18"
+        "server/routes/v3-reward-funding.mjs:readBalances (nearest lexical function; nested dispatch not independently proved) -> signTransaction at 430:18"
       ],
       "rationale": "This exact signTransaction writer candidate is retained as an unresolved boundary. Existing journal/source checks or generic signing guards have not been joined here to every entrypoint, pre-key dependency and recovery send. Do not infer global custody coverage or positive acceptance from this listing.",
       "evidence": [
@@ -8596,8 +8596,8 @@
     "server/routes/v3-buyback.mjs": "a2e4a1d733bad8ee838c27c07cb594d060d68b816084c56f66c940669fa9420d",
     "server/routes/v3-category-batch-disbursement.mjs": "6bd4f2a831b11a52b205113fb54b97d1b0fc4539e2e56900c26d4f070f1fe9fd",
     "server/routes/v3-creator-settlement.mjs": "17e1b8bda71c5d454794903ed400ce5b7487c7da3cbf029635c6989c4fb7c8f3",
-    "server/routes/v3-recipient-batch-claims.mjs": "14dd0f9d4e93246844df12c2614148363e8da540e7ac08efdfb750fd0e45a819",
-    "server/routes/v3-reward-funding.mjs": "a3cdd74aa19169b02deba545f64baeb6decf506c19bc370807bf2c1c3ca16171",
+    "server/routes/v3-recipient-batch-claims.mjs": "9afb952122c0eb4b841e733c74a21edfdaf7338615c4409b2324f6374197fb0d",
+    "server/routes/v3-reward-funding.mjs": "dabbcd9acbcf5710a680ae99be6c1e9f35983b1e95345761f19aea54499e39cc",
     "server/rpc-gateway-pacing.mjs": "9c2306393444576016a3c8ecd278e8692ad72b57ce351c6a95589ac7b39a40f7",
     "server/rpc-gateway.mjs": "1300eb66f6da652a609aa1308e28e958653f93371e60aa50bea17ee6d14cb244",
     "server/rpc-proxy.mjs": "5a1304eda68f9bccccce5b41d0f279cc999945887c1ed098ac3adbaecd831d1b",

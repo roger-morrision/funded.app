@@ -18,6 +18,7 @@ import { v3DisbursementId } from '../v3-disbursement-id.mjs';
 import { holderShareFundedByCombinedRecord } from '../v3-reward-funding-records.mjs';
 import { allowedAuthOrigin } from '../x-auth.mjs';
 import { v3ReferralEntitlement } from '../v3-referral-entitlement.mjs';
+import {REFERRAL_MIN_CLAIM_LAMPORTS,REFERRAL_MIN_CLAIM_MESSAGE} from '../../referral-claim-minimum.js';
 import { QA_HOLDER_POLICY, qaHolderMinimums, qaShortHolderMintSelected } from '../devnet-qa-minimums.mjs';
 import {financialRecordNetwork} from '../financial-network.mjs';
 import { signTransaction } from '../transaction-signing.mjs';
@@ -308,6 +309,7 @@ export function createV3RewardFundingRoutes({ body, store, solanaCluster, solana
     if (kind === 'referral' && existing && (existing.recipient !== recipient.toBase58()
       || existing.amount !== String(amount) || existing.category !== category))
       return json(res, 409, { error:'The saved V3 payout conflicts with its immutable entitlement.' });
+    if(kind==='referral'&&!existing&&amount<REFERRAL_MIN_CLAIM_LAMPORTS)/* a saved claim is always finished */return json(res,409,{code:'REFERRAL_BELOW_MINIMUM',error:REFERRAL_MIN_CLAIM_MESSAGE,minimumLamports:String(REFERRAL_MIN_CLAIM_LAMPORTS)});
     if (existing?.status === 'finalized') {
       const verified = await loadProof(existing.signature,existing);
       if (!verified) return json(res, 409, { error:'Saved V3 funding lacks finalized proof.' });
