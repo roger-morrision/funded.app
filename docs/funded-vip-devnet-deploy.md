@@ -272,3 +272,20 @@ Rollback:
 docker compose -p funded-vip-devnet -f /opt/richpad/devnet-financial-9fde49dc-20261216/compose.candidate.v11-6963ca5f7fa6be4372e833d27b146b308ac0b92d.json \
   up -d --no-deps --no-build --pull never app agency-buyback-worker fee-collector-e2e buyback-worker-e2e price-signer-e2e
 ```
+
+## X claim app-first signing release — December 17, 2026
+
+Release `53e40257bffc13fc1073a715a98bcdccf0155199` (image `sha256:9ced3f34379c01bf941eff234390c2995655b8851987097af6c35982908b5f83`) replaced `7c135014033772a38932ef3857a0f8b63dd5fc68`. Code changes since then: `dfd6bf64` (already in `7c135014`) re-sends a dropped X original until it finalizes; `53e40257` makes the app co-sign an X approval when preparing it, so the receiving wallet signs last (still paying the network fee) and the server only archives and sends after approval. This removes the 30-second post-approval window that slow `rpc-gateway` reads (1.4–3.7 s each) regularly exceeded, leaving signed claims unsent. The gateway did not change.
+
+Same procedure as the Quick Buy release: running tip `/opt/richpad/devnet-financial-9fde49dc-20261216/compose.candidate.json`, `activate-remote.py` not used, LF `git archive` and committed `build-remote.sh` hash-checked on the server, 13 revision occurrences replaced in place, only `app`, `agency-buyback-worker`, `fee-collector-e2e`, `buyback-worker-e2e` and `price-signer-e2e` recreated with `--no-deps --no-build --pull never`.
+
+Verified: `/api/status` reports `53e40257…`, `/api/health` `ok:true`, `/api/v3-launch-config` `ready:true`. All five recreated containers are healthy; app and agency worker kept `172.24.0.3` and `172.24.0.5`. All `richpad-*` containers kept their IDs, images and creation times. No live wallet approval was exercised on this build.
+
+Owner-requested data fixes (TEST17, mint `6f4J…wf5S`): two X payout originals that never reached the network and whose blockhashes had expired (`5hfw6ANK…`, sent once and dropped; `J6TqGg6J…`, signed but never sent) were removed from `automatic-rewards.json` through the ledger's own locked transaction, after re-checking on Devnet that each signature was unknown and its blockhash invalid. Copies are kept beside the ledger as `x-discarded-original-<sig12>.json`. The first claim was then paid (`5LMDnXE3…`, finalized).
+
+Rollback:
+
+```bash
+docker compose -p funded-vip-devnet -f /opt/richpad/devnet-financial-9fde49dc-20261216/compose.candidate.v11-7c135014033772a38932ef3857a0f8b63dd5fc68.json \
+  up -d --no-deps --no-build --pull never app agency-buyback-worker fee-collector-e2e buyback-worker-e2e price-signer-e2e
+```
