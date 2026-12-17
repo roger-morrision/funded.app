@@ -8739,7 +8739,7 @@
     "server/x-profit-proof.mjs": "b499b4f804d43bc1030a9dec58632a7b3bbd93ddfee9dd3eed64e79add1443c3",
     "server/x-wallet-presign.mjs": "ff4b7fe26b8cbdd7967313e693a62f8186c7a16263510f2d50a9a7dd3c1ee4da",
     "server/x-wallet-rebroadcast.mjs": "caa00d65c340f422abca3515548eaa278e5f6036e763717475b73ac7b94c211a",
-    "server/x-wallet-reward-transport.mjs": "c06df4b8dc333d3605b2a06470e54159c783bc3aea34e1f328d383ebef568bb2",
+    "server/x-wallet-reward-transport.mjs": "3cf923cf8c10df06fb0c7ec630321ec3ed72836101c207fe9d7723fee706acba",
     "src/app/controllers/boost-checkout.js": "0eed7089eeaa8befc01bef8d89d19b8d5b48c27cd17ccc018f8c3568584a0a30",
     "src/app/controllers/community-claims.js": "5912f6f83bd32dbcd1599a4584c9a2de3c3f59c6c59bc446426be534bcedf614",
     "src/app/controllers/creator-fees.js": "79c18083c764ce24934f73883f799d1ccc46b087c83c9594cee80135eaa7c222",

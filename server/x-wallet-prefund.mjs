@@ -1,6 +1,6 @@
 import assert from'node:assert/strict';
 import{PublicKey}from'@solana/web3.js';import{allocationAuditHash}from'./allocation-audit-hash.mjs';import{expiryObjectHash}from'./reward-expiry-attempt.mjs';
-import{createXWalletPhaseTransport}from'./x-wallet-reward-transport.mjs';
+import{createXWalletPhaseTransport}from'./x-wallet-reward-transport.mjs';import{withoutAppSignature}from'./x-wallet-presign.mjs';
 import{xPrefundingContext,assertXPrefundingContext,xPrefundingStageTransaction,inspectXPrefundingStage,requireXPrefundingOriginal,verifyXPrefundingReceipt,verifyXPrefundingAccount,xPrefundingTarget,X_PREFUND_PHASES}from'./x-wallet-prefund-proof.mjs';
 import{renewExactDevnetXApproval}from'./x-wallet-prefund-renewal.mjs';
 import {createGenerationRewardBoundary,generationScopedRewardStore,capturedGenerationRewardStore,requireGenerationRewardOriginal} from './devnet-generation-reward-boundary.mjs';
@@ -46,12 +46,13 @@ export async function executeXWalletPrefunding({store,connection,authority,progr
     ...(batch?{batch:structuredClone(batch)}:{}),xWalletPreFunding:structuredClone(envelope)};
   });
   const storage={assertContext:async()=>{getRecord(await store.read());},readStage:async phase=>structuredClone(getRecord(await store.read()).attempts[phase]),
-   changeStage:(phase,mutate,{freshEligibility=false,archive=false}={})=>(archive?archiveStore:store).update(state=>{
+   changeStage:(phase,mutate,{freshEligibility=false,archive=false,presigned=false}={})=>(archive?archiveStore:store).update(state=>{
     // A matching signing reservation owns its archive even if live eligibility changes.
     if(freshEligibility&&readOuterUserFees?.assertFreshEligibility)readOuterUserFees.assertFreshEligibility(state);
     else if(!archive)readOuterUserFees?.assertState?.(state);
     const saved=getRecord(state,archive),out=mutate(saved.attempts,saved.attempts[phase]),active=saved.attempts[phase];
-    if(!archive&&['automation','vault'].includes(phase)&&active?.signingToken){const target=String(xPrefundingTarget(context,phase));
+    // A co-signed original is archived without a signing step, so its archive write checks the shared setup target too.
+    if((!archive||presigned)&&['automation','vault'].includes(phase)&&active?.signingToken){const target=String(xPrefundingTarget(context,phase));
      for(const row of Object.values(state[BUCKET]||{})){const other=row.xWalletPreFunding,a=other?.attempts?.[phase];if(!a?.signingToken||other.context?.hash===context.hash)continue;
       assertXPrefundingContext(other.context);if(String(xPrefundingTarget(other.context,phase))===target)throw pending(a.signature||null);}}
     for(const member of i.sources){const row=state[BUCKET][member.source];row.xWalletPreFunding=structuredClone(saved);
@@ -65,9 +66,13 @@ export async function executeXWalletPrefunding({store,connection,authority,progr
    input,readOuterUserFees,now,authorize:()=>expiresAt>now()&&authorize()});
   let consumed=false;record=getRecord(await store.read());
   if(input.walletSignedTransaction){assert(/^[a-f0-9]{64}$/.test(input.walletApprovalId));const prior=Object.values(record.attempts).find(a=>a.walletApprovalId===input.walletApprovalId);
-   if(prior?.walletSignedTransaction){assert(prior.walletSignedTransaction===input.walletSignedTransaction,'A retained wallet-signed original cannot be replaced.');consumed=true;}}
+   // A co-signed approval the wallet changed is retained without the app signature it was given.
+   if(prior?.walletSignedTransaction){assert([input.walletSignedTransaction,prior.presign&&withoutAppSignature(input.walletSignedTransaction,context.authority)].includes(prior.walletSignedTransaction),'A retained wallet-signed original cannot be replaced.');consumed=true;}}
   const requestApproval=async request=>{if(consumed||!input.walletSignedTransaction)return undefined;assert(input.walletApprovalId===request.walletApprovalId,'The wallet approval belongs to another X setup/funding phase.');consumed=true;return{walletApprovalId:input.walletApprovalId,walletSignedTransaction:input.walletSignedTransaction};};
-  const transport=createXWalletPhaseTransport({connection,storage,context,authority,assertCurrent,requestApproval,now,generation,applicationStore:archiveStore,generationPermit:sourceScope,generationOriginal,policy:{phases:X_PREFUND_PHASES,readOuterUserFees,assertFreshAuthorization,
+  // App signs first, wallet last (presign). Each phase creates a never-closed program account at a fixed address
+  // (automation PDA, reward vault PDA, funding withdrawal PDA keyed by fundingId) with `init`, so a renewed approval
+  // can never run twice: a second landing fails on-chain. QA actors and generation originals keep the old order.
+  const transport=createXWalletPhaseTransport({connection,storage,context,authority,assertCurrent,requestApproval,now,generation,applicationStore:archiveStore,generationPermit:sourceScope,generationOriginal,policy:{phases:X_PREFUND_PHASES,presign:true,readOuterUserFees,assertFreshAuthorization,
    validateContext:()=>assertXPrefundingContext(context),inspectStage:tx=>inspectXPrefundingStage(tx,{context}),requireOriginal:a=>requireXPrefundingOriginal(a,{context}),verifyReceipt:a=>verifyXPrefundingReceipt({connection,context,attempt:a,loadFunding}),
    approvalDetails:{mint,amountLamports:i.amountLamports,plannedRewardLamports:i.amountLamports,fundingVerified:false,fundingRecipient:i.recipient,principalPayer:'category-vault'}}});
   // Every existing full original reconciles BEFORE an account-presence shortcut.

@@ -75,7 +75,7 @@ export function createXWalletPhaseTransport({connection,storage,policy,context,a
   const attempt={...saved,state:'signed',walletSignedTransaction:signed,transactionBase64:done.bytes.toString('base64'),signature:done.signature,messageHash:done.messageHash,
    feeLamports:Number(saved.request.quotedNetworkFeeLamports),signingToken:randomUUID(),transportIntent:true};
   policy.requireOriginal(attempt);
-  await change(phase,(all,active)=>{assert(isDeepStrictEqual(active,saved),'The co-signed X approval changed before it was archived.');all[phase]=attempt;},{archive:true});
+  await change(phase,(all,active)=>{assert(isDeepStrictEqual(active,saved),'The co-signed X approval changed before it was archived.');all[phase]=attempt;},{archive:true,presigned:true});
   try{await connection.sendRawTransaction(done.bytes,{skipPreflight:true,preflightCommitment:'confirmed',maxRetries:5});}catch{/* Unknown outcome: re-sent below and on later checks. */}
   await awaitXOriginalLanding({connection,attempt,guard:()=>storage.assertContext()});
   const proof=await reconcile(phase);return proof.signature;
@@ -230,13 +230,13 @@ export function createXWalletPhaseTransport({connection,storage,policy,context,a
    requireFreshPreparation();
    await actorFor(stage.phase,{create:true,saved});
    saved||=await createDraft(stage);
-   // A co-signed approval near expiry is renewed before it is shown to the wallet again.
-   if(saved.presign&&saved.state==='awaiting-wallet'&&!await requestApproval(requestFor(saved))&&!await presignedDraftUsable(connection,saved)){
-    await discardPresignedDraft(stage.phase,saved);saved=await createDraft(stage);}
+   // A co-signed approval near expiry is renewed before it is shown again. Ask once: some callers consume the input.
+   let input=saved.presign&&saved.state==='awaiting-wallet'?await requestApproval(requestFor(saved)):undefined;
+   if(saved.presign&&saved.state==='awaiting-wallet'&&!input&&!await presignedDraftUsable(connection,saved)){await discardPresignedDraft(stage.phase,saved);saved=await createDraft(stage);}
    let signed;
    if(saved.walletSignedTransaction)signed=saved.walletSignedTransaction;
    else{
-    const request=await approvalRequest(saved);requireFreshPreparation();const input=await requestApproval(request);
+    const request=await approvalRequest(saved);requireFreshPreparation();input||=await requestApproval(request);
     if(!input){await policy.assertFreshAuthorization?.();requireFreshPreparation();throw approval(request);}
     assert(input.walletApprovalId===saved.walletApprovalId,'The wallet approval belongs to another X phase.');
     signed=input.walletSignedTransaction;
