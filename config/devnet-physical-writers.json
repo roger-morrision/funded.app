@@ -7687,15 +7687,15 @@
     {
       "classification": "unsupported-unverified",
       "rationale": "App rent-payer co-signature added when an X approval is prepared, before the receiving wallet signs last. Runs only after the same-window current checks, fee/funds/rent-reserve reads and an exact unsigned simulation; QA source actors and generation reward originals keep the sign-after-approval path. Retained as an unresolved boundary; do not infer global custody coverage from this listing.",
-      "id": "server/x-wallet-presign.mjs:26:8:signTransaction",
+      "id": "server/x-wallet-presign.mjs:35:8:signTransaction",
       "file": "server/x-wallet-presign.mjs",
-      "line": 26,
+      "line": 35,
       "column": 8,
       "operation": "signTransaction",
       "source": "await signTransaction(tx,[authority],{mode:'partial'});",
       "sourceSha256": "c9ce8723430fdcc6fefd8cae3eedd207a7e3f9f5a877e86d0ab1734656a12273",
       "callPath": [
-        "server/x-wallet-presign.mjs:presignXWalletDraft (nearest lexical function; nested dispatch not independently proved) -> signTransaction at 26:8"
+        "server/x-wallet-presign.mjs:presignXWalletDraft (nearest lexical function; nested dispatch not independently proved) -> signTransaction at 35:8"
       ],
       "evidence": [
         {
@@ -7707,15 +7707,15 @@
     {
       "classification": "read-only",
       "rationale": "Verifies the app co-signature just produced over the exact X message before the approval is stored; no key material or transaction is written or sent.",
-      "id": "server/x-wallet-presign.mjs:28:19:sign.detached.verify",
+      "id": "server/x-wallet-presign.mjs:37:19:sign.detached.verify",
       "file": "server/x-wallet-presign.mjs",
-      "line": 28,
+      "line": 37,
       "column": 19,
       "operation": "sign.detached.verify",
       "source": "assert(sig&&nacl.sign.detached.verify(message,sig,authority.publicKey.toBytes())&&tx.signatures[0].signature===null);",
       "sourceSha256": "4a88a918028b935bfb27e26870f25d6bd4b0d7649dba8e4b42a5b3778c7e6015",
       "callPath": [
-        "server/x-wallet-presign.mjs:presignXWalletDraft (nearest lexical function; nested dispatch not independently proved) -> sign.detached.verify at 28:19"
+        "server/x-wallet-presign.mjs:presignXWalletDraft (nearest lexical function; nested dispatch not independently proved) -> sign.detached.verify at 37:19"
       ],
       "evidence": [
         {
@@ -7765,16 +7765,16 @@
       ]
     },
     {
-      "id": "server/x-wallet-reward-transport.mjs:281:10:signTransaction",
+      "id": "server/x-wallet-reward-transport.mjs:308:10:signTransaction",
       "file": "server/x-wallet-reward-transport.mjs",
-      "line": 281,
+      "line": 308,
       "column": 10,
       "operation": "signTransaction",
       "source": "await signTransaction(walletTx,[authority],{mode:'partial'});",
       "sourceSha256": "4d7e2a5124abc3068285714b624413a0dd05522ec250f989629137bd418b1915",
       "classification": "unsupported-unverified",
       "callPath": [
-        "server/x-wallet-reward-transport.mjs:send (nearest lexical function; nested dispatch not independently proved) -> signTransaction at 281:10"
+        "server/x-wallet-reward-transport.mjs:send (nearest lexical function; nested dispatch not independently proved) -> signTransaction at 308:10"
       ],
       "rationale": "This exact signTransaction writer candidate is retained as an unresolved boundary. Existing journal/source checks or generic signing guards have not been joined here to every entrypoint, pre-key dependency and recovery send. Do not infer global custody coverage or positive acceptance from this listing.",
       "evidence": [
@@ -7785,16 +7785,16 @@
       ]
     },
     {
-      "id": "server/x-wallet-reward-transport.mjs:297:41:sendRawTransaction",
+      "id": "server/x-wallet-reward-transport.mjs:324:41:sendRawTransaction",
       "file": "server/x-wallet-reward-transport.mjs",
-      "line": 297,
+      "line": 324,
       "column": 41,
       "operation": "sendRawTransaction",
       "source": "try{const signature=await connection.sendRawTransaction(bytes,{skipPreflight:false,preflightCommitment:'confirmed',maxRetries:0});assert(signature===attempt.signature);}catch{/* Unknown outcome retains the same original. */}",
       "sourceSha256": "fcbbd7f5d0dab030da89242a92687b94a16c9ba54ea0a7a2624773df3552183b",
       "classification": "unsupported-unverified",
       "callPath": [
-        "server/x-wallet-reward-transport.mjs:send (nearest lexical function; nested dispatch not independently proved) -> sendRawTransaction at 297:41"
+        "server/x-wallet-reward-transport.mjs:send (nearest lexical function; nested dispatch not independently proved) -> sendRawTransaction at 324:41"
       ],
       "rationale": "This exact sendRawTransaction writer candidate is retained as an unresolved boundary. Existing journal/source checks or generic signing guards have not been joined here to every entrypoint, pre-key dependency and recovery send. Do not infer global custody coverage or positive acceptance from this listing.",
       "evidence": [
@@ -8583,6 +8583,30 @@
           "text": "const signed = await session.provider.signMessage(new TextEncoder().encode(prepared.data.statement));"
         }
       ]
+    },
+    {
+      "classification": "unsupported-unverified",
+      "rationale": "Broadcasts, on arrival, the exact wallet-signed X original whose message, blockhash and app co-signature the server stored when it prepared the approval, so the approval cannot expire behind the claim route's slow re-checks. It records nothing; the regular transport path archives and verifies the same original. Retained as an unresolved boundary; do not infer global custody coverage from this listing.",
+      "id": "server/x-wallet-early-send.mjs:43:20:sendRawTransaction",
+      "file": "server/x-wallet-early-send.mjs",
+      "line": 43,
+      "column": 20,
+      "operation": "sendRawTransaction",
+      "source": "await connection.sendRawTransaction(tx.serialize(),{skipPreflight:true,preflightCommitment:'confirmed',maxRetries:5}).catch(()=>{});",
+      "sourceSha256": "fe6ebc1b8fe5f34ddc3812c9fa5e9887d343a57b241af78cecacfce07ca134ab",
+      "callPath": [
+        "server/x-wallet-early-send.mjs:sendApprovedXEarly (nearest lexical function; nested dispatch not independently proved) -> sendRawTransaction at 43:20"
+      ],
+      "evidence": [
+        {
+          "file": "server/x-wallet-early-send.mjs",
+          "text": "await connection.sendRawTransaction(tx.serialize(),{skipPreflight:true,preflightCommitment:'confirmed',maxRetries:5}).catch(()=>{});"
+        },
+        {
+          "file": "server/x-wallet-early-send.mjs",
+          "text": "const tx=completeEarlyXApproval({saved,signed,wallet});if(!tx)return null;"
+        }
+      ]
     }
   ],
   "contextFiles": {
@@ -8757,10 +8781,11 @@
     "server/wallet-paid-claim.mjs": "7a20ff11e48ac00dfbef12ca98b6705d10d5ab0c9514af7c470948ed66a9ef29",
     "server/wallet-referral-proof.mjs": "3fa7e0e4c25ab1eb2bfc320d2944dfc4707109db1a0add49f1686bf0f4987993",
     "server/x-profit-proof.mjs": "b499b4f804d43bc1030a9dec58632a7b3bbd93ddfee9dd3eed64e79add1443c3",
-    "server/x-wallet-presign.mjs": "ff4b7fe26b8cbdd7967313e693a62f8186c7a16263510f2d50a9a7dd3c1ee4da",
+    "server/x-wallet-early-send.mjs": "67896f9cd2512f13bbaef35974849b97c13723a99e8b2bf21c914b9974fae76c",
+    "server/x-wallet-presign.mjs": "53b4c0b21d4e854f6fc355cd8dea8caaecdea022965ddcb281fa6804885220d2",
     "server/x-wallet-public-response.mjs": "f7ab28f9020bfe5ab8c21e2b0d489f8d8ffbce3c7dc0d9bf2859fd24491564fb",
     "server/x-wallet-rebroadcast.mjs": "caa00d65c340f422abca3515548eaa278e5f6036e763717475b73ac7b94c211a",
-    "server/x-wallet-reward-transport.mjs": "3cf923cf8c10df06fb0c7ec630321ec3ed72836101c207fe9d7723fee706acba",
+    "server/x-wallet-reward-transport.mjs": "98f3b148ee5fac78c199375b5636338aa7c622943c076041c301be77141e96e2",
     "src/app/controllers/boost-checkout.js": "0eed7089eeaa8befc01bef8d89d19b8d5b48c27cd17ccc018f8c3568584a0a30",
     "src/app/controllers/community-claims.js": "5912f6f83bd32dbcd1599a4584c9a2de3c3f59c6c59bc446426be534bcedf614",
     "src/app/controllers/creator-fees.js": "79c18083c764ce24934f73883f799d1ccc46b087c83c9594cee80135eaa7c222",

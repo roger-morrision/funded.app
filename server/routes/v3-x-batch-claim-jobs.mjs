@@ -10,7 +10,7 @@ const approvalId = input => typeof input.walletApprovalId === 'string' && approv
 export const matchXBatchClaimPath = path => path.match(batchPath);
 
 export function createXBatchClaimJobs({ respond, store, rewardStore, generation, waitMs, deadlineMs, solanaCluster, originAllowed, env,
-  xSession, referralSession, sessionsCurrent, claimBody, receivingWalletCurrent, executeBatch }) {
+  xSession, referralSession, sessionsCurrent, claimBody, receivingWalletCurrent, executeBatch, sendApprovalEarly }) {
   const { json, runClaimJob, observeClaimJob, awaitWalletInput, claimDeadline } = createWalletClaimJobs({
     respond, waitMs, maxCompleted: 64,
   });
@@ -45,6 +45,8 @@ export function createXBatchClaimJobs({ respond, store, rewardStore, generation,
       json(res, 401, { error:'Your sign-in changed or expired. Sign in again to check this claim.' });
       return false;
     };
+    // An exact co-signed approval is broadcast before the claim's slow re-checks.
+    if (!observe && input?.walletSignedTransaction) await sendApprovalEarly?.(req, { mint, wallet, input });
     if (!observe) return runClaimJob({ key, input, deadlineAt: Math.min(Date.now()+deadlineMs, expiresAt), res,
       authorizeDelivery, start: target => executeBatch(req, target, match) });
 

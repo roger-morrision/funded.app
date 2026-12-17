@@ -27,6 +27,8 @@ export function createXWalletChainActions({xWalletClaim,program,authority,expect
     const sourceScope=await generationBoundary.acquire(plan,'payout',{generationPermit});
     if(!xTransport||xWalletContext(plan,xContext).hash!==xContext.hash)throw Error('Exact X wallet-fee claim context is required.');
     const store=xWalletClaim.store,leaf=plan.manifest.leaves[0];
+    // An approved co-signed payout is sent before the cycle and payout are rebuilt below.
+    if(!recoveryOnly)await xTransport.sendApprovedPresigned(xWalletClaim?.walletApprovalId);
     let proofs=await xTransport.reconcileAll(),payout=proofs.find(p=>p.phase==='payout');
     if(!payout&&!recoveryOnly){
       const cycleScope=await generationBoundary.acquire(plan,'reward-cycle');

@@ -14,6 +14,15 @@ import {signTransaction} from './transaction-signing.mjs';
 // to the earlier sign-after-approval path.
 const digest=b=>createHash('sha256').update(b).digest('hex');
 
+// Wallet approvals broadcast on arrival (x-wallet-early-send.mjs), by walletApprovalId,
+// so the regular path can archive that original even if its request ended first.
+const earlyApprovals=new Map();
+export function rememberEarlyApproval(walletApprovalId,signed){
+ const now=Date.now();for(const [id,row] of earlyApprovals)if(now-row.at>600000||earlyApprovals.size>=256)earlyApprovals.delete(id);
+ earlyApprovals.set(walletApprovalId,{signed,at:now});
+}
+export const earlyApproval=walletApprovalId=>earlyApprovals.get(walletApprovalId)?.signed;
+
 // Remaining blocks below which a saved co-signed approval is renewed before asking.
 export const X_PRESIGN_MIN_REMAINING_BLOCKS=60;
 

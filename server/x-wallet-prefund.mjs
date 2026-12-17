@@ -75,6 +75,8 @@ export async function executeXWalletPrefunding({store,connection,authority,progr
   const transport=createXWalletPhaseTransport({connection,storage,context,authority,assertCurrent,requestApproval,now,generation,applicationStore:archiveStore,generationPermit:sourceScope,generationOriginal,policy:{phases:X_PREFUND_PHASES,presign:true,readOuterUserFees,assertFreshAuthorization,
    validateContext:()=>assertXPrefundingContext(context),inspectStage:tx=>inspectXPrefundingStage(tx,{context}),requireOriginal:a=>requireXPrefundingOriginal(a,{context}),verifyReceipt:a=>verifyXPrefundingReceipt({connection,context,attempt:a,loadFunding}),
    approvalDetails:{mint,amountLamports:i.amountLamports,plannedRewardLamports:i.amountLamports,fundingVerified:false,fundingRecipient:i.recipient,principalPayer:'category-vault'}}});
+  // An approved co-signed phase is sent first, before the setup accounts are re-read below.
+  if(!consumed)await transport.sendApprovedPresigned(input.walletSignedTransaction?input.walletApprovalId:null);
   // Every existing full original reconciles BEFORE an account-presence shortcut.
   await transport.reconcileAll();
   for(const phase of X_PREFUND_PHASES){

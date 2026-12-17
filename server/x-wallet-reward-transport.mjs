@@ -17,7 +17,7 @@ import {abandonUnsignedQaRewardFileArchive,markQaRewardFileArchiveSigning} from 
 import {createQaXActorIntent,proveQaXOriginal} from './devnet-qa-x-quiescence.mjs';
 import {allocationAuditHash} from './allocation-audit-hash.mjs';
 import {awaitXOriginalLanding,rebroadcastXOriginal} from './x-wallet-rebroadcast.mjs';
-import {presignXWalletDraft,completePresignedXWallet,withoutAppSignature,presignedDraftUsable,presignedOriginalExpired} from './x-wallet-presign.mjs';
+import {presignXWalletDraft,completePresignedXWallet,withoutAppSignature,presignedDraftUsable,presignedOriginalExpired,earlyApproval} from './x-wallet-presign.mjs';
 
 const digest=b=>createHash('sha256').update(b).digest('hex');
 const pending=(attempt,message='The existing X original needs finalized reconciliation; no replacement is authorized.')=>Object.assign(Error(message),{
@@ -218,6 +218,33 @@ export function createXWalletPhaseTransport({connection,storage,policy,context,a
    request.transaction=signedDraft.transaction;draft.presign=signedDraft.presign;}
   return change(stage.phase,(all,existing)=>{if(existing){assert(existing.contextHash===context.hash);return structuredClone(existing);}all[stage.phase]=draft;return structuredClone(draft);},{freshEligibility:true});
  }
+ // The wallet approved an exact co-signed approval: complete and send it first, before any
+ // rebuild or chain re-read. A Devnet blockhash lives about 35 s, and those reads can outlast
+ // it, which made every approval arrive expired and ask the wallet again. An approval
+ // already broadcast on arrival (x-wallet-early-send.mjs) is archived here too.
+ let approvedInput=null;
+ async function sendApprovedPresigned(walletApprovalId){
+  if(!presignAllowed())return null;
+  const given=/^[a-f0-9]{64}$/.test(String(walletApprovalId||''))?walletApprovalId:null;
+  for(const phase of policy.phases){
+   const saved=await read(phase);
+   if(!saved?.presign||saved.state!=='awaiting-wallet'||saved.walletSignedTransaction||saved.transactionBase64)continue;
+   const own=saved.walletApprovalId===given,remembered=earlyApproval(saved.walletApprovalId);
+   if(!own&&!remembered)continue;
+   await admitGeneration();
+   if(running)throw pending(null,'Another X original is already being processed.');running=true;
+   try{
+    const stage=policy.inspectStage(Transaction.from(Buffer.from(withoutAppSignature(saved.request.transaction,context.authority),'base64')));
+    assert(stage.phase===phase,'The co-signed X approval belongs to another phase.');
+    const input=(own?await requestApproval(requestFor(saved)):null)||(remembered?{walletApprovalId:saved.walletApprovalId,walletSignedTransaction:remembered}:null);if(!input)return null;
+    assert(input.walletApprovalId===saved.walletApprovalId,'The wallet approval belongs to another X phase.');
+    const done=completePresignedXWallet({signed:input.walletSignedTransaction,saved,instructions:stage.expected.instructions,context});
+    if(!done){approvedInput=input;return null;} // The wallet changed the message: the regular path handles it.
+    return await sendPresigned(stage,saved,input.walletSignedTransaction,done);
+   }finally{running=false;}
+  }
+  return null;
+ }
  async function send(transaction){
   const generationScope=await admitGeneration();
   if(running)throw pending(null,'Another X original is already being processed.');running=true;
@@ -231,7 +258,7 @@ export function createXWalletPhaseTransport({connection,storage,policy,context,a
    await actorFor(stage.phase,{create:true,saved});
    saved||=await createDraft(stage);
    // A co-signed approval near expiry is renewed before it is shown again. Ask once: some callers consume the input.
-   let input=saved.presign&&saved.state==='awaiting-wallet'?await requestApproval(requestFor(saved)):undefined;
+   let input=approvedInput?.walletApprovalId===saved.walletApprovalId?approvedInput:saved.presign&&saved.state==='awaiting-wallet'?await requestApproval(requestFor(saved)):undefined;approvedInput=null;
    if(saved.presign&&saved.state==='awaiting-wallet'&&!input&&!await presignedDraftUsable(connection,saved)){await discardPresignedDraft(stage.phase,saved);saved=await createDraft(stage);}
    let signed;
    if(saved.walletSignedTransaction)signed=saved.walletSignedTransaction;
@@ -311,7 +338,7 @@ export function createXWalletPhaseTransport({connection,storage,policy,context,a
   }
   const result=await commitQaRewardFileActorMutation({rewardStore:qaSourceFileStore,actor,mutator});await qa.completeOriginal(actor,completion.proof);completions.delete(phase);return result;
  }
- return Object.freeze({context,send,reconcile,reconcileAll,feeSummary,commitVerifiedPhaseMetadata,async pendingRequest(){for(const phase of policy.phases){const saved=await read(phase);if(saved?.state==='awaiting-wallet'){const request=await approvalRequest(saved);requireFreshPreparation();return request;}}return null;}});
+ return Object.freeze({context,send,sendApprovedPresigned,reconcile,reconcileAll,feeSummary,commitVerifiedPhaseMetadata,async pendingRequest(){for(const phase of policy.phases){const saved=await read(phase);if(saved?.state==='awaiting-wallet'){const request=await approvalRequest(saved);requireFreshPreparation();return request;}}return null;}});
 }
 
 // Fixed funded-X wrapper. Verifier callbacks come from maintained modules and

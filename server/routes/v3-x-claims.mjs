@@ -27,6 +27,7 @@ import {expiryObjectHash} from '../reward-expiry-attempt.mjs';
 import {projectXWalletPending,projectXWalletApproval,refusedXWalletPublicResponse} from '../x-wallet-public-response.mjs';
 import {trackProcessOperation} from '../process-lifecycle.mjs';
 import {awaitingAutomaticXFunding} from '../custody-funding-kinds.mjs';
+import {sendApprovedXEarly} from '../x-wallet-early-send.mjs';
 
 const SIGNATURE = /^[1-9A-HJ-NP-Za-km-z]{64,88}$/;
 const OUTER_FEES=Symbol('captured-X-outer-fee-scope');
@@ -59,7 +60,8 @@ export function createV3XClaimRoutes({ store, rewardStore, generation, xSession,
       && Number.isFinite(currentWallet?.expiresAt) && currentWallet.expiresAt > Date.now();
   };
   const {json,awaitWalletInput,claimDeadline,handleBatchJob}=createXBatchClaimJobs({respond,waitMs:jobWaitMs,deadlineMs,
-    store,rewardStore,generation,solanaCluster,originAllowed,env,xSession,referralSession,sessionsCurrent,claimBody,receivingWalletCurrent,executeBatch});
+    store,rewardStore,generation,solanaCluster,originAllowed,env,xSession,referralSession,sessionsCurrent,claimBody,receivingWalletCurrent,executeBatch,
+    sendApprovalEarly:(req,args)=>sendApprovedXEarly({store,rewardStore,connection:rpcScope(req)(),...args})});
   const fundingReply=(res,result,binding)=>{
     try{
       if(result.data?.status===WALLET_SIGNATURE_STATUS){if(result.status!==202)throw Error('Approval response status differs.');return json(res,202,{...projectXWalletApproval(result.data,{...binding,phases:['automation','vault','funding']}),step:'x-funding'});}
@@ -101,7 +103,7 @@ export function createV3XClaimRoutes({ store, rewardStore, generation, xSession,
         return undefined;
       };
       const walletChain=rewardChainFactory({connection,programId,authority,cluster:solanaCluster,expectedProgramDataSha256:approvedHash,
-        xWalletClaim:{plan:schedule,store:rewardStore,assertCurrent,requestApproval,readOuterUserFees}});
+        xWalletClaim:{plan:schedule,store:rewardStore,assertCurrent,requestApproval,readOuterUserFees,walletApprovalId:input.walletSignedTransaction?input.walletApprovalId:undefined}});
       if(typeof walletChain.executeWalletX!=='function')throw Error('The reviewed X wallet-fee runtime is unavailable.');
       return await walletChain.executeWalletX(schedule);
     }catch(error){
