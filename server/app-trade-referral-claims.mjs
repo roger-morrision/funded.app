@@ -106,9 +106,29 @@ export function createAppTradeReferralClaims({store,connection,cluster,referralS
    return state.appTradeReferralPayments[payment.id]=applyProof(row,proof,new Date(now()).toISOString());});
    return visible(payment);
   }
+  // An original that can no longer land and never did goes back to claimable, kept in history.
+  const expired=await expireUnsent(client,payment);
+  if(expired)return {...visible(expired),status:expired.status==='pending'?'verification-pending':expired.status};
   // Re-broadcasting identical bytes cannot create a second payout.
   await sendExact(client,Buffer.from(payment.signedTransaction,'base64'));
   return {...visible(payment),status:'verification-pending'};
+ }
+ async function expireUnsent(client,payment){
+  if(!await expiredUnsent(client,payment))return null;
+  return store.update(state=>{const saved=state.appTradeReferralPayments?.[payment.id];
+   if(saved?.signature!==payment.signature||saved.status!=='pending')return saved;
+   const {history=[],signature,signedTransaction,blockhash,lastValidBlockHeight,sentAt,status,...base}=saved;
+   return state.appTradeReferralPayments[payment.id]={...base,status:'claimable',history:[...history,{signature,blockhash,lastValidBlockHeight,status:'expired-unsent',expiredAt:new Date(now()).toISOString()}]};});
+ }
+ async function expiredUnsent(client,payment){
+  if(typeof payment.blockhash!=='string')return false;
+  try{
+   const status=(await client.getSignatureStatuses([payment.signature],{searchTransactionHistory:true}))?.value?.[0];
+   if(status!==null)return false;
+   if(!await blockhashExpired(client,payment.blockhash))return false;
+   // Checked again after expiry: a late landing shows up here and is never discarded.
+   return (await client.getSignatureStatuses([payment.signature],{searchTransactionHistory:true}))?.value?.[0]===null;
+  }catch{return false;}
  }
  // Claim response for the wallet: the prepared transaction already carries the app signature.
  const prepared=(row,quote,item)=>({status:'awaiting-wallet-signature',wallet:row.wallet,recipient:row.wallet,mint:quote.mint,source:'app-trade-fee',
@@ -188,6 +208,7 @@ export function createAppTradeReferralClaims({store,connection,cluster,referralS
     let proof;try{proof=await payoutProof(client,payment);}catch{}
     if(proof)await store.update(current=>{const row=current.appTradeReferralPayments?.[payment.id];if(row?.signature===payment.signature)
      current.appTradeReferralPayments[payment.id]=applyProof(row,proof,new Date(now()).toISOString());});
+    else if(payment.status==='pending')await expireUnsent(client,payment);
    }
    state=await store.read();
   }
