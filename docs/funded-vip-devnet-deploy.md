@@ -397,3 +397,13 @@ Rollback:
 docker compose -p funded-vip-devnet -f /opt/richpad/devnet-financial-9fde49dc-20261216/compose.candidate.v17-1b24e76077ae8deee0de648f4839f63ea645e316.json \
   up -d --no-deps --no-build --pull never app agency-buyback-worker fee-collector-e2e buyback-worker-e2e price-signer-e2e
 ```
+
+## X claim shows paid sooner 04d2f0dc — 17 December 2026
+
+Release `04d2f0dcd8d9ea0a8bbafe98646a620c2970173c` (image `sha256:13d661c75108d627825160924d886cbaa0bf3798061f82fe7f52598e3d1a9e1a`) replaced `8efd9b02b48ee67fde9a408c7c0c09ae46f6a51a`. On `8efd9b02` the TEST18 and TEST17 payouts landed about one second after approval, and the server recorded them as paid 31–37 s later. The panel still waited about 160 s and then showed "Claim status pending". The approved combined-claim request resumed the single claim, got its paid result and then answered 409 "No ready X rewards". The browser took that 409 as still finalizing and kept checking again. Changes:
+
+- `04d2f0dc` answers with the resumed claim's paid result.
+- `ade4a602` shows "Paid" in the claim dialog once Solana reports the wallet-signed payout confirmed without error. The server's finalized result replaces that message.
+- `9b687a47` re-pins `wallet-claim.js` in the writer census.
+
+Same procedure: running tip (13 occurrences), LF `git archive` (sha256 `3d9af057…482b`), `build-remote.sh` (`7879298b…6660`), and the same five services recreated with `--no-deps --no-build --pull never`. Verified: `/api/status` reports `04d2f0dc…`, `/api/health` `ok:true`, `/api/v3-launch-config` `ready:true`. All five containers are healthy on `172.24.0.3` and `172.24.0.5`, the new copy is in `/app/dist`, and `richpad-*` is unchanged. Rollback file: `compose.candidate.v18-8efd9b02b48ee67fde9a408c7c0c09ae46f6a51a.json`.
