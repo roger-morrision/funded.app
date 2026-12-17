@@ -47,6 +47,13 @@
 #referral-command-center #referral-claim-center small { margin-top: 7px; font-size: 12px; line-height: 1.5; }
 #referral-command-center #referral-claim-center .eyebrow { display: none; }
 #referral-command-center #referral-claim-center button { flex: none; min-height: 40px; }
+/* Earnings breakdown: totals, then By source / By level / By coin stacked as rows. */
+#referral-command-center #referral-claim-center:has(> .payout-summary-row) { flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 10px; }
+#referral-command-center #referral-claim-center > .payout-summary-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+#referral-command-center #referral-claim-center > h4 { margin: 8px 0 0; color: #a0acc2; font-size: 12px; font-weight: 700; }
+#referral-command-center #referral-claim-center :is(.referral-earnings-levels, .referral-earnings-coins) { display: grid; gap: 0; }
+#referral-command-center #referral-claim-center :is(.payout-coin-row, .referral-earnings-coins > .referral-ledger-row) { display: grid; grid-template-columns: minmax(8rem, 1.2fr) repeat(auto-fit, minmax(7rem, 1fr)); align-items: center; gap: 4px 12px; padding: 8px 0; border-top: 1px solid #26354d; }
+#referral-command-center #referral-claim-center :is(.payout-coin-row, .referral-earnings-coins > .referral-ledger-row) > * { min-width: 0; margin: 0; overflow-wrap: anywhere; }
 #referral-command-center .referral-ledger { gap: 0; margin-top: 14px; }
 #referral-command-center .referral-ledger-row { display: grid; grid-template-columns: minmax(80px, .5fr) minmax(150px, .7fr) minmax(220px, 1fr); gap: 16px; padding: 18px 0; align-items: center; border-bottom-color: #34344e; }
 #referral-command-center .referral-ledger-row strong { font-size: 13px; }

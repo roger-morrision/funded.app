@@ -55,7 +55,7 @@ export function claimCoinRows(document,{summary,onClaimCoin,onCheckReceipt,prote
 }
 
 // `paired` lists pair-token coins (amounts in their own token) shown and claimed with the SOL ones.
-export function renderEarningsPanel(panel,{title,summary,claimLabel,buttonId,note,onClaim,onClaimCoin,onCheckReceipt,paired=[],protectAmounts=false}) {
+export function renderEarningsPanel(panel,{title,summary,claimLabel,buttonId,note,onClaim,onClaimCoin,onCheckReceipt,paired=[],protectAmounts=false,breakdown=[]}) {
   panel.replaceChildren();
   panel.hidden=summary.total.earned<=0n&&!paired.length;
   if(panel.hidden)return;
@@ -72,6 +72,11 @@ export function renderEarningsPanel(panel,{title,summary,claimLabel,buttonId,not
   }else totals.append(text('strong',`Earned ${amounts(summary.total.earned,'earned')}`),document.createElement('br'),
     text('small',`Claimed ${amounts(summary.total.paid,'paid')} · Unclaimed ${amounts(summary.total.claimable,'claimable')}`
       +(pending!=='0'?` · Verifying ${pending}`:'')));
+  // Optional per-source lines, e.g. referral earnings from coin creators and from trading fees.
+  for(const row of breakdown){
+    const line=labelledAssetAmounts(document,'small',row.label,row.earned);line.dataset.earningsSource=row.key;
+    totals.append(document.createElement('br'),line);
+  }
   head.append(totals);
   // One claim at a time: while any claim runs, every other claim button in the panel waits.
   const exclusive=action=>async()=>{

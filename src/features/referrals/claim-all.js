@@ -37,7 +37,7 @@ async function refreshPendingTradeClaims(appState,session,mint=null) {
 }
 
 export function summarizeReferralEarnings(claims=[],coins={}) {
-  const total=empty(),levels={1:empty(),2:empty(),3:empty()},byCoin=new Map();
+  const total=empty(),levels={1:empty(),2:empty(),3:empty()},sources={creator:empty(),trading:empty()},byCoin=new Map();
   for(const claim of claims){
     if(claim.source==='app-trade-fee'&&claim.quoteMint!=='So11111111111111111111111111111111111111112')continue;
     const key=STATUS_KEY[claim?.status];
@@ -46,14 +46,32 @@ export function summarizeReferralEarnings(claims=[],coins={}) {
     if(!byCoin.has(claim.mint)){
       const meta=coins?.[claim.mint]||{};
       const label=meta.symbol?`$${meta.symbol}`:meta.name||`${String(claim.mint).slice(0,4)}…${String(claim.mint).slice(-4)}`;
-      byCoin.set(claim.mint,{mint:claim.mint,label,...empty(),levels:{1:empty(),2:empty(),3:empty()}});
+      const split=()=>({1:empty(),2:empty(),3:empty()});
+      byCoin.set(claim.mint,{mint:claim.mint,label,...empty(),levels:split(),sources:{creator:split(),trading:split()}});
     }
-    const coin=byCoin.get(claim.mint);
-    for(const bucket of [total,levels[claim.level],coin,coin.levels[claim.level]])add(bucket,key,amount);
+    const coin=byCoin.get(claim.mint),source=claim.source==='app-trade-fee'?'trading':'creator';
+    for(const bucket of [total,levels[claim.level],sources[source],coin,coin.levels[claim.level],coin.sources[source][claim.level]])add(bucket,key,amount);
   }
   const ordered=[...byCoin.values()].sort((a,b)=>a.earned===b.earned?0:a.earned>b.earned?-1:1);
-  return {total,levels,coins:ordered};
+  return {total,levels,sources,coins:ordered};
 }
+
+// Referral earnings come from two places: coin creators' fees (kind 'referral') and
+// trading fees (kind 'trade-referral'); pair-token coins carry their own kind.
+const SOURCES=[['creator','From coin creators','referral'],['trading','From trading fees','trade-referral']];
+export function referralSourceBreakdown(summary,paired,sol) {
+  return SOURCES.map(([key,label,kind])=>{
+    const row=summary.sources[key],tokens=paired.filter(coin=>coin.kind===kind);
+    const parts=field=>[...(row[field]>0n?[sol(row[field])]:[]),...pairedTotals(tokens,field)];
+    return {key,label,earned:parts('earned'),claimable:parts('claimable')};
+  }).filter(row=>row.earned.length);
+}
+
+// "Creator fees: L1 … · Trading fees: L1 …" under each coin.
+export const coinSourceDetail=(coin,sol)=>SOURCES.map(([key])=>{
+  const levels=[1,2,3].filter(level=>coin.sources[key][level].earned>0n).map(level=>`L${level} ${sol(coin.sources[key][level].earned)}`);
+  return levels.length?`${key==='creator'?'Creator fees':'Trading fees'}: ${levels.join(' · ')}`:'';
+}).filter(Boolean).join(' — ');
 
 // Claims every unclaimed reward, coin by coin and level by level: one transaction per
 // coin and level. A coin whose payout is still being verified, or fails, is skipped so
@@ -113,13 +131,13 @@ export async function refreshReferralClaimPanel(appState,{document=globalThis.do
   if(!appState.isWalletSessionCurrent?.(session)||data?.wallet!==session.address)return;
   const summary=summarizeReferralEarnings([...(data.claims||[]),...tradeReferralSolClaims(trading)],data.coins);
   const sol=value=>`${lamportsToSol(value)} SOL`;
-  for(const coin of summary.coins)coin.detail=[1,2,3].filter(level=>coin.levels[level].earned>0n)
-    .map(level=>`L${level} ${sol(coin.levels[level].earned)}`).join(' · ');
+  for(const coin of summary.coins)coin.detail=coinSourceDetail(coin,sol);
   const tradingCoins=tradeReferralPairedCoins(trading);
   renderClaimPanel(listing);
 
   function renderClaimPanel(paired) {
-    renderEarningsPanel(panel,{title:'Referral bonus',summary,paired:[...pairedCoins(paired,'referral'),...tradingCoins],claimLabel:'Claim all referral bonus',buttonId:'referral-panel-claim-all',
+    const pairedRows=[...pairedCoins(paired,'referral'),...tradingCoins];
+    renderEarningsPanel(panel,{title:'Referral bonus',summary,paired:pairedRows,breakdown:referralSourceBreakdown(summary,pairedRows,sol),claimLabel:'Claim all referral bonus',buttonId:'referral-panel-claim-all',
       protectAmounts:true,
       note:`Creator-fee and trading-fee commissions accrue in their collected asset. Unclaimed commissions remain owed; only verified payments count as claimed. Creator-fee rewards can be claimed from ${REFERRAL_MIN_CLAIM_SOL} SOL per coin and level.`,
       onCheckReceipt:async mint=>{
@@ -216,6 +234,12 @@ export function renderReferralEarnings(panel,summary,{format,onClaimAll,onClaimC
   }
   head.append(totals,actions);
   const hint=cell('p',`Creator-fee and trading-fee commissions accrue in their collected asset. Unclaimed commissions remain owed; only verified payments count as claimed. Creator-fee rewards can be claimed from ${REFERRAL_MIN_CLAIM_SOL} SOL per coin and level.`,'field-help');
+  const sources=document.createElement('div');sources.className='referral-earnings-levels referral-earnings-sources';
+  for(const row of referralSourceBreakdown(summary,paired,sol)){
+    const line=document.createElement('div');line.className='referral-ledger-row payout-coin-row';line.dataset.referralSource=row.key;
+    line.append(cell('strong',row.label),labelledAssetAmounts(document,'span','Earned',row.earned),labelledAssetAmounts(document,'small','Unclaimed',row.claimable.length?row.claimable:['0 SOL']));
+    sources.append(line);
+  }
   const levels=document.createElement('div');levels.className='referral-earnings-levels';
   for(const level of [1,2,3]){
     const row=summary.levels[level];if(row.earned<=0n)continue;
@@ -224,8 +248,7 @@ export function renderReferralEarnings(panel,summary,{format,onClaimAll,onClaimC
     levels.append(line);
   }
   const coins=document.createElement('div');coins.className='referral-earnings-coins';
-  for(const coin of summary.coins)coin.detail=[1,2,3].filter(level=>coin.levels[level].earned>0n)
-    .map(level=>`L${level} ${sol(coin.levels[level].earned)}`).join(' · ');
+  for(const coin of summary.coins)coin.detail=coinSourceDetail(coin,sol);
   // Each coin can be claimed on its own (all its levels), or all coins at once above.
   const exclusive=action=>action&&(async mint=>{
     if(panel.dataset.claiming)return;
@@ -234,6 +257,6 @@ export function renderReferralEarnings(panel,summary,{format,onClaimAll,onClaimC
     try{await action(mint);}finally{delete panel.dataset.claiming;for(const button of panel.querySelectorAll('button'))button.disabled=false;}
   });
   coins.append(...claimCoinRows(document,{summary:{coins:[...summary.coins,...paired]},protectAmounts:true,onClaimCoin:exclusive(onClaimCoin),onCheckReceipt:exclusive(onCheckReceipt)}));
-  panel.append(head,hint,cell('h4','By level'),levels,cell('h4','By coin'),coins);
+  panel.append(head,hint,...(sources.childElementCount?[cell('h4','By source'),sources]:[]),cell('h4','By level'),levels,cell('h4','By coin'),coins);
   applyTradeReferralMetricRoles(panel);
 }
