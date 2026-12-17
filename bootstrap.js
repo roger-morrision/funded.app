@@ -31,6 +31,8 @@ await loadBootstrapModules([
   if (required) appFailed();
   else optionalFeatureFailed();
 });
+// Every startup module has run or failed: pages held back for the workspace layout may show.
+document.body.dataset.layoutState = 'settled';
 installRouteFeatures([
   { name:'Creator support', matches:/\/creator\/|#(?:creators|creator|profile|my-launches)/, load:() => import('./creator-support-ui.js') },
   { name:'Reward schedules', matches:/#(?:airdrops|payments|bonuses|paid)|\/rich/, load:() => import('./automatic-rewards-ui.js') },

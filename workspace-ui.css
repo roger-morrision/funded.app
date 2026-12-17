@@ -116,3 +116,7 @@ body .topbar .top-actions .workspace-network, body.page-route-paid .topbar .top-
 @media (max-width: 480px) { body .topbar .top-actions .workspace-network { position: static; top: auto; right: auto; font-size: 10px; padding: 4px 6px; } body.page-route .topbar .topbar-context { display: none; } }
 body.page-route-explore #workspace-filter-summary > button { min-height:44px; min-width:44px; }
 body.page-route-explore button[data-explore-empty-action="clear"] { min-height:44px; min-width:44px; }
+/* The workspace layout moves Buy & burn into the $RICH page under its section tabs. Until it
+   has (or startup has settled without it), keep the section unpainted so it does not appear
+   alone and then jump down. */
+body.page-route-buybacks:not(.workspace-ready):not([data-layout-state="settled"]) #buybacks { display:none !important; }
