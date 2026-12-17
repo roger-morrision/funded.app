@@ -4,7 +4,7 @@ import {earningsPanel,renderEarningsPanel,renderEarningsPanelNotice,claimCoinRow
 import {mountReceiptContinuation, checkPairedReceipts,loadPairedClaims,pairedCoins,pairedTotals,claimAllPaired,combinedClaimMessage} from '../shared/paired-claims.js';
 import {createClaimTogether,walletClaimSigner} from '../shared/wallet-claim.js';
 import {loadTradeReferralClaims,tradeReferralSolClaims,tradeReferralPairedCoins,applyTradeReferralMetricRoles} from '../fees/trade-referrals-client.js';
-import {belowReferralClaimMinimum,REFERRAL_MIN_CLAIM_MESSAGE,REFERRAL_MIN_CLAIM_SOL} from '../../../referral-claim-minimum.js';
+import {adoptReferralMinimum,belowReferralClaimMinimum,referralMinimumMessage,referralMinimumSol} from '../../../referral-claim-minimum.js';
 
 // Referral rewards stay in each coin's on-chain referral vault until claimed. They never
 // expire: every new fee collection adds to the unclaimed balance, and the referrer can
@@ -114,7 +114,7 @@ export async function refreshReferralClaimPanel(appState,{document=globalThis.do
   if(!panel)return;
   const session=appState.captureWalletSession?.();
   if(!session?.address){panel.hidden=true;panel.replaceChildren();return;}
-  const load=async()=>(await appState.apiRequest(`/api/referral-claims?wallet=${encodeURIComponent(session.address)}`)).data;
+  const load=async()=>{const data=(await appState.apiRequest(`/api/referral-claims?wallet=${encodeURIComponent(session.address)}`)).data;adoptReferralMinimum(data);return data;};
   let data,listing,trading;
   try{[data,listing,{data:trading}]=await Promise.all([load(),loadPairedClaims(appState,session),refreshPendingTradeClaims(appState,session)]);}
   catch(error){
@@ -135,7 +135,7 @@ export async function refreshReferralClaimPanel(appState,{document=globalThis.do
     const pairedRows=[...pairedCoins(paired,'referral'),...tradingCoins];
     renderEarningsPanel(panel,{onRefresh:()=>refreshReferralClaimPanel(appState,{document}),title:'Referral bonus',summary,paired:pairedRows,breakdown:referralSourceBreakdown(summary,pairedRows,sol),claimLabel:'Claim all referral bonus',buttonId:'referral-panel-claim-all',
       protectAmounts:true,
-      note:`Creator-fee and trading-fee commissions accrue in their collected asset. Unclaimed commissions remain owed; only verified payments count as claimed. Creator-fee rewards can be claimed from ${REFERRAL_MIN_CLAIM_SOL} SOL per coin and level.`,
+      note:`Creator-fee and trading-fee commissions accrue in their collected asset. Unclaimed commissions remain owed; only verified payments count as claimed. Creator-fee rewards can be claimed from ${referralMinimumSol()} SOL per coin and level.`,
       onCheckReceipt:async mint=>{
         await checkPairedReceipts({appState,session,data:paired,kind:'referral',mint});
         await refreshReferralClaimPanel(appState,{document});
@@ -170,7 +170,7 @@ export async function claimReferralsEverywhere({appState,session,mint,paired,for
     const tokenOutcome={paidCoins:tokens.paidCoins+tradeTokens.paidCoins,pending:tokens.pending+tradeTokens.pending+verifying,
       failures:[...tokens.failures,...tradeTokens.failures],paidText:[...tokens.paidText,...tradeTokens.paidText]};
     const message=combinedClaimMessage(outcome,tokenOutcome,format,'referral rewards');
-    appState.showToast(outcome.accruing&&/^No unclaimed/.test(message)?REFERRAL_MIN_CLAIM_MESSAGE:message);
+    appState.showToast(outcome.accruing&&/^No unclaimed/.test(message)?referralMinimumMessage():message);
   }catch(error){appState.showToast(error.message||'Referral claim unavailable.');}
 }
 
@@ -227,7 +227,7 @@ export function renderReferralEarnings(panel,summary,{format,onClaimAll,onClaimC
     actions.append(button);
   }
   head.append(totals,actions);
-  const hint=cell('p',`Creator-fee and trading-fee commissions accrue in their collected asset. Unclaimed commissions remain owed; only verified payments count as claimed. Creator-fee rewards can be claimed from ${REFERRAL_MIN_CLAIM_SOL} SOL per coin and level.`,'field-help');
+  const hint=cell('p',`Creator-fee and trading-fee commissions accrue in their collected asset. Unclaimed commissions remain owed; only verified payments count as claimed. Creator-fee rewards can be claimed from ${referralMinimumSol()} SOL per coin and level.`,'field-help');
   const sources=document.createElement('div');sources.className='referral-earnings-levels referral-earnings-sources';
   for(const row of referralSourceBreakdown(summary,paired,sol)){
     const line=document.createElement('div');line.className='referral-ledger-row payout-coin-row';line.dataset.referralSource=row.key;

@@ -14,7 +14,8 @@ import { loadFinalizedV3Settlement } from '../v3-settlement-proof.mjs';
 import { loadFinalizedV3RewardFunding } from '../v3-reward-funding-proof.mjs';
 import { reconcileV3Allocations } from '../v3-allocation-reconciliation.mjs';
 import { v3ReferralEntitlement } from '../v3-referral-entitlement.mjs';
-import { REFERRAL_MIN_CLAIM_LAMPORTS, REFERRAL_MIN_CLAIM_MESSAGE } from '../../referral-claim-minimum.js';
+import { referralMinimumMessage } from '../../referral-claim-minimum.js';
+import { referralClaimMinimumLamports } from '../devnet-qa-minimums.mjs';
 import { financialRecordNetwork } from '../financial-network.mjs';
 import { withFundingProofDeadline } from '../v3-funding-proof-deadline.mjs';
 import { ensureJournaledClaimAutomation, boundedClaimWork } from '../v3-claim-automation.mjs';
@@ -190,8 +191,9 @@ export function createV3RecipientBatchRoutes({ store, generation, solanaCluster,
       ? 'Only one payable collection was found. Use the single-collection claim.'
       : 'No payable collections were found for this wallet.' });
     // A new combined referral claim pays at least the minimum; an open one is always finished.
-    if (kind === 'referral' && !openBatch && sources.reduce((total, source) => total + BigInt(payable.get(source)), 0n) < REFERRAL_MIN_CLAIM_LAMPORTS)
-      return json(res, 409, { code:'REFERRAL_BELOW_MINIMUM', error:REFERRAL_MIN_CLAIM_MESSAGE, minimumLamports:String(REFERRAL_MIN_CLAIM_LAMPORTS) });
+    const minimum = kind === 'referral' && !openBatch ? referralClaimMinimumLamports(solanaCluster, env) : 0n;
+    if (sources.reduce((total, source) => total + BigInt(payable.get(source)), 0n) < minimum)
+      return json(res, 409, { code:'REFERRAL_BELOW_MINIMUM', error:referralMinimumMessage(minimum), minimumLamports:String(minimum) });
     // One cumulative pass verifies every finalized settlement of the token, however many unpaid collections there are.
     let verified;
     try {

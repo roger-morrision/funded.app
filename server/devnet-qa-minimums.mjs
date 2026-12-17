@@ -1,3 +1,5 @@
+import { REFERRAL_MIN_CLAIM_LAMPORTS } from '../referral-claim-minimum.js';
+
 export const STANDARD_BUYBACK_TRIGGER_LAMPORTS = 5_000_000_000n;
 
 export const QA_HOLDER_POLICY = 'usd-qa-hourly-v1';
@@ -87,4 +89,15 @@ export function buybackTriggerLamports(cluster, env = process.env) {
   if (amount < 10_000n || amount > 100_000_000n)
     throw new Error('Devnet QA buyback trigger must be between 0.00001 and 0.1 SOL.');
   return amount;
+}
+
+// Devnet QA only: a smaller creator-fee referral claim minimum, so test-sized
+// referral rewards can be paid out. It can only lower the standard minimum.
+export function referralClaimMinimumLamports(cluster, env = process.env) {
+  const raw = String(env.FUNDED_DEVNET_QA_REFERRAL_MIN_LAMPORTS || '');
+  if (env.FUNDED_DEVNET_QA_MINIMUMS_ENABLED !== 'true' || !raw) return REFERRAL_MIN_CLAIM_LAMPORTS;
+  if (cluster !== 'devnet') throw new Error('Devnet QA minimums cannot be enabled outside Devnet.');
+  if (!/^[1-9]\d{0,15}$/.test(raw) || BigInt(raw) >= REFERRAL_MIN_CLAIM_LAMPORTS)
+    throw new Error('FUNDED_DEVNET_QA_REFERRAL_MIN_LAMPORTS must be at least 1 lamport and below 0.001 SOL.');
+  return BigInt(raw);
 }

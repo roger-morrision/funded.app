@@ -7,7 +7,7 @@ import { freshLaunch } from '../launch-support.mjs';
 import { pollUntil } from '../poll.mjs';
 import { recipientClaim, verifyRecipientTransfer } from '../recipient-claim.mjs';
 import { verifyNativeAgencySettlements } from '../settlement-reconciliation.mjs';
-import { REFERRAL_MIN_CLAIM_LAMPORTS } from '../../../referral-claim-minimum.js';
+import { referralMinimumFrom } from '../../../referral-claim-minimum.js';
 
 const BUY_SOL = 0.02;
 const feeActivity = async (ctx,mint) => expectStatus(await getRetry(ctx,`/api/tokens/${mint}/fee-activity`),200,'referral fee activity');
@@ -98,8 +98,10 @@ async function positiveReferralPayout(ctx, referrer, code) {
   const settlementRequest=await collectAndSettleReferral(ctx,launch.mint);
   const {collectionSignature}=settlementRequest;
   const sessions=await Promise.all(parents.map(wallet=>referralSession(ctx,wallet)));
+  let minimum;
   const claims=await pollUntil(ctx,async()=>{
     const lists=await Promise.all(parents.map(async(wallet,index)=>expectStatus(await getRetry(ctx,`/api/referral-claims?wallet=${wallet.publicKey.toBase58()}`,{cookie:sessions[index].cookie}),200,'referral claimable list')));
+    minimum=referralMinimumFrom(lists[0]);
     const rows=lists.map((list,index)=>list.claims.find(row=>row.mint===launch.mint&&row.collectionSignature===collectionSignature&&row.level===index+1&&row.status==='claimable'&&BigInt(row.amountLamports)>0n));
     return rows.every(Boolean)?{done:true,value:rows}:{done:false,info:'Waiting for three positive frozen referral entitlements'};
   },{label:'three-level referral settlement'});
@@ -112,14 +114,14 @@ async function positiveReferralPayout(ctx, referrer, code) {
     const anonymous=await postRetry(ctx,path,{});
     const wrong=await postRetry(ctx,path,{}, {cookie:sessions[(index+1)%3].cookie});
     if(anonymous.status!==401||wrong.status!==403)throw new Error(`Referral claim authorization failed at level ${level}.`);
-    // Test-sized rewards sit under the claim minimum: prove the refusal and that the reward stays claimable.
-    if(BigInt(claims[index].amountLamports)<REFERRAL_MIN_CLAIM_LAMPORTS){
+    // A reward under the claim minimum in force (the Devnet QA one when configured): prove the refusal and that the reward stays claimable.
+    if(BigInt(claims[index].amountLamports)<minimum){
       const refused=await postRetry(ctx,path,{},{cookie:sessions[index].cookie});
       if(refused.status!==409||refused.data?.code!=='REFERRAL_BELOW_MINIMUM')throw new Error(`Level ${level} reward under the claim minimum was not refused (HTTP ${refused.status}).`);
       const after=expectStatus(await getRetry(ctx,`/api/referral-claims?wallet=${recipient}`,{cookie:sessions[index].cookie}),200,'accruing referral claims');
       if(!after.claims.some(row=>row.mint===launch.mint&&row.collectionSignature===collectionSignature&&row.level===level&&row.status==='claimable'))
         throw new Error(`Level ${level} reward under the claim minimum is no longer claimable.`);
-      payments.push({level,recipient,amount:claims[index].amountLamports,belowMinimum:true,minimumLamports:String(REFERRAL_MIN_CLAIM_LAMPORTS),
+      payments.push({level,recipient,amount:claims[index].amountLamports,belowMinimum:true,minimumLamports:String(minimum),
         anonymousStatus:anonymous.status,wrongSessionStatus:wrong.status,refusedStatus:refused.status});
       continue;
     }
@@ -139,7 +141,7 @@ async function positiveReferralPayout(ctx, referrer, code) {
   }
   if(payments.some(payment=>payment.belowMinimum))
     return{mint:launch.mint,creator:launch.creator,launchSignature:launch.signature,buySignature,collectionSignature,settlementRequest,reconciliation,payments,
-      outcome:'below-claim-minimum',note:`Entitlements under ${REFERRAL_MIN_CLAIM_LAMPORTS} lamports keep accruing; payout needs a larger test volume.`};
+      outcome:'below-claim-minimum',note:`Entitlements under ${minimum} lamports keep accruing; payout needs a larger test volume.`};
   const paidActivity=await pollUntil(ctx,async()=>{
     const current=await feeActivity(ctx,launch.mint);assertPaidWithinAllocation(current);
     const rows=receiverRows(current);
@@ -163,7 +165,7 @@ export default defineFlow({
     'Referrer claim list has no paid claim without a signature; the retired legacy /api/referral-claims/prepare is refused (410)',
     'Launch a separate creator attributed to a three-level registered upline before any fee settlement',
     'Collect once, explicitly request authorized settlement of that exact collection, and reconcile finalized fees; each referrer signs and manually claims its exact allocation',
-    'A reward under the 0.001 SOL claim minimum is refused (409 REFERRAL_BELOW_MINIMUM) and stays claimable; larger rewards are paid',
+    'A reward under the claim minimum in force (0.001 SOL, or the Devnet QA minimum) is refused (409 REFERRAL_BELOW_MINIMUM) and stays claimable; larger rewards are paid',
     'Verify anonymous/wrong-wallet rejection, stable pending recovery/replay, finalized fee-adjusted credit and vault debit, paid claims and dashboard accounting'],
   pre: async ctx => [await apiCheck(ctx, 'public-api', '/api/health', d => d.ok === true), hasEnv(ctx, 'FUNDED_E2E_FUNDER_KEY_FILE'),hasEnv(ctx,'FUNDED_E2E_API_TOKEN_FILE')],
   async run(ctx) {

@@ -5,13 +5,14 @@ import { validateInput } from '../http-policy.mjs';
 import {v3ReferralEntitlement} from '../v3-referral-entitlement.mjs';
 import {referralRows} from '../referral-rows.mjs';
 import {creatorClaimRows,coinLabels} from '../creator-claim-rows.mjs';
+import {referralClaimMinimumLamports} from '../devnet-qa-minimums.mjs';
 
 function referralNetworkForWallet(state, wallet) {
   return resolveReferralNetwork(wallet, state.referrals.attributions, 3);
 }
 
 // Both handlers run after the entry point's shared request policy.
-export function createReferralActivityRoutes({ store, body, clientKey, walletKey, referralSession, respond }) {
+export function createReferralActivityRoutes({ store, body, clientKey, walletKey, referralSession, respond, solanaCluster, env = process.env }) {
   const json = (...args) => { respond(...args); return true; };
   async function handleShareVisit(req, res, url) {
     if (req.method === 'POST' && url.pathname === '/api/shares/visit') {
@@ -71,7 +72,7 @@ export function createReferralActivityRoutes({ store, body, clientKey, walletKey
       }
       // Coin labels for the per-coin earnings summary.
       return json(res, 200, { wallet, claims, coins:coinLabels(state,claims),
-        status:claims.length ? 'v3-referral-payout-recorded' : 'v3-referral-payout-pending' });
+        minimumClaimLamports:String(referralClaimMinimumLamports(solanaCluster, env)), status:claims.length ? 'v3-referral-payout-recorded' : 'v3-referral-payout-pending' });
     }
     if (req.method === 'GET' && url.pathname === '/api/referrals/dashboard') {
       let wallet;

@@ -389,7 +389,7 @@ const { handlePublicMetadata, handlePages } = createPageDelivery({
 });
 
 const { handleShareVisit, handleReferralActivity } = createReferralActivityRoutes({
-  store, body, clientKey, walletKey, referralSession, respond: json,custodyRuntime:appCustody,
+  store, body, clientKey, walletKey, referralSession, respond: json,custodyRuntime:appCustody,solanaCluster,
 });
 const serviceStatusLifecycle = createServiceStatusRoutes({
   store, solanaCluster, solanaRpcUrl, automaticRewardStore, launchPolicyConfig,
