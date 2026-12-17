@@ -384,3 +384,16 @@ Rollback:
 docker compose -p funded-vip-devnet -f /opt/richpad/devnet-financial-9fde49dc-20261216/compose.candidate.v16-4a64b6b0b3b56ab3931c4b9d9b4a1a7cbb0174d4.json \
   up -d --no-deps --no-build --pull never app agency-buyback-worker fee-collector-e2e buyback-worker-e2e price-signer-e2e
 ```
+
+## X approval sent on arrival 8efd9b02 — 17 December 2026
+
+Release `8efd9b02b48ee67fde9a408c7c0c09ae46f6a51a` (image `sha256:f29f82d036370935899b2c6f4d4f25406a6bca5d6fbfe3ca246aaf63a543a7e7`) replaced `1b24e76077ae8deee0de648f4839f63ea645e316`. It fixes repeated wallet prompts for X claims. A co-signed approval's Devnet blockhash lives about 35 s, but the signed request re-ran every claim check before the send: settlement, policy, funding and fee proofs, at 2–5 s per RPC call through the gateway. The approval therefore arrived expired and was renewed (logs showed `x_wallet_presigned_draft_renewed` about every 42 s). Now the X batch claim entry broadcasts an exact co-signed approval as soon as the request arrives (`server/x-wallet-early-send.mjs`, log event `x_wallet_approval_sent_early`). The phase transport then archives it first, from the request body or from the remembered approval. This release also includes the uncommitted transport fast path from the stopped session.
+
+Same procedure as `1b24e760`: running tip (13 occurrences), LF `git archive` (sha256 `5c483757…d898`), unchanged `build-remote.sh` (`7879298b…6660`), the same five services recreated with `--no-deps --no-build --pull never`. Verified: `/api/status` reports `8efd9b02…`, `/api/health` `ok:true`, `/api/v3-launch-config` `ready:true`, all five containers are healthy, app and agency worker are on `172.24.0.3` and `172.24.0.5`, TEST18 is still on the fee collector's QA list, and `richpad-*` is unchanged. No live wallet approval has been exercised on this build yet.
+
+Rollback:
+
+```bash
+docker compose -p funded-vip-devnet -f /opt/richpad/devnet-financial-9fde49dc-20261216/compose.candidate.v17-1b24e76077ae8deee0de648f4839f63ea645e316.json \
+  up -d --no-deps --no-build --pull never app agency-buyback-worker fee-collector-e2e buyback-worker-e2e price-signer-e2e
+```
