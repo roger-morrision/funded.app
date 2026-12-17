@@ -11,13 +11,16 @@ export function featuredMetrics(item, {asset={},holderSnapshot,solUsd,cluster='d
   const market=withMarketWindow(asset,'24h');
   const indexed=cluster!=='devnet';
   const change=fresh&&recent(asset.marketActivityObservedAt,now)?number(market.windowPriceChangePercent):indexed?number(asset.priceChange24hPercent):null;
-  const count=recent(holderSnapshot?.at,now)?number(holderSnapshot.count):indexed&&Number.isSafeInteger(asset.holderCount??asset.holders)?asset.holderCount??asset.holders:null;
+  // Same order as Explore cards: a fresh wallet sample, then the indexed count, then the sampled wallet count.
+  const indexedCount=number(asset.holderCount??asset.holders), sampledCount=number(asset.holderWalletCount);
+  const snapshot=recent(holderSnapshot?.at,now)?holderSnapshot:Number.isSafeInteger(indexedCount)?null:Number.isSafeInteger(sampledCount)?{count:sampledCount,coverage:asset.holderWalletCoverage}:null;
+  const count=snapshot?number(snapshot.count):Number.isSafeInteger(indexedCount)?indexedCount:null;
   const age=tokenAge(item.createdAt||(indexed&&number(asset.pairCreatedAt)>0?number(asset.pairCreatedAt):null),now);
   return {cap:usd==null?'—':new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',notation:'compact',maximumFractionDigits:2}).format(usd),
     change:change==null?'—':`≈${change>0?'+':''}${change.toLocaleString('en-US',{minimumFractionDigits:Math.abs(change)>=100?0:2,maximumFractionDigits:Math.abs(change)>=100?0:2})}%`,direction:change==null?'unknown':change<0?'negative':'positive',
     age:age.timestamp?age.label:'—',ageAt:age.timestamp,
-    holders:count!=null&&Number.isSafeInteger(count)&&count>=0?`${holderSnapshot?.coverage==='lower-bound'?'≥':''}${count.toLocaleString('en-US')}`:'—',
-    holderTitle:count==null?'Verified holder count unavailable':holderSnapshot?.coverage==='lower-bound'?'At least this many distinct wallet owners in the confirmed token-account sample':'Distinct wallet owners in confirmed non-vault token accounts'};
+    holders:count!=null&&Number.isSafeInteger(count)&&count>=0?`${snapshot?.coverage==='lower-bound'?'≥':''}${count.toLocaleString('en-US')}`:'—',
+    holderTitle:count==null?'Verified holder count unavailable':snapshot?.coverage==='lower-bound'?'At least this many distinct wallet owners in the confirmed token-account sample':'Distinct wallet owners in confirmed non-vault token accounts'};
 }
 
 export function featuredMetricsMarkup(metrics=featuredMetrics({})) {

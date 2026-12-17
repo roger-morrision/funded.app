@@ -10,6 +10,7 @@ export function mountNetworkDisclosure({ cluster, readOnly }, document = globalT
   if (!document.getElementById('network-disclosure')) {
     const badge = document.createElement('a');
     badge.id = 'network-disclosure'; badge.className = 'network-disclosure'; badge.href = '#profile';
+    badge.dataset.cluster = String(cluster || '');
     badge.textContent = copy.label; badge.title = copy.detail; badge.setAttribute('aria-label',`${copy.label}. ${copy.detail}`);
     document.querySelector('.top-actions')?.prepend(badge);
   }
