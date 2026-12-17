@@ -306,3 +306,18 @@ Rollback:
 docker compose -p funded-vip-devnet -f /opt/richpad/devnet-financial-9fde49dc-20261216/compose.candidate.v11-53e40257bffc13fc1073a715a98bcdccf0155199.json \
   up -d --no-deps --no-build --pull never app agency-buyback-worker fee-collector-e2e buyback-worker-e2e price-signer-e2e
 ```
+
+## X funding app-first release 1bd71f7d — 17 December 2026
+
+Release `1bd71f7da5f7657047e896c119c8cdc0fe550444` (image `sha256:a2e947533c1fa4e3dba8765c406110f76a52c7d9cdb1b8220f65b81ea4a5d94d`) replaced `0ce29443055e21da1611b576ee837cdba413a1eb`. Changes: `eddd93fe` makes X reward funding (automation, vault and funding phases) app-signs-first like the X payout. Each phase creates a never-closed program account at a fixed address, so a renewed approval cannot run twice. It also asks for the wallet input once per send and checks the shared setup target when the co-signed original is archived. `c12a49d2` (Buy & burn layout, from another session) and the Mainnet release record `1bd71f7d` are included. The gateway did not change. Approvals already prepared under the old order finish on the old path.
+
+Same procedure as `0ce29443`: running tip `/opt/richpad/devnet-financial-9fde49dc-20261216/compose.candidate.json`, LF `git archive` (sha256 `cdd55e1e…9b3f`) and committed `build-remote.sh` (`7879298b…6660`) hash-checked on the server, 13 revision occurrences replaced in place, only `app`, `agency-buyback-worker`, `fee-collector-e2e`, `buyback-worker-e2e` and `price-signer-e2e` recreated with `--no-deps --no-build --pull never`.
+
+Verified: `/api/status` reports `1bd71f7d…`, `/api/health` `ok:true`, `/api/v3-launch-config` `ready:true`. All five containers are healthy; app and agency worker kept their reserved `172.24.0.3` and `172.24.0.5`. All `richpad-*` containers kept their IDs, images and creation times. No live wallet approval was exercised on this build.
+
+Rollback:
+
+```bash
+docker compose -p funded-vip-devnet -f /opt/richpad/devnet-financial-9fde49dc-20261216/compose.candidate.v12-0ce29443055e21da1611b576ee837cdba413a1eb.json \
+  up -d --no-deps --no-build --pull never app agency-buyback-worker fee-collector-e2e buyback-worker-e2e price-signer-e2e
+```
