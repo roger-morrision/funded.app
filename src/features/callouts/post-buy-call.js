@@ -2,7 +2,8 @@ import { tokenIdentityMarkup, requestTokenIdentities } from '../shared/token-ide
 
 // After a verified buy, offer to "call" the coin: a token chat post from a
 // holder is recorded as a call at the current market cap (Coin calls board).
-// Posting still runs through the normal chat flow and the user's own submit.
+// "Call now" is the user's submit: it posts through the authenticated chat API
+// and then opens (or stays on) the coin's page with the posted call.
 const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[char]));
 
 export function showPostBuyCall({ mint, symbol, app, signature, author = app?.connectedWalletAddress, document = globalThis.document }) {
@@ -31,20 +32,32 @@ export function showPostBuyCall({ mint, symbol, app, signature, author = app?.co
   };
   dialog.querySelector('.post-buy-call-skip').addEventListener('click', close);
   dialog.addEventListener('cancel', event => { event.preventDefault(); close(); });
-  dialog.querySelector('.post-buy-call-go').addEventListener('click', () => {
+  const go = dialog.querySelector('.post-buy-call-go');
+  go.addEventListener('click', async () => {
     const message = text.value.trim();
     if (!message) { text.focus(); return; }
-    close();
     const purchase=signature&&author?{mint,signature,author}:null;
-    if(app)app.postBuyCallPurchase=purchase;
-    // Away from this coin's page, open it with the call composer.
-    if (app?.getCoinMintAddress?.() !== mint) {
-      try { globalThis.sessionStorage?.setItem('funded.postBuyCall.text', message); } catch { /* optional */ }
-      try { if(purchase)globalThis.sessionStorage?.setItem('funded.postBuyCall.purchase',JSON.stringify(purchase));
-        else globalThis.sessionStorage?.removeItem('funded.postBuyCall.purchase'); } catch { /* optional */ }
-      globalThis.location.assign(`/token/${encodeURIComponent(mint)}?compose=callout`);
+    // Away from this coin's page, post the call now, then open the coin's page
+    // on its chat tab: no second Post click is needed there.
+    if (app?.getCoinMintAddress?.() !== mint && app?.tokenChatRequest) {
+      if (go.disabled) return;
+      go.disabled = true; go.textContent = 'Posting…';
+      try {
+        const purchaseSignature = purchase && purchase.author === app.connectedWalletAddress ? purchase.signature : null;
+        const body = { text: app.normalizeTokenChatText ? app.normalizeTokenChatText(message) : message, ...(purchaseSignature ? { purchaseSignature } : {}) };
+        const response = await app.tokenChatRequest('post', body, mint);
+        if (!response?.available || !response.data?.message) throw new Error(response?.error || 'Your call was not confirmed. Please try again.');
+        try { globalThis.sessionStorage?.setItem('funded.postBuyCall.result', JSON.stringify({ mint, calloutStatus: response.data.calloutStatus || null, callout: Boolean(response.data.message.callout) })); } catch { /* optional */ }
+        close();
+        globalThis.location.assign(`/token/${encodeURIComponent(mint)}?compose=callout`);
+      } catch (error) {
+        app.showToast?.(error?.message || 'Your call could not be posted.');
+        go.disabled = false; go.textContent = 'Call now';
+      }
       return;
     }
+    close();
+    if(app)app.postBuyCallPurchase=purchase;
     app?.ensureCoinChatTab?.();
     const tab = document.querySelector('[data-coin-tab="chat"]');
     if (tab && !tab.classList.contains('active')) tab.click();

@@ -1,4 +1,5 @@
 import { el, link, button, address } from '../experience/view-utils.js';
+import { showChatPostResult } from '../coin/chat-post-result.js';
 
 export function mountCalloutIntent(app) {
   const trigger = document.querySelector('.callouts-head > a');
@@ -42,8 +43,12 @@ export function mountCalloutIntent(app) {
       sessionStorage.removeItem('funded.postBuyCall.purchase');
       if(purchase?.mint===app.getCoinMintAddress()&&address(purchase.author)&&/^[1-9A-HJ-NP-Za-km-z]{64,88}$/.test(purchase.signature||''))app.postBuyCallPurchase=purchase;
     } catch { /* optional */ }
-    if (field && draft && !field.value) { field.value = draft.slice(0, Number(field.maxLength) > 0 ? Number(field.maxLength) : 280); field.dispatchEvent(new Event('input', { bubbles: true })); }
-    field?.focus({preventScroll:true}); form.scrollIntoView({block:'center'});
+    // A call already posted from the post-buy pop-up: show its outcome instead of a composer.
+    let posted = null; try { posted = JSON.parse(sessionStorage.getItem('funded.postBuyCall.result') || 'null'); sessionStorage.removeItem('funded.postBuyCall.result'); } catch { /* optional */ }
+    if (posted?.mint === app.getCoinMintAddress()) showChatPostResult({ calloutStatus: posted.calloutStatus, message: { callout: posted.callout } });
+    else if (field && draft && !field.value) { field.value = draft.slice(0, Number(field.maxLength) > 0 ? Number(field.maxLength) : 280); field.dispatchEvent(new Event('input', { bubbles: true })); }
+    if (!posted) field?.focus({preventScroll:true});
+    form.scrollIntoView({block:'center'});
     fulfilled = true;
     const url = new URL(location.href); url.searchParams.delete('compose'); history.replaceState(history.state, '', url);
   };
