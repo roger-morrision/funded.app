@@ -322,6 +322,14 @@ docker compose -p funded-vip-devnet -f /opt/richpad/devnet-financial-9fde49dc-20
   up -d --no-deps --no-build --pull never app agency-buyback-worker fee-collector-e2e buyback-worker-e2e price-signer-e2e
 ```
 
+## Market load release 641224b9 — 17 December 2026
+
+Release `641224b94bc998502b9cf35db9ace6f83e79f0f9` (image `sha256:ef403fae7225e50603d372f6a7eb69da5c7fd666cf0066e2f9daaa30aa0beddf`) replaced `1bd71f7da5f7657047e896c119c8cdc0fe550444`. The change: on Devnet the coin list reads the one-time Pump global beside the curve and pool reads instead of before them; curve progress fills in when it returns. The Home featured market cap now appears in 6.4–6.9 s (7.1–9.1 s before, three to four loads each). Buy & burn on a 390 px phone with a 4× slower CPU: layout shift 0–0.15 over seven loads (0.81 before `c12a49d2`); the rest is the panel's own text filling in.
+
+Compose change in the same switch: the e2e test token `7a5V6iWMwEbhUHPJuYZ1zFHM7fnHuwek2QjRSihguTAg` was added to `FUNDED_DEVNET_QA_HOLDER_MINTS` (app and `fee-collector-e2e`) and `FUNDED_QA_HOLDER_MINTS` (app), now five mints, so its holder payouts use the QA policy (5-minute periods, 10,000-lamport minimum).
+
+Same procedure as `1bd71f7d`: running tip, LF `git archive` (sha256 `934dbe22…e24d`), `build-remote.sh` (`7879298b…6660`), 13 occurrences replaced, the same five services recreated with `--no-deps --no-build --pull never`. Verified `/api/status` `641224b9…`, `/api/health` 200, `/api/v3-launch-config` `ready:true`, all five healthy, app and agency worker on `172.24.0.3` and `172.24.0.5`, all seven `richpad-*` containers unchanged. Rollback file: `compose.candidate.v12-1bd71f7da5f7657047e896c119c8cdc0fe550444.json`.
+
 ## Pinned X renewal app-first release fdba3230 — 17 December 2026
 
 Release `fdba32300553de684d08949606dae3ed20ecf95d` (image `sha256:655dbcb15e7f362176fd89ba2302a93758552db17de89aeba1651336dfebdd35`) replaced `641224b94bc998502b9cf35db9ace6f83e79f0f9`, which another session had deployed on top of `1bd71f7d`. `fdba3230` contains it. The change: the one-case pinned X funding renewal now co-signs its new approval when it prepares it, so every X phase is app-first. After the renewal, the phase transport may replace that co-signed draft near expiry. The gateway did not change.
@@ -335,4 +343,31 @@ Rollback:
 ```bash
 docker compose -p funded-vip-devnet -f /opt/richpad/devnet-financial-9fde49dc-20261216/compose.candidate.v14-641224b94bc998502b9cf35db9ace6f83e79f0f9.json \
   up -d --no-deps --no-build --pull never app agency-buyback-worker fee-collector-e2e buyback-worker-e2e price-signer-e2e
+```
+
+## Devnet QA referral minimum release 4a64b6b0 — 17 December 2026
+
+Release `4a64b6b0b3b56ab3931c4b9d9b4a1a7cbb0174d4` (image `sha256:8644831e567b224c2b2680258841d21bb9a7c2b25eb2de3f9108b21c6660cf56`) replaced `fdba32300553de684d08949606dae3ed20ecf95d`. The change: `FUNDED_DEVNET_QA_REFERRAL_MIN_LAMPORTS` (Devnet only, with `FUNDED_DEVNET_QA_MINIMUMS_ENABLED`, must be below 0.001 SOL) lowers the creator-fee referral claim minimum. `/api/referral-claims` reports `minimumClaimLamports`; the claim buttons, notes and the referral e2e flow use it. Without the setting, and on Mainnet, the minimum stays 0.001 SOL.
+
+Compose change in the same switch: `FUNDED_DEVNET_QA_REFERRAL_MIN_LAMPORTS=50` on `app`, below the smallest test-sized reward (83 lamports), so the referral e2e flow pays out instead of only proving the refusal.
+
+Same procedure: running tip (13 occurrences of `fdba3230…`), LF `git archive` (sha256 `26d2bf19…3799`), `build-remote.sh` (`7879298b…6660`), the same five services recreated with `--no-deps --no-build --pull never`. Verified `/api/status` `4a64b6b0…`, `/api/health` 200, app and agency worker on `172.24.0.3` and `172.24.0.5`, all seven `richpad-*` containers unchanged.
+
+Rollback:
+
+```bash
+docker compose -p funded-vip-devnet -f /opt/richpad/devnet-financial-9fde49dc-20261216/compose.candidate.v12-fdba32300553de684d08949606dae3ed20ecf95d.json   up -d --no-deps --no-build --pull never app agency-buyback-worker fee-collector-e2e buyback-worker-e2e price-signer-e2e
+```
+
+## TEST18 added to the QA coin list — 17 December 2026
+
+Owner-requested config change, no new image. TEST18 (`6ttcEHDG6KzEyQRUq3CApyTPh5sCKJFUcCcrzTtqHYpM`) had 0.00255 SOL of creator fees accrued, below the standard 0.01 SOL collection minimum for coins outside the QA list, so it had no collections, settlements or X reward. It was appended to `FUNDED_DEVNET_QA_HOLDER_MINTS` and `FUNDED_QA_HOLDER_MINTS` on `app`, and to `FUNDED_DEVNET_QA_HOLDER_MINTS` on `fee-collector-e2e`. No other value changed: this was checked against the full file. The running tip `/opt/richpad/devnet-financial-9fde49dc-20261216/compose.candidate.json` was edited in place while the image stayed `4a64b6b0…`, which another session deployed. Only `app` and `fee-collector-e2e` were recreated, with `--no-deps --no-build --pull never`.
+
+Result: the next pass collected 2,550,162 lamports (collection `MQDzDuB7cu…`), and settlement finalized at 07:56:07 UTC with 255,016 lamports for the X account. The app stayed healthy on `172.24.0.3`, and all `richpad-*` containers were unchanged.
+
+Rollback (restores the list without TEST18):
+
+```bash
+docker compose -p funded-vip-devnet -f /opt/richpad/devnet-financial-9fde49dc-20261216/compose.candidate.v15-before-qa-test18.json \
+  up -d --no-deps --no-build --pull never app fee-collector-e2e
 ```
