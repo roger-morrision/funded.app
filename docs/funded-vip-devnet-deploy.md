@@ -259,3 +259,16 @@ Rollback:
 docker compose -p funded-vip-devnet -f /opt/richpad/devnet-financial-9fde49dc-20261216/compose.candidate.v11-98227dc9e0f149b4b5f548281f3e853cd15899f8.json \
   up -d --no-deps --no-build --pull never app agency-buyback-worker fee-collector-e2e buyback-worker-e2e price-signer-e2e
 ```
+
+## Client error report release — December 17, 2026
+
+Release `7c135014033772a38932ef3857a0f8b63dd5fc68` (image `sha256:c0577a760577ec048b88be00edc212cfc93b1335ceeef496a8cacb2c1679b7e0`) replaced `6963ca5f7fa6be4372e833d27b146b308ac0b92d`, its direct parent's release. The only code change moves `POST /api/client-errors` in `server/routes/mainnet-market.mjs` above the Mainnet-only return, so Devnet logs Quick Buy and trade failures instead of answering 404. Same procedure as the release above: in-place revision swap in the running tip (13 occurrences, none left), the same five services recreated with `--no-deps --no-build --pull never`, gateway untouched.
+
+Verified: `/api/status` reports build `7c135014…`, `/api/v3-launch-config` returns `ready:true`, all five containers are healthy, the app and agency worker kept `172.24.0.3` and `172.24.0.5`, and all seven `richpad-*` containers are unchanged. `POST /api/client-errors` now returns `200`.
+
+Rollback:
+
+```bash
+docker compose -p funded-vip-devnet -f /opt/richpad/devnet-financial-9fde49dc-20261216/compose.candidate.v11-6963ca5f7fa6be4372e833d27b146b308ac0b92d.json \
+  up -d --no-deps --no-build --pull never app agency-buyback-worker fee-collector-e2e buyback-worker-e2e price-signer-e2e
+```
