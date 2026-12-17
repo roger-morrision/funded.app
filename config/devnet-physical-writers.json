@@ -7485,16 +7485,16 @@
       ]
     },
     {
-      "id": "server/x-wallet-reward-transport.mjs:244:10:signTransaction",
+      "id": "server/x-wallet-reward-transport.mjs:247:10:signTransaction",
       "file": "server/x-wallet-reward-transport.mjs",
-      "line": 244,
+      "line": 247,
       "column": 10,
       "operation": "signTransaction",
       "source": "await signTransaction(walletTx,[authority],{mode:'partial'});",
       "sourceSha256": "4d7e2a5124abc3068285714b624413a0dd05522ec250f989629137bd418b1915",
       "classification": "unsupported-unverified",
       "callPath": [
-        "server/x-wallet-reward-transport.mjs:send (nearest lexical function; nested dispatch not independently proved) -> signTransaction at 244:10"
+        "server/x-wallet-reward-transport.mjs:send (nearest lexical function; nested dispatch not independently proved) -> signTransaction at 247:10"
       ],
       "rationale": "This exact signTransaction writer candidate is retained as an unresolved boundary. Existing journal/source checks or generic signing guards have not been joined here to every entrypoint, pre-key dependency and recovery send. Do not infer global custody coverage or positive acceptance from this listing.",
       "evidence": [
@@ -7505,22 +7505,42 @@
       ]
     },
     {
-      "id": "server/x-wallet-reward-transport.mjs:260:41:sendRawTransaction",
+      "id": "server/x-wallet-reward-transport.mjs:263:41:sendRawTransaction",
       "file": "server/x-wallet-reward-transport.mjs",
-      "line": 260,
+      "line": 263,
       "column": 41,
       "operation": "sendRawTransaction",
       "source": "try{const signature=await connection.sendRawTransaction(bytes,{skipPreflight:false,preflightCommitment:'confirmed',maxRetries:0});assert(signature===attempt.signature);}catch{/* Unknown outcome retains the same original. */}",
       "sourceSha256": "fcbbd7f5d0dab030da89242a92687b94a16c9ba54ea0a7a2624773df3552183b",
       "classification": "unsupported-unverified",
       "callPath": [
-        "server/x-wallet-reward-transport.mjs:send (nearest lexical function; nested dispatch not independently proved) -> sendRawTransaction at 260:41"
+        "server/x-wallet-reward-transport.mjs:send (nearest lexical function; nested dispatch not independently proved) -> sendRawTransaction at 263:41"
       ],
       "rationale": "This exact sendRawTransaction writer candidate is retained as an unresolved boundary. Existing journal/source checks or generic signing guards have not been joined here to every entrypoint, pre-key dependency and recovery send. Do not infer global custody coverage or positive acceptance from this listing.",
       "evidence": [
         {
           "file": "server/x-wallet-reward-transport.mjs",
           "text": "try{const signature=await connection.sendRawTransaction(bytes,{skipPreflight:false,preflightCommitment:'confirmed',maxRetries:0});assert(signature===attempt.signature);}catch{/* Unknown outcome retains the same original. */}"
+        }
+      ]
+    },
+    {
+      "id": "server/x-wallet-rebroadcast.mjs:21:24:sendRawTransaction",
+      "file": "server/x-wallet-rebroadcast.mjs",
+      "line": 21,
+      "column": 24,
+      "operation": "sendRawTransaction",
+      "source": "try{await connection.sendRawTransaction(Buffer.from(attempt.transactionBase64,'base64'),{skipPreflight:true,maxRetries:0});}",
+      "sourceSha256": "d78bfcac7849ddc316c623030e6853ba445d5df2364b9a1653b51b80d6a558ba",
+      "classification": "unsupported-unverified",
+      "callPath": [
+        "server/x-wallet-rebroadcast.mjs:rebroadcastXOriginal (nearest lexical function; nested dispatch not independently proved) -> sendRawTransaction at 21:24"
+      ],
+      "rationale": "Re-sends only the exact archived X original wire (same message and signatures, so the same signature id) after its transport was authorized, while unseen by the cluster and its blockhash is valid, and after the caller re-runs its current authorization checks. Not used for QA source actors or generation reward originals. Retained as an unresolved boundary like the original send; do not infer global custody coverage from this listing.",
+      "evidence": [
+        {
+          "file": "server/x-wallet-rebroadcast.mjs",
+          "text": "try{await connection.sendRawTransaction(Buffer.from(attempt.transactionBase64,'base64'),{skipPreflight:true,maxRetries:0});}"
         }
       ]
     },
@@ -8511,6 +8531,7 @@
     "scripts/devnet-e2e/reward-worker-child.mjs": "5a4b87809c0532def73f8b88513a0f04c68cfaccab1b98ab6704a692a288b6db",
     "scripts/devnet-e2e/reward-worker-probe.mjs": "23b1d35393b0acf9816f9a550e40a6d272d5329024b3b358390caca0ee606a67",
     "scripts/devnet-e2e/reward-worker-runtime.mjs": "22e7b7a9862dba822c06f11b47e02e609c31c22dc1a19178a10a2ed6b49f468e",
+    "scripts/devnet-e2e/sweep.mjs": "d017d2a3637e97090981c902fc2c0556149e243cc33c4a9c76f489d387b70a6d",
     "scripts/devnet-qa/transport/qa-source-controller-v5.mjs": "aa563d40577fd39eea20bb86eac54c97b01affadff2d99a877bc267bfcc7c83a",
     "scripts/devnet-v3-program.mjs": "a4a1e17f5c94acba472d824fc8adc405aba1eb8024c756c53a51c4b326b9c565",
     "scripts/execute-devnet-community-compensation.mjs": "f54958d71e5a02bbec150f846f8be2de3543b8ea26710b7e066dbcd9e64e767b",
@@ -8552,12 +8573,22 @@
     "server/community-qa-ancillary-budget.mjs": "1d3f33b8506c738f1ec124afdcc64392ef98bcbe024f3069640c46fd1a71913a",
     "server/community-snapshot-archive.mjs": "132a5dec4565a67e4f317d00126cf52dba5d6db95ce1c49e9f13620897b12c48",
     "server/creator-settlement-transaction.mjs": "8ceb8554a39d4813b5573375f5f38b13b4e6308bf163f092064737156d3ca55c",
+    "server/custody-launch-capacity.mjs": "6ef37953f8d1b72998f56ebb39945d098da347ab073bb15a16f18f21494d7a5f",
     "server/custody-launch-creator-policy.mjs": "351cfd9e17e9222f5143f1fa95aec11a4f211306e13ac1dc4bdf0e39b9115626",
+    "server/custody-launch-intake.mjs": "dc82dc07d7066faf9d7bf5784a415d9fbc698abfed8036236c32e2a94bad158b",
+    "server/custody-launch-promotion-consent-public.mjs": "1862861282b2e96bf5795e5e7ae69ee2d8292fa996d518d4deeacae829235f92",
+    "server/custody-launch-promotion-consent.mjs": "21342b0f862a9224d38baf6595631b57740cb99b6e6cb0b6bf6a3d5064299bab",
+    "server/custody-launch-promotion-creator.mjs": "f49e08f968d5862966ee9d2d1a31e7744756e6f038507ef0c38bf1dd720c37bf",
+    "server/custody-launch-promotion-intake.mjs": "eeb2f1bfe724b44d0e17eb6b40318c832beaef57957e727098e191ef413f3084",
+    "server/custody-launch-promotion-setup.mjs": "b746f0cea71710745d43ea2d88d02030190bdcac510fce3e95855338c038294f",
+    "server/custody-launch-promotion-source.mjs": "47244bd2a1f870863492bcf1229afb974e41a253ddc3bad29498c26dd9fc3b62",
     "server/custody-launch-setup-eligibility.mjs": "14dc0417dfe497b4601872ba59c90ec18ddc1c6884401d952eeb5847928cfbcb",
+    "server/custody-launch-wallet.mjs": "c28a084f45e93de508992d562e24ff5377aae1c1de75668700fd2e7370eb4c3d",
     "server/custody-legacy-signer-boundary.mjs": "7a2352313c257f71d32eb3f56fe2acc509ea941a00678f6b531114e3977f4472",
     "server/custody-native-agency-adapter.mjs": "6d21235e1d769c03bd4cbd2fbfc26abdbe2ea6a1b4a71c0336ff846cc6d1e782",
     "server/custody-price-legacy-boundary.mjs": "fb2aba829b74f201731151f9d5428c3827661112c9bd6680aa6d46bb57f2dc8f",
     "server/custody-price-service.mjs": "3b0ba79aa70f18a174ddf8d8f96519de928bb16a936bdca6eb47ffe0758be34a",
+    "server/custody-promotion-funding.mjs": "3d505560832ed7868bd9599d6584bc295b5b07bfaff6083bded644cf32635d0e",
     "server/custody-reservation-journal.mjs": "dd0e170f288e286b342c738fd4b362bcb575e9e6c5fa5e0349d47b08af28b3a8",
     "server/custody-resident-execution.mjs": "93aea70079a2ab72aabfeb6dc7e7cf0c50dafe1419991fe282e30b7c5104bdc1",
     "server/custody-resident-signer.mjs": "a7412c89f84e24b1bcd1714fb434573d1b5779e7048503c87d65e68b02df4296",
@@ -8625,7 +8656,8 @@
     "server/wallet-paid-claim.mjs": "7a20ff11e48ac00dfbef12ca98b6705d10d5ab0c9514af7c470948ed66a9ef29",
     "server/wallet-referral-proof.mjs": "3fa7e0e4c25ab1eb2bfc320d2944dfc4707109db1a0add49f1686bf0f4987993",
     "server/x-profit-proof.mjs": "b499b4f804d43bc1030a9dec58632a7b3bbd93ddfee9dd3eed64e79add1443c3",
-    "server/x-wallet-reward-transport.mjs": "90371116fca6b4c7dfdbcf6478534ac07761961578d5e58eeceb54a0259de252",
+    "server/x-wallet-rebroadcast.mjs": "caa00d65c340f422abca3515548eaa278e5f6036e763717475b73ac7b94c211a",
+    "server/x-wallet-reward-transport.mjs": "f2d388f05274f47dd4ee4b8e02fa1cec70bc666f26c49f722aaf98a3b1fa757b",
     "src/app/controllers/boost-checkout.js": "0eed7089eeaa8befc01bef8d89d19b8d5b48c27cd17ccc018f8c3568584a0a30",
     "src/app/controllers/community-claims.js": "5912f6f83bd32dbcd1599a4584c9a2de3c3f59c6c59bc446426be534bcedf614",
     "src/app/controllers/creator-fees.js": "79c18083c764ce24934f73883f799d1ccc46b087c83c9594cee80135eaa7c222",
@@ -8634,28 +8666,17 @@
     "src/app/controllers/launch-review.js": "182cc4b4bd722461fa4340402b834c60469327328f86c66674007614fe55ec00",
     "src/app/startup/trade-execution.js": "964c89f29f85cc74a479554433a05ab84c039ba7a63acb4304f400f1b81dfa19",
     "src/features/fees/creator-payout-actions.js": "49d29dce1c24966cb5165ed04711df9997cb399b5fc252575005cb7f44b2c782",
+    "src/features/launch/custody-standard.js": "4e3e6d2e0341b35a69d99fc76ce815d7fc141ead7d536b4d84afed21abb196ab",
     "src/features/launch/pair-launch.js": "7725a2fdb828894bc72b842edefb6d9a646098d9be5941097e53677d7f4ae1f7",
     "src/features/launch/registration.js": "1d38e61783d0fc09682961f97ebcbeb875292074ca6601c589e2f7a30d0a3a78",
     "src/features/shared/wallet-claim.js": "5a6446a68983859a10f7d96a942cf53f04211b27732f476b61350c26714591a6",
     "src/features/trade/lazy-trading.js": "0bbb557b7c899e74455e17d7eb3ad93b2fba4c824e2af5da556bc102baf9fc5b",
     "src/features/wallet/mobile-controller.js": "8847968e93afacf77ffa6a5cd2a947010c3d86b0bf5e120657a7cdc5881724b8",
     "src/features/workspace/primary-token-settings.js": "3aacf26c8d374ba2b3e081f63817f8945839dedce16739223c67b1daaf09bba3",
-    "trade-account-setup.js": "f22d35a938e084bcde4a6fe59bfbfcbb03b87d797cafe07f683758c6c6ff6893",
-    "wallet-signin.js": "0a197bcab7ff5681cc127a427e6f20812b5c130ea2d198384fd1ffbd244fb40e",
-    "server/custody-launch-wallet.mjs": "c28a084f45e93de508992d562e24ff5377aae1c1de75668700fd2e7370eb4c3d",
-    "server/custody-launch-intake.mjs": "dc82dc07d7066faf9d7bf5784a415d9fbc698abfed8036236c32e2a94bad158b",
     "tests/native-linux/custody-launch-agency.test.mjs": "6ca7708ab52b474c10b73d73f0af58d3a7084d5692db4d47f58a87cb6fa86cc2",
-    "src/features/launch/custody-standard.js": "4e3e6d2e0341b35a69d99fc76ce815d7fc141ead7d536b4d84afed21abb196ab",
-    "server/custody-launch-promotion-intake.mjs": "eeb2f1bfe724b44d0e17eb6b40318c832beaef57957e727098e191ef413f3084",
-    "server/custody-launch-capacity.mjs": "6ef37953f8d1b72998f56ebb39945d098da347ab073bb15a16f18f21494d7a5f",
     "tests/native-linux/custody-launch-promotion-lifecycle.test.mjs": "d634d39089475b6d6942cc040b3d80c772ac95a7d45df274dc1f05c389d3fd6e",
-    "server/custody-launch-promotion-consent.mjs": "21342b0f862a9224d38baf6595631b57740cb99b6e6cb0b6bf6a3d5064299bab",
-    "server/custody-launch-promotion-creator.mjs": "f49e08f968d5862966ee9d2d1a31e7744756e6f038507ef0c38bf1dd720c37bf",
-    "server/custody-launch-promotion-setup.mjs": "b746f0cea71710745d43ea2d88d02030190bdcac510fce3e95855338c038294f",
-    "server/custody-launch-promotion-consent-public.mjs": "1862861282b2e96bf5795e5e7ae69ee2d8292fa996d518d4deeacae829235f92",
-    "server/custody-launch-promotion-source.mjs": "47244bd2a1f870863492bcf1229afb974e41a253ddc3bad29498c26dd9fc3b62",
-    "server/custody-promotion-funding.mjs": "3d505560832ed7868bd9599d6584bc295b5b07bfaff6083bded644cf32635d0e",
-    "scripts/devnet-e2e/sweep.mjs": "d017d2a3637e97090981c902fc2c0556149e243cc33c4a9c76f489d387b70a6d"
+    "trade-account-setup.js": "f22d35a938e084bcde4a6fe59bfbfcbb03b87d797cafe07f683758c6c6ff6893",
+    "wallet-signin.js": "0a197bcab7ff5681cc127a427e6f20812b5c130ea2d198384fd1ffbd244fb40e"
   },
   "reviewedReadOnlyContexts": [
     {

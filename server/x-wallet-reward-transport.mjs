@@ -16,6 +16,7 @@ import {commitQaRewardFileActorMutation,commitQaRewardFileArchive,captureQaRewar
 import {abandonUnsignedQaRewardFileArchive,markQaRewardFileArchiveSigning} from './devnet-qa-reward-file-guard-v4.mjs';
 import {createQaXActorIntent,proveQaXOriginal} from './devnet-qa-x-quiescence.mjs';
 import {allocationAuditHash} from './allocation-audit-hash.mjs';
+import {awaitXOriginalLanding,rebroadcastXOriginal} from './x-wallet-rebroadcast.mjs';
 
 const digest=b=>createHash('sha256').update(b).digest('hex');
 const pending=(attempt,message='The existing X original needs finalized reconciliation; no replacement is authorized.')=>Object.assign(Error(message),{
@@ -55,6 +56,7 @@ export function createXWalletPhaseTransport({connection,storage,policy,context,a
   return actor;
  }
  let running=false;
+ const freshTransport=async()=>{await current();await policy.assertFreshAuthorization?.();};
  const read=async phase=>structuredClone(await storage.readStage(phase));
  const change=async(phase,mutate,options)=>{
   const boundOptions=qa&&qaSourceFileStore&&!options?.fileMutationPermit?{...options,qaActor:actors.get(phase)||null}:options;
@@ -151,7 +153,8 @@ export function createXWalletPhaseTransport({connection,storage,policy,context,a
    &&String(original.transaction.signatures[0].publicKey)===context.wallet&&String(original.transaction.signatures[1].publicKey)===context.authority);
   const actor=await actorFor(phase);let actorRow=actor?await actorState(actor):null;
   if(actor&&!actorRow.original){nativeIntent(phase,{request:saved.request,walletSignedTransaction:saved.walletSignedTransaction,original:saved});await qa.bindArchived(actor,{signature:original.signature,messageHash:digest(original.message),wireHash:digest(Buffer.from(saved.transactionBase64,'base64'))});actorRow=await actorState(actor);}
-  const proof=await policy.verifyReceipt(saved);if(!proof)throw pending(saved);
+  const proof=await policy.verifyReceipt(saved);
+  if(!proof){if(!qa&&!generationBoundary.selected())await rebroadcastXOriginal({connection,attempt:saved,guard:freshTransport}).catch(()=>{});throw pending(saved);}
   assert(proof.contextHash===context.hash&&proof.phase===phase&&proof.signature===original.signature&&proof.finalized===true&&proof.balanceDeltaVerified===true
    &&proof.feePayer===context.wallet&&String(proof.feeLamports)===String(saved.feeLamports)&&typeof proof.failed==='boolean');
   const retained=qa&&saved.state==='verified'&&saved.proofHash===expiryObjectHash(saved.proof)&&saved.proof?.signature===proof.signature&&saved.proof.contextHash===context.hash
@@ -258,6 +261,8 @@ export function createXWalletPhaseTransport({connection,storage,policy,context,a
    await policy.assertFreshAuthorization?.();fresh(started);if(transportCheck)transportCheck();
    await generationBoundary.current(generationScope,{phase:'send',messageHash:attempt.messageHash,wireHash:digest(bytes)});
    try{const signature=await connection.sendRawTransaction(bytes,{skipPreflight:false,preflightCommitment:'confirmed',maxRetries:0});assert(signature===attempt.signature);}catch{/* Unknown outcome retains the same original. */}
+   // Wait here for finality (re-sending the same bytes if dropped) instead of failing at once.
+   if(!qa)await awaitXOriginalLanding({connection,attempt:{...attempt,transportIntent:true},guard:freshTransport,resend:!generationBoundary.selected()});
    const proof=await reconcile(stage.phase);return proof.signature;
   }catch(error){throw await retainFeeSummary(error);}finally{running=false;}
  }
