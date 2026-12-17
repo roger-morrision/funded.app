@@ -68,3 +68,18 @@ Rollback (app only):
 docker compose -p richpad-mainnet -f /opt/richpad/readiness-inventory-20261213T094511Z/financial-lifecycle-rollout-plans-v1/mainnet/f1dc7a2aae711a660c7b72b145b3852e5fa6b878/20261213T162337250011Z/app.97e3444055535ea1cbedf51ef91df9c09cf1edc9-post-buy-call.private.json \
   up -d --no-deps --no-build --pull never app
 ```
+
+## App-first manual claims hotfix 700c6a91 — 17 December 2026
+
+Owner-requested. Hotfix branch `hotfix/app-first-claims-on-34c12e08`: live `34c12e08` plus cherry-picks of `0580c5a3` and `77f420f4`, with conflicts resolved to keep the live base (the referral claim minimum and earnings split from `main` are **not** shipped). It also adds `server/x-wallet-rebroadcast.mjs` from `dfd6bf64` unchanged, because the trading-referral claim imports it; the X transport change itself is not shipped. Every manual claim route still refuses outside Devnet, so on Mainnet the visible change is limited to claim UI copy ("Claim in progress" state); the custody claim routes and private pair-token claim client were removed.
+
+Build (`tmp/mainnet-deploy/build-app-first-claims.sh`): uploaded LF `git archive`s of `34c12e08` and `700c6a91`; the `34c12e08` archive is identical to the source kept at `/opt/richpad/mainnet/34c12e08…-pnl-zero/cand`. Candidate image `sha256:821d5de840abf47f644591aa2a823333c5d20b2d95283e38168ad7a214fe5c39`: every `/app` difference from live is one of the hotfix's 40 source files, `dist/index.html`, `dist/admin.html`, `build-settings.json` and 54 frontend asset lines; `node_modules` is unchanged. Image config differs only in build ID and revision label.
+
+Switch (`tmp/mainnet-deploy/switch-700c6a91-app.sh`, wrappers `appfirst-switch-dry/go.sh`): same locks and gates against compose sha256 `dbd7cd9b…`; resolved-config diff 4 lines (image and `FUNDED_BUILD_ID`). Backup `/opt/richpad/backups/mainnet/richpad-mainnet-20261217T065240Z.dump`. Healthy after 15 s, 0 restarts, no log errors; only `app` changed (gateway stays `f1dc7a2a`). Record: `/opt/richpad/mainnet/700c6a91…-app-first-claims/final.json`. Verified: `/api/status` and `/api/capabilities` report build `700c6a91…` and `mainnet-beta`, `mainnetActivationAuthorized:false`; `/api/health` `ok:true`, mint `Bv1a7…`, 100 bps. `npm run test:smoke` against richpad.fun: 78 passed, 6 skipped.
+
+Rollback (app only):
+
+```bash
+docker compose -p richpad-mainnet -f /opt/richpad/readiness-inventory-20261213T094511Z/financial-lifecycle-rollout-plans-v1/mainnet/f1dc7a2aae711a660c7b72b145b3852e5fa6b878/20261213T162337250011Z/app.34c12e084be728af9e5266a10194f146b768f67a-pnl-zero.private.json \
+  up -d --no-deps --no-build --pull never app
+```
