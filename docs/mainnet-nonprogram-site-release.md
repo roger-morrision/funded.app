@@ -53,3 +53,18 @@ Rollback (app only):
 docker compose -p richpad-mainnet -f /opt/richpad/readiness-inventory-20261213T094511Z/financial-lifecycle-rollout-plans-v1/mainnet/f1dc7a2aae711a660c7b72b145b3852e5fa6b878/20261213T162337250011Z/app.a9299a525ef2311d621e9d54a898d91a956aa497-main-release.private.json \
   up -d --no-deps --no-build --pull never app
 ```
+
+## Frontend hotfix 34c12e08 — 17 December 2026
+
+Call **Est. P&L** shows `+$0.00 (+0.00%)` instead of float noise such as `+$3.0e-15` when entry and current market caps match. Hotfix branch `hotfix/pnl-zero-on-97e34440`: live `97e34440` plus a cherry-pick of `4d5382eb`, which touches only `src/features/callouts/call-metric-values.js`. Later `main` commits (referral claim minimum, X claim rebroadcast) were not shipped.
+
+Build (`tmp/mainnet-deploy/build-pnl-zero.sh`): reuses the LF source kept at `/opt/richpad/mainnet/97e34440…-post-buy-call/cand` and uploads only the changed file. A rebuild of `97e34440` with the live build arguments gave a `/app/dist` byte-identical to live. Candidate image `sha256:eb8cacae5f974ba1cea1ad1fcbe14cb56fb800b5759688184cca24c6b29246ff` differs from live only in frontend assets, `index.html`, `build-settings.json` and the one source file; `server/` and `node_modules` are unchanged. Image config differs only in build ID and revision label. Public `build-settings.json` differs only in `sourceDigest`, now `f4499cd3…`.
+
+Switch (`tmp/mainnet-deploy/switch-34c12e08-app.sh`, wrappers `pnl-switch-dry/go.sh`): same locks and gates, against compose sha256 `9b2d3962…`. The resolved-config diff was 4 lines (image and `FUNDED_BUILD_ID`). Backup: `/opt/richpad/backups/mainnet/richpad-mainnet-20261217T040018Z.dump`. The app was healthy after 20 s with 0 restarts and no log errors. Only `app` changed. Record: `/opt/richpad/mainnet/34c12e08…-pnl-zero/final.json`. Verified after the switch: `/api/status` and `/api/capabilities` report build `34c12e08…` and `mainnet-beta`, `/api/status` reports `mainnetActivationAuthorized:false`, and `/api/health` reports `ok:true` with mint `Bv1a7…`. Fee owner `M1Hf…` and 100 bps are unchanged, and the new chunks are served. `npm run test:smoke` against richpad.fun after the switch: 78 passed, 6 skipped, 0 failed (desktop and mobile).
+
+Rollback (app only):
+
+```bash
+docker compose -p richpad-mainnet -f /opt/richpad/readiness-inventory-20261213T094511Z/financial-lifecycle-rollout-plans-v1/mainnet/f1dc7a2aae711a660c7b72b145b3852e5fa6b878/20261213T162337250011Z/app.97e3444055535ea1cbedf51ef91df9c09cf1edc9-post-buy-call.private.json \
+  up -d --no-deps --no-build --pull never app
+```
