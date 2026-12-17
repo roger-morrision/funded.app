@@ -289,3 +289,20 @@ Rollback:
 docker compose -p funded-vip-devnet -f /opt/richpad/devnet-financial-9fde49dc-20261216/compose.candidate.v11-7c135014033772a38932ef3857a0f8b63dd5fc68.json \
   up -d --no-deps --no-build --pull never app agency-buyback-worker fee-collector-e2e buyback-worker-e2e price-signer-e2e
 ```
+
+## App-first manual claims release — December 17, 2026
+
+Release `0ce29443055e21da1611b576ee837cdba413a1eb` (image `sha256:6ee281e41b19e709b9f1d39b9c81ada32aae93643015b5085e43a31cbe4ad06e`) replaced `53e40257bffc13fc1073a715a98bcdccf0155199`. Changes: `0580c5a3` makes creator-fee, creator-referral and trading-fee referral claims app-signs-first (the app checks, simulates and signs when preparing; the receiving wallet signs last and pays the network fee; one approval per claim), shows "Claim in progress" on the reward panels and the X claim button with automatic refresh, and removes the inactive custody/generation claim paths; `77f420f4` returns expired, never-landed trading referral payments to claimable; `0ce29443` re-pins the writer census. `eaa782a8` (phone header and featured holder counts, from another session) is included. X funding (pre-funding) keeps its existing approval order. The gateway did not change.
+
+Before release, a read-only inventory found no unfinished claim attempts on funded.vip (no pending trading referral, creator or referral payouts, no unverified X attempts or pre-funding), so no data was removed.
+
+Same procedure as the Quick Buy release: running tip `/opt/richpad/devnet-financial-9fde49dc-20261216/compose.candidate.json`, `activate-remote.py` not used, LF `git archive` (sha256 `bc17dbd6…a652`) and committed `build-remote.sh` hash-checked on the server, 13 revision occurrences replaced in place, only `app`, `agency-buyback-worker`, `fee-collector-e2e`, `buyback-worker-e2e` and `price-signer-e2e` recreated with `--no-deps --no-build --pull never`.
+
+Verified: `/api/status` reports `0ce29443…`, `/api/health` `ok:true`, `/api/v3-launch-config` `ready:true`. All five recreated containers are healthy; app and agency worker kept `172.24.0.3` and `172.24.0.5`. All `richpad-*` containers kept their IDs, images and creation times. No live wallet approval was exercised on this build.
+
+Rollback:
+
+```bash
+docker compose -p funded-vip-devnet -f /opt/richpad/devnet-financial-9fde49dc-20261216/compose.candidate.v11-53e40257bffc13fc1073a715a98bcdccf0155199.json \
+  up -d --no-deps --no-build --pull never app agency-buyback-worker fee-collector-e2e buyback-worker-e2e price-signer-e2e
+```
