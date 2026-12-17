@@ -8758,6 +8758,7 @@
     "server/wallet-referral-proof.mjs": "3fa7e0e4c25ab1eb2bfc320d2944dfc4707109db1a0add49f1686bf0f4987993",
     "server/x-profit-proof.mjs": "b499b4f804d43bc1030a9dec58632a7b3bbd93ddfee9dd3eed64e79add1443c3",
     "server/x-wallet-presign.mjs": "ff4b7fe26b8cbdd7967313e693a62f8186c7a16263510f2d50a9a7dd3c1ee4da",
+    "server/x-wallet-public-response.mjs": "f7ab28f9020bfe5ab8c21e2b0d489f8d8ffbce3c7dc0d9bf2859fd24491564fb",
     "server/x-wallet-rebroadcast.mjs": "caa00d65c340f422abca3515548eaa278e5f6036e763717475b73ac7b94c211a",
     "server/x-wallet-reward-transport.mjs": "3cf923cf8c10df06fb0c7ec630321ec3ed72836101c207fe9d7723fee706acba",
     "src/app/controllers/boost-checkout.js": "0eed7089eeaa8befc01bef8d89d19b8d5b48c27cd17ccc018f8c3568584a0a30",
