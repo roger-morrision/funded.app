@@ -15,12 +15,12 @@ import { loadFinalizedV3RewardFunding } from '../v3-reward-funding-proof.mjs';
 import { reconcileV3Allocations } from '../v3-allocation-reconciliation.mjs';
 import { v3ReferralEntitlement } from '../v3-referral-entitlement.mjs';
 import { financialRecordNetwork } from '../financial-network.mjs';
-import { signTransaction } from '../transaction-signing.mjs';
 import { withFundingProofDeadline } from '../v3-funding-proof-deadline.mjs';
 import { ensureJournaledClaimAutomation, boundedClaimWork } from '../v3-claim-automation.mjs';
 import { allowedAuthOrigin } from '../x-auth.mjs';
 import { batchWithdrawalId } from '../v3-batch-funding.mjs';
-import { verifyWalletPaidClaim, walletClaimExpiry, walletClaimRequest } from '../wallet-paid-claim.mjs';
+import { walletClaimExpiry } from '../wallet-paid-claim.mjs';
+import { appFirstClaimRequest, completeAppFirst } from '../app-first-claim.mjs';
 import { createWalletClaimJobs,resumedClaimState } from '../v3-wallet-claim-jobs.mjs';
 import {executeXWalletPrefunding} from '../x-wallet-prefund.mjs';
 import {hasXWalletPrefundingMarker} from '../v3-reward-funding-records.mjs';
@@ -260,39 +260,41 @@ export function createV3RecipientBatchRoutes({ store, generation, solanaCluster,
     }
     // The claimer's wallet (the X owner's receiving wallet for X funding) pays the network fee.
     const instructions = approval ? [approval.instruction, payout.instruction] : [payout.instruction];
-    let input = req.internalInput || await claimBody(req);
-    if (!input?.walletSignedTransaction){
-      const request=await walletClaimRequest({claimRead,wallet,instructions,
-        details:{mint,kind,recipient:recipient.toBase58(),...(level?{level}:{}),collections:sources,amountLamports:String(total)}});
-      json(res,...request);if(request[1].status!=='awaiting-wallet-signature')return true;
-      input=await awaitWalletInput(res);if(!input)return true;
-      if(claimSession.expiresAt<=Date.now())return json(res,401,{error:'Sign in with the earning wallet again.'});
-      const fresh=await resumedClaimState({store,state,mint,ledger,keys:sources.map(keyOf)});
-      if(fresh.original){
-        if(!open||sources.some(source=>!isDeepStrictEqual(fresh.current[ledger]?.[keyOf(source)],state[ledger]?.[keyOf(source)])))
-          return json(res,409,{error:'The original combined claim changed. Recover its payment before preparing again.'});
-        let recovered;try{recovered=await readOpen();}catch{return pending(openSignature,openBatch);}
-        if(recovered.funded)return finishOpen(recovered.funded);
-        if(!recovered.retry?.retry)return pending(openSignature,openBatch);
-      }
-      if(fresh.changed)return json(res,409,{error:'The frozen combined claim sources changed. Review this claim again.'});
-      try{const ready=await claimRead(({connection})=>verifyReadiness({connection,programId,cluster:solanaCluster,
-        expectedProgramDataSha256:approvedHash,mint,creatorWallet:launch.creatorWallet,
-        initialAuthority:launch.pumpFeeRoute.initialAuthority,split:launch.pumpFeeRoute.protocolSplit}));
-        if(!ready.ready||ready.configuredRouter!==state.collections[sources[0]].router)return json(res,503,{error:'The current claim deployment is not verified.',retryable:true});
-      }catch{return json(res,503,{error:'Current claim readiness is unavailable. Retry this original claim.',retryable:true});}
+    // App signs first: readiness, simulation and the payout authority's signature all happen
+    // before the wallet is asked. After the wallet approves, only the message is compared.
+    try{const ready=await claimRead(({connection})=>verifyReadiness({connection,programId,cluster:solanaCluster,
+      expectedProgramDataSha256:approvedHash,mint,creatorWallet:launch.creatorWallet,
+      initialAuthority:launch.pumpFeeRoute.initialAuthority,split:launch.pumpFeeRoute.protocolSplit}));
+      if(!ready.ready||ready.configuredRouter!==state.collections[sources[0]].router)return json(res,503,{error:'The current claim deployment is not verified.',retryable:true});
+    }catch{return json(res,503,{error:'Current claim readiness is unavailable. Retry this claim.',retryable:true});}
+    // A signed body without its live preparation cannot be completed: the app signature it
+    // needs belonged to that preparation. The claim is simply prepared again.
+    if(!preparationAvailable(res))return json(res,409,{code:'WALLET_APPROVAL_EXPIRED',error:'This approval expired. Claim again to approve a fresh one.'});
+    let prepared;
+    try{prepared=await appFirstClaimRequest({claimRead,wallet,instructions,signers:[authority],
+      details:{mint,kind,recipient:recipient.toBase58(),...(level?{level}:{}),collections:sources,amountLamports:String(total)}});}
+    catch(error){return json(res,error?.status||503,{error:error?.status?error.message:'This claim could not be prepared. Retry shortly.',retryable:true});}
+    json(res,...prepared.response);if(prepared.response[1].status!=='awaiting-wallet-signature')return true;
+    const input=await awaitWalletInput(res);if(!input)return true;
+    if(claimSession.expiresAt<=Date.now())return json(res,401,{error:'Sign in with the earning wallet again.'});
+    const fresh=await resumedClaimState({store,state,mint,ledger,keys:sources.map(keyOf)});
+    if(fresh.original){
+      if(!open||sources.some(source=>!isDeepStrictEqual(fresh.current[ledger]?.[keyOf(source)],state[ledger]?.[keyOf(source)])))
+        return json(res,409,{error:'The original combined claim changed. Recover its payment before preparing again.'});
+      let recovered;try{recovered=await readOpen();}catch{return pending(openSignature,openBatch);}
+      if(recovered.funded)return finishOpen(recovered.funded);
+      if(!recovered.retry?.retry)return pending(openSignature,openBatch);
     }
+    if(fresh.changed)return json(res,409,{error:'The frozen combined claim sources changed. Review this claim again.'});
     let transaction, latest;
     try {
-      transaction = verifyWalletPaidClaim({ signedTransaction:input.walletSignedTransaction, instructions, wallet, authority:authority.publicKey });
+      transaction = completeAppFirst({ signed:input.walletSignedTransaction, presign:prepared.presigns[0] }).transaction;
       const expiry = await claimRead(({ connection:read }) => walletClaimExpiry(read, transaction));
       if (expiry === null) return json(res, 409, { error:'The wallet approval expired. Claim again.', code:'WALLET_APPROVAL_EXPIRED' });
       latest = { lastValidBlockHeight:expiry };
     } catch (error) {
-      return json(res, error?.status || 503, error?.status ? { error:error.message } : { error:'A recent payout blockhash is unavailable. Retry shortly.', retryable:true });
+      return json(res, error?.status || 503, error?.status ? { error:error.message, ...(error.code?{code:error.code}:{}) } : { error:'A recent payout blockhash is unavailable. Retry shortly.', retryable:true });
     }
-    try { await claimWork(() => signTransaction(transaction, [authority], { mode:'partial' })); }
-    catch { return json(res, 503, { error:'Payout signing did not finish. Retry this claim shortly.', retryable:true }); }
     const signature = bs58.encode(transaction.signature);
     const locked = await store.update(current => {
       if (Date.now() >= deadlineAt || claimSession.expiresAt <= Date.now()) return false;

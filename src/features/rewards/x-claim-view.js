@@ -1,6 +1,7 @@
 import { renderTransactionReview } from '../shared/transaction-review.js';
 import { APP_CLUSTER } from '../../../app-config.js';
 import { summarizeXClaims, formatXClaimSol } from '../../../x-claim-summary.js';
+import { claimInProgress, claimProgressLocked } from '../shared/claim-progress-store.js';
 
 // The application owns wallet state and event wiring. Dependencies are supplied per call.
 export function syncXClaimFlow({
@@ -28,8 +29,10 @@ export function syncXClaimFlow({
   if(walletReview)walletReview.hidden=!v3Selected;
   if(button){
     button.hidden=!v3Selected;
-    button.disabled=!v3Selected||!xConnected||!address;
-    button.textContent='Claim';
+    const claim=v3Selected&&address?{kind:'x',wallet:address,key:selected.dataset.mint}:null;
+    const locked=Boolean(claim)&&claimProgressLocked(claim),running=Boolean(claim)&&claimInProgress(claim);
+    button.disabled=!v3Selected||!xConnected||!address||locked;
+    button.textContent=locked?'Claim in progress…':running?'Claim again':'Claim';
   }
   const paidOnly=xConnected&&paidCount>0&&readyCount===0&&!claimId;
   const stepState={x:xConnected,choose:xConnected&&(Boolean(claimId)||paidOnly||awaitingCreator),wallet:xConnected&&((Boolean(claimId)&&Boolean(address))||paidOnly||awaitingCreator),paid:paidOnly};

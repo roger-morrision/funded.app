@@ -228,11 +228,6 @@
     {
       "path": "tests/native-linux/custody-trade-referrals.test.mjs",
       "requiredTests": [
-        "Wallet-paid Devnet referral claim spends one sealed level once and verifies exact net credit before replay",
-        "Paired Devnet referral claim proves canonical token accounts, exact wallet rent and one funded transfer",
-        "Existing referral ATA cannot be recreated at wallet expense after closure",
-        "Token-2022 referral ATA created before landing credits the same recipient without charging quoted rent",
-        "Token-2022 referral claim funds only the approved ImmutableOwner account allocation",
         "Selected Devnet trade HTTP binds SIWS to private buy and sell quotes and seals the matching finalized fee event"
       ]
     },
@@ -260,27 +255,7 @@
       "path": "tests/native-linux/custody-trade-reconciliation.test.mjs",
       "requiredTests": [
         "Primary resident recovers a lost trade hint and closes an abandoned quote only with retained finalized history",
-        "Authenticated claim listing alone reconciles the original once exact native credit is finalized",
         "Only private complete quote-window coverage releases the selected trader pending-quote cap"
-      ]
-    },
-    {
-      "path": "tests/native-linux/custody-trade-resume.test.mjs",
-      "requiredTests": [
-        "Interrupted trade reservation resumes only by explicit recipient POST for its live original wallet signature",
-        "An interrupted signer invocation without its archived contribution stays pending on list and resume"
-      ]
-    },
-    {
-      "path": "tests/native-linux/custody-trade-session-revocation.test.mjs",
-      "requiredTests": [
-        "Revoking SIWS during a signed trade claim upload prevents private dispatch"
-      ]
-    },
-    {
-      "path": "tests/native-linux/custody-claim-mode.test.mjs",
-      "requiredTests": [
-        "Selected referral activity marks only current published Standard launch rows through the owned app runtime"
       ]
     },
     {
@@ -337,13 +312,6 @@
       "path": "tests/native-linux/custody-community-runtime.test.mjs",
       "requiredTests": [
         "selected private community capture opens an approved drop and recovers its one accepted delivery after restart"
-      ]
-    },
-    {
-      "path": "tests/native-linux/custody-paired-public.test.mjs",
-      "requiredTests": [
-        "selected paired creator SIWS claim reaches private wallet-first custody and recovers the same original after app restart",
-        "selected paired referral SIWS claim reaches private wallet-first custody and recovers the same original after app restart"
       ]
     },
     {

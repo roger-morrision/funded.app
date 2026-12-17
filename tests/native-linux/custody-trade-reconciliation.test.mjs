@@ -66,34 +66,6 @@ test('Primary resident recovers a lost trade hint and closes an abandoned quote 
  f.service.stop();await f.service.drain();
 });
 
-test('Authenticated claim listing alone reconciles the original once exact native credit is finalized',async t=>{
- const f=await fixture(t),trader=await f.login(1),recipient=await f.login(2),other=await f.login(9),wallet=sourceKey(2);
- const {id}=(await f.call('quote',terms,trader)).data,quote=(await f.store.read()).appTradeReferralQuotes[id];
- const event=plainTradeEventFixture(f,{id,originalQuote:quote,slot:f.clock.slot+100});
- assert.equal((await f.call('record',{quoteId:id,signature:event.signature},trader)).status,200);
- claimBank(f);const path='claims/'+id+'/1',approval=(await f.call(path,{},recipient)).data;
- const signed=Transaction.from(Buffer.from(approval.transaction,'base64'));signed.partialSign(Keypair.fromSecretKey(pair(2).secretKey));
- let wire,sends=0;f.connection.sendRawTransaction=async bytes=>{sends++;wire=decodeCustodyWire(Buffer.from(bytes).toString('base64'));return wire.signatures[0].signature;};
- const reply=await f.call(path,{walletSignedTransaction:signed.serialize({requireAllSignatures:false}).toString('base64')},recipient);
- assert.equal(reply.data.status,'verification-pending');assert.equal(sends,1);
- const retained=async()=>(await f.writer.query("SELECT reservation_id,payload->'signerInvocations' AS invocations,payload#>>'{original,wireHash}' AS wire_hash,payload->'transport' AS transport FROM funded_private.custody_reservations")).rows;
- const before=await retained();assert.equal(before.length,1);assert.equal(before[0].invocations.length,1);
- const list=(session=recipient)=>f.call('claims?wallet='+wallet,undefined,session,origin,'GET');
- assert.equal((await list(other)).status,403);
- assert.equal((await list()).data.claims[0].status,'verification-pending');
- const signature=wire.signatures[0].signature,slot=f.clock.slot+1,keys=wire.transaction.message.staticAccountKeys.map(String),preBalances=keys.map(()=>4000000000),postBalances=[...preBalances];
- postBalances[0]+=49999;postBalances[1]-=60000;
- f.transactions.set(signature,{slot,blockTime:event.transaction.blockTime+1,transaction:{message:wire.transaction.message,signatures:wire.signatures.map(s=>s.signature)},meta:{err:null,fee:10000,preBalances,postBalances,preTokenBalances:[],postTokenBalances:[],loadedAddresses:{writable:[],readonly:[]}}});
- f.clock.slot=slot+10;
- assert.equal((await list()).data.claims[0].status,'verification-pending');
- postBalances[0]++;
- for(let n=0;n<2;n++){
-  const result=await list();assert.equal(result.status,200);
-  const claim=result.data.claims[0];assert.equal(claim.status,'paid');assert.equal(claim.signature,signature);assert.equal(claim.balanceDeltaVerified,true);
- }
- assert.equal(sends,1);assert.deepEqual(await retained(),before);
-});
-
 test('Only private complete quote-window coverage releases the selected trader pending-quote cap',async t=>{
  const f=await fixture(t),base=Date.now()-300000;let now=base;
  t.mock.method(Date,'now',()=>now);

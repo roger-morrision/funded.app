@@ -11,12 +11,8 @@ function referralNetworkForWallet(state, wallet) {
 }
 
 // Both handlers run after the entry point's shared request policy.
-export function createReferralActivityRoutes({ store, body, clientKey, walletKey, referralSession, respond,custodyRuntime=null }) {
+export function createReferralActivityRoutes({ store, body, clientKey, walletKey, referralSession, respond }) {
   const json = (...args) => { respond(...args); return true; };
-  const claimModes=(state,rows)=>rows.map(row=>{
-    const mode=custodyRuntime?.claimMode(state,row.mint);
-    return mode==='standard-v3-claim'?{...row,claimMode:mode}:row;
-  });
   async function handleShareVisit(req, res, url) {
     if (req.method === 'POST' && url.pathname === '/api/shares/visit') {
       if (!allowedAuthOrigin(req, process.env.CORS_ORIGIN)) return json(res, 403, { error:'Visit origin is not allowed.' });
@@ -42,7 +38,7 @@ export function createReferralActivityRoutes({ store, body, clientKey, walletKey
       try { wallet = walletKey(url.searchParams.get('wallet')); } catch { return json(res, 400, { error: 'A valid wallet query parameter is required.' }); }
       const session = await referralSession(req);
       if (session?.wallet !== wallet) return json(res, 401, { error:'Sign in with this wallet to see its creator fees.' });
-      const state = await store.read(), claims = claimModes(state,creatorClaimRows(state, wallet));
+      const state = await store.read(), claims = creatorClaimRows(state, wallet);
       return json(res, 200, { wallet, claims, coins:coinLabels(state, claims) });
     }
     if (req.method === 'GET' && url.pathname === '/api/referral-claims') {
@@ -74,7 +70,7 @@ export function createReferralActivityRoutes({ store, body, clientKey, walletKey
         }
       }
       // Coin labels for the per-coin earnings summary.
-      return json(res, 200, { wallet, claims:claimModes(state,claims), coins:coinLabels(state,claims),
+      return json(res, 200, { wallet, claims, coins:coinLabels(state,claims),
         status:claims.length ? 'v3-referral-payout-recorded' : 'v3-referral-payout-pending' });
     }
     if (req.method === 'GET' && url.pathname === '/api/referrals/dashboard') {

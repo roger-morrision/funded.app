@@ -5,6 +5,7 @@ import {walletPayingRequest,WALLET_CLAIM_PENDING,unusableXWalletApproval} from '
 import {refreshXClaimAll} from '../../features/rewards/x-claim-all.js';
 import {refreshCreatorClaimPanel} from '../../features/fees/creator-claim-all.js';
 import {refreshReferralClaimPanel} from '../../features/referrals/claim-all.js';
+import {markClaimInProgress,clearClaimInProgress,claimInProgress} from '../../features/shared/claim-progress-store.js';
 // Dependencies and mutable application state are read live through appState.
 export function createRewardIdentityController(appState) {
   // Wallet rewards do not require an X account. Mount them on wallet restoration
@@ -30,7 +31,24 @@ export function createRewardIdentityController(appState) {
     // "Claim all" for X rewards above the list, and the creator fee panel beside it.
     void refreshXClaimAll(appState, claims).catch(() => {});
     void refreshWalletClaimPanels();
+    watchXClaimProgress(claims);
     return claims;
+  }
+  // An approved X claim is still being sent or confirmed: the list checks again by itself
+  // until the payment shows as paid, so nobody has to press Claim a second time.
+  let progressTimer=null;
+  function watchXClaimProgress(claims){
+    clearTimeout(progressTimer);progressTimer=null;
+    const wallet=appState.captureWalletSession?.()?.address;
+    if(!wallet||!Array.isArray(claims))return;
+    let open=false;
+    for(const mint of new Set(claims.filter(row=>row?.scope==='per-mint-v3').map(row=>row.mint))){
+      const claim={kind:'x',wallet,key:mint};
+      if(!claimInProgress(claim))continue;
+      if(!claims.some(row=>row.mint===mint&&row.status!=='paid'))clearClaimInProgress(claim);else open=true;
+    }
+    appState.syncXClaimFlow?.();
+    if(open)progressTimer=setTimeout(()=>{void appState.refreshXClaims().catch(()=>{});},8000);
   }
   // app-source-end
 
@@ -70,6 +88,7 @@ export function createRewardIdentityController(appState) {
         onStep:id=>progress.step(id),
         onVerifying:(_,check,total)=>{progress.note(`Still verifying every reward of this token on-chain (check ${check} of ${total}). This can take a minute.`);
           status.textContent='Verifying every reward of this token on-chain before paying. This can take a minute…';}});
+      clearClaimInProgress({kind:'x',wallet:session.address,key:mint});
       progress.success({amountLamports:proof.amountLamports,signature:proof.payment.signature});
       status.textContent='X rewards paid and verified.';
       try { await appState.refreshXClaims(); }
@@ -77,7 +96,11 @@ export function createRewardIdentityController(appState) {
     } catch(error) {
       status.textContent=error.message||'V3 X payout is unavailable.';
       if(unusableXWalletApproval(error,{mint,wallet:session.address}))progress.blocked(error.message);
-      else if(error?.originalOnly===true||[WALLET_CLAIM_PENDING,'X_WALLET_CLAIM_PENDING','X_WALLET_APPROVAL_STOPPED','X_WALLET_ORIGINAL_PENDING'].includes(error?.code))progress.pending(error.message);
+      else if(error?.originalOnly===true||[WALLET_CLAIM_PENDING,'X_WALLET_CLAIM_PENDING','X_WALLET_APPROVAL_STOPPED','X_WALLET_ORIGINAL_PENDING'].includes(error?.code)){
+        markClaimInProgress({kind:'x',wallet:session.address,key:mint});
+        progress.pending('Your approved claim is being sent and confirmed. This page checks again by itself; no need to claim again.');
+        void appState.refreshXClaims().catch(()=>{});
+      }
       else progress.fail(error.message||'V3 X payout is unavailable.');
     }
     finally { progress.stop();button.textContent=idleLabel;button.disabled=false;appState.syncXClaimFlow(); }

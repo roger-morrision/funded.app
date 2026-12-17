@@ -4,14 +4,13 @@ import {PublicKey,SystemProgram,Transaction,TransactionInstruction} from '@solan
 import {NATIVE_MINT,TOKEN_PROGRAM_ID,TOKEN_2022_PROGRAM_ID,getAssociatedTokenAddressSync,
  createAssociatedTokenAccountIdempotentInstruction,createTransferCheckedInstruction,getMint} from '@solana/spl-token';
 import {assertRpcNetwork} from '../solana-network.js';
-import {signTransaction} from './transaction-signing.mjs';
-import {prepareWalletPaidClaim,verifyWalletPaidClaim,walletClaimExpiry,walletFeeShortfall,walletFeeShortfallError} from './wallet-paid-claim.mjs';
+import {prepareWalletPaidClaim,walletFeeShortfall,walletFeeShortfallError} from './wallet-paid-claim.mjs';
 import {walletClaimAtaRent} from './wallet-claim-ata-rent.mjs';
-import {requireGenerationTradeBoundary} from './devnet-generation-trade-boundary.mjs';
-import {selectDevnetGenerationAdmission} from './devnet-generation-admission.mjs';
+import {appSignFirst,completeAppFirst,blockhashExpired,remainingBlocks,preparedClaimReplaceable,sendExact,MIN_REMAINING_BLOCKS} from './app-first-claim.mjs';
+import {awaitXOriginalLanding} from './x-wallet-rebroadcast.mjs';
 const fail=(status,message)=>Object.assign(Error(message),{status});
 const address=value=>value?.pubkey?address(value.pubkey):value?.toBase58?.()||String(value);
-const visible=payment=>{const {signedTransaction,history,...publicPayment}=payment;return {...publicPayment,...(history?{history:history.map(visible)}:{}),source:'app-trade-fee',
+const visible=payment=>{const {signedTransaction,history,presign,transaction,...publicPayment}=payment;return {...publicPayment,...(history?{history:history.map(visible)}:{}),source:'app-trade-fee',
  payoutSignature:payment.signature,status:payment.status==='paid'?'finalized':payment.status==='pending'?'verification-pending':payment.status};};
 
 // Failed finalized transactions are atomic rollbacks. Keep their immutable signed wire as
@@ -108,57 +107,77 @@ export function createAppTradeReferralClaims({store,connection,cluster,referralS
    return visible(payment);
   }
   // Re-broadcasting identical bytes cannot create a second payout.
-  const state=await store.read(),entitled=entitlement(state,payment.quoteId,payment.level,payment.wallet);
-  await requireGenerationTradeBoundary({generation,store,quote:entitled.quote,signature:state.appTradeReferralReceipts[payment.quoteId].signature,level:payment.level,wallet:payment.wallet,phase:'send',wire:payment.signedTransaction});
-  try{await client.sendRawTransaction(Buffer.from(payment.signedTransaction,'base64'),{skipPreflight:false,preflightCommitment:'confirmed',maxRetries:2});}catch{}
+  await sendExact(client,Buffer.from(payment.signedTransaction,'base64'));
   return {...visible(payment),status:'verification-pending'};
+ }
+ // Claim response for the wallet: the prepared transaction already carries the app signature.
+ const prepared=(row,quote,item)=>({status:'awaiting-wallet-signature',wallet:row.wallet,recipient:row.wallet,mint:quote.mint,source:'app-trade-fee',
+  asset:quote.quoteMint===String(NATIVE_MINT)?'SOL':quote.quoteMint,quoteId:row.quoteId,level:row.level,amountRaw:item.amountRaw,quoteMint:quote.quoteMint,quoteDecimals:quote.quoteDecimals,
+  ...(row.recoverable?{recoverable:true,requiresWalletSignature:true,lastFailedSignature:row.lastFailedSignature}:{}),
+  authorityPresigned:true,lastValidBlockHeight:row.presign.lastValidBlockHeight,transaction:row.transaction});
+ // Checks, simulation and the app signature happen here, before the wallet is asked.
+ async function prepare(client,{quote,item,wallet,id,quoteId,level,prior}){
+  const signer=await referralSigner(),built=await tradeReferralClaimInstructions(client,quote,item,signer,wallet);
+  const shortfall=await walletFeeShortfall({connection:client,wallet,extraLamports:built.extraLamports});
+  if(shortfall>0n){const info=walletFeeShortfallError(shortfall);throw Object.assign(Error(info.error),info);}
+  const [latest,slot]=await Promise.all([client.getLatestBlockhash('confirmed'),client.getSlot('confirmed')]);
+  const tx=Transaction.from(Buffer.from(prepareWalletPaidClaim({instructions:built.instructions,wallet,blockhash:latest.blockhash}),'base64'));
+  const signed=await appSignFirst({connection:client,transaction:tx,signers:[signer],slot,lastValidBlockHeight:latest.lastValidBlockHeight});
+  return store.update(current=>{
+   current.appTradeReferralPayments||={};const row=current.appTradeReferralPayments[id];
+   if(row&&!isDeepStrictEqual(row,prior))return row;// Another request prepared or sent it first.
+   const saved=entitlement(current,quoteId,level,wallet);if(!isDeepStrictEqual(saved.quote,quote))throw fail(409,'Saved entitlement changed.');
+   const {history,recoverable,lastFailedSignature}=prior||{};
+   return current.appTradeReferralPayments[id]={id,quoteId,level,wallet,recipient:wallet,mint:quote.mint,asset:quote.quoteMint===String(NATIVE_MINT)?'SOL':quote.quoteMint,
+    source:quote.referralVault,amountRaw:item.amountRaw,quoteMint:quote.quoteMint,quoteDecimals:quote.quoteDecimals,status:'awaiting-wallet',
+    presign:signed.presign,transaction:signed.transaction,createdAt:new Date(now()).toISOString(),
+    ...(history?{history}:{}),...(recoverable?{recoverable,lastFailedSignature}:{})};
+  });
+ }
+ // A prepared claim that landed without reaching this server is recorded from the chain.
+ async function adoptLanded(client,row,landed){
+  const raw=await client.getTransaction(landed.signature,{commitment:'confirmed',maxSupportedTransactionVersion:0});
+  const wire=Transaction.populate(raw.transaction.message,raw.transaction.signatures).serialize().toString('base64');
+  return store.update(current=>{const saved=current.appTradeReferralPayments?.[row.id];if(!isDeepStrictEqual(saved,row))return saved;
+   const {presign,transaction,...base}=row;
+   return current.appTradeReferralPayments[row.id]={...base,status:'pending',signature:landed.signature,signedTransaction:wire,blockhash:presign.blockhash,lastValidBlockHeight:presign.lastValidBlockHeight};});
  }
  async function claim({wallet,quoteId,level,walletSignedTransaction}={}){
   requireDevnet();wallet=new PublicKey(wallet).toBase58();level=Number(level);
   if(!Number.isInteger(level)||level<1||level>3)throw fail(400,'Referral level must be from 1 to 3.');
   const client=rpc();await assertRpcNetwork(client,'devnet');
   const state=await store.read(),{quote,item}=entitlement(state,quoteId,level,wallet),id=`${quoteId}:${level}`;
-  let previous=state.appTradeReferralPayments?.[id];
-  if(previous){if(previous.wallet!==wallet)throw fail(403,'Claim recipient changed.');
-   if(previous.status==='paid')return visible(previous);
-   if(previous.status!=='claimable'){
-    const reconciled=await reconcile(client,previous);if(reconciled.status!=='claimable')return reconciled;
-    previous=(await store.read()).appTradeReferralPayments[id];walletSignedTransaction=undefined;
+  let row=state.appTradeReferralPayments?.[id];
+  if(row&&row.wallet!==wallet)throw fail(403,'Claim recipient changed.');
+  if(row?.status==='paid')return visible(row);
+  if(row&&['pending','failed-finalized'].includes(row.status)){
+   const reconciled=await reconcile(client,row);if(reconciled.status!=='claimable')return reconciled;
+   row=(await store.read()).appTradeReferralPayments[id];walletSignedTransaction=undefined;
+  }
+  if(row?.status==='awaiting-wallet'){
+   if(walletSignedTransaction){
+    const done=completeAppFirst({signed:walletSignedTransaction,presign:row.presign});
+    if(await blockhashExpired(client,row.presign.blockhash))walletSignedTransaction=undefined;// Too late: prepare a new one below.
+    else{
+     const payment=await store.update(current=>{const saved=current.appTradeReferralPayments?.[id];
+      if(saved?.status!=='awaiting-wallet'||saved.presign.messageHash!==done.messageHash)return saved;
+      const {presign,transaction,...base}=saved;
+      return current.appTradeReferralPayments[id]={...base,status:'pending',signature:done.signature,signedTransaction:done.transactionBase64,
+       blockhash:presign.blockhash,lastValidBlockHeight:presign.lastValidBlockHeight,sentAt:new Date(now()).toISOString()};});
+     if(payment.status!=='pending'||payment.signature!==done.signature)return payment.status==='paid'?visible(payment):{...visible(payment),status:'verification-pending'};
+     await sendExact(client,done.bytes);
+     await awaitXOriginalLanding({connection:client,attempt:{...payment,transactionBase64:payment.signedTransaction,transportIntent:true},guard:async()=>{},timeoutMs:30_000});
+     return reconcile(client,payment);
+    }
    }
-  }
-  await requireGenerationTradeBoundary({generation,store,quote,signature:state.appTradeReferralReceipts[quoteId].signature,level,wallet,phase:'acquire'});
-  const signer=await referralSigner(),built=await tradeReferralClaimInstructions(client,quote,item,signer,wallet);
-  const shortfall=await walletFeeShortfall({connection:client,wallet,extraLamports:built.extraLamports});
-  if(shortfall>0n){const info=walletFeeShortfallError(shortfall);throw Object.assign(Error(info.error),info);}
-  if(!walletSignedTransaction){
-   const latest=await client.getLatestBlockhash('confirmed');
-   return {status:'awaiting-wallet-signature',wallet,recipient:wallet,mint:quote.mint,source:'app-trade-fee',asset:quote.quoteMint===String(NATIVE_MINT)?'SOL':quote.quoteMint,
-    quoteId,level,amountRaw:item.amountRaw,quoteMint:quote.quoteMint,quoteDecimals:quote.quoteDecimals,
-    ...(previous?.recoverable?{recoverable:true,requiresWalletSignature:true,lastFailedSignature:previous.lastFailedSignature}:{}),
-    lastValidBlockHeight:latest.lastValidBlockHeight,transaction:prepareWalletPaidClaim({instructions:built.instructions,wallet,blockhash:latest.blockhash})};
-  }
-  const transaction=verifyWalletPaidClaim({signedTransaction:walletSignedTransaction,instructions:built.instructions,wallet,authority:signer.publicKey});
-  const expiry=await walletClaimExpiry(client,transaction,{extraLamports:built.extraLamports??0n,extraRent:built.extraRent});
-  if(expiry===null)throw fail(409,'The wallet approval expired. Claim again.');
-  const payment=await store.update(async current=>{
-   current.appTradeReferralPayments||={};const prior=current.appTradeReferralPayments[id];
-   if(prior&&prior.status!=='claimable')return prior;
-   const signature=bs58.encode(transaction.signature);
-   if(prior&&(!prior.history?.length||prior.history.some(attempt=>attempt.signature===signature)))
-    throw fail(409,'Approve a fresh claim in your wallet. The previous wallet approval belongs to a failed transaction.');
-   if(Object.values(current.appTradeReferralPayments).some(row=>[row,...(row.history||[])].some(attempt=>attempt.signature===signature)))
-    throw fail(409,'This approval signature was already used by another claim attempt. Approve a fresh claim in your wallet.');
-   const saved=entitlement(current,quoteId,level,wallet);if(!isDeepStrictEqual(saved.quote,quote))throw fail(409,'Saved entitlement changed.');
-   await requireGenerationTradeBoundary({generation,store,quote,signature:current.appTradeReferralReceipts[quoteId].signature,level,wallet,phase:'sign',transaction});
-   await signTransaction(transaction,[signer],{mode:'partial'});
-   const row={id,quoteId,level,wallet,recipient:wallet,mint:quote.mint,asset:quote.quoteMint===String(NATIVE_MINT)?'SOL':quote.quoteMint,
-    source:quote.referralVault,amountRaw:item.amountRaw,quoteMint:quote.quoteMint,quoteDecimals:quote.quoteDecimals,
-    signature:bs58.encode(transaction.signature),signedTransaction:transaction.serialize().toString('base64'),
-    status:'pending',createdAt:new Date(now()).toISOString(),blockhash:transaction.recentBlockhash,lastValidBlockHeight:expiry,
-    ...(prior?.history?{history:prior.history}:{})};
-   current.appTradeReferralPayments[id]=row;return row;
-  });
-  return reconcile(client,payment);
+   if(await remainingBlocks(client,row.presign)>MIN_REMAINING_BLOCKS)return prepared(row,quote,item);
+   const check=await preparedClaimReplaceable(client,row.presign);
+   if(check.landed)return reconcile(client,await adoptLanded(client,row,check.landed));
+   if(!check.replaceable)throw Object.assign(fail(503,'The last approval for this claim is still settling. Try again in a few seconds.'),{code:'CLAIM_APPROVAL_SETTLING'});
+  }else if(walletSignedTransaction)throw fail(409,'This claim has no open approval. Claim again.');
+  const fresh=await prepare(client,{quote,item,wallet,id,quoteId,level,prior:row});
+  if(fresh.status!=='awaiting-wallet')return fresh.status==='paid'?visible(fresh):{...visible(fresh),status:'verification-pending'};
+  return prepared(fresh,quote,item);
  }
  async function claims(wallet){
   wallet=new PublicKey(wallet).toBase58();let state=await store.read();const rows=[];
@@ -180,12 +199,13 @@ export function createAppTradeReferralClaims({store,connection,cluster,referralS
      mint:receipt.quote.mint,trader:receipt.quote.trader,
      feeRaw:receipt.feeRaw||receipt.quote.feeRaw,amountRaw:item.amountRaw,quoteMint:receipt.quote.quoteMint,quoteDecimals:receipt.quote.quoteDecimals,
      ...(receipt.quote.quoteMint===String(NATIVE_MINT)?{amountLamports:item.amountRaw}:{}),
-     status:payment?.status==='pending'?'verification-pending':payment?.status||'claimable',
+     status:payment?.status==='pending'?'verification-pending':payment?.status==='awaiting-wallet'?'claimable':payment?.status||'claimable',
+     ...(payment?.status==='awaiting-wallet'?{approvalOpen:true}:{}),
      ...(payment?.recoverable?{recoverable:true,requiresWalletSignature:true,lastFailedSignature:payment.lastFailedSignature}:{}),
      ...(payment?{payment:visible(payment),signature:payment.signature,payoutSignature:payment.signature}:{})});
    }
   }
-  const selected=selectDevnetGenerationAdmission(generation);return {wallet,claims:rows,...(selected?{executionUnavailable:true,financialAdmission:false}: {})};
+  return {wallet,claims:rows};
  }
  async function reservedLamports(){
   const state=await store.read();let total=0n;

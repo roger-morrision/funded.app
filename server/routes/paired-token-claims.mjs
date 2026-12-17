@@ -8,29 +8,11 @@ import {requireOwnedPairedClaimService} from '../paired-claim-service.mjs';
 import {readJsonBody} from '../request-body.mjs';
 import {pairedReceiptRequest} from '../paired-claim-recovery.mjs';
 import {requireOwnedPairedRecovery} from '../custody-resident-client.mjs';
-import {requireCustodyPairedApp} from '../custody-paired-app.mjs';
 import {requireOwnedPairedXClaimService} from '../paired-x-claim-service.mjs';
 
 const ROUTE = /^\/api\/tokens\/([1-9A-HJ-NP-Za-km-z]{32,44})\/paired-claim\/(creator|referral|x)$/;
 const FLAGS = { creator:'FUNDED_V3_CREATOR_WALLET_PAYOUT_ENABLED', referral:'FUNDED_V3_PAIRED_PROTOCOL_PAYOUT_ENABLED', x:'FUNDED_V3_CREATOR_REWARD_FUNDING_ENABLED' };
 
-export function pairedListingScope({pins,wallet,xUserId,programId,generationId,history}){
-  const {pairedDeployment,generationIdentityDigest}=pins;
-  assert.equal(pins.generationId,generationId);assert.equal(pairedDeployment.programId,programId);
-  if(history){
-    assert.equal(history.generationId,generationId);assert.equal(history.generationIdentityDigest,generationIdentityDigest);
-  }
-  return createHash('sha256').update(JSON.stringify([generationId,generationIdentityDigest,pairedDeployment,wallet,xUserId])).digest('hex');
-}
-export function pairedPublicEnvelope(data,{pins,wallet,xUserId,programId,generationId,before}){
-  assert(data.schemaVersion===1&&data.mode==='paired-private-v1'&&data.financialAdmission===false
-    &&data.wallet===wallet&&data.generationId===generationId);
-  const receiptScope=pairedListingScope({pins,wallet,xUserId,programId,generationId});
-  assert.equal(receiptScope,before);
-  const result={...data,pairedDeployment:pins.pairedDeployment,receiptScope};
-  assert(Buffer.byteLength(JSON.stringify(result))<=8192);
-  return result;
-}
 export function pairedPageRequest(params){
   const keys=[...params.keys()];
   assert(keys.length<=2&&new Set(keys).size===keys.length&&params.has('wallet')
@@ -49,10 +31,8 @@ export async function discoverPairedReceipts({claims,enabled,cursor,read}){
 // A retained native receipt can be checked without admitting a fresh claim.
 export function createPairedTokenClaimRoutes({ store, referralSession, xSession = async () => null, solanaCluster, solanaRpcUrl,
   respond, env = process.env, connectionFactory = (url, commitment) => new Connection(url, commitment),
-  originAllowed = allowedAuthOrigin, listRows = pairedClaimRows,pairedClaimService=null,pairedXClaimService=null,pairedRecovery=null,pairedApp=null,body=req=>readJsonBody(req,{maxBytes:20000}) }) {
+  originAllowed = allowedAuthOrigin, listRows = pairedClaimRows,pairedClaimService=null,pairedXClaimService=null,pairedRecovery=null,body=req=>readJsonBody(req,{maxBytes:20000}) }) {
   const recovery=pairedRecovery?requireOwnedPairedRecovery(pairedRecovery,{store}):null;
-  const selected=pairedApp?requireCustodyPairedApp(pairedApp,{store}):null;
-  if(selected&&!recovery)throw Error('Selected paired claims require private receipt recovery.');
   const service=pairedClaimService?requireOwnedPairedClaimService(pairedClaimService,{store}):null;
   const xService=pairedXClaimService?requireOwnedPairedXClaimService(pairedXClaimService,{store}):null;
   const json = (res, ...args) => { respond(res, ...args); return true; };
@@ -65,39 +45,12 @@ export function createPairedTokenClaimRoutes({ store, referralSession, xSession 
     return latest?.wallet===session.wallet&&Number.isFinite(latest.expiresAt)&&latest.expiresAt>Date.now()
       &&session.expiresAt>Date.now()&&(!xUserId||await xUserOf(req)===xUserId);
   }
-  async function selectedListing(req,res,url,session){
-    let request;
-    try{request=pairedPageRequest(url.searchParams);}catch{return json(res,400,{error:'Invalid pair-token page.'});}
-    if(!Number.isSafeInteger(session.expiresAt)||session.expiresAt<=Date.now())return json(res,401,{error:'Sign in with this wallet.'});
-    const {wallet,expiresAt}=session,xUserId=await xUserOf(req);
-    const kinds=Object.fromEntries(Object.keys(FLAGS).map(kind=>[kind,kind!=='x'&&enabled(kind)&&selected.enabled(kind)]));
-    res.setHeader('cache-control','no-store');
-    try{
-      // Separate clocks and cursors. An explicit receipt continuation never
-      // re-scans native assets. An asset continuation never rewinds receipts.
-      const assets=request.discovery?await selected.discover(req,{session,xUserId,cursor:request.cursor,programId:programId()}):null;
-      let history;
-      if(request.receipts){
-        try{history=await recovery.listPairedReceipts({wallet,expiresAt,xUserId,cursor:request.cursor});}
-        catch{if(!assets)throw Error('Receipt page unavailable.');}
-      }
-      const generationId=assets?.generationId??history.generationId;
-      const pins=await selected.listingPins(req,session),{pairedDeployment}=pins;
-      if(await xUserOf(req)!==xUserId||session.expiresAt<=Date.now())return json(res,401,{error:'The claiming account changed.'});
-      const receiptScope=pairedListingScope({pins,wallet,xUserId,programId:programId(),generationId,history});
-      const receipts=(history?.receipts||[]).filter(row=>enabled(row.kind)).map(row=>({...row,generationId}));
-      return json(res,200,{wallet,enabled:true,kinds,pairedFundingMode:'paired-private-v1',pairedDeployment,receiptScope,receiptGeneration:generationId,
-        ...(assets?{discovery:assets.discovery,coins:assets.coins,claims:assets.claims.map(row=>projectPairedReceipts(row,receipts))}:{}),
-        ...(request.receipts?{receiptItems:receipts,receiptsIncomplete:!history||Boolean(history.nextCursor),nextReceiptCursor:history?.nextCursor??null}:{})});
-    }catch{return json(res,503,{error:'Pair-token history changed or is unavailable. Refresh your rewards.'});}
-  }
   return async function handlePairedTokenClaims(req, res, url) {
     if (req.method === 'GET' && url.pathname === '/api/paired-claims') {
       const session = await referralSession(req);
       if (!session?.wallet || session.wallet !== url.searchParams.get('wallet')) return json(res, 401, { error:'Sign in with this wallet to see pair-token rewards.' });
       if (solanaCluster !== 'devnet' || env.FUNDED_V3_PAIRED_TOKEN_WORKER_ENABLED !== 'true' || !programId())
         return json(res, 200, { wallet:session.wallet, claims:[], enabled:false });
-      if(selected&&(selected.enabled('creator')||selected.enabled('referral')))return selectedListing(req,res,url,session);
       const state = await store.read();
       const xUserId=await xUserOf(req);
       const rows = await listRows({ connection:connectionFactory(solanaRpcUrl, 'confirmed'), programId:programId(), state,
@@ -120,12 +73,9 @@ export function createPairedTokenClaimRoutes({ store, referralSession, xSession 
       const {claims}=page;
       const coins = Object.fromEntries(claims.map(row => [row.mint, { name:String(state.launches?.[row.mint]?.name || '').slice(0, 64),
         symbol:String(state.launches?.[row.mint]?.symbol || '').slice(0, 16) }]));
-      const kinds=selected?Object.fromEntries(Object.keys(FLAGS).map(kind=>[kind,kind!=='x'&&enabled(kind)&&selected.enabled(kind)]))
-        :service?service.executionCapabilities():Object.fromEntries(Object.keys(FLAGS).map(kind => [kind, false]));
-      const fresh=selected&&(kinds.creator||kinds.referral);
+      const kinds=service?service.executionCapabilities():Object.fromEntries(Object.keys(FLAGS).map(kind => [kind, false]));
       return json(res, 200, { wallet:session.wallet, ...page, coins, enabled:true,kinds,
-        ...(fresh?{pairedFundingMode:'paired-private-v1'}:
-          {executionUnavailable:{code:'PAIRED_CLAIM_ARCHIVE_UNAVAILABLE',error:pairedClaimExecutionError().message}}) });
+        ...(service?{}:{executionUnavailable:{code:'PAIRED_CLAIM_ARCHIVE_UNAVAILABLE',error:pairedClaimExecutionError().message}}) });
     }
     const match = req.method === 'POST' ? url.pathname.match(ROUTE) : null;
     if (!match) return false;
@@ -141,17 +91,6 @@ export function createPairedTokenClaimRoutes({ store, referralSession, xSession 
       let request;
       try{
         const input=await body(req);
-        if(selected&&kind!=='x'&&input&&Object.hasOwn(input,'action')&&!Object.hasOwn(input,'recoveryOnly')){
-          res.setHeader('cache-control','no-store');
-          try{
-            const start=await selected.listingPins(req,session),generationId=start.generationId;
-            const before=pairedListingScope({pins:start,wallet,xUserId:await xUserOf(req),programId:programId(),generationId});
-            const result=await selected.dispatch(req,url,{mint,kind,input,wallet});
-            if(result.status!==200)return json(res,result.status,result.body);
-            const linked=await xUserOf(req),pins=await selected.listingPins(req,session);
-            return json(res,200,pairedPublicEnvelope(result.body,{pins,wallet,xUserId:linked,programId:programId(),generationId,before}));
-          }catch{return json(res,503,{error:'Check the saved pair-token original.',originalOnly:true,financialAdmission:false});}
-        }
         request=pairedReceiptRequest(input);
       }
       catch{return json(res,400,{error:'An exact saved pair-token receipt is required.',financialAdmission:false});}

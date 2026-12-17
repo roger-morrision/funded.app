@@ -69,7 +69,7 @@ export function tradeReferralPairedCoins(data){
   const coins=new Map();
   for(const row of data?.claims||[]){
     if(row.source!=='app-trade-fee'||row.quoteMint===SOL)continue;
-    const field={paid:'paid',claimable:'claimable','verification-pending':'pending','resume-ready':'pending'}[row.status];if(!field)continue;
+    const field={paid:'paid',claimable:'claimable','verification-pending':'pending'}[row.status];if(!field)continue;
     const key=`${row.mint}:${row.quoteMint}`,asset=typeof row.asset==='string'?row.asset:row.asset?.symbol;
     const symbol=asset&&!ADDRESS.test(asset)?asset:`${row.quoteMint.slice(0,4)}…${row.quoteMint.slice(-4)}`;
     if(!coins.has(key))coins.set(key,{mint:row.mint,quoteMint:row.quoteMint,paired:true,kind:'trade-referral',symbol,decimals:row.quoteDecimals,

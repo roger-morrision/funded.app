@@ -32,10 +32,11 @@ export function claimCoinRows(document,{summary,onClaimCoin,onCheckReceipt,prote
     if(protectAmounts){
       const status=document.createElement('small');status.className='payout-coin-status';
       status.append(labelledAssetAmounts(document,'span','Claimed',[sol(coin.paid)]),labelledAssetAmounts(document,'span','Unclaimed',[sol(coin.claimable)]));
-      if(coin.pending>0n)status.append(labelledAssetAmounts(document,'span','Verifying',[sol(coin.pending)]));
+      if(coin.pending>0n)status.append(labelledAssetAmounts(document,'span','Claim in progress',[sol(coin.pending)]));
       row.append(identity,labelledAssetAmounts(document,'span','Earned',[sol(coin.earned)]),status);
     }else row.append(identity,text('span',`Earned ${sol(coin.earned)}`),text('small',`Claimed ${sol(coin.paid)} · Unclaimed ${sol(coin.claimable)}`
-      +(coin.pending>0n?` · Verifying ${sol(coin.pending)}`:'')));
+      +(coin.pending>0n?` · Claim in progress ${sol(coin.pending)}`:'')));
+    if(coin.pending>0n)row.dataset.claimInProgress='true';
     if(coin.checkReceipt&&onCheckReceipt){
       const button=text('button','Check receipt','secondary-button');button.type='button';
       button.addEventListener('click',async()=>{
@@ -55,7 +56,11 @@ export function claimCoinRows(document,{summary,onClaimCoin,onCheckReceipt,prote
 }
 
 // `paired` lists pair-token coins (amounts in their own token) shown and claimed with the SOL ones.
-export function renderEarningsPanel(panel,{title,summary,claimLabel,buttonId,note,onClaim,onClaimCoin,onCheckReceipt,paired=[],protectAmounts=false}) {
+// While a claim is in progress the panel checks again by itself, so nobody needs to click
+// Claim a second time: the wallet's approval is already being sent and confirmed.
+const PROGRESS_REFRESH_MS=8000;
+export function renderEarningsPanel(panel,{title,summary,claimLabel,buttonId,note,onClaim,onClaimCoin,onCheckReceipt,onRefresh,paired=[],protectAmounts=false}) {
+  clearTimeout(panel.claimProgressTimer);
   panel.replaceChildren();
   panel.hidden=summary.total.earned<=0n&&!paired.length;
   if(panel.hidden)return;
@@ -68,10 +73,10 @@ export function renderEarningsPanel(panel,{title,summary,claimLabel,buttonId,not
     head.classList.add('payout-summary-row');totals.className='payout-summary-totals';
     totals.append(labelledAssetAmounts(document,'strong','Earned',parts('earned')),labelledAssetAmounts(document,'small','Claimed',parts('paid').length?parts('paid'):['0 SOL']),
       labelledAssetAmounts(document,'small','Unclaimed',parts('claimable').length?parts('claimable'):['0 SOL']));
-    if(parts('pending').length)totals.append(labelledAssetAmounts(document,'small','Verifying',parts('pending')));
+    if(parts('pending').length)totals.append(labelledAssetAmounts(document,'small','Claim in progress',parts('pending')));
   }else totals.append(text('strong',`Earned ${amounts(summary.total.earned,'earned')}`),document.createElement('br'),
     text('small',`Claimed ${amounts(summary.total.paid,'paid')} · Unclaimed ${amounts(summary.total.claimable,'claimable')}`
-      +(pending!=='0'?` · Verifying ${pending}`:'')));
+      +(pending!=='0'?` · Claim in progress ${pending}`:'')));
   head.append(totals);
   // One claim at a time: while any claim runs, every other claim button in the panel waits.
   const exclusive=action=>async()=>{
@@ -85,7 +90,15 @@ export function renderEarningsPanel(panel,{title,summary,claimLabel,buttonId,not
   const list=document.createElement('div');list.className='earnings-claim-coins';
   list.append(...claimCoinRows(panel.ownerDocument,{summary:{coins:[...summary.coins,...paired]},protectAmounts,
     onCheckReceipt:onCheckReceipt&&(mint=>exclusive(()=>onCheckReceipt(mint))()),onClaimCoin:onClaimCoin&&(mint=>exclusive(()=>onClaimCoin(mint))())}));
-  panel.append(text('h3',title),head,...(note?[text('p',note,'field-help')]:[]),list);
+  const progress=pending!=='0'?[text('p','Your claim is being sent and confirmed. This updates by itself; no need to claim again.','field-help claim-progress-note')]:[];
+  panel.append(text('h3',title),head,...progress,...(note?[text('p',note,'field-help')]:[]),list);
+  if(progress.length&&typeof onRefresh==='function'){
+    const timer=setTimeout(()=>{
+      if(panel.claimProgressTimer!==timer||!panel.isConnected||panel.dataset.claiming)return;
+      Promise.resolve(onRefresh()).catch(()=>{});
+    },PROGRESS_REFRESH_MS);
+    panel.claimProgressTimer=timer;
+  }
 }
 
 // Shown when the wallet session is missing or the list failed to load.

@@ -1,4 +1,4 @@
-import { isDeepStrictEqual } from 'node:util';import {ADMIN_EMAIL_AUTHORIZED} from '../admin-email-verification.mjs';import {buildV3PolicyApproval,buildV3PolicyDisbursement} from '../v3-policy-builders.mjs';import {verifyWalletPaidClaim,walletClaimExpiry,walletClaimRequest} from '../wallet-paid-claim.mjs';
+import { isDeepStrictEqual } from 'node:util';import {ADMIN_EMAIL_AUTHORIZED} from '../admin-email-verification.mjs';import {buildV3PolicyApproval,buildV3PolicyDisbursement} from '../v3-policy-builders.mjs';import {verifyWalletPaidClaim,walletClaimExpiry,walletClaimRequest} from '../wallet-paid-claim.mjs';import {appFirstClaimRequest,completeAppFirst} from '../app-first-claim.mjs';
 import bs58 from 'bs58';import {assertQaAncillaryActor} from '../community-qa-ancillary-budget.mjs';
 import { PublicKey, Transaction } from '@solana/web3.js';import {SharedRpcConnection as Connection} from '../rpc-connection.mjs';
 import {ensureMintAutomationV3} from '../mint-automation-v3.mjs';import {deriveMintPolicyV3} from '../../mint-router-v3.js';
@@ -24,7 +24,8 @@ import { signTransaction } from '../transaction-signing.mjs';
 import {recoverRecipientV3Claim,pendingV3Claim} from '../v3-recipient-claim-recovery.mjs';
 import {withFundingProofDeadline} from '../v3-funding-proof-deadline.mjs';
 import {ensureJournaledClaimAutomation,boundedClaimWork} from '../v3-claim-automation.mjs';
-import {createWalletClaimJobs,resumedClaimState} from '../v3-wallet-claim-jobs.mjs';
+import {createWalletClaimJobs} from '../v3-wallet-claim-jobs.mjs';
+import {claimReadinessAnswer,claimOriginalAnswer} from './v3-claim-wallet-steps.mjs';
 import {admitGenerationHttpSources} from '../devnet-generation-http.mjs';
 import {v3RewardFundingDestination} from '../v3-reward-funding-destination.mjs';
 import {verifyRecipientFunding} from '../v3-recipient-funding-verification.mjs';
@@ -388,43 +389,43 @@ export function createV3RewardFundingRoutes({ body, store, solanaCluster, solana
     }
     // Claims are paid for by the claimer's wallet (for X funding, the X owner's receiving wallet).
     const walletPayer=recipientClaim?claimSession.wallet:automatic&&kind==='creator-reward'&&input?.claimFeePayer||null;
-    if(walletPayer&&!input?.walletSignedTransaction){
+    // Manual claims: the app signs first (readiness, simulation, payout signature), the wallet last.
+    let presign=null;const stop=answer=>answer&&json(res,...answer),steps={claimRead,verifyReadiness,programId,solanaCluster,approvedHash,mint,launch,router:collection.router,store,state,ledger,ledgerKey,
+      recover:current=>recoverRecipientV3Claim({recipientClaim,kind,level,claimSession,settled,collectionSignature,state:current,store,ledger,solanaCluster,mint,programId,launch,authority,claimRead,loadFunding,retryState})};
+    if(walletPayer&&!recipientClaim&&!input?.walletSignedTransaction){
       const request=await walletClaimRequest({claimRead,wallet:walletPayer,instructions:payoutInstructions,
-        details:{mint,collectionSignature,...(level?{level}:{}),amountLamports:String(amount),recipient:recipient.toBase58()}});
-      json(res,...request);if(request[1].status!=='awaiting-wallet-signature')return true;
-      input=await awaitWalletInput(res);if(!input)return true;
+        details:{mint,collectionSignature,amountLamports:String(amount),recipient:recipient.toBase58()}});
+      json(res,...request);if(request[1].status!=='awaiting-wallet-signature'||!(input=await awaitWalletInput(res)))return true;
       if(!walletClaimCurrent())return json(res,401,{error:'Sign in with the earning wallet again.'});
-      const fresh=await resumedClaimState({store,state,mint,ledger,keys:[ledgerKey]});
-      if(fresh.original){
-        const original=await recoverRecipientV3Claim({recipientClaim,kind,level,claimSession,settled,collectionSignature,
-          state:fresh.current,store,ledger,solanaCluster,mint,programId,launch,authority,claimRead,loadFunding,retryState});
-        if(original)return json(res,original.status,original.data);
-        if(!isDeepStrictEqual(fresh.current[ledger][ledgerKey],state[ledger]?.[ledgerKey]))
-          return json(res,409,{error:'The original claim changed. Review its payment before preparing again.'});
-      }
-      if(fresh.changed)return json(res,409,{error:'The frozen claim source changed. Review this claim again.'});
-      try{const ready=await claimRead(({connection})=>verifyReadiness({connection,programId,cluster:solanaCluster,
-        expectedProgramDataSha256:approvedHash,mint,creatorWallet:launch.creatorWallet,
-        initialAuthority:launch.pumpFeeRoute.initialAuthority,split:launch.pumpFeeRoute.protocolSplit}));
-        if(!ready.ready||ready.configuredRouter!==collection.router)return json(res,503,{error:'The current claim deployment is not verified.',retryable:true});
-      }catch{return json(res,503,{error:'Current claim readiness is unavailable. Retry this original claim.',retryable:true});}
+      if(stop(await claimOriginalAnswer(steps)||await claimReadinessAnswer(steps)))return true;
+    }
+    if(walletPayer&&recipientClaim){
+      if(!preparationAvailable(res))return json(res,409,{code:'WALLET_APPROVAL_EXPIRED',error:'This approval expired. Claim again to approve a fresh one.'});
+      if(stop(await claimReadinessAnswer(steps)))return true;
+      let prepared;try{prepared=await appFirstClaimRequest({claimRead,wallet:walletPayer,instructions:payoutInstructions,signers:[authority],
+        details:{mint,collectionSignature,...(level?{level}:{}),amountLamports:String(amount),recipient:recipient.toBase58()}});}
+      catch(error){return json(res,error?.status||503,{error:error?.status?error.message:'This claim could not be prepared. Retry shortly.',retryable:true});}
+      json(res,...prepared.response);if(prepared.response[1].status!=='awaiting-wallet-signature'||!(input=await awaitWalletInput(res)))return true;
+      presign=prepared.presigns[0];
+      if(!walletClaimCurrent())return json(res,401,{error:'Sign in with the earning wallet again.'});
+      if(stop(await claimOriginalAnswer(steps)))return true;
     }
     let latest=null,walletSigned=null;
     try{
       if(walletPayer){
-        walletSigned=verifyWalletPaidClaim({signedTransaction:input.walletSignedTransaction,instructions:payoutInstructions,wallet:walletPayer,authority:authority.publicKey});
+        walletSigned=presign?completeAppFirst({signed:input.walletSignedTransaction,presign}).transaction:verifyWalletPaidClaim({signedTransaction:input.walletSignedTransaction,instructions:payoutInstructions,wallet:walletPayer,authority:authority.publicKey});
         const expiry=await claimRead(({connection})=>walletClaimExpiry(connection,walletSigned));
         if(expiry===null)return json(res,409,{error:'The wallet approval expired. Claim again.',code:'WALLET_APPROVAL_EXPIRED'});
         latest={lastValidBlockHeight:expiry};
       }else if(operatorSigned)latest=recipientClaim?await claimRead(({connection})=>connection.getLatestBlockhash('finalized')):await connection.getLatestBlockhash('finalized');}
-    catch(error){if(error?.status)return json(res,error.status,{error:error.message});if(!recipientClaim)throw error;return json(res,503,{error:'A recent payout blockhash is unavailable. Retry shortly.',retryable:true});}
+    catch(error){if(error?.status)return json(res,error.status,{error:error.message,...(error.code?{code:error.code}:{})});if(!recipientClaim)throw error;return json(res,503,{error:'A recent payout blockhash is unavailable. Retry shortly.',retryable:true});}
     const transaction = walletSigned || (operatorSigned ? new Transaction({feePayer:authority.publicKey,
       recentBlockhash:latest.blockhash})
       .add(...(Array.isArray(payoutInstructions)?payoutInstructions:[payoutInstructions]))
       : verifyTransaction({ signedTransaction:input.creatorSignedTransaction,
         instruction:payoutInstructions, authority:authority.publicKey,creator:launch.creatorWallet }));
     try{
-      if(walletFundingClaim)await claimWork(()=>signTransaction(transaction,[authority],{mode:'partial'}));
+      if(presign){/* Already carries the payout signature from preparation. */}else if(walletFundingClaim)await claimWork(()=>signTransaction(transaction,[authority],{mode:'partial'}));
       else await signTransaction(transaction,[authority],{mode:'partial'});
     }catch(error){if(!walletFundingClaim)throw error;return json(res,503,{error:'Payout signing did not finish. Retry this claim shortly.',retryable:true});}
     const signature = bs58.encode(transaction.signature);
