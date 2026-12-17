@@ -8483,6 +8483,26 @@
           "text": "row.signature = await sendAndConfirmTransaction(connection, tx, [key], { commitment: 'confirmed' });"
         }
       ]
+    },
+    {
+      "id": "server/x-wallet-rebroadcast.mjs:21:24:sendRawTransaction",
+      "file": "server/x-wallet-rebroadcast.mjs",
+      "line": 21,
+      "column": 24,
+      "operation": "sendRawTransaction",
+      "source": "try{await connection.sendRawTransaction(Buffer.from(attempt.transactionBase64,'base64'),{skipPreflight:true,maxRetries:0});}",
+      "sourceSha256": "d78bfcac7849ddc316c623030e6853ba445d5df2364b9a1653b51b80d6a558ba",
+      "classification": "unsupported-unverified",
+      "callPath": [
+        "server/x-wallet-rebroadcast.mjs:rebroadcastXOriginal (nearest lexical function; nested dispatch not independently proved) -> sendRawTransaction at 21:24"
+      ],
+      "rationale": "Re-sends only the exact archived X original wire (same message and signatures, so the same signature id) after its transport was authorized, while unseen by the cluster and its blockhash is valid, and after the caller re-runs its current authorization checks. Not used for QA source actors or generation reward originals. Retained as an unresolved boundary like the original send; do not infer global custody coverage from this listing.",
+      "evidence": [
+        {
+          "file": "server/x-wallet-rebroadcast.mjs",
+          "text": "try{await connection.sendRawTransaction(Buffer.from(attempt.transactionBase64,'base64'),{skipPreflight:true,maxRetries:0});}"
+        }
+      ]
     }
   ],
   "contextFiles": {
@@ -8657,6 +8677,7 @@
     "server/wallet-paid-claim.mjs": "7a20ff11e48ac00dfbef12ca98b6705d10d5ab0c9514af7c470948ed66a9ef29",
     "server/wallet-referral-proof.mjs": "3fa7e0e4c25ab1eb2bfc320d2944dfc4707109db1a0add49f1686bf0f4987993",
     "server/x-profit-proof.mjs": "b499b4f804d43bc1030a9dec58632a7b3bbd93ddfee9dd3eed64e79add1443c3",
+    "server/x-wallet-rebroadcast.mjs": "caa00d65c340f422abca3515548eaa278e5f6036e763717475b73ac7b94c211a",
     "server/x-wallet-reward-transport.mjs": "90371116fca6b4c7dfdbcf6478534ac07761961578d5e58eeceb54a0259de252",
     "src/app/controllers/boost-checkout.js": "0eed7089eeaa8befc01bef8d89d19b8d5b48c27cd17ccc018f8c3568584a0a30",
     "src/app/controllers/community-claims.js": "5912f6f83bd32dbcd1599a4584c9a2de3c3f59c6c59bc446426be534bcedf614",
