@@ -1,6 +1,6 @@
 import assert from'node:assert/strict';
 import{PublicKey,Transaction}from'@solana/web3.js';
-import bs58 from'bs58';
+import bs58 from'bs58';import nacl from'tweetnacl';
 import{X_WALLET_MAX_PRIORITY}from'./x-wallet-reward-proof.mjs';
 const own=(data,key)=>{const descriptor=Object.getOwnPropertyDescriptor(data,key);if(!descriptor)return undefined;assert(Object.hasOwn(descriptor,'value'),'Public X fields must be plain data.');return descriptor.value;};
 const record=data=>{assert(data&&typeof data==='object'&&!Array.isArray(data)&&[Object.prototype,null].includes(Object.getPrototypeOf(data)));return data;};
@@ -36,7 +36,11 @@ export function projectXWalletApproval(input,binding){
  const data=record(input),out={...identity(data,binding),status:'awaiting-wallet-signature',mode:'x-recipient-wallet-v1'},read=name=>own(data,name);
  assert(read('status')==='awaiting-wallet-signature'&&read('mode')===out.mode&&hash(read('walletApprovalId')));out.walletApprovalId=read('walletApprovalId');const phase=read('phase');assert(['automation','vault','funding','reserve','cycle','payout'].includes(phase)&&(!binding.phases||binding.phases.includes(phase)));out.phase=phase;
  assert(read('recipient')===binding.wallet&&read('feePayer')===binding.wallet&&read('accountRentPayer')===binding.authority);key(binding.authority);out.recipient=binding.wallet;out.feePayer=binding.wallet;out.accountRentPayer=binding.authority;
- const encoded=read('transaction');assert(typeof encoded==='string'&&encoded.length<=1644&&/^[A-Za-z0-9+/]+={0,2}$/.test(encoded));const bytes=Buffer.from(encoded,'base64');assert(bytes.length<=1232&&bytes.toString('base64')===encoded);const tx=Transaction.from(bytes);assert(tx.signatures.length===2&&tx.signatures.every(s=>s.signature===null)&&String(tx.feePayer)===binding.wallet&&String(tx.signatures[1].publicKey)===binding.authority,'Only the exact public unsigned approval is exposable.');out.transaction=encoded;
+ const encoded=read('transaction');assert(typeof encoded==='string'&&encoded.length<=1644&&/^[A-Za-z0-9+/]+={0,2}$/.test(encoded));const bytes=Buffer.from(encoded,'base64');assert(bytes.length<=1232&&bytes.toString('base64')===encoded);const tx=Transaction.from(bytes);assert(tx.signatures.length===2&&tx.signatures[0].signature===null&&String(tx.feePayer)===binding.wallet&&String(tx.signatures[1].publicKey)===binding.authority,'Only the exact public approval is exposable.');out.transaction=encoded;
+ // An app-first approval already carries the app's valid signature; the wallet slot stays empty and it signs last.
+ const presigned=read('authorityPresigned');assert(presigned===undefined||presigned===true);const appSig=tx.signatures[1].signature;
+ if(presigned)assert(appSig&&nacl.sign.detached.verify(tx.serializeMessage(),appSig,new PublicKey(binding.authority).toBytes()),'The co-signed X approval lacks a valid app signature.');else assert(appSig===null,'Only the exact public unsigned approval is exposable.');
+ if(presigned)out.authorityPresigned=true;
  for(const name of['amountLamports','grossRewardLamports','plannedRewardLamports']){const v=read(name);if(v!==undefined){assert(decimal(v,true));out[name]=v;}}
  assert(out.grossRewardLamports!==undefined||out.plannedRewardLamports!==undefined);const funding=read('fundingVerified');if(funding!==undefined){assert(funding===false);out.fundingVerified=false;}
  const fundingRecipient=read('fundingRecipient');if(fundingRecipient!==undefined)out.fundingRecipient=key(fundingRecipient);const principal=read('principalPayer');assert(['category-vault','reward-vault'].includes(principal));out.principalPayer=principal;
