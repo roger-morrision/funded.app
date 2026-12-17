@@ -66,13 +66,34 @@ export function createRewardIdentityController(appState) {
     const idleLabel=button.textContent;button.textContent='Claiming…';
     const progress=createClaimProgress(document.querySelector('#sol-claim-progress'),
       {explorerHref:signature=>`https://explorer.solana.com/tx/${encodeURIComponent(signature)}${appState.APP_EXPLORER_QUERY||''}`});
-    let phase,providerWaiting=false,lastProgressKey='';
+    let phase,providerWaiting=false,lastProgressKey='',paidEarly=false,flowDone=false;
     const showProgress=stage=>{
+      if(paidEarly)return;
       const copy=xClaimProgressCopy({stage,phase});if(!copy)return;
       const key=`${stage}:${copy.phase||''}`;status.textContent=copy.status;
       progress.note(copy.note,{resetClock:key!==lastProgressKey});lastProgressKey=key;
     };
     progress.start();
+    // Show paid as soon as the wallet-approved payout is confirmed on Solana. The server's
+    // finalized check keeps running; its result replaces this, or the claim stays pending.
+    const watchPayout=async(data,signed)=>{
+      try{
+        if(data?.phase!=='payout'||typeof signed?.walletSignedTransaction!=='string')return;
+        const {Transaction}=await appState.getSolana(),tx=Transaction.from(appState.base64ToBytes(signed.walletSignedTransaction));
+        const first=tx.signatures[0];if(String(first?.publicKey)!==session.address||!first.signature)return;
+        const payout=appState.bs58.encode(first.signature);
+        for(let n=0;n<90&&!flowDone;n++){
+          await new Promise(resolve=>setTimeout(resolve,1000));if(flowDone)return;
+          const rpc=await appState.getTradePreviewConnection();
+          const seen=(await rpc.getSignatureStatuses([payout]).catch(()=>null))?.value?.[0];
+          if(seen?.err)return;
+          if(['confirmed','finalized'].includes(seen?.confirmationStatus)){
+            if(flowDone)return;paidEarly=true;progress.paid({amountLamports:data.amountLamports,signature:payout});button.textContent='Paid';
+            status.textContent='X reward paid. Confirmed on Solana; the final check finishes in the background.';return;
+          }
+        }
+      }catch{}
+    };
     // One click pays every ready X reward of this token in a single payout.
     try {
       status.textContent='Verifying your X rewards on-chain and preparing the claim. This can take a minute…';
@@ -80,20 +101,28 @@ export function createRewardIdentityController(appState) {
         ensureSession:s=>appState.walletSignIn.ensure(s,{interactive:true}),assertCurrent:s=>appState.assertWalletSessionCurrent(s),
         request:walletPayingRequest(appState,session,undefined,{
           onApprovalRequested:()=>{providerWaiting=true;showProgress('awaiting-wallet');},
-          onApprovalSigned:()=>{providerWaiting=false;showProgress('wallet-signed');}}),
+          onApprovalSigned:(data,signed)=>{providerWaiting=false;showProgress('wallet-signed');void watchPayout(data,signed);}}),
         onProgress:event=>{
+          if(paidEarly)return;
           if(event.phase)phase=event.phase;
           showProgress(event.stage==='awaiting-wallet'&&!providerWaiting?'preparing':event.stage);
         },
         onStep:id=>progress.step(id),
-        onVerifying:(_,check,total)=>{progress.note(`Still verifying every reward of this token on-chain (check ${check} of ${total}). This can take a minute.`);
+        onVerifying:(_,check,total)=>{if(paidEarly)return;progress.note(`Still verifying every reward of this token on-chain (check ${check} of ${total}). This can take a minute.`);
           status.textContent='Verifying every reward of this token on-chain before paying. This can take a minute…';}});
-      clearClaimInProgress({kind:'x',wallet:session.address,key:mint});
+      flowDone=true;clearClaimInProgress({kind:'x',wallet:session.address,key:mint});
       progress.success({amountLamports:proof.amountLamports,signature:proof.payment.signature});
       status.textContent='X rewards paid and verified.';
       try { await appState.refreshXClaims(); }
       catch { status.textContent='X rewards paid and verified. Refresh Rewards to update the list.'; }
     } catch(error) {
+      flowDone=true;
+      if(paidEarly&&!unusableXWalletApproval(error,{mint,wallet:session.address})){
+        // The payout is already confirmed on Solana; the list catches up when the server finishes.
+        markClaimInProgress({kind:'x',wallet:session.address,key:mint});
+        status.textContent='X reward paid. Confirmed on Solana; the final check finishes in the background.';
+        void appState.refreshXClaims().catch(()=>{});return;
+      }
       status.textContent=error.message||'V3 X payout is unavailable.';
       if(unusableXWalletApproval(error,{mint,wallet:session.address}))progress.blocked(error.message);
       else if(error?.originalOnly===true||[WALLET_CLAIM_PENDING,'X_WALLET_CLAIM_PENDING','X_WALLET_APPROVAL_STOPPED','X_WALLET_ORIGINAL_PENDING'].includes(error?.code)){

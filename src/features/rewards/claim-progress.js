@@ -11,7 +11,7 @@ const sol = lamports => {
 };
 
 export function createClaimProgress(root, { explorerHref = () => '', now = Date.now, schedule = setInterval, cancel = clearInterval } = {}) {
-  if (!root) return { start() {}, step() {}, note() {}, success() {}, pending() {}, blocked() {}, fail() {}, stop() {} };
+  if (!root) return { start() {}, step() {}, note() {}, success() {}, paid() {}, pending() {}, blocked() {}, fail() {}, stop() {} };
   const doc = root.ownerDocument;
   const el = (tag, className, text) => { const node = doc.createElement(tag); if (className) node.className = className; if (text != null) node.textContent = text; return node; };
   let current = null, startedAt = 0, stepStartedAt = 0, noteText = '', timer = null, finished = false;
@@ -49,6 +49,17 @@ export function createClaimProgress(root, { explorerHref = () => '', now = Date.
       const box = el('div', 'claim-result paid');
       box.append(el('strong', '', `Claimed ${sol(amountLamports)} SOL`),
         el('span', '', ` in ${Math.max(1, Math.round((now() - startedAt) / 1000))}s. Finalized on Solana and verified.`));
+      const href = signature ? explorerHref(signature) : '';
+      if (href) { const link = el('a', '', 'View payout transaction'); link.href = href; link.target = '_blank'; link.rel = 'noopener noreferrer'; box.append(doc.createElement('br'), link); }
+      root.append(box);
+    },
+    // The wallet-approved payout is confirmed on Solana; the server's final check continues.
+    paid({ amountLamports, signature = '' } = {}) {
+      if (finished) return;
+      cancel(timer); timer = null; finished = true; renderSteps();
+      const box = el('div', 'claim-result paid');
+      box.append(el('strong', '', `Paid ${sol(amountLamports)} SOL`),
+        el('span', '', ` in ${Math.max(1, Math.round((now() - startedAt) / 1000))}s. Confirmed on Solana; the final check finishes in the background.`));
       const href = signature ? explorerHref(signature) : '';
       if (href) { const link = el('a', '', 'View payout transaction'); link.href = href; link.target = '_blank'; link.rel = 'noopener noreferrer'; box.append(doc.createElement('br'), link); }
       root.append(box);

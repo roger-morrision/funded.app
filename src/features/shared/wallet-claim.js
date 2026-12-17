@@ -283,7 +283,7 @@ export function walletClaimSigner(appState,session,{onApprovalRequested=()=>{}}=
 // One claim on its own: its request asks the wallet for approval when needed.
 export const walletPayingRequest=(appState,session,request=(...args)=>appState.apiRequest(...args),{onApprovalRequested,onApprovalSigned=()=>{}}={})=>{
   const sign=walletClaimSigner(appState,session,{onApprovalRequested});
-  return walletPaying(request,async data=>{const signed=await sign([data]);onApprovalSigned();return signed[0];});
+  return walletPaying(request,async data=>{const signed=await sign([data]);onApprovalSigned(data,signed[0]);return signed[0];});
 };
 
 // Runs several claims at once and asks the wallet once for every transaction they need.
