@@ -38,3 +38,18 @@ Rollback (app only):
 docker compose -p richpad-mainnet -f /opt/richpad/readiness-inventory-20261213T094511Z/financial-lifecycle-rollout-plans-v1/mainnet/f1dc7a2aae711a660c7b72b145b3852e5fa6b878/20261213T162337250011Z/app.8a1ba0b70ce7065e5a42b8da4b544f5a00270997-entry-mc-share.private.json \
   up -d --no-deps --no-build --pull never app
 ```
+
+## Frontend hotfix 97e34440 — 17 December 2026
+
+Post-buy **Call now** now posts the call and then opens the token page; no second Post click is needed there. Hotfix branch `hotfix/post-buy-call-on-a9299a52`: live `a9299a52` plus a cherry-pick of `ea0d499f`, which touches only `src/features/callouts/post-buy-call.js` and `composer-intent.js`. Later `main` commits were not shipped.
+
+Build (`tmp/mainnet-deploy/build-postbuy-call.sh`): reuses the LF source kept at `/opt/richpad/mainnet/a9299a52…-main-release/cand`, and uploads only the two changed files. First it rebuilt `a9299a52` with the live build arguments; that `/app/dist` is byte-identical to live. Candidate image `sha256:163e7d3909909448ce74a89390f0b6456057b3f6044d698039b745854ce463e0` differs from live only in frontend assets, `index.html`, `build-settings.json` and the two source files. `server/` and `node_modules` are unchanged. Image config differs only in build ID and revision label. Public `build-settings.json` differs only in `sourceDigest`, which is now `c7860f8f…`.
+
+Switch (`tmp/mainnet-deploy/switch-97e34440-app.sh`): it used the same locks and gates as the a9299a52 switch, against the current compose sha256 `f537cb5f…`. The resolved-config diff was 4 lines (image and `FUNDED_BUILD_ID`). Backup: `/opt/richpad/backups/mainnet/richpad-mainnet-20261217T035350Z.dump`. The app was healthy after 15 s with 0 restarts and no log errors. Only `app` changed. Record: `/opt/richpad/mainnet/97e34440…-post-buy-call/final.json`. Verified after the switch: `/api/status` and `/api/capabilities` report build `97e34440…`, `mainnet-beta` and `mainnetActivationAuthorized:false`; `/api/health` reports `ok:true` with mint `Bv1a7…`. Fee owner `M1Hf…` and 100 bps are unchanged, and the new chunks are served.
+
+Rollback (app only):
+
+```bash
+docker compose -p richpad-mainnet -f /opt/richpad/readiness-inventory-20261213T094511Z/financial-lifecycle-rollout-plans-v1/mainnet/f1dc7a2aae711a660c7b72b145b3852e5fa6b878/20261213T162337250011Z/app.a9299a525ef2311d621e9d54a898d91a956aa497-main-release.private.json \
+  up -d --no-deps --no-build --pull never app
+```
