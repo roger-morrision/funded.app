@@ -167,11 +167,15 @@ export function createV3XClaimRoutes({ store, rewardStore, generation, xSession,
       return result;
     };
     // A single claim started before batching resumes on its own schedule, never in a batch.
+    let resumedPaid = null;
     if (!open.length) for (const [key, row] of Object.entries(state.v3XClaims || {})) {
       if (row.mint !== mint || row.xUserId !== userId || row.batchId || row.status === 'paid' || !existing[`direct:x:${key}`]) continue;
       const resumed = await executeSingle(key);if(!resumed)return true;
       if (resumed.status !== 200) return json(res, resumed.status, resumed.data);
+      resumedPaid = { ...resumed.data, collections:[...(resumedPaid?.collections || []), key] };
     }
+    // The resumed single claim is this request's answer when nothing else is ready.
+    if (!sources.length && resumedPaid) return json(res, 200, resumedPaid);
     if (!sources.length) {
       // A lost final HTTP response must still resolve to its retained paid original.
       const candidates=Object.values(existing).filter(p=>p.kind==='x'&&p.mint===mint&&p.status==='paid'&&p.feePayerMode==='recipient-wallet-v1'&&p.xClaim?.wallet===wallet&&p.xClaim?.userId===userId&&p.batch?.sources?.length>1)
