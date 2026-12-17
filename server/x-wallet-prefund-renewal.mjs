@@ -9,6 +9,7 @@ import {prepareWalletPaidClaim,verifyWalletPaidClaim} from './wallet-paid-claim.
 import {assertXPrefundingContext,xPrefundingStageTransaction} from './x-wallet-prefund-proof.mjs';
 import {X_WALLET_MAX_PRIORITY} from './x-wallet-reward-proof.mjs';
 import {trackProcessOperation} from './process-lifecycle.mjs';
+import {presignXWalletDraft} from './x-wallet-presign.mjs';
 const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
 const safe=value=>Number.isSafeInteger(value)&&value>=0;
 const hex=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value);
@@ -42,6 +43,11 @@ function lineage(record,a){
  assert(hash(old)===a.priorAttemptHash&&digest(Buffer.from(old.walletSignedTransaction,'base64'))===a.priorWalletWireSha256
   &&entry.originalHash===a.priorAttemptHash&&use.originalHash===a.priorAttemptHash);
  const active=record.attempts?.funding;
+ // After the renewal, the phase transport may replace its co-signed draft near expiry (never a signed original).
+ if(active?.walletApprovalId!==use.walletApprovalId){
+  assert(!active||(active.contextHash===a.contextHash&&active.phase===PHASE&&active.presign&&active.walletApprovalId!==a.priorWalletApprovalId),'The renewed X approval changed.');
+  return true;
+ }
  assert(active?.contextHash===a.contextHash&&active.phase===PHASE&&active.walletApprovalId===use.walletApprovalId
   &&hex(use.requestHash)&&hash(active.request)===use.requestHash&&active.walletApprovalId!==a.priorWalletApprovalId);
  return true;
@@ -91,7 +97,7 @@ async function proveExpired(connection,context,tx,a,fresh){
  return{genesisHash:context.genesisHash,signature:a.priorWalletSignature,actualBlockhash:tx.recentBlockhash,
   signatureAbsent:true,transactionAbsent:true,withdrawalAbsent:true,blockhashInvalid:true,slots};
 }
-async function freshDraft(connection,context,old,now,fresh){
+async function freshDraft(connection,context,old,now,fresh,authority){
  const [latest,slot,rent,height]=await readNativeFacts(
   ()=>connection.getLatestBlockhash('confirmed'),()=>connection.getSlot('confirmed'),
   ()=>connection.getMinimumBalanceForRentExemption(121,'confirmed'),()=>connection.getBlockHeight('confirmed'));
@@ -112,8 +118,13 @@ async function freshDraft(connection,context,old,now,fresh){
   maximumNetworkFeeLamports:String(10000+X_WALLET_MAX_PRIORITY),maximumPriorityFeeLamports:String(X_WALLET_MAX_PRIORITY),maximumWalletDebitLamports:String(10000+X_WALLET_MAX_PRIORITY),
   authorityAccountRentLamports:String(rent),authorityAccountRentItems:[{size:121,lamports:rent}],accountRentPayer:context.authority,
   message:`Your receiving wallet pays this funding transaction's network fee. Account rent is paid by the app authority; the gross reward is unchanged.`};
- return{version:1,schema:'x-recipient-wallet-original-v1',phase:PHASE,contextHash:context.hash,state:'awaiting-wallet',request,walletApprovalId,
+ const draft={version:1,schema:'x-recipient-wallet-original-v1',phase:PHASE,contextHash:context.hash,state:'awaiting-wallet',request,walletApprovalId,
   blockhash:latest.blockhash,lastValidBlockHeight:latest.lastValidBlockHeight,rentLamports:rent,createdAt:new Date(now()).toISOString()};
+ // App signs first, like every other X phase: the wallet's approval is the last step. The funding
+ // withdrawal account is created with `init` at a fixed address, so this original can never pay twice.
+ if(authority){const signed=await presignXWalletDraft({connection,authority,transactionBase64:transaction,slot});fresh();
+  request.authorityPresigned=true;request.transaction=signed.transaction;draft.presign=signed.presign;}
+ return draft;
 }
 
 // Trusted internal factory permits synthetic signatures in offline fixtures.
@@ -128,7 +139,7 @@ export function createXWalletPrefundingRenewal(admission){
   &&hash(a.memberRecordHashes.map(s=>s.source).sort())===hash(a.sourceManifest.sources.map(s=>s.source).sort())
   &&a.memberRecordHashes.every(s=>hex(s.hash))&&a.sourceManifest.sources.reduce((sum,s)=>sum+BigInt(s.amount),0n)===812818n);
  if(a.priorRenewalLineage){const p=a.priorRenewalLineage;assert(p.archiveLength===1&&typeof p.admissionId==='string'&&p.admissionId!==a.admissionId&&hex(p.useHash)&&hex(p.archiveHash),'Only one pinned predecessor renewal is admitted.');}
- return async function renew({context,store,connection,getRecord,assertCurrent,authorize,input={},readOuterUserFees,now=Date.now}){
+ return async function renew({context,store,connection,getRecord,assertCurrent,authorize,input={},readOuterUserFees,now=Date.now,authority=null}){
   // Exact scope before any renewal-specific read, parse, RPC or mutation.
   if(context?.cluster!=='devnet'||context.genesisHash!==SOLANA_GENESIS.devnet||context.wallet!==a.wallet
    ||context.intent?.mint!==a.mint||context.hash!==a.contextHash)return false;
@@ -157,7 +168,7 @@ export function createXWalletPrefundingRenewal(admission){
     if(readOuterUserFees){assertOuterState=await readOuterUserFees.captureRenewalGuard();assert(typeof assertOuterState==='function');fresh();}
     const proof=await proveExpired(connection,context,tx,a,fresh);fresh();
     const [draft]=await Promise.all([
-     trackProcessOperation('x-prefund-renewal-draft',()=>freshDraft(connection,context,old,now,fresh)),
+     trackProcessOperation('x-prefund-renewal-draft',()=>freshDraft(connection,context,old,now,fresh,authority)),
      trackProcessOperation('x-prefund-renewal-authorization',()=>assertCurrent()),
     ]);
     fresh();await readOuterUserFees?.assertFreshAuthorization?.();fresh();assert(authorize());return{proof,draft};

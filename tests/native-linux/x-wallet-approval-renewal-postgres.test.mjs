@@ -26,12 +26,13 @@ test('real PostgreSQL serializes one-use renewal and preserves the expired origi
  assert(results.every(row=>row.status===202));assert.equal(results[0].data.walletApprovalId,results[1].data.walletApprovalId);
  let record=f.getRecord(await f.store.read());assert.equal(record.approvalRenewalArchive.length,1);
  assert.equal(hash(record.approvalRenewalArchive[0].original),f.admission.priorAttemptHash);
- assert.equal(f.signs,0);assert.equal(f.sends,0);
+ // The renewed approval is co-signed when prepared (app first); nothing is sent before the wallet approves.
+ const presigned=f.signs;assert(presigned>=1);assert.equal(f.sends,0);
  const draftCount=f.latest;await pool.end();pool=new pg.Pool(config);f.store=repo();f.readOuterUserFees=await reader();
  const resumed=await f.run(renew());assert.equal(resumed.data.walletApprovalId,results[0].data.walletApprovalId);assert.equal(f.latest,draftCount);
- assert.equal((await f.run(renew(),f.approve(resumed))).status,200);assert.equal(f.signs,1);assert.equal(f.sends,1);
+ assert.equal((await f.run(renew(),f.approve(resumed))).status,200);assert.equal(f.signs,presigned);assert.equal(f.sends,1);
  await pool.end();pool=new pg.Pool(config);f.store=repo();f.readOuterUserFees=await reader();
- assert.equal((await f.run(renew())).status,200);assert.equal(f.signs,1);assert.equal(f.sends,1);
+ assert.equal((await f.run(renew())).status,200);assert.equal(f.signs,presigned);assert.equal(f.sends,1);
  record=f.getRecord(await f.store.read());assert.equal(record.approvalRenewalArchive.length,1);
  assert.equal(hash(record.approvalRenewalArchive[0].original),f.admission.priorAttemptHash);
  const persisted=await pool.query("select payload from state_entities where bucket='v3CreatorRewardFunding'");

@@ -63,7 +63,7 @@ export async function executeXWalletPrefunding({store,connection,authority,progr
    const ready=await verifyReadiness({connection,programId,cluster:'devnet',expectedProgramDataSha256:approvedHash,mint,creatorWallet:i.creator,initialAuthority:i.initialAuthority,split:i.split});assert(ready?.ready&&ready.protectedPolicy,'Current X funding deployment or policy is not verified.');};
   const assertFreshAuthorization=readOuterUserFees?.assertFreshAuthorization;
   if(!boundary.selected())await renewExpiredApproval({store,connection,context,getRecord,assertCurrent:async()=>{await assertCurrent();await assertFreshAuthorization?.();},
-   input,readOuterUserFees,now,authorize:()=>expiresAt>now()&&authorize()});
+   input,readOuterUserFees,now,authority,authorize:()=>expiresAt>now()&&authorize()});
   let consumed=false;record=getRecord(await store.read());
   if(input.walletSignedTransaction){assert(/^[a-f0-9]{64}$/.test(input.walletApprovalId));const prior=Object.values(record.attempts).find(a=>a.walletApprovalId===input.walletApprovalId);
    // A co-signed approval the wallet changed is retained without the app signature it was given.
