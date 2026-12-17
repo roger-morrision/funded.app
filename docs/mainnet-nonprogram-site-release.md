@@ -19,3 +19,22 @@ The two observed environment values `FUNDED_MINT_FEE_ROUTER_ENABLED` and `FUNDED
 5. Verify both containers healthy and public HTTPS build revision, frontend hash, cluster, genesis, mint, fee policy and activation state after the switch. On mismatch, preserve the failed candidate and reconcile observed container/image state before restoring the exact retained old revision. Do not trigger worker or financial canaries as part of a site-only switch.
 
 The current code supplies the dry-run gate and procedure, **not** the remote executor or a candidate image. A live release still needs a fresh candidate build, exact current-state capture, reviewed Compose diff, serialized switch/rollback implementation, and independent post-switch checks. Pushing `main` runs repository CI checks; no automatic richpad.fun deployment was established from the checked-in workflow or historical Render configuration.
+
+## Full main release a9299a52 — 17 December 2026
+
+The owner chose a full release of `main` over another overlay hotfix. Live app `8a1ba0b70ce7065e5a42b8da4b544f5a00270997` (image `sha256:a690dc46…3ab0`) was replaced by `a9299a525ef2311d621e9d54a898d91a956aa497` (image `sha256:a739a231789accac02f14cca2145246036ab1d45a5d386f909074c366e3a54a2`). That covers 154 commits; among them, the Quick Buy progress label fix `31f328ed`. The 16 December hotfix branches were merged back into `main` by `a9299a52` without changing any file content. **Only `app` was switched.** `rpc-gateway` stays on `f1dc7a2a` (`sha256:51fa3955…`): its source changes since then apply only to Devnet reset-preview mode.
+
+Pre-release review: the new boot components are inert on Mainnet without their environment selectors. Those components are Devnet app selection and generation admission, the custody runtime, and `createMainnetLaunchApplication`, which needs `FUNDED_MAINNET_LAUNCH_DEPLOYMENT`. The live app sets none of these selectors. Schema changes are additive `CREATE TABLE/INDEX IF NOT EXISTS` only, so rolling back to `8a1ba0b7` is schema-safe. `main` adds `trade-status` to the Mainnet mobile-wallet relay POST allowlist in `server/network-write-policy.mjs`; that path lets Phantom-on-phone Quick Buy poll its status. The bind-mounted host `config/marketing-agency.js` matches the candidate copy (sha256 `183503f2…`). `npm run check` passed. `npm run review:local` reported 78 passed, 6 skipped, 0 failed.
+
+Build: an LF `git -c core.autocrlf=false archive` of `a9299a52` (sha256 `b9b01db6…`) was built on the server with the live Mainnet build arguments (`tmp/mainnet-deploy/build-entrymc-candidate.sh`). Its `build-settings.json` public identity equals live: Mainnet, mint `Bv1a7…`, fee recipient `M1Hf…`, 100 bps, and empty router and pool. Image config differs only in `FUNDED_BUILD_ID`.
+
+Switch: `tmp/mainnet-deploy/switch-a9299a52-app.sh`. It runs under both release locks and has two gates: a drift gate on image, compose label and compose sha256 `1ffcdd81…`, and a resolved-config gate (4 changed lines, image and `FUNDED_BUILD_ID` only). It took a fresh backup, `/opt/richpad/backups/mainnet/richpad-mainnet-20261217T005234Z.dump`, then ran `up -d --no-deps --no-build --pull never app`, which was healthy after 15 s. New compose: `…/20261213T162337250011Z/app.a9299a52…-main-release.private.json`. Record: `/opt/richpad/mainnet/a9299a52…-main-release/final.json`. Of the 7 `richpad-*` containers, only `app` changed, and no `funded-vip-devnet-*` container changed.
+
+Verified after the switch: `/api/status` and `/api/capabilities` report build `a9299a52…` and `mainnet-beta` with `mainnetActivationAuthorized:false`, and `/api/health` reports `ok:true` with mint `Bv1a7…`. V3 launch config and readiness stay `ready:false`, as expected for the nonprogram site. Public `build-settings.json` carries candidate source digest `0518978d…`, and app logs show no errors. `npm run test:smoke` against richpad.fun after the switch: 78 passed, 6 skipped, 0 failed (desktop and mobile).
+
+Rollback (app only):
+
+```bash
+docker compose -p richpad-mainnet -f /opt/richpad/readiness-inventory-20261213T094511Z/financial-lifecycle-rollout-plans-v1/mainnet/f1dc7a2aae711a660c7b72b145b3852e5fa6b878/20261213T162337250011Z/app.8a1ba0b70ce7065e5a42b8da4b544f5a00270997-entry-mc-share.private.json \
+  up -d --no-deps --no-build --pull never app
+```
