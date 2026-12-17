@@ -371,3 +371,16 @@ Rollback (restores the list without TEST18):
 docker compose -p funded-vip-devnet -f /opt/richpad/devnet-financial-9fde49dc-20261216/compose.candidate.v15-before-qa-test18.json \
   up -d --no-deps --no-build --pull never app fee-collector-e2e
 ```
+
+## Co-signed X approval fix 1b24e760 — 17 December 2026
+
+Release `1b24e76077ae8deee0de648f4839f63ea645e316` (image `sha256:14a4839329271f682b2795518a16e7f7558b7f604e2571be8b183d985d73e277`) replaced `4a64b6b0b3b56ab3931c4b9d9b4a1a7cbb0174d4`, which another session deployed. `a39c6d8b` fixes an issue with app-first X claims. The public X approval check (`server/x-wallet-public-response.mjs`) only exposed fully unsigned approvals, so it refused every co-signed X funding or payout approval with "could not be bound to the exact receiving wallet", and the claim stayed pending. It now exposes a co-signed approval when the app signature verifies against the exact message and the wallet slot is still empty, and passes `authorityPresigned` so the browser keeps its blockhash. `1b24e760` adds it to the writer census. The creator, creator-referral and trading-referral claim paths were checked and needed no change. Pair-token claims are not wired to an execution service, so they cannot run.
+
+Same procedure as `fdba3230`. The tip still carries the TEST18 QA list change (checked after the switch), and the LF archive sha256 is `13b05923…525d`. Five services were recreated. Verified: `/api/status` reports `1b24e760…`, `/api/health` `ok:true`, `/api/v3-launch-config` `ready:true`, all five containers are healthy on their reserved addresses, and `richpad-*` is unchanged.
+
+Rollback:
+
+```bash
+docker compose -p funded-vip-devnet -f /opt/richpad/devnet-financial-9fde49dc-20261216/compose.candidate.v16-4a64b6b0b3b56ab3931c4b9d9b4a1a7cbb0174d4.json \
+  up -d --no-deps --no-build --pull never app agency-buyback-worker fee-collector-e2e buyback-worker-e2e price-signer-e2e
+```
