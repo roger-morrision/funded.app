@@ -321,3 +321,18 @@ Rollback:
 docker compose -p funded-vip-devnet -f /opt/richpad/devnet-financial-9fde49dc-20261216/compose.candidate.v12-0ce29443055e21da1611b576ee837cdba413a1eb.json \
   up -d --no-deps --no-build --pull never app agency-buyback-worker fee-collector-e2e buyback-worker-e2e price-signer-e2e
 ```
+
+## Pinned X renewal app-first release fdba3230 — 17 December 2026
+
+Release `fdba32300553de684d08949606dae3ed20ecf95d` (image `sha256:655dbcb15e7f362176fd89ba2302a93758552db17de89aeba1651336dfebdd35`) replaced `641224b94bc998502b9cf35db9ace6f83e79f0f9`, which another session had deployed on top of `1bd71f7d`. `fdba3230` contains it. The change: the one-case pinned X funding renewal now co-signs its new approval when it prepares it, so every X phase is app-first. After the renewal, the phase transport may replace that co-signed draft near expiry. The gateway did not change.
+
+Same procedure as `1bd71f7d`: running tip `/opt/richpad/devnet-financial-9fde49dc-20261216/compose.candidate.json` (13 occurrences of `641224b9…`), LF `git archive` (sha256 `1a265e9b…3d77`) and the unchanged `build-remote.sh` (`7879298b…6660`) hash-checked, only `app`, `agency-buyback-worker`, `fee-collector-e2e`, `buyback-worker-e2e` and `price-signer-e2e` recreated with `--no-deps --no-build --pull never`.
+
+Verified: `/api/status` reports `fdba3230…`, `/api/health` `ok:true`, `/api/v3-launch-config` `ready:true`. All five containers are healthy; app and agency worker kept `172.24.0.3` and `172.24.0.5`. All `richpad-*` containers kept their IDs, images and creation times. No live wallet approval was exercised on this build.
+
+Rollback:
+
+```bash
+docker compose -p funded-vip-devnet -f /opt/richpad/devnet-financial-9fde49dc-20261216/compose.candidate.v14-641224b94bc998502b9cf35db9ace6f83e79f0f9.json \
+  up -d --no-deps --no-build --pull never app agency-buyback-worker fee-collector-e2e buyback-worker-e2e price-signer-e2e
+```
