@@ -17,6 +17,7 @@ import {abandonUnsignedQaRewardFileArchive,markQaRewardFileArchiveSigning} from 
 import {createQaXActorIntent,proveQaXOriginal} from './devnet-qa-x-quiescence.mjs';
 import {allocationAuditHash} from './allocation-audit-hash.mjs';
 import {awaitXOriginalLanding,rebroadcastXOriginal} from './x-wallet-rebroadcast.mjs';
+import {presignXWalletDraft,completePresignedXWallet,withoutAppSignature,presignedDraftUsable,presignedOriginalExpired} from './x-wallet-presign.mjs';
 
 const digest=b=>createHash('sha256').update(b).digest('hex');
 const pending=(attempt,message='The existing X original needs finalized reconciliation; no replacement is authorized.')=>Object.assign(Error(message),{
@@ -57,6 +58,28 @@ export function createXWalletPhaseTransport({connection,storage,policy,context,a
  }
  let running=false;
  const freshTransport=async()=>{await current();await policy.assertFreshAuthorization?.();};
+ // QA fence actors and generation reward originals keep the sign-after-approval order.
+ const presignAllowed=()=>policy.presign===true&&!qa&&!generationBoundary.selected();
+ async function discardPresignedDraft(phase,saved){
+  await change(phase,(all,active)=>{assert(isDeepStrictEqual(active,saved)&&active.state==='awaiting-wallet'&&!active.walletSignedTransaction&&!active.transactionBase64,
+   'The co-signed X approval changed before it could be renewed.');delete all[phase];return null;});
+  console.log(JSON.stringify({event:'x_wallet_presigned_draft_renewed',phase,walletApprovalId:saved.walletApprovalId,blockhash:saved.blockhash,contextHash:saved.contextHash}));
+ }
+ // The wallet signed the exact co-signed message: archive the full original first, then send.
+ async function sendPresigned(stage,saved,signed,done){
+  const phase=stage.phase,valid=await connection.isBlockhashValid(saved.blockhash,{commitment:'confirmed'});
+  if(valid?.value!==true&&await presignedOriginalExpired(connection,{signature:done.signature,blockhash:saved.blockhash})){
+   // Never sent and can no longer land: ask the wallet for a new approval at once.
+   await discardPresignedDraft(phase,saved);throw approval(await approvalRequest(await createDraft(stage)));
+  }
+  const attempt={...saved,state:'signed',walletSignedTransaction:signed,transactionBase64:done.bytes.toString('base64'),signature:done.signature,messageHash:done.messageHash,
+   feeLamports:Number(saved.request.quotedNetworkFeeLamports),signingToken:randomUUID(),transportIntent:true};
+  policy.requireOriginal(attempt);
+  await change(phase,(all,active)=>{assert(isDeepStrictEqual(active,saved),'The co-signed X approval changed before it was archived.');all[phase]=attempt;},{archive:true});
+  try{await connection.sendRawTransaction(done.bytes,{skipPreflight:true,preflightCommitment:'confirmed',maxRetries:5});}catch{/* Unknown outcome: re-sent below and on later checks. */}
+  await awaitXOriginalLanding({connection,attempt,guard:()=>storage.assertContext()});
+  const proof=await reconcile(phase);return proof.signature;
+ }
  const read=async phase=>structuredClone(await storage.readStage(phase));
  const change=async(phase,mutate,options)=>{
   const boundOptions=qa&&qaSourceFileStore&&!options?.fileMutationPermit?{...options,qaActor:actors.get(phase)||null}:options;
@@ -183,13 +206,16 @@ export function createXWalletPhaseTransport({connection,storage,policy,context,a
   const walletApprovalId=expiryObjectHash({contextHash:context.hash,phase:stage.phase,transaction,feeLamports:fee.value,rentLamports:rent});
   const details=structuredClone(policy.approvalDetails||{});
   const request={...details,mode:'x-recipient-wallet-v1',walletApprovalId,phase:stage.phase,recipient:context.wallet,wallet:context.wallet,feePayer:context.wallet,
-   transaction,
+   transaction,...(presignAllowed()?{authorityPresigned:true}:{}),
    quotedNetworkFeeLamports:String(fee.value),maximumNetworkFeeLamports:String(10000+X_WALLET_MAX_PRIORITY),maximumPriorityFeeLamports:String(X_WALLET_MAX_PRIORITY),
    maximumWalletDebitLamports:String(10000+X_WALLET_MAX_PRIORITY),authorityAccountRentLamports:String(rent),authorityAccountRentItems:rents.items,principalPayer:details.principalPayer||'reward-vault',accountRentPayer:context.authority,
    message:`Your receiving wallet pays this ${stage.phase} transaction's network fee. Account rent is paid by the app authority; the gross reward is unchanged.`};
   const draft={version:1,schema:'x-recipient-wallet-original-v1',phase:stage.phase,contextHash:context.hash,state:'awaiting-wallet',request,
    walletApprovalId,blockhash:latest.blockhash,lastValidBlockHeight:latest.lastValidBlockHeight,rentLamports:rent,createdAt:new Date(now()).toISOString()};
   await policy.assertFreshAuthorization?.();requireFreshPreparation();
+  // App signs first, inside the same fresh window as the checks above; the wallet signs last.
+  if(request.authorityPresigned){const signedDraft=await presignXWalletDraft({connection,authority,transactionBase64:transaction,slot});fresh(started);
+   request.transaction=signedDraft.transaction;draft.presign=signedDraft.presign;}
   return change(stage.phase,(all,existing)=>{if(existing){assert(existing.contextHash===context.hash);return structuredClone(existing);}all[stage.phase]=draft;return structuredClone(draft);},{freshEligibility:true});
  }
  async function send(transaction){
@@ -204,6 +230,9 @@ export function createXWalletPhaseTransport({connection,storage,policy,context,a
    requireFreshPreparation();
    await actorFor(stage.phase,{create:true,saved});
    saved||=await createDraft(stage);
+   // A co-signed approval near expiry is renewed before it is shown to the wallet again.
+   if(saved.presign&&saved.state==='awaiting-wallet'&&!await requestApproval(requestFor(saved))&&!await presignedDraftUsable(connection,saved)){
+    await discardPresignedDraft(stage.phase,saved);saved=await createDraft(stage);}
    let signed;
    if(saved.walletSignedTransaction)signed=saved.walletSignedTransaction;
    else{
@@ -211,6 +240,11 @@ export function createXWalletPhaseTransport({connection,storage,policy,context,a
     if(!input){await policy.assertFreshAuthorization?.();requireFreshPreparation();throw approval(request);}
     assert(input.walletApprovalId===saved.walletApprovalId,'The wallet approval belongs to another X phase.');
     signed=input.walletSignedTransaction;
+    if(saved.presign){
+     const done=completePresignedXWallet({signed,saved,instructions:stage.expected.instructions,context});
+     if(done)return await sendPresigned(stage,saved,signed,done);
+     signed=withoutAppSignature(signed,context.authority);// The wallet changed the message: old path.
+    }
    }
    const walletTx=verifyWalletPaidClaim({signedTransaction:signed,instructions:stage.expected.instructions,wallet:context.wallet,authority:context.authority});
    assert(walletTx.signatures.length===2&&String(walletTx.signatures[0].publicKey)===context.wallet&&String(walletTx.signatures[1].publicKey)===context.authority);
@@ -290,7 +324,7 @@ export function createXWalletRewardTransport({connection,store,plan,context,auth
   changeStage:(phase,mutate,options)=>{const work=state=>{const saved=row(state);saved.xWalletAttempts||={};return mutate(saved.xWalletAttempts,saved.xWalletAttempts[phase]);};
    if(options?.fileMutationPermit)return commitQaRewardFileArchive({rewardStore:store,permit:options.fileMutationPermit,mutator:work});
    if(options?.qaActor)return commitQaRewardFileActorMutation({rewardStore:store,actor:options.qaActor,mutator:work});return (options?.archive?archiveStore:store).transaction(work);}};
- const policy={validateContext,phases:['vault','reserve','cycle','payout'],
+ const policy={validateContext,phases:['vault','reserve','cycle','payout'],presign:true,
   readOuterUserFees,
   priorWalletFeeProofs:plan.xClaim.fundingFeeProofs??plan.xClaim.knownFundingFeeProofs??[],priorWalletFeeCoverage:plan.xClaim.fundingFeeProofs===undefined?'incomplete':'complete',
   inspectStage:transaction=>inspectXWalletStage(transaction,{plan,context}),requireOriginal:attempt=>requireXWalletOriginal(attempt,{plan,context}),

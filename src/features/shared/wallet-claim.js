@@ -273,9 +273,11 @@ export function walletClaimSigner(appState,session,{onApprovalRequested=()=>{}}=
       });
     });
     try{
-      if(entries.some(entry=>!entry.paired&&!entry.custody)){
+      // An X approval the app already co-signed keeps its blockhash: changing it would void that signature.
+      const refreshable=entry=>!entry.paired&&!entry.custody&&!(entry.data.mode==='x-recipient-wallet-v1'&&entry.data.authorityPresigned===true);
+      if(entries.some(refreshable)){
         const {blockhash}=await (await appState.getTradePreviewConnection()).getLatestBlockhash('confirmed');
-        if(blockhash)for(const entry of entries)if(!entry.paired&&!entry.custody)entry.transaction.recentBlockhash=blockhash;
+        if(blockhash)for(const entry of entries)if(refreshable(entry))entry.transaction.recentBlockhash=blockhash;
       }
     }catch{/* The prepared blockhash is still used. */}
     if(entries.some(entry=>entry.custody)){
