@@ -111,8 +111,10 @@ export function createExploreLoadingController(appState) {
           const { PublicKey, getAssociatedTokenAddressSync, unpackAccount, unpackMint, NATIVE_MINT, TOKEN_PROGRAM_ID, TOKEN_2022_PROGRAM_ID } = await appState.getSolana();
           const { OnlinePumpSdk, PUMP_PROGRAM_ID, PUMP_SDK, bondingCurvePda } = await import('@pump-fun/pump-sdk');
           const exploreRpc = await appState.getExploreConnection();
-          // One Pump global read per page session gives the curve-progress basis.
-          pumpInitialRealTokens ??= await new OnlinePumpSdk(exploreRpc).fetchGlobal().then(global => global.initialRealTokenReserves.toString()).catch(() => null);
+          // One Pump global read per page session gives the curve-progress basis. It runs beside
+          // the account and pool reads below; curve progress is filled in once it returns.
+          const globalRead = pumpInitialRealTokens == null ? new OnlinePumpSdk(exploreRpc).fetchGlobal().then(global => global.initialRealTokenReserves.toString()).catch(() => null) : null;
+          const pendingProgress = [];
           const candidates = records.flatMap(record => { try { return [{ record, mint: new PublicKey(record.address) }]; } catch { return []; } });
           // The feed carries the server's recent read of these accounts; use it
           // when it covers every coin and only fall back to a browser RPC read.
@@ -140,6 +142,7 @@ export function createExploreLoadingController(appState) {
               verified.push({ imageUri:record.imageUri || null, mint: record.address, symbol: record.symbol || 'TOKEN', name: record.name || 'Unnamed token', value: appState.EXPLORE_CLUSTER === 'devnet' && curveMetrics.curvePriceSol != null ? `MC · ${appState.formatCoinUsd(curveMetrics.curveCapSol)}` : Number.isFinite(marketCap) ? `MC · ${appState.formatUsd(marketCap)}` : 'MC unavailable', change: Number.isFinite(change) ? `${change >= 0 ? '+' : ''}${change.toFixed(2)}%` : '—', meta: Number.isFinite(marketCap) ? `MC ${appState.formatCompactUsd(marketCap)} · ${record.source || 'Pump.fun'}` : (record.source || 'Pump.fun'), icon: String(record.symbol || 'T').slice(0, 1), source: record.source || 'Pump.fun', listingPayment: record.listingPayment || null, creator: record.creator || null, website: record.website || null, twitter: record.twitter || record.x || null, telegram: record.telegram || null, discord: record.discord || null, complete: curve ? Boolean(curve.complete) : null, migrated: null, pumpSwapPool: null, quoteMint: curve?.quoteMint?.toBase58?.() || null, bondingCurve: curve ? bondingCurvePda(mint).toBase58() : null, curveTokenVault, raydiumPool: record.raydiumPool || null, fetchedAt: record.fetchedAt || null, verifiedAt: new Date().toISOString(), address: record.address, mintSupplyRaw: mintState.supply.toString(), mintDecimals: mintState.decimals, mintAuthorityRevoked: mintState.mintAuthority == null, freezeAuthorityRevoked: mintState.freezeAuthority == null, volume24hUsd: record.volume24hUsd ?? null, liquidityUsd: record.liquidityUsd ?? null, holders: record.holders ?? null, marketCapUsd: Number.isFinite(marketCap) ? marketCap : null, priceChange24hPercent: Number.isFinite(change) ? change : null, createdTimestamp: record.createdTimestamp || null, lastTradeUnixTime: record.lastTradeUnixTime || null, ...curveMetrics,
                 // After curveMetrics: its ratio is not a migration percentage.
                 ...(migrationProgress == null ? {} : { curveProgressPercent: migrationProgress, curveProgressBasis: 'pump-global' }) });
+              if (curve && !curve.complete && pumpInitialRealTokens == null) pendingProgress.push([verified.at(-1), curve]);
            } catch {}
            }
            const completed = verified.filter(item => item.complete === true);
@@ -178,6 +181,13 @@ export function createExploreLoadingController(appState) {
                   });
                 }
              } catch { /* A failed pool lookup leaves migration unverified. */ }
+           }
+           if (globalRead) {
+             pumpInitialRealTokens ??= await globalRead;
+             for (const [item, curve] of pendingProgress) {
+               const progress = curveMigrationProgress(curve, pumpInitialRealTokens);
+               if (progress != null) Object.assign(item, { curveProgressPercent: progress, curveProgressBasis: 'pump-global' });
+             }
            }
         } catch (error) { exploreVerificationFailed = true; exploreRateLimited = /429|rate.?limit|too many requests/i.test(String(error?.message || '')); }
       }
