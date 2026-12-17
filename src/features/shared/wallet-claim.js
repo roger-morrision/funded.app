@@ -1,48 +1,8 @@
-import {restoreTradeApproval,retainTradeApproval} from './trade-claim-approval.js';
-import bs58 from 'bs58';
 import {assetAmountGroups,lamportsToSol} from './claim-all-loop.js';
-const standardApprovals=new WeakMap();
-function restoreStandardApproval(entry,app,Transaction){
-  const {data,message}=entry;
-  if(data.source!=='standard-v3-claim')return;
-  const storage=app.standardClaimApprovalStorage??globalThis.localStorage;
-  if(!storage)throw new Error('The wallet approval cannot be saved safely.');
-  const key='funded.standard-claim.v1:'+data.wallet+':'+data.custodyPreparationId;
-  const prior=storage.getItem(key);
-  entry.standardOutbox={key,storage,Transaction,app};
-  if(prior===null){
-    const probe=key+':check';storage.setItem(probe,'ok');
-    if(storage.getItem(probe)!=='ok')throw new Error('The wallet approval cannot be saved safely.');
-    storage.removeItem(probe);return;
-  }
-  const tx=Transaction.from(app.base64ToBytes(prior)),bytes=tx.serializeMessage();
-  if(bytes.length!==message.length||bytes.some((v,n)=>v!==message[n])||!tx.signatures[0]?.signature
-    ||tx.signatures.slice(1).some(item=>item.signature)||!tx.verifySignatures(false))
-    throw new Error('The saved wallet approval differs from this claim.');
-  entry.retained=prior;
-}
-function retainStandardApproval(entry,encoded){
-  if(!entry.standardOutbox)return;
-  const {key,storage}=entry.standardOutbox,prior=storage.getItem(key);
-  if(prior!==null&&prior!==encoded)throw new Error('Another wallet approval already exists for this claim.');
-  if(prior===null)storage.setItem(key,encoded);
-  if(storage.getItem(key)!==encoded)throw new Error('The wallet approval could not be retained.');
-}
-function completeStandardApproval(data,result){
-  const saved=standardApprovals.get(data);
-  if(!saved||result?.status!=='finalized'||result.balanceDeltaVerified!==true||result.custodyPreparationId!==data.custodyPreparationId
-    ||result.mint!==data.mint||result.recipient!==data.wallet||result.collectionSignature!==data.collectionSignature)return;
-  const {key,storage,Transaction,app}=saved;
-  try{
-    const encoded=storage.getItem(key);
-    if(encoded&&bs58.encode(Transaction.from(app.base64ToBytes(encoded)).signature)===result.signature&&storage.getItem(key)===encoded)
-      storage.removeItem(key);
-  }catch{/* Storage failure cannot invalidate a verified native receipt. */}
-}
 // Claims are paid for by the claimer's wallet. A claim is first sent unsigned; the app answers
-// with the exact transaction(s) to approve. The wallet signs them and the same claim is sent
-// again with the signatures; the app checks the wallet signed exactly what it prepared before
-// adding its payout authority's signature.
+// with the exact transaction(s) to approve, already carrying the app's own signature. The
+// wallet signs last and the same claim is sent again with the signatures; the app checks the
+// wallet signed exactly what it prepared, then sends it.
 export const WALLET_SIGNATURE_STATUS='awaiting-wallet-signature';
 export const WALLET_CLAIM_PENDING='WALLET_CLAIM_PENDING';
 export const UNUSABLE_X_WALLET_APPROVAL_MESSAGE='Saved approval needs review. The saved wallet approval is not currently valid for submission. The original is retained, and authority signing has not started. A new approval requires separate authorization; no new approval has been requested.';
@@ -156,7 +116,6 @@ export const walletPaying=(request,signOne)=>async(path,{assertWalletCurrent,onC
       await report('wallet-signed',phase);
       try{result=await waitForJob({...pollOptions,body:{...(pollOptions.body||{}),...signed,...(approvalId?{walletApprovalId:approvalId}:{})}},phase);}
       catch(error){if(!xClaim||!originalStillFinalizing(error))throw error;result=await resumeSignedOriginal(phase,error);}
-      completeStandardApproval(data,result?.data);
       if(!xClaim)return result;
     }
     return result;
@@ -205,7 +164,7 @@ function claimTokenSymbol(appState,data){
 }
 
 // Signs prepared claims, all in one wallet approval when the wallet can sign several at once.
-// Paired and custody originals keep the exact lifetime from the server.
+// Paired originals keep the exact lifetime from the server.
 export function walletClaimSigner(appState,session,{onApprovalRequested=()=>{}}={}){
   return async preparedList=>{
     appState.assertWalletSessionCurrent(session);
@@ -223,11 +182,7 @@ export function walletClaimSigner(appState,session,{onApprovalRequested=()=>{}}=
     const pairedError=message=>Object.assign(new Error(message),{code:'PAIRED_CLAIM_ORIGINAL_PENDING',originalOnly:true});
     const bytesEqual=(a,b)=>a.length===b.length&&a.every((v,n)=>v===b[n]);
     preparedList.forEach(data=>{
-      const paired=data.pairedClaimOriginal===true,custody=Object.hasOwn(data,'custodyMessageHash')||Object.hasOwn(data,'custodyPreparationId');
-      if(custody&&(paired||appState.EXPLORE_CLUSTER!=='devnet'||data.cluster!=='devnet'||typeof data.transaction!=='string'
-        ||data.wallet!==session.address||data.recipient!==session.address||!/^[a-f0-9]{64}$/.test(data.custodyMessageHash)
-        ||!/^[a-f0-9]{64}$/.test(data.custodyPreparationId)||!Number.isSafeInteger(data.lastValidBlockHeight)||data.lastValidBlockHeight<1))
-        throw new Error('This claim no longer matches the signed-in wallet.');
+      const paired=data.pairedClaimOriginal===true;
       if(paired&&(appState.EXPLORE_CLUSTER!=='devnet'||data.cluster!=='devnet'||data.wallet!==session.address||data.mode==='x-recipient-wallet-v1'
         ||!Array.isArray(data.transactions)||data.transactions.length<1||data.transactions.length>3||typeof data.generationId!=='string'||!/^[a-zA-Z0-9_-]{1,96}$/.test(data.generationId)
         ||typeof data.mint!=='string'||!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(data.mint)))throw pairedError('This pair-token approval is unavailable for this wallet.');
@@ -236,12 +191,8 @@ export function walletClaimSigner(appState,session,{onApprovalRequested=()=>{}}=
       const ids=new Set();
       encodedList.forEach((encoded,n)=>{
         const transaction=Transaction.from(appState.base64ToBytes(encoded));
-        const entry={transaction,data,paired,encoded,custody};entries.push(entry);
-        if(custody){
-          if(String(transaction.feePayer)!==session.address||transaction.signatures.length!==2||transaction.signatures.some(item=>item.signature))
-            throw new Error('The claim payer or signing order changed.');
-          entry.message=Uint8Array.from(transaction.serializeMessage());
-        }
+        const entry={transaction,data,paired,encoded};entries.push(entry);
+        if(String(transaction.feePayer)!==session.address)throw new Error('This claim no longer matches the signed-in wallet.');
         if(paired){
           const descriptor=descriptors[n];
           if(descriptor.pairedClaimOriginal!==true||descriptor.phase!=='funding'||!/^[a-f0-9]{64}$/.test(descriptor.intentId)||ids.has(descriptor.intentId)
@@ -273,27 +224,13 @@ export function walletClaimSigner(appState,session,{onApprovalRequested=()=>{}}=
       });
     });
     try{
-      // An X approval the app already co-signed keeps its blockhash: changing it would void that signature.
-      const refreshable=entry=>!entry.paired&&!entry.custody&&!(entry.data.mode==='x-recipient-wallet-v1'&&entry.data.authorityPresigned===true);
+      // A claim the app already co-signed keeps its blockhash: changing it would void that signature.
+      const refreshable=entry=>!entry.paired&&entry.data.authorityPresigned!==true;
       if(entries.some(refreshable)){
         const {blockhash}=await (await appState.getTradePreviewConnection()).getLatestBlockhash('confirmed');
         if(blockhash)for(const entry of entries)if(refreshable(entry))entry.transaction.recentBlockhash=blockhash;
       }
     }catch{/* The prepared blockhash is still used. */}
-    if(entries.some(entry=>entry.custody)){
-      const connection=await appState.getTradePreviewConnection();
-      for(const entry of entries.filter(item=>item.custody)){
-        const digest=await globalThis.crypto.subtle.digest('SHA-256',entry.message);
-        const hash=Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,'0')).join('');
-        if(hash!==entry.data.custodyMessageHash)throw new Error('The prepared claim changed.');
-        await restoreTradeApproval(entry,appState,connection,Transaction);
-        restoreStandardApproval(entry,appState,Transaction);
-        if(entry.standardOutbox)standardApprovals.set(entry.data,entry.standardOutbox);
-        const [height,valid]=await Promise.all([connection.getBlockHeight('confirmed'),connection.isBlockhashValid(entry.transaction.recentBlockhash,{commitment:'confirmed'})]);
-        if(!Number.isSafeInteger(height)||height<0||height>entry.data.lastValidBlockHeight||valid?.value!==true)
-          throw new Error('This claim approval expired. Check the existing claim before continuing.');
-      }
-    }
     if(entries.some(entry=>entry.paired)){
       const connection=await appState.getTradePreviewConnection();
       for(const entry of entries.filter(item=>item.paired)){
@@ -302,15 +239,6 @@ export function walletClaimSigner(appState,session,{onApprovalRequested=()=>{}}=
       }
     }
     const retain=(entry,transaction)=>{
-      if(entry.custody){
-        const encoded=appState.bytesToBase64(transaction.serialize({requireAllSignatures:false,verifySignatures:false}));
-        const original=Transaction.from(appState.base64ToBytes(encoded));
-        if(!bytesEqual(Uint8Array.from(original.serializeMessage()),entry.message)||!original.signatures[0]?.signature
-          ||original.signatures.slice(1).some(item=>item.signature)||!original.verifySignatures(false))
-          throw new Error('The wallet changed the approved claim. The claim was not submitted.');
-        retainStandardApproval(entry,encoded);
-        retainTradeApproval(entry,encoded);entry.retained=encoded;return;
-      }
       if(!entry.paired)return;
       const encoded=appState.bytesToBase64(transaction.serialize({requireAllSignatures:false,verifySignatures:false})),original=Transaction.from(appState.base64ToBytes(encoded));
       if(!bytesEqual(Uint8Array.from(original.serializeMessage()),entry.message)||!original.signatures.find(item=>String(item.publicKey)===session.address)?.signature
@@ -355,23 +283,7 @@ export function walletClaimSigner(appState,session,{onApprovalRequested=()=>{}}=
 // One claim on its own: its request asks the wallet for approval when needed.
 export const walletPayingRequest=(appState,session,request=(...args)=>appState.apiRequest(...args),{onApprovalRequested,onApprovalSigned=()=>{}}={})=>{
   const sign=walletClaimSigner(appState,session,{onApprovalRequested});
-  const submit=walletPaying(request,async data=>{const signed=await sign([data]);onApprovalSigned();return signed[0];});
-  return async(...args)=>{
-    const result=await submit(...args),data=result?.data;
-    if(data?.source==='standard-v3-claim'&&data.status==='finalized'&&data.wallet===session.address&&data.recipient===session.address
-      &&data.balanceDeltaVerified===true&&/^[a-f0-9]{64}$/.test(data.custodyPreparationId)){
-      try{
-        const storage=appState.standardClaimApprovalStorage??globalThis.localStorage;
-        const key='funded.standard-claim.v1:'+session.address+':'+data.custodyPreparationId;
-        if(storage?.getItem(key)){
-          const {Transaction}=await appState.getSolana();
-          standardApprovals.set(data,{key,storage,Transaction,app:appState});
-          completeStandardApproval(data,data);
-        }
-      }catch{/* Keep the saved partial on an unreadable browser store. */}
-    }
-    return result;
-  };
+  return walletPaying(request,async data=>{const signed=await sign([data]);onApprovalSigned();return signed[0];});
 };
 
 // Runs several claims at once and asks the wallet once for every transaction they need.

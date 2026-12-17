@@ -360,7 +360,7 @@ function updateReferralStatus(state){
       }
       const actions = document.createElement('div'); actions.className = 'referral-receipt-actions'; row.append(label, amount, actions);
       // A small creator-fee reward is claimed with the coin's others through Claim all once they reach the minimum.
-      const accruing=claim.status==='claimable'&&claim.source!=='app-trade-fee'&&claim.claimMode!=='standard-v3-claim'&&belowReferralClaimMinimum(claim.amountLamports);
+      const accruing=claim.status==='claimable'&&claim.source!=='app-trade-fee'&&belowReferralClaimMinimum(claim.amountLamports);
       if(accruing){const note=document.createElement('small');note.className='field-help';note.textContent=`Adds up · claim from ${REFERRAL_MIN_CLAIM_SOL} SOL per coin and level`;actions.append(note);}
       else if(['claimable','verification-pending'].includes(claim.status)){
         const button=document.createElement('button');button.type='button';button.className='primary-button';

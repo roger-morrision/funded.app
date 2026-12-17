@@ -3345,42 +3345,162 @@
       }
     },
     {
-      "id": "server/app-trade-referral-claims.mjs:113:20:sendRawTransaction",
-      "file": "server/app-trade-referral-claims.mjs",
-      "line": 113,
-      "column": 20,
-      "operation": "sendRawTransaction",
-      "source": "try{await client.sendRawTransaction(Buffer.from(payment.signedTransaction,'base64'),{skipPreflight:false,preflightCommitment:'confirmed',maxRetries:2});}catch{}",
-      "sourceSha256": "66ef32f84a440292c87b4a70a34f254a1ebac58eb59c7765d6b648c65a223808",
       "classification": "unsupported-unverified",
+      "rationale": "App payout signature added when a manual claim is prepared, before the receiving wallet signs last and pays the network fee. Runs only after the claim route checks and an exact unsigned simulation; the wallet approval is later accepted only for the identical message. Retained as an unresolved boundary; do not infer global custody coverage from this listing.",
+      "id": "server/app-first-claim.mjs:32:8:signTransaction",
+      "file": "server/app-first-claim.mjs",
+      "line": 32,
+      "column": 8,
+      "operation": "signTransaction",
+      "source": "await signTransaction(unsigned,signers,{mode:'partial'});",
+      "sourceSha256": "20ed8e4458bca0cae8957a70213df28fe8a552b35e5de8ddbeff9c5c67e98751",
       "callPath": [
-        "server/app-trade-referral-claims.mjs:reconcile (nearest lexical function; nested dispatch not independently proved) -> sendRawTransaction at 113:20"
+        "server/app-first-claim.mjs:appSignFirst (nearest lexical function; nested dispatch not independently proved) -> signTransaction at 32:8"
       ],
-      "rationale": "This exact sendRawTransaction writer candidate is retained as an unresolved boundary. Existing journal/source checks or generic signing guards have not been joined here to every entrypoint, pre-key dependency and recovery send. Do not infer global custody coverage or positive acceptance from this listing.",
       "evidence": [
         {
-          "file": "server/app-trade-referral-claims.mjs",
-          "text": "try{await client.sendRawTransaction(Buffer.from(payment.signedTransaction,'base64'),{skipPreflight:false,preflightCommitment:'confirmed',maxRetries:2});}catch{}"
+          "file": "server/app-first-claim.mjs",
+          "text": "await signTransaction(unsigned,signers,{mode:'partial'});"
         }
       ]
     },
     {
-      "id": "server/app-trade-referral-claims.mjs:153:10:signTransaction",
-      "file": "server/app-trade-referral-claims.mjs",
-      "line": 153,
-      "column": 10,
+      "classification": "read-only",
+      "rationale": "Verifies an app or wallet signature over the exact prepared claim message; no key material or transaction is written or sent.",
+      "id": "server/app-first-claim.mjs:36:33:sign.detached.verify",
+      "file": "server/app-first-claim.mjs",
+      "line": 36,
+      "column": 33,
+      "operation": "sign.detached.verify",
+      "source": "assert(entry?.signature&&nacl.sign.detached.verify(message,entry.signature,new PublicKey(key).toBytes()),'App claim signature is invalid.');",
+      "sourceSha256": "bda7f8ffe98463184419c48594634918dd032343bebb72be54dddc90c7d91d44",
+      "callPath": [
+        "server/app-first-claim.mjs:appSignFirst (nearest lexical function; nested dispatch not independently proved) -> sign.detached.verify at 36:33"
+      ],
+      "evidence": [
+        {
+          "file": "server/app-first-claim.mjs",
+          "text": "assert(entry?.signature&&nacl.sign.detached.verify(message,entry.signature,new PublicKey(key).toBytes()),'App claim signature is invalid.');"
+        }
+      ]
+    },
+    {
+      "classification": "read-only",
+      "rationale": "Verifies an app or wallet signature over the exact prepared claim message; no key material or transaction is written or sent.",
+      "id": "server/app-first-claim.mjs:61:23:sign.detached.verify",
+      "file": "server/app-first-claim.mjs",
+      "line": 61,
+      "column": 23,
+      "operation": "sign.detached.verify",
+      "source": "if(!walletSig||!nacl.sign.detached.verify(message,walletSig,new PublicKey(presign.wallet).toBytes()))",
+      "sourceSha256": "11af399ad3ccb7c1faafc83a110324e54ad3a850d94f6c28b0e17fa4b3759b1b",
+      "callPath": [
+        "server/app-first-claim.mjs:completeAppFirst (nearest lexical function; nested dispatch not independently proved) -> sign.detached.verify at 61:23"
+      ],
+      "evidence": [
+        {
+          "file": "server/app-first-claim.mjs",
+          "text": "if(!walletSig||!nacl.sign.detached.verify(message,walletSig,new PublicKey(presign.wallet).toBytes()))"
+        }
+      ]
+    },
+    {
+      "classification": "unsupported-unverified",
+      "rationale": "Sends the exact fully signed manual claim bytes after the caller journaled them; repeated sends of identical bytes cannot pay twice. Retained as an unresolved boundary; do not infer global custody coverage from this listing.",
+      "id": "server/app-first-claim.mjs:109:23:sendRawTransaction",
+      "file": "server/app-first-claim.mjs",
+      "line": 109,
+      "column": 23,
+      "operation": "sendRawTransaction",
+      "source": "try{await connection.sendRawTransaction(bytes,{skipPreflight:true,preflightCommitment:'confirmed',maxRetries:5});return true;}",
+      "sourceSha256": "0cdf0effac439d7c79c9a2893d021ca58610df8201ba9891fab8a285addb9004",
+      "callPath": [
+        "server/app-first-claim.mjs:sendExact (nearest lexical function; nested dispatch not independently proved) -> sendRawTransaction at 109:23"
+      ],
+      "evidence": [
+        {
+          "file": "server/app-first-claim.mjs",
+          "text": "try{await connection.sendRawTransaction(bytes,{skipPreflight:true,preflightCommitment:'confirmed',maxRetries:5});return true;}"
+        }
+      ]
+    },
+    {
+      "id": "server/routes/v3-reward-funding.mjs:430:127:signTransaction",
+      "file": "server/routes/v3-reward-funding.mjs",
+      "line": 430,
+      "column": 127,
       "operation": "signTransaction",
-      "source": "await signTransaction(transaction,[signer],{mode:'partial'});",
-      "sourceSha256": "9d8b13865148d01822726196b7e67004e307c018261b9ccce81697130d2c74b2",
+      "source": "if(presign){/* Already carries the payout signature from preparation. */}else if(walletFundingClaim)await claimWork(()=>signTransaction(transaction,[authority],{mode:'partial'}));",
+      "sourceSha256": "37958b3b1681242752410454486eb15faae93b1f964f66ba461a2e240f9a2d7e",
       "classification": "unsupported-unverified",
       "callPath": [
-        "server/app-trade-referral-claims.mjs:claim (nearest lexical function; nested dispatch not independently proved) -> signTransaction at 153:10"
+        "server/routes/v3-reward-funding.mjs:readBalances (nearest lexical function; nested dispatch not independently proved) -> signTransaction at 430:127"
       ],
       "rationale": "This exact signTransaction writer candidate is retained as an unresolved boundary. Existing journal/source checks or generic signing guards have not been joined here to every entrypoint, pre-key dependency and recovery send. Do not infer global custody coverage or positive acceptance from this listing.",
       "evidence": [
         {
-          "file": "server/app-trade-referral-claims.mjs",
-          "text": "await signTransaction(transaction,[signer],{mode:'partial'});"
+          "file": "server/routes/v3-reward-funding.mjs",
+          "text": "if(walletFundingClaim)await claimWork(()=>signTransaction(transaction,[authority],{mode:'partial'}));"
+        }
+      ]
+    },
+    {
+      "id": "server/routes/v3-reward-funding.mjs:431:18:signTransaction",
+      "file": "server/routes/v3-reward-funding.mjs",
+      "line": 431,
+      "column": 18,
+      "operation": "signTransaction",
+      "source": "else await signTransaction(transaction,[authority],{mode:'partial'});",
+      "sourceSha256": "35efa9e291df512762bfda2a08ccf71c27c677a04519491f962e78ba83a02444",
+      "classification": "unsupported-unverified",
+      "callPath": [
+        "server/routes/v3-reward-funding.mjs:readBalances (nearest lexical function; nested dispatch not independently proved) -> signTransaction at 431:18"
+      ],
+      "rationale": "This exact signTransaction writer candidate is retained as an unresolved boundary. Existing journal/source checks or generic signing guards have not been joined here to every entrypoint, pre-key dependency and recovery send. Do not infer global custody coverage or positive acceptance from this listing.",
+      "evidence": [
+        {
+          "file": "server/routes/v3-reward-funding.mjs",
+          "text": "else await signTransaction(transaction,[authority],{mode:'partial'});"
+        }
+      ]
+    },
+    {
+      "id": "src/features/shared/wallet-claim.js:263:41:signAllTransactions",
+      "file": "src/features/shared/wallet-claim.js",
+      "line": 263,
+      "column": 41,
+      "operation": "signAllTransactions",
+      "source": "signed=await approve(()=>provider.signAllTransactions(pending.map(entry=>entry.transaction)),result=>{",
+      "sourceSha256": "a79b8f624bd35da5bb34ad18e8f0dde4d3da7db8c104a4aba7c00b34978e00b1",
+      "classification": "wallet-only",
+      "callPath": [
+        "src/features/shared/wallet-claim.js:approve (nearest lexical function; nested dispatch not independently proved) -> signAllTransactions at 263:41"
+      ],
+      "rationale": "Browser/caller wallet flow signs or submits caller-approved bytes at this exact site (including caller-created mint contributions). It does not supply a private server custody role or prove selected-generation financial acceptance.",
+      "evidence": [
+        {
+          "file": "src/features/shared/wallet-claim.js",
+          "text": "signed=await approve(()=>provider.signAllTransactions(pending.map(entry=>entry.transaction)),result=>{"
+        }
+      ]
+    },
+    {
+      "id": "src/features/shared/wallet-claim.js:268:73:signTransaction",
+      "file": "src/features/shared/wallet-claim.js",
+      "line": 268,
+      "column": 73,
+      "operation": "signTransaction",
+      "source": "for(const entry of pending)signed.push(await approve(()=>provider.signTransaction(entry.transaction),result=>retain(entry,result)));",
+      "sourceSha256": "b097e2bee367c6d27c908d4775519ad0081a4c7d1c4e74b179921ee631a53902",
+      "classification": "wallet-only",
+      "callPath": [
+        "src/features/shared/wallet-claim.js:approve (nearest lexical function; nested dispatch not independently proved) -> signTransaction at 268:73"
+      ],
+      "rationale": "Browser/caller wallet flow signs or submits caller-approved bytes at this exact site (including caller-created mint contributions). It does not supply a private server custody role or prove selected-generation financial acceptance.",
+      "evidence": [
+        {
+          "file": "src/features/shared/wallet-claim.js",
+          "text": "for(const entry of pending)signed.push(await approve(()=>provider.signTransaction(entry.transaction),result=>retain(entry,result)));"
         }
       ]
     },
@@ -5963,66 +6083,6 @@
       ]
     },
     {
-      "id": "server/routes/v3-recipient-batch-claims.mjs:298:33:signTransaction",
-      "file": "server/routes/v3-recipient-batch-claims.mjs",
-      "line": 298,
-      "column": 33,
-      "operation": "signTransaction",
-      "source": "try { await claimWork(() => signTransaction(transaction, [authority], { mode:'partial' })); }",
-      "sourceSha256": "d9d09e11215edd3cde5b408d3edeb0c769c291d72f2698068713833ae1b2f40b",
-      "classification": "unsupported-unverified",
-      "callPath": [
-        "server/routes/v3-recipient-batch-claims.mjs:reject (nearest lexical function; nested dispatch not independently proved) -> signTransaction at 298:33"
-      ],
-      "rationale": "This exact signTransaction writer candidate is retained as an unresolved boundary. Existing journal/source checks or generic signing guards have not been joined here to every entrypoint, pre-key dependency and recovery send. Do not infer global custody coverage or positive acceptance from this listing.",
-      "evidence": [
-        {
-          "file": "server/routes/v3-recipient-batch-claims.mjs",
-          "text": "try { await claimWork(() => signTransaction(transaction, [authority], { mode:'partial' })); }"
-        }
-      ]
-    },
-    {
-      "id": "server/routes/v3-reward-funding.mjs:429:49:signTransaction",
-      "file": "server/routes/v3-reward-funding.mjs",
-      "line": 429,
-      "column": 49,
-      "operation": "signTransaction",
-      "source": "if(walletFundingClaim)await claimWork(()=>signTransaction(transaction,[authority],{mode:'partial'}));",
-      "sourceSha256": "89963b88bada75ada8dc9b0983db93eea05a8b57f50bfc012bda3736f07a5cbc",
-      "classification": "unsupported-unverified",
-      "callPath": [
-        "server/routes/v3-reward-funding.mjs:readBalances (nearest lexical function; nested dispatch not independently proved) -> signTransaction at 429:49"
-      ],
-      "rationale": "This exact signTransaction writer candidate is retained as an unresolved boundary. Existing journal/source checks or generic signing guards have not been joined here to every entrypoint, pre-key dependency and recovery send. Do not infer global custody coverage or positive acceptance from this listing.",
-      "evidence": [
-        {
-          "file": "server/routes/v3-reward-funding.mjs",
-          "text": "if(walletFundingClaim)await claimWork(()=>signTransaction(transaction,[authority],{mode:'partial'}));"
-        }
-      ]
-    },
-    {
-      "id": "server/routes/v3-reward-funding.mjs:430:18:signTransaction",
-      "file": "server/routes/v3-reward-funding.mjs",
-      "line": 430,
-      "column": 18,
-      "operation": "signTransaction",
-      "source": "else await signTransaction(transaction,[authority],{mode:'partial'});",
-      "sourceSha256": "35efa9e291df512762bfda2a08ccf71c27c677a04519491f962e78ba83a02444",
-      "classification": "unsupported-unverified",
-      "callPath": [
-        "server/routes/v3-reward-funding.mjs:readBalances (nearest lexical function; nested dispatch not independently proved) -> signTransaction at 430:18"
-      ],
-      "rationale": "This exact signTransaction writer candidate is retained as an unresolved boundary. Existing journal/source checks or generic signing guards have not been joined here to every entrypoint, pre-key dependency and recovery send. Do not infer global custody coverage or positive acceptance from this listing.",
-      "evidence": [
-        {
-          "file": "server/routes/v3-reward-funding.mjs",
-          "text": "else await signTransaction(transaction,[authority],{mode:'partial'});"
-        }
-      ]
-    },
-    {
       "id": "server/rpc-gateway-pacing.mjs:1:40:sendTransaction",
       "file": "server/rpc-gateway-pacing.mjs",
       "line": 1,
@@ -7585,46 +7645,6 @@
       ]
     },
     {
-      "id": "src/features/shared/wallet-claim.js:335:41:signAllTransactions",
-      "file": "src/features/shared/wallet-claim.js",
-      "line": 335,
-      "column": 41,
-      "operation": "signAllTransactions",
-      "source": "signed=await approve(()=>provider.signAllTransactions(pending.map(entry=>entry.transaction)),result=>{",
-      "sourceSha256": "a79b8f624bd35da5bb34ad18e8f0dde4d3da7db8c104a4aba7c00b34978e00b1",
-      "classification": "wallet-only",
-      "callPath": [
-        "src/features/shared/wallet-claim.js:approve (nearest lexical function; nested dispatch not independently proved) -> signAllTransactions at 335:41"
-      ],
-      "rationale": "Browser/caller wallet flow signs or submits caller-approved bytes at this exact site (including caller-created mint contributions). It does not supply a private server custody role or prove selected-generation financial acceptance.",
-      "evidence": [
-        {
-          "file": "src/features/shared/wallet-claim.js",
-          "text": "signed=await approve(()=>provider.signAllTransactions(pending.map(entry=>entry.transaction)),result=>{"
-        }
-      ]
-    },
-    {
-      "id": "src/features/shared/wallet-claim.js:340:73:signTransaction",
-      "file": "src/features/shared/wallet-claim.js",
-      "line": 340,
-      "column": 73,
-      "operation": "signTransaction",
-      "source": "for(const entry of pending)signed.push(await approve(()=>provider.signTransaction(entry.transaction),result=>retain(entry,result)));",
-      "sourceSha256": "b097e2bee367c6d27c908d4775519ad0081a4c7d1c4e74b179921ee631a53902",
-      "classification": "wallet-only",
-      "callPath": [
-        "src/features/shared/wallet-claim.js:approve (nearest lexical function; nested dispatch not independently proved) -> signTransaction at 340:73"
-      ],
-      "rationale": "Browser/caller wallet flow signs or submits caller-approved bytes at this exact site (including caller-created mint contributions). It does not supply a private server custody role or prove selected-generation financial acceptance.",
-      "evidence": [
-        {
-          "file": "src/features/shared/wallet-claim.js",
-          "text": "for(const entry of pending)signed.push(await approve(()=>provider.signTransaction(entry.transaction),result=>retain(entry,result)));"
-        }
-      ]
-    },
-    {
       "id": "server/x-wallet-rebroadcast.mjs:21:24:sendRawTransaction",
       "file": "server/x-wallet-rebroadcast.mjs",
       "line": 21,
@@ -8617,7 +8637,8 @@
     "server/admin-agency-policy.mjs": "3814c69f689c5171bccba41945c9b5fcb3b7f554491a2d7979978f002e35ecc0",
     "server/admin-withdrawals.mjs": "ef58db9a9062c0c9fd1f1ee5f1fdbbce8534247589a2850f6454143b22d70361",
     "server/agency-execution-journal.mjs": "70d0c4e52598689a522ff960636bf1ea5227f198b8a5ca8c384ddebeb849de96",
-    "server/app-trade-referral-claims.mjs": "4b72da7a94afbca4167a31e61c0d839d59d6e276d0caa9459700545924ab6b31",
+    "server/app-first-claim.mjs": "9bd5fed9d1e70d566187b48ded918ba811240a3427d631dc893aba7c01efebaf",
+    "server/app-trade-referral-claims.mjs": "791e4e446ce34dffc5c9ae1f07678482bcd6397f701fe14364d377df803e44f0",
     "server/buyback-price-signer.mjs": "19d9a6c711ba71ce7f40123ad19d1ed82d342317348c066d0161ac3f585b92f8",
     "server/buyback-signing-lifetime.mjs": "6bdf6c42daae2648775031e81d9186482de6342dac7123b7b40f4f47ac3f3bed",
     "server/claim-signer-page.mjs": "0fa7f719857dd8af70659cc0b4a460296c9c25b66b6cbf9a98894b7d7d235bc5",
@@ -8662,7 +8683,7 @@
     "server/fee-router-service.mjs": "d75fdfc4cf47983760ad10ed288acba9b7135083912c8f078f0dc736864069d7",
     "server/guardian-watch-main.mjs": "abdf8b3b1746fa58ac1ec880c23d4f640f2d14ba196f2e4f514d222184b02b75",
     "server/guardian-watch.mjs": "cf0e0835cacc1a918b56b6c90e0e8cf5a7c19afd40266ebf87987a2c8fc61ae5",
-    "server/index.mjs": "fa2fe7ebaca11026999a9310bf4e68830e30bedf699d2febb926857900fcdd23",
+    "server/index.mjs": "85e9dc291eb2113508b5b53c8500ae608216a39481e79c0498a0919e1839acd0",
     "server/jackpot-test-refund.mjs": "ff56acf6ec0f2f4ae5dd6b8417866ee0a575712bc5e59d220239c787c8e6fec9",
     "server/launch-router-cosign.mjs": "2c5e54268b0491087eacd8bb44693dcec88672bc5f7481d171ebd960100a5585",
     "server/mainnet-buyback-price-custody.mjs": "5d65cb8d70b7db1e834baffa8b2e1ad3f3decb0822c58203a7513be646fceee2",
@@ -8687,8 +8708,8 @@
     "server/routes/v3-buyback.mjs": "a2e4a1d733bad8ee838c27c07cb594d060d68b816084c56f66c940669fa9420d",
     "server/routes/v3-category-batch-disbursement.mjs": "6bd4f2a831b11a52b205113fb54b97d1b0fc4539e2e56900c26d4f070f1fe9fd",
     "server/routes/v3-creator-settlement.mjs": "17e1b8bda71c5d454794903ed400ce5b7487c7da3cbf029635c6989c4fb7c8f3",
-    "server/routes/v3-recipient-batch-claims.mjs": "9afb952122c0eb4b841e733c74a21edfdaf7338615c4409b2324f6374197fb0d",
-    "server/routes/v3-reward-funding.mjs": "dabbcd9acbcf5710a680ae99be6c1e9f35983b1e95345761f19aea54499e39cc",
+    "server/routes/v3-recipient-batch-claims.mjs": "230412e75e13b0e87a42e84c49f20f50b23a579ccb62ed4a5c9cf225d96a9363",
+    "server/routes/v3-reward-funding.mjs": "bda3c103b31d145ce26e38aa1d90bcf78d2a91da2a76e5ae4719730466969b87",
     "server/rpc-gateway-pacing.mjs": "9c2306393444576016a3c8ecd278e8692ad72b57ce351c6a95589ac7b39a40f7",
     "server/rpc-gateway.mjs": "1300eb66f6da652a609aa1308e28e958653f93371e60aa50bea17ee6d14cb244",
     "server/rpc-proxy.mjs": "5a1304eda68f9bccccce5b41d0f279cc999945887c1ed098ac3adbaecd831d1b",
@@ -8730,7 +8751,7 @@
     "src/features/launch/custody-standard.js": "4e3e6d2e0341b35a69d99fc76ce815d7fc141ead7d536b4d84afed21abb196ab",
     "src/features/launch/pair-launch.js": "7725a2fdb828894bc72b842edefb6d9a646098d9be5941097e53677d7f4ae1f7",
     "src/features/launch/registration.js": "1d38e61783d0fc09682961f97ebcbeb875292074ca6601c589e2f7a30d0a3a78",
-    "src/features/shared/wallet-claim.js": "ad15acb67d92f1c99b2ad5bae1ae97e2f11708c78de51b413f4023d2fcc12b26",
+    "src/features/shared/wallet-claim.js": "eae4fe21452f23c567d0583e0eb37c52c9292742f43dc01ae9f8161183a41ed2",
     "src/features/trade/lazy-trading.js": "0bbb557b7c899e74455e17d7eb3ad93b2fba4c824e2af5da556bc102baf9fc5b",
     "src/features/wallet/mobile-controller.js": "8847968e93afacf77ffa6a5cd2a947010c3d86b0bf5e120657a7cdc5881724b8",
     "src/features/workspace/primary-token-settings.js": "3aacf26c8d374ba2b3e081f63817f8945839dedce16739223c67b1daaf09bba3",
