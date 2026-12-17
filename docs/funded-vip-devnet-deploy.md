@@ -241,3 +241,21 @@ Rollback:
 docker compose -p funded-vip-devnet -f /opt/richpad/devnet-financial-9fde49dc-20261216/compose.candidate.v11-ab6f312ed1025ae497ea6fd18bb04d47c4d42afd.json \
   up -d --no-deps --no-build --pull never app agency-buyback-worker fee-collector-e2e buyback-worker-e2e price-signer-e2e
 ```
+
+## Referral claim minimum and earnings split release — December 17, 2026
+
+Release `6963ca5f7fa6be4372e833d27b146b308ac0b92d` (image `sha256:62ea3698633ee42bce37c56d6796c15798d4bfe2b948123211a42b19b56897f0`) replaced `98227dc9e0f149b4b5f548281f3e853cd15899f8`. It carries two changes:
+
+- `1e669d67`: a new creator-fee referral claim, single or combined, must pay at least 0.001 SOL (`referral-claim-minimum.js`). Smaller amounts keep adding up; the server answers `409 REFERRAL_BELOW_MINIMUM`, and a saved or open claim is always finished. Trading-fee and standard custody claims are unchanged.
+- `6963ca5f`: the Referrals page shows earnings "By source" (from coin creators and from trading fees), each coin's detail splits by source, and the Rewards page referral panel lists both sources. The claim center now stacks its sections instead of one row.
+
+The gateway did not change. It used the same procedure as the Quick Buy release. The running tip was `/opt/richpad/devnet-financial-9fde49dc-20261216/compose.candidate.json`, and `activate-remote.py` was not used. The `git archive` (sha256 `ae2873f2…0b7a636cde`) and the committed `build-remote.sh` were hash-checked on the server. The revision was replaced in place: 13 occurrences, none of the old revision left. Only `app`, `agency-buyback-worker`, `fee-collector-e2e`, `buyback-worker-e2e` and `price-signer-e2e` were recreated, with `--no-deps --no-build --pull never`.
+
+Verified: `/api/status` reports build `6963ca5f…`, `/api/health` returns `ok:true`, and `/api/v3-launch-config` returns `ready:true`. All five recreated containers are healthy, and the app and agency worker kept `172.24.0.3` and `172.24.0.5`. All seven `richpad-*` containers kept their IDs, images and creation times. The app container carries the minimum checks in both referral claim routes, and the public chunks contain the new "From coin creators" and minimum texts. The split panel was checked locally with sample data at desktop and mobile widths; no live wallet had referral rewards to show.
+
+Rollback:
+
+```bash
+docker compose -p funded-vip-devnet -f /opt/richpad/devnet-financial-9fde49dc-20261216/compose.candidate.v11-98227dc9e0f149b4b5f548281f3e853cd15899f8.json \
+  up -d --no-deps --no-build --pull never app agency-buyback-worker fee-collector-e2e buyback-worker-e2e price-signer-e2e
+```
