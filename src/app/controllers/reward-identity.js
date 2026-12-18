@@ -5,6 +5,7 @@ import {walletPayingRequest,WALLET_CLAIM_PENDING,unusableXWalletApproval} from '
 import {refreshXClaimAll} from '../../features/rewards/x-claim-all.js';
 import {refreshCreatorClaimPanel} from '../../features/fees/creator-claim-all.js';
 import {refreshReferralClaimPanel} from '../../features/referrals/claim-all.js';
+import {publishRewardCategory,xRows} from '../../features/rewards/overview-feed.js';
 import {markClaimInProgress,clearClaimInProgress,claimInProgress} from '../../features/shared/claim-progress-store.js';
 // Dependencies and mutable application state are read live through appState.
 export function createRewardIdentityController(appState) {
@@ -15,6 +16,10 @@ export function createRewardIdentityController(appState) {
   }
   // app-source: 1004
   function renderXClaimSummary(claims) {
+    // The Rewards overview card shows the same X list (or why it is empty).
+    const signIn=document.querySelector('#x-sign-in');
+    publishRewardCategory('x',Array.isArray(claims)?{status:'ready',rows:xRows(claims,mint=>appState.verifiedLaunchPolicyForMint?.(mint)),empty:'No X account rewards yet.'}
+      :{status:signIn?.dataset.connected==='true'||signIn?.disabled?'unavailable':'x-signin'});
     return appState.renderXClaimSummaryFeature(claims, {  });
   }
   // app-source-end

@@ -1,6 +1,7 @@
 import {claimCreatorFees,claimCreatorFeesBatch} from './claim-creator-fees.js';
 import {claimAllGroups,lamportsToSol} from '../shared/claim-all-loop.js';
-import {mountReceiptContinuation, checkPairedReceipts,loadPairedClaims,pairedCoins,claimAllPaired,combinedClaimMessage} from '../shared/paired-claims.js';
+import {mountReceiptContinuation, checkPairedReceipts,loadPairedClaims,pairedCoins,pairedTotals,claimAllPaired,combinedClaimMessage} from '../shared/paired-claims.js';
+import {publishRewardCategory,claimRows,tokenTotals} from '../rewards/overview-feed.js';
 import {earningsPanel,renderEarningsPanel,renderEarningsPanelNotice} from '../shared/earnings-panel.js';
 import {createClaimTogether,walletClaimSigner} from '../shared/wallet-claim.js';
 import {watchClaimPayments,confirmedClaimMessage} from '../shared/claim-confirm-watch.js';
@@ -51,13 +52,14 @@ export async function refreshCreatorClaimPanel(appState,{document=globalThis.doc
   const panel=earningsPanel(document,'creator-claim-panel',creatorHost||document.querySelector('#x-claim-panel'));if(!panel)return;
   if(creatorHost&&panel.parentElement!==creatorHost)creatorHost.append(panel);
   const session=appState.captureWalletSession?.();
-  if(!session?.address){panel.hidden=true;panel.replaceChildren();return;}
+  if(!session?.address){panel.hidden=true;panel.replaceChildren();publishRewardCategory('creator',{status:'wallet'});return;}
   const load=async()=>(await appState.apiRequest(`/api/creator-claims?wallet=${encodeURIComponent(session.address)}`)).data;
   let data,listing;
   try{[data,listing]=await Promise.all([load(),loadPairedClaims(appState,session)]);}
   catch(error){
     if(!appState.isWalletSessionCurrent?.(session))return;
     const unauthorized=error?.status===401;
+    publishRewardCategory('creator',{status:unauthorized?'signin':'unavailable'});
     renderEarningsPanelNotice(panel,{title:unauthorized?'Creator fees and referral bonus':'Creator fees',unauthorized,onSignIn:async()=>{
       try{if(await appState.ensureReferralSession(session,{interactive:true}))await (appState.refreshWalletClaimPanels?.()??refreshCreatorClaimPanel(appState,{document}));}
       catch(signInError){appState.showToast?.(signInError.message||'Wallet sign-in unavailable.');}}});
@@ -66,6 +68,7 @@ export async function refreshCreatorClaimPanel(appState,{document=globalThis.doc
   if(!appState.isWalletSessionCurrent?.(session)||data?.wallet!==session.address)return;
   const summary=summarizeCreatorFees(data.claims,data.coins);
   renderClaimPanel(listing);
+  publishRewardCategory('creator',{status:'ready',rows:claimRows(data.claims,data.coins),tokens:tokenTotals(pairedCoins(listing,'creator'),pairedTotals)});
 
   function renderClaimPanel(paired) {
     renderEarningsPanel(panel,{onRefresh:()=>refreshCreatorClaimPanel(appState,{document}),title:'Creator fees',summary,paired:pairedCoins(paired,'creator'),protectAmounts:true,
