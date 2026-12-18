@@ -10,7 +10,7 @@ import { tokenPlaceholderSvg } from './token-placeholder.mjs';
 import { publicDiscoveryHtml } from './public-discovery.mjs';
 import { normalizeDevnetMetadataOrigin } from '../devnet-metadata.js';
 import {isDeletedDevnetMint} from './deleted-devnet-mints.mjs';
-import { withSiteSocialOrigin } from './social-template.mjs';
+import { OTHER_SITE_BANNER, otherSiteOrigin, withSiteSocialOrigin } from './social-template.mjs';
 
 // Keep the public metadata lookup before API dispatch and page fallbacks after it.
 export function createPageDelivery({ staticRoot, store, solanaCluster, respond, readTokenName = async () => null }) {
@@ -51,6 +51,8 @@ export function createPageDelivery({ staticRoot, store, solanaCluster, respond, 
     return discoveryInflight;
   }
   async function serveStatic(pathname, res) {
+    // Another deployment (funded.vip) answers the shared banner URL with its own banner.
+    if (pathname === '/og-image.png' && otherSiteOrigin()) pathname = OTHER_SITE_BANNER;
     const fileName = pathname === '/' ? 'index.html' : pathname.slice(1);
     const filePath = resolve(staticRoot, fileName);
     if (!filePath.startsWith(`${staticRoot}${sep}`)) return json(res, 404, { error: 'Not found.' });
