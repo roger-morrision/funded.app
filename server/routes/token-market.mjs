@@ -4,7 +4,7 @@ import {recordTop100Snapshot} from '../top100-growth.mjs';
 import {createHolderRewardQuoteReader} from '../holder-reward-quote.mjs';
 import {requireSolanaCluster,assertRpcNetwork} from '../../solana-network.js';
 import { PublicKey, Connection } from '@solana/web3.js';
-import { normalizeLargestTokenAccounts, attachVerifiedTokenAccountWallets, normalizeAllTokenAccounts } from '../token-accounts.mjs';
+import { normalizeLargestTokenAccounts, attachVerifiedTokenAccountWallets, normalizeAllTokenAccounts, mintTokenAccountFilters } from '../token-accounts.mjs';
 import { TOKEN_PROGRAM_ID, TOKEN_2022_PROGRAM_ID } from '@solana/spl-token';
 import { readPumpMarketActivity } from '../coin-market.mjs';
 import { readWalletTradeHistory } from '../wallet-trades.mjs';
@@ -171,7 +171,7 @@ export function createTokenMarketRoutes({
             const mintInfo = await connection.getAccountInfo(mint, 'confirmed');
             if (mintInfo && (mintInfo.owner.equals(TOKEN_PROGRAM_ID) || mintInfo.owner.equals(TOKEN_2022_PROGRAM_ID))) {
               const rows = await connection.getProgramAccounts(mintInfo.owner, {
-                commitment: 'confirmed', filters: [{ memcmp: { offset: 0, bytes: address } }],
+                commitment: 'confirmed', filters: mintTokenAccountFilters(address, mintInfo.owner),
               });
               verifiedSample = normalizeAllTokenAccounts(rows, mint, mintInfo.owner);
             }
