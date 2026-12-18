@@ -14,14 +14,21 @@ export async function readStatus(read = getJSON) {
     read('/api/daily-bonus/dashboard?category=all&page=1'), read('/api/analytics/summary'),
   ]);
   const check = id => status?.checks?.find(row => row.id === id)?.status;
+  // A re-read of finalized proofs (pending with a verified last result, or a slow pass that timed out) is not a failure.
+  const proofs = status?.settlementEvidence, recheck = proofs?.status === 'pending' || proofs?.reason === 'verification-timeout';
+  // common-usd-v2 scores in USD at payout time, so its pool never reads "verified"; the payout worker is the health signal.
+  const bonusOk = bonus?.scoringBasis === 'common-usd-v2' ? bonus.worker?.status === 'active' && !bonus.worker.failures?.length
+    : bonus?.pool?.status === 'verified';
   return [
     ['App & database', check('storage') === 'operational' ? 'ok' : status ? 'down' : 'unknown', status ? `Build ${String(status.build || '').slice(0, 8) || 'unknown'} · checked ${ago(status.observedAt)}` : 'Status unavailable'],
     ['Solana network', check('network') === 'operational' ? 'ok' : check('network') === 'wrong-network' ? 'down' : 'unknown', status ? `Cluster ${status.cluster}` : 'Status unavailable'],
-    ['Fee settlement proofs', status?.settlementVerified ? 'ok' : status?.settlementEvidence?.status === 'pending' ? 'checking' : status ? 'degraded' : 'unknown', status?.settlementVerified ? 'All recorded settlements verified' : status?.settlementEvidence?.status === 'pending' ? 'Reading finalized settlement proofs' : 'Verification incomplete or unavailable'],
-    ['Launch indexer', indexer?.status === 'ready' ? 'ok' : indexer ? 'degraded' : 'unknown', indexer ? `${indexer.indexedLaunches ?? 0} launches · last sync ${ago(indexer.lastIndexedAt)}` : 'Status unavailable'],
-    ['Buyback data', !buyback ? 'unknown' : buyback.refreshing ? 'checking' : buyback.dashboard?.status !== 'verified' ? 'degraded' : 'ok',
+    ['Fee settlement proofs', status?.settlementVerified || proofs?.lastVerified?.verified ? 'ok' : recheck ? 'checking' : status ? 'degraded' : 'unknown',
+      status?.settlementVerified ? 'All recorded settlements verified' : proofs?.lastVerified?.verified ? 'All recorded settlements verified · rechecking'
+        : recheck ? 'Reading finalized settlement proofs' : 'Verification incomplete or unavailable'],
+    ['Launch indexer', indexer?.status === 'ready' ? 'ok' : indexer ? 'degraded' : 'unknown', indexer ? `${indexer.indexedLaunches ?? 0} launches · newest ${ago(indexer.lastIndexedAt)}` : 'Status unavailable'],
+    ['Buyback data', !buyback ? 'unknown' : buyback.dashboard?.status === 'verified' ? 'ok' : buyback.refreshing ? 'checking' : 'degraded',
       buyback?.dashboard?.status === 'verified' ? 'Custody verified; execution still depends on collected fees reaching the payout worker' : 'Custody verification pending or unavailable'],
-    ['Daily bonus data', !bonus ? 'unknown' : bonus.pool?.status !== 'verified' || bonus.unavailableReceipts !== 0 || bonus.unavailableSnapshots !== 0 ? 'degraded' : 'ok',
+    ['Daily bonus data', !bonus ? 'unknown' : !bonusOk || bonus.unavailableReceipts !== 0 || bonus.unavailableSnapshots !== 0 ? 'degraded' : 'ok',
       bonus?.serverTime ? `${bonus.snapshots ?? 0} snapshots recorded; payments depend on funding and verified eligibility` : 'Status unavailable'],
     ['Analytics data', !analytics ? 'unknown' : Number.isFinite(Date.parse(analytics.freshness)) ? 'ok' : 'degraded',
       analytics?.freshness ? `Evidence updated ${ago(analytics.freshness)}` : 'Evidence freshness unavailable'],
