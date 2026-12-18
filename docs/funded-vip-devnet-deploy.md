@@ -441,3 +441,7 @@ Rollback:
 docker compose -p funded-vip-devnet -f /opt/richpad/devnet-financial-9fde49dc-20261216/compose.candidate.v22-11f0db34d67ee7de34d6e927e4b4ac5592fbc526.json \
   up -d --no-deps --no-build --pull never app agency-buyback-worker fee-collector-e2e buyback-worker-e2e price-signer-e2e
 ```
+
+## Per-coin holder schedules ef606c6e — 18 December 2026
+
+Release `ef606c6ef9dbd547c2d47f3e931acbb7ac27172f` replaced `31f3a7139a0514d96bb6185d673ad82226a0272e`. It adds `a5a17ad3`: `GET /api/rewards/automatic?mint=` narrows the public schedule list (newest 20) to one coin, and the holder-rewards e2e flow uses it. Other coins' five-minute QA periods had pushed a coin's paid periods out of the list. Same procedure (13 occurrences, five services, `--no-deps --no-build --pull never`, `richpad-*` unchanged). QA lists unchanged. Verified: `?mint=Bd9X…` shows its paid 01:40 and 02:00 periods, the holder-rewards flow observes the paid schedule, and a creator payout on this build paid 143,175 lamports (`2EA9hHoD…`). Rollback file: `compose.candidate.v23-31f3a713….json`.
