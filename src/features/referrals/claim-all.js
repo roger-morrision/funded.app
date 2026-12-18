@@ -3,6 +3,7 @@ import {claimAllGroups,claimAllMessage as sharedClaimAllMessage,lamportsToSol,as
 import {earningsPanel,renderEarningsPanel,renderEarningsPanelNotice,claimCoinRows} from '../shared/earnings-panel.js';
 import {mountReceiptContinuation, checkPairedReceipts,loadPairedClaims,pairedCoins,pairedTotals,claimAllPaired,combinedClaimMessage} from '../shared/paired-claims.js';
 import {createClaimTogether,walletClaimSigner} from '../shared/wallet-claim.js';
+import {watchClaimPayments,confirmedClaimMessage} from '../shared/claim-confirm-watch.js';
 import {loadTradeReferralClaims,tradeReferralSolClaims,tradeReferralPairedCoins,applyTradeReferralMetricRoles} from '../fees/trade-referrals-client.js';
 import {adoptReferralMinimum,belowReferralClaimMinimum,referralMinimumMessage,referralMinimumSol} from '../../../referral-claim-minimum.js';
 
@@ -153,7 +154,10 @@ export async function refreshReferralClaimPanel(appState,{document=globalThis.do
 // Claims one coin (mint) or every coin (null) and reports all asset outcomes together.
 export async function claimReferralsEverywhere({appState,session,mint,paired,format,loadSol}) {
   try{
-    const together=createClaimTogether(walletClaimSigner(appState,session),3);
+    // Report the approved payout as paid once Solana confirms it; the server's answer follows.
+    const onSigned=(results,preparedList)=>{void watchClaimPayments(appState,session,{results,preparedList,
+      onConfirmed:paid=>appState.showToast(confirmedClaimMessage(paid,format,'referral rewards'))});};
+    const together=createClaimTogether(walletClaimSigner(appState,session,{onSigned}),3);
         const shared={session,mint,together,ensureSession:s=>appState.walletSignIn.ensure(s),assertCurrent:s=>appState.assertWalletSessionCurrent(s),
       request:(...args)=>appState.apiRequest(...args)};
     const reviewedTrading=refreshPendingTradeClaims(appState,session,mint);

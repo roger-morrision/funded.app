@@ -21,8 +21,7 @@ import { withFundingProofDeadline } from '../v3-funding-proof-deadline.mjs';
 import { ensureJournaledClaimAutomation, boundedClaimWork } from '../v3-claim-automation.mjs';
 import { allowedAuthOrigin } from '../x-auth.mjs';
 import { batchWithdrawalId } from '../v3-batch-funding.mjs';
-import { walletClaimExpiry } from '../wallet-paid-claim.mjs';
-import { appFirstClaimRequest, completeAppFirst } from '../app-first-claim.mjs';
+import { appFirstClaimRequest, completeAppFirst, sendExact } from '../app-first-claim.mjs';
 import { createWalletClaimJobs,resumedClaimState } from '../v3-wallet-claim-jobs.mjs';
 import {executeXWalletPrefunding} from '../x-wallet-prefund.mjs';
 import {hasXWalletPrefundingMarker} from '../v3-reward-funding-records.mjs';
@@ -295,10 +294,9 @@ export function createV3RecipientBatchRoutes({ store, generation, solanaCluster,
     let transaction, latest;
     try {
       transaction = completeAppFirst({ signed:input.walletSignedTransaction, presign:prepared.presigns[0] }).transaction;
-      // App-first claims were checked against the prepared message; only the blockhash lifetime remains.
-      const expiry = await claimRead(({ connection:read }) => walletClaimExpiry(read, transaction.recentBlockhash));
-      if (expiry === null) return json(res, 409, { error:'The wallet approval expired. Claim again.', code:'WALLET_APPROVAL_EXPIRED' });
-      latest = { lastValidBlockHeight:expiry };
+      // App-first claims were checked against the prepared message and carry their prepared
+      // lifetime, so nothing is read from the chain before the original is journaled and sent.
+      latest = { lastValidBlockHeight:prepared.presigns[0].lastValidBlockHeight };
     } catch (error) {
       return json(res, error?.status || 503, error?.status ? { error:error.message, ...(error.code?{code:error.code}:{}) } : { error:'A recent payout blockhash is unavailable. Retry shortly.', retryable:true });
     }
@@ -322,9 +320,8 @@ export function createV3RecipientBatchRoutes({ store, generation, solanaCluster,
     if (!locked) return json(res, 409, { error:'V3 claim state changed before submission.' });
     let funded;
     try {
-      const submitted = await submitTransaction({ connection, transaction, authority, automatic:true, waitForFinalization:false,
-        timeoutMs:Math.max(1, Math.min(claimSubmissionTimeoutMs, deadlineAt - Date.now())) });
-      if (submitted !== signature) return pending(signature, batch);
+      // The journaled original is sent byte-for-byte at once; an expired one never lands and recovery returns it.
+      await sendExact(connection, transaction.serialize());
       funded = await claimRead(({ connection:read }) => loadFunding({ connection:read, signature, ...proofInput(batch) }));
     } catch { return pending(signature, batch); }
     if (!funded || !financialRecordNetwork(funded, solanaCluster, { legacyDevnet:true }) || funded.balanceDeltaVerified !== true

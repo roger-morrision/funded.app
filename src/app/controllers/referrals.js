@@ -7,7 +7,7 @@ import {claimReferralReward} from '../../features/referrals/claim-reward.js';
 import {adoptReferralMinimum,belowReferralClaimMinimum,referralMinimumSol} from '../../../referral-claim-minimum.js';
 import {claimReferralsEverywhere, renderReferralEarnings, summarizeReferralEarnings} from '../../features/referrals/claim-all.js';
 import {mountReceiptContinuation, checkPairedReceipts, loadPairedClaims, pairedCoins} from '../../features/shared/paired-claims.js';
-import {walletPayingRequest} from '../../features/shared/wallet-claim.js';
+import {walletPayingRequest} from '../../features/shared/wallet-claim.js';import {lamportsToSol} from '../../features/shared/claim-all-loop.js';import {watchClaimPayments,confirmedClaimMessage} from '../../features/shared/claim-confirm-watch.js';
 import {loadTradeReferralClaims,tradeReferralSolClaims,tradeReferralPairedCoins} from '../../features/fees/trade-referrals-client.js';
 import {formatUnits} from '../../features/shared/paired-claims.js';
 import { readReferralAttribution, writeReferralAttribution, clearReferralAttribution } from '../../features/referrals/attribution-storage.js';
@@ -371,7 +371,7 @@ function updateReferralStatus(state){
           try{
             button.textContent='Claiming reward…';
             const proof=await claimReferralReward({session,claim,ensureSession:s=>appState.walletSignIn.ensure(s),
-              assertCurrent:s=>appState.assertWalletSessionCurrent(s),request:walletPayingRequest(appState,session)});
+              assertCurrent:s=>appState.assertWalletSessionCurrent(s),request:walletPayingRequest(appState,session,undefined,{onApprovalSigned:(data,signed)=>{void watchClaimPayments(appState,session,{results:[signed],preparedList:[data],onConfirmed:paid=>{button.textContent='Paid';appState.showToast(confirmedClaimMessage(paid,lamportsToSol,'referral reward'));}});}})});
             claim.status=proof.status==='finalized'?'paid':'verification-pending';claim.payoutSignature=proof.signature;
             appState.showToast(proof.status==='finalized'?'Referral reward paid.':'Referral payment is pending verification. Check this claim again.');
             await refreshReferralClaims();

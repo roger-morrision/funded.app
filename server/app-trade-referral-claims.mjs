@@ -177,8 +177,9 @@ export function createAppTradeReferralClaims({store,connection,cluster,referralS
   if(row?.status==='awaiting-wallet'){
    if(walletSignedTransaction){
     const done=completeAppFirst({signed:walletSignedTransaction,presign:row.presign});
-    if(await blockhashExpired(client,row.presign.blockhash))walletSignedTransaction=undefined;// Too late: prepare a new one below.
-    else{
+    // Journal and send at once, with no chain read first. An expired original never lands;
+    // reconcile returns an expired, never-landed claim to claimable.
+    {
      const payment=await store.update(current=>{const saved=current.appTradeReferralPayments?.[id];
       if(saved?.status!=='awaiting-wallet'||saved.presign.messageHash!==done.messageHash)return saved;
       const {presign,transaction,...base}=saved;

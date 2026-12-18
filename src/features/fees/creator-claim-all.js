@@ -3,6 +3,7 @@ import {claimAllGroups,lamportsToSol} from '../shared/claim-all-loop.js';
 import {mountReceiptContinuation, checkPairedReceipts,loadPairedClaims,pairedCoins,claimAllPaired,combinedClaimMessage} from '../shared/paired-claims.js';
 import {earningsPanel,renderEarningsPanel,renderEarningsPanelNotice} from '../shared/earnings-panel.js';
 import {createClaimTogether,walletClaimSigner} from '../shared/wallet-claim.js';
+import {watchClaimPayments,confirmedClaimMessage} from '../shared/claim-confirm-watch.js';
 
 // Creator fees stay in each coin's on-chain vault and keep adding up with every fee
 // collection. The Rewards page lists them per coin with one "Claim all creator fees" button.
@@ -80,7 +81,10 @@ export async function refreshCreatorClaimPanel(appState,{document=globalThis.doc
   // Claims SOL coins and pair-token coins (one coin when mint is given, else every coin).
   async function claim(mint,paired){
       try{
-        const together=createClaimTogether(walletClaimSigner(appState,session),2);
+        // Report the approved payout as paid once Solana confirms it; the server's answer follows.
+        const onSigned=(results,preparedList)=>{void watchClaimPayments(appState,session,{results,preparedList,
+          onConfirmed:paid=>appState.showToast(confirmedClaimMessage(paid,lamportsToSol,'creator fees'))});};
+        const together=createClaimTogether(walletClaimSigner(appState,session,{onSigned}),2);
                 const shared={session,mint,together,ensureSession:s=>appState.walletSignIn.ensure(s),assertCurrent:s=>appState.assertWalletSessionCurrent(s),
           request:(...args)=>appState.apiRequest(...args)};
         const [outcome,tokens]=await Promise.all([claimAllCreatorFees({...shared,load:async()=>(await load())?.claims||[]}),

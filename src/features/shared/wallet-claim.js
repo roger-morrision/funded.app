@@ -165,7 +165,7 @@ function claimTokenSymbol(appState,data){
 
 // Signs prepared claims, all in one wallet approval when the wallet can sign several at once.
 // Paired originals keep the exact lifetime from the server.
-export function walletClaimSigner(appState,session,{onApprovalRequested=()=>{}}={}){
+export function walletClaimSigner(appState,session,{onApprovalRequested=()=>{},onSigned=null}={}){
   return async preparedList=>{
     appState.assertWalletSessionCurrent(session);
     for(const data of preparedList)if(data.mode==='x-recipient-wallet-v1'){
@@ -274,9 +274,11 @@ export function walletClaimSigner(appState,session,{onApprovalRequested=()=>{}}=
       return entry.retained||appState.bytesToBase64(returned.serialize({requireAllSignatures:false,verifySignatures:false}));
     });
     let index=0;
-    return preparedList.map(data=>data.pairedClaimOriginal===true?{generationId:data.generationId,...(data.intentId?{intentId:data.intentId}:{}),pairedClaimIntentIds:data.claimIntentIds||data.transactions.map(item=>item.intentId),approvedTransactions:data.transactions.map(item=>({intentId:item.intentId,phase:item.phase,transactionBase64:encoded[index++]}))}
+    const results=preparedList.map(data=>data.pairedClaimOriginal===true?{generationId:data.generationId,...(data.intentId?{intentId:data.intentId}:{}),pairedClaimIntentIds:data.claimIntentIds||data.transactions.map(item=>item.intentId),approvedTransactions:data.transactions.map(item=>({intentId:item.intentId,phase:item.phase,transactionBase64:encoded[index++]}))}
       :typeof data.transaction==='string'?{walletSignedTransaction:encoded[index++]}
       :{walletSignedTransactions:data.transactions.map(()=>encoded[index++])});
+    if(onSigned)try{onSigned(results,preparedList);}catch{}
+    return results;
   };
 }
 
