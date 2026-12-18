@@ -8681,7 +8681,7 @@
     "server/admin-agency-policy.mjs": "3814c69f689c5171bccba41945c9b5fcb3b7f554491a2d7979978f002e35ecc0",
     "server/admin-withdrawals.mjs": "ef58db9a9062c0c9fd1f1ee5f1fdbbce8534247589a2850f6454143b22d70361",
     "server/agency-execution-journal.mjs": "70d0c4e52598689a522ff960636bf1ea5227f198b8a5ca8c384ddebeb849de96",
-    "server/app-first-claim.mjs": "9bd5fed9d1e70d566187b48ded918ba811240a3427d631dc893aba7c01efebaf",
+    "server/app-first-claim.mjs": "16955e2a2b4d3353a8216435bf5203cb40cef6d927696c943c719ef787de30fb",
     "server/app-trade-referral-claims.mjs": "a5d2f6842ecf5633c5d14dcb4ab007447ba9b37093fb8ca3a0844203316f8085",
     "server/buyback-price-signer.mjs": "19d9a6c711ba71ce7f40123ad19d1ed82d342317348c066d0161ac3f585b92f8",
     "server/buyback-signing-lifetime.mjs": "6bdf6c42daae2648775031e81d9186482de6342dac7123b7b40f4f47ac3f3bed",

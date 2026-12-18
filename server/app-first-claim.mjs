@@ -119,11 +119,22 @@ export async function appFirstClaimRequest({claimRead,wallet,instructions,signer
  catch{return{response:[503,{error:'A recent blockhash is unavailable. Retry shortly.',retryable:true}],presigns:[]};}
  if(shortfall>0n){const error=walletFeeShortfallError(shortfall);return{response:[error.status,error],presigns:[]};}
  const presigns=[],encoded=[];
- for(const items of batches||[instructions]){
+ try{for(const items of batches||[instructions]){
   const transaction=Transaction.from(Buffer.from(prepareWalletPaidClaim({instructions:items,wallet,blockhash:latest.blockhash}),'base64'));
   const signed=await claimRead(({connection})=>appSignFirst({connection,transaction,signers,slot,lastValidBlockHeight:latest.lastValidBlockHeight}));
   presigns.push(signed.presign);encoded.push(signed.transaction);
- }
+ }}catch(error){logPreparationFailure(details,error);throw error;}
  return{presigns,response:[202,walletSignatureRequest({...details,authorityPresigned:true,lastValidBlockHeight:latest.lastValidBlockHeight,
   ...(batches?{transactions:encoded}:{transaction:encoded[0]})})]};
+}
+
+// Callers answer an unexpected preparation error with a generic retryable 503, so the
+// underlying cause is logged here (no URLs, keys or transaction bytes).
+const redactUrls=text=>String(text??'').replace(/https?:\/\/[^\s"']+/g,'[redacted-url]');
+function logPreparationFailure(details,error){
+ if(error?.status)return;
+ const at=String(error?.stack||'').split('\n').slice(1,4).map(line=>line.trim()).join(' | ');
+ console.warn(JSON.stringify({event:'recipient_claim_preparation_failed',mint:details?.mint,kind:details?.kind,
+  level:details?.level,recipient:details?.recipient,name:error?.name,code:error?.code,
+  reason:redactUrls(error?.message).slice(0,400),at:redactUrls(at).slice(0,400)}));
 }
