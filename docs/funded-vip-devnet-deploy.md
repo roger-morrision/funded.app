@@ -464,3 +464,12 @@ Rollback:
 docker compose -p funded-vip-devnet -f /opt/richpad/devnet-financial-9fde49dc-20261216/compose.candidate.v25-8baa94dbc2ebfa4c73e4baad387613f8dd38de2c.json \
   up -d --no-deps --no-build --pull never app agency-buyback-worker fee-collector-e2e buyback-worker-e2e price-signer-e2e
 ```
+
+## Paid boost shown right after payment 7ea42ed9 — 18 December 2026
+
+Release `7ea42ed9a5129e2664c86587137048b7b34da55b` replaced `df3ea50fae32d9505b55e2c781ca656a774a9462` (same procedure, five services, `--no-deps --no-build --pull never`, `richpad-*` unchanged; built from `git archive` of the commit, not the working tree). It carries:
+
+- `7ea42ed9`: after a boost payment the dialog showed Active boosts "None" and an empty Payment history, because it re-read the shared `/api/boosts` list that the live snapshot cache serves up to 30 s old. It now keeps the uncached per-coin total (`/api/boosts?mint=`) for two minutes and re-reads that coin's history until the new receipt appears. Adds `tests/confirmed-boosts.test.mjs` (registered; `npm test` 114 cases).
+- `ac5ae69e` (creator card thread): redesigned creator directory card.
+
+Not included: `f8086ba7` (referral invite link), which waits for its own approval. Verified: `/api/status` reports `7ea42ed9…`, `/api/health` `ok:true`, all five containers healthy on the reserved IPs. Rollback file: `compose.candidate.v26-df3ea50f….json`.
