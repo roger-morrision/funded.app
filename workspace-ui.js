@@ -29,7 +29,7 @@ function coinTitle() {
 const routeTitle=()=>coinTitle()||`${$('[data-route-label]')?.textContent||'richpad.fun'} · richpad.fun`;
 function syncRoute() {
   const route=location.hash.slice(1)||(/^\/(?:rich|funded)\/?$/.test(location.pathname)?'paid':/^\/list\/?$/.test(location.pathname)?'list':/^\/pilot\/?$/.test(location.pathname)?'launch':/^\/explore\/?$/.test(location.pathname)?'explore':'overview');
-  const mergedRoutes={...PUBLIC_ROUTE_ALIASES,top300:'top100',pilot:'launch',community:'my-launches',buybacks:'paid','referral-faq':'referrals','payments/history':'payments','payments/holders':'payments','payments/activity':'payments','payments/creator':'payments','payments/x':'payments'};
+  const mergedRoutes={...PUBLIC_ROUTE_ALIASES,top300:'top100',pilot:'launch',community:'my-launches',buybacks:'paid','referral-faq':'referrals','payments/history':'payments','payments/holders':'payments','payments/activity':'payments','payments/creator':'payments','payments/x':'payments','payments/referrals':'payments'};
   const pageRoute=mergedRoutes[route]|| (route==='funded-holder-token-rewards'?'payments':route.startsWith('docs/')?'docs':route);
   const tokenOrWallet = /^\/(token|wallet|launch\/coin)\//.test(location.pathname) && !location.hash || route.startsWith('coin/');
   const creatorSupportRoute = route==='creators'||/^creator\/\d{1,24}$/.test(route)

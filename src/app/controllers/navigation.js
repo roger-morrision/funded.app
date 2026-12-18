@@ -74,16 +74,16 @@ export function createNavigationController(appState) {
   // app-source: 859
   function focusCurrentPageRoute(){
     const explicitRewardHash = location.hash;
-    const explicitRewardType = /^#payments\/(history|holders|creator|x)$/.exec(explicitRewardHash)?.[1];
+    const explicitRewardType = /^#payments\/(history|holders|creator|x|referrals)$/.exec(explicitRewardHash)?.[1];
     if (explicitRewardType) {
       historyRouteTransition = false;
       // Browser traversal restores scroll after the route renderers run.
       // Reveal the explicit destination after that layout, as other aliases do.
       requestAnimationFrame(()=>requestAnimationFrame(()=>{
         if (location.hash !== explicitRewardHash) return;
-        const tab = document.querySelector(`#rewards-${explicitRewardType === 'holders' ? 'holder' : explicitRewardType}-tab`);
+        const tab = document.getElementById({holders:'rewards-tab-holder',creator:'rewards-tab-creator',x:'rewards-tab-x',referrals:'rewards-tab-referral',history:'rewards-history-tab'}[explicitRewardType]);
         if (tab?.getClientRects().length && tab.getAttribute('aria-selected') === 'true') {
-          tab.scrollIntoView({block:'center',behavior:'instant'});
+          (tab.closest('#rewards-details') || tab).scrollIntoView({block:'start',behavior:'instant'});
           tab.focus({preventScroll:true});
         }
       }));
@@ -149,7 +149,7 @@ export function createNavigationController(appState) {
     if (hash.startsWith('coin/')) return 'overview';
     if (hash === 'referral-faq') return 'referrals';
     if (hash.startsWith('docs/')) return 'docs';
-    if (hash === 'funded-holder-token-rewards' || /^payments\/(history|holders|activity|creator|x)$/.test(hash)
+    if (hash === 'funded-holder-token-rewards' || /^payments\/(history|holders|activity|creator|x|referrals)$/.test(hash)
       || /^(?:payments|rewards)\/activity\/holders$/.test(hash)) return 'payments';
     // Shared links often use the sidebar label instead of the route name.
     const labelRoutes = { ...PUBLIC_ROUTE_ALIASES, 'coin-calls': 'callouts', top300: 'top100', listing: 'list', listings: 'list', 'get-listed': 'list', leaderboards: 'leaderboard', referral: 'referrals', airdrop: 'airdrops', 'daily-bonuses': 'bonuses', analytics: 'analytics-detail', help: 'docs' };
@@ -181,7 +181,7 @@ export function createNavigationController(appState) {
     // Same-location data refreshes must preserve a visitor's tab and caret.
     if (location.href !== historyRouteLocation) {
       historyRouteTransition = [new URL(historyRouteLocation).hash, location.hash]
-        .some(hash => /^#payments\/(history|holders|creator|x)$/.test(hash));
+        .some(hash => /^#payments\/(history|holders|creator|x|referrals)$/.test(hash));
       if (historyRouteTransition) appState.requestPageRouteFocus();
     }
     historyRouteLocation = location.href;
@@ -252,7 +252,7 @@ export function createNavigationController(appState) {
     }
     const guide = appState.routeGuideCopy[route];
     const routeGuide = document.querySelector('#route-guide');
-    routeGuide.hidden = !guide || /^payments\/(history|holders|creator|x)$/.test(requestedHash);
+    routeGuide.hidden = !guide || /^payments\/(history|holders|creator|x|referrals)$/.test(requestedHash);
     if (guide) {
       // The top bar already names the sidebar section, so the hero label names this page's topic.
       // The top bar already names the sidebar section, so the hero label names this page's topic.
