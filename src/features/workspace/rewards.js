@@ -8,7 +8,7 @@ export function rewards() {
   const x = node('div'); x.id = 'rewards-x';
   while(root.firstChild) x.append(root.firstChild);
   const overview = node('div'); overview.id = 'rewards-overview';
-  overview.innerHTML = `<div class="workspace-page-header rewards-page-header"><div class="rewards-title-row"><h1>Rewards</h1><a class="rewards-help-link" href="#docs/reward-actions">How rewards work</a></div><p>Your earnings, available claims and verified payments.</p><div class="rewards-connections" aria-label="Connected reward accounts"><a href="#profile" data-rewards-wallet-status>Wallet not connected</a><a href="#payments/x" data-rewards-x-status>X not connected</a></div></div>
+  overview.innerHTML = `<div class="workspace-page-header rewards-page-header"><div class="rewards-title-row"><h1>Rewards</h1><span class="rewards-header-links"><a class="rewards-help-link" href="#payments/activity">Payment history</a><a class="rewards-help-link" href="#docs/reward-actions">How rewards work</a></span></div><p>Your earnings, available claims and verified payments.</p><div class="rewards-connections" aria-label="Connected reward accounts"><a href="#profile" data-rewards-wallet-status>Wallet not connected</a><a href="#payments/x" data-rewards-x-status>X not connected</a></div></div>
     <section class="reward-upcoming" aria-labelledby="reward-upcoming-title"><header><p class="eyebrow">Plan ahead</p><h2 id="reward-upcoming-title">How to qualify</h2></header><div class="reward-upcoming-grid">
       <article><span>SOL · COIN HOLDERS</span><h3>Hold through the cutoff</h3><ul><li>Choose a coin that shares fees with holders.</li><li>Hold through its displayed hourly cutoff.</li><li>Eligible wallets receive SOL automatically.</li><li>Small pools carry forward to a later payout.</li></ul><button type="button" data-reward-open="holder">View holder rewards →</button></article>
       <article><span>LAUNCHED COIN TOKENS · $RICH HOLDERS</span><h3>Airdrops at migration</h3><ul><li>Hold $RICH until the coin migrates.</li><li>At least 3% of supply is reserved for eligible holders.</li><li>Your share depends on your $RICH holdings.</li><li>Tokens arrive automatically after checks. No claim needed.</li></ul><a href="#airdrops">View airdrops →</a></article>
@@ -65,7 +65,8 @@ export function rewards() {
   const historyPanel = $('.x-claim-activity', x); if (historyPanel) historyAll.append(historyPanel);
   const scopeBar = node('div', 'segmented rewards-history-scope'); scopeBar.setAttribute('role', 'group'); scopeBar.setAttribute('aria-label', 'Whose payments');
   scopeBar.innerHTML = '<button type="button" data-history-scope="mine">Mine</button><button type="button" data-history-scope="all">All</button>';
-  history.append(scopeBar, historyMine, historyAll);
+  const back = node('a', 'text-button rewards-back-link', '← Back to rewards'); back.href = '#payments';
+  history.append(back, scopeBar, historyMine, historyAll);
   let historyScope = null;
   const showHistory = scope => {
     const wallet = Boolean(document.documentElement.dataset.connectedWallet);
@@ -77,7 +78,10 @@ export function rewards() {
   };
   scopeBar.addEventListener('click', event => { const button = event.target.closest('[data-history-scope]'); if (button) showHistory(button.dataset.historyScope); });
 
-  // Earnings: one row per reward type.
+  // Details: one row per reward type, below the overview cards (each card's "Full history" opens its row).
+  const detailsHeading = node('div', 'rewards-details-heading');
+  detailsHeading.append(node('h2', '', 'Details by category'), node('p', 'field-help', 'Per-coin claims, account sign-in and each category’s full panel.'));
+  overview.append(detailsHeading);
   const rows = node('div', 'earnings-rows');
   const row = (key, title, note, panel) => {
     const details = node('details', 'earnings-row'); details.id = `rewards-row-${key}`; details.dataset.rewardRow = key;
@@ -97,6 +101,8 @@ export function rewards() {
   root.append(overview,history);
   const select = tabs(root,[{key:'overview',label:'Earnings',panel:overview},{key:'history',label:'History',panel:history}],'Rewards view');
   root.prepend(overview.querySelector('.workspace-page-header'));
+  // The overview and history are reached by links and routes, not a tab bar.
+  const tabBar = root.querySelector(':scope > .ui-tabs'); if (tabBar) tabBar.hidden = true;
   const openRow = (key, focus = false) => {
     select('overview');
     const details = $(`#rewards-row-${key}`); if (!details) return;
@@ -123,6 +129,7 @@ export function rewards() {
     if (holderPayoutHistoryRoute(location.hash)) {historyMine.dataset.rewardHistoryType='holder';select('history');showHistory('mine');}
     else if (location.hash==='#payments/history') { select('history'); showHistory('all'); }
     else if (location.hash==='#payments/activity') { select('history'); showHistory('mine'); }
+    else if (location.hash==='#payments'||location.hash==='#rewards') select('overview');
     else if (location.hash==='#payments/holders') openRow('holder', true);
     else if (location.hash==='#payments/creator') openRow('creator', true);
     else if (location.hash==='#payments/x') openRow('x', true);

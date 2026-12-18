@@ -5,6 +5,7 @@ import {mountReceiptContinuation, checkPairedReceipts,loadPairedClaims,pairedCoi
 import {createClaimTogether,walletClaimSigner} from '../shared/wallet-claim.js';
 import {watchClaimPayments,confirmedClaimMessage} from '../shared/claim-confirm-watch.js';
 import {loadTradeReferralClaims,tradeReferralSolClaims,tradeReferralPairedCoins,applyTradeReferralMetricRoles} from '../fees/trade-referrals-client.js';
+import {publishRewardCategory,claimRows,tokenTotals} from '../rewards/overview-feed.js';
 import {adoptReferralMinimum,belowReferralClaimMinimum,referralMinimumMessage,referralMinimumSol} from '../../../referral-claim-minimum.js';
 
 // Referral rewards stay in each coin's on-chain referral vault until claimed. They never
@@ -114,12 +115,13 @@ export async function refreshReferralClaimPanel(appState,{document=globalThis.do
   const panel=earningsPanel(document,'referral-claim-panel',document.querySelector('#creator-claim-panel')||document.querySelector('#x-claim-panel'));
   if(!panel)return;
   const session=appState.captureWalletSession?.();
-  if(!session?.address){panel.hidden=true;panel.replaceChildren();return;}
+  if(!session?.address){panel.hidden=true;panel.replaceChildren();publishRewardCategory('referral',{status:'wallet'});return;}
   const load=async()=>{const data=(await appState.apiRequest(`/api/referral-claims?wallet=${encodeURIComponent(session.address)}`)).data;adoptReferralMinimum(data);return data;};
   let data,listing,trading;
   try{[data,listing,{data:trading}]=await Promise.all([load(),loadPairedClaims(appState,session),refreshPendingTradeClaims(appState,session)]);}
   catch(error){
     if(!appState.isWalletSessionCurrent?.(session))return;
+    publishRewardCategory('referral',{status:error?.status===401?'signin':'unavailable'});
     // Signed out: the creator fee panel shows the one sign-in button; this panel fills in after it.
     if(error?.status===401){panel.hidden=true;panel.replaceChildren();return;}
     renderEarningsPanelNotice(panel,{title:'Referral bonus',unauthorized:false});
@@ -131,6 +133,8 @@ export async function refreshReferralClaimPanel(appState,{document=globalThis.do
   for(const coin of summary.coins)coin.detail=coinSourceDetail(coin,sol);
   const tradingCoins=tradeReferralPairedCoins(trading);
   renderClaimPanel(listing);
+  publishRewardCategory('referral',{status:'ready',rows:claimRows([...(data.claims||[]),...tradeReferralSolClaims(trading)],data.coins,claim=>`L${claim.level}${claim.source==='app-trade-fee'?' trading':''}`),
+    tokens:tokenTotals([...pairedCoins(listing,'referral'),...tradingCoins],pairedTotals)});
 
   function renderClaimPanel(paired) {
     const pairedRows=[...pairedCoins(paired,'referral'),...tradingCoins];

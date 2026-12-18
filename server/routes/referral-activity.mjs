@@ -55,7 +55,8 @@ export function createReferralActivityRoutes({ store, body, clientKey, walletKey
         .map(row => ({ id:`${row.collectionSignature}:${row.level}`,
           level:row.level, amount:Number(BigInt(row.amount)) / 1_000_000_000,
           amountLamports:row.amount, asset:'SOL', status:'paid', payoutSignature:row.signature,
-          mint:row.mint, collectionSignature:row.collectionSignature }));
+          mint:row.mint, collectionSignature:row.collectionSignature,
+          recordedAt:state.collections?.[row.collectionSignature]?.recordedAt||null }));
       for(const [source,settlement] of Object.entries(state.v3Settlements||{})){
         const launch=state.launches?.[settlement.mint];
         if(settlement.status!=='finalized'||!launch?.onchainVerified||launch.cluster!=='devnet'

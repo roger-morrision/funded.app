@@ -178,17 +178,6 @@ html body #main-content #payments .rewards-help-link { color:var(--reward-accent
 html body #main-content #payments .rewards-connections { display:flex;flex-wrap:wrap;gap:8px;margin-top:16px; }
 html body #main-content #payments .rewards-connections a { display:inline-flex;align-items:center;gap:8px;padding:5px 10px;border:1px solid var(--reward-line);border-radius:999px;color:var(--reward-muted);font-size:12px;text-decoration:none; }
 html body #main-content #payments .rewards-connections a::before { content:"";width:5px;height:5px;border-radius:50%;background:currentColor; }
-html body #main-content #payments .earnings-hub { grid-template-columns:repeat(2,minmax(0,1fr));gap:0;padding:0;background:var(--cp-surface);border:1px solid var(--cp-line);border-radius:var(--ds-radius);margin-bottom:24px; }
-html body #main-content #payments .earnings-hub > div { min-width:0;padding:22px 24px; }
-html body #main-content #payments .earnings-x-total { border-left:1px solid var(--reward-line); }
-html body #main-content #payments .earnings-hub .eyebrow { margin:0 0 10px;color:var(--reward-muted);font-size:12px;letter-spacing:0;text-transform:none; }
-html body #main-content #payments :is([data-earnings-total],[data-earnings-x-paid]) { display:block;margin:0 0 10px;color:var(--reward-accent);font:650 clamp(18px,2.4vw,28px)/1.35 var(--fv-font-data,monospace);font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.04em; }
-html body #main-content #payments #earnings-hub-title { font-size:clamp(18px,2.4vw,28px);line-height:1.35; }
-html body #main-content #payments .earnings-total-note { margin:0;color:var(--reward-muted);font-size:12px;line-height:1.6; }
-html body #main-content #payments .earnings-breakdown { gap:12px;margin-top:16px; }
-html body #main-content #payments .earnings-chip { padding:0;border:0;border-radius:0;background:none; }
-html body #main-content #payments .earnings-chip b { font-size:12px;white-space:nowrap; }
-html body #main-content #payments .earnings-x-total > a { display:inline-flex;margin-top:12px;min-height:32px;align-items:center;font-size:12px;color:var(--reward-accent); }
 html body #main-content #payments > .ui-tabs { gap:6px;margin-bottom:20px;padding-bottom:10px; }
 html body #main-content #payments > .ui-tabs > button { margin-bottom:0;padding:10px 14px;border:1px solid transparent;border-radius:var(--ds-radius);background:none;color:var(--reward-muted); }
 html body #main-content#main-content #payments > .ui-tabs > button[aria-selected="true"] { border-color:var(--calm-selected-border);background:var(--calm-selected-bg);color:var(--fv-text); }
@@ -268,16 +257,10 @@ html body #main-content #payments #rewards-creator .reward-creator-gate { paddin
 html body #main-content #payments #reward-portfolio { order:1;margin:0;padding:0;border:0;background:none; }
 html body #main-content #payments #reward-portfolio > header { margin-bottom:12px; }
 html body #main-content #payments #reward-portfolio > header .eyebrow { display:none; }
-html body #main-content #payments .earnings-upcoming { order:2;padding-top:20px;border-top:1px solid var(--reward-line); }
 html body #main-content #payments .reward-qualification { display:block;order:3;border-top:1px solid var(--reward-line); }
 html body #main-content #payments .reward-qualification > summary { padding:14px 0;min-height:44px;font-size:13px;color:var(--reward-muted);cursor:pointer; }
 html body #main-content #payments .reward-qualification .reward-upcoming { margin:0;padding:12px 0;border:0;background:none; }
 html body #main-content #payments .reward-qualification .reward-upcoming > header { display:none; }
-html body #main-content #payments .earnings-upcoming h2 { margin:0 0 12px;font-size:16px; }
-html body #main-content #payments .earnings-next { grid-template-columns:repeat(2,minmax(0,1fr));gap:16px; }
-html body #main-content #payments .earnings-next li { padding:0;border:0;border-radius:0; }
-html body #main-content #payments .earnings-next strong { color:var(--reward-text);font-size:13px; }
-html body #main-content #payments .earnings-next b { color:var(--reward-muted);font-size:12px; }
 html body #main-content #payments .reward-discovery-disclosure { margin-top:16px;padding-top:4px;border-top:1px solid var(--reward-line); }
 html body #main-content #payments .reward-discovery-disclosure > summary { padding:12px 0;min-height:44px;cursor:pointer;font-size:13px;color:var(--reward-muted); }
 html body #main-content #payments .reward-discovery-disclosure #reward-discovery { margin:0;padding:12px 0;border:0;background:none; }
@@ -305,9 +288,6 @@ html body #main-content #payments #financial-center .reward-dashboard-scope { co
 html body #main-content #payments :is(button,a,summary):focus-visible { outline:2px solid var(--fv-accent,#f4a340);outline-offset:3px; }
 html body #main-content #payments [hidden] { display:none; }
 @media(max-width:700px) {
-  html body #main-content #payments .earnings-hub { grid-template-columns:1fr; }
-  html body #main-content #payments .earnings-hub > div { padding:18px; }
-  html body #main-content #payments .earnings-x-total { border-left:0;border-top:1px solid var(--reward-line); }
   html body #main-content #payments :is(.earnings-row > summary,a.earnings-row) { padding:16px; }
   html body #main-content #payments details.earnings-row > :not(summary) { padding:0 16px 16px; }
   html body #main-content #payments .earnings-row > summary small { max-width:32ch; }
@@ -317,7 +297,6 @@ html body #main-content #payments [hidden] { display:none; }
   html body #main-content #payments .x-claim-dashboard > article > small { grid-column:1/-1; }
   html body #main-content #payments .x-claim-identity { flex-wrap:wrap; }
   html body #main-content #payments .x-claim-identity button { width:auto; }
-  html body #main-content #payments .earnings-next { grid-template-columns:1fr; }
   html body #main-content #payments #financial-center .history-advanced { display:none; }
   html body #main-content #payments .public-history-advanced { display:none; }
 }
