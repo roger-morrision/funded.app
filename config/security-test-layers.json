@@ -1,4 +1,33 @@
 {
   "schemaVersion": 1,
-  "layers": {}
+  "layers": {
+    "tests/allocation-remainder.test.mjs": "unit",
+    "tests/app-first-claim.test.mjs": "unit",
+    "tests/app-trade-referral-claim-flow.test.mjs": "unit",
+    "tests/callout-entry-cap.test.mjs": "unit",
+    "tests/claim-confirm-watch.test.mjs": "unit",
+    "tests/claim-progress-paid.test.mjs": "unit",
+    "tests/claim-progress-store.test.mjs": "unit",
+    "tests/custody-budget-policy.test.mjs": "unit",
+    "tests/custody-managed-funding.test.mjs": "unit",
+    "tests/custody-native-costs.test.mjs": "integration",
+    "tests/custody-native-proof.test.mjs": "unit",
+    "tests/custody-native-transport.test.mjs": "unit",
+    "tests/custody-postgres-isolation.test.mjs": "integration",
+    "tests/custody-promotion-restart-rpc.test.mjs": "unit",
+    "tests/custody-resident-policy.test.mjs": "unit",
+    "tests/funding-proof-deadline.test.mjs": "unit",
+    "tests/mint-router-v3-protected-policy.test.mjs": "unit",
+    "tests/operations-payout-policy.test.mjs": "unit",
+    "tests/refresh-schedule.test.mjs": "unit",
+    "tests/status-page-rows.test.mjs": "unit",
+    "tests/wallet-claim-expiry.test.mjs": "unit",
+    "tests/x-wallet-early-send.test.mjs": "unit",
+    "tests/x-wallet-prefund-presign.test.mjs": "unit",
+    "tests/x-wallet-prefund-renewal-presign.test.mjs": "unit",
+    "tests/x-wallet-presign-transport.test.mjs": "unit",
+    "tests/x-wallet-presign.test.mjs": "unit",
+    "tests/x-wallet-public-response.test.mjs": "unit",
+    "tests/x-wallet-rebroadcast.test.mjs": "unit"
+  }
 }

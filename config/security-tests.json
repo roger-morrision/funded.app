@@ -1,5 +1,258 @@
 {
   "schemaVersion": 1,
-  "scope": "Current-source security regressions including app trading-fee referral policy, atomic funding, receipt proofs, durable wallet-paid claims, backfill, rollback protection and versioned bonus scoring; local fixtures, not independent audit or live deployment acceptance.",
-  "files": []
+  "scope": "Current-source regressions for claims, custody, X wallet presigning, operations-payout approvals, funding-proof read-only scope and status page rules; local fixtures, not chain or deployment acceptance.",
+  "files": [
+    {
+      "path": "tests/allocation-remainder.test.mjs",
+      "requiredTests": [
+        "increments sum to the delta plus carried backlog and never pay out more than was put in",
+        "many one-lamport settlements still pay a one-in-five category",
+        "units that do not sum to the unit total are rejected",
+        "a ceiling never decreases even where boundary recomputation would",
+        "the carry invariant holds for any batching of the same total and fails when state is altered",
+        "the real on-chain policy written by the carry-allocation program verifies",
+        "altered allocation state is rejected",
+        "spending or releasing past the projected ceiling is rejected",
+        "a credit base above the credited total is rejected and a lower one is accepted when the books balance",
+        "a 663-byte policy with zeroed carry state and cumulative-boundary totals still verifies",
+        "a token ledger with the carry layout exposes its remainders and directed ceiling state",
+        "a token ledger from an older program has no carry state",
+        "a claim may differ from the collected amount by fewer than one lamport per category",
+        "a carry-model settlement is allocated with the program directed ceilings",
+        "without the carry tag the exact-sum rule still applies to older settlements",
+        "a carry settlement whose categories are far from the collected amount is rejected",
+        "the decoder tags the real on-chain policy as carry-allocated"
+      ]
+    },
+    {
+      "path": "tests/app-first-claim.test.mjs",
+      "requiredTests": [
+        "the app signs first and the wallet signs last; nothing else is signed after approval",
+        "a wallet that drops the app signature is completed from the stored one",
+        "a changed, unsigned or forged approval is refused",
+        "the app does not sign when simulation fails",
+        "a prepared claim is replaced only when expired and absent from the wallet history",
+        "the claim request is co-signed and marked so the browser keeps its blockhash"
+      ]
+    },
+    {
+      "path": "tests/app-trade-referral-claim-flow.test.mjs",
+      "requiredTests": [
+        "the claim arrives co-signed; claiming again re-shows the same approval",
+        "after the wallet signs the exact claim is sent once and shows as in progress",
+        "an approved claim that expired without landing returns to claimable and keeps its history",
+        "a near-expiry approval is replaced only after it expired and never landed"
+      ]
+    },
+    {
+      "path": "tests/callout-entry-cap.test.mjs",
+      "requiredTests": [
+        "revoked authority and untouched launch supply give the entry cap",
+        "a live mint authority keeps entry cap unknown",
+        "burned supply keeps entry cap unknown",
+        "missing price, short data or uninitialized mint keeps entry cap unknown"
+      ]
+    },
+    {
+      "path": "tests/claim-confirm-watch.test.mjs",
+      "requiredTests": [
+        "reports paid once every approved claim is confirmed without error",
+        "a failed transaction, another wallet, X or pair-token approvals are never reported paid",
+        "a trading-fee SOL claim reports its raw lamports"
+      ]
+    },
+    {
+      "path": "tests/claim-progress-paid.test.mjs",
+      "requiredTests": [
+        "a confirmed payout shows paid at once, and the final verification replaces it",
+        "without a root every progress call is a no-op, paid included"
+      ]
+    },
+    {
+      "path": "tests/claim-progress-store.test.mjs",
+      "requiredTests": [
+        "an approved claim shows as in progress, then offers claim again, then expires",
+        "broken storage never blocks a claim"
+      ]
+    },
+    {
+      "path": "tests/custody-budget-policy.test.mjs",
+      "requiredTests": [
+        "global per-payer policy preserves authority three SOL and distinct app-owner half SOL without charging wallet fees",
+        "immutable community mint cap charges native actual expenses and all unresolved maxima without age-out",
+        "fresh native payer costs may decrease within retained maxima but cannot add a payer or raise expense",
+        "independent price policy charges principal across authorities and keeps unknown originals beyond the day window"
+      ]
+    },
+    {
+      "path": "tests/custody-managed-funding.test.mjs",
+      "requiredTests": [
+        "managed funding publication refuses JSON native receipts and callback stores before any access"
+      ]
+    },
+    {
+      "path": "tests/custody-native-costs.test.mjs",
+      "requiredTests": [
+        "native custody costs cannot be supplied as quote JSON or read through a forwarding store"
+      ]
+    },
+    {
+      "path": "tests/custody-native-proof.test.mjs",
+      "requiredTests": [
+        "custody native terminal proof rejects JSON and requires an actual retained original before RPC"
+      ]
+    },
+    {
+      "path": "tests/custody-native-transport.test.mjs",
+      "requiredTests": [
+        "native transport evidence rejects copied archive labels before RPC"
+      ]
+    },
+    {
+      "path": "tests/custody-postgres-isolation.test.mjs",
+      "requiredTests": [
+        "custody repositories require private SQL isolation checks before obtaining a connection",
+        "readonly custody history omits custody material and rejects forged references and unsent signatures",
+        "readonly custody history refuses isolation drift and rolls back without issuing a reference",
+        "readonly history rejects incomplete archive and terminal projections without exposing a status reference"
+      ]
+    },
+    {
+      "path": "tests/custody-promotion-restart-rpc.test.mjs",
+      "requiredTests": [
+        "restart transaction JSON satisfies the actual SDK without changing token units native money message or signatures",
+        "restart JSON keeps present token displays native errors and malformed required fields visible to the actual SDK",
+        "every readonly restart bank method crosses the actual SDK parser without a socket and legacy receipts retain their exact message"
+      ]
+    },
+    {
+      "path": "tests/custody-resident-policy.test.mjs",
+      "requiredTests": [
+        "custody resident policy rejects caller roles evaluators and copied private bindings before native reads"
+      ]
+    },
+    {
+      "path": "tests/funding-proof-deadline.test.mjs",
+      "requiredTests": [
+        "the proof connection allows reads and simulation but never sends",
+        "store changes stay in the proof scope until commit, which applies them once",
+        "a slow proof times out with a retryable code"
+      ]
+    },
+    {
+      "path": "tests/mint-router-v3-protected-policy.test.mjs",
+      "requiredTests": [
+        "the finalized deployed 405-byte protected policy verifies its creator shares",
+        "305-byte policy preserves fractional settlement accounting without operations counters",
+        "305-byte policy rejects altered settlement and beneficiary accounting",
+        "405-byte policy preserves fractional settlement accounting without operations counters",
+        "405-byte policy rejects altered settlement and beneficiary accounting",
+        "current 321-byte policy preserves carried settlement and operations accounting",
+        "current 321-byte policy accepts initialization and one-lamport carried dust",
+        "current 421-byte policy preserves carried settlement and operations accounting",
+        "current 421-byte policy accepts initialization and one-lamport carried dust",
+        "current policy rejects corrupted carry, operations counter, directed tail and unsupported lengths",
+        "an unprotected 249-byte policy verifies with no directed shares",
+        "a 293-byte protected policy verifies against cumulative-boundary targets",
+        "a 293-byte protected policy rejects released amounts past the cumulative boundary",
+        "a 349-byte protected policy verifies against the program carried ceiling",
+        "a 349-byte protected policy with an altered carry ceiling is rejected"
+      ]
+    },
+    {
+      "path": "tests/operations-payout-policy.test.mjs",
+      "requiredTests": [
+        "only the category-1 operations budget can be requested, within the per-request cap",
+        "a configured cap replaces the 5 SOL default and an invalid one fails closed",
+        "one open request per mint",
+        "the requesting admin cannot approve their own request",
+        "a request expires after seven days",
+        "the worker consumes only an approved request with the exact mint, recipient and amount, once",
+        "on-chain approval and disbursement follow the consumed request in order"
+      ]
+    },
+    {
+      "path": "tests/refresh-schedule.test.mjs",
+      "requiredTests": [
+        "a failed read retries after the short interval, a successful one waits the full interval"
+      ]
+    },
+    {
+      "path": "tests/status-page-rows.test.mjs",
+      "requiredTests": [
+        "a healthy Devnet reads Operational on every row",
+        "USD-scored daily bonus is judged by its payout worker, not the pool status",
+        "settlement proofs: rechecking after a verified result is fine, a real failure is degraded",
+        "buyback stays Operational while verified custody refreshes in the background",
+        "a failed read shows Unavailable, never a guess"
+      ]
+    },
+    {
+      "path": "tests/wallet-claim-expiry.test.mjs",
+      "requiredTests": [
+        "an app-first claim checked by blockhash reports its lifetime",
+        "a wallet-paid transaction that was never verified is refused as changed"
+      ]
+    },
+    {
+      "path": "tests/x-wallet-early-send.test.mjs",
+      "requiredTests": [
+        "an exact co-signed approval is broadcast on arrival, then archived without the request body",
+        "the early send refuses a changed message, another wallet, a foreign signer or an unknown approval"
+      ]
+    },
+    {
+      "path": "tests/x-wallet-prefund-presign.test.mjs",
+      "requiredTests": [
+        "prefund approvals are co-signed by the app; after the wallet signs the server only archives and sends",
+        "a co-signed prefund approval near expiry is renewed before it is shown again",
+        "an approval that arrives for a near-expiry but still valid prefund draft is sent, not renewed",
+        "a prefund approval that expired before it was sent is replaced by a new approval request",
+        "a co-signed setup original is not archived while another context holds the same setup target"
+      ]
+    },
+    {
+      "path": "tests/x-wallet-prefund-renewal-presign.test.mjs",
+      "requiredTests": [
+        "the renewed funding approval arrives co-signed and is sent after approval without signing again",
+        "a renewed co-signed approval near expiry is replaced by a fresh co-signed one"
+      ]
+    },
+    {
+      "path": "tests/x-wallet-presign-transport.test.mjs",
+      "requiredTests": [
+        "approval is co-signed by the app; after the wallet signs the server only archives and sends",
+        "a co-signed approval near expiry is renewed before it is shown again",
+        "an approval that expired before it was sent is replaced by a new approval request"
+      ]
+    },
+    {
+      "path": "tests/x-wallet-presign.test.mjs",
+      "requiredTests": [
+        "the app signs first; the wallet signs last without changing the message",
+        "a wallet that drops the app signature still completes from the stored signature",
+        "a wallet that changes the message falls back to the old sign-after-approval path",
+        "an unsigned or foreign-signed approval is refused",
+        "the app does not sign when simulation fails",
+        "renewal and expiry checks"
+      ]
+    },
+    {
+      "path": "tests/x-wallet-public-response.test.mjs",
+      "requiredTests": [
+        "an unsigned approval is exposed as before",
+        "a co-signed approval is exposed with its flag so the browser keeps the blockhash",
+        "a signed approval without the flag, a forged app signature or a wallet signature is refused"
+      ]
+    },
+    {
+      "path": "tests/x-wallet-rebroadcast.test.mjs",
+      "requiredTests": [
+        "re-sends the exact archived wire while the original is unseen and its blockhash is valid",
+        "never re-sends a seen, expired, unauthorized-transport or guard-refused original",
+        "waits for finality, re-sending only while the original is unseen",
+        "stops at blockhash expiry and does not re-send when resend is off"
+      ]
+    }
+  ]
 }
