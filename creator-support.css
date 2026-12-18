@@ -60,12 +60,12 @@ html body.product-experience-style #creator-support-page .support-shortcuts a::b
 html body.product-experience-style #main-content #creator-support-page .creator-directory-tools #creator-search { min-height: 44px; margin-top: 6px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
 .creator-directory-tools > .support-check { display: flex; flex-direction: row; align-items: center; gap: 8px; min-height: 44px; padding-bottom: 0; }
 .creator-directory-tools #creators-followed { flex: none; width: 18px; min-width: 18px; height: 18px; min-height: 18px; margin: 0; padding: 0; accent-color: var(--yellow,#ffbe68); }
-.creator-directory-grid .creator-card { display: grid; grid-template-columns: 48px minmax(0,1fr); align-content: start; gap: 4px 12px; padding: 16px; border-color: var(--line); border-radius: 8px; background: var(--panel); }
-.creator-directory-grid .creator-avatar { grid-column: 1; grid-row: 1 / 3; width: 48px; height: 48px; border-radius: 8px; font-size: 20px; }
-.creator-directory-grid .creator-card h2 { grid-area: 1 / 2; min-width: 0; margin: 0; font-size: 17px; }
-.creator-directory-grid .creator-card > p:first-of-type { grid-area: 2 / 2; margin: 0; color: var(--muted); font-size: 13px; }
-.creator-directory-grid .creator-card > .support-badge { grid-column: 1 / -1; justify-self: start; max-width: 100%; margin-top: 6px; font-size: 11px; }
-.creator-directory-grid .creator-card > p:last-child { grid-column: 1 / -1; margin: 2px 0 0; color: var(--muted); font-size: 12px; }
+.creator-directory-grid .creator-card { display: flex; flex-direction: column; gap: 14px; padding: 16px; border-color: var(--line); border-radius: 10px; background: var(--panel); }
+.creator-directory-grid .creator-card-head { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.creator-directory-grid .creator-avatar { width: 48px; height: 48px; border-radius: 10px; font-size: 18px; }
+.creator-directory-grid .creator-card-id { min-width: 0; } .creator-directory-grid .creator-card h2 { margin: 0; font-size: 17px; line-height: 1.3; overflow-wrap: anywhere; } .creator-directory-grid .creator-card-id p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+.creator-directory-grid .creator-card-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; } .creator-directory-grid .creator-card .support-badge { padding: 3px 8px; font-size: 11px; white-space: nowrap; } .creator-directory-grid .creator-card .support-badge.is-verified { background: rgba(70,190,130,.16); color: #8fe3b6; }
+.creator-directory-grid .creator-card-stat { color: var(--muted); font-size: 12px; white-space: nowrap; } .creator-directory-grid .creator-card-stat strong { color: var(--text,#fff); font-size: 14px; } html body #main-content .creator-directory-grid .creator-card-cta { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 40px; height: auto; margin: auto 0 0; padding: 8px 12px; box-sizing: border-box; font-size: 13px; }
 @media (max-width: 900px) { .creator-directory-header { align-items: stretch; flex-direction: column; } }
 @media (max-width: 700px) { .creator-directory-tools { grid-template-columns: minmax(0,1fr); gap: 8px; } html body.product-experience-style #main-content #creator-support-page .creator-directory-tools #creator-search { font-size: 16px; } .creator-directory-header .support-shortcuts a { flex: 1; } }
 .support-warning,.support-capability-note{padding:14px 18px;border:1px solid #76673e;background:#27241a;color:#f0dfab;border-radius:10px;line-height:1.6;font-size:13px}
