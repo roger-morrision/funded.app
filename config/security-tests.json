@@ -76,6 +76,15 @@
       ]
     },
     {
+      "path": "tests/confirmed-boosts.test.mjs",
+      "requiredTests": [
+        "a fresh per-mint total shows while the shared boost list is still stale",
+        "a browser clock slightly behind the server still counts the boost as started",
+        "mismatched, expired or malformed totals are ignored",
+        "the remembered total expires after two minutes"
+      ]
+    },
+    {
       "path": "tests/custody-budget-policy.test.mjs",
       "requiredTests": [
         "global per-payer policy preserves authority three SOL and distinct app-owner half SOL without charging wallet fees",
@@ -185,6 +194,14 @@
         "settlement proofs: rechecking after a verified result is fine, a real failure is degraded",
         "buyback stays Operational while verified custody refreshes in the background",
         "a failed read shows Unavailable, never a guess"
+      ]
+    },
+    {
+      "path": "tests/v3-recipient-claim-reconciler.test.mjs",
+      "requiredTests": [
+        "only settled-age pending creator and referral payouts with a saved signature are picked",
+        "each pending payout runs the replay recovery as its own recipient, read-only",
+        "a recovery error is logged and the other payouts still run"
       ]
     },
     {

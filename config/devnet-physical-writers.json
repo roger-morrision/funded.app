@@ -7825,16 +7825,16 @@
       ]
     },
     {
-      "id": "src/app/controllers/boost-checkout.js:251:47:signTransaction",
+      "id": "src/app/controllers/boost-checkout.js:255:47:signTransaction",
       "file": "src/app/controllers/boost-checkout.js",
-      "line": 251,
+      "line": 255,
       "column": 47,
       "operation": "signTransaction",
       "source": "const signed = await session.provider.signTransaction(transaction);",
       "sourceSha256": "b1443da62a131a8b1e539915c57cf7d1a9fa0e9d3ed49a73445daabdb460fd2e",
       "classification": "wallet-only",
       "callPath": [
-        "src/app/controllers/boost-checkout.js:handleExploreBoostPay (nearest lexical function; nested dispatch not independently proved) -> signTransaction at 251:47"
+        "src/app/controllers/boost-checkout.js:handleExploreBoostPay (nearest lexical function; nested dispatch not independently proved) -> signTransaction at 255:47"
       ],
       "rationale": "Browser/caller wallet flow signs or submits caller-approved bytes at this exact site (including caller-created mint contributions). It does not supply a private server custody role or prove selected-generation financial acceptance.",
       "evidence": [
@@ -7845,16 +7845,16 @@
       ]
     },
     {
-      "id": "src/app/controllers/boost-checkout.js:288:37:sendRawTransaction",
+      "id": "src/app/controllers/boost-checkout.js:292:37:sendRawTransaction",
       "file": "src/app/controllers/boost-checkout.js",
-      "line": 288,
+      "line": 292,
       "column": 37,
       "operation": "sendRawTransaction",
       "source": "const submitted = await rpc.sendRawTransaction(signedBytes, { skipPreflight:false, maxRetries:3 });",
       "sourceSha256": "7816b5cfc4a34d4a8b1eeb3814bfc07ac64cd8419439a4d6387e40d4ff252e48",
       "classification": "wallet-only",
       "callPath": [
-        "src/app/controllers/boost-checkout.js:handleExploreBoostPay (nearest lexical function; nested dispatch not independently proved) -> sendRawTransaction at 288:37"
+        "src/app/controllers/boost-checkout.js:handleExploreBoostPay (nearest lexical function; nested dispatch not independently proved) -> sendRawTransaction at 292:37"
       ],
       "rationale": "Browser/caller wallet flow signs or submits caller-approved bytes at this exact site (including caller-created mint contributions). It does not supply a private server custody role or prove selected-generation financial acceptance.",
       "evidence": [
@@ -8786,7 +8786,7 @@
     "server/x-wallet-public-response.mjs": "f7ab28f9020bfe5ab8c21e2b0d489f8d8ffbce3c7dc0d9bf2859fd24491564fb",
     "server/x-wallet-rebroadcast.mjs": "caa00d65c340f422abca3515548eaa278e5f6036e763717475b73ac7b94c211a",
     "server/x-wallet-reward-transport.mjs": "98f3b148ee5fac78c199375b5636338aa7c622943c076041c301be77141e96e2",
-    "src/app/controllers/boost-checkout.js": "0eed7089eeaa8befc01bef8d89d19b8d5b48c27cd17ccc018f8c3568584a0a30",
+    "src/app/controllers/boost-checkout.js": "b06178b9e955a99ad99c203c201c262b99c0eb3466d6096cd47efae30adcc2ec",
     "src/app/controllers/community-claims.js": "5912f6f83bd32dbcd1599a4584c9a2de3c3f59c6c59bc446426be534bcedf614",
     "src/app/controllers/creator-fees.js": "79c18083c764ce24934f73883f799d1ccc46b087c83c9594cee80135eaa7c222",
     "src/app/controllers/funded-trading.js": "8bac4517a76fa81d6af549375cb46d9bf6e5f7d6f4f27561ef078a7a091501d7",

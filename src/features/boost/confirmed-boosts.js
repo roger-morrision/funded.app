@@ -24,6 +24,20 @@ export function createConfirmedBoosts({now=Date.now,maxAgeMs=120_000}={}) {
       throw new Error('The confirmed boost total could not be verified.');
     recent.set(`${cluster}:${receipt.mint}`,{cluster,active:structuredClone(active),until:now()+maxAgeMs});
   }
+  // A paid boost: the per-mint read (/api/boosts?mint=) is uncached, while the shared
+  // list is a live snapshot up to 30 s old. Keep the fresh server total for that mint.
+  function rememberActive(mint,serverActive,cluster) {
+    const local=now(),skew=5*60_000;
+    if(!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(mint||'')||serverActive?.mint!==mint||!Array.isArray(serverActive.packages))return false;
+    const raw={...serverActive,packages:serverActive.packages.map(row=>{
+      const start=Date.parse(row?.startsAt);
+      return Number.isFinite(start)&&start>local&&start-local<=skew?{...row,startsAt:new Date(local).toISOString()}:row;
+    })};
+    const active=currentBoostSnapshot({[mint]:raw},local)[mint];
+    if(!active)return false;
+    recent.set(`${cluster}:${mint}`,{cluster,active:structuredClone(active),until:local+maxAgeMs});
+    return true;
+  }
   function merge(records,cluster) {
     const merged=currentBoostSnapshot(records,now());
     for(const [key,row] of recent) {
@@ -35,6 +49,6 @@ export function createConfirmedBoosts({now=Date.now,maxAgeMs=120_000}={}) {
     }
     return merged;
   }
-  return {remember,merge};
+  return {remember,rememberActive,merge};
 }
 export const confirmedBoosts=createConfirmedBoosts();

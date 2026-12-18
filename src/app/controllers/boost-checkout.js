@@ -129,6 +129,10 @@ export function createBoostCheckoutController(appState) {
     }
     catch{livePackages=null;appState.exploreBoostHistoryState='unavailable';}
     appState.exploreBoostHistory = response.data.history;
+    if (confirmedBoosts.rememberActive(mint, response.data.active?.[mint], appState.EXPLORE_CLUSTER)) {
+      appState.verifiedBoosts = confirmedBoosts.merge(appState.verifiedBoosts, appState.EXPLORE_CLUSTER);
+      appState.verifiedBoostsAvailable = true;
+    }
     if (appState.boostCheckout.pendingSignature && !appState.boostCheckout.busy) {
       try {
         if (appState.archiveVerifiedBoostFromHistory(appState.boostCheckout, appState.exploreBoostHistory)) {
@@ -321,7 +325,13 @@ export function createBoostCheckoutController(appState) {
           appState.boostCheckout.quote = null;
           appState.boostCheckout.message = 'Your boost is active. You can buy another boost or view your receipt below.';
           await appState.loadVerifiedBoosts();
-          await appState.loadExploreBoostHistory(mint);
+          // Shared reads can lag the confirmation briefly: re-read until the receipt appears.
+          const paidSignature = response.data?.signature;
+          for (let read = 0; read < 5; read += 1) {
+            await appState.loadExploreBoostHistory(mint, { fresh:true });
+            if (!paidSignature || appState.exploreBoostHistory?.some?.(row => row.signature === paidSignature)) break;
+            await new Promise(resolve => setTimeout(resolve, 2000));
+          }
           window.dispatchEvent(new Event('funded:boost-verified'));
           // Offer to share the boosted coin: banner plus a prefilled post (editable, never auto-posted).
           const multiplier = appState.activeBoostMultiplier?.(appState.verifiedBoosts?.[mint]) || paidQuote?.multiplier || null;
