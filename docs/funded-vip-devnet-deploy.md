@@ -478,6 +478,29 @@ Not included: `f8086ba7` (referral invite link), which waits for its own approva
 
 Release `f8086ba7c4b69646950e832e159812ddef8b116d` (image `sha256:e1bf7cdf…3095`) replaced `7ea42ed9a5129e2664c86587137048b7b34da55b` (frontend only, same procedure: 13 occurrences, the same five services with `--no-deps --no-build --pull never`, `richpad-*` unchanged). An invite link opened while the inviting wallet was still connected was skipped as self-referral and never read again after switching to a new wallet, so the new wallet signed in without its referral being saved (seen for `2WUp…2Y4G` at 06:44 UTC). The link is now read again when a different wallet connects. The "My referral list" text now explains that a referral is recorded at sign-in, not at connect, and that the list belongs to the connected wallet. Verified: `/api/status` reports `f8086ba7…`, `/api/health` `ok:true`, `/api/v3-launch-config` `ready:true`, app and agency worker on `172.24.0.3` and `172.24.0.5`, new text in `/app/dist`. Rollback file: `compose.candidate.v27-7ea42ed9….json`.
 
+## ECOYS1 (bYJYt…KHM) added to the bonus and QA holder lists — 18 December 2026
+
+Owner-approved config change at 09:33 UTC, no new image. The owner chose this instead of all-coins mode; `FUNDED_DEVNET_QA_ALL_MINTS` stays unset. From 02:01 UTC no 5-minute bonus snapshot had a source: none of the six bonus coins had collected creator fees, so no pool existed and no creator, trader or referrer could rank. The actively traded coin `bYJYtLLmnVwWsT3Rp7b6Caz4R5c2BzMJ8ddXZzL9KHM` held 3,937,170 lamports uncollected. That was below the standard 0.01 SOL minimum, because the coin was on no QA list.
+
+Changes:
+- `bYJYt…` appended to `FUNDED_DEVNET_QA_BONUS_MINTS` on `app` (6 → 7).
+- `bYJYt…` appended to `FUNDED_DEVNET_QA_HOLDER_MINTS` on both `app` and `fee-collector-e2e` (7 → 8, the maximum). The two lists stay identical.
+
+No other value changed: three lines differed in a sorted full-file diff. The running tip `/opt/richpad/devnet-financial-9fde49dc-20261216/compose.candidate.json` (image `f8086ba7…`) was edited in place after being copied to `compose.candidate.v28-pre-bonus-bYJYt-20261218T093318Z.json`. Only `app` and `fee-collector-e2e` were recreated, with `--no-deps --no-build --pull never`, and `richpad-*` was unchanged. The later `8c4b0a20` release started from this tip and kept the change.
+
+Old values:
+- `app` bonus list: `EUqKM…,79w9f…,9M1jY…,6f4Jp…,Bd9Xb…,81idw…`.
+- Holder list on `app` and `fee-collector-e2e`: `EUqKM…,79w9f…,9M1jY…,6f4Jp…,7a5V6…,6ttcE…,Bd9Xb…`. The full addresses are in the v28 file.
+
+Result: the fee collector collected 3,937,170 lamports at 09:33:35 UTC (collection `2BXGfLQR…`). Settlement `3vhASyTe…` finalized with 157,487 community lamports, the bonus source. The new bonus list opened a new cohort, `5705525246ec`. That cohort backfills its last 24 five-minute windows, three per worker tick, before it reaches the 09:30 window, so its first paid snapshot came about 25 minutes after the change. The settlement landed in window `qa5m:2026-12-18T09:35:00Z@5705525246ec`, which was snapshotted at about 09:58 UTC. In that window, creator `JDfiv…N5XV` ranked first with 26,248 lamports (50% of the creator third), and the remaining 131,239 lamports were retained. The window had no trader or referrer candidates. The creator bonus was paid at 09:59:18 UTC in transaction `3wKSDpGv…`.
+
+Rollback: do not reuse the v28 file, because it also carries the older `f8086ba7` image. Instead, remove `bYJYtLLmnVwWsT3Rp7b6Caz4R5c2BzMJ8ddXZzL9KHM` from the three lists in the current tip (back up the tip first), then run:
+
+```bash
+docker compose -p funded-vip-devnet -f /opt/richpad/devnet-financial-9fde49dc-20261216/compose.candidate.json \
+  up -d --no-deps --no-build --pull never app fee-collector-e2e
+```
+
 ## Rewards page overview 8c4b0a20 — 18 December 2026
 
 Release `8c4b0a200c89750c3a1f5919e826b7ad3dd7b5d9` (image `sha256:e8602ea2…f066`) replaced `f8086ba7c4b69646950e832e159812ddef8b116d`. Same procedure: started from the running tip `/opt/richpad/devnet-financial-9fde49dc-20261216/compose.candidate.json` (which already carried the 09:33 `v28-pre-bonus` change), 13 occurrences replaced, the same five services with `--no-deps --no-build --pull never`, `richpad-*` unchanged; built from `git archive` of the commit. It is the merge of `claude/rewards-option-c` into main and also carries `882526aa` (airdrop page opens the token page from its logo and symbol). It does not carry the later `e9c92677` (link previews).
