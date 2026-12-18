@@ -57,7 +57,9 @@ export function createReferralsController(appState) {
   const attributionSyncAttempted = new Set();
   // app-source: 235
   function bindAppReferralToWallet(){
-    const attribution = appState.getAppReferralAttribution();
+    // An invite link opened while its own wallet was still connected was skipped as
+    // self-referral; read the link again once a different wallet connects.
+    const attribution = appState.getAppReferralAttribution() || captureAppReferral();
     const walletAddress = appState.connectedWalletAddress;
     if (!attribution || !walletAddress) return;
     const bound = appState.bindReferralAttribution(attribution, walletAddress, appState.getReferralCode());

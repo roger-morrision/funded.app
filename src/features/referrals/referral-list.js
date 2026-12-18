@@ -8,7 +8,7 @@ import {apiRequest} from '../../../client.js';
 let latest=null,emptyState='signed-out';
 const volumes=new Map();
 const MINT=/^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
-const EMPTY={'signed-out':'Sign in with your wallet to see your referral list. Connecting shows your address; signing proves the wallet is yours.',
+const EMPTY={'signed-out':'This list belongs to the wallet connected now. Sign in with that wallet (one free message) to see who joined with its invite link. Each wallet signs in on its own, so after switching wallets in Phantom, sign in again.',
   unavailable:'Your referral list could not load right now. Try again shortly.'};
 
 export function updateReferralList(data,state='signed-out'){latest=data;emptyState=state;render();}
@@ -46,10 +46,19 @@ function claimState(row){
 function render(){
   const root=document.querySelector('#my-referral-list');if(!root)return;
   root.replaceChildren();
-  if(!latest){root.textContent=EMPTY[emptyState]||EMPTY['signed-out'];return;}
+  if(!latest){
+    root.textContent=EMPTY[emptyState]||EMPTY['signed-out'];
+    // Same free sign-in as the Rewards & payouts prompt, for the wallet connected now.
+    if(emptyState==='signed-out'&&document.documentElement.dataset.connectedWallet){
+      const button=cell('button','secondary-button','Sign in with wallet');button.type='button';
+      button.addEventListener('click',()=>(document.querySelector('#referral-claim-center button.secondary-button')||document.querySelector('#connect-button'))?.click());
+      root.append(document.createElement('br'),button);
+    }
+    return;
+  }
   const rows=Array.isArray(latest.referrals)?latest.referrals.filter(row=>MINT.test(row.wallet)&&[1,2,3].includes(row.level)):null;
   if(!rows){root.textContent=EMPTY.unavailable;return;}
-  if(!rows.length){root.textContent='No referrals yet. Share your invite link to get started.';return;}
+  if(!rows.length){root.textContent='No referrals yet. A wallet joins your list when it opens your invite link and signs in with a free wallet message; connecting alone does not record it. New referrals then show here on this wallet, not on theirs.';return;}
   root.append(summary(rows));
   const wrap=document.createElement('div');wrap.className='referral-list-scroll';
   const table=document.createElement('table');table.className='referral-list-table';
