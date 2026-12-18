@@ -10,6 +10,7 @@ import { tokenPlaceholderSvg } from './token-placeholder.mjs';
 import { publicDiscoveryHtml } from './public-discovery.mjs';
 import { normalizeDevnetMetadataOrigin } from '../devnet-metadata.js';
 import {isDeletedDevnetMint} from './deleted-devnet-mints.mjs';
+import { withSiteSocialOrigin } from './social-template.mjs';
 
 // Keep the public metadata lookup before API dispatch and page fallbacks after it.
 export function createPageDelivery({ staticRoot, store, solanaCluster, respond, readTokenName = async () => null }) {
@@ -28,7 +29,7 @@ export function createPageDelivery({ staticRoot, store, solanaCluster, respond, 
     return raw ? `/${raw}` : '/fee-withdrawals';
   })();
   const readTemplate = async () => {
-    if (!templateCache || Date.now() - templateCache.at > 60_000) templateCache = { at: Date.now(), html: await readFile(resolve(staticRoot, 'index.html'), 'utf8') };
+    if (!templateCache || Date.now() - templateCache.at > 60_000) templateCache = { at: Date.now(), html: withSiteSocialOrigin(await readFile(resolve(staticRoot, 'index.html'), 'utf8')) };
     return templateCache.html;
   };
   const json = (...args) => { respond(...args); return true; };
@@ -130,7 +131,7 @@ export function createPageDelivery({ staticRoot, store, solanaCluster, respond, 
     }
     if (readRequest && /^\/creator\/x\/\d{1,24}\/?$/.test(url.pathname)) {
       const creatorId=url.pathname.split('/')[3];
-      const html = creatorPageHtml(await readTemplate(), await store.readCreatorState(creatorId,solanaCluster,{financial:false}), creatorId, solanaCluster);
+      const html = withSiteSocialOrigin(creatorPageHtml(await readTemplate(), await store.readCreatorState(creatorId,solanaCluster,{financial:false}), creatorId, solanaCluster));
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' });
       return end(res, html);
     }
@@ -138,7 +139,7 @@ export function createPageDelivery({ staticRoot, store, solanaCluster, respond, 
     if(tokenPageMint){
       const excluded=isDeletedDevnetMint(tokenPageMint,solanaCluster);
       const [template,launch,metadata,indexed]=await Promise.all([readTemplate(),excluded?null:store.readLaunch(tokenPageMint),excluded?null:store.readMetadata(tokenPageMint),excluded?null:readTokenName(tokenPageMint)]);
-      const page=tokenPageHtml(template,launch,metadata,tokenPageMint,solanaCluster,undefined,url.search,indexed);
+      const page=withSiteSocialOrigin(tokenPageHtml(template,launch,metadata,tokenPageMint,solanaCluster,undefined,url.search,indexed));
       res.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'});return end(res, page);
     }
     // Service status is an admin panel; the old public /status link lands there.
@@ -164,11 +165,14 @@ export function createPageDelivery({ staticRoot, store, solanaCluster, respond, 
                     }
             // Wallet pages carry their tab title from the first byte; the app can take seconds to start on phones.
             if (readRequest && /^\/wallet\/[1-9A-HJ-NP-Za-km-z]{32,44}\/?$/.test(url.pathname)) {
-              const page = (await readTemplate()).replace(/<title>[^<]*<\/title>/, '<title>Wallet · richpad.fun</title>');
+              const page = withSiteSocialOrigin((await readTemplate()).replace(/<title>[^<]*<\/title>/, '<title>Wallet · richpad.fun</title>'));
               res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' });
               return end(res, page);
             }
-            if (readRequest && isAppPagePath(url.pathname)) return await serveStatic('/', res);
+            if (readRequest && isAppPagePath(url.pathname)) {
+              res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': staticCacheControl('index.html'), 'x-content-type-options': 'nosniff' });
+              return end(res, await readTemplate());
+            }
     if (readRequest && !url.pathname.startsWith('/api/')) return await serveStatic(url.pathname, res);
     return false;
   }

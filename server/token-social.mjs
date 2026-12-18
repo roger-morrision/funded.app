@@ -1,5 +1,5 @@
 import {hasRegisteredLaunchAuthorization} from '../atomic-launch-authorization.js';
-import { withoutDefaultSocialTags } from './social-template.mjs';
+import { withoutDefaultSocialImage, withoutDefaultSocialTags } from './social-template.mjs';
 const escape=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 export function tokenSocialModel(launch, metadata, mint, cluster, publicOrigin='', indexed=null) {
   const verified=Boolean(launch?.mint===mint&&launch.cluster===cluster&&launch.onchainVerified===true&&hasRegisteredLaunchAuthorization(launch)&&launch.name&&launch.symbol);
@@ -32,8 +32,9 @@ export function tokenPageHtml(template, launch, metadata, mint, cluster, publicO
     }
   }
   const logoTags=!model.image&&model.logo?`<meta property="og:image" content="${escape(model.logo)}" /><meta name="twitter:image" content="${escape(model.logo)}" />`:'';
-  if(logoTags)template=template.replace(/^\s*<meta (?:property="og:image(?::[a-z]+)?"|name="twitter:image")[^\n]*\r?\n/gm,'');
-  const tags=`${logoTags}<meta property="og:type" content="website" /><meta property="og:title" content="${escape(model.title)}" /><meta property="og:description" content="${escape(model.description)}" /><meta name="twitter:card" content="${model.image?'summary_large_image':'summary'}" />${model.canonical?`<link rel="canonical" href="${escape(model.canonical)}" /><meta property="og:url" content="${escape(socialUrl)}" />`:''}${model.image?`<meta property="og:image" content="${escape(model.image)}" /><meta property="og:image:alt" content="Token image signed by the launcher; not an endorsement" />`:''}${model.available?'':'<meta name="robots" content="noindex" />'}`;
+  // A page with its own image drops the shell's banner tags: X reads twitter:image first.
+  if(logoTags||model.image)template=withoutDefaultSocialImage(template);
+  const tags=`${logoTags}<meta property="og:type" content="website" /><meta property="og:title" content="${escape(model.title)}" /><meta property="og:description" content="${escape(model.description)}" /><meta name="twitter:card" content="${model.image||logoTags?'summary':'summary_large_image'}" />${model.canonical?`<link rel="canonical" href="${escape(model.canonical)}" /><meta property="og:url" content="${escape(socialUrl)}" />`:''}${model.image?`<meta property="og:image" content="${escape(model.image)}" /><meta property="og:image:alt" content="Token image signed by the launcher; not an endorsement" /><meta name="twitter:image" content="${escape(model.image)}" />`:''}${model.available?'':'<meta name="robots" content="noindex" />'}`;
   return withoutDefaultSocialTags(template).replace(/<title>[^<]*<\/title>/,`<title>${escape(model.title)}</title>`)
     .replace(/<meta name="description" content="[^"]*"\s*\/?>/,`<meta name="description" content="${escape(model.description)}" />`).replace('</head>',`${tags}</head>`);
 }
