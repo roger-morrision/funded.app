@@ -416,7 +416,6 @@ export function createV3RewardFundingRoutes({ body, store, solanaCluster, solana
     try{
       if(walletPayer){
         walletSigned=presign?completeAppFirst({signed:input.walletSignedTransaction,presign}).transaction:verifyWalletPaidClaim({signedTransaction:input.walletSignedTransaction,instructions:payoutInstructions,wallet:walletPayer,authority:authority.publicKey});
-        // An app-first claim carries its prepared lifetime: no chain read before it is journaled and sent.
         const expiry=presign?presign.lastValidBlockHeight:await claimRead(({connection})=>walletClaimExpiry(connection,walletSigned));
         if(expiry===null)return json(res,409,{error:'The wallet approval expired. Claim again.',code:'WALLET_APPROVAL_EXPIRED'});
         latest={lastValidBlockHeight:expiry};
@@ -467,9 +466,7 @@ export function createV3RewardFundingRoutes({ body, store, solanaCluster, solana
       // may settle after this response, so recovery retains its exact ID.
       try{
         if(!walletClaimCurrent())return pendingClaim({signature,recipient:recipient.toBase58(),amount:String(amount)});
-        // The journaled app-first original is sent byte-for-byte at once; an expired one never lands and recovery returns it.
-        if(presign){await sendExact(connection,transaction.serialize());submitted=signature;}
-        else submitted=await submitTransaction({connection,transaction,authority,automatic:true,
+        submitted=presign?(await sendExact(connection,transaction.serialize()),signature):await submitTransaction({connection,transaction,authority,automatic:true,
           waitForFinalization:false,timeoutMs:Math.max(1,Math.min(claimSubmissionTimeoutMs,claimDeadlineAt-Date.now()))});
         if(submitted!==signature)return pendingClaim({signature,recipient:recipient.toBase58(),amount:String(amount)});
         funded=await claimRead(({connection})=>loadFunding({connection,signature,programId,mint,cluster:solanaCluster,
