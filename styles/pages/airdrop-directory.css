@@ -3,20 +3,6 @@ body.page-route-airdrops .airdrop-back { display: inline-block; margin: 8px 0 22
 body.page-route-airdrops .airdrop-back:hover { color: #ffd28a; }
 body.page-route-airdrops .airdrop-section > .section-heading { margin-bottom: 4px; }
 body.page-route-airdrops .airdrop-section > .airdrop-intro { max-width: 760px; margin-bottom: 22px; font-size: 13px; }
-body.page-route-airdrops .airdrop-hero-layout { display: grid; grid-template-columns: minmax(0,1.45fr) minmax(280px,.95fr); gap: 28px; align-items: stretch; }
-body.page-route-airdrops .airdrop-hero-layout[hidden] { display: none; }
-body.page-route-airdrops .airdrop-hero-art { position: relative; min-height: 360px; max-height: 470px; margin: 0; overflow: hidden; border: 1px solid var(--line); background: #0b1113; }
-body.page-route-airdrops .airdrop-hero-art img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 54%; }
-body.page-route-airdrops .airdrop-hero-art::after { position: absolute; inset: 0; border: 1px solid #ffffff0a; background: linear-gradient(180deg,transparent 72%,#080d1099); content: ''; pointer-events: none; }
-body.page-route-airdrops .airdrop-wallet-gate { border: 1px solid var(--line); background: #101318; }
-body.page-route-airdrops .airdrop-wallet-gate[hidden] { display: none; }
-body.page-route-airdrops .airdrop-wallet-gate-top { display: flex; justify-content: space-between; gap: 12px; padding: 14px 20px; border-bottom: 1px solid var(--line); color: #82909a; font: 700 10px 'DM Mono',monospace; letter-spacing: .08em; text-transform: uppercase; }
-body.page-route-airdrops .airdrop-wallet-gate-top strong { color: #b4bec4; font-weight: 500; letter-spacing: 0; text-transform: none; }
-body.page-route-airdrops .airdrop-wallet-gate-body { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 290px; padding: 32px 20px; text-align: center; }
-body.page-route-airdrops .airdrop-wallet-art { display: grid; place-items: center; width: 56px; height: 48px; margin-bottom: 16px; transform: rotate(-9deg); border: 3px solid #ffd28a; border-radius: 9px; background: #26354d; box-shadow: 5px 5px 0 #111b2e,0 0 26px #f4a34040; color: #e9e1cf; font-size: 26px; }
-body.page-route-airdrops .airdrop-wallet-gate h3 { margin: 0; font-size: clamp(22px,2.8vw,31px); font-weight: 800; letter-spacing: -.045em; text-transform: uppercase; }
-body.page-route-airdrops .airdrop-wallet-gate p { max-width: 580px; margin: 12px 0 20px; color: #9aa6af; font-size: 13px; line-height: 1.55; }
-body.page-route-airdrops .airdrop-wallet-gate button { min-height: 42px; padding: 10px 24px; text-transform: uppercase; }
 body.page-route-airdrops .airdrop-public-programs { margin-top: 28px; }
 body.page-route-airdrops .airdrop-public-rule { display: flex; align-items: center; gap: 14px; margin-bottom: 15px; color: #65737e; font: 700 10px 'DM Mono',monospace; letter-spacing: .13em; }
 body.page-route-airdrops .airdrop-public-rule::before { content: ''; flex: 1; height: 1px; background: var(--line); }
@@ -27,23 +13,6 @@ body.page-route-airdrops .airdrop-reference-tabs span { color: #a4afb3; }
 body.page-route-airdrops .airdrop-public-programs .airdrop-directory-head { display: flex; align-items: end; justify-content: space-between; gap: 18px; padding: 22px 0 12px; }
 body.page-route-airdrops .airdrop-public-programs .airdrop-directory-head h2 { font-size: 20px; font-weight: 800; letter-spacing: -.03em; }
 body.page-route-airdrops .airdrop-public-programs .airdrop-directory-tools input { width: min(290px,35vw); }
-body.page-route-airdrops .airdrop-public-programs .airdrop-directory { display: block; }
-body.page-route-airdrops .airdrop-public-programs .airdrop-directory-card { display: grid; grid-template-columns: minmax(220px,1.25fr) minmax(350px,1.6fr) minmax(130px,.7fr); align-items: center; gap: 14px; margin: 0; padding: 13px 16px; border: 1px solid var(--line); border-bottom: 0; border-radius: 0; background: #101318; }
-body.page-route-airdrops .airdrop-public-programs .airdrop-directory-card:last-child { border-bottom: 1px solid var(--line); }
-body.page-route-airdrops .airdrop-public-programs .airdrop-directory-card[hidden] { display: none; }
-body.page-route-airdrops .airdrop-public-programs .directory-card-top { gap: 12px; padding: 0; border: 0; }
-body.page-route-airdrops .airdrop-public-programs .claim-token-mark { display: grid; place-items: center; width: 56px; height: 56px; border: 2px solid #f4a340; border-radius: 50%; background: radial-gradient(circle at 32% 24%,#9a6d36,#26354d 58%,#111b2e); box-shadow: 0 0 0 3px #111b2e,inset 0 0 12px #111b2e; color: #e2ffea; font: 800 17px Manrope,sans-serif; letter-spacing: -.05em; }
-body.page-route-airdrops .airdrop-public-programs .claim-token-mark img { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
-body.page-route-airdrops .airdrop-public-programs .directory-card-top strong { font-size: 14px; line-height: 1.3; }
-body.page-route-airdrops .airdrop-public-programs .directory-card-top strong a { color: #e8eee9; text-decoration: none; }
-body.page-route-airdrops .airdrop-public-programs .directory-card-top strong a:hover { color: #ffd28a; }
-body.page-route-airdrops .airdrop-public-programs .directory-card-top .airdrop-status { display: inline-block; margin-top: 7px; padding: 4px 6px; border: 1px solid #645b31; border-radius: 0; background: #302b1a; color: #d2bf79; font: 700 9px 'DM Mono',monospace; }
-body.page-route-airdrops .airdrop-public-programs .directory-stats small,
-body.page-route-airdrops .airdrop-public-programs .directory-footer small { display: block; margin-bottom: 5px; color: #718087; font: 700 9px 'DM Mono',monospace; letter-spacing: .05em; text-transform: uppercase; }
-body.page-route-airdrops .airdrop-public-programs .directory-stats b,
-body.page-route-airdrops .airdrop-public-programs .directory-footer b { color: #cbd5ce; font: 700 10px 'DM Mono',monospace; }
-body.page-route-airdrops .airdrop-public-programs .directory-footer { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; margin: 0; padding: 0; text-align: right; }
-body.page-route-airdrops .airdrop-public-programs .directory-footer button { min-height: 30px; white-space: nowrap; }
 body.page-route-airdrops .airdrop-directory-pagination { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 4px; color: #84939b; font: 700 10px 'DM Mono',monospace; letter-spacing: .03em; }
 body.page-route-airdrops .airdrop-directory-pagination[hidden] { display: none; }
 body.page-route-airdrops .airdrop-directory-pagination button { min-height: 32px; padding: 6px 12px; border: 1px solid var(--line); background: #101318; color: #d6e1db; cursor: pointer; font: inherit; }
@@ -51,20 +20,160 @@ body.page-route-airdrops .airdrop-directory-pagination button:hover:not(:disable
 body.page-route-airdrops .airdrop-directory-pagination button:disabled { opacity: .42; cursor: default; }
 body.page-route-airdrops .airdrop-public-empty { padding: 26px; border: 1px solid var(--line); color: #92a0a8; text-align: center; }
 body.page-route-airdrops .airdrop-public-empty[hidden] { display: none; }
-body.page-route-airdrops .airdrop-evidence { margin-top: 18px; border: 1px solid var(--line); background: #101318; }
-body.page-route-airdrops .airdrop-evidence > h2 { margin: 0; padding: 14px 18px; color: #aeb9bd; font: 700 11px 'DM Mono',monospace; letter-spacing: .06em; text-transform: uppercase; }
-body.page-route-airdrops .airdrop-evidence > .airdrop-kpis,
-body.page-route-airdrops .airdrop-evidence > .community-airdrop-callout { margin: 12px 18px 18px; }
 body.page-route-airdrops .airdrop-workspace.ui-disclosure { margin: 16px 0; }
 body.page-route-airdrops .airdrop-onchain-disclosure { margin-top: 28px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 body.page-route-airdrops .airdrop-onchain-disclosure > summary { padding: 17px 0; color: #7b8c94; font: 700 10px 'DM Mono',monospace; letter-spacing: .1em; text-transform: uppercase; }
 body.page-route-airdrops .airdrop-onchain-disclosure > .airdrop-workspace { padding-bottom: 20px; }
-body.page-route-airdrops .airdrop-allocation-heading { margin: 48px 0 15px; }
-body.page-route-airdrops .airdrop-allocation-heading .eyebrow { margin-bottom: 9px; color: #74858e; font: 700 10px 'DM Mono',monospace; letter-spacing: .11em; }
-body.page-route-airdrops .airdrop-allocation-heading h2 { margin: 0; color: #e5e9e7; font-size: clamp(23px,2.6vw,32px); letter-spacing: -.05em; text-transform: uppercase; }
-body.page-route-airdrops .airdrop-reference-flow { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1px; margin: 0 0 36px; border: 1px solid var(--line); background: var(--line); }
-body.page-route-airdrops .airdrop-reference-flow > span { display: flex; flex-direction: column; align-items: flex-start; gap: 9px; min-height: 176px; padding: 24px; border: 0; border-radius: 0; background: #101318; }
-body.page-route-airdrops .airdrop-reference-flow > span b { display: block; width: auto; height: auto; border-radius: 0; background: none; color: #ffd28a; font: 700 13px 'DM Mono',monospace; }
-body.page-route-airdrops .airdrop-reference-flow > span strong { color: #e7ece9; font-size: 16px; text-transform: uppercase; }
-body.page-route-airdrops .airdrop-reference-flow > span small { max-width: 36ch; color: #95a3a7; font-size: 12px; line-height: 1.55; }
-body.page-route-airdrops .airdrop-reference-flow > i { display: none; }
+
+/* Ledger layout (#airdrops.airdrop-ledger): one scoped block that wins over older card layers by specificity. */
+html body #main-content #airdrops.airdrop-ledger { --lg-surface: var(--cp-surface, #121b2e); --lg-raised: var(--fv-surface-raised, #182233); --lg-line: var(--cp-line, #26344b); --lg-line-strong: var(--cp-line-strong, #34465f); --lg-divider: rgb(29 40 64); --lg-text: var(--fv-text, #f3f6fa); --lg-muted: var(--cp-muted, #9aa8bf); --lg-label: rgb(133 147 168); --lg-accent: var(--fv-accent, #f4a340); --lg-mono: var(--fv-font-data, 'DM Mono', ui-monospace, monospace); --calm-headline: var(--lg-text); display: block; color: var(--lg-text); }
+html body #main-content #airdrops.airdrop-ledger [hidden] { display: none; }
+html body #main-content #airdrops.airdrop-ledger > .ledger-header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; margin: 8px 0 20px; padding: 0; border: 0; }
+html body #main-content #airdrops.airdrop-ledger .ledger-header > div { display: grid; gap: 6px; min-width: 0; }
+html body #main-content #airdrops.airdrop-ledger .ledger-eyebrow { order: -1; margin: 0; color: var(--lg-label); font: 500 11px/1.2 var(--lg-mono); letter-spacing: .12em; text-transform: uppercase; }
+html body #main-content #airdrops.airdrop-ledger .ledger-header h1 { margin: 0; color: var(--lg-text); font-size: 32px; font-weight: 800; line-height: 1.1; letter-spacing: -.02em; text-transform: none; }
+html body #main-content #airdrops.airdrop-ledger .ledger-header .airdrop-lede { max-width: 72ch; margin: 0; color: var(--lg-muted); font-size: 14px; line-height: 1.5; }
+html body #main-content #airdrops.airdrop-ledger .ledger-header .panel-count { display: none; }
+html body #main-content #airdrops.airdrop-ledger .ledger-howto { margin: 0; padding: 0; border: 0; background: none; color: var(--lg-accent); font-size: 13px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+html body #main-content #airdrops.airdrop-ledger .ledger-howto:hover { text-decoration: underline; }
+html body #main-content #airdrops.airdrop-ledger .ledger-wallet { display: flex; align-items: center; gap: 14px; margin: 0 0 16px; padding: 14px 16px; border: 1px solid var(--lg-line); border-radius: 12px; background: var(--lg-surface); }
+html body #main-content #airdrops.airdrop-ledger .ledger-wallet-icon { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: rgba(244,163,64,.14); color: var(--lg-accent); }
+html body #main-content #airdrops.airdrop-ledger .ledger-wallet-icon svg { width: 20px; height: 20px; }
+html body #main-content #airdrops.airdrop-ledger .ledger-wallet-copy { flex: 1; min-width: 0; }
+html body #main-content #airdrops.airdrop-ledger .ledger-wallet-copy strong { display: block; color: var(--lg-text); font-size: 14px; font-weight: 700; }
+html body #main-content #airdrops.airdrop-ledger .ledger-wallet-address { margin-left: 6px; color: var(--lg-muted); font: 500 12px var(--lg-mono); }
+html body #main-content #airdrops.airdrop-ledger .ledger-wallet-copy p { margin: 2px 0 0; color: var(--lg-muted); font-size: 13px; line-height: 1.45; }
+html body #main-content #airdrops.airdrop-ledger .ledger-wallet button { flex: none; min-height: 40px; padding: 8px 20px; border-radius: 8px; text-transform: none; }
+html body #main-content #airdrops.airdrop-ledger .ledger-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0 0 16px; }
+html body #main-content #airdrops.airdrop-ledger .ledger-kpis article { display: grid; gap: 8px; padding: 14px 16px; border: 1px solid var(--lg-line); border-radius: 12px; background: var(--lg-surface); }
+html body #main-content #airdrops.airdrop-ledger .ledger-kpis span { display: flex; align-items: center; gap: 8px; color: var(--lg-label); font-size: 12px; font-weight: 600; }
+html body #main-content #airdrops.airdrop-ledger .ledger-kpis i { width: 8px; height: 8px; border-radius: 50%; background: var(--lg-muted); }
+html body #main-content #airdrops.airdrop-ledger .ledger-kpis [data-kpi=delivering] i { background: var(--lg-accent); }
+html body #main-content #airdrops.airdrop-ledger .ledger-kpis [data-kpi=awaiting] i { background: var(--fv-info, #8fb2f0); }
+html body #main-content #airdrops.airdrop-ledger .ledger-kpis [data-kpi=closed] i { background: var(--fv-success, #73e8c3); }
+html body #main-content #airdrops.airdrop-ledger .ledger-kpis strong { min-height: 30px; color: var(--lg-text); font: 600 24px/30px var(--lg-mono); }
+html body #main-content #airdrops.airdrop-ledger .ledger-skeleton-text,
+html body #main-content #airdrops.airdrop-ledger .ledger-skeleton i { display: block; border-radius: 6px; background: linear-gradient(90deg, rgba(255,255,255,.04), rgba(255,255,255,.09), rgba(255,255,255,.04)) 0 0 / 200% 100%; animation: ledger-shimmer 1.4s linear infinite; }
+html body #main-content #airdrops.airdrop-ledger .ledger-kpis .ledger-skeleton-text { width: 56px; height: 26px; margin-top: 2px; }
+html body #main-content #airdrops.airdrop-ledger .ledger-skeleton { display: grid; gap: 1px; }
+html body #main-content #airdrops.airdrop-ledger .ledger-skeleton i { height: 63px; border-radius: 0; }
+@keyframes ledger-shimmer { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { html body #main-content #airdrops.airdrop-ledger :is(.ledger-skeleton-text, .ledger-skeleton i) { animation: none; } }
+html body #main-content #airdrops.airdrop-ledger .ledger-panel { margin: 0; overflow: hidden; border: 1px solid var(--lg-line); border-radius: 12px; background: var(--lg-surface); }
+html body #main-content #airdrops.airdrop-ledger .ledger-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--lg-line); }
+html body #main-content #airdrops.airdrop-ledger .ledger-tabs { display: flex; gap: 4px; min-width: 0; padding: 3px; border: 1px solid var(--lg-line); border-radius: 10px; background: rgba(11,16,32,.6); }
+html body #main-content #airdrops.airdrop-ledger .ledger-tabs button { display: inline-flex; flex: none; align-items: center; gap: 8px; min-height: 32px; padding: 6px 12px; border: 0; border-radius: 8px; background: transparent; color: var(--lg-muted); cursor: pointer; font: 600 13px/1 inherit; white-space: nowrap; }
+html body #main-content #airdrops.airdrop-ledger .ledger-tabs button:hover { color: var(--lg-text); }
+html body #main-content #airdrops.airdrop-ledger .ledger-tabs button[aria-selected=true] { background: var(--lg-raised); color: var(--lg-text); box-shadow: inset 0 0 0 1px var(--lg-line-strong); }
+html body #main-content #airdrops.airdrop-ledger .ledger-count { color: var(--lg-label); font: 500 11px var(--lg-mono); }
+html body #main-content #airdrops.airdrop-ledger .ledger-tabs [aria-selected=true] .ledger-count { color: var(--lg-accent); }
+html body #main-content #airdrops.airdrop-ledger .airdrop-directory-tools { display: block; margin: 0; }
+html body #main-content #airdrops.airdrop-ledger #airdrop-search { width: min(280px, 32vw); min-height: 38px; border: 1px solid var(--lg-line); border-radius: 8px; background: rgba(11,16,32,.6); color: var(--lg-text); font-size: 13px; }
+html body #main-content #airdrops.airdrop-ledger .ledger-rows { display: block; margin: 0; padding: 0; border: 0; background: none; }
+html body #main-content #airdrops.airdrop-ledger :is(.ledger-head, .ledger-row) { display: grid; grid-template-columns: minmax(190px, 2.2fr) minmax(130px, 1.15fr) minmax(120px, 1.2fr) minmax(64px, .6fr) minmax(150px, 1.4fr) minmax(96px, .9fr) 72px; align-items: center; gap: 16px; padding: 0 16px; }
+html body #main-content #airdrops.airdrop-ledger .ledger-head { min-height: 38px; border-bottom: 1px solid var(--lg-line); color: var(--lg-label); font: 500 11px var(--lg-mono); letter-spacing: .06em; text-transform: uppercase; }
+html body #main-content #airdrops.airdrop-ledger .ledger-row { min-height: 64px; margin: 0; padding-block: 10px; border: 0; border-bottom: 1px solid var(--lg-divider); border-radius: 0; background: transparent; box-shadow: none; }
+html body #main-content #airdrops.airdrop-ledger .ledger-row:hover { background: rgba(255,255,255,.02); }
+html body #main-content #airdrops.airdrop-ledger .ledger-cell { display: grid; gap: 3px; min-width: 0; }
+html body #main-content #airdrops.airdrop-ledger .ledger-label, html body #main-content #airdrops.airdrop-ledger .ledger-phone-meta { display: none; }
+html body #main-content #airdrops.airdrop-ledger .ledger-token { display: flex; align-items: center; gap: 12px; }
+html body #main-content #airdrops.airdrop-ledger .ledger-token .claim-token-mark { display: grid; flex: none; place-items: center; width: 36px; height: 36px; overflow: hidden; border: 1px solid var(--lg-line-strong); border-radius: 50%; background: var(--lg-raised); box-shadow: none; color: var(--lg-muted); font: 700 11px var(--lg-mono); }
+html body #main-content #airdrops.airdrop-ledger .ledger-token .claim-token-mark img { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
+html body #main-content #airdrops.airdrop-ledger .ledger-identity { display: grid; gap: 2px; min-width: 0; }
+html body #main-content #airdrops.airdrop-ledger .ledger-symbol { display: flex; align-items: center; gap: 6px; min-width: 0; }
+html body #main-content #airdrops.airdrop-ledger .ledger-symbol a { color: var(--lg-text); font-size: 14px; font-weight: 700; text-decoration: none; }
+html body #main-content #airdrops.airdrop-ledger .ledger-symbol > :not(a) { flex: none; margin: 0; transform: scale(.9); transform-origin: left center; }
+html body #main-content #airdrops.airdrop-ledger .ledger-name { overflow: hidden; color: var(--lg-muted); font-size: 12px; text-decoration: none; text-overflow: ellipsis; white-space: nowrap; }
+html body #main-content #airdrops.airdrop-ledger :is(.ledger-symbol a, .ledger-name):hover { color: var(--lg-accent); }
+html body #main-content #airdrops.airdrop-ledger .ledger-num { color: var(--lg-text); font: 500 13px var(--lg-mono); }
+html body #main-content #airdrops.airdrop-ledger .ledger-cell small, html body #main-content #airdrops.airdrop-ledger .ledger-muted, html body #main-content #airdrops.airdrop-ledger .ledger-migrated span { color: var(--lg-muted); font-size: 12px; }
+html body #main-content #airdrops.airdrop-ledger .ledger-pill { justify-self: start; padding: 4px 10px; border-radius: 999px; background: rgba(168,178,188,.12); color: var(--fv-text-muted, #a8b2bc); font-size: 12px; font-weight: 600; line-height: 1.2; white-space: nowrap; }
+html body #main-content #airdrops.airdrop-ledger [data-tone=delivered] { --tone: var(--fv-success, #73e8c3); --tone-bg: rgba(115,232,195,.12); }
+html body #main-content #airdrops.airdrop-ledger [data-tone=delivering] { --tone: var(--lg-accent); --tone-bg: rgba(244,163,64,.14); }
+html body #main-content #airdrops.airdrop-ledger [data-tone=awaiting] { --tone: var(--fv-info, #8fb2f0); --tone-bg: rgba(143,178,240,.14); }
+html body #main-content #airdrops.airdrop-ledger [data-tone=undelivered] { --tone: var(--fv-danger, #f78989); --tone-bg: rgba(247,137,137,.12); }
+html body #main-content #airdrops.airdrop-ledger :is([data-tone=delivered], [data-tone=delivering], [data-tone=awaiting], [data-tone=undelivered]) .ledger-pill { background: var(--tone-bg); color: var(--tone); }
+html body #main-content #airdrops.airdrop-ledger .ledger-bar { display: block; width: 100%; max-width: 160px; height: 4px; margin-top: 3px; overflow: hidden; border-radius: 999px; background: rgba(255,255,255,.07); }
+html body #main-content #airdrops.airdrop-ledger .ledger-bar b { display: block; height: 100%; border-radius: inherit; background: var(--tone, var(--lg-muted)); }
+html body #main-content #airdrops.airdrop-ledger .ledger-wallet-line { color: var(--lg-accent); }
+html body #main-content #airdrops.airdrop-ledger .ledger-action { justify-items: end; }
+html body #main-content #airdrops.airdrop-ledger .ledger-action .directory-claim { width: auto; min-width: 0; min-height: 32px; padding: 6px 14px; border: 1px solid var(--lg-line-strong); border-radius: 8px; background: transparent; color: var(--lg-text); font-size: 13px; font-weight: 600; }
+html body #main-content #airdrops.airdrop-ledger .ledger-action .directory-claim:hover:not(:disabled), html body #main-content #airdrops.airdrop-ledger .ledger-action .directory-claim[aria-expanded=true] { border-color: var(--lg-accent); color: var(--lg-accent); }
+html body #main-content #airdrops.airdrop-ledger .ledger-rows > .empty-state { margin: 0; padding: 32px 16px; border: 0; background: none; color: var(--lg-muted); text-align: center; }
+html body #main-content #airdrops.airdrop-ledger .ledger-pagination { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0; padding: 10px 16px; color: var(--lg-label); font: 500 12px var(--lg-mono); }
+html body #main-content #airdrops.airdrop-ledger .ledger-pagination button { min-height: 32px; padding: 6px 12px; border: 1px solid var(--lg-line); border-radius: 8px; background: transparent; color: var(--lg-text); cursor: pointer; font: 600 12px inherit; }
+html body #main-content #airdrops.airdrop-ledger .ledger-pagination button:disabled { opacity: .4; cursor: default; }
+html body #main-content #airdrops.airdrop-ledger .ledger-pagination span { order: -1; margin-right: auto; }
+html body #main-content #airdrops.airdrop-ledger .ledger-detail { margin: 0; padding: 16px 16px 18px 64px; border: 0; border-bottom: 1px solid var(--lg-divider); border-radius: 0; background: rgba(11,16,32,.55); box-shadow: inset 3px 0 0 var(--lg-accent); }
+html body #main-content #airdrops.airdrop-ledger .ledger-detail .panel-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin: 0 0 10px; }
+html body #main-content #airdrops.airdrop-ledger .ledger-detail .eyebrow { margin: 0 0 4px; color: var(--lg-label); font: 500 11px var(--lg-mono); letter-spacing: .06em; text-transform: uppercase; }
+html body #main-content #airdrops.airdrop-ledger .ledger-detail h3 { margin: 0; color: var(--lg-text); font-size: 16px; font-weight: 700; }
+html body #main-content #airdrops.airdrop-ledger .ledger-detail h3 a { color: var(--lg-accent); }
+html body #main-content #airdrops.airdrop-ledger .ledger-detail #airdrop-detail-close { min-height: 32px; padding: 6px 12px; border-radius: 8px; font-size: 12px; }
+html body #main-content #airdrops.airdrop-ledger .ledger-detail-links { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 12px; }
+html body #main-content #airdrops.airdrop-ledger .ledger-detail-actions { display: inline-flex; gap: 6px; margin-left: auto; }
+html body #main-content #airdrops.airdrop-ledger .ledger-detail-links :is(a, button) { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 6px; width: auto; min-width: 32px; height: 32px; min-height: 32px; margin: 0; padding: 0 10px; border: 1px solid var(--lg-line); border-radius: 8px; background: transparent; color: var(--lg-muted); font-size: 12px; font-weight: 600; text-decoration: none; }
+html body #main-content #airdrops.airdrop-ledger .ledger-detail-links :is(a, button):hover { border-color: var(--lg-line-strong); color: var(--lg-text); }
+html body #main-content #airdrops.airdrop-ledger .ledger-detail-links :is(a, button) > * { position: static; }
+html body #main-content #airdrops.airdrop-ledger .ledger-detail-links svg { flex: none; width: 14px; height: 14px; }
+html body #main-content #airdrops.airdrop-ledger .ledger-detail .airdrop-program-detail-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0 0 10px; }
+html body #main-content #airdrops.airdrop-ledger .ledger-detail .airdrop-program-detail-stats > span { padding: 10px 12px; border: 1px solid var(--lg-line); border-radius: 8px; background: var(--lg-surface); }
+html body #main-content #airdrops.airdrop-ledger .ledger-detail .airdrop-program-detail-stats small { color: var(--lg-label); font-size: 11px; }
+html body #main-content #airdrops.airdrop-ledger .ledger-detail .airdrop-program-detail-stats strong { color: var(--lg-text); font-family: inherit; font-size: 13px; font-weight: 600; line-height: 1.4; font-variant-numeric: tabular-nums; }
+html body #main-content #airdrops.airdrop-ledger .ledger-detail .airdrop-verification-details { grid-column: 1 / -1; }
+html body #main-content #airdrops.airdrop-ledger .ledger-detail .airdrop-verification-details .airdrop-program-detail-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 8px 0 0; }
+html body #main-content #airdrops.airdrop-ledger .ledger-detail .field-help { margin: 0; color: var(--lg-muted); font-size: 12px; line-height: 1.5; }
+html body #main-content #airdrops.airdrop-ledger .ledger-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 16px 0 0; }
+html body #main-content #airdrops.airdrop-ledger .ledger-link-card { display: grid; gap: 4px; padding: 16px; border: 1px solid var(--lg-line); border-radius: 12px; background: var(--lg-surface); color: var(--lg-text); cursor: pointer; font: inherit; text-align: left; }
+html body #main-content #airdrops.airdrop-ledger .ledger-link-card:hover, html body #main-content #airdrops.airdrop-ledger .ledger-link-card[aria-expanded=true] { border-color: var(--lg-line-strong); background: var(--lg-raised); }
+html body #main-content #airdrops.airdrop-ledger .ledger-link-card strong { font-size: 15px; font-weight: 700; }
+html body #main-content #airdrops.airdrop-ledger .ledger-link-card span { color: var(--lg-muted); font-size: 13px; line-height: 1.45; }
+html body #main-content #airdrops.airdrop-ledger .ledger-link-card b { margin-top: 6px; color: var(--lg-accent); font-size: 13px; font-weight: 600; }
+html body #main-content #airdrops.airdrop-ledger .ledger-subviews > * { margin: 16px 0 0; padding: 16px; border: 1px solid var(--lg-line); border-radius: 12px; background: var(--lg-surface); scroll-margin-top: 110px; }
+html body #main-content #airdrops.airdrop-ledger .ledger-subviews h2 { color: var(--lg-text); font-size: 18px; }
+html body #main-content #airdrops.airdrop-ledger .ledger-subview-head p { margin: 4px 0 12px; color: var(--lg-muted); font-size: 13px; }
+html body #main-content #airdrops.airdrop-ledger .ledger-verification .airdrop-detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+html body #main-content #airdrops.airdrop-ledger .ledger-verification :is(.airdrop-enhancement-grid, .airdrop-detail-grid, .airdrop-wallets-card) { margin: 0 0 12px; }
+html body #main-content #airdrops.airdrop-ledger .ledger-verification .airdrop-enhancement-grid:not(:has(> article:not([hidden]))) { display: none; }
+@media (max-width: 1100px) {
+  html body #main-content #airdrops.airdrop-ledger :is(.ledger-head, .ledger-row) { grid-template-columns: minmax(170px, 2fr) minmax(120px, 1.1fr) minmax(110px, 1.1fr) minmax(130px, 1.3fr) 64px; }
+  html body #main-content #airdrops.airdrop-ledger :is(.ledger-head > :nth-child(4), .ledger-head > :nth-child(6), .ledger-wallets, .ledger-migrated) { display: none; }
+  html body #main-content #airdrops.airdrop-ledger .ledger-detail { padding-left: 16px; }
+  html body #main-content #airdrops.airdrop-ledger .ledger-detail .airdrop-program-detail-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  html body #main-content #airdrops.airdrop-ledger > .ledger-header { gap: 8px; margin-top: 4px; }
+  html body #main-content #airdrops.airdrop-ledger .ledger-kpis article { grid-template-rows: minmax(2.6em, auto) auto; }
+  html body #main-content #airdrops.airdrop-ledger .ledger-kpis span { align-items: flex-start; }
+  html body #main-content #airdrops.airdrop-ledger .ledger-kpis i { margin-top: 4px; flex: none; }
+  html body #main-content #airdrops.airdrop-ledger .ledger-row:not([style]) .ledger-phone-meta::before { display: none; }
+  html body #main-content #airdrops.airdrop-ledger .ledger-header h1 { font-size: 28px; }
+  html body #main-content #airdrops.airdrop-ledger .ledger-wallet { flex-wrap: wrap; }
+  html body #main-content #airdrops.airdrop-ledger .ledger-wallet-copy { flex-basis: calc(100% - 56px); }
+  html body #main-content #airdrops.airdrop-ledger .ledger-wallet button { width: 100%; }
+  html body #main-content #airdrops.airdrop-ledger .ledger-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  html body #main-content #airdrops.airdrop-ledger .ledger-kpis [data-kpi=all] { display: none; }
+  html body #main-content #airdrops.airdrop-ledger .ledger-kpis article { padding: 10px; }
+  html body #main-content #airdrops.airdrop-ledger .ledger-kpis span { font-size: 11px; line-height: 1.25; }
+  html body #main-content #airdrops.airdrop-ledger .ledger-kpis strong { font-size: 20px; }
+  html body #main-content #airdrops.airdrop-ledger .ledger-toolbar { flex-direction: column; align-items: stretch; padding: 10px 12px; }
+  html body #main-content #airdrops.airdrop-ledger .ledger-tabs { overflow-x: auto; padding: 0; border: 0; background: none; scrollbar-width: none; }
+  html body #main-content #airdrops.airdrop-ledger .ledger-tabs::-webkit-scrollbar { display: none; }
+  html body #main-content #airdrops.airdrop-ledger .ledger-tabs button { border: 1px solid var(--lg-line); border-radius: 999px; }
+  html body #main-content #airdrops.airdrop-ledger #airdrop-search { width: 100%; }
+  html body #main-content #airdrops.airdrop-ledger .ledger-head { display: none; }
+  html body #main-content #airdrops.airdrop-ledger .ledger-row { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "token status action" "meta meta meta"; gap: 8px 10px; padding: 12px; }
+  html body #main-content #airdrops.airdrop-ledger .ledger-token { grid-area: token; }
+  html body #main-content #airdrops.airdrop-ledger .ledger-status { grid-area: status; justify-items: end; }
+  html body #main-content #airdrops.airdrop-ledger .ledger-action { grid-area: action; }
+  html body #main-content #airdrops.airdrop-ledger :is(.ledger-allocation, .ledger-wallets, .ledger-delivered, .ledger-migrated) { display: none; }
+  html body #main-content #airdrops.airdrop-ledger .ledger-phone-meta { display: flex; grid-area: meta; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; color: var(--lg-muted); font: 500 12px var(--lg-mono); }
+  html body #main-content #airdrops.airdrop-ledger .ledger-phone-meta::before { content: ''; flex: 0 0 100%; height: 4px; border-radius: 999px; background: linear-gradient(90deg, var(--tone, var(--lg-muted)) var(--done, 0%), rgba(255,255,255,.07) 0); }
+  html body #main-content #airdrops.airdrop-ledger .ledger-token .claim-token-mark { width: 32px; height: 32px; }
+  html body #main-content #airdrops.airdrop-ledger .ledger-action .directory-claim { padding: 6px 10px; }
+  html body #main-content #airdrops.airdrop-ledger .ledger-pagination { padding: 10px 12px; }
+  html body #main-content #airdrops.airdrop-ledger .ledger-detail { padding: 12px; }
+  html body #main-content #airdrops.airdrop-ledger .ledger-detail .panel-heading { flex-wrap: wrap; }
+  html body #main-content #airdrops.airdrop-ledger .ledger-detail .airdrop-verification-details .airdrop-program-detail-stats { grid-template-columns: minmax(0, 1fr); }
+  html body #main-content #airdrops.airdrop-ledger .ledger-links { grid-template-columns: minmax(0, 1fr); }
+}

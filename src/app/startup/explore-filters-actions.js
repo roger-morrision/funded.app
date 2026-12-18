@@ -1,4 +1,5 @@
 import { initializeAppState } from '../runtime.js';
+import { isLedgerTab } from '../../features/rewards/airdrop-ledger-row.js';
 
 export function initializeExploreFiltersActions(appState) {
   const tierDialog = document.querySelector('#explore-tier-dialog');
@@ -33,7 +34,8 @@ export function initializeExploreFiltersActions(appState) {
     const title = document.querySelector('#airdrop-selected-title');
     title.tabIndex = -1;
     title.focus({ preventScroll:true });
-    selectedAirdrop.scrollIntoView({ behavior:'instant', block:'start' });
+    // The detail opens under its own row; keep that row in view.
+    selectedAirdrop.scrollIntoView({ behavior:'instant', block:'nearest' });
   }
   function closeAirdropDetail(){
     const mint = selectedAirdrop.dataset.mint;
@@ -98,7 +100,7 @@ export function initializeExploreFiltersActions(appState) {
 
   // app-source: 815
   document.addEventListener('funded:airdrop-directory-status', event => {
-    if (!['all','curve','distributed'].includes(event.detail?.status)) return;
+    if (!isLedgerTab(event.detail?.status)) return;
     appState.airdropDirectoryStatus = event.detail.status;
     appState.airdropDirectoryPage = 1;
     hideAirdropDetail();
