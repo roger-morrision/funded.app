@@ -85,7 +85,11 @@ export function renderHolderAirdropDirectory(data) {
     info.append(link, element('small', '', `${row.holderSharePercent}% creator fee share · ${String(row.mint).slice(0,4)}…${String(row.mint).slice(-4)}`));
     if (row.holderRewardPolicy?.qaMinimums) info.append(element('small', '',
       `Devnet QA: ${row.holderRewardPolicy.cadence === 'five-minutes' ? 'every 5 min · ' : ''}$${row.holderRewardPolicy.minimumHolderUsd} wallet · $${row.holderRewardPolicy.minimumPoolUsd} pool minimum`));
-    identity.append(avatar, info);
+    // The logo repeats the symbol link, so it stays out of the tab order.
+    const logoLink = element('a', 'airdrop-token-logo-link');
+    logoLink.href = link.href; logoLink.tabIndex = -1; logoLink.setAttribute('aria-hidden', 'true');
+    logoLink.append(avatar);
+    identity.append(logoLink, info);
     const amount = element('div', 'holder-airdrop-amount');
     amount.append(element('small', '', active === 'distributed' ? 'Recorded paid' : 'Fees allocated'), element('strong', '', `${groups.partial ? '≥' : ''}${sol(active === 'distributed' ? row.holderPaidLamports : row.totals?.holder)}`));
     if (active === 'distributed') amount.append(element('small', '', `${row.holderPaidWallets} paid wallets`));

@@ -28,7 +28,13 @@ export function renderAirdropProgramDetail(
   const eyebrow = document.querySelector('#airdrop-selected-eyebrow');
   if (eyebrow) eyebrow.textContent = unknownClaim ? program.claimVerification === 'checking' ? 'Checking airdrop funding…' : 'Airdrop verification unavailable'
     : program.vaultVerified ? 'Airdrop funding confirmed' : 'Airdrop funding pending';
-  document.querySelector('#airdrop-selected-title').textContent = `${program.name} (${program.symbol})`;
+  const title = document.querySelector('#airdrop-selected-title');
+  if (title) {
+    const symbolLink = document.createElement('a');
+    symbolLink.className = 'airdrop-token-symbol-link'; symbolLink.href = `/token/${encodeURIComponent(program.id)}`;
+    symbolLink.title = `Open ${program.symbol} token page`; symbolLink.textContent = program.symbol;
+    title.replaceChildren(`${program.name} (`, symbolLink, ')');
+  }
   const claimWindow = unknownClaim ? program.claimVerification === 'checking' ? 'Checking…' : '-' : !program.claimPublished ? 'Not open yet'
     : !Number.isSafeInteger(program.claimWindowDays) || program.claimWindowDays <= 0 ? 'Automatic delivery to each eligible wallet'
       : program.snapshotBasis === 'devnet-qa-cutoff'
@@ -120,7 +126,8 @@ export function renderAirdropAnalytics(
     const claimLabel = item.claimVerification === 'checking' ? 'Checking snapshot…'
       : item.claimVerification === 'unavailable' ? '-'
         : rate == null ? 'Snapshot pending' : rate > 0 && rate * 100 < 0.05 ? '<0.1% received' : `${(rate * 100).toFixed(1)}% received`;
-    return `<div class="leader-row" data-logo-mint="${escapeHtml(item.id)}"><b>${index + 1}</b><i class="leader-token-logo" aria-hidden="true">${escapeHtml(String(item.symbol || "T").slice(0, 1))}</i><span><strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(item.symbol)} · ${escapeHtml(claimLabel)}</small></span><em>${formatTokenAmount(item.reservedTokens)}</em></div>`;
+    const href = `/token/${encodeURIComponent(item.id)}`;
+    return `<div class="leader-row" data-logo-mint="${escapeHtml(item.id)}"><b>${index + 1}</b><a class="airdrop-token-logo-link" href="${href}" tabindex="-1" aria-hidden="true"><i class="leader-token-logo" aria-hidden="true">${escapeHtml(String(item.symbol || "T").slice(0, 1))}</i></a><span><strong>${escapeHtml(item.name)}</strong><small><a class="airdrop-token-symbol-link" href="${href}" title="Open ${escapeHtml(item.symbol)} token page">${escapeHtml(item.symbol)}</a> · ${escapeHtml(claimLabel)}</small></span><em>${formatTokenAmount(item.reservedTokens)}</em></div>`;
   }).join('');
   loadVerifiedTokenLogos(programs);
   const verifiedWallets = getVerifiedUnclaimedWallets();

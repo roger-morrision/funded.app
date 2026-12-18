@@ -123,3 +123,9 @@ html body.product-experience-style.page-route-airdrops #main-content #airdrop-di
   color:var(--token-card-muted);
   font:11px/1.4 var(--ui-font,system-ui);
 }
+/* Token logo and symbol open the token detail page. */
+.airdrop-token-logo-link { display:inline-flex; flex:none; border-radius:9px; color:inherit; text-decoration:none; cursor:pointer; }
+.airdrop-token-logo-link:hover > * { filter:brightness(1.15); }
+.airdrop-token-symbol-link { color:inherit; text-decoration:none; cursor:pointer; }
+.airdrop-token-symbol-link:hover, .airdrop-token-symbol-link:focus-visible { text-decoration:underline; text-underline-offset:2px; }
+html body #main-content #airdrop-directory .directory-token-identity .airdrop-token-symbol-link { color:inherit; font:inherit; white-space:inherit; }
