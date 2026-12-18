@@ -295,7 +295,8 @@ export function createV3RecipientBatchRoutes({ store, generation, solanaCluster,
     let transaction, latest;
     try {
       transaction = completeAppFirst({ signed:input.walletSignedTransaction, presign:prepared.presigns[0] }).transaction;
-      const expiry = await claimRead(({ connection:read }) => walletClaimExpiry(read, transaction));
+      // App-first claims were checked against the prepared message; only the blockhash lifetime remains.
+      const expiry = await claimRead(({ connection:read }) => walletClaimExpiry(read, transaction.recentBlockhash));
       if (expiry === null) return json(res, 409, { error:'The wallet approval expired. Claim again.', code:'WALLET_APPROVAL_EXPIRED' });
       latest = { lastValidBlockHeight:expiry };
     } catch (error) {
