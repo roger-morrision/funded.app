@@ -5,6 +5,7 @@ import {startFinancialFlowMonitor} from './financial-flow-monitor.mjs';
 import {createCommunityDeliveryRuntime} from './community-delivery-runtime.mjs';
 import {createDeveloperAutoRelease} from './developer-auto-release.mjs';
 import {startXFundingReconciler} from './x-funding-reconciler.mjs';
+import {startRecipientClaimReconciler} from './v3-recipient-claim-reconciler.mjs';
 import {startV3PairedTokenWorker} from './v3-paired-token-worker.mjs';
 import {selectPreparedTokenConversionRecovery} from './token-conversion-bootstrap.mjs';
 
@@ -77,6 +78,7 @@ export function startApiFinancialWorkerServices(context) {
         developerRelease.start();
         if(developerRelease.enabled)result.started.push('developer-auto-release');
         if(retain(startXFundingReconciler(context)))result.started.push('x-funding-reconciler');
+        if(retain(startRecipientClaimReconciler(context)))result.started.push('recipient-claim-reconciler');
         if(retain(startV3PairedTokenWorker(context)))result.started.push('paired-token-fees');
         retain(startTradeFinancialWakeWorker({store:context.automaticRewardStore,
           run:async()=>{await holder?.tick?.();await daily.tick();}}));
