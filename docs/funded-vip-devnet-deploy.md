@@ -449,3 +449,18 @@ Release `ef606c6ef9dbd547c2d47f3e931acbb7ac27172f` replaced `31f3a7139a0514d96bb
 ## Status page rules 8baa94db — 18 December 2026
 
 Release `8baa94dbc2ebfa4c73e4baad387613f8dd38de2c` replaced `ef606c6ef9dbd547c2d47f3e931acbb7ac27172f` (frontend only, same procedure, `richpad-*` unchanged). The public status page and the admin Service status table reported working services as degraded: daily bonus (common-usd-v2 never reports a verified pool; now judged by the payout worker), settlement proofs (a timed-out re-read after a verified result; now "rechecking"), buyback (showed Checking on every background refresh), and the indexer label ("newest" launch, not "last sync"). Verified: all seven rows Operational once warm (analytics answers 503 for about 30 s after a restart). Rollback file: `compose.candidate.v24-ef606c6e….json`.
+
+### Pending creator and referral payouts finished in the background: df3ea50f (2026-12-18)
+
+Built from `df3ea50f` (image `sha256:67a9eacf…1315`) on top of `8baa94db`. It also carries the undeployed commits `dfa6e59f` (tests) and `7e177a3f` (holder list size filter).
+
+Since `31f3a713`, a creator or referral claim is sent the moment the wallet approves it, so the request usually answers before Solana finalizes the payout. The row stayed `verification-pending` until the person claimed again. As a result, the Rewards page showed "Claim in progress" for the paid $TEST18 creator fee (`53MJMg3J…`, finalized 06:29:02Z). The new Devnet worker `recipient-claim-reconciler` runs every 15 s. For pending creator and referral payouts with a saved signature, it runs the same recovery as a repeated claim. It never sends or replaces a transaction.
+
+Verified: `/api/status` reports build `df3ea50f…`. `/api/health` returns `ok:true`, and `/api/v3-launch-config` returns `ready:true`. All five containers are on the new image. The app and agency worker kept `172.24.0.3` and `172.24.0.5`, and `richpad-*` is unchanged. The worker role log lists `recipient-claim-reconciler`. Its first pass logged `recipient_claim_reconciled` for $TEST18, and the row is now `finalized`.
+
+Rollback:
+
+```bash
+docker compose -p funded-vip-devnet -f /opt/richpad/devnet-financial-9fde49dc-20261216/compose.candidate.v25-8baa94dbc2ebfa4c73e4baad387613f8dd38de2c.json \
+  up -d --no-deps --no-build --pull never app agency-buyback-worker fee-collector-e2e buyback-worker-e2e price-signer-e2e
+```
