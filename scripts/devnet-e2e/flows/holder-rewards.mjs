@@ -5,7 +5,7 @@ import { apiCheck, assertPaidWithinAllocation, feeActivity, receiverRows, target
 
 // Holder schedules for this mint from the public automatic-reward status (read-only).
 export async function holderSchedules(ctx, mint) {
-  const r = await ctx.api.get('/api/rewards/automatic');
+  const r = await ctx.api.get(`/api/rewards/automatic?mint=${encodeURIComponent(mint)}`);
   if (!r.ok) throw new Error(`Automatic reward status returned HTTP ${r.status}.`);
   return (r.data?.schedules || []).filter(row => row.mint === mint && row.kind === 'holder');
 }

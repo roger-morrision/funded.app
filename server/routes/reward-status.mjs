@@ -282,7 +282,9 @@ export function createRewardStatusRoutes({
       const rewardRead=trackProcessOperation('reward-status-automation-snapshot',()=>typeof automaticRewardStore.readAutomationSnapshot==='function'
         ? automaticRewardStore.readAutomationSnapshot() : automaticRewardStore.read());
       const [buybackState, rewards] = await Promise.all([store.read(), rewardRead]);
-      const status = v3AutomaticRewardStatus(buybackState, rewards);
+      // ?mint= narrows the public schedule list (newest 20) to one coin, so its past periods stay visible.
+      const scheduleMint=/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(url.searchParams.get('mint')||'')?url.searchParams.get('mint'):null;
+      const status = v3AutomaticRewardStatus(buybackState, scheduleMint?{...rewards,schedules:Object.fromEntries(Object.entries(rewards.schedules||{}).filter(([,row])=>row?.mint===scheduleMint))}:rewards);
       const xPayments = recordedV3XPayments(buybackState, rewards,
         env.FUNDED_V3_FEE_ROUTER_PROGRAM_ID);
       const {program,dashboard} = await automaticGates(buybackState);
