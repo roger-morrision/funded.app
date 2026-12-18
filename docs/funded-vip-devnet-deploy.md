@@ -407,3 +407,20 @@ Release `04d2f0dcd8d9ea0a8bbafe98646a620c2970173c` (image `sha256:13d661c75108d6
 - `9b687a47` re-pins `wallet-claim.js` in the writer census.
 
 Same procedure: running tip (13 occurrences), LF `git archive` (sha256 `3d9af057…482b`), `build-remote.sh` (`7879298b…6660`), and the same five services recreated with `--no-deps --no-build --pull never`. Verified: `/api/status` reports `04d2f0dc…`, `/api/health` `ok:true`, `/api/v3-launch-config` `ready:true`. All five containers are healthy on `172.24.0.3` and `172.24.0.5`, the new copy is in `/app/dist`, and `richpad-*` is unchanged. Rollback file: `compose.candidate.v18-8efd9b02b48ee67fde9a408c7c0c09ae46f6a51a.json`.
+
+## Manual payout claims fixed 11f0db34 — 18 December 2026
+
+Owner-approved during the Devnet end-to-end test. Three releases replaced `04d2f0dcd8d9ea0a8bbafe98646a620c2970173c`, each with the same procedure (running tip, 13 revision occurrences, LF `git archive`, unchanged `build-remote.sh` `7879298b…6660`, the same five services recreated with `--no-deps --no-build --pull never`, `richpad-*` unchanged every time):
+
+- `c85e9f02` (image `sha256:d758bbb4…fba9`) logs `recipient_claim_preparation_failed` when an app-first claim cannot be prepared. Creator and referral payout claims had answered a generic 503 since at least 17 December 08:32 UTC. Same switch: test mints `Bd9X…k1FH` and `81id…s4A` appended to `FUNDED_DEVNET_QA_BONUS_MINTS` on `app` (6 mints, cohort `023a5f7c3062`). Rollback file `compose.candidate.v19-04d2f0dc….json`.
+- `6e890b36` (image `sha256:8b9d6717…6972`): the log showed "Funding proof connection is read-only". The bounded proof connection refused `simulateTransaction`, which app-first preparation runs before it co-signs. It is now allowed, since simulation sends nothing. Same switch: `Bd9X…k1FH` appended to `FUNDED_DEVNET_QA_HOLDER_MINTS` and `FUNDED_QA_HOLDER_MINTS` on `app` and `FUNDED_DEVNET_QA_HOLDER_MINTS` on `fee-collector-e2e` (7 mints). Rollback file `compose.candidate.v20-c85e9f02….json`.
+- `11f0db34` (image `sha256:5b336b70…6f64`): the wallet-signed claim was then refused with 409 `WALLET_CLAIM_CHANGED`, because the expiry check looked for the older wallet-paid acceptance record. App-first claims (single and combined) are now checked by blockhash lifetime only; the message was already matched to the prepared one. Rollback file `compose.candidate.v21-6e890b36….json`.
+
+Verified on `11f0db34`: creator payout 126,798 lamports (`4wgxNACV…`, replay returned the same payment), referral levels 1–3 (`2ggYTS1g…`, `61vdeeWP…`, `4NsnNAXf…`), daily bonus for window 01:55 paid at 02:01:21 (`3bqvZovp…`), holder periods 01:40 and 02:00 paid to 2 and 3 holders (`XQnGvqwV…`, `3AykuKRw…`).
+
+Rollback to before this work:
+
+```bash
+docker compose -p funded-vip-devnet -f /opt/richpad/devnet-financial-9fde49dc-20261216/compose.candidate.v19-04d2f0dcd8d9ea0a8bbafe98646a620c2970173c.json \
+  up -d --no-deps --no-build --pull never app agency-buyback-worker fee-collector-e2e buyback-worker-e2e price-signer-e2e
+```
