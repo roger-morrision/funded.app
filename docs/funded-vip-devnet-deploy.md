@@ -424,3 +424,20 @@ Rollback to before this work:
 docker compose -p funded-vip-devnet -f /opt/richpad/devnet-financial-9fde49dc-20261216/compose.candidate.v19-04d2f0dcd8d9ea0a8bbafe98646a620c2970173c.json \
   up -d --no-deps --no-build --pull never app agency-buyback-worker fee-collector-e2e buyback-worker-e2e price-signer-e2e
 ```
+
+### Manual claims sent on approval: 31f3a713 (2026-12-18)
+
+Built from `31f3a713` (image `sha256:0c213883…171b`) on top of `11f0db34`. It does not include `a5a17ad3`.
+
+- Creator and referral claims, single and combined: once the wallet approves an app-first claim, the server takes the lifetime from the prepared claim, journals the original and sends it byte for byte. It no longer reads the blockhash, block height or a preflight send first, which took 2–5 s per read through the gateway.
+- Trading-fee referral claims journal and send without the blockhash check first. Reconcile already returns an expired claim that never landed to claimable.
+- The browser watches the approved transactions and shows "Paid … Confirmed on Solana" once Solana confirms them all without error. The single referral button changes to "Paid". The server's finalized answer still follows.
+
+Verified: `/api/status` reports build `31f3a713…`. `/api/health` returns `ok:true`, and `/api/v3-launch-config` returns `ready:true`. All five recreated containers are healthy, and the app and agency worker kept `172.24.0.3` and `172.24.0.5`. The `richpad-*` containers are unchanged.
+
+Rollback:
+
+```bash
+docker compose -p funded-vip-devnet -f /opt/richpad/devnet-financial-9fde49dc-20261216/compose.candidate.v22-11f0db34d67ee7de34d6e927e4b4ac5592fbc526.json \
+  up -d --no-deps --no-build --pull never app agency-buyback-worker fee-collector-e2e buyback-worker-e2e price-signer-e2e
+```
