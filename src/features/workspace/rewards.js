@@ -1,5 +1,6 @@
 import { $, node, $$, tabs } from './dom.js';
 import {holderPayoutHistoryRoute} from '../experience/reward-history-model.js';
+import {mountDetailsTabs} from '../rewards/details-tabs.js';
 
 // Rewards page: two views. Earnings = one expandable row per reward type (each
 // holds that type's existing panel); History = one payment list with Mine / All.
@@ -78,26 +79,24 @@ export function rewards() {
   };
   scopeBar.addEventListener('click', event => { const button = event.target.closest('[data-history-scope]'); if (button) showHistory(button.dataset.historyScope); });
 
-  // Details: one row per reward type, below the overview cards (each card's "Full history" opens its row).
-  const detailsHeading = node('div', 'rewards-details-heading');
-  detailsHeading.append(node('h2', '', 'Details by category'), node('p', 'field-help', 'Per-coin claims, account sign-in and each category’s full panel.'));
-  overview.append(detailsHeading);
-  const rows = node('div', 'earnings-rows');
-  const row = (key, title, note, panel) => {
-    const details = node('details', 'earnings-row'); details.id = `rewards-row-${key}`; details.dataset.rewardRow = key;
-    const summary = node('summary');
-    const action = node('span', 'earnings-row-action', 'View details');
-    summary.append(node('strong', '', title), node('small', '', note), action);
-    details.addEventListener('toggle', () => { action.textContent = details.open ? 'Hide details' : 'View details'; });
-    details.append(summary, panel); rows.append(details);
-  };
-  row('creator', 'Creator fees', 'Your saved share of creator fees · claim', creator);
-  row('x', 'X account rewards', 'Rewards linked to your X account · claim', x);
-  row('holder', 'Holder rewards', 'SOL to coin holders and $RICH airdrops · automatic', holder);
-  const referral = node('a', 'earnings-row earnings-row-link'); referral.href = '#referrals';
-  referral.append(node('strong', '', 'Referral rewards'), node('small', '', 'From creators you invited'), node('span', 'earnings-row-action', 'View referrals ↗'));
-  rows.append(referral);
-  overview.append(rows);
+  // Details: one tab per reward type below the overview cards, its full panel shown inline.
+  // The referral claim panel renders into its own tab (earningsPanel reuses this element).
+  const referral = node('div'); referral.id = 'rewards-referral';
+  const referralHead = node('div', 'rewards-details-panel-head');
+  const referralLink = node('a', 'text-button', 'View referrals ↗'); referralLink.href = '#referrals';
+  referralHead.append(node('p', 'field-help', 'Commissions from creators and traders you invited, per coin and level.'), referralLink);
+  const referralPanel = node('div', 'panel action-panel earnings-claim-panel'); referralPanel.id = 'referral-claim-panel';
+  referralPanel.setAttribute('aria-live', 'polite'); referralPanel.hidden = true;
+  const referralEmpty = node('p', 'field-help rewards-details-empty', 'Connect and sign in with your wallet to see referral rewards. Nothing is shown until there is something earned.');
+  referral.append(referralHead, referralPanel, referralEmpty);
+  new MutationObserver(() => { referralEmpty.hidden = !referralPanel.hidden; }).observe(referralPanel, { attributes:true, attributeFilter:['hidden'] });
+  const details = mountDetailsTabs(document, [
+    { key:'creator', label:'Creator fees', panel:creator },
+    { key:'x', label:'X account rewards', panel:x },
+    { key:'holder', label:'Holder rewards', panel:holder, auto:true },
+    { key:'referral', label:'Referral rewards', panel:referral },
+  ], { intro:'Per-coin claims, account sign-in and payout history for each reward.' });
+  overview.append(details.element);
   root.append(overview,history);
   const select = tabs(root,[{key:'overview',label:'Earnings',panel:overview},{key:'history',label:'History',panel:history}],'Rewards view');
   root.prepend(overview.querySelector('.workspace-page-header'));
@@ -105,10 +104,14 @@ export function rewards() {
   const tabBar = root.querySelector(':scope > .ui-tabs'); if (tabBar) tabBar.hidden = true;
   const openRow = (key, focus = false) => {
     select('overview');
-    const details = $(`#rewards-row-${key}`); if (!details) return;
-    details.open = true;
-    if (focus) { details.querySelector('summary')?.focus({ preventScroll:true }); details.scrollIntoView({ block:'start' }); }
+    details.select(key, { focus, scroll:focus });
   };
+  // A card's "Full history" selects its tab, also when the address already shows that tab.
+  root.addEventListener('click', event => {
+    const link = event.target.closest('.rewards-card-history[href^="#payments/"]');
+    const key = link && { '#payments/creator':'creator', '#payments/x':'x', '#payments/holders':'holder', '#payments/referrals':'referral' }[link.getAttribute('href')];
+    if (key && location.hash === link.getAttribute('href')) { event.preventDefault(); openRow(key, true); }
+  });
   const open = (key, focus) => {
     if (key === 'history') { select('history', focus); showHistory(); }
     else if (key === 'overview') select('overview', focus);
@@ -133,6 +136,7 @@ export function rewards() {
     else if (location.hash==='#payments/holders') openRow('holder', true);
     else if (location.hash==='#payments/creator') openRow('creator', true);
     else if (location.hash==='#payments/x') openRow('x', true);
+    else if (location.hash==='#payments/referrals') openRow('referral', true);
     else if (location.hash==='#funded-holder-token-rewards') { openRow('holder'); const directory=$('#funded-holder-token-rewards')?.closest('details'); if(directory)directory.open=true; }
   };
   window.addEventListener('funded:route-change',syncHistoryRoute);

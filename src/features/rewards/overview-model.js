@@ -10,9 +10,9 @@ export const CATEGORIES = [
   { key:'x', name:'X account rewards', desc:'Rewards linked to your X account', claim:'#x-claim-all',
     host:'#x-claim-all-bar', history:'#payments/x', needs:'x' },
   { key:'holder', name:'Holder rewards', desc:'SOL to coin holders and token airdrops, paid automatically', auto:true,
-    history:'#payments/activity/holders', needs:'wallet' },
+    history:'#payments/holders', needs:'wallet' },
   { key:'referral', name:'Referral rewards', desc:'From creators and traders you invited', claim:'#referral-panel-claim-all',
-    host:'#referral-claim-panel', signin:'#creator-claim-panel button', history:'#referrals', needs:'wallet' },
+    host:'#referral-claim-panel', signin:'#creator-claim-panel button', history:'#payments/referrals', needs:'wallet' },
 ];
 
 export const STATES = ['unclaimed', 'upcoming', 'claimed'];
