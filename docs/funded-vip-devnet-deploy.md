@@ -473,3 +473,7 @@ Release `7ea42ed9a5129e2664c86587137048b7b34da55b` replaced `df3ea50fae32d9505b5
 - `ac5ae69e` (creator card thread): redesigned creator directory card.
 
 Not included: `f8086ba7` (referral invite link), which waits for its own approval. Verified: `/api/status` reports `7ea42ed9…`, `/api/health` `ok:true`, all five containers healthy on the reserved IPs. Rollback file: `compose.candidate.v26-df3ea50f….json`.
+
+## Referral invite after a wallet switch f8086ba7 — 18 December 2026
+
+Release `f8086ba7c4b69646950e832e159812ddef8b116d` (image `sha256:e1bf7cdf…3095`) replaced `7ea42ed9a5129e2664c86587137048b7b34da55b` (frontend only, same procedure: 13 occurrences, the same five services with `--no-deps --no-build --pull never`, `richpad-*` unchanged). An invite link opened while the inviting wallet was still connected was skipped as self-referral and never read again after switching to a new wallet, so the new wallet signed in without its referral being saved (seen for `2WUp…2Y4G` at 06:44 UTC). The link is now read again when a different wallet connects. The "My referral list" text now explains that a referral is recorded at sign-in, not at connect, and that the list belongs to the connected wallet. Verified: `/api/status` reports `f8086ba7…`, `/api/health` `ok:true`, `/api/v3-launch-config` `ready:true`, app and agency worker on `172.24.0.3` and `172.24.0.5`, new text in `/app/dist`. Rollback file: `compose.candidate.v27-7ea42ed9….json`.
