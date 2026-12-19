@@ -102,3 +102,22 @@ Rollback (app only):
 docker compose -p richpad-mainnet -f /opt/richpad/readiness-inventory-20261213T094511Z/financial-lifecycle-rollout-plans-v1/mainnet/f1dc7a2aae711a660c7b72b145b3852e5fa6b878/20261213T162337250011Z/app.700c6a91dc34a2f026fc5832b935d4c669d6149d-app-first-claims.private.json \
   up -d --no-deps --no-build --pull never app
 ```
+
+## Full main release 1b79ceb8 — 19 December 2026
+
+Owner-requested ("Deploy latest codes to main net"). Live `76bf9ea4` (image `sha256:8b636491…d8af`) was replaced by `main` `1b79ceb89d8ac4bb8aef6a268859c3cd6b786c8f` (image `sha256:05d37e6f6468249ceecc01f3136b63130d222efe4814f1b68581c23ad100fcbb`), the same code as the funded.vip Devnet release `7e87e143` plus its release record. Local `main` equalled `origin/main` before the build. Adds PRs 58–66: doubled boost package durations, 7-day wallet sign-in, automatic sign-in on wallet connect, claim-stage labels on claim buttons, compact paid X reward rows, creator-fee claim times, developer lock time on the token About tab, $RICH balance in the Airdrops wallet bar, Airdrops empty-state search hidden, and holder carry-forward code. **Only `app` was switched**; `rpc-gateway` stays on `f1dc7a2a` (no gateway source changed). `server/network-write-policy.mjs`, migrations, `package*.json`, Dockerfiles and Compose are unchanged.
+
+Holder carry-forward stays **off** on Mainnet (`FUNDED_HOLDER_CARRY_FORWARD` unset): Mainnet runs without the program, so there are no holder payouts for it to affect.
+
+Build (`tmp/mainnet-deploy/build-main-1b79ceb8.sh`): kept LF tree of `76bf9ea4` plus an uploaded LF delta of the 81 added/modified files (no deletions); the result is file-for-file equal to `git -c core.autocrlf=false archive 1b79ceb8` (tree digest `641bc26b…`; compute it with GNU `sha256sum` output, Windows' `*` marker changes the digest). `node_modules` unchanged; image config differs only in `FUNDED_BUILD_ID` and the revision label; `build-settings.json` differs only in `sourceDigest` (now `f8d00851…`). The old image is also tagged `funded-financial-lifecycle-mainnet:rollback-76bf9ea4`.
+
+Switch (`tmp/mainnet-deploy/switch-1b79ceb8-app.sh`, wrappers `main1b79-switch-dry/go.sh`): both release locks, drift gate on image, compose label and compose sha256 `e07cd02a…`; resolved-config diff 4 lines (image and `FUNDED_BUILD_ID`). Backup `/opt/richpad/backups/mainnet/richpad-mainnet-20261219T122405Z.dump`. Healthy after 15 s at 12:24 UTC, 0 restarts, no log errors. New compose: `…/20261213T162337250011Z/app.1b79ceb8…-main-release.private.json`. Record: `/opt/richpad/mainnet/1b79ceb8…-main-release/final.json`.
+
+Verified after the switch: `/api/status` and `/api/capabilities` report build `1b79ceb8…` on `mainnet-beta`, status operational; `/api/health` `ok:true`, mint `Bv1a7…`, fee router null, 100 bps; public `build-settings.json` Mainnet, fee recipient `M1Hf…`, empty router and pool. `npm run test:smoke` against richpad.fun: 78 passed, 6 skipped, 0 failed (the Airdrops empty-state failure from `76bf9ea4` is fixed).
+
+Rollback (app only):
+
+```bash
+docker compose -p richpad-mainnet -f /opt/richpad/readiness-inventory-20261213T094511Z/financial-lifecycle-rollout-plans-v1/mainnet/f1dc7a2aae711a660c7b72b145b3852e5fa6b878/20261213T162337250011Z/app.76bf9ea4d37311c513599342fa15dfbdc9f6e212-main-release.private.json \
+  up -d --no-deps --no-build --pull never app
+```
