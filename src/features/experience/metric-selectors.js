@@ -29,3 +29,12 @@ export const metricSelector = [
   '.leaderboard-row > span > b', '.money-flow-stat b', '.revenue-flow b', '.app-revenue-grid b',
 ].join(',');
 
+
+// Colour-only coverage: generic figure places across pages, tabs and pop-ups. Only
+// numeric text is coloured, and only where the page left it in plain text colour.
+export const numericAccentSelector = [
+  'tbody td', 'td.numeric', 'dd', '.ledger-num', '.ledger-kpis strong', '.explore-table-num strong',
+  '.creator-card-stat strong', '.bonus-countdown-prizes span', '[class*="kpi"] strong', '[class*="stat"] strong',
+  '[class*="stat"] b', '[class*="metric"] strong', '[class*="summary"] strong', '[class*="total"] strong',
+  '[class*="amount"]', '[class*="value"] strong', '[class*="-num"]', 'dialog strong', '[role="dialog"] strong',
+].join(',');
