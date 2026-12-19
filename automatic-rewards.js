@@ -12,8 +12,8 @@ export const AUTOMATIC_REWARDS = Object.freeze({
 export function distributionClock(schedule, now = Date.now()) {
   if (!schedule || schedule.status === 'unavailable') return { label: 'Not scheduled', remaining: null };
   if (schedule.status === 'waiting-migration') return { label: 'Waiting for migration', remaining: null };
-  if (['paid', 'delayed', 'distributing', 'blocked', 'skipped', 'deferred'].includes(schedule.status)) {
-    return { label: { paid: 'Paid', delayed: 'Delayed', distributing: 'Distributing', blocked: 'Distribution blocked', skipped: 'Reward period skipped', deferred: 'Reward funding carries forward' }[schedule.status], remaining: null };
+  if (['paid', 'delayed', 'distributing', 'blocked', 'skipped', 'deferred', 'carried'].includes(schedule.status)) {
+    return { label: { paid: 'Paid', delayed: 'Delayed', distributing: 'Distributing', blocked: 'Distribution blocked', skipped: 'Reward period skipped', deferred: 'Reward funding carries forward', carried: 'Small shares carry forward to each holder' }[schedule.status], remaining: null };
   }
   const cutoff = Date.parse(schedule.cutoffAt), payout = Date.parse(schedule.payoutAt);
   if (!Number.isFinite(cutoff) || !Number.isFinite(payout) || payout < cutoff) return { label: 'Schedule unavailable', remaining: null };
@@ -31,7 +31,7 @@ export function countdownText(seconds) {
 
 export function selectDisplaySchedule(schedules = [], mint = null, now = Date.now()) {
   const rows = (Array.isArray(schedules) ? schedules : []).filter(row => row?.kind === 'holder' && (!mint || row.mint === mint));
-  const live = rows.filter(row => !['paid', 'skipped', 'deferred'].includes(row.status));
+  const live = rows.filter(row => !['paid', 'skipped', 'deferred', 'carried'].includes(row.status));
   const timestamp = row => Date.parse(row.cutoffAt);
   const future = live.filter(row => Number.isFinite(timestamp(row)) && timestamp(row) >= now).sort((a, b) => timestamp(a) - timestamp(b));
   if (future.length) return future[0];

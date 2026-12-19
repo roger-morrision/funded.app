@@ -34,6 +34,14 @@ export async function recipientClaim(ctx, { path, wallet, cookie, identity, amou
   for (;;) {
     const proof=response.data;
     if (![200,202].includes(response.status)) throw new Error(`Recipient claim HTTP ${response.status}: ${JSON.stringify(proof).slice(0,240)}`);
+    // The detached claim job answers a bare "verifying" while its proof work outlasts
+    // one request. It names no payment yet, so poll the same claim instead of comparing.
+    if (response.status===202&&proof?.status==='verifying'&&proof.retryable===true&&!proof.signature&&!proof.transaction) {
+      if(now()+settings.intervalMs>deadline)throw unavailable();
+      await boundedSleep(settings.intervalMs);
+      response=await request({});
+      continue;
+    }
     if (Object.entries(identity).some(([key,value])=>proof?.[key]!==value)) throw new Error('Recipient claim identity differs from the requested payment.');
     const receivedAmount=BigInt(proof.amountLamports??proof.amount??-1);
     expectedAmount??=receivedAmount;
