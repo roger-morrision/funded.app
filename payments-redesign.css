@@ -288,7 +288,8 @@ body.page-route-payments #rewards-x:has(#x-sign-in:not([data-connected="true"]))
 #main-content #rewards-board .rewards-ready-total { color:var(--rb-u);font-size:clamp(20px,2.4vw,28px);line-height:1.3; }
 #main-content #rewards-board .rewards-board-note { margin:0;color:var(--reward-muted);font-size:12px;line-height:1.5; }
 #main-content #rewards-board .rewards-claim-all { width:100%;min-height:44px; }
-#main-content #rewards-board dl { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0; }
+#main-content #rewards-board dl { display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:12px;margin:0; }
+#main-content #rewards-board dl > div[hidden] { display:none; }
 #main-content #rewards-board dt { color:var(--reward-muted);font-size:12px; }
 #main-content #rewards-board dd { margin:2px 0 0;font-size:14px;font-weight:650; }
 #main-content #rewards-board :is(dd,span,b).is-unclaimed { color:var(--rb-u); }
@@ -309,7 +310,7 @@ body.page-route-payments #rewards-x:has(#x-sign-in:not([data-connected="true"]))
 #main-content #rewards-board .rewards-card-head p { margin:0;color:var(--reward-muted);font-size:13px; }
 #main-content #rewards-board .rewards-card-action { flex:none;min-height:44px;white-space:nowrap; }
 #main-content #rewards-board .rewards-card-action.is-auto { display:inline-flex;align-items:center;padding:0 14px;border:1px solid var(--reward-line);border-radius:var(--ds-radius);color:var(--reward-muted);font-size:13px; }
-#main-content #rewards-board .rewards-card-stats { grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-bottom:1px solid var(--reward-line); }
+#main-content #rewards-board .rewards-card-stats { gap:0;border-bottom:1px solid var(--reward-line); }
 #main-content #rewards-board .rewards-card-stats > div { min-width:0;padding:12px 18px;border-right:1px solid var(--reward-line); }
 #main-content #rewards-board .rewards-card-stats > div:last-child { border-right:0; }
 #main-content #rewards-board .rewards-card-body { flex:1;display:grid;align-content:start;gap:10px;padding:14px 18px; }

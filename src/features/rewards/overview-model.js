@@ -30,6 +30,10 @@ export function categoryTotals(payload) {
   return totals;
 }
 
+// Upcoming applies only when something is actually on its way: a known amount, a row
+// without an estimate (such as the next holder cycle) or a pair-token amount.
+export const hasUpcoming = (totals, tokens = []) => totals.upcoming > 0n || totals.unknown.upcoming > 0 || tokens.length > 0;
+
 // "1.2 SOL + 40 USDC", or the fallback when nothing is known for that state.
 export function amountText(lamports, tokens = [], fallback = '0 SOL') {
   const parts = [...(lamports > 0n ? [solText(lamports)] : []), ...tokens];
@@ -73,11 +77,12 @@ export function rowAmount(row) {
 // Sidebar totals across categories. `missing` names categories that are not loaded or
 // need a sign-in: their amounts are not in the totals, so the totals are lower bounds.
 export function overviewTotals(payloads) {
-  const sum = { unclaimed:0n, upcoming:0n, claimed:0n, tokens:{ unclaimed:[], upcoming:[], claimed:[] }, missing:[] };
+  const sum = { unclaimed:0n, upcoming:0n, claimed:0n, tokens:{ unclaimed:[], upcoming:[], claimed:[] }, missing:[], anyUpcoming:false };
   for (const category of CATEGORIES) {
     const payload = payloads[category.key];
     if (payload?.status !== 'ready') { sum.missing.push(category.name); continue; }
     const totals = categoryTotals(payload);
+    if (hasUpcoming(totals, payload.tokens?.upcoming)) sum.anyUpcoming = true;
     for (const state of STATES) {
       if (category.auto && state === 'unclaimed') continue;
       sum[state] += totals[state];
