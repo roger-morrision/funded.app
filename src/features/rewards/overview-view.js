@@ -1,4 +1,4 @@
-import { CATEGORIES, STATE_LABEL, amountText, barShares, categoryTotals, dateText, overviewTotals, recentRows, rowAmount } from './overview-model.js';
+import { CATEGORIES, STATE_LABEL, amountText, barShares, categoryTotals, dateText, hasUpcoming, overviewTotals, recentRows, rowAmount } from './overview-model.js';
 
 // Rewards overview: a sidebar with totals and a 2×2 grid with one card per category.
 // Rendering only; data and actions come from overview.js.
@@ -95,6 +95,8 @@ export function renderCard(refs, category, payload, ctx) {
       : category.auto && state === 'unclaimed' ? 'Auto-paid'
         : amountText(totals[state], tokens[state], totals.unknown[state] ? 'No estimate' : '0 SOL');
     node.title = node.textContent;
+    // Upcoming is shown only when something is on its way for this category.
+    if (state === 'upcoming') node.parentElement.hidden = !ready || !hasUpcoming(totals, tokens.upcoming);
   }
   const body = card.querySelector('[data-card-body]');
   if (!ready) { body.replaceChildren(el(document, 'p', 'rewards-card-empty', (EMPTY[payload?.status] || EMPTY.loading)(category))); return; }
@@ -125,10 +127,11 @@ export function renderSidebar(refs, payloads, ctx) {
   } else {
     refs.ready.textContent = partial + amountText(sum.unclaimed, sum.tokens.unclaimed);
     refs.claimed.textContent = partial + amountText(sum.claimed, sum.tokens.claimed);
-    refs.upcoming.textContent = amountText(sum.upcoming, sum.tokens.upcoming);
+    refs.upcoming.textContent = amountText(sum.upcoming, sum.tokens.upcoming, 'No estimate');
     refs.readyNote.textContent = sum.missing.length
       ? `Not included yet: ${sum.missing.join(', ')}.` : 'X account rewards may be paid to a different receiving wallet.';
   }
+  refs.upcoming.parentElement.hidden = !wallet || !sum.anyUpcoming;
   refs.ready.title = refs.ready.textContent;
   const busy = ctx.busy.size > 0;
   refs.claimAll.disabled = busy || !ctx.claimAllAvailable();
