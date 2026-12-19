@@ -4,7 +4,7 @@ export function referrerMarkup(referrer, state = 'ready') {
   const messages = {
     disconnected: 'Connect your wallet to see who referred you.',
     checking: 'Checking your referral…',
-    verification: 'Your wallet is connected. Approve one free sign-in message to see who referred you (no funds move; it lasts one hour).',
+    verification: 'Your wallet is connected. Approve one free sign-in message to see who referred you (no funds move; it lasts 7 days).',
     unavailable: 'Referral information is unavailable. Try refreshing shortly.',
   };
   if (messages[state]) return escapeHtml(messages[state]);

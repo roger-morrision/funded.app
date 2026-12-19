@@ -8,7 +8,7 @@ import {originalProcessStore} from './process-store-ownership.mjs';
 import {requireWalletReferralClient} from './wallet-referral-client.mjs';
 
 const CHALLENGE_SECONDS = 10 * 60;
-export const REFERRAL_SESSION_SECONDS = 60 * 60;
+export const REFERRAL_SESSION_SECONDS = 7 * 24 * 60 * 60; // 7 days: a remembered wallet is not asked to sign again every hour
 const digest = value => createHash('sha256').update(value).digest('hex');
 const opaque = () => randomBytes(32).toString('base64url');
 const validToken = value => typeof value === 'string' && /^[A-Za-z0-9_-]{43}$/.test(value);
