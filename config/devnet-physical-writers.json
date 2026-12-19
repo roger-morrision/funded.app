@@ -5665,16 +5665,16 @@
       ]
     },
     {
-      "id": "server/network-write-policy.mjs:55:20:sendTransaction",
+      "id": "server/network-write-policy.mjs:60:20:sendTransaction",
       "file": "server/network-write-policy.mjs",
-      "line": 55,
+      "line": 60,
       "column": 20,
       "operation": "sendTransaction",
       "source": "return method==='sendTransaction' && !mainnetNonProgramWrites(env);",
       "sourceSha256": "7d28a924f6f080998c00fa34f7ac8d4a7f4ee8761f1726e4178925f96e197d09",
       "classification": "read-only",
       "callPath": [
-        "server/network-write-policy.mjs:rpcWriteBlocked (nearest lexical function; nested dispatch not independently proved) -> sendTransaction at 55:20"
+        "server/network-write-policy.mjs:rpcWriteBlocked (nearest lexical function; nested dispatch not independently proved) -> sendTransaction at 60:20"
       ],
       "rationale": "This exact occurrence is an import, method-name comparison, capability check or declaration reference; the actual physical/indirect calls are separate census entries.",
       "evidence": [
@@ -8737,7 +8737,7 @@
     "server/mainnet-launch-signatures.mjs": "1463eaeace87841efb35094fa244c7cce18d302a7e77b0e1b06efb8ed804650a",
     "server/mainnet-launch-transport.mjs": "68e33563ee22aafc4cf3355071e8dd291cab773a64ab268e34d7a0dba6261f7b",
     "server/mobile-wallet-relay.mjs": "b5c36d350eef7e4b77b6fd0b34a081db9ccc53b8e5ba3028aa78d1f651b97a21",
-    "server/network-write-policy.mjs": "f85af768799481d1b41846625e258a6c3886bf7a975a2e29b68a60e11f5da06a",
+    "server/network-write-policy.mjs": "6f57bed8de000ae38107eb6d24c0ff3f0a190a21b935130c5e1855d780bc4c55",
     "server/paired-claim-intent.mjs": "1c5efb28979d2dd542a0ee7fa0f88f538b47335361c4ae665596c29b19d3d1f4",
     "server/paired-claim-transport.mjs": "196a0cf4ad5f2050b6eb933749025d9b78baafa7f867a617ec9cece4937313d8",
     "server/price-signer-service.mjs": "533139fe723111865bd14da446f70e873907f5e86718014740b91061217645a7",

@@ -1,5 +1,5 @@
 // Admin: read visitors' support requests and reply. Replies show on the visitor's
-// Contact support page. Each reply goes through the usual admin email confirmation.
+// Contact support page. Replies need the admin session but no email code.
 const STATES = [['open','Waiting for us'],['answered','Answered'],['closed','Closed'],['all','All']];
 const STATE_LABEL = Object.fromEntries(STATES);
 const TOPICS = {account:'Account or wallet',trading:'Buying or selling',rewards:'Rewards and payouts',listing:'Listing or boosts',bug:'Something is broken',other:'Something else'};
@@ -10,7 +10,7 @@ export function initAdminSupportRequests({ api, post, show }) {
   const parent = document.querySelector('#workspace'); if (!parent) return;
   const root = el('section', null, 'panel admin-support'); root.id = 'admin-support-requests';
   const head = el('div', null, 'section-head'), intro = el('div');
-  intro.append(el('h2', 'Support requests'), el('p', 'Messages sent from the Contact support page. Your reply appears on the visitor’s page; sending one asks for the email code.'));
+  intro.append(el('h2', 'Support requests'), el('p', 'Messages sent from the Contact support page. Your reply appears on the visitor’s page.'));
   const filter = el('select'); filter.setAttribute('aria-label', 'Show support requests');
   for (const [value, label] of STATES) { const option = el('option', label); option.value = value; filter.append(option); }
   const load = el('button', 'Load requests'); load.type = 'button';
@@ -49,7 +49,7 @@ export function initAdminSupportRequests({ api, post, show }) {
       if (!input.text && input.status === row.status) { show('Write a reply or choose a different status.', true); return; }
       busy = true; sync();
       try {
-        const result = await post(`/api/admin/support-requests/${row.id}`, input);
+        const result = await api(`/api/admin/support-requests/${row.id}`, { method:'POST', body:JSON.stringify(input) });
         if (!current(epoch, request)) return;
         const saved = result?.request;
         if (saved?.id !== row.id || saved.status !== input.status) throw Error('Reply could not be confirmed. Reload requests before trying again.');
