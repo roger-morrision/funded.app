@@ -293,3 +293,4 @@ html.app-mainnet [data-leaderboard-view="burners"], html.app-mainnet [data-leade
 #referral-referrer { margin: 0 0 12px; padding: 10px 14px; border: 1px solid var(--fv-border); border-radius: 10px; color: var(--fv-text-muted); font-size: 14px; }
 #referral-referrer a { color: var(--fv-accent, #f5b900); font-weight: 700; }
 #referral-referrer[hidden] { display: none; }
+#referral-referrer .referral-referrer-sign-in { display: block; margin-top: 10px; min-height: 44px; }
