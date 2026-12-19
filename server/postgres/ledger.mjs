@@ -14,7 +14,7 @@ const schemaPath = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', 
 const buckets = ['launches', 'listings', 'listingQuotes', 'boostQuotes', 'boostReceipts', 'launchTierQuotes', 'xPublicTradeShares', 'settlements', 'v3Settlements', 'v3TokenBonusSources', 'v3TokenBonusConversions', 'v3TokenBonusScans', 'v3MintAutomationInitializations', 'v3CommunityFunding', 'v3CreatorRewardFunding', 'v3HolderRewardFunding', 'v3CreatorWalletPayout', 'v3ReferralPayouts', 'v3OperationsPayout', 'v3XClaims', 'v3BuybackOrders', 'obligations', 'claims', 'referralClaims', 'payouts', 'collections', 'burnReceipts', 'buybackOrders', 'communityReserveReceipts', 'launchReviews', 'alerts', 'xIntake', 'coinChats', 'shareVisits', 'referralCodes', 'referralWallets', 'referralAttributions', 'referralChallenges'];
 const referralBuckets = { referralCodes: 'codes', referralWallets: 'wallets', referralAttributions: 'attributions', referralChallenges: 'challenges' };
 buckets.push('creatorProfiles', 'top100Snapshots');
-buckets.push('productIssues');
+buckets.push('productIssues', 'supportRequests');
 buckets.push('purchaseCalls');
 buckets.push('appTradeReferralQuotes','appTradeReferralReceipts','appTradeReferralPayments','appTradeReferralScans');
 buckets.push('adminSettings', 'adminAudit', 'adminWithdrawalIntents');
@@ -39,7 +39,7 @@ function baseState() {
   return { version: 4, launches: {}, listings: {}, listingQuotes: {}, boostQuotes: {}, boostReceipts: {}, launchTierQuotes: {}, xPublicTradeShares: {}, settlements: {}, v3Settlements: {}, v3TokenBonusSources: {}, v3TokenBonusConversions: {}, v3TokenBonusScans: {}, v3MintAutomationInitializations: {}, v3CommunityFunding: {}, v3CreatorRewardFunding: {}, v3HolderRewardFunding: {}, v3CreatorWalletPayout: {}, v3ReferralPayouts: {}, v3OperationsPayout: {}, v3XClaims: {}, v3BuybackOrders: {}, obligations: {}, claims: {}, referralClaims: {}, payouts: {}, collections: {}, burnReceipts: {}, buybackOrders: {}, communityReserveReceipts: {}, launchReviews: {}, alerts: {}, xIntake: {}, coinChats: {}, shareVisits: {}, creatorProfiles: {}, referrals: { codes: {}, wallets: {}, attributions: {}, challenges: {} } };
 }
 
-function initialState() { return { ...baseState(), walletAttributionChallenges:{}, walletAttributionRedemptions:{}, custodyMonetaryCaptures:{}, custodyPreparations:{}, custodyPreparationAliases:{}, custodyWalletPartials:{}, purchaseCalls:{}, appTradeReferralQuotes:{}, appTradeReferralReceipts:{}, appTradeReferralPayments:{}, appTradeReferralScans:{}, v3PairedXClaims:{}, mainnetTrades:{}, mainnetTradeCursor:{}, pairLaunches:{}, projectUpdates:{}, launchPostEmails:{}, developerTokenReleases:{}, boostPayments:{}, top100Snapshots:{}, productIssues:{}, adminSettings:{}, adminAudit:{}, adminWithdrawalIntents:{}, adminJwtRevocations:{}, adminWithdrawalRequests:{}, outflowWatch:{}, outflowAlerts:{}, launchServiceQuotes:{}, launchSymbolReservations:{}, v3AllocationResidualPlans:{}, v3AgencyExecutions:{}, v3AgencyPromotions:{}, communityExecutions:{}, manualReferralPayoutClaims:{} }; }
+function initialState() { return { ...baseState(), walletAttributionChallenges:{}, walletAttributionRedemptions:{}, custodyMonetaryCaptures:{}, custodyPreparations:{}, custodyPreparationAliases:{}, custodyWalletPartials:{}, purchaseCalls:{}, appTradeReferralQuotes:{}, appTradeReferralReceipts:{}, appTradeReferralPayments:{}, appTradeReferralScans:{}, v3PairedXClaims:{}, mainnetTrades:{}, mainnetTradeCursor:{}, pairLaunches:{}, projectUpdates:{}, launchPostEmails:{}, developerTokenReleases:{}, boostPayments:{}, top100Snapshots:{}, productIssues:{}, supportRequests:{}, adminSettings:{}, adminAudit:{}, adminWithdrawalIntents:{}, adminJwtRevocations:{}, adminWithdrawalRequests:{}, outflowWatch:{}, outflowAlerts:{}, launchServiceQuotes:{}, launchSymbolReservations:{}, v3AllocationResidualPlans:{}, v3AgencyExecutions:{}, v3AgencyPromotions:{}, communityExecutions:{}, manualReferralPayoutClaims:{} }; }
 
 function normalizeState(state) {
   const next = { ...initialState(), ...state };
@@ -48,6 +48,7 @@ function normalizeState(state) {
   next.projectUpdates ||= {};
   next.developerTokenReleases ||= {};
   next.productIssues ||= {};
+  next.supportRequests ||= {};
   next.purchaseCalls ||= {};
   next.mainnetTrades ||= {};
   next.pairLaunches ||= {};

@@ -11,6 +11,7 @@ import {initAdminResiduals} from './admin-residuals.js';
 import {initAdminAgencyPolicy} from './admin-agency-policy.js';
 import {initAdminXPosts} from './admin-x-posts.js';
 import {initAdminProductIssues} from './admin-product-issues.js';
+import {initAdminSupportRequests} from './admin-support-requests.js';
 import bs58 from 'bs58';
 import {createAdminSession,STALE_ADMIN_REQUEST} from './admin-session.js';
 import {createConfirmedAdminPost} from './admin-email-confirmation.js';
@@ -211,6 +212,7 @@ new MutationObserver(()=>{if($('#workspace').hidden)residuals.clear();}).observe
 initAdminAgencyPolicy({api,post,show,refresh});
 initAdminXPosts({api,post,show});
 initAdminProductIssues({api,post,show});
+initAdminSupportRequests({api,post,show});
 provider?.on?.('accountChanged', updateWallet);
 provider?.on?.('disconnect', updateWallet);
 updateWallet();

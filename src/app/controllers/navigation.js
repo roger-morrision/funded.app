@@ -229,6 +229,7 @@ export function createNavigationController(appState) {
       bonuses: ['Daily bonuses', 'Payout history and all-time recipients'],
       'marketing-agency': ['AI Marketing', 'Launch teams, budgets and milestone actions'],
       docs: ['Docs', 'Guides, safety, and disclosures'],
+      support: ['Contact support', 'Questions and replies from the team'],
       profile: ['Profile', 'Wallet and signing safety'],
       privacy: ['Privacy', 'Wallet and browser data'],
       paid: ['$RICH', 'Token policy and availability'],
