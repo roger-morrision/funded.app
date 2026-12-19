@@ -3,6 +3,9 @@ import { routeGroup } from '../route-group.js';
 import { walletHistoryRows, walletBonusCoverage } from '../../features/portfolio/wallet-history-model.js';
 import { readPortfolioTokenAccounts, portfolioLookupReason } from '../../features/portfolio/holdings-read.js';
 import { enrichHoldingsMetadata, enrichHoldingsMarket, enrichHoldingsFromPublic } from '../../features/portfolio/holdings-metadata.js';
+import { enrichHoldingsOnchainPrice } from '../../features/portfolio/holdings-price.js';
+import { fundedSpotUsd } from '../../features/funded/spot-price.js';
+import { solUsdPrice } from '../../features/shared/token-identity.js';
 
 // Dependencies and mutable application state are read live through appState.
 export function createPortfolioController(appState) {
@@ -210,6 +213,19 @@ export function createPortfolioController(appState) {
       isCurrent:()=>request===appState.portfolioRequest&&address===appState.connectedWalletAddress,
       onUpdate:()=>appState.renderPortfolio(),
     });
+    if(appState.portfolioHoldings.status==='ready'){
+      const isCurrent=()=>request===appState.portfolioRequest&&address===appState.connectedWalletAddress;
+      const assetByMint=new Map((appState.assets||[]).map(asset=>[asset.address,asset]));
+      const fundedHeld=appState.portfolioHoldings.accounts.some(row=>row.mint===appState.PROTOCOL_FUNDED_MINT);
+      if(fundedHeld&&appState.fundedBuyRoute?.status!=='ready')void Promise.resolve(appState.refreshFundedBuyRoute?.()).then(()=>{if(isCurrent())appState.renderPortfolio();}).catch(()=>{});
+      void enrichHoldingsOnchainPrice({
+        holdings:appState.portfolioHoldings.accounts,
+        needsPrice:row=>row.mint!==appState.PROTOCOL_FUNDED_MINT&&assetPriceSol(assetByMint.get(row.mint))==null,
+        getSolana:()=>appState.getSolana(),getConnection:()=>appState.getExploreConnection({purpose:'portfolio'}),
+        readCurveMetrics:appState.readCurveMetrics,readPumpSwapMetrics:appState.readPumpSwapMetrics,
+        isCurrent,onUpdate:()=>appState.renderPortfolio(),
+      });
+    }
     if(appState.portfolioHoldings.status==='ready')await enrichHoldingsMetadata({
       holdings:appState.portfolioHoldings.accounts,cluster:appState.EXPLORE_CLUSTER,
       apiRequest:path=>appState.apiRequest(path),
@@ -220,10 +236,25 @@ export function createPortfolioController(appState) {
   // app-source-end
 
   // app-source: 937
-  function portfolioUnitPriceUsd(asset){
+  // SOL/USD comes from the coin quote when a coin page loaded it, else the shared quote.
+  function portfolioSolUsd(){
+    const quote = Number(appState.coinSolUsdPrice);
+    return Number.isFinite(quote) && quote > 0 ? quote : solUsdPrice();
+  }
+  function assetPriceSol(asset){
     const priceSol = asset?.migrated ? Number(asset.poolPriceSol) : Number(asset?.curvePriceSol);
-    if (Number.isFinite(priceSol) && priceSol > 0 && Number.isFinite(appState.coinSolUsdPrice) && appState.coinSolUsdPrice > 0) return priceSol * appState.coinSolUsdPrice;
-    return null;
+    return Number.isFinite(priceSol) && priceSol > 0 ? priceSol : null;
+  }
+  // Spot value: $RICH from its verified pool, Explore curve/pool prices, then the holding's own on-chain read.
+  function portfolioUnitPriceUsd(asset, holding){
+    const solUsd = portfolioSolUsd();
+    const mint = holding?.mint ?? asset?.address;
+    if (mint && mint === appState.PROTOCOL_FUNDED_MINT) {
+      const usd = fundedSpotUsd({ mint, route: appState.fundedBuyRoute, asset, solUsd });
+      if (Number.isFinite(usd) && usd > 0) return usd;
+    }
+    const priceSol = assetPriceSol(asset) ?? (Number(holding?.priceSol) > 0 ? Number(holding.priceSol) : null);
+    return priceSol != null && Number.isFinite(solUsd) && solUsd > 0 ? priceSol * solUsd : null;
   }
   // app-source-end
 
