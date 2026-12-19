@@ -267,7 +267,7 @@ function updateReferralStatus(state){
           clearReferralMetrics();
           updateReferralStatus('verification');
           renderReferrer(null, 'verification');
-          appState.renderReferralClaimPrompt('Sign in with wallet to view referral rewards', 'Your wallet is connected. Approve one free sign-in message. Your session works across referrals and token discussions for one hour.', true);
+          appState.renderReferralClaimPrompt('Sign in with wallet to view referral rewards', 'Your wallet is connected. Approve one free sign-in message. Your session works across referrals and token discussions for 7 days.', true);
           appState.renderReferralActivityEmpty('Wallet verification needed', 'Verify your wallet to check referral activity.');
           appState.renderReferralLedgerEmpty('Wallet verification needed', 'Verify your wallet to check payout receipts.');
         }

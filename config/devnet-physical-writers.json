@@ -8741,7 +8741,7 @@
     "server/paired-claim-intent.mjs": "1c5efb28979d2dd542a0ee7fa0f88f538b47335361c4ae665596c29b19d3d1f4",
     "server/paired-claim-transport.mjs": "196a0cf4ad5f2050b6eb933749025d9b78baafa7f867a617ec9cece4937313d8",
     "server/price-signer-service.mjs": "533139fe723111865bd14da446f70e873907f5e86718014740b91061217645a7",
-    "server/referral-auth.mjs": "bfba7a3335739b7a815525e71b90a6668a23f5ff8883d9354829f946354319bb",
+    "server/referral-auth.mjs": "8529f8ed82c9ded4ef724403b52e1f61342fc438c81aa59b757fd016034d8e1a",
     "server/remote-signer.mjs": "30e59172913c54e5cf13997aead4f7d1a21d6c1bee32c17f0b9fe1b68b0ec321",
     "server/reward-finalized-send.mjs": "2676b9b293e13896120e0c717855bfeb12f1c7f80c60fb55ee6e263dadcd3193",
     "server/routes/admin.mjs": "25500ba250407b37d3832d12f0972f1fbd16885953052b069c35d352695aa42a",

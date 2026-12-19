@@ -116,6 +116,8 @@ export async function refreshReferralClaimPanel(appState,{document=globalThis.do
   if(!panel)return;
   const session=appState.captureWalletSession?.();
   if(!session?.address){panel.hidden=true;panel.replaceChildren();publishRewardCategory('referral',{status:'wallet'});return;}
+  // Waits for the sign-in that connecting starts by itself, so the card never asks for a separate one.
+  await appState.ensureReferralSession?.(session,{interactive:false})?.catch(()=>false);if(appState.isWalletSessionCurrent&&!appState.isWalletSessionCurrent(session))return;
   const load=async()=>{const data=(await appState.apiRequest(`/api/referral-claims?wallet=${encodeURIComponent(session.address)}`)).data;adoptReferralMinimum(data);return data;};
   let data,listing,trading;
   try{[data,listing,{data:trading}]=await Promise.all([load(),loadPairedClaims(appState,session),refreshPendingTradeClaims(appState,session)]);}

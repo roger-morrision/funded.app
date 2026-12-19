@@ -2,6 +2,7 @@
 export function initializeRewardIdentity(appState) {
   const refreshWalletClaims=()=>{void appState.refreshWalletClaimPanels();};
   window.addEventListener('funded:reward-identity-change',refreshWalletClaims);
+  window.addEventListener('funded:wallet-authenticated',refreshWalletClaims);
   refreshWalletClaims();
   // app-source: 1007
   document.querySelector('#x-sign-in')?.addEventListener('click', async event => {

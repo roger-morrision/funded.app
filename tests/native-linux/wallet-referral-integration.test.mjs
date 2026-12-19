@@ -67,7 +67,7 @@ test('actual identity HTTP and app reader seal first touch from one SIWS prompt 
  for(const[body,status]of[['{',400],['x'.repeat(20000),413]]){const r=await fetch(f.endpoint+'identity/wallet-referrals/prepare',{method:'POST',headers:{authorization:'Bearer '+f.token,'content-type':'application/json'},body});assert.equal(r.status,status);}
  assert.equal((await f.control.query("SELECT count(*)::int AS count FROM funded_private.sealed_entities WHERE bucket='walletAttributionChallenges'")).rows[0].count,0);
  await siws(f,pair(81));const first=f.last.data,ownCode=first.walletReferral.registration.code;
- assert.equal(first.walletReferral.attribution.lockedNone,true);assert.equal(first.admin,true);assert.match(f.last.headers['set-cookie'][0],/HttpOnly; SameSite=Lax; Path=\/; Max-Age=3600; Secure/);
+ assert.equal(first.walletReferral.attribution.lockedNone,true);assert.equal(first.admin,true);assert.match(f.last.headers['set-cookie'][0],/HttpOnly; SameSite=Lax; Path=\/; Max-Age=604800; Secure/);
  assert.equal((await f.auth.session(f.cookie)).wallet,adminWallet);
  const session=await f.auth.session(f.cookie);assert.deepEqual(session.walletIdentityEpoch,f.client.sessionContext());
  const display=(await f.call('/api/referrals/session')).data;assert.equal(display.walletReferral.registration.code,ownCode);assert.equal(walletReferralState(display,adminWallet).attribution,null);assert.equal(JSON.stringify(display).includes('walletCommitmentHash'),false);
