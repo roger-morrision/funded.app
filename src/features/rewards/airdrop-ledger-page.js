@@ -25,7 +25,7 @@ function header(airdrops) {
 function walletBar() {
   const bar = node('section', 'ledger-wallet');
   bar.setAttribute('aria-label', 'Wallet eligibility');
-  bar.innerHTML = `<span class="ledger-wallet-icon" aria-hidden="true">${icon('wallet')}</span><div class="ledger-wallet-copy"><strong>Your airdrops <span class="ledger-wallet-address"></span></strong><p></p></div><button type="button" class="primary-button">Connect wallet</button>`;
+  bar.innerHTML = `<span class="ledger-wallet-icon" aria-hidden="true">${icon('wallet')}</span><div class="ledger-wallet-copy"><strong>Your airdrops <span class="ledger-wallet-address"></span></strong><p></p></div><div id="airdrop-funded-balance" class="airdrop-funded-balance" hidden><span>Your $RICH</span><strong aria-live="polite">Checking balance…</strong></div><button type="button" class="primary-button">Connect wallet</button>`;
   $('button', bar).addEventListener('click', () => $('#connect-button')?.click());
   return bar;
 }
