@@ -313,3 +313,7 @@ html body #main-content #coin-page .coin-trade-more{display:block;width:100%;mar
 html body #main-content #coin-page .coin-holder-pool{display:inline-block;margin-left:6px;padding:1px 6px;border:1px solid var(--fv-border);border-radius:999px;color:var(--fv-text-subtle);font-size:11px;white-space:nowrap}
 html body #main-content #coin-page .coin-fee-distribution{display:grid;gap:8px;margin-top:12px;padding:12px 14px;border:1px solid var(--fv-border);border-radius:12px}
 html body #main-content #coin-page .coin-fee-distribution-label{color:var(--fv-text-subtle);font:600 11px var(--fv-font-data);letter-spacing:.06em;text-transform:uppercase}
+.coin-page .coin-profile-panel>.coin-developer-lock{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0;margin:12px 0 0;padding:10px 12px;border:1px solid #2f5a45;border-radius:7px;background:#14241d}
+.coin-page .coin-developer-lock-label{color:#9fe0b8;font:700 9px/1.3 'DM Mono',monospace;letter-spacing:.04em;text-transform:uppercase}
+.coin-page .coin-developer-lock-value{margin:0;color:#f0f6ef;font:700 13px/1.35 'DM Mono',monospace;overflow-wrap:anywhere}
+.coin-page .coin-developer-lock[hidden]{display:none!important}

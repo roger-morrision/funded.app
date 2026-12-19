@@ -1,3 +1,4 @@
+import {createDeveloperLockAbout} from './developer-lock-about.js';
 // The release module pulls in the Solana libraries; it loads only for coins with a developer token lock.
 let releaseModule=null;
 const loadRelease=()=>import('../../../developer-token-release.js').then(module=>releaseModule=module);
@@ -6,10 +7,12 @@ export function initializeLaunchProtection(appState,{document=globalThis.documen
   // Keep recovery actions in the fees summary; release details live in Portfolio.
   const panel=document.createElement('div');panel.id='coin-developer-token-claim';panel.hidden=true;
   document.querySelector('#coin-summary-dashboard')?.append(panel);
+  const about=createDeveloperLockAbout({document});
   const text=(tag,value)=>{const node=document.createElement(tag);node.textContent=value;return node;};
   function render(data){
     panel.replaceChildren();panel.hidden=true;
     const lock=data.tokenLock||{};
+    about.render(data.tokenLock);
     if(!releaseModule)return;
     let pending=false;try{pending=Boolean(window.localStorage.getItem(releaseModule.developerReleaseStorageKey(activeMint,data.creatorWallet,lock.programId)));}catch{}
     if((lock.status==='claimable'&&!lock.automaticRelease?.healthy||pending)&&data.creatorWallet===appState.connectedWalletAddress){
@@ -30,7 +33,7 @@ export function initializeLaunchProtection(appState,{document=globalThis.documen
     if(id!==generation||activeMint!==mint)return;
     if(!response.available||response.data?.mint!==mint){
       if(latest?.tokenLock){latest={...latest,tokenLock:{...latest.tokenLock,verified:false,status:'unavailable'}};render(latest);}
-      else{panel.hidden=true;panel.replaceChildren();}return;
+      else{panel.hidden=true;panel.replaceChildren();about.hide();}return;
     }
     latest=response.data;
     if(latest.tokenLock&&!releaseModule){await loadRelease().catch(()=>{});if(id!==generation||activeMint!==mint)return;}
@@ -38,8 +41,8 @@ export function initializeLaunchProtection(appState,{document=globalThis.documen
     if(latest.bundleDetection?.scanning&&polls<4)timer=window.setTimeout(()=>{void refresh(false,polls+1);},15000);
     else if(['locked','claimable'].includes(latest.tokenLock?.status))timer=window.setTimeout(()=>{void refresh(false);},30000);
   }
-  window.addEventListener('funded:coin-facts',event=>{generation++;window.clearTimeout(timer);activeMint=event.detail?.launch?.mint||null;latest=null;panel.hidden=true;panel.replaceChildren();if(activeMint)void refresh(false);});
-  window.addEventListener('hashchange',()=>{if(!appState.getCoinMintAddress?.()){generation++;activeMint=null;window.clearTimeout(timer);panel.hidden=true;}});
+  window.addEventListener('funded:coin-facts',event=>{generation++;window.clearTimeout(timer);activeMint=event.detail?.launch?.mint||null;latest=null;panel.hidden=true;panel.replaceChildren();about.hide();if(activeMint)void refresh(false);});
+  window.addEventListener('hashchange',()=>{if(!appState.getCoinMintAddress?.()){generation++;activeMint=null;window.clearTimeout(timer);panel.hidden=true;about.hide();}});
   window.addEventListener('funded:reward-identity-change',()=>{if(activeMint&&latest)render(latest);});
   return {refresh,render,panel};
 }
