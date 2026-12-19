@@ -1,3 +1,4 @@
+import {trackClaimStage} from './claim-stage.js';
 import {claimAllButton,lamportsToSol,assetAmountGroups,labelledAssetAmounts} from './claim-all-loop.js';
 import {pairedTotals as pairedTokenTotals} from './paired-claims.js';
 import {loadTokenArtwork} from './token-artwork.js';
@@ -47,8 +48,8 @@ export function claimCoinRows(document,{summary,onClaimCoin,onCheckReceipt,prote
     }else if(!coin.checkReceipt&&!coin.receiptPending&&onClaimCoin&&coin.claimable>0n){
       const button=text('button',`Claim ${sol(coin.claimable)}`,'secondary-button');button.type='button';button.dataset.claimMint=coin.mint;
       const render=()=>{button.textContent=`Claim ${sol(coin.claimable)}`;if(protectAmounts){button.classList.add('payout-amount-button');button.replaceChildren(document.createTextNode('Claim '),assetAmountGroups(document,[sol(coin.claimable)]));}};
-      render();button.addEventListener('click',()=>{button.textContent='Claiming…';
-        Promise.resolve(onClaimCoin(coin.mint)).finally(()=>{if(button.isConnected)render();});});
+      render();button.addEventListener('click',()=>{const stopStage=trackClaimStage(button);
+        Promise.resolve(onClaimCoin(coin.mint)).finally(()=>{stopStage();if(button.isConnected)render();});});
       row.append(button);
     }
     return row;

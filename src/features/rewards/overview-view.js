@@ -1,3 +1,4 @@
+import { claimStageLabel } from '../shared/claim-stage.js';
 import { CATEGORIES, STATE_LABEL, amountText, barShares, categoryTotals, dateText, hasUpcoming, overviewTotals, recentRows, rowAmount } from './overview-model.js';
 
 // Rewards overview: a sidebar with totals and a 2×2 grid with one card per category.
@@ -78,7 +79,9 @@ function actionButton(document, category, payload, ctx) {
   if (status === 'wallet') { button.textContent = 'Connect wallet'; button.dataset.boardAction = 'connect'; return button; }
   button.dataset.boardAction = 'claim';
   const busy = ctx.busy.has(category.key);
-  button.textContent = busy ? 'Claiming…' : 'Claim';
+  // While claiming, the button names the current step (sign in, approve in wallet, sending…).
+  button.textContent = busy ? claimStageLabel() : 'Claim';
+  if (busy) button.setAttribute('aria-busy', 'true');
   const reason = busy ? '' : ctx.claimBlocked(category, payload);
   button.disabled = busy || Boolean(reason);
   if (reason) button.title = reason;
@@ -135,7 +138,9 @@ export function renderSidebar(refs, payloads, ctx) {
   refs.ready.title = refs.ready.textContent;
   const busy = ctx.busy.size > 0;
   refs.claimAll.disabled = busy || !ctx.claimAllAvailable();
-  refs.claimAll.textContent = busy ? 'Claiming…' : 'Claim all';
+  const step = ctx.queue?.total > 1 ? ` (${ctx.queue.index} of ${ctx.queue.total})` : '';
+  refs.claimAll.textContent = busy ? `${claimStageLabel()}${step}` : 'Claim all';
+  refs.claimAll.toggleAttribute('aria-busy', busy);
   refs.categories.replaceChildren(...ctx.categories.map(category => {
     const payload = payloads[category.key], totals = categoryTotals(payload), ready = payload?.status === 'ready';
     const item = el(document, 'li'), link = el(document, 'button', 'rewards-category-link'); link.type = 'button';

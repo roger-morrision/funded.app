@@ -3,6 +3,7 @@ import { CATEGORIES, categoryTotals } from './overview-model.js';
 import { buildBoard, renderCard, renderSidebar, renderNext } from './overview-view.js';
 import { publishRewardCategory, rewardCategory } from './overview-feed.js';
 import { createHolderLoader } from './overview-holder.js';
+import { onClaimStage } from '../shared/claim-stage.js';
 
 // Rewards overview (sidebar totals + one card per category). Every claim goes through the
 // category's existing claim button, so the wallet flow, progress and toasts are unchanged.
@@ -74,7 +75,9 @@ export function mountRewardsOverview(app, document = globalThis.document) {
   async function claimAll() {
     if (busy.size) return;
     const queue = claimable();
-    for (const category of queue) await claim(category);
+    try {
+      for (const [index, category] of queue.entries()) { ctx.queue = { index:index + 1, total:queue.length }; await claim(category); }
+    } finally { ctx.queue = null; render(); }
   }
 
   refs.board.addEventListener('click', event => {
@@ -122,6 +125,7 @@ export function mountRewardsOverview(app, document = globalThis.document) {
   globalThis.addEventListener?.('hashchange', () => { if (onRewardsPage()) void loadHolder(); });
   globalThis.setInterval?.(updateNext, 30_000);
   globalThis.setInterval?.(() => { if (!document.hidden && onRewardsPage()) void loadHolder(); }, 60_000);
+  onClaimStage(() => { if (busy.size) render(); });
   updateNext(); render(); void loadHolder();
   return true;
 }

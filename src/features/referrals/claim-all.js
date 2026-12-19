@@ -4,6 +4,7 @@ import {earningsPanel,renderEarningsPanel,renderEarningsPanelNotice,claimCoinRow
 import {mountReceiptContinuation, checkPairedReceipts,loadPairedClaims,pairedCoins,pairedTotals,claimAllPaired,combinedClaimMessage} from '../shared/paired-claims.js';
 import {createClaimTogether,walletClaimSigner} from '../shared/wallet-claim.js';
 import {watchClaimPayments,confirmedClaimMessage} from '../shared/claim-confirm-watch.js';
+import {claimStageReporting,trackClaimStage} from '../shared/claim-stage.js';
 import {loadTradeReferralClaims,tradeReferralSolClaims,tradeReferralPairedCoins,applyTradeReferralMetricRoles} from '../fees/trade-referrals-client.js';
 import {publishRewardCategory,claimRows,tokenTotals} from '../rewards/overview-feed.js';
 import {adoptReferralMinimum,belowReferralClaimMinimum,referralMinimumMessage,referralMinimumSol} from '../../../referral-claim-minimum.js';
@@ -163,8 +164,9 @@ export async function claimReferralsEverywhere({appState,session,mint,paired,for
     // Report the approved payout as paid once Solana confirms it; the server's answer follows.
     const onSigned=(results,preparedList)=>{void watchClaimPayments(appState,session,{results,preparedList,
       onConfirmed:paid=>appState.showToast(confirmedClaimMessage(paid,format,'referral rewards'))});};
-    const together=createClaimTogether(walletClaimSigner(appState,session,{onSigned}),3);
-        const shared={session,mint,together,ensureSession:s=>appState.walletSignIn.ensure(s),assertCurrent:s=>appState.assertWalletSessionCurrent(s),
+    const stages=claimStageReporting(appState,{onSigned});
+    const together=createClaimTogether(walletClaimSigner(appState,session,stages.signer),3);
+    const shared={session,mint,together,ensureSession:stages.ensureSession,assertCurrent:s=>appState.assertWalletSessionCurrent(s),
       request:(...args)=>appState.apiRequest(...args)};
     const reviewedTrading=refreshPendingTradeClaims(appState,session,mint);
     const trading=async()=>{
@@ -227,9 +229,9 @@ export function renderReferralEarnings(panel,summary,{format,onClaimAll,onClaimC
       if(panel.dataset.claiming)return;
       panel.dataset.claiming='true';
       for(const other of panel.querySelectorAll('button'))other.disabled=true;
-      button.textContent='Claiming rewards…';
+      const stopStage=trackClaimStage(button);
       try{await onClaimAll();}finally{
-        delete panel.dataset.claiming;
+        stopStage();delete panel.dataset.claiming;
         for(const other of panel.querySelectorAll('button'))other.disabled=false;
         if(button.isConnected)renderButton();
       }
