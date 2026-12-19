@@ -7,6 +7,7 @@ import {refreshCreatorClaimPanel} from '../../features/fees/creator-claim-all.js
 import {refreshReferralClaimPanel} from '../../features/referrals/claim-all.js';
 import {publishRewardCategory,xRows} from '../../features/rewards/overview-feed.js';
 import {markClaimInProgress,clearClaimInProgress,claimInProgress} from '../../features/shared/claim-progress-store.js';
+import {claimStageReporting,reportClaimStage,trackClaimStage} from '../../features/shared/claim-stage.js';
 // Dependencies and mutable application state are read live through appState.
 export function createRewardIdentityController(appState) {
   // Wallet rewards do not require an X account. Mount them on wallet restoration
@@ -68,12 +69,13 @@ export function createRewardIdentityController(appState) {
     if (!button || button.disabled || !status || !signature || !mint || row.dataset.claimScope!=='per-mint-v3'
       || !session?.address) return;
     button.disabled=true;
-    const idleLabel=button.textContent;button.textContent='Claiming…';
+    const idleLabel=button.textContent;const stopStage=trackClaimStage(button);
     const progress=createClaimProgress(document.querySelector('#sol-claim-progress'),
       {explorerHref:signature=>`https://explorer.solana.com/tx/${encodeURIComponent(signature)}${appState.APP_EXPLORER_QUERY||''}`});
     let phase,providerWaiting=false,lastProgressKey='',paidEarly=false,flowDone=false;
     const showProgress=stage=>{
       if(paidEarly)return;
+      reportClaimStage(stage==='verifying'&&!phase?'preparing':stage);
       const copy=xClaimProgressCopy({stage,phase});if(!copy)return;
       const key=`${stage}:${copy.phase||''}`;status.textContent=copy.status;
       progress.note(copy.note,{resetClock:key!==lastProgressKey});lastProgressKey=key;
@@ -93,7 +95,7 @@ export function createRewardIdentityController(appState) {
           const seen=(await rpc.getSignatureStatuses([payout]).catch(()=>null))?.value?.[0];
           if(seen?.err)return;
           if(['confirmed','finalized'].includes(seen?.confirmationStatus)){
-            if(flowDone)return;paidEarly=true;progress.paid({amountLamports:data.amountLamports,signature:payout});button.textContent='Paid';
+            if(flowDone)return;paidEarly=true;stopStage();progress.paid({amountLamports:data.amountLamports,signature:payout});button.textContent='Paid';
             status.textContent='X reward paid. Confirmed on Solana; the final check finishes in the background.';return;
           }
         }
@@ -103,7 +105,7 @@ export function createRewardIdentityController(appState) {
     try {
       status.textContent='Verifying your X rewards on-chain and preparing the claim. This can take a minute…';
       const proof=await claimXRewardsBatch({session,mint,
-        ensureSession:s=>appState.walletSignIn.ensure(s,{interactive:true}),assertCurrent:s=>appState.assertWalletSessionCurrent(s),
+        ensureSession:claimStageReporting(appState,{interactive:true}).ensureSession,assertCurrent:s=>appState.assertWalletSessionCurrent(s),
         request:walletPayingRequest(appState,session,undefined,{
           onApprovalRequested:()=>{providerWaiting=true;showProgress('awaiting-wallet');},
           onApprovalSigned:(data,signed)=>{providerWaiting=false;showProgress('wallet-signed');void watchPayout(data,signed);}}),
@@ -137,7 +139,7 @@ export function createRewardIdentityController(appState) {
       }
       else progress.fail(error.message||'V3 X payout is unavailable.');
     }
-    finally { progress.stop();button.textContent=idleLabel;button.disabled=false;appState.syncXClaimFlow(); }
+    finally { stopStage();progress.stop();button.textContent=idleLabel;button.disabled=false;appState.syncXClaimFlow(); }
   }
 
   return { renderXClaimSummary, loadXIdentity, refreshXClaims, refreshWalletClaimPanels, submitV3XClaim };

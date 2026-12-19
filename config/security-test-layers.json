@@ -8,6 +8,7 @@
     "tests/claim-confirm-watch.test.mjs": "unit",
     "tests/claim-progress-paid.test.mjs": "unit",
     "tests/claim-progress-store.test.mjs": "unit",
+    "tests/claim-stage.test.mjs": "unit",
     "tests/confirmed-boosts.test.mjs": "unit",
     "tests/custody-budget-policy.test.mjs": "unit",
     "tests/custody-managed-funding.test.mjs": "unit",

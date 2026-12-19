@@ -2,6 +2,7 @@ import {claimXRewardsBatch} from './claim-x-reward.js';
 import {claimAllGroups,claimAllButton,lamportsToSol} from '../shared/claim-all-loop.js';
 import {claimCoinRows} from '../shared/earnings-panel.js';
 import {mountReceiptContinuation, checkPairedReceipts,loadPairedClaims,pairedCoins,pairedTotals,claimAllPaired,combinedClaimMessage} from '../shared/paired-claims.js';
+import {claimStageReporting} from '../shared/claim-stage.js';
 import {createClaimTogether,walletClaimSigner,unusableXWalletApproval,UNUSABLE_X_WALLET_APPROVAL_MESSAGE} from '../shared/wallet-claim.js';
 
 // X rewards stay in each coin's vault until the X account owner claims, and keep adding up
@@ -79,8 +80,9 @@ export function renderXClaimAll(appState,claims,{document=globalThis.document,pa
     try{
       // Each required X phase is separately visible to the wallet. Signed
       // originals remain pending until their exact receipts are verified.
-      const together=createClaimTogether(walletClaimSigner(appState,current),mint?1:2);
-      const shared={session:current,together,ensureSession:s=>appState.walletSignIn.ensure(s,{interactive:true}),
+      const stages=claimStageReporting(appState,{interactive:true});
+      const together=createClaimTogether(walletClaimSigner(appState,current,stages.signer),mint?1:2);
+      const shared={session:current,together,ensureSession:stages.ensureSession,
         assertCurrent:s=>appState.assertWalletSessionCurrent(s),request:(...args)=>appState.apiRequest(...args)};
       // A pair-token coin's own button pays only that coin; "Claim all" pays SOL and pair-token coins.
       const [outcome,pairedOutcome]=await Promise.all([

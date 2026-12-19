@@ -1,3 +1,4 @@
+import {trackClaimStage} from './claim-stage.js';
 // Shared "Claim all" loop for creator fees, X rewards and referral rewards. Rewards stay in
 // each coin's on-chain vaults. A group can contain one or more unpaid collections.
 // A group still being verified, or failing, is skipped so the others are still paid.
@@ -74,8 +75,8 @@ export function claimAllButton({label,amountLamports,amountText=null,amountParts
   render();
   if(id)button.id=id;
   button.addEventListener('click',async()=>{
-    button.disabled=true;button.textContent='Claiming…';
-    try{await onClaim();}finally{if(button.isConnected){button.disabled=false;render();}}
+    button.disabled=true;const stopStage=trackClaimStage(button);
+    try{await onClaim();}finally{stopStage();if(button.isConnected){button.disabled=false;render();}}
   });
   return button;
 }

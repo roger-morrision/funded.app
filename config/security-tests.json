@@ -76,6 +76,13 @@
       ]
     },
     {
+      "path": "tests/claim-stage.test.mjs",
+      "requiredTests": [
+        "a claim button names each claim stage, then stops following them",
+        "no sign-in stage is shown when the claim cannot ask for one"
+      ]
+    },
+    {
       "path": "tests/confirmed-boosts.test.mjs",
       "requiredTests": [
         "a fresh per-mint total shows while the shared boost list is still stale",
