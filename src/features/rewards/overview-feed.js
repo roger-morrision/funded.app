@@ -34,7 +34,7 @@ export function claimRows(claims = [], coins = {}, describe = () => '') {
     if (!state) return null;
     const detail = describe(claim);
     return { state, label: `${coinLabel(claim.mint, coins)}${detail ? ` · ${detail}` : ''}`,
-      at: claim.recordedAt || claim.paidAt || claim.createdAt || null, lamports: lamportsOf(claim.amountLamports) };
+      at: (state === 'claimed' && claim.paidAt) || claim.recordedAt || claim.paidAt || claim.createdAt || null, lamports: lamportsOf(claim.amountLamports) };
   }).filter(Boolean);
 }
 

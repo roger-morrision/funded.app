@@ -19,6 +19,9 @@ export function creatorClaimGroups(claims=[]) {
   return [...groups.values()];
 }
 
+// "Dec 19, 2026, 14:05" in the viewer's own time zone.
+export const claimedTimeText=ms=>new Date(ms).toLocaleString(undefined,{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+
 export function summarizeCreatorFees(claims=[],coins={}) {
   const blank=()=>({earned:0n,paid:0n,claimable:0n,pending:0n});
   const total=blank(),byCoin=new Map();
@@ -31,6 +34,8 @@ export function summarizeCreatorFees(claims=[],coins={}) {
       byCoin.set(claim.mint,{mint:claim.mint,label:meta.symbol?`$${meta.symbol}`:meta.name||`${String(claim.mint).slice(0,4)}…${String(claim.mint).slice(-4)}`,...blank()});
     }
     for(const row of [total,byCoin.get(claim.mint)]){row[bucket]+=amount;row.earned+=amount;}
+    const paidAt=bucket==='paid'?Date.parse(claim.paidAt||''):NaN,coin=byCoin.get(claim.mint);
+    if(Number.isFinite(paidAt)&&!(coin.lastPaidAt>=paidAt)){coin.lastPaidAt=paidAt;coin.detail=`Last claimed ${claimedTimeText(paidAt)}`;}
   }
   return {total,coins:[...byCoin.values()].sort((a,b)=>a.claimable===b.claimable?0:a.claimable>b.claimable?-1:1)};
 }
