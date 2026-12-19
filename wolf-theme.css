@@ -92,6 +92,8 @@ body.page-route input:not([type='checkbox']):not([type='range']),
 body.page-route select,
 body.page-route textarea { background-color: #111b2d; border-color: #30405b; }
 body.page-route :focus-visible { outline-color: #f4a340; }
+/* Route headings get programmatic focus for screen readers; iOS Safari paints it as :focus-visible. No ring on them. */
+html body :is(h1,h2,h3,h4,[tabindex="-1"]):is(:focus,:focus-visible) { outline: none; }
 body.page-route .header-search-dialog,
 body.page-route .help-topics-panel { background: #121b2e; border-color: #485a73; }
 body.page-route .help-topics-trigger { background: #18253a; color: #ffd28a; border-color: #9a6d36; }
