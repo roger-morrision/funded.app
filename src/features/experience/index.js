@@ -66,7 +66,7 @@ export function initializeProductFlows(app) {
     mountCoinJourney(app);
     mountFlowDiagnostics();
     mountJourneySupport();
-    mountSupportNav();
+    mountSupportNav(app);
     mountExploreReturn();
     mountCompactExploreControls();
     mountProfileLayout();

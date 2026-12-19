@@ -28,6 +28,8 @@ export const MAINNET_NON_PROGRAM_POSTS=Object.freeze(new Set([
   // they depend on v3AuthorityKeypair, which Mainnet non-program mode refuses
   // to configure, so allowlisting them would add attack surface with no function.
   '/api/admin/service-fees','/api/admin/app-limits','/api/admin/x-posts/review','/api/admin/x-posts/pause',
+  // Contact support: visitor requests and follow-ups (private token per request); no chain state.
+  '/api/support/requests','/api/support/requests/lookup',
 ]));
 // Wallet-signed token chat (post, delete own, report) and its session handshake.
 export const MAINNET_NON_PROGRAM_POST_PATTERNS=Object.freeze([
@@ -37,6 +39,9 @@ export const MAINNET_NON_PROGRAM_POST_PATTERNS=Object.freeze([
   /^\/api\/token-chat\/session\/(?:prepare|verify|revoke)$/,
   // Product-issue review decision; id is a 32-hex token id, not a mint.
   /^\/api\/admin\/product-issues\/[a-f0-9]{32}$/,
+  // Support conversation: visitor follow-up and admin reply; ids are 32-hex request ids.
+  /^\/api\/support\/requests\/[a-f0-9]{32}\/messages$/,
+  /^\/api\/admin\/support-requests\/[a-f0-9]{32}$/,
 ]);
 export const mainnetNonProgramWrites=(env=process.env)=>String(env.FUNDED_MAINNET_NON_PROGRAM_WRITES||'').toLowerCase()==='true';
 const MUTATING=new Set(['POST','PUT','PATCH','DELETE']);
