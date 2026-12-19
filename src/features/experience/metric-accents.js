@@ -15,6 +15,11 @@ const ROLES = [
   ['volume', '#coin-strip-volume, #coin-volume, .home-launch-volume strong'],
   ['trades', '#coin-strip-trades, #coin-trade-count'],
   ['burn', '#coin-strip-burned'],
+  // Referral page: each rate level and each summary stat has its own colour.
+  ['accent', '#referral-command-center .referral-tier-strip > span:nth-of-type(1) b'],
+  ['info', '#referral-command-center .referral-tier-strip > span:nth-of-type(2) b, #referral-active-creators'],
+  ['success', '#referral-command-center .referral-tier-strip > span:nth-of-type(3) b, #referral-paid-total'],
+  ['violet', '#referral-conversion-rate'],
 ];
 // Elsewhere the figure's own label decides: the label before it, its group's
 // first child, or its table column header.
