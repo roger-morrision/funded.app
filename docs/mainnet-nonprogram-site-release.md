@@ -83,3 +83,22 @@ Rollback (app only):
 docker compose -p richpad-mainnet -f /opt/richpad/readiness-inventory-20261213T094511Z/financial-lifecycle-rollout-plans-v1/mainnet/f1dc7a2aae711a660c7b72b145b3852e5fa6b878/20261213T162337250011Z/app.34c12e084be728af9e5266a10194f146b768f67a-pnl-zero.private.json \
   up -d --no-deps --no-build --pull never app
 ```
+
+## Full main release 76bf9ea4 — 19 December 2026
+
+Owner-requested ("Release current main", then "Local main 76bf9ea4, push it"). Live hotfix `700c6a91` (image `sha256:821d5de8…5c39`) was replaced by `main` `76bf9ea4d37311c513599342fa15dfbdc9f6e212` (image `sha256:8b6364912ec94cb1be2977d55febcd1138605da2a25ce9171f0f3218903dd8af`). `main` was pushed to GitHub first (`2659217a..76bf9ea4`). The hotfix commits `0580c5a3`, `77f420f4` and `dfd6bf64` are all in `main`. Main adds the Contact support page with admin replies (support replies need no admin email code), site-wide metric colours, menu navigation that keeps page data, and the Airdrops ledger layout. **Only `app` was switched.** `rpc-gateway` stays on `f1dc7a2a`: since `a9299a52` its image sources changed only in `network-write-policy.mjs`, whose additions are HTTP paths the gateway does not serve.
+
+Pre-release review: `server/network-write-policy.mjs` adds exactly four Mainnet non-program POST entries, all for Contact support: `/api/support/requests` and `/api/support/requests/lookup` (rate-limited per client and globally, size-capped, app origin only), `/api/support/requests/<32-hex>/messages` (needs the request's private token), and `/api/admin/support-requests/<32-hex>` (admin session). None touches chain state. New boot components stay inert on Mainnet: the recipient-claim reconciler starts only inside the Devnet worker branch, the Devnet QA minimum needs `FUNDED_DEVNET_QA_MINIMUMS_ENABLED` (unset, and refuses outside Devnet), and the social-origin rewrite is a no-op because `PUBLIC_APP_URL=https://richpad.fun`. Storage changes are additive only (new `supportRequests` ledger bucket; no SQL change), so rolling back to `700c6a91` is schema-safe.
+
+Build: the candidate's source tree on the server (`/opt/richpad/mainnet/76bf9ea4…-main-release/cand`) was proven file-for-file identical to a local LF `git -c core.autocrlf=false archive 76bf9ea4` (tree digest `bc87c092…`), built with the live Mainnet build arguments (`tmp/mainnet-deploy/build-main-76bf9ea4.sh`). `node_modules` unchanged; image config differs only in `FUNDED_BUILD_ID` and the revision label; public `build-settings.json` differs only in `sourceDigest` (now `363c3819…`): Mainnet, mint `Bv1a7…`, fee recipient `M1Hf…`, 100 bps, empty router and pool.
+
+Switch (`tmp/mainnet-deploy/switch-76bf9ea4-app.sh`, wrappers `main76-switch-dry/go.sh`): both release locks, drift gate on image, compose label and compose sha256 `a797e88a…`; resolved-config diff 4 lines (image and `FUNDED_BUILD_ID`). Backup `/opt/richpad/backups/mainnet/richpad-mainnet-20261219T034006Z.dump`. Healthy after 20 s, 0 restarts, no log errors. New compose: `…/20261213T162337250011Z/app.76bf9ea4…-main-release.private.json`. Record: `/opt/richpad/mainnet/76bf9ea4…-main-release/final.json`. Only `app` changed among `richpad-*` containers; no `funded-vip-devnet-*` container was touched by this switch (that stack had been redeployed to `76bf9ea4` by another session at 03:37 UTC, before the switch).
+
+Verified after the switch: `/api/status` and `/api/capabilities` report build `76bf9ea4…` and `mainnet-beta`, `mainnetActivationAuthorized:false`; `/api/health` `ok:true` with mint `Bv1a7…`; fee owner `M1Hf…` and 100 bps unchanged; new chunks served; `/api/support/config` reports `enabled:true` on `mainnet-beta`. `npm run test:smoke` against richpad.fun: 74 passed, 6 skipped, 4 failed. On an isolated rerun `page /#referrals` and `help guide links` passed (flaky); **Airdrops keeps the wallet gate and searchable directory attached** fails on desktop and mobile: with no indexed airdrops the search box now stays visible, because the Airdrops ledger layout (`3460c508`, `styles/pages/airdrop-directory.css:70`) forces `.airdrop-directory-tools` to `display:block` over the empty-state rule. Cosmetic; left live pending the owner's decision.
+
+Rollback (app only):
+
+```bash
+docker compose -p richpad-mainnet -f /opt/richpad/readiness-inventory-20261213T094511Z/financial-lifecycle-rollout-plans-v1/mainnet/f1dc7a2aae711a660c7b72b145b3852e5fa6b878/20261213T162337250011Z/app.700c6a91dc34a2f026fc5832b935d4c669d6149d-app-first-claims.private.json \
+  up -d --no-deps --no-build --pull never app
+```
