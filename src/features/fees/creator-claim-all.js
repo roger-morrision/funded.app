@@ -53,6 +53,8 @@ export async function refreshCreatorClaimPanel(appState,{document=globalThis.doc
   if(creatorHost&&panel.parentElement!==creatorHost)creatorHost.append(panel);
   const session=appState.captureWalletSession?.();
   if(!session?.address){panel.hidden=true;panel.replaceChildren();publishRewardCategory('creator',{status:'wallet'});return;}
+  // Waits for the sign-in that connecting starts by itself, so the card never asks for a separate one.
+  await appState.ensureReferralSession?.(session,{interactive:false})?.catch(()=>false);if(appState.isWalletSessionCurrent&&!appState.isWalletSessionCurrent(session))return;
   const load=async()=>(await appState.apiRequest(`/api/creator-claims?wallet=${encodeURIComponent(session.address)}`)).data;
   let data,listing;
   try{[data,listing]=await Promise.all([load(),loadPairedClaims(appState,session)]);}

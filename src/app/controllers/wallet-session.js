@@ -1,8 +1,10 @@
 import {SERVICE_TERMS_HTML} from '../../features/help/service-terms.js';
 import { READ_ONLY_PREVIEW } from '../../../deployment-mode.js';
 import { clearLiveCache } from '../../lib/live-cache.js';
+import { isReferralSignInCancelled } from '../../../referral-status.js';
 // Dependencies and mutable application state are read live through appState.
 export function createWalletSessionController(appState) {
+  const autoSignInDeclined = new Set();
   // app-source: 575
   function openInfoDialog(kind, { routeDriven = false } = {}){
     const content = {
@@ -267,12 +269,20 @@ export function createWalletSessionController(appState) {
     if (appState.APP_MAINNET_READ_ONLY || READ_ONLY_PREVIEW) return;
     const address = appState.walletAddress(provider);
     if (!address) throw new Error('Wallet did not provide an account address.');
-    const signIn = (interactive = interactiveSignIn) => {
+    // A connected wallet signs in by itself: with no valid session, the free sign-in message is
+    // asked right after connecting or restoring, so no page shows a separate Sign in step.
+    // A cancelled message is not asked again for that address until the page reloads.
+    const autoSignIn = !autoSignInDeclined.has(address);
+    const signIn = (interactive = interactiveSignIn || autoSignIn) => {
       if (provider.readOnly || typeof provider.signMessage !== 'function') return;
       const session = appState.captureWalletSession();
       void appState.ensureReferralSession(session, { interactive })
         .then(() => { if (appState.isWalletSessionCurrent(session)) void appState.refreshReferralClaims(); })
-        .catch(error => { if (appState.isWalletSessionCurrent(session)) appState.showToast(error?.code === 4001 ? 'Sign-in cancelled. Your wallet remains connected.' : error.message || 'Wallet sign-in is unavailable.'); });
+        .catch(error => {
+          const cancelled = isReferralSignInCancelled(error);
+          if (cancelled) autoSignInDeclined.add(address);
+          if (appState.isWalletSessionCurrent(session)) appState.showToast(cancelled ? 'Sign-in cancelled. Your wallet remains connected.' : error.message || 'Wallet sign-in is unavailable.');
+        });
     };
     if (appState.wallet === provider && appState.connectedWalletAddress === address) { signIn(); return; }
     if (appState.connectedWalletAddress && appState.connectedWalletAddress !== address && verifiedSignIn !== address) void appState.walletSignIn.logout().catch(() => {});

@@ -59,7 +59,7 @@ export function buildBoard(document) {
 const EMPTY = {
   loading:() => 'Checking…',
   wallet:category => `Connect a wallet to see your ${category.name.toLowerCase()}.`,
-  signin:() => 'Your wallet is connected. Sign in once (a free message, no funds move) to see these rewards.',
+  signin:() => 'The wallet sign-in message was not approved. Sign in (a free message, no funds move) to see these rewards.',
   'x-signin':() => 'Sign in with X to see rewards linked to your X account.',
   unavailable:() => 'Temporarily unavailable. Unavailable does not mean zero.',
 };
