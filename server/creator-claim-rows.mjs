@@ -13,7 +13,8 @@ export function creatorClaimRows(state,wallet) {
     const payout=state.v3CreatorWalletPayout?.[source];
     const status=payout?.status==='finalized'&&payout.balanceDeltaVerified===true?'paid':payout?'verification-pending':'claimable';
     rows.push({id:source,mint:settlement.mint,collectionSignature:source,amountLamports:String(amount),status,recordedAt:collection.recordedAt||null,
-      ...(status==='paid'&&payout.signature?{payoutSignature:payout.signature}:{})});
+      ...(status==='paid'&&payout.signature?{payoutSignature:payout.signature}:{}),
+      ...(status==='paid'&&Number.isFinite(Date.parse(payout.finalizedAt||''))?{paidAt:payout.finalizedAt}:{})});
   }
   return rows.sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
 }
