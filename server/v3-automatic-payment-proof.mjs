@@ -18,6 +18,7 @@ import {v3SourceAllocation,residualDisbursementId} from './v3-residual-source.mj
 import {v3DisbursementId} from './v3-disbursement-id.mjs';
 import {v3PaymentAuthority} from './v3-payment-authority.mjs';
 import {xClaimPayoutExpectation} from './v3-x-claim-batch.mjs';
+import {verifyHolderCarry} from './holder-carry.mjs';
 import {xWalletContext,verifyXWalletReceipt,X_WALLET_FEE_MODE} from './x-wallet-reward-proof.mjs';
 import {reviewedMainnetManifest} from '../mainnet-program.js';
 import {readProgramDataEvidence} from './program-data-evidence.mjs';
@@ -49,7 +50,8 @@ function sources(state,schedule,cluster){
 export function automaticPaymentProofIdentity({state,ledger,schedule,recipient,payment,cluster}){
  return createHash('sha256').update(JSON.stringify({verifier:'v3-native-automatic-v1',cluster,schedule,recipient,payment,
   launch:state.launches?.[schedule.mint],sources:sources(state,schedule,cluster),
-  pools:schedule.poolIds?.map(id=>ledger.rewardPools?.[id])})).digest('hex');
+  pools:schedule.poolIds?.map(id=>ledger.rewardPools?.[id]),
+  carrySources:Object.values(schedule.carry?.in||{}).flat().map(item=>ledger.schedules?.[item.scheduleId]?.carry??null)})).digest('hex');
 }
 
 function exactNativeTransfer(tx,{program,authority,addresses,manifest,leaf,bitmap,expectedSignature}){
@@ -157,8 +159,12 @@ export async function loadV3AutomaticPayment({connection,state,ledger,schedule,r
   const expected=xClaimPayoutExpectation(members[0].ledgerKey,members[0].claim,schedule);
   assert(expected.ok&&expected.total===String(totalX)&&manifest.totalAmount===String(totalX)&&manifest.leaves.length===1
    &&schedule.fundingSignature===expected.fundingSignature);
- }else assert(/^(0|[1-9]\d*)$/.test(String(schedule.remainderAmount))
-  &&BigInt(manifest.totalAmount)+BigInt(schedule.remainderAmount)===totalHolder,'Holder manifest and remainder differ from proved source funding.');
+ }else{
+  // Carried shares: earlier schedules' held-back shares paid here, and this schedule's own held back in its remainder.
+  const carry=verifyHolderCarry({schedule,schedules:ledger.schedules,manifest});
+  assert(/^(0|[1-9]\d*)$/.test(String(schedule.remainderAmount))&&BigInt(schedule.remainderAmount)>=carry.outTotal
+   &&BigInt(manifest.totalAmount)+BigInt(schedule.remainderAmount)===totalHolder+carry.inTotal,'Holder manifest and remainder differ from proved source funding.');
+ }
  const saved=context.record,bitmap=Boolean(saved.bitmap);
  assert(BigInt(saved.distributedAmount)>=BigInt(leaf.amount)&&BigInt(saved.distributedAmount)<=BigInt(manifest.totalAmount));
  assert(payment.payment===(bitmap?String(addresses.cycle):String(addresses.payment)));
