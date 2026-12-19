@@ -22,12 +22,16 @@ export function cookieFrom(setCookie, name) {
   return row ? row.split(';')[0] : null;
 }
 
+// Six tries back off 1.5 s to 24 s (about 47 s in all), outlasting the app's
+// per-minute request limits that refused referral signing on 17 December.
+const API_RETRY = ctx => ({ tries:6, ...(ctx.sleep ? { sleep:ctx.sleep } : {}) });
+
 // POST that retries Devnet-side rate limits and gateway errors with backoff.
 export const postRetry = (ctx, path, body, options) => retryTransient(async () => {
   const response = await ctx.api.post(path, body, options);
   if ([429, 502, 503, 504].includes(response.status)) throw new Error(`HTTP ${response.status} from ${path}`);
   return response;
-}, { ...(ctx.sleep ? { sleep:ctx.sleep } : {}) });
+}, API_RETRY(ctx));
 
 // Preserve authorization refusals, but retry transient gateway responses before
 // decoding their body. Gateways may return HTML while the app is restarting.
@@ -35,7 +39,7 @@ export const getRetry = (ctx, path, options) => retryTransient(async () => {
   const response = await ctx.api.get(path, options);
   if ([429, 502, 503, 504].includes(response.status)) throw new Error(`HTTP ${response.status} from ${path}`);
   return response;
-}, { ...(ctx.sleep ? { sleep:ctx.sleep } : {}) });
+}, API_RETRY(ctx));
 
 // Wallet-signed referral session (challenge, sign, verify). Returns the session cookie.
 export async function referralSession(ctx, keypair) {

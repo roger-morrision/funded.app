@@ -30,6 +30,7 @@
     "tests/x-wallet-presign-transport.test.mjs": "unit",
     "tests/x-wallet-presign.test.mjs": "unit",
     "tests/x-wallet-public-response.test.mjs": "unit",
-    "tests/x-wallet-rebroadcast.test.mjs": "unit"
+    "tests/x-wallet-rebroadcast.test.mjs": "unit",
+    "tests/devnet-e2e-recipient-claim.test.mjs": "unit"
   }
 }

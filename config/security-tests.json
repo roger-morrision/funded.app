@@ -270,6 +270,14 @@
         "waits for finality, re-sending only while the original is unseen",
         "stops at blockhash expiry and does not re-send when resend is off"
       ]
+    },
+    {
+      "path": "tests/devnet-e2e-recipient-claim.test.mjs",
+      "requiredTests": [
+        "polls the same claim while the detached job answers a bare verifying",
+        "a verifying answer that outlasts the poll deadline is scheduled, not failed",
+        "a 202 that names a different payment still fails the identity check"
+      ]
     }
   ]
 }

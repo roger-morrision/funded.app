@@ -47,7 +47,9 @@ Devnet stack has its own [deployment procedure](docs/funded-vip-devnet-deploy.md
 - Watchdog every 5 min, emails admin address: `/opt/richpad/monitor/monitor.py` (also keeps
   Cloudflare ranges current daily). Source: `tmp/mainnet-deploy/richpad-monitor.py`.
 - Nightly DB backup 02:30 UTC, 14 days: `/opt/richpad/backups/pg-backup.sh`.
-- Open issue: SSH still allows root password login (deploys use password in `.secrets/.server`).
+- SSH is key-only since 13 Dec 2026: password and keyboard-interactive login are off, root is
+  `without-password`, and deploys use the dedicated deployment key with a pinned host key
+  (`docs/evidence/ssh-key-only-hardening-2026-12-13.json`).
 
 ## Rules and gotchas
 - Mainnet writes are allowlist (`server/network-write-policy.mjs`); don't widen it without asking.
