@@ -1,4 +1,4 @@
-import {boostPackage} from './boost-packages.js';
+import {boostPackage,knownBoostHours} from './boost-packages.js';
 
 export const STACKED_BOOST_POLICY='add-quantity-and-hours-v1';
 
@@ -9,7 +9,7 @@ export function projectBoostReceipts(receipts,{cluster='devnet',now=Date.now()}=
     const pack=boostPackage(row?.packageId),start=Date.parse(row?.startsAt),end=Date.parse(row?.expiresAt);
     return row?.cluster===cluster&&row.status==='finalized'&&pack?.multiplier===row.multiplier
       &&Number.isFinite(start)&&start<=now&&Number.isFinite(end)&&end>start
-      &&(!row.durationPolicy||(row.durationPolicy===STACKED_BOOST_POLICY&&row.hours===pack.hours));
+      &&(!row.durationPolicy||(row.durationPolicy===STACKED_BOOST_POLICY&&knownBoostHours(pack,row.hours)));
   }).sort((a,b)=>Date.parse(a.startsAt)-Date.parse(b.startsAt)||(a.slot||0)-(b.slot||0)||String(a.signature||'').localeCompare(String(b.signature||'')));
   const signatures=new Set(),quotes=new Set(),activeByMint=new Map(),result=[];
   for(const row of rows) {
