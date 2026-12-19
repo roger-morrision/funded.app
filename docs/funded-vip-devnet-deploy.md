@@ -592,3 +592,11 @@ Verified: `/api/status` reports `737e59d4…` on `devnet`, `/api/health` `ok:tru
 docker compose -p funded-vip-devnet -f /opt/richpad/devnet-financial-9fde49dc-20261216/compose.candidate.v37-76bf9ea4d37311c513599342fa15dfbdc9f6e212.json \
   up -d --no-deps --no-build --pull never app agency-buyback-worker fee-collector-e2e buyback-worker-e2e price-signer-e2e
 ```
+
+## PRs 60–66 7e87e143 — 19 December 2026
+
+Owner-requested ("Merge all code changes and deploy to Devnet"). Release `7e87e143400e027e58a2ff265756fae15a408923` (image `sha256:ec5b2ecd…b3e5`) replaced `0e6d97d24cedbd8909fb0487ffdac3ce9c7d8e41` at 05:43 UTC, after the Devnet e2e runs finished at 05:40. It is main after merging PRs 60 (sign in on wallet connect, 7-day sign-in), 61 (hide Upcoming), 62 (claim button stages), 63 (creator fee claimed time), 64 (compact paid X rows), 65 (RICH balance on Airdrops) and 66 (double boost durations). `npm run check`, 126 tests and the build passed. The gateway did not change.
+
+Same procedure: running tip `/opt/richpad/devnet-financial-9fde49dc-20261216/compose.candidate.json`, 13 occurrences replaced (diff showed only the revision), `FUNDED_HOLDER_CARRY_FORWARD` stays `"true"`, the same five services recreated with `--no-deps --no-build --pull never`, `richpad-*` unchanged; LF archive (sha256 `1097688a…9816`), `build-remote.sh` `7879298b…6660`.
+
+Verified: `/api/status` reports `7e87e143…`, `/api/health` `ok:true`, `/api/v3-launch-config` `ready:true`, all five containers healthy with zero failing checks, app and agency worker on `172.24.0.3` and `172.24.0.5`, no stale reward ledger lock and no worker heartbeat errors. Rollback file: `compose.candidate.v38-0e6d97d2….json`.
