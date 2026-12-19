@@ -16,6 +16,7 @@ export const PAGE_ROUTE_TARGETS = {
     bonuses: '#bonuses',
     'marketing-agency': '#marketing-agency',
     docs: '#docs',
+    support: '#support',
     profile: '#profile',
     privacy: '#privacy',
     paid: '#paid',

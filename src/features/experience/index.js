@@ -29,6 +29,7 @@ import { mountRewardGuidance } from './reward-guidance.js';
 import { mountCoinJourney } from './coin-journey.js';
 import { mountFlowDiagnostics } from './flow-timing.js';
 import { mountJourneySupport } from './journey-support.js';
+import { mountSupportNav } from '../support/index.js';
 import { mountExploreReturn } from '../explore/return-position.js';
 
 export function initializeProductFlows(app) {
@@ -65,6 +66,7 @@ export function initializeProductFlows(app) {
     mountCoinJourney(app);
     mountFlowDiagnostics();
     mountJourneySupport();
+    mountSupportNav(app);
     mountExploreReturn();
     mountCompactExploreControls();
     mountProfileLayout();
@@ -77,6 +79,7 @@ export function initializeProductFlows(app) {
         financial.initializeFinancialCenter(app); operations.initializeOperationsView(app);
       } },
       { name:'initializeReceiptInspector', matches:/#(?:payments|analytics)|[?&]receipt=/, load:() => import('./receipt-inspector.js').then(module => module.initializeReceiptInspector(app)) },
+      { name:'mountSupportPage', matches:/#support(?:#|$)/, load:() => import('../support/support-page.js').then(module => module.mountSupportPage(app)) },
       { name:'initializeIssuesView', matches:/#(?:profile|status|creators)|\/creator\//, load:() => import('./issues-view.js').then(module => module.initializeIssuesView(app)) },
       { name:'initializeCreatorWalletFacts', matches:/#(?:my-launches|wallet)|\/wallet\//, load:() => import('./creator-wallet-facts.js').then(module => module.initializeCreatorWalletFacts(app)) },
     ]);

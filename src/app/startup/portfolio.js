@@ -27,7 +27,7 @@ export function initializePortfolio(appState) {
 
   // app-source: 942
   document.querySelector('#portfolio-refresh')?.addEventListener('click', () => { void appState.refreshPortfolioHoldings(); });
-  appState.createRoutePoller({run:()=>appState.refreshPortfolioTrades(),
+  appState.createRoutePoller({run:()=>appState.refreshPortfolioTrades(),key:()=>appState.connectedWalletAddress||'',
     active:()=>Boolean(appState.connectedWalletAddress)&&!appState.coinRouteRequested()
       && appState.requestedPageRoute()==='my-launches',intervalMs:60_000});
   // app-source-end

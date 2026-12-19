@@ -12,6 +12,7 @@ import { validateInput } from './http-policy.mjs';
 import { publicCreatorUpdates, upcomingCreatorUpdates, creatorUpdateMutation } from './creator-announcements.mjs';
 import { saveCreatorBrief } from './creator-brief.mjs';
 import { createProductIssueRoutes } from './routes/product-issues.mjs';
+import { createSupportRequestRoutes } from './routes/support-requests.mjs';
 import { validatePreferenceTransfer } from '../experience-preferences.js';
 import { clientAddress } from './client-address.mjs';
 export { eligibleSupportLaunches } from './creator-directory.mjs';
@@ -95,11 +96,13 @@ export function updateCreatorProfile(state, user, input, now = new Date().toISOS
 
 export function createCreatorSupportHandler({ store, cluster, getSession, readEvidence, readFinalizedEvidence, capabilities, requireAuthorized }) {
   const issues = createProductIssueRoutes({store,cluster,requireAuthorized});
+  const support = createSupportRequestRoutes({store,cluster});
   const cards=new Map();
   const capabilityCache=createReadCache({ttlMs:15000,staleMs:120000,maxEntries:1});
   const respond = (res, status, data) => { res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); res.end(JSON.stringify(data)); return true; };
   return async (req, res, url) => {
     if (await issues(req,res,url)) return true;
+    if (await support(req,res,url)) return true;
     if (!url.pathname.startsWith('/api/creators') && !url.pathname.startsWith('/api/creator-support') && url.pathname !== '/api/capabilities') return false;
     if(req.method==='GET'&&!await store.chargeRpcRate(`creator-read:${clientAddress(req)}`,1,120,Math.floor(Date.now()/60000)*60000))return respond(res,429,{error:'Creator read limit reached. Please wait before refreshing.'});
     if (req.method === 'GET' && url.pathname === '/api/capabilities') return respond(res, 200, await capabilityCache('capabilities',capabilities));

@@ -23,7 +23,7 @@ export function adminEmailConfig(env) {
 const actionName=path=>path.startsWith('/api/admin/withdrawals/')?'Treasury withdrawal'
   :path==='/api/admin/service-fees'?'Service fee update':path.includes('agency')?'Future-launch rules'
     :path.includes('daily-bonus')?'Daily bonus recovery':path.includes('x-posts')?'X publishing review'
-      :path.includes('product-issues')?'Issue update':path.includes('v3-allocations')?'Allocation recovery':'Admin change';
+      :path.includes('product-issues')?'Issue update':path.includes('support-requests')?'Support reply':path.includes('v3-allocations')?'Allocation recovery':'Admin change';
 export async function deliverAdminCode({env,to,id,code,path,cluster,origin,expiresAt,digest,fetchImpl=fetch,
   createTransport=options=>nodemailer.createTransport(options)}={}) {
   const config=adminEmailConfig(env||{});

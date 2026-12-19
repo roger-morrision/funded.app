@@ -4,7 +4,9 @@ import {adminEmailConfig,deliverAdminCode} from './admin-email-delivery.mjs';
 const AUTH_PATHS=new Set(['/api/admin/challenge','/api/admin/session','/api/admin/logout','/api/admin/email-confirmation']);
 // In-process capability only; cannot be supplied via JSON, cookie or HTTP header.
 export const ADMIN_EMAIL_AUTHORIZED=Symbol('admin-email-authorized');
-export const adminWriteNeedsEmail=(method,path)=>!['GET','HEAD','OPTIONS'].includes(method)&&!AUTH_PATHS.has(path);
+// Support replies only message a visitor (no money, keys or settings), so the owner chose to skip the code for them.
+const NO_EMAIL_PATHS=/^\/api\/admin\/support-requests\/[a-f0-9]{32}$/;
+export const adminWriteNeedsEmail=(method,path)=>!['GET','HEAD','OPTIONS'].includes(method)&&!AUTH_PATHS.has(path)&&!NO_EMAIL_PATHS.test(path);
 const fail=(status,message)=>Object.assign(Error(message),{status});
 function canonical(value,depth=0){
   if(depth>20)throw fail(400,'Admin request is too deeply nested.');

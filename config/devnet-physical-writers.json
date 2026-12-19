@@ -56,16 +56,16 @@
       ]
     },
     {
-      "id": "admin-page.js:73:31:signMessage",
+      "id": "admin-page.js:74:31:signMessage",
       "file": "admin-page.js",
-      "line": 73,
+      "line": 74,
       "column": 31,
       "operation": "signMessage",
       "source": "const signed=await provider.signMessage(new TextEncoder().encode(challenge.message),'utf8');",
       "sourceSha256": "28aa9c70687a009f305ab8187ec0aecc2823c5c2a2662443801ce9d4c46407c3",
       "classification": "wallet-only",
       "callPath": [
-        "admin-page.js:signIn (nearest lexical function; nested dispatch not independently proved) -> signMessage at 73:31"
+        "admin-page.js:signIn (nearest lexical function; nested dispatch not independently proved) -> signMessage at 74:31"
       ],
       "rationale": "Browser/caller wallet flow signs or submits caller-approved bytes at this exact site (including caller-created mint contributions). It does not supply a private server custody role or prove selected-generation financial acceptance.",
       "evidence": [
@@ -5665,16 +5665,16 @@
       ]
     },
     {
-      "id": "server/network-write-policy.mjs:55:20:sendTransaction",
+      "id": "server/network-write-policy.mjs:60:20:sendTransaction",
       "file": "server/network-write-policy.mjs",
-      "line": 55,
+      "line": 60,
       "column": 20,
       "operation": "sendTransaction",
       "source": "return method==='sendTransaction' && !mainnetNonProgramWrites(env);",
       "sourceSha256": "7d28a924f6f080998c00fa34f7ac8d4a7f4ee8761f1726e4178925f96e197d09",
       "classification": "read-only",
       "callPath": [
-        "server/network-write-policy.mjs:rpcWriteBlocked (nearest lexical function; nested dispatch not independently proved) -> sendTransaction at 55:20"
+        "server/network-write-policy.mjs:rpcWriteBlocked (nearest lexical function; nested dispatch not independently proved) -> sendTransaction at 60:20"
       ],
       "rationale": "This exact occurrence is an import, method-name comparison, capability check or declaration reference; the actual physical/indirect calls are separate census entries.",
       "evidence": [
@@ -5904,16 +5904,16 @@
       ]
     },
     {
-      "id": "server/routes/admin.mjs:135:18:sign.detached.verify",
+      "id": "server/routes/admin.mjs:136:18:sign.detached.verify",
       "file": "server/routes/admin.mjs",
-      "line": 135,
+      "line": 136,
       "column": 18,
       "operation": "sign.detached.verify",
       "source": "|| !nacl.sign.detached.verify(new TextEncoder().encode(challenge.message), signature, new PublicKey(wallet).toBytes()))",
       "sourceSha256": "0ade1f2d40eac9eba2927e411cf677a24f7fd8ce4fe880d426b7538331e7a6e9",
       "classification": "read-only",
       "callPath": [
-        "server/routes/admin.mjs:handleAdminRoutes (nearest lexical function; nested dispatch not independently proved) -> sign.detached.verify at 135:18"
+        "server/routes/admin.mjs:handleAdminRoutes (nearest lexical function; nested dispatch not independently proved) -> sign.detached.verify at 136:18"
       ],
       "rationale": "This exact occurrence verifies an existing Ed25519 signature; it does not create a signature or submit a transaction.",
       "evidence": [
@@ -8611,7 +8611,7 @@
   ],
   "contextFiles": {
     "admin-agency-rules.js": "fa97ca2988faf140c5ce869ea968983005c25be4ea57bcbd24e72576ca90c1b4",
-    "admin-page.js": "6078f850fd184a401703f9b0c08bea874589d8e0d1a3857463ec1e6de9b2f47d",
+    "admin-page.js": "84e37b80d5dc6abb8dde2e946d0375d44c817e67701d5cb062acfc69fa93fca9",
     "admin-residuals.js": "7ac459b91e744946b8d0e071ffb9e65dfa21b4d38937d545ecf82b68b3c90d9a",
     "admin-withdrawals.js": "8634977bb732a1e249892a663d39e407fb7de399f3bb568d21a0466c57e76b66",
     "developer-token-release.js": "eb335680830b20a9e2ed38469fb9a2d80f4b5b54908769aa93bbda9285fb2f52",
@@ -8737,14 +8737,14 @@
     "server/mainnet-launch-signatures.mjs": "1463eaeace87841efb35094fa244c7cce18d302a7e77b0e1b06efb8ed804650a",
     "server/mainnet-launch-transport.mjs": "68e33563ee22aafc4cf3355071e8dd291cab773a64ab268e34d7a0dba6261f7b",
     "server/mobile-wallet-relay.mjs": "b5c36d350eef7e4b77b6fd0b34a081db9ccc53b8e5ba3028aa78d1f651b97a21",
-    "server/network-write-policy.mjs": "f85af768799481d1b41846625e258a6c3886bf7a975a2e29b68a60e11f5da06a",
+    "server/network-write-policy.mjs": "6f57bed8de000ae38107eb6d24c0ff3f0a190a21b935130c5e1855d780bc4c55",
     "server/paired-claim-intent.mjs": "1c5efb28979d2dd542a0ee7fa0f88f538b47335361c4ae665596c29b19d3d1f4",
     "server/paired-claim-transport.mjs": "196a0cf4ad5f2050b6eb933749025d9b78baafa7f867a617ec9cece4937313d8",
     "server/price-signer-service.mjs": "533139fe723111865bd14da446f70e873907f5e86718014740b91061217645a7",
     "server/referral-auth.mjs": "bfba7a3335739b7a815525e71b90a6668a23f5ff8883d9354829f946354319bb",
     "server/remote-signer.mjs": "30e59172913c54e5cf13997aead4f7d1a21d6c1bee32c17f0b9fe1b68b0ec321",
     "server/reward-finalized-send.mjs": "2676b9b293e13896120e0c717855bfeb12f1c7f80c60fb55ee6e263dadcd3193",
-    "server/routes/admin.mjs": "55a99de9c3cf0b08de54ef19243b575bc40daced8f83655536e327fb26137c52",
+    "server/routes/admin.mjs": "25500ba250407b37d3832d12f0972f1fbd16885953052b069c35d352695aa42a",
     "server/routes/dev-wallet.mjs": "37e4f9d3aeef4110423dd053ee405059fd8c272a6c1ec288779179a9d8165c66",
     "server/routes/launch-registration.mjs": "84f8cd7b1f3922ef226cc940e04200432dab755d39bbc0233a927ba24e586e23",
     "server/routes/referral-identity.mjs": "695789731ceaf329109c6577e1486552e0d3c8c7783a6ad06fa541a25673c085",

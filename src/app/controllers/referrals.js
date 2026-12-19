@@ -267,7 +267,7 @@ function updateReferralStatus(state){
           clearReferralMetrics();
           updateReferralStatus('verification');
           renderReferrer(null, 'verification');
-          appState.renderReferralClaimPrompt('Sign in with wallet to view referral rewards', 'Approve one free sign-in message. Your session works across referrals and token discussions for one hour.', true);
+          appState.renderReferralClaimPrompt('Sign in with wallet to view referral rewards', 'Your wallet is connected. Approve one free sign-in message. Your session works across referrals and token discussions for one hour.', true);
           appState.renderReferralActivityEmpty('Wallet verification needed', 'Verify your wallet to check referral activity.');
           appState.renderReferralLedgerEmpty('Wallet verification needed', 'Verify your wallet to check payout receipts.');
         }
@@ -478,7 +478,7 @@ function updateReferralStatus(state){
   // "Referred by" line: the wallet whose link this wallet joined through.
   function renderReferrer(referrer, state = 'ready'){
     referrerWallet = appState.connectedWalletAddress || null;
-    renderReferrerView(referrer, state);
+    renderReferrerView(referrer, state, document, () => appState.refreshReferralClaims({ interactive: true }));
   }
   async function openCoinShare(mint, symbol = 'Coin', name = ''){
     if (!appState.validateSolanaMint(mint).valid) return appState.showToast('A valid token mint is required to share.');

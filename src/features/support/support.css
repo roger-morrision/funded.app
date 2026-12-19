@@ -1,0 +1,47 @@
+/* Contact support page (#support). */
+.page-route-support #support { display: block !important; min-height: calc(100vh - 76px); }
+#support { padding-top: 32px; }
+#support .section-heading h1 { font-size: clamp(30px, 4vw, 44px); letter-spacing: -1.5px; margin-bottom: 10px; }
+#support .section-heading p:not(.eyebrow) { color: #9aa5b5; max-width: 620px; line-height: 1.6; margin: 0; }
+.support-layout { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 16px; align-items: start; }
+.support-box { background: #12171f; border: 1px solid var(--line); border-radius: 10px; padding: 22px; min-width: 0; }
+.support-box h2 { font-size: 19px; margin-bottom: 16px; }
+.support-form { display: grid; gap: 14px; }
+.support-field { display: grid; gap: 6px; color: #c7cfdb; font-size: 13px; font-weight: 600; }
+.support-field small, .support-note { color: var(--muted); font-size: 12px; font-weight: 400; line-height: 1.5; }
+.support-field :is(input, select, textarea), .support-reply textarea {
+  width: 100%; min-width: 0; color: var(--text); background: #0c1014; border: 1px solid #303940; border-radius: 6px;
+  padding: 11px 12px; font: 14px 'Manrope', sans-serif; line-height: 1.45; color-scheme: dark;
+}
+.support-field textarea, .support-reply textarea { resize: vertical; }
+.support-field :is(input, select, textarea):focus-visible, .support-reply textarea:focus-visible { outline: 2px solid #ffd28a; outline-offset: 1px; }
+.support-check { display: flex; gap: 10px; align-items: flex-start; color: #c7cfdb; font-size: 13px; line-height: 1.45; }
+.support-check input { margin-top: 3px; accent-color: #f4a340; }
+.support-warning { margin: 0; padding: 10px 12px; border-left: 3px solid #f1c873; background: #1b1a14; color: #e8dcb5; font-size: 12px; line-height: 1.5; }
+.support-form .primary-button { justify-self: start; min-height: 42px; padding: 0 20px; }
+.support-status { margin: 0; min-height: 18px; color: #b9c3d2; font-size: 13px; line-height: 1.45; }
+.support-history-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 6px; }
+.support-history-head h2 { margin: 0; }
+.support-list { display: grid; gap: 10px; margin-top: 12px; }
+.support-empty { color: var(--muted); font-size: 13px; margin: 8px 0 0; }
+.support-item { border: 1px solid var(--line); border-radius: 8px; background: #0f1319; }
+.support-item[data-state="answered"] { border-color: #6b5328; }
+.support-item > summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; padding: 13px 14px; cursor: pointer; list-style: none; }
+.support-item > summary::-webkit-details-marker { display: none; }
+.support-item-title { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-width: 0; }
+.support-item-title strong { font-size: 14px; overflow-wrap: anywhere; }
+.support-item-meta { grid-column: 1 / -1; color: var(--muted); font-size: 12px; }
+.support-pill { align-self: start; padding: 3px 8px; border-radius: 999px; border: 1px solid #36414f; color: #aab4c2; font-size: 11px; white-space: nowrap; }
+.support-item[data-state="answered"] .support-pill { color: #ffd28a; border-color: #8a6a32; background: #2a2114; }
+.support-item[data-state="closed"] .support-pill { color: #7f8a99; }
+.support-badge { padding: 2px 7px; border-radius: 999px; background: #f4a340; color: #111b2e; font-size: 11px; font-weight: 800; }
+.support-thread { list-style: none; margin: 0; padding: 4px 14px 0; display: grid; gap: 10px; border-top: 1px solid var(--line); padding-top: 14px; }
+.support-message { max-width: 88%; padding: 10px 12px; border-radius: 8px; background: #161c25; }
+.support-message.from-user { justify-self: end; background: #18233a; }
+.support-message.from-support { justify-self: start; border: 1px solid #5f4b27; background: #1d1912; }
+.support-message-meta { display: block; color: var(--muted); font-size: 11px; margin-bottom: 4px; }
+.support-message.from-support .support-message-meta { color: #e3c486; }
+.support-message p { margin: 0; color: #e4e9f0; font-size: 14px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.support-reply { display: grid; gap: 8px; padding: 14px; }
+.support-reply .secondary-button { justify-self: start; }
+@media (max-width: 960px) { .support-layout { grid-template-columns: minmax(0, 1fr); } .support-message { max-width: 100%; } }
