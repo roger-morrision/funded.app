@@ -17,6 +17,7 @@ import { commitReviewedCycles } from './reward-cycle-commit.mjs';
 import { backfillPaymentSignatures } from './reward-signature-backfill.mjs';
 import {recoverSavedRewardPayouts} from './reward-payout-recovery.mjs';
 import {createDirectRewardRecorder} from './direct-reward-scheduler.mjs';
+import {applyHolderCarry,consumeHolderCarry,holderCarryMinimum,openHolderCarry} from './holder-carry.mjs';
 import {createGenerationRewardBoundary,createGenerationRewardStoreCoordinator,capturedGenerationRewardStore,rewardStateSubject,requireGenerationRewardFundingEvidence} from './devnet-generation-reward-boundary.mjs';
 export { unpayableCycleSchedule } from './reward-cycle-expiry.mjs';
 
@@ -383,9 +384,20 @@ export function createRewardScheduler({ store, indexer, chain, quoteReader = nul
           }
           const allocation = allocateHolderPool(String(total), weights);
           if (!allocation.allocations.length) throw new Error('No eligible holders had positive time-weighted balances.');
+          const carryMinimum = schedule.asset === 'SOL' ? holderCarryMinimum() : null;
+          const carried = carryMinimum && applyHolderCarry({ allocations:allocation.allocations, minimumLamports:carryMinimum,
+            open:openHolderCarry(state.schedules, { mint:schedule.mint, asset:schedule.asset, beforeStart:schedule.periodStart }) });
+          const remainderAmount = String(BigInt(allocation.remainderLamports) + BigInt(carried?.outTotal || 0));
+          if (carried && !carried.leaves.length) { // every share is below the minimum: hold them all
+            Object.assign(schedule, { carry:carried.carry, remainderAmount, poolIds:pools.map(row => row.id).sort(),
+              status:'carried', reason:'Every holder share is below the payout minimum and carries forward to that holder.' });
+            pools.forEach(pool => { pool.status = 'assigned'; pool.scheduleId = schedule.id; });
+            continue;
+          }
+          if (carried) { consumeHolderCarry(state.schedules, schedule.id, carried.carry.in); schedule.carry = carried.carry; }
           const cycleId = createRewardCycleId({ mint: schedule.mint, kind: schedule.kind, asset: schedule.asset, periodStart: schedule.periodStart, periodEnd: schedule.cutoffAt });
-          schedule.manifest = buildRewardManifest({ cycleId, asset: schedule.asset, allocations: allocation.allocations.map(row => ({ recipient: row.wallet, amount: row.amountLamports })) });
-          schedule.remainderAmount = allocation.remainderLamports;
+          schedule.manifest = buildRewardManifest({ cycleId, asset: schedule.asset, allocations: (carried?.leaves || allocation.allocations).map(row => ({ recipient: row.wallet, amount: row.amountLamports })) });
+          schedule.remainderAmount = remainderAmount;
           schedule.snapshotSlots = snapshots.map(row => row.slot);
           schedule.poolIds = pools.map(row => row.id).sort();
           schedule.payoutAt = plannedRewardPayoutAt(cluster, schedule.payoutAt, now);

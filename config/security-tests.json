@@ -270,6 +270,31 @@
         "waits for finality, re-sending only while the original is unseen",
         "stops at blockhash expiry and does not re-send when resend is off"
       ]
+    },
+    {
+      "path": "tests/devnet-e2e-recipient-claim.test.mjs",
+      "requiredTests": [
+        "polls the same claim while the detached job answers a bare verifying",
+        "a verifying answer that outlasts the poll deadline is scheduled, not failed",
+        "a 202 that names a different payment still fails the identity check"
+      ]
+    },
+    {
+      "path": "tests/holder-carry.test.mjs",
+      "requiredTests": [
+        "is off by default and bounds the configured minimum",
+        "holds a small share back and pays it with a later share once the minimum is reached",
+        "a carried share can be paid only once and only by a later schedule",
+        "a failed consume marks nothing",
+        "the proof rejects forged, unmarked or unpaid carried shares"
+      ]
+    },
+    {
+      "path": "tests/holder-carry-scheduler.test.mjs",
+      "requiredTests": [
+        "scheduler holds a small holder share and pays it with that holder's later share",
+        "without the setting the scheduler pays every share as before"
+      ]
     }
   ]
 }

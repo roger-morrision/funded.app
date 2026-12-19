@@ -34,15 +34,15 @@ export async function recipientClaim(ctx, { path, wallet, cookie, identity, amou
   for (;;) {
     const proof=response.data;
     if (![200,202].includes(response.status)) throw new Error(`Recipient claim HTTP ${response.status}: ${JSON.stringify(proof).slice(0,240)}`);
-    // The claim job's own "still verifying, ask again" answer names no payment yet.
-    if (response.status===202&&proof?.status==='verifying'&&proof.retryable===true) {
-      if(now()+settings.intervalMs>deadline)throw new FlowScheduledError('Recipient payout verification remains pending.',null,{signature:signature||approvedSignature,path});
+    // The detached claim job answers a bare "verifying" while its proof work outlasts
+    // one request. It names no payment yet, so poll the same claim instead of comparing.
+    if (response.status===202&&proof?.status==='verifying'&&proof.retryable===true&&!proof.signature&&!proof.transaction) {
+      if(now()+settings.intervalMs>deadline)throw unavailable();
       await boundedSleep(settings.intervalMs);
       response=await request({});
       continue;
     }
-    const differing=Object.entries(identity).filter(([key,value])=>proof?.[key]!==value);
-    if (differing.length) throw new Error(`Recipient claim identity differs from the requested payment (HTTP ${response.status} ${proof?.status||''}: ${differing.map(([key,value])=>`${key} expected ${JSON.stringify(value)} got ${JSON.stringify(proof?.[key])}`).join('; ')}).`);
+    if (Object.entries(identity).some(([key,value])=>proof?.[key]!==value)) throw new Error('Recipient claim identity differs from the requested payment.');
     const receivedAmount=BigInt(proof.amountLamports??proof.amount??-1);
     expectedAmount??=receivedAmount;
     if (receivedAmount<=0n||receivedAmount!==expectedAmount) throw new Error('Recipient claim amount differs from its allocation.');

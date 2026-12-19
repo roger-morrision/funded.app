@@ -68,6 +68,8 @@ html body #main-content #airdrops.airdrop-ledger .ledger-tabs button[aria-select
 html body #main-content #airdrops.airdrop-ledger .ledger-count { color: var(--lg-label); font: 500 11px var(--lg-mono); }
 html body #main-content #airdrops.airdrop-ledger .ledger-tabs [aria-selected=true] .ledger-count { color: var(--lg-accent); }
 html body #main-content #airdrops.airdrop-ledger .airdrop-directory-tools { display: block; margin: 0; }
+/* With no airdrops listed, the empty state replaces the search, as before the ledger layout. */
+html body #main-content #airdrops.airdrop-ledger.no-indexed-programs .airdrop-directory-tools { display: none; }
 html body #main-content #airdrops.airdrop-ledger #airdrop-search { width: min(280px, 32vw); min-height: 38px; border: 1px solid var(--lg-line); border-radius: 8px; background: rgba(11,16,32,.6); color: var(--lg-text); font-size: 13px; }
 html body #main-content #airdrops.airdrop-ledger .ledger-rows { display: block; margin: 0; padding: 0; border: 0; background: none; }
 html body #main-content #airdrops.airdrop-ledger :is(.ledger-head, .ledger-row) { display: grid; grid-template-columns: minmax(190px, 2.2fr) minmax(130px, 1.15fr) minmax(120px, 1.2fr) minmax(64px, .6fr) minmax(150px, 1.4fr) minmax(96px, .9fr) 72px; align-items: center; gap: 16px; padding: 0 16px; }

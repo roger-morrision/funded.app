@@ -1902,16 +1902,16 @@
       ]
     },
     {
-      "id": "scripts/devnet-e2e/flows/feature-support.mjs:54:13:/sign",
+      "id": "scripts/devnet-e2e/flows/feature-support.mjs:58:13:/sign",
       "file": "scripts/devnet-e2e/flows/feature-support.mjs",
-      "line": 54,
+      "line": 58,
       "column": 13,
       "operation": "/sign",
       "source": "// Challenge/sign/verify pair used by referral registration and attribution.",
       "sourceSha256": "8e77153e9e126ca44bd54657e92445ccd5a6c343386fee685df46b61f146df41",
       "classification": "read-only",
       "callPath": [
-        "scripts/devnet-e2e/flows/feature-support.mjs:referralSession (nearest lexical function; nested dispatch not independently proved) -> /sign at 54:13"
+        "scripts/devnet-e2e/flows/feature-support.mjs:referralSession (nearest lexical function; nested dispatch not independently proved) -> /sign at 58:13"
       ],
       "rationale": "This exact occurrence is commentary retained by the conservative census and has no executable physical writer.",
       "evidence": [
@@ -8645,10 +8645,10 @@
     "scripts/devnet-e2e/community-reward-credit.mjs": "5e2ba9cf53d6064529f69149025b17913bda641d3f6a1cf87fa4122e74da487f",
     "scripts/devnet-e2e/flows/boost-purchase.mjs": "dad280477eb9f34ec2b0727be8e1e9c29b63a52206d107aecda22e43c3a6895c",
     "scripts/devnet-e2e/flows/developer-unlock.mjs": "dc40bc7e17ac05cd98d86ba50fd7c76dab6a0c9d84fba91949fb556625ef1c75",
-    "scripts/devnet-e2e/flows/feature-support.mjs": "24f0f99d81f66bcb3fad219bde1ebd43709744540a214aab38d28be5e64eb7a2",
+    "scripts/devnet-e2e/flows/feature-support.mjs": "839e58ad85375dd19415c6ce0c9e727a352e5caee57b96e4854a74d9e4dbfd9c",
     "scripts/devnet-e2e/fresh-qa-bonus-guards.mjs": "9f5cd2cada8d7473b277ff0c9046243aae4fb377d18ffcc333b43a8deb1fbfec",
     "scripts/devnet-e2e/launch-support.mjs": "134f34c3b7f5e361559657082a223ff3c9458c5fd5ea5662b8d949378519d45a",
-    "scripts/devnet-e2e/recipient-claim.mjs": "6682d6c944207e512aa4c3550b66d7e185dad289263210a765a9657842d96922",
+    "scripts/devnet-e2e/recipient-claim.mjs": "e0c1dd73f7bc87c2db6d81e15bda5f4d84dbb6cd1ebcbf4877a46aae6d0c2501",
     "scripts/devnet-e2e/recovery-probe.mjs": "804e0e8852f1ed1b067d6f3b36c0a2d77ef2030b8ab5686cb148e9f89b83b156",
     "scripts/devnet-e2e/reward-bitmap-scale.mjs": "7e1ca957b522198188b6bfbb5c95eede246c3560ae59b35487cf2927ccd3b7c4",
     "scripts/devnet-e2e/reward-container-recovery.mjs": "020496baa0864f6bafef1015b41959e586908b8b8e2964853c378706a4612400",
@@ -8773,7 +8773,7 @@
     "server/token-conversion-transport.mjs": "a90946344dc92c02e329d427f192011fbd5ee950098af05b1a74137966567eb2",
     "server/trade-signer-page.mjs": "accce9f8c5397aed6c7771a68e30743e9648f7616149c77ec05f617bdc5bbc9d",
     "server/transaction-signing.mjs": "f00be369439bd2b61dec7527de7326518f1bd204099a9e3a177949051adca31e",
-    "server/v3-automatic-payment-proof.mjs": "3ec75b65705893a24cc91b4666d24a059645381a167011b68123a1b20e300c95",
+    "server/v3-automatic-payment-proof.mjs": "92751c36313224e50c929beb4614f8ee49a7b904ca3dfcc32c9baf17d1e2e8cf",
     "server/v3-buyback-transaction.mjs": "78ae7373314bd5d7125c97e7a4cb4820cddcd277da9d6e392c923c2c5ad5a836",
     "server/v3-claim-automation.mjs": "fa54dd4663134b26173ba8ac59d95a1670c1323b8a76854fd55c852e1d567a8e",
     "server/v3-product-evidence.mjs": "3069ddde6fd952fb78d0d46b1a1f2d7fc8dc4b43b716316a917d28697946ba13",
