@@ -34,7 +34,15 @@ export async function recipientClaim(ctx, { path, wallet, cookie, identity, amou
   for (;;) {
     const proof=response.data;
     if (![200,202].includes(response.status)) throw new Error(`Recipient claim HTTP ${response.status}: ${JSON.stringify(proof).slice(0,240)}`);
-    if (Object.entries(identity).some(([key,value])=>proof?.[key]!==value)) throw new Error('Recipient claim identity differs from the requested payment.');
+    // The claim job's own "still verifying, ask again" answer names no payment yet.
+    if (response.status===202&&proof?.status==='verifying'&&proof.retryable===true) {
+      if(now()+settings.intervalMs>deadline)throw new FlowScheduledError('Recipient payout verification remains pending.',null,{signature:signature||approvedSignature,path});
+      await boundedSleep(settings.intervalMs);
+      response=await request({});
+      continue;
+    }
+    const differing=Object.entries(identity).filter(([key,value])=>proof?.[key]!==value);
+    if (differing.length) throw new Error(`Recipient claim identity differs from the requested payment (HTTP ${response.status} ${proof?.status||''}: ${differing.map(([key,value])=>`${key} expected ${JSON.stringify(value)} got ${JSON.stringify(proof?.[key])}`).join('; ')}).`);
     const receivedAmount=BigInt(proof.amountLamports??proof.amount??-1);
     expectedAmount??=receivedAmount;
     if (receivedAmount<=0n||receivedAmount!==expectedAmount) throw new Error('Recipient claim amount differs from its allocation.');
