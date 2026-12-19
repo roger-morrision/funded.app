@@ -75,6 +75,6 @@ export function mountLockedTokens(app,{document=globalThis.document,window=globa
   window.addEventListener('funded:reward-identity-change',()=>{render();if(!panel.hidden)void load();});
   document.addEventListener('funded:verified-search-index',()=>{lastRead=0;render();if(!panel.hidden)void load();});
   document.querySelector('#portfolio-refresh')?.addEventListener('click',()=>{lastRead=0;void load();});
-  app.createRoutePoller({run:()=>load(),active:()=>!panel.hidden&&app.requestedPageRoute()==='my-launches',intervalMs:60000});
+  app.createRoutePoller({run:()=>load(),key:()=>`${app.connectedWalletAddress||''}:${app.EXPLORE_CLUSTER}`,active:()=>!panel.hidden&&app.requestedPageRoute()==='my-launches',intervalMs:60000});
   render();return{render,load,panel};
 }
